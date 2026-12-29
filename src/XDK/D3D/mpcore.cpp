@@ -1,166 +1,15 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   The miniport core; claims
-   checked against the 4134 XBE. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
+   The miniport core. */
+#include "precomp.hpp"
 
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define XPCICFG_GPU_MEMORY_REGISTER_BASE_0 0xfd000000
-#define NV_PBUS_PCI_NV_1 0x00001804
-#define NV_PCRTC_INTR_EN_0 0x00600140
-#define NV_PTIMER_INTR_EN_0 0x00009140
-#define NV_USER_BASE 0x00800000
-#define NV20_GR_CONTEXT_SIZE 0x37f0
-#define NV_PBUS_PCI_NV_0 0x00001800
-#define NV_PBUS_PCI_NV_2 0x00001808
-#define NV_PBUS_PCI_NV_3 0x0000180c
-#define NV_PBUS_PCI_NV_3_LATENCY_TIMER_248 0x0000f800
-#define NV_PBUS_PCI_NV_12 0x00001830
-#define NV_PBUS_PCI_NV_19 0x0000184c
-#define NV_PBUS_PCI_NV_19_AGP_COMMAND_MASK 0x00000300
-#define NV_PFB_CSTATUS 0x0010020c
-#define NV_PFB_CFG0 0x00100200
-#define NV_PFB_CFG1 0x00100204
-#define NV_PMC_ENABLE 0x00000200
-#define NV_PMC_INTR_0 0x00000100
-#define NV_PMC_INTR_EN_0 0x00000140
-#define NV_PMC_INTR_0_PCRTC_PENDING 0x01000000
-#define NV_PMC_INTR_EN_0_INTA_HARDWARE 0x00000001
-#define NV_PTIMER_NUMERATOR 0x00009200
-#define NV_PTIMER_DENOMINATOR 0x00009210
-#define NV_PTIMER_TIME_0 0x00009400
-#define NV_PTIMER_TIME_1 0x00009410
-#define NV_PTIMER_ALARM_0 0x00009420
-#define NV_PTIMER_NUMERATOR_MASK 0x0000ffffU
-#define NV_PTIMER_DENOMINATOR_MASK 0x0000ffffU
-#define CRYSTAL_166 16666666
-#define NUM_FIFOS_NV20 2
-#define FC1_SIZE_NV20 0x40
-#define NV_RAMFC_DMA_PUT 0x00
-#define NV_RAMFC_DMA_GET 0x04
-#define NV_RAMFC_DMA_METHOD 0x10
-#define NV_PGRAPH_FIFO 0x00400720
-#define NV_PGRAPH_INTR 0x00400100
-#define NV_PGRAPH_INTR_EN 0x00400140
-#define NV_PFIFO_INTR_0 0x00002100
-#define NV_PFIFO_INTR_EN_0 0x00002140
-#define NV_PFIFO_DMA_TIMESLICE 0x00002044
-#define NV_PFIFO_DMA 0x00002508
-#define NV_PFIFO_CACHES 0x00002500
-#define NV_PFIFO_RUNOUT_STATUS 0x00002400
-#define NV_PFIFO_RUNOUT_STATUS_LOW_MARK_EMPTY 0x00000010
-#define NV_PFIFO_CACHE0_PUSH0 0x00003000
-#define NV_PFIFO_CACHE0_PULL0 0x00003050
-#define NV_PFIFO_CACHE1_PUSH0 0x00003200
-#define NV_PFIFO_CACHE1_PUT 0x00003210
-#define NV_PFIFO_CACHE1_STATUS 0x00003214
-#define NV_PFIFO_CACHE1_STATUS_LOW_MARK_EMPTY 0x00000010
-#define NV_PFIFO_CACHE1_DMA_PUSH 0x00003220
-#define NV_PFIFO_CACHE1_DMA_PUSH_STATE_BUSY 0x00000010
-#define NV_PFIFO_CACHE1_PULL0 0x00003250
-#define NV_PFIFO_CACHE1_GET 0x00003270
-#define NV_PFB_TILE(i) (0x00100240 + (i) * 16)
-#define NV_PFB_TLIMIT(i) (0x00100244 + (i) * 16)
-#define NV_PFB_TSIZE(i) (0x00100248 + (i) * 16)
-#define NV_PFB_ZCOMP(i) (0x00100300 + (i) * 4)
-#define NV_PFB_ZCOMP_OFFSET 0x00100324
-#define NV_PGRAPH_TILE(i) (0x00400900 + (i) * 16)
-#define NV_PGRAPH_TLIMIT(i) (0x00400904 + (i) * 16)
-#define NV_PGRAPH_TSIZE(i) (0x00400908 + (i) * 16)
-#define NV_PGRAPH_ZCOMP(i) (0x00400980 + (i) * 4)
-#define NV_PGRAPH_ZCOMP_OFFSET 0x004009a0
-#define NV_PFB_TILE_REGION_VALID 0x00000001
-#define NV_PFB_TILE_REGION_INVALID 0x00000000
-#define NV_PFB_TILE_BANK0_SENSE_1 0x00000002
-#define NV_PFB_ZCOMP_EN_TRUE 0x80000000
-#define NV_PFB_ZCOMP_EN_FALSE 0x00000000
-#define NV_PFB_ZCOMP_MODE_32 0x04000000
-#define NV_PFB_ZCOMP_OFFSET_EN_TRUE 0x80000000
-#define NV_PFB_ZCOMP_OFFSET_EN_FALSE 0x00000000
-#define D3DTILE_FLAGS_ZBUFFER 0x00000001
-#define D3DTILE_FLAGS_Z32BITS 0x04000000
-#define NV_IGRAPH_TC_MINTFCDEBUG_SELECT 0x00400750
-#define NV_IGRAPH_TC_MINTFCDEBUG_DATA 0x00400754
-#define NV_IGRAPH_TC_MINTFCDEBUG_TILE_ADDRESS(i) (0x00ea0000 | (((i) * 4 + 0x10) & 0x1ffc))
-#define NV_IGRAPH_TC_MINTFCDEBUG_TLIMIT_ADDRESS(i) (0x00ea0000 | (((i) * 4 + 0x30) & 0x1ffc))
-#define NV_IGRAPH_TC_MINTFCDEBUG_TPITCH_ADDRESS(i) (0x00ea0000 | (((i) * 4 + 0x50) & 0x1ffc))
-#define NV_IGRAPH_TC_MINTFCDEBUG_ZCOMP_ADDRESS(i) (0x00ea0000 | (((i) * 4 + 0x90) & 0x1ffc))
-#define NV_PRAMIN 0x00700000
-#define NV01_CONTEXT_DMA_FROM_MEMORY 0x02
-#define NV01_CONTEXT_DMA_TO_MEMORY 0x03
-#define NV01_CONTEXT_DMA_IN_MEMORY 0x3d
-#define NV_DMA_PAGE_ENTRY_LINEAR 0x00001000
-#define NV_DMA_PAGE_TABLE_PRESENT 0x00002000
-#define NV_DMA_TARGET_NODE_NVM 0x00000000
-#define NV_DMA_TARGET_NODE_PCI 0x00020000
-#define NV_DMA_TARGET_NODE_AGP 0x00030000
-#define NV_DMA_FLAGS_MAPPING_COHERENCY_CACHED 0x00008000
-#define ADDR_SYSMEM 1
-#define ADDR_FBMEM 2
-#define ADDR_AGPMEM 3
-#define NV_RAMHT_ENGINE_GRAPHICS 1
-#define NV20_KELVIN_PRIMITIVE 0x97
-#define NV04_CONTEXT_PATTERN 0x44
-#define NV04_CONTEXT_COLOR_KEY 0x57
-#define NV03_CONTEXT_ROP 0x43
-#define NV01_CONTEXT_BETA 0x12
-#define NV04_CONTEXT_BETA 0x72
-#define NV01_CONTEXT_CLIP_RECTANGLE 0x19
-#define NV10_CONTEXT_SURFACES_2D 0x62
-#define NV03_MEMORY_TO_MEMORY_FORMAT 0x39
-#define NV1_NULL 0x30
-#define NV15_IMAGE_BLIT 0x9f
-#define AV_OPTION_BLANK_SCREEN 9
-#define XPCICFG_GPU_IRQ 3
-#define XPCICFG_LPCBRIDGE_IO_REGISTER_BASE_0 0x8000
+#define CRYSTAL_166     16666666
 
-#define INST_WR32(base, inst, off, val) \
-    (*(volatile DWORD *)((BYTE *)(base) + (((inst) + (NV_PRAMIN >> 4)) << 4) + (off)) = (val))
-#define RDI_REG_WR32(base, sel, addr, val) \
-    { REG_WR32(base, sel, addr); REG_WR32(base, NV_IGRAPH_TC_MINTFCDEBUG_DATA, val); }
-
-struct TIME_FIELDS
-{
-    SHORT Year;
-    SHORT Month;
-    SHORT Day;
-    SHORT Hour;
-    SHORT Minute;
-    SHORT Second;
-    SHORT Milliseconds;
-    SHORT Weekday;
-};
-
-extern "C" __declspec(dllimport) LONG __stdcall HalReadWritePCISpace(ULONG BusNumber, ULONG SlotNumber, ULONG RegisterNumber, PVOID Buffer, ULONG Length, BOOL WritePCISpace);
-extern "C" __declspec(dllimport) void WINAPI RtlTimeToTimeFields(LARGE_INTEGER *Time, TIME_FIELDS *TimeFields);
-extern "C" __declspec(dllimport) void * __stdcall AvGetSavedDataAddress();
-extern "C" __declspec(dllimport) void WINAPI KeQuerySystemTime(LARGE_INTEGER *CurrentTime);
-extern "C" __declspec(dllimport) void WINAPI KeInitializeDpc(void *Dpc, void (WINAPI *DeferredRoutine)(void *, void *, void *, void *), void *DeferredContext);
-extern "C" __declspec(dllimport) ULONG WINAPI HalGetInterruptVector(ULONG BusInterruptLevel, BYTE *Irql);
-extern "C" __declspec(dllimport) void WINAPI KeInitializeInterrupt(void *Interrupt, BYTE (WINAPI *ServiceRoutine)(void *, void *), void *ServiceContext, ULONG Vector, BYTE Irql, int InterruptMode, BOOL ShareVector);
-extern "C" __declspec(dllimport) BYTE WINAPI KeConnectInterrupt(void *Interrupt);
-extern "C" __declspec(dllimport) BOOL WINAPI KeDisconnectInterrupt(void *Interrupt);
-extern "C" __declspec(dllimport) void WINAPI HalRegisterShutdownNotification(HAL_SHUTDOWN_REGISTRATION *Registration, BOOL Register);
-#define LevelSensitive 0
-#define NotificationEvent 0
-typedef BYTE KIRQL;
-extern "C" int __cdecl _outp(unsigned short, int);
-#pragma intrinsic(_outp)
-
-struct LIST_ENTRY_
-{
-    LIST_ENTRY_ *Flink;
-    LIST_ENTRY_ *Blink;
-};
-#define InitializeListHead(ListHead)     ((ListHead)->Flink = (ListHead)->Blink = (ListHead))
-#define KeInitializeEvent(Event, EventType, State)     {         (Event)->Type = (BYTE)(EventType);         (Event)->Size = 4;         (Event)->SignalState = (State);         InitializeListHead((LIST_ENTRY_ *)&(Event)->WaitListHead);     }
-
-inline void REG_WR32(VOID *Ptr, ULONG Addr, ULONG Val)
-{
-    *((volatile DWORD*)((BYTE*)(Ptr) + (Addr))) = Val;
-}
+// GetAddressInfo: where an address lies
+#define ADDR_SYSMEM     1
+#define ADDR_FBMEM      2
+#define ADDR_AGPMEM     3
 
 #pragma optimize("s", on)
 
@@ -206,15 +55,15 @@ CMiniport::InitDMAChannel(
     ULONG FetchTrigger = 128;
     ULONG FetchSize = 128;
     ULONG FetchRequests = 8;
-    m_FifoChID = 0;
-    m_FifoMode = 0;
-    m_FifoAllocCount = 0;
-    m_FifoObjectCount = 0;
-    m_FifoInstance = ReserveInstMem(NV20_GR_CONTEXT_SIZE >> 4);
+    m_HalInfo.FifoChID = 0;
+    m_HalInfo.FifoMode = 0;
+    m_HalInfo.FifoAllocCount = 0;
+    m_HalInfo.FifoObjectCount = 0;
+    m_HalInfo.FifoInstance = ReserveInstMem(NV20_GR_CONTEXT_SIZE >> 4);
 
     HalFifoAllocDMA(FetchTrigger, FetchSize, FetchRequests, DataContext);
 
-    *ppChannel = (VOID *)((ULONG)m_RegisterBase + ((m_FifoChID + 0x80) << 16));
+    *ppChannel = (VOID *)((ULONG)m_RegisterBase + ((m_HalInfo.FifoChID + 0x80) << 16));
 
     return TRUE;
 }
@@ -235,7 +84,7 @@ CMiniport::BindToChannel(
 
     Entry = Hash;
 
-    HalFifoHashAdd(Entry, Object->Handle, m_FifoChID, Object->Instance,
+    HalFifoHashAdd(Entry, Object->Handle, m_HalInfo.FifoChID, Object->Instance,
                    Object->Engine);
 
     return TRUE;
@@ -277,15 +126,15 @@ CMiniport::GetGeneralInfo()
     BYTE *RegisterBase = (BYTE *)m_RegisterBase;
 
     // Chip ID: bits 16-31 of PCI_NV_0, revision ignored.
-    m_ChipId = REG_RD32(RegisterBase, NV_PBUS_PCI_NV_0);
-    m_ChipId >>= 16;
-    m_ChipId &= 0xfffc;
+    m_GenInfo.ChipId = REG_RD32(RegisterBase, NV_PBUS_PCI_NV_0);
+    m_GenInfo.ChipId >>= 16;
+    m_GenInfo.ChipId &= 0xfffc;
 
-    m_MaskRevision = REG_RD32(RegisterBase, NV_PBUS_PCI_NV_2) & 0xff;
+    m_GenInfo.MaskRevision = REG_RD32(RegisterBase, NV_PBUS_PCI_NV_2) & 0xff;
 
-    m_VideoRamSize = REG_RD32(RegisterBase, NV_PFB_CSTATUS);
+    m_GenInfo.VideoRamSize = REG_RD32(RegisterBase, NV_PFB_CSTATUS);
 
-    m_CrystalFreq = CRYSTAL_166;
+    m_GenInfo.CrystalFreq = CRYSTAL_166;
 
     return TRUE;
 }
@@ -305,10 +154,10 @@ CMiniport::InitEngines()
 
     HalMcControlInit();
 
-    m_ChipIntrEn0 = NV_PMC_INTR_EN_0_INTA_HARDWARE;
+    m_GenInfo.ChipIntrEn0 = NV_PMC_INTR_EN_0_INTA_HARDWARE;
 
     // Numerator and denominator of the timer from the NVCLK.
-    INT num = m_NVClk;
+    INT num = m_DacInfo.NVClk;
     INT den = 31250000;
     while ((num % 2 == 0) && (den % 2 == 0))
     {
@@ -341,7 +190,7 @@ CMiniport::InitEngines()
 
     HalVideoControlInit();
 
-    m_GrChID = NUM_FIFOS_NV20;
+    m_HalInfo.GrChID = NUM_FIFOS_NV20;
     HalGrControlInit();
 
     HalFifoControlInit();
@@ -364,7 +213,7 @@ CMiniport::LoadEngines()
     *pAgpCommand = data;
 
     REG_WR32(RegisterBase, NV_PMC_ENABLE, 0xFFFFFFFF);
-    REG_WR32(RegisterBase, NV_PMC_INTR_EN_0, m_ChipIntrEn0);
+    REG_WR32(RegisterBase, NV_PMC_INTR_EN_0, m_GenInfo.ChipIntrEn0);
 
     HalDacLoad();
 
@@ -413,7 +262,7 @@ CMiniport::LoadEngines()
     HalFifoControlLoad();
 
     REG_WR32(RegisterBase, NV_PFIFO_INTR_0, 0xFFFFFFFF);
-    REG_WR32(RegisterBase, NV_PFIFO_INTR_EN_0, m_FifoIntrEn0);
+    REG_WR32(RegisterBase, NV_PFIFO_INTR_EN_0, m_HalInfo.FifoIntrEn0);
 
     return TRUE;
 }
@@ -521,7 +370,7 @@ CMiniport::CreateCtxDmaObject(
     INST_WR32(RegisterBase, Instance, 0, RegValue);
     INST_WR32(RegisterBase, Instance, 4, Limit);
 
-    memset(Object, 0, sizeof(OBJECTINFO));
+    Object->Init();
     Object->Handle = Dma;
     Object->ClassNum = ClassNum;
     Object->Instance = Instance;
@@ -564,7 +413,7 @@ CMiniport::CreateGrObject(
         case NV10_CONTEXT_SURFACES_2D:
         case NV15_IMAGE_BLIT:
         case NV03_MEMORY_TO_MEMORY_FORMAT:
-        case NV1_NULL:
+        case NV01_NULL:
             InstSize = 1 * 16;
             break;
 
@@ -576,14 +425,14 @@ CMiniport::CreateGrObject(
 
     if (Is3D)
     {
-        m_GrCurrentObjects3d[m_FifoChID] = Instance;
+        m_HalInfo.GrCurrentObjects3d[m_HalInfo.FifoChID] = Instance;
 
         HalGrInit3d();
     }
 
     HalGrInitObjectContext(Instance, ClassNum);
 
-    memset(Object, 0, sizeof(OBJECTINFO));
+    Object->Init();
     Object->Handle = Handle;
     Object->ClassNum = ClassNum;
     Object->Instance = Instance;
@@ -678,13 +527,11 @@ CMiniport::InitHardware()
     _outp(XPCICFG_LPCBRIDGE_IO_REGISTER_BASE_0 + 0xC0, 0x01);
 
     // Raise the AGP read request queue depth the kernel left at a low value.
-    LONG (WINAPI *pHalReadWritePCISpace)(ULONG, ULONG, ULONG, PVOID, ULONG, BOOL) = HalReadWritePCISpace;
-
-    pHalReadWritePCISpace(1, 0, 0x4C, &AGPCmd, sizeof(AGPCmd), FALSE);
+    HalReadWritePCISpace(1, 0, 0x4C, &AGPCmd, sizeof(AGPCmd), FALSE);
 
     AGPCmd |= 0x1F000000;
 
-    pHalReadWritePCISpace(1, 0, 0x4C, &AGPCmd, sizeof(AGPCmd), TRUE);
+    HalReadWritePCISpace(1, 0, 0x4C, &AGPCmd, sizeof(AGPCmd), TRUE);
 
     m_InterruptsEnabled = TRUE;
 
@@ -909,13 +756,13 @@ CMiniport::ShutdownEngines()
     // Move each DMA get pointer to its put pointer to drop unfetched data.
     for (ULONG i = 0; i < NUM_FIFOS_NV20; i++)
     {
-        if (m_FifoInUse)
+        if (m_HalInfo.FifoInUse)
         {
-            REG_WR32(RegisterBase, (ULONG)(m_FifoContextAddr1 + (i * FC1_SIZE_NV20) + NV_RAMFC_DMA_GET),
-                     REG_RD32(RegisterBase, (ULONG)(m_FifoContextAddr1 + (i * FC1_SIZE_NV20) + NV_RAMFC_DMA_PUT)));
+            REG_WR32(RegisterBase, (ULONG)(m_HalInfo.FifoContextAddr1 + (i * FC1_SIZE_NV20) + NV_RAMFC_DMA_GET),
+                     REG_RD32(RegisterBase, (ULONG)(m_HalInfo.FifoContextAddr1 + (i * FC1_SIZE_NV20) + NV_RAMFC_DMA_PUT)));
 
             // Clear DMA_METHOD so the next dword is read as a command.
-            REG_WR32(RegisterBase, (ULONG)(m_FifoContextAddr1 + (i * FC1_SIZE_NV20) + NV_RAMFC_DMA_METHOD), 0x0);
+            REG_WR32(RegisterBase, (ULONG)(m_HalInfo.FifoContextAddr1 + (i * FC1_SIZE_NV20) + NV_RAMFC_DMA_METHOD), 0x0);
         }
     }
 
@@ -931,11 +778,11 @@ CMiniport::ShutdownEngines()
     // Force an unload of the current channel.
     HalGrLoadChannelContext(NUM_FIFOS_NV20);
 
-    REG_WR32(RegisterBase, NV_PFB_CFG0, m_FbSave0);
-    REG_WR32(RegisterBase, NV_PFB_CFG1, m_FbSave1);
+    REG_WR32(RegisterBase, NV_PFB_CFG0, m_HalInfo.FbSave0);
+    REG_WR32(RegisterBase, NV_PFB_CFG1, m_HalInfo.FbSave1);
 
-    REG_WR32(RegisterBase, NV_PMC_ENABLE, m_McSave);
-    REG_WR32(RegisterBase, NV_PMC_INTR_EN_0, m_McSaveIntrEn0);
+    REG_WR32(RegisterBase, NV_PMC_ENABLE, m_HalInfo.McSave);
+    REG_WR32(RegisterBase, NV_PMC_INTR_EN_0, m_HalInfo.McSaveIntrEn0);
 
     // Remove the shutdown notification and disconnect the interrupt.
     HalRegisterShutdownNotification(&m_ShutdownRegistration, FALSE);

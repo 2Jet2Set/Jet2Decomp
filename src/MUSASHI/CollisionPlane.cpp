@@ -43,8 +43,6 @@ extern unsigned int g_dwRandom;
 unsigned int g_dwRandom = 1;
 
 
-// Address: 0x00264B7C
-DWORD g_unusedDword = 0;
 // Address: 0x00264B80
 float g_scratchFloat = 0;
 

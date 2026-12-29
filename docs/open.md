@@ -32,9 +32,8 @@ The tree links the way the original did: the game's objects against one library 
    adx_mwin's come out in the SDK object's order from the tree's source. The image has that order in every member but
    two: adx_mwin's eight thread words and adxf_ini's `adxf_flno` lie elsewhere, so some of their names in the game's
    revision aren't the SDK's.
-3. **D3D's encoding tables** (`src/XDK/D3D/data_001C4160.cpp`) stand on the command line, because they open `.rdata`
-   ahead of the game's constants. The other data-only units of D3D and the runtime (`data_0019E228.cpp` and
-   `src/XDK/CRT/data_002653C4.c`) are library members on their own. All three belong in objects that aren't known yet.
+3. **The runtime's data-only unit** (`src/XDK/CRT/data_002653C4.c`) is a library member on its own. It belongs in an object
+   that isn't known yet.
 4. **The order of the game's objects** comes from their claimed addresses (`link.order` takes an object's middle
    function, with special cases for the USB stack, the matrix library and the data units). A project file would have
    it as a written list.
@@ -172,12 +171,8 @@ writes, or a function the link drops.
   E1205, "%s %d", and 0.1f, 3.0f with a third ([Data inside an object](layout.md#data-inside-an-object)).
 - `fill N` in two assembly units where the original's assembler had `ALIGN 16`. ML 6.15 fills with `05 00 00 00 00`
   and `lea` chains, and the image has `jmp short` fills, which a later MASM writes.
-- d3d8.h defines `D3DDIRTYFROMRENDERSTATE` and four more state tables in the header, as constants every object gets a
-  copy of, and the linker keeps one. The tree declares them `extern` with one definition in
-  `XDK/D3D/data_001C4160.cpp`, so DeviceSetup reads a marked copy; the header's own definition would move the kept copy.
-  lazy.cpp's and vshader.cpp's `selectany` tables (`g_MinFilter`) are the same kind, where the original keeps another
-  object's copy, and `g_TextureFormat` is kept from D3D where the original keeps XGRPH's. These are problems of link
-  order, not of any one object.
+- One constant of `.rdata` is aligned to 32, and the image doesn't show which
+  ([Data inside an object](layout.md#data-inside-an-object)).
 
 ## Names in the DSP programs
 
@@ -208,12 +203,12 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   42, `___CrtBuildNumberMT` in 454 of libcmt's 613, `_XapiBuildNumber` in 5 of xapilib's 83, `_XGraphicsBuildNumber`
   in 6 of xgraphics' 38, and `_D3D8BuildNumber` in one of d3d8's 40. The XBE's table of library versions was most
   likely made from those records. The tree's objects carry none, and `xbewrite.py` writes the table from
-  `config/xbe.json`.
+  `config/xbe.json`: a stamp in one object makes our link put its section ahead of `DOLBY`, where the image has no room
+  for one.
 - **Headers.** The library's members hold what the real headers bring in (d3d8.h's state tables in dsound's
-  epdsp.obj). DSound's units include the public `<xtl.h>` and the library's own headers (`XDK/DSound/dsoundi.h`), and
-  the kernel's interface is one header, `XDK/ntos.h`, for DSound, XAPI, the USB stack and the C runtime, laid out as the
-  libraries' CodeView records have it;
-  others of the tree's library units include its own `XDK/Win32.h`, `XDK/D3D.h` and `XDK/unknwn.h` ([Files](#files)).
+  epdsp.obj). The tree's library units include the public headers and each library's own (`XDK/DSound/dsoundi.h`,
+  `XDK/D3D/precomp.hpp`, `XDK/Xapi/xapip.h`). The kernel's interface is one header, `XDK/ntos.h`, laid out as the
+  libraries' CodeView records have it, and the debug monitor's is `XDK/dm.h`.
 
 ## Two CRI functions under the wrong name
 
@@ -230,16 +225,17 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
 ## Files
 
 - **System headers.** The game and MUSASHI take the runtime's functions from the runtime's headers, and the Windows,
-  XAPI, Direct3D 8, XGraphics and DirectSound types and functions from `<xtl.h>` and `<xgraphics.h>`. `XDK/Win32.h`,
-  `XDK/D3D.h` and `XDK/unknwn.h` are only for the library units. Still written by hand in the
-  game and MUSASHI:
+  XAPI, Direct3D 8, XGraphics and DirectSound types and functions from `<xtl.h>` and `<xgraphics.h>`. Still
+  written by hand in the game and MUSASHI:
   - d3d8.h's render and texture state setters (DeviceSetup.cpp, MGameGL.cpp). A unit that calls the real
     `D3DDevice_SetRenderState` or `D3DDevice_SetTextureStageState` keeps a static copy of it (464 bytes with 36
-    relocations, and 176 with 11), which the fold's stand-ins aren't solved with.
+    relocations, and 176 with 11), which the fold's stand-ins aren't solved with. The real calls do give the bytes: of
+    every function of both files but two, SetAddressMode (0x150170), whose setter is an inline of its own, and
+    SetDefaultState (0x1564B0), where the render states can be calls and the texture stage words, which share updates of the dirty
+    flags, can't all be.
   - DirectSound's 3D listener and buffer (`DS3DListenerData`, `DS3DBufferData`). `DS3DLISTENER` and `DS3DBUFFER` hold
     `D3DXVECTOR3`, whose constructors add copies to the unit and change its code.
-  - MUSASHI's two inline buffer wrappers and two texture releases (MGameGL.cpp, layout stand-ins), and the declaration
-    of `D3DDevice_GetTexture2`, which d3d8.h doesn't declare.
+  - MUSASHI's two inline buffer wrappers and two texture releases (MGameGL.cpp, layout stand-ins).
   - Many `extern` declarations in `.cpp` files that belong in headers.
 - **Types the image doesn't show.** The sound items' classes differ in five slots, so a shared interface would need
   types the image doesn't show. MUSASHI's DirectInput views can't include the lower library's headers (the wrapper
@@ -253,8 +249,7 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   (CXboxSaveManager's global in `data_001F97A8.cpp`, the trick name tables in `data_0021C9E0.cpp`). Most are tables used
   from several objects and lying between the data of two others, whose object isn't known. `data_00257C64.cpp` (the
   counter of CPlayerInput::SearchGraph) belongs to one of the units between PlayerHits and HalfpipeSkate. Whether
-  CharacterGridMenu's move tables (`data_0020CC6C.cpp`) have code is open, and the object of
-  `src/XDK/D3D/data_0019E228.cpp` (the deferred render states) isn't known. Nothing reads g_effectQuads' padding and
+  CharacterGridMenu's move tables (`data_0020CC6C.cpp`) have code is open. Nothing reads g_effectQuads' padding and
   g_unusedBuffer (0x20 bytes), and they have no known owner.
 - **Object cuts that aren't proven.** Some files are split from the one ahead where the emitted order seems to end. A
   cut is proven only by a call forward across it, a shared exception handler block, or an order one file can't give

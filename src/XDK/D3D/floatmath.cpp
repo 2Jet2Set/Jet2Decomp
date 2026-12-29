@@ -1,9 +1,8 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Private floating-point routines; claims checked against the 4134 XBE.  Log has no range check in
-   the retail build. */
-#include "segments.h"
-#include "../Win32.h"
+   Private floating-point routines. Log takes its argument unchecked. */
+#include "precomp.hpp"
 
 namespace D3D {
 

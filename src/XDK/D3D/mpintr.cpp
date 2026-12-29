@@ -1,102 +1,12 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Miniport interrupt handling; claims checked against the 4134 XBE.  The 4134 library has no
-   field-rendered interrupt handling in Isr and VBlank. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define offsetof(s, m) ((size_t)&(((s *)0)->m))
+   The miniport's interrupts: the vertical blank, the software methods and the errors. */
+#include "precomp.hpp"
 
-#define NV_PMC_INTR_0 0x00000100
-#define NV_PMC_INTR_EN_0 0x00000140
-#define NV_PMC_INTR_0_PCRTC_PENDING 0x01000000
-#define NV_PGRAPH_INCREMENT 0x0040071c
-#define NV_PGRAPH_INCREMENT_READ_3D_TRIGGER 0x00000002
-#define NV_PCRTC_INTR_0 0x00600100
-#define NV_PCRTC_INTR_0_VBLANK_RESET 0x00000001
-#define NV_PRMCIO_CRX__COLOR 0x006013d4
-#define AV_MODE_OUT_MASK 0xc0000000
-#define AV_MODE_OUT_HDTV 0x80000000
-#define AV_FLAGS_INTERLACED 0x00200000
-#define D3DVBLANK_SWAPDONE 0x00000001
-#define D3DVBLANK_SWAPMISSED 0x00000002
 #define MAX_QUEUED_FLIPS 2
-#define NV_PGRAPH_FIFO 0x00400720
-#define NV_PGRAPH_STATUS 0x00400700
-#define NV_PGRAPH_INTR 0x00400100
-#define NV_PGRAPH_NSOURCE 0x00400108
-#define NV_PGRAPH_TRAPPED_ADDR 0x00400704
-#define NV_PGRAPH_TRAPPED_DATA_LOW 0x00400708
-#define NV_PGRAPH_CTX_SWITCH1 0x0040014c
-#define NV_PGRAPH_ZSTENCILCLEARVALUE 0x00401a88
-#define NV_PGRAPH_INTR_CONTEXT_SWITCH 0x00001000
-#define NV_PGRAPH_INTR_NOTIFY 0x00000001
-#define NV_PGRAPH_INTR_ERROR 0x00100000
-#define NV_PGRAPH_NSOURCE_ILLEGAL_MTHD 0x00000040
-#define NV097_NO_OPERATION 0x00000100
-#define NV_PFIFO_INTR_0 0x00002100
-#define NV_PFIFO_INTR_0_CACHE_ERROR 0x00000001
-#define NV_PFIFO_INTR_0_DMA_PUSHER 0x00001000
-#define NV_PFIFO_INTR_0_SEMAPHORE 0x00100000
-#define NV_PFIFO_INTR_0_ACQUIRE_TIMEOUT 0x01000000
-#define NV_PFIFO_DEBUG_0 0x00002080
-#define NV_PFIFO_CACHES 0x00002500
-#define NV_PFIFO_CACHES_DMA_SUSPEND_BUSY 0x00000010
-#define NV_PFIFO_CACHE1_DMA_PUSH 0x00003220
-#define NV_PFIFO_CACHE1_DMA_PUSH_STATUS_SUSPENDED 0x00001000
-#define NV_PFIFO_CACHE1_DMA_STATE 0x00003228
-#define NV_PFIFO_CACHE1_STATUS 0x00003214
-#define NV_PFIFO_CACHE1_STATUS_LOW_MARK_EMPTY 0x00000010
-#define NV_PFIFO_CACHE1_DMA_PUT 0x00003240
-#define NV_PFIFO_CACHE1_DMA_GET 0x00003244
-#define NV_PFIFO_CACHE1_PULL0 0x00003250
-#define NV_PFIFO_CACHE1_PULL0_HASH_STATE_BUSY 0x00001000
-#define NV_PFIFO_CACHE1_HASH 0x00003258
-#define NV_PMC_INTR_0_PGRAPH_PENDING 0x00001000
-#define NV_PMC_INTR_0_PTIMER_PENDING 0x00100000
-#define NV_PMC_INTR_0_PFIFO_PENDING 0x00000100
-#define NV_PMC_INTR_0_PVIDEO_PENDING 0x00010000
-#define NV_PTIMER_INTR_0 0x00009100
-#define NV_PVIDEO_INTR 0x00008100
-#define NVX_FLIP_IMMEDIATE 1
-#define NVX_FLIP_SYNCHRONIZED 2
-#define NVX_PUSH_BUFFER_RUN 3
-#define NVX_PUSH_BUFFER_FIXUP 4
-#define NVX_FENCE 5
-#define NVX_WRITE_CALLBACK 6
-#define NVX_READ_CALLBACK 7
-#define NVX_DXT1_NOISE_ENABLE 8
-#define NVX_WRITE_REGISTER_VALUE 9
-#define NV_PFIFO_CACHE1_DMA_SUBROUTINE 0x0000324c
-#define NV_PGRAPH_COLORCLEARVALUE 0x0040186c
-#define NV_IGRAPH_TC_TPA_INDEX_SELECT 0x00400750
-#define NV_IGRAPH_TC_TPA_INDEX_DATA 0x00400754
-#define NV_IGRAPH_TC_TPA_DXTDITH_INDEX_ADDRESS 0x00e00050
-#define NV_IGRAPH_TC_DXP_DXTDITH_INDEX_ADDRESS 0x00df0008
-
-extern "C" __declspec(dllimport) BYTE WINAPI KeInsertQueueDpc(void *Dpc, void *SystemArgument1, void *SystemArgument2);
-extern "C" void * __cdecl memcpy(void *, const void *, unsigned int);
-#pragma intrinsic(memcpy)
-extern "C" ULONG __cdecl DbgPrint(const char *Format, ...);
-extern "C" __declspec(dllimport) LONG WINAPI KeSetEvent(void *Event, LONG Increment, BYTE Wait);
-
-inline void REG_WR32(VOID *Ptr, ULONG Addr, ULONG Val)
-{
-    *((volatile DWORD*)((BYTE*)(Ptr) + (Addr))) = Val;
-}
-inline BYTE REG_RD08(VOID *Ptr, ULONG Addr)
-{
-    return *((volatile BYTE*)((BYTE*)(Ptr) + (Addr)));
-}
-inline void REG_WR08(VOID *Ptr, ULONG Addr, BYTE Val)
-{
-    *((volatile BYTE*)((BYTE*)(Ptr) + (Addr))) = Val;
-}
 
 namespace D3D {
-
-void FlushWCCache();
 
 // Address: 0x0019E334
 DWORD g_VideoOffset;
@@ -121,9 +31,9 @@ CMiniport::GetTime()
 
 // Address: 0x00193C50
 // Status: matching
-BYTE WINAPI
+BOOLEAN WINAPI
 CMiniport::Isr(
-    void *InterruptObject,
+    PKINTERRUPT Interrupt,
     void *ServiceContext
     )
 {
@@ -271,7 +181,7 @@ CMiniport::VBlank()
 // Address: 0x00193EF0
 // Status: matching
 // Applies the user fix-up stream and patches the return jump of a run push
-// buffer.  The 4134 build has no validity checks on the stream.
+// buffer.  The stream is taken as it is, unchecked.
 void
 CMiniport::FixupPushBuffer(
     PUSHBUFFERFIXUPINFO *pPushBufferFixupInfo, // WARNING: This is write-combined!
@@ -295,7 +205,7 @@ CMiniport::FixupPushBuffer(
     }
 
     DWORD ReturnOffset = pPushBufferFixupInfo->ReturnOffset;
-    DWORD ReturnAddress = pPushBufferFixupInfo->ReturnAddress & 0x0fffffff;
+    DWORD ReturnAddress = (DWORD)pPushBufferFixupInfo->ReturnAddress & 0x0fffffff;
 
     *((DWORD *)(pPushBuffer + ReturnOffset)) = ReturnAddress + 1;
 
@@ -470,9 +380,8 @@ CMiniport::ShutdownNotification(
 
 // Address: 0x00194210
 // Status: matching
-// The 4134 build keeps the hardware-error DbgPrint and breakpoint but none of
-// the checked-build reporting.  Methods other than the software-method
-// escape are fatal.
+// Any method but the software methods' escape is a hardware error, which is
+// printed and stops in the debugger.
 ULONG
 CMiniport::ServiceGrInterrupt()
 {
@@ -641,7 +550,7 @@ CMiniport::ServiceFifoInterrupt()
 // Status: matching
 void WINAPI
 CMiniport::Dpc(
-    void *Dpc,
+    PKDPC Dpc,
     void *DpcContext,
     void *Arg1,
     void *Arg2
@@ -684,7 +593,7 @@ CMiniport::Dpc(
         }
     } while (pending);
 
-    REG_WR32(regbase, NV_PMC_INTR_EN_0, miniport->m_ChipIntrEn0);
+    REG_WR32(regbase, NV_PMC_INTR_EN_0, miniport->m_GenInfo.ChipIntrEn0);
 }
 
 } // namespace D3D

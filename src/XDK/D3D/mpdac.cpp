@@ -1,38 +1,12 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   DAC related functions; claims checked against the 4134 XBE.  DacProgramVideoStart (0x0018E500) is
-   not recovered yet: the 4134 code reads the field state from I/O port 0x80C0. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define NV_USER_DAC_WRITE_MODE_ADDRESS 0x006813C8
-#define NV_USER_DAC_PALETTE_DATA 0x006813C9
-
-inline void REG_WR08(void *Ptr, ULONG Addr, BYTE Val)
-{
-    *((volatile BYTE*)((BYTE*)(Ptr) + (Addr))) = Val;
-}
+   The miniport's DAC: the gamma ramps and the start of the picture. */
+#include "precomp.hpp"
 
 // Optimize this module for size (favor code space)
 
 #pragma optimize("s", on)
-
-extern "C" int __cdecl _inp(unsigned short);
-#pragma intrinsic(_inp)
-
-#define AV_MODE_OUT_MASK 0xc0000000
-#define AV_MODE_OUT_480P 0x40000000
-#define AV_MODE_OUT_HDTV 0x80000000
-#define AV_FLAGS_FIELD 0x01000000
-#define AV_FLAGS_INTERLACED 0x00200000
-#define NV_PCRTC_START 0x00600800
-
-inline void REG_WR32(void *Ptr, ULONG Addr, ULONG Val)
-{
-    *((volatile DWORD*)((BYTE*)(Ptr) + (Addr))) = Val;
-}
 
 namespace D3D {
 
@@ -47,8 +21,8 @@ CMiniport::DacProgramVideoStart(
 
     BOOL FlippingToOddField;
 
-    // The 4134 library reads the field flip-flop straight from the VGA
-    // status port and inverts it for 480p output.
+    // The field flip-flop is read straight from the VGA status port, and is
+    // the other way round for 480p output.
 
     FlippingToOddField = ((ULONG)(_inp(0x80c0) & 0x20)) >> 5;
     if ((m_DisplayMode & AV_MODE_OUT_MASK) == AV_MODE_OUT_480P)

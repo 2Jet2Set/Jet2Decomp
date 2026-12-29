@@ -1,76 +1,12 @@
-// Pch: segments.h
-/* D3D vertex-shader setup and push-buffer parsing.
-   XBE is 4134. Built with the precompiled header, as
-   the library was, so the two globals come out in the reverse of their definition order (the XDK's own vshader.obj
-   has them so). */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-#include "pusher.h"
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define ASSERTMSG(x,y,z) ((void)0)
-#define NODEFAULT(x) __assume(0)
-#define D3DFVF_POSITION_MASK 0x00e
-#define D3DFVF_XYZRHW 0x004
-#define D3DFVF_XYZB1 0x006
-#define D3DFVF_XYZB4 0x00c
-#define D3DFVF_NORMAL 0x010
-#define D3DFVF_DIFFUSE 0x040
-#define D3DFVF_SPECULAR 0x080
+// Pch: precomp.hpp
+/* Vertex shaders: their creation, and the parsing of declarations and programs into the push buffer. */
+#include "precomp.hpp"
 #define FVF_TEXCOORD_NUMBER(fvf) (((fvf) & 0xf00) >> 8)
-#define SIZEANDTYPE_DISABLED 2
-#define NV097_VERTEX_FORMAT_SIZE(n) ((n) << 4)
-#define NV097_VERTEX_FORMAT_FLOAT 2
-#define NV097_VERTEX_FORMAT_UB_D3D 0
-#define NV097_SET_TRANSFORM_PROGRAM 0xb00
-#define NV097_SET_TRANSFORM_CONSTANT 0xb80
-#define NV097_SET_TRANSFORM_CONSTANT_LOAD 0x1ea4
-#define VERTEXSHADER_PASSTHROUGH 0x2
-#define VERTEXSHADER_HASDIFFUSE 0x400
-#define VERTEXSHADER_HASSPECULAR 0x800
-#define SLOT_POSITION 0
-#define SLOT_WEIGHT 1
-#define SLOT_NORMAL 2
-#define SLOT_DIFFUSE 3
-#define SLOT_SPECULAR 4
-#define SLOT_TEXTURE0 9
 #define VSHADER_BATCH_LIMIT 8
-#define min(a,b) (((a) < (b)) ? (a) : (b))
-#define D3DVSD_END() 0xffffffff
-#define D3DVSD_TOKENTYPEMASK 0xe0000000
-#define D3DVSD_TOKEN_CONSTMEM 4
-#define D3DVSD_MAKETOKENTYPE(type) ((type) << 29)
-#define D3DVSD_CONSTCOUNTMASK 0x1e000000
-#define D3DVSD_CONSTCOUNTSHIFT 25
-#define D3DVSD_CONSTADDRESSMASK 0xff
-#define D3DVSD_CONSTADDRESSSHIFT 0
-#define D3DVSD_TOKEN_NOP 0
-#define D3DVSD_TOKEN_STREAM 1
-#define D3DVSD_TOKEN_STREAMDATA 2
-#define D3DVSD_TOKEN_TESSELLATOR 3
-#define D3DVSD_TOKEN_END 7
-#define D3DVSD_SKIPCOUNTMASK 0x000f0000
-#define D3DVSD_SKIPCOUNTSHIFT 16
-#define D3DVSD_DATATYPEMASK 0x00ff0000
-#define D3DVSD_DATATYPESHIFT 16
-#define D3DVSD_VERTEXREGMASK 0x1f
-#define D3DVSD_VERTEXREGSHIFT 0
-#define D3DVSD_VERTEXREGINMASK 0x00f00000
-#define D3DVSD_VERTEXREGINSHIFT 20
-#define D3DVSDT_NORMPACKED3 0x16
-#define D3DVSDE_DIFFUSE 3
-#define D3DVSDE_SPECULAR 4
-#define D3DVSDE_BACKDIFFUSE 7
-#define D3DVSDE_BACKSPECULAR 8
-#define D3DVSDE_TEXCOORD0 9
-#define D3DVSDE_TEXCOORD3 12
-#define VERTEXSHADER_HASBACKDIFFUSE 0x1000
-#define VERTEXSHADER_HASBACKSPECULAR 0x2000
 #define AUTONONE 0
 #define AUTONORMAL 1
 #define AUTOTEXCOORD 2
 namespace D3D {
-typedef DWORD *PPUSH;
 
 // Address: 0x0019DDA8
 VertexShader g_FvfVertexShader;
@@ -79,10 +15,10 @@ VertexShader g_FvfVertexShader;
 Stream g_Stream[16];
 
 // Address: 0x0019A488
-extern const __declspec(selectany) DWORD g_TextureCount[] = { 2, 3, 4, 1 };
+D3DCONST DWORD g_TextureCount[] = { 2, 3, 4, 1 };
 
 // Address: 0x0019A3C8
-extern const __declspec(selectany) DWORD g_PassthruProgramSpecularFog[48] =
+D3DCONST DWORD g_PassthruProgramSpecularFog[48] =
 {
     0x00000000, 0x0020001b, 0x0836106c, 0x2f100ff8,
     0x00000000, 0x0420061b, 0x083613fc, 0x5011f818,
@@ -99,7 +35,7 @@ extern const __declspec(selectany) DWORD g_PassthruProgramSpecularFog[48] =
 };
 
 // Address: 0x0019A318
-extern const __declspec(selectany) DWORD g_PassthruProgramZFog[44] =
+D3DCONST DWORD g_PassthruProgramZFog[44] =
 {
     0x00000000, 0x022000aa, 0x0836086c, 0x201ff828,
     0x00000000, 0x0020081b, 0x0836106c, 0x2070f820,
@@ -115,7 +51,7 @@ extern const __declspec(selectany) DWORD g_PassthruProgramZFog[44] =
 };
 
 // Address: 0x0019A258
-extern const __declspec(selectany) DWORD g_PassthruProgramWFog[48] =
+D3DCONST DWORD g_PassthruProgramWFog[48] =
 {
     0x00000000, 0x0020001b, 0x0836106c, 0x2f100ff8,
     0x00000000, 0x0420061b, 0x083613fc, 0x5011f818,
@@ -132,16 +68,12 @@ extern const __declspec(selectany) DWORD g_PassthruProgramWFog[48] =
 };
 
 // Address: 0x0019A228
-extern const __declspec(selectany) DWORD g_FixedFunctionPipelineConstants[12] =
+D3DCONST DWORD g_FixedFunctionPipelineConstants[12] =
 {
     0x00000000, 0x3f000000, 0x3f800000, 0x40000000,
     0xbf800000, 0x00000000, 0x3f800000, 0x40000000,
     0x00000000, 0x00000000, 0xbf800000, 0x00000000,
 };
-
-extern const D3DMATRIX g_IdentityMatrix;
-extern const BYTE g_UnitsOfElement[];
-extern const BYTE g_BytesPerUnit[];
 
 // Address: 0x0018FA90
 // Status: matching
@@ -173,7 +105,7 @@ void __stdcall InitializeVertexShaderFromFvf(
     {
         pVertexShader->Flags |= VERTEXSHADER_PASSTHROUGH;
 
-        pVertexShader->Slot[SLOT_POSITION].SizeAndType
+        pVertexShader->Slot[D3DVSDE_POSITION].SizeAndType
              = NV097_VERTEX_FORMAT_SIZE(4)
              | NV097_VERTEX_FORMAT_FLOAT;
 
@@ -181,7 +113,7 @@ void __stdcall InitializeVertexShaderFromFvf(
     }
     else if (position != 0)
     {
-        pVertexShader->Slot[SLOT_POSITION].SizeAndType
+        pVertexShader->Slot[D3DVSDE_POSITION].SizeAndType
              = NV097_VERTEX_FORMAT_SIZE(3)
              | NV097_VERTEX_FORMAT_FLOAT;
 
@@ -200,8 +132,8 @@ void __stdcall InitializeVertexShaderFromFvf(
                 ASSERT(weights == 4);
             }
 
-            pVertexShader->Slot[SLOT_WEIGHT].Offset = offset;
-            pVertexShader->Slot[SLOT_WEIGHT].SizeAndType
+            pVertexShader->Slot[D3DVSDE_BLENDWEIGHT].Offset = offset;
+            pVertexShader->Slot[D3DVSDE_BLENDWEIGHT].SizeAndType
                  = NV097_VERTEX_FORMAT_SIZE(weights)
                  | NV097_VERTEX_FORMAT_FLOAT;
 
@@ -211,8 +143,8 @@ void __stdcall InitializeVertexShaderFromFvf(
 
     if (Fvf & D3DFVF_NORMAL)
     {
-        pVertexShader->Slot[SLOT_NORMAL].Offset = offset;
-        pVertexShader->Slot[SLOT_NORMAL].SizeAndType
+        pVertexShader->Slot[D3DVSDE_NORMAL].Offset = offset;
+        pVertexShader->Slot[D3DVSDE_NORMAL].SizeAndType
              = NV097_VERTEX_FORMAT_SIZE(3)
              | NV097_VERTEX_FORMAT_FLOAT;
 
@@ -221,8 +153,8 @@ void __stdcall InitializeVertexShaderFromFvf(
 
     if (Fvf & D3DFVF_DIFFUSE)
     {
-        pVertexShader->Slot[SLOT_DIFFUSE].Offset = offset;
-        pVertexShader->Slot[SLOT_DIFFUSE].SizeAndType
+        pVertexShader->Slot[D3DVSDE_DIFFUSE].Offset = offset;
+        pVertexShader->Slot[D3DVSDE_DIFFUSE].SizeAndType
              = NV097_VERTEX_FORMAT_SIZE(4)
              | NV097_VERTEX_FORMAT_UB_D3D;
 
@@ -233,8 +165,8 @@ void __stdcall InitializeVertexShaderFromFvf(
 
     if (Fvf & D3DFVF_SPECULAR)
     {
-        pVertexShader->Slot[SLOT_SPECULAR].Offset = offset;
-        pVertexShader->Slot[SLOT_SPECULAR].SizeAndType
+        pVertexShader->Slot[D3DVSDE_SPECULAR].Offset = offset;
+        pVertexShader->Slot[D3DVSDE_SPECULAR].SizeAndType
              = NV097_VERTEX_FORMAT_SIZE(4)
              | NV097_VERTEX_FORMAT_UB_D3D;
 
@@ -255,8 +187,8 @@ void __stdcall InitializeVertexShaderFromFvf(
         DWORD count = g_TextureCount[textureFormats & 3];
         DWORD size = count << 2;
 
-        pVertexShader->Slot[i + SLOT_TEXTURE0].Offset = offset;
-        pVertexShader->Slot[i + SLOT_TEXTURE0].SizeAndType
+        pVertexShader->Slot[i + D3DVSDE_TEXCOORD0].Offset = offset;
+        pVertexShader->Slot[i + D3DVSDE_TEXCOORD0].SizeAndType
             = NV097_VERTEX_FORMAT_SIZE(count)
             | NV097_VERTEX_FORMAT_FLOAT;
 
@@ -266,51 +198,15 @@ void __stdcall InitializeVertexShaderFromFvf(
     }
 }
 
-// Methods, flags and tables used by the device-level entry points below.
-#define NV097_SET_TRANSFORM_PROGRAM_LOAD 0x1e9c
-#define NV097_SET_TRANSFORM_PROGRAM_START 0x1ea0
-#define NV097_SET_TRANSFORM_EXECUTION_MODE 0x1e94
-#define NV097_SET_TEXGEN_PLANE_S(i) (0x0840 + (i) * 0x40)
-#define NV097_SET_FOG_PLANE 0x09d0
-#define D3DSCM_NORESERVEDCONSTANTS 0x10
-#define D3DSCM_96CONSTANTS 0
-#define STATE_NORESERVEDCONSTANTS 0x200
-#define STATE_MULTISAMPLING 0x8000
-#define D3DRS_FOGTABLEMODE 83
-#define D3DRS_ZENABLE 124
-#define D3DRS_MULTISAMPLEANTIALIAS 133
-#define D3DZB_USEW 2
-#define D3DDIRTYFLAG_VERTEXFORMAT 0x00000070
-#define D3DDIRTYFLAG_VERTEXFORMAT_OFFSETS 0x00000040
-#define D3DFVF_RESERVED0 1
-#define VERTEXSHADER_PROGRAM 0x10
-}
-namespace D3D8 {
-extern "C" DWORD D3D__RenderState[];
-}
-#define g_pDevice D3D8::D3D_g_pDevice
-#define D3D__DirtyFlags D3D8::D3D__DirtyFlags
-#define D3D__RenderState D3D8::D3D__RenderState
-extern "C" void * __stdcall LocalFree(void *);
-inline void MemFree(void *p) { LocalFree(p); }
-namespace D3D {
-extern "C" DWORD * WINAPI XMETAL_StartPushCount(CDevice *pDevice, DWORD Count);
-void WINAPI DumpMatrixTransposed(volatile DWORD *pPush, DWORD method, const D3DMATRIX *pMatrix);
-void WINAPI ShadowVertexShaderState(VertexShader *pVertexShader, DWORD Address);
-
-extern "C" void * __stdcall GlobalAlloc(UINT, SIZE_T);
-#define VERTEXSHADER_WRITE 0x1
-#define VERTEXSHADER_STATE 0x8
 #define VSHADER_TYPE_ORDINARY 0x2078
 #define VSHADER_TYPE_STATE 0x7378
-#define E_OUTOFMEMORY_ ((HRESULT)0x8007000EL)
 
 // ShadowVertexShaderState
 // Address: 0x0018FBD0
 // Status: matching
 // Parses the function stream and updates the shadowed copies of the constant
 // registers and program slots. pConstants is uninitialized until the first
-// constant-load entry, as in the original.
+// constant-load entry.
 void WINAPI ShadowVertexShaderState(
     VertexShader *pVertexShader,
     DWORD Address)
@@ -321,7 +217,7 @@ void WINAPI ShadowVertexShaderState(
 
     DWORD *pSlots = &pDevice->m_VertexShaderProgramSlots[Address][0];
 
-    DWORD *pConstants;
+    FLOAT *pConstants;
     DWORD constantSlot;
 
     do {
@@ -359,12 +255,12 @@ PPUSH __stdcall ParseProgram(
     DWORD Dwords) // 'pProgram' size, in dwords
 {
     DWORD batchSize;
-    PPUSH pPush = pDst;
+    PPUSH pPush = (DWORD *)pDst;
 
     do {
         batchSize = min(Dwords, 4 * VSHADER_BATCH_LIMIT); // In dwords
 
-        *pPush = PUSHER_METHOD(NV097_SET_TRANSFORM_PROGRAM, batchSize);
+        *pPush = D3DPUSH_ENCODE(NV097_SET_TRANSFORM_PROGRAM, batchSize);
 
         memcpy((void*) (pPush + 1), pProgram, batchSize * sizeof(DWORD));
 
@@ -398,7 +294,7 @@ void __stdcall ParseDeclarationStream(
         {
         case D3DVSD_MAKETOKENTYPE(D3DVSD_TOKEN_STREAM):
             ASSERTMSG((token & 0x0ffffff0) == 0,
-                      "Bad declaration STREAM token: 0x%lx", token);
+                      "Bad declaration STREAM token");
 
             streamIndex = token & 0xf;
             offset = 0;
@@ -412,7 +308,7 @@ void __stdcall ParseDeclarationStream(
                 // Skip case (both D3DVSD_SKIP and D3DVSD_SKIPBYTES):
 
                 ASSERTMSG((token & 0x07f0ffff) == 0,
-                          "Bad declaration SKIP token: 0x%lx", token);
+                          "Bad declaration SKIP token");
 
                 count = (token & D3DVSD_SKIPCOUNTMASK) >> D3DVSD_SKIPCOUNTSHIFT;
 
@@ -426,11 +322,10 @@ void __stdcall ParseDeclarationStream(
             else
             {
                 ASSERTMSG((token & 0x0f00ffe0) == 0,
-                          "Bad declaration REG token: 0x%lx", token);
+                          "Bad declaration REG token");
 
                 sizeAndType = (token & D3DVSD_DATATYPEMASK) >> D3DVSD_DATATYPESHIFT;
                 reg = (token & D3DVSD_VERTEXREGMASK) >> D3DVSD_VERTEXREGSHIFT;
-
 
 
                 pVertexShader->Slot[reg].Offset = offset;
@@ -508,7 +403,7 @@ void __stdcall ParseDeclarationStream(
 
         case D3DVSD_MAKETOKENTYPE(D3DVSD_TOKEN_CONSTMEM):
             ASSERTMSG((token & 0x01ffff00) == 0,
-                      "Bad delcaration CONST token: 0x%lx", token);
+                      "Bad delcaration CONST token");
 
             count = (token & D3DVSD_CONSTCOUNTMASK) >> D3DVSD_CONSTCOUNTSHIFT;
 
@@ -564,7 +459,7 @@ DWORD __stdcall ParseDeclarationConstants(
             {
                 if (pPush)
                 {
-                    pPush[0] = PUSHER_METHOD(NV097_SET_TRANSFORM_CONSTANT_LOAD, 1);
+                    pPush[0] = D3DPUSH_ENCODE(NV097_SET_TRANSFORM_CONSTANT_LOAD, 1);
                     pPush[1] = address;
                     pPush += 2;
                 }
@@ -584,7 +479,7 @@ DWORD __stdcall ParseDeclarationConstants(
 
                 if (pPush)
                 {
-                    *pPush++ = PUSHER_METHOD(NV097_SET_TRANSFORM_CONSTANT, 4 * batchSize);
+                    *pPush++ = D3DPUSH_ENCODE(NV097_SET_TRANSFORM_CONSTANT, 4 * batchSize);
 
                     memcpy((void*) pPush, pDeclaration, 4 * batchSize * sizeof(DWORD));
 
@@ -603,8 +498,6 @@ DWORD __stdcall ParseDeclarationConstants(
 }
 
 // D3DDevice_CreateVertexShader
-// The 4134 build allocates the shader with GlobalAlloc and has no
-// debug validation.
 // Address: 0x0018FF90
 // Status: matching
 extern "C"
@@ -649,7 +542,7 @@ HRESULT WINAPI D3DDevice_CreateVertexShader(
                         sizeof(*pVertexShader) + programAndConstantsSize);
     if (pVertexShader == NULL)
     {
-        return E_OUTOFMEMORY_;
+        return E_OUTOFMEMORY;
     }
 
     memset(pVertexShader, 0, sizeof(*pVertexShader));
@@ -690,7 +583,7 @@ HRESULT WINAPI D3DDevice_CreateVertexShader(
 
         DWORD* pProgramAndConstants = pVertexShader->ProgramAndConstants;
 
-        functionDwords = ParseProgram(pProgramAndConstants,
+        functionDwords = (DWORD *)ParseProgram(pProgramAndConstants,
                                       pFunction + 1,
                                       4 * shaderLength) - pProgramAndConstants;
     }
@@ -721,7 +614,7 @@ HRESULT WINAPI D3DDevice_CreateVertexShader(
 extern "C"
 void WINAPI D3DDevice_SetStreamSource(
     UINT StreamNumber,
-    D3DResource *pVertexBuffer,
+    D3DVertexBuffer *pVertexBuffer,
     UINT Stride)
 {
     CDevice *pDevice = g_pDevice;
@@ -731,17 +624,15 @@ void WINAPI D3DDevice_SetStreamSource(
         InternalAddRef(pVertexBuffer);
     }
 
-    if (D3D::g_Stream[StreamNumber].pVertexBuffer)
+    if (g_Stream[StreamNumber].pVertexBuffer)
     {
-        // RecordResourceReadPush: the vertex buffer is next unlockable once
-        // the GPU passes the current push buffer position.
-        D3D::g_Stream[StreamNumber].pVertexBuffer->Lock = pDevice->m_CpuTime;
+        pDevice->RecordResourceReadPush(g_Stream[StreamNumber].pVertexBuffer);
 
-        InternalRelease(D3D::g_Stream[StreamNumber].pVertexBuffer);
+        InternalRelease(g_Stream[StreamNumber].pVertexBuffer);
     }
 
     // An unchanged stride only needs the vertex offsets reprogrammed.
-    if (Stride == D3D::g_Stream[StreamNumber].Stride)
+    if (Stride == g_Stream[StreamNumber].Stride)
     {
         D3D__DirtyFlags |= D3DDIRTYFLAG_VERTEXFORMAT_OFFSETS;
     }
@@ -750,8 +641,8 @@ void WINAPI D3DDevice_SetStreamSource(
         D3D__DirtyFlags |= D3DDIRTYFLAG_VERTEXFORMAT;
     }
 
-    D3D::g_Stream[StreamNumber].pVertexBuffer = pVertexBuffer;
-    D3D::g_Stream[StreamNumber].Stride = Stride;
+    g_Stream[StreamNumber].pVertexBuffer = pVertexBuffer;
+    g_Stream[StreamNumber].Stride = Stride;
 }
 
 // D3DDevice_LoadVertexShader
@@ -775,7 +666,7 @@ void WINAPI D3DDevice_LoadVertexShader(
 
     PPUSH pPush = XMETAL_StartPushCount(pDevice, dwordCount + 2);
 
-    Push1V(pPush, NV097_SET_TRANSFORM_PROGRAM_LOAD, Address);
+    Push1(pPush, NV097_SET_TRANSFORM_PROGRAM_LOAD, Address);
 
     memcpy((void *)(pPush + 2), pVertexShader->ProgramAndConstants, 4 * dwordCount);
 
@@ -803,7 +694,7 @@ void WINAPI D3DDevice_SelectVertexShader(
 
         PPUSH pPush = pDevice->StartPush();
 
-        Push2V(pPush,
+        Push2(pPush,
               NV097_SET_TRANSFORM_EXECUTION_MODE,
               6,
               pVertexShader->Flags & 1);
@@ -825,10 +716,6 @@ void WINAPI D3DDevice_SelectVertexShader(
 // D3DDevice_SetShaderConstantMode
 // Address: 0x00190240
 // Status: matching
-// Written with the pusher.hpp helpers on the platform's volatile pointer (::PPUSH from
-// pusher.h; this unit's D3D::PPUSH is the plain pointer the program parser uses): with
-// raw volatile stores VC7 hoists lea edi / push &g_IdentityMatrix above the second and
-// third header stores.
 extern "C"
 void WINAPI D3DDevice_SetShaderConstantMode(
     DWORD Mode)
@@ -858,7 +745,7 @@ void WINAPI D3DDevice_SetShaderConstantMode(
 
         // Reset the remaining fixed function constants.
 
-        ::PPUSH pPush = pDevice->StartPush();
+        PPUSH pPush = pDevice->StartPush();
 
         Push1(pPush, NV097_SET_TRANSFORM_CONSTANT_LOAD, 60);
 
@@ -873,20 +760,20 @@ void WINAPI D3DDevice_SetShaderConstantMode(
 
         // Texgen planes are always the identity.
 
-        DumpMatrixTransposed((DWORD *)pPush, PUSHER_METHOD(NV097_SET_TEXGEN_PLANE_S(0), 16),
+        DumpMatrixTransposed(pPush, D3DPUSH_ENCODE(NV097_SET_TEXGEN_PLANE_S(0), 16),
                              &g_IdentityMatrix);
-        DumpMatrixTransposed((DWORD *)pPush + 17, PUSHER_METHOD(NV097_SET_TEXGEN_PLANE_S(1), 16),
+        DumpMatrixTransposed(pPush + 17, D3DPUSH_ENCODE(NV097_SET_TEXGEN_PLANE_S(1), 16),
                              &g_IdentityMatrix);
-        DumpMatrixTransposed((DWORD *)pPush + 34, PUSHER_METHOD(NV097_SET_TEXGEN_PLANE_S(2), 16),
+        DumpMatrixTransposed(pPush + 34, D3DPUSH_ENCODE(NV097_SET_TEXGEN_PLANE_S(2), 16),
                              &g_IdentityMatrix);
-        DumpMatrixTransposed((DWORD *)pPush + 51, PUSHER_METHOD(NV097_SET_TEXGEN_PLANE_S(3), 16),
+        DumpMatrixTransposed(pPush + 51, D3DPUSH_ENCODE(NV097_SET_TEXGEN_PLANE_S(3), 16),
                              &g_IdentityMatrix);
 
         // Planar fog plane.
 
         Push4f(pPush + 68, NV097_SET_FOG_PLANE, 0.0f, 0.0f, 1.0f, 0.0f);
 
-        pDevice->EndPush((DWORD *)pPush + 73);
+        pDevice->EndPush(pPush + 73);
     }
 }
 
@@ -903,9 +790,9 @@ void WINAPI RestoreVertexShaders(
 
     PPUSH pPush = pDevice->StartPush();
 
-    Push1V(pPush, NV097_SET_TRANSFORM_PROGRAM_LOAD, 0);
+    Push1(pPush, NV097_SET_TRANSFORM_PROGRAM_LOAD, 0);
 
-    pPush = ParseProgram(pPush + 2, pProgram, Dwords);
+    pPush = (DWORD *)ParseProgram(pPush + 2, pProgram, Dwords);
 
     pDevice->EndPush(pPush);
 }
@@ -918,6 +805,11 @@ void WINAPI D3DDevice_DeleteVertexShader(
     DWORD Handle)
 {
     VertexShader *pVertexShader = (VertexShader *)(Handle - D3DFVF_RESERVED0);
+
+    if (!IsVertexProgram(Handle))
+    {
+        DPF_ERR("D3DDevice_DeleteVertexShader - the handle is not a vertex shader's");
+    }
 
     if (--pVertexShader->RefCount == 0)
     {
@@ -956,8 +848,8 @@ void D3DFASTCALL CommonSetPassthroughProgram(
 
         PPUSH pPush = XMETAL_StartPushCount(pDevice, 30 + programDwords);
 
-        Push1V(pPush, NV097_SET_TRANSFORM_CONSTANT_LOAD, 0);
-        PushCountV(pPush + 2, NV097_SET_TRANSFORM_CONSTANT, 8);
+        Push1(pPush, NV097_SET_TRANSFORM_CONSTANT_LOAD, 0);
+        PushCount(pPush + 2, NV097_SET_TRANSFORM_CONSTANT, 8);
 
         float *pConstant = (float *)(pPush + 3);
 
@@ -988,7 +880,7 @@ void D3DFASTCALL CommonSetPassthroughProgram(
 
         Push1(pPush + 11, NV097_SET_TRANSFORM_PROGRAM_LOAD, 0);
 
-        pPush = ParseProgram(pPush + 13, pProgram, programDwords);
+        pPush = (DWORD *)ParseProgram(pPush + 13, pProgram, programDwords);
 
         pDevice->EndPush(pPush);
     }
@@ -1010,9 +902,7 @@ void WINAPI D3DDevice_SetVertexShader(
     DWORD previousFlags = pDevice->m_pVertexShader->Flags;
     DWORD previousDimensionality = pDevice->m_pVertexShader->Dimensionality;
 
-    // A handle to a vertex shader program is a pointer with the low bit set.
-
-    if (Handle & 1)
+    if (IsVertexProgram(Handle))
     {
         pVertexShader = (VertexShader *)(Handle - D3DFVF_RESERVED0);
     }
@@ -1079,14 +969,14 @@ void WINAPI D3DDevice_SetVertexShader(
     if (pVertexShader->Flags & VERTEXSHADER_PASSTHROUGH)
     {
         Push1(pPush, NV097_SET_TRANSFORM_PROGRAM_START, 0);
-        Push2V(pPush + 2, NV097_SET_TRANSFORM_EXECUTION_MODE, 6, 0);
+        Push2(pPush + 2, NV097_SET_TRANSFORM_EXECUTION_MODE, 6, 0);
         pPush = CommonSetViewport(pDevice, pPush + 5);
         pDevice->EndPush(pPush);
         CommonSetPassthroughProgram(pDevice);
     }
     else
     {
-        Push1V(pPush, NV097_SET_TRANSFORM_EXECUTION_MODE, 4);
+        Push1(pPush, NV097_SET_TRANSFORM_EXECUTION_MODE, 4);
         pPush = CommonSetViewport(pDevice, pPush + 2);
         pDevice->EndPush(pPush);
     }

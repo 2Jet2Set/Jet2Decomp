@@ -137,12 +137,15 @@ Some objects have flags of their own:
   runtime with `/O1giy` plus `/Ob0` to `/Ob2`, `/GF`, `/GX` and `/Gz` set per file. CRI's 48 `.c` files use `/O2 /Gy`
   or `/O2 /Ob0 /Gy`. Nearly every library object has one COMDAT per function. Library code goes into named sections
   (`D3D`, `DSOUND`, `XGRPH`, `.XPPCODE`, `.XPPCINIT`), and those objects carry linker directives of their own, such as
-  `/merge:D3D_RD=D3D` and `/section:D3D,ERW`, from the `segments.h` in each library folder. That is where the XBE's
+  `/merge:D3D_RD=D3D` and `/section:D3D,ERW`, from the header each library's objects open with (D3D's `precomp.hpp`,
+  the others' `segments.h`). That is where the XBE's
   `D3D`, `DSOUND`, `XGRPH` and `XPP` sections come from.
 
 `// Pch: HEADER` in a unit's first 20 lines builds it the way a library with a precompiled header is built: HEADER
-first with `/Yc`, then the unit with `/Yu`. D3D's `globals.cpp` and `vshader.cpp` are built this way, as the XDK's own
-objects show. What that does to uninitialized data is in [`.bss` and commons](layout.md#bss-and-commons).
+first with `/Yc`, then the unit with `/Yu`. All of D3D is built this way, as the XDK's own objects show. The unit named
+after the header (`precomp.cpp`) is the one that makes it: it is compiled with `/Yc` itself, and its object is written on
+the build drive, because the symbol `/Yl` gives it spells the object's path. What a precompiled header does to an
+object's functions and data is in [Under a precompiled header](layout.md#under-a-precompiled-header).
 
 ## The build drive
 
@@ -221,7 +224,7 @@ objects and links the game's objects against them, the way the original was link
 ```text
 /nologo /machine:i386 /subsystem:xbox /nodefaultlib /incremental:no /opt:ref /filealign:32 /merge:.CRT=.data
 /stub:<sized DOS stub> /out:t.exe /map:t.map
-pull.obj  <D3D's encoding tables>  <the game's objects in order>
+pull.obj  <the game's objects in order>
 cri.lib xapilib.lib d3d8.lib dsound.lib xgraphics.lib xboxkrnl.lib sse.lib musashi.lib libcmt.lib libcpmt.lib uuid.lib
 ```
 

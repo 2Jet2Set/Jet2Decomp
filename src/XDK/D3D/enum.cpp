@@ -1,56 +1,18 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Adapter and device format enumeration; claims checked against the 4134 XBE.  The 4134 library has
-   no CheckDisplayFormat helper: the format table (g_TextureFormat) flag
-   tests are inline. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-#include "pixelcont.h"
-
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define AV_PACK_MASK 0x000000ff
-#define AV_PACK_HDTV 0x00000004
-#define AV_HDTV_MODE_MASK 0x000e0000
-#define AV_REFRESH_MASK 0x00c00000
-#define AV_FLAGS_60Hz 0x00400000
-#define AV_FLAGS_WIDESCREEN 0x00010000
-#define AV_FLAGS_HDTV_720p 0x00020000
-#define AV_FLAGS_HDTV_1080i 0x00040000
-
-#define FMT_RENDERTARGET 0x80
-#define FMT_DEPTHBUFFER 0x40
-
-#define D3DERR_INVALIDDEVICE ((HRESULT)0x8876086BL)
-#define D3DERR_INVALIDCALL ((HRESULT)0x8876086CL)
-#define D3DERR_NOTAVAILABLE ((HRESULT)0x8876086AL)
-#define D3DUSAGE_RENDERTARGET 0x00000001L
-#define D3DUSAGE_DEPTHSTENCIL 0x00000002L
-#define D3DDEVTYPE_HAL_ 1
-
-#define D3DFMT_LIN_A8R8G8B8 0x12
-#define D3DFMT_LIN_X1R5G5B5 0x1c
-#define D3DFMT_LIN_R5G6B5 0x11
-#define D3DFMT_LIN_X8R8G8B8 0x1e
-
-typedef struct _D3DDISPLAYMODE
-{
-    UINT Width;
-    UINT Height;
-    UINT RefreshRate;
-    DWORD Flags;
-    DWORD Format;
-} D3DDISPLAYMODE;
-
-struct D3DCAPS8;
-namespace D3D8 {
-extern "C" void WINAPI D3DDevice_GetDeviceCaps(D3DCAPS8 *pCaps);
-}
+   Direct3D itself: the adapter's modes, formats and caps. */
+#include "precomp.hpp"
 
 namespace D3D {
 
-
-const DISPLAYMODE *GetTableForCurrentAvInfo();
+// Address: 0x00199820
+// Status: matching
+extern "C"
+Direct3D * WINAPI Direct3DCreate8(UINT SDKVersion)
+{
+    return (Direct3D *)1;
+}
 
 // Counts the table modes that the attached AV pack and display accept; four
 // pixel formats are offered for each.
@@ -193,12 +155,12 @@ HRESULT WINAPI Direct3D_GetDeviceCaps(
         return D3DERR_INVALIDCALL;
     }
 
-    if (DeviceType != D3DDEVTYPE_HAL_)
+    if (DeviceType != D3DDEVTYPE_HAL)
     {
         return D3DERR_INVALIDDEVICE;
     }
 
-    D3D8::D3DDevice_GetDeviceCaps(pCaps);
+    D3DDevice_GetDeviceCaps(pCaps);
 
     return S_OK;
 }
@@ -219,26 +181,26 @@ HRESULT WINAPI Direct3D_CheckDeviceFormat(
         return D3DERR_INVALIDCALL;
     }
 
-    if (DeviceType != D3DDEVTYPE_HAL_)
+    if (DeviceType != D3DDEVTYPE_HAL)
     {
         return D3DERR_INVALIDDEVICE;
     }
 
-    if (!(g_TextureFormat[AdapterFormat] & FMT_RENDERTARGET))
+    if (!IsValidRenderTargetD3DFORMAT(AdapterFormat))
     {
         return D3DERR_NOTAVAILABLE;
     }
 
     if (Usage & D3DUSAGE_DEPTHSTENCIL)
     {
-        if (!(g_TextureFormat[CheckFormat] & FMT_DEPTHBUFFER))
+        if (!IsValidDepthBufferD3DFORMAT(CheckFormat))
         {
             return D3DERR_NOTAVAILABLE;
         }
     }
     else if (Usage & D3DUSAGE_RENDERTARGET)
     {
-        if (!(g_TextureFormat[CheckFormat] & FMT_RENDERTARGET))
+        if (!IsValidRenderTargetD3DFORMAT(CheckFormat))
         {
             return D3DERR_NOTAVAILABLE;
         }
@@ -269,17 +231,17 @@ HRESULT WINAPI Direct3D_CheckDepthStencilMatch(
         return D3DERR_INVALIDCALL;
     }
 
-    if (DeviceType != D3DDEVTYPE_HAL_)
+    if (DeviceType != D3DDEVTYPE_HAL)
     {
         return D3DERR_INVALIDDEVICE;
     }
 
-    if (!(g_TextureFormat[RenderTargetFormat] & FMT_RENDERTARGET))
+    if (!IsValidRenderTargetD3DFORMAT(RenderTargetFormat))
     {
         return D3DERR_NOTAVAILABLE;
     }
 
-    if (!(g_TextureFormat[DepthStencilFormat] & FMT_DEPTHBUFFER))
+    if (!IsValidDepthBufferD3DFORMAT(DepthStencilFormat))
     {
         return D3DERR_NOTAVAILABLE;
     }

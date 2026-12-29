@@ -1,29 +1,12 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Inline array and draw arrays primitives; claims checked against the 4134 XBE. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-#include "pusher.h"
+   The drawing commands: inline arrays, vertex and index ranges, and vertices one by one. */
+#include "precomp.hpp"
 
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define NV097_SET_BEGIN_END 0x17fc
-#define NV097_DRAW_ARRAYS 0x1810
-#define NV097_INLINE_ARRAY 0x1818
-#define PUSHER_NOINC(method) ((method) + 0x40000000)
-#define NV097_SET_BEGIN_END_OP_END 0
-#define DRAW_COUNT_BATCH 256
-#define MAX_PUSH_METHOD_SIZE 2047
-#define STATE_BRACKET 0x800
-#define STATE_BRACKET_FENCE 0x1000
-#define SETFENCE_SEGMENT 1
-#define min(a,b) (((a) < (b)) ? (a) : (b))
-
-namespace D3D {
-DWORD WINAPI SetFence(DWORD Flags);
-}
-#define g_pDevice D3D8::D3D_g_pDevice
-using D3D::XMETAL_StartPushCount;
+// The vertices one NV097_DRAW_ARRAYS word draws, and the words one method takes
+#define DRAW_COUNT_BATCH        256
+#define MAX_PUSH_METHOD_SIZE    2047
 
 namespace D3D {
 
@@ -32,7 +15,7 @@ namespace D3D {
 // Address: 0x00198FD0
 // Status: matching
 void WINAPI FastCopyToWC(
-    DWORD *pPush,
+    PPUSH pPush,
     DWORD *pSource,
     DWORD dwCount)
 {
@@ -88,18 +71,16 @@ void WINAPI FastCopyToWC(
     }
 }
 
-}
-
 // Address: 0x00199060
 // Status: matching
 extern "C"
 void WINAPI D3DDevice_DrawVerticesUP(
-    DWORD PrimitiveType,
+    D3DPRIMITIVETYPE PrimitiveType,
     UINT VertexCount,
     const void *pVertexStreamZeroData,
     UINT VertexStreamZeroStride)
 {
-    D3D::CDevice *pDevice = g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     pDevice->SetStateUP();
 
@@ -110,7 +91,7 @@ void WINAPI D3DDevice_DrawVerticesUP(
     pDevice->EndPush(pPush + 2);
 
     // StartBracket
-    pDevice->m_StateFlags |= STATE_BRACKET;
+    pDevice->m_StateFlags |= STATE_BEGINENDBRACKET;
 
     InlineAttributeData *pAttributeData = &pDevice->m_InlineAttributeData[0];
 
@@ -135,13 +116,13 @@ void WINAPI D3DDevice_DrawVerticesUP(
 
         DWORD count = batchCount * pDevice->m_InlineVertexDwords;
 
-        DWORD *pPush2 = XMETAL_StartPushCount(pDevice, count + 3);
+        PPUSH pPush2 = XMETAL_StartPushCount(pDevice, count + 3);
 
-        PushCount(pPush2++, PUSHER_NOINC(NV097_INLINE_ARRAY), count);
+        PushCount(pPush2++, (D3DPUSH_NOINCREMENT_FLAG + NV097_INLINE_ARRAY), count);
 
         if ((count >= 128) && (attributeCount == 1) && (delta == 0))
         {
-            D3D::FastCopyToWC(pPush2, pVertexStart, count);
+            FastCopyToWC(pPush2, pVertexStart, count);
 
             pVertexStart += count;
             pPush2 += count;
@@ -176,11 +157,11 @@ void WINAPI D3DDevice_DrawVerticesUP(
             pDevice->EndPush(pPush2 + 2);
 
             // EndBracket
-            if (pDevice->m_StateFlags & STATE_BRACKET_FENCE)
+            if (pDevice->m_StateFlags & STATE_SEGMENTFENCEPENDING)
             {
-                D3D::SetFence(SETFENCE_SEGMENT);
+                SetFence(SETFENCE_SEGMENT);
             }
-            pDevice->m_StateFlags &= ~(STATE_BRACKET | STATE_BRACKET_FENCE);
+            pDevice->m_StateFlags &= ~(STATE_BEGINENDBRACKET | STATE_SEGMENTFENCEPENDING);
             return;
         }
 
@@ -192,13 +173,13 @@ void WINAPI D3DDevice_DrawVerticesUP(
 // Status: matching
 extern "C"
 void WINAPI D3DDevice_DrawIndexedVerticesUP(
-    DWORD PrimitiveType,
+    D3DPRIMITIVETYPE PrimitiveType,
     UINT VertexCount,
     const void *pIndexData,
     const void *pVertexStreamZeroData,
     UINT VertexStreamZeroStride)
 {
-    D3D::CDevice *pDevice = g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     pDevice->SetStateUP();
 
@@ -209,7 +190,7 @@ void WINAPI D3DDevice_DrawIndexedVerticesUP(
     pDevice->EndPush(pPush + 2);
 
     // StartBracket
-    pDevice->m_StateFlags |= STATE_BRACKET;
+    pDevice->m_StateFlags |= STATE_BEGINENDBRACKET;
 
     InlineAttributeData *pAttributeData = &pDevice->m_InlineAttributeData[0];
 
@@ -230,9 +211,9 @@ void WINAPI D3DDevice_DrawIndexedVerticesUP(
 
         DWORD count = batchCount * pDevice->m_InlineVertexDwords;
 
-        DWORD *pPush2 = XMETAL_StartPushCount(pDevice, count + 3);
+        PPUSH pPush2 = XMETAL_StartPushCount(pDevice, count + 3);
 
-        PushCount(pPush2++, PUSHER_NOINC(NV097_INLINE_ARRAY), count);
+        PushCount(pPush2++, (D3DPUSH_NOINCREMENT_FLAG + NV097_INLINE_ARRAY), count);
 
         _asm {
             mov edx, pIndexData
@@ -264,11 +245,11 @@ void WINAPI D3DDevice_DrawIndexedVerticesUP(
             pDevice->EndPush(pPush2 + 2);
 
             // EndBracket
-            if (pDevice->m_StateFlags & STATE_BRACKET_FENCE)
+            if (pDevice->m_StateFlags & STATE_SEGMENTFENCEPENDING)
             {
-                D3D::SetFence(SETFENCE_SEGMENT);
+                SetFence(SETFENCE_SEGMENT);
             }
-            pDevice->m_StateFlags &= ~(STATE_BRACKET | STATE_BRACKET_FENCE);
+            pDevice->m_StateFlags &= ~(STATE_BEGINENDBRACKET | STATE_SEGMENTFENCEPENDING);
             return;
         }
 
@@ -281,11 +262,11 @@ void WINAPI D3DDevice_DrawIndexedVerticesUP(
 // Symbol: _D3DDevice_DrawVertices@12
 extern "C"
 void WINAPI D3DDevice_DrawVertices(
-    DWORD PrimitiveType,
+    D3DPRIMITIVETYPE PrimitiveType,
     UINT StartVertex,
     UINT VertexCount)
 {
-    D3D::CDevice *pDevice = g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     pDevice->SetStateVB(0);
 
@@ -295,7 +276,7 @@ void WINAPI D3DDevice_DrawVertices(
 
     Push1(pPush, NV097_SET_BEGIN_END, PrimitiveType);
 
-    PushCount(pPush + 2, PUSHER_NOINC(NV097_DRAW_ARRAYS), drawArraysCount);
+    PushCount(pPush + 2, (D3DPUSH_NOINCREMENT_FLAG + NV097_DRAW_ARRAYS), drawArraysCount);
 
     while (VertexCount > DRAW_COUNT_BATCH)
     {
@@ -387,8 +368,6 @@ __forceinline void MMXMemCpyDwordBlock(
 
 #pragma warning(pop)
 
-#define NV097_ARRAY_ELEMENT16 0x1800
-#define NV097_ARRAY_ELEMENT32 0x1808
 #define ARRAY_ELEMENT16_BATCH 511
 #define ARRAY_ELEMENT16_BLOCK_VERTICES_MIN (30 + 32)
 
@@ -397,16 +376,16 @@ __forceinline void MMXMemCpyDwordBlock(
 // Symbol: _D3DDevice_DrawIndexedVertices@12
 extern "C"
 void WINAPI D3DDevice_DrawIndexedVertices(
-    DWORD PrimitiveType,
+    D3DPRIMITIVETYPE PrimitiveType,
     UINT VertexCount,
     const WORD *pIndexData)
 {
-    D3D::CDevice *pDevice = g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     pDevice->SetStateVB(pDevice->m_IndexBase);
 
     // StartBracket
-    pDevice->m_StateFlags |= STATE_BRACKET;
+    pDevice->m_StateFlags |= STATE_BEGINENDBRACKET;
 
     PPUSH pPush = XMETAL_StartPushCount(pDevice, 2 + 7 + 1 + ARRAY_ELEMENT16_BATCH);
 
@@ -423,7 +402,7 @@ void WINAPI D3DDevice_DrawIndexedVertices(
         {
             dwAlign--;
 
-            PushCount(pPush, PUSHER_NOINC(NV097_ARRAY_ELEMENT16), dwAlign);
+            PushCount(pPush, (D3DPUSH_NOINCREMENT_FLAG + NV097_ARRAY_ELEMENT16), dwAlign);
 
             __asm
             {
@@ -451,7 +430,7 @@ void WINAPI D3DDevice_DrawIndexedVertices(
 
         do
         {
-            PushCount(pPush, PUSHER_NOINC(NV097_ARRAY_ELEMENT16), arrayCount);
+            PushCount(pPush, (D3DPUSH_NOINCREMENT_FLAG + NV097_ARRAY_ELEMENT16), arrayCount);
 
             MMXMemCpyDwordBlock((void*) pPush, pIndexData, arrayCount);
 
@@ -471,7 +450,7 @@ void WINAPI D3DDevice_DrawIndexedVertices(
 
     DWORD arrayCount = VertexCount >> 1;
 
-    PushCount(pPush, PUSHER_NOINC(NV097_ARRAY_ELEMENT16), arrayCount);
+    PushCount(pPush, (D3DPUSH_NOINCREMENT_FLAG + NV097_ARRAY_ELEMENT16), arrayCount);
 
     __asm
     {
@@ -497,23 +476,15 @@ void WINAPI D3DDevice_DrawIndexedVertices(
     pDevice->EndPush(pPush + 2);
 
     // EndBracket
-    if (pDevice->m_StateFlags & STATE_BRACKET_FENCE)
+    if (pDevice->m_StateFlags & STATE_SEGMENTFENCEPENDING)
     {
-        D3D::SetFence(SETFENCE_SEGMENT);
+        SetFence(SETFENCE_SEGMENT);
     }
-    pDevice->m_StateFlags &= ~(STATE_BRACKET | STATE_BRACKET_FENCE);
+    pDevice->m_StateFlags &= ~(STATE_BEGINENDBRACKET | STATE_SEGMENTFENCEPENDING);
 }
 
 // Immediate-mode vertex submission (drawprim.cpp).  The push stores are
-// volatile: the original keeps them in source order.
-#define NV097_SET_VERTEX4F 0x1518
-#define NV097_SET_VERTEX_DATA2F_M(r) (0x1880 + (r) * 8)
-#define NV097_SET_VERTEX_DATA4F_M(r) (0x1a00 + (r) * 16)
-#define D3DVSDE_VERTEX (-1)
-
-namespace D3D {
-void WINAPI SetState();
-}
+// volatile, which keeps them in source order.
 
 // Address: 0x00199600
 // Status: matching
@@ -523,7 +494,7 @@ void WINAPI D3DDevice_SetVertexData2f(
     FLOAT a,
     FLOAT b)
 {
-    D3D::CDevice *pDevice = g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     PPUSH pPush = pDevice->StartPush();
 
@@ -542,7 +513,7 @@ void WINAPI D3DDevice_SetVertexData4f(
     FLOAT c,
     FLOAT d)
 {
-    D3D::CDevice *pDevice = g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     PPUSH pPush = pDevice->StartPush();
 
@@ -557,11 +528,11 @@ void WINAPI D3DDevice_SetVertexData4f(
 // Status: matching
 extern "C"
 void WINAPI D3DDevice_Begin(
-    DWORD PrimitiveType)
+    D3DPRIMITIVETYPE PrimitiveType)
 {
-    D3D::CDevice *pDevice = g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
-    D3D::SetState();
+    SetState();
 
     PPUSH pPush = pDevice->StartPush();
 
@@ -570,7 +541,7 @@ void WINAPI D3DDevice_Begin(
     pDevice->EndPush(pPush + 2);
 
     // StartBracket
-    pDevice->m_StateFlags |= STATE_BRACKET;
+    pDevice->m_StateFlags |= STATE_BEGINENDBRACKET;
 }
 
 // Address: 0x001996E0
@@ -578,7 +549,7 @@ void WINAPI D3DDevice_Begin(
 extern "C"
 void WINAPI D3DDevice_End()
 {
-    D3D::CDevice *pDevice = g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     PPUSH pPush = pDevice->StartPush();
 
@@ -587,9 +558,11 @@ void WINAPI D3DDevice_End()
     pDevice->EndPush(pPush + 2);
 
     // EndBracket
-    if (pDevice->m_StateFlags & STATE_BRACKET_FENCE)
+    if (pDevice->m_StateFlags & STATE_SEGMENTFENCEPENDING)
     {
-        D3D::SetFence(SETFENCE_SEGMENT);
+        SetFence(SETFENCE_SEGMENT);
     }
-    pDevice->m_StateFlags &= ~(STATE_BRACKET | STATE_BRACKET_FENCE);
+    pDevice->m_StateFlags &= ~(STATE_BEGINENDBRACKET | STATE_SEGMENTFENCEPENDING);
+}
+
 }

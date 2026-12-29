@@ -16,10 +16,10 @@ Shoutout KeybadeBlox and co, for their JSRF research and getting the decomp star
 <!-- progress: written by tools/commit.py -->
 |  | Now |
 | --- | ---: |
-| Objects finished | 819 of 819 (100.0%) |
+| Objects finished | 818 of 818 (100.0%) |
 | Functions matched | 7,734 of 7,734 (100.0%) |
 | AI slop functions | 155 |
-| Other fake layout | 205 |
+| Other fake layout | 164 |
 | Linked XBE bytes matched | 1,750,261 of 1,750,261 (100.0%) |
 <!-- /progress -->
 

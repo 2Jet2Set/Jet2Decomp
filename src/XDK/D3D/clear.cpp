@@ -1,34 +1,10 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Wacks the hardware for the Clear command; claims checked against the 4134 XBE.
-   The debug validation and the shader snapshot hook are compiled out. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-#include "pixelcont.h"
-#include "pusher.h"
-
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define D3DCLEAR_TARGET 0x000000f0
-#define D3DCLEAR_ZBUFFER 0x00000001
-#define D3DCLEAR_STENCIL 0x00000002
-#define D3DZ_MAX_D16 65535.0
-#define D3DZ_MAX_D24S8 16777215.0
-#define D3DZ_MAX_F16 511.9375
-#define D3DZ_MAX_F24S8 1.0e30
-#define NV097_SET_SURFACE_FORMAT 0x0208
-#define NV097_SET_CLEAR_RECT_HORIZONTAL 0x1d98
-#define NV097_SET_ZSTENCIL_CLEAR_VALUE 0x1d8c
-#define NV097_SET_SURFACE_FORMAT_TYPE_SWIZZLE 0x00000200
-#define NV097_SET_SURFACE_FORMAT_TYPE_PITCH 0x00000100
-#define min(a,b) (((a) < (b)) ? (a) : (b))
-#define NODEFAULT(x) __assume(0)
+   The Clear command. */
+#include "precomp.hpp"
 
 namespace D3D {
-
-namespace PixelJar {
-DWORD __stdcall GetSurfaceFormat(D3DPixelContainer *pRenderTarget, D3DPixelContainer *pZBuffer);
-}
 
 // Address: 0x00193830
 // Status: matching
@@ -41,7 +17,7 @@ void WINAPI D3DDevice_Clear(
     float Z,
     DWORD Stencil)
 {
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
     D3DRECT rect;
     PPUSH pPush;
 

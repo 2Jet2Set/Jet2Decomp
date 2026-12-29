@@ -1,154 +1,18 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Render and texture state; claims checked against the 4134 XBE.  The
-   library inlines
-   CommonSetOccludeZStencilEn and CommonSetAntiAliasingControl into their
-   callers, and keeps CommonSetControl0 and CommonSetViewport out of line.
-   The NV097 method numbers below are the encodings seen in the XBE. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-#include "pixelcont.h"
+   Render and texture states. */
+#include "precomp.hpp"
 
-// D3D render state numbers (index into D3D__RenderState).
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define D3DRS_SIMPLE_MAX 0x52
-#define D3DRS_DEFERRED_MAX 0x75
-#define D3DRS_POLYGONOFFSETZSLOPESCALE 0x4d
-#define D3DRS_POLYGONOFFSETZOFFSET 0x4e
-#define D3DRS_POINTOFFSETENABLE 0x4f
-#define D3DRS_WIREFRAMEOFFSETENABLE 0x50
-#define D3DRS_SOLIDOFFSETENABLE 0x51
-#define D3DRS_PSTEXTUREMODES 117
-#define D3DRS_VERTEXBLEND 118
-#define D3DRS_FOGCOLOR 119
-#define D3DRS_FILLMODE 120
-#define D3DRS_BACKFILLMODE 121
-#define D3DRS_TWOSIDEDLIGHTING 122
-#define D3DRS_NORMALIZENORMALS 123
-#define D3DRS_ZENABLE 124
-#define D3DRS_STENCILENABLE 125
-#define D3DRS_STENCILFAIL 126
-#define D3DRS_FRONTFACE 127
-#define D3DRS_CULLMODE 128
-#define D3DRS_TEXTUREFACTOR 129
-#define D3DRS_ZBIAS 130
-#define D3DRS_LOGICOP 131
-#define D3DRS_EDGEANTIALIAS 132
-#define D3DRS_MULTISAMPLEANTIALIAS 133
-#define D3DRS_MULTISAMPLEMASK 134
-#define D3DRS_MULTISAMPLEMODE 135
-#define D3DRS_MULTISAMPLERENDERTARGETMODE 136
-#define D3DRS_SHADOWFUNC 137
-#define D3DRS_LINEWIDTH 138
-#define D3DRS_DXT1NOISEENABLE 139
-#define D3DRS_YUVENABLE 140
-#define D3DRS_OCCLUSIONCULLENABLE 141
-#define D3DRS_STENCILCULLENABLE 142
-#define D3DRS_ROPZCMPALWAYSREAD 143
-#define D3DRS_ROPZREAD 144
-#define D3DRS_DONOTCULLUNCOMPRESSED 145
-
-#define D3DCMP_NEVER 0x200
-#define D3DCULL_NONE 0
-#define D3DZB_USEW 2
-#define D3DSTENCILOP_KEEP 0x1e00
-#define STATE_DXTNOISEENABLE 0x1
-
-// NV097 (Kelvin) methods, subchannel 0.
-#define NV097_NO_OPERATION 0x0100
-#define NV097_WAIT_FOR_IDLE 0x0110
-#define NV097_SET_CONTROL0 0x0290
-#define NV097_SET_COMBINER_FACTOR0 0x0a60
-#define NV097_SET_FOG_COLOR 0x02a8
-#define NV097_SET_DEPTH_TEST_ENABLE 0x030c
-#define NV097_SET_STENCIL_TEST_ENABLE 0x032c
-#define NV097_SET_SKIN_MODE 0x0328
-#define NV097_SET_LINE_SMOOTH_ENABLE 0x0320
-#define NV097_SET_CULL_FACE_ENABLE 0x0308
-#define NV097_SET_CULL_FACE 0x039c
-#define NV097_SET_FRONT_FACE 0x03a0
-#define NV097_SET_NORMALIZATION_ENABLE 0x03a4
-#define NV097_SET_STENCIL_OP_FAIL 0x0370
-#define NV097_SET_LINE_WIDTH 0x0380
-#define NV097_SET_FRONT_POLYGON_MODE 0x038c
-#define NV097_SET_LOGIC_OP_ENABLE 0x17bc
-#define NV097_SET_ZMIN_MAX_CONTROL 0x1d78
-#define NV097_SET_ANTI_ALIASING_CONTROL 0x1d7c
-#define NV097_SET_OCCLUDE_ZSTENCIL_EN 0x1d84
-#define NV097_SET_ZSTENCIL_CLEAR_VALUE 0x1d8c
-#define NV097_SET_SHADOW_DEPTH_FUNC 0x1e6c
-#define NV097_SET_CULL_FACE_V_FRONT 0x404
-#define NV097_SET_CULL_FACE_V_BACK 0x405
-#define NVX_DXT1_NOISE_ENABLE 8
-#define NVX_WRITE_REGISTER_VALUE 9
-#define NV_PGRAPH_DEBUG_5 0x00400094
-#define NV_PGRAPH_DEBUG_6 0x00400b80
 #define NUM_COMBINERS 8
-
-#include "pusher.h"
-#define NV097_SET_VIEWPORT_OFFSET(i) (0x0a20 + (i) * 16)
-#define NV097_SET_VIEWPORT_SCALE(i) (0x0af0 + (i) * 16)
-#define NV097_SET_CLIP_MIN 0x0394
-#define STATE_NORESERVEDCONSTANTS 0x200
-#define VERTEXSHADER_PASSTHROUGH 0x2
-#define VERTEXSHADER_PROGRAM 0x10
-// Only the leading fields of the vertex shader object are read here.
-#define STATE_MULTISAMPLING 0x8000
-__forceinline void Push4f(DWORD *pPush, DWORD method, float a, float b, float c, float d)
-{
-    pPush[0] = PUSHER_METHOD(method, 4);
-    ((float *)pPush)[1] = a;
-    ((float *)pPush)[2] = b;
-    ((float *)pPush)[3] = c;
-    ((float *)pPush)[4] = d;
-}
-__forceinline void Push2f(DWORD *pPush, DWORD method, float a, float b)
-{
-    pPush[0] = PUSHER_METHOD(method, 2);
-    ((float *)pPush)[1] = a;
-    ((float *)pPush)[2] = b;
-}
-
-// Where the value expression is scheduled after the method store, the 4134
-// library evidently expanded the push in place.
-// Layout: stand-in (made-up macros that cast a plain DWORD * to volatile at each store, where the library declares the push pointer PPUSH)
-#define Push2Late(pPush, method, a, b) \
-    { ((volatile DWORD *)(pPush))[0] = PUSHER_METHOD(method, 2); ((volatile DWORD *)(pPush))[1] = (a); ((volatile DWORD *)(pPush))[2] = (b); }
-#define Push1Late(pPush, method, value) \
-    { ((volatile DWORD *)(pPush))[0] = PUSHER_METHOD(method, 1); ((volatile DWORD *)(pPush))[1] = (value); }
-extern "C" const DWORD D3DSIMPLERENDERSTATEENCODE[];
-extern "C" const DWORD D3DDIRTYFROMRENDERSTATE[];
-namespace D3D8 {
-extern "C" DWORD D3D__RenderState[];
-extern "C" DWORD D3D__TextureState[4][32];
-extern "C" void WINAPI D3DDevice_SetRenderTarget(D3DSurface *pRenderTarget, D3DSurface *pZBuffer);
-extern "C" void D3D_CommonSetDebugRegisters();
-}
-
-#define D3D__DirtyFlags D3D8::D3D__DirtyFlags
-#define D3D__RenderState D3D8::D3D__RenderState
-#define g_pDevice D3D8::D3D_g_pDevice
-
-inline DWORD SwapRgb(DWORD x)
-{
-    return (x & 0xff00ff00) | ((x & 0xff) << 16) | ((x >> 16) & 0xff);
-}
-inline float Floatify(DWORD x) { return *(float *)&x; }
-inline DWORD Dwordify(float x) { return *(DWORD *)&x; }
 
 namespace D3D {
 
-void __stdcall MatrixProduct4x4(D3DMATRIX *res, CONST D3DMATRIX *a, CONST D3DMATRIX *b);
-extern "C" void WINAPI D3DDevice_SetRenderStateNotInline(LONG State, DWORD Value);
-extern "C" void WINAPI D3DDevice_SetRenderState_CullMode(DWORD Value);
-extern "C" __forceinline void WINAPI D3DDevice_SetRenderState_FillMode(DWORD Value);
-
 typedef void (WINAPI *RENDERSTATEFN)(DWORD);
-extern D3DCONST RENDERSTATEFN g_ComplexRenderStateFunctionTable[];
+extern CONST RENDERSTATEFN g_ComplexRenderStateFunctionTable[];
 
-// Sets the NV097_SET_OCCLUDE_ZSTENCIL_EN register (inlined in 4134).
-__forceinline DWORD *CommonSetOccludeZStencilEn(CDevice* pDevice, DWORD *pPush)
+// Sets the NV097_SET_OCCLUDE_ZSTENCIL_EN register.
+__forceinline PPUSH CommonSetOccludeZStencilEn(CDevice* pDevice, PPUSH pPush)
 {
     DWORD occlude = 0;
 
@@ -170,11 +34,11 @@ __forceinline DWORD *CommonSetOccludeZStencilEn(CDevice* pDevice, DWORD *pPush)
         }
     }
 
-    Push1V(pPush, NV097_SET_OCCLUDE_ZSTENCIL_EN, occlude);
+    Push1(pPush, NV097_SET_OCCLUDE_ZSTENCIL_EN, occlude);
     return pPush + 2;
 }
 
-// Sets the anti-aliasing control register (inlined in 4134).
+// Sets the anti-aliasing control register.
 __forceinline void CommonSetAntiAliasingControl(CDevice* pDevice)
 {
     // The passthrough program and viewport are dependent upon the
@@ -182,11 +46,11 @@ __forceinline void CommonSetAntiAliasingControl(CDevice* pDevice)
 
     CommonSetPassthroughProgram(pDevice);
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     pPush = CommonSetViewport(pDevice, pPush);
 
-    Push1V(pPush,
+    Push1(pPush,
           NV097_SET_ANTI_ALIASING_CONTROL,
           (D3D__RenderState[D3DRS_MULTISAMPLEANTIALIAS] & 0xf)
         | (D3D__RenderState[D3DRS_MULTISAMPLEMASK] << 16));
@@ -207,7 +71,7 @@ void WINAPI D3DDevice_SetRenderState_MultiSampleMode(
     D3DSurface* pRenderTarget = pDevice->m_pRenderTarget;
     if (pRenderTarget == pDevice->m_pFrameBuffer[0])
     {
-        D3D8::D3DDevice_SetRenderTarget(pRenderTarget, pDevice->m_pZBuffer);
+        D3DDevice_SetRenderTarget(pRenderTarget, pDevice->m_pZBuffer);
     }
 }
 
@@ -224,7 +88,7 @@ void WINAPI D3DDevice_SetRenderState_MultiSampleRenderTargetMode(
     D3DSurface* pRenderTarget = pDevice->m_pRenderTarget;
     if (pRenderTarget != pDevice->m_pFrameBuffer[0])
     {
-        D3D8::D3DDevice_SetRenderTarget(pRenderTarget, pDevice->m_pZBuffer);
+        D3DDevice_SetRenderTarget(pRenderTarget, pDevice->m_pZBuffer);
     }
 }
 
@@ -256,11 +120,11 @@ __declspec(naked) void D3DFASTCALL D3DDevice_SetRenderState_Simple(
         ; edx = Value
 
     Simple_Start:
-        mov     eax, g_Device.m_pPut
+        mov     eax, g_Device.m_Pusher.m_pPut
         add     eax, 8
-        cmp     eax, g_Device.m_pThreshold
+        cmp     eax, g_Device.m_Pusher.m_pThreshold
         jae     Simple_MakeSpace
-        mov     [g_Device.m_pPut], eax
+        mov     [g_Device.m_Pusher.m_pPut], eax
         mov     [eax-8], ecx
         mov     [eax-4], edx
         ret
@@ -268,7 +132,7 @@ __declspec(naked) void D3DFASTCALL D3DDevice_SetRenderState_Simple(
     Simple_MakeSpace:
         push    edx
         push    ecx
-        call    D3DDevice_MakeSpace
+        call    MakeSpace
         pop     ecx
         pop     edx
         jmp     Simple_Start
@@ -299,18 +163,15 @@ void WINAPI D3DDevice_SetRenderStateNotInline(
     }
 }
 
-}
-namespace D3D8 {
-
 // Recomputes the cached projection * viewport transform.
 // Address: 0x0018E9C0
 // Status: matching
-void D3D_UpdateProjectionViewportTransform()
+void WINAPI UpdateProjectionViewportTransform()
 {
     __declspec(align(16)) D3DMATRIX viewportTransform;
     float fm11, fm22, fm33, fm41, fm42, fm43, fm44;
 
-    D3D::CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     // This is based on clipX = -1.0, clipY = 1.0
 
@@ -362,9 +223,6 @@ void D3D_UpdateProjectionViewportTransform()
     D3D__DirtyFlags |= D3DDIRTYFLAG_TRANSFORM;
 }
 
-}
-namespace D3D {
-
 // Address: 0x0018EB00
 // Status: matching
 extern "C"
@@ -375,7 +233,7 @@ void WINAPI D3DDevice_SetRenderState_EdgeAntiAlias(
 
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     // Note that we don't do PointSmoothEnable because that's truly
     // PointSpritesEnable, which is done via D3DRS_POINTSPRITEENABLE.
@@ -403,7 +261,7 @@ void WINAPI D3DDevice_SetRenderState_ShadowFunc(
 {
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     // Oddly enough, the hardware takes 0-based values for
     // NV097_SET_SHADOW_DEPTH_FUNC:
@@ -415,7 +273,6 @@ void WINAPI D3DDevice_SetRenderState_ShadowFunc(
     D3D__RenderState[D3DRS_SHADOWFUNC] = Value;
 }
 
-// The method dword store is kept ahead of the value store with volatile stores (Push1Late).
 // Address: 0x0018EB80
 // Status: matching
 extern "C"
@@ -424,12 +281,12 @@ void WINAPI D3DDevice_SetRenderState_FogColor(
 {
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     // Note that this requires a 'SwapRgb' whereas no other color register
     // does (why I don't know)...
 
-    Push1Late(pPush, NV097_SET_FOG_COLOR, SwapRgb(Value));
+    Push1(pPush, NV097_SET_FOG_COLOR, SwapRgb(Value));
 
     pDevice->EndPush(pPush + 2);
 
@@ -444,7 +301,7 @@ void WINAPI D3DDevice_SetRenderState_CullMode(
 {
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     if (Value == D3DCULL_NONE)
     {
@@ -475,7 +332,7 @@ void WINAPI D3DDevice_SetRenderState_FrontFace(
 {
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     Push1(pPush, NV097_SET_FRONT_FACE, Value);
 
@@ -499,7 +356,7 @@ void WINAPI D3DDevice_SetRenderState_NormalizeNormals(
 {
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     Push1(pPush, NV097_SET_NORMALIZATION_ENABLE, Value);
 
@@ -525,24 +382,23 @@ void WINAPI D3DDevice_SetRenderState_TextureFactor(
 
     if (pDevice->m_pPixelShader == NULL)
     {
-        volatile DWORD *pPush = pDevice->StartPush();
+        PPUSH pPush = pDevice->StartPush();
 
-        // Hit NV097_SET_COMBINER_FACTOR0 and NV097_SET_COMBINER_FACTOR1 for
+        // Hit NV097_SET_COMBINER_FACTOR0(0) and NV097_SET_COMBINER_FACTOR1 for
         // all the stages.  The pushes are volatile (xmetal.h PPUSH), which
         // keeps VC7 from turning the fill into rep stosd.
 
-        *pPush++ = PUSHER_METHOD(NV097_SET_COMBINER_FACTOR0, 2 * NUM_COMBINERS);
+        *pPush++ = D3DPUSH_ENCODE(NV097_SET_COMBINER_FACTOR0(0), 2 * NUM_COMBINERS);
 
         for (DWORD i = 0; i < 2 * NUM_COMBINERS; i++)
             *pPush++ = Value;
 
-        pDevice->EndPush((DWORD *)pPush);
+        pDevice->EndPush(pPush);
     }
 
     D3D__RenderState[D3DRS_TEXTUREFACTOR] = Value;
 }
 
-// The method dword store is kept ahead of the value store with volatile stores (Push1Late).
 // Address: 0x0018ED20
 // Status: matching
 extern "C"
@@ -562,9 +418,9 @@ void WINAPI D3DDevice_SetRenderState_LineWidth(
         width = 0x1ff;
     }
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
-    Push1Late(pPush, NV097_SET_LINE_WIDTH, width);
+    Push1(pPush, NV097_SET_LINE_WIDTH, width);
 
     pDevice->EndPush(pPush + 2);
 
@@ -597,7 +453,7 @@ void WINAPI D3DDevice_SetRenderState_Dxt1NoiseEnable(
     {
         pDevice->m_StateFlags ^= STATE_DXTNOISEENABLE;
 
-        DWORD *pPush = pDevice->StartPush();
+        PPUSH pPush = pDevice->StartPush();
 
         Push1(pPush, NV097_WAIT_FOR_IDLE, 0);
 
@@ -643,7 +499,7 @@ void WINAPI D3DDevice_SetRenderState_LogicOp(
 {
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     if (Value == 0)
     {
@@ -677,7 +533,7 @@ void WINAPI D3DDevice_SetRenderState_FillMode(
 {
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     DWORD backFillMode = D3D__RenderState[D3DRS_TWOSIDEDLIGHTING]
                        ? D3D__RenderState[D3DRS_BACKFILLMODE]
@@ -685,14 +541,13 @@ void WINAPI D3DDevice_SetRenderState_FillMode(
 
     // Set both NV097_SET_FRONT_POLYGON_MODE and NV097_SET_BACK_POLYGON_MODE:
 
-    Push2Late(pPush, NV097_SET_FRONT_POLYGON_MODE, Value, backFillMode);
+    Push2(pPush, NV097_SET_FRONT_POLYGON_MODE, Value, backFillMode);
 
     pDevice->EndPush(pPush + 3);
 
     D3D__RenderState[D3DRS_FILLMODE] = Value;
 }
 
-// The method dword store is kept ahead of the value store with volatile stores (Push1Late).
 // Address: 0x0018EF40
 // Status: matching
 extern "C"
@@ -704,7 +559,6 @@ void WINAPI D3DDevice_SetRenderState_BackFillMode(
     D3DDevice_SetRenderState_FillMode(D3D__RenderState[D3DRS_FILLMODE]);
 }
 
-// The method dword store is kept ahead of the value store with volatile stores (Push1Late).
 // Address: 0x0018EFA0
 // Status: matching
 extern "C"
@@ -736,7 +590,7 @@ void WINAPI D3DDevice_SetRenderState_VertexBlend(
 
     D3D__DirtyFlags |= D3DDIRTYFLAG_TRANSFORM;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     Push1(pPush, NV097_SET_SKIN_MODE, Value);
 
@@ -748,42 +602,8 @@ void WINAPI D3DDevice_SetRenderState_VertexBlend(
 // Texture-stage state setters that need immediate hardware programming.
 // Stage state numbers: 12 COLOROP, 22..27 BUMPENV*, 28 TEXCOORDINDEX,
 // 29 BORDERCOLOR, 30 COLORKEYCOLOR.
-#define D3DTSS_COLOROP 12
-#define D3DTSS_BUMPENVMAT00 22
-#define D3DTSS_BUMPENVLOFFSET 27
-#define D3DTSS_TEXCOORDINDEX 28
-#define D3DTSS_BORDERCOLOR 29
-#define D3DTSS_COLORKEYCOLOR 30
-#define D3DTSS_DEFERRED_TEXTURE_STATE_MAX 12
-#define D3DTSS_DEFERRED_MAX 22
-#define D3DTOP_BUMPENVMAP 25
-#define D3DTSS_TCI_PASSTHRU 0x00000000
-#define D3DTSS_TCI_CAMERASPACENORMAL 0x00010000
-#define D3DTSS_TCI_CAMERASPACEPOSITION 0x00020000
-#define D3DTSS_TCI_CAMERASPACEREFLECTIONVECTOR 0x00030000
-#define D3DTSS_TCI_OBJECT 0x00040000
-#define D3DTSS_TCI_SPHERE 0x00050000
-#define D3DDIRTYFLAG_TEXTURE_STATE 0x0000000f
-#define D3DDIRTYFLAG_VERTEXFORMAT 0x00000070
-#define D3DDIRTYFLAG_TEXTURE_STATE_0 0x00000001
-#define D3DDIRTYFLAG_COMBINERS 0x00000800
-#define D3DDIRTYFLAG_SHADER_STAGE_PROGRAM 0x00004000
-#define SLOT_TEXTURE0 9
-#define NV097_SET_VERTEX_DATA4UB(i) (0x1940 + (i) * 4)
-#define NV097_SET_TEXGEN_S(i) (0x03c0 + (i) * 16)
-#define NV097_SET_TEXGEN_S_V_DISABLE 0
-#define NV097_SET_TEXGEN_S_V_EYE_LINEAR 0x2400
-#define NV097_SET_TEXGEN_S_V_OBJECT_LINEAR 0x2401
-#define NV097_SET_TEXGEN_S_V_SPHERE_MAP 0x2402
-#define NV097_SET_TEXGEN_S_V_NORMAL_MAP 0x8511
-#define NV097_SET_TEXGEN_S_V_REFLECTION_MAP 0x8512
-#define NV097_SET_TEXTURE_SET_BUMP_ENV_MAT00(i) (0x1b28 + (i) * 0x40)
-#define NV097_SET_TEXTURE_BORDER_COLOR(i) (0x1b24 + (i) * 0x40)
-#define NV097_SET_COLOR_KEY_COLOR(i) (0x0ae0 + (i) * 4)
 }
-extern "C" const DWORD D3DDIRTYFROMTEXTURESTATE[];
 namespace D3D {
-extern BYTE g_SlotMapping[];
 
 // Address: 0x0018F060
 // Status: matching
@@ -794,7 +614,7 @@ VOID WINAPI D3DDevice_SetTextureState_TexCoordIndex(
 {
     CDevice* pDevice = g_pDevice;
 
-    D3D8::D3D__TextureState[Stage][D3DTSS_TEXCOORDINDEX] = Value;
+    D3D__TextureState[Stage][D3DTSS_TEXCOORDINDEX] = Value;
 
     // Initialize assuming D3DTSS_TCI_PASSTHRU:
 
@@ -817,7 +637,7 @@ VOID WINAPI D3DDevice_SetTextureState_TexCoordIndex(
 
         // Stomp the texture coordinate with (0, 0, 0, 1).
 
-        Push1(pPush, NV097_SET_VERTEX_DATA4UB(SLOT_TEXTURE0 + Stage), 0xff000000);
+        Push1(pPush, NV097_SET_VERTEX_DATA4UB(D3DVSDE_TEXCOORD0 + Stage), 0xff000000);
         pPush += 2;
 
         switch (texGen)
@@ -852,11 +672,11 @@ VOID WINAPI D3DDevice_SetTextureState_TexCoordIndex(
 
     // Handle the re-mapping of a stage:
 
-    g_SlotMapping[SLOT_TEXTURE0 + Stage] = SLOT_TEXTURE0 + (BYTE) mapToStage;
+    g_SlotMapping[D3DVSDE_TEXCOORD0 + Stage] = D3DVSDE_TEXCOORD0 + (BYTE) mapToStage;
 
     // Set S, T, and R all to the same mode.  We leave Q disabled:
 
-    pPush[0] = PUSHER_METHOD(NV097_SET_TEXGEN_S(Stage), 3);
+    pPush[0] = D3DPUSH_ENCODE(NV097_SET_TEXGEN_S(Stage), 3);
     pPush[1] = texgenMode;
     pPush[2] = texgenMode;
     pPush[3] = texgenMode;
@@ -878,6 +698,10 @@ VOID WINAPI D3DDevice_SetTextureState_TexCoordIndex(
                         D3DDIRTYFLAG_VERTEXFORMAT);
 }
 
+// The lowest value of a bump environment matrix
+// Address: 0x0019A224
+const float F_MINUS_8 = -8.0f;
+
 // Address: 0x0018F180
 // Status: matching
 extern "C"
@@ -887,6 +711,14 @@ VOID WINAPI D3DDevice_SetTextureState_BumpEnv(
     DWORD Value)
 {
     CDevice* pDevice = g_pDevice;
+
+    if (DBG_CHECK(TRUE))
+    {
+        if ((Floatify(Value) < F_MINUS_8) || (Floatify(Value) >= 8.0f))
+        {
+            DPF_ERR("Invalid bump environment matrix value");
+        }
+    }
 
     // D3D uses the i'th texture stage to express the bump map data, where
     // the environment is in the next stage.  NV20 uses the i+1'th stage,
@@ -900,7 +732,7 @@ VOID WINAPI D3DDevice_SetTextureState_BumpEnv(
 
     if (textureUnit & 3)
     {
-        DWORD *pPush = pDevice->StartPush();
+        PPUSH pPush = pDevice->StartPush();
 
         Push1(pPush,
               NV097_SET_TEXTURE_SET_BUMP_ENV_MAT00(textureUnit)
@@ -910,7 +742,7 @@ VOID WINAPI D3DDevice_SetTextureState_BumpEnv(
         pDevice->EndPush(pPush + 2);
     }
 
-    D3D8::D3D__TextureState[Stage][Type] = Value;
+    D3D__TextureState[Stage][Type] = Value;
 }
 
 // Address: 0x0018F1F0
@@ -922,13 +754,13 @@ VOID WINAPI D3DDevice_SetTextureState_BorderColor(
 {
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     Push1(pPush, NV097_SET_TEXTURE_BORDER_COLOR(Stage), Value);
 
     pDevice->EndPush(pPush + 2);
 
-    D3D8::D3D__TextureState[Stage][D3DTSS_BORDERCOLOR] = Value;
+    D3D__TextureState[Stage][D3DTSS_BORDERCOLOR] = Value;
 }
 
 // Address: 0x0018F230
@@ -940,13 +772,13 @@ VOID WINAPI D3DDevice_SetTextureState_ColorKeyColor(
 {
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     Push1(pPush, NV097_SET_COLOR_KEY_COLOR(Stage), Value);
 
     pDevice->EndPush(pPush + 2);
 
-    D3D8::D3D__TextureState[Stage][D3DTSS_COLORKEYCOLOR] = Value;
+    D3D__TextureState[Stage][D3DTSS_COLORKEYCOLOR] = Value;
 }
 
 // Address: 0x0018F270
@@ -960,7 +792,7 @@ void WINAPI D3DDevice_SetTextureStageStateNotInline(
     if (Type < D3DTSS_DEFERRED_TEXTURE_STATE_MAX)
     {
         D3D__DirtyFlags |= (D3DDIRTYFLAG_TEXTURE_STATE_0 << Stage);
-        D3D8::D3D__TextureState[Stage][Type] = Value;
+        D3D__TextureState[Stage][Type] = Value;
     }
     else if (Type == D3DTSS_COLOROP)
     {
@@ -973,12 +805,12 @@ void WINAPI D3DDevice_SetTextureStageStateNotInline(
                             D3DDIRTYFLAG_SHADER_STAGE_PROGRAM |
                             D3DDIRTYFLAG_TEXTURE_STATE);
 
-        D3D8::D3D__TextureState[Stage][Type] = Value;
+        D3D__TextureState[Stage][Type] = Value;
     }
     else if (Type < D3DTSS_DEFERRED_MAX)
     {
         D3D__DirtyFlags |= D3DDIRTYFROMTEXTURESTATE[Type];
-        D3D8::D3D__TextureState[Stage][Type] = Value;
+        D3D__TextureState[Stage][Type] = Value;
     }
     else if (Type == D3DTSS_TEXCOORDINDEX)
     {
@@ -1004,18 +836,18 @@ void WINAPI D3DDevice_SetTextureStageStateNotInline(
 // shader.
 // Address: 0x0018F360
 // Status: matching
-DWORD * D3DFASTCALL CommonSetTextureBumpEnv(
+PPUSH D3DFASTCALL CommonSetTextureBumpEnv(
     CDevice* pDevice,
-    DWORD *pPush)
+    PPUSH pPush)
 {
     DWORD stage = (pDevice->m_pPixelShader == NULL) ? 0 : 1;
 
     for (DWORD unit = 1; unit <= 3; unit++)
     {
-        PushCountV(pPush, NV097_SET_TEXTURE_SET_BUMP_ENV_MAT00(unit), 6);
+        PushCount(pPush, NV097_SET_TEXTURE_SET_BUMP_ENV_MAT00(unit), 6);
 
         memcpy((void*) (pPush + 1),
-               &D3D8::D3D__TextureState[stage][D3DTSS_BUMPENVMAT00],
+               &D3D__TextureState[stage][D3DTSS_BUMPENVMAT00],
                6 * sizeof(DWORD));
 
         pPush += 7;
@@ -1025,13 +857,13 @@ DWORD * D3DFASTCALL CommonSetTextureBumpEnv(
     return pPush;
 }
 
-// Sets the NV097_SET_VIEWPORT_OFFSET, NV097_SET_VIEWPORT_SCALE, and
+// Sets the NV097_SET_VIEWPORT_OFFSET(0), NV097_SET_VIEWPORT_SCALE(0), and
 // NV097_SET_CLIP_MIN registers as appropriate for the current state.
 // Address: 0x0018F3B0
 // Status: matching
-DWORD * D3DFASTCALL CommonSetViewport(
+PPUSH D3DFASTCALL CommonSetViewport(
     CDevice* pDevice,
-    DWORD *pPush)
+    PPUSH pPush)
 {
     FLOAT clipNear;
     FLOAT clipFar;
@@ -1119,12 +951,11 @@ DWORD * D3DFASTCALL CommonSetViewport(
     return pPush + 3;
 }
 
-// The method dword store is kept ahead of the value store with volatile stores (Push1Late).
 // Address: 0x0018F590
 // Status: matching
-DWORD * D3DFASTCALL CommonSetControl0(
+PPUSH D3DFASTCALL CommonSetControl0(
     CDevice* pDevice,
-    DWORD *pPush)
+    PPUSH pPush)
 {
     DWORD control0 = 0x00100001;
 
@@ -1151,19 +982,17 @@ DWORD * D3DFASTCALL CommonSetControl0(
         }
     }
 
-    Push1Late(pPush, NV097_SET_CONTROL0, control0);
+    Push1(pPush, NV097_SET_CONTROL0, control0);
 
     return pPush + 2;
-}
-
 }
 
 // Sets the Z-cull debug registers; shadows are kept in the miniport.
 // Address: 0x0018F5F0
 // Status: matching
-void D3D8::D3D_CommonSetDebugRegisters()
+void D3DFASTCALL CommonSetDebugRegisters()
 {
-    D3D::CDevice* pDevice = g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     // Debug register 5:
 
@@ -1190,7 +1019,7 @@ void D3D8::D3D_CommonSetDebugRegisters()
 
     // Set the state, synchronized to the push-buffer:
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     Push1(pPush, NV097_WAIT_FOR_IDLE, 0);
 
@@ -1211,8 +1040,6 @@ void D3D8::D3D_CommonSetDebugRegisters()
     pDevice->EndPush(pPush + 12);
 }
 
-namespace D3D {
-
 // Address: 0x0018F6C0
 // Status: matching
 extern "C"
@@ -1221,7 +1048,7 @@ void WINAPI D3DDevice_SetRenderState_ZEnable(
 {
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     Push1(pPush,
           NV097_SET_DEPTH_TEST_ENABLE,
@@ -1247,11 +1074,11 @@ void WINAPI D3DDevice_SetRenderState_ZEnable(
 
     if ((oldValue == D3DZB_USEW) || (Value == D3DZB_USEW))
     {
-        D3D8::D3D_UpdateProjectionViewportTransform();
+        UpdateProjectionViewportTransform();
 
         CommonSetPassthroughProgram(pDevice);
 
-        DWORD *pPush = pDevice->StartPush();
+        PPUSH pPush = pDevice->StartPush();
 
         pPush = CommonSetControl0(pDevice, pPush);
 
@@ -1269,7 +1096,7 @@ void WINAPI D3DDevice_SetRenderState_StencilEnable(
 {
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     pPush = CommonSetOccludeZStencilEn(pDevice, pPush);
 
@@ -1282,7 +1109,6 @@ void WINAPI D3DDevice_SetRenderState_StencilEnable(
     D3D__RenderState[D3DRS_STENCILENABLE] = Value;
 }
 
-// The method dword store is kept ahead of the value store with volatile stores (Push1Late).
 // Address: 0x0018F7F0
 // Status: matching
 extern "C"
@@ -1291,11 +1117,11 @@ void WINAPI D3DDevice_SetRenderState_StencilFail(
 {
     CDevice* pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     pPush = CommonSetOccludeZStencilEn(pDevice, pPush);
 
-    Push1Late(pPush, NV097_SET_STENCIL_OP_FAIL, Value);
+    Push1(pPush, NV097_SET_STENCIL_OP_FAIL, Value);
 
     pDevice->EndPush(pPush + 2);
 
@@ -1312,7 +1138,7 @@ void WINAPI D3DDevice_SetRenderState_YuvEnable(
 
     D3D__RenderState[D3DRS_YUVENABLE] = Value;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     pPush = CommonSetControl0(pDevice, pPush);
 
@@ -1329,7 +1155,7 @@ void WINAPI D3DDevice_SetRenderState_OcclusionCullEnable(
 
     D3D__RenderState[D3DRS_OCCLUSIONCULLENABLE] = Value;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     pPush = CommonSetOccludeZStencilEn(pDevice, pPush);
 
@@ -1346,7 +1172,7 @@ void WINAPI D3DDevice_SetRenderState_StencilCullEnable(
 
     D3D__RenderState[D3DRS_STENCILCULLENABLE] = Value;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     pPush = CommonSetOccludeZStencilEn(pDevice, pPush);
 
@@ -1361,7 +1187,7 @@ void WINAPI D3DDevice_SetRenderState_RopZCmpAlwaysRead(
 {
     D3D__RenderState[D3DRS_ROPZCMPALWAYSREAD] = Value;
 
-    D3D8::D3D_CommonSetDebugRegisters();
+    CommonSetDebugRegisters();
 }
 
 // Address: 0x0018F990
@@ -1372,7 +1198,7 @@ void WINAPI D3DDevice_SetRenderState_RopZRead(
 {
     D3D__RenderState[D3DRS_ROPZREAD] = Value;
 
-    D3D8::D3D_CommonSetDebugRegisters();
+    CommonSetDebugRegisters();
 }
 
 // Address: 0x0018F9B0
@@ -1383,10 +1209,9 @@ void WINAPI D3DDevice_SetRenderState_DoNotCullUncompressed(
 {
     D3D__RenderState[D3DRS_DONOTCULLUNCOMPRESSED] = Value;
 
-    D3D8::D3D_CommonSetDebugRegisters();
+    CommonSetDebugRegisters();
 }
 
-// The method dword store is kept ahead of the value store with volatile stores (Push1Late).
 // Address: 0x0018F9D0
 // Status: matching
 extern "C"
@@ -1400,7 +1225,6 @@ void WINAPI D3DDevice_SetRenderState_MultiSampleAntiAlias(
     CommonSetAntiAliasingControl(pDevice);
 }
 
-// The method dword store is kept ahead of the value store with volatile stores (Push1Late).
 // Address: 0x0018FA30
 // Status: matching
 extern "C"
@@ -1414,8 +1238,14 @@ void WINAPI D3DDevice_SetRenderState_MultiSampleMask(
     CommonSetAntiAliasingControl(pDevice);
 }
 
-// Render states from D3DRS_DEFERRED_MAX up are handled by one function each.
+// Address: 0x0022E554
+BYTE g_SlotMapping[] =
+{
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+};
 
+// Render states from D3DRS_DEFERRED_MAX up are handled by one function each.
 D3DCONST RENDERSTATEFN g_ComplexRenderStateFunctionTable[] =
 {
     D3DDevice_SetRenderState_PSTextureModes,            // D3DRS_PSTEXTUREMODES
@@ -1449,16 +1279,4 @@ D3DCONST RENDERSTATEFN g_ComplexRenderStateFunctionTable[] =
     D3DDevice_SetRenderState_DoNotCullUncompressed,     // D3DRS_DONOTCULLUNCOMPRESSED
 };
 
-// The lower bound of the bump environment matrix. The image keeps
-// it behind the table, so here it is defined there, and outside this file, which keeps it although no code reads it.
-// Address: 0x0019A224
-// Layout: stand-in (made extern only so the compiler keeps a constant no code reads)
-extern const float F_MINUS_8 = -8.0f;
-
-// Address: 0x0022E554
-BYTE g_SlotMapping[] =
-{
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-};
 }

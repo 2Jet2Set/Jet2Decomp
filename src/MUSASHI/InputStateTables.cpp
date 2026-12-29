@@ -30,7 +30,9 @@ HRESULT __stdcall CController::AddDevice(CInputDevice * device) {
 // image has them behind the controller object's vtable, at the head of this object's read-only data.
 // The offsets of the axes in the state of a mouse and of a joystick (DIMOUSESTATE2 and
 // DIJOYSTATE2 start with lX, lY, lZ, lRx, lRy, lRz).
-extern const DWORD g_keyboardOffsets[256];
+// .rdata opens at 0x1C4160, a multiple of 32, with tables aligned to 8: one of its constants is aligned to 32.
+// Layout: stand-in (the alignment stands on this table, the first of its object's and on a multiple of 32; the image does not show which constant has it)
+extern __declspec(align(32)) const DWORD g_keyboardOffsets[256];
 // Address: 0x001E1A40
 const DWORD g_keyboardOffsets[256] = {
 	0, 4, 8, 0xc, 0x10, 0x14, 0x18, 0x1c,

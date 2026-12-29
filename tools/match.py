@@ -402,21 +402,29 @@ def dsp_tables(unit):
     return out
 
 
+def makes_pch(unit):
+    """Whether the unit is the one that makes the precompiled header: it has the header's name, as precomp.cpp has."""
+    return bool(unit.get('pch')) and unit['file'].stem == Path(unit['pch']).stem
+
+
 def pch_flags(unit, vc):
     """A unit with `// Pch: HEADER` (first 20 lines) is built as a library made with a precompiled header was:
     HEADER is compiled first (/Yc) and the unit uses it (/Yu), so the unit's first include is HEADER. Measured
     effect: the unit's uninitialized data comes out in the reverse of its definition order instead of by a hash
-    of the names. Returns the compiler's exit code and output for HEADER, and the flags for the unit. The stub
-    and the precompiled header lie on the build drive, so their paths are the same length in every checkout."""
+    of the names. The unit that makes the header is compiled with /Yc itself. Returns the compiler's exit code and
+    output for HEADER, and the flags for the unit. The stub and the precompiled header lie on the build drive, so
+    their paths are the same length in every checkout."""
     if not unit.get('pch'):
         return 0, '', []
     rel = unit['rel'].replace('/', '__')
     where = paths.BUILD / 'drive' / 'pch' / rel
     where.mkdir(parents=True, exist_ok=True)
-    stub = 'stub' + unit['file'].suffix
-    (where / stub).write_text(f'#include "{unit["pch"]}"\n', encoding='utf-8')
     there = '\\'.join([build_drive(), 'pch', rel])
     pch = there + '\\unit.pch'
+    if makes_pch(unit):
+        return 0, '', [f'/Yc{unit["pch"]}', f'/Fp{pch}']
+    stub = 'stub' + unit['file'].suffix
+    (where / stub).write_text(f'#include "{unit["pch"]}"\n', encoding='utf-8')
     code, text = run_cl(['/nologo', '/c', *WARN_FLAGS, *unit['flags'], f'/I{drive_path(unit["file"].parent)}',
                          f'/Yc{unit["pch"]}', f'/Fp{pch}', f'/Fo{where / "stub.obj"}', there + '\\' + stub],
                         unit['file'].parent, vc)
@@ -436,8 +444,14 @@ def compile_unit(unit, cached):
         if code == 0:
             if unit.get('dsp'):
                 pre = [*pre, '/I' + build_drive() + '\\dsp']
-            flags = ['/nologo', '/c', *WARN_FLAGS, *unit['flags'], *pre, f'/Fo{obj}', drive_path(unit['file'])]
+            out = str(obj)
+            if makes_pch(unit):
+                # the symbol of /Yl spells the object's path, so the object is written on the build drive first
+                out = '\\'.join([build_drive(), 'pch', unit['rel'].replace('/', '__'), 'unit.obj'])
+            flags = ['/nologo', '/c', *WARN_FLAGS, *unit['flags'], *pre, f'/Fo{out}', drive_path(unit['file'])]
             code, text = run_cl(flags, unit['file'].parent, paths.VC7)
+            if code == 0 and out != str(obj):
+                shutil.copyfile(paths.BUILD / 'drive' / out[3:].replace('\\', '/'), obj)
     text = '\n'.join(l for l in text.splitlines() if l.strip() != unit['file'].name)
     unit['compile'] = {'cached': False, 'code': code, 'output': text}
     if code == 0 and obj.is_file():

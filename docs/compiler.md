@@ -732,6 +732,11 @@ is never read at all is dropped before the compiler looks.
 - **Finding the symbol.** The aligned symbol has no user that reads a stack parameter without a frame, so a symbol with
   such a user is ruled out (`g_boostQuadVertices` would give 0xA2960 its frame but take the frame away from a
   constructor that has none). Where several fit and no address tells them apart, the function stays marked (0xA2960).
+- **The first declaration decides.** A symbol first declared while its class is only named (`class CDevice; extern CDevice
+  g_Device;` ahead of the class) or without the alignment counts as unaligned in every function of the unit, and the
+  storage is still aligned when the class is, by an aligned member. Direct3D_CreateDevice (0x18E460) names g_Device, whose
+  matrices are `align(16)`, and reads its parameters from esp. So a user without a frame rules a symbol out only where its
+  unit sees the aligned type first.
 - **An unused pointer to the aligned global**, `ScratchPad * pad = &g_scratchPad;`, is such a reference: it gives the
   frame and no code (0xC3A60), and leaves the `??_G` behind the function as it is. `#pragma optimize("y", off)`
   gives the plain frame too, but it also catches what the compiler writes right behind the function, so a `??_G` behind
@@ -1182,8 +1187,13 @@ pushes, an early `lea`, or two neighbours swapped far down a run of straight cod
   local is made behind the table base's load, and written in the subscript it is made ahead of it. A struct local at the
   top of a loop body changes the order of copies (0x22AF0).
 - Floats copied as words (`vCopy`, docs/smilebit.md) aren't float uses, and their stores mix with the x87 code behind
-  them (0x15520): the copy isn't carried into the arithmetic after it, which reads the destination from memory. `volatile` stores keep source order and prevent `rep stosd` (the XDK's push-buffer pointer is a
-  `volatile DWORD *`). A pointer view for a store that may alias keeps a load next to its ALU operation (0x4BF70).
+  them (0x15520): the copy isn't carried into the arithmetic after it, which reads the destination from memory. `volatile`
+  stores keep source order and prevent `rep stosd`, and a plain store may move ahead of them. The XDK's push buffer
+  pointer is `typedef volatile DWORD *PPUSH`, and every function that takes or returns one has that type. `Push1` to
+  `Push3` store method and values through it, so the method stays ahead of a value still being worked out; the float
+  forms (`Push2f`, `Push4f`) store the values through `(float *)`, which lets them move. A fence is written through a plain
+  structure (SetFence, 0x191390), so its zeros come first. A pointer view for a store that may alias keeps a load next to
+  its ALU operation (0x4BF70).
 - A copy of three ints as an unrolled `for` schedules differently from three statements (0x83F50, 0x836F0). A run of
   stores starts with the member read from a local structure (0x14F340).
 - Smaller levers: `a = b = x` against separate statements; raw dword copies, which stop forwarding into a following

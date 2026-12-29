@@ -1,154 +1,10 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Wacks the hardware for state changes that are handled lazily; claims checked against the 4134
-   XBE.  The NV097 method numbers are written as (count << 18) + method. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-#include "pusher.h"
+   The state that is sent to the hardware only when something is drawn. */
+#include "precomp.hpp"
 
-#define g_pDevice D3D8::D3D_g_pDevice
-#define D3D__DirtyFlags D3D8::D3D__DirtyFlags
-
-namespace D3D8 {
-extern "C" DWORD D3D__RenderState[];
-extern "C" DWORD D3D__TextureState[4][32];
-}
-#define D3D__RenderState D3D8::D3D__RenderState
-#define D3D__TextureState D3D8::D3D__TextureState
-
-// D3D render state numbers (index into D3D__RenderState).
-#define D3DRS_FOGENABLE 82
-#define D3DRS_FOGTABLEMODE 83
-#define D3DRS_FOGSTART 84
-#define D3DRS_FOGEND 85
-#define D3DRS_FOGDENSITY 86
-#define D3DRS_RANGEFOGENABLE 87
-#define D3DRS_SPECULARENABLE 93
-#define D3DRS_POINTSIZE 106
-#define D3DRS_POINTSIZE_MIN 107
-#define D3DRS_POINTSPRITEENABLE 108
-#define D3DRS_POINTSCALEENABLE 109
-#define D3DRS_POINTSCALE_A 110
-#define D3DRS_POINTSCALE_B 111
-#define D3DRS_POINTSCALE_C 112
-#define D3DRS_POINTSIZE_MAX 113
-#define D3DRS_COLORVERTEX 95
-#define D3DRS_BACKSPECULARMATERIALSOURCE 96
-#define D3DRS_BACKAMBIENT 104
-#define D3DRS_AMBIENT 105
-#define D3DRS_TWOSIDEDLIGHTING 122
-
-#define VERTEXSHADER_PASSTHROUGH 0x2
-#define VERTEXSHADER_HASDIFFUSE 0x400
-#define VERTEXSHADER_HASSPECULAR 0x800
-#define VERTEXSHADER_HASBACKDIFFUSE 0x1000
-#define VERTEXSHADER_HASBACKSPECULAR 0x2000
-
-// NV097_SET_COLOR_MATERIAL fields.
-#define COLOR_MATERIAL_AMBIENT 0x0c
-#define COLOR_MATERIAL_DIFFUSE 0x30
-#define COLOR_MATERIAL_SPECULAR 0xc0
-#define COLOR_MATERIAL_EMISSIVE 0x03
-
-#define D3DTSS_COLOROP 12
-#define D3DTEXF_POINT 1
-#define D3DTEXF_LINEAR 2
-#define D3DTEXF_ANISOTROPIC 3
-#define D3DTEXF_GAUSSIANCUBIC 5
-#define D3DTOP_BUMPENVMAP 25
-#define D3DTOP_BUMPENVMAPLUMINANCE 26
-
-// Shader stage program modes (NV097_SET_SHADER_STAGE_PROGRAM_STAGE*).
-#define SHADER_STAGE_NONE 0
-#define SHADER_STAGE_2D_PROJECTIVE 1
-#define SHADER_STAGE_3D_PROJECTIVE 2
-#define SHADER_STAGE_CUBE_MAP 3
-#define SHADER_STAGE_BUMPENVMAP 6
-#define SHADER_STAGE_BUMPENVMAP_LUMINANCE 7
-
-// Pixel shader texture modes (PS_TEXTUREMODES_*).
-#define PS_TEXTUREMODES_NONE 0
-#define PS_TEXTUREMODES_PROJECT2D 1
-#define PS_TEXTUREMODES_PROJECT3D 2
-#define PS_TEXTUREMODES_CUBEMAP 3
-#define PS_TEXTUREMODES_PASSTHRU 4
-#define PS_TEXTUREMODES_CLIPPLANE 5
-#define PS_TEXTUREMODES_DOT_ZW 10
-#define PS_TEXTUREMODES_DOT_STR_3D 13
-#define PS_TEXTUREMODES_DOT_STR_CUBE 14
-#define PS_TEXTUREMODES_DOTPRODUCT 17
-
-// NV097_SET_TEXTURE_FORMAT fields.
-#define TEXTURE_FORMAT_CUBEMAP_ENABLE 0x00000004
-#define TEXTURE_FORMAT_DIMENSIONALITY 0x000000f0
-#define TEXTURE_FORMAT_DIMENSIONALITY_THREE 0x00000030
-#define TEXTURE_FORMAT_COLOR 0x0000ff00
-#define TEXTURE_FORMAT_COLOR_SZ_DEPTH_X8_Y24_FIXED 0x00002a00
-#define TEXTURE_FORMAT_COLOR_LU_IMAGE_DEPTH_Y16_FLOAT 0x00003100
-
-#define D3DFOG_NONE 0
-#define D3DFOG_EXP 1
-#define D3DFOG_EXP2 2
-#define D3DFOG_LINEAR 3
-#define NV097_SET_FOG_GEN_MODE_V_SPEC_ALPHA 0
-#define NV097_SET_FOG_GEN_MODE_V_RADIAL 1
-#define NV097_SET_FOG_GEN_MODE_V_PLANAR 2
-#define NV097_SET_FOG_MODE_V_LINEAR 0x2601
-#define NV097_SET_FOG_MODE_V_EXP 0x0800
-#define NV097_SET_FOG_MODE_V_EXP2 0x0801
-#define NV097_SET_FOG_GEN_MODE 0x02a0
-#define NV097_SET_FOG_MODE 0x029c
-#define NV097_SET_FOG_PARAMS(i) (0x09c0 + (i) * 4)
-#define NV097_SET_FOG_ENABLE 0x02a4
-#define NV097_SET_COMBINER_SPECULAR_FOG_CW0 0x0288
-#define D3DTS_TEXTURE0 2
-#define D3DTTFF_PROJECTED 256
-#define NODEFAULT(x) __assume(0)
-#define NV097_SET_TEXTURE_MATRIX_ENABLE(i) (0x0420 + (i) * 4)
-#define NV097_SET_TEXTURE_MATRIX0(i) (0x06c0 + (i) * 4)
 #define D3DALIGN __declspec(align(16))
-#define D3DTS_VIEW 0
-#define D3DTS_WORLD 6
-#define D3DRS_LOCALVIEWER 94
-#define D3DRS_LIGHTING 92
-#define D3DRS_VERTEXBLEND 118
-#define D3DRS_NORMALIZENORMALS 123
-#define D3DDIRTYFLAG_DIRECT_MODELVIEW 0x80000000
-#define STATE_COMBINERNEEDSSPECULAR 0x40
-#define NV097_SET_LIGHTING_ENABLE 0x0314
-#define NV097_SET_SPECULAR_ENABLE 0x03b8
-#define NV097_SET_LIGHT_CONTROL 0x0294
-#define NV097_SET_TWO_SIDE_LIGHT_EN 0x17c4
-#define NV097_SET_COLOR_MATERIAL 0x0298
-#define NV097_SET_LIGHT_ENABLE_MASK 0x03bc
-#define NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_INFINITE 1
-#define NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_LOCAL 2
-#define NV097_SET_LIGHT_ENABLE_MASK_LIGHT0_SPOT 3
-#define NV097_SET_LIGHT_LOCAL_RANGE(i) (0x1024 + (i) * 0x80)
-#define NV097_SET_LIGHT_INFINITE_HALF_VECTOR(i, j) (0x1028 + (i) * 0x80 + (j) * 4)
-#define NV097_SET_LIGHT_LOCAL_POSITION(i, j) (0x105c + (i) * 0x80 + (j) * 4)
-#define NV097_SET_LIGHT_SPOT_FALLOFF(i, j) (0x1040 + (i) * 0x80 + (j) * 4)
-#define NV097_SET_MODEL_VIEW_MATRIX0(i) (0x0480 + (i) * 4)
-#define NV097_SET_MODEL_VIEW_MATRIX1(i) (0x04c0 + (i) * 4)
-#define NV097_SET_INVERSE_MODEL_VIEW_MATRIX0(i) (0x0580 + (i) * 4)
-#define NV097_SET_INVERSE_MODEL_VIEW_MATRIX1(i) (0x05c0 + (i) * 4)
-#define NV097_SET_COMPOSITE_MATRIX(i) (0x0680 + (i) * 4)
-#define NV097_SET_POINT_PARAMS(i) (0x0a30 + (i) * 4)
-#define NV097_SET_POINT_PARAMS_ENABLE 0x0318
-#define NV097_SET_POINT_SIZE 0x043c
-#define NV097_SET_SHADER_STAGE_PROGRAM 0x1e70
-#define NV097_SET_LIGHT_AMBIENT_COLOR(i, j) (0x1000 + (i) * 0x80 + (j) * 4)
-#define NV097_SET_BACK_LIGHT_AMBIENT_COLOR(i, j) (0x0c00 + (i) * 0x40 + (j) * 4)
-#define NV097_SET_SCENE_AMBIENT_COLOR(i) (0x0a10 + (i) * 4)
-#define NV097_SET_MATERIAL_EMISSION(i) (0x03a8 + (i) * 4)
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define NV097_SET_MATERIAL_ALPHA 0x03b4
-#define NV097_SET_BACK_SCENE_AMBIENT_COLOR(i) (0x17a0 + (i) * 4)
-#define NV097_SET_BACK_MATERIAL_EMISSION(i) (0x17b0 + (i) * 4)
-#define NV097_SET_BACK_MATERIAL_ALPHA 0x17ac
-#define NV097_SET_SPECULAR_PARAMS(i) (0x09e0 + (i) * 4)
-#define NV097_SET_BACK_SPECULAR_PARAMS(i) (0x1e28 + (i) * 4)
 
 // d3di.hpp color helpers. D3DVAL's outer parentheses matter: they make VC7 schedule
 // the 1/255 multiply after the next channel's integer setup.
@@ -157,20 +13,7 @@ extern "C" DWORD D3D__TextureState[4][32];
 #define RGBA_GETBLUE(rgb)       ((rgb) & 0xff)
 #define D3DVAL(val) ((float)(val))
 
-#define VERTEXSHADER_PROGRAM 0x10
 namespace D3D {
-
-void __stdcall Explut(float n, float *l, float *m);
-
-
-extern BYTE g_SlotMapping[];
-extern const BYTE g_BytesPerUnit[];
-extern const BYTE g_UnitsOfElement[];
-
-__forceinline float Floatify(DWORD d)
-{
-    return *((float *)&d);
-}
 
 // Address: 0x001950A0
 // Status: matching
@@ -210,43 +53,18 @@ DWORD GetColorMaterial()
 
 // Address: 0x0019B0F8
 // Used by LazySetLights.
-extern const __declspec(selectany) D3DVECTOR g_EyeDirection = { 0.0f, 0.0f, -1.0f };
-
-void __stdcall XformBy4x3(D3DVECTOR *res, CONST D3DVECTOR *v, FLOAT w, CONST D3DMATRIX *m);
-void __stdcall NormalizeVector3(D3DVECTOR *v);
-void __stdcall AddVectors3(D3DVECTOR *out, CONST D3DVECTOR *v1, CONST D3DVECTOR *v2);
-void __stdcall ScaleVector3(D3DVECTOR *out, CONST D3DVECTOR *v1, FLOAT scale);
-void __stdcall MatrixProduct4x4(D3DMATRIX *res, CONST D3DMATRIX *a, CONST D3DMATRIX *b);
-int __stdcall Inverse4x4(D3DMATRIX *inverse, CONST D3DMATRIX *src, BOOL bNormalize);
-void WINAPI DumpMatrixTransposed(volatile DWORD *pPush, DWORD method, const D3DMATRIX *pMatrix);
-
-__forceinline void Push1f(DWORD *pPush, DWORD method, FLOAT value)
-{
-    ((volatile DWORD *)pPush)[0] = PUSHER_METHOD(method, 1);
-    ((FLOAT *)pPush)[1] = value;
-}
-
-// Address: 0x0019B0F4
-extern const __declspec(selectany) float MAX_FOG_SCALE = 8192.0f;
-
-void D3DFASTCALL CommonSetPassthroughProgram(CDevice *pDevice);
-
-__forceinline void Push3f(DWORD *pPush, DWORD method, FLOAT a, FLOAT b, FLOAT c)
-{
-    ((volatile DWORD *)pPush)[0] = PUSHER_METHOD(method, 3);
-    ((volatile FLOAT *)pPush)[1] = a;
-    ((volatile FLOAT *)pPush)[2] = b;
-    ((volatile FLOAT *)pPush)[3] = c;
-}
+D3DCONST D3DVECTOR g_EyeDirection = { 0.0f, 0.0f, -1.0f };
 
 // Address: 0x0019B0F0
-extern const __declspec(selectany) float FLOAT_64 = 64.0f;
+const float FLOAT_64 = 64.0f;
+
+// Address: 0x0019B0F4
+const float MAX_FOG_SCALE = 8192.0f;
 
 // Address: 0x00195140
 // Status: matching
 // For point sprites, Xbox takes everything from texture stage 3, not 0.
-extern "C"
-void WINAPI D3D_LazySetPointParams(
+void WINAPI LazySetPointParams(
     CDevice *pDevice)
 {
     PPUSH pPush = pDevice->StartPush();
@@ -335,34 +153,34 @@ void WINAPI LazySetShaderStageProgram(
     {
         for (stage = 3; stage >= 0; stage--)
         {
-            DWORD shaderMode = SHADER_STAGE_2D_PROJECTIVE;
+            DWORD shaderMode = NV097_SET_SHADER_STAGE_PROGRAM_2D_PROJECTIVE;
 
             D3DBaseTexture *pTexture = pDevice->m_Textures[stage];
 
             if (pTexture == NULL)
             {
-                shaderMode = SHADER_STAGE_NONE;
+                shaderMode = NV097_SET_SHADER_STAGE_PROGRAM_NONE;
             }
             else if ((stage != 0) &&
                      (D3D__TextureState[stage - 1][D3DTSS_COLOROP]
                       == D3DTOP_BUMPENVMAP))
             {
-                shaderMode = SHADER_STAGE_BUMPENVMAP;
+                shaderMode = NV097_SET_SHADER_STAGE_PROGRAM_BUMPENVMAP;
             }
             else if ((stage != 0) &&
                      (D3D__TextureState[stage - 1][D3DTSS_COLOROP]
                       == D3DTOP_BUMPENVMAPLUMINANCE))
             {
-                shaderMode = SHADER_STAGE_BUMPENVMAP_LUMINANCE;
+                shaderMode = NV097_SET_SHADER_STAGE_PROGRAM_BUMPENVMAP_LUMINANCE;
             }
-            else if (pTexture->Format & TEXTURE_FORMAT_CUBEMAP_ENABLE)
+            else if (pTexture->Format & NV097_SET_TEXTURE_FORMAT_CUBEMAP_ENABLE)
             {
-                shaderMode = SHADER_STAGE_CUBE_MAP;
+                shaderMode = NV097_SET_SHADER_STAGE_PROGRAM_CUBE_MAP;
             }
-            else if ((pTexture->Format & TEXTURE_FORMAT_DIMENSIONALITY) ==
-                     TEXTURE_FORMAT_DIMENSIONALITY_THREE)
+            else if ((pTexture->Format & NV097_SET_TEXTURE_FORMAT_DIMENSIONALITY) ==
+                     NV097_SET_TEXTURE_FORMAT_DIMENSIONALITY_THREE)
             {
-                shaderMode = SHADER_STAGE_3D_PROJECTIVE;
+                shaderMode = NV097_SET_SHADER_STAGE_PROGRAM_3D_PROJECTIVE;
             }
 
             shaderStageProgram = (shaderStageProgram << 5) | shaderMode;
@@ -401,16 +219,16 @@ void WINAPI LazySetShaderStageProgram(
                 else if ((shaderMode >= PS_TEXTUREMODES_PROJECT2D) &&
                          (shaderMode <= PS_TEXTUREMODES_CUBEMAP))
                 {
-                    DWORD colorFormat = pTexture->Format & TEXTURE_FORMAT_COLOR;
+                    DWORD colorFormat = pTexture->Format & NV097_SET_TEXTURE_FORMAT_COLOR;
 
-                    if (pTexture->Format & TEXTURE_FORMAT_CUBEMAP_ENABLE)
+                    if (pTexture->Format & NV097_SET_TEXTURE_FORMAT_CUBEMAP_ENABLE)
                     {
                         shaderMode = PS_TEXTUREMODES_CUBEMAP;
                     }
-                    else if (((pTexture->Format & TEXTURE_FORMAT_DIMENSIONALITY)
-                                == TEXTURE_FORMAT_DIMENSIONALITY_THREE) ||
-                             ((colorFormat >= TEXTURE_FORMAT_COLOR_SZ_DEPTH_X8_Y24_FIXED) &&
-                              (colorFormat <= TEXTURE_FORMAT_COLOR_LU_IMAGE_DEPTH_Y16_FLOAT)))
+                    else if (((pTexture->Format & NV097_SET_TEXTURE_FORMAT_DIMENSIONALITY)
+                                == NV097_SET_TEXTURE_FORMAT_DIMENSIONALITY_THREE) ||
+                             ((colorFormat >= NV097_SET_TEXTURE_FORMAT_COLOR_SZ_DEPTH_X8_Y24_FIXED) &&
+                              (colorFormat <= NV097_SET_TEXTURE_FORMAT_COLOR_LU_IMAGE_DEPTH_Y16_FLOAT)))
                     {
                         shaderMode = PS_TEXTUREMODES_PROJECT3D;
                     }
@@ -422,7 +240,7 @@ void WINAPI LazySetShaderStageProgram(
                 else if ((shaderMode == PS_TEXTUREMODES_DOT_STR_3D) ||
                          (shaderMode == PS_TEXTUREMODES_DOT_STR_CUBE))
                 {
-                    if (pTexture->Format & TEXTURE_FORMAT_CUBEMAP_ENABLE)
+                    if (pTexture->Format & NV097_SET_TEXTURE_FORMAT_CUBEMAP_ENABLE)
                     {
                         shaderMode = PS_TEXTUREMODES_DOT_STR_CUBE;
                     }
@@ -445,12 +263,6 @@ void WINAPI LazySetShaderStageProgram(
 }
 
 // Minification filter encodings indexed by [MinFilter - 1][MipFilter] (state.cpp's copy is the one the link keeps).
-extern const DWORD g_MinFilter[2][3];
-
-__forceinline DWORD MinFilter(DWORD MinFilter, DWORD MipFilter)
-{
-    return g_MinFilter[MinFilter - 1][MipFilter];
-}
 
 // Address: 0x00195420
 // Status: matching
@@ -556,10 +368,10 @@ void WINAPI LazySetTextureState(
                 | (magFilter << 24)
                 | colorSign;
 
-            DWORD *pPush = pDevice->StartPush();
+            PPUSH pPush = pDevice->StartPush();
 
-            Push2(pPush, 0x1b08 + stage * 0x40, address, control0);
-            Push1(pPush + 3, 0x1b14 + stage * 0x40, filter);
+            Push2(pPush, NV097_SET_TEXTURE_ADDRESS(stage), address, control0);
+            Push1(pPush + 3, NV097_SET_TEXTURE_FILTER(stage), filter);
 
             pDevice->EndPush(pPush + 5);
         }
@@ -647,10 +459,7 @@ void WINAPI LazySetSpecFogCombiner(
 
         Push2(pPush, NV097_SET_FOG_GEN_MODE, fogGenMode, TRUE);
         Push1(pPush + 3, NV097_SET_FOG_MODE, fogMode);
-        PushCount(pPush + 5, NV097_SET_FOG_PARAMS(0), 3);
-        *((FLOAT *)pPush + 6) = bias;
-        *((FLOAT *)pPush + 7) = scale;
-        *((FLOAT *)pPush + 8) = 0.0f;
+        Push3f(pPush + 5, NV097_SET_FOG_PARAMS(0), bias, scale, 0.0f);
 
         // Only update the final combiner if there is no active pixel shader
         // that uses it.
@@ -907,13 +716,13 @@ PPUSH SetLightColors(
     DWORD i = D3D__RenderState[D3DRS_TWOSIDEDLIGHTING];
     D3DMATERIAL8 *pMaterial = &pDevice->m_Material;
 
-    PushCount((DWORD *)pPush, NV097_SET_LIGHT_AMBIENT_COLOR(lightNum, 0), 9);
+    PushCount(pPush, NV097_SET_LIGHT_AMBIENT_COLOR(lightNum, 0), 9);
 
     while (TRUE)
     {
         FLOAT *f = (FLOAT *)pPush;
 
-        if (!(colorMaterial & COLOR_MATERIAL_AMBIENT))
+        if (!(colorMaterial & NV097_SET_COLOR_MATERIAL_AMBIENT))
         {
             *(f + 1) = pMaterial->Ambient.r * pLight->Light8.Ambient.r;
             *(f + 2) = pMaterial->Ambient.g * pLight->Light8.Ambient.g;
@@ -926,7 +735,7 @@ PPUSH SetLightColors(
             *(f + 3) = pLight->Light8.Ambient.b;
         }
 
-        if (!(colorMaterial & COLOR_MATERIAL_DIFFUSE))
+        if (!(colorMaterial & NV097_SET_COLOR_MATERIAL_DIFFUSE))
         {
             *(f + 4) = pMaterial->Diffuse.r * pLight->Light8.Diffuse.r;
             *(f + 5) = pMaterial->Diffuse.g * pLight->Light8.Diffuse.g;
@@ -939,7 +748,7 @@ PPUSH SetLightColors(
             *(f + 6) = pLight->Light8.Diffuse.b;
         }
 
-        if (!(colorMaterial & COLOR_MATERIAL_SPECULAR))
+        if (!(colorMaterial & NV097_SET_COLOR_MATERIAL_SPECULAR))
         {
             *(f + 7) = pMaterial->Specular.r * pLight->Light8.Specular.r;
             *(f + 8) = pMaterial->Specular.g * pLight->Light8.Specular.g;
@@ -957,7 +766,7 @@ PPUSH SetLightColors(
         if (i-- == 0)
             return pPush;
 
-        PushCount((DWORD *)pPush, NV097_SET_BACK_LIGHT_AMBIENT_COLOR(lightNum, 0), 9);
+        PushCount(pPush, NV097_SET_BACK_LIGHT_AMBIENT_COLOR(lightNum, 0), 9);
 
         colorMaterial >>= 8;
         pMaterial = &pDevice->m_BackMaterial;
@@ -998,7 +807,7 @@ PPUSH SetSceneAmbientAndMaterialEmission(
         // bits, which determine the values we initialize SCENE_AMBIENT and
         // MATERIAL_EMISSION to.
 
-        if (colorMaterial & COLOR_MATERIAL_AMBIENT)
+        if (colorMaterial & NV097_SET_COLOR_MATERIAL_AMBIENT)
         {
             // Ambient is being pulled from the vertex.
 
@@ -1010,7 +819,7 @@ PPUSH SetSceneAmbientAndMaterialEmission(
             ambientG = pMaterial->Emissive.g;
             ambientB = pMaterial->Emissive.b;
         }
-        else if (colorMaterial & COLOR_MATERIAL_EMISSIVE)
+        else if (colorMaterial & NV097_SET_COLOR_MATERIAL_EMISSIVE)
         {
             // Emissive is being pulled from the vertex, and ambient is not.
 
@@ -1056,9 +865,9 @@ PPUSH SetSceneAmbientAndMaterialEmission(
         ambient = D3D__RenderState[D3DRS_BACKAMBIENT];
         pMaterial = &pDevice->m_BackMaterial;
 
-        PushCountV((DWORD *)pPush, NV097_SET_BACK_SCENE_AMBIENT_COLOR(0), 3);
-        PushCountV((DWORD *)pPush + 4, NV097_SET_BACK_MATERIAL_EMISSION(0), 3);
-        PushCountV((DWORD *)pPush + 8, NV097_SET_BACK_MATERIAL_ALPHA, 1);
+        PushCount(pPush, NV097_SET_BACK_SCENE_AMBIENT_COLOR(0), 3);
+        PushCount(pPush + 4, NV097_SET_BACK_MATERIAL_EMISSION(0), 3);
+        PushCount(pPush + 8, NV097_SET_BACK_MATERIAL_ALPHA, 1);
     }
 }
 
@@ -1074,7 +883,7 @@ PPUSH SetSpecularParameters(
     DWORD i = D3D__RenderState[D3DRS_TWOSIDEDLIGHTING];
     FLOAT power = pDevice->m_Material.Power;
 
-    PushCount((DWORD *)pPush, NV097_SET_SPECULAR_PARAMS(0), 6);
+    PushCount(pPush, NV097_SET_SPECULAR_PARAMS(0), 6);
 
     while (TRUE)
     {
@@ -1095,28 +904,12 @@ PPUSH SetSpecularParameters(
 
         power = pDevice->m_BackMaterial.Power;
 
-        PushCount((DWORD *)pPush, NV097_SET_BACK_SPECULAR_PARAMS(0), 6);
+        PushCount(pPush, NV097_SET_BACK_SPECULAR_PARAMS(0), 6);
     }
 }
 
 // Dirty flags handled by SetState.
-#define D3DDIRTYFLAG_POINTPARAMS 0x00000100
-#define D3DDIRTYFLAG_TEXTURE_STATE 0x0000000f
-#define D3DDIRTYFLAG_SPECFOG_COMBINER 0x00002000
-#define D3DDIRTYFLAG_VERTEXFORMAT_VB 0x00000010
-#define D3DDIRTYFLAG_VERTEXFORMAT_UP 0x00000020
-#define D3DDIRTYFLAG_VERTEXFORMAT_OFFSETS 0x00000040
-#define D3DDIRTYFLAG_VERTEXFORMAT 0x00000070
-#define D3DDIRTYFLAG_DIRECT_INPUT 0x40000000
 #define SET_STATE_FLAGS 0x3fffff8f
-#define SIZEANDTYPE_DISABLED 2
-#define NV097_SET_VERTEX_DATA_ARRAY_FORMAT(i) (0x1760 + (i) * 4)
-#define NV097_SET_VERTEX_DATA_ARRAY_OFFSET(i) (0x1720 + (i) * 4)
-
-void WINAPI LazySetCombiners(CDevice *pDevice);
-void WINAPI LazySetTextureTransform(CDevice *pDevice);
-void WINAPI LazySetLights(CDevice *pDevice);
-void WINAPI LazySetTransform(CDevice *pDevice);
 
 // Address: 0x001964A0
 // Status: matching
@@ -1128,7 +921,7 @@ void WINAPI SetState()
     DWORD dirtyFlags = D3D__DirtyFlags;
 
     if (dirtyFlags & D3DDIRTYFLAG_POINTPARAMS)
-        D3D_LazySetPointParams(pDevice);
+        LazySetPointParams(pDevice);
 
     if (dirtyFlags & D3DDIRTYFLAG_SHADER_STAGE_PROGRAM)
         LazySetShaderStageProgram(pDevice);
@@ -1192,11 +985,11 @@ void CDevice::SetStateVB(
 
         pSlotMapping = &g_SlotMapping[pVertexShader->Flags & VERTEXSHADER_PROGRAM];
 
-        pPush = (PPUSH)pDevice->StartPush();
+        pPush = pDevice->StartPush();
 
         if (dirtyFlags & D3DDIRTYFLAG_VERTEXFORMAT_VB)
         {
-            PushCountV((DWORD *)pPush++, NV097_SET_VERTEX_DATA_ARRAY_FORMAT(0), 16);
+            PushCount(pPush++, NV097_SET_VERTEX_DATA_ARRAY_FORMAT(0), 16);
 
             for (i = 0; i < 16; i++)
             {
@@ -1223,7 +1016,7 @@ void CDevice::SetStateVB(
                                      + pVertexShader->Slot[slot].Offset
                                      + pStream->Offset;
 
-                        Push1V((DWORD *)pPush, NV097_SET_VERTEX_DATA_ARRAY_OFFSET(i), offset);
+                        Push1(pPush, NV097_SET_VERTEX_DATA_ARRAY_OFFSET(i), offset);
                         pPush += 2;
                     }
                 }
@@ -1246,14 +1039,14 @@ void CDevice::SetStateVB(
                                      + pStream->Offset
                                      + IndexBase * pStream->Stride;
 
-                        Push1V((DWORD *)pPush, NV097_SET_VERTEX_DATA_ARRAY_OFFSET(i), offset);
+                        Push1(pPush, NV097_SET_VERTEX_DATA_ARRAY_OFFSET(i), offset);
                         pPush += 2;
                     }
                 }
             }
         }
 
-        pDevice->EndPush((DWORD *)pPush);
+        pDevice->EndPush(pPush);
     }
 }
 
@@ -1287,9 +1080,9 @@ void CDevice::SetStateUP()
         DWORD endOffset = 0;
         DWORD startOffset;
 
-        pPush = (PPUSH)pDevice->StartPush();
+        pPush = pDevice->StartPush();
 
-        PushCount((DWORD *)pPush++, NV097_SET_VERTEX_DATA_ARRAY_FORMAT(0), 16);
+        PushCount(pPush++, NV097_SET_VERTEX_DATA_ARRAY_FORMAT(0), 16);
 
         // Go through the slots in order, since that is the order in which
         // they have to be transmitted inline, computing the dword size and
@@ -1346,7 +1139,7 @@ void CDevice::SetStateUP()
             }
         }
 
-        pDevice->EndPush((DWORD *)pPush);
+        pDevice->EndPush(pPush);
 
         pDevice->m_InlineAttributeCount = attributeCount;
         pDevice->m_InlineVertexDwords = totalDwords;
@@ -1359,19 +1152,13 @@ void CDevice::SetStateUP()
     }
 }
 
-__forceinline void PushInverseModelViewMatrix(PPUSH pPush, DWORD method, CONST D3DMATRIX *pMatrix)
-{
-    pPush[0] = PUSHER_METHOD(method, 12);
-    memcpy((void *)(pPush + 1), pMatrix, 12 * sizeof(DWORD));
-}
-
 // Address: 0x00195F80
 // Status: matching
 // Corresponds to nvSetKelvinLights.
 void WINAPI LazySetLights(
     CDevice *pDevice)
 {
-    DWORD *pPush;
+    PPUSH pPush;
     D3DVECTOR pos;
     D3DVECTOR dir;
     D3DVECTOR hv;
@@ -1390,17 +1177,17 @@ void WINAPI LazySetLights(
 
         pPush = pDevice->StartPush();
 
-        Push1V(pPush, NV097_SET_LIGHTING_ENABLE, FALSE);
-        Push1V(pPush + 2, NV097_SET_SPECULAR_ENABLE, isSpecularNeeded);
+        Push1(pPush, NV097_SET_LIGHTING_ENABLE, FALSE);
+        Push1(pPush + 2, NV097_SET_SPECULAR_ENABLE, isSpecularNeeded);
 
         // SOUT PASSTHROUGH sets the alpha component to 1.0; SEPARATE_SPECULAR_EN
         // is a don't-care.
 
-        Push1V(pPush + 4, NV097_SET_LIGHT_CONTROL, 0x00020001);
+        Push1(pPush + 4, NV097_SET_LIGHT_CONTROL, 0x00020001);
 
         BOOL twoSided = D3D__RenderState[D3DRS_TWOSIDEDLIGHTING];
 
-        Push1V(pPush + 6, NV097_SET_TWO_SIDE_LIGHT_EN, twoSided);
+        Push1(pPush + 6, NV097_SET_TWO_SIDE_LIGHT_EN, twoSided);
 
         pDevice->EndPush(pPush + 8);
     }
@@ -1424,26 +1211,26 @@ void WINAPI LazySetLights(
                 control |= 0x00010000;
             }
 
-            pPush = (DWORD *)SetSpecularParameters((PPUSH)pPush);
+            pPush = SetSpecularParameters(pPush);
         }
 
-        Push1V(pPush, NV097_SET_LIGHT_CONTROL, control);
-        Push1V(pPush + 2, NV097_SET_LIGHTING_ENABLE, TRUE);
+        Push1(pPush, NV097_SET_LIGHT_CONTROL, control);
+        Push1(pPush + 2, NV097_SET_LIGHTING_ENABLE, TRUE);
 
         BOOL twoSided = D3D__RenderState[D3DRS_TWOSIDEDLIGHTING];
 
-        Push1V(pPush + 4, NV097_SET_TWO_SIDE_LIGHT_EN, twoSided);
+        Push1(pPush + 4, NV097_SET_TWO_SIDE_LIGHT_EN, twoSided);
 
         // Always set specular-enable to TRUE in T&L mode, due to Kelvin's
         // perverse specular behavior.
 
-        Push1V(pPush + 6, NV097_SET_SPECULAR_ENABLE, TRUE);
+        Push1(pPush + 6, NV097_SET_SPECULAR_ENABLE, TRUE);
 
         DWORD colorMaterial = GetColorMaterial();
 
-        Push1V(pPush + 8, NV097_SET_COLOR_MATERIAL, colorMaterial);
+        Push1(pPush + 8, NV097_SET_COLOR_MATERIAL, colorMaterial);
 
-        pPush = (DWORD *)SetSceneAmbientAndMaterialEmission((PPUSH)(pPush + 10), colorMaterial);
+        pPush = SetSceneAmbientAndMaterialEmission((PPUSH)(pPush + 10), colorMaterial);
 
         // Pack the lights and send them.
 
@@ -1458,7 +1245,7 @@ void WINAPI LazySetLights(
             pDevice->EndPush(pPush);
             pPush = pDevice->StartPush();
 
-            pPush = (DWORD *)SetLightColors((PPUSH)pPush, pLight, lightNum, colorMaterial);
+            pPush = SetLightColors(pPush, pLight, lightNum, colorMaterial);
 
             if (pLight->Light8.Type == D3DLIGHT_DIRECTIONAL)
             {
@@ -1477,7 +1264,7 @@ void WINAPI LazySetLights(
 
                 Push1f(pPush, NV097_SET_LIGHT_LOCAL_RANGE(lightNum), 1e30f);
 
-                PushCountV(pPush + 2,
+                PushCount(pPush + 2,
                            NV097_SET_LIGHT_INFINITE_HALF_VECTOR(lightNum, 0),
                            6);
 
@@ -1504,7 +1291,7 @@ void WINAPI LazySetLights(
                 XformBy4x3(&pos, &pLight->Light8.Position, 1.0f,
                            &pDevice->m_Transform[D3DTS_VIEW]);
 
-                PushCountV(pPush + 2,
+                PushCount(pPush + 2,
                            NV097_SET_LIGHT_LOCAL_POSITION(lightNum, 0), 6);
 
                 *((FLOAT *) pPush + 3) = pos.x;
@@ -1536,7 +1323,7 @@ void WINAPI LazySetLights(
 
                     ScaleVector3(&dir, &dir, pLight->Scale);
 
-                    PushCountV(pPush,
+                    PushCount(pPush,
                                NV097_SET_LIGHT_SPOT_FALLOFF(lightNum, 0), 7);
 
                     *((FLOAT *) pPush + 1) = pLight->Falloff_L;
@@ -1562,7 +1349,7 @@ void WINAPI LazySetLights(
 
         // Tell the hardware which lights are active.
 
-        Push1V(pPush, NV097_SET_LIGHT_ENABLE_MASK, enableMask);
+        Push1(pPush, NV097_SET_LIGHT_ENABLE_MASK, enableMask);
 
         pDevice->EndPush(pPush + 2);
     }
@@ -1593,7 +1380,7 @@ void WINAPI LazySetTransform(
     if (!(pDevice->m_pVertexShader->Flags & (VERTEXSHADER_PROGRAM |
                                              VERTEXSHADER_PASSTHROUGH)))
     {
-        PPUSH pPush = (PPUSH)pDevice->StartPush();
+        PPUSH pPush = pDevice->StartPush();
 
         // Cheops modelview = D3D world * D3D view.
 
@@ -1602,7 +1389,7 @@ void WINAPI LazySetTransform(
                          &pDevice->m_Transform[D3DTS_VIEW]);
 
         DumpMatrixTransposed(pPush,
-                             PUSHER_METHOD(NV097_SET_MODEL_VIEW_MATRIX0(0), 16),
+                             D3DPUSH_ENCODE(NV097_SET_MODEL_VIEW_MATRIX0(0), 16),
                              &modelView);
 
         pPush += 17;
@@ -1634,7 +1421,7 @@ void WINAPI LazySetTransform(
                              &pDevice->m_ProjectionViewportTransform);
 
             DumpMatrixTransposed(pPush,
-                                 PUSHER_METHOD(NV097_SET_COMPOSITE_MATRIX(0), 16),
+                                 D3DPUSH_ENCODE(NV097_SET_COMPOSITE_MATRIX(0), 16),
                                  &composite);
 
             pPush += 17;
@@ -1645,13 +1432,13 @@ void WINAPI LazySetTransform(
             // modelview matrix.
 
             DumpMatrixTransposed(pPush,
-                                 PUSHER_METHOD(NV097_SET_COMPOSITE_MATRIX(0), 16),
+                                 D3DPUSH_ENCODE(NV097_SET_COMPOSITE_MATRIX(0), 16),
                                  &pDevice->m_ProjectionViewportTransform);
 
             pPush += 17;
 
-            pDevice->EndPush((DWORD *)pPush);
-            pPush = (PPUSH)pDevice->StartPush();
+            pDevice->EndPush(pPush);
+            pPush = pDevice->StartPush();
 
             // Compute and send down the second set of modelview matrices.
 
@@ -1665,7 +1452,7 @@ void WINAPI LazySetTransform(
                        - NV097_SET_MODEL_VIEW_MATRIX0(0);
 
                 DumpMatrixTransposed(pPush,
-                                     PUSHER_METHOD(NV097_SET_MODEL_VIEW_MATRIX0(0) + i * stride, 16),
+                                     D3DPUSH_ENCODE(NV097_SET_MODEL_VIEW_MATRIX0(0) + i * stride, 16),
                                      &modelViewBlend);
 
                 pPush += 17;
@@ -1691,7 +1478,7 @@ void WINAPI LazySetTransform(
             }
         }
 
-        pDevice->EndPush((DWORD *)pPush);
+        pDevice->EndPush(pPush);
     }
 }
 

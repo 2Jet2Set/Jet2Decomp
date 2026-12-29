@@ -3087,7 +3087,7 @@ HRESULT __stdcall CMGameGL::NotSupportedNoArgsAlt() {
 // the setter) and the ternary mask (sbb/and with no neg) give the rest.
 HRESULT __stdcall CMGameGL::EnablePointSprites(float pointSize) {
 	D3DBaseTexture * tex = 0;
-	D3DDevice_GetTexture2(0, &tex);
+	D3DDevice_GetTexture(0, &tex);
 	D3DDevice_SetTexture(3, tex);
 	D3DResource_Release((D3DResource *)tex);
 	float h = (float)g_viewport.Height;

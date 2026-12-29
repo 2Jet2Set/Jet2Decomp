@@ -1,74 +1,10 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Texture stage state to register combiner translation; claims checked against the 4134 XBE.  The
-   4134 build has no OldLazySetCombiners cross-check and no debug validation.
-   The static combiner helpers are compiled with register conventions by the
-   original compiler; CombinerInput survives as the out-of-line helper at
-   0x00197EF0 (flags in ecx, state in edx, argument in edi), the others are
-   inlined into LazySetCombiners. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-#include "pusher.h"
-
-namespace D3D8 {
-extern "C" DWORD D3D__RenderState[];
-extern "C" DWORD D3D__TextureState[4][32];
-}
-#define D3D__RenderState D3D8::D3D__RenderState
-#define D3D__TextureState D3D8::D3D__TextureState
-
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define D3DRS_SPECULARENABLE 93
-#define D3DRS_POINTSPRITEENABLE 108
-
-#define D3DTSS_COLOROP 12
-#define D3DTSS_COLORARG0 13
-#define D3DTSS_COLORARG1 14
-#define D3DTSS_COLORARG2 15
-#define D3DTSS_ALPHAOP 16
-#define D3DTSS_ALPHAARG0 17
-#define D3DTSS_ALPHAARG1 18
-#define D3DTSS_ALPHAARG2 19
-#define D3DTSS_RESULTARG 20
-
-#define D3DTOP_DISABLE 1
-#define D3DTOP_SELECTARG1 2
-#define D3DTOP_SELECTARG2 3
-#define D3DTOP_MODULATE 4
-#define D3DTOP_MODULATE2X 5
-#define D3DTOP_MODULATE4X 6
-#define D3DTOP_ADD 7
-#define D3DTOP_ADDSIGNED 8
-#define D3DTOP_ADDSIGNED2X 9
-#define D3DTOP_SUBTRACT 10
-#define D3DTOP_ADDSMOOTH 11
-#define D3DTOP_BLENDDIFFUSEALPHA 12
-#define D3DTOP_BLENDCURRENTALPHA 13
-#define D3DTOP_BLENDTEXTUREALPHA 14
-#define D3DTOP_BLENDFACTORALPHA 15
-#define D3DTOP_BLENDTEXTUREALPHAPM 16
-#define D3DTOP_PREMODULATE 17
-#define D3DTOP_MODULATEALPHA_ADDCOLOR 18
-#define D3DTOP_MODULATECOLOR_ADDALPHA 19
-#define D3DTOP_MODULATEINVALPHA_ADDCOLOR 20
-#define D3DTOP_MODULATEINVCOLOR_ADDALPHA 21
-#define D3DTOP_DOTPRODUCT3 22
-#define D3DTOP_MULTIPLYADD 23
-#define D3DTOP_LERP 24
-#define D3DTOP_BUMPENVMAP 25
-#define D3DTOP_BUMPENVMAPLUMINANCE 26
-
-#define D3DTA_SELECTMASK 0x0000000f
-#define D3DTA_DIFFUSE 0x00000000
-#define D3DTA_CURRENT 0x00000001
-#define D3DTA_TEXTURE 0x00000002
-#define D3DTA_TFACTOR 0x00000003
-#define D3DTA_SPECULAR 0x00000004
-#define D3DTA_TEMP 0x00000005
-
-#define STATE_COMBINERNEEDSSPECULAR 0x40
-#define NODEFAULT(x) __assume(0)
+   Turns the texture stage states into the register combiners' settings. CombinerInput (0x00197EF0) stays out of line and
+   takes its arguments in registers, as the compiler does with a static function; the other helpers are expanded in
+   LazySetCombiners. */
+#include "precomp.hpp"
 
 // Combiner flags.
 #define CFLAG_COMPLEMENT        0x010   // D3DTA_COMPLEMENT
@@ -89,31 +25,6 @@ extern "C" DWORD D3D__TextureState[4][32];
 #define CSTATE_ALPHAREPLICATE   0x020   // D3DTA_ALPHAREPLICATE
 #define CSTATE_NEXTSTAGE        0x080
 
-// NV097_SET_COMBINER_COLOR_ICW field encodings, input D (shifted left by
-// 8 * input): source in bits 0..3, alpha in bit 4, mapping in bits 5..7.
-#define ICW_D_SOURCE_REG_1      0x1
-#define ICW_D_SOURCE_REG_4      0x4
-#define ICW_D_SOURCE_REG_5      0x5
-#define ICW_D_SOURCE_REG_C      0xc
-#define ICW_D_SOURCE_REG_D      0xd
-#define ICW_D_MAP_UNSIGNED_INVERT 0x20
-#define ICW_D_MAP_EXPAND_NORMAL 0x40
-
-// OCW fields.
-#define OCW_SUM_DST_REG_C       0x00000c00
-#define OCW_SUM_DST_REG_D       0x00000d00
-#define OCW_OP_SHIFTLEFTBY1     0x00010000
-#define OCW_OP_SHIFTLEFTBY2     0x00020000
-#define OCW_OP_NOSHIFT_BIAS     0x00008000
-#define OCW_OP_SHIFTLEFTBY1_BIAS 0x00018000
-
-#define NV097_SET_COMBINER_COLOR_ICW 0x0ac0
-#define NV097_SET_COMBINER_COLOR_OCW 0x1e40
-#define NV097_SET_COMBINER_ALPHA_ICW 0x0260
-#define NV097_SET_COMBINER_ALPHA_OCW 0x0aa0
-#define NV097_SET_COMBINER_CONTROL 0x1e60
-#define NV097_SET_SPECULAR_ENABLE 0x03b8
-
 namespace D3D {
 
 // Sets a color input to 1 or -1.
@@ -124,11 +35,11 @@ static __forceinline DWORD CombinerOne(
 
     if (Flags & CFLAG_COMPLEMENT)
     {
-        icw = ICW_D_MAP_EXPAND_NORMAL;
+        icw = NV097_SET_COMBINER_COLOR_ICW_D_MAP_EXPAND_NORMAL;
     }
     else
     {
-        icw = ICW_D_MAP_UNSIGNED_INVERT;
+        icw = NV097_SET_COMBINER_COLOR_ICW_D_MAP_UNSIGNED_INVERT;
     }
 
     // Shift left by (8 * input):
@@ -163,26 +74,26 @@ static DWORD CombinerInput(
         }
         break;
     case D3DTA_TFACTOR:
-        icw = ICW_D_SOURCE_REG_1;
+        icw = NV097_SET_COMBINER_COLOR_ICW_D_SOURCE_REG_1;
         break;
     case D3DTA_SPECULAR:
-        icw = ICW_D_SOURCE_REG_5;
+        icw = NV097_SET_COMBINER_COLOR_ICW_D_SOURCE_REG_5;
         g_Device.m_StateFlags |= STATE_COMBINERNEEDSSPECULAR;
         break;
     case D3DTA_TEMP:
-        icw = ICW_D_SOURCE_REG_D;
+        icw = NV097_SET_COMBINER_COLOR_ICW_D_SOURCE_REG_D;
         break;
     case D3DTA_CURRENT:
         if (!(State & CSTATE_FIRSTSTAGE))
         {
             // Output from previous stage:
 
-            icw = ICW_D_SOURCE_REG_C;
+            icw = NV097_SET_COMBINER_COLOR_ICW_D_SOURCE_REG_C;
             break;
         }
         // Fall through...
     case D3DTA_DIFFUSE:
-        icw = ICW_D_SOURCE_REG_4;
+        icw = NV097_SET_COMBINER_COLOR_ICW_D_SOURCE_REG_4;
         break;
     default:
         NODEFAULT("Unexpected color argument\n");
@@ -456,8 +367,8 @@ void WINAPI LazySetCombiners(
         DWORD arg1 = pState[D3DTSS_COLORARG1];
         DWORD arg2 = pState[D3DTSS_COLORARG2];
         DWORD ocwResult = (pState[D3DTSS_RESULTARG] == D3DTA_TEMP)
-                        ? OCW_SUM_DST_REG_D
-                        : OCW_SUM_DST_REG_C;
+                        ? NV097_SET_COMBINER_COLOR_OCW_SUM_DST_REG_D
+                        : NV097_SET_COMBINER_COLOR_OCW_SUM_DST_REG_C;
 
         while (TRUE)
         {
@@ -471,8 +382,8 @@ void WINAPI LazySetCombiners(
                 {
                     // Default is diffuse color: A=diffuse, B=1, C=0, D=0.
 
-                    icw = (ICW_D_SOURCE_REG_4 << 24)
-                        | (ICW_D_MAP_UNSIGNED_INVERT << 16)
+                    icw = (NV097_SET_COMBINER_COLOR_ICW_D_SOURCE_REG_4 << 24)
+                        | (NV097_SET_COMBINER_COLOR_ICW_D_MAP_UNSIGNED_INVERT << 16)
                         | ((state & CSTATE_ALPHAREPLICATE) << 23);
 
                     // If COLOROP is DISABLE, set the defaults and finish:
@@ -505,20 +416,20 @@ void WINAPI LazySetCombiners(
                 icw = CombinerSelect2(state, arg2);
                 break;
             case D3DTOP_MODULATE4X:
-                ocw |= OCW_OP_SHIFTLEFTBY2;
+                ocw |= NV097_SET_COMBINER_COLOR_OCW_OP_SHIFTLEFTBY2;
                 icw = CombinerModulate(state, arg1, arg2);
                 break;
             case D3DTOP_MODULATE2X:
-                ocw |= OCW_OP_SHIFTLEFTBY1;
+                ocw |= NV097_SET_COMBINER_COLOR_OCW_OP_SHIFTLEFTBY1;
                 // Fall through...
             case D3DTOP_MODULATE:
                 icw = CombinerModulate(state, arg1, arg2);
                 break;
             case D3DTOP_ADDSIGNED2X:
-                ocw |= OCW_OP_SHIFTLEFTBY1_BIAS;
+                ocw |= NV097_SET_COMBINER_COLOR_OCW_OP_SHIFTLEFTBY1_BIAS;
                 // Fall through...
             case D3DTOP_ADDSIGNED:
-                ocw |= OCW_OP_NOSHIFT_BIAS;
+                ocw |= NV097_SET_COMBINER_COLOR_OCW_OP_NOSHIFT_BIAS;
                 // Fall through...
             case D3DTOP_ADD:
                 icw = CombinerAdd(state, arg1, arg2);
@@ -588,13 +499,13 @@ void WINAPI LazySetCombiners(
                 {
                     // Current = diffuse in stage 0
 
-                    icw = (ICW_D_SOURCE_REG_4 << 24)
-                        | (ICW_D_MAP_UNSIGNED_INVERT << 16);
+                    icw = (NV097_SET_COMBINER_COLOR_ICW_D_SOURCE_REG_4 << 24)
+                        | (NV097_SET_COMBINER_COLOR_ICW_D_MAP_UNSIGNED_INVERT << 16);
                 }
                 else
                 {
-                    icw = (ICW_D_SOURCE_REG_C << 24)
-                        | (ICW_D_MAP_UNSIGNED_INVERT << 16);
+                    icw = (NV097_SET_COMBINER_COLOR_ICW_D_SOURCE_REG_C << 24)
+                        | (NV097_SET_COMBINER_COLOR_ICW_D_MAP_UNSIGNED_INVERT << 16);
                 }
 
                 icw |= ((state & CSTATE_ALPHAREPLICATE) << 23);
@@ -647,10 +558,10 @@ AllDone:
 
     } while (--unusedStages != 0);
 
-    controlWords[0] = PUSHER_METHOD(NV097_SET_COMBINER_COLOR_ICW, 8);
-    controlWords[9] = PUSHER_METHOD(NV097_SET_COMBINER_COLOR_OCW, 8);
-    controlWords[18] = PUSHER_METHOD(NV097_SET_COMBINER_ALPHA_ICW, 8);
-    controlWords[27] = PUSHER_METHOD(NV097_SET_COMBINER_ALPHA_OCW, 8);
+    controlWords[0] = D3DPUSH_ENCODE(NV097_SET_COMBINER_COLOR_ICW, 8);
+    controlWords[9] = D3DPUSH_ENCODE(NV097_SET_COMBINER_COLOR_OCW(0), 8);
+    controlWords[18] = D3DPUSH_ENCODE(NV097_SET_COMBINER_ALPHA_ICW(0), 8);
+    controlWords[27] = D3DPUSH_ENCODE(NV097_SET_COMBINER_ALPHA_OCW, 8);
 
     PPUSH pPush = pDevice->StartPush();
 

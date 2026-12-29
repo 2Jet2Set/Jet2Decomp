@@ -31,8 +31,6 @@ SEARCH = ('cri', 'xapilib', 'd3d8', 'dsound', 'xgraphics', 'xboxkrnl', 'sse', 'm
 FOLDERS = (('CRI/', 'cri'), ('XDK/Xapi/', 'xapilib'), ('XDK/Usb/', 'xapilib'), ('XDK/Xpp/', 'xapilib'), ('XDK/D3D/', 'd3d8'),
            ('XDK/DSound/', 'dsound'), ('XDK/XGraphics/', 'xgraphics'), ('MUSASHI/SseHelpers.cpp', 'sse'),
            ('MUSASHI/', 'musashi'), ('XDK/CRT/xstring.cpp', 'libcpmt'), ('XDK/CRT/', 'libcmt'), ('XDK/Uuid/', 'uuid'))
-# D3D's encoding tables open .rdata ahead of the game's constants, where only an object of the command line can stand
-COMMAND_LINE = ('XDK/D3D/data_001C4160.cpp',)
 # the units that hold a library's commons in one object
 COMMONS = ('CRI/data_00269A40.asm', 'XDK/Usb/data_0027DBC0.asm')
 
@@ -43,8 +41,6 @@ def object_path(unit):
 
 def library(unit):
     """The library a unit's object is a member of; None for an object of the command line."""
-    if unit in COMMAND_LINE:
-        return None
     return next((name for folder, name in FOLDERS if unit.startswith(folder)), None)
 
 
@@ -151,9 +147,6 @@ def order(functions, data, every):
     for i, u in enumerate(('XDK/XGraphics/s3_intrf.cpp',) + COMMONS):
         if u in middle:
             middle[u] = top + 1 + i
-    # D3D's encoding tables open .rdata, right after the imports
-    if 'XDK/D3D/data_001C4160.cpp' in middle:
-        middle['XDK/D3D/data_001C4160.cpp'] = -1
     # an object that holds only what the image drops (a library member pulled in by unused code, an unused function the
     # fold's sort needs) names the object it stands right ahead of (`// LinkBefore: UNIT`, in its first lines); several
     # ahead of one object keep the order of their names

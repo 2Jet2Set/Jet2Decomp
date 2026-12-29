@@ -1,124 +1,53 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Support for the Present and Swap APIs; claims checked against the 4134 XBE.
-   SwapCopy and SwapCopyBlt use fixed push sizes.
-   The debug validation and the shader snapshot hook are compiled out. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-#include "pusher.h"
-#include "pixelcont.h"
-
-#define g_pDevice D3D8::D3D_g_pDevice
-#define D3D__DirtyFlags D3D8::D3D__DirtyFlags
-
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define D3DSWAP_COPY 0x1
-#define D3DSWAP_BYPASSCOPY 0x2
-#define D3DSWAP_FINISH 0x4
-#define STATE_COPYSWAP 0x4000
-#define D3DPRESENT_INTERVAL_IMMEDIATE 0x80000000
-#define D3DRS_SIMPLE_MAX 0x52
-#define D3DRS_PS_MAX 0x39
-#define D3DRS_PSTEXTUREMODES 0x75
-#define D3DRS_SWAPFILTER 0x74
-#define D3DTSS_COLOROP 12
-#define D3DTSS_MINFILTER 4
-#define D3DTSS_MAGFILTER 3
-#define D3DTOP_DISABLE 1
-#define D3DFVF_XYZRHW_TEX1 0x104
-#define D3DTEXF_QUINCUNX 4
-#define D3DTEXF_GAUSSIANCUBIC 5
-#define SETFENCE_NOKICKOFF 2
-#define SIZEANDTYPE_DISABLED 2
-#define AV_FLAGS_FIELD 0x01000000
-#define AV_OPTION_FLICKER_FILTER 11
-#define AV_OPTION_GUESS_FIELD 15
-#define AV_OPTION_BLANK_SCREEN 9
-
-#define NV097_NO_OPERATION 0x0100
-#define NV097_WAIT_FOR_IDLE 0x0110
-#define NV097_FLIP_INCREMENT_WRITE 0x012c
-#define NV097_FLIP_STALL 0x0130
-#define NV097_SET_ZSTENCIL_CLEAR_VALUE 0x1d8c
-#define NV097_SET_VERTEX_DATA_ARRAY_FORMAT 0x1760
-#define NV097_SET_BEGIN_END 0x17fc
-#define NV097_INLINE_ARRAY 0x1818
-#define NVX_FLIP_IMMEDIATE 1
-#define NVX_FLIP_SYNCHRONIZED 2
-
-extern "C" __declspec(dllimport) void __stdcall MmFreeContiguousMemory(void *);
-extern "C" __declspec(dllimport) ULONG __stdcall AvSetDisplayMode(void *RegisterBase, ULONG Step, ULONG Mode, ULONG Format, ULONG Pitch, ULONG FrameBuffer);
-extern "C" __declspec(dllimport) void * __stdcall AvGetSavedDataAddress();
-extern "C" __declspec(dllimport) void __stdcall AvSetSavedDataAddress(void *);
-extern "C" __declspec(dllimport) ULONG __stdcall MmQueryAllocationSize(void *);
-extern "C" __declspec(dllimport) void WINAPI MmPersistContiguousMemory(void *, ULONG, BOOL);
-extern "C" void WINAPI D3DDevice_SetRenderStateNotInline(LONG State, DWORD Value);
-extern "C" void WINAPI D3DDevice_SetTextureStageStateNotInline(DWORD Stage, DWORD Type, DWORD Value);
-extern "C" void WINAPI D3DDevice_SetPixelShader(DWORD Handle);
-extern "C" void WINAPI D3DDevice_SetVertexShader(DWORD Handle);
-extern "C" void WINAPI D3DDevice_SetTexture(DWORD Stage, D3DBaseTexture *pTexture);
-extern "C" void WINAPI D3DDevice_SetViewport(CONST D3DVIEWPORT8 *pViewport);
-extern "C" void WINAPI D3DDevice_BlockUntilVerticalBlank();
-
-namespace D3D8 {
-extern "C" DWORD D3D__RenderState[];
-extern "C" DWORD D3D__TextureState[4][32];
-}
-#define D3D__RenderState D3D8::D3D__RenderState
-#define D3D__TextureState D3D8::D3D__TextureState
+   Swap: the back buffer is copied, or flipped to. */
+#include "precomp.hpp"
 
 namespace D3D {
 
-DWORD WINAPI SetFence(DWORD Flags);
-void WINAPI BlockOnTime(DWORD Time, BOOL MakeSpace);
-void WINAPI RestoreVertexShaders(const DWORD *pProgram, DWORD Dwords);
-void WINAPI SetState();
+// The render states and texture stage 0's states a swap draws its copy with, each with its value
 
 // Address: 0x0019B160
-// Default render states needed for the Kelvin copy, as pairs of
-// (state, value).
-extern const __declspec(selectany) DWORD g_AntiAliasedRenderStates[36] =
+D3DCONST DWORD g_AntiAliasedRenderStates[] =
 {
-    0x78, 0x1b02,
-    0x79, 0x1b02,
-    0x80, 0,
-    0x41, 1,
-    0x3c, 0,
-    0x3b, 0,
-    0x52, 0,
-    0x84, 0,
-    0x7d, 0,
-    0x5c, 0,
-    0x86, 0xffffffff,
-    0x83, 0,
-    0x43, 0x01010101,
-    0x8c, 0,
-    0x5d, 0,
-    0x82, 0,
-    0x88, 0,
-    0x4c, 0xf,
+    D3DRS_FILLMODE,                     D3DFILL_SOLID,
+    D3DRS_BACKFILLMODE,                 D3DFILL_SOLID,
+    D3DRS_CULLMODE,                     D3DCULL_NONE,
+    D3DRS_DITHERENABLE,                 TRUE,
+    D3DRS_ALPHATESTENABLE,              FALSE,
+    D3DRS_ALPHABLENDENABLE,             FALSE,
+    D3DRS_FOGENABLE,                    FALSE,
+    D3DRS_EDGEANTIALIAS,                FALSE,
+    D3DRS_STENCILENABLE,                FALSE,
+    D3DRS_LIGHTING,                     FALSE,
+    D3DRS_MULTISAMPLEMASK,              0xffffffff,
+    D3DRS_LOGICOP,                      D3DLOGICOP_NONE,
+    D3DRS_COLORWRITEENABLE,             D3DCOLORWRITEENABLE_ALL,
+    D3DRS_YUVENABLE,                    FALSE,
+    D3DRS_SPECULARENABLE,               FALSE,
+    D3DRS_ZBIAS,                        0,
+    D3DRS_MULTISAMPLERENDERTARGETMODE,  D3DMULTISAMPLEMODE_1X,
+    D3DRS_SWATHWIDTH,                   D3DSWATH_OFF,
 };
-// Address: 0x0019B108
-// Default texture states needed for the Kelvin copy (stage 0), as pairs of
-// (type, value).
-extern const __declspec(selectany) DWORD g_AntiAliasedTextureStates[22] =
-{
-    D3DTSS_COLOROP, 2,
-    14, 2,
-    16, 1,
-    28, 0,
-    0, 3,
-    1, 3,
-    9, 0,
-    10, 0,
-    11, 0,
-    D3DTSS_MINFILTER, 2,
-    D3DTSS_MAGFILTER, 2,
-};
-#define g_AntiAliasedTextureStatesCount 11
+#define g_AntiAliasedRenderStatesCount (ARRAYSIZE(g_AntiAliasedRenderStates) / 2)
 
-#define g_AntiAliasedRenderStatesCount 18
+// Address: 0x0019B108
+D3DCONST DWORD g_AntiAliasedTextureStates[] =
+{
+    D3DTSS_COLOROP,                     D3DTOP_SELECTARG1,
+    D3DTSS_COLORARG1,                   D3DTA_TEXTURE,
+    D3DTSS_ALPHAOP,                     D3DTOP_DISABLE,
+    D3DTSS_TEXCOORDINDEX,               0,
+    D3DTSS_ADDRESSU,                    D3DTADDRESS_CLAMP,
+    D3DTSS_ADDRESSV,                    D3DTADDRESS_CLAMP,
+    D3DTSS_COLORKEYOP,                  D3DTCOLORKEYOP_DISABLE,
+    D3DTSS_COLORSIGN,                   0,
+    D3DTSS_ALPHAKILL,                   D3DTALPHAKILL_DISABLE,
+    D3DTSS_MINFILTER,                   D3DTEXF_LINEAR,
+    D3DTSS_MAGFILTER,                   D3DTEXF_LINEAR,
+};
+#define g_AntiAliasedTextureStatesCount (ARRAYSIZE(g_AntiAliasedTextureStates) / 2)
 
 struct SwapSavedState
 {
@@ -132,7 +61,7 @@ struct SwapSavedState
     DWORD VertexShaders[4 * 12];
 };
 
-__forceinline void SwapSetRenderState(LONG State, DWORD Value, BOOL Restore)
+__forceinline void SwapSetRenderState(D3DRENDERSTATETYPE State, DWORD Value, BOOL Restore)
 {
     // D3D does not save the state if we are a pure device and the state is
     // simple.
@@ -153,7 +82,7 @@ __forceinline void SwapSetRenderState(LONG State, DWORD Value, BOOL Restore)
     D3DDevice_SetRenderStateNotInline(State, Value);
 }
 
-__forceinline void SwapSetTextureState(DWORD Stage, DWORD Type, DWORD Value)
+__forceinline void SwapSetTextureState(DWORD Stage, D3DTEXTURESTAGESTATETYPE Type, DWORD Value)
 {
     if (Value == D3D__TextureState[Stage][Type])
     {
@@ -214,7 +143,7 @@ static void SwapFirstFlip(CDevice *pDevice)
     ULONG Step;
     ULONG Field;
 
-    D3D8::D3D_KickOffAndWaitForIdle();
+    KickOffAndWaitForIdle();
 
     // Set the pitch for a field-rendered mode to half of its true value.
 
@@ -287,18 +216,18 @@ static void SwapSetState(SwapSavedState *pSave)
 
     for (i = 0; i < g_AntiAliasedRenderStatesCount; i++)
     {
-        SwapSetRenderState(g_AntiAliasedRenderStates[2*i],
+        SwapSetRenderState((D3DRENDERSTATETYPE)g_AntiAliasedRenderStates[2*i],
                            g_AntiAliasedRenderStates[2*i + 1], FALSE);
     }
 
     for (i = 0; i < g_AntiAliasedTextureStatesCount; i++)
     {
-        SwapSetTextureState(0, g_AntiAliasedTextureStates[2*i],
+        SwapSetTextureState(0, (D3DTEXTURESTAGESTATETYPE)g_AntiAliasedTextureStates[2*i],
                             g_AntiAliasedTextureStates[2*i + 1]);
     }
 
     D3DDevice_SetPixelShader(0);
-    D3DDevice_SetVertexShader(D3DFVF_XYZRHW_TEX1);
+    D3DDevice_SetVertexShader(D3DFVF_XYZRHW | D3DFVF_TEX1);
 
     DWORD filter = D3D__RenderState[D3DRS_SWAPFILTER];
 
@@ -329,13 +258,13 @@ static void SwapRestoreState(SwapSavedState *pSave)
 
     for (i = 0; i < g_AntiAliasedRenderStatesCount; i++)
     {
-        SwapSetRenderState(g_AntiAliasedRenderStates[2*i],
+        SwapSetRenderState((D3DRENDERSTATETYPE)g_AntiAliasedRenderStates[2*i],
                            pSave->RenderState[i], TRUE);
     }
 
     for (i = 0; i < g_AntiAliasedTextureStatesCount; i++)
     {
-        SwapSetTextureState(0, g_AntiAliasedTextureStates[2*i],
+        SwapSetTextureState(0, (D3DTEXTURESTAGESTATETYPE)g_AntiAliasedTextureStates[2*i],
                             pSave->TextureState[i]);
     }
 
@@ -345,7 +274,7 @@ static void SwapRestoreState(SwapSavedState *pSave)
         {
             for (i = 0; i < D3DRS_PS_MAX; i++)
             {
-                D3DDevice_SetRenderStateNotInline(i, pSave->PixelShaderState[i]);
+                D3DDevice_SetRenderStateNotInline((D3DRENDERSTATETYPE)i, pSave->PixelShaderState[i]);
             }
 
             D3DDevice_SetRenderStateNotInline(D3DRS_PSTEXTUREMODES, pSave->PSTextureModes);
@@ -396,7 +325,7 @@ static void SwapRestoreSurfaces(CDevice *pDevice)
 // Does a minification filtered blt, using the current state.
 static void SwapCopyBlt(CDevice *pDevice)
 {
-    volatile DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     FLOAT xScale = pDevice->m_AntiAliasScaleX;
     FLOAT yScale = pDevice->m_AntiAliasScaleY;
@@ -404,18 +333,18 @@ static void SwapCopyBlt(CDevice *pDevice)
     DWORD right = PixelJar::GetWidth(pDevice->m_pRenderTarget);
     DWORD bottom = PixelJar::GetHeight(pDevice->m_pRenderTarget);
 
-    PushCountV((DWORD *)pPush++, NV097_SET_VERTEX_DATA_ARRAY_FORMAT, 16);
+    PushCount(pPush++, NV097_SET_VERTEX_DATA_ARRAY_FORMAT(0), 16);
 
     for (DWORD i = 0; i < 16; i++)
     {
         *pPush++ = SIZEANDTYPE_DISABLED;
     }
 
-    Push1V((DWORD *)pPush, NV097_SET_VERTEX_DATA_ARRAY_FORMAT + 0 * 4, 0x22);
-    Push1V((DWORD *)pPush + 2, NV097_SET_VERTEX_DATA_ARRAY_FORMAT + 9 * 4, 0x22);
-    Push1V((DWORD *)pPush + 4, NV097_SET_BEGIN_END, 5);
+    Push1(pPush, NV097_SET_VERTEX_DATA_ARRAY_FORMAT(0) + 0 * 4, 0x22);
+    Push1(pPush + 2, NV097_SET_VERTEX_DATA_ARRAY_FORMAT(0) + 9 * 4, 0x22);
+    Push1(pPush + 4, NV097_SET_BEGIN_END, 5);
 
-    PushCountV((DWORD *)pPush + 6, 0x40000000 | NV097_INLINE_ARRAY, 12);
+    PushCount(pPush + 6, 0x40000000 | NV097_INLINE_ARRAY, 12);
 
     DWORD filter = D3D__TextureState[0][D3DTSS_MINFILTER];
 
@@ -450,7 +379,7 @@ static void SwapCopyBlt(CDevice *pDevice)
     pVertices[10] = uAdjust;
     pVertices[11] = vAdjust + (4.0f * (bottom * yScale));
 
-    Push1V((DWORD *)pPush + 19, NV097_SET_BEGIN_END, 0);
+    Push1(pPush + 19, NV097_SET_BEGIN_END, 0);
 
     pPush += 21;
 
@@ -458,7 +387,7 @@ static void SwapCopyBlt(CDevice *pDevice)
 
     D3D__DirtyFlags |= 0x70;
 
-    pDevice->EndPush((DWORD *)pPush);
+    pDevice->EndPush(pPush);
 }
 
 // Address: 0x00198BE0
@@ -635,7 +564,7 @@ static void SwapFlip(CDevice *pDevice)
         }
     }
 
-    Push1(pPush, 0x0210, pDevice->m_pFrameBuffer[0]->Data);
+    Push1(pPush, NV097_SET_SURFACE_COLOR_OFFSET, pDevice->m_pFrameBuffer[0]->Data);
 
     pDevice->EndPush(pPush + 2);
 }

@@ -576,10 +576,12 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   in the original, so it names its processor after `.model flat`. An empty paragraph-aligned `.data` still pads what
   follows (ulldvrm's, with crt386.inc's `.386` ahead of `.model flat`), and a data-only member follows its user
   (constpow behind tenpow) so that it pads nothing.
+- `.rdata`'s own group opens at 0x1C4160 with d3d8.h's tables, which are aligned to 8. So some constant is `align(32)`: a
+  select-any one the link drops would do. The image does not show which it is (InputStateTables.cpp has the mark).
 - D3D's initialized data is plain `.data`, in link order with the game's (g_SlotMapping, then math.cpp's 0.47f and
   1.47f, at 0x22E554). d3dver.h, included behind D3D's section pragmas, puts the build stamp in `.XBLD$V` and ends with
   `#pragma data_seg()`, and the XDK's own objects have no `D3D_RW`. D3D's uninitialized globals are `D3D_URW`, written
-  as plain definitions, qualified in the namespaces `D3D8` and `D3D`. `segments.h` stands for both headers.
+  as plain definitions, qualified in the namespaces `D3D8` and `D3D`. `precomp.hpp` stands for both headers.
 - Interface ids from the system headers are uuid.lib's (`src/XDK/Uuid`). An object's own ids lying right behind the
   previous object's vtable open the next object (RiffReader, Event, Thread).
 
@@ -635,6 +637,30 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   0x1E0ED0 holds the 16 zero bytes that open MMatrix's section, which is aligned to 16.
 - A vertex shader's header word 0xNNNN2078 gives its length, 8 + NNNN * 16.
 
+## Under a precompiled header
+
+The XDK's D3D objects are built with one (`precomp.hpp`; [Flags](building.md#flags)), and their symbol tables show what
+it does:
+
+- The inline functions of the header form a wave of their own. First come the functions of the unit that name none of them,
+  in order, then the header's inline functions the unit names (the link drops those copies), then the rest, in order. So
+  a function that stands behind its neighbours names an inline function of a header, even where no code is left of it:
+  D3DDevice_DeleteVertexShader comes late because it tests `IsVertexProgram(Handle)` for a debug message, FindFence
+  because it takes `Age()`. A test the preprocessor makes a constant (`if (FALSE)`) names nothing. An inline function of
+  the unit itself, defined ahead of its users, does not make them wait.
+- `D3DCONST` data (`extern CONST DECLSPEC_SELECTANY`) of the header goes only into the objects whose code names it, dead
+  code included (D3DDevice_SetTile's check of the pitch puts `g_TilePitches` into d3dbase). The object that makes the
+  header has all of them, the last defined first. The link keeps the first object's copy, so D3D's read-only data runs
+  d3dbase's own, then what is left of precomp.obj's (g_MinFilter, g_BytesPerUnit, g_UnitsOfElement, g_IdentityMatrix), then
+  state's.
+- A unit's own select-any tables come out in the reverse of their definition order, and static constants of the header
+  ahead of all of them (the guard band's, at 0x19A040).
+- Uninitialized data comes out in the reverse of the order the unit first names it, so the definitions stand at the
+  top of the file, the last in memory first. 0x40-byte tables still lie on 8.
+- `/Yl` with `/Z7` puts a word with the name `__@@_PchSym_...@d3d8` into the `.bss` of the object that makes the header.
+  Every object built with the header asks for the name, so precomp.obj loads right behind the first member of the library,
+  and its word is the one at 0x264B7C between the USB stack's `.bss` and MUSASHI's.
+
 ## `.bss` and commons
 
 - The XBE has no `.bss` section. It is the zero tail of `.data`.
@@ -646,8 +672,8 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   behind the second. A zeroed array starts on 8 even when its elements need 4, so four bytes between two arrays are
   alignment, and an array that starts 4 bytes behind a word is in one struct with it (the colour picker's cursor,
   0x259008). A global with only an empty destructor gets no `.data`.
-- Under a precompiled header (`/Yu`), plain definitions come out in reverse definition order whatever their names, with
-  0x40-byte tables still on 8 (D3D's globals.cpp and vshader.cpp, with `// Pch: segments.h`; [Flags](building.md#flags)).
+- [Under a precompiled header](#under-a-precompiled-header) plain definitions come out in the reverse of the order the
+  unit first names them.
 - A static places its object's `.bss`, up to the next object's static or alignment. MUSASHI's block from 0x264C14 is
   three objects: MGameGL.cpp's three words (0x264C14 to 0x264C20), DeviceLights on 32 because g_shaderConstants is
   `align(32)` (0x264C20 to 0x264FF8, word for word once the light direction, half vector and ambient are `D3DVECTOR4`

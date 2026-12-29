@@ -1,35 +1,17 @@
-/* D3D math routines from the original Direct3D translation unit.
-   Claims are checked against the 4134 XBE.
-   D3DCONST in the staged XDK is extern const selectany, so the lookup
-   tables are separate COMDATs. nvInv is inlined into Inverse4x4 in the XBE;
-   __forceinline also emits its separately called body in a COMDAT. This leaves
-   the shared text section with a layout gap to resolve during relinking. */
-#include "segments.h"
-#include "../D3D.h"
+// Pch: precomp.hpp
+/* Vector and matrix routines. nvInv is expanded in Inverse4x4 and has a body of its own beside it. */
+#include "precomp.hpp"
 
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef float FLOAT;
-typedef struct _D3DMATRIX {
-    float _11, _12, _13, _14, _21, _22, _23, _24;
-    float _31, _32, _33, _34, _41, _42, _43, _44;
-} D3DMATRIX;
-#define CONST const
-#define ASSERT(x) ((void)0)
 #define DWORD_FROM_FLOAT(fp) (*(DWORD *)&(fp))
 #define FP_SIGN_BIT(fp) (DWORD_FROM_FLOAT(fp)&0x80000000)
-#define Floatify(x) (*(float *)&(x))
+#define FLOAT_FROM_DWORD(dw) (*(float *)&(dw))
 #define SquareMagnitude3(v) ((v)->x*(v)->x + (v)->y*(v)->y + (v)->z*(v)->z)
-#define _X86_
 namespace D3D {
-float __stdcall JBInvSqrt(float x);
 __forceinline float __stdcall nvInv(float x);
-float __stdcall Exp(float x);
-float __stdcall Log(float x);
-long __stdcall FloatToLong(float x);
 static float _0_47 = 0.47f;
 static float _1_47 = 1.47f;
 // Address: 0x0019A520
-extern const __declspec(selectany) float g_Lar[32] =
+D3DCONST float g_Lar[32] =
 {
      0.000000f,  // error=0.687808
     -0.023353f,  // error=0.070106
@@ -66,7 +48,7 @@ extern const __declspec(selectany) float g_Lar[32] =
 };
 
 // Address: 0x0019A4A0
-extern const __declspec(selectany) float g_Mar[32] =
+D3DCONST float g_Mar[32] =
 {
     -0.494592f,  // error=0.687808
     -0.494592f,  // error=0.070106
@@ -104,7 +86,6 @@ extern const __declspec(selectany) float g_Mar[32] =
 
 const float LOG_64F = 4.15888308336f;
 const float INV_LOG_2F = 1.44269504089f;
-
 
 // Address: 0x00190690
 // Status: matching
@@ -349,7 +330,7 @@ float __stdcall JBInvSqrt (const float x)
     }
 
     y &= 0x7FFFFFFF;  // make it positive
-    r = Floatify(y);
+    r = FLOAT_FROM_DWORD(y);
 
     // optional
     r = (3.0f - x * (r * r)) * r * 0.5f;    // remove for low accuracy
@@ -364,7 +345,7 @@ __forceinline float __stdcall nvInv (float x)
     DWORD dwSign = *(DWORD *)&x & 0x80000000;
     float invSqRt = JBInvSqrt (x*x);
     DWORD dwInv = dwSign | *(DWORD *)&invSqRt;
-    return (Floatify(dwInv));
+    return (FLOAT_FROM_DWORD(dwInv));
 }
 
 // Address: 0x001909E0

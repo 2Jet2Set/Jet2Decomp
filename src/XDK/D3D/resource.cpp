@@ -1,54 +1,10 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   D3D resource handling, checked against the 4134 XBE. /Gz reproduces the library helper calls and stack cleanup. */
-#include "segments.h"
-#include "../Win32.h"
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define D3DCOMMON_REFCOUNT_MASK 0xffff
-#define D3DCOMMON_INTREFCOUNT_MASK 0x780000
-#define D3DCOMMON_INTREFCOUNT_SHIFT 19
-#define D3DCOMMON_TYPE_MASK 0x70000
-#define D3DCOMMON_TYPE_VERTEXBUFFER 0x00000
-#define D3DCOMMON_TYPE_INDEXBUFFER 0x10000
-#define D3DCOMMON_TYPE_PUSHBUFFER 0x20000
-#define D3DCOMMON_TYPE_PALETTE 0x30000
-#define D3DCOMMON_TYPE_TEXTURE 0x40000
-#define D3DCOMMON_TYPE_SURFACE 0x50000
-#define D3DCOMMON_TYPE_FIXUP 0x60000
-#define D3DCOMMON_VIDEOMEMORY 0
-#define D3DSURFACE_OWNSMEMORY 0x80000000
-#define D3DPUSHBUFFER_RUN_USING_CPU_COPY 0x80000000
-#define DBG_CHECK(x) 0
-#define DXGRIP(x) ((void)0)
-#define D3DSPD_IUNKNOWN 1
-#define D3DFORMAT_CUBEMAP 4
-#define D3DFORMAT_DIMENSION_MASK 0xf0
-#define D3DFORMAT_DIMENSION_SHIFT 4
+   What all resources share: reference counts, types and waiting for the hardware. */
+#include "precomp.hpp"
 #define CHECK(a,b) ((void)0)
-#define ASSERT(x) ((void)0)
-#define ASSERTMSG(x,y) ((void)0)
-#define COUNT_API(x) ((void)0)
-#define NODEFAULT(x) __assume(0)
-#define WINAPI __stdcall
-#define NULL 0
-enum D3DRESOURCETYPE {
-    D3DRTYPE_SURFACE = 1, D3DRTYPE_VOLUME = 2, D3DRTYPE_TEXTURE = 3,
-    D3DRTYPE_VOLUMETEXTURE = 4, D3DRTYPE_CUBETEXTURE = 5,
-    D3DRTYPE_VERTEXBUFFER = 6, D3DRTYPE_INDEXBUFFER = 7,
-    D3DRTYPE_PUSHBUFFER = 8, D3DRTYPE_PALETTE = 9, D3DRTYPE_FIXUP = 10
-};
-#include "d3d8.h"
-namespace D3D {
-extern "C" ULONG __stdcall D3DResource_AddRef(D3DResource *);
-extern "C" ULONG __stdcall D3DResource_Release(D3DResource *);
-}
-inline ULONG D3DResource::AddRef() { return D3D::D3DResource_AddRef(this); }
-inline ULONG D3DResource::Release() { return D3D::D3DResource_Release(this); }
-struct GUID { DWORD Data1; WORD Data2, Data3; BYTE Data4[8]; };
-#include "../unknwn.h"
-extern "C" void * __stdcall LocalFree(void *);
-// The loaded import slot at 0x1C404C holds the kernel function pointer.
-extern "C" __declspec(dllimport) void __stdcall MmFreeContiguousMemory(void *);
+
 namespace D3D {
 struct PrivateDataNode {
  PrivateDataNode *pNext;
@@ -59,28 +15,7 @@ struct PrivateDataNode {
 };
 // Address: 0x0019E330
 static PrivateDataNode *g_pPrivateData;
-inline DWORD GetGPUAddress(void *p) { return (DWORD)p & 0x03ffffff; }
-inline void *GetWriteCombinedAddress(DWORD offset) { return (void *)(offset | 0x80000000); }
-inline void *GetVideoAddress(DWORD offset) { return (void *)(offset | 0x80000000); }
-inline void FreeContiguousMemory(void *p) { MmFreeContiguousMemory(p); }
-inline void MemFree(void *p) { LocalFree(p); }
-void __stdcall BlockOnResource(D3DResource *);
-void __stdcall CleanPrivateData(void *);
-void __stdcall DestroyResource(D3DResource *);
-namespace PixelJar {
-inline D3DBaseTexture *GetParent(D3DResource *pResource) {
- if ((pResource->Common & D3DCOMMON_TYPE_MASK)==D3DCOMMON_TYPE_SURFACE)
-  return ((D3DSurface *)pResource)->Parent;
- return NULL;
-}
-}
-__forceinline void InternalAddRef(D3DResource *pResource) { pResource->Common += (1 << D3DCOMMON_INTREFCOUNT_SHIFT); }
-__forceinline void InternalRelease(D3DResource *pResource) {
- pResource->Common -= (1 << D3DCOMMON_INTREFCOUNT_SHIFT);
- if ((pResource->Common & (D3DCOMMON_INTREFCOUNT_MASK | D3DCOMMON_REFCOUNT_MASK)) == 0)
-  DestroyResource(pResource);
-}
-
+void WINAPI CleanPrivateData(void *p);
 // Address: 0x00192740
 // Status: matching
 void CleanPrivateData

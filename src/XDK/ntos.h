@@ -1195,8 +1195,12 @@ typedef struct _XBOX_HARDWARE_INFO {
 //
 // Devices on the PCI bus and their interrupt lines
 //
+#define XPCICFG_GPU_IRQ 3
 #define XPCICFG_APU_IRQ 5
 #define XPCICFG_ACI_IRQ 6
+
+#define XPCICFG_GPU_MEMORY_REGISTER_BASE_0 0xfd000000
+#define XPCICFG_LPCBRIDGE_IO_REGISTER_BASE_0 0x8000
 
 #define CmResourceTypeMemory 3
 

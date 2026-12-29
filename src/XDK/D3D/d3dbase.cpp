@@ -1,291 +1,26 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   The resource base functions; claims checked against the 4134 XBE. /Gz reproduces helper calls. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-#include "pixelcont.h"
-#include "pusher.h"
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define NV097_SET_WINDOW_CLIP_TYPE 0x02b4
-#define NV097_SET_WINDOW_CLIP_HORIZONTAL(i) (0x02c0 + (i) * 4)
-#define NV097_SET_WINDOW_CLIP_VERTICAL(i) (0x02e0 + (i) * 4)
-#define D3DDIRTYFLAG_POINTPARAMS 0x00000100
-#define min(a,b) (((a) < (b)) ? (a) : (b))
+   The device's entry points: caps, gamma, resources, transforms, lights, streams and the render target. */
+#include "precomp.hpp"
 
-// NV097 methods and render state numbers used by SetRenderTarget.
-#define NV097_NO_OPERATION 0x0100
-#define NV097_WAIT_FOR_IDLE 0x0110
-#define NV097_FLIP_STALL 0x0130
-#define NV097_SET_SURFACE_CLIP_HORIZONTAL 0x0200
-#define NV097_SET_SURFACE_FORMAT 0x0208
-#define NV097_SET_SURFACE_PITCH 0x020c
-#define NV097_SET_SURFACE_COLOR_OFFSET 0x0210
-#define NV097_SET_SURFACE_ZETA_OFFSET 0x0214
-#define NV097_SET_DEPTH_TEST_ENABLE 0x030c
-#define NV097_SET_STENCIL_TEST_ENABLE 0x032c
-#define NV097_SET_TEXTURE_OFFSET(i) (0x1b00 + (i) * 0x40)
-#define NV097_SET_TEXTURE_CONTROL0(i) (0x1b0c + (i) * 0x40)
-#define NV097_SET_TEXTURE_CONTROL1(i) (0x1b10 + (i) * 0x40)
-#define NV097_SET_TEXTURE_IMAGE_RECT(i) (0x1b1c + (i) * 0x40)
-#define STATE_FLIPSTALLPENDING 0x100
-#define STATE_MULTISAMPLING 0x8000
-#define D3DRS_STENCILENABLE 125
-#define D3DRS_ZENABLE 124
-#define D3DRS_LINEWIDTH 138
-#define D3DRS_DXT1NOISEENABLE 139
-#define D3DRS_MULTISAMPLEMODE 135
-#define D3DRS_MULTISAMPLERENDERTARGETMODE 136
-#define D3DMULTISAMPLEMODE_1X 0
-#define D3DMULTISAMPLEMODE_4X 2
-namespace D3D8 {
-extern "C" DWORD D3D__RenderState[];
-extern "C" void WINAPI D3DDevice_SetRenderState_Dxt1NoiseEnable(DWORD Value);
-}
-#define D3D__RenderState D3D8::D3D__RenderState
-namespace D3D {
-// The tables the headers define for every object (math.hpp, then device.hpp). This object is
-// the first of the link, so its copies are the ones kept; it puts them out in the reverse order.
-
-// Address: 0x0019A170
-extern const __declspec(selectany) D3DMATRIX g_IdentityMatrix =
-{
-    1.0f, 0.0f, 0.0f, 0.0f,
-    0.0f, 1.0f, 0.0f, 0.0f,
-    0.0f, 0.0f, 1.0f, 0.0f,
-    0.0f, 0.0f, 0.0f, 1.0f,
-};
-
-// Address: 0x0019A164
-extern const __declspec(selectany) BYTE g_UnitsOfElement[] = { 0, 1, 2, 3, 4, 0, 0, 3 };
-
-// Address: 0x0019A15C
-extern const __declspec(selectany) BYTE g_BytesPerUnit[] = { 1, 2, 4, 0, 1, 2, 4 };
-
-// Address: 0x0019A144
-// Minification filter encodings indexed by [MinFilter - 1][MipFilter]:
-// POINT then LINEAR minification, with mip NONE, POINT, LINEAR.
-extern const __declspec(selectany) DWORD g_MinFilter[2][3] =
-{
-    0x00010000, 0x00030000, 0x00050000,
-    0x00020000, 0x00040000, 0x00060000,
-};
-
-void WINAPI InternalAddRefSurface(D3DResource *pResource);
-void WINAPI InternalReleaseSurface(D3DResource *pResource);
-extern "C" void WINAPI D3DDevice_SetRenderStateNotInline(LONG State, DWORD Value);
-DWORD * D3DFASTCALL CommonSetControl0(CDevice *pDevice, DWORD *pPush);
-namespace PixelJar {
-DWORD __stdcall GetSurfaceFormat(D3DPixelContainer *pRenderTarget, D3DPixelContainer *pZBuffer);
-void __stdcall GetDepthBufferScale(D3DPixelContainer *pPixels, float *pScale);
-}
-}
-typedef enum _D3DDEVTYPE
-{
-    D3DDEVTYPE_HAL         = 1,
-    D3DDEVTYPE_REF         = 2,
-    D3DDEVTYPE_SW          = 3,
-
-    D3DDEVTYPE_FORCE_DWORD  = 0x7fffffff
-} D3DDEVTYPE;
-typedef struct _D3DCAPS8
-{
-    /* Device Info */
-    D3DDEVTYPE  DeviceType;
-    UINT    AdapterOrdinal;
-
-    /* Caps from DX7 Draw */
-    DWORD   Caps;
-    DWORD   Caps2;
-    DWORD   Caps3;
-    DWORD   PresentationIntervals;
-
-    /* Cursor Caps */
-    DWORD   CursorCaps;
-
-    /* 3D Device Caps */
-    DWORD   DevCaps;
-
-    DWORD   PrimitiveMiscCaps;
-    DWORD   RasterCaps;
-    DWORD   ZCmpCaps;
-    DWORD   SrcBlendCaps;
-    DWORD   DestBlendCaps;
-    DWORD   AlphaCmpCaps;
-    DWORD   ShadeCaps;
-    DWORD   TextureCaps;
-    DWORD   TextureFilterCaps;          // D3DPTFILTERCAPS for IDirect3DTexture8's
-    DWORD   CubeTextureFilterCaps;      // D3DPTFILTERCAPS for IDirect3DCubeTexture8's
-    DWORD   VolumeTextureFilterCaps;    // D3DPTFILTERCAPS for IDirect3DVolumeTexture8's
-    DWORD   TextureAddressCaps;         // D3DPTADDRESSCAPS for IDirect3DTexture8's
-    DWORD   VolumeTextureAddressCaps;   // D3DPTADDRESSCAPS for IDirect3DVolumeTexture8's
-
-    DWORD   LineCaps;                   // D3DLINECAPS
-
-    DWORD   MaxTextureWidth, MaxTextureHeight;
-    DWORD   MaxVolumeExtent;
-
-    DWORD   MaxTextureRepeat;
-    DWORD   MaxTextureAspectRatio;
-    DWORD   MaxAnisotropy;
-    float   MaxVertexW;
-
-    float   GuardBandLeft;
-    float   GuardBandTop;
-    float   GuardBandRight;
-    float   GuardBandBottom;
-
-    float   ExtentsAdjust;
-    DWORD   StencilCaps;
-
-    DWORD   FVFCaps;
-    DWORD   TextureOpCaps;
-    DWORD   MaxTextureBlendStages;
-    DWORD   MaxSimultaneousTextures;
-
-    DWORD   VertexProcessingCaps;
-    DWORD   MaxActiveLights;
-    DWORD   MaxUserClipPlanes;
-    DWORD   MaxVertexBlendMatrices;
-    DWORD   MaxVertexBlendMatrixIndex;
-
-    float   MaxPointSize;
-
-    DWORD   MaxPrimitiveCount;          // max number of primitives per DrawPrimitive call
-    DWORD   MaxVertexIndex;
-    DWORD   MaxStreams;
-    DWORD   MaxStreamStride;            // max stride for SetStreamSource
-
-    DWORD   VertexShaderVersion;
-    DWORD   MaxVertexShaderConst;       // number of vertex shader constant registers
-
-    DWORD   PixelShaderVersion;
-    float   MaxPixelShaderValue;        // max value of pixel shader arithmetic component
-
-} D3DCAPS8;
-extern const float KELVIN_BORDER = 0.53125f;
-struct D3DBaseTexture;
-struct D3DTexture;
-struct D3DVolumeTexture;
-struct D3DSurface;
-namespace D3D {
-// Guard band limits from caps.hpp.  The compiler loads these through memory
-// into g_DeviceCaps in a dynamic initializer (0x0018E410, initUnknownStatic48).
-extern const float KELVIN_CAPS_GUARD_BAND_BOTTOM = 1.0e8f;
-extern const float KELVIN_CAPS_GUARD_BAND_RIGHT = 1.0e8f;
-extern const float KELVIN_CAPS_GUARD_BAND_TOP = -1.0e8f;
-extern const float KELVIN_CAPS_GUARD_BAND_LEFT = -1.0e8f;
-
-// The pixel format table and the tile pitches: in this object's read-only data behind the guard band limits.
-#define FMT_RENDERTARGET 0x80
-#define FMT_DEPTHBUFFER 0x40
-#define FMT_LINEAR 0x02
-#define FMT_32BPP 0x20
-#define FMT_16BPP 0x10
-#define FMT_8BPP 0x08
-#define FMT_4BPP 0x04
-
+// The tables of the headers that this file uses
 // Address: 0x0019A058
-extern const BYTE g_TextureFormat[] =
-{
-    FMT_8BPP  |                    FMT_SWIZZLED,  // 0x00 D3DFMT_L8
-    FMT_8BPP  |                    FMT_SWIZZLED,  // 0x01 D3DFMT_AL8
-    FMT_16BPP |                    FMT_SWIZZLED,  // 0x02 D3DFMT_A1R5G5B5
-    FMT_16BPP | FMT_RENDERTARGET | FMT_SWIZZLED,  // 0x03 D3DFMT_X1R5G5B5
-    FMT_16BPP |                    FMT_SWIZZLED,  // 0x04 D3DFMT_A4R4G4B4
-    FMT_16BPP | FMT_RENDERTARGET | FMT_SWIZZLED,  // 0x05 D3DFMT_R5G6B5
-    FMT_32BPP | FMT_RENDERTARGET | FMT_SWIZZLED,  // 0x06 D3DFMT_A8R8G8B8
-    FMT_32BPP | FMT_RENDERTARGET | FMT_SWIZZLED,  // 0x07 D3DFMT_X8R8G8B8/D3DFMT_X8L8V8U8
-    0,                                            // 0x08
-    0,                                            // 0x09
-    0,                                            // 0x0A
-    FMT_8BPP  |                    FMT_SWIZZLED,  // 0x0B D3DFMT_P8
-    FMT_4BPP,                                     // 0x0C D3DFMT_DXT1
-    0,                                            // 0x0D
-    FMT_8BPP,                                     // 0x0E D3DFMT_DXT2/D3DFMT_DXT3
-    FMT_8BPP,                                     // 0x0F D3DFMT_DXT4/D3DFMT_DXT5
-    FMT_16BPP |                    FMT_LINEAR,    // 0x10 D3DFMT_LIN_A1R5G5B5
-    FMT_16BPP | FMT_RENDERTARGET | FMT_LINEAR,    // 0x11 D3DFMT_LIN_R5G6B5
-    FMT_32BPP | FMT_RENDERTARGET | FMT_LINEAR,    // 0x12 D3DFMT_LIN_A8R8G8B8
-    FMT_8BPP  | FMT_RENDERTARGET | FMT_LINEAR,    // 0x13 D3DFMT_LIN_L8
-    0,                                            // 0x14
-    0,                                            // 0x15
-    FMT_16BPP |                    FMT_LINEAR,    // 0x16 D3DFMT_LIN_R8B8
-    FMT_16BPP | FMT_RENDERTARGET | FMT_LINEAR,    // 0x17 D3DFMT_LIN_G8B8
-    0,                                            // 0x18
-    FMT_8BPP  |                    FMT_SWIZZLED,  // 0x19 D3DFMT_A8
-    FMT_16BPP |                    FMT_SWIZZLED,  // 0x1A D3DFMT_A8L8
-    FMT_8BPP  |                    FMT_LINEAR,    // 0x1B D3DFMT_LIN_AL8
-    FMT_16BPP | FMT_RENDERTARGET | FMT_LINEAR,    // 0x1C D3DFMT_LIN_X1R5G5B5
-    FMT_16BPP |                    FMT_LINEAR,    // 0x1D D3DFMT_LIN_A4R4G4B4
-    FMT_32BPP | FMT_RENDERTARGET | FMT_LINEAR,    // 0x1E D3DFMT_LIN_X8R8G8B8
-    FMT_8BPP  |                    FMT_LINEAR,    // 0x1F D3DFMT_LIN_A8
-    FMT_16BPP |                    FMT_LINEAR,    // 0x20 D3DFMT_LIN_A8L8
-    0,                                            // 0x21
-    0,                                            // 0x22
-    0,                                            // 0x23
-    FMT_16BPP,                                    // 0x24 D3DFMT_UYVY
-    FMT_16BPP,                                    // 0x25 D3DFMT_YUY2
-    0,                                            // 0x26
-    FMT_16BPP |                    FMT_SWIZZLED,  // 0x27 D3DFMT_R6G5B5/D3DFMT_L6V5U5
-    FMT_16BPP |                    FMT_SWIZZLED,  // 0x28 D3DFMT_G8B8/D3DFMT_V8U8
-    FMT_16BPP |                    FMT_SWIZZLED,  // 0x29 D3DFMT_R8B8
-    FMT_32BPP | FMT_DEPTHBUFFER |  FMT_SWIZZLED,  // 0x2A D3DFMT_D24S8
-    FMT_32BPP | FMT_DEPTHBUFFER |  FMT_SWIZZLED,  // 0x2B D3DFMT_F24S8
-    FMT_16BPP | FMT_DEPTHBUFFER |  FMT_SWIZZLED,  // 0x2C D3DFMT_D16_LOCKABLE/D3DFMT_D16
-    FMT_16BPP | FMT_DEPTHBUFFER |  FMT_SWIZZLED,  // 0x2D D3DFMT_F16
-    FMT_32BPP | FMT_DEPTHBUFFER |  FMT_LINEAR,    // 0x2E D3DFMT_LIN_D24S8
-    FMT_32BPP | FMT_DEPTHBUFFER |  FMT_LINEAR,    // 0x2F D3DFMT_LIN_F24S8
-    FMT_16BPP | FMT_DEPTHBUFFER |  FMT_LINEAR,    // 0x30 D3DFMT_LIN_D16
-    FMT_16BPP | FMT_DEPTHBUFFER |  FMT_LINEAR,    // 0x31 D3DFMT_LIN_F16
-    FMT_16BPP |                    FMT_SWIZZLED,  // 0x32 D3DFMT_L16
-    FMT_32BPP |                    FMT_SWIZZLED,  // 0x33 D3DFMT_V16U16
-    0,                                            // 0x34
-    FMT_16BPP |                    FMT_LINEAR,    // 0x35 D3DFMT_LIN_L16
-    0,                                            // 0x36
-    FMT_16BPP |                    FMT_LINEAR,    // 0x37 D3DFMT_LIN_R6G5B5
-    FMT_16BPP |                    FMT_SWIZZLED,  // 0x38 D3DFMT_R5G5B5A1
-    FMT_16BPP |                    FMT_SWIZZLED,  // 0x39 D3DFMT_R4G4B4A4
-    FMT_32BPP |                    FMT_SWIZZLED,  // 0x3A D3DFMT_A8B8G8R8/D3DFMT_Q8W8V8U8
-    FMT_32BPP |                    FMT_SWIZZLED,  // 0x3B D3DFMT_B8G8R8A8
-    FMT_32BPP |                    FMT_SWIZZLED,  // 0x3C D3DFMT_R8G8B8A8
-    FMT_16BPP |                    FMT_LINEAR,    // 0x3D D3DFMT_LIN_R5G5B5A1
-    FMT_16BPP |                    FMT_LINEAR,    // 0x3E D3DFMT_LIN_R4G4B4A4
-    FMT_32BPP |                    FMT_LINEAR,    // 0x3F D3DFMT_LIN_A8B8G8R8
-    FMT_32BPP |                    FMT_LINEAR,    // 0x40 D3DFMT_LIN_B8G8R8A8
-    FMT_32BPP |                    FMT_LINEAR,    // 0x41 D3DFMT_LIN_R8G8B8A8
-};
-
+// Symbol: ?g_TextureFormat@D3D@@3QBEB
 // Address: 0x0019A0A0
-extern const DWORD g_TilePitches[] =
-{
-    0x0200,
-    0x0300,
-    0x0400,
-    0x0500,
-    0x0600,
-    0x0700,
-    0x0800,
-    0x0A00,
-    0x0C00,
-    0x0E00,
-    0x1000,
-    0x1400,
-    0x1800,
-    0x1C00,
-    0x2000,
-    0x2800,
-    0x3000,
-    0x3800,
-    0x4000,
-    0x5000,
-    0x6000,
-    0x7000,
-    0x8000,
-    0xA000,
-    0xC000,
-    0xE000,
-};
+// Symbol: ?g_TilePitches@D3D@@3QBKB
+
+namespace D3D {
+
+// What the flicker filter and the soft display filter were last set to, and whether they were
+// Address: 0x0019B1FC
+BOOL g_FlickerFilterSet;
+// Address: 0x0019B1F8
+BOOL g_SoftDisplayFilterSet;
+// Address: 0x0019B1F4
+DWORD g_FlickerFilterValue;
+// Address: 0x0019B1F0
+BOOL g_SoftDisplayFilterValue;
 
 // The dynamic initializer that stores the guard band entries is the compiler's
 // $E1 for this definition (data at 0x0022E480).
@@ -348,25 +83,8 @@ const D3DCAPS8 g_DeviceCaps =
    0xffff0101                               , // PixelShaderVersion
    1                                        , // MaxPixelShaderValue
 };
-HRESULT CreateTexture(DWORD, DWORD, DWORD, DWORD, DWORD, D3DFORMAT, bool, bool, D3DBaseTexture **);
-HRESULT CreateStandAloneSurface(DWORD, DWORD, D3DFORMAT, D3DSurface **);
 
-extern "C" void * __stdcall GlobalAlloc(UINT, SIZE_T);
-extern "C" void * __stdcall LocalFree(void *);
-inline void *MemAllocNoZero(DWORD Size) { return GlobalAlloc(0, Size); }
-inline void MemFree(void *p) { LocalFree(p); }
-#define offsetof(s, m) ((unsigned int)&(((s *)0)->m))
-inline void ReverseVector3(D3DVECTOR *dst, const D3DVECTOR *src)
-{
-    dst->x = -src->x;
-    dst->y = -src->y;
-    dst->z = -src->z;
-}
-void __stdcall NormalizeVector3(D3DVECTOR *v);
-void __stdcall Explut(float n, float *l, float *m);
-float __stdcall Cos(float x);
 float __stdcall nvInv(float x);
-
 
 // Address: 0x0018CB40
 // Status: matching
@@ -388,7 +106,7 @@ void WINAPI D3DDevice_SetGammaRamp(
 {
     COUNT_API(API_D3DDEVICE_SETGAMMARAMP);
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
     CMiniport* pMiniport = &(pDevice->m_Miniport);
 
     // We can only ever have a maximum of two Presents queued up in the push
@@ -423,7 +141,7 @@ void WINAPI D3DDevice_GetGammaRamp(
 {
     COUNT_API(API_D3DDEVICE_GETGAMMARAMP);
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     ULONG RampNo = pDevice->m_Miniport.m_GammaCurrentIndex;
     memcpy(pRamp, &(pDevice->m_Miniport.m_GammaRamp[RampNo]), sizeof(D3DGAMMARAMP));
@@ -500,6 +218,11 @@ HRESULT WINAPI D3DDevice_CreateImageSurface(
 //------------------------------------------------------------------------------
 // D3DDevice_SetTransform
 
+// Address: 0x0019A130
+// A simple log2 table of LOD bias for the super-sampling scale (1.0 .. 3.0).
+D3DCONST FLOAT g_LODBias2x[] = { 0.000f, 0.585f, 1.000f, 1.322f, 1.585f };
+
+// Address: 0x0019A108
 // Dirty flags raised by each D3DTS_* transform state.
 D3DCONST DWORD g_TransformDirtyTable[] =
 {
@@ -526,10 +249,10 @@ void WINAPI D3DDevice_SetTransform(
 
     DWORD state = (DWORD) State;
 
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     pDevice->m_Transform[state] = *pMatrix;
-    D3D8::D3D__DirtyFlags |= g_TransformDirtyTable[state];
+    D3D__DirtyFlags |= g_TransformDirtyTable[state];
 
     // We do a bunch more work here for the infrequently changed projection
     // matrix:
@@ -567,7 +290,7 @@ void WINAPI D3DDevice_SetTransform(
 
         // Update our cached projection-viewport transform:
 
-        D3D8::D3D_UpdateProjectionViewportTransform();
+        UpdateProjectionViewportTransform();
 
         // If the fog source has changed and passthrough is active, we need
         // to update the current passthrough program here:
@@ -587,7 +310,7 @@ void WINAPI D3DDevice_GetTransform(
 
     DWORD state = (DWORD) State;
 
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     *pMatrix = pDevice->m_Transform[state];
 }
@@ -600,10 +323,10 @@ void WINAPI D3DDevice_SetMaterial(
 {
     COUNT_API(API_D3DDEVICE_SETMATERIAL);
 
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     pDevice->m_Material = *pMaterial;
-    D3D8::D3D__DirtyFlags |= D3DDIRTYFLAG_LIGHTS;
+    D3D__DirtyFlags |= D3DDIRTYFLAG_LIGHTS;
 }
 
 // Address: 0x0018CDD0
@@ -611,7 +334,7 @@ void WINAPI D3DDevice_SetMaterial(
 extern "C"
 ULONG WINAPI D3DDevice_AddRef()
 {
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     return ++pDevice->m_cRefs;
 }
@@ -621,13 +344,13 @@ ULONG WINAPI D3DDevice_AddRef()
 extern "C"
 ULONG WINAPI D3DDevice_Release()
 {
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     if (pDevice->m_cRefs == 1)
     {
         pDevice->UnInit();
-        D3D8::D3D_g_pPushBuffer = NULL;
-        D3D8::D3D_g_pDevice = NULL;
+        g_pPushBuffer = NULL;
+        g_pDevice = NULL;
         memset(pDevice, 0, sizeof(*pDevice));
 
         return 0;
@@ -646,7 +369,7 @@ void WINAPI D3DDevice_SetVerticalBlankCallback(
 {
     COUNT_API(API_D3DDEVICE_SETVERTICALBLANKCALLBACK);
 
-    D3D8::D3D_g_pDevice->m_Miniport.m_pVerticalBlankCallback = pCallback;
+    D3D::g_pDevice->m_Miniport.m_pVerticalBlankCallback = pCallback;
 }
 
 namespace D3D {
@@ -658,11 +381,11 @@ void WINAPI D3DDevice_BlockUntilVerticalBlank()
 {
     COUNT_API(API_D3DDEVICE_BLOCKUNTILVERTICALBLANK);
 
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     // Reset the event, then block on it.
 
-    pDevice->m_Miniport.m_VerticalBlankEvent.SignalState = 0;
+    pDevice->m_Miniport.m_VerticalBlankEvent.Header.SignalState = 0;
 
     KeWaitForSingleObject(&pDevice->m_Miniport.m_VerticalBlankEvent,
                           UserRequest,
@@ -680,7 +403,7 @@ void WINAPI D3DDevice_GetTile(
 {
     COUNT_API(API_D3DDEVICE_GETTILE);
 
-    *pTile = D3D8::D3D_g_pDevice->m_Tiles[Index];
+    *pTile = g_pDevice->m_Tile[Index];
 }
 
 // Address: 0x0018CEB0
@@ -689,7 +412,7 @@ extern "C"
 void WINAPI D3DDevice_SetFlickerFilter(
     DWORD Filter)
 {
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     if (!g_FlickerFilterSet || g_FlickerFilterValue != Filter)
     {
@@ -709,7 +432,7 @@ extern "C"
 void WINAPI D3DDevice_SetSoftDisplayFilter(
     BOOL Enable)
 {
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     if (!g_SoftDisplayFilterSet || g_SoftDisplayFilterValue != !!Enable)
     {
@@ -788,12 +511,12 @@ HRESULT WINAPI D3DDevice_Reset(
     COUNT_API(API_D3DDEVICE_RESET);
     HRESULT hr;
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     // Flush in case there is still rendering pending in the push buffer,
     // so that the reset is synchronous.
 
-    D3D8::D3D_KickOffAndWaitForIdle();
+    KickOffAndWaitForIdle();
 
     // Wait for any last synchronized flip to get processed, in order to
     // make sure that the final frame is displayed, and so that the flip
@@ -840,9 +563,6 @@ HRESULT WINAPI D3DDevice_Reset(
     return S_OK;
 }
 
-// A simple log2 table of LOD bias for the super-sampling scale (1.0 .. 3.0).
-D3DCONST FLOAT g_LODBias2x[] = { 0.000f, 0.585f, 1.000f, 1.322f, 1.585f };
-
 // Address: 0x0018D0F0
 // Status: matching
 extern "C"
@@ -858,7 +578,7 @@ void WINAPI D3DDevice_SetRenderTarget(
 
     COUNT_API(API_D3DDEVICE_SETRENDERTARGET);
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     // If the render target is NULL, just reuse the existing target.
 
@@ -960,7 +680,7 @@ void WINAPI D3DDevice_SetRenderTarget(
 
     // Tell the hardware about the new buffers.
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     // Work around a hardware problem: hitting the surface registers twice
     // makes sure the hardware registers the new stride and offset values.
@@ -970,26 +690,26 @@ void WINAPI D3DDevice_SetRenderTarget(
 
     for (DWORD iterations = 0; iterations < 2; iterations++)
     {
-        Push1V(pPush, NV097_NO_OPERATION, 0);
-        Push1V(pPush + 2, NV097_SET_SURFACE_PITCH, (Zpitch << 16) | (pitch & 0xffff));
-        Push1V(pPush + 4, NV097_NO_OPERATION, 0);
-        Push1V(pPush + 6, NV097_WAIT_FOR_IDLE, 0);
+        Push1(pPush, NV097_NO_OPERATION, 0);
+        Push1(pPush + 2, NV097_SET_SURFACE_PITCH, (Zpitch << 16) | (pitch & 0xffff));
+        Push1(pPush + 4, NV097_NO_OPERATION, 0);
+        Push1(pPush + 6, NV097_WAIT_FOR_IDLE, 0);
         pPush += 8;
 
-        Push1V(pPush, NV097_NO_OPERATION, 0);
-        Push1V(pPush + 2, NV097_SET_SURFACE_COLOR_OFFSET, colorOffset);
-        Push1V(pPush + 4, NV097_NO_OPERATION, 0);
-        Push1V(pPush + 6, NV097_WAIT_FOR_IDLE, 0);
+        Push1(pPush, NV097_NO_OPERATION, 0);
+        Push1(pPush + 2, NV097_SET_SURFACE_COLOR_OFFSET, colorOffset);
+        Push1(pPush + 4, NV097_NO_OPERATION, 0);
+        Push1(pPush + 6, NV097_WAIT_FOR_IDLE, 0);
         pPush += 8;
 
-        Push1V(pPush, NV097_NO_OPERATION, 0);
-        Push1V(pPush + 2, NV097_SET_SURFACE_ZETA_OFFSET, Zoffset);
-        Push1V(pPush + 4, NV097_NO_OPERATION, 0);
-        Push1V(pPush + 6, NV097_WAIT_FOR_IDLE, 0);
+        Push1(pPush, NV097_NO_OPERATION, 0);
+        Push1(pPush + 2, NV097_SET_SURFACE_ZETA_OFFSET, Zoffset);
+        Push1(pPush + 4, NV097_NO_OPERATION, 0);
+        Push1(pPush + 6, NV097_WAIT_FOR_IDLE, 0);
         pPush += 8;
     }
 
-    Push2V(pPush, NV097_SET_SURFACE_CLIP_HORIZONTAL,
+    Push2(pPush, NV097_SET_SURFACE_CLIP_HORIZONTAL,
            width << 16,
            height << 16);
 
@@ -999,14 +719,14 @@ void WINAPI D3DDevice_SetRenderTarget(
 
     // Enable Z (or not).
 
-    Push1V(pPush,
+    Push1(pPush,
            NV097_SET_DEPTH_TEST_ENABLE,
            ((D3D__RenderState[D3DRS_ZENABLE] != 0) &&
             (pDevice->m_pZBuffer != NULL)));
 
     // Enable stencil (or not).
 
-    Push1V(pPush + 2,
+    Push1(pPush + 2,
            NV097_SET_STENCIL_TEST_ENABLE,
            (D3D__RenderState[D3DRS_STENCILENABLE] &&
             (pDevice->m_pZBuffer != NULL)));
@@ -1020,14 +740,14 @@ void WINAPI D3DDevice_SetRenderTarget(
     {
         pDevice->m_StateFlags &= ~STATE_FLIPSTALLPENDING;
 
-        Push1V(pPush, NV097_FLIP_STALL, 0);
+        Push1(pPush, NV097_FLIP_STALL, 0);
 
         pPush += 2;
     }
 
     // Set the surface type and multisampling mode.
 
-    Push1V(pPush, NV097_SET_SURFACE_FORMAT,
+    Push1(pPush, NV097_SET_SURFACE_FORMAT,
            setSurfaceFormatAntiAliasing
            | PixelJar::GetSurfaceFormat(pRenderTarget, pZBuffer));
 
@@ -1046,7 +766,7 @@ void WINAPI D3DDevice_SetRenderTarget(
         // Point sprites and line widths are both affected by the super-
         // sampling factor:
 
-        D3D8::D3D__DirtyFlags |= D3DDIRTYFLAG_POINTPARAMS;
+        D3D__DirtyFlags |= D3DDIRTYFLAG_POINTPARAMS;
 
         D3DDevice_SetRenderStateNotInline(D3DRS_LINEWIDTH,
                                           D3D__RenderState[D3DRS_LINEWIDTH]);
@@ -1066,7 +786,7 @@ void WINAPI D3DDevice_SetRenderTarget(
 
     // Update the DXT noise-enable status if necessary:
 
-    D3D8::D3DDevice_SetRenderState_Dxt1NoiseEnable(
+    D3DDevice_SetRenderState_Dxt1NoiseEnable(
                                 D3D__RenderState[D3DRS_DXT1NOISEENABLE]);
 }
 
@@ -1082,7 +802,7 @@ void WINAPI D3DDevice_GetBackBuffer(
 
     COUNT_API(API_D3DDEVICE_GETBACKBUFFER);
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     // -1 is the current frame buffer, 0 is the currently rendered back buffer:
 
@@ -1106,7 +826,7 @@ void WINAPI D3DDevice_GetRasterStatus(
     COUNT_API(API_D3DDEVICE_GETRASTERSTATUS);
 
     ULONG value;
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
     BYTE* NvBase = pDevice->m_NvBase;
 
     value = REG_RD32(NvBase, 0x600808) & 0x7ff;
@@ -1138,7 +858,7 @@ VOID GPUCopyVideoRectangle(
     RECT *pRect,
     POINT *pPoint)
 {
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     PPUSH pPush;
 
@@ -1150,11 +870,8 @@ VOID GPUCopyVideoRectangle(
     // NV062_SET_PITCH,
     // NV062_SET_OFFSET_SOURCE and
     // NV062_SET_OFFSET_DESTIN
-    //
-    // The 4134 library evaluates the pitch expression in place, after the
-    // method and format dwords have been stored.
 
-    pPush[0] = PUSHER_METHOD_SUBCH(SUBCH_RECTCOPYSURFACES, 0x0300 /* NV062_SET_COLOR_FORMAT */, 4);
+    pPush[0] = EncodeMethod(SUBCH_RECTCOPYSURFACES, NV062_SET_COLOR_FORMAT, 4);
     pPush[1] = Format;
     pPush[2] = (SourcePitch & 0xffff) | (DestPitch << 16);
     pPush[3] = SourceOffset;
@@ -1179,7 +896,7 @@ VOID GPUCopyVideoRectangle(
         // NV05F_CONTROL_POINT_OUT,
         // NV05F_SIZE
 
-        pPush[0] = PUSHER_METHOD_SUBCH(SUBCH_RECTCOPY, 0x0300 /* NV05F_CONTROL_POINT_IN */, 3);
+        pPush[0] = EncodeMethod(SUBCH_RECTCOPY, NV09F_CONTROL_POINT_IN, 3);
         pPush[1] = SourcePoint;
         pPush[2] = DestPoint;
         pPush[3] = Size;
@@ -1218,8 +935,8 @@ void WINAPI D3DDevice_CopyRects(
     BOOL IsSwizzledFormat = IsSwizzledD3DFORMAT(PixelJar::GetFormat(pSourceSurface))
                          || IsCompressedD3DFORMAT(PixelJar::GetFormat(pSourceSurface));
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
-    DWORD CopyRectColorFormat = pDevice->m_CopyRectState[0];
+    CDevice* pDevice = g_pDevice;
+    DWORD CopyRectColorFormat = pDevice->m_CopyRectState.ColorFormat;
 
     // Special case, passing cRects == 0 will copy the entire first
     // surface to the second.
@@ -1378,7 +1095,7 @@ HRESULT WINAPI D3DDevice_GetDepthStencilSurface(
 {
     COUNT_API(API_D3DDEVICE_GETDEPTHSTENCILSURFACE);
 
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     *ppZStencilSurface = pDevice->m_pZBuffer;
 
@@ -1403,7 +1120,7 @@ void WINAPI D3DDevice_SetViewport(
 
     COUNT_API(API_D3DDEVICE_SETVIEWPORT);
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     // Clip to the current render target.  For antialiasing, we always
     // use the size of the post-filter buffer:
@@ -1432,7 +1149,7 @@ void WINAPI D3DDevice_SetViewport(
     // Update the cached projection-viewport transform, and dirty the
     // transforms:
 
-    D3D8::D3D_UpdateProjectionViewportTransform();
+    UpdateProjectionViewportTransform();
 
     // Set the window clipping.
 
@@ -1440,7 +1157,7 @@ void WINAPI D3DDevice_SetViewport(
 
     // Set the viewport scaling.
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     pPush = CommonSetViewport(pDevice, pPush);
 
@@ -1448,7 +1165,7 @@ void WINAPI D3DDevice_SetViewport(
 
     // Point parameters are dependent upon the viewport height:
 
-    D3D8::D3D__DirtyFlags |= D3DDIRTYFLAG_POINTPARAMS;
+    D3D__DirtyFlags |= D3DDIRTYFLAG_POINTPARAMS;
 }
 
 // Address: 0x0018DC00
@@ -1460,7 +1177,7 @@ HRESULT WINAPI D3DDevice_SetLight(
 {
     COUNT_API(API_D3DDEVICE_SETLIGHT);
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     // Grow the lights array if necessary:
 
@@ -1549,7 +1266,7 @@ HRESULT WINAPI D3DDevice_SetLight(
         }
     }
 
-    D3D8::D3D__DirtyFlags |= D3DDIRTYFLAG_LIGHTS;
+    D3D__DirtyFlags |= D3DDIRTYFLAG_LIGHTS;
 
     return S_OK;
 }
@@ -1563,7 +1280,7 @@ HRESULT WINAPI D3DDevice_LightEnable(
 {
     COUNT_API(API_D3DDEVICE_LIGHTENABLE);
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     // If the light hasn't already been created, we create a default light:
 
@@ -1627,7 +1344,7 @@ HRESULT WINAPI D3DDevice_LightEnable(
         pDevice->m_pActiveLights = pLight;
     }
 
-    D3D8::D3D__DirtyFlags |= D3DDIRTYFLAG_LIGHTS;
+    D3D__DirtyFlags |= D3DDIRTYFLAG_LIGHTS;
 
     return S_OK;
 }
@@ -1635,13 +1352,13 @@ HRESULT WINAPI D3DDevice_LightEnable(
 // Address: 0x0018DED0
 // Status: matching
 extern "C"
-void WINAPI D3DDevice_GetTexture2(
+void WINAPI D3DDevice_GetTexture(
     DWORD Stage,
     D3DBaseTexture** ppTexture)
 {
     COUNT_API(API_D3DDEVICE_GETTEXTURE);
 
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
     D3DBaseTexture **Textures = pDevice->m_Textures;
 
     if (Textures[Stage])
@@ -1663,7 +1380,7 @@ void WINAPI D3DDevice_SetTexture(
 
     COUNT_API(API_D3DDEVICE_SETTEXTURE);
 
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     D3DBaseTexture* pPrevious = pDevice->m_Textures[Stage];
 
@@ -1694,7 +1411,7 @@ void WINAPI D3DDevice_SetTexture(
         // The combiner logic needs to know whether a texture is present or
         // not.  We also need to update the shader program:
 
-        D3D8::D3D__DirtyFlags |= (D3DDIRTYFLAG_COMBINERS |
+        D3D__DirtyFlags |= (D3DDIRTYFLAG_COMBINERS |
                                   D3DDIRTYFLAG_SHADER_STAGE_PROGRAM);
     }
     else
@@ -1748,7 +1465,7 @@ void WINAPI D3DDevice_SetTexture(
 
             // Recompute the shader program because of the new texture type:
 
-            D3D8::D3D__DirtyFlags |= D3DDIRTYFLAG_SHADER_STAGE_PROGRAM;
+            D3D__DirtyFlags |= D3DDIRTYFLAG_SHADER_STAGE_PROGRAM;
 
             if (pPrevious == NULL)
             {
@@ -1764,7 +1481,7 @@ void WINAPI D3DDevice_SetTexture(
                 // The combiner logic needs to know whether a texture is
                 // present or not.
 
-                D3D8::D3D__DirtyFlags |= D3DDIRTYFLAG_COMBINERS;
+                D3D__DirtyFlags |= D3DDIRTYFLAG_COMBINERS;
             }
         }
 
@@ -1781,7 +1498,7 @@ void WINAPI D3DDevice_SetIndices(
 {
     COUNT_API(API_D3DDEVICE_SETINDICES);
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     // Reference the new, release the old, remembering that either may be
     // NULL:
@@ -1790,11 +1507,11 @@ void WINAPI D3DDevice_SetIndices(
     {
         InternalAddRef(pIndexBuffer);
 
-        D3D8::D3D__IndexData = (WORD*) pIndexBuffer->Data;
+        D3D__IndexData = (WORD*) pIndexBuffer->Data;
     }
     else
     {
-        D3D8::D3D__IndexData = NULL;
+        D3D__IndexData = NULL;
     }
 
     if (pDevice->m_pIndexBuffer)
@@ -1813,7 +1530,7 @@ BOOL WINAPI D3DDevice_IsBusy()
 {
     COUNT_API(API_D3DDEVICE_ISBUSY);
 
-    CDevice *pDevice = D3D8::D3D_g_pDevice;
+    CDevice *pDevice = g_pDevice;
 
     BYTE *reg = pDevice->m_NvBase;
 
@@ -1840,15 +1557,31 @@ void WINAPI D3DDevice_SetTile(
 {
     COUNT_API(API_D3DDEVICE_SETTILE);
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     if ((pTile == NULL) || (pTile->pMemory == NULL))
     {
         // Note that we let the same tile be cleared multiple times.
 
-        pDevice->m_Miniport.DestroyTile(Index, pDevice->m_Tiles[Index].ZOffset);
-        memset(&pDevice->m_Tiles[Index], 0, sizeof(D3DTILE));
+        pDevice->m_Miniport.DestroyTile(Index, pDevice->m_Tile[Index].ZOffset);
+        memset(&pDevice->m_Tile[Index], 0, sizeof(D3DTILE));
         return;
+    }
+
+    if (DBG_CHECK(TRUE))
+    {
+        DWORD i;
+
+        for (i = 0; i < ARRAYSIZE(g_TilePitches); i++)
+        {
+            if (pTile->Pitch == g_TilePitches[i])
+                break;
+        }
+
+        if (i == ARRAYSIZE(g_TilePitches))
+        {
+            DPF_ERR("D3DDevice_SetTile - invalid pitch");
+        }
     }
 
     D3DTILE tile = *pTile;
@@ -1859,7 +1592,7 @@ void WINAPI D3DDevice_SetTile(
         tile.ZStartTag = 0;
     }
 
-    pDevice->m_Tiles[Index] = tile;
+    pDevice->m_Tile[Index] = tile;
 
     pDevice->m_Miniport.CreateTile(Index,
                                    GetGPUAddress(tile.pMemory),
@@ -1885,7 +1618,7 @@ void WINAPI D3DDevice_SetScissors(
     D3DRECT rect;
     DWORD i;
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     if (DBG_CHECK(TRUE))
     {
@@ -1953,7 +1686,7 @@ void WINAPI D3DDevice_SetScissors(
         pPush += 4;
     }
 
-    pDevice->EndPush((DWORD *)pPush);
+    pDevice->EndPush(pPush);
 
     // Remember the new settings:
 
@@ -1971,7 +1704,7 @@ void WINAPI D3DDevice_SetScreenSpaceOffset(
 {
     COUNT_API(API_D3DDEVICE_SETSCREENSPACEOFFSET);
 
-    CDevice* pDevice = D3D8::D3D_g_pDevice;
+    CDevice* pDevice = g_pDevice;
 
     // We always add KELVIN_BORDER to the offset to match D3D's pixel
     // conventions.
@@ -1981,7 +1714,7 @@ void WINAPI D3DDevice_SetScreenSpaceOffset(
 
     CommonSetPassthroughProgram(pDevice);
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     pPush = CommonSetViewport(pDevice, pPush);
 
@@ -1989,16 +1722,3 @@ void WINAPI D3DDevice_SetScreenSpaceOffset(
 }
 
 }
-
-// Address: 0x0019B1F0
-BOOL D3D::g_SoftDisplayFilterValue;
-
-// Address: 0x0019B1F4
-DWORD D3D::g_FlickerFilterValue;
-
-// Address: 0x0019B1F8
-BOOL D3D::g_SoftDisplayFilterSet;
-
-// Address: 0x0019B1FC
-BOOL D3D::g_FlickerFilterSet;
-

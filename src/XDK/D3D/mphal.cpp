@@ -1,106 +1,14 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
    The miniport hardware abstraction layer: memory controller, frame buffer,
-   DAC, FIFO and graphics engine setup; claims checked against the 4134 XBE. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
+   DAC, FIFO and graphics engine setup. */
+#include "precomp.hpp"
 
-#define NV_PMC_INTR_0 0x00000100
-#define NV_PMC_INTR_EN_0 0x00000140
-#define NV_PMC_ENABLE 0x00000200
-#define NV_PMC_INTR_0_PGRAPH_PENDING 0x00001000
-#define NV_PMC_INTR_0_PCRTC_PENDING 0x01000000
-#define NV_PRAMDAC_NVPLL_COEFF 0x00680500
-#define NV_PRAMDAC_MPLL_COEFF 0x00680504
-#define NV_PRAMDAC_VPLL_COEFF 0x00680508
-#define NV_PRMCIO_CRX__COLOR 0x006013d4
-#define NV_PRMCIO_CR__COLOR 0x006013d5
-#define NV_PCRTC_INTR_0 0x00600100
-#define NV_PCRTC_INTR_EN_0 0x00600140
-#define NV_PCRTC_CONFIG 0x00600804
-#define NV_PFB_CFG0 0x00100200
-#define NV_PFB_CFG1 0x00100204
-#define NV_PFB_NVM 0x00100214
-#define NV_PBUS_FBIO_RAM 0x00001218
-#define NV_PBUS_FBIO_RAM_TYPE_MASK 0x00000100
 #define BUFFER_SDRAM 2
 #define BUFFER_DDRAM 3
-#define INSTANCE_MEM_MAXSIZE 0x5000
-#define PRAMIN_OFFSET 0x00700000
-#define NV_PFIFO_RAMHT 0x00002210
-#define NV_PFIFO_RAMFC 0x00002214
-#define NUM_FIFOS_NV20 2
-#define FC1_SIZE_NV20 0x40
-#define NV_PVIDEO_DEBUG_2 0x00008088
-#define NV_PVIDEO_DEBUG_3 0x0000808c
-#define NV_PVIDEO_LUMINANCE(i) (0x00008910 + (i) * 4)
-#define NV_PVIDEO_CHROMINANCE(i) (0x00008918 + (i) * 4)
-#define NV_PVIDEO_SIZE_IN(i) (0x00008928 + (i) * 4)
-#define NV_PVIDEO_POINT_IN(i) (0x00008930 + (i) * 4)
-#define NV_PVIDEO_DS_DX(i) (0x00008938 + (i) * 4)
-#define NV_PVIDEO_DT_DY(i) (0x00008940 + (i) * 4)
-#define NV_PGRAPH_STATUS 0x00400700
-#define NV_PGRAPH_INTR 0x00400100
-#define NV_PGRAPH_CTX_CONTROL 0x00400144
-#define NV_PGRAPH_CHANNEL_CTX_TABLE 0x00400780
-#define NV_PGRAPH_CHANNEL_CTX_POINTER 0x00400784
-#define NV_PGRAPH_CHANNEL_CTX_TRIGGER 0x00400788
-#define NV_PFIFO_CACHE1_PUT 0x00003210
-#define NV_PFIFO_CACHE1_GET 0x00003270
-#define NV_PFIFO_CACHE0_HASH 0x00003058
-#define NV_PFIFO_CACHE1_HASH 0x00003258
-#define NV_PFIFO_CACHE1_DMA_PUT 0x00003240
-#define NV_PFIFO_CACHE1_DMA_GET 0x00003244
-#define NV_PFIFO_MODE 0x00002504
-#define NV_PFIFO_DMA 0x00002508
-#define NV_PFIFO_SIZE 0x0000250c
-#define NV_PFIFO_CACHE1_DMA_STATE 0x00003228
-#define NV_PFIFO_RUNOUT_PUT 0x00002410
-#define NV_PFIFO_RUNOUT_GET 0x00002420
-#define NV_PFIFO_CACHES 0x00002500
-#define NV_PFIFO_TIMESLICE 0x0000204c
-#define NV_PFIFO_CACHE1_PUSH0 0x00003200
-#define NV_PFIFO_CACHE1_PUSH1 0x00003204
-#define NV_PFIFO_CACHE1_DMA_PUSH 0x00003220
-#define NV_PFIFO_CACHE1_DMA_FETCH 0x00003224
-#define NV_PFIFO_CACHE1_DMA_INSTANCE 0x0000322c
-#define NV_PFIFO_CACHE1_DMA_SUBROUTINE 0x0000324c
-#define NV_PFIFO_CACHE1_REF 0x00003248
-#define NV_PFIFO_CACHE1_PULL0 0x00003250
-#define NV_PFIFO_CACHE1_PULL1 0x00003254
-#define NV_PFIFO_CACHE1_ACQUIRE_0 0x00003260
-#define NV_PFIFO_CACHE1_ACQUIRE_1 0x00003264
-#define NV_PFIFO_CACHE1_ACQUIRE_2 0x00003268
-#define NV_PFIFO_CACHE1_SEMAPHORE 0x0000326c
-#define NV_PFIFO_CACHE1_ENGINE 0x00003280
-#define NV_PFIFO_CACHE1_PUSH1_MODE_DMA 0x00000100
-#define NV_PFIFO_CACHE1_DMA_PUSH_ACCESS_ENABLED 0x00000001
-#define NV_RAMFC_DMA_PUT 0x00
-#define NV_RAMFC_DMA_GET 0x04
-#define NV_RAMFC_REF_CNT 0x08
-#define NV_RAMFC_DMA_INST 0x0c
-#define NV_RAMFC_DMA_METHOD 0x10
-#define NV_RAMFC_DMA_FETCH_TRIG 0x14
-#define NV_RAMFC_ENGINE_SUB_0 0x18
-#define NV_RAMFC_PULL1_ENGINE 0x1c
-#define NV_RAMFC_ACQUIRE_VALUE 0x20
-#define NV_RAMFC_ACQUIRE_TIMESTAMP 0x24
-#define NV_RAMFC_ACQUIRE_TIMEOUT 0x28
-#define NV_RAMFC_SEMAPHORE_CTXDMA 0x2c
-#define NV_RAMFC_DMA_SUBROUTINE_STATE 0x30
-#define NV_PRAMIN 0x00700000
 
-#define NV20_GR_CONTEXT_SIZE 0x37f0
-#define NV_PFIFO_CACHE1_DMA_FETCH_LITTLE_ENDIAN 0x00000000
-#define NV_PFIFO_CACHE1_DMA_CTL 0x00003230
-#define NV_RAMHT_STATUS_VALID 1
-#define NV20_KELVIN_PRIMITIVE 0x97
-#define NV03_MEMORY_TO_MEMORY_FORMAT 0x39
-#define NV04_CONTEXT_PATTERN 0x44
-#define NV04_CONTEXT_COLOR_KEY 0x57
 #define GRCTXCMN_NV20_WORDS 207
-#define NV_PGRAPH_CTX_USER_CHANNEL_3D_TRUE 0x00000001
 #define IDX_FMT_COUNT 35
 #define CAS0_COUNT 29
 #define CAS1_COUNT 29
@@ -124,92 +32,6 @@
 #define CRSTR_STIPP_COUNT 0x20
 #define FD_CTRL_COUNT 0xf
 #define ROP_REGS_COUNT 1
-#define NV_IGRAPH_XF_XFCTX_EYEP 0x38
-#define NV_IGRAPH_XF_XFCTX_CONS0 0x3c
-#define NV_IGRAPH_XF_XFCTX_CONS1 0x3d
-#define NV_IGRAPH_XF_XFCTX_CONS2 0x3e
-#define NV_IGRAPH_XF_XFCTX_FOG 0x39
-#define NV_IGRAPH_XF_XFCTX_CONS3 0x3f
-#define NV_IGRAPH_XF_LTCTXA_ZERO 0x16
-#define NV_IGRAPH_XF_LTCTXA_EYED 0x10
-#define NV_IGRAPH_XF_LTCTXA_FR_AMB 0x11
-#define NV_IGRAPH_XF_LTCTXA_CM_COL 0x13
-#define NV_IGRAPH_XF_LTCTXA_FOGLIN 0x18
-#define NV_IGRAPH_XF_LTC0_MONE 1
-#define NV_IGRAPH_XF_LTC1_r0 4
-#define NV_IGRAPH_XF_LTC1_r1 5
-#define NV_IGRAPH_XF_LTC1_r2 6
-#define NV_IGRAPH_XF_LTC1_r3 7
-#define NV_IGRAPH_XF_LTC1_r4 8
-#define NV_IGRAPH_XF_LTC1_r5 9
-#define NV_IGRAPH_XF_LTC1_r6 10
-#define NV_IGRAPH_XF_LTC1_r7 11
-#define INST_RD32(base, inst, off) \
-    (*(volatile DWORD *)((BYTE *)(base) + (((inst) + (NV_PRAMIN >> 4)) << 4) + (off)))
-
-#define NV_PMC_ENABLE_PGRAPH 0x00001000
-#define NV_PGRAPH_FIFO 0x00400720
-#define NV_PGRAPH_FFINTFC_ST2 0x00400764
-#define NV_PGRAPH_DEBUG_0 0x00400080
-#define NV_PGRAPH_DEBUG_1 0x00400084
-#define NV_PGRAPH_DEBUG_2 0x00400880
-#define NV_PGRAPH_DEBUG_3 0x0040008c
-#define NV_PGRAPH_DEBUG_4 0x00400090
-#define NV_PGRAPH_DEBUG_5 0x00400094
-#define NV_PGRAPH_DEBUG_6 0x00400b80
-#define NV_PGRAPH_DEBUG_7 0x00400b84
-#define NV_PGRAPH_DEBUG_8 0x00400098
-#define NV_PGRAPH_DEBUG_9 0x0040009c
-#define NV_PGRAPH_DEBUG_10 0x00400b88
-#define NV_PGRAPH_RDI_INDEX 0x00400750
-#define NV_PGRAPH_RDI_DATA 0x00400754
-#define NV_PGRAPH_CTX_USER 0x00400148
-#define NV_PGRAPH_CTX_SWITCH1 0x0040014c
-#define NV_PGRAPH_CTX_SWITCH2 0x00400150
-#define NV_PGRAPH_CTX_SWITCH3 0x00400154
-#define NV_PGRAPH_CTX_SWITCH4 0x00400158
-#define NV_PGRAPH_FBCFG0 0x004009a4
-#define NV_PGRAPH_FBCFG1 0x004009a8
-#define NV_PFIFO_DMA_TIMESLICE 0x00002044
-#define NV_PFIFO_DELAY_0 0x00002040
-#define NV_PFB_TILE(i) (0x00100240 + (i) * 16)
-#define NV_PFB_TLIMIT(i) (0x00100244 + (i) * 16)
-#define NV_PFB_TSIZE(i) (0x00100248 + (i) * 16)
-#define NV_PFB_ZCOMP(i) (0x00100300 + (i) * 4)
-#define NV_PFB_ZCOMP_OFFSET 0x00100324
-#define NV_PGRAPH_TILE(i) (0x00400900 + (i) * 16)
-#define NV_PGRAPH_TLIMIT(i) (0x00400904 + (i) * 16)
-#define NV_PGRAPH_TSIZE(i) (0x00400908 + (i) * 16)
-#define NV_PGRAPH_ZCOMP(i) (0x00400980 + (i) * 4)
-#define NV_PGRAPH_ZCOMP_OFFSET 0x004009a0
-#define NV_PFIFO_CACHE0_PUSH0 0x00003000
-#define NV_PFIFO_CACHE0_PULL0 0x00003050
-#define NV_IGRAPH_TC_MINTFCDEBUG_SELECT 0x00400750
-#define NV_IGRAPH_TC_MINTFCDEBUG_DATA 0x00400754
-#define NV_IGRAPH_TC_MINTFCDEBUG_TILE_ADDRESS(i) (0x00ea0000 | (((i) * 4 + 0x10) & 0x1ffc))
-#define NV_IGRAPH_TC_MINTFCDEBUG_TLIMIT_ADDRESS(i) (0x00ea0000 | (((i) * 4 + 0x30) & 0x1ffc))
-#define NV_IGRAPH_TC_MINTFCDEBUG_TPITCH_ADDRESS(i) (0x00ea0000 | (((i) * 4 + 0x50) & 0x1ffc))
-#define NV_IGRAPH_TC_MINTFCDEBUG_ZCOMP_ADDRESS(i) (0x00ea0000 | (((i) * 4 + 0x90) & 0x1ffc))
-#define RDI_REG_WR32(base, sel, addr, val) \
-    { REG_WR32(base, sel, addr); REG_WR32(base, NV_IGRAPH_TC_MINTFCDEBUG_DATA, val); }
-
-#define INST_WR32(base, inst, off, val) \
-    (*(volatile DWORD *)((BYTE *)(base) + (((inst) + (NV_PRAMIN >> 4)) << 4) + (off)) = (val))
-
-extern "C" __declspec(dllimport) ULONG WINAPI MmClaimGpuInstanceMemory(ULONG NumberOfBytes, ULONG *NumberOfPaddingBytes);
-
-inline void REG_WR08(VOID *Ptr, ULONG Addr, BYTE Val)
-{
-    *((volatile BYTE*)((BYTE*)(Ptr) + (Addr))) = Val;
-}
-inline BYTE REG_RD08(VOID *Ptr, ULONG Addr)
-{
-    return *((volatile BYTE*)((BYTE*)(Ptr) + (Addr)));
-}
-inline void REG_WR32(VOID *Ptr, ULONG Addr, ULONG Val)
-{
-    *((volatile DWORD*)((BYTE*)(Ptr) + (Addr))) = Val;
-}
 
 #pragma optimize("s", on)
 
@@ -223,14 +45,14 @@ CMiniport::HalMcControlInit()
     BYTE *RegisterBase = (BYTE *)m_RegisterBase;
     ULONG M, N, P, O;
 
-    m_McSave = REG_RD32(RegisterBase, NV_PMC_ENABLE);
-    if (m_McSave == 0)
+    m_HalInfo.McSave = REG_RD32(RegisterBase, NV_PMC_ENABLE);
+    if (m_HalInfo.McSave == 0)
     {
         // Reset all devices and interrupts.
         REG_WR32(RegisterBase, NV_PMC_ENABLE, 0x00000000);
     }
 
-    m_McSaveIntrEn0 = REG_RD32(RegisterBase, NV_PMC_INTR_EN_0);
+    m_HalInfo.McSaveIntrEn0 = REG_RD32(RegisterBase, NV_PMC_INTR_EN_0);
     REG_WR32(RegisterBase, NV_PMC_ENABLE, 0xFFFFFFFF);
 
     M = REG_RD32(RegisterBase, NV_PRAMDAC_MPLL_COEFF) & 0xff;
@@ -238,33 +60,33 @@ CMiniport::HalMcControlInit()
     P = (REG_RD32(RegisterBase, NV_PRAMDAC_MPLL_COEFF) >> 16) & 0x7;
     O = 1;
 
-    m_MPllM = M;
-    m_MPllN = N;
-    m_MPllO = O;
-    m_MPllP = P;
-    m_MClk = (M != 0) ? (N * m_CrystalFreq / (1 << P) / M) : 0;
+    m_DacInfo.MPllM = M;
+    m_DacInfo.MPllN = N;
+    m_DacInfo.MPllO = O;
+    m_DacInfo.MPllP = P;
+    m_DacInfo.MClk = (M != 0) ? (N * m_GenInfo.CrystalFreq / (1 << P) / M) : 0;
 
     M = REG_RD32(RegisterBase, NV_PRAMDAC_VPLL_COEFF) & 0xff;
     N = (REG_RD32(RegisterBase, NV_PRAMDAC_VPLL_COEFF) >> 8) & 0xff;
     P = (REG_RD32(RegisterBase, NV_PRAMDAC_VPLL_COEFF) >> 16) & 0x7;
     O = 1;
 
-    m_VPllM = M;
-    m_VPllN = N;
-    m_VPllO = O;
-    m_VPllP = P;
-    m_VClk = (M != 0) ? (N * m_CrystalFreq / (1 << P) / M) : 0;
+    m_DacInfo.VPllM = M;
+    m_DacInfo.VPllN = N;
+    m_DacInfo.VPllO = O;
+    m_DacInfo.VPllP = P;
+    m_DacInfo.VClk = (M != 0) ? (N * m_GenInfo.CrystalFreq / (1 << P) / M) : 0;
 
     M = REG_RD32(RegisterBase, NV_PRAMDAC_NVPLL_COEFF) & 0xff;
     N = (REG_RD32(RegisterBase, NV_PRAMDAC_NVPLL_COEFF) >> 8) & 0xff;
     P = (REG_RD32(RegisterBase, NV_PRAMDAC_NVPLL_COEFF) >> 16) & 0x7;
     O = 1;
 
-    m_NVPllM = M;
-    m_NVPllN = N;
-    m_NVPllO = O;
-    m_NVPllP = P;
-    m_NVClk = (M != 0) ? (N * m_CrystalFreq / (1 << P) / M) : 0;
+    m_DacInfo.NVPllM = M;
+    m_DacInfo.NVPllN = N;
+    m_DacInfo.NVPllO = O;
+    m_DacInfo.NVPllP = P;
+    m_DacInfo.NVClk = (M != 0) ? (N * m_GenInfo.CrystalFreq / (1 << P) / M) : 0;
 }
 
 // Address: 0x00196967
@@ -275,16 +97,16 @@ CMiniport::HalFbControlInit()
     BYTE *regbase = (BYTE *)m_RegisterBase;
 
     // Save off the chip's frame buffer state.
-    m_FbSave0 = REG_RD32(regbase, NV_PFB_CFG0);
-    m_FbSave1 = REG_RD32(regbase, NV_PFB_CFG1);
+    m_HalInfo.FbSave0 = REG_RD32(regbase, NV_PFB_CFG0);
+    m_HalInfo.FbSave1 = REG_RD32(regbase, NV_PFB_CFG1);
 
     if ((REG_RD32(regbase, NV_PBUS_FBIO_RAM) & NV_PBUS_FBIO_RAM_TYPE_MASK) == NV_PBUS_FBIO_RAM_TYPE_MASK)
     {
-        m_VideoRamType = BUFFER_SDRAM;
+        m_GenInfo.VideoRamType = BUFFER_SDRAM;
     }
     else
     {
-        m_VideoRamType = BUFFER_DDRAM;
+        m_GenInfo.VideoRamType = BUFFER_DDRAM;
     }
 
     // Claim the instance memory from the top of video memory.
@@ -295,38 +117,38 @@ CMiniport::HalFbControlInit()
     m_InstMem = (BYTE *)m_InstMem - INSTANCE_MEM_MAXSIZE;
 
     // Everything starts after the BIOS.
-    ULONG tmpAddr = PRAMIN_OFFSET + InstPadSize;
+    ULONG tmpAddr = NV_PRAMIN + InstPadSize;
 
     // Hash table: 4K.
-    m_HashTableAddr = tmpAddr;
+    m_HalInfo.HashTableAddr = tmpAddr;
     tmpAddr += 0x1000;
 
     REG_WR32(regbase, NV_PFIFO_RAMHT,
              (0x03000000 | ((InstPadSize >> 12) << 4) & 0x1f0));
 
     // NV20 has two distinct FIFO context areas.
-    m_FifoContextAddr1 = tmpAddr;
+    m_HalInfo.FifoContextAddr1 = tmpAddr;
     tmpAddr += NUM_FIFOS_NV20 * FC1_SIZE_NV20;
-    m_FifoContextAddr2 = tmpAddr;
+    m_HalInfo.FifoContextAddr2 = tmpAddr;
     tmpAddr += NUM_FIFOS_NV20 * 0x10;
 
     ULONG addr1;
 
     REG_WR32(regbase, NV_PFIFO_RAMFC,
-             ((((m_FifoContextAddr2 & 0x1fc00) | 0x200) << 7) | ((m_FifoContextAddr1 >> 8) & 0x1fc)));
+             ((((m_HalInfo.FifoContextAddr2 & 0x1fc00) | 0x200) << 7) | ((m_HalInfo.FifoContextAddr1 >> 8) & 0x1fc)));
 
-    m_FreeInstAddr = (tmpAddr - PRAMIN_OFFSET) >> 4;
+    m_FreeInstAddr = (tmpAddr - NV_PRAMIN) >> 4;
 
     // Disable write protection of the instance memory.
     REG_WR32(regbase, NV_PFB_NVM, REG_RD32(regbase, NV_PFB_NVM) & ~1);
 
     for (addr1 = 0; addr1 < (INSTANCE_MEM_MAXSIZE) / 4; addr1++)
     {
-        REG_WR32(regbase, PRAMIN_OFFSET + addr1 * 4 + InstPadSize, 0);
+        REG_WR32(regbase, NV_PRAMIN + addr1 * 4 + InstPadSize, 0);
     }
 
     // Graphics context table.
-    m_GrCtxTableBase = ReserveInstMem(8);
+    m_HalInfo.GrCtxTableBase = ReserveInstMem(8);
 }
 
 // Address: 0x00196A65
@@ -396,7 +218,7 @@ void
 CMiniport::HalGrControlInit()
 {
     BYTE *RegisterBase = (BYTE *)m_RegisterBase;
-    ULONG CtxTableBase = m_GrCtxTableBase;
+    ULONG CtxTableBase = m_HalInfo.GrCtxTableBase;
 
     // Graphics channel context table register.
     REG_WR32(RegisterBase, NV_PGRAPH_CHANNEL_CTX_TABLE, CtxTableBase & 0xffff);
@@ -413,10 +235,10 @@ CMiniport::HalFifoControlInit()
 {
     BYTE *RegisterBase = (BYTE *)m_RegisterBase;
 
-    m_FifoRetryCount = 255;
-    m_FifoUserBase = 0x00800000;
+    m_HalInfo.FifoRetryCount = 255;
+    m_HalInfo.FifoUserBase = 0x00800000;
 
-    m_FifoIntrEn0 = 0x01111111;
+    m_HalInfo.FifoIntrEn0 = 0x01111111;
 
     REG_WR32(RegisterBase, NV_PFIFO_CACHE1_PUT, 0);
     REG_WR32(RegisterBase, NV_PFIFO_CACHE1_GET, 0);
@@ -427,7 +249,7 @@ CMiniport::HalFifoControlInit()
     REG_WR32(RegisterBase, NV_PFIFO_CACHE0_HASH, 0);
     REG_WR32(RegisterBase, NV_PFIFO_CACHE1_HASH, 0);
 
-    REG_WR32(RegisterBase, NV_PFIFO_MODE, m_FifoMode);
+    REG_WR32(RegisterBase, NV_PFIFO_MODE, m_HalInfo.FifoMode);
     REG_WR32(RegisterBase, NV_PFIFO_DMA, 0);
     REG_WR32(RegisterBase, NV_PFIFO_SIZE, 0);
 
@@ -470,7 +292,7 @@ CMiniport::HalGrUnloadChannelContext(ULONG ChID)
     if (ChID == NUM_FIFOS_NV20)
         return;
 
-    REG_WR32(RegisterBase, NV_PGRAPH_CHANNEL_CTX_POINTER, m_GrCtxTable[ChID] & 0xffff);
+    REG_WR32(RegisterBase, NV_PGRAPH_CHANNEL_CTX_POINTER, m_HalInfo.GrCtxTable[ChID] & 0xffff);
     REG_WR32(RegisterBase, NV_PGRAPH_CHANNEL_CTX_TRIGGER, 2);
 
     HalGrIdle();
@@ -489,7 +311,7 @@ CMiniport::HalFifoContextSwitch(ULONG ChID)
     ULONG CurrentChID;
     ULONG PushPending;
 
-    ULONG CtxtPtr = m_FifoContextAddr1;
+    ULONG CtxtPtr = m_HalInfo.FifoContextAddr1;
 
     // Save CACHE1 state.
     FifoReassign = REG_RD32(RegisterBase, NV_PFIFO_CACHES);
@@ -529,7 +351,7 @@ CMiniport::HalFifoContextSwitch(ULONG ChID)
 
     // Switch to the new channel, setting DMA mode if it is a DMA channel.
     REG_WR32(RegisterBase, NV_PFIFO_CACHE1_PUSH1, ChID & 0x1f);
-    if ((m_FifoMode & (1 << ChID)) && (ChID != (NUM_FIFOS_NV20 - 1)))
+    if ((m_HalInfo.FifoMode & (1 << ChID)) && (ChID != (NUM_FIFOS_NV20 - 1)))
     {
         REG_WR32(RegisterBase, NV_PFIFO_CACHE1_PUSH1, REG_RD32(RegisterBase, NV_PFIFO_CACHE1_PUSH1) | NV_PFIFO_CACHE1_PUSH1_MODE_DMA);
     }
@@ -549,7 +371,7 @@ CMiniport::HalFifoContextSwitch(ULONG ChID)
     REG_WR32(RegisterBase, NV_PFIFO_CACHE1_DMA_SUBROUTINE, REG_RD32(RegisterBase, (ULONG)(CtxtPtr + (ChID * FC1_SIZE_NV20) + NV_RAMFC_DMA_SUBROUTINE_STATE)));
 
     // If DMA, enable the DMA pusher.
-    if ((m_FifoMode & (1 << ChID)) && (ChID != (NUM_FIFOS_NV20 - 1)))
+    if ((m_HalInfo.FifoMode & (1 << ChID)) && (ChID != (NUM_FIFOS_NV20 - 1)))
     {
         REG_WR32(RegisterBase, NV_PFIFO_CACHE1_DMA_PUSH, NV_PFIFO_CACHE1_DMA_PUSH_ACCESS_ENABLED);
     }
@@ -589,7 +411,7 @@ CMiniport::HalFifoAllocDMA(
     ULONG CacheData, InitCtxtPtr, grCtxTable;
     ULONG DefaultFetch;
     ULONG i;
-    ULONG ChID = m_FifoChID;
+    ULONG ChID = m_HalInfo.FifoChID;
 
     // Disable cache reassignment.
     CacheData = REG_RD32(RegisterBase, NV_PFIFO_CACHES);
@@ -597,15 +419,15 @@ CMiniport::HalFifoAllocDMA(
 
     // Clear the graphics context buffer.
     for (i = 0; i < NV20_GR_CONTEXT_SIZE / 4; i++)
-        INST_WR32(RegisterBase, m_FifoInstance, i * 4, 0);
+        INST_WR32(RegisterBase, m_HalInfo.FifoInstance, i * 4, 0);
 
-    grCtxTable = m_GrCtxTableBase;
+    grCtxTable = m_HalInfo.GrCtxTableBase;
 
-    INST_WR32(RegisterBase, grCtxTable, ChID * 4, m_FifoInstance);
-    m_GrCtxTable[ChID] = m_FifoInstance;
+    INST_WR32(RegisterBase, grCtxTable, ChID * 4, m_HalInfo.FifoInstance);
+    m_HalInfo.GrCtxTable[ChID] = m_HalInfo.FifoInstance;
 
     // Initialize the allocated FIFO context.
-    InitCtxtPtr = m_FifoContextAddr1 + (ChID * FC1_SIZE_NV20);
+    InitCtxtPtr = m_HalInfo.FifoContextAddr1 + (ChID * FC1_SIZE_NV20);
     for (i = 0; i < FC1_SIZE_NV20 / 4; i++)
     {
         REG_WR32(RegisterBase, InitCtxtPtr + (i * 4), 0);
@@ -646,8 +468,8 @@ CMiniport::HalFifoAllocDMA(
     REG_WR32(RegisterBase, (ULONG)(InitCtxtPtr + NV_RAMFC_DMA_FETCH_TRIG), DefaultFetch);
 
     // Set the channel mode to dma.
-    m_FifoMode |= (1 << ChID);
-    REG_WR32(RegisterBase, NV_PFIFO_MODE, m_FifoMode);
+    m_HalInfo.FifoMode |= (1 << ChID);
+    REG_WR32(RegisterBase, NV_PFIFO_MODE, m_HalInfo.FifoMode);
 
     // Disable cache1.
     REG_WR32(RegisterBase, NV_PFIFO_CACHE1_PUSH0, 0);
@@ -656,7 +478,7 @@ CMiniport::HalFifoAllocDMA(
     // Set the initial cache parameters.
     REG_WR32(RegisterBase, NV_PFIFO_CACHE1_PUSH1, ChID & 0x1f);
 
-    if (m_FifoMode & (1 << ChID))
+    if (m_HalInfo.FifoMode & (1 << ChID))
         REG_WR32(RegisterBase, NV_PFIFO_CACHE1_PUSH1, REG_RD32(RegisterBase, NV_PFIFO_CACHE1_PUSH1) | NV_PFIFO_CACHE1_PUSH1_MODE_DMA);
 
     REG_WR32(RegisterBase, NV_PFIFO_CACHE1_DMA_PUT, 0);
@@ -675,7 +497,7 @@ CMiniport::HalFifoAllocDMA(
     REG_WR32(RegisterBase, NV_PFIFO_CACHE1_DMA_FETCH, DefaultFetch);
 
     // Enable cache1.
-    if (m_FifoMode & (1 << ChID))
+    if (m_HalInfo.FifoMode & (1 << ChID))
         REG_WR32(RegisterBase, NV_PFIFO_CACHE1_DMA_PUSH, NV_PFIFO_CACHE1_DMA_PUSH_ACCESS_ENABLED);
 
     REG_WR32(RegisterBase, NV_PFIFO_CACHE1_PULL0, 1);
@@ -686,7 +508,7 @@ CMiniport::HalFifoAllocDMA(
     REG_WR32(RegisterBase, NV_PFIFO_CACHES, CacheData);
 
     // Mark the channel as allocated.
-    m_FifoInUse |= (1 << ChID);
+    m_HalInfo.FifoInUse |= (1 << ChID);
 }
 
 // Address: 0x0019701F
@@ -702,7 +524,7 @@ CMiniport::HalFifoHashAdd(
 {
     BYTE *RegisterBase = (BYTE *)m_RegisterBase;
 
-    ULONG Addr = m_HashTableAddr + (entry * 8);
+    ULONG Addr = m_HalInfo.HashTableAddr + (entry * 8);
 
     REG_WR32(RegisterBase, Addr, handle);
 
@@ -768,7 +590,7 @@ CMiniport::HalGrInit3d()
     ULONG ctxUser;
     ULONG i;
     ULONG zoserC0Offset, zoserC1Offset;
-    grCtxBuffer = m_GrCtxTable[m_FifoChID];
+    grCtxBuffer = m_HalInfo.GrCtxTable[m_HalInfo.FifoChID];
 
     //
     // Initialize 3d channel state.
@@ -1164,14 +986,14 @@ CMiniport::HalGrLoadChannelContext(ULONG ChID)
     HalGrIdle();
 
     // Unload the current context.
-    if (m_GrChID != ChID)
+    if (m_HalInfo.GrChID != ChID)
     {
-        HalGrUnloadChannelContext(m_GrChID);
+        HalGrUnloadChannelContext(m_HalInfo.GrChID);
     }
 
     // The incoming channel is the "invalid" channel: invalidate and finish.
-    m_GrChID = ChID;
-    if (m_GrChID == NUM_FIFOS_NV20)
+    m_HalInfo.GrChID = ChID;
+    if (m_HalInfo.GrChID == NUM_FIFOS_NV20)
     {
         REG_WR32(RegisterBase, NV_PGRAPH_CTX_CONTROL, 0x10000100);
         REG_WR32(RegisterBase, NV_PGRAPH_FFINTFC_ST2, 0x08000000);
@@ -1184,7 +1006,7 @@ CMiniport::HalGrLoadChannelContext(ULONG ChID)
 
     // With 3D state in this channel, work around a problem with FD state by
     // clearing the FD registers.
-    if (m_GrCurrentObjects3d[ChID] != 0)
+    if (m_HalInfo.GrCurrentObjects3d[ChID] != 0)
     {
         ULONG i;
         volatile ULONG *pDebug0 = (volatile ULONG *)(RegisterBase + NV_PGRAPH_DEBUG_0);
@@ -1208,7 +1030,7 @@ CMiniport::HalGrLoadChannelContext(ULONG ChID)
     REG_WR32(RegisterBase, NV_PGRAPH_CTX_USER, (ChID & 0x1f) << 24);
 
     // Load the new context.
-    REG_WR32(RegisterBase, NV_PGRAPH_CHANNEL_CTX_POINTER, m_GrCtxTable[ChID] & 0xffff);
+    REG_WR32(RegisterBase, NV_PGRAPH_CHANNEL_CTX_POINTER, m_HalInfo.GrCtxTable[ChID] & 0xffff);
     REG_WR32(RegisterBase, NV_PGRAPH_CHANNEL_CTX_TRIGGER, 1);
 
     HalGrIdle();
@@ -1235,7 +1057,7 @@ CMiniport::HalFifoControlLoad()
     REG_WR32(RegisterBase, NV_PFIFO_DMA_TIMESLICE, 0x0101ffff);
 
     // Retry delay.
-    REG_WR32(RegisterBase, NV_PFIFO_DELAY_0, m_FifoRetryCount & 0x3ff);
+    REG_WR32(RegisterBase, NV_PFIFO_DELAY_0, m_HalInfo.FifoRetryCount & 0x3ff);
 
     // Disable cache reassignment and all cache access.
     REG_WR32(RegisterBase, NV_PFIFO_CACHES, 0);
@@ -1308,7 +1130,7 @@ CMiniport::HalGrControlLoad()
     REG_WR32(RegisterBase, NV_PGRAPH_DEBUG_10, m_DebugRegister[10]);
 
     // Context buffer base address.
-    REG_WR32(RegisterBase, NV_PGRAPH_CHANNEL_CTX_TABLE, m_GrCtxTableBase & 0xffff);
+    REG_WR32(RegisterBase, NV_PGRAPH_CHANNEL_CTX_TABLE, m_HalInfo.GrCtxTableBase & 0xffff);
 
     // Restore the PGRAPH tile registers from PFB after the state reset.
     HalGrIdle();
@@ -1370,7 +1192,7 @@ CMiniport::HalGrControlLoad()
     REG_WR32(RegisterBase, NV_PGRAPH_FFINTFC_ST2, 0x08000000);
 
     // Reload the current graphics context.
-    HalGrLoadChannelContext(m_GrChID);
+    HalGrLoadChannelContext(m_HalInfo.GrChID);
 }
 
 } // namespace D3D

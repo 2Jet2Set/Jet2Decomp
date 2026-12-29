@@ -1,68 +1,20 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Push buffer management; claims checked against the 4134 XBE.
-   Fences are kept in a 64 entry ring indexed by time, FindFence is an inlined
-   search, and the debug-only checks are gone. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-#include "pusher.h"
+   The push buffer. Its fences are in a ring of 64, indexed by time. */
+#include "precomp.hpp"
 
-extern "C" void * __stdcall GlobalAlloc(UINT, SIZE_T);
-extern "C" void * __stdcall LocalFree(void *);
-extern "C" __declspec(dllimport) void * __stdcall MmAllocateContiguousMemoryEx(
-    ULONG NumberOfBytes, ULONG LowestAcceptableAddress, ULONG HighestAcceptableAddress,
-    ULONG Alignment, ULONG Protect);
-extern "C" __declspec(dllimport) void __stdcall MmFreeContiguousMemory(void *);
-
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define AGP_APERTURE_BYTES 0x08000000
-#define PUSHER_THRESHOLD_SIZE 128
+// The words StartPush may write past the threshold without asking for space
+#define PUSHER_THRESHOLD_SIZE               128
 #define PUSHER_THRESHOLD_SIZE_PLUS_OVERHEAD (PUSHER_THRESHOLD_SIZE + 1)
-#define PUSHER_TIME_SHIFT 1
-#define PUSHER_TIME_VALID_FLAG 1
-#define NV_PFB_WBC 0x00100410
-#define NV_PFB_WBC_FLUSH 0x00010000
-#define NV_PFIFO_CACHE1_DMA_SUBROUTINE 0x0000324c
-#define NV_USER_PUT 0x40
-#define NV_USER_GET 0x44
-#define STATE_RECORDPUSHBUFFER 0x04
-#define STATE_BEGINENDBRACKET 0x800
-#define STATE_SEGMENTFENCEPENDING 0x1000
-#define STATE_NULLHARDWARE 0x2000
-#define D3DCOMMON_TYPE_MASK 0x00070000
-#define D3DCOMMON_TYPE_SURFACE 0x00050000
 
-inline void REG_WR32(void *Ptr, ULONG Addr, ULONG Val)
-{
-    *((volatile DWORD*)((BYTE*)(Ptr) + (Addr))) = Val;
-}
-
-namespace D3D8 {
-extern "C" DWORD D3D__NullHardware;
-extern "C" BOOL WINAPI D3DDevice_IsBusy();
-}
-#define g_pDevice D3D8::D3D_g_pDevice
+// A time counts fences in its upper bits; bit 0 tells it from no time at all.
+#define PUSHER_TIME_SHIFT                   1
+#define PUSHER_TIME_VALID_FLAG              1
 
 namespace D3D {
-extern DWORD g_NullHardwareGetPut[2];
 
-inline void *MemAlloc(DWORD Size) { return GlobalAlloc(0x40, Size); }
-inline void MemFree(void *p) { LocalFree(p); }
-inline void *AllocateContiguousMemory(DWORD Size, DWORD Alignment)
-{
-    return MmAllocateContiguousMemoryEx(Size, 0, AGP_APERTURE_BYTES - 1, Alignment,
-                                        PAGE_READWRITE | PAGE_WRITECOMBINE);
-}
-
-DWORD * WINAPI MakeRequestedSpace(DWORD MinimumSpace, DWORD MaximumSpace);
-void WINAPI BlockOnTime(DWORD Time, BOOL MakeSpace);
-void FlushWCCache();
-DWORD WINAPI SetFence(DWORD Flags);
 DWORD D3DFASTCALL ComputeGap(CDevice *pDevice, Fence *pFence);
-BOOL WINAPI IsResourceSetInDevice(D3DResource *pResource);
-#define SETFENCE_SEGMENT 1
-#define SETFENCE_NOKICKOFF 2
 
 // Short time-waster, used while spinning on the get pointer. Volatile keeps
 // the counter in memory so the loop is not removed.
@@ -78,7 +30,7 @@ void BusyLoop()
 // Address: 0x00190FB0
 // Status: matching
 void WINAPI DumpMatrixTransposed(
-    volatile DWORD *pPush,
+    PPUSH pPush,
     DWORD encodedMethod,
     const D3DMATRIX *pMatrix)
 {
@@ -102,20 +54,19 @@ void WINAPI DumpMatrixTransposed(
     *(pPush + 16) = *((DWORD*) &pMatrix->_44);
 }
 
-// Sets up the push buffer. The 4134 build does not check for allocation
-// failure and returns nothing.
+// Sets up the push buffer. No allocation is checked.
 // Address: 0x00191020
 // Status: matching
 void CDevice::InitializePushBuffer()
 {
     CDevice *pDevice = this;
 
-    pDevice->m_pPushBase = (DWORD *)AllocateContiguousMemory(CDevice::m_PushBufferSize, 0);
+    pDevice->m_pPushBase = (PPUSH)AllocateContiguousMemory(CDevice::m_PushBufferSize, 0);
 
     pDevice->m_pPushLimit = pDevice->m_pPushBase + (CDevice::m_PushBufferSize / sizeof(DWORD));
 
-    pDevice->m_pPut = pDevice->m_pPushBase;
-    pDevice->m_pThreshold = pDevice->m_pPushBase
+    pDevice->m_Pusher.m_pPut = pDevice->m_pPushBase;
+    pDevice->m_Pusher.m_pThreshold = pDevice->m_pPushBase
                           + (CDevice::m_PushSegmentSize / sizeof(DWORD))
                           - PUSHER_THRESHOLD_SIZE_PLUS_OVERHEAD;
 
@@ -150,7 +101,7 @@ void CDevice::UninitializePushBuffer()
 
     if (pDevice->m_pPushBase)
     {
-        MmFreeContiguousMemory((void*) pDevice->m_pPushBase);
+        FreeContiguousMemory((void *)pDevice->m_pPushBase);
     }
 
     if (pDevice->m_PusherSegment)
@@ -159,7 +110,6 @@ void CDevice::UninitializePushBuffer()
     }
 }
 
-
 // Distance in bytes the GPU still has to consume before it passes a fence.
 // Address: 0x001910E0
 // Status: matching
@@ -167,20 +117,14 @@ DWORD D3DFASTCALL ComputeGap(
     CDevice *pDevice,
     Fence *pFence)
 {
-    // GpuGet: the main push-buffer get pointer, even while the GPU runs a
-    // static push buffer (then read the subroutine return address).
-    DWORD *pGet = (DWORD *)((DWORD)pDevice->HwGet() | 0x80000000);
-    if ((pGet < pDevice->m_pPushBase) || (pGet >= pDevice->m_pPushLimit))
-    {
-        pGet = (DWORD *)((REG_RD32(pDevice->m_NvBase, NV_PFIFO_CACHE1_DMA_SUBROUTINE) & ~1) | 0x80000000);
-    }
+    PPUSH pGet = pDevice->GpuGet();
 
     DWORD get = (DWORD) pGet;
-    if (pGet <= pDevice->m_pPut)
+    if (pGet <= pDevice->m_Pusher.m_pPut)
         get += pDevice->m_PusherLastSize;
 
     DWORD fence = (DWORD) pFence->pEncoding;
-    if ((DWORD*) fence <= pDevice->m_pPut)
+    if ((DWORD*) fence <= pDevice->m_Pusher.m_pPut)
         fence += pDevice->m_PusherLastSize;
 
     INT distance = fence - get;
@@ -203,7 +147,7 @@ static Fence * FindFence(
     Fence *pFence;
     CDevice *pDevice = g_pDevice;
 
-    DWORD targetAge = pDevice->m_CpuTime - TargetTime;
+    DWORD targetAge = pDevice->Age(TargetTime);
     DWORD iFence = (DWORD) -1;
     DWORD iSegment;
 
@@ -215,7 +159,7 @@ static Fence * FindFence(
     {
         iSegment = pDevice->m_PusherLastSegment;
 
-        if (pDevice->m_CpuTime - pDevice->m_PusherSegment[iSegment].Time > targetAge)
+        if (pDevice->Age(pDevice->m_PusherSegment[iSegment].Time) > targetAge)
         {
             iFence = (pDevice->m_CpuTime >> PUSHER_TIME_SHIFT)
                    & (PUSHER_FENCE_COUNT - 1);
@@ -224,7 +168,7 @@ static Fence * FindFence(
         {
             do {
                 iSegment = (iSegment + 1) & pDevice->m_PusherSegmentMask;
-            } while (pDevice->m_CpuTime - pDevice->m_PusherSegment[iSegment].Time
+            } while (pDevice->Age(pDevice->m_PusherSegment[iSegment].Time)
                         > targetAge);
         }
     }
@@ -234,7 +178,7 @@ static Fence * FindFence(
         pFence = &pDevice->m_PusherFence[iFence];
 
         DWORD fence = (DWORD) pFence->pEncoding;
-        if ((DWORD*) fence <= pDevice->m_pPut)
+        if ((DWORD*) fence <= pDevice->m_Pusher.m_pPut)
             fence += pDevice->m_PusherLastSize;
 
         DWORD iOldest = (pDevice->m_CpuTime >> PUSHER_TIME_SHIFT)
@@ -248,7 +192,7 @@ static Fence * FindFence(
                 break;
 
             DWORD newerFence = (DWORD) pDevice->m_PusherFence[iFence].pEncoding;
-            if ((DWORD*) newerFence <= pDevice->m_pPut)
+            if ((DWORD*) newerFence <= pDevice->m_Pusher.m_pPut)
                 newerFence += pDevice->m_PusherLastSize;
 
             if (newerFence < fence)
@@ -260,7 +204,7 @@ static Fence * FindFence(
         pFence = &pDevice->m_PusherSegment[iSegment];
 
         DWORD segment = (DWORD) pFence->pEncoding;
-        if ((DWORD*) segment <= pDevice->m_pPut)
+        if ((DWORD*) segment <= pDevice->m_Pusher.m_pPut)
             segment += pDevice->m_PusherLastSize;
 
         DWORD iOldest = (pDevice->m_PusherLastSegment + 1)
@@ -274,7 +218,7 @@ static Fence * FindFence(
                 break;
 
             DWORD newerSegment = (DWORD) pDevice->m_PusherSegment[iSegment].pEncoding;
-            if ((DWORD*) newerSegment <= pDevice->m_pPut)
+            if ((DWORD*) newerSegment <= pDevice->m_Pusher.m_pPut)
                 newerSegment += pDevice->m_PusherLastSize;
 
             if (newerSegment < segment)
@@ -285,18 +229,10 @@ static Fence * FindFence(
     return pFence;
 }
 
-// True while the GPU has not yet passed Time.
-static __forceinline BOOL IsTimePending(CDevice *pDevice, DWORD Time)
-{
-    DWORD gpuTime = *pDevice->m_pGpuTime;
-    DWORD cpuTime = pDevice->m_CpuTime;
-    return (cpuTime - Time) < (cpuTime - gpuTime);
-}
-
 // Flushes the write-combine cache and waits for the chip to sync.
 // Address: 0x00191270
 // Status: matching
-void FlushWCCache()
+inline void FlushWCCache()
 {
     BYTE *RegisterBase = (BYTE*)g_pDevice->m_Miniport.m_RegisterBase;
 
@@ -314,29 +250,19 @@ void CDevice::KickOff()
 {
     if (!(m_StateFlags & STATE_NULLHARDWARE))
     {
-        DWORD *pPut = (m_StateFlags & STATE_RECORDPUSHBUFFER)
+        PPUSH pPut = (m_StateFlags & STATE_RECORDPUSHBUFFER)
                     ? m_pPushBufferRecordSavedPut
-                    : m_pPut;
+                    : m_Pusher.m_pPut;
 
-        // FlushWCCache, expanded in place: flush the write-combine cache and
-        // wait for the chip to sync.
-        BYTE *RegisterBase = (BYTE*)g_pDevice->m_Miniport.m_RegisterBase;
+        FlushWCCache();
 
-        _asm sfence;
-
-        REG_WR32(RegisterBase, NV_PFB_WBC, REG_RD32(RegisterBase, NV_PFB_WBC) | NV_PFB_WBC_FLUSH);
-
-        while (REG_RD32(RegisterBase, NV_PFB_WBC) & NV_PFB_WBC_FLUSH)
-            ;
-
-        // HwPut
-        REG_WR32((void *)m_pControlDma, NV_USER_PUT, GetGPUAddress(pPut));
+        HwPut(pPut);
 
         m_pKickOff = pPut;
 
-        if (D3D8::D3D__NullHardware)
+        if (D3D__NullHardware)
         {
-            while (D3D8::D3DDevice_IsBusy())
+            while (D3DDevice_IsBusy())
                 ;
 
             m_StateFlags |= STATE_NULLHARDWARE;
@@ -345,12 +271,12 @@ void CDevice::KickOff()
     else
     {
         // Null hardware: pretend the GPU consumed everything instantly.
-        m_pControlDma = (volatile BYTE *)D3D::g_NullHardwareGetPut - NV_USER_PUT;
+        m_pControlDma = (volatile Nv206eControl *)(g_NullHardwareGetPut - NV_USER_PUT / 4);
 
-        DWORD getPut = GetGPUAddress((void*) m_pPut);
+        DWORD getPut = GetGPUAddress((void*) m_Pusher.m_pPut);
 
-        *(volatile DWORD *)(m_pControlDma + NV_USER_PUT) = getPut;
-        *(volatile DWORD *)(m_pControlDma + NV_USER_GET) = getPut;
+        m_pControlDma->Put = getPut;
+        m_pControlDma->Get = getPut;
 
         *m_pGpuTime = m_CpuTime - (1 << PUSHER_TIME_SHIFT);
 
@@ -368,26 +294,28 @@ DWORD WINAPI SetFence(
 {
     CDevice *pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->m_pPut;
-    if (pPush >= pDevice->m_pThreshold)
+    PPUSH pPush = pDevice->m_Pusher.m_pPut;
+    if (pPush >= pDevice->m_Pusher.m_pThreshold)
         pPush = MakeRequestedSpace(CDevice::m_PushSegmentSize / 2, CDevice::m_PushSegmentSize);
 
     DWORD time = pDevice->m_CpuTime;
 
-    pPush[0] = 0x41d70;                     // NV097_BACK_END_WRITE_SEMAPHORE_RELEASE
-    pPush[1] = time;
-    pPush[2] = 0x41d90;                     // NV097_SET_COLOR_CLEAR_VALUE
-    pPush[3] = 0;
-    pPush[4] = 0x41d90;
-    pPush[5] = 0;
+    FenceEncoding *pEncoding = (FenceEncoding *)pPush;
 
-    pDevice->m_pPut = pPush + 6;
+    pEncoding->m_SemaphoreCommand = D3DPUSH_ENCODE(NV097_BACK_END_WRITE_SEMAPHORE_RELEASE, 1);
+    pEncoding->m_Time = time;
+    pEncoding->m_SetColorClearCommand1 = D3DPUSH_ENCODE(NV097_SET_COLOR_CLEAR_VALUE, 1);
+    pEncoding->m_SetColorClearArgument1 = 0;
+    pEncoding->m_SetColorClearCommand2 = D3DPUSH_ENCODE(NV097_SET_COLOR_CLEAR_VALUE, 1);
+    pEncoding->m_SetColorClearArgument2 = 0;
+
+    pDevice->m_Pusher.m_pPut = pPush + sizeof(FenceEncoding) / sizeof(DWORD);
 
     DWORD runTotal = pDevice->m_PusherPutRunTotal;
     DWORD fence = (time >> PUSHER_TIME_SHIFT) & (PUSHER_FENCE_COUNT - 1);
 
     pDevice->m_PusherFence[fence].Time = time;
-    pDevice->m_PusherFence[fence].pEncoding = pPush;
+    pDevice->m_PusherFence[fence].pEncoding = pEncoding;
     pDevice->m_PusherFence[fence].RunTotal = runTotal;
 
     if (Flags & SETFENCE_SEGMENT)
@@ -398,7 +326,7 @@ DWORD WINAPI SetFence(
         pDevice->m_PusherLastSegment = segment;
 
         pDevice->m_PusherSegment[segment].Time = time;
-        pDevice->m_PusherSegment[segment].pEncoding = pPush;
+        pDevice->m_PusherSegment[segment].pEncoding = pEncoding;
         pDevice->m_PusherSegment[segment].RunTotal = runTotal;
     }
 
@@ -414,7 +342,7 @@ DWORD WINAPI SetFence(
 
 // Address: 0x001916B0
 // Status: matching
-extern "C" DWORD * WINAPI D3DDevice_MakeSpace()
+PPUSH WINAPI MakeSpace()
 {
     return MakeRequestedSpace(CDevice::m_PushSegmentSize / 2, CDevice::m_PushSegmentSize);
 }
@@ -422,13 +350,13 @@ extern "C" DWORD * WINAPI D3DDevice_MakeSpace()
 // Address: 0x001916C0
 // Status: matching
 extern "C"
-DWORD * WINAPI XMETAL_StartPushCount(
+PPUSH WINAPI XMETAL_StartPushCount(
     CDevice *pDevice,
     DWORD count)
 {
-    if (pDevice->m_pPut + count < pDevice->m_pThreshold + PUSHER_THRESHOLD_SIZE)
+    if (pDevice->m_Pusher.m_pPut + count < pDevice->m_Pusher.m_pThreshold + PUSHER_THRESHOLD_SIZE)
     {
-        return pDevice->m_pPut;
+        return pDevice->m_Pusher.m_pPut;
     }
 
     DWORD maximumSpace = CDevice::m_PushSegmentSize;
@@ -447,15 +375,11 @@ DWORD * WINAPI XMETAL_StartPushCount(
     return MakeRequestedSpace(minimumSpace, maximumSpace);
 }
 
-}
-
-namespace D3D8 {
-
 // Address: 0x00191710
 // Status: matching
-void WINAPI D3D_KickOffAndWaitForIdle()
+void WINAPI KickOffAndWaitForIdle()
 {
-    D3D::BlockOnTime(D3D8::D3D_g_pDevice->m_CpuTime, FALSE);
+    BlockOnTime(g_pDevice->m_CpuTime, FALSE);
 }
 
 }
@@ -533,7 +457,7 @@ void WINAPI BlockOnTime(
 {
     CDevice *pDevice = g_pDevice;
 
-    if (!IsTimePending(pDevice, Time))
+    if (!pDevice->IsTimePending(Time))
         return;
 
     if (Time == pDevice->m_CpuTime)
@@ -549,18 +473,18 @@ void WINAPI BlockOnTime(
 
     if (gap >= 0x8000)
     {
-        DWORD *pEncoding = targetFence->pEncoding;
+        FenceEncoding *pEncoding = targetFence->pEncoding;
 
-        pDevice->m_Miniport.m_BusyBlockEvent.SignalState = 0;
+        pDevice->m_Miniport.m_BusyBlockEvent.Header.SignalState = 0;
 
         if (!MakeSpace)
         {
-            pEncoding[2] = 0x40110;     // NV097_WAIT_FOR_IDLE
-            pEncoding[3] = 0;
+            pEncoding->m_WaitForIdleCommand = D3DPUSH_ENCODE(NV097_WAIT_FOR_IDLE, 1);
+            pEncoding->m_WaitForIdleArgument = 0;
         }
 
-        pEncoding[4] = 0x40100;         // NV097_NO_OPERATION
-        pEncoding[5] = 5;               // NVX_FENCE
+        pEncoding->m_NoOperationCommand = D3DPUSH_ENCODE(NV097_NO_OPERATION, 1);
+        pEncoding->m_FenceCommand = NVX_FENCE;
 
         FlushWCCache();
 
@@ -568,10 +492,10 @@ void WINAPI BlockOnTime(
 
         if (newGap < 0x8000)
         {
-            pEncoding[2] = 0x40100;
-            pEncoding[3] = 0;
-            pEncoding[4] = 0x40100;
-            pEncoding[5] = 0;
+            pEncoding->m_WaitForIdleCommand = D3DPUSH_ENCODE(NV097_NO_OPERATION, 1);
+            pEncoding->m_WaitForIdleArgument = 0;
+            pEncoding->m_NoOperationCommand = D3DPUSH_ENCODE(NV097_NO_OPERATION, 1);
+            pEncoding->m_FenceCommand = 0;
 
             FlushWCCache();
 
@@ -579,43 +503,22 @@ void WINAPI BlockOnTime(
             goto Spin;
         }
 
-        LONG (WINAPI *pWait)(void *, int, int, BOOL, void *) = KeWaitForSingleObject;
-        void *pEvent = &pDevice->m_Miniport.m_BusyBlockEvent;
-
-        while (pWait(pEvent, UserRequest, UserMode, FALSE, NULL))
+        while (KeWaitForSingleObject(&pDevice->m_Miniport.m_BusyBlockEvent, UserRequest, UserMode, FALSE, NULL))
             ;
     }
     else
     {
 Spin:
-        // IsTimePending(spinTime)
-        while (IsTimePending(pDevice, spinTime))
+        while (pDevice->IsTimePending(spinTime))
             ;
     }
 }
 
-// The GPU's current location in the main push buffer (device.hpp): when the GPU
-// is running a push buffer called with RunPushBuffer, the return address of the
-// call. Plain inline, as in the platform header.
-inline DWORD *CDevice::GpuGet()
-{
-    DWORD *pGet = (DWORD *)((DWORD)HwGet() | 0x80000000);
-
-    if ((pGet < m_pPushBase) || (pGet >= m_pPushLimit))
-    {
-        pGet = (DWORD *)((REG_RD32(m_NvBase, NV_PFIFO_CACHE1_DMA_SUBROUTINE) & ~1) | 0x80000000);
-    }
-
-    return pGet;
-}
-
 // Makes room for the next push buffer segment, wrapping to the beginning of
-// the buffer or waiting for the GPU to drain a segment as needed. The get
-// pointer comes from the inline CDevice::GpuGet as; its
-// local takes the second stack slot of the original frame.
+// the buffer or waiting for the GPU to drain a segment as needed.
 // Address: 0x00191530
 // Status: matching
-DWORD * WINAPI MakeRequestedSpace(
+PPUSH WINAPI MakeRequestedSpace(
     DWORD MinimumSpace,
     DWORD RequestedSpace)
 {
@@ -623,20 +526,20 @@ DWORD * WINAPI MakeRequestedSpace(
 
     if (pDevice->m_StateFlags & STATE_RECORDPUSHBUFFER)
     {
-        pDevice->m_PushBufferRecordOffset
-            += (DWORD) pDevice->m_pPut
+        pDevice->m_PushBufferRecordWrapSize
+            += (DWORD) pDevice->m_Pusher.m_pPut
              - ((D3DResource *)pDevice->m_pPushBufferRecordResource)->Data;
-        pDevice->m_pPut
-            = (DWORD *) ((D3DResource *)pDevice->m_pPushBufferRecordResource)->Data;
-        return pDevice->m_pPut;
+        pDevice->m_Pusher.m_pPut
+            = (PPUSH) ((D3DResource *)pDevice->m_pPushBufferRecordResource)->Data;
+        return pDevice->m_Pusher.m_pPut;
     }
 
-    DWORD *pStart = pDevice->m_pPut;
-    DWORD *pEnd = (DWORD *) ((DWORD) pStart + RequestedSpace);
+    PPUSH pStart = pDevice->m_Pusher.m_pPut;
+    PPUSH pEnd = (PPUSH) ((DWORD) pStart + RequestedSpace);
 
-    DWORD gpuTime = *pDevice->m_pGpuTime;
+    DWORD gpuTime = pDevice->GpuTime();
 
-    DWORD *pGet = pDevice->GpuGet();
+    PPUSH pGet = pDevice->GpuGet();
 
     if ((DWORD) pEnd + 0x4000 >= (DWORD) pDevice->m_pPushLimit)
     {
@@ -647,12 +550,12 @@ DWORD * WINAPI MakeRequestedSpace(
         else
         {
             // Jump back to the beginning of the push buffer.
-            pDevice->m_PusherLastSize = (DWORD) pDevice->m_pPut
+            pDevice->m_PusherLastSize = (DWORD) pDevice->m_Pusher.m_pPut
                                       - (DWORD) pDevice->m_pPushBase;
 
-            *pDevice->m_pPut = GetPhysicalOffset((void*) pDevice->m_pPushBase) + 1;
+            *pDevice->m_Pusher.m_pPut = GetPhysicalOffset((void*) pDevice->m_pPushBase) + 1;
 
-            if (pGet > pDevice->m_pPut)
+            if (pGet > pDevice->m_Pusher.m_pPut)
             {
                 pGet = pDevice->m_pPushBase + 1;
             }
@@ -663,8 +566,8 @@ DWORD * WINAPI MakeRequestedSpace(
             }
 
             pStart = pDevice->m_pPushBase;
-            pEnd = (DWORD *) ((DWORD) pStart + RequestedSpace);
-            pDevice->m_pPut = pStart;
+            pEnd = (PPUSH) ((DWORD) pStart + RequestedSpace);
+            pDevice->m_Pusher.m_pPut = pStart;
         }
     }
 
@@ -672,11 +575,11 @@ DWORD * WINAPI MakeRequestedSpace(
 
     if ((pStart < pGet) && (pGet <= pEnd))
     {
-        DWORD *pSegment;
+        PPUSH pSegment;
         DWORD blockTime;
 
-        DWORD *pTarget
-            = (DWORD *) ((DWORD) pStart + (CDevice::m_PushBufferSize / 2));
+        PPUSH pTarget
+            = (PPUSH) ((DWORD) pStart + (CDevice::m_PushBufferSize / 2));
 
         DWORD i = pDevice->m_PusherLastSegment;
 
@@ -685,11 +588,11 @@ DWORD * WINAPI MakeRequestedSpace(
 
             i = (i - 1) & pDevice->m_PusherSegmentMask;
 
-            pSegment = (DWORD *) pDevice->m_PusherSegment[i].pEncoding;
+            pSegment = (PPUSH) pDevice->m_PusherSegment[i].pEncoding;
 
             if (pSegment < pStart)
             {
-                pSegment = (DWORD *) ((DWORD) pSegment + pDevice->m_PusherLastSize);
+                pSegment = (PPUSH) ((DWORD) pSegment + pDevice->m_PusherLastSize);
             }
 
         } while ((pSegment > pTarget) && (i != pDevice->m_PusherLastSegment)
@@ -698,7 +601,7 @@ DWORD * WINAPI MakeRequestedSpace(
         BlockOnTime(blockTime, TRUE);
     }
 
-    pDevice->m_pThreshold = pEnd - PUSHER_THRESHOLD_SIZE_PLUS_OVERHEAD;
+    pDevice->m_Pusher.m_pThreshold = pEnd - PUSHER_THRESHOLD_SIZE_PLUS_OVERHEAD;
 
     if (pDevice->m_StateFlags & STATE_BEGINENDBRACKET)
     {
@@ -711,7 +614,7 @@ DWORD * WINAPI MakeRequestedSpace(
 
     pDevice->KickOff();
 
-    return pDevice->m_pPut;
+    return pDevice->m_Pusher.m_pPut;
 }
 
 }

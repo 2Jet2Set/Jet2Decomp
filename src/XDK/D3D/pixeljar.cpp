@@ -1,166 +1,14 @@
-/* Pixel formats and texture layout: the D3D PixelJar unit.
-   DBG_CHECK, DXGRIP and ASSERT represent the retail build's disabled
-   diagnostics. NODEFAULT is __assume(0) in the original retail build.
-   The unit's section layout
-   also remains unresolved for relinking. */
-#include "segments.h"
-#include "../Win32.h"
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-typedef enum _D3DFORMAT {
-    D3DFMT_A8R8G8B8 = 6,
-    D3DFMT_X8R8G8B8 = 7,
-    D3DFMT_R5G6B5 = 5,
-    D3DFMT_X1R5G5B5 = 3,
-    D3DFMT_A1R5G5B5 = 2,
-    D3DFMT_D16 = 0x2c,
-    D3DFMT_D24S8 = 0x2a,
-    D3DFMT_F16 = 0x2d,
-    D3DFMT_F24S8 = 0x2b,
-    D3DFMT_DXT1 = 0x0c,
-    D3DFMT_DXT2 = 0x0e,
-    D3DFMT_DXT4 = 0x0f,
-    D3DFMT_LIN_A8R8G8B8 = 0x12,
-    D3DFMT_LIN_X8R8G8B8 = 0x1e,
-    D3DFMT_LIN_R5G6B5 = 0x11,
-    D3DFMT_LIN_X1R5G5B5 = 0x1c,
-    D3DFMT_LIN_A1R5G5B5 = 0x10,
-    D3DFMT_LIN_D16 = 0x30,
-    D3DFMT_LIN_D24S8 = 0x2e,
-    D3DFMT_LIN_F16 = 0x31,
-    D3DFMT_LIN_F24S8 = 0x2f,
-    D3DFMT_LIN_L8 = 0x13,
-    D3DFMT_LIN_G8B8 = 0x17
-} D3DFORMAT;
-typedef enum _D3DCUBEMAP_FACES {
-    D3DCUBEMAP_FACE_POSITIVE_X = 0,
-    D3DCUBEMAP_FACE_NEGATIVE_X = 1,
-    D3DCUBEMAP_FACE_POSITIVE_Y = 2,
-    D3DCUBEMAP_FACE_NEGATIVE_Y = 3,
-    D3DCUBEMAP_FACE_POSITIVE_Z = 4,
-    D3DCUBEMAP_FACE_NEGATIVE_Z = 5
-} D3DCUBEMAP_FACES;
-#include "d3d8.h"
-#define D3DFORMAT_FORMAT_MASK 0xff00
-#define D3DFORMAT_FORMAT_SHIFT 8
-#define D3DFORMAT_MIPMAP_MASK 0xf0000
-#define D3DFORMAT_MIPMAP_SHIFT 16
-#define D3DFORMAT_USIZE_MASK 0xf00000
-#define D3DFORMAT_USIZE_SHIFT 20
-#define D3DFORMAT_VSIZE_MASK 0xf000000
-#define D3DFORMAT_VSIZE_SHIFT 24
-#define D3DFORMAT_PSIZE_MASK 0xf0000000
-#define D3DFORMAT_PSIZE_SHIFT 28
-#define D3DFORMAT_DIMENSION_SHIFT 4
-#define D3DFORMAT_DMACHANNEL_A 1
-#define D3DFORMAT_BORDERSOURCE_COLOR 8
-#define D3DSIZE_WIDTH_MASK 0xfff
-#define D3DSIZE_HEIGHT_MASK 0xfff000
-#define D3DSIZE_HEIGHT_SHIFT 12
-#define D3DSIZE_PITCH_MASK 0xff000000
-#define D3DSIZE_PITCH_SHIFT 24
-#define D3DTEXTURE_PITCH_ALIGNMENT 64
-#define D3DTEXTURE_CUBEFACE_ALIGNMENT 128
-#define DBG_CHECK(x) 0
-#define DXGRIP(x) ((void)0)
-#define ASSERT(x) ((void)0)
-#define NODEFAULT(x) __assume(0)
-
-// NV097 surface format field values.
-enum {
-    SURFACE_COLOR_X1R5G5B5 = 1,
-    SURFACE_COLOR_R5G6B5 = 3,
-    SURFACE_COLOR_X8R8G8B8 = 4,
-    SURFACE_COLOR_A8R8G8B8 = 8,
-    SURFACE_COLOR_B8 = 9,
-    SURFACE_COLOR_G8B8 = 10,
-    SURFACE_ZETA_16 = 0x10,
-    SURFACE_ZETA_24S8 = 0x20,
-    SURFACE_TYPE_PITCH = 0x100,
-    SURFACE_TYPE_SWIZZLE = 0x200
-};
-#define D3DZ_MAX_D16 65535.0
-#define D3DZ_MAX_D24S8 16777215.0
-#define D3DZ_MAX_F16 511.9375
-#define D3DZ_MAX_F24S8 1.0e30
-#define ARRAYSIZE(x) (sizeof(x)/sizeof((x)[0]))
-#define max(a,b) (((a) > (b)) ? (a) : (b))
-#define FMT_RENDERTARGET 0x80
-#define FMT_DEPTHBUFFER 0x40
-#define FMT_BITSPERPIXEL 0x3c
-#define FMT_LINEAR 0x02
-#define FMT_SWIZZLED 0x01
-#define FMT_32BPP 0x20
-#define FMT_16BPP 0x10
-#define FMT_8BPP 0x08
-#define FMT_4BPP 0x04
-namespace D3D {
-extern const DWORD g_TilePitches[26];
-extern const BYTE g_TextureFormat[];
-DWORD __fastcall Log2(DWORD Value);
-BYTE * __stdcall GetDataFromResource(D3DResource *pResource);
-void __stdcall BlockOnResource(D3DResource *pResource);
-}
-// Surface description and lock structures, 4134 layout (Xbox D3DSURFACE_DESC
-// has a Size member before MultiSampleType).
-typedef struct _D3DSURFACE_DESC {
-    DWORD Format;
-    DWORD Type;
-    DWORD Usage;
-    UINT Size;
-    DWORD MultiSampleType;
-    UINT Width;
-    UINT Height;
-} D3DSURFACE_DESC;
-typedef struct _D3DLOCKED_RECT { INT Pitch; void *pBits; } D3DLOCKED_RECT;
-typedef struct _D3DLOCKED_BOX { INT RowPitch; INT SlicePitch; void *pBits; } D3DLOCKED_BOX;
-typedef struct _D3DBOX { UINT Left, Top, Right, Bottom, Front, Back; } D3DBOX;
-typedef struct tagRECT { LONG left, top, right, bottom; } RECT;
-#define CONST const
-#define D3DUSAGE_RENDERTARGET 1
-#define D3DUSAGE_DEPTHSTENCIL 2
-#define D3DMULTISAMPLE_NONE 0x0011
-#define D3DLOCK_TILED 0x40
-#define D3DLOCK_NOOVERWRITE 0x20
+// Pch: precomp.hpp
+/* Pixel formats and texture layout. */
+#include "precomp.hpp"
 #define AGP_FRAME_BUFFER_HIGH_NIBBLE 0xF0000000
-// Only the members of the device that this unit reads.
-namespace D3D { class CDevice; }
-namespace D3D8 { extern D3D::CDevice *D3D_g_pDevice; }
-// Layout: stand-in (a view struct over the device with padding to the raw offsets 0x205C and 0x207C, where CDevice belongs)
-struct DeviceView {
-    BYTE pad0[0x205c];
-    DWORD m_MultiSampleType;
-    BYTE pad1[0x207c - 0x2060];
-    D3DResource *m_pFrameBuffer[3];
-};
-#define g_pDevice ((DeviceView *)D3D8::D3D_g_pDevice)
-extern "C" DWORD __stdcall D3DResource_GetType(D3DResource *pResource);
+
 namespace D3D {
-inline DWORD BitsPerPixelOfD3DFORMAT(DWORD Format)
-{
-    return g_TextureFormat[Format] & FMT_BITSPERPIXEL;
-}
-inline BOOL IsSwizzledD3DFORMAT(D3DFORMAT Format)
-{
-    return g_TextureFormat[Format] & FMT_SWIZZLED;
-}
-inline BOOL IsValidDepthBufferD3DFORMAT(DWORD Format)
-{
-    return g_TextureFormat[Format] & FMT_DEPTHBUFFER;
-}
 __forceinline bool __stdcall IsCompressedD3DFORMAT(DWORD Format);
-inline DWORD MinimumTextureSizeOfD3DFORMAT(DWORD Format)
-{
-    return IsCompressedD3DFORMAT(Format) ? 2 : 0;
-}
-inline DWORD CalcPitch(DWORD Width, DWORD TexelSize)
-{
-    return (Width * TexelSize / 8 + D3DTEXTURE_PITCH_ALIGNMENT - 1) & ~(D3DTEXTURE_PITCH_ALIGNMENT - 1);
-}
 // Address: 0x00192B10
 // Status: matching
 DWORD __fastcall Log2(DWORD Value)
 {
-    // The retail assertions are absent; the original assembly reloads ecx.
     __asm {
         mov ecx, [Value]
         bsf eax, ecx
@@ -279,34 +127,6 @@ DWORD __stdcall CalcTilePitch(
 }
 
 namespace PixelJar {
-inline D3DFORMAT GetFormat(D3DPixelContainer *p)
-{
-    return (D3DFORMAT)((p->Format & D3DFORMAT_FORMAT_MASK) >> D3DFORMAT_FORMAT_SHIFT);
-}
-inline DWORD GetLogWidth(D3DPixelContainer *p)
-{
-    return (p->Format & D3DFORMAT_USIZE_MASK) >> D3DFORMAT_USIZE_SHIFT;
-}
-inline DWORD GetLogHeight(D3DPixelContainer *p)
-{
-    return (p->Format & D3DFORMAT_VSIZE_MASK) >> D3DFORMAT_VSIZE_SHIFT;
-}
-inline DWORD GetLogDepth(D3DPixelContainer *p)
-{
-    return (p->Format & D3DFORMAT_PSIZE_MASK) >> D3DFORMAT_PSIZE_SHIFT;
-}
-inline DWORD GetMipmapLevelCount(D3DPixelContainer *p)
-{
-    return (p->Format & D3DFORMAT_MIPMAP_MASK) >> D3DFORMAT_MIPMAP_SHIFT;
-}
-inline DWORD GetBitsPerPixel(D3DPixelContainer *p)
-{
-    return BitsPerPixelOfD3DFORMAT(GetFormat(p));
-}
-__forceinline DWORD PitchFromSize(DWORD Size)
-{
-    return (((Size & D3DSIZE_PITCH_MASK) >> D3DSIZE_PITCH_SHIFT) + 1) * D3DTEXTURE_PITCH_ALIGNMENT;
-}
 // Address: 0x00192C70
 // Status: matching
 DWORD __stdcall GetSurfaceFormat(
@@ -320,52 +140,52 @@ DWORD __stdcall GetSurfaceFormat(
         switch(GetFormat(pRenderTarget))
         {
         case D3DFMT_A8R8G8B8:
-            Format = SURFACE_COLOR_A8R8G8B8;
+            Format = NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8;
             Swizzled = TRUE;
             break;
 
         case D3DFMT_LIN_A8R8G8B8:
-            Format = SURFACE_COLOR_A8R8G8B8;
+            Format = NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8;
             Swizzled = FALSE;
             break;
 
         case D3DFMT_X8R8G8B8:
-            Format = SURFACE_COLOR_X8R8G8B8;
+            Format = NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8;
             Swizzled = TRUE;
             break;
 
         case D3DFMT_LIN_X8R8G8B8:
-            Format = SURFACE_COLOR_X8R8G8B8;
+            Format = NV097_SET_SURFACE_FORMAT_COLOR_LE_X8R8G8B8_O8R8G8B8;
             Swizzled = FALSE;
             break;
 
         case D3DFMT_R5G6B5:
-            Format = SURFACE_COLOR_R5G6B5;
+            Format = NV097_SET_SURFACE_FORMAT_COLOR_LE_R5G6B5;
             Swizzled = TRUE;
             break;
 
         case D3DFMT_LIN_R5G6B5:
-            Format = SURFACE_COLOR_R5G6B5;
+            Format = NV097_SET_SURFACE_FORMAT_COLOR_LE_R5G6B5;
             Swizzled = FALSE;
             break;
 
         case D3DFMT_X1R5G5B5:
-            Format = SURFACE_COLOR_X1R5G5B5;
+            Format = NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_O1R5G5B5;
             Swizzled = TRUE;
             break;
 
         case D3DFMT_LIN_X1R5G5B5:
-            Format = SURFACE_COLOR_X1R5G5B5;
+            Format = NV097_SET_SURFACE_FORMAT_COLOR_LE_X1R5G5B5_O1R5G5B5;
             Swizzled = FALSE;
             break;
 
         case D3DFMT_LIN_L8:
-            Format = SURFACE_COLOR_B8;
+            Format = NV097_SET_SURFACE_FORMAT_COLOR_LE_B8;
             Swizzled = FALSE;
             break;
 
         case D3DFMT_LIN_G8B8:
-            Format = SURFACE_COLOR_G8B8;
+            Format = NV097_SET_SURFACE_FORMAT_COLOR_LE_G8B8;
             Swizzled = FALSE;
             break;
 
@@ -376,13 +196,13 @@ DWORD __stdcall GetSurfaceFormat(
 
         if (Swizzled)
         {
-            Format |= SURFACE_TYPE_SWIZZLE
+            Format |= NV097_SET_SURFACE_FORMAT_TYPE_SWIZZLE
                     | (PixelJar::GetLogWidth(pRenderTarget) << 16)
                     | (PixelJar::GetLogHeight(pRenderTarget) << 24);
         }
         else
         {
-            Format |= SURFACE_TYPE_PITCH;
+            Format |= NV097_SET_SURFACE_FORMAT_TYPE_PITCH;
         }
 
         if (pZBuffer)
@@ -393,14 +213,14 @@ DWORD __stdcall GetSurfaceFormat(
             case D3DFMT_F16:
             case D3DFMT_LIN_D16:
             case D3DFMT_LIN_F16:
-                Format |= SURFACE_ZETA_16;
+                Format |= NV097_SET_SURFACE_FORMAT_ZETA_Z16;
                 break;
 
             case D3DFMT_D24S8:
             case D3DFMT_F24S8:
             case D3DFMT_LIN_D24S8:
             case D3DFMT_LIN_F24S8:
-                Format |= SURFACE_ZETA_24S8;
+                Format |= NV097_SET_SURFACE_FORMAT_ZETA_Z24S8;
                 break;
             }
         }
@@ -411,11 +231,11 @@ DWORD __stdcall GetSurfaceFormat(
         //
         else if (GetBitsPerPixel(pRenderTarget) == 32)
         {
-            Format |= SURFACE_ZETA_24S8;
+            Format |= NV097_SET_SURFACE_FORMAT_ZETA_Z24S8;
         }
         else
         {
-            Format |= SURFACE_ZETA_16;
+            Format |= NV097_SET_SURFACE_FORMAT_ZETA_Z16;
         }
 
         return Format;
@@ -1026,7 +846,7 @@ DWORD __stdcall EncodeFormat(
 
         // Build the format.
         *pFormat =    (isCubeMap ? 0x00000004 : 0)
-                    | (isVolume ? 3 : 2) << D3DFORMAT_DIMENSION_SHIFT /* UNDONE: verify */
+                    | (isVolume ? 3 : 2) << D3DFORMAT_DIMENSION_SHIFT
                     | D3DFormat << D3DFORMAT_FORMAT_SHIFT
                     | Levels << D3DFORMAT_MIPMAP_SHIFT
                     | LogWidth << D3DFORMAT_USIZE_SHIFT

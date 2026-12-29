@@ -1,54 +1,10 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Surfaces; claims checked against the 4134 XBE. D3DSurface_GetContainer and CreateSurfaceWithContiguousHeader
-   are not referenced by this title and are absent from the XBE. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define D3DCOMMON_TYPE_SURFACE 0x00050000
-#define D3DCOMMON_VIDEOMEMORY 0x00000000
-#define D3DCOMMON_D3DCREATED 0x01000000
-#define D3DSURFACE_OWNSMEMORY 0x80000000
-#define D3DSURFACE_ALIGNMENT 64
-#define AGP_APERTURE_BYTES (128 * 1024 * 1024)
-#define PAGE_WRITECOMBINE 0x00000400
-#define PAGE_READWRITE 0x00000004
-#define D3DCUBEMAP_FACE_POSITIVE_X ((D3DCUBEMAP_FACES)0)
-
-typedef struct _D3DSURFACE_DESC D3DSURFACE_DESC;
-typedef struct _D3DLOCKED_RECT D3DLOCKED_RECT;
-enum _D3DCUBEMAP_FACES;
-typedef enum _D3DCUBEMAP_FACES D3DCUBEMAP_FACES;
-
-extern "C" void * __stdcall GlobalAlloc(UINT, SIZE_T);
-extern "C" void * __stdcall LocalFree(void *);
-extern "C" __declspec(dllimport) void * __stdcall MmAllocateContiguousMemoryEx(
-    ULONG NumberOfBytes, ULONG LowestAcceptableAddress, ULONG HighestAcceptableAddress,
-    ULONG Alignment, ULONG Protect);
-
-namespace D3D { namespace PixelJar {
-void __stdcall Get2DSurfaceDesc(D3DPixelContainer *pPixels, UINT Level, D3DSURFACE_DESC *pDesc);
-void __stdcall Lock2DSurface(D3DPixelContainer *pPixels, D3DCUBEMAP_FACES FaceType, UINT Level,
-                             D3DLOCKED_RECT *pLockedRect, CONST RECT *pRect, DWORD Flags);
-} }
+   Surfaces. */
+#include "precomp.hpp"
 
 namespace D3D {
-
-inline void *MemAlloc(DWORD Size) { return GlobalAlloc(0x40, Size); }
-inline void MemFree(void *p) { LocalFree(p); }
-inline void *AllocateContiguousMemory(DWORD Size, DWORD Alignment)
-{
-    return MmAllocateContiguousMemoryEx(Size, 0, AGP_APERTURE_BYTES - 1, Alignment,
-                                        PAGE_READWRITE | PAGE_WRITECOMBINE);
-}
-
-namespace PixelJar {
-DWORD __stdcall EncodeFormat(DWORD Width, DWORD Height, DWORD Depth, DWORD Levels,
-                             D3DFORMAT D3DFormat, DWORD Usage, bool isCubeMap,
-                             bool isVolumeTexture, DWORD *pFormat, DWORD *pSize);
-}
 
 // Address: 0x0018E730
 // Status: matching

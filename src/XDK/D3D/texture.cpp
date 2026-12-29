@@ -1,66 +1,10 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Textures; claims checked against the 4134 XBE. Only the entry points the XBE contains are recovered (the
-   cube-map and base-texture exports are not referenced by this title and
-   were dropped by the linker). */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define D3DCOMMON_TYPE_TEXTURE 0x00040000
-#define D3DCOMMON_VIDEOMEMORY 0x00000000
-#define D3DCOMMON_D3DCREATED 0x01000000
-#define D3DFORMAT_BORDERSOURCE_COLOR 0x00000008
-#define D3DUSAGE_BORDERSOURCE_TEXTURE 0x00010000
-#define D3DTEXTURE_ALIGNMENT 128
-#define AGP_APERTURE_BYTES (128 * 1024 * 1024)
-#define PAGE_WRITECOMBINE 0x00000400
-#define PAGE_READWRITE 0x00000004
-#define D3DCUBEMAP_FACE_POSITIVE_X ((D3DCUBEMAP_FACES)0)
-
-typedef struct _D3DSURFACE_DESC D3DSURFACE_DESC;
-typedef struct _D3DLOCKED_RECT D3DLOCKED_RECT;
-typedef struct _D3DLOCKED_BOX D3DLOCKED_BOX;
-typedef struct _D3DBOX D3DBOX;
-enum _D3DCUBEMAP_FACES;
-typedef enum _D3DCUBEMAP_FACES D3DCUBEMAP_FACES;
-
-extern "C" void * __stdcall GlobalAlloc(UINT, SIZE_T);
-extern "C" void * __stdcall LocalFree(void *);
-extern "C" __declspec(dllimport) void * __stdcall MmAllocateContiguousMemoryEx(
-    ULONG NumberOfBytes, ULONG LowestAcceptableAddress, ULONG HighestAcceptableAddress,
-    ULONG Alignment, ULONG Protect);
-
-namespace D3D { namespace PixelJar {
-void __stdcall Get2DSurfaceDesc(D3DPixelContainer *pPixels, UINT Level, D3DSURFACE_DESC *pDesc);
-void __stdcall Lock2DSurface(D3DPixelContainer *pPixels, D3DCUBEMAP_FACES FaceType, UINT Level,
-                             D3DLOCKED_RECT *pLockedRect, CONST RECT *pRect, DWORD Flags);
-void __stdcall Lock3DSurface(D3DPixelContainer *pPixels, UINT Level,
-                             D3DLOCKED_BOX *pLockedVolume, CONST D3DBOX *pBox, DWORD Flags);
-} }
+   Textures and their levels. */
+#include "precomp.hpp"
 
 namespace D3D {
-
-inline void *MemAlloc(DWORD Size) { return GlobalAlloc(0x40, Size); }
-inline void MemFree(void *p) { LocalFree(p); }
-inline void *AllocateContiguousMemory(DWORD Size, DWORD Alignment)
-{
-    return MmAllocateContiguousMemoryEx(Size, 0, AGP_APERTURE_BYTES - 1, Alignment,
-                                        PAGE_READWRITE | PAGE_WRITECOMBINE);
-}
-
-namespace PixelJar {
-void __stdcall FindSurfaceWithinTexture(D3DPixelContainer *pPixels, D3DCUBEMAP_FACES FaceType, UINT Level,
-                                        BYTE **ppbData, DWORD *pRowPitch, DWORD *pSlicePitch,
-                                        DWORD *pFormat, DWORD *pSize);
-DWORD __stdcall EncodeFormat(DWORD Width, DWORD Height, DWORD Depth, DWORD Levels,
-                             D3DFORMAT D3DFormat, DWORD Usage, bool isCubeMap,
-                             bool isVolumeTexture, DWORD *pFormat, DWORD *pSize);
-}
-
-HRESULT __stdcall CreateSurfaceOfTexture(DWORD Format, DWORD Size, D3DBaseTexture *pParent,
-                                         void *pvData, D3DSurface **ppSurface);
 
 // Address: 0x0018E5D0
 // Status: matching

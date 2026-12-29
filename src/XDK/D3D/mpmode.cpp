@@ -1,51 +1,14 @@
 // CompileFlags: /Ogityb1 /GF /GX /Gz /Gy
+// Pch: precomp.hpp
 /* Copyright (C) Microsoft Corporation. All Rights Reserved.
-   Mode set code; claims
-   checked against the 4134 XBE.  The display mode table g_DisplayModes (193
-   entries of AvInfo, Width, Height, DisplayMode at 0x0019A728) is data in the
-   image and is referenced, not defined, here. */
-#include "segments.h"
-#include "../Win32.h"
-#include "device.h"
-
-// AvInfo layout: pack in the low byte, TV standard in the second byte,
-// then option flags.
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define AV_PACK_MASK 0x000000ff
-#define AV_PACK_NONE 0x00000000
-#define AV_PACK_HDTV 0x00000004
-#define AV_STANDARD_MASK 0x0000ff00
-#define AV_HDTV_MODE_MASK 0x000e0000
-#define AV_REFRESH_MASK 0x00c00000
-#define AV_FLAGS_50Hz 0x00800000
-#define AV_FLAGS_60Hz 0x00400000
-#define AV_FLAGS_WIDESCREEN 0x00010000
-#define AV_FLAGS_INTERLACED 0x00200000
-#define AV_FLAGS_FIELD 0x01000000
-#define AV_FLAGS_10x11PAR 0x02000000
-#define AV_QUERY_AV_CAPABILITIES 6
-
-#define D3DPRESENTFLAG_WIDESCREEN 0x00000010
-#define D3DPRESENTFLAG_INTERLACED 0x00000020
-#define D3DPRESENTFLAG_PROGRESSIVE 0x00000040
-#define D3DPRESENTFLAG_FIELD 0x00000080
-#define D3DPRESENTFLAG_10X11PIXELASPECTRATIO 0x00000100
-#define D3DPRESENT_INTERVAL_IMMEDIATE 0x80000000
+   Setting the display mode. */
+#include "precomp.hpp"
 
 // Optimize this module for size (favor code space)
 
 #pragma optimize("s", on)
 
-namespace D3D8 {
-extern DWORD D3D__AvInfo;
-}
-
 namespace D3D {
-
-
-extern const DISPLAYMODE g_DisplayModes[193];
-D3DFORMAT __stdcall MapToLinearD3DFORMAT(D3DFORMAT Format);
-DWORD __stdcall VideoBitsPerPixelOfD3DFORMAT(DWORD Format);
 
 //-----------------------------------------------------------------------------
 // Converts the AvInfo flags into the presentation flags.
@@ -96,15 +59,15 @@ CMiniport::GetPresentFlagsFromAvInfo(
 DWORD
 CMiniport::GetDisplayCapabilities()
 {
-    if (!D3D8::D3D__AvInfo)
+    if (!D3D__AvInfo)
     {
         AvSendTVEncoderOption(NULL,
                               AV_QUERY_AV_CAPABILITIES,
                               0,
-                              &D3D8::D3D__AvInfo);
+                              &D3D__AvInfo);
     }
 
-    return D3D8::D3D__AvInfo;
+    return D3D__AvInfo;
 }
 
 //-----------------------------------------------------------------------------
@@ -167,7 +130,7 @@ CMiniport::SetVideoMode(
     DWORD Height,
     DWORD Refresh,
     DWORD Flags,
-    DWORD Format,
+    D3DFORMAT Format,
     DWORD PresentationInterval,
     DWORD Pitch
     )
