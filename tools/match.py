@@ -71,6 +71,7 @@ that truth.py reads is only replaced by a whole-tree run.
     python tools/match.py --extra-flags /G6    flag experiment: appended to every unit's flags
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import bisect
 import hashlib
 import json
@@ -422,10 +423,39 @@ def pch_flags(unit, vc):
     return code, text, [f'/Yu{unit["pch"]}', f'/Fp{pch}']
 
 
+def compile_unit(unit, cached):
+    """Compile one unit into its object and keep a copy in the cache."""
+    obj = unit['obj']
+    if obj.exists():
+        obj.unlink()
+    if unit['file'].suffix.lower() == '.asm':
+        flags = ['/nologo', *unit['flags'], f'/Fo{obj}', str(unit['file'])]
+        code, text = run_ml(flags, unit['file'].parent)
+    else:
+        code, text, pre = pch_flags(unit, paths.VC7)
+        if code == 0:
+            if unit.get('dsp'):
+                pre = [*pre, '/I' + build_drive() + '\\dsp']
+            flags = ['/nologo', '/c', *WARN_FLAGS, *unit['flags'], *pre, f'/Fo{obj}', drive_path(unit['file'])]
+            code, text = run_cl(flags, unit['file'].parent, paths.VC7)
+    text = '\n'.join(l for l in text.splitlines() if l.strip() != unit['file'].name)
+    unit['compile'] = {'cached': False, 'code': code, 'output': text}
+    if code == 0 and obj.is_file():
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        tmp = cached.with_suffix('.tmp')
+        shutil.copyfile(obj, tmp)
+        os.replace(tmp, cached)
+        cached.with_suffix('.log').write_text(text, encoding='utf-8')
+    else:
+        unit['compile']['code'] = code or 1
+
+
 def compile_units(units, src, out, cache):
+    """Compile the units that the cache does not hold, on three quarters of the processors."""
     out.mkdir(parents=True, exist_ok=True)
     tool_fps = {}
     header_fp = _header_fingerprint(src)
+    todo = []
     for unit in units:
         obj = out / (unit['rel'].replace('/', '__') + '.obj')
         unit['obj'] = obj
@@ -435,35 +465,18 @@ def compile_units(units, src, out, cache):
             tool_fps[vc] = _tool_fingerprint(None if is_asm else vc, is_asm)
         if unit.get('dsp'):
             unit['tables'] = dsp_tables(unit)
-        key =_unit_key(unit, tool_fps[vc], header_fp)
+        key = _unit_key(unit, tool_fps[vc], header_fp)
         cached = cache / key[:2] / (key + '.obj')
         log = cached.with_suffix('.log')
         if cached.is_file():
             shutil.copyfile(cached, obj)
             unit['compile'] = {'cached': True, 'code': 0, 'output': log.read_text(encoding='utf-8') if log.exists() else ''}
-            continue
-        if obj.exists():
-            obj.unlink()
-        if is_asm:
-            flags = ['/nologo', *unit['flags'], f'/Fo{obj}', str(unit['file'])]
-            code, text = run_ml(flags, unit['file'].parent)
         else:
-            code, text, pre = pch_flags(unit, vc)
-            if code == 0:
-                if unit.get('dsp'):
-                    pre = [*pre, '/I' + build_drive() + '\\dsp']
-                flags = ['/nologo', '/c', *WARN_FLAGS, *unit['flags'], *pre, f'/Fo{obj}', drive_path(unit['file'])]
-                code, text = run_cl(flags, unit['file'].parent, vc)
-        text = '\n'.join(l for l in text.splitlines() if l.strip() != unit['file'].name)
-        unit['compile'] = {'cached': False, 'code': code, 'output': text}
-        if code == 0 and obj.is_file():
-            cached.parent.mkdir(parents=True, exist_ok=True)
-            tmp = cached.with_suffix('.tmp')
-            shutil.copyfile(obj, tmp)
-            os.replace(tmp, cached)
-            log.write_text(text, encoding='utf-8')
-        else:
-            unit['compile']['code'] = code or 1
+            todo.append((unit, cached))
+    if todo:
+        build_drive()   # mapped once, ahead of the threads that use it
+        with ThreadPoolExecutor(max(1, (os.cpu_count() or 1) * 3 // 4)) as pool:
+            list(pool.map(lambda job: compile_unit(*job), todo))
 
 
 # --- comparing ----------------------------------------------------------------------
