@@ -122,16 +122,13 @@ void CSaveMediaMenu::Exec0Default() {
 
 // Address: 0x0011E420
 // Status: matching
-// Quality: stand-in (two pointers walk the same save name and its low byte is stored in both arms, for the frame's order; the name is a member typed as one word)
 // Draws the picture behind the items, the first item and the items 1 to 8 at their places (an item
 // that cannot be chosen is dimmed, the one under the cursor is drawn twice, the first time scaled
 // up and fading with the pulse), the four decorations, the title of the screen and, under it, the
 // name of the item or the name of the save under the cursor (a wide string, two bytes per
 // character above 0xFF).
 // The name is 64 bytes (32 characters of two bytes) below the light: the low byte stored in both arms counts twice
-// for the frame's sort (5 references against 64 bytes; with one store the name goes above the light). The first
-// character is read through the header and both pointers are taken from it inside the guard of the do loop: a
-// pointer copied from the other is folded into it.
+// for the frame's sort (5 references against 64 bytes; with one store the name goes above the light).
 void CSaveMediaMenu::DrawListDefault(unsigned phase) {
 	CSaveMenu * menu = (CSaveMenu *)g_lpActMan->GetAction(eACTID_SAVEMENU);
 	if (menu == NULL) {
@@ -240,31 +237,23 @@ void CSaveMediaMenu::DrawListDefault(unsigned phase) {
 			drawText(240.0f, 374.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveMediaNames[g_Language.Get()][8]);
 		} else {
 			SXboxSaveInfoHeader * header = menu->GetHeader(this->selected);
-			USHORT c = header->saveName[0];
-			if (c == 0) {
+			if (header->saveName[0] == 0) {
 				drawText(240.0f, 374.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveMediaNames[g_Language.Get()][this->selected - 1]);
 			} else {
 				char name[64];
 				UINT n = 0;
 				int len = 0;
-				if (c > 0) {
-					USHORT * wide = header->saveName;
-					USHORT * cursor = header->saveName;
-					do {
-						if (c > 0xFF) {
-							name[len++] = (char)(c >> 8);
-							name[len++] = (char)*cursor;
-						} else {
-							name[len++] = (char)*cursor;
-						}
-						if (n >= 0x1F) {
-							break;
-						}
-						c = wide[1];
-						wide++;
-						n++;
-						cursor = wide;
-					} while (c > 0);
+				while (header->saveName[n] > 0) {
+					if (header->saveName[n] > 0xFF) {
+						name[len++] = (char)(header->saveName[n] >> 8);
+						name[len++] = (char)header->saveName[n];
+					} else {
+						name[len++] = (char)header->saveName[n];
+					}
+					if (n >= 31) {
+						break;
+					}
+					n++;
 				}
 				name[len] = '\0';
 				drawText(240.0f, 374.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, name);

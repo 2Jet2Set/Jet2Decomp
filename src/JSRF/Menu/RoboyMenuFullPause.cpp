@@ -15,12 +15,7 @@ by its constructor), so it is in PauseScreen.cpp. See that file.
 
 // Address: 0x00075D00
 // Status: matching
-// Quality: stand-in (the fade rate goes through a two-element float array, for the order of an address's operands)
-// The two-element array in case 7 renumbers VC7's temporaries so pages[page].parent is read as [edx+eax+0xC]
-// (base and index order) as in the original; the plain 1/12.f call gives [eax+edx+0xC].
-// Scalar float locals, a one-element array, an array used for one value only, and a BOOL result local do not.
-// Neither do page, pages or parent locals, a page pointer, an unsigned page, int-array or byte-offset views,
-// or a forceinline accessor on case 3. Same family as the file record loads of FillStageItems.
+// The page through a pointer gives [edx+eax+0xC] for the parent's address, base and index as in the original.
 void CRoboyMenuFull::Exec0CoveredPause() {
 	switch (this->state) {
 	case 3:
@@ -34,9 +29,9 @@ void CRoboyMenuFull::Exec0CoveredPause() {
 			return;
 		}
 		if (g_lpActMan->GetAction(eACTID_SAVEMENU) == NULL) {
-			int parent = this->pages[this->page].parent;
-			this->page = parent;
-			this->SetPageChild(parent, TRUE);
+			int * page = &this->page;
+			*page = this->pages[*page].parent;
+			this->SetPageChild(*page, TRUE);
 		}
 		break;
 	case 5:
@@ -47,10 +42,7 @@ void CRoboyMenuFull::Exec0CoveredPause() {
 		break;
 	case 7:
 		if (IsFadeOver()) {
-			float fade[2]; // frames, rate
-			fade[0] = 12.f;
-			fade[1] = 1 / fade[0];
-			SetFadeEndColour(0, fade[1]);
+			SetFadeEndColour(0, 1/12.f);
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 			return;

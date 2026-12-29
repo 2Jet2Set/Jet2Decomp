@@ -818,8 +818,13 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   through a helper that takes its address. With the write position one line down, written out, it keeps the offset
   order and a store the compiler can sink behind later loads.
 - Temporaries renumber. A pointer local at one use flips a later reload (0x169EF0), a temporary in one loop fixes a
-  later loop (0x6AF00), one `offset` local for the whole function fixes an unrolled copy (0x12C010), and a two-element
-  local array renumbers temporaries (0x75D00).
+  later loop (0x6AF00), and one `offset` local for the whole function fixes an unrolled copy (0x12C010).
+- **A pointer to a member renumbers every sum of the function**, the reads of other members included, wherever it
+  stands. `int * page = &this->page; *page = this->pages[*page].parent;` (0x75D00) turns the parent's address round, and
+  `CModel * * sprites = this->sprites; D3DVECTOR * offset = &this->offset;` turns the pins' (0x114790), whose reads
+  are plain `settings->mapObjects[i]`. It is a habit of the game (`float * frame = &this->animationFrame;`), so try it on
+  each member the function uses when every `[a+b]` of one array is reversed. The count is the whole function's: 38
+  operations that fold away anywhere in 0x114790 do the same, copies and unused locals do nothing.
 - In 0x585E0, whether a case's local is its own or shared decides `[a+b]` at its use. 0x9E910's loops flip at different
   thresholds of one counter, and a named offset local fixes them one at a time.
 - `a->b.c` and the flat `a->c` give the same code but not the same weights. 0xAC0B0 needs about 30 flat reads (a
@@ -1262,7 +1267,7 @@ loop or the reverse, an extra counter in a stack slot, or a test at the top. Wri
   (`mov ebp, [...]; test ebp, ebp`) is a plain `while`, not `for (;;)` with a `break` (0x79210).
 - A plain `for` over a list gives separate step and test blocks, with the copy of the next node before the test
   (0xC40A0); a `goto` or `do` there doesn't. A copy behind a guard's branch rather than ahead of it is a guarded `do`,
-  `if (c > 0) { pointers; do { ... } while (c > 0); }` (0x11E420).
+  `if (c > 0) { pointers; do { ... } while (c > 0); }`.
 - `while (x--)` on a struct field decrements it in memory at the top of the body and again on the exit path
   (0x1C3161).
 - A `jmp` over padding to an aligned label with no back edge (0x117060) is a loop whose back edge was taken away late:
@@ -1326,9 +1331,9 @@ use where the original keeps `step * size` in a callee-saved register.
   `axis = &this->axes[i]` in the body (0x167180). `add r, K; mov r, [r]` is a pointer to the field set up ahead of the
   loop (0xDC1F0). A local holding `&array[i]` shares `i * 4` (`shl`, then `[base + reg]`), and indexed, the address is
   shared (0x62F50).
-- Two pointers into one array with a copy at the latch and on the entry edge (`mov esi, ecx` behind `add ecx, 2`): a
-  pointer set by copying the other is folded into it before allocation, so both come from the base expression
-  (0x11E420).
+- Two pointers into one array with a copy at the latch and on the entry edge (`mov esi, ecx` behind `add ecx, 2`) are
+  one index read in two widths, `header->saveName[n]` as a word and `(char)header->saveName[n]` as a byte (0x11E420):
+  each width gets a reduced pointer of its own.
 - A reload behind stores through the same pointer is the loop variable advancing itself (`step = step->next`); through
   a second variable it is hoisted (0xC02D0). `mov link, node; mov last, node; mov node, [link]` is a walk with no node
   variable, `for (link = &head; *link != 0; link = &(*link)->next) last = *link;` (0x142320).

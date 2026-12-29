@@ -60,13 +60,12 @@ static inline MapObject & MapItem(PauseOptions * settings, UINT i) {
 
 // Address: 0x00114790
 // Status: matching
-// Quality: stand-in (every pin is read through a helper that copies the table pointer, for the operand order)
+// Quality: stand-in (every pin is read through a helper whose own copy the linker's sort counts)
 // Draws the pins of the mission at their places: the flat ones (kinds 1, 2) and the standing
 // ones (0xC-0x22) are projected to the screen and drawn in front of the map, a line (kind 3)
 // is drawn from this point to the next one if that is a line too (then both are used).
-// Every pin field is read through MapItem: settings->mapObjects[i] written directly gives
-// [items + offset] addresses, the copy of items in the helper's local gives the original's
-// [offset + items] (VC7 strength-reduces i * 0x14 into its own byte offset).
+// settings->mapObjects[i] at each read gives the same bytes when the sprites and the offset are pointers of the
+// function (`CModel * * sprites = this->sprites; D3DVECTOR * offset = &this->offset;`), and leaves no helper.
 void CPauseMap::DrawMapItems() {
 	float zero[3] = { 0.0f, 0.0f, 0.0f };
 	float position[3];
