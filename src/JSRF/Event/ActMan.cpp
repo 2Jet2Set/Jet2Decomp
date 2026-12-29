@@ -1,13 +1,6 @@
 /* JSRF Decompilation: JSRF/Event/ActMan.cpp
-CActMan, the manager that runs the main loop and owns the action tree, and
-CActRoot, the root of that tree. Split from JSRF/Event/Action.cpp: the object
-boundary at 0x00012210 is evidenced by register allocation in CActBase
-callers of CActMan functions (docs/smilebit.md).
-
-Definitions are not in address order. The compiler emits a function once its same-unit callees
-are compiled, so this order gives the original's addresses (docs/layout.md):
-Init, drawAllPasses and the functions after CActRoot::CActRoot wait for callees defined after them.
-The exact source order is not unique, only its result is checked.
+CActMan, the manager that runs the main loop and owns the tree of actions, and CActRoot, the root of that
+tree.
 */
 
 #include <stddef.h>
@@ -29,8 +22,7 @@ The exact source order is not unique, only its result is checked.
 #include "../Player/PlayerHelpers.hpp"
 #include "../Mission/CGizaModel.hpp"
 
-// Locals of RunFrame: the graphics settings are read through GS(), a float
-// setting truncated to the 0-255 colour channel, or GSF() as a float.
+// A graphics setting: cut to a whole number (a colour channel, 0 to 255), and as it is
 #define GS(x)  ((UINT)g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x))
 #define GSF(x) (g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x))
 
@@ -40,36 +32,30 @@ UINT __cdecl getVblankCount();
 extern UINT  g_objectCount;
 extern DWORD g_textureOps[4];
 
-// There's a big array of possible arguments for draw methods with these
 struct SDrawFuncArgs {
 	eACTFLAG flagFilterAny;
 	int      arg1;
 	int      arg2;
 };
-extern SDrawFuncArgs drawFuncArgs[14]; // the draw passes CActMan::drawAllPasses runs per camera
+extern SDrawFuncArgs drawFuncArgs[14]; // the passes over the draw list, by the flag of the actions drawn in them
 
-// The gamma ramp object
 #include "../../MUSASHI/CGammaRamp.hpp"
 
-// The debug font (CMGameGLFont, MUSASHI/MGameGL.hpp)
 #include "../../MUSASHI/CMGameGLFont.hpp"
 
-// Empty in this build (the empty body at 0x00011C90)
+// Empty in this version
 void DrawDebugExtras();
 
 // Address: 0x00012210
 // Status: matching
 CActMan::CActMan(unsigned * instance, unsigned window) {
-	// params to CMusashi::Init()
 	this->m_musashiWindow = window;
 	this->m_musashiInstance = instance;
 
-	// initialize musashi and inputs
 	g_lpMusashi = new CMusashi();
 	this->m_InitState = g_lpMusashi->Init(m_musashiInstance, m_musashiWindow);
 	InitInputs();
 
-	// setup members
 	this->m_lpCamRoot = 0x0;
 	this->m_lplpCamPtr = &this->m_lpCamRoot;
 	this->m_lpDrawRoot = 0x0;
@@ -88,8 +74,8 @@ CActMan::CActMan(unsigned * instance, unsigned window) {
 	this->m_bNoFreezeCamNextFrame = 0;
 	this->m_bUncoveredPauseNextFrame = 0;
 	this->m_bNoUncoveredPauseNextFrame = 0;
-	for (int i = 0; i < ACTID_CNT; i++) m_lpActTbl[i] = NULL; // clear acts
-	for (int i = 0; i < GLOBAL_CNT; i++) m_Globals[i] = 0; // clear globals
+	for (int i = 0; i < ACTID_CNT; i++) m_lpActTbl[i] = NULL;
+	for (int i = 0; i < GLOBAL_CNT; i++) m_Globals[i] = 0;
 	this->m_bLogosStarted = 0;
 	this->m_bFatal = 0;
 	this->m_bDrawProfilingInfo = 0;
@@ -99,12 +85,11 @@ CActMan::CActMan(unsigned * instance, unsigned window) {
 	this->m_DrawMode = eDRAWMODE_YES;
 	this->unused_0x87C8 = 0;
 	this->unused_0x87CC = 0;
-	setVBlankCallback(NULL); // no custom vblank handler
+	setVBlankCallback(NULL);
 	this->m_dwVblankCount = 0;
 	this->m_dwActCount = 0;
 	this->unused_0x87D8 = 0;
 
-	// seed the RNGs
 	SeedRandom(0x416c);
 	g_fRng.seed(0x416c);
 
@@ -171,11 +156,8 @@ void CActMan::ActionExec() {
 	g_timer.calculateElapsedTime(&this->m_ExecPerfCount, startTime, endTime);
 }
 
-// Inline helpers behind drawOne, drawLateTree, sortDrawList and drawOnePass,
-// called directly by drawAllPasses and drawCameras too (no address of their own). Each
-// calls the CActBase draw method for the current game state.
+// The helpers below draw by the state the game is in.
 
-// Turn alpha blending on through the render state cache
 static inline void setAlphaBlendOn() {
 	if (g_alphaBlendEnabled != TRUE) {
 		g_alphaBlendEnabled = TRUE;
@@ -223,7 +205,6 @@ static inline void drawEarlyTreeByMode(CActMan * lpMan, CActBase * lpAct) {
 	else                               lpAct->drawEarlyTreeDefault();
 }
 
-// The draw-list walk of drawOnePass, after its filter selection
 static inline void drawManyByMode(
 	CActMan * lpMan,
 	eACTFLAG  flagFilterAny1,
@@ -259,18 +240,11 @@ void CActMan::Init() {
 	}
 }
 
-// CMGameGL slots drawAllPasses uses that CMGameGL.hpp leaves untyped
-
 // Address: 0x00012C80
 // Status: matching
-// Runs the 14 draw passes of drawFuncArgs over the draw list for the current
-// camera. Passes with flag bits 0xC000 are stencil passes (probably shadows):
-// lighting off, drawn with arg1 and then, after +0x190, with arg2, and
-// only when enabled (m_bDrawDemoShadows once the demo initializer
-// exists, m_bDrawShadows before). When bTranslated is set, each pass is drawn
-// once as is and once more under the camera's m_vPortalOffset.
-// The enable test is written as an || of two && terms: a ternary or an
-// if/else on a BOOL compiles to one shared test instead of two compares.
+// Runs the 14 passes of drawFuncArgs over the draw list for the current camera. With bTranslated each pass is
+// drawn a second time, moved by the camera's m_vPortalOffset. In a shadow pass the volumes of the shadows are
+// counted into the stencil and out of it, and what they enclose is darkened.
 void CActMan::drawAllPasses(eACTFLAG flagFilterAll, BOOL bTranslated) {
 	this->m_lpDrawSortRoot  = NULL;
 	this->m_lplpDrawSortPtr = &g_lpActMan->m_lpDrawSortRoot;
@@ -291,8 +265,8 @@ void CActMan::drawAllPasses(eACTFLAG flagFilterAll, BOOL bTranslated) {
 		}
 
 		if (drawFuncArgs[i].flagFilterAny & (eACTFLAG_SHADOW1 | eACTFLAG_SHADOW2)) {
-			// stencil pass
 			CActBase * lpPlayDemo = g_lpActMan->m_lpActTbl[eACTID_PLAYDEMO];
+			// with ?: or if and else this compiles differently
 			if (!((lpPlayDemo == NULL && this->m_bDrawShadows) ||
 			      (lpPlayDemo != NULL && this->m_bDrawDemoShadows))) continue;
 			if (g_lighting != FALSE) {
@@ -348,6 +322,9 @@ void CActMan::drawAllPasses(eACTFLAG flagFilterAll, BOOL bTranslated) {
 			if (drawFuncArgs[i].flagFilterAny & eACTFLAG_SHADOW1) {
 				if (g_lightBasePtr->shadowColour1 == g_lightBasePtr->shadowColour2 &&
 				           g_lightBasePtr->shadowSpecular1 == g_lightBasePtr->shadowSpecular2) {
+					// One colour for both kinds of shadow: nothing is darkened yet (the quad is empty).
+					// What layer 2 draws clears the stencil under it, and the second shadow pass
+					// darkens the rest with its own.
 					RECT all;
 					all.left   = -1;
 					all.right  = -1;
@@ -401,7 +378,6 @@ void CActMan::drawOnePass(
 	eACTFLAG filterNone;
 	eACTFLAG filterAny2;
 
-	// Pick the exclusion/inclusion filters for the draw pass from the two flags
 	if (flagFilterNone) {
 		if (flagFilterAny2) {
 			filterNone = eACTFLAG_NOPORTALCOPY;
@@ -466,6 +442,7 @@ void CActMan::DrawSkip() {
 
 // Address: 0x00012770
 // Status: matching
+// Stops the game: RunMainLoop only sleeps from now on. The empty file on Z: is the only trace.
 void CActMan::Fatal() {
 	m_bFatal = TRUE;
 	FadeOutMusic(0);
@@ -506,6 +483,8 @@ DWORD CActMan::GetGlobal(eGLOBAL Index) {
 
 // Address: 0x000127F0
 // Status: matching
+// Cameras go into the camera list and other actions into the draw list; what is below a camera goes into
+// neither, as the camera draws it.
 void CActMan::InsertDrawList(CActBase * lpAct) {
 	if (lpAct->m_ActFlag & eACTFLAG_CAMERACHILD) {
 		lpAct->m_lpDrawNext = NULL;
@@ -560,6 +539,7 @@ CActBase * CActMan::GetAction(eACTID ActID) {
 
 // Address: 0x000128E0
 // Status: matching
+// The first free id from Min to Max, -1 when all are taken.
 int CActMan::GetFreeActionID(eACTID Min, eACTID Max) {
 	if (Min <= Max) do
 		if (this->m_lpActTbl[Min] == NULL) return Min;
@@ -635,20 +615,14 @@ void CActMan::sortDrawList() {
 
 // Address: 0x00012A20
 // Status: matching
-// One pass of the radix sort behind sortDrawList: distribute the sort list
-// into 256 bins by one byte of m_dwZSort, then chain the bins back together
-// from bin 255 down to bin 0.
-// The shift count is a full 32-bit parameter: the original loads it with a
-// plain mov and shifts by cl. An unsigned char parameter
-// adds a movzx, which also moves the loop alignment padding.
+// One pass of sortDrawList: spreads the list over 256 bins by one byte of m_dwZSort and joins them again,
+// from the highest to the lowest.
 void CActMan::SortListByByte(DWORD dwSortKeyBitOffset) {
-	// empty every bin; each bin's tail pointer starts at its root
 	for (int i = 0; i < 256; i++) {
 		this->m_lpDrawSortBinRoots[i]  = NULL;
 		this->m_lplpDrawSortBinPtrs[i] = &this->m_lpDrawSortBinRoots[i];
 	}
 
-	// distribute the list into the bins, keeping each bin in list order
 	CActBase * lpAct = this->m_lpDrawSortRoot;
 	while (lpAct != NULL) {
 		unsigned uBin = (lpAct->m_dwZSort >> dwSortKeyBitOffset) & 0xff;
@@ -659,7 +633,6 @@ void CActMan::SortListByByte(DWORD dwSortKeyBitOffset) {
 		this->m_lplpDrawSortBinPtrs[uBin] = lplpNext;
 	}
 
-	// chain the non-empty bins back into the sort list
 	this->m_lpDrawSortRoot  = NULL;
 	this->m_lplpDrawSortPtr = &this->m_lpDrawSortRoot;
 	for (int i = 255; i >= 0; i--) {
@@ -703,16 +676,15 @@ CActRoot::~CActRoot() {
 
 // Address: 0x000131F0
 // Status: matching
-// Draws the cameras in four phases, then the plain draw list:
-//  1. those flagged eACTFLAG_DRAWFIRST; if one of them drew children, the back buffer is set and cleared again;
-//  2. the others, eDRAWPHASE_CAMERA;
-//  3. the same again, eDRAWPHASE_AFTERCAMERA;
-//  4. those flagged eACTFLAG_DRAWLAST, sorted by m_dwZSort, without fog.
+// Draws the cameras in four rounds, then the actions with eACTFLAG_DRAWAFTERCAMERAS:
+//  1. the cameras with eACTFLAG_DRAWFIRST, which draw to a texture;
+//  2. the others, with the draw list, before what they show (eDRAWPHASE_CAMERA);
+//  3. the same again, after it (eDRAWPHASE_AFTERCAMERA);
+//  4. those with eACTFLAG_DRAWLAST, sorted by m_dwZSort, without fog.
 void CActMan::drawCameras() {
 	BOOL bDrewFirst = FALSE;
 	CDrawBase * lpCam;
 
-	// Phase 1: cameras that draw before everything else
 	this->m_pCurrentDraw = this->m_lpCamRoot;
 	if (this->m_lpCamRoot != NULL) {
 		while (this->m_pCurrentDraw != NULL) {
@@ -740,7 +712,6 @@ void CActMan::drawCameras() {
 			this->m_pCurrentDraw = (CDrawBase *)this->m_pCurrentDraw->m_lpDrawNext;
 		}
 
-		// a camera drew to its own target: back to the back buffer, cleared
 		if (bDrewFirst) {
 			if (g_texIndex != -1) {
 				g_texIndex = -1;
@@ -752,7 +723,6 @@ void CActMan::drawCameras() {
 		}
 	}
 
-	// Phase 2: the remaining cameras
 	this->m_pCurrentDraw = this->m_lpCamRoot;
 	while (this->m_pCurrentDraw != NULL) {
 		this->m_CurrentDrawActID     = this->m_pCurrentDraw->m_ActID;
@@ -783,7 +753,6 @@ void CActMan::drawCameras() {
 
 	if (g_pMGameGLInterface->BeginScene() < 0) return;
 
-	// Phase 3: the same cameras, second pass
 	this->m_pCurrentDraw = this->m_lpCamRoot;
 	while (this->m_pCurrentDraw != NULL) {
 		this->m_CurrentDrawActID     = this->m_pCurrentDraw->m_ActID;
@@ -796,9 +765,7 @@ void CActMan::drawCameras() {
 		this->m_pCurrentDraw = (CDrawBase *)this->m_pCurrentDraw->m_lpDrawNext;
 	}
 
-	// Collect the cameras kept out of phases 2 and 3 and sort them by
-	// m_dwZSort (initSortDrawList and InsertDrawSortList written out,
-	// sortDrawList inline)
+	// the cameras with DRAWLAST, sorted
 	this->m_pCurrentDraw    = this->m_lpCamRoot;
 	this->m_lpDrawSortRoot  = NULL;
 	this->m_lplpDrawSortPtr = &g_lpActMan->m_lpDrawSortRoot;
@@ -816,7 +783,6 @@ void CActMan::drawCameras() {
 	}
 	sortDrawListInline(g_lpActMan);
 
-	// Phase 4: the sorted cameras, with fog off
 	if (nSorted > 0) {
 		g_pMGameGLInterface->clear(D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL);
 		BOOL bFog = g_fogEnable;
@@ -848,7 +814,6 @@ void CActMan::drawCameras() {
 		}
 	}
 
-	// The plain draw list
 	if (this->m_lpDrawRoot != NULL) {
 		setAlphaBlendOn();
 		this->drawOnePass(eACTFLAG_DRAWAFTERCAMERAS, 0, 0, eACTFLAG_NONE, 1, eACTFLAG_NONE, eACTFLAG_NONE);
@@ -858,9 +823,6 @@ void CActMan::drawCameras() {
 
 // Address: 0x00013930
 // Status: matching
-// Draws one frame: reset the render target and the cached render states,
-// clear, draw the trees unless this frame is skipped, then record the
-// performance counters and the time the frame took.
 void CActMan::draw() {
 	LARGE_INTEGER start;
 	LARGE_INTEGER end;
@@ -895,8 +857,8 @@ void CActMan::draw() {
 // Address: 0x00013A80
 // Status: matching
 void CActMan::RunFrame() {
-	// Apply the state changes requested last frame. Each change zeroes the
-	// start button states so the press that caused it is not seen again.
+	// The changes of state asked for in the last frame. DisarmButtons, so that the press that
+	// caused one is not seen again.
 	if (m_bCoveredPauseNextFrame)     { DisarmButtons(); m_bCoveredPause   = TRUE;  }
 	if (m_bNoCoveredPauseNextFrame)   { DisarmButtons(); m_bCoveredPause   = FALSE; }
 	if (m_bEventNextFrame)            { DisarmButtons(); m_bEvent          = TRUE;  }
@@ -921,7 +883,6 @@ void CActMan::RunFrame() {
 	if (this->m_DrawMode == eDRAWMODE_YES) {
 		rdtsc();
 
-		// The colours are set up in the graphics settings (0-255 per channel)
 		this->m_Color        = ((GS(COLOR_R) << 8 | GS(COLOR_G)) << 8) | GS(COLOR_B);
 		this->m_AmbientColor = ((GS(AMBIENT_R) << 8 | GS(AMBIENT_G)) << 8) | GS(AMBIENT_B);
 		this->m_ShadowColor  = (((GS(SHADOWCOLOR_A) << 8 | GS(SHADOWCOLOR_R)) << 8 | GS(SHADOWCOLOR_G)) << 8) | GS(SHADOWCOLOR_B);

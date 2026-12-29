@@ -14,7 +14,7 @@ one that the player collects.
 
 // Address: 0x00042B00
 // Status: matching
-// Defined first: behind the destructor it compiles differently.
+// Defined first: behind the destructor the functions of the file come out in another order.
 CGraffitiSoulSpawnView::CGraffitiSoulSpawnView(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, GraffitiSoul * soul) :
 	CDrawBase(lpParent, ActID, ActFlag) {
 	this->position.x   = soul->position.x;

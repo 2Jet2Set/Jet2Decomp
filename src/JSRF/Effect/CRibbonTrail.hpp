@@ -1,4 +1,6 @@
-/* The ribbon trail effect actions MakeRibbon makes (vtable 0x001C4500, 0xC0 bytes, RibbonTrail) and the parameters they are made with. */
+/* JSRF Decompilation: JSRF/Effect/CRibbonTrail.hpp
+CRibbonTrail, the ribbon behind a moving point (vtable 0x001C4500), and its settings.
+*/
 #ifndef CRIBBONTRAIL_HPP
 #define CRIBBONTRAIL_HPP
 
@@ -7,27 +9,25 @@
 struct TrailEntry;
 struct CVertexBuffer;
 
-// Parameters of the ribbon, copied to the action at 0x44 (0x2C bytes)
+// The settings of a ribbon (0x2C bytes)
 struct TrailParam {
 	D3DVECTOR position;     // 0x00
 	float     width;        // 0x0C
 	UINT      maxPoints;    // 0x10
 	DWORD     colour;       // 0x14
-	UINT      texKey;       // 0x18, key for getTexIndex
-	float     alongStart;   // 0x1C
-	float     acrossFirst;        // 0x20, second texture coordinate of the first side
-	float     alongEnd;     // 0x24
-	float     acrossSecond;       // 0x28, second texture coordinate of the second side
+	UINT      texKey;       // 0x18, key in g_textureSlots
+	float     alongStart;   // 0x1C, texture coordinate along the ribbon at its newest point
+	float     acrossFirst;        // 0x20, texture coordinate across, on the first side
+	float     alongEnd;     // 0x24, the same at its oldest point
+	float     acrossSecond;       // 0x28, on the second side
 
-	// Inline: the original reads the width through a float-returning accessor
-	// (DrawEntry pushes it with fld / fstp)
 	float getWidth() { return this->width; }
 };
 
 struct CRibbonTrail : CActBase {
 	TrailParam   param;          // 0x44
-	TrailEntry * live[8];        // 0x70, one per drawing action that is adding points
-	TrailEntry * dying[8];       // 0x90, ribbons that fade out
+	TrailEntry * live[8];        // 0x70, one per camera that draws
+	TrailEntry * dying[8];       // 0x90, they lose a point each frame
 	UINT             liveCount;      // 0xB0
 	UINT             dyingCount;     // 0xB4
 	CVertexBuffer * buffer;        // 0xB8

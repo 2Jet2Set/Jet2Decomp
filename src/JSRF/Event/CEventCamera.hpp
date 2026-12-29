@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Event/CEventCamera.hpp
-Declarations for the objects 0x000239D0-0x000246FF, shared by CEventCamera.cpp
-(CEventCamera, the camera and screen fade of an event), Event.cpp
-(Event, the action that makes CEventCamera and CEventPlayer),
-CFadeManager.cpp and FadeManagerExec.cpp (CFadeManager, the screen fade of the
-game; the class is in CFadeManager.hpp).
+CEventCamera, the camera of an event, and what the files of the event and of the screen fade share.
 */
 
 #ifndef CEVENTCAMERA_HPP
@@ -26,38 +22,35 @@ extern int  g_texIndexPerStage[4];
 
 #include "CSunFlareSpawner.hpp"
 
-// The batch of quads g_quadBatch
 #include "../../MUSASHI/CQuadBatch.hpp"
 extern CQuadBatch * g_quadBatch;
 
 #include "../Hud/ScreenVertex.hpp"
 // Aligned: a function that uses it and reads a stack parameter keeps a frame pointer (DrawListEvent)
-extern __declspec(align(32)) ScreenVertex g_fadeQuad[2];   // CEventCamera
-extern __declspec(align(32)) ScreenVertex g_fadeManagerQuad[2];   // CFadeManager
+extern __declspec(align(32)) ScreenVertex g_fadeQuad[2];   // of CEventCamera
+extern __declspec(align(32)) ScreenVertex g_fadeManagerQuad[2];   // of CFadeManager
 
-// Viewports by index (D3DRECT, 0x10 bytes)
+// The whole screen (0 and 1) and its parts for two players, three and four
 extern D3DRECT g_viewports[];
 
-// For PackColour, which each of the camera classes has
 #include "PlayerCamera.hpp"
 
-// The camera and screen fade of an event (id 0x1DDC, vtable 0x001C4C88, 0xFC
-// bytes). The camera looks from `from` to `to` (set by CEventPlayer) and the
-// colour fades from `colour` to `target` by `speed` a frame.
+// The camera and the screen fade of an event (vtable 0x001C4C88). CEventPlayer sets where it looks from and
+// to; the fade's colour goes from `colour` to `target`.
 struct CEventCamera : CDrawBase {
 	DWORD     unused_0x98;
 	DWORD     unused_0x9C;
 	UINT      viewport;     // 0xA0, index in g_viewports
-	BOOL      regionsFollowEye; // 0xA4, the visible stage regions are taken from `from`
+	BOOL      regionsFollowEye; // 0xA4, the stage is drawn as seen from `from`; else none of it
 	BOOL      drawChildren; // 0xA8
-	float     colour[4];    // 0xAC, current fade colour (a, r, g, b)
+	float     colour[4];    // 0xAC, (a, r, g, b)
 	float     target[4];    // 0xBC
-	float     speed;        // 0xCC
-	D3DCOLOR  packed;       // 0xD0, `colour` packed
-	BOOL      done;         // 0xD4, colour reached target
+	float     speed;        // 0xCC, step of each channel
+	D3DCOLOR  packed;       // 0xD0, `colour` as it is drawn
+	BOOL      done;         // 0xD4, no fade runs
 	D3DVECTOR from;         // 0xD8
 	D3DVECTOR to;           // 0xE4
-	int       roll;         // 0xF0, for LookAt
+	int       roll;         // 0xF0
 	int       fov;          // 0xF4
 	DWORD     unused_0xF8;
 

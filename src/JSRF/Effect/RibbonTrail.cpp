@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Effect/RibbonTrail.cpp
-Object 0x00013FF0-0x00014954: CRibbonTrail, the ribbon
-trail behind a point. Each drawing action that moves the point gets an entry
-(a ring of positions); the draw phase of that action turns the ring into a
-strip of two vertices per point and draws it. Entries of an action that
-stopped adding points fade out through the second list.
+CRibbonTrail, the ribbon behind a moving point. Each camera that draws has a ribbon of its own, a ring of
+positions in its view, drawn as a strip with two vertices per point.
 */
 
 #include "RibbonTrail.hpp"
@@ -12,8 +9,8 @@ stopped adding points fade out through the second list.
 
 // Address: 0x00013FF0
 // Status: matching
-// Adds the current position to the entry of the action that is being drawn
-// (making the entry if there is room).
+// Puts the position, seen from the camera that is being drawn, at the end of that camera's ribbon; a camera
+// that has none yet gets one, up to eight.
 void CRibbonTrail::AddPoint() {
 	if (this->enabled) {
 		for (UINT i = 0; i < this->liveCount; i++) {
@@ -40,7 +37,7 @@ void CRibbonTrail::AddPoint() {
 
 // Address: 0x000140D0
 // Status: matching
-// As AddPoint, but only when the current position is inside the view.
+// As AddPoint, but only when the position is inside the view.
 void CRibbonTrail::AddPointInView() {
 	if (this->enabled) {
 		D3DVECTOR4 sphere;
@@ -87,7 +84,7 @@ CRibbonTrail::CRibbonTrail(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 
 // Address: 0x00014720
 // Status: matching
-// Draws the ribbons of the action that is being drawn.
+// Draws the ribbons of the camera that is being drawn.
 void CRibbonTrail::DrawListDefault(unsigned phase) {
 	eACTID current = g_lpActMan->m_CurrentDrawActID;
 	for (UINT i = 0; i < this->liveCount; i++) {
@@ -105,8 +102,7 @@ void CRibbonTrail::DrawListDefault(unsigned phase) {
 
 // Address: 0x000147A0
 // Status: matching
-// Ends the ribbon of a drawing action: it fades out if it was drawn since the
-// last frame's point, and is freed otherwise.
+// Ends a camera's ribbon: it goes to the ones that die out, or is freed when it has no more than one point.
 void CRibbonTrail::EndEntry(UINT index) {
 	TrailEntry * * slot = &this->live[index];
 	TrailEntry * entry = *slot;
@@ -129,21 +125,22 @@ void CRibbonTrail::EndEntry(UINT index) {
 
 // Address: 0x00014840
 // Status: matching
-// Turns the ribbon off (the ribbons in the making start to fade) or on.
+// Turns the ribbon on or off; when it is turned off, those there are die out.
 void CRibbonTrail::SetEnabled(BOOL enabled) {
 	this->enabled = enabled;
 	if (!enabled) {
 		for (int i = this->liveCount - 1; i >= 0; i--) {
 			this->EndEntry(i);
+			// a defect: the next ribbon moves to i and is skipped in this frame
 		}
 	}
 }
 
 // Address: 0x00014870
 // Status: matching
-// Each frame: every live ribbon moves its end on (and drops the oldest point
-// when the ring is full), copying the end point; ribbons that fade drop their
-// oldest point and are freed when none is left.
+// Each frame every live ribbon gets a new end at the place of the old one, and drops its oldest point when
+// the ring is full. A ribbon whose end was not set again since the last frame (its camera did not draw) is
+// ended. The others lose their oldest point each frame and are freed when none is left.
 void CRibbonTrail::Exec0Default() {
 	for (UINT i = 0; i < this->liveCount; i++) {
 		TrailEntry * entry = this->live[i];
@@ -197,10 +194,8 @@ CRibbonTrail::~CRibbonTrail() {
 
 // Address: 0x00014370
 // Status: matching
-// Turns the ring of an entry into a strip (two vertices per point, offset
-// sideways by the width, fading along the ring), fills the vertex buffer with
-// it and draws it. The last point has no next point, so it keeps the side
-// vector of the one before it (uninitialized for a ring of one point).
+// Turns the ring of points into a strip with two vertices per point, one on each side, and draws it. The
+// strip lies across the line from the camera; the last point uses the side of the one before.
 void CRibbonTrail::DrawEntry(TrailEntry * entry) {
 	if (entry->first != entry->last) {
 		float range = this->param.alongEnd - this->param.alongStart;
@@ -274,7 +269,7 @@ void CRibbonTrail::DrawEntry(TrailEntry * entry) {
 }
 // Address: 0x00014610
 // Status: matching
-// Removes a fading ribbon (frees its entry) and closes the gap in the list.
+// Frees a ribbon that dies out and closes the gap in the list.
 void CRibbonTrail::RemoveDying(UINT index) {
 	TrailEntry * * slot = &this->dying[index];
 	delete (*slot)->points;
@@ -287,7 +282,6 @@ void CRibbonTrail::RemoveDying(UINT index) {
 
 // Address: 0x00014680
 // Status: matching
-// Makes the ribbon action.
 void MakeRibbon(CActBase * lpParent, eACTID ActID, TrailParam * param) {
 	new CRibbonTrail(lpParent, ActID, eACTFLAG_AFTERSORTED3, param);
 }

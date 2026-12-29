@@ -351,7 +351,6 @@ void CClothGrid::AddSphere(void * sphere) {
 	}
 }
 
-// Inline: the scalar deleting destructor 0x00015D50 holds the body
 inline CClothGrid::~CClothGrid() {
 	if (this->nodes != NULL) {
 		operator delete(this->nodes);

@@ -1,16 +1,9 @@
 /* JSRF Decompilation: JSRF/Effect/CParticleSystem.cpp
-Object 0x0005F6B0-0x000656CF: the effects of the game. A
-system of textured quads (a particle emitter, CParticleSystem) and the action 0xE8
-that keeps the systems as its children (CEffectManager), with the
-functions that reach both from outside.
+The effects: CParticleSystem, which moves and draws the particles of one effect, CEffectManager, which has the
+systems as its children, and the functions that the rest of the game calls them by.
 
-Order. The file starts with the system's constructor and the members that
-update a system. They use the small members written behind them and the
-helpers at the end of the file, so they wait, and with them everything that
-makes or runs a system: the first pass is the small members, the action and
-its wrappers (0x0005F6B0-0x00060C90); the rest follows in the order it is
-written in, with the action's scalar deleting destructor at its constructor's
-place among them (0x00062010) and the system's last, after its destructor.
+Order. The members that update a system come first and wait for the small ones behind them and for the helpers
+at the end of the file, which puts the small members and the manager ahead of them in the object.
 */
 
 #include "../Musashi.hpp"
@@ -20,17 +13,15 @@ place among them (0x00062010) and the system's last, after its destructor.
 #include "../Core/FRNG.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
-// The total size of the systems (a sum of memorySize). Only this object uses it,
-// and it is file-scope static: VC7 then knows member stores cannot alias it,
-// which moves its stores and loads in Allocate and the destructor.
+// The bytes all systems take (the sum of memorySize)
 // Address: 0x00251DC0
 static int s_systemsSize = 0;
 
-// The random row or angle EmitParticle draws for a particle.
+// Scratch of EmitParticle: the random frame or angle of a new particle
 // Address: 0x00251DC4
 USHORT g_particleRandom = 0;
 
-// Helpers, defined at the end of the file
+// Defined at the end of the file
 static float blend(float t, float start, float end);
 static int blendInt(float t, int start, int end);
 static int angleOf(float t, float range);
@@ -40,10 +31,6 @@ extern CMGameGL * g_pMGameGLInterface;
 extern CDrawFactory * g_drawFactory;
 extern CQuadBatch * g_quadBatch;
 
-// The system of quads //////////////////////////////////////////////////////////
-
-// Slots 12, 13 and 15: not in this object's code; folded into the identical
-// bodies at 0x000B3DE0 (CActBase::callDrawDefault) and 0x000AECC0
 inline void CParticleSystem::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
@@ -54,8 +41,7 @@ inline void CParticleSystem::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
-// The first and last settings of a blending system, normalized direction
-// (inlined into the constructor; the parameter is the original's temporary).
+// The first and the last settings of a system that blends, each with its direction made a unit vector
 static inline void setStartParams(CParticleSystem * system, ParticleParams params) {
 	system->paramsStart = params;
 	vNormalized(&system->paramsStart.direction, &system->paramsStart.direction);
@@ -70,14 +56,8 @@ static inline void setEndParams(CParticleSystem * system, ParticleParams params)
 
 // Address: 0x00060CB0
 // Status: matching
-// Both sets of settings go through one 0x66C stack temporary: the by-value
-// parameter of an inline helper (setStartParams, setEndParams). A block-scope
-// copy gives the same code but is 8-byte aligned in the frame, which moves
-// every slot and the unwind function's saved `this`.
-// A system of quads. `settings` is the first set of settings; a second set
-// (endSettings) makes the system blend from the one to the other (BlendSettings).
-// The settings are changed: kind 1 becomes kind 2. The count of particles is
-// capped at what the settings need at most.
+// `settings` are the first settings; with endSettings the system goes from the one to the other
+// (BlendSettings). There are no more particles than emitRate, life and the trail can use.
 CParticleSystem::CParticleSystem(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, ParticleParams * settings, ParticleParams * endSettings, int size) : CActBase(lpParent, ActID, ActFlag) {
 	memset(&unused_0x44, 0, sizeof *this - sizeof(CActBase));
 	int count = settings->count;
@@ -95,7 +75,7 @@ CParticleSystem::CParticleSystem(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	params.kind = settings->kind;
 	memorySize = size;
 	if (params.kind == 1) {
-		settings->kind = 2;
+		settings->kind = 2;   // in the file's settings too
 		params.kind = 2;
 	}
 	Allocate();
@@ -110,9 +90,8 @@ CParticleSystem::CParticleSystem(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 
 // Address: 0x00060E80
 // Status: matching
-// Blends the settings in force between the ones the system started with and
-// the ones it ends with, by settingsBlend (0 the start, 1 the end): the numbers
-// that can change over the life of a system. Counts are truncated.
+// Blends the numbers that may change over the life of a system between paramsStart and paramsEnd, by
+// settingsBlend (0 the start, 1 the end).
 void CParticleSystem::BlendSettings() {
 	int i = 0;
 	do {
@@ -150,12 +129,9 @@ void CParticleSystem::BlendSettings() {
 
 // Address: 0x000612D0
 // Status: matching
-// The two exits that delete the system are one block in the original: VC7
-// merges the identical tails itself. A goto to one shared exit gives the same
-// layout but other registers (edx/eax swapped in the second flag test).
-// Counts the particles' ages up (each frame, when the system keeps them) and
-// frees the ones that reached their life; a system that frees its last one
-// after it has made them all (bit 2 of the flags of its kind) deletes itself.
+// The frame of a system that is out of view: the particles only grow older (if agesOutOfView is set), and
+// those at the end of their life are freed. The system deletes itself when it emits no more and the last one
+// is gone, if its kind has flag 4.
 void CParticleSystem::AgeParticles() {
 	if (this->agesOutOfView) {
 		for (int i = 0; i < (int)this->params.count; i++) {
@@ -191,9 +167,9 @@ void CParticleSystem::AgeParticles() {
 
 // Address: 0x000613F0
 // Status: matching
-// The colour (ARGB) of a particle by its age: the first of the three colours of the settings, then a move to
-// the second and one to the third, between the four colourTimes. colourModes gives the curve of each move: 0
-// linear, 1 sine, 2 cosine; any other leaves the channels unset. distanceFade scales the alpha.
+// The colour (ARGB) of a particle by its age: from the first of the three colours to the second and on to the
+// third, between the four colourTimes. colourModes says how: 0 linear, 1 sine, 2 cosine; with any other the
+// colour is left unset. distanceFade scales the alpha.
 DWORD CParticleSystem::ParticleColour(int index) {
 	Particle * particle = this->particles[index];
 	USHORT a;
@@ -262,9 +238,8 @@ DWORD CParticleSystem::ParticleColour(int index) {
 
 // Address: 0x000619D0
 // Status: matching
-// One axis (0 to 2) of the size of a particle by its age: it moves through the three sizes of the settings as
-// ParticleColour does through the colours, by sizeTimes and sizeModes. sizeOffsets, the particle's own part,
-// is added.
+// The size of a particle along one axis by its age, from sizeTimes and sizeModes as in ParticleColour, plus
+// the particle's own part (sizeOffsets).
 float CParticleSystem::ParticleSize(int index, int axis) {
 	float result = 0.0f;
 	Particle * particle = this->particles[index];
@@ -299,7 +274,7 @@ float CParticleSystem::ParticleSize(int index, int axis) {
 			break;
 		}
 	} else {
-		result = this->params.sizes[axis];   // the first size again, not the third
+		result = this->params.sizes[axis];   // a defect: the first size, not the third
 	}
 	result += this->sizeOffsets[axis + index * 3];
 	return result;
@@ -307,10 +282,9 @@ float CParticleSystem::ParticleSize(int index, int axis) {
 
 // Address: 0x00061C10
 // Status: matching
-// A random place for a new particle: a vector at a right angle to direction, of a random length between
-// spawnRange[0] and spawnRadius, turned about direction by a random angle (spawnAngle). With radialSpawn it
-// is also turned about an axis across direction, to anywhere on a sphere. Relative to the system with
-// localSpace.
+// A random place for a new particle: a vector across direction, between spawnRange[0] and spawnRadius long,
+// turned about direction by a random angle from spawnRange[1] to spawnRange[2] degrees (spawnAngle). With
+// radialSpawn it is turned once more, to anywhere on a sphere. With localSpace it is relative to the system.
 D3DVECTOR CParticleSystem::RandomSpawnPosition(D3DVECTOR direction) {
 	D3DVECTOR result;
 	result.x = 0.0f;
@@ -364,8 +338,7 @@ D3DVECTOR CParticleSystem::RandomSpawnPosition(D3DVECTOR direction) {
 
 // Address: 0x00061F10
 // Status: matching
-// Collects the particles in front of the camera (depth along the view matrix
-// at 0x94 not negative) into the sort keys and sorts them far to near.
+// Lists the particles that are not behind the camera and sorts them, the farthest first.
 void CParticleSystem::CollectVisible() {
 	this->sortCount = 0;
 	for (int i = 0; i < (int)this->params.count; i++) {
@@ -392,15 +365,10 @@ void CParticleSystem::CollectVisible() {
 
 
 
-// The small members ///////////////////////////////////////////////////////////
-
 // Address: 0x0005F6B0
 // Status: matching
-// Gives the system its number and allocates the arrays of its particles,
-// zeroed; which arrays there are depends on the way the quads are drawn
-// (kind 0 and 1 also make the CMGameGL buffer at 0x48).
-// The store of s_systemsSize is scheduled after the member store because the
-// total is a file-scope static (it cannot alias this->handle).
+// Gives the system its number and makes the arrays of its particles, zeroed; kind says
+// which arrays the drawing needs.
 void CParticleSystem::Allocate() {
 	s_systemsSize += this->memorySize;
 	int id = g_systemCounter;
@@ -448,14 +416,8 @@ void CParticleSystem::Allocate() {
 
 // Address: 0x0005F970
 // Status: matching
-// The unsigned conversion of startDelayRange is written twice in the expression: the
-// original converts it with `fild` straight from the member (a float local for
-// it spills the register instead). The two copies at the end are loops (spelled
-// out, the stores interleave with the next loads).
-// Takes the settings by value and keeps them (except the number of
-// particles, which stays), makes the direction a unit vector and draws the
-// randomized values: the lifetime from emitDuration (+- half of emitDurationRange)
-// and the start value from startDelay (+- half of startDelayRange).
+// Keeps the settings but for the number of particles, makes the direction a unit vector and draws
+// emitDuration and startDelay at random within their ranges.
 void CParticleSystem::SetParams(ParticleParams params) {
 	UINT count = this->params.count;
 	this->params = params;
@@ -488,9 +450,9 @@ void CParticleSystem::SetParams(ParticleParams params) {
 
 // Address: 0x0005FAF0
 // Status: matching
-// Sets the four vertices of quad `quad` for particle `index`: the corners
-// of the unit quad with the texture coordinates of the frame of the particle
-// (the frame advances with its age when it has a frame length).
+// Sets the corners of the quad `quad`, with the texture coordinates of the frame that the particle
+// `index` shows; the frame moves on with its age if it has a frame length. frameRows is used as the
+// number of frames, not of rows.
 void CParticleSystem::SetQuad(int quad, int index) {
 	Particle * particle = this->particles[index];
 	UINT frameLength = particle->frameLength;
@@ -539,8 +501,7 @@ void CParticleSystem::SetQuad(int quad, int index) {
 
 // Address: 0x0005FC40
 // Status: matching
-// The same for the six vertices (two triangles) of quad `quad` of the
-// kind 1 buffer; only the texture coordinates are set.
+// The same for the six vertices of a quad drawn as two triangles.
 void CParticleSystem::SetTriangleUVs(int quad, int index) {
 	Particle * particle = this->particles[index];
 	UINT frameLength = particle->frameLength;
@@ -591,8 +552,7 @@ void CParticleSystem::SetTriangleUVs(int quad, int index) {
 
 // Address: 0x0005FD70
 // Status: matching
-// Starts the system (state 2) unless it already has a state, then calls its
-// slot 1.
+// Marks a system that was made during an event (state 2), so that DrawListEvent draws it.
 void CParticleSystem::Exec0Event() {
 	if (this->state == 0) {
 		this->state = 2;
@@ -602,8 +562,7 @@ void CParticleSystem::Exec0Event() {
 
 // Address: 0x0005FD90
 // Status: matching
-// Calls slot 1 when the kind of the system (an entry of g_effectKinds) has the
-// flag 8.
+// Only the kinds with flag 8 go on in the freeze camera.
 void CParticleSystem::Exec0FreezeCam() {
 	if (g_effectKinds[this->effectKind].flags & 8) {
 		this->Exec0Default();
@@ -612,8 +571,7 @@ void CParticleSystem::Exec0FreezeCam() {
 
 // Address: 0x0005FDB0
 // Status: matching
-// Returns by value (hidden result pointer first). A vector perpendicular to (a, b, c) in the plane of two of its non-zero
-// components, normalized.
+// A unit vector at a right angle to v.
 D3DVECTOR CParticleSystem::Perpendicular(D3DVECTOR v) {
 	D3DVECTOR result;
 	result.x = 0.0f;
@@ -629,7 +587,7 @@ D3DVECTOR CParticleSystem::Perpendicular(D3DVECTOR v) {
 		result.z = v.x / v.z * -1.0f;
 	} else if (v.x != 0.0f) {
 		result.y = 1.0f;
-		result.x = v.y / v.x * (result.z * -1.0f); // result.z is still 0 here: a product with -0.0
+		result.x = v.y / v.x * (result.z * -1.0f);
 		result.z = 0.0f;
 	}
 	vNormalized(&result, &result);
@@ -638,9 +596,8 @@ D3DVECTOR CParticleSystem::Perpendicular(D3DVECTOR v) {
 
 // Address: 0x0005FE80
 // Status: matching
-// Sets the fade by the distance from the camera in the xz plane (the point
-// position through the matrix at 0x94): 0 outside fadeFar, 1 inside
-// fadeNear, and a fade between. Returns whether it is inside fadeFar, where it counts the draws.
+// Sets distanceFade by the distance from the camera, height left out: 1 up to fadeNear, down to 0 at fadeFar.
+// FALSE beyond fadeFar; else it counts the draw.
 int CParticleSystem::UpdateDistanceFade() {
 	float position[3];
 	PushMatrix();
@@ -681,8 +638,7 @@ void CParticleSystem::SetMeshLight() {
 
 // Address: 0x00060010
 // Status: matching
-// The six vertices of a quad drawn with its four corner offsets (scaled)
-// around a center: two triangles.
+// The two triangles of a quad: its four corners, scaled, around center.
 void CParticleSystem::MakeQuad(TriangleVertex * out, D3DVECTOR * center, D3DVECTOR * corners, float scale, float unused, DWORD colour) {
 	TriangleVertex * vertex = out;
 	vertex->x = scale * corners[2].x + center->x;
@@ -720,8 +676,7 @@ void CParticleSystem::MakeQuad(TriangleVertex * out, D3DVECTOR * center, D3DVECT
 
 // Address: 0x00060120
 // Status: matching
-// The same around a center with the half axes at +0x18 and +0x24 of the
-// second argument.
+// The same with the half diagonals axes[2] and axes[3].
 void CParticleSystem::MakeQuadFromAxes(TriangleVertex * out, D3DVECTOR * center, D3DVECTOR * axes, DWORD colour) {
 	TriangleVertex * vertex = out;
 	vertex->x = center->x + axes[2].x;
@@ -759,7 +714,7 @@ void CParticleSystem::MakeQuadFromAxes(TriangleVertex * out, D3DVECTOR * center,
 
 // Address: 0x00060200
 // Status: matching
-// Draws unless the system runs outside the event (state 1).
+// The systems that were there before the event (state 1) are not drawn in it.
 void CParticleSystem::DrawListEvent(unsigned phase) {
 	if (this->state != 1) {
 		this->DrawListDefault(phase);
@@ -768,9 +723,7 @@ void CParticleSystem::DrawListEvent(unsigned phase) {
 
 // Address: 0x00060220
 // Status: matching
-// Returns by value (the caller passes the address of the result first). A
-// quaternion (w, x, y, z) from an axis and an angle in degrees: the half
-// angle in 16-bit units, normalized.
+// The quaternion of a turn about axis by angle, in degrees.
 Quat CParticleSystem::AxisAngle(D3DVECTOR axis, float angle) {
 	Quat q;
 	float halfAngle = angle * 0.5f;
@@ -789,14 +742,9 @@ Quat CParticleSystem::AxisAngle(D3DVECTOR axis, float angle) {
 
 // Address: 0x00060300
 // Status: matching
-// Indexed entries in plain for loops: a walking float pointer turns the copy
-// into *out into integer moves, and do/while loops swap the counter and the
-// entry pointer between esi and edx.
-// Looks for a wall across the axis `axis` that the particle has met between
-// `previous` and `current`: with its low side (the wall lies in [current - radius,
-// previous - previousRadius], returns -1) or its high side ([previous +
-// previousRadius, current + radius], returns 1), and stores the
-// value in *out (relative to the center when localSpace is 1).
+// Looks for a wall across `axis` that the particle, a ball of the given radius, has met on its way from
+// previous to current. Returns -1 for a wall on its low side, 1 for one on its high side, 0 for none,
+// and the wall's place in *out.
 int CParticleSystem::FindWallHit(int axis, float current, float previous, float * out, float radius, float previousRadius) {
 	int i;
 	if (this->params.localSpace == 1) {
@@ -833,11 +781,7 @@ int CParticleSystem::FindWallHit(int axis, float current, float previous, float 
 
 // Address: 0x00060470
 // Status: matching
-// Every compare is written key first (`key > pivot`, not `pivot < key`), which
-// is what loads the key first; the outer loop ends with `if (high <= j + 1)
-// return;` (a do/while on low reverses the last compare).
-// Quicksort of the keys sortKeys (ascending, descending when descending is not
-// 0) with the particle numbers sortOrder following them.
+// Quicksort of sortKeys, falling when descending is set, with sortOrder moved along.
 void CParticleSystem::Sort(int descending, int low, int high) {
 	for (;;) {
 		float pivot = (this->sortKeys[low] + this->sortKeys[high]) * 0.5f;
@@ -887,11 +831,9 @@ void CParticleSystem::Sort(int descending, int low, int high) {
 }
 
 
-// The effects //////////////////////////////////////////////////////////////////
-
 // Address: 0x000605B0
 // Status: matching
-// Makes the COM object that all effects share (g_texIndex + 0x24) the first time.
+// The first manager makes the buffer of quads that all systems of kind 2 draw with (g_effectQuads).
 CEffectManager::CEffectManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int unused) : CActBase(lpParent, ActID, ActFlag) {
 	g_lpActMan->GetAction(eACTID_MISSION);
 	if (g_effectQuads == NULL) {
@@ -909,13 +851,11 @@ CEffectManager::~CEffectManager() {
 	}
 }
 
-// Slot 4: not in this object's code; folded into the identical body at
-// 0x000AECC0 (CActBase::callExec0Default)
 inline void CEffectManager::Exec0Event() {
 	this->Exec0Default();
 }
 
-// The system with the handle among the children, or NULL
+// The manager's child with this handle, or NULL
 static inline CParticleSystem * findSystem(CEffectManager * manager, int handle) {
 	for (CParticleSystem * system = (CParticleSystem *)manager->m_lpChild; system; system = (CParticleSystem *)system->m_lpSiblingNext) {
 		if (system->handle == handle) {
@@ -927,7 +867,7 @@ static inline CParticleSystem * findSystem(CEffectManager * manager, int handle)
 
 // Address: 0x000606C0
 // Status: matching
-// Sets the position of the system and of every system linked after it.
+// Sets the position of the system and of those linked after it.
 void CEffectManager::SetPosition(int handle, D3DVECTOR * position) {
 	do {
 		CParticleSystem * system = findSystem(this, handle);
@@ -947,7 +887,7 @@ void CEffectManager::SetPosition(int handle, D3DVECTOR * position) {
 
 // Address: 0x00060730
 // Status: matching
-// The same for the direction, which it normalizes first.
+// The same for the direction; the caller's vector is made a unit vector too.
 void CEffectManager::SetDirection(int handle, D3DVECTOR * direction) {
 	do {
 		CParticleSystem * system = findSystem(this, handle);
@@ -985,7 +925,7 @@ void CEffectManager::StopEmission(int handle) {
 
 // Address: 0x00060810
 // Status: matching
-// Deletes the system with the handle and, first, the system it is linked to.
+// Deletes the system and those linked after it.
 void CEffectManager::DeleteEffect(int handle) {
 	CParticleSystem * system = findSystem(this, handle);
 	if (system) {
@@ -1000,7 +940,7 @@ void CEffectManager::DeleteEffect(int handle) {
 
 // Address: 0x00060870
 // Status: matching
-// Deletes every system of the group (effectKind).
+// Deletes every system of the kind `group`.
 void CEffectManager::DeleteGroup(int group) {
 	CParticleSystem * system = (CParticleSystem *)m_lpChild;
 	while (system) {
@@ -1014,7 +954,6 @@ void CEffectManager::DeleteGroup(int group) {
 
 // Address: 0x000608B0
 // Status: matching
-// Deletes all systems.
 void CEffectManager::DeleteChildren() {
 	for (CParticleSystem * system = (CParticleSystem *)m_lpChild; system; system = (CParticleSystem *)system->m_lpSiblingNext) {
 		int handle = system->handle;
@@ -1050,7 +989,7 @@ void CEffectManager::SetEmissionStopped(int handle, int stopped) {
 
 // Address: 0x000609A0
 // Status: matching
-// Whether the effect is over: no system has the handle any more.
+// TRUE when no system has the handle any more.
 int CEffectManager::IsOver(int handle) {
 	int over;
 	if (findSystem(this, handle)) {
@@ -1081,17 +1020,14 @@ void CEffectManager::SetBlend(int handle, float factor) {
 
 // Address: 0x00060A40
 // Status: matching
-// One result and one return: returns from the cases move the result to ecx and
-// the count load ahead of the division.
-// The size of the system the settings make: the object, a part per particle
-// (0xB5 bytes), 12 bytes per entry of trailLength and the arrays of the way the
-// quads are drawn. The count of particles is capped like in the constructor.
+// The bytes a system with these settings takes.
 int CEffectManager::SystemSize(ParticleParams * settings) {
 	int n = (settings->trailLength + 1) * settings->life * settings->emitRate;
 	n = n / 60 + 1;
 	if ((int)settings->count < n) {
 		n = settings->count;
 	}
+	// a defect: the trail is counted once, not for each particle
 	int size = n * (sizeof(Particle *) + sizeof(Particle) + 2 * sizeof(D3DVECTOR) + 3 * sizeof(float) + sizeof(int) + sizeof(BYTE)) + sizeof(CParticleSystem) + settings->trailLength * sizeof(D3DVECTOR);
 	switch (settings->kind) {
 	case 0:
@@ -1109,7 +1045,7 @@ int CEffectManager::SystemSize(ParticleParams * settings) {
 
 // Address: 0x00060AC0
 // Status: matching
-// Waits for the effect file: finds the first of the six that is loaded.
+// Waits until one of the effect files 0 to 5 is loaded and keeps its number.
 void CEffectManager::Exec0Default() {
 	g_lpActMan->GetAction(eACTID_MISSION);
 	if (this->waitingForFile) {
@@ -1135,8 +1071,6 @@ void __cdecl SetEffectPosition(int handle, D3DVECTOR * position) {
 	}
 }
 
-// Slot 10 of CEffectManager: not in this object's code; folded into the
-// identical body at 0x000AECC0, as slot 4 is
 inline void CEffectManager::Exec0FreezeCam() {
 	this->Exec0Default();
 }
@@ -1170,11 +1104,7 @@ void __cdecl EndEffect(int handle) {
 
 // Address: 0x00060BD0
 // Status: matching
-// The original passes the vector in eax: the compiler gives a static function
-// that convention only when it sees the callers (DrawMeshes) in the same unit.
-// The yaw of a direction in 16-bit angle units: the angle to (0, 0, -1) of its
-// horizontal part, from the other side when x is positive. The vector copy
-// is a block copy declared after the forward vector.
+// The heading of a direction as a 16-bit angle, 0 toward -z.
 static int DirectionYaw(D3DVECTOR * direction) {
 	D3DVECTOR forward;
 	forward.x = 0.0f;
@@ -1215,9 +1145,9 @@ void __cdecl EndAllEffects() {
 
 // Address: 0x00062030
 // Status: matching
-// Makes a system of a kind (g_effectKinds) as a child of parent, or of this without one, and the systems the
-// settings link to (next), each numbered in the linkedHandle of the one before. Returns its handle, or -1
-// when effect 6 is not allowed or the systems would take more than 0x200000 bytes. Kind 7 is made as 9.
+// Makes a system as a child of parent, or of this when there is none, and the systems that its settings link
+// to; each holds the number of the next in linkedHandle. Returns its handle, -1 when the systems would take
+// more than 2 MB or kind 6 is not allowed. Kind 7 counts as 9.
 int CEffectManager::MakeSystem(int kind, CActBase * parent, ParticleParams * settings, ParticleParams * endSettings, D3DVECTOR * position, D3DVECTOR * direction) {
 	if (kind == eEFFECT_BOOST) {
 		if ((getMissionFlags5Inverted() & 0x80) == 0) {
@@ -1275,7 +1205,7 @@ int CEffectManager::MakeSystem(int kind, CActBase * parent, ParticleParams * set
 
 // Address: 0x00062230
 // Status: matching
-// The same for the kind 0x84 and without a parent, an end or a size check.
+// Makes the systems of an event's effect, all as children of this and with the entry 0x84 of g_effectKinds.
 int CEffectManager::MakeEventSystem(ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * direction) {
 	int size = SystemSize(settings);
 	CParticleSystem * system = new CParticleSystem(this, eACTID_NOTINDEXED, eACTFLAG_SORTED3, settings, NULL, size);
@@ -1307,8 +1237,7 @@ int CEffectManager::MakeEventSystem(ParticleParams * settings, D3DVECTOR * posit
 
 // Address: 0x00062360
 // Status: matching
-// Makes the effect of the kind 0x84 for an event (the action 0xE8 is found first);
-// returns the number of its system, 0 when there is no action.
+// Makes the effect of an event and returns its handle, 0 when there is no manager.
 int __cdecl MakeEventEffect(ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * direction) {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (!effects) {
@@ -1319,8 +1248,6 @@ int __cdecl MakeEventEffect(ParticleParams * settings, D3DVECTOR * position, D3D
 
 // Address: 0x00062390
 // Status: matching
-// Frees the particles, their arrays and the buffer, and takes the size of the
-// system off the total (s_systemsSize).
 CParticleSystem::~CParticleSystem() {
 	for (int i = 0; i < (int)this->params.count; i++) {
 		Particle * particle = this->particles[i];
@@ -1372,10 +1299,9 @@ CParticleSystem::~CParticleSystem() {
 
 // Address: 0x00062520
 // Status: matching
-// Makes a particle in the first free slot and returns its index, -1 when all are taken. Its direction is that
-// of the settings, turned by directionTurn and spread at random or by the distance from the middle; with
-// radialSpawn it goes straight out. Size, speed, life, trail and the rest are the value of the settings plus
-// or minus half its range.
+// Makes a particle in the first free slot and returns its index, -1 when there is none. It flies along the
+// settings' direction, turned by directionTurn and spread at random or by its distance from the middle; with
+// radialSpawn straight away from the middle. Speed, size, life and the rest vary by half their range either way.
 int CParticleSystem::EmitParticle() {
 	int index = 0;
 	D3DVECTOR origin;
@@ -1533,14 +1459,14 @@ int CParticleSystem::EmitParticle() {
 		}
 	}
 	for (int i = 0; i < 3; i++) {
-		if (this->params.spinRange) {
+		if (this->params.spinRange) {   // always true, an array
 			this->particles[index]->spin[i] = g_fRng.get() * this->params.spinRange[i] + this->params.spin[i] - this->params.spinRange[i] * 0.5f;
 		} else {
 			this->particles[index]->spin[i] = this->params.spin[i];
 		}
 	}
 	for (int i = 0; i < 3; i++) {
-		if (this->params.spinAccelRange) {
+		if (this->params.spinAccelRange) {   // always true, an array
 			this->particles[index]->spinAccel[i] = g_fRng.get() * this->params.spinAccelRange[i] + this->params.spinAccel[i] - this->params.spinAccelRange[i] * 0.5f;
 		} else {
 			this->particles[index]->spinAccel[i] = this->params.spinAccel[i];
@@ -1556,10 +1482,9 @@ int CParticleSystem::EmitParticle() {
 
 // Address: 0x00062F50
 // Status: matching
-// One frame of the system, once the effect files are loaded: turns the emitter, moves each particle
-// (acceleration, gravity, wind, bounces off the walls FindWallHit finds) and frees those that have reached
-// their life, then makes new ones, emitRate a second. The system deletes itself when its time is over and the
-// last particle is gone. While it is not drawn it only calls AgeParticles.
+// One frame of the system: turns it, moves the particles (acceleration, gravity, wind, walls), frees those at
+// the end of their life and makes new ones, emitRate a second. The system deletes itself when it emits no more
+// and the last particle is gone, if its kind has flag 4. While it is not drawn it only calls AgeParticles.
 void CParticleSystem::Exec0Default() {
 	if (!FileCheck(eFILETYPE_EFFECT, ((CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER))->effectFile)) {
 		return;
@@ -1660,7 +1585,7 @@ void CParticleSystem::Exec0Default() {
 		}
 		float value = ((this->params.kind == 0 ? this->params.sizes[0] : ParticleSize(i, 0)) * 0.5f) * this->params.sizeScale;
 		p->radius = value;
-		// the brackets here and in x, and none in z, keep the original's order of adding
+		// the brackets here and in x, and none in z, keep the order of adding
 		p->position.y = (this->windFactors[i] * this->params.wind[1] + p->velocity.y) + p->position.y;
 		p->position.x = (this->windFactors[i] * this->params.wind[0] + p->velocity.x) + p->position.x;
 		p->position.z = this->windFactors[i] * this->params.wind[2] + p->velocity.z + p->position.z;
@@ -1735,6 +1660,7 @@ void CParticleSystem::Exec0Default() {
 			for (; count > 0; count--) {
 				EmitParticle();
 			}
+			// a defect: 60 / perSecond is a whole number, so 31 to 59 a second make 60
 		} else if (this->emitElapsed % (60 / perSecond) == 0) {
 			EmitParticle();
 		}
@@ -1755,9 +1681,8 @@ void CParticleSystem::Exec0Default() {
 
 // Address: 0x00063760
 // Status: matching
-// Draws a system of kind 0, a point sprite for each particle in the sorted order, and for a trail the points
-// behind it with fading alpha. With targetBlend a particle is drawn on its way to its place in
-// targetPositions.
+// Kind 0: a point sprite per particle, and for a trail more of them behind it with falling alpha. With
+// targetBlend a particle is drawn part of the way to its place in targetPositions.
 void CParticleSystem::DrawPointSprites() {
 	D3DVECTOR * other = this->targetPositions;
 	float * data = NULL;
@@ -1804,13 +1729,13 @@ void CParticleSystem::DrawPointSprites() {
 							t++;
 						} while (t < p->trailLength);
 					}
-					// stops when the points are used up, but also at a particle whose random trail is shorter
-					// than the setting
+					// a defect: meant for a full buffer, but a trail shorter than the setting
+					// (trailLengthRange) ends the drawing too
 					if (t < this->params.trailLength) {
 						break;
 					}
 				} else {
-					if (0 < p->trailLength) {   // this way round, as in the original: the trail below is addressed by it
+					if (0 < p->trailLength) {   // 0 < length: as length > 0 it compiles differently
 						do {
 							int slot = t + p->trailNext >= p->trailLength ? p->trailNext - p->trailLength + t : t + p->trailNext;
 							this->points[n].position.x = p->trail[slot].x;
@@ -1849,8 +1774,7 @@ void CParticleSystem::DrawPointSprites() {
 	}
 }
 
-// One vertex of the trail of a particle of kind 2 (the arguments are
-// evaluated last to first, as in the original).
+// One point of the trail of a particle of kind 2.
 static inline void setTrailVertex(CParticleSystem * system, int n, D3DVECTOR * point, float width, float height, int angle, DWORD colour) {
 	system->quadVertices[n].position.x = point->x;
 	system->quadVertices[n].position.y = point->y;
@@ -1864,11 +1788,7 @@ static inline void setTrailVertex(CParticleSystem * system, int n, D3DVECTOR * p
 
 // Address: 0x00063BA0
 // Status: matching
-// Both trail branches share the colour temporary. Keeping it outside the
-// branches lets the compiler reuse its integer-conversion stack slot; a
-// separate temporary in each loop allocates different slots.
-// Draws a system of kind 2 (one quad of four vertices per particle and per
-// point of its trail, turned by the angle of the system through a quaternion).
+// Kind 2: a quad per particle and per point of its trail, turned by the angle of the particle.
 void CParticleSystem::DrawQuads() {
 	D3DVECTOR * other = this->targetPositions;
 	D3DVECTOR point;
@@ -1972,14 +1892,8 @@ void CParticleSystem::DrawQuads() {
 
 // Address: 0x00064170
 // Status: matching
-// The frame: `size` has three floats (one per axis of ParticleSize) though
-// two are filled; one `point` serves both trail loops; the trail counter is
-// set to 0 in each branch; the first trail loop multiplies by `j + 1` (VC7's
-// own counter); the buffer is reread from vertexBuffer for each call.
-// Draws a system of kind 1 (two triangles per particle and per point of its
-// trail, in the plane facing the camera): the camera's inverse turns the
-// corner offsets of the unit quad; a particle with an angle (angles[2]) turns them
-// by it again. The corners are kept away from zero (0.001) first.
+// Kind 1: two triangles per particle and per point of its trail, facing the camera, turned by the angle of
+// the particle if it has one. No system has this kind: the constructor makes it kind 2.
 void CParticleSystem::DrawTriangles() {
 	float inverse[16];
 	Quat q;
@@ -2041,7 +1955,7 @@ void CParticleSystem::DrawTriangles() {
 			Particle * p = this->particles[index];
 			DWORD colour = ParticleColour(index);
 			DWORD alpha = colour >> 24;
-			float size[3]; // the three axes of ParticleSize, two used
+			float size[3]; // one per axis, two are used
 			i = 0;
 			do {
 				size[i] = ParticleSize(index, i);
@@ -2140,23 +2054,18 @@ void CParticleSystem::DrawTriangles() {
 	}
 }
 
-// The vector CreateEffectTurned turns the direction of an effect into: object-private
-// scratch, like s_systemsSize
+// The direction that CreateEffectTurned has turned
 // Address: 0x00251DC8
 static D3DVECTOR s_effectDirection = {0};
 
-// The last answer of IsOver, whether an effect is over.
+// The last answer of IsOver
 // Address: 0x00251DD4
 int g_effectOver = 0;
 
 // Address: 0x000649D0
 // Status: matching
-// Draws a system of kind 3 (a mesh per particle and per point of its trail):
-// the mesh object at mesh is drawn with the particle's position, facing
-// (for params.facing == 2 the yaw and pitch of its direction), spin and size,
-// its alpha in the mesh's alpha. Original defect: the counter of the trail
-// is also the counter of the size loop, which leaves it at 3, so the trail
-// advances by 4 and a short trail ends the drawing.
+// Kind 3: the model of the settings per particle, with the particle's place, angles, size and alpha, and more
+// of them for a trail. facing 1 turns it to the camera, 2 along the particle's direction.
 void CParticleSystem::DrawMeshes() {
 	D3DVECTOR flat;
 	g_lpActMan->GetAction(eACTID_FILEMANAGER);
@@ -2260,6 +2169,9 @@ void CParticleSystem::DrawMeshes() {
 						angles[1] = (int)(p->angles[1] * 182.04445f);
 						angles[2] = (int)(p->angles[2] * 182.04445f);
 						RotateCoord(angles, 0);
+						// a defect: this is the counter of the trail too, 4 afterwards. A trail of more
+						// than 4 draws its fifth copy over and over until params.count is reached, and the
+						// other particles are not drawn.
 						i = 0;
 						do {
 							size[i] = ParticleSize(index, i);
@@ -2289,19 +2201,14 @@ void CParticleSystem::DrawMeshes() {
 
 // Address: 0x00064E30
 // Status: matching
-// Draws the system. A system that waits (startDelay) counts that down instead.
-// The matrices of the camera (cameraMatrix) and its inverse without the position
-// (inverseRotation) are taken first; the phases 2, 7 and 12 hide the system (it is
-// not drawn, and SetMeshLight sets the light of its mesh); a system that is culled by a sphere
-// (culledBySphere) is not drawn when the sphere is outside the view. The draw then
-// sets alpha blending, no fog, the blend factors of the system
-// (g_blendFactors) and the position, angles and orientation, and calls the draw
-// of the kind (params.kind).
+// Draws the system by its kind, blended and without fog. The depth phases only light the model of kind 3. A
+// system with culledBySphere is not drawn when its sphere is out of view.
 void CParticleSystem::DrawListDefault(unsigned phase) {
 	D3DVECTOR4 sphere;
 	Quat q;
 	int angles[4];
 	if (this->startDelay > 0) {
+		// counted in the depth phase and in the draw phase, so the wait is half as long as the setting says
 		this->startDelay--;
 		return;
 	}
@@ -2406,9 +2313,9 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 
 // Address: 0x000651E0
 // Status: matching
-// Makes the effect of a kind (an entry of g_effectKinds) with the systems it links to, as a child of the
-// manager, and returns its handle. -1 for a kind without settings, for effect 6 when it is not allowed, or
-// when the systems would take more than 0x200000 bytes. Kind 7 is made as 9.
+// Makes the effect of a kind (an entry of g_effectKinds) and returns its handle, -1 when the kind has
+// no settings, kind 6 is not allowed or the systems would take more than 2 MB. Kind 7 is made with its
+// own settings but counts as 9.
 int CEffectManager::CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * direction) {
 	ParticleParams * settings = g_effectKinds[kind].settings;
 	ParticleParams * endSettings = g_effectKinds[kind].endSettings;
@@ -2463,9 +2370,7 @@ int CEffectManager::CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * dir
 
 // Address: 0x000653D0
 // Status: matching
-// The same for a system that has the action number id as its parent (found
-// by CActMan::GetAction) and madeOnAction set (memset zeros and two calls for
-// the linked settings as there).
+// The same for a system that is the action `id` itself; the systems linked to it become its children.
 int CEffectManager::CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3DVECTOR * direction) {
 	ParticleParams * settings = g_effectKinds[kind].settings;
 	ParticleParams * endSettings = g_effectKinds[kind].endSettings;
@@ -2518,8 +2423,7 @@ int CEffectManager::CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3
 
 // Address: 0x000655D0
 // Status: matching
-// Makes the effect of a kind with its direction (the one of the settings) turned
-// by the angles; -1 when the kind has no settings.
+// The same with the direction of the settings turned by the angles.
 int CEffectManager::CreateEffectTurned(eACTID id, int kind, D3DVECTOR * position, int * angles) {
 	if (g_effectKinds[kind].settings == NULL) {
 		return -1;
@@ -2534,8 +2438,7 @@ int CEffectManager::CreateEffectTurned(eACTID id, int kind, D3DVECTOR * position
 
 // Address: 0x00065640
 // Status: matching
-// Makes an effect of a kind without a parent action (the action 0xE8 is
-// found first).
+// Makes an effect that is no numbered action, its direction turned by the angles.
 int __cdecl MakeEffect(int kind, D3DVECTOR * position, int * angles) {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (!effects) {
@@ -2546,7 +2449,7 @@ int __cdecl MakeEffect(int kind, D3DVECTOR * position, int * angles) {
 
 // Address: 0x00065670
 // Status: matching
-// The same with the parent action given.
+// The same for an effect that is the action `id`.
 int __cdecl MakeEffectOn(eACTID id, int kind, D3DVECTOR * position, int * angles) {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (!effects) {
@@ -2555,7 +2458,6 @@ int __cdecl MakeEffectOn(eACTID id, int kind, D3DVECTOR * position, int * angles
 	return effects->CreateEffectTurned(id, kind, position, angles);
 }
 
-// start * (1 - t) + end * t
 static inline float blend(float t, float start, float end) {
 	return (1.0f - t) * start + t * end;
 }
@@ -2563,14 +2465,13 @@ static inline int blendInt(float t, int start, int end) {
 	return (int)(start * (1.0f - t) + end * t);
 }
 
-// The angle in 16-bit units of t (0 to 1) of so many degrees
+// t (0 to 1) of `range` degrees as a 16-bit angle
 static inline int angleOf(float t, float range) {
 	float degrees = t * range;
 	return (int)(degrees * 182.04445f);
 }
 
-// Frees a particle with its trail. Exec0Default writes the same out in place, where
-// VC7 would keep a call to this.
+// Frees a particle and its trail. Exec0Default has the same written out, as the original does.
 static inline void freeParticle(Particle * particle) {
 	if (particle->trail) {
 		delete particle->trail;
@@ -2598,7 +2499,7 @@ const QuadCorner g_unitQuad[4] = {
 	{ 0.5f, -0.5f, 0.0f, 1.0f, 1.0f }
 };
 
-// A place of an effect, in lists that end with -1; no code reads them
+// The place of an effect, in lists that end with -1; no code reads them
 struct UnusedEffectPlacement {
 	int   kind;
 	float unused_0x04[3];

@@ -1,15 +1,6 @@
 /* JSRF Decompilation: JSRF/Event/Event.cpp
-Object 0x00024240-0x000243EF: Event (vtable 0x001C4CD0, id of the event
-action; every slot is the base one) and the four wrappers of Win32 calls that
-follow its destructor (ReadFile, FlushFileBuffers and CloseHandle, VirtualAlloc,
-VirtualFree), which the file and save code call.
-
-Evidence. In this order the compiled unit has the original layout (constructor,
-destructor, wrappers, then the generated scalar deleting destructor at
-0x000243D0) and the constructor, which makes CEventCamera (CEventCamera) and
-CEventPlayer (EventPlayerTypes), is not deferred. The wrappers have no EH block
-of their own and are called from elsewhere; they are put in this object
-because the scalar deleting destructor at 0x000243D0 comes after them.
+Event, the action that plays a cut scene, and four short functions for files and memory that the readers and
+the save code call.
 */
 
 #include "CEventCamera.hpp"
@@ -35,8 +26,7 @@ Event::~Event() {
 
 // Address: 0x000243D0
 // Status: matching
-// Event::`scalar_deleting_destructor', generated with the vtable of the
-// constructor.
+// Event::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00024340
 // Status: matching

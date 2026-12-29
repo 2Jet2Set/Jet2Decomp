@@ -284,7 +284,6 @@ void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 	}
 }
 
-// Inline: folded into 0x000B3DE0
 inline void CPlacedRobo::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

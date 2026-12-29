@@ -1021,7 +1021,6 @@ void CSquadEnemy::BounceBackward() {
 	}
 }
 
-// Inline: folded into 0x000B3DE0
 inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

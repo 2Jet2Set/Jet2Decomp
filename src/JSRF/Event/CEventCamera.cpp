@@ -1,11 +1,7 @@
 /* JSRF Decompilation: JSRF/Event/CEventCamera.cpp
-Object 0x000239D0-0x0002423F: CEventCamera (vtable 0x001C4C88, id 0x1DDC), the
-camera and screen fade of an event: the setters CEventPlayer calls on it, the
-update (slot 4) and draw (slot 6) of the event states, and the constructor.
+CEventCamera, the camera of an event and its screen fade.
 
-The constructor is defined first: VC7 emits the first function that stores
-the vtable after the rest of the object (with the scalar deleting destructor
-0x00024220), the destructor stays first. Slot 5 (Exec1Event) calls slot 4.
+The constructor comes first in the file but is compiled last: it needs the vtable.
 */
 
 #include "CEventCamera.hpp"
@@ -95,8 +91,7 @@ void CEventCamera::StartColourFade(UINT targetColour, float step) {
 	this->speed = step;
 }
 
-// Clamps the four channels to 0..1 and packs them as A8R8G8B8: the same code as PlayerCamera::PackColour,
-// into which the linker folds it.
+// Limits the four channels to 0 to 1 and packs them as A8R8G8B8.
 DWORD CEventCamera::PackColour(float * colour) {
 	for (UINT i = 0; i < 4; i++) {
 		colour[i] = fmin(colour[i], 1.0f);
@@ -152,6 +147,7 @@ void CEventCamera::Exec0Event() {
 // Address: 0x00023F10
 // Status: matching
 void CEventCamera::Exec1Event() {
+	// the camera takes over what CEventPlayer has set in this frame; the fade makes a second step with it
 	this->Exec0Event();
 }
 
@@ -214,8 +210,7 @@ void CEventCamera::DrawListEvent(unsigned phase) {
 
 // Address: 0x00024220
 // Status: matching
-// CEventCamera::`scalar_deleting_destructor', generated with the vtable of
-// the constructor.
+// CEventCamera::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x001EBF20
 D3DRECT g_viewports[12] = {

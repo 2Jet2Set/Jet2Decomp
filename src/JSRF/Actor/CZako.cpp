@@ -113,7 +113,6 @@ static ColliderSpherePart g_zakoBodyParts[2] = {
 // Address: 0x0021B610
 static ColliderSphere g_zakoBody = { g_zakoBodyParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
 
-// Inline: folded into 0x000B3DE0 (slot 15, inherited; the vtable needs a copy)
 inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

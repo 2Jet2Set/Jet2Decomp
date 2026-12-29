@@ -1,12 +1,6 @@
 /* JSRF Decompilation: JSRF/Event/EventPlayerTypes.hpp
-Declarations for the CEventPlayer object (vtable 0x001C4BA8, id 0x1DDD,
-0x0001DEF0-0x000239C9; it ends before ~CEventCamera of CEventCamera): the
-teleporter manager's member list, CCopSpawnView, the event's actors and the
-event itself (EventPlayerTypes.cpp, one translation unit).
-
-CEventPlayer plays an event: its data record (the event file, FileGet type 9)
-holds the actors (entities) with their keyframes; the loader allocates what
-each actor needs and the update steps them.
+CEventPlayer and the actors of an event. The event's file (EventData.hpp) holds a record for each actor with
+its course in key frames. Also here: CCopSpawnView and the teleporters.
 */
 
 #ifndef EVENTPLAYERTYPES_HPP
@@ -26,89 +20,87 @@ each actor needs and the update steps them.
 
 #include "EventData.hpp"
 
-// Three look values of an actor (copied as a block)
+// How an actor looks: which eyes, mouth and arms or head it shows
 struct EventLook {
 	int value[3];
 };
 
-// An actor of the event (0xA8 bytes)
 struct EventEntity {
 	DWORD                   unused_0x00;
-	DWORD                   unused_0x04;   // -1 when made
+	DWORD                   unused_0x04;
 	EventEntityRecord * record;      // 0x08
-	struct CPlayerStandIn *   player;   // the player of the actor (its look)
+	struct CPlayerStandIn *   player;   // for a player's model
 	D3DVECTOR               direction;   // 0x10
 	D3DVECTOR               position;    // 0x1C
-	D3DVECTOR               prevPosition; // 0x28, the position of the last frame
-	DWORD                   pathValue;    // value of the path point (SampleActor)
-	int                     pathId;    // index in EventData::pathTilts
+	D3DVECTOR               prevPosition; // 0x28, in the last frame
+	DWORD                   pathValue;    // of the path where it is; what a player's model does
+	int                     pathId;
 	int                     turn;
 	int                     roll;
 	int                     pitch;
 	int                     heading;
-	int *                   effectHandles;    // allocated by the loader
-	int *                   soundHandles;    // allocated by the loader
-	int                     motion;      // index of the motion, -1 none
-	int                     secondMotion;      // index of the second motion, -1 none
+	int *                   effectHandles;    // one for each entry of record->effects
+	int *                   soundHandles;    // one for each entry of record->cues
+	int                     motion;      // index in EventData::motions, -1 none
+	int                     secondMotion;      // a second one that plays at the same time, -1 none
 	float                   motionFrame;
-	float                   secondMotionFrame;      // frame of the second motion
-	float                   effectFrame;    // a random value up to 15, set when made
-	UINT                    mover;       // 0x68, index in g_loadMovers and g_updateMovers
-	float                   blend;       // 0x6C, weight of the second of two motions that play together
-	Motion *                blendedPose;    // made by NewAnimation from the first motion
-	struct CClothGrid * firstGrid;         // made by MakeClothGrids
+	float                   secondMotionFrame;
+	float                   effectFrame;    // of the light or glow that belongs to it, starts at random
+	UINT                    mover;       // 0x68, row of g_loadMovers, g_updateMovers and g_drawMovers
+	float                   blend;       // 0x6C, weight of the second motion
+	Motion *                blendedPose;
+	struct CClothGrid * firstGrid;         // its two pieces of cloth
 	struct CClothGrid * secondGrid;
-	int                     blinkFrames;    // a countdown
-	int                     drawPhase;    // 8 when made
-	int                     modelState;    // -1 when made
-	int                     stateFrames;    // a countdown of StepModelState
-	DWORD                   characterId;    // file id of the actor (-1 none)
-	EventLook           look;        // 0x90, the look values of the player (eyes, mouth, head)
-	int                     voiceHold;          // -1 when made
-	int                     voiceLine;    // -1 when made
-	float                   speed;    // distance of the actor to its last position (StepPlayerActor)
+	int                     blinkFrames;    // left of a blink
+	int                     drawPhase;    // eDRAWPHASE_SORTED2, or eDRAWPHASE_SORTED3 for lights
+	int                     modelState;    // what a player's model does (StepModelState), -1 at first
+	int                     stateFrames;    // left in the modelState
+	DWORD                   characterId;    // -1 none
+	EventLook           look;        // 0x90
+	int                     voiceHold;          // always -1
+	int                     voiceLine;    // index in the record's voices, -1 none
+	float                   speed;    // 0, or 100 when it has moved in this frame
 
-	// made with operator new(0xA8) for each record of the event
 	EventEntity(EventEntityRecord * record);
 };
 
-// g_partSources, by EventData::partSource: where the parts of the kind come from (0x10 bytes)
+// Where the parts of a kind of actor come from (EventData::partSource)
 struct EventPartSource {
 	eFILETYPE type;
-	int       count;     // how many parts
+	int       count;     // number of parts
 	UINT      id;
-	int       shadowPart; // the shadow model (-1 none), which has no outline
+	int       shadowPart; // the one that is its shadow model, -1 none
 };
 extern EventPartSource g_partSources[];
 
-// Plays an event: its actors, camera, texts and sounds (id 0x1DDD, vtable 0x001C4BA8, 0x108 bytes)
+// Plays an event (vtable 0x001C4BA8)
 struct CEventPlayer : CActBase {
 	DWORD            unused_0x44;
-	float            matrix[16];   // 0x48, stored by the draw
-	int              state;        // 0x88, 0 loading, 1 waiting for the sound, 2 playing
+	float            matrix[16];   // 0x48, the view of the camera
+	int              state;        // 0x88, 0 waits for the file, 1 waits for the first voice, 2 plays
 	UINT             eventId;      // 0x8C
 	UINT             index;        // 0x90, row of eventId in g_eventMappings
-	int              frame;        // 0x94, the frame of the event
+	int              frame;        // 0x94, of the event
 	int              frameHold;
 	BYTE             pad_0x9C[0xB0 - 0x9C];
-	int              textBox;      // 0xB0, window of the subtitle box (g_subtitleBoxes, 5 for the second box)
-	int              page;         // 0xB4, page of the line showing
-	int              voiceSlot;             // the voice stream that starts next (PlayVoiceStreams)
+	int              textBox;      // 0xB0, window that shows the subtitle
+	int              page;         // 0xB4, page of the line
+	int              voiceSlot;             // the stream of the next voice, 0 or 1
 	
-	float *          depths;       // 0xBC, depth of each visible actor
-	int *            order;        // 0xC0, the actors by depth
+	float *          depths;       // 0xBC, distance of each actor from the camera
+	int *            order;        // 0xC0, the actors in the order of depths
 	int              visibleCount; // 0xC4
-	int              regionHandle;     // handle of the camera region (CStageRegions::FindRegion)
-	float            lastStageFrames[4]; // 0xCC, frames of the four animations of enemy file 0x14 (StepClothGrids)
+	int              regionHandle;     // the region that the camera is in
+	float            lastStageFrames[4]; // 0xCC, for the four models of the last stage
 	EventData *  data;         // 0xDC
 	EventEntity ** entities;   // 0xE0
-	D3DVECTOR        sceneTarget;    // 0xE4, set by SampleScene from the scene animation
+	D3DVECTOR        sceneTarget;    // 0xE4, what a scene gives for the camera
 	DWORD            sceneRoll;
 	DWORD            sceneFov;
-	DWORD            sceneFlags;     // flags of the scene segment
-	int              pageCountdown; // 0xFC, frames left on the page showing
-	int              lineWait;     // 0x100, frames to wait before the next line
-	int              line;         // 0x104, index of the line showing (-1 before the first)
+	DWORD            sceneFlags;     // 1 it gives the field of view, 2 the place, 4 the roll, 8 the target
+	int              pageCountdown; // 0xFC, frames left for the page
+	int              lineWait;     // 0x100, frames until the next line
+	int              line;         // 0x104, of the subtitles, -1 before the first
 
 	CEventPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int eventId);
 	virtual ~CEventPlayer();
@@ -175,18 +167,16 @@ struct CEventPlayer : CActBase {
 
 	virtual void Exec0Event();
 	virtual void DrawListEvent(unsigned phase);
-	void Nop1Arg(UINT entity) { }   // what the mover tables hold for a mover with nothing to do
+	void Nop1Arg(UINT entity) { }
 };
 
-// Method pointers by actor mover: the loader calls g_loadMovers, the update g_updateMovers
+// What an actor needs when it is loaded, in each frame and to be drawn, by its mover
 extern void (CEventPlayer::*g_loadMovers[])(UINT entity);
 extern void (CEventPlayer::*g_updateMovers[])(UINT entity);
 extern void (CEventPlayer::*g_drawMovers[])(int entity, int phase, Motion * animation, float frame);
 
-// The table of the events
 #include "EventMapping.hpp"
 
-// Calls on other objects and globals
 void StopVoiceLines();
 void ResumeVoiceStream(int slot);
 void PrepareVoiceStream(int slot, int id);
@@ -197,7 +187,6 @@ int  GetWindowState(int kind);
 void __cdecl SetBarsTarget(int target);
 void __cdecl SetBarsFrames(float frames);
 
-// 0x1EBAD0 and 0x1EBAE0: the full screen, in .data
 extern D3DRECT g_fullScreenViewport;
 extern D3DRECT g_eventFullScreenRect;
 
@@ -209,8 +198,7 @@ void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 
-// A teleporter of g_TeleporterManager (0x8C bytes): two planes and the run
-// behind them; the members that cross a plane take the run
+// A teleporter (0x8C bytes): two planes, and the way that one who crosses a plane is moved along
 struct Teleporter {
 	TrianglePlane     a;            // 0x00
 	TrianglePlane     b;            // 0x30
@@ -221,21 +209,19 @@ struct Teleporter {
 	Teleporter *  next;         // 0x88
 };
 #include "../Actor/TeleporterMember.hpp"
-// The cloth of an actor
 #include "../Core/CClothGrid.hpp"
 
 #include "../Mission/CModel.hpp"
 
-// The player of an actor
 #include "../Player/CPlayerStandIn.hpp"
 
-// Look indices of the player to the values its model takes (4 each), in .data
+// The parts of a player's file for the look values 0 to 3
 extern int g_lookParts[3][4];
 
 BOOL StopSound(int handle);
-// Style of a subtitle line to the text box it uses (.rdata)
+// The window of a subtitle by its style
 extern const int g_subtitleBoxes[];
-// The subtitle texts by language (0x2D each), in .data
+// The names of the speakers by language and character
 extern char * g_talkSpeakerNames[6][45];
 void TurnPage(int kind);
 void ShowTextMessage(int kind, int iconCharacter, UINT charDelay, char * str, int canSkip);
@@ -245,13 +231,12 @@ void __cdecl SetEffectPosition(int handle, D3DVECTOR * position);
 void __cdecl SetEffectDirection(int handle, D3DVECTOR * direction);
 BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 
-// Two points of the stage, read as three floats
 extern D3DVECTOR g_clothSphereOffset2;
 extern D3DVECTOR g_clothSphereOffset1;
 extern float g_lastStagePosition[3];
 #include "../Effect/LightStack.hpp"
 
-// Mission data of a cop spawn (read by offset)
+// Where the police arrive, as the mission has it
 struct CopSpawnData {
 	D3DVECTOR cameraPos1;   // 0x00
 	DWORD     unused_0x0C;
@@ -261,24 +246,23 @@ struct CopSpawnData {
 	BYTE      unused_0x2C[0x40 - 0x2C];
 };
 
-// The camera view shown when cops spawn (id 0x1DDF, vtable 0x001C45C8, 0xD8
-// bytes): the same camera as CGraffitiSoulSpawnView (GraffitiSoulViews).
+// The view of the place where the police arrive (vtable 0x001C45C8, 0xD8 bytes): the camera flies from
+// cameraPos1 to cameraPos2 and stays there for a moment.
 struct CCopSpawnView : CDrawBase {
-	D3DVECTOR position;     // 0x98, the camera target
+	D3DVECTOR position;     // 0x98, what it looks at
 	D3DVECTOR cameraPos1;   // 0xA4
 	D3DVECTOR cameraPos2;   // 0xB0
-	int       rollStart;    // 0xBC, 0x9BE, the roll the camera starts with
-	int       rollEnd;      // 0xC0, -0xC83, the roll it ends with
-	int       fieldOfView;  // 0xC4, 0x471C, the projection angle
-	float     progress;     // 0xC8, 0..1 of the camera move
-	float     progressStep; // 0xCC, per frame (1/90)
-	unsigned  stage;        // 0xD0, 0 moving, 1 holding
-	unsigned  framesLeft;   // 0xD4, in the stage (90, then 30)
+	int       rollStart;    // 0xBC
+	int       rollEnd;      // 0xC0
+	int       fieldOfView;  // 0xC4
+	float     progress;     // 0xC8, 0 to 1
+	float     progressStep; // 0xCC, a frame
+	unsigned  stage;        // 0xD0, 0 flies, 1 stays
+	unsigned  framesLeft;   // 0xD4, of the stage
 
 	CCopSpawnView(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CopSpawnData * mssnData);
 	virtual ~CCopSpawnView();
 
-	// The same as CGraffitiSoulSpawnView::PlaceCamera
 	void PlaceCamera();
 
 	virtual void Exec0FreezeCam();
@@ -288,7 +272,7 @@ struct CCopSpawnView : CDrawBase {
 
 int createCopSpawnView(CActBase * mssn, CopSpawnData * mssnData);
 
-int AngleDiff(int a, int b);   // GraffitiSoulViews.hpp
+int AngleDiff(int a, int b);
 void __cdecl EndEffect(int handle);
 void EndWindow(int kind);
 float __cdecl FSqrt(float x);
@@ -298,7 +282,7 @@ extern int g_texIndex;
 void FreeAnimation(void * ptr);
 void pauseMusicVoiceStreams(BOOL paused);
 void PauseVoiceLine(int paused);
-int TextureKeyForKind(int kind);   // FileManager.hpp
+int TextureKeyForKind(int kind);
 
 UINT findInEventMappingArray(UINT targetId);
 

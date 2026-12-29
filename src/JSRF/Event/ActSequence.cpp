@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Event/ActSequence.cpp
-CActSequence class managing the top-level game logic.
+CActSequence, the course of the game from the logos over the title and the missions to the ending.
 */
 
 
@@ -22,8 +22,7 @@ CActSequence class managing the top-level game logic.
 #include "../Menu/RoboyMenuFull.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-// Array of methods forming state machine; m_NextMethod holds the index of
-// the method to call in the exec phase
+// The steps of the game, in the order of eSEQUENCE; m_NextMethod is the one that runs in this frame
 void (CActSequence::*fSequenceMethods[])() = {
 	&CActSequence::Init,
 	&CActSequence::LoadSprNorm,
@@ -49,7 +48,7 @@ void (CActSequence::*fSequenceMethods[])() = {
 	&CActSequence::StartFullRoboyMenu,
 	&CActSequence::WaitEndFullRoboyMenu,
 	&CActSequence::ReturnFromFullRoboyMenu,
-	&CActSequence::nop, // Guess these were dummied out
+	&CActSequence::nop,
 	&CActSequence::nop,
 	&CActSequence::nop,
 	&CActSequence::nop,
@@ -96,11 +95,9 @@ void (CActSequence::*fSequenceMethods[])() = {
 CActSequence::CActSequence(CActBase *lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
 
-	// seed the RNGs (also done in CActMan?)
 	SeedRandom(0x416c);
 	g_fRng.seed(0x416c);
 
-	// start initialization sequence
 	m_NextMethod = eSEQUENCE_Init;
 }
 
@@ -109,7 +106,6 @@ CActSequence::CActSequence(CActBase *lpParent, eACTID ActID, eACTFLAG ActFlag) :
 CActSequence::~CActSequence() {
 	g_ResourceManager.FreeAllResources();
 
-	// free any loaded files
 	if (FileCheck(eFILETYPE_PROGRESS, 0)) FileFree(eFILETYPE_PROGRESS, 0);
 	if (FileCheck(eFILETYPE_FONT, 0)) FileFree(eFILETYPE_FONT, 0);
 	if (FileCheck(eFILETYPE_SPRNORM, 0)) FileFree(eFILETYPE_SPRNORM, 0);
@@ -123,11 +119,10 @@ CActSequence::~CActSequence() {
 // Address: 0x0007BDD0
 // Status: matching
 void CActSequence::Exec0Default() {
-	// Call queued state machine method
 	if (this->m_NextMethod < sizeof fSequenceMethods / sizeof *fSequenceMethods)
 		(this->*fSequenceMethods[this->m_NextMethod])();
 
-	// Increment save time for certain states
+	// the time in these steps counts as time played
 	switch (this->m_NextMethod) {
 		case eSEQUENCE_LoadFullRoboyMenu:
 		case eSEQUENCE_StartFullRoboyMenu:
@@ -157,7 +152,6 @@ void CActSequence::Exec0Default() {
 	}
 }
 
-// Eliminated by link time code generation (aliased with 0x0007BDD0)
 void CActSequence::Exec0Event() {
 	this->Exec0Default();
 }
@@ -165,39 +159,32 @@ void CActSequence::Exec0Event() {
 // Address: 0x0007BE30
 // Status: matching
 void CActSequence::Init() {
-	// create CFullScreenView as our child if it doesn't exist yet
 	CActBase* lpAct = g_lpActMan->GetAction(eACTID_FULLSCREENVIEW);
 	if (!lpAct) {
 		new CFullScreenView(this, eACTID_FULLSCREENVIEW,
 			(eACTFLAG)(eACTFLAG_DRAWLAST | eACTFLAG_NODRAWLIST | eACTFLAG_CAMERA));
 	}
 
-	// load progress files if it isn't loaded yet
 	if (!FileCheck(eFILETYPE_PROGRESS, 0) && !IsReadPending()) {
 		FileQueue(eFILETYPE_PROGRESS, 0);
 	}
 
-	// create CProgress as our child if it doesn't exist yet
 	if (FileCheck(eFILETYPE_PROGRESS, 0) && !g_lpProgress) {
 		g_lpProgress = new CProgress(this, eACTID_LOADINGSCREEN,
 			(eACTFLAG)(eACTFLAG_DRAWLAST | eACTFLAG_NODRAWLIST | eACTFLAG_CAMERA));
 	}
 
-	// load fonts if they aren't loaded yet
 	if (!FileCheck(eFILETYPE_FONT, 0) && !IsReadPending()) {
 		FileQueue(eFILETYPE_FONT, 0);
 	}
 
-	// when fonts are loaded, create CTextRenderer as a child of CFullScreenView, and check save integrity.
+	// with the fonts read the text can be drawn, and the save be checked
 	if (FileCheck(eFILETYPE_FONT, 0)) {
-		// create the text renderer
 		if (!g_lpActMan->GetAction(eACTID_TEXTRENDERER)) {
 			new CTextRenderer(g_lpActMan->GetAction(eACTID_FULLSCREENVIEW), eACTID_TEXTRENDERER, eACTFLAG_SORTED2);
 		}
 
-		// check save integrity
-		// if there is a save error, go to LoadSprNorm which will check for and show a save error message
-		// if there isn't a save error, start the cache builder.
+		// a bad save gets a message first, which needs the sprites
 		m_NextMethod = CheckSaveIntegrity() ? eSEQUENCE_StartBuildCache : eSEQUENCE_LoadSprNorm;
 	}
 }
@@ -294,7 +281,6 @@ void CActSequence::PrepareTitle() {
 	g_lpActMan->SetGlobal(eGLOBAL_FREEMARK, 1);
 	ResetPlayerGlobals();
 
-	// add new CMissionManager object as our child
 	new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
 	m_NextMethod = eSEQUENCE_SetMethodAfterTitle;
 
@@ -346,7 +332,6 @@ void CActSequence::PrepareHandleTitleMenuSelection() {
 
 	switch (sel) {
 		case eTITLEMENUSELECTION_NEWGAME:
-			// clear save data
 			g_SaveData.Reset();
 			g_SaveData.IncreaseChapter();
 
@@ -447,7 +432,7 @@ void CActSequence::StartHandleTitleMenuSelection() {
 			ResetPlayerGlobals();
 			g_lpActMan->SetGlobal(eGLOBAL_MENUSELECTEDMISSIONDIGITS34, g_SaveData.GetReturnMissionNo());
 			g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, g_SaveData.GetReturnChapterNo());
-			g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 97); // Character select after loading game
+			g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 97); // the character select
 			g_lpActMan->SetGlobal(eGLOBAL_SPAWNPOSINDEX_BASE, g_SaveData.GetSpawnPosIndex());
 			m_NextMethod = eSEQUENCE_PrepareStoryOrVsMission;
 			break;
@@ -536,7 +521,7 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 				case 0:
 					switch (g_lpActMan->GetGlobal(eGLOBAL_ROBOYSELECTION)) {
 						case 1:
-							// Character select
+							// the characters
 							ResetPlayerGlobals();
 							g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareStoryOrVsMission);
 							g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 95);
@@ -546,7 +531,7 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 							return;
 
 						case 3:
-							// Graffiti menu
+							// the graffiti editor
 							m_NextMethod = eSEQUENCE_PrepareGraffitiMenu;
 							g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_LoadFullRoboyMenu);
 							g_lpProgress->Show(FALSE, TRUE);
@@ -563,7 +548,7 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 					break;
 
 				case 3:
-					// Tutorial
+					// a tutorial
 					g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareTutorial);
 					m_NextMethod = eSEQUENCE_PrepareTutorial;
 					return;
@@ -572,13 +557,13 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 				case 9:
 				case 10:
 				case 11:
-					// The four test run types?
+					// the test runs
 					g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareTestRun);
 					m_NextMethod = eSEQUENCE_PrepareTestRun;
 					return;
 
 				case 2:
-					// Also character select?  Unsure how to trigger this path
+					// page 2 has no way out in CRoboyMenuFull::SelectItem
 					ResetPlayerGlobals();
 					g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareStoryOrVsMission);
 					g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 95);
@@ -616,7 +601,6 @@ void CActSequence::PrepareStoryOrVsMission() {
 	g_lpActMan->SetGlobal(eGLOBAL_FREEMARK, 1);
 	g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_Init);
 
-	// add new CMissionManager object as our child
 	new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
 	m_NextMethod = eSEQUENCE_NopStoryOrVsMission;
 }
@@ -653,19 +637,15 @@ void CActSequence::ReturnFromStoryOrVsMission() {
 void CActSequence::PrepareTutorial() {
 	g_lpActMan->SetGlobal(eGLOBAL_FREEMARK, 1);
 
-	// back up our current state
 	g_SaveData.SaveDataBackup();
 	m_dwChapterBackup = g_lpActMan->GetGlobal(eGLOBAL_CHAPTER);
 
-	// set chapter/mission for tutorial
 	g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, g_lpActMan->GetGlobal(eGLOBAL_MENUSELECTEDCHAPTER));
 	g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, g_lpActMan->GetGlobal(eGLOBAL_MENUSELECTEDMISSIONDIGITS34));
 
-	// prepare to start tutorial
 	g_SaveData.SaveDataResetTutorial();
 	ResetPlayerGlobals();
 
-	// add new CMissionManager object as our child
 	new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
 	m_NextMethod = eSEQUENCE_NopTutorial;
 }
@@ -704,19 +684,15 @@ void CActSequence::ReturnFromTutorial() {
 void CActSequence::PrepareTestRun() {
 	g_lpActMan->SetGlobal(eGLOBAL_FREEMARK, 1);
 
-	// back up our current state
 	m_dwChapterBackup = g_lpActMan->GetGlobal(eGLOBAL_CHAPTER);
 	g_SaveData.SaveDataBackup();
 
-	// set chapter/mission for test run
 	g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, g_lpActMan->GetGlobal(eGLOBAL_MENUSELECTEDCHAPTER));
 	g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, g_lpActMan->GetGlobal(eGLOBAL_MENUSELECTEDMISSIONDIGITS34));
 
-	// prepare to start test run
 	g_SaveData.SaveDataResetTestRun();
 	ResetPlayerGlobals();
 
-	// add new CMissionManager object as our child
 	new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
 	m_NextMethod = eSEQUENCE_NopTestRun;
 }
@@ -755,19 +731,15 @@ void CActSequence::ReturnFromTestRun() {
 void CActSequence::PrepareVsMission() {
 	g_lpActMan->SetGlobal(eGLOBAL_FREEMARK, 1);
 
-	// back up our current state
 	m_dwChapterBackup = g_lpActMan->GetGlobal(eGLOBAL_CHAPTER);
 	g_SaveData.SaveDataBackup();
 
-	// set chapter/mission for versus mission
 	g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, g_lpActMan->GetGlobal(eGLOBAL_MENUSELECTEDCHAPTER));
 	g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, g_lpActMan->GetGlobal(eGLOBAL_MENUSELECTEDMISSIONDIGITS34));
 
-	// prepare to start versus mission
 	g_SaveData.SaveDataResetVsMission();
 	ResetPlayerGlobals();
 
-	// add new CMissionManager object as our child
 	new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
 	m_NextMethod = eSEQUENCE_NopVsMission;
 }
@@ -841,7 +813,6 @@ void CActSequence::ReturnFromGraffitiMenu() {
 	m_NextMethod = eSEQUENCE_LoadFullRoboyMenu;
 }
 
-// Eliminated by link time code generation (aliased with 0x0007BDD0)
 void CActSequence::Exec0CoveredPause() {
 	this->Exec0Default();
 }
@@ -878,7 +849,6 @@ void CActSequence::WaitEndVsMenu() {
 	}
 }
 
-// Eliminated by link time code generation (aliased with 0x0007BDD0)
 void CActSequence::Exec0FreezeCam() {
 	this->Exec0Default();
 }
@@ -926,7 +896,7 @@ void CActSequence::StartEndingSaveMenu() {
 	if (FileCheck(eFILETYPE_SPRNORM, 0)) {
 		m_NextMethod = eSEQUENCE_WaitEndEndingSaveMenu;
 
-		// Set current location for save to Garage
+		// the save says that the game goes on in the garage
 		g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 0);
 		g_SaveData.SetReturnMissionNo(0);
 		g_SaveData.SetSpawnPosIndex(0);
@@ -982,7 +952,6 @@ void CActSequence::WaitLoadEnding() {
 	}
 }
 
-// Eliminated by link time code generation (aliased with 0x0007BDD0)
 void CActSequence::Exec0UncoveredPause() {
 	this->Exec0Default();
 }
@@ -1044,7 +1013,6 @@ void CActSequence::WaitEndStinger() {
 void CActSequence::ReturnFromStinger() {
 	g_lpActMan->SetGlobal(eGLOBAL_ISENDING, 0);
 
-	// only proceed if there is a save or space for one
 	if (g_XboxSaveManager.CanSave(NULL)) {
 		g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareEndingSaveMenu);
 		m_NextMethod = eSEQUENCE_PrepareEndingSaveMenu;
@@ -1057,7 +1025,6 @@ void CActSequence::ReturnFromStinger() {
 	SetFadeEndColour(0, 1/60.f);
 }
 
-// Eliminated by link time code generation (aliased with 0x00011C90)
 void CActSequence::nop() {
 }
 

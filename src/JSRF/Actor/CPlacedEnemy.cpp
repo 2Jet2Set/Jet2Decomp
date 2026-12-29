@@ -321,7 +321,6 @@ void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
 	}
 }
 
-// Inline: folded into 0x000B3DE0 (slot 15, inherited; the vtable needs a copy)
 inline void CPlacedEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

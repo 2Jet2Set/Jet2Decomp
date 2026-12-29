@@ -1,5 +1,6 @@
 /* JSRF Decompilation: JSRF/Event/Action.hpp
-CActMan and CActBase classes that form the foundation of the JSRF game code.
+The base classes of everything the game runs and draws, CActMan that runs them, and the ids and flags they
+have.
 */
 
 #ifndef ACTION_HPP
@@ -69,10 +70,9 @@ enum eDRAWPHASE {
 	eDRAWPHASE_AFTERCAMERA   // and after it
 };
 
-// Position in g_lpActMan->objects array
-// Different indices and ranges are dedicated to different kinds of objects.
+// The ids of the actions, their places in CActMan::m_lpActTbl
 enum eACTID {
-	eACTID_NOTINDEXED                      = 0xFFFFFFFF, // Not stored in array
+	eACTID_NOTINDEXED                      = 0xFFFFFFFF, // without a place
 	eACTID_ACTSEQUENCE                     = 0x0000,
 
 	eACTID_STARTUP                   = 0x0001,
@@ -203,23 +203,22 @@ enum eACTID {
 	eACTID_CNT                             = 0x1DF4
 };
 
-// Base class of most objects (and everything in g_lpActMan->objects)
+// An action: something that runs and may be drawn in each frame. The actions form a tree.
 struct CActBase {
 	eACTFLAG m_ActFlag;
 	eACTID   m_ActID;
 
 	DWORD    m_dwDrawChildMask;
 	float    m_fZ;
-	DWORD    m_dwZSort; // Four-level key, one byte each
+	DWORD    m_dwZSort; // from m_fZ, or a fixed number for a camera
 	float    m_vPortalOffset[3];
 
-	// Links forming a tree of objects for exec phase
 	CActBase * m_lpParent;
 	CActBase * m_lpChild;
 	CActBase * m_lpSiblingBefore;
 	CActBase * m_lpSiblingNext;
 
-	// Some data structures used for draw phrase
+	// The list it is drawn from
 	CActBase *     m_lpDrawNext;
 	CActBase * *   m_lplpDrawBeforePtr;
 	CActBase * * * m_lplplpDrawLastPtr;
@@ -241,7 +240,7 @@ struct CActBase {
 	void drawLateTreeDefault();
 	void drawEarlyTreeDefault();
 
-	int GetFadeInView(float * out); // defined in CPlayer
+	int GetFadeInView(float * out);
 
 	void recursiveExec0Event();
 	void drawManyEvent(
@@ -302,11 +301,8 @@ struct CActBase {
 	void SetDelete(CActBase * lpAct);
 	void SetDeleteChild(CActBase * lpChild);
 
-	// Each frame, one of these trios of methods is called depending on
-	// which state the game is in
-	// Default implementation of each does nothing; inheriting objects
-	// override these methods to run some code during each phase of each
-	// frame.
+	// Each frame calls one of these trios, by the state of the game: Exec0 of all actions, Exec1 of all, and
+	// then DrawList for each pass (eDRAWPHASE) that the action is in.
 	virtual void Exec0Default();
 	virtual void Exec1Default();
 	virtual void DrawListDefault(unsigned);
@@ -338,8 +334,7 @@ struct CActBase {
 	CActBase(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 };
 
-// Base class of objects serving as the head of a tree of objects to draw
-// recursively
+// An action that shows the ones below it: a camera
 struct CDrawBase : CActBase {
 	float    cameraPosition[3];
 	float    lastCameraPosition[3];
@@ -356,7 +351,7 @@ struct CDrawBase : CActBase {
 	CDrawBase(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 };
 
-// Seems to only be used as a parent class of CPlayer
+// The base class of CPlayer
 struct CPlayerBase : CActBase {
 	unsigned unused_0x44;
 	unsigned unused_0x48;
@@ -364,8 +359,6 @@ struct CPlayerBase : CActBase {
 	CPlayerBase(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 };
 
-// Top-level globally-accessible "god object" that runs the main loop and
-// provides global access to most other objects and many variables
 enum eDRAWMODE {
 	eDRAWMODE_YES,
 	eDRAWMODE_WAITVBLANK,
@@ -510,14 +503,11 @@ struct CActMan {
 	D3DCOLOR     m_BgColorFallback;
 	BOOL         m_bUseFallbackBgColor;
 
-	// Game state used to select CActBase methods to call in main loop
-	// If multiple states are activated, the precedence is
-	//     coveredPause > Event > FreezeCam > UncoveredPause > Default
-	BOOL         m_bCoveredPause;   // Game paused with world not visible
-	BOOL         m_bEvent;          // Events/Cutscenes
-	BOOL         m_bFreezeCam;      // Time-frozen camera shots
-	BOOL         m_bUncoveredPause; // Game paused with world visible, or
-	                                // automatic pause at start of mission
+	// The state of the game; the first that is set counts, in this order
+	BOOL         m_bCoveredPause;   // the menu that hides the game
+	BOOL         m_bEvent;          // a cut scene
+	BOOL         m_bFreezeCam;      // a view that stops the game
+	BOOL         m_bUncoveredPause; // the pause, and the start of a mission
 
 	BOOL         m_bCoveredPauseNextFrame;
 	BOOL         m_bNoCoveredPauseNextFrame;
@@ -535,9 +525,8 @@ struct CActMan {
 
 	eDRAWMODE m_DrawMode;
 
-	// Globally accessible objects and variables
 	CActBase  *   m_lpActTbl[ACTID_CNT];
-	DWORD         m_Globals[GLOBAL_CNT]; // Items may be any 32-bit type, e.g. ptr
+	DWORD         m_Globals[GLOBAL_CNT]; // also pointers
 
 	CDrawBase *   m_lpCamRoot;
 	CDrawBase * * m_lplpCamPtr;
@@ -630,7 +619,6 @@ struct CActMan {
 };
 extern CActMan * g_lpActMan;
 
-// Root of the exec GameObj tree
 struct CActRoot : CActBase {
 	CActRoot(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CActRoot();

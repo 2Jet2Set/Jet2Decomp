@@ -234,7 +234,6 @@ void CSysPortalManager::TestMembers() {
 	}
 }
 
-// Inline: the scalar deleting destructor stores the vtable only
 inline CSysPortalManager::~CSysPortalManager() {
 }
 

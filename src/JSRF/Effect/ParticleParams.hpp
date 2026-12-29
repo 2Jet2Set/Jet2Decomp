@@ -43,7 +43,7 @@ struct ParticleParams {
 	float     bounce;                   // 0x234
 	float     windFactor;               // 0x238
 	int       frameColumns;             // 0x23C, columns of the frames in the texture
-	int       frameRows;                // 0x240, rows
+	int       frameRows;                // 0x240, how many frames there are
 	int       frameLength;              // 0x244, blended
 	int       randomFrame;              // 0x248
 	int       count;                    // 0x24C, number of particles
@@ -77,7 +77,7 @@ struct ParticleParams {
 	int       stage1Textured;           // 0x5F8
 	int       localSpace;               // 0x5FC
 	int       loopMeshFrames;           // 0x600
-	int       meshFlags;                // 0x604, lighting for the meshes
+	int       meshFlags;                // 0x604, not 0: the models are lit, 2: both sides are drawn
 	UINT      lifeRange;                // 0x608
 	UINT      emitDurationRange;        // 0x60C
 	float     accelRange;               // 0x610

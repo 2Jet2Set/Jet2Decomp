@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Effect/RibbonTrail.hpp
-Types of the object 0x00013FF0-0x00014954:
-CRibbonTrail, the action that draws a ribbon trail behind
-a point (vtable 0x001C4500, 0xC0 bytes). CPlayer makes three of them for the
-player (PlayerHelpers.hpp declares the members it calls).
+What RibbonTrail.cpp needs; the class is in CRibbonTrail.hpp.
 */
 
 #ifndef RIBBONTRAIL_HPP
@@ -20,17 +17,16 @@ player (PlayerHelpers.hpp declares the members it calls).
 struct TrailVertex {
 	D3DVECTOR position;  // 0x00
 	DWORD     colour;    // 0x0C
-	float     v;         // 0x10, fades from alongEnd along the ribbon
-	float     across;       // 0x14, second texture coordinate (the vertex format 0x142 is position, colour, one texture set)
+	float     v;         // 0x10, texture coordinate along the ribbon
+	float     across;       // 0x14, texture coordinate across
 };
 
-// The points a ribbon keeps for one drawing action (0x14 bytes): a ring of
-// positions from first to last, and the last one that was drawn
+// The ribbon in the view of one camera (0x14 bytes): a ring of positions from first to last
 struct TrailEntry {
-	eACTID      drawActID;  // 0x00, the action whose draw phase it is for
+	eACTID      drawActID;  // 0x00, the camera
 	UINT        first;      // 0x04, oldest point
 	UINT        last;       // 0x08, newest point
-	UINT        lastDrawn;  // 0x0C
+	UINT        lastDrawn;  // 0x0C, the newest point that was set when the camera drew
 	D3DVECTOR * points;     // 0x10, maxPoints of them
 };
 

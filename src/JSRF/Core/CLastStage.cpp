@@ -52,12 +52,10 @@ void CLastStage::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Inline: folded into 0x000B3DE0
 inline void CLastStage::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
-// Inline: folded into 0x000B3DE0
 inline void CLastStage::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

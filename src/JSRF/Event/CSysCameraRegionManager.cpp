@@ -1,15 +1,11 @@
 /* JSRF Decompilation: JSRF/Event/CSysCameraRegionManager.cpp
-Object part 0x00039920-0x00039B4E: CSysCameraRegionManager (vtable
-0x001CA168, one slot; global g_CameraRegionManager at 0x001EFC74), see
-CSysCameraRegionManager.hpp.
-
+CSysCameraRegionManager, the regions in which the camera of a player is placed by the mission.
 */
 
 #include "CSysCameraRegionManager.hpp"
 
 // Address: 0x00039920
 // Status: matching
-// Adds a region (copies what the mission command gives).
 CameraRegion * CSysCameraRegionManager::AddCameraRegion(CameraRegionSource * source) {
 	CameraRegion * region = (CameraRegion *)operator new(sizeof(CameraRegion));
 	region->volume = source->volume;
@@ -28,7 +24,6 @@ CameraRegion * CSysCameraRegionManager::AddCameraRegion(CameraRegionSource * sou
 
 // Address: 0x000399C0
 // Status: matching
-// Removes a region.
 void CSysCameraRegionManager::freeCameraRegion(void * regionToFree) {
 	CameraRegion * region = (CameraRegion *)regionToFree;
 	*region->prevNext = region->next;
@@ -42,7 +37,6 @@ void CSysCameraRegionManager::freeCameraRegion(void * regionToFree) {
 
 // Address: 0x00039A10
 // Status: matching
-// Adds a member (CPlayer::CPlayer keeps it); returns it.
 CameraRegionMember * CSysCameraRegionManager::AddMember() {
 	CameraRegionMember * member = (CameraRegionMember *)operator new(sizeof(CameraRegionMember));
 	member->next = NULL;
@@ -55,7 +49,6 @@ CameraRegionMember * CSysCameraRegionManager::AddMember() {
 // Address: 0x00039A40
 // Status: matching
 // Symbol: ?RemoveCameraMember@CSysCameraRegionManager@@QAEXPAX@Z
-// Removes a member.
 void CSysCameraRegionManager::RemoveCameraMember(void * memberToRemove) {
 	CameraRegionMember * member = (CameraRegionMember *)memberToRemove;
 	*member->prevNext = member->next;
@@ -67,16 +60,13 @@ void CSysCameraRegionManager::RemoveCameraMember(void * memberToRemove) {
 	operator delete(member);
 }
 
-// Sets a member's position; folded into the identical
-// CSysBoxRegionManager::SetMemberPosition (0x00066AB0).
 void CSysCameraRegionManager::SetMemberPosition(void * member, D3DVECTOR * position) {
 	((CameraRegionMember *)member)->position = *position;
 }
 
 // Address: 0x00039A80
 // Status: matching
-// Finds, for every member, the first region it is inside and takes that
-// region's camera values.
+// Gives every member the camera values of the first region it is in.
 void CSysCameraRegionManager::calledDuringExec() {
 	for (CameraRegionMember * member = this->members; member != NULL; member = member->next) {
 		member->active = FALSE;
@@ -111,5 +101,4 @@ CSysCameraRegionManager g_CameraRegionManager;
 
 // Address: 0x00039B30
 // Status: matching
-// CSysCameraRegionManager::`scalar_deleting_destructor', generated with
-// the global.
+// CSysCameraRegionManager::`scalar_deleting_destructor', generated with the vtable.

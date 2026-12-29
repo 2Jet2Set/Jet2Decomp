@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Event/FadeManagerExec.cpp
-Object 0x00024700-0x0002496F: CFadeManager::Exec0Default (slot 1 of the vtable
-0x001C4D10). The constructor and the scalar deleting destructor of the class end
-the previous object (CFadeManager) at 0x000246FB and this method follows
-them directly: with the method in that unit VC7 emits the constructor after it,
-so the method is in a separate object, which may be the one with
-CSysDeathWarpManager (CSysDeathWarpManager, 0x00024970) that follows; that unit cannot
-include Action.hpp (see its header).
+CFadeManager::Exec0Default, in a file of its own because it stands behind the constructor of CFadeManager.
 */
 
 // Layout: stand-in (one method of CFadeManager in a file of its own so that the constructor is emitted ahead of it; which object holds it is not known)
@@ -13,9 +7,7 @@ include Action.hpp (see its header).
 
 // Address: 0x00024700
 // Status: matching
-// Moves the colour towards the end colour by the speed each frame and
-// keeps the packed colour for DrawListDefault; m_bFadeOver is set once all
-// four channels have arrived.
+// Moves each channel of the colour towards the end colour by m_fSpeed.
 void CFadeManager::Exec0Default() {
 	if (this->m_bFadeOver == 0) {
 		int reached = 0;

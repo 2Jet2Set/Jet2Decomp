@@ -1,4 +1,6 @@
-/* The lighting action (0x68 bytes): the colour and the direction of the light. */
+/* JSRF Decompilation: JSRF/Effect/CLightingAction.hpp
+CLightingAction, the colour and the direction of the light (vtable 0x001CA4C8).
+*/
 #ifndef CLIGHTINGACTION_HPP
 #define CLIGHTINGACTION_HPP
 

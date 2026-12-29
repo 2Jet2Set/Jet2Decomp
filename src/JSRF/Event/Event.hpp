@@ -1,17 +1,15 @@
 /* JSRF Decompilation: JSRF/Event/Event.hpp
-The event that plays a cut scene (0x64 bytes, CEventCamera, beside its children CEventCamera and CEventPlayer); the
-mission makes it for its event commands. */
+The action that plays a cut scene; a mission makes it, and it makes the camera and the CEventPlayer.
+*/
 
 #ifndef EVENT_HPP
 #define EVENT_HPP
 
 #include "Action.hpp"
 
-// Starts the event: CEventCamera first, then CEventPlayer when the event id is
-// not negative (id 0x1DDC and 0x1DDD)
 struct Event : CActBase {
 	DWORD unused_0x44;
-	int   eventId;     // 0x48
+	int   eventId;     // 0x48, negative: the camera alone
 	DWORD pad_0x4C[6];
 
 	Event(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int eventId);

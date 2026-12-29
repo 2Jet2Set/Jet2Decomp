@@ -61,7 +61,6 @@ struct CSysBoxRegionManager {
 	AreaHit *          buffer;       // 0x14, the hits of all regions of a frame
 	int                   used;         // 0x18, hits in the buffer so far
 
-	// Inline: the scalar deleting destructor 0x00066B80 releases the buffer
 	CSysBoxRegionManager() : regions(NULL), regionsTail(&regions), members(NULL), membersTail(&members), buffer((AreaHit *)operator new(sizeof(AreaHit) * 100)), used(0) { }
 	virtual ~CSysBoxRegionManager();
 

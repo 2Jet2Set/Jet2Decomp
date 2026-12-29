@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Event/ActSequence.hpp
-CActSequence class managing the top-level game logic.
+CActSequence, the course of the game from the logos over the title and the missions to the ending.
 */
 
 #ifndef ACTSEQUENCE_HPP

@@ -1,5 +1,6 @@
-/* The screen fade CFadeManager (action id 6, vtable 0x001C4D10, 0xC4 bytes, CFadeManager and
-FadeManagerExec): fades the screen from one colour to another. */
+/* JSRF Decompilation: JSRF/Event/CFadeManager.hpp
+The screen fade of the game (vtable 0x001C4D10).
+*/
 #ifndef CFADEMANAGER_HPP
 #define CFADEMANAGER_HPP
 
@@ -11,7 +12,7 @@ struct CFadeManager : CDrawBase {
 	float      m_fEndColour[4];    // 0xA8
 	float      m_fSpeed;           // 0xB8
 	DWORD      m_dwCurrentColour;  // 0xBC
-	BOOL       m_bFadeOver;        // 0xC0, the colour is set, not fading
+	BOOL       m_bFadeOver;        // 0xC0
 
 	virtual ~CFadeManager();
 	void SetStartColour(DWORD packed);
@@ -21,13 +22,13 @@ struct CFadeManager : CDrawBase {
 	void Exec0Default();
 	void DrawListDefault(unsigned);
 
-	// execute in Event/CoveredPause/FreezeCam/UncoveredPause states as normal
+	// the fade goes on in every state of the game,
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }
 
-	// draw in Event/CoveredPause states as normal
+	// but is not drawn in the freeze camera and the uncovered pause
 	void DrawListEvent         (unsigned phase) { DrawListDefault(phase); }
 	void DrawListCoveredPause  (unsigned phase) { DrawListDefault(phase); }
 

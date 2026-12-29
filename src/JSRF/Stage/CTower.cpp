@@ -96,12 +96,10 @@ void CTower::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Inline: folded into 0x000B3DE0
 inline void CTower::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
-// Inline: folded into 0x000B3DE0
 inline void CTower::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

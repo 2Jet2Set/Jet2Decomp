@@ -112,7 +112,6 @@ CSysTeleporterManager g_TeleporterManager;
 
 extern D3DRECT g_fullScreenViewport;
 
-// Inline: the scalar deleting destructor 0x0001E0B0 stores the vtable only
 inline CSysTeleporterManager::~CSysTeleporterManager() {}
 
 // Address: 0x0001E0B0

@@ -12,7 +12,6 @@ CCharacterPortraits, the page of the pause screen with the portraits of the char
 
 extern float g_portraitPositions[24][3];
 
-// Inline: the body of 0x00113CD0 (slot 1), which another object holds
 inline void CCharacterPortraits::Exec0Default() {
 	CPauseScreen * menu = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (menu == NULL && this != NULL) {

@@ -19,7 +19,6 @@ CMusashi is declared in CMusashi.hpp.
 
 #include "../MUSASHI/MGLCLASS.hpp"
 
-// The buffer of quads at g_effectQuads (CDrawFactory::CreateQuadBuffer makes it)
 #include "../MUSASHI/CQuadBuffer.hpp"
 
 #include "../MUSASHI/ISoundSystem.hpp"
@@ -33,26 +32,19 @@ HRESULT __stdcall MGameGL_Initialize(MGLCLASS * settings, CMGameGL * * out);
 HRESULT __stdcall CreateDrawFactory(CMGameGL * gameGL, CDrawFactory * * out);
 
 
-// XAPI
-
-// The font of the debug text (CMGameGLFont, MUSASHI/MGameGL.hpp)
 #include "../MUSASHI/CMGameGLFont.hpp"
 
 struct CQuadBatch;
 extern CQuadBatch * g_quadBatch;
-// The gamma ramp object
 #include "../MUSASHI/CGammaRamp.hpp"
 
-// The buffer object createBuffer makes into CMusashi + 0x598 (COM style):
-// slot 4 maps it, slot 5 unmaps
 #include "../MUSASHI/CVertexBuffer.hpp"
 
-// The input manager and its devices
 #include "../MUSASHI/InputInterfaces.hpp"
 extern IInputManager * g_inputManager;
 #include "Input/PadState.hpp"
 
-// A vertex of kind 2 (0x20 bytes)
+// A quad of a system of kind 2 (0x20 bytes)
 struct QuadVertex {
 	D3DVECTOR position;
 	int       angle;
@@ -62,13 +54,10 @@ struct QuadVertex {
 	float     height;
 };
 
-// Set to 0 while ReadControllers reads the controllers anew and to 1 when it had
-// to make the manager again (g_texIndex + 0x50)
+// 0 while ReadControllers reads the controllers anew, 1 when it had to make the manager again
 extern int g_inputManagerRecreated;
 
-// The system after CMusashi ////////////////////////////////////////////////////
-
-// A quad of the system: four vertices of position and texture coordinates
+// A corner of a quad
 struct QuadCorner {
 	float x;
 	float y;
@@ -80,13 +69,13 @@ struct QuadCorner {
 // texture coordinates from the frame.
 extern const QuadCorner g_unitQuad[4];
 
-// A point of kind 0 (0x10 bytes): position and colour
+// A point of a system of kind 0 (0x10 bytes)
 struct PointVertex {
 	D3DVECTOR position;
 	DWORD     colour;
 };
 
-// A quaternion (the order w, x, y, z)
+// A quaternion, in the order w, x, y, z
 struct Quat {
 	float w;
 	float x;
@@ -94,7 +83,7 @@ struct Quat {
 	float z;
 };
 
-// A vertex of the triangle lists (0x18 bytes)
+// A corner of a triangle (0x18 bytes)
 struct TriangleVertex {
 	float x;
 	float y;
@@ -107,36 +96,36 @@ struct TriangleVertex {
 struct CModel;
 struct Motion;
 
-// Counter of the systems made and a sum of memorySize
+// The number of the next system
 extern int g_systemCounter;
-// The offsets of the corners of the unit quad (-0.5, 0.5, 0), (0.5, 0.5, 0), (-0.5, -0.5, 0), (0.5, -0.5, 0)
+// The corners of the unit quad
 extern D3DVECTOR g_unitQuadOffsets[4];
-// A scratch value of EmitParticle (the frame, the angle of a new particle)
+// Scratch of EmitParticle: the random frame or angle of a new particle
 extern USHORT g_particleRandom;
 
-// What a slot of this->particles points at (0x88 bytes; only the fields used here)
+// A particle (0x88 bytes)
 struct Particle {
 	D3DVECTOR position;
 	D3DVECTOR direction;
 	float  speed;
 	float  accel;
 	D3DVECTOR velocity;     // speed times the direction at the start
-	int    life;        // life, -1 for none
-	int    age;        // age
+	int    life;        // in frames, -1 for ever
+	int    age;
 	float  radius;
 	float  angles[3];
 	float  baseAngles[3];
 	float  spin[3];
 	float  spinAccel[3];
-	int    yaw;        // yaw of the direction (DirectionYaw), for params.facing == 2
-	int    pitch;        // pitch of the direction
-	int    trailLength;        // length of the trail
+	int    yaw;        // heading of the direction, for params.facing 2
+	int    pitch;        // its pitch
+	int    trailLength;        // number of points
 	float  trailScale;
-	D3DVECTOR * trail;   // the trail, trailLength positions
-	USHORT trailNext;        // next slot of the trail
-	USHORT trailCount;        // slots of the trail in use
-	USHORT frameLength;        // frame length, 0: the frame does not advance
-	float  frame;        // the frame
+	D3DVECTOR * trail;   // the last positions, a ring of trailLength
+	USHORT trailNext;        // the slot to write next
+	USHORT trailCount;        // slots in use
+	USHORT frameLength;        // frames per frame of the texture, 0: it stands still
+	float  frame;        // frame of the model's animation
 	Particle(D3DVECTOR pos, D3DVECTOR dir, float speed) {
 		memset(this, 0, sizeof(Particle));
 		this->speed = speed;
@@ -148,75 +137,73 @@ struct Particle {
 	}
 };
 
-// A particle system. An action (vtable 0x001CB040, 0x1558 bytes plus the
-// arrays of its particles) that CEffectManager keeps as its
-// children, each with its own number.
+// The particles of one effect (vtable 0x001CB040), a child of CEffectManager or of the system it is linked to
 // Layout: stand-in (three stretches of the object held as byte arrays named by offset; what they are is not known)
 struct CParticleSystem : CActBase {
 	BYTE      unused_0x44[4];
-	CVertexBuffer * vertexBuffer;       // 0x48: made by CMGameGL slot 0xD8
-	int       aliveCount;            // 0x4C: particles alive
-	int       startDelay;      // 0x50: frames to wait before the system starts, counted down by Exec0Default and DrawListDefault
+	CVertexBuffer * vertexBuffer;       // 0x48: the points of kind 0, the triangles of kind 1
+	int       aliveCount;            // 0x4C
+	int       startDelay;      // 0x50: calls of DrawListDefault until the system starts
 	int       age;            // 0x54: frames
-	float     targetBlend;            // 0x58: blend factor towards the positions at targetPositions
-	D3DVECTOR * targetPositions;          // 0x5C: positions the particles move toward, by age (or NULL)
+	float     targetBlend;            // 0x58: how far the particles are on their way to targetPositions, 0 to 1
+	D3DVECTOR * targetPositions;          // 0x5C: a place for each age, or NULL
 	D3DVECTOR startPosition; // 0x60
-	PointVertex * points;      // 0x6C: kind 0: 0x10 bytes per particle
-	QuadVertex * quadVertices;   // 0x70: kind 2: 0x20 bytes per particle
-	QuadCorner * quadCorners;     // 0x74: kind 2: four vertices (0x50 bytes) per particle
-	TriangleVertex * triangleVertices;   // 0x78: kind 1: six vertices (0x90 bytes) per particle
-	float *   sortKeys;            // 0x7C: sort keys
-	int *     sortOrder;            // 0x80: the particle numbers the keys belong to
-	float *   windFactors;     // 0x84: per particle, times the wind of the settings
-	float *   sizeOffsets;             // 0x88: 0xC bytes per particle
-	BYTE *    baseFrames;            // 0x8C: frame of each particle
-	int       sortCount;            // 0x90: number of sort keys
-	float     cameraMatrix[16];     // 0x94: the matrix of the camera, stored by DrawListDefault
-	float     inverseRotation[16];     // 0xD4: its inverse without the position
-	int       collideX;     // 0x114: the particles bounce off the walls of that axis (the table at walls)
-	int       collideY;     // 0x118: the same for y
-	int       collideZ;     // 0x11C: the same for z
-	float     spawnAngle;           // 0x120: the random angle RandomSpawnPosition turns by
-	int       blendsSettings;           // 0x124: 1 when the system blends two settings
-	int       wallCount;           // 0x128: number of entries of the table at 0x12C
+	PointVertex * points;      // 0x6C: kind 0
+	QuadVertex * quadVertices;   // 0x70: kind 2
+	QuadCorner * quadCorners;     // 0x74: kind 2, four per particle
+	TriangleVertex * triangleVertices;   // 0x78: kind 1, six per particle
+	float *   sortKeys;            // 0x7C: the distance from the camera of each particle that is drawn
+	int *     sortOrder;            // 0x80: and its index
+	float *   windFactors;     // 0x84: how much of params.wind moves a particle
+	float *   sizeOffsets;             // 0x88: a particle's own part of its size, three axes
+	BYTE *    baseFrames;            // 0x8C: the frame of the texture a particle starts with
+	int       sortCount;            // 0x90: length of the two
+	float     cameraMatrix[16];     // 0x94: stored by DrawListDefault
+	float     inverseRotation[16];     // 0xD4: the inverse of its rotation; turns things to the camera
+	int       collideX;     // 0x114: the particles bounce off the walls across that axis
+	int       collideY;     // 0x118
+	int       collideZ;     // 0x11C
+	float     spawnAngle;           // 0x120: the last angle of RandomSpawnPosition
+	int       blendsSettings;           // 0x124: goes from paramsStart to paramsEnd by settingsBlend
+	int       wallCount;           // 0x128
 	struct {
 		int   id;
 		float value;
-	}         walls[6];      // 0x12C: id is the axis
-	int       drawnSinceUpdate;     // 0x15C: -1 until the first draw, then counts the draws since the last update (0: Exec0Default only ages the particles)
-	float     distanceFade;     // 0x160: 1 inside fadeNear to 0 at fadeFar (UpdateDistanceFade), scales the alpha
-	int       state;           // 0x164: 0, 1 (set by Exec0Default; DrawListEvent does not draw) or 2 (set by Exec0Event)
-	int       regionHandle;           // 0x168: -1, then the handle of CStageRegions::FindRegion
-	int       savedFogEnable;           // 0x16C: g_fogEnable, saved by DrawListDefault
+	}         walls[6];      // 0x12C: the axis and the place on it
+	int       drawnSinceUpdate;     // 0x15C: draws since the last frame, -1 before the first
+	float     distanceFade;     // 0x160: 1 up to fadeNear, 0 from fadeFar on; scales the alpha
+	int       state;           // 0x164: 0 new, 1 made before an event, 2 made in one; DrawListEvent does not draw 1
+	int       regionHandle;           // 0x168: the stage region it was last in, -1 for none
+	int       savedFogEnable;           // 0x16C: g_fogEnable from before the drawing
 	int       handle;           // 0x170: number of the system
-	int       linkedHandle;           // 0x174: number of the system it is linked to, 0 for none
-	int       madeOnAction;           // 0x178: 1 for a system made by CreateEffectOn
+	int       linkedHandle;           // 0x174: the next system of the effect, 0 for none
+	int       madeOnAction;           // 0x178: made by CreateEffectOn; nothing reads it
 	ParticleParams params;     // 0x17C
 	ParticleParams paramsStart; // 0x7E8
 	ParticleParams paramsEnd;   // 0xE54
 	BYTE      pad_0x14C0[0xC];
-	int       emitDuration;     // 0x14CC: frames the system emits for, -1 for ever (StopEmission sets 0)
-	int       emitElapsed;     // 0x14D0: frames it has emitted
-	Particle * * particles;     // 0x14D4: params.count slots, NULL when free
-	D3DVECTOR * previousPositions;        // 0x14D8: 0xC bytes per particle
-	float *   previousRadii;     // 0x14DC: the radius of each particle one frame ago
-	float     rotation[4];     // 0x14E0: angles of the system (x, y, z and the turn about the direction)
+	int       emitDuration;     // 0x14CC: frames in which it makes particles, -1 for ever, 0 after StopEmission
+	int       emitElapsed;     // 0x14D0: how many of them are over
+	Particle * * particles;     // 0x14D4: params.count of them, NULL when free
+	D3DVECTOR * previousPositions;        // 0x14D8: where each particle was a frame ago
+	float *   previousRadii;     // 0x14DC: and its radius then
+	float     rotation[4];     // 0x14E0: degrees about x, y, z and about params.direction
 	float     rotationSpeed[4];     // 0x14F0: grows by params.rotationAccel each frame
-	float     directionTurn[3];     // 0x1500: angles EmitParticle turns the direction by
+	float     directionTurn[3];     // 0x1500: degrees that params.direction is turned by for a new particle
 	float     directionTurnSpeed[3];     // 0x150C: grows by params.directionTurnAccel each frame
-	int       enabled;          // 0x1518: 1 from the constructor on
-	float     settingsBlend;          // 0x151C: blend factor between paramsStart and paramsEnd
-	int       emissionStopped;     // 0x1520: nonzero: no new particles (SetEmissionStopped)
+	int       enabled;          // 0x1518: always 1
+	float     settingsBlend;          // 0x151C: 0 paramsStart, 1 paramsEnd
+	int       emissionStopped;     // 0x1520: no new particles (SetEmissionStopped)
 	int       effectKind;          // 0x1524: index into g_effectKinds
 	float     radius;                  // g_effectKinds[effectKind].radius
-	int       agesOutOfView;          // 0x152C: 1 when bit 0 of the flags of that entry is set
-	int       culledBySphere;          // 0x1530: the same for bit 1
+	int       agesOutOfView;          // 0x152C: flag 1 of the kind: it goes on while it is not drawn
+	int       culledBySphere;          // 0x1530: flag 2 of the kind: not drawn when its sphere is out of view
 	BYTE      pad_0x1534[0x10];
-	float     fadeNear;     // 0x1544: distance up to which distanceFade is 1 (800 at the start)
-	float     fadeFar;     // 0x1548: distance from which distanceFade is 0 (1200 at the start)
-	CModel *      mesh;       // 0x154C: kind 3: the object drawn per particle (params.mesh)
-	Motion *        meshFrames;     // 0x1550: its animation (params.meshFrames)
-	int       memorySize;     // 0x1554: bytes the system counts in the total of CEffectManager::SystemSize
+	float     fadeNear;     // 0x1544: 800
+	float     fadeFar;     // 0x1548: 1200
+	CModel *      mesh;       // 0x154C: kind 3, params.mesh
+	Motion *        meshFrames;     // 0x1550: params.meshFrames
+	int       memorySize;     // 0x1554: what it adds to the memory of all systems
 
 	CParticleSystem(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, ParticleParams * settings, ParticleParams * endSettings, int size);
 	virtual ~CParticleSystem();
@@ -227,8 +214,7 @@ struct CParticleSystem : CActBase {
 	virtual void Exec0FreezeCam();
 	virtual void DrawListFreezeCam(unsigned phase);
 	virtual void Exec0UncoveredPause();
-	virtual void DrawListUncoveredPause(unsigned phase); // the same body as DrawListFreezeCam
-	// Methods without a class of their own; they are thiscall on the system
+	virtual void DrawListUncoveredPause(unsigned phase);
 	void Allocate();
 	void SetParams(ParticleParams params);
 	void SetQuad(int quad, int index);
@@ -256,9 +242,7 @@ struct CParticleSystem : CActBase {
 
 UINT getMissionFlags5Inverted();
 
-// Functions of the system that do not use it
-
-// Wrappers that find the action 0xE8 first
+// The effects by handle; without a manager they do nothing and return 0
 void __cdecl SetEffectPosition(int handle, D3DVECTOR * position);
 void __cdecl SetEffectDirection(int handle, D3DVECTOR * direction);
 void __cdecl StopEffectEmission(int handle);
@@ -269,12 +253,12 @@ int __cdecl MakeEventEffect(struct ParticleParams * settings, D3DVECTOR * positi
 int __cdecl MakeEffect(int kind, D3DVECTOR * position, int * angles);
 int __cdecl MakeEffectOn(eACTID id, int kind, D3DVECTOR * position, int * angles);
 
-// The pairs of blend factors (source, destination) DrawListDefault picks from by params.blendMode
+// Source and destination factor by params.blendMode
 extern const UINT g_blendFactors[3][2];
 
-// The buffer of quads the action 0xE8 makes in its constructor and releases in its destructor
+// The quads that all systems of kind 2 draw with
 extern CQuadBuffer * g_effectQuads;
-// Set by IsOver: 1 when no system has the handle
+// The last answer of CEffectManager::IsOver
 extern int g_effectOver;
 
 #endif

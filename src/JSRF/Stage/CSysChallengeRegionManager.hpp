@@ -63,7 +63,6 @@ struct CSysChallengeRegionManager {
 	ChallengeMember *    members;       // 0x0C
 	ChallengeMember * *  membersTail;   // 0x10
 
-	// Inline: the scalar deleting destructor 0x00015110 stores the vtable only
 	CSysChallengeRegionManager() : regions(NULL), regionsTail(&regions), members(NULL), membersTail(&members) { }
 	virtual ~CSysChallengeRegionManager();
 

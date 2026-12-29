@@ -24,7 +24,6 @@ void CSysDeathWarpManager::RemoveMember(void * memberToUnlink) {
 	operator delete(member);
 }
 
-// Inline: the scalar deleting destructor 0x00024C70 stores the vtable only
 inline CSysDeathWarpManager::CSysDeathWarpManager() : warps(NULL), warpsTail(&warps), members(NULL), membersTail(&members), unknown5(0) {
 }
 

@@ -1,4 +1,6 @@
-/* Aims the light at the two fixed directions of this object. */
+/* JSRF Decompilation: JSRF/Effect/FixedLightDirections.cpp
+LightStack::PopPart, and the axes that LightStack turns into the MUSASHI light vectors.
+*/
 #include <string.h>
 #include "CLensFlare.hpp"
 #include "../Files/SaveData.hpp"
@@ -26,8 +28,6 @@ extern BOOL g_alphaBlendEnabled;
 extern BOOL g_lighting;
 extern int  g_texIndexPerStage[4];
 extern DWORD g_textureOps[4];
-
-// XAPI
 
 extern FlareElement g_flareElements[10];
 

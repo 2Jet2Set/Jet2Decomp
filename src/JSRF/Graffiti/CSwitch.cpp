@@ -210,7 +210,6 @@ void CSwitch::DrawListFreezeCam(unsigned phase) {
 	this->m_fZ = place.z;
 }
 
-// Inline: folded into 0x000B3DE0
 inline void CSwitch::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

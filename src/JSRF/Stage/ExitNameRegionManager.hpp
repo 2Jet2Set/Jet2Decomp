@@ -59,7 +59,6 @@ struct CSysExitNameRegionManager {
 	ExitNameMember *       members;       // 0x0C
 	ExitNameMember * *     membersTail;   // 0x10
 
-	// Inline: the scalar deleting destructor 0x0001DDE0 stores the vtable only
 	CSysExitNameRegionManager() : regions(NULL), regionsTail(&regions), members(NULL), membersTail(&members) { }
 	virtual ~CSysExitNameRegionManager();
 

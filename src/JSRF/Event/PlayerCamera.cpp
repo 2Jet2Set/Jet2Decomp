@@ -1,24 +1,17 @@
 /* JSRF Decompilation: JSRF/Event/PlayerCamera.cpp
-Object 0x000A5070-0x000A610F: Exec0Default of PlayerCamera
-and the functions of the camera modes it runs. The camera itself is the
-object before it (PlayerCameraModes.cpp), CPlayerInput the one behind it
-(CPlayerInput.cpp).
+Exec0Default of PlayerCamera, and the modes in which the camera follows the player: the lock-on, the graffiti
+and the chase camera, and how each mode is entered. The rest of the class is in PlayerCameraModes.cpp.
 */
 
 #include "PlayerCameraModes.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-// Evaluates x twice, as the original does (EnterHandplant calls AngleDiff
-// again for the result)
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-// Vector copies go through pointers (the original forms both addresses
-// first, then copies the three components)
 inline void CopyVector(D3DVECTOR * dst, D3DVECTOR * src) {
 	*dst = *src;
 }
 
-// Moves v a fifth of the way to target
 inline void ApproachVector(D3DVECTOR * v, D3DVECTOR * target) {
 	v->x += (target->x - v->x) * 0.2f;
 	v->y += (target->y - v->y) * 0.2f;
@@ -27,9 +20,8 @@ inline void ApproachVector(D3DVECTOR * v, D3DVECTOR * target) {
 
 // Address: 0x000A5070
 // Status: matching
-// Sets the viewport of the screen, picks the camera mode (the player's
-// cameraMode unless a special camera is on), runs the mode, and fades the
-// overlay colour towards its target.
+// Picks the mode: the first-person view, a camera region and spraying come before the player's own
+// cameraMode. Runs its part of the frame and the fade.
 void PlayerCamera::Exec0Default() {
 	this->SaveLastCamera();
 	this->m_Viewport = g_viewportsByPlayerCount[g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED)][this->viewportIndex];
@@ -83,10 +75,8 @@ void PlayerCamera::Exec0Default() {
 
 // Address: 0x000A5390
 // Status: matching
-// Eye and target of the lock-on camera (mode 9): the yaw lockOnYaw follows
-// the direction to the lock-on point in steps of 0x222 once it is more
-// than 0x71C off; the pitch follows the height of that point with a dead
-// zone of 0x38E, limited to 60 degrees.
+// Where the lock-on camera wants to be. It turns with the direction to the lock-on point, but lets the point
+// be 10 degrees (0x71C) off to either side and 5 (0x38E) up or down, and turns by 3 (0x222) a frame.
 void PlayerCamera::LockOnCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 	UINT fov = g_cameraFov;
 	CPlayer * player = (CPlayer *)this->getParentAction();
@@ -160,9 +150,7 @@ void PlayerCamera::LockOnCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 
 // Address: 0x000A5620
 // Status: matching
-// Eye and target of the graffiti camera (mode 13): as LockOnCamera with
-// the graffiti point graffitiCamPos, the yaw graffitiYaw and the offsets
-// g_graffitiOffsets.
+// The same for the point that the player sprays at.
 void PlayerCamera::GraffitiCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 	UINT fov = g_cameraFov;
 	CPlayer * player = (CPlayer *)this->getParentAction();
@@ -236,7 +224,7 @@ void PlayerCamera::GraffitiCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 
 // Address: 0x000A58B0
 // Status: matching
-// Entering modes 0 and 1: the camera animation starts.
+// Enters the cutscene and the victory camera.
 void PlayerCamera::EnterAnimation() {
 	this->animationFrame = 0.0f;
 	this->hasKeptYaw = 0;
@@ -244,7 +232,7 @@ void PlayerCamera::EnterAnimation() {
 
 // Address: 0x000A58C0
 // Status: matching
-// Entering mode 2: as EnterAnimation, and only draw child mask 4.
+// Only what has 4 in its m_dwDrawChildMask is drawn from now on.
 void PlayerCamera::EnterGameOver() {
 	this->animationFrame = 0.0f;
 	this->m_dwDrawChildMask = 4;
@@ -253,8 +241,7 @@ void PlayerCamera::EnterGameOver() {
 
 // Address: 0x000A58E0
 // Status: matching
-// Entering mode 3, the chase camera: places the eye behind the player
-// (PlaceBehindPlayer) unless the previous mode leaves it where it is.
+// Enters the chase camera: behind the player, unless the camera of the mode before it may stay where it is.
 void PlayerCamera::EnterChase() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	switch (this->mode) {
@@ -287,8 +274,7 @@ void PlayerCamera::EnterChase() {
 
 // Address: 0x000A59B0
 // Status: matching
-// Exec0Default of modes 3, 4, 5, 9 and 13: queries the stage collision in
-// a box of 38 around the target.
+// Collects the walls near the target for the trace in UpdateMoving.
 void PlayerCamera::QueryStage() {
 	this->getParentAction();
 	g_collisionManager.makeAABB(&this->stageQuery.bounds, &this->target, 1, 38.0f);
@@ -298,8 +284,6 @@ void PlayerCamera::QueryStage() {
 
 // Address: 0x000A5A00
 // Status: matching
-// Entering mode 9 (lock-on): the yaw starts at the direction to the
-// lock-on point.
 void PlayerCamera::EnterLockOn() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	this->lockOnYaw = ATan(player->lockonCamPos.x - player->position.x, player->lockonCamPos.z - player->position.z);
@@ -312,7 +296,6 @@ void PlayerCamera::EnterLockOn() {
 
 // Address: 0x000A5A70
 // Status: matching
-// Entering mode 10: keeps the eye to blend from.
 void PlayerCamera::EnterCameraRegion() {
 	this->regionEyeFrom = this->pos;
 	this->regionBlend = 0.0f;
@@ -324,7 +307,6 @@ void PlayerCamera::EnterCameraRegion() {
 
 // Address: 0x000A5AC0
 // Status: matching
-// Entering mode 12 (talk): places the eye behind the player.
 void PlayerCamera::EnterTalk() {
 	this->PlaceBehindPlayer(&this->pos, &this->target);
 	this->hasKeptYaw = 0;
@@ -332,8 +314,6 @@ void PlayerCamera::EnterTalk() {
 
 // Address: 0x000A5AF0
 // Status: matching
-// Entering mode 13 (graffiti): the yaw starts at the direction to the
-// graffiti point.
 void PlayerCamera::EnterGraffiti() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	this->graffitiYaw = ATan(player->graffitiCamPos.x - player->position.x, player->graffitiCamPos.z - player->position.z);
@@ -346,11 +326,9 @@ void PlayerCamera::EnterGraffiti() {
 
 // Address: 0x000A5B60
 // Status: matching
-// Exec1Default of the moving cameras (modes 3, 4, 5, 9 and 13): computes
-// the wanted eye and target, raises the eye (cameraHeight, up to 30) when a
-// wall is in front of a grounded player or the player is below its ground
-// height, moves eye and target a fifth of the way per frame, and pulls the
-// eye in front of walls between target and eye.
+// Moves the eye and the target a fifth of the way to where the mode wants them. The eye rises by up to 30
+// when the player is below the ground height, or has stood at an edge for a second, to look down. A wall
+// between the target and the eye pulls the eye in front of it.
 void PlayerCamera::UpdateMoving() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	D3DVECTOR eye;
@@ -387,7 +365,7 @@ void PlayerCamera::UpdateMoving() {
 			this->framesWithoutWall = 0;
 		}
 		if (g_collisionManager.TraceSegment(&this->stageQuery.results, &this->target, &ahead, &hit, 0x33B7, -1)) {
-			if (player->groundY > player->position.y) {
+			if (player->groundY > player->position.y) {   // never here
 				this->cameraHeight += 0.5f;
 				if (this->cameraHeight > 30.0f) {
 					this->cameraHeight = 30.0f;
@@ -464,7 +442,6 @@ void PlayerCamera::UpdateMoving() {
 
 // Address: 0x000A60D0
 // Status: matching
-// Sets the viewport of the camera's screen.
 void PlayerCamera::SetScreenViewport() {
 	D3DRECT * viewport = &g_viewportsByPlayerCount[g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED)][this->viewportIndex];
 	g_pMGameGLInterface->setViewport(viewport);
@@ -472,7 +449,6 @@ void PlayerCamera::SetScreenViewport() {
 
 // Address: 0x000A6100
 // Status: matching
-// Exec1Default of modes 3, 4, 5, 9 and 13.
 void PlayerCamera::ExecMoving() {
 	this->UpdateMoving();
 }

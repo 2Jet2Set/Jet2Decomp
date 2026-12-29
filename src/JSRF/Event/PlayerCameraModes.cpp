@@ -1,13 +1,8 @@
 /* JSRF Decompilation: JSRF/Event/PlayerCameraModes.cpp
-Object 0x000A2820-0x000A506F: PlayerCamera without its
-Exec0Default: destructor, Exec1Default, the draw function, the helpers of the
-camera modes, the constructor and the scalar deleting destructor, and the
-camera's data.
+PlayerCamera but for its Exec0Default, with its presets.
 
-PlayerCamera keeps a mode (field mode, 0 to 14). Three tables of member
-functions select per mode what runs when the mode is entered (g_modeEnterFunctions),
-in Exec0Default (g_modeExec0Functions) and in Exec1Default (cameraModeFunctions).
-
+The camera has a mode (CameraMode). Three tables give for each mode what runs when it is entered
+(g_modeEnterFunctions), in Exec0Default (g_modeExec0Functions) and in Exec1Default (cameraModeFunctions).
 */
 
 #include "PlayerCameraModes.hpp"
@@ -17,17 +12,13 @@ in Exec0Default (g_modeExec0Functions) and in Exec1Default (cameraModeFunctions)
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-// Evaluates x twice, as the original does (EnterHandplant calls AngleDiff
-// again for the result)
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-// Vector copies go through pointers (the original forms both addresses
-// first, then copies the three components)
 inline void CopyVector(D3DVECTOR * dst, D3DVECTOR * src) {
 	*dst = *src;
 }
 
-// Easing out over the progress t of a blend: 1 - (1 - t)^2
+// From 0 to 1, fast at first
 #define EASE_OUT(t) (1.0f - (1.0f - (t)) * (1.0f - (t)))
 
 
@@ -104,10 +95,6 @@ PlayerCamera::~PlayerCamera() {
 	this->drawFactory = NULL;
 }
 
-// Copies the camera position and target into the draw state, with the angle and
-// distance between them. The members are named at each use: a pointer local for
-// finalTarget changes the schedule (the original's ebx/edi are the vDist
-// arguments, which VC7 reuses for the offset-0 reads).
 // Address: 0x000A28B0
 // Status: matching
 void PlayerCamera::Exec1Default() {
@@ -129,14 +116,9 @@ void PlayerCamera::Exec1Default() {
 
 extern PlayerCameraModeFunc cameraModeFunctions[15];
 
-// The boost effect of the camera: while the player boosts (and mission flag
-// 0x80 is set) two textures are rendered alternately (phase 0x13) and blended
-// back with the fade quads (phase 0x14).
-// The MUSASHI target is read again at each use (a local keeps it in ebx and
-// rotates the registers of the whole function: 1 in ebx, 0 in edi); the mission
-// flag is a mask test (`test al,al; jns`); phase 0x13 calls setViewport in
-// each branch (the pushes stay in the branches) and reads the blend state only
-// inside the overlay test.
+// Draws the view of a player. While the player boosts, the scene is drawn into one of two textures, frame by
+// frame in turns (eDRAWPHASE_CAMERA). Then one is drawn through a distorting shader and the other blended
+// over it, which leaves a trail. The fade comes last.
 // Address: 0x000A2960
 // Status: matching
 void PlayerCamera::DrawListDefault(unsigned phase) {
@@ -345,15 +327,12 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Slot 15: not in this object's code; folded into the identical body at
-// 0x000B3DE0 (a virtual call of slot 3).
 inline void PlayerCamera::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
 
-// The set-up of the camera that rides on the player: the eye behind and above,
-// the target above the player.
+// The eye 38 behind the player and 18 up, the target 14 above the player.
 // Address: 0x000A32B0
 // Status: matching
 void PlayerCamera::PlaceBehindPlayer(D3DVECTOR * eye, D3DVECTOR * target) {
@@ -377,8 +356,8 @@ void PlayerCamera::PlaceBehindPlayer(D3DVECTOR * eye, D3DVECTOR * target) {
 	this->fov = 0x3555;
 }
 
-// The chase camera (mode 3): the eye is placed on the line from the player to the old eye, 33 to 38 away, and rises
-// with the player.
+// Where the chase camera wants to be: 33 to 38 from the player on the side it is on, and higher
+// when the player is in the air.
 // Address: 0x000A3360
 // Status: matching
 void PlayerCamera::ChaseCameraKeepDistance(D3DVECTOR * eye, D3DVECTOR * target) {
@@ -447,9 +426,8 @@ void PlayerCamera::ChaseCameraKeepDistance(D3DVECTOR * eye, D3DVECTOR * target) 
 	this->roll = TurnAngle(this->roll, 0, 0xB6);
 }
 
-// Eye and target of the grind camera (mode 5): the eye turns by 0x111 towards g_grindEyeOffset behind the player. On a
-// vertical grind (verticalGrind set) the offset is built from the state of the player (x from railSide, y from the sign
-// of slopeAngle) and the eye turns by 0x222 or, when the angle is over 0x1555, by 0x555.
+// Where the grind camera wants to be: it turns to a point behind the player by 1.5 degrees (0x111) a frame. On a
+// vertical rail the point is out to the side, above or below by slopeAngle, and it turns by 3 or 7.5 degrees.
 // Address: 0x000A35E0
 // Status: matching
 void PlayerCamera::GrindCamera(D3DVECTOR * eye, D3DVECTOR * target) {
@@ -500,14 +478,10 @@ void PlayerCamera::GrindCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 	this->roll = TurnAngle(this->roll, 0, 0xB6);
 }
 
-// The target of MUSASHI at 0x570, read again at each use.
-
 
 // Address: 0x000A3890
 // Status: matching
-// Eye and target of the wallride camera (mode 4): the eye turns towards the
-// point behind the player and keeps its distance between 33 and 38 (the
-// literals g_cameraMinDist and g_cameraMaxDist).
+// Where the wallride camera wants to be: it turns to a point behind the player and rolls towards the wall.
 void PlayerCamera::WallrideCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 	D3DVECTOR offset = g_wallrideEyeOffset;
 	UINT fov = g_wallrideFov;
@@ -545,8 +519,7 @@ void PlayerCamera::WallrideCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 
 // Address: 0x000A3A70
 // Status: matching
-// Exec0Default of mode 0: the camera animation cameraAnimations[2 +
-// animationIndex] played around the player; mode 3 follows when it ends.
+// Plays a camera animation around the player; the chase camera follows at its end.
 void PlayerCamera::ExecCutscene() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	CameraBlock in;
@@ -562,7 +535,7 @@ void PlayerCamera::ExecCutscene() {
 	in.target.x = 0.0f;
 	in.target.y = 0.0f;
 	in.target.z = 1.0f;
-	in.roll    = 0x3555;
+	in.roll    = 0x3555;   // a defect, as in the next two: swapped with fov; seen without a file
 	in.fov    = 0;
 	CameraAnim * file = player->cameraAnimations[this->animationIndex + 2];
 	if (file != NULL) {
@@ -587,7 +560,6 @@ void PlayerCamera::ExecCutscene() {
 
 // Address: 0x000A3BD0
 // Status: matching
-// Exec0Default of mode 1: the camera animation cameraAnimations[0].
 void PlayerCamera::ExecVictory() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	CameraBlock in;
@@ -626,7 +598,6 @@ void PlayerCamera::ExecVictory() {
 
 // Address: 0x000A3D10
 // Status: matching
-// Exec0Default of mode 2: the camera animation cameraAnimations[1].
 void PlayerCamera::ExecGameOver() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	CameraBlock in;
@@ -665,8 +636,7 @@ void PlayerCamera::ExecGameOver() {
 
 // Address: 0x000A3E50
 // Status: matching
-// Entering mode 6: keeps the yaw, height and distance of the current eye
-// and of the point g_halfpipeAirEyeOffset behind the player, to blend between them.
+// Keeps the yaw, height and distance of the eye now and of the point behind the player that it goes to.
 void PlayerCamera::EnterHalfpipeAir() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	D3DVECTOR p;
@@ -694,13 +664,8 @@ void PlayerCamera::EnterHalfpipeAir() {
 
 // Address: 0x000A3F70
 // Status: matching
-// Exec1Default of mode 6: blends yaw, height and distance from the values
-// EnterHalfpipeAir kept, easing out (1 - (1 - t)^2) over 60 frames.
-// Each blend has its own factor local, each initialized with the whole
-// EASE_OUT expression: VC7 computes it once (fld st(0), fmulp) and stores it
-// to three slots (fst x2, fstp). One factor variable, copies of it, or a
-// float[3] are propagated into one slot; the results go in new locals (the
-// factors updated in place get other slots).
+// Blends from the one to the other in a second. A factor for each of the three: one
+// for all compiles differently.
 void PlayerCamera::UpdateHalfpipeAir() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	float tYaw = EASE_OUT(this->halfpipeAirBlend);
@@ -734,12 +699,8 @@ void PlayerCamera::UpdateHalfpipeAir() {
 
 // Address: 0x000A4100
 // Status: matching
-// Entering mode 7: of the two points g_handplantEyeOffset left and right of the
-// player (turned by handplantFacing +- 75 degrees, on the player's slope
-// handplantAngleX/handplantAngleZ), takes the one whose side the eye is on. Pitch and
-// roll put the plane through the player, that point and the eye flat; the
-// yaws and distances of the eye and of that point are blended by
-// UpdateHandplant.
+// Chooses the point to the left or the right of the player that is nearer to the eye, and keeps the plane
+// through the player, the eye and the point, and the yaw and distance of both in that plane.
 void PlayerCamera::EnterHandplant() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	D3DVECTOR right;
@@ -824,8 +785,7 @@ void PlayerCamera::EnterHandplant() {
 
 // Address: 0x000A44E0
 // Status: matching
-// Exec1Default of mode 7: blends the eye from where it was to the point
-// EnterHandplant chose, in the tilted plane, over 60 frames.
+// Moves the eye to that point in a second, in that plane.
 void PlayerCamera::UpdateHandplant() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	float t = 1.0f - this->handplantBlend;
@@ -857,10 +817,8 @@ void PlayerCamera::UpdateHandplant() {
 
 // Address: 0x000A4640
 // Status: matching
-// Exec1Default of mode 10: the target is 14 above the player; the eye is
-// chosen by the player's cameraRegionMode (a fixed point, the point on a plane,
-// an offset from the player, or a blend to a fixed point over
-// cameraRegionDuration seconds).
+// The camera in a region of the mission: at a fixed point (0), on a plane (1), at an offset from the player
+// (2), or on its way to a fixed point (3).
 void PlayerCamera::UpdateCameraRegion() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	CopyVector(&this->target, &player->position);
@@ -902,7 +860,7 @@ void PlayerCamera::UpdateCameraRegion() {
 
 // Address: 0x000A4840
 // Status: matching
-// Exec1Default of mode 11: the target is 14 above the player; the eye stays.
+// The eye stays and looks after the player.
 void PlayerCamera::UpdateStageFall() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	CopyVector(&this->target, &player->position);
@@ -912,9 +870,7 @@ void PlayerCamera::UpdateStageFall() {
 
 // Address: 0x000A4890
 // Status: matching
-// Entering mode 14 (first person): the eye moves to the player's head (14
-// above the position); pitch and yaw start from the direction to the
-// current eye.
+// Keeps the direction from the player's head to the eye, and the distance.
 void PlayerCamera::EnterFirstPerson() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	PushIdentityMatrix();
@@ -943,9 +899,7 @@ void PlayerCamera::EnterFirstPerson() {
 
 // Address: 0x000A49C0
 // Status: matching
-// Exec1Default of mode 14: first moves the eye into the head (phase 0),
-// then turns it with the right stick of the player state (phase 1). The
-// pitch springs back to level when the stick is released.
+// Moves the eye into the head, then turns it with the right stick; the pitch goes back to level by itself.
 void PlayerCamera::UpdateFirstPerson() {
 	CPlayerInput * state = (CPlayerInput *)this->getParentAction()->m_lpParent;
 	switch (this->fpPhase) {
@@ -1003,7 +957,7 @@ void PlayerCamera::UpdateFirstPerson() {
 
 // Address: 0x000A4B80
 // Status: matching
-// Shows the overlays of the mission flags and hides the others.
+// Shows the parts of the player's window that the mission flags have, and hides the others.
 void PlayerCamera::ShowFlagOverlays() {
 	SetWindowPartFlags(this->windowID, ~g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), FALSE);
 	SetWindowPartFlags(this->windowID, g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), TRUE);
@@ -1032,8 +986,7 @@ void PlayerCamera::SetViewportRect(D3DRECT * viewport) {
 
 // Address: 0x000A4C30
 // Status: matching
-// Starts a fade to the colour (A8R8G8B8) with the step per frame (the
-// constructor sets 1/60).
+// Starts a fade to a colour (A8R8G8B8), by step a frame in each channel.
 void PlayerCamera::SetFade(UINT colour, float step) {
 	this->fadeDone = 0;
 	this->fadeTarget[0] = (colour >> 24) * (1.0f / 255.0f);
@@ -1046,7 +999,7 @@ void PlayerCamera::SetFade(UINT colour, float step) {
 // Address: 0x000A4CF0
 // Status: matching
 // Symbol: ?PackColour@PlayerCamera@@QAEKPAM@Z
-// Clamps the four channels to 0..1 and packs them as A8R8G8B8.
+// Limits the four channels to 0 to 1 and packs them as A8R8G8B8.
 DWORD PlayerCamera::PackColour(float * colour) {
 	for (UINT i = 0; i < 4; i++) {
 		colour[i] = fmin(colour[i], 1.0f);
@@ -1059,7 +1012,6 @@ DWORD PlayerCamera::PackColour(float * colour) {
 	return packed;
 }
 
-// Slot 12: not in this object's code; folded into the empty Nop1Arg.
 inline void PlayerCamera::DrawListFreezeCam(unsigned) {
 }
 

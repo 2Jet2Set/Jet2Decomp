@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Effect/LightStack.hpp
-Light settings (LightSettings) and LightStack, a stack of five of them (g_lightStack).
+LightStack, five light settings of which the top one is in use.
 */
 
 #ifndef LIGHTSTACK_HPP
@@ -9,19 +9,19 @@ Light settings (LightSettings) and LightStack, a stack of five of them (g_lightS
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct LightSettings {
-	BOOL      partLights;        // set by LightStack::ApplyPartLights
+	BOOL      partLights;        // lightDirection2 is in use
 	D3DCOLOR  lightColour;     // 0x04
 	D3DCOLOR  ambient;         // 0x08
 	float     lightValue;
 	D3DVECTOR4 lightDirection1;   // 0x10
-	D3DVECTOR4 rotationDirection; // direction the light rotation is built from
+	D3DVECTOR4 rotationDirection; // the direction of the light for the MUSASHI light vectors
 	D3DVECTOR4 lightDirection2;   // 0x30
 	UINT      shadowColour1;      // 0x40
 	UINT      shadowSpecular1;
 	UINT      shadowColour2;      // 0x48
 	UINT      shadowSpecular2;
 	BOOL      fogEnable;       // 0x50
-	DWORD     fog[3];          // 0x54, the colour and the two words of the fog
+	DWORD     fog[3];          // 0x54, the colour and the two words of the fog table
 	float     fogDensity;      // 0x60
 	DWORD     key100Index;        // passed to CTextureSlots::SetKey100Index
 	DWORD     key101Index;        // passed to CTextureSlots::SetKey101Index
@@ -30,7 +30,7 @@ struct LightSettings {
 struct LightStack {
 	LightSettings   parts[5];
 	UINT                  partIndex;         // 0x230, index of the current part
-	float savedMatrix[16];      // matrix stored by LoadLightSettings
+	float savedMatrix[16];      // stored by LoadLightSettings, read by nothing
 	LightSettings * currentPart;       // 0x274
 	LightSettings * basePart;          // 0x278
 
@@ -38,7 +38,7 @@ struct LightStack {
 	~LightStack() { }
 
 	void  LoadLightSettings(D3DVECTOR * position);
-	// Called by CPickupList (CPlayer) with a position and -1
+	// The light's value at a place; region -1 when it is not known
 	float LightValue(D3DVECTOR * position, int region);
 	void  PushPart();
 	// Copies the default part to out; uses nothing of this object

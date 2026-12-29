@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Effect/LightStack.cpp
-LightStack, the stack of light settings (0x00046670-0x00046A2F), and the data of CLensFlare ahead of it.
+LightStack, the stack of light settings, and ahead of it the tables of CLensFlare.
 */
 
 #include <string.h>
@@ -34,8 +34,6 @@ extern BOOL g_alphaBlendEnabled;
 extern BOOL g_lighting;
 extern int  g_texIndexPerStage[4];
 extern DWORD g_textureOps[4];
-
-// XAPI
 
 extern FlareElement g_flareElements[10];
 
@@ -76,7 +74,7 @@ float LightStack::LightValue(D3DVECTOR * position, int region) {
 
 // Address: 0x000466D0
 // Status: matching
-// Pushes a copy of the current part.
+// Pushes a copy of the current part; it becomes the current one with SetPart or SetBasePart.
 void LightStack::PushPart() {
 	this->parts[this->partIndex + 1] = this->parts[this->partIndex];
 	this->partIndex++;
@@ -99,8 +97,7 @@ void LightStack::SetPart(LightSettings * settings) {
 
 // Address: 0x00046770
 // Status: matching
-// Builds the rotation that turns the current part's direction (0x20) onto
-// the axes, and applies it to two MUSASHI light vectors.
+// Turns the two MUSASHI light vectors by the rotation that takes the axes to the part's rotationDirection.
 void LightStack::RotateLightVectors() {
 	D3DVECTOR4 * v = &this->currentPart->rotationDirection;
 	int angleXY;
@@ -151,15 +148,14 @@ void LightStack::RotateLightVectors() {
 
 // Address: 0x00046920
 // Status: matching
-// A member: every caller passes g_lightStack in ecx; this is not used.
 void LightStack::CopyDefaultPart(LightSettings * out) {
 	*out = g_defaultLightPart;
 }
 
 // Address: 0x00046940
 // Status: matching
-// Applies the current part's light settings. The second half reads the
-// global's pointer, not this.
+// Sets the lights, the textures of the keys 0x100 and 0x101, the stage's animation group and the fog of the
+// current part; with secondDirection only the direction of the light.
 void LightStack::ApplyPartLights(BOOL secondDirection) {
 	if (secondDirection) {
 		this->currentPart->partLights = TRUE;
@@ -181,8 +177,7 @@ void LightStack::ApplyPartLights(BOOL secondDirection) {
 }
 
 // Address: 0x001F9148
-// The ten lens-flare elements; the constructor and DrawElements copy the
-// first three
+// The elements of a lens flare; a flare takes the first three
 FlareElement g_flareElements[10] = {
 	{ TRUE,  0.8f, 0x20FFFFFF, 0x00FFFFFF, 0.2f, 0.5f, 0 },
 	{ TRUE,  0.6f, 0x20FFFFFF, 0x00FFFFFF, 0.5f, 1.5f, 0 },
@@ -197,14 +192,14 @@ FlareElement g_flareElements[10] = {
 };
 
 // Address: 0x001F9260
-// Flare settings selected by the constructor's index argument
+// The settings of a flare: the sun of the stages 0 to 2 and the one of stage 4-2. Neither draws the elements.
 FlareSettings g_flareSettings[2] = {
 	{ 1, 0, 0, 0,  15.0f, 0xFFFFFFFF, FALSE },
 	{ 0, 0, 0, 0, 720.0f, 0xFFFFFFFF, FALSE },
 };
 
 // Address: 0x001F9298
-// Sun positions; CSunFlareSpawner passes the last one for stage 4-2
+// Places of the sun; only the last is used, for stage 4-2
 D3DVECTOR g_sunPositions[5] = {
 	{   195.0f, 440.0f, -385.0f },
 	{   195.0f, 440.0f, 1850.0f },

@@ -43,7 +43,6 @@ CRailSlider::~CRailSlider() {
 	}
 }
 
-// Inline: folded into 0x000B3DE0
 inline void CRailSlider::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

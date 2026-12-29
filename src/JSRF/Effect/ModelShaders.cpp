@@ -1,5 +1,7 @@
 /* JSRF Decompilation: JSRF/Effect/ModelShaders.cpp
-A separate object: functions of Rumble call forward into it, and a function never lies below a callee of its own object.
+The shaders of the models and CShadowModel, the shadow of a model; ahead of them the settings of the graphics
+and CSaveMenu::InputMenu. A file of its own: functions of Rumble.cpp call into it, and no function lies below
+one of its own file that it calls.
 */
 
 #include <string.h>
@@ -9,12 +11,9 @@ A separate object: functions of Rumble call forward into it, and a function neve
 
 extern UINT g_objectCount;
 
-// The vertex shader contexts of CMusashi used by the model drawing code
-
 // Address: 0x00069430
 // Status: matching
-// Saving reads the active controller and needs it connected; loading
-// reads any connected controller.
+// Saving needs the active controller, loading any controller.
 void CSaveMenu::InputMenu() {
 	if (this->mode == 0) {
 		if (!g_inputs[g_activeController].connected) {
@@ -46,9 +45,8 @@ float GraphicsSettings::getGraphicsSetting(eGRAPHICSSETTINGTYPE setting) {
 
 // Address: 0x000694C0
 // Status: matching
-// Copies the default value of every setting, numbers the source entries and
-// lists the group headers (countedIfZero == 0) with the distance from each
-// to the previous one.
+// Copies the default value of every setting, numbers the source entries, and lists those whose countedIfZero
+// is 0 with the distance of each from the one before.
 GraphicsSettings::GraphicsSettings() {
 	UINT i;
 	UINT j;
@@ -155,12 +153,8 @@ CShadowModel::CShadowModel() {
 
 // Address: 0x00069A70
 // Status: matching
-// The two `desc.primitiveKind == 1` tests are one-case switches (dec/jne on a
-// copy). The second loop walks a copy of nodes declared after base (homed in
-// the nodes slot), and its pointer steps sit in the for clauses.
-// Builds one buffer (kind 2) holding every node's vertices, each tagged with
-// its node's matrix index, and their indices; strips (kind 1) are joined
-// with degenerate triangles.
+// Builds one buffer with the vertices of every node, each with the number of its node's matrix, and their
+// indices; strips (primitiveKind 1) are joined with degenerate triangles.
 void CShadowModel::CreateSingleBuffer(CMGameGL * gl, ModelNode * nodes, ModelMesh * mesh) {
 	MeshDescription desc;
 	UINT i;
@@ -235,7 +229,7 @@ void CShadowModel::CreateSingleBuffer(CMGameGL * gl, ModelNode * nodes, ModelMes
 
 // Address: 0x00069CC0
 // Status: matching
-// Slot 7: frees the meshes.
+// Frees the meshes.
 inline int CShadowModel::Free() {
 	if (this->meshes != NULL) {
 		this->FreeMesh(this->meshes);
@@ -252,7 +246,7 @@ inline int CShadowModel::Free() {
 
 // Address: 0x00069D10
 // Status: matching
-// Slot 8: frees the buffer of a mesh and of its children.
+// Frees the buffers of a mesh, its children and its siblings.
 void CShadowModel::FreeMesh(ModelMesh * mesh) {
 	if (this->flags & 2) {
 		if (mesh->entry != 0) {
@@ -297,8 +291,7 @@ void CShadowModel::RedrawShadowVolumes(CMGameGL * gl, CModel * other) {
 
 // Address: 0x00069E10
 // Status: matching
-// Draws the single buffer with the vertex shader context of +0x18 and
-// every matrix.
+// Draws the single buffer with all matrices at once.
 void CShadowModel::DrawSingleBuffer(CMGameGL * gl, ModelMatrix * matrices) {
 	CVertexShader * context = g_lpMusashi->shadowShaders[this->shaderIndex];
 	if (context->SelectShader() >= 0) {
@@ -330,10 +323,7 @@ CShadowModel::~CShadowModel() {
 
 // Address: 0x00069F90
 // Status: matching
-// The last loop walks with cursor itself (address-taken, so it is re-read
-// after the if/else) and fills the current mesh through a register copy.
-// Slot 1: with flag 2 the whole model is one buffer (CreateSingleBuffer);
-// otherwise one buffer per node from a device of the other kind.
+// With flag 2 the whole model is one buffer (CreateSingleBuffer); without it each node has a shadow volume.
 void CShadowModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes) {
 	UINT nodeCount = 0;
 	UINT modelCount = 0;
@@ -381,8 +371,8 @@ void CShadowModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * node
 
 // Address: 0x0006A100
 // Status: matching
-// Slot 6: draws with the matrices of other; without flag 2 the two passes
-// alternate from frame to frame.
+// Draws with the matrices of other. Without flag 2 the calls take turns: the first draws the shadow volumes,
+// the second draws them again for the other shadow phase.
 void CShadowModel::DrawAt(CModel * other) {
 	if (this->entryList != NULL) {
 		PushMatrix();

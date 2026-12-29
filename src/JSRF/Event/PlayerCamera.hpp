@@ -1,80 +1,82 @@
-/* The player camera action PlayerCamera and the fade quad it keeps. */
+/* JSRF Decompilation: JSRF/Event/PlayerCamera.hpp
+PlayerCamera, the camera behind a player.
+*/
 #ifndef PLAYERCAMERA_HPP
 #define PLAYERCAMERA_HPP
 
 #include "Action.hpp"
-#include "../Stage/CSysColiManager.hpp" // CollisionQuery
+#include "../Stage/CSysColiManager.hpp"
 #include "../../MUSASHI/CDrawFactory.hpp"
 
-// The player camera action (eACTID 0x4C; 0x240 bytes). Its methods are in JSRF/PlayerCameraModes (the camera modes:
-// animationFrame to framesWithoutWall are the state of the mode functions).
+// The camera behind a player (0x240 bytes). `pos` and `target` move to where the mode wants them; finalEye
+// and finalTarget are what the frame is drawn with.
 struct PlayerCamera : CDrawBase {
 	UINT      viewportIndex; // 0x98, PlayerSetup::screenIndex
-	CollisionQuery stageQuery; // 0x9C, box around the target (mask 0x33B7)
-	BOOL      eyePushedIn; // 0xE0, set while the eye is pushed in by a wall
-	float     cameraHeight;      // 0xE4, 0 to 30
-	float     eyeDistanceXZ; // 0xE8, distance of the eye to the target
-	int       lockOnYaw; // 0xEC, yaw of the lock-on camera
-	int       graffitiYaw; // 0xF0, yaw of the graffiti camera
-	float     animationFrame; // 0xF4, frame of the animated cameras
-	int       handplantPitch; // 0xF8, pitch of the eye (mode 7)
-	int       handplantRoll; // 0xFC, roll of the eye (mode 7)
-	int       handplantYawFrom; // 0x100, yaw of the eye from (mode 7)
-	int       handplantYawTo; // 0x104, yaw of the eye to
-	float     handplantDistFrom; // 0x108, distance of the eye from (mode 7)
-	float     handplantDistTo; // 0x10C, distance of the eye to
-	float     handplantBlend; // 0x110, blend of mode 7, 0 to 1
-	int       halfpipeAirYawFrom; // 0x114, yaw from (mode 6)
-	int       halfpipeAirYawTo; // 0x118, yaw to
-	float     halfpipeAirHeightFrom; // 0x11C, height from (mode 6)
-	float     halfpipeAirHeightTo; // 0x120, height to
-	float     halfpipeAirDistFrom; // 0x124, distance from (mode 6)
-	float     halfpipeAirDistTo; // 0x128, distance to
-	float     halfpipeAirBlend; // 0x12C, blend of mode 6, 0 to 1
-	int       fpPitchBase; // 0x130, pitch of the first-person camera (mode 14)
-	int       fpCamPitch;        // 0x134
+	CollisionQuery stageQuery; // 0x9C, the walls near the target
+	BOOL      eyePushedIn; // 0xE0, a wall stands before the eye
+	float     cameraHeight;      // 0xE4, how far the eye is raised, up to 30
+	float     eyeDistanceXZ; // 0xE8
+	int       lockOnYaw; // 0xEC
+	int       graffitiYaw; // 0xF0
+	float     animationFrame; // 0xF4, of the camera animation
+	int       handplantPitch; // 0xF8, the plane that the eye moves in
+	int       handplantRoll; // 0xFC
+	int       handplantYawFrom; // 0x100, in that plane
+	int       handplantYawTo; // 0x104
+	float     handplantDistFrom; // 0x108
+	float     handplantDistTo; // 0x10C
+	float     handplantBlend; // 0x110, 0 to 1
+	int       halfpipeAirYawFrom; // 0x114
+	int       halfpipeAirYawTo; // 0x118
+	float     halfpipeAirHeightFrom; // 0x11C
+	float     halfpipeAirHeightTo; // 0x120
+	float     halfpipeAirDistFrom; // 0x124
+	float     halfpipeAirDistTo; // 0x128
+	float     halfpipeAirBlend; // 0x12C, 0 to 1
+	int       fpPitchBase; // 0x130, pitch when the first person began
+	int       fpCamPitch;        // 0x134, added to it by the stick
 	int       fpCamYaw;          // 0x138
-	float     fpDistFrom; // 0x13C, distance of the eye from (mode 14)
-	float     fpDistTo; // 0x140, distance of the eye to
-	float     fpBlend; // 0x144, blend of mode 14, 0 to 1
-	int       fpPhase; // 0x148, phase of mode 14
-	float     fpPosDistance; // 0x14C, distance of pos from the head
-	int       fpPitchInput; // 0x150, last pitch input of the stick
-	int       fpYawInput; // 0x154, last yaw input of the stick
-	D3DVECTOR regionEyeFrom; // 0x158, eye when mode 10 was entered
-	float     regionBlend; // 0x164, blend of mode 10, 0 to 1
-	UINT      framesWithoutWall; // 0x168, frames without a wall in front
-	DWORD     boostTexture0; // 0x16C, texture of the boost effect, copied from the act manager (0x8838)
-	DWORD     boostTexture1; // 0x170, texture of the boost effect, copied from the act manager (0x883C)
-	void *    miscFile;          // 0x174
-	CBufferEntryList *       quadList; // 0x178, the drawing list, made by g_drawFactory slot 4
-	struct CDrawFactory * drawFactory;         // 0x17C, g_drawFactory
-	CQuadBatch *    quadBatch;        // 0x180, made by g_drawFactory slot 9, draws the quads of the effect
-	BufferEntry *    quadEntry; // 0x184, its entry for the quad
-	MeshDescription             quadMesh; // 0x188, the fade quad: vertices and indices (the last two words unset)
+	float     fpDistFrom; // 0x13C, of the eye from the head
+	float     fpDistTo; // 0x140
+	float     fpBlend; // 0x144, 0 to 1
+	int       fpPhase; // 0x148, 0 the eye moves into the head, 1 it looks around
+	float     fpPosDistance; // 0x14C, of pos from the head
+	int       fpPitchInput; // 0x150
+	int       fpYawInput; // 0x154
+	D3DVECTOR regionEyeFrom; // 0x158, for cameraRegionMode 3
+	float     regionBlend; // 0x164, 0 to 1
+	UINT      framesWithoutWall; // 0x168, that the player stands with no ground ahead
+	DWORD     boostTexture0; // 0x16C, the two that the scene is drawn into in turns
+	DWORD     boostTexture1; // 0x170
+	void *    miscFile;          // 0x174, the texture that distorts it
+	CBufferEntryList *       quadList; // 0x178
+	struct CDrawFactory * drawFactory;         // 0x17C
+	CQuadBatch *    quadBatch;        // 0x180
+	BufferEntry *    quadEntry; // 0x184
+	MeshDescription             quadMesh; // 0x188, the quad of the size of the screen
 	DWORD                unused_0x1A8;
-	UINT      boostFrame; // 0x1AC, frames of the boost effect, 0 while the player does not boost
-	DWORD     boostAlpha; // 0x1B0, alpha of the blend quad, 0x80 to 0xFF
-	float     boostTextureInset; // 0x1B4, texture offset of the boost effect, grows while the alpha is high
-	float     fadeColour[4]; // 0x1B8, fade colour (alpha, red, green, blue)
-	float     fadeTarget[4]; // 0x1C8, its target, set by SetFade
-	float     fadeStep; // 0x1D8, fade step per frame
-	D3DCOLOR  overlay;           // 0x1DC, packed fade colour
-	BOOL      fadeDone; // 0x1E0, set when the fade reached its target
+	UINT      boostFrame; // 0x1AC, how long the player has boosted
+	DWORD     boostAlpha; // 0x1B0, 0x80 to 0xFF, of the picture blended over
+	float     boostTextureInset; // 0x1B4, by how much the last picture is enlarged
+	float     fadeColour[4]; // 0x1B8, (a, r, g, b)
+	float     fadeTarget[4]; // 0x1C8
+	float     fadeStep; // 0x1D8
+	D3DCOLOR  overlay;           // 0x1DC, fadeColour as it is drawn
+	BOOL      fadeDone; // 0x1E0
 	D3DVECTOR pos;               // 0x1E4
-	D3DVECTOR target; // 0x1F0, the point looked at
+	D3DVECTOR target; // 0x1F0
 	int       roll;              // 0x1FC
 	UINT      fov;               // 0x200
-	DWORD     animationIndex; // 0x204, camera animation of mode 0
+	DWORD     animationIndex; // 0x204, of the cutscene: cameraAnimations[2 + animationIndex]
 	UINT      mode;              // 0x208, CameraMode
 	D3DVECTOR finalEye;          // 0x20C
 	D3DVECTOR finalTarget;       // 0x218
-	int       finalRoll; // 0x224, roll of the frame, copied to the draw state
-	DWORD     viewYaw; // 0x228, yaw from the eye to the target, set each frame
-	DWORD     finalFov; // 0x22C, fov of the frame, copied to the draw state
-	float     eyeDistance; // 0x230, distance from the eye to the target, set each frame
-	int       keptYaw; // 0x234, yaw of the camera kept for the stick while hasKeptYaw is set
-	DWORD     hasKeptYaw; // 0x238, set while keptYaw is in use
+	int       finalRoll; // 0x224
+	DWORD     viewYaw; // 0x228, from the eye to the target
+	DWORD     finalFov; // 0x22C
+	float     eyeDistance; // 0x230, from the eye to the target
+	int       keptYaw; // 0x234, the stick goes by this yaw for a while after the camera has jumped
+	DWORD     hasKeptYaw; // 0x238
 	eACTID    windowID;            // 0x23C
 
 	PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldValue, struct PlayerSetup * setup);
@@ -86,9 +88,8 @@ struct PlayerCamera : CDrawBase {
 	virtual void DrawListUncoveredPause(unsigned);
 
 	void SetFade(UINT colour, float step);
-	static void SetOverlaySprayCans(eACTID overlay, int cans); // cdecl, shows the can count
+	static void SetOverlaySprayCans(eACTID overlay, int cans);
 
-	// Defined in JSRF/PlayerCameraModes (camera modes and their helpers)
 	void WallrideCamera(D3DVECTOR * eye, D3DVECTOR * target);
 	void ExecCutscene();
 	void ExecVictory();
@@ -105,8 +106,6 @@ struct PlayerCamera : CDrawBase {
 	void KeepViewYaw();
 	UINT GetViewportIndex();
 	void SetViewportRect(D3DRECT * viewport);
-	// Also called on CFadeManager and CEventCamera (all CDrawBase): it
-	// belongs to a common base, declared here until that is settled
 	DWORD PackColour(float * colour);
 	void LockOnCamera(D3DVECTOR * eye, D3DVECTOR * target);
 	void GraffitiCamera(D3DVECTOR * eye, D3DVECTOR * target);
@@ -121,11 +120,10 @@ struct PlayerCamera : CDrawBase {
 	void UpdateMoving();
 	void SetScreenViewport();
 	void ExecMoving();
-	// Defined in another object
 	void PlaceBehindPlayer(D3DVECTOR * eye, D3DVECTOR * target);
 	void ChaseCameraKeepDistance(D3DVECTOR * eye, D3DVECTOR * target);
 	void GrindCamera(D3DVECTOR * eye, D3DVECTOR * target);
-	void Nop0Arg() { }   // what the mode tables hold for a mode with nothing to do
+	void Nop0Arg() { }
 };
 
 #endif

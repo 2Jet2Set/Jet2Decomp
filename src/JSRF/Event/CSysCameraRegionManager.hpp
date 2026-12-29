@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Event/CSysCameraRegionManager.hpp
-Types of the object part 0x00039920-0x00039B4E: CSysCameraRegionManager
-(vtable 0x001CA168, one slot; global g_CameraRegionManager at 0x001EFC74).
-The list of camera regions that the mission commands make (CMission) and the
-list of members (one per CPlayer) that are tested against them every frame.
-The design is that of CSysChallengeRegionManager (CSysChallengeRegionManager).
+CSysCameraRegionManager (vtable 0x001CA168): the regions of the stage in which a mission places the camera,
+and the players who are tested against them every frame.
 */
 
 #ifndef CSYSCAMERAREGIONMANAGER_HPP
@@ -13,7 +10,7 @@ The design is that of CSysChallengeRegionManager (CSysChallengeRegionManager).
 #include <xtl.h>
 #include "../../MUSASHI/CollisionPlane.hpp"
 
-// Whether a point is inside a volume (0x90 bytes each; CSysTagManager.hpp)
+// Whether the point ref is in the volume (CSysTagManager.cpp)
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 
 // A volume (0x90 bytes): six plane points, then the six plane normals
@@ -21,35 +18,33 @@ struct CameraVolume {
 	D3DVECTOR vectors[12];
 };
 
-// What CMission::runNonblockingCmd hands over: the volume, then the values the
-// camera takes while a member is inside (read by offset)
+// A region as CMission::runNonblockingCmd gives it: the volume, and the values the camera takes in it
 struct CameraRegionSource {
 	CameraVolume volume;       // 0x00
 	DWORD            mode;     // 0x90
 	float            duration; // 0x94
 	BYTE             pad_0x98[0xA0 - 0x98];
 	D3DVECTOR        cameraPosition; // 0xA0
-	CollisionPlane   plane;    // 0xAC, the plane the camera of mode 1 keeps to
+	CollisionPlane   plane;    // 0xAC, for mode 1: the camera stays on it
 };
 
 // A camera region (0xCC bytes)
 struct CameraRegion {
-	CameraVolume volume;       // 0x00, what the members are tested against
+	CameraVolume volume;       // 0x00
 	DWORD            mode;     // 0x90
-	D3DVECTOR        cameraPosition; // 0x94, copied as a vector to the member
+	D3DVECTOR        cameraPosition; // 0x94
 	CollisionPlane   plane;    // 0xA0
 	float            duration; // 0xC0
 	CameraRegion * * prevNext; // 0xC4
 	CameraRegion *   next;     // 0xC8
 };
 
-// A member tested against the regions (0x4C bytes; CPlayer keeps one and
-// reads the part taken from the region it is in)
+// One who is tested against the regions, a player, with the values of the region it is in (0x4C bytes)
 struct CameraRegionMember {
 	D3DVECTOR        position;     // 0x00
 	BOOL             active;       // 0x0C, inside a region
-	DWORD            mode;         // 0x10, mode of the region the member is in
-	D3DVECTOR        cameraPosition; // 0x14, the camera position of the region
+	DWORD            mode;         // 0x10
+	D3DVECTOR        cameraPosition; // 0x14
 	CollisionPlane   plane;    // 0x20
 	float            duration; // 0x40
 	CameraRegionMember * * prevNext; // 0x44
@@ -62,7 +57,6 @@ struct CSysCameraRegionManager {
 	CameraRegionMember * members;       // 0x0C
 	CameraRegionMember * * membersTail; // 0x10
 
-	// Inline: the scalar deleting destructor 0x00039B30 stores the vtable only
 	CSysCameraRegionManager() : regions(NULL), regionsTail(&regions), members(NULL), membersTail(&members) { }
 	virtual ~CSysCameraRegionManager();
 

@@ -1040,7 +1040,6 @@ BOOL CPlayerInput::IsOnGraph(PathGraph * graph) {
 
 // Address: 0x000A6950
 // Status: matching
-// Inline: also expanded in FindPath and FillComputerInput.
 inline BOOL CPlayerInput::AreSectionsOpen(int * sectionIndices, int sectionCount) {
 	if (this->sectionRegion != NULL) {
 		return !g_routeSectionManager.AreSectionsClosed(this->sectionRegion, sectionIndices, sectionCount);

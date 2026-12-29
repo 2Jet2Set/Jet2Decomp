@@ -113,7 +113,6 @@ static ColliderSpherePart g_keikanColliderParts[2] = {
 // Address: 0x00218158
 static ColliderSphere g_keikanCollider = { g_keikanColliderParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
 
-// Inline: folded into 0x000B3DE0 (slot 15, inherited; the vtable needs a copy)
 inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

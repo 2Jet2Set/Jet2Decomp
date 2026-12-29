@@ -85,7 +85,6 @@ D3DVECTOR g_placedEnemyEffectPlaces[2] = {
 	{ 0.055f, -6.0f, -1.18f }
 };
 
-// Inline: folded into 0x000B3DE0 (slot 15, inherited; the vtable needs a copy)
 inline void CPlacedEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

@@ -1,7 +1,7 @@
-/* The action 0xE8 (vtable 0x001CB000, 0x50 bytes, Musashi): the effects of the game.
-Its children are the systems of quads (CParticleSystem); every effect is named by the number of its system
-(the "handle" CreateEffect returns), and a system can be linked to another one (linkedHandle) that
-follows it. The tags and the mission call its members with the action found by its ID. */
+/* JSRF Decompilation: JSRF/Effect/CEffectManager.hpp
+The effects of the game (eACTID_EFFECTMANAGER, vtable 0x001CB000). The children are the particle systems; the
+handle of an effect is the number of its first system, and linkedHandle leads to the others.
+*/
 #ifndef CEFFECTMANAGER_HPP
 #define CEFFECTMANAGER_HPP
 
@@ -99,14 +99,14 @@ enum eEFFECT {
 };
 
 struct CEffectManager : CActBase {
-	int  effectFile;     // index of the effect file, found by Exec0Default
+	int  effectFile;     // number of the effect file (0 to 5) that is loaded
 	BYTE pad_0x48[4];
-	int  waitingForFile;     // 1 until Exec0Default has found the file
+	int  waitingForFile;     // 1 until Exec0Default has found effectFile
 	CEffectManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int unused);
 	virtual ~CEffectManager();
 	virtual void Exec0Default();
 	virtual void Exec0Event();
-	virtual void Exec0FreezeCam();                     // the same body
+	virtual void Exec0FreezeCam();
 
 	int  CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * direction);
 	int  CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3DVECTOR * direction);

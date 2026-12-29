@@ -41,7 +41,6 @@ void CMarquee::Exec0Default() {
 	}
 }
 
-// Inline: the body of 0x00115F40 (slot 3)
 inline void CMarquee::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1:

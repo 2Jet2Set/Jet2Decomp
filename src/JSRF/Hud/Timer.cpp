@@ -16,7 +16,6 @@ inline Timer::Timer() {
 	QueryPerformanceFrequency(&this->frequency);
 }
 
-// Inline: the scalar deleting destructor 0x0006E950 stores the vtable only
 inline Timer::~Timer() {
 }
 

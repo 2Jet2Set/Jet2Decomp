@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Effect/CLensFlare.hpp
-Classes of the object at 0x00044940: CLensFlare, a sun lens-flare action created by CSunFlareSpawner;
-CSunFlareSpawner; LightStack, the stack of light settings; and
-CXboxSaveManager, the memory-unit save file code; then CModel and a group of
-drawing helpers.
-
-LightStack and LightSettings are declared in LightStack.hpp, SXboxSaveInfoHeader
-and CXboxSaveManager in CXboxSaveManager.hpp.
+CLensFlare, the sun and its lens flare.
 */
 
 #ifndef CLENSFLARE_HPP
@@ -16,24 +10,21 @@ and CXboxSaveManager in CXboxSaveManager.hpp.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Stage/CSysColiManager.hpp"
 
-// The buffer of quad vertices that g_drawFactory's slot 0x14 makes
 #include "../../MUSASHI/CQuadBuffer.hpp"
-// g_drawFactory (CDrawFactory.hpp): slot 0x14 makes a
-// CQuadBatch.
+// g_drawFactory
 
-// An element of the lens flare: copied from g_flareElements, three per flare
+// One of the spots of a lens flare, on the line from the sun through the middle of the screen
 struct FlareElement {
 	BOOL     unused_0x00;
-	float    scale;        // 0x04, position along the line from the sun through the screen centre
-	D3DCOLOR colourCentre; // 0x08, drawn with the sun at the centre of the view (t = 0)
-	D3DCOLOR colourEdge;   // 0x0C, drawn with the sun at the edge of the visible cone (t = 1)
-	float    sizeCentre;   // 0x10, size with the sun at the centre of the view
-	float    sizeEdge;     // 0x14, size with the sun at the edge of the visible cone
-	int      fadeStep;     // 0x18, drawn size step, 0..6
+	float    scale;        // 0x04, place on that line: 1 at the sun, 0 in the middle, below 0 beyond it
+	D3DCOLOR colourCentre; // 0x08, with the sun in the middle of the view
+	D3DCOLOR colourEdge;   // 0x0C, with the sun at the edge of the visible cone
+	float    sizeCentre;   // 0x10, the same for the size
+	float    sizeEdge;
+	int      fadeStep;     // 0x18, 0 to 6 while it fades in; nothing draws by it
 };
 
-// Settings of a flare, copied from g_flareSettings by the constructor's table
-// index argument
+// The settings of a flare, one of g_flareSettings
 struct FlareSettings {
 	DWORD    unused_0x00;
 	DWORD    unused_0x04;
@@ -69,31 +60,29 @@ struct FlareQuad {
 
 #include "../../MUSASHI/CVertexBuffer.hpp"
 
-// Action class with vtable 0x001CA788 (size 0x948), created by
-// CSunFlareSpawner for some stages: the sun and its lens flare. Each frame it
-// tests the line from the camera to the sun against the stage (up to 30
-// collision boxes) and fades the flare in and out.
+// The sun and its lens flare (vtable 0x001CA788). Each frame the line from the camera to the sun is tested
+// against the stage, and the flare fades in or out.
 struct CModel;
 struct CLensFlare : CActBase {
 	DWORD              unused_0x44;
 	int                state;        // 0x48: 0 off, 1 visible, 2 hidden, 3 fading in, 4 fading out
-	BOOL               fixedView;     // fixed: never updated from the camera
-	D3DVECTOR          cameraPosition;     // camera position (the parent's 0x44)
+	BOOL               fixedView;     // the sun stays at sunPosition from the camera and is always drawn
+	D3DVECTOR          cameraPosition;
 	FlareSettings  settings;     // 0x5C
 	DWORD              stageId;      // 0x78, also the effect file id
 	CQuadBuffer *     quadBuffer;
-	BOOL               sunGiven;     // sun position given by the constructor
+	BOOL               sunGiven;     // sunPosition was given to the constructor
 	D3DVECTOR          sunPosition;  // 0x84
 	D3DVECTOR          modelPosition;
-	D3DVECTOR          sunViewPosition; // sun position in view space
-	float              projected[2];  // projected sun position
-	float              screenOffsetX;     // projected position relative to the screen centre
+	D3DVECTOR          sunViewPosition; // in view space
+	float              projected[2];  // on the screen
+	float              screenOffsetX;     // from the middle of the screen
 	float              screenOffsetY;
 	DWORD              pad_0xB8[3];
 	float              viewCos;     // cosine of the angle between the view and the sun
-	float              cosFadeStart;     // Cos(0x271C)
-	float              cosFadeEnd;     // Cos(0x38E3), the edge of the visible cone
-	char               drawStyle;     // drawing style 0, 1 or 2
+	float              cosFadeStart;     // at 55 degrees the flare begins to fade
+	float              cosFadeEnd;     // at 80 degrees it is gone
+	char               drawStyle;     // 0 point sprites, 1 quads, 2 a model; always 0
 	DWORD              layers;
 	DWORD              unused_0xD8;
 	FlareElement * elements;     // 0xDC, three
@@ -105,10 +94,10 @@ struct CLensFlare : CActBase {
 	FlareVertex *  vertices;     // 0x138, three
 	CollisionQuery     queries[30];  // 0x13C
 	int                queryCount;   // 0x934
-	CVertexBuffer * billboardVertices; // never created here
-	struct FlareQuadVertex * billboardQuads; // quads written by WriteQuad
+	CVertexBuffer * billboardVertices; // NULL, like the next: nothing makes them
+	struct FlareQuadVertex * billboardQuads;
 	BOOL               filesPending; // 0x940
-	CModel *   sunModel;      // drawn by DrawSunModel; never created here
+	CModel *   sunModel;      // NULL: nothing makes it
 
 	CLensFlare(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD stageId,
 	             int settingsIndex, D3DVECTOR * sunPosition, DWORD layers, BOOL fixedView);
@@ -145,7 +134,7 @@ struct CLensFlare : CActBase {
 
 #include "../../MUSASHI/CBufferEntryList.hpp"
 
-// Element of a CModel mesh (0x20 bytes)
+// A part of a mesh of a CModel (0x20 bytes)
 struct ModelMeshPart {
 	DWORD  triangles;   // 0x00, primitives drawn from the part
 	DWORD  firstIndex;   // 0x04, first index of the part
@@ -162,23 +151,22 @@ struct ModelMatrix {
 	float m[16];
 };
 
-// A CModel mesh (0x6C bytes), built from a ModelNode
+// A mesh of a CModel (0x6C bytes), built from a ModelNode
 struct ModelMesh {
-	BufferEntry *      entry; // the device's entry; non-NULL: the mesh is drawn (DrawMeshTreeAtKeys); a skin's list keeps its MeshEntry here
-	BufferEntry *      outlineEntry;  // the second buffer (MakeOutlineEntry)
-	DWORD                  matrix;   // 0x08, index in the node tree: the mesh's slot in CModel::matrices
+	BufferEntry *      entry; // NULL: the mesh is not drawn; in the list of a skin a MeshEntry
+	BufferEntry *      outlineEntry;  // the outline (MakeOutlineEntry)
+	DWORD                  matrix;   // 0x08, index in CModel::matrices
 	ModelMeshPart * parts;       // 0x0C
 	UINT                   partCount; // 0x10
-	ModelMatrix     nodeMatrix;    // the node's 0x20
-	D3DVECTOR4             sphere; // the node's 0x10, a bounding sphere
-	ModelMesh *     child;       // 0x64, first child
-	ModelMesh *     sibling;     // 0x68, next sibling
+	ModelMatrix     nodeMatrix;    // the node's matrix
+	D3DVECTOR4             sphere; // the node's bounding sphere
+	ModelMesh *     child;       // 0x64, the first child
+	ModelMesh *     sibling;     // 0x68, the next one beside it
 };
 
 #include "../../MUSASHI/MeshDescription.hpp"
 
-// A node of the model file a CModel is created from (0x80 bytes); nodes
-// form a tree through 0x60 and 0x64 and are stored in an array
+// A node of the model file that a CModel is made from (0x80 bytes); the nodes are an array and form a tree
 struct ModelNode {
 	MeshDescription *    model;        // 0x00
 	PackedMaterial *       textures;     // 0x04
@@ -186,8 +174,8 @@ struct ModelNode {
 	DWORD                  partTextureIndex;
 	D3DVECTOR4             sphere;
 	ModelMatrix     matrix;
-	ModelNode *     child;        // first child
-	ModelNode *     sibling;        // next sibling
+	ModelNode *     child;        // the first child
+	ModelNode *     sibling;        // the next one beside it
 	DWORD                  unused_0x68;
 	UINT                   textureCount; // 0x6C
 	ModelMeshPart * parts;           // 0x70
@@ -195,15 +183,13 @@ struct ModelNode {
 	DWORD                  pad_0x78[2];
 };
 
-// Pairs staged in g_scratchPad while a CModel is created: a texture of
-// the model and its key from CreateMaterial
+// While a CModel is made: a texture of the model and the key that CreateMaterial gave it, in g_scratchPad
 struct ModelTextureKey {
 	PackedMaterial * texture;
 	DWORD  key;
 };
 
 
-// The shaders of CMusashi
 #include "../../MUSASHI/CVertexShader.hpp"
 #include "../../MUSASHI/CPixelShader.hpp"
 #include "../Mission/CModel.hpp"

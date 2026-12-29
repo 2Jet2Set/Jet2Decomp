@@ -1,12 +1,6 @@
 /* JSRF Decompilation: JSRF/Event/CFadeManager.cpp
-Object 0x000243F0-0x000246FF: CFadeManager (vtable 0x001C4D10, id 6), the screen
-fade of the game: the constructor, the draw, the colour setters and the three
-global functions that find the action and call them. Exec0Default (slot 1) is
-in the next object (FadeManagerExec).
-
-The constructor is defined first: VC7 emits it, with the scalar deleting
-destructor 0x000246E0, after the rest of the object, which is the original
-order (the destructor stays at 0x000243F0).
+CFadeManager, the screen fade of the game, and the functions that the rest of the game calls it by. Its
+Exec0Default is in FadeManagerExec.cpp.
 */
 
 #include "CEventCamera.hpp"
@@ -69,8 +63,7 @@ void CFadeManager::SetEndColour(DWORD packed, float fSpeed) {
 	this->m_fSpeed = fSpeed;
 }
 
-// Clamps the four channels to 0..1 and packs them as A8R8G8B8: the same code as
-// PlayerCamera::PackColour, into which the linker folds it.
+// Limits the four channels to 0 to 1 and packs them as A8R8G8B8.
 DWORD CFadeManager::PackColour(float * colour) {
 	for (UINT i = 0; i < 4; i++) {
 		colour[i] = fmin(colour[i], 1.0f);
@@ -113,8 +106,7 @@ BOOL IsFadeOver() {
 
 // Address: 0x000246E0
 // Status: matching
-// CFadeManager::`scalar_deleting_destructor', generated with the vtable of
-// the constructor.
+// CFadeManager::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x001EC020
 __declspec(align(32)) ScreenVertex g_fadeManagerQuad[2] = {
