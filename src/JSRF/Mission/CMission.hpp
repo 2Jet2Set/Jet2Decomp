@@ -327,6 +327,25 @@ struct BinDeathBall {
 	DWORD     unused_0x0C;
 };
 
+// The effects that a mission switches off (MissionBin::missionFlags[4]); getMissionFlags5Inverted gives those that
+// it leaves on
+enum eMISSIONEFFECT {
+	eMISSIONEFFECT_GRIND          = 1 <<  0,
+	eMISSIONEFFECT_WIND           = 1 <<  1,
+	eMISSIONEFFECT_DUST           = 1 <<  2,
+	eMISSIONEFFECT_WALLRIDERIBBON = 1 <<  3,
+	eMISSIONEFFECT_SKATETRAIL     = 1 <<  4,
+	eMISSIONEFFECT_SKATERIBBON    = 1 <<  5,
+	eMISSIONEFFECT_BOOSTTRAIL     = 1 <<  6,
+	eMISSIONEFFECT_BOOST          = 1 <<  7, // its particles and the picture that it draws out
+	eMISSIONEFFECT_STAGESHADOWS   = 1 <<  8,
+	eMISSIONEFFECT_STREAK         = 1 <<  9,
+	eMISSIONEFFECT_LENSFLARE      = 1 << 10,
+	eMISSIONEFFECT_SLIDE          = 1 << 11,
+	eMISSIONEFFECT_GROUNDTRAIL    = 1 << 12,
+	eMISSIONEFFECT_HEADWIND       = 1 << 13
+};
+
 // The head of a mission's .bin file. The lists behind it are offsets until resolveMissionBinPtrs has run.
 struct MissionBin {
 	UINT                   stageId;                   // 0x00

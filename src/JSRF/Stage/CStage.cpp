@@ -7,6 +7,7 @@ constructor.
 
 #include "CStage.hpp"
 #include "CStageRegions.hpp"
+#include "../Mission/CMission.hpp" // eMISSIONEFFECT
 
 UINT getMissionFlags5Inverted();
 
@@ -54,7 +55,7 @@ inline void CStage::DrawListFreezeCam(unsigned phase) {
 // Status: matching
 // Draw phases (the argument) of the stage file: 0 and 1 and 8 call one
 // method each, 7 stores the float ListSorted returns in m_fZ, 17 and 18
-// call DrawOwnMatrix only when bit 0x100 of getMissionFlags5Inverted is set.
+// call DrawOwnMatrix only when the mission leaves eMISSIONEFFECT_STAGESHADOWS on.
 // Other values do nothing.
 void CStage::DrawListDefault(unsigned phase) {
 	switch (phase) {
@@ -72,7 +73,7 @@ void CStage::DrawListDefault(unsigned phase) {
 		break;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
-		if (getMissionFlags5Inverted() & 0x100) {
+		if (getMissionFlags5Inverted() & eMISSIONEFFECT_STAGESHADOWS) {
 			this->stageFile->DrawOwnMatrix();
 		}
 		break;

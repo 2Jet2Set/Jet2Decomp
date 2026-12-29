@@ -120,13 +120,13 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	this->CreateCurves();
 
 	new CPlayerEffects(this, eACTID_NOTINDEXED, eACTFLAG_NONE);
-	if (getMissionFlags5Inverted() & 2) {
+	if (getMissionFlags5Inverted() & eMISSIONEFFECT_WIND) {
 		new CWindEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE);
 	}
-	if (getMissionFlags5Inverted() & 0x20) {
+	if (getMissionFlags5Inverted() & eMISSIONEFFECT_SKATERIBBON) {
 		new CSkateRibbon(this, eACTID_NOTINDEXED, eACTFLAG_NONE);
 	}
-	if (getMissionFlags5Inverted() & 8) {
+	if (getMissionFlags5Inverted() & eMISSIONEFFECT_WALLRIDERIBBON) {
 		new CWallrideRibbon(this, eACTID_NOTINDEXED, eACTFLAG_NONE);
 	}
 
@@ -575,7 +575,7 @@ void CPlayer::Exec1Default() {
 	this->TakeLockOn();
 	this->UpdatePose();
 	this->Blink();
-	if (this->animationFlags & 0x1800) {
+	if (this->animationFlags & (eANIMFLAG_SLIDE1 | eANIMFLAG_SLIDE0)) {
 		if (this->slideLoopSound < 0) {
 			this->slideLoopSound = this->StartSlideLoop();
 		} else if (IsSoundPlaying(this->slideLoopSound)) {
@@ -899,7 +899,7 @@ void CPlayer::Exec1Default() {
 			effect->SetEnabled(FALSE);
 		}
 	}
-	if (this->animationFlags & 0x2000) {
+	if (this->animationFlags & eANIMFLAG_RIBBONS) {
 		if (this->ribbonsOn == 0) {
 			effect = (CRibbonTrail *)g_lpActMan->GetAction(this->ribbonA);
 			if (effect != NULL) {
@@ -1148,7 +1148,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				GS_LERP(scale, GST_GIZA_CAMANG_XA, GST_GIZA_CAMANG_NR, GST_GIZA_CAMANG_XR, GST_GIZA_MESH);
 			}
 			scale = scale * this->streakIntensity * v.z * dist;
-			if (this->modelVisible && scale > 0.0f && (getMissionFlags5Inverted() & 0x200)) {
+			if (this->modelVisible && scale > 0.0f && (getMissionFlags5Inverted() & eMISSIONEFFECT_STREAK)) {
 				TransformNormal((float *)&this->gizaModel->direction, (float *)&this->moveVector);
 				this->gizaModel->scale = scale;
 				this->gizaModel->alphaOverride = fade;

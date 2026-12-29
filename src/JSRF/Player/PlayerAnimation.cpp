@@ -638,8 +638,8 @@ void CPlayer::UpdatePose() {
 	this->animationFlags = 0;
 	if (this->requestedAnimation != this->currentAnimation) {
 		PoseTreeAtTime(this->models[0]->meshes, this->previousPose, 0, this->pose, 0.0f);
-		BOOL keepFrame = (STATE_AT(this, this->currentAnimation)->flags & 1) && this->requestedAnimation == 0x11;
-		if ((STATE_AT(this, this->currentAnimation)->flags & 2) && !keepFrame && STATE_AT(this, this->requestedAnimation)->poseKind != 8) {
+		BOOL keepFrame = (STATE_AT(this, this->currentAnimation)->flags & PlayerStateEntry::KEEPS_FRAME) && this->requestedAnimation == 0x11;
+		if ((STATE_AT(this, this->currentAnimation)->flags & PlayerStateEntry::TURNS_AFTER) && !keepFrame && STATE_AT(this, this->requestedAnimation)->poseKind != 8) {
 			if (this->facingBackwards != 0) {
 				short * bone = (short *)this->previousPose->keys->arrays.rotation;
 				if (bone != 0) {
@@ -658,7 +658,7 @@ void CPlayer::UpdatePose() {
 				}
 			}
 		}
-		if (STATE_AT(this, this->requestedAnimation)->flags & 0x40) {
+		if (STATE_AT(this, this->requestedAnimation)->flags & PlayerStateEntry::TURNS_ROUND) {
 			short * bone = (short *)this->previousPose->keys->arrays.rotation;
 			if (bone != 0) {
 				UINT angle = bone[1] + this->angles[1];
@@ -694,14 +694,14 @@ void CPlayer::UpdatePose() {
 			}
 		}
 		if (this->requestedAnimation != 0x13) {
-			if (STATE_AT(this, previous)->flags & 8) {
+			if (STATE_AT(this, previous)->flags & PlayerStateEntry::BACKWARDS_AFTER) {
 				this->facingBackwards = 1;
-			} else if (STATE_AT(this, this->currentAnimation)->flags & 0x20) {
+			} else if (STATE_AT(this, this->currentAnimation)->flags & PlayerStateEntry::FORWARDS_AFTER) {
 				this->facingBackwards = 0;
 			}
-			if (STATE_AT(this, this->requestedAnimation)->flags & 4) {
+			if (STATE_AT(this, this->requestedAnimation)->flags & PlayerStateEntry::BACKWARDS) {
 				this->facingBackwards = 1;
-			} else if (STATE_AT(this, this->requestedAnimation)->flags & 0x10) {
+			} else if (STATE_AT(this, this->requestedAnimation)->flags & PlayerStateEntry::FORWARDS) {
 				this->facingBackwards = 0;
 			}
 		}
@@ -713,14 +713,14 @@ void CPlayer::UpdatePose() {
 	BYTE keyB;
 	float blend;
 	switch (STATE_AT(this, this->requestedAnimation)->poseKind) {
-	case 0:
+	case PlayerStateEntry::POSE_TABLE:
 		this->PoseTableAnimation();
 		break;
-	case 1:
+	case PlayerStateEntry::POSE_SLOPE_BLEND:
 		this->PoseSlopeBlend();
 		break;
-	case 3:
-	case 4:
+	case PlayerStateEntry::POSE_SKATE:
+	case PlayerStateEntry::POSE_SKATE_FAST:
 		if (((this->dashTimer > 0 || this->boostTimer > 0) && this->ramTimer == 0 && this->tiredTimer == 0)) {
 			this->boostPoseWeight += 0.083333336f;
 			if (this->boostPoseWeight > 1.0f) {
@@ -736,7 +736,7 @@ void CPlayer::UpdatePose() {
 		this->PoseSkatingFast();
 		PoseTreeBlend(this->models[0]->meshes, this->currentPose, 0, this->slowSkatePose, 0.0f, this->fastSkatePose, 0.0f, this->fastSkateBlend);
 		if (this->boostPoseWeight > 0.0f && this->facingBackwards == 0) {
-			this->animationFlags |= 0x4000;
+			this->animationFlags |= eANIMFLAG_HEADWIND;
 		}
 		if (this->speedForwards < 0.9259259f) {
 			this->fastSkateBlend -= 0.083333336f;
@@ -779,13 +779,13 @@ void CPlayer::UpdatePose() {
 			}
 		}
 		break;
-	case 2:
+	case PlayerStateEntry::POSE_FIRST_FRAME:
 		this->PoseFirstFrame();
 		break;
-	case 5:
+	case PlayerStateEntry::POSE_BY_SLOPE:
 		this->PoseBySlope();
 		break;
-	case 9:
+	case PlayerStateEntry::POSE_SLIDE_SLOPE_UP:
 		keyA = g_slideSlopeUpSoundFramesA[(int)this->animationFrame];
 		keyB = g_slideSlopeUpSoundFramesB[(int)this->animationFrame];
 		this->PoseSlideSlopeUp();
@@ -797,26 +797,26 @@ void CPlayer::UpdatePose() {
 			}
 		}
 		break;
-	case 10:
+	case PlayerStateEntry::POSE_SLIDE_SLOPE_DOWN:
 		keyA = g_slideSlopeDownSoundFrames[(int)this->animationFrame];
 		this->PoseSlideSlopeDown();
 		if (keyA == 0 && g_slideSlopeDownSoundFrames[(int)this->animationFrame] == 1) {
 			this->PlaySkateSound(1);
 		}
 		break;
-	case 11:
+	case PlayerStateEntry::POSE_EVENT:
 		this->PoseEventMotion();
 		break;
-	case 6:
+	case PlayerStateEntry::POSE_FIRST_THEN_FOLLOW:
 		this->PoseFirstThenFollow();
 		break;
-	case 7:
+	case PlayerStateEntry::POSE_FIRST_THEN_FOLLOW_SLOPE:
 		this->PoseFirstThenFollowSlope();
 		break;
-	case 12:
+	case PlayerStateEntry::POSE_FIRST_THEN_FOLLOW_LEAN:
 		this->PoseFirstThenFollowLean();
 		break;
-	case 13:
+	case PlayerStateEntry::POSE_SKATE_THEN_FOLLOW:
 		keyA = g_skateSoundFramesA[(int)this->animationFrame];
 		keyB = g_skateSoundFramesB[(int)this->animationFrame];
 		this->PoseFirstThenFollow();
@@ -952,9 +952,9 @@ void CPlayer::UpdatePose() {
 				}
 				flags |= frameFlags->flags;
 				if (this->sprayingTag != 0) {
-					this->animationFlags |= 0x40;
+					this->animationFlags |= eANIMFLAG_SPRAYTAG;
 				} else {
-					this->animationFlags |= 0x20;
+					this->animationFlags |= eANIMFLAG_SPRAYAIR;
 				}
 				this->sprayWeight += 0.083333336f;
 				if (this->sprayWeight > 1.0f) {
@@ -1084,7 +1084,7 @@ void CPlayer::UpdatePose() {
 	this->drawAngles[2] = TurnAngle(this->drawAngles[2], this->angles[2], ABS(AngleDiff(this->drawAngles[2], this->angles[2])) / 5);
 
 	// The sounds of the movement flags
-	if (this->animationFlags & 3) {
+	if (this->animationFlags & (eANIMFLAG_GRIND1 | eANIMFLAG_GRIND0)) {
 		UINT id = (UINT)this->railFlags >> 16;
 		if (this->grindLoopSound < 0) {
 			this->grindLoopSound = this->StartGrindLoop(id);
@@ -1103,7 +1103,7 @@ void CPlayer::UpdatePose() {
 		this->grindLoopSound = -1;
 	}
 	this->FollowFallVoice();
-	if ((this->animationFlags & 0x80) && this->stamina < this->stats->tiredStamina) {
+	if ((this->animationFlags & eANIMFLAG_TIRED) && this->stamina < this->stats->tiredStamina) {
 		if (this->tiredLoopSound < 0) {
 			this->tiredLoopSound = this->StartTiredLoop();
 		} else if (IsSoundPlaying(this->tiredLoopSound) != 0) {
@@ -1115,7 +1115,7 @@ void CPlayer::UpdatePose() {
 		StopSound(this->tiredLoopSound);
 		this->tiredLoopSound = -1;
 	}
-	if ((this->animationFlags & 0x100) && oldFrame < this->stats->voiceSeconds * 30.0f && this->stats->voiceSeconds * 30.0f <= this->animationFrame) {
+	if ((this->animationFlags & eANIMFLAG_VOICE) && oldFrame < this->stats->voiceSeconds * 30.0f && this->stats->voiceSeconds * 30.0f <= this->animationFrame) {
 		this->PlayAnimationVoice();
 	}
 	if (this->animationLocked != 0 && this->animationDone != 0) {

@@ -126,7 +126,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 	D3DRECT * viewport;
 	switch (phase) {
 	case eDRAWPHASE_CAMERA:
-		if (player->boostTimer <= 0 || (getMissionFlags5Inverted() & 0x80) == 0 || !player->IsInPlay()) {
+		if (player->boostTimer <= 0 || (getMissionFlags5Inverted() & eMISSIONEFFECT_BOOST) == 0 || !player->IsInPlay()) {
 			this->boostFrame = 0;
 			this->boostTextureInset = 0.0f;
 			this->boostAlpha = 0xFF;
@@ -164,7 +164,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 		viewport = &this->m_Viewport;
 		g_pMGameGLInterface->setViewport(viewport);
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 1.0f, 5000.0f);
-		if (player->boostTimer > 0 && (getMissionFlags5Inverted() & 0x80) != 0 && player->IsInPlay()) {
+		if (player->boostTimer > 0 && (getMissionFlags5Inverted() & eMISSIONEFFECT_BOOST) != 0 && player->IsInPlay()) {
 			if (this->boostFrame == 1) {
 				PushIdentityMatrix();
 				g_boostQuadVertices[0].x = (float)viewport->x1;

@@ -91,10 +91,10 @@ CGridCursor::~CGridCursor() {
 BOOL CGridCursor::ReadPad() {
 	UINT devices = XGetDevices(&XDEVICE_TYPE_GAMEPAD_TABLE);
 	UINT present[4];
-	present[0] = devices & 1;
-	present[1] = devices & 2;
-	present[2] = devices & 4;
-	present[3] = devices & 8;
+	present[0] = devices & XDEVICE_PORT0_MASK;
+	present[1] = devices & XDEVICE_PORT1_MASK;
+	present[2] = devices & XDEVICE_PORT2_MASK;
+	present[3] = devices & XDEVICE_PORT3_MASK;
 	if (present[this->slot] == 0) {
 		return FALSE;
 	}

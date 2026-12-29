@@ -170,15 +170,15 @@ void CPlayerEffects::Exec1Default() {
 	boneSpan.x = player->attachPointsWorld[4].x - player->attachPointsWorld[3].x;
 	boneSpan.y = player->attachPointsWorld[4].y - player->attachPointsWorld[3].y;
 	boneSpan.z = player->attachPointsWorld[4].z - player->attachPointsWorld[3].z;
-	if (getMissionFlags5Inverted() & 1) {
+	if (getMissionFlags5Inverted() & eMISSIONEFFECT_GRIND) {
 		D3DVECTOR dir = velocity;
 		if (FAbs(player->speedForwards) >= grindSetting(eGRAPHICSSETTINGTYPE_GRIND_NS)) {
 			speedEffectStrength(strength, player);
 			vNormalized(&dir, &dir);
-			keepEffect(effects, &this->handles[0], &this->active[0], (player->animationFlags & 1) && player->grindBraking == 0, eEFFECT_GRINDSPARKS, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, strength);
-			keepEffect(effects, &this->handles[1], &this->active[1], (player->animationFlags & 2) && player->grindBraking == 0, eEFFECT_GRINDSPARKS, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, strength);
-			keepEffect(effects, &this->handles[2], &this->active[2], (player->animationFlags & 1) && player->grindBraking != 0, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, strength);
-			keepEffect(effects, &this->handles[3], &this->active[3], (player->animationFlags & 2) && player->grindBraking != 0, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, strength);
+			keepEffect(effects, &this->handles[0], &this->active[0], (player->animationFlags & eANIMFLAG_GRIND0) && player->grindBraking == 0, eEFFECT_GRINDSPARKS, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, strength);
+			keepEffect(effects, &this->handles[1], &this->active[1], (player->animationFlags & eANIMFLAG_GRIND1) && player->grindBraking == 0, eEFFECT_GRINDSPARKS, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, strength);
+			keepEffect(effects, &this->handles[2], &this->active[2], (player->animationFlags & eANIMFLAG_GRIND0) && player->grindBraking != 0, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, strength);
+			keepEffect(effects, &this->handles[3], &this->active[3], (player->animationFlags & eANIMFLAG_GRIND1) && player->grindBraking != 0, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, strength);
 		} else {
 			keepEffect(effects, &this->handles[0], &this->active[0], FALSE, eEFFECT_GRINDSPARKS, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, 0.0f);
 			keepEffect(effects, &this->handles[1], &this->active[1], FALSE, eEFFECT_GRINDSPARKS, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, 0.0f);
@@ -186,13 +186,13 @@ void CPlayerEffects::Exec1Default() {
 			keepEffect(effects, &this->handles[3], &this->active[3], FALSE, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, 0.0f);
 		}
 	}
-	if (getMissionFlags5Inverted() & 0x800) {
+	if (getMissionFlags5Inverted() & eMISSIONEFFECT_SLIDE) {
 		D3DVECTOR dir = velocity;
 		if (FAbs(player->speedForwards) >= grindSetting(eGRAPHICSSETTINGTYPE_GRIND_NS)) {
 			speedEffectStrength(strength, player);
 			vNormalized(&dir, &dir);
-			keepEffect(effects, &this->handles[16], &this->active[16], (player->animationFlags & 0x800) != 0, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, strength);
-			keepEffect(effects, &this->handles[17], &this->active[17], (player->animationFlags & 0x1000) != 0, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, strength);
+			keepEffect(effects, &this->handles[16], &this->active[16], (player->animationFlags & eANIMFLAG_SLIDE0) != 0, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, strength);
+			keepEffect(effects, &this->handles[17], &this->active[17], (player->animationFlags & eANIMFLAG_SLIDE1) != 0, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, strength);
 		} else {
 			keepEffect(effects, &this->handles[16], &this->active[16], FALSE, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, 0.0f);
 			keepEffect(effects, &this->handles[17], &this->active[17], FALSE, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, 0.0f);
@@ -203,41 +203,41 @@ void CPlayerEffects::Exec1Default() {
 			strength = player->speedForwards * 0.432f;
 			strength = fmin(strength, 1.0f);
 			strength = fmax(strength, 0.2f);
-			keepEffect(effects, &this->handles[14], &this->active[14], (player->animationFlags & 0x200) != 0, eEFFECT_FEET, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, NULL, TRUE, strength);
-			keepEffect(effects, &this->handles[15], &this->active[15], (player->animationFlags & 0x400) != 0, eEFFECT_FEET, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, NULL, TRUE, strength);
+			keepEffect(effects, &this->handles[14], &this->active[14], (player->animationFlags & eANIMFLAG_SLIDEDUST0) != 0, eEFFECT_FEET, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, NULL, TRUE, strength);
+			keepEffect(effects, &this->handles[15], &this->active[15], (player->animationFlags & eANIMFLAG_SLIDEDUST1) != 0, eEFFECT_FEET, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, NULL, TRUE, strength);
 		}
 	}
-	if (getMissionFlags5Inverted() & 4) {
+	if (getMissionFlags5Inverted() & eMISSIONEFFECT_DUST) {
 		D3DVECTOR dir2 = velocity;
 		if (FSqrt(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z) > 1.0f) {
 			strength = player->speedForwards * 0.432f;
 			strength = fmin(strength, 1.0f);
 			strength = fmax(strength, 0.2f);
 			vNormalized(&dir2, &dir2);   // not used
-			keepEffect(effects, &this->handles[4], &this->active[4], (player->animationFlags & 8) != 0, eEFFECT_FEET, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, NULL, TRUE, strength);
-			keepEffect(effects, &this->handles[5], &this->active[5], (player->animationFlags & 0x10) != 0, eEFFECT_FEET, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, NULL, TRUE, strength);
+			keepEffect(effects, &this->handles[4], &this->active[4], (player->animationFlags & eANIMFLAG_DUST0) != 0, eEFFECT_FEET, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, NULL, TRUE, strength);
+			keepEffect(effects, &this->handles[5], &this->active[5], (player->animationFlags & eANIMFLAG_DUST1) != 0, eEFFECT_FEET, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, NULL, TRUE, strength);
 		}
 	}
 	D3DVECTOR * bone = &player->attachPointsWorld[3];
-	keepEffect(effects, &this->handles[6], &this->active[6], (player->animationFlags & 0x40) != 0, eEFFECT_SPRAYTAG, bone, &boneSpan, &boneSpan, FALSE, 0.0f);
-	keepEffect(effects, &this->handles[7], &this->active[7], (player->animationFlags & 0x20) != 0, eEFFECT_SPRAYAIR, bone, &boneSpan, &boneSpan, FALSE, 0.0f);
-	if (getMissionFlags5Inverted() & 0x40) {
+	keepEffect(effects, &this->handles[6], &this->active[6], (player->animationFlags & eANIMFLAG_SPRAYTAG) != 0, eEFFECT_SPRAYTAG, bone, &boneSpan, &boneSpan, FALSE, 0.0f);
+	keepEffect(effects, &this->handles[7], &this->active[7], (player->animationFlags & eANIMFLAG_SPRAYAIR) != 0, eEFFECT_SPRAYAIR, bone, &boneSpan, &boneSpan, FALSE, 0.0f);
+	if (getMissionFlags5Inverted() & eMISSIONEFFECT_BOOSTTRAIL) {
 		D3DVECTOR dir = velocity;
 		vNormalized(&dir, &dir);
 		keepEffect(effects, &this->handles[8], &this->active[8], player->boostTimer != 0, eEFFECT_BOOST, &player->attachPointsWorld[ePLAYERPOINT_BOOST0], NULL, &dir, TRUE, 1.0f);
 		keepEffect(effects, &this->handles[9], &this->active[9], player->boostTimer != 0, eEFFECT_BOOST, &player->attachPointsWorld[ePLAYERPOINT_BOOST1], NULL, &dir, TRUE, 1.0f);
 	}
-	if (getMissionFlags5Inverted() & 0x10) {
+	if (getMissionFlags5Inverted() & eMISSIONEFFECT_SKATETRAIL) {
 		D3DVECTOR dir = velocity;
 		vNormalized(&dir, &dir);
-		if (player->boostTimer == 0 && (player->animationFlags & 4) && player->surfaceAttribute != 2) {
+		if (player->boostTimer == 0 && (player->animationFlags & eANIMFLAG_SKATETRAIL) && player->surfaceAttribute != 2) {
 			keepEffect(effects, &this->handles[10], &this->active[10], TRUE, eEFFECT_SKATETRAIL, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, 1.0f);
 			keepEffect(effects, &this->handles[11], &this->active[11], TRUE, eEFFECT_SKATETRAIL, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, 1.0f);
 		} else {
 			keepEffect(effects, &this->handles[10], &this->active[10], FALSE, eEFFECT_SKATETRAIL, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, 1.0f);
 			keepEffect(effects, &this->handles[11], &this->active[11], FALSE, eEFFECT_SKATETRAIL, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, 1.0f);
 		}
-		if (player->boostTimer == 0 && (player->animationFlags & 4) && player->surfaceAttribute == 2) {
+		if (player->boostTimer == 0 && (player->animationFlags & eANIMFLAG_SKATETRAIL) && player->surfaceAttribute == 2) {
 			keepEffect(effects, &this->handles[12], &this->active[12], TRUE, eEFFECT_SKATETRAIL2, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, 1.0f);
 			keepEffect(effects, &this->handles[13], &this->active[13], TRUE, eEFFECT_SKATETRAIL2, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, 1.0f);
 		} else {
@@ -245,7 +245,7 @@ void CPlayerEffects::Exec1Default() {
 			keepEffect(effects, &this->handles[13], &this->active[13], FALSE, eEFFECT_SKATETRAIL2, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, 1.0f);
 		}
 	}
-	if (getMissionFlags5Inverted() & 0x1000) {
+	if (getMissionFlags5Inverted() & eMISSIONEFFECT_GROUNDTRAIL) {
 		if (FSqrt(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z) > 0.1f) {
 			strength = player->speedForwards * 0.61714286f;
 			strength = fmin(strength, 1.0f);
@@ -257,7 +257,7 @@ void CPlayerEffects::Exec1Default() {
 			keepEffect(effects, &this->handles[19], &this->active[19], FALSE, 0x19, &player->groundPoint, NULL, NULL, TRUE, 0.0f);
 		}
 	}
-	if (getMissionFlags5Inverted() & 0x2000) {
+	if (getMissionFlags5Inverted() & eMISSIONEFFECT_HEADWIND) {
 		PushIdentityMatrix();
 		RotateX(player->angles[0]);
 		RotateZ(player->angles[2]);
@@ -277,7 +277,7 @@ void CPlayerEffects::Exec1Default() {
 		dir.y = player->attachPointsWorld[ePLAYERPOINT_BODY].y;
 		dir.z = player->attachPointsWorld[ePLAYERPOINT_BODY].z;
 		vAdd(&dir, &offset);
-		keepEffect(effects, &this->handles[20], &this->active[20], (player->animationFlags & 0x4000) && player->boostTimer == 0, eEFFECT_HEADWIND, &dir, &normal, &normal, FALSE, 0.0f);
+		keepEffect(effects, &this->handles[20], &this->active[20], (player->animationFlags & eANIMFLAG_HEADWIND) && player->boostTimer == 0, eEFFECT_HEADWIND, &dir, &normal, &normal, FALSE, 0.0f);
 	}
 }
 

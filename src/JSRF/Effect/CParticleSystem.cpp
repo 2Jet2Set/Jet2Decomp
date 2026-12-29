@@ -1149,7 +1149,7 @@ void __cdecl EndAllEffects() {
 // more than 2 MB or kind 6 is not allowed. Kind 7 counts as 9.
 int CEffectManager::MakeSystem(int kind, CActBase * parent, ParticleParams * settings, ParticleParams * endSettings, D3DVECTOR * position, D3DVECTOR * direction) {
 	if (kind == eEFFECT_BOOST) {
-		if ((getMissionFlags5Inverted() & 0x80) == 0) {
+		if ((getMissionFlags5Inverted() & eMISSIONEFFECT_BOOST) == 0) {
 			return -1;
 		}
 	} else if (kind == eEFFECT_SKATERIBBON) {
@@ -2325,7 +2325,7 @@ int CEffectManager::CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * dir
 		return -1;
 	}
 	if (kind == eEFFECT_BOOST) {
-		if ((getMissionFlags5Inverted() & 0x80) == 0) {
+		if ((getMissionFlags5Inverted() & eMISSIONEFFECT_BOOST) == 0) {
 			return -1;
 		}
 	}
@@ -2377,7 +2377,7 @@ int CEffectManager::CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3
 		return -1;
 	}
 	if (kind == eEFFECT_BOOST) {
-		if ((getMissionFlags5Inverted() & 0x80) == 0) {
+		if ((getMissionFlags5Inverted() & eMISSIONEFFECT_BOOST) == 0) {
 			return -1;
 		}
 	} else if (kind == eEFFECT_SKATERIBBON) {

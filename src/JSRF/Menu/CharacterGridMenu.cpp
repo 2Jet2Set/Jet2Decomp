@@ -176,10 +176,10 @@ void CCharacterGrid::Exec0Default() {
 	case STATE_PAD_WAIT: {
 		DWORD devices = XGetDevices(&XDEVICE_TYPE_GAMEPAD_TABLE);
 		UINT pads[4];
-		pads[0] = devices & 1;
-		pads[1] = devices & 2;
-		pads[2] = devices & 4;
-		pads[3] = devices & 8;
+		pads[0] = devices & XDEVICE_PORT0_MASK;
+		pads[1] = devices & XDEVICE_PORT1_MASK;
+		pads[2] = devices & XDEVICE_PORT2_MASK;
+		pads[3] = devices & XDEVICE_PORT3_MASK;
 		if (pads[this->padWaitPlayer] != 0) {
 			this->state = this->stateBeforePadWait;
 			for (int i = 0; i < 4; i++) {
@@ -274,10 +274,10 @@ void CCharacterGrid::InitMenu() {
 BOOL CCharacterGrid::ArePadsConnected() {
 	DWORD devices = XGetDevices(&XDEVICE_TYPE_GAMEPAD_TABLE);
 	UINT pads[4];
-	pads[0] = devices & 1;
-	pads[1] = devices & 2;
-	pads[2] = devices & 4;
-	pads[3] = devices & 8;
+	pads[0] = devices & XDEVICE_PORT0_MASK;
+	pads[1] = devices & XDEVICE_PORT1_MASK;
+	pads[2] = devices & XDEVICE_PORT2_MASK;
+	pads[3] = devices & XDEVICE_PORT3_MASK;
 	for (UINT i = 0; i < 4; i++) {
 		if (this->hasPad[i] != 0 && pads[i] == 0) {
 			this->EnterPadWait(i);
@@ -305,13 +305,13 @@ void CCharacterGrid::DrawListDefault(unsigned) {
 // Address: 0x00071380
 // Status: matching
 // Moves the player to the next free cell to the right, or in the next column when the row has none, and
-// returns it. Without a free one it returns the cell itself, or -1 when another player holds that. Flag
-// 0x40000000 only looks, 0x80000000 keeps to the row.
+// returns it. Without a free one it returns the cell itself, or -1 when another player holds that. With
+// SEARCH_LOOK it moves nothing, with SEARCH_IN_LINE it keeps to the row.
 int CCharacterGrid::SearchCellRight(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[0];
 	do {
 		if (this->cells[to].unlocked != 0 && this->cells[to].selectedBy == -1) {
-			if ((flags & 0x40000000) == 0) {
+			if ((flags & SEARCH_LOOK) == 0) {
 				this->cells[cell].selectedBy = -1;
 				this->cells[to].selectedBy = player;
 				this->cursorCellId[player] = this->cells[to].id;
@@ -321,7 +321,7 @@ int CCharacterGrid::SearchCellRight(int player, int cell, UINT flags) {
 		}
 		to = this->cells[to].neighbour[0];
 	} while (to != cell);
-	if ((flags & 0x80000000) == 0) {
+	if ((flags & SEARCH_IN_LINE) == 0) {
 		int found = this->SearchNextColumn(player, this->GetCellColumn(cell), TRUE);
 		if (found >= 0) {
 			this->cells[cell].selectedBy = -1;
@@ -344,7 +344,7 @@ int CCharacterGrid::SearchCellLeft(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[1];
 	do {
 		if (this->cells[to].unlocked != 0 && this->cells[to].selectedBy == -1) {
-			if ((flags & 0x40000000) == 0) {
+			if ((flags & SEARCH_LOOK) == 0) {
 				this->cells[cell].selectedBy = -1;
 				this->cells[to].selectedBy = player;
 				this->cursorCellId[player] = this->cells[to].id;
@@ -354,7 +354,7 @@ int CCharacterGrid::SearchCellLeft(int player, int cell, UINT flags) {
 		}
 		to = this->cells[to].neighbour[1];
 	} while (to != cell);
-	if ((flags & 0x80000000) == 0) {
+	if ((flags & SEARCH_IN_LINE) == 0) {
 		int found = this->SearchNextColumn(player, this->GetCellColumn(cell), FALSE);
 		if (found >= 0) {
 			this->cells[cell].selectedBy = -1;
@@ -377,7 +377,7 @@ int CCharacterGrid::SearchCellDown(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[3];
 	do {
 		if (this->cells[to].unlocked != 0 && this->cells[to].selectedBy == -1) {
-			if ((flags & 0x40000000) == 0) {
+			if ((flags & SEARCH_LOOK) == 0) {
 				this->cells[cell].selectedBy = -1;
 				this->cells[to].selectedBy = player;
 				this->cursorCellId[player] = this->cells[to].id;
@@ -387,7 +387,7 @@ int CCharacterGrid::SearchCellDown(int player, int cell, UINT flags) {
 		}
 		to = this->cells[to].neighbour[3];
 	} while (to != cell);
-	if ((flags & 0x80000000) == 0) {
+	if ((flags & SEARCH_IN_LINE) == 0) {
 		int found = this->SearchNextRow(player, GetCellRow(cell), TRUE);
 		if (found >= 0) {
 			this->cells[cell].selectedBy = -1;
@@ -424,7 +424,7 @@ int CCharacterGrid::SearchNextColumn(int player, int group, BOOL forward) {
 		}
 		int found;
 		if (this->versusPlayerCount < this->unlockedCount) {
-			found = this->SearchCellDown(player, cell, 0xC0000000);
+			found = this->SearchCellDown(player, cell, SEARCH_LOOK | SEARCH_IN_LINE);
 		} else {
 			int to = this->cells[cell].neighbour[3];
 			if (this->cells[to].selectedBy == -1) {
@@ -468,7 +468,7 @@ int CCharacterGrid::SearchNextRow(int player, int group, BOOL forward) {
 		}
 		int found;
 		if (this->versusPlayerCount < this->unlockedCount) {
-			found = this->SearchCellRight(player, cell, 0xC0000000);
+			found = this->SearchCellRight(player, cell, SEARCH_LOOK | SEARCH_IN_LINE);
 		} else {
 			int to = this->cells[cell].neighbour[0];
 			if (this->cells[to].selectedBy == -1) {
@@ -507,7 +507,7 @@ int CCharacterGrid::ClaimStartCell(int rank, int slot) {
 		case 6: cell = 0x17; break;
 		default: cell = -1; break;
 		}
-		int found = this->SearchCellRight(rank, cell, 0xC0000000);
+		int found = this->SearchCellRight(rank, cell, SEARCH_LOOK | SEARCH_IN_LINE);
 		if (found >= 0) {
 			this->cells[found].selectedBy = slot;
 			this->cursorCellId[slot] = this->cells[found].id;
@@ -525,7 +525,7 @@ int CCharacterGrid::SearchCellUp(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[2];
 	do {
 		if (this->cells[to].unlocked != 0 && this->cells[to].selectedBy == -1) {
-			if ((flags & 0x40000000) == 0) {
+			if ((flags & SEARCH_LOOK) == 0) {
 				this->cells[cell].selectedBy = -1;
 				this->cells[to].selectedBy = player;
 				this->cursorCellId[player] = this->cells[to].id;
@@ -535,7 +535,7 @@ int CCharacterGrid::SearchCellUp(int player, int cell, UINT flags) {
 		}
 		to = this->cells[to].neighbour[2];
 	} while (to != cell);
-	if ((flags & 0x80000000) == 0) {
+	if ((flags & SEARCH_IN_LINE) == 0) {
 		int found = this->SearchNextRow(player, this->GetCellRow(cell), FALSE);
 		if (found >= 0) {
 			this->cells[cell].selectedBy = -1;
@@ -886,12 +886,12 @@ int CCharacterGrid::MoveCursor(int player, int cell, int direction) {
 
 // Address: 0x00070570
 // Status: matching
-// Moves the player from a cell to its neighbour on the right, also when another player holds that (flag
-// 0x40000000: only looks), and returns the neighbour. The other three differ in the direction; MoveCursor
+// Moves the player from a cell to its neighbour on the right, also when another player holds that (with
+// SEARCH_LOOK it only looks), and returns the neighbour. The other three differ in the direction; MoveCursor
 // calls them through a table.
 int CCharacterGrid::MoveCursorRight(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[0];
-	if (this->cells[to].selectedBy != player && (flags & 0x40000000) == 0) {
+	if (this->cells[to].selectedBy != player && (flags & SEARCH_LOOK) == 0) {
 		this->cells[cell].selectedBy = -1;
 		this->cells[to].selectedBy = player;
 		this->cursorCellId[player] = this->cells[to].id;
@@ -905,7 +905,7 @@ int CCharacterGrid::MoveCursorRight(int player, int cell, UINT flags) {
 // To the left; see MoveCursorRight.
 int CCharacterGrid::MoveCursorLeft(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[1];
-	if (this->cells[to].selectedBy != player && (flags & 0x40000000) == 0) {
+	if (this->cells[to].selectedBy != player && (flags & SEARCH_LOOK) == 0) {
 		this->cells[cell].selectedBy = -1;
 		this->cells[to].selectedBy = player;
 		this->cursorCellId[player] = this->cells[to].id;
@@ -919,7 +919,7 @@ int CCharacterGrid::MoveCursorLeft(int player, int cell, UINT flags) {
 // Up; see MoveCursorRight.
 int CCharacterGrid::MoveCursorUp(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[2];
-	if (this->cells[to].selectedBy != player && (flags & 0x40000000) == 0) {
+	if (this->cells[to].selectedBy != player && (flags & SEARCH_LOOK) == 0) {
 		this->cells[cell].selectedBy = -1;
 		this->cells[to].selectedBy = player;
 		this->cursorCellId[player] = this->cells[to].id;
@@ -933,7 +933,7 @@ int CCharacterGrid::MoveCursorUp(int player, int cell, UINT flags) {
 // Down; see MoveCursorRight.
 int CCharacterGrid::MoveCursorDown(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[3];
-	if (this->cells[to].selectedBy != player && (flags & 0x40000000) == 0) {
+	if (this->cells[to].selectedBy != player && (flags & SEARCH_LOOK) == 0) {
 		this->cells[cell].selectedBy = -1;
 		this->cells[to].selectedBy = player;
 		this->cursorCellId[player] = this->cells[to].id;
@@ -1139,7 +1139,7 @@ inline CGridSprite::CGridSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActF
 		}
 		break;
 	}
-	if (this->flags & 0x80000000) {
+	if (this->flags & FLAG_LIT) {
 		SET_MODEL_FLAG(this->image, eMODELFLAG_LIT, TRUE);
 	}
 }
@@ -1186,7 +1186,7 @@ void CGridSprite::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_OPAQUE1: case eDRAWPHASE_SORTED1: case eDRAWPHASE_OPAQUE2: case eDRAWPHASE_SORTED2:
 		g_pMGameGLInterface->SetDepthBias(this->depth - 25.0f);
 		PushIdentityMatrix();
-		if (this->flags & 0x80000000) {
+		if (this->flags & FLAG_LIT) {
 			LightSettings light = *g_lightStack.currentPart;
 			light.lightDirection1.x = 0.0f;
 			light.lightDirection1.y = 0.0f;
@@ -1212,7 +1212,7 @@ void CGridSprite::DrawListDefault(unsigned phase) {
 				this->image->entryList->ResetTextureTransform(0);
 			}
 		}
-		if (this->flags & 0x80000000) {
+		if (this->flags & FLAG_LIT) {
 			g_lightStack.PopPart();
 		}
 		PopMatrix();

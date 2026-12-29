@@ -67,7 +67,7 @@ struct CVersusModeSelect : CActBase {
 	UINT             stageMask;             // 0x60, the bits of the entries that can be picked
 	int              padWaitKind;                   // 0x64
 	VsModeButton rects[28];            // 0x68
-	DWORD            pads[4];              // 0x298, the pads that are connected (XGetDevices bits 1, 2, 4, 8)
+	DWORD            pads[4];              // 0x298, the pads that are connected (XGetDevices)
 	UINT             padCount;             // 0x2A8
 	DWORD            repeatDelay;            // 0x2AC
 	int              state;                // 0x2B0, 0-10, Exec0Default

@@ -21,6 +21,12 @@ struct MenuCell {
 };
 
 struct CCharacterGrid : CDrawBase {
+	// How the next cell is looked for
+	enum {
+		SEARCH_LOOK    = 1 << 30, // moves nothing
+		SEARCH_IN_LINE = 1 << 31  // of the row or the column only
+	};
+
 	enum {
 		STATE_START = 0,      // goes to STATE_WAIT_MENU
 		STATE_PICK = 2,       // the players move their cursors and pick cells

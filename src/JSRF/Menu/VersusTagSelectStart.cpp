@@ -61,22 +61,22 @@ int CVersusTagSelect::HasAllPads() {
 	DWORD devices = XGetDevices(&XDEVICE_TYPE_GAMEPAD_TABLE);
 	UINT present[4];
 	if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSSTARTS_PAD1) != 0) {
-		present[0] = devices & 1;
+		present[0] = devices & XDEVICE_PORT0_MASK;
 	} else {
 		present[0] = 1;
 	}
 	if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSSTARTS_PAD2) != 0) {
-		present[1] = devices & 2;
+		present[1] = devices & XDEVICE_PORT1_MASK;
 	} else {
 		present[1] = 1;
 	}
 	if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSSTARTS_PAD3) != 0) {
-		present[2] = devices & 4;
+		present[2] = devices & XDEVICE_PORT2_MASK;
 	} else {
 		present[2] = 1;
 	}
 	if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSSTARTS_PAD4) != 0) {
-		present[3] = devices & 8;
+		present[3] = devices & XDEVICE_PORT3_MASK;
 	} else {
 		present[3] = 1;
 	}

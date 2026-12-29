@@ -319,6 +319,25 @@ enum eJUMP {
 	eJUMP_DROPOFFRAIL = 9  // bumped into something, or stopped
 };
 
+// What an animation of the player switches on (CPlayer::animationFlags)
+enum eANIMFLAG {
+	eANIMFLAG_GRIND0     = 1 <<  0, // sparks at a foot, and the sound of the grind
+	eANIMFLAG_GRIND1     = 1 <<  1,
+	eANIMFLAG_SKATETRAIL = 1 <<  2,
+	eANIMFLAG_DUST0      = 1 <<  3, // at a foot
+	eANIMFLAG_DUST1      = 1 <<  4,
+	eANIMFLAG_SPRAYAIR   = 1 <<  5,
+	eANIMFLAG_SPRAYTAG   = 1 <<  6,
+	eANIMFLAG_TIRED      = 1 <<  7, // the sound of a tired player
+	eANIMFLAG_VOICE      = 1 <<  8,
+	eANIMFLAG_SLIDEDUST0 = 1 <<  9,
+	eANIMFLAG_SLIDEDUST1 = 1 << 10,
+	eANIMFLAG_SLIDE0     = 1 << 11, // sparks and the sound of the slide
+	eANIMFLAG_SLIDE1     = 1 << 12,
+	eANIMFLAG_RIBBONS    = 1 << 13,
+	eANIMFLAG_HEADWIND   = 1 << 14
+};
+
 // What CPlayer::SetUpJump sets up, the bits of g_jumpFlags. Nothing reads the others.
 enum eJUMPFLAG {
 	eJUMPFLAG_HOP            = 1 << 0,
@@ -756,7 +775,7 @@ struct CPlayer : CPlayerBase {
 	D3DVECTOR graffitiCamPos; // 0xE40
 	int       startFlags;       // 0xE4C
 	UINT      movementState; // 0xE50, MovementState
-	UINT      animationFlags; // 0xE54
+	UINT      animationFlags; // 0xE54, eANIMFLAG
 	UINT      cameraMode; // 0xE58, CameraMode
 	int       placeCameraBehind;  // 0xE5C
 	UINT      boostTimer; // 0xE60

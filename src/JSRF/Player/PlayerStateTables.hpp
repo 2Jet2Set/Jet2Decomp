@@ -13,7 +13,35 @@ What PlayerStateTables.cpp needs; the methods are in CPlayer.hpp.
 // One variant (0x30 bytes) of an entry of the table of the player's animations
 // (by currentAnimation) that GetStateEntry gives; the numbers are the offsets in the variant
 struct PlayerStateEntry {
-	int   poseKind;  // which update function runs the state (UpdatePose switch)
+	// poseKind
+	enum {
+		POSE_TABLE,
+		POSE_SLOPE_BLEND,
+		POSE_FIRST_FRAME,
+		POSE_SKATE,
+		POSE_SKATE_FAST,
+		POSE_BY_SLOPE,
+		POSE_FIRST_THEN_FOLLOW,
+		POSE_FIRST_THEN_FOLLOW_SLOPE,
+		POSE_SLIDE_SLOPE_UP = 9,
+		POSE_SLIDE_SLOPE_DOWN,
+		POSE_EVENT,
+		POSE_FIRST_THEN_FOLLOW_LEAN,
+		POSE_SKATE_THEN_FOLLOW        // with the sound of the skates
+	};
+
+	// flags
+	enum {
+		KEEPS_FRAME     = 1 <<  0, // when animation 0x11 follows
+		TURNS_AFTER     = 1 <<  1, // the turn of its last pose becomes the heading
+		BACKWARDS       = 1 <<  2,
+		BACKWARDS_AFTER = 1 <<  3,
+		FORWARDS        = 1 <<  4,
+		FORWARDS_AFTER  = 1 <<  5,
+		TURNS_ROUND     = 1 <<  6  // with the turn of the last pose; the speed changes its sign
+	};
+
+	int   poseKind;  // how UpdatePose poses it
 	float firstStep;  // frames per step of the first animation
 	float followStep;  // frames per step of the following animation
 	int   firstAnimation;  // first animation
@@ -24,7 +52,7 @@ struct PlayerStateEntry {
 	float followBlendStep;  // step of the blend
 	int   trailKind;  // which set of graphics settings (GST_GIZA_*) shapes the trail
 	int   popupRow;   // row of popupTable shown for the state (ShowGrindPopup), -1 for none
-	UINT  flags;     // 0x2C: 1, 2, 0x40 turn bookkeeping; 4, 8 face backwards on entry and after; 0x10, 0x20 ahead; 0x100 falls backward
+	UINT  flags;     // 0x2C; nothing reads 0x100
 };
 
 // The movement block the player is using (PlayerStats::move[invincible])
@@ -44,7 +72,7 @@ struct PlayerAnimEntry {
 	int  positiveLeanFileIndex; // blended in for a lean above 0 (variant 1): uphill on a rail, left in a slide; or -1
 	int  negativeLeanFileIndex; // for a lean below 0 (variant 2), or -1
 	int  playsOnce;  // nonzero when the animation is played once and then stops
-	UINT moveFlags;  // movement flags it sets (PoseTableAnimation)
+	UINT moveFlags;  // eANIMFLAG
 };
 
 extern PlayerStatePair g_playerStateEntries[];
