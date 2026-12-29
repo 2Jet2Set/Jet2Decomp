@@ -765,16 +765,8 @@ haveAnims:
 
 // Address: 0x00032790
 // Status: matching
-// Free function of the player files: drops the reads in progress (the animations and the
-// player being read, with the references and sound effect users they took), and the
-// players of the slots that nobody asked for with the initializer of a player. Both
-// halves release a player the same way: the reference on the shared animations (freed
-// with the last one), the .bin, the texture keys, the copies and models of the .dat,
-// and the users of the sound effect files.
-// The id is not used; the function ends with ret 4 like the other free functions of the
-// table (0x31360). The loops over the player being read are for loops sharing one
-// counter i: the texture-key loop then reloads the player at the top of every iteration,
-// and the shared counter gives the [esi + edx - 0x34] operand order of the copy loops.
+// Frees the player that is being read and every current player that is not requested again, with their
+// animations and sounds; the shared animations and the sound files go with their last user. id is not used.
 void FileManager::freeCurrentPlayer(UINT id) {
 	if (this->pendingSharedAnims != NULL) {
 		void * buf = this->pendingSharedAnims->buf;

@@ -349,18 +349,8 @@ found:
 
 // Address: 0x00038530
 // Status: matching
-// Builds a talk event from the contents of its file: a header, then the
-// tables of the lines of the talk for the five languages (the numbers of
-// every line and page), then the texts of the language wanted. The pages of a
-// line end with "$r"; the texts of the languages in front of the wanted one
-// are skipped. The header word at +8 is stored in charDelay twice (the second
-// store is the computed value).
-// The original passes the file in eax (a static function of the object that a
-// function of it calls).
-// Source forms the bytes depend on: the header is read with *filePos++ and the line
-// counts by a 5-step loop (unrolled by VC7); the 2-or-4 value is an if/else (VC7 turns it
-// into sete/lea only after dead-store elimination, so the first store stays); `end` is
-// declared once before the line loop, which carries it in a stack slot.
+// Builds a talk event from its file: for each of the five languages the tables of its lines and pages, then
+// the texts, of which only those of lang are kept. "$r" ends a page.
 static void parseTalkEvent(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE lang) {
 	UINT * filePos = fileBuf;
 	UINT i;
@@ -369,7 +359,7 @@ static void parseTalkEvent(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE 
 	talkEvent->language = lang;
 	talkEvent->unused_0x9C = *filePos++;
 	talkEvent->unused_0xA0 = *filePos++;
-	talkEvent->charDelay = *filePos++;
+	talkEvent->charDelay = *filePos++;   // overwritten below
 	if (lang == eLANGUAGE_JA) {
 		talkEvent->charDelay = 4;
 	} else {

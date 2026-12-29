@@ -298,18 +298,9 @@ void * FileManager::getEvent(UINT id, UINT y, UINT z) {
 
 // Address: 0x00028C60
 // Status: matching
-// Builds the scene of an event (EventData) from the contents of its .dat file: a header
-// (duration, the actors), then for each actor the tables of paths, animations, follows
-// and other tracks, and after the actors the tables of the scene itself and the names
-// of the files it uses (the part of a name up to "jet2\" is cut off). Every table is a
-// count followed by that many entries of the file, and every list is read through
-// filePos. The text language (lang) is not used.
-// The file comes in eax (a static function that readEvent, in the same object, calls).
-// Stack slots: one function-scope counter i for the actor loop and the scene loops and one
-// function-scope length for the three name loops give the original's three temporaries
-// (block-scope counters swap the actor index and the strength-reduced actor offset, and the
-// scene counters with length). The name after the block is copied from filePos + 6 before filePos
-// advances, which puts add ebx, 0x18 after the rep movsd.
+// Builds the scene of an event from its .dat file: the header, the tracks of each entity (paths, motions,
+// scenes, follows, ...), the tracks of the scene itself and the names of the files it uses, without the part
+// up to "jet2\". Every track is a count followed by that many entries. lang is not used.
 static void parseEventDatScene(UINT * fileBuf, EventData * eventInfo, eLANGUAGE lang) {
 	UINT i;
 	char name[260];

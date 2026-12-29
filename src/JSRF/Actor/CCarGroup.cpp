@@ -303,19 +303,8 @@ inline void BlendVector(D3DVECTOR * out, D3DVECTOR * from, D3DVECTOR * to, float
 
 // Address: 0x000B4A70
 // Status: matching
-// The arguments of the heading are in parentheses, as in MoveAlongTrack. The same steps as MoveAlongTrack
-// on two lanes, blended by rearBlend (here) and frontBlend (one step ahead).
-// What the original needed: the two lanes' points as one array (its 24-byte
-// slot sorts after the 12-byte vectors), one `fade` reused for both blends,
-// the last call reading the lane from the car again (lane stays in ebx, the
-// other lane in ebp), and the blends through BlendVector (with all four written
-// out in place, VC7 loads b before a in the position sums and swaps the rest
-// products). VC7 expands three calls of its size here and calls the fourth, so
-// the fourth is written out. Neutral spellings (locals, compound assignments, declaration
-// places) leave the swap in place.
-// Scheduler trace: after the call the ready list has fld (priority 47104), the store (8192) and add esp (5120), all at
-// cycle 33; the store pairs with the fld and the fcomp is ready only at 35. So the original's store is ready later than ours, or
-// the fcomp earlier, though every operand is the same. Writing the store in both arms gets the order but copies eax to ecx.
+// MoveAlongTrack for a car that changes lanes: takes the points of both lanes and blends them by rearBlend at the
+// car and by frontBlend at its look-ahead.
 void CCarGroup::MoveAlongBlendedTrack(CTrackCar * child) {
 	float fade = child->drive.rearBlend;
 	int lane = child->drive.lane;
@@ -356,6 +345,7 @@ void CCarGroup::MoveAlongBlendedTrack(CTrackCar * child) {
 		}
 		this->PointOnTrack(lane, child->drive.lookAhead + child->drive.distance, &p[0]);
 		this->PointOnTrack(other, child->drive.lookAhead + child->drive.distance, &p[1]);
+		// a fourth BlendVector would not be expanded in place
 		b.x = (p[1].x * fade) + (1.0f - fade) * p[0].x;
 		b.y = (p[1].y * fade) + (1.0f - fade) * p[0].y;
 		b.z = (p[1].z * fade) + (1.0f - fade) * p[0].z;

@@ -31,17 +31,8 @@ int AddTurn(int angle, int delta) {
 
 // Address: 0x000B99E0
 // Status: matching
-// Looks in the contacts of a sphere query for the first one with the type 0 or 1 (the player or an enemy) and makes
-// the hit record from it: the normal as the direction (its length, which must be above 0.5, is the strength), the
-// angle of that around the vertical axis, the contact's second vector and in 0x2C the side the hit came from. The
-// normal turned round must lie between the left and the right of the velocity. Returns 1
-// for a hit; the record is cleared first.
-// One result and one return: the return of the empty list is copied ahead of the loop and takes its 0 from the
-// zero that clears forward (mov eax, edx), as in the original. The two sides are an array whose first element stays
-// on the x87 stack (the unused word under the second), and the two transformed vectors are declared at the top, so
-// they do not share slots. The parentheses around the offset's two reads in the angle and around the two products
-// of the side of the hit give the original's order: without them the loads of
-// out->direction.x * out->normal.z are the other way round and the 1 of the result moves above the fsubp.
+// Makes a hit record of the first contact with the player or an enemy (types 0 and 1) when it is stronger than
+// 0.5 and comes from ahead. offCentre says on which side it hit. Returns 1 for a hit; the record is cleared first.
 int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out) {
 	int hit = 0;
 	memset(out, 0, sizeof(*out));
@@ -53,6 +44,7 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 		if (contact->otherType == 0 || contact->otherType == 1) {
 			float strength = vNorm(&contact->otherVelocity);
 			if (strength > 0.5f) {
+				// the brackets here and in offCentre decide the order of the loads
 				int angle = ATan(-(contact->otherVelocity.x), -(contact->otherVelocity.z));
 				PushMatrix();
 				IdentityMatrix();
@@ -173,15 +165,8 @@ void SetMeshPartColour(ModelMesh * mesh, DWORD materialData) {
 
 // Address: 0x000B9D20
 // Status: matching
-// Picks the contact to react to among those of a query: the nearest contact
-// with the stage, preferring the nearest of those that have bit 0 or 1 set,
-// and then any contact with an object that is nearer. *out is the contact
-// (NULL when there is none); the result is 1 when it is an object contact.
-// The contacts are indexed through the list at every use (the original loads list->stage again behind every
-// store through out), the counts are tested with > 0, the object flag is set ahead of the distance, and the flags
-// are tested bit by bit, which the compiler joins into one test of 3.
-// The first contact's flags are read once into a local and tested twice, bit by bit for the distance and as & 3
-// for the flag.
+// The nearest contact, in *out: one with the stage, those with flag 1 or 2 first, or an object that is nearer
+// still. Returns 1 when it is an object. *out is NULL when there is none.
 int PickContact(SegmentHits * list, void * * out) {
 	float flaggedDistance = -1.0f;
 	int flagged = 0;

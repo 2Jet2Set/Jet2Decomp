@@ -360,19 +360,10 @@ void CBenz::QueueFootQueries() {
 
 // Address: 0x000D6D80
 // Status: matching
-// FindHitWithFlags is a CPointWalker member that ignores this (the original
-// passes this in ecx, as does its other caller 0x000E8A98). In the tails that level a pair of corners the half is
-// computed before the middle: VC7 loads the operand of an add that the source mentions later first, so the half must be
-// mentioned first to give the original's fld st(1); fadd st(1) (see docs/compiler.md).
-// Notes: the found record is copied into a typed local before vSum (the
-// original keeps it in edi across the call); the direction is cleared with memset, which keeps the zero register
-// inside the branch (three 0.0f stores share it with the later store of 0).
-// Slot 8's move: settles the four corners below the object on the floor that
-// the queries of QueueFootQueries found (each corner keeps its own fall speed at
-// 0xA8 while it is in the air), plays the effect and the sound of a corner
-// that touches, levels the pairs of corners against each other, pushes the
-// object out along the longest of the contact normals, and turns it to the
-// slope of the corners.
+// Settles the car on the floor under its four corners: a corner over ground is set down on it, any other falls at
+// a speed of its own; two corners in the air take the tilt of the other two. A corner that touches a wall gives
+// an effect and a sound and pushes the car away. The car turns to the slope of its corners. When all four have
+// fallen 50 units it counts as defeated and is deleted.
 void CBenz::SettleOnFloor() {
 	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f && !(this->owner->flags & 0x1000000)) {
 		return;
@@ -440,6 +431,7 @@ void CBenz::SettleOnFloor() {
 						if (effects != NULL) {
 							effects->DeleteEffect(this->cornerEffects[i]);
 						}
+						// 0 still counts as an effect in the tests above
 						this->cornerEffects[i] = 0;
 					}
 					this->owner->StopSoundHandle(&this->sounds[i]);
@@ -495,6 +487,7 @@ void CBenz::SettleOnFloor() {
 		this->owner->flags &= ~0x80;
 	} else if (!grounded[2] && !grounded[3]) {
 		if (!grounded[0] && !grounded[1]) {
+			// half before middle here and below: it decides the order of the loads
 			float half = feet[2].y - feet[3].y;
 			float middle = (feet[0].y + feet[1].y) * 0.5f;
 			half *= 0.5f;

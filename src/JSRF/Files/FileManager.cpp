@@ -392,23 +392,9 @@ void FormatGraffitiName(int index) {
 
 // Address: 0x0002D570
 // Status: matching
-// The header is memset to spaces (the dword stores interleave with the pushes of
-// ReadFile only that way). The files of the save come from a table of one, like the
-// one of the tag menu's readers (GraffitiTagSave.cpp).
-// Every failure is an early return, and the two size tests and the kind test are
-// separate ifs, each with its own `CloseHandle(hFile); return FALSE;`. VC7 merges
-// those copies late, so the plain `return FALSE` exits share the epilogue of the
-// last return in the source (the wrong-magic delete, at the end of the function),
-// the delete of the failed pixel read and of the second signature failures joins
-// that block at its call, and ebx, ebp and esi are pushed after the strcpy. Joined
-// with `||`, the close-and-return block becomes the target of the plain exits and
-// ebp is pushed at entry; written as nested ifs that fall out to one close at the
-// end, the plain exits share that block's epilogue.
-// Reads the custom graffiti save U:\<GRAFFITIxxx>\save.dat for tag index id,
-// checks both signatures and the JSRF magic, and copies the pixels to
-// g_customTagPixels. Returns TRUE if the save is good. A failed header read, seek or
-// signature start leaks the file handle (and the pixel buffer after it is
-// allocated), as the original.
+// Reads the custom graffiti save U:\<GRAFFITIxxx>\save.dat of tag id, checks its size, the signatures of the
+// header and of the pixels and the letters JSRF, and copies the pixels to g_customTagPixels. Returns TRUE
+// when all is good. Some of the failures leave the file open, and some the pixel buffer allocated.
 BOOL FileManager::ReadCustomTagFile(UINT id) {
 	char drive[] = "X:\\";
 	drive[0] = 'U';

@@ -85,19 +85,9 @@ void * FileManager::getCurrentCharIcon(UINT id, UINT y, UINT z) {
 
 // Address: 0x00033C50
 // Status: matching
-// Reader of the character icon of one character (D:\Media\Disp\charicon\charNN.dat):
-// a tree of sections, read in steps. The first section holds the two textures, the second
-// the part textures of three models (copied), the third the models (over those of the
-// second, sharing no texture here). Every section is relocated (RelocateSection) when it
-// is entered, the entry of the next one is kept at 0x1678.
-// The states 1 and 2, 4 and 5, 7 and 8 fall through: the entry of the section is set in
-// the first one of the pair (so a read that entered the second one directly would use
-// an unset entry, which cannot happen).
-// The copies of the part textures take four times the size of the entry (the original allocates
-// size * 4 and copies size bytes).
-// A section head takes the next entry through `entry` and the first entry through `section`: VC7 orders
-// `pendingIcon + offset` by a hash of each operand's symbol number, and that number depends on how the
-// heads are written. Other spellings swap the operands of the loops below.
+// Reads the icon of a character (D:\Media\Disp\charicon\charNN.dat), one step a call: two textures, the part
+// textures of three models, then the models. A step that opens a section falls through to the one that reads
+// it.
 BOOL FileManager::readCharIcon() {
 	char path[256];
 	FileSection * section;
@@ -136,6 +126,7 @@ BOOL FileManager::readCharIcon() {
 		this->iconReadState = 5;
 	case 5:
 		for (UINT j = 0; j < 3; j++) {
+			// a defect: four times the size that is copied
 			if (entry->size != 0) {
 				this->pendingIcon->partTextures[j] = (UINT *)operator new(entry->size * 4);
 				memcpy(this->pendingIcon->partTextures[j], (void *)entry->offset, entry->size);

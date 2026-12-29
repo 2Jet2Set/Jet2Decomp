@@ -86,17 +86,8 @@ void * FileManager::getEnemy(UINT id, UINT y, UINT z) {
 
 // Address: 0x00027DC0
 // Status: matching
-// Each section loop counts with its own variable declared in its for statement (i, j, k):
-// VC7 then keeps the 0 of the whole function in ebp (the outer count test, the switch, the
-// count tests and NULL stores of every case, and case 0's compares after operator new) and
-// gives the counters of cases 2 and 1 that register, so the zero is set again at the top of
-// the section loop. One i declared in the section loop and counted by do/while loops (the
-// earlier form) gives i its own register and the immediates in case 0.
-// The mov ebx, edi; add edi, 0x10 pair (section copied out of the register that becomes the
-// entry) is `item = (FileSectionEntry *)(file + offset); section = (FileSection *)item++;`.
-// Reads the sections of the enemy's .bin file (sections of the file at 0, 1 and 2) into
-// its record: the first section's entries are kept as they are, those of the second are
-// relocated by RelocateMotion, the third's by the collision manager.
+// Fills the enemy's record from its .bin file: the part textures (section 0), the motions (1) and the
+// collision trees (2). They stay in the file's buffer; only their offsets are made into pointers.
 void FileManager::ParseEnemyBin(FileSection * file) {
 	EnemyFile * record = &this->enemyRecords[this->enemyReader.enemyId];
 	FileSectionEntry * entry = &file->first;
@@ -169,17 +160,9 @@ void FileManager::ParseEnemyBin(FileSection * file) {
 
 // Address: 0x00027F70
 // Status: matching
-// One section pointer serves both sections (`section = (BYTE *)item++;`, see ParseEnemyBin):
-// the model section then shares the texture section's stack slot as in the original. The
-// texture keys are `new DWORD[count]`: with operator new(count * 4) VC7 loads the file into
-// eax before the pushes and keeps the count in edx; the array new gives the original's
-// prologue (file in ecx, modelsOffsetOffset read first) and registers.
-// The texture loop is a plain for with i uninitialized before it: that is what keeps the zero in ebx for the count test and the
-// NULL store of the else.
-// Reads the textures and the models of an enemy's model file into its record. The
-// class of each model follows the flags of the enemy (modelFlags): the skinned model
-// (8), the larger model (0x10), the two shader models (0x40 and 0x2000) or the plain
-// CModel, and the flags set what they draw.
+// Loads the textures and the models of an enemy's .dat file into its record. modelFlags picks the class of
+// each model (8 CShadowModel, 0x10 CGizaModel, 0x40 CLayeredModel, 0x2000 CPaintModel, else CModel) and how
+// it is drawn.
 void FileManager::ParseEnemyDat(EnemyModelFile * file) {
 	FileSectionEntry * item = (FileSectionEntry *)((BYTE *)file + file->texturesOffset);
 	EnemyFile * record = &this->enemyRecords[this->enemyReader.enemyId];

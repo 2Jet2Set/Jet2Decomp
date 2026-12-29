@@ -218,20 +218,10 @@ CDemoCamera::~CDemoCamera() {
 
 // Address: 0x0007AF90
 // Status: matching
-// The empty-looking test of flag 8 holds an inline `nop` (the original has
-// test/je over a single nop). The __asm block is also why `this` lives in a
-// stack slot reloaded at every use and the flags are cleared only after the
-// camera copy. The buffers handed to SampleCameraAnim are 16 entries each (the
-// frame is 0xC4 bytes), of which eight are filled and read.
-// Slot 1: steps the camera along the path (entries points to the entries,
-// entry is the current one) and sets ready when the camera is ready.
-// The eye and target are the entry's own, taken through the current matrix,
-// or come from the animation SampleCameraAnim reads. The flags of an entry attach
-// the camera to players found through action 0xB (which holds a table of
-// action ids at 0x1244, each of which holds at 0x8D4 the id of the action
-// with the position at 0xCA4 and the angle at 0xCC0): bits 0-3 apply the
-// transform of the player of the mode (below 4), bits 4-7 put the target at
-// the average position of the players they select.
+// Puts the camera at the current entry of the path: at the entry's own eye and target, or where the camera
+// animation of the entry (keys) has it. Mode 0 to 3 names a player slot, and flags 1 and 4 place the entry at
+// that player's position and heading. Flags 0x10 to 0x80 each select a player: the camera looks 12 units
+// above the middle of those.
 #define ENTRY (this->entries[this->entry])
 #define PLAYER_ID(manager, slot) (((CPlayerSlots *)(manager))->stateIDs[slot])
 #define PLAYER_POS(act) (&((CPlayer *)(act))->position.x)
@@ -267,7 +257,7 @@ void CDemoCamera::Exec0Default() {
 					if (ENTRY.flags & 1) TranslateCoord(PLAYER_POS(target));
 					if (ENTRY.flags & 2) g_lpActMan->EnableDemoShadows();
 					if (ENTRY.flags & 8) {
-						__asm nop
+						__asm nop   // the original has only a nop here
 					}
 					if (ENTRY.flags & 4) RotateY(((CPlayer *)target)->angles[1]);
 					followedOk = TRUE;

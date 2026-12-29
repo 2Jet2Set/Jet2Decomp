@@ -274,17 +274,10 @@ void CArmKaijin::QueryCollisions() {
 
 // Address: 0x000D1D30
 // Status: matching
-// The move of the frame against the stage: on the arm (states 4 and 14) the
-// end of the arm is put on what the box query hit, 5 units out along its
-// normal; on a hit that the owner marks (0x2000000) an effect is played,
-// otherwise the arm direction (endDirection) is reflected off the normal. While
-// walking, the owner is put on the floor below it (or falls, clamped), then
-// it takes the place of the component, and while the arm is out the start
-// of the arm and its direction follow the model. Each kind of hit has its
-// own copy of the push-out and the copies of the normal and the point; VC7
-// merges them back into one tail (the 5.0 pushed before the test, ebp saved
-// before the branch). The new direction is copied field by field (a struct
-// copy goes through a pointer for all three stores).
+// Settles this frame's move against the stage. While the arm goes out its end stops 5 units off what it hits and
+// bounces on in the reflected direction, or, with the owner's flag 0x2000000 set, ends there with an effect.
+// Otherwise the owner is put on the ground or falls. Then the owner takes over the position, and while the arm
+// is out (flag 0x8000000) its root follows the bone of the model it grows from.
 void CArmKaijin::ResolveCollisions() {
 	void * hit;
 	int state = this->state;
@@ -418,15 +411,10 @@ BOOL CArmKaijin::IsArmClosed() {
 
 // Address: 0x000D22E0
 // Status: matching
-// Draws the arm: the bones of the arm model (models[4]) are set from the
-// points of the arm, each turned from the model's down {0, -1, 0} to the
-// direction toward the next point (the last ones toward endDirection), 20 bones per
-// draw of the model; the first draw starts at the bone that keeps the arm's
-// end on bone 20. Then the end pieces and the head are drawn (models 3 or 5
-// by the arm bone, and model 2 with the other one below it).
-// The bone index k is declared with its 0 before the first bone is computed
-// (k in ebx, the length in ebp); the end of the arm is copied field by
-// field, and both directions share one dot and one rotation.
+// Draws the arm: puts the 20 bones of the arm model along the points of the arm, each turned towards the next
+// point, and draws the model as often as the length takes; the first draw begins at the bone that makes the last
+// one end on the arm's end. Then draws the end piece there (model 3 or 5 by armBone), and on the body the root
+// piece and the end piece of the other arm.
 void CArmKaijin::DrawArm() {
 	CModel * arm = this->models[4];
 	UINT i = this->walkIndex + 1;

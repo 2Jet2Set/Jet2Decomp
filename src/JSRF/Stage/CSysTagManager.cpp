@@ -689,15 +689,8 @@ void Tag::UpdateViews() {
 
 // Address: 0x0003F9E0
 // Status: matching
-// Draws the paint on the tag (phase 6): first the mission data record with
-// the state of every mark, then the model of the tag for the marks of every
-// camera view.
-// The second lookup is CSysTagManager::IsTagActive expanded in place, as in
-// UpdateViews. The temporary `level` changes no code of its own, but VC7
-// numbers it with its own temporaries, and without it the address of the mark
-// source in the fade loop comes out as [index + base] instead of the
-// original's [base + index] (`[ecx + edi + 0x90]`; docs/compiler.md,
-// commutative operand order (4)).
+// Pass 6: writes the state of every mark into the tag's paint and draws it, then the marks as the current camera
+// sees them.
 void Tag::DrawPaint(UINT phase) {
 	if (phase != 6) {
 		return;

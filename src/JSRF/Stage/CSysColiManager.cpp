@@ -1082,16 +1082,8 @@ static inline BOOL BoxesOverlap(AABB * boundsA, AABB * boundsB) {
 
 // Address: 0x00018260
 // Status: matching
-// Register choice follows the use counts of the arguments: the normals are
-// copied through plane (the original's dead `add eax, 0x10` comes from
-// `&plane->normal`), the object box test is the inline BoxesOverlap, and plane
-// is a block-scope local of each loop (its slot after this and i).
-// Which of the triangles a box query found does the segment from..to cross
-// (from the front: only where the plane faces against the segment). The hits
-// are recorded in the manager's trace buffers; hits points at the first of
-// each kind. Returns whether there was one. The stage's per-triangle plane
-// and edge data is made on first use but never marked as made (planeMade
-// stays 0), so it is made again by every later query.
+// Finds the triangles a box query found that the segment crosses from the front. hits points at the first one of
+// the stage and of the objects in the manager's trace buffers. Returns whether there is one.
 BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, SegmentHits * hits, UINT mask, int objectId) {
 	UINT i;
 	BOOL        result;
@@ -1113,6 +1105,7 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 	for (i = 0; i < candidates->stageResultCnt; i++) {
 		if ((mask & candidates->stageResults[i].flags) != 0 && AxisBoxesOverlap(&seg, &candidates->stageResults[i].bounds)) {
 			StageCollisionQueryResult * tri = &candidates->stageResults[i];
+			// the original never sets planeMade, so every query makes the plane and edges again
 			if (tri->planeMade == 0) {
 				MakeTriangle((float *)&tri->trianglePlane, (float *)&tri->triangleVertices[0], (float *)&tri->triangleVertices[1], (float *)&tri->triangleVertices[2]);
 				MakeSegment((float *)&candidates->stageResults[i].triangleSegments[0], (float *)&candidates->stageResults[i].triangleVertices[0], (float *)&candidates->stageResults[i].triangleVertices[1]);
@@ -1337,22 +1330,9 @@ static __forceinline BOOL objectPieceHit(CSysColiManager * self, GrindPathNode *
 
 // Address: 0x00018920
 // Status: matching
-// Which rails (grind paths) of the stage and of objects pass near the
-// segment from..to, to within extent. A rail is a polyline of nodes, each
-// with a position and a normal; for every piece of it whose bounds meet the
-// bounds of the segment the function builds, from the piece and the normals
-// at its ends, up to two candidate directions across it, and takes the first
-// (against the segment's direction, or either when the rail allows it) whose
-// plane the segment crosses within extent. The hit records the rail, the
-// piece, where along it the segment passes (t), whether the rail runs
-// against dirA or dirB (dirA where the piece is steeper than about 10 degrees
-// from the vertical, dirB otherwise) and the distance from from. mask:
-// bit 0 the stage's rails, bit 1 the objects' rails, bits 4 and 5 rails and
-// the lips of halfpipes, bits 2 and 3 whether the back of a rail or lip counts. Returns
-// whether there was a hit. Where the caller gives dirA but not dirB, dirB is
-// read from dirA's local copy before that is set (the original's defect).
-// toCorner is one array for both loops and the piece and its hit point are
-// each loop's own: the order of the frame shows which locals the loops share.
+// Finds the rails among the results of a query that pass the segment within extent. mask: 1 the stage's, 2 the
+// objects', 0x10 rails, 0x20 lips of halfpipes, 4 and 8 also the back of a rail or a lip. A hit is backwards when
+// the rail runs against dirA, or against dirB where it is nearly upright. Returns whether there is one.
 BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, float extent, GrindPathHits * hits, D3DVECTOR * dirA, D3DVECTOR * dirB, UINT mask, int objectId) {
 	LineSegment line;
 	AABB        queryBounds;
@@ -1383,6 +1363,7 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 		dirA = &localA;
 	}
 	if (dirB == NULL) {
+		// a defect: localA is only set when there was no dirA either
 		localB.x = localA.x;
 		localB.y = localA.y;
 		localB.z = localA.z;
@@ -1703,16 +1684,8 @@ float __cdecl IntersectPlanes(float * out, float * planeA, float * planeB) {
 
 // Address: 0x00019970
 // Status: matching
-// The test of the model's box is written through node->model and the local
-// is taken behind it: the value the loop keeps is then numbered after the
-// vertex pointers, and where the failed box test and the end of the body
-// meet it is reloaded ahead of current.
-// Collects the triangles of an object's collision tree that touch the query
-// box into the query's object results (0x134-byte records at objectQueryResults):
-// for every node whose model box overlaps the query, every triangle that the
-// query mask accepts gets its box made in the next free record (objectResultCnt)
-// and the record is kept only if that box overlaps too. Then the children of the
-// node are walked, and the loop goes on with the next sibling.
+// Adds the triangles of an object's collision tree that touch the query's box to its results, with their
+// corners of this frame and the last. Goes through the children and the next siblings of node.
 void CSysColiManager::CollectObjectTriangles(CollisionQuery * query, ObjectModelNode * node, UINT collisionId, UINT objectNumber) {
 	for (; node != NULL; node = node->next) {
 		if (node->model != NULL && this->AxisBoxesOverlap(&node->model->bounds, &query->bounds)) {

@@ -11,17 +11,8 @@ destructor, generated with the vtable.
 
 // Address: 0x000AF090
 // Status: matching
-// Every angle of the loop goes through the float local `degrees`: for the
-// negated ones it keeps fchs (written inline, VC7 folds -x * c into x * -c);
-// for the z angles it renumbers VC7's temporaries so that the stores of
-// spawn.placement.position.y and .z sink below the pushes of GetRotationCoord
-// as in the original (field order, a structure copy or a loop copy do not).
-// Copies the placement and the record it selects, places the object and
-// makes its model and collider. Then it places every entry of the record's
-// list relative to itself (the record's offset and rotation, then the entry's)
-// and hands the placements of each kind (0, 2, 7) to the factory MakeStageObjects,
-// marking every object made. Without a placement or a model the action
-// deletes itself.
+// Places the object, makes its model and collider, and makes the objects of the record's list around it, one
+// action for each kind (0, 2, 7). Without a placement or a model the action deletes itself.
 CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	this->regionVisible = 0;
@@ -322,15 +313,8 @@ inline void CStageParentObject::Exec0Event() {
 
 // Address: 0x000AFA90
 // Status: matching
-// The float local `length` for the vNorm result only renumbers VC7's
-// temporaries: without it the load of entries[i].kind in the loop is
-// `mov eax, [eax + ecx]`, where the original has `[ecx + eax]` (no spelling of
-// the entry access itself changes it).
-// When the first contact of the player (type 0) with the box or sphere has some
-// strength, throws every object the action made away from it: each gets a
-// random direction (the contact's normal turned by up to 22.5 degrees on
-// every axis) and a random speed of up to 2.5, handed to the object of its
-// kind. Then the action ends (state 10).
+// When the player hits the object, throws the objects made around it the way it was hit, each turned up to 22.5
+// degrees on every axis and 0 to 2.5 times as fast. The object itself is then gone (state 10).
 void CStageParentObject::Exec1Default() {
 	switch (this->state) {
 	case 1:

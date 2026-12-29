@@ -281,15 +281,8 @@ void CMotionStageObject::Exec0Default() {
 
 // Address: 0x000B3970
 // Status: matching
-// States 3 and 5 break to the shared reset of regionVisible/visible (VC7 copies
-// it into both paths); a return with its own copy splits the zero register
-// and loads the first result count. The two rotation calls and the two FAbs
-// calls are written per branch: VC7 merges each pair and keeps the constant
-// pushes (and the hoisted argument slot) per arm.
-// In state 1 a strong enough hit sends the object off (state 3) in the
-// direction of the hit, rotated a quarter turn to the side it came from. In
-// states 3 and 5 a contact with the stage moves the object out of it, and a
-// contact with something solid stops it.
+// State 1: a hit stronger than 0.4 sends the object off (state 3), a quarter turn to the side it was hit on.
+// States 3 and 5: contacts push the object out of the stage, and ground under it (flags 1 and 2) stops it.
 void CMotionStageObject::Exec1Default() {
 	switch (this->state) {
 	case 3:
@@ -315,6 +308,7 @@ void CMotionStageObject::Exec1Default() {
 						this->velocity.x = 0.0f;
 						this->velocity.y = 0.0f;
 						this->velocity.z = 0.0f;
+						// from 3 through 5 to 1 at once
 						if (this->state == 3) {
 							this->state = 5;
 						}

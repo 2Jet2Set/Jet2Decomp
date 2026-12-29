@@ -846,15 +846,9 @@ void CTank::PoseCollision() {
 
 // Address: 0x000EF0E0
 // Status: matching
-// The probes of the four floors: each probe asks the collision manager for the contacts
-// of its box (the corners, 8 above and 0 below), takes the height of the nearest contact
-// below the corner as the place of the foot (footFall) or, without one, lets the foot fall
-// by the step of the fall. The four feet are then evened out (a foot without a contact
-// follows the one next to it) and the middle of the two pairs gives the new position, the
-// pull of the contacts' normals is added, and the angles of the owner follow the slope.
-// The loop indexes every array by i. Written with pointers stepped side by side, the loop pass
-// pairs the two 12-byte cursors and puts the lower corner's step behind the foot's; the normal
-// is chosen in an if/else of two calls, as a local it outranks the foot's pointer for ebp.
+// Settles the tank on the floor under its four corners: a corner over ground is set down on it, any other falls
+// at a speed of its own; two corners in the air take the tilt of the other two. Walls push the tank away, and it
+// turns to the slope of its corners.
 void CTank::FollowFloor() {
 	SegmentHits lists;
 	D3DVECTOR back;

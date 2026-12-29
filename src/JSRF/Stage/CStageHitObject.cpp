@@ -318,19 +318,8 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 
 // Address: 0x000B8A60
 // Status: matching
-// The flag `ok` is set again at the start of the turns, though it is already TRUE there. The second assignment is
-// one more reference in a block of the state, which puts the flag ahead of the turn locals (34 against 31 without
-// it): it takes edi, which still holds the 1 for `state = 1` in state 0. State 0 sets the state first and its
-// statements in this order: written as the other state functions have them, the lea of the velocity comes ahead of
-// the state's store and the z sum of state 3 loads position first (the order of the reads numbers them). The two
-// extents of the last block are an array: the first is spilled and the second stays on the x87 stack, which is the
-// original's 8-byte frame with its second slot never referenced.
-// The states of an object that is knocked away and turns to rest (the record's bit 31
-// is clear). State 0 sets the object up at its placement and goes on as
-// state 1, which queues the collider once its region and the object are
-// visible. State 3 (after a hit) lets it fall, moves it and turns it towards
-// rest; when it has rested it blends to its second motion (4) and plays it
-// (5), then fades (6) and goes (7).
+// The update of an object that can be knocked away. States: 1 stands, 3 flies and turns to rest, 4 blends to its
+// second motion, 5 plays that, 6 fades out, 7 gone. An object without a second motion fades at once.
 void CStageHitObject::UpdateKnocked() {
 	BOOL ok = TRUE;
 	int spin;

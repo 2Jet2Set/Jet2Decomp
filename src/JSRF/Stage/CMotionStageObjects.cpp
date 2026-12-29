@@ -424,26 +424,12 @@ void CMotionStageObjects::PlaceTurnedEntry(UINT index) {
 
 // Address: 0x000B1770
 // Status: matching
-// First update of the kinds 0 and 2, by the state of the entry (stateFlags bit
-// 30 is set after a contact, bit 31 of the record's flags stops the motion at
-// its end):
-//  0  sets the entry up (scale, positions, the collider follows the position,
-//     or the box the placement's matrix), then runs as state 1
-//  1  queues the collider and poses the collision file at the frame; goes to
-//     state 3 when somebody stands on the object (flags bit 23)
-//  3  advances the motion by frameStep; at its end goes to 1, 4 (fades out) or,
-//     by the flags, 5, 6 or 7; the collision file is posed at the next frame
-//  5  waits until nobody stands on the object, then goes to 8
-//  6  holds; 7 holds turned about the vertical axis; 8 runs the motion back,
-//     and goes to 3 again when somebody stands on it (unless flags bit 22)
-//  4  fades alpha by 4 and returns to state 0
-// Case 5 is written with the test inverted (`!(a && b > 0)`): that is what gives
-// the `ja`. Cases 1, 5, 6, 7 and 8 end with the call that registers the
-// collision object, which VC7 turns into a tail jump.
+// First update of kinds 0 and 2: runs the motion of one entry by its state.
 void CMotionStageObjects::RunMotion(UINT index) {
 	float limit;
 	float next;
 	switch (this->objects[index].state) {
+	// sets the entry up, then goes on as at rest
 	case 0:
 		this->objects[index].state = 1;
 		this->objects[index].scale[0] = this->objects[index].placement.scale[0];
@@ -497,6 +483,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 		}
 		this->objects[index].regionHandle = g_stageRegions.FindRegion(&this->objects[index].position, this->objects[index].regionHandle);
 		this->objects[index].lightValue = g_stageRegions.GetLightValue(&this->objects[index].position, this->objects[index].regionHandle);
+	// at rest; with flag 0x800000 it starts when somebody stands on it
 	case 1:
 		if (this->objects[index].regionVisible != 0 && this->objects[index].visible != 0) {
 			if (this->objects[index].data.flags & 0x200000) {
@@ -525,6 +512,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 			}
 		}
 		break;
+	// plays the motion; the flags say what follows
 	case 3:
 		this->objects[index].frame += this->objects[index].frameStep;
 		limit = (float)this->objects[index].activeMotion->frames;
@@ -580,6 +568,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 			g_collisionManager.registerObjectCollisions(&this->objects[index].collisionEntry);
 		}
 		break;
+	// at the end; goes back (8) when nobody stands on it
 	case 5:
 		if (this->objects[index].data.flags & 0x200000) {
 			g_collisionManager.BoxColliderBounds(&this->objects[index].boxCollider);
@@ -602,6 +591,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 			g_collisionManager.registerObjectCollisions(&this->objects[index].collisionEntry);
 		}
 		break;
+	// stays at the end
 	case 6:
 		if (this->objects[index].data.collisionKey != -1) {
 			PushIdentityMatrix();
@@ -613,6 +603,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 			g_collisionManager.registerObjectCollisions(&this->objects[index].collisionEntry);
 		}
 		break;
+	// stays at the end, turned, until it is out of sight
 	case 7:
 		if (this->objects[index].visible == 0) {
 			this->objects[index].frame = 0.0f;
@@ -632,6 +623,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 			g_collisionManager.registerObjectCollisions(&this->objects[index].collisionEntry);
 		}
 		break;
+	// plays the motion back; without flag 0x400000 it starts again when stepped on
 	case 8:
 		this->objects[index].frame -= this->objects[index].frameStep;
 		if (this->objects[index].frame <= 0.0f) {
@@ -663,6 +655,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 			g_collisionManager.registerObjectCollisions(&this->objects[index].collisionEntry);
 		}
 		break;
+	// fades out and starts over
 	case 4:
 		this->objects[index].alpha -= 4;
 		if (this->objects[index].alpha < 0) {

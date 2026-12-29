@@ -205,15 +205,7 @@ CPatcar::~CPatcar() {
 
 // Address: 0x000E8280
 // Status: matching
-// Case 3 holds the test of visibility 1 and 2 in a BOOL: written directly in the
-// if (else-if chain, nested else with a negative test, a temporary for the
-// new flags, the test of 3 inverted or first, a switch, a goto, a local copy
-// of visibility) the compiler lays the block of 3 before the block of
-// 1 and 2 (je, je); through the BOOL the || keeps its je/jne shape and the
-// block of 1 and 2 comes first as in the original.
-// Slot 2: draws the model (pass 3) with its tag, or takes the place of the
-// model in view space (pass 2); the pass 13 draws the effect model and the
-// passes 15 and 16 the extra model while the model is shown.
+// Pass 2 gives the depth for the sort, 3 draws the car with its tag, 13 its light, 15 and 16 its shadow.
 void CPatcar::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
@@ -473,15 +465,8 @@ inline void RaisedCopy(D3DVECTOR * dst, D3DVECTOR * src, float dy) {
 
 // Address: 0x000E89C0
 // Status: matching
-// In the tails that level a pair of corners the half is computed before the middle, as in CBenz::SettleOnFloor.
-// The corner in the air loads its fall speed before the copy (fld [speed] ahead of the dword moves, then fadd
-// [corner.y]), through RaisedCopy.
-// Slot 9's move: settles the four corners below the object on the floor that
-// the queries found (each corner keeps its own fall speed at 0xA8 while it is
-// in the air), plays the effect and the sound of a corner that touches,
-// levels the pairs of corners against each other, pushes the object out
-// along the longest of the contact normals and turns it to the slope of the
-// corners. It is CBenz::SettleOnFloor without the fall of the object.
+// CBenz::SettleOnFloor without the fall to its end: sets the four corners down or lets them fall, levels them,
+// gives an effect and a sound where a corner touches a wall, pushes the car off it and turns it to the slope.
 void CPatcar::SettleCorners() {
 	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f && !(this->owner->flags & 0x1000000)) {
 		return;
@@ -602,6 +587,7 @@ void CPatcar::SettleCorners() {
 		}
 	} else if (!grounded[2] && !grounded[3]) {
 		if (!grounded[0] && !grounded[1]) {
+			// half before middle here and below: it decides the order of the loads
 			float half = feet[2].y - feet[3].y;
 			float middle = (feet[0].y + feet[1].y) * 0.5f;
 			half *= 0.5f;

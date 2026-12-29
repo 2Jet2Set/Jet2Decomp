@@ -312,22 +312,16 @@ inline void CBouncingStageObjects::DrawListEvent(unsigned phase) {
 
 // Address: 0x000BC160
 // Status: matching
-// The result of NearestContact is tested in the if itself (a named result gave
-// cmp eax, ebp) and each branch copies the contact out of `found`, which is
-// declared in the block (at function scope it took the slot above the loop
-// counter).
-// Moves the objects that were touched: state 1 (at rest) takes the push of
-// the first contact with the stage as its speed and goes to state 3; state 3
-// adds the push of the contact each frame, reflects the speed off the
-// triangle that the object hit (damped by the bounce and the friction of its
-// record) and caps it. Pass-through spin on the result list: the original
-// loops forever on a result whose type is neither 0 nor 1.
+// Moves the objects that are touched. At rest (state 1) an object takes the push of the player or an enemy as its
+// speed and starts to bounce (3). Bouncing, it takes further pushes and bounces off the stage and the objects,
+// slowed by its record's friction; no speed passes 2. Once it has bounced it goes (10) when it is out of sight.
 void CBouncingStageObjects::Exec1Default() {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->objects[i].active != 0) {
 			switch (this->objects[i].state) {
 			case 3: {
 				ColliderResult * hit = this->objects[i].sphereQuery.results;
+				// the loop never goes on to the next result: the original hangs when the first one is of another type
 				if (hit != NULL) {
 					do {
 						if (hit->otherType == 0) {

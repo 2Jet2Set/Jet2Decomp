@@ -76,19 +76,9 @@ void * FileManager::getMap(UINT id, UINT y, UINT z) {
 
 // Address: 0x00035640
 // Status: matching
-// Reader of one map (D:\Media\Disp\map\stageNN.bin and .dat), in steps like the SprNorm
-// reader: the .bin supplies three tables (partTextures, motions, tables), the .dat the textures
-// and the models that take the part textures. The states 4 and 5, 7 and 8, 0xA and 0xB,
-// 3 and 0xD, 0x10 and 0x11, 0x13 and 0x14 fall through; section and entry are set in the
-// first state of a pair and are uninitialized when a continuation state is entered
-// directly, as in the original.
-// The order of the section, entry and currentSection assignments in each state decides
-// which local gets which register: entry first in the four table states, currentSection
-// first in the model state 0x14 (that gives the original's `mov ebx, eax; mov [..], eax`).
-// The model loop switches on i - 1 (the original keeps i - 1 in a stack slot starting at
-// -1 next to a byte offset for the arrays): for stage 0 every model except those listed
-// (1 to 7, 0xE, 0xF, 0x12, 0x13, 0x16) gets the flag 0x40. The call that builds the model
-// is written in both branches of the stage test, as the original has two copies.
+// Reads a map (D:\Media\Disp\map\stageNN.bin and .dat), one step a call: part textures, motions and tables
+// from the .bin, textures and models from the .dat. A step that opens a section falls through to the one that
+// reads it.
 BOOL FileManager::readMap() {
 	char binPath[256];
 	char datPath[256];
@@ -253,6 +243,7 @@ BOOL FileManager::readMap() {
 				if (this->mapPending->id != 0) {
 					this->mapPending->models[i]->Create(g_pMGameGLInterface, g_drawFactory, nodes);
 				} else {
+					// models 1 to 7, 0xE, 0xF, 0x12, 0x13 and 0x16 of map 0 go without the flag
 					switch (i - 1) {
 					case 0: case 1: case 2: case 3: case 4: case 5: case 6:
 					case 0xD: case 0xE: case 0x11: case 0x12: case 0x15:

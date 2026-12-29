@@ -17,17 +17,9 @@ between DrawListDefault and them) and the scalar deleting destructor
 
 // Address: 0x000B4FD0
 // Status: matching
-// Makes the objects of the placements. Each placement selects a record of
-// the stage object file (its id is file number * 0x400 + index); the object is
-// left out when the record is the character that the player has unlocked
-// (id 0x1402) or, when the action is made with flag 8, for models that IsSortedModel takes (a second action then makes the object alone). Else the
-// model, its motion and collision files are loaded, the pose is set up through
-// the matrix stack, and collision objects are made for the models that have
-// several (0x83C, 0x868, 0xC43, 0xC44). Records that list children get a copy
-// of the placement per child with the child's id, handed to the factory
-// MakeStageObjects (kinds 4 and 5) or made one by one as CStageHitObject (kind 6).
-// `type` is not set when no child is listed; the original reads it there only
-// behind the child count, so it never matters.
+// Makes the item of each placement: its record, model, motion, collision and rails, and the objects its record
+// lists as children. Placement 0x1402 is left out once character 0x11 is unlocked. With flag 8 a model that
+// IsSortedModel takes gets a set of its own.
 CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
 	if (placements == NULL) {
@@ -320,15 +312,9 @@ void CStageObjectSet::Exec0Default() {
 
 // Address: 0x000B5EB0
 // Status: matching
-// Draw list of the items whose handle in CStageRegions is live, by phase:
-//  0     poses the model at its motion
-//  1     poses the model (kind 0 stores the matrix before the pose, kind 1
-//        after), stores its matrix and asks GetModelVisibility for the depth and
-//        visibility; draws it when record flag bit 24 is set or it is visible
-//  2, 7  as 1, then the depth (or 1.5 with record flag bit 30) becomes m_fZ
-//  3, 8  draws the model unless GetModelVisibility hid it (bit 24 draws it anyway)
-// The draw code appears twice in the original, once behind phase 1 and once
-// behind phases 3 and 8; the other phases do nothing.
+// Draws the items in sight. Pass 0 only draws; 1 poses, looks how visible the model is and draws; 2 and 7 pose
+// and look, and give the depth for the sort; 3 and 8 draw. Record flags: 0x1000000 always draws,
+// 0x40000000 turns each mesh to the camera, 0x10000000 draws both sides.
 void CStageObjectSet::DrawListDefault(unsigned phase) {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->items[i].active != 0 && this->items[i].regionHandle != -1 && g_stageRegions.IsVisible(this->items[i].regionHandle) != 0) {

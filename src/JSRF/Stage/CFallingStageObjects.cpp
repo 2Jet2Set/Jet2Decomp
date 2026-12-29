@@ -28,16 +28,9 @@ CPlayerSlots::~CPlayerSlots() {
 
 // Address: 0x000A8370
 // Status: matching
-// Index-based loops reproduce the hoisted, biased pointers (+0x4c) of the
-// original; the store order of controller, unused_0x08 and charId picks that
-// bias. The id of the second loop steps with the loop (a recomputed id gives a
-// different register for the perPlayer pointer).
-// Hands the globals of every controller (0..3) and every other player slot
-// (4..31) to the player state of the slot, making the state when there is
-// none. The globals of controller n are at fixed distances from
-// eGLOBAL_CONTROLLER_BASE + n: the player's block (-0x40), the character
-// (-0x80), the walk target (-0x20), the controller (0) and three values
-// (+0x20, +0x60, +0x80).
+// Starts the players whose globals hold a PlayerStart: fills the slot's PlayerSetup from the slot's other globals
+// and hands it to the slot's CPlayerInput, which is made when there is none. Clears the start and the end
+// position afterwards, so each is used once.
 void CPlayerSlots::Exec0Default() {
 	UINT controllerCount = 0;
 	for (UINT i = 0; i < 32; i++) {

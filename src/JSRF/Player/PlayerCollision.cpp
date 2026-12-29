@@ -775,7 +775,8 @@ UINT CPlayer::SweepBody(D3DVECTOR * from, D3DVECTOR * to, CollisionContact * con
 				if (depth < 0.0f) {
 					for (j = 0; j < count; j++) {
 						if (this->IsSamePlane(&contacts[j].plane, &plane, stage[i].vertices)) {
-							if (contacts[count].madeBySphere == 0) {   // the original tests the record behind the last contact, not contacts[j]
+							// the original tests the record behind the last contact, not contacts[j]
+							if (contacts[count].madeBySphere == 0) {
 								for (UINT k = 0; k < 3; k++) {
 									UINT used = contacts[j].pointCount;
 									UINT m;
