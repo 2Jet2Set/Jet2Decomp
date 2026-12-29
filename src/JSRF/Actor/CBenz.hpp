@@ -44,11 +44,11 @@ struct CBenz : CPointWalker {
 		STATE_REMOVE
 	};
 
-	BYTE                    pad_0x78[0x30];
+	DWORD                   unused_0x78[12];
 	float                   footFallSpeed[4];    // 0xA8
-	BYTE                    pad_0xB8[0x10];
+	DWORD                   unused_0xB8[4];
 	int                     lastYaw;             // 0xC8
-	BYTE                    pad_0xCC[4];
+	DWORD                   unused_0xCC;
 	Sphere                  viewSphere;     // 0xD0, the model's place in view space
 	int                     visibility;     // 0xE0, eVISIBILITY
 	float                   lastSpeed;          // 0xE4

@@ -33,7 +33,7 @@ struct CTextBoxTransmission : CMessageWindow {
 	UINT                state;          // 0x94
 	UINT                unused_0x98;
 	D3DVECTOR           position;       // 0x9C
-	UINT                pad_0xA8[3];
+	DWORD               unused_0xA8[3];
 	char *              text;           // 0xB4, a copy of the text of the row
 	UINT                priority;       // 0xB8, of the row
 	UINT                namePosition;   // 0xBC

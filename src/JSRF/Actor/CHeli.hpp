@@ -63,7 +63,7 @@ struct CHeli : CPointWalker {
 	};
 
 	int                      pointIndex;      // 0x78, the point it is at, rounded
-	BYTE                     pad_0x7C[0xC];
+	DWORD                    unused_0x7C[3];
 	int                      visibility;    // 0x88, eVISIBILITY
 	HeliRecord *     record;        // 0x8C
 	int                      shotsLeft;       // 0x90
@@ -80,7 +80,7 @@ struct CHeli : CPointWalker {
 	float                    animationFrame;      // 0xC8
 	float                    restFrame;            // 0xCC, of the rest animation
 	float                    fireFrame;             // 0xD0, of the shot
-	BYTE                     pad_0xD4[0xC];
+	DWORD                    unused_0xD4[3];
 	float                    sinceShot;             // 0xE0
 	ColliderSphere *         collider;      // 0xE4
 	ColliderSphere *         shape;         // 0xE8

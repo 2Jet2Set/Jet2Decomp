@@ -62,10 +62,10 @@ struct CHarrier : CPointWalker {
 		STATE_REMOVE
 	};
 
-	BYTE                     pad_0x78[0x10];
+	DWORD                    unused_0x78[4];
 	int                      visibility;    // 0x88, eVISIBILITY
 	HarrierRecord *     record;        // 0x8C
-	BYTE                     pad_0x90[8];
+	DWORD                    unused_0x90[2];
 	int                      mode;          // 0x98, MODE_*
 	Sphere                   viewSphere;        // 0x9C, the model's place in view space
 	int                      countdown;      // 0xAC

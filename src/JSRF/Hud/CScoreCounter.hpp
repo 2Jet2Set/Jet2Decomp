@@ -25,7 +25,7 @@ struct CScoreCounter : CActBase {
 	UINT            saved;           // 0x48, the number of quads in the batch
 	int             digits[7];       // 0x4C, of shown, -1 for none
 	int             next[7];         // 0x68, of value, -1 where the digit stays
-	BYTE            pad_0x84[0xA0 - 0x84];
+	DWORD           unused_0x84[7];
 	int             shown;           // 0xA0
 	int             value;           // 0xA4
 	MenuVertex  label[4];        // 0xA8

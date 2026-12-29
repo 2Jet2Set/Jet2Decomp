@@ -15,7 +15,7 @@ CPlacedBarricade (vtable 0x001CE740): a placed model of three parts with an anim
 struct CPlacedBarricade : CActBase {
 	D3DVECTOR                position;    // 0x44
 	Angles       angles;      // 0x50
-	BYTE                     pad_0x5C[4];
+	DWORD                    unused_0x5C;
 	CModel *               model1;        // 0x60
 	CModel *               model2;        // 0x64
 	CModel *               model3;        // 0x68

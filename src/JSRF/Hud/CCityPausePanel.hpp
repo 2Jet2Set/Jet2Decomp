@@ -32,7 +32,7 @@ struct CCityPausePanel : CActBase {
     Motion * stickAnim;     // 0x94
     float stickFrame;               // 0x98
     D3DVECTOR position;             // 0x9C
-    BYTE pad_0xA8[0x1A8 - 0xA8];
+    DWORD unused_0xA8[64];
     int unused_0x1A8;
     int unused_0x1AC;
     int selection;                  // 0x1B0

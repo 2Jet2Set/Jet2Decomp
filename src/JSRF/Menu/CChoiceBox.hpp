@@ -35,12 +35,12 @@ struct CChoiceBox : CActBase {
 	CModel *          firstChoice;         // yes, lit when chosen
 	CModel *          secondChoice;         // no
 	CModel *          frame;
-	BYTE                pad_0x54[8];
+	DWORD               unused_0x54[2];
 	float               alpha;          // 0x5C, 0 to 1
 	int *               done;       // is set to 1 when the box closes
 	int *               choice;         // 0x64, is set to a CHOICE_
 	D3DVECTOR           position;       // 0x68
-	BYTE                pad_0x74[8];
+	DWORD               unused_0x74[2];
 	int                 state;
 	int                 unused_0x80;
 	char *              message;        // 0x84, a copy

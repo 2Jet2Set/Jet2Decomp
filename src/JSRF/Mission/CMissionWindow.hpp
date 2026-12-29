@@ -148,10 +148,10 @@ struct CMissionWindow : CActBase {
 	int    trickScore;
 	int    multiplier;
 	int    comboScore;
-	BYTE   pad_0x16D8[4];
+	DWORD  unused_0x16D8;
 	int    trick;
 	int    trickKind;
-	BYTE   pad_0x16E4[0x16F0 - 0x16E4];
+	DWORD  unused_0x16E4[3];
 	int    shownKind;      // of the clear screen or the menu that is shown
 	int    lastClearType;
 	DWORD  unused_0x16F8;

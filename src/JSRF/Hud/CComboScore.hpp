@@ -22,7 +22,7 @@ struct CComboScore : CActBase {
 	int             trickDigits[4]; // 0x48, of trickScore, -1 for none
 	int             multiplierDigits[4]; // 0x58, of multiplier
 	int             comboDigits[4]; // 0x68, of comboScore, written with eight digits; four are drawn
-	BYTE            pad_0x78[0x88 - 0x78];
+	DWORD           unused_0x78[4];
 	int             trickScore;     // 0x88
 	int             shownTrickScore; // 0x8C, the trickScore of the digits
 	int             multiplier;     // 0x90

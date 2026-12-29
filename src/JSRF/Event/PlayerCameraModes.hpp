@@ -62,14 +62,14 @@ struct PathNode {
 	Volume    volume;         // 0x00
 	D3DVECTOR position;       // 0x90
 	UINT      kind;           // 0x9C, ePATHNODE
-	BYTE      pad_0xA0[0xAC - 0xA0];
+	DWORD     unused_0xA0[3];
 	float     stickMagnitude; // 0xAC, 0 to 1
 	UINT      flags;          // 0xB0, ePATHNODEFLAG
 	int       * sectionIndices; // 0xB4, that must be open
 	UINT      sectionCount;   // 0xB8
 	UINT *    neighbours;     // 0xBC
 	UINT      neighbourCount; // 0xC0
-	BYTE      pad_0xC4[0xD0 - 0xC4];
+	DWORD     unused_0xC4[3];
 };
 // When a path of a route is open (CPlayerInput::IsConditionMet)
 enum ePATHCONDITION {
@@ -82,7 +82,7 @@ enum ePATHCONDITION {
 struct PathGraph {
 	UINT           condition;      // 0x00, ePATHCONDITION
 	int            conditionValue; // 0x04
-	BYTE           pad_0x08[0x10 - 0x08];
+	DWORD          unused_0x08[2];
 	PathNode *     nodes;          // 0x10
 	UINT           nodeCount;      // 0x14
 	int            * sectionIndices; // 0x18, that must be open

@@ -13,7 +13,7 @@ CPlacedRobo, a robo that stands on four feet and throws bombs, and the record it
 
 // The record of a mission object with robos of this kind
 struct PlacedRoboRecords {
-	BYTE     pad_0x00[0x0C];
+	DWORD    unused_0x00[3];
 	UINT     count;     // 0x0C
 	DWORD *  entries;   // 0x10
 };
@@ -46,7 +46,7 @@ struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
 
 	int                      state;          // 0x128, STATE_*
 	int                      counter;        // 0x12C
-	BYTE                     pad_0x130[4];
+	DWORD                    unused_0x130;
 	int                      index;          // 0x134, 0 to 3
 	UINT                     column;      // 0x138, 0 to 2
 	CModel * *             models;           // 0x13C

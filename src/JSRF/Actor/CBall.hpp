@@ -54,7 +54,7 @@ struct CBall : CActBase {
 	UINT           flags;         // 0x9C
 	int            ribbonId;      // 0xA0, the action of its ribbon
 	BallParams *   params;        // 0xA4
-	BYTE           pad_0xA8[0x50];
+	DWORD          unused_0xA8[20];
 	int            hitCount;
 	int            lastPlayerId;
 	CModel *     model;           // 0x100

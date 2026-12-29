@@ -109,7 +109,7 @@ struct CArmKaijin : CMissionComponent {
 	float                 blendFrame;    // 0xF20
 	float                 overlayFrame;  // 0xF24
 	float                 blendWeight;   // 0xF28
-	BYTE                  pad_0xF2C[4];
+	DWORD                 unused_0xF2C;
 	int                   motion;        // 0xF30, MOTION_*
 	int                   previous;      // 0xF34
 	int                   phase;         // 0xF38, eANIMATIONPHASE

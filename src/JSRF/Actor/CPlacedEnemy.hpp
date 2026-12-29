@@ -20,7 +20,7 @@ struct PlacedEnemyRecord {
 	UINT       unused_0x18;   // 0x18
 };
 struct PlacedEnemyRecords {
-	BYTE                 pad_0x00[0x0C];
+	DWORD                unused_0x00[3];
 	UINT                 count;     // 0x0C
 	PlacedEnemyRecord * records;   // 0x10
 };
@@ -124,10 +124,10 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 	D3DVECTOR            step;       // 0xC0, of the last move
 	D3DVECTOR            target;         // 0xCC, where the move ends
 	int                  counter;        // 0xD8
-	BYTE                 pad_0xDC[0xC];
+	DWORD                unused_0xDC[3];
 	D3DVECTOR            moveDirection;       // 0xE8
 	int                  turnStartHeading;       // 0xF4, before the turn
-	BYTE                 pad_0xF8[0xC];
+	DWORD                unused_0xF8[3];
 	float                fallStartY;      // 0x104, at the start of the fall
 	int                  visibility;      // 0x108, eVISIBILITY
 	UINT                 blinkCount;    // 0x10C
@@ -150,7 +150,7 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 	float                blendFromFrame;      // 0x158
 	float                turnPoseTime;      // 0x15C
 	float                blendWeight;      // 0x160, of blendFrom
-	BYTE                 pad_0x164[4];
+	DWORD                unused_0x164;
 	int                  animState;      // 0x168
 	int                  lastAnimState;      // 0x16C
 	int                  animPhase;      // 0x170

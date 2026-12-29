@@ -34,7 +34,7 @@ struct CTrain : CMissionComponent {
 	float baseFrame;      // 0xB0, of animation 0, at the start 200
 	float                    frames[4];     // 0xB4
 	float                    gunFrames[2];  // 0xC4, for both gunClips and secondGunClips
-	BYTE                     pad_0xCC[8];
+	DWORD                    unused_0xCC[2];
 	ColliderSphereQuery      queries[4];    // 0xD4, two pairs of probes
 	ObjectCollisionEntry entry;         // 0x164
 	UINT                     tags[4];       // 0x16C

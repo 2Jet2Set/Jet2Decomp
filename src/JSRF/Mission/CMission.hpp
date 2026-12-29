@@ -352,7 +352,7 @@ struct MissionBin {
 	UINT                   pickupRespawnSeconds;      // 0x18
 	BOOL                   multipleControllers;       // 0x1C
 	UINT                   professorKMode;            // 0x20
-	BYTE                   pad_0x24[0x34 - 0x24];
+	DWORD                  unused_0x24[4];
 	Resource *             resources;                 // 0x34
 	UINT                   resourceCount;
 	Coordinates *          coordinates;               // 0x3C
@@ -413,7 +413,7 @@ struct MissionBin {
 	UINT                   deathBallCount;
 	CharPreviewList *      characterPreviewLists;     // 0x11C
 	UINT                   characterPreviewListCount;
-	BYTE                   pad_0x124[0x174 - 0x124];
+	DWORD                  unused_0x124[20];
 	CmdList                immediateCmds;             // 0x174
 	CmdList                listenerCmds;              // 0x17C
 	CmdList                nonblockingCmds;           // 0x184
@@ -958,7 +958,7 @@ struct CharPreview {
 	DWORD pathIndex;    // 0x0C, in MissionBin::playerPaths
 	int   coordIndex;   // 0x10, in MissionBin::coordinates, below 0 for none
 	DWORD talkEvent;    // 0x14
-	DWORD pad_0x18[2];
+	DWORD unused_0x18[2];
 };
 struct CharPreviewList {
 	CharPreview * previews;

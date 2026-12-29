@@ -72,7 +72,7 @@ struct CollisionModelGroup {
 struct Collisions {
 	CollisionModelGroup * groups;   // 0x00
 	UINT                  groupCnt; // 0x04
-	UINT                  pad_0x08[6];
+	DWORD                 unused_0x08[6];
 };
 
 struct CollisionsEntry {

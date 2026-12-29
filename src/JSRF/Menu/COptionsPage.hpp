@@ -24,7 +24,7 @@ struct COptionsPage : CActBase {
 	int              shown[3];      // 0x5C, as last drawn; a change plays a sound
 	CModel * pageTitle;       // 0x68
 	CModel * sprites[3];      // 0x6C
-	BYTE             pad_0x78[0x84 - 0x78];
+	DWORD            unused_0x78[3];
 	D3DVECTOR        position;      // 0x84
 	CModel * icons[2];        // 0x90
 	CModel * sliders[2];      // 0x98

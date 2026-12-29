@@ -97,7 +97,7 @@ struct CLensFlare : CActBase {
 	float              projected[2];  // on the screen
 	float              screenOffsetX;     // from the middle of the screen
 	float              screenOffsetY;
-	DWORD              pad_0xB8[3];
+	DWORD              unused_0xB8[3];
 	float              viewCos;     // cosine of the angle between the view and the sun
 	float              cosFadeStart;     // at 55 degrees the flare begins to fade
 	float              cosFadeEnd;     // at 80 degrees it is gone
@@ -108,7 +108,7 @@ struct CLensFlare : CActBase {
 	int                timer;        // 0xE0
 	void *             layer1Texture;
 	void *             layer2Texture;
-	DWORD              pad_0xEC[3];
+	DWORD              unused_0xEC[3];
 	D3DMATRIX          viewMatrix;
 	FlareVertex *  vertices;     // 0x138, three
 	CollisionQuery     queries[30];  // 0x13C
@@ -200,7 +200,7 @@ struct ModelNode {
 	UINT                   textureCount; // 0x6C
 	ModelMeshPart * parts;           // 0x70
 	UINT                   partCount;    // 0x74
-	DWORD                  pad_0x78[2];
+	DWORD                  unused_0x78[2];
 };
 
 // While a CModel is made: a texture of the model and the key that CreateMaterial gave it, in g_scratchPad

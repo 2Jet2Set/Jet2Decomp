@@ -28,7 +28,7 @@ struct PlayerBadge {
 
 	D3DVECTOR       platePosition;  // 0x00
 	D3DVECTOR       iconPosition;   // 0x0C
-	DWORD           pad_0x18[3];
+	DWORD           unused_0x18[3];
 	MenuVertex  digits[2][4];   // 0x24, of the number
 	CModel * sprite;          // 0xE4, the plate
 	CModel * icon;            // 0xE8

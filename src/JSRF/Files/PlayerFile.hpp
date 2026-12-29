@@ -133,7 +133,7 @@ struct PlayerPartBone {
 	float radius;
 	UINT  node;
 	BOOL  enabled;
-	BYTE  pad_0x18[8];
+	DWORD unused_0x18[2];
 };
 
 // One of the ten parts of a player: the settings that LoadCharacterFiles copies into the part's CClothGrid,
@@ -152,9 +152,9 @@ struct PlayerPart {
 	BOOL  shown;            // 0x38
 	float wobbleStrength;   // 0x3C
 	BOOL  lit;              // 0x40, uses the player's colour values
-	BYTE  pad_0x44[0x50 - 0x44];
+	DWORD unused_0x44[3];
 	PlayerPartBone bones[8]; // 0x50
-	BYTE  pad_0x150[0x250 - 0x150];
+	DWORD unused_0x150[64];
 };
 
 // The first section; the loader makes the collider's parts a pointer

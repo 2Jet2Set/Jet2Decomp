@@ -26,7 +26,7 @@ struct PlacementRecord {
 
 // The parameters of the functions that make them, as far as they are read
 struct PlacementList {
-	BYTE                    pad_0x00[0x0C];
+	DWORD                   unused_0x00[3];
 	UINT                    count;       // 0x0C
 	PlacementRecord * placements;  // 0x10
 };
@@ -34,7 +34,7 @@ struct PlacementList {
 struct CBarricade : CActBase {
 	D3DVECTOR                position;    // 0x44
 	Angles       angles;      // 0x50
-	BYTE                     pad_0x5C[4];
+	DWORD                    unused_0x5C;
 	int                      counter;     // 0x60
 	CModel *               model;         // 0x64
 	float                    light;       // 0x68, from LightStack::LightValue

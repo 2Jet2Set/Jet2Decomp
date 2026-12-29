@@ -80,7 +80,7 @@ struct CGridSprite : CActBase {
 	int              flags;
 	DWORD            unused_0x48;
 	D3DVECTOR        basePosition;
-	DWORD            pad_0x58[2];
+	DWORD            unused_0x58[2];
 	D3DVECTOR        offset;
 	D3DVECTOR        rotation;
 	D3DVECTOR        scale;

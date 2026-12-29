@@ -18,7 +18,7 @@ struct CharSelectCell {
 	DWORD unused_0x04;
 	BOOL  unlocked;     // 0x08
 	DWORD unused_0x0C;
-	DWORD pad_0x10[4];
+	DWORD unused_0x10[4];
 };
 
 extern CharSelectCell g_charSelectCells[24];

@@ -37,7 +37,7 @@ struct ViewDesc {
 struct MaterialSlot {
 	D3DMATERIAL8 material;
 	DWORD        inUse;
-	DWORD        pad_0x48[2];
+	DWORD        unused_0x48[2];
 };
 
 // The explicit colour and alpha operations of a stage, which CMGameGL::setTextureOps takes in

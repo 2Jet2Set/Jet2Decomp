@@ -22,7 +22,6 @@ struct GraffitiGrain {
 	BYTE  blue;        // 0x03
 	BYTE  alpha;       // 0x04
 	BYTE  count;       // 0x05, 1 to 3: how many pixels it paints
-	BYTE  pad_0x06[2];
 	float fall;        // 0x08, how far it has dropped
 	float x;           // 0x0C
 	float y;           // 0x10
@@ -175,16 +174,16 @@ struct CGraffitiMenu : CActBase {
 	float                 lineX;                    // 0x54, where the line being drawn is
 	float                 lineY;                    // 0x58
 	GraffitiVertex    canvasVertices[4];        // 0x5C
-	BYTE                  pad_0xBC[0xEC - 0xBC];
+	DWORD                 unused_0xBC[12];
 	GraffitiVertex    canvasBackgroundVertices[4]; // 0xEC
 	GraffitiVertex    brushCursorVertices[4];   // 0x14C
 	DWORD                 saveDevice;               // 0x1AC
 	DWORD                 saveCount;                // 0x1B0
 	char                  driveLetter;              // 0x1B4
-	BYTE                  pad_0x1B5[0x1C0 - 0x1B5];
+	BYTE                  unused_0x1B5[11];
 	int                   state;                    // 0x1C0, STATE_*
 	WORD                  cursor;                   // 0x1C4, PAGE_, the page picked on the menu
-	BYTE                  pad_0x1C6[0x1C8 - 0x1C6];
+	BYTE                  unused_0x1C6[2];
 	int                   mode;                     // 0x1C8, eGRAFFITIMODE
 	int                   screen;                // 0x1CC, eGRAFFITISCREEN
 	int                   zoomAnimation;                // 0x1D0, eGRAFFITIZOOM
@@ -205,13 +204,13 @@ struct CGraffitiMenu : CActBase {
 	int                   stickXHeld;               // 0x22C
 	int                   stickY;                   // 0x230
 	int                   stickYHeld;               // 0x234
-	BYTE                  pad_0x238[0x438 - 0x238];
+	DWORD                 unused_0x238[128];
 	ULARGE_INTEGER        freeBytesAvailable;       // 0x438
 	ULARGE_INTEGER        totalBytes;               // 0x440
 	ULARGE_INTEGER        totalFreeBytes;           // 0x448
 	DWORD                 cursorPulse2;             // 0x450
 	BYTE                  cursorPulse2Falling;// 0x454
-	BYTE                  pad_0x455[0x458 - 0x455];
+	BYTE                  unused_0x455[3];
 	float                 okIconX;                      // 0x458
 	float                 okIconY;                      // 0x45C
 	float                 okIconZ;                      // 0x460
@@ -220,11 +219,11 @@ struct CGraffitiMenu : CActBase {
 	float                 backIconZ;                     // 0x46C
 	UINT                  cursorPulse;                // 0x470
 	BYTE                  cursorPulseFalling;                // 0x474
-	BYTE                  pad_0x475[0x478 - 0x475];
+	BYTE                  unused_0x475[3];
 	float                 sceneX;                   // 0x478, from g_scenePositions
 	float                 sceneY;                   // 0x47C
 	float                 sceneDepth;               // 0x480
-	BYTE                  pad_0x484[0x48C - 0x484];
+	DWORD                 unused_0x484[2];
 	float                 listDepth;                // 0x48C
 	float                 partsX;                // 0x490, where the parts are drawn
 	float                 partsY;                // 0x494
@@ -238,13 +237,12 @@ struct CGraffitiMenu : CActBase {
 	UINT                  renderKey;                // 0x8A8
 	UINT                  brushKey;                 // 0x8AC
 	UINT                  pickerKey;                // 0x8B0, the colour picker, also the frame of a page
-	BYTE                  pad_0x8B4[0x904 - 0x8B4];
+	DWORD                 unused_0x8B4[20];
 	UINT                  tagKey;                       // 0x904
 	UINT                  pictureKey;                      // 0x908
 	WORD                  hasPicture;                // 0x90C
 	BYTE                  slotGood[280];            // 0x90E, 28 a page (column + row * 7): a good save is there
 	BYTE                  slotTagSize[280];         // 0xA26, its size
-	BYTE                  pad_0xB3E[0xB40 - 0xB3E];
 	int                   page;                     // 0xB40, of the board, 0 to 9
 	int                   tagType;                  // 0xB44, 0 to 4 a tag of the game by its size, else eGRAFFITITAGTYPE
 	int                   column;                   // 0xB48, -1 and 7 off the board
@@ -289,7 +287,7 @@ struct CGraffitiMenu : CActBase {
 	BYTE                  unused_0xBDB;
 	UINT                  blink;                    // 0xBDC
 	GraffitiGrain     grains[16];               // 0xBE0
-	BYTE                  pad_0xDA0[0xDA4 - 0xDA0];
+	DWORD                 unused_0xDA0;
 	int                   selectedPart;                // 0xDA4, or PART_
 	GraffitiPart      parts[15];                // 0xDA8
 	GraffitiView       view;                    // 0x1078
@@ -342,7 +340,7 @@ struct CGraffitiMenu : CActBase {
 	BYTE                  keyboardShown[70];        // 0x319C
 	BYTE                  wallShown[12];            // 0x31E2
 	BYTE                  listShown[137];           // 0x31EE
-	BYTE                  pad_0x3277[0x3278 - 0x3277];
+	BYTE                  unused_0x3277;
 	GraffitiPart      layers[5][15];            // 0x3278
 	GraffitiTags      tags[4];                  // 0x4088
 	DWORD                 savedSelected[4];            // 0x4128
@@ -351,7 +349,7 @@ struct CGraffitiMenu : CActBase {
 	CameraAnim *          cameraDat1;               // 0x414C
 	float                 cameraFrame;               // 0x4150, up to 299
 	BYTE                  skipCamera;               // 0x4154
-	BYTE                  pad_0x4155[0x4158 - 0x4155];
+	BYTE                  unused_0x4155[3];
 	float                 alpha;                    // 0x4158, of the text and the list models, 0 to 1
 	float                 shiftX;                   // 0x415C
 	float                 shiftY;                   // 0x4160

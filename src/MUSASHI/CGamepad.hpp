@@ -20,7 +20,7 @@ struct GamepadId {
 	void * manager;
 	WORD  index;       // the port plus one
 	WORD  unused;
-	DWORD pad_0x08[2];
+	DWORD unused_0x08[2];
 };
 
 // The range and deadzone of one axis (8 entries, one per axis of the data format).
@@ -98,7 +98,6 @@ struct CGamepad {
 	DIDEVICEINSTANCE instance;        // 0x5C
 	DIDATAFORMAT dataFormat;          // 0x2A0
 	XINPUT_CAPABILITIES capabilities; // 0x2B8
-	BYTE pad_0x2D1[3];
 	DIJOYSTATE state;               // 0x2D4
 	DIJOYSTATE previousState;       // 0x324
 	AxisInfo axes[8];                 // 0x374

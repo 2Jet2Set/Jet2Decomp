@@ -60,7 +60,7 @@ struct CSaveMenu : CDrawBase {
 	int                 counter;        // 0xA0
 	int                 mode;           // 0xA4, eSAVEMODE
 	int                 current;        // 0xA8, eSAVEMENU
-	BYTE                pad_0xAC[0x334 - 0xAC];
+	DWORD               unused_0xAC[162];
 	BOOL                inputEnabled;       // 0x334, InputMenu runs while it is set; nothing clears it
 	int                 unused_0x338;
 	SaveMenuList *  menus;          // 0x33C, three

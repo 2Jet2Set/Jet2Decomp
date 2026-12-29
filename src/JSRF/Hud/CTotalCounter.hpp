@@ -19,7 +19,7 @@ struct CTotalCounter : CActBase {
     int digits[7];           // 0x4C, where they stop
     int shown[7];            // 0x68
     int next[7];             // 0x84, -1 where the digit stays
-    BYTE pad_0xA0[0xBC-0xA0];
+    DWORD unused_0xA0[7];
     int current;             // 0xBC, the digit that all turning places show
     MenuVertex vertices[4]; // 0xC0
     DWORD unused_0x120;
@@ -35,7 +35,7 @@ struct CTotalCounter : CActBase {
     int digit;               // 0x148, the one that stops next
     int cycles;              // 0x14C
     int digitCount;          // 0x150
-    BYTE pad_0x154[0x164-0x154];
+    DWORD unused_0x154[4];
     CTotalCounter(CActBase *,eACTID,eACTFLAG,UINT,UINT,UINT,DWORD *);
     virtual ~CTotalCounter();
     virtual void Exec0Default();

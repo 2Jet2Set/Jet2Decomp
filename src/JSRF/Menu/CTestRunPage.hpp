@@ -19,7 +19,7 @@ struct CTestRunPage : CActBase {
 	int              previous;      // the one that is shown
 	CModel * pageTitle;       // 0x50
 	CModel * sprites[4];      // 0x54
-	BYTE             pad_0x64[0x74 - 0x64];
+	DWORD            unused_0x64[4];
 	D3DVECTOR        position;      // 0x74
 	CModel * background;      // 0x80
 	Motion * anim;          // 0x84

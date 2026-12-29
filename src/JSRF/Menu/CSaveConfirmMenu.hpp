@@ -17,7 +17,7 @@ struct CSaveConfirmMenu : CActBase {
 	int        selected;     // 0x48, the button under the cursor
 	int        previous;     // 0x4C, the button of the last frame
 	CModel * buttons[2];     // 0x50
-	BYTE       pad_0x58[0x60 - 0x58];
+	DWORD      unused_0x58[2];
 	D3DVECTOR  position;     // 0x60
 	UINT       state;        // 0x6C
 	DWORD      unused_0x70;         // 0x70

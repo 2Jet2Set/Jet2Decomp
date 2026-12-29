@@ -164,7 +164,7 @@ struct CEventPlayer : CActBase {
 	UINT             index;        // 0x90, row of eventId in g_eventMappings
 	int              frame;        // 0x94, of the event
 	int              frameHold;
-	BYTE             pad_0x9C[0xB0 - 0x9C];
+	DWORD            unused_0x9C[5];
 	int              textBox;      // 0xB0, window that shows the subtitle
 	int              page;         // 0xB4, page of the line
 	int              voiceSlot;             // the stream of the next voice, 0 or 1

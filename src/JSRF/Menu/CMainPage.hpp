@@ -18,7 +18,7 @@ struct CMainPage : CActBase {
 	int              selected;      // the item under the cursor
 	int              previous;      // the one that is shown
 	CModel * sprites[6];      // 0x50
-	BYTE             pad_0x68[0x80 - 0x68];
+	DWORD            unused_0x68[6];
 	D3DVECTOR        position;      // 0x80
 	CModel * background;      // 0x8C
 	Motion * anim;         // 0x90

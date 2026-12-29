@@ -31,7 +31,7 @@ struct CPlayerPoint : CActBase {
 	};
 
 	int       state;      // 0x44
-	BYTE      pad_0x48[8];
+	DWORD     unused_0x48[2];
 	D3DVECTOR position;    // 0x50
 	float     scale;      // 0x5C
 
@@ -127,14 +127,14 @@ struct CHayashi : CRouteWalker {
 	};
 
 	int                  shotsLeft;      // 0x108
-	BYTE                 pad_0x10C[4];
+	DWORD                unused_0x10C;
 	UINT                 count;         // 0x110
 	D3DVECTOR4 *         points;        // 0x114
 	UINT                 index;         // 0x118, the point that he walks to
 	int                  angle;         // 0x11C, at the start of the frame
-	BYTE                 pad_0x120[4];
+	DWORD                unused_0x120;
 	D3DVECTOR            push;          // 0x124, away from the stage that he hit
-	BYTE                 pad_0x130[0x14];
+	DWORD                unused_0x130[5];
 	D3DVECTOR            previous;      // 0x144, the place at the start of the frame
 	Sphere               viewSphere;        // 0x150, the model's place in view space
 	int                  pickupSpawned;     // 0x160
@@ -166,14 +166,14 @@ struct CHayashi : CRouteWalker {
 	int                  animPhase;     // 0x1C8
 	float                walkFrame;     // 0x1CC
 	float                walkBlend;     // 0x1D0, the weight of the second walk animation
-	BYTE                 pad_0x1D4[0xCC];
+	DWORD                unused_0x1D4[51];
 	ColliderSphereQuery  sphereQuery;   // 0x2A0
 	UINT                 tag;           // 0x2C4, -1 for none
 	float                tagFraction;     // 0x2C8
 	float                tagOffset;     // 0x2CC
 	int                  point;         // 0x2D0, -1 for none
 	int                  releasePoint;        // 0x2D4
-	BYTE                 pad_0x2D8[4];
+	DWORD                unused_0x2D8;
 
 	CHayashi(CMissionObject * owner);
 	virtual ~CHayashi();

@@ -20,10 +20,10 @@ struct CMarquee : CActBase {
 	void * unused_0x50;
 	float  x;        // 0x54, starts at 640
 	float  y2;       // 0x58, the same as y
-	BYTE   pad_0x5C[4];
+	DWORD  unused_0x5C;
 	float  speed;    // 0x60, pixels a frame
 	float  width;    // 0x64, of the text
-	BYTE   pad_0x68[4];
+	DWORD  unused_0x68;
 	int    state;    // 0x6C
 	int    unused_0x70;
 

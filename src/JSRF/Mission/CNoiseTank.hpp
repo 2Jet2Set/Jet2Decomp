@@ -22,7 +22,7 @@ struct NoiseTankRecord {
 	UINT       flags;      // 0x18
 };
 struct NoiseTankRecords {
-	BYTE                 pad_0x00[0x0C];
+	DWORD                unused_0x00[3];
 	UINT                 count;     // 0x0C
 	NoiseTankRecord * records;   // 0x10
 };

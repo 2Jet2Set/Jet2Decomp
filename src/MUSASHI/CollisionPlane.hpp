@@ -19,7 +19,7 @@ struct CollisionPlane {
 struct TrianglePlane : CollisionPlane {
 	D3DVECTOR * cornerB;
 	D3DVECTOR * cornerC;
-	DWORD     pad_0x28[2];
+	DWORD     unused_0x28[2];
 };
 
 // A line: a point on it and its unit direction

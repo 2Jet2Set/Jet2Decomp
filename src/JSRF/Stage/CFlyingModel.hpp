@@ -71,7 +71,7 @@ struct CFlyingModel : CActBase {
 	int              unused_0x12C;
 	int              player;        // 0x130, the owner's viewport
 	eACTID           ownerId;       // 0x134
-	BYTE             pad_0x138[0x18C - 0x138];
+	DWORD            unused_0x138[21];
 	void *           buffer;        // 0x18C, freed by the destructor
 	DWORD            unused_0x190[5]; // 0x190
 

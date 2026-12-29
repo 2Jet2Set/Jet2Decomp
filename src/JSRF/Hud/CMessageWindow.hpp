@@ -39,7 +39,7 @@ struct CMessageWindow : CActBase {
 	char *            text;         // 0x44, a copy
 	CModel *  sprite;         // 0x48
 	D3DVECTOR         position;     // 0x4C
-	BYTE              pad_0x58[0x64 - 0x58];
+	DWORD             unused_0x58[3];
 	UINT              state;        // 0x64
 	UINT              counter;      // 0x68
 	UINT              charDelay;    // 0x6C

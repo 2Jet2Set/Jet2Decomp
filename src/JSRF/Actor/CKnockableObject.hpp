@@ -65,7 +65,7 @@ struct CKnockableObject : CActBase {
 	float                 frame;       // 0xCC
 	float                 blendFrom;    // frame the blend started from
 	float                 blendAmount;    // blend, 0 to 1
-	BYTE                  pad_0xD8[0xE0 - 0xD8];
+	DWORD                 unused_0xD8[2];
 	D3DVECTOR             position;    // 0xE0
 	int                   angles[3];   // 0xEC
 	float                 scale[3];    // 0xF8

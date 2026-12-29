@@ -49,7 +49,6 @@ struct EffectKind {
 	float radius;     // of the sphere a system of the kind is culled by
 	DWORD flags;      // eEFFECTKINDFLAG
 	BYTE kind;
-	BYTE pad_0x21[3];
 	float scale;
 };
 extern EffectFileState g_effectFileStates[25];

@@ -18,7 +18,7 @@ struct BufferEntry {
 	UINT vertexSize;                                 // 0x0C, the bytes of one vertex in the memory block
 	DWORD flags;                                     // 0x10, bit 0: a triangle strip, else a list
 	DWORD bufferFlags;                               // 0x14, passed on when the vertex buffer is made
-	BYTE pad_0x18[0x08];                             // 0x18
+	DWORD unused_0x18[2];                             // 0x18
 };
 
 // The objects CDrawFactory::CreateEntryList makes (vtable 0x001E1640, 0x18 bytes): a list of

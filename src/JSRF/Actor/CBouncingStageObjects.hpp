@@ -15,7 +15,7 @@ come to rest, as CFallingStageObjects does.
 struct BouncingStageRecord {
 	UINT  flags;        // 0x00
 	int   modelKey;     // 0x04
-	DWORD pad_0x08[2];
+	DWORD unused_0x08[2];
 	float gravity;      // 0x10, taken off the vertical speed each frame; 1.5 less this is the share of it kept per contact
 	float friction;     // 0x14, the share of the speed along x and z that a contact takes
 	float spinSpeedZ;     // below this speed along z it turns back to rest

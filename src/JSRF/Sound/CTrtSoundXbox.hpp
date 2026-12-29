@@ -162,16 +162,16 @@ struct CTrtSoundXbox : CActBase {
 	UINT              effectsLocReverb;
 	UINT              effectsLocCrosstalk;
 	IUnknown *        managers[400];           // 0x50, by bank
-	BYTE              pad_0x690[0x69C - 0x690];
+	DWORD             unused_0x690[3];
 	UINT              execCount;               // 0x69C
 	DSCAPS            caps;     // 0x6A0
 	UINT              enabled;                     // always 1
-	BYTE              pad_0x6B4[0x3EB4 - 0x6B4];
+	DWORD             unused_0x6B4[3584];
 	UINT              menuOpen;              // a menu is open; UpdateDevice clears it in each frame
 	float             volume;                  // 0x3EB8, the setting for the sound effects
 	D3DVECTOR         listener;                // 0x3EBC, where the listener is
 	Listener3DBlock   listener3D;              // 0x3EC8, the same with the direction
-	BYTE              pad_0x3F08[0x3F14 - 0x3F08];
+	DWORD             unused_0x3F08[3];
 	int               sewerReverb;             // 0x3F14, 1 in the sewers, -1 it is to be set again
 	UINT              wavInfoArrCount;         // 0x3F18
 	WavInfo *         wavInfoArrs[256];        // 0x3F1C

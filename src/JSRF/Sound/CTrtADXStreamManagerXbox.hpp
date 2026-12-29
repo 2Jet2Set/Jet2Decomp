@@ -120,7 +120,7 @@ struct CTrtADXStreamManagerXbox : CActBase {
 	int    effectId;               // 0xA0
 	int    otherMusicStarting;      // 1 until the other music stream has loaded
 	DWORD  streamFades[2];          // 0xA8, by music stream: it fades when the music goes over
-	DWORD  pad_0xB0[2];
+	DWORD  unused_0xB0[2];
 	int    nextSongId;              // of the other music stream
 	UINT musicState;                // eSTREAMSTATE, as the four below
 	UINT voiceLine1State;           // of the third stream

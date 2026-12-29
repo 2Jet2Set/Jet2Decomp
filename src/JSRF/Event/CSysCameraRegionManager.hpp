@@ -24,7 +24,7 @@ struct CameraRegionSource {
 	Volume volume;       // 0x00
 	DWORD            mode;     // 0x90
 	float            duration; // 0x94
-	BYTE             pad_0x98[0xA0 - 0x98];
+	DWORD            unused_0x98[2];
 	D3DVECTOR        cameraPosition; // 0xA0
 	CollisionPlane   plane;    // 0xAC, for eCAMERAREGION_ONPLANE
 };

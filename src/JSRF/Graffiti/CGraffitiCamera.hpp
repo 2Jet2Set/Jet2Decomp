@@ -7,12 +7,12 @@ CGraffitiCamera, the camera and the lights of the graffiti menu's scene.
 #include "../Event/Action.hpp"
 
 struct CGraffitiCamera : CDrawBase {
-	BYTE      pad_0x98[0xEC - 0x98];
+	DWORD     unused_0x98[21];
 	D3DVECTOR eye;                // 0xEC
 	D3DVECTOR target;             // 0xF8
 	D3DVECTOR farEye;
 	D3DVECTOR farTarget;
-	BYTE      pad_0x11C[0x138 - 0x11C];
+	DWORD     unused_0x11C[7];
 
 	CGraffitiCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CGraffitiCamera();

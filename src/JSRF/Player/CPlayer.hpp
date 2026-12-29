@@ -880,7 +880,7 @@ struct CPlayer : CPlayerBase {
 	struct ExitNameMember * exitNameRegionMember; // 0x394
 	int       exitNameShown; // 0x398
 	int       unused_0x39C;         // 0x39C
-	BYTE      pad_0x3A0[0x3AC - 0x3A0];
+	DWORD     unused_0x3A0[3];
 	int       racePlaneCrossed; // 0x3AC
 	int       wrongWayShown; // 0x3B0
 	UINT      wrongWayFrames; // 0x3B4
@@ -1759,7 +1759,7 @@ struct CameraBlock {
 	DWORD     fov;  // for CDrawBase::cameraFov
 	float     nearZ; // 0x20, for SetProjection
 	float     farZ;  // 0x24, for SetProjection
-	DWORD     pad_0x28[6];
+	DWORD     unused_0x28[6];
 };
 
 // A camera as a data file holds it

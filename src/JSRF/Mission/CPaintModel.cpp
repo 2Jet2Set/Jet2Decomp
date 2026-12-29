@@ -30,22 +30,22 @@ DWORD g_layeredPixelByBlend[7] = { 0, 0, 0, 3, 2, 2, 3 };
 // A vertex of a model file (0x38 bytes): a packed pass (bits 20-23) and a
 // weight byte
 struct SourceVertex {
-	BYTE  pad_0x00[0x20];
+	DWORD unused_0x00[8];
 	DWORD packedPass;    // 0x20, the pass in bits 20-23
-	BYTE  pad_0x24[2];
+	BYTE  unused_0x24[2];
 	BYTE  weightByte;    // 0x26
-	BYTE  pad_0x27[0x11];
+	BYTE  unused_0x27[17];
 };
 
 // The device's vertices for the first two vertex formats (0x38 bytes) and the
 // others (0x34 bytes): the pass and the weight as floats
 struct PassWeightVertex {
-	BYTE  pad_0x00[0x30];
+	DWORD unused_0x00[12];
 	float pass;          // 0x30
 	float weight;        // 0x34
 };
 struct PassWeightVertexSmall {
-	BYTE  pad_0x00[0x2C];
+	DWORD unused_0x00[11];
 	float pass;          // 0x2C
 	float weight;        // 0x30
 };

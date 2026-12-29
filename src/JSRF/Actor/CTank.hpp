@@ -72,9 +72,9 @@ struct CTank : CPointWalker {
 		STATE_OVER
 	};
 
-	BYTE                     pad_0x78[0x30];
+	DWORD                    unused_0x78[12];
 	float                    footFall[4];     // 0xA8, how fast each foot falls
-	BYTE                     pad_0xB8[8];
+	DWORD                    unused_0xB8[2];
 	Sphere                   viewSphere;          // 0xC0, the model's place in view space
 	int                      visibility;      // 0xD0, eVISIBILITY
 	TankRecord *     record;          // 0xD4
@@ -89,7 +89,7 @@ struct CTank : CPointWalker {
 	Motion **            animations;      // 0xF8
 	Motion *                   pose;            // 0xFC
 	float                    walkFrame;       // 0x100
-	BYTE                     pad_0x104[8];
+	DWORD                    unused_0x104[2];
 	float                    frames[3];       // 0x10C
 	ColliderSphere *         collider;        // 0x118
 	ColliderSphere *         shape;           // 0x11C

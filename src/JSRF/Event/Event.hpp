@@ -10,7 +10,7 @@ The action that plays a cut scene; a mission makes it, and it makes the camera a
 struct Event : CActBase {
 	DWORD unused_0x44;
 	int   eventId;     // 0x48, negative: the camera alone
-	DWORD pad_0x4C[6];
+	DWORD unused_0x4C[6];
 
 	Event(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int eventId);
 	virtual ~Event();

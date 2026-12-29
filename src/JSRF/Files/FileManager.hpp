@@ -181,7 +181,7 @@ struct FileManager : CActBase {
 	char pathFileName[260]; // 0x78, the D: path of the file
 	UINT fileSize; // 0x17C
 	UINT readAttempts; // 0x180, since the read started
-	BYTE pad_0x184[0x188 - 0x184];
+	DWORD unused_0x184;
 	LARGE_INTEGER pathFilePerfCount; // 0x188
 	LARGE_INTEGER queuePerfCount; // 0x190, when the file was queued
 	LoadedMissionBin *       missionBins;                  // 0x198
@@ -212,7 +212,7 @@ struct FileManager : CActBase {
 	UINT playerSoundUsers[24]; // 0x1FC, by player
 	UINT nextCurrentCharReadSwitch; // 0x25C
 	UINT characterId; // 0x260
-	BYTE pad_0x264[0x268 - 0x264];
+	DWORD unused_0x264;
 	void * currentPlayerTempFileBuf; // 0x268
 	UINT currentPlayerIndex; // 0x26C
 	UINT currentPlayersReading; // 0x270, 1 while the current players are read
@@ -231,7 +231,7 @@ struct FileManager : CActBase {
 	EventData * events[300]; // 0xC0C
 	DWORD eventLoaded[300]; // 0x10BC
 	UINT talkEventState; // 0x156C
-	BYTE pad_0x1570[0x1574 - 0x1570];
+	DWORD unused_0x1570;
 	DWORD unused_0x1574;   // 0x1574
 	int talkEventId; // 0x1578
 	DWORD unused_0x157C;           // 0x157C
@@ -253,18 +253,18 @@ struct FileManager : CActBase {
 	FileSection * stageObjSection; // 0x15E8
 	FileSectionEntry * stageObjEntry; // 0x15EC, the next section of the file
 	FileSection * stageObjCurrentSection; // 0x15F0
-	BYTE pad_0x15F4[0x15F8 - 0x15F4];
+	DWORD unused_0x15F4;
 	BOOL stageObjPendingRead; // 0x15F8
 	SprNormFiles * sprNormLoaded; // 0x15FC
 	SprNormFiles * sprNormPending; // 0x1600
 	UINT sprNormReadState; // 0x1604
-	BYTE pad_0x1608[0x160C - 0x1608];
+	DWORD unused_0x1608;
 	FileSection * sprNormFileBuf; // 0x160C
 	FileSection * sprNormSection; // 0x1610, the section being built
 	FileSectionEntry * sprNormNextSection; // 0x1614, its entry in the file
 	BOOL sprNormReadPending; // 0x1618
 	CarObjectReader carObjects; // 0x161C
-	BYTE pad_0x1644[0x1658 - 0x1644];
+	DWORD unused_0x1644[5];
 	CharIconRecord * icons; // 0x1658
 	CharIconRecord ** ptrToNextOfLastIcon; // 0x165C
 	CharIconRecord * pendingIcon; // 0x1660
@@ -320,7 +320,7 @@ struct FileManager : CActBase {
 	FileSection *            cameraDat;                    // 0x1870
 	IndexedFile markTex; // 0x1874
 	UINT markTexState; // 0x1880
-	BYTE pad_0x1884[0x1888 - 0x1884];
+	DWORD unused_0x1884;
 	TagImageFile tagImage; // 0x1888
 	UINT                     tagGangOrPlayer;              // 0x1894
 	UINT                     tagSize;                      // 0x1898
@@ -330,11 +330,11 @@ struct FileManager : CActBase {
 	UINT                     returnChapterNo;              // 0x18A8
 	IndexedFile markDefault; // 0x18AC
 	UINT                     markDefaultState;                   // its read state
-	BYTE pad_0x18BC[0x18C0 - 0x18BC];
+	DWORD unused_0x18BC;
 	IndexedFile file27; // 0x18C0, the file types 27 and 28 have no reader: these stay zero
-	BYTE pad_0x18CC[0x18DC - 0x18CC];
+	DWORD unused_0x18CC[4];
 	IndexedFile file28; // 0x18DC
-	BYTE pad_0x18E8[0x18F4 - 0x18E8];
+	DWORD unused_0x18E8[3];
 	BOOL cacheTableEntryReadDone; // 0x18F4
 	UINT cacheTableEntryReadState; // 0x18F8
 	void * cacheTableEntryBuf; // 0x18FC

@@ -68,7 +68,7 @@ struct CCharacterGrid : CDrawBase {
 	UINT           choice;        // 0x4E0, CHOICE_, the entry of the confirm menu
 	eACTID         cursorIds[4];  // 0x4E4, CGridCursor, by player
 	DWORD          unlockedCount; // 0x4F4
-	DWORD          pad_0x4F8[2];
+	DWORD          unused_0x4F8[2];
 	DWORD          hasPad[4];     // 0x500, by player: the pad is connected
 	DWORD          sharesPad[4];  // 0x510, by player: plays on the pad of sharedPadOwner
 

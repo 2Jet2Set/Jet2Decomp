@@ -53,7 +53,7 @@ struct CCarGroup : CActBase {
 	CarGroupSpec    spec;           // 0x48
 	DWORD                    unused_0x70;
 	ICurve *              extraCurves[2];
-	BYTE                     pad_0x7C[0x84 - 0x7C];
+	DWORD                    unused_0x7C[2];
 	void *                   extraBuffers[2];
 	eACTID                   cars[10];       // 0x8C, 0 for none
 	CarTrackPoint * points[2];      // 0xB4

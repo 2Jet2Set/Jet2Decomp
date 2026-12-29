@@ -23,7 +23,7 @@ struct CSpriteChild : CActBase {
 	int              flags;
 	DWORD            unused_0x48;
 	D3DVECTOR        position;
-	DWORD            pad_0x58[2];
+	DWORD            unused_0x58[2];
 	D3DVECTOR        offset;
 	int              rotation[3];
 	D3DVECTOR        scale;

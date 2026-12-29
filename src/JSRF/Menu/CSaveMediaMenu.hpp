@@ -23,7 +23,7 @@ struct CSaveMediaMenu : CActBase {
 	CModel *       hardDisk;        // of the item 0
 	CModel *       memoryUnit;       // of the items 1 to 8
 	CModel *       decorations;       // the four decorations
-	BYTE             pad_0x64[0x88 - 0x64];
+	DWORD            unused_0x64[9];
 	D3DVECTOR        position;     // 0x88
 	CModel * background;
 	Motion * backgroundAnim;
@@ -33,7 +33,7 @@ struct CSaveMediaMenu : CActBase {
 	float            pulse;        // 0xA8, counts down from 0.5 and grows the selected item
 	UINT             state;        // 0xAC
 	DWORD            unused_0xB0;
-	BYTE             pad_0xB4[0xD8 - 0xB4];
+	DWORD            unused_0xB4[9];
 
 	CSaveMediaMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode);
 	virtual ~CSaveMediaMenu();

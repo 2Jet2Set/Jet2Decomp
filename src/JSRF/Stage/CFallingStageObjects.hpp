@@ -26,7 +26,7 @@ struct FallingObjectRecord {
 	float  radiusScale;
 	DWORD  unused_0x28;
 	int    soundCue;           // -1 for none
-	BYTE   pad_0x30[0x40 - 0x30];
+	DWORD  unused_0x30[4];
 };
 
 // The placement of one object

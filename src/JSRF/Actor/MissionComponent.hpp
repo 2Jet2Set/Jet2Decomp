@@ -11,7 +11,7 @@ struct CMissionObject;
 struct CMissionComponent {
 	CMissionObject * owner;         // 0x04
 	int              state;         // 0x08
-	BYTE             pad_0x0C[4];
+	DWORD            unused_0x0C;
 	int              counter;       // 0x10
 	D3DVECTOR        position;      // 0x14
 	D3DVECTOR        direction;     // 0x20

@@ -96,7 +96,7 @@ extern DWORD g_tagBufferSizes[5];
 // A tag file
 struct GraffitiTagFile {
 	char * path;
-	DWORD  pad_0x04[11];
+	DWORD  unused_0x04[11];
 };
 extern GraffitiTagFile g_tagFiles[5];
 

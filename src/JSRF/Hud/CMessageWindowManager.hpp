@@ -88,7 +88,7 @@ struct CMessageWindowManager : CDrawBase {
 	int                               pending[7];     // 0xC0, by kind: the kind if its entry waits, else -1
 	PendingMessage   entries[7];     // 0xDC
 	int                               textNumbers[5][16];    // 0x184, read by GetTextNumber
-	BYTE                              pad_0x2C4[0x344 - 0x2C4];
+	DWORD                             unused_0x2C4[32];
 
 	CMessageWindowManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CMessageWindowManager();

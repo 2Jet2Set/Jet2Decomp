@@ -62,18 +62,18 @@ struct CVersusTagSelect : CActBase {
 	DWORD        mountedPort;                // 0x44, of the memory unit that is mounted
 	DWORD        mountedSlot;                // 0x48, its slot
 	char         mountedDrive;                // 0x4C, its drive letter, 0 for none
-	BYTE         pad_0x4D[0x58 - 0x4D];
+	DWORD        unused_0x50[2];
 	DWORD        devices;                 // 0x58, the pads connected (XGetDevices)
 	int          missingPad;              // 0x5C, the first player whose pad is missing
-	BYTE         pad_0x60[0x64 - 0x60];
+	DWORD        unused_0x60;
 	UINT         state;                   // 0x64, STATE_*
-	BYTE         pad_0x68[0x6C - 0x68];
+	DWORD        unused_0x68;
 	DWORD        unused_0x6C[8];                // 0x6C
 	int          hasLoadedTags;                      // 0x8C, the result of reading the hard disk tags, 0 when none is loaded
-	BYTE         pad_0x90[0x11C - 0x90];
+	DWORD        unused_0x90[35];
 	BYTE         loaded[0x118];           // 0x11C, set when the tag in the slot was read
 	BYTE         kind[0x118];             // 0x234, the size of the tag in the slot
-	BYTE         pad_0x34C[0x54C - 0x34C];
+	DWORD        unused_0x34C[128];
 	VsPlayer players[4];              // 0x54C
 	PlayerTags tags[4];               // 0x62C
 	VsRepeat repeat[4];               // 0x6EC
@@ -85,7 +85,6 @@ struct CVersusTagSelect : CActBase {
 	BYTE         pulseBlue;
 	BYTE         highlightAlpha;               // 0x738, of the other highlight, 100 to 255 and back
 	BYTE         highlightFading;               // 0x739, set while it goes down
-	BYTE         pad_0x73A[0x73C - 0x73A];
 
 	CVersusTagSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CVersusTagSelect();

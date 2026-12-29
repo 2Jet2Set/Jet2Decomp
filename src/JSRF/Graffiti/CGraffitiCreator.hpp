@@ -26,7 +26,7 @@ struct CGraffitiCreator : CActBase {
 	int              unused_0x5C;        // 0x5C
 	int              showOkHint;   // 0x60, the hint of A is drawn
 	int              showBackHint;   // 0x64, that of B
-	BYTE             pad_0x68[0x7C - 0x68];
+	DWORD            unused_0x68[5];
 	int              editorRestored;   // 0x7C, set once the editor was made again after the board of saved tags
 	DWORD            previousTag;   // 0x80, the tag of the first player that the board of saved tags replaced
 	int              pickedSize;   // 0x84, the size of the tag picked on the board, -1 for an empty cell

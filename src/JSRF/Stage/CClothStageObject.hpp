@@ -59,7 +59,7 @@ struct CClothStageObject : CActBase {
 	D3DVECTOR             homePosition;
 	D3DVECTOR             velocity;    // 0x134
 	int                   alpha;       // 0x140
-	BYTE                  pad_0x144[0x184 - 0x144];
+	DWORD                 unused_0x144[16];
 	int                   visibility;   // an eMODELVISIBILITY
 	float                 depth;   // from GetModelVisibility, becomes m_fZ
 	int                   stateFrames;

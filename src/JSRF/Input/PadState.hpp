@@ -10,15 +10,15 @@ the hat in hundredths of a degree, -1 when it is centred or there is no pad.
 struct PadState {
 	int   lStickX;       // 0x00
 	int   lStickY;       // 0x04
-	DWORD pad_0x08[4];
+	DWORD unused_0x08[4];
 	int   rStickX;       // 0x18
 	int   rStickY;       // 0x1C
 	int   hat;           // 0x20
-	DWORD pad_0x24[3];
+	DWORD unused_0x24[3];
 	int   buttonsA;      // 0x30
 	int   buttonsB;      // 0x34, bytes 2 and 3 the left and right triggers
 	int   buttonsC;      // 0x38
-	DWORD pad_0x3C[29];
+	DWORD unused_0x3C[29];
 };
 
 #endif

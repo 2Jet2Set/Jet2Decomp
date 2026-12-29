@@ -114,7 +114,7 @@ enum eEFFECT {
 
 struct CEffectManager : CActBase {
 	int  effectFile;     // number of the effect file (0 to 5) that is loaded
-	BYTE pad_0x48[4];
+	DWORD unused_0x48;
 	int  waitingForFile;     // 1 until Exec0Default has found effectFile
 	CEffectManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int unused);
 	virtual ~CEffectManager();

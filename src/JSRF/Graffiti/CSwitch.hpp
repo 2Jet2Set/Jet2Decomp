@@ -19,7 +19,7 @@ struct SwitchRecord {
 	UINT       kind;       // 0x18
 };
 struct SwitchRecords {
-	BYTE                 pad_0x00[0x0C];
+	DWORD                unused_0x00[3];
 	UINT                 count;     // 0x0C
 	SwitchRecord * entries;   // 0x10
 };

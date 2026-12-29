@@ -69,13 +69,13 @@ struct CRobo : CMissionComponent, CRoboBase {
 		STATE_START_WRECK_EFFECTS
 	};
 
-	BYTE                pad_0x9C[4];
+	DWORD               unused_0x9C;
 	D3DVECTOR *         points;      // 0xA0
 	UINT                count;       // 0xA4
 	UINT                round;       // 0xA8
 	UINT                index;       // 0xAC
 	Sphere              viewSphere;  // 0xB0, the model's place in view space
-	BYTE                pad_0xC0[4];
+	DWORD               unused_0xC0;
 	int                 ringTimer;    // 0xC4
 	UINT                ringsDropped;    // 0xC8
 	int                 chargeEffects[5]; // 0xCC

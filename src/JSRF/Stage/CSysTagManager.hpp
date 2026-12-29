@@ -31,7 +31,7 @@ struct TagQuery {
 struct TagPointBlock {
 	D3DVECTOR points[5]; // 0x00
 	D3DVECTOR normal;    // 0x3C
-	BYTE      pad_0x48[8];
+	DWORD     unused_0x48[2];
 };
 
 // A mark of a tag in the mission file

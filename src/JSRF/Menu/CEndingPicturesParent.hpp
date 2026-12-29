@@ -8,7 +8,7 @@ CEndingPicturesParent, the parent of the ending pictures (CEndingPictures).
 
 // vtable 0x001CCB28
 struct CEndingPicturesParent : CDrawBase {
-	BYTE pad_0x98[0xB0 - 0x98];
+	DWORD unused_0x98[6];
 
 	CEndingPicturesParent(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CEndingPicturesParent();

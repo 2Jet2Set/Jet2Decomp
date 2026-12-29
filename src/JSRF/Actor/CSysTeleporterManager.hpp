@@ -12,7 +12,7 @@ struct TeleporterSource {
 	D3DVECTOR corners[4];   // 0x00
 	D3DVECTOR start;        // 0x30
 	D3DVECTOR end;          // 0x3C
-	DWORD     pad_0x48[2];
+	DWORD     unused_0x48[2];
 	D3DVECTOR cameraPosition; // 0x50, of the player's camera after it
 	DWORD     unused_0x5C;
 };

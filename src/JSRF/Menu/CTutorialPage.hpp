@@ -20,7 +20,7 @@ struct CTutorialPage : CActBase {
 	int              previous;      // the one that is shown
 	CModel * pageTitle;       // 0x50
 	CModel * sprites[2];      // 0x54, an entry shows one of the two
-	BYTE             pad_0x5C[0x80 - 0x5C];
+	DWORD            unused_0x5C[9];
 	D3DVECTOR        position;      // 0x80
 	CModel * background;      // 0x8C
 	Motion * anim;          // 0x90, of the background

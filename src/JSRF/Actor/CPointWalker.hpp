@@ -55,10 +55,10 @@ struct CPointWalker : CMissionComponent {
 	float               stepDistance;   // 0x40, what the last step walked
 	DWORD               soundHandle;         // 0x44
 	DWORD               secondSoundHandle;         // 0x48
-	BYTE                pad_0x4C[4];
+	DWORD               unused_0x4C;
 	DWORD               heading;   // 0x50, at the first point
 	DWORD               nextHeading;   // 0x54, at the point it walks to
-	BYTE                pad_0x58[0xC];
+	DWORD               unused_0x58[3];
 	int                 turnSpeed;   // 0x64
 	DWORD               releasePoint; // 0x68, asks the draw to release the point
 	UINT                count;      // 0x6C

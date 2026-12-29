@@ -68,7 +68,7 @@ struct CRouteWalker : CRouteWalkerBase {
 
 	RouteWalkerParams * params;      // 0x30
 	D3DVECTOR        contactNormal;   // 0x34
-	BYTE             pad_0x40[0x10];
+	DWORD            unused_0x40[4];
 	D3DVECTOR        heading;     // 0x50
 	float            arriveLimit;          // 0x5C
 	D3DVECTOR        lastGraphPosition; // 0x60

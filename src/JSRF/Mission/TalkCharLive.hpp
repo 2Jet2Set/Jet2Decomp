@@ -27,7 +27,7 @@ struct TalkCharRecord {
 // vtable 0x001CC158
 struct TalkCharLive : CActBase {
 	int                  id;      // 0x44, from CTalkRegistry::AddTalkCharacter
-	BYTE                 pad_0x48[0x0C];
+	DWORD                unused_0x48[3];
 	UINT                 count;   // 0x54, of the players
 	eACTID *             actIds;  // 0x58, CPlayerInput by player, -1 for none
 	TalkCharRecord * records; // 0x5C

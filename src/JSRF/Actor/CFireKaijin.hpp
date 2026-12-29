@@ -111,7 +111,7 @@ struct CFireKaijin : CMissionComponent {
 	CollisionQuery      floor;       // 0xFC
 	CollisionQuery      around;      // 0x140
 	ColliderSphereQuery sphereQuery; // 0x184
-	BYTE                pad_0x1A8[0x0C];
+	DWORD               unused_0x1A8[3];
 	float               sphereRadius;         // 0x1B4
 	UINT                tag;         // 0x1B8, -1 for none
 	float               tagFraction;         // 0x1BC

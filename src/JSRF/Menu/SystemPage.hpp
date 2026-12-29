@@ -20,7 +20,7 @@ struct CSystemPage : CActBase {
 	int              previous;      // the one that is shown
 	CModel * pageTitle;       // 0x50
 	CModel * sprites[2];      // 0x54
-	BYTE             pad_0x5C[0x64 - 0x5C];
+	DWORD            unused_0x5C[2];
 	D3DVECTOR        position;      // 0x64
 	CModel * background;      // 0x70
 	Motion * anim;          // 0x74

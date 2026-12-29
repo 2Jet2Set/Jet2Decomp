@@ -26,7 +26,7 @@ struct CMissionPausePanel : CActBase {
     Motion * stickAnim;     // 0x7C
     float stickFrame;               // 0x80
     D3DVECTOR position;             // 0x84
-    BYTE pad_0x90[0x190 - 0x90];
+    DWORD unused_0x90[64];
     int unused_0x190;
     int unused_0x194;
     int selection;                  // 0x198

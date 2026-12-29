@@ -58,7 +58,7 @@ struct CTalkEvent : CActBase {
 	float               frameCounts[4]; // 0xC8
 	D3DMATRIX           matrices[2]; // 0xD8
 	int                 roll;           // 0x158, file->roll
-	DWORD               pad_0x15C[4];
+	DWORD               unused_0x15C[4];
 	BOOL                speakerStarted; // 0x16C, the speaker has talked
 	BOOL                windowOpen[6];  // 0x170, by entry of g_talkWindows
 

@@ -20,7 +20,7 @@ struct CCharacterPortraits : CActBase {
 	CModel * frames[2];      // 0x4C
 	CModel * portraits[24];   // 0x54
 	D3DVECTOR        position;     // 0xB4
-	BYTE             pad_0xC0[8];
+	DWORD            unused_0xC0[2];
 	int              state;        // 0xC8
 	DWORD            unused_0xCC;
 	CModel * corners;        // 0xD0

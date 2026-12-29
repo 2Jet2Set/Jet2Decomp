@@ -31,7 +31,7 @@ struct MotionStageRecord {
 
 // What CharacterHitFromContacts makes of the contacts of a sphere query
 struct CharacterHitInfo {
-	BYTE      pad_0x00[0x0C];
+	DWORD     unused_0x00[3];
 	int       angle;        // 0x0C, of the direction around the vertical axis
 	D3DVECTOR direction;    // 0x10
 	float     strength;
@@ -82,7 +82,7 @@ struct CMotionStageObject : CActBase {
 	float                 frame;       // 0xDC
 	float                 blendFrame;    // of the first motion
 	float                 blendAmount;    // 0 to 1
-	BYTE                  pad_0xE8[0xF4 - 0xE8];
+	DWORD                 unused_0xE8[3];
 	D3DVECTOR             position;    // 0xF4
 	int                   angles[3];   // 0x100
 	float                 scale[3];    // 0x10C

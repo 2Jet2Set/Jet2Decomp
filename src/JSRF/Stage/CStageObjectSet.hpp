@@ -31,7 +31,7 @@ struct StageItemRecord {
 
 struct StageItem {
 	BOOL                  active;          // 0x00
-	DWORD                 pad_0x04[2];
+	DWORD                 unused_0x04[2];
 	int                   state;
 	int                   kind;        // 0, or 1 with two motions
 	StageObjectPlacement placement;       // 0x14

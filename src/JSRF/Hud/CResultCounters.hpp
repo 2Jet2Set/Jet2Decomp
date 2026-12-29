@@ -25,7 +25,7 @@ struct CounterRow {
     int digits[2];              // 0x24, where they stop
     int shown[2];               // 0x2C
     int next[2];                // 0x34
-    DWORD pad_0x3C[2];
+    DWORD unused_0x3C[2];
 };
 struct CResultCounters : CActBase {
 	enum {
@@ -41,7 +41,7 @@ struct CResultCounters : CActBase {
     UINT layout;
     UINT kind;                  // 0x50, 0 score, 1 tags
     int count;                  // 0x54
-    BYTE pad_0x58[0x98-0x58];
+    DWORD unused_0x58[16];
     int index;                  // 0x98
     CounterRow rows[4];     // 0x9C, 0x44 bytes each
     MenuVertex vertices[4]; // 0x1AC

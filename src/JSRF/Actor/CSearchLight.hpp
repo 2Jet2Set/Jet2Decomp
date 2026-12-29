@@ -23,7 +23,7 @@ struct PathRecord {
 	D3DVECTOR * points;     // 0x1C
 };
 struct PathRecords {
-	BYTE             pad_0x00[0x0C];
+	DWORD            unused_0x00[3];
 	UINT             count;     // 0x0C
 	PathRecord * records;   // 0x10
 };
@@ -31,7 +31,7 @@ struct PathRecords {
 // The machine of the group: brightens the screen inside the beams, by stencil
 struct CLightBeams : CMissionComponent {
 	CQuadBatch * buffer;     // 0x30
-	BYTE              pad_0x34[8];
+	DWORD             unused_0x34[2];
 
 	CLightBeams();
 	virtual void Update() {}
@@ -80,7 +80,7 @@ struct CSearchLight : CActBase, CMissionMember {
 	float                    glowFrame;              // 0x174
 	float                    finishBlend;    // 0x178, 0 to 1 once it is finished
 	ObjectCollisionEntry entry;          // 0x17C
-	BYTE                     pad_0x184[0x24];
+	DWORD                    unused_0x184[9];
 	CollisionQuery           query;          // 0x1A8
 	ColliderCylinderQuery    cylinderQuery;  // 0x1EC
 	UINT                     shortRail;      // 0x210, from MakeRail

@@ -157,7 +157,7 @@ extern int g_saveMenuHeaderIndices[];
 // The start of the save file; the three saves, encoded, lie behind it
 struct SaveFile {
 	BYTE         magic[4];  // "JSRF"
-	DWORD        pad_0x04[6];
+	DWORD        unused_0x04[6];
 	SaveSlot slots[3];  // 0x1C
 };
 
@@ -343,7 +343,7 @@ struct ShadowVertex {
 	D3DVECTOR position; // 0x00
 	DWORD     matrix;   // 0x0C
 	D3DVECTOR normal;   // 0x10
-	DWORD     pad_0x1C[2];
+	DWORD     unused_0x1C[2];
 };
 
 #include "../../MUSASHI/CShadowVolumeList.hpp"
@@ -428,7 +428,7 @@ struct ColourZone {   // 0x40 bytes
 	float     outer;      // 0x10
 	float     inside[4];  // 0x14
 	float     outside[4]; // 0x24
-	DWORD     pad_0x34[3];
+	DWORD     unused_0x34[3];
 };
 struct DirectionZone { // 0x30 bytes
 	D3DVECTOR position;
@@ -451,7 +451,7 @@ struct LightZone {     // 0x80 bytes
 	float     ambient[4];  // 0x54
 	float     ambient2[4]; // 0x64
 	float     scale;       // 0x74, 1 / (outer - inner)
-	DWORD     pad_0x78[2];
+	DWORD     unused_0x78[2];
 };
 // A region of the stage and how it is lit
 struct StageVisual {
@@ -483,7 +483,7 @@ struct StageVisual {
 	LightZone * lightZones;   // 0x108
 	UINT      lightZoneCount;
 	DWORD     animGroup;
-	BYTE      pad_0x114[0x40];
+	DWORD     unused_0x114[16];
 };
 struct StageVisuals {
 	StageObjectGroup * groups;
