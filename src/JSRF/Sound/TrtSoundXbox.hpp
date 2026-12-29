@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Sound/TrtSoundXbox.hpp
-Types of the object at 0x00117BA0-0x0011969F: the bank record WavInfo and the sound
-manager CTrtSoundXbox (action id 4, vtable 0x001D7B20) with the global wrappers that
-find it and call it.
-
-The sound manager and the bank record are in CTrtSoundXbox.hpp. The helpers are called with
-ecx = the sound manager or a bank record and are members.
+The sound files, their tables, and the functions by which the game plays their sounds; the manager is in
+CTrtSoundXbox.hpp.
 */
 
 #ifndef TRTSOUNDXBOX_HPP
@@ -16,38 +12,33 @@ ecx = the sound manager or a bank record and are members.
 #include <xtl.h>
 #include "../../MUSASHI/MMath.hpp"
 
-// One record of the sound tables: 0x14 bytes per sound of a bank (the tables are
-// g_bankRecordTables[id] for the banks below 100 and g_highBankRecords for the others)
+// What is known of a sound besides its file
 struct SoundBankRecord {
-	DWORD oneShot;          // copied to WavInfo::oneShots
-	DWORD flags;      // 0x04, bit 0: not with the demo initializer, bit 1: not in the character select, bit 16: no distance check
+	DWORD oneShot;          // 0: it loops
+	DWORD flags;      // 0x04, 1 not in a menu or a demo, 2 not in the character select, 0x10000 without a place
 	float unused_0x08;
-	float minDistance;   // 0x0C, sent to the sound device
-	float range;      // 0x10, a tenth of the distance beyond which the sound is not started
+	float minDistance;   // 0x0C, full volume up to here
+	float range;      // 0x10, in units of 10; beyond it the sound does not start
 };
 extern SoundBankRecord * g_bankRecordTables[57];
 extern SoundBankRecord * g_highBankRecords;
-extern UINT g_bank10AltSoundIds[2][4];   // alternative sound ids for the sounds 3 and 4 of bank 10, one per player
-extern char * g_soundEffectDir;       // directory of the sound effect files
+extern UINT g_bank10AltSoundIds[2][4];   // for the sounds 3 and 4 of p_cmn, by player
+extern char * g_soundEffectDir;
 
-// The sound device (g_soundSystem): a COM style interface, the vtable is the first
-// field. Only the slots this object calls are named.
 #include "../../MUSASHI/ISoundSystem.hpp"
 extern ISoundSystem * g_soundSystem;
 int __stdcall LoadEffectsImage(DWORD * soundSystem, char * fpath, UINT * location);
 
-// The descriptions of the sounds of a bank, made by CreateBankSounds
 #include "../../MUSASHI/SoundCreationEntry.hpp"
-extern const struct tWAVEFORMATEX g_pcmStereo22050_16;   // PCM, 2 channels, 22050 Hz, 16 bits: one of the sound system's formats
+extern const struct tWAVEFORMATEX g_pcmStereo22050_16;   // 2 channels, 22050 Hz, 16 bits
 
 #include "../../MUSASHI/SoundParameters.hpp"
 
 
 #include "CTrtSoundXbox.hpp"
 
-// Global wrappers: find the sound manager (action id 4) and call it
 extern char g_soundEffectFilepathBuf[];
-extern char * g_pczSoundEffectFilenames[2][57];   // one row per language, the Japanese one second
+extern char * g_pczSoundEffectFilenames[2][57];   // the Japanese ones are the second row
 char * makeSoundEffectFilepath(int id);
 BOOL   StopSoundOfBank(UINT id, UINT index);
 BOOL   StopSound(int handle);
@@ -60,7 +51,7 @@ UINT   FindFreeSoundCopy(UINT id, UINT index);
 BOOL ReleaseWavInfo(UINT id);
 BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 
-// Sound files, by index into g_pczSoundEffectFilenames.
+// The sound files, by index in g_pczSoundEffectFilenames; also the banks
 enum eSFXFILE {
 	eSFXFILE_SYS = 8,
 	eSFXFILE_DJK = 9,

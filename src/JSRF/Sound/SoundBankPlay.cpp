@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Sound/SoundBankPlay.cpp
-CTrtSoundXbox, 0x00118BA0-0x00119670.
+CTrtSoundXbox: a sound file is loaded into a bank, and its sounds are played.
 */
 
 #include "../../MUSASHI/MMath.hpp"
@@ -8,9 +8,9 @@ CTrtSoundXbox, 0x00118BA0-0x00119670.
 
 // Address: 0x00118BA0
 // Status: matching
-// Two separate guards: a combined `||` moves the failure return after the call.
 BOOL ReleaseWavInfo(UINT id) {
 	CTrtSoundXbox * sndMgr = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
+	// two ifs: as one with || it compiles differently
 	if (id >= 400) {
 		return FALSE;
 	}
@@ -32,8 +32,6 @@ BOOL SetSoundPosition3D(int handle, D3DVECTOR * position) {
 
 // Address: 0x00118C00
 // Status: matching
-// Makes the sound manager: clears its fields, has the sound device describe itself into
-// 0x6A0, and loads the standard effects file.
 CTrtSoundXbox::CTrtSoundXbox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
 	memset(&this->unused_0x44, 0, sizeof(CTrtSoundXbox) - sizeof(CActBase));
@@ -85,7 +83,6 @@ UINT AddWavInfo(UINT id, void * fileBuf) {
 
 // Address: 0x00118CB0
 // Status: matching
-// Releases every bank's manager and record.
 CTrtSoundXbox::~CTrtSoundXbox() {
 	for (UINT i = 0; i < 400; i++) {
 		if (this->managers[i] != NULL) {
@@ -96,7 +93,7 @@ CTrtSoundXbox::~CTrtSoundXbox() {
 	}
 	for (UINT i = 0; i < this->wavInfoArrCount; i++) {
 		if (this->wavInfoArrs[i] != NULL) {
-			this->ReleaseWavInfo(this->wavInfoArrs[i]->id, 1);
+			this->ReleaseWavInfo(this->wavInfoArrs[i]->id, 1);   // a defect: refused, as its manager is gone
 		}
 	}
 }
@@ -221,14 +218,11 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 
 // Address: 0x001191D0
 // Status: matching
-// The parentheses around the attenuation are load-bearing: without them the sound number
-// (`lea ebp, [ecx + ebx + 1]`) is scheduled after the compare with 1.0 instead of before it.
-// Starts the copy `copy` of the sound `index` of the bank `id` (bank is its position in
-// wavInfoArrs): full volume, the 3D position, then play. Returns the handle or -1.
+// Starts a copy of a sound at a position and returns the handle of the sound, -1 when it fails.
 UINT CTrtSoundXbox::StartSoundCopy(UINT id, UINT index, int copy, D3DVECTOR * position, int wavInfoIndex) {
 	this->wavInfoArrs[wavInfoIndex]->volume[index] = 1.0f;
 	UINT sound = this->wavInfoArrs[wavInfoIndex]->count * copy + index + 1;
-	float attenuation = (1.0f - this->volume);
+	float attenuation = (1.0f - this->volume);   // without the brackets it compiles differently
 	int volume;
 	if (attenuation == 1.0f) {
 		volume = -9999;
@@ -256,10 +250,9 @@ UINT CTrtSoundXbox::StartSoundCopy(UINT id, UINT index, int copy, D3DVECTOR * po
 
 // Address: 0x001192E0
 // Status: matching
-// Plays the sound `soundID` of the bank `bank`: -1 when it is refused (a demo, the
-// character select, or a position too far from the listener), 0 when the sound does not exist,
-// else the handle of the copy that was started. The sounds 3 and 4 of the bank 10 use one
-// of the alternative sounds of g_bank10AltSoundIds that is free, by the number of players.
+// Plays a sound and returns its handle. -1 when it is not to be heard: in a demo, a menu or the character
+// select by its flags, or too far away. 0 when the bank has no such sound. The sounds 3 and 4 of bank 10 take
+// one of g_bank10AltSoundIds that is free, so that each player has one.
 int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID, D3DVECTOR * position) {
 	CActBase * playDemo = g_lpActMan->GetAction(eACTID_PLAYDEMO);
 	CActBase * charSelect = g_lpActMan->GetAction(eACTID_CHARACTERSELECT);
@@ -315,8 +308,6 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID, D3DVECTOR * position) {
 
 // Address: 0x00119540
 // Status: matching
-// Plays a sound (the bank, the sound and optionally the place it is heard at) with the sound
-// manager, if there is one.
 int __cdecl playSound(UINT bank, UINT soundID, D3DVECTOR * position) {
 	CTrtSoundXbox * sndMgr = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 	if (sndMgr == NULL) {

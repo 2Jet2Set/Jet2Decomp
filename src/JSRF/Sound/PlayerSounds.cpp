@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Sound/PlayerSounds.cpp
-A separate object: functions of PlayerStateTables call forward into it, and a function never lies below a callee of its own object.
+The sounds of a player, and the wallride (MOVESTATE_WALLRIDE).
 */
 
 #include "../Player/PlayerStateTables.hpp"
@@ -18,7 +18,6 @@ void CPlayer::StopFallVoice() {
 	}
 }
 
-// Stops the five looping sounds of the player (the handles grindLoopSound to slideLoopSound).
 // Address: 0x000A1D30
 // Status: matching
 void CPlayer::StopLoopSounds() {
@@ -212,8 +211,7 @@ int CPlayer::StartSlideLoop() {
 	return playSound((UINT)this->commonSfxFileID, 4, &this->position);
 }
 
-// The sound of the skates by stageAttribute, the attribute of the stage under the player. The tests of stageAttribute are switches
-// (dec / sub eax, 2 / sub eax, 4 chains) with a return in every case.
+// The sound of a step by the ground (stageAttribute); kind 1 is the slide on a slope.
 // Address: 0x000A2200
 // Status: matching
 void CPlayer::PlaySkateSound(int kind) {
@@ -223,6 +221,7 @@ void CPlayer::PlaySkateSound(int kind) {
 	}
 	switch (kind) {
 	case 1:
+		// a switch: with if it compiles differently
 		switch (this->stageAttribute) {
 		case 1:
 			playSound((UINT)this->commonSfxFileID, 7, &this->position);
@@ -324,7 +323,7 @@ void CPlayer::PlayStaminaPickup() {
 	playSound((UINT)this->commonSfxFileID, 22, &this->position);
 }
 
-// The cue has no position.
+// Heard at the same volume everywhere
 // Address: 0x000A2470
 // Status: matching
 void CPlayer::PlayFlagGet() {
@@ -337,7 +336,6 @@ void CPlayer::PlayDrownSound() {
 	playSound((UINT)this->commonSfxFileID, 29, &this->position);
 }
 
-// Sound file 8 is the shared effects file.
 // Address: 0x000A24B0
 // Status: matching
 void CPlayer::PlayTagFinished() {
@@ -449,7 +447,6 @@ void CPlayer::ClampSpeed() {
 // Address: 0x000A26D0
 // Status: matching
 // Symbol: ?UpdateWallrideFrame@CPlayer@@QAEXXZ
-// The frame function of the wallride (movement state 4).
 void CPlayer::UpdateWallrideFrame() {
 	AddGroundStageQuery();
 	UpdateTalkTrigger(0);
@@ -521,7 +518,7 @@ PlayerContactMethod g_wallrideContactMethods[12] = {
 	&CPlayer::AirSlamContact
 };
 
-// The second state's dispatchers.
+// By what MoveWallRide returns
 // Address: 0x002152F4
 PlayerAngleMethod g_wallrideMoveResultMethods[4] = {
 	&CPlayer::DispatchWallrideInAir, &CPlayer::DispatchWallrideOnGround, &CPlayer::DispatchWallrideOnRail, &CPlayer::DispatchWallrideOnWall,

@@ -1,5 +1,6 @@
-/* The sound manager CTrtSoundXbox (action id 4, vtable 0x001D7B20, TrtSoundXbox) and the bank record
-WavInfo it keeps, as far as the methods of their object use them. */
+/* JSRF Decompilation: JSRF/Sound/CTrtSoundXbox.hpp
+CTrtSoundXbox, which plays the sounds that are held in memory, and its record of a sound file.
+*/
 #ifndef CTRTSOUNDXBOX_HPP
 #define CTRTSOUNDXBOX_HPP
 
@@ -9,45 +10,45 @@ WavInfo it keeps, as far as the methods of their object use them. */
 
 struct SoundBankRecord;
 
-// The bank record of a sound file (0x3C bytes), made by AddWavInfo for each id
+// The record of a sound file. An array has one element for each sound.
 struct WavInfo {
 	UINT             id;          // 0x00
-	UINT             count;       // 0x04, sounds of the file (dword 1 of the file)
-	UINT             copies;      // 0x08, voices made of each sound
-	UINT             flags;       // 0x0C, bit 0: every sound is streamed
-	UINT             fading;                      // 0 in every bank (nothing sets it): FadeVolumes skips the bank
-	UINT *           dataSizes;    // 0x14, count dwords: dword 2 of each sound record
-	BYTE * *         formats;    // 0x18, count pointers: the format of each sound record
-	DWORD *          oneShots;           // 0x1C, count dwords: entries[i].oneShot
-	int *            loopStarts;    // 0x20, count dwords: start of the loop in milliseconds at 22050 Hz
-	int *            loopEnds;    // 0x24, the end of it
-	float *          volume;      // 0x28, count floats, 1.0 at the start
-	float *          target;      // 0x2C, count floats, 1.0 at the start
-	float *          step;        // 0x30, count floats, 0
-	int *            fadeEnds;    // 0x34, count dwords, 0
+	UINT             count;       // 0x04, of the sounds
+	UINT             copies;      // 0x08, of each sound; always 1
+	UINT             flags;       // 0x0C, 1: none of the sounds has a place
+	UINT             fading;                      // always 0
+	UINT *           dataSizes;    // 0x14
+	BYTE * *         formats;    // 0x18, the WAVE file of each sound
+	DWORD *          oneShots;           // 0x1C
+	int *            loopStarts;    // 0x20, in milliseconds at 22050 Hz
+	int *            loopEnds;    // 0x24
+	float *          volume;      // 0x28, 0 to 1
+	float *          target;      // 0x2C
+	float *          step;        // 0x30
+	int *            fadeEnds;    // 0x34, at the target: 1 stops, 2 is paused
 	SoundBankRecord * entries;     // 0x38
 
 	WavInfo(UINT id, void * fileBuf, UINT copies);
 	~WavInfo();
 };
 
-// The sound manager (action id 4, 0x431C bytes)
+// Plays the sounds in memory
 struct CTrtSoundXbox : CActBase {
 	UINT              unused_0x44;
-	UINT              effectsLocReverb;                // 0
-	UINT              effectsLocCrosstalk;                // 1
-	IUnknown *        managers[400];           // 0x50, by bank id
+	UINT              effectsLocReverb;
+	UINT              effectsLocCrosstalk;
+	IUnknown *        managers[400];           // 0x50, by bank
 	BYTE              pad_0x690[0x69C - 0x690];
 	UINT              execCount;               // 0x69C
-	DSCAPS            caps;     // 0x6A0, what the sound system reports (slot 8)
-	UINT              enabled;                     // 1, set by the constructor only
+	DSCAPS            caps;     // 0x6A0
+	UINT              enabled;                     // always 1
 	BYTE              pad_0x6B4[0x3EB4 - 0x6B4];
-	UINT              menuOpen;              // set by SetMenuOpen
-	float             volume;                  // 0x3EB8, sound effect volume of the save data
-	D3DVECTOR         listener;                // 0x3EBC, the position of listener3D at the end of the last update
-	Listener3DBlock   listener3D;              // 0x3EC8, made from the camera by SetListenerFromCamera or SetListenerFromEvent
+	UINT              menuOpen;              // a menu is open; UpdateDevice clears it in each frame
+	float             volume;                  // 0x3EB8, the setting for the sound effects
+	D3DVECTOR         listener;                // 0x3EBC, where the listener is
+	Listener3DBlock   listener3D;              // 0x3EC8, the same with the direction
 	BYTE              pad_0x3F08[0x3F14 - 0x3F08];
-	int               sewerReverb;             // 0x3F14, -1, 0 or 1 (the sewers)
+	int               sewerReverb;             // 0x3F14, 1 in the sewers, -1 it is to be set again
 	UINT              wavInfoArrCount;         // 0x3F18
 	WavInfo *         wavInfoArrs[256];        // 0x3F1C
 
@@ -59,7 +60,7 @@ struct CTrtSoundXbox : CActBase {
 	void Exec0FreezeCam()      { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }
 
-	// The position of the record of the bank `id` in wavInfoArrs, or -1 (inlined by the callers)
+	// The place of the record of a bank in wavInfoArrs, or -1
 	inline int FindWavInfo(UINT id) {
 		for (UINT i = 0; i < this->wavInfoArrCount; i++) {
 			if (this->wavInfoArrs[i]->id == id) {

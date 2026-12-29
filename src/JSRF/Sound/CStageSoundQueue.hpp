@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Sound/CStageSoundQueue.hpp
-Types of the object that ends at 0x00117B9F: the queue of positioned stage sounds of
-the mission manager child 0xE9. The object starts at its constructor (0x001179F0), followed by the
-destructor (0x00117A30).
-
-CStageSoundQueue::Exec0Default and the scalar deleting destructor (0x00117B80) are
-called with ecx = the action, so they are members.
+CStageSoundQueue; see CStageSoundQueue.cpp.
 */
 
 #ifndef CSTAGESOUNDQUEUE_HPP
@@ -15,7 +10,7 @@ called with ecx = the action, so they are members.
 #include "TrtSoundXbox.hpp"
 #include <xtl.h>
 
-// A pair of a bank id and a sound id: the stage sounds
+// A sound of the stage: its bank and its number there
 struct BankSound {
 	int  id;
 	UINT index;
@@ -25,7 +20,6 @@ BOOL StopSoundOfBank(UINT id, UINT index);
 
 int __cdecl playSound(UINT bank, UINT soundID, D3DVECTOR * position);
 
-// One queued sound: its index in g_stageSounds and the place it is played at
 struct QueuedSound {
 	UINT      sound;
 	D3DVECTOR position;
@@ -33,8 +27,8 @@ struct QueuedSound {
 
 struct CStageSoundQueue : CActBase {
 	UINT          unused_0x44;
-	UINT          played;      // 0x48, the queue has been played
-	UINT          count;       // 0x4C, entries used (at most 32)
+	UINT          played;      // 0x48, all sounds have been started
+	UINT          count;       // 0x4C, up to 32
 	QueuedSound sounds[32]; // 0x50
 
 	CStageSoundQueue(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);

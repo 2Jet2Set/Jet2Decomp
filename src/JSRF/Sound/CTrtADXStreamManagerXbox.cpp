@@ -1,5 +1,9 @@
 /* JSRF Decompilation: JSRF/Sound/CTrtADXStreamManagerXbox.cpp
-The ADX stream manager: music, voice lines and effects on CRI ADX streams.
+CTrtADXStreamManagerXbox: the music, the voices and the ambient sounds, which are streamed from the disc by
+CRI's ADX, and the functions that the rest of the game calls it by.
+
+A song goes over into the next by a second music stream; the jingles and one of the two voices use that one
+too.
 */
 
 #include <string.h>
@@ -11,7 +15,7 @@ The ADX stream manager: music, voice lines and effects on CRI ADX streams.
 
 // Address: 0x00115FC0
 // Status: matching
-// The work areas by CRI's formula, all stereo streams at 44.1 kHz: the music's sized for 16 streams, the others for 4.
+// The work areas by CRI's formula, for stereo at 44.1 kHz: the first for 16 streams, the others for 4.
 CTrtADXStreamManagerXbox::CTrtADXStreamManagerXbox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
 	memset(&this->unused_0x44, 0, sizeof(CTrtADXStreamManagerXbox) - sizeof(CActBase));
 	this->handles[0] = ADXT_Create(2, this->workAreas[0] = (char *)operator new(ADXT_CALC_WORK(2, ADXT_PLY_STM, 16, 44100)), ADXT_CALC_WORK(2, ADXT_PLY_STM, 16, 44100));
@@ -30,8 +34,7 @@ CTrtADXStreamManagerXbox::CTrtADXStreamManagerXbox(CActBase * lpParent, eACTID A
 
 // Address: 0x001160D0
 // Status: matching
-// The index of a file in its table: the id 0 (1 for the voice lines) is the first
-// entry; -1 when there is none. Called through the manager but without using it.
+// The place of a file in the table of its type, -1 when it has none.
 int CTrtADXStreamManagerXbox::getAdxIndex(AdxType type, int id) {
 	int i = 0;
 	switch (type) {
@@ -72,8 +75,8 @@ int CTrtADXStreamManagerXbox::getAdxIndex(AdxType type, int id) {
 
 // Address: 0x00116170
 // Status: matching
-// Keeps the flag at 0x108 in step with the song that plays when the music with this
-// number is started.
+// Chooses which of its two sets a stage plays: the other one after an ordinary song (0x1E to 0x3B), the first
+// one after the title and the DJ's music.
 void CTrtADXStreamManagerXbox::UpdateSongFlag(int number) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
@@ -145,7 +148,7 @@ inline void CTrtADXStreamManagerXbox::SetWaitPlayStart(AdxType type, BOOL val) {
 	}
 }
 
-// The ADX output volume of a stream from its volume (0 to 1): 0 is -999, else up to -300
+// The volume for ADX, in tenths of a decibel: 0 at 1, -300 just above 0, and -999 at 0.
 static inline int ToOutVol(float volume) {
 	if (1.0f - volume == 1.0f) {
 		return -999;
@@ -155,15 +158,14 @@ static inline int ToOutVol(float volume) {
 
 // Address: 0x001162E0
 // Status: matching
-// The gains are read through a pointer: VC7 then keeps their loads after the stores of the two volumes, which it would
-// otherwise schedule the x87 code ahead of.
-// Sets the output volumes of the four streams from the saved settings: the music, the
-// sound effects, and the voice lines (stream 1 follows the effects while handle 1 plays a voice line).
+// Sets the volume of the four streams from the settings. The second one goes by the setting for the sound
+// effects while it plays a voice, else by the one for the music.
 void CTrtADXStreamManagerXbox::SetVolumes() {
 	float music, sfx;
 	g_SaveData.GetVolumeSettings(&music, &sfx);
 	this->volumeSfx = sfx;
 	this->volumeMusic = music;
+	// through a pointer: with streamVolumes at each place it compiles differently
 	float * gains = this->streamVolumes;
 	float gain0 = gains[0];
 	ADXT_SetOutVol(this->handles[0], ToOutVol(gain0 * gain0 * this->volumeMusic));
@@ -181,8 +183,7 @@ void CTrtADXStreamManagerXbox::SetVolumes() {
 
 // Address: 0x00116440
 // Status: matching
-// Moves the volume of the two music streams towards the target of their fade; at the
-// target the fade ends and the stream is stopped, paused or kept as the fade says.
+// Moves the volume of the two music streams to the target of their fade, and does there what fadeEnd says.
 void CTrtADXStreamManagerXbox::StepMusicFades() {
 	for (int i = 0; i <= 1; i++) {
 		if (this->streamFading[i] != 0 && this->streamVolumes[i] != this->fadeTarget[i]) {
@@ -231,10 +232,8 @@ void CTrtADXStreamManagerXbox::StepMusicFades() {
 
 // Address: 0x001164F0
 // Status: matching
-// The path of a voice line file: its directory depends on the language and on where
-// the file lies in the table (the first 200, the first 400, the rest). The directories are
-// statics of this function: the compiler puts their strings out with it, each table's last
-// first, which is the image's order behind SetVolumes's constant.
+// The path of a voice line by its place in voiceLineMapping. The lines below id 200 are the DJ's, those below
+// 400 come over the radio ("musen"), and the rest are from the scenes with the DJ.
 char * CTrtADXStreamManagerXbox::getVoiceLinePath(int mappingIndex) {
 	// Address: 0x0022269C
 	// Symbol: ?voiceLineDirectories@?1??getVoiceLinePath@CTrtADXStreamManagerXbox@@QAEPADH@Z@4PAPADA
@@ -300,7 +299,7 @@ int ShutdownAdx() {
 	return 0;
 }
 
-// Starts a fade of one stream towards the target volume, 1/60 per frame.
+// Starts a fade that takes a second for the whole volume.
 inline void startStreamFade(CTrtADXStreamManagerXbox * mgr, int slot, float target) {
 	mgr->fadeTarget[slot] = target;
 	mgr->fadeStep[slot] = (1.0f / 60.0f);
@@ -309,14 +308,13 @@ inline void startStreamFade(CTrtADXStreamManagerXbox * mgr, int slot, float targ
 
 // Address: 0x001165D0
 // Status: matching
-// Forgets the current song; a frame count of zero stops both music streams, else both
-// start a fade (1/60 per frame) towards silence.
+// Stops the music, at once for 0 frames, else by a fade.
 void FadeOutMusic(UINT frames) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
 		mgr->currentSongId = -1;
 		mgr->musicState = 0;
-		if ((float)frames > 0.0f) {
+		if ((float)frames > 0.0f) {   // a defect: the fade takes a second whatever frames says
 			startStreamFade(mgr, 0, 0.0f);
 			mgr->fadeEnd = 1;
 			startStreamFade(mgr, 1, 0.0f);
@@ -348,10 +346,8 @@ void PauseVoiceLine(Sint32 paused) {
 
 // Address: 0x001166E0
 // Status: matching
-// Switches the music to the other stream. With a nonzero argument the other stream is only
-// prepared (it waits for its start); with zero it becomes the playing one and the previous
-// one gets a fade to full volume, or stops when it has no fade. The switch is `^= 1` on the member (a shared
-// `musicAdxType ^ 1` would be hoisted above the argument test).
+// Goes over to the other music stream. With prepare, that stream only waits for its song to load. Without,
+// its song starts, and the one before fades out if streamFades says so, else it stops.
 void SwitchMusic(int prepare) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
@@ -361,7 +357,7 @@ void SwitchMusic(int prepare) {
 			mgr->streamState[next] = 2;
 			return;
 		}
-		mgr->musicAdxType ^= 1;
+		mgr->musicAdxType ^= 1;   // not from `next` above: it compiles differently
 		int cur = mgr->musicAdxType;
 		int prev = cur ^ 1;
 		if (mgr->streamFades[cur] != 0) {
@@ -378,7 +374,7 @@ void SwitchMusic(int prepare) {
 		if (mgr->streamFades[prev] != 0) {
 			mgr->fadeEnd = 1;
 			mgr->streamFading[prev] = 1;
-			mgr->fadeTarget[prev] = 1.0f;
+			mgr->fadeTarget[prev] = 1.0f;   // a defect: 1 is the full volume it has, so the song before plays on
 			mgr->fadeStep[prev] = (1.0f / 60.0f);
 		} else {
 			mgr->Stop(prev);
@@ -495,7 +491,7 @@ UINT GetVoiceLineState(int which) {
 
 // Address: 0x001169B0
 // Status: matching
-// Starts a fade of the volume of stream slot towards target in the given number of frames.
+// Starts a fade of a stream. The step is that of the whole volume in so many frames, however far the target is.
 void FadeStream(int slot, UINT mode, float target, UINT frames) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	mgr->fadeEnd = mode;
@@ -506,7 +502,6 @@ void FadeStream(int slot, UINT mode, float target, UINT frames) {
 
 // Address: 0x00116A10
 // Status: matching
-// Stops the four streams and frees their work areas.
 CTrtADXStreamManagerXbox::~CTrtADXStreamManagerXbox() {
 	for (int i = 0; i < 4; i++) {
 		this->Stop(i);
@@ -519,7 +514,7 @@ CTrtADXStreamManagerXbox::~CTrtADXStreamManagerXbox() {
 
 // Address: 0x00116AB0
 // Status: matching
-// Starts the file with this id on the stream of the type: music and effects loop, voice lines do not.
+// Starts a file on its stream. Music and effects play over and over, a voice once.
 void CTrtADXStreamManagerXbox::Play(AdxType type, int id) {
 	int index;
 	switch (type) {
@@ -580,8 +575,8 @@ void CTrtADXStreamManagerXbox::Play(AdxType type, int id) {
 
 // Address: 0x00116C30
 // Status: matching
-// Follows the streams: a stream that has buffered enough samples starts to play, one that
-// has finished (status 0 or 5) is marked as stopped.
+// Starts each stream that has 0x2000 samples ready, and marks those that have stopped
+// (0) or played to the end (5).
 void CTrtADXStreamManagerXbox::UpdateStreamStates() {
 	if (this->otherMusicStarting != 0) {
 		if ((UINT)ADXT_GetNumSmplObuf(this->handles[this->musicAdxType ^ 1], 0) >= 0x2000) {
@@ -674,7 +669,7 @@ void CTrtADXStreamManagerXbox::Exec0Default() {
 
 // Address: 0x00116EC0
 // Status: matching
-// Asks the sound device for its two interfaces and starts ADX with them, then lets go.
+// Gives ADX the DirectSound of the sound system and starts it.
 HRESULT StartADX() {
 	LPDIRECTSOUND b;
 	ISoundDirectSound * a;
@@ -704,9 +699,9 @@ HRESULT StartADX() {
 
 // Address: 0x00117350
 // Status: matching
-// Starts the music with this number. 10 to 19 are jingles. From 100 up the number is a stage
-// (the song depends on the flag at 0x108), 0x50 to 0x5F pick a song at random. fadeFrames
-// is how long the music fades for a jingle; above 1 a song starts on the other stream and leaves the playing one.
+// Plays the music `id`: 10 to 19 are jingles, 0x50 to 0x52 a random song of a list, from 100 on the
+// set of a stage. Above 1, fadeFrames lets the song before fade out; for a jingle it is the time in
+// which the music goes down.
 void setMusic(int id, UINT fadeFrames) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
@@ -740,7 +735,7 @@ void setMusic(int id, UINT fadeFrames) {
 			int choice = id - 0x50;
 			UINT count = g_randomSongChoices[choice].count;
 			int pick = (int)(g_fRng.get() * (float)count);
-			if (pick >= (int)count) {
+			if (pick >= (int)count) {   // never
 				pick = count;
 			}
 			song = g_randomSongChoices[choice].songs[pick];
@@ -763,9 +758,8 @@ void setMusic(int id, UINT fadeFrames) {
 
 // Address: 0x00116F50
 // Status: matching
-// Plays a song on the other music stream. When that stream was only prepared (state 2) it
-// starts at once; else it takes over from the playing one: fadeIn fades the new stream in,
-// fadeOut fades the old one out (when zero the old one stops).
+// Plays a song on the other music stream. If that one waits (state 2), the song is only loaded and SwitchMusic
+// starts it; else it starts here. fadeIn and fadeOut say whether it fades in and the one before out.
 void PlaySong(int id, int fadeIn, int fadeOut) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
@@ -867,7 +861,7 @@ void playVoiceLine(UINT voiceLineId) {
 
 // Address: 0x001171F0
 // Status: matching
-// Starts the sound effect on its stream unless it already plays.
+// Plays an effect on its stream, unless it is the one that plays.
 void PlayStreamEffect(int id) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL && mgr->effectId != id) {
@@ -888,7 +882,7 @@ void PlayStreamEffect(int id) {
 
 // Address: 0x00117280
 // Status: matching
-// Loads the voice line id on one of the two voice-line streams (prepareStreamTypes gives their types), paused.
+// Loads a voice line, paused; ResumeVoiceStream starts it. slot is 0 for the second stream and 1 for the third.
 void PrepareVoiceStream(int slot, int id) {
 	// Address: 0x001D7770
 	// Symbol: ?prepareStreamTypes@?1??PrepareVoiceStream@@YAXHH@Z@4QBW4AdxType@@B
@@ -916,9 +910,8 @@ void PrepareVoiceStream(int slot, int id) {
 
 extern char g_voiceLinePathBuf[260];
 
-// The tables of the music player, ahead of the file names in this object's data.
-
 // Address: 0x001D37B0
+// The two sets of each stage, for the ids from 100 on
 const StageSongs g_stageSongs[8] = {
 	{ 0x3c, 0x3d },
 	{ 0x3e, 0x3f },
@@ -931,6 +924,7 @@ const StageSongs g_stageSongs[8] = {
 };
 
 // Address: 0x001D37F0
+// The lists of songs for the ids 0x50 to 0x52
 const RandomSongs g_randomSongChoices[3] = {
 	{ 8, { 0x24, 0x30, 0x38, 0x2c, 0x2d, 0x39, 0x3a, 0x21, 0, 0 } },
 	{ 9, { 0x33, 0x29, 0x2f, 0x22, 0x23, 0x32, 0x36, 0x31, 0x2b, 0 } },

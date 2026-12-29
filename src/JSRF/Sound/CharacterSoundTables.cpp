@@ -1,13 +1,10 @@
 /* JSRF Decompilation: JSRF/Sound/CharacterSoundTables.cpp
-The object 0x000FB280-0x000FB2F6: four accessors of two tables, as their own
-object. Its data is the table at 0x0021FBD8 (24 rows) followed by
-the table at 0x0021FD58 (8 entries).
+Which sounds the messages use: the voice of each character, and the line for the number of flags left.
 */
 
 #include "CharacterSoundTables.hpp"
 
-// The voice of a character in the transmission windows: its bank and the cues of its name
-// before a line and after it (0x18 and 0x19 in every row)
+// The voice of a character in the messages: its sound file, and the sounds of its name before and after a line
 struct SoundRow {
 	UINT character;
 	UINT soundFile;

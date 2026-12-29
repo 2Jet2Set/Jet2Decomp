@@ -1,13 +1,9 @@
 /* JSRF Decompilation: JSRF/Sound/TrtSoundXbox.cpp
-Object 0x00117BA0-0x0011969F: the bank record WavInfo (constructor and destructor) and
-the sound manager CTrtSoundXbox (action id 4, vtable 0x001D7B20; the exception handlers
-0x00189F58 serve its constructor and destructor and 0x00189F7B serves AddWavInfo), with
-the global functions that find the manager and call it.
+CTrtSoundXbox: the record of a sound file, the listener, the reverb and the update in each frame, with the
+tables of the sounds and the functions that the rest of the game calls it by.
 
-The manager keeps up to 256 bank records (WavInfo, by file id) and the sound managers of 400 banks.
-The record's tables hold, per sound of the file, the sizes and the format taken from the
-file, the volume with its target and step for fades, and the loop points. The sound device
-(g_soundSystem) is called by slot number throughout.
+A sound file is a bank by its id. A handle of a sound has the bank in the high word and the sound in the low
+one; for the sound system the sounds of a bank count from 1.
 */
 
 #include "TrtSoundXbox.hpp"
@@ -15,9 +11,8 @@ file, the volume with its target and step for fades, and the loop points. The so
 #include "../Files/Language.hpp"
 #include "../Mission/CMission.hpp"
 
-// A sound of the bank file is a RIFF WAVE file: its head up to the size of the
-// format chunk, the format chunk with the id of the data chunk behind it, then
-// the data chunk's size, the samples, and a 'smpl' chunk when the sound loops.
+// A sound of a bank file is a WAVE file: the head, the format with the id of the data chunk behind it, the
+// size of the data, the data, and a 'smpl' chunk if the sound loops.
 struct WavFileHead {
 	DWORD riff;
 	DWORD riffSize;
@@ -59,11 +54,8 @@ struct WavSampleChunk {
 
 // Address: 0x00117BA0
 // Status: matching
-// One cursor steps over the entry and the chunks, which keeps the `add eax, 0x14` of each step.
-// Reads the bank records of a sound file (a section, one entry per sound): the data
-// size, the WAVE file, and when the format is PCM (1) and the data is followed by a
-// 'smpl' chunk with loops, the loop start and end, converted from samples to
-// milliseconds at 22050 Hz.
+// Reads a sound file, a section with an entry for each sound. The loop of a sound in PCM is kept
+// in milliseconds at 22050 Hz.
 WavInfo::WavInfo(UINT id, void * fileBuf, UINT copies) {
 	BYTE * file = (BYTE *)fileBuf;
 	FileSection * section = (FileSection *)file;
@@ -118,7 +110,6 @@ WavInfo::WavInfo(UINT id, void * fileBuf, UINT copies) {
 
 // Address: 0x00117E10
 // Status: matching
-// Frees the nine arrays of the record, in the reverse order of the constructor.
 WavInfo::~WavInfo() {
 	if (this->volume != NULL) {
 		operator delete(this->volume);
@@ -151,8 +142,7 @@ WavInfo::~WavInfo() {
 
 // Address: 0x00117EB0
 // Status: matching
-// Tells whether the sound `index` of the bank `id` is playing (or paused): any of the bits
-// 0x80000001 of the device status. The status is written over the argument `id`'s stack slot.
+// Also TRUE while the sound is paused
 BOOL CTrtSoundXbox::IsBankSoundPlaying(UINT id, UINT index) {
 	int bank = this->FindWavInfo(id);
 	if (bank < 0) {
@@ -169,7 +159,6 @@ BOOL CTrtSoundXbox::IsBankSoundPlaying(UINT id, UINT index) {
 
 // Address: 0x00117F40
 // Status: matching
-// Stops the sound `index` of the bank `id`; TRUE when the device accepted it.
 BOOL CTrtSoundXbox::StopBankSound(UINT id, UINT index) {
 	int bank = this->FindWavInfo(id);
 	if (bank < 0) {
@@ -184,9 +173,7 @@ BOOL CTrtSoundXbox::StopBankSound(UINT id, UINT index) {
 
 // Address: 0x00117FC0
 // Status: matching
-// Sets up the listener from the player camera (action id 0x4C): the position, and the front
-// as the normalized difference of the target and the position (0, 0, 1 when the camera does
-// not exist or the vectors coincide).
+// Puts the listener where the player's camera is, with its face to the camera's target.
 void CTrtSoundXbox::SetListenerFromCamera() {
 	CDrawBase * camera = (CDrawBase *)g_lpActMan->GetAction(eACTID_PLAYERCAMERA_MIN);
 	D3DVECTOR diff;
@@ -213,7 +200,7 @@ void CTrtSoundXbox::SetListenerFromCamera() {
 
 // Address: 0x00118090
 // Status: matching
-// SetListenerFromCamera for the camera of the event (action id 0x1DDC).
+// The same for the camera of an event
 void CTrtSoundXbox::SetListenerFromEvent() {
 	CDrawBase * camera = (CDrawBase *)g_lpActMan->GetAction(eACTID_EVENTCAMERA);
 	D3DVECTOR diff;
@@ -240,14 +227,10 @@ void CTrtSoundXbox::SetListenerFromEvent() {
 
 // Address: 0x00118170
 // Status: matching
-// Switches the reverb of every bank between none and the sewer pipe preset (the I3DL2
-// presets NOREVERB and SEWERPIPE) when the mission stage is the sewers (major 2, minor 1
-// or 3), and gives the listener to the sound device.
-// settings.listener is written in both arms. Its lea is hoisted over the jump, which only happens when both arms
-// give it the same register, and that takes the store after reverb in the second arm; written once before the
-// if, this has one use less and moves out of esi. The stage's major is switched on: `sub eax, 2; jne`, where an `if`
-// gives a `cmp`.
+// Switches between no reverb and the preset for a sewer pipe, which is for the stages 2-1 and 2-3; while that
+// stays as it is, passes on the listener.
 void CTrtSoundXbox::SwitchReverb() {
+	// DSI3DL2_ENVIRONMENT_PRESET_NOREVERB and DSI3DL2_ENVIRONMENT_PRESET_SEWERPIPE
 	DSI3DL2LISTENER presets[2] = {
 		{ -10000, -10000, 0.0f, 1.0f, 1.0f, -10000, 0.0f, -10000, 0.0f, 0.0f, 0.0f, 5000.0f },
 		{ -1000, -1000, 0.0f, 2.81f, 0.14f, 429, 0.014f, 648, 0.021f, 80.0f, 60.0f, 5000.0f }
@@ -263,6 +246,7 @@ void CTrtSoundXbox::SwitchReverb() {
 		minor = ((CMission *)mission)->stageId & 0xFFFF;
 		major = (((CMission *)mission)->stageId >> 16) & 0xFFFF;
 	}
+	// a switch: with if it compiles differently
 	switch (major) {
 	case 2:
 		if (minor == 1 || minor == 3) {
@@ -271,7 +255,7 @@ void CTrtSoundXbox::SwitchReverb() {
 		break;
 	}
 	if (this->sewerReverb == isSewers) {
-		settings.block3D = &this->listener3D;
+		settings.block3D = &this->listener3D;   // in both arms: once ahead of the if it compiles differently
 		settings.flags = 0x38;
 	} else {
 		settings.flags = 0x10000;
@@ -288,8 +272,7 @@ void CTrtSoundXbox::SwitchReverb() {
 
 // Address: 0x00118330
 // Status: matching
-// Finds a copy of the sound `index` of the bank `id` that is not playing and returns its handle
-// (id << 16 | index of the copy, the first copy when all play), or -1.
+// The handle of a copy of the sound that is not playing, of the first one when all are; -1 without the sound.
 UINT CTrtSoundXbox::FindFreeCopy(UINT id, UINT index) {
 	int bank = this->FindWavInfo(id);
 	if (bank < 0) {
@@ -313,9 +296,8 @@ UINT CTrtSoundXbox::FindFreeCopy(UINT id, UINT index) {
 
 // Address: 0x00118410
 // Status: matching
-// Moves the volume of every sound of the banks marked fading (no bank is) towards its
-// target by the step of the sound; on arrival the sound is stopped (mode 1) or paused (mode 2).
-// The volume is sent to the device as -2500 * (1 - v * gain * v), or -10000 when that is 1.
+// Moves the volume of each sound to its target, and stops (1) or pauses (2) it there. Nothing sets
+// `fading`, so no sound fades.
 void CTrtSoundXbox::FadeVolumes() {
 	for (int i = 0; i < (int)this->wavInfoArrCount; i++) {
 		WavInfo * wav = this->wavInfoArrs[i];
@@ -377,9 +359,8 @@ void CTrtSoundXbox::FadeVolumes() {
 
 // Address: 0x001185B0
 // Status: matching
-// Updates the sound device and fades the volumes, once per frame.
 void CTrtSoundXbox::UpdateDevice() {
-	this->menuOpen = 0;
+	this->menuOpen = 0;   // a defect: SetMenuOpen sets it once for a menu, so it holds for a frame at most
 	g_soundSystem->UpdateManagers();
 	if (this->wavInfoArrCount != 0) {
 		float music;
@@ -409,8 +390,7 @@ void CTrtSoundXbox::Exec0Event() {
 
 // Address: 0x00118650
 // Status: matching
-// The path of a sound effect file: the directory and the file name of the language (the
-// Japanese names come second in the table).
+// The path of a sound file. The Japanese voices have names of their own (row 1).
 char * makeSoundEffectFilepath(int id) {
 	UINT language = 0;
 	if (g_Language.Get() == eLANGUAGE_JA) {
@@ -432,7 +412,6 @@ BOOL StopSoundOfBank(UINT id, UINT index) {
 
 // Address: 0x001186D0
 // Status: matching
-// Stops a sound by its handle (id << 16 | index).
 BOOL StopSound(int handle) {
 	CTrtSoundXbox * sndMgr = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 	if (sndMgr == NULL) {
@@ -443,7 +422,6 @@ BOOL StopSound(int handle) {
 
 // Address: 0x00118710
 // Status: matching
-// Tells whether the sound of a handle is playing.
 BOOL IsSoundPlaying(int handle) {
 	CTrtSoundXbox * sndMgr = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 	if (sndMgr == NULL) {
@@ -486,7 +464,6 @@ BOOL PauseAllSounds(int paused) {
 
 // Address: 0x00118800
 // Status: matching
-// Stops every sound of every bank.
 void StopAllSounds() {
 	CTrtSoundXbox * sndMgr = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 	if (sndMgr != NULL) {
@@ -519,9 +496,7 @@ UINT FindFreeSoundCopy(UINT id, UINT index) {
 
 // Address: 0x001188C0
 // Status: matching
-// Releases a use of the bank `id` (copy 0: one of its copies, else the bank): when the last
-// copy goes, the bank's manager is released and the record is removed from
-// the list of banks.
+// Gives up a copy of a bank, or with copy 1 the bank; without a copy left its sounds and its record are freed.
 BOOL CTrtSoundXbox::ReleaseWavInfo(UINT id, int copy) {
 	if (this->wavInfoArrCount <= 0) {
 		return FALSE;

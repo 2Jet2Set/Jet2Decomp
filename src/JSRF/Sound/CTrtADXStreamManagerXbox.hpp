@@ -1,5 +1,6 @@
-/* The ADX stream manager CTrtADXStreamManagerXbox (action eACTID_ADXSTREAMMANAGER, CharacterPortraits): the
-streams of CRI ADX that play the music, the voice lines and the effects. */
+/* JSRF Decompilation: JSRF/Sound/CTrtADXStreamManagerXbox.hpp
+CTrtADXStreamManagerXbox, which streams the music, the voices and the ambient sounds.
+*/
 #ifndef CTRTADXSTREAMMANAGERXBOX_HPP
 #define CTRTADXSTREAMMANAGERXBOX_HPP
 
@@ -9,7 +10,7 @@ streams of CRI ADX that play the music, the voice lines and the effects. */
 struct ADX_TALK;
 typedef ADX_TALK * ADXT;
 
-// Kinds of ADX stream of CTrtADXStreamManagerXbox
+// What a stream plays. The four streams are music, music or voice, voice, and effects.
 enum AdxType {
 	ADXTYPE_MUSIC      = 1,
 	ADXTYPE_VOICELINE1 = 2,
@@ -18,8 +19,6 @@ enum AdxType {
 	ADXTYPE_VOICELINE3    = 5
 };
 
-// The streams of the sound: two music streams (crossfaded), two voice-line streams and the effects stream
-// (handles 0 and 1 music, 1 also voice line 2, 2 voice line 1, 3 effects)
 struct CTrtADXStreamManagerXbox : CActBase {
 	DWORD unused_0x44;
 	char * workAreas[4];            // 0x48
@@ -28,28 +27,28 @@ struct CTrtADXStreamManagerXbox : CActBase {
 	int    errorCode;               // 0x60
 	DWORD  unused_0x64;
 	ADXT   handles[4];              // 0x68
-	int    musicAdxType;            // 0x78, the playing music stream (0 or 1)
-	UINT   streamState[4]; // 0x7C
-	float  streamVolumes[4]; // 0x8C, volume of each stream
+	int    musicAdxType;            // 0x78, the stream that plays the music, 0 or 1
+	UINT   streamState[4]; // 0x7C, of the music: 0 stopped, 1 plays, 2 waits
+	float  streamVolumes[4]; // 0x8C, 0 to 1
 	int    currentSongId;           // 0x9C
 	int    effectId;               // 0xA0
-	int    otherMusicStarting;      // 1 while a switch of music waits for the other stream to buffer
-	DWORD  streamFades[2];          // 0xA8, a stream that fades in and out
+	int    otherMusicStarting;      // 1 until the other music stream has loaded
+	DWORD  streamFades[2];          // 0xA8, by music stream: it fades when the music goes over
 	DWORD  pad_0xB0[2];
-	int    nextSongId;              // the song that the other music stream plays
-	UINT musicState;                // state of the music stream: 1 buffering, 2 playing
-	UINT voiceLine1State;           // state of voice line 1 (handle 2), as musicState
-	UINT voiceLine2State;           // state of voice line 2 (handle 1), as musicState
-	UINT effectState;               // state of the effects stream (handle 3), as musicState
-	UINT jingleState;               // state of the jingle on handle 1, as musicState
-	float  fadeStep[4];             // 0xD0, volume step per frame of the fade
-	float  fadeTarget[4];             // 0xE0, target volume of the fade
-	UINT   streamFading[4]; // 0xF0, fading
-	UINT   fadeEnd;               // what ends a fade: 1 stops the stream, 2 pauses it
-	int    sameSongAllowed;         // 0 makes setMusic skip the song that already plays
-	int    altSongFlag;             // nonzero: stages play their alternative song (UpdateSongFlag)
-	DWORD  stageSongPicked;         // set when setMusic picks a stage song
-	DWORD  musicDucked;             // set while a jingle lowers the music; Exec0Default fades it back
+	int    nextSongId;              // of the other music stream
+	UINT musicState;                // 0 stopped, 1 loads, 2 plays
+	UINT voiceLine1State;           // of the third stream
+	UINT voiceLine2State;           // of the second stream
+	UINT effectState;               // of the fourth stream
+	UINT jingleState;               // of the second stream
+	float  fadeStep[4];             // 0xD0, a frame
+	float  fadeTarget[4];             // 0xE0
+	UINT   streamFading[4]; // 0xF0
+	UINT   fadeEnd;               // at the target: 0 plays on, 1 stops, 2 is paused
+	int    sameSongAllowed;         // 0: setMusic does nothing for the song that plays
+	int    altSongFlag;             // the stages play their second set
+	DWORD  stageSongPicked;         // 1 once a stage's set was chosen
+	DWORD  musicDucked;             // the music is down for a jingle
 
 	CTrtADXStreamManagerXbox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CTrtADXStreamManagerXbox();
@@ -68,7 +67,7 @@ struct CTrtADXStreamManagerXbox : CActBase {
 	void   StepMusicFades();
 	void   Play(AdxType type, int id);
 	void   UpdateStreamStates();
-	void   UpdateSongFlag(int number);   // ignores this and finds the manager itself
+	void   UpdateSongFlag(int number);
 };
 
 void FadeOutMusic(UINT frames);

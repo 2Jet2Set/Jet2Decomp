@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Sound/CharacterSoundTables.hpp
-Declarations for the object at 0x000FB280 (see CharacterSoundTables.cpp): four accessors
-of two small tables.
+See CharacterSoundTables.cpp.
 */
 
 #ifndef CHARACTERSOUNDTABLES_HPP
@@ -8,13 +7,11 @@ of two small tables.
 
 #include <xtl.h>
 
-// The voice bank of a character and the cues of its name before a line and after
-// it; out of range gives 0xB, 0x18 and 0x19
+// The sound file of a character's voice, and the sounds of its name before and after a line
 UINT CharacterSoundFile(UINT character);
 UINT CharacterNameSoundIndex(UINT character);
 UINT CharacterEndNameSoundIndex(UINT character);
-// The voice line, and the row of its text, that says how many flags are left (up to 7);
-// out of range gives 0xB
+// The line that says how many flags are left, up to 7
 UINT FlagsLeftLine(UINT flagsLeft);
 
 #endif

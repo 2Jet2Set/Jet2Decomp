@@ -1,12 +1,11 @@
 /* JSRF Decompilation: JSRF/Sound/SoundPosition3D.cpp
-The object after TrtSoundXbox: the order the compiler emits TrtSoundXbox in ends there.
+CTrtSoundXbox: a sound is given its place.
 */
 
 #include "TrtSoundXbox.hpp"
 
 // Address: 0x001189D0
 // Status: matching
-// Gives the 3D position to the sound `index` of the bank `id`. The last argument is not read.
 void CTrtSoundXbox::SetPosition3D(UINT id, UINT index, D3DVECTOR * position, int bank) {
 	Buffer3DBlock buffer;
 	memset(&buffer, 0, sizeof(buffer));
@@ -24,9 +23,7 @@ void CTrtSoundXbox::SetPosition3D(UINT id, UINT index, D3DVECTOR * position, int
 
 // Address: 0x00118A60
 // Status: matching
-// Puts the sound of a handle at a 3D position: the given one, or the player camera's
-// (the origin without one). A sound farther than ten times its range from the listener is
-// stopped instead.
+// Puts a sound at a position, without one at the camera. Beyond ten times its range it is stopped.
 BOOL CTrtSoundXbox::PlaceSound(int handle, D3DVECTOR * position) {
 	if (handle < 0) {
 		return FALSE;

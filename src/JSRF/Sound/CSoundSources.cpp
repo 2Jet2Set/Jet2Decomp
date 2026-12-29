@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Sound/CSoundSources.cpp
-Object 0x001174D0-0x001179EF: CSoundSources, the mission manager's child 0xEA. It keeps the sound
-sources of the stage, sorts them by their distance to the camera and plays the sound of the
-nearest one with a volume that falls between its two distances; the Event pass stops the sound.
-The child 0xE9 starts at its constructor 0x001179F0 (CStageSoundQueue.cpp).
+CSoundSources, which plays the nearest of a stage's sound sources.
 */
 
 #include <string.h>
@@ -23,9 +20,7 @@ CSoundSources::~CSoundSources() {
 
 // Address: 0x00117820
 // Status: matching
-// Measures the distance of every source to the camera and sorts the numbers by it;
-// returns 0 when there is no camera. The arrays are indexed by the running count n (equal to i), which
-// gives the original induction pointer (order, with distances at -0x78) and store order.
+// Puts the sources in the order of their distance from the camera; 0 without a camera.
 int CSoundSources::SortSourcesByDistance() {
 	CActBase * camera = g_lpActMan->GetAction(eACTID_PLAYERCAMERA_MIN);
 	if (camera == NULL) {
@@ -34,6 +29,7 @@ int CSoundSources::SortSourcesByDistance() {
 	UINT n = 0;
 	for (UINT i = 0; i < this->count; i++) {
 		float distance = vDist(&this->sources[i].position, (D3DVECTOR *)((CDrawBase *)camera)->cameraPosition);
+		// n is i, but indexed by i it compiles differently
 		this->distances[n] = distance;
 		this->order[n] = i;
 		n++;
@@ -46,9 +42,8 @@ int CSoundSources::SortSourcesByDistance() {
 
 // Address: 0x001178B0
 // Status: matching
-// Plays the sound of the nearest source while the camera is near it: full volume up to its
-// near distance, falling to silence at its far distance. Stops it when a mission menu
-// (the actions 0x11E6-0x1207) exists or no source is near.
+// Plays the nearest source, the louder the nearer. Stops it while the clear screen or the end menu of a
+// mission is up (the parts 18 and 19 of the mission window).
 void CSoundSources::Exec0Default() {
 	CActBase * camera = g_lpActMan->GetAction(eACTID_PLAYERCAMERA_MIN);
 	if (camera != NULL && this->count != 0) {
@@ -98,7 +93,7 @@ void CSoundSources::Exec0Default() {
 
 // Address: 0x00117560
 // Status: matching
-// Adds a sound source (at most 30): the sound of table entry `entry`, a place, and the distances.
+// Adds a source, up to 30. Of the entry only the sound is taken; its own distances are not used.
 void CSoundSources::AddSource(int entry, D3DVECTOR * place, float nearDistance, float farDistance) {
 	if (this->count < 30) {
 		this->sources[this->count].soundId = g_sourceSounds[entry].soundId;
@@ -114,9 +109,7 @@ void CSoundSources::AddSource(int entry, D3DVECTOR * place, float nearDistance, 
 
 // Address: 0x001175E0
 // Status: matching
-// Quicksort of the distances (and with them the source numbers in order) from lo to hi;
-// ascending, or descending when the first argument is not zero. Both halves are recursive
-// calls; VC7 turns the second one into the jump back to the top.
+// Quicksort of the distances from lo to hi; the numbers in `order` move with them.
 void CSoundSources::QuickSortDistances(int descending, int lo, int hi) {
 	float pivot = (this->distances[lo] + this->distances[hi]) * 0.5f;
 	int i = lo;
@@ -171,7 +164,7 @@ void CSoundSources::Exec0Event() {
 
 // Address: 0x00117770
 // Status: matching
-// Adds a sound source to the child 0xEA; the distances are given in tenths.
+// The distances are given in units of 10.
 void AddSoundSource(int entry, D3DVECTOR * place, float nearDistance, float farDistance) {
 	CSoundSources * child = (CSoundSources *)g_lpActMan->GetAction(eACTID_SOUNDSOURCES);
 	if (child != NULL) {
@@ -181,7 +174,6 @@ void AddSoundSource(int entry, D3DVECTOR * place, float nearDistance, float farD
 
 // Address: 0x001177C0
 // Status: matching
-// Forgets all sound sources of the child 0xEA and stops its sound.
 void ClearSoundSources() {
 	CSoundSources * child = (CSoundSources *)g_lpActMan->GetAction(eACTID_SOUNDSOURCES);
 	if (child != NULL) {
