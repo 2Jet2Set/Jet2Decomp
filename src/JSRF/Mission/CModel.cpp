@@ -110,10 +110,7 @@ BOOL CXboxSaveManager::LoadGame(char cDriveLetter, void * lpvFileBuffer, DWORD u
 
 // Address: 0x00046B60
 // Status: matching
-// Quality: stand-in (volatile, empty then-arm, see note)
-// The high word of the free space is read and written back (test ecx, ecx; mov [esp+0x14], ecx; ja), which a 64-bit
-// compare does not give: it uses a register zero and adds a jb. The volatile self-assignment stands in for whatever the
-// original wrote; the empty then-arm keeps the esi push inside the block.
+// The high half of the free space is written back from the 64-bit value (test ecx, ecx; mov [esp+0x14], ecx; ja).
 // Memory-unit blocks (16 KB) still needed for a save; only header 8 (the
 // hard disk, drive U) is checked.
 int CXboxSaveManager::GetBlocksNeeded(DWORD dwHeaderNo) {
@@ -127,8 +124,14 @@ int CXboxSaveManager::GetBlocksNeeded(DWORD dwHeaderNo) {
 		ULARGE_INTEGER totalFree;
 		char savePathBuf[304];
 		driveBuf2[0] = 'U';
-		if (GetDiskFreeSpaceEx(driveBuf2, &avail, &total, &totalFree) && ((avail.u.HighPart = *(volatile DWORD *)&avail.u.HighPart) > 0 || avail.u.LowPart >= dwNeeded)) {
-		} else {
+		BOOL bEnough = FALSE;
+		if (GetDiskFreeSpaceEx(driveBuf2, &avail, &total, &totalFree)) {
+			avail.u.HighPart = (DWORD)(avail.QuadPart >> 32);
+			if (avail.u.HighPart > 0 || avail.u.LowPart >= dwNeeded) {
+				bEnough = TRUE;
+			}
+		}
+		if (!bEnough) {
 			DWORD dwFreeBlocks = avail.u.LowPart >> 14;
 			driveBuf1[0] = 'U';
 			if (XCreateSaveGame(driveBuf1, g_jsrfSaveGameName, OPEN_EXISTING, 0, savePathBuf, 0x104) != ERROR_SUCCESS) {
