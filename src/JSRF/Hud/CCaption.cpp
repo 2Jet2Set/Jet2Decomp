@@ -56,7 +56,7 @@ CCaption::CCaption(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT kin
 	this->backModel = NULL;
 	this->animations[0] = NULL;
 	this->animations[1] = NULL;
-	this->type = 0;
+	this->type = TYPE_SINGLE;
 	this->drawFlags = 0;
 	this->done = (int *)done;
 	if (done != NULL) {
@@ -65,36 +65,38 @@ CCaption::CCaption(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT kin
 	this->position.x = g_spriteOrigins[1][0].x;
 	this->position.y = g_spriteOrigins[1][0].y;
 	this->position.z = g_spriteOrigins[1][0].z;
-	this->state = 0;
+	this->state = STATE_SET_UP;
 	this->counter = 0;
 	this->alpha = 0.0f;
 	this->backAlpha = 0.0f;
 	this->frame = 0.0f;
 	switch (this->kind) {
-	case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
-	case 10: case 11: case 12: case 13: case 14: case 44:
-		this->type = 2;
+	case eCAPTION_FINISH: case eCAPTION_GAMEOVER: case eCAPTION_GAMESET: case eCAPTION_YOULOSE:
+	case eCAPTION_CLEARED: case eCAPTION_PERFECT: case eCAPTION_TIMEOVER: case eCAPTION_YOUWIN:
+	case 10: case eCAPTION_TIMEUP: case eCAPTION_COMPLETE: case eCAPTION_GRAFFITICLEARED:
+	case eCAPTION_GRAFFITICOMPLETE: case eCAPTION_FINALLAP:
+		this->type = TYPE_LAYERED;
 		break;
-	case 8: case 9:
-	case 39: case 40: case 41: case 42: case 43:
-		this->type = 0;
+	case eCAPTION_DISC: case eCAPTION_BAR:
+	case eCAPTION_FLAG: case eCAPTION_1ST: case eCAPTION_2ND: case eCAPTION_3RD: case eCAPTION_4TH:
+		this->type = TYPE_SINGLE;
 		break;
-	case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22:
+	case eCAPTION_STAGENAME: case 16: case 17: case 18: case 19: case 20: case 21: case 22:
 	case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30:
 	case 31: case 32: case 33: case 34: case 35: case 36: case 37:
-		this->type = 1;
+		this->type = TYPE_STAGE_NAME;
 		break;
 	}
 	(this->*g_captionLoadFunctions[this->type])();
 	this->animation = this->animations[0];
 	this->viewportIndex = 0;
-	if (this->flags & 0x10000000) {
+	if (this->flags & eCAPTIONFLAG_INVIEWPORT) {
 		CActBase * owner;
-		if (this->flags & 0x08000000) {
+		if (this->flags & eCAPTIONFLAG_OFWINDOW) {
 			owner = this->getParentAction();
-		} else if (this->flags & 0x04000000) {
+		} else if (this->flags & eCAPTIONFLAG_OFCLEARSCREEN) {
 			owner = g_lpActMan->GetAction(((CClearScreen *)this->getParentAction())->ownerId);
-		} else if (this->flags & 0x02000000) {
+		} else if (this->flags & eCAPTIONFLAG_OFENDMENU) {
 			owner = g_lpActMan->GetAction(((CMissionEndMenu *)this->getParentAction())->creatorId);
 		} else {
 			owner = NULL;
@@ -110,20 +112,20 @@ CCaption::CCaption(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT kin
 // Status: matching
 // Lets go of the owner that the flags name, the one that the constructor asked for the place.
 CCaption::~CCaption() {
-	if (this->flags & 0x01000000) {
+	if (this->flags & eCAPTIONFLAG_ISWINDOWPART) {
 		CMissionWindow * owner;
-		if (this->flags & 0x08000000) {
+		if (this->flags & eCAPTIONFLAG_OFWINDOW) {
 			// the call stands in each branch: once behind them it compiles differently
 			owner = (CMissionWindow *)this->getParentAction();
 			if (owner != NULL) {
 				owner->ForgetPart(0x10);
 			}
-		} else if (this->flags & 0x04000000) {
+		} else if (this->flags & eCAPTIONFLAG_OFCLEARSCREEN) {
 			owner = (CMissionWindow *)g_lpActMan->GetAction(((CClearScreen *)this->getParentAction())->ownerId);
 			if (owner != NULL) {
 				owner->ForgetPart(0x10);
 			}
-		} else if (this->flags & 0x02000000) {
+		} else if (this->flags & eCAPTIONFLAG_OFENDMENU) {
 			owner = (CMissionWindow *)g_lpActMan->GetAction(((CMissionEndMenu *)this->getParentAction())->creatorId);
 			if (owner != NULL) {
 				owner->ForgetPart(0x10);
@@ -137,19 +139,19 @@ CCaption::~CCaption() {
 // Starts the fade in when the camera mode allows it, runs the state of the type,
 // then fades in or out by 0.05 per frame.
 void CCaption::Exec0Default() {
-	if (this->state == 0 && (this->flags & 0x10000000) && g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) > 1) {
+	if (this->state == STATE_SET_UP && (this->flags & eCAPTIONFLAG_INVIEWPORT) && g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) > 1) {
 		switch (this->kind) {
-		case 0x2C:
+		case eCAPTION_FINALLAP:
 			this->scale = 1.6f;
 			break;
-		case 9:
+		case eCAPTION_BAR:
 			this->scale = 1.4f;
 			break;
 		}
-		this->drawFlags |= 0x40000000;
+		this->drawFlags |= DRAW_IN_VIEWPORT;
 	}
 	(this->*g_captionUpdateFunctions[this->type])();
-	if (this->drawFlags & 0x20000000) {
+	if (this->drawFlags & DRAW_FADES_OUT) {
 		this->backAlpha -= 0.05f;
 		if (this->backAlpha < 0.0f) {
 			this->backAlpha = 0.0f;
@@ -158,7 +160,7 @@ void CCaption::Exec0Default() {
 		if (this->alpha < 0.0f) {
 			this->alpha = 0.0f;
 		}
-	} else if ((this->drawFlags & 0x10000000) && this->state != 6) {
+	} else if ((this->drawFlags & DRAW_FADES_IN) && this->state != STATE_FADE_OUT) {
 		this->backAlpha += 0.05f;
 		if (this->backAlpha > 1.0f) {
 			this->backAlpha = 1.0f;
@@ -166,24 +168,24 @@ void CCaption::Exec0Default() {
 		this->alpha += 0.05f;
 		if (this->alpha > 1.0f) {
 			this->alpha = 1.0f;
-			this->drawFlags &= ~0x10000000;
+			this->drawFlags &= ~DRAW_FADES_IN;
 		}
 	}
 }
 
 // Address: 0x000FC370
 // Status: matching
-// Draws in the passes 0, 3, 5 and 8 (the first one lit from the front for kind 0x2C);
+// Draws in the passes 0, 3, 5 and 8 (FINAL LAP lit from the front);
 // pass 7 only moves the sort depth.
 void CCaption::DrawListDefault(unsigned phase) {
-	if (this->flags & 0x20000000) {
+	if (this->flags & eCAPTIONFLAG_HIDDEN) {
 		return;
 	}
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1: case eDRAWPHASE_SORTED1: case eDRAWPHASE_OPAQUE2: case eDRAWPHASE_SORTED2:
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		if (this->kind == 0x2C) {
+		if (this->kind == eCAPTION_FINALLAP) {
 			LightSettings light = *g_lightStack.currentPart;
 			light.lightDirection1.x = 0.0f;
 			light.lightDirection1.y = 0.0f;
@@ -196,11 +198,11 @@ void CCaption::DrawListDefault(unsigned phase) {
 			g_lightStack.ApplyPartLights(FALSE);
 		}
 		TranslateCoord(&this->position.x);
-		if (this->flags & 0x80000000) {
+		if (this->flags & eCAPTIONFLAG_HIGHER) {
 			TranslateY(8.0f);
 		}
 		(this->*g_captionDrawFunctions[this->type])();
-		if (this->kind == 0x2C) {
+		if (this->kind == eCAPTION_FINALLAP) {
 			g_lightStack.PopPart();
 		}
 		PopMatrix();
@@ -217,7 +219,7 @@ void CCaption::DrawListDefault(unsigned phase) {
 // Sets the state; state 4 also puts the alpha at 1 and the second animation in place.
 int CCaption::SetState(int state) {
 	this->state = state;
-	if (state == 4) {
+	if (state == STATE_TELL_DONE) {
 		this->alpha = 1.0f;
 		this->frame3 = 255.0f;
 		this->animation = this->animations[1];
@@ -242,16 +244,16 @@ void CCaption::SetFlagBits(UINT mask, BOOL on) {
 // and the two animations 7 and 8.
 void CCaption::LoadSingleFiles() {
 	switch (this->kind) {
-	case 8:
+	case eCAPTION_DISC:
 		this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x24);
 		break;
-	case 9:
+	case eCAPTION_BAR:
 		this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x25);
 		break;
-	case 39:
+	case eCAPTION_FLAG:
 		this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x7A);
 		break;
-	case 40: case 41: case 42: case 43:
+	case eCAPTION_1ST: case eCAPTION_2ND: case eCAPTION_3RD: case eCAPTION_4TH:
 		this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, this->kind + 0x54);
 		if (this->models[0] != NULL) {
 			this->models[0]->flags &= ~1;
@@ -281,25 +283,27 @@ void CCaption::LoadStageNameFiles() {
 // Type 2: up to three models (13, 14 and 44 have their own) and the animations 0x10, 7 and 8.
 void CCaption::LoadLayeredFiles() {
 	switch (this->kind) {
-	case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8:
-	case 10: case 11: case 12:
+	case eCAPTION_FINISH: case eCAPTION_GAMEOVER: case eCAPTION_GAMESET: case eCAPTION_YOULOSE:
+	case eCAPTION_CLEARED: case eCAPTION_PERFECT: case eCAPTION_TIMEOVER: case eCAPTION_YOUWIN:
+	case eCAPTION_DISC:
+	case 10: case eCAPTION_TIMEUP: case eCAPTION_COMPLETE:
 		this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, this->kind + 0x1C);
 		this->models[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, this->kind + 0x29);
 		this->backModel = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x36);
 		break;
-	case 13:
+	case eCAPTION_GRAFFITICLEARED:
 		this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x20);
 		this->models[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x2D);
 		this->models[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x37);
 		this->backModel = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x36);
 		break;
-	case 14:
+	case eCAPTION_GRAFFITICOMPLETE:
 		this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x28);
 		this->models[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x35);
 		this->models[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x37);
 		this->backModel = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x36);
 		break;
-	case 44:
+	case eCAPTION_FINALLAP:
 		this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x38);
 		if (this->models[0] != NULL) {
 			this->models[0]->flags &= ~1;
@@ -323,10 +327,10 @@ void CCaption::UpdateSingle() {
 		this->pulseStep = -1.0f;
 		this->frame = 0.0f;
 		if (this->backModel != NULL) {
-			this->state = 1;
+			this->state = STATE_BACK_FADES_IN;
 		} else {
 			this->counter = 0x2D;
-			this->state = 3;
+			this->state = STATE_WORDS_FADE_IN;
 		}
 	case 1:
 		this->backAlpha += 1.0f / 30.0f;
@@ -337,7 +341,7 @@ void CCaption::UpdateSingle() {
 		this->counter++;
 		if (this->counter >= 30) {
 			this->backAlpha = 1.0f;
-			this->state = 2;
+			this->state = STATE_BACK_ALONE;
 		}
 		break;
 	case 2:
@@ -347,7 +351,7 @@ void CCaption::UpdateSingle() {
 		}
 		this->counter++;
 		if (this->counter >= 45) {
-			this->state = 3;
+			this->state = STATE_WORDS_FADE_IN;
 			this->animation = this->animations[1];
 			this->frame = 0.0f;
 		}
@@ -363,7 +367,7 @@ void CCaption::UpdateSingle() {
 		this->counter++;
 		if (this->counter >= 65) {
 			this->alpha = 1.0f;
-			this->state = 4;
+			this->state = STATE_TELL_DONE;
 		}
 		break;
 	case 4:
@@ -376,7 +380,7 @@ void CCaption::UpdateSingle() {
 		if (this->done != NULL) {
 			*this->done = 1;
 		}
-		this->state = 5;
+		this->state = STATE_STAY;
 		break;
 	case 5:
 		if (this->animation != NULL) {
@@ -385,7 +389,7 @@ void CCaption::UpdateSingle() {
 				this->frame = 0.0f;
 			}
 		}
-		if (this->flags & 0x40000000) {
+		if (this->flags & eCAPTIONFLAG_PULSES) {
 			this->alpha += this->pulseStep * (1.0f / 30.0f);
 			this->backAlpha += this->pulseStep * (1.0f / 30.0f);
 			if (this->pulseStep < 0.0f) {
@@ -399,7 +403,7 @@ void CCaption::UpdateSingle() {
 		if (this->delay > 0) {
 			this->delay--;
 			if (this->delay >= 0) {
-				this->state = 6;
+				this->state = STATE_FADE_OUT;
 			}
 		}
 		break;
@@ -413,7 +417,7 @@ void CCaption::UpdateSingle() {
 			this->backAlpha = 0.0f;
 		}
 		if (this->alpha == 0.0f && this->backAlpha == 0.0f) {
-			this->state = 7;
+			this->state = STATE_DELETE;
 		}
 		break;
 	case 7:
@@ -434,12 +438,12 @@ void CCaption::UpdateStageName() {
 		this->backAlpha = 1.0f;
 		this->pulseStep = -1.0f;
 		this->frame = 0.0f;
-		this->state = 1;
+		this->state = STATE_BACK_FADES_IN;
 	case 1:
 		this->frame += 1.0f;
 		this->counter++;
 		if (this->counter >= 30) {
-			this->state = 2;
+			this->state = STATE_BACK_ALONE;
 		}
 		break;
 	case 2:
@@ -449,7 +453,7 @@ void CCaption::UpdateStageName() {
 		}
 		this->counter++;
 		if (this->counter >= 45) {
-			this->state = 3;
+			this->state = STATE_WORDS_FADE_IN;
 			this->animation = this->animations[1];
 			this->frame = 0.0f;
 		}
@@ -465,7 +469,7 @@ void CCaption::UpdateStageName() {
 		this->counter++;
 		if (this->counter >= 65) {
 			this->alpha = 1.0f;
-			this->state = 4;
+			this->state = STATE_TELL_DONE;
 		}
 		break;
 	case 4:
@@ -478,7 +482,7 @@ void CCaption::UpdateStageName() {
 		if (this->done != NULL) {
 			*this->done = 1;
 		}
-		this->state = 5;
+		this->state = STATE_STAY;
 		break;
 	case 5:
 		if (this->animation != NULL) {
@@ -490,7 +494,7 @@ void CCaption::UpdateStageName() {
 		if (this->delay > 0) {
 			this->delay--;
 			if (this->delay >= 0) {
-				this->state = 6;
+				this->state = STATE_FADE_OUT;
 			}
 		}
 		break;
@@ -504,7 +508,7 @@ void CCaption::UpdateStageName() {
 			this->backAlpha = 0.0f;
 		}
 		if (this->alpha == 0.0f && this->backAlpha == 0.0f) {
-			this->state = 7;
+			this->state = STATE_DELETE;
 		}
 		break;
 	case 7:
@@ -526,11 +530,11 @@ void CCaption::UpdateLayered() {
 		this->backAlpha = 0.0f;
 		this->pulseStep = -1.0f;
 		this->frame = 0.0f;
-		if (this->kind == 9 || this->kind == 0x2C) {
+		if (this->kind == eCAPTION_BAR || this->kind == eCAPTION_FINALLAP) {
 			this->counter = 0x2D;
-			this->state = 3;
+			this->state = STATE_WORDS_FADE_IN;
 		} else {
-			this->state = 1;
+			this->state = STATE_BACK_FADES_IN;
 		}
 	case 1:
 		this->backAlpha += 1.0f / 30.0f;
@@ -541,7 +545,7 @@ void CCaption::UpdateLayered() {
 		this->counter++;
 		if (this->counter >= 30) {
 			this->backAlpha = 1.0f;
-			this->state = 2;
+			this->state = STATE_BACK_ALONE;
 		}
 		break;
 	case 2:
@@ -551,7 +555,7 @@ void CCaption::UpdateLayered() {
 		}
 		this->counter++;
 		if (this->counter >= 45) {
-			this->state = 3;
+			this->state = STATE_WORDS_FADE_IN;
 			this->animation = this->animations[1];
 			this->frame = 0.0f;
 		}
@@ -574,7 +578,7 @@ void CCaption::UpdateLayered() {
 		this->counter++;
 		if (this->counter >= 65) {
 			this->alpha = 1.0f;
-			this->state = 4;
+			this->state = STATE_TELL_DONE;
 		}
 		break;
 	case 4:
@@ -587,7 +591,7 @@ void CCaption::UpdateLayered() {
 		if (this->done != NULL) {
 			*this->done = 1;
 		}
-		this->state = 5;
+		this->state = STATE_STAY;
 		break;
 	case 5:
 		if (this->animation != NULL) {
@@ -599,7 +603,7 @@ void CCaption::UpdateLayered() {
 		if (this->delay > 0) {
 			this->delay--;
 			if (this->delay <= 0) {
-				this->state = 6;
+				this->state = STATE_FADE_OUT;
 			}
 		}
 		break;
@@ -613,7 +617,7 @@ void CCaption::UpdateLayered() {
 			this->backAlpha = 0.0f;
 		}
 		if (this->alpha == 0.0f && this->backAlpha == 0.0f) {
-			this->state = 7;
+			this->state = STATE_DELETE;
 		}
 		break;
 	case 7:
@@ -642,7 +646,7 @@ void CCaption::DrawSingle() {
 		if (this->backAlpha < 1.0f) {
 			this->backModel->SetPartColour((rint(this->backAlpha * 255.0f) << 24) | 0xFFFFFF);
 		}
-		if (this->drawFlags & 0x40000000) {
+		if (this->drawFlags & DRAW_IN_VIEWPORT) {
 			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 			TranslateCoord(this->backModel->meshes->nodeMatrix.m);
 			TranslateCoord(&this->backModel->meshes->sphere.x);
@@ -659,7 +663,7 @@ void CCaption::DrawSingle() {
 		if (this->alpha < 1.0f) {
 			this->models[0]->alphaOverride = this->alpha;
 		}
-		if (this->drawFlags & 0x40000000) {
+		if (this->drawFlags & DRAW_IN_VIEWPORT) {
 			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 			TranslateCoord(this->models[0]->meshes->nodeMatrix.m);
 			TranslateCoord(&this->models[0]->meshes->sphere.x);
@@ -681,7 +685,7 @@ void CCaption::DrawSingle() {
 // own matrix; the model 0x60 is also drawn with a push towards the camera (the glow).
 void CCaption::DrawLayered() {
 	PushMatrix();
-	if (this->kind != 8) {
+	if (this->kind != eCAPTION_DISC) {
 		TranslateY(5.0f);
 	}
 	if (this->backModel != NULL) {
@@ -689,7 +693,7 @@ void CCaption::DrawLayered() {
 			this->backModel->SetPartColour((rint(this->backAlpha * 255.0f) << 24) | 0xFFFFFF);
 		}
 		PushMatrix();
-		if (this->drawFlags & 0x40000000) {
+		if (this->drawFlags & DRAW_IN_VIEWPORT) {
 			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 		}
 		this->backModel->Draw(this->animation, this->frame);
@@ -699,16 +703,16 @@ void CCaption::DrawLayered() {
 		}
 	}
 	if (this->models[2] != NULL && this->alpha > 0.0f) {
-		if (this->state == 6 && this->alpha < 1.0f) {
+		if (this->state == STATE_FADE_OUT && this->alpha < 1.0f) {
 			this->models[2]->alphaOverride = this->alpha;
 		}
 		PushMatrix();
-		if (this->drawFlags & 0x40000000) {
+		if (this->drawFlags & DRAW_IN_VIEWPORT) {
 			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 		}
 		this->models[2]->Draw(0, 0);
 		PopMatrix();
-		if (this->state == 6) {
+		if (this->state == STATE_FADE_OUT) {
 			this->models[2]->alphaOverride = 1.0f;
 		}
 	}
@@ -719,12 +723,12 @@ void CCaption::DrawLayered() {
 			}
 			PushMatrix();
 			TranslateZ(0.1f);
-			if (this->drawFlags & 0x40000000) {
+			if (this->drawFlags & DRAW_IN_VIEWPORT) {
 				TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 			}
-			if (this->kind != 0x2C) {
+			if (this->kind != eCAPTION_FINALLAP) {
 				this->models[0]->Draw(this->animation3, this->frame3);
-			} else if (this->state == 3) {
+			} else if (this->state == STATE_WORDS_FADE_IN) {
 				float s = (3.0f - (this->alpha + this->alpha)) * this->scale;
 				TranslateCoord(this->models[0]->meshes->nodeMatrix.m);
 				TranslateCoord(&this->models[0]->meshes->sphere.x);
@@ -737,15 +741,15 @@ void CCaption::DrawLayered() {
 			this->models[0]->alphaOverride = 1.0f;
 		}
 		if (this->alpha > 0.0f) {
-			if (this->kind != 0x2C) {
-				if (this->state == 6 && this->alpha < 1.0f) {
+			if (this->kind != eCAPTION_FINALLAP) {
+				if (this->state == STATE_FADE_OUT && this->alpha < 1.0f) {
 					this->models[0]->alphaOverride = this->alpha;
 				}
 			} else if (this->alpha < 1.0f) {
 				this->models[0]->alphaOverride = this->alpha;
 			}
 			PushMatrix();
-			if (this->drawFlags & 0x40000000) {
+			if (this->drawFlags & DRAW_IN_VIEWPORT) {
 				TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 				TranslateCoord(this->models[0]->meshes->nodeMatrix.m);
 				TranslateCoord(&this->models[0]->meshes->sphere.x);
@@ -757,7 +761,7 @@ void CCaption::DrawLayered() {
 			this->models[0]->Draw(0, 0);
 			g_pMGameGLInterface->SetDepthBias(-25.0f);
 			PopMatrix();
-			if (this->state == 6) {
+			if (this->state == STATE_FADE_OUT) {
 				this->models[0]->alphaOverride = 1.0f;
 			}
 		}
@@ -770,7 +774,7 @@ void CCaption::DrawLayered() {
 			this->models[1]->SetPartColour(-1);
 		}
 		PushMatrix();
-		if (this->drawFlags & 0x40000000) {
+		if (this->drawFlags & DRAW_IN_VIEWPORT) {
 			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 		}
 		this->models[1]->Draw(0, 0);

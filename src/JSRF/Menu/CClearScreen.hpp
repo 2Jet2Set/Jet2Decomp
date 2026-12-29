@@ -48,33 +48,33 @@ enum eCLEARSTATE {
 	eCLEARSTATE_OVER
 };
 
-// What the clear screen shows; the numbers are the kinds of CCaption
+// What the clear screen shows
 enum eCLEAROPTION {
-	eCLEAROPTION_CAPTION5     = 1 <<  5,
-	eCLEAROPTION_CAPTION11    = 1 <<  6,
-	eCLEAROPTION_CAPTION2     = 1 <<  7,
-	eCLEAROPTION_NOBUTTON     = 1 <<  8, // A does not close it
-	eCLEAROPTION_FLAGCOUNTS   = 1 <<  9,
-	eCLEAROPTION_TAGCOUNTS    = 1 << 10,
-	eCLEAROPTION_CLOSESITSELF = 1 << 13, // after 300 frames
-	eCLEAROPTION_CAPTION14    = 1 << 14,
-	eCLEAROPTION_GIVESPADBACK = 1 << 15,
-	eCLEAROPTION_CAPTION0     = 1 << 16,
-	eCLEAROPTION_SCORERANK    = 1 << 17,
-	eCLEAROPTION_TOTAL        = 1 << 18,
-	eCLEAROPTION_ITEMS        = 1 << 19,
-	eCLEAROPTION_CANS         = 1 << 20,
-	eCLEAROPTION_STAMINA      = 1 << 21,
-	eCLEAROPTION_SCORE        = 1 << 22,
-	eCLEAROPTION_TIMERANK     = 1 << 23,
-	eCLEAROPTION_TIME         = 1 << 24,
-	eCLEAROPTION_RANK         = 1 << 25,
-	eCLEAROPTION_CAPTION13    = 1 << 26,
-	eCLEAROPTION_STAGENAME    = 1 << 27,
-	eCLEAROPTION_CAPTION7     = 1 << 28,
-	eCLEAROPTION_CAPTION4     = 1 << 29, // as with no caption bit
-	eCLEAROPTION_BARS         = 1 << 30,
-	eCLEAROPTION_BARSATONCE   = 1 << 31
+	eCLEAROPTION_PERFECT          = 1 <<  5,
+	eCLEAROPTION_TIMEUP           = 1 <<  6,
+	eCLEAROPTION_GAMESET          = 1 <<  7,
+	eCLEAROPTION_NOBUTTON         = 1 <<  8, // A does not close it
+	eCLEAROPTION_FLAGCOUNTS       = 1 <<  9,
+	eCLEAROPTION_TAGCOUNTS        = 1 << 10,
+	eCLEAROPTION_CLOSESITSELF     = 1 << 13, // after 300 frames
+	eCLEAROPTION_GRAFFITICOMPLETE = 1 << 14,
+	eCLEAROPTION_GIVESPADBACK     = 1 << 15,
+	eCLEAROPTION_FINISH           = 1 << 16,
+	eCLEAROPTION_SCORERANK        = 1 << 17,
+	eCLEAROPTION_TOTAL            = 1 << 18,
+	eCLEAROPTION_ITEMS            = 1 << 19,
+	eCLEAROPTION_CANS             = 1 << 20,
+	eCLEAROPTION_STAMINA          = 1 << 21,
+	eCLEAROPTION_SCORE            = 1 << 22,
+	eCLEAROPTION_TIMERANK         = 1 << 23,
+	eCLEAROPTION_TIME             = 1 << 24,
+	eCLEAROPTION_RANK             = 1 << 25,
+	eCLEAROPTION_GRAFFITICLEARED  = 1 << 26,
+	eCLEAROPTION_STAGENAME        = 1 << 27,
+	eCLEAROPTION_YOUWIN           = 1 << 28,
+	eCLEAROPTION_CLEARED          = 1 << 29, // as with no caption bit
+	eCLEAROPTION_BARS             = 1 << 30,
+	eCLEAROPTION_BARSATONCE       = 1 << 31
 };
 
 enum eCLEARREVEAL {

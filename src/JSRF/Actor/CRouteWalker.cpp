@@ -57,14 +57,14 @@ CRouteWalker::~CRouteWalker() {
 // queries and plays the sound of the moving group (louder with more nodes).
 void CRouteWalker::Update() {
 	UINT flags = this->owner->flags;
-	if (flags & 0x20) {
+	if (flags & eOBJECTFLAG_OVER) {
 		this->stopSound();
 		return;
 	}
 	CMissionMember * node = this->owner->firstMember;
-	if (flags & 0x10) {
+	if (flags & eOBJECTFLAG_LEAVES) {
 		for (; node != NULL; node = node->next) {
-			node->flags |= 0x10;
+			node->flags |= eMEMBERFLAG_LEAVES;
 		}
 		if (this->owner->chainPrev != NULL) {
 			this->owner->chainPrev = this->owner->chainNext;
@@ -78,9 +78,9 @@ void CRouteWalker::Update() {
 		this->state = STATE_START_LEAVING;
 	}
 	(this->*g_routeWalkerStates[this->state])();
-	if (this->owner->flags & 0x20) {
+	if (this->owner->flags & eOBJECTFLAG_OVER) {
 		for (node = this->owner->firstMember; node != NULL; node = node->next) {
-			node->flags |= 0x20;
+			node->flags |= eMEMBERFLAG_OVER;
 		}
 	}
 	PushIdentityMatrix();
@@ -91,7 +91,7 @@ void CRouteWalker::Update() {
 	int i = 0;
 	for (node = this->owner->firstMember; node != NULL; node = node->next) {
 		TransformVertex(&node->origin.x, &this->owner->formation[i].x);
-		if (node->flags & 0x40) {
+		if (node->flags & eMEMBERFLAG_INPLACE) {
 			count++;
 		}
 		i++;
@@ -147,7 +147,7 @@ void CRouteWalker::PlaceAtStart() {
 	this->owner->timer = 0;
 	this->counter = 0;
 	this->state = STATE_WAIT_FOR_PLAYER;
-	this->owner->flags |= 0x101;
+	this->owner->flags |= eOBJECTFLAG_HIDDEN | eOBJECTFLAG_WAITS;
 }
 
 // Address: 0x000CBD90
@@ -155,7 +155,7 @@ void CRouteWalker::PlaceAtStart() {
 // State 1: shows the members once none of their places is in view, then starts when the player is in the region.
 void CRouteWalker::WaitForPlayer() {
 	CMissionMember * node;
-	if (this->owner->flags & 0x100) {
+	if (this->owner->flags & eOBJECTFLAG_HIDDEN) {
 		node = this->owner->firstMember;
 		while (node != NULL) {
 			if (g_missionGeometry->IsSphereInView(&node->sphere, this->params->goneDistance)) {
@@ -163,16 +163,16 @@ void CRouteWalker::WaitForPlayer() {
 			}
 			node = node->next;
 		}
-		this->owner->flags &= ~0x100;
+		this->owner->flags &= ~eOBJECTFLAG_HIDDEN;
 		for (node = this->owner->firstMember; node != NULL; node = node->next) {
-			node->flags &= ~0x100;
+			node->flags &= ~eMEMBERFLAG_HIDDEN;
 		}
 	}
 	if (this->owner->IsPlayerInRegion()) {
 		node = this->owner->firstMember;  // loaded before the flag store, as in the original
-		this->owner->flags &= ~1;
+		this->owner->flags &= ~eOBJECTFLAG_WAITS;
 		for (; node != NULL; node = node->next) {
-			node->flags &= ~1;
+			node->flags &= ~eMEMBERFLAG_WAITS;
 		}
 		this->state = STATE_LOCATE_IN_GRAPH;
 		this->owner->RunCallback(eENEMYSOUND_NOTICE, &this->owner->position);
@@ -218,7 +218,7 @@ void CRouteWalker::SlowAndWait() {
 			this->owner->speed = 0.0f;
 		}
 	}
-	if (this->owner->flags & 0x80) {
+	if (this->owner->flags & eOBJECTFLAG_INAIR) {
 		this->position.y += this->owner->verticalSpeed;
 	}
 	if (this->counter++ > this->params->waitFrames) {
@@ -233,7 +233,7 @@ void CRouteWalker::SlowAndWait() {
 void CRouteWalker::PatrolRoute() {
 	if (g_missionPlayer->playerBox >= 0 && g_missionGeometry->IsPlayerReachable() && this->params->seeDistance > vDist(&g_missionPlayer->playerPosition, &this->owner->position)) {
 		this->state = STATE_CHASE_PLAYER;
-		this->owner->flags |= 2;
+		this->owner->flags |= eOBJECTFLAG_CHASES;
 		this->IsFacingPlayerDirection();
 		if (this->owner->chainPrev == NULL) {
 			return;
@@ -280,7 +280,7 @@ void CRouteWalker::WalkToTarget() {
 	}
 	if (owner->chainPrev != NULL) {
 		if (owner->playerDistance <= this->params->placeDistance) {
-			owner->flags |= 0x40;
+			owner->flags |= eOBJECTFLAG_INPLACE;
 			return;
 		}
 	}
@@ -289,12 +289,12 @@ void CRouteWalker::WalkToTarget() {
 	}
 	if (owner->playerDistance <= this->params->seeDistance && g_missionGeometry->IsPlayerReachable()) {
 		this->state = STATE_CHASE_PLAYER;
-		this->owner->flags |= 2;
+		this->owner->flags |= eOBJECTFLAG_CHASES;
 		this->IsFacingPlayerDirection();
 	}
 	return;
 leave:
-	owner->flags &= ~0x40;
+	owner->flags &= ~eOBJECTFLAG_INPLACE;
 }
 
 // Address: 0x000CD140
@@ -314,12 +314,12 @@ void CRouteWalker::ApproachTarget() {
 // Status: matching
 // State 9.
 void CRouteWalker::ChasePlayer() {
-	if (!(this->owner->flags & 2)) {
+	if (!(this->owner->flags & eOBJECTFLAG_CHASES)) {
 		this->state = STATE_END_CHASE;
 		return;
 	}
-	this->owner->flags |= 0x20000;
-	if (!(this->owner->flags & 8)) {
+	this->owner->flags |= eOBJECTFLAG_INCHASE;
+	if (!(this->owner->flags & eOBJECTFLAG_STAYS)) {
 		this->owner->playerDistance = this->StepTowardTarget();
 	}
 }
@@ -330,25 +330,25 @@ void CRouteWalker::ChasePlayer() {
 // Status: matching
 void CRouteWalker::EndChase() {
 	this->owner->timer = 0;
-	this->owner->flags &= ~0x20000;
-	this->owner->flags &= ~0x400;
+	this->owner->flags &= ~eOBJECTFLAG_INCHASE;
+	this->owner->flags &= ~eOBJECTFLAG_SAMEWAY;
 	this->state = STATE_LOCATE_IN_GRAPH;
 }
 
 // Address: 0x000CBFC0
 // Status: matching
 void CRouteWalker::StartLeaving() {
-	if (this->owner->flags & 0x100) {
-		this->owner->flags |= 0x20;
+	if (this->owner->flags & eOBJECTFLAG_HIDDEN) {
+		this->owner->flags |= eOBJECTFLAG_OVER;
 		this->state = STATE_LEAVE;
 		return;
 	}
 	if (!this->owner->IsInRange(this->params->goneDistance)) {
-		this->owner->flags |= 0x20;
+		this->owner->flags |= eOBJECTFLAG_OVER;
 		this->state = STATE_LEAVE;
 		return;
 	}
-	this->owner->flags &= ~0x10;
+	this->owner->flags &= ~eOBJECTFLAG_LEAVES;
 	this->state = STATE_LEAVE;
 }
 
@@ -357,14 +357,14 @@ void CRouteWalker::StartLeaving() {
 // State 12.
 void CRouteWalker::Leave() {
 	CMissionMember * node = this->owner->firstMember;
-	if (!(this->owner->flags & 0x20)) {
+	if (!(this->owner->flags & eOBJECTFLAG_OVER)) {
 		for (; node != NULL; node = node->next) {
-			if (!(node->flags & 0x40000)) {
+			if (!(node->flags & eMEMBERFLAG_OUTOFVIEW)) {
 				break;
 			}
 		}
 		if (node == NULL) {
-			this->owner->flags |= 0x20;
+			this->owner->flags |= eOBJECTFLAG_OVER;
 		}
 		float limit = this->params->walkSpeed;
 		if (this->owner->speed < limit + limit) {
@@ -377,7 +377,7 @@ void CRouteWalker::Leave() {
 			}
 		}
 		if (!this->WalkRoute()) {
-			this->owner->flags |= 0x20;
+			this->owner->flags |= eOBJECTFLAG_OVER;
 			this->owner->speed = 0.0f;
 		}
 	}
@@ -443,7 +443,7 @@ float CRouteWalker::StepTowardTarget() {
 		}
 	} else {
 		this->arriveLimit = this->params->arriveDistance;
-		if (this->owner->flags & 2) {
+		if (this->owner->flags & eOBJECTFLAG_CHASES) {
 			this->RaiseSpeedToLimit(this->params->chaseSpeed);
 		} else {
 			this->RaiseSpeedToLimit(this->params->walkSpeed);
@@ -452,7 +452,7 @@ float CRouteWalker::StepTowardTarget() {
 	if (*speed < 0.0f) {
 		*speed = 0.0f;
 	}
-	if (this->owner->flags & 0x200) {
+	if (this->owner->flags & eOBJECTFLAG_ATWALL) {
 		g_missionGeometry->TurnToSide(&this->contactNormal.x, &this->owner->angles.x, 1);
 	} else {
 		g_missionGeometry->TurnTowards(&this->owner->angles.x, &direction, this->params->turnStep);
@@ -485,7 +485,7 @@ void CRouteWalker::AccelerateTowardTarget() {
 	float * speed = &this->owner->speed;
 	direction.z = target->z - this->position.z;
 	this->RaiseSpeedToLimit(this->params->walkSpeed);
-	if (this->owner->flags & 0x200) {
+	if (this->owner->flags & eOBJECTFLAG_ATWALL) {
 		g_missionGeometry->TurnToSide(&this->contactNormal.x, &this->owner->angles.x, 1);
 	} else {
 		g_missionGeometry->TurnTowards(&this->owner->angles.x, &direction, this->params->turnStep);
@@ -505,7 +505,7 @@ void CRouteWalker::AccelerateTowardTarget() {
 void CRouteWalker::PlaceOnFloor() {
 	D3DVECTOR from;
 	CMissionObject * owner = this->owner;
-	if (owner->speed == 0.0f && owner->verticalSpeed == 0.0f && !(owner->flags & 0x80)) {
+	if (owner->speed == 0.0f && owner->verticalSpeed == 0.0f && !(owner->flags & eOBJECTFLAG_INAIR)) {
 		owner->angles.x = 0;
 	} else {
 		BOOL onGround = FALSE;
@@ -527,7 +527,7 @@ void CRouteWalker::PlaceOnFloor() {
 				onGround = TRUE;
 			}
 		}
-		this->owner->flags &= ~0x200;
+		this->owner->flags &= ~eOBJECTFLAG_ATWALL;
 		if (this->around.results.stageResultCnt > 0) {
 			this->PushAwayFromContacts();
 		} else if (this->around.results.objectResultCnt > 0) {
@@ -536,7 +536,7 @@ void CRouteWalker::PlaceOnFloor() {
 		if (onGround) {
 			vDiff(&this->owner->movement,&this->position, &this->owner->position);
 			this->owner->verticalSpeed = this->owner->movement.y;
-			this->owner->flags &= ~0x80;
+			this->owner->flags &= ~eOBJECTFLAG_INAIR;
 		} else {
 			if (this->owner->verticalSpeed > 0.0f) {
 				this->owner->verticalSpeed = 0.0f;
@@ -547,7 +547,7 @@ void CRouteWalker::PlaceOnFloor() {
 				this->owner->verticalSpeed = limit;
 			}
 			this->owner->angles.x = 0;
-			this->owner->flags |= 0x80;
+			this->owner->flags |= eOBJECTFLAG_INAIR;
 		}
 	}
 	this->owner->position = this->position;
@@ -605,7 +605,9 @@ void CRouteWalker::JoinChain() {
 	if (node == NULL) {
 		return;
 	}
-	while (node->object == owner || (node->object->flags & 0x2001B) || node->object->chainPrev != NULL || node->object->startNode != owner->startNode) {
+	while (node->object == owner
+		|| (node->object->flags & (eOBJECTFLAG_INCHASE | eOBJECTFLAG_LEAVES | eOBJECTFLAG_STAYS | eOBJECTFLAG_CHASES | eOBJECTFLAG_WAITS))
+		|| node->object->chainPrev != NULL || node->object->startNode != owner->startNode) {
 		node = node->next;
 		if (node == NULL) {
 			return;
@@ -637,7 +639,7 @@ void CRouteWalker::JoinChain() {
 void CRouteWalker::QueueCollisionQueries() {
 	D3DVECTOR steps[2];
 	CMissionObject * owner = this->owner;
-	if (owner->speed == 0.0f && owner->verticalSpeed == 0.0f && !(owner->flags & 0x80)) {
+	if (owner->speed == 0.0f && owner->verticalSpeed == 0.0f && !(owner->flags & eOBJECTFLAG_INAIR)) {
 		this->floor.results.objectResultCnt = 0;
 		this->floor.results.stageResultCnt = 0;
 		this->around.results.objectResultCnt = 0;
@@ -685,7 +687,7 @@ void CRouteWalker::PushAwayFromContacts() {
 		vProd(&sum, &sum, 1.0f / (float)(contacts.stageCnt + contacts.objectCnt));
 		vAdd(&this->position, &sum);
 		this->contactNormal = sum;
-		this->owner->flags |= 0x200;
+		this->owner->flags |= eOBJECTFLAG_ATWALL;
 	}
 }
 
@@ -703,7 +705,7 @@ void CRouteWalker::RaiseSpeedToLimit(float limit) {
 	}
 	CMissionObject * owner = this->owner;
 	if (owner->chainPrev != NULL) {
-		if (owner->flags & 0x40) {
+		if (owner->flags & eOBJECTFLAG_INPLACE) {
 			owner->speed = owner->chainPrev->speed;
 			return;
 		}
@@ -718,10 +720,10 @@ void CRouteWalker::RaiseSpeedToLimit(float limit) {
 
 // Address: 0x000CC540
 // Status: matching
-// Marks the object (0x400) when it faces the direction that the player moves in.
+// Notes whether the object faces the direction that the player moves in.
 BOOL CRouteWalker::IsFacingPlayerDirection() {
 	if (vDot(&g_missionPlayer->moveVector, &this->heading) > 0.85f) {
-		this->owner->flags |= 0x400;
+		this->owner->flags |= eOBJECTFLAG_SAMEWAY;
 		return TRUE;
 	}
 	return FALSE;

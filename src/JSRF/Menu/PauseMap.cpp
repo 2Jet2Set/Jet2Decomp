@@ -64,7 +64,7 @@ CPauseMap::CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 		}
 	}
 	this->childId = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-	new CCaption(owner, this->childId, eACTFLAG_SORTED2, this->stageNumber + 0xF, NULL, 0x80000000, -1);
+	new CCaption(owner, this->childId, eACTFLAG_SORTED2, this->stageNumber + eCAPTION_STAGENAME, NULL, eCAPTIONFLAG_HIGHER, -1);
 	this->m_dwZSort = 0x15;
 	this->scale = (1.0f - ((g_stageCameraPositions[2].z - g_stageCameraTargets[2].z) - (g_stageCameraPositions[this->stageNumber].z - g_stageCameraTargets[this->stageNumber].z)) * 0.014f) * 0.7f;
 	this->hasPath = FALSE;

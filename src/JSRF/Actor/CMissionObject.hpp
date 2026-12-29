@@ -98,6 +98,52 @@ enum eANIMATIONPHASE {
 	eANIMATIONPHASE_OVER
 };
 
+// The flags of a mission object. The bits from 24 to 30 belong to the kinds, which name their own.
+enum eOBJECTFLAG {
+	eOBJECTFLAG_WAITS    = 1 <<  0, // for the player
+	eOBJECTFLAG_CHASES   = 1 <<  1,
+	eOBJECTFLAG_STAYS    = 1 <<  3, // while its members attack
+	eOBJECTFLAG_LEAVES   = 1 <<  4,
+	eOBJECTFLAG_OVER     = 1 <<  5,
+	eOBJECTFLAG_INPLACE  = 1 <<  6,
+	eOBJECTFLAG_INAIR    = 1 <<  7,
+	eOBJECTFLAG_HIDDEN   = 1 <<  8,
+	eOBJECTFLAG_ATWALL   = 1 <<  9,
+	eOBJECTFLAG_SAMEWAY  = 1 << 10, // as the player goes
+	eOBJECTFLAG_WAKES    = 1 << 11, // as if the player were in its region, once
+	eOBJECTFLAG_BEATEN   = 1 << 13,
+	eOBJECTFLAG_TAGGABLE = 1 << 14,
+	eOBJECTFLAG_PAINTED  = 1 << 16,
+	eOBJECTFLAG_INCHASE  = 1 << 17, // until it gives up the chase
+	eOBJECTFLAG_ITSTURN  = 1 << 31  // to attack
+};
+
+// The flags of a member of a mission object
+enum eMEMBERFLAG {
+	eMEMBERFLAG_WAITS      = 1 <<  0, // for the player
+	eMEMBERFLAG_ATTACKS    = 1 <<  1,
+	eMEMBERFLAG_TOUCHED    = 1 <<  2, // by the player
+	eMEMBERFLAG_LEAVES     = 1 <<  4,
+	eMEMBERFLAG_OVER       = 1 <<  5,
+	eMEMBERFLAG_INPLACE    = 1 <<  6, // near its place in the formation
+	eMEMBERFLAG_INAIR      = 1 <<  7,
+	eMEMBERFLAG_HIDDEN     = 1 <<  8,
+	eMEMBERFLAG_ATWALL     = 1 <<  9,
+	eMEMBERFLAG_ARMOURED   = 1 << 12, // its tag cannot be painted
+	eMEMBERFLAG_BEATEN     = 1 << 13,
+	eMEMBERFLAG_LIES       = 1 << 15, // and its tag can be painted
+	eMEMBERFLAG_OUTOFVIEW  = 1 << 18,
+	eMEMBERFLAG_STAYSDOWN  = 1 << 20, // dropped by a boost
+	eMEMBERFLAG_THROWN     = 1 << 21,
+	eMEMBERFLAG_FATALFALL  = 1 << 22,
+	eMEMBERFLAG_BOUNCED    = 1 << 23,
+	eMEMBERFLAG_GETSUP     = 1 << 24,
+	eMEMBERFLAG_DIVES      = 1 << 25, // or lies after it
+	eMEMBERFLAG_CLINGS     = 1 << 26, // to the player
+	eMEMBERFLAG_ONOBJECT   = 1 << 28, // not on the stage
+	eMEMBERFLAG_CALLEDBACK = 1 << 31  // to its place
+};
+
 // A member of a mission object (vtable 0x001CE1B8, 0x78 bytes). Offsets are from the start of the member. Slot 0 links it to its owner, slot 1 unlinks it; derived classes (0x001CE1C0, 0x001CE1C8, where it
 // sits at offset 0x44 of the object) override the second.
 struct CMissionMember {
@@ -110,7 +156,7 @@ struct CMissionMember {
 	D3DVECTOR4    sphere;        // 0x34, the centre and radius of the model's bounding sphere
 	float         light;        // 0x44
 	int           soundHandle;        // 0x48
-	UINT          flags;           // 0x4C, 2, 0x40 and 0x80000000 are tested
+	UINT          flags;           // 0x4C, eMEMBERFLAG
 	DWORD         memberIndex;        // 0x50
 	int           point;           // 0x54, a point of CPointRegistry and CMissionGeometry, -1 for none
 	int           releasePoint;     // 0x58
@@ -143,7 +189,7 @@ struct CMissionObject : CActBase {
 	int       memberCount;       // 0x98, a count taken from the record, at most 5 for the default kind
 	UINT      kind;           // 0x9C, the record's kind
 	int       regionKind;       // 0xA0, the index of the test of the region in g_regionTests
-	UINT      flags;          // 0xA4, 0x10, 0x20, 0x800, 0x2000, 0x10000 are tested
+	UINT      flags;          // 0xA4, eOBJECTFLAG
 	D3DVECTOR * target;     // 0xA8, the point the walk goes toward (the player, or the follow point of the object before)
 	D3DVECTOR followPoint;   // 0xAC, where the object after this one in the chain follows
 	int       targetNode;       // 0xB8, -1; the node of the graph that the route ends in

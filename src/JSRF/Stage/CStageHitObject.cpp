@@ -516,7 +516,7 @@ void CStageHitObject::UpdateKnocked() {
 		}
 		break;
 	}
-	this->flags &= ~0x20000000;
+	this->flags &= ~FLAG_ON_STAGE;
 }
 
 // Address: 0x000B9270

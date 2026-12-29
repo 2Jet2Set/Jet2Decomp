@@ -48,7 +48,7 @@ void CClearScreen::ConfirmPad() {
 // the pad back.
 UINT CClearScreen::NextState(UINT current) {
 	UINT state = eCLEARSTATE_START;
-	UINT kind = 4;
+	UINT kind = eCAPTION_CLEARED;
 	int extra = -1;
 	switch (current) {
 	case eCLEARSTATE_START:
@@ -62,52 +62,52 @@ UINT CClearScreen::NextState(UINT current) {
 			}
 			break;
 		}
-		if (this->options & eCLEAROPTION_CAPTION7) {
-			kind = 7;
-		} else if (this->options & eCLEAROPTION_CAPTION0) {
-			kind = 0;
+		if (this->options & eCLEAROPTION_YOUWIN) {
+			kind = eCAPTION_YOUWIN;
+		} else if (this->options & eCLEAROPTION_FINISH) {
+			kind = eCAPTION_FINISH;
 			extra = 0xB4;
-		} else if (this->options & eCLEAROPTION_CAPTION13) {
-			kind = 0xD;
-		} else if (this->options & eCLEAROPTION_CAPTION14) {
-			kind = 0xE;
-		} else if (this->options & eCLEAROPTION_CAPTION2) {
-			kind = 2;
-		} else if (this->options & eCLEAROPTION_CAPTION11) {
-			kind = 0xB;
-		} else if (this->options & eCLEAROPTION_CAPTION5) {
-			kind = 5;
+		} else if (this->options & eCLEAROPTION_GRAFFITICLEARED) {
+			kind = eCAPTION_GRAFFITICLEARED;
+		} else if (this->options & eCLEAROPTION_GRAFFITICOMPLETE) {
+			kind = eCAPTION_GRAFFITICOMPLETE;
+		} else if (this->options & eCLEAROPTION_GAMESET) {
+			kind = eCAPTION_GAMESET;
+		} else if (this->options & eCLEAROPTION_TIMEUP) {
+			kind = eCAPTION_TIMEUP;
+		} else if (this->options & eCLEAROPTION_PERFECT) {
+			kind = eCAPTION_PERFECT;
 		}
-		new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, kind, &this->childReady, 0x14000000, extra);
+		new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, kind, &this->childReady, eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFCLEARSCREEN, extra);
 		state = eCLEARSTATE_CAPTION;
 		break;
 	case eCLEARSTATE_BARS:
-		if (this->options & eCLEAROPTION_CAPTION7) {
-			kind = 7;
-		} else if (this->options & eCLEAROPTION_CAPTION0) {
-			kind = 0;
+		if (this->options & eCLEAROPTION_YOUWIN) {
+			kind = eCAPTION_YOUWIN;
+		} else if (this->options & eCLEAROPTION_FINISH) {
+			kind = eCAPTION_FINISH;
 			extra = 0xB4;
-		} else if (this->options & eCLEAROPTION_CAPTION13) {
-			kind = 0xD;
-		} else if (this->options & eCLEAROPTION_CAPTION14) {
-			kind = 0xE;
-		} else if (this->options & eCLEAROPTION_CAPTION2) {
-			kind = 2;
-		} else if (this->options & eCLEAROPTION_CAPTION11) {
-			kind = 0xB;
-		} else if (this->options & eCLEAROPTION_CAPTION5) {
-			kind = 5;
+		} else if (this->options & eCLEAROPTION_GRAFFITICLEARED) {
+			kind = eCAPTION_GRAFFITICLEARED;
+		} else if (this->options & eCLEAROPTION_GRAFFITICOMPLETE) {
+			kind = eCAPTION_GRAFFITICOMPLETE;
+		} else if (this->options & eCLEAROPTION_GAMESET) {
+			kind = eCAPTION_GAMESET;
+		} else if (this->options & eCLEAROPTION_TIMEUP) {
+			kind = eCAPTION_TIMEUP;
+		} else if (this->options & eCLEAROPTION_PERFECT) {
+			kind = eCAPTION_PERFECT;
 		}
-		new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, kind, &this->childReady, 0x14000000, extra);
+		new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, kind, &this->childReady, eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFCLEARSCREEN, extra);
 		state = eCLEARSTATE_CAPTION;
 		break;
 	case eCLEARSTATE_CAPTION:
 		if (this->options & eCLEAROPTION_STAGENAME) {
-			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->stageIndex + 0xF, &this->childReady, 0x14000000, -1);
+			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->stageIndex + eCAPTION_STAGENAME, &this->childReady, eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFCLEARSCREEN, -1);
 			state = eCLEARSTATE_STAGENAME;
 		} else if (this->options & eCLEAROPTION_RANK) {
 			this->childReady = 0;
-			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->rank + 0x27, &this->childReady, 0x14000000, -1);
+			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->rank + eCAPTION_1ST - 1, &this->childReady, eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFCLEARSCREEN, -1);
 			state = eCLEARSTATE_RANK;
 		} else if (this->options & eCLEAROPTION_TIME) {
 			this->revealFlags |= eCLEARREVEAL_TIME;
@@ -590,8 +590,8 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 	case eMISSIONTYPE_TAGS:
 		if (!(this->options & (eCLEAROPTION_TAGCOUNTS | eCLEAROPTION_FLAGCOUNTS)) && this->IsOnlyPlayerCounted(this->clearType, param)) {
 			this->options = (this->options &
-			                 ~(eCLEAROPTION_CAPTION0 | eCLEAROPTION_CAPTION2 | eCLEAROPTION_CAPTION4 | eCLEAROPTION_CAPTION7 |
-			                   eCLEAROPTION_CAPTION11 | eCLEAROPTION_CAPTION13 | eCLEAROPTION_CAPTION14)) | eCLEAROPTION_CAPTION5;
+			                 ~(eCLEAROPTION_FINISH | eCLEAROPTION_GAMESET | eCLEAROPTION_CLEARED | eCLEAROPTION_YOUWIN |
+			                   eCLEAROPTION_TIMEUP | eCLEAROPTION_GRAFFITICLEARED | eCLEAROPTION_GRAFFITICOMPLETE)) | eCLEAROPTION_PERFECT;
 		}
 	}
 	if (this->finishTime == 0 && (this->originalOptions & eCLEAROPTION_GIVESPADBACK)) {

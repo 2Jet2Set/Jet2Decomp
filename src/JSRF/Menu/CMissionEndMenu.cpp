@@ -45,7 +45,7 @@ CMissionEndMenu::CMissionEndMenu(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 		this->rank = 1;
 	}
 	this->menuFlags = 0;
-	this->state = 0;
+	this->state = STATE_MAKE_CAPTION;
 	this->cursor = 0;
 	for (int i = 0; i < 10; i++) {
 		this->repeats[i].count = 0;
@@ -60,7 +60,7 @@ CMissionEndMenu::CMissionEndMenu(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 		this->entryEnabled[i] = 1;
 	}
 	// two tests: in one the layout differs
-	if ((this->flags & 1) || (this->flags & 4)) {
+	if ((this->flags & eENDOPTION_LABEL) || (this->flags & eENDOPTION_CHOICE)) {
 		this->cursor = 1;
 	} else {
 		this->cursor = 0;
@@ -90,9 +90,9 @@ void CMissionEndMenu::Exec0Default() {
 		owner->CloseWindow();
 	}
 	switch (this->state) {
-	case 0: {
+	case STATE_MAKE_CAPTION: {
 		this->stateFrames = 0;
-		if ((this->flags & 0x8000000) && g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) == 1) {
+		if ((this->flags & eENDOPTION_BARS) && g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) == 1) {
 			if (g_lpActMan->GetAction(eACTID_SCREENBARS) == NULL) {
 				new CScreenBars(this, eACTID_SCREENBARS, eACTFLAG_SORTED2, 0, 4.0f, 0);
 			}
@@ -101,104 +101,104 @@ void CMissionEndMenu::Exec0Default() {
 			SetBarsAlpha(0.5f);
 		}
 		UINT type;
-		if (this->flags & 0x40000000) {
-			type = 6;
-		} else if (this->flags & 0x20000000) {
-			type = 3;
-		} else if (this->flags & 0x10000000) {
-			type = 8;
-		} else if (this->flags & 0x80000000) {
-			type = 1;
+		if (this->flags & eENDOPTION_TIMEOVER) {
+			type = eCAPTION_TIMEOVER;
+		} else if (this->flags & eENDOPTION_YOULOSE) {
+			type = eCAPTION_YOULOSE;
+		} else if (this->flags & eENDOPTION_DISC) {
+			type = eCAPTION_DISC;
+		} else if (this->flags & eENDOPTION_GAMEOVER) {
+			type = eCAPTION_GAMEOVER;
 		} else {
-			type = 0;
+			type = eCAPTION_FINISH;
 		}
-		if (type != 0) {
-			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, type, &this->childDone, 0x12000000, -1);
-			this->state = 1;
-		} else if (this->flags & 0x2000000) {
+		if (type != eCAPTION_FINISH) {
+			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, type, &this->childDone, eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFENDMENU, -1);
+			this->state = STATE_CAPTION;
+		} else if (this->flags & eENDOPTION_RANK) {
 			this->childDone = 0;
-			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->rank + 0x27, &this->childDone, 0x12000000, -1);
-			this->state = 2;
-		} else if (this->flags & 1) {
+			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->rank + eCAPTION_1ST - 1, &this->childDone, eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFENDMENU, -1);
+			this->state = STATE_RANK;
+		} else if (this->flags & eENDOPTION_LABEL) {
 			new CMissionEndLabel(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2);
-			if (!(this->flags & 0x4000000)) {
-				this->state = 3;
+			if (!(this->flags & eENDOPTION_GIVESPADBACK)) {
+				this->state = STATE_READ_PAD;
 			} else {
-				this->state = 5;
+				this->state = STATE_PAD_GIVEN_BACK;
 				this->ConfirmPad();
 			}
-		} else if (this->flags & 4) {
-			this->state = 4;
+		} else if (this->flags & eENDOPTION_CHOICE) {
+			this->state = STATE_CHOICE;
 			this->childDone = 0;
 			new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, (int *)&this->childDone, (int *)&this->cursor, 0, g_continueTexts[1 + g_Language.Get()], 0);
-		} else if (!(this->flags & 0x4000000)) {
-			this->state = 3;
+		} else if (!(this->flags & eENDOPTION_GIVESPADBACK)) {
+			this->state = STATE_READ_PAD;
 		} else {
-			this->state = 5;
+			this->state = STATE_PAD_GIVEN_BACK;
 			this->ConfirmPad();
 		}
 	}
-	case 1:
+	case STATE_CAPTION:
 		if (this->childDone != 1) {
 			break;
 		}
-		if (this->flags & 0x2000000) {
+		if (this->flags & eENDOPTION_RANK) {
 			this->childDone = 0;
-			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->rank + 0x27, &this->childDone, 0x12000000, -1);
-			this->state = 2;
+			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->rank + eCAPTION_1ST - 1, &this->childDone, eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFENDMENU, -1);
+			this->state = STATE_RANK;
 			return;
 		}
-		if (this->flags & 1) {
+		if (this->flags & eENDOPTION_LABEL) {
 			new CMissionEndLabel(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2);
-			if (!(this->flags & 0x4000000)) {
-				this->state = 3;
+			if (!(this->flags & eENDOPTION_GIVESPADBACK)) {
+				this->state = STATE_READ_PAD;
 			} else {
-				this->state = 5;
+				this->state = STATE_PAD_GIVEN_BACK;
 				this->ConfirmPad();
 			}
-		} else if (this->flags & 4) {
-			this->state = 4;
+		} else if (this->flags & eENDOPTION_CHOICE) {
+			this->state = STATE_CHOICE;
 			this->childDone = 0;
 			new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, (int *)&this->childDone, (int *)&this->cursor, 0, g_continueTexts[1 + g_Language.Get()], 0);
-		} else if (!(this->flags & 0x4000000)) {
-			this->state = 3;
+		} else if (!(this->flags & eENDOPTION_GIVESPADBACK)) {
+			this->state = STATE_READ_PAD;
 		} else {
-			this->state = 5;
+			this->state = STATE_PAD_GIVEN_BACK;
 			this->ConfirmPad();
 		}
 		break;
-	case 2:
+	case STATE_RANK:
 		if (this->childDone != 1) {
 			break;
 		}
-		if (this->flags & 1) {
+		if (this->flags & eENDOPTION_LABEL) {
 			new CMissionEndLabel(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2);
-			if (!(this->flags & 0x4000000)) {
-				this->state = 3;
+			if (!(this->flags & eENDOPTION_GIVESPADBACK)) {
+				this->state = STATE_READ_PAD;
 			} else {
-				this->state = 5;
+				this->state = STATE_PAD_GIVEN_BACK;
 				this->ConfirmPad();
 			}
-		} else if (this->flags & 4) {
-			this->state = 4;
+		} else if (this->flags & eENDOPTION_CHOICE) {
+			this->state = STATE_CHOICE;
 			this->childDone = 0;
 			new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, (int *)&this->childDone, (int *)&this->cursor, 0, g_continueTexts[1 + g_Language.Get()], 0);
-		} else if (!(this->flags & 0x4000000)) {
-			this->state = 3;
+		} else if (!(this->flags & eENDOPTION_GIVESPADBACK)) {
+			this->state = STATE_READ_PAD;
 		} else {
-			this->state = 5;
+			this->state = STATE_PAD_GIVEN_BACK;
 			this->ConfirmPad();
 		}
 		break;
-	case 3:
+	case STATE_READ_PAD:
 		this->stateFrames++;
 		this->PollPad();
-		if ((this->flags & 2) && this->stateFrames >= 0x1a4) {
+		if ((this->flags & eENDOPTION_CLOSESITSELF) && this->stateFrames >= 0x1a4) {
 			this->cursor = 0;
 			this->CloseMenu();
 		}
 		break;
-	case 4:
+	case STATE_CHOICE:
 		if (this->childDone == 1) {
 			this->CloseMenu();
 		}
@@ -227,12 +227,12 @@ inline void CMissionEndMenu::DrawListCoveredPause(unsigned phase) {
 // Hands the pad to the CMissionOverlay once (SetPadAction and ConfirmPad with
 // the actor id and pad), like CClearScreen::ConfirmPad.
 void CMissionEndMenu::ConfirmPad() {
-	if (!(this->menuFlags & 0x20000000)) {
+	if (!(this->menuFlags & MENU_PAD_GIVEN_BACK)) {
 		CMissionOverlay * child = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 		if (child != NULL) {
 			child->SetPadAction(this->m_ActID, this->pad);
 			child->ConfirmPad(this->m_ActID, this->pad);
-			this->menuFlags |= 0x20000000;
+			this->menuFlags |= MENU_PAD_GIVEN_BACK;
 		}
 	}
 }
@@ -242,19 +242,19 @@ void CMissionEndMenu::ConfirmPad() {
 // Closes the menu, once (menuFlags bit 31): hands on the pad with flag 0x4000000, leaves the cursor in the
 // window (menuEntry), and tells it to forget the menu unless the window itself closed it (bit 30).
 void CMissionEndMenu::CloseMenu() {
-	if (!(this->menuFlags & 0x80000000)) {
-		if (this->flags & 0x4000000) {
+	if (!(this->menuFlags & MENU_CLOSED)) {
+		if (this->flags & eENDOPTION_GIVESPADBACK) {
 			this->ConfirmPad();
 		}
 		CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->creatorId);
 		if (owner != NULL) {
 			owner->menuEntry = this->cursor;
-			if (!(this->menuFlags & 0x40000000)) {
+			if (!(this->menuFlags & MENU_CLOSED_BY_WINDOW)) {
 				owner->ForgetPart(0x13);
 				owner->windowFlags |= 0x40000000;
 			}
 		}
-		this->menuFlags |= 0x80000000;
+		this->menuFlags |= MENU_CLOSED;
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}
@@ -304,7 +304,7 @@ void CMissionEndMenu::CursorDown() {
 // Status: matching
 // Marks the menu as closed by its owner (0x40000000) and closes it.
 void CMissionEndMenu::CloseFromOwner() {
-	this->menuFlags |= 0x40000000;
+	this->menuFlags |= MENU_CLOSED_BY_WINDOW;
 	this->CloseMenu();
 }
 
@@ -349,7 +349,7 @@ void CMissionEndMenu::PollPad() {
 		this->stateFrames = 0;
 		return;
 	}
-	if (this->flags & 1) {
+	if (this->flags & eENDOPTION_LABEL) {
 		if (pressed & ePAD_UP) {
 			this->CursorUp();
 		}

@@ -29,8 +29,8 @@ CMissionObject::CMissionObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 
 // Address: 0x000C58A0
 // Status: matching
-// Takes the distance to the player and runs the state machines. Marks the
-// object (0x2000) while all its members are marked.
+// Takes the distance to the player and runs the state machines. It is
+// beaten while all its members are.
 void CMissionObject::Exec0Default() {
 	this->playerDistance = vDist(&this->position, &g_missionPlayer->playerPosition);
 	if (this->walker != NULL) {
@@ -41,11 +41,11 @@ void CMissionObject::Exec0Default() {
 	}
 	CMissionMember * node = this->firstMember;
 	if (node != NULL) {
-		UINT flags = this->flags | 0x2000;
+		UINT flags = this->flags | eOBJECTFLAG_BEATEN;
 		this->flags = flags;
 		do {
-			if ((node->flags & 0x2000) == 0) {
-				this->flags = flags & ~0x2000;
+			if ((node->flags & eMEMBERFLAG_BEATEN) == 0) {
+				this->flags = flags & ~eOBJECTFLAG_BEATEN;
 				return;
 			}
 			node = node->next;
@@ -93,11 +93,11 @@ inline void CMissionObject::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000C59A0
 // Status: matching
-// Whether the player is in the region: a flag (0x800) says yes once; else the
+// Whether the player is in the region: one that is woken says yes once; else the
 // test of the kind of region.
 BOOL CMissionObject::IsPlayerInRegion() {
-	if (this->flags & 0x800) {
-		this->flags &= ~0x800;
+	if (this->flags & eOBJECTFLAG_WAKES) {
+		this->flags &= ~eOBJECTFLAG_WAKES;
 		return TRUE;
 	}
 	return (this->*g_regionTests[this->regionKind])(&g_missionPlayer->playerPosition) != 0;
@@ -374,7 +374,7 @@ void CMissionMember::RemoveFromOwner() {
 	}
 	this->owner->memberCount--;
 	if (this->owner->memberCount <= 0) {
-		this->owner->flags |= 0x2020;
+		this->owner->flags |= eOBJECTFLAG_BEATEN | eOBJECTFLAG_OVER;
 		this->owner->memberCount = 0;
 	}
 }

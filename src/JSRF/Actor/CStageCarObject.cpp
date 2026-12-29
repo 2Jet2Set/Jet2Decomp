@@ -170,7 +170,7 @@ void CStageCarObject::Exec0Default() {
 					this->soundHandle = PlayObjectSound(this->fileIndex, 0, this->data.effect, &this->position, this->soundHandle);
 				}
 			} else {
-				this->flags &= ~0x40000000;
+				this->flags &= ~FLAG_RIDDEN;
 			}
 			g_collisionManager.registerObjectCollisions(&this->entry);
 		}

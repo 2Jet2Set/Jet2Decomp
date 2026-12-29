@@ -10,12 +10,73 @@ GAME OVER; 8 a disc, 9 a bar), 15 to 37 the names of the stages, 39 FLAG, 40 to 
 #include "../Menu/CharacterGridMenu.hpp" // Motion, FileGet
 #include "../../MUSASHI/MMatrix.hpp"
 
+// What a caption says (CCaption::kind)
+enum eCAPTION {
+	eCAPTION_FINISH,
+	eCAPTION_GAMEOVER,
+	eCAPTION_GAMESET,
+	eCAPTION_YOULOSE,
+	eCAPTION_CLEARED,
+	eCAPTION_PERFECT,
+	eCAPTION_TIMEOVER,
+	eCAPTION_YOUWIN,
+	eCAPTION_DISC,
+	eCAPTION_BAR,
+	eCAPTION_TIMEUP           = 11,
+	eCAPTION_COMPLETE,
+	eCAPTION_GRAFFITICLEARED,
+	eCAPTION_GRAFFITICOMPLETE,
+	eCAPTION_STAGENAME,             // of the first stage, the others follow
+	eCAPTION_FLAG             = 39,
+	eCAPTION_1ST,
+	eCAPTION_2ND,
+	eCAPTION_3RD,
+	eCAPTION_4TH,
+	eCAPTION_FINALLAP
+};
+
+// The bits of the constructor's flags
+enum eCAPTIONFLAG {
+	eCAPTIONFLAG_ISWINDOWPART  = 1 << 24, // which its end tells the window
+	eCAPTIONFLAG_OFENDMENU     = 1 << 25, // whose window it belongs to
+	eCAPTIONFLAG_OFCLEARSCREEN = 1 << 26, // whose window it belongs to
+	eCAPTIONFLAG_OFWINDOW      = 1 << 27,
+	eCAPTIONFLAG_INVIEWPORT    = 1 << 28, // of the window
+	eCAPTIONFLAG_HIDDEN        = 1 << 29,
+	eCAPTIONFLAG_PULSES        = 1 << 30,
+	eCAPTIONFLAG_HIGHER        = 1 << 31
+};
+
 struct CCaption : CActBase {
-	UINT              drawFlags;       // 0x10000000 fading in, 0x20000000 fading out, 0x40000000 moved by g_captionDrawOffsets
+	enum {
+		TYPE_SINGLE,
+		TYPE_STAGE_NAME,
+		TYPE_LAYERED
+	};
+
+	enum {
+		STATE_SET_UP,
+		STATE_BACK_FADES_IN,
+		STATE_BACK_ALONE,
+		STATE_WORDS_FADE_IN,
+		STATE_TELL_DONE,
+		STATE_STAY,
+		STATE_FADE_OUT,
+		STATE_DELETE
+	};
+
+	// Bits of drawFlags
+	enum {
+		DRAW_FADES_IN    = 0x10000000,
+		DRAW_FADES_OUT   = 0x20000000,
+		DRAW_IN_VIEWPORT = 0x40000000 // moved by g_captionDrawOffsets
+	};
+
+	UINT              drawFlags;
 	D3DVECTOR         position;       // 0x48, g_spriteOrigins[1][0]
 	int               kind;           // 0x54, constructor argument 4
 	int               type;           // 0x58, 0, 1 or 2 by kind: the tables of the states
-	UINT              flags;          // 0x5C, constructor argument 6; 0x10000000-0x08000000 say which action is the owner
+	UINT              flags;          // 0x5C, constructor argument 6
 	CModel *        models[3];        // 0x60
 	Motion *  animation3;     // 0x6C, FileGet(eFILETYPE_SPRNORM, 0, 2, 0x10)
 	float             frame3;         // 0x70
@@ -28,7 +89,7 @@ struct CCaption : CActBase {
 	float             backAlpha;      // 0x90
 	int               state;          // 0x94
 	UINT              counter;        // 0x98
-	int *             done;           // 0x9C, constructor argument 5: set to 1 in state 4
+	int *             done;           // 0x9C, constructor argument 5: set to 1 when the words are there
 	int               delay;          // 0xA0, constructor argument 7
 	int               viewportIndex;  // the viewport of the owner, an index into g_captionDrawOffsets (four per camera mode)
 	float             scale;          // 0xA8

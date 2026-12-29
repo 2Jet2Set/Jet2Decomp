@@ -222,7 +222,7 @@ CArmed::CArmed(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->overlayFrame = 0.0f;
 	this->blendFrame = 0.0f;
 	this->state = STATE_RESET;
-	this->flags |= 0x101;
+	this->flags |= eMEMBERFLAG_HIDDEN | eMEMBERFLAG_WAITS;
 	this->sphere = this->model->wholeMesh->sphere;
 	this->typeFlags = g_armedTypeFlags;
 	this->states = g_armedStateTable;
@@ -235,10 +235,10 @@ CArmed::CArmed(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->colliderTemplate = &g_armedSphere;
 	this->sweepFrom.w = 4.0f;
 	this->sweepTo.w = 4.0f;
-	if (lpParent->flags & 0x4000) {
+	if (lpParent->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_armedTag, -1, -1, TRUE, 0.5f, 1, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
-		this->flags |= 0x1000;
+		this->flags |= eMEMBERFLAG_ARMOURED;
 	}
 	this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
 	if (this->point != -1) {
@@ -264,17 +264,17 @@ void CArmed::Reset() {
 // Slot 17, the body of CSquadEnemy's (CSquadEnemy). The linker keeps this
 // copy, so the vtables of the whole family point here.
 void CArmed::WaitForPlayer() {
-	if (!(this->flags & 0x100)) {
+	if (!(this->flags & eMEMBERFLAG_HIDDEN)) {
 		if (this->point != -1) {
 			g_pointRegistry.SetPointEnabled(this->point, 1);
 		}
 	}
-	if (this->flags & 0x10) {
+	if (this->flags & eMEMBERFLAG_LEAVES) {
 		this->state = STATE_KEEP_FORMATION;
 		this->animation_state = ANIMATION_WALK;
 		return;
 	}
-	if (!(this->flags & 1)) {
+	if (!(this->flags & eMEMBERFLAG_WAITS)) {
 		this->state = STATE_WAIT_FOR_ANIM_END;
 		this->animation_state = ANIMATION_NOTICE;
 		return;
@@ -311,8 +311,8 @@ void CArmed::HandleContacts() {
 	D3DVECTOR side;
 	for (ColliderResult * hit = this->bodyQuery.results; hit != NULL; hit = hit->next) {
 		if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
-			if (this->owner->flags & 1) {
-				this->owner->flags |= 0x800;
+			if (this->owner->flags & eOBJECTFLAG_WAITS) {
+				this->owner->flags |= eOBJECTFLAG_WAKES;
 			}
 			g_missionGeometry->ReflectContact(&this->direction, hit, 0.1f, 1.0f);
 			if (this->direction.x != 0.0f || this->direction.z != 0.0f) {
@@ -328,7 +328,7 @@ void CArmed::HandleContacts() {
 				}
 				vProd(&this->direction, &hit->normal, -hit->depth);
 				this->nextPosition.x += this->direction.x;
-				this->flags |= 0x80;
+				this->flags |= eMEMBERFLAG_INAIR;
 				this->nextPosition.z += this->direction.z;
 				break;
 			}
@@ -351,7 +351,7 @@ void CArmed::HandleContacts() {
 				this->speed = 2.3148148f;
 			}
 			g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->direction);
-			this->flags = (this->flags & 0xFAFF7FFF) | 0x200000;
+			this->flags = (this->flags & ~(eMEMBERFLAG_CLINGS | eMEMBERFLAG_GETSUP | eMEMBERFLAG_LIES)) | eMEMBERFLAG_THROWN;
 			PushIdentityMatrix();
 			TranslateCoord(&this->position.x);
 			this->model->Animate(this->pose1, 0.0f);
@@ -365,7 +365,7 @@ void CArmed::HandleContacts() {
 			SpawnFadingModel(eFADINGMODEL_ARMOUR);
 			EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ARMED, 0, 0);
 			this->model = (CLayeredModel *)file->models[1];
-			this->flags &= ~0x1000;
+			this->flags &= ~eMEMBERFLAG_ARMOURED;
 			this->armour = 0;
 			this->model->LoadMeshMatrix(0xB);
 			TransformVertex(&forward.x, NULL);

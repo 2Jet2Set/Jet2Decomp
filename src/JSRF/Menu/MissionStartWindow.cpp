@@ -78,7 +78,7 @@ CMissionStartWindow::CMissionStartWindow(CActBase * parent, eACTID id, eACTFLAG 
         }
     }
     DWORD number = StageIndex(stage);
-    new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, number + 15, NULL, 0x80000000, -1);
+    new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, number + eCAPTION_STAGENAME, NULL, eCAPTIONFLAG_HIGHER, -1);
     g_lpActMan->SetFallbackBgColor(0x469696, TRUE);
     LightSettings light;
     memset(&light, 0, sizeof(light));

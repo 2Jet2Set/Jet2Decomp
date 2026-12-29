@@ -23,14 +23,14 @@ static int g_squadEnemyTaggedAnimations[0x28] = { 0, 1, 32, 32, 32, 32, 32, 32, 
 // Address: 0x000C9420
 // Status: matching
 // Queues the queries of the frame. The body sphere goes in unless the member lies still; one that is thrown
-// (0x200000) can hit others with it (mask 4, type 2). A member that dives or lies (0x2000000) has a query at
+// can knock others over with it. A member that dives or lies has a query at
 // each of its three feet; any other that moves has one for the floor, one at its middle and one along its step.
 void CSquadEnemy::UpdateCollisionQueries() {
 	UINT flags = this->flags;
-	if (flags & 0x100) {
+	if (flags & eMEMBERFLAG_HIDDEN) {
 		this->bodyQuery.results = NULL;
 	}
-	if (flags & 0x4000100) {
+	if (flags & (eMEMBERFLAG_CLINGS | eMEMBERFLAG_HIDDEN)) {
 		this->queries[0].results.objectResultCnt = 0;
 		this->queries[0].results.stageResultCnt = 0;
 		this->queries[1].results.objectResultCnt = 0;
@@ -38,10 +38,10 @@ void CSquadEnemy::UpdateCollisionQueries() {
 		this->queries[2].results.objectResultCnt = 0;
 		this->queries[2].results.stageResultCnt = 0;
 	} else {
-		if ((flags & 0x2200000) && !(flags & 0x1000000) && this->state != STATE_AIRBORNE) {
+		if ((flags & (eMEMBERFLAG_DIVES | eMEMBERFLAG_THROWN)) && !(flags & eMEMBERFLAG_GETSUP) && this->state != STATE_AIRBORNE) {
 			if (this->speed != 0.0f) {
 				g_collisionManager.TransformSphereCollider(this->bodyQuery.collider, this->colliderTemplate);
-				if (this->flags & 0x200000) {
+				if (this->flags & eMEMBERFLAG_THROWN) {
 					this->bodyQuery.mask1 = 1 << eCOLLIDERTYPE_KNOCKEDENEMY;
 					this->bodyQuery.collider->parts[0].type = eCOLLIDERTYPE_KNOCKEDENEMY;
 					this->bodyQuery.collider->parts[1].type = eCOLLIDERTYPE_KNOCKEDENEMY;
@@ -61,7 +61,7 @@ void CSquadEnemy::UpdateCollisionQueries() {
 			this->bodyQuery.collider->parts[1].type = eCOLLIDERTYPE_ENEMY;
 			g_collisionManager.addColliderSphereQuery(&this->bodyQuery);
 		}
-		if (this->flags & 0x2000000) {
+		if (this->flags & eMEMBERFLAG_DIVES) {
 			D3DVECTOR points[2];
 			D3DVECTOR * source = &this->feet[0];
 			points[1] = *source;
@@ -89,7 +89,7 @@ void CSquadEnemy::UpdateCollisionQueries() {
 			g_collisionManager.addQuery(&this->queries[1], this->m_ActID);
 			return;
 		}
-		if ((this->flags & 0x80) || this->speed != 0.0f || this->fall != 0.0f) {
+		if ((this->flags & eMEMBERFLAG_INAIR) || this->speed != 0.0f || this->fall != 0.0f) {
 			D3DVECTOR points[2];
 			D3DVECTOR * position = &this->position;
 			D3DVECTOR * draw = &this->nextPosition;
@@ -218,7 +218,7 @@ void CSquadEnemy::AddSweepQuery() {
 // Status: matching
 // Moves one frame ahead along the heading and lets the fall go on. The result is always 0.
 float CSquadEnemy::MoveForward() {
-	if (this->flags & 0x200) {
+	if (this->flags & eMEMBERFLAG_ATWALL) {
 		this->speed = 0.0f;
 	}
 	D3DVECTOR forward;
@@ -241,9 +241,9 @@ float CSquadEnemy::MoveForward() {
 void CSquadEnemy::FaceTarget() {
 	int * angles = &this->angles.x;
 	this->prevHeading = angles[1];
-	if (!(this->flags & 2)) {
+	if (!(this->flags & eMEMBERFLAG_ATTACKS)) {
 		CMissionObject * mission = this->walker->owner;
-		if (!(mission->flags & 2)) {
+		if (!(mission->flags & eOBJECTFLAG_CHASES)) {
 			*angles = g_missionGeometry->MoveAngleTowards(*angles, mission->angles.x, this->walker->params->turnStep);
 			angles[1] = g_missionGeometry->MoveAngleTowards(angles[1], this->walker->owner->angles.y, this->walker->params->turnStep);
 			return;
@@ -261,7 +261,7 @@ void CSquadEnemy::FaceTarget() {
 void CSquadEnemy::ApproachSpeed(float targetSpeed) {
 	RouteWalkerParams * config = this->walker->params;
 	float accel = config->accelStep;
-	if (this->flags & 0x10) {
+	if (this->flags & eMEMBERFLAG_LEAVES) {
 		targetSpeed = config->walkSpeed + config->walkSpeed;
 		accel = accel * 4.0f;
 	}
@@ -277,14 +277,14 @@ void CSquadEnemy::ApproachSpeed(float targetSpeed) {
 
 // Address: 0x000C9EB0
 // Status: matching
-// Leaves the squad; with the owner's flag 0x2000 set (beaten) it also deletes the owner.
+// Leaves the squad; once the owner is beaten it also deletes the owner.
 void CSquadEnemy::RemoveFromOwner() {
 	CSquadAttack * machine = (CSquadAttack *)this->walker->owner->attack;
 	if (machine->current == this) {
 		machine->current = this->next;
 	}
 	CMissionMember::RemoveFromOwner();
-	if ((this->owner->flags & 0x2000) && this->owner != NULL) {   // the null test comes after the use
+	if ((this->owner->flags & eOBJECTFLAG_BEATEN) && this->owner != NULL) {   // the null test comes after the use
 		CMissionObject * owner = this->owner;
 		owner->SetDelete(owner);
 		owner->SetDeleteChild(owner->m_lpChild);
@@ -298,7 +298,7 @@ void CSquadEnemy::RemoveFromOwner() {
 void CSquadEnemy::AimDive() {
 	D3DVECTOR target = this->aimPoint;
 	D3DVECTOR direction;
-	if (this->walker->owner->flags & 0x400) {
+	if (this->walker->owner->flags & eOBJECTFLAG_SAMEWAY) {
 		target.x = (g_missionPlayer->random->get() * 40.0f - 20.0f) + target.x;
 		float z = g_missionPlayer->random->get() * 40.0f - 20.0f + target.z;
 		direction.y = 0.0f;
@@ -323,13 +323,13 @@ void CSquadEnemy::AimDive() {
 
 // Address: 0x000CA070
 // Status: matching
-// Sets flag 4 once the player touches the body.
+// Notes that the player touches the body.
 void CSquadEnemy::MarkPlayerContact() {
 	UINT flags = this->flags;
-	if (!(flags & 4)) {
+	if (!(flags & eMEMBERFLAG_TOUCHED)) {
 		for (ColliderResult * hit = this->bodyQuery.results; hit != NULL; hit = hit->next) {
 			if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
-				this->flags = flags | 4;
+				this->flags = flags | eMEMBERFLAG_TOUCHED;
 				return;
 			}
 		}
@@ -355,13 +355,13 @@ void CSquadEnemy::PushAwayFromContacts(CollisionQuery * query, D3DVECTOR4 * sphe
 		vProd(&sum, &sum, 1.0f / (float)(hits.objectCnt + hits.stageCnt));
 		vAdd(&this->nextPosition, &sum);
 		this->contactNormal = sum;
-		this->flags |= 0x200;
+		this->flags |= eMEMBERFLAG_ATWALL;
 	}
 }
 
 // Address: 0x000CA1C0
 // Status: matching
-// Stops the step at the first contact of the swept sphere, 1 off it, and keeps its normal (flag 0x200).
+// Stops the step at the first contact of the swept sphere, 1 off it, and keeps its normal.
 void CSquadEnemy::StopAtSweepContact(CollisionQuery * query, D3DVECTOR4 * sphere) {
 	SegmentHits hits;
 	void * hit;
@@ -388,7 +388,7 @@ void CSquadEnemy::StopAtSweepContact(CollisionQuery * query, D3DVECTOR4 * sphere
 			this->nextPosition.z = target.z;
 			this->contactNormal = *normal;
 		}
-		this->flags |= 0x200;
+		this->flags |= eMEMBERFLAG_ATWALL;
 	}
 }
 
@@ -404,7 +404,7 @@ static inline void FlatDiff(D3DVECTOR * out, const D3DVECTOR * a, const D3DVECTO
 // Walks toward its place in the formation (origin) and, near it, turns toward the player. Returns the
 // horizontal distance less the speed.
 float CSquadEnemy::WalkToPlace() {
-	this->flags &= ~0x40;
+	this->flags &= ~eMEMBERFLAG_INPLACE;
 	D3DVECTOR direction;
 	float * pace = &this->speed;   // the pointer keeps the reads below in the original's order
 	FlatDiff(&direction, &this->origin, &this->nextPosition);
@@ -436,10 +436,10 @@ float CSquadEnemy::WalkToPlace() {
 				FlatDiff(&direction, &g_missionPlayer->playerPosition, &this->nextPosition);
 			}
 		}
-	} else if (!(this->flags & 0x80)) {
+	} else if (!(this->flags & eMEMBERFLAG_INAIR)) {
 		this->arriveDistance = config->arriveDistance;
 		float target;
-		if (walker->owner->flags & 2) {
+		if (walker->owner->flags & eOBJECTFLAG_CHASES) {
 			target = walker->params->chaseSpeed;
 		} else {
 			target = walker->params->walkSpeed;
@@ -451,11 +451,11 @@ float CSquadEnemy::WalkToPlace() {
 		this->ApproachSpeed(target);
 	}
 	if (distance < this->walker->params->placeDistance) {
-		this->flags |= 0x40;
+		this->flags |= eMEMBERFLAG_INPLACE;
 	}
 	Angles angles;
 	if (this->turnTimer <= 0) {
-	if (this->flags & 0x200) {
+	if (this->flags & eMEMBERFLAG_ATWALL) {
 		g_missionGeometry->TurnTowards(&angles.x, &this->motion, 0x8000);
 		if (vDist(&this->position, &this->turnStart) > 2.0f) {
 			g_missionGeometry->TurnToSide(&this->contactNormal.x, &angles.x, 1);
@@ -505,7 +505,7 @@ void CSquadEnemy::PlaceFeet() {
 	D3DVECTOR middle;
 	SegmentHits hits;
 	D3DVECTOR feet[3];
-	this->flags |= 0x80;
+	this->flags |= eMEMBERFLAG_INAIR;
 	for (int i = 0; i < 3; i++) {
 		CollisionQuery * query = &this->queries[3 + i];
 		D3DVECTOR * source = &this->feet[i];
@@ -516,13 +516,13 @@ void CSquadEnemy::PlaceFeet() {
 			if (g_collisionManager.TraceSegment(&query->results, &from, &to, &hits, 0xFFFF, -1)) {
 				if (g_collisionManager.NearestContact(&hits, &hit) == 0) {
 					feet[i] = ((SegmentStageHit *)hit)->point;
-					this->flags &= ~0x10000000;
+					this->flags &= ~eMEMBERFLAG_ONOBJECT;
 				} else {
 					feet[i] = ((SegmentObjectHit *)hit)->point;
-					this->flags |= 0x10000000;
+					this->flags |= eMEMBERFLAG_ONOBJECT;
 				}
 				this->footFall[i] = 0.0f;
-				this->flags &= ~0x80;
+				this->flags &= ~eMEMBERFLAG_INAIR;
 				continue;
 			}
 		}
@@ -552,22 +552,22 @@ void CSquadEnemy::PlaceFeet() {
 // Address: 0x000CA920
 // Status: matching
 // Moves the object to its draw position: on the three vectors (PlaceFeet) while
-// bit 0x2000000 is set, otherwise on the ground found by query 0, falling when there
+// it dives or lies, otherwise on the ground found by query 0, falling when there
 // is none.
 void CSquadEnemy::MoveToNextPosition() {
 	this->lastPosition = this->position;
 	UINT flags = this->flags;
-	if (flags & 0x4000100) {
+	if (flags & (eMEMBERFLAG_CLINGS | eMEMBERFLAG_HIDDEN)) {
 		return;
 	}
-	flags &= ~0x200;
+	flags &= ~eMEMBERFLAG_ATWALL;
 	this->flags = flags;
-	if (flags & 0x2000000) {
+	if (flags & eMEMBERFLAG_DIVES) {
 		this->PlaceFeet();
 		this->position = this->nextPosition;
 		return;
 	}
-	if ((flags & 0x80) || this->speed != 0.0f || this->fall != 0.0f) {
+	if ((flags & eMEMBERFLAG_INAIR) || this->speed != 0.0f || this->fall != 0.0f) {
 		BOOL grounded = FALSE;
 		if (this->queries[0].results.stageResultCnt > 0 || this->queries[0].results.objectResultCnt > 0) {
 			void * hit;
@@ -577,17 +577,17 @@ void CSquadEnemy::MoveToNextPosition() {
 			from = this->position;
 			from.y = from.y + 3.0f;
 			to = this->nextPosition;
-			if (!(flags & 0x200000)) {
+			if (!(flags & eMEMBERFLAG_THROWN)) {
 				to.y = to.y - 1.0f;
 			}
 			if (g_collisionManager.TraceSegment(&this->queries[0].results, &from, &to, &hits, 0xFFFF, -1)) {
 				if (g_collisionManager.NearestContact(&hits, &hit) == 0) {
 					grounded = TRUE;
-					this->flags &= ~0x10000000;
+					this->flags &= ~eMEMBERFLAG_ONOBJECT;
 					this->nextPosition = ((SegmentStageHit *)hit)->point;
 				} else {
 					grounded = TRUE;
-					this->flags |= 0x10000000;
+					this->flags |= eMEMBERFLAG_ONOBJECT;
 					this->nextPosition = ((SegmentObjectHit *)hit)->point;
 				}
 			}
@@ -601,13 +601,13 @@ void CSquadEnemy::MoveToNextPosition() {
 		if (grounded) {
 			vDiff(&this->motion, &this->nextPosition, &this->position);
 			flags = this->flags;
-			if (!(flags & 0x200000)) {
+			if (!(flags & eMEMBERFLAG_THROWN)) {
 				this->fall = this->motion.y;
 			}
-			this->flags = flags & ~0x80;
+			this->flags = flags & ~eMEMBERFLAG_INAIR;
 		} else {
 			flags = this->flags;
-			if (!(flags & 0x200000) && this->fall > 0.0f) {
+			if (!(flags & eMEMBERFLAG_THROWN) && this->fall > 0.0f) {
 				this->fall = 0.0f;
 			}
 			this->fall = this->fall - this->walker->params->fallStep;
@@ -616,13 +616,13 @@ void CSquadEnemy::MoveToNextPosition() {
 				this->fall = limit;
 			}
 			this->angles.x = 0;
-			if (flags & 0x80) {
-				if (!(flags & 0x400000) && this->fallStartY - this->nextPosition.y > 30.0f) {
+			if (flags & eMEMBERFLAG_INAIR) {
+				if (!(flags & eMEMBERFLAG_FATALFALL) && this->fallStartY - this->nextPosition.y > 30.0f) {
 					this->state = STATE_START_FATAL_FALL;
-					this->flags = flags | 0x400000;
+					this->flags = flags | eMEMBERFLAG_FATALFALL;
 				}
 			} else {
-				this->flags = flags | 0x80;
+				this->flags = flags | eMEMBERFLAG_INAIR;
 				this->fallStartY = this->nextPosition.y;
 			}
 		}
@@ -635,7 +635,7 @@ void CSquadEnemy::MoveToNextPosition() {
 // Address: 0x000CAC10
 // Status: matching
 void CSquadEnemy::UpdateAnimation() {
-	if (this->flags & 0x100) {
+	if (this->flags & eMEMBERFLAG_HIDDEN) {
 		return;
 	}
 	int animationState = this->animation_state;
@@ -649,7 +649,7 @@ void CSquadEnemy::UpdateAnimation() {
 		this->usePose2 = 1;
 	}
 	(this->*this->animationStates[animationState])();
-	if (!(this->flags & 0x40000) || this->walker->owner->kind == 10) {
+	if (!(this->flags & eMEMBERFLAG_OUTOFVIEW) || this->walker->owner->kind == 10) {
 		Motion * pose;
 		if (this->usePose2 != 0) {
 			pose = this->pose2;

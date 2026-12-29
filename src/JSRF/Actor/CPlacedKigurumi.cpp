@@ -144,9 +144,9 @@ int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
 
 // Address: 0x000E2BF0
 // Status: matching
-// Slot 16: as the base class, with its own tag and collider; the tag stays inactive (flag 0x1000) until the armour is knocked off.
+// Slot 16: as the base class, with its own tag and collider; the tag stays inactive until the armour is knocked off.
 void CPlacedKigurumi::PlaceAtStart() {
-	if (this->owner->flags & 0x4000) {
+	if (this->owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_placedKigurumiTag, -1, -1, TRUE, 1.0f, 1, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 	}
@@ -173,7 +173,7 @@ void CPlacedKigurumi::PlaceAtStart() {
 	this->blink = 1.0f;
 	this->blinkCount = 0;
 	this->fadeLevel = 1.0f;
-	this->flags |= 0x1000;
+	this->flags |= eMEMBERFLAG_ARMOURED;
 	this->armour = 3;
 	this->collider = g_collisionManager.createColliderSphere(&g_placedKigurumiCollider);
 	this->colliderTemplate = &g_placedKigurumiCollider;
@@ -211,7 +211,7 @@ void CPlacedKigurumi::HandleContacts() {
 				} else {
 					this->BounceLeft();
 				}
-				this->flags = (this->flags & 0xFCFF7FFF) | 0xA00000;
+				this->flags = (this->flags & ~(eMEMBERFLAG_DIVES | eMEMBERFLAG_GETSUP | eMEMBERFLAG_LIES)) | eMEMBERFLAG_BOUNCED | eMEMBERFLAG_THROWN;
 				PushIdentityMatrix();
 				TranslateCoord(&this->position.x);
 				this->model->Animate(this->currentPose, 0.0f);
@@ -226,7 +226,7 @@ void CPlacedKigurumi::HandleContacts() {
 				SpawnKigurumiPiece(0, &side, &this->moveDirection, this->angles.y);
 				EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
 				this->model = (CLayeredModel *)file->models[3];
-				this->flags &= ~0x1000;
+				this->flags &= ~eMEMBERFLAG_ARMOURED;
 				this->armour = 0;
 				this->owner->RunCallback(eENEMYSOUND_HIT, &side);
 				this->owner->RunCallback(eENEMYSOUND_ARMOUROFF, &side);
@@ -237,7 +237,7 @@ void CPlacedKigurumi::HandleContacts() {
 		}
 		hit = hit->next;
 	}
-	this->flags &= ~0x800000;
+	this->flags &= ~eMEMBERFLAG_BOUNCED;
 }
 
 // Address: 0x000E2F60

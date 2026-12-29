@@ -27,27 +27,27 @@ void CSquadAttack::Start() {
 
 // Address: 0x000C3DC0
 // Status: matching
-// State 1: when the owner has flag 2, clears it if another object of its kind has it, else goes to state 2.
+// State 1: when the owner chases the player, stops it if another object of its kind does, else goes to state 2.
 void CSquadAttack::WaitForChase() {
 	CMissionObject * owner = this->owner;
 	UINT flags = owner->flags;
-	if (flags & 2) {
+	if (flags & eOBJECTFLAG_CHASES) {
 		MissionObjectNode * node = g_missionPlayer->lists[owner->kind];
 		CMissionMember * element = owner->firstMember;
 		while (node != NULL) {
 			CMissionObject * other = node->object;
-			if (other != owner && (other->flags & 2)) {
-				owner->flags = flags & ~2;
+			if (other != owner && (other->flags & eOBJECTFLAG_CHASES)) {
+				owner->flags = flags & ~eOBJECTFLAG_CHASES;
 				return;
 			}
 			node = node->next;
 		}
-		while (element != NULL && (element->flags & 0x40) == 0) {
+		while (element != NULL && (element->flags & eMEMBERFLAG_INPLACE) == 0) {
 			element = element->next;
 		}
 		this->state = STATE_SEND_NEXT_MEMBER;
 		if (element != NULL) {
-			if (owner->flags & 0x400) {
+			if (owner->flags & eOBJECTFLAG_SAMEWAY) {
 				this->counter = 1;
 			}
 		} else {
@@ -59,15 +59,15 @@ void CSquadAttack::WaitForChase() {
 
 // Address: 0x000C3E60
 // Status: matching
-// State 3: counts frames up to the time in the parameters, then marks the active nodes (0x80000000) and goes to state 4.
+// State 3: counts frames up to the time in the parameters, then calls back the members that attack and goes to state 4.
 void CSquadAttack::RecallMembers() {
 	CMissionObject * owner = this->owner;
 	CMissionMember * element = owner->firstMember;
-	if (owner->flags & 0x10) {
+	if (owner->flags & eOBJECTFLAG_LEAVES) {
 		if (element != NULL) {
 			do {
-				if (element->flags & 2) {
-					element->flags = (element->flags & ~2) | 0x80000000;
+				if (element->flags & eMEMBERFLAG_ATTACKS) {
+					element->flags = (element->flags & ~eMEMBERFLAG_ATTACKS) | eMEMBERFLAG_CALLEDBACK;
 				}
 				element = element->next;
 			} while (element != NULL);
@@ -76,13 +76,13 @@ void CSquadAttack::RecallMembers() {
 		return;
 	}
 	if (this->counter == 0.0f && element != NULL) {
-		while (element != NULL && (element->flags & 2) == 0) {
+		while (element != NULL && (element->flags & eMEMBERFLAG_ATTACKS) == 0) {
 			element = element->next;
 		}
 		if (element == NULL) {
 			this->state = STATE_START;
-			owner->flags &= ~2;
-			this->owner->flags &= ~8;
+			owner->flags &= ~eOBJECTFLAG_CHASES;
+			this->owner->flags &= ~eOBJECTFLAG_STAYS;
 		}
 	}
 	this->counter++;
@@ -90,10 +90,10 @@ void CSquadAttack::RecallMembers() {
 		element = this->owner->firstMember;
 		if (element != NULL) {
 			do {
-				if (element->flags & 2) {
-					element->flags = (element->flags & ~2) | 0x80000000;
+				if (element->flags & eMEMBERFLAG_ATTACKS) {
+					element->flags = (element->flags & ~eMEMBERFLAG_ATTACKS) | eMEMBERFLAG_CALLEDBACK;
 				}
-				element->flags &= ~4;
+				element->flags &= ~eMEMBERFLAG_TOUCHED;
 				element = element->next;
 			} while (element != NULL);
 		}
@@ -104,20 +104,20 @@ void CSquadAttack::RecallMembers() {
 
 // Address: 0x000C3F30
 // Status: matching
-// State 4: waits until no node is marked (0x80000000) or 600 frames have passed, then returns to state 0.
+// State 4: waits until all that were called back are in their places or 600 frames have passed, then returns to state 0.
 void CSquadAttack::WaitForReturn() {
 	int count = this->counter;
 	this->counter = count + 1;
 	if (count < 600) {
 		for (CMissionMember * element = this->owner->firstMember; element != NULL; element = element->next) {
-			if (element->flags & 0x80000000) {
+			if (element->flags & eMEMBERFLAG_CALLEDBACK) {
 				return;
 			}
 		}
 	}
 	this->state = STATE_START;
-	this->owner->flags &= ~2;
-	this->owner->flags &= ~8;
+	this->owner->flags &= ~eOBJECTFLAG_CHASES;
+	this->owner->flags &= ~eOBJECTFLAG_STAYS;
 	this->owner->flags &= ~4;
 }
 

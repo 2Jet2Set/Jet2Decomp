@@ -98,7 +98,7 @@ CPlacedEnemy::CPlacedEnemy(CMissionObject * lpParent, eACTID ActID, eACTFLAG Fla
 	this->turnPoseTime = 0;
 	this->blendFromFrame = 0.0f;
 	this->state = STATE_PLACE_AT_START;
-	this->flags = 0x101;
+	this->flags = eMEMBERFLAG_HIDDEN | eMEMBERFLAG_WAITS;
 	this->sphere = this->model->wholeMesh->sphere;
 	this->currentPose = NewAnimation(this->animations[0], 1);
 	this->secondPose = NewAnimation(this->animations[0], 1);
@@ -163,8 +163,8 @@ void CPlacedEnemy::Exec0Default() {
 	RotateY(this->angles.y + 0x8000);
 	this->model->Animate(this->currentPose, 0.0f);
 	this->SetupCollision();
-	if (this->tag != -1 && !(this->flags & 0x1001)) {
-		if ((this->flags & 0x8000) && this->distance < 100.0f) {
+	if (this->tag != -1 && !(this->flags & (eMEMBERFLAG_ARMOURED | eMEMBERFLAG_WAITS))) {
+		if ((this->flags & eMEMBERFLAG_LIES) && this->distance < 100.0f) {
 			g_lpTagManager.SetTagActive(this->tag, TRUE);
 			g_missionGeometry->RefreshTagPosition(this->tag);
 			PopMatrix();
@@ -180,10 +180,10 @@ void CPlacedEnemy::Exec0Default() {
 void CPlacedEnemy::Exec1Default() {
 	this->MoveAlongGround();
 	this->position = this->target;
-	if (!(this->flags & 0x2000)) {
+	if (!(this->flags & eMEMBERFLAG_BEATEN)) {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
-			this->flags &= 0xFEDF7FFF;
-			this->flags |= 0x2000;
+			this->flags &= ~(eMEMBERFLAG_GETSUP | eMEMBERFLAG_THROWN | eMEMBERFLAG_LIES);
+			this->flags |= eMEMBERFLAG_BEATEN;
 			this->state = STATE_TAGGED;
 			this->animState = ANIMATION_TAGGED;
 			this->RemoveFromOwner();
@@ -210,7 +210,7 @@ void CPlacedEnemy::Exec1Default() {
 // Status: matching
 // Draw of the passes 7 (the sort key) and 8 (the model), as in
 // CSquadEnemy::DrawListDefault. The call on the model is written in both
-// branches of the 0x1000 test, with the model in a local.
+// branches of the test for the armour, with the model in a local.
 void CPlacedEnemy::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
@@ -224,7 +224,7 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 			this->releasePoint = 0;
 		}
 		g_missionGeometry->UpdatePointSprite(this->point);
-		if (this->flags & 0x100) {
+		if (this->flags & eMEMBERFLAG_HIDDEN) {
 			this->visibility = eVISIBILITY_HIDDEN;
 			return;
 		}
@@ -233,11 +233,11 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
 			this->config->nearLimit, this->config->fadeDistance, this->config->hideDistance);
 		if (this->visibility == eVISIBILITY_HIDDEN) {
-			this->flags |= 0x40000;
+			this->flags |= eMEMBERFLAG_OUTOFVIEW;
 			PopMatrix();
 			return;
 		}
-		this->flags &= ~0x40000;
+		this->flags &= ~eMEMBERFLAG_OUTOFVIEW;
 		if (this->visibility == eVISIBILITY_NEAR) {
 			this->model->flags &= ~0x10;
 			this->model->flags |= 0x10;
@@ -250,11 +250,11 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 		this->model->alphaOverride = this->blink * this->model->alphaOverride;
 		this->model->stage1VOffset = this->light;
 		CLayeredModel * model = this->model;
-		if (!(this->flags & 0x1000)) {
+		if (!(this->flags & eMEMBERFLAG_ARMOURED)) {
 			model->layerAlpha[0] = this->tagFraction;
 			model->layerV[0] = this->tagOffset;
 			model->Draw(this->currentPose, 0.0f);
-			if (this->flags & 0x8000) {
+			if (this->flags & eMEMBERFLAG_LIES) {
 				g_missionGeometry->DrawTagMarker(this->tag);
 			}
 		} else {
@@ -303,7 +303,7 @@ void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
 		this->model->stage1VOffset = this->light;
 		AdvanceMotionFrame(this->animations[15], &this->frame, 0.5f, FALSE);
 		CLayeredModel * model = this->model;
-		if (!(this->flags & 0x1000)) {
+		if (!(this->flags & eMEMBERFLAG_ARMOURED)) {
 			model->layerAlpha[0] = this->tagFraction;
 			model->layerV[0] = this->tagOffset;
 			model->Draw(this->animations[15], this->frame);
@@ -330,7 +330,7 @@ inline void CPlacedEnemy::DrawListUncoveredPause(unsigned phase) {
 // Slot 16: puts the object at the place it starts and registers its tag and
 // its collider.
 void CPlacedEnemy::PlaceAtStart() {
-	if (this->owner->flags & 0x4000) {
+	if (this->owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_placedEnemyTagData, -1, -1, TRUE, 0.5f, 1, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 	}
@@ -371,9 +371,9 @@ void CPlacedEnemy::PlaceAtStart() {
 // Status: matching
 // Slot 17: shows the object once its place is out of view, then stands.
 void CPlacedEnemy::WaitUntilOutOfView() {
-	if (this->flags & 0x100) {
+	if (this->flags & eMEMBERFLAG_HIDDEN) {
 		if (!g_missionGeometry->IsSphereInView(&this->sphere, this->config->hideDistance)) {
-			this->flags &= ~0x101;
+			this->flags &= ~(eMEMBERFLAG_HIDDEN | eMEMBERFLAG_WAITS);
 			if (this->point != -1) {
 				g_pointRegistry.SetPointEnabled(this->point, TRUE);
 			}
@@ -475,7 +475,7 @@ void CPlacedEnemy::LieForward() {
 	if (this->counter > this->config->hitFrames) {
 		this->state = STATE_GET_UP_FORWARD;
 		this->animState = ANIMATION_GET_UP_FORWARD;
-		this->flags |= 0x1000000;
+		this->flags |= eMEMBERFLAG_GETSUP;
 		this->counter = 0;
 	}
 }
@@ -486,7 +486,7 @@ void CPlacedEnemy::LieForward() {
 void CPlacedEnemy::GetUpForward() {
 	this->target.y = this->fall + this->target.y;
 	if (this->animState != ANIMATION_GET_UP_FORWARD) {
-		this->flags &= 0xFEDF7FFF;
+		this->flags &= ~(eMEMBERFLAG_GETSUP | eMEMBERFLAG_THROWN | eMEMBERFLAG_LIES);
 		this->state = STATE_STAND;
 		this->animState = ANIMATION_STAND;
 	}
@@ -501,7 +501,7 @@ void CPlacedEnemy::LieBackward() {
 	if (this->counter > this->config->hitFrames) {
 		this->state = STATE_GET_UP_BACKWARD;
 		this->animState = ANIMATION_GET_UP_BACKWARD;
-		this->flags |= 0x1000000;
+		this->flags |= eMEMBERFLAG_GETSUP;
 		this->counter = 0;
 	}
 }
@@ -512,7 +512,7 @@ void CPlacedEnemy::LieBackward() {
 void CPlacedEnemy::GetUpBackward() {
 	this->target.y = this->fall + this->target.y;
 	if (this->animState != ANIMATION_GET_UP_BACKWARD) {
-		this->flags &= 0xFEDF7FFF;
+		this->flags &= ~(eMEMBERFLAG_GETSUP | eMEMBERFLAG_THROWN | eMEMBERFLAG_LIES);
 		this->state = STATE_STAND;
 		this->animState = ANIMATION_STAND;
 	}
@@ -523,8 +523,8 @@ void CPlacedEnemy::GetUpBackward() {
 // Status: matching
 void CPlacedEnemy::FlyRight() {
 	moveAhead(this);
-	if (this->animPhase == eANIMATIONPHASE_OVER && !(this->flags & 0x80)) {
-		this->flags |= 0x8000;
+	if (this->animPhase == eANIMATIONPHASE_OVER && !(this->flags & eMEMBERFLAG_INAIR)) {
+		this->flags |= eMEMBERFLAG_LIES;
 		this->state = STATE_LAND_RIGHT;
 		this->animState = ANIMATION_LAND_RIGHT;
 		this->speed = 0.0f;
@@ -549,8 +549,8 @@ void CPlacedEnemy::LandRight() {
 // Status: matching
 void CPlacedEnemy::FlyLeft() {
 	moveAhead(this);
-	if (this->animPhase == eANIMATIONPHASE_OVER && !(this->flags & 0x80)) {
-		this->flags |= 0x8000;
+	if (this->animPhase == eANIMATIONPHASE_OVER && !(this->flags & eMEMBERFLAG_INAIR)) {
+		this->flags |= eMEMBERFLAG_LIES;
 		this->state = STATE_LAND_LEFT;
 		this->animState = ANIMATION_LAND_LEFT;
 		this->speed = 0.0f;
@@ -597,8 +597,8 @@ void CPlacedEnemy::StartFatalFall() {
 // Slot 33
 void CPlacedEnemy::FatalFall() {
 	this->AdvanceTarget();
-	if (!(this->flags & 0x80) || this->fallStartY - this->position.y > 200.0f) {
-		this->flags |= 0x2000;
+	if (!(this->flags & eMEMBERFLAG_INAIR) || this->fallStartY - this->position.y > 200.0f) {
+		this->flags |= eMEMBERFLAG_BEATEN;
 		this->state = STATE_VANISH;
 		this->animPhase = eANIMATIONPHASE_OVER;
 		this->RemoveFromOwner();
@@ -629,7 +629,7 @@ void CPlacedEnemy::Vanish() {
 		if (this->blinkCount >= 0x2D) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
-			this->flags |= 0x20;
+			this->flags |= eMEMBERFLAG_OVER;
 			g_missionGeometry->ShowDefeatedCount();
 		}
 	}
@@ -637,7 +637,7 @@ void CPlacedEnemy::Vanish() {
 
 // Address: 0x000F6770
 // Status: matching
-// Slot 35, which the states tail-call: is thrown to a side by the first contact with the player when the player is fast enough, with the hit effect and sound; otherwise it clears the bit 0x800000 of the flags.
+// Slot 35, which the states tail-call: is thrown to a side by the first contact with the player when the player is fast enough, with the hit effect and sound; otherwise it has not bounced in this frame.
 void CPlacedEnemy::HandleContacts() {
 	for (ColliderResult * hit = this->sphereQuery.results; hit != NULL; hit = hit->next) {
 		if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
@@ -654,7 +654,7 @@ void CPlacedEnemy::HandleContacts() {
 					} else {
 						this->BounceLeft();
 					}
-					this->flags = (this->flags & 0xFCFF7FFF) | 0xA00000;
+					this->flags = (this->flags & ~(eMEMBERFLAG_DIVES | eMEMBERFLAG_GETSUP | eMEMBERFLAG_LIES)) | eMEMBERFLAG_BOUNCED | eMEMBERFLAG_THROWN;
 					PushIdentityMatrix();
 					TranslateCoord(&this->position.x);
 					this->model->Animate(this->currentPose, 0.0f);
@@ -673,7 +673,7 @@ void CPlacedEnemy::HandleContacts() {
 			break;
 		}
 	}
-	this->flags &= 0xFF7FFFFF;
+	this->flags &= ~eMEMBERFLAG_BOUNCED;
 }
 
 // Address: 0x000F56F0
@@ -752,10 +752,10 @@ static inline void moveAhead(CPlacedEnemy * enemy) {
 
 // Address: 0x000F5930
 // Status: matching
-// Moves the end point by the step of the move (flag 0x200000: by the other
+// Moves the end point by the step of the move (once thrown: by the other
 // vector) and the fall.
 void CPlacedEnemy::AdvanceTarget() {
-	if (this->flags & 0x200000) {
+	if (this->flags & eMEMBERFLAG_THROWN) {
 		moveAhead(this);
 		return;
 	}
@@ -769,11 +769,11 @@ void CPlacedEnemy::AdvanceTarget() {
 // Moves the object along the ground: looks for stage geometry from the
 // position to the end point and falls when there is none.
 void CPlacedEnemy::MoveAlongGround() {
-	if (this->flags & 0x2000100) {
+	if (this->flags & (eMEMBERFLAG_DIVES | eMEMBERFLAG_HIDDEN)) {
 		return;
 	}
-	this->flags &= ~0x200;
-	if (!(this->flags & 0x80) && this->speed == 0.0f && this->fall == 0.0f) {
+	this->flags &= ~eMEMBERFLAG_ATWALL;
+	if (!(this->flags & eMEMBERFLAG_INAIR) && this->speed == 0.0f && this->fall == 0.0f) {
 		return;
 	}
 	SegmentHits out;
@@ -784,7 +784,7 @@ void CPlacedEnemy::MoveAlongGround() {
 		from = this->position;
 		from.y += 3.0f;
 		to = this->target;
-		if (!(this->flags & 0x200000)) {
+		if (!(this->flags & eMEMBERFLAG_THROWN)) {
 			to.y -= 1.0f;
 		}
 		if (g_collisionManager.TraceSegment(&this->query.results, &from, &to, &out, 0xFFFF, -1)) {
@@ -796,14 +796,14 @@ void CPlacedEnemy::MoveAlongGround() {
 				this->target = ((SegmentObjectHit *)hit)->point;
 			}
 			vDiff(&this->step, &this->target, &this->position);
-			if (!(this->flags & 0x200000)) {
+			if (!(this->flags & eMEMBERFLAG_THROWN)) {
 				this->fall = this->step.y;
 			}
-			this->flags &= ~0x80;
+			this->flags &= ~eMEMBERFLAG_INAIR;
 			return;
 		}
 	}
-	if (!(this->flags & 0x200000) && this->fall > 0.0f) {
+	if (!(this->flags & eMEMBERFLAG_THROWN) && this->fall > 0.0f) {
 		this->fall = 0.0f;
 	}
 	this->fall = this->fall - this->config->fallAccel;
@@ -812,13 +812,13 @@ void CPlacedEnemy::MoveAlongGround() {
 		this->fall = limit;
 	}
 	this->angles.x = 0;
-	if (this->flags & 0x80) {
-		if (!(this->flags & 0x400000) && 30.0f < this->fallStartY - this->target.y) {
+	if (this->flags & eMEMBERFLAG_INAIR) {
+		if (!(this->flags & eMEMBERFLAG_FATALFALL) && 30.0f < this->fallStartY - this->target.y) {
 			this->state = STATE_START_FATAL_FALL;
-			this->flags |= 0x400000;
+			this->flags |= eMEMBERFLAG_FATALFALL;
 		}
 	} else {
-		this->flags |= 0x80;
+		this->flags |= eMEMBERFLAG_INAIR;
 		this->fallStartY = this->target.y;
 	}
 }
@@ -828,13 +828,13 @@ void CPlacedEnemy::MoveAlongGround() {
 // Sets up the collider of the object (when the player is near) and the query
 // of the ground under the move.
 void CPlacedEnemy::SetupCollision() {
-	if (this->flags & 0x2000100) {
+	if (this->flags & (eMEMBERFLAG_DIVES | eMEMBERFLAG_HIDDEN)) {
 		this->query.results.objectResultCnt = 0;
 		this->query.results.stageResultCnt = 0;
 		this->sphereQuery.results = NULL;
 		return;
 	}
-	if (this->distance < 80.0f && ((this->flags & 0x1000000) || !(this->flags & 0x200000))) {
+	if (this->distance < 80.0f && ((this->flags & eMEMBERFLAG_GETSUP) || !(this->flags & eMEMBERFLAG_THROWN))) {
 		g_collisionManager.TransformSphereCollider(this->collider, this->colliderTemplate);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 	} else {
@@ -843,7 +843,7 @@ void CPlacedEnemy::SetupCollision() {
 		}
 		this->sphereQuery.results = NULL;
 	}
-	if (!(this->flags & 0x80) && this->speed == 0.0f && this->fall == 0.0f) {
+	if (!(this->flags & eMEMBERFLAG_INAIR) && this->speed == 0.0f && this->fall == 0.0f) {
 		this->query.results.objectResultCnt = 0;
 		this->query.results.stageResultCnt = 0;
 		return;

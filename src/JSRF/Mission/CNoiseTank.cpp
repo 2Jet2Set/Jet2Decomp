@@ -25,7 +25,7 @@ CNoiseTank::CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, NoiseT
 	: CActBase(lpParent, ActID, Flags) {
 	this->position = record->position;
 	this->angles = record->angles;
-	this->flags = 0x100;
+	this->flags = eMEMBERFLAG_HIDDEN;
 	this->state = STATE_WAIT_UNTIL_OUT_OF_VIEW;
 	this->index = index;
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_NOISETANK, 0, 0);
@@ -141,7 +141,7 @@ void CNoiseTank::DrawMember() {
 // State 0: waits until the tank is out of view, then shows it and its map point.
 void CNoiseTank::WaitUntilOutOfView() {
 	if (!g_missionGeometry->IsSphereInView(&this->sphere, 500.0f)) {
-		this->flags &= ~0x100;
+		this->flags &= ~eMEMBERFLAG_HIDDEN;
 		if (this->pointId != -1) {
 			g_pointRegistry.SetPointEnabled(this->pointId, TRUE);
 		}
@@ -188,7 +188,7 @@ void CNoiseTank::DeleteMember() {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}
-	this->flags |= 0x20;
+	this->flags |= eMEMBERFLAG_OVER;
 }
 
 // Address: 0x000E7A00

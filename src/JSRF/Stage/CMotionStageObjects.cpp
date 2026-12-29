@@ -576,7 +576,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 		}
 		if (this->objects[index].data.collisionKey != -1) {
 			if (!((this->objects[index].data.flags & RECORD_STOOD_ON) && this->objects[index].collisionObject->riderCnt > 0)) {
-				this->objects[index].stateFlags &= ~0x40000000;
+				this->objects[index].stateFlags &= ~FLAG_TOUCHED;
 				this->objects[index].state = STATE_PLAY_BACK;
 			}
 			PushIdentityMatrix();
@@ -728,7 +728,7 @@ void CMotionStageObjects::StartOnTouch(UINT index) {
 				return;
 			}
 		}
-		this->objects[index].stateFlags &= ~0x40000000;
+		this->objects[index].stateFlags &= ~FLAG_TOUCHED;
 		break;
 	case STATE_WAIT_AT_END:
 		if (this->objects[index].data.flags & RECORD_BOX) {
@@ -741,7 +741,7 @@ void CMotionStageObjects::StartOnTouch(UINT index) {
 				return;
 			}
 		}
-		this->objects[index].stateFlags &= ~0x40000000;
+		this->objects[index].stateFlags &= ~FLAG_TOUCHED;
 		this->objects[index].state = STATE_PLAY_BACK;
 		break;
 	}

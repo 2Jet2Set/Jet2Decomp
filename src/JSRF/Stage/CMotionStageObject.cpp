@@ -166,7 +166,7 @@ void CMotionStageObject::Exec0Default() {
 					this->blendAmount = this->blendAmount + 0.02f;
 					if (this->blendAmount >= 1.0f) {
 						this->motion = this->motions[0];
-						this->flags &= ~0x20000000;
+						this->flags &= ~FLAG_BLENDS;
 					}
 				}
 			}
@@ -225,12 +225,12 @@ void CMotionStageObject::Exec0Default() {
 				if (this->blendAmount >= 1.0f) {
 					this->motion = this->motions[1];
 					this->state = STATE_FALL;
-					this->flags &= ~0x20000000;
+					this->flags &= ~FLAG_BLENDS;
 				}
 			} else {
 				this->motion = this->motions[1];
 				this->state = STATE_FALL;
-				this->flags &= ~0x20000000;
+				this->flags &= ~FLAG_BLENDS;
 			}
 		}
 		this->collider.parts->sphere.x = this->previous.x;
@@ -336,7 +336,7 @@ void CMotionStageObject::Exec1Default() {
 				this->state = STATE_RISE;
 				this->velocity.z = rotated.z * side * hit.strength * this->data.hitSpeed;
 				if (this->flags & FLAG_BLENDS) {
-					this->flags &= ~0x20000000;
+					this->flags &= ~FLAG_BLENDS;
 					this->motion = this->motions[0];
 				}
 				if (this->data.soundCue != -1) {

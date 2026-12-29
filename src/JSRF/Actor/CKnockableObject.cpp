@@ -155,14 +155,14 @@ void CKnockableObject::Exec0Default() {
 					this->blendAmount = this->blendAmount + 0.02f;
 					if (this->blendAmount >= 1.0f) {
 						this->motion = this->motionFile;
-						this->flags &= ~0x20000000;
+						this->flags &= ~FLAG_BLENDS;
 					}
 				}
 			}
 			g_collisionManager.SphereColliderBounds(&this->collider);
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 			if (this->flags & FLAG_DROPS) {
-				this->flags &= ~0x10000000;
+				this->flags &= ~FLAG_DROPS;
 				g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->radius);
 				g_collisionManager.addQuery(&this->query, -1);
 				this->collider.parts->sphere.x = this->previous.x;
@@ -320,7 +320,7 @@ void CKnockableObject::Exec1Default() {
 				this->velocity.z = vz * hit.strength;
 				this->state = STATE_RISE;
 				if (this->flags & FLAG_BLENDS) {
-					this->flags &= ~0x20000000;
+					this->flags &= ~FLAG_BLENDS;
 					this->motion = this->motionFile;
 				}
 				if (this->data.effect != -1) {

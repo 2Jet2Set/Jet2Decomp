@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CDirectionArrow.hpp
-CDirectionArrow, an arrow in the upper middle of the screen that points from the player to an exit (mode 0) or
-to the current flag (mode 1), with a caption (CCaption).
+CDirectionArrow, an arrow in the upper middle of the screen that points from the player to an exit or to
+the current flag, with a caption (CCaption).
 */
 
 #ifndef CDIRECTIONARROW_HPP
@@ -15,12 +15,28 @@ float __fastcall vNorm(D3DVECTOR * v);
 int  __cdecl ATan(float x, float y);
 
 struct CDirectionArrow : CActBase {
+	enum {
+		STATE_SET_UP,
+		STATE_FADE_IN,
+		STATE_SHOWN,
+		STATE_FADE_OUT,
+		STATE_GIVE_WAY,        // to the name of an exit
+		STATE_AWAY,
+		STATE_COME_BACK,
+		STATE_WAIT_FOR_CAPTION
+	};
+
+	enum {
+		MODE_EXIT, // points at the given target
+		MODE_FLAG  // at the current flag, up and down too
+	};
+
 	UINT              unused_0x44;    // 0
 	D3DVECTOR         origin;         // 0x48, g_spriteOrigins[1][0]
 	eACTID            ownerId;        // 0x54, constructor argument 4: the window of the player (CMissionWindow)
-	int               mode;           // 0x58, constructor argument 5: 0 points at the given target, 1 at the current flag, up and down too
-	UINT              captionKind;    // 0x5C, constructor argument 6: the kind of the CCaption (mode 0)
-	D3DVECTOR         target;         // 0x60, constructor argument 7, or CurrentFlagPosition in mode 1
+	int               mode;           // 0x58, constructor argument 5
+	UINT              captionKind;    // 0x5C, constructor argument 6: the kind of the CCaption of an exit
+	D3DVECTOR         target;         // 0x60, constructor argument 7, or CurrentFlagPosition for a flag
 	D3DVECTOR         targetCopy;     // 0x6C
 	int               angleX;         // 0x78
 	int               angleY;         // 0x7C

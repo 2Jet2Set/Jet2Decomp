@@ -71,7 +71,7 @@ void CMissionObjectManager::SetGraph(BoxGraph * graph) {
 void CMissionObjectManager::ForcePlayerInRegion(eACTID ActID) {
 	CMissionObject * object = (CMissionObject *)g_lpActMan->GetAction(ActID);
 	if (object != NULL) {
-		object->flags |= 0x800;
+		object->flags |= eOBJECTFLAG_WAKES;
 	}
 }
 
@@ -79,7 +79,7 @@ void CMissionObjectManager::ForcePlayerInRegion(eACTID ActID) {
 // Status: matching
 BOOL CMissionObjectManager::IsBeaten(eACTID ActID) {
 	CMissionObject * object = (CMissionObject *)g_lpActMan->GetAction(ActID);
-	if (object != NULL && (object->flags & 0x2000) == 0) {
+	if (object != NULL && (object->flags & eOBJECTFLAG_BEATEN) == 0) {
 		return 0;
 	}
 	return 1;
@@ -89,7 +89,7 @@ BOOL CMissionObjectManager::IsBeaten(eACTID ActID) {
 // Status: matching
 BOOL CMissionObjectManager::IsDefeated(eACTID ActID) {
 	CMissionObject * object = (CMissionObject *)g_lpActMan->GetAction(ActID);
-	if (object != NULL && (object->flags & 0x20) == 0) {
+	if (object != NULL && (object->flags & eOBJECTFLAG_OVER) == 0) {
 		return 0;
 	}
 	return 1;
@@ -100,7 +100,7 @@ BOOL CMissionObjectManager::IsDefeated(eACTID ActID) {
 void CMissionObjectManager::SendAway(eACTID ActID) {
 	CMissionObject * object = (CMissionObject *)g_lpActMan->GetAction(ActID);
 	if (object != NULL) {
-		object->flags |= 0x10;
+		object->flags |= eOBJECTFLAG_LEAVES;
 	}
 }
 
@@ -121,7 +121,7 @@ void CMissionObjectManager::AddDefeated(int amount) {
 // Status: matching
 BOOL CMissionObjectManager::IsPainted(eACTID ActID) {
 	CMissionObject * object = (CMissionObject *)g_lpActMan->GetAction(ActID);
-	if (object != NULL && (object->flags & 0x10000) != 0) {
+	if (object != NULL && (object->flags & eOBJECTFLAG_PAINTED) != 0) {
 		return 1;
 	}
 	return 0;
@@ -129,11 +129,11 @@ BOOL CMissionObjectManager::IsPainted(eACTID ActID) {
 
 // Address: 0x000C06D0
 // Status: matching
-// Whether the action has the flag 0x10000 (TRUE when there is no such action).
+// TRUE when there is no such action.
 BOOL CMissionObjectManager::IsPaintedOrGone(eACTID ActID) {
 	CMissionObject * object = (CMissionObject *)g_lpActMan->GetAction(ActID);
 	if (object != NULL) {
-		if ((object->flags & 0x10000) != 0) {
+		if ((object->flags & eOBJECTFLAG_PAINTED) != 0) {
 			return TRUE;
 		}
 		return FALSE;
@@ -179,7 +179,7 @@ void CMissionObjectManager::SetupRoute(CMissionObject * object, MissionRecord * 
 		object->memberCount = 5;
 	} else if ((int)count <= 0) {
 		object->memberCount = 0;
-		object->flags |= 0x20;
+		object->flags |= eOBJECTFLAG_OVER;
 	}
 	RouteStep * value = object->MakeStepRing(100);
 	object->route = value;
@@ -238,7 +238,7 @@ void CMissionObjectManager::SetCountFromRecord(CMissionObject * object, MissionR
 	object->memberCount = record->count;
 	if (object->memberCount <= 0) {
 		object->memberCount = 0;
-		object->flags |= 0x2020;
+		object->flags |= eOBJECTFLAG_BEATEN | eOBJECTFLAG_OVER;
 	}
 }
 
@@ -284,13 +284,13 @@ int CMissionObjectManager::SpawnMissionObject(CActBase * lpParent, MissionRecord
 	}
 	object->chainPrev = 0;
 	object->chainNext = 0;
-	object->flags = 0x101;
+	object->flags = eOBJECTFLAG_HIDDEN | eOBJECTFLAG_WAITS;
 	object->kind = record->kind;
 	object->regionKind = record->regionKind;
 	object->region = record->region;
 	object->targetNode = -1;
 	if (taggable != 0) {
-		object->flags = 0x4101;
+		object->flags = eOBJECTFLAG_TAGGABLE | eOBJECTFLAG_HIDDEN | eOBJECTFLAG_WAITS;
 	}
 	switch (record->kind) {
 	case eENEMY_PATCAR:
@@ -360,7 +360,7 @@ int CMissionObjectManager::SpawnMissionObject(CActBase * lpParent, MissionRecord
 // Status: matching
 void CMissionObjectManager::SetEmpty(CMissionObject * object, MissionRecord * record) {
 	object->memberCount = 0;
-	object->flags |= 0x2020;
+	object->flags |= eOBJECTFLAG_BEATEN | eOBJECTFLAG_OVER;
 }
 
 // Address: 0x000C0A90

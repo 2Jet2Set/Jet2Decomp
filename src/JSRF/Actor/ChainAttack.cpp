@@ -21,32 +21,32 @@ CSquadAttack::CSquadAttack() {
 
 // Address: 0x000C40A0
 // Status: matching
-// Sends the next member that is ready (0x40) at the player, every params->frames frames. When all have been
+// Sends the next member that is in its place at the player, every params->frames frames. When all have been
 // sent, or the player is too far away, the squad ends its turn (state 3) and the next object of the chain
 // takes the lead.
 void CSquadAttack::SendNextMember() {
 	CMissionObject * owner = this->owner;
 	UINT flags = owner->flags;
-	if (flags & 0x10) {
+	if (flags & eOBJECTFLAG_LEAVES) {
 		this->state = STATE_RECALL_MEMBERS;
-		owner->flags |= 8;
+		owner->flags |= eOBJECTFLAG_STAYS;
 		return;
 	}
 	MissionStateParams * params = this->params;
-	if (owner->playerDistance > params->maxDistance || g_missionPlayer->playerBox < 0 || (flags & 0x2000)) {
+	if (owner->playerDistance > params->maxDistance || g_missionPlayer->playerBox < 0 || (flags & eOBJECTFLAG_BEATEN)) {
 		this->current = NULL;
 		this->counter = 0;
 	} else {
 		this->counter--;
 		if (this->counter <= 0) {
-			if (owner->flags & 0x400) {
+			if (owner->flags & eOBJECTFLAG_SAMEWAY) {
 				this->counter = 1;
 			} else {
 				this->counter = params->frames;
 			}
 			for (; this->current != NULL; this->current = this->current->next) {
-				if (this->current->flags & 0x40) {
-					this->current->flags |= 2;
+				if (this->current->flags & eMEMBERFLAG_INPLACE) {
+					this->current->flags |= eMEMBERFLAG_ATTACKS;
 					this->PredictPlayerPosition(&this->current->aimPoint);
 					this->current = this->current->next;
 					break;
@@ -57,7 +57,7 @@ void CSquadAttack::SendNextMember() {
 	if (this->current != NULL) {
 		return;
 	}
-	this->owner->flags |= 8;
+	this->owner->flags |= eOBJECTFLAG_STAYS;
 	this->state = STATE_RECALL_MEMBERS;
 	this->owner->speed = 0;
 	this->counter = 0;
@@ -90,20 +90,20 @@ void CChainAttack::WaitForChase() {
 		CMissionObject * owner = this->owner;
 		if (owner->chainPrev == 0) {
 			UINT flags = owner->flags;
-			if (flags & 2) {
+			if (flags & eOBJECTFLAG_CHASES) {
 				MissionObjectNode * node = g_missionPlayer->lists[owner->kind];
 				CMissionMember * element = owner->firstMember;
 				while (node != NULL) {
 					CMissionObject * other = node->object;
-					if (other != owner && (other->flags & 2)) {
-						owner->flags = flags & ~2;
+					if (other != owner && (other->flags & eOBJECTFLAG_CHASES)) {
+						owner->flags = flags & ~eOBJECTFLAG_CHASES;
 						return;
 					}
 					node = node->next;
 				}
 				while (element != NULL) {
-					if (element->flags & 2) {
-						owner->flags = flags & ~2;
+					if (element->flags & eMEMBERFLAG_ATTACKS) {
+						owner->flags = flags & ~eOBJECTFLAG_CHASES;
 						this->counter = this->params->stepFrames >> 1;
 						return;
 					}
@@ -111,7 +111,7 @@ void CChainAttack::WaitForChase() {
 				}
 			}
 		}
-		if (owner->flags & 2) {
+		if (owner->flags & eOBJECTFLAG_CHASES) {
 			this->state = STATE_START_SHOTS;
 		}
 	}
@@ -122,7 +122,7 @@ void CChainAttack::WaitForChase() {
 void CChainAttack::StartShots() {
 	if (this->owner->chainPrev == 0) {
 		this->owner->attacksLeft = this->params->attackCount;
-		this->owner->flags |= 8;
+		this->owner->flags |= eOBJECTFLAG_STAYS;
 		this->current = this->owner->firstMember;
 	}
 	this->turnCounter = 0;
@@ -137,26 +137,26 @@ void CChainAttack::StartShots() {
 void CChainAttack::PassTurn() {
 	CMissionObject * owner = this->owner;
 	UINT flags = owner->flags;
-	if ((flags & 0x10) || (flags & 2) == 0) {
+	if ((flags & eOBJECTFLAG_LEAVES) || (flags & eOBJECTFLAG_CHASES) == 0) {
 		this->state = STATE_START_AT_FIRST_MEMBER;
-		owner->flags &= ~2;
+		owner->flags &= ~eOBJECTFLAG_CHASES;
 		return;
 	}
 	if (owner->chainPrev == 0) {
 		if (this->counter >= this->params->stepFrames) {
 			this->counter = 0;
-			owner->flags |= 0x80000000;
+			owner->flags |= eOBJECTFLAG_ITSTURN;
 			this->owner->attacksLeft = this->params->attackCount;
 		}
 		owner = this->owner;
 		flags = owner->flags;
-		if ((flags & 0x80000000) == 0) {
+		if ((flags & eOBJECTFLAG_ITSTURN) == 0) {
 			for (CMissionObject * chain = owner->chainNext; chain != NULL; chain = chain->chainNext) {
-				if (chain->flags & 0x80000000) {
+				if (chain->flags & eOBJECTFLAG_ITSTURN) {
 					return;
 				}
 			}
-			if ((g_missionPlayer->playerBox >= 0 || owner->kind == 8) && (flags & 0x2000) == 0) {
+			if ((g_missionPlayer->playerBox >= 0 || owner->kind == 8) && (flags & eOBJECTFLAG_BEATEN) == 0) {
 				float dx = owner->position.x - g_missionPlayer->playerPosition.x;
 				float dz = owner->position.z - g_missionPlayer->playerPosition.z;
 				float radius = this->params->radius;
@@ -165,12 +165,12 @@ void CChainAttack::PassTurn() {
 				}
 			}
 			for (CMissionObject * chain = this->owner; chain != NULL; chain = chain->chainNext) {
-				chain->flags &= ~2;
+				chain->flags &= ~eOBJECTFLAG_CHASES;
 			}
 			return;
 		}
 	}
-	if ((flags & 0x80000000) == 0) {
+	if ((flags & eOBJECTFLAG_ITSTURN) == 0) {
 		this->current = owner->firstMember;
 		if (owner->chainPrev == 0) {
 			owner->attacksLeft = this->params->attackCount;
@@ -182,21 +182,21 @@ void CChainAttack::PassTurn() {
 		this->turnCounter++;
 		if (this->turnCounter >= this->params->turnFrames) {
 			this->turnCounter = 0;
-			if (this->current->flags & 0x40) {
-				this->current->flags |= 0x80000002;
+			if (this->current->flags & eMEMBERFLAG_INPLACE) {
+				this->current->flags |= eMEMBERFLAG_CALLEDBACK | eMEMBERFLAG_ATTACKS;
 				this->owner->attacksLeft--;
 			}
 			CMissionMember * nx = this->current->next;
 			this->current = nx;
 			if (nx == NULL) {
-				if (this->owner->chainNext != NULL && (this->owner->chainNext->flags & 0x40) && this->owner->attacksLeft > 0) {
+				if (this->owner->chainNext != NULL && (this->owner->chainNext->flags & eOBJECTFLAG_INPLACE) && this->owner->attacksLeft > 0) {
 					this->owner->chainNext->attacksLeft = this->owner->attacksLeft;
-					this->owner->chainNext->flags |= 0x8000000A;
+					this->owner->chainNext->flags |= eOBJECTFLAG_ITSTURN | eOBJECTFLAG_STAYS | eOBJECTFLAG_CHASES;
 				}
 			}
 		}
 	} else {
-		owner->flags = flags & 0x7FFFFFFF;
+		owner->flags = flags & ~eOBJECTFLAG_ITSTURN;
 		this->current = this->owner->firstMember;
 	}
 }

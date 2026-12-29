@@ -51,7 +51,7 @@ CStageGoalsPage::CStageGoalsPage(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	this->unused_0xD4 = 0;
 	this->unused_0xD8 = 1.0f;
 	this->unused_0xDC = 0.5f;
-	new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->stage + 0xF, NULL, 0x80000000, -1);
+	new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->stage + eCAPTION_STAGENAME, NULL, eCAPTIONFLAG_HIGHER, -1);
 }
 
 // Address: 0x00114FD0

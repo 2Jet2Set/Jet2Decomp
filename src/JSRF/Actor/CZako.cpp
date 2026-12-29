@@ -196,7 +196,7 @@ CZako::CZako(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->overlayFrame = 0.0f;
 	this->blendFrame = 0.0f;
 	this->state = STATE_RESET;
-	this->flags |= 0x101;
+	this->flags |= eMEMBERFLAG_HIDDEN | eMEMBERFLAG_WAITS;
 	this->sphere = this->model->wholeMesh->sphere;
 	this->typeFlags = g_zakoTypeFlags;
 	this->states = g_zakoStateTable;
@@ -209,7 +209,7 @@ CZako::CZako(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->colliderTemplate = &g_zakoBody;
 	this->sweepFrom.w = 4.0f;
 	this->sweepTo.w = 4.0f;
-	if (lpParent->flags & 0x4000) {
+	if (lpParent->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_zakoTag, -1, -1, TRUE, 0.5f, 1, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 	}

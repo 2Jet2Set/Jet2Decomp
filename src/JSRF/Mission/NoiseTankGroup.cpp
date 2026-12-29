@@ -27,7 +27,7 @@ void CNoiseTank::LoopIdle() {
 	if ((float)this->animation->frames - 1.0f < this->frame) {
 		this->frame = 0.0f;
 	}
-	if (this->flags & 0x100) {
+	if (this->flags & eMEMBERFLAG_HIDDEN) {
 		this->body.results = NULL;
 	} else {
 		g_collisionManager.addColliderSphereQuery(&this->body);
@@ -57,7 +57,7 @@ void __cdecl MakeNoiseTank(CMissionObject * owner, NoiseTankRecords * record) {
 	owner->walker = machine;
 	machine->owner = owner;
 	if (prev == NULL) {
-		owner->flags |= 0x2020;
+		owner->flags |= eOBJECTFLAG_BEATEN | eOBJECTFLAG_OVER;
 	}
 }
 

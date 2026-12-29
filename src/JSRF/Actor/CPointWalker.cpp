@@ -81,7 +81,7 @@ BOOL CPointWalker::TurnTowardPoint(int * angles, float distance, float * directi
 	if (distance < this->params->reachDistance) {
 		return TRUE;
 	}
-	if (!(this->owner->flags & 0x80)) {
+	if (!(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		int target = ATan(direction[0], direction[2]);
 		int turn = g_missionGeometry->AngleDifference(angles[1], target);
 		turn = max(turn, -turn);
@@ -264,8 +264,8 @@ CPointWalker::~CPointWalker() {
 void CPointWalker::WaitForPlayer() {
 	if (this->owner->IsPlayerInRegion()) {
 		this->owner->speed = this->points->speed;
-		this->owner->flags &= ~0x100;
-		this->owner->flags &= ~1;
+		this->owner->flags &= ~eOBJECTFLAG_HIDDEN;
+		this->owner->flags &= ~eOBJECTFLAG_WAITS;
 		this->state = STATE_PATROL;
 		this->counter = 0;
 		this->ChooseWalkDirection();

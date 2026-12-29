@@ -131,7 +131,7 @@ CKeikan2::CKeikan2(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->overlayFrame = 0.0f;
 	this->blendFrame = 0.0f;
 	this->state = STATE_RESET;
-	this->flags |= 0x1101;
+	this->flags |= eMEMBERFLAG_ARMOURED | eMEMBERFLAG_HIDDEN | eMEMBERFLAG_WAITS;
 	this->sphere = this->model->wholeMesh->sphere;
 	this->typeFlags = g_keikan2TypeFlags;
 	this->states = g_keikan2StateTable;

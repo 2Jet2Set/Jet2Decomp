@@ -97,7 +97,7 @@ static int g_placedEnemyTaggedAnimations[0x33] = {
 // it comes from, then the second animation and, while the second pose is in use,
 // moves the first a third of the way to it.
 void CPlacedEnemy::UpdateAnimation() {
-	if (this->flags & 0x100) {
+	if (this->flags & eMEMBERFLAG_HIDDEN) {
 		return;
 	}
 	int animation = this->animState;
