@@ -18,18 +18,13 @@ colliders.
 #include "../Event/Action.hpp"         // g_lpActMan
 #include "../../MUSASHI/MMatrix.hpp"
 
-// Makes an empty animation with the bones of anim
+// Makes an empty pose with the bones of anim
 struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
-// The callback of the mission object (slot 0xE8 of CMissionObject): returns -1
-// for the kinds that it does not know
+// The sound for an event of the owner, -1 for the events it does not know
 int __cdecl PlayAkumuSound(int kind, D3DVECTOR * position);
 
-// The data that the states read: the constants of the tags and colliders
-// (g_akumuTag, g_bodySphere, g_handSphere), the places on the model
-// (g_headOffset, g_beamOffset, g_clothPoint2, g_clothPoint1) and, by the field
-// at 0x40, the state, the timer and the animation to go to
 extern TagData         g_akumuTag;
 extern ColliderSphere  g_bodySphere;
 extern ColliderSphere  g_handSphere;
@@ -107,19 +102,19 @@ struct CAkumu : CMissionComponent {
 		STATE_VANISH
 	};
 
-	D3DVECTOR           ownerPosition; // 0x30, taken from the owner every frame
-	int                 angle;        // 0x3C, the same
+	D3DVECTOR           ownerPosition; // 0x30, of the owner at the start of the frame
+	int                 angle;        // 0x3C, of the owner at the start of the frame
 	UINT                sequenceIndex;     // 0x40
 	UINT                hits;         // 0x44
 	int                 timer;        // 0x48
 	D3DVECTOR           pushDirection;     // 0x4C
-	CModel * *        models;         // 0x58, the model, then parts by animation from 4
-	CModel *          face;                    // 0x5C, one of parts 4-7, chosen by the animation state
+	CModel * *        models;         // 0x58, the model, then from 4 on the faces by animation
+	CModel *          face;                    // 0x5C, by the animation state
 	CClothGrid *   cloth1;                 // 0x60
 	CClothGrid *   cloth2;                 // 0x64
 	Motion **      animations;   // 0x68
 	Motion *             currentAnimation;     // 0x6C
-	Motion *      blend;     // 0x70, a second animation to blend with, NULL for none
+	Motion *      blend;     // 0x70, NULL for none
 	Motion *      overlay;   // 0x74
 	Motion *              pose1;     // 0x78
 	Motion *      pose2;     // 0x7C
@@ -128,9 +123,9 @@ struct CAkumu : CMissionComponent {
 	float               overlayFrame;     // 0x88
 	float               blendWeight;     // 0x8C
 	float               approachFrame;     // 0x90
-	int                 animationState;     // 0x94, the state of the animation machine
+	int                 animationState;     // 0x94, ANIMATION_*
 	int                 previousAnimationState;     // 0x98
-	int                 animationPhase;     // 0x9C, 0 starts the animation state, 1 plays it, 2 is done
+	int                 animationPhase;     // 0x9C, eANIMATIONPHASE
 	int                 usePose2;     // 0xA0
 	ColliderSphereQuery body;         // 0xA4
 	ColliderSphereQuery handL;        // 0xC8
@@ -155,7 +150,7 @@ struct CAkumu : CMissionComponent {
 	virtual void Draw(unsigned phase);
 	virtual void DrawFreezeCam(unsigned phase);
 
-	// States (g_akumuStates)
+	// The states
 	void Start();
 	void Punch();
 	void FireBlast();
@@ -184,15 +179,13 @@ struct CAkumu : CMissionComponent {
 	void FlyRight();
 	void FlyLeft();
 
-	// Not states
 	BOOL  ReactToBoostTouch();
 	void  UpdateColliders();
 	void  TurnToward(D3DVECTOR * target);
 	float MoveTowardPoint(D3DVECTOR * target);
 	void  StepWithFall();
 
-	// The animation machine (AnimationMachine.cpp): PoseModel runs the animation
-	// state by number and poses the model
+	// The animations, in AnimationMachine.cpp
 	void PoseModel();
 	void PlayStand();
 	void PlayWalk();
@@ -220,7 +213,7 @@ struct CAkumu : CMissionComponent {
 typedef void (CAkumu::*AkumuState)();
 extern AkumuState g_akumuStates[29];
 
-// The factory that g_missionSpawnFuncs lists for this kind of mission object
+// Makes the machine of a mission object
 void __cdecl MakeAkumu(CMissionObject * object, MissionRecord * record);
 
 #endif

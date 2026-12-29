@@ -364,7 +364,7 @@ void CSquadEnemy::KeepFormation() {
 	}
 	if (this->flags & eMEMBERFLAG_ATTACKS) {
 		this->state = STATE_START_DIVE;
-		this->flags &= 0xF7FFFFFF;
+		this->flags &= ~eMEMBERFLAG_OVERLAY;
 		return;
 	}
 	this->HandleContacts();

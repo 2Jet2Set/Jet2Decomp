@@ -13,7 +13,6 @@ textures and fades, with a sphere of its size that hurts the player.
 
 BOOL SampleBonePose(struct Motion * anim, float frame, UINT bone, struct AnimPose * out);
 
-// The effect (0x98 bytes)
 struct CExpandingBlast : CActBase {
 	D3DVECTOR            position;    // 0x44
 	float                scale;       // 0x50

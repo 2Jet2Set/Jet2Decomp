@@ -674,14 +674,14 @@ void CHayashi::ChasePlayer() {
 				if (this->shotsLeft > g_hayashiAttackParams.shots - 3) {
 					target.y = target.y + 30.0f;
 					vDiff(&target, &target, &vertex);
-					SpawnShot(this->owner, &vertex, &target, 3);
+					SpawnShot(this->owner, &vertex, &target, eSHOT_HAYASHI);
 					this->owner->RunCallback(eENEMYSOUND_WARNINGSHOT, &vertex);
 				} else {
 					vDiff(&target, &target, &vertex);
-					SpawnShot(this->owner, &vertex, &target, 3);
+					SpawnShot(this->owner, &vertex, &target, eSHOT_HAYASHI);
 					this->owner->RunCallback(eENEMYSOUND_SHOT, &vertex);
 				}
-				this->owner->flags &= 0x9FFFFFFF;
+				this->owner->flags &= ~0x60000000;
 				this->animPhase = eANIMATIONPHASE_START;
 				PopMatrix();
 			}
@@ -766,7 +766,7 @@ void CHayashi::Leave() {
 void CHayashi::StartRest() {
 	this->owner->speed = 0;
 	this->owner->target = &g_missionPlayer->playerPosition;
-	this->owner->flags &= 0xFDFDFFFD;
+	this->owner->flags &= ~(0x2000000 | eOBJECTFLAG_INCHASE | eOBJECTFLAG_CHASES);
 	this->owner->timer = 0;
 	this->owner->RunCallback(eENEMYSOUND_REST, &this->owner->position);
 	this->state = STATE_REST;
@@ -1092,7 +1092,7 @@ void CHayashi::BounceOffBarricade() {
 			*depth = this->sphereQuery.collider->parts[0].sphere.w;
 		}
 		vAddProd(&this->position, &this->push, *depth + 1.0f);
-		this->owner->flags &= 0xF7FF7FF9;
+		this->owner->flags &= ~(FLAG_GETS_UP | FLAG_LIES | 4 | eOBJECTFLAG_CHASES);
 		this->owner->flags |= FLAG_BOUNCED | FLAG_THROWN;
 		this->owner->RunCallback(eENEMYSOUND_HIT, &this->owner->position);
 		this->hits++;

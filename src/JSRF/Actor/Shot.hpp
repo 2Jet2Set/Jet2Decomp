@@ -14,18 +14,18 @@ extern ColliderCylinder g_shotCylinder;
 
 struct CShot : CActBase {
 	D3DVECTOR      position;     // 0x44
-	D3DVECTOR      destination;  // 0x50, where the object goes this frame
+	D3DVECTOR      destination;  // 0x50, where it goes in this frame
 	D3DVECTOR      direction;    // 0x5C, unit length or zero
 	D3DVECTOR      hitNormal;    // 0x68, of the last contact
-	int            angles[3];    // 0x74, the heading of the direction
-	int            spin;     // 0x80, spin, 0xCCC more each frame
-	BOOL           hit;          // 0x84, set by a contact
-	int            collisionsOn;     // 0x88, 1
-	int            framesLeft;     // 0x8C, frames left, 0xB4
-	CModel *     model;       // 0x90, the model drawn
+	int            angles[3];    // 0x74, of the direction
+	int            spin;     // 0x80, 0xCCC more each frame
+	BOOL           hit;          // 0x84
+	int            collisionsOn;     // 0x88
+	int            framesLeft;     // 0x8C, 180, for a CTankShell 300
+	CModel *     model;       // 0x90
 	CollisionQuery query;        // 0x94
 	ColliderCylinderQuery cylinderQuery; // 0xD8
-	ColliderCylinder * cylinder; // 0xFC, the collider of the query (from CSysColiManager::createColliderCylinder)
+	ColliderCylinder * cylinder; // 0xFC, of the query
 
 	CShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);
 	virtual ~CShot();
@@ -39,7 +39,7 @@ struct CShot : CActBase {
 	virtual void DrawModel() {}
 };
 
-// The derived classes add no members.
+// One class for each kind of shot
 struct CRifleShot : CShot {
 	CRifleShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);
 	virtual void Advance();
@@ -68,7 +68,14 @@ struct CHayashiShot : CShot {
 	virtual void DrawModel();
 };
 
-// Makes the thrown object of a kind (0 to 3) at a position going along a direction
+enum eSHOT {
+	eSHOT_RIFLE,
+	eSHOT_HELI,
+	eSHOT_TANKSHELL,
+	eSHOT_HAYASHI
+};
+
+// Without a parent the mission has it.
 void __cdecl SpawnShot(CActBase * parent, D3DVECTOR * position, D3DVECTOR * direction, UINT kind);
 
 #endif

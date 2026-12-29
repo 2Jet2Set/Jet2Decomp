@@ -17,10 +17,16 @@ CRibbon (vtable 0x001CF058): a ribbon of marks along a list of points, which CTr
 int __cdecl ATan(float a, float b);
 
 struct CRibbon : CActBase {
+	// Bits of flags
+	enum {
+		FLAG_NO_NEW_POINT = 1 << 0, // since the last frame
+		FLAG_FADES        = 1 << 1
+	};
+
 	D3DVECTOR           points[150];   // 0x44
 	UINT                count;         // 0x74C
-	UINT                flags;         // 0x750, bit 0 set after the first Exec0Default, bit 1 once it fades
-	float               alpha;         // 0x754, 1 and falling once it fades
+	UINT                flags;         // 0x750
+	float               alpha;         // 0x754, 1, and falls once it fades
 	CModel *          model;           // 0x758
 	Motion *             animation;     // 0x75C
 	float               frame;         // 0x760
@@ -36,7 +42,7 @@ struct CRibbon : CActBase {
 	void AddPoint(D3DVECTOR * point);
 };
 
-// Makes the action and returns its id, -1 when there is none free
+// Returns the id of the action, -1 when none is free
 int __cdecl CreateRibbon(D3DVECTOR * point);
 
 #endif

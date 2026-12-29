@@ -7,10 +7,10 @@ The abstract base of the walks and machines a mission object (CMissionObject) ru
 
 struct CMissionObject;
 
-// The abstract base (0x30 bytes): slot 0 is pure, 1 to 3 do nothing
+// The base of all of them
 struct CMissionComponent {
 	CMissionObject * owner;         // 0x04
-	int              state;         // 0x08, index in the table of the component's states
+	int              state;         // 0x08
 	BYTE             pad_0x0C[4];
 	int              counter;       // 0x10
 	D3DVECTOR        position;      // 0x14

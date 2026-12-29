@@ -11,9 +11,6 @@ frees them.
 #include <xtl.h>
 #include "../../MUSASHI/MMatrix.hpp"
 
-// The elements of the list of CPeopleList are objects of the classes with the
-// vtables 0x1CDC60, 0x1CDCB0 and 0x1CDCF8 (CPeople); they share the base
-// class CPeople
 typedef CPeople PeopleElement;
 
 struct CPeopleList : CActBase {

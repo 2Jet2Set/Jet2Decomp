@@ -24,7 +24,7 @@ struct CArmed : CSquadEnemy {
 	virtual void HandleContacts();
 };
 
-// The sound for an event of the owner (stored in it by the factory)
+// The sound for an event of the owner
 int __cdecl PlayArmedSound(int event, D3DVECTOR * position);
 
 // Makes the squad of a mission object

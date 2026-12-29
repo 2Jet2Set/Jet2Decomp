@@ -678,7 +678,7 @@ void CPlacedEnemy::Shoot(BOOL aimAtPlayer) {
 		vSub(&player, &point);
 		direction.y = player.y / FSqrt(player.x * player.x + player.z * player.z);
 	}
-	SpawnShot(NULL, &point, &direction, 0);
+	SpawnShot(NULL, &point, &direction, eSHOT_RIFLE);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(eEFFECT_MUZZLEFLASH, &point, NULL);
@@ -757,10 +757,10 @@ void CPlacedEnemy::MoveAlongGround() {
 		}
 		if (g_collisionManager.TraceSegment(&this->query.results, &from, &to, &out, eSURFACEMASK_ALL, -1)) {
 			if (g_collisionManager.NearestContact(&out, &hit) == 0) {
-				this->flags &= ~0x4000000;
+				this->flags &= ~FLAG_ON_OBJECT;
 				this->target = ((SegmentStageHit *)hit)->point;
 			} else {
-				this->flags |= 0x4000000;
+				this->flags |= FLAG_ON_OBJECT;
 				this->target = ((SegmentObjectHit *)hit)->point;
 			}
 			vDiff(&this->step, &this->target, &this->position);

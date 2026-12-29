@@ -20,13 +20,13 @@ struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * direction, int id);
 
-// The timings and the range of the attack (0x24 bytes, g_harrierRecord)
+// The attack
 struct HarrierRecord {
-	int   rearmFrames;         // 0x00, frames of the countdown once the player is out of range
+	int   rearmFrames;         // 0x00, frames until the next attack
 	int   unused_0x04;
-	float attackRange;   // 0x08, how near the player has to be
+	float attackRange;   // 0x08, to the player
 	int   unused_0x0C;
-	int   shotInterval;        // 0x10, frames between the missiles
+	int   shotInterval;        // 0x10, between the missiles, in frames
 	int   unused_0x14;
 	int   unused_0x18;
 	int   unused_0x1C;
@@ -39,11 +39,10 @@ typedef void (CHarrier::*HarrierState)();
 struct CHarrier : CPointWalker {
 	// Bits of the owner's flags, beside eOBJECTFLAG
 	enum {
-		FLAG_OUT_OF_VIEW = 0x400000,
-		FLAG_RIDDEN      = 0x1000000, // by the player
-		FLAG_SHOOTS      = 0x2000000,
-		FLAG_PAINTED     = 0x4000000,
-		FLAG_GONE        = 0x8000000  // after the blast
+		FLAG_RIDDEN  = 0x1000000, // by the player
+		FLAG_SHOOTS  = 0x2000000,
+		FLAG_PAINTED = 0x4000000,
+		FLAG_GONE    = 0x8000000  // after the blast
 	};
 
 	// By g_harrierStates, from its entry 8
@@ -67,13 +66,13 @@ struct CHarrier : CPointWalker {
 	};
 
 	BYTE                     pad_0x78[0x10];
-	int                      visibility;    // 0x88, how visible the model is (GetVisibility)
+	int                      visibility;    // 0x88, eVISIBILITY
 	HarrierRecord *     record;        // 0x8C
 	BYTE                     pad_0x90[8];
-	int                      mode;          // 0x98, indexes the table from entry 8
+	int                      mode;          // 0x98, MODE_*
 	D3DVECTOR4               viewSphere;        // 0x9C, the model's place in view space
-	int                      countdown;      // 0xAC, a countdown
-	UINT                     nextPlace;     // 0xB0, the next of four places
+	int                      countdown;      // 0xAC
+	UINT                     nextPlace;     // 0xB0, the place that the next missile leaves from
 	CModel **    models;        // 0xB4
 	ColliderSphere *         collider;      // 0xB8
 	ColliderSphere *         shape;         // 0xBC
@@ -85,7 +84,7 @@ struct CHarrier : CPointWalker {
 	float                    tagFraction;     // 0x138
 	float                    tagOffset;          // 0x13C
 	int                      point;         // 0x140
-	int                      effectHandles[4]; // 0x144, the first pair and then the second pair
+	int                      effectHandles[4]; // 0x144
 	int                      hoverSound;    // 0x154
 	int                      flySound;      // 0x158
 
@@ -100,7 +99,7 @@ struct CHarrier : CPointWalker {
 	virtual void UpdateContacts();
 	virtual BOOL TurnTowardPoint(int * angles, float distance, float * direction);
 
-	// States, by number in g_harrierStates (the first three are in the base object)
+	// The states; the first three are in CPointWalker
 	void WatchPlayer();
 	void TurnToPoint();
 	void BlowUp();
@@ -110,13 +109,12 @@ struct CHarrier : CPointWalker {
 	void LaunchMissile();
 	void Rearm();
 
-	// Not virtual
-	void HoldFire() {}                             // the empty state 8
+	void HoldFire() {}                             // MODE_HOLD_FIRE
 	void UpdateCollision();
 	BOOL IsPlayerInAttackRange();
 };
 
-// The sound for an event of the owner (stored in it by the factory)
+// The sound for an event of the owner
 int __cdecl PlayHarrierSound(int event, D3DVECTOR * point);
 
 // Makes the machine of a mission object

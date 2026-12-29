@@ -41,7 +41,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 			UINT entry = placements[i].id - (file << 10);
 			BouncingStageRecord * table = (BouncingStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_BOUNCING);
 			this->objects[i].data = table[entry];
-			if ((Flags & 8) && IsSortedModel(this->objects[i].data.modelKey)) {
+			if ((Flags & eACTFLAG_BLENDED1) && IsSortedModel(this->objects[i].data.modelKey)) {
 				this->objects[i].active = 0;
 				new CBouncingStageObjects(this, eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i], 1);
 			} else {
@@ -394,7 +394,7 @@ void CBouncingStageObjects::Exec1Default() {
 								if (this->objects[i].velocity.z >= 2.0f) {
 									this->objects[i].velocity.z = 2.0f;
 								}
-								this->objects[i].flags |= 0x80000000;
+								this->objects[i].flags |= FLAG_TOUCHED;
 								this->objects[i].state = STATE_FALL;
 								if (this->objects[i].data.effect != -1) {
 									this->objects[i].soundHandle = PlayObjectSound(this->objects[i].fileIndex, 0, this->objects[i].data.effect, &this->objects[i].position, this->objects[i].soundHandle);
@@ -527,7 +527,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 void CBouncingStageObjects::SetRestLift(UINT index) {
 	float projection[2];
 	UINT flags = this->objects[index].data.flags;
-	if ((flags & 0x20000000) && !(flags & 0x5000000)) {
+	if ((flags & RECORD_TURNS_FROM_PLACE) && !(flags & 0x5000000)) {
 		projection[0] = FAbs(Cos(this->objects[index].angles[0]) * this->objects[index].data.extentY * 1.4f);
 		projection[1] = FAbs(Sin(this->objects[index].angles[2]) * this->objects[index].data.extentX * 1.4f);
 		if (projection[0] > projection[1]) {
@@ -535,7 +535,7 @@ void CBouncingStageObjects::SetRestLift(UINT index) {
 		} else {
 			this->objects[index].lift = projection[1];
 		}
-	} else if ((flags & 0x20000000) && (flags & 0x1000000)) {
+	} else if ((flags & RECORD_TURNS_FROM_PLACE) && (flags & 0x1000000)) {
 		projection[0] = FAbs(Cos(this->objects[index].angles[0]) * this->objects[index].data.extentY * 1.4f);
 		projection[1] = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].data.extentZ * 1.4f);
 		if (projection[0] > projection[1]) {
@@ -543,7 +543,7 @@ void CBouncingStageObjects::SetRestLift(UINT index) {
 		} else {
 			this->objects[index].lift = projection[1];
 		}
-	} else if ((flags & 0x20000000) && (flags & 0x4000000)) {
+	} else if ((flags & RECORD_TURNS_FROM_PLACE) && (flags & 0x4000000)) {
 		projection[0] = FAbs(Sin(this->objects[index].angles[0]) * this->objects[index].data.extentY * 1.4f);
 		projection[1] = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].data.extentX * 1.4f);
 		if (projection[0] > projection[1]) {

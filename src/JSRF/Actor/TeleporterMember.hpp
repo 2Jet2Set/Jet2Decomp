@@ -1,11 +1,12 @@
-/* A member of the teleporter manager (CSysTeleporterManager; CPlayer::CPlayer keeps one): the line it moved along and the
-run behind the teleporter it crossed, whose end the player state autoskates to. */
+/* JSRF Decompilation: JSRF/Actor/TeleporterMember.hpp
+TeleporterMember, a thing that can go through a teleporter: the way it went in this frame and the one behind
+the teleporter, which the player skates by itself.
+*/
 #ifndef TELEPORTERMEMBER_HPP
 #define TELEPORTERMEMBER_HPP
 
 #include "../../MUSASHI/CollisionPlane.hpp"
 
-// A member tested against the teleporters (0x60 bytes; CPlayer::CPlayer keeps one)
 struct TeleporterMember {
 	SegmentRecord           line;       // 0x00
 	TeleporterMember * * prevNext; // 0x30
@@ -13,7 +14,7 @@ struct TeleporterMember {
 	BOOL                   crossed;    // 0x38
 	D3DVECTOR              start;      // 0x3C
 	D3DVECTOR              end;        // 0x48
-	D3DVECTOR              cameraPosition; // 0x54, the player camera after the teleport
+	D3DVECTOR              cameraPosition; // 0x54, of the player's camera after it
 };
 
 #endif

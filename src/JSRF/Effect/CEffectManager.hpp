@@ -83,6 +83,9 @@ enum eEFFECT {
 	eEFFECT_TRAINSPARKS      = 0x4C,
 	eEFFECT_TRAINSPARKS2     = 0x4D,
 	eEFFECT_TRAINTRAIL       = 0x4E,
+	eEFFECT_TRAINRIBBON      = 0x4F, // three at each part that lays a ribbon
+	eEFFECT_TRAINRIBBON2     = 0x50,
+	eEFFECT_TRAINRIBBON3     = 0x51,
 	eEFFECT_TRAINSHOT        = 0x53,
 	eEFFECT_AKUMUPUNCH       = 0x54,
 	eEFFECT_AKUMUCHARGE      = 0x55, // of the homing trail

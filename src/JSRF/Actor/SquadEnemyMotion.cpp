@@ -289,11 +289,11 @@ void CSquadEnemy::AimDive() {
 	D3DVECTOR target = this->aimPoint;
 	D3DVECTOR direction;
 	if (this->walker->owner->flags & eOBJECTFLAG_SAMEWAY) {
-		target.x = (g_missionPlayer->random->get() * 40.0f - 20.0f) + target.x;
-		float z = g_missionPlayer->random->get() * 40.0f - 20.0f + target.z;
+		target.x += g_missionPlayer->random->get() * 40.0f - 20.0f;
+		target.z += g_missionPlayer->random->get() * 40.0f - 20.0f;
 		direction.y = 0.0f;
 		direction.x = target.x - this->nextPosition.x;
-		direction.z = z - this->nextPosition.z;
+		direction.z = target.z - this->nextPosition.z;
 		float squares = direction.x * direction.x + direction.z * direction.z;
 		float length = FSqrt(squares);
 		this->speed = length / (float)this->walker->params->hopFrames;
@@ -633,7 +633,7 @@ void CSquadEnemy::UpdateAnimation() {
 		this->usePose2 = 1;
 	}
 	(this->*this->animationStates[animationState])();
-	if (!(this->flags & eMEMBERFLAG_OUTOFVIEW) || this->walker->owner->kind == 10) {
+	if (!(this->flags & eMEMBERFLAG_OUTOFVIEW) || this->walker->owner->kind == eENEMY_FIREKAIJIN) {
 		Motion * pose;
 		if (this->usePose2 != 0) {
 			pose = this->pose2;
@@ -658,7 +658,7 @@ void CSquadEnemy::UpdateAnimation() {
 // Status: matching
 void CSquadEnemy::PlayStand() {
 	Motion * limit;
-	if (!(this->flags & 0x8000000) || (limit = this->animations[9]) == NULL) {
+	if (!(this->flags & eMEMBERFLAG_OVERLAY) || (limit = this->animations[9]) == NULL) {
 		this->overlay = NULL;
 	} else {
 		this->overlay = limit;
@@ -699,7 +699,7 @@ void CSquadEnemy::PlayStand() {
 void CSquadEnemy::PlayWalk() {
 	float moved;
 	Motion * limit;
-	if (!(this->flags & 0x8000000) || (limit = this->animations[9]) == NULL) {
+	if (!(this->flags & eMEMBERFLAG_OVERLAY) || (limit = this->animations[9]) == NULL) {
 		this->overlay = NULL;
 	} else {
 		this->overlay = limit;

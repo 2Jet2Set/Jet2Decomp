@@ -71,7 +71,7 @@ void CArmKaijin::PlaceAtStart() {
 	this->owner->angles = this->owner->homeAngles;
 	this->owner->timer = 0;
 	this->owner->flags = 0;
-	this->surface = 0;
+	this->surface = SURFACE_FLOOR;
 	this->angle = this->owner->angles.y;
 	this->state = STATE_CHOOSE_NEXT_ARM;
 	this->pickupsSpawned = 0;
@@ -95,7 +95,7 @@ void CArmKaijin::PlaceAtStart() {
 // Status: matching
 void CArmKaijin::Fall() {
 	this->position.y += this->owner->verticalSpeed;
-	if (this->phase == 2) {
+	if (this->phase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_SWAP_ARMS;
 		this->motion = MOTION_START_SURFACE_LOOP;
 	}
@@ -186,7 +186,7 @@ void CArmKaijin::QueryCollisions() {
 	}
 	if (this->owner->playerDistance < 80.0f && !(this->owner->flags & FLAG_THROWN)) {
 		BOOL hard;
-		if (this->surface != 0) {
+		if (this->surface != SURFACE_FLOOR) {
 			hard = TRUE;
 		} else {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
@@ -534,7 +534,7 @@ CArmKaijin::CArmKaijin(CMissionObject * owner) {
 	this->state = STATE_PLACE_AT_START;
 	this->previous = 0;
 	this->motion = MOTION_STAND;
-	this->phase = 0;
+	this->phase = eANIMATIONPHASE_START;
 	this->frame = 0;
 	this->overlayFrame = 0;
 	this->blendFrame = 0;
@@ -737,7 +737,7 @@ void CArmKaijin::ChooseNextArm() {
 // Turns to the next waypoint, unless it hangs on a wall, and then starts the arm.
 void CArmKaijin::WaitForTurn() {
 	BOOL turned;
-	if (this->surface == 1) {
+	if (this->surface == SURFACE_WALL) {
 		turned = TRUE;
 	} else {
 		WalkPoint * point = &this->waypoints[this->waypointIndex];
@@ -753,7 +753,7 @@ void CArmKaijin::WaitForTurn() {
 // Address: 0x000D3B80
 // Status: matching
 void CArmKaijin::StartArm() {
-	if (this->phase == 2) {
+	if (this->phase == eANIMATIONPHASE_OVER) {
 		PushIdentityMatrix();
 		TranslateCoord(&this->owner->position.x);
 		RotateY(this->owner->angles.y + 0x8000);
@@ -780,14 +780,14 @@ void CArmKaijin::ExtendArm() {
 	CMissionObject * owner = this->owner;
 	if (!(owner->flags & FLAG_ARM_HIT)) {
 		switch (this->AddArmPoint(target, 0)) {
-		case 0:
-		case 3:
+		case ARM_GROWS:
+		case ARM_CLOSED:
 			this->owner->flags &= ~FLAG_ARM_NEAR;
 			break;
-		case 1:
+		case ARM_NEAR:
 			this->owner->flags |= FLAG_ARM_NEAR;
 			break;
-		case 2:
+		case ARM_FULL:
 			this->state = STATE_RETRACT_ARM;
 			this->owner->flags &= ~(FLAG_ARM_HIT | FLAG_ARM_NEAR);
 			break;
@@ -800,11 +800,11 @@ void CArmKaijin::ExtendArm() {
 	this->motion = MOTION_ON_ARM;
 	owner->flags &= ~(FLAG_ARM_HIT | FLAG_ARM_NEAR);
 	if (this->normal.y > 0.7f) {
-		this->surface = 0;
+		this->surface = SURFACE_FLOOR;
 	} else if (this->normal.y < -0.7f) {
-		this->surface = 2;
+		this->surface = SURFACE_CEILING;
 	} else {
-		this->surface = 1;
+		this->surface = SURFACE_WALL;
 	}
 	this->DeleteEffects();
 	this->owner->StopSoundHandle(&this->handle);
@@ -824,7 +824,7 @@ void CArmKaijin::RetractArm() {
 // Address: 0x000D3DB0
 // Status: matching
 void CArmKaijin::EndWaypointArm() {
-	if (this->phase == 2) {
+	if (this->phase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_CHOOSE_NEXT_ARM;
 		this->stage = 0;
 		this->counter = 0x3C;
@@ -841,7 +841,7 @@ void CArmKaijin::WalkArm() {
 		this->walkIndex = ++index;
 		this->position = this->points[index];
 		this->TurnTo(&this->position, 0x222);
-	} else if (this->phase == 2) {
+	} else if (this->phase == eANIMATIONPHASE_OVER) {
 		this->position = this->hitPoint;
 		this->state = STATE_FALL;
 		this->motion = MOTION_FALL;
@@ -861,7 +861,7 @@ void CArmKaijin::WalkArm() {
 // Address: 0x000D3EB0
 // Status: matching
 void CArmKaijin::WaitForFacing() {
-	if (this->surface == 1 || this->TurnToward(&g_missionPlayer->playerPosition, 0x222, 0x1555)) {
+	if (this->surface == SURFACE_WALL || this->TurnToward(&g_missionPlayer->playerPosition, 0x222, 0x1555)) {
 		this->pointCount = 1;
 		this->walkIndex = 0;
 		this->extendSpeed = 0.0f;
@@ -875,7 +875,7 @@ void CArmKaijin::WaitForFacing() {
 // Address: 0x000D3F20
 // Status: matching
 void CArmKaijin::StartArmAtPlayer() {
-	if (this->phase == 2) {
+	if (this->phase == eANIMATIONPHASE_OVER) {
 		PushIdentityMatrix();
 		TranslateCoord(&this->owner->position.x);
 		RotateY(this->owner->angles.y + 0x8000);
@@ -902,15 +902,15 @@ void CArmKaijin::ExtendArmToPlayer() {
 	}
 	if (!(this->owner->flags & FLAG_ARM_HIT)) {
 		switch (this->AddArmPoint(&target, 0)) {
-		case 0:
+		case ARM_GROWS:
 			this->owner->flags &= ~FLAG_ARM_NEAR;
 			this->ReactToBodyHit();
 			return;
-		case 1:
+		case ARM_NEAR:
 			this->owner->flags |= FLAG_ARM_NEAR;
 			this->ReactToBodyHit();
 			return;
-		case 2:
+		case ARM_FULL:
 			this->state = STATE_HOLD_ARM;
 			this->motion = MOTION_HOLD_ARM;
 			this->owner->flags &= ~(FLAG_ARM_HIT | FLAG_ARM_NEAR);
@@ -918,7 +918,7 @@ void CArmKaijin::ExtendArmToPlayer() {
 			this->owner->StopSoundHandle(&this->handle);
 			this->ReactToBodyHit();
 			return;
-		case 3:
+		case ARM_CLOSED:
 			this->state = STATE_RETRACT_CLOSED_ARM;
 			this->motion = MOTION_RETRACT_ARM;
 			this->owner->flags &= ~(FLAG_ARM_HIT | FLAG_ARM_NEAR);
@@ -973,7 +973,7 @@ void CArmKaijin::RetractClosedArm() {
 // Address: 0x000D41E0
 // Status: matching
 void CArmKaijin::EndPlayerArm() {
-	if (this->phase == 2) {
+	if (this->phase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_CHOOSE_NEXT_ARM;
 		this->motion = MOTION_STAND;
 		this->counter = 0;
@@ -1014,7 +1014,7 @@ void CArmKaijin::GetUpRight() {
 void CArmKaijin::FlyRight() {
 	this->position.y += this->owner->verticalSpeed;
 	this->ShortenArm(3);
-	if (this->phase == 2 && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
+	if (this->phase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LIE_RIGHT;
 		this->motion = MOTION_LAND_RIGHT;
 		this->owner->flags |= FLAG_LIES;
@@ -1032,7 +1032,7 @@ void CArmKaijin::FlyRight() {
 void CArmKaijin::FlyLeft() {
 	this->position.y += this->owner->verticalSpeed;
 	this->ShortenArm(3);
-	if (this->phase == 2 && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
+	if (this->phase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LIE_LEFT;
 		this->motion = MOTION_LAND_LEFT;
 		this->owner->flags |= FLAG_LIES;
@@ -1064,7 +1064,7 @@ void CArmKaijin::ThrownUp() {
 	if (!(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LIE_THROWN;
 		this->motion = MOTION_LAND_THROWN;
-		this->surface = 0;
+		this->surface = SURFACE_FLOOR;
 		this->owner->flags |= FLAG_LIES;
 		this->owner->speed = 0;
 		this->counter = 0;
@@ -1189,7 +1189,7 @@ void CArmKaijin::Draw(unsigned phase) {
 			this->models[this->layerIndex]->stage1VOffset = this->light;
 			this->models[this->layerIndex]->DrawAt(model);
 			PopMatrix();
-			if (this->shadowModel != NULL && this->surface == 0 && this->state != STATE_FOLLOW_ARM &&
+			if (this->shadowModel != NULL && this->surface == SURFACE_FLOOR && this->state != STATE_FOLLOW_ARM &&
 				(this->visibility == eVISIBILITY_MIDDLE || this->visibility == eVISIBILITY_NEAR)) {
 				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 				RotateY(g_missionPlayer->lightAngle);
@@ -1250,7 +1250,7 @@ void CArmKaijin::DrawFreezeCam(unsigned phase) {
 			this->models[this->layerIndex]->stage1VOffset = this->light;
 			this->models[this->layerIndex]->DrawAt(model);
 			PopMatrix();
-			if (this->shadowModel != NULL && this->surface == 0 && this->state != STATE_FOLLOW_ARM &&
+			if (this->shadowModel != NULL && this->surface == SURFACE_FLOOR && this->state != STATE_FOLLOW_ARM &&
 				(this->visibility == eVISIBILITY_MIDDLE || this->visibility == eVISIBILITY_NEAR)) {
 				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 				RotateY(g_missionPlayer->lightAngle);
@@ -1292,7 +1292,7 @@ void CArmKaijin::FollowArm() {
 		this->owner->flags &= ~FLAG_ARM_OUT;
 		return;
 	}
-	if (this->surface == 0 && (int)(this->pointCount - next) <= 0x18) {
+	if (this->surface == SURFACE_FLOOR && (int)(this->pointCount - next) <= 0x18) {
 		this->position = this->points[next];
 		this->TurnTo(&this->position, 0x222);
 		this->rotation.angle = 0;
@@ -1339,7 +1339,7 @@ void CArmKaijin::ReactToBodyHit() {
 	return;
 found:
 	int mode = this->surface;
-	if (mode == 0) {
+	if (mode == SURFACE_FLOOR) {
 		g_missionGeometry->ReflectContact(&this->hitDirection, hit, 0.0f, 1.0f);
 		if (this->hitDirection.x != 0.0f || this->hitDirection.z != 0.0f) {
 			this->hitDirection.y = 0.0f;
@@ -1360,7 +1360,7 @@ found:
 		TransformVertex(&this->position.x, NULL);
 		PopMatrix();
 	}
-	if (mode != 0) {
+	if (mode != SURFACE_FLOOR) {
 		return;
 	}
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
@@ -1387,8 +1387,7 @@ found:
 
 // Address: 0x000D36A0
 // Status: matching
-// Adds a point to the arm, which turns towards the target by at most 3 degrees. Returns 1 when the target is
-// nearer than 30, 2 when the arm is full, 3 when it runs into itself or the owner, else 0.
+// Adds a point to the arm, which turns towards the target by at most 3 degrees. Returns ARM_*.
 int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 	D3DVECTOR direction;
 	vDiff(&direction, target, &this->points[this->pointCount - 1]);
@@ -1423,16 +1422,16 @@ int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 	if ((UINT)++this->pointCount >= 0x12B) {
 		this->pointCount = 0x12B;
 		this->DeleteEffects();
-		return 2;
+		return ARM_FULL;
 	}
 	if (this->IsArmClosed()) {
 		this->DeleteEffects();
-		return 3;
+		return ARM_CLOSED;
 	}
 	if (distance < 30.0f) {
-		return 1;
+		return ARM_NEAR;
 	}
-	return 0;
+	return ARM_GROWS;
 }
 
 // Address: 0x000D38D0

@@ -145,9 +145,8 @@ CPlayerEffects::~CPlayerEffects() {
 
 #undef RELEASE
 
-// Keeps the effects that follow the player going while player->animationFlags, the boost and the ground ask for
-// them: sparks at the feet, paint at the hand, the boost, the trail on the ground. The mission's flags say which
-// groups are allowed.
+// Keeps the effects that follow the player going while they are asked for: sparks at the feet, paint at the
+// hand, the boost, the trail on the water. The mission's flags say which groups are allowed.
 // Address: 0x00094AB0
 // Status: matching
 void CPlayerEffects::Exec1Default() {

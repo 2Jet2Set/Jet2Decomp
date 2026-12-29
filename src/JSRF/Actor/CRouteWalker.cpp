@@ -564,7 +564,7 @@ BOOL CRouteWalker::WalkRoute() {
 			owner->speed = 0.0f;
 		}
 		RouteStep * next = this->owner->route;
-		if (next->kind == 4) {
+		if (next->kind == RouteStep::KIND_END) {
 			return FALSE;
 		}
 		if (next->next->node < 0) {

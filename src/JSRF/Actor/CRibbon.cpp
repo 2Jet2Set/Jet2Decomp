@@ -50,15 +50,15 @@ CRibbon::~CRibbon() {
 // A sphere at every second point while the ribbon can be seen well. After a frame without AddPoint it fades out.
 void CRibbon::Exec0Default() {
 	UINT flags = this->flags;
-	if (flags & 2) {
+	if (flags & FLAG_FADES) {
 		this->alpha = this->alpha - 0.008333334f;
 		if (this->alpha < 0.0f) {
 			this->alpha = 0.0f;
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		}
-	} else if (flags & 1) {
-		this->flags = flags | 2;
+	} else if (flags & FLAG_NO_NEW_POINT) {
+		this->flags = flags | FLAG_FADES;
 	}
 	if (this->alpha > 0.5f) {
 		UINT j = 0;
@@ -70,7 +70,7 @@ void CRibbon::Exec0Default() {
 		}
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
-	this->flags |= 1;
+	this->flags |= FLAG_NO_NEW_POINT;
 }
 
 // Address: 0x000F3A20
@@ -163,7 +163,7 @@ void CRibbon::AddPoint(D3DVECTOR * point) {
 		this->points[this->count] = *point;
 		this->count++;
 	}
-	this->flags &= ~1;
+	this->flags &= ~FLAG_NO_NEW_POINT;
 }
 
 // Address: 0x000F3DA0

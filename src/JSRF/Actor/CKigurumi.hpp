@@ -23,7 +23,7 @@ struct CKigurumi : CSquadEnemy {
 	virtual void HandleContacts();
 };
 
-// The sound for an event of the owner (stored in it by the factory)
+// The sound for an event of the owner
 int __cdecl PlayKigurumiSound(int event, D3DVECTOR * soundPosition);
 
 // Makes the squad of a mission object

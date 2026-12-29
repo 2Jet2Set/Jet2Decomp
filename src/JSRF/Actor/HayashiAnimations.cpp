@@ -32,7 +32,7 @@ void CPlayerPoint::FadeIn() {
 	this->scale = this->scale + (1.0f / 30.0f);
 	if (this->scale >= 1.0f) {
 		this->scale = 1.0f;
-		this->state = 1;
+		this->state = STATE_MOVE_TO_PLAYER;
 	}
 }
 
@@ -48,7 +48,7 @@ void CPlayerPoint::MoveToPlayer() {
 		vAddProd(&this->position, &step, 1.388888836f);
 	} else {
 		this->position = target;
-		this->state = 2;
+		this->state = STATE_STAY_AT_PLAYER;
 	}
 }
 

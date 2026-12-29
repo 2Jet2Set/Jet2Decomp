@@ -18,11 +18,8 @@ void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 
 extern int g_texIndexPerStage[4];
 
-// The vertex buffer of the strip, called through its vtable with the buffer as
-// the first stack argument (COM style)
 #include "../../MUSASHI/CVertexBuffer.hpp"
 
-// A vertex of the strip (0x18 bytes)
 struct HomingTrailVertex {
 	D3DVECTOR position;   // 0x00
 	DWORD     colour;     // 0x0C
@@ -32,7 +29,6 @@ struct HomingTrailVertex {
 
 struct CHomingTrailStrip;
 
-// The effect (0x90 bytes)
 struct CHomingTrail : CActBase {
 	enum {
 		FLAG_ENDED = 1 <<  0, // the strips are gone
@@ -50,8 +46,8 @@ struct CHomingTrail : CActBase {
 	UINT            frames;       // 0x68, the number of points of the strips
 	float           alpha;        // 0x6C
 	DWORD           flags;        // 0x70, bit 0 set once it has ended, bit 1 deletes it when it ends
-	D3DVECTOR       start;        // 0x74, the point that the strips leave
-	D3DVECTOR       end;          // 0x80, the point that they turn to
+	D3DVECTOR       start;        // 0x74, where the strips start
+	D3DVECTOR       end;          // 0x80, where they turn to
 	DWORD           texture;      // 0x8C
 
 	CHomingTrail(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);
@@ -66,13 +62,13 @@ struct CHomingTrail : CActBase {
 	void RequestStop();
 };
 
-// One direction of the effect (not an action; the effect deletes it)
+// One of its strips (not an action, the effect deletes it)
 struct CHomingTrailStrip {
 	D3DVECTOR            points[600];   // 0x0004, the trail
 	D3DVECTOR            direction;     // 0x1C24
-	int                  turnRate;    // 0x1C30, the turn of the direction
+	int                  turnRate;    // 0x1C30, of the direction
 	int                  phase;         // 0x1C34
-	int                  handle;        // 0x1C38, the effect of CEffectManager
+	int                  handle;        // 0x1C38, of the effect at its head
 	CHomingTrail *       owner;         // 0x1C3C
 	ColliderSphereQuery  queries[10];   // 0x1C40
 	CVertexBuffer *    buffer;        // 0x1DA8

@@ -102,27 +102,27 @@ struct CSquadEnemy : CActBase, CMissionMember {
 		STATE_VANISH
 	};
 
-	int           state;         // 0xBC, index of the state function
+	int           state;         // 0xBC, STATE_*
 	int           unused_0xC0;      // 0xC0
 	D3DVECTOR     motion;      // 0xC4
 	D3DVECTOR     nextPosition;  // 0xD0
 	D3DVECTOR     lastPosition;      // 0xDC
 	float         verticalSpeed;      // 0xE8
 	int           counter;       // 0xEC
-	float         footFall[3];   // 0xF0, a fall speed for each of the feet (PlaceFeet)
+	float         footFall[3];   // 0xF0, how fast each foot falls
 	D3DVECTOR     contactNormal;      // 0xFC
 	D3DVECTOR     feet[3];       // 0x108
 	D3DVECTOR     direction;     // 0x12C
 	float         draggedDistance; // 0x138
-	int           slot;          // 0x13C, index of the player's hold, -1 for none
+	int           slot;          // 0x13C, the place on the player that it holds on to, -1 for none
 	int           jumpsLeft;             // 0x140
 	int           typeFlags;     // 0x144
 	int           prevHeading;     // 0x148
-	float         arriveDistance;     // 0x14C, a distance (WalkToPlace)
+	float         arriveDistance;     // 0x14C, for WalkToPlace
 	int           turnSpeed;     // 0x150
 	int           turnTimer;     // 0x154
-	D3DVECTOR     turnStart;     // 0x158, the position when the turn of WalkToPlace was last chosen
-	int           turnSide;     // 0x164, toggled by WalkToPlace
+	D3DVECTOR     turnStart;     // 0x158, where WalkToPlace chose its turn last
+	int           turnSide;     // 0x164, the side that WalkToPlace turns to
 	int           stillFrames;     // 0x168
 	float         fallStartY;     // 0x16C
 	int           visibility;     // 0x170
@@ -150,12 +150,12 @@ struct CSquadEnemy : CActBase, CMissionMember {
 	int           usePose2;     // 0x1C8
 	float         secondFrame;     // 0x1CC
 	float         walkBlend;    // 0x1D0
-	ColliderSphere * colliderTemplate;  // 0x1D4, the template of the collider
-	D3DVECTOR4    sweepFrom;     // 0x1D8, a sphere: centre and radius
-	D3DVECTOR4    sweepTo;     // 0x1E8, a sphere: centre and radius
-	CollisionQuery queries[6];   // 0x1F8, 0x44 bytes each
-	ColliderSphereQuery bodyQuery;   // 0x390, the body sphere of the object
-	CRouteWalker * walker;   // 0x3B4, the walk of the squad
+	ColliderSphere * colliderTemplate;  // 0x1D4
+	D3DVECTOR4    sweepFrom;     // 0x1D8
+	D3DVECTOR4    sweepTo;     // 0x1E8
+	CollisionQuery queries[6];   // 0x1F8
+	ColliderSphereQuery bodyQuery;   // 0x390
+	CRouteWalker * walker;   // 0x3B4
 	UINT          tag;           // 0x3B8, in g_lpTagManager, -1 for none
 	float         tagFraction;           // 0x3BC
 	float         tagOffset;           // 0x3C0
@@ -232,7 +232,7 @@ struct CSquadEnemy : CActBase, CMissionMember {
 	virtual void PlayFallBackward();
 	virtual void PlayFallBackwardLanding();
 
-	// Not virtual: the functions that the states and the slots call
+	// What the states call
 	void  BounceForward();
 	void  BounceBackward();
 	void  BounceRight();
@@ -254,8 +254,8 @@ struct CSquadEnemy : CActBase, CMissionMember {
 	void  PlaceFeet();
 	void  MoveToNextPosition();
 	void  UpdateAnimation();
-	void  PostAnimation();       // empty in this build
-	BOOL  MustStayDown();        // FALSE in this build
+	void  PostAnimation();       // empty
+	BOOL  MustStayDown();        // always FALSE
 };
 
 #endif

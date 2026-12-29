@@ -13,13 +13,11 @@ CThrownPickup (vtable 0x001CE030): a pickup that flies off from an enemy.
 
 eACTID spawnPickupList(CActBase * parent, MissionBinPickupList * pickupList);
 
-// Directions (to the left and to the right of the heading, turned by
-// TransformNormal) in which two pickups are thrown
+// Where the two pickups go, to the right and to the left of the heading
 extern D3DVECTOR g_pickupRightDirection;
 extern D3DVECTOR g_pickupLeftDirection;
 
-// The pickup that flies off (0xD0 bytes): it makes a CPickupList of one
-// pickup and moves it along a path that bounces on the stage.
+// Holds a CPickupList of one pickup and moves it, bouncing, over the stage
 struct CThrownPickup : CActBase {
 	enum {
 		STATE_FLIES,
@@ -27,13 +25,13 @@ struct CThrownPickup : CActBase {
 		STATE_ENDS
 	};
 
-	eACTID         pickupList;  // 0x44, the CPickupList that holds its pickup
+	eACTID         pickupList;  // 0x44
 	D3DVECTOR      previous;    // 0x48
 	D3DVECTOR      position;    // 0x54
 	D3DVECTOR      velocity;    // 0x60
 	int            state;       // 0x6C
-	UINT           settleFrames; // 0x70, frames since the second bounce
-	UINT           flightFrames; // 0x74, frames in the air
+	UINT           settleFrames; // 0x70, since the second bounce
+	UINT           flightFrames; // 0x74
 	UINT           bounces;     // 0x78
 	CollisionQuery query;       // 0x7C
 	D3DVECTOR      center;      // 0xC0
@@ -47,7 +45,7 @@ struct CThrownPickup : CActBase {
 	void Bounce();
 };
 
-// Throws two pickups from a position, to the left and to the right of the direction
+// Throws two pickups, to the left and to the right of the direction
 void __cdecl SpawnPickupPair(D3DVECTOR * position, D3DVECTOR * direction);
 
 #endif

@@ -30,15 +30,15 @@ struct CSpreadingFire : CActBase {
 	int                 state;       // 0x44
 	DWORD               unused_0x48;    // 0x48
 	int                 counter;     // 0x4C
-	D3DVECTOR           direction;   // 0x50, normalized, with y cleared
+	D3DVECTOR           direction;   // 0x50, along the ground, unit length
 	UINT                head;        // 0x5C, where the next flame goes
 	UINT                tail;        // 0x60, the oldest flame
 	Flame   flames[0x3C];      // 0x64
 	CollisionQuery      query;       // 0x424
-	ColliderSphereQuery spheres[0x10]; // 0x468, the collider is at +8 of each
-	D3DVECTOR           segmentFrom;   // 0x6A8, the segment that is tested against the stage
+	ColliderSphereQuery spheres[0x10]; // 0x468, for the flames near the player
+	D3DVECTOR           segmentFrom;   // 0x6A8, the line that is tested against the stage
 	D3DVECTOR           segmentTo;   // 0x6B4
-	int                 handle;      // 0x6C0, the sound that RequestSound started
+	int                 handle;      // 0x6C0, the sound
 
 	CSpreadingFire(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);
 	virtual ~CSpreadingFire();
@@ -50,7 +50,6 @@ struct CSpreadingFire : CActBase {
 	void QueueFlameQueries();
 };
 
-// Makes the fire at a place, spreading in a direction
 void __cdecl MakeSpreadingFire(D3DVECTOR * position, D3DVECTOR * direction);
 
 #endif

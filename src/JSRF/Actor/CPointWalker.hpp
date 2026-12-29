@@ -13,34 +13,38 @@ the aircraft and the tank derive from it.
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 float __fastcall vDistSquared(D3DVECTOR * u, D3DVECTOR * v);
 
-// A point of the list that the object walks (0x18 bytes)
+// A point of the way
 struct WalkPoint {
 	D3DVECTOR position;   // 0x00
-	float     speed;   // 0x0C the speed at the point
+	float     speed;   // 0x0C, at the point
 	float     segmentLength;   // 0x10
-	DWORD     heading;   // 0x14, 0x50 of the object is taken from the first
+	DWORD     heading;   // 0x14, at the point
 };
 
-// The parameters of a walk (0x2C bytes), shared by the walkers that derive
-// from CPointWalker
 struct PointWalkParams {
-	float accel;           // 0x00, the step up of the speed
-	float decel;           // 0x04, the step down
-	float fallStep;        // 0x08, the fall of one frame
-	float nearLimit;       // 0x0C, up to this distance the model shows fully
-	float fadeDistance;    // 0x10, the distance at which it fades
-	float goneDistance;    // 0x14, the distance at which it is gone
-	float reachDistance;   // 0x18, the distance at which a point is reached
-	int   maxTurn;         // 0x1C, the fastest turn
+	float accel;           // 0x00, of the speed, in a frame
+	float decel;           // 0x04, of the speed, in a frame
+	float fallStep;        // 0x08, of a frame
+	float nearLimit;       // 0x0C, up to here the model shows fully
+	float fadeDistance;    // 0x10, from here it fades
+	float goneDistance;    // 0x14, from here it is gone
+	float reachDistance;   // 0x18, how near a point has to be
+	int   maxTurn;         // 0x1C, of a frame
 	float unused_0x20;     // 0x20
-	int   turnStep;        // 0x24, the step of the turn
-	float routeDistance;   // 0x28, the distance at which the object is near the route
+	int   turnStep;        // 0x24, how fast the turn changes
+	float routeDistance;   // 0x28, how near the route has to be
 };
 
 struct CPointWalker;
 typedef void (CPointWalker::*PointWalkerState)();
 
 struct CPointWalker : CMissionComponent {
+	// Bits of the owner's flags, beside eOBJECTFLAG
+	enum {
+		FLAG_SPEEDS_UP   = 0x40000,
+		FLAG_OUT_OF_VIEW = 0x400000
+	};
+
 	enum {
 		STATE_PLACE_AT_START,
 		STATE_WAIT_FOR_PLAYER,
@@ -51,15 +55,15 @@ struct CPointWalker : CMissionComponent {
 	int                 step;       // 0x34
 	int                 nearest;   // 0x38
 	int                 index;      // 0x3C
-	float               stepDistance;   // 0x40, the distance that the last step walked
+	float               stepDistance;   // 0x40, what the last step walked
 	DWORD               soundHandle;         // 0x44
 	DWORD               secondSoundHandle;         // 0x48
 	BYTE                pad_0x4C[4];
-	DWORD               heading;   // 0x50, the heading of the first point
-	DWORD               nextHeading;   // 0x54, the heading of the point that is walked to
+	DWORD               heading;   // 0x50, at the first point
+	DWORD               nextHeading;   // 0x54, at the point it walks to
 	BYTE                pad_0x58[0xC];
 	int                 turnSpeed;   // 0x64
-	DWORD               releasePoint; // 0x68, 1 asks the draw to release the point
+	DWORD               releasePoint; // 0x68, asks the draw to release the point
 	UINT                count;      // 0x6C
 	WalkPoint *     points;     // 0x70
 	PointWalkerState * states;     // 0x74
@@ -76,12 +80,12 @@ struct CPointWalker : CMissionComponent {
 	virtual BOOL  TurnTowardPoint(int * angles, float distance, float * direction);
 
 	CPointWalker();
-	virtual ~CPointWalker();                                 // empty
+	virtual ~CPointWalker();
 
 	void AdjustSpeed(float limit);
 	void ChooseWalkDirection();
 	BOOL FindHitWithFlags(SegmentHits * lists, void ** found, DWORD mask); // does not use this
-	void Nop0Arg() { }   // what the state tables hold for a state with nothing to do
+	void Nop0Arg() { }   // for the states with nothing to do
 };
 
 

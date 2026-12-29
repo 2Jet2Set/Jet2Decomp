@@ -18,7 +18,7 @@ struct CKeikan2 : CSquadEnemy {
 	virtual ~CKeikan2();
 };
 
-// The sound for an event of the owner (stored in it by the factory)
+// The sound for an event of the owner
 int __cdecl PlayKeikan2Sound(int event, D3DVECTOR * soundPosition);
 
 // Makes the squad of a mission object

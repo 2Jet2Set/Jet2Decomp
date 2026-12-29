@@ -839,10 +839,10 @@ found:
 	int state;
 	if (cross.y >= 0.0f) {
 		this->owner->verticalSpeed = 0.9259259f;
-		state = 7;
+		state = STATE_FLY_RIGHT;
 	} else {
 		this->owner->verticalSpeed = 0.9259259f;
-		state = 9;
+		state = STATE_FLY_LEFT;
 	}
 	this->state = state;
 	this->animationState = state;

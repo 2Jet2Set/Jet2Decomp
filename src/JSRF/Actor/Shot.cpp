@@ -280,16 +280,16 @@ void __cdecl SpawnShot(CActBase * parent, D3DVECTOR * position, D3DVECTOR * dire
 		parent = g_lpActMan->GetAction(eACTID_MISSION);
 	}
 	switch (kind) {
-	case 0:
+	case eSHOT_RIFLE:
 		new CRifleShot(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction);
 		break;
-	case 1:
+	case eSHOT_HELI:
 		new CHeliShot(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction);
 		break;
-	case 2:
+	case eSHOT_TANKSHELL:
 		new CTankShell(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction);
 		break;
-	case 3:
+	case eSHOT_HAYASHI:
 		new CHayashiShot(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction);
 		break;
 	}

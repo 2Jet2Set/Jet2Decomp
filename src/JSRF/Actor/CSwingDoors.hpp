@@ -10,25 +10,22 @@ when something touches it and backwards afterwards.
 #include "../Player/PlayerHelpers.hpp" // vNorm
 #include "../../MUSASHI/MMatrix.hpp"
 
-// A motion (FileGet kind 3)
 #include "../Player/Motion.hpp"
 
-// Record of the stage object file (FileGet type 6, kind 5, 0xB) that the
-// placement selects (0x40 bytes)
+// The record of the stage object file that the placement selects
 struct SwingDoorRecord {
-	DWORD     model0Key;   // key of the first model (FileGet kind 2)
+	DWORD     model0Key;
 	DWORD     model1Key;   // key of the second model
-	DWORD     motion0Key;   // key of the first motion (FileGet kind 3)
+	DWORD     motion0Key;
 	DWORD     motion1Key;   // key of the second motion
-	D3DVECTOR objectOffset;   // offset of the object from the placement
-	D3DVECTOR model0Offset;   // offset of the first model
-	D3DVECTOR model1Offset;   // offset of the second model
+	D3DVECTOR objectOffset;   // from the placement
+	D3DVECTOR model0Offset;
+	D3DVECTOR model1Offset;
 	float     unused_0x34;
-	float     radius;   // radius, or 0 to take the first model's
+	float     radius;   // 0 for that of the first model
 	DWORD     unused_0x3C;
 };
 
-// The action with vtable 0x001CD770
 struct CSwingDoors : CActBase {
 	enum {
 		STATE_SET_UP,
@@ -49,9 +46,9 @@ struct CSwingDoors : CActBase {
 	UINT                  flags;       // 0x44
 	StageObjectPlacement placement;   // 0x48
 	SwingDoorRecord      data;       // 0x70
-	int                   regionHandle;    // handle from CStageRegions::FindRegion
+	int                   regionHandle;
 	float                 lightValue;
-	int                   regionVisible; // set by the draw list when its region is visible
+	int                   regionVisible;
 	int                   visible;
 	UINT                  fileIndex;   // 0xC0
 	CModel *   models[2];     // 0xC4
@@ -64,11 +61,11 @@ struct CSwingDoors : CActBase {
 	float                 axisX;
 	float                 axisY;
 	float                 axisZ;
-	float                 touchSide;   // 1 or -1: the side the object was touched from
+	float                 touchSide;   // 1 or -1, the side it was touched from
 	int                   alpha;       // 0x11C
 	float                 matrix[16];  // 0x120
-	int                   visibility;   // result of GetModelVisibility
-	float                 depth;   // depth from GetModelVisibility, becomes m_fZ
+	int                   visibility;   // an eMODELVISIBILITY
+	float                 depth;   // becomes m_fZ
 	int                   counter;
 	UINT                  state;       // 0x16C
 	float                 radius;      // 0x170

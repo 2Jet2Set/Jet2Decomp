@@ -121,7 +121,7 @@ int CMissionObject::UpdateRoute() {
 	}
 	if (node == this->startNode) {
 		this->route->node = node;
-		this->route->kind = 0;
+		this->route->kind = RouteStep::KIND_INSIDE;
 		this->route->point = &g_graphSearch->graph->nodes[node].center;
 		this->route->next->node = -1;
 		this->targetNode = node;

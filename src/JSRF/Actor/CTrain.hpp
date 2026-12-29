@@ -16,8 +16,8 @@ enum eTRAINFLAG {
 };
 
 struct CTrain : CMissionComponent {
-	int                      releasePoint;      // 0x30, set when the point has to be released
-	float                    lastTagFractions[4]; // 0x34, the fractions of the last frame
+	int                      releasePoint;      // 0x30, asks the draw to release the point
+	float                    lastTagFractions[4]; // 0x34, of the last frame
 	int sparkEffects[4];    // 0x44, the last is the one that IsOver asks about
 	int trailEffects[4];   // 0x54
 	int tagEffects[4];   // 0x64
@@ -31,9 +31,9 @@ struct CTrain : CMissionComponent {
 	Motion *                  secondGunClips[2]; // 0xA0
 	Motion *                   pose;          // 0xA8
 	Motion *                   pose2;         // 0xAC
-	float baseFrame;      // 0xB0, 200.0f
-	float                    frames[4];     // 0xB4, of clips
-	float                    gunFrames[2];  // 0xC4, of gunClips and secondGunClips
+	float baseFrame;      // 0xB0, of animation 0, at the start 200
+	float                    frames[4];     // 0xB4
+	float                    gunFrames[2];  // 0xC4, for both gunClips and secondGunClips
 	BYTE                     pad_0xCC[8];
 	ColliderSphereQuery      queries[4];    // 0xD4, two pairs of probes
 	ObjectCollisionEntry entry;         // 0x164
@@ -50,17 +50,16 @@ struct CTrain : CMissionComponent {
 	virtual void DrawFreezeCam(unsigned phase);
 	virtual ~CTrain();
 
-	// Not virtual
 	void PoseModels();
 	void PlaceProbes();
 	void EaseSpeed();
 	void UpdateWreck();
 };
 
-// The sound for an event of the owner (stored in it by the factory)
+// The sound for an event of the owner
 int __cdecl PlayTrainSound(int event, D3DVECTOR * position);
 
-// Makes the object and its state machine for a mission object
+// Makes the two machines of a mission object
 void __cdecl MakeTrain(CMissionObject * owner);
 
 #endif

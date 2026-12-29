@@ -18,15 +18,15 @@ CHeli (vtable 0x001CE804): the machine of a helicopter that flies a list of poin
 BOOL SampleBonePose(struct Motion * anim, float frame, UINT bone, struct AnimPose * out);
 int  __cdecl ATan(float a, float b);
 
-// The timings and the range of the attack (0x24 bytes, g_heliRecord)
+// The attack
 struct HeliRecord {
-	int   rearmFrames;  // 0x00, frames to wait after the attacks
+	int   rearmFrames;  // 0x00, frames until the next attack
 	int   unused_0x04;
-	float playerRange;   // 0x08, how near the player has to be
-	int   shotCount;    // 0x0C, shots in an attack
-	int   shotInterval;    // 0x10, frames between the shots
+	float playerRange;   // 0x08, to the player
+	int   shotCount;    // 0x0C, of an attack
+	int   shotInterval;    // 0x10, between the shots, in frames
 	int   unused_0x14;
-	int   firstShotFrames;    // 0x18, frames before the first shot
+	int   firstShotFrames;    // 0x18, before the first shot
 	int   unused_0x1C;
 	int   unused_0x20;
 };
@@ -37,11 +37,10 @@ typedef void (CHeli::*HeliState)();
 struct CHeli : CPointWalker {
 	// Bits of the owner's flags, beside eOBJECTFLAG
 	enum {
-		FLAG_OUT_OF_VIEW = 0x400000,
-		FLAG_FLIES       = 0x1000000, // along the animation of its point
-		FLAG_SHOOTS      = 0x2000000,
-		FLAG_PAINTED     = 0x4000000,
-		FLAG_GONE        = 0x8000000  // after the blast
+		FLAG_FLIES   = 0x1000000, // along the animation of its point
+		FLAG_SHOOTS  = 0x2000000,
+		FLAG_PAINTED = 0x4000000,
+		FLAG_GONE    = 0x8000000  // after the blast
 	};
 
 	// By g_heliStates, from its entry 9
@@ -65,24 +64,24 @@ struct CHeli : CPointWalker {
 		STATE_REMOVE
 	};
 
-	int                      pointIndex;      // 0x78, the point that the object is on, rounded
+	int                      pointIndex;      // 0x78, the point it is at, rounded
 	BYTE                     pad_0x7C[0xC];
-	int                      visibility;    // 0x88, how visible the model is (GetVisibility)
+	int                      visibility;    // 0x88, eVISIBILITY
 	HeliRecord *     record;        // 0x8C
-	int                      shotsLeft;       // 0x90, a countdown of shots
-	int                      gunTilt;              // 0x94, the angles of the gun
+	int                      shotsLeft;       // 0x90
+	int                      gunTilt;              // 0x94
 	int                      gunPitch;             // 0x98
 	int                      gunRoll;             // 0x9C
-	int                      mode;          // 0xA0, indexes the table from entry 9
+	int                      mode;          // 0xA0, MODE_*
 	D3DVECTOR4               viewSphere;        // 0xA4, the model's place in view space
-	int                      modeFrames;      // 0xB4, a countdown
+	int                      modeFrames;      // 0xB4, counted down
 	CModel **    models;        // 0xB8
 	Motion **       animations; // 0xBC, 0 at rest, 1 the shot, 2 the gun, from 5 on two for each point
 	Motion *                   blend;         // 0xC0
-	Motion *                  pointAnimation;      // 0xC4, the animation that plays
-	float                    animationFrame;      // 0xC8, its frame
-	float                    restFrame;            // 0xCC, frame of the rest animation
-	float                    fireFrame;             // 0xD0, frame of the shot
+	Motion *                  pointAnimation;      // 0xC4, the animation of its point
+	float                    animationFrame;      // 0xC8
+	float                    restFrame;            // 0xCC, of the rest animation
+	float                    fireFrame;             // 0xD0, of the shot
 	BYTE                     pad_0xD4[0xC];
 	float                    sinceShot;             // 0xE0
 	ColliderSphere *         collider;      // 0xE4
@@ -108,7 +107,7 @@ struct CHeli : CPointWalker {
 	virtual void UpdateContacts();
 	virtual BOOL TurnTowardPoint(int * angles, float distance, float * direction);
 
-	// States, by number in g_heliStates (the first three are the virtual slots)
+	// The states; the first three are in CPointWalker
 	void FlyToPoint();
 	void HoverAtPoint();
 	void HoverInPlace();
@@ -119,15 +118,14 @@ struct CHeli : CPointWalker {
 	void Shoot();
 	void Rearm();
 
-	// Not virtual
-	void HoldFire();                               // the empty state 9
+	void HoldFire();                               // MODE_HOLD_FIRE
 	void AimGunAtPlayer();
 	BOOL IsPlayerNearOtherEnd();
 	BOOL TurnToStartHeading();
 	void PlayAnimation();
 };
 
-// The sound for an event of the owner (stored in it by the factory)
+// The sound for an event of the owner
 int __cdecl PlayHeliSound(int event, D3DVECTOR * soundPosition);
 
 // Makes the machine of a mission object

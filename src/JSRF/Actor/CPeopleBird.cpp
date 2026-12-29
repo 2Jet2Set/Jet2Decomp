@@ -26,9 +26,9 @@ CPeopleBird::~CPeopleBird() {
 // Address: 0x000C20A0
 // Status: matching
 void CPeopleBird::TryFlee() {
-	if (this->state > 1 && this->state != 6) {
+	if (this->state > STATE_WAIT_UNSEEN && this->state != STATE_FLEE) {
 		if (this->IsPlayerComing()) {
-			this->state = 5;
+			this->state = STATE_START_FLEEING;
 		}
 	}
 }
@@ -38,7 +38,7 @@ void CPeopleBird::TryFlee() {
 // Flies up with an effect and a sound.
 void CPeopleBird::StartFleeing() {
 	this->frame = 0.0f;
-	this->state = 6;
+	this->state = STATE_FLEE;
 	this->animation = g_peopleShared->sharedAnimations[3];
 	this->speed = 0.6944444f;
 	g_missionGeometry->DirectionFromAngles(&this->angles.x, &this->direction.x);
@@ -60,8 +60,8 @@ void CPeopleBird::StartFleeing() {
 // Status: matching
 // Flies on, its effect with it, until nobody sees it.
 void CPeopleBird::Flee() {
-	if (!(this->flags & 1)) {
-		this->state = 0;
+	if (!(this->flags & FLAG_SEEN)) {
+		this->state = STATE_PLACE;
 		if (this->handle != -1) {
 			CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (manager != NULL) {

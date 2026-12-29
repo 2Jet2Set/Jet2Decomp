@@ -72,7 +72,7 @@ void CPeopleList::Exec0Default() {
 // Those that are seen and stand in their place
 void CPeopleList::Exec1Default() {
 	for (PeopleElement * element = this->first; element != NULL; element = element->next) {
-		if (element->cameraDistance <= 400.0f && (element->flags & 2) == 0 && (element->flags & 1) != 0) {
+		if (element->cameraDistance <= 400.0f && (element->flags & CPeople::FLAG_HIDDEN) == 0 && (element->flags & CPeople::FLAG_SEEN) != 0) {
 			element->TryFlee();
 		}
 	}
@@ -85,7 +85,7 @@ void CPeopleList::Exec1Default() {
 // All of them, then the shadows, then the outlines of those within 50
 void CPeopleList::DrawListDefault(unsigned phase) {
 	ScratchPad * pad = &g_scratchPad;
-	if (phase == 7) {
+	if (phase == eDRAWPHASE_DEPTH2) {
 		this->m_fZ = 20.0f;
 		return;
 	}
@@ -98,7 +98,7 @@ void CPeopleList::DrawListDefault(unsigned phase) {
 	element = this->first;
 	g_pMGameGLInterface->SetBlendFunc(0x306, 0);
 	for (; element != NULL; element = element->next) {
-		if ((element->flags & 2) == 0 && element->visibility == 2) {
+		if ((element->flags & CPeople::FLAG_HIDDEN) == 0 && element->visibility == CPeople::VISIBILITY_SHOWN) {
 			PushMatrix();
 			element->DrawShadow();
 			PopMatrix();
@@ -106,7 +106,7 @@ void CPeopleList::DrawListDefault(unsigned phase) {
 	}
 	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 	for (element = this->first; element != NULL; element = element->next) {
-		if ((element->flags & 2) == 0 && element->visibility == 2 && element->cameraDistance <= 50.0f) {
+		if ((element->flags & CPeople::FLAG_HIDDEN) == 0 && element->visibility == CPeople::VISIBILITY_SHOWN && element->cameraDistance <= 50.0f) {
 			PushMatrix();
 			element->DrawOutline();
 			PopMatrix();

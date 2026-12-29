@@ -154,7 +154,7 @@ void CChainAttack::PassTurn() {
 					return;
 				}
 			}
-			if ((g_missionPlayer->playerBox >= 0 || owner->kind == 8) && (flags & eOBJECTFLAG_BEATEN) == 0) {
+			if ((g_missionPlayer->playerBox >= 0 || owner->kind == eENEMY_TANK) && (flags & eOBJECTFLAG_BEATEN) == 0) {
 				float dx = owner->position.x - g_missionPlayer->playerPosition.x;
 				float dz = owner->position.z - g_missionPlayer->playerPosition.z;
 				float radius = this->params->radius;

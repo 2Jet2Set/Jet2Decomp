@@ -87,16 +87,16 @@ void CLightBeams::Draw(unsigned phase) {
 				g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_DECRSAT, D3DCMP_ALWAYS, 1);
 				node->models[3]->Draw(0, 0);
 				PopMatrix();
-				if (node->state == 2) {
+				if (node->state == CSearchLight::STATE_SHOOT_AT_PLAYER) {
 					TransformNormal(&light.lightDirection2.x, &node->normal.x);
 					g_lightStack.SetPart(&light);
 					g_lightStack.ApplyPartLights(TRUE);
 					g_pMGameGLInterface->SetCullMode(eCULLMODE_CW);
 					g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_INCRSAT, D3DCMP_NOTEQUAL, 0);
-					player->DrawListDefault(0xF);
+					player->DrawListDefault(eDRAWPHASE_SHADOWINCR1);
 					g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 					g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_DECRSAT, D3DCMP_NOTEQUAL, 0);
-					player->DrawListDefault(0x10);
+					player->DrawListDefault(eDRAWPHASE_SHADOWDECR1);
 				}
 				g_pMGameGLInterface->SetDepthFunc(D3DCMP_LESSEQUAL);
 				g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_KEEP, D3DCMP_EQUAL, 1);

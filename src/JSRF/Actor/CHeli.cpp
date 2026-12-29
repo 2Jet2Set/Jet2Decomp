@@ -413,7 +413,7 @@ void CHeli::Shoot() {
 				this->owner->flags |= FLAG_SHOOTS;
 				this->modeFrames = this->record->shotInterval;
 				this->sinceShot = 0.0f;
-				SpawnShot(NULL, &from, &to, 1);
+				SpawnShot(NULL, &from, &to, eSHOT_HELI);
 				this->shotsLeft--;
 				if (this->shotsLeft == 0) {
 					this->mode = MODE_REARM;

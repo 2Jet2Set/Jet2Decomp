@@ -7,7 +7,7 @@ CPatcar (vtable 0x001CEE44): the machine of a patrol car, a copy of CBenz with a
 
 #include "CBenz.hpp" // CBenz, CPointWalker, WalkPoint, SegmentHits, FindHitWithFlags
 
-// The sound callback that the factory stores in the owner, the counterpart of PlayBenzSound
+// The sound for an event of the owner
 int __cdecl PlayPatcarSound(int id, D3DVECTOR * position);
 
 void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
@@ -15,8 +15,7 @@ void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, stru
 struct CPatcar : CPointWalker {
 	// Bits of the owner's flags, beside eOBJECTFLAG
 	enum {
-		FLAG_OUT_OF_VIEW = 0x400000,
-		FLAG_WRECK       = 0x1000000
+		FLAG_WRECK = 0x1000000
 	};
 
 	// By g_patcarStates
@@ -39,13 +38,13 @@ struct CPatcar : CPointWalker {
 	BYTE                    pad_0xCC[4];
 	D3DVECTOR4              viewSphere;     // 0xD0, the model's place in view space
 	int                     visibility;     // 0xE0
-	float                   lastSpeed;       // 0xE4, the speed of the owner in the last frame
+	float                   lastSpeed;       // 0xE4, of the owner in the last frame
 	CModel * *            models;           // 0xE8
 	Motion * *               animations;     // 0xEC
 	Motion *                  pose;           // 0xF0
 	float                   frame;          // 0xF4
-	float                   accelFrame;      // 0xF8, the frame of animation 1 (the change of the speed), 0 to 2, 1 at rest
-	float                   turnFrame;       // 0xFC, the frame of animation 2 (the turn), 0 to 2, 1 at rest
+	float                   accelFrame;      // 0xF8, of animation 1: 0 brakes, 1 at rest, 2 speeds up
+	float                   turnFrame;       // 0xFC, of animation 2, by the turn: 1 straight on
 	float                   lightFrame;           // 0x100
 	ColliderSphere *        collider;       // 0x104
 	ColliderSphere *        shape;          // 0x108
@@ -83,7 +82,7 @@ struct CPatcar : CPointWalker {
 	void BlendAnimations();
 };
 
-// The factory: makes the object for a mission object
+// Makes the machine of a mission object
 void __cdecl MakePatcar(CMissionObject * object, MissionRecord * record);
 
 #endif

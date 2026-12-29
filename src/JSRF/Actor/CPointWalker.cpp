@@ -28,7 +28,7 @@ void CPointWalker::PlaceAtStart() {
 	this->heading = this->points->heading;
 	this->owner->verticalSpeed = 0;
 	this->owner->speed = 0;
-	this->owner->flags |= 0x420000;
+	this->owner->flags |= FLAG_OUT_OF_VIEW | eOBJECTFLAG_INCHASE;
 	this->nextHeading = this->points[this->index].heading;
 	this->position = this->points->position;
 	this->owner->position = this->points->position;
@@ -51,14 +51,14 @@ void CPointWalker::AdjustSpeed(float limit) {
 		if (this->owner->speed > limit) {
 			this->owner->speed = limit;
 		}
-		this->owner->flags |= 0x40000;
+		this->owner->flags |= FLAG_SPEEDS_UP;
 		return;
 	}
 	this->owner->speed -= this->params->decel;
 	if (this->owner->speed < limit) {
 		this->owner->speed = limit;
 	}
-	this->owner->flags &= ~0x40000;
+	this->owner->flags &= ~FLAG_SPEEDS_UP;
 }
 
 // Address: 0x000CD390

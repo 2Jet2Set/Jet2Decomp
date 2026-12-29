@@ -17,15 +17,14 @@ the targets of a point.
 struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
-// The action CFlameJet that MakeFlameJet makes is declared in CFlameJet.hpp
 int __cdecl MakeFlameJet(D3DVECTOR * position, D3DVECTOR * velocity);
 
-// A point of the list that the machine follows (0x18 bytes)
+// A point of the route
 struct RoutePoint {
 	D3DVECTOR   position; // 0x00
-	float       length;   // 0x0C, the distance to the next point
-	UINT        targetCount;   // 0x10, how many places the flame is aimed at from the stop
-	D3DVECTOR * targets;    // 0x14, the places of the stop
+	float       length;   // 0x0C, to the next point
+	UINT        targetCount;   // 0x10, the places that he sprays from here
+	D3DVECTOR * targets;    // 0x14
 };
 
 struct CFireKaijin;
@@ -71,8 +70,8 @@ struct CFireKaijin : CMissionComponent {
 		STATE_FADE_OUT
 	};
 
-	D3DVECTOR           lastOwnerPosition;    // 0x30, the position of the owner
-	UINT                count;       // 0x3C, the points
+	D3DVECTOR           lastOwnerPosition;    // 0x30, at the start of the frame
+	UINT                count;       // 0x3C
 	RoutePoint * points;      // 0x40
 	UINT                nearest;     // 0x44
 	int                 current;     // 0x48
@@ -81,10 +80,10 @@ struct CFireKaijin : CMissionComponent {
 	int                 aimPitch;
 	D3DVECTOR           direction;   // 0x58
 	int                 angle;       // 0x64
-	D3DVECTOR           groundNormal;    // 0x68, the normal of the ground
+	D3DVECTOR           groundNormal;    // 0x68
 	D3DVECTOR4          viewSphere;      // 0x74
 	int                 pickupSpawned;    // 0x84
-	int                 visibility;  // 0x88, how visible the model is (GetVisibility)
+	int                 visibility;  // 0x88, eVISIBILITY
 	UINT                blinkCount;      // 0x8C
 	float               blink;        // 0x90
 	float               fadeLevel;    // 0x94
@@ -96,7 +95,7 @@ struct CFireKaijin : CMissionComponent {
 	int                 index;       // 0xAC, the model that the file's animations use
 	Motion **       animations;        // 0xB0
 	Motion *             animation;   // 0xB4
-	Motion *              blend;       // 0xB8, a second animation or pose to blend with, NULL for none
+	Motion *              blend;       // 0xB8, NULL for none
 	Motion *             overlay1;    // 0xBC, NULL for none
 	Motion *              pose1;       // 0xC0
 	Motion *              pose2;       // 0xC4
@@ -115,7 +114,7 @@ struct CFireKaijin : CMissionComponent {
 	float               walkBlend;    // 0xF8
 	CollisionQuery      floor;       // 0xFC
 	CollisionQuery      around;      // 0x140
-	ColliderSphereQuery sphereQuery; // 0x184, the collider is at 0x18C
+	ColliderSphereQuery sphereQuery; // 0x184
 	BYTE                pad_0x1A8[0x0C];
 	float               sphereRadius;         // 0x1B4
 	UINT                tag;         // 0x1B8, -1 for none
@@ -123,7 +122,7 @@ struct CFireKaijin : CMissionComponent {
 	float               tagOffset;         // 0x1C0
 	int                 point;       // 0x1C4
 	int                 releasePoint; // 0x1C8
-	int                 handle;      // 0x1CC, the sound that RunCallback started, -1 for none
+	int                 handle;      // 0x1CC, the sound, -1 for none
 
 	CFireKaijin(CMissionObject * owner);
 	virtual ~CFireKaijin();
@@ -132,7 +131,7 @@ struct CFireKaijin : CMissionComponent {
 	virtual void Draw(unsigned phase);
 	virtual void DrawFreezeCam(unsigned phase);
 
-	// States, by number in g_fireKaijinStates
+	// The states
 	void PlaceAtStart();
 	void WalkToStop();
 	void AimFlame();
@@ -146,7 +145,6 @@ struct CFireKaijin : CMissionComponent {
 	void LandLeft();
 	void FadeOut();
 
-	// Not virtual
 	void ChooseNextPoint();
 	BOOL TurnToPoint();
 	BOOL WalkToPoint();
@@ -157,7 +155,7 @@ struct CFireKaijin : CMissionComponent {
 	void UpdateAnimation();
 	void UpdateWalk();
 
-	// Animation states, by number in g_fireKaijinAnimationStates
+	// The animations
 	void SetTurnOverlay();
 	void PlayStand();
 	void PlayWalk();
@@ -174,7 +172,7 @@ struct CFireKaijin : CMissionComponent {
 	void HoldLastFrame();
 };
 
-// The sound for an event of the owner (stored in it by the factory)
+// The sound for an event of the owner
 int __cdecl PlayFireKaijinSound(int event, D3DVECTOR * soundPosition);
 
 // Makes the machine of a mission object

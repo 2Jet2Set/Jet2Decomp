@@ -19,8 +19,7 @@ void __cdecl AddMapObject(int kind, D3DVECTOR * position);
 struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
-// What the group reads of the entry of a member in the record of the mission
-// object (0x20 bytes): where it starts, how it faces and the points that the light sweeps over
+// A light in the record of the mission object: where it stands, how it faces and the points that it sweeps over
 struct PathRecord {
 	D3DVECTOR   position;   // 0x00
 	Angles  angles;     // 0x0C
@@ -33,8 +32,7 @@ struct PathRecords {
 	PathRecord * records;   // 0x10
 };
 
-// The machine of the group (vtable 0x001CED6C, 0x3C bytes): brightens the screen
-// inside the light volumes of the group, by stencil
+// The machine of the group: brightens the screen inside the beams, by stencil
 struct CLightBeams : CMissionComponent {
 	CQuadBatch * buffer;     // 0x30
 	BYTE              pad_0x34[8];
@@ -63,12 +61,12 @@ struct CSearchLight : CActBase, CMissionMember {
 		STATE_STAY_FINISHED
 	};
 
-	int                      state;          // 0xBC, index of the state function in g_searchLightStates
+	int                      state;          // 0xBC, STATE_*
 	int                      counter;        // 0xC0
-	int                      turn;       // 0xC4, the turn
-	int                      tilt;       // 0xC8, the tilt
-	D3DVECTOR                target;         // 0xCC, the point it aims at
-	UINT                     index;          // 0xD8, of the point
+	int                      turn;       // 0xC4
+	int                      tilt;       // 0xC8
+	D3DVECTOR                target;         // 0xCC, where it aims
+	UINT                     index;          // 0xD8, of the point it aims at
 	D3DVECTOR                probeFrom;       // 0xDC
 	D3DVECTOR                probeTo;       // 0xE8
 	D3DVECTOR                normal;         // 0xF4
@@ -81,15 +79,15 @@ struct CSearchLight : CActBase, CMissionMember {
 	UINT                     pointCount;     // 0x160
 	CModel **              models;           // 0x164
 	Motion **            animations;           // 0x168
-	Motion *           pose;           // 0x16C, the pose the model is animated with
-	Motion *           startPose;      // 0x170, copy of pose that the blend at the end starts from
+	Motion *           pose;           // 0x16C, of the model
+	Motion *           startPose;      // 0x170, the pose that the blend at the end starts from
 	float                    glowFrame;              // 0x174
-	float                    finishBlend;    // 0x178, 0 to 1 once the member is finished (flag 0x2000)
+	float                    finishBlend;    // 0x178, 0 to 1 once it is finished
 	ObjectCollisionEntry entry;          // 0x17C
 	BYTE                     pad_0x184[0x24];
 	CollisionQuery           query;          // 0x1A8
 	ColliderCylinderQuery    cylinderQuery;  // 0x1EC
-	UINT                     shortRail;      // 0x210, a rail (MakeRail)
+	UINT                     shortRail;      // 0x210, from MakeRail
 	UINT                     longRail;      // 0x214
 	UINT                     tag;            // 0x218
 	float                    tagFraction;            // 0x21C
@@ -116,18 +114,17 @@ struct CSearchLight : CActBase, CMissionMember {
 	void ShootAtPlayer();
 	void TraceBeam();
 
-	// Not virtual
-	void StayFinished();                                     // the empty state 5
+	void StayFinished();                                     // STATE_STAY_FINISHED
 };
 
-// The state functions of the members, by state number (filled at start-up)
+// By state, filled at the start of the program
 typedef void (CSearchLight::*SearchLightState)();
 extern SearchLightState g_searchLightStates[];
 
-// The sound for an event of the owner (stored in it by the factory)
+// The sound for an event of the owner
 int __cdecl PlaySearchLightSound(int event, D3DVECTOR * position);
 
-// Makes the group of a mission object
+// Makes the lights of a mission object
 void __cdecl MakeSearchLight(CMissionObject * owner, PathRecords * record);
 
 #endif

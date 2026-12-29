@@ -16,8 +16,7 @@ shoots at the player. CPlacedKigurumi derives from it.
 struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
-// What the constructor reads of the record of the mission object that makes
-// the object (0x1C bytes: position and heading; the last word is not read)
+// What the constructor reads of the record of the mission object
 struct PlacedEnemyRecord {
 	D3DVECTOR  position;   // 0x00
 	Angles angles;     // 0x0C
@@ -29,8 +28,7 @@ struct PlacedEnemyRecords {
 	PlacedEnemyRecord * records;   // 0x10
 };
 
-// The numbers of the object, a record of 0x5C bytes like the walk parameters
-// of CKeikan (g_placedEnemyConfig)
+// The numbers, a record like the walk parameters of CKeikan
 struct PlacedEnemyConfig {
 	int   unused_0x00;
 	float unused_0x04;
@@ -44,26 +42,26 @@ struct PlacedEnemyConfig {
 	float unused_0x24;
 	float unused_0x28;
 	float unused_0x2C;
-	float nearLimit;   // up to this distance the model shows fully; it fades from the next one to hideDistance
+	float nearLimit;   // up to here the model shows fully, from fadeDistance to hideDistance it fades
 	float fadeDistance;
 	float hideDistance;
-	float fallAccel;   // the fall acceleration
-	float fallLimit;   // and its limit
+	float fallAccel;
+	float fallLimit;
 	float unused_0x44;
 	int   unused_0x48;
 	int   unused_0x4C;
-	int   turnStep;   // the step of the turn towards the player
+	int   turnStep;   // towards the player, in a frame
 	int   unused_0x54;
-	int   hitFrames;   // the length of the states of the hit, in frames
+	int   hitFrames;   // of the states of the hit
 };
 
-// More numbers (g_placedEnemyDelays, 9 words)
+// More numbers
 struct PlacedEnemyDelays {
 	int   unused_0x00;
 	int   unused_0x04;
 	float unused_0x08;
 	int   unused_0x0C;
-	int   shotInterval;    // frames between the shots
+	int   shotInterval;    // between the shots
 	int   unused_0x14;
 	int   firstShotFrames;
 	int   unused_0x1C;
@@ -72,10 +70,15 @@ struct PlacedEnemyDelays {
 
 struct CPlacedEnemy;
 typedef void (CPlacedEnemy::*PlacedEnemyState)();
-extern PlacedEnemyState g_placedEnemyAnimationTable[17];   // the functions of the animations, indexed by animState
-extern PlacedEnemyState g_placedEnemyStateTable[19];   // the state functions, indexed by state
+extern PlacedEnemyState g_placedEnemyAnimationTable[17];   // by animState
+extern PlacedEnemyState g_placedEnemyStateTable[19];   // by state
 
 struct CPlacedEnemy : CActBase, CMissionMember {
+	// Bits of flags, beside eMEMBERFLAG
+	enum {
+		FLAG_ON_OBJECT = 0x4000000 // which nothing reads
+	};
+
 	// By g_placedEnemyAnimationTable
 	enum {
 		ANIMATION_STAND,
@@ -120,50 +123,50 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 		STATE_VANISH
 	};
 
-	int                  state;          // 0xBC, index of the state function in g_placedEnemyStateTable
-	D3DVECTOR            step;       // 0xC0, the step of the last move
+	int                  state;          // 0xBC, STATE_*
+	D3DVECTOR            step;       // 0xC0, of the last move
 	D3DVECTOR            target;         // 0xCC, where the move ends
 	int                  counter;        // 0xD8
 	BYTE                 pad_0xDC[0xC];
 	D3DVECTOR            moveDirection;       // 0xE8
-	int                  turnStartHeading;       // 0xF4, the heading before the turn
+	int                  turnStartHeading;       // 0xF4, before the turn
 	BYTE                 pad_0xF8[0xC];
-	float                fallStartY;      // 0x104, the height at the start of a fall
-	int                  visibility;      // 0x108, how the model was drawn: 0, 1 or 2
+	float                fallStartY;      // 0x104, at the start of the fall
+	int                  visibility;      // 0x108, eVISIBILITY
 	UINT                 blinkCount;    // 0x10C
 	float                blink;               // 0x110
 	float                fadeLevel;      // 0x114
 	PlacedEnemyConfig * config;         // 0x118
 	PlacedEnemyDelays * delays;         // 0x11C
-	D3DVECTOR            startPosition;      // 0x120, where it starts
-	int                  startHeading;      // 0x12C, how it faces at the start
+	D3DVECTOR            startPosition;      // 0x120
+	int                  startHeading;      // 0x12C
 	CLayeredModel *  model;          // 0x130
 	CModel *  shadowModel;            // 0x134
 	Motion **  animations;           // 0x138
 	Motion *              animation;      // 0x13C
-	Motion *       blendFrom;      // 0x140, the animation to blend from
-	Motion *              turnAnim;      // 0x144, a second animation
+	Motion *       blendFrom;      // 0x140, blended with the animation
+	Motion *              turnAnim;      // 0x144, animation of the turn
 	Motion *               currentPose;      // 0x148
-	Motion *       secondPose;      // 0x14C, a pose
+	Motion *       secondPose;      // 0x14C
 	Motion *       savedPose;      // 0x150
 	float                frame;          // 0x154
-	float                blendFromFrame;      // 0x158, the frame of blendFrom
+	float                blendFromFrame;      // 0x158
 	float                turnPoseTime;      // 0x15C
-	float                blendWeight;      // 0x160, the blend
+	float                blendWeight;      // 0x160, of blendFrom
 	BYTE                 pad_0x164[4];
 	int                  animState;      // 0x168
 	int                  lastAnimState;      // 0x16C
 	int                  animPhase;      // 0x170
-	int                  useSecondPose;           // 0x174, 1 while the animation is posed in secondPose and currentPose follows it
+	int                  useSecondPose;           // 0x174, secondPose is posed and currentPose follows it
 	float                turnFrame;      // 0x178
 	ColliderSphere *     collider;       // 0x17C
-	ColliderSphere *     colliderTemplate;      // 0x180, the template of the collider
+	ColliderSphere *     colliderTemplate;      // 0x180
 	CollisionQuery       query;          // 0x184
 	ColliderSphereQuery  sphereQuery;    // 0x1C8
 	UINT                 tag;            // 0x1EC, in g_lpTagManager, -1 for none
 	float                tagFraction;            // 0x1F0
 	float                tagOffset;            // 0x1F4
-	int                  gunSound;              // 0x1F8, a sound of the owner
+	int                  gunSound;              // 0x1F8
 	int                  secondGunSound;        // 0x1FC
 
 	CPlacedEnemy(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record);
@@ -211,7 +214,6 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 	virtual void PlayFallBackward();
 	virtual void PlayFallBackwardLanding();
 
-	// Not virtual
 	void TurnTowardPlayer();
 	void Shoot(BOOL aimAtPlayer);
 	void BounceRight();
@@ -223,7 +225,7 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 	void UpdateAnimation();
 };
 
-// The sound for an event of the owner (stored in it by MakePlacedEnemy)
+// The sound for an event of the owner
 int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position);
 
 // Makes the objects of a mission object

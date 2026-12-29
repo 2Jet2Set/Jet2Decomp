@@ -40,7 +40,7 @@ static ArmKaijinState g_motionStates[24] = {
 // Runs the motion's function, from its start when the motion has changed, and poses the model.
 void CArmKaijin::UpdateAnimation() {
 	if (this->motion != this->previous) {
-		this->phase = 0;
+		this->phase = eANIMATIONPHASE_START;
 		this->previous = this->motion;
 		this->blendFrame = 0.0f;
 		this->frame = 0.0f;
@@ -73,7 +73,7 @@ void CArmKaijin::UpdateAnimation() {
 // Status: matching
 // Blends in the extra animation while the owner turns, and out when it faces its way.
 void CArmKaijin::UpdateFacingBlend() {
-	if (this->surface == 0) {
+	if (this->surface == SURFACE_FLOOR) {
 		if (this->owner->angles.y != this->angle) {
 			this->blendWeight += 0.1f;
 			if (this->blendWeight > 1.0f) {
@@ -98,8 +98,8 @@ void CArmKaijin::UpdateFacingBlend() {
 // Address: 0x000D5350
 // Status: matching
 void CArmKaijin::LoopWithBlend() {
-	if (this->phase == 0) {
-		this->phase = 1;
+	if (this->phase == eANIMATIONPHASE_START) {
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
@@ -117,15 +117,15 @@ void CArmKaijin::StartStanding() {
 // Address: 0x000D53C0
 // Status: matching
 void CArmKaijin::PlayExtendArm() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		if (this->armBone == 0x12) {
-			if (this->surface != 0) {
+			if (this->surface != SURFACE_FLOOR) {
 				this->overlay = this->animations[27];
 				goto overlay;
 			}
 			this->animation = this->animations[26];
 		} else {
-			if (this->surface != 0) {
+			if (this->surface != SURFACE_FLOOR) {
 				this->overlay = this->animations[37];
 				goto overlay;
 			}
@@ -134,11 +134,11 @@ void CArmKaijin::PlayExtendArm() {
 		this->frame = 0.0f;
 overlay:
 		this->overlayFrame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
-	if (this->surface != 0) {
+	if (this->surface != SURFACE_FLOOR) {
 		AdvanceMotionFrame(this->overlay, &this->overlayFrame, 0.5f, FALSE);
 	}
 }
@@ -146,7 +146,7 @@ overlay:
 // Address: 0x000D54A0
 // Status: matching
 void CArmKaijin::LoopOnArm() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		if (this->armBone == 0x12) {
 			this->animation = this->animations[15];
 		} else {
@@ -154,7 +154,7 @@ void CArmKaijin::LoopOnArm() {
 		}
 		this->frame = 0.0f;
 		this->usePose2 = 0;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
@@ -163,36 +163,36 @@ void CArmKaijin::LoopOnArm() {
 // Address: 0x000D5500
 // Status: matching
 void CArmKaijin::PlayArmEnd() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		if (this->armBone == 0x12) {
 			this->animation = this->animations[8];
 		} else {
 			this->animation = this->animations[11];
 		}
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D5580
 // Status: matching
 void CArmKaijin::PlayFall() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		if (this->armBone == 0x12) {
 			this->animation = this->animations[10];
 		} else {
 			this->animation = this->animations[13];
 		}
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
@@ -201,18 +201,18 @@ void CArmKaijin::PlayFall() {
 // The floor has no case and would leave index unset; an arm on the floor ends in WalkArm.
 void CArmKaijin::PlayLandOnSurface() {
 	int index;
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		switch (this->surface) {
-		case 1:
+		case SURFACE_WALL:
 			index = (this->armBone != 0x12) * 2 + 3;
 			break;
-		case 2:
+		case SURFACE_CEILING:
 			index = (this->armBone != 0x12) * 2 + 0x32;
 			break;
 		}
 		this->animation = this->animations[index];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
@@ -225,14 +225,14 @@ void CArmKaijin::PlayLandOnSurface() {
 void CArmKaijin::StartSurfaceLoop() {
 	int index;
 	switch (this->surface) {
-	case 0:
+	case SURFACE_FLOOR:
 		index = 0x2c;
 		this->usePose2 = 0;
 		break;
-	case 1:
+	case SURFACE_WALL:
 		index = (this->armBone != 0x12) * 2 + 4;
 		break;
-	case 2:
+	case SURFACE_CEILING:
 		index = (this->armBone != 0x12) * 2 + 0x33;
 		break;
 	}
@@ -244,10 +244,10 @@ void CArmKaijin::StartSurfaceLoop() {
 // Address: 0x000D5710
 // Status: matching
 void CArmKaijin::PlayBeforeArm() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		Motion * start;
 		if (this->armBone == 0x12) {
-			if (this->surface != 0) {
+			if (this->surface != SURFACE_FLOOR) {
 				this->overlay = this->animations[25];
 				goto overlay;
 			}
@@ -255,7 +255,7 @@ void CArmKaijin::PlayBeforeArm() {
 			this->animation = start;
 			this->frame = 0.0f;
 		} else {
-			if (this->surface != 0) {
+			if (this->surface != SURFACE_FLOOR) {
 				this->overlay = this->animations[35];
 				goto overlay;
 			}
@@ -265,20 +265,20 @@ void CArmKaijin::PlayBeforeArm() {
 		}
 overlay:
 		this->overlayFrame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	BOOL done;
-	if (this->surface != 0) {
+	if (this->surface != SURFACE_FLOOR) {
 		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 		done = AdvanceMotionFrame(this->overlay, &this->overlayFrame, 0.5f, TRUE);
 		if (done) {
-			this->phase = 2;
+			this->phase = eANIMATIONPHASE_OVER;
 		}
 	} else {
 		done = AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);
 		if (done) {
-			this->phase = 2;
+			this->phase = eANIMATIONPHASE_OVER;
 		}
 	}
 }
@@ -286,28 +286,28 @@ overlay:
 // Address: 0x000D5800
 // Status: matching
 void CArmKaijin::PlayHoldArm() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		if (this->armBone == 0x12) {
-			if (this->surface != 0) {
+			if (this->surface != SURFACE_FLOOR) {
 				this->overlay = this->animations[27];
-				this->phase = 1;
+				this->phase = eANIMATIONPHASE_PLAYS;
 				return;
 			}
 			this->animation = this->animations[26];
-			this->phase = 1;
+			this->phase = eANIMATIONPHASE_PLAYS;
 			return;
 		}
-		if (this->surface != 0) {
+		if (this->surface != SURFACE_FLOOR) {
 			this->overlay = this->animations[37];
-			this->phase = 1;
+			this->phase = eANIMATIONPHASE_PLAYS;
 			return;
 		}
 		this->animation = this->animations[36];
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
-	if (this->surface != 0) {
+	if (this->surface != SURFACE_FLOOR) {
 		AdvanceMotionFrame(this->overlay, &this->overlayFrame, 0.5f, FALSE);
 	}
 }
@@ -315,16 +315,16 @@ void CArmKaijin::PlayHoldArm() {
 // Address: 0x000D58E0
 // Status: matching
 void CArmKaijin::PlayAfterRetract() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		if (this->armBone == 0x12) {
-			if (this->surface != 0) {
+			if (this->surface != SURFACE_FLOOR) {
 				this->overlay = this->animations[29];
 			} else {
 				this->animation = this->animations[28];
 				this->frame = 0.0f;
 			}
 		} else {
-			if (this->surface != 0) {
+			if (this->surface != SURFACE_FLOOR) {
 				this->overlay = this->animations[39];
 			} else {
 				this->animation = this->animations[38];
@@ -332,19 +332,19 @@ void CArmKaijin::PlayAfterRetract() {
 			}
 		}
 		this->overlayFrame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
-	if (this->surface != 0) {
+	if (this->surface != SURFACE_FLOOR) {
 		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 		if (AdvanceMotionFrame(this->overlay, &this->overlayFrame, 0.5f, TRUE)) {
-			this->phase = 2;
+			this->phase = eANIMATIONPHASE_OVER;
 		}
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animation = this->animations[44];
 			this->frame = 0.0f;
-			this->phase = 2;
+			this->phase = eANIMATIONPHASE_OVER;
 		}
 	}
 }
@@ -352,10 +352,10 @@ void CArmKaijin::PlayAfterRetract() {
 // Address: 0x000D5A00
 // Status: matching
 void CArmKaijin::PlayGetUpLeft() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[19];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
@@ -366,10 +366,10 @@ void CArmKaijin::PlayGetUpLeft() {
 // Address: 0x000D5A60
 // Status: matching
 void CArmKaijin::PlayGetUpRight() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[18];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
@@ -380,66 +380,66 @@ void CArmKaijin::PlayGetUpRight() {
 // Address: 0x000D5AC0
 // Status: matching
 void CArmKaijin::PlayFlyRight() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[46];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D5B30
 // Status: matching
 void CArmKaijin::PlayLandRight() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[47];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D5BA0
 // Status: matching
 void CArmKaijin::PlayFlyLeft() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[48];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D5C10
 // Status: matching
 void CArmKaijin::PlayLandLeft() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[49];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D5C80
 // Status: matching
 void CArmKaijin::PlayThrownUp() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[20];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
@@ -448,14 +448,14 @@ void CArmKaijin::PlayThrownUp() {
 // Address: 0x000D5CD0
 // Status: matching
 void CArmKaijin::PlayLandThrown() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[21];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
@@ -463,7 +463,7 @@ void CArmKaijin::PlayLandThrown() {
 // Status: matching
 // Plays the animation 0 or 1 when the last one was of its group, else 0x2D, and then holds the last frame.
 void CArmKaijin::PlayTagged() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		Motion * * table = this->animations;
 		UINT i = 0;
 		Motion * * entry = table;
@@ -489,7 +489,7 @@ void CArmKaijin::PlayTagged() {
 			entry++;
 		} while (i < 0x37);
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
@@ -500,9 +500,9 @@ void CArmKaijin::PlayTagged() {
 // Address: 0x000D5E20
 // Status: matching
 void CArmKaijin::HoldLastFrame() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		int frames = this->animation->frames;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		this->frame = (float)frames - 1.0f;
 	}
 }

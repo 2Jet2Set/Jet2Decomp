@@ -584,10 +584,10 @@ UINT CPlayer::DropSteepContacts(CollisionContact * contacts, UINT count) {
 
 // Address: 0x00088620
 // Status: matching
-// Sweeps a sphere from `from` to `to` and gathers what it touches in contacts, at most 20. A triangle joins the
-// contact whose plane it shares, or makes a new one; objects are skipped while skating to a target. A contact
-// wholly behind another goes. Of two behind each other the ceiling goes, else the one that
-// faces the sweep less (the deeper one when there is hardly any sweep). Returns the new count.
+// Sweeps a sphere from `from` to `to` and gathers what it touches in contacts, at most 20. A triangle joins
+// the contact whose plane it shares, or makes a new one; objects are skipped while skating to a target. A
+// contact wholly behind another goes. Of two behind each other the ceiling goes, else the one that faces the
+// sweep less (the deeper one when there is hardly any sweep). Returns the new count.
 UINT CPlayer::SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, CollisionContact * contacts, UINT count, UINT mask, float radius) {
 	SegmentHits hits;
 	UINT j;

@@ -13,31 +13,31 @@ CRouteWalker (vtable 0x001CE320): the machine that walks a mission object along 
 #include "../Effect/CLensFlare.hpp" // CollisionQuery
 #include "../../MUSASHI/MMatrix.hpp"
 
-// What the movement states read of their parameters (0x5C bytes): the walks of the squads and the bounce machine each keep one record
+// What the movement states read of their parameters; each kind of squad has its own
 struct RouteWalkerParams {
-	int   waitFrames;   // 0x00, the number of frames of the state that waits
-	float walkSpeed;   // 0x04, the speed to reach
+	int   waitFrames;   // 0x00, of the state that waits
+	float walkSpeed;   // 0x04
 	float chaseSpeed;   // 0x08
 	float catchUpSpeed;       // 0x0C
-	float accelStep;   // 0x10, the step up
-	float decelStep;   // 0x14, the step down
-	float seeDistance;   // 0x18, the distance at which the player is seen
+	float accelStep;   // 0x10, of the speed, in a frame
+	float decelStep;   // 0x14, of the speed, in a frame
+	float seeDistance;   // 0x18, from here the player is seen
 	float placeDistance;        // 0x1C
 	float followDistance;         // 0x20
 	float nearDistance;         // 0x24
 	float arriveDistance;         // 0x28
 	float leaveDistance;              // 0x2C
-	float nearLimit;      // 0x30, up to this distance the model shows fully
-	float fadeDistance;   // 0x34, the distance at which it fades
-	float goneDistance;   // 0x38, the distance at which it is gone
+	float nearLimit;      // 0x30, up to here the model shows fully
+	float fadeDistance;   // 0x34, from here it fades
+	float goneDistance;   // 0x38, from here it is gone
 	float fallStep;   // 0x3C
 	float maxFallSpeed;   // 0x40
-	float hopDistance;   // 0x44, the distance of a hop
-	int   hopFrames;   // 0x48, the frames of a hop, and how far ahead the curve of the player is read
-	int   turnStep;   // 0x4C, the step of the turn
-	int   turnAccel;   // 0x50, the step of the turn speed
+	float hopDistance;   // 0x44
+	int   hopFrames;   // 0x48, also how far ahead the player's way is read
+	int   turnStep;   // 0x4C, how fast it turns
+	int   turnAccel;   // 0x50, how fast the turn grows
 	int   idleFrames;         // 0x54
-	int   stateFrames;   // 0x58, the frames of a state
+	int   stateFrames;   // 0x58
 };
 
 #include "MissionComponent.hpp"
@@ -48,8 +48,7 @@ struct RouteWalkerParams {
 struct CRouteWalkerBase : CMissionComponent {
 };
 
-// A mission object's walk (0x108 bytes). The state functions are the virtual
-// functions from slot 5; g_routeWalkerStates lists them by state number.
+// A mission object's walk
 struct CRouteWalker : CRouteWalkerBase {
 	// By g_routeWalkerStates
 	enum {
@@ -73,7 +72,7 @@ struct CRouteWalker : CRouteWalkerBase {
 	D3DVECTOR        heading;     // 0x50
 	float            arriveLimit;          // 0x5C
 	D3DVECTOR        lastGraphPosition; // 0x60
-	int              handle;      // 0x6C, the sound that RunCallback started, -1 for none
+	int              handle;      // 0x6C, the sound, -1 for none
 	CollisionQuery   floor;       // 0x70
 	CollisionQuery   around;      // 0xB4
 	D3DVECTOR        center;      // 0xF8
@@ -96,7 +95,6 @@ struct CRouteWalker : CRouteWalkerBase {
 	virtual void Leave();
 	virtual void WaitIdle();
 
-	// Not virtual
 	BOOL  WalkRoute();
 	void  JoinChain();
 	void  QueueCollisionQueries();

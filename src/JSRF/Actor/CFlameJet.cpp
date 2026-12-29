@@ -16,7 +16,7 @@ static ColliderSphere g_effectSphere = { g_effectSphereParts, 1, { 0.0f, 0.0f, 0
 // Status: matching
 CFlameJet::CFlameJet(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CActBase(lpParent, ActID, Flags) {
-	this->state = 0;
+	this->state = STATE_EMIT;
 	this->flags = 0;
 	this->emitFrames = 0;
 	this->head = 0;
@@ -46,8 +46,8 @@ CFlameJet::~CFlameJet() {
 // Status: matching
 // Makes no more flames; the action goes when the last one is over.
 void CFlameJet::Stop() {
-	if (this->state == 0) {
-		this->state = 3;
+	if (this->state == STATE_EMIT) {
+		this->state = STATE_STOPPED;
 	}
 }
 
@@ -100,7 +100,7 @@ void CFlameJet::UpdateEffects() {
 	}
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager == NULL || manager->IsOver(this->effects[this->head].handle) != 0) {
-		this->flags |= 1;
+		this->flags |= FLAG_EFFECTS_OVER;
 	}
 }
 
@@ -151,7 +151,7 @@ void CFlameJet::TestJetHit() {
 		segment[0] = this->effects[this->head].position;
 		segment[1] = this->effects[this->tail].position;
 		if (g_collisionManager.TraceSegment(&this->query.results, &segment[0], &segment[1], &probe, eSURFACEMASK_ALL, -1)) {
-			if (!(this->flags & 2)) {
+			if (!(this->flags & FLAG_FIRE_STARTED)) {
 				void * hit;
 				if (g_collisionManager.NearestContact(&probe, &hit) == 0) {
 					this->hit = ((SegmentStageHit *)hit)->point;
@@ -159,7 +159,7 @@ void CFlameJet::TestJetHit() {
 					this->hit = ((SegmentObjectHit *)hit)->point;
 				}
 				MakeSpreadingFire(&this->hit, &this->effects[this->tail].velocity);
-				this->flags |= 2;
+				this->flags |= FLAG_FIRE_STARTED;
 			}
 			if (this->tail != this->head) {
 				CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);

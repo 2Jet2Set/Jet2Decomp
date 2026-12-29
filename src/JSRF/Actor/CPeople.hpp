@@ -20,12 +20,11 @@ extern CMissionGeometry * g_missionGeometry;
 
 #include "../../MUSASHI/PaddedVector.hpp"
 
-// One record of the table (0x14 bytes)
 struct PeoplePathRecord {
 	BYTE        kind;      // 0x00, 0xFF ends the table
-	BYTE        variant;   // 0x01, index into the tables of speeds and animations
+	BYTE        variant;   // 0x01, index into the tables of speeds and of animations
 	BYTE        playLandingFirst;
-	BYTE        count;     // 0x03, points of the path
+	BYTE        count;     // 0x03, the points of the path
 	D3DVECTOR * path;      // 0x04
 	Angles      angles;    // 0x08
 };
@@ -34,7 +33,7 @@ struct PeoplePathList {
 	UINT               count;
 };
 
-// Tables of the effects (a sound per kind, a speed per variant), and a float read by TurnToPathPoint
+// The sound by kind, the speed by variant, and a step for TurnToPathPoint
 struct PeopleSound {
 	short unused_0x00;
 	short soundID;   // 0x02
@@ -48,8 +47,6 @@ struct PeopleSpeed {
 };
 extern PeopleSpeed g_peopleSpeeds[40];
 
-// Cdecl helpers of the sound queue (IsSoundOfBankPlaying tells whether the sound
-// id of the bank index is playing)
 BOOL IsSoundOfBankPlaying(UINT id, UINT index);
 UINT __fastcall StepRng(void * random);
 
@@ -84,15 +81,15 @@ struct CPeople {
 		STATE_STAY_LANDED
 	};
 
-	virtual void Place();                          // state 0: sets the object up
-	virtual void WaitUnseen();                     // state 1
-	virtual void Walk();                           // state 2
-	virtual void Stand();                          // state 3
-	virtual void PlayToEnd();                      // state 4
-	virtual void StartFleeing();                   // state 5
-	virtual void Flee();                           // state 6
-	virtual void PlayLanding();                    // state 7
-	virtual void StayLanded();                     // state 8
+	virtual void Place();
+	virtual void WaitUnseen();
+	virtual void Walk();
+	virtual void Stand();
+	virtual void PlayToEnd();
+	virtual void StartFleeing();
+	virtual void Flee();
+	virtual void PlayLanding();
+	virtual void StayLanded();
 	virtual ~CPeople();
 	virtual void Update();
 	virtual void TryFlee();
@@ -103,7 +100,7 @@ struct CPeople {
 	virtual BOOL IsPlayerComing();
 
 	D3DVECTOR        position;      // 0x04
-	D3DVECTOR        target;        // 0x10, where the object goes
+	D3DVECTOR        target;        // 0x10, where it goes
 	Angles           angles;        // 0x1C
 	float            speed;         // 0x28
 	float            vy;            // 0x2C
@@ -113,13 +110,13 @@ struct CPeople {
 	int              pathStep;      // 0x3C
 	int              heading;       // 0x40
 	float            distance;      // 0x44, to the nearest player
-	float            cameraDistance;      // 0x48, distance from the camera
-	int              visibility;    // 0x4C, 0 to 3
+	float            cameraDistance;      // 0x48
+	int              visibility;    // 0x4C, VISIBILITY_*
 	D3DVECTOR        direction;     // 0x50
-	float            nearestSide;      // 0x5C, side of the nearest player
+	float            nearestSide;      // 0x5C, of the nearest player, which side they are on
 	UINT             kind;          // 0x60, from the record
 	int              variant;       // 0x64
-	int              nearest;       // 0x68, index of the nearest player
+	int              nearest;       // 0x68, the nearest player
 	float            light;         // 0x6C
 	int              lastVariant;   // 0x70
 	float            duration;      // 0x74
@@ -144,7 +141,7 @@ struct CPeople {
 extern PeopleState g_peopleStates[9];
 
 struct CPeopleBird : CPeople {
-	int handle;                                                          // 0xCC, in the effect manager
+	int handle;                                                          // 0xCC, its effect, -1 for none
 
 	CPeopleBird(PeoplePathRecord * record);
 	virtual ~CPeopleBird();

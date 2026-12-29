@@ -82,7 +82,7 @@ CMissile::CMissile(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR 
 // Status: matching
 void CMissile::Exec0Default() {
 	(this->*g_missileStates[this->state])();
-	if (!(this->contactFlags & 1)) {
+	if (!(this->contactFlags & CONTACT_TOUCHED)) {
 		PushIdentityMatrix();
 		TranslateCoord(&this->segmentEnd.x);
 		RotateY(this->segmentAngles[1] + 0x8000);
@@ -106,7 +106,7 @@ void CMissile::Exec0Default() {
 // Address: 0x000E7540
 // Status: matching
 void CMissile::Exec1Default() {
-	if (!(this->contactFlags & 1)) {
+	if (!(this->contactFlags & CONTACT_TOUCHED)) {
 		this->StopAtContact();
 	}
 }
@@ -128,7 +128,7 @@ void CMissile::DrawListDefault(unsigned phase) {
 		this->m_fZ = place.z;
 		break;
 	case eDRAWPHASE_OPAQUE1:
-		if (!(this->contactFlags & 1)) {
+		if (!(this->contactFlags & CONTACT_TOUCHED)) {
 			TranslateCoord(&this->segmentEnd.x);
 			RotateY(this->segmentAngles[1] + 0x8000);
 			RotateX(this->segmentAngles[0]);
@@ -208,7 +208,7 @@ void CMissile::FadeTrail() {
 	}
 	this->counter++;
 	if (this->counter > 0x3C) {
-		this->state = 5;
+		this->state = STATE_DONE;
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}
@@ -239,13 +239,13 @@ void CMissile::StopAtContact() {
 				} else {
 					this->movedPlace = ((SegmentObjectHit *)hit)->point;
 				}
-				DWORD flags = this->contactFlags | 1;
+				DWORD flags = this->contactFlags | CONTACT_TOUCHED;
 				this->state = STATE_BURST;
 				this->contactFlags = flags;
 			}
 		}
 	} else {
-		DWORD flags = this->contactFlags | 1;
+		DWORD flags = this->contactFlags | CONTACT_TOUCHED;
 		this->state = STATE_BURST;
 		this->contactFlags = flags;
 	}

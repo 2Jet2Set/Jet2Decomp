@@ -536,7 +536,7 @@ void CSearchLight::ShootAtPlayer() {
 		TransformVertex(&muzzle.x, &g_muzzleOffset.x);
 		PopMatrix();
 		vSub(&direction, &muzzle);
-		SpawnShot(NULL, &muzzle, &direction, 0);
+		SpawnShot(NULL, &muzzle, &direction, eSHOT_RIFLE);
 	}
 	if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
 		this->owner->MoveSoundHandle(this->gunSound, &this->position);

@@ -22,9 +22,16 @@ sight that it lays on the player.
 struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
-// A point that is shown by a scale (0 to 1) and follows the player's place. Its four states are the entries 34 to 37
-// of g_hayashiStates; the original's class is not known.
+// A point over the player, drawn by its scale. Its states are the entries 34 to 37 of g_hayashiStates; what
+// the original called it is not known.
 struct CPlayerPoint : CActBase {
+	enum {
+		STATE_FADE_IN,
+		STATE_MOVE_TO_PLAYER,
+		STATE_STAY_AT_PLAYER,
+		STATE_FADE_OUT
+	};
+
 	int       state;      // 0x44
 	BYTE      pad_0x48[8];
 	D3DVECTOR position;    // 0x50
@@ -123,46 +130,46 @@ struct CHayashi : CRouteWalker {
 
 	int                  shotsLeft;      // 0x108
 	BYTE                 pad_0x10C[4];
-	UINT                 count;         // 0x110, the points
-	D3DVECTOR4 *         points;        // 0x114, 16 bytes each
-	UINT                 index;         // 0x118, the point that the owner walks to
-	int                  angle;         // 0x11C, the owner's turn at the start of the frame
+	UINT                 count;         // 0x110
+	D3DVECTOR4 *         points;        // 0x114
+	UINT                 index;         // 0x118, the point that he walks to
+	int                  angle;         // 0x11C, at the start of the frame
 	BYTE                 pad_0x120[4];
-	D3DVECTOR            push;          // 0x124, the direction in which the stage pushed the object back
+	D3DVECTOR            push;          // 0x124, away from the stage that he hit
 	BYTE                 pad_0x130[0x14];
-	D3DVECTOR            previous;      // 0x144, the owner's place at the start of the frame
+	D3DVECTOR            previous;      // 0x144, the place at the start of the frame
 	D3DVECTOR4           viewSphere;        // 0x150, the model's place in view space
 	int                  pickupSpawned;     // 0x160
-	int                  visibility;    // 0x164, how visible the model is (GetVisibility)
+	int                  visibility;    // 0x164, eVISIBILITY
 	UINT                 blinkCount;        // 0x168
 	float                blink;         // 0x16C
 	float                fadeLevel;     // 0x170
-	float                groundHeight;  // 0x174, the height at the last frame on the ground
+	float                groundHeight;  // 0x174, at the last frame on the ground
 	int                  effect;           // 0x178, -1
 	UINT                 hits;          // 0x17C
 	CModel ** models;       // 0x180
-	int                  index1;        // 0x184, the models that follow the first
+	int                  index1;        // 0x184, the models drawn with the first
 	int                  index2;        // 0x188
 	int                  index3;        // 0x18C
 	Motion **        animations;          // 0x190
 	Motion *              animation;     // 0x194
-	Motion *               blend;         // 0x198, a second animation or pose to blend with, NULL for none
+	Motion *               blend;         // 0x198, NULL for none
 	Motion *              overlay;       // 0x19C, NULL for none
 	Motion *               pose1;         // 0x1A0
 	Motion *               pose2;         // 0x1A4
 	Motion *               pose3;         // 0x1A8
-	float                frame;         // 0x1AC, in the animation
-	float                frameBlend;    // 0x1B0, in the blend
+	float                frame;         // 0x1AC
+	float                frameBlend;    // 0x1B0
 	float                frameOverlay;  // 0x1B4
 	float                weightBlend;   // 0x1B8
-	float                blendLeft;     // 0x1BC, how long the blend lasts
-	int                  animationState;      // 0x1C0, the animation that the state plays
+	float                blendLeft;     // 0x1BC, how much of the blend is left
+	int                  animationState;      // 0x1C0, ANIMATION_*
 	int                  lastAnimation;     // 0x1C4
 	int                  animPhase;     // 0x1C8
-	float                walkFrame;     // 0x1CC, in the walk animation
-	float                walkBlend;     // 0x1D0, how much of the second walk animation
+	float                walkFrame;     // 0x1CC
+	float                walkBlend;     // 0x1D0, the weight of the second walk animation
 	BYTE                 pad_0x1D4[0xCC];
-	ColliderSphereQuery  sphereQuery;   // 0x2A0, the collider is at 0x2A8
+	ColliderSphereQuery  sphereQuery;   // 0x2A0
 	UINT                 tag;           // 0x2C4, -1 for none
 	float                tagFraction;     // 0x2C8
 	float                tagOffset;     // 0x2CC
@@ -187,7 +194,7 @@ struct CHayashi : CRouteWalker {
 	virtual void StartLeaving();
 	virtual void Leave();
 
-	// States, by number in g_hayashiStates (the ones in this object's first part)
+	// The states
 	void LandForward();
 	void LieForward();
 	void LandBackward();
@@ -202,7 +209,7 @@ struct CHayashi : CRouteWalker {
 	void FlyLeft();
 	void StartFatalFall();
 	void FatalFall();
-	void PlayNothing() {}                              // the empty animation 2
+	void PlayNothing() {}                              // ANIMATION_NOTHING
 	void WaitAtPost();
 	void ReturnToGraph();
 	void AimAtPlayer();
@@ -239,7 +246,6 @@ struct CHayashi : CRouteWalker {
 	void PlayFallBackward();
 	void PlayFallBackwardLanding();
 
-	// Not virtual
 	void BounceForward();
 	void BounceBackward();
 	void BounceRight();
@@ -253,16 +259,14 @@ struct CHayashi : CRouteWalker {
 	void slide();
 };
 
-// The state functions by state number, and the animations by theirs
+// By state, and by animation
 extern HayashiState g_hayashiStates[38];
 extern HayashiState g_hayashiAnimations[28];
 
-// The place in the model that a thrown object starts from
+// Where in the model a thrown object starts
 extern D3DVECTOR g_shotOffset;
 
-// The helper object made with the machine (0x1C bytes, vtable 0x001CDDCC)
-
-// The sound for an event of the owner (stored in it by the factory)
+// The sound for an event of the owner
 int __cdecl PlayHayashiSound(int event, D3DVECTOR * origin);
 
 // Makes the machine of a mission object

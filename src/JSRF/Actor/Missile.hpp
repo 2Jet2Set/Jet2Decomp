@@ -26,27 +26,33 @@ struct CMissile : CActBase {
 		STATE_FLY_STRAIGHT,
 		STATE_HOME_IN,
 		STATE_BURST,
-		STATE_FADE_TRAIL
+		STATE_FADE_TRAIL,
+		STATE_DONE
 	};
 
-	D3DVECTOR           place;      // 0x44, the place of the object
-	D3DVECTOR           movedPlace;      // 0x50, the place after the move
-	D3DVECTOR           segmentStart;      // 0x5C, the start of the segment of the move
-	D3DVECTOR           segmentEnd;      // 0x68, its end
-	D3DVECTOR           direction;      // 0x74, the direction
-	float               speed;      // 0x80, the speed
+	// Bits of contactFlags
+	enum {
+		CONTACT_TOUCHED = 1 << 0 // the stage, an object or a sphere
+	};
+
+	D3DVECTOR           place;      // 0x44
+	D3DVECTOR           movedPlace;      // 0x50, after the move
+	D3DVECTOR           segmentStart;      // 0x5C
+	D3DVECTOR           segmentEnd;      // 0x68
+	D3DVECTOR           direction;      // 0x74
+	float               speed;      // 0x80
 	int                 angles[3];     // 0x84, of the direction
-	int                 segmentAngles[3];   // 0x90, a copy
-	int                 state;         // 0x9C, index in g_missileStates
-	DWORD               contactFlags;      // 0xA0, bit 1: the sphere touched something
+	int                 segmentAngles[3];   // 0x90
+	int                 state;         // 0x9C
+	DWORD               contactFlags;      // 0xA0
 	int                 counter;       // 0xA4
 	D3DVECTOR           trail[95];     // 0xA8
 	int                 trailIndex;     // 0x51C
-	float               wobble;     // 0x520, the wobble
+	float               wobble;     // 0x520
 	int                 wobbleAngle;     // 0x524
-	int                 wobbleRoll;           // 0x528, a random start
+	int                 wobbleRoll;           // 0x528, from a random start
 	int                 objectId;      // 0x52C
-	float               fade;     // 0x530, a fade
+	float               fade;     // 0x530, of the model and the trail
 	CModel *          bodyModel;       // 0x534
 	CModel *          headModel;       // 0x538
 	CModel *          segmentModel;       // 0x53C
@@ -63,7 +69,7 @@ struct CMissile : CActBase {
 	virtual void DrawListFreezeCam(unsigned phase);
 	virtual void DrawListUncoveredPause(unsigned phase);
 
-	// The states that g_missileStates lists by number
+	// The states
 	void Start();
 	void FlyStraight();
 	void HomeIn();

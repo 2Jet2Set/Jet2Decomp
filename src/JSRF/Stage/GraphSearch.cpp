@@ -149,7 +149,7 @@ void GraphSearch::FindRoute(RouteStep * route, int start, int goal) {
 		while (n > 0) {
 			step->node = path[n];
 			step->point = &this->graph->nodes[path[n]].center;
-			step->kind = 0;
+			step->kind = RouteStep::KIND_INSIDE;
 			step->node = path[n - 1];
 			GraphLink * link = this->graph->nodes[path[n - 1]].links;
 			while (path[n] != link->node) {
@@ -157,11 +157,11 @@ void GraphSearch::FindRoute(RouteStep * route, int start, int goal) {
 			}
 			step->point = &link->point;
 			RouteStep * next = step->next;
-			step->kind = 1;
+			step->kind = RouteStep::KIND_ACROSS;
 			if (next == route) {
 				step->node = -1;
 				step->point = NULL;
-				step->kind = 4;
+				step->kind = RouteStep::KIND_END;
 				step = step->next;
 				break;
 			}
@@ -172,25 +172,25 @@ void GraphSearch::FindRoute(RouteStep * route, int start, int goal) {
 			if (step->next != route) {
 				step->node = goal;
 				step->point = &this->graph->nodes[goal].center;
-				step->kind = 0;
+				step->kind = RouteStep::KIND_INSIDE;
 				step = step->next;
 				step->node = -1;
 				step->point = NULL;
-				step->kind = 4;
+				step->kind = RouteStep::KIND_END;
 			} else {
 				step = step->next;
 				step->node = -1;
 				step->point = NULL;
-				step->kind = 4;
+				step->kind = RouteStep::KIND_END;
 			}
 		}
 	} else {
 		route->node = start;
 		route->point = &this->graph->nodes[start].center;
-		route->kind = 0;
+		route->kind = RouteStep::KIND_INSIDE;
 		RouteStep * end = route->next;
 		end->node = -1;
 		end->point = NULL;
-		end->kind = 4;
+		end->kind = RouteStep::KIND_END;
 	}
 }

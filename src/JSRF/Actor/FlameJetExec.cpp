@@ -9,27 +9,27 @@ The Exec functions of CFlameJet, an object of its own.
 // Status: matching
 void CFlameJet::Exec0Default() {
 	switch (this->state) {
-	case 0:
+	case STATE_EMIT:
 		this->EmitEffect();
 		this->emitFrames++;
 		if (this->emitFrames > 60) {
-			this->state = 1;
+			this->state = STATE_DIE_OUT;
 			this->UpdateEffects();
 			this->QueueEffectQueries();
 			return;
 		}
 		break;
-	case 1:
-		if (this->flags & 1) {
-			this->state = 2;
+	case STATE_DIE_OUT:
+		if (this->flags & FLAG_EFFECTS_OVER) {
+			this->state = STATE_DONE;
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		}
 		break;
-	case 2:
+	case STATE_DONE:
 		return;
-	case 3:
-		if (this->flags & 1) {
+	case STATE_STOPPED:
+		if (this->flags & FLAG_EFFECTS_OVER) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		}
@@ -42,7 +42,7 @@ void CFlameJet::Exec0Default() {
 // Address: 0x000DB3D0
 // Status: matching
 void CFlameJet::Exec1Default() {
-	if (this->state != 2) {
+	if (this->state != STATE_DONE) {
 		this->TestJetHit();
 	}
 }

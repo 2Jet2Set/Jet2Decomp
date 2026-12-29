@@ -40,9 +40,15 @@ struct GraphCost {
 
 // One step of a route; the steps form a ring
 struct RouteStep {
+	enum {
+		KIND_INSIDE, // a node
+		KIND_ACROSS, // a link
+		KIND_END = 4
+	};
+
 	int             node;   // 0x00, -1 ends the route
 	D3DVECTOR *     point;  // 0x04
-	int             kind;   // 0x08, 0 inside a node, 1 across a link, 4 for the end
+	int             kind;   // 0x08
 	RouteStep * next;   // 0x0C
 };
 

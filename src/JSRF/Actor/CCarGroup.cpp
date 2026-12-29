@@ -248,7 +248,7 @@ void CCarGroup::MoveAlongTrack(CTrackCar * child) {
 	if (b.y != a.y) {
 		child->angles[0] = ATan(b.y - a.y, child->drive.length);
 	}
-	if (child->drive.flags & 0x4000000) {
+	if (child->drive.flags & CarDrive::NEW) {
 		heading = child->angles[1];
 	}
 	if (heading == child->angles[1]) {

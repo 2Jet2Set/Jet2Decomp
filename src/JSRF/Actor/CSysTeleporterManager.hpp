@@ -7,14 +7,13 @@ CSysTeleporterManager: the teleporters of a stage and the members tested against
 
 #include <xtl.h>
 
-// What CMission::runNonblockingCmd hands over (0x60 bytes): the four corners
-// of the gate, then the run behind it
+// A teleporter of a mission file: the four corners of the gate, then the way behind it
 struct TeleporterSource {
 	D3DVECTOR corners[4];   // 0x00
 	D3DVECTOR start;        // 0x30
 	D3DVECTOR end;          // 0x3C
 	DWORD     pad_0x48[2];
-	D3DVECTOR cameraPosition; // 0x50, the player camera after the teleport
+	D3DVECTOR cameraPosition; // 0x50, of the player's camera after it
 	DWORD     unused_0x5C;
 };
 
@@ -30,15 +29,10 @@ struct CSysTeleporterManager {
 	CSysTeleporterManager() : teleporters(NULL), teleportersTail(&teleporters), members(NULL), membersTail(&members) { }
 	virtual ~CSysTeleporterManager();
 
-	// Called by CPlayer::CPlayer (PlayerHelpers)
 	TeleporterMember * AddMember();
-	// Called by CPlayer::~CPlayer
 	void RemoveMember(TeleporterMember * member);
-	// Defined in JSRF/EventPlayerTypes
 	void TestMembers();
-	// Called by CMission::FreeBinData (CMission)
 	void freeTeleporter(Teleporter * teleporter);
-	// Makes a teleporter from the mission bin record (0x60 bytes); called by CMission::runNonblockingCmd
 	Teleporter * AddTeleporter(TeleporterSource * source);
 	void SetMemberLine(TeleporterMember * member, D3DVECTOR * previous, D3DVECTOR * position);
 

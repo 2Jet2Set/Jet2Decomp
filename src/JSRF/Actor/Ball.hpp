@@ -10,17 +10,16 @@ CBall (vtable 0x001CD0C0): a ball that falls, bounces off the stage and follows 
 #include "../Effect/CLensFlare.hpp" // CModel, CollisionQuery
 #include <xtl.h>
 
-// Movement parameters of CBall, selected by state (the default is
-// g_ballParams; the others are g_ballRiseParams and g_ballHighLaunchParams).
+// The flight of a CBall, by its state: g_ballParams, g_ballRiseParams or g_ballHighLaunchParams
 struct BallParams {
-	float speed;        // 0x00, initial horizontal speed
-	float speedY;       // 0x04, initial vertical speed (state 1 scales it by the distance to the player)
-	float gravity;      // 0x08, subtracted from the vertical speed each frame
-	int   turnLimit;    // 0x0C, largest turn per frame while homing (angle)
-	float bounceFactor; // 0x10, factor applied to the speed after a bounce
+	float speed;        // 0x00, at the start, along the ground
+	float speedY;       // 0x04, at the start, upwards; in STATE_HOMING times the distance to the player
+	float gravity;      // 0x08, taken off the vertical speed each frame
+	int   turnLimit;    // 0x0C, the largest of a frame while homing, an angle
+	float bounceFactor; // 0x10, times the speed after a bounce
 };
 
-// Global object that CBall notifies
+// The ball as the players carry it, which CBall tells where it is
 #include "../Player/CCarriedBall.hpp"
 
 struct CBall;
@@ -28,13 +27,12 @@ typedef void (CBall::*BallStateFunc)();
 
 #include "CBall.hpp"
 
-// Functions of the state tables: five entries each, indexed by state
+// By state
 extern BallStateFunc g_ballEnterStates[5];
 extern BallStateFunc g_ballMoveStates[5];
 extern BallStateFunc g_ballPlacedStates[5];
 extern BallStateFunc g_ballResolveStates[5];
 
-// Creates the object
 void CreateBall(CActBase * parent, eACTID type);
 
 #endif

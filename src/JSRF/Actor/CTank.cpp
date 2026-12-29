@@ -615,7 +615,7 @@ void CTank::FinishFall() {
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->walkFrame = 0.0f;
 		this->counter = 0;
-		this->state = 9;
+		this->state = STATE_OVER;
 		this->owner->speed = 0.0f;
 		this->owner->flags |= eOBJECTFLAG_OVER;
 		g_missionGeometry->ShowDefeatedCount();
@@ -676,7 +676,7 @@ void CTank::FireCannon() {
 					TransformVertex(&from.x, &g_tankBarrelPoints[0].x);
 					TransformVertex(&to.x, &g_tankBarrelPoints[1].x);
 					vSub(&to, &from);
-					SpawnShot(NULL, &from, &to, 2);
+					SpawnShot(NULL, &from, &to, eSHOT_TANKSHELL);
 					this->owner->RunCallback(eENEMYSOUND_FIRE, &from);
 					PopMatrix();
 					this->repeatsLeft--;
@@ -1391,7 +1391,7 @@ void CTank::ShootAtPlayer() {
 					PopMatrix();
 					target.y = target.y + 5.0f;
 					vSub(&target, &muzzle);
-					SpawnShot(NULL, &muzzle, &target, 0);
+					SpawnShot(NULL, &muzzle, &target, eSHOT_RIFLE);
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL) {
 						// a defect: the gun's matrix is popped by now, so the flash

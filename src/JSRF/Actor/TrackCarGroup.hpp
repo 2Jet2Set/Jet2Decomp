@@ -9,25 +9,22 @@ CTrackCar (vtable 0x001CD6E8), a car that follows a track, and CCarGroup, which 
 #include "../Player/PlayerHelpers.hpp" // vNorm
 #include "../../MUSASHI/MMatrix.hpp"
 
-// What the entries of CCarGroup::tracks point to (the file is
-// FileGet(eFILETYPE_CAROBJ, file, 0, key)): a header of two counts, then the
-// points (CCarGroup::points points at them)
+// A track of the car object file: this, then its points
 struct CarTrack {
 	UINT entryCount; // 0x00
-	UINT length; // 0x04, the distance at which the last point lies
+	UINT length; // 0x04, how far along the track the last point is
 };
 
-// A point of a track (0x10 bytes): the distance along the track and where it is
+// A point of a track: how far along it, and where
 struct CarTrackPoint {
 	UINT      distance; // 0x00
 	D3DVECTOR position; // 0x04
 };
 
-// What a track becomes (MakeLinearCurve makes it from the points): a curve of MUSASHI
+// What MakeLinearCurve makes of a track
 #include "../../MUSASHI/CurveBase.hpp"
 
-// What the constructor of CCarGroup is given (0x28 bytes), copied to
-// CCarGroup::spec
+// What a CCarGroup is made from
 struct CarGroupSpec {
 	D3DVECTOR position; // 0x00
 	int       angles[3]; // 0x0C
@@ -35,37 +32,34 @@ struct CarGroupSpec {
 	UINT      id;       // 0x24, file number * 0x400 + index in the file
 };
 
-// The record the id selects (FileGet(eFILETYPE_CAROBJ, file, 7, 0), 0x68 bytes),
-// copied to CCarGroup::group
+// The record of the car object file that the id selects
 struct CarGroupRecord {
 	int   flags;          // CarSpec::ONE_LANE for all its cars
 	int   unused_0x04;
-	int   trackKeys[2];   // 0x08, FileGet kind 0 (the track), -1 for none
+	int   trackKeys[2];   // 0x08, -1 for none
 	int   unused_0x10;
 	int   unused_0x14;
-	int   carIds[10];     // 0x18, id (file number * 0x400 + index) of each car to make, -1 for none
-	float carStartDistances[10]; // 0x40, handed to the cars as their starting distance
+	int   carIds[10];     // 0x18, as CCarGroup's, -1 for none
+	float carStartDistances[10]; // 0x40, how far along the track each starts
 };
 
-// The parent action of CTrackCar (vtable 0x001CD8C8, its constructor is
-// CCarGroup::CCarGroup; it makes the cars in AddCar): a set of up to ten cars
-// that drive along one or two tracks. Its methods are in CCarGroup.
+// A set of up to ten cars that drive along one or two tracks. Its methods are in CCarGroup.cpp.
 struct CCarGroup : CActBase {
 	enum {
-		FLAG_NO_TRACK = 1 << 31 // the action deletes itself
+		FLAG_NO_TRACK = 1 << 31 // it deletes itself
 	};
 
 	UINT                     fileIndex;      // 0x44
 	CarGroupSpec    spec;           // 0x48
 	DWORD                    unused_0x70;
-	ICurve *              extraCurves[2];          // released in the destructor
+	ICurve *              extraCurves[2];
 	BYTE                     pad_0x7C[0x84 - 0x7C];
-	void *                   extraBuffers[2];          // freed in the destructor
-	eACTID                   cars[10];       // 0x8C, action ids, 0 for none
-	CarTrackPoint * points[2];      // 0xB4, in the tracks
+	void *                   extraBuffers[2];
+	eACTID                   cars[10];       // 0x8C, 0 for none
+	CarTrackPoint * points[2];      // 0xB4
 	UINT                     carCount;       // 0xBC
-	ICurve *              curves[2];      // 0xC0, made from the points
-	D3DVECTOR4 *             pointCopies[2]; // 0xC8, what the curves were made from
+	ICurve *              curves[2];      // 0xC0
+	D3DVECTOR4 *             pointCopies[2]; // 0xC8, the points that the curves were made from
 	UINT                     flags;          // 0xD0
 	CarGroupRecord           group;          // 0xD4
 	CarTrack *               tracks[2];      // 0x13C
@@ -73,7 +67,7 @@ struct CCarGroup : CActBase {
 	CCarGroup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarGroupSpec * spec, int makeCars);
 	virtual ~CCarGroup();
 
-	// Is there a free place among the cars (-1: no)
+	// Returns a free place among the cars, -1 for none
 	inline int FindFreeCar() {
 		for (int i = 0; i < 10; i++) {
 			if (this->cars[i] == 0) {
@@ -82,7 +76,6 @@ struct CCarGroup : CActBase {
 		}
 		return -1;
 	}
-	// Deletes the car in a place
 	inline void DeleteCar(UINT index) {
 		if (index < 10 && this->cars[index] != 0) {
 			CActBase * car = g_lpActMan->GetAction(this->cars[index]);
@@ -108,27 +101,26 @@ struct CCarGroup : CActBase {
 	void MoveAlongBlendedTrack(struct CTrackCar * child);
 };
 
-// What the constructor of CTrackCar is given (0x18 bytes): the car's
-// settings, copied to CTrackCar::spec
+// What a CTrackCar is made from
 struct CarSpec {
-	// flags
+	// Bits of flags
 	enum {
 		TILTED_MODEL = 1 << 29, // it has a second model
-		ONE_WAY      = 1 << 30, // it is gone at the end of the track
+		ONE_WAY      = 1 << 30, // it goes at the end of the track
 		ONE_LANE     = 1 << 31  // there is no other to change to
 	};
 
 	UINT  flags;       // 0x00
 	UINT  id;          // 0x04, file number * 0x400 + index in the file
-	int   soundCue;    // tag of the effect, -1 for none
+	int   soundCue;    // for PlayObjectSound, -1 for none
 	DWORD unused_0x0C;
 	DWORD unused_0x10;
 	float speed;
 };
 
-// How a car moves along its track (0x30 bytes, cleared whole by the constructor)
+// How a car moves along its track
 struct CarDrive {
-	// flags
+	// Bits of flags
 	enum {
 		NEW          = 1 << 26, // not moved yet
 		ACCELERATES  = 1 << 27,
@@ -151,7 +143,6 @@ struct CarDrive {
 	float blendStep;          // 0x2C
 };
 
-// The action with vtable 0x001CD6E8
 struct CTrackCar : CActBase {
 	enum {
 		STATE_NEW,
@@ -163,34 +154,34 @@ struct CTrackCar : CActBase {
 		STATE_ENDS
 	};
 
-	int                       regionHandle;      // handle from CStageRegions::FindRegion
+	int                       regionHandle;
 	int                       unused_0x48;
 	int                       effectHandle;
-	D3DVECTOR                 previous;      // 0x50, position of the last frame
+	D3DVECTOR                 previous;      // 0x50, in the last frame
 	int                       prevAngles[3]; // 0x5C
-	int                       prevPartAngles[2][3]; // copy of partAngles
+	int                       prevPartAngles[2][3]; // in the last frame
 	float                     deceleration;
 	D3DVECTOR                 partOffsets[2];
-	D3DVECTOR                 velocity;      // 0x9C, position minus previous
+	D3DVECTOR                 velocity;      // 0x9C, from the last frame to this one
 	float                     matrix[16];    // 0xA8
 	int                       visibility;
-	float                     depth;      // depth of the model, becomes the action's m_fZ
+	float                     depth;      // becomes m_fZ
 	int                       unused_0xF0;
 	UINT                      state;         // 0xF4
-	UINT                      parkedFrames;      // frames in STATE_PARKED
+	UINT                      parkedFrames;      // in STATE_PARKED
 	UINT                      fileIndex;     // 0xFC
-	int                       soundHandle;     // last result of PlayObjectSound
-	CollisionTreeNode *                    collisionFile;     // collision file (FileGet kind 5)
-	ObjectCollisionNode *                    collisionObject;     // its collision object (CSysColiManager::MakeObject)
-	ObjectCollisionEntry  collisionEntry;     // registered each frame with CSysColiManager
+	int                       soundHandle;
+	CollisionTreeNode *                    collisionFile;
+	ObjectCollisionNode *                    collisionObject;
+	ObjectCollisionEntry  collisionEntry;
 	ColliderSphereQuery       sphereQuery;   // 0x114
 	ColliderSphere            collider;      // 0x138
-	ColliderBoxPart *     boxTemplate;   // 0x150, FileGet kind 8
+	ColliderBoxPart *     boxTemplate;   // 0x150
 	ColliderBoxQuery          boxQuery;      // 0x154
 	ColliderBox           box;           // 0x178
 	CarSpec          spec;          // 0x190
-	CModel *                model;           // 0x1A8, FileGet kind 2; 0 while inactive
-	CModel *                tiltedModel;             // FileGet kind 3, only with TILTED_MODEL
+	CModel *                model;           // 0x1A8, NULL while inactive
+	CModel *                tiltedModel;             // only with TILTED_MODEL
 	CarDrive                  drive;         // 0x1B0
 	D3DVECTOR                 position;      // 0x1E0
 	int                       angles[3];     // 0x1EC
@@ -218,7 +209,7 @@ struct CTrackCar : CActBase {
 };
 
 
-// Draws a CModel model's frame depth for the cull test
+// Returns an eMODELVISIBILITY, and the depth in out
 int GetModelVisibility(struct CModel * model, float * out);
 
 ModelMesh * FindNthMesh(ModelMesh * meshes, int index);

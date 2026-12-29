@@ -15,7 +15,7 @@ CTrainMachine (vtable 0x001CF040): the attack of a train, 32 states that move CT
 #include "../Event/Action.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
-// The state machine of a train, made together with its CTrain by MakeTrain
+// The attack of a train, made together with its CTrain
 struct CTrainMachine : CAttackMachine {
 	// By g_trainStates
 	enum {
@@ -53,21 +53,29 @@ struct CTrainMachine : CAttackMachine {
 		STATE_END_BOTH_GUNS
 	};
 
+	// The states of an effect and of a gun
+	enum {
+		PART_OFF,
+		PART_STARTS,
+		PART_RUNS,
+		PART_STOPS
+	};
+
 	CMissionObject *   owner; // 0x04
 	int              state;       // 0x08
 	int              counter;     // 0x0C
 	int              unused_0x10;
-	int              next;        // 0x14, the state that follows the pause of state 1
-	int              effectStates[4]; // 0x18, per effect: 0 off, 1 starting, 2 running, 3 stopping
-	int              gunStates[2]; // 0x28, the same for the two other animations
-	UINT step;    // 0x30, the step of the sequence
-	int effectIndex;    // 0x34, the effect of the step
-	int              effects[12]; // 0x38, handles of CEffectManager::CreateEffect, three per effect
-	int firstEffect;    // 0x68, the first of the two effects that run
-	int secondEffect;    // 0x6C, the second
-	int              ribbons[4];  // 0x70, ids of the CRibbon that CreateRibbon made
+	int              next;        // 0x14, the state after STATE_WAIT
+	int              effectStates[4]; // 0x18, PART_*
+	int              gunStates[2]; // 0x28, PART_*
+	UINT step;    // 0x30
+	int effectIndex;    // 0x34, of the step
+	int              effects[12]; // 0x38, three for each part
+	int firstEffect;    // 0x68, the two that run
+	int secondEffect;    // 0x6C
+	int              ribbons[4];  // 0x70, from CreateRibbon
 	CTrain *   body;        // 0x80
-	int              effectSounds[4]; // 0x84, handles of the sounds, -1 for none
+	int              effectSounds[4]; // 0x84, -1 for none
 	int              ribbonSounds[4]; // 0x94
 	int              gunSounds[2]; // 0xA4
 

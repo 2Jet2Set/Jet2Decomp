@@ -22,8 +22,7 @@ struct CSysPortalManager {
 	struct PortalMember * AddMember();
 	void TestMembers();
 	void RemoveMember(void * memberToUnlink);
-	// Also called on g_TeleporterManager and g_DeathWarpManager (CPlayer::
-	// Exec0Default, PlayerHelpers); does not use this
+	// Doesn't use this: it is called on g_TeleporterManager and g_DeathWarpManager too
 	void SetMemberLine(struct PortalMember * member, D3DVECTOR * previous, D3DVECTOR * position);
 };
 

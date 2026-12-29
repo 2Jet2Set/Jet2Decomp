@@ -138,20 +138,20 @@ enum eMEMBERFLAG {
 	eMEMBERFLAG_GETSUP     = 1 << 24,
 	eMEMBERFLAG_DIVES      = 1 << 25, // or lies after it
 	eMEMBERFLAG_CLINGS     = 1 << 26, // to the player
+	eMEMBERFLAG_OVERLAY    = 1 << 27, // animation 9 over standing and walking; nothing sets it
 	eMEMBERFLAG_ONOBJECT   = 1 << 28, // not on the stage
 	eMEMBERFLAG_CALLEDBACK = 1 << 31  // to its place
 };
 
-// A member of a mission object (vtable 0x001CE1B8, 0x78 bytes). Offsets are from the start of the member. Slot 0 links it to its owner, slot 1 unlinks it; derived classes (0x001CE1C0, 0x001CE1C8, where it
-// sits at offset 0x44 of the object) override the second.
+// A member of a mission object. Some classes have it as a second base, at 0x44.
 struct CMissionMember {
 	D3DVECTOR     position;        // 0x04
 	Angles    angles;          // 0x10
 	float         speed;           // 0x1C
-	float         fall;            // 0x20, added to the height every frame
+	float         fall;            // 0x20, added to the height each frame
 	D3DVECTOR     aimPoint;                  // 0x24
 	float         distance;        // 0x30, to the player
-	D3DVECTOR4    sphere;        // 0x34, the centre and radius of the model's bounding sphere
+	D3DVECTOR4    sphere;        // 0x34, of the model
 	float         light;        // 0x44
 	int           soundHandle;        // 0x48
 	UINT          flags;           // 0x4C, eMEMBERFLAG
@@ -164,45 +164,44 @@ struct CMissionMember {
 	CMissionMember * prev;      // 0x70
 	CMissionMember * next;      // 0x74
 
-	virtual void AddToOwner(CMissionMember * prev, CMissionObject * owner, DWORD index); // makes the member the first or the next of the list
-	virtual void RemoveFromOwner();                                                  // takes the member out of the list
+	// Behind prev, or as the first
+	virtual void AddToOwner(CMissionMember * prev, CMissionObject * owner, DWORD index);
+	virtual void RemoveFromOwner();
 };
 
-// The mission object (vtable 0x001CDFF0, 0xEC bytes); only the fields that the
-// functions of this object use are named
 struct RouteStep;
 
 struct CMissionObject : CActBase {
-	D3DVECTOR position;       // 0x44, the place of the object; it starts at home (0x80)
-	Angles    angles;       // 0x50, the heading (three angles); it starts at homeAngles (0x8C)
-	float     speed;       // 0x5C, the speed along the heading
-	float     verticalSpeed;       // 0x60, the vertical speed (falls when negative)
-	int       startNode;       // 0x64, the node of the graph that the route starts in
-	DWORD     timer;       // 0x68, a frame counter of the states
-	int       attacksLeft;       // 0x6C, the attacks that may still be ordered
-	float     playerDistance;       // 0x70, the distance to the player
-	D3DVECTOR movement;       // 0x74, the movement of the frame
-	D3DVECTOR home;       // 0x80, the place the object was made at
-	Angles    homeAngles;       // 0x8C, the heading the object was made with
-	int       memberCount;       // 0x98, a count taken from the record, at most 5 for the default kind
-	UINT      kind;           // 0x9C, the record's kind
-	int       regionKind;       // 0xA0, the index of the test of the region in g_regionTests
+	D3DVECTOR position;       // 0x44, at the start home
+	Angles    angles;       // 0x50, the heading, at the start homeAngles
+	float     speed;       // 0x5C, along the heading
+	float     verticalSpeed;       // 0x60, it falls when negative
+	int       startNode;       // 0x64, where in the graph the route starts
+	DWORD     timer;       // 0x68, counts the frames of a state
+	int       attacksLeft;       // 0x6C, that may still be ordered
+	float     playerDistance;       // 0x70
+	D3DVECTOR movement;       // 0x74, in this frame
+	D3DVECTOR home;       // 0x80, where it was made
+	Angles    homeAngles;       // 0x8C
+	int       memberCount;       // 0x98, from the record, at most 5 with a route
+	UINT      kind;           // 0x9C, eENEMY or eMISSIONOBJECTKIND
+	int       regionKind;       // 0xA0, by g_regionTests, 5 for none
 	UINT      flags;          // 0xA4, eOBJECTFLAG
-	D3DVECTOR * target;     // 0xA8, the point the walk goes toward (the player, or the follow point of the object before)
-	D3DVECTOR followPoint;   // 0xAC, where the object after this one in the chain follows
-	int       targetNode;       // 0xB8, -1; the node of the graph that the route ends in
-	RouteStep * route;       // 0xBC, the route (a ring of RouteStep made by MakeStepRing)
+	D3DVECTOR * target;     // 0xA8, the player, or the followPoint of the object before
+	D3DVECTOR followPoint;   // 0xAC, for the object after it in the chain
+	int       targetNode;       // 0xB8, where in the graph the route ends, or -1
+	RouteStep * route;       // 0xBC, a ring, from MakeStepRing
 	DWORD     unused_0xC0;
-	RouteStep * routeBuffer;       // 0xC4, the same ring (freed by the destructor)
-	D3DVECTOR * formation;     // 0xC8, the places of the members (a table of vectors)
-	MissionRegion * region;       // 0xCC, the record's third word; the region for the tests
-	CMissionMember * firstMember; // 0xD0, the first of its members
-	CMissionComponent * walker;        // 0xD4, the walk of the object (its state machine)
-	CAttackMachine * attack;                   // 0xD8, the state machine of the attack, which keeps the current member
+	RouteStep * routeBuffer;       // 0xC4, the same ring, which the destructor frees
+	D3DVECTOR * formation;     // 0xC8, the places of the members
+	MissionRegion * region;       // 0xCC, from the record
+	CMissionMember * firstMember; // 0xD0
+	CMissionComponent * walker;        // 0xD4, the machine of its walk
+	CAttackMachine * attack;                   // 0xD8, the machine of its attack
 	DWORD     unused_0xDC;       // 0xDC
-	CMissionObject * chainPrev; // 0xE0, the object before this one in a chain
-	CMissionObject * chainNext; // 0xE4, the object after
-	int       (__cdecl * callback)(int event, D3DVECTOR * position); // 0xE8, the sound and event callback of the kind
+	CMissionObject * chainPrev; // 0xE0
+	CMissionObject * chainNext; // 0xE4
+	int       (__cdecl * callback)(int event, D3DVECTOR * position); // 0xE8, the sound for an event
 
 	CMissionObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
 	virtual ~CMissionObject();
@@ -213,7 +212,7 @@ struct CMissionObject : CActBase {
 	virtual void DrawListUncoveredPause(unsigned phase);
 
 	BOOL IsPlayerInRegion();
-	BOOL IsInRange(float distance);         // returns TRUE
+	BOOL IsInRange(float distance);         // always TRUE
 	BOOL StartRoute();
 	int  UpdateRoute();
 	void CountDefeated(int count);
@@ -230,11 +229,11 @@ struct CMissionObject : CActBase {
 	BOOL HasCrossedRegionOneWay(D3DVECTOR * point);
 };
 
-// The tests of the region of an object by the index in regionKind
+// By regionKind; the mission files have only 0, 1 and 5
 typedef BOOL (CMissionObject::*RegionTest)(D3DVECTOR * point);
 extern RegionTest g_regionTests[5];
 
 
-// The crossing of two lines in the XZ plane, each given by two points (6 floats)
+// Where two lines in the XZ plane cross, each given by two points
 
 #endif

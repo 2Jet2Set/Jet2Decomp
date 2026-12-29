@@ -183,7 +183,7 @@ void CKnockableObject::Exec0Default() {
 			this->velocity.z = 0.0f;
 			this->state = STATE_FALL;
 			if (!(this->flags & FLAG_NO_MOTION)) {
-				this->flags |= 0x80000000;
+				this->flags |= FLAG_FALLEN;
 			}
 		}
 		this->previous.x = this->position.x;
@@ -204,21 +204,18 @@ void CKnockableObject::Exec0Default() {
 		}
 		break;
 	case STATE_FALL: {
-		float vz;
 		this->velocity.x = this->velocity.x - this->velocity.x * this->data.friction;
 		this->velocity.y = this->velocity.y - this->data.friction * 0.01f;
-		vz = this->velocity.z - this->velocity.z * this->data.friction;
-		this->velocity.z = vz;
+		this->velocity.z = this->velocity.z - this->velocity.z * this->data.friction;
 		if (this->velocity.y <= -0.1f) {
 			this->velocity.y = -0.1f;
 		}
 		this->position.x = this->velocity.x + this->position.x;
 		this->position.y = this->position.y + this->velocity.y;
-		vz = vz + this->position.z;
-		this->position.z = vz;
+		this->position.z = this->velocity.z + this->position.z;
 		this->previous.x = this->position.x;
 		this->previous.y = this->position.y;
-		this->previous.z = vz;
+		this->previous.z = this->position.z;
 		g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->radius);
 		g_collisionManager.addQuery(&this->query, -1);
 		this->collider.parts->sphere.x = this->previous.x;
@@ -249,8 +246,8 @@ void CKnockableObject::Exec1Default() {
 	CharacterHitInfo hit;
 	D3DVECTOR rotated;
 	switch ((UINT)this->state) {
-	case 3:
-	case 4: {
+	case STATE_RISE:
+	case STATE_FALL: {
 		void * found;
 		if ((this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) && g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->radius, &this->hits, eSURFACEMASK_ALL, -1)) {
 			if (g_collisionManager.NearestContact(&this->hits, (void * *)&found)) {
@@ -291,7 +288,7 @@ void CKnockableObject::Exec1Default() {
 		this->visible = 0;
 		return;
 	}
-	case 1:
+	case STATE_REST:
 		if (this->regionVisible != 0 && this->visible != 0) {
 			if (CharacterHitFromContacts(&this->sphereQuery.results, &hit) == 1 && hit.strength > 0.5f) {
 				if (hit.offCentre < 0.0f) {

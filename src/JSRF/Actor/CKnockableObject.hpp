@@ -10,27 +10,24 @@ when something hits it, slides, falls and comes to rest.
 #include "../Stage/StageObjectHelpers.hpp" // SetMeshPartColour
 #include "../../MUSASHI/MMatrix.hpp"
 
-// The overload that takes the info of a model
 void SetMeshPartColour(struct ModelMesh * mesh, DWORD materialData);
 
-// Record of the stage object file (FileGet type 6, kind 5, entry 0xE) that
-// the placement selects (0x30 bytes)
+// The record of the stage object file that the placement selects
 struct KnockableRecord {
-	DWORD     modelKey;     // 0x00, FileGet kind 2
-	int       motionKey;    // 0x04, FileGet kind 3, -1 for none
-	int       effect;       // 0x08, effect for PlayObjectSound, -1 for none
+	DWORD     modelKey;     // 0x00
+	int       motionKey;    // 0x04, -1 for none
+	int       effect;       // 0x08, for PlayObjectSound, -1 for none
 	DWORD     unused_0x0C;
-	float     liftScale;    // 0x10, scale of the lift of a strong hit
-	float     speedScale;   // 0x14, scale of the speed after a hit
+	float     liftScale;    // 0x10, of the lift of a strong hit
+	float     speedScale;   // 0x14, of the speed after a hit
 	UINT      flags;        // 0x18
 	DWORD     unused_0x1C;
 	DWORD     unused_0x20;
 	DWORD     unused_0x24;
-	float     radius;       // 0x28, radius of the collision sphere
-	float     friction;     // 0x2C, fraction of its speed the object loses per frame
+	float     radius;       // 0x28, of the collision sphere
+	float     friction;     // 0x2C, the share of its speed that it loses in a frame
 };
 
-// The action with vtable 0x001CDBA0 (0x208 bytes)
 struct CKnockableObject : CActBase {
 	enum {
 		STATE_SET_UP,
@@ -44,7 +41,8 @@ struct CKnockableObject : CActBase {
 	enum {
 		FLAG_DROPS     = 0x10000000, // once it has been seen
 		FLAG_BLENDS    = 0x20000000,
-		FLAG_NO_MOTION = 0x40000000
+		FLAG_NO_MOTION = 0x40000000,
+		FLAG_FALLEN    = 0x80000000  // which nothing reads
 	};
 
 	// Bits of the record's flags
@@ -52,16 +50,16 @@ struct CKnockableObject : CActBase {
 		RECORD_RANDOM_START = 0x80000000 // the frame of the motion, which it never blends
 	};
 
-	UINT                  flags;       // 0x44, also 0x80000000 once it falls, which nothing reads
-	int                   slideFrames;    // frames in state 3
+	UINT                  flags;       // 0x44
+	int                   slideFrames;    // in STATE_RISE
 	int                   state;       // 0x4C
-	int                   regionVisible; // set by the draw list when its region is visible
-	int                   visible;    // set when visible
+	int                   regionVisible;
+	int                   visible;
 	UINT                  fileIndex;   // 0x58
 	StageObjectPlacement placement;   // 0x5C
 	KnockableRecord      data;        // 0x84
-	int                   region;    // handle from CStageRegions::FindRegion
-	float                 lightValue;     // from CStageRegions::GetLightValue, handed to the model before it is drawn
+	int                   region;
+	float                 lightValue;     // from CStageRegions::GetLightValue
 	CModel *   model;         // 0xBC
 	Motion *  motion;      // 0xC0, the one in use
 	Motion *  motionFile;  // 0xC4
@@ -79,7 +77,7 @@ struct CKnockableObject : CActBase {
 	float                 radius;      // 0x128
 	int                   alpha;       // 0x12C
 	float                 matrix[16];  // 0x130
-	int                   visibility;   // result of GetModelVisibility
+	int                   visibility;   // an eMODELVISIBILITY
 	float                 depth;   // depth from GetModelVisibility, becomes m_fZ
 	CollisionQuery        query;       // 0x178
 	SegmentHits                  hits;

@@ -11,6 +11,6 @@ What CCarGroup.cpp needs; the class (vtable 0x001CD8C8) is in TrackCarGroup.hpp 
 
 int rint(float x);
 
-// Makes a curve of count points of stride bytes (three floats each)
+// Makes a curve of count points of three floats, stride bytes apart
 
 #endif

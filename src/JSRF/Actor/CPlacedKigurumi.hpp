@@ -9,9 +9,8 @@ CPlacedKigurumi (vtable 0x001CEAC0, that of CMissionMember 0x001CEAB4): a CPlace
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct CPlacedKigurumi : CPlacedEnemy {
-	int armour;         // 0x200, 3 from the start; 0 once it has been hit
+	int armour;         // 0x200, 3 at the start, 0 once a hit has taken it off
 
-	// The constructor is expanded in the factory (it only stores the vtables)
 	CPlacedKigurumi(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record)
 		: CPlacedEnemy(lpParent, ActID, Flags, record) {
 	}
@@ -19,7 +18,7 @@ struct CPlacedKigurumi : CPlacedEnemy {
 	virtual void HandleContacts();
 };
 
-// The sound for an event of the owner (stored in it by the factory)
+// The sound for an event of the owner
 int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position);
 
 // Makes the objects of a mission object

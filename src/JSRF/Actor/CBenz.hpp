@@ -20,7 +20,6 @@ wreck when it is sprayed.
 
 int __cdecl PlayBenzSound(int id, D3DVECTOR * position);
 
-// The parameters of the walk and one more word (0x30 bytes, g_benzParams)
 struct CarWalkParams {
 	PointWalkParams walk;          // 0x00
 	DWORD           unused_0x2C;   // 0x2C
@@ -29,8 +28,7 @@ struct CarWalkParams {
 struct CBenz : CPointWalker {
 	// Bits of the owner's flags, beside eOBJECTFLAG
 	enum {
-		FLAG_OUT_OF_VIEW = 0x400000,
-		FLAG_WRECK       = 0x1000000
+		FLAG_WRECK = 0x1000000
 	};
 
 	// By g_benzStates
@@ -52,7 +50,7 @@ struct CBenz : CPointWalker {
 	int                     lastYaw;             // 0xC8
 	BYTE                    pad_0xCC[4];
 	D3DVECTOR4              viewSphere;     // 0xD0, the model's place in view space
-	int                     visibility;     // 0xE0, how visible the model is (GetVisibility)
+	int                     visibility;     // 0xE0, eVISIBILITY
 	float                   lastSpeed;          // 0xE4
 	float                   fallStartY;       // 0xE8
 	CModel * *            models;           // 0xEC
@@ -95,12 +93,11 @@ struct CBenz : CPointWalker {
 	void SettleOnFloor();
 	void WalkToPlayer();
 	BOOL IsPlayerNearRoute(BOOL updateIndex);
-	void ChasePlayer();                                   // a state of the table
+	void ChasePlayer();
 	void UpdateAnimations();
 };
 
-// The factory: makes the object for a mission object and hands the object its
-// sound callback
+// Makes the machine of a mission object and gives it its sound callback
 void __cdecl MakeBenz(CMissionObject * object, MissionRecord * record);
 
 #endif
