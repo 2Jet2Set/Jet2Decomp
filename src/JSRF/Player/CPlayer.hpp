@@ -1127,7 +1127,7 @@ struct CPlayer : CPlayerBase {
 	int       cameraRegionActive; // 0xEC8
 	int       cameraRegionMode; // 0xECC
 	D3DVECTOR cameraRegionPosition; // 0xED0
-	int       cameraRegionSettings[8]; // 0xEDC
+	CollisionPlane cameraRegionPlane; // 0xEDC
 	float     cameraRegionDuration; // 0xEFC
 	TeleporterMember * teleporterMember; // 0xF00
 	int       teleported; // 0xF04

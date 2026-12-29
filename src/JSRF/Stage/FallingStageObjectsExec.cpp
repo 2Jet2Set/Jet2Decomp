@@ -383,12 +383,12 @@ void CFallingStageObjects::Exec1Default() {
 						D3DVECTOR out;
 						if (PickContact(&this->objects[i].traceHits, &found)) {
 							SegmentObjectHit * contact = (SegmentObjectHit *)found;
-							MakePlane((float *)&plane, (float *)&contact->vertices[0], (float *)&contact->vertices[1], (float *)&contact->vertices[2]);
+							MakePlane(&plane, &contact->vertices[0], &contact->vertices[1], &contact->vertices[2]);
 							if (vDot(&plane.normal, &this->objects[i].velocity) < 0.0f) {
 								in.x = this->objects[i].velocity.x + contact->point.x;
 								in.y = this->objects[i].velocity.y + contact->point.y;
 								in.z = this->objects[i].velocity.z + contact->point.z;
-								DistanceToPlane((float *)&out, (float *)&in, (float *)&plane);
+								DistanceToPlane(&out, &in, &plane);
 								this->objects[i].velocity.x = ((out.x - in.x) + (out.x - in.x) + in.x) - contact->point.x;
 								this->objects[i].velocity.y = ((out.y - in.y) * (2.0f - this->objects[i].data.gravity) + in.y) - contact->point.y;
 								this->objects[i].velocity.z = ((out.z - in.z) + (out.z - in.z) + in.z) - contact->point.z;
@@ -398,12 +398,12 @@ void CFallingStageObjects::Exec1Default() {
 							this->objects[i].position.z = contact->offset.z + this->objects[i].position.z;
 						} else {
 							SegmentStageHit * contact = (SegmentStageHit *)found;
-							MakePlane((float *)&plane, (float *)&contact->vertices[0], (float *)&contact->vertices[1], (float *)&contact->vertices[2]);
+							MakePlane(&plane, &contact->vertices[0], &contact->vertices[1], &contact->vertices[2]);
 							if (vDot(&plane.normal, &this->objects[i].velocity) < 0.0f) {
 								in.x = this->objects[i].velocity.x + contact->point.x;
 								in.y = this->objects[i].velocity.y + contact->point.y;
 								in.z = this->objects[i].velocity.z + contact->point.z;
-								DistanceToPlane((float *)&out, (float *)&in, (float *)&plane);
+								DistanceToPlane(&out, &in, &plane);
 								this->objects[i].velocity.x = ((out.x - in.x) + (out.x - in.x) + in.x) - contact->point.x;
 								this->objects[i].velocity.y = ((out.y - in.y) * (2.0f - this->objects[i].data.gravity) + in.y) - contact->point.y;
 								this->objects[i].velocity.z = ((out.z - in.z) + (out.z - in.z) + in.z) - contact->point.z;
@@ -531,45 +531,45 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 // Status: matching
 // Whether an axis of the object points straight up or down; if so, sets FLAG_FLAT.
 BOOL CFallingStageObjects::CheckLyingFlat(UINT index) {
-	CollisionPlane up;
-	CollisionPlane axis;
+	CollisionLine up;
+	CollisionLine axis;
 	up.point.x = this->objects[index].position.x;
 	up.point.y = this->objects[index].position.y;
 	up.point.z = this->objects[index].position.z;
-	up.normal.x = 0.0f;
-	up.normal.y = 1.0f;
-	up.normal.z = 0.0f;
+	up.direction.x = 0.0f;
+	up.direction.y = 1.0f;
+	up.direction.z = 0.0f;
 	axis.point.x = this->objects[index].position.x;
 	axis.point.y = this->objects[index].position.y;
 	axis.point.z = this->objects[index].position.z;
-	axis.normal.x = 0.0f;
-	axis.normal.y = 0.0f;
-	axis.normal.z = 0.0f;
+	axis.direction.x = 0.0f;
+	axis.direction.y = 0.0f;
+	axis.direction.z = 0.0f;
 	PushMatrix();
 	RotateCoord(this->objects[index].angles, 0);
-	axis.normal.x = 1.0f;
-	axis.normal.y = 0.0f;
-	axis.normal.z = 0.0f;
-	TransformVertex(&axis.normal.x, &axis.normal.x);
-	if (AreParallel((float *)&axis, (float *)&up) == 1) {
+	axis.direction.x = 1.0f;
+	axis.direction.y = 0.0f;
+	axis.direction.z = 0.0f;
+	TransformVertex(&axis.direction.x, &axis.direction.x);
+	if (AreParallel(&axis, &up) == 1) {
 		this->objects[index].flags |= FLAG_FLAT;
 		PopMatrix();
 		return TRUE;
 	}
-	axis.normal.x = 0.0f;
-	axis.normal.y = 0.0f;
-	axis.normal.z = 1.0f;
-	TransformVertex(&axis.normal.x, &axis.normal.x);
-	if (AreParallel((float *)&axis, (float *)&up) == 1) {
+	axis.direction.x = 0.0f;
+	axis.direction.y = 0.0f;
+	axis.direction.z = 1.0f;
+	TransformVertex(&axis.direction.x, &axis.direction.x);
+	if (AreParallel(&axis, &up) == 1) {
 		this->objects[index].flags |= FLAG_FLAT;
 		PopMatrix();
 		return TRUE;
 	}
-	axis.normal.x = 0.0f;
-	axis.normal.y = 1.0f;
-	axis.normal.z = 0.0f;
-	TransformVertex(&axis.normal.x, &axis.normal.x);
-	if (AreParallel((float *)&axis, (float *)&up) == 1) {
+	axis.direction.x = 0.0f;
+	axis.direction.y = 1.0f;
+	axis.direction.z = 0.0f;
+	TransformVertex(&axis.direction.x, &axis.direction.x);
+	if (AreParallel(&axis, &up) == 1) {
 		this->objects[index].flags |= FLAG_FLAT;
 		PopMatrix();
 		return TRUE;

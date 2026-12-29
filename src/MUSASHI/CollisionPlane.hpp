@@ -16,41 +16,47 @@ struct CollisionPlane {
 
 // The plane of a triangle, whose first corner is the point
 struct TrianglePlane : CollisionPlane {
-	void *    cornerB;
-	void *    cornerC;
+	D3DVECTOR * cornerB;
+	D3DVECTOR * cornerC;
 	DWORD     pad_0x28[2];
 };
 
-// The line where two planes meet (IntersectPlanes)
-struct PlaneLine {
-	D3DVECTOR point;     // 0x00
-	DWORD     unused_0x0C;
-	D3DVECTOR direction; // 0x10
-	DWORD     unused_0x1C;
+struct CollisionSphere {
+	D3DVECTOR centre;
+	float     radius;
 };
 
-struct SegmentRecord {
-	D3DVECTOR start;     // 0x00
-	DWORD     unused_0x0C;
+// A line: a point on it and its unit direction
+struct CollisionLine {
+	D3DVECTOR point;     // 0x00
+	float     unused_0x0C;
 	D3DVECTOR direction; // 0x10
-	DWORD     unused_0x1C;
-	D3DVECTOR end;       // 0x20
-	DWORD     unused_0x2C;
+	float     unused_0x1C;
+};
 
+// The piece of a line from its point to an end
+struct CollisionSegment : CollisionLine {
+	D3DVECTOR end;       // 0x20
+	float     unused_0x2C;
+};
+
+// The way that a member of a manager goes in a frame
+struct SegmentRecord : CollisionSegment {
 	SegmentRecord() {}
 };
 
-// The points, planes and segments are given as float pointers.
-BOOL __fastcall IsPointBetween(float * segment, float * point);
-float __fastcall DistanceToLine(float * out, float * point, float * segment);
-void __cdecl MakeSegment(float * out, float * from, float * to);
-BOOL __fastcall IsInTriangle(float * plane, float * point);
-float __fastcall DistanceToPlane(float * out, float * point, float * plane);
-void __cdecl MakePlane(float * plane, float * vertex0, float * vertex1, float * vertex2);
-void __cdecl MakeTriangle(float * plane, float * vertex0, float * vertex1, float * vertex2);
-float __cdecl DistanceBetweenLines(float * closestA, float * closestB, float * lineA, float * lineB);
-BOOL __fastcall IntersectLinePlane(float * out, float * line, float * plane);
-void __cdecl MakeLine(float * out, float * start, float * end);
-BOOL __fastcall AreParallel(float * lineA, float * lineB);
+// Whether the spheres overlap; out gets the square of the distance of their centres
+BOOL __fastcall SpheresOverlap(float * out, CollisionSphere * sphereA, CollisionSphere * sphereB);
+BOOL __fastcall IsPointBetween(CollisionSegment * segment, D3DVECTOR * point);
+float __fastcall DistanceToLine(D3DVECTOR * out, D3DVECTOR * point, CollisionLine * line);
+void __cdecl MakeSegment(CollisionSegment * out, D3DVECTOR * from, D3DVECTOR * to);
+BOOL __fastcall IsInTriangle(TrianglePlane * triangle, D3DVECTOR * point);
+float __fastcall DistanceToPlane(D3DVECTOR * out, D3DVECTOR * point, CollisionPlane * plane);
+void __cdecl MakePlane(CollisionPlane * out, D3DVECTOR * cornerA, D3DVECTOR * cornerB, D3DVECTOR * cornerC);
+void __cdecl MakeTriangle(TrianglePlane * out, D3DVECTOR * cornerA, D3DVECTOR * cornerB, D3DVECTOR * cornerC);
+float __cdecl DistanceBetweenLines(D3DVECTOR * closestA, D3DVECTOR * closestB, CollisionLine * lineA, CollisionLine * lineB);
+BOOL __fastcall IntersectLinePlane(D3DVECTOR * out, CollisionLine * line, CollisionPlane * plane);
+void __cdecl MakeLine(CollisionLine * out, D3DVECTOR * start, D3DVECTOR * end);
+BOOL __fastcall AreParallel(CollisionLine * lineA, CollisionLine * lineB);
 
 #endif

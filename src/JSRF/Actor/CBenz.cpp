@@ -625,9 +625,9 @@ BOOL CBenz::IsPlayerNearRoute(BOOL updateIndex) {
 		before = this->count - 1;
 	}
 	SegmentRecord segment;
-	MakeSegment((float *)&segment, (float *)&this->points[nearest].position, (float *)&this->points[before].position);
-	if (this->params->routeDistance > DistanceToLine((float *)&hit, (float *)player, (float *)&segment) &&
-		IsPointBetween((float *)&segment, (float *)&hit)) {
+	MakeSegment(&segment, &this->points[nearest].position, &this->points[before].position);
+	if (this->params->routeDistance > DistanceToLine(&hit, player, &segment) &&
+		IsPointBetween(&segment, &hit)) {
 		return TRUE;
 	}
 	float dot;
@@ -636,9 +636,9 @@ BOOL CBenz::IsPlayerNearRoute(BOOL updateIndex) {
 		dot = vDot(&direction, &segment.direction);
 	}
 	UINT after = nearest < this->count - 1 ? nearest + 1 : 0;
-	MakeSegment((float *)&segment, (float *)&this->points[nearest].position, (float *)&this->points[after].position);
-	if (this->params->routeDistance > DistanceToLine((float *)&hit, (float *)player, (float *)&segment) &&
-		IsPointBetween((float *)&segment, (float *)&hit)) {
+	MakeSegment(&segment, &this->points[nearest].position, &this->points[after].position);
+	if (this->params->routeDistance > DistanceToLine(&hit, player, &segment) &&
+		IsPointBetween(&segment, &hit)) {
 		return TRUE;
 	}
 	if (updateIndex) {

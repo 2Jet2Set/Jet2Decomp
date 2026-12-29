@@ -327,28 +327,28 @@ void CBouncingStageObjects::Exec1Default() {
 						void * found;
 						if (g_collisionManager.NearestContact(&this->objects[i].contacts, &found)) {
 							SegmentObjectHit * contact = (SegmentObjectHit *)found;
-							MakePlane((float *)&plane, (float *)&contact->vertices[0], (float *)&contact->vertices[1], (float *)&contact->vertices[2]);
+							MakePlane(&plane, &contact->vertices[0], &contact->vertices[1], &contact->vertices[2]);
 							if (vDot(&plane.normal, &this->objects[i].velocity) < 0.0f) {
 								D3DVECTOR in;
 								D3DVECTOR out;
 								in.x = this->objects[i].velocity.x + contact->point.x;
 								in.y = this->objects[i].velocity.y + contact->point.y;
 								in.z = this->objects[i].velocity.z + contact->point.z;
-								DistanceToPlane((float *)&out, (float *)&in, (float *)&plane);
+								DistanceToPlane(&out, &in, &plane);
 								this->objects[i].velocity.x = ((out.x - in.x) * 1.5f + in.x) - contact->point.x;
 								this->objects[i].velocity.y = FAbs(((out.y - in.y) * (1.5f - this->objects[i].data.gravity) + in.y) - contact->point.y);
 								this->objects[i].velocity.z = ((out.z - in.z) * 1.5f + in.z) - contact->point.z;
 							}
 						} else {
 							SegmentStageHit * contact = (SegmentStageHit *)found;
-							MakePlane((float *)&plane, (float *)&contact->vertices[0], (float *)&contact->vertices[1], (float *)&contact->vertices[2]);
+							MakePlane(&plane, &contact->vertices[0], &contact->vertices[1], &contact->vertices[2]);
 							if (vDot(&plane.normal, &this->objects[i].velocity) < 0.0f) {
 								D3DVECTOR in;
 								D3DVECTOR out;
 								in.x = this->objects[i].velocity.x + contact->point.x;
 								in.y = this->objects[i].velocity.y + contact->point.y;
 								in.z = this->objects[i].velocity.z + contact->point.z;
-								DistanceToPlane((float *)&out, (float *)&in, (float *)&plane);
+								DistanceToPlane(&out, &in, &plane);
 								this->objects[i].velocity.x = ((out.x - in.x) + (out.x - in.x) + in.x) - contact->point.x;
 								this->objects[i].velocity.y = FAbs(((out.y - in.y) * (1.5f - this->objects[i].data.gravity) + in.y) - contact->point.y);
 								this->objects[i].velocity.z = ((out.z - in.z) + (out.z - in.z) + in.z) - contact->point.z;

@@ -36,7 +36,7 @@ float g_scratchFloat = 0;
 
 // Address: 0x0014B7A0
 // Status: matching
-__declspec(naked) BOOL __fastcall SpheresOverlap(float * out, float * sphereA, float * sphereB) {
+__declspec(naked) BOOL __fastcall SpheresOverlap(float * out, CollisionSphere * sphereA, CollisionSphere * sphereB) {
 __asm {
 	mov eax, dword ptr [esp+4]
 	movss xmm0, dword ptr [edx]
@@ -68,7 +68,7 @@ L_14B7EA:
 
 // Address: 0x0014B800
 // Status: matching
-__declspec(naked) BOOL __fastcall IsPointBetween(float * segment, float * point) {
+__declspec(naked) BOOL __fastcall IsPointBetween(CollisionSegment * segment, D3DVECTOR * point) {
 __asm {
 	movss xmm0, dword ptr [ecx]
 	movss xmm1, dword ptr [ecx+4]
@@ -101,7 +101,7 @@ L_14B85B:
 
 // Address: 0x0014B860
 // Status: matching
-__declspec(naked) float __fastcall DistanceToLine(float * out, float * point, float * line) {
+__declspec(naked) float __fastcall DistanceToLine(D3DVECTOR * out, D3DVECTOR * point, CollisionLine * line) {
 __asm {
 	mov eax, dword ptr [esp+4]
 	movss xmm0, dword ptr [eax]
@@ -150,7 +150,7 @@ L_14B8D6:
 
 // Address: 0x0014B910
 // Status: matching
-__declspec(naked) void __cdecl MakeSegment(float * out, float * start, float * end) {
+__declspec(naked) void __cdecl MakeSegment(CollisionSegment * out, D3DVECTOR * start, D3DVECTOR * end) {
 __asm {
 	mov eax, dword ptr [esp+8]
 	mov ecx, dword ptr [esp+0xc]
@@ -414,7 +414,7 @@ L_14BCA0:
 
 // Address: 0x0014BCB0
 // Status: matching
-__declspec(naked) BOOL __fastcall IsInTriangle(float * triangle, float * point) {
+__declspec(naked) BOOL __fastcall IsInTriangle(TrianglePlane * triangle, D3DVECTOR * point) {
 __asm {
 	movss xmm3, dword ptr [g_absMaskData]
 	movss xmm0, dword ptr [ecx+0x10]
@@ -442,7 +442,7 @@ L_14BCF0:
 
 // Address: 0x0014BD00
 // Status: matching
-__declspec(naked) float __fastcall DistanceToPlane(float * out, float * point, float * plane) {
+__declspec(naked) float __fastcall DistanceToPlane(D3DVECTOR * out, D3DVECTOR * point, CollisionPlane * plane) {
 __asm {
 	mov eax, dword ptr [esp+4]
 	movss xmm0, dword ptr [eax+0x10]
@@ -480,7 +480,7 @@ L_14BD72:
 
 // Address: 0x0014BD80
 // Status: matching
-__declspec(naked) void __cdecl MakePlane(float * out, float * vertexA, float * vertexB, float * vertexC) {
+__declspec(naked) void __cdecl MakePlane(CollisionPlane * out, D3DVECTOR * vertexA, D3DVECTOR * vertexB, D3DVECTOR * vertexC) {
 __asm {
 	mov eax, dword ptr [esp+8]
 	mov edx, dword ptr [esp+0xc]
@@ -547,7 +547,7 @@ __asm {
 
 // Address: 0x0014BE70
 // Status: matching
-__declspec(naked) void __cdecl MakeTriangle(float * plane, float * cornerA, float * cornerB, float * cornerC) {
+__declspec(naked) void __cdecl MakeTriangle(TrianglePlane * plane, D3DVECTOR * cornerA, D3DVECTOR * cornerB, D3DVECTOR * cornerC) {
 __asm {
 	mov edx, dword ptr [esp+4]
 	mov eax, dword ptr [esp+0xc]
@@ -561,7 +561,7 @@ __asm {
 
 // Address: 0x0014BE90
 // Status: matching
-__declspec(naked) float __cdecl DistanceBetweenLines(float * outPointA, float * outPointB, float * lineA, float * lineB) {
+__declspec(naked) float __cdecl DistanceBetweenLines(D3DVECTOR * outPointA, D3DVECTOR * outPointB, CollisionLine * lineA, CollisionLine * lineB) {
 __asm {
 	mov eax, dword ptr [esp+0xc]
 	mov ecx, dword ptr [esp+0x10]
@@ -713,7 +713,7 @@ L_14C0C4:
 
 // Address: 0x0014C100
 // Status: matching
-__declspec(naked) BOOL __fastcall IntersectLinePlane(float * out, float * line, float * plane) {
+__declspec(naked) BOOL __fastcall IntersectLinePlane(D3DVECTOR * out, CollisionLine * line, CollisionPlane * plane) {
 __asm {
 	mov eax, dword ptr [esp+4]
 	movss xmm0, dword ptr [eax+0x10]
@@ -763,7 +763,7 @@ L_14C1B0:
 
 // Address: 0x0014C1C0
 // Status: matching
-__declspec(naked) void __cdecl MakeLine(float * out, float * start, float * end) {
+__declspec(naked) void __cdecl MakeLine(CollisionLine * out, D3DVECTOR * start, D3DVECTOR * end) {
 __asm {
 	mov eax, dword ptr [esp+8]
 	mov ecx, dword ptr [esp+0xc]
@@ -802,7 +802,7 @@ __asm {
 
 // Address: 0x0014C250
 // Status: matching
-__declspec(naked) BOOL __fastcall AreParallel(float * a, float * b) {
+__declspec(naked) BOOL __fastcall AreParallel(CollisionLine * a, CollisionLine * b) {
 __asm {
 	movss xmm0, dword ptr [ecx+0x10]
 	movss xmm1, dword ptr [ecx+0x14]

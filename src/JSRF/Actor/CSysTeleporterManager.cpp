@@ -14,8 +14,8 @@ CSysTeleporterManager, which finds the members that cross a teleporter of the st
 // The gate is two triangles; from start to end goes the run behind it.
 Teleporter * CSysTeleporterManager::AddTeleporter(TeleporterSource * source) {
 	Teleporter * teleporter = new Teleporter;
-	MakeTriangle((float *)&teleporter->a, &source->corners[0].x, &source->corners[3].x, &source->corners[2].x);
-	MakeTriangle((float *)&teleporter->b, &source->corners[0].x, &source->corners[2].x, &source->corners[1].x);
+	MakeTriangle(&teleporter->a, &source->corners[0], &source->corners[3], &source->corners[2]);
+	MakeTriangle(&teleporter->b, &source->corners[0], &source->corners[2], &source->corners[1]);
 	teleporter->start = source->start;
 	teleporter->end = source->end;
 	teleporter->cameraPosition = source->cameraPosition;
@@ -44,7 +44,7 @@ void CSysTeleporterManager::freeTeleporter(Teleporter * teleporter) {
 TeleporterMember * CSysTeleporterManager::AddMember() {
 	TeleporterMember * member = new TeleporterMember;
 	D3DVECTOR zero = { 0.0f, 0.0f, 0.0f };
-	MakeSegment((float *)&member->line, (float *)&zero, (float *)&zero);
+	MakeSegment(&member->line, &zero, &zero);
 	member->crossed = FALSE;
 	member->next = NULL;
 	*this->membersTail = member;
@@ -73,16 +73,16 @@ void CSysTeleporterManager::TestMembers() {
 	for (TeleporterMember * member = this->members; member != NULL; member = member->next) {
 		for (Teleporter * teleporter = this->teleporters; teleporter != NULL; teleporter = teleporter->next) {
 			D3DVECTOR hit;
-			if (vDot(&member->line.direction, &teleporter->a.normal) < 0.0f && IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&teleporter->a) &&
-			    IsPointBetween((float *)&member->line, (float *)&hit) && IsInTriangle((float *)&teleporter->a, (float *)&hit)) {
+			if (vDot(&member->line.direction, &teleporter->a.normal) < 0.0f && IntersectLinePlane(&hit, &member->line, &teleporter->a) &&
+			    IsPointBetween(&member->line, &hit) && IsInTriangle(&teleporter->a, &hit)) {
 				member->crossed = TRUE;
 				member->start = teleporter->start;
 				member->end = teleporter->end;
 				member->cameraPosition = teleporter->cameraPosition;
 				break;
 			}
-			if (vDot(&member->line.direction, &teleporter->b.normal) < 0.0f && IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&teleporter->b) &&
-			    IsPointBetween((float *)&member->line, (float *)&hit) && IsInTriangle((float *)&teleporter->b, (float *)&hit)) {
+			if (vDot(&member->line.direction, &teleporter->b.normal) < 0.0f && IntersectLinePlane(&hit, &member->line, &teleporter->b) &&
+			    IsPointBetween(&member->line, &hit) && IsInTriangle(&teleporter->b, &hit)) {
 				member->crossed = TRUE;
 				member->start = teleporter->start;
 				member->end = teleporter->end;

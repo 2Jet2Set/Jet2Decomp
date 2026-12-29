@@ -14,8 +14,8 @@ RacePath * CSysRacePathManager::AddRacePath(RacePathSource * source, int lapCoun
 	path->sections = new RaceSection[source->count];
 	for (UINT i = 0; i < source->count; i++) {
 		RaceSectionSource * src = &source->sections[i];
-		MakeTriangle((float *)&path->sections[i].a, (float *)&src->p0, (float *)&src->p3, (float *)&src->p2);
-		MakeTriangle((float *)&path->sections[i].b, (float *)&src->p0, (float *)&src->p2, (float *)&src->p1);
+		MakeTriangle(&path->sections[i].a, &src->p0, &src->p3, &src->p2);
+		MakeTriangle(&path->sections[i].b, &src->p0, &src->p2, &src->p1);
 		path->sections[i].position = src->position;
 	}
 	path->sectionCount = source->count;
@@ -85,16 +85,16 @@ void CSysRacePathManager::UpdateMembers() {
 			for (UINT i = 0; i < path->sectionCount; i++) {
 				D3DVECTOR hit;
 				RaceSection * section = &path->sections[i];
-				if (IntersectLinePlane((float *)&hit, (float *)&m->line, (float *)&section->a) && IsPointBetween((float *)&m->line, (float *)&hit) &&
-				    IsInTriangle((float *)&section->a, (float *)&hit)) {
+				if (IntersectLinePlane(&hit, &m->line, &section->a) && IsPointBetween(&m->line, &hit) &&
+				    IsInTriangle(&section->a, &hit)) {
 					m->crossed = TRUE;
 					m->normal.x = section->a.normal.x;
 					m->normal.y = section->a.normal.y;
 					m->normal.z = section->a.normal.z;
 					break;
 				}
-				if (IntersectLinePlane((float *)&hit, (float *)&m->line, (float *)&section->b) && IsPointBetween((float *)&m->line, (float *)&hit) &&
-				    IsInTriangle((float *)&section->b, (float *)&hit)) {
+				if (IntersectLinePlane(&hit, &m->line, &section->b) && IsPointBetween(&m->line, &hit) &&
+				    IsInTriangle(&section->b, &hit)) {
 					m->crossed = TRUE;
 					m->normal.x = section->b.normal.x;
 					m->normal.y = section->b.normal.y;
@@ -131,12 +131,12 @@ void CSysRacePathManager::UpdateMembers() {
 						}
 						D3DVECTOR hit;
 						RaceSection * section = &path->sections[index];
-						if (IntersectLinePlane((float *)&hit, (float *)&m->line, (float *)&section->a) && IsPointBetween((float *)&m->line, (float *)&hit) &&
-						    IsInTriangle((float *)&section->a, (float *)&hit)) {
+						if (IntersectLinePlane(&hit, &m->line, &section->a) && IsPointBetween(&m->line, &hit) &&
+						    IsInTriangle(&section->a, &hit)) {
 							break;
 						}
-						if (IntersectLinePlane((float *)&hit, (float *)&m->line, (float *)&section->b) && IsPointBetween((float *)&m->line, (float *)&hit) &&
-						    IsInTriangle((float *)&section->b, (float *)&hit)) {
+						if (IntersectLinePlane(&hit, &m->line, &section->b) && IsPointBetween(&m->line, &hit) &&
+						    IsInTriangle(&section->b, &hit)) {
 							break;
 						}
 					}
@@ -158,7 +158,7 @@ void CSysRacePathManager::UpdateMembers() {
 						forward = TRUE;
 						continue;
 					}
-					m->distance = DistanceToPlane(NULL, (float *)&m->line.end, (float *)&path->sections[m->section].a);
+					m->distance = DistanceToPlane(NULL, &m->line.end, &path->sections[m->section].a);
 					break;
 				}
 			}

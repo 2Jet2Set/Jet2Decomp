@@ -125,12 +125,6 @@ struct ObjectCollisionEntry {
 	ObjectCollisionEntry * next;
 };
 
-struct LineSegment {
-	D3DVECTOR4 from;
-	D3DVECTOR4 direction;
-	D3DVECTOR4 to;
-};
-
 // A triangle of the stage in the box of a query
 struct StageCollisionQueryResult {
 	D3DVECTOR       triangleVertices[3]; // 0x00
@@ -139,7 +133,7 @@ struct StageCollisionQueryResult {
 	AABB            bounds;              // 0x2C
 	UINT            planeMade;           // 0x44, never set
 	TrianglePlane   trianglePlane;       // 0x48
-	LineSegment     triangleSegments[3]; // 0x78
+	CollisionSegment triangleSegments[3]; // 0x78
 };
 
 struct ObjectGrindPathEntry;
@@ -155,7 +149,7 @@ struct ObjectCollisionTriangle {
 	int             objectId;     // 0x6C
 	UINT            planeMade;    // 0x70, 1 once the plane is made
 	TrianglePlane   plane;        // 0x74
-	LineSegment     segments[3];  // 0xA4
+	CollisionSegment segments[3];  // 0xA4
 };
 
 // What TraceSegment, TraceSphere and TraceSweptSphere record of a hit on a triangle of the stage
@@ -545,10 +539,10 @@ struct CSysColiManager {
 	void addColliderBoxQuery(ColliderBoxQuery * query);
 	void QueryStage();
 	BOOL AxisBoxesOverlap(AABB * boundsA, AABB * boundsB);
-	BOOL SpheresTouch(float * sphereA, float * sphereB, float * depth);
-	BOOL SphereTouchesCapsule(float * sphere, float * capsule, float * depth);
-	BOOL SphereTouchesBox(float * sphere, D3DVECTOR * corners, float * depth);
-	BOOL CapsulesTouch(float * capsuleA, float * capsuleB, float * depth);
+	BOOL SpheresTouch(CollisionSphere * sphereA, CollisionSphere * sphereB, float * depth);
+	BOOL SphereTouchesCapsule(CollisionSphere * sphere, ColliderCylinderPart * capsule, float * depth);
+	BOOL SphereTouchesBox(CollisionSphere * sphere, D3DVECTOR * corners, float * depth);
+	BOOL CapsulesTouch(ColliderCylinderPart * capsuleA, ColliderCylinderPart * capsuleB, float * depth);
 	BOOL CapsuleTouchesBox(ColliderCylinderPart * capsule, D3DVECTOR * corners, float * depth);
 	BOOL BoxesTouch(D3DVECTOR * cornersA, D3DVECTOR * cornersB, float * depth);
 	void CopyCollisionTree(ObjectModelNode * * cursor, CollisionTreeNode * src);
@@ -569,7 +563,7 @@ struct CSysColiManager {
 	void CylinderColliderBounds(ColliderCylinder * collider);
 	void SphereOfCorners(D3DVECTOR4 * sphere, D3DVECTOR * corners);
 	void BoxColliderBounds(ColliderBox * collider);
-	float DepthInSphere(float * a, float * b, D3DVECTOR * dir, float radius);
+	float DepthInSphere(D3DVECTOR * point, D3DVECTOR * centre, D3DVECTOR * direction, float radius);
 	BOOL FindRails(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, float extent, GrindPathHits * hits, D3DVECTOR * dirA, D3DVECTOR * dirB, UINT mask, int objectId);
 	BOOL TraceSegment(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, SegmentHits * hits, UINT mask, int objectId);
 	int  NearestContact(SegmentHits * hits, void * * nearest);
@@ -604,6 +598,6 @@ struct CSysColiManager {
 
 extern CSysColiManager g_collisionManager;
 
-float __cdecl IntersectPlanes(float * out, float * planeA, float * planeB);
+float __cdecl IntersectPlanes(CollisionLine * out, CollisionPlane * planeA, CollisionPlane * planeB);
 
 #endif

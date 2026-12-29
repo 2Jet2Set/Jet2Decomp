@@ -28,8 +28,8 @@ DeathWarp * CSysDeathWarpManager::AddDeathWarp(DeathWarpSource * source) {
 	warp->count = source->count;
 	for (UINT i = 0; i < warp->count; i++) {
 		DeathWarpSection * src = &source->sections[i];
-		MakeTriangle((float *)&warp->planes[i].a, (float *)&src->p0, (float *)&src->p3, (float *)&src->p2);
-		MakeTriangle((float *)&warp->planes[i].b, (float *)&src->p0, (float *)&src->p2, (float *)&src->p1);
+		MakeTriangle(&warp->planes[i].a, &src->p0, &src->p3, &src->p2);
+		MakeTriangle(&warp->planes[i].b, &src->p0, &src->p2, &src->p1);
 	}
 	warp->id = source->id;
 	warp->position = source->position;
@@ -78,8 +78,8 @@ void CSysDeathWarpManager::TestMembers() {
 		for (DeathWarp * warp = this->warps; warp != NULL; warp = warp->next) {
 			for (UINT i = 0; i < warp->count; i++) {
 				D3DVECTOR hit;
-				if (IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&warp->planes[i].a) && IsPointBetween((float *)&member->line, (float *)&hit) &&
-				    IsInTriangle((float *)&warp->planes[i].a, (float *)&hit)) {
+				if (IntersectLinePlane(&hit, &member->line, &warp->planes[i].a) && IsPointBetween(&member->line, &hit) &&
+				    IsInTriangle(&warp->planes[i].a, &hit)) {
 					member->crossed = TRUE;
 					member->id = warp->id;
 					member->hit = hit;
@@ -90,8 +90,8 @@ void CSysDeathWarpManager::TestMembers() {
 					member->section = warp->section;
 					break;
 				}
-				if (IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&warp->planes[i].b) && IsPointBetween((float *)&member->line, (float *)&hit) &&
-				    IsInTriangle((float *)&warp->planes[i].b, (float *)&hit)) {
+				if (IntersectLinePlane(&hit, &member->line, &warp->planes[i].b) && IsPointBetween(&member->line, &hit) &&
+				    IsInTriangle(&warp->planes[i].b, &hit)) {
 					member->crossed = TRUE;
 					member->id = warp->id;
 					member->hit = hit;

@@ -810,7 +810,7 @@ void PlayerCamera::UpdateCameraRegion() {
 		break;
 	case eCAMERAREGION_ONPLANE:
 		this->target.y += 14.0f;
-		DistanceToPlane((float *)&this->pos, (float *)&this->target, (float *)player->cameraRegionSettings);
+		DistanceToPlane(&this->pos, &this->target, &player->cameraRegionPlane);
 		break;
 	case eCAMERAREGION_FOLLOWS:
 		CopyVector(&this->pos, &player->position);

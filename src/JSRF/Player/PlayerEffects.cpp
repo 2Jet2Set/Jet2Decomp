@@ -446,11 +446,11 @@ void CSkateRibbon::Exec1Default() {
 				this->alphas[i][k][1] = this->alphas[i][k - 1][1];
 			}
 			D3DVECTOR projected;
-			DistanceToPlane((float *)&projected, (float *)&this->current[i][0], (float *)plane);
+			DistanceToPlane(&projected, &this->current[i][0], plane);
 			this->segments[i][0].a.x = plane->normal.x * 0.5f + projected.x;
 			this->segments[i][0].a.y = plane->normal.y * 0.5f + projected.y;
 			this->segments[i][0].a.z = plane->normal.z * 0.5f + projected.z;
-			DistanceToPlane((float *)&projected, (float *)&this->current[i][1], (float *)plane);
+			DistanceToPlane(&projected, &this->current[i][1], plane);
 			this->segments[i][0].b.x = plane->normal.x * 0.5f + projected.x;
 			this->segments[i][0].b.y = plane->normal.y * 0.5f + projected.y;
 			this->segments[i][0].b.z = plane->normal.z * 0.5f + projected.z;
@@ -678,11 +678,11 @@ void CWallrideRibbon::Exec1Default() {
 				this->alphas[i][k][1] = this->alphas[i][k - 1][1];
 			}
 			D3DVECTOR projected;
-			DistanceToPlane((float *)&projected, (float *)&this->current[i][0], (float *)plane);
+			DistanceToPlane(&projected, &this->current[i][0], plane);
 			this->segments[i][0].a.x = plane->normal.x * 0.5f + projected.x;
 			this->segments[i][0].a.y = plane->normal.y * 0.5f + projected.y;
 			this->segments[i][0].a.z = plane->normal.z * 0.5f + projected.z;
-			DistanceToPlane((float *)&projected, (float *)&this->current[i][1], (float *)plane);
+			DistanceToPlane(&projected, &this->current[i][1], plane);
 			this->segments[i][0].b.x = plane->normal.x * 0.5f + projected.x;
 			this->segments[i][0].b.y = plane->normal.y * 0.5f + projected.y;
 			this->segments[i][0].b.z = plane->normal.z * 0.5f + projected.z;

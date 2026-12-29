@@ -599,12 +599,12 @@ void CStageHitObject::ResolveContact() {
 			if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->collider.parts->sphere.w, &this->contacts, eSURFACEMASK_ALL, -1)) {
 				if (!PickContact(&this->contacts, &found)) {
 					SegmentStageHit * contact = (SegmentStageHit *)found;
-					MakePlane((float *)&plane, (float *)&contact->vertices[0], (float *)&contact->vertices[1], (float *)&contact->vertices[2]);
+					MakePlane(&plane, &contact->vertices[0], &contact->vertices[1], &contact->vertices[2]);
 					if (vDot(&plane.normal, &this->velocity) < 0.0f) {
 						in.x = contact->point.x + this->velocity.x;
 						in.y = contact->point.y + this->velocity.y;
 						in.z = contact->point.z + this->velocity.z;
-						DistanceToPlane((float *)&out, (float *)&in, (float *)&plane);
+						DistanceToPlane(&out, &in, &plane);
 						this->velocity.x = ((out.x - in.x) * 1.5f + in.x) - contact->point.x;
 						this->velocity.y = (((out.y - in.y) * (1.5f - this->data.gravity)) + in.y) - contact->point.y;
 						this->velocity.z = ((out.z - in.z) * 1.5f + in.z) - contact->point.z;

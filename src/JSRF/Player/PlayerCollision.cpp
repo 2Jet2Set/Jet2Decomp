@@ -73,13 +73,13 @@ BOOL CPlayer::HitStage(D3DVECTOR * position, int * angles, D3DVECTOR * from) {
 				normal = ((SegmentObjectHit *)hit)->normal;
 				attribute = ((SegmentObjectHit *)hit)->attribute;
 				flags = ((SegmentObjectHit *)hit)->flags;
-				MakePlane((float *)&this->groundPlane, (float *)&((SegmentObjectHit *)hit)->vertices[3], (float *)&((SegmentObjectHit *)hit)->vertices[4], (float *)&((SegmentObjectHit *)hit)->vertices[5]);
+				MakePlane(&this->groundPlane, &((SegmentObjectHit *)hit)->vertices[3], &((SegmentObjectHit *)hit)->vertices[4], &((SegmentObjectHit *)hit)->vertices[5]);
 			} else {
 				point = ((SegmentStageHit *)hit)->point;
 				normal = ((SegmentStageHit *)hit)->normal;
 				attribute = ((SegmentStageHit *)hit)->attribute;
 				flags = ((SegmentStageHit *)hit)->flags;
-				MakePlane((float *)&this->groundPlane, (float *)&((SegmentStageHit *)hit)->vertices[0], (float *)&((SegmentStageHit *)hit)->vertices[1], (float *)&((SegmentStageHit *)hit)->vertices[2]);
+				MakePlane(&this->groundPlane, &((SegmentStageHit *)hit)->vertices[0], &((SegmentStageHit *)hit)->vertices[1], &((SegmentStageHit *)hit)->vertices[2]);
 			}
 			if (flags & eSURFACE_SLIDE) {
 				this->slopeAngle = 0;
@@ -430,13 +430,13 @@ BOOL CPlayer::HitStageDefault(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			normal = ((SegmentObjectHit *)hit)->normal;
 			attribute = ((SegmentObjectHit *)hit)->attribute;
 			flags = ((SegmentObjectHit *)hit)->flags;
-			MakePlane((float *)&this->groundPlane, (float *)&((SegmentObjectHit *)hit)->vertices[3], (float *)&((SegmentObjectHit *)hit)->vertices[4], (float *)&((SegmentObjectHit *)hit)->vertices[5]);
+			MakePlane(&this->groundPlane, &((SegmentObjectHit *)hit)->vertices[3], &((SegmentObjectHit *)hit)->vertices[4], &((SegmentObjectHit *)hit)->vertices[5]);
 		} else {
 			point = ((SegmentStageHit *)hit)->point;
 			normal = ((SegmentStageHit *)hit)->normal;
 			attribute = ((SegmentStageHit *)hit)->attribute;
 			flags = ((SegmentStageHit *)hit)->flags;
-			MakePlane((float *)&this->groundPlane, (float *)&((SegmentStageHit *)hit)->vertices[0], (float *)&((SegmentStageHit *)hit)->vertices[1], (float *)&((SegmentStageHit *)hit)->vertices[2]);
+			MakePlane(&this->groundPlane, &((SegmentStageHit *)hit)->vertices[0], &((SegmentStageHit *)hit)->vertices[1], &((SegmentStageHit *)hit)->vertices[2]);
 		}
 		if (flags & eSURFACE_SLIDE) {
 			this->slopeAngle = 0;
@@ -592,7 +592,7 @@ UINT CPlayer::SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, Col
 		UINT i;
 		for (i = 0; i < hits.stageCnt; i++) {
 			if (stage[i].distance > 0.0f) {
-				MakePlane((float *)&plane, (float *)&stage[i].vertices[0], (float *)&stage[i].vertices[1], (float *)&stage[i].vertices[2]);
+				MakePlane(&plane, &stage[i].vertices[0], &stage[i].vertices[1], &stage[i].vertices[2]);
 				for (j = 0; j < count; j++) {
 					if (this->IsSamePlane(&contacts[j].plane, &plane, stage[i].vertices)) {
 						for (UINT k = 0; k < 3; k++) {
@@ -634,7 +634,7 @@ UINT CPlayer::SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, Col
 			SegmentObjectHit * objects = hits.object;
 			for (i = 0; i < hits.objectCnt; i++) {
 				if (objects[i].distance > 0.0f) {
-					MakePlane((float *)&plane, (float *)&objects[i].vertices[3], (float *)&objects[i].vertices[4], (float *)&objects[i].vertices[5]);
+					MakePlane(&plane, &objects[i].vertices[3], &objects[i].vertices[4], &objects[i].vertices[5]);
 				for (j = 0; j < count; j++) {
 						if (this->IsSamePlane(&contacts[j].plane, &plane, &objects[i].vertices[3])) {
 							for (UINT k = 0; k < 3; k++) {
@@ -756,8 +756,8 @@ UINT CPlayer::SweepBody(D3DVECTOR * from, D3DVECTOR * to, CollisionContact * con
 			SegmentStageHit * stage = hits.stage;
 			UINT i;
 			for (i = 0; i < hits.stageCnt; i++) {
-				MakePlane((float *)&plane, (float *)&stage[i].vertices[0], (float *)&stage[i].vertices[1], (float *)&stage[i].vertices[2]);
-				float depth = radius - DistanceToPlane(NULL, (float *)&to[n], (float *)&plane);
+				MakePlane(&plane, &stage[i].vertices[0], &stage[i].vertices[1], &stage[i].vertices[2]);
+				float depth = radius - DistanceToPlane(NULL, &to[n], &plane);
 				if (depth < 0.0f) {
 					for (j = 0; j < count; j++) {
 						if (this->IsSamePlane(&contacts[j].plane, &plane, stage[i].vertices)) {
@@ -802,8 +802,8 @@ UINT CPlayer::SweepBody(D3DVECTOR * from, D3DVECTOR * to, CollisionContact * con
 			if (!this->IsSkatingToTarget()) {
 				SegmentObjectHit * objects = hits.object;
 				for (i = 0; i < hits.objectCnt; i++) {
-					MakePlane((float *)&plane, (float *)&objects[i].vertices[3], (float *)&objects[i].vertices[4], (float *)&objects[i].vertices[5]);
-					float depth = radius - DistanceToPlane(NULL, (float *)&to[n], (float *)&plane);
+					MakePlane(&plane, &objects[i].vertices[3], &objects[i].vertices[4], &objects[i].vertices[5]);
+					float depth = radius - DistanceToPlane(NULL, &to[n], &plane);
 					if (depth < 0.0f) {
 						for (j = 0; j < count; j++) {
 							if (this->IsSamePlane(&contacts[j].plane, &plane, &objects[i].vertices[3])) {
@@ -960,8 +960,8 @@ void CPlayer::PushOut(D3DVECTOR * out, CollisionContact * contacts, UINT count, 
 		zero.y = 0.0f;
 		zero.z = 0.0f;
 		copy = push;
-		DistanceToPlane((float *)&a, (float *)&zero, (float *)plane);
-		DistanceToPlane((float *)&b, (float *)&copy, (float *)plane);
+		DistanceToPlane(&a, &zero, plane);
+		DistanceToPlane(&b, &copy, plane);
 		push.x = b.x - a.x;
 		push.y = b.y - a.y;
 		push.z = b.z - a.z;
@@ -1259,18 +1259,18 @@ int CPlayer::FollowTagOutline(int yaw) {
 		vSum(&planePoint[0], &this->position, &this->tagOutline->normal);
 		vCopy(&planePoint[1], &this->position);
 		planePoint[1].y += 50.0f;
-		MakePlane((float *)&plane, (float *)&this->position, (float *)&planePoint[0], (float *)&planePoint[1]);
+		MakePlane(&plane, &this->position, &planePoint[0], &planePoint[1]);
 		for (UINT i = 0; i < 4; i++) {
-			MakeSegment((float *)&line, (float *)&this->tagOutline->points[i], (float *)&this->tagOutline->points[i + 1]);
-			if (IntersectLinePlane((float *)&hit, (float *)&line, (float *)&plane) && IsPointBetween((float *)&line, (float *)&hit)) {
+			MakeSegment(&line, &this->tagOutline->points[i], &this->tagOutline->points[i + 1]);
+			if (IntersectLinePlane(&hit, &line, &plane) && IsPointBetween(&line, &hit)) {
 				angle = ATan(line.direction.x, line.direction.z);
 				found = TRUE;
 				break;
 			}
 		}
 		if (!found) {
-			MakeLine((float *)&line, (float *)&this->tagOutline->points[1], (float *)&this->tagOutline->points[0]);
-			if (IntersectLinePlane((float *)&hit, (float *)&line, (float *)&plane)) {
+			MakeLine(&line, &this->tagOutline->points[1], &this->tagOutline->points[0]);
+			if (IntersectLinePlane(&hit, &line, &plane)) {
 				vDiff(&edge[0], &this->tagOutline->points[0], &this->tagOutline->points[1]);
 				vDiff(&edge[1], &hit, &this->tagOutline->points[1]);
 				if (vDot(&edge[0], &edge[1]) > 0.0f) {
@@ -1280,8 +1280,8 @@ int CPlayer::FollowTagOutline(int yaw) {
 			}
 		}
 		if (!found) {
-			MakeLine((float *)&line, (float *)&this->tagOutline->points[3], (float *)&this->tagOutline->points[4]);
-			if (IntersectLinePlane((float *)&hit, (float *)&line, (float *)&plane)) {
+			MakeLine(&line, &this->tagOutline->points[3], &this->tagOutline->points[4]);
+			if (IntersectLinePlane(&hit, &line, &plane)) {
 				vDiff(&edge[0], &this->tagOutline->points[4], &this->tagOutline->points[3]);
 				vDiff(&edge[1], &hit, &this->tagOutline->points[3]);
 				if (vDot(&edge[0], &edge[1]) > 0.0f) {
@@ -1632,13 +1632,13 @@ void CPlayer::QueueLockOn() {
 			this->lockOnQuery.heightBelow = this->lockOnQuery.heightAbove = 80.0f;
 			this->lockOnQuery.keepResult = this->lockedOn;
 			this->lockOnQuery.minDistance = 0;
-			this->lockOnQuery.segmentStart = this->position;
+			this->lockOnQuery.linePoint = this->position;
 			dir.x = 0.0f;
 			dir.y = 0.0f;
 			dir.z = 1.0f;
 			PushIdentityMatrix();
 			RotateY(this->angles[1]);
-			TransformNormal(&this->lockOnQuery.segmentEnd.x, &dir.x);
+			TransformNormal(&this->lockOnQuery.lineDirection.x, &dir.x);
 			PopMatrix();
 			this->lockOnQuery.value = this->cameraActID;
 			this->lockOnQuery.excludeOwner = this->m_ActID;
@@ -1665,7 +1665,7 @@ void CPlayer::QueueLockOn() {
 			g_pointRegistry.AddQuery(&this->lockOnQuery);
 		} else {
 			this->lockOnQuery.position = this->position;
-			this->lockOnQuery.segmentStart = this->position;
+			this->lockOnQuery.linePoint = this->position;
 			this->lockOnQuery.position.y += 12.0f;
 			dir.x = 0.0f;
 			dir.y = 0.0f;
@@ -1673,7 +1673,7 @@ void CPlayer::QueueLockOn() {
 			PushIdentityMatrix();
 			RotateY(this->angles[1]);
 			TransformNormal(&this->lockOnQuery.direction.x, &dir.x);
-			TransformNormal(&this->lockOnQuery.segmentEnd.x, &dir.x);
+			TransformNormal(&this->lockOnQuery.lineDirection.x, &dir.x);
 			PopMatrix();
 			this->lockOnQuery.maxDistance[ePOINTTYPE_ENEMY] = this->lockOnQuery.maxDistance[ePOINTTYPE_PLAYER] = 350.0f;
 			this->lockOnQuery.heightBelow = this->lockOnQuery.heightAbove = 80.0f;
@@ -1880,7 +1880,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			normal = object->normal;
 			attribute = object->attribute;
 			flags = object->flags;
-			MakePlane((float *)plane, (float *)&object->vertices[3], (float *)&object->vertices[4], (float *)&object->vertices[5]);
+			MakePlane(plane, &object->vertices[3], &object->vertices[4], &object->vertices[5]);
 			this->groundObjectId = object->objectId;
 			// a defect: the second probe below and LandOnGrindSurface pass the two triangles the other way round
 			previous = object->vertices;
@@ -1893,7 +1893,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			normal = triangle->normal;
 			attribute = triangle->attribute;
 			flags = triangle->flags;
-			MakePlane((float *)plane, (float *)&triangle->vertices[0], (float *)&triangle->vertices[1], (float *)&triangle->vertices[2]);
+			MakePlane(plane, &triangle->vertices[0], &triangle->vertices[1], &triangle->vertices[2]);
 			this->groundObjectId = -1;
 		}
 	} else if (g_collisionManager.TraceSegment(&this->stageQuery.results, &points[1], &points[2], &probe, eSURFACEMASK_FLOORS, -1)) {
@@ -1905,7 +1905,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			normal = object->normal;
 			attribute = object->attribute;
 			flags = object->flags;
-			MakePlane((float *)plane, (float *)&object->vertices[3], (float *)&object->vertices[4], (float *)&object->vertices[5]);
+			MakePlane(plane, &object->vertices[3], &object->vertices[4], &object->vertices[5]);
 			this->groundObjectId = object->objectId;
 			previous = &object->vertices[3];
 			tri = object->vertices;
@@ -1917,7 +1917,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			normal = triangle->normal;
 			attribute = triangle->attribute;
 			flags = triangle->flags;
-			MakePlane((float *)plane, (float *)&triangle->vertices[0], (float *)&triangle->vertices[1], (float *)&triangle->vertices[2]);
+			MakePlane(plane, &triangle->vertices[0], &triangle->vertices[1], &triangle->vertices[2]);
 			this->groundObjectId = -1;
 		}
 	}
@@ -2296,7 +2296,7 @@ BOOL CPlayer::LandOnGrindSurface() {
 			normal = object->normal;
 			flags = object->flags;
 			attribute = object->attribute;
-			MakePlane((float *)&this->groundPlane, (float *)&object->vertices[3], (float *)&object->vertices[4], (float *)&object->vertices[5]);
+			MakePlane(&this->groundPlane, &object->vertices[3], &object->vertices[4], &object->vertices[5]);
 			this->groundObjectId = object->objectId;
 			current = &object->vertices[3];
 			moved = &object->point;
@@ -2306,7 +2306,7 @@ BOOL CPlayer::LandOnGrindSurface() {
 			normal = ((SegmentStageHit *)hit)->normal;
 			flags = ((SegmentStageHit *)hit)->flags;
 			attribute = ((SegmentStageHit *)hit)->attribute;
-			MakePlane((float *)&this->groundPlane, (float *)&((SegmentStageHit *)hit)->vertices[0], (float *)&((SegmentStageHit *)hit)->vertices[1], (float *)&((SegmentStageHit *)hit)->vertices[2]);
+			MakePlane(&this->groundPlane, &((SegmentStageHit *)hit)->vertices[0], &((SegmentStageHit *)hit)->vertices[1], &((SegmentStageHit *)hit)->vertices[2]);
 			this->groundObjectId = -1;
 		}
 		this->position = point;

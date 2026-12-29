@@ -662,13 +662,13 @@ int CPlayer::MoveAirborne(int * push, D3DVECTOR * from) {
 					offset = object->point;
 					vertical = object->normal;
 					this->wallAttribute = object->attribute;
-					MakePlane((float *)&this->surfacePlane, (float *)&object->vertices[0], (float *)&object->vertices[4], (float *)&object->vertices[5]);
+					MakePlane(&this->surfacePlane, &object->vertices[0], &object->vertices[4], &object->vertices[5]);
 				} else {
 					SegmentStageHit * tri = (SegmentStageHit *)hit;
 					offset = tri->point;
 					vertical = tri->normal;
 					this->wallAttribute = tri->attribute;
-					MakePlane((float *)&this->surfacePlane, (float *)&tri->vertices[0], (float *)&tri->vertices[1], (float *)&tri->vertices[2]);
+					MakePlane(&this->surfacePlane, &tri->vertices[0], &tri->vertices[1], &tri->vertices[2]);
 				}
 				vertical.y = 0.0f;
 				vNormalized(&vertical, &vertical);
@@ -677,7 +677,7 @@ int CPlayer::MoveAirborne(int * push, D3DVECTOR * from) {
 				wallPos.z = vertical.z * this->stats->move[this->invincible].wallProbe[1] + offset.z;
 				BOOL take = TRUE;
 				if (this->lastWallPlane != 0 && vDot(&this->lastWallPlane->normal, &this->surfacePlane.normal) > 0.0f) {
-					if (DistanceToPlane((float *)&projection, (float *)&offset, (float *)this->lastWallPlane) < 1.0f) {
+					if (DistanceToPlane(&projection, &offset, this->lastWallPlane) < 1.0f) {
 						take = FALSE;
 					} else {
 						delta.x = offset.x - projection.x;

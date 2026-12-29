@@ -75,7 +75,7 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	this->cameraRegionPosition.x = 0.0f;
 	this->cameraRegionPosition.y = 0.0f;
 	this->cameraRegionPosition.z = 0.0f;
-	memset(this->cameraRegionSettings, 0, sizeof(this->cameraRegionSettings));
+	memset(&this->cameraRegionPlane, 0, sizeof(this->cameraRegionPlane));
 	this->teleported = 0;
 	this->lookingAround = 0;
 	this->standingIdle = 0;
@@ -671,7 +671,7 @@ void CPlayer::Exec1Default() {
 			if (this->cameraRegionActive == 0) {
 				this->cameraRegionMode = region->mode;
 				this->cameraRegionPosition = region->cameraPosition;
-				memcpy(this->cameraRegionSettings, &region->plane, sizeof(this->cameraRegionSettings));
+				memcpy(&this->cameraRegionPlane, &region->plane, sizeof(this->cameraRegionPlane));
 				this->cameraRegionDuration = region->duration;
 				this->cameraRegionActive = 1;
 			}
@@ -1487,10 +1487,10 @@ void CPlayer::PushOut3(D3DVECTOR * out, CollisionContact * contacts) {
 		this->PushOut2(out, contacts);
 		return;
 	}
-	PlaneLine line01;
-	PlaneLine line;
+	CollisionLine line01;
+	CollisionLine line;
 	// a defect in this and the next: the third contact is lost, and contacts[0] counts twice
-	if (IntersectPlanes((float *)&line01, (float *)&contacts[0].plane, (float *)&contacts[1].plane) > 0.0f) {
+	if (IntersectPlanes(&line01, &contacts[0].plane, &contacts[1].plane) > 0.0f) {
 		if (contacts[0].depth > contacts[1].depth) {
 			d = contacts[0].depth - contacts[1].depth;
 			plane.normal.x = d * contacts[0].plane.normal.x;
@@ -1519,7 +1519,7 @@ void CPlayer::PushOut3(D3DVECTOR * out, CollisionContact * contacts) {
 		this->PushOut2(out, contacts);
 		return;
 	}
-	if (IntersectPlanes((float *)&line, (float *)&contacts[0].plane, (float *)&contacts[2].plane) > 0.0f) {
+	if (IntersectPlanes(&line, &contacts[0].plane, &contacts[2].plane) > 0.0f) {
 		if (contacts[0].depth > contacts[2].depth) {
 			d = contacts[0].depth - contacts[2].depth;
 			plane.normal.x = d * contacts[0].plane.normal.x;
@@ -1548,7 +1548,7 @@ void CPlayer::PushOut3(D3DVECTOR * out, CollisionContact * contacts) {
 		this->PushOut2(out, contacts);
 		return;
 	}
-	if (IntersectPlanes((float *)&line, (float *)&contacts[1].plane, (float *)&contacts[2].plane) > 0.0f) {
+	if (IntersectPlanes(&line, &contacts[1].plane, &contacts[2].plane) > 0.0f) {
 		if (contacts[1].depth > contacts[2].depth) {
 			d = contacts[1].depth - contacts[2].depth;
 			plane.normal.x = d * contacts[1].plane.normal.x;
@@ -1581,7 +1581,7 @@ void CPlayer::PushOut3(D3DVECTOR * out, CollisionContact * contacts) {
 	CollisionPlane moved0;
 	CollisionPlane moved1;
 	CollisionPlane moved2;
-	PlaneLine movedLine;
+	CollisionLine movedLine;
 	D3DVECTOR p1;
 	D3DVECTOR p2;
 	vVecProd(&cross, &contacts[0].plane.normal, &contacts[1].plane.normal);
@@ -1610,15 +1610,15 @@ void CPlayer::PushOut3(D3DVECTOR * out, CollisionContact * contacts) {
 	moved1.point.y -= (moved1.normal.y * contacts[1].depth);
 	moved1.point.z -= (moved1.normal.z * contacts[1].depth);
 	moved1.distance = vDot(&moved1.point, &moved1.normal);
-	IntersectPlanes((float *)&movedLine, (float *)&moved0, (float *)&moved1);
+	IntersectPlanes(&movedLine, &moved0, &moved1);
 	moved2 = contacts[2].plane;
 	moved2.point.x -= (moved2.normal.x * contacts[2].depth);
 	moved2.point.y -= (moved2.normal.y * contacts[2].depth);
 	moved2.point.z -= (moved2.normal.z * contacts[2].depth);
 	moved2.distance = vDot(&moved2.point, &moved2.normal);
-	if (!IntersectLinePlane((float *)&p1, (float *)&line01, (float *)&contacts[2].plane)
-		|| !IntersectLinePlane((float *)&p2, (float *)&movedLine, (float *)&moved2)) {
-		DistanceBetweenLines((float *)&p1, (float *)&p2, (float *)&line01, (float *)&movedLine);
+	if (!IntersectLinePlane(&p1, &line01, &contacts[2].plane)
+		|| !IntersectLinePlane(&p2, &movedLine, &moved2)) {
+		DistanceBetweenLines(&p1, &p2, &line01, &movedLine);
 	}
 	out->x = p1.x - p2.x;
 	out->y = p1.y - p2.y;
@@ -2072,10 +2072,10 @@ inline int CPlayer::Roll(D3DVECTOR * v) {
 int CPlayer::SlopeAngle(int angle, D3DVECTOR * normal) {
 	D3DVECTOR hit;
 	CollisionPlane plane;
-	SlopeLine line;
-	line.start.x = Sin(angle);
-	line.start.y = 0.0f;
-	line.start.z = Cos(angle);
+	CollisionLine line;
+	line.point.x = Sin(angle);
+	line.point.y = 0.0f;
+	line.point.z = Cos(angle);
 	line.direction.x = 0.0f;
 	line.direction.y = 1.0f;
 	line.direction.z = 0.0f;
@@ -2084,7 +2084,7 @@ int CPlayer::SlopeAngle(int angle, D3DVECTOR * normal) {
 	plane.point.z = 0.0f;
 	plane.normal = *normal;
 	plane.distance = 0.0f;
-	if (IntersectLinePlane((float *)&hit, (float *)&line, (float *)&plane)) {
+	if (IntersectLinePlane(&hit, &line, &plane)) {
 		float horizontal = FSqrt(hit.x * hit.x + hit.z * hit.z);
 		return ATan(hit.y, horizontal);
 	}
@@ -2185,7 +2185,7 @@ int CPlayer::HeadingOnPlane(CollisionPlane * plane) {
 	p.x = plane->point.x - Sin(this->angles[1]);
 	p.y = plane->point.y;
 	p.z = plane->point.z - Cos(this->angles[1]);
-	DistanceToPlane((float *)&out, (float *)&p, (float *)plane);
+	DistanceToPlane(&out, &p, plane);
 	return ATan(plane->point.x - out.x, plane->point.z - out.z);
 }
 
@@ -2198,7 +2198,7 @@ BOOL CPlayer::IsSamePlane(CollisionPlane * a, CollisionPlane * b, D3DVECTOR * po
 		return FALSE;
 	}
 	for (UINT i = 0; i < 3; i++) {
-		if (DistanceToPlane(NULL, (float *)&points[i], (float *)a) < 0.1f) {
+		if (DistanceToPlane(NULL, &points[i], a) < 0.1f) {
 			return TRUE;
 		}
 	}
@@ -2241,8 +2241,8 @@ void CPlayer::PushOut2(D3DVECTOR * out, CollisionContact * contacts) {
 	}
 	CollisionPlane moved1;
 	CollisionPlane moved2;
-	PlaneLine line1;
-	PlaneLine line2;
+	CollisionLine line1;
+	CollisionLine line2;
 	D3DVECTOR p1;
 	D3DVECTOR p2;
 	moved1 = contacts[0].plane;
@@ -2255,9 +2255,9 @@ void CPlayer::PushOut2(D3DVECTOR * out, CollisionContact * contacts) {
 	moved2.point.y -= (moved2.normal.y * contacts[1].depth);
 	moved2.point.z -= (moved2.normal.z * contacts[1].depth);
 	moved2.distance = vDot(&moved2.point, &moved2.normal);
-	IntersectPlanes((float *)&line1, (float *)&contacts[0].plane, (float *)&contacts[1].plane);
-	IntersectPlanes((float *)&line2, (float *)&moved1, (float *)&moved2);
-	DistanceBetweenLines((float *)&p1, (float *)&p2, (float *)&line1, (float *)&line2);
+	IntersectPlanes(&line1, &contacts[0].plane, &contacts[1].plane);
+	IntersectPlanes(&line2, &moved1, &moved2);
+	DistanceBetweenLines(&p1, &p2, &line1, &line2);
 	out->x = p1.x - p2.x;
 	out->y = p1.y - p2.y;
 	out->z = p1.z - p2.z;

@@ -386,12 +386,12 @@ void CTumblingStageObjects::Exec1Default() {
 							SegmentObjectHit * contact = (SegmentObjectHit *)found;
 							D3DVECTOR in;
 							D3DVECTOR out;
-							MakePlane((float *)&plane, (float *)&contact->vertices[0], (float *)&contact->vertices[1], (float *)&contact->vertices[2]);
+							MakePlane(&plane, &contact->vertices[0], &contact->vertices[1], &contact->vertices[2]);
 							if (vDot(&plane.normal, &this->objects[i].velocity) < 0.0f) {
 								in.x = this->objects[i].velocity.x + contact->point.x;
 								in.y = this->objects[i].velocity.y + contact->point.y;
 								in.z = this->objects[i].velocity.z + contact->point.z;
-								DistanceToPlane((float *)&out, (float *)&in, (float *)&plane);
+								DistanceToPlane(&out, &in, &plane);
 								this->objects[i].velocity.x = ((out.x - in.x) + (out.x - in.x) + in.x) - contact->point.x;
 								if (this->objects[i].state == STATE_FALL) {
 									this->objects[i].velocity.y = ((out.y - in.y) * (2.0f - this->objects[i].data.gravity * 5.0f) + in.y) - contact->point.y;
@@ -407,12 +407,12 @@ void CTumblingStageObjects::Exec1Default() {
 							SegmentStageHit * contact = (SegmentStageHit *)found;
 							D3DVECTOR in;
 							D3DVECTOR out;
-							MakePlane((float *)&plane, (float *)&contact->vertices[0], (float *)&contact->vertices[1], (float *)&contact->vertices[2]);
+							MakePlane(&plane, &contact->vertices[0], &contact->vertices[1], &contact->vertices[2]);
 							if (vDot(&plane.normal, &this->objects[i].velocity) < 0.0f) {
 								in.x = this->objects[i].velocity.x + contact->point.x;
 								in.y = this->objects[i].velocity.y + contact->point.y;
 								in.z = this->objects[i].velocity.z + contact->point.z;
-								DistanceToPlane((float *)&out, (float *)&in, (float *)&plane);
+								DistanceToPlane(&out, &in, &plane);
 								this->objects[i].velocity.x = ((out.x - in.x) + (out.x - in.x) + in.x) - contact->point.x;
 								if (this->objects[i].state == STATE_FALL) {
 									this->objects[i].velocity.y = ((out.y - in.y) * (2.0f - this->objects[i].data.gravity * 5.0f) + in.y) - contact->point.y;

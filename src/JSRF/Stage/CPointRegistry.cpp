@@ -109,14 +109,9 @@ void CPointRegistry::ClearQueries() {
 // Status: matching
 // For each query, finds the best point: enabled, of a type in the mask, not excluded by its owner or team, within the
 // distances, the heights and the cone. A query with keepResult gives its value to the point it had before; the others
-// take the point nearest to the segment (within 1.0, the one nearest to the query) and give their value to that one.
+// take the point nearest to the line (within 1.0, the one nearest to the query) and give their value to that one.
 void CPointRegistry::RunQueries() {
-	struct {
-		D3DVECTOR a;
-		float     aw;
-		D3DVECTOR b;
-		float     bw;
-	} segments;
+	CollisionLine line;
 	// not used; the frame shows that the function names an aligned global (docs/compiler.md, "Frames with EBP"), which
 	// need not be this one
 	BYTE * pad = g_scratchPad;
@@ -124,14 +119,14 @@ void CPointRegistry::RunQueries() {
 		float bestDist = 1000.0f;
 		float bestScore = 1000.0f;
 		float cosAngle = Cos(query->angle >> 1);
-		segments.a.x = query->segmentStart.x;
-		segments.a.y = query->segmentStart.y;
-		segments.a.z = query->segmentStart.z;
-		segments.aw = 0.0f;
-		segments.b.x = query->segmentEnd.x;
-		segments.b.y = query->segmentEnd.y;
-		segments.b.z = query->segmentEnd.z;
-		segments.bw = 0.0f;
+		line.point.x = query->linePoint.x;
+		line.point.y = query->linePoint.y;
+		line.point.z = query->linePoint.z;
+		line.unused_0x0C = 0.0f;
+		line.direction.x = query->lineDirection.x;
+		line.direction.y = query->lineDirection.y;
+		line.direction.z = query->lineDirection.z;
+		line.unused_0x1C = 0.0f;
 		int best = -1;
 		for (RegisteredPoint * point = this->points; point != NULL; point = point->next) {
 			if (!point->enabled) {
@@ -182,7 +177,7 @@ void CPointRegistry::RunQueries() {
 				}
 			} else {
 				D3DVECTOR nearest;
-				float score = DistanceToLine((float *)&nearest, (float *)&point->position, (float *)&segments);
+				float score = DistanceToLine(&nearest, &point->position, &line);
 				if (point->id == query->result) {   // the previous result counts as 10 nearer
 					score -= 10.0f;
 					if (score < 0.0f) {

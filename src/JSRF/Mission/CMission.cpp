@@ -6778,7 +6778,7 @@ __forceinline void PosePreviewCamera(CPlayer * subject, float * eyeOut, float * 
 		break;
 	case 1:
 		target.y += 14.0f;
-		DistanceToPlane((float *)&eye, (float *)&target, (float *)subject->cameraRegionSettings);
+		DistanceToPlane(&eye, &target, &subject->cameraRegionPlane);
 		break;
 	case 2:
 		eye = *subjectPos;

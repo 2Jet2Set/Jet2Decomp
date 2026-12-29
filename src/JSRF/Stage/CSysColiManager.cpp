@@ -14,7 +14,6 @@ collision objects and rails of moving objects.
 #include "../Core/KeyframeAnimation.hpp"
 
 // MUSASHI's geometry; the last value of a sphere is its radius
-BOOL __fastcall SpheresOverlap(float * out, float * sphereA, float * sphereB);
 
 // Address: 0x00016040
 // Status: matching
@@ -307,11 +306,11 @@ void CSysColiManager::QueryStage() {
 // Address: 0x000169D0
 // Status: matching
 // depth, if given, gets how deep the spheres overlap.
-BOOL CSysColiManager::SpheresTouch(float * sphereA, float * sphereB, float * depth) {
+BOOL CSysColiManager::SpheresTouch(CollisionSphere * sphereA, CollisionSphere * sphereB, float * depth) {
 	float distanceSquared;
 	if (SpheresOverlap(&distanceSquared, sphereA, sphereB)) {
 		if (depth != NULL) {
-			*depth = (sphereA[3] + sphereB[3]) - FSqrt(distanceSquared);
+			*depth = (sphereA->radius + sphereB->radius) - FSqrt(distanceSquared);
 		}
 		return TRUE;
 	}
@@ -322,37 +321,34 @@ BOOL CSysColiManager::SpheresTouch(float * sphereA, float * sphereB, float * dep
 // Status: matching
 // Whether a sphere touches a capsule: two end points and a radius. depth gets the distance of the sphere's
 // centre from the axis or, at an end, how deep the two overlap.
-BOOL CSysColiManager::SphereTouchesCapsule(float * sphere, float * capsule, float * depth) {
-	float line[12];
-	float closest[3];
+BOOL CSysColiManager::SphereTouchesCapsule(CollisionSphere * sphere, ColliderCylinderPart * capsule, float * depth) {
+	CollisionSegment line;
+	D3DVECTOR closest;
 	float distance;
-	struct {
-		D3DVECTOR center;
-		float     radius;
-	} end;
-	float * tip = capsule + 3;
-	MakeSegment(line, capsule, tip);
-	distance = DistanceToLine(closest, sphere, line);
-	if (distance > sphere[3] + capsule[6]) {
+	CollisionSphere end;
+	D3DVECTOR * tip = &capsule->to;
+	MakeSegment(&line, &capsule->from, tip);
+	distance = DistanceToLine(&closest, &sphere->centre, &line);
+	if (distance > sphere->radius + capsule->radius) {
 		return FALSE;
 	}
-	if (IsPointBetween(line, closest)) {
+	if (IsPointBetween(&line, &closest)) {
 		if (depth != NULL) {
 			*depth = distance;
 		}
 		return TRUE;
 	}
-	end.center = *(D3DVECTOR *)capsule;
-	end.radius = capsule[6];
-	if (this->SpheresTouch(sphere, &end.center.x, &distance)) {
+	end.centre = capsule->from;
+	end.radius = capsule->radius;
+	if (this->SpheresTouch(sphere, &end, &distance)) {
 		if (depth != NULL) {
 			*depth = distance;
 		}
 		return TRUE;
 	}
-	end.center = *(D3DVECTOR *)tip;
-	end.radius = capsule[6];
-	if (this->SpheresTouch(sphere, &end.center.x, &distance)) {
+	end.centre = *tip;
+	end.radius = capsule->radius;
+	if (this->SpheresTouch(sphere, &end, &distance)) {
 		if (depth != NULL) {
 			*depth = distance;
 		}
@@ -372,36 +368,33 @@ UINT g_boxEdgeCorners[24] = { 0, 1, 1, 2, 2, 3, 3, 0, 0, 4, 1, 5, 2, 6, 3, 7, 4,
 // Status: matching
 // Whether a sphere touches a box of 8 corners. depth gets the distance of the first corner from the
 // sphere's centre, touched or not.
-BOOL CSysColiManager::SphereTouchesBox(float * sphere, D3DVECTOR * corners, float * depth) {
-	struct {
-		D3DVECTOR center;
-		float     radius;
-	} bound;
+BOOL CSysColiManager::SphereTouchesBox(CollisionSphere * sphere, D3DVECTOR * corners, float * depth) {
+	CollisionSphere bound;
 	TrianglePlane plane[12];
-	float line[12];
-	float closest[3];
+	CollisionSegment line;
+	D3DVECTOR closest;
 	D3DVECTOR offset;
 	UINT i;
-	vZero(&bound.center);
+	vZero(&bound.centre);
 	for (i = 0; i < 8; i++) {
-		vSum(&bound.center, &bound.center, &corners[i]);
+		vSum(&bound.centre, &bound.centre, &corners[i]);
 	}
 	bound.radius = 0.0f;
-	bound.center.x = bound.center.x * 0.125f;
-	bound.center.y = bound.center.y * 0.125f;
-	bound.center.z = bound.center.z * 0.125f;
+	bound.centre.x = bound.centre.x * 0.125f;
+	bound.centre.y = bound.centre.y * 0.125f;
+	bound.centre.z = bound.centre.z * 0.125f;
 	for (i = 0; i < 8; i++) {
-		bound.radius = fmax(bound.radius, vDist(&bound.center, &corners[i]));
+		bound.radius = fmax(bound.radius, vDist(&bound.centre, &corners[i]));
 	}
 	float distanceSquared;
-	if (!SpheresOverlap(&distanceSquared, sphere, &bound.center.x)) {
+	if (!SpheresOverlap(&distanceSquared, sphere, &bound)) {
 		return FALSE;
 	}
 	if (depth != NULL) {
-		*depth = vDist(corners, (D3DVECTOR *)sphere);
+		*depth = vDist(corners, &sphere->centre);
 	}
 	for (i = 0; i < 8; i++) {
-		if (vDist((D3DVECTOR *)sphere, &corners[i]) < sphere[3]) {
+		if (vDist(&sphere->centre, &corners[i]) < sphere->radius) {
 			return TRUE;
 		}
 	}
@@ -409,10 +402,10 @@ BOOL CSysColiManager::SphereTouchesBox(float * sphere, D3DVECTOR * corners, floa
 		D3DVECTOR * c2 = &corners[g_boxTriangleCorners[i * 3 + 2]];
 		D3DVECTOR * c1 = &corners[g_boxTriangleCorners[i * 3 + 1]];
 		D3DVECTOR * c0 = &corners[g_boxTriangleCorners[i * 3]];
-		MakeTriangle((float *)&plane[i], &c0->x, &c1->x, &c2->x);
+		MakeTriangle(&plane[i], c0, c1, c2);
 	}
 	for (i = 0; i < 12; i++) {
-		vDiff(&offset, &corners[g_boxTriangleCorners[i * 3]], (D3DVECTOR *)sphere);
+		vDiff(&offset, &corners[g_boxTriangleCorners[i * 3]], &sphere->centre);
 		if (vDot(&offset, &plane[i].normal) <= 0.0f) {
 			break;
 		}
@@ -421,15 +414,15 @@ BOOL CSysColiManager::SphereTouchesBox(float * sphere, D3DVECTOR * corners, floa
 		return TRUE;
 	}
 	for (i = 0; i < 12; i++) {
-		if (DistanceToPlane(closest, sphere, (float *)&plane[i]) <= sphere[3] && IsInTriangle((float *)&plane[i], closest)) {
+		if (DistanceToPlane(&closest, &sphere->centre, &plane[i]) <= sphere->radius && IsInTriangle(&plane[i], &closest)) {
 			return TRUE;
 		}
 	}
 	for (i = 0; i < 12; i++) {
-		MakeSegment(line, &corners[g_boxEdgeCorners[i * 2]].x, &corners[g_boxEdgeCorners[i * 2 + 1]].x);
+		MakeSegment(&line, &corners[g_boxEdgeCorners[i * 2]], &corners[g_boxEdgeCorners[i * 2 + 1]]);
 		// a defect: this is the distance to a plane, which a segment has no value for, so chance decides
 		// whether a touched edge is found
-		if (DistanceToPlane(closest, sphere, line) <= sphere[3] && IsPointBetween(line, closest)) {
+		if (DistanceToPlane(&closest, &sphere->centre, (CollisionPlane *)&line) <= sphere->radius && IsPointBetween(&line, &closest)) {
 			return TRUE;
 		}
 	}
@@ -440,46 +433,43 @@ BOOL CSysColiManager::SphereTouchesBox(float * sphere, D3DVECTOR * corners, floa
 // Status: matching
 // Whether two capsules touch, along their axes or with an end. depth gets the distance of the axes or what
 // SphereTouchesCapsule gives.
-BOOL CSysColiManager::CapsulesTouch(float * capsuleA, float * capsuleB, float * depth) {
-	struct {
-		D3DVECTOR center;
-		float     radius;
-	} end;
-	float pointA[3];
-	float pointB[3];
-	float lineA[12];
-	float lineB[12];
-	float * tipA = capsuleA + 3;
-	MakeSegment(lineA, capsuleA, tipA);
-	MakeSegment(lineB, capsuleB, capsuleB + 3);
-	float distance = DistanceBetweenLines(pointA, pointB, lineA, lineB);
-	if (distance > capsuleB[6] + capsuleA[6]) {
+BOOL CSysColiManager::CapsulesTouch(ColliderCylinderPart * capsuleA, ColliderCylinderPart * capsuleB, float * depth) {
+	CollisionSphere end;
+	D3DVECTOR pointA;
+	D3DVECTOR pointB;
+	CollisionSegment lineA;
+	CollisionSegment lineB;
+	D3DVECTOR * tipA = &capsuleA->to;
+	MakeSegment(&lineA, &capsuleA->from, tipA);
+	MakeSegment(&lineB, &capsuleB->from, &capsuleB->to);
+	float distance = DistanceBetweenLines(&pointA, &pointB, &lineA, &lineB);
+	if (distance > capsuleB->radius + capsuleA->radius) {
 		return FALSE;
 	}
 	if (depth != NULL) {
 		*depth = distance;
 	}
-	if (IsPointBetween(lineA, pointA) && IsPointBetween(lineB, pointB)) {
+	if (IsPointBetween(&lineA, &pointA) && IsPointBetween(&lineB, &pointB)) {
 		return TRUE;
 	} else {   // without the else it compiles differently
-		end.center = *(D3DVECTOR *)capsuleA;
-		end.radius = capsuleA[6];
-		if (this->SphereTouchesCapsule(&end.center.x, capsuleB, depth)) {
+		end.centre = capsuleA->from;
+		end.radius = capsuleA->radius;
+		if (this->SphereTouchesCapsule(&end, capsuleB, depth)) {
 			return TRUE;
 		}
-		end.center = *(D3DVECTOR *)tipA;
-		end.radius = capsuleA[6];
-		if (this->SphereTouchesCapsule(&end.center.x, capsuleB, depth)) {
+		end.centre = *tipA;
+		end.radius = capsuleA->radius;
+		if (this->SphereTouchesCapsule(&end, capsuleB, depth)) {
 			return TRUE;
 		}
-		end.center = *(D3DVECTOR *)capsuleB;
-		end.radius = capsuleB[6];
-		if (this->SphereTouchesCapsule(&end.center.x, capsuleA, depth)) {
+		end.centre = capsuleB->from;
+		end.radius = capsuleB->radius;
+		if (this->SphereTouchesCapsule(&end, capsuleA, depth)) {
 			return TRUE;
 		}
-		end.center = *(D3DVECTOR *)(capsuleB + 3);
-		end.radius = capsuleB[6];
-		return this->SphereTouchesCapsule(&end.center.x, capsuleA, depth) != 0;
+		end.centre = capsuleB->to;
+		end.radius = capsuleB->radius;
+		return this->SphereTouchesCapsule(&end, capsuleA, depth) != 0;
 	}
 }
 
@@ -488,59 +478,56 @@ BOOL CSysColiManager::CapsulesTouch(float * capsuleA, float * capsuleB, float * 
 // Whether a capsule touches a box of 8 corners. depth gets the distance of the box's first corner from the
 // capsule's first end, or from the end that touches.
 BOOL CSysColiManager::CapsuleTouchesBox(ColliderCylinderPart * capsule, D3DVECTOR * corners, float * depth) {
-	struct {
-		D3DVECTOR center;
-		float     radius;
-	} bound, middle, end;
+	CollisionSphere bound, middle, end;
 	TrianglePlane plane[12];
-	float line[12];
-	float edge[12];
-	float closest[2][3]; // on the capsule's axis, on the box's edge
+	CollisionSegment line;
+	CollisionSegment edge;
+	D3DVECTOR closest[2]; // on the capsule's axis, on the box's edge
 	float distanceSquared;
 	UINT i;
-	vZero(&bound.center);
+	vZero(&bound.centre);
 	for (i = 0; i < 8; i++) {
-		vSum(&bound.center, &bound.center, &corners[i]);
+		vSum(&bound.centre, &bound.centre, &corners[i]);
 	}
 	bound.radius = 0.0f;
-	bound.center.x = bound.center.x * 0.125f;
-	bound.center.y = bound.center.y * 0.125f;
-	bound.center.z = bound.center.z * 0.125f;
+	bound.centre.x = bound.centre.x * 0.125f;
+	bound.centre.y = bound.centre.y * 0.125f;
+	bound.centre.z = bound.centre.z * 0.125f;
 	for (i = 0; i < 8; i++) {
-		bound.radius = fmax(bound.radius, vDist(&bound.center, &corners[i]));
+		bound.radius = fmax(bound.radius, vDist(&bound.centre, &corners[i]));
 	}
-	middle.center.x = (capsule->from.x + capsule->to.x) * 0.5f;
-	middle.center.y = (capsule->from.y + capsule->to.y) * 0.5f;
-	middle.center.z = (capsule->from.z + capsule->to.z) * 0.5f;
+	middle.centre.x = (capsule->from.x + capsule->to.x) * 0.5f;
+	middle.centre.y = (capsule->from.y + capsule->to.y) * 0.5f;
+	middle.centre.z = (capsule->from.z + capsule->to.z) * 0.5f;
 	middle.radius = vDist(&capsule->from, &capsule->to) * 0.5f + capsule->radius;
-	if (!SpheresOverlap(&distanceSquared, &middle.center.x, &bound.center.x)) {
+	if (!SpheresOverlap(&distanceSquared, &middle, &bound)) {
 		return FALSE;
 	}
-	end.center = capsule->from;
+	end.centre = capsule->from;
 	end.radius = capsule->radius;
-	if (this->SphereTouchesBox(&end.center.x, corners, depth)) {
+	if (this->SphereTouchesBox(&end, corners, depth)) {
 		return TRUE;
 	}
-	end.center = capsule->to;
+	end.centre = capsule->to;
 	end.radius = capsule->radius;
-	if (this->SphereTouchesBox(&end.center.x, corners, depth)) {
+	if (this->SphereTouchesBox(&end, corners, depth)) {
 		return TRUE;
 	}
 	for (i = 0; i < 12; i++) {
-		MakeTriangle((float *)&plane[i], &corners[g_boxTriangleCorners[i * 3]].x, &corners[g_boxTriangleCorners[i * 3 + 1]].x, &corners[g_boxTriangleCorners[i * 3 + 2]].x);
+		MakeTriangle(&plane[i], &corners[g_boxTriangleCorners[i * 3]], &corners[g_boxTriangleCorners[i * 3 + 1]], &corners[g_boxTriangleCorners[i * 3 + 2]]);
 	}
 	if (depth != NULL) {
 		*depth = vDist(&capsule->from, corners);
 	}
-	MakeSegment(line, &capsule->from.x, &capsule->to.x);
+	MakeSegment(&line, &capsule->from, &capsule->to);
 	for (i = 0; i < 12; i++) {
-		if (IntersectLinePlane(closest[0], line, (float *)&plane[i]) && IsPointBetween(line, closest[0]) && IsInTriangle((float *)&plane[i], closest[0])) {
+		if (IntersectLinePlane(&closest[0], &line, &plane[i]) && IsPointBetween(&line, &closest[0]) && IsInTriangle(&plane[i], &closest[0])) {
 			return TRUE;
 		}
 	}
 	for (i = 0; i < 12; i++) {
-		MakeSegment(edge, &corners[g_boxEdgeCorners[i * 2]].x, &corners[g_boxEdgeCorners[i * 2 + 1]].x);
-		if (DistanceBetweenLines(closest[0], closest[1], line, edge) < capsule->radius && IsPointBetween(line, closest[0]) && IsPointBetween(edge, closest[1])) {
+		MakeSegment(&edge, &corners[g_boxEdgeCorners[i * 2]], &corners[g_boxEdgeCorners[i * 2 + 1]]);
+		if (DistanceBetweenLines(&closest[0], &closest[1], &line, &edge) < capsule->radius && IsPointBetween(&line, &closest[0]) && IsPointBetween(&edge, &closest[1])) {
 			return TRUE;
 		}
 	}
@@ -552,42 +539,39 @@ BOOL CSysColiManager::CapsuleTouchesBox(ColliderCylinderPart * capsule, D3DVECTO
 // Whether two boxes of 8 corners touch: a corner of one in the other or an edge of one through a face of the
 // other. The bounding spheres are not used. depth gets the distance of the first corners.
 BOOL CSysColiManager::BoxesTouch(D3DVECTOR * cornersA, D3DVECTOR * cornersB, float * depth) {
-	struct {
-		D3DVECTOR center;
-		float     radius;
-	} bound[2]; // around box A, around box B
-	float point[3];
+	CollisionSphere bound[2]; // around box A, around box B
+	D3DVECTOR point;
 	D3DVECTOR offset;
 	TrianglePlane plane[2][12]; // the faces of box A, of box B
-	float edge[2][12][12]; // the edges of box A, of box B
+	CollisionSegment edge[2][12]; // the edges of box A, of box B
 	UINT i, j;
-	vZero(&bound[0].center);
+	vZero(&bound[0].centre);
 	for (i = 0; i < 8; i++) {
-		vSum(&bound[0].center, &bound[0].center, &cornersA[i]);
+		vSum(&bound[0].centre, &bound[0].centre, &cornersA[i]);
 	}
 	bound[0].radius = 0.0f;
-	bound[0].center.x = bound[0].center.x * 0.125f;
-	bound[0].center.y = bound[0].center.y * 0.125f;
-	bound[0].center.z = bound[0].center.z * 0.125f;
+	bound[0].centre.x = bound[0].centre.x * 0.125f;
+	bound[0].centre.y = bound[0].centre.y * 0.125f;
+	bound[0].centre.z = bound[0].centre.z * 0.125f;
 	for (i = 0; i < 8; i++) {
-		bound[0].radius = fmax(bound[0].radius, vDist(&bound[0].center, &cornersA[i]));
+		bound[0].radius = fmax(bound[0].radius, vDist(&bound[0].centre, &cornersA[i]));
 	}
-	vZero(&bound[1].center);
+	vZero(&bound[1].centre);
 	for (i = 0; i < 8; i++) {
-		vSum(&bound[1].center, &bound[1].center, &cornersB[i]);
+		vSum(&bound[1].centre, &bound[1].centre, &cornersB[i]);
 	}
 	bound[1].radius = 0.0f;
-	bound[1].center.x = bound[1].center.x * 0.125f;
-	bound[1].center.y = bound[1].center.y * 0.125f;
-	bound[1].center.z = bound[1].center.z * 0.125f;
+	bound[1].centre.x = bound[1].centre.x * 0.125f;
+	bound[1].centre.y = bound[1].centre.y * 0.125f;
+	bound[1].centre.z = bound[1].centre.z * 0.125f;
 	for (i = 0; i < 8; i++) {
-		bound[1].radius = fmax(bound[1].radius, vDist(&bound[1].center, &cornersB[i]));
+		bound[1].radius = fmax(bound[1].radius, vDist(&bound[1].centre, &cornersB[i]));
 	}
 	for (i = 0; i < 12; i++) {
-		MakeTriangle((float *)&plane[0][i], &cornersA[g_boxTriangleCorners[i * 3]].x, &cornersA[g_boxTriangleCorners[i * 3 + 1]].x, &cornersA[g_boxTriangleCorners[i * 3 + 2]].x);
+		MakeTriangle(&plane[0][i], &cornersA[g_boxTriangleCorners[i * 3]], &cornersA[g_boxTriangleCorners[i * 3 + 1]], &cornersA[g_boxTriangleCorners[i * 3 + 2]]);
 	}
 	for (i = 0; i < 12; i++) {
-		MakeTriangle((float *)&plane[1][i], &cornersB[g_boxTriangleCorners[i * 3]].x, &cornersB[g_boxTriangleCorners[i * 3 + 1]].x, &cornersB[g_boxTriangleCorners[i * 3 + 2]].x);
+		MakeTriangle(&plane[1][i], &cornersB[g_boxTriangleCorners[i * 3]], &cornersB[g_boxTriangleCorners[i * 3 + 1]], &cornersB[g_boxTriangleCorners[i * 3 + 2]]);
 	}
 	if (depth != NULL) {
 		*depth = vDist(cornersA, cornersB);
@@ -615,21 +599,21 @@ BOOL CSysColiManager::BoxesTouch(D3DVECTOR * cornersA, D3DVECTOR * cornersB, flo
 		}
 	}
 	for (i = 0; i < 12; i++) {
-		MakeSegment(edge[0][i], &cornersA[g_boxEdgeCorners[i * 2]].x, &cornersA[g_boxEdgeCorners[i * 2 + 1]].x);
+		MakeSegment(&edge[0][i], &cornersA[g_boxEdgeCorners[i * 2]], &cornersA[g_boxEdgeCorners[i * 2 + 1]]);
 	}
 	for (i = 0; i < 12; i++) {
-		MakeSegment(edge[1][i], &cornersB[g_boxEdgeCorners[i * 2]].x, &cornersB[g_boxEdgeCorners[i * 2 + 1]].x);
+		MakeSegment(&edge[1][i], &cornersB[g_boxEdgeCorners[i * 2]], &cornersB[g_boxEdgeCorners[i * 2 + 1]]);
 	}
 	for (i = 0; i < 12; i++) {
 		for (j = 0; j < 12; j++) {
-			if (IntersectLinePlane(point, edge[0][i], (float *)&plane[1][j]) && IsPointBetween(edge[0][i], point) && IsInTriangle((float *)&plane[1][j], point)) {
+			if (IntersectLinePlane(&point, &edge[0][i], &plane[1][j]) && IsPointBetween(&edge[0][i], &point) && IsInTriangle(&plane[1][j], &point)) {
 				return TRUE;
 			}
 		}
 	}
 	for (i = 0; i < 12; i++) {
 		for (j = 0; j < 12; j++) {
-			if (IntersectLinePlane(point, edge[1][i], (float *)&plane[0][j]) && IsPointBetween(edge[1][i], point) && IsInTriangle((float *)&plane[0][j], point)) {
+			if (IntersectLinePlane(&point, &edge[1][i], &plane[0][j]) && IsPointBetween(&edge[1][i], &point) && IsInTriangle(&plane[0][j], &point)) {
 				return TRUE;
 			}
 		}
@@ -1006,7 +990,7 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 	D3DVECTOR   projected;
 	D3DVECTOR   up = { 0.0f, 1.0f, 0.0f };
 	AABB        seg;
-	LineSegment line;
+	CollisionSegment line;
 	if (hits == NULL) {
 		return FALSE;
 	}
@@ -1016,19 +1000,19 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 	hits->object = NULL;
 	hits->objectCnt = 0;
 	result = FALSE;
-	MakeSegment((float *)&line, (float *)from, (float *)to);
+	MakeSegment(&line, from, to);
 	for (i = 0; i < candidates->stageResultCnt; i++) {
 		if ((mask & candidates->stageResults[i].flags) != 0 && AxisBoxesOverlap(&seg, &candidates->stageResults[i].bounds)) {
 			StageCollisionQueryResult * tri = &candidates->stageResults[i];
 			// planeMade is never set, so every trace makes the plane and the edges again
 			if (tri->planeMade == 0) {
-				MakeTriangle((float *)&tri->trianglePlane, (float *)&tri->triangleVertices[0], (float *)&tri->triangleVertices[1], (float *)&tri->triangleVertices[2]);
-				MakeSegment((float *)&candidates->stageResults[i].triangleSegments[0], (float *)&candidates->stageResults[i].triangleVertices[0], (float *)&candidates->stageResults[i].triangleVertices[1]);
-				MakeSegment((float *)&candidates->stageResults[i].triangleSegments[1], (float *)&candidates->stageResults[i].triangleVertices[1], (float *)&candidates->stageResults[i].triangleVertices[2]);
-				MakeSegment((float *)&candidates->stageResults[i].triangleSegments[2], (float *)&candidates->stageResults[i].triangleVertices[2], (float *)&candidates->stageResults[i].triangleVertices[0]);
+				MakeTriangle(&tri->trianglePlane, &tri->triangleVertices[0], &tri->triangleVertices[1], &tri->triangleVertices[2]);
+				MakeSegment(&candidates->stageResults[i].triangleSegments[0], &candidates->stageResults[i].triangleVertices[0], &candidates->stageResults[i].triangleVertices[1]);
+				MakeSegment(&candidates->stageResults[i].triangleSegments[1], &candidates->stageResults[i].triangleVertices[1], &candidates->stageResults[i].triangleVertices[2]);
+				MakeSegment(&candidates->stageResults[i].triangleSegments[2], &candidates->stageResults[i].triangleVertices[2], &candidates->stageResults[i].triangleVertices[0]);
 			}
 			TrianglePlane * plane = &candidates->stageResults[i].trianglePlane;
-			if (IntersectLinePlane((float *)&hit, (float *)&line, (float *)plane) && IsPointBetween((float *)&line, (float *)&hit) && IsInTriangle((float *)plane, (float *)&hit) && vDot((D3DVECTOR *)&plane->normal, (D3DVECTOR *)&line.direction) <= 0.0f) {
+			if (IntersectLinePlane(&hit, &line, plane) && IsPointBetween(&line, &hit) && IsInTriangle(plane, &hit) && vDot(&plane->normal, &line.direction) <= 0.0f) {
 				SegmentStageHit * out = (SegmentStageHit *)this->stageCollisionTraces + this->stageTraceCnt;
 				result = TRUE;
 				if (hits->stage == NULL) {
@@ -1040,7 +1024,7 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 				out->flags = candidates->stageResults[i].flags;
 				out->attribute = candidates->stageResults[i].attribute;
 				out->distance = vDist(from, &hit);
-				DistanceToPlane((float *)&projected, (float *)to, (float *)plane);
+				DistanceToPlane(&projected, to, plane);
 				out->point.x = hit.x;
 				out->point.y = hit.y;
 				out->point.z = hit.z;
@@ -1059,10 +1043,10 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 		if ((objectId < 0 || candidates->objectResults[i].objectId < 0 || objectId != candidates->objectResults[i].objectId) && (candidates->objectResults[i].flags & mask) != 0
 			&& BoxesOverlap(&seg, &candidates->objectResults[i].bounds)) {
 			if (candidates->objectResults[i].planeMade == 0) {
-				MakeTriangle((float *)&candidates->objectResults[i].plane, (float *)&candidates->objectResults[i].vertices[3], (float *)&candidates->objectResults[i].vertices[4], (float *)&candidates->objectResults[i].vertices[5]);
-				MakeSegment((float *)&candidates->objectResults[i].segments[0], (float *)&candidates->objectResults[i].vertices[3], (float *)&candidates->objectResults[i].vertices[4]);
-				MakeSegment((float *)&candidates->objectResults[i].segments[1], (float *)&candidates->objectResults[i].vertices[4], (float *)&candidates->objectResults[i].vertices[5]);
-				MakeSegment((float *)&candidates->objectResults[i].segments[2], (float *)&candidates->objectResults[i].vertices[5], (float *)&candidates->objectResults[i].vertices[3]);
+				MakeTriangle(&candidates->objectResults[i].plane, &candidates->objectResults[i].vertices[3], &candidates->objectResults[i].vertices[4], &candidates->objectResults[i].vertices[5]);
+				MakeSegment(&candidates->objectResults[i].segments[0], &candidates->objectResults[i].vertices[3], &candidates->objectResults[i].vertices[4]);
+				MakeSegment(&candidates->objectResults[i].segments[1], &candidates->objectResults[i].vertices[4], &candidates->objectResults[i].vertices[5]);
+				MakeSegment(&candidates->objectResults[i].segments[2], &candidates->objectResults[i].vertices[5], &candidates->objectResults[i].vertices[3]);
 				if ((candidates->objectResults[i].flags & eSURFACE_BYSLOPE) != 0) {
 					if (vDot((D3DVECTOR *)&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
 						candidates->objectResults[i].flags = eSURFACE_FLOOR2;
@@ -1075,7 +1059,7 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 				}
 			}
 			TrianglePlane * plane = &candidates->objectResults[i].plane;
-			if (IntersectLinePlane((float *)&hit, (float *)&line, (float *)plane) && IsPointBetween((float *)&line, (float *)&hit) && IsInTriangle((float *)plane, (float *)&hit) && vDot((D3DVECTOR *)&plane->normal, (D3DVECTOR *)&line.direction) < 0.0f) {
+			if (IntersectLinePlane(&hit, &line, plane) && IsPointBetween(&line, &hit) && IsInTriangle(plane, &hit) && vDot(&plane->normal, &line.direction) < 0.0f) {
 				SegmentObjectHit * out = (SegmentObjectHit *)this->objectTraces + this->objectTraceCnt;
 				result = TRUE;
 				if (hits->object == NULL) {
@@ -1090,7 +1074,7 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 				out->flags = candidates->objectResults[i].flags;
 				out->attribute = candidates->objectResults[i].attribute;
 				out->distance = vDist(from, &hit);
-				DistanceToPlane((float *)&projected, (float *)to, (float *)plane);
+				DistanceToPlane(&projected, to, plane);
 				out->point.x = hit.x;
 				out->point.y = hit.y;
 				out->point.z = hit.z;
@@ -1111,13 +1095,13 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 
 // Address: 0x00018870
 // Status: matching
-// How far a point in the sphere around b has to move against dir, a unit vector, to leave the sphere
-float CSysColiManager::DepthInSphere(float * a, float * b, D3DVECTOR * dir, float radius) {
+// How far a point in the sphere has to move against direction, a unit vector, to leave the sphere
+float CSysColiManager::DepthInSphere(D3DVECTOR * point, D3DVECTOR * centre, D3DVECTOR * direction, float radius) {
 	D3DVECTOR d;
-	d.x = a[0] - b[0];
-	d.y = a[1] - b[1];
-	d.z = a[2] - b[2];
-	float t = vDot(&d, dir);
+	d.x = point->x - centre->x;
+	d.y = point->y - centre->y;
+	d.z = point->z - centre->z;
+	float t = vDot(&d, direction);
 	float disc = t * t + (((radius * radius - d.x * d.x) - d.y * d.y) - d.z * d.z);
 	if (!(disc < 0.0f)) {
 		disc = FSqrt(disc);
@@ -1139,7 +1123,7 @@ inline BOOL SameEntries(GrindPath * * a, GrindPath * * b, UINT count) {
 // k: the test of one piece in FindRails. edge is the piece, toCorner the two directions
 // across it, hitOnEdge the point of the piece nearest the segment.
 // Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the test written in FindRails as a block left by a goto takes the helper's copy out of the fold)
-static __forceinline BOOL stagePieceHit(CSysColiManager * self, GrindPath * path, UINT k, LineSegment * line, AABB * queryBounds, float extent, BOOL allowBack, D3DVECTOR * toCorner, LineSegment * edge, D3DVECTOR * hitOnEdge) {
+static __forceinline BOOL stagePieceHit(CSysColiManager * self, GrindPath * path, UINT k, CollisionSegment * line, AABB * queryBounds, float extent, BOOL allowBack, D3DVECTOR * toCorner, CollisionSegment * edge, D3DVECTOR * hitOnEdge) {
 	AABB      pieceBounds;
 	CollisionPlane plane;
 	D3DVECTOR corner[2];
@@ -1150,11 +1134,11 @@ static __forceinline BOOL stagePieceHit(CSysColiManager * self, GrindPath * path
 	if (!(queryBounds->min.x > pieceBounds.max.x || queryBounds->max.x < pieceBounds.min.x
 		|| queryBounds->min.z > pieceBounds.max.z || queryBounds->max.z < pieceBounds.min.z
 		|| queryBounds->min.y > pieceBounds.max.y || queryBounds->max.y < pieceBounds.min.y)) {
-		MakeSegment((float *)edge, (float *)&path->nodes[k - 1].pos, (float *)&path->nodes[k].pos);
+		MakeSegment(edge, &path->nodes[k - 1].pos, &path->nodes[k].pos);
 		plane.point.x = path->nodes[k - 1].pos.x;
 		plane.point.y = path->nodes[k - 1].pos.y;
 		plane.point.z = path->nodes[k - 1].pos.z;
-		plane.normal = *(D3DVECTOR *)&edge->direction;
+		plane.normal = *&edge->direction;
 		vNormalized(&plane.normal, &plane.normal);
 		plane.distance = vDot(&plane.point, &plane.normal);
 		corner[0].x = plane.point.x + path->nodes[k - 1].normal.x;
@@ -1163,8 +1147,8 @@ static __forceinline BOOL stagePieceHit(CSysColiManager * self, GrindPath * path
 		corner[1].x = plane.point.x + path->nodes[k].normal.x;
 		corner[1].y = plane.point.y + path->nodes[k].normal.y;
 		corner[1].z = plane.point.z + path->nodes[k].normal.z;
-		DistanceToPlane((float *)&corner[0], (float *)&corner[0], (float *)&plane);
-		DistanceToPlane((float *)&corner[1], (float *)&corner[1], (float *)&plane);
+		DistanceToPlane(&corner[0], &corner[0], &plane);
+		DistanceToPlane(&corner[1], &corner[1], &plane);
 		toCorner[0].x = corner[0].x - plane.point.x;
 		toCorner[0].y = corner[0].y - plane.point.y;
 		toCorner[0].z = corner[0].z - plane.point.z;
@@ -1174,13 +1158,13 @@ static __forceinline BOOL stagePieceHit(CSysColiManager * self, GrindPath * path
 		vNormalized(&toCorner[0], &toCorner[0]);
 		vNormalized(&toCorner[1], &toCorner[1]);
 		for (j = 0; j < 2; j++) {
-			if (!(toCorner[j].y < 0.0f) && (vDot((D3DVECTOR *)&line->direction, &toCorner[j]) <= 0.0f || allowBack != 0)) {
+			if (!(toCorner[j].y < 0.0f) && (vDot(&line->direction, &toCorner[j]) <= 0.0f || allowBack != 0)) {
 				plane.normal.x = toCorner[j].x;
 				plane.normal.y = toCorner[j].y;
 				plane.normal.z = toCorner[j].z;
 				plane.distance = vDot(&plane.point, &plane.normal);
-				if (IntersectLinePlane((float *)&hitOnLine, (float *)line, (float *)&plane) && DistanceToLine((float *)hitOnEdge, (float *)&hitOnLine, (float *)edge) < extent
-					&& IsPointBetween((float *)line, (float *)&hitOnLine) && IsPointBetween((float *)edge, (float *)hitOnEdge)) {
+				if (IntersectLinePlane(&hitOnLine, line, &plane) && DistanceToLine(hitOnEdge, &hitOnLine, edge) < extent
+					&& IsPointBetween(line, &hitOnLine) && IsPointBetween(edge, hitOnEdge)) {
 					return TRUE;
 				}
 			}
@@ -1191,7 +1175,7 @@ static __forceinline BOOL stagePieceHit(CSysColiManager * self, GrindPath * path
 
 // The same test for a piece of an object's rail, whose nodes are an array.
 // Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the test written in FindRails as a block left by a goto takes the helper's copy out of the fold)
-static __forceinline BOOL objectPieceHit(CSysColiManager * self, GrindPathNode * nodes, UINT k, LineSegment * line, AABB * queryBounds, float extent, BOOL allowBack, D3DVECTOR * toCorner, LineSegment * edge, D3DVECTOR * hitOnEdge) {
+static __forceinline BOOL objectPieceHit(CSysColiManager * self, GrindPathNode * nodes, UINT k, CollisionSegment * line, AABB * queryBounds, float extent, BOOL allowBack, D3DVECTOR * toCorner, CollisionSegment * edge, D3DVECTOR * hitOnEdge) {
 	AABB      pieceBounds;
 	CollisionPlane plane;
 	D3DVECTOR corner[2];
@@ -1202,11 +1186,11 @@ static __forceinline BOOL objectPieceHit(CSysColiManager * self, GrindPathNode *
 	if (!(queryBounds->min.x > pieceBounds.max.x || queryBounds->max.x < pieceBounds.min.x
 		|| queryBounds->min.z > pieceBounds.max.z || queryBounds->max.z < pieceBounds.min.z
 		|| queryBounds->min.y > pieceBounds.max.y || queryBounds->max.y < pieceBounds.min.y)) {
-		MakeSegment((float *)edge, (float *)&nodes[k - 1].pos, (float *)&nodes[k].pos);
+		MakeSegment(edge, &nodes[k - 1].pos, &nodes[k].pos);
 		plane.point.x = nodes[k - 1].pos.x;
 		plane.point.y = nodes[k - 1].pos.y;
 		plane.point.z = nodes[k - 1].pos.z;
-		plane.normal = *(D3DVECTOR *)&edge->direction;
+		plane.normal = *&edge->direction;
 		vNormalized(&plane.normal, &plane.normal);
 		plane.distance = vDot(&plane.point, &plane.normal);
 		corner[0].x = plane.point.x + nodes[k - 1].normal.x;
@@ -1215,8 +1199,8 @@ static __forceinline BOOL objectPieceHit(CSysColiManager * self, GrindPathNode *
 		corner[1].x = plane.point.x + nodes[k].normal.x;
 		corner[1].y = plane.point.y + nodes[k].normal.y;
 		corner[1].z = plane.point.z + nodes[k].normal.z;
-		DistanceToPlane((float *)&corner[0], (float *)&corner[0], (float *)&plane);
-		DistanceToPlane((float *)&corner[1], (float *)&corner[1], (float *)&plane);
+		DistanceToPlane(&corner[0], &corner[0], &plane);
+		DistanceToPlane(&corner[1], &corner[1], &plane);
 		toCorner[0].x = corner[0].x - plane.point.x;
 		toCorner[0].y = corner[0].y - plane.point.y;
 		toCorner[0].z = corner[0].z - plane.point.z;
@@ -1226,13 +1210,13 @@ static __forceinline BOOL objectPieceHit(CSysColiManager * self, GrindPathNode *
 		vNormalized(&toCorner[0], &toCorner[0]);
 		vNormalized(&toCorner[1], &toCorner[1]);
 		for (j = 0; j < 2; j++) {
-			if (!(toCorner[j].y < 0.0f) && (vDot((D3DVECTOR *)&line->direction, &toCorner[j]) <= 0.0f || allowBack != 0)) {
+			if (!(toCorner[j].y < 0.0f) && (vDot(&line->direction, &toCorner[j]) <= 0.0f || allowBack != 0)) {
 				plane.normal.x = toCorner[j].x;
 				plane.normal.y = toCorner[j].y;
 				plane.normal.z = toCorner[j].z;
 				plane.distance = vDot(&plane.point, &plane.normal);
-				if (IntersectLinePlane((float *)&hitOnLine, (float *)line, (float *)&plane) && DistanceToLine((float *)hitOnEdge, (float *)&hitOnLine, (float *)edge) < extent
-					&& IsPointBetween((float *)line, (float *)&hitOnLine) && IsPointBetween((float *)edge, (float *)hitOnEdge)) {
+				if (IntersectLinePlane(&hitOnLine, line, &plane) && DistanceToLine(hitOnEdge, &hitOnLine, edge) < extent
+					&& IsPointBetween(line, &hitOnLine) && IsPointBetween(edge, hitOnEdge)) {
 					return TRUE;
 				}
 			}
@@ -1247,7 +1231,7 @@ static __forceinline BOOL objectPieceHit(CSysColiManager * self, GrindPathNode *
 // backwards tells that the rail runs against dirA or, where it is nearly upright, against dirB.
 // Returns whether there is one.
 BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, float extent, GrindPathHits * hits, D3DVECTOR * dirA, D3DVECTOR * dirB, UINT mask, int objectId) {
-	LineSegment line;
+	CollisionSegment line;
 	AABB        queryBounds;
 	D3DVECTOR   up;
 	D3DVECTOR   localA;
@@ -1264,7 +1248,7 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 	hits->stage = NULL;
 	hits->stageCnt = 0;
 	result = FALSE;
-	MakeSegment((float *)&line, (float *)from, (float *)to);
+	MakeSegment(&line, from, to);
 	SegmentBoundsGrown(&queryBounds, from, to, extent);
 	up.x = 0.0f;
 	up.y = 1.0f;
@@ -1313,7 +1297,7 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 				continue;
 			}
 			for (k = 1; k < path->nodeCnt; k++) {
-				LineSegment edge;
+				CollisionSegment edge;
 				D3DVECTOR   hitOnEdge;
 				if (stagePieceHit(this, path, k, &line, &queryBounds, extent, allowBack, toCorner, &edge, &hitOnEdge)) {
 					GrindPathHit * out = (GrindPathHit *)this->grindPathTraces + this->grindPathTraceCnt;
@@ -1325,14 +1309,14 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 					out->path = path;
 					out->segment = k;
 					out->t = vDist(&hitOnEdge, &path->nodes[k - 1].pos) / vDist(&path->nodes[k - 1].pos, &path->nodes[k].pos);
-					if (FAbs(vDot((D3DVECTOR *)&edge.direction, &up)) > 0.9848f) {
-						if (vDot((D3DVECTOR *)&edge.direction, dirB) < 0.0f) {
+					if (FAbs(vDot(&edge.direction, &up)) > 0.9848f) {
+						if (vDot(&edge.direction, dirB) < 0.0f) {
 							out->backwards = TRUE;
 						} else {
 							out->backwards = FALSE;
 						}
 					} else {
-						if (vDot((D3DVECTOR *)&edge.direction, dirA) < 0.0f) {
+						if (vDot(&edge.direction, dirA) < 0.0f) {
 							out->backwards = TRUE;
 						} else {
 							out->backwards = FALSE;
@@ -1371,7 +1355,7 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 							}
 							for (k = 1; k < rail->nodeCnt; k++) {
 								GrindPathNode * nodes = rail->nodes[rail->nodeSet];
-								LineSegment     edge;
+								CollisionSegment     edge;
 								D3DVECTOR       hitOnEdge;
 								if (objectPieceHit(this, nodes, k, &line, &queryBounds, extent, allowBack, toCorner, &edge, &hitOnEdge)) {
 									ObjectGrindPathHit * out = (ObjectGrindPathHit *)this->objectGrindPathTraces + this->objectGrindPathTraceCnt;
@@ -1384,14 +1368,14 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 									out->rail = rail;
 									out->id = candidates->objectGrindPathResults[i].id;
 									out->t = vDist(&hitOnEdge, &nodes[k - 1].pos) / vDist(&nodes[k - 1].pos, &nodes[k].pos);
-									if (FAbs(vDot((D3DVECTOR *)&edge.direction, &up)) > 0.9848f) {
-										if (vDot((D3DVECTOR *)&edge.direction, dirB) < 0.0f) {
+									if (FAbs(vDot(&edge.direction, &up)) > 0.9848f) {
+										if (vDot(&edge.direction, dirB) < 0.0f) {
 											out->backwards = TRUE;
 										} else {
 											out->backwards = FALSE;
 										}
 									} else {
-										if (vDot((D3DVECTOR *)&edge.direction, dirA) < 0.0f) {
+										if (vDot(&edge.direction, dirA) < 0.0f) {
 											out->backwards = TRUE;
 										} else {
 											out->backwards = FALSE;
@@ -1561,32 +1545,31 @@ void CSysColiManager::AddIfNonZero(int * target, int delta) {
 
 // Address: 0x00019800
 // Status: matching
-// The line where two planes meet, as a PlaneLine; returns 0. For parallel planes the line is zero, and
-// their distance is returned.
-float __cdecl IntersectPlanes(float * out, float * planeA, float * planeB) {
+// The line where two planes meet; returns 0. For parallel planes the line is zero, and their distance is returned.
+float __cdecl IntersectPlanes(CollisionLine * out, CollisionPlane * planeA, CollisionPlane * planeB) {
 	D3DVECTOR n;
-	n.x = planeB[6] * planeA[5] - planeA[6] * planeB[5];
-	n.y = planeA[6] * planeB[4] - planeA[4] * planeB[6];
-	n.z = planeA[4] * planeB[5] - planeB[4] * planeA[5];
+	n.x = planeB->normal.z * planeA->normal.y - planeA->normal.z * planeB->normal.y;
+	n.y = planeA->normal.z * planeB->normal.x - planeA->normal.x * planeB->normal.z;
+	n.z = planeA->normal.x * planeB->normal.y - planeB->normal.x * planeA->normal.y;
 	if (n.x * n.x + n.y * n.y + n.z * n.z != 0.0f) {
 		float inverse = 1.0f / (n.x * n.x + n.y * n.y + n.z * n.z);
 		D3DVECTOR offset;
-		offset.x = inverse * ((n.z * planeB[5] - n.y * planeB[6]) * planeA[3] - (n.z * planeA[5] - n.y * planeA[6]) * planeB[3]);
-		offset.y = inverse * ((n.x * planeB[6] - n.z * planeB[4]) * planeA[3] - (n.x * planeA[6] - n.z * planeA[4]) * planeB[3]);
-		offset.z = inverse * ((n.x * planeA[5] - n.y * planeA[4]) * planeB[3] - (n.x * planeB[5] - n.y * planeB[4]) * planeA[3]);
+		offset.x = inverse * ((n.z * planeB->normal.y - n.y * planeB->normal.z) * planeA->distance - (n.z * planeA->normal.y - n.y * planeA->normal.z) * planeB->distance);
+		offset.y = inverse * ((n.x * planeB->normal.z - n.z * planeB->normal.x) * planeA->distance - (n.x * planeA->normal.z - n.z * planeA->normal.x) * planeB->distance);
+		offset.z = inverse * ((n.x * planeA->normal.y - n.y * planeA->normal.x) * planeB->distance - (n.x * planeB->normal.y - n.y * planeB->normal.x) * planeA->distance);
 		if (out != NULL) {
-			out[0] = offset.x;
-			out[1] = offset.y;
-			out[2] = offset.z;
+			out->point.x = offset.x;
+			out->point.y = offset.y;
+			out->point.z = offset.z;
 			vNormalized(&n, &n);
-			out[4] = n.x;
-			out[5] = n.y;
-			out[6] = n.z;
+			out->direction.x = n.x;
+			out->direction.y = n.y;
+			out->direction.z = n.z;
 		}
 		return 0.0f;
 	}
-	memset(out, 0, 8 * sizeof(float));
-	return DistanceToPlane(NULL, planeA, planeB);
+	memset(out, 0, sizeof(CollisionLine));
+	return DistanceToPlane(NULL, &planeA->point, planeB);
 }
 
 // Address: 0x00019970
@@ -1635,7 +1618,7 @@ void CSysColiManager::CollectObjectTriangles(CollisionQuery * query, ObjectModel
 
 static inline BOOL BoundsOverlap(D3DVECTOR4 * a, D3DVECTOR4 * b) {
 	float distance;
-	return SpheresOverlap(&distance, &a->x, &b->x);
+	return SpheresOverlap(&distance, (CollisionSphere *)a, (CollisionSphere *)b);
 }
 
 // The next record of the results; the field writes compile differently through a pointer.
@@ -1651,11 +1634,11 @@ void CSysColiManager::SphereVsSphere(ColliderSphereQuery * a, ColliderSphereQuer
 		&& BoundsOverlap(&a->collider->bounds, &b->collider->bounds)) {
 		for (UINT i = 0; i < a->collider->partCnt; i++) {
 			for (UINT j = 0; j < b->collider->partCnt; j++) {
-				float * sphereB = &b->collider->parts[j].sphere.x;
-				float * sphereA = &a->collider->parts[i].sphere.x;
+				CollisionSphere * sphereB = (CollisionSphere *)&b->collider->parts[j].sphere;
+				CollisionSphere * sphereA = (CollisionSphere *)&a->collider->parts[i].sphere;
 				float depth;
 				if (SpheresOverlap(&distance, sphereA, sphereB)) {
-					depth = ((sphereA[3] + sphereB[3]) - FSqrt(distance));
+					depth = ((sphereA->radius + sphereB->radius) - FSqrt(distance));
 					if ((a->mask2 & b->mask1) != 0) {
 						*a->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
@@ -1714,7 +1697,7 @@ void CSysColiManager::SphereVsCapsule(ColliderSphereQuery * a, ColliderCylinderQ
 			for (UINT j = 0; j < b->collider->partCnt; j++) {
 				D3DVECTOR direction;
 				float depth;
-				if (this->SphereTouchesCapsule(&a->collider->parts[i].sphere.x, &b->collider->parts[j].from.x, &depth)) {
+				if (this->SphereTouchesCapsule((CollisionSphere *)&a->collider->parts[i].sphere, &b->collider->parts[j], &depth)) {
 					if ((a->mask2 & b->mask1) != 0) {
 						*a->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
@@ -1770,7 +1753,7 @@ void CSysColiManager::SphereVsBox(ColliderSphereQuery * a, ColliderBoxQuery * b)
 		for (UINT i = 0; i < a->collider->partCnt; i++) {
 			for (UINT j = 0; j < b->collider->partCnt; j++) {
 				float depth;
-				if (this->SphereTouchesBox(&a->collider->parts[i].sphere.x, (D3DVECTOR *)b->collider->parts[j].corners, &depth)) {
+				if (this->SphereTouchesBox((CollisionSphere *)&a->collider->parts[i].sphere, (D3DVECTOR *)b->collider->parts[j].corners, &depth)) {
 					if ((a->mask2 & b->mask1) != 0) {
 						*a->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
@@ -1829,7 +1812,7 @@ void CSysColiManager::CylinderVsCylinder(ColliderCylinderQuery * a, ColliderCyli
 		for (UINT i = 0; i < a->collider->partCnt; i++) {
 			for (UINT j = 0; j < b->collider->partCnt; j++) {
 				float depth;
-				if (this->CapsulesTouch(&a->collider->parts[i].from.x, &b->collider->parts[j].from.x, &depth)) {
+				if (this->CapsulesTouch(&a->collider->parts[i], &b->collider->parts[j], &depth)) {
 					if ((a->mask2 & b->mask1) != 0) {
 						*a->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
@@ -2092,27 +2075,27 @@ BOOL CSysColiManager::TraceSphere(CollisionQueryResults * candidates, D3DVECTOR 
 	for (i = 0; i < candidates->stageResultCnt; i++) {
 		if ((mask & candidates->stageResults[i].flags) != 0 && AxisBoxesOverlap(&sphere, &candidates->stageResults[i].bounds)) {
 			if (candidates->stageResults[i].planeMade == 0) {
-				MakeTriangle((float *)&candidates->stageResults[i].trianglePlane, (float *)&candidates->stageResults[i].triangleVertices[0], (float *)&candidates->stageResults[i].triangleVertices[1], (float *)&candidates->stageResults[i].triangleVertices[2]);
-				MakeSegment((float *)&candidates->stageResults[i].triangleSegments[0], (float *)&candidates->stageResults[i].triangleVertices[0], (float *)&candidates->stageResults[i].triangleVertices[1]);
-				MakeSegment((float *)&candidates->stageResults[i].triangleSegments[1], (float *)&candidates->stageResults[i].triangleVertices[1], (float *)&candidates->stageResults[i].triangleVertices[2]);
-				MakeSegment((float *)&candidates->stageResults[i].triangleSegments[2], (float *)&candidates->stageResults[i].triangleVertices[2], (float *)&candidates->stageResults[i].triangleVertices[0]);
+				MakeTriangle(&candidates->stageResults[i].trianglePlane, &candidates->stageResults[i].triangleVertices[0], &candidates->stageResults[i].triangleVertices[1], &candidates->stageResults[i].triangleVertices[2]);
+				MakeSegment(&candidates->stageResults[i].triangleSegments[0], &candidates->stageResults[i].triangleVertices[0], &candidates->stageResults[i].triangleVertices[1]);
+				MakeSegment(&candidates->stageResults[i].triangleSegments[1], &candidates->stageResults[i].triangleVertices[1], &candidates->stageResults[i].triangleVertices[2]);
+				MakeSegment(&candidates->stageResults[i].triangleSegments[2], &candidates->stageResults[i].triangleVertices[2], &candidates->stageResults[i].triangleVertices[0]);
 			}
 			TrianglePlane * plane = &candidates->stageResults[i].trianglePlane;
-			depth = DistanceToPlane((float *)&closest, (float *)centre, (float *)plane);
+			depth = DistanceToPlane(&closest, centre, plane);
 			if (depth < radius) {
 				toCentre.x = (centre->x - closest.x);
 				toCentre.y = (centre->y - closest.y);
 				toCentre.z = (centre->z - closest.z);
-				if (vDot((D3DVECTOR *)&plane->normal, &toCentre) >= 0.0f) {
+				if (vDot(&plane->normal, &toCentre) >= 0.0f) {
 					found = FALSE;
-					if (IsInTriangle((float *)plane, (float *)&closest)) {
+					if (IsInTriangle(plane, &closest)) {
 						depth = radius - depth;
 						found = TRUE;
 					} else {
 						for (UINT k = 0; k < 3; k++) {
-							LineSegment * edge = &candidates->stageResults[i].triangleSegments[k];
-							if (radius > DistanceToLine((float *)&closest, (float *)centre, (float *)edge) && IsPointBetween((float *)edge, (float *)&closest)) {
-								t = DepthInSphere((float *)&closest, (float *)centre, (D3DVECTOR *)&plane->normal, radius);
+							CollisionSegment * edge = &candidates->stageResults[i].triangleSegments[k];
+							if (radius > DistanceToLine(&closest, centre, edge) && IsPointBetween(edge, &closest)) {
+								t = DepthInSphere(&closest, centre, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2121,7 +2104,7 @@ BOOL CSysColiManager::TraceSphere(CollisionQueryResults * candidates, D3DVECTOR 
 								}
 							}
 							if (radius > vDist(&candidates->stageResults[i].triangleVertices[k], centre)) {
-								t = DepthInSphere((float *)&candidates->stageResults[i].triangleVertices[k], (float *)centre, (D3DVECTOR *)&plane->normal, radius);
+								t = DepthInSphere(&candidates->stageResults[i].triangleVertices[k], centre, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2162,10 +2145,10 @@ BOOL CSysColiManager::TraceSphere(CollisionQueryResults * candidates, D3DVECTOR 
 		if ((objectId < 0 || candidates->objectResults[i].objectId < 0 || objectId != candidates->objectResults[i].objectId) && (candidates->objectResults[i].flags & mask) != 0
 			&& BoxesOverlap(&sphere, &candidates->objectResults[i].bounds)) {
 			if (candidates->objectResults[i].planeMade == 0) {
-				MakeTriangle((float *)&candidates->objectResults[i].plane, (float *)&candidates->objectResults[i].vertices[3], (float *)&candidates->objectResults[i].vertices[4], (float *)&candidates->objectResults[i].vertices[5]);
-				MakeSegment((float *)&candidates->objectResults[i].segments[0], (float *)&candidates->objectResults[i].vertices[3], (float *)&candidates->objectResults[i].vertices[4]);
-				MakeSegment((float *)&candidates->objectResults[i].segments[1], (float *)&candidates->objectResults[i].vertices[4], (float *)&candidates->objectResults[i].vertices[5]);
-				MakeSegment((float *)&candidates->objectResults[i].segments[2], (float *)&candidates->objectResults[i].vertices[5], (float *)&candidates->objectResults[i].vertices[3]);
+				MakeTriangle(&candidates->objectResults[i].plane, &candidates->objectResults[i].vertices[3], &candidates->objectResults[i].vertices[4], &candidates->objectResults[i].vertices[5]);
+				MakeSegment(&candidates->objectResults[i].segments[0], &candidates->objectResults[i].vertices[3], &candidates->objectResults[i].vertices[4]);
+				MakeSegment(&candidates->objectResults[i].segments[1], &candidates->objectResults[i].vertices[4], &candidates->objectResults[i].vertices[5]);
+				MakeSegment(&candidates->objectResults[i].segments[2], &candidates->objectResults[i].vertices[5], &candidates->objectResults[i].vertices[3]);
 				if ((candidates->objectResults[i].flags & eSURFACE_BYSLOPE) != 0) {
 					if (vDot((D3DVECTOR *)&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
 						candidates->objectResults[i].flags = eSURFACE_FLOOR2;
@@ -2178,21 +2161,21 @@ BOOL CSysColiManager::TraceSphere(CollisionQueryResults * candidates, D3DVECTOR 
 				}
 			}
 			TrianglePlane * plane = &candidates->objectResults[i].plane;
-			depth = DistanceToPlane((float *)&closest, (float *)centre, (float *)plane);
+			depth = DistanceToPlane(&closest, centre, plane);
 			if (depth < radius) {
 				toCentre.x = (centre->x - closest.x);
 				toCentre.y = (centre->y - closest.y);
 				toCentre.z = (centre->z - closest.z);
-				if (vDot((D3DVECTOR *)&plane->normal, &toCentre) >= 0.0f) {
+				if (vDot(&plane->normal, &toCentre) >= 0.0f) {
 					found = FALSE;
-					if (IsInTriangle((float *)plane, (float *)&closest)) {
+					if (IsInTriangle(plane, &closest)) {
 						depth = radius - depth;
 						found = TRUE;
 					} else {
 						for (UINT k = 0; k < 3; k++) {
-							LineSegment * edge = &candidates->objectResults[i].segments[k];
-							if (radius > DistanceToLine((float *)&closest, (float *)centre, (float *)edge) && IsPointBetween((float *)edge, (float *)&closest)) {
-								t = DepthInSphere((float *)&closest, (float *)centre, (D3DVECTOR *)&plane->normal, radius);
+							CollisionSegment * edge = &candidates->objectResults[i].segments[k];
+							if (radius > DistanceToLine(&closest, centre, edge) && IsPointBetween(edge, &closest)) {
+								t = DepthInSphere(&closest, centre, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2201,7 +2184,7 @@ BOOL CSysColiManager::TraceSphere(CollisionQueryResults * candidates, D3DVECTOR 
 								}
 							}
 							if (radius > vDist(&candidates->objectResults[i].vertices[3 + k], centre)) {
-								t = DepthInSphere((float *)&candidates->objectResults[i].vertices[3 + k], (float *)centre, (D3DVECTOR *)&plane->normal, radius);
+								t = DepthInSphere(&candidates->objectResults[i].vertices[3 + k], centre, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2268,7 +2251,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 	D3DVECTOR         toRef;
 	D3DVECTOR         onEdge;
 	D3DVECTOR         onLine;
-	LineSegment       line;
+	CollisionSegment       line;
 	AABB              swept;
 	if (hits == NULL) {
 		return FALSE;
@@ -2284,39 +2267,39 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 	hits->object = NULL;
 	hits->objectCnt = 0;
 	result = FALSE;
-	MakeSegment((float *)&line, (float *)from, (float *)to);
+	MakeSegment(&line, from, to);
 	for (i = 0; i < candidates->stageResultCnt; i++) {
 		if ((candidates->stageResults[i].flags & mask) != 0 && AxisBoxesOverlap(&swept, &candidates->stageResults[i].bounds)) {
 			found = FALSE;
 			if (candidates->stageResults[i].planeMade == 0) {
-				MakeTriangle((float *)&candidates->stageResults[i].trianglePlane, (float *)&candidates->stageResults[i].triangleVertices[0], (float *)&candidates->stageResults[i].triangleVertices[1], (float *)&candidates->stageResults[i].triangleVertices[2]);
-				MakeSegment((float *)&candidates->stageResults[i].triangleSegments[0], (float *)&candidates->stageResults[i].triangleVertices[0], (float *)&candidates->stageResults[i].triangleVertices[1]);
-				MakeSegment((float *)&candidates->stageResults[i].triangleSegments[1], (float *)&candidates->stageResults[i].triangleVertices[1], (float *)&candidates->stageResults[i].triangleVertices[2]);
-				MakeSegment((float *)&candidates->stageResults[i].triangleSegments[2], (float *)&candidates->stageResults[i].triangleVertices[2], (float *)&candidates->stageResults[i].triangleVertices[0]);
+				MakeTriangle(&candidates->stageResults[i].trianglePlane, &candidates->stageResults[i].triangleVertices[0], &candidates->stageResults[i].triangleVertices[1], &candidates->stageResults[i].triangleVertices[2]);
+				MakeSegment(&candidates->stageResults[i].triangleSegments[0], &candidates->stageResults[i].triangleVertices[0], &candidates->stageResults[i].triangleVertices[1]);
+				MakeSegment(&candidates->stageResults[i].triangleSegments[1], &candidates->stageResults[i].triangleVertices[1], &candidates->stageResults[i].triangleVertices[2]);
+				MakeSegment(&candidates->stageResults[i].triangleSegments[2], &candidates->stageResults[i].triangleVertices[2], &candidates->stageResults[i].triangleVertices[0]);
 			}
 			corner[0] = &candidates->stageResults[i].triangleVertices[0];
 			corner[1] = &candidates->stageResults[i].triangleVertices[1];
 			corner[2] = &candidates->stageResults[i].triangleVertices[2];
 			TrianglePlane * plane = &candidates->stageResults[i].trianglePlane;
-			dFrom = DistanceToPlane((float *)&projFrom, (float *)from, (float *)plane);
-			dTo = DistanceToPlane((float *)&projTo, (float *)to, (float *)plane);
-			DistanceToPlane((float *)&projRef, (float *)&refPoint, (float *)plane);
+			dFrom = DistanceToPlane(&projFrom, from, plane);
+			dTo = DistanceToPlane(&projTo, to, plane);
+			DistanceToPlane(&projRef, &refPoint, plane);
 			toRef.x = refPoint.x - projRef.x;
 			toRef.y = refPoint.y - projRef.y;
 			toRef.z = refPoint.z - projRef.z;
-			if (vDot((D3DVECTOR *)&plane->normal, &toRef) >= 0.0f) {
-				if (!(IntersectLinePlane((float *)&hit, (float *)&line, (float *)plane) && IsPointBetween((float *)&line, (float *)&hit))) {
+			if (vDot(&plane->normal, &toRef) >= 0.0f) {
+				if (!(IntersectLinePlane(&hit, &line, plane) && IsPointBetween(&line, &hit))) {
 					BOOL outside = !(dFrom < radius) && !(dTo < radius);
 					if (outside) {
 						continue;
 					}
-					if (IsInTriangle((float *)plane, (float *)&projTo)) {
+					if (IsInTriangle(plane, &projTo)) {
 						if (dTo < radius) {
 							found = TRUE;
 							depth = radius - dTo;
 						}
 					}
-					if (IsInTriangle((float *)plane, (float *)&projFrom)) {
+					if (IsInTriangle(plane, &projFrom)) {
 						if (dFrom < radius) {
 							t = radius - dFrom;
 							if (found) {
@@ -2329,9 +2312,9 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 					}
 					if (!found) {
 						for (k = 0; k < 3; k++) {
-							LineSegment * seg = &candidates->stageResults[i].triangleSegments[k];
-							if (radius > DistanceToLine((float *)&onEdge, (float *)from, (float *)seg) && IsPointBetween((float *)seg, (float *)&onEdge)) {
-								t = DepthInSphere((float *)&onEdge, (float *)from, (D3DVECTOR *)&plane->normal, radius);
+							CollisionSegment * seg = &candidates->stageResults[i].triangleSegments[k];
+							if (radius > DistanceToLine(&onEdge, from, seg) && IsPointBetween(seg, &onEdge)) {
+								t = DepthInSphere(&onEdge, from, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2339,8 +2322,8 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 									found = TRUE;
 								}
 							}
-							if (radius > DistanceToLine((float *)&onLine, (float *)to, (float *)seg) && IsPointBetween((float *)seg, (float *)&onLine)) {
-								t = DepthInSphere((float *)&onLine, (float *)to, (D3DVECTOR *)&plane->normal, radius);
+							if (radius > DistanceToLine(&onLine, to, seg) && IsPointBetween(seg, &onLine)) {
+								t = DepthInSphere(&onLine, to, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2349,7 +2332,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 								}
 							}
 							if (radius > vDist(from, corner[k])) {
-								t = DepthInSphere((float *)corner[k], (float *)from, (D3DVECTOR *)&plane->normal, radius);
+								t = DepthInSphere(corner[k], from, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2358,7 +2341,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 								}
 							}
 							if (radius > vDist(to, corner[k])) {
-								t = DepthInSphere((float *)corner[k], (float *)to, (D3DVECTOR *)&plane->normal, radius);
+								t = DepthInSphere(corner[k], to, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2366,8 +2349,8 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 									found = TRUE;
 								}
 							}
-							if (radius > DistanceToLine((float *)&onEdge, (float *)corner[k], (float *)&line) && IsPointBetween((float *)&line, (float *)&onEdge)) {
-								t = DepthInSphere((float *)corner[k], (float *)&onEdge, (D3DVECTOR *)&plane->normal, radius);
+							if (radius > DistanceToLine(&onEdge, corner[k], &line) && IsPointBetween(&line, &onEdge)) {
+								t = DepthInSphere(corner[k], &onEdge, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2375,8 +2358,8 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 									found = TRUE;
 								}
 							}
-							if (radius > DistanceBetweenLines((float *)&onEdge, (float *)&onLine, (float *)seg, (float *)&line) && IsPointBetween((float *)seg, (float *)&onEdge) && IsPointBetween((float *)&line, (float *)&onLine)) {
-								t = DepthInSphere((float *)&onEdge, (float *)&onLine, (D3DVECTOR *)&plane->normal, radius);
+							if (radius > DistanceBetweenLines(&onEdge, &onLine, seg, &line) && IsPointBetween(seg, &onEdge) && IsPointBetween(&line, &onLine)) {
+								t = DepthInSphere(&onEdge, &onLine, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2387,12 +2370,12 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 						}
 					}
 				} else {
-					if (IsInTriangle((float *)plane, (float *)&hit)) {
+					if (IsInTriangle(plane, &hit)) {
 						D3DVECTOR delta;
 						// a defect: the address of the parameter, not the end, so chance
 						// decides which end gives the depth
 						vDiff(&delta, (D3DVECTOR *)&to, &hit);
-						if (vDot(&delta, (D3DVECTOR *)&plane->normal) < 0.0f) {
+						if (vDot(&delta, &plane->normal) < 0.0f) {
 							depth = dTo + radius;
 						} else {
 							depth = dFrom + radius;
@@ -2400,15 +2383,15 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 						found = TRUE;
 					} else {
 						for (k = 0; k < 3; k++) {
-							LineSegment * seg = &candidates->stageResults[i].triangleSegments[k];
-							if (radius > DistanceBetweenLines((float *)&onEdge, (float *)&onLine, (float *)seg, (float *)&line) && IsPointBetween((float *)seg, (float *)&onEdge) && IsPointBetween((float *)&line, (float *)&onLine)) {
+							CollisionSegment * seg = &candidates->stageResults[i].triangleSegments[k];
+							if (radius > DistanceBetweenLines(&onEdge, &onLine, seg, &line) && IsPointBetween(seg, &onEdge) && IsPointBetween(&line, &onLine)) {
 								CollisionPlane moved = *plane;
 								moved.point.x = to->x;
 								moved.point.y = to->y;
 								moved.point.z = to->z;
 								moved.distance = vDot(&moved.point, &moved.normal);
-								t = DistanceToPlane(NULL, (float *)&onLine, (float *)&moved);
-								t = DepthInSphere((float *)&onEdge, (float *)&onLine, (D3DVECTOR *)&plane->normal, radius) + t;
+								t = DistanceToPlane(NULL, &onLine, &moved);
+								t = DepthInSphere(&onEdge, &onLine, &plane->normal, radius) + t;
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2416,8 +2399,8 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 									found = TRUE;
 								}
 							}
-							if (radius > DistanceToLine((float *)&onEdge, (float *)from, (float *)seg) && IsPointBetween((float *)seg, (float *)&onEdge)) {
-								t = DepthInSphere((float *)&onEdge, (float *)from, (D3DVECTOR *)&plane->normal, radius);
+							if (radius > DistanceToLine(&onEdge, from, seg) && IsPointBetween(seg, &onEdge)) {
+								t = DepthInSphere(&onEdge, from, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2425,8 +2408,8 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 									found = TRUE;
 								}
 							}
-							if (radius > DistanceToLine((float *)&onEdge, (float *)to, (float *)seg) && IsPointBetween((float *)seg, (float *)&onEdge)) {
-								t = DepthInSphere((float *)&onEdge, (float *)to, (D3DVECTOR *)&plane->normal, radius);
+							if (radius > DistanceToLine(&onEdge, to, seg) && IsPointBetween(seg, &onEdge)) {
+								t = DepthInSphere(&onEdge, to, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2434,15 +2417,15 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 									found = TRUE;
 								}
 							}
-							if (radius > DistanceToLine((float *)&onEdge, (float *)corner[k], (float *)&line) && IsPointBetween((float *)&line, (float *)&onEdge)) {
+							if (radius > DistanceToLine(&onEdge, corner[k], &line) && IsPointBetween(&line, &onEdge)) {
 								CollisionPlane moved = *plane;
 								moved.point.x = to->x;
 								moved.point.y = to->y;
 								moved.point.z = to->z;
 								moved.distance = vDot(&moved.point, &moved.normal);
 								// a defect: onLine is the point nearest the edge, the corner's is in onEdge
-								float tPlane = DistanceToPlane(NULL, (float *)&onLine, (float *)&moved);
-								t = DepthInSphere((float *)corner[k], (float *)&onEdge, (D3DVECTOR *)&plane->normal, radius) + tPlane;
+								float tPlane = DistanceToPlane(NULL, &onLine, &moved);
+								t = DepthInSphere(corner[k], &onEdge, &plane->normal, radius) + tPlane;
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2485,10 +2468,10 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 			&& BoxesOverlap(&swept, &candidates->objectResults[i].bounds)) {
 			found = FALSE;
 			if (candidates->objectResults[i].planeMade == 0) {
-				MakeTriangle((float *)&candidates->objectResults[i].plane, (float *)&candidates->objectResults[i].vertices[3], (float *)&candidates->objectResults[i].vertices[4], (float *)&candidates->objectResults[i].vertices[5]);
-				MakeSegment((float *)&candidates->objectResults[i].segments[0], (float *)&candidates->objectResults[i].vertices[3], (float *)&candidates->objectResults[i].vertices[4]);
-				MakeSegment((float *)&candidates->objectResults[i].segments[1], (float *)&candidates->objectResults[i].vertices[4], (float *)&candidates->objectResults[i].vertices[5]);
-				MakeSegment((float *)&candidates->objectResults[i].segments[2], (float *)&candidates->objectResults[i].vertices[5], (float *)&candidates->objectResults[i].vertices[3]);
+				MakeTriangle(&candidates->objectResults[i].plane, &candidates->objectResults[i].vertices[3], &candidates->objectResults[i].vertices[4], &candidates->objectResults[i].vertices[5]);
+				MakeSegment(&candidates->objectResults[i].segments[0], &candidates->objectResults[i].vertices[3], &candidates->objectResults[i].vertices[4]);
+				MakeSegment(&candidates->objectResults[i].segments[1], &candidates->objectResults[i].vertices[4], &candidates->objectResults[i].vertices[5]);
+				MakeSegment(&candidates->objectResults[i].segments[2], &candidates->objectResults[i].vertices[5], &candidates->objectResults[i].vertices[3]);
 				if ((candidates->objectResults[i].flags & eSURFACE_BYSLOPE) != 0) {
 					if (vDot((D3DVECTOR *)&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
 						candidates->objectResults[i].flags = eSURFACE_FLOOR2;
@@ -2504,19 +2487,19 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 			corner[1] = &candidates->objectResults[i].vertices[3 + 1];
 			corner[2] = &candidates->objectResults[i].vertices[3 + 2];
 			TrianglePlane * plane = &candidates->objectResults[i].plane;
-			dFrom = DistanceToPlane((float *)&projFrom, (float *)from, (float *)plane);
-			dTo = DistanceToPlane((float *)&projTo, (float *)to, (float *)plane);
-			DistanceToPlane((float *)&projRef, (float *)&refPoint, (float *)plane);
+			dFrom = DistanceToPlane(&projFrom, from, plane);
+			dTo = DistanceToPlane(&projTo, to, plane);
+			DistanceToPlane(&projRef, &refPoint, plane);
 			toRef.x = refPoint.x - projRef.x;
 			toRef.y = refPoint.y - projRef.y;
 			toRef.z = refPoint.z - projRef.z;
-			if (vDot((D3DVECTOR *)&plane->normal, &toRef) >= 0.0f) {
-				if (IntersectLinePlane((float *)&hit, (float *)&line, (float *)plane) && IsPointBetween((float *)&line, (float *)&hit)) {
-					if (IsInTriangle((float *)plane, (float *)&hit)) {
+			if (vDot(&plane->normal, &toRef) >= 0.0f) {
+				if (IntersectLinePlane(&hit, &line, plane) && IsPointBetween(&line, &hit)) {
+					if (IsInTriangle(plane, &hit)) {
 						D3DVECTOR delta;
 						// the same defect
 						vDiff(&delta, (D3DVECTOR *)&to, &hit);
-						if (vDot(&delta, (D3DVECTOR *)&plane->normal) < 0.0f) {
+						if (vDot(&delta, &plane->normal) < 0.0f) {
 							depth = dTo + radius;
 						} else {
 							depth = dFrom + radius;
@@ -2524,15 +2507,15 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 						found = TRUE;
 					} else {
 						for (k = 0; k < 3; k++) {
-							LineSegment * seg = &candidates->objectResults[i].segments[k];
-							if (radius > DistanceBetweenLines((float *)&onEdge, (float *)&onLine, (float *)seg, (float *)&line) && IsPointBetween((float *)seg, (float *)&onEdge) && IsPointBetween((float *)&line, (float *)&onLine)) {
+							CollisionSegment * seg = &candidates->objectResults[i].segments[k];
+							if (radius > DistanceBetweenLines(&onEdge, &onLine, seg, &line) && IsPointBetween(seg, &onEdge) && IsPointBetween(&line, &onLine)) {
 								CollisionPlane moved = *plane;
 								moved.point.x = to->x;
 								moved.point.y = to->y;
 								moved.point.z = to->z;
 								moved.distance = vDot(&moved.point, &moved.normal);
-								t = DistanceToPlane(NULL, (float *)&onLine, (float *)&moved);
-								t = DepthInSphere((float *)&onEdge, (float *)&onLine, (D3DVECTOR *)&plane->normal, radius) + t;
+								t = DistanceToPlane(NULL, &onLine, &moved);
+								t = DepthInSphere(&onEdge, &onLine, &plane->normal, radius) + t;
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2540,8 +2523,8 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 									found = TRUE;
 								}
 							}
-							if (radius > DistanceToLine((float *)&onEdge, (float *)from, (float *)seg) && IsPointBetween((float *)seg, (float *)&onEdge)) {
-								t = DepthInSphere((float *)&onEdge, (float *)from, (D3DVECTOR *)&plane->normal, radius);
+							if (radius > DistanceToLine(&onEdge, from, seg) && IsPointBetween(seg, &onEdge)) {
+								t = DepthInSphere(&onEdge, from, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2549,8 +2532,8 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 									found = TRUE;
 								}
 							}
-							if (radius > DistanceToLine((float *)&onEdge, (float *)to, (float *)seg) && IsPointBetween((float *)seg, (float *)&onEdge)) {
-								t = DepthInSphere((float *)&onEdge, (float *)to, (D3DVECTOR *)&plane->normal, radius);
+							if (radius > DistanceToLine(&onEdge, to, seg) && IsPointBetween(seg, &onEdge)) {
+								t = DepthInSphere(&onEdge, to, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2558,15 +2541,15 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 									found = TRUE;
 								}
 							}
-							if (radius > DistanceToLine((float *)&onEdge, (float *)corner[k], (float *)&line) && IsPointBetween((float *)&line, (float *)&onEdge)) {
+							if (radius > DistanceToLine(&onEdge, corner[k], &line) && IsPointBetween(&line, &onEdge)) {
 								CollisionPlane moved = *plane;
 								moved.point.x = to->x;
 								moved.point.y = to->y;
 								moved.point.z = to->z;
 								moved.distance = vDot(&moved.point, &moved.normal);
 								// the same defect
-								float tPlane = DistanceToPlane(NULL, (float *)&onLine, (float *)&moved);
-								t = DepthInSphere((float *)corner[k], (float *)&onEdge, (D3DVECTOR *)&plane->normal, radius) + tPlane;
+								float tPlane = DistanceToPlane(NULL, &onLine, &moved);
+								t = DepthInSphere(corner[k], &onEdge, &plane->normal, radius) + tPlane;
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2580,11 +2563,11 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 					if (!(dFrom < radius) && !(dTo < radius)) {
 						continue;
 					}
-					if (IsInTriangle((float *)plane, (float *)&projTo)) {
+					if (IsInTriangle(plane, &projTo)) {
 						found = TRUE;
 						depth = radius - dTo;
 					}
-					if (IsInTriangle((float *)plane, (float *)&projFrom)) {
+					if (IsInTriangle(plane, &projFrom)) {
 						t = radius - dFrom;
 						if (found) {
 							depth = fmax(depth, t);
@@ -2595,9 +2578,9 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 					}
 					if (!found) {
 						for (k = 0; k < 3; k++) {
-							LineSegment * seg = &candidates->objectResults[i].segments[k];
-							if (radius > DistanceToLine((float *)&onEdge, (float *)from, (float *)seg) && IsPointBetween((float *)seg, (float *)&onEdge)) {
-								t = DepthInSphere((float *)&onEdge, (float *)from, (D3DVECTOR *)&plane->normal, radius);
+							CollisionSegment * seg = &candidates->objectResults[i].segments[k];
+							if (radius > DistanceToLine(&onEdge, from, seg) && IsPointBetween(seg, &onEdge)) {
+								t = DepthInSphere(&onEdge, from, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2605,8 +2588,8 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 									found = TRUE;
 								}
 							}
-							if (radius > DistanceToLine((float *)&onLine, (float *)to, (float *)seg) && IsPointBetween((float *)seg, (float *)&onLine)) {
-								t = DepthInSphere((float *)&onLine, (float *)to, (D3DVECTOR *)&plane->normal, radius);
+							if (radius > DistanceToLine(&onLine, to, seg) && IsPointBetween(seg, &onLine)) {
+								t = DepthInSphere(&onLine, to, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2615,7 +2598,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 								}
 							}
 							if (radius > vDist(from, corner[k])) {
-								t = DepthInSphere((float *)corner[k], (float *)from, (D3DVECTOR *)&plane->normal, radius);
+								t = DepthInSphere(corner[k], from, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2624,7 +2607,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 								}
 							}
 							if (radius > vDist(to, corner[k])) {
-								t = DepthInSphere((float *)corner[k], (float *)to, (D3DVECTOR *)&plane->normal, radius);
+								t = DepthInSphere(corner[k], to, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2632,8 +2615,8 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 									found = TRUE;
 								}
 							}
-							if (radius > DistanceToLine((float *)&onEdge, (float *)corner[k], (float *)&line) && IsPointBetween((float *)&line, (float *)&onEdge)) {
-								t = DepthInSphere((float *)corner[k], (float *)&onEdge, (D3DVECTOR *)&plane->normal, radius);
+							if (radius > DistanceToLine(&onEdge, corner[k], &line) && IsPointBetween(&line, &onEdge)) {
+								t = DepthInSphere(corner[k], &onEdge, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {
@@ -2641,8 +2624,8 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 									found = TRUE;
 								}
 							}
-							if (radius > DistanceBetweenLines((float *)&onEdge, (float *)&onLine, (float *)seg, (float *)&line) && IsPointBetween((float *)seg, (float *)&onEdge) && IsPointBetween((float *)&line, (float *)&onLine)) {
-								t = DepthInSphere((float *)&onEdge, (float *)&onLine, (D3DVECTOR *)&plane->normal, radius);
+							if (radius > DistanceBetweenLines(&onEdge, &onLine, seg, &line) && IsPointBetween(seg, &onEdge) && IsPointBetween(&line, &onLine)) {
+								t = DepthInSphere(&onEdge, &onLine, &plane->normal, radius);
 								if (found) {
 									depth = fmax(depth, t);
 								} else {

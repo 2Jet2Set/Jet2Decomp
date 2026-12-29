@@ -9,8 +9,8 @@ g_PlaneRegionManager: which members cross the planes of the mission in a frame.
 // Adds a region: the section becomes two triangles.
 PlaneRegion * CSysPlaneRegionManager::AddPlaneRegion(PlaneRegionSource * section) {
 	PlaneRegion * region = new PlaneRegion;
-	MakeTriangle((float *)&region->a, (float *)&section->p0, (float *)&section->p3, (float *)&section->p2);
-	MakeTriangle((float *)&region->b, (float *)&section->p0, (float *)&section->p2, (float *)&section->p1);
+	MakeTriangle(&region->a, &section->p0, &section->p3, &section->p2);
+	MakeTriangle(&region->b, &section->p0, &section->p2, &section->p1);
 	region->next = NULL;
 	*this->regionsTail = region;
 	region->prevNext = this->regionsTail;
@@ -60,7 +60,7 @@ void CSysPlaneRegionManager::RemoveMember(void * memberToRemove) {
 // Status: matching
 // Sets the member's line of this frame. Also called on g_RacePathManager; doesn't use this.
 void CSysPlaneRegionManager::SetMemberSegment(void * member, D3DVECTOR * previous, D3DVECTOR * position) {
-	MakeSegment((float *)member, (float *)previous, (float *)position);
+	MakeSegment((CollisionSegment *)member, previous, position);
 }
 
 // Address: 0x00065800
@@ -76,10 +76,10 @@ void CSysPlaneRegionManager::TestMembers() {
 		for (; member != NULL; member = member->next) {
 			if (vDot(&member->line.direction, &region->a.normal) < 0.0f) {
 				D3DVECTOR hit;
-				if ((IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&region->a) && IsPointBetween((float *)&member->line, (float *)&hit) &&
-				     IsInTriangle((float *)&region->a, (float *)&hit)) ||
-				    (IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&region->b) && IsPointBetween((float *)&member->line, (float *)&hit) &&
-				     IsInTriangle((float *)&region->b, (float *)&hit))) {
+				if ((IntersectLinePlane(&hit, &member->line, &region->a) && IsPointBetween(&member->line, &hit) &&
+				     IsInTriangle(&region->a, &hit)) ||
+				    (IntersectLinePlane(&hit, &member->line, &region->b) && IsPointBetween(&member->line, &hit) &&
+				     IsInTriangle(&region->b, &hit))) {
 					region->hits[region->hitCount].kind = member->kind;
 					region->hits[region->hitCount].id = member->id;
 					region->hits[region->hitCount].controllerIndex = member->controllerIndex;

@@ -39,14 +39,6 @@ struct CollisionContact {
 	DWORD            madeBySphere; // 1 from SweepSphere, 0 from SweepBody
 };
 
-// What SlopeAngle hands to IntersectLinePlane
-struct SlopeLine {
-	D3DVECTOR start;     // 0x00
-	DWORD     unused_0x0C;
-	D3DVECTOR direction; // 0x10
-	DWORD     unused_0x1C;
-};
-
 // What CPlayer::Spray makes (vtable 0x001CD048): after 60 frames it hands the two states to the tag
 struct CSprayTagTimer : CActBase {
 	int   framesLeft;

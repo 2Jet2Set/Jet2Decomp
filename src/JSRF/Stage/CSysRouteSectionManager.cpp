@@ -47,10 +47,10 @@ SectionRegion * CSysRouteSectionManager::AddSectionRegion(SectionSource * source
 			break;
 		case eROUTESECTION_QUADS: {
 			D3DVECTOR * p = (D3DVECTOR *)sources[i].data;
-			MakeTriangle((float *)&region->sections[i].planes[0], (float *)&p[0], (float *)&p[3], (float *)&p[2]);
-			MakeTriangle((float *)&region->sections[i].planes[1], (float *)&p[0], (float *)&p[2], (float *)&p[1]);
-			MakeTriangle((float *)&region->sections[i].planes[2], (float *)&p[4], (float *)&p[7], (float *)&p[6]);
-			MakeTriangle((float *)&region->sections[i].planes[3], (float *)&p[4], (float *)&p[6], (float *)&p[5]);
+			MakeTriangle(&region->sections[i].planes[0], &p[0], &p[3], &p[2]);
+			MakeTriangle(&region->sections[i].planes[1], &p[0], &p[2], &p[1]);
+			MakeTriangle(&region->sections[i].planes[2], &p[4], &p[7], &p[6]);
+			MakeTriangle(&region->sections[i].planes[3], &p[4], &p[6], &p[5]);
 			break;
 		}
 		// the same as case 2: merged they compile differently
@@ -99,7 +99,7 @@ SectionMember * CSysRouteSectionManager::AddMember(UINT id, int team) {
 void CSysRouteSectionManager::MoveMember(void * memberToMove, D3DVECTOR * previous, D3DVECTOR * position) {
 	SectionMember * member = (SectionMember *)memberToMove;
 	member->position = *position;
-	MakeSegment((float *)&member->line, (float *)previous, (float *)position);
+	MakeSegment(&member->line, previous, position);
 }
 
 // Address: 0x00065F10
@@ -206,32 +206,32 @@ void CSysRouteSectionManager::TestMembers() {
 					break;
 				case eROUTESECTION_QUADS: {
 					D3DVECTOR hit;
-					if (IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&section->planes[0]) && IsPointBetween((float *)&member->line, (float *)&hit) &&
-					    IsInTriangle((float *)&section->planes[0], (float *)&hit)) {
+					if (IntersectLinePlane(&hit, &member->line, &section->planes[0]) && IsPointBetween(&member->line, &hit) &&
+					    IsInTriangle(&section->planes[0], &hit)) {
 						if (vDot(&member->line.direction, &section->planes[0].normal) < 0.0f) {
 							section->hit[member->id] = member->team;
 						} else {
 							section->hit[member->id] = -1;
 						}
 					}
-					if (IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&section->planes[1]) && IsPointBetween((float *)&member->line, (float *)&hit) &&
-					    IsInTriangle((float *)&section->planes[1], (float *)&hit)) {
+					if (IntersectLinePlane(&hit, &member->line, &section->planes[1]) && IsPointBetween(&member->line, &hit) &&
+					    IsInTriangle(&section->planes[1], &hit)) {
 						if (vDot(&member->line.direction, &section->planes[0].normal) < 0.0f) {
 							section->hit[member->id] = member->team;
 						} else {
 							section->hit[member->id] = -1;
 						}
 					}
-					if (IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&section->planes[2]) && IsPointBetween((float *)&member->line, (float *)&hit) &&
-					    IsInTriangle((float *)&section->planes[2], (float *)&hit)) {
+					if (IntersectLinePlane(&hit, &member->line, &section->planes[2]) && IsPointBetween(&member->line, &hit) &&
+					    IsInTriangle(&section->planes[2], &hit)) {
 						if (vDot(&member->line.direction, &section->planes[2].normal) < 0.0f) {
 							section->hit[member->id] = -1;
 						} else {
 							section->hit[member->id] = member->team;
 						}
 					}
-					if (IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&section->planes[3]) && IsPointBetween((float *)&member->line, (float *)&hit) &&
-					    IsInTriangle((float *)&section->planes[3], (float *)&hit)) {
+					if (IntersectLinePlane(&hit, &member->line, &section->planes[3]) && IsPointBetween(&member->line, &hit) &&
+					    IsInTriangle(&section->planes[3], &hit)) {
 						if (vDot(&member->line.direction, &section->planes[2].normal) < 0.0f) {
 							section->hit[member->id] = -1;
 						} else {

@@ -145,8 +145,8 @@ void ShowSaveLoadErr() {
 // The section's four corners are the portal, as two triangles.
 Portal * CSysPortalManager::AddPortal(RaceSectionSource * section, D3DVECTOR * destination) {
 	Portal * portal = new Portal;
-	MakeTriangle((float *)&portal->a, (float *)&section->p0, (float *)&section->p3, (float *)&section->p2);
-	MakeTriangle((float *)&portal->b, (float *)&section->p0, (float *)&section->p2, (float *)&section->p1);
+	MakeTriangle(&portal->a, &section->p0, &section->p3, &section->p2);
+	MakeTriangle(&portal->b, &section->p0, &section->p2, &section->p1);
 	portal->destination.x = destination->x;
 	portal->destination.y = destination->y;
 	portal->destination.z = destination->z;
@@ -196,7 +196,7 @@ void CSysPortalManager::RemoveMember(void * memberToUnlink) {
 // Address: 0x0006F890
 // Status: matching
 void CSysPortalManager::SetMemberLine(PortalMember * member, D3DVECTOR * previous, D3DVECTOR * position) {
-	MakeSegment((float *)&member->line, (float *)previous, (float *)position);
+	MakeSegment(&member->line, previous, position);
 	member->crossed = FALSE;
 }
 
@@ -207,12 +207,12 @@ void CSysPortalManager::TestMembers() {
 	for (PortalMember * member = this->members; member != NULL; member = member->next) {
 		for (Portal * portal = this->portals; portal != NULL; portal = portal->next) {
 			D3DVECTOR hit;
-			if (vDot(&member->line.direction, &portal->a.normal) < 0.0f && IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&portal->a) &&
-			    IsPointBetween((float *)&member->line, (float *)&hit) && IsInTriangle((float *)&portal->a, (float *)&hit)) {
+			if (vDot(&member->line.direction, &portal->a.normal) < 0.0f && IntersectLinePlane(&hit, &member->line, &portal->a) &&
+			    IsPointBetween(&member->line, &hit) && IsInTriangle(&portal->a, &hit)) {
 				goto crossed;
 			}
-			if (vDot(&member->line.direction, &portal->b.normal) < 0.0f && IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&portal->b) &&
-			    IsPointBetween((float *)&member->line, (float *)&hit) && IsInTriangle((float *)&portal->b, (float *)&hit)) {
+			if (vDot(&member->line.direction, &portal->b.normal) < 0.0f && IntersectLinePlane(&hit, &member->line, &portal->b) &&
+			    IsPointBetween(&member->line, &hit) && IsInTriangle(&portal->b, &hit)) {
 				goto crossed;
 			}
 			continue;

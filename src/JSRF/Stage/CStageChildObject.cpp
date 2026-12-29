@@ -304,14 +304,14 @@ void CStageChildObject::Exec1Default() {
 					if (!PickContact(&this->contacts, &found)) {
 						SegmentStageHit * contact = (SegmentStageHit *)found;
 						CollisionPlane plane;
-						MakePlane((float *)&plane, (float *)&contact->vertices[0], (float *)&contact->vertices[1], (float *)&contact->vertices[2]);
+						MakePlane(&plane, &contact->vertices[0], &contact->vertices[1], &contact->vertices[2]);
 						if (vDot(&plane.normal, &this->velocity) < 0.0f) {
 							D3DVECTOR point;
 							D3DVECTOR reflected;
 							point.x = contact->point.x + this->velocity.x;
 							point.y = contact->point.y + this->velocity.y;
 							point.z = this->velocity.z + contact->point.z;
-							DistanceToPlane((float *)&reflected, (float *)&point, (float *)&plane);
+							DistanceToPlane(&reflected, &point, &plane);
 							this->velocity.x = (reflected.x - point.x) * 2.0f + point.x - contact->point.x;
 							this->velocity.y = (2.0f - this->data.gravity) * (reflected.y - point.y) + point.y - contact->point.y;
 							this->velocity.z = (reflected.z - point.z) * 2.0f + point.z - contact->point.z;

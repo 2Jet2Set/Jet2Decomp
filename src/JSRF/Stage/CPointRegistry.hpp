@@ -40,8 +40,8 @@ struct RegisteredPoint {
 struct PointQuery {
 	D3DVECTOR         position;   // 0x00
 	D3DVECTOR         direction;  // 0x0C
-	D3DVECTOR         segmentStart; // 0x18, the point is the nearest to this segment
-	D3DVECTOR         segmentEnd;   // 0x24
+	D3DVECTOR         linePoint;  // 0x18, the point is the nearest to this line
+	D3DVECTOR         lineDirection; // 0x24
 	int               angle;      // 0x30, Cos(angle / 2) limits the direction
 	float             minDistance; // 0x34
 	float             maxDistance[3]; // 0x38, by the type of the point
