@@ -1,5 +1,7 @@
-/* The label object of the CCharacterGrid menu (vtable 0x001D7BA0, 0x68 bytes, GridLabel): one
-per player, the name of the character under the player's cursor, and the player's tag when the pad is shared. */
+/* JSRF Decompilation: JSRF/Menu/CGridLabel.hpp
+CGridLabel, the label of one player in the character grid: the name of the character under the cursor, and the
+player's tag when the pad is shared.
+*/
 #ifndef CGRIDLABEL_HPP
 #define CGRIDLABEL_HPP
 

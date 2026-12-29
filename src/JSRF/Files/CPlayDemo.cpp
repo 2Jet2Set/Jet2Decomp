@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/CPlayDemo.cpp
-Object 0x00079B50-0x0007BC0F: CUncoveredPauseMenu and
-CPlayDemo with its camera child CDemoCamera. The next object is ActSequence (0x0007BC10).
+CPlayDemo, which plays the demos of the title screen and the ending, with its camera CDemoCamera, and
+CUncoveredPauseMenu.
 */
 
 #include "../Menu/CUncoveredPauseMenu.hpp"
@@ -131,12 +131,9 @@ CDemoCamera::CDemoCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, De
 
 // Address: 0x0007B8D0
 // Status: matching
-// Waits for the mission to load and the music to start, then runs the
-// entries of the demo file: each sets globals 0x14D-0x150, sets up the
-// mission and creates a camera for the entry's frames; the first also
-// creates the title overlay (CEndingPicturesParent in the ending, CTitleScreenHost
-// otherwise unless global 9 is set). Fades out near the end of the last
-// entry and deletes itself after it.
+// Waits for the mission to load and the music to start, then runs the entries of the demo file: each sets the
+// globals 0x14D to 0x150, sets up the mission and creates a camera for its frames; the first also creates the
+// title overlay. Fades out near the end of the last entry and deletes itself after it.
 void CPlayDemo::Exec0Default() {
 	UINT i;
 	CActBase * act;

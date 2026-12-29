@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CMissionEndMenu.cpp
-Object 0x000740A0-0x00074BB2: CMissionEndMenu, a menu object
-made by its parent. The scalar
-deleting destructor 0x00074660 is generated with the vtable by the
-constructor; it sits between PollPad and Exec0Default in the original,
-where the compiled object has it in a section of its own.
+CMissionEndMenu, the menu at the end of a mission.
 */
 
 #include "CMissionEndMenu.hpp"
@@ -31,14 +27,8 @@ char * g_continueTexts[6] = {
 
 // Address: 0x000740A0
 // Status: matching
-// The parent (the class CClearScreen calls CMissionWindow) is asked twice
-// through CloseHudPart and gives the player (+0xA4), a value (+0xA8) and a
-// count (+0xAC); without a parent they are 0, -1 and 1. All ten repeat
-// counters start at 0 with the delay 15 (the two stick counters at -1: idle).
-// Of the ten entries only the first two are enabled, and the cursor starts on
-// entry 1 when bit 0 or bit 2 of the flags is set. The tests of the flag word
-// have to be two single-bit tests: one test of both bits gets a different
-// layout.
+// Takes the pad and the rank from the window it belongs to. Only the first two entries can be chosen; the
+// cursor starts on the second when flag 1 or 4 is set.
 CMissionEndMenu::CMissionEndMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID creator, DWORD flags) :
 	CActBase(lpParent, ActID, ActFlag), creatorId(creator) {
 	this->flags = flags;
@@ -69,6 +59,7 @@ CMissionEndMenu::CMissionEndMenu(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	for (int i = 0; i < 2; i++) {
 		this->entryEnabled[i] = 1;
 	}
+	// two tests: in one the layout differs
 	if ((this->flags & 1) || (this->flags & 4)) {
 		this->cursor = 1;
 	} else {
@@ -79,15 +70,13 @@ CMissionEndMenu::CMissionEndMenu(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 
 // Address: 0x00074660
 // Status: matching
-// CMissionEndMenu::`scalar_deleting_destructor', generated here with the vtable
-// by the constructor 0x000740A0.
+// CMissionEndMenu::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00074680
 // Status: matching
-// Runs the menu while its pad is connected; otherwise asks for the pad. State 0 makes the bars and the
-// caption, 1 waits for the caption and 2 for the rank caption, each followed by what the flags still ask for.
-// State 3 reads the pad and, with flag 2, closes the menu after 420 frames; 4 waits for the choice box; 5 has
-// given the pad back.
+// Runs the menu while its pad is connected. State 0 makes the bars and the caption, 1 waits for the caption,
+// 2 for the caption of the rank; 3 reads the pad and, with flag 2, closes the menu after 420 frames; 4 waits
+// for the choice box; 5 has given the pad back.
 void CMissionEndMenu::Exec0Default() {
 	if (!IsMessageBoxAbsent()) {
 		return;
@@ -217,9 +206,6 @@ void CMissionEndMenu::Exec0Default() {
 	}
 }
 
-// Slots 4 and 7: not in this object's code; folded into the identical body at
-// 0x000AECC0 (a virtual call of slot 1). Slots 6 and 9: folded into 0x000B3DE0
-// (a virtual call of slot 3).
 inline void CMissionEndMenu::Exec0Event() {
 	this->Exec0Default();
 }
@@ -253,10 +239,8 @@ void CMissionEndMenu::ConfirmPad() {
 
 // Address: 0x00074260
 // Status: matching
-// Closes the menu once (bit 31 of menuFlags is the closed mark): hands on the pad when
-// bit 0x4000000 of the flags is set, stores the cursor in the window that
-// made it (menuEntry) and calls its ForgetPart unless CloseFromOwner closed the
-// menu, then deletes itself and its children.
+// Closes the menu, once (menuFlags bit 31): hands on the pad with flag 0x4000000, leaves the cursor in the
+// window (menuEntry), and tells it to forget the menu unless the window itself closed it (bit 30).
 void CMissionEndMenu::CloseMenu() {
 	if (!(this->menuFlags & 0x80000000)) {
 		if (this->flags & 0x4000000) {
@@ -326,9 +310,8 @@ void CMissionEndMenu::CloseFromOwner() {
 
 // Address: 0x000743D0
 // Status: matching
-// Deletes the object with the id 0x1164 (the one 0x00074680 makes), closes the
-// menu if that did not happen yet and undoes the call of
-// SetMenuOpen the constructor makes.
+// Deletes the bars it made, closes the menu if it is still open and takes back the SetMenuOpen of the
+// constructor.
 CMissionEndMenu::~CMissionEndMenu() {
 	CActBase * act = g_lpActMan->GetAction(eACTID_SCREENBARS);
 	if (act != NULL) {
@@ -342,9 +325,8 @@ CMissionEndMenu::~CMissionEndMenu() {
 // Address: 0x00074460
 // Status: matching
 // Reads the pad in state 3. A and start close the menu, B and back only start the 420 frames again. With flag
-// 1 the d-pad and the left stick move the cursor; a held direction repeats after 15 frames, each time one
-// frame sooner down to 10. repeats 0, 1, 4 and 5 are d-pad up and down and stick up and down; a count of -1
-// is a stick at rest.
+// 1 the d-pad and the stick move the cursor; a held direction repeats after 15 frames, one sooner each time
+// down to 10.
 void CMissionEndMenu::PollPad() {
 	UINT pressed = g_inputs[this->controller].pressedButtonMask;
 	if (pressed & ePAD_A) {

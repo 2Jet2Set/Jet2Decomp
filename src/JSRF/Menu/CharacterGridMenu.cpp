@@ -1,23 +1,8 @@
 /* JSRF Decompilation: JSRF/Menu/CharacterGridMenu.cpp
-The CCharacterGrid menu and its sprite CGridSprite, 0x0006FA70-0x000720AF.
+CCharacterGrid, the character grid of the versus menu, and CGridSprite, its sprites.
 
-Order. The file is written from the top down: constructor, destructor,
-Exec0Default and what it calls, the cursor searches, then the small members
-and the sprite class. Only the small members and the sprite come out at their
-place. The constructor to SearchNextColumn wait for them, the searches from
-SearchCellRight on wait for SearchNextColumn, InitMenu for ClaimStartCell and
-Exec0Default for InitMenu. SearchCellDown, SearchNextRow, SearchCellRight and
-SearchNextColumn call each other in a ring; SearchCellUp is the last function of
-the file that leads into it, so the call that holds nobody back is the one
-from SearchCellDown.
-
-One compiler unit: the cursor searches keep ecx across GetCellRow and
-GetCellColumn because those are compiled ahead of them. The sprite constructor
-is inline: InitMenu calls its out-of-line copy for the variable sprite
-arguments and expands the call with constant arguments.
-
-The two tables of cursor move functions are another object's
-(data_0020CC6C.cpp).
+The players' cursors move by MoveCursor, which takes the next cell whoever holds it. Of the searches for a
+free cell only ClaimStartCell uses one.
 */
 
 #include "CCharacterGridSearch.hpp"
@@ -27,8 +12,6 @@ The two tables of cursor move functions are another object's
 #include "../Files/Language.hpp"
 #include "../Effect/LightStack.hpp"
 #include "../Input/PadHost.hpp"
-
-// Read the graphics interface's vtable again at every call.
 
 // Address: 0x00070E30
 // Status: matching
@@ -73,8 +56,7 @@ CCharacterGrid::CCharacterGrid(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 
 // Address: 0x00071360
 // Status: matching
-// CCharacterGrid::`scalar_deleting_destructor', generated here with
-// the vtable stored by the constructor 0x70E30.
+// CCharacterGrid::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00071040
 // Status: matching
@@ -216,11 +198,8 @@ void CCharacterGrid::Exec0Default() {
 
 // Address: 0x00071850
 // Status: matching
-// The sprite constructor 0x000709A0 is inline: VC7 expands the second,
-// constant-argument new CGridSprite inline
-// and calls the out-of-line copy for the first. rank is set just before its
-// loop (set at the top it takes the zero register early) and the sprite loop
-// counts with a UINT (jb).
+// Gives each player who has a pad a start cell, then makes the pictures of the unlocked characters, the
+// cursors, the labels and the quads.
 void CCharacterGrid::InitMenu() {
 	this->versusPlayerCount = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
 	for (int i = 0; i < 4; i++) {
@@ -325,11 +304,9 @@ void CCharacterGrid::DrawListDefault(unsigned) {
 
 // Address: 0x00071380
 // Status: matching
-// The original does not reload
-// ecx = this between GetCellColumn and SearchNextColumn because VC7 already
-// compiled GetCellColumn and knows it leaves ecx alone. Source shape: the
-// flag test guards the stores (one return of to), and the sign test of
-// flags is a bit test (test/js, where (int)flags >= 0 gives jl).
+// Moves the player to the next free cell to the right, or in the next column when the row has none, and
+// returns it. Without a free one it returns the cell itself, or -1 when another player holds that. Flag
+// 0x40000000 only looks, 0x80000000 keeps to the row.
 int CCharacterGrid::SearchCellRight(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[0];
 	do {
@@ -362,7 +339,7 @@ int CCharacterGrid::SearchCellRight(int player, int cell, UINT flags) {
 
 // Address: 0x00071490
 // Status: matching
-// Searches direction 1; see SearchCellRight for the source shape and callee register use.
+// To the left; see SearchCellRight.
 int CCharacterGrid::SearchCellLeft(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[1];
 	do {
@@ -395,8 +372,7 @@ int CCharacterGrid::SearchCellLeft(int player, int cell, UINT flags) {
 
 // Address: 0x00071140
 // Status: matching
-// Searches direction 3; the same-unit callee register use matters as in
-// SearchCellRight (here the callee is GetCellRow).
+// Down; see SearchCellRight.
 int CCharacterGrid::SearchCellDown(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[3];
 	do {
@@ -429,12 +405,8 @@ int CCharacterGrid::SearchCellDown(int player, int cell, UINT flags) {
 
 // Address: 0x00071250
 // Status: matching
-// The next group's cell is found by the search SearchCellDown or, past the
-// count unlockedCount, taken as the neighbour; the neighbour branch tests the
-// cell's selectedBy and assigns the same cell either way (the two arms were
-// probably different once). VC7 merges the arms only after laying out the
-// test, so the original keeps a dead lea of the cell index (any field whose
-// offset is not a multiple of 8 gives the same bytes).
+// A free cell in the next column (or the one before), -1 when there is none. With as many players as
+// characters it is the cell below the first of the column, whoever holds it: both arms are the same.
 int CCharacterGrid::SearchNextColumn(int player, int group, BOOL forward) {
 	int step = (forward != 0) * 2 - 1;
 	int g = group + step;
@@ -478,7 +450,7 @@ int CCharacterGrid::SearchNextColumn(int player, int group, BOOL forward) {
 
 // Address: 0x000715A0
 // Status: matching
-// Like SearchNextColumn, by row (see there for the identical arms).
+// A free cell in the next row (or the one before); see SearchNextColumn.
 int CCharacterGrid::SearchNextRow(int player, int group, BOOL forward) {
 	int step = (forward != 0) * 2 - 1;
 	int g = group + step;
@@ -548,7 +520,7 @@ int CCharacterGrid::ClaimStartCell(int rank, int slot) {
 
 // Address: 0x00071740
 // Status: matching
-// Searches direction 2; see SearchCellRight (here the callee is GetCellRow).
+// Up; see SearchCellRight.
 int CCharacterGrid::SearchCellUp(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[2];
 	do {
@@ -595,14 +567,8 @@ void CCharacterGrid::ReleaseQuads() {
 
 // Address: 0x0006FAC0
 // Status: matching
-// Merges the four pads into one menu button mask. Pad bits 0 and 2 give 0x5,
-// bits 1 and 3 give 0xA; the d-pad 0x1000-0x8000 give 0x10-0x80 and,
-// with the auto-repeat counter g_menuRepeatFrames (15 frames after a press, then
-// 10), repeat while held. The counter lives in a local and is written back
-// once. Each of the two merged masks is tested as two single-bit tests: with
-// one mask test the loop body is small enough for VC7 to unroll the loop
-// completely, where the original is unrolled by four and keeps the loop test
-// (any real extra branch in the body gives that shape).
+// Merges the four pads into one mask of eMENUBUTTON. A held direction repeats after 15 frames, then every 10.
+// With one test for START and A together the loop is laid out differently.
 UINT CCharacterGrid::ReadMenuButtons() {
 	UINT buttons = 0;
 	UINT repeat = g_menuRepeatFrames;
@@ -695,11 +661,7 @@ BOOL CCharacterGrid::FindUnreadyPlayer(UINT * out) {
 
 // Address: 0x0006FE40
 // Status: matching
-// Draws the frame quad of the menu and the labels of the table g_padPromptLabels
-// that belong to the current language and owner, one line (24 pixels) below
-// the other. The language is compared unsigned (VC7 treats the enum as
-// signed, hence the cast), which also gives the original's jump layout for
-// the switch.
+// Draws the frame and, in the current language, the request to connect the pad of padWaitPlayer.
 void CCharacterGrid::DrawPadPrompt(float depth) {
 	// Address: 0x0020CC90
 	// Symbol: ?g_padPromptLabels@?1??DrawPadPrompt@CCharacterGrid@@QAEXM@Z@4PAUMenuLabel@@A
@@ -870,8 +832,7 @@ void CCharacterGrid::AdvancePulse() {
 
 // Address: 0x00070420
 // Status: matching
-// Cells 0-2 and 8 are always available, the others when their character is
-// unlocked.
+// The characters 0, 1, 2 and 8 are always available, the others once they are unlocked.
 void CCharacterGrid::UpdateCellUnlocks() {
 	for (int i = 0; i < 24; i++) {
 		MenuCell * cell = &this->cells[i];
@@ -925,12 +886,9 @@ int CCharacterGrid::MoveCursor(int player, int cell, int direction) {
 
 // Address: 0x00070570
 // Status: matching
-// Moves the cursor of a player from a cell to its neighbour on the right
-// unless the player holds that already or the flags forbid it (the cell of
-// another player is taken over), and returns the neighbour either way (the caller keeps it as the current cell). The four
-// functions differ in the direction only; MoveCursor calls them through
-// the table at 0x0020CC7C. The return value is what makes VC7 keep the
-// neighbour in a register and the player in another one.
+// Moves the player from a cell to its neighbour on the right, also when another player holds that (flag
+// 0x40000000: only looks), and returns the neighbour. The other three differ in the direction; MoveCursor
+// calls them through a table.
 int CCharacterGrid::MoveCursorRight(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[0];
 	if (this->cells[to].selectedBy != player && (flags & 0x40000000) == 0) {
@@ -1053,9 +1011,7 @@ BOOL CCharacterGrid::IsCellUnavailable(int cell) {
 
 // Address: 0x000708C0
 // Status: matching
-// Whether as many players hold a selection as there are active players.
-// result is declared first: declared later or returned as a plain comparison,
-// VC7 produces sete or a different register assignment.
+// Whether as many players have made their choice as take part.
 BOOL CCharacterGrid::IsEveryPlayerReady() {
 	BOOL result = FALSE;
 	int active = 0;
@@ -1191,8 +1147,7 @@ inline CGridSprite::CGridSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActF
 
 // Address: 0x00071340
 // Status: matching
-// CGridSprite::`scalar_deleting_destructor', generated here with the vtable
-// that the constructor in CharacterGridMenu stores and the destructor at 0x70BD0.
+// CGridSprite::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00070BD0
 // Status: matching

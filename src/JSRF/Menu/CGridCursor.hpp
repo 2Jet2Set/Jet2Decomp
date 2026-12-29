@@ -1,6 +1,7 @@
-/* The cursor of the CCharacterGrid menu (vtable 0x001D7B60, action ids 0x128B-0x12AB, 0x98 bytes,
-GridCursor): one per player, it reads the pad of its player, moves over the 24 cells through the menu and
-draws a marker over the cell. */
+/* JSRF Decompilation: JSRF/Menu/CGridCursor.hpp
+CGridCursor, the cursor of one player in the character grid: it reads the player's pad, moves over the cells
+through the menu and draws a marker over the cell.
+*/
 #ifndef CGRIDCURSOR_HPP
 #define CGRIDCURSOR_HPP
 

@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/ProgressFileLoaders.cpp
-Object 0x00033800-0x00033B3F: the file types 27 and 28 of FileManager
-(empty types: one init for both, a check and a get each) and eFILETYPE_PROGRESS
-(23): the Progress file A:\Media\Progress\Progress.dat, whose first three sections
-become models and whose fourth, a motion, is copied. Functions are in original
-address order, and the callee BuildProgressModels comes before its caller readProgress.
-
+The Progress file of FileManager (A:\Media\Progress\Progress.dat: three models and a motion), and the file
+types 27 and 28, which are empty.
 */
 
 #include <string.h>
@@ -98,13 +94,8 @@ void FileManager::freeProgress(UINT id) {
 
 // Address: 0x00033920
 // Status: matching
-// Builds the objects of Progress.dat: the sections 0 to 2 each make a CModel (flag
-// 0x40 set, drawn through the model interface), the section 3 is copied and its
-// offsets relocated; an empty section leaves a null.
-// The entry of each pass is taken from `next` at the top of the body (entry = next;
-// next = ...): VC7 then enters the loop by a jump over that copy, as the original does.
-// Advancing entry in the for increment or at the bottom reloads it there instead and
-// swaps the registers of i and this.
+// Builds the objects of Progress.dat: a model from each of the sections 0 to 2, and a copy of the section 3
+// with its offsets relocated. An empty section leaves NULL.
 void FileManager::BuildProgressModels(FileSection * file) {
 	FileSectionEntry * next = &file->first;
 	for (UINT i = 0; i < file->count; i++) {

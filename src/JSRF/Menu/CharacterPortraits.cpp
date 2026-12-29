@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CharacterPortraits.cpp
-Object 0x00115770: the action CCharacterPortraits, the page of the pause screen with the portraits
-of the characters.
+CCharacterPortraits, the page of the pause screen with the portraits of the characters.
 */
 
 #include "CharacterPortraits.hpp"
@@ -107,14 +106,13 @@ void CCharacterPortraits::Exec0CoveredPause() {
 	}
 }
 
-// A colour channel faded from one value to another as t goes from 0 to 1. The cast on the product keeps
-// the negative step and the fadd, where VC7 would turn a plain sum round into fsubr of a positive step.
+// A colour channel faded from one value to another as t goes from 0 to 1. The cast stays on the product:
+// around the whole sum it gives other code.
 #define fadeChannel(t, from, to) rint((float)((t) * ((to) - (from))) + (from))
 
 // Address: 0x00115A40
 // Status: matching
-// Draws the menu portraits and their character labels. The width of the label is measured with the id
-// written inline.
+// Draws the portraits and the names below them.
 void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 	CPauseScreen * menu = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	switch (pass) {

@@ -1,13 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/PauseMap.cpp
-Object 0x00113C40-0x00114FCF: the action CPauseMap (vtable 0x001D2B28, 16 slots), the map of
-the pause screen.
-
-Idioms used here.
-  - Scale(this->scale, this->scale, this->scale) with three loads, not a local float: the local
-    gets a stack home that the original does not have.
-  - A vector or array that is written field by field and then passed by address must be declared
-    at function scope (not in the loop) for the loads of pointers in front of it to be repeated.
-  - A vector of three components whose y is never read still has all three slots (DrawPath).
+CPauseMap, the map of the pause screen: its set-up and its markers. What is drawn of the mission is in
+PauseMapItems.cpp.
 */
 
 #include "PauseMap.hpp"
@@ -15,11 +8,9 @@ Idioms used here.
 
 // Address: 0x00114250
 // Status: matching
-// Looks up the 0x1167 object (the map deletes itself without it), then takes the camera of the
-// stage from the tables, loads the map file of the stage and its markers, starts the effect
-// CCaption that belongs to it and scales the markers by how high the camera of the stage
-// sits relative to the first stage. A mission with a pin of kind 4 has a path of points
-// (the number of points by stage, the points in a map file).
+// Loads the map of the stage and its markers, which are scaled by how high the camera of the stage sits
+// compared with the first stage's. A mission with a pin of kind 4 has a path. Without the pause screen the
+// map deletes itself.
 CPauseMap::CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CDrawBase(lpParent, ActID, ActFlag) {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
@@ -94,8 +85,6 @@ CPauseMap::CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	}
 }
 
-// 0x001145D0 is the scalar deleting destructor (slot 0), generated with the destructor.
-
 // Address: 0x00113C40
 // Status: matching
 // Deletes the effect of the map with it.
@@ -121,11 +110,8 @@ void CPauseMap::Exec0Default() {
 
 // Address: 0x00113D00
 // Status: matching
-// The mark loop is a plain for loop that writes the 3-bit mask out (a mask variable or a
-// stepped bit offset swaps the operands of the and), and the test after it rereads GMarkCnt
-// (with the local total VC7 knows the loop exit and skips the test).
-// Draws the marker (sprite 0) of every tag that still has an unpainted mark; the original
-// tests the exclusion flag of the tag, which the map of a running mission does not.
+// Draws the marker of every tag that still has an unpainted mark. Unlike the map of a running mission it
+// leaves out the tags that do not count (excludeFromTagProgress).
 void CPauseMap::DrawTagMarkers() {
 	D3DVECTOR v;
 	CSysTagManagerChild * tag = g_lpTagManager.getTagList();
@@ -136,7 +122,7 @@ void CPauseMap::DrawTagMarkers() {
 			for (painted = 0; painted < total; painted++) {
 				if ((tag->frontTagState & (7 << (painted * 3))) == (7 << (painted * 3))) break;
 			}
-			if (painted < tag->GMarkCnt) {
+			if (painted < tag->GMarkCnt) {   // not total: the test would be left out
 				PushMatrix();
 				v.x = tag->data->position.x * 0.01f;
 				v.y = tag->data->position.y * 0.01f;
@@ -167,8 +153,7 @@ void CPauseMap::DrawTalkMarkers() {
 	}
 }
 
-// The heading from one point to another, in 16-bit angles; folded into the
-// identical CMissionMap::HeadingBetween (0x00111BD0).
+// The heading from one point to another, in 16-bit angles.
 int CPauseMap::HeadingBetween(float * from, float * to) {
 	float d[3];
 	d[0] = to[0] - from[0];
@@ -211,7 +196,6 @@ void CPauseMap::DrawBallMarker() {
 	}
 }
 
-// The events run the default state (a body the linker folded into 0x000AECC0).
 inline void CPauseMap::Exec0Event() {
 	Exec0Default();
 }
@@ -254,9 +238,7 @@ void CPauseMap::StepPath() {
 
 // Address: 0x001140D0
 // Status: matching
-// Draws the points of the path up to the marker (sprite 8) and the marker (sprite 4), turned to
-// the next point. The vector from the marker to the next point has all three components in the
-// original (its y is never read; the stack slot is still there).
+// Draws the points of the path up to the marker, and the marker turned to the next point.
 void CPauseMap::DrawPath() {
 	if (this->hasPath != 0 && this->path != NULL) {
 		PushMatrix();
@@ -294,7 +276,7 @@ void CPauseMap::DrawPath() {
 	}
 }
 
-// The frozen camera draws nothing (a body the linker folded into 0x00011C80).
+// The frozen camera draws nothing.
 inline void CPauseMap::DrawListFreezeCam(unsigned) {
 }
 

@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/CFlagList.hpp
-Classes of the object at 0x0003B940 : CFlagList, the action (id 0x19B5) that shows the flags of a
-flag-collecting mission, and the global functions that reach it by its id.
+CFlagList, the action (id 0x19B5) with the flags of a flag-collecting mission, and the functions that reach
+it.
 */
 
 #ifndef CFLAGLIST_HPP

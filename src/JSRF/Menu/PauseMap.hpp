@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/PauseMap.hpp
-Declarations for the object at 0x00113C40 (see PauseMap.cpp): the action CPauseMap
-(vtable 0x001D2B28, 16 slots, 0x194 bytes), the map of the pause screen of a mission. It is
-created by the 0x1167 object (CPauseScreen, PauseScreen) and deletes itself when that
-object is gone. It draws the map file of the stage with the tag, soul and character markers,
-the pins of the mission and the path; the right stick tilts the map.
-The class shares its drawing with CMissionMap (MissionMap), the map of a running mission.
+What PauseMap.cpp needs; the class is in CPauseMap.hpp. The map of a running mission is CMissionMap.
 */
 
 #ifndef PAUSEMAP_HPP

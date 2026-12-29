@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CItemPicture.hpp
-Declarations for the object at 0x00109900 (see CItemPicture.cpp): the action CItemPicture (vtable 0x001D2060, 16 slots), the pictures that
-the window of the mission manager shows for the current entry (twelve models of the game
-files, type 10), faded in, pulsed and faded out by a state machine.
+CItemPicture, the picture of the item that the player of a window holds (one of eleven, on a background),
+faded in, pulsed and faded out.
 */
 
 #ifndef CITEMPICTURE_HPP

@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/EffectTables.cpp
-The effect files of FileManager, first part: the directories, init, check and get (0x36760-0x3687F), with
-the effect paths, the tables of effect records by id and the effect records themselves. The image has the
-effect paths right behind MapStageLoaders's stage paths and ahead of the directory names, where an object's
-own data comes out; EffectModels and EffectAndStageObjFiles follow.
+The effect files of FileManager: the directories, init, check and get, with the paths of the files, the tables
+of the records by id and the records themselves.
 */
 #include <string.h>
 #include "MapStageLoaders.hpp"
@@ -10,10 +8,8 @@ own data comes out; EffectModels and EffectAndStageObjFiles follow.
 
 // Address: 0x00036760
 // Status: matching
-// Sets up effect directories and clears the shared ownership tables. The
-// 25-entry table is cleared by a counted loop (memset gives the wrong
-// register order for rep stosd). Of the shared records, indexed by record
-// id (to 0x87), only the first 25 are cleared, one per effect file.
+// Makes the directories of the effect files on the Z: drive and clears the tables. Of the shared records only
+// the first 25 are cleared, one for each effect file, though they are indexed by record id (to 0x87).
 void FileManager::SetupEffectDirectories() {
 	this->effectFileBuf = 0;
 	for (int i = 0; i < 25; i++) this->effectQueued[i] = 0;

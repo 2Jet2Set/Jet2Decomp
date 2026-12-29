@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/ScreenBars.cpp
-Object 0x000F74E0-0x000F7AED: the action CScreenBars (vtable 0x001CF338,
-16 slots, 0x130 bytes; the exception handler 0x00189488 serves its
-constructor and destructor), the bars that slide in from the top and the bottom
-of the screen (a cut-scene border) and the functions that set it by its action
-id 0x1164.
+CScreenBars, the bars that slide in from the top and the bottom of the screen, and the functions that move
+them.
 */
 
 #include "ScreenBars.hpp"
@@ -40,9 +37,6 @@ CScreenBars::CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 		}
 	}
 }
-
-// 0x000F7AD0 is the scalar deleting destructor (slot 0), a COMDAT that follows
-// the object's code.
 
 // Address: 0x000F74E0
 // Status: matching
@@ -151,10 +145,8 @@ void CScreenBars::DrawListDefault(unsigned phase) {
 
 // Address: 0x000F77F0
 // Status: matching
-// Every case writes its four inner vertices in full: VC7 counts the uses of 640.0f before it merges the copies, so
-// 640.0f takes edx and the place esi.
-// Places the outer vertices and the inner ones for the place target
-// (0: off the screen, 1: bars of 100 pixels, 2: the screen is covered; see Exec0Default).
+// Places the vertices of the bars for the target: 0 off the screen, 1 bars of 100 pixels, 2 the screen
+// covered. Each case writes its four inner vertices in full; shared, they compile differently.
 void CScreenBars::SetBarVertices() {
 	int place = this->target;
 	this->top[0].x = 0.0f;
@@ -235,9 +227,7 @@ void __cdecl SetBarsAlpha(float alpha) {
 
 // Address: 0x000F7920
 // Status: matching
-// Slides the bars off the screen in frames and has the action deleted
-// behind them. The original looks the action up again for each of the three
-// stores.
+// Slides the bars off the screen in frames and has the action deleted behind them.
 void __cdecl CloseBars(float frames) {
 	if (BARS() != NULL) {
 		CScreenBars * bars = BARS();

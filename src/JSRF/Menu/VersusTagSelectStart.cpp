@@ -1,17 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/VersusTagSelectStart.cpp
-Object 0x001346F0-0x0013512F: the start of the action CVersusTagSelect (vtable 0x001DE828, action 0x1DE7:
-the choice of the tags of the four players of a versus game): its constructor, destructor, scalar
-deleting destructor, DrawListDefault and Exec0Default with their helpers. The class spans three
-objects (this one, CVersusTagCamera and VersusTagDraw).
-
-The data are the request to reconnect the controller by language and port (0x0022C66C-0x0022C6E3),
-which the graffiti menu reads (0x00134490). They are this object's: their strings lie in the image
-ahead of the vtable and behind the last constants of the graffiti menu, where only this object's data
-can lie: the French text, then the Japanese ones last first (the English ones are another object's,
-pooled). Their .data follows the menu's in definition order, where static tables of the reading
-function would come out last named first.
-
-0x00134D70 is a function of its own, not part of Exec0Default (which tail-calls it).
+CVersusTagSelect: its constructor, the pads, the drawing of the page, and the request to connect a pad in each
+language.
 */
 
 #include "VersusTagSelectStart.hpp"
@@ -160,10 +149,8 @@ void CVersusTagSelect::StartSelection() {
 
 // Address: 0x00134B30
 // Status: matching
-// Slot 3. Draws on the screen of the versus menu (the pass 9 once the menu is in state 3): the
-// pages of the four players that are in the game while they pick (states 5, 7 to 9), and in state
-// 9 the request to reconnect the pad of the first player whose pad is missing (the text comes in
-// Japanese, English and French; there is none in the other languages).
+// Draws, in pass 9 once the menu shows this page, the rows of the players in the game while they pick, or in
+// state 9 the request to reconnect the first missing pad (there is no text for it in German and Spanish).
 void CVersusTagSelect::DrawListDefault(unsigned phase) {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() != 3 || phase != 9) {

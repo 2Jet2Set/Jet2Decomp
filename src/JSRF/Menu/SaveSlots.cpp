@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/SaveSlots.cpp
-Object 0x0011DA60-0x0011E0FD: the save menu page CSaveSlots (vtable 0x001D8CD0), in original
-address order: the constructor (exception handler 0x0018A0D8), the destructor (a store of the
-vtable and a jump to the base destructor), Exec0Default (slot 1), DrawListDefault (slot 3) and the
-scalar deleting destructor (slot 0).
+CSaveSlots, the page of the save menu with the three slots.
 */
 
 #include "SaveSlots.hpp"
@@ -10,8 +7,6 @@ scalar deleting destructor (slot 0).
 #include "../Files/Language.hpp"
 #include "../Effect/LightStack.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
-
-// The graphics interface's vtable is read again at every call.
 
 // Address: 0x0011DA60
 // Status: matching
@@ -68,14 +63,14 @@ CSaveSlots::CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 
 // Address: 0x0011DC20
 // Status: matching
-// Not declared in the original: the implicit destructor (the vtable store and the base destructor).
+// Not declared in the original: the implicit destructor.
 CSaveSlots::~CSaveSlots() {
 }
 
 // Address: 0x0011DC30
 // Status: matching
-// Follows the slot under the cursor of the save menu: plays a sound when it changes, and steps the
-// frames of the two animations (+0x6C and +0x84).
+// Follows the slot under the cursor of the save menu, with a sound when it changes, and steps the two
+// animations.
 void CSaveSlots::Exec0Default() {
 	CSaveMenu * menu = (CSaveMenu *)g_lpActMan->GetAction(eACTID_SAVEMENU);
 	switch (this->state) {
@@ -112,11 +107,8 @@ void CSaveSlots::Exec0Default() {
 
 // Address: 0x0011DD10
 // Status: matching
-// The slot draw is written in each arm of the cursor test; in one place ahead of the test the loop index takes ebp and this
-// goes elsewhere.
-// Draws the pictures of the three slots (the one under the cursor lit, the others dimmed, an
-// unused one dimmer still) and beside each a used slot's chapter and play time (hours, capped at 99,
-// and minutes), or the first message of the screen for an empty one.
+// Draws the pictures of the three slots, the one under the cursor lit, an unused one dimmer than the others,
+// and beside each its chapter and play time (at most 99 hours), or that it is empty.
 void CSaveSlots::DrawListDefault(unsigned phase) {
 	CSaveMenu * menu = (CSaveMenu *)g_lpActMan->GetAction(eACTID_SAVEMENU);
 	if (menu == NULL) {
@@ -152,6 +144,7 @@ void CSaveSlots::DrawListDefault(unsigned phase) {
 			PopMatrix();
 		}
 		for (int i = 0; i < 3; i++) {
+			// drawn in each arm: in one place ahead of the test it compiles differently
 			if (this->slots[i]) {
 				if (this->selected == i) {
 					this->slots[i]->Draw(0, 0);

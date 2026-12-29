@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CStageGoalsPage.cpp
-Object 0x00114FD0-0x0011576D: the action CStageGoalsPage (vtable 0x001D2B68, 16 slots), the page of
-the pause menu with the goals of a stage.
+CStageGoalsPage, the goals of a stage in the pause screen.
 */
 
 #include <string.h>
@@ -55,8 +54,6 @@ CStageGoalsPage::CStageGoalsPage(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	new CCaption(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, this->stage + 0xF, NULL, 0x80000000, -1);
 }
 
-// 0x00115750 is the scalar deleting destructor (slot 0), generated with the destructor.
-
 // Address: 0x00114FD0
 // Status: matching
 CStageGoalsPage::~CStageGoalsPage() {
@@ -72,17 +69,11 @@ void CStageGoalsPage::Exec0CoveredPause() {
 	}
 }
 
-// 0x00115750 is the scalar deleting destructor (slot 0), generated with the destructor.
-
 // Address: 0x00115030
 // Status: matching
-// The grey test of a line is a flag set in a switch on the line number: each case's
-// `if (flags & mask)` becomes a test of the flags in memory with one shared je (a mask
-// variable or a bool expression tests once). The y of the text is a float local, which
-// puts its fadd after the constant pushes.
-// Draws the page (phases 0 and 8): its sprites, the main goal of the stage and, when the top bit of
-// the flags is clear, its five other goals. Each goal is drawn on a sprite; when its text is
-// empty, or the flags grey it, the sprite is tinted. Phase 7 sets the draw order key.
+// Draws the sprites of the page, the main goal of the stage and, when the top bit of the flags is set, its
+// five other goals. The bits below it mark the goals that are done, which are grey and stamped; one without a
+// text is grey too.
 void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 	g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	switch (phase) {

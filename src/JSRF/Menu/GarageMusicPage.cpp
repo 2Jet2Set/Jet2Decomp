@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/GarageMusicPage.cpp
-Object 0x0011F3C0-0x0011FA47: the music page CGarageMusicPage (vtable 0x001D8F88) of the full garage
-menu in original address order: the constructor (it stores the vtable at 0x0011F3F4; the exception
-handler 0x0018A158 serves it), the destructor (a store of the vtable and a jump to the base
-destructor), Exec0Default (slot 1; a four-way jump table at 0x0011F6D8 follows it), the copy of a
-title StripLineBreaks, the song change StartSongChange, the getter IsMovable, the scalar deleting
-destructor (slot 0) and DrawListDefault (slot 3).
+CGarageMusicPage, the page of the full garage menu with the music.
 */
 
 #include "GarageMusicPage.hpp"
@@ -12,8 +7,6 @@ destructor (slot 0) and DrawListDefault (slot 3).
 #include "../Files/Files.hpp"
 #include "../Effect/LightStack.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
-
-// The graphics interface's vtable is read again at every call.
 
 // Address: 0x0011F3C0
 // Status: matching
@@ -73,7 +66,7 @@ void CGarageMusicPage::DrawListDefault(unsigned phase) {
 		LightSettings light = *g_lightStack.currentPart;
 		char credit[64];
 		char title[64];
-		char number[128];   // sized to the original frame: a smaller buffer is laid out below the light, the original has it above
+		char number[128];
 		light.fogEnable = FALSE;
 		light.lightColour = 0xFFFFFF;
 		light.ambient = 0x644600;
@@ -116,17 +109,14 @@ void CGarageMusicPage::DrawListDefault(unsigned phase) {
 
 // Address: 0x0011F530
 // Status: matching
-// Not declared in the original: the implicit destructor (the vtable store and the base destructor).
+// Not declared in the original: the implicit destructor.
 CGarageMusicPage::~CGarageMusicPage() {
 }
 
 // Address: 0x0011F540
 // Status: matching
-// State 0 starts (the song under the cursor is read), state 1 follows the cursor (a sound when it
-// moves) and loops the idle animation; a change of song (StartSongChange) sets state 2, which runs
-// the idle animation to its end and starts the one of the change (state 3); that runs
-// to its end, makes the song under the cursor the one that plays (setMusic) and returns to state 1.
-// The animation of backgroundAnim runs in every state.
+// Follows the song under the cursor. When it changes, the idle animation runs to its end (state 2), then that
+// of the change (state 3), and the new song plays.
 void CGarageMusicPage::Exec0Default() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (this->state) {
@@ -178,9 +168,8 @@ void CGarageMusicPage::Exec0Default() {
 
 // Address: 0x0011F6F0
 // Status: matching
-// Copies the title without its "$n" line breaks (this is not used). The source pointer advances
-// only on a copied character, so after a "$n" the loop reads the same character again at the next
-// index: a defect of the original, kept.
+// Copies a title without its "$n" line breaks; not used. A defect: each break leaves the test for the end two
+// characters behind, so the copy runs past the end of the title.
 void CGarageMusicPage::StripLineBreaks(char * source, char * dest) {
 	int out = 0;
 	int in = 0;

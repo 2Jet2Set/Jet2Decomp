@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/CCacheBuilder.cpp
-Object 0x00024C90-0x000252DF: CCacheBuilder with the global
-functions that start, activate and deactivate it. The next object, from 0x000252E0, is the
-core of FileManager (FileTypeReaders): CCacheBuilder calls its FileFree, FileQueue,
-FileCheck, FileGet, FileExists and freeCurrentFile, and with those defined in this
-object VC7 compiles the callers after them (see FileTypeReaders).
+CCacheBuilder, the action that fills the Z: drive with the files of the cache tables, and the functions that
+start and control it.
 */
 
 #include <string.h>
@@ -33,14 +30,6 @@ CCacheBuilder::CCacheBuilder(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 
 // Address: 0x00025040
 // Status: matching
-// checkCacheCheckpoint is called as a member (the original loads ecx with this before the call).
-// The shapes that give the original's registers and layout: both searches are for loops (the
-// do/while forms pool 9 and 1 in registers); the table search tests the bit of
-// this->pathIndex, not of the loop index (its load is hoisted, the count reloaded in the
-// loop); case 1 tests active == 1 around the search; case 2 is an if/else whose else returns
-// (VC7 moves that block behind case 3); the failures of cases 3, 4 and 7 each store
-// eCACHESTATE_PICKTABLE and return (a shared reset label after the switch keeps 0 out of edi in
-// cases 3 to 7).
 void CCacheBuilder::Exec0Default() {
 	switch (this->state) {
 	case eCACHESTATE_PICKTABLE:
@@ -76,9 +65,7 @@ void CCacheBuilder::Exec0Default() {
 		}
 	case 1: {
 		if (this->active == 1) {
-			// Defect of the original: the test does not use the index that the loop
-			// counts up, only the bit of the first one, so the loop either stops at
-			// once or runs to the end of the table.
+			// a defect: only the bit of the first path is tested, so the loop stops at once or runs to the end
 			UINT index;
 			for (index = this->pathIndex; index < this->pathCnt; index++) {
 				UINT word = this->pathIndex / 32;
@@ -190,19 +177,15 @@ void CCacheBuilder::SetDoneBit(UINT pathIndex, int value) {
 
 // Address: 0x00024DB0
 // Status: matching
-// The row (currentTable * 8) is written out at both uses as in 0x24D60; a row
-// local swaps the operands of the first index lea and keeps a lea for the loop
-// pointer (docs/smilebit.md).
-// Whether every path of the table has its done bit. Defect of the original: the
-// check of the words in front of the last one counts its index up from
-// last - 1 and only stops at the first word that is not all ones, so it reads
-// past the row when all of them are.
+// Whether every path of the table has its done bit.
 BOOL CCacheBuilder::IsTableDone() {
 	UINT last = (this->pathCnt - 1) / 32;
 	int bit = this->pathCnt - last * 32 - 1;
 	if ((((1 << bit) * 2 - 2) | 1) != this->done[this->currentTable * 8 + last]) {
 		return FALSE;
 	}
+	// a defect: n was to count down; it runs up into the last word, so a table of more than 32 paths is never
+	// done here (state 1 finds its end)
 	int n = last - 1;
 	if (n >= 0) {
 		DWORD * word = &this->done[this->currentTable * 8 + n];

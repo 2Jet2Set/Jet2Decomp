@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CSystemPage.cpp
-Object 0x0011FA50-0x0012016F: the menu page CSystemPage (vtable 0x001D9090): the constructor, then the destructor (a store of the vtable and a jump to the
-base destructor), Exec0Default (slot 1), DrawSpriteLit, the scalar deleting destructor (slot 0) and
-DrawListDefault (slot 3).
-
+CSystemPage, the page of the full garage menu for saving the game and changing the settings.
 */
 
 #include "CSystemPage.hpp"
@@ -143,7 +140,7 @@ void CSystemPage::DrawListDefault(unsigned phase) {
 
 // Address: 0x0011FC00
 // Status: matching
-// Not declared in the original: the implicit destructor (the vtable store and the base destructor).
+// Not declared in the original: the implicit destructor.
 CSystemPage::~CSystemPage() {
 }
 
@@ -195,9 +192,7 @@ void CSystemPage::Exec0Default() {
 
 // Address: 0x0011FD60
 // Status: matching
-// The channels are an int array: the stack frame is 0x14 bytes and the sprite's address is not folded, as in the
-// original.
-// Draws sprite index lit up: red moves toward 0 and green and blue toward 255 by amount, then restores the tint.
+// Draws a sprite lit up: red goes to 0, green and blue to 255 by amount; then restores its colour.
 void CSystemPage::DrawSpriteLit(int index, float amount) {
 	if (this->sprites[index] != NULL) {
 		UINT colour;

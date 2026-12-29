@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/StageBin.cpp
-StageBin, CStageRegions, CTalkRegistry, 0x0006A1B0-0x0006C6E0.
+StageBin, the loaded .bin of a stage, and CStageRegions, its regions.
 */
 
 #include <string.h>
@@ -88,10 +88,8 @@ void StageBin::KeepBackdropMotions(FileSection * file) {
 
 // Address: 0x0006A3C0
 // Status: matching
-// Chunks 21 and 20 name the argument of ParseTexture in a local (data); written
-// inline, VC7 computes it in ecx/edx instead of eax.
-// Loads the stage's extra models: chunks 0-19 in pairs (textures, then the
-// models drawn with them), chunks 20-22 textures for g_textureSlots.
+// Loads the stage's extra models: the sections 0 to 19 in pairs (the part textures, then the models drawn
+// with them), the sections 20 to 22 textures for g_textureSlots.
 void StageBin::LoadExtraModels(FileSection * file) {
 	FileSectionEntry * entry = &file->first;
 	UINT k;
@@ -416,8 +414,7 @@ CStageRegions g_stageRegions;
 
 // Address: 0x0006BB80
 // Status: matching
-// CStageRegions::`scalar_deleting_destructor', generated here with the
-// empty destructor inlined.
+// CStageRegions::`scalar_deleting_destructor', with the empty destructor inlined.
 // Layout: stand-in (the empty destructor defined inline outside the class at this point, for where the scalar deleting destructor is emitted)
 inline CStageRegions::~CStageRegions() {
 }
@@ -730,12 +727,8 @@ StageBin::~StageBin() {
 
 // Address: 0x0006B390
 // Status: matching
-// The test of mode is kept with the same Create call in both arms: VC7 merges
-// identical arms and drops the test otherwise. The record fields are read in
-// the order model, modelSize, textureCount, mode, which gives the original's
-// registers and stack slots.
-// Loads model set modelSet from its records: each creates (or adds a
-// reference to) a model; the set keeps the list of its models.
+// Loads a model set from its records: each creates a model or adds a user to it, and the set keeps the list
+// of its models.
 void StageBin::LoadModelSet(UINT modelSet, StageModelRecord * record) {
 	UINT * ids = (UINT *)operator new(this->modelCnt * sizeof(UINT));
 	UINT count = 0;
@@ -763,7 +756,7 @@ void StageBin::LoadModelSet(UINT modelSet, StageModelRecord * record) {
 				if (kind == 3 || kind == 4) {
 					this->models[model].model->flags &= ~0x20;
 					this->models[model].model->flags |= 0x20;
-				}
+				}   // both arms are the same
 				if (mode != 0) {
 					this->models[model].model->Create(g_pMGameGLInterface, g_drawFactory, node);
 				} else {

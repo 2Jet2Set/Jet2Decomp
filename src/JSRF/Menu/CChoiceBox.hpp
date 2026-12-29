@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CChoiceBox.hpp
-Declarations for the object at 0x000F98B0 (see CChoiceBox.cpp): the action
-CChoiceBox (vtable 0x001D08A0, 0xD8 bytes), a box with two choices (yes/no)
-that the message box CTextBox and the menus create. It answers through two
+CChoiceBox, a box with two choices that the message box CTextBox and the menus make. It answers through two
 integers of its creator.
 */
 

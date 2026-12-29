@@ -1,5 +1,7 @@
-/* A page of the full garage menu CRoboyMenuFull (vtable 0x001D8C90, 0xB0 bytes, TutorialPage): one tutorial
-entry out of 13, with two sprites picked by the entry, a name and a description. */
+/* JSRF Decompilation: JSRF/Menu/CTutorialPage.hpp
+CTutorialPage, the page of the full garage menu with one of 13 tutorial entries: two sprites, a name and a
+description.
+*/
 #ifndef CTUTORIALPAGE_HPP
 #define CTUTORIALPAGE_HPP
 

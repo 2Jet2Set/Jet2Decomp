@@ -1,4 +1,6 @@
-/* A panel of the pause screen (CPauseScreen): the map of the city (vtable 0x001D2AE8, 0x210 bytes, MissionMap). */
+/* JSRF Decompilation: JSRF/Menu/CCityMap.hpp
+CCityMap, the panel of the pause screen (CPauseScreen) with the map of the city.
+*/
 #ifndef CCITYMAP_HPP
 #define CCITYMAP_HPP
 

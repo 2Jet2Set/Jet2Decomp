@@ -1,5 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/MotionFile.cpp
-The object after Timer: the order the compiler emits Timer in ends there.
+The relocation of models, motions and camera animations, the materials of CMGameGL, the aligned blocks, and
+CMessageBox.
 */
 
 #include <string.h>
@@ -67,10 +68,7 @@ void __stdcall RelocateMotion(Motion * motion) {
 
 // Address: 0x0006EA90
 // Status: matching
-// Stores material in the first free index of CMGameGL; returns the index, or -1.
-// There is one return of -1, behind the loop: the loop runs out into it and a failed handle breaks to it.
-// VC7 lays it out behind the test of the handle, and the loop's own way out, an unconditional jump to a
-// block that small, takes a copy.
+// Stores the material in the first free index of CMGameGL; returns the index, or -1.
 int __stdcall CreateMaterial(void * material) {
 	UINT i = 0;
 	do {
@@ -101,11 +99,8 @@ void __stdcall ReleaseMaterial(UINT handle) {
 
 // Address: 0x0006EB20
 // Status: matching
-// Turns the offsets of the keys of a camera animation (version 0x1C1) into pointers and negates the z of its
-// positions and targets; other versions print a debug message ("only 4-parameter camera
-// motions are supported").
-// The keys pointer is relocated first in the source: relocated last, the loop
-// counter and the key pointer swap esi and edx.
+// Turns the offsets of a camera animation of the version 0x1C1 into pointers and negates the z of its
+// positions and targets. Any other version prints "only 4-parameter camera motions are supported".
 void __stdcall RelocateCameraMotion(CameraAnim * anim) {
 	if (anim->version == 0x1C1) {
 		DWORD base = (DWORD)anim;
@@ -130,10 +125,7 @@ void __stdcall RelocateCameraMotion(CameraAnim * anim) {
 
 // Address: 0x0006EBB0
 // Status: matching
-// Allocates size bytes aligned to 16; the block pointer is kept before them.
-// The zero result initialized before operator new and the single return keep
-// the zero in esi across the call, as the original does (an early return in
-// the block, or a separate result alone, returns xor eax, eax instead).
+// Allocates size bytes aligned to 16; the pointer to the block is kept in front of them.
 void * __stdcall AllocAligned16(UINT size) {
 	void * result = NULL;
 	void * block = operator new(size + 0x14);

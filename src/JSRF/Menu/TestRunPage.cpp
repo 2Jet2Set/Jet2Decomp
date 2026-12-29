@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/TestRunPage.cpp
-Object 0x0011C310: the action CTestRunPage (vtable 0x001D8798; the exception handler 0x0018A078
-serves its constructor). Its members follow the constructor: destructor 0x0011C4B0, Exec0Default
-0x0011C4C0, the darkening helper 0x0011C630, the scalar deleting destructor 0x0011C730 and
-DrawListDefault 0x0011C750. The lighting helper CSystemPage::DrawSpriteLit lies far behind, in a later object.
+CTestRunPage, a page of the full garage menu.
 */
 
 #include <string.h>
@@ -186,8 +183,7 @@ void CTestRunPage::Exec0Default() {
 	}
 }
 
-// Draws sprite index lit up: red moves toward 0 and green and blue toward 255 by amount, then restores
-// the tint. Folded into the identical CSystemPage::DrawSpriteLit (0x0011FD60).
+// Draws a sprite lit up: red goes to 0, green and blue to 255 by amount; then restores its colour.
 void CTestRunPage::DrawSpriteLit(int index, float amount) {
 	if (this->sprites[index] != NULL) {
 		UINT colour;

@@ -1,14 +1,12 @@
 /* JSRF Decompilation: JSRF/Menu/CMarquee.cpp
-Object 0x000F97D0-0x000F98AD: the action CMarquee (vtable 0x001D07F8, 16
-slots), a line of text that scrolls from the right edge of the screen (640) to
-the left until it has left it, then starts again.
+CMarquee, a line of text that scrolls from the right edge of the screen to the left and starts again once it
+is out.
 */
 
 #include "CMarquee.hpp"
 
 // Address: 0x000F97D0
 // Status: matching
-// unused_0x70 is stored last; stored earlier VC7 defers the store of the argument at 0x4C past the vtable.
 CMarquee::CMarquee(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float unusedX, float y, float speed, char * text)
 	: CActBase(lpParent, ActID, ActFlag) {
 	this->unusedX = unusedX;

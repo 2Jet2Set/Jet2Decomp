@@ -1,5 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CSaveMenu.cpp
-The object after Rumble: the order the compiler emits Rumble in ends there.
+CSaveMenu, its states, input and cursor, with the messages of saving and loading. The rest is in SaveMenu.cpp and
+Input/Rumble.cpp.
 */
 
 #include <string.h>
@@ -116,11 +117,6 @@ void CreateSaveMenu(int mode, void * headers) {
 
 // Address: 0x00068250
 // Status: matching
-// After the call to GetHeaderIndex the original reloads ecx (mov ecx, esi) for
-// the next call: the callee was not a known leaf to the compiler, so it is
-// defined in the class, compiled late and noinline (docs/compiler.md, callee
-// register knowledge). counter = 0 is written in each branch: with one store
-// after them the zero is not held in ebx.
 // Confirms the item under the cursor of the current menu.
 void CSaveMenu::ConfirmItem() {
 	char text[0x100];
@@ -140,6 +136,7 @@ void CSaveMenu::ConfirmItem() {
 					this->state = 4;
 				} else {
 					int header = item - 1;
+					// not reached, as only the hard disk can be chosen: Nop3Arg does nothing and leaves name unset
 					g_XboxSaveManager.Nop3Arg(header, (int)this->headers[header].saveName, name);
 					wsprintf(text, ioMessages[g_Language.Get()][4], name);
 					ShowMessage(text, -1, 0x28000000, -1);
@@ -149,7 +146,7 @@ void CSaveMenu::ConfirmItem() {
 			} else {
 				ShowMessage(ioMessages[g_Language.Get()][0], -1, 0x28000000, -1);
 				this->state = 5;
-				this->counter = 0;
+				this->counter = 0;   // set in each arm: once behind them it compiles differently
 			}
 		}
 		ShowMenu(this->current, FALSE);
@@ -278,8 +275,6 @@ void CSaveMenu::MoveCursorUp() {
 
 // Address: 0x000686D0
 // Status: matching
-// No separate variable for the first neighbour: items[start].link[...] is
-// written at each use and VC7 shares the loads as the original does.
 void CSaveMenu::MoveCursorDown() {
 	switch (this->current) {
 	case 1: {
@@ -332,7 +327,6 @@ void CSaveMenu::MoveCursorDown() {
 
 // Address: 0x000687D0
 // Status: matching
-// As MoveCursorDown: items[start].link[...] written at each use.
 void CSaveMenu::MoveCursorLeft() {
 	switch (this->current) {
 	case 2:
@@ -419,11 +413,8 @@ void CSaveMenu::MoveCursorRight() {
 	}
 }
 
-// Whether any of the four pads has a button of mask pressed (held), or a
-// stick axis beyond a threshold.
-// The button tests are inline functions returning BOOL: written as macros
-// (one || expression in the if), VC7 moves every if-body of InputLoad to
-// the end of the function and saves edi at entry.
+// Whether any of the four pads has a button of mask pressed or held, or its stick pushed. The tests are
+// functions: written as macros, the arms of InputLoad would be laid out at its end.
 static __forceinline BOOL anyPressed(UINT mask) {
 	return (g_inputs[0].pressedButtonMask & mask) || (g_inputs[1].pressedButtonMask & mask) ||
 	       (g_inputs[2].pressedButtonMask & mask) || (g_inputs[3].pressedButtonMask & mask);
@@ -436,11 +427,8 @@ static __forceinline BOOL anyHeld(UINT mask) {
 
 // Address: 0x000689A0
 // Status: matching
-// Both controller loops jump to one `found` exit at the end of the function;
-// VC7 lays that block out after its last predecessor, the second loop, as in
-// the original. A store and return in each loop was laid out after the first.
-// Menu input from any controller (load mode). A held direction repeats
-// after `delay` frames, the delay shrinking to 10.
+// The input of the load screen, from any pad. A held direction repeats after delay frames, one sooner each
+// time down to 10.
 void CSaveMenu::InputLoad() {
 	UINT i;
 	if (anyPressed(ePAD_A)) {

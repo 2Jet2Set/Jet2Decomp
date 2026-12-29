@@ -1,5 +1,6 @@
-/* A child action of the save menu (CSaveMenu::children[2], vtable 0x001D8EC8, 0x84 bytes, SaveConfirmMenu):
-the two buttons of the last menu of the save screen and the message SetMessage sets. */
+/* JSRF Decompilation: JSRF/Menu/CSaveConfirmMenu.hpp
+CSaveConfirmMenu, the last page of the save menu (CSaveMenu::children[2]): two buttons and a message.
+*/
 #ifndef CSAVECONFIRMMENU_HPP
 #define CSAVECONFIRMMENU_HPP
 

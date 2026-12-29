@@ -1,5 +1,7 @@
-/* A line of text with two sprites at the bottom of the screen, made for a mission-manager window (vtable
-0x001D24F0, CMissionEndLabel); it starts its timer again when the cursor of its parent moves. */
+/* JSRF Decompilation: JSRF/Menu/CMissionEndLabels.hpp
+CMissionEndLabel, the two choices at the end of a mission with the text of the one under the cursor of its
+parent.
+*/
 #ifndef CMISSIONENDLABELS_HPP
 #define CMISSIONENDLABELS_HPP
 

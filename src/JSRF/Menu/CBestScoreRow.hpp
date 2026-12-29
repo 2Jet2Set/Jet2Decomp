@@ -1,5 +1,7 @@
-/* A row of the best-score list of a stage in the full garage menu (vtable 0x001D8F20, 0xD8 bytes,
-BestScoreRow); the page CStageScores makes five of them, one per rank. */
+/* JSRF Decompilation: JSRF/Menu/CBestScoreRow.hpp
+CBestScoreRow, a row of the best-score list of a stage in the full garage menu. The page CStageScores makes
+five of them, one per rank.
+*/
 #ifndef CBESTSCOREROW_HPP
 #define CBESTSCOREROW_HPP
 

@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CCopSpawnView.cpp
-CCopSpawnView, 0x0001E140-0x0001E4CF. The constructor is defined first: it waits for the implicit
-~CDrawBase its unwinding needs, which makes that compile at once, so the destructor and the slots
-after it come out in place and the constructor and the scalar deleting destructor follow them.
-Exec1FreezeCam, defined ahead of the PlaceCamera it calls, waits and follows those two.
+CCopSpawnView, the camera that shows where the police arrive.
 */
 
 #include "../Event/EventPlayerTypes.hpp"
@@ -41,21 +38,13 @@ CCopSpawnView::~CCopSpawnView() {
 	g_lpActMan->setFreezeCamNextFrame(FALSE);
 }
 
-// Slot 10 of the vtable. Not in this object's code: the linker folded it into
-// the identical CGraffitiSoulSpawnView method at 0x00042880 (GraffitiSoulViews),
-// so it was a COMDAT, i.e. inline; it is verified by content there.
 inline void CCopSpawnView::Exec0FreezeCam() {
 	this->SaveLastCamera();
 }
 
 // Address: 0x0001E3C0
 // Status: matching
-// Slot 11 of the vtable: the same as CGraffitiSoulSpawnView::Exec1FreezeCam
-// (GraffitiSoulViews defines that one inline and it is folded into this one).
-// Phase 0 advances the move and clamps it at 1; when its frame count runs out
-// it switches to phase 1 for 30 frames, after which the view deletes itself
-// and its children. The camera is placed every frame (PlaceCamera, folded
-// into the identical method of that class).
+// Stage 0 moves the camera until its frames are up, stage 1 holds it for 30 frames and deletes the view.
 void CCopSpawnView::Exec1FreezeCam() {
 	switch (this->stage) {
 		case 0:
@@ -63,7 +52,6 @@ void CCopSpawnView::Exec1FreezeCam() {
 			if (this->progress > 1.0f) {
 				this->progress = 1.0f;
 			}
-			// > 0 rather than != 0: the original tests with jbe
 			if (this->framesLeft > 0 && --this->framesLeft == 0) {
 				this->stage = 1;
 				this->framesLeft = 30;
@@ -79,11 +67,8 @@ void CCopSpawnView::Exec1FreezeCam() {
 	this->PlaceCamera();
 }
 
-// Places the camera: eases from the first to the second camera position
-// (1 - (1 - t)^2) and looks at the target, rolling by the AngleDiff value
-// scaled the same way. Not in this object's code: the linker folded it into
-// the identical CGraffitiSoulSpawnView method at 0x00042890 (GraffitiSoulViews),
-// so it was a COMDAT; it is verified by content there.
+// Eases the camera from the first position to the second, 1 - (1 - t)^2, and rolls it the same way; it looks
+// at the place of the spawn.
 inline void CCopSpawnView::PlaceCamera() {
 	float t = 1.0f - this->progress;
 	float s = 1.0f - t * t;
@@ -107,10 +92,8 @@ inline void CCopSpawnView::PlaceCamera() {
 
 // Address: 0x0001E1A0
 // Status: matching
-// Slot 12 of the vtable: phase 0x13 places the camera and draws the children
-// in a view of its own, phase 0x14 draws the children again with the viewport
-// and projection only. The three other camera views have the same method,
-// folded into this one.
+// Phase 0x13 draws the children through the camera, phase 0x14 once more with the viewport and projection
+// only.
 void CCopSpawnView::DrawListFreezeCam(unsigned phase) {
 	switch (phase) {
 	case 0x14:

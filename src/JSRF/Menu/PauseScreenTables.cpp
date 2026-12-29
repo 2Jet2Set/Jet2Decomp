@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/PauseScreenTables.cpp
-Data only: the pause screen's tables: the goals of the stages by language, the "back" line, the grid of the menu
-items and the places of the marks on the goals. Their strings lie behind CharacterPortraits's vtable and
-constants in the image, where the next object's data comes out, the last table's first.
+The tables of the pause screen: the goals of the stages by language, the "back" line, the grid of the menu
+items and the places of the marks on the goals.
 */
 
 #include <xtl.h>

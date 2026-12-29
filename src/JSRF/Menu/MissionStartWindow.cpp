@@ -1,7 +1,7 @@
-/* Window object 0x110EE0-0x1118EF (vtable 0x1D2788).
-   The constructor uses handler 0x189D91; the destructor uses 0x189DA8.
-   Vtable slot 1 is Exec0Default at 0x1117B0. The next destructor at
-   0x1118F0 stores 0x1D27C8; its constructor is emitted later at 0x111DF0. */
+/* JSRF Decompilation: JSRF/Menu/MissionStartWindow.cpp
+CMissionStartWindow, the window at the start of a mission: the map of the stage, the goal and the button to
+press.
+*/
 #include <string.h>
 #include "MissionStartWindow.hpp"
 #include "../Mission/CMissionOverlay.hpp"
@@ -22,10 +22,7 @@ BOOL PauseAllSounds(int paused);
 
 // Address: 0x00110EE0
 // Status: matching
-// Builds the window and its labels, then enables its lighting and background.
-// The label's fourth argument is 5.0f (push 0x40A00000): CMarquee's 0x48 is a float.
-// The original dereferences the mission output's settings pointer before testing
-// it, and leaves the output block uninitialized if no mission fills it.
+// Builds the window with the map of the stage, its labels and its background.
 CMissionStartWindow::CMissionStartWindow(CActBase * parent, eACTID id, eACTFLAG flags, int confirmFlags, int unusedArgument) :
     CActBase(parent, id, flags) {
     CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
@@ -65,6 +62,7 @@ CMissionStartWindow::CMissionStartWindow(CActBase * parent, eACTID id, eACTFLAG 
     this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
     this->childId = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
     new CMissionMap(g_lpActMan->GetAction(eACTID_MISSION), this->childId, (eACTFLAG)0x10003, stage);
+    // a defect: tested only below; without a mission settings is not even set
     if (this->settings->pauseMarquee != NULL) {
         new CMarquee(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 5.0f, 48.0f, 2.0f, this->settings->pauseMarquee);
     }
@@ -143,9 +141,7 @@ CMissionStartWindow::~CMissionStartWindow() {
 
 // Address: 0x00111320
 // Status: matching
-// Draws the frame and animated sprites in passes 0/8; pass 7 sets its depth.
-// The two material outputs are separate DWORDs (an 8-byte array forces an 8-aligned frame) and the
-// saved sprite value is a float (kept in a stack slot shared with them, not in esi).
+// Draws the frame and the animated sprites in passes 0 and 8; pass 7 sets the order.
 void CMissionStartWindow::DrawListDefault(unsigned pass) {
     switch (pass) {
     case 0:

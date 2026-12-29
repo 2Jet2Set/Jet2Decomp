@@ -1,6 +1,7 @@
-/* The character grid menu CCharacterGrid (0x520 bytes; helpers in CharacterGridMenu, constructor and
-the rest in CCharacterGridTypes and CCharacterGridSearch): 24 selectable cells, up to four players moving a cursor over
-them, and five quad objects that draw the frame, the cursor lines and the labels. */
+/* JSRF Decompilation: JSRF/Menu/CCharacterGrid.hpp
+CCharacterGrid, the character grid of the versus menu: 24 cells, up to four players who move a cursor over
+them, and the quads that draw the frame, the cursor lines and the labels.
+*/
 #ifndef CCHARACTERGRID_HPP
 #define CCHARACTERGRID_HPP
 
@@ -81,12 +82,11 @@ struct CCharacterGrid : CDrawBase {
 	BOOL IsCellUnavailable(int cell);
 	BOOL IsEveryPlayerReady();
 	DWORD IsSharingPad(int index);
-	// Cell to its row and to its column in the hexagon of cells (0-6, -1 outside
-	// the grid): rows of 1, 3, 5, 6, 5, 3, 1 cells, the same counts by column. Thiscall
-	// with an unused this: the callers pass the menu in ecx.
+	// The row and the column of a cell in the hexagon of cells: 0 to 6, -1 outside it (rows and columns of 1,
+	// 3, 5, 6, 5, 3 and 1 cells)
 	int GetCellRow(UINT cell);
 	int GetCellColumn(UINT cell);
-	// Plays sound soundId (kind 8) on the sound manager (thiscall, this unused)
+	// Plays the sound of the system file eSFXFILE_SYS
 	void PlayMenuSound(UINT soundId);
 
 	// In the next objects (0x00070BD0, 0x00071360)

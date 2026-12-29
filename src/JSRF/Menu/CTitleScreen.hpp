@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CTitleScreen.hpp
-Types of the object at 0x0007D5D0-0x0007E0DD: CTitleScreen, the title screen action (a state machine over
-the sprites of the title file, with a three-entry menu), and CTitleScreenHost, the
-draw-tree action that makes it.
+CTitleScreen, the title screen: a state machine over the sprites of the title file, with a menu of three
+entries.
 */
 
 #ifndef CTITLESCREEN_HPP

@@ -288,15 +288,14 @@ BOOL FileManager::checkEvent(UINT id) {
 
 // Address: 0x00028C20
 // Status: matching
-// y selects what is returned: the scene (0), a model of a part
-// (1: indexed by the id of the event, as the original does, and z) or a motion (2, entry z).
+// y selects what is returned: 0 the scene, 1 the model z of a part, 2 the motion z.
 void * FileManager::getEvent(UINT id, UINT y, UINT z) {
 	EventData * info = this->events[id];
 	switch (y) {
 	case 0:
 		return info;
 	case 1:
-		return &info->parts[id][z];
+		return &info->parts[id][z];   // the part has the number of the event, as nothing else is passed
 	case 2:
 		return info->motions[z];
 	}
@@ -675,12 +674,8 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 
 // Address: 0x00029F50
 // Status: matching
-// Each of the five languages has six parallel dialogue tables. The final strings
-// are delimited by "$r" markers and copied only for the requested language.
-// Written like its sibling parseTalkEvent (0x38530): the 1-or-3 value is an
-// if/else after the first store of the header word, and the counters are declared once
-// at function scope. The file is the second parameter (the caller evaluates it between
-// its two pushes) but arrives in eax.
+// The text of the event. Each of the five languages has six parallel tables of its lines; the texts, whose
+// pages end in "$r", are copied for the current language only.
 static void parseEventDatDialogue(EventData * info, UINT * file, eLANGUAGE lang) {
 	UINT i;
 	UINT j;
@@ -854,17 +849,14 @@ static void parseEventDatShadows(EventData * info, FileSectionEntry * part) {
 
 // Address: 0x0002A640
 // Status: matching
-// The original mistakenly clears clothModels, using its count, after
-// allocating any of the three tables here. Preserve that store and its order.
-// The switch has no default: for another kind models is left uninitialized (an
-// original defect, C4701); VC7 homes it in the dead slot of file, which is what
-// the original loads on that path. The cases are in the original's block order.
+// The three kinds of look models, one section each.
 static void parseEventDatLookModels(EventData * info, FileSectionEntry * part, int kind) {
 	part++;
 	info->lookModelCounts[kind] = ((FileSection *)part)->count;
 	if (info->lookModelCounts[kind] > 0) {
 		CModel ** models;
-		switch (kind) {
+		switch (kind) {   // another kind would leave models unset; readEvent passes 0 to 2
+		// a defect without effect: this clears clothModels, not the new table, and clothCount is still 0
 		case 2: models = info->lookModels[2] = (CModel **)operator new(info->lookModelCounts[kind] * 4); memset(info->clothModels, 0, info->clothCount * 4); break;
 		case 1: models = info->lookModels[1] = (CModel **)operator new(info->lookModelCounts[kind] * 4); memset(info->clothModels, 0, info->clothCount * 4); break;
 		case 0: models = info->lookModels[0] = (CModel **)operator new(info->lookModelCounts[kind] * 4); memset(info->clothModels, 0, info->clothCount * 4); break;
@@ -973,9 +965,7 @@ static void BindEventMotions(EventData * info, FileSectionEntry * part) {
 
 // Address: 0x0002AAA0
 // Status: matching
-// The wind vectors are copied by a three-step loop that VC7 unrolls (the
-// interleaved order of the copies and the zero stores after the last one come
-// from it; written-out stores schedule the zeros earlier).
+// Makes the cloth grids, set up by the records behind the scene of the .bin.
 static void CreateClothGrids(EventData * info) {
 	if (info->clothCount > 0) {
 		for (UINT i = 0; i < info->clothCount; i++) {
@@ -1059,7 +1049,6 @@ static void BindEventEffects(EventData * info, FileSectionEntry * part) {
 
 // The part textures of one of the three kinds of look models (the same three as
 // parseEventDatLookModels, in the .bin): each model takes those of its entry.
-// The table is chosen by a switch over kind, as in parseEventDatLookModels.
 static inline void BindLookModelTextures(EventData * info, FileSectionEntry * part, int kind) {
 	part++;
 	FileSectionEntry * entry = &((FileSection *)part)->first;
@@ -1079,13 +1068,9 @@ static inline void BindLookModelTextures(EventData * info, FileSectionEntry * pa
 
 // Address: 0x0002AD60
 // Status: matching
-// The dialogue section uses the item++ form of ParseEnemyBin (entry = part, part = entry,
-// entry += 2), and the .bin state is a ternary (neg; sbb; add 4). The static helpers take
-// (info, file) like their siblings: the caller evaluates the register argument between the
-// pushes in parameter order.
-// Event .dat has two language-dependent scene sections, dialogue, models,
-// secondary models, textures, effects and an optional wave bank. The .bin stays
-// resident: all later tables and model data point into that buffer.
+// Reads an event: the .dat has two scenes (Japanese and the other languages), the text, the models of the
+// parts, the look models, the cloths, the shadows, the textures, the effects and the sounds. The .bin stays
+// loaded: the tables and the models point into it.
 BOOL FileManager::readEvent() {
 	char path[260] = { 0 };
 	UINT id = this->eventReader.eventId;

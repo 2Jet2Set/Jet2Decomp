@@ -1,4 +1,6 @@
-/* Window at 0x110EE0-0x1118EF, vtable 0x1D2788. */
+/* JSRF Decompilation: JSRF/Menu/MissionStartWindow.hpp
+CMissionStartWindow, the window at the start of a mission.
+*/
 #ifndef MISSIONSTARTWINDOW_HPP
 #define MISSIONSTARTWINDOW_HPP
 #include "../Hud/CCaption.hpp"

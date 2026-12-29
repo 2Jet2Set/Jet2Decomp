@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CUncoveredPauseMenu.cpp
-Object 0x00079B50-0x0007BC0F: CUncoveredPauseMenu and
-CPlayDemo with its camera child CDemoCamera. The next object is ActSequence (0x0007BC10).
+CUncoveredPauseMenu, a choice of three. CPlayDemo and CDemoCamera, which CUncoveredPauseMenu.hpp declares too,
+are in Files/CPlayDemo.cpp.
 */
 
 #include "CUncoveredPauseMenu.hpp"
@@ -132,13 +132,8 @@ CUncoveredPauseMenu::~CUncoveredPauseMenu() {
 
 // Address: 0x00079BE0
 // Status: matching
-// The position is a vector whose y and z fold into constants: that is the 8 unused bytes of the frame (x at frame 0, blend at
-// 0xC). Each string is drawn in both arms of its test, the string read where it is passed: the compiler merges the two
-// draws behind the arms, and the read in the second arm is a temporary that takes its turn of the scratch registers
-// (a string local is the allocator's and takes none, which left every scratch register behind it one turn off).
-// Draws the children, then the four sprites (the last three tinted by their
-// highlight) and the strings of the current and next selection, centred on
-// pos.x = 345.
+// Draws the children, the four sprites (the last three tinted by their highlight) and the strings of the
+// current and the next selection, centred on x = 345.
 void CUncoveredPauseMenu::DrawListUncoveredPause(unsigned) {
 	D3DRECT viewport = { 0, 0, 640, 480 };
 	LightSettings light;
@@ -182,6 +177,7 @@ void CUncoveredPauseMenu::DrawListUncoveredPause(unsigned) {
 		this->sprites[3]->SetPartColour(this->highlight[1] | 0xFFFFFF00);
 		this->sprites[3]->Draw(this->anims[3], this->frame);
 	}
+	// each string is drawn in both arms: chosen first and drawn behind them, it compiles differently
 	if (this->alphaNext != 0) {
 		if (this->selectionNext == 1 && this->mode == 1) {
 			pos.x = 345.0f - TextStringWidth(0.8f, g_uncoveredMenuTexts[g_Language.Get()][3]);

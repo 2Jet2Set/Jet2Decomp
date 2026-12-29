@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CRankRoulette.hpp
-Declarations for the object at 0x0010F870 (see CRankRoulette.cpp): the action
-CRankRoulette (vtable 0x001D2538, 16 slots), the roulette of the six rank pictures of the clear screen
-(SPRNORM files 0xF4 to 0xF9): it steps through them, then fades in the one of the rank and
-holds it.
+CRankRoulette, the roulette of the six rank pictures on the clear screen: it steps through them, then fades in
+the one of the rank.
 */
 
 #ifndef CRANKROULETTE_HPP

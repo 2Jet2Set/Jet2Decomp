@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/CFlagList.cpp
-Object 0x0003B940-0x0003C14F: CFlagList, the action
-(id 0x19B5) that places the flags of a flag-collecting mission and tracks who
-takes them, SpawnFlags, which replaces it, and the global functions that find
-it by its id.
+CFlagList, the action (id 0x19B5) that places the flags of a flag-collecting mission and tracks who takes
+them, and the functions that make it and reach it by its id.
 */
 
 #include "CFlagList.hpp"

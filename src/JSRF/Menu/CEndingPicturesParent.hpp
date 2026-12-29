@@ -1,4 +1,6 @@
-/* The parent of the ending pictures (vtable 0x001CCB28, 0xB0 bytes, CEndingScene). */
+/* JSRF Decompilation: JSRF/Menu/CEndingPicturesParent.hpp
+CEndingPicturesParent, the parent of the ending pictures (CEndingPictures).
+*/
 #ifndef CENDINGPICTURESPARENT_HPP
 #define CENDINGPICTURESPARENT_HPP
 

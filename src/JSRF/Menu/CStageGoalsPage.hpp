@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CStageGoalsPage.hpp
-Declarations for the object at 0x00114FD0 (see CStageGoalsPage.cpp): the action CStageGoalsPage
-(vtable 0x001D2B68, 16 slots, 0x100 bytes), the goals of one stage in the pause menu: a
-background of sprites, the main goal of the stage and up to five more, each drawn on a
-sprite that is greyed by its flag. It is created by the pause screen
-(CPauseScreen, PauseScreen) with the index of the stage and a word of flags, and deletes
-itself when that object is gone.
+CStageGoalsPage, the page of the pause screen (CPauseScreen) with the goals of a stage: the main one and up to
+five more, those that are done greyed and stamped. It deletes itself when the pause screen is gone.
 */
 
 #ifndef CSTAGEGOALSPAGE_HPP

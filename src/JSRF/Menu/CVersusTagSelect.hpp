@@ -1,5 +1,7 @@
-/* The versus menu's page on which the four players pick the tags they spray (action 0x1DE7, vtable 0x001DE828,
-VersusTagSelectStart, CVersusTagCamera and VersusTagDraw), spelled out by offset as far as they use it. */
+/* JSRF Decompilation: JSRF/Menu/CVersusTagSelect.hpp
+CVersusTagSelect, the page of the versus menu (action 0x1DE7) on which the four players pick the tags they
+spray.
+*/
 #ifndef CVERSUSTAGSELECT_HPP
 #define CVERSUSTAGSELECT_HPP
 
@@ -12,12 +14,12 @@ struct PlayerTags {
 	int driveSlot[6];  // 0x00
 	int selected[6];   // 0x18
 };
-// How long a player holds each direction (four per player)
+// The frames a player holds each direction
 struct VsRepeat {
-	UINT up;           // 0x00, the pad button 0x1000
-	UINT down;         // 0x04, 0x2000
-	UINT left;         // 0x08, 0x4000
-	UINT right;        // 0x0C, 0x8000
+	UINT up;
+	UINT down;
+	UINT left;
+	UINT right;
 };
 
 // What a player has picked (0x38 bytes, four of them at 0x54C of CVersusTagSelect)

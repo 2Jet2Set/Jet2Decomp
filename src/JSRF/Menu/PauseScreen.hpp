@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/PauseScreen.hpp
-Types of the object at 0x000776F0-0x00079B4F: CPauseScreen (vtable 0x001CCD18, 0x45C bytes), an
-action with the id 0x1167 and a menu of seven pages: page 0 the main list,
-page 1 a grid of 24 characters, page 3 a list of 23 entries built from the
-records at 0x0021C270. Its items are 0x20 bytes with four neighbour links
-for the cursor of the grid pages.
-
+The items of the pause screen and the functions that make it; the class is in CPauseScreen.hpp.
 */
 
 #ifndef PAUSESCREEN_HPP

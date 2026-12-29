@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/TalkEventFiles.cpp
-The talk event files of FileManager (init, check, get, read and free) and the table of talk event files.
-The table's strings open its .rdata in the image, behind the stage object readers' paths and ahead of
-the talk event path, as an object's own data comes out ahead of its functions' constants.
+The talk event files of FileManager (init, check, get, read and free), with the table of them.
 */
 #include <string.h>
 #include "EffectAndStageObjFiles.hpp"

@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CFullScreenView.hpp
-The action CFullScreenView (vtable 0x001C4580), the full screen drawing parent of the text
-renderer.
+CFullScreenView, the full screen view that the text renderer is drawn in.
 */
 
 #ifndef CFULLSCREENVIEW_HPP

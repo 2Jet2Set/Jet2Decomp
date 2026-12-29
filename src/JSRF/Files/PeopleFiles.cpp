@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/PeopleFiles.cpp
-The object after FileManager: the order the compiler emits FileManager in ends there.
+The People files of FileManager (D:\Media\People): init, check, get, read and free.
 */
 
 #include <string.h>
@@ -34,10 +34,8 @@ void * FileManager::getPeople(UINT id, UINT y, UINT z) {
 
 // Address: 0x00030D70
 // Status: matching
-// Relocates the .bin of the People record in use: three sections, each a
-// table of pointers to the contents of its entries (the second and the third
-// are relocated with RelocateMotion). The cases are in descending order in the
-// original code.
+// Relocates the .bin of the People record in use: three sections, each a table of pointers to its entries,
+// the second and the third of them motions.
 void FileManager::ParsePeopleBin(FileSection * file) {
 	PeopleFile * rec = &this->peopleRecords[this->peopleId];
 	FileSectionEntry * entry = &file->first;
@@ -185,18 +183,13 @@ void FileManager::ParsePeopleDat(FileSection * file) {
 
 // Address: 0x00031160
 // Status: matching
-// The present test of the unit 0 record (the original reads FileManager + 0x734,
-// not the record in use) has the start of the read as its then-branch and the
-// return TRUE in an else: an early `if (present) return TRUE;` returns inline
-// where the original jumps to a return block after the common return FALSE.
-// Reads the .dat, the .bin and the sound effect file of the People record
-// being loaded (peopleId) and sets the model texture keys.
+// Reads the .dat, the .bin and the sounds of the People record peopleId.
 BOOL FileManager::readPeople() {
 	PeopleFile * rec = &this->peopleRecords[this->peopleId];
 	char path[256];
 	switch (this->peopleState) {
 	case 0:
-		if (this->peopleRecords[0].present == 0) {
+		if (this->peopleRecords[0].present == 0) {   // by number; initPeople always sets peopleId to 0
 			wsprintf(path, "D:\\Media\\People\\%s.dat", g_peopleFileNames[this->peopleId]);
 			if (!this->BeginReadFromPath(path, (void **)&this->peopleFile)) {
 				return FALSE;
@@ -255,10 +248,8 @@ BOOL FileManager::readPeople() {
 
 // Address: 0x00031360
 // Status: matching
-// Frees the People record id: the sound effects, the models, the texture keys,
-// the table of the first section and the .bin. The two loops in front step
-// 18 and 40 times over the same member (the original source indexed a
-// pointer it did not step).
+// Frees the People record id: the sounds, the models, the textures, the tables and the .bin. The first two
+// loops free the same table 18 and 40 times over; only the first pass finds one.
 void FileManager::freePeople(UINT id) {
 	PeopleFile * rec = &this->peopleRecords[id];
 	rec->present = FALSE;

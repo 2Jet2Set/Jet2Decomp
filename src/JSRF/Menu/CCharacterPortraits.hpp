@@ -1,5 +1,6 @@
-/* The overlay with the character portraits of the character page of the mission menu (vtable 0x001D2BB0,
-CharacterPortraits). */
+/* JSRF Decompilation: JSRF/Menu/CCharacterPortraits.hpp
+CCharacterPortraits, the page of the pause screen with the portraits of the characters.
+*/
 #ifndef CCHARACTERPORTRAITS_HPP
 #define CCHARACTERPORTRAITS_HPP
 

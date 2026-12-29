@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CBlastPointList.hpp
-Declarations for the object at 0x000DA940 (see CBlastPointList.cpp): the action
-CBlastPointList (vtable 0x001CE6A0, 0x48 bytes) that holds a list of places and
-the element class CBlastPoint (vtable 0x001CE6E0, 0x20 bytes) of its list.
+CBlastPointList, the action that keeps the places of a mission record that go off, and CBlastPoint, one of
+them.
 */
 
 #ifndef CBLASTPOINTLIST_HPP

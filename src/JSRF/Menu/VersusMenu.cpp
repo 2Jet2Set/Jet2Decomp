@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/VersusMenu.cpp
-Object 0x00137570-0x001379DF: the versus menu CVersusMenu (action 0x1DEB, vtable 0x001DEA20;
-the exception handlers 0x0018A330 and 0x0018A348 serve its constructor and destructor).
-
-The menu makes four children: CVersusCamera (the camera), CVersusModeSelect, CCharacterGrid and
-CVersusTagSelect (the tags), resets the lighting and sets the default tags of the four players.
+CVersusMenu, the versus menu: its pages (the game, the characters, the tags) and the mission they lead to.
 */
 
 #include "VersusMenu.hpp"
@@ -132,8 +128,6 @@ void CVersusMenu::RequestPage(int page) {
 int CVersusMenu::ShownPage() {
 	return this->shownPage;
 }
-
-// 0x00137930 is the scalar deleting destructor (slot 0), generated here.
 
 // Address: 0x0022CB18
 SVsMissionId g_VsMissionIDs[111] = {

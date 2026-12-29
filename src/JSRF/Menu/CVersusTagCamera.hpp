@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CVersusTagCamera.hpp
-Declarations for the objects at 0x00135130-0x001362FF (CVersusTagCamera.cpp) and 0x00136300-0x0013738F
-(VersusTagDraw.cpp): the data that the reading of the custom tags from the memory units and the hard
-disk and the drawing of the tag pages use. The classes CVersusTagSelect and CVersusTagCamera are in
-VersusTagSelectStart.hpp.
+The save files, surfaces and quads of the tags in the versus menu. The classes CVersusTagSelect and
+CVersusTagCamera are in CVersusTagSelect.hpp and VersusTagSelectStart.hpp.
 */
 
 #ifndef CVERSUSTAGCAMERA_HPP

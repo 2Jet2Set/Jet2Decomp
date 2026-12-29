@@ -1,11 +1,7 @@
 /* JSRF Decompilation: JSRF/Files/FileTypeReaders.cpp
-The core of FileManager, 0x000252E0 on. A relocation helper for loaded files, FileManager::Exec0Default (runs the
-reader of the file being read), the file queue and its global wrappers (FileQueue,
-FileCheck, FileGet, FileFree, FileExists), the constructor, the read of one file into a
-buffer (BeginReadFromPath and FinishRead, which copies a disc file to the Z: drive),
-the destructor and the five tables of the file types.
-The FileManager class is declared in FileManager.hpp, which is also the front of this
-class' other objects; FileTypeReaders.hpp has the records these readers build.
+The core of FileManager: the queue of the files and the calls that use it (FileQueue, FileCheck, FileGet,
+FileFree, FileExists), the read of one file into a buffer, with the copy to the Z: drive, and the tables of
+the functions by type of file.
 */
 
 #include <string.h>
@@ -17,11 +13,7 @@ void RelocateSection(FileSection * file);
 
 // Address: 0x000252E0
 // Status: matching
-// The next offset is relocated in place and then read back (a local for the relocated
-// value swaps the count and counter registers).
-// Relocates a section of a loaded file (the layout of FileSection: a count at +4
-// and entries from +0x10, each holding the offset of its data and of the next
-// entry): both offsets become pointers.
+// Turns the offsets in the entries of a section into pointers.
 void RelocateSection(FileSection * file) {
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
@@ -368,12 +360,8 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 
 // Address: 0x00025DD0
 // Status: matching
-// Starts the read of a file into a new buffer. A D: file is looked up on the Z:
-// drive first: if the ~ file of an unfinished copy is there, both are deleted
-// (the file is read from the disc again and copied again), otherwise the
-// finished copy is read if there is one. An A: file is read from D:. The path
-// copies are the strcpy intrinsic (hand-written byte loops fold the destination
-// offset differently).
+// Starts the read of a file into a new buffer. A D: file is looked up on the Z: drive first; a ~ file there
+// is an unfinished copy, and both it and the copy are deleted and made again. An A: file is read from D:.
 BOOL FileManager::BeginReadFromPath(char * filePath, void ** buf) {
 	char pathTemp[260];
 	char pathFinal[260];

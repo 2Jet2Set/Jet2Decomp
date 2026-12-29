@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/FontGarageFiles.cpp
-The font and garage files of FileManager. The font path table is this object's data:
-the image has its string right behind EventFiles's event paths and ahead of the garage paths, where an
-object's own data comes out.
+The font and garage files of FileManager, with the paths of the fonts.
 */
 #include <string.h>
 #include "FileTypeReaders.hpp"
@@ -32,13 +30,10 @@ BOOL FileManager::initFont(UINT id) {
 
 // Address: 0x0002BFF0
 // Status: matching
-// Whether the font textures are loaded. The inner test of id (the bound of getFont) has two
-// identical arms: VC7 drops it only when it merges the identical returns, after the point
-// where a plain `if (loaded) return TRUE; return FALSE;` (every spelling) becomes setne, so it
-// is what keeps the original's test/je and two return blocks.
+// Whether the font textures are loaded.
 BOOL FileManager::checkFont(UINT id) {
 	if (this->fonts.loaded) {
-		if (id < 6) {
+		if (id < 6) {   // a test without effect: both arms return TRUE
 			return TRUE;
 		}
 		return TRUE;
@@ -55,8 +50,7 @@ DWORD FileManager::getFont(UINT id, UINT y, UINT z) {
 
 // Address: 0x0002C040
 // Status: matching
-// Reads six font textures, then sound bank 8. State 1 falls into state 2 only
-// after BeginReadFromPath succeeds, as in the neighbouring readPeople this->fonts.
+// Reads the six font textures, then the sound bank 8.
 BOOL FileManager::readFont() {
 	switch (this->fonts.state) {
 	case 0:
@@ -169,14 +163,8 @@ void * FileManager::getGarage(UINT id, UINT y, UINT z) {
 
 // Address: 0x0002C360
 // Status: matching
-// The order of the section and entry assignments in the states that start a section
-// decides which of the two (uninitialized on direct entry, sharing the home [esp+0x10])
-// gets which register: entry first except in states 20 and 23, as in readCarObj. The
-// model 0xD test is a one-case switch on i so that i is not folded to 13.
-// Garage .bin holds the three data tables, .dat holds two texture sections and
-// the models. The section-processing states complete in the call that sets
-// their locals; entering one of those states directly would use uninitialized
-// locals in the original too.
+// Reads the garage's .bin (three tables) and .dat (two sections of textures and the models), one step a call.
+// As in readCarObj, a section's loop always ends in the call that opens it.
 BOOL FileManager::readGarage() {
 	GarageReader & reader = this->garages;
 	char binPath[256];

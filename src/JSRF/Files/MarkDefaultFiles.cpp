@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/MarkDefaultFiles.cpp
-The default mark files of FileManager (init, check, get, free and read) with the table of their paths: the
-image has the paths right behind the garage paths of FontGarageFiles and ahead of FileManager's data, where
-an object's own data comes out.
+The default mark files of FileManager (init, check, get, free and read), with their paths.
 */
 #include "FileManager.hpp"
 #include "../Core/CTextureSlots.hpp"
@@ -51,10 +49,7 @@ void FileManager::freeMarkDefault(UINT id) {
 
 // Address: 0x0002D080
 // Status: matching
-// VC7 merges the two failure blocks into one; the case 2 failure written as the
-// else of the read gives the merged block its place after case 3.
-// Reads the two default texture files (the JTX of the Z: Mark\DEFAULT folder), one
-// step at a time like readMark.
+// Reads the two default texture files, one step a call.
 BOOL FileManager::readMarkDefault() {
 	char path[256];
 	switch (this->markDefaultState) {

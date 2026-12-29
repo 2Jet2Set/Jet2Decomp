@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/CFileLoader.hpp
-Types of the object at 0x0007E0E0-0x0007E2ED : CFileLoader, an action that queues twelve files one
-after the other, and the functions that make it, stop it and ask for it.
+CFileLoader, the action that queues twelve files one after the other, and the functions that make it, stop it
+and ask for it.
 */
 
 #ifndef CFILELOADER_HPP
@@ -8,10 +8,8 @@ after the other, and the functions that make it, stop it and ask for it.
 
 #include "../Event/Action.hpp"
 
-// The action with the id 0x1DF3 (size 0x50): queues the files in the tables at
-// g_fileLoaderTypes and g_fileLoaderIds one after the other (fileIndex is the index, loadState the
-// state) and deletes itself when it has queued all twelve or when cancelRequested is set
-// to 1 from outside.
+// The action with the id 0x1DF3: queues the files of g_fileLoaderTypes and g_fileLoaderIds one after the
+// other and deletes itself after the last, or when CancelFileLoader has been called.
 struct CFileLoader : CActBase {
 	UINT loadState; // state: 0 start the file, 1 wait for it, 2 next file
 	UINT cancelRequested; // set to 1 by CancelFileLoader to stop

@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/VersusTagDraw.cpp
-Object 0x00136300-0x0013738F: the end of the action CVersusTagSelect (VersusTagSelectStart.hpp): the save data
-of the picked tags, the mounting of the memory units, the quads and surfaces of the tag pages and
-their drawing.
+CVersusTagSelect: the save data of the picked tags, the memory units, and the quads and surfaces of the page.
 */
 
 #include "CVersusTagCamera.hpp"
@@ -26,9 +24,8 @@ int CVersusTagSelect::ReadHardDiskTags(int unit) {
 
 // Address: 0x00136350
 // Status: matching
-// Reads the tag in `slot` from the drive `driveSlot` and copies its pixels (16 bits, the width and height of the
-// size of the tag) into the surface `surface` of the slot and size, locked for the copy. Returns 1 when read.
-// The locked pointer is copied to a local that is not address-taken, so that the loops keep it in a register.
+// Reads the tag in slot from the drive driveSlot and copies its pixels into the surface of its size. Returns
+// 1 when it was read.
 int CVersusTagSelect::CopyTagToSurface(int surface, int driveSlot, int slot) {
 	if (this->ReadTag(driveSlot, slot) == 1) {
 		UINT kind = g_vsTagHeader[0];
@@ -49,11 +46,9 @@ int CVersusTagSelect::CopyTagToSurface(int surface, int driveSlot, int slot) {
 
 // Address: 0x00136410
 // Status: matching
-// Puts the tags that the players have picked into the save data: first moves the tags of the first player
-// that has a controller (global 0x1C0 + index) to the first place when the global 0x1B5 is 1, then sets for
-// each player and size the selected tag, a custom one or the default one of the size (28 per size from the
-// number picked). The buffer of 0x80000 bytes that it allocates is not used. The swap keeps its loop (no
-// unrolling) with the temporaries as one PlayerTags, which also keeps the counter unscaled.
+// Puts the picked tags into the save data: for each player and size a custom tag or one of the 28 of the
+// game. When the global 0x1B5 is 1, the tags of the first player with a pad change places with those of
+// player 0.
 int CVersusTagSelect::SavePicks() {
 	g_pickBuffer = operator new(0x80000);
 	if (g_lpActMan->GetGlobal((eGLOBAL)0x1B5) == 1) {
@@ -98,7 +93,7 @@ int CVersusTagSelect::SavePicks() {
 
 // Address: 0x00136550
 // Status: matching
-// Unmounts the memory unit that is mounted (the drive letter is not 0).
+// Unmounts the memory unit.
 void CVersusTagSelect::UnmountMemoryUnit() {
 	if (this->mountedDrive != 0) {
 		XUnmountMU(this->mountedPort, this->mountedSlot);
@@ -178,10 +173,7 @@ void CVersusTagSelect::ReleaseQuads() {
 
 // Address: 0x00136720
 // Status: matching
-// Nested player and size loops with the index player * 5 + size, as ReleaseQuads: VC7 merges them into the
-// one byte offset of the original ([esi + DAT], outer end 0x50); a single running index does not.
-// Makes the surfaces of the tags of the four players, five sizes each: a texture of the key of the size
-// (g_tagTextureSizes) in g_tagTextureKeys and a surface of it in g_tagSurfaces, cleared.
+// Makes a texture and a cleared surface for each of the four players and five sizes of tag.
 void CVersusTagSelect::MakeTagSurfaces() {
 	for (int player = 0; player < 4; player++) {
 		for (int size = 0; size < 5; size++) {
@@ -196,8 +188,7 @@ void CVersusTagSelect::MakeTagSurfaces() {
 
 // Address: 0x001367D0
 // Status: matching
-// Releases the textures and deletes the surfaces that MakeTagSurfaces made. The nested loops with the index
-// player * 5 + size give the original byte offset and the null kept in ebx (see MakeTagSurfaces).
+// Releases what MakeTagSurfaces made.
 void CVersusTagSelect::ReleaseTagSurfaces() {
 	for (int player = 0; player < 4; player++) {
 		for (int size = 0; size < 5; size++) {
@@ -214,10 +205,8 @@ void CVersusTagSelect::ReleaseTagSurfaces() {
 
 // Address: 0x00136830
 // Status: matching
-// Draws a small mark at each of the five tags of the player: the selected one in the pulse of highlightAlpha
-// in red, the others in dark red; the marks are 102 units apart by player. A plain indexed loop: VC7
-// turns it into the walk over the y0 of g_sizeMarkRects and the quads that the original has. The vertices are
-// written in member order with the offset written out in each y.
+// Draws a mark at each of the five sizes of the player's tags, the selected one in the pulsing red, the
+// others dark.
 void CVersusTagSelect::DrawSizeMarks(int player) {
 	UINT selected = this->players[player].type;
 	if (selected >= 5) {
@@ -257,11 +246,8 @@ void CVersusTagSelect::DrawSizeMarks(int player) {
 
 // Address: 0x00136990
 // Status: matching
-// Draws the bar of the player: a dark band across the screen when the player is not in the game
-// (a negative number), otherwise a bar of the state of the player (1 and 6 the first rectangle, 2 the second,
-// 3 and 4 the third; the other states draw nothing) in the pulse colour, or cyan for 6. The vertices of the
-// bar are written in the order of their members, x of the first before the y offset (the original reuses
-// one register for both x).
+// Draws the bar at what the player is choosing (states 1 and 6 the first field, 2 the second, 3 and 4 the
+// third) in the pulsing colour, cyan in state 6. The row of a player who is not in the game is darkened.
 void CVersusTagSelect::DrawPlayerBar(int player) {
 	if (this->players[player].number < 0) {
 		float y = (float)(player * 0x66) + 36.0f;
@@ -405,13 +391,8 @@ void CVersusTagSelect::DrawMessageBox() {
 
 // Address: 0x00136E90
 // Status: matching
-// Spelling that the original needs: the quads and vertices are indexed in place (locals for them change the
-// registers and the frame), x and y are declared once for both branches (they share the slots), the row is
-// added to y in a statement of its own (fld, fiadd), and the products in u and v are parenthesized (VC7 keeps
-// the grouping, which schedules the store of x before player * 0x66; without them the two swap).
-// Draws the tags of the player: one size when GetKindSet returns -1, else the five. A tag of the game (driveSlot is
-// negative) is cut out of the picture of the tags, from the position that its selected number gives;
-// a custom tag is the texture that MakeTagSurfaces made, drawn across the whole rectangle.
+// Draws the tags of the player, all five sizes in Graffiti Wars, else one. A tag of the game is cut out of the
+// picture of the tags; a custom tag is the texture MakeTagSurfaces made.
 void CVersusTagSelect::DrawTags(int player) {
 	int count = this->GetKindSet() != -1 ? 1 : 5;
 	for (int i = 0; i < count; i++) {
@@ -423,6 +404,7 @@ void CVersusTagSelect::DrawTags(int player) {
 				y = g_tagPagePositions[i].y;
 				y += player * 0x66;
 				float selected = (float)this->tags[player].selected[i];
+				// the brackets count: without them the stores below come in another order
 				float u = (selected * g_tagPictureSteps[i].x) + g_tagPictureStarts[i].x;
 				float v = (selected * g_tagPictureSteps[i].y) + g_tagPictureStarts[i].y;
 

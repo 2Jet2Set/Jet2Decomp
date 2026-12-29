@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/TitleFiles.cpp
-The title files of FileManager and the table of their names by language, whose strings come out ahead of
-the title paths in the image.
+The title files of FileManager, with their names by language.
 */
 #include "EffectAndStageObjFiles.hpp"
 #include "FileTypeReaders.hpp"
@@ -48,12 +47,8 @@ void * FileManager::getTitle(UINT id, int kind, DWORD z) {
 
 // Address: 0x00038F10
 // Status: matching
-// The entry walk starts at the section and steps over its 16-byte header with entry++
-// (VC7 then copies the section to its own register and adds 0x10 in place; &data->first
-// gives a lea and other registers).
-// Makes the tables of the sections of the title .bin file: the first section
-// is the part textures of the models (a pointer or 0), the second the motions,
-// relocated by RelocateMotion.
+// Makes the tables of the title .bin file: the first section has the part textures of the models, the second
+// the motions.
 void FileManager::MakeTitleBinTables(FileSection * file) {
 	FileSectionEntry * fileEntry = &file->first;
 	for (UINT section = 0; section < file->count; section++) {
@@ -102,11 +97,8 @@ void FileManager::MakeTitleBinTables(FileSection * file) {
 
 // Address: 0x00039070
 // Status: matching
-// A FileManager method (it uses ecx).
-// The entries are walked as in 0x38F10 (entry++ over the section header); the one section
-// variable is reused for the second section.
-// Makes the tables of the sections of the title .dat file: the textures
-// (0xFFFFFFFF when a section has no data) and the models.
+// Makes the tables of the title .dat file: the textures (0xFFFFFFFF when a section has no data) and the
+// models.
 void FileManager::MakeTitleDatTables(FileSection * file) {
 	FileSectionEntry * fileEntry = &file->first;
 	FileSectionEntry * entry = SECTION_DATA(FileSectionEntry, file, fileEntry);

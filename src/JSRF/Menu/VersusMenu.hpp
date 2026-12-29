@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/VersusMenu.hpp
-Declarations for the object at 0x00137570 (see VersusMenu.cpp): the versus menu CVersusMenu
-(action 0x1DEB, vtable 0x001DEA20).
+The missions and the default tags of the versus menu; the class is in CVersusMenu.hpp.
 */
 
 #ifndef VERSUSMENU_HPP

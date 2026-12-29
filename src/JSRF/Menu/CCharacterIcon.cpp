@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CCharacterIcon.cpp
-Object 0x000FF8E0-0x000FFB8F: the action CCharacterIcon (vtable 0x001D1C70, 16
-slots, 0x70 bytes; the exception handler 0x00189808 serves its constructor).
+CCharacterIcon, the character icon of a message window.
 */
 
 #include "CCharacterIcon.hpp"
@@ -106,5 +105,4 @@ void CCharacterIcon::DrawListDefault(unsigned phase) {
 
 // Address: 0x000FFB70
 // Status: matching
-// CCharacterIcon::`scalar_deleting_destructor', generated here with the vtable
-// by the destructor 0x000FF9B0.
+// CCharacterIcon::`scalar_deleting_destructor', generated with the vtable.

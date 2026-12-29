@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/MapStageLoaders.cpp
-Object begins at 0x352D0 (a fresh EH block, after the SprNorm reader), and
-continues through the stage and effect-reader setup at 0x3687F. The next EH
-block starts at 0x36880.
+The map and stage files of FileManager: init, check, get, read and free.
 */
 #include <string.h>
 #include "MapStageLoaders.hpp"

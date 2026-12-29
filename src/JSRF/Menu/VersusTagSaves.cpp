@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/VersusTagSaves.cpp
-CVersusTagSelect, 0x00135310-0x00136270.
+CVersusTagSelect: the input of the players and the reading of the tags from the saves.
 */
 
 #include <string.h>
@@ -122,14 +122,10 @@ WCHAR g_vsSaveGameName[16] = { 0 };
 
 // Address: 0x00135310
 // Status: matching
-// Draws the number of the tag a player has picked on the player's row: "No." and the number in
-// three digits without the leading zeros, or dashes when there is none. The digits are split as the
-// save names split them (WriteSaveName), the ones of a number below ten masked with 0xF. The row is computed in two
-// statements (the add of 100 then follows the test of the tag, as in the original), and the tens are
-// drawn after a hundreds digit through a flag set by that draw.
+// Draws the number of the picked tag, three digits without leading zeros, or dashes when there is none.
 void CVersusTagSelect::DrawTagNumber(int player) {
 	float y = (float)player * 102.0f;
-	y += 100.0f;
+	y += 100.0f;   // apart: added above, it would come before the test
 	if (this->players[player].tag < 0) {
 		drawTextNow(360.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, "-----------");
 		return;
@@ -167,20 +163,16 @@ void CVersusTagSelect::DrawTagNumber(int player) {
 
 // Address: 0x001354A0
 // Status: matching
-// -1 when the global 0x1B6 is 3 (Graffiti Wars), else 0. Declared inline: under /Ob1 the compiler then expands it into
-// ReadKindRowInput, as the original does, and still emits this body.
+// The set of tag kinds: -1 in Graffiti Wars (global 0x1B6 is 3), else 0. Inline, as ReadKindRowInput holds it
+// expanded.
 inline int CVersusTagSelect::GetKindSet() {
 	return (g_lpActMan->GetGlobal((eGLOBAL)0x1B6) != 3) - 1;
 }
 
 // Address: 0x001354C0
 // Status: matching
-// The row of the table (set + 1, 0 or 1) is set in each arm, where the tail reads it: the original keeps it in the
-// index (`lea edx, [ebp + ebp*4 + 5]`) against the table's own address, where a row computed in the index itself has
-// its ten entries folded into the displacement. The tail stays written in both arms (once behind them, set loses ebp).
-// The input of a player in state 2, who moves through the ten entries of the kind row: down and up
-// move the entry (and set the kind of tag of the entry, with no tag picked), right goes to state 4
-// (the lists of tags) and left to state 1, each with the sound 3. A button held for 26 frames repeats.
+// The input of a player in state 2, on the kind of tag: up and down step through its ten entries, right goes
+// to the tag (state 4), left to the confirm field (state 1). A direction repeats after 26 frames.
 void CVersusTagSelect::ReadKindRowInput(int player) {
 	int set = this->GetKindSet();
 	int entry = this->players[player].kindEntry;
@@ -286,8 +278,7 @@ int CVersusTagSelect::IsTagFree(int driveSlot, int number, int player) {
 // Status: matching
 // Draws the name of the kind of tag a player is on, and its number, on the player's row.
 void CVersusTagSelect::DrawPlayerRow(int player) {
-	// The row is computed into a local first: the original adds 100.0 before it reserves the
-	// stack slot of the argument.
+	// in a local: as an argument it compiles differently
 	float y = 100.0f + ((float)player * 102.0f);
 	drawTextNow(230.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, g_tagTypeNames[this->players[player].type]);
 	this->DrawTagNumber(player);
@@ -334,10 +325,8 @@ int CVersusTagSelect::FindFreeTag(int driveSlot, UINT kind, int from, int backwa
 
 // Address: 0x001358B0
 // Status: matching
-// The input of a player in state 4 (the lists of tags): up and down move through the tags of the
-// kind (the graffiti tags 0 to 4 and the custom tags of the hard disk), right goes to state 1 and
-// left to state 2, each with the sound 3. A pick is stored in tags, with the drive slot
-// for a custom tag and -1 for a graffiti tag.
+// The input of a player in state 4, on the tag: up and down step through the tags of the kind and the custom
+// tags of the hard disk, right goes to the confirm field (state 1), left to the kind (state 2).
 void CVersusTagSelect::ReadTagListInput(int player) {
 	int driveSlot = this->players[player].driveSlot;
 	int tag = this->players[player].tag;
@@ -427,10 +416,8 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 
 // Address: 0x00135B40
 // Status: matching
-// One step of a player: counts the frames the four directions are held (for a player in the game),
-// then runs the step of the state of the player (0 start, 1 the confirm field, 2 the kind row, 4 the
-// lists of tags; 3 and above 4 do nothing). The start state puts the player in state 2, or 5 when
-// the player is not in the game, and clears the picks.
+// One step of a player: counts how long each direction is held, then runs the state: 0 start, 1 the confirm
+// field, 2 the kind, 4 the tag. A player who is not in the game goes from 0 to 5.
 void CVersusTagSelect::StepPlayer(int player) {
 	int number = this->players[player].number;
 	if (number >= 0) {
@@ -528,10 +515,8 @@ void CVersusTagSelect::WriteSaveName(BOOL fromHardDisk, int slot) {
 
 // Address: 0x00135DF0
 // Status: matching
-// Reads the tag in `slot` from the save game of the drive `drive` (the hard disk or a memory unit): the
-// header, seven signatures and the pixels, checking the signature of the header and of the pixels and the
-// magic 'JSRF'. On success the slot is marked loaded and takes the size of the tag. The signatures
-// 2-6 are read and not checked.
+// Reads the tag in slot from the save game on the drive and checks the signatures of its header and pixels
+// and the magic 'JSRF'. The signatures 2 to 6 are not checked.
 int CVersusTagSelect::ReadTagFile(char drive, int driveSlot, int slot) {
 	this->loaded[slot] = 0;
 	char root[] = "X:\\";
@@ -689,8 +674,8 @@ int CVersusTagSelect::ReadTagHeader(char drive, int driveSlot, int slot) {
 
 // Address: 0x00136270
 // Status: matching
-// Reads the tag in `slot` from the memory unit `driveSlot` (0-7, mounted for the call, drive letter in mountedDrive)
-// or, for the numbers from 8 on, from the hard disk U:. Returns whether it was read.
+// Reads the tag in slot from a memory unit (driveSlot 0 to 7, mounted for the call) or the hard disk (8 and
+// above). Returns whether it was read.
 BOOL CVersusTagSelect::ReadTag(int driveSlot, int slot) {
 	int read;
 	if (driveSlot < 8) {

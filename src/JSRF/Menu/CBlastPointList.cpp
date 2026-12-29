@@ -1,19 +1,11 @@
 /* JSRF Decompilation: JSRF/Menu/CBlastPointList.cpp
-Object 0x000DA940-0x000DAC8F: the action CBlastPointList (vtable 0x001CE6A0, 0x48
-bytes), which keeps a list of places made from a record, and the element class
-CBlastPoint (vtable 0x001CE6E0) of the list.
-
-Order. The action is written constructor, destructor, Exec0Default, then the
-element class with its constructor and destructor inline behind its methods,
-then the factory. The action's constructor expands the element's and so waits
-for it; both scalar deleting destructors wait for their destructors and the
-factory for the constructor, so those four come out last in source order.
+CBlastPointList, the action that keeps the places of a mission record that go off, and CBlastPoint, one of
+them.
 */
 
 #include "CBlastPointList.hpp"
 
-// The state functions of an element by state number (pointers to virtual
-// members: the compiler makes the vcall thunks)
+// The steps of a place, by its state
 typedef void (CBlastPoint::*BlastPointState)();
 // Address: 0x002174BC
 BlastPointState g_blastPointStates[4] = {

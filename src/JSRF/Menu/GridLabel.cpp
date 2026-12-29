@@ -1,16 +1,9 @@
 /* JSRF Decompilation: JSRF/Menu/GridLabel.cpp
-Object 0x00119F70-0x0011A20D: the label object CGridLabel (vtable 0x001D7BA0; the exception
-handler 0x00189FB8 serves its constructor), in original address order: the constructor, the
-destructor (a store of the vtable and a jump to the base destructor), Exec0Default (slot 1), the
-draw method DrawListDefault (slot 3, jump table 0x0011A1D0 and byte table 0x0011A1DC) and the scalar
-deleting destructor (slot 0).
-
+CGridLabel, the label of one player in the character grid.
 */
 
 #include "GridLabel.hpp"
 #include "../Files/Files.hpp"
-
-// The graphics interface's vtable is read again at every call.
 
 // Address: 0x00119F70
 // Status: matching
@@ -29,7 +22,7 @@ CGridLabel::CGridLabel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 
 // Address: 0x0011A020
 // Status: matching
-// Not declared in the original: the implicit destructor (the vtable store and the base destructor).
+// Not declared in the original: the implicit destructor.
 CGridLabel::~CGridLabel() {
 }
 

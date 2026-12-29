@@ -1,10 +1,8 @@
 /* JSRF Decompilation: JSRF/Files/PlayerFileLoaders.cpp
-Object 0x00031450-0x0003317F: the loaders for the player files of
-FileManager: the current players (eFILETYPE_CURRENT_PLAYER: the players of the
-four slots, one after another) and one player (eFILETYPE_PLAYER). A player is
-loaded from its .bin and .dat (D:\Media\Player\<name>) and shares the
-animations of its size class (D:\Media\Player\<size>.bin) with the other players
-of that class; it counts the users of the common sounds and of its own.
+The player files of FileManager: the current players (eFILETYPE_CURRENT_PLAYER: those of the four slots, one
+after another) and one player (eFILETYPE_PLAYER). A player is loaded from its .bin and .dat
+(D:\Media\Player\<name>), shares the animations of its size class (<size>.bin) and counts the users of the
+common sounds and of its own.
 */
 
 #include <string.h>
@@ -85,13 +83,8 @@ LoadedSharedAnims * FileManager::GetLoadedSharedAnims(UINT id) {
 
 // Address: 0x00031560
 // Status: matching
-// Relocates the animations file (D:\Media\Player\<size>.bin) of a size class: four
-// sections, each a table of entries (the offsets in the entries become
-// pointers): the first and the fourth hold one block (kept at 0x530 and 0x534
-// of the record), the second the motions (relocated with RelocateMotion),
-// the third the camera motions (relocated with RelocateCameraMotion).
-// The two blocks are stored in the record and read back into their locals: with `stats` and `tables` set first and
-// then stored, VC7 swaps the file and the section index between eax and ecx.
+// Relocates the animations file of a size class (D:\Media\Player\<size>.bin). Of its four sections the first
+// and the fourth hold one block each, the second the motions and the third the camera animations.
 void FileManager::ParseSharedAnims(FileSection * file, LoadedSharedAnims * anims) {
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
@@ -164,10 +157,7 @@ void FileManager::ParseSharedAnims(FileSection * file, LoadedSharedAnims * anims
 
 // Address: 0x00031750
 // Status: matching
-// Relocates the .bin of a player (D:\Media\Player\<name>.bin): the same four
-// sections as the animations file, kept at 0x640, 0x11C, 0x648 and 0x644 of the
-// record; the first and the fourth sections are laid out as in the animations
-// file. Written the way of ParseSharedAnims: the blocks are stored in the record and read back.
+// Relocates the .bin of a player (D:\Media\Player\<name>.bin), which has the sections of the animations file.
 void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character) {
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
@@ -523,11 +513,9 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 
 // Address: 0x000320A0
 // Status: matching
-// Reader of the current players: for each of the four slots (the characters in the
-// globals eGLOBAL_CHARID_P1 on) that is not loaded yet, reads the animations of the
-// size class unless another player holds them, the .bin and the .dat, and the sound
-// effect files unless loaded, one step per call (the state is
-// nextCurrentCharReadSwitch; eREADCURRENTPLAYERPROGRESS_NEXTSLOT picks the next slot).
+// Reads the current players, one step a call: for each of the four slots (eGLOBAL_CHARID_P1 on) whose player
+// is not loaded yet the animations of the size class, unless another player holds them, the .bin, the .dat
+// and the sounds.
 BOOL FileManager::readCurrentPlayer() {
 	char pathBuf[260];
 	switch (this->nextCurrentCharReadSwitch) {
@@ -681,10 +669,8 @@ BOOL FileManager::readCurrentPlayer() {
 
 // Address: 0x00032610
 // Status: matching
-// Getter of the current players (eFILETYPE_PLAYER has its own, 0x33180): finds the
-// loaded player (by the id, else by the low byte of the ids, which carry a flag in
-// bit 8) and its shared animations, and returns what the kind y asks for, taking
-// the animations' block where the player has none.
+// What the kind y asks for of a current player: found by the id, else by the low byte of the ids (bit 8 is a
+// flag). Where the player has no block of its own it is that of the shared animations.
 void * FileManager::getCurrentPlayer(UINT id, UINT y, UINT z) {
 	LoadedCharacter * ch = this->characters;
 	while (ch != NULL) {

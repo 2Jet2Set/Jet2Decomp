@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CFullScreenView.cpp
-Object 0x0001DA20-0x0001DC1D: the action CFullScreenView (vtable
-0x001C4580), the full screen drawing parent of the
-text renderer that ActSequence::Init makes. The functions are the destructor,
-DrawListDefault, the constructor and the scalar deleting destructor.
+CFullScreenView, the full screen view that the text renderer is drawn in; ActSequence::Init makes it.
 */
 
 #include <string.h>
@@ -15,9 +12,8 @@ DrawListDefault, the constructor and the scalar deleting destructor.
 
 // Address: 0x0001DAF0
 // Status: matching
-// Defined first, see the unit header. Sets the camera (eye at the origin,
-// looking at (0, 0, 3000)) and the full screen, and the default light (white,
-// pointing along z, no fog) that the object's children are drawn with.
+// Sets the camera (at the origin, looking along z), the full screen, and the light that the children are
+// drawn with: white, along z, without fog.
 CFullScreenView::CFullScreenView(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CDrawBase(lpParent, ActID, ActFlag) {
 	LightSettings light;
@@ -47,7 +43,7 @@ CFullScreenView::CFullScreenView(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 
 // Address: 0x0001DA20
 // Status: matching
-// Deletes the child it made, if any (its id is kept at 0x98).
+// Deletes the child it made, if any.
 CFullScreenView::~CFullScreenView() {
 	if (this->childActID != eACTID_ACTSEQUENCE) {
 		CActBase * action = g_lpActMan->GetAction((eACTID)this->childActID);

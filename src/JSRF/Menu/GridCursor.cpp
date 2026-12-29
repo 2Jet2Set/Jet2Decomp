@@ -1,15 +1,11 @@
 /* JSRF Decompilation: JSRF/Menu/GridCursor.cpp
-Object 0x001197F0-0x00119F6F: the members of the menu cursor CGridCursor (vtable 0x001D7B60)
-after its constructor, in original address order.
-
+CGridCursor, the cursor of one player in the character grid.
 */
 
 #include "GridCursor.hpp"
 #include "../Files/Files.hpp"
 #include "../Input/PadHost.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
-
-// The graphics interface's vtable is read again at every call.
 
 // Address: 0x001196A0
 // Status: matching
@@ -83,7 +79,7 @@ void CGridCursor::Exec0Default() {
 
 // Address: 0x001197F0
 // Status: matching
-// Not declared in the original: the implicit destructor (the vtable store and the base destructor).
+// Not declared in the original: the implicit destructor.
 CGridCursor::~CGridCursor() {
 }
 

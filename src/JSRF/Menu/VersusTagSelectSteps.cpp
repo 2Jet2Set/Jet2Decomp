@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/VersusTagSelectSteps.cpp
-CVersusTagSelect, 0x00134D70-0x00134F00.
+CVersusTagSelect: the steps of the page.
 */
 
 #include "VersusTagSelectStart.hpp"
@@ -33,9 +33,8 @@ nextKind:;
 
 // Address: 0x00134E00
 // Status: matching
-// Once the versus menu is in state 3: when a player who is in the game and is not in state 1 presses
-// B or back (buttons 8 and 2, which VC7 tests as one mask), the action moves to state 6 and the sound manager plays a sound (8, 2);
-// returns 1 then, else 0.
+// Whether a player in the game who is not on the confirm field has pressed B or back; the page then goes to
+// state 6.
 int CVersusTagSelect::IsBackPressed() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() == 3) {
@@ -66,12 +65,10 @@ int CVersusTagSelect::IsBackPressed() {
 
 // Address: 0x00134F00
 // Status: matching
-// Slot 1. The steps of the choice (the state, 0 to 0xB): 0 and 1 wait for the versus menu to be in
-// state 3; 2 reads the numbers of the players and the pads and starts the choice; 4 starts it again; 5 lets the
-// players pick (pads lost: 9, which waits for them) until every player is done (state 5 or 6),
-// then gives the free tags to the players who are not in the game (7); 6 goes back to waiting;
-// 7 shows the progress screen; 8 starts loading (10, 11 wait for the textures of the
-// tags) and hands the result to the versus menu with 2 or 4.
+// The steps of the page. 0 and 1 wait for the menu to show it, 2 starts the choice, 4 starts it over. In 5
+// the players pick, until all are done; then the players who are not in the game get free tags (7). 6 goes
+// back to the characters, 9 waits for missing pads. 8 saves the picks, 10 and 11 wait for the textures of the
+// tags; then the menu moves on.
 void CVersusTagSelect::Exec0Default() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	switch (this->state) {

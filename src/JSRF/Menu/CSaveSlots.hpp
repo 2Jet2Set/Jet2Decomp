@@ -1,5 +1,6 @@
-/* A child action of the save menu (CSaveMenu::children[1], vtable 0x001D8CD0, 0xA0 bytes, SaveSlots):
-the three save slots, following the cursor of the menu. */
+/* JSRF Decompilation: JSRF/Menu/CSaveSlots.hpp
+CSaveSlots, the page of the save menu with the three slots (CSaveMenu::children[1]).
+*/
 #ifndef CSAVESLOTS_HPP
 #define CSAVESLOTS_HPP
 

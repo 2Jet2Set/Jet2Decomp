@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CSystemPage.hpp
-Declarations for the object at 0x0011FC00 (see CSystemPage.cpp): the members of the action
-CSystemPage (vtable 0x001D9090), a page of the full garage menu (CRoboyMenuFull, page 1) that draws
-two sprites, the title of the page and an animated background.
+What CSystemPage.cpp needs; the class is in SystemPage.hpp.
 */
 
 #ifndef CSYSTEMPAGE_HPP

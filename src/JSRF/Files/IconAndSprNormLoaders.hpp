@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/IconAndSprNormLoaders.hpp
-Types of the object at 0x00033B40-0x000352CF: the loaders for the character
-icon files (eFILETYPE 13 and 16: the icons D:\Media\Disp\charicon\charNN.dat of
-a chosen character and of the current players) and the loader for the SprNorm
-sprite files (eFILETYPE 10) of FileManager.
-
-FileManager (FileManager.hpp) declares the methods and members.
+The records of the character icons and of the SprNorm sprite files.
 */
 
 #ifndef ICONANDSPRNORMLOADERS_HPP

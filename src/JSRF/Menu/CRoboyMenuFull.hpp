@@ -1,5 +1,6 @@
-/* The full garage menu CRoboyMenuFull (vtable 0x001CCCD8, 0x17C bytes, RoboyMenuFull): 17 pages of items, each
-shown by a child action. */
+/* JSRF Decompilation: JSRF/Menu/CRoboyMenuFull.hpp
+CRoboyMenuFull, the full garage menu: 17 pages of items, drawn by child actions.
+*/
 #ifndef CROBOYMENUFULL_HPP
 #define CROBOYMENUFULL_HPP
 

@@ -1,15 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CTitleScreen.cpp
-Object 0x0007D5D0-0x0007E00F: the title screen action
-CTitleScreen. The draw-tree action CTitleScreenHost that makes it is the next
-object (CTitleScreenHost.cpp).
-
-Order. The state methods are defined in the order of the two tables. What
-uses nothing defined behind it comes out first; the rest waited and follows in
-source order behind the scalar deleting destructor (which waits for the
-destructor): the draw function (it calls SetView, defined at the end), the
-four exec states that call UpdateControllerConnections, the draw state made of two smaller
-ones (inline, the second defined behind it) and the one that calls
-DrawMenuItems.
+CTitleScreen, the title screen. CTitleScreenHost, which makes it, is in CTitleScreenHost.cpp.
 */
 
 #include "CTitleScreen.hpp"
@@ -29,9 +19,7 @@ extern UINT g_activeController;
 int IsFadeOver();
 void setMusic(int id, UINT fadeFrames);
 
-// Exec and draw methods of CTitleScreen by state (the tables are in .data in
-// front of the vectors below; entry 8 is a method with no code, folded into
-// 0x00011C90, and entry 9 is not set)
+// The exec and the draw methods by state
 static void (CTitleScreen::*g_titleStateExecs[])() = {
 	&CTitleScreen::WaitOneSecond,
 	&CTitleScreen::PlayAnimationForward,
@@ -201,9 +189,8 @@ void CTitleScreen::PulsePressStart() {
 
 // Address: 0x0007DBD0
 // Status: matching
-// Up (a held 0x1000 or a stick pushed up) wins over down (0x2000 or the stick down); with neither, a press of A or
-// Start chooses the item, and 600 idle frames run the animation backward (state 5). The stick searches set flags,
-// tested behind them (the compiler threads them into jumps).
+// Up wins over down. With neither, A or start chooses the item, and after 600 idle frames the animation runs
+// backward (state 5).
 void CTitleScreen::RunTitleMenu() {
 	this->menuFrames++;
 	BOOL up = FALSE;
@@ -429,9 +416,7 @@ inline void CTitleScreen::SetView() {
 
 // Address: 0x0007DA10
 // Status: matching
-// CTitleScreen::`scalar_deleting_destructor', generated here with the vtable
-// by the constructor 0x0007D5D0.
+// CTitleScreen::`scalar_deleting_destructor', generated with the vtable.
 
-// Eliminated by link time code generation (aliased with 0x00011C90)
 void CTitleScreen::nop() {
 }

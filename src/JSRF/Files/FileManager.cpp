@@ -1,30 +1,9 @@
 /* JSRF Decompilation: JSRF/Files/FileManager.cpp
-Object 0x0002D080-0x00030D63: FileManager code for the file types Mark default textures
-(readMarkDefault), Mark press or tex (the graffiti images: init 0x2D240, read
-0x2DBE0 and the helpers 0x2D480-0x2DA70), Mark (the loaders for list, model,
-wall, keyboard, font, texture, motion and camera, readMark and the free
-function), Misc, mission bin, mission data and the init/check/get functions of
-People.
+What the graffiti menu and the missions read through FileManager: the graffiti images (Mark press or tex), the
+menu's own files (Mark), Misc, and the .bin and the .dat of a mission.
 
-The front part (0x2D080-0x2E170) has no EH frame, so no EH block ties it to
-the Mark loaders; it is in this object because the file types follow each other
-in table order (default, press or tex, Mark) and the earlier FileManager code
-(readFont 0x2C040, readGarage 0x2C360) is of other types.
-
-Every function here is a FileManager method (the callers pass the manager in
-ecx), as are the loaders 0x2E740-0x2EC50 and 0x2F6B0/0x2F7F0. The slots of the five FileManager function tables (init
-0x1EC068, read 0x1EC0F0, check 0x1EC178, get 0x1EC200, free 0x1EC288; 33
-entries each, indexed by eFILETYPE) name the others: Mark (19) read 0x2ED30
-and free 0x2F420, Misc (11) 0x2F5A0/30120/2F5F0/2F600/30230, mission bin (0)
-0x30490/304F0/30630/30660/307A0, mission data (29) 0x30690/30850/30720/30750/
-30B30, People (12) init 0x30D00, check 0x30D20, get 0x30D40.
-
-
-
-g_combinedImage (the combined graffiti image) is a static of this object: no other
-unit uses it, and CopyTagToImage only matches when VC7 knows its stores cannot
-alias it. g_customTagPixels (the custom tag pixels) is static for the same reason:
-the copy loop of ReadCustomTagFile keeps it in a register only then.
+g_combinedImage and g_customTagPixels are static, as nothing else uses them; the loops that copy them compile
+differently for a global.
 */
 
 #include <string.h>
@@ -350,13 +329,8 @@ TagImageFile * FileManager::getMarkPressOrTex(UINT id, UINT y, UINT z) {
 
 // Address: 0x0002D480
 // Status: matching
-// The digits are 16-bit (wide characters). The tens digit divides number - number /
-// 100 * 100 rather than reusing the 16-bit hundreds digit: the original computes
-// hundreds * 100 once as an int for tens and again for ones (where it sums
-// tens * 0xFFF6 - hundreds * 100 + number). The wide string GRAFFITI000 (the name of the
-// custom graffiti save, "GRAFFITI" and the three digits of index + 1) is built in
-// g_graffitiSaveName; the digit for numbers below ten is masked with 0xF as in the
-// original (`and ecx, 0xf`).
+// Writes GRAFFITI and the three digits of index + 1, the name of a custom graffiti save, to
+// g_graffitiSaveName.
 void FormatGraffitiName(int index) {
 	int number = index + 1;
 	unsigned short hundreds;
@@ -561,11 +535,8 @@ BOOL FileManager::WriteTagTexture(UINT index) {
 
 // Address: 0x0002DA70
 // Status: matching
-// Plain column loops (VC7 makes the count/pointer do-while itself); g_combinedImage
-// is a static of this object, so the stores cannot alias it and its load stays
-// out of the inner loop. Copies the pixels of one
-// tag size (x, y, width, height from g_tagRects, in blocks of 128 x 32) of the
-// gang or player into the 1024-wide image at g_combinedImage.
+// Copies the pixels of one size of tag (its rectangle in g_tagRects, in blocks of 128 x 32) of a gang or a
+// player into the 1024 pixels wide g_combinedImage.
 void FileManager::CopyTagToImage(UINT size, UINT gang) {
 	DWORD * file = (DWORD *)this->tagImage.file;
 	UINT y = g_tagRects[size][1] + gang * 2;
@@ -1062,9 +1033,8 @@ void FileManager::SetFont1Bins(FileSection * file) {
 
 // Address: 0x0002E9D0
 // Status: matching
-// The texture file: the keys of the entries are stored in four single slots
-// and three arrays (the entries 0x27-0x76, 0x77-0xC6 and the rest). The
-// declaration order of the three array cursors decides which one keeps ebp.
+// Takes the textures of the menu from their file: four single ones, then the entries 0x27 to 0x76, 0x77 to
+// 0xC6 and the rest as arrays.
 void FileManager::ParseMarkTextures(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	FileSectionEntry * entry = &file->first;
@@ -1191,10 +1161,8 @@ void FileManager::SetCameraDat(FileSection * file) {
 
 // Address: 0x0002ED30
 // Status: matching
-// Reads the files of the graffiti menu (A:\Media\Mark) one step at a time: each
-// state starts a read (the paths of the language dependent files are chosen
-// with a switch that has no default, as the original), waits for it to be
-// complete and hands the file to its loader. The states fall through.
+// Reads the files of the graffiti menu (A:\Media\Mark), one step a call: each state starts a read, waits for
+// it and hands the file to its loader.
 BOOL FileManager::readMark() {
 	char path[256];
 	switch (this->markReadState) {

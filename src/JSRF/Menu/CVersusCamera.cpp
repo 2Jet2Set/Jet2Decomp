@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CVersusCamera.cpp
-Object 0x00137390-0x0013756F: the action CVersusCamera (vtable 0x001DE9E0; the exception handler
-0x0018A2D8 serves its constructor).
+CVersusCamera, which draws the versus menu.
 */
 
 #include "CVersusCamera.hpp"
@@ -14,11 +13,9 @@ CVersusCamera::CVersusCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->ResetView();
 }
 
-// 0x00137550 is the scalar deleting destructor (slot 0), generated here.
-
 // Address: 0x00137390
 // Status: matching
-// Not declared in the original: the implicit destructor (the vtable store and the base destructor).
+// Not declared in the original: the implicit destructor.
 CVersusCamera::~CVersusCamera() {
 }
 

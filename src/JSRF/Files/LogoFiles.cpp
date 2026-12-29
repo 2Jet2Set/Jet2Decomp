@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/LogoFiles.cpp
-The logo files of FileManager and the table of their names by language, whose strings come out ahead of
-the logo path in the image.
+The logo files of FileManager, with their names by language.
 */
 #include "EffectAndStageObjFiles.hpp"
 #include "../Core/CTextureSlots.hpp"
@@ -51,7 +50,6 @@ void FileManager::freeLogo(DWORD id) {
 
 // Address: 0x000397E0
 // Status: matching
-// Indexing the texture array by i (strength-reduced by VC7) saves ebx only after the guard.
 // Makes the textures of the logo file (0xFFFFFFFF when a section has no data).
 void FileManager::MakeLogoTextures(FileSection * file) {
 	FileSectionEntry * entry = &file->first;
@@ -68,8 +66,6 @@ void FileManager::MakeLogoTextures(FileSection * file) {
 
 // Address: 0x00039850
 // Status: matching
-// The state 1 work sits inside `if (FinishRead())` with a break after: an early
-// `return FALSE` there lets VC7 cross-jump the state 2 return into the state 1 tail.
 // Reads the logo file of the language (Title\<logo>).
 BOOL FileManager::readLogo() {
 	char path[260];

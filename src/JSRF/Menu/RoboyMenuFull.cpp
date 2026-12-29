@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/RoboyMenuFull.cpp
-Object 0x00074D60-0x000776EF: CRoboyMenuFull, the full
-garage menu, and the global resetHighScores.
-
-The code at
-0x000776F0-0x0007820D belongs to CPauseScreen (0x000776F0 is slot 1 of
-its vtable 0x001CCD18, the helpers after it work on its fields and are called
-by its constructor), so it is in PauseScreen.cpp. See that file.
+CRoboyMenuFull, the full garage menu, and resetHighScores. Its input is in Input/RoboyMenuInput.cpp.
 */
 
 #include <string.h>
@@ -107,14 +101,11 @@ void CRoboyMenuFull::Exec0Default() {
 
 // Address: 0x00074E50
 // Status: matching
-// Selected item of a page (called by the child objects with ecx = the menu).
+// The item under the cursor of a page.
 int CRoboyMenuFull::PageSelection(int page) {
 	return this->pages[page].selection;
 }
 
-// Slot 9 of the vtable: the body is identical to
-// CPauseScreen::DrawListCoveredPause (0x00077730), into which the
-// linker folded it.
 inline void CRoboyMenuFull::DrawListCoveredPause(unsigned) {
 	D3DRECT viewport = { 0, 0, 640, 480 };
 	g_pMGameGLInterface->SetDepthBias(0);
@@ -164,9 +155,7 @@ void CRoboyMenuFull::SetState(DWORD state) {
 
 // Address: 0x00074F10
 // Status: matching
-// Creates (create TRUE) or deletes the child object that draws a page. The
-// cases are in the original's order (the order of their exception states
-// and code): 0, 6, 1, 3, 8-11, 13, 5.
+// Makes (create) or deletes the child that draws a page.
 void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 	CActBase * child;
 	switch (page) {
@@ -331,9 +320,8 @@ void CRoboyMenuFull::FillOptionItems() {
 
 // Address: 0x00075640
 // Status: matching
-// Items of page 5 (garage music): songCount songs, values 0x1E onwards, all
-// enabled; enables item 4 of page 0. The enabled flag is written twice and
-// read back, as in the original.
+// The items of page 5, the songs of the garage. The page can be opened (item 4 of the main page) once there
+// is one.
 void CRoboyMenuFull::FillMusicItems() {
 	UINT i;
 	if (this->items[5] != NULL) {
@@ -432,12 +420,8 @@ void CRoboyMenuFull::FillStageItems() {
 
 // Address: 0x00075CE0
 // Status: matching
-// CRoboyMenuFull::`scalar_deleting_destructor', generated here with the
-// vtable by the constructor.
+// CRoboyMenuFull::`scalar_deleting_destructor', generated with the vtable.
 
-// Slot 13: not in this object's code; folded into the identical body at
-// 0x000AECC0 (a virtual call of slot 1). Slot 15: folded into 0x000B3DE0 (a
-// virtual call of slot 3).
 inline void CRoboyMenuFull::Exec0UncoveredPause() {
 	this->Exec0Default();
 }

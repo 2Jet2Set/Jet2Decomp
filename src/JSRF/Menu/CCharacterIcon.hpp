@@ -1,11 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CCharacterIcon.hpp
-Declarations for the object at 0x000FF8E0 (see CCharacterIcon.cpp): the action
-CCharacterIcon (vtable 0x001D1C70, 16 slots, 0x70 bytes), a character icon and a
-looping sprite that a message window (CMessageWindow, CMessageWindow.hpp) makes
-for the type 0 and that lives until the window lets it go.
-
-CMessageWindow.hpp declares this class with only its constructor; it should
-include this header instead.
+CCharacterIcon, a character icon and a looping sprite, which a message window (CMessageWindow) of type 0 makes
+and which live until the window lets them go.
 */
 
 #ifndef CCHARACTERICON_HPP

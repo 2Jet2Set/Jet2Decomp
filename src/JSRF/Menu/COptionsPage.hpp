@@ -1,5 +1,6 @@
-/* A page of the full garage menu CRoboyMenuFull (vtable 0x001D8898, 0xCC bytes, OptionsPage): a row of three
-sprites, two icons and two sliders. */
+/* JSRF Decompilation: JSRF/Menu/COptionsPage.hpp
+COptionsPage, the page of the full garage menu with the options: three sprites, two icons and two sliders.
+*/
 #ifndef COPTIONSPAGE_HPP
 #define COPTIONSPAGE_HPP
 

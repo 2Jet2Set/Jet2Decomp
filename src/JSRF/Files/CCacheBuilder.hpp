@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/CCacheBuilder.hpp
-Types of the object at 0x00024C90-0x000252DF: CCacheBuilder, the action that builds
-the file cache in the background (it copies the files named by the cache tables
-Cache00.tbl to Cache08.tbl to the Z: drive, one file per step, and leaves a marker
-file for each table it finished), and the global functions that start and control it.
-SCacheTable, the format of a cache table file, is read by FileManager
-(FileTypeReaders, declared in FileManager.hpp), which this header is included from.
+CCacheBuilder, the action that copies the files named by Cache00.tbl to Cache08.tbl to the Z: drive, one file
+a step, and leaves a marker file for each table it has finished.
 */
 
 #ifndef CCACHEBUILDER_HPP

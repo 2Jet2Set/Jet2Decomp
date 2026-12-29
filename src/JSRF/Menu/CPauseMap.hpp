@@ -1,5 +1,7 @@
-/* The map of the pause screen of a mission (vtable 0x001D2B28, 0x194 bytes, PauseMap): made by the 0x1167
-object, it draws the map file of the stage with the markers, the pins of the mission and the path. */
+/* JSRF Decompilation: JSRF/Menu/CPauseMap.hpp
+CPauseMap, the map of the pause screen: the map file of the stage with the markers, the pins of the mission
+and the path.
+*/
 #ifndef CPAUSEMAP_HPP
 #define CPAUSEMAP_HPP
 

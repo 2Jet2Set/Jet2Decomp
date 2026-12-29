@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CharacterPortraits.hpp
-Declarations for the object at 0x00115770 (see CharacterPortraits.cpp): the page of the pause
-screen with the portraits of the characters.
+The ADX middleware's declarations and the tables of the music, voice and sound effect files. The class
+CCharacterPortraits is in CCharacterPortraits.hpp.
 */
 
 #ifndef CHARACTERPORTRAITS_HPP

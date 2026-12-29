@@ -1,5 +1,6 @@
-/* The versus menu CVersusMenu (action 0x1DEB, VersusMenu): the page it shows and the page asked
-for (3 once the pads are set up). */
+/* JSRF Decompilation: JSRF/Menu/CVersusMenu.hpp
+CVersusMenu, the versus menu (action 0x1DEB): the page it shows and the page asked for.
+*/
 #ifndef CVERSUSMENU_HPP
 #define CVERSUSMENU_HPP
 

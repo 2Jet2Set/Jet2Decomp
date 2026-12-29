@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/MarkTexFiles.cpp
-The mark texture files of FileManager and the table of their paths, whose strings come out behind the talk
-event path in the image.
+The mark texture files of FileManager, with their paths.
 */
 #include "EffectAndStageObjFiles.hpp"
 
@@ -186,8 +185,6 @@ char * g_grfFileNames[175] = {
 // Address: 0x00038DA0
 // Status: matching
 // Starts the read of the Mark texture file with the index.
-// The index store written between the two zero stores (VC7 sinks it below them) is what
-// loads the argument into edx first; written last it takes eax and the zero edx.
 BOOL FileManager::initMarkTex(UINT index) {
 	this->markTexState = 0;
 	this->markTex.index = index;

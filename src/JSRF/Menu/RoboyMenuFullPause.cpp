@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/RoboyMenuFullPause.cpp
-Object 0x00074D60-0x000776EF: CRoboyMenuFull, the full
-garage menu, and the global resetHighScores.
-
-The code at
-0x000776F0-0x0007820D belongs to CPauseScreen (0x000776F0 is slot 1 of
-its vtable 0x001CCD18, the helpers after it work on its fields and are called
-by its constructor), so it is in PauseScreen.cpp. See that file.
+CRoboyMenuFull: its states while it covers the game.
 */
 
 #include <string.h>
@@ -15,7 +9,6 @@ by its constructor), so it is in PauseScreen.cpp. See that file.
 
 // Address: 0x00075D00
 // Status: matching
-// The page through a pointer gives [edx+eax+0xC] for the parent's address, base and index as in the original.
 void CRoboyMenuFull::Exec0CoveredPause() {
 	switch (this->state) {
 	case 3:
@@ -29,6 +22,7 @@ void CRoboyMenuFull::Exec0CoveredPause() {
 			return;
 		}
 		if (g_lpActMan->GetAction(eACTID_SAVEMENU) == NULL) {
+			// through a pointer: with this->page at each use the address is computed differently
 			int * page = &this->page;
 			*page = this->pages[*page].parent;
 			this->SetPageChild(*page, TRUE);

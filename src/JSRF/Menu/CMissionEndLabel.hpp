@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CMissionEndLabel.hpp
-Declarations for the object at 0x0010F500 (see CMissionEndLabel.cpp): the action
-CMissionEndLabel (vtable 0x001D24F0, 16 slots), a line of text with two sprites at the bottom of the
-screen, made for a mission-manager window. It keeps a timer and starts it again when the cursor
-of its parent moves.
+What CMissionEndLabel.cpp needs; the class is in CMissionEndLabels.hpp.
 */
 
 #ifndef CMISSIONENDLABEL_HPP

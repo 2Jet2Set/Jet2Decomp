@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CCityMap.cpp
-CCityMap, 0x00113700-0x00113C20.
+CCityMap, the map of the city in the pause screen.
 */
 
 #include "../Mission/MissionMap.hpp"
@@ -8,8 +8,7 @@ CCityMap, 0x00113700-0x00113C20.
 
 // Address: 0x00113A30
 // Status: matching
-// Loads the panel and mark sprites that the owner flagged. Both loops are indexed: written
-// as pointer walks, VC7 merges the flag pointer with the mark pointer.
+// Loads the pictures and the names of the stages that the pause screen has flagged.
 CCityMap::CCityMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CDrawBase(lpParent, ActID, ActFlag) {
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     if (owner == NULL) {
@@ -150,10 +149,9 @@ void CCityMap::DrawListCoveredPause(unsigned pass) {
 // Address: 0x00113C20
 // Status: matching
 // Symbol: ??_GCCityMap@@UAEPAXI@Z
-// Compiler-generated scalar deleting destructor.
+// CCityMap::`scalar_deleting_destructor', generated with the vtable.
 
-// Not in the original bytes of this object: the linker folded it into
-// CPauseMap::Exec0Default (0x00113CD0) and the vtable points there.
+// Deletes the panel once the pause screen is gone.
 void CCityMap::Exec0Default() {
     if (g_lpActMan->GetAction(eACTID_PAUSESCREEN) == NULL && this != NULL) {
         this->SetDelete(this);

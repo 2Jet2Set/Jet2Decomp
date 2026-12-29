@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/SaveMediaMenu.hpp
-Declarations for the object at 0x0011E100 (see SaveMediaMenu.cpp): the page CSaveMediaMenu
-(vtable 0x001D8E88, 0xD8 bytes), a child action of the save menu (CSaveMenu::children[0], made by
-CSaveMenu::ShowMenu). It draws the nine items of the first menu of the save screen (a picture
-per item, the one under the cursor pulsing), four decorations, the title of the screen and the
-name of the item or of the save under the cursor. The class is in CSaveMediaMenu.hpp.
+The titles of the save screens and the places of the items; the class is in CSaveMediaMenu.hpp.
 */
 
 #ifndef SAVEMEDIAMENU_HPP

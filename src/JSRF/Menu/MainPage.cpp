@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/MainPage.cpp
-Object 0x0011BAD0 (constructor 0x0011BAD0-0x0011BC9E): the action CMainPage (vtable
-0x001D8638; the exception handler 0x0018A058 serves its constructor).
-
+CMainPage, the first page of the full garage menu.
 */
 
 #include <string.h>
@@ -194,8 +192,7 @@ void CMainPage::Exec0Default() {
 
 // Address: 0x0011BE20
 // Status: matching
-// Draws sprite index lit up: red moves toward 0 and green and blue toward 255 by amount, then restores the tint.
-// The colour channels are a four-int array (unused elements keep their stack slots; see docs/compiler.md).
+// Draws a sprite lit up: red goes to 0, green and blue to 255 by amount; then restores its colour.
 void CMainPage::DrawSpriteLit(int index, float amount) {
 	if (this->sprites[index] != NULL) {
 		DWORD material;

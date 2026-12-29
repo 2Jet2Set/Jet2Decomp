@@ -1,4 +1,6 @@
-/* The save menu CSaveMenu: three menus of items, the save headers and the three save slots. */
+/* JSRF Decompilation: JSRF/Menu/CSaveMenu.hpp
+CSaveMenu, the save menu: three pages (the place, the slot, the confirmation) and the save file in memory.
+*/
 #ifndef CSAVEMENU_HPP
 #define CSAVEMENU_HPP
 
@@ -23,7 +25,7 @@ struct CSaveMenu : CDrawBase {
 	SaveMenuList *  menus;          // 0x33C, three
 	SaveMenuItem *  lists[3];       // 0x340
 	SXboxSaveInfoHeader headers[9];     // 0x34C
-	RepeatTimer     repeat[10];     // 0x61C, d-pad 0x1000, 0x2000, 0x8000, 0x4000, then the stick
+	RepeatTimer     repeat[10];     // d-pad up, down, right, left, then the stick
 	eACTID              children[3];    // 0x66C
 	SaveFile *      m_lpvSaveData;  // 0x678
 	BYTE *              slotData[3];    // 0x67C
@@ -50,8 +52,7 @@ struct CSaveMenu : CDrawBase {
 	void ShowMenu(int which, BOOL create);
 	void InitMenus();
 	void FillSlotMenu(int source);
-	// 0x00067850: defined here (compiled late, noinline) so that ConfirmItem
-	// does not know it is a leaf and reloads ecx after the call.
+	// Defined in the class: elsewhere it compiles before ConfirmItem, which then differs
 	int GetHeaderIndex(int item);
 	void SetSlotsUsed(int source);
 	BOOL Save();

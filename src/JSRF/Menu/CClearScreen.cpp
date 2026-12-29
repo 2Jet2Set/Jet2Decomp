@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CClearScreen.cpp
-Object 0x00072BA0-0x0007409E: CClearScreen, the test-run
-clear screen. The two methods in
-front of the object (0x00072990, 0x000729B0) are in ClearScreenInput.cpp; moving
-them into this unit changes nothing in the other functions.
-
-The scalar deleting destructor 0x00074080 is generated with the vtable by the
-constructor.
+CClearScreen, the clear screen of a test run.
 */
 
 #include "CClearScreen.hpp"
@@ -48,10 +42,10 @@ void CClearScreen::ConfirmPad() {
 
 // Address: 0x00072C00
 // Status: matching
-// Returns the state that follows current and starts it, by the option bits: 1 the bars, 2 and 3 the captions,
-// 4 the rank, 5 to 10 the lines of the result (time, score, stamina, cans, items, total), 0xB and 0xC the
-// rank roulette, 0xD and 0xE the counters. After the last one comes 0x10, which waits for A, or with option
-// 0x8000 0x11, which gives the pad back.
+// Starts what follows state current and returns its state: 1 the bars, 2 and 3 the captions, 4 the rank, 5 to
+// 10 the lines of the result (time, score, stamina, cans, items, total), 0xB and 0xC the rank roulette, 0xD
+// and 0xE the counters. After the last comes 0x10, which waits for A, or with option 0x8000 0x11, which gives
+// the pad back.
 UINT CClearScreen::NextState(UINT current) {
 	UINT state = 0;
 	UINT kind = 4;
@@ -356,11 +350,8 @@ void CClearScreen::Close() {
 
 // Address: 0x000732D0
 // Status: matching
-// For the clear types 4 and 5: nonzero when exactly one of the four players
-// has a positive count (clear type 4: PlayerFlagCount, 5: tags of the player) and
-// that player's character is charId. Type 5 first
-// returns 0 when the first dword of the block from FillPauseSummary is greater
-// than the second.
+// Whether exactly one of the four players has a flag (clear type 4) or a tag (clear type 5) and that player's
+// character is charId. With type 5 it is FALSE while tags are left.
 BOOL CClearScreen::IsOnlyPlayerCounted(int clearType, int charId) {
 	UINT counts[4];
 	int ids[4];
@@ -430,9 +421,7 @@ DWORD CClearScreen::FindStageIndex() {
 
 // Address: 0x00073440
 // Status: matching
-// The switch is on the clear type (cases 9-12) held in an int local; VC7
-// lowers it as `add eax, -9` and passes that register as the test-run type
-// (clear - 9). A switch on the member reloads it into ecx and uses a lea.
+// Enters the result in the save data with the date and the character of the first player.
 void CClearScreen::AddPlayerHighScore() {
 	SYSTEMTIME time;
 	STestRunScoreUnpacked highScore;
@@ -461,12 +450,8 @@ void CClearScreen::AddPlayerHighScore() {
 
 // Address: 0x00073500
 // Status: matching
-// The two child ids childIds are cleared in a loop: VC7 unrolls it into a
-// fresh xor ecx and two stores ([0xA8] first), where a chained assignment
-// reuses the zero in ebx in the other order.
-// The block filled by FillPauseSummary is read although the function leaves it
-// alone when there is no mission (original defect). The last pointer of the
-// block is the clear type, read through it.
+// Takes the result from the player of the window that made it (without one, a sample result) and rates it by
+// the tables of the stage. info stays unset when there is no mission.
 CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eACTID windowId, UINT flags) :
 	CActBase(lpParent, ActID, Flags), ownerId(windowId) {
 	MissionStats info;
@@ -676,10 +661,8 @@ CClearScreen::~CClearScreen() {
 
 // Address: 0x00073C20
 // Status: matching
-// Each case that ends in the check of IsAPressed has the check written out, 11 to 14 too: the merge after
-// allocation joins those four to case 7's copy and leaves 6, 8, 9 and 10 their own, as in the original. Case 16
-// sets state 0x12 under each of its two tests: the constant then takes ebx ahead of the zero and, with two stores,
-// goes back to immediates, which leaves the zero in ebp and ebx unused, as in the original.
+// Runs the screen while its pad is connected; the states are those of NextState. A skips to the end of the
+// lines and counters (state 0xF).
 void CClearScreen::Exec0Default() {
 	if (IsMessageBoxAbsent()) {
 		if (g_inputs[this->controllerId].connected == 0) {
@@ -870,12 +853,8 @@ void CClearScreen::Exec0Default() {
 
 // Address: 0x00074080
 // Status: matching
-// CClearScreen::`scalar_deleting_destructor', generated here with the vtable
-// by the constructor 0x00073500.
+// CClearScreen::`scalar_deleting_destructor', generated with the vtable.
 
-// Slots 4 and 7: not in this object's code; folded into the identical body at
-// 0x000AECC0 (a virtual call of slot 1). Slots 6 and 9: folded into 0x000B3DE0
-// (a virtual call of slot 3).
 inline void CClearScreen::Exec0Event() {
 	this->Exec0Default();
 }

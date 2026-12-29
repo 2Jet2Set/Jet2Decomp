@@ -1,5 +1,7 @@
-/* The page of the versus menu on which the players pick the kind of game (action 0x1DE9, vtable 0x001DEA60,
-VersusModeSelect), spelled out by offset as far as its code uses it. */
+/* JSRF Decompilation: JSRF/Menu/CVersusModeSelect.hpp
+CVersusModeSelect, the page of the versus menu (action 0x1DE9) on which the players pick the kind of game, the
+game, the stage, who plays and the teams.
+*/
 #ifndef CVERSUSMODESELECT_HPP
 #define CVERSUSMODESELECT_HPP
 
@@ -12,7 +14,8 @@ struct VsModeButton {
 	int y0;        // 0x04
 	int x1;        // 0x08
 	int y1;        // 0x0C
-	int look;      // 0x10, 0 to 6
+	int look;      // 0 plain, 1 pulsing (under the cursor), 2 red (chosen), 3 covered in teal,
+	               // 4 shaded in black, 5 shaded in teal, 6 teal
 };
 
 // What the quads (the COM objects of the device) are made from: 0x3A of them at 0x2CC

@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/CFileLoader.cpp
-Object 0x0007E0E0-0x0007E2ED: CFileLoader and the two
-functions that look it up by its id. Functions are in original address order;
-the scalar deleting destructor 0x0007E2D0 is generated with the vtable by the
-constructor, which is inlined in AllocFileLoader.
+CFileLoader, the action that queues twelve files one after the other, and the functions that make it, stop it
+and ask for it.
 */
 
 #include "CFileLoader.hpp"

@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/FileManagerPlayerGet.cpp
-Object 0x00033180-0x000337FF: the getter and the free function of
-eFILETYPE_PLAYER (one player), after its init (0x31490), check (0x31500), and
-read (0x32C70) in PlayerFileLoaders.
+The files of one player (eFILETYPE_PLAYER): get and free. Init, check and read are in PlayerFileLoaders.cpp.
 */
 
 #include "FileManagerPlayerGet.hpp"
@@ -91,14 +89,9 @@ haveAnims:
 
 // Address: 0x000332F0
 // Status: matching
-// Free function of eFILETYPE_PLAYER: drops the reads in progress as 0x32790 does, then
-// the player that was asked for with this id (the initializer set `requested`): a
-// player that is current stays loaded and loses the request, any other is released:
-// the reference on the shared animations (freed with the last one), the .bin, the
-// texture keys, the copies and models of the .dat, and the users of the sound
-// effect files.
-// The loop over the texture keys and the search for the player are written the way
-// VC7 compiles to the original (a for loop, and the next pointer read before the test).
+// Frees the reads in progress and then the player asked for with this id. One that is also a current player
+// stays and loses the request; any other goes with its files, models and textures, and the shared animations
+// and sounds go with their last user.
 void FileManager::freePlayer(UINT id) {
 	if (this->pendingSharedAnims != NULL) {
 		void * buf = this->pendingSharedAnims->buf;

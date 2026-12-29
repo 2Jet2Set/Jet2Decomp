@@ -1,4 +1,6 @@
-/* FileManager 0x352D0-0x3687F: map and stage file readers. */
+/* JSRF Decompilation: JSRF/Files/MapStageLoaders.hpp
+The records of the map and stage files.
+*/
 #ifndef MAPSTAGELOADERS_HPP
 #define MAPSTAGELOADERS_HPP
 

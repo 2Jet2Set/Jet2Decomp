@@ -1,6 +1,7 @@
 /* JSRF Decompilation: JSRF/Menu/CPauseScreen.hpp
-The pause screen of a mission (vtable 0x001CCD18, 0x45C bytes, the action 0x1167, PauseScreen): a menu of seven
-pages, the souls and tags of the stage, the players and the map objects that its map (CPauseMap) draws. */
+CPauseScreen, the pause screen of a mission (action 0x1167): a menu of seven pages, and what its pages and its
+map show of the stage, the souls, the tags and the players.
+*/
 
 #ifndef CPAUSESCREEN_HPP
 #define CPAUSESCREEN_HPP

@@ -1,12 +1,7 @@
 /* JSRF Decompilation: JSRF/Menu/CMissionEndMenu.hpp
-Types of the object at 0x000740A0-0x00074BB2: CMissionEndMenu, the menu at the end of a mission,
-made by a CMissionWindow (the constructor reads the player from it).
-The flags choose the child objects it makes one after the other (state);
-each sets childDone to 1 when done. In its last state the player moves the
-cursor over up to ten entries (entryEnabled) with the d-pad or the left stick.
-
-The class CMissionEndLabel it makes has the vtable 0x001D24F0. Its constructor is called here and its size is that of the
-operator new call.
+CMissionEndMenu, the menu at the end of a mission, made by a CMissionWindow. Its flags say which children it
+makes, one after the other; each sets childDone when it is done. Then the player moves the cursor over the
+entries.
 */
 
 #ifndef CMISSIONENDMENU_HPP

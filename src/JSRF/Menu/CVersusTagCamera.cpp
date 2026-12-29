@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CVersusTagCamera.cpp
-Object 0x00135130-0x001362FF: the camera CVersusTagCamera (vtable 0x001DE938, action 0x1DE6, made by the
-constructor of CVersusTagSelect) and the middle part of CVersusTagSelect (VersusTagSelectStart.hpp): the rows of
-the tag lists, the input of the players, the name of the save of a tag and the reading of the tags
-from the memory units and the hard disk.
+CVersusTagCamera, the camera of the versus menu's tags.
 */
 
 #include <string.h>
@@ -23,8 +20,7 @@ CVersusTagCamera::~CVersusTagCamera() {
 
 // Address: 0x00135140
 // Status: matching
-// Slot 3. Draws the children of the action with the camera fixed on the tags: a light from the
-// right (1, -0.6, 0.6) and a grey ambient.
+// Draws the children with the camera fixed on the tags, under a light from the right and a grey ambient.
 void CVersusTagCamera::DrawListDefault(unsigned phase) {
 	g_pMGameGLInterface->setViewport(&g_versusViewport);
 	g_pMGameGLInterface->SetProjection(0x18E3, 1.0f, 20000.0f);

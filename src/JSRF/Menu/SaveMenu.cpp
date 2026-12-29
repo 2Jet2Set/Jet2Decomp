@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/SaveMenu.cpp
-The object after Rumble: the order the compiler emits Rumble in ends there.
+CSaveMenu: its constructor and destructor, the slots and the save file.
 */
 
 #include <string.h>
@@ -173,8 +173,7 @@ SXboxSaveInfoHeader * CSaveMenu::GetHeader(int item) {
 
 // Address: 0x00067A40
 // Status: matching
-// (Re)allocates the save file buffer: source 0 reads the file from the
-// memory unit, 1 starts an empty one.
+// Allocates the buffer of the save file anew: source 0 reads the saved file into it, 1 starts an empty one.
 BOOL CSaveMenu::AllocSaveFile(int source) {
 	DWORD size = g_SaveData.GetSaveDataSize();
 	DWORD total = size * 3 + sizeof(SaveFile);

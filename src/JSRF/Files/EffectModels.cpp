@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/EffectModels.cpp
-Effect-file copy and model creation helpers, 0x36880-0x36AEF. The model builder's
-EH block is distinct from the following object's EH block at 0x1870D6.
+The effect files of FileManager: the copies of the records and the models made for them.
 */
 #include <string.h>
 #include "EffectAndStageObjFiles.hpp"
@@ -44,12 +43,8 @@ void AssignEffectTextures(ParticleParams * records, FileSectionEntry * part) {
 
 // Address: 0x00036970
 // Status: matching
-// Creates the CModel model for records that refer to each model section.
-// Each section is a 0x10-byte entry, a 0x10-byte model header and the nodes: the
-// cursor itself is stepped to the nodes (entry += 2; VC7 then keeps one register
-// for both, as the original). The `|= 2` written in both arms is merged back by VC7
-// after the load of stage1Textured, which gives the original's order (written once
-// before the if, the test folds into cmp [mem] and the flag store comes first).
+// Creates the models of the file's sections for the records that ask for them. A section is an entry, a
+// header of the same size and the nodes.
 void CreateEffectModels(ParticleParams * records, FileSectionEntry * part) {
 	part++;
 	FileSectionEntry * entry = &((FileSection *)part)->first;

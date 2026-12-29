@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CCharacterSelectOverlay.hpp
-Declarations for the object at 0x0011AC40-0x0011BAAB (see CCharacterSelectOverlay.cpp):
-CCharacterSelectOverlay (vtable 0x001D7D00, 0x434 bytes), the character choice that
-the mission manager shows when a character may be picked (the cursor moves over the 24
-cells of the character table, the previous, current and next character are drawn with
-their stat bars). The mission manager (MissionOverlay) includes this header.
+CCharacterSelectOverlay, which the mission manager shows when a character may be picked: a cursor over the 24
+cells of the character table, and the previous, the current and the next character with their stat bars.
 */
 
 #ifndef CCHARACTERSELECTOVERLAY_HPP
@@ -38,7 +35,7 @@ struct CCharacterSelectOverlay : CActBase {
 	CModel * frame;           // 0xDC, FileGet(eFILETYPE_MAP, 0, 1, 0x17)
 	float *               values;         // 0xE0, FileGet(eFILETYPE_MAP, 0, 3, 0): seven per cell
 	CharSelectCell    cells[24];      // 0xE4
-	RepeatTimer       repeat[10];     // 0x3E4, d-pad 0x1000, 0x2000, 0x8000, 0x4000, then the stick
+	RepeatTimer       repeat[10];     // d-pad up, down, right, left, then the stick
 
 	CCharacterSelectOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
 	virtual ~CCharacterSelectOverlay();

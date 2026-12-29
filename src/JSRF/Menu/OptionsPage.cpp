@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/OptionsPage.cpp
-Object 0x0011CA00: the action COptionsPage (vtable 0x001D8898; the exception handler 0x0018A098
-serves its constructor), constructor to DrawListDefault: destructor 0x0011CC70, Exec0Default
-0x0011CC80, the tint helper 0x0011CDE0, the scalar deleting destructor 0x0011CEF0 and
-DrawListDefault 0x0011CF10.
-
+COptionsPage, the page of the full garage menu with the options.
 */
 
 #include <string.h>
@@ -17,12 +13,11 @@ extern char ** g_optionsPageNames[5];
 
 // Address: 0x0011CA00
 // Status: matching
-// The memset of the icons is given the size of one pointer, so the second icon is left as it was. A memset keeps its
-// store before the push of the page argument, where a plain assignment is scheduled after it (docs/compiler.md).
 COptionsPage::COptionsPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	memset(this->sprites, 0, sizeof(this->sprites));
+	// a defect: the size of one pointer, so icons[1] is not cleared (it is set below)
 	memset(this->icons, 0, sizeof(CModel *));
 	this->sliders[0] = NULL;
 	this->sliders[1] = NULL;

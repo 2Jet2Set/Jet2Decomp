@@ -72,10 +72,7 @@ void FileManager::freeCacheTableEntry(UINT id) {
 
 // Address: 0x000262B0
 // Status: matching
-// Reads Cache<id>.tbl and turns its offsets into pointers. A switch over the
-// state with the blocks in the original's order (2, then 0 falling into 1); the
-// success of BeginReadFromPath as the then-branch puts the failure after the final
-// return, and the offset is updated through a pointer to it (load, add, store).
+// Reads Cache<id>.tbl and turns its offsets into pointers.
 BOOL FileManager::readCacheTable() {
 	char pathBuf[260];
 	switch (this->cacheTableReadState) {
@@ -297,13 +294,9 @@ void * FileManager::getCarObj(UINT id, UINT y, UINT z) {
 
 // Address: 0x00026780
 // Status: matching
-// Reads CarObj<id>.bin and CarObj<id>.dat of the car objects: a state machine
-// of one step per call (the state is the member of the reader). Every section
-// of the files becomes a table in the car object; the sections of the .dat
-// are the textures (ParseTexture) and the models, which take the .bin
-// sections 1 and 2 as their +0x60. The sections' loops can resume in the
-// middle (states 6, 9, ... ), but each completes in the call that starts it,
-// so the locals they would resume with are never read uninitialized.
+// Reads CarObj<id>.bin and .dat, one step a call: every section becomes a table of the car object. The models
+// of the .dat take their part textures from the sections 1 and 2 of the .bin. The loop over a section always
+// ends in the call that opens it, so section and entry are never used unset.
 BOOL FileManager::readCarObj() {
 	CarObjectReader & reader = this->carObjects;
 	char binPath[256];
@@ -680,10 +673,7 @@ BOOL FileManager::readCarObj() {
 
 // Address: 0x000273C0
 // Status: matching
-// Frees the car object being read (and the file buffer of the read) and then the one
-// with the id from the list: the tables in the reverse order of the reader, the models
-// by their deleting destructor, the textures by their handles. The search of the list
-// has no step in the original (it loops forever unless the car object is the first).
+// Frees the car object being read, with the buffer of the read, and then the one with the id from the list.
 void FileManager::freeCarObj(UINT id) {
 	CarObjectReader & reader = this->carObjects;
 	UINT i;
@@ -766,6 +756,7 @@ void FileManager::freeCarObj(UINT id) {
 	}
 	obj = reader.list;
 	if (obj != NULL) {
+		// a defect: obj is not stepped, so this never ends unless the first is the one; only one is ever loaded
 		while (obj->id != id) {
 		}
 		if (obj->boxParts != NULL) {

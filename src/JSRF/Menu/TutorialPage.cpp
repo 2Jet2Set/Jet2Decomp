@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/TutorialPage.cpp
-Object 0x0011D230: the action CTutorialPage (vtable 0x001D8C90; the exception handler 0x0018A0B8
-serves its constructor), constructor to DrawListDefault: destructor 0x0011D420, Exec0Default
-0x0011D430, the tint helper 0x0011D5A0, the scalar deleting destructor 0x0011D720 and
-DrawListDefault 0x0011D740.
+CTutorialPage, the page of the full garage menu with the tutorial entries.
 */
 
 #include <string.h>

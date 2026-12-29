@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CLogoScreen.hpp
-Types of the object at 0x0007E2F0-0x0007E824: CLogoScreen, the screen that shows the start logos, and the
-COM views it needs.
+CLogoScreen, the logos at the start of the game.
 */
 
 #ifndef CLOGOSCREEN_HPP

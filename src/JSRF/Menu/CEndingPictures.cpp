@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CEndingPictures.cpp
-CEndingPictures, 0x000720B0-0x000728C0.
+CEndingPictures, the pictures that scroll by in the ending.
 */
 
 #include "CCharacterGridSearch.hpp"
@@ -8,18 +8,11 @@ CEndingPictures, 0x000720B0-0x000728C0.
 
 extern BOOL g_alphaBlendEnabled;
 
-// Read the graphics interface's vtable again at every call.
-
 // Address: 0x000720B0
 // Status: matching
-// The speed scrollSpeed is set to the same 0.8 in all three ranges of time:
-// VC7 merges the three stores into one after
-// the compares are laid out, which leaves the original's compares, the last
-// one without a branch. The constants are on the left because the original
-// loads them first (fld constant; fcomp member). The loop starts at element 0:
-// VC7 substitutes the just-stored 0.8 in the first unrolled step only. The
-// fade-in of fadeAlpha is an if/else (test ah,5; jp), not an ||.
+// Counts the time and scrolls the pictures. The speed is the same in all three ranges of time.
 void CEndingPictures::Exec0Default() {
+	// the constants stand on the left: turned round, the comparisons compile differently
 	if (3088.0f <= this->time && 5111.0f > this->time) {
 		this->scrollSpeed = 0.8f;
 	} else if (5111.0f <= this->time) {

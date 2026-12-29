@@ -1,5 +1,7 @@
-/* The child of page 5 (the garage music) of the full garage menu CRoboyMenuFull (vtable 0x001D8F88, 0xA0 bytes,
-GarageMusicPage): the song under the cursor and the song that plays. */
+/* JSRF Decompilation: JSRF/Menu/CGarageMusicPage.hpp
+CGarageMusicPage, the page of the full garage menu with the music: the song under the cursor and the one that
+plays.
+*/
 #ifndef CGARAGEMUSICPAGE_HPP
 #define CGARAGEMUSICPAGE_HPP
 

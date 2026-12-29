@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/PlayerFileLoaders.hpp
-Types of the object at 0x00031450-0x0003317F: the loaders for the player files
-(the current players and one player) of FileManager.
-
-FileManager (FileManager.hpp) declares the methods and members.
+The records of the player files.
 */
 
 #ifndef PLAYERFILELOADERS_HPP

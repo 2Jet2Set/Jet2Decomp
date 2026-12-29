@@ -1,12 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CChoiceBox.cpp
-Part of the object 0x000F98B0-0x000FA4F4: the action CChoiceBox (vtable
-0x001D08A0, 16 slots, 0xD8 bytes), a box with two choices that the message box
-(CTextBox), the menu CMissionEndMenu and others create. The constructor
-takes two integers of the creator: it clears the first and sets the second to
-1 (the choice shown), and the box answers through them. This file holds the
-part up to 0x000FA06F; the object continues with 0x000FA070 (the state
-machine, which calls the input handler 0x000F9C40), the scalar deleting
-destructor 0x000FA440 (slot 0) and Exec0Default 0x000FA460 (slot 1).
+CChoiceBox, a box with two choices.
 */
 
 #include <string.h>
@@ -21,9 +14,8 @@ destructor 0x000FA440 (slot 0) and Exec0Default 0x000FA460 (slot 1).
 
 // Address: 0x000F98B0
 // Status: matching
-// The message is a copy made with the strlen and strcpy intrinsics; hand-written
-// loops form the end of the string from the argument register (lea edx, [edi+1]).
-// Parameters 4 and 5 are the creator's integers (the box answers through them).
+// The box answers through two integers of its creator: done is set once a choice is made, choice holds the
+// choice. Without a message it asks which is chosen.
 CChoiceBox::CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int * answer, int * choice, UINT unusedArgument, char * message, int inGarage)
 	: CActBase(lpParent, ActID, ActFlag) {
 	this->done = answer;
@@ -135,7 +127,7 @@ void CChoiceBox::DrawListDefault(unsigned phase) {
 				this->firstChoice->SetPartColour(((a | 0xFFFFFF00) << 8) | a);
 			}
 			this->firstChoice->Draw(0, 0);
-			choice = this->choice;  // reloaded into a local: fixes the register of the second test
+			choice = this->choice;
 			if (*choice == 0) {
 				this->firstChoice->SetPartColour(0xFFFFFFFF);
 			}

@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CLogoScreen.cpp
-Object 0x0007E2F0-0x0007E824: CLogoScreen, the screen that shows
-the start logos, and StartLogos, which makes it. Functions are in original
-address order; the scalar deleting destructor 0x0007E7B0 is generated with the
-vtable by the constructor.
+CLogoScreen, the logos at the start of the game, and StartLogos, which makes it.
 */
 
 #include "CLogoScreen.hpp"
@@ -179,11 +176,8 @@ void CLogoScreen::DrawListDefault(unsigned phase) {
 
 // Address: 0x0007E7B0
 // Status: matching
-// CLogoScreen::`scalar_deleting_destructor', generated here with the vtable by
-// the constructor 0x0007E6A0.
+// CLogoScreen::`scalar_deleting_destructor', generated with the vtable.
 
-// Slot 12: not in this object's code; folded into the identical body at
-// 0x00011C80 (CActBase::DrawListFreezeCam)
 inline void CLogoScreen::DrawListFreezeCam(unsigned) {
 }
 

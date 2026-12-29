@@ -1,5 +1,6 @@
-/* A page of the full garage menu CRoboyMenuFull (vtable 0x001D8798, 0xA0 bytes, TestRunPage): a background, the
-title and a row of four sprites. */
+/* JSRF Decompilation: JSRF/Menu/CTestRunPage.hpp
+CTestRunPage, a page of the full garage menu: a background, the title and a row of four sprites.
+*/
 #ifndef CTESTRUNPAGE_HPP
 #define CTESTRUNPAGE_HPP
 

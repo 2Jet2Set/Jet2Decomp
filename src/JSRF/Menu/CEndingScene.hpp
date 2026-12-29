@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CEndingScene.hpp
-Types of the object at 0x000728C0-0x00072990 : CEndingPicturesParent, which holds the ending-picture object
-CEndingPictures, and what ClearScreenInput needs of CClearScreen.
-
-
+The headers that CEndingScene.cpp needs.
 */
 
 #ifndef CENDINGSCENE_HPP

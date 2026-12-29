@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/PauseMapItems.cpp
-CPauseMap, 0x001145F0-0x00114A80.
+CPauseMap: the pins of the mission, the players and the drawing of the whole map.
 */
 
 #include "PauseMap.hpp"
@@ -140,10 +140,8 @@ void CPauseMap::DrawMapItems() {
 
 // Address: 0x00114A80
 // Status: matching
-// Draws the children, then (phases 0, 8 and 0x13) the map: the camera of the stage with the
-// tilt of the stick, the map file, the markers (tags, talk characters, souls, path, ball, target),
-// the pins of the mission, the other players and then the first player, who is drawn turned.
-// Phase 7 sets the draw order key. The original rounds the fade to 0..255 and drops the result.
+// Draws the map with the tilt of the stick, the markers, the pins of the mission, the other players and then
+// the first, who is drawn turned. The rounding of the fade has no effect.
 void CPauseMap::DrawListCoveredPause(unsigned phase) {
 	float zero[3] = { 0.0f, 0.0f, 0.0f };
 	float position[3];

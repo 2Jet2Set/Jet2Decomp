@@ -1,16 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CCharacterSelectOverlay.cpp
-Object 0x0011AC40-0x0011BAAB: CCharacterSelectOverlay (vtable 0x001D7D00, 16 slots; the exception
-handler 0x0018A038 serves its constructor). In address order: the destructor (only the
-vtable store and the jump to the base destructor), DrawListDefault (slot 3), five helpers,
-SetCancelAllowed, the constructor, the scalar deleting destructor (slot 0), the state 3 handler
-0x0011B680 and Exec0Default (slot 1).
-
-Order. The file is written from the top down: constructor, destructor, Exec0Default, the state 3
-handler and DrawListDefault, then the helpers. The constructor calls InitCells, Exec0Default the
-handler and the handler the cursor helpers, all defined behind them, so those three wait; the
-scalar deleting destructor follows the constructor and waits for the destructor. The rest comes
-out first, then the constructor, the scalar deleting destructor and the handler, and
-Exec0Default a pass later.
+CCharacterSelectOverlay, the choice of a character in a mission.
 */
 
 #include "CCharacterSelectOverlay.hpp"
@@ -20,8 +9,6 @@ Exec0Default a pass later.
 #include "../Input/PadHost.hpp"
 #include "../SharedTables.hpp"
 
-
-// The graphics interface's vtable is read again at every call.
 
 // Address: 0x0011B450
 // Status: matching

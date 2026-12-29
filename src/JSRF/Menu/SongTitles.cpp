@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/SongTitles.cpp
-Data only: the titles and the credits of the songs of the garage's music page. An object of its own: the
-strings lie behind CCharacterSelectOverlay's constants, where only another object's can lie, and ahead of the
-strings of MainPage's tables, which one object would put first (the last table's strings come out first).
+The titles and the credits of the songs on the garage's music page.
 */
 
 #include <xtl.h>

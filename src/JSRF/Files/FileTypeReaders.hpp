@@ -8,10 +8,7 @@ of the files they read.
 
 #include "FileManager.hpp"
 
-// CSysColiManager::RelocateTree (CollisionTreeNode * node, int offset) is declared in
-// CSysColiManager.hpp, which does not compile together with the headers this one
-// includes (it redefines ColliderSphere and ColliderSphereQuery of
-// CPlayer.hpp and the query types of CLensFlare.hpp). readCarObj calls it from section 3 of the .bin.
+// CSysColiManager.hpp, which has this and RelocateTree, does not compile together with the headers below.
 struct CollisionTreeNode;
 #include "../Stage/CSysTagManager.hpp" // TagData, RelocateTagRecord
 #include "../Mission/CPaintModel.hpp" // CPaintModel, CLayeredModel

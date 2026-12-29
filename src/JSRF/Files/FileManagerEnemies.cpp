@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/FileManagerEnemies.cpp
-The enemy files of FileManager (init, check, get and read) with the tables of the enemies. In the image the
-enemy names come out right behind CacheCarEndingFiles's ending paths and ahead of the enemy paths, as an object's
-own data comes out ahead of its functions' constants. readEnemy calls SetHorizontalNormals, which follows it in the
-image though readEnemy is not held back: so freeEnemy and the initializers are the next object's.
+The enemy files of FileManager (init, check, get and read) with the tables of the enemies. freeEnemy is in
+EventFiles.cpp.
 */
 #include "FileTypeReaders.hpp"
 #include "../Event/ActSequence.hpp"
@@ -12,11 +10,7 @@ image though readEnemy is not held back: so freeEnemy and the initializers are t
 
 // Address: 0x00027CD0
 // Status: matching
-// VC7 gives a static function register arguments, chosen from its body: the original takes the
-// flags in eax and the CModel in ecx. The 0x2000 case is written out as a third branch like the
-// first, each setting the result before the colour stores; one `0x41 || 0x2000` test, or the
-// result set after the stores, swaps the registers.
-// The texture stage 1 operation of a model from the flags of its record.
+// How stage 1 of the texture is combined, by the flags of the model's record.
 static UINT ChooseDrawMode(UINT flags, CModel * model) {
 	UINT result;
 	if (flags & 0x41) {
@@ -284,11 +278,9 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 
 // Address: 0x00028500
 // Status: matching
-// Reads the files of an enemy, one step per call: the sound effects (g_EnemySoundFileMap),
-// the pair of effect files (g_enemyEffectFiles, -1 for none), then
-// D:\Media\Enemy\<name>.dat (the models) and .bin (the motions and the collision trees).
-// Returns 1 when everything is read. The enemy with the id 12 also gets
-// horizontal normals (SetHorizontalNormals).
+// Reads the files of an enemy, one step a call: the sounds, the two effect files, then
+// D:\Media\Enemy\<name>.dat (the models) and .bin (the motions and the collision trees). TRUE when all is
+// read.
 BOOL FileManager::readEnemy() {
 	char path[256];
 	UINT id = this->enemyReader.enemyId;

@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/SaveConfirmMenu.hpp
-Declarations for the object at 0x0011E8E0 (see SaveConfirmMenu.cpp): the page CSaveConfirmMenu
-(vtable 0x001D8EC8, 0x84 bytes), a child action of the save menu (CSaveMenu::children[2], made by
-CSaveMenu::ShowMenu). It draws the two buttons of the last menu of the save screen (the
-one under the cursor lit and pulsing) and the message that CSaveMenu::ConfirmItem sets with
-SetMessage. The class is in CSaveConfirmMenu.hpp.
+The messages of the save screens; the class CSaveConfirmMenu is in CSaveConfirmMenu.hpp.
 */
 
 #ifndef SAVECONFIRMMENU_HPP

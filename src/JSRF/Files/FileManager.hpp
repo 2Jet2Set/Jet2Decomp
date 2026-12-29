@@ -1,11 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/FileManager.hpp
-Types of the object at 0x0002E740-0x00030D63: the loaders for the graffiti menu files (the Mark files of
-FileManager::readMark), the loader for the Misc files, and the mission file
-(Bin and Dat) readers of FileManager.
-
-FileManager (0x1920 bytes) continues in other objects; this header declares
-the members these functions use, by file name where the member holds a file,
-and by offset otherwise.
+FileManager, which reads the files of the game and holds them, and the records of the mission and Misc files.
+Its other files are declared in the headers that include this one.
 */
 
 #ifndef FILEMANAGER_HPP

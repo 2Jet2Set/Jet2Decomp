@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/GarageMusicPage.hpp
-Declarations for the object at 0x0011F3C0 (see GarageMusicPage.cpp): the page CGarageMusicPage
-(vtable 0x001D8F88, 0xA0 bytes), the child of page 5 (the garage music) of the full garage menu
-CRoboyMenuFull (children[9], made by CRoboyMenuFull::SetPageChild). It follows the song under the
-cursor, plays the animations of the sprites of the page (a change of song ends the idle
-animation, runs the one of the change and starts the song) and draws the number, the title and the
-credit of the song under the cursor and of the song that plays. The class is in CGarageMusicPage.hpp.
+The titles and the credits of the songs; the class is in CGarageMusicPage.hpp.
 */
 
 #ifndef GARAGEMUSICPAGE_HPP

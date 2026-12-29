@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/SaveConfirmMenu.cpp
-Object 0x0011E8E0-0x0011ED9D: the save menu page CSaveConfirmMenu (vtable 0x001D8EC8) in original
-address order: the constructor (it stores the vtable at 0x0011E914; the exception handler
-0x0018A118 serves it), the destructor (a store of the vtable and a jump to the base destructor),
-Exec0Default (slot 1), DrawListDefault (slot 3), the setter of the message SetMessage and the
-scalar deleting destructor (slot 0).
+CSaveConfirmMenu, the last page of the save menu.
 */
 
 #include "SaveConfirmMenu.hpp"
@@ -11,8 +7,6 @@ scalar deleting destructor (slot 0).
 #include "../Files/Language.hpp"
 #include "../Effect/LightStack.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
-
-// The graphics interface's vtable is read again at every call.
 
 // Address: 0x0011E8E0
 // Status: matching
@@ -42,7 +36,7 @@ CSaveConfirmMenu::CSaveConfirmMenu(CActBase * lpParent, eACTID ActID, eACTFLAG A
 
 // Address: 0x0011E9D0
 // Status: matching
-// Not declared in the original: the implicit destructor (the vtable store and the base destructor).
+// Not declared in the original: the implicit destructor.
 CSaveConfirmMenu::~CSaveConfirmMenu() {
 }
 

@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/ScreenBars.hpp
-Declarations for the object at 0x000F74E0 (see ScreenBars.cpp): the action
-CScreenBars (vtable 0x001CF338, 16 slots, 0x130 bytes), two bars of a
-640 by 480 screen (the top and the bottom one) that slide in from the edges
-and out again, with the functions that find it by its action id 0x1164.
+CScreenBars (action 0x1164), two bars that slide in from the top and the bottom of the screen and out again.
 */
 
 #ifndef SCREENBARS_HPP

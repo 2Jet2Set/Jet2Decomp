@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/OptionsPage.hpp
-Declarations for the object at 0x0011CA00 (see OptionsPage.cpp): the action COptionsPage
-(vtable 0x001D8898, 0xCC bytes), a page of the full garage menu (CRoboyMenuFull) with a row
-of three sprites, two icons and two sliders; a sibling of CMainPage (MainPage).
+What OptionsPage.cpp needs; the class is in COptionsPage.hpp.
 */
 
 #ifndef OPTIONSPAGE_HPP

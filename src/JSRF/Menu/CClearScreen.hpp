@@ -1,13 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CClearScreen.hpp
-Types of the object at 0x00072BA0-0x0007409E : CClearScreen, the test-run clear screen. It computes the rank
-of a finished test run (Jet Graffiti, Jet Tech, Jet Dash, Jet Flag), enters it
-in the save data, creates the result objects and steps through a state machine
-(Exec0Default, state, NextState chooses the next one).
-
-The two methods at 0x00072990 and 0x000729B0 are CClearScreen members that sit
-in front of the object boundary (see
-ClearScreenInput.cpp, which defines them).
-
+CClearScreen, the clear screen of a test run (Jet Graffiti, Jet Tech, Jet Dash, Jet Flag). It works out the
+rank, enters it in the save data and shows the lines of the result one after the other.
 */
 
 #ifndef CCLEARSCREEN_HPP

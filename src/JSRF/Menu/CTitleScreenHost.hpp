@@ -1,4 +1,6 @@
-/* The draw-tree action that makes the title screen (vtable 0x001CCF38, CTitleScreen). */
+/* JSRF Decompilation: JSRF/Menu/CTitleScreenHost.hpp
+CTitleScreenHost, the action that makes and draws the title screen.
+*/
 #ifndef CTITLESCREENHOST_HPP
 #define CTITLESCREENHOST_HPP
 

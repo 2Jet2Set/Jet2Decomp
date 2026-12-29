@@ -1,4 +1,6 @@
-/* Effect-file records shared by the three adjacent FileManager objects. */
+/* JSRF Decompilation: JSRF/Files/EffectAndStageObjFiles.hpp
+The records of the effect files and of the stage object files.
+*/
 #ifndef EFFECTANDSTAGEOBJFILES_HPP
 #define EFFECTANDSTAGEOBJFILES_HPP
 #include "FileManager.hpp"

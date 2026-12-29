@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CVersusCamera.hpp
-Declarations for the object at 0x00137390 (see CVersusCamera.cpp): the action CVersusCamera
-(vtable 0x001DE9E0), a drawing action that the versus menu makes as action 0x1DEC. It sets the
-viewport and the camera of the menu and draws its children.
+CVersusCamera (action 0x1DEC), which sets the viewport and the camera of the versus menu and draws its
+children.
 */
 
 #ifndef CVERSUSCAMERA_HPP

@@ -1,16 +1,8 @@
 /* JSRF Decompilation: JSRF/Menu/RoboyMenuFull.hpp
-Types of the object at 0x00074D60-0x000776EF:
-CRoboyMenuFull, the full garage menu (pages of items, a
-cursor per page, child objects that draw each page) and the global
-resetHighScores.
+The pages and items of the full garage menu; the class is in CRoboyMenuFull.hpp.
 
-The menu is a tree of 17 pages. pages (0x0020CFC0, 0x10 bytes each) holds per
-page an item count, the selected item and the page to go back to; items[page]
-is a heap array of 0x10-byte items (target page, enabled flag, value) filled
-by the constructor's helpers. Pages with no items have a NULL entry.
-
-Only the child classes' constructors (and the two methods the menu
-calls) are declared; the sizes are those of the operator new calls.
+g_roboyMenuPages has for each page the number of items, the one under the cursor and the page to go back to.
+The items are arrays that the constructor fills; a page without items has none.
 */
 
 #ifndef ROBOYMENUFULL_HPP

@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/VersusModeSelect.hpp
-Declarations for the action CVersusModeSelect (vtable 0x001DEA60, made by the versus menu as action
-0x1DE9), the page on which the players pick the kind of game of a versus game (player count, stage,
-...): its object 0x001379E0-0x00139B4F (VersusModeSelect.cpp) and the members of VersusModeSelectInput.cpp.
-
-The class is spelled out by offset, as far as this code uses it. It is built on the quad objects and
-the helpers of the Roboy menu (CharacterGridMenu.hpp), whose drawing code this page repeats.
+The table of the versus games; the class is in CVersusModeSelect.hpp.
 */
 
 #ifndef VERSUSMODESELECT_HPP

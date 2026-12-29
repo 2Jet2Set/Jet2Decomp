@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/SaveMediaMenu.cpp
-Object 0x0011E100-0x0011E8DD: the save menu page CSaveMediaMenu (vtable 0x001D8E88) in original
-address order: the constructor (it stores the vtable at 0x0011E136; the exception handler
-0x0018A0F8 serves it), the destructor (a store of the vtable and a jump to the base destructor),
-Exec0Default (slot 1), DrawListDefault (slot 3, its text loop is the second range
-0x0011E850-0x0011E8B5) and the scalar deleting destructor (slot 0).
+CSaveMediaMenu, the first page of the save menu.
 */
 
 #include "SaveMediaMenu.hpp"
@@ -11,8 +7,6 @@ Exec0Default (slot 1), DrawListDefault (slot 3, its text loop is the second rang
 #include "../Files/Language.hpp"
 #include "../Effect/LightStack.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
-
-// The graphics interface's vtable is read again at every call.
 
 // Address: 0x0011E100
 // Status: matching
@@ -62,7 +56,7 @@ CSaveMediaMenu::CSaveMediaMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 
 // Address: 0x0011E2A0
 // Status: matching
-// Not declared in the original: the implicit destructor (the vtable store and the base destructor).
+// Not declared in the original: the implicit destructor.
 CSaveMediaMenu::~CSaveMediaMenu() {
 }
 
@@ -122,13 +116,9 @@ void CSaveMediaMenu::Exec0Default() {
 
 // Address: 0x0011E420
 // Status: matching
-// Draws the picture behind the items, the first item and the items 1 to 8 at their places (an item
-// that cannot be chosen is dimmed, the one under the cursor is drawn twice, the first time scaled
-// up and fading with the pulse), the four decorations, the title of the screen and, under it, the
-// name of the item or the name of the save under the cursor (a wide string, two bytes per
-// character above 0xFF).
-// The name is 64 bytes (32 characters of two bytes) below the light: the low byte stored in both arms counts twice
-// for the frame's sort (5 references against 64 bytes; with one store the name goes above the light).
+// Draws the items (one that cannot be chosen dimmed, the one under the cursor with a copy that grows and
+// fades), the decorations, the title of the screen and below it the name of the item or of the save under the
+// cursor.
 void CSaveMediaMenu::DrawListDefault(unsigned phase) {
 	CSaveMenu * menu = (CSaveMenu *)g_lpActMan->GetAction(eACTID_SAVEMENU);
 	if (menu == NULL) {
@@ -240,6 +230,7 @@ void CSaveMediaMenu::DrawListDefault(unsigned phase) {
 			if (header->saveName[0] == 0) {
 				drawText(240.0f, 374.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveMediaNames[g_Language.Get()][this->selected - 1]);
 			} else {
+				// the low byte is stored in both arms: in one place, name would lie elsewhere in the frame
 				char name[64];
 				UINT n = 0;
 				int len = 0;

@@ -1,11 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/VersusTagSelectStart.hpp
-Declarations for the action CVersusTagSelect (vtable 0x001DE828, made by the versus menu as action
-0x1DE7), which lets the four players pick the tags they spray in a versus game, and its camera
-CVersusTagCamera (vtable 0x001DE938, action 0x1DE6, made by the constructor of the first). The class
-spans three objects: VersusTagSelectStart.cpp (0x001346F0-0x0013512F), CVersusTagCamera.cpp (with the camera)
-and VersusTagDraw.cpp.
-
-CVersusTagSelect is spelled out by offset, as far as these objects use it.
+CVersusTagCamera, the camera of the versus menu's tags, and the tables of CVersusTagSelect
+(CVersusTagSelect.hpp).
 */
 
 #ifndef VERSUSTAGSELECTSTART_HPP

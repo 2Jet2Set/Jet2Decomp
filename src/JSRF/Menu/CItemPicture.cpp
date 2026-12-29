@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CItemPicture.cpp
-Object 0x00109900-0x0010A38F: the action CItemPicture (vtable 0x001D2060, 16 slots; the
-exception handler 0x00189BA8 serves its constructor). The constructor 0x00109900 is the first function of this object: the destructor 0x00109B60
-follows it at once, and the handler 0x00189BA8 differs from the 0x00189B8B of the functions
-before it.
-
-The pictures are twelve models (type 10 of the game files) of which one is drawn for the
-current entry of the window (CMissionWindow::GetPlayerWord(12)), at the screen offset of the window.
+CItemPicture, the picture of the item that a player holds.
 */
 
 #include <string.h>
@@ -18,9 +12,7 @@ int rint(float x);
 
 // Address: 0x00109900
 // Status: matching
-// Loads the twelve entry models and clears flag 8. Every texture of every mesh
-// gets colour 0xFFFFFF through the graphics interface. Selectors 12 and the player
-// index come from the owning window.
+// Loads the models of the twelve items and turns the materials of their meshes white.
 CItemPicture::CItemPicture(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
@@ -161,16 +153,15 @@ void CItemPicture::Exec0Default() {
 
 // Address: 0x00109B60
 // Status: matching
-// Not declared in the original: the implicit destructor (the vtable store and the base destructor).
+// Not declared in the original: the implicit destructor.
 CItemPicture::~CItemPicture() {
 }
 
 // Address: 0x00109B70
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the models of the entry, while the owner shows its window (bit
-// 0x8000000 of its word at 0x16AC): the last one (0x70) and the one in turn, each tinted by its
-// alpha and scaled around its own origin, and in states 3 and 4 a second, bigger and fainter
-// copy of the current one (the pulse). Passes 2 and 7 sort the action in front.
+// Draws, while the window shows its item (partFlags bit 27), the background and the picture in turn, each
+// with its alpha and scaled around its own origin; in states 3 and 4 a bigger, fainter copy of the picture
+// pulses.
 void CItemPicture::DrawListDefault(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (phase) {
@@ -276,8 +267,6 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 // Address: 0x00109FA0
 // Status: matching
 // Starts the roulette of the pictures from the held item (0), or stops it and shows the held item (1).
-// The stores shared by both branches of case 0 are written once after the if/else: VC7 copies
-// them into each branch, where written in both branches it hoists them above the test.
 void CItemPicture::SetRoulette(int stop) {
 	switch (stop) {
 	case 1:
@@ -313,8 +302,7 @@ BOOL CItemPicture::IsRouletteIdle() {
 
 // Address: 0x0010A050
 // Status: matching
-// Follows the entry of the window (CMissionWindow::GetPlayerWord(12)): a new entry fades in (state 3), none
-// fades out (state 7). previous is stored once after the if/else (see SetRoulette).
+// Follows the item of the window (CMissionWindow::GetPlayerWord(12)): a new one fades in, none fades out.
 void CItemPicture::FollowHeldItem() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	int entry = owner->GetPlayerWord(12);
@@ -333,8 +321,6 @@ void CItemPicture::FollowHeldItem() {
 		this->previous = entry;
 	}
 }
-
-// 0x0010A0C0 is the scalar deleting destructor (slot 0), generated here.
 
 // Address: 0x00220B90
 float g_itemPictureOffsets[20][3] = {

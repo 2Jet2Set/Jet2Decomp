@@ -1,5 +1,7 @@
-/* A child action of the save menu (CSaveMenu::children[0], vtable 0x001D8E88, 0xD8 bytes, SaveMediaMenu):
-the nine items of the first menu of the save screen, its decorations and titles. */
+/* JSRF Decompilation: JSRF/Menu/CSaveMediaMenu.hpp
+CSaveMediaMenu, the first page of the save menu (CSaveMenu::children[0]): the nine places a game can be saved
+to.
+*/
 #ifndef CSAVEMEDIAMENU_HPP
 #define CSAVEMEDIAMENU_HPP
 

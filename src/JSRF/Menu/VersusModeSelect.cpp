@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/VersusModeSelect.cpp
-Object 0x001379E0-0x00139B4F: the action CVersusModeSelect (vtable 0x001DEA60, made by the
-versus menu as action 0x1DE9), the page on which the players pick the kind of game of a versus game:
-the destructor, CVersusModeSelect::MergePadButtons (which merges the buttons of the four pads), the members 0x00138070-
-0x001395F0, then the constructor 0x00139970, which comes after the methods (its handler 0x0018A368
-and the scalar deleting destructor 0x00139B30 follow).
+CVersusModeSelect, the first page of the versus menu. Its input is in Input/VersusModeSelectInput.cpp.
 */
 
 #include "VersusModeSelect.hpp"
@@ -14,11 +10,7 @@ and the scalar deleting destructor 0x00139B30 follow).
 
 // Address: 0x00139970
 // Status: matching
-// The five choices (0x4C-0x5C, adjacent words) and the four players are cleared by loops: VC7 unrolls them
-// completely, each through a fresh zero register (xor edx,edx / xor eax,eax), where single stores reuse the
-// zero kept in edi.
-// Sets up the page: the lighting of the 2D pass, the blend, the buttons, the sprite and its
-// motion from the garage file (type 0x12).
+// Sets up the page: the lighting and the blend of the 2D pass, the buttons and the animated background.
 CVersusModeSelect::CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x200);
@@ -64,19 +56,14 @@ CVersusModeSelect::CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG
 
 // Address: 0x001379E0
 // Status: matching
-// Not declared in the original: the implicit destructor (the vtable store and the base destructor).
+// Not declared in the original: the implicit destructor.
 CVersusModeSelect::~CVersusModeSelect() {
 }
 
 // Address: 0x001379F0
 // Status: matching
-// VC7 unrolls this loop by four and keeps the loop test only because the first test is written as two
-// (`& 1 || & 4`, merged later into one test of 5): with a single `& 5` the body is small enough to be
-// unrolled completely. The shift is written at each use (`pad * 8`, recomputed by lea in each branch); a
-// shift local stays in ecx and makes the mask tests memory operands. The delay test is `> 0` (jbe).
-// Merges the pad buttons of the four pads into this->buttons, a byte per pad (bits 0-3 of the byte: 5 and 10
-// of the pressed mask, bits 4-7: the directions 0x1000, 0x2000, 0x4000, 0x8000). The directions repeat when
-// held: pressing sets the delay repeatDelay to 15 frames, holding sets 10 when it has run out.
+// Merges the four pads into buttons, a byte of eMENUBUTTON for each. A held direction repeats after 15
+// frames, then every 10. With one test for START and A together the loop is laid out differently.
 void CVersusModeSelect::MergePadButtons() {
 	this->buttons = 0;
 	for (UINT pad = 0; pad < 4; pad++) {
@@ -123,8 +110,6 @@ void CVersusModeSelect::MergePadButtons() {
 		this->repeatDelay--;
 	}
 }
-
-// The graphics interface's vtable is read again at every call.
 
 // Address: 0x00138070
 // Status: matching
@@ -210,13 +195,8 @@ void CVersusModeSelect::LayoutButtons() {
 
 // Address: 0x00138290
 // Status: matching
-// The block of step 3 tests the same condition as the one of step 2, so its kind test is repeated (cmp ecx, ecx
-// with the 1 in the register). The loops are counted up by an unsigned index with the count in a local
-// (test, jbe), and VC7 turns them into the pointer and countdown forms.
-// Sets how each button looks for the step: 0 for the first seven, 3 (greyed) for the others, then what
-// the step lets the players pick: the entries of the stage list that gameStageMasks allows (4 when not),
-// the player buttons by the pads that are connected, the buttons of the choices already made (2) and
-// the one under the cursor (1).
+// Sets how each button looks (VsModeButton::look). Every step frees more of them: the stages that the game
+// allows, then the players whose pads are connected, then the team settings.
 void CVersusModeSelect::SetButtonLooks() {
 	// Address: 0x0022D78C
 	// Symbol: ?gameStageMasks@?1??SetButtonLooks@CVersusModeSelect@@QAEXXZ@4PAIA
@@ -491,10 +471,8 @@ void CVersusModeSelect::DrawLabels(float z) {
 
 // Address: 0x001387A0
 // Status: matching
-// Plain unsigned counters and indices: with int counters VC7 replaces the row test by a compare of the point
-// pointer, and with walking pointers it hoists a zero into ebp.
-// Fills the 4 by 4 slots of the teams of a battle (the stages below the sixth): a row per player and a
-// column per team setting, 28 by 15 from each point of slotCorners, black for a player who joined and teal for one who has not.
+// Fills the slots of the team settings in a battle: a row per player, a column per setting, black for a
+// player who has joined, teal for one who has not.
 void CVersusModeSelect::DrawTeamSlots(float z) {
 	// Address: 0x0022D928
 	// Symbol: ?slotCorners@?1??DrawTeamSlots@CVersusModeSelect@@QAEXM@Z@4PAUVsModePoint@@A
@@ -550,12 +528,8 @@ void CVersusModeSelect::DrawTeamSlots(float z) {
 
 // Address: 0x001388F0
 // Status: matching
-// The first index is assigned in both branches; the order of the remaining array stores
-// preserves the original register allocation and the shared constant stores.
-// Draws the numbers of the players next to their choices (for the stage list from the sixth entry, or
-// the other kinds): six little pictures of 29 by 21 taken from the number strip of the garage file
-// (1, 1, 2), one for each of the values a[]: the first player's pick, the second's, and four more
-// (-1 when not shown) set by the game.
+// Draws the numbers of the players next to their choices, six pictures from the strip of the garage file: the
+// picks of the first two players and four more that depend on the game (-1: not shown).
 void CVersusModeSelect::DrawPlayerNumbers(float z) {
 	// Address: 0x0022D9A8
 	// Symbol: ?numberPositions@?1??DrawPlayerNumbers@CVersusModeSelect@@QAEXM@Z@4PAUVsModePoint@@A
@@ -571,6 +545,7 @@ void CVersusModeSelect::DrawPlayerNumbers(float z) {
 	if (this->kind != 0 || this->stage >= 6) {
 		UINT a[6];
 		a[5] = a[4] = a[3] = a[2] = -1;
+		// a[0] is set in both arms: ahead of them the stores come in another order
 		if (this->game == 0) {
 			a[0] = this->firstPlayer;
 			a[1] = this->secondPlayer;
@@ -744,11 +719,8 @@ void CVersusModeSelect::DrawButtonShades(float z) {
 
 // Address: 0x00138F00
 // Status: matching
-// Draws the picture of the stage picked in the third row on the right, from the strip of the
-// garage file (1, 1, 2): the stage drawn (drawnStage) is the old one while it fades out and the new one (stage)
-// while it fades in; the fade is in fadeAlpha (alpha, 8 a frame, up to 0xF8) and fadingOut (1 while fading out).
-// Before the third row is reached (step below 2) the state is reset. The pictures are in a grid of three
-// columns; the picture is 14 higher outside Japanese.
+// Draws the picture of the chosen stage. When the choice changes, the old one (drawnStage) fades out by 8 a
+// frame, then the new one fades in. The picture sits 14 higher outside Japanese.
 void CVersusModeSelect::DrawStagePicture(float z) {
 	if (this->step >= 2) {
 		if (this->fadingOut != 0) {
@@ -901,11 +873,8 @@ void CVersusModeSelect::DrawPadNotice(float z) {
 
 // Address: 0x00139430
 // Status: matching
-// The four connection flags are a loop (VC7 unrolls it completely); written out as four statements the
-// store of the last flag moves first.
-// Reads which of the four pads are connected and how many (padCount). Returns 1 when there are fewer
-// than at the last call (the count is kept in g_lastPadCount), after sending the page to state 10 (a
-// pad is missing) when none is left.
+// Reads which pads are connected. Returns 1 when there are fewer than the last time; when none is left the
+// page goes to state 10, a pad is missing.
 int CVersusModeSelect::ReadPads() {
 	int result = 0;
 	DWORD * pad = this->pads;
@@ -962,20 +931,20 @@ void CVersusModeSelect::StepPulse() {
 // Status: matching
 // Hands the choices to the versus game: the globals 0x1B5 to 0x1BA are the kind, the game, the row of
 // g_vsModeGames (from 1), the count, the number of players and the team set; 0x1BC to 0x1BF the player number
-// of each pad (-1 for a pad that did not join; kind 1 gives the first of those 0), 0x1C0 to 0x1C3 the pads
-// that start in the game. The chapter flags of the pads that joined are set too.
+// of each pad (-1: not joined; kind 1 gives the first of those 0), 0x1C0 to 0x1C3 the pads that start in the
+// game.
 void CVersusModeSelect::SetGameGlobals() {
 	// Address: 0x0022DAF8
 	// Symbol: ?gameGlobals@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
-	// By the game
+	// The value for the global 0x1B6, by the game
 	static DWORD gameGlobals[6] = { 0, 1, 2, 3, 4, 1 };
 	// Address: 0x0022DAE0
 	// Symbol: ?teamSets@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
-	// By the kind * 4 + 0x5C
+	// By the team setting + the kind * 4
 	static DWORD teamSets[6] = { 0, 1, 2, 3, 5, 6 };
 	// Address: 0x0022DA70
 	// Symbol: ?padFlagOffsets@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
-	// By the pad + set * 4
+	// By the pad + the team set * 4
 	static DWORD padFlagOffsets[28] = { 0, 1, 2, 3, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	g_lpActMan->SetGlobal((eGLOBAL)0x1B6, gameGlobals[this->game]);
 	g_lpActMan->SetGlobal((eGLOBAL)0x1B5, this->kind);

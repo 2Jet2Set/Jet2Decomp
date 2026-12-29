@@ -1,13 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/EffectAndStageObjFiles.cpp
-Effect-file relocation and ownership, starting at 0x36AF0, and the effect and
-stage object file readers of FileManager, to 0x3845F. The readers of talk events,
-mark textures, titles and logos that follow are objects of their own
-(TalkEventFiles, MarkTexFiles, TitleFiles, LogoFiles): in the image each
-one's table strings come out right ahead of its functions' constants and behind
-the previous group's, as each object's own data does. EH handler 0x1870D6 differs from
-the preceding model helper's handler 0x1870CB, supporting the cut at 0x36AF0;
-readStageObj's handler 0x1870EE follows 0x1870D6 in the same sequence, and no
-function in 0x36AF0-0x38527 has an EH handler of a lower address.
+The effect files (their records, reading and freeing) and the stage object files of FileManager.
 */
 #include <string.h>
 #include "EffectAndStageObjFiles.hpp"
@@ -272,9 +264,8 @@ void FileManager::freeEffect(UINT id) {
 
 // Address: 0x000373C0
 // Status: matching
-// Returns TRUE like the other init functions of its table (0x38DA0): the 1 of the return
-// is shared with the stores and takes eax, which leaves edx to the argument.
-// Starts a stage object read of the id: the file number is picked by the id (0-4 as they are, 5-8 the third, 9-11 the first, 12-15 the second).
+// Starts the read of the stage object file of the id: 0 to 4 have their own, 5 to 8 share file 3, 9 to 11
+// file 1 and 12 to 15 file 2.
 BOOL FileManager::initStageObj(UINT id) {
 	this->stageObjState = 0;
 	this->stageObjPendingRead = TRUE;
@@ -325,13 +316,9 @@ void * FileManager::getStageObj(UINT fileNumber, UINT y, UINT z) {
 
 // Address: 0x00037550
 // Status: matching
-// Reads StgObj<n><m>.bin and .dat of one stage object file, one step per call:
-// every section becomes a table in the object (the .bin sections are relocated
-// where they need it, the .dat sections are the textures and the models, which
-// take .bin section 0 as their +0x60). Like readCarObj, each section's loop
-// completes in the call that starts it, so the locals it could resume with are
-// never read uninitialized. The state after the first texture section is 0x1E
-// (not 0x1B), as in the original.
+// Reads StgObj<n><m>.bin and .dat, one step a call: every section becomes a table of the object. The models
+// of the .dat take their part textures from the section 0 of the .bin. As in readCarObj, a section's loop
+// always ends in the call that opens it.
 BOOL FileManager::readStageObj() {
 	char binPath[256];
 	char datPath[256];
@@ -598,7 +585,7 @@ this->stageObjPending->pathsAndChildren = (void **)operator new(section->count <
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
 		this->stageObjPending->textures1 = (DWORD *)operator new(section->count << 2);
-		this->stageObjState = 0x1E;
+		this->stageObjState = 0x1E;   // 0x1B was meant; nothing reads it before the next case sets it again
 	case 0x1B:
 		i = 0;
 		if (section->count > 0) {

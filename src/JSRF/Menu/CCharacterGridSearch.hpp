@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CCharacterGridSearch.hpp
-Additional types of CharacterGridMenu.cpp: the cursor search and Exec0Default of the
-CCharacterGrid menu (the class is declared in CharacterGridMenu.hpp),
-and the ending-picture object CEndingPictures (vtable 0x001CCAE0), whose
-DrawListDefault is in the next object (0x00072760).
-
-
+The headers of the character grid's cursors and labels, and CEndingPictures with its pictures and quads.
 */
 
 #ifndef CCHARACTERGRIDSEARCH_HPP

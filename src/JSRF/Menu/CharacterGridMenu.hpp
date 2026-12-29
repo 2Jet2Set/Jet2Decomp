@@ -1,19 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CharacterGridMenu.hpp
-Types of the source group at 0x0006FA70 (see CharacterGridMenu.cpp): the helper functions
-of the CCharacterGrid menu (a grid of 24
-selectable cells, up to four players moving a cursor over them, five quad
-objects that draw the frame, the cursor lines and the labels), the pad
-auto-repeat reader ReadMenuButtons, two switch functions over the cell ids, and
-the constructor of a CActBase-derived sprite object (vtable 0x001CCA38) whose
-other methods follow in the same translation unit. Further declarations
-are in CCharacterGridTypes.hpp and CCharacterGridSearch.hpp.
-
-The helpers are thiscall on the menu (ecx), so they are members of the class.
-The two cell id functions and the sound function take no ecx and are free
-__stdcall functions.
-
-CCharacterGrid is in a header of its
-own, and the few members of Inputs and Language that it needs are here.
+The vertices, boxes and labels of the character grid (CCharacterGrid) and its sprite CGridSprite. The versus
+menu's pages draw with them too.
 */
 
 #ifndef CHARACTERGRIDMENU_HPP

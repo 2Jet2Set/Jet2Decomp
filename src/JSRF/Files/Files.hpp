@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/Files.hpp
-The file manager's kinds of file and the calls that queue, load, fetch and free them
-(FileTypeReaders).
+The file manager's kinds of file and the calls that queue, load, fetch and free them.
 */
 
 #ifndef FILES_HPP

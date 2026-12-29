@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CMissionEndLabel.cpp
-Object 0x0010F500-0x0010F86D: the action CMissionEndLabel (vtable 0x001D24F0, 16 slots; the
-exception handler 0x00189CCB serves its constructor).
-
+CMissionEndLabel, the two choices at the end of a mission with the text of the one under the cursor.
 */
 
 #include "CMissionEndLabel.hpp"
@@ -66,10 +64,8 @@ inline void CMissionEndLabel::Exec0Event() {
 
 // Address: 0x0010F670
 // Status: matching
-// Passes 0 and 8 draw the first sprite, the return and the restart icon, the one under the cursor of
-// the parent (0 return, 1 restart) tinted with the alpha that the timer gives, and the text of
-// that entry below them; pass 7 sorts the action in front. In the mission kinds 9 to 12 the
-// entry 0 has the third text.
+// Draws the return and the restart icon, the one under the cursor of the menu (0 return, 1 restart) tinted by the
+// timer, and its text below. The test runs (mission kinds 9 to 12) have a text of their own for entry 0.
 void CMissionEndLabel::DrawListDefault(unsigned phase) {
 	CMissionEndMenu * owner = (CMissionEndMenu *)this->getParentAction();
 	switch (phase) {
@@ -121,8 +117,6 @@ void CMissionEndLabel::DrawListDefault(unsigned phase) {
 		break;
 	}
 }
-
-// 0x0010F850 is the scalar deleting destructor (slot 0), generated with the destructor.
 
 // Address: 0x0010F850
 // Status: matching

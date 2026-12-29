@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/PauseScreen.cpp
-Object 0x000776F0-0x00079B4F: CPauseScreen, its
-helpers and input handlers, its creator SpawnMenuFromFlags and two globals
-(SetPauseMenuFlag, CreateUncoveredPause).
-
+CPauseScreen, the pause screen, its items and input, and SpawnMenuFromFlags, which makes it.
 */
 
 #include <string.h>
@@ -16,8 +13,6 @@ helpers and input handlers, its creator SpawnMenuFromFlags and two globals
 
 // Address: 0x00078520
 // Status: matching
-// GetHeldSoulsInStage reads the mission's stage id without the NULL check
-// made above (as in the original).
 CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode, DWORD missionId) : CDrawBase(lpParent, ActID, ActFlag) {
 	LightSettings light;
 	MissionStats out;
@@ -91,6 +86,7 @@ CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 		this->mapObjects = NULL;
 	}
 	this->soulCount = g_SaveData.GetHeldSoulCount();
+	// a defect: mission is not tested here, as it is above
 	this->heldSouls = g_SaveData.GetHeldSoulsInStage(mission->stageId);
 	this->finishedTags = out.finishedTags;
 	this->totalTags = out.totalTags;
@@ -147,8 +143,6 @@ void CPauseScreen::Exec0Default() {
 
 // Address: 0x00077730
 // Status: matching
-// Listed as CRoboyMenuFull::DrawListCoveredPause; CRoboyMenuFull's identical
-// inline copy is folded into this body (both vtables point here).
 void CPauseScreen::DrawListCoveredPause(unsigned) {
 	D3DRECT viewport = { 0, 0, 640, 480 };
 	g_pMGameGLInterface->SetDepthBias(0);
@@ -194,10 +188,8 @@ void CPauseScreen::FillMainItems() {
 
 // Address: 0x000778D0
 // Status: matching
-// Items of page 3 (23), from the records at 0x0021C270: entries 11 and 14-22
-// stay disabled; the others are enabled by their flag, and the value
-// collects six more flags as bits 25-31. Disables item 2 of page 0 when none
-// is enabled.
+// The items of page 3, one per stage; number 11 and those from 14 on stay disabled. The top bits of an item's
+// value are six more flags of the stage. Item 2 of the main list is disabled when no stage is enabled.
 void CPauseScreen::FillStageItems() {
 	BOOL any = FALSE;
 	int i;

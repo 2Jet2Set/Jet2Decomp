@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CMarquee.hpp
-Declarations for the object at 0x000F97D0 (see CMarquee.cpp): the action
-CMarquee (vtable 0x001D07F8, 0x74 bytes), a line of text that scrolls from
-the right edge of the screen to the left.
+CMarquee, a line of text that scrolls from the right edge of the screen to the left.
 */
 
 #ifndef CMARQUEE_HPP

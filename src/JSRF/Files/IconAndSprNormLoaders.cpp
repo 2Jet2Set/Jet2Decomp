@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/IconAndSprNormLoaders.cpp
-Object 0x00033B40-0x000352CF: the character icon files of FileManager
-(eFILETYPE 13: the icon of one character, 16: the icons of the current players;
-D:\Media\Disp\charicon\charNN.dat) and the SprNorm sprite files (eFILETYPE 10).
-
+The character icons of FileManager (D:\Media\Disp\charicon\charNN.dat; eFILETYPE 13 is the icon of one
+character, 16 those of the current players) and the SprNorm sprite files (eFILETYPE 10).
 */
 
 #include <string.h>
@@ -207,12 +205,7 @@ BOOL FileManager::readCharIcon() {
 
 // Address: 0x00034070
 // Status: matching
-// Free function of the character icon of one character: drops the read in progress
-// (the icon being built and its file), then the icon with this id unless it is held for
-// the current players. An icon is released as its models, part textures and textures.
-// The search is a for loop with a break and a separate null test: it makes VC7 keep a zero
-// in edi for the whole function (a while loop returning from inside used immediates and
-// other registers).
+// Frees the icon being read and then the icon with this id, unless it is held for the current players.
 void FileManager::freeCharIcon(UINT id) {
 	ReleaseSpeakerWindow(id);
 	if (this->pendingIcon != NULL) {
@@ -268,13 +261,8 @@ void FileManager::freeCharIcon(UINT id) {
 
 // Address: 0x00034200
 // Status: matching
-// Reader of the character icons of the current players (the same icon loader as 0x33C50
-// in the states 0 to 9, see there for the states that fall through): the state 10 takes
-// the players one after another (iconId is the player index, up to 0x20 as in the original)
-// and starts the read of the icon of the first one whose icon is not loaded yet; the state
-// is 0xC (read the file) when one is started, and 0xD (done) when no player is left. The
-// original sets state 0xC after a start that was refused too (BeginReadFromPath
-// returned 0), which then reads nothing.
+// Reads the icons of the current players: the states 0 to 9 are those of readCharIcon, state 10 goes through
+// the players and starts the read of the first icon that is not loaded (0xC waits for it, 0xD is the end).
 BOOL FileManager::readCurrentCharIcon() {
 	char path[256];
 	FileSection * section;
@@ -385,7 +373,7 @@ BOOL FileManager::readCurrentCharIcon() {
 			this->iconId++;
 		}
 		if (this->iconId < 0x20) {
-			this->iconReadState = 0xC;
+			this->iconReadState = 0xC;   // a defect: also after a refused read, which leaves no buffer to relocate
 			break;
 		}
 		this->iconReadState = 0xD;
@@ -463,14 +451,10 @@ BOOL FileManager::initSprNorm(UINT id) {
 
 // Address: 0x00034830
 // Status: matching
-// Check of the SprNorm files: whether they are loaded.
-// The original tests and branches (test; je; mov eax, 1; ret; xor eax, eax; ret) where every
-// single test compiles to setne. The inner test on id with two identical returns gives it
-// (the shape found for 0x2BFF0): VC7 decides setne before it merges identical tails, so the
-// inner test keeps the two returns and then disappears; `id == 0` stands in for the test.
+// Whether the SprNorm files are loaded.
 BOOL FileManager::checkSprNorm(UINT id) {
 	if (this->sprNormLoaded != NULL) {
-		if (id == 0) {
+		if (id == 0) {   // a test without effect, as in checkFont
 			return TRUE;
 		}
 		return TRUE;

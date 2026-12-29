@@ -1,5 +1,6 @@
-/* A page of the full garage menu CRoboyMenuFull (vtable 0x001D8638, 0xAC bytes, MainPage): a row of six
-sprites and a background. */
+/* JSRF Decompilation: JSRF/Menu/CMainPage.hpp
+CMainPage, the first page of the full garage menu: a row of six sprites and a background.
+*/
 #ifndef CMAINPAGE_HPP
 #define CMAINPAGE_HPP
 

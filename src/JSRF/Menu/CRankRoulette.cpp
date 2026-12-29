@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CRankRoulette.cpp
-Object 0x0010F870-0x0010FD2D: the action CRankRoulette (vtable 0x001D2538, 16 slots; the
-exception handler 0x00189CE8 serves its constructor).
+CRankRoulette, the roulette of the ranks on the clear screen.
 */
 
 #include "CRankRoulette.hpp"
@@ -92,10 +91,8 @@ void CRankRoulette::Exec0Default() {
 
 // Address: 0x0010FA60
 // Status: matching
-// Passes 0 and 8 draw the six sprites flat-lit, the one that shows last: while it fades in (state
-// 3) a second copy is drawn behind it, tinted with the alpha of the fade and scaled down from 3
-// to 1, then the sprite itself in a dark cyan (0xFF00DCDC, back to 0xFF007F66). Pass 7 sorts the
-// action in front.
+// Draws the pictures of the ranks, the one shown last. While that fades in (state 3) a copy shrinks onto it
+// from three times its size.
 void CRankRoulette::DrawListDefault(unsigned phase) {
 	LightSettings light;
 	switch (phase) {
@@ -172,8 +169,6 @@ void CRankRoulette::StopAtRank() {
 int CRankRoulette::IsRankShown() {
 	return this->state == 4;
 }
-
-// 0x0010FD10 is the scalar deleting destructor (slot 0), generated with the destructor.
 
 // Address: 0x0010FD10
 // Status: matching

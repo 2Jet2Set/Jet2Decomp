@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/BestScoreRow.cpp
-Object 0x0011EDA0-0x0011F3BD: the best-score row CBestScoreRow (vtable 0x001D8F20) of the full
-garage menu in original address order: the destructor (a store of the vtable and a jump to the
-base destructor), Exec0Default (slot 1), DrawListDefault (slot 3), the split of the time
-SplitTime, the constructor (it stores the vtable at 0x0011F1F7; the exception handler 0x0018A138
-serves it) and the scalar deleting destructor (slot 0).
+CBestScoreRow, a row of the best-score list of a stage in the full garage menu.
 */
 
 #include "BestScoreRow.hpp"
@@ -11,15 +7,10 @@ serves it) and the scalar deleting destructor (slot 0).
 #include "../Files/Language.hpp"
 #include "../SharedTables.hpp"
 
-// The graphics interface's vtable is read again at every call.
-
 // Address: 0x0011F1C0
 // Status: matching
-// Reads the best score of the rank (counted from 1) of the test run on the stage, and
-// makes the frame of the row and the portrait of the character who made it (grown to 0.45 around
-// its centre and placed at the place of the row; the matrix is kept for drawing).
-// The order of the copies out of the save data (character first, the day through a local before the
-// score) is needed for the register use of the original.
+// Reads the best score of the rank (from 1) of a test run on the stage, and makes the frame of the row and
+// the portrait of the character who made it, grown to 0.45 around its centre.
 CBestScoreRow::CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int rank, int testRun, UINT stgIndex) :
 	CActBase(lpParent, ActID, ActFlag) {
 	g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
@@ -65,7 +56,7 @@ CBestScoreRow::CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 
 // Address: 0x0011EDA0
 // Status: matching
-// Not declared in the original: the implicit destructor (the vtable store and the base destructor).
+// Not declared in the original: the implicit destructor.
 CBestScoreRow::~CBestScoreRow() {
 }
 
@@ -81,10 +72,8 @@ void CBestScoreRow::Exec0Default() {
 
 // Address: 0x0011EDE0
 // Status: matching
-// Draws the portrait of the character with the frame behind it, then on the line of the row (55.2
-// apart) the label of the rank (right aligned at 320), the name of the character, the score (points
-// for Jet Tech, minutes, seconds and hundredths for the other runs; right aligned at 480) and its
-// grade (right aligned at 576).
+// Draws the portrait on its frame, then the label of the rank, the character's name, the score (points for
+// Jet Tech, a clock time for the other runs) and its grade.
 void CBestScoreRow::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case 0:

@@ -1,5 +1,7 @@
-/* A page of the full garage menu CRoboyMenuFull (page 1, vtable 0x001D9090, 0x90 bytes, CSystemPage): a
-title, two sprites and a background. CTestRunPage has the same lighting helper DrawSpriteLit. */
+/* JSRF Decompilation: JSRF/Menu/SystemPage.hpp
+CSystemPage, the page of the full garage menu for saving the game and changing the settings: the title, two
+sprites and a background.
+*/
 #ifndef SYSTEMPAGE_HPP
 #define SYSTEMPAGE_HPP
 
