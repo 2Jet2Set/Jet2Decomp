@@ -266,7 +266,7 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 				drawTextNow(90.0f, 173.0f, 1.0f, colour, 0.8f, 0.8f, g_backHintTexts[g_Language.Get()][0]);
 			}
 		} else {
-			menu->ShowSaveMessage(1);
+			menu->ShowSaveMessage(eGRAFFITIMESSAGE_NOTREAD);
 		}
 		g_pMGameGLInterface->EndScene();
 	}

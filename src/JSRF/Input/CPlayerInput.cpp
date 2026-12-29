@@ -88,7 +88,7 @@ void CPlayerInput::RestartFromSlot(PlayerSetup * slot) {
 BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 	if (this->pathGraph >= 0) {
 		switch (target->goalKind) {
-		case 2:
+		case RouteTarget::GOAL_OPPONENT:
 			if (this->followedPlayer >= 0) {
 				CPlayerInput * other = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(this->followedPlayer + eACTID_PLAYERINPUT_MIN));
 				if (other != NULL) {
@@ -103,7 +103,7 @@ BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 				}
 			}
 			break;
-		case 1: {
+		case RouteTarget::GOAL_CARRIER: {
 			int index;
 			int team;
 			if (g_CarriedBall.GetCarrier(&index, &team) && this->followedPlayer >= 0 && index == this->followedPlayer) {
@@ -121,7 +121,7 @@ BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 			}
 			break;
 		}
-		case 0: {
+		case RouteTarget::GOAL_BALL: {
 			D3DVECTOR goal;
 			if (g_CarriedBall.GetPosition(&goal) && this->pathGraph < (int)target->graphCount) {
 				PathGraph * graph = &target->graphs[this->pathGraph];
@@ -182,7 +182,7 @@ BOOL CPlayerInput::FindPathToTarget(RouteTarget * target) {
 		if (player != NULL) {
 			D3DVECTOR from = player->position;
 			switch (target->goalKind) {
-			case 2: {
+			case RouteTarget::GOAL_OPPONENT: {
 				UINT i;
 				for (i = 0; i < 32; i++) {
 					order[i] = i;
@@ -209,7 +209,7 @@ BOOL CPlayerInput::FindPathToTarget(RouteTarget * target) {
 				}
 				break;
 			}
-			case 1: {
+			case RouteTarget::GOAL_CARRIER: {
 				int index;
 				int team;
 				if (g_CarriedBall.GetCarrier(&index, &team) && index != this->controllerIndex && team != this->team) {
@@ -225,7 +225,7 @@ BOOL CPlayerInput::FindPathToTarget(RouteTarget * target) {
 				}
 				break;
 			}
-			case 0: {
+			case RouteTarget::GOAL_BALL: {
 				D3DVECTOR goal;
 				if (g_CarriedBall.GetPosition(&goal) && this->FindPath(target, &from, &goal)) {
 					this->pathGoal = goal;
@@ -255,12 +255,12 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 	if (this->routeEntry != NULL) {
 		BOOL keep = TRUE;
 		switch (this->routeEntry->type) {
-		case 1:
+		case RouteEntry::ENTRY_TARGET:
 			if (!this->IsPathStillValid((RouteTarget *)this->routeEntry->content)) {
 				keep = FALSE;
 			}
 			break;
-		case 0:
+		case RouteEntry::ENTRY_GRAPH:
 			if (!this->IsConditionMet((PathGraph *)this->routeEntry->content)) {
 				keep = FALSE;
 			}
@@ -276,12 +276,12 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 				break;
 			}
 			switch (this->route->entries[i].type) {
-			case 1:
+			case RouteEntry::ENTRY_TARGET:
 				if (this->FindPathToTarget((RouteTarget *)this->route->entries[i].content)) {
 					this->routeEntry = &this->route->entries[i];
 				}
 				break;
-			case 0:
+			case RouteEntry::ENTRY_GRAPH:
 				if (this->IsConditionMet((PathGraph *)this->route->entries[i].content)) {
 					PathGraph * graph = (PathGraph *)this->route->entries[i].content;
 					if (this->IsOnGraph(graph) && this->AreSectionsOpen(graph->sectionIndices, graph->sectionCount)) {
@@ -296,7 +296,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 		return;
 	}
 	switch (this->routeEntry->type) {
-	case 1: {
+	case RouteEntry::ENTRY_TARGET: {
 		RouteTarget * target = (RouteTarget *)this->routeEntry->content;
 		PathGraph * graph = &target->graphs[this->pathGraph];
 		for (int k = 0; k < this->pathNodeCount; k++) {
@@ -345,7 +345,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 		}
 		break;
 	}
-	case 0: {
+	case RouteEntry::ENTRY_GRAPH: {
 		PathGraph * graph = (PathGraph *)this->routeEntry->content;
 		for (UINT n = 0; n < graph->nodeCount; n++) {
 			PathNode * node = &graph->nodes[n];

@@ -74,38 +74,38 @@ CGraffitiPicker::~CGraffitiPicker() {
 // Writes the picked tag of a size over the default one on the cache drive (g_tagFiles). Each case closes the
 // file itself: closed behind the switch the function compiles differently.
 BOOL CGraffitiPicker::WriteTagFile(int size) {
-	if (size <= 4 && size >= 0) {
+	if (size <= eTAGTYPE_XL && size >= eTAGTYPE_SS) {
 		HANDLE file = CreateFile(g_tagFiles[size].path, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, 4, 0x80, NULL);
 		if (file != INVALID_HANDLE_VALUE) {
 			DWORD written;
 			// a defect: a write that fails leaves the file open
 			switch (size) {
-			case 0:
-				if (WriteFile(file, g_tagBufferSS, g_tagBufferSizes[0], &written, NULL)) {
+			case eTAGTYPE_SS:
+				if (WriteFile(file, g_tagBufferSS, g_tagBufferSizes[eTAGTYPE_SS], &written, NULL)) {
 					CloseHandle(file);
 					return TRUE;
 				}
 				break;
-			case 1:
-				if (WriteFile(file, g_tagBufferS, g_tagBufferSizes[1], &written, NULL)) {
+			case eTAGTYPE_S:
+				if (WriteFile(file, g_tagBufferS, g_tagBufferSizes[eTAGTYPE_S], &written, NULL)) {
 					CloseHandle(file);
 					return TRUE;
 				}
 				break;
-			case 2:
-				if (WriteFile(file, g_tagBufferM, g_tagBufferSizes[2], &written, NULL)) {
+			case eTAGTYPE_M:
+				if (WriteFile(file, g_tagBufferM, g_tagBufferSizes[eTAGTYPE_M], &written, NULL)) {
 					CloseHandle(file);
 					return TRUE;
 				}
 				break;
-			case 3:
-				if (WriteFile(file, g_tagBufferL, g_tagBufferSizes[3], &written, NULL)) {
+			case eTAGTYPE_L:
+				if (WriteFile(file, g_tagBufferL, g_tagBufferSizes[eTAGTYPE_L], &written, NULL)) {
 					CloseHandle(file);
 					return TRUE;
 				}
 				break;
-			case 4:
-				if (WriteFile(file, g_tagBufferXL, g_tagBufferSizes[4], &written, NULL)) {
+			case eTAGTYPE_XL:
+				if (WriteFile(file, g_tagBufferXL, g_tagBufferSizes[eTAGTYPE_XL], &written, NULL)) {
 					CloseHandle(file);
 					return TRUE;
 				}

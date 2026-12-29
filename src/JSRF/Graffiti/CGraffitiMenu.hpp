@@ -102,6 +102,15 @@ enum eGRAFFITIZOOM {
 	eGRAFFITIZOOM_OUT
 };
 
+// What ShowSaveMessage shows
+enum eGRAFFITIMESSAGE {
+	eGRAFFITIMESSAGE_NOTWRITTEN, // the English one says that the graffiti is being saved
+	eGRAFFITIMESSAGE_NOTREAD,
+	eGRAFFITIMESSAGE_SAVES,
+	eGRAFFITIMESSAGE_LOADS,
+	eGRAFFITIMESSAGE_DISKFULL
+};
+
 // CGraffitiMenu::cursorMode
 enum eGRAFFITICURSOR {
 	eGRAFFITICURSOR_NONE,

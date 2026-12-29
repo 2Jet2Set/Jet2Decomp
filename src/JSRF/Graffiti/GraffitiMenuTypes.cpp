@@ -1574,19 +1574,19 @@ void CGraffitiCreator::DrawSavePage() {
 		break;
 	case eGRAFFITIBOARD_DISKFULL:
 		if (menu->padState == 0) {
-			menu->ShowSaveMessage(4);
+			menu->ShowSaveMessage(eGRAFFITIMESSAGE_DISKFULL);
 			drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][0]);
 		}
 		break;
 	case eGRAFFITIBOARD_NOTREAD:
 		if (menu->padState == 0) {
-			menu->ShowSaveMessage(1);
+			menu->ShowSaveMessage(eGRAFFITIMESSAGE_NOTREAD);
 			drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][1]);
 		}
 		break;
 	case eGRAFFITIBOARD_NOTWRITTEN:
 		if (menu->padState == 0) {
-			menu->ShowSaveMessage(0);
+			menu->ShowSaveMessage(eGRAFFITIMESSAGE_NOTWRITTEN);
 			if (menu->slotGood[menu->cellIndex] != 0) {
 				drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][1]);
 			} else {
@@ -1611,7 +1611,7 @@ void CGraffitiCreator::DrawSavePage() {
 		break;
 	case eGRAFFITIBOARD_SAVE:
 		if (menu->padState == 0) {
-			menu->ShowSaveMessage(2);
+			menu->ShowSaveMessage(eGRAFFITIMESSAGE_SAVES);
 		}
 	case eGRAFFITIBOARD_ASK:
 		menu->HideYesNoModels();

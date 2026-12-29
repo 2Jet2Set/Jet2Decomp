@@ -93,12 +93,23 @@ struct PathGraph {
 	UINT           sectionCount;   // 0x1C
 };
 struct RouteTarget {
-	UINT        goalKind;   // 0x00, 0 a point of g_CarriedBall, 1 who has it, 2 a player of another team
+	enum {
+		GOAL_BALL,    // where it lies or waits
+		GOAL_CARRIER, // the player of another team who has the ball
+		GOAL_OPPONENT // any player of another team
+	};
+
+	UINT        goalKind;   // 0x00, GOAL_
 	PathGraph * graphs;     // 0x04
 	UINT        graphCount; // 0x08
 };
 struct RouteEntry {
-	UINT   type;      // 0x00, 0: PathGraph, 1: RouteTarget
+	enum {
+		ENTRY_GRAPH, // a PathGraph, followed while its condition is met
+		ENTRY_TARGET // a RouteTarget
+	};
+
+	UINT   type;      // 0x00, ENTRY_
 	void * content;   // 0x04
 };
 struct Route {

@@ -1117,9 +1117,9 @@ int CGraffitiMenu::LoadCustomTag(BOOL fromHardDisk, DWORD tag) {
 	}
 	this->tagSurface->Unlock();
 	switch (this->tagSize) {
-	case 0: {
+	case eTAGTYPE_SS: {
 		UINT i = 0;
-		if (g_pictureCounts[0] > 0) {
+		if (g_pictureCounts[eTAGTYPE_SS] > 0) {
 			WORD * src = g_picture16;
 			do {
 				g_tagBufferSS[i] = src[i];
@@ -1128,9 +1128,9 @@ int CGraffitiMenu::LoadCustomTag(BOOL fromHardDisk, DWORD tag) {
 		}
 		return 1;
 	}
-	case 1: {
+	case eTAGTYPE_S: {
 		UINT i = 0;
-		if (g_pictureCounts[1] > 0) {
+		if (g_pictureCounts[eTAGTYPE_S] > 0) {
 			WORD * src = g_picture16;
 			do {
 				g_tagBufferS[i] = src[i];
@@ -1139,9 +1139,9 @@ int CGraffitiMenu::LoadCustomTag(BOOL fromHardDisk, DWORD tag) {
 		}
 		return 1;
 	}
-	case 2: {
+	case eTAGTYPE_M: {
 		UINT i = 0;
-		if (g_pictureCounts[2] > 0) {
+		if (g_pictureCounts[eTAGTYPE_M] > 0) {
 			WORD * src = g_picture16;
 			do {
 				g_tagBufferM[i] = src[i];
@@ -1150,9 +1150,9 @@ int CGraffitiMenu::LoadCustomTag(BOOL fromHardDisk, DWORD tag) {
 		}
 		return 1;
 	}
-	case 3: {
+	case eTAGTYPE_L: {
 		UINT i = 0;
-		if (g_pictureCounts[3] > 0) {
+		if (g_pictureCounts[eTAGTYPE_L] > 0) {
 			WORD * src = g_picture16;
 			do {
 				g_tagBufferL[i] = src[i];
@@ -1161,9 +1161,9 @@ int CGraffitiMenu::LoadCustomTag(BOOL fromHardDisk, DWORD tag) {
 		}
 		return 1;
 	}
-	case 4: {
+	case eTAGTYPE_XL: {
 		UINT i = 0;
-		if (g_pictureCounts[4] > 0) {
+		if (g_pictureCounts[eTAGTYPE_XL] > 0) {
 			WORD * src = g_picture16;
 			do {
 				g_tagBufferXL[i] = src[i];
@@ -1273,23 +1273,23 @@ int CGraffitiCreator::InputTagSize() {
 	menu->listShown[0xF] = 1;
 	menu->listShown[0x17] = 1;
 	switch (this->tagSize) {
-	case 0:
+	case eTAGTYPE_SS:
 		menu->listShown[0x15] = 1;
 		menu->listShown[0x14] = 0;
 		break;
-	case 1:
+	case eTAGTYPE_S:
 		menu->listShown[0x16] = 1;
 		menu->listShown[0x13] = 0;
 		break;
-	case 2:
+	case eTAGTYPE_M:
 		menu->listShown[0x12] = 1;
 		menu->listShown[0x11] = 0;
 		break;
-	case 3:
+	case eTAGTYPE_L:
 		menu->listShown[0x10] = 1;
 		menu->listShown[0xF] = 0;
 		break;
-	case 4:
+	case eTAGTYPE_XL:
 		menu->listShown[0x18] = 1;
 		menu->listShown[0x17] = 0;
 		break;
@@ -1432,8 +1432,8 @@ void CGraffitiCreator::DrawTagSizePage() {
 		case 0x7E:
 		case 0x7F:
 		case 0x80:
-			if ((this->tagSize == 0 && i == 0x7C) || (this->tagSize == 1 && i == 0x7D) || (this->tagSize == 2 && i == 0x7E)
-				|| (this->tagSize == 3 && i == 0x7F) || (this->tagSize == 4 && i == 0x80)) {
+			if ((this->tagSize == eTAGTYPE_SS && i == 0x7C) || (this->tagSize == eTAGTYPE_S && i == 0x7D) || (this->tagSize == eTAGTYPE_M && i == 0x7E)
+				|| (this->tagSize == eTAGTYPE_L && i == 0x7F) || (this->tagSize == eTAGTYPE_XL && i == 0x80)) {
 				g_lightStack.CopyDefaultPart(&light);
 				light.fogEnable = FALSE;
 				light.lightDirection1.x = 0.0f;

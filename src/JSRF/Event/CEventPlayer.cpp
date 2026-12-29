@@ -138,7 +138,7 @@ void CEventPlayer::Exec0Event() {
 			this->UpdateLooks(i);
 			this->RunEffectCues(i);
 			this->RunSoundCues(i);
-			if (i >= 2 && this->data->partSource[this->entities[i]->record->kind] > 0) {
+			if (i >= 2 && this->data->partSource[this->entities[i]->record->kind] > eEVENTACTOR_NONE) {
 				(this->*g_updateMovers[this->entities[i]->mover])(i);
 			}
 		}
@@ -194,12 +194,12 @@ void CEventPlayer::Exec0Event() {
 void CEventPlayer::PatchActors() {
 	EventData * data = this->data;
 	for (UINT i = 0; i < data->kindCount; i++) {
-		if (data->partSource[i] == 1 && strstr(data->kindNames[i], "gosousha_run.mdb") != NULL) {
+		if (data->partSource[i] == eEVENTACTOR_OWN && strstr(data->kindNames[i], "gosousha_run.mdb") != NULL) {
 			data->parts[i][0]->stage1Key = (DWORD)FileGet(eFILETYPE_STAGEOBJ, 0, eSTAGEOBJDATA_TEXTURE1, 4);
 		}
 	}
 	for (UINT i = 0; i < data->kindCount; i++) {
-		if (data->partSource[i] == 1 && strstr(data->kindNames[i], "dl_01_yakuza_.mdb") != NULL) {
+		if (data->partSource[i] == eEVENTACTOR_OWN && strstr(data->kindNames[i], "dl_01_yakuza_.mdb") != NULL) {
 			data->textureKeyKind[i] = 2;
 			data->parts[i][0]->stage1Key = 2;
 		}
@@ -230,12 +230,12 @@ void CEventPlayer::PatchActors() {
 	}
 	for (UINT i = 2; i < data->entityCount; i++) {
 		if (strstr(data->kindNames[this->entities[i]->record->kind], "gosousha_run.mdb") != NULL) {
-			this->entities[i]->mover = 0x19;
+			this->entities[i]->mover = eEVENTACTOR_ESCORTCAR;
 		}
 	}
 	for (UINT i = 2; i < data->entityCount; i++) {
 		if (strstr(data->kindNames[this->entities[i]->record->kind], "slight.mdb") != NULL) {
-			this->entities[i]->mover = 0x1A;
+			this->entities[i]->mover = eEVENTACTOR_SEARCHLIGHT;
 		}
 	}
 }
@@ -700,10 +700,10 @@ void CEventPlayer::LoadActorParts(UINT kind) {
 	}
 	EnemyFile * file;
 	switch (this->data->partSource[kind]) {
-	case 0:
+	case eEVENTACTOR_NONE:
 		data->isLoaded[kind] = 0;
 		break;
-	case 2: {
+	case eEVENTACTOR_PLAYER: {
 		data->partCount[kind] = 0xD;
 		UINT id = data->characterIds[kind];
 		int slot = data->playerSlot[kind];
@@ -731,8 +731,11 @@ void CEventPlayer::LoadActorParts(UINT kind) {
 		}
 		break;
 	}
-	case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
-	case 13: case 14: case 15: case 16: case 17: case 0x14: case 0x16: case 0x17: case 0x18: {
+	case eEVENTACTOR_HAYASHI: case eEVENTACTOR_KEIKAN: case eEVENTACTOR_ARMKAIJIN: case eEVENTACTOR_FIREKAIJIN:
+	case eEVENTACTOR_ARMED: case eEVENTACTOR_KIGURUMI: case eEVENTACTOR_ZAKO: case eEVENTACTOR_NOISETANK1:
+	case eEVENTACTOR_NOISETANK2:
+	case eEVENTACTOR_TANK1: case eEVENTACTOR_ROBO1: case eEVENTACTOR_TRAIN1: case eEVENTACTOR_TOWER: case eEVENTACTOR_TANK2:
+	case eEVENTACTOR_AKUMU1: case eEVENTACTOR_ZAKO2: case eEVENTACTOR_PATCAR: case eEVENTACTOR_AKUMU2: {
 		EventPartSource * source = &g_partSources[data->partSource[kind]];
 		data->partCount[kind] = source->count;
 		file = (EnemyFile *)FileGet(source->type, source->id, 0, 0);
@@ -748,7 +751,7 @@ void CEventPlayer::LoadActorParts(UINT kind) {
 		}
 		break;
 	}
-	case 0x12: {
+	case eEVENTACTOR_ROBO2: {
 		EventPartSource * source = &g_partSources[data->partSource[kind]];
 		data->partCount[kind] = source->count;
 		file = (EnemyFile *)FileGet(source->type, source->id, 0, 0);
@@ -765,7 +768,7 @@ void CEventPlayer::LoadActorParts(UINT kind) {
 		}
 		break;
 	}
-	case 0x13: {
+	case eEVENTACTOR_TRAIN2: {
 		EventPartSource * source = &g_partSources[data->partSource[kind]];
 		file = (EnemyFile *)FileGet(source->type, source->id, 0, 0);
 		if (file != NULL) {
@@ -776,7 +779,7 @@ void CEventPlayer::LoadActorParts(UINT kind) {
 		data->isLoaded[kind] = 0;
 		break;
 	}
-	case 0x15: {
+	case eEVENTACTOR_TRAIN3: {
 		EventPartSource * source = &g_partSources[data->partSource[kind]];
 		file = (EnemyFile *)FileGet(source->type, source->id, 0, 0);
 		if (file != NULL) {
@@ -787,7 +790,7 @@ void CEventPlayer::LoadActorParts(UINT kind) {
 		data->isLoaded[kind] = 0;
 		break;
 	}
-	case 0xC:
+	case eEVENTACTOR_PEOPLE:
 		file = (EnemyFile *)FileGet(eFILETYPE_PEOPLE, 0, 0, 0);
 		if (file != NULL) {
 			data->partCount[kind] = 1;
@@ -1604,7 +1607,7 @@ void CEventPlayer::DrawActor(int entity, int phase) {
 // Draws an actor at its place, unless it is a player's model, which draws itself.
 void CEventPlayer::DrawPlacedActor(int index, unsigned phase) {
 	EventEntity * actor = this->entities[index];
-	if (actor->record->hasPlayerModel == 0 || this->data->partSource[actor->record->kind] != 2) {
+	if (actor->record->hasPlayerModel == 0 || this->data->partSource[actor->record->kind] != eEVENTACTOR_PLAYER) {
 		PushMatrix();
 		TranslateCoord(&actor->position.x);
 		RotateY(actor->heading + actor->turn);
@@ -1893,7 +1896,7 @@ void CEventPlayer::UpdateLooks(UINT entity) {
 	if (actor->record->hasPlayerModel == 0) {
 		return;
 	}
-	if (this->data->partSource[actor->record->kind] != 2) {
+	if (this->data->partSource[actor->record->kind] != eEVENTACTOR_PLAYER) {
 		return;
 	}
 	EventLook look = actor->look;
@@ -2461,7 +2464,7 @@ void CEventPlayer::LoadEventData(void * unused) {
 		EventEntity * actor = this->entities[i];
 		actor->characterId = -1;
 		UINT kind = actor->record->kind;
-		if (this->data->partSource[kind] == 2) {
+		if (this->data->partSource[kind] == eEVENTACTOR_PLAYER) {
 			int slot = data->playerSlot[kind];
 			if (slot >= 0) {
 				actor->characterId = g_lpActMan->GetGlobal((eGLOBAL)(slot + eGLOBAL_CHARID_BASE));
@@ -2473,7 +2476,7 @@ void CEventPlayer::LoadEventData(void * unused) {
 	for (UINT i = 2; i < this->data->entityCount; i++) {
 		EventEntity * actor = this->entities[i];
 		EventEntityRecord * record = actor->record;
-		if (this->data->partSource[record->kind] == 2 && record->hasPlayerModel != 0) {
+		if (this->data->partSource[record->kind] == eEVENTACTOR_PLAYER && record->hasPlayerModel != 0) {
 			if (actor->characterId == -1) {
 				this->data->isLoaded[record->kind] = 0;
 			} else if (FileGet(eFILETYPE_CURRENT_PLAYER, actor->characterId, ePLAYERDATA_MODEL, 0) != NULL) {
@@ -2566,28 +2569,28 @@ EventPartSource g_partSources[25] = {
 	{ (eFILETYPE)-1, 0, 0xffffffff, -1 },
 	{ (eFILETYPE)-1, 0, 0xffffffff, -1 },
 	{ (eFILETYPE)-1, 0, 0xffffffff, -1 },
-	{ eFILETYPE_ENEMY, 0xd, 1, -1 },
-	{ eFILETYPE_ENEMY, 2, 0, -1 },
-	{ eFILETYPE_ENEMY, 0xa, 0xb, -1 },
-	{ eFILETYPE_ENEMY, 5, 0xa, -1 },
-	{ eFILETYPE_ENEMY, 3, 4, -1 },
-	{ eFILETYPE_ENEMY, 5, 5, -1 },
-	{ eFILETYPE_ENEMY, 2, 3, -1 },
-	{ eFILETYPE_ENEMY, 2, 0xf, -1 },
-	{ eFILETYPE_ENEMY, 2, 0xf, -1 },
+	{ eFILETYPE_ENEMY, 13, eENEMY_HAYASHI, -1 },
+	{ eFILETYPE_ENEMY, 2, eENEMY_KEIKAN, -1 },
+	{ eFILETYPE_ENEMY, 10, eENEMY_ARMKAIJIN, -1 },
+	{ eFILETYPE_ENEMY, 5, eENEMY_FIREKAIJIN, -1 },
+	{ eFILETYPE_ENEMY, 3, eENEMY_ARMED, -1 },
+	{ eFILETYPE_ENEMY, 5, eENEMY_KIGURUMI, -1 },
+	{ eFILETYPE_ENEMY, 2, eENEMY_ZAKO, -1 },
+	{ eFILETYPE_ENEMY, 2, eENEMY_NOISETANK, -1 },
+	{ eFILETYPE_ENEMY, 2, eENEMY_NOISETANK, -1 },
 	{ eFILETYPE_PEOPLE, 0, 0, -1 },
-	{ eFILETYPE_ENEMY, 4, 8, 3 },
-	{ eFILETYPE_ENEMY, 8, 0xc, 1 },
-	{ eFILETYPE_ENEMY, 6, 0xd, -1 },
-	{ eFILETYPE_ENEMY, 6, 0x15, -1 },
-	{ eFILETYPE_ENEMY, 4, 8, 3 },
-	{ eFILETYPE_ENEMY, 8, 0xc, 1 },
-	{ eFILETYPE_ENEMY, 6, 0xd, -1 },
-	{ eFILETYPE_ENEMY, 0x10, 0x13, 3 },
-	{ eFILETYPE_ENEMY, 6, 0xd, -1 },
-	{ eFILETYPE_ENEMY, 2, 3, -1 },
-	{ eFILETYPE_ENEMY, 5, 2, 1 },
-	{ eFILETYPE_ENEMY, 0x10, 0x13, 3 }
+	{ eFILETYPE_ENEMY, 4, eENEMY_TANK, 3 },
+	{ eFILETYPE_ENEMY, 8, eENEMY_ROBO, 1 },
+	{ eFILETYPE_ENEMY, 6, eENEMY_TRAIN, -1 },
+	{ eFILETYPE_ENEMY, 6, eENEMY_TOWER, -1 },
+	{ eFILETYPE_ENEMY, 4, eENEMY_TANK, 3 },
+	{ eFILETYPE_ENEMY, 8, eENEMY_ROBO, 1 },
+	{ eFILETYPE_ENEMY, 6, eENEMY_TRAIN, -1 },
+	{ eFILETYPE_ENEMY, 16, eENEMY_AKUMU, 3 },
+	{ eFILETYPE_ENEMY, 6, eENEMY_TRAIN, -1 },
+	{ eFILETYPE_ENEMY, 2, eENEMY_ZAKO, -1 },
+	{ eFILETYPE_ENEMY, 5, eENEMY_PATCAR, 1 },
+	{ eFILETYPE_ENEMY, 16, eENEMY_AKUMU, 3 }
 };
 
 typedef void (CEventPlayer::*DrawMoverFn)(int entity, int phase, Motion * animation, float frame);

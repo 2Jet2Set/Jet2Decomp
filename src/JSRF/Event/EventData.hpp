@@ -175,7 +175,7 @@ struct EventData {
 	int *     playerSlot;       // 0x7C, by kind: the player whose character it is, -1 none
 	int *     hasShadowModel;   // 0x80, by kind
 	UINT *    unused_0x84;
-	UINT *    partSource;       // 0x88, by kind: 1 the event's own models, 2 a player's, else a row of g_partSources
+	UINT *    partSource;       // 0x88, by kind, eEVENTACTOR
 	int *     characterIds;     // 0x8C, by kind: the character for a player's model
 	UINT *    unused_0x90;
 	char **   kindNames;        // 0x94, by kind: the name of its model file

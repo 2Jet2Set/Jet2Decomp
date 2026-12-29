@@ -20,7 +20,7 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->childId = eACTID_NOTINDEXED;
 	this->state = STATE_START;
 	this->counter = 0;
-	this->tagSize = 0;
+	this->tagSize = eTAGTYPE_SS;
 	this->padState = 0;
 	this->saveDevice = 0;
 	this->saveCount = 0;
@@ -200,7 +200,7 @@ void CGraffitiMenu::ResetEditing() {
 	this->cursorPulseFalling = 0;
 	this->column = 0;
 	this->row = 0;
-	this->tagType = 0;
+	this->tagType = eTAGTYPE_SS;
 	this->driveSlot = eGRAFFITIDRIVE_HARDDISK;
 	this->page = 0;
 	this->okIconX = 0;

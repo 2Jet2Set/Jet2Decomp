@@ -46,7 +46,7 @@ struct EventEntity {
 	float                   motionFrame;
 	float                   secondMotionFrame;
 	float                   effectFrame;    // of the light or glow that belongs to it, starts at random
-	UINT                    mover;       // 0x68, row of g_loadMovers, g_updateMovers and g_drawMovers
+	UINT                    mover;       // 0x68, eEVENTACTOR: row of g_loadMovers, g_updateMovers and g_drawMovers
 	float                   blend;       // 0x6C, weight of the second motion
 	Motion *                blendedPose;
 	struct CClothGrid * firstGrid;         // its two pieces of cloth
@@ -62,6 +62,37 @@ struct EventEntity {
 	float                   speed;    // 0, or 100 when it has moved in this frame
 
 	EventEntity(EventEntityRecord * record);
+};
+
+// What an actor of an event is: the row of g_partSources, and of the tables of the movers
+enum eEVENTACTOR {
+	eEVENTACTOR_NONE,
+	eEVENTACTOR_OWN,        // the event's own models
+	eEVENTACTOR_PLAYER,
+	eEVENTACTOR_HAYASHI,
+	eEVENTACTOR_KEIKAN,
+	eEVENTACTOR_ARMKAIJIN,
+	eEVENTACTOR_FIREKAIJIN,
+	eEVENTACTOR_ARMED,
+	eEVENTACTOR_KIGURUMI,
+	eEVENTACTOR_ZAKO,
+	eEVENTACTOR_NOISETANK1,
+	eEVENTACTOR_NOISETANK2,
+	eEVENTACTOR_PEOPLE,
+	eEVENTACTOR_TANK1,
+	eEVENTACTOR_ROBO1,
+	eEVENTACTOR_TRAIN1,
+	eEVENTACTOR_TOWER,
+	eEVENTACTOR_TANK2,
+	eEVENTACTOR_ROBO2,      // with another first part
+	eEVENTACTOR_TRAIN2,     // one part of it
+	eEVENTACTOR_AKUMU1,
+	eEVENTACTOR_TRAIN3,     // another part
+	eEVENTACTOR_ZAKO2,
+	eEVENTACTOR_PATCAR,
+	eEVENTACTOR_AKUMU2,
+	eEVENTACTOR_ESCORTCAR,  // only as a mover, by the name of the model, as the next
+	eEVENTACTOR_SEARCHLIGHT
 };
 
 // Where the parts of a kind of actor come from (EventData::partSource)

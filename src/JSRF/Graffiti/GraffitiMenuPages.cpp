@@ -49,9 +49,9 @@ int CGraffitiMenu::InputTagSizePage() {
 			this->tagType++;
 		}
 		if (this->tagType > eGRAFFITITAGTYPE_CUSTOM) {
-			this->tagType = 0;
+			this->tagType = eTAGTYPE_SS;
 		}
-		if (this->tagType < 0) {
+		if (this->tagType < eTAGTYPE_SS) {
 			this->tagType = eGRAFFITITAGTYPE_CUSTOM;
 		}
 	}
@@ -66,27 +66,27 @@ int CGraffitiMenu::InputTagSizePage() {
 		return -1;
 	}
 	switch (this->tagType) {
-	case 0:
+	case eTAGTYPE_SS:
 		this->listShown[0x15] = 1;
 		this->listShown[0x14] = 0;
 		break;
-	case 1:
+	case eTAGTYPE_S:
 		this->listShown[0x16] = 1;
 		this->listShown[0x13] = 0;
 		break;
-	case 2:
+	case eTAGTYPE_M:
 		this->listShown[0x12] = 1;
 		this->listShown[0x11] = 0;
 		break;
-	case 3:
+	case eTAGTYPE_L:
 		this->listShown[0x10] = 1;
 		this->listShown[0x0F] = 0;
 		break;
-	case 4:
+	case eTAGTYPE_XL:
 		this->listShown[0x18] = 1;
 		this->listShown[0x17] = 0;
 		break;
-	case 5:
+	case eGRAFFITITAGTYPE_CUSTOM:
 		this->listShown[0x0C] = 1;
 		this->listShown[0x0B] = 0;
 		break;
@@ -407,29 +407,28 @@ void CGraffitiMenu::DrawNumber(UINT number, float x, float y) {
 
 // Address: 0x00133850
 // Status: matching
-// The messages of the save and load pages, in Japanese: 0 the save failed, 1 the tag cannot be loaded, 2
-// saving, 3 loading, 4 the disk is full.
+// The messages of the save and load pages, in Japanese.
 void CGraffitiMenu::MessageJapanese(UINT message) {
 	switch (message) {
-	case 4:
+	case eGRAFFITIMESSAGE_DISKFULL:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\212Y\223\226\202\267\202\351\203T\203C\203Y\202\314\203O\203\211\203t\203B\203e\203B\201E\203f\201[\203^\202\314\225\333\221\266");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\202\311\225K\227v\202\310\213\363\202\253\203u\203\215\203b\203N\202\252\202\240\202\350\202\334\202\271\202\361\201B");
 		drawTextNow(65.0f, 206.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\202`\203{\203^\203\223\202\360\211\237\202\265\202\304\221\261\202\257\202\304\202\255\202\276\202\263\202\242\201B");
 		return;
-	case 2:
+	case eGRAFFITIMESSAGE_SAVES:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\203O\203\211\203t\203B\203e\203B\201E\203f\201[\203^\202\360\225\333\221\266\222\206\202\305\202\267\201B");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Xbox\202\314\223d\214\271\202\360\220\330\202\347\202\310\202\242\202\305\202\255\202\276\202\263\202\242\201B");
 		return;
-	case 0:
+	case eGRAFFITIMESSAGE_NOTWRITTEN:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\203f\201[\203^\202\314\217\221\202\253\202\261\202\335\202\311\216\270\224s\202\265\202\334\202\265\202\275\201B");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\202`\203{\203^\203\223\202\360\211\237\202\265\202\304\221\261\202\257\202\304\202\255\202\276\202\263\202\242\201B");
 		return;
-	case 1:
+	case eGRAFFITIMESSAGE_NOTREAD:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "GRAFFITI     \202\360\223\307\202\335\202\261\202\337\202\334\202\271\202\361\201B");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\202`\203{\203^\203\223\202\360\211\237\202\265\202\304\221\261\202\257\202\304\202\255\202\276\202\263\202\242\201B");
 		this->DrawNumber(this->saveNumber, 139.0f, 140.0f);
 		return;
-	case 3:
+	case eGRAFFITIMESSAGE_LOADS:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\212G\202\314\203f\201[\203^\202\360\223\307\202\335\202\261\202\335\222\206\202\305\202\267\201B");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Xbox\226{\221\314\202\314\223d\214\271\202\360\220\330\202\347\202\310\202\242\202\305\202\255\202\276\202\263\202\242\201B");
 		return;
@@ -441,25 +440,25 @@ void CGraffitiMenu::MessageJapanese(UINT message) {
 // The same in English
 void CGraffitiMenu::MessageEnglish(UINT message) {
 	switch (message) {
-	case 4:
+	case eGRAFFITIMESSAGE_DISKFULL:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "You do not have enough free blocks to save");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "that size graffiti,");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Press the A button to continue.");
 		return;
-	case 0:
+	case eGRAFFITIMESSAGE_NOTWRITTEN:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Saving graffiti data.");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please don\'t turn off your Xbox console.");
 		return;
-	case 1:
+	case eGRAFFITIMESSAGE_NOTREAD:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Unable to load GRAFFITI     .");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Press the A button to continue.");
 		this->DrawNumber(this->saveNumber, 275.0f, 140.0f);
 		return;
-	case 2:
+	case eGRAFFITIMESSAGE_SAVES:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Saving graffiti data.");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please don\'t turn off your Xbox console.");
 		return;
-	case 3:
+	case eGRAFFITIMESSAGE_LOADS:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Loading graffiti data.");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please don\'t remove memory units");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "or disconnect any controllers.");
@@ -472,24 +471,24 @@ void CGraffitiMenu::MessageEnglish(UINT message) {
 // The same in French; message 3 has no text
 void CGraffitiMenu::MessageFrench(UINT message) {
 	switch (message) {
-	case 4:
+	case eGRAFFITIMESSAGE_DISKFULL:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Tu n\'as pas assez de blocs de m\351moire ");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "libres pour sauvegarder un graffiti ");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "de cette taille. ");
 		drawTextNow(65.0f, 206.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Appuie sur le bouton A pour continuer.");
 		return;
-	case 1:
+	case eGRAFFITIMESSAGE_NOTREAD:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Chargement de Graffiti\201@\201@ impossible. ");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Appuyer sur A pour continuer.");
 		this->DrawNumber(this->saveNumber, 269.0f, 140.0f);
 		return;
-	case 0:
-	case 2:
+	case eGRAFFITIMESSAGE_NOTWRITTEN:
+	case eGRAFFITIMESSAGE_SAVES:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Sauvegarde deun graffiti de cette taille");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "en cours. ");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Ne pas \351teindre la console Xbox.");
 		return;
-	case 3:
+	case eGRAFFITIMESSAGE_LOADS:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
@@ -502,19 +501,19 @@ void CGraffitiMenu::MessageFrench(UINT message) {
 // The same in German; the messages 0, 2 and 3 have no text
 void CGraffitiMenu::MessageGerman(UINT message) {
 	switch (message) {
-	case 4:
+	case eGRAFFITIMESSAGE_DISKFULL:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Du hast nicht gen\374gend Bl\366cke frei, ");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "um ein Graffiti dieser Gr\366\337e zu speichern.");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Dr\374cke die A-Taste, um weiterzuspielen.");
 		break;
-	case 1:
+	case eGRAFFITIMESSAGE_NOTREAD:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Graffiti\201@\201@\201@kann nicht geladen werden.");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Weiter mit A-Taste.");
 		this->DrawNumber(this->saveNumber, 143.0f, 140.0f);
 		return;
-	case 0:
-	case 2:
-	case 3:
+	case eGRAFFITIMESSAGE_NOTWRITTEN:
+	case eGRAFFITIMESSAGE_SAVES:
+	case eGRAFFITIMESSAGE_LOADS:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
@@ -527,19 +526,19 @@ void CGraffitiMenu::MessageGerman(UINT message) {
 // The same in Spanish; the messages 0, 2 and 3 have no text
 void CGraffitiMenu::MessageSpanish(UINT message) {
 	switch (message) {
-	case 4:
+	case eGRAFFITIMESSAGE_DISKFULL:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "No tienes suficientes bloques de memoria ");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "para guardar un graffiti de ese tama\361o. ");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Presiona el bot\363n A para continuar.");
 		break;
-	case 1:
+	case eGRAFFITIMESSAGE_NOTREAD:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Imposible cargar Graffiti    .");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Presione A para continuar.");
 		this->DrawNumber(this->saveNumber, 282.0f, 140.0f);
 		return;
-	case 0:
-	case 2:
-	case 3:
+	case eGRAFFITIMESSAGE_NOTWRITTEN:
+	case eGRAFFITIMESSAGE_SAVES:
+	case eGRAFFITIMESSAGE_LOADS:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
@@ -549,22 +548,22 @@ void CGraffitiMenu::MessageSpanish(UINT message) {
 
 // Address: 0x001341A0
 // Status: matching
-// The same in Italian; the messages 0, 2 and 3 have no text
+// The same in Italian; three of the messages have no text
 void CGraffitiMenu::MessageItalian(UINT message) {
 	switch (message) {
-	case 4:
+	case eGRAFFITIMESSAGE_DISKFULL:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Non hai sufficienti blocchi liberi per ");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "salvare un graffito cos\354 grande. ");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Premi il pulsante A per continuare.");
 		break;
-	case 1:
+	case eGRAFFITIMESSAGE_NOTREAD:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Impossibile caricare Graffiti    .");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Premere A per continuare.");
 		this->DrawNumber(this->saveNumber, 313.0f, 140.0f);
 		return;
-	case 0:
-	case 2:
-	case 3:
+	case eGRAFFITIMESSAGE_NOTWRITTEN:
+	case eGRAFFITIMESSAGE_SAVES:
+	case eGRAFFITIMESSAGE_LOADS:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
 		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");

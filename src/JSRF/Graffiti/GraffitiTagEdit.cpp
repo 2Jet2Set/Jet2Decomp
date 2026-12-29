@@ -364,7 +364,7 @@ void CGraffitiMenu::InputScale() {
 	}
 	float sx = g_activeControllerInput.lStickX;
 	float sy = -g_activeControllerInput.lStickY;
-	if (this->tagSize <= 1) {
+	if (this->tagSize <= eTAGTYPE_S) {
 		sx *= 0.01f;
 		sy *= 0.01f;
 	} else {

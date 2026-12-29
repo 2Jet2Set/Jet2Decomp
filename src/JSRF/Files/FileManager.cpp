@@ -262,7 +262,7 @@ void FormatGraffitiName(int index);
 BOOL FileManager::initMarkPressOrTex(UINT id) {
 	this->tagReadState = 4;
 	this->tagGangOrPlayer = 0;
-	this->tagSize = 0;
+	this->tagSize = eTAGTYPE_SS;
 	this->tagGangCount = 4;
 	this->tagFallbackUsed = 0;
 	this->returnChapterNo = g_SaveData.GetReturnChapterNo();

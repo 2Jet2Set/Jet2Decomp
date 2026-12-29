@@ -161,7 +161,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 		state = this->state;
 		if (state != STATE_LOAD_TAG && state != STATE_WAIT_FOR_TAG && state != 0xE && state != STATE_SHOW_TAG && state != STATE_HIDE_TAG && state != 0xF &&
-			menu->tagType >= 0 && menu->tagType <= 4 && state != STATE_ASK) {
+			menu->tagType >= eTAGTYPE_SS && menu->tagType <= eTAGTYPE_XL && state != STATE_ASK) {
 			menu->DrawPreviewQuadWithMenuAlpha(menu->tagType);
 		}
 		if (g_texIndexPerStage[0] != -1) {
@@ -175,7 +175,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 			drawTextNow(90.0f, 173.0f, 1.0f, colour, 0.8f, 0.8f, g_backHintTexts[g_Language.Get()][0]);
 		}
 	} else {
-		menu->ShowSaveMessage(1);
+		menu->ShowSaveMessage(eGRAFFITIMESSAGE_NOTREAD);
 	}
 	state = this->state;
 	if (state == STATE_PICK_CELL || state == STATE_LOAD_TAG || state == STATE_NOT_READ || state == STATE_SHOW_TAG || state == STATE_HIDE_TAG || state == STATE_ASK) {
@@ -213,7 +213,7 @@ void CGraffitiPicker::Exec0Default() {
 	case STATE_START:
 		this->state = STATE_WAIT_FOR_SCAN;
 		this->counter = 0;
-		menu->tagType = 0;
+		menu->tagType = eTAGTYPE_SS;
 		menu->alpha = 0.0f;
 		menu->ResetSavedLayers();
 		menu->driveSlot = eGRAFFITIDRIVE_HARDDISK;
@@ -229,7 +229,7 @@ void CGraffitiPicker::Exec0Default() {
 		switch ((UINT)this->step) {
 		case 0:
 			if (menu->tags[0].custom[0]) {
-				menu->tagSize = 0;
+				menu->tagSize = eTAGTYPE_SS;
 				int found = menu->LoadCustomTag(TRUE, menu->tags[0].selected[menu->tagSize]);
 				this->loading = TRUE;
 				if (found == 0) {
@@ -253,7 +253,7 @@ void CGraffitiPicker::Exec0Default() {
 			}
 			this->step = 2;
 			if (menu->tags[0].custom[1]) {
-				menu->tagSize = 1;
+				menu->tagSize = eTAGTYPE_S;
 				int found = menu->LoadCustomTag(TRUE, menu->tags[0].selected[menu->tagSize]);
 				this->loading = TRUE;
 				if (found == 0) {
@@ -276,7 +276,7 @@ void CGraffitiPicker::Exec0Default() {
 			}
 			this->step = 3;
 			if (menu->tags[0].custom[2]) {
-				menu->tagSize = 2;
+				menu->tagSize = eTAGTYPE_M;
 				int found = menu->LoadCustomTag(TRUE, menu->tags[0].selected[menu->tagSize]);
 				this->loading = TRUE;
 				if (found == 0) {
@@ -299,7 +299,7 @@ void CGraffitiPicker::Exec0Default() {
 			}
 			this->step = 4;
 			if (menu->tags[0].custom[3]) {
-				menu->tagSize = 3;
+				menu->tagSize = eTAGTYPE_L;
 				int found = menu->LoadCustomTag(TRUE, menu->tags[0].selected[menu->tagSize]);
 				this->loading = TRUE;
 				if (found == 0) {
@@ -322,7 +322,7 @@ void CGraffitiPicker::Exec0Default() {
 			}
 			this->step = 5;
 			if (menu->tags[0].custom[4]) {
-				menu->tagSize = 4;
+				menu->tagSize = eTAGTYPE_XL;
 				int found = menu->LoadCustomTag(TRUE, menu->tags[0].selected[menu->tagSize]);
 				this->loading = TRUE;
 				if (found == 0) {
@@ -480,7 +480,7 @@ void CGraffitiPicker::Exec0Default() {
 		} else {
 			this->backupIndex = 2;
 		}
-		if (menu->tagSize >= 4) {
+		if (menu->tagSize >= eTAGTYPE_XL) {
 			this->backupIndex++;
 		}
 		menu->SaveLayer(menu->tagSize);
