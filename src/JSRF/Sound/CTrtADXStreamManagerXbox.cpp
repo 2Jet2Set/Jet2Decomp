@@ -680,7 +680,7 @@ void CTrtADXStreamManagerXbox::Exec0Default() {
 HRESULT StartADX() {
 	LPDIRECTSOUND b;
 	ISoundDirectSound * a;
-	HRESULT hr = g_soundCOM_MAYBE->QueryInterface(&g_iidSoundDirectSound, (void * *)&a);
+	HRESULT hr = g_soundSystem->QueryInterface(&g_iidSoundDirectSound, (void * *)&a);
 	if (hr >= 0) {
 		hr = a->QueryDirectSound(&g_directSound8, (void * *)&b);
 		if (hr >= 0) {
@@ -1662,4 +1662,4 @@ DWORD g_adxSpareWords_MAYBE[4] = { 0 };
 char g_voiceLinePathBuf[260] = { 0 };
 
 // Address: 0x002589F4
-ISoundSystem * g_soundCOM_MAYBE = 0;
+ISoundSystem * g_soundSystem = 0;

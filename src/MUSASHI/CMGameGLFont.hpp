@@ -12,7 +12,7 @@ struct FontGlyph {
 	float u;
 	float v;
 	float width;
-	DWORD spare;
+	DWORD unused_0x0C;
 };
 
 // The bitmap font: vtable 0x001E1248. The virtual methods are declared in slot order (the
@@ -28,16 +28,16 @@ struct CMGameGLFont {
 
 	CMGameGLFont();
 	~CMGameGLFont();
-	void Delete_MAYBE();
+	void DeleteThis();
 
 	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);   // 0x00151AC0
 	virtual ULONG   __stdcall AddRef();                                          // 0x0014D4A0 (shared body)
 	virtual ULONG   __stdcall Release();                                         // 0x00151C40
-	virtual void    __stdcall setSomeThings(int fixedScale, DWORD colour);          // 0x00151820
+	virtual void    __stdcall SetScaleAndColour(int fixedScale, DWORD colour);      // 0x00151820
 	virtual void    __stdcall draw(int x, int y, char * str);                    // 0x00151840
 	virtual void    __stdcall drawDecimal(int x, int y, int val);                // 0x001519D0
 	virtual void    __stdcall drawPaddedHex(int x, int y, UINT val);             // 0x00151A00
-	virtual void    __stdcall drawUnknown(int x, int y, float val);              // 0x00151A30
+	virtual void    __stdcall drawFloat(int x, int y, float val);                // 0x00151A30
 	virtual void    __cdecl   drawFormat(int x, int y, char * fmt, ...);         // 0x00151A90
 	HRESULT BuildFont(FontGlyph * dest, int index, BYTE * data);     // 0x001516D0
 	int     Initialize(int index, char * source, int mode);              // 0x00151B00

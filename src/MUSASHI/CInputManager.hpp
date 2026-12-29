@@ -5,11 +5,11 @@ enumerates the devices through IDirectInput8, makes a device object (CInputDevic
 defined in the device's object; AddRef is the shared library body 0x00177FE0, here inline; the virtual destructor
 (0x00160C30) gives the scalar deleting destructor 0x00160EA0 in slot 18. */
 
-#ifndef CONTROLLERCOM_MAYBE_HPP
-#define CONTROLLERCOM_MAYBE_HPP
+#ifndef CINPUTMANAGER_HPP
+#define CINPUTMANAGER_HPP
 
 #include "DirectInputWrapper.hpp"
-#include "ControllerCOM_MAYBEInterface.hpp"
+#include "InputInterfaces.hpp"
 
 #pragma intrinsic(_InterlockedIncrement)
 

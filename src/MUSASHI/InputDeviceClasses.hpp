@@ -12,7 +12,7 @@ key, button and axis, the frames it has been held. */
 
 struct CInputDevice;
 
-#include "ControllerCOM_MAYBEInterface.hpp"
+#include "InputInterfaces.hpp"
 
 struct CInputTracker {
 	// IUnknown (AddRef is the shared library body 0x00177FE0, defined in CInputTracker.cpp as the same code)

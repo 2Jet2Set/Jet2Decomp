@@ -28,11 +28,11 @@ CFillBar::CFillBar(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID o
 	this->maximum = *(float *)&maximum;
 	int value = owner->GetPlayerWord(3);
 	this->value = *(float *)&value;
-	if (g_drawFactory->createChild(10, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(10, 0, &this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;
-	} else if (g_drawFactory->createChild(1, 0, &this->outline) < 0) {
+	} else if (g_drawFactory->CreateQuadBatch(1, 0, &this->outline) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->outline = NULL;

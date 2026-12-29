@@ -99,9 +99,9 @@ HRESULT __stdcall CSoundBuffer::GetStateFlags(DWORD * flags) {
 // Slot 4: fills a 0x10 byte record with the value at +0x24.
 HRESULT __stdcall CSoundBuffer::GetBufferInfo(BufferInfo * info) {
 	if (info != NULL && info->size == sizeof(BufferInfo)) {
-		info->reserved1_MAYBE = 0;
+		info->reserved1 = 0;
 		info->bufferBytes = this->bufferDesc.dwBufferBytes;
-		info->reserved2_MAYBE = 0;
+		info->reserved2 = 0;
 		return S_OK;
 	}
 	return E_INVALIDARG;

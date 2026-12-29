@@ -10,7 +10,7 @@ The graphics object of MUSASHI (MGameGL.hpp): the game calls it through g_pMGame
 #include "MGLCLASS.hpp"
 
 struct CMGameGLFont;
-struct GraphicsCOMChild;
+struct CGammaRamp;
 struct MGLCaps;
 struct CVertexBuffer;
 struct CWrappedBuffer;
@@ -51,8 +51,8 @@ struct CMGameGL {
 	};
 	UINT                           cumulativeTriangleCount; // 0x1C
 	float                          perfFreq;               // 0x20
-	D3DSurface *                   someRenderTarget;       // 0x24
-	D3DSurface *                   someZStencil;           // 0x28
+	D3DSurface *                   backBuffer;             // 0x24
+	D3DSurface *                   depthStencil;           // 0x28
 	DWORD                          window;                 // 0x2C, the window of the device (params->window), given to CreateDevice
 	int                            viewportWidth;          // 0x30
 	int                            viewportHeight;         // 0x34
@@ -87,24 +87,24 @@ struct CMGameGL {
 	CMGameGL() throw();
 	~CMGameGL() {}
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00 0x0014CF20
 	virtual ULONG   __stdcall AddRef();                                         // 0x04 0x0014CF00
 	virtual ULONG   __stdcall Release();                                        // 0x08 0x0014CF80
 	virtual MGLCaps * __stdcall getCapabilities(DWORD unused);                  // 0x0C 0x00155A60
-	virtual void    __stdcall releaseSomething(void * allocation);              // 0x10 0x00155540
+	virtual void    __stdcall FreeCapabilities(void * allocation);              // 0x10 0x00155540
 	virtual UINT    __stdcall QueryCaps(D3DCAPS8 * caps, UINT query, UINT value);   // 0x14 0x00155560
 	virtual HRESULT __stdcall Initialize(MGLCLASS * params);                    // 0x18 0x00155380
 	virtual HRESULT __stdcall ImportLibrary(UINT which, void * library);        // 0x1C 0x00154D70
 	virtual void *  __stdcall ExportLibrary(UINT which);                        // 0x20 0x00154DC0
-	virtual DWORD   __stdcall getManyThings(UINT type, void * outOrIndex);      // 0x24 0x00155150
+	virtual DWORD   __stdcall GetProperty(UINT type, void * outOrIndex);        // 0x24 0x00155150
 	virtual HRESULT __stdcall SetDisplayMode(MGLCLASS * params, BOOL recreate);   // 0x28 0x00155050
 	virtual UINT    __stdcall getPerfCounters(SGraphicsPerformanceCounters * out);   // 0x2C 0x00154CF0
 	virtual void    __stdcall WaitForVBlank(UINT mode);                          // 0x30 0x00154BB0
 	virtual BOOL    __stdcall isTextureFormatSupported(UINT index);                 // 0x34 0x001548E0
 	virtual HRESULT __stdcall LoadTexture(UINT slot, TextureDesc * desc);  // 0x38 0x0014F720, loads a texture into a slot
-	virtual void    __stdcall freeOneOrAllOfSomeTextureArray(int index);        // 0x3C 0x0014F6D0
+	virtual void    __stdcall FreeTextures(int index);                          // 0x3C 0x0014F6D0
 	virtual UINT    __stdcall StoreMaterial(UINT index, float * data, UINT flags);   // 0x40 0x00150A70
 	virtual HRESULT __stdcall FreeMaterials(int index);                          // 0x44 0x00150C00
 	virtual int     __stdcall setMaterial(UINT index);                          // 0x48 0x00150C70
@@ -148,8 +148,8 @@ struct CMGameGL {
 	virtual HRESULT __stdcall CreatePixelShader(DWORD * data, int mode, struct CPixelShader * * out);   // 0xE0 0x001539B0
 	virtual HRESULT __stdcall CreateLights(UINT count, CDeviceLights * * out);   // 0xE4 0x001536E0
 	virtual HRESULT __stdcall CreateSurface(UINT width, UINT height, DWORD format, int type, CSurface * * out);   // 0xE8 0x00152BC0
-	virtual HRESULT __stdcall NotSupportedPair_MAYBE(DWORD a, DWORD b);                       // 0xEC 0x00167CB0 (E_NOTIMPL, a body of another object)
-	virtual HRESULT __stdcall createChild(GraphicsCOMChild * * out);            // 0xF0 0x00152270
+	virtual HRESULT __stdcall NotSupportedPair(DWORD a, DWORD b);                             // 0xEC 0x00167CB0 (E_NOTIMPL, a body of another object)
+	virtual HRESULT __stdcall CreateGammaRamp(CGammaRamp * * out);              // 0xF0 0x00152270
 	virtual HRESULT __stdcall CreateFont(int index, char * fontPath, int mode, CMGameGLFont * * out);   // 0xF4 0x00151CA0
 	virtual HRESULT __stdcall setRenderState(int state, DWORD val);             // 0xF8 0x001504D0
 	virtual HRESULT __stdcall getRenderState(int state, DWORD * out);           // 0xFC 0x001507C0
@@ -159,7 +159,7 @@ struct CMGameGL {
 	virtual HRESULT __stdcall SetDitherEnable(DWORD value);                        // 0x10C 0x00150810
 	virtual HRESULT __stdcall setSpecularEnable(BOOL value);                    // 0x110 0x00150830
 	virtual HRESULT __stdcall SetEdgeAntiAlias(DWORD value);                        // 0x114 0x00150480
-	virtual HRESULT __stdcall IgnoreSetting_MAYBE(DWORD unused);                      // 0x118 0x00150490
+	virtual HRESULT __stdcall IgnoreSetting(DWORD unused);                            // 0x118 0x00150490
 	virtual HRESULT __stdcall setLighting(BOOL value);                          // 0x11C 0x00150850
 	virtual HRESULT __stdcall SetColorVertex(DWORD value);                        // 0x120 0x00150870
 	virtual HRESULT __stdcall setAlphaBlendEnabled(BOOL value);                 // 0x124 0x00150890
@@ -179,8 +179,8 @@ struct CMGameGL {
 	virtual HRESULT __stdcall SetMipFilterPoint(UINT stage, BOOL value);             // 0x15C 0x00150240
 	virtual HRESULT __stdcall SetMipFilterLinear(UINT stage, BOOL value);             // 0x160 0x00150280
 	virtual HRESULT __stdcall SetVertexBlend(int value);                          // 0x164 0x00150FB0
-	virtual HRESULT __stdcall NotSupported_MAYBE(DWORD unused);                      // 0x168 0x001504B0
-	virtual HRESULT __stdcall NotSupportedAlt_MAYBE(DWORD unused);                          // 0x16C 0x001504B0 (same body)
+	virtual HRESULT __stdcall NotSupported(DWORD unused);                            // 0x168 0x001504B0
+	virtual HRESULT __stdcall NotSupportedAlt(DWORD unused);                                // 0x16C 0x001504B0 (same body)
 	virtual HRESULT __stdcall SetNormalizeNormals(DWORD value);                        // 0x170 0x001504C0
 	virtual HRESULT __stdcall SetBumpEnvMatrix(DWORD stage, DWORD * matrix);        // 0x174 0x0014FE60
 	virtual HRESULT __stdcall setStencilEnable(BOOL value);                     // 0x178 0x00151120
@@ -197,8 +197,8 @@ struct CMGameGL {
 	virtual HRESULT __stdcall SetLineWidth(DWORD value);                        // 0x1A4 0x00150FA0
 	virtual HRESULT __stdcall EnablePointSprites(float pointSize);                      // 0x1A8 0x00150FE0
 	virtual HRESULT __stdcall ResetStage3();                                   // 0x1AC 0x001510D0
-	virtual HRESULT __stdcall NotSupportedNoArgs_MAYBE();                                   // 0x1B0 0x00150FD0
-	virtual HRESULT __stdcall NotSupportedNoArgsAlt_MAYBE();                                      // 0x1B4 0x00150FD0 (same body)
+	virtual HRESULT __stdcall NotSupportedNoArgs();                                         // 0x1B0 0x00150FD0
+	virtual HRESULT __stdcall NotSupportedNoArgsAlt();                                            // 0x1B4 0x00150FD0 (same body)
 	virtual HRESULT __stdcall SetMaterialPart(int index, UINT what, UINT data);    // 0x1B8 0x00150CA0
 	virtual HRESULT __stdcall GetMaterialPart(int index, UINT what, DWORD * out);  // 0x1BC 0x00150D90
 	virtual HRESULT __stdcall SetTextureState(DWORD stage, int type, DWORD value); // 0x1C0 0x001502F0
@@ -212,29 +212,29 @@ struct CMGameGL {
 	virtual void    __stdcall swapFinish();                                     // 0x1E0 0x0014D0D0
 
 	// The members outside the vtable
-	DWORD   ResetSelectedShader_MAYBE(MGLCLASS * params);                                 // 0x0014D9B0
+	DWORD   ResetSelectedShader(MGLCLASS * params);                                       // 0x0014D9B0
 	void    ClearVertexShaderHandle();                                                  // 0x0014D9C0
 	HRESULT ChooseTextureFormats(DWORD slot, TextureDesc * desc, int * memoryFormat, int * surfaceFormat);   // 0x0014E730
-	void    freeFromSomeTextureArray(UINT index);                            // 0x0014F640
+	void    FreeTexture(UINT index);                                         // 0x0014F640
 	HRESULT ResetLighting(void * unused);                                    // 0x0014FC20
 	void    ClearLight();                                                  // 0x0014FD70
-	void    ReleaseStateBlocks_MAYBE();                                    // empty in this build, folded with CActBase's empty Exec
+	void    ClearDefaultViewport();                                        // empty in this build, folded with CActBase's empty Exec
 	HRESULT FreeMaterial(UINT index);                                        // 0x00150BB0
 	HRESULT AllocMaterials(MGLCLASS * params);                                      // 0x00150EE0
 	HRESULT __stdcall resetDiffuseVertexData();                              // 0x00151130
 	// Layout: stand-in (a second declaration of one function with another signature, for one caller's push)
 	HRESULT resetDiffuseVertexData(MGLCLASS * params);                       // 0x00151130, as SetDefaultState calls it: this in ecx and the object it initializes on the stack; the body ignores both
 	HRESULT SaveGammaRamp(MGLCLASS * params);                                 // 0x00152170
-	void    setSomeGlobals();                                                // 0x00153A90
+	void    UpdateViewVolume();                                              // 0x00153A90
 	HRESULT UpdateProjection();                                                  // 0x00153EC0
 	void    SetDefaultViewport(MGLCLASS * params);                                    // 0x001541E0
-	void    ReleaseCaches_MAYBE();                                                    // 0x001564A0
+	void    ClearDefaultState();                                                      // 0x001564A0
 
 	// the code after this object
 	DWORD FormatFromIndex(DWORD format, BOOL flag);                             // 0x00154900
 	BOOL  IsFormatListed(DWORD format);                                        // 0x00154970
 	UINT  IndexFromFormat(DWORD format);                                        // 0x00154930
-	BOOL  someTextureArrayItemIsVolumeTexture(UINT index);                   // 0x00154B00
+	BOOL  IsVolumeTexture(UINT index);                                       // 0x00154B00
 	void  GetTransposedCurrentMatrix(float * out);                                         // 0x00154360
 	HRESULT AddResource(void * object);                                       // 0x00154EE0, registers a resource object
 	HRESULT RemoveResource(void * object);                                       // 0x00154F80, unregisters it
@@ -242,7 +242,7 @@ struct CMGameGL {
 	void  calculatePerformance();
 	void  resetPerfCounters();
 
-	void freeSomeTextureArray();
+	void FreeTextureArrays();
 	void FreeMaterialSlots();                                                       // 0x00150F70, does not use this
 	HRESULT InitializeLibraries(MGLCLASS * params);
 	HRESULT AllocTextureArrays(MGLCLASS * params, DWORD format);

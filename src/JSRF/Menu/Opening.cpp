@@ -38,7 +38,7 @@ Opening::Opening(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->adxLogoBufIndex = g_Language.GetId_MAYBE();
 	this->creditsTexKey = (int)FileGet(eFILETYPE_LOGO, 0, 0, 0);
 	this->legalTexKey = (int)FileGet(eFILETYPE_LOGO, 1, 0, 0);
-	((CDrawFactory *)g_drawFactory)->createChild(1, 0, &this->quads);
+	((CDrawFactory *)g_drawFactory)->CreateQuadBatch(1, 0, &this->quads);
 	SetFadeStartColour(0xFF000000);
 	SetFadeEndColour(0, 0.008333334f);
 	g_pMGameGLInterface->setClearColour(g_logoBgColours[this->logoDisplayState / 3]);

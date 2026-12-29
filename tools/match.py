@@ -266,13 +266,13 @@ def _unit_key(unit, tool_fp, header_fp):
 
 
 # The build drive. The front end keeps some lists in the order of its heap, and the lengths of the paths it is
-# given (its own, the include path, the source, the working directory, TMP) move that order: CSoundSystem's
-# adjustor thunks come out in the original's order or the other by those lengths alone. So the compiler sees
+# given (its own, the include path, the source, the working directory, TMP) move that order: the adjustor
+# thunks of CSoundSystem and CMemoryStream come out in the original's order or the other by those lengths alone. So the compiler sees
 # every path on a drive letter mapped onto <BUILD>/drive (the junctions src and local, and the TMP folder), the
 # same length in every checkout; the letter, the environment and the object path do not matter. The TMP
 # folder's name is the one free length. Renames in the unit's headers move the heap too and with it the lengths
-# that work: this name is in the middle of a run of them (82 to 97 characters).
-DRIVE_TMP = 'temporary-files-in-order-of-source' + '-' * 55
+# that work: this name is in the middle of a run of them (90 to 150 characters).
+DRIVE_TMP = 'temporary-files-in-order-of-source' + '-' * 86
 _DRIVE = None
 
 

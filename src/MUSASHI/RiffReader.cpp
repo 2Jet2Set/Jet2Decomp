@@ -390,16 +390,16 @@ HRESULT __stdcall CWave::OpenWave(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e) {
 												}
 											}
 											this->reader->Seek(0, 0);
-											desc.range.start_MAYBE = 0;
-											desc.range.startHigh_MAYBE = 0;
+											desc.range.start = 0;
+											desc.range.startHigh = 0;
 											desc.range.offset = this->dataOffset;
-											desc.range.flags_MAYBE = 0;
+											desc.range.endHigh = 0;
 											desc.range.silence = this->silence;
 											this->reader->AddRange(&desc.range);
-											desc.range.start_MAYBE = this->dataOffset + this->dataLength;
-											desc.range.startHigh_MAYBE = 0;
+											desc.range.start = this->dataOffset + this->dataLength;
+											desc.range.startHigh = 0;
 											desc.range.offset = 0;
-											desc.range.flags_MAYBE = 0;
+											desc.range.endHigh = 0;
 											desc.range.silence = this->silence;
 											this->reader->AddRange(&desc.range);
 											ExtStreamParams region;
@@ -1124,4 +1124,4 @@ LONG g_riffObjectCount = 0;
 
 // The server lock count beside the object count; the factory's LockServer counts in g_streamSoundLockCount.
 // Address: 0x002651A8
-LONG g_riffServerLocks_MAYBE = 0;
+LONG g_riffServerLocks = 0;

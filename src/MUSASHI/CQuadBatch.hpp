@@ -1,5 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CQuadBatch.hpp
-A batch of textured quads (CDrawBuffer) that CDrawFactory::createChild makes; the game draws its preview
+A batch of textured quads (CDrawBuffer) that CDrawFactory::CreateQuadBatch makes; the game draws its preview
 models with the one in g_quadBatch. */
 
 #ifndef CQUADBATCH_HPP
@@ -10,7 +10,7 @@ models with the one in g_quadBatch. */
 
 struct CVertexBuffer;
 
-// The objects createChild makes (vtable 0x001E144C): a list of textured quads in one vertex
+// The objects CreateQuadBatch makes (vtable 0x001E144C): a list of textured quads in one vertex
 // buffer with an index buffer.
 struct CQuadBatch {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00157D70
@@ -28,9 +28,9 @@ struct CQuadBatch {
 	CQuadBatch() : buffer(NULL), quads(0), depth(0), rhw(0), depthStep(0), firstDepth(0), cursor(NULL), written(0), refCnt(0) {}
 	~CQuadBatch() {}
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 	// Listed as CQuadBatch::CQuadBatch, but it is not the constructor (the
-	// constructor is inline in CDrawFactory::createChild).
+	// constructor is inline in CDrawFactory::CreateQuadBatch).
 	HRESULT __stdcall Init(UINT quads, DWORD unused);                                // 0x001579D0
 
 	CVertexBuffer * buffer;                 // 0x04, vertices (four per quad) and indices (six per quad)

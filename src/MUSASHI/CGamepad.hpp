@@ -103,8 +103,8 @@ struct CGamepad {
 
 	IUnknown * outer;                     // 0x04
 	ULONG refCnt;                         // 0x08
-	DWORD hinst_MAYBE;                       // 0x0C zeroed by the constructor, nothing else uses it
-	DWORD version_MAYBE;                       // 0x10 zeroed by the constructor, nothing else uses it
+	DWORD unused_0x0C;                       // 0x0C zeroed by the constructor
+	DWORD unused_0x10;                         // 0x10 zeroed by the constructor
 	HANDLE handle;                        // 0x14 the XInput device (0 until the controller is opened)
 	void * manager;                       // 0x18 the manager it belongs to (from the id passed to Initialize)
 	UINT port;                            // 0x1C the gamepad port (index of the id minus one)

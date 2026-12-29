@@ -147,8 +147,8 @@ objects show. What that does to uninitialized data is in [`.bss` and commons](la
 
 The compiler's front end keeps some internal lists in the order of its heap, and the lengths of the paths it sees
 shift that order. The paths that count are the compiler's own, the include path, the source path (and whether it is
-relative), the working directory and TMP. CSoundSystem's two groups of adjustor thunks come out in the original's order
-or the other way round depending on those lengths alone. The drive letter, the environment block and the output path
+relative), the working directory and TMP. The adjustor thunks of CSoundSystem and CMemoryStream come out in the
+original's order or the other way round depending on those lengths alone. The drive letter, the environment block and the output path
 make no difference.
 
 So `match.py` compiles every unit from a drive letter mapped onto `<BUILD>/drive` (`match.build_drive`: `subst` on
@@ -157,11 +157,12 @@ points at `<LOCAL>`), the TMP folder `DRIVE_TMP` and the precompiled headers, so
 same length in every checkout. Units of another tree (`match.py --src`) are compiled from their real paths.
 
 The declarations a unit reads move the heap too, right down to the lengths of names: renaming one member in the input
-manager's header is enough to flip the thunks. The TMP name is the one free setting. Good lengths come in runs of about
-sixteen, and a rename shifts the runs. It's currently `'temporary-files-in-order-of-source' + '-' * 55`, 89
-characters, in the middle of the run from 82 to 97 that the headers give as they stand. After a rename
-in a header that CSoundSystem reads, set `match.DRIVE_TMP` to n characters for a range of n and run `match.py
-MUSASHI/CSoundSystem.cpp` for each. A length is good when that reports `"nonmatch": 0` and `"units_disordered": 0`;
+manager's header is enough to flip the thunks. The TMP name is the one free setting. Good lengths come in runs, with
+about sixteen bad ones between two of them, and a rename shifts the runs. It's currently
+`'temporary-files-in-order-of-source' + '-' * 86`, 120 characters, in the middle of the run from 90 to 150 (the
+longest tried) that the headers give as they stand. After a rename in a header that the two units read, set
+`match.DRIVE_TMP` to n characters for a range of n and run `match.py MUSASHI/CSoundSystem.cpp
+MUSASHI/CMemoryStream.cpp` for each. A length is good when that reports `"nonmatch": 0` and `"units_disordered": 0`;
 take one from the middle of a run. The object cache is keyed on the name, so a new length rebuilds every unit, and the
 next whole-tree run shows whether any other unit cares.
 

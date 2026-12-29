@@ -13,7 +13,7 @@ alignment of any object's .bss in it: that puts the first of .bss, g_lpActMan, a
 struct IInputManager;
 struct CMGameGLFont;
 struct CMGameGL;
-struct GraphicsCOMChild;
+struct CGammaRamp;
 struct CDrawFactory;
 struct CQuadBatch;
 struct CMusashi;
@@ -41,7 +41,7 @@ CMGameGLFont * g_lpTimesNewRoman = 0;
 CMGameGL * g_pMGameGLInterface = 0;
 
 // Address: 0x00251D70
-GraphicsCOMChild * g_graphicsCOMChild = 0;
+CGammaRamp * g_gammaRamp = 0;
 
 // Address: 0x00251D74
 CDrawFactory * g_drawFactory = 0;

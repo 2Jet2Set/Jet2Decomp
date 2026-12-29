@@ -55,7 +55,7 @@ struct ChunkInfo {
 struct ExtStreamParams {
 	DWORD size;          // 0x00 0x30
 	DWORD flags;         // 0x04
-	DWORD readStart_MAYBE;   // 0x08
+	DWORD windowStart;       // 0x08
 	DWORD limit;         // 0x0C
 	DWORD loopCount;     // 0x10
 	DWORD loopStart;     // 0x14
@@ -70,10 +70,10 @@ struct ExtStreamParams {
 
 // The description handed to slot 12 of the file object (0x14 bytes).
 struct FileRangeDesc {
-	DWORD start_MAYBE;
-	DWORD startHigh_MAYBE;
+	DWORD start;
+	DWORD startHigh;
 	DWORD offset;        // 0x08
-	DWORD flags_MAYBE;
+	DWORD endHigh;
 	BYTE  silence;       // 0x10
 };
 

@@ -39,7 +39,7 @@ CQuadBatch * g_pickerQuads = NULL;
 // five 24 by 24 glyphs at (0, 200) and the 20 by 20 frame at (200, 50) around the picked colour.
 void CGraffitiMenu::CreateColourPicker() {
 	BYTE * locked;
-	if (g_drawFactory->createChild(4, 0, &g_pickerQuads) < 0) {
+	if (g_drawFactory->CreateQuadBatch(4, 0, &g_pickerQuads) < 0) {
 		g_pickerQuads = NULL;
 	}
 	g_pMGameGLInterface->SetAddressMode(0, 0);

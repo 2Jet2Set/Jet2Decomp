@@ -56,10 +56,10 @@ HRESULT __stdcall CreateSoundSystem(DWORD window, IUnknown * * out, IUnknown * o
 // Loads the effects image of a file (D:\Media\Sounds\dsstdfx.bin) into the IDirectSound of a
 // sound system: asks the system for its second interface (0x001E391C), that one for the
 // IDirectSound, opens the file, reads it into a buffer and downloads it. `location` is the place of the image. The file object lives in the stack slot of the dead first argument.
-int __stdcall LoadEffectsImage(DWORD * soundCOM_MAYBE, char * fpath, UINT * location) {
+int __stdcall LoadEffectsImage(DWORD * soundSystem, char * fpath, UINT * location) {
 	ISoundDirectSound * second;
 	LPDIRECTSOUND directSound;
-	HRESULT hr = ((IUnknown *)soundCOM_MAYBE)->QueryInterface(g_iidSoundDirectSound, (void * *)&second);
+	HRESULT hr = ((IUnknown *)soundSystem)->QueryInterface(g_iidSoundDirectSound, (void * *)&second);
 	if (hr >= 0) {
 		hr = second->QueryDirectSound(&g_directSound8, (void * *)&directSound);
 		if (hr >= 0) {
@@ -485,12 +485,12 @@ HRESULT __stdcall CSoundSystem::GetSoundFormat(UINT index, DWORD a, DWORD b) {
 // Address: 0x00168A30
 // Status: matching
 // Forwards slot 0x5C to the manager of an index.
-HRESULT __stdcall CSoundSystem::ForwardNotImplemented_MAYBE(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CSoundSystem::ForwardNotImplemented(UINT index, DWORD a, DWORD b) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->CallNotImplemented_MAYBE(a, b);
+				return manager->CallNotImplemented(a, b);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -765,4 +765,4 @@ LONG g_libraryObjectCount = 0;
 
 // The server lock count beside the object count; the factory's LockServer counts in g_factoryLockCount.
 // Address: 0x0026519C
-LONG g_libraryServerLocks_MAYBE = 0;
+LONG g_libraryServerLocks = 0;

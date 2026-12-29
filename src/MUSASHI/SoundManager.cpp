@@ -70,54 +70,54 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 			}
 			if (flags & 0x8) {
 				record.flags |= 0x20;
-				record.formatOrSource_MAYBE = desc->headFormat_MAYBE;
-			} else if ((flags & 0x2000) && desc->headFormat_MAYBE != 0) {
+				record.moduleOrData = desc->moduleOrFormat;
+			} else if ((flags & 0x2000) && desc->moduleOrFormat != 0) {
 				record.flags |= 0x800;
-				record.streamFormat_MAYBE = desc->headFormat_MAYBE;
+				record.format = desc->moduleOrFormat;
 			}
 			if (flags & 0x20) {
 				record.flags |= 0x40;
-				record.valueOrSize_MAYBE = desc->name_MAYBE;
-			} else if ((flags & 0x10) && desc->name_MAYBE != 0) {
+				record.typeOrSize = desc->typeOrDir;
+			} else if ((flags & 0x10) && desc->typeOrDir != 0) {
 				record.flags |= 0x4;
-				strncpy(record.name, (const char *)desc->name_MAYBE, sizeof(record.name));
-				record.name[sizeof(record.name) - 1] = 0;
+				strncpy(record.directory, (const char *)desc->typeOrDir, sizeof(record.directory));
+				record.directory[sizeof(record.directory) - 1] = 0;
 			}
 			flags = desc->flags;
 			if (flags & 0x80) {
 				record.flags |= 0x80;
-				record.soundFormat_MAYBE = desc->soundFormat_MAYBE;
-			} else if ((flags & 0x100) && desc->soundFormat_MAYBE != 0) {
+				record.nameOrData = desc->nameOrData;
+			} else if ((flags & 0x100) && desc->nameOrData != 0) {
 				record.flags |= 0x200;
-				record.formatOrSource_MAYBE = desc->soundFormat_MAYBE;
-			} else if ((flags & 0x40) && desc->soundFormat_MAYBE != 0) {
+				record.moduleOrData = desc->nameOrData;
+			} else if ((flags & 0x40) && desc->nameOrData != 0) {
 				record.flags |= 0x8;
-				strncpy(record.name2, (const char *)desc->soundFormat_MAYBE, sizeof(record.name2));
-				record.name2[sizeof(record.name2) - 1] = 0;
+				strncpy(record.fileName, (const char *)desc->nameOrData, sizeof(record.fileName));
+				record.fileName[sizeof(record.fileName) - 1] = 0;
 			}
 			flags = desc->flags;
 			if (flags & 0x800) {
 				record.flags |= 0x100;
-				record.sizeWord_MAYBE = (WORD)desc->dataSize_MAYBE;
-			} else if ((flags & 0x400) && desc->dataSize_MAYBE != 0) {
+				record.language = (WORD)desc->sizeOrLanguage;
+			} else if ((flags & 0x400) && desc->sizeOrLanguage != 0) {
 				record.flags |= 0x400;
-				record.valueOrSize_MAYBE = desc->dataSize_MAYBE;
-			} else if ((flags & 0x200) && desc->dataSize_MAYBE != 0) {
+				record.typeOrSize = desc->sizeOrLanguage;
+			} else if ((flags & 0x200) && desc->sizeOrLanguage != 0) {
 				record.flags |= 0x10;
-				record.regionLength = desc->dataSize_MAYBE;
+				record.regionLength = desc->sizeOrLanguage;
 			}
-			if ((flags & 0x1000) && desc->algorithmGuid_MAYBE != NULL) {
+			if ((flags & 0x1000) && desc->algorithmGuid != NULL) {
 				record.flags |= 0x1000;
-				record.region[0] = desc->algorithmGuid_MAYBE[0];
-				record.region[1] = desc->algorithmGuid_MAYBE[1];
-				record.region[2] = desc->algorithmGuid_MAYBE[2];
-				record.region[3] = desc->algorithmGuid_MAYBE[3];
+				record.algorithmGuid[0] = desc->algorithmGuid[0];
+				record.algorithmGuid[1] = desc->algorithmGuid[1];
+				record.algorithmGuid[2] = desc->algorithmGuid[2];
+				record.algorithmGuid[3] = desc->algorithmGuid[3];
 			}
 			if (flags & 0x8000) {
-				record.loopMode = desc->playFlags_MAYBE;
+				record.startFlags = desc->startFlags;
 			}
-			if ((flags & 0x8000) && (desc->playFlags_MAYBE & 0x10)) {
-				record.loopStart_MAYBE = desc->playValue_MAYBE;
+			if ((flags & 0x8000) && (desc->startFlags & 0x10)) {
+				record.copyCount = desc->copyCount;
 			}
 			if (flags & 0x4) {
 				SoundObject * item;
@@ -766,14 +766,14 @@ HRESULT __stdcall CSoundManager::SetFormat(int index, DWORD format) {
 // Address: 0x0016A420
 // Status: matching
 // Slot 23: calls slot 0x48 of every sound object (or of the one at the index), the E_NOTIMPL stub of the objects.
-HRESULT __stdcall CSoundManager::CallNotImplemented_MAYBE(int index, DWORD value) {
+HRESULT __stdcall CSoundManager::CallNotImplemented(int index, DWORD value) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
 				SoundObject * sound = (SoundObject *)*it++;
 				if (sound != NULL) {
-					sound->NotImplemented_MAYBE(value);
+					sound->NotImplemented(value);
 				}
 			}
 			hr = S_OK;
@@ -781,7 +781,7 @@ HRESULT __stdcall CSoundManager::CallNotImplemented_MAYBE(int index, DWORD value
 			SoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
-				hr = item->NotImplemented_MAYBE(value);
+				hr = item->NotImplemented(value);
 				if (item != NULL) {
 					item->Release();
 				}

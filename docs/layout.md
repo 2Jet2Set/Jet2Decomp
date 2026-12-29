@@ -76,7 +76,7 @@ The compiler's front end hands the back end the function bodies in one order:
 - The `??_G` of a class without a virtual destructor sits behind the first parsed function that deletes one, and
   `this->~T(); operator delete(this);` counts the same (CDrawFactory::Release). A deleter that is compiled waits a pass
   for that `??_G` wherever it stands, so what keeps a `Release` or a factory in place is a deleter the object never
-  compiles. MUSASHI's graphics classes each have an inline `Delete_MAYBE` that nothing calls for exactly this reason. A
+  compiles. MUSASHI's graphics classes each have an inline `DeleteThis` that nothing calls for exactly this reason. A
   virtual destructor would place `??_G` too, but it adds a vtable slot, and the vtables are full. Bases nothing deletes
   (CMeshList, CDrawBuffer, CVectorBuffer) need none.
 - An inline member defined ahead of its caller is also emitted out of line, whether it's in the class or the `.cpp`,

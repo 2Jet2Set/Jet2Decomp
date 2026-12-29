@@ -20,7 +20,7 @@ static inline bool SameIID(const IID * a, const IID * b);
 CInputDevice::~CInputDevice() {
  if (this->native != NULL) this->native->vtbl->Unacquire(this->native);
  RemoveObject(NULL);
- this->interfaceList_MAYBE.clear();
+ this->unused_0x3B4.clear();
  if (this->tracker != NULL) { this->tracker->Release(); this->tracker = NULL; }
  if (this->native != NULL) { this->native->vtbl->Release(this->native); this->native = NULL; }
  if (this->native != NULL) { this->native->vtbl->Release(this->native); this->native = NULL; }
@@ -381,9 +381,9 @@ HRESULT __stdcall CInputDevice::CreatePeriodicEffect(const IID * guid, DWORD dur
 // Address: 0x00162390
 // Status: matching
 // Creates a periodic effect of one of two types, by a flag.
-HRESULT __stdcall CInputDevice::CreateSawtoothEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset, BOOL downward_MAYBE, DWORD period, IUnknown * * out) {
+HRESULT __stdcall CInputDevice::CreateSawtoothEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset, BOOL downward, DWORD period, IUnknown * * out) {
 	IID guid;
-	if (downward_MAYBE) {
+	if (downward) {
 		guid = GUID_SawtoothDown;
 	} else {
 		guid = GUID_SawtoothUp;

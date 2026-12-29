@@ -132,7 +132,7 @@ void CVersusModeSelect::MergePadButtons() {
 void CVersusModeSelect::MakeButtonQuads() {
 	if (this->created == 0) {
 		for (int i = 0; i < 0x3A; i++) {
-			g_drawFactory->createChild(1, 0, (CQuadBatch * *)&this->quads[i]);
+			g_drawFactory->CreateQuadBatch(1, 0, (CQuadBatch * *)&this->quads[i]);
 		}
 		this->created = 1;
 	}

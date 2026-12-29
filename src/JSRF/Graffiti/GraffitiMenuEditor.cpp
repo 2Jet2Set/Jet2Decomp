@@ -77,16 +77,16 @@ void CGraffitiMenu::StepStamp() {
 // Makes the four quad buffers and the three textures of the editor: the picture (two textures of the size of
 // the tag, cleared) and a 32 by 32 one on which the bitmap of the tool is drawn, white where it is set.
 void CGraffitiMenu::CreateEditor() {
-	if (g_drawFactory->createChild(1, 0, &g_editorPictureQuads) < 0) {
+	if (g_drawFactory->CreateQuadBatch(1, 0, &g_editorPictureQuads) < 0) {
 		g_editorPictureQuads = NULL;
 	}
-	if (g_drawFactory->createChild(1, 0, &g_spareQuads_MAYBE) < 0) {
+	if (g_drawFactory->CreateQuadBatch(1, 0, &g_spareQuads_MAYBE) < 0) {
 		g_spareQuads_MAYBE = NULL;
 	}
-	if (g_drawFactory->createChild(1, 0, &g_brushCursorQuads) < 0) {
+	if (g_drawFactory->CreateQuadBatch(1, 0, &g_brushCursorQuads) < 0) {
 		g_brushCursorQuads = NULL;
 	}
-	if (g_drawFactory->createChild(1, 0, &g_menuQuads) < 0) {
+	if (g_drawFactory->CreateQuadBatch(1, 0, &g_menuQuads) < 0) {
 		g_menuQuads = NULL;
 	}
 	g_pMGameGLInterface->SetAddressMode(0, 0);
@@ -748,7 +748,7 @@ void CGraffitiMenu::DrawSizeQuad(int index) {
 // Makes the five quad buffers g_sizeQuads.
 void CGraffitiMenu::CreateSizeQuads() {
 	for (int i = 0; i < 5; i++) {
-		g_drawFactory->createChild(1, 0, &g_sizeQuads[i]);
+		g_drawFactory->CreateQuadBatch(1, 0, &g_sizeQuads[i]);
 	}
 }
 

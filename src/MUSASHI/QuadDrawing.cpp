@@ -102,35 +102,35 @@ HRESULT __stdcall CDrawFactory::Setup(CMGameGL * graphics) {
 	if (graphics != NULL) {
 		res = SetGraphicsObject(&this->refCnt, graphics, this);
 		if (res >= 0) {
-			res = InitDrawPart2_MAYBE(this);
+			res = InitDrawPart2(this);
 			if (res >= 0) {
 				res = InitShadowLight(this);
 				if (res >= 0) {
-					res = InitDrawPart4_MAYBE(this);
+					res = InitDrawPart4(this);
 					if (res >= 0) {
-						res = InitDrawPart5_MAYBE(this);
+						res = InitDrawPart5(this);
 						if (res >= 0) {
-							res = InitDrawPart6_MAYBE(this);
+							res = InitDrawPart6(this);
 							if (res >= 0) {
-								res = InitDrawPart7_MAYBE(this);
+								res = InitDrawPart7(this);
 								if (res >= 0) {
-									res = InitDrawPart8_MAYBE(this);
+									res = InitDrawPart8(this);
 									if (res >= 0) {
 										return 0;
 									}
-									ReleaseDrawPart8_MAYBE(this);
+									ReleaseDrawPart8(this);
 								}
-								ReleaseDrawPart7_MAYBE(this);
+								ReleaseDrawPart7(this);
 							}
-							ReleaseDrawPart6_MAYBE(this);
+							ReleaseDrawPart6(this);
 						}
-						ReleaseDrawPart5_MAYBE(this);
+						ReleaseDrawPart5(this);
 					}
-					ReleaseDrawPart4_MAYBE(this);
+					ReleaseDrawPart4(this);
 				}
 				ReleaseShadowShader(this);
 			}
-			ReleaseDrawPart2_MAYBE(this);
+			ReleaseDrawPart2(this);
 		}
 		ReleaseRegistry(&this->refCnt);
 		g_drawGraphics = NULL;
@@ -145,13 +145,13 @@ HRESULT __stdcall CDrawFactory::Setup(CMGameGL * graphics) {
 // Address: 0x0015A110
 // Status: matching
 void __stdcall CDrawFactory::Shutdown() {
-	ReleaseDrawPart8_MAYBE(this);
-	ReleaseDrawPart7_MAYBE(this);
-	ReleaseDrawPart6_MAYBE(this);
-	ReleaseDrawPart5_MAYBE(this);
-	ReleaseDrawPart4_MAYBE(this);
+	ReleaseDrawPart8(this);
+	ReleaseDrawPart7(this);
+	ReleaseDrawPart6(this);
+	ReleaseDrawPart5(this);
+	ReleaseDrawPart4(this);
 	ReleaseShadowShader(this);
-	ReleaseDrawPart2_MAYBE(this);
+	ReleaseDrawPart2(this);
 	ReleaseRegistry(&this->refCnt);
 	g_drawGraphics = NULL;
 	g_setupDrawFactory = NULL;

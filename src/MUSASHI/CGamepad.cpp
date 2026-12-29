@@ -716,7 +716,7 @@ HRESULT __stdcall CGamepad::QueryInterface(const IID * riid, void * * out) {
 // Address: 0x00167D60
 // Status: matching
 CGamepad::CGamepad(IUnknown * outer)
- : outer(outer), refCnt(1), hinst_MAYBE(0), version_MAYBE(0), handle(NULL), manager(NULL), port(0), objectCount(0), objects(NULL), eventHandle(NULL), lastResult(DIERR_NOTINITIALIZED) {
+ : outer(outer), refCnt(1), unused_0x0C(0), unused_0x10(0), handle(NULL), manager(NULL), port(0), objectCount(0), objects(NULL), eventHandle(NULL), lastResult(DIERR_NOTINITIALIZED) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
 	}

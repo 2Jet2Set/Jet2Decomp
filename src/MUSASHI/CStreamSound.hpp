@@ -68,9 +68,9 @@ struct CPositionNotifier {
 // The record slot 4 fills (0x10 bytes).
 struct SoundCaps {
 	DWORD size;     // 0x00 0x10
-	DWORD flags_MAYBE;
+	DWORD reserved1;
 	DWORD bufferMemoryBytes; // the size of the buffer
-	DWORD reserved_MAYBE;
+	DWORD reserved;
 };
 
 // One of the two regions of the buffer (0x18 bytes): the stream position range it holds
@@ -103,7 +103,7 @@ struct CStreamSound {
 	virtual HRESULT __stdcall Reset();                          // slot 15
 	virtual HRESULT __stdcall SetFormat(DWORD a) { return E_NOTIMPL; }  // slot 16, shared body 0x001504B0
 	virtual HRESULT __stdcall GetFormat(WAVEFORMATEX * * format);   // slot 17
-	virtual HRESULT __stdcall GetPlaying_MAYBE(DWORD a) { return E_NOTIMPL; }  // slot 18, shared body 0x001504B0
+	virtual HRESULT __stdcall NotImplemented(DWORD a) { return E_NOTIMPL; }    // slot 18, shared body 0x001504B0
 	virtual HRESULT __stdcall SetPlaying(DWORD a);                   // slot 19
 	virtual HRESULT __stdcall GetPlayPosition(LONGLONG * position, DWORD flags);   // slot 20
 	virtual HRESULT __stdcall AppendBlock(const SoundDesc * desc);   // slot 21
@@ -147,19 +147,19 @@ struct CStreamSound {
 	int              minVolume;         // 0x108
 	int              maxVolume;         // 0x10C
 	int              fadeStep;         // the step of a fade (signed, as the level)
-	DWORD            fadeTarget_MAYBE;
-	DWORD            playStart_MAYBE;
-	DWORD            playEnd_MAYBE;
+	DWORD            unused_0x114;
+	DWORD            unused_0x118;
+	DWORD            unused_0x11C;
 	DWORD            regionSize;         // the size of a region
 	BYTE *           lockedData;         // the locked pointer
 	DWORD            lockedSize;         // the locked size
 	WaveStream * stream;           // 0x12C the stream played
-	DWORD            lockedOffset_MAYBE;
+	DWORD            unused_0x130;
 	SoundDesc    description;       // 0x134 (0x23C bytes)
 	DWORD            lastCursor;
-	DWORD            lastRegion_MAYBE;
+	DWORD            unused_0x374;
 	DWORD            lastTickCount;         // the tick count of the last start or stop
-	DWORD            stopTick_MAYBE;
+	DWORD            unused_0x37C;
 	DWORD            state;             // 0x380
 	DWORD            unused_0x384;
 	LockRegion   regions[2];        // 0x388
@@ -171,28 +171,28 @@ struct CStreamSound {
 	DWORD            bytesRead;
 	DWORD            effectHeader[3];      // 0x3E4
 	DSMIXBINS        mixBins;         // the mix bins of the buffer (count, pairs at +0x738)
-	DWORD            effect1Params[2];      // 0x3F8 (the fields from here to 0x738 are those of CSoundBuffer from 0x520 to 0x860)
-	DWORD            effect2Params[2];
-	DWORD            effect4Params[11];
-	DWORD            effect8Value;
-	DWORD            effect10Value;
-	DWORD            effect20Params[2];
-	DWORD            effect40Params[2];
-	DWORD            effect80Params[30];
-	DWORD            effect100Params[94];
-	Vec3         effect200Vec;
-	DWORD            effect400Params[5];
-	DWORD            effect800Params[5];
-	DWORD            effect1000Params[13];
-	DWORD            effect2000Params[9];
-	DWORD            effect4000Params[6];
+	DWORD            chorusMonoParams[2];   // 0x3F8 (the fields from here to 0x738 are those of CSoundBuffer from 0x520 to 0x860)
+	DWORD            chorusStereoParams[2];
+	DWORD            distortionParams[11];
+	DWORD            echoMonoParams;
+	DWORD            echoStereoParams;
+	DWORD            flangeMonoParams[2];
+	DWORD            flangeStereoParams[2];
+	DWORD            miniReverbParams[30];
+	DWORD            i3dl2ReverbParams[94];
+	Vec3         iirParams;
+	DWORD            iir2Params[5];
+	DWORD            oscillatorParams[5];
+	DWORD            rmsParams[13];
+	DWORD            splitterParams[9];
+	DWORD            rateConverterParams[6];
 	DWORD            lfo[6];
 	DWORD            envelope[10];
 	DWORD            filter[6];
 	DSMIXBINVOLUMEPAIR mixBinPairs[32];   // 0x738
 	CPositionNotifier *   inner;             // 0x838 the position notifier
-	DSMIXBINS        defaultMixBins_MAYBE;         // the mix bins of the buffer (flag 0x10000 of +0x844)
-	DWORD            mixBinFlags_MAYBE;
+	DSMIXBINS        descMixBins;                  // the mix bins of the buffer (flag 0x10000 of +0x844)
+	DWORD            mixBinFlags;
 };
 
 typedef char check2_0x30[MEMBER_OFFSET(CStreamSound, pendingParams) == 0x30 ? 1 : -1];
@@ -222,7 +222,7 @@ struct CStreamSoundFactory {
 
 	CStreamSoundFactory();
 
-	DWORD reserved_MAYBE;
+	DWORD reserved;
 	ULONG refCnt;
 };
 

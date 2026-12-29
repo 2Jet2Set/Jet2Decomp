@@ -42,7 +42,7 @@ const float epsilon_pos = 1.1920929e-07f;
 // Address: 0x001E0EC4
 const float g_degreesToAngle = 182.04445f;
 // Address: 0x001E0EC8
-extern const float g_angleScaleAndHalf_MAYBE[2] = { 182.04445f, 0.5f };
+extern const float g_angleScaleAndHalf[2] = { 182.04445f, 0.5f };
 
 extern unsigned int g_dwRandom;
 
@@ -67,7 +67,7 @@ __declspec(align(16)) float g_identityFloats[16] = {
 float * g_lpMMatrixLookAt = g_identityFloats;
 
 // Address: 0x0022E604
-float g_one_MAYBE = 1.0f;
+float g_one = 1.0f;
 
 // [.bss]
 // Address: 0x00264BA4
@@ -77,7 +77,7 @@ SMMathExport g_MMathExport = { 0 };
 // Address: 0x00264BB4
 float g_floatResults[8] = { 0 };
 // Address: 0x00264BD4
-unsigned int g_scratchState_MAYBE = 0;
+unsigned int g_mathReserved = 0;
 
 // Address: 0x0014C2A0
 // Status: matching
@@ -742,7 +742,7 @@ int __cdecl InitializeSinCos() {
 int __cdecl MMath_Initialize() {
 	int ret = InitializeSinCos();
 	if (ret >= 0) {
-		g_scratchState_MAYBE = 0;
+		g_mathReserved = 0;
 		for (int i = 0; i < 8; i++) {
 			g_floatResults[i] = 0.0f;
 		}
@@ -763,7 +763,7 @@ void __cdecl UninitializeSinCos() {
 SMVersion * __stdcall MMath_ExportLibrary() {
 	g_MMathExport.m_lpSinCosTable = s_lpSinCosTable;
 	g_MMathExport.version.m_dwVersion = 0x200;
-	g_MMathExport.m_scratchState_MAYBE = g_scratchState_MAYBE;
+	g_MMathExport.m_reserved = g_mathReserved;
 	return &g_MMathExport.version;
 }
 

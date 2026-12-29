@@ -81,7 +81,7 @@ PlayerCamera::PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldVal
 	this->quadMesh.indexCount = 6;
 	this->drawInterface_MAYBE = g_drawFactory;
 	this->drawInterface_MAYBE->CreateEntryList(1, 0, &this->quadList);
-	this->drawInterface_MAYBE->createChild(1, 0, &this->quadDrawer_MAYBE);
+	this->drawInterface_MAYBE->CreateQuadBatch(1, 0, &this->quadDrawer_MAYBE);
 	this->quadEntry = this->quadList->MakeEntryFromMesh(0x202, &this->quadMesh, 0);
 	PopMatrix();
 	this->boostFrame = 0;

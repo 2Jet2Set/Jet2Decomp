@@ -6484,13 +6484,13 @@ void CMissionManager::DrawListDefault(unsigned phase) {
 		UINT player = 0;
 		UINT y = 0x78;
 		do {
-			g_lpTimesNewRoman->setSomeThings(0x14, 0xFFFFFFFF);
+			g_lpTimesNewRoman->SetScaleAndColour(0x14, 0xFFFFFFFF);
 			wsprintf(buf, "Player %d", player);
 			g_lpTimesNewRoman->drawFormat(0xA0, y, buf);
 			if (mgr->highlightedPlayer == player) {
-				g_lpTimesNewRoman->setSomeThings(0x14, 0xFFFFFF00);
+				g_lpTimesNewRoman->SetScaleAndColour(0x14, 0xFFFFFF00);
 			} else {
-				g_lpTimesNewRoman->setSomeThings(0x14, 0xFFFFFFFF);
+				g_lpTimesNewRoman->SetScaleAndColour(0x14, 0xFFFFFFFF);
 			}
 			if (mgr->keyEditable[player] != 0) {
 				if (mgr->keyIntIndices[player] != 0) {
@@ -6505,20 +6505,20 @@ void CMissionManager::DrawListDefault(unsigned phase) {
 			y += 0x14;
 			player++;
 		} while (y < 200);
-		g_lpTimesNewRoman->setSomeThings(0x14, 0xFFFFFFFF);
+		g_lpTimesNewRoman->SetScaleAndColour(0x14, 0xFFFFFFFF);
 		break;
 	}
 	case 0xB: {
 		UINT player = 0;
 		UINT y = 0x78;
 		do {
-			g_lpTimesNewRoman->setSomeThings(0x14, 0xFFFFFFFF);
+			g_lpTimesNewRoman->SetScaleAndColour(0x14, 0xFFFFFFFF);
 			wsprintf(buf, "Player %d", player);
 			g_lpTimesNewRoman->drawFormat(0xA0, y, buf);
 			if (mgr->highlightedPlayer == player) {
-				g_lpTimesNewRoman->setSomeThings(0x14, 0xFFFFFF00);
+				g_lpTimesNewRoman->SetScaleAndColour(0x14, 0xFFFFFF00);
 			} else {
-				g_lpTimesNewRoman->setSomeThings(0x14, 0xFFFFFFFF);
+				g_lpTimesNewRoman->SetScaleAndColour(0x14, 0xFFFFFFFF);
 			}
 			if (mgr->keyStringIndices[player] > 0) {
 				if (mgr->keyIntIndices[player] != 0) {
@@ -6533,7 +6533,7 @@ void CMissionManager::DrawListDefault(unsigned phase) {
 			y += 0x14;
 			player++;
 		} while (y < 200);
-		g_lpTimesNewRoman->setSomeThings(0x14, 0xFFFFFFFF);
+		g_lpTimesNewRoman->SetScaleAndColour(0x14, 0xFFFFFFFF);
 		break;
 	}
 	}

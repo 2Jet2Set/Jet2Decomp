@@ -290,7 +290,7 @@ HRESULT __stdcall CMemoryStream::SetStreamParams(StreamParams * params) {
 	if (this->state != 0) {
 		if (params != NULL && params->size == sizeof(StreamParams)) {
 			if (params->flags & 0x01) {
-				this->readStart_MAYBE = params->readStart_MAYBE;
+				this->windowStart = params->windowStart;
 			}
 			if (params->flags & 0x02) {
 				this->limit = params->limit;
@@ -332,7 +332,7 @@ HRESULT __stdcall CMemoryStream::GetStreamParams(StreamParams * params) {
 		if (params != NULL && params->size == sizeof(StreamParams)) {
 			DWORD flags = params->flags;
 			if (flags & 0x01) {
-				params->readStart_MAYBE = (DWORD)this->readStart_MAYBE;
+				params->windowStart = (DWORD)this->windowStart;
 			}
 			if (flags & 0x02) {
 				ULONGLONG value = this->limit ? this->limit : this->length;
@@ -567,7 +567,7 @@ HRESULT __stdcall CMemoryStream::ReadData(void * dest, DWORD size, DWORD * done,
 // Status: matching
 CMemoryStream::CMemoryStream(IUnknown * outer)
  : outer(outer), refCnt(1), data(NULL), capacity(0), length(0), position(0), flags(0), state(0),
-   loopCount((DWORD)-1), loopIndex(0), loopStart(0), loopEnd(0), readStart_MAYBE(0), limit(0), silence(0), blockAlign(0) {
+   loopCount((DWORD)-1), loopIndex(0), loopStart(0), loopEnd(0), windowStart(0), limit(0), silence(0), blockAlign(0) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
 	}
@@ -718,4 +718,4 @@ LONG g_memStreamCount = 0;
 
 // The server lock count beside the object count; the factory's LockServer counts in g_memStreamLockCount.
 // Address: 0x002651B4
-LONG g_memStreamServerLocks_MAYBE = 0;
+LONG g_memStreamServerLocks = 0;

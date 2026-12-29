@@ -29,7 +29,7 @@ struct CQuadBuffer {
 
 	inline CQuadBuffer();
 	inline ~CQuadBuffer();
-	inline void Delete_MAYBE();
+	inline void DeleteThis();
 
 	CVertexBuffer * buffer;                 // 0x04, registered with AddToRegistry (as a node)
 	UINT count;                                      // 0x08

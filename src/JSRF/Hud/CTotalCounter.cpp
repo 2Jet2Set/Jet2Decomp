@@ -28,7 +28,7 @@ CTotalCounter::CTotalCounter(CActBase *parent,eACTID id,eACTFLAG flags,UINT kind
 	this->value = value;
 	this->state = 0;
 	this->counter = 0;
-	if (g_drawFactory->createChild(0xE,0,&this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(0xE,0,&this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;

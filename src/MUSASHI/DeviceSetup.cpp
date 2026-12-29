@@ -152,8 +152,8 @@ DWORD VertexFormat::GetVertexSize(DWORD format) {
 // Address: 0x001564A0
 // Status: matching
 // A tail call to the empty member.
-void CMGameGL::ReleaseCaches_MAYBE() {
-	this->ReleaseStateBlocks_MAYBE();
+void CMGameGL::ClearDefaultState() {
+	this->ClearDefaultViewport();
 }
 
 // The initialization parameters as far as the original reads them (MGLCLASS has 0x38 bytes)
@@ -409,7 +409,7 @@ HRESULT CMGameGL::CreateOrResetDevice(MGLCLASS * params, BOOL create) {
 		memset(&pp, 0, sizeof pp);
 		DWORD standard = XGetVideoStandard();
 		DWORD videoFlags = XGetVideoFlags();
-		DWORD unknown = XGetAVPack();
+		DWORD avPack = XGetAVPack();
 		UINT width = this->viewportWidth;
 		UINT height = this->viewportHeight;
 		pp.BackBufferWidth = width;
@@ -438,7 +438,7 @@ HRESULT CMGameGL::CreateOrResetDevice(MGLCLASS * params, BOOL create) {
 		if (standard == 3 && (videoFlags & 0x40) != 0) {
 			pp.FullScreen_RefreshRateInHz = 60;
 		}
-		if (unknown == 1) {
+		if (avPack == 1) {
 			if (width == 0x280 && height == 0x1E0) {
 				pp.Flags = ((BYTE)videoFlags & 8) != 0 ? 0x40 : 0x20;
 			}
@@ -457,10 +457,10 @@ HRESULT CMGameGL::CreateOrResetDevice(MGLCLASS * params, BOOL create) {
 			result = D3DDevice_Reset(&pp);
 		}
 		if (result >= 0) {
-			D3DDevice_GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &this->someRenderTarget);
-			D3DResource_Release(this->someRenderTarget);
-			D3DDevice_GetDepthStencilSurface(&this->someZStencil);
-			D3DResource_Release(this->someZStencil);
+			D3DDevice_GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &this->backBuffer);
+			D3DResource_Release(this->backBuffer);
+			D3DDevice_GetDepthStencilSurface(&this->depthStencil);
+			D3DResource_Release(this->depthStencil);
 		}
 		return result;
 	} else {
@@ -471,7 +471,7 @@ HRESULT CMGameGL::CreateOrResetDevice(MGLCLASS * params, BOOL create) {
 // Not implemented: folded into the stub 0x00167CB0 of the controller object, so the image does not show where
 // it stood. Behind CMGameGL's last members it is late enough in the link for the linker to prefer the
 // controller's copy (docs/layout.md, "The fold").
-HRESULT __stdcall CMGameGL::NotSupportedPair_MAYBE(DWORD a, DWORD b) {
+HRESULT __stdcall CMGameGL::NotSupportedPair(DWORD a, DWORD b) {
 	return 0x80004001;
 }
 

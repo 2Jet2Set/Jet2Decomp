@@ -14,14 +14,14 @@ struct SoundCreationEntry {
 	DWORD group;                     // 0x0C group for the manager's slot 10 (flag 0x10000)
 	UINT  index;                     // 0x10 index of the new object (or of the existing one, flag 0x20000)
 	UINT  source;                    // 0x14 index of a sound object whose interface is used (flag 0x4)
-	DWORD headFormat_MAYBE;          // 0x18 (flags 0x8, 0x2000): the format of the head
-	DWORD name_MAYBE;                // 0x1C (flag 0x20) or a name (flag 0x10)
-	DWORD soundFormat_MAYBE;         // 0x20 (flags 0x80, 0x100) or a name (flag 0x40): the format of a sound's record
-	DWORD dataSize_MAYBE;            // 0x24 (flags 0x800 (a word), 0x400, 0x200): the size of a sound's data
-	DWORD * algorithmGuid_MAYBE;     // 0x28 four words (flag 0x1000)
-	DWORD unused_0x2C;                  // 0x2C
-	DWORD playFlags_MAYBE;           // 0x30 (flag 0x8000): 1, or 3 when the sound loops
-	DWORD playValue_MAYBE;           // 0x34 (flag 0x8000 with bit 0x10 of 0x30)
+	DWORD moduleOrFormat;            // 0x18 the module (flag 0x8) or the format (0x2000)
+	DWORD typeOrDir;                 // 0x1C the resource type (flag 0x20) or the directory (0x10)
+	DWORD nameOrData;                // 0x20 the resource name (flag 0x80), a RIFF wave in memory (0x100) or the file name (0x40)
+	DWORD sizeOrLanguage;            // 0x24 the language word (flag 0x800), the size (0x400) or the region length (0x200)
+	DWORD * algorithmGuid;           // 0x28 four words (flag 0x1000)
+	DWORD unused_0x2C;               // 0x2C
+	DWORD startFlags;                // 0x30 (flag 0x8000): 1, or 3 when the sound loops
+	DWORD copyCount;                 // 0x34 (flag 0x8000 with bit 0x10 of 0x30)
 };
 
 #endif

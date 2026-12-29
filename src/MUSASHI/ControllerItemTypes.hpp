@@ -19,8 +19,8 @@ struct ControllerItemDescription {
 	int   deadZone;         // 0x10 scaled values up to this are 0
 	int   limit;            // 0x14 scaled values from this on are 10000
 	DWORD objects[8];       // 0x18 the device objects it reads (0 ends the list)
-	BYTE  userData_MAYBE[0x20];   // 0x38
-	DWORD userValue_MAYBE;         // 0x58
+	BYTE  userData[0x20];         // 0x38
+	DWORD userValue;               // 0x58
 };
 
 // The two pairs of values that SetRepeat sets and GetRepeat reads (0x18 bytes).
@@ -39,8 +39,8 @@ struct ControllerItemState {
 	DWORD held;
 	int   signal;
 	DWORD repeat;
-	BYTE * userData_MAYBE;
-	DWORD userValue_MAYBE;
+	BYTE * userData;
+	DWORD userValue;
 };
 
 // The interface of CControllerItem: its virtual members without the destructor.

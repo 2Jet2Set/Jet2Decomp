@@ -137,13 +137,13 @@ int CVersusTagSelect::MountMemoryUnit(DWORD port, DWORD slot, DWORD * result) {
 void CVersusTagSelect::MakeQuads() {
 	for (int player = 0; player < 4; player++) {
 		for (int size = 0; size < 5; size++) {
-			g_drawFactory->createChild(1, 0, &g_tagQuads[player * 5 + size]);
-			g_drawFactory->createChild(1, 0, &g_barQuads[player * 5 + size]);
+			g_drawFactory->CreateQuadBatch(1, 0, &g_tagQuads[player * 5 + size]);
+			g_drawFactory->CreateQuadBatch(1, 0, &g_barQuads[player * 5 + size]);
 		}
-		g_drawFactory->createChild(1, 0, &g_playerBarQuads[player]);
+		g_drawFactory->CreateQuadBatch(1, 0, &g_playerBarQuads[player]);
 	}
-	g_drawFactory->createChild(1, 0, &g_backgroundQuad);
-	g_drawFactory->createChild(1, 0, &g_titleFrameQuad);
+	g_drawFactory->CreateQuadBatch(1, 0, &g_backgroundQuad);
+	g_drawFactory->CreateQuadBatch(1, 0, &g_titleFrameQuad);
 }
 
 // Address: 0x00136690

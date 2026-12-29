@@ -150,12 +150,12 @@ HRESULT __stdcall InitQuad(CQuad * self, int textureIndex, UINT size, DWORD unus
 // Status: matching
 // Releases the vertex buffer (until its count is zero) and the texture and unregisters the object.
 void __stdcall ReleaseQuad(CQuad * self) {
-	self->FreeRecords();
+	self->FreeGlyphs();
 	if (self->vertexBuffer != NULL) {
 		while (self->vertexBuffer->Release() != 0) {}
 		self->vertexBuffer = NULL;
 	}
-	g_drawGraphics->freeOneOrAllOfSomeTextureArray(self->textureIndex);
+	g_drawGraphics->FreeTextures(self->textureIndex);
 	RemoveFromRegistry(self->storage, self);
 }
 
@@ -422,13 +422,13 @@ static inline void * AllocateZeroed(UINT size) {
 // Takes `count` records of 72 bytes: from memory (mode 1), from the file with the name `source`
 // (mode 2) or from the open file handle `source` (mode 4). The buffer is reused when it holds the
 // same number of records.
-HRESULT __stdcall CQuad::LoadRecords(void * source, int count, DWORD mode) {
+HRESULT __stdcall CQuad::LoadGlyphs(void * source, int count, DWORD mode) {
 	BYTE * buffer;
 	UINT size = count * 72;
 	if (this->count == count) {
 		buffer = (BYTE *)this->data;
 	} else {
-		this->FreeRecords();
+		this->FreeGlyphs();
 		buffer = (BYTE *)AllocateZeroed(size);
 	}
 	if (buffer != NULL) {
@@ -447,20 +447,20 @@ HRESULT __stdcall CQuad::LoadRecords(void * source, int count, DWORD mode) {
 				}
 				CloseFile(file);
 			}
-			this->FreeRecords();
+			this->FreeGlyphs();
 			return 0x80004005;
 		}
 		case 4: {
 			DWORD read = 0;
 			ReadFile((HANDLE)source, buffer, size, &read, NULL);
 			if (read != size) {
-				this->FreeRecords();
+				this->FreeGlyphs();
 				return 0x80004005;
 			}
 			break;
 		}
 		default:
-			this->FreeRecords();
+			this->FreeGlyphs();
 			return 0x80070057;
 		}
 		return 0;
@@ -471,7 +471,7 @@ HRESULT __stdcall CQuad::LoadRecords(void * source, int count, DWORD mode) {
 // Address: 0x00157960
 // Status: matching
 // Frees the records.
-void __stdcall CQuad::FreeRecords() {
+void __stdcall CQuad::FreeGlyphs() {
 	if (this->data != NULL) {
 		VirtualFree(this->data, 0, 0x8000);
 		this->data = NULL;
@@ -598,7 +598,7 @@ ULONG __stdcall CQuadBatch::AddRef() {
 
 // Address: 0x00157CB0
 // Status: matching
-HRESULT __stdcall CDrawFactory::createChild(UINT quads, UINT unused, CQuadBatch * * out) {
+HRESULT __stdcall CDrawFactory::CreateQuadBatch(UINT quads, UINT unused, CQuadBatch * * out) {
 	CQuadBatch * child = new CQuadBatch;
 	if (child != NULL) {
 		HRESULT res = child->QueryInterface(&CQuadBatch::iid, (void * *)&child);
@@ -759,12 +759,12 @@ inline CMeshList::~CMeshList() {
 inline CShadowList::CShadowList() { entries = NULL; count = 0; caps = 0; }
 inline CShadowList::~CShadowList() {}
 // Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-inline void CShadowList::Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+inline void CShadowList::DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 inline CShapeList::CShapeList() { entries = NULL; count = 0; }
 inline CShapeList::~CShapeList() {}
 // Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-inline void CShapeList::Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+inline void CShapeList::DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 // CQuadDrawBuffer's slot 3: folded into the shared body 0x00150FD0.
 HRESULT __stdcall CQuadDrawBuffer::BeginWrite() {
@@ -1113,7 +1113,7 @@ void __stdcall CDrawBuffer::SetState(const DWORD * state, DWORD flags) {
 		this->current[5] = state[5];
 		this->current[6] = state[6];
 		this->current[7] = state[7];
-		this->stateFlags_MAYBE = flags;
+		this->advanceTexCoords = flags;
 		return;
 	}
 	this->current[0] = 0;
@@ -1124,7 +1124,7 @@ void __stdcall CDrawBuffer::SetState(const DWORD * state, DWORD flags) {
 	this->current[5] = 0x3F800000;
 	this->current[6] = 0x3F800000;
 	this->current[7] = 0x3F800000;
-	this->stateFlags_MAYBE = flags;
+	this->advanceTexCoords = flags;
 }
 
 // Address: 0x001588F0
@@ -1158,7 +1158,7 @@ CDrawBuffer::CDrawBuffer() {
 	this->saved = this->current + 8;
 	this->buffer = NULL;
 	this->count = 0;
-	this->stateFlags_MAYBE = 0;
+	this->advanceTexCoords = 0;
 	this->scale = 1.0f;
 	memset(this->stateStorage, 0, sizeof(this->stateStorage));
 	this->locked = NULL;
@@ -1193,12 +1193,12 @@ inline CDrawBuffer::~CDrawBuffer() {
 inline CVertexDrawBuffer::CVertexDrawBuffer() {}
 inline CVertexDrawBuffer::~CVertexDrawBuffer() {}
 // Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-inline void CVertexDrawBuffer::Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+inline void CVertexDrawBuffer::DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 inline COutlineDrawBuffer::COutlineDrawBuffer() : outlineKind(0) {}
 inline COutlineDrawBuffer::~COutlineDrawBuffer() {}
 // Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-inline void COutlineDrawBuffer::Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+inline void COutlineDrawBuffer::DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 inline CQuadDrawBuffer::CQuadDrawBuffer() {}
 inline CQuadDrawBuffer::~CQuadDrawBuffer() {}
@@ -1208,7 +1208,7 @@ void __stdcall CMeshList::RedrawShadowVolume(MeshEntry * entry) {
 }
 
 // Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-inline void CQuadDrawBuffer::Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+inline void CQuadDrawBuffer::DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 // Address: 0x00158A80
 // Status: matching
@@ -1458,12 +1458,12 @@ HRESULT __stdcall CVectorBuffer::QueryInterface(const IID * riid, void * * ppvOb
 
 inline CPointVectorBuffer::~CPointVectorBuffer() {}
 // Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-inline void CPointVectorBuffer::Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+inline void CPointVectorBuffer::DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 inline CPointSpriteVectorBuffer::CPointSpriteVectorBuffer() {}
 inline CPointSpriteVectorBuffer::~CPointSpriteVectorBuffer() {}
 // Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-inline void CPointSpriteVectorBuffer::Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+inline void CPointSpriteVectorBuffer::DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 // Address: 0x00158F00
 // Status: matching
@@ -1716,7 +1716,7 @@ void __stdcall CVectorBuffer::DrawPoints(UINT vectorCount) {
 inline CQuadBuffer::CQuadBuffer() : buffer(NULL), count(0), mem(NULL), memCount(0), cursor(NULL), used(0), refCnt(0) {}
 inline CQuadBuffer::~CQuadBuffer() {}
 // Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-inline void CQuadBuffer::Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+inline void CQuadBuffer::DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 // CMeshList's slot 6: folded into 0x00157F20.
 void __stdcall CMeshList::SetCaps(DWORD caps) {
@@ -1868,7 +1868,7 @@ void __stdcall CBufferEntryList::DrawEntryStrip(BufferEntry * entry) {
 
 // Address: 0x001596E0
 // Status: matching
-void __stdcall CBufferEntryList::SetWorldMatrix_MAYBE(DWORD matrix) {
+void __stdcall CBufferEntryList::SetWorld1Matrix(DWORD matrix) {
 	g_drawGraphics->setTransform(7, (D3DMATRIX *)matrix);
 }
 
@@ -1920,7 +1920,7 @@ void __stdcall CBufferEntryList::SetTextureTransform(UINT stage, const float * m
 	const float * v;
 	switch (g_textureTransformKinds[stage]) {
 	case 4:
-		v = (const float *)g_drawGraphics->getManyThings(7, 0);
+		v = (const float *)g_drawGraphics->GetProperty(7, 0);
 		g_textureTransform[0] = v[0] * m[0];
 		g_textureTransform[1] = v[0] * m[2];
 		g_textureTransform[4] = m[0] * v[1];
@@ -1943,7 +1943,7 @@ void __stdcall CBufferEntryList::SetTextureTransform(UINT stage, const float * m
 		g_drawGraphics->setTextureTransform(stage, (D3DMATRIX *)g_textureTransform);
 		return;
 	case 5:
-		v = (const float *)g_drawGraphics->getManyThings(8, 0);
+		v = (const float *)g_drawGraphics->GetProperty(8, 0);
 		g_textureTransform[0] = v[0] * m[0];
 		g_textureTransform[1] = v[0] * m[2];
 		g_textureTransform[4] = m[0] * v[1];
@@ -2100,7 +2100,7 @@ ULONG __stdcall CVectorBuffer::Release() {
 
 inline CBufferEntryList::~CBufferEntryList() {}
 // Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-inline void CBufferEntryList::Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+inline void CBufferEntryList::DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 // CDrawBuffer's slot 11: folded into 0x00157F20.
 void __stdcall CDrawBuffer::DrawList(UINT vertexCount) {

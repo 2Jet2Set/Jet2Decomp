@@ -24,24 +24,24 @@ ULONG __stdcall CFileStream::AddRef() {
 
 // Address: 0x00178000
 // Status: matching
-// Releases the inner objects (the timer, the unknown event, the events, the file stream and the
+// Releases the inner objects (the thread, the events, the file stream and the
 // memory stream) and clears the pointers.
 void CFileStream::ReleaseInnerObjects() {
-	if (this->timer != NULL) {
-		this->timer->Release();
-		this->timer = NULL;
+	if (this->readThread != NULL) {
+		this->readThread->Release();
+		this->readThread = NULL;
 	}
-	if (this->finishEvent_MAYBE != NULL) {
-		this->finishEvent_MAYBE->Release();
-		this->finishEvent_MAYBE = NULL;
+	if (this->finishEvent != NULL) {
+		this->finishEvent->Release();
+		this->finishEvent = NULL;
 	}
 	if (this->doneEvent != NULL) {
 		this->doneEvent->Release();
 		this->doneEvent = NULL;
 	}
-	if (this->busyEvent_MAYBE != NULL) {
-		this->busyEvent_MAYBE->Release();
-		this->busyEvent_MAYBE = NULL;
+	if (this->busyEvent != NULL) {
+		this->busyEvent->Release();
+		this->busyEvent = NULL;
 	}
 	if (this->fileStream != NULL) {
 		this->fileStream->Release();
@@ -112,10 +112,10 @@ HRESULT __stdcall CFileStream::PollRequest(DWORD timeout) {
 	HRESULT hr;
 	if (this->fileStream == NULL && this->memStream == NULL) {
 		hr = CO_E_NOTINITIALIZED;
-	} else if (this->timer != NULL) {
+	} else if (this->readThread != NULL) {
 		hr = waitSync(this->doneEvent, timeout);
 		if (hr == 1) {
-			HRESULT other = waitSync(this->busyEvent_MAYBE, 0);
+			HRESULT other = waitSync(this->busyEvent, 0);
 			if (other == 0) {
 				hr = E_PENDING;
 			} else if (other < 0) {
@@ -167,8 +167,8 @@ HRESULT __stdcall CFileStream::ReadNextChunk() {
 			hr = E_FAIL;
 		}
 	}
-	if (this->busyEvent_MAYBE != NULL) {
-		this->busyEvent_MAYBE->ResetEventTree(0);
+	if (this->busyEvent != NULL) {
+		this->busyEvent->ResetEventTree(0);
 	}
 	if (this->doneEvent != NULL) {
 		this->doneEvent->SetEventTree(0);
@@ -178,8 +178,8 @@ HRESULT __stdcall CFileStream::ReadNextChunk() {
 
 // Address: 0x00178280
 // Status: matching
-// The callback of the timer object: one step of the asynchronous read.
-int __stdcall TimerReadStep(DWORD a, DWORD b, CFileStream * self) {
+// The callback of the thread: one step of the asynchronous read.
+int __stdcall ReadStep(DWORD a, DWORD b, CFileStream * self) {
 	self->ReadNextChunk();
 	return 1;
 }
@@ -188,15 +188,15 @@ int __stdcall TimerReadStep(DWORD a, DWORD b, CFileStream * self) {
 static __forceinline HRESULT readInner(CFileStream * self, void * buffer, DWORD size, DWORD * done, DWORD flags) {
 	if (flags & XMO_STREAM) {
 		HRESULT hr;
-		if (self->timer == NULL) {
-			hr = StartAlertableThread(self->busyEvent_MAYBE, TimerReadStep, self, 0, &self->timer, 0);
+		if (self->readThread == NULL) {
+			hr = StartAlertableThread(self->busyEvent, ReadStep, self, 0, &self->readThread, 0);
 			if (hr < 0) {
 				return hr;
 			}
 		}
-		if (self->busyEvent_MAYBE != NULL && self->busyEvent_MAYBE->Wait(0, 0) >= 0) {
-			if (self->timer != NULL) {
-				self->timer->Suspend();
+		if (self->busyEvent != NULL && self->busyEvent->Wait(0, 0) >= 0) {
+			if (self->readThread != NULL) {
+				self->readThread->Suspend();
 			}
 			if (flags & XMO_REWIND) {
 				self->fileStream->Seek(0, 0);
@@ -210,11 +210,11 @@ static __forceinline HRESULT readInner(CFileStream * self, void * buffer, DWORD 
 				*done = size;
 			}
 			self->requestPosition = 0;
-			if (self->busyEvent_MAYBE != NULL) {
-				self->busyEvent_MAYBE->SetEventTree(0);
+			if (self->busyEvent != NULL) {
+				self->busyEvent->SetEventTree(0);
 			}
 			if (!(flags & 0x80)) {
-				self->timer->Resume();
+				self->readThread->Resume();
 			}
 			return E_PENDING;
 		}
@@ -232,7 +232,7 @@ static __forceinline HRESULT readInner(CFileStream * self, void * buffer, DWORD 
 // Status: matching
 // Everything after the first test is an inlined helper: it gives the late pushes of ebx and edi with direct returns, which
 // one function body does not.
-// Slot 4, read. With the flag 0x20 the request is only recorded and the timer is armed (the
+// Slot 4, read. With the flag 0x20 the request is only recorded and the thread is resumed (the
 // result is E_PENDING; the poll slot reports the end); without it the inner stream reads at once.
 HRESULT __stdcall CFileStream::Read(void * buffer, DWORD size, DWORD * done, DWORD flags) {
 	if (this->fileStream == NULL && this->memStream == NULL) {
@@ -287,7 +287,7 @@ HRESULT __stdcall CFileStream::SetParameters(ExtStreamParams * desc) {
 				this->period = desc->period;
 			}
 			copy.flags = params->flags;
-			copy.readStart_MAYBE = params->readStart_MAYBE;
+			copy.windowStart = params->windowStart;
 			copy.limit = params->limit;
 			copy.loopCount = params->loopCount;
 			copy.loopStart = params->loopStart;
@@ -331,7 +331,7 @@ HRESULT __stdcall CFileStream::GetParameters(ExtStreamParams * desc) {
 			result = this->memStream != NULL ? this->memStream->GetStreamParams(&local)
 				: this->fileStream->GetDescription((ExtStreamParams *)&local);
 			if (result >= 0) {
-				params->readStart_MAYBE = local.readStart_MAYBE;
+				params->windowStart = local.windowStart;
 				params->limit = local.limit;
 				params->loopCount = local.loopCount;
 				params->loopStart = local.loopStart;
@@ -396,7 +396,7 @@ HRESULT __stdcall CFileStream::SetLength(DWORD a) {
 // it is still pending).
 HRESULT __stdcall CFileStream::FinishRequest() {
 	HRESULT hr;
-	if (this->finishEvent_MAYBE != NULL) {
+	if (this->finishEvent != NULL) {
 		if ((this->requestFlags & 0x80) != 0) {
 			hr = this->PollRequest(0);
 			if (hr == E_PENDING) {
@@ -404,7 +404,7 @@ HRESULT __stdcall CFileStream::FinishRequest() {
 				return this->PollRequest(0);
 			}
 		} else {
-			this->finishEvent_MAYBE->SetEventTree(0);
+			this->finishEvent->SetEventTree(0);
 			return this->PollRequest(0);
 		}
 	} else {
@@ -468,7 +468,7 @@ HRESULT __stdcall CFileStream::QueryInterface(const IID * riid, void * * ppvObje
 // One result, set in every arm, failures included: they thread past `if (hr >= 0)` to the release, and the block move
 // then brings the test and the work up behind the memory branch, so the file branch lies behind the return.
 // Start: makes the inner stream (a memory stream over the buffer, or a file stream opened on the
-// path) and the sync objects, and arms the timer when the mode asks for it (bit 3). On a failure
+// path) and the sync objects, and starts the thread when the mode asks for it (bit 3). On a failure
 // everything made so far is released again.
 HRESULT __stdcall CFileStream::CreateInner() {
 	HRESULT hr;
@@ -499,24 +499,24 @@ HRESULT __stdcall CFileStream::CreateInner() {
 	if (hr >= 0) {
 		hr = MakeNamedEvent(0, 0, 0, 0, &this->doneEvent, 0);
 		if (hr >= 0) {
-			hr = MakeNamedEvent(0, 1, 0, 0, &this->busyEvent_MAYBE, 0);
+			hr = MakeNamedEvent(0, 1, 0, 0, &this->busyEvent, 0);
 			if (hr >= 0) {
-				hr = MakeNamedEvent(0, 0, 0, 0, &this->finishEvent_MAYBE, 0);
+				hr = MakeNamedEvent(0, 0, 0, 0, &this->finishEvent, 0);
 				if (hr >= 0) {
 					if (this->desc.mode & 8) {
-						hr = StartAlertableThread(this->busyEvent_MAYBE, TimerReadStep, this, 0, &this->timer, 0);
+						hr = StartAlertableThread(this->busyEvent, ReadStep, this, 0, &this->readThread, 0);
 					}
 					if (hr >= 0) {
 						return hr;
 					}
-					if (this->finishEvent_MAYBE != NULL) {
-						this->finishEvent_MAYBE->Release();
-						this->finishEvent_MAYBE = NULL;
+					if (this->finishEvent != NULL) {
+						this->finishEvent->Release();
+						this->finishEvent = NULL;
 					}
 				}
-				if (this->busyEvent_MAYBE != NULL) {
-					this->busyEvent_MAYBE->Release();
-					this->busyEvent_MAYBE = NULL;
+				if (this->busyEvent != NULL) {
+					this->busyEvent->Release();
+					this->busyEvent = NULL;
 				}
 				if (hr >= 0) {
 					return hr;
@@ -620,7 +620,7 @@ HRESULT __stdcall CFileStream::SetRunning(DWORD start) {
 
 // Address: 0x00178B70
 // Status: matching
-CFileStream::CFileStream(IUnknown * outer) : outer(outer), refCnt(1), memStream(NULL), fileStream(NULL), timer(NULL), doneEvent(NULL), busyEvent_MAYBE(NULL), finishEvent_MAYBE(NULL), requestBuffer(NULL), requestSize(0), requestDone(NULL), requestFlags(0), requestPosition(0), chunkSize(0x800), period(100) {
+CFileStream::CFileStream(IUnknown * outer) : outer(outer), refCnt(1), memStream(NULL), fileStream(NULL), readThread(NULL), doneEvent(NULL), busyEvent(NULL), finishEvent(NULL), requestBuffer(NULL), requestSize(0), requestDone(NULL), requestFlags(0), requestPosition(0), chunkSize(0x800), period(100) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
 	}

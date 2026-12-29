@@ -30,9 +30,9 @@ HRESULT __stdcall CController::AddDevice(CInputDevice * device) {
 // image has them behind the controller object's vtable, at the head of this object's read-only data.
 // The offsets of the axes in the state of a mouse and of a joystick (DIMOUSESTATE2 and
 // DIJOYSTATE2 start with lX, lY, lZ, lRx, lRy, lRz).
-extern const DWORD g_keyboardOffsets_MAYBE[256];
+extern const DWORD g_keyboardOffsets[256];
 // Address: 0x001E1A40
-const DWORD g_keyboardOffsets_MAYBE[256] = {
+const DWORD g_keyboardOffsets[256] = {
 	0, 4, 8, 0xc, 0x10, 0x14, 0x18, 0x1c,
 	0x20, 0x24, 0x28, 0x2c, 0x30, 0x34, 0x38, 0x3c,
 	0x40, 0x44, 0x48, 0x4c, 0x50, 0x54, 0x58, 0x5c,
@@ -89,9 +89,9 @@ const DWORD g_mouseOffsets[16] = {
 	8, 0, 0, 0, 0xc, 0x10, 0x14, 0x18
 };
 
-extern const StateMapping g_keyboardStateMapping_MAYBE;
+extern const StateMapping g_keyboardStateMapping;
 // Address: 0x001E1FC0
-const StateMapping g_keyboardStateMapping_MAYBE = { 0xC, 0x100, g_keyboardOffsets_MAYBE };
+const StateMapping g_keyboardStateMapping = { 0xC, 0x100, g_keyboardOffsets };
 
 extern const StateMapping g_joystickStateMapping;
 // Address: 0x001E1FCC

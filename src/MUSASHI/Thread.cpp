@@ -408,4 +408,4 @@ LONG g_threadObjectCount = 0;
 
 // The server lock count beside the object count; the factory's LockServer counts in g_threadLockCount.
 // Address: 0x002651D8
-LONG g_threadServerLocks_MAYBE = 0;
+LONG g_threadServerLocks = 0;

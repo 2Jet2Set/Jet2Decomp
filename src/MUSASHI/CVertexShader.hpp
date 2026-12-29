@@ -30,7 +30,7 @@ struct CVertexShader {
 	}
 	~CVertexShader() {}
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 	virtual HRESULT __stdcall QueryInterface(const IID * iid, void * * out);   // 0x0014E200
 	virtual ULONG   __stdcall AddRef();                                        // 0x0014E1F0

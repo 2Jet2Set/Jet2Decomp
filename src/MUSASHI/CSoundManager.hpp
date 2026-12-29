@@ -1,6 +1,6 @@
 /* JSRF Decompilation: MUSASHI/CSoundManager.hpp
 The interface of MUSASHI's sound system (class 0x001E395C, interface 0x001E394C), as the game holds it in
-g_soundCOM_MAYBE; SoundSystemFactory's CSoundSystem implements it. Slots 11 to 34 forward to a sound manager by index. */
+g_soundSystem; SoundSystemFactory's CSoundSystem implements it. Slots 11 to 34 forward to a sound manager by index. */
 
 #ifndef CSOUNDMANAGER_HPP
 #define CSOUNDMANAGER_HPP
@@ -22,7 +22,7 @@ struct __declspec(novtable) ISoundSystem {
 	virtual HRESULT __stdcall UpdateManagers() = 0;
 	virtual HRESULT __stdcall GetCaps(DSCAPS * caps) = 0;
 	virtual HRESULT __stdcall GetSpeakerConfig(DWORD * config) = 0;
-	virtual HRESULT __stdcall NotImplemented_MAYBE(DWORD value) = 0;
+	virtual HRESULT __stdcall NotImplemented(DWORD value) = 0;
 	virtual HRESULT __stdcall FillSoundParams(UINT index, DWORD a, DWORD b) = 0;
 	virtual HRESULT __stdcall ApplySoundParams(UINT index, DWORD a, SoundParameters * b) = 0;
 	virtual HRESULT __stdcall GetSoundState(UINT index, DWORD a, DWORD * b) = 0;
@@ -34,7 +34,7 @@ struct __declspec(novtable) ISoundSystem {
 	virtual HRESULT __stdcall ResetSound(UINT index, DWORD a) = 0;
 	virtual HRESULT __stdcall SetSoundFormat(UINT index, DWORD a, DWORD b) = 0;
 	virtual HRESULT __stdcall GetSoundFormat(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall ForwardNotImplemented_MAYBE(UINT index, DWORD a, DWORD b) = 0;
+	virtual HRESULT __stdcall ForwardNotImplemented(UINT index, DWORD a, DWORD b) = 0;
 	virtual HRESULT __stdcall PauseSound(UINT index, DWORD a, DWORD b) = 0;
 	virtual HRESULT __stdcall GetSoundPosition(UINT index, DWORD a, DWORD b, DWORD c) = 0;
 	virtual HRESULT __stdcall ApplyGroupParams(UINT index, DWORD a, SoundParameters * b) = 0;

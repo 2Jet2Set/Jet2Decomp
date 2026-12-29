@@ -89,8 +89,8 @@ HRESULT __stdcall CControllerItem::GetState(ControllerItemState * state) {
 			state->held = this->held;
 			state->signal = this->signal;
 			state->repeat = this->repeat;
-			state->userData_MAYBE = this->description.userData_MAYBE;
-			state->userValue_MAYBE = this->description.userValue_MAYBE;
+			state->userData = this->description.userData;
+			state->userValue = this->description.userValue;
 			return S_OK;
 		}
 		return E_INVALIDARG;

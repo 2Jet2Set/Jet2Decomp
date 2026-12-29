@@ -81,8 +81,8 @@ struct CQuad {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x001577C0
 	virtual ULONG __stdcall AddRef();                                                 // 0x001576F0
 	virtual ULONG __stdcall Release();                                                // 0x001579A0
-	virtual HRESULT __stdcall LoadRecords(void * source, int count, DWORD mode);     // 0x00157800
-	virtual void __stdcall FreeRecords();                                            // 0x00157960
+	virtual HRESULT __stdcall LoadGlyphs(void * source, int count, DWORD mode);      // 0x00157800
+	virtual void __stdcall FreeGlyphs();                                             // 0x00157960
 	virtual HRESULT __stdcall FillBitRowTable(DWORD color, DWORD inverted);               // 0x00157100
 	virtual HRESULT __stdcall SetQuadDepth(DWORD color, float depth);                 // 0x001571E0
 	virtual HRESULT __stdcall LockSurface();                                         // 0x001572D0
@@ -94,7 +94,7 @@ struct CQuad {
 	CQuad();                                  // 0x00157680
 	~CQuad() {}
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 	BYTE storage[0x1010];                           // 0x04, registered with AddToRegistry, unregistered with RemoveFromRegistry
 	CVertexBuffer * vertexBuffer;           // 0x1014
@@ -152,7 +152,7 @@ struct CShadowList : CMeshList {
 
 	inline CShadowList();
 	inline ~CShadowList();
-	inline void Delete_MAYBE(); // never called; places the deleting destructor
+	inline void DeleteThis();   // never called; places the deleting destructor
 
 	DWORD caps;                                  // 0x10
 };
@@ -168,7 +168,7 @@ struct CShapeList : CMeshList {
 
 	inline CShapeList();
 	inline ~CShapeList();
-	inline void Delete_MAYBE(); // never called; places the deleting destructor
+	inline void DeleteThis();   // never called; places the deleting destructor
 	void __stdcall ReleaseEntries();                                                    // 0x0015B370
 };
 HRESULT __stdcall AllocateEntries(CShapeList * self, UINT count, DWORD unused);       // 0x0015B300
@@ -201,7 +201,7 @@ struct CDrawBuffer {
 	CVertexBuffer * buffer;                 // 0x104
 	UINT count;                                      // 0x108
 	float scale;                                     // 0x10C
-	DWORD stateFlags_MAYBE;                                 // 0x110
+	DWORD advanceTexCoords;                                 // 0x110
 	DWORD * current;                                 // 0x114, 8 words
 	DWORD * saved;                                   // 0x118, 4 words used
 	DWORD * locked;                                  // 0x11C
@@ -223,7 +223,7 @@ struct CVertexDrawBuffer : CDrawBuffer {
 
 	inline CVertexDrawBuffer();
 	inline ~CVertexDrawBuffer();
-	inline void Delete_MAYBE(); // never called; places the deleting destructor
+	inline void DeleteThis();   // never called; places the deleting destructor
 };
 struct COutlineDrawBuffer : CDrawBuffer {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0015B9A0
@@ -236,7 +236,7 @@ struct COutlineDrawBuffer : CDrawBuffer {
 
 	inline COutlineDrawBuffer();
 	inline ~COutlineDrawBuffer();
-	inline void Delete_MAYBE(); // never called; places the deleting destructor
+	inline void DeleteThis();   // never called; places the deleting destructor
 
 	DWORD outlineKind;                                 // 0x128
 };
@@ -252,7 +252,7 @@ struct CQuadDrawBuffer : CDrawBuffer {
 
 	inline CQuadDrawBuffer();
 	inline ~CQuadDrawBuffer();
-	inline void Delete_MAYBE(); // never called; places the deleting destructor
+	inline void DeleteThis();   // never called; places the deleting destructor
 };
 
 // The base of the vector buffers (vtable 0x001E1598, 0x1C bytes, reference count at +0x18): a
@@ -290,7 +290,7 @@ struct CPointVectorBuffer : CVectorBuffer {
 
 	inline CPointVectorBuffer();
 	inline ~CPointVectorBuffer();
-	inline void Delete_MAYBE(); // never called; places the deleting destructor
+	inline void DeleteThis();   // never called; places the deleting destructor
 };
 struct CPointSpriteVectorBuffer : CVectorBuffer {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0015C240
@@ -299,7 +299,7 @@ struct CPointSpriteVectorBuffer : CVectorBuffer {
 
 	inline CPointSpriteVectorBuffer();
 	inline ~CPointSpriteVectorBuffer();
-	inline void Delete_MAYBE(); // never called; places the deleting destructor
+	inline void DeleteThis();   // never called; places the deleting destructor
 };
 
 // VirtualProtect (0x00145A99), not in the headers.
@@ -359,18 +359,18 @@ void __fastcall CopyGlyphColours(float * dest, const BYTE * indices, const float
 // The set-up and shut-down steps of the CDrawFactory object that lie in the next range, and the
 // folded empty function the original calls for the others.
 HRESULT __stdcall InitShadowLight(CDrawFactory * self);                                           // 0x0015AA70
-HRESULT __stdcall InitDrawPart2_MAYBE(CDrawFactory * self);   // empty in this build: CMGameGL::return0, folded
-HRESULT __stdcall InitDrawPart4_MAYBE(CDrawFactory * self);   // empty in this build: CMGameGL::return0, folded
-HRESULT __stdcall InitDrawPart5_MAYBE(CDrawFactory * self);   // empty in this build: CMGameGL::return0, folded
-HRESULT __stdcall InitDrawPart6_MAYBE(CDrawFactory * self);   // empty in this build: CMGameGL::return0, folded
-HRESULT __stdcall InitDrawPart7_MAYBE(CDrawFactory * self);   // empty in this build: CMGameGL::return0, folded
-HRESULT __stdcall InitDrawPart8_MAYBE(CDrawFactory * self);   // empty in this build: CMGameGL::return0, folded
-void __stdcall ReleaseDrawPart2_MAYBE(CDrawFactory * self);   // empty in this build: folded with CActBase::DrawListDefault
-void __stdcall ReleaseDrawPart4_MAYBE(CDrawFactory * self);   // empty in this build: folded with CActBase::DrawListDefault
-void __stdcall ReleaseDrawPart5_MAYBE(CDrawFactory * self);   // empty in this build: folded with CActBase::DrawListDefault
-void __stdcall ReleaseDrawPart6_MAYBE(CDrawFactory * self);   // empty in this build: folded with CActBase::DrawListDefault
-void __stdcall ReleaseDrawPart7_MAYBE(CDrawFactory * self);   // empty in this build: folded with CActBase::DrawListDefault
-void __stdcall ReleaseDrawPart8_MAYBE(CDrawFactory * self);   // empty in this build: folded with CActBase::DrawListDefault
+HRESULT __stdcall InitDrawPart2(CDrawFactory * self);         // empty in this build: CMGameGL::return0, folded
+HRESULT __stdcall InitDrawPart4(CDrawFactory * self);         // empty in this build: CMGameGL::return0, folded
+HRESULT __stdcall InitDrawPart5(CDrawFactory * self);         // empty in this build: CMGameGL::return0, folded
+HRESULT __stdcall InitDrawPart6(CDrawFactory * self);         // empty in this build: CMGameGL::return0, folded
+HRESULT __stdcall InitDrawPart7(CDrawFactory * self);         // empty in this build: CMGameGL::return0, folded
+HRESULT __stdcall InitDrawPart8(CDrawFactory * self);         // empty in this build: CMGameGL::return0, folded
+void __stdcall ReleaseDrawPart2(CDrawFactory * self);         // empty in this build: folded with CActBase::DrawListDefault
+void __stdcall ReleaseDrawPart4(CDrawFactory * self);         // empty in this build: folded with CActBase::DrawListDefault
+void __stdcall ReleaseDrawPart5(CDrawFactory * self);         // empty in this build: folded with CActBase::DrawListDefault
+void __stdcall ReleaseDrawPart6(CDrawFactory * self);         // empty in this build: folded with CActBase::DrawListDefault
+void __stdcall ReleaseDrawPart7(CDrawFactory * self);         // empty in this build: folded with CActBase::DrawListDefault
+void __stdcall ReleaseDrawPart8(CDrawFactory * self);         // empty in this build: folded with CActBase::DrawListDefault
 void __stdcall ReleaseShadowShader(CDrawFactory * self);                                              // 0x0015AAB0
 HRESULT CreateShadowVolumeShader(CMGameGL * graphics);                                                    // 0x0015AE80 (cdecl)
 void ReleaseShadowVolumeShader();                                                                         // 0x0015AFF0

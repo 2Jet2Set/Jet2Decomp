@@ -28,7 +28,7 @@ CSummaryGlyphs_MAYBE::CSummaryGlyphs_MAYBE(CActBase * lpParent, eACTID ActID, eA
 	this->phase = 0;
 	this->spare_MAYBE = 0;
 	this->alpha = 0xFF;
-	if (g_drawFactory->createChild(4, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(4, 0, &this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;

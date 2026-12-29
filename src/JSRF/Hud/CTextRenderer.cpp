@@ -39,7 +39,7 @@ CTextRenderer::CTextRenderer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->alphas[i] = 0xFF;
 	}
 	this->strIndex = 0;
-	if (g_drawFactory->createChild(0x140, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(0x140, 0, &this->quad) < 0) {
 		this->quad = NULL;
 	}
 	for (int sheet = 0; sheet < 2; sheet++) {

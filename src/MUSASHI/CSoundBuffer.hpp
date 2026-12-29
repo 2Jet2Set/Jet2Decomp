@@ -74,28 +74,28 @@ struct SoundDesc {
 	DWORD          size;         // 0x000 0x23C
 	DWORD          flags;        // 0x004 the flags the object was made with; a block's: 0xC memory, 0x1E0 and the rest by kind
 	LPDIRECTSOUND  directSound;  // 0x008
-	DWORD          bufferOrFlags_MAYBE;   // 0x00C a buffer (flag 0x2000) or the flags of the DSBUFFERDESC (flag 2)
+	DWORD          bufferOrFlags;         // 0x00C a buffer (flag 0x2000) or the flags of the DSBUFFERDESC (flag 2)
 	union {
 		struct {
 			CSoundBuffer * object;          // 0x010 the object it is made from (flag 0x8000)
-			DWORD          startOrSize_MAYBE;   // 0x014 the start (flag 0x10000) or the size of the buffer (flag 0x400)
+			DWORD          startOrSize;         // 0x014 the start (flag 0x10000) or the size of the buffer (flag 0x400)
 			DWORD          endPosition;     // 0x018 the end (flag 0x20000)
 		};
 		struct {
 			DWORD          source;          // 0x010 a file name, a memory pointer or a start, by kind
-			DWORD          sourceStart_MAYBE;   // 0x014
-			DWORD          sourceEnd_MAYBE;     // 0x018
-			WORD           sourceFlags_MAYBE;   // 0x01C
+			DWORD          typeOrSize;          // 0x014
+			DWORD          resourceName;        // 0x018
+			WORD           language;            // 0x01C
 		};
 	};
 	BYTE           pad_0x20[0xF4];
-	BYTE           secondName_MAYBE[0x104];   // 0x114
+	BYTE           fileName[0x104];           // 0x114
 	DWORD          regionLength; // 0x218 the length of a region of a stream object, in milliseconds
-	DWORD          region_MAYBE[4];   // 0x21C
+	DWORD          algorithmGuid[4];  // 0x21C
 	WAVEFORMATEX * format;       // 0x22C
 	DWORD          unused_0x230;
 	DWORD          defaultStartFlags; // 0x234 the flags that slot 10 adds for its flag 0x20
-	DWORD          mediaCount;   // 0x238 the number of media objects the object makes
+	DWORD          copyCount;    // 0x238 the number of copies of itself the object makes
 };
 
 // A block of the vector at +0x4E4 (0x254 bytes): one source of the sound, a copy of its description, with its stream.
@@ -149,21 +149,21 @@ struct EffectBlock {
 	DWORD    flags;         // 0x004
 	DWORD    effectIndex;   // 0x008 the effect index of the DirectSound
 	DSMIXBINS mixBins;      // 0x00C
-	DWORD    effectParams1_MAYBE[2];    // 0x014 (offset 0x20, 8 bytes)
-	DWORD    effectParams2_MAYBE[2];    // 0x01C (offset 0x28, 8 bytes)
-	DWORD    effectParams4_MAYBE[11];   // 0x024 (offset 0x1C, 0x2C bytes)
-	DWORD    effectParams8_MAYBE;       // 0x050 (offset 0x1C, 4 bytes)
-	DWORD    effectParams10_MAYBE;      // 0x054 (offset 0x24, 4 bytes)
-	DWORD    effectParams20_MAYBE[2];   // 0x058 (offset 0x20, 8 bytes)
-	DWORD    effectParams40_MAYBE[2];   // 0x060 (offset 0x28, 8 bytes)
-	DWORD    effectParams80_MAYBE[30];  // 0x068 (offset 0x48, 0x78 bytes)
-	DWORD    effectParams100_MAYBE[94]; // 0x0E0 (offset 0xA8, 0x178 bytes)
-	Vec3  effectVector_MAYBE;        // 0x258 (offset 0x1C, 0xC bytes)
-	DWORD    effectParams400_MAYBE[5];  // 0x264 (offset 0x1C, 0x14 bytes)
-	DWORD    effectParams800_MAYBE[5];  // 0x278 (offset 0x24, 0x14 bytes)
-	DWORD    effectParams1000_MAYBE[13]; // 0x28C (offset 0x30, 0x34 bytes)
-	DWORD    effectParams2000_MAYBE[9];  // 0x2C0 (offset 0x38, 0x24 bytes)
-	DWORD    effectParams4000_MAYBE[6];  // 0x2E4 (offset 0x1C, 0x18 bytes)
+	DWORD    chorusMonoParams[2];       // 0x014 (offset 0x20, 8 bytes)
+	DWORD    chorusStereoParams[2];     // 0x01C (offset 0x28, 8 bytes)
+	DWORD    distortionParams[11];      // 0x024 (offset 0x1C, 0x2C bytes)
+	DWORD    echoMonoParams;            // 0x050 (offset 0x1C, 4 bytes)
+	DWORD    echoStereoParams;          // 0x054 (offset 0x24, 4 bytes)
+	DWORD    flangeMonoParams[2];       // 0x058 (offset 0x20, 8 bytes)
+	DWORD    flangeStereoParams[2];     // 0x060 (offset 0x28, 8 bytes)
+	DWORD    miniReverbParams[30];      // 0x068 (offset 0x48, 0x78 bytes)
+	DWORD    i3dl2ReverbParams[94];     // 0x0E0 (offset 0xA8, 0x178 bytes)
+	Vec3  iirParams;                 // 0x258 (offset 0x1C, 0xC bytes)
+	DWORD    iir2Params[5];             // 0x264 (offset 0x1C, 0x14 bytes)
+	DWORD    oscillatorParams[5];       // 0x278 (offset 0x24, 0x14 bytes)
+	DWORD    rmsParams[13];              // 0x28C (offset 0x30, 0x34 bytes)
+	DWORD    splitterParams[9];          // 0x2C0 (offset 0x38, 0x24 bytes)
+	DWORD    rateConverterParams[6];     // 0x2E4 (offset 0x1C, 0x18 bytes)
 	DWORD    lfoDesc[6];                 // 0x2FC the LFO of the buffer (SetLFO)
 	DWORD    envelopeDesc[10];           // 0x314 the envelope of the buffer (SetEG)
 	DWORD    filterDesc[6];              // 0x33C the filter of the buffer (SetFilter)
@@ -198,9 +198,9 @@ extern const IID IID_SoundObject;   // the interface id of the sound objects
 // What slot 4 fills (0x10 bytes).
 struct BufferInfo {
 	DWORD size;              // 0x00 0x10
-	DWORD reserved1_MAYBE;   // 0x04
+	DWORD reserved1;         // 0x04
 	DWORD bufferBytes;       // 0x08
-	DWORD reserved2_MAYBE;   // 0x0C
+	DWORD reserved2;         // 0x0C
 };
 
 struct CSoundBuffer {
@@ -321,12 +321,12 @@ struct CSoundBuffer {
 	DWORD            loopsPlayed;       // 0x274 how often the loop has played
 	DWORD            startPosition;     // 0x278 the start of the data in the buffer, in bytes
 	DWORD            endPosition;       // 0x27C the end
-	DWORD            reserved_MAYBE;    // 0x280 cleared with the state and never read
+	DWORD            unused_0x280;      // 0x280 cleared with the state and never read
 	DWORD            stateFlags;          // 0x284 bits 1, 4 and 8 are the ones slot 9 reports
 	DWORD            lastPosition;      // 0x288 the last position set
 	SoundDesc        creation;          // 0x28C the description the object was made from
 	StreamList       streams;           // 0x4C8 the list of streams
-	SoundObjectVector media;             // 0x4D4 the vector of media objects (the sound objects made by slot 5)
+	SoundObjectVector media;             // 0x4D4 the copies (the sound objects made by slot 5)
 	SoundBlockVector blocks;            // 0x4E4
 	DWORD            queuePosition;     // 0x4F4 the position in the queue (-1 for none)
 	QueueList        queue;             // 0x4F8 the queue of entries
@@ -336,7 +336,7 @@ struct CSoundBuffer {
 	CPositionNotifier * inner;          // 0x960
 	void *           bufferData;        // 0x964 the data of the buffer
 	DWORD            bufferBytes;       // 0x968 its size
-	DWORD            options_MAYBE;     // 0x96C flags of the object (0x10000 uses the mix bins)
+	DWORD            mixBinFlags;       // 0x96C flags of the object (0x10000 uses the mix bins)
 };
 
 void __cdecl _Uninit_fill_n(SoundBlock * dest, UINT count, const SoundBlock * value, void * alloc, PtrCategory category);

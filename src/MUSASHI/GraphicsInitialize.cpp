@@ -106,7 +106,7 @@ HRESULT __stdcall CMGameGL::ComputeVertexLighting(DWORD * out, float * position,
 		*(D3DVECTOR *)&lighting.ambient = *(D3DVECTOR *)&g_sceneLighting.ambient;
 		elementMul((D3DVECTOR *)&lighting.ambient, (D3DVECTOR *)&lighting.ambient, (D3DVECTOR *)&g_sceneLighting.light.Ambient);
 		float diffuseScale = fmax(-vDot((D3DVECTOR *)&lighting.direction, (D3DVECTOR *)&g_sceneLighting.direction), 0.0f);
-		float specularScale = fmax(-vDot((D3DVECTOR *)&lighting.direction, (D3DVECTOR *)&g_sceneLighting.halfVector_MAYBE), 0.0f);
+		float specularScale = fmax(-vDot((D3DVECTOR *)&lighting.direction, (D3DVECTOR *)&g_sceneLighting.halfVector), 0.0f);
 		vProd((D3DVECTOR *)&lighting.diffuse, (D3DVECTOR *)&g_sceneLighting.light.Diffuse, diffuseScale);
 		if (colours != NULL) {
 			vProd((D3DVECTOR *)&lighting.specular, (D3DVECTOR *)&g_sceneLighting.light.Specular, specularScale);
@@ -213,15 +213,15 @@ HRESULT CMGameGL::AllocTextureArrays(MGLCLASS * params, DWORD format) {
 		for (i = 0; i < 16; i++) {
 			if (Direct3D::CheckDeviceFormat(0, D3DDEVTYPE_HAL, (D3DFORMAT)format, 0, D3DRTYPE_VOLUMETEXTURE, (D3DFORMAT)g_memoryFormats[i]) >= 0) g_volumeFormatSupported[i] = 0xFF;
 		}
-		g_someTextureArray = allocation;
-		g_someStencilArray = (D3DSurface **)(allocation + params->textureSlots);
-		g_lenOfSomeTextureArray = params->textureSlots;
+		g_textures = allocation;
+		g_depthSurfaces = (D3DSurface **)(allocation + params->textureSlots);
+		g_textureCount = params->textureSlots;
 		memset(g_tiles, 0, sizeof(g_tiles));
 		return 0;
 	}
-	g_someTextureArray = NULL;
-	g_someStencilArray = NULL;
-	g_lenOfSomeTextureArray = 0;
+	g_textures = NULL;
+	g_depthSurfaces = NULL;
+	g_textureCount = 0;
 	return 0x8007000E;
 }
 
@@ -235,8 +235,8 @@ void __fastcall unsetTexture(CMGameGL * self) {
 
 // Address: 0x00154B00
 // Status: matching
-BOOL CMGameGL::someTextureArrayItemIsVolumeTexture(UINT index) {
-	D3DTexture * texture = g_someTextureArray[index];
+BOOL CMGameGL::IsVolumeTexture(UINT index) {
+	D3DTexture * texture = g_textures[index];
 	UINT type = D3DResource_GetType(texture);
 	return type == 4;
 }
@@ -245,16 +245,16 @@ BOOL CMGameGL::someTextureArrayItemIsVolumeTexture(UINT index) {
 // Status: matching
 // The original clears the whole 22-byte format table g_textureFormatSupported with one memset (five dwords
 // and a word) after the pointer resets: the evidence that 0x264F50..0x264F65 is one object.
-void CMGameGL::freeSomeTextureArray() {
-	if (g_someTextureArray != NULL) {
+void CMGameGL::FreeTextureArrays() {
+	if (g_textures != NULL) {
 		D3DDevice_SetTexture(0, NULL);
 		D3DDevice_SetTexture(1, NULL);
 		D3DDevice_SetTexture(2, NULL);
-		this->freeOneOrAllOfSomeTextureArray(-1);
-		VirtualFree(g_someTextureArray, 0, 0x8000);
-		g_someTextureArray = NULL;
-		g_someStencilArray = NULL;
-		g_lenOfSomeTextureArray = 0;
+		this->FreeTextures(-1);
+		VirtualFree(g_textures, 0, 0x8000);
+		g_textures = NULL;
+		g_depthSurfaces = NULL;
+		g_textureCount = 0;
 		memset(g_textureFormatSupported, 0, sizeof g_textureFormatSupported);
 		memset(g_tiles, 0, sizeof(g_tiles));
 	}
@@ -288,8 +288,8 @@ __declspec(naked) int ROUND(float value) {
 void CMGameGL::resetPerfCounters() {
 	this->perfCounters.frameTriangleCnt = 0;
 	this->perfCounters.drawCallCount = 0;
-	this->perfCounters.always0_1 = 0;
-	this->perfCounters.always0_2 = 0;
+	this->perfCounters.unused_0x10 = 0;
+	this->perfCounters.unused_0x14 = 0;
 }
 
 // Address: 0x00154C30
@@ -319,8 +319,8 @@ UINT __stdcall CMGameGL::getPerfCounters(SGraphicsPerformanceCounters * out) {
 		out->trianglesPerSecond = this->perfCounters.trianglesPerSecond;
 		out->frameTriangleCnt = this->perfCounters.frameTriangleCnt;
 		out->drawCallCount = this->perfCounters.drawCallCount;
-		out->always0_1 = 0;
-		out->always0_2 = 0;
+		out->unused_0x10 = 0;
+		out->unused_0x14 = 0;
 		return 1;
 	}
 	return 0x80070057;
@@ -345,7 +345,7 @@ HRESULT __stdcall CMGameGL::ImportLibrary(UINT which, void * library) {
 		HRESULT result = MMatrix_ImportLibrary((SMMatrixExport *)library);
 		if (result >= 0) {
 			this->m_lplpMMatrixCurrentMatrix = ((SMMatrixExport *)library)->m_lplpCurrentMatrix;
-			this->setSomeGlobals();
+			this->UpdateViewVolume();
 		}
 		return result;
 	}
@@ -448,14 +448,14 @@ HRESULT CMGameGL::RemoveResource(void * object) {
 // Address: 0x00154FD0
 // Status: matching
 HRESULT CMGameGL::ReleaseDevice() {
-	setGammaRamp();
+	RestoreGammaRamp();
 	this->ClearVertexShaderHandle();
 	this->ClearLight();
-	this->ReleaseStateBlocks_MAYBE();
-	this->ReleaseCaches_MAYBE();
+	this->ClearDefaultViewport();
+	this->ClearDefaultState();
 	this->ReleaseResources();
 	this->FreeMaterialSlots();
-	this->freeSomeTextureArray();
+	this->FreeTextureArrays();
 	if (g_direct3D != 0) {
 		if (g_device != 0) {
 			while (D3DDevice_Release() != 0) {}
@@ -501,7 +501,7 @@ HRESULT __stdcall CMGameGL::SetDisplayMode(MGLCLASS * params, BOOL recreate) {
 // Address: 0x00155150
 // Status: matching
 // Both surface cases spell out the ownership adjustment; the compiler shares their tails.
-DWORD __stdcall CMGameGL::getManyThings(UINT type, void * outOrIndex) {
+DWORD __stdcall CMGameGL::GetProperty(UINT type, void * outOrIndex) {
 	D3DSurface * surface = NULL;
 	D3DVECTOR4 doubled;
 	switch (type) {
@@ -516,8 +516,8 @@ DWORD __stdcall CMGameGL::getManyThings(UINT type, void * outOrIndex) {
 		if (D3DResource_AddRef(surface) >= 2) D3DResource_Release(surface);
 		return (DWORD)surface;
 	case 4:
-		if ((UINT)outOrIndex < g_lenOfSomeTextureArray) {
-			D3DTexture * texture = g_someTextureArray[(UINT)outOrIndex];
+		if ((UINT)outOrIndex < g_textureCount) {
+			D3DTexture * texture = g_textures[(UINT)outOrIndex];
 			D3DResource_AddRef(texture);
 			return (DWORD)texture;
 		}
@@ -525,7 +525,7 @@ DWORD __stdcall CMGameGL::getManyThings(UINT type, void * outOrIndex) {
 	case 5: if (outOrIndex != NULL) *(D3DLIGHT8 *)outOrIndex = g_sceneLighting.light; return (DWORD)&g_sceneLighting.light;
 	case 6: if (outOrIndex != NULL) *(D3DMATERIAL8 *)outOrIndex = *g_material; return (DWORD)g_material;
 	case 7: if (outOrIndex != NULL) *(D3DVECTOR *)outOrIndex = *(D3DVECTOR *)&g_sceneLighting.direction; return (DWORD)&g_sceneLighting.direction;
-	case 8: if (outOrIndex != NULL) *(D3DVECTOR *)outOrIndex = *(D3DVECTOR *)&g_sceneLighting.halfVector_MAYBE; return (DWORD)&g_sceneLighting.halfVector_MAYBE;
+	case 8: if (outOrIndex != NULL) *(D3DVECTOR *)outOrIndex = *(D3DVECTOR *)&g_sceneLighting.halfVector; return (DWORD)&g_sceneLighting.halfVector;
 	case 9: return this->sub.scalePack((D3DVECTOR *)&g_sceneLighting.diffuse);
 	case 10: vProd((D3DVECTOR *)&doubled, (D3DVECTOR *)&g_sceneLighting.ambient, 2.0f); return this->sub.scalePack((D3DVECTOR *)&doubled);
 	case 11: *(float *)outOrIndex = this->nearZ; break;
@@ -569,7 +569,7 @@ HRESULT __stdcall CMGameGL::Initialize(MGLCLASS * params) {
 			if (result < 0) goto failed;
 			this->SetDefaultViewport(params);
 			this->ResetLighting(params);
-			this->ResetSelectedShader_MAYBE(params);
+			this->ResetSelectedShader(params);
 			this->SaveGammaRamp(params);
 			this->resetPerfCounters();
 			return 0;
@@ -587,7 +587,7 @@ failed:
 // Address: 0x001E1340
 const IID CMGameGLFont::iid = { 0xD29BA4AD, 0xB51F, 0x4695, { 0x84, 0x8B, 0x63, 0xF1, 0x5C, 0x70, 0xB4, 0xD5 } };
 // Address: 0x001E1350
-const IID GraphicsCOMChild::iid = { 0x848D7AA9, 0x5907, 0x40AF, { 0xBD, 0x75, 0x08, 0xD2, 0xEF, 0x7F, 0xC3, 0x06 } };
+const IID CGammaRamp::iid = { 0x848D7AA9, 0x5907, 0x40AF, { 0xBD, 0x75, 0x08, 0xD2, 0xEF, 0x7F, 0xC3, 0x06 } };
 // Address: 0x001E1360
 extern const IID g_iidBackBuffer = { 0xC985D55F, 0xD673, 0x4D56, { 0xBF, 0x80, 0x19, 0xD1, 0xEE, 0x1A, 0x1A, 0x45 } };
 // Address: 0x001E1370

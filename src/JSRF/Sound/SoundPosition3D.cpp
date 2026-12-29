@@ -19,7 +19,7 @@ void CTrtSoundXbox::SetPosition3D(UINT id, UINT index, D3DVECTOR * position, int
 	settings.block3D = &buffer;
 	settings.size = sizeof(settings);
 	settings.flags = 8;
-	g_soundCOM_MAYBE->ApplySoundParams(id, index + 1, &settings);
+	g_soundSystem->ApplySoundParams(id, index + 1, &settings);
 }
 
 // Address: 0x00118A60

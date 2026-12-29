@@ -1,9 +1,9 @@
-/* JSRF Decompilation: MUSASHI/GraphicsCOMChild.hpp
+/* JSRF Decompilation: MUSASHI/CGammaRamp.hpp
 The gamma ramp object of MUSASHI's graphics (MGameGL.hpp): the game sets its channels from the saved contrast and
-luminance through the instance g_graphicsCOMChild. */
+luminance through the instance g_gammaRamp. */
 
-#ifndef GRAPHICSCOMCHILD_HPP
-#define GRAPHICSCOMCHILD_HPP
+#ifndef CGAMMARAMP_HPP
+#define CGAMMARAMP_HPP
 
 #include <xtl.h>
 
@@ -22,28 +22,28 @@ struct RampCopy {
 	BYTE   entries[256];
 };
 
-struct GraphicsCOMChild {
-	D3DGAMMARAMP       gammaRamp1;          // 0x004
-	D3DGAMMARAMP       gammaRamp2;          // 0x304
-	RampCopy *         allocatedSomething;  // 0x604
+struct CGammaRamp {
+	D3DGAMMARAMP       currentRamp;         // 0x004
+	D3DGAMMARAMP       originalRamp;        // 0x304
+	RampCopy *         lockedChannel;       // 0x604
 	ULONG              refCnt;              // 0x608
 	static const IID   iid;                 // 0x001E1350
 
-	GraphicsCOMChild();
-	~GraphicsCOMChild();
-	void Delete_MAYBE();
+	CGammaRamp();
+	~CGammaRamp();
+	void DeleteThis();
 
 	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);   // 0x00151D70
 	virtual ULONG   __stdcall AddRef();                                          // 0x00152150
 	virtual ULONG   __stdcall Release();                                         // 0x00152230
 	virtual void    __stdcall commitGammaRamp();                                 // 0x00152210
-	virtual void    __stdcall setFirstToSecond();                                // 0x00151DB0
+	virtual void    __stdcall ResetRamp();                                       // 0x00151DB0
 	virtual HRESULT __stdcall setGammaRampChannel(float contrast, float luminance, Channel channel);   // 0x00151DD0
-	virtual HRESULT __stdcall allocateSomeMember(BYTE * * out, UINT channel);    // 0x00152060
-	virtual void    __stdcall freeSomeMember();                                  // 0x00152110
+	virtual HRESULT __stdcall LockChannel(BYTE * * out, UINT channel);           // 0x00152060
+	virtual void    __stdcall UnlockChannel();                                   // 0x00152110
 	HRESULT ReadGammaRamps();                                              // 0x001521E0
 };
 
-extern GraphicsCOMChild * g_graphicsCOMChild;
+extern CGammaRamp * g_gammaRamp;
 
 #endif

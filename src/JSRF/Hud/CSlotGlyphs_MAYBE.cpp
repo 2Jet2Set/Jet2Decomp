@@ -27,7 +27,7 @@ CSlotGlyphs_MAYBE::CSlotGlyphs_MAYBE(CActBase * lpParent, eACTID ActID, eACTFLAG
 	this->phase = 0;
 	this->spare_MAYBE = 0;
 	this->alpha = 0xFF;
-	if (g_drawFactory->createChild(3, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(3, 0, &this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;

@@ -12,13 +12,13 @@ struct CollisionPlane {
 	D3DVECTOR point;    // 0x00
 	float     distance; // 0x0C, dot(point, normal)
 	D3DVECTOR normal;   // 0x10
-	DWORD     flags_MAYBE;
+	DWORD     unused_0x1C;
 };
 
 // A plane through three points (0x30 bytes), built by MakeTriangle
 struct TrianglePlane : CollisionPlane {
-	void *    unused_0x20;  // second and third point (MakeTriangle)
-	void *    unused_0x24;
+	void *    cornerB;      // second and third point (MakeTriangle)
+	void *    cornerC;
 	DWORD     pad_0x28[2];
 };
 
@@ -52,7 +52,7 @@ void __cdecl MakePlane(float * plane, float * vertex0, float * vertex1, float * 
 void __cdecl MakeTriangle(float * plane, float * vertex0, float * vertex1, float * vertex2);
 float __cdecl DistanceBetweenLines(float * closestA, float * closestB, float * lineA, float * lineB);
 BOOL __fastcall IntersectLinePlane(float * out, float * line, float * plane);
-void __cdecl MakeLine(float * out, float * from_MAYBE, float * to_MAYBE);
-BOOL __fastcall AreParallel(float * first_MAYBE, float * second_MAYBE);
+void __cdecl MakeLine(float * out, float * start, float * end);
+BOOL __fastcall AreParallel(float * lineA, float * lineB);
 
 #endif

@@ -31,7 +31,7 @@ CCanCounter::CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->limit = owner->GetPlayerWord(4);
 	this->player = owner->PlayerCursor();
 	this->pending = 0;
-	g_drawFactory->createChild(0x14, 0, &this->quad);
+	g_drawFactory->CreateQuadBatch(0x14, 0, &this->quad);
 	for (int i = 0; i < 4; i++) {
 		this->vertices[i].colour = -1;
 		this->vertices[i].specular_MAYBE = 0xFFFFFF;

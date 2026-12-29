@@ -574,7 +574,7 @@ __asm {
 // Status: matching
 // Appends one outline segment (0x30 bytes) built from `vector` to the locked vertices.
 HRESULT __stdcall COutlineDrawBuffer::AppendVector(const DWORD * vector) {
-	if (this->stateFlags_MAYBE == 0) {
+	if (this->advanceTexCoords == 0) {
 		if (this->outlineKind == 1) {
 			WriteOutlineSegmentSwapped((float *)this->locked, (const float *)vector, this->appendCount, (const float *)this->current, this->scale);
 		} else {
@@ -825,7 +825,7 @@ HRESULT __stdcall COutlineDrawBuffer::WriteVertices(const void * source, UINT ro
 	BYTE * data = NULL;
 	HRESULT res = this->buffer->LockVertices(&data, 0);
 	if (res >= 0) {
-		if (this->stateFlags_MAYBE == 0) {
+		if (this->advanceTexCoords == 0) {
 			if (this->outlineKind == 1) {
 				WriteOutlineSegmentsSwapped((float *)data, (const float *)source, rows, stride, (const float *)this->current, this->scale);
 			} else {
@@ -1061,7 +1061,7 @@ HRESULT __stdcall CQuadDrawBuffer::WriteVertices(const void * source, UINT rows,
 	BYTE * data = NULL;
 	HRESULT res = this->buffer->LockVertices(&data, 0);
 	if (res >= 0) {
-		if (this->stateFlags_MAYBE == 0) {
+		if (this->advanceTexCoords == 0) {
 			WriteOutlineEdges((float *)data, (const float *)source, rows, stride, (const float *)this->current, this->scale);
 		} else {
 			WriteOutlineEdgesAdvance((float *)data, (const float *)source, rows, stride, (const float *)this->current, this->scale);

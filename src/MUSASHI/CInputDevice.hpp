@@ -8,7 +8,7 @@ one per device it finds. */
 #define CINPUTDEVICE_HPP
 
 #include "DirectInputWrapper.hpp"
-#include "ControllerCOM_MAYBEInterface.hpp"
+#include "InputInterfaces.hpp"
 
 #pragma intrinsic(_InterlockedIncrement)
 
@@ -58,7 +58,7 @@ struct CInputDevice : IInputDevice {
 	DeviceDescription        info;        // 0x024 the instance, capabilities and data format of the device
 	DeviceState       state;       // 0x2B0
 	IDirectInputDevice8 * native;      // 0x3B0
-	std::vector<IUnknown *>              interfaceList_MAYBE;   // 0x3B4 only cleared, by the destructor
+	std::vector<IUnknown *>              unused_0x3B4;          // 0x3B4 only cleared, by the destructor
 	DWORD                 cooperativeFlags;   // 0x3C4 the flags of the cooperative level
 	std::vector<IUnknown *>              effects;   // 0x3C8 the effects added with AddEffect
 	std::vector<DeviceObjectView *>       objects;   // 0x3D8 the objects of the device
@@ -72,7 +72,7 @@ struct CInputDevice : IInputDevice {
 	HRESULT __stdcall CreateConstantForce(DWORD duration, DWORD directionX, DWORD force, IUnknown * * out);   // 0x001620F0
 	HRESULT __stdcall CreateSpringEffect(DWORD duration, DWORD axisOffset, DWORD offset, DWORD coefficient, IUnknown * * out);   // 0x001621C0
 	HRESULT __stdcall CreatePeriodicEffect(const IID * guid, DWORD duration, DWORD angle, DWORD magnitude, DWORD offset, DWORD phase, DWORD period, IUnknown * * out); // 0x001622A0
-	HRESULT __stdcall CreateSawtoothEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset, BOOL downward_MAYBE, DWORD period, IUnknown * * out); // 0x00162390
+	HRESULT __stdcall CreateSawtoothEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset, BOOL downward, DWORD period, IUnknown * * out);       // 0x00162390
 	HRESULT __stdcall CreateTriangleEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset, DWORD phase, DWORD period, IUnknown * * out); // 0x00162420
 	HRESULT __stdcall GetKeyValue(int object, DWORD * value, DWORD * range);                        // 0x001625A0
 	HRESULT __stdcall GetMouseValue(int object, DWORD * value, DWORD * range);                        // 0x001625F0

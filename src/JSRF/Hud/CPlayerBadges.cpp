@@ -131,7 +131,7 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		}
 		break;
 	}
-	g_drawFactory->createChild(8, 0, &this->quad);
+	g_drawFactory->CreateQuadBatch(8, 0, &this->quad);
 	this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, 0, 0));
 	this->phase = 0;
 }

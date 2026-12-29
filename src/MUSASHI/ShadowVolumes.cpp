@@ -290,7 +290,7 @@ __asm {
 // light vector. The object itself is not used.
 void __stdcall CShadowList::DrawShadowVolume(MeshEntry * entry, float scale) {
 	CVertexBuffer * buffer = entry->buffer;
-	float * light = (float *)g_drawGraphics->getManyThings(7, 0);
+	float * light = (float *)g_drawGraphics->GetProperty(7, 0);
 	SetLightVector(light, GetCurrentMatrixPointer(), scale);
 	{
 		BYTE * data = NULL;

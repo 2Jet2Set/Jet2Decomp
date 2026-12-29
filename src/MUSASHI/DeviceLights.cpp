@@ -553,8 +553,8 @@ HRESULT __stdcall CMGameGL::CreatePixelShader(DWORD * data, int mode, CPixelShad
 	return 0x80004001;
 }
 
-extern float g_someMin;
-extern float g_someMax;
+extern float g_viewNearZ;
+extern float g_viewFarZ;
 // Address: 0x0022E6B8
 D3DMATRIX g_projectionBuffer = {
 	1.0f, 0.0f, 0.0f, 0.0f,
@@ -584,7 +584,7 @@ BOOL g_reverseCull = 0;
 // Address: 0x00264D68
 char g_buf[256] = { 0 };
 // Address: 0x00264E68
-D3DGAMMARAMP * g_gammaRamp = 0;
+D3DGAMMARAMP * g_savedGammaRamp = 0;
 // Address: 0x00264E6C
 LightSlot * * g_pointLightList = 0;
 // Address: 0x00264E70
@@ -594,8 +594,8 @@ UINT g_lightTableCount = 0;
 // Address: 0x00264E78
 float g_viewVolume[4][2] = { 0 };
 
-// The world matrix pointer of the view volume: a static of this object (setSomeGlobals stores it
-// after g_someMin, which the compiler only does when it knows nothing else can alias it).
+// The world matrix pointer of the view volume: a static of this object (UpdateViewVolume stores it
+// after g_viewNearZ, which the compiler only does when it knows nothing else can alias it).
 // Address: 0x00264E98
 static float * * g_worldMatrixPtr = {0};
 
@@ -606,11 +606,11 @@ __declspec(align(32)) D3DVECTOR4 g_viewPoint = { 0 };
 // Address: 0x00264ED0
 D3DVIEWPORT8 g_viewport = { 0 };
 // Address: 0x00264EE8
-float g_someHomogeneousScalingFactorX = 0;
+float g_viewportScaleX = 0;
 // Address: 0x00264EEC
 float g_viewportCentreX = 0;
 // Address: 0x00264EF0
-float g_someHomogeneousScalingFactorY = 0;
+float g_viewportScaleY = 0;
 // Address: 0x00264EF4
 float g_viewportCentreY = 0;
 // Address: 0x00264EF8
@@ -620,11 +620,11 @@ BYTE g_volumeFormatSupported[22] = { 0 };
 // Address: 0x00264F50
 BYTE g_textureFormatSupported[22] = { 0 };
 // Address: 0x00264F68
-D3DTexture * * g_someTextureArray = 0;
+D3DTexture * * g_textures = 0;
 // Address: 0x00264F6C
-D3DSurface * * g_someStencilArray = 0;
+D3DSurface * * g_depthSurfaces = 0;
 // Address: 0x00264F70
-UINT g_lenOfSomeTextureArray = 0;
+UINT g_textureCount = 0;
 // Address: 0x00264F78
 TiledSurface g_tiles[8] = { 0 };
 
@@ -633,7 +633,7 @@ TiledSurface g_tiles[8] = { 0 };
 // Sets up the view volume for the visibility tests (ClassifySphere, IsPointInView): for each side the
 // secant of its half angle and its slope, from the field of view (fieldOfView), the tangent and the
 // viewport; and the clip distances.
-void CMGameGL::setSomeGlobals() {
+void CMGameGL::UpdateViewVolume() {
 	int half = this->fieldOfView >> 1;
 	g_viewVolume[1][0] = 1.0f / Cos(half);
 	g_viewVolume[1][1] = -this->halfFovTangent;
@@ -646,8 +646,8 @@ void CMGameGL::setSomeGlobals() {
 	g_viewVolume[3][0] = 1.0f / Cos(angle);
 	g_viewVolume[3][1] = -g_viewVolume[0][1];
 	g_worldMatrixPtr = this->m_lplpMMatrixCurrentMatrix;
-	g_someMin = this->nearZ;
-	g_someMax = this->farZ;
+	g_viewNearZ = this->nearZ;
+	g_viewFarZ = this->farZ;
 }
 
 // Address: 0x00153B70
@@ -715,7 +715,7 @@ inside:
 	subss xmm0, dword ptr [ecx + 0xc]
 	mov ecx, 2
 	mov eax, 1
-	comiss xmm0, g_someMin
+	comiss xmm0, g_viewNearZ
 	cmovb eax, ecx
 	ret
 }
@@ -732,9 +732,9 @@ __asm {
 	movss xmm1, xmm0
 	addss xmm0, dword ptr [ecx + 0xc]
 	subss xmm1, dword ptr [ecx + 0xc]
-	comiss xmm0, g_someMin
+	comiss xmm0, g_viewNearZ
 	jbe outside
-	comiss xmm1, g_someMax
+	comiss xmm1, g_viewFarZ
 	jae outside
 	call ClassifySphere
 	ret 8
@@ -760,9 +760,9 @@ __asm {
 	movss xmm1, xmm0
 	addss xmm0, dword ptr [edx + 0xc]
 	subss xmm1, dword ptr [edx + 0xc]
-	comiss xmm0, g_someMin
+	comiss xmm0, g_viewNearZ
 	jbe outside
-	comiss xmm1, g_someMax
+	comiss xmm1, g_viewFarZ
 	jae outside
 	call ClassifySphere
 	ret 8
@@ -836,9 +836,9 @@ __declspec(naked) UINT __stdcall CMGameGL::PointVisibility(D3DVECTOR4 * point) {
 __asm {
 	mov ecx, dword ptr [esp + 8]
 	movss xmm0, dword ptr [ecx + 8]
-	comiss xmm0, g_someMin
+	comiss xmm0, g_viewNearZ
 	jbe outside
-	comiss xmm0, g_someMax
+	comiss xmm0, g_viewFarZ
 	jae outside
 	call IsPointInView
 	ret 8
@@ -859,9 +859,9 @@ __asm {
 	mov edx, dword ptr [esp + 8]
 	call TransformVertex
 	movss xmm0, dword ptr [ecx + 8]
-	comiss xmm0, g_someMin
+	comiss xmm0, g_viewNearZ
 	jbe outside
-	comiss xmm0, g_someMax
+	comiss xmm0, g_viewFarZ
 	jae outside
 	call IsPointInView
 	ret 8
@@ -889,7 +889,7 @@ HRESULT __stdcall CMGameGL::setViewport(D3DRECT * region) {
 		g_viewport.Width = this->viewportCorners.right - this->viewportCorners.left;
 		g_viewport.Height = this->viewportCorners.bottom - this->viewportCorners.top;
 	}
-	g_currentShader_MAYBE = 0;
+	g_currentShader = 0;
 	D3DDevice_SetViewport(&g_viewport);
 	return this->SetProjection(this->fieldOfView, this->nearZ, this->farZ);
 }
@@ -922,11 +922,11 @@ HRESULT __stdcall CMGameGL::SetProjection(int angle, float nearZ, float farZ) {
 	this->depthScale = farZ / (farZ - nearZ);
 	this->inverseFarZ = 1.0f / farZ;
 	this->focalLength = (float)(g_viewport.Width >> 1) / tangent;
-	g_someHomogeneousScalingFactorX = this->focalLength;
+	g_viewportScaleX = this->focalLength;
 	g_viewportCentreX = (float)(int)((g_viewport.Width >> 1) + g_viewport.X);
-	g_someHomogeneousScalingFactorY = -(this->pixelAspect * this->focalLength);
+	g_viewportScaleY = -(this->pixelAspect * this->focalLength);
 	g_viewportCentreY = (float)(int)((g_viewport.Height >> 1) + g_viewport.Y);
-	this->setSomeGlobals();
+	this->UpdateViewVolume();
 	return this->UpdateProjection();
 }
 
@@ -970,7 +970,7 @@ __declspec(naked) void __stdcall CMGameGL::projectHomogeneous(float * out, D3DVE
 __asm {
 	mov eax, dword ptr [esp + 0xc]
 	mov ecx, dword ptr [esp + 8]
-	mov edx, offset g_someHomogeneousScalingFactorX
+	mov edx, offset g_viewportScaleX
 	rcpss xmm2, dword ptr [eax + 8]
 	movss xmm0, dword ptr [eax]
 	movss xmm1, dword ptr [eax + 4]
@@ -995,7 +995,7 @@ __asm {
 	movss xmm7, dword ptr [esp + 0x10]
 	mov eax, dword ptr [esp + 0xc]
 	mov ecx, dword ptr [esp + 8]
-	mov edx, offset g_someHomogeneousScalingFactorX
+	mov edx, offset g_viewportScaleX
 	movss xmm0, dword ptr [eax]
 	movss xmm1, dword ptr [eax + 4]
 	subss xmm0, dword ptr [edx + 4]

@@ -122,7 +122,7 @@ void CShadowVolumes::Draw(unsigned phase) {
 // Address: 0x000E5380
 // Status: matching
 CShadowVolumes::CShadowVolumes() {
-	g_drawFactory->createChild(1, 0, &this->buffer);
+	g_drawFactory->CreateQuadBatch(1, 0, &this->buffer);
 }
 
 // Address: 0x000E53D0

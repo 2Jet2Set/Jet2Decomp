@@ -42,7 +42,7 @@ extern const IID IID_IMemoryBuffer;     // the interface id of the second interf
 struct StreamParams {
 	DWORD size;            // 0x00 0x28
 	DWORD flags;           // 0x04 1 readStart, 2 limit, 4 loopCount, 8 loopStart, 0x10 loopEnd, 0x20 silence, 0x40 loopIndex, 0x80 blockAlign
-	DWORD readStart_MAYBE;   // 0x08 stream +0x50
+	DWORD windowStart;       // 0x08 stream +0x50
 	DWORD limit;           // 0x0C stream +0x58 (the end of the readable data; zero means the length)
 	DWORD loopCount;       // 0x10 stream +0x38 (-1 loops forever)
 	DWORD loopStart;       // 0x14 stream +0x40
@@ -141,7 +141,7 @@ struct CMemoryStream : public CMemoryStreamBase {
 	DWORD         loopIndex;        // 0x3C
 	ULONGLONG     loopStart;        // 0x40
 	ULONGLONG     loopEnd;          // 0x48 zero means the length
-	ULONGLONG     readStart_MAYBE;  // 0x50
+	ULONGLONG     windowStart;      // 0x50
 	ULONGLONG     limit;            // 0x58 the end of the readable data, zero means the length
 	BYTE          silence;          // 0x60 the byte that fills silence
 	DWORD         blockAlign;       // 0x64

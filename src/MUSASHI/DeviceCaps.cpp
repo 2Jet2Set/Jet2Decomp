@@ -28,7 +28,7 @@ HRESULT __stdcall PackDisplayMode(D3DDISPLAYMODE * mode, UINT index, void * cont
 
 // Address: 0x00155540
 // Status: matching
-void __stdcall CMGameGL::releaseSomething(void * allocation) {
+void __stdcall CMGameGL::FreeCapabilities(void * allocation) {
 	if (allocation != NULL && allocation != (void *)-1) GlobalFree(allocation);
 }
 
@@ -171,7 +171,7 @@ HRESULT __cdecl EnumerateDisplayModes(void * adapter, AdapterModeCallback callba
 // a separate `return -1` after it. Merged returns (an early `if (...) return -1`, or a shared
 // final `return -1`) make VC7 push edi before the first branch instead of inside the block.
 // Reads the capabilities of the Direct3D device before the device exists: a block that
-// QueryCaps interprets (the caller frees it with releaseSomething), or -1 when the
+// QueryCaps interprets (the caller frees it with FreeCapabilities), or -1 when the
 // library is already in use.
 MGLCaps * __stdcall CMGameGL::getCapabilities(DWORD unused) {
 	if (g_direct3D == 0) {
@@ -212,10 +212,10 @@ HRESULT __stdcall CBufferBase::SetStreamSource(UINT stream) {
 // Selects the vertex shader (or fixed function format) of the buffer, unless the shader calls
 // have cleared it.
 HRESULT __stdcall CBufferBase::SelectVertexShader() {
-	if (g_selectedShader_MAYBE == 0) {
-		if (g_currentShader_MAYBE != this->vertexFormat) {
+	if (g_selectedShader == 0) {
+		if (g_currentShader != this->vertexFormat) {
 			D3DDevice_SetVertexShader(this->vertexFormat);
-			g_currentShader_MAYBE = this->vertexFormat;
+			g_currentShader = this->vertexFormat;
 		}
 		return 0;
 	}

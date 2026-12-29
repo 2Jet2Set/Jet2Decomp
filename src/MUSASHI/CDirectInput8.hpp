@@ -54,7 +54,7 @@ struct CDirectInput8 : public IDirectInput8Base {
 	ULONG refCnt;                     // 0x08
 	DWORD version;                    // 0x0C the DirectInput version it was initialized with (0 before)
 	DWORD instance;                      // 0x10 the first argument of the initialization
-	DWORD flags_MAYBE;                   // 0x14 zeroed by the constructor, nothing else uses it
+	DWORD unused_0x14;                   // 0x14 zeroed by the constructor
 	CGamepad * gamepads[4];      // 0x18 one per gamepad port
 };
 

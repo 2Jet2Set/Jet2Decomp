@@ -157,7 +157,7 @@ g_boostBlendVertices or g_fadeOverlayVertices can carry it.
 The placement `new` templates (the Controller and CSoundBuffer records, and the global one in DirectInputWrapper.hpp)
 make `_Construct`'s users wait a pass. CRouteWalkerBase_MAYBE, an empty class, sends the constructor 0xCC620 one pass
 late. CSoundBuffer has one more for `size()`: `size()` at 0x16BA70 lies behind 0x16B9F0 like the template tail of an object that ends there, and only `_Insert_n` at 0x16EB90 calls it, but the image
-holds nothing of an object there. MUSASHI's graphics classes have a `Delete_MAYBE` member that nothing calls, which
+holds nothing of an object there. MUSASHI's graphics classes have a `DeleteThis` member that nothing calls, which
 places the deleting destructor ([The front end's list](layout.md#the-front-ends-list)). Each stands for a declaration
 that leaves no code: an arrangement of `<new>` in the headers, a base or member whose constructor only the compiler
 writes, or a function the link drops.
@@ -245,7 +245,7 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
 - **Types the image doesn't show.** The sound items' classes differ in five slots, so a shared interface would need
   types the image doesn't show. MUSASHI's DirectInput views can't include the lower library's headers (the wrapper
   units define IsEqualIID behind its first user, for their order). The event resource object's word at 0x84 is an
-  integer where PlayerModel has a float vector. g_soundCOM_MAYBE is three game views of MUSASHI's sound system whose
+  integer where PlayerModel has a float vector. g_soundSystem is three game views of MUSASHI's sound system whose
   slots are DWORD forwarders.
 - **Data kept as words:** `g_playerParams` (data_00215790, integers and float bit patterns side by side, which need the
   player parameters' struct), `g_effectRecordList_MAYBE` (data_001FA1D8, whose words carry tag bits) and SkinShaders.cpp's
@@ -269,7 +269,7 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
 - **Aliases.** `src/JSRF/aliases.asm` gives second names to bodies the linker folded, which the units declare
   separately, each for a reason: the folded getters (GetFirstDWORDMember and GetSecondDWORDMember), the empty and
   one-instruction bodies that each caller's class declares as its own member (the managers' SetMember* functions,
-  CDrawFactory's empty parts, CMGameGL::ReleaseStateBlocks_MAYBE, CPathEnemy::CanStand_MAYBE, IsInRange_MAYBE, `_NoOp`),
+  CDrawFactory's empty parts, CMGameGL::ClearDefaultViewport, CPathEnemy::CanStand_MAYBE, IsInRange_MAYBE, `_NoOp`),
   the QueryInterface copies of the class factories, `_CallMemberFunction0`, the `std::string` and `logic_error` names,
   AddCarToGroup, Clear, CGridCursor::SetState, resetDiffuseVertexData (its caller pushes an
   argument the definition doesn't take), SetWindowEffectState (its third argument runs into

@@ -26,8 +26,8 @@ CMusashi::CMusashi() {
 	g_quadBatch = NULL;
 	g_lpTimesNewRoman = NULL;
 	g_inputManager = NULL;
-	g_graphicsCOMChild = NULL;
-	g_soundCOM_MAYBE = NULL;
+	g_gammaRamp = NULL;
+	g_soundSystem = NULL;
 	this->deviceCount = 0;
 	this->objectCount = 0;
 	this->connectedMask = 0;
@@ -37,9 +37,9 @@ CMusashi::CMusashi() {
 // Status: matching
 CMusashi::~CMusashi() {
 	ShutdownAdx();
-	if (g_soundCOM_MAYBE) {
-		while (g_soundCOM_MAYBE->Release()) {}
-		g_soundCOM_MAYBE = NULL;
+	if (g_soundSystem) {
+		while (g_soundSystem->Release()) {}
+		g_soundSystem = NULL;
 	}
 	if (g_drawFactory) {
 		while (g_drawFactory->Release()) {}
@@ -81,10 +81,10 @@ int CMusashi::Init(UINT * instance, UINT window) {
 		res = MGameGL_Initialize(&settings, &g_pMGameGLInterface);
 		if (res >= 0 && (ret = this->CreateControllerManager()) >= 0) {
 			res = g_pMGameGLInterface->CreateFont(-1, "D:\\Media\\Font\\TNRoman.bin", 2, &g_lpTimesNewRoman);
-			g_lpTimesNewRoman->setSomeThings(0x10, -1);
+			g_lpTimesNewRoman->SetScaleAndColour(0x10, -1);
 			if (res >= 0
 				&& (res = CreateDrawFactory(g_pMGameGLInterface, &g_drawFactory)) >= 0
-				&& (res = g_drawFactory->createChild(0x10, 0, &g_quadBatch)) >= 0) {
+				&& (res = g_drawFactory->CreateQuadBatch(0x10, 0, &g_quadBatch)) >= 0) {
 				this->CreateShaders();
 				for (UINT stage = 0; stage < 4; stage++) {
 					g_textureOps[stage] = 2;
@@ -98,10 +98,10 @@ int CMusashi::Init(UINT * instance, UINT window) {
 			}
 		}
 	}
-	res = g_pMGameGLInterface->createChild(&g_graphicsCOMChild);
+	res = g_pMGameGLInterface->CreateGammaRamp(&g_gammaRamp);
 	if (res >= 0) {
-		g_graphicsCOMChild->setFirstToSecond();
-		res = CreateSoundSystem(0, (IUnknown * *)&g_soundCOM_MAYBE, NULL);
+		g_gammaRamp->ResetRamp();
+		res = CreateSoundSystem(0, (IUnknown * *)&g_soundSystem, NULL);
 		if (res >= 0 && (res = StartADX()) >= 0
 			&& (res = g_pMGameGLInterface->CreateBuffers(2, 1, 0, 0, &this->buffer)) >= 0
 			&& (ret = this->buffer->LockVertices((BYTE * *)&data, 0)) >= 0) {

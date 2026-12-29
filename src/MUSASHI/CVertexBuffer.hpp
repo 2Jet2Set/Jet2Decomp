@@ -32,7 +32,7 @@ struct CBufferBase : VertexFormat {
 		indexCount(0), triangleCount(0), refCount(0) {}
 	~CBufferBase() {}
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 	void CallDestructor();                                                       // 0x0014D4B0
 	void ReleaseBuffers();                                                       // 0x0014D5F0
 
@@ -74,7 +74,7 @@ struct CVertexBuffer : CBufferBase {
 	}
 	~CVertexBuffer() {}
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);   // 0x0014D410
 	virtual ULONG   __stdcall Release();                                        // 0x0014D770

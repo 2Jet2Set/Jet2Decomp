@@ -24,7 +24,7 @@ CNumberCounter::CNumberCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
 	this->shown = this->value = owner->GetPlayerWord(11) + 1;
 	WriteDigits(this->value, 3, this->digits, 0);
-	if (g_drawFactory->createChild(4, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(4, 0, &this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;

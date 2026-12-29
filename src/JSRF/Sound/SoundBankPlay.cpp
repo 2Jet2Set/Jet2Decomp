@@ -37,10 +37,10 @@ BOOL SetSoundPosition3D(int handle, D3DVECTOR * position) {
 CTrtSoundXbox::CTrtSoundXbox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
 	memset(&this->reserved_MAYBE, 0, sizeof(CTrtSoundXbox) - sizeof(CActBase));
-	g_soundCOM_MAYBE->GetCaps(&this->caps);
+	g_soundSystem->GetCaps(&this->caps);
 	this->effectsLocReverb = 0;
 	this->effectsLocCrosstalk = 1;
-	LoadEffectsImage((DWORD *)g_soundCOM_MAYBE, "D:\\Media\\Sounds\\dsstdfx.bin", &this->effectsLocReverb);
+	LoadEffectsImage((DWORD *)g_soundSystem, "D:\\Media\\Sounds\\dsstdfx.bin", &this->effectsLocReverb);
 	this->enabled_MAYBE = 1;
 	this->echo_MAYBE = -1;
 }
@@ -91,7 +91,7 @@ CTrtSoundXbox::~CTrtSoundXbox() {
 		if (this->voices[i] != NULL) {
 			this->voices[i]->Release();
 			this->voices[i] = NULL;
-			g_soundCOM_MAYBE->RemoveManager(i);
+			g_soundSystem->RemoveManager(i);
 		}
 	}
 	for (UINT i = 0; i < this->wavInfoArrCount; i++) {
@@ -123,7 +123,7 @@ void CTrtSoundXbox::DescribeBank(int bank) {
 	descs[0].size = sizeof(SoundCreationEntry);
 	descs[0].flags = 0x2003;
 	descs[0].bufferFlags = 0x111;
-	descs[0].headFormat_MAYBE = (DWORD)&g_pcmStereo22050_16;
+	descs[0].moduleOrFormat = (DWORD)&g_pcmStereo22050_16;
 	this->echo_MAYBE = -1;
 	if (wav->count > 0) {
 		for (UINT j = 0; j < wav->count; j++) {
@@ -139,15 +139,15 @@ void CTrtSoundXbox::DescribeBank(int bank) {
 			}
 			desc->group = 0;
 			desc->index = j + 1;
-			desc->soundFormat_MAYBE = (DWORD)wav->formats[j];
-			desc->dataSize_MAYBE = wav->dataSizes[j];
-			desc->playFlags_MAYBE = 1;
+			desc->nameOrData = (DWORD)wav->formats[j];
+			desc->sizeOrLanguage = wav->dataSizes[j];
+			desc->startFlags = 1;
 			if (wav->id >= 100) {
 				if ((UINT)wav->loopEnds[j] > 0) {
-					desc->playFlags_MAYBE = 3;
+					desc->startFlags = 3;
 				}
 			} else if (wav->playModes_MAYBE[j] == 0) {
-				desc->playFlags_MAYBE = 3;
+				desc->startFlags = 3;
 			}
 		}
 	}
@@ -168,13 +168,13 @@ void CTrtSoundXbox::DescribeBank(int bank) {
 				desc->group = 0;
 				desc->index = wav->count * copy + 1 + j;
 				desc->source = j + 1;
-				desc->playFlags_MAYBE = 1;
+				desc->startFlags = 1;
 				if (wav->id >= 100) {
 					if ((UINT)wav->loopEnds[j] > 0) {
-						desc->playFlags_MAYBE = 3;
+						desc->startFlags = 3;
 					}
 				} else if (wav->playModes_MAYBE[j] == 0) {
-					desc->playFlags_MAYBE = 3;
+					desc->startFlags = 3;
 				}
 			}
 		}
@@ -184,7 +184,7 @@ void CTrtSoundXbox::DescribeBank(int bank) {
 		UINT count;
 		SoundCreationEntry * descs;
 	} list = { 0xC, total + 1, descs };
-	g_soundCOM_MAYBE->CreateManager(wav->id, &list, (CSoundManager * *)&this->voices[wav->id]);
+	g_soundSystem->CreateManager(wav->id, &list, (CSoundManager * *)&this->voices[wav->id]);
 	SoundParameters settings;
 	memset(&settings, 0, sizeof(settings));
 	{
@@ -202,7 +202,7 @@ void CTrtSoundXbox::DescribeBank(int bank) {
 		settings.blockMask = 0x40000FFF;
 		settings.block = (DWORD *)&reverb;
 		settings.block3D = &listener;
-		g_soundCOM_MAYBE->ApplySoundParams(wav->id, 0, &settings);
+		g_soundSystem->ApplySoundParams(wav->id, 0, &settings);
 	}
 	if ((wav->flags & 1) == 0) {
 		for (copy = 0; copy < wav->copies; copy++) {
@@ -215,7 +215,7 @@ void CTrtSoundXbox::DescribeBank(int bank) {
 					buffer.maxDistance = wav->entries[j].range;
 					settings.flags = 0x300;
 					settings.block3D = &buffer;
-					g_soundCOM_MAYBE->ApplySoundParams(wav->id, wav->count * copy + 1 + j, &settings);
+					g_soundSystem->ApplySoundParams(wav->id, wav->count * copy + 1 + j, &settings);
 				}
 			}
 		}
@@ -239,7 +239,7 @@ UINT CTrtSoundXbox::StartSoundCopy(UINT id, UINT index, int copy, D3DVECTOR * po
 	} else {
 		volume = (int)(attenuation * attenuation * -2500.0f);
 	}
-	g_soundCOM_MAYBE->SetSoundVolumeRange(id, sound, -10000, volume);
+	g_soundSystem->SetSoundVolumeRange(id, sound, -10000, volume);
 	if (id < 100) {
 		if ((g_bankRecordTables[id][index].flags & 0x10000) == 0) {
 			this->StartPosition3D(id << 16 | index, position);
@@ -248,11 +248,11 @@ UINT CTrtSoundXbox::StartSoundCopy(UINT id, UINT index, int copy, D3DVECTOR * po
 		this->StartPosition3D(id << 16 | index, position);
 	}
 	DWORD status;
-	g_soundCOM_MAYBE->GetSoundState(id, sound, &status);
+	g_soundSystem->GetSoundState(id, sound, &status);
 	if (status & 0x80000001) {
-		g_soundCOM_MAYBE->StopSoundItem(id, sound, 0);
+		g_soundSystem->StopSoundItem(id, sound, 0);
 	}
-	if (g_soundCOM_MAYBE->StartSound(id, sound, 0x20) >= 0) {
+	if (g_soundSystem->StartSound(id, sound, 0x20) >= 0) {
 		return id << 16 | index;
 	}
 	return -1;
@@ -301,7 +301,7 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID_MAYBE, D3DVECTOR * position
 				players = 4;
 			}
 			for (int k = 0; k < players; k++) {
-				g_soundCOM_MAYBE->GetSoundState(10, g_bank10AltSoundIds[soundID_MAYBE - 3][k] + 1, &status);
+				g_soundSystem->GetSoundState(10, g_bank10AltSoundIds[soundID_MAYBE - 3][k] + 1, &status);
 				if ((status & 0x80000001) == 0) {
 					soundID_MAYBE = g_bank10AltSoundIds[soundID_MAYBE - 3][k];
 					break;
@@ -311,7 +311,7 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID_MAYBE, D3DVECTOR * position
 		wav = this->wavInfoArrs[i];
 		int copy = 0;
 		for (int j = 0; j < (int)wav->copies; j++) {
-			g_soundCOM_MAYBE->GetSoundState(bank, wav->count * j + 1 + soundID_MAYBE, &status);
+			g_soundSystem->GetSoundState(bank, wav->count * j + 1 + soundID_MAYBE, &status);
 			if ((status & 0x80000001) == 0) {
 				copy = j;
 				break;

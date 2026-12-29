@@ -7,7 +7,7 @@ the global functions that find the manager and call it.
 The manager keeps up to 256 bank records (WavInfo, by file id) and 400 voice objects.
 The record's tables hold, per sound of the file, the sizes and the format taken from the
 file, the volume with its target and step for fades, and the loop points. The sound device
-(g_soundCOM_MAYBE) is called by slot number throughout.
+(g_soundSystem) is called by slot number throughout.
 */
 
 #include "TrtSoundXbox.hpp"
@@ -168,7 +168,7 @@ BOOL CTrtSoundXbox::IsBankSoundPlaying(UINT id, UINT index) {
 		return FALSE;
 	}
 	DWORD status;
-	g_soundCOM_MAYBE->GetSoundState(id, index + 1, &status);
+	g_soundSystem->GetSoundState(id, index + 1, &status);
 	return (status & 0x80000001) != 0;
 }
 
@@ -184,7 +184,7 @@ BOOL CTrtSoundXbox::StopBankSound(UINT id, UINT index) {
 	if (wav->copies * wav->count <= index) {
 		return FALSE;
 	}
-	return g_soundCOM_MAYBE->StopSoundItem(id, index + 1, 0) >= 0;
+	return g_soundSystem->StopSoundItem(id, index + 1, 0) >= 0;
 }
 
 // Address: 0x00117FC0
@@ -286,7 +286,7 @@ void CTrtSoundXbox::SwitchReverb() {
 		this->echo_MAYBE = isSewers;
 	}
 	for (UINT i = 0; i < this->wavInfoArrCount; i++) {
-		g_soundCOM_MAYBE->ApplySoundParams(this->wavInfoArrs[i]->id, 0, &settings);
+		g_soundSystem->ApplySoundParams(this->wavInfoArrs[i]->id, 0, &settings);
 	}
 }
 
@@ -308,7 +308,7 @@ UINT CTrtSoundXbox::FindFreeCopy(UINT id, UINT index) {
 	int copy = 0;
 	for (int j = 0; j < (int)wav->copies; j++) {
 		DWORD status;
-		g_soundCOM_MAYBE->GetSoundState(id, wav->count * j + 1 + index, &status);
+		g_soundSystem->GetSoundState(id, wav->count * j + 1 + index, &status);
 		if ((status & 0x80000001) == 0) {
 			copy = j;
 			break;
@@ -342,7 +342,7 @@ void CTrtSoundXbox::FadeVolumes() {
 							case 2: {
 								int handle = wav->id << 16 | j;
 								if (handle >= 0) {
-									g_soundCOM_MAYBE->PauseSound(handle >> 16 & 0xFFFF, handle & 0xFFFF, 1);
+									g_soundSystem->PauseSound(handle >> 16 & 0xFFFF, handle & 0xFFFF, 1);
 								}
 								break;
 							}
@@ -361,7 +361,7 @@ void CTrtSoundXbox::FadeVolumes() {
 							case 2: {
 								int handle = wav->id << 16 | j;
 								if (handle >= 0) {
-									g_soundCOM_MAYBE->PauseSound(handle >> 16 & 0xFFFF, handle & 0xFFFF, 1);
+									g_soundSystem->PauseSound(handle >> 16 & 0xFFFF, handle & 0xFFFF, 1);
 								}
 								break;
 							}
@@ -375,7 +375,7 @@ void CTrtSoundXbox::FadeVolumes() {
 					} else {
 						volume = (int)(attenuation * -2500.0f);
 					}
-					g_soundCOM_MAYBE->SetSoundVolumeRange(wav->id, j + 1, volume, volume);
+					g_soundSystem->SetSoundVolumeRange(wav->id, j + 1, volume, volume);
 				}
 			}
 		}
@@ -387,7 +387,7 @@ void CTrtSoundXbox::FadeVolumes() {
 // Updates the sound device and fades the volumes, once per frame.
 void CTrtSoundXbox::UpdateDevice() {
 	this->menuOpen = 0;
-	g_soundCOM_MAYBE->UpdateManagers();
+	g_soundSystem->UpdateManagers();
 	if (this->wavInfoArrCount != 0) {
 		float music;
 		float sfx;
@@ -485,7 +485,7 @@ BOOL PauseAllSounds(int paused) {
 	for (UINT i = 0; i < sndMgr->wavInfoArrCount; i++) {
 		for (UINT j = 0; j < sndMgr->wavInfoArrs[i]->count; j++) {
 			int id = (*(WavInfo * volatile *)&sndMgr->wavInfoArrs[i])->id;
-			g_soundCOM_MAYBE->PauseSound(id, j, paused);
+			g_soundSystem->PauseSound(id, j, paused);
 		}
 	}
 	return TRUE;
@@ -546,7 +546,7 @@ BOOL CTrtSoundXbox::ReleaseWavInfo(UINT id, int copy) {
 		}
 		this->voices[id]->Release();
 		this->voices[id] = NULL;
-		g_soundCOM_MAYBE->RemoveManager(id);
+		g_soundSystem->RemoveManager(id);
 		WavInfo * wav = this->wavInfoArrs[i];
 		WavInfo ** slot = &this->wavInfoArrs[i];
 		if (wav != NULL) {

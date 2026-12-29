@@ -3,9 +3,9 @@ Declarations for MGameGL.cpp: MUSASHI's graphics object CMGameGL, a COM style in
 over the Direct3D 8 device (QueryInterface/AddRef/Release first, then about 120 slots), and
 the helper objects of the same translation unit: the vertex/index buffer classes (vtables
 0x001E10E8, 0x001E1150, 0x001E11B8), the vertex shader (0x001E1220), the bitmap font
-CMGameGLFont (0x001E1248) and the gamma ramp object GraphicsCOMChild (0x001E1270). The surface
+CMGameGLFont (0x001E1248) and the gamma ramp object CGammaRamp (0x001E1270). The surface
 objects (0x001E1290-0x001E12D8) are defined in MGameGL.cpp ahead of their methods, where the
-compiler builds their in-class constructors and so puts their vtables out behind GraphicsCOMChild's.
+compiler builds their in-class constructors and so puts their vtables out behind CGammaRamp's.
 
 The methods are __stdcall members: the object is the first stack argument, as in COM. Every
 class declares its methods virtual in slot order, so the compiler emits its vtable. The slots of CMGameGL and of the buffer classes that live in
@@ -96,7 +96,7 @@ struct SwizzleCursor {
 struct SceneLighting {
 	D3DLIGHT8     light;            // 0x00
 	D3DVECTOR4    direction;        // 0x68 the directions of the two lights (each a shader constant)
-	D3DVECTOR4    halfVector_MAYBE; // 0x78
+	D3DVECTOR4    halfVector;       // 0x78
 	D3DCOLORVALUE diffuse;          // 0x88
 	D3DVECTOR4    ambient;          // 0x98
 };
@@ -104,9 +104,9 @@ struct SceneLighting {
 // [.bss] device state of the graphics object (0x0014CDB0 clears it)
 extern BYTE           g_textureFormatSupported[22];       // which texture formats the device supports (16 used)
 extern int            g_swizzleFormatPairs[7][2];     // [.data] format conversion pairs
-extern D3DTexture * * g_someTextureArray;     // 0x00264F68
-extern D3DSurface * * g_someStencilArray;     // 0x00264F6C
-extern UINT           g_lenOfSomeTextureArray; // 0x00264F70
+extern D3DTexture * * g_textures;             // 0x00264F68
+extern D3DSurface * * g_depthSurfaces;        // 0x00264F6C
+extern UINT           g_textureCount;          // 0x00264F70
 extern TiledSurface   g_tiles[8];        // 0x00264F78
 extern MaterialSlot * g_materialSlots;           // the material slots; g_material points into them
 extern UINT           g_materialSlotCount;           // their number
@@ -114,24 +114,24 @@ extern D3DCAPS8       g_caps;
 extern DWORD          g_device;
 extern IDirect3D8 *      g_direct3D;
 extern D3DCOLOR       g_clearColour;          // 0x00264C14
-extern DWORD          g_selectedShader_MAYBE;           // the vertex shader handle set last (cleared by the shader calls)
-extern DWORD          g_currentShader_MAYBE;           // its copy
+extern DWORD          g_selectedShader;                 // the vertex shader handle set last (cleared by the shader calls)
+extern DWORD          g_currentShader;                 // the handle the device has
 extern SceneLighting  g_sceneLighting;             // 0x00264CA0
 extern D3DMATERIAL8 * g_material;             // 0x00264D48
 extern D3DVECTOR4     g_diffuseVertexData;    // 0x00264D54
 extern BOOL           g_reverseCull;          // 0x00264D64
 extern char           g_buf[256];             // 0x00264D68, the text of the font
-extern D3DGAMMARAMP * g_gammaRamp;            // 0x00264E68
+extern D3DGAMMARAMP * g_savedGammaRamp;       // 0x00264E68
 extern D3DVIEWPORT8   g_viewport;             // 0x00264ED0
-extern float          g_someHomogeneousScalingFactorX;   // 0x00264EE8
+extern float          g_viewportScaleX;                  // 0x00264EE8
 extern float          g_viewportCentreX;                 // 0x00264EEC
-extern float          g_someHomogeneousScalingFactorY;   // 0x00264EF0
+extern float          g_viewportScaleY;                  // 0x00264EF0
 extern float          g_viewportCentreY;                 // 0x00264EF4
 extern D3DMATRIX      g_projectionMatrix;                // 0x00264EF8
-extern float          g_someMin;              // 0x0022E6AC, [.data] of this object
-extern float          g_someMax;              // 0x0022E6B0
+extern float          g_viewNearZ;            // 0x0022E6AC, [.data] of this object
+extern float          g_viewFarZ;             // 0x0022E6B0
 extern D3DMATRIX      g_projectionBuffer;           // the projection matrix before it is copied out
-// The view volume of setSomeGlobals: four (secant, slope) pairs at 0x00264E78 (one per side of the
+// The view volume of UpdateViewVolume: four (secant, slope) pairs at 0x00264E78 (one per side of the
 // view, read by ClassifySphere and IsPointInView); the current world matrix pointer after them
 // (g_worldMatrixPtr) is a static of DeviceLights.cpp
 extern float          g_viewVolume[4][2];
@@ -146,7 +146,7 @@ struct TextureDesc;
 
 #include "SGraphicsPerformanceCounters.hpp"
 
-struct GraphicsCOMChild;
+struct CGammaRamp;
 struct CVertexShader;
 struct CSurface;
 struct CDeviceLights;
@@ -188,7 +188,7 @@ struct CWrappedBuffer : CBufferBase {
 	}
 	~CWrappedBuffer() {}
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);   // 0x0014D450
 	virtual ULONG   __stdcall Release();                                        // 0x0014D7A0
@@ -203,9 +203,9 @@ extern const IID g_iidVertexBuffer;      // the IID of CVertexBuffer
 
 #include "CMGameGLFont.hpp"
 
-#include "GraphicsCOMChild.hpp"
+#include "CGammaRamp.hpp"
 
-void __cdecl setGammaRamp();                    // 0x001521B0
+void __cdecl RestoreGammaRamp();                // 0x001521B0
 
 extern const IID g_iidBackBuffer;                 // the IIDs CSurface answers to
 extern const IID g_iidTextureSurface;
@@ -240,7 +240,7 @@ struct CDeviceLights : CColourPacker {
 	CDeviceLights() : refCount(0) {}
 	~CDeviceLights() {}
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);   // 0x00153300
 	virtual ULONG   __stdcall AddRef();                                         // 0x001532F0

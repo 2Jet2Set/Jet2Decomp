@@ -284,7 +284,7 @@ void CCharacterGrid::InitMenu() {
 	}
 	if (this->quadsCreated == 0) {
 		for (int i = 0; i < 5; i++) {
-			g_drawFactory->createChild(1, 0, &this->quads[i]);
+			g_drawFactory->CreateQuadBatch(1, 0, &this->quads[i]);
 		}
 		this->quadsCreated = 1;
 	}

@@ -34,7 +34,7 @@ SameIID (ClassFactory.hpp).
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
 // The factory's constructor, defined where the factory is made (SoundSystemFactory.cpp has why).
-inline CSoundFactory::CSoundFactory() : reserved_MAYBE(0), refCnt(1) {
+inline CSoundFactory::CSoundFactory() : reserved(0), refCnt(1) {
 }
 
 // Address: 0x00167F00

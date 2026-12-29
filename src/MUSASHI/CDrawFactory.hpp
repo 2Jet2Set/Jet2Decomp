@@ -27,13 +27,13 @@ struct CDrawFactory {
 	virtual HRESULT __stdcall CreateVectorBuffer(UINT count, DWORD flags, CVectorBuffer * * out);   // 0x00158F00
 	virtual HRESULT __stdcall CreateDrawBuffer(UINT count, DWORD flags, CDrawBuffer * * out);   // 0x00158A80
 	virtual HRESULT __stdcall CreateList(UINT count, UINT type, CMeshList * * out);   // 0x00158490
-	virtual HRESULT __stdcall createChild(UINT quads, UINT unused, CQuadBatch * * out);   // 0x00157CB0
+	virtual HRESULT __stdcall CreateQuadBatch(UINT quads, UINT unused, CQuadBatch * * out); // 0x00157CB0
 	virtual HRESULT __stdcall CreateQuad(int textureIndex, UINT size, DWORD unused, CQuad * * out);   // 0x00157710
 
 	CDrawFactory() : refCnt(0) {}
 	~CDrawFactory() {}
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 	// The destructor body: called as Shutdown(this) with the object on the stack, and not as
 	// a destructor.
 	void __stdcall Shutdown();                                                   // 0x0015A110

@@ -23,11 +23,11 @@ void CGraffitiMenu::CreateTextures() {
 	this->pictureKey_MAYBE = g_textureSlots.CreateDepthBufferKey_MAYBE(0x400);
 	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->pictureKey_MAYBE), 2, (CSurface **)&this->surfaceE);
 	this->surfaceE->Fill(0xFF000000);
-	if (g_drawFactory->createChild(1, 0, &g_extraQuad_MAYBE) < 0) {
+	if (g_drawFactory->CreateQuadBatch(1, 0, &g_extraQuad_MAYBE) < 0) {
 		g_extraQuad_MAYBE = NULL;
 		return;
 	}
-	if (g_drawFactory->createChild(1, 0, &g_textQuad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(1, 0, &g_textQuad) < 0) {
 		g_textQuad = NULL;
 	}
 }
@@ -61,7 +61,7 @@ void CGraffitiMenu::FreeTextures() {
 // Makes the five quad buffers of the row.
 void CGraffitiMenu::CreateRowQuads() {
 	for (int i = 0; i < 5; i++) {
-		if (g_drawFactory->createChild(1, 0, &g_rowQuads[i]) < 0) {
+		if (g_drawFactory->CreateQuadBatch(1, 0, &g_rowQuads[i]) < 0) {
 			g_rowQuads[i] = NULL;
 		}
 	}

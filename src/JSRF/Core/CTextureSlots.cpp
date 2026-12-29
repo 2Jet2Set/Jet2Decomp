@@ -331,7 +331,7 @@ void CTextureSlots::ReleaseTexture(UINT key) {
 				}
 				this->Free(node);
 				this->slotUsed[node->slot] = FALSE;
-				g_pMGameGLInterface->freeOneOrAllOfSomeTextureArray(node->slot);
+				g_pMGameGLInterface->FreeTextures(node->slot);
 			}
 			this->freeCount++;
 			return;

@@ -9,8 +9,8 @@ struct SGraphicsPerformanceCounters {
 	UINT trianglesPerSecond;
 	UINT frameTriangleCnt;
 	UINT drawCallCount;          // incremented by every draw call
-	UINT always0_1;
-	UINT always0_2;
+	UINT unused_0x10;
+	UINT unused_0x14;
 };
 
 #endif

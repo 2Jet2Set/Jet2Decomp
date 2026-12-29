@@ -594,7 +594,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 					ceiling[count].plane.normal.y = -1.0f;
 					ceiling[count].plane.normal.z = 0.0f;
 					ceiling[count].plane.distance = vDot(&ceiling[count].plane.point, &ceiling[count].plane.normal);
-					ceiling[count].plane.flags_MAYBE = 0;
+					ceiling[count].plane.unused_0x1C = 0;
 					ceiling[count].depth = 0.0f;
 					count++;
 					this->PushOut(&offset, ceiling, count, NULL);

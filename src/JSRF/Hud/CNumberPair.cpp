@@ -21,7 +21,7 @@ CNumberPair::CNumberPair(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->state = 0;
 	this->counter = 0;
 	this->alpha = 1.0f;
-	if (g_drawFactory->createChild(5, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(5, 0, &this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;

@@ -34,11 +34,11 @@ extern SoundBankRecord * g_highBankRecords;
 extern UINT g_bank10AltSoundIds[2][4];   // alternative sound ids for the sounds 3 and 4 of bank 10, one per player
 extern char * g_soundEffectDir;       // directory of the sound effect files
 
-// The sound device (g_soundCOM_MAYBE): a COM style interface, the vtable is the first
+// The sound device (g_soundSystem): a COM style interface, the vtable is the first
 // field. Only the slots this object calls are named.
 #include "../../MUSASHI/CSoundManager.hpp"
-extern ISoundSystem * g_soundCOM_MAYBE;
-int __stdcall LoadEffectsImage(DWORD * soundCOM_MAYBE, char * fpath, UINT * location);
+extern ISoundSystem * g_soundSystem;
+int __stdcall LoadEffectsImage(DWORD * soundSystem, char * fpath, UINT * location);
 
 // The descriptions of the sounds of a bank, made by DescribeBank
 #include "../../MUSASHI/SoundCreationEntry.hpp"

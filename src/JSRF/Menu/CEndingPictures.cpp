@@ -101,9 +101,9 @@ void CEndingPictures::Exec0Default() {
 // Status: matching
 void CEndingPictures::CreateQuads() {
 	for (UINT i = 0; i < 10; i++) {
-		g_drawFactory->createChild(1, 0, &g_endingPictureQuads[i]);
+		g_drawFactory->CreateQuadBatch(1, 0, &g_endingPictureQuads[i]);
 	}
-	g_drawFactory->createChild(1, 0, &g_endingFadeQuad);
+	g_drawFactory->CreateQuadBatch(1, 0, &g_endingFadeQuad);
 }
 
 // Address: 0x000723B0

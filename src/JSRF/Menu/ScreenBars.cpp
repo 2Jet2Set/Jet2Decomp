@@ -21,7 +21,7 @@ CScreenBars::CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->spare_MAYBE = 0;
 	this->child = NULL;
 	this->alpha = 1.0f;
-	if (g_drawFactory->createChild(2, 0, &this->child) < 0) {
+	if (g_drawFactory->CreateQuadBatch(2, 0, &this->child) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->child = NULL;

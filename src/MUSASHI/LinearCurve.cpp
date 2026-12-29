@@ -462,7 +462,7 @@ const IID g_iidLinearCurve = { 0x7a333cdb, 0x8a29, 0x4b21, { 0xa3, 0x7f, 0x75, 0
 int g_linearCurveCount = 0;
 
 // Address: 0x00265158
-int g_curveScratch_MAYBE[4] = {0};
+int g_unusedInts[4] = {0};
 
 // Address: 0x00265168
 int g_cubicCurveCount = 0;

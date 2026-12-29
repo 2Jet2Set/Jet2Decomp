@@ -43,7 +43,7 @@ returns the stale argument slot, a non-negative pointer; the callers only test t
 // Address: 0x0016F020
 // Status: matching
 // The constructor (takes the owner, which it keeps with a reference at +0x04). The members with
-// constructors are the list of streams (+0x4C8), the vector of media objects (+0x4D4), the
+// constructors are the list of streams (+0x4C8), the vector of copies (+0x4D4), the
 // vector of blocks (+0x4E4) and the queue (+0x4F8): the unwind states 0..3 of the frame.
 // The 3D blocks are set to their defaults field by field after being cleared, as in the
 // constructor of CStreamSound (0x001722F0), and the I3DL2 listener defaults are copied from a
@@ -52,8 +52,8 @@ CSoundBuffer::CSoundBuffer(IUnknown * owner)
  : owner(owner), refCount(1), directSound(NULL), directSoundBuffer(NULL), listener(NULL), buffer3D(NULL),
    volume(0), frequency(0), pausedState(0), format(NULL), startFlags(0), stopFlags(0), queueFlags(0),
    fadeLevel(0), minVolume(-10000), maxVolume(0), fadeStep(0xA6), loopCount(-1), loopStart(0),
-   loopEnd(0), loopsPlayed(0), startPosition(0), endPosition(0), reserved_MAYBE(0), stateFlags(0), lastPosition(0),
-   queuePosition(0), inner(NULL), bufferData(NULL), bufferBytes(0), options_MAYBE(0) {
+   loopEnd(0), loopsPlayed(0), startPosition(0), endPosition(0), unused_0x280(0), stateFlags(0), lastPosition(0),
+   queuePosition(0), inner(NULL), bufferData(NULL), bufferBytes(0), mixBinFlags(0) {
 	if (this->owner != NULL) {
 		this->owner->AddRef();
 	}
@@ -123,12 +123,12 @@ CSoundBuffer::CSoundBuffer(IUnknown * owner)
 // to its empty state (slot 15), then the objects it still holds are released (the buffer of flag
 // 0x2000, the source object of flag 0x8000, the DirectSound object, the copy of the format, the
 // owner at +0x04), the count of sound objects drops, and the members are destroyed in reverse:
-// the queue, the vector of blocks, the vector of media objects and the list of streams.
+// the queue, the vector of blocks, the vector of copies and the list of streams.
 CSoundBuffer::~CSoundBuffer() {
 	this->CSoundBuffer::Reset();
-	if ((this->creation.flags & 0x2000) != 0 && this->creation.bufferOrFlags_MAYBE != 0) {
-		IDirectSoundBuffer_Release((LPDIRECTSOUNDBUFFER)this->creation.bufferOrFlags_MAYBE);
-		this->creation.bufferOrFlags_MAYBE = 0;
+	if ((this->creation.flags & 0x2000) != 0 && this->creation.bufferOrFlags != 0) {
+		IDirectSoundBuffer_Release((LPDIRECTSOUNDBUFFER)this->creation.bufferOrFlags);
+		this->creation.bufferOrFlags = 0;
 	}
 	if ((this->creation.flags & 0x8000) != 0 && this->creation.object != NULL) {
 		this->creation.object->Release();
@@ -303,7 +303,7 @@ HRESULT __stdcall CSoundBuffer::FillParams(SoundParameters * params) {
 				}
 			}
 			if ((flags & 0x800) != 0) {
-				params->playbackKind_MAYBE = 3;
+				params->supportedBlockKind = 3;
 			}
 			if ((flags & 0x10000) != 0 && params->blockKind == 3) {
 				DWORD mask;
@@ -399,52 +399,52 @@ HRESULT __stdcall CSoundBuffer::FillParams(SoundParameters * params) {
 						effects->flags = this->effects.flags;
 					}
 					if ((effects->flags & 1) != 0) {
-						DWORD * data = this->effects.effectParams1_MAYBE;
+						DWORD * data = this->effects.chorusMonoParams;
 						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x20, data, 8);
-						effects->effectParams1_MAYBE[0] = data[0];
-						effects->effectParams1_MAYBE[1] = data[1];
+						effects->chorusMonoParams[0] = data[0];
+						effects->chorusMonoParams[1] = data[1];
 					}
 					if ((effects->flags & 2) != 0) {
-						DWORD * data = this->effects.effectParams2_MAYBE;
+						DWORD * data = this->effects.chorusStereoParams;
 						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x28, data, 8);
-						effects->effectParams2_MAYBE[0] = data[0];
-						effects->effectParams2_MAYBE[1] = data[1];
+						effects->chorusStereoParams[0] = data[0];
+						effects->chorusStereoParams[1] = data[1];
 					}
 					if ((effects->flags & 4) != 0) {
-						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x1C, this->effects.effectParams4_MAYBE, 0x2C);
-						memcpy(effects->effectParams4_MAYBE, this->effects.effectParams4_MAYBE, sizeof(this->effects.effectParams4_MAYBE));
+						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x1C, this->effects.distortionParams, 0x2C);
+						memcpy(effects->distortionParams, this->effects.distortionParams, sizeof(this->effects.distortionParams));
 					}
 					if ((effects->flags & 8) != 0) {
-						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x1C, &this->effects.effectParams8_MAYBE, 4);
-						effects->effectParams8_MAYBE = this->effects.effectParams8_MAYBE;
+						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x1C, &this->effects.echoMonoParams, 4);
+						effects->echoMonoParams = this->effects.echoMonoParams;
 					}
 					if ((effects->flags & 0x10) != 0) {
-						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x24, &this->effects.effectParams10_MAYBE, 4);
-						effects->effectParams10_MAYBE = this->effects.effectParams10_MAYBE;
+						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x24, &this->effects.echoStereoParams, 4);
+						effects->echoStereoParams = this->effects.echoStereoParams;
 					}
 					if ((effects->flags & 0x20) != 0) {
-						DWORD * data = this->effects.effectParams20_MAYBE;
+						DWORD * data = this->effects.flangeMonoParams;
 						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x20, data, 8);
-						effects->effectParams20_MAYBE[0] = data[0];
-						effects->effectParams20_MAYBE[1] = data[1];
+						effects->flangeMonoParams[0] = data[0];
+						effects->flangeMonoParams[1] = data[1];
 					}
 					if ((effects->flags & 0x40) != 0) {
-						DWORD * data = this->effects.effectParams40_MAYBE;
+						DWORD * data = this->effects.flangeStereoParams;
 						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x28, data, 8);
-						effects->effectParams40_MAYBE[0] = data[0];
-						effects->effectParams40_MAYBE[1] = data[1];
+						effects->flangeStereoParams[0] = data[0];
+						effects->flangeStereoParams[1] = data[1];
 					}
 					if ((effects->flags & 0x80) != 0) {
-						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x48, this->effects.effectParams80_MAYBE, 0x78);
-						memcpy(effects->effectParams80_MAYBE, this->effects.effectParams80_MAYBE, sizeof(this->effects.effectParams80_MAYBE));
+						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x48, this->effects.miniReverbParams, 0x78);
+						memcpy(effects->miniReverbParams, this->effects.miniReverbParams, sizeof(this->effects.miniReverbParams));
 					}
 					if ((effects->flags & 0x100) != 0) {
-						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0xA8, this->effects.effectParams100_MAYBE, 0x178);
-						memcpy(effects->effectParams100_MAYBE, this->effects.effectParams100_MAYBE, sizeof(this->effects.effectParams100_MAYBE));
+						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0xA8, this->effects.i3dl2ReverbParams, 0x178);
+						memcpy(effects->i3dl2ReverbParams, this->effects.i3dl2ReverbParams, sizeof(this->effects.i3dl2ReverbParams));
 					}
 					if ((effects->flags & 0x200) != 0) {
-						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x1C, &this->effects.effectVector_MAYBE, 0xC);
-						effects->effectVector_MAYBE = this->effects.effectVector_MAYBE;
+						IDirectSound_GetEffectData(this->directSound, effects->effectIndex, 0x1C, &this->effects.iirParams, 0xC);
+						effects->iirParams = this->effects.iirParams;
 					}
 					if ((effects->flags & 0x8000) != 0) {
 						memcpy(effects->lfoDesc, this->effects.lfoDesc, sizeof(this->effects.lfoDesc));
@@ -628,8 +628,8 @@ HRESULT __stdcall CSoundBuffer::SetCurrentBlock(UINT index) {
 HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 	HRESULT hr;
 	if ((this->creation.flags & 0x2000) != 0) {
-		((IDirectSoundBuffer *)this->creation.bufferOrFlags_MAYBE)->AddRef();
-		this->directSoundBuffer = (LPDIRECTSOUNDBUFFER)this->creation.bufferOrFlags_MAYBE;
+		((IDirectSoundBuffer *)this->creation.bufferOrFlags)->AddRef();
+		this->directSoundBuffer = (LPDIRECTSOUNDBUFFER)this->creation.bufferOrFlags;
 		hr = S_OK;
 	} else if ((this->creation.flags & 0x8000) != 0) {
 		WAVEFORMATEX * format;
@@ -644,9 +644,9 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 				this->bufferDesc.dwBufferBytes = 0;
 				this->bufferDesc.lpwfxFormat = format;
 				if ((this->creation.flags & 2) != 0) {
-					this->bufferDesc.dwFlags = this->creation.bufferOrFlags_MAYBE;
+					this->bufferDesc.dwFlags = this->creation.bufferOrFlags;
 				}
-				if ((this->options_MAYBE & 0x10000) != 0 && (this->bufferDesc.dwFlags & 0x10) == 0) {
+				if ((this->mixBinFlags & 0x10000) != 0 && (this->bufferDesc.dwFlags & 0x10) == 0) {
 					this->descMixBins.dwMixBinCount = 2;
 					this->descMixBins.lpMixBinVolumePairs = g_mixBinVolumePairs;
 					this->bufferDesc.lpMixBins = &this->descMixBins;
@@ -657,7 +657,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 					hr = this->directSoundBuffer->SetBufferData(this->bufferData, this->bufferBytes);
 					if (hr >= 0) {
 						if ((this->creation.flags & 0x10000) != 0) {
-							this->startPosition = this->creation.startOrSize_MAYBE;
+							this->startPosition = this->creation.startOrSize;
 						} else {
 							this->startPosition = 0;
 						}
@@ -691,9 +691,9 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 					this->bufferDesc.dwBufferBytes = sourceBytes;
 					this->bufferDesc.lpwfxFormat = format;
 					if ((this->creation.flags & 2) != 0) {
-						this->bufferDesc.dwFlags = this->creation.bufferOrFlags_MAYBE;
+						this->bufferDesc.dwFlags = this->creation.bufferOrFlags;
 					}
-					if ((this->options_MAYBE & 0x10000) != 0 && (this->bufferDesc.dwFlags & 0x10) == 0) {
+					if ((this->mixBinFlags & 0x10000) != 0 && (this->bufferDesc.dwFlags & 0x10) == 0) {
 						this->descMixBins.dwMixBinCount = 2;
 						this->descMixBins.lpMixBinVolumePairs = g_mixBinVolumePairs;
 						this->bufferDesc.lpMixBins = &this->descMixBins;
@@ -709,7 +709,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 							result = this->directSoundBuffer->Unlock(destData, destBytes, NULL, 0);
 							if (result >= 0) {
 								if ((this->creation.flags & 0x10000) != 0) {
-									this->startPosition = this->creation.startOrSize_MAYBE;
+									this->startPosition = this->creation.startOrSize;
 								} else {
 									this->startPosition = 0;
 								}
@@ -742,11 +742,11 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 		SoundBlockVector::iterator block;
 		for (block = this->blocks.begin(); block != this->blocks.end(); ++block) {
 			if ((block->flags & 0xC) != 0) {
-				hr = OpenWave(0, &block->source, &block->secondName_MAYBE, 0, 4, &block->stream, 0);
+				hr = OpenWave(0, &block->source, &block->fileName, 0, 4, &block->stream, 0);
 			} else if ((block->flags & 0x1E0) != 0) {
-				hr = OpenWave(block->source, (void *)block->sourceStart_MAYBE, (void *)block->sourceEnd_MAYBE, block->sourceFlags_MAYBE, 1, &block->stream, 0);
+				hr = OpenWave(block->source, (void *)block->typeOrSize, (void *)block->resourceName, block->language, 1, &block->stream, 0);
 			} else {
-				hr = OpenWave(0, NULL, (void *)block->source, block->sourceStart_MAYBE, 2, &block->stream, 0);
+				hr = OpenWave(0, NULL, (void *)block->source, block->typeOrSize, 2, &block->stream, 0);
 			}
 			if (hr < 0) {
 				break;
@@ -803,9 +803,9 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 			this->bufferDesc.dwSize = sizeof(DSBUFFERDESC);
 			this->bufferDesc.lpwfxFormat = first->format;
 			if ((this->creation.flags & 2) != 0) {
-				this->bufferDesc.dwFlags = this->creation.bufferOrFlags_MAYBE;
+				this->bufferDesc.dwFlags = this->creation.bufferOrFlags;
 			}
-			if ((this->options_MAYBE & 0x10000) != 0 && (this->bufferDesc.dwFlags & 0x10) == 0) {
+			if ((this->mixBinFlags & 0x10000) != 0 && (this->bufferDesc.dwFlags & 0x10) == 0) {
 				this->descMixBins.dwMixBinCount = 2;
 				this->descMixBins.lpMixBinVolumePairs = g_mixBinVolumePairs;
 				this->bufferDesc.lpMixBins = &this->descMixBins;
@@ -837,9 +837,9 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 				block->stream = NULL;
 			}
 		}
-	} else if ((this->creation.flags & 2) != 0 && (this->creation.bufferOrFlags_MAYBE & 1) != 0) {
+	} else if ((this->creation.flags & 2) != 0 && (this->creation.bufferOrFlags & 1) != 0) {
 		hr = S_OK;
-		this->bufferDesc.dwFlags = this->creation.bufferOrFlags_MAYBE;
+		this->bufferDesc.dwFlags = this->creation.bufferOrFlags;
 		if ((this->creation.flags & 0x800) != 0) {
 			hr = this->SetFormat(this->creation.format);
 		}
@@ -847,15 +847,15 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 		memset(&this->bufferDesc, 0, sizeof(DSBUFFERDESC));
 		this->bufferDesc.dwSize = sizeof(DSBUFFERDESC);
 		if ((this->creation.flags & 2) != 0) {
-			this->bufferDesc.dwFlags = this->creation.bufferOrFlags_MAYBE;
+			this->bufferDesc.dwFlags = this->creation.bufferOrFlags;
 		}
 		if ((this->creation.flags & 0x400) != 0) {
-			this->bufferDesc.dwBufferBytes = this->creation.startOrSize_MAYBE;
+			this->bufferDesc.dwBufferBytes = this->creation.startOrSize;
 		}
 		if ((this->creation.flags & 0x800) != 0) {
 			this->bufferDesc.lpwfxFormat = this->creation.format;
 		}
-		if ((this->options_MAYBE & 0x10000) != 0 && (this->bufferDesc.dwFlags & 0x10) == 0) {
+		if ((this->mixBinFlags & 0x10000) != 0 && (this->bufferDesc.dwFlags & 0x10) == 0) {
 			this->descMixBins.dwMixBinCount = 2;
 			this->descMixBins.lpMixBinVolumePairs = g_mixBinVolumePairs;
 			this->bufferDesc.lpMixBins = &this->descMixBins;
@@ -892,7 +892,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 // +0x24C-+0x264 (flag 1 of +0x250 and flag 0x10 of +0x254 fade out, flag 4 of +0x24C fades in
 // while the play cursor is inside the range), follows the play cursor (counts the loops at
 // +0x274 and stops or restarts the buffer when it leaves the range), then drops the finished
-// entries of the list at +0x4C8 and updates the media objects of the vector at +0x4D4.
+// entries of the list at +0x4C8 and updates the copies of the vector at +0x4D4.
 HRESULT __stdcall CSoundBuffer::UpdatePlayback() {
 	HRESULT hr = this->ApplySettings();
 	if (hr >= 0 && this->directSoundBuffer != NULL && (this->stateFlags & 1) != 0 && (this->startFlags & 0x80000000) == 0) {
@@ -1014,7 +1014,7 @@ HRESULT __stdcall CSoundBuffer::UpdatePlayback() {
 // (+0x18), the positions in the buffer (milliseconds unless flag 0x2000000, through the average
 // byte rate of the format), the I3DL2 entries of the listener or of the source, and the effect
 // block (mix bins, the effect data in DirectSound, LFO, envelope and filter). The streams and
-// media objects get the request in their slot +0x1C at the end. The result is the one of the
+// copies get the request in their slot +0x1C at the end. The result is the one of the
 // last call made.
 // The positions in bytes: start (flag 0x1000000) and end (0x800000, 0 means the size of the
 // buffer description), the loop start (0x4000) and end (0x8000, 0 meaning the end of the data).
@@ -1309,64 +1309,64 @@ HRESULT __stdcall CSoundBuffer::ApplyParams(SoundParameters * params) {
 						}
 						this->effects.flags |= fx->flags;
 						if ((fx->flags & 1) != 0) {
-							memcpy(this->effects.effectParams1_MAYBE, &fx->effectParams1_MAYBE[0], sizeof(this->effects.effectParams1_MAYBE));
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x20, this->effects.effectParams1_MAYBE, 8, 0);
+							memcpy(this->effects.chorusMonoParams, &fx->chorusMonoParams[0], sizeof(this->effects.chorusMonoParams));
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x20, this->effects.chorusMonoParams, 8, 0);
 						}
 						if ((fx->flags & 2) != 0) {
-							memcpy(this->effects.effectParams2_MAYBE, &fx->effectParams2_MAYBE[0], sizeof(this->effects.effectParams2_MAYBE));
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x28, this->effects.effectParams2_MAYBE, 8, 0);
+							memcpy(this->effects.chorusStereoParams, &fx->chorusStereoParams[0], sizeof(this->effects.chorusStereoParams));
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x28, this->effects.chorusStereoParams, 8, 0);
 						}
 						if ((fx->flags & 4) != 0) {
-							memcpy(this->effects.effectParams4_MAYBE, fx->effectParams4_MAYBE, sizeof(this->effects.effectParams4_MAYBE));
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x1C, this->effects.effectParams4_MAYBE, 0x2C, 0);
+							memcpy(this->effects.distortionParams, fx->distortionParams, sizeof(this->effects.distortionParams));
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x1C, this->effects.distortionParams, 0x2C, 0);
 						}
 						if ((fx->flags & 8) != 0) {
-							this->effects.effectParams8_MAYBE = fx->effectParams8_MAYBE;
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x1C, &this->effects.effectParams8_MAYBE, 4, 0);
+							this->effects.echoMonoParams = fx->echoMonoParams;
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x1C, &this->effects.echoMonoParams, 4, 0);
 						}
 						if ((fx->flags & 0x10) != 0) {
-							this->effects.effectParams10_MAYBE = fx->effectParams10_MAYBE;
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x24, &this->effects.effectParams10_MAYBE, 4, 0);
+							this->effects.echoStereoParams = fx->echoStereoParams;
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x24, &this->effects.echoStereoParams, 4, 0);
 						}
 						if ((fx->flags & 0x20) != 0) {
-							memcpy(this->effects.effectParams20_MAYBE, &fx->effectParams20_MAYBE[0], sizeof(this->effects.effectParams20_MAYBE));
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x20, this->effects.effectParams20_MAYBE, 8, 0);
+							memcpy(this->effects.flangeMonoParams, &fx->flangeMonoParams[0], sizeof(this->effects.flangeMonoParams));
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x20, this->effects.flangeMonoParams, 8, 0);
 						}
 						if ((fx->flags & 0x40) != 0) {
-							memcpy(this->effects.effectParams40_MAYBE, &fx->effectParams40_MAYBE[0], sizeof(this->effects.effectParams40_MAYBE));
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x28, this->effects.effectParams40_MAYBE, 8, 0);
+							memcpy(this->effects.flangeStereoParams, &fx->flangeStereoParams[0], sizeof(this->effects.flangeStereoParams));
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x28, this->effects.flangeStereoParams, 8, 0);
 						}
 						if ((fx->flags & 0x80) != 0) {
-							memcpy(this->effects.effectParams80_MAYBE, fx->effectParams80_MAYBE, sizeof(this->effects.effectParams80_MAYBE));
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x48, this->effects.effectParams80_MAYBE, 0x78, 0);
+							memcpy(this->effects.miniReverbParams, fx->miniReverbParams, sizeof(this->effects.miniReverbParams));
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x48, this->effects.miniReverbParams, 0x78, 0);
 						}
 						if ((fx->flags & 0x100) != 0) {
-							memcpy(this->effects.effectParams100_MAYBE, fx->effectParams100_MAYBE, sizeof(this->effects.effectParams100_MAYBE));
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0xA8, this->effects.effectParams100_MAYBE, 0x178, 0);
+							memcpy(this->effects.i3dl2ReverbParams, fx->i3dl2ReverbParams, sizeof(this->effects.i3dl2ReverbParams));
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0xA8, this->effects.i3dl2ReverbParams, 0x178, 0);
 						}
 						if ((fx->flags & 0x200) != 0) {
-							this->effects.effectVector_MAYBE = fx->effectVector_MAYBE;
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x1C, &this->effects.effectVector_MAYBE, 0xC, 0);
+							this->effects.iirParams = fx->iirParams;
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x1C, &this->effects.iirParams, 0xC, 0);
 						}
 						if ((fx->flags & 0x400) != 0) {
-							memcpy(this->effects.effectParams400_MAYBE, fx->effectParams400_MAYBE, sizeof(this->effects.effectParams400_MAYBE));
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x1C, this->effects.effectParams400_MAYBE, 0x14, 0);
+							memcpy(this->effects.iir2Params, fx->iir2Params, sizeof(this->effects.iir2Params));
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x1C, this->effects.iir2Params, 0x14, 0);
 						}
 						if ((fx->flags & 0x800) != 0) {
-							memcpy(this->effects.effectParams800_MAYBE, fx->effectParams800_MAYBE, sizeof(this->effects.effectParams800_MAYBE));
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x24, this->effects.effectParams800_MAYBE, 0x14, 0);
+							memcpy(this->effects.oscillatorParams, fx->oscillatorParams, sizeof(this->effects.oscillatorParams));
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x24, this->effects.oscillatorParams, 0x14, 0);
 						}
 						if ((fx->flags & 0x1000) != 0) {
-							memcpy(this->effects.effectParams1000_MAYBE, fx->effectParams1000_MAYBE, sizeof(this->effects.effectParams1000_MAYBE));
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x30, this->effects.effectParams1000_MAYBE, 0x34, 0);
+							memcpy(this->effects.rmsParams, fx->rmsParams, sizeof(this->effects.rmsParams));
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x30, this->effects.rmsParams, 0x34, 0);
 						}
 						if ((fx->flags & 0x2000) != 0) {
-							memcpy(this->effects.effectParams2000_MAYBE, fx->effectParams2000_MAYBE, sizeof(this->effects.effectParams2000_MAYBE));
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x38, this->effects.effectParams2000_MAYBE, 0x24, 0);
+							memcpy(this->effects.splitterParams, fx->splitterParams, sizeof(this->effects.splitterParams));
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x38, this->effects.splitterParams, 0x24, 0);
 						}
 						if ((fx->flags & 0x4000) != 0) {
-							memcpy(this->effects.effectParams4000_MAYBE, fx->effectParams4000_MAYBE, sizeof(this->effects.effectParams4000_MAYBE));
-							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x1C, this->effects.effectParams4000_MAYBE, 0x18, 0);
+							memcpy(this->effects.rateConverterParams, fx->rateConverterParams, sizeof(this->effects.rateConverterParams));
+							IDirectSound_SetEffectData(this->directSound, fx->effectIndex, 0x1C, this->effects.rateConverterParams, 0x18, 0);
 						}
 						if ((fx->flags & 0x8000) != 0) {
 							memcpy(this->effects.lfoDesc, fx->lfoDesc, sizeof(this->effects.lfoDesc));
@@ -1383,7 +1383,7 @@ HRESULT __stdcall CSoundBuffer::ApplyParams(SoundParameters * params) {
 					}
 				}
 			}
-			// The streams and the media objects take the request too.
+			// The streams and the copies take the request too.
 			for (StreamIterator it = this->streams.begin(); it != this->streams.end(); ++it) {
 				if (*it != NULL) {
 					(*it)->ApplyParams(params);
@@ -1407,7 +1407,7 @@ HRESULT __stdcall CSoundBuffer::ApplyParams(SoundParameters * params) {
 // Status: matching
 // Slot 19: pauses (a = 0) or resumes (a != 0) the sources. The state word at +0x244 keeps the
 // flags that the buffer had when it was paused (1 playing, 4 looping); the stream objects of
-// the list and of the vector of media objects get the argument in their slot 19 (+0x4C).
+// the list and of the vector of copies get the argument in their slot 19 (+0x4C).
 HRESULT __stdcall CSoundBuffer::SetPaused(DWORD a) {
 	if (this->directSoundBuffer != NULL) {
 		DWORD status;
@@ -1613,7 +1613,7 @@ HRESULT __stdcall CSoundBuffer::StopPlayback(DWORD a) {
 // Status: matching
 // The loop over the streams is written as in 0x0016E040 (the end read again from memory).
 // Slot 15: puts the object back to its empty state. The deferred settings are committed, the
-// streams, the media objects, the inner object and the DirectSound objects are released, the
+// streams, the copies, the inner object and the DirectSound objects are released, the
 // parameter blocks cleared (the volume range goes back to -10000..0), the queue emptied and
 // the data of the buffer freed unless it belongs to someone else (flag 0x40000000).
 HRESULT __stdcall CSoundBuffer::Reset() {
@@ -1665,7 +1665,7 @@ HRESULT __stdcall CSoundBuffer::Reset() {
 		this->loopsPlayed = 0;
 		this->loopStart = 0;
 		this->loopEnd = 0;
-		this->reserved_MAYBE = 0;
+		this->unused_0x280 = 0;
 		this->stateFlags = 0;
 		this->endPosition = 0;
 		this->lastPosition = 0;
@@ -1724,9 +1724,9 @@ HRESULT __stdcall CSoundBuffer::MakeCopy(CSoundBuffer * * out) {
 		desc.size = sizeof desc;
 		desc.flags = 0xC0038003;
 		desc.directSound = this->directSound;
-		desc.bufferOrFlags_MAYBE = this->creation.bufferOrFlags_MAYBE;
+		desc.bufferOrFlags = this->creation.bufferOrFlags;
 		desc.defaultStartFlags = this->creation.defaultStartFlags;
-		desc.startOrSize_MAYBE = this->startPosition;
+		desc.startOrSize = this->startPosition;
 		desc.object = this;
 		desc.endPosition = this->endPosition;
 		HRESULT hr = object->InitFromDesc(&desc);
@@ -1747,9 +1747,9 @@ HRESULT __stdcall CSoundBuffer::MakeCopy(CSoundBuffer * * out) {
 // load the buffer for Play into edx instead of eax). The playing state is an if/else of
 // constants: VC7 turns it into "movzx edx, bl; and edx, 2; shl edx, 1; or edx, 1", where
 // "(a & 2) << 1 | 1" copies the register instead.
-// The results of the media-object calls and of slot 12 fall out of the if chain instead of
+// The results of the calls of the copies and of slot 12 fall out of the if chain instead of
 // returning (the original keeps the dead "mov edi, eax" of the stored result).
-// Slot 10: starts playing. With the flag 0x10 the sound is started on a media object of the
+// Slot 10: starts playing. With the flag 0x10 the sound is started on a copy of the
 // vector at +0x4D4 that is idle (else on a new one made through slot 5, kept in the list of
 // streams; the flag 0x80 picks the object whose position is the latest instead); without it
 // the buffer itself is started: slot 12 moves to the start, the loop region is set (the whole
@@ -1883,7 +1883,7 @@ DSMIXBINVOLUMEPAIR g_mixBinVolumePairs[4] = { { 2, 0 }, { 2, 0 }, { 2, 0 }, { 2,
 // Slot 14: makes the notifier (the inner object at +0x960) and the buffer (CreateBuffer,
 // TakeSourceReference); then, by the flags, copies the settings of the source object (flag 0x8000: its
 // slot 6 fills a request of all the entries that slot 7 of this object takes in) or makes the
-// media objects through slot 5 (flag 0x10 of +0x4C0: as many as +0x4C4 says). The buffer must
+// copies through slot 5 (flag 0x10 of +0x4C0: as many as +0x4C4 says). The buffer must
 // not exist yet.
 HRESULT __stdcall CSoundBuffer::CreateParts() {
 	if (this->directSoundBuffer != NULL) {
@@ -1918,13 +1918,13 @@ HRESULT __stdcall CSoundBuffer::CreateParts() {
 				this->creation.object->FillParams(&params);
 				this->ApplyParams(&params);
 			} else if ((this->creation.defaultStartFlags & 0x10) != 0) {
-				this->media.resize(this->creation.mediaCount);
-				if (this->creation.mediaCount > 0) {
+				this->media.resize(this->creation.copyCount);
+				if (this->creation.copyCount > 0) {
 					UINT i = 0;
 					do {
 						hr = this->MakeCopy(&this->media[i]);
 						i++;
-					} while (i < this->creation.mediaCount);
+					} while (i < this->creation.copyCount);
 					return hr;
 				}
 			}
@@ -1958,8 +1958,8 @@ HRESULT __stdcall CSoundBuffer::InitFromDesc(SoundDesc * desc) {
 			hr = this->CreateParts();
 		}
 		if (hr >= 0) {
-			if ((this->creation.flags & 0x2000) != 0 && this->creation.bufferOrFlags_MAYBE != 0) {
-				IDirectSoundBuffer_AddRef((LPDIRECTSOUNDBUFFER)this->creation.bufferOrFlags_MAYBE);
+			if ((this->creation.flags & 0x2000) != 0 && this->creation.bufferOrFlags != 0) {
+				IDirectSoundBuffer_AddRef((LPDIRECTSOUNDBUFFER)this->creation.bufferOrFlags);
 			}
 			if ((this->creation.flags & 0x8000) != 0) {
 				if (this->creation.object != NULL) {

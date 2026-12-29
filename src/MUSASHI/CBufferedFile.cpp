@@ -248,4 +248,4 @@ LONG g_streamObjectCount = 0;
 
 // The server lock count beside the object count; the factory's LockServer counts in g_streamLockCount.
 // Address: 0x002651C0
-LONG g_streamServerLocks_MAYBE = 0;
+LONG g_streamServerLocks = 0;

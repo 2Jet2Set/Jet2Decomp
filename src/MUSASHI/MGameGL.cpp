@@ -8,7 +8,7 @@ helper objects. Object 0x0014CDB0-0x00152DDF:
 - 0x0014E4F0 the texture size, swizzle and upload helpers and the texture loader;
 - 0x0014FA40 the lights, the texture stage, render state and material slots;
 - 0x00150D90 the state presets, the bitmap font CMGameGLFont (0x001E1248), the gamma ramp
-  object GraphicsCOMChild (0x001E1270), the surface object (0x001E1290);
+  object CGammaRamp (0x001E1270), the surface object (0x001E1290);
 - 0x00152810 the texture and back buffer surfaces (0x001E12B8, 0x001E12D8) and the creator of
   the surfaces.
 The light object (0x001E12F8), the pixel shader object (0x001E1328) and the slots up to getTransform
@@ -21,7 +21,7 @@ Evidence for the start. MMath ends with Hypot (0x0014CDAA) and the constructor
 other objects). The vtables of the helper objects follow CMGameGL's in .rdata (0x001E10E8-
 0x001E12F7); their interface ids (0x001E1340-0x001E13E0) lie behind DeviceLights's vtables, so they
 are defined in GraphicsInitialize.
-The .data of the object starts at 0x0022E608 (see g_minusOne_MAYBE).
+The .data of the object starts at 0x0022E608 (see g_minusOne).
 Evidence for the end: the order the compiler emits this object in ends at 0x00152DE0, and
 the vtables of the light and pixel shader objects that follow lie behind this object's in .rdata. The calls
 into 0x00154360-0x001564A0 are forward calls (callees are emitted before their callers), so DeviceLights,
@@ -99,8 +99,8 @@ CMGameGL::CMGameGL() throw() {
 	g_gameGL = 0;
 	g_direct3D = 0;
 	g_device = 0;
-	g_someTextureArray = 0;
-	g_lenOfSomeTextureArray = 0;
+	g_textures = 0;
+	g_textureCount = 0;
 	memset(g_textureFormatSupported, 0, sizeof g_textureFormatSupported);
 	memset(&g_caps, 0, sizeof g_caps);
 	g_materialSlots = 0;
@@ -112,8 +112,8 @@ CMGameGL::CMGameGL() throw() {
 	this->backBufferFormat = 0xFFFFFFFF;
 	this->depthStencilFormat = 0xFFFFFFFF;
 	this->textureArrayIndex = -1;
-	this->someRenderTarget = 0;
-	this->someZStencil = 0;
+	this->backBuffer = 0;
+	this->depthStencil = 0;
 	this->window = 0;
 	this->viewportWidth = 0;
 	this->viewportHeight = 0;
@@ -213,7 +213,7 @@ HRESULT __stdcall CMGameGL::clear(DWORD flags) {
 			flags = 0xF3;
 		}
 	}
-	g_currentShader_MAYBE = 0;
+	g_currentShader = 0;
 	D3DDevice_Clear(0, 0, flags, g_clearColour, 1.0f, 0);
 	return 0;
 }
@@ -230,7 +230,7 @@ HRESULT __stdcall CMGameGL::return0() {
 HRESULT __stdcall CMGameGL::swapDefault() {
 	this->calculatePerformance();
 	unsetTexture(this);
-	g_currentShader_MAYBE = 0;
+	g_currentShader = 0;
 	D3DDevice_Swap(0);
 	this->resetPerfCounters();
 	return 0;
@@ -261,7 +261,7 @@ HRESULT __stdcall CMGameGL::getTextureArrayIndex(int * out) {
 HRESULT __stdcall CMGameGL::SwapBuffers(UINT * out, DWORD unused) {
 	this->calculatePerformance();
 	unsetTexture(this);
-	g_currentShader_MAYBE = 0;
+	g_currentShader = 0;
 	D3DSurface * frontBuf = 0;
 	D3DDevice_GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &frontBuf);
 	if (frontBuf != 0) {
@@ -294,7 +294,7 @@ HRESULT __stdcall CMGameGL::SwapBuffers(UINT * out, DWORD unused) {
 // the vertex stride.
 HRESULT __stdcall CMGameGL::SetVertexShader(DWORD shader, DWORD stride) {
 	this->vertexStride = stride;
-	g_currentShader_MAYBE = shader;
+	g_currentShader = shader;
 	D3DDevice_SetVertexShader(shader);
 	return 0;
 }
@@ -372,17 +372,17 @@ HRESULT __stdcall CMGameGL::DrawPoints(PVOID vertices, UINT vertexCount) {
 HRESULT __stdcall CMGameGL::setRenderTargetFromArray(int index) {
 	HRESULT res = 0;
 	if (index == -1) {
-		D3DDevice_SetRenderTarget(this->someRenderTarget, this->someZStencil);
+		D3DDevice_SetRenderTarget(this->backBuffer, this->depthStencil);
 		this->textureArrayIndex = -1;
 		SetRect(&this->viewportCorners, 0, 0, this->viewportWidth, this->viewportHeight);
-	} else if ((UINT)index < g_lenOfSomeTextureArray) {
+	} else if ((UINT)index < g_textureCount) {
 		D3DSurface * surface = 0;
-		D3DTexture_GetSurfaceLevel(g_someTextureArray[index], 0, &surface);
+		D3DTexture_GetSurfaceLevel(g_textures[index], 0, &surface);
 		D3DSURFACE_DESC desc;
 		D3DSurface_GetDesc(surface, &desc);
-		D3DSurface * zStencil = g_someStencilArray[index];
+		D3DSurface * zStencil = g_depthSurfaces[index];
 		if (zStencil == 0) {
-			zStencil = this->someZStencil;
+			zStencil = this->depthStencil;
 		}
 		D3DDevice_SetRenderTarget(surface, zStencil);
 		D3DResource_Release((D3DResource *)surface);
@@ -443,7 +443,7 @@ void CBufferBase::CallDestructor() {
 // Layout: stand-in (d3d8.h's D3DDevice::CreateVertexBuffer and CreateIndexBuffer, with its two texture releases
 // below, are listed at the top of a unit; with their copies there the linker's sort of identical functions keeps
 // other twins than the image's. The image's list has copies of the same four bodies here and ahead of
-// freeFromSomeTextureArray.)
+// FreeTexture.)
 inline HRESULT __stdcall MCreateVertexBuffer(UINT Length, DWORD Usage, DWORD FVF, D3DPOOL Pool, D3DVertexBuffer * * ppVertexBuffer) {
 	return D3DDevice_CreateVertexBuffer(Length, Usage, FVF, Pool, ppVertexBuffer);
 }
@@ -674,21 +674,21 @@ HRESULT __stdcall CMGameGL::WrapBuffers(WrapDescription * desc, CWrappedBuffer *
 	return 0x8007000E;
 }
 
-// The clear colour, then the vertex shader state of the device wrapper: the handle set last
-// (cleared by the calls below) and its copy. They are the whole .bss of this object: what follows
+// The clear colour, then the vertex shader state of the device wrapper: the handle chosen
+// last (cleared by the calls below) and the one the device has. They are the whole .bss of this object: what follows
 // them starts on 32, and it is DeviceLights's.
 // Address: 0x00264C14
 D3DCOLOR g_clearColour = 0;
 // Address: 0x00264C18
-DWORD g_selectedShader_MAYBE = 0;
+DWORD g_selectedShader = 0;
 // Address: 0x00264C1C
-DWORD g_currentShader_MAYBE = 0;
+DWORD g_currentShader = 0;
 
 // Address: 0x0014D9B0
 // Status: matching
 // Unreferenced.
-DWORD CMGameGL::ResetSelectedShader_MAYBE(MGLCLASS * params) {
-	g_selectedShader_MAYBE = 0;
+DWORD CMGameGL::ResetSelectedShader(MGLCLASS * params) {
+	g_selectedShader = 0;
 	return 0;
 }
 
@@ -696,7 +696,7 @@ DWORD CMGameGL::ResetSelectedShader_MAYBE(MGLCLASS * params) {
 // Status: matching
 // A __thiscall member of CMGameGL that ignores this (called by CMGameGL::ReleaseDevice).
 void CMGameGL::ClearVertexShaderHandle() {
-	g_selectedShader_MAYBE = 0;
+	g_selectedShader = 0;
 }
 
 // Address: 0x0014D9D0
@@ -715,8 +715,8 @@ HRESULT __stdcall CMGameGL::setShaderConstantMode(DWORD mode) {
 // Selects the shader on the device and remembers its handle.
 HRESULT __stdcall CVertexShader::SelectShader() {
 	g_gameGL->vertexStride = this->vertexSize;
-	g_selectedShader_MAYBE = this->sub.handle;
-	g_currentShader_MAYBE = this->sub.handle;
+	g_selectedShader = this->sub.handle;
+	g_currentShader = this->sub.handle;
 	D3DDevice_SetVertexShader(this->sub.handle);
 	return 0;
 }
@@ -724,7 +724,7 @@ HRESULT __stdcall CVertexShader::SelectShader() {
 // Address: 0x0014DA20
 // Status: matching
 void __stdcall CVertexShader::ClearShaderHandle() {
-	g_selectedShader_MAYBE = 0;
+	g_selectedShader = 0;
 }
 
 // The product of the scale and translation parts of two matrices, in the layout of the shader
@@ -865,14 +865,14 @@ HRESULT __stdcall CVertexShader::SetShaderConstant(INT Register, const void * pC
 				D3DDevice_SetVertexShaderConstant(Register + 1, &g_sceneLighting.ambient, 1);
 				TransformDirection((D3DVECTOR *)g_shaderConstants, (D3DVECTOR *)&g_sceneLighting.direction, *g_gameGL->m_lplpMMatrixCurrentMatrix);
 				D3DDevice_SetVertexShaderConstant(Register + 2, g_shaderConstants, 1);
-				TransformDirection((D3DVECTOR *)g_shaderConstants, (D3DVECTOR *)&g_sceneLighting.halfVector_MAYBE, *g_gameGL->m_lplpMMatrixCurrentMatrix);
+				TransformDirection((D3DVECTOR *)g_shaderConstants, (D3DVECTOR *)&g_sceneLighting.halfVector, *g_gameGL->m_lplpMMatrixCurrentMatrix);
 				D3DDevice_SetVertexShaderConstant(Register + 3, g_shaderConstants, 1);
 				return 0;
 			case 0x50:
 				light = (D3DVECTOR *)&g_sceneLighting.direction;
 				break;
 			case 0x60:
-				light = (D3DVECTOR *)&g_sceneLighting.halfVector_MAYBE;
+				light = (D3DVECTOR *)&g_sceneLighting.halfVector;
 				break;
 			case 0x70:
 				D3DDevice_SetVertexShaderConstant(Register, &g_sceneLighting.diffuse, 1);
@@ -884,13 +884,13 @@ HRESULT __stdcall CVertexShader::SetShaderConstant(INT Register, const void * pC
 				D3DDevice_SetVertexShaderConstant(Register, &g_sceneLighting.direction, 1);
 				return 0;
 			case 0x40:
-				D3DDevice_SetVertexShaderConstant(Register, &g_sceneLighting.halfVector_MAYBE, 1);
+				D3DDevice_SetVertexShaderConstant(Register, &g_sceneLighting.halfVector, 1);
 				return 0;
 			case 0x10:
 				D3DDevice_SetVertexShaderConstant(Register, &g_sceneLighting.diffuse, 1);
 				D3DDevice_SetVertexShaderConstant(Register + 1, &g_sceneLighting.ambient, 1);
 				D3DDevice_SetVertexShaderConstant(Register + 2, &g_sceneLighting.direction, 1);
-				D3DDevice_SetVertexShaderConstant(Register + 3, &g_sceneLighting.halfVector_MAYBE, 1);
+				D3DDevice_SetVertexShaderConstant(Register + 3, &g_sceneLighting.halfVector, 1);
 				return 0;
 			default:
 				return 0x80070057;
@@ -1618,7 +1618,7 @@ HRESULT __stdcall SwizzleTexelsVolume(SwizzleCursor * state, BYTE * dst, BYTE * 
 // Address: 0x0022E608
 // Unreferenced; the first item of the object's .data (the section is 8-byte aligned, and the
 // float array at 0x0022E668 needs this offset).
-float g_minusOne_MAYBE = -1.0f;
+float g_minusOne = -1.0f;
 // Address: 0x0022E60C
 // Pairs of texture formats: the format of the memory (or the surface level) and the swizzled
 // format the device takes for it.
@@ -1629,7 +1629,7 @@ int g_swizzleFormatPairs[7][2] = {
 // The default bump environment matrix.
 float g_defaultBumpEnvMatrix[4] = { 1.0f, 0.0f, 0.0f, 1.0f };
 // Address: 0x0022E654
-DWORD g_textureFilterModes_MAYBE[5] = { 1, 2, 0, 0, 5 };
+DWORD g_magFilterModes[5] = { 1, 2, 0, 0, 5 };
 // Address: 0x0022E668
 // A material slot that is not in use: white diffuse, everything else zero.
 D3DMATERIAL8 g_defaultMaterial = { { 1.0f, 1.0f, 1.0f, 1.0f } };
@@ -1926,34 +1926,34 @@ static inline ULONG ReleaseVolumeTexture(D3DVolumeTexture * texture) {
 // Address: 0x0014F640
 // Status: matching
 // Releases the texture and the depth buffer tile of a slot.
-void CMGameGL::freeFromSomeTextureArray(UINT index) {
-	if (g_someTextureArray[index] != NULL) {
-		if (!someTextureArrayItemIsVolumeTexture(index)) {
-			while (ReleaseTexture(g_someTextureArray[index]) != 0) {
+void CMGameGL::FreeTexture(UINT index) {
+	if (g_textures[index] != NULL) {
+		if (!IsVolumeTexture(index)) {
+			while (ReleaseTexture(g_textures[index]) != 0) {
 			}
-			g_someTextureArray[index] = NULL;
+			g_textures[index] = NULL;
 		} else {
-			while (ReleaseVolumeTexture((D3DVolumeTexture *)g_someTextureArray[index]) != 0) {
+			while (ReleaseVolumeTexture((D3DVolumeTexture *)g_textures[index]) != 0) {
 			}
-			g_someTextureArray[index] = NULL;
+			g_textures[index] = NULL;
 		}
 	}
-	if (g_someStencilArray[index] != NULL) {
-		ReleaseTile(g_tiles, g_someStencilArray[index]);
-		g_someStencilArray[index] = NULL;
+	if (g_depthSurfaces[index] != NULL) {
+		ReleaseTile(g_tiles, g_depthSurfaces[index]);
+		g_depthSurfaces[index] = NULL;
 	}
 }
 
 // Address: 0x0014F6D0
 // Status: matching
 // Frees one slot of the texture array, or all of them (index -1).
-void __stdcall CMGameGL::freeOneOrAllOfSomeTextureArray(int index) {
+void __stdcall CMGameGL::FreeTextures(int index) {
 	if (index == -1) {
-		for (UINT i = 0; i < g_lenOfSomeTextureArray; i++) {
-			freeFromSomeTextureArray(i);
+		for (UINT i = 0; i < g_textureCount; i++) {
+			FreeTexture(i);
 		}
-	} else if ((UINT)index < g_lenOfSomeTextureArray) {
-		freeFromSomeTextureArray(index);
+	} else if ((UINT)index < g_textureCount) {
+		FreeTexture(index);
 	}
 }
 
@@ -1980,7 +1980,7 @@ HRESULT __stdcall CMGameGL::LoadTexture(UINT slot, TextureDesc * desc) {
 	if (hr >= 0) {
 		kind = desc->flags & 0xF000000;
 		if (kind != 0x3000000) {
-			freeFromSomeTextureArray(slot);
+			FreeTexture(slot);
 		}
 		type = desc->flags & 0xFFFF00;
 		if ((type & 0x9800) == 0) {
@@ -1997,7 +1997,7 @@ HRESULT __stdcall CMGameGL::LoadTexture(UINT slot, TextureDesc * desc) {
 					for (UINT i = 0; i < levels; i++) {
 						LoadTextureLevel(desc, texture, sourceFormat, i, &source, -1);
 					}
-					g_someTextureArray[slot] = texture;
+					g_textures[slot] = texture;
 					return hr;
 				}
 			} else if (slot & 0xFFFF0000) {
@@ -2021,13 +2021,13 @@ HRESULT __stdcall CMGameGL::LoadTexture(UINT slot, TextureDesc * desc) {
 				for (UINT i = 0; i < volumeLevels; i++) {
 					LoadVolumeLevel(desc, texture, sourceFormat, i, &source);
 				}
-				g_someTextureArray[slot] = texture;
+				g_textures[slot] = texture;
 			}
 		} else if (type & 0x800) {
 			D3DTexture * texture = NULL;
 			hr = D3DDevice_CreateTexture(desc->dimensions, desc->dimensions, 1, 0, (D3DFORMAT)format, D3DPOOL_DEFAULT, &texture);
 			if (hr >= 0) {
-				g_someTextureArray[slot] = texture;
+				g_textures[slot] = texture;
 			}
 		} else if (type & 0x1000) {
 			D3DSURFACE_DESC backDesc;
@@ -2053,12 +2053,12 @@ HRESULT __stdcall CMGameGL::LoadTexture(UINT slot, TextureDesc * desc) {
 							stencil = NULL;
 							hr = CreateDepthSurface(desc->dimensions, desc->dimensions, depthStencilFormat, &stencil, g_tiles);
 							if (hr >= 0) {
-								g_someStencilArray[slot] = stencil;
+								g_depthSurfaces[slot] = stencil;
 							}
 						}
 					}
 					if (hr >= 0) {
-						g_someTextureArray[slot] = depthTexture;
+						g_textures[slot] = depthTexture;
 					}
 				}
 			}
@@ -2078,10 +2078,10 @@ HRESULT __stdcall CMGameGL::SetLight(D3DVECTOR * direction, D3DCOLOR colour) {
 	g_sceneLighting.direction.x = g_sceneLighting.light.Direction.x;
 	g_sceneLighting.direction.y = g_sceneLighting.light.Direction.y;
 	g_sceneLighting.direction.z = g_sceneLighting.light.Direction.z;
-	g_sceneLighting.halfVector_MAYBE.x = g_sceneLighting.light.Direction.x;
-	g_sceneLighting.halfVector_MAYBE.y = g_sceneLighting.light.Direction.y;
-	g_sceneLighting.halfVector_MAYBE.z = g_sceneLighting.light.Direction.z + 1.0f;
-	vNormalized((D3DVECTOR *)&g_sceneLighting.halfVector_MAYBE, (D3DVECTOR *)&g_sceneLighting.halfVector_MAYBE);
+	g_sceneLighting.halfVector.x = g_sceneLighting.light.Direction.x;
+	g_sceneLighting.halfVector.y = g_sceneLighting.light.Direction.y;
+	g_sceneLighting.halfVector.z = g_sceneLighting.light.Direction.z + 1.0f;
+	vNormalized((D3DVECTOR *)&g_sceneLighting.halfVector, (D3DVECTOR *)&g_sceneLighting.halfVector);
 	unpack3Scaled((D3DVECTOR *)&g_sceneLighting.light.Diffuse, colour);
 	unpack3((D3DVECTOR *)&g_sceneLighting.light.Specular, colour);
 	g_sceneLighting.diffuse.r = g_sceneLighting.light.Diffuse.r;
@@ -2101,10 +2101,10 @@ HRESULT __stdcall CMGameGL::setLightDirection(D3DVECTOR * direction) {
 	g_sceneLighting.direction.x = g_sceneLighting.light.Direction.x;
 	g_sceneLighting.direction.y = g_sceneLighting.light.Direction.y;
 	g_sceneLighting.direction.z = g_sceneLighting.light.Direction.z;
-	g_sceneLighting.halfVector_MAYBE.x = g_sceneLighting.light.Direction.x;
-	g_sceneLighting.halfVector_MAYBE.y = g_sceneLighting.light.Direction.y;
-	g_sceneLighting.halfVector_MAYBE.z = g_sceneLighting.light.Direction.z + 1.0f;
-	vNormalized((D3DVECTOR *)&g_sceneLighting.halfVector_MAYBE, (D3DVECTOR *)&g_sceneLighting.halfVector_MAYBE);
+	g_sceneLighting.halfVector.x = g_sceneLighting.light.Direction.x;
+	g_sceneLighting.halfVector.y = g_sceneLighting.light.Direction.y;
+	g_sceneLighting.halfVector.z = g_sceneLighting.light.Direction.z + 1.0f;
+	vNormalized((D3DVECTOR *)&g_sceneLighting.halfVector, (D3DVECTOR *)&g_sceneLighting.halfVector);
 	return D3DDevice_SetLight(0, &g_sceneLighting.light);
 }
 
@@ -2145,10 +2145,10 @@ HRESULT CMGameGL::ResetLighting(void * unused) {
 	g_sceneLighting.direction.x = g_sceneLighting.light.Direction.x;
 	g_sceneLighting.direction.y = g_sceneLighting.light.Direction.y;
 	g_sceneLighting.direction.z = g_sceneLighting.light.Direction.z;
-	g_sceneLighting.halfVector_MAYBE.x = g_sceneLighting.light.Direction.x;
-	g_sceneLighting.halfVector_MAYBE.y = g_sceneLighting.light.Direction.y;
-	g_sceneLighting.halfVector_MAYBE.z = g_sceneLighting.light.Direction.z + 1.0f;
-	vNormalized((D3DVECTOR *)&g_sceneLighting.halfVector_MAYBE, (D3DVECTOR *)&g_sceneLighting.halfVector_MAYBE);
+	g_sceneLighting.halfVector.x = g_sceneLighting.light.Direction.x;
+	g_sceneLighting.halfVector.y = g_sceneLighting.light.Direction.y;
+	g_sceneLighting.halfVector.z = g_sceneLighting.light.Direction.z + 1.0f;
+	vNormalized((D3DVECTOR *)&g_sceneLighting.halfVector, (D3DVECTOR *)&g_sceneLighting.halfVector);
 	g_sceneLighting.diffuse.r = 1.0f;
 	g_sceneLighting.diffuse.g = 1.0f;
 	g_sceneLighting.diffuse.b = 1.0f;
@@ -2192,10 +2192,10 @@ void __stdcall CMGameGL::setAmbient(D3DCOLOR colour) {
 // Address: 0x0014FDE0
 // Status: matching
 HRESULT __stdcall CMGameGL::setTextureByIndex(UINT stage, int index) {
-	if (index < (int)g_lenOfSomeTextureArray) {
+	if (index < (int)g_textureCount) {
 		D3DTexture * texture;
 		if (index != -1) {
-			texture = g_someTextureArray[index];
+			texture = g_textures[index];
 		} else {
 			texture = NULL;
 		}
@@ -2399,7 +2399,7 @@ HRESULT __stdcall CMGameGL::SetAddressMode(UINT stage, UINT value) {
 // Quality: stand-in (the SDK's state setter is expanded by hand into its dirty flags and state array)
 HRESULT __stdcall CMGameGL::SetTextureFilter(UINT stage, UINT value) {
 	if (value < 5) {
-		D3D__TextureState[stage][D3DTSS_MAGFILTER] = g_textureFilterModes_MAYBE[value];
+		D3D__TextureState[stage][D3DTSS_MAGFILTER] = g_magFilterModes[value];
 		D3D__DirtyFlags |= D3DDIRTYFLAG_TEXTURE_STATE_0 << stage;
 		D3D__TextureState[stage][D3DTSS_MINFILTER] = value ? D3DTEXF_LINEAR : D3DTEXF_POINT;
 		return 0;
@@ -2514,7 +2514,7 @@ HRESULT __stdcall CMGameGL::SetEdgeAntiAlias(DWORD value) {
 
 // Address: 0x00150490
 // Status: matching
-HRESULT __stdcall CMGameGL::IgnoreSetting_MAYBE(DWORD unused) {
+HRESULT __stdcall CMGameGL::IgnoreSetting(DWORD unused) {
 	return 1;
 }
 
@@ -2532,7 +2532,7 @@ HRESULT __stdcall CMGameGL::SetFogColour(D3DCOLOR colour) {
 
 // Address: 0x001504B0
 // Status: matching
-HRESULT __stdcall CMGameGL::NotSupported_MAYBE(DWORD unused) {
+HRESULT __stdcall CMGameGL::NotSupported(DWORD unused) {
 	return 0x80004001;
 }
 
@@ -2695,7 +2695,7 @@ HRESULT __stdcall CMGameGL::SetSmoothShading(BOOL value) {
 }
 
 // Folded into 0x001504B0.
-HRESULT __stdcall CMGameGL::NotSupportedAlt_MAYBE(DWORD unused) {
+HRESULT __stdcall CMGameGL::NotSupportedAlt(DWORD unused) {
 	return 0x80004001;
 }
 
@@ -3060,7 +3060,7 @@ HRESULT __stdcall CMGameGL::SetVertexBlend(int value) {
 // Address: 0x00150FD0
 // Status: matching
 // Not implemented.
-HRESULT __stdcall CMGameGL::NotSupportedNoArgs_MAYBE() {
+HRESULT __stdcall CMGameGL::NotSupportedNoArgs() {
 	return 0x80004001;
 }
 
@@ -3072,7 +3072,7 @@ static inline void setDeferredRenderState(D3DRENDERSTATETYPE state, DWORD value)
 }
 
 // Folded into 0x00150FD0.
-HRESULT __stdcall CMGameGL::NotSupportedNoArgsAlt_MAYBE() {
+HRESULT __stdcall CMGameGL::NotSupportedNoArgsAlt() {
 	return 0x80004001;
 }
 
@@ -3392,7 +3392,7 @@ HRESULT CMGameGLFont::BuildFont(FontGlyph * dest, int index, BYTE * data) {
 
 // Address: 0x00151820
 // Status: matching
-void __stdcall CMGameGLFont::setSomeThings(int fixedScale, DWORD colour) {
+void __stdcall CMGameGLFont::SetScaleAndColour(int fixedScale, DWORD colour) {
 	this->scale = (float)fixedScale * 0.0625f;
 	unpack4(&this->rgba, colour);
 }
@@ -3448,7 +3448,7 @@ void __stdcall CMGameGLFont::drawPaddedHex(int x, int y, UINT val) {
 // Address: 0x00151A30
 // Status: matching
 // Draws a float with six significant digits.
-void __stdcall CMGameGLFont::drawUnknown(int x, int y, float val) {
+void __stdcall CMGameGLFont::drawFloat(int x, int y, float val) {
 	char text[32];
 	_gcvt(val, 6, text);
 	char * d = g_buf;
@@ -3496,7 +3496,7 @@ int CMGameGLFont::Initialize(int index, char * source, int mode) {
 	if (mem != 0) {
 		memset(mem, 0, 96 * sizeof(FontGlyph));
 		if (index == -1) {
-			index = g_lenOfSomeTextureArray - 1;
+			index = g_textureCount - 1;
 		}
 		this->textureIndex = index;
 		HANDLE hFile;
@@ -3557,7 +3557,7 @@ inline CMGameGLFont::~CMGameGLFont() {
 
 // Never called: the deleting destructor comes out behind the first function that deletes the class.
 // Layout: stand-in (a method nothing calls, kept only to place the deleting destructor)
-inline void CMGameGLFont::Delete_MAYBE() {
+inline void CMGameGLFont::DeleteThis() {
 	delete this;
 }
 
@@ -3565,7 +3565,7 @@ inline void CMGameGLFont::Delete_MAYBE() {
 // Status: matching
 ULONG __stdcall CMGameGLFont::Release() {
 	if (--this->refCnt == 0) {
-		g_gameGL->freeOneOrAllOfSomeTextureArray(this->textureIndex);
+		g_gameGL->FreeTextures(this->textureIndex);
 		if (this->glyphs != 0) {
 			VirtualFree(this->glyphs, 0, 0x8000);
 			this->glyphs = 0;
@@ -3605,8 +3605,8 @@ HRESULT __stdcall CMGameGL::CreateFont(int index, char * fontPath, int mode, CMG
 
 // Address: 0x00151D70
 // Status: matching
-HRESULT __stdcall GraphicsCOMChild::QueryInterface(IID * riid, void * * ppvObject) {
-	if (memcmp(riid, &GraphicsCOMChild::iid, sizeof(IID)) == 0) {
+HRESULT __stdcall CGammaRamp::QueryInterface(IID * riid, void * * ppvObject) {
+	if (memcmp(riid, &CGammaRamp::iid, sizeof(IID)) == 0) {
 		*ppvObject = this;
 		this->AddRef();
 		return 0;
@@ -3618,8 +3618,8 @@ HRESULT __stdcall GraphicsCOMChild::QueryInterface(IID * riid, void * * ppvObjec
 // Address: 0x00151DB0
 // Status: matching
 // Copies the second ramp (the one the object was created from) over the first.
-void __stdcall GraphicsCOMChild::setFirstToSecond() {
-	memcpy(&this->gammaRamp1, &this->gammaRamp2, sizeof(D3DGAMMARAMP));
+void __stdcall CGammaRamp::ResetRamp() {
+	memcpy(&this->currentRamp, &this->originalRamp, sizeof(D3DGAMMARAMP));
 }
 
 // Address: 0x00151DD0
@@ -3629,7 +3629,7 @@ void __stdcall GraphicsCOMChild::setFirstToSecond() {
 // Builds a 256 entry ramp from a contrast and a luminance (both between -1 and 1) and stores
 // it in the red, green and/or blue channel of the first ramp. A contrast of 1 gives a step at
 // 128, a positive contrast steepens the slope around the middle, a negative one flattens it.
-HRESULT __stdcall GraphicsCOMChild::setGammaRampChannel(float contrast, float luminance, Channel channel) {
+HRESULT __stdcall CGammaRamp::setGammaRampChannel(float contrast, float luminance, Channel channel) {
 	BYTE table[256];
 	if (contrast <= 1.0f && contrast >= -1.0f && luminance <= 1.0f && luminance >= -1.0f) {
 		if (contrast == 1.0f) {
@@ -3669,13 +3669,13 @@ HRESULT __stdcall GraphicsCOMChild::setGammaRampChannel(float contrast, float lu
 			} while (i < 256);
 		}
 		if (channel == CHANNEL_R || channel == CHANNEL_ALL) {
-			memcpy(this->gammaRamp1.red, table, 256);
+			memcpy(this->currentRamp.red, table, 256);
 		}
 		if (channel == CHANNEL_G || channel == CHANNEL_ALL) {
-			memcpy(this->gammaRamp1.green, table, 256);
+			memcpy(this->currentRamp.green, table, 256);
 		}
 		if (channel == CHANNEL_B || channel == CHANNEL_ALL) {
-			memcpy(this->gammaRamp1.blue, table, 256);
+			memcpy(this->currentRamp.blue, table, 256);
 		}
 		return 0;
 	}
@@ -3685,30 +3685,30 @@ HRESULT __stdcall GraphicsCOMChild::setGammaRampChannel(float contrast, float lu
 // Address: 0x00152060
 // Status: matching
 // Makes a working copy of the channel 1 (red), 2 (green) or 3 (blue) and returns its entries;
-// the copy is written back by freeSomeMember.
-HRESULT __stdcall GraphicsCOMChild::allocateSomeMember(BYTE * * out, UINT channel) {
-	if (this->allocatedSomething == 0) {
+// the copy is written back by UnlockChannel.
+HRESULT __stdcall CGammaRamp::LockChannel(BYTE * * out, UINT channel) {
+	if (this->lockedChannel == 0) {
 		if (out != 0) {
 			RampCopy * mem = (RampCopy *)GlobalAlloc(0x40, sizeof(RampCopy));
 			if (mem != 0) {
-				this->allocatedSomething = mem;
+				this->lockedChannel = mem;
 				switch (channel) {
 				case 1:
-					mem->channel = this->gammaRamp1.red;
+					mem->channel = this->currentRamp.red;
 					break;
 				case 2:
-					mem->channel = this->gammaRamp1.green;
+					mem->channel = this->currentRamp.green;
 					break;
 				case 3:
-					mem->channel = this->gammaRamp1.blue;
+					mem->channel = this->currentRamp.blue;
 					break;
 				default:
 					GlobalFree(mem);
-					this->allocatedSomething = 0;
+					this->lockedChannel = 0;
 					return 0x80070057;
 				}
-				memcpy(this->allocatedSomething->entries, this->allocatedSomething->channel, 256);
-				*out = this->allocatedSomething->entries;
+				memcpy(this->lockedChannel->entries, this->lockedChannel->channel, 256);
+				*out = this->lockedChannel->entries;
 				return 0;
 			}
 			return 0x8007000E;
@@ -3721,29 +3721,29 @@ HRESULT __stdcall GraphicsCOMChild::allocateSomeMember(BYTE * * out, UINT channe
 // Address: 0x00152110
 // Status: matching
 // Writes the working copy back to its channel and frees it.
-void __stdcall GraphicsCOMChild::freeSomeMember() {
-	if (this->allocatedSomething != 0) {
-		memcpy(this->allocatedSomething->channel, this->allocatedSomething->entries, 256);
-		GlobalFree(this->allocatedSomething);
-		this->allocatedSomething = 0;
+void __stdcall CGammaRamp::UnlockChannel() {
+	if (this->lockedChannel != 0) {
+		memcpy(this->lockedChannel->channel, this->lockedChannel->entries, 256);
+		GlobalFree(this->lockedChannel);
+		this->lockedChannel = 0;
 	}
 }
 
 // Address: 0x00152150
 // Status: matching
-ULONG __stdcall GraphicsCOMChild::AddRef() {
+ULONG __stdcall CGammaRamp::AddRef() {
 	return ++this->refCnt;
 }
 
 // Address: 0x00152170
 // Status: matching
-// Saves the gamma ramp of the device (restored by setGammaRamp when the graphics object goes).
+// Saves the gamma ramp of the device (restored by RestoreGammaRamp when the graphics object goes).
 HRESULT CMGameGL::SaveGammaRamp(MGLCLASS * params) {
-	g_gammaRamp = 0;
+	g_savedGammaRamp = 0;
 	D3DGAMMARAMP * ramp = (D3DGAMMARAMP *)GlobalAlloc(GPTR, sizeof(D3DGAMMARAMP));
 	if (ramp != 0) {
 		D3DDevice_GetGammaRamp(ramp);
-		g_gammaRamp = ramp;
+		g_savedGammaRamp = ramp;
 		return 0;
 	}
 	return 0x8007000E;
@@ -3751,51 +3751,51 @@ HRESULT CMGameGL::SaveGammaRamp(MGLCLASS * params) {
 
 // Address: 0x001521B0
 // Status: matching
-void __cdecl setGammaRamp() {
-	if (g_gammaRamp != 0) {
-		D3DDevice_SetGammaRamp(1, g_gammaRamp);
-		GlobalFree(g_gammaRamp);
+void __cdecl RestoreGammaRamp() {
+	if (g_savedGammaRamp != 0) {
+		D3DDevice_SetGammaRamp(1, g_savedGammaRamp);
+		GlobalFree(g_savedGammaRamp);
 	}
-	g_gammaRamp = 0;
+	g_savedGammaRamp = 0;
 }
 
 // Address: 0x001521E0
 // Status: matching
 // Reads the current ramp of the device into both ramps and registers the object.
-HRESULT GraphicsCOMChild::ReadGammaRamps() {
-	D3DDevice_GetGammaRamp(&this->gammaRamp2);
-	D3DDevice_GetGammaRamp(&this->gammaRamp1);
+HRESULT CGammaRamp::ReadGammaRamps() {
+	D3DDevice_GetGammaRamp(&this->originalRamp);
+	D3DDevice_GetGammaRamp(&this->currentRamp);
 	g_gameGL->AddResource(this);
 	return 0;
 }
 
 // Address: 0x00152210
 // Status: matching
-void __stdcall GraphicsCOMChild::commitGammaRamp() {
-	D3DDevice_SetGammaRamp(1, &this->gammaRamp1);
+void __stdcall CGammaRamp::commitGammaRamp() {
+	D3DDevice_SetGammaRamp(1, &this->currentRamp);
 }
 
-inline GraphicsCOMChild::GraphicsCOMChild() {
-	memset(&this->gammaRamp2, 0, sizeof(D3DGAMMARAMP));
-	memset(&this->gammaRamp1, 0, sizeof(D3DGAMMARAMP));
-	this->allocatedSomething = 0;
+inline CGammaRamp::CGammaRamp() {
+	memset(&this->originalRamp, 0, sizeof(D3DGAMMARAMP));
+	memset(&this->currentRamp, 0, sizeof(D3DGAMMARAMP));
+	this->lockedChannel = 0;
 	this->refCnt = 0;
 }
 
 // Unregisters the object from the device.
-inline GraphicsCOMChild::~GraphicsCOMChild() {
+inline CGammaRamp::~CGammaRamp() {
 	g_gameGL->RemoveResource(this);
 }
 
 // Never called: the deleting destructor comes out behind the first function that deletes the class.
 // Layout: stand-in (a method nothing calls, kept only to place the deleting destructor)
-inline void GraphicsCOMChild::Delete_MAYBE() {
+inline void CGammaRamp::DeleteThis() {
 	delete this;
 }
 
 // Address: 0x00152230
 // Status: matching
-ULONG __stdcall GraphicsCOMChild::Release() {
+ULONG __stdcall CGammaRamp::Release() {
 	if (--this->refCnt == 0) {
 		delete this;
 		return 0;
@@ -3807,12 +3807,12 @@ ULONG __stdcall GraphicsCOMChild::Release() {
 // Status: matching
 // The destructor unregisters the object (as Release shows), so the failure path is a plain
 // delete; the null test is delete's own (an explicit `if (child != 0)` swaps esi and edi).
-HRESULT __stdcall CMGameGL::createChild(GraphicsCOMChild * * out) {
+HRESULT __stdcall CMGameGL::CreateGammaRamp(CGammaRamp * * out) {
 	HRESULT hr;
-	if (g_gammaRamp != 0) {
-		GraphicsCOMChild * child = new GraphicsCOMChild;
+	if (g_savedGammaRamp != 0) {
+		CGammaRamp * child = new CGammaRamp;
 		if (child != 0) {
-			hr = child->QueryInterface((IID *)&GraphicsCOMChild::iid, (void * *)&child);
+			hr = child->QueryInterface((IID *)&CGammaRamp::iid, (void * *)&child);
 			if (hr >= 0) {
 				hr = child->ReadGammaRamps();
 				if (hr >= 0) {
@@ -3833,7 +3833,7 @@ HRESULT __stdcall CMGameGL::createChild(GraphicsCOMChild * * out) {
 inline CSurface::CSurface() : surface(NULL), width(0), height(0), format(0xFFFFFFFF), refCount(0) {}
 inline CSurface::~CSurface() {}
 // Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-inline void CSurface::Delete_MAYBE() { delete this; } // never called; places the deleting destructor
+inline void CSurface::DeleteThis() { delete this; }   // never called; places the deleting destructor
 
 inline CSurfaceBase::CSurfaceBase() {}
 inline CSurfaceBase::~CSurfaceBase() {}
@@ -4098,11 +4098,11 @@ HRESULT __stdcall CImageSurface::CopyTo(CSurface * dest, POINT * destPoint, RECT
 HRESULT CTextureSurface::ViewTexture(UINT index) {
 	this->textureIndex = index;
 	// The flag in a local fixes the branch layout.
-	int inRange = index < g_lenOfSomeTextureArray && g_someTextureArray[index] != NULL;
+	int inRange = index < g_textureCount && g_textures[index] != NULL;
 	if (inRange) {
 		D3DSURFACE_DESC desc;
 		memset(&desc, 0, sizeof desc);
-		D3DTexture_GetLevelDesc(g_someTextureArray[index], 0, &desc);
+		D3DTexture_GetLevelDesc(g_textures[index], 0, &desc);
 		HRESULT hr = 0;
 		switch (desc.Format) {
 		case 0xC:
@@ -4119,7 +4119,7 @@ HRESULT CTextureSurface::ViewTexture(UINT index) {
 			this->bpp = 2;
 			break;
 		}
-		D3DTexture * texture = g_someTextureArray[this->textureIndex];
+		D3DTexture * texture = g_textures[this->textureIndex];
 		void * copy = NULL;
 		if (g_gameGL->IsFormatListed(desc.Format) || (copy = AllocZeroedMemory(desc.Width * desc.Height * this->bpp))) {
 			this->surface = (D3DSurface *)copy;
@@ -4328,13 +4328,13 @@ extern CMGameGL * g_gameGL;
 
 extern IDirect3D8 * g_direct3D;
 
-extern float g_someMin;
+extern float g_viewNearZ;
 // Address: 0x0022E6AC
-float g_someMin = 0.5f;
+float g_viewNearZ = 0.5f;
 
-extern float g_someMax;
+extern float g_viewFarZ;
 // Address: 0x0022E6B0
-float g_someMax = 500.0f;
+float g_viewFarZ = 500.0f;
 
 extern D3DCOLOR g_clearColour;
 
@@ -4346,14 +4346,14 @@ extern BOOL g_reverseCull;
 
 extern char g_buf[256];
 
-extern D3DGAMMARAMP * g_gammaRamp;
+extern D3DGAMMARAMP * g_savedGammaRamp;
 
 extern D3DVIEWPORT8 g_viewport;
 
-extern D3DTexture * * g_someTextureArray;
+extern D3DTexture * * g_textures;
 
-extern D3DSurface * * g_someStencilArray;
+extern D3DSurface * * g_depthSurfaces;
 
-extern UINT g_lenOfSomeTextureArray;
+extern UINT g_textureCount;
 
 extern TiledSurface g_tiles[8];

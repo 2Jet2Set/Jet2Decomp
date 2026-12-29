@@ -13,7 +13,7 @@ Smilebit's MUSASHI math library (vectors, random numbers, the sine/cosine table)
 struct SMMathExport {
 	SMVersion     version;
 	MGLSINCOS *   m_lpSinCosTable;
-	unsigned int  m_scratchState_MAYBE;   // written, never read back
+	unsigned int  m_reserved;             // written, never read back
 };
 
 // [.rdata] Address: 0x001E0EA0, 0x001E0EA4, 0x001E0EA8

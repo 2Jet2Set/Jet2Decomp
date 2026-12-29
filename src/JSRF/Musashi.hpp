@@ -22,7 +22,7 @@ CMusashi is declared in CMusashi.hpp.
 #include "../MUSASHI/CQuadBuffer.hpp"
 
 #include "../MUSASHI/CSoundManager.hpp"
-extern ISoundSystem * g_soundCOM_MAYBE;
+extern ISoundSystem * g_soundSystem;
 HRESULT StartADX();
 HRESULT __stdcall CreateSoundSystem(DWORD window, IUnknown * * out, IUnknown * outer);
 int ShutdownAdx();
@@ -40,14 +40,14 @@ HRESULT __stdcall CreateDrawFactory(CMGameGL * gameGL, CDrawFactory * * out);
 struct CQuadBatch;
 extern CQuadBatch * g_quadBatch;
 // The gamma ramp object
-#include "../MUSASHI/GraphicsCOMChild.hpp"
+#include "../MUSASHI/CGammaRamp.hpp"
 
 // The buffer object createBuffer makes into CMusashi + 0x598 (COM style):
 // slot 4 maps it, slot 5 unmaps
 #include "../MUSASHI/CVertexBuffer.hpp"
 
 // The input manager and its devices
-#include "../MUSASHI/ControllerCOM_MAYBEInterface.hpp"
+#include "../MUSASHI/InputInterfaces.hpp"
 extern IInputManager * g_inputManager;
 #include "Input/PadState.hpp"
 

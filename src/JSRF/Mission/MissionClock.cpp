@@ -30,7 +30,7 @@ CMissionClock::CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->wholeSeconds_MAYBE = wholeSeconds;
 	this->extraFlags_MAYBE = 0;
 	this->hidden = 0;
-	if (g_drawFactory->createChild(0x10, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(0x10, 0, &this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;

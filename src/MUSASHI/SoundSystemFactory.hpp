@@ -49,7 +49,7 @@ struct SoundObject {
 	virtual HRESULT __stdcall Reset() = 0;
 	virtual HRESULT __stdcall SetFormat(DWORD a) = 0;
 	virtual HRESULT __stdcall GetFormat(DWORD a) = 0;
-	virtual HRESULT __stdcall NotImplemented_MAYBE(DWORD a) = 0;   // 0x48 the stub of the sound objects (E_NOTIMPL, CSoundBuffer slot 18)
+	virtual HRESULT __stdcall NotImplemented(DWORD a) = 0;         // 0x48 the stub of the sound objects (E_NOTIMPL, CSoundBuffer slot 18)
 	virtual HRESULT __stdcall SetPaused(DWORD a) = 0;
 	virtual HRESULT __stdcall GetPosition(DWORD a, DWORD b) = 0;
 	virtual HRESULT __stdcall AddBlock(SoundCreationRecord * record) = 0;
@@ -103,22 +103,22 @@ struct SoundCreationRecord {
 	union {
 		struct {
 			union {
-				DWORD formatOrSource_MAYBE;   // 0x10
+				DWORD moduleOrData;           // 0x10
 				SoundObject * object;         // 0x10 the object it is made from (flag 0x8000)
 			};
-			DWORD valueOrSize_MAYBE;     // 0x14
-			DWORD soundFormat_MAYBE;     // 0x18
-			WORD  sizeWord_MAYBE;     // 0x1C
+			DWORD typeOrSize;            // 0x14
+			DWORD nameOrData;            // 0x18
+			WORD  language;           // 0x1C
 		};
-		char name[0x104];       // 0x10
+		char directory[0x104];  // 0x10
 	};
-	char name2[0x104];      // 0x114
+	char fileName[0x104];   // 0x114
 	DWORD regionLength;        // 0x218
-	DWORD region[4];     // 0x21C
-	DWORD streamFormat_MAYBE;        // 0x22C
+	DWORD algorithmGuid[4]; // 0x21C
+	DWORD format;                    // 0x22C
 	DWORD unused_0x230;        // 0x230
-	DWORD loopMode;        // 0x234
-	DWORD loopStart_MAYBE;        // 0x238
+	DWORD startFlags;      // 0x234
+	DWORD copyCount;              // 0x238
 };
 
 struct CSoundManager {
@@ -146,7 +146,7 @@ struct CSoundManager {
 	virtual HRESULT __stdcall Reset(int index);                                // slot 20
 	virtual HRESULT __stdcall SetFormat(int index, DWORD format);                 // slot 21
 	virtual HRESULT __stdcall GetFormat(DWORD index, DWORD format);               // slot 22
-	virtual HRESULT __stdcall CallNotImplemented_MAYBE(int index, DWORD value);                 // slot 23
+	virtual HRESULT __stdcall CallNotImplemented(int index, DWORD value);                       // slot 23
 	virtual HRESULT __stdcall SetPaused(int index, DWORD paused);                 // slot 24
 	virtual HRESULT __stdcall GetPosition(DWORD index, DWORD position, DWORD flags);   // slot 25
 	virtual HRESULT __stdcall ApplyParamsToGroup(UINT group, SoundParameters * params);                // slot 26
@@ -209,7 +209,7 @@ struct CSoundFactory {
 
 	CSoundFactory();
 
-	DWORD reserved_MAYBE;   // 0x04, zero, never read
+	DWORD reserved;         // 0x04, zero, never read
 	ULONG refCnt;         // 0x08
 };
 
@@ -220,7 +220,7 @@ typedef std::vector<CSoundManager *> SoundManagerVector;
 // The file object OpenStream opens (IFileStream of CWave.hpp).
 struct IFileStream;
 extern "C" HRESULT __stdcall OpenStream(DWORD a, DWORD b, const char * path, DWORD d, DWORD e, IFileStream * * file, DWORD g);
-int __stdcall LoadEffectsImage(DWORD * soundCOM_MAYBE, char * fpath, UINT * location);
+int __stdcall LoadEffectsImage(DWORD * soundSystem, char * fpath, UINT * location);
 
 // The sound system is a COM style class with two bases, both pure interfaces without data: the
 // interface of 36 slots (vtable 0x001E3A70, the primary base at +0) and a second interface of
@@ -257,7 +257,7 @@ struct CSoundSystem : public CSoundSystemBase {
 	virtual HRESULT __stdcall GetCaps(DSCAPS * caps);                          // 0x00168500 slot 8
 	virtual HRESULT __stdcall GetSpeakerConfig(DWORD * config);                         // 0x001684E0 slot 9
 	// slot 10: E_NOTIMPL, the body 0x001504B0 of MGameGL.cpp (folded), written here as the same code
-	virtual HRESULT __stdcall NotImplemented_MAYBE(DWORD value) { return 0x80004001; }
+	virtual HRESULT __stdcall NotImplemented(DWORD value) { return 0x80004001; }
 	virtual HRESULT __stdcall FillSoundParams(UINT index, DWORD a, DWORD b);   // 0x001685B0 forwards to slot 0x30
 	virtual HRESULT __stdcall ApplySoundParams(UINT index, DWORD a, SoundParameters * b);   // 0x00168610 forwards to slot 0x34
 	virtual HRESULT __stdcall GetSoundState(UINT index, DWORD a, DWORD * b);   // 0x00168670 forwards to slot 0x38
@@ -269,7 +269,7 @@ struct CSoundSystem : public CSoundSystemBase {
 	virtual HRESULT __stdcall ResetSound(UINT index, DWORD a);   // 0x00168910 forwards to slot 0x50
 	virtual HRESULT __stdcall SetSoundFormat(UINT index, DWORD a, DWORD b);   // 0x00168970 forwards to slot 0x54
 	virtual HRESULT __stdcall GetSoundFormat(UINT index, DWORD a, DWORD b);   // 0x001689D0 forwards to slot 0x58
-	virtual HRESULT __stdcall ForwardNotImplemented_MAYBE(UINT index, DWORD a, DWORD b);   // 0x00168A30 forwards to slot 0x5C
+	virtual HRESULT __stdcall ForwardNotImplemented(UINT index, DWORD a, DWORD b);         // 0x00168A30 forwards to slot 0x5C
 	virtual HRESULT __stdcall PauseSound(UINT index, DWORD a, DWORD b);   // 0x00168A90 forwards to slot 0x60
 	virtual HRESULT __stdcall GetSoundPosition(UINT index, DWORD a, DWORD b, DWORD c);   // 0x001687F0 slot 24, forwards to slot 0x64
 	virtual HRESULT __stdcall ApplyGroupParams(UINT index, DWORD a, SoundParameters * b);   // 0x00168B60 forwards to slot 0x68

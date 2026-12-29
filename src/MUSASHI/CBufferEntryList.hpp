@@ -45,7 +45,7 @@ struct CBufferEntryList {
 	virtual void __stdcall DrawBufferEntry(BufferEntry * entry);                     // 0x00159600
 	virtual void __stdcall InterpolateEntries(BufferEntry * from, BufferEntry * to, float t);   // 0x0015D1C0
 	virtual void __stdcall CopyEntryToBuffer(BufferEntry * entry);                            // 0x0015D2E0
-	virtual void __stdcall SetWorldMatrix_MAYBE(DWORD matrix);                               // 0x001596E0
+	virtual void __stdcall SetWorld1Matrix(DWORD matrix);                                    // 0x001596E0
 	virtual void __stdcall SkinEntry(BufferEntry * entry, const float * matrices, DWORD unused);   // 0x0015CE20
 	virtual void __stdcall SkinEntryByBone(BufferEntry * entry, const float * matrices, DWORD unused);   // 0x0015D000
 	virtual void __stdcall DrawEntryRange(BufferEntry * entry, DWORD triangles, DWORD firstIndex);   // 0x00159650
@@ -58,7 +58,7 @@ struct CBufferEntryList {
 
 	inline CBufferEntryList();
 	inline ~CBufferEntryList();
-	inline void Delete_MAYBE();
+	inline void DeleteThis();
 
 	BufferEntry * entries;                       // 0x04, registered with AddToRegistry (as a node)
 	UINT count;                                      // 0x08

@@ -317,8 +317,8 @@ HRESULT __stdcall CController::GetControllerState(int controller, ControllerReco
     out->held = item->held;
     out->signal = item->signal;
     out->repeat = item->repeat;
-    out->userData_MAYBE = item->description.userData_MAYBE;
-    out->userValue_MAYBE = item->description.userValue_MAYBE;
+    out->userData = item->description.userData;
+    out->userValue = item->description.userValue;
    }
   }
  } else {
@@ -330,8 +330,8 @@ HRESULT __stdcall CController::GetControllerState(int controller, ControllerReco
     out->held = item->held;
     out->signal = item->signal;
     out->repeat = item->repeat;
-    out->userData_MAYBE = item->description.userData_MAYBE;
-    out->userValue_MAYBE = item->description.userValue_MAYBE;
+    out->userData = item->description.userData;
+    out->userValue = item->description.userValue;
     if (out->value || out->held || out->signal || out->repeat) break;
    }
   }

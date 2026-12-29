@@ -25,7 +25,7 @@ struct CSurface {
 
 	CSurface();
 	~CSurface();
-	void Delete_MAYBE();
+	void DeleteThis();
 
 	virtual HRESULT __stdcall GetInterface(IID * riid, void * * ppvObject);                       // 0x00 0x00152360, QueryInterface
 	virtual ULONG   __stdcall AddRef();                                                           // 0x04 0x0014E1F0 (shared body)

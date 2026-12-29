@@ -121,7 +121,7 @@ struct RumbleRequest {
 	DWORD right;    // 0x14
 };
 // The controller device
-#include "../../MUSASHI/ControllerCOM_MAYBEInterface.hpp"
+#include "../../MUSASHI/InputInterfaces.hpp"
 // The property the rumble request sets (the device's slot 20)
 extern const IID g_rumbleProperty;
 

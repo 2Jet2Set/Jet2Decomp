@@ -41,7 +41,7 @@ extern UINT  g_objectCount;
 extern DWORD g_textureOps[4];
 
 // The gamma ramp object
-#include "../../MUSASHI/GraphicsCOMChild.hpp"
+#include "../../MUSASHI/CGammaRamp.hpp"
 
 // The debug font (CMGameGLFont, MUSASHI/MGameGL.hpp)
 #include "../../MUSASHI/CMGameGLFont.hpp"
@@ -932,10 +932,10 @@ void CActMan::IdleSub() {
 			lighting->setColour(this->m_Color);
 		}
 
-		g_graphicsCOMChild->setGammaRampChannel(GSF(G_CONTRAST_R), GSF(G_LUMINANCE_R), CHANNEL_R);
-		g_graphicsCOMChild->setGammaRampChannel(GSF(G_CONTRAST_G), GSF(G_LUMINANCE_G), CHANNEL_G);
-		g_graphicsCOMChild->setGammaRampChannel(GSF(G_CONTRAST_B), GSF(G_LUMINANCE_B), CHANNEL_B);
-		g_graphicsCOMChild->commitGammaRamp();
+		g_gammaRamp->setGammaRampChannel(GSF(G_CONTRAST_R), GSF(G_LUMINANCE_R), CHANNEL_R);
+		g_gammaRamp->setGammaRampChannel(GSF(G_CONTRAST_G), GSF(G_LUMINANCE_G), CHANNEL_G);
+		g_gammaRamp->setGammaRampChannel(GSF(G_CONTRAST_B), GSF(G_LUMINANCE_B), CHANNEL_B);
+		g_gammaRamp->commitGammaRamp();
 
 		g_pMGameGLInterface->setMipMapLODBias(0, GSF(MIPMAPLOD_BIAS));
 		g_pMGameGLInterface->setMipMapLODBias(1, GSF(MIPMAPLOD_BIAS));

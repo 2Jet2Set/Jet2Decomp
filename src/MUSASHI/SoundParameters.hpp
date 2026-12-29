@@ -44,7 +44,7 @@ struct SoundParameters {
 	DWORD            unused_0x08;            // 0x08
 	int              volume;              // 0x0C in 1/10000 (flag 0x2)
 	DWORD            frequency;           // 0x10 (flag 0x4)
-	DWORD            playbackKind_MAYBE;  // 0x14 FillParams hands out 3 for flag 0x800
+	DWORD            supportedBlockKind;  // 0x14 FillParams hands out 3 for flag 0x800
 	DWORD            fadeStep;            // 0x18 the level a fade moves by each update (flag 0x1000)
 	DWORD            loopCount;           // 0x1C how often the sound plays, -1 for ever (flag 0x2000)
 	DWORD            loopStart;           // 0x20 milliseconds, or bytes with flag 0x2000000 (flag 0x4000)

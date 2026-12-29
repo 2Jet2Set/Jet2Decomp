@@ -126,4 +126,4 @@ LONG g_eventObjectCount = 0;
 
 // The server lock count beside the object count; the factory's LockServer counts in g_eventLockCount.
 // Address: 0x002651CC
-LONG g_eventServerLocks_MAYBE = 0;
+LONG g_eventServerLocks = 0;

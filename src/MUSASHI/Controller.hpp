@@ -37,8 +37,8 @@ struct ControllerRecord {
 	DWORD held;
 	DWORD signal;
 	DWORD repeat;
-	void * userData_MAYBE;
-	DWORD userValue_MAYBE;
+	void * userData;
+	DWORD userValue;
 	// Layout: stand-in (placement new of the record's own: the vector's helpers that construct records then wait for
 	// it as they do in the original, where the list's node asks for the global one first; the code is the same)
 	template<class T> void * operator new(size_t, T * where) { return where; }

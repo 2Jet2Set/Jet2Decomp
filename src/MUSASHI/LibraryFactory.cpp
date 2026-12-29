@@ -5,7 +5,7 @@ CStreamSoundFactory, 0x00172C70-0x00172FA0.
 #include "CStreamSound.hpp"
 
 // The factory's constructor, defined where the factory is made (StreamSoundFactory.cpp has why).
-inline CStreamSoundFactory::CStreamSoundFactory() : reserved_MAYBE(0), refCnt(1) {
+inline CStreamSoundFactory::CStreamSoundFactory() : reserved(0), refCnt(1) {
 }
 
 // Address: 0x00172D30

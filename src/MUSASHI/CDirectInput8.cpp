@@ -147,7 +147,7 @@ HRESULT __stdcall CDirectInput8::EnumDevicesBySemantics(DWORD a, DWORD b, DWORD 
 // Address: 0x00166C30
 // Status: matching
 CDirectInput8::CDirectInput8(IUnknown * outer)
- : outer(outer), refCnt(1), version(0), instance(0), flags_MAYBE(0) {
+ : outer(outer), refCnt(1), version(0), instance(0), unused_0x14(0) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
 	}
@@ -201,7 +201,7 @@ UINT g_directInputCount = 0;
 
 // The server lock count beside the object count; the factory's LockServer counts in g_inputFactoryLocks.
 // Address: 0x0026518C
-LONG g_directInputServerLocks_MAYBE = 0;
+LONG g_directInputServerLocks = 0;
 
 // Address: 0x00265190
 BOOL g_initDevicesDone = 0;

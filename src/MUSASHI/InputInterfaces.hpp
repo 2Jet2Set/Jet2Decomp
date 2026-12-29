@@ -1,10 +1,10 @@
-/* JSRF Decompilation: MUSASHI/ControllerCOM_MAYBEInterface.hpp
+/* JSRF Decompilation: MUSASHI/InputInterfaces.hpp
 The interfaces of the input wrapper's manager (CInputManager) and of its device objects (CInputDevice): their
 virtual members without the destructor slot each class adds. The game makes the manager with CreateInputManager, opens a
 device for each connected pad and reads its state through the tracker's description. */
 
-#ifndef CONTROLLERCOM_MAYBEINTERFACE_HPP
-#define CONTROLLERCOM_MAYBEINTERFACE_HPP
+#ifndef INPUTINTERFACES_HPP
+#define INPUTINTERFACES_HPP
 
 #include <xtl.h>
 

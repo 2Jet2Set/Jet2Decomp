@@ -36,7 +36,7 @@ float g_toleranceData = 0.0078f;
 // Address: 0x0022E584
 float g_oneData = 1.0f;
 // Address: 0x0022E588
-DWORD g_absMaskData2_MAYBE = 0x7FFFFFFF;
+DWORD g_absMaskData2 = 0x7FFFFFFF;
 
 extern unsigned int g_dwRandom;
 // Address: 0x0022E58C
@@ -44,7 +44,7 @@ unsigned int g_dwRandom = 1;
 
 
 // Address: 0x00264B7C
-DWORD g_scratchDword_MAYBE = 0;
+DWORD g_unusedDword = 0;
 // Address: 0x00264B80
 float g_scratchFloat = 0;
 
@@ -583,7 +583,7 @@ __asm {
 	movss xmm1, dword ptr [eax+0x14]
 	movss xmm2, dword ptr [eax+0x18]
 	movss xmm3, dword ptr [g_oneData]
-	movss xmm4, dword ptr [g_absMaskData2_MAYBE]
+	movss xmm4, dword ptr [g_absMaskData2]
 	mulss xmm0, dword ptr [ecx+0x10]
 	mulss xmm1, dword ptr [ecx+0x14]
 	mulss xmm2, dword ptr [ecx+0x18]
@@ -844,4 +844,4 @@ L_14C29C:
 
 
 // Address: 0x00264B84
-BYTE g_scratchBytes_MAYBE[0x20] = { 0 };
+BYTE g_unusedBytes[0x20] = { 0 };

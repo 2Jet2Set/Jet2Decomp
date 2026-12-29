@@ -671,7 +671,7 @@ LONG g_inputObjectCount = 0;
 
 // The server lock count beside the object count; the factory's LockServer counts in g_inputLockCount.
 // Address: 0x00265180
-LONG g_inputServerLocks_MAYBE = 0;
+LONG g_inputServerLocks = 0;
 
 // Address: 0x00161780
 // Status: matching

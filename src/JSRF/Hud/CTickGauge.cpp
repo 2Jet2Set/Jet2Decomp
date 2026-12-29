@@ -39,7 +39,7 @@ CTickGauge::CTickGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACT
 		this->cell = 3;
 		this->ticks = 30;
 	}
-	if (g_drawFactory->createChild(0x33, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(0x33, 0, &this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;

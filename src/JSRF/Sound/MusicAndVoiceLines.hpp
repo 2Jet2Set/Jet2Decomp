@@ -12,7 +12,7 @@ sound sources (CSoundSources.cpp; the child 0xE9 is in CVoiceQueue.hpp).
 // The second interface of the sound system, which hands out its IDirectSound
 #include "../../MUSASHI/ISoundDirectSound.hpp"
 #include "../../MUSASHI/CSoundManager.hpp"
-extern ISoundSystem * g_soundCOM_MAYBE;
+extern ISoundSystem * g_soundSystem;
 extern const IID g_directSound8;
 extern const IID g_iidSoundDirectSound;
 

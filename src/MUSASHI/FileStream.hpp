@@ -9,7 +9,7 @@ CMemoryStream): open (slot 3), read, seek, position,
 length, name, and so on. The object passes every call on to one of two inner streams: a memory
 stream (IMemoryStream of CMemoryStream, +0x0C, made by CreateMemStreamFromBuffer from a buffer) or a file stream
 (CLoopingStream, +0x10, opened with a path). A read that carries the flag 0x20
-is asynchronous: it records the request (+0x24 to +0x34) and arms a timer object (+0x14) whose
+is asynchronous: it records the request (+0x24 to +0x34) and resumes a thread (+0x14) whose
 callback (0x00178280) calls ReadNextChunk, which reads one chunk (+0x38 bytes) per tick and signals
 the event objects +0x18 and +0x1C when it is done. The objects at +0x14, +0x18, +0x1C and +0x20
 are made by StartAlertableThread and MakeNamedEvent and are only used through a few
@@ -30,20 +30,20 @@ extern const IID IID_IFileStream;     // the interface id of the stream
 struct ExtStreamParams;                 // the 0x28 or 0x30 byte description of slots 10 and 11 (CWave.hpp)
 struct CFileStream;
 
-// The objects at +0x14 (a timer that calls back), +0x18, +0x1C and +0x20 (events), as far as the
+// The objects at +0x14 (the thread that reads), +0x18, +0x1C and +0x20 (events), as far as the
 // object uses them: the slot numbers are those of the calls.
-// Layout: stand-in (one made-up interface cast over both the event groups and the timer, where their classes belong)
+// Layout: stand-in (one made-up interface cast over both the event groups and the thread, where their classes belong)
 struct __declspec(novtable) ISyncObject {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
 	virtual ULONG __stdcall AddRef() = 0;
 	virtual ULONG __stdcall Release() = 0;
-	virtual HRESULT __stdcall MakeEvent_MAYBE() = 0;
-	virtual HRESULT __stdcall GetEvent_MAYBE() = 0;
+	virtual HRESULT __stdcall MakeEvent() = 0;
+	virtual HRESULT __stdcall GetEvent() = 0;
 	virtual HRESULT __stdcall Wait(DWORD timeout, DWORD b) = 0;     // 0x14 wait
 	virtual HRESULT __stdcall SetEventTree(DWORD a) = 0;                    // 0x18
 	virtual HRESULT __stdcall ResetEventTree(DWORD a) = 0;                    // 0x1C
-	virtual HRESULT __stdcall AddChild_MAYBE() = 0;
-	virtual HRESULT __stdcall GetChild_MAYBE() = 0;
+	virtual HRESULT __stdcall AddChild() = 0;
+	virtual HRESULT __stdcall GetChild() = 0;
 	virtual HRESULT __stdcall Resume() = 0;                           // 0x28
 	virtual HRESULT __stdcall Suspend() = 0;                           // 0x2C
 };
@@ -76,7 +76,7 @@ struct __declspec(novtable) ILoopingStream {
 // path, or, for a memory stream, the buffer and its size.
 struct OpenDesc {
 	DWORD size;            // 0x00 0x10C
-	DWORD mode;            // 0x04 2 memory, 4 file; bit 3 (8) starts the timer, bit 4 (0x10) unknown
+	DWORD mode;            // 0x04 2 memory, 4 file; bit 3 (8) starts the thread, bit 4 (0x10) unknown
 	union {
 		char path[0x104];  // 0x08
 		struct {
@@ -130,10 +130,10 @@ struct CFileStream {
 	ULONG refCnt;              // 0x08
 	IMemoryStream * memStream;   // 0x0C
 	ILoopingStream * fileStream;      // 0x10
-	ISyncObject * timer;         // 0x14
+	ISyncObject * readThread;    // 0x14
 	ISyncObject * doneEvent;      // 0x18
-	ISyncObject * busyEvent_MAYBE; // 0x1C
-	ISyncObject * finishEvent_MAYBE; // 0x20
+	ISyncObject * busyEvent;       // 0x1C
+	ISyncObject * finishEvent;       // 0x20
 	BYTE * requestBuffer;      // 0x24 the destination of the asynchronous read
 	DWORD requestSize;         // 0x28
 	DWORD * requestDone;       // 0x2C
