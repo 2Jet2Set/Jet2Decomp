@@ -11,7 +11,7 @@ The functions that reach a CMissionWindow by its action id; for an id outside th
 // Status: matching
 void __cdecl SetWindowPartFlags(UINT ActID, UINT mask, int on) {
 	CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
-	if (ActID >= 0x115E && ActID <= 0x1162 && window != NULL) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX && window != NULL) {
 		window->SetPartFlags(mask, on);
 	}
 }
@@ -19,7 +19,7 @@ void __cdecl SetWindowPartFlags(UINT ActID, UINT mask, int on) {
 // Address: 0x00106BD0
 // Status: matching
 void __cdecl SetWindowParts(UINT ActID, UINT mask, int make) {
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			window->SetParts(mask, make);
@@ -32,7 +32,7 @@ void __cdecl SetWindowParts(UINT ActID, UINT mask, int make) {
 // Shows the sign of an exit, or takes it away: a marker with the exit's name, or the caption of part 7
 // for an entry that has none.
 void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on) {
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (on != 0) {
 			if (entry < 0x17) {
@@ -62,7 +62,7 @@ void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on
 // Address: 0x00106D00
 // Status: matching
 void __cdecl SetWindowFlagMarker(UINT ActID, D3DVECTOR * point, int on) {
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			window->SetMarkerPart(1, 0, point, on);
@@ -74,7 +74,7 @@ void __cdecl SetWindowFlagMarker(UINT ActID, D3DVECTOR * point, int on) {
 // Status: matching
 void __cdecl MakeWindowCounter(UINT ActID, int part, int count, int total, int unused) {
 	CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
-	if (ActID >= 0x115E && ActID <= 0x1162 && window != NULL) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX && window != NULL) {
 		window->MakeCounter(part, count, total, unused);
 	}
 }
@@ -90,7 +90,7 @@ void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode) {
 	if (mission != NULL) {
 		mission->FillMissionStats(&block);
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
-		if (ActID >= 0x115E && ActID <= 0x1162 && window != NULL) {
+		if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX && window != NULL) {
 			switch (mode) {
 			case 0:
 				if (window->partFlags & 0x8000) {
@@ -112,7 +112,7 @@ void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode) {
 // Stores the values of a popup by kind (0-3, each with its own words at 0x16C4-0x16E0) and
 // makes it.
 void __cdecl ShowWindowPopup(UINT ActID, UINT type, int first, int second, int third) {
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			switch (type) {
@@ -140,7 +140,7 @@ void __cdecl ShowWindowPopup(UINT ActID, UINT type, int first, int second, int t
 // Address: 0x00106F10
 // Status: matching
 void __cdecl ShowWindowClearScreen(UINT ActID, UINT clearType) {
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			window->ShowClearScreen(clearType);
@@ -151,7 +151,7 @@ void __cdecl ShowWindowClearScreen(UINT ActID, UINT clearType) {
 // Address: 0x00106F40
 // Status: matching
 void __cdecl ShowWindowMenu(UINT ActID, int kind) {
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			window->ShowMenu(kind);
@@ -163,7 +163,7 @@ void __cdecl ShowWindowMenu(UINT ActID, int kind) {
 // Status: matching
 int __cdecl IsWindowClearScreenGone(UINT ActID) {
 	int result = 0;
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			result = window->IsClearScreenGone();
@@ -177,7 +177,7 @@ int __cdecl IsWindowClearScreenGone(UINT ActID) {
 // Status: matching
 int __cdecl WindowMenuSelection(UINT windowID) {
 	int result = 0;
-	if (windowID >= 0x115E && windowID <= 0x1162) {
+	if (windowID >= eACTID_MISSIONWINDOW_MIN && windowID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)windowID);
 		if (window != NULL) {
 			result = window->MenuClosedEntry();
@@ -223,7 +223,7 @@ void __cdecl UpdatePlayerWindowSprite(UINT playerId, UINT key, UINT operation) {
 // Status: matching
 // The same four calls as UpdatePlayerWindowSprite, with a point given by the caller and sprites of the kind 1.
 void __cdecl UpdateWindowSprite(UINT ActID, UINT key, D3DVECTOR * point, UINT operation) {
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			switch (operation) {
@@ -247,7 +247,7 @@ void __cdecl UpdateWindowSprite(UINT ActID, UINT key, D3DVECTOR * point, UINT op
 // Address: 0x00107130
 // Status: matching
 void __cdecl StartWindowCanAnimation(UINT ActID) {
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			window->StartCanAnimation();
@@ -258,7 +258,7 @@ void __cdecl StartWindowCanAnimation(UINT ActID) {
 // Address: 0x00107160
 // Status: matching
 void __cdecl UseCanPowerUp(UINT ActID, int count) {
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			window->StartCanPowerUp(count);
@@ -271,7 +271,7 @@ void __cdecl UseCanPowerUp(UINT ActID, int count) {
 // A static member of PlayerCamera (PlayerHelpers calls it as such: it shows the
 // can count); it does not use the camera.
 void PlayerCamera::SetOverlaySprayCans(eACTID overlay, int cans) {
-	if ((UINT)overlay >= 0x115E && (UINT)overlay <= 0x1162) {
+	if ((UINT)overlay >= eACTID_MISSIONWINDOW_MIN && (UINT)overlay <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction(overlay);
 		if (window != NULL) {
 			window->SetSprayCans(cans);
@@ -282,7 +282,7 @@ void PlayerCamera::SetOverlaySprayCans(eACTID overlay, int cans) {
 // Address: 0x001071C0
 // Status: matching
 void __cdecl MakeWindowThrowOrFall(UINT ActID, int type, int modelKind, float throwAngle) {
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			window->MakeThrowOrFall(type, modelKind, throwAngle);
@@ -293,7 +293,7 @@ void __cdecl MakeWindowThrowOrFall(UINT ActID, int type, int modelKind, float th
 // Address: 0x00107200
 // Status: matching
 void __cdecl SetWindowItemRoulette(UINT ActID, int stop) {
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			window->SetItemRoulette(stop);
@@ -305,7 +305,7 @@ void __cdecl SetWindowItemRoulette(UINT ActID, int stop) {
 // Status: matching
 // Without a window (id out of range, or no action) the answer is 1.
 BOOL __cdecl IsWindowItemRouletteDone(UINT ActID) {
-	if (ActID >= 0x115E && ActID <= 0x1162) {
+	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			return window->IsItemRouletteDone();

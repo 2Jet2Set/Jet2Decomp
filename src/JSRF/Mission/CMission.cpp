@@ -123,7 +123,7 @@ CMission::CMission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT cha
 	setupProgress = 0;
 	this->idDigits34 = idDigits34 & 0xFFFF;
 	missionId = (this->chapter << 16) | this->idDigits34;
-	nextSwitcherFunction = 0;
+	nextSwitcherFunction = STATE_QUEUE_MISSION_BIN;
 	m_dwOnscreenTimerFrames = 0;
 	g_lpActMan->SetGlobal(eGLOBAL_NEXTMISSIONDIGITS34, 0xFFFFFFFF);
 	UINT i;
@@ -206,7 +206,7 @@ CMission::CMission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT cha
 // Queues the mission bin read, then waits for the stage files (state 1).
 void CMission::QueueMssnBin() {
 	if (!IsReadPending() && FileQueue(eFILETYPE_MISSIONBIN, missionId)) {
-		nextSwitcherFunction = 1;
+		nextSwitcherFunction = STATE_WAIT_MISSION_BIN;
 	}
 }
 
@@ -215,7 +215,7 @@ void CMission::QueueMssnBin() {
 // Queues the mission data read (state 4).
 void CMission::QueueMssnDat() {
 	if (!IsReadPending() && FileQueue(eFILETYPE_MISSIONDAT, missionId)) {
-		nextSwitcherFunction = 4;
+		nextSwitcherFunction = STATE_WAIT_MISSION_DAT;
 	}
 }
 
@@ -224,11 +224,11 @@ void CMission::QueueMssnDat() {
 // Queues the mark file of the mission bin, or goes on when it is loaded.
 void CMission::QueueMark() {
 	if (FileCheck(eFILETYPE_MARKDEFAULT, bin->multipleControllers)) {
-		nextSwitcherFunction = 7;
+		nextSwitcherFunction = STATE_READ_RESOURCE_LIST;
 		return;
 	}
 	if (!IsReadPending() && FileQueue(eFILETYPE_MARKDEFAULT, bin->multipleControllers)) {
-		nextSwitcherFunction = 6;
+		nextSwitcherFunction = STATE_WAIT_MARK;
 	}
 }
 
@@ -236,7 +236,7 @@ void CMission::QueueMark() {
 // Status: matching
 void CMission::WaitMark() {
 	if (FileCheck(eFILETYPE_MARKDEFAULT, bin->multipleControllers)) {
-		nextSwitcherFunction = 7;
+		nextSwitcherFunction = STATE_READ_RESOURCE_LIST;
 	}
 }
 
@@ -244,7 +244,7 @@ void CMission::WaitMark() {
 // Status: matching
 void CMission::QueueStage1() {
 	if (!IsReadPending() && FileQueue(eFILETYPE_STAGE1, bin->stageId)) {
-		nextSwitcherFunction = 0xA;
+		nextSwitcherFunction = STATE_WAIT_STAGE1;
 	}
 }
 
@@ -252,7 +252,7 @@ void CMission::QueueStage1() {
 // Status: matching
 void CMission::QueueStage2() {
 	if (!IsReadPending() && FileQueue(eFILETYPE_STAGE2, bin->stageId)) {
-		nextSwitcherFunction = 0xC;
+		nextSwitcherFunction = STATE_WAIT_STAGE2;
 	}
 }
 
@@ -261,7 +261,7 @@ void CMission::QueueStage2() {
 void CMission::WaitStage2() {
 	if (FileCheck(eFILETYPE_STAGE2, bin->stageId)) {
 		setupProgress = 2;
-		nextSwitcherFunction = 0xD;
+		nextSwitcherFunction = STATE_WAIT_FOR_SETUP;
 	}
 }
 
@@ -279,7 +279,7 @@ void CMission::OpenWindowMenu() {
 		}
 	}
 	g_lpActMan->setUncoveredPauseNextFrame(TRUE);
-	nextSwitcherFunction = 0x11;
+	nextSwitcherFunction = STATE_WAIT_WINDOW_MENU_CHOICE;
 }
 
 // Address: 0x0004AD70
@@ -316,7 +316,7 @@ void CMission::StartGameOverMusic() {
 		if (player != NULL) {
 			if (player->movementState == MOVESTATE_DEAD || player->movementState == MOVESTATE_LOSE) {
 				setMusic(currentBlockingCmd->args[3].i, 0x14);
-				nextSwitcherFunction = 0x15;
+				nextSwitcherFunction = STATE_WAIT_GAME_OVER_MUSIC;
 			}
 		}
 	}
@@ -326,7 +326,7 @@ void CMission::StartGameOverMusic() {
 // Status: matching
 void CMission::WaitGameOverMusic() {
 	if (GetMusicState() == 2) {
-		nextSwitcherFunction = 0x16;
+		nextSwitcherFunction = STATE_SHOW_GAME_OVER_MENU;
 	}
 }
 
@@ -346,11 +346,11 @@ void CMission::WaitGameOverChoice() {
 					currentBlockingCmd->header.writes.count);
 				switch (choice) {
 				case 1:
-					nextSwitcherFunction = 0x6B;
+					nextSwitcherFunction = STATE_RESTART_MISSION;
 					break;
 				case 0:
 					g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareTitle);
-					nextSwitcherFunction = 0x63;
+					nextSwitcherFunction = STATE_START_QUIT_EXIT;
 					break;
 				}
 			}
@@ -382,7 +382,7 @@ void CMission::SendToVictoryPlace() {
 		}
 		state->RequestVictoryAnimation();
 	}
-	nextSwitcherFunction = 0x19;
+	nextSwitcherFunction = STATE_WAIT_VICTORY_PLACE;
 }
 
 // Address: 0x0004AFC0
@@ -392,7 +392,7 @@ void CMission::WaitVictoryPlace() {
 		(eACTID)(currentBlockingCmd->args[0].i + eACTID_PLAYERINPUT_MIN));
 	if (state != NULL) {
 		if ((state->state == ePLAYERINPUT_PAD || state->state == ePLAYERINPUT_REPLAYOVER) && state->cutsceneActive == 0) {
-			nextSwitcherFunction = 0x1A;
+			nextSwitcherFunction = STATE_START_VICTORY_MUSIC;
 		}
 	}
 }
@@ -405,7 +405,7 @@ void CMission::StartVictoryMusic() {
 	Cmd * cmd = currentBlockingCmd;
 	musicIs10 = (cmd->args[4].i == 10);
 	setMusic(cmd->args[4].i, 0);
-	nextSwitcherFunction = 0x1B;
+	nextSwitcherFunction = STATE_WAIT_VICTORY_MUSIC;
 }
 
 // Address: 0x0004B050
@@ -418,7 +418,7 @@ void CMission::WaitVictoryMusic() {
 		playing = GetMusicState();
 	}
 	if (playing == 2) {
-		nextSwitcherFunction = 0x1C;
+		nextSwitcherFunction = STATE_START_VICTORY_DANCE;
 	}
 }
 
@@ -427,7 +427,7 @@ void CMission::WaitVictoryMusic() {
 void CMission::PauseForReconnect() {
 	g_lpActMan->setUncoveredPauseNextFrame(TRUE);
 	showReconnectNMessage(g_activeController);
-	nextSwitcherFunction = 0x21;
+	nextSwitcherFunction = STATE_END_RECONNECT_PAUSE;
 }
 
 // Address: 0x0004B0B0
@@ -435,7 +435,7 @@ void CMission::PauseForReconnect() {
 void CMission::EndReconnectPause() {
 	if (IsMessageBoxAbsent()) {
 		g_lpActMan->setUncoveredPauseNextFrame(FALSE);
-		nextSwitcherFunction = 0x1F;
+		nextSwitcherFunction = STATE_WAIT_TALK_EVENT;
 	}
 }
 
@@ -447,7 +447,7 @@ void CMission::ShowTextWindow1() {
 	ShowTextMessage(1, cmd->args[7].i, cmd->args[8].i, cmd->args[g_Language.Get()].s, 0);
 	showText1PageCountdown = showText1PageFrames = 60;
 	g_lpActMan->setUncoveredPauseNextFrame(TRUE);
-	nextSwitcherFunction = 0x23;
+	nextSwitcherFunction = STATE_WAIT_TEXT_WINDOW1;
 }
 
 // Address: 0x0004B140
@@ -460,7 +460,7 @@ void CMission::WaitTextWindow1() {
 			return;
 		}
 	case 0:
-		nextSwitcherFunction = 0x24;
+		nextSwitcherFunction = STATE_START_YES_NO_CHOICE1;
 		break;
 	case 1:
 		if (showText1PageCountdown > 0) {
@@ -479,7 +479,7 @@ void CMission::StartYesNoChoice1() {
 	choiceMade = 0;
 	yesNoResponses[0] = -1;
 	MakeChoiceBox(&choiceMade, &yesNoResponses[0]);
-	nextSwitcherFunction = 0x25;
+	nextSwitcherFunction = STATE_FINISH_YES_NO_CHOICE1;
 }
 
 // Address: 0x0004B1E0
@@ -502,7 +502,7 @@ void CMission::ShowTextWindow0() {
 	ShowTextMessage(0, cmd->args[7].i, cmd->args[8].i, cmd->args[g_Language.Get()].s, 0);
 	transmissionPageCountdown = transmissionPageFrames = 60;
 	g_lpActMan->setUncoveredPauseNextFrame(TRUE);
-	nextSwitcherFunction = 0x27;
+	nextSwitcherFunction = STATE_WAIT_TEXT_WINDOW0;
 }
 
 // Address: 0x0004B290
@@ -515,7 +515,7 @@ void CMission::WaitTextWindow0() {
 			return;
 		}
 	case 0:
-		nextSwitcherFunction = 0x28;
+		nextSwitcherFunction = STATE_START_YES_NO_CHOICE0;
 		break;
 	case 1:
 		if (transmissionPageCountdown > 0) {
@@ -534,7 +534,7 @@ void CMission::StartYesNoChoice0() {
 	choiceMade = 0;
 	yesNoResponses[0] = -1;
 	MakeChoiceBox(&choiceMade, &yesNoResponses[0]);
-	nextSwitcherFunction = 0x29;
+	nextSwitcherFunction = STATE_FINISH_YES_NO_CHOICE0;
 }
 
 // Address: 0x0004B330
@@ -557,7 +557,7 @@ void CMission::ShowTextWindow2() {
 	ShowTextMessage(2, 0, cmd->args[7].i, cmd->args[g_Language.Get()].s, 0);
 	showTextPageCountdown = showTextPageFrames = 60;
 	g_lpActMan->setUncoveredPauseNextFrame(TRUE);
-	nextSwitcherFunction = 0x2B;
+	nextSwitcherFunction = STATE_WAIT_TEXT_WINDOW2;
 }
 
 // Address: 0x0004B3E0
@@ -570,7 +570,7 @@ void CMission::WaitTextWindow2() {
 			return;
 		}
 	case 0:
-		nextSwitcherFunction = 0x2C;
+		nextSwitcherFunction = STATE_START_YES_NO_CHOICE2;
 		break;
 	case 1:
 		if (showTextPageCountdown > 0) {
@@ -589,7 +589,7 @@ void CMission::StartYesNoChoice2() {
 	choiceMade = 0;
 	yesNoResponses[0] = -1;
 	MakeChoiceBox(&choiceMade, &yesNoResponses[0]);
-	nextSwitcherFunction = 0x2D;
+	nextSwitcherFunction = STATE_FINISH_YES_NO_CHOICE2;
 }
 
 // Address: 0x0004B480
@@ -606,35 +606,35 @@ void CMission::FinishYesNoChoice2() {
 
 // Address: 0x0004B4D0
 // Status: matching
-void CMission::GoToState2F() {
-	nextSwitcherFunction = 0x2F;
+void CMission::EndEffectsStep1() {
+	nextSwitcherFunction = STATE_END_EFFECTS_STEP2;
 }
 
 // Address: 0x0004B4E0
 // Status: matching
-void CMission::GoToState30() {
-	nextSwitcherFunction = 0x30;
+void CMission::EndEffectsStep2() {
+	nextSwitcherFunction = STATE_END_EFFECTS;
 }
 
 // Address: 0x0004B4F0
 // Status: matching
 void CMission::EndEffects() {
 	EndAllEffects();
-	nextSwitcherFunction = 0x31;
+	nextSwitcherFunction = STATE_EFFECTS_ENDED;
 }
 
 // Address: 0x0004B510
 // Status: matching
 void CMission::StartRaceResultsDelay() {
 	frameCountdown = 180;
-	nextSwitcherFunction = 0x33;
+	nextSwitcherFunction = STATE_WAIT_RACE_RESULTS_DELAY;
 }
 
 // Address: 0x0004B530
 // Status: matching
 void CMission::WaitRaceResultsDelay() {
 	if (--frameCountdown == 0) {
-		nextSwitcherFunction = 0x34;
+		nextSwitcherFunction = STATE_START_RACE_RESULTS_MUSIC;
 	}
 }
 
@@ -644,7 +644,7 @@ void CMission::StartRaceResultsMusic() {
 	Cmd * cmd = currentBlockingCmd;
 	musicIs10 = (cmd->args[3].i == 10);
 	setMusic(cmd->args[3].i, 0x14);
-	nextSwitcherFunction = 0x35;
+	nextSwitcherFunction = STATE_WAIT_RACE_RESULTS_MUSIC;
 }
 
 // Address: 0x0004B580
@@ -657,7 +657,7 @@ void CMission::WaitRaceResultsMusic() {
 		playing = GetMusicState();
 	}
 	if (playing == 2) {
-		nextSwitcherFunction = 0x36;
+		nextSwitcherFunction = STATE_SHOW_RACE_RESULTS;
 	}
 }
 
@@ -668,14 +668,14 @@ void CMission::WaitRaceResultsMusic() {
 void CMission::MakeCopSpawnView() {
 	copSpawnViewActID = createCopSpawnView(this,
 		&((CopSpawnData *)bin->copSpawnCameras.offset.p)[currentBlockingCmd->args[0].i]);
-	nextSwitcherFunction = 0x39;
+	nextSwitcherFunction = STATE_WAIT_COP_SPAWN_VIEW;
 }
 
 // Address: 0x0004B5F0
 // Status: matching
 void CMission::FadeToBlack() {
 	SetFadeEndColour(0xFF000000, 1.0f / 60.0f);
-	nextSwitcherFunction = 0x3B;
+	nextSwitcherFunction = STATE_LEAVE_AFTER_FADE;
 }
 
 // Address: 0x0004B610
@@ -698,7 +698,7 @@ void CMission::ShowRoboyMenu() {
 	CmdArg overlay;
 	overlay.i = eOVERLAY_ROBOYMENU;
 	ScriptShowOverlay(&overlay);
-	nextSwitcherFunction = 0x41;
+	nextSwitcherFunction = STATE_LEAVE_BY_ROBOY_EXIT;
 }
 
 // Address: 0x0004B6A0
@@ -817,14 +817,14 @@ void CMission::RankByFlags() {
 		}
 	}
 	frameCountdown = 180;
-	nextSwitcherFunction = 0x43;
+	nextSwitcherFunction = STATE_WAIT_FLAG_RESULTS_DELAY;
 }
 
 // Address: 0x0004B9D0
 // Status: matching
 void CMission::WaitFlagResultsDelay() {
 	if (--frameCountdown == 0) {
-		nextSwitcherFunction = 0x44;
+		nextSwitcherFunction = STATE_START_FLAG_RESULTS_MUSIC;
 	}
 }
 
@@ -834,7 +834,7 @@ void CMission::StartFlagResultsMusic() {
 	Cmd * cmd = currentBlockingCmd;
 	musicIs10 = (cmd->args[3].i == 10);
 	setMusic(cmd->args[3].i, 0x14);
-	nextSwitcherFunction = 0x45;
+	nextSwitcherFunction = STATE_WAIT_FLAG_RESULTS_MUSIC;
 }
 
 // Address: 0x0004BA20
@@ -847,7 +847,7 @@ void CMission::WaitFlagResultsMusic() {
 		playing = GetMusicState();
 	}
 	if (playing == 2) {
-		nextSwitcherFunction = 0x46;
+		nextSwitcherFunction = STATE_SHOW_FLAG_RESULTS;
 	}
 }
 
@@ -855,7 +855,7 @@ void CMission::WaitFlagResultsMusic() {
 // Status: matching
 void CMission::WaitBallResultsDelay() {
 	if (--frameCountdown == 0) {
-		nextSwitcherFunction = 0x4A;
+		nextSwitcherFunction = STATE_START_BALL_RESULTS_MUSIC;
 	}
 }
 
@@ -865,7 +865,7 @@ void CMission::StartBallResultsMusic() {
 	Cmd * cmd = currentBlockingCmd;
 	musicIs10 = (cmd->args[3].i == 10);
 	setMusic(cmd->args[3].i, 0x14);
-	nextSwitcherFunction = 0x4B;
+	nextSwitcherFunction = STATE_WAIT_BALL_RESULTS_MUSIC;
 }
 
 // Address: 0x0004BAA0
@@ -878,7 +878,7 @@ void CMission::WaitBallResultsMusic() {
 		playing = GetMusicState();
 	}
 	if (playing == 2) {
-		nextSwitcherFunction = 0x4C;
+		nextSwitcherFunction = STATE_SHOW_BALL_RESULTS;
 	}
 }
 
@@ -888,7 +888,7 @@ void CMission::StartBackTagResultsMusic() {
 	Cmd * cmd = currentBlockingCmd;
 	musicIs10 = (cmd->args[2].i == 10);
 	setMusic(cmd->args[2].i, 0x14);
-	nextSwitcherFunction = 0x4F;
+	nextSwitcherFunction = STATE_WAIT_BACK_TAG_RESULTS_MUSIC;
 }
 
 // Address: 0x0004BB10
@@ -901,7 +901,7 @@ void CMission::WaitBackTagResultsMusic() {
 		playing = GetMusicState();
 	}
 	if (playing == 2) {
-		nextSwitcherFunction = 0x50;
+		nextSwitcherFunction = STATE_SHOW_BACK_TAG_RESULTS;
 	}
 }
 
@@ -1028,14 +1028,14 @@ void CMission::RankByTags() {
 		}
 	}
 	frameCountdown = 180;
-	nextSwitcherFunction = 0x53;
+	nextSwitcherFunction = STATE_WAIT_TAG_RESULTS_DELAY;
 }
 
 // Address: 0x0004BE80
 // Status: matching
 void CMission::WaitTagResultsDelay() {
 	if (--frameCountdown == 0) {
-		nextSwitcherFunction = 0x54;
+		nextSwitcherFunction = STATE_START_TAG_RESULTS_MUSIC;
 	}
 }
 
@@ -1045,7 +1045,7 @@ void CMission::StartTagResultsMusic() {
 	Cmd * cmd = currentBlockingCmd;
 	musicIs10 = (cmd->args[3].i == 10);
 	setMusic(cmd->args[3].i, 0x14);
-	nextSwitcherFunction = 0x55;
+	nextSwitcherFunction = STATE_WAIT_TAG_RESULTS_MUSIC;
 }
 
 // Address: 0x0004BED0
@@ -1058,7 +1058,7 @@ void CMission::WaitTagResultsMusic() {
 		playing = GetMusicState();
 	}
 	if (playing == 2) {
-		nextSwitcherFunction = 0x56;
+		nextSwitcherFunction = STATE_SHOW_TAG_RESULTS;
 	}
 }
 
@@ -1068,7 +1068,7 @@ void CMission::StartTestRunMusic() {
 	Cmd * cmd = currentBlockingCmd;
 	musicIs10 = (cmd->args[2].i == 10);
 	setMusic(cmd->args[2].i, 0x14);
-	nextSwitcherFunction = 0x59;
+	nextSwitcherFunction = STATE_WAIT_TEST_RUN_MUSIC;
 }
 
 // Address: 0x0004BF40
@@ -1081,7 +1081,7 @@ void CMission::WaitTestRunMusic() {
 		playing = GetMusicState();
 	}
 	if (playing == 2) {
-		nextSwitcherFunction = 0x5A;
+		nextSwitcherFunction = STATE_SHOW_TEST_RUN_CLEAR;
 	}
 }
 
@@ -1115,7 +1115,7 @@ void CMission::ShowTestRunClear() {
 		}
 	}
 	EndAllEffects();
-	nextSwitcherFunction = 0x5B;
+	nextSwitcherFunction = STATE_END_TEST_RUN;
 }
 
 // Address: 0x0004C070
@@ -1144,7 +1144,7 @@ void CMission::EndFinalChapterExit() {
 void CMission::OpenUncoveredPause() {
 	SetFadeEndColour(0xFF000000, 1.0f / 60.0f);
 	CreateUncoveredPause(this);
-	nextSwitcherFunction = 0x6A;
+	nextSwitcherFunction = STATE_WAIT_UNCOVERED_PAUSE_CLOSED;
 }
 
 // Address: 0x0004C120
@@ -1153,13 +1153,13 @@ void CMission::WaitUncoveredPauseClosed() {
 	if (g_lpActMan->GetGlobal(eGLOBAL_PAUSEMENUCLOSED) != 0) {
 		if (g_lpActMan->GetGlobal(eGLOBAL_RETURNTOVERSUSMENU) != 0) {
 			g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareVsMenu);
-			nextSwitcherFunction = 0x63;
+			nextSwitcherFunction = STATE_START_QUIT_EXIT;
 		} else if (g_lpActMan->GetGlobal(eGLOBAL_RETURNTOTITLE) != 0) {
 			g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareTitle);
-			nextSwitcherFunction = 0x63;
+			nextSwitcherFunction = STATE_START_QUIT_EXIT;
 		} else {
 			g_lpActMan->setCoveredPauseNextFrame(FALSE);
-			nextSwitcherFunction = 0x6B;
+			nextSwitcherFunction = STATE_RESTART_MISSION;
 		}
 	}
 }
@@ -1192,7 +1192,7 @@ CMission::~CMission() {
 				g_ResourceManager.FreeResource(eFILETYPE_MISSIONDAT, missionId);
 			}
 			if (next->setupProgress == 1) {
-				next->nextSwitcherFunction = 3;
+				next->nextSwitcherFunction = STATE_QUEUE_MISSION_DAT;
 			}
 		} else {
 			if (keepStage == 0) {
@@ -1250,7 +1250,7 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 	}
 	if (setupProgress == 2) {
 		setupProgress = 3;
-		nextSwitcherFunction = 0xE;
+		nextSwitcherFunction = STATE_RUN_IMMEDIATE_CMDS;
 		SetGameFlags();
 		SetOverlayObjectFlags(~bin->missionFlags[1], 0);
 		SetOverlayObjectFlags(bin->missionFlags[1], 1);
@@ -1377,7 +1377,7 @@ void CMission::Exec0Default() {
 		SkipPlayerInputs();
 		inputSkipFrames--;
 	}
-	if (nextSwitcherFunction < 0x77) {
+	if (nextSwitcherFunction < STATE_NUM) {
 		SwitcherMethod method = fMissionDefaultMethods[nextSwitcherFunction];
 		if (method != NULL) {
 			(this->*method)();
@@ -1395,7 +1395,7 @@ void CMission::Exec0Event() {
 		SkipPlayerInputs();
 		inputSkipFrames--;
 	}
-	if (nextSwitcherFunction < 0x77) {
+	if (nextSwitcherFunction < STATE_NUM) {
 		SwitcherMethod method = fMissionEventMethods[nextSwitcherFunction];
 		if (method != NULL) {
 			(this->*method)();
@@ -1412,7 +1412,7 @@ void CMission::Exec0CoveredPause() {
 		SkipPlayerInputs();
 		inputSkipFrames--;
 	}
-	if (nextSwitcherFunction < 0x77) {
+	if (nextSwitcherFunction < STATE_NUM) {
 		SwitcherMethod method = fMissionCoveredPauseMethods[nextSwitcherFunction];
 		if (method != NULL) {
 			(this->*method)();
@@ -1429,7 +1429,7 @@ void CMission::Exec0UncoveredPause() {
 		SkipPlayerInputs();
 		inputSkipFrames--;
 	}
-	if (nextSwitcherFunction < 0x77) {
+	if (nextSwitcherFunction < STATE_NUM) {
 		SwitcherMethod method = fMissionUncoveredPauseMethods[nextSwitcherFunction];
 		if (method != NULL) {
 			(this->*method)();
@@ -1447,7 +1447,7 @@ void CMission::WaitMssnBin() {
 		bin = (MissionBin *)FileGet(eFILETYPE_MISSIONBIN, missionId, 0, 0);
 		stageId = bin->stageId;
 		setupProgress = 1;
-		nextSwitcherFunction = (loadOnly != 0) ? 2 : 3;
+		nextSwitcherFunction = (loadOnly != 0) ? STATE_WAIT_FOR_LAST_MISSION : STATE_QUEUE_MISSION_DAT;
 	}
 }
 
@@ -1457,7 +1457,7 @@ void CMission::WaitMssnBin() {
 void CMission::WaitMssnDat() {
 	if (FileCheck(eFILETYPE_MISSIONDAT, missionId)) {
 		g_ResourceManager.RegisterResource(eFILETYPE_MISSIONDAT, missionId);
-		nextSwitcherFunction = 5;
+		nextSwitcherFunction = STATE_QUEUE_MARK;
 	}
 }
 
@@ -1499,7 +1499,7 @@ void CMission::ReadResourceList() {
 	g_ResourceManager.FreeUnusedResources(resources, resourceCnt);
 	resourcePendingIndex = 0;
 	resourceLoading = 0;
-	nextSwitcherFunction = 8;
+	nextSwitcherFunction = STATE_LOAD_RESOURCES;
 }
 
 // Address: 0x00052350
@@ -1540,7 +1540,7 @@ void CMission::LoadResources() {
 		resourceLoading = 1;
 		return;
 	}
-	nextSwitcherFunction = 9;
+	nextSwitcherFunction = STATE_QUEUE_STAGE1;
 }
 
 // Address: 0x00052460
@@ -1550,7 +1550,7 @@ void CMission::WaitStage1() {
 	if (FileCheck(eFILETYPE_STAGE1, bin->stageId)) {
 		g_ResourceManager.RegisterResource(eFILETYPE_STAGE1, bin->stageId);
 		stageFile = FileGet(eFILETYPE_STAGE1, bin->stageId, 0, 0);
-		nextSwitcherFunction = 0xB;
+		nextSwitcherFunction = STATE_QUEUE_STAGE2;
 	}
 }
 
@@ -1560,7 +1560,7 @@ void CMission::WaitStage1() {
 void CMission::StartEvent() {
 	new Event(this, eACTID_EVENT, eACTFLAG_AFTERSORTED1, currentBlockingCmd->args[0].i);
 	SkipPlayerInputs();
-	nextSwitcherFunction = 0x13;
+	nextSwitcherFunction = STATE_END_EVENT;
 }
 
 // Address: 0x00052560
@@ -1594,7 +1594,7 @@ void CMission::ShowGameOverMenu() {
 	FreeBinData();
 	EndAllEffects();
 	DeleteOtherPlayers();
-	nextSwitcherFunction = 0x17;
+	nextSwitcherFunction = STATE_WAIT_GAME_OVER_CHOICE;
 }
 
 // Address: 0x00052640
@@ -1630,7 +1630,7 @@ void CMission::StartVictoryDance() {
 	}
 	EndAllEffects();
 	DeleteOtherPlayers();
-	nextSwitcherFunction = 0x1d;
+	nextSwitcherFunction = STATE_END_VICTORY_DANCE;
 }
 
 // Address: 0x00052780
@@ -1671,7 +1671,7 @@ void CMission::StartTalkEvent() {
 	OpenBars(0);
 	SkipPlayerInputs();
 	inputSkipFrames = 2;
-	nextSwitcherFunction = 0x1F;
+	nextSwitcherFunction = STATE_WAIT_TALK_EVENT;
 }
 
 // Address: 0x00052950
@@ -1682,7 +1682,7 @@ void CMission::WaitTalkEvent() {
 	UINT controller;
 	if (FindUnpluggedController(&controller) && inputsSkipped == 0) {
 		g_activeController = controller;
-		nextSwitcherFunction = 0x20;
+		nextSwitcherFunction = STATE_PAUSE_FOR_RECONNECT;
 		return;
 	}
 	if (g_lpActMan->GetAction(eACTID_TALKEVENT) == NULL) {
@@ -1755,7 +1755,7 @@ void CMission::ShowRaceResults() {
 		}
 	}
 	EndAllEffects();
-	nextSwitcherFunction = 0x37;
+	nextSwitcherFunction = STATE_WAIT_RACE_RESULTS_ANSWER;
 }
 
 // Address: 0x00052C50
@@ -1789,12 +1789,12 @@ void CMission::OpenMissionStartWindow() {
 	case 12:
 		MakeMissionStartWindow(0);
 		g_lpActMan->setUncoveredPauseNextFrame(1);
-		nextSwitcherFunction = 0x3D;
+		nextSwitcherFunction = STATE_WAIT_MISSION_START_WINDOW;
 		break;
 	case 1:
 		MakeMissionStartWindow(0x80000000);
 		g_lpActMan->setUncoveredPauseNextFrame(1);
-		nextSwitcherFunction = 0x3D;
+		nextSwitcherFunction = STATE_WAIT_MISSION_START_WINDOW;
 		break;
 	}
 	SkipPlayerInputs();
@@ -1884,7 +1884,7 @@ void CMission::ShowFlagResults() {
 		}
 	}
 	EndAllEffects();
-	nextSwitcherFunction = 0x47;
+	nextSwitcherFunction = STATE_WAIT_FLAG_RESULTS_ANSWER;
 }
 
 // Address: 0x00052FC0
@@ -1909,14 +1909,14 @@ void CMission::WaitForOverlayAnswer() {
 			if (IsWindowClearScreenGone(camera->windowID)) {
 				Cmd * cmd = currentBlockingCmd;
 				g_SaveData.WriteStateFlags((DWORD *)cmd->header.writes.offset.p, cmd->header.writes.count);
-				nextSwitcherFunction = 0x69;
+				nextSwitcherFunction = STATE_OPEN_UNCOVERED_PAUSE;
 				return;
 			}
 		} else {
 			if (WindowMenuSelection(camera->windowID) >= 0) {
 				Cmd * cmd = currentBlockingCmd;
 				g_SaveData.WriteStateFlags((DWORD *)cmd->header.writes.offset.p, cmd->header.writes.count);
-				nextSwitcherFunction = 0x69;
+				nextSwitcherFunction = STATE_OPEN_UNCOVERED_PAUSE;
 				return;
 			}
 		}
@@ -1970,7 +1970,7 @@ void CMission::SendPlayersAlongPath() {
 		}
 	}
 	frameCountdown = 180;
-	nextSwitcherFunction = 0x49;
+	nextSwitcherFunction = STATE_WAIT_BALL_RESULTS_DELAY;
 }
 
 // Address: 0x00053270
@@ -2022,7 +2022,7 @@ void CMission::ShowBallResults() {
 		}
 	}
 	EndAllEffects();
-	nextSwitcherFunction = 0x4D;
+	nextSwitcherFunction = STATE_WAIT_BALL_RESULTS_ANSWER;
 }
 
 // Address: 0x00053480
@@ -2087,7 +2087,7 @@ void CMission::ShowBackTagResults() {
 		}
 	}
 	EndAllEffects();
-	nextSwitcherFunction = 0x51;
+	nextSwitcherFunction = STATE_WAIT_BACK_TAG_RESULTS_ANSWER;
 }
 
 // Address: 0x00053700
@@ -2172,7 +2172,7 @@ void CMission::ShowTagResults() {
 		}
 	}
 	EndAllEffects();
-	nextSwitcherFunction = 0x57;
+	nextSwitcherFunction = STATE_WAIT_TAG_RESULTS_ANSWER;
 }
 
 // Address: 0x000539B0
@@ -2181,7 +2181,7 @@ void CMission::ShowTagResults() {
 void CMission::StartInstantExit() {
 	createNextMission(chapter, nextIdDigits34, TRUE);
 	SetFadeStartColour(0xFF000000);
-	nextSwitcherFunction = 0x5E;
+	nextSwitcherFunction = STATE_END_INSTANT_EXIT;
 }
 
 // Address: 0x000539E0
@@ -2206,7 +2206,7 @@ void CMission::EndInstantExit() {
 void CMission::StartFadeExit() {
 	SetFadeEndColour(0xFF000000, 1.0f / 60.0f);
 	createNextMission(chapter, nextIdDigits34, TRUE);
-	nextSwitcherFunction = 0x60;
+	nextSwitcherFunction = STATE_END_FADE_EXIT;
 }
 
 // Address: 0x00053A60
@@ -2217,7 +2217,7 @@ void CMission::StartCutExit() {
 	g_lpActMan->setCoveredPauseNextFrame(TRUE);
 	createNextMission(chapter, nextIdDigits34, TRUE);
 	SkipPlayerInputs();
-	nextSwitcherFunction = 0x62;
+	nextSwitcherFunction = STATE_END_CUT_EXIT;
 }
 
 // Address: 0x00053AA0
@@ -2241,7 +2241,7 @@ void CMission::EndCutExit() {
 // Exit, no new mission, step 1.
 void CMission::StartQuitExit() {
 	SkipPlayerInputs();
-	nextSwitcherFunction = 100;
+	nextSwitcherFunction = STATE_END_QUIT_EXIT;
 }
 
 // Address: 0x00053B10
@@ -2270,7 +2270,7 @@ void CMission::exitNextChapter() {
 		SetFadeEndColour(0xFF000000, 1.0f / 60.0f);
 		g_lpActMan->SetGlobal(eGLOBAL_NEXTMISSIONDIGITS34, 0xFFFFFFFF);
 		g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareEnding);
-		nextSwitcherFunction = 0x66;
+		nextSwitcherFunction = STATE_END_FINAL_CHAPTER_EXIT;
 		return;
 	}
 	g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, g_SaveData.GetReturnChapterNo());
@@ -2289,7 +2289,7 @@ void CMission::exitNextChapter() {
 void CMission::StartMenuMissionExit() {
 	SetFadeEndColour(0xFF000000, 1.0f / 60.0f);
 	createNextMission(chapter, g_lpActMan->GetGlobal(eGLOBAL_MENUSELECTEDMISSIONDIGITS34), TRUE);
-	nextSwitcherFunction = 0x68;
+	nextSwitcherFunction = STATE_END_MENU_MISSION_EXIT;
 }
 
 // Address: 0x00053C40
@@ -2316,7 +2316,7 @@ void CMission::RestartMission() {
 	g_lpActMan->setCoveredPauseNextFrame(TRUE);
 	createNextMission(chapter, idDigits34, FALSE);
 	SkipPlayerInputs();
-	nextSwitcherFunction = 0x6C;
+	nextSwitcherFunction = STATE_WAIT_RESTART;
 }
 
 // Address: 0x00053CD0
@@ -2348,7 +2348,7 @@ void CMission::StartCanThrow() {
 	DWORD spawn = g_lpActMan->GetGlobal(eGLOBAL_TAGSPAWNPOSINDEX);
 	new CCanThrow(this, childActID, eFLAGLIST_MISSION, &((Coordinates *)bin->coordinates.offset.p)[spawn].startPos, ((Coordinates *)bin->coordinates.offset.p)[spawn].startAngles);
 	g_lpActMan->SetGlobal(eGLOBAL_SPAWNPOSINDEX_BASE, spawn);
-	nextSwitcherFunction = 0x70;
+	nextSwitcherFunction = STATE_WAIT_CAN_THROW;
 }
 
 // Address: 0x00053E20
@@ -2370,7 +2370,7 @@ void CMission::WaitCanThrow() {
 	} else {
 		g_ResourceManager.FreeResource(eFILETYPE_CURRENT_PLAYER, 0);
 		g_lpActMan->SetGlobal(eGLOBAL_CHARID_P1, g_lpActMan->GetGlobal(eGLOBAL_SELECTEDCHARID));
-		nextSwitcherFunction = 0x71;
+		nextSwitcherFunction = STATE_START_CAN_FLIGHT;
 	}
 }
 
@@ -2386,7 +2386,7 @@ void CMission::RegisterPlayerFile() {
 			child->SetDelete(child);
 			child->SetDeleteChild(child->m_lpChild);
 		}
-		nextSwitcherFunction = 0x73;
+		nextSwitcherFunction = STATE_START_CAN_CATCH;
 	}
 }
 
@@ -2398,7 +2398,7 @@ void CMission::RestartWithNewPlayer() {
 	g_lpActMan->setCoveredPauseNextFrame(TRUE);
 	g_lpActMan->setEventNextFrame(FALSE);
 	createNextMission(chapter, idDigits34, FALSE);
-	nextSwitcherFunction = 0x76;
+	nextSwitcherFunction = STATE_DELETE_WHEN_NEXT_MISSION_READY;
 }
 
 // Address: 0x00053F60
@@ -2469,7 +2469,7 @@ void CMission::EndCharacterSelect() {
 	SkipPlayerInputs();
 	selectButtonPressed = 0;
 	selectFadeStarted = 0;
-	nextSwitcherFunction = 0x3F;
+	nextSwitcherFunction = STATE_LEAVE_CHARACTER_SELECT;
 }
 
 // Address: 0x00056620
@@ -2505,7 +2505,7 @@ void CMission::LeaveByRoboyExit() {
 			g_lpActMan->setCoveredPauseNextFrame(FALSE);
 			g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p,
 				currentBlockingCmd->header.writes.count);
-			nextSwitcherFunction = 0xF;
+			nextSwitcherFunction = STATE_RUN_CMDS;
 			break;
 		case eROBOYEXIT_TUTORIAL:
 			g_lpActMan->setCoveredPauseNextFrame(FALSE);
@@ -2556,7 +2556,7 @@ void CMission::StartCanFlight() {
 		new CCanFlight(this, childActID, eFLAGLIST_MISSION,
 			&((Coordinates *)bin->coordinates.offset.p)[spawn].startPos,
 			((Coordinates *)bin->coordinates.offset.p)[spawn].startAngles);
-		nextSwitcherFunction = 0x72;
+		nextSwitcherFunction = STATE_REGISTER_PLAYER_FILE;
 	}
 }
 
@@ -2570,7 +2570,7 @@ void CMission::StartCanCatch() {
 	new CCanCatch(this, childActID, eACTFLAG_NONE,
 		&((Coordinates *)bin->coordinates.offset.p)[spawn].startPos,
 		((Coordinates *)bin->coordinates.offset.p)[spawn].startAngles);
-	nextSwitcherFunction = 0x74;
+	nextSwitcherFunction = STATE_WAIT_CAN_CATCH;
 }
 
 BOOL AllFlagsTaken();
@@ -3361,11 +3361,11 @@ int CMission::startBlockingCall() {
 						if (idDigits34 == 0x61) {
 							g_lpActMan->setCoveredPauseNextFrame(FALSE);
 							g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareHandleTitleMenuSelection);
-							nextSwitcherFunction = 0x63;
+							nextSwitcherFunction = STATE_START_QUIT_EXIT;
 						} else {
 							g_lpActMan->setCoveredPauseNextFrame(FALSE);
 							g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_LoadFullRoboyMenu);
-							nextSwitcherFunction = 0x63;
+							nextSwitcherFunction = STATE_START_QUIT_EXIT;
 						}
 						return -1;
 					}
@@ -3401,14 +3401,14 @@ int CMission::startBlockingCall() {
 void CMission::setNextSwitchFuncFromCmdID(int opcode) {
 	switch (opcode) {
 	case 0xE2:
-		nextSwitcherFunction = 0x10;
+		nextSwitcherFunction = STATE_OPEN_WINDOW_MENU;
 		break;
 	case 0xE3:
 		SkipPlayerInputs();
-		nextSwitcherFunction = 0x12;
+		nextSwitcherFunction = STATE_START_EVENT;
 		break;
 	case 0xE4:
-		nextSwitcherFunction = 0x14;
+		nextSwitcherFunction = STATE_START_GAME_OVER_MUSIC;
 		break;
 	case 0xE5: {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(eACTID_PLAYERINPUT_MIN);
@@ -3418,7 +3418,7 @@ void CMission::setNextSwitchFuncFromCmdID(int opcode) {
 				player->willPlayVictoryDance = TRUE;
 			}
 		}
-		nextSwitcherFunction = (currentBlockingCmd->args[2].i != 10) ? 0x1A : 0x18;
+		nextSwitcherFunction = (currentBlockingCmd->args[2].i != 10) ? STATE_START_VICTORY_MUSIC : STATE_SEND_TO_VICTORY_PLACE;
 		break;
 	}
 	case 0xE6:
@@ -3428,58 +3428,58 @@ void CMission::setNextSwitchFuncFromCmdID(int opcode) {
 		break;
 	case 0xE7:
 		SkipPlayerInputs();
-		nextSwitcherFunction = 0x1E;
+		nextSwitcherFunction = STATE_START_TALK_EVENT;
 		break;
 	case 0xE8:
-		nextSwitcherFunction = 0x22;
+		nextSwitcherFunction = STATE_SHOW_TEXT_WINDOW1;
 		break;
 	case 0xE9:
-		nextSwitcherFunction = 0x26;
+		nextSwitcherFunction = STATE_SHOW_TEXT_WINDOW0;
 		break;
 	case 0xEA:
-		nextSwitcherFunction = 0x2A;
+		nextSwitcherFunction = STATE_SHOW_TEXT_WINDOW2;
 		break;
 	case 0xEB:
-		nextSwitcherFunction = 0x2E;
+		nextSwitcherFunction = STATE_END_EFFECTS_STEP1;
 		break;
 	case 0xEC:
-		nextSwitcherFunction = 0x32;
+		nextSwitcherFunction = STATE_START_RACE_RESULTS_DELAY;
 		break;
 	case 0xED:
 		SkipPlayerInputs();
-		nextSwitcherFunction = 0x38;
+		nextSwitcherFunction = STATE_MAKE_COP_SPAWN_VIEW;
 		break;
 	case 0xEE:
-		nextSwitcherFunction = 0x3A;
+		nextSwitcherFunction = STATE_FADE_TO_BLACK;
 		break;
 	case 0xEF:
 		SkipPlayerInputs();
-		nextSwitcherFunction = 0x3C;
+		nextSwitcherFunction = STATE_OPEN_MISSION_START_WINDOW;
 		break;
 	case 0xF2:
-		nextSwitcherFunction = 0x42;
+		nextSwitcherFunction = STATE_RANK_BY_FLAGS;
 		break;
 	case 0xF3:
-		nextSwitcherFunction = 0x48;
+		nextSwitcherFunction = STATE_SEND_PLAYERS_ALONG_PATH;
 		break;
 	case 0xF4:
-		nextSwitcherFunction = 0x4E;
+		nextSwitcherFunction = STATE_START_BACK_TAG_RESULTS_MUSIC;
 		break;
 	case 0xF5:
-		nextSwitcherFunction = 0x52;
+		nextSwitcherFunction = STATE_RANK_BY_TAGS;
 		break;
 	case 0xF6:
-		nextSwitcherFunction = 0x3E;
+		nextSwitcherFunction = STATE_END_CHARACTER_SELECT;
 		break;
 	case 0xF7:
-		nextSwitcherFunction = 0x58;
+		nextSwitcherFunction = STATE_START_TEST_RUN_MUSIC;
 		break;
 	case 0xF8:
 		SkipPlayerInputs();
-		nextSwitcherFunction = 0x40;
+		nextSwitcherFunction = STATE_SHOW_ROBOY_MENU;
 		break;
 	case 0x7E:
-		nextSwitcherFunction = 0x5C;
+		nextSwitcherFunction = STATE_WAIT_PLAYER_FREE;
 		break;
 	}
 }
@@ -3497,29 +3497,29 @@ void CMission::handleMssnExit(UINT exitIndex) {
 		SkipPlayerInputs();
 		nextIdDigits34 = exit->args[0].i;
 		g_lpActMan->SetGlobal(eGLOBAL_SPAWNPOSINDEX_BASE, exit->args[1].i);
-		nextSwitcherFunction = 0x5D;
+		nextSwitcherFunction = STATE_START_INSTANT_EXIT;
 		return;
 	case 252:
 		nextIdDigits34 = exit->args[0].i;
 		g_lpActMan->SetGlobal(eGLOBAL_SPAWNPOSINDEX_BASE, exit->args[1].i);
-		nextSwitcherFunction = 0x5F;
+		nextSwitcherFunction = STATE_START_FADE_EXIT;
 		return;
 	case 253:
 		SkipPlayerInputs();
 		nextIdDigits34 = exit->args[0].i;
 		g_lpActMan->SetGlobal(eGLOBAL_SPAWNPOSINDEX_BASE, exit->args[1].i);
-		nextSwitcherFunction = 0x61;
+		nextSwitcherFunction = STATE_START_CUT_EXIT;
 		return;
 	case 254:
 		SkipPlayerInputs();
-		nextSwitcherFunction = 0x63;
+		nextSwitcherFunction = STATE_START_QUIT_EXIT;
 		return;
 	case 255:
 		SkipPlayerInputs();
-		nextSwitcherFunction = 0x65;
+		nextSwitcherFunction = STATE_EXIT_NEXT_CHAPTER;
 		return;
 	case 257:
-		nextSwitcherFunction = 0x67;
+		nextSwitcherFunction = STATE_START_MENU_MISSION_EXIT;
 	}
 }
 
@@ -4221,7 +4221,7 @@ void CMission::WaitCanCatch() {
 			child->SetDeleteChild(child->m_lpChild);
 		}
 	} else {
-		nextSwitcherFunction = 0x75;
+		nextSwitcherFunction = STATE_RESTART_WITH_NEW_PLAYER;
 	}
 }
 
@@ -5770,7 +5770,7 @@ BOOL __cdecl FindUnpluggedController(UINT * out) {
 // this subobject separately preserves the action-pointer null test in step 0x11.
 // Layout: stand-in (a second view of the manager's fields, used to keep a null test)
 struct MissionKeyRecorderFields {
-	UINT   execSwitchValue;       // 0x44
+	UINT   step;                  // 0x44
 	BOOL   titleFileLoaded;       // 0x48, the title file FileFree'd by the destructor
 	BOOL   resetPlayerGlobals;      // 0x4C
 	DWORD  missionActID;
@@ -5889,16 +5889,16 @@ CMissionManager::CMissionManager(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	new CMissionObjectManager(this, eACTID_MISSIONOBJECTMANAGER, eACTFLAG_NONE);
 	new CStageSoundQueue(this, eACTID_STAGESOUNDQUEUE, eACTFLAG_NONE);
 	new CSoundSources(this, eACTID_SOUNDSOURCES, eACTFLAG_NONE);
-	this->missionActID = 9;
-	switch (g_lpActMan->GetGlobal((eGLOBAL)0xB)) {
-	case 0:
-		this->execSwitchValue = 0;
+	this->missionActID = eACTID_MISSION;
+	switch (g_lpActMan->GetGlobal(eGLOBAL_MISSIONMODE)) {
+	case eMISSIONMODE_GAME:
+		this->step = STEP_LOAD_FIRST_MISSION;
 		break;
-	case 1:
-		this->execSwitchValue = 0x12;
+	case eMISSIONMODE_DEMO:
+		this->step = STEP_QUEUE_TITLE_FILE;
 		break;
-	case 2:
-		this->execSwitchValue = 10;
+	case eMISSIONMODE_KEYRECORDER:
+		this->step = STEP_START_KEY_RECORDER;
 		break;
 	}
 	this->titleFileLoaded = 0;
@@ -5922,17 +5922,17 @@ CMissionManager::~CMissionManager() {
 	}
 }
 
-// The 21 steps of the manager's state machine (execSwitchValue), defined behind the steps
-extern void (__fastcall * stepTable[21])(CMissionManager *);
+// The 21 steps of the manager's state machine (step), defined behind the steps
+extern void (__fastcall * stepTable[CMissionManager::STEP_NUM])(CMissionManager *);
 
 // Address: 0x0004EF90
 // Status: matching
 // Runs the step the manager is in: a jump table of 21 steps. The linker
 // folded the identical steps 1 and 3 (and the table holds the one body twice).
 void CMissionManager::Exec0Default() {
-	UINT step = execSwitchValue;
-	if (step < 0x15) {
-		stepTable[step](this);
+	UINT index = step;
+	if (index < STEP_NUM) {
+		stepTable[index](this);
 	}
 }
 
@@ -5944,11 +5944,11 @@ void __fastcall missionSteps::loadFirstMission(CMissionManager * manager) {
 	MissionCreate(g_lpActMan->GetGlobal(eGLOBAL_CHAPTER), g_lpActMan->GetGlobal(eGLOBAL_MISSIONDIGITS34), FALSE);
 	if (g_lpActMan->GetGlobal(eGLOBAL_ISENDING) != 0) {
 		g_lpProgress->Show(1, 0);
-		mgr->execSwitchValue = 1;
+		mgr->step = CMissionManager::STEP_FINISH_MISSION_LOAD;
 		return;
 	}
 	g_lpProgress->Show(0, 1);
-	mgr->execSwitchValue = 1;
+	mgr->step = CMissionManager::STEP_FINISH_MISSION_LOAD;
 }
 
 // Address: 0x00055590
@@ -5966,8 +5966,8 @@ void __fastcall missionSteps::finishMissionLoad(CMissionManager * manager) {
 		mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 		if (mission != NULL && mission->setupProgress >= 2) {
 			mission->setupFromBin(0);
-			mgr->missionActID = 9;
-			mgr->execSwitchValue = 7;
+			mgr->missionActID = eACTID_MISSION;
+			mgr->step = CMissionManager::STEP_RUN_MISSION;
 			g_lpProgress->Hide();
 			return;
 		}
@@ -5981,7 +5981,7 @@ void __fastcall missionSteps::loadNextMission(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	MissionCreate(g_lpActMan->GetGlobal(eGLOBAL_CHAPTER), g_lpActMan->GetGlobal(eGLOBAL_NEXTMISSIONDIGITS34), FALSE);
 	g_lpProgress->Show(0, 1);
-	mgr->execSwitchValue = 3;
+	mgr->step = CMissionManager::STEP_FINISH_NEXT_MISSION_LOAD;
 }
 
 // Address: 0x0004F060
@@ -5992,11 +5992,11 @@ void __fastcall missionSteps::waitOldMissionGone(CMissionManager * manager) {
 	if (g_lpActMan->GetAction(eACTID_MISSION) == NULL) {
 		if (g_lpActMan->GetGlobal(eGLOBAL_NOLOADINGSCREEN) != 0) {
 			g_lpProgress->Show(1, 0);
-			mgr->execSwitchValue = 5;
+			mgr->step = CMissionManager::STEP_WAIT_NEXT_MISSION_LOAD;
 			return;
 		}
 		g_lpProgress->Show(0, 1);
-		mgr->execSwitchValue = 5;
+		mgr->step = CMissionManager::STEP_WAIT_NEXT_MISSION_LOAD;
 	}
 }
 
@@ -6006,7 +6006,7 @@ void __fastcall missionSteps::waitOldMissionGone(CMissionManager * manager) {
 void __fastcall missionSteps::waitNextMissionLoad(CMissionManager * manager) {
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_NEXTMISSION);
 	if (mission != NULL && mission->setupProgress >= 2) {
-		manager->execSwitchValue = 6;
+		manager->step = CMissionManager::STEP_SWAP_IN_NEXT_MISSION;
 	}
 }
 
@@ -6023,8 +6023,8 @@ void __fastcall missionSteps::swapInNextMission(CMissionManager * manager) {
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 	if (mission != NULL && mission->setupProgress >= 2) {
 		mission->setupFromBin(0);
-		mgr->missionActID = 9;
-		mgr->execSwitchValue = 7;
+		mgr->missionActID = eACTID_MISSION;
+		mgr->step = CMissionManager::STEP_RUN_MISSION;
 		g_lpProgress->Hide();
 		return;
 	}
@@ -6042,7 +6042,7 @@ void __fastcall missionSteps::runMission(CMissionManager * manager) {
 	CMission * next = (CMission *)g_lpActMan->GetAction(eACTID_NEXTMISSION);
 	if (mission != NULL) {
 		if (next != NULL) {
-			mgr->execSwitchValue = 4;
+			mgr->step = CMissionManager::STEP_WAIT_OLD_MISSION_GONE;
 		}
 		return;
 	}
@@ -6058,10 +6058,10 @@ void __fastcall missionSteps::runMission(CMissionManager * manager) {
 		FileFree(eFILETYPE_MARKPRESSORTEX, 0);
 		FileFree(eFILETYPE_MARKDEFAULT, 0);
 		g_ResourceManager.FreeAllResources();
-		mgr->execSwitchValue = 8;
+		mgr->step = CMissionManager::STEP_QUEUE_PRESSOR_TEXTURE;
 		return;
 	}
-	mgr->execSwitchValue = 2;
+	mgr->step = CMissionManager::STEP_LOAD_NEXT_MISSION;
 }
 
 // Address: 0x0004F180
@@ -6070,7 +6070,7 @@ void __fastcall missionSteps::runMission(CMissionManager * manager) {
 void __fastcall missionSteps::queuePressorTexture(CMissionManager * manager) {
 	if (!IsReadPending()) {
 		if (FileQueue(eFILETYPE_MARKPRESSORTEX, 2)) {
-			manager->execSwitchValue = 9;
+			manager->step = CMissionManager::STEP_WAIT_PRESSOR_TEXTURE;
 			g_lpProgress->Show(0, 1);
 		}
 	}
@@ -6081,7 +6081,7 @@ void __fastcall missionSteps::queuePressorTexture(CMissionManager * manager) {
 // Step 9: waits for the pressor texture file.
 void __fastcall missionSteps::waitPressorTexture(CMissionManager * manager) {
 	if (FileCheck(eFILETYPE_MARKPRESSORTEX, 2)) {
-		manager->execSwitchValue = 2;
+		manager->step = CMissionManager::STEP_LOAD_NEXT_MISSION;
 	}
 }
 
@@ -6102,7 +6102,7 @@ void __fastcall missionSteps::startKeyRecorder(CMissionManager * manager) {
 	mgr->highlightedPlayer = 0;
 	mgr->decrementHeldFrames = 0;
 	mgr->incrementHeldFrames = 0;
-	mgr->execSwitchValue = 0xB;
+	mgr->step = CMissionManager::STEP_RUN_KEY_RECORDER_MENU;
 }
 
 // Address: 0x0004F250
@@ -6152,7 +6152,7 @@ void __fastcall missionSteps::runKeyRecorderMenu(CMissionManager * manager) {
 			}
 			return;
 		}
-		mgr->execSwitchValue = 0xC;
+		mgr->step = CMissionManager::STEP_CREATE_KEY_RECORDER_MISSION;
 	}
 }
 
@@ -6161,7 +6161,7 @@ void __fastcall missionSteps::runKeyRecorderMenu(CMissionManager * manager) {
 // Step 0xC: creates the mission once the key files are in.
 void __fastcall missionSteps::createKeyRecorderMission(CMissionManager * manager) {
 	MissionCreate(g_lpActMan->GetGlobal(eGLOBAL_CHAPTER), g_lpActMan->GetGlobal(eGLOBAL_MISSIONDIGITS34), FALSE);
-	manager->execSwitchValue = 0xD;
+	manager->step = CMissionManager::STEP_FINISH_KEY_RECORDER_MISSION;
 }
 
 // Address: 0x00055670
@@ -6178,8 +6178,8 @@ void __fastcall missionSteps::finishKeyRecorderMission(CMissionManager * manager
 		mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 		if (mission != NULL && mission->setupProgress >= 2) {
 			mission->setupFromBin(0);
-			mgr->missionActID = 9;
-			mgr->execSwitchValue = 0xE;
+			mgr->missionActID = eACTID_MISSION;
+			mgr->step = CMissionManager::STEP_START_KEY_RECORDER_MISSION;
 		}
 	}
 }
@@ -6219,7 +6219,7 @@ void __fastcall missionSteps::startKeyRecorderMission(CMissionManager * manager)
 		if (mission != NULL) {
 			mission->setupFromBin(1);
 		}
-		mgr->execSwitchValue = 0xF;
+		mgr->step = CMissionManager::STEP_WAIT_KEY_RECORDER_MISSION_END;
 	}
 }
 
@@ -6228,7 +6228,7 @@ void __fastcall missionSteps::startKeyRecorderMission(CMissionManager * manager)
 // Step 0xF: waits for the mission to end.
 void __fastcall missionSteps::waitKeyRecorderMissionEnd(CMissionManager * manager) {
 	if (g_lpActMan->GetAction(eACTID_MISSION) == NULL) {
-		manager->execSwitchValue = 0x10;
+		manager->step = CMissionManager::STEP_PREPARE_KEY_SAVE;
 	}
 }
 
@@ -6264,7 +6264,7 @@ void __fastcall missionSteps::prepareKeySave(CMissionManager * manager) {
 	mgr->highlightedPlayer = 0;
 	mgr->decrementHeldFrames = 0;
 	mgr->incrementHeldFrames = 0;
-	mgr->execSwitchValue = 0x11;
+	mgr->step = CMissionManager::STEP_RUN_KEY_SAVE;
 }
 
 // Address: 0x0004F670
@@ -6302,7 +6302,7 @@ void __fastcall missionSteps::runKeySave(CMissionManager * manager) {
 void __fastcall missionSteps::queueTitleFile(CMissionManager * manager) {
 	if (!IsReadPending()) {
 		FileQueue(eFILETYPE_TITLE, 0);
-		manager->execSwitchValue = 0x13;
+		manager->step = CMissionManager::STEP_START_TITLE_DEMO;
 	}
 }
 
@@ -6314,7 +6314,7 @@ void __fastcall missionSteps::startTitleDemo(CMissionManager * manager) {
 	if (FileCheck(eFILETYPE_TITLE, 0)) {
 		mgr->titleFileLoaded = 1;
 		new CPlayDemo(manager, eACTID_PLAYDEMO, eACTFLAG_NONE, 0);
-		mgr->execSwitchValue = 0x14;
+		mgr->step = CMissionManager::STEP_END_TITLE_DEMO;
 	}
 }
 
@@ -6335,8 +6335,8 @@ void __fastcall missionSteps::endTitleDemo(CMissionManager * manager) {
 void CMissionManager::DrawListDefault(unsigned phase) {
 	CMissionManager * mgr = this;
 	char buf[1024];
-	switch (mgr->execSwitchValue) {
-	case 0x11: {
+	switch (mgr->step) {
+	case STEP_RUN_KEY_SAVE: {
 		UINT player = 0;
 		UINT y = 0x78;
 		do {
@@ -6364,7 +6364,7 @@ void CMissionManager::DrawListDefault(unsigned phase) {
 		g_lpTimesNewRoman->SetScaleAndColour(0x14, 0xFFFFFFFF);
 		break;
 	}
-	case 0xB: {
+	case STEP_RUN_KEY_RECORDER_MENU: {
 		UINT player = 0;
 		UINT y = 0x78;
 		do {
@@ -7830,7 +7830,7 @@ ePLAYERCHARID charIds[32] = {
 };
 
 // Address: 0x001F9888
-CMission::SwitcherMethod CMission::fMissionDefaultMethods[119] = {
+CMission::SwitcherMethod CMission::fMissionDefaultMethods[STATE_NUM] = {
 	&CMission::QueueMssnBin, &CMission::WaitMssnBin, &CMission::Nop0Arg,
 	&CMission::QueueMssnDat, &CMission::WaitMssnDat, &CMission::QueueMark,
 	&CMission::WaitMark, &CMission::ReadResourceList, &CMission::LoadResources,
@@ -7846,7 +7846,7 @@ CMission::SwitcherMethod CMission::fMissionDefaultMethods[119] = {
 	&CMission::StartYesNoChoice1, &CMission::FinishYesNoChoice1, &CMission::ShowTextWindow0,
 	&CMission::WaitTextWindow0, &CMission::StartYesNoChoice0, &CMission::FinishYesNoChoice0,
 	&CMission::ShowTextWindow2, &CMission::WaitTextWindow2, &CMission::StartYesNoChoice2,
-	&CMission::FinishYesNoChoice2, &CMission::GoToState2F, &CMission::GoToState30,
+	&CMission::FinishYesNoChoice2, &CMission::EndEffectsStep1, &CMission::EndEffectsStep2,
 	&CMission::EndEffects, &CMission::Nop0Arg, &CMission::StartRaceResultsDelay,
 	&CMission::WaitRaceResultsDelay, &CMission::StartRaceResultsMusic, &CMission::WaitRaceResultsMusic,
 	&CMission::ShowRaceResults, &CMission::WaitForOverlayAnswer, &CMission::MakeCopSpawnView,
@@ -7874,7 +7874,7 @@ CMission::SwitcherMethod CMission::fMissionDefaultMethods[119] = {
 };
 
 // Address: 0x001F9A68
-CMission::SwitcherMethod CMission::fMissionUncoveredPauseMethods[119] = {
+CMission::SwitcherMethod CMission::fMissionUncoveredPauseMethods[STATE_NUM] = {
 	NULL, NULL, NULL,
 	NULL, NULL, NULL,
 	NULL, NULL, NULL,
@@ -7918,7 +7918,7 @@ CMission::SwitcherMethod CMission::fMissionUncoveredPauseMethods[119] = {
 };
 
 // Address: 0x001F9C48
-CMission::SwitcherMethod CMission::fMissionCoveredPauseMethods[119] = {
+CMission::SwitcherMethod CMission::fMissionCoveredPauseMethods[STATE_NUM] = {
 	&CMission::QueueMssnBin, &CMission::WaitMssnBin, &CMission::Nop0Arg,
 	&CMission::QueueMssnDat, &CMission::WaitMssnDat, &CMission::QueueMark,
 	&CMission::WaitMark, &CMission::ReadResourceList, &CMission::LoadResources,
@@ -7962,7 +7962,7 @@ CMission::SwitcherMethod CMission::fMissionCoveredPauseMethods[119] = {
 };
 
 // Address: 0x001F9E28
-CMission::SwitcherMethod CMission::fMissionEventMethods[119] = {
+CMission::SwitcherMethod CMission::fMissionEventMethods[STATE_NUM] = {
 	NULL, NULL, NULL,
 	NULL, NULL, NULL,
 	NULL, NULL, NULL,
@@ -8006,9 +8006,9 @@ CMission::SwitcherMethod CMission::fMissionEventMethods[119] = {
 };
 
 // Address: 0x001FA008
-// The 21 steps of the mission manager's state machine (execSwitchValue); step 3 is
+// The 21 steps of the mission manager's state machine (step); step 3 is
 // step 1 (the linker folded the identical bodies).
-void (__fastcall * stepTable[21])(CMissionManager *) = {
+void (__fastcall * stepTable[CMissionManager::STEP_NUM])(CMissionManager *) = {
 	missionSteps::loadFirstMission, missionSteps::finishMissionLoad, missionSteps::loadNextMission, missionSteps::finishMissionLoad,
 	missionSteps::waitOldMissionGone, missionSteps::waitNextMissionLoad, missionSteps::swapInNextMission, missionSteps::runMission,
 	missionSteps::queuePressorTexture, missionSteps::waitPressorTexture, missionSteps::startKeyRecorder, missionSteps::runKeyRecorderMenu,
@@ -9486,14 +9486,14 @@ void CMission::RunImmediateCmds() {
 	UINT index = nextImmediateCmdIndex;
 	int opcode = RunUntilBlockingCmd();
 	if (opcode >= 0) {
-		returnSwitcherFunction = 0xE;
+		returnSwitcherFunction = STATE_RUN_IMMEDIATE_CMDS;
 		setNextSwitchFuncFromCmdID(opcode);
 		return;
 	}
 	if (index > 0 && ((Cmd *)bin->immediateCmds.offset.p)[index - 1].header.opcode == 0xE3) {
 		SkipPlayerInputs();
 	}
-	nextSwitcherFunction = 0xF;
+	nextSwitcherFunction = STATE_RUN_CMDS;
 }
 
 // Address: 0x0005BA60
@@ -9522,21 +9522,21 @@ void CMission::runNonblockingCmdsWithWait() {
 // pause-on-disconnect flags) goes to state 0x6D.
 void CMission::RunCmds() {
 	if (g_lpActMan->GetGlobal(eGLOBAL_RESTARTMISSION) != 0) {
-		nextSwitcherFunction = 0x6B;
+		nextSwitcherFunction = STATE_RESTART_MISSION;
 		return;
 	}
 	runListenerCmds((Cmd *)bin->listenerCmds.offset.p, bin->listenerCmds.count);
 	runNonblockingCmdsWithWait();
 	int opcode = startBlockingCall();
 	if (opcode >= 0) {
-		returnSwitcherFunction = 0xF;
+		returnSwitcherFunction = STATE_RUN_CMDS;
 		setNextSwitchFuncFromCmdID(opcode);
 		return;
 	}
 	if (FindUnpluggedController(&activeController) || FindPressedController(&activeController)) {
 		if ((bin->missionFlags[1] & 0x38000000) && inputsSkipped == 0) {
 			if (g_lpActMan->GetAction(eACTID_PAUSESCREEN) == NULL) {
-				nextSwitcherFunction = 0x6D;
+				nextSwitcherFunction = STATE_OPEN_PAUSE_MENU;
 			}
 		}
 	}
@@ -9556,10 +9556,10 @@ void CMission::OpenPauseMenu() {
 		g_SaveData.SetSpawnPosIndex(g_lpActMan->GetGlobal(eGLOBAL_TAGSPAWNPOSINDEX));
 		g_lpTagManager.updateSaveDataTagState();
 		g_activeController = activeController;
-		nextSwitcherFunction = 0x6E;
+		nextSwitcherFunction = STATE_WAIT_PAUSE_MENU;
 		return;
 	}
-	nextSwitcherFunction = 0xF;
+	nextSwitcherFunction = STATE_RUN_CMDS;
 }
 
 // Address: 0x0005BC20
@@ -9571,21 +9571,21 @@ void CMission::WaitPauseMenu() {
 	runNonblockingCmdsWithWait();
 	if (g_lpActMan->GetGlobal(eGLOBAL_PAUSEMENUCLOSED) != 0) {
 		if (g_lpActMan->GetGlobal(eGLOBAL_CHANGECHARACTER) != 0) {
-			nextSwitcherFunction = 0x6F;
+			nextSwitcherFunction = STATE_START_CAN_THROW;
 			return;
 		}
 		if (g_lpActMan->GetGlobal(eGLOBAL_RETURNTOVERSUSMENU) != 0) {
 			g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareVsMenu);
-			nextSwitcherFunction = 0x63;
+			nextSwitcherFunction = STATE_START_QUIT_EXIT;
 			return;
 		}
 		if (g_lpActMan->GetGlobal(eGLOBAL_RESTARTMISSION) != 0) {
 			g_lpActMan->setCoveredPauseNextFrame(FALSE);
-			nextSwitcherFunction = 0x6B;
+			nextSwitcherFunction = STATE_RESTART_MISSION;
 			return;
 		}
 		g_lpActMan->setCoveredPauseNextFrame(FALSE);
-		nextSwitcherFunction = 0xF;
+		nextSwitcherFunction = STATE_RUN_CMDS;
 	}
 }
 

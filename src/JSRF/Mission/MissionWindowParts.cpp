@@ -328,7 +328,7 @@ void CMissionWindow::ShowClearScreen(UINT clearType) {
 		this->parts[18] = id;
 		break;
 	case 16:
-		for (int i = 0x115E; i < 0x1162; i++) {
+		for (int i = eACTID_MISSIONWINDOW_MIN; i < eACTID_MISSIONWINDOW_MAX; i++) {
 			CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)i);
 			if (window != NULL) {
 				window->CloseWindow();
@@ -341,7 +341,7 @@ void CMissionWindow::ShowClearScreen(UINT clearType) {
 		parent = manager;
 		break;
 	case 17:
-		for (int i = 0x115E; i < 0x1162; i++) {
+		for (int i = eACTID_MISSIONWINDOW_MIN; i < eACTID_MISSIONWINDOW_MAX; i++) {
 			CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)i);
 			if (window != NULL) {
 				window->CloseWindow();
