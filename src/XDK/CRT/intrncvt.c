@@ -1,41 +1,12 @@
-// CompileFlags: /O1giy /Gy
+// CompileFlags: /O1giy /Ob2 /Gy /D_MT
 /* Copyright (c) 1992-2001 Microsoft Corporation. All rights reserved.
    fpw32/conv/intrncvt.c and include/cv.h; verified against the 4134 XBE. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned char u_char;
-typedef unsigned short u_short;
-typedef unsigned int u_long;
-typedef struct { u_char ld12[12]; } _LDBL12;
-typedef struct { float f; } FLOAT;
-#pragma pack(4)
-typedef struct { u_char ld[10]; } _LDOUBLE;
-#pragma pack()
-typedef struct { double x; } DOUBLE;
-typedef enum { INTRNCVT_OK, INTRNCVT_OVERFLOW, INTRNCVT_UNDERFLOW } INTRNCVT_STATUS;
+#include "cv.h"
+
 typedef u_long *intrnman;
 typedef struct { int max_exp, min_exp, precision, exp_width, format_width, bias; } FpFormatDescriptor;
 #define INTRNMAN_LEN 3
-/* The original three-word clear helper is inlined at its call sites. */
-// Layout: stand-in (a made-up macro standing for the calls of _FillZeroMan)
-#define FILL_ZERO_MAN(man) do { \
-    int i; \
-    for (i = 0; i < INTRNMAN_LEN; i++) (man)[i] = 0; \
-} while (0)
-#define MAX_ULONG ((u_long)0xffffffff)
-#define PTR_12(p) ((u_char *)(p))
-#define U_EXP_12(p) ((u_short *)(PTR_12(p)+10))
-#define UL_MANHI_12(p) ((u_long *)(PTR_12(p)+6))
-#define UL_MANLO_12(p) ((u_long *)(PTR_12(p)+2))
-#define MSB_ULONG ((u_long)0x80000000)
-#define PTR_LD(x) ((u_char *)(&(x)->ld))
-#define U_EXP_LD(p) ((u_short *)(PTR_LD(p)+8))
-#define UL_MANHI_LD(p) ((u_long *)(PTR_LD(p)+4))
-#define UL_MANLO_LD(p) ((u_long *)PTR_LD(p))
-#define U_XT_12(p) ((u_short *)PTR_12(p))
-#define UL_HI_D(p) ((u_long *)(p)+1)
-#define UL_LO_D(p) ((u_long *)(p))
-extern int __cdecl __addl(u_long, u_long, u_long *);
-extern unsigned __cdecl __strgtold12(_LDBL12 *, const char **, const char *, int, int, int, int);
+
 // Address: 0x0022F164
 static FpFormatDescriptor DoubleFormat = {1024, -1023, 53, 11, 64, 1023};
 // Address: 0x0022F17C
@@ -134,8 +105,7 @@ void _CopyMan (intrnman dest, intrnman src)
     }
 }
 
-// Not in the image: unused, dropped by /OPT:REF (in libcmt's intrncvt.obj). The
-// callers above use the FILL_ZERO_MAN loop inline.
+// Not in the image: expanded at its calls, dropped by /OPT:REF (in libcmt's intrncvt.obj).
 void _FillZeroMan(intrnman man)
 {
     int i;
@@ -221,7 +191,7 @@ INTRNCVT_STATUS _ld12cvt(_LDBL12 *pld12, void *d, FpFormatDescriptor *format)
             retval = INTRNCVT_OK;
         }
         else {
-            FILL_ZERO_MAN(man);
+            _FillZeroMan(man);
 
             retval = INTRNCVT_UNDERFLOW;
         }
@@ -234,7 +204,7 @@ INTRNCVT_STATUS _ld12cvt(_LDBL12 *pld12, void *d, FpFormatDescriptor *format)
         }
 
         if (exponent < format->min_exp - format->precision ) {
-            FILL_ZERO_MAN(man);
+            _FillZeroMan(man);
             bexp = 0;
             retval = INTRNCVT_UNDERFLOW;
         }
@@ -254,7 +224,7 @@ INTRNCVT_STATUS _ld12cvt(_LDBL12 *pld12, void *d, FpFormatDescriptor *format)
         }
 
         else if (exponent >= format->max_exp) {
-            FILL_ZERO_MAN(man);
+            _FillZeroMan(man);
             man[0] |= (1 << 31);
 
             _ShrMan(man, (format->exp_width + 1) - 1);

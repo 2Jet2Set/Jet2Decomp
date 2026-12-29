@@ -1,25 +1,9 @@
-// CompileFlags: /O1giy /Gy
+// CompileFlags: /O1giy /Gy /D_MT
 /* Copyright (c) 1991-2001 Microsoft Corporation. All rights reserved.
    Floating-point utilities
    sdktools/crt/fpw32/tran/util.c and fpw32/include/trans.h.
    Little-endian x86 macros and size optimization reproduce the XBE. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-#define D_EXP(x) ((unsigned short *)&(x)+3)
-#define D_HI(x) ((unsigned long *)&(x)+1)
-#define D_LO(x) ((unsigned long *)&(x))
-#define D_BIASM1 0x3fe
-#define INTEXP(x) ((signed short)((*D_EXP(x) & 0x7ff0) >> 4) - D_BIASM1)
-#define IS_D_INF(x) (*D_HI(x) == 0x7ff00000 && *D_LO(x) == 0)
-#define IS_D_MINF(x) (*D_HI(x) == 0xfff00000 && *D_LO(x) == 0)
-#define IS_D_QNAN(x) ((*D_EXP(x) & 0x7ff8) == 0x7ff8)
-#define IS_D_SNAN(x) ((*D_EXP(x) & 0x7ff8) == 0x7ff0 && \
-                     (*D_HI(x) << 13 || *D_LO(x)))
-#define IS_D_DENORM(x) ((*D_EXP(x) & 0x7ff0) == 0 && \
-                       (*D_HI(x) << 12 || *D_LO(x)))
-#define T_PINF 1
-#define T_NINF 2
-#define T_QNAN 3
-#define T_SNAN 4
+#include "trans.h"
 
 // The original does not validate the requested exponent.
 // Address: 0x0017EEE8
@@ -105,11 +89,6 @@ double _decomp(double x, int *pexp)
     *pexp = exp;
     return man;
 }
-
-typedef union {
-    long lng[2];
-    double dbl;
-} _dbl;
 
 #define SET_DBL(msw, lsw) lsw, msw
 #define D_IND_HI 0xfff80000

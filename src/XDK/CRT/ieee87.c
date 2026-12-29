@@ -1,62 +1,13 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* _abstract_cw, _hw_cw, _control87 and _controlfp. fpw32/tran/i386/ieee87.c. The two static conversion helpers take their
    argument in ebx, as the compiler chose for this object. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-#define IEM_INVALID 0x0001
-#define IEM_DENORMAL 0x0002
-#define IEM_ZERODIVIDE 0x0004
-#define IEM_OVERFLOW 0x0008
-#define IEM_UNDERFLOW 0x0010
-#define IEM_INEXACT 0x0020
-#define IMCW_RC 0x0C00
-#define IRC_NEAR 0x0000
-#define IRC_DOWN 0x0400
-#define IRC_UP 0x0800
-#define IRC_CHOP 0x0C00
-#define IMCW_PC 0x0300
-#define IPC_64 0x0300
-#define IPC_53 0x0200
-#define IPC_24 0x0000
-#define IMCW_IC 0x1000
-#define IIC_AFFINE 0x1000
-#define _EM_INEXACT 0x00000001
-#define _EM_UNDERFLOW 0x00000002
-#define _EM_OVERFLOW 0x00000004
-#define _EM_ZERODIVIDE 0x00000008
-#define _EM_INVALID 0x00000010
-#define _EM_DENORMAL 0x00080000
-#define _MCW_RC 0x00000300
-#define _RC_NEAR 0x00000000
-#define _RC_DOWN 0x00000100
-#define _RC_UP 0x00000200
-#define _RC_CHOP 0x00000300
-#define _MCW_PC 0x00030000
-#define _PC_64 0x00000000
-#define _PC_53 0x00010000
-#define _PC_24 0x00020000
-#define _MCW_IC 0x00040000
-#define _IC_AFFINE 0x00040000
-
-#define ISW_INVALID 0x0001
-#define ISW_DENORMAL 0x0002
-#define ISW_ZERODIVIDE 0x0004
-#define ISW_OVERFLOW 0x0008
-#define ISW_UNDERFLOW 0x0010
-#define ISW_INEXACT 0x0020
-#define _SW_INEXACT 0x00000001
-#define _SW_UNDERFLOW 0x00000002
-#define _SW_OVERFLOW 0x00000004
-#define _SW_ZERODIVIDE 0x00000008
-#define _SW_INVALID 0x00000010
-#define _SW_DENORMAL 0x00080000
-#define CONTEXT_FLOATING_POINT 0x00010008
-#define TAG_ALL_EMPTY ((unsigned int) 0xffff);
+#include "oscalls.h"
+#include <float.h>
 #include "mtdll.h"
-typedef struct { unsigned long ControlWord, StatusWord, TagWord; } FLOATING_SAVE_AREA;
-typedef struct { unsigned long ContextFlags; FLOATING_SAVE_AREA FloatSave; } CONTEXT;
-typedef struct { void *ExceptionRecord; CONTEXT *ContextRecord; } EXCEPTION_POINTERS, *PEXCEPTION_POINTERS;
+#include "trans.h"
+
+#define TAG_ALL_EMPTY ((unsigned int) 0xffff);
 #define _pxcptinfoptrs (_getptd()->_tpxcptinfoptrs)
-extern void __cdecl _setdefaultprecision(void);
 
 static unsigned int _abstract_sw(unsigned short sw);
 static unsigned int _abstract_cw(unsigned short cw);

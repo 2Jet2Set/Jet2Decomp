@@ -3,18 +3,7 @@
 ; -4 xpointers.
 
         include crt386.inc
-
-; Layout: stand-in (the constants and structure fields of the runtime's own include, written out as bare equates)
-DISPOSITION_DISMISS             equ     0
-DISPOSITION_CONTINUE_SEARCH     equ     1
-EXCEPTION_UNWIND_CONTEXT        equ     6
-FRAME_EBP_OFFSET                equ     16
-exception_flags                 equ     4
-scopetable                      equ     8
-trylevel                        equ     12
-enclosing_level                 equ     0
-filter                          equ     4
-specific_handler                equ     8
+        include exsup.inc
 
         extern  _global_unwind2:near
         extern  _local_unwind2:near
@@ -77,7 +66,7 @@ _except_handler3 proc
         mov     esi, [ebx+trylevel]             ;esi= try level
         mov     edi, [ebx+scopetable]           ;edi= scope table base
 _lh_top:
-        cmp     esi, -1
+        cmp     esi, TRYLEVEL_NONE
         je      short _lh_bagit
         lea     ecx, [esi+esi*2]                ;ecx= trylevel*3
         cmp     dword ptr [edi+ecx*4+filter], 0
@@ -134,7 +123,7 @@ _lh_continue:
         ;reload the scope table base, possibly trashed by call to filter
         mov     edi, [ebx+scopetable]
         lea     ecx, [esi+esi*2]
-        mov     esi, [edi+ecx*4+0]              ;load the enclosing trylevel
+        mov     esi, [edi+ecx*4+enclosing_level] ;load the enclosing trylevel
         jmp     short _lh_top
 
 _lh_dismiss:
@@ -148,7 +137,7 @@ _lh_bagit:
 _lh_unwinding:
         push    ebp
         lea     ebp, FRAME_EBP_OFFSET[ebx]
-        push    -1
+        push    TRYLEVEL_NONE
         push    ebx
         call    _local_unwind2
         add     esp, 8

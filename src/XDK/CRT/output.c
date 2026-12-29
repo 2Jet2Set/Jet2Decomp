@@ -1,53 +1,20 @@
-// CompileFlags: /O1giy /Ob2 /GF /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gy /D_MT
 /* Formatted output engine (_output), stdio/output.c, narrow build. */
-/* Minimal CRT declarations used by the formatted-output engine. */
 #include "fold_output.h"
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned short wchar_t;
-typedef char *va_list;
-#define _INTSIZEOF(n) ((sizeof(n) + sizeof(int) - 1) & ~(sizeof(int) - 1))
-#define va_arg(ap, t) (*(t *)((ap += _INTSIZEOF(t)) - _INTSIZEOF(t)))
-typedef int intptr_t;
-#define NULL 0
-#define INT_MAX 2147483647
-#define MB_LEN_MAX 5
-#define EOF (-1)
-#define WEOF ((wchar_t)(0xFFFF))
-#define _IOSTRG 0x0040
-#define _LEADBYTE 0x8000
-typedef struct _iobuf {
-    char *_ptr;
-    int _cnt;
-    char *_base;
-    int _flag;
-    int _file;
-    int _charbuf;
-    int _bufsiz;
-    char *_tmpfname;
-} FILE;
-typedef struct { double x; } DOUBLE;
-typedef struct { unsigned char b[10]; } LONGDOUBLE;
-extern int __mb_cur_max;
-extern const unsigned short *_pctype;
-#define MB_CUR_MAX __mb_cur_max
-#define isleadbyte(_c) (_pctype[(unsigned char)(_c)] & _LEADBYTE)
-unsigned int __cdecl strlen(const char *);
-#pragma intrinsic(strlen)
-int __cdecl wctomb(char *, wchar_t);
-int __cdecl mbtowc(wchar_t *, const char *, unsigned int);
-int __cdecl _flsbuf(int, FILE *);
-int __cdecl _putwc_lk_fn(wchar_t, FILE *);
-typedef void (*PFV)(void);
-extern PFV _cfltcvt_tab[6];
-typedef void (*PF0)(DOUBLE *, char *, int, int, int);
-typedef void (*PF1)(char *);
-typedef void (*PF3)(char *);
-#define _cfltcvt(a, b, c, d, e) (*((PF0)_cfltcvt_tab[0]))(a, b, c, d, e)
-#define _cropzeros(a) (*((PF1)_cfltcvt_tab[1]))(a)
-#define _forcdecpt(a) (*((PF3)_cfltcvt_tab[3]))(a)
-#define _putc_lk(_c, _stream) (--(_stream)->_cnt >= 0 ? 0xff & (*(_stream)->_ptr++ = (char)(_c)) : _flsbuf((_c), (_stream)))
+#include <limits.h>
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <tchar.h>
+#include "ctype.h"
+#include "fltintrn.h"
+#include "file2.h"
+
+/* The null strings are read-only without being const: libcmt's output.obj has them in a .rdata section of their own,
+   apart from the table's. */
 #pragma data_seg(push)
-// Layout: stand-in (the null strings are put in .rdata by a data_seg pragma around their definitions, only for where they are placed)
 #pragma data_seg(".rdata")
 // Address: 0x001E4474
 char __nullstring[] = "(null)";
@@ -74,9 +41,6 @@ const char __lookuptable[] = {
     0x08
 };
 
-#define _T(x) x
-typedef char TCHAR;
-typedef char _TCHAR;
 #define LOCAL(x) static x __cdecl
 
 #define LONG_IS_INT      1

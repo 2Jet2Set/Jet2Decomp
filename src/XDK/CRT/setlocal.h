@@ -15,6 +15,9 @@ extern "C" {
 #define _CLOCALEHANDLE 0        /* the handle of the C locale */
 
 extern unsigned int __lc_handle[LC_MAX - LC_MIN + 1];
+extern unsigned int __lc_codepage;
+
+extern char __decimal_point[];          /* the locale's decimal point (nlsdata1.c) */
 
 #ifdef __cplusplus
 }

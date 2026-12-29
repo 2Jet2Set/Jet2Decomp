@@ -1,38 +1,8 @@
-// CompileFlags: /O1giy /Gy
+// CompileFlags: /O1giy /Gy /D_MT
 /* Copyright (c) 1991-2001 Microsoft Corporation. All rights reserved.
    fpw32/conv/tenpow.c and fpw32/include/cv.h.
    Little-endian x86 accesses and size optimization reproduce this object. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned char u_char;
-typedef unsigned short u_short;
-typedef short s_short;
-typedef unsigned int u_long;
-typedef struct { u_char ld12[12]; } _LDBL12;
-#define _CALLTYPE5 __cdecl
-#define PTR_12(p) ((u_char *)(p))
-#define U_EXP_12(p) ((u_short *)(PTR_12(p)+10))
-#define UL_MANHI_12(p) ((u_long *)(PTR_12(p)+6))
-#define UL_MANLO_12(p) ((u_long *)(PTR_12(p)+2))
-#define U_XT_12(p) ((u_short *)PTR_12(p))
-#define UL_LO_12(p) ((u_long *)PTR_12(p))
-#define UL_MED_12(p) ((u_long *)(PTR_12(p)+4))
-#define UL_HI_12(p) ((u_long *)(PTR_12(p)+8))
-#define USHORT_12(p,i) ((u_short *)(PTR_12(p)+(i)))
-#define ULONG_12(p,i) ((u_long *)(PTR_12(p)+(i)))
-#define PUT_INF_12(p,sign) *UL_HI_12(p)=(sign)?0xffff8000:0x7fff8000; *UL_MED_12(p)=0; *UL_LO_12(p)=0;
-#define PUT_ZERO_12(p) *UL_HI_12(p)=0; *UL_MED_12(p)=0; *UL_LO_12(p)=0;
-#define ISZERO_12(p) ((*UL_HI_12(p)&0x7fffffff)==0 && *UL_MED_12(p)==0 && *UL_LO_12(p)==0)
-#define LD_MAXEXP 0x7fff
-#define LD_BIASM1 0x3ffe
-#define MSB_ULONG ((u_long)0x80000000)
-#define MSB_USHORT ((u_short)0x8000)
-#define MAX_ULONG ((u_long)0xffffffff)
-#define MAX_USHORT ((u_short)0xffff)
-int __cdecl __addl(u_long, u_long, u_long *);
-void __cdecl __shl_12(_LDBL12 *);
-void __cdecl __shr_12(_LDBL12 *);
-extern _LDBL12 _pow10pos[];
-extern _LDBL12 _pow10neg[];
+#include "cv.h"
 
 // Address: 0x0018258C
 // Status: matching

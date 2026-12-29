@@ -1,44 +1,19 @@
-// CompileFlags: /O1giy /Ob2 /GF /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gy /D_MT
 /* _beginthread, _threadstart, _endthread, _mtxthreadnotification. startup/thread.c (_XBOX build). The Xapi thread
    notification routine: initialize the floating point state of a new thread or
    release the thread's _tiddata. */
 #include "fold_xthread.h"
+#include "oscalls.h"
+#include <errno.h>
+#include <malloc.h>
+#include <process.h>
+#include "internal.h"
 #include "mtdll.h"
-#define NULL 0
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned long DWORD;
-typedef void *HANDLE;
-typedef void *LPVOID;
-typedef DWORD *LPDWORD;
-#define EINVAL 22
-#define _RT_THREAD 16
-#define CREATE_SUSPENDED 0x00000004
-#define WINAPI __stdcall
-#define errno (*_errno())
-#define _calloc_crt calloc
-#define _free_crt free
-extern void(__cdecl *_FPmtinit)(void);
-extern void(__cdecl *_FPmtterm)(void);
+#include "rterr.h"
+
 extern __declspec(thread) _ptiddata __ptd_cur;
-int *__cdecl _errno(void);
-void *__cdecl calloc(unsigned int, unsigned int);
-void __cdecl free(void *);
-void __cdecl _initptd(_ptiddata);
-void __cdecl _dosmaperr(unsigned long);
-void __cdecl _amsg_exit(int);
-__declspec(noreturn) void __cdecl _exit(int);
-int __cdecl _XcptFilter(unsigned long, void *);
-void __cdecl _endthread(void);
+
 static unsigned long WINAPI _threadstart(void *);
-HANDLE WINAPI CreateThread(void *, unsigned long, unsigned long(WINAPI *)(void *), LPVOID, DWORD, LPDWORD);
-DWORD WINAPI ResumeThread(HANDLE);
-int WINAPI CloseHandle(HANDLE);
-__declspec(noreturn) void WINAPI ExitThread(DWORD);
-DWORD WINAPI GetLastError(void);
-unsigned long __cdecl _exception_code(void);
-void *__cdecl _exception_info(void);
-#define GetExceptionCode _exception_code
-#define GetExceptionInformation (void *)_exception_info
 
 // Not in the image: unused, dropped by /OPT:REF (in libcmt's thread.obj).
 uintptr_t __cdecl _beginthread(void(__cdecl *initialcode)(void *), unsigned stacksize, void *argument) {
@@ -136,7 +111,7 @@ void __cdecl _endthread(void) {
 
 // Address: 0x00181009
 // Status: matching
-void __stdcall _mtxthreadnotification(int fCreate) {
+void WINAPI _mtxthreadnotification(BOOL fCreate) {
     if (fCreate) {
         /* Call fp initialization, if necessary. */
         if (_FPmtinit != NULL)

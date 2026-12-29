@@ -1,54 +1,16 @@
-// CompileFlags: /O1giy /Ob2 /GF /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gy /D_MT
 /* Low-level file handle table access. lowio/osfinfo.c (Xbox, multithread build). _alloc_osfhnd, _set_osfhnd and
    _open_osfhandle are not in the 4134 XBE; they are libcmt's osfinfo.obj's
    unused functions. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef struct { int osfhnd; char osfile; char pipech; int lockinitflag; char lock[28]; } ioinfo;
-#define NULL 0
-typedef int intptr_t;
-#define EBADF 9
-#define EMFILE 24
-#define FOPEN 0x01
-#define FNOINHERIT 0x10
-#define FAPPEND 0x20
-#define FTEXT 0x80
-#define _O_APPEND 0x0008
-#define _O_TEXT 0x4000
-#define _O_NOINHERIT 0x0080
-#define IOINFO_L2E 5
-#define IOINFO_ARRAY_ELTS (1 << IOINFO_L2E)
-#define IOINFO_ARRAYS 64
-#define _LOCKTAB_LOCK 10
-#define _OSFHND_LOCK 11
-#define _CRT_SPINCOUNT 4000
-#define INVALID_HANDLE_VALUE ((void *)-1)
-#define _pioinfo(i) (__pioinfo[(i) >> 5] + ((i) & 0x1f))
-#define _osfile(i) (_pioinfo(i)->osfile)
-#define _osfhnd(i) (_pioinfo(i)->osfhnd)
-#define errno (*_errno())
-#define _doserrno (*__doserrno())
-#define EnterCriticalSection RtlEnterCriticalSection
-#define LeaveCriticalSection RtlLeaveCriticalSection
-extern ioinfo *__pioinfo[];
-extern unsigned int _nhandle;
-__declspec(dllimport) void __stdcall RtlEnterCriticalSection(void *);
-__declspec(dllimport) void __stdcall RtlLeaveCriticalSection(void *);
-int *__cdecl _errno(void);
-int *__cdecl __doserrno(void);
-void __cdecl _lock(int);
-void __cdecl _unlock(int);
-int __cdecl _crtInitCritSecAndSpinCount(void *, unsigned long);
-int __cdecl _mtinitlocknum(int);
-void *__cdecl malloc(unsigned int);
-int __cdecl _lock_fhandle(int);
-void __cdecl _unlock_fhandle(int);
-int __cdecl _alloc_osfhnd(void);
-int __cdecl _set_osfhnd(int, intptr_t);
-#define _mlock _lock
-#define _munlock _unlock
-#define _malloc_crt malloc
-#define __crtInitCritSecAndSpinCount _crtInitCritSecAndSpinCount
-#define _unlock_fh _unlock_fhandle
+#include "oscalls.h"
+#include <errno.h>
+#include <fcntl.h>
+#include <io.h>
+#include <malloc.h>
+#include <stdlib.h>
+#include "internal.h"
+#include "msdos.h"
+#include "mtdll.h"
 
 // Not in the image: unused, dropped by /OPT:REF (in libcmt's osfinfo.obj).
 int __cdecl _alloc_osfhnd(void) {
@@ -216,7 +178,7 @@ int __cdecl _lock_fhandle(int fh) {
     if (pio->lockinitflag == 0) {
         _lock(_LOCKTAB_LOCK);
         if (pio->lockinitflag == 0) {
-            if (!_crtInitCritSecAndSpinCount(&(pio->lock), _CRT_SPINCOUNT)) {
+            if (!__crtInitCritSecAndSpinCount(&(pio->lock), _CRT_SPINCOUNT)) {
                 _unlock(_LOCKTAB_LOCK);
                 return 0;
             }

@@ -1,5 +1,5 @@
 /* JSRF Decompilation: XDK/CRT/file2.h
-The CRT's internal stream flags and tests beside stdio.h's, and the stream of the multithread build with its lock.
+The CRT's internal stream flags and tests beside stdio.h's, and the output of a character to a stream already locked.
 */
 
 #ifndef _INC_FILE2
@@ -28,11 +28,10 @@ extern "C" {
 #define anybuf(s)       ((s)->_flag & (_IOMYBUF|_IONBF|_IOYOURBUF))
 
 #ifdef _MT
-/* a stream past _iob[] carries its own lock */
-typedef struct {
-        FILE f;
-        CRITICAL_SECTION lock;
-}   _FILEX;
+/* putc and putwc with the stream already locked */
+#define _putc_lk(_c,_stream)    (--(_stream)->_cnt >= 0 \
+                ? 0xff & (*(_stream)->_ptr++ = (char)(_c)) :  _flsbuf((_c),(_stream)))
+wint_t __cdecl _putwc_lk(wchar_t, FILE *);
 #endif
 
 #ifdef __cplusplus

@@ -1,81 +1,417 @@
 // CompileFlags: /O1giy /Ob2 /GF /GX /Gy
 /* The character type tables. Entry 0 of
    each is EOF; the pointers skip it. */
+#include <ctype.h>
 
-// Layout: stand-in (the character classes as bare numbers; the runtime's table is written with _UPPER, _LOWER, _SPACE and the like)
 // Address: 0x001E4490
 const unsigned short _ctype[257] = {
-	0x0, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
-	0x20, 0x20, 0x28, 0x28, 0x28, 0x28, 0x28, 0x20,
-	0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
-	0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
-	0x20, 0x48, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
-	0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
-	0x10, 0x84, 0x84, 0x84, 0x84, 0x84, 0x84, 0x84,
-	0x84, 0x84, 0x84, 0x10, 0x10, 0x10, 0x10, 0x10,
-	0x10, 0x10, 0x81, 0x81, 0x81, 0x81, 0x81, 0x81,
-	0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1,
-	0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1,
-	0x1, 0x1, 0x1, 0x1, 0x10, 0x10, 0x10, 0x10,
-	0x10, 0x10, 0x82, 0x82, 0x82, 0x82, 0x82, 0x82,
-	0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2,
-	0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2,
-	0x2, 0x2, 0x2, 0x2, 0x10, 0x10, 0x10, 0x10,
-	0x20, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-	0x0
+	0,                        /* EOF */
+	_CONTROL,                 /* 00 (NUL) */
+	_CONTROL,                 /* 01 (SOH) */
+	_CONTROL,                 /* 02 (STX) */
+	_CONTROL,                 /* 03 (ETX) */
+	_CONTROL,                 /* 04 (EOT) */
+	_CONTROL,                 /* 05 (ENQ) */
+	_CONTROL,                 /* 06 (ACK) */
+	_CONTROL,                 /* 07 (BEL) */
+	_CONTROL,                 /* 08 (BS) */
+	_CONTROL+_SPACE,          /* 09 (HT) */
+	_CONTROL+_SPACE,          /* 0A (LF) */
+	_CONTROL+_SPACE,          /* 0B (VT) */
+	_CONTROL+_SPACE,          /* 0C (FF) */
+	_CONTROL+_SPACE,          /* 0D (CR) */
+	_CONTROL,                 /* 0E (SO) */
+	_CONTROL,                 /* 0F (SI) */
+	_CONTROL,                 /* 10 (DLE) */
+	_CONTROL,                 /* 11 (DC1) */
+	_CONTROL,                 /* 12 (DC2) */
+	_CONTROL,                 /* 13 (DC3) */
+	_CONTROL,                 /* 14 (DC4) */
+	_CONTROL,                 /* 15 (NAK) */
+	_CONTROL,                 /* 16 (SYN) */
+	_CONTROL,                 /* 17 (ETB) */
+	_CONTROL,                 /* 18 (CAN) */
+	_CONTROL,                 /* 19 (EM) */
+	_CONTROL,                 /* 1A (SUB) */
+	_CONTROL,                 /* 1B (ESC) */
+	_CONTROL,                 /* 1C (FS) */
+	_CONTROL,                 /* 1D (GS) */
+	_CONTROL,                 /* 1E (RS) */
+	_CONTROL,                 /* 1F (US) */
+	_SPACE+_BLANK,            /* 20 space */
+	_PUNCT,                   /* 21 ! */
+	_PUNCT,                   /* 22 " */
+	_PUNCT,                   /* 23 # */
+	_PUNCT,                   /* 24 $ */
+	_PUNCT,                   /* 25 % */
+	_PUNCT,                   /* 26 & */
+	_PUNCT,                   /* 27 ' */
+	_PUNCT,                   /* 28 ( */
+	_PUNCT,                   /* 29 ) */
+	_PUNCT,                   /* 2A * */
+	_PUNCT,                   /* 2B + */
+	_PUNCT,                   /* 2C , */
+	_PUNCT,                   /* 2D - */
+	_PUNCT,                   /* 2E . */
+	_PUNCT,                   /* 2F / */
+	_DIGIT+_HEX,              /* 30 0 */
+	_DIGIT+_HEX,              /* 31 1 */
+	_DIGIT+_HEX,              /* 32 2 */
+	_DIGIT+_HEX,              /* 33 3 */
+	_DIGIT+_HEX,              /* 34 4 */
+	_DIGIT+_HEX,              /* 35 5 */
+	_DIGIT+_HEX,              /* 36 6 */
+	_DIGIT+_HEX,              /* 37 7 */
+	_DIGIT+_HEX,              /* 38 8 */
+	_DIGIT+_HEX,              /* 39 9 */
+	_PUNCT,                   /* 3A : */
+	_PUNCT,                   /* 3B ; */
+	_PUNCT,                   /* 3C < */
+	_PUNCT,                   /* 3D = */
+	_PUNCT,                   /* 3E > */
+	_PUNCT,                   /* 3F ? */
+	_PUNCT,                   /* 40 @ */
+	_UPPER+_HEX,              /* 41 A */
+	_UPPER+_HEX,              /* 42 B */
+	_UPPER+_HEX,              /* 43 C */
+	_UPPER+_HEX,              /* 44 D */
+	_UPPER+_HEX,              /* 45 E */
+	_UPPER+_HEX,              /* 46 F */
+	_UPPER,                   /* 47 G */
+	_UPPER,                   /* 48 H */
+	_UPPER,                   /* 49 I */
+	_UPPER,                   /* 4A J */
+	_UPPER,                   /* 4B K */
+	_UPPER,                   /* 4C L */
+	_UPPER,                   /* 4D M */
+	_UPPER,                   /* 4E N */
+	_UPPER,                   /* 4F O */
+	_UPPER,                   /* 50 P */
+	_UPPER,                   /* 51 Q */
+	_UPPER,                   /* 52 R */
+	_UPPER,                   /* 53 S */
+	_UPPER,                   /* 54 T */
+	_UPPER,                   /* 55 U */
+	_UPPER,                   /* 56 V */
+	_UPPER,                   /* 57 W */
+	_UPPER,                   /* 58 X */
+	_UPPER,                   /* 59 Y */
+	_UPPER,                   /* 5A Z */
+	_PUNCT,                   /* 5B [ */
+	_PUNCT,                   /* 5C \ */
+	_PUNCT,                   /* 5D ] */
+	_PUNCT,                   /* 5E ^ */
+	_PUNCT,                   /* 5F _ */
+	_PUNCT,                   /* 60 ` */
+	_LOWER+_HEX,              /* 61 a */
+	_LOWER+_HEX,              /* 62 b */
+	_LOWER+_HEX,              /* 63 c */
+	_LOWER+_HEX,              /* 64 d */
+	_LOWER+_HEX,              /* 65 e */
+	_LOWER+_HEX,              /* 66 f */
+	_LOWER,                   /* 67 g */
+	_LOWER,                   /* 68 h */
+	_LOWER,                   /* 69 i */
+	_LOWER,                   /* 6A j */
+	_LOWER,                   /* 6B k */
+	_LOWER,                   /* 6C l */
+	_LOWER,                   /* 6D m */
+	_LOWER,                   /* 6E n */
+	_LOWER,                   /* 6F o */
+	_LOWER,                   /* 70 p */
+	_LOWER,                   /* 71 q */
+	_LOWER,                   /* 72 r */
+	_LOWER,                   /* 73 s */
+	_LOWER,                   /* 74 t */
+	_LOWER,                   /* 75 u */
+	_LOWER,                   /* 76 v */
+	_LOWER,                   /* 77 w */
+	_LOWER,                   /* 78 x */
+	_LOWER,                   /* 79 y */
+	_LOWER,                   /* 7A z */
+	_PUNCT,                   /* 7B { */
+	_PUNCT,                   /* 7C | */
+	_PUNCT,                   /* 7D } */
+	_PUNCT,                   /* 7E ~ */
+	_CONTROL,                 /* 7F (DEL) */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* 80-87 */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* 88-8F */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* 90-97 */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* 98-9F */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* A0-A7 */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* A8-AF */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* B0-B7 */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* B8-BF */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* C0-C7 */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* C8-CF */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* D0-D7 */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* D8-DF */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* E0-E7 */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* E8-EF */
+	0, 0, 0, 0, 0, 0, 0, 0,	/* F0-F7 */
+	0, 0, 0, 0, 0, 0, 0, 0	/* F8-FF */
 };
 
-// Layout: stand-in (the character classes as bare numbers; the runtime's table is written with _UPPER, _LOWER, _SPACE and the like)
 // Address: 0x001E4698
 const unsigned short _wctype[] = {
-	0x0, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
-	0x20, 0x20, 0x68, 0x28, 0x28, 0x28, 0x28, 0x20,
-	0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
-	0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
-	0x20, 0x48, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
-	0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
-	0x10, 0x84, 0x84, 0x84, 0x84, 0x84, 0x84, 0x84,
-	0x84, 0x84, 0x84, 0x10, 0x10, 0x10, 0x10, 0x10,
-	0x10, 0x10, 0x81, 0x81, 0x81, 0x81, 0x81, 0x81,
-	0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1,
-	0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1,
-	0x1, 0x1, 0x1, 0x1, 0x10, 0x10, 0x10, 0x10,
-	0x10, 0x10, 0x82, 0x82, 0x82, 0x82, 0x82, 0x82,
-	0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2,
-	0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2,
-	0x2, 0x2, 0x2, 0x2, 0x10, 0x10, 0x10, 0x10,
-	0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
-	0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
-	0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
-	0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
-	0x20, 0x48, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
-	0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10,
-	0x10, 0x10, 0x10, 0x14, 0x14, 0x10, 0x10, 0x10,
-	0x10, 0x10, 0x14, 0x10, 0x10, 0x10, 0x10, 0x10,
-	0x10, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1,
-	0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1,
-	0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1,
-	0x10, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1,
-	0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2,
-	0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2,
-	0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2,
-	0x10, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2, 0x2,
-	0x2, 0x1
+	0,                        /* EOF */
+	_CONTROL,                 /* 00 (NUL) */
+	_CONTROL,                 /* 01 (SOH) */
+	_CONTROL,                 /* 02 (STX) */
+	_CONTROL,                 /* 03 (ETX) */
+	_CONTROL,                 /* 04 (EOT) */
+	_CONTROL,                 /* 05 (ENQ) */
+	_CONTROL,                 /* 06 (ACK) */
+	_CONTROL,                 /* 07 (BEL) */
+	_CONTROL,                 /* 08 (BS) */
+	_CONTROL+_SPACE+_BLANK,   /* 09 (HT) */
+	_CONTROL+_SPACE,          /* 0A (LF) */
+	_CONTROL+_SPACE,          /* 0B (VT) */
+	_CONTROL+_SPACE,          /* 0C (FF) */
+	_CONTROL+_SPACE,          /* 0D (CR) */
+	_CONTROL,                 /* 0E (SO) */
+	_CONTROL,                 /* 0F (SI) */
+	_CONTROL,                 /* 10 (DLE) */
+	_CONTROL,                 /* 11 (DC1) */
+	_CONTROL,                 /* 12 (DC2) */
+	_CONTROL,                 /* 13 (DC3) */
+	_CONTROL,                 /* 14 (DC4) */
+	_CONTROL,                 /* 15 (NAK) */
+	_CONTROL,                 /* 16 (SYN) */
+	_CONTROL,                 /* 17 (ETB) */
+	_CONTROL,                 /* 18 (CAN) */
+	_CONTROL,                 /* 19 (EM) */
+	_CONTROL,                 /* 1A (SUB) */
+	_CONTROL,                 /* 1B (ESC) */
+	_CONTROL,                 /* 1C (FS) */
+	_CONTROL,                 /* 1D (GS) */
+	_CONTROL,                 /* 1E (RS) */
+	_CONTROL,                 /* 1F (US) */
+	_SPACE+_BLANK,            /* 20 space */
+	_PUNCT,                   /* 21 ! */
+	_PUNCT,                   /* 22 " */
+	_PUNCT,                   /* 23 # */
+	_PUNCT,                   /* 24 $ */
+	_PUNCT,                   /* 25 % */
+	_PUNCT,                   /* 26 & */
+	_PUNCT,                   /* 27 ' */
+	_PUNCT,                   /* 28 ( */
+	_PUNCT,                   /* 29 ) */
+	_PUNCT,                   /* 2A * */
+	_PUNCT,                   /* 2B + */
+	_PUNCT,                   /* 2C , */
+	_PUNCT,                   /* 2D - */
+	_PUNCT,                   /* 2E . */
+	_PUNCT,                   /* 2F / */
+	_DIGIT+_HEX,              /* 30 0 */
+	_DIGIT+_HEX,              /* 31 1 */
+	_DIGIT+_HEX,              /* 32 2 */
+	_DIGIT+_HEX,              /* 33 3 */
+	_DIGIT+_HEX,              /* 34 4 */
+	_DIGIT+_HEX,              /* 35 5 */
+	_DIGIT+_HEX,              /* 36 6 */
+	_DIGIT+_HEX,              /* 37 7 */
+	_DIGIT+_HEX,              /* 38 8 */
+	_DIGIT+_HEX,              /* 39 9 */
+	_PUNCT,                   /* 3A : */
+	_PUNCT,                   /* 3B ; */
+	_PUNCT,                   /* 3C < */
+	_PUNCT,                   /* 3D = */
+	_PUNCT,                   /* 3E > */
+	_PUNCT,                   /* 3F ? */
+	_PUNCT,                   /* 40 @ */
+	_UPPER+_HEX,              /* 41 A */
+	_UPPER+_HEX,              /* 42 B */
+	_UPPER+_HEX,              /* 43 C */
+	_UPPER+_HEX,              /* 44 D */
+	_UPPER+_HEX,              /* 45 E */
+	_UPPER+_HEX,              /* 46 F */
+	_UPPER,                   /* 47 G */
+	_UPPER,                   /* 48 H */
+	_UPPER,                   /* 49 I */
+	_UPPER,                   /* 4A J */
+	_UPPER,                   /* 4B K */
+	_UPPER,                   /* 4C L */
+	_UPPER,                   /* 4D M */
+	_UPPER,                   /* 4E N */
+	_UPPER,                   /* 4F O */
+	_UPPER,                   /* 50 P */
+	_UPPER,                   /* 51 Q */
+	_UPPER,                   /* 52 R */
+	_UPPER,                   /* 53 S */
+	_UPPER,                   /* 54 T */
+	_UPPER,                   /* 55 U */
+	_UPPER,                   /* 56 V */
+	_UPPER,                   /* 57 W */
+	_UPPER,                   /* 58 X */
+	_UPPER,                   /* 59 Y */
+	_UPPER,                   /* 5A Z */
+	_PUNCT,                   /* 5B [ */
+	_PUNCT,                   /* 5C \ */
+	_PUNCT,                   /* 5D ] */
+	_PUNCT,                   /* 5E ^ */
+	_PUNCT,                   /* 5F _ */
+	_PUNCT,                   /* 60 ` */
+	_LOWER+_HEX,              /* 61 a */
+	_LOWER+_HEX,              /* 62 b */
+	_LOWER+_HEX,              /* 63 c */
+	_LOWER+_HEX,              /* 64 d */
+	_LOWER+_HEX,              /* 65 e */
+	_LOWER+_HEX,              /* 66 f */
+	_LOWER,                   /* 67 g */
+	_LOWER,                   /* 68 h */
+	_LOWER,                   /* 69 i */
+	_LOWER,                   /* 6A j */
+	_LOWER,                   /* 6B k */
+	_LOWER,                   /* 6C l */
+	_LOWER,                   /* 6D m */
+	_LOWER,                   /* 6E n */
+	_LOWER,                   /* 6F o */
+	_LOWER,                   /* 70 p */
+	_LOWER,                   /* 71 q */
+	_LOWER,                   /* 72 r */
+	_LOWER,                   /* 73 s */
+	_LOWER,                   /* 74 t */
+	_LOWER,                   /* 75 u */
+	_LOWER,                   /* 76 v */
+	_LOWER,                   /* 77 w */
+	_LOWER,                   /* 78 x */
+	_LOWER,                   /* 79 y */
+	_LOWER,                   /* 7A z */
+	_PUNCT,                   /* 7B { */
+	_PUNCT,                   /* 7C | */
+	_PUNCT,                   /* 7D } */
+	_PUNCT,                   /* 7E ~ */
+	_CONTROL,                 /* 7F (DEL) */
+	_CONTROL,                 /* 80 */
+	_CONTROL,                 /* 81 */
+	_CONTROL,                 /* 82 */
+	_CONTROL,                 /* 83 */
+	_CONTROL,                 /* 84 */
+	_CONTROL,                 /* 85 */
+	_CONTROL,                 /* 86 */
+	_CONTROL,                 /* 87 */
+	_CONTROL,                 /* 88 */
+	_CONTROL,                 /* 89 */
+	_CONTROL,                 /* 8A */
+	_CONTROL,                 /* 8B */
+	_CONTROL,                 /* 8C */
+	_CONTROL,                 /* 8D */
+	_CONTROL,                 /* 8E */
+	_CONTROL,                 /* 8F */
+	_CONTROL,                 /* 90 */
+	_CONTROL,                 /* 91 */
+	_CONTROL,                 /* 92 */
+	_CONTROL,                 /* 93 */
+	_CONTROL,                 /* 94 */
+	_CONTROL,                 /* 95 */
+	_CONTROL,                 /* 96 */
+	_CONTROL,                 /* 97 */
+	_CONTROL,                 /* 98 */
+	_CONTROL,                 /* 99 */
+	_CONTROL,                 /* 9A */
+	_CONTROL,                 /* 9B */
+	_CONTROL,                 /* 9C */
+	_CONTROL,                 /* 9D */
+	_CONTROL,                 /* 9E */
+	_CONTROL,                 /* 9F */
+	_SPACE+_BLANK,            /* A0 */
+	_PUNCT,                   /* A1 */
+	_PUNCT,                   /* A2 */
+	_PUNCT,                   /* A3 */
+	_PUNCT,                   /* A4 */
+	_PUNCT,                   /* A5 */
+	_PUNCT,                   /* A6 */
+	_PUNCT,                   /* A7 */
+	_PUNCT,                   /* A8 */
+	_PUNCT,                   /* A9 */
+	_PUNCT,                   /* AA */
+	_PUNCT,                   /* AB */
+	_PUNCT,                   /* AC */
+	_PUNCT,                   /* AD */
+	_PUNCT,                   /* AE */
+	_PUNCT,                   /* AF */
+	_PUNCT,                   /* B0 */
+	_PUNCT,                   /* B1 */
+	_DIGIT+_PUNCT,            /* B2 */
+	_DIGIT+_PUNCT,            /* B3 */
+	_PUNCT,                   /* B4 */
+	_PUNCT,                   /* B5 */
+	_PUNCT,                   /* B6 */
+	_PUNCT,                   /* B7 */
+	_PUNCT,                   /* B8 */
+	_DIGIT+_PUNCT,            /* B9 */
+	_PUNCT,                   /* BA */
+	_PUNCT,                   /* BB */
+	_PUNCT,                   /* BC */
+	_PUNCT,                   /* BD */
+	_PUNCT,                   /* BE */
+	_PUNCT,                   /* BF */
+	_UPPER,                   /* C0 */
+	_UPPER,                   /* C1 */
+	_UPPER,                   /* C2 */
+	_UPPER,                   /* C3 */
+	_UPPER,                   /* C4 */
+	_UPPER,                   /* C5 */
+	_UPPER,                   /* C6 */
+	_UPPER,                   /* C7 */
+	_UPPER,                   /* C8 */
+	_UPPER,                   /* C9 */
+	_UPPER,                   /* CA */
+	_UPPER,                   /* CB */
+	_UPPER,                   /* CC */
+	_UPPER,                   /* CD */
+	_UPPER,                   /* CE */
+	_UPPER,                   /* CF */
+	_UPPER,                   /* D0 */
+	_UPPER,                   /* D1 */
+	_UPPER,                   /* D2 */
+	_UPPER,                   /* D3 */
+	_UPPER,                   /* D4 */
+	_UPPER,                   /* D5 */
+	_UPPER,                   /* D6 */
+	_PUNCT,                   /* D7 */
+	_UPPER,                   /* D8 */
+	_UPPER,                   /* D9 */
+	_UPPER,                   /* DA */
+	_UPPER,                   /* DB */
+	_UPPER,                   /* DC */
+	_UPPER,                   /* DD */
+	_UPPER,                   /* DE */
+	_LOWER,                   /* DF */
+	_LOWER,                   /* E0 */
+	_LOWER,                   /* E1 */
+	_LOWER,                   /* E2 */
+	_LOWER,                   /* E3 */
+	_LOWER,                   /* E4 */
+	_LOWER,                   /* E5 */
+	_LOWER,                   /* E6 */
+	_LOWER,                   /* E7 */
+	_LOWER,                   /* E8 */
+	_LOWER,                   /* E9 */
+	_LOWER,                   /* EA */
+	_LOWER,                   /* EB */
+	_LOWER,                   /* EC */
+	_LOWER,                   /* ED */
+	_LOWER,                   /* EE */
+	_LOWER,                   /* EF */
+	_LOWER,                   /* F0 */
+	_LOWER,                   /* F1 */
+	_LOWER,                   /* F2 */
+	_LOWER,                   /* F3 */
+	_LOWER,                   /* F4 */
+	_LOWER,                   /* F5 */
+	_LOWER,                   /* F6 */
+	_PUNCT,                   /* F7 */
+	_LOWER,                   /* F8 */
+	_LOWER,                   /* F9 */
+	_LOWER,                   /* FA */
+	_LOWER,                   /* FB */
+	_LOWER,                   /* FC */
+	_LOWER,                   /* FD */
+	_LOWER,                   /* FE */
+	_LOWER,                   /* FF */
+	_UPPER                    /* 100 */
 };
 
 // Address: 0x0022F148

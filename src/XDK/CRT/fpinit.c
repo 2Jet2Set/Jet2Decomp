@@ -1,18 +1,8 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* The floating point markers and init pointers, _fpclear, _cfltcvt_init and _fpmath. fpw32/conv/fpinit.c (the NT_BUILD variant: no divide-bug test; the long-double entry maps to the double
    converter). */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef void (*PFV)(void);
-extern PFV _cfltcvt_tab[6];
-void __cdecl _cfltcvt(void);
-void __cdecl _cropzeros(void);
-void __cdecl _fassign(void);
-void __cdecl _forcdecpt(void);
-void __cdecl _positive(void);
-void __cdecl _cfltcvt_init(void);
-void __cdecl _fpmath(void);
-void __cdecl _fpclear(void);
-void __cdecl _setdefaultprecision(void);
+#include "fltintrn.h"
+#include "trans.h"
 
 // Address: 0x0022ED24
 int _fltused = 0x9875;

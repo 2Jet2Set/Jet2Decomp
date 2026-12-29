@@ -1,19 +1,12 @@
 /* Exception control transfers, from the XDK CRT trnsctrl translation unit.
    Copyright (c) 1993-2001 Microsoft Corporation. All rights reserved.
    Size optimization matches the library object in the 4134 XBE. */
-// CompileFlags: /O1giy /GF /GX /Gy
-#include "mtdll.h"
+// CompileFlags: /O1giy /GF /GX /Gy /D_MT
+#include "oscalls.h"
+#include <setjmp.h>
+#include "ehhooks.h"
+#include "ntos.h"
 #include "trnsctrl.h"
-
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef enum _EXCEPTION_DISPOSITION {
-    ExceptionContinueExecution, ExceptionContinueSearch,
-    ExceptionNestedException, ExceptionCollidedUnwind
-} EH_EXCEPTION_DISPOSITION;
-
-typedef void (__cdecl *SE_TRANSLATOR)(unsigned, _EXCEPTION_POINTERS *);
-void __cdecl _inconsistency();
-#define pFrameInfoChain (*((FRAMEINFO **)&(_getptd()->_pFrameInfoChain)))
 
 /* This original transfer intentionally replaces EBP (compiler warning C4731).
    Unlink the dispatcher's marker and transfer directly into the saved frame. */
@@ -37,6 +30,7 @@ void __stdcall _JumpToContinuation(void *target, EHRegistrationNode *pRN) {
    and tail-jump to the target. The constructor-copy variants fold into this
    one body in the link. */
 // Address: 0x0017bfb6
+// Symbol: ?_CallMemberFunction0@@YGXPAX0@Z
 // Status: matching
 __declspec(naked) void __stdcall _CallMemberFunction0(void *pthis, void *pmfn) {
     __asm {
@@ -47,7 +41,7 @@ __declspec(naked) void __stdcall _CallMemberFunction0(void *pthis, void *pmfn) {
     }
 }
 
-// Not in the image: unused, dropped by /OPT:REF (in libcmt's trnsctrl.obj).
+// Folded with 0x0017bfb6 by identical-code folding
 __declspec(naked) void __stdcall _CallMemberFunction1(void *pthis, void *pmfn, void *pthat) {
     __asm {
         pop eax
@@ -57,7 +51,7 @@ __declspec(naked) void __stdcall _CallMemberFunction1(void *pthis, void *pmfn, v
     }
 }
 
-// Not in the image: unused, dropped by /OPT:REF (in libcmt's trnsctrl.obj).
+// Folded with 0x0017bfb6 by identical-code folding
 __declspec(naked) void __stdcall _CallMemberFunction2(void *pthis, void *pmfn, void *pthat, int val2) {
     __asm {
         pop eax
@@ -66,8 +60,6 @@ __declspec(naked) void __stdcall _CallMemberFunction2(void *pthis, void *pmfn, v
         jmp eax
     }
 }
-
-extern "C" long __stdcall RtlUnwind(void *, void *, void *, void *);
 
 /* Unwind to pRN, then restore the dispatcher's frame chain head.
    (Original pragma: optimize("g", off) - workaround for DOLPH:3322.) */
@@ -82,7 +74,7 @@ void __stdcall _UnwindNestedFrames(EHRegistrationNode *pRN, EHExceptionRecord *p
         mov pDispatcherRN, esi
     }
     __asm mov pReturnPoint, offset ReturnPoint
-    RtlUnwind(pRN, pReturnPoint, pExcept, 0);
+    RtlUnwind(pRN, pReturnPoint, (PEXCEPTION_RECORD)pExcept, NULL);
 ReturnPoint:
     PER_FLAGS(pExcept) &= ~EXCEPTION_UNWINDING;
     __asm {
@@ -94,18 +86,14 @@ ReturnPoint:
 }
 #pragma optimize("", on)
 
-extern "C" EH_EXCEPTION_DISPOSITION __cdecl __InternalCxxFrameHandler(
-    EHExceptionRecord *, EHRegistrationNode *, void *, DispatcherContext *,
-    FuncInfo *, int, EHRegistrationNode *, int);
-
 /* The compiler passes FuncInfo in EAX; the thunk forwards it as an argument. */
 // Address: 0x0017c00f
 // Status: matching
-extern "C" __declspec(naked) EH_EXCEPTION_DISPOSITION __cdecl __CxxFrameHandler(
+extern "C" __declspec(naked) EXCEPTION_DISPOSITION __cdecl __CxxFrameHandler(
     EHExceptionRecord *pExcept, EHRegistrationNode *pRN, void *pContext,
     DispatcherContext *pDC) {
     FuncInfo *pFuncInfo;
-    EH_EXCEPTION_DISPOSITION result;
+    EXCEPTION_DISPOSITION result;
     __asm {
         push ebp
         mov ebp, esp
@@ -129,23 +117,6 @@ extern "C" __declspec(naked) EH_EXCEPTION_DISPOSITION __cdecl __CxxFrameHandler(
     }
 }
 
-/* The i386 setjmp buffer (setjmpex.h) the longjmp unwind reads. */
-struct _JUMP_BUFFER {
-    unsigned long Ebp;
-    unsigned long Ebx;
-    unsigned long Edi;
-    unsigned long Esi;
-    unsigned long Esp;
-    unsigned long Eip;
-    unsigned long Registration;
-    unsigned long TryLevel;
-    unsigned long Cookie;
-    unsigned long UnwindFunc;
-    unsigned long UnwindData[6];
-};
-
-extern "C" void __FrameUnwindToState(EHRegistrationNode *, DispatcherContext *, FuncInfo *, __ehstate_t);
-
 /* Entry point for the local unwind required by longjmp when setjmp is used in the same function as C++ EH. */
 // Not in the image: unused, dropped by /OPT:REF (in libcmt's trnsctrl.obj).
 extern "C" void __stdcall __CxxLongjmpUnwind(_JUMP_BUFFER *jbuf) {
@@ -161,7 +132,7 @@ struct CatchGuardRN {
     int CatchDepth;
 };
 
-static EH_EXCEPTION_DISPOSITION __cdecl CatchGuardHandler(EHExceptionRecord *, CatchGuardRN *, void *, void *);
+static EXCEPTION_DISPOSITION __cdecl CatchGuardHandler(EHExceptionRecord *, CatchGuardRN *, void *, void *);
 
 /* Run a catch funclet under a guard frame so a rethrow inside it is seen. */
 // Address: 0x0017c1f6
@@ -186,7 +157,7 @@ void *__cdecl _CallCatchBlock2(EHRegistrationNode *pRN, FuncInfo *pFuncInfo,
 /* Frame handler for the catch guard: forwards to the internal handler. */
 // Address: 0x0017c045
 // Status: matching
-static EH_EXCEPTION_DISPOSITION __cdecl CatchGuardHandler(
+static EXCEPTION_DISPOSITION __cdecl CatchGuardHandler(
     EHExceptionRecord *pExcept, CatchGuardRN *pRN, void *pContext, void *) {
     __asm cld;
     return __InternalCxxFrameHandler(pExcept, pRN->pRN, pContext, 0, pRN->pFuncInfo,
@@ -206,9 +177,7 @@ struct TranslatorGuardRN {
     int DidUnwind;
 };
 
-static EH_EXCEPTION_DISPOSITION __cdecl TranslatorGuardHandler(EHExceptionRecord *, TranslatorGuardRN *, void *, void *);
-
-#define __pSETranslator (*((SE_TRANSLATOR *)&(_getptd()->_translator)))
+static EXCEPTION_DISPOSITION __cdecl TranslatorGuardHandler(EHExceptionRecord *, TranslatorGuardRN *, void *, void *);
 
 /* Call the user's structured-exception translator under a guard frame. */
 // Address: 0x0017c247
@@ -229,7 +198,7 @@ int __cdecl _CallSETranslator(EHExceptionRecord *pExcept, EHRegistrationNode *pR
         mov FS:[0], eax
     }
     int DidTranslate = 1;
-    _EXCEPTION_POINTERS pointers = { pExcept, pContext };
+    _EXCEPTION_POINTERS pointers = { (PEXCEPTION_RECORD)pExcept, (PCONTEXT)pContext };
     __pSETranslator(PER_CODE(pExcept), &pointers);
     DidTranslate = 0;
 ExceptionContinuation:
@@ -255,7 +224,7 @@ ExceptionContinuation:
    handler for the guarded frame, then transfer back into _CallSETranslator. */
 // Address: 0x0017c069
 // Status: matching
-static EH_EXCEPTION_DISPOSITION __cdecl TranslatorGuardHandler(
+static EXCEPTION_DISPOSITION __cdecl TranslatorGuardHandler(
     EHExceptionRecord *pExcept, TranslatorGuardRN *pRN, void *pContext, void *) {
     __asm cld;
     if (IS_UNWINDING(PER_FLAGS(pExcept))) {

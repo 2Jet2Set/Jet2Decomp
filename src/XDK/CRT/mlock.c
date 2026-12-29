@@ -1,49 +1,16 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* _mtinitlocks, _mtdeletelocks, _unlock, _lockerr_exit, _mtinitlocknum and _lock.
    startup/mlock.c (_XBOX build); _mtdeletelocks and
    _lockerr_exit are not part of this program (unused functions of libcmt's mlock.obj). */
-#define NULL 0
-#define TRUE 1
-#define FALSE 0
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-#define ENOMEM 12
-#define _RT_LOCK 17
-#define _LOCKTAB_LOCK 10
-#define _CRT_SPINCOUNT 4000
-#define _TOTAL_LOCKS 36
-#define NUM_PREALLOC_LOCKS 14
-typedef struct _RTL_CRITICAL_SECTION {
-    void *DebugInfo;
-    long LockCount;
-    long RecursionCount;
-    void *OwningThread;
-    void *LockSemaphore;
-    unsigned long Reserved;
-    char pad_0x18[4];
-} CRITICAL_SECTION, *PCRITICAL_SECTION;
-typedef unsigned int size_t;
+#include "oscalls.h"
+#include <errno.h>
+#include <malloc.h>
+#include <stdlib.h>
+#include "internal.h"
+#include "mtdll.h"
+#include "rterr.h"
 
-void *__cdecl malloc(size_t);
-void __cdecl free(void *);
-int *__cdecl _errno(void);
-#define errno (*_errno())
-int __cdecl _crtInitCritSecAndSpinCount(void *, unsigned long);
-#define __crtInitCritSecAndSpinCount _crtInitCritSecAndSpinCount
-__declspec(dllimport) void __stdcall RtlEnterCriticalSection(PCRITICAL_SECTION);
-__declspec(dllimport) void __stdcall RtlLeaveCriticalSection(PCRITICAL_SECTION);
-void __stdcall OutputDebugStringA(const char *);
-__declspec(noreturn) void __cdecl _exit(int);
-#define EnterCriticalSection RtlEnterCriticalSection
-#define LeaveCriticalSection RtlLeaveCriticalSection
-#define DeleteCriticalSection(pcs) /* nothing to delete on the Xbox */
-#define _malloc_crt malloc
-#define _free_crt free
-#define _mlock _lock
-#define _munlock _unlock
-void __cdecl _lock(int);
-void __cdecl _amsg_exit(int);
-void __cdecl _unlock(int);
-int __cdecl _mtinitlocknum(int);
+#define NUM_PREALLOC_LOCKS 14
 
 static CRITICAL_SECTION lclcritsects[NUM_PREALLOC_LOCKS];
 

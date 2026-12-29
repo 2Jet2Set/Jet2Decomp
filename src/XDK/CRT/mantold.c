@@ -1,20 +1,8 @@
-// CompileFlags: /O1giy /Gy
+// CompileFlags: /O1giy /Gy /D_MT
 /* Copyright (c) 1991-2001 Microsoft Corporation. All rights reserved.
    Decimal mantissa conversion, mantold.c
    and include/cv.h. Size optimization reproduces the pinned library object. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned char u_char;
-typedef unsigned short u_short;
-typedef unsigned int u_long;
-typedef struct { u_char ld12[12]; } _LDBL12;
-#define _CALLTYPE5 __cdecl
-#define PTR_12(p) ((u_char *)(p))
-#define UL_LO_12(p) ((u_long *)PTR_12(p))
-#define UL_MED_12(p) ((u_long *)(PTR_12(p)+4))
-#define UL_HI_12(p) ((u_long *)(PTR_12(p)+8))
-#define U_EXP_12(p) ((u_short *)(PTR_12(p)+10))
-#define MSB_ULONG ((u_long)0x80000000)
-#define LD_BIASM1 0x3ffe
+#include "cv.h"
 // Address: 0x00181ab8
 // Status: matching
 int _CALLTYPE5 __addl(u_long x, u_long y, u_long *sum)

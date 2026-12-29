@@ -1,47 +1,30 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* setSBCS, _setmbcp_lk, _setmbcp and __initmbctable. mbstring/mbctype.c (_XBOX, multithread build): this build has no
    operating-system code page support, so only the five built-in code pages (and
    the single-byte one) are accepted; the case map is never filled in, so
    setSBUpLow is empty. getSystemCP and CPtoLCID are inlined. */
 #include "fold_mbctype.h"
+#include <malloc.h>
+#include <mbctype.h>
+#include "internal.h"
 #include "mtdll.h"
+#include "setlocal.h"
 
-#define NULL 0
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-#define _MB_CP_SBCS 0
-#define _MB_CP_ANSI -3
-#define _MB_CP_LOCALE -4
-#define NUM_CHARS 257
-#define NUM_CTYPES 4
-#define MAX_RANGES 8
-#define NUM_ULINFO 12
-#define _MS 0x01
-#define _MP 0x02
-#define _M1 0x04
-#define _M2 0x08
-#define _KANJI_CP 932
 #define _CHINESE_SIMP_CP 936
 #define _KOREAN_WANGSUNG_CP 949
 #define _CHINESE_TRAD_CP 950
 #define _KOREAN_JOHAB_CP 1361
-#define _MB_CP_LOCK 13
-typedef unsigned int size_t;
+
+#define NUM_CHARS 257   /* the characters of a code page, and EOF */
+#define NUM_CTYPES 4    /* the types of __rgctypeflag */
+#define MAX_RANGES 8    /* the ends of the ranges of a type */
+#define NUM_ULINFO 12
 
 typedef struct {
     int code_page;
     unsigned short mbulinfo[NUM_ULINFO];
     unsigned char rgrange[NUM_CTYPES][MAX_RANGES];
 } code_page_info;
-
-void *__cdecl malloc(size_t);
-void __cdecl free(void *);
-void __cdecl _lock(int);
-void __cdecl _unlock(int);
-#define _malloc_crt malloc
-#define _free_crt free
-#define _mlock _lock
-#define _munlock _unlock
-extern unsigned int __lc_codepage;
 
 unsigned char _mbctype[NUM_CHARS];
 unsigned char _mbcasemap[256];
@@ -50,10 +33,8 @@ int __ismbcodepage;
 int __mblcid;
 unsigned short __mbulinfo[NUM_ULINFO];
 pthreadmbcinfo __ptmbcinfo;
-extern int __mbctype_initialized;
 
 int __cdecl __initmbctable(void);
-typedef int (__cdecl *_PIFV)(void);
 
 #pragma data_seg(".CRT$XIC")
 static _PIFV pinit = __initmbctable;

@@ -6,6 +6,7 @@ trnsctrl.h. They are defined in trnsctrl.cpp.
 #ifndef _INC_TRNSCTRL
 #define _INC_TRNSCTRL
 
+#include "oscalls.h"
 #include "ehdata.h"
 
 // For calling funclets (including the catch)
@@ -14,6 +15,8 @@ extern void __stdcall _JumpToContinuation(void *, EHRegistrationNode *);
 
 // For calling member functions
 extern void __stdcall _CallMemberFunction0(void * pthis, void * pmfn);
+extern void __stdcall _CallMemberFunction1(void * pthis, void * pmfn, void * pthat);
+extern void __stdcall _CallMemberFunction2(void * pthis, void * pmfn, void * pthat, int val2);
 
 // Call RtlUnwind in a returning fashion
 extern void __stdcall _UnwindNestedFrames(EHRegistrationNode *, EHExceptionRecord *);
@@ -34,9 +37,11 @@ extern void _FindAndUnlinkFrame(FRAMEINFO *);
 // Ditto the SE translator
 int _CallSETranslator(EHExceptionRecord *, EHRegistrationNode *, void *, DispatcherContext *, FuncInfo *, int, EHRegistrationNode *);
 
-extern TryBlockMapEntry * _GetRangeOfTrysToCheck(FuncInfo *, int, __ehstate_t, unsigned *, unsigned *);
+// The frame handler and its unwinding of a frame (frame.cpp)
+extern "C" EXCEPTION_DISPOSITION __cdecl __InternalCxxFrameHandler(EHExceptionRecord *, EHRegistrationNode *, void *, DispatcherContext *,
+	FuncInfo *, int, EHRegistrationNode *, unsigned char);
+extern "C" void __FrameUnwindToState(EHRegistrationNode *, DispatcherContext *, FuncInfo *, __ehstate_t);
 
-// The exception and context records an exception filter is handed (frame.cpp's filters, trnsctrl.cpp's translator)
-struct _EXCEPTION_POINTERS { EHExceptionRecord *ExceptionRecord; void *ContextRecord; };
+extern TryBlockMapEntry * _GetRangeOfTrysToCheck(FuncInfo *, int, __ehstate_t, unsigned *, unsigned *);
 
 #endif

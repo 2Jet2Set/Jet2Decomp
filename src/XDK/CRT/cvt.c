@@ -1,28 +1,11 @@
-// CompileFlags: /O1giy /Gy
+// CompileFlags: /O1giy /Gy /D_MT
 /* CRT float formatting, crt/
    fpw32/conv/cvt.c and fpw32/include/cv.h. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef struct { float f; } FLOAT;
-typedef struct { double x; } DOUBLE;
-extern char __decimal_point[];
-extern int __mb_cur_max;
-extern const unsigned short *_pctype;
-int __cdecl _isctype(int, int);
-int __cdecl tolower(int);
-void __cdecl _atodbl(DOUBLE *, char *);
-void __cdecl _atoflt(FLOAT *, char *);
-#define isdigit(c) (__mb_cur_max > 1 ? _isctype((c), 4) : (_pctype[(c)] & 4))
-#define _CALLTYPE5 __cdecl
-#define UNALIGNED
-
-typedef struct _strflt { int sign, decpt, flag; char *mantissa; } *STRFLT;
-STRFLT __cdecl _fltout2(DOUBLE, STRFLT, char *);
-void __cdecl _fptostr(char *, int, STRFLT);
-void * __cdecl memmove(void *, const void *, unsigned int);
-void * __cdecl memset(void *, int, unsigned int);
-unsigned int __cdecl strlen(const char *);
-char * __cdecl strcpy(char *, const char *);
-#pragma intrinsic(strlen, strcpy, memset)
+#include <math.h>
+#include <string.h>
+#include "ctype.h"
+#include "cv.h"
+#include "setlocal.h"
 
 // Address: 0x0017D720
 // Status: matching

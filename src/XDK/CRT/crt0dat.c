@@ -1,12 +1,16 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* _lockexit, _unlockexit, doexit, exit, _exit, _cexit and _c_exit. startup/crt0dat.c (_XBOX, multithread build); exit, _cexit and _c_exit are not
    part of this program (unused functions of libcmt's crt0dat.obj, dropped by /OPT:REF).
    doexit is static and keeps its retcaller argument in ebx. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-#define NULL 0
-#define TRUE 1
-#define _EXIT_LOCK1 8
-typedef void (__cdecl *_PVFV)(void);
+#include "oscalls.h"
+#include <stdlib.h>
+#include "internal.h"
+#include "mtdll.h"
+
+/* The file takes the Win32 headers (libcmt's object has d3d8.h's tables), which leave the kernel's bugcheck out;
+   doexit's closing ret shows a declaration without noreturn. */
+__declspec(dllimport) void __stdcall KeBugCheck(unsigned long);
+
 /* The floating point initializer, set when the floating point package is linked in. */
 _PVFV _FPinit;
 /* Set once the multibyte character type table is initialized. */
@@ -15,14 +19,9 @@ int __mbctype_initialized;
 _PVFV *__onexitbegin;
 _PVFV *__onexitend;
 int __env_initialized;
+
+/* The ends of the pre-terminator and terminator tables (crt0init.c). */
 extern _PVFV __xp_a[], __xp_z[], __xt_a[], __xt_z[];
-extern int _C_Termination_Done;
-extern char _exitflag;
-__declspec(dllimport) void __stdcall KeBugCheck(unsigned long);
-void __cdecl _lock(int);
-void __cdecl _unlock(int);
-#define _mlock _lock
-#define _munlock _unlock
 
 // Address: 0x0017e739
 // Status: matching

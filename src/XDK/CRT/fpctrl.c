@@ -1,13 +1,7 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* _statfp, _clrfp, _ctrlfp and _set_statfp. fpw32/tran/i386/fpctrl.c. */
 #include "fold_fpctrl.h"
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-#define ISW_INVALID 0x0001
-#define ISW_DENORMAL 0x0002
-#define ISW_ZERODIVIDE 0x0004
-#define ISW_OVERFLOW 0x0008
-#define ISW_UNDERFLOW 0x0010
-#define ISW_INEXACT 0x0020
+#include "trans.h"
 
 // Address: 0x0017f01f
 // Status: matching

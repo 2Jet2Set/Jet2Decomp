@@ -1,15 +1,15 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* _dosmaperr. dos/dosmap.c (_MT build):
    errno and _doserrno are the fields of the per-thread _tiddata block. */
+#include "oscalls.h"
+#include <errno.h>
+#include "internal.h"
 #include "mtdll.h"
 
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
+/* the thread's own error values, without the calls errno.h's and stdlib.h's macros make */
+#undef errno
 #define errno (_getptd()->_terrno)
 #define _doserrno (_getptd()->_tdoserrno)
-
-#define EACCES 13
-#define EINVAL 22
-#define ENOEXEC 8
 
 /* OS error codes mapped by errtable (winerror.h numbers, in the order). */
 struct errentry {
@@ -17,62 +17,61 @@ struct errentry {
     int errnocode;
 };
 
-// Layout: stand-in (the table's error codes and errno values as bare numbers, the names only in comments)
 // Address: 0x0022EFE0
 static struct errentry errtable[] = {
-    {1, 22},    /* ERROR_INVALID_FUNCTION      EINVAL */
-    {2, 2},     /* ERROR_FILE_NOT_FOUND        ENOENT */
-    {3, 2},     /* ERROR_PATH_NOT_FOUND        ENOENT */
-    {4, 24},    /* ERROR_TOO_MANY_OPEN_FILES   EMFILE */
-    {5, 13},    /* ERROR_ACCESS_DENIED         EACCES */
-    {6, 9},     /* ERROR_INVALID_HANDLE        EBADF */
-    {7, 12},    /* ERROR_ARENA_TRASHED         ENOMEM */
-    {8, 12},    /* ERROR_NOT_ENOUGH_MEMORY     ENOMEM */
-    {9, 12},    /* ERROR_INVALID_BLOCK         ENOMEM */
-    {10, 7},    /* ERROR_BAD_ENVIRONMENT       E2BIG */
-    {11, 8},    /* ERROR_BAD_FORMAT            ENOEXEC */
-    {12, 22},   /* ERROR_INVALID_ACCESS        EINVAL */
-    {13, 22},   /* ERROR_INVALID_DATA          EINVAL */
-    {15, 2},    /* ERROR_INVALID_DRIVE         ENOENT */
-    {16, 13},   /* ERROR_CURRENT_DIRECTORY     EACCES */
-    {17, 18},   /* ERROR_NOT_SAME_DEVICE       EXDEV */
-    {18, 2},    /* ERROR_NO_MORE_FILES         ENOENT */
-    {33, 13},   /* ERROR_LOCK_VIOLATION        EACCES */
-    {53, 2},    /* ERROR_BAD_NETPATH           ENOENT */
-    {65, 13},   /* ERROR_NETWORK_ACCESS_DENIED EACCES */
-    {67, 2},    /* ERROR_BAD_NET_NAME          ENOENT */
-    {80, 17},   /* ERROR_FILE_EXISTS           EEXIST */
-    {82, 13},   /* ERROR_CANNOT_MAKE           EACCES */
-    {83, 13},   /* ERROR_FAIL_I24              EACCES */
-    {87, 22},   /* ERROR_INVALID_PARAMETER     EINVAL */
-    {89, 11},   /* ERROR_NO_PROC_SLOTS         EAGAIN */
-    {108, 13},  /* ERROR_DRIVE_LOCKED          EACCES */
-    {109, 32},  /* ERROR_BROKEN_PIPE           EPIPE */
-    {112, 28},  /* ERROR_DISK_FULL             ENOSPC */
-    {114, 9},   /* ERROR_INVALID_TARGET_HANDLE EBADF */
-    {6, 22},    /* ERROR_INVALID_HANDLE        EINVAL (comment says 124) */
-    {128, 10},  /* ERROR_WAIT_NO_CHILDREN      ECHILD */
-    {129, 10},  /* ERROR_CHILD_NOT_COMPLETE    ECHILD */
-    {130, 9},   /* ERROR_DIRECT_ACCESS_HANDLE  EBADF */
-    {131, 22},  /* ERROR_NEGATIVE_SEEK         EINVAL */
-    {132, 13},  /* ERROR_SEEK_ON_DEVICE        EACCES */
-    {145, 41},  /* ERROR_DIR_NOT_EMPTY         ENOTEMPTY */
-    {158, 13},  /* ERROR_NOT_LOCKED            EACCES */
-    {161, 2},   /* ERROR_BAD_PATHNAME          ENOENT */
-    {164, 11},  /* ERROR_MAX_THRDS_REACHED     EAGAIN */
-    {167, 13},  /* ERROR_LOCK_FAILED           EACCES */
-    {183, 17},  /* ERROR_ALREADY_EXISTS        EEXIST */
-    {206, 2},   /* ERROR_FILENAME_EXCED_RANGE  ENOENT */
-    {215, 11},  /* ERROR_NESTING_NOT_ALLOWED   EAGAIN */
-    {1816, 12}  /* ERROR_NOT_ENOUGH_QUOTA      ENOMEM */
+    { ERROR_INVALID_FUNCTION,        EINVAL },
+    { ERROR_FILE_NOT_FOUND,          ENOENT },
+    { ERROR_PATH_NOT_FOUND,          ENOENT },
+    { ERROR_TOO_MANY_OPEN_FILES,     EMFILE },
+    { ERROR_ACCESS_DENIED,           EACCES },
+    { ERROR_INVALID_HANDLE,          EBADF },
+    { ERROR_ARENA_TRASHED,           ENOMEM },
+    { ERROR_NOT_ENOUGH_MEMORY,       ENOMEM },
+    { ERROR_INVALID_BLOCK,           ENOMEM },
+    { ERROR_BAD_ENVIRONMENT,         E2BIG },
+    { ERROR_BAD_FORMAT,              ENOEXEC },
+    { ERROR_INVALID_ACCESS,          EINVAL },
+    { ERROR_INVALID_DATA,            EINVAL },
+    { ERROR_INVALID_DRIVE,           ENOENT },
+    { ERROR_CURRENT_DIRECTORY,       EACCES },
+    { ERROR_NOT_SAME_DEVICE,         EXDEV },
+    { ERROR_NO_MORE_FILES,           ENOENT },
+    { ERROR_LOCK_VIOLATION,          EACCES },
+    { ERROR_BAD_NETPATH,             ENOENT },
+    { ERROR_NETWORK_ACCESS_DENIED,   EACCES },
+    { ERROR_BAD_NET_NAME,            ENOENT },
+    { ERROR_FILE_EXISTS,             EEXIST },
+    { ERROR_CANNOT_MAKE,             EACCES },
+    { ERROR_FAIL_I24,                EACCES },
+    { ERROR_INVALID_PARAMETER,       EINVAL },
+    { ERROR_NO_PROC_SLOTS,           EAGAIN },
+    { ERROR_DRIVE_LOCKED,            EACCES },
+    { ERROR_BROKEN_PIPE,             EPIPE },
+    { ERROR_DISK_FULL,               ENOSPC },
+    { ERROR_INVALID_TARGET_HANDLE,   EBADF },
+    { ERROR_INVALID_HANDLE,          EINVAL },
+    { ERROR_WAIT_NO_CHILDREN,        ECHILD },
+    { ERROR_CHILD_NOT_COMPLETE,      ECHILD },
+    { ERROR_DIRECT_ACCESS_HANDLE,    EBADF },
+    { ERROR_NEGATIVE_SEEK,           EINVAL },
+    { ERROR_SEEK_ON_DEVICE,          EACCES },
+    { ERROR_DIR_NOT_EMPTY,           ENOTEMPTY },
+    { ERROR_NOT_LOCKED,              EACCES },
+    { ERROR_BAD_PATHNAME,            ENOENT },
+    { ERROR_MAX_THRDS_REACHED,       EAGAIN },
+    { ERROR_LOCK_FAILED,             EACCES },
+    { ERROR_ALREADY_EXISTS,          EEXIST },
+    { ERROR_FILENAME_EXCED_RANGE,    ENOENT },
+    { ERROR_NESTING_NOT_ALLOWED,     EAGAIN },
+    { ERROR_NOT_ENOUGH_QUOTA,        ENOMEM }
 };
 
 #define ERRTABLESIZE (sizeof(errtable) / sizeof(errtable[0]))
 
-#define MIN_EXEC_ERROR 188   /* ERROR_INVALID_STARTING_CODESEG */
-#define MAX_EXEC_ERROR 202   /* ERROR_INFLOOP_IN_RELOC_CHAIN */
-#define MIN_EACCES_RANGE 19  /* ERROR_WRITE_PROTECT */
-#define MAX_EACCES_RANGE 36  /* ERROR_SHARING_BUFFER_EXCEEDED */
+#define MIN_EXEC_ERROR ERROR_INVALID_STARTING_CODESEG
+#define MAX_EXEC_ERROR ERROR_INFLOOP_IN_RELOC_CHAIN
+#define MIN_EACCES_RANGE ERROR_WRITE_PROTECT
+#define MAX_EACCES_RANGE ERROR_SHARING_BUFFER_EXCEEDED
 
 // Address: 0x0017fbf1
 // Status: matching

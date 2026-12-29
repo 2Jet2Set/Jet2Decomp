@@ -1,34 +1,13 @@
-// CompileFlags: /O1giy /Ob1 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob1 /GF /GX /Gy /D_MT
 /* type_info. eh/typinfo.cpp. Only the
    destructor (and so the vftable and scalar deleting destructor) is linked in
    this XBE; the comparisons, raw_name and the private copy members are the
    rest of libcmt's typinfo.obj, dropped by /OPT:REF. */
 #include "fold_typinfo.h"
-#define NULL 0
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-#define _TYPEINFO_LOCK 14
-extern "C" void __cdecl _lock(int);
-extern "C" void __cdecl _unlock(int);
-extern "C" void __cdecl free(void *);
-#define _mlock _lock
-#define _munlock _unlock
-extern "C" int __cdecl strcmp(const char *, const char *);
-
-class type_info {
-public:
-    virtual ~type_info();
-    int operator==(const type_info &rhs) const;
-    int operator!=(const type_info &rhs) const;
-    int before(const type_info &rhs) const;
-    const char *name() const;
-    const char *raw_name() const;
-
-private:
-    void *_m_data;
-    char _m_d_name[1];
-    type_info(const type_info &rhs);
-    type_info &operator=(const type_info &rhs);
-};
+#include <malloc.h>
+#include <string.h>
+#include <typeinfo.h>
+#include "mtdll.h"
 
 // Address: 0x0017d6d1
 // Status: matching

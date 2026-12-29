@@ -318,6 +318,10 @@ for every function it defines:
 - Its access and calling convention, in the decorated name (`SG` is a public static, `CG` a private one).
 - Which data is the file's own. A static has storage class 3 and a plain `_name`, and the statics of a section are
   listed last defined first.
+- Which headers it took. A libcmt object with d3d8.h's five state tables includes `<xtl.h>`, which leaves the kernel's
+  functions out: crt0dat.c declares KeBugCheck itself, and the `ret` behind the call in doexit shows that declaration
+  has no noreturn. hooks.obj has none of the tables and takes the kernel's own header, where KeBugCheck is noreturn, so
+  `terminate` ends in the `int3`.
 
 Line records are in 36 of dsound's 42 members, 35 of d3d8's 40, 66 of xapilib's 83, 35 of xgraphics' 38, 439 of
 libcmt's 613 and 74 of libcpmt's 80. The library isn't the game's revision: a file's functions and their order hold

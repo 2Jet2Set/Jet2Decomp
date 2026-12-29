@@ -1,17 +1,9 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* _fptostr. convert/_fptostr.c: turns the
    digit string of a STRFLT into a buffer of the requested digit count with
    rounding. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned int size_t;
-typedef struct _strflt {
-    int sign;
-    int decpt;
-    int flag;
-    char *mantissa;
-} *STRFLT;
-void *__cdecl memmove(void *, const void *, size_t);
-size_t __cdecl strlen(const char *);
+#include <string.h>
+#include "cv.h"
 
 // Address: 0x00180afc
 // Status: matching

@@ -2,6 +2,7 @@
 /* _frnd. fpw32/tran/i386/frnd.c.
    Round to integer according to the current rounding mode; NaNs and
    infinities are not handled. */
+#include "trans.h"
 
 // Address: 0x0017eed5
 // Status: matching

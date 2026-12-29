@@ -1,35 +1,13 @@
-// CompileFlags: /O1giy /Gy
+// CompileFlags: /O1giy /Gy /D_MT
 /* Copyright (c) 1991-2001 Microsoft Corporation. All rights reserved.
    Decimal string to extended precision: fpw32/conv/strgtold.c and include/cv.h.
    Each matching claim is verified against the pinned 4134 XBE. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned char u_char;
-typedef unsigned short u_short;
-typedef unsigned int u_long;
-typedef struct { u_char ld12[12]; } _LDBL12;
-typedef struct { u_char ld[10]; } _LDOUBLE;
-typedef enum { INTRNCVT_OK, INTRNCVT_OVERFLOW, INTRNCVT_UNDERFLOW } INTRNCVT_STATUS;
-#define U_XT_12(p) ((u_short *)(p))
-#define UL_MANLO_12(p) ((u_long *)((u_char *)(p)+2))
-#define UL_MANHI_12(p) ((u_long *)((u_char *)(p)+6))
-#define U_EXP_12(p) ((u_short *)((u_char *)(p)+10))
-#define LD_MAX_MAN_LEN 24
-#define LD_MAX_MAN_LEN1 25
-#define TMAX10 5200
-#define TMIN10 -5200
-#define SLD_UNDERFLOW 1
-#define SLD_OVERFLOW 2
-#define SLD_NODIGITS 4
+#include "ctype.h"
+#include "cv.h"
+#include "setlocal.h"
+
 #define ISNZDIGIT(x) ((x)>='1' && (x)<='9')
 #define ISWHITE(x) ((x)==' ' || (x)=='\t' || (x)=='\n' || (x)=='\r')
-extern const unsigned short *_pctype;
-extern int __mb_cur_max;
-extern char __decimal_point[];
-int __cdecl _isctype(int, int);
-void __cdecl __mtold12(char *, unsigned, _LDBL12 *);
-void __cdecl __multtenpow12(_LDBL12 *, int, unsigned);
-INTRNCVT_STATUS __cdecl _ld12told(_LDBL12 *, _LDOUBLE *);
-#define isdigit(c) (__mb_cur_max > 1 ? _isctype((c),4) : (_pctype[(c)] & 4))
 
 // Address: 0x00181C60
 // Status: matching

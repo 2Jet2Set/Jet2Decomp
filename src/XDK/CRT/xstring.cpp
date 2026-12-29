@@ -14,13 +14,13 @@
    compares with the copy the image kept, and the bodies of _Xran and _Xlen
    are the same either way (only the derived constructors are inlined). */
 typedef unsigned int UINT;
-#include "stdexcpt.h"
+#include <exception>
 namespace std {
 struct _String_base {
     void _Xlen() const;
     void _Xran() const;
 };
-// Layout: stand-in (a made-up string struct and exception classes standing for Dinkumware's basic_string<char>, logic_error, length_error and out_of_range from <string> and <stdexcept>)
+// Layout: stand-in (a made-up string struct and exception classes standing for <stdexcept>, whose own classes give libcpmt's string.obj member for member; the gate compares their /O1 copies with the ones kept from other objects)
 struct string : _String_base {
     unsigned long alloc;
     union {

@@ -58,6 +58,10 @@ __int64 __cdecl _lseeki64_lk(int, __int64, int);
 int __cdecl _write_lk(int, const void *, unsigned);
 int __cdecl _fclose_lk(FILE *);
 int __cdecl _fflush_lk(FILE *);
+
+/* the lock around the exit code and the onexit table */
+void __cdecl _lockexit(void);
+void __cdecl _unlockexit(void);
 #endif
 
 /* the startup and exit tables */
@@ -75,9 +79,22 @@ int  __cdecl _mtinitlocks(void);
 int  __cdecl __crtInitCritSecAndSpinCount(PCRITICAL_SECTION, DWORD);
 
 /* the streams */
+#ifdef _MT
+/* a stream past _iob[] carries its own lock */
+typedef struct {
+        FILE f;
+        CRITICAL_SECTION lock;
+}   _FILEX;
+#endif
+
+extern void ** __piob;
+extern int _nstream;
+extern int _cflush;
+
 int __cdecl _output(FILE *, const char *, va_list);
 int __cdecl _woutput(FILE *, const wchar_t *, va_list);
 int __cdecl _flush(FILE *);
+int __cdecl _flswbuf(int, FILE *);
 void __cdecl _getbuf(FILE *);
 void __cdecl _freebuf(FILE *);
 
@@ -88,6 +105,30 @@ void __cdecl _amsg_exit(int);
 void __cdecl _fptrap(void);
 void __cdecl _FF_MSGBANNER(void);
 void __cdecl _NMSG_WRITE(int);
+
+/* the floating point package's start and end of a thread, and of the program (fpinit.c) */
+extern _PVFV _FPinit;
+extern _PVFV _FPmtinit;
+extern _PVFV _FPmtterm;
+
+extern int __mbctype_initialized;
+
+/* what the runtime does with an exception that is a signal (winxfltr.c) */
+typedef void (__cdecl * _PHNDLR)(int);
+
+typedef struct _XCPT_ACTION {
+        unsigned long XcptNum;
+        int SigNum;
+        _PHNDLR XcptAction;
+} XCPT_ACTION;
+
+extern XCPT_ACTION _XcptActTab[];
+extern int _First_FPE_Indx;
+extern int _Num_FPE;
+extern int _XcptActTabSize;
+extern int _XcptActTabCount;
+
+int __cdecl _XcptFilter(unsigned long, PEXCEPTION_POINTERS);
 
 /* the new handler */
 extern int _newmode;

@@ -6,14 +6,7 @@ catchable types at every throw; the CRT reads them through these types.
 #ifndef _INC_EHDATA
 #define _INC_EHDATA
 
-#ifndef NULL
-#define NULL 0
-#endif
-
-#ifndef _PTRDIFF_T_DEFINED
-typedef int ptrdiff_t;
-#define _PTRDIFF_T_DEFINED
-#endif
+#include <stddef.h>
 
 #pragma pack(push, ehdata, 4)
 
@@ -184,7 +177,7 @@ typedef struct EHExceptionRecord {
                              (PER_NPARAMS(per) == EH_EXCEPTION_PARAMETERS) && \
                              (PER_MAGICNUM(per) == EH_MAGIC_NUMBER1))
 
-#define EXCEPTION_NONCONTINUABLE 0x1 // Noncontinuable exception
+// The flags of an exception record beside winnt.h's EXCEPTION_NONCONTINUABLE
 #define EXCEPTION_UNWINDING      0x2 // Unwind is in progress
 #define EXCEPTION_EXIT_UNWIND    0x4 // Exit unwind is in progress
 #define EXCEPTION_TARGET_UNWIND  0x20 // Target unwind in progress

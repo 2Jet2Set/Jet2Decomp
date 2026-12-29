@@ -1,31 +1,19 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* _onexit and atexit. misc/onexit.c
    (multithread build). The table starts with 32 entries in this build. The
    unlock after the __finally in _onexit is the _unlockexit function of
    crt0dat.c. */
 #include "fold_onexit.h"
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned int size_t;
-typedef int (__cdecl *_onexit_t)(void);
-typedef void (__cdecl *_PVFV)(void);
-#define NULL 0
+#include <malloc.h>
+#include <stdlib.h>
+#include "internal.h"
+#include "mtdll.h"
+#include "rterr.h"
+
 #define MININCR 4
 #define MAXINCR 512
-#define __min(a, b) (((a) < (b)) ? (a) : (b))
-#define _RT_ONEXIT 24
-#define _msize_crt _msize
-#define _realloc_crt realloc
-#define _malloc_crt malloc
-extern _PVFV *__onexitbegin;
-extern _PVFV *__onexitend;
-size_t __cdecl _msize(void *);
-void *__cdecl realloc(void *, size_t);
-void *__cdecl malloc(size_t);
-void __cdecl _lockexit(void);
-void __cdecl _unlockexit(void);
 
 int __cdecl __onexitinit(void);
-typedef int (__cdecl *_PIFV)(void);
 
 #pragma data_seg(".CRT$XIC")
 static _PIFV pinit = __onexitinit;
@@ -79,7 +67,3 @@ _onexit_t __cdecl _onexit(_onexit_t func) {
 int __cdecl atexit(_PVFV func) {
     return (_onexit((_onexit_t)func) == NULL) ? -1 : 0;
 }
-
-extern _PVFV * __onexitend;
-
-extern _PVFV * __onexitbegin;

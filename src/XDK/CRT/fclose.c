@@ -1,32 +1,11 @@
-// CompileFlags: /O1giy /Ob2 /GF /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gy /D_MT
 /* fclose and _fclose_lk. stdio/fclose.c
    (multithread build). */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef struct _iobuf {
-    char *_ptr;
-    int _cnt;
-    char *_base;
-    int _flag;
-    int _file;
-    int _charbuf;
-    int _bufsiz;
-    char *_tmpfname;
-} FILE;
-#define NULL 0
-#define EOF (-1)
-#define _IOREAD 0x0001
-#define _IOWRT 0x0002
-#define _IOSTRG 0x0040
-#define _IORW 0x0080
-#define inuse(s) ((s)->_flag & (_IOREAD | _IOWRT | _IORW))
-#define _fileno(s) ((s)->_file)
-void __cdecl _lock_file(void *);
-void __cdecl _unlock_file(void *);
-int __cdecl _flush(FILE *);
-void __cdecl _freebuf(FILE *);
-int __cdecl _close(int);
-void __cdecl free(void *);
-int __cdecl _fclose_lk(FILE *);
+#include <io.h>
+#include <malloc.h>
+#include "internal.h"
+#include "file2.h"
+#include "mtdll.h"
 
 // Address: 0x00182824
 // Status: matching

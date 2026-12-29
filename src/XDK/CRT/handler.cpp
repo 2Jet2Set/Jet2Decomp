@@ -1,17 +1,12 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* _callnewh: only the old-style new handler path is present in this XBE
    (there is no ANSI handler; _set_new_handler and _query_new_handler are unused and
    dropped by /OPT:REF). */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned int size_t;
-#define NULL 0
-typedef int(__cdecl *_PNH)(size_t);
-extern "C" _PNH _pnhHeap;
-#define _HEAP_LOCK 4
-extern "C" void __cdecl _lock(int);
-extern "C" void __cdecl _unlock(int);
-#define _mlock _lock
-#define _munlock _unlock
+#include <new.h>
+#include "internal.h"
+#include "mtdll.h"
+
+extern _PNH _pnhHeap;
 
 // Not in the image: unused, dropped by /OPT:REF (in libcmt's handler.obj).
 _PNH __cdecl _set_new_handler(_PNH pnh) {

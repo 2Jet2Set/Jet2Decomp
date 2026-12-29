@@ -5,29 +5,7 @@
 ; the default prologue switched off because every routine here builds its own.
 
         include crt386.inc
-
-; Layout: stand-in (the constants and structure fields of the runtime's own include, written out as bare equates)
-EXCEPTION_UNWIND_CONTEXT        equ     6       ; EXCEPTION_UNWINDING or EXCEPTION_EXIT_UNWIND
-DISPOSITION_CONTINUE_SEARCH     equ     1
-DISPOSITION_COLLIDED_UNWIND     equ     3
-TRYLEVEL_INVALID                equ     -2
-MAGIC_NUMBER1                   equ     019930520h
-
-; EXCEPTION_RECORD.exception_flags
-exception_flags                 equ     4
-; C8/C9 EXCEPTION_REGISTRATION
-handler                         equ     4
-scopetable                      equ     8
-trylevel                        equ     12
-; SCOPETABLE_ENTRY
-enclosing_level                 equ     0
-filter                          equ     4
-specific_handler                equ     8
-; _NLG_INFO
-dwSig                           equ     0
-uoffDestination                 equ     4
-dwCode                          equ     8
-uoffFramePointer                equ     12
+        include exsup.inc
 
         extern  RtlUnwind@16:near
 
@@ -37,7 +15,7 @@ uoffFramePointer                equ     12
 ; Address: 0x0022ED38
 ; Symbol: __NLG_Destination
         public  _NLG_Destination
-_NLG_Destination dd MAGIC_NUMBER1, 0, 0, 0
+_NLG_Destination _NLG_INFO <NLG_MAGIC, 0, 0, 0>
 
         CODESEG
         assume  fs:flat
@@ -46,7 +24,7 @@ _NLG_Destination dd MAGIC_NUMBER1, 0, 0, 0
 
 ; Address: 0x0017C2F8
 ; Status: matching
-; Quality: stand-in (the frame that the runtime's cProc macro makes is spelled out by hand)
+; Quality: stand-in (the frame that the runtime's cProc macro makes is spelled out by hand: MASM's own `proc uses` closes with leave)
 ; Unwinds the exception chain to the registration `stop`.
         public  _global_unwind2
 _global_unwind2 proc
@@ -107,7 +85,7 @@ _lu_top:
         mov     eax, [esp+32]           ; (eax) = PEXCEPTION_REGISTRATION
         mov     ebx, [eax+scopetable]
         mov     esi, [eax+trylevel]
-        cmp     esi, -1                 ; REVIEW: do we need this extra check?
+        cmp     esi, TRYLEVEL_NONE      ; REVIEW: do we need this extra check?
         je      short _lu_done
         cmp     esi, [esp+36]
         je      short _lu_done

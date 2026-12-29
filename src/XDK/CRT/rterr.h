@@ -1,5 +1,5 @@
 /* JSRF Decompilation: XDK/CRT/rterr.h
-The CRT's run-time error numbers, which _amsg_exit and _NMSG_WRITE take (the texts are in crt0msg.cpp).
+The CRT's run-time error numbers, which _amsg_exit and _NMSG_WRITE take (the texts are in crt0msg.c).
 */
 
 #ifndef _INC_RTERR

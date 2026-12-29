@@ -1,32 +1,16 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* strtoxl and strtoul. convert/strtol.c
    (_XBOX, so no locale handling: the ctype tests are the plain table macros). strtol
    itself is unused in this program (dropped by /OPT:REF). */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned int size_t;
-#define NULL 0
-#define ULONG_MAX 0xffffffffUL
-#define LONG_MAX 2147483647L
-#define LONG_MIN (-2147483647L - 1)
-#define ERANGE 34
-#define _UPPER 0x1
-#define _LOWER 0x2
-#define _DIGIT 0x4
-#define _SPACE 0x8
-#define _ALPHA 0x100
+#include <errno.h>
+#include <limits.h>
+#include <stddef.h>
+#include "ctype.h"
+
 #define FL_UNSIGNED 1
 #define FL_NEG 2
 #define FL_OVERFLOW 4
 #define FL_READDIGIT 8
-extern int __mb_cur_max;
-extern unsigned short *_pctype;
-int __cdecl _isctype(int, int);
-int *__cdecl _errno(void);
-#define errno (*_errno())
-#define isspace(_c) (__mb_cur_max > 1 ? _isctype(_c, _SPACE) : _pctype[_c] & _SPACE)
-#define __ascii_isdigit(_c) (_pctype[_c] & _DIGIT)
-#define __ascii_isalpha(_c) (_pctype[_c] & (_UPPER | _LOWER | _ALPHA))
-#define __ascii_toupper(_c) (((_c) >= 'a' && (_c) <= 'z') ? ((_c) - ('a' - 'A')) : (_c))
 
 // Address: 0x0017cca8
 // Status: matching

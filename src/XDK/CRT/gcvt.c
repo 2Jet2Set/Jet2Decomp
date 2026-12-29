@@ -1,22 +1,10 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* _gcvt. convert/gcvt.c (multithread
    build: _fltout2 with caller-supplied buffers). */
 #include "fold_gcvt.h"
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef struct _strflt {
-    int sign;
-    int decpt;
-    int flag;
-    char *mantissa;
-} *STRFLT;
-typedef struct {
-    unsigned long lo;
-    unsigned long hi;
-} DOUBLE;
-extern char __decimal_point[2];
-STRFLT __cdecl _fltout2(DOUBLE value, STRFLT flt, char *resultstr);
-char *__cdecl _cftoe(double *pvalue, char *buf, int ndec, int caps);
-char *__cdecl _cftof(double *pvalue, char *buf, int ndec);
+#include <stdlib.h>
+#include "cv.h"
+#include "setlocal.h"
 
 // Address: 0x0017d561
 // Status: matching

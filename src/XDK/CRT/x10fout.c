@@ -1,51 +1,15 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* $I10_OUTPUT. fpw32/conv/x10fout.c:
    fill in a FOS structure (decimal digit string and exponent) for a 10-byte
    long double. The derivation of the power-of-ten estimate is. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned char u_char;
-typedef unsigned short u_short;
-typedef short s_short;
-typedef unsigned long u_long;
-typedef long s_long;
-typedef struct {
-    u_char ld[10];
-} _LDOUBLE;
-typedef struct {
-    u_char ld12[12];
-} _LDBL12;
-#define MAX_MAN_DIGITS 21
-typedef struct _FloatOutStruct {
-    short exp;
-    char sign;
-    char ManLen;
-    char man[MAX_MAN_DIGITS + 1];
-} FOS;
-#define _CALLTYPE5 __cdecl
-#define SO_FFORMAT 1
-#define MSB_USHORT ((u_short)0x8000)
-#define MSB_ULONG ((u_long)0x80000000)
-#define NAN_BIT (1 << 30)
-#define PTR_LD(p) ((unsigned char *)(p)->ld)
-#define U_EXP_LD(p) ((u_short *)(PTR_LD(p) + 8))
-#define UL_MANHI_LD(p) ((u_long *)(PTR_LD(p) + 4))
-#define UL_MANLO_LD(p) ((u_long *)PTR_LD(p))
-#define PTR_12(p) ((u_char *)(p))
-#define U_EXP_12(p) ((u_short *)(PTR_12(p) + 10))
-#define UL_MANHI_12(p) ((u_long *)(PTR_12(p) + 6))
-#define UL_MANLO_12(p) ((u_long *)(PTR_12(p) + 2))
-#define U_XT_12(p) ((u_short *)PTR_12(p))
-#define UCHAR_12(p, i) ((u_char *)(PTR_12(p) + (i)))
-
-#define _IS_MAN_INF(signbit, manhi, manlo) ((manhi) == MSB_ULONG && (manlo) == 0x0)
-#define _IS_MAN_IND(signbit, manhi, manlo) ((signbit) && (manhi) == 0xc0000000 && (manlo) == 0)
-#define _IS_MAN_QNAN(signbit, manhi, manlo) ((manhi)&NAN_BIT)
-#define _IS_MAN_SNAN(signbit, manhi, manlo) \
-    (!(_IS_MAN_INF(signbit, manhi, manlo) || _IS_MAN_QNAN(signbit, manhi, manlo)))
+#include <string.h>
+#include "cv.h"
 
 #define STRCPY strcpy
+
 #define PUT_ZERO_FOS(fos) \
     fos->exp = 0, fos->sign = ' ', fos->ManLen = 1, fos->man[0] = '0', fos->man[1] = 0;
+
 #define SNAN_STR "1#SNAN"
 #define SNAN_STR_LEN 6
 #define QNAN_STR "1#QNAN"
@@ -55,13 +19,6 @@ typedef struct _FloatOutStruct {
 #define IND_STR "1#IND"
 #define IND_STR_LEN 5
 
-char *__cdecl strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
-void _CALLTYPE5 __shl_12(_LDBL12 *ld12);
-void _CALLTYPE5 __shr_12(_LDBL12 *ld12);
-void _CALLTYPE5 __add_12(_LDBL12 *x, _LDBL12 *y);
-void _CALLTYPE5 __multtenpow12(_LDBL12 *pld12, int pow, unsigned mult12);
-void _CALLTYPE5 __ld12mul(_LDBL12 *px, _LDBL12 *py);
 
 // Address: 0x00181841
 // Status: matching

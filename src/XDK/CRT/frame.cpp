@@ -1,37 +1,18 @@
 // CompileFlags: /O1giy /Ob1 /GF /GX /Gy
 /* Copyright (c) 1993-2001 Microsoft Corporation. All rights reserved.
    The C++ frame handler, checked against the 4134 XBE. Size optimization matches the CRT. */
+#include "oscalls.h"
+#include <string.h>
+#include "ehdata.h"
+#include "ehhooks.h"
 #include "mtdll.h"
 #include "trnsctrl.h"
 
-typedef _EXCEPTION_POINTERS ExceptionPointers;
-extern "C" void *__cdecl _exception_info();
-extern "C" void *__cdecl memmove(void *, const void *, unsigned);
-extern "C" int __cdecl strcmp(const char *, const char *);
-extern "C" int __cdecl _abnormal_termination();
-void __cdecl _inconsistency();
-__declspec(noreturn) void __cdecl terminate();
-/* Copy constructors are called as _CallMemberFunction1/2; their identical
-   jumps fold into _CallMemberFunction0 in the XBE (one symbol), so the
-   one- and two-argument forms are declared here as overloads of that name. */
-// Layout: stand-in (the one- and two-argument copy constructor calls are declared as overloads of _CallMemberFunction0 where the runtime calls _CallMemberFunction1 and _CallMemberFunction2)
-void __stdcall _CallMemberFunction0(void *, void *, void *);
-void __stdcall _CallMemberFunction0(void *, void *, void *, int);
 extern "C" void __DestructExceptionObject(EHExceptionRecord *, unsigned char);
-extern "C" void __FrameUnwindToState(EHRegistrationNode *, DispatcherContext *, FuncInfo *, int);
-#define _pCurrentException (*((EHExceptionRecord **)&(_getptd()->_curexception)))
-#define _pCurrentExContext (*((void **)&(_getptd()->_curcontext)))
-#define __ProcessingThrow _getptd()->_ProcessingThrow
-int __cdecl _ValidateRead(const void *, unsigned = 1);
-int __cdecl _ValidateWrite(void *, unsigned = 1);
-extern "C" int __cdecl _ValidateExecute(int (__stdcall *)());
-struct EXCEPTION_POINTERS;
-struct _CONTEXT;
-extern "C" long __stdcall _CxxUnhandledExceptionFilter(EXCEPTION_POINTERS *);
 
 // Makes sure the terminate wrapper is dragged in.
 // Address: 0x0022ED6C
-static void *pMyUnhandledExceptionFilter = &_CxxUnhandledExceptionFilter;
+static void *pMyUnhandledExceptionFilter = &__CxxUnhandledExceptionFilter;
 
 /* Does this catch clause accept the thrown type's conversion? */
 // Address: 0x0017db30
@@ -49,8 +30,8 @@ static int TypeMatch(HandlerType *pCatch, CatchableType *pCatchable, ThrowInfo *
 /* During unwinding, a C++ exception from an unwind action terminates. */
 // Address: 0x0017dba2
 // Status: matching
-static int FrameUnwindFilter(ExceptionPointers *pExPtrs) {
-    EHExceptionRecord *pExcept = pExPtrs->ExceptionRecord;
+static int FrameUnwindFilter(_EXCEPTION_POINTERS *pExPtrs) {
+    EHExceptionRecord *pExcept = (EHExceptionRecord *)pExPtrs->ExceptionRecord;
     switch (PER_CODE(pExcept)) {
     case EH_EXCEPTION_NUMBER:
         __ProcessingThrow = 0;
@@ -76,7 +57,7 @@ extern "C" void __FrameUnwindToState(EHRegistrationNode *pRN, DispatcherContext 
                     pRN->state = nxtState;
                     _CallSettingFrame(pFuncInfo->pUnwindMap[curState].action, pRN, 0x103);
                 }
-            } __except (FrameUnwindFilter((ExceptionPointers *)_exception_info())) {
+            } __except (FrameUnwindFilter(GetExceptionInformation())) {
             }
             curState = nxtState;
         }
@@ -87,8 +68,8 @@ extern "C" void __FrameUnwindToState(EHRegistrationNode *pRN, DispatcherContext 
     pRN->state = curState;
 }
 
-static __inline int ExFilterRethrow(ExceptionPointers *pExPtrs) {
-    EHExceptionRecord *pExcept = pExPtrs->ExceptionRecord;
+static __inline int ExFilterRethrow(_EXCEPTION_POINTERS *pExPtrs) {
+    EHExceptionRecord *pExcept = (EHExceptionRecord *)pExPtrs->ExceptionRecord;
     if (PER_IS_MSVC_EH(pExcept) && PER_PTHROW(pExcept) == 0)
         return 1;
     return 0;
@@ -102,7 +83,7 @@ extern "C" void __DestructExceptionObject(EHExceptionRecord *pExcept, unsigned c
     if (pExcept != 0 && PER_PTHROW(pExcept)->pmfnUnwind != 0) {
         __try {
             _CallMemberFunction0(PER_PEXCEPTOBJ(pExcept), PER_PTHROW(pExcept)->pmfnUnwind);
-        } __except (fThrowNotAllowed ? 1 : 0) {
+        } __except (fThrowNotAllowed ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
             terminate();
         }
     }
@@ -130,9 +111,9 @@ extern "C" int __cdecl __CxxRegisterExceptionObject(void *ppExcept, void *pStora
     EHExceptionRecord *pExcept;
     FRAMEINFO *pFrameInfo = (FRAMEINFO *)pStorage;
     EHExceptionRecord **ppSaveException;
-    void **ppSaveExContext;
+    _CONTEXT **ppSaveExContext;
     ppSaveException = (EHExceptionRecord **)(&pFrameInfo[1]);
-    ppSaveExContext = (void **)(&ppSaveException[1]);
+    ppSaveExContext = (_CONTEXT **)(&ppSaveException[1]);
     pExcept = *(EHExceptionRecord **)ppExcept;
     pFrameInfo = _CreateFrameInfo(pFrameInfo, PER_PEXCEPTOBJ(pExcept));
     *ppSaveException = _pCurrentException;
@@ -162,9 +143,9 @@ extern "C" int __cdecl __CxxDetectRethrow(void *ppExcept) {
 extern "C" void __cdecl __CxxUnregisterExceptionObject(void *pStorage, int rethrow) {
     FRAMEINFO *pFrameInfo = (FRAMEINFO *)pStorage;
     EHExceptionRecord **ppSaveException;
-    void **ppSaveExContext;
+    _CONTEXT **ppSaveExContext;
     ppSaveException = (EHExceptionRecord **)(&pFrameInfo[1]);
-    ppSaveExContext = (void **)(&ppSaveException[1]);
+    ppSaveExContext = (_CONTEXT **)(&ppSaveException[1]);
     _FindAndUnlinkFrame(pFrameInfo);
     if (!rethrow && PER_IS_MSVC_EH(_pCurrentException)
         && IsExceptionObjectToBeDestroyed(PER_PEXCEPTOBJ(_pCurrentException))) {
@@ -184,7 +165,7 @@ struct DtorObject { };
 extern "C" void __cdecl __CxxCallUnwindDtor(void (DtorObject::*pDtor)(), void *pThis) {
     __try {
         (((DtorObject *)pThis)->*pDtor)();
-    } __except (FrameUnwindFilter((ExceptionPointers *)_exception_info())) {
+    } __except (FrameUnwindFilter(GetExceptionInformation())) {
     }
 }
 
@@ -201,13 +182,13 @@ static void *CallCatchBlock(EHExceptionRecord *pExcept, EHRegistrationNode *pRN,
     FRAMEINFO FrameInfo_;
     FRAMEINFO *pFrameInfo = _CreateFrameInfo(&FrameInfo_, PER_PEXCEPTOBJ(pExcept));
     EHExceptionRecord *pSaveException = _pCurrentException;
-    void *pSaveExContext = _pCurrentExContext;
+    _CONTEXT *pSaveExContext = _pCurrentExContext;
     _pCurrentException = pExcept;
     _pCurrentExContext = pContext;
     __try {
         __try {
             continuationAddress = _CallCatchBlock2(pRN, pFuncInfo, handlerAddress, CatchDepth, NLGCode);
-        } __except (ExFilterRethrow((ExceptionPointers *)_exception_info())) {
+        } __except (ExFilterRethrow(GetExceptionInformation())) {
             UnwindMapEntry *pUnwindMap = pFuncInfo->pUnwindMap;
             int cState = pRN->state;
             TryBlockMapEntry *pTryBlockMap = pFuncInfo->pTryBlockMap;
@@ -229,7 +210,7 @@ static void *CallCatchBlock(EHExceptionRecord *pExcept, EHRegistrationNode *pRN,
         _pCurrentExContext = pSaveExContext;
         if (PER_IS_MSVC_EH(pExcept) && !ExceptionObjectDestroyed && continuationAddress != 0
             && IsExceptionObjectToBeDestroyed(PER_PEXCEPTOBJ(pExcept))) {
-            __DestructExceptionObject(pExcept, (unsigned char)_abnormal_termination());
+            __DestructExceptionObject(pExcept, (unsigned char)AbnormalTermination());
         }
     }
     return continuationAddress;
@@ -274,19 +255,19 @@ static void BuildCatchObject(EHExceptionRecord *pExcept, void *pRN, HandlerType 
                 }
             } else {
                 if (_ValidateRead(PER_PEXCEPTOBJ(pExcept)) && _ValidateWrite(pCatchBuffer)
-                    && _ValidateExecute((int (__stdcall *)())CT_COPYFUNC(*pConv))) {
+                    && _ValidateExecute((FARPROC)CT_COPYFUNC(*pConv))) {
                     if (CT_HASVB(*pConv))
-                        _CallMemberFunction0((char *)pCatchBuffer, CT_COPYFUNC(*pConv),
+                        _CallMemberFunction2((char *)pCatchBuffer, CT_COPYFUNC(*pConv),
                                              AdjustPointer(PER_PEXCEPTOBJ(pExcept), CT_THISDISP(*pConv)), 1);
                     else
-                        _CallMemberFunction0((char *)pCatchBuffer, CT_COPYFUNC(*pConv),
+                        _CallMemberFunction1((char *)pCatchBuffer, CT_COPYFUNC(*pConv),
                                              AdjustPointer(PER_PEXCEPTOBJ(pExcept), CT_THISDISP(*pConv)));
                 } else {
                     _inconsistency();
                 }
             }
         }
-    } __except (1) {
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
         terminate();
     }
 }
@@ -368,7 +349,7 @@ static void FindHandlerForForeignException(EHExceptionRecord *pExcept, EHRegistr
     unsigned curTry;
     unsigned end;
     TryBlockMapEntry *pEntry;
-    if (PER_CODE(pExcept) == 0x80000003) return;
+    if (PER_CODE(pExcept) == STATUS_BREAKPOINT) return;
     if (_getptd()->_translator != 0) {
         if (_CallSETranslator(pExcept, pRN, pContext, pDC, pFuncInfo, CatchDepth, pMarkerRN))
             return;
@@ -395,7 +376,7 @@ static void FindHandler(EHExceptionRecord *pExcept, EHRegistrationNode *pRN, _CO
     if (PER_IS_MSVC_EH(pExcept) && PER_PTHROW(pExcept) == 0) {
         if (_pCurrentException == 0) return;
         pExcept = _pCurrentException;
-        pContext = (_CONTEXT *)_pCurrentExContext;
+        pContext = _pCurrentExContext;
         IsRethrow = 1;
         if (!_ValidateRead(pExcept)) _inconsistency();
         if (PER_IS_MSVC_EH(pExcept) && PER_PTHROW(pExcept) == 0) _inconsistency();
@@ -439,8 +420,8 @@ static void FindHandler(EHExceptionRecord *pExcept, EHRegistrationNode *pRN, _CO
    for a handler on the first. */
 // Address: 0x0017e2ee
 // Status: matching
-extern "C" int __cdecl __InternalCxxFrameHandler(
-    EHExceptionRecord *pExcept, EHRegistrationNode *pRN, _CONTEXT *pContext,
+extern "C" EXCEPTION_DISPOSITION __cdecl __InternalCxxFrameHandler(
+    EHExceptionRecord *pExcept, EHRegistrationNode *pRN, void *pContext,
     DispatcherContext *pDC, FuncInfo *pFuncInfo, int CatchDepth,
     EHRegistrationNode *pMarkerRN, unsigned char recursive) {
     if (pFuncInfo->magicNumber != EH_MAGIC_NUMBER1) _inconsistency();
@@ -451,10 +432,10 @@ extern "C" int __cdecl __InternalCxxFrameHandler(
         int (__cdecl *pfn)(...);
         if (PER_CODE(pExcept) == EH_EXCEPTION_NUMBER && PER_MAGICNUM(pExcept) > EH_MAGIC_NUMBER1
             && (pfn = PER_PTHROW(pExcept)->pForwardCompat) != 0) {
-            return pfn(pExcept, pRN, pContext, pDC, pFuncInfo, CatchDepth, pMarkerRN, recursive);
+            return (EXCEPTION_DISPOSITION)pfn(pExcept, pRN, pContext, pDC, pFuncInfo, CatchDepth, pMarkerRN, recursive);
         } else {
-            FindHandler(pExcept, pRN, pContext, pDC, pFuncInfo, recursive, CatchDepth, pMarkerRN);
+            FindHandler(pExcept, pRN, (PCONTEXT)pContext, pDC, pFuncInfo, recursive, CatchDepth, pMarkerRN);
         }
     }
-    return 1;
+    return ExceptionContinueSearch;
 }

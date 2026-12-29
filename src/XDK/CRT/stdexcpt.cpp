@@ -1,39 +1,11 @@
-// CompileFlags: /O1giy /Ob1 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob1 /GF /GX /Gy /D_MT
 /* Implementation of class "exception". eh/stdexcpt.cpp. Only the default constructor, copy constructor, destructor
    and what() are linked in this XBE; the message constructor, operator= and
    the bad_cast / bad_typeid / __non_rtti_object classes are unused and
    dropped by /OPT:REF. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned int size_t;
-#define NULL 0
-extern "C" void *__cdecl malloc(size_t);
-extern "C" void __cdecl free(void *);
-extern "C" size_t __cdecl strlen(const char *);
-extern "C" char *__cdecl strcpy(char *, const char *);
-
-#include "stdexcpt.h"
-
-// The classes of typeinfo.h that stdexcpt.cpp implements.
-class bad_cast : public exception {
-public:
-    bad_cast(const char *_Message = "bad cast");
-    bad_cast(const bad_cast &);
-    virtual ~bad_cast();
-};
-
-class bad_typeid : public exception {
-public:
-    bad_typeid(const char *_Message = "bad typeid");
-    bad_typeid(const bad_typeid &);
-    virtual ~bad_typeid();
-};
-
-class __non_rtti_object : public bad_typeid {
-public:
-    __non_rtti_object(const char *_Message);
-    __non_rtti_object(const __non_rtti_object &);
-    virtual ~__non_rtti_object();
-};
+#include <malloc.h>
+#include <string.h>
+#include <typeinfo.h>
 
 // Default constructor - initialize to blank.
 // Address: 0x0017d632

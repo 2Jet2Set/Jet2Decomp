@@ -125,6 +125,12 @@ typedef struct _tiddata * _ptiddata;
 
 _ptiddata __cdecl _getptd(void);  // return address of per-thread CRT data
 void __cdecl _freeptd(_ptiddata); // free up a per-thread CRT data block
+void __cdecl _initptd(_ptiddata); // initialize a per-thread CRT data block
+int  __cdecl _mtinit(void);
+void __cdecl _mtterm(void);
+void __cdecl _mtdeletelocks(void);
+
+extern pthreadmbcinfo __ptmbcinfo; // the current multibyte code page (mbctype.c)
 
 #ifdef __cplusplus
 }

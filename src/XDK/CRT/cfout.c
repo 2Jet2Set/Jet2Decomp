@@ -1,50 +1,10 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* __dtold and _fltout2. fpw32/conv/cfout.c
    (multithread build). The decimal conversion $I10_OUTPUT is another object. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned char u_char;
-typedef unsigned short u_short;
-typedef short s_short;
-typedef unsigned long u_long;
-typedef struct {
-    u_char ld[10];
-} _LDOUBLE;
-typedef struct {
-    u_long lo;
-    u_long hi;
-} DOUBLE;
-#define MAX_MAN_DIGITS 21
-typedef struct _FloatOutStruct {
-    short exp;
-    char sign;
-    char ManLen;
-    char man[MAX_MAN_DIGITS + 1];
-} FOS;
-typedef struct _strflt {
-    int sign;
-    int decpt;
-    int flag;
-    char *mantissa;
-} *STRFLT;
+#include <string.h>
+#include "cv.h"
 
 #define NDIGITS 17
-#define MSB_ULONG ((u_long)0x80000000)
-#define LD_BIAS 0x3fff
-#define LD_MAXEXP 0x7fff
-#define D_BIAS 0x3ff
-#define D_MAXEXP 0x7ff
-#define PTR_LD(p) ((unsigned char *)(p)->ld)
-#define U_EXP_LD(p) ((u_short *)(PTR_LD(p) + 8))
-#define UL_MANHI_LD(p) ((u_long *)(PTR_LD(p) + 4))
-#define UL_MANLO_LD(p) ((u_long *)PTR_LD(p))
-#define U_SHORT4_D(p) ((u_short *)(p) + 3)
-#define UL_HI_D(p) ((u_long *)(p) + 1)
-#define UL_LO_D(p) ((u_long *)(p))
-
-void __cdecl __dtold(_LDOUBLE *pld, double *px);
-int __cdecl $I10_OUTPUT(_LDOUBLE ld, int ndigits, unsigned output_flags, FOS *fos);
-char *__cdecl strcpy(char *, const char *);
-#pragma intrinsic(strcpy)
 
 // Address: 0x001805fa
 // Status: matching

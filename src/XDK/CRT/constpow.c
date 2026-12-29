@@ -1,8 +1,7 @@
 // Copyright (c) 1991-2001 Microsoft Corporation. All rights reserved.
 // fpw32/conv/constpow.c, little-endian branch.
 // Both 348-byte tables independently equal the pinned XBE.
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef struct { unsigned char ld12[12]; } _LDBL12;
+#include "cv.h"
 // Address: 0x0022F690
 _LDBL12 _pow10pos[] = {
  /*P0001*/ {{0x00,0x00, 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xA0,0x02,0x40}},

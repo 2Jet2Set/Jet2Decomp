@@ -1,27 +1,11 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MT
 /* _NMSG_WRITE, _GET_RTERRMSG (not in the image) and _FF_MSGBANNER with the runtime error message table.
    startup/crt0msg.c (_XBOX build: the
    message goes to OutputDebugStringA). */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-#define NULL 0
-#define _RT_FLOAT 2
-#define _RT_SPACEARG 8
-#define _RT_SPACEENV 9
-#define _RT_ABORT 10
-#define _RT_THREAD 16
-#define _RT_LOCK 17
-#define _RT_HEAP 18
-#define _RT_OPENCON 19
-#define _RT_ONEXIT 24
-#define _RT_PUREVIRT 25
-#define _RT_STDIOINIT 26
-#define _RT_LOWIOINIT 27
-#define _RT_HEAPINIT 28
-#define _RT_DOMAIN 120
-#define _RT_SING 121
-#define _RT_TLOSS 122
-#define _RT_CRNL 252
-#define _RT_BANNER 255
+#include "oscalls.h"
+#include "internal.h"
+#include "rterr.h"
+
 #define _RT_FLOAT_TXT "R6002\r\n- floating point not loaded\r\n"
 #define _RT_SPACEARG_TXT "R6008\r\n- not enough space for arguments\r\n"
 #define _RT_SPACEENV_TXT "R6009\r\n- not enough space for environment\r\n"
@@ -40,8 +24,6 @@
 #define _RT_TLOSS_TXT "TLOSS error\r\n"
 #define _RT_CRNL_TXT "\r\n"
 #define _RT_BANNER_TXT "runtime error "
-
-extern "C" void __stdcall OutputDebugStringA(char *);
 
 struct rterrmsgs {
     int rterrno;
@@ -69,10 +51,7 @@ static struct rterrmsgs rterrs[] = {
     {_RT_BANNER, _RT_BANNER_TXT}};
 #define _RTERRCNT (sizeof(rterrs) / sizeof(struct rterrmsgs))
 
-// Layout: stand-in (a C source of the runtime compiled as C++, its definitions wrapped in extern "C")
-extern "C" {
 void (*_adbgmsg)(void) = NULL;
-void __cdecl _NMSG_WRITE(int rterrnum);
 
 // Address: 0x001810a7
 // Status: matching
@@ -107,5 +86,4 @@ void __cdecl _FF_MSGBANNER(void) {
     if (_adbgmsg != 0)
         _adbgmsg();
     _NMSG_WRITE(_RT_BANNER);
-}
 }
