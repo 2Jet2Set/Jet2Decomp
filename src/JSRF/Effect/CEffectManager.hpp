@@ -36,7 +36,9 @@ enum eEFFECT {
 	eEFFECT_PICKUP           = 0x16,
 	eEFFECT_HEADWIND         = 0x17,
 	eEFFECT_SPLASH           = 0x18,
-	eEFFECT_SKATETRAIL2      = 0x1B, // on a surface of the attribute 2
+	eEFFECT_WATERTRAIL       = 0x19, // in water of the attribute 0
+	eEFFECT_WATERTRAIL2      = 0x1A, // of the attribute 1
+	eEFFECT_SKATETRAIL2      = 0x1B, // the last wall ridden had the attribute 2
 	eEFFECT_GRAFFITISTOP     = 0x1C,
 	eEFFECT_MUZZLEFLASH      = 0x1D,
 	eEFFECT_SHOTHIT          = 0x1F, // the stage

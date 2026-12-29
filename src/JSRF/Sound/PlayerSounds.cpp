@@ -211,11 +211,11 @@ int CPlayer::StartSlideLoop() {
 	return playSound((UINT)this->commonSfxFileID, 4, &this->position);
 }
 
-// The sound of a step by the ground (stageAttribute); kind 1 is the slide on a slope.
+// The sound of a step: the one in water, else by the ground (stageAttribute); kind 1 is the slide on a slope.
 // Address: 0x000A2200
 // Status: matching
 void CPlayer::PlaySkateSound(int kind) {
-	if (this->onGround != 0 && (UINT)this->groundAttribute <= 1) {
+	if (this->inWater != 0 && (UINT)this->waterAttribute <= 1) {
 		playSound((UINT)this->commonSfxFileID, 0x1A, &this->position);
 		return;
 	}

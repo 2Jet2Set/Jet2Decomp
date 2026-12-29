@@ -902,12 +902,12 @@ struct CPlayer : CPlayerBase {
 	UINT      dashTimer; // 0x1124
 	int       downHeading; // 0x1128
 	int       stageAttribute; // 0x112C
-	int       onGround; // 0x1130
-	int       groundAttribute; // 0x1134
-	D3DVECTOR groundPoint; // 0x1138
+	int       inWater; // 0x1130, asked for the sound of the skates and for the trail on the water
+	int       waterAttribute; // 0x1134
+	D3DVECTOR waterPoint; // 0x1138
 	int       grindBraking; // 0x1144
 	int       railSide; // 0x1148
-	int       surfaceAttribute; // 0x114C
+	int       wallAttribute; // 0x114C, of the last wall ridden
 	int       handplantAngleX; // 0x1150
 	int       handplantAngleZ; // 0x1154
 	int       handplantDownHeading;   // 0x1158
@@ -991,7 +991,7 @@ struct CPlayer : CPlayerBase {
 	void  PathPointAt(D3DVECTOR * out, D3DVECTOR * from, GrindPathNode * points, int count, int index, float t, BOOL backwards, float distance);
 
 	// Defined in JSRF/PlayerCollision
-	void  FindGround(D3DVECTOR * position, int * angles);
+	void  FindWater(D3DVECTOR * position, int * angles);
 	void  AddStageQuery();
 	BOOL  HitStage(D3DVECTOR * position, int * angles, D3DVECTOR * from);
 	void  AddGroundStageQuery();

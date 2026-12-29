@@ -26,7 +26,7 @@ enum eSURFACE {
 	eSURFACE_STEP       = 1 <<  3, // low and upright: a skating player goes over it
 	eSURFACE_SLIDE      = 1 <<  4, // the player stays upright on it, slowly, and can't dash or boost
 	eSURFACE_WALLRIDE   = 1 <<  5,
-	eSURFACE_GROUND     = 1 <<  6, // what CPlayer::FindGround looks for
+	eSURFACE_WATER      = 1 <<  6, // the sheets of CWaterStageObject, no other triangle
 	eSURFACE_HALFPIPE   = 1 <<  7,
 	eSURFACE_CEILING    = 1 <<  8, // the player drops its contact for one with something else
 	eSURFACE_NOSTANDING = 1 <<  9, // narrow: CPlayer::FindFreePlace takes the player off it, and the ball cannot rest

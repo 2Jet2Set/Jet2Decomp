@@ -454,7 +454,7 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 		this->FindFreePlace(&pos, angles);
 		result = ePLAYERMOVE_AIR;
 	} else if (result == ePLAYERMOVE_GROUND) {
-		this->FindGround(&pos, angles);
+		this->FindWater(&pos, angles);
 	}
 	this->angles[0] = angles[0];
 	this->angles[1] = angles[1];
@@ -662,13 +662,13 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 					SegmentObjectHit * object = (SegmentObjectHit *)hit;
 					offset = object->point;
 					vertical = object->normal;
-					this->surfaceAttribute = object->attribute;
+					this->wallAttribute = object->attribute;
 					MakePlane((float *)&this->surfacePlane, (float *)&object->vertices[0], (float *)&object->vertices[4], (float *)&object->vertices[5]);
 				} else {
 					SegmentStageHit * tri = (SegmentStageHit *)hit;
 					offset = tri->point;
 					vertical = tri->normal;
-					this->surfaceAttribute = tri->attribute;
+					this->wallAttribute = tri->attribute;
 					MakePlane((float *)&this->surfacePlane, (float *)&tri->vertices[0], (float *)&tri->vertices[1], (float *)&tri->vertices[2]);
 				}
 				vertical.y = 0.0f;

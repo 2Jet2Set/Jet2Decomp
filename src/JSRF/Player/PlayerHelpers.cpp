@@ -568,7 +568,7 @@ void CPlayer::Exec1Default() {
 	PlayerCamera * cam;
 	CRibbonTrail * effect;
 	this->grindBraking = 0;
-	this->onGround = 0;
+	this->inWater = 0;
 	if (g_movementStateMethods[this->movementState] != NULL) {
 		(this->*g_movementStateMethods[this->movementState])();
 	}
@@ -1818,11 +1818,11 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->hitRecoverFrames = 0;
 	this->downHeading = 0;
 	this->stageAttribute = 0;
-	this->onGround = 0;
-	this->groundAttribute = 0;
-	this->groundPoint.x = 0.0f;
-	this->groundPoint.y = 0.0f;
-	this->groundPoint.z = 0.0f;
+	this->inWater = 0;
+	this->waterAttribute = 0;
+	this->waterPoint.x = 0.0f;
+	this->waterPoint.y = 0.0f;
+	this->waterPoint.z = 0.0f;
 	this->airTop = 0.0f;
 	this->jumpHeld = 0;
 	this->airPhase = 0;
@@ -1877,7 +1877,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->savedPitch = 0;
 	this->lastWallPlane = 0;
 	memset(&this->wallPlane, 0, sizeof(this->wallPlane));
-	this->surfaceAttribute = 0;
+	this->wallAttribute = 0;
 	this->slopeRatio = 0;
 	this->handplantHeld = 0;
 	this->leavingHandplant = 0;

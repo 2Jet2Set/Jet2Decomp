@@ -230,14 +230,14 @@ void CPlayerEffects::Exec1Default() {
 	if (getMissionFlags5Inverted() & eMISSIONEFFECT_SKATETRAIL) {
 		D3DVECTOR dir = velocity;
 		vNormalized(&dir, &dir);
-		if (player->boostTimer == 0 && (player->animationFlags & eANIMFLAG_SKATETRAIL) && player->surfaceAttribute != 2) {
+		if (player->boostTimer == 0 && (player->animationFlags & eANIMFLAG_SKATETRAIL) && player->wallAttribute != 2) {
 			keepEffect(effects, &this->handles[10], &this->active[10], TRUE, eEFFECT_SKATETRAIL, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, 1.0f);
 			keepEffect(effects, &this->handles[11], &this->active[11], TRUE, eEFFECT_SKATETRAIL, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, 1.0f);
 		} else {
 			keepEffect(effects, &this->handles[10], &this->active[10], FALSE, eEFFECT_SKATETRAIL, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, 1.0f);
 			keepEffect(effects, &this->handles[11], &this->active[11], FALSE, eEFFECT_SKATETRAIL, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, 1.0f);
 		}
-		if (player->boostTimer == 0 && (player->animationFlags & eANIMFLAG_SKATETRAIL) && player->surfaceAttribute == 2) {
+		if (player->boostTimer == 0 && (player->animationFlags & eANIMFLAG_SKATETRAIL) && player->wallAttribute == 2) {
 			keepEffect(effects, &this->handles[12], &this->active[12], TRUE, eEFFECT_SKATETRAIL2, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, 1.0f);
 			keepEffect(effects, &this->handles[13], &this->active[13], TRUE, eEFFECT_SKATETRAIL2, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, 1.0f);
 		} else {
@@ -245,16 +245,16 @@ void CPlayerEffects::Exec1Default() {
 			keepEffect(effects, &this->handles[13], &this->active[13], FALSE, eEFFECT_SKATETRAIL2, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, 1.0f);
 		}
 	}
-	if (getMissionFlags5Inverted() & eMISSIONEFFECT_GROUNDTRAIL) {
+	if (getMissionFlags5Inverted() & eMISSIONEFFECT_WATERTRAIL) {
 		if (FSqrt(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z) > 0.1f) {
 			strength = player->speedForwards * 0.61714286f;
 			strength = fmin(strength, 1.0f);
 			strength = fmax(strength, 0.1f);
-			keepEffect(effects, &this->handles[18], &this->active[18], player->onGround != 0 && player->groundAttribute == 1, 0x1A, &player->groundPoint, NULL, NULL, TRUE, strength);
-			keepEffect(effects, &this->handles[19], &this->active[19], player->onGround != 0 && player->groundAttribute == 0, 0x19, &player->groundPoint, NULL, NULL, TRUE, strength);
+			keepEffect(effects, &this->handles[18], &this->active[18], player->inWater != 0 && player->waterAttribute == 1, eEFFECT_WATERTRAIL2, &player->waterPoint, NULL, NULL, TRUE, strength);
+			keepEffect(effects, &this->handles[19], &this->active[19], player->inWater != 0 && player->waterAttribute == 0, eEFFECT_WATERTRAIL, &player->waterPoint, NULL, NULL, TRUE, strength);
 		} else {
-			keepEffect(effects, &this->handles[18], &this->active[18], FALSE, 0x1A, &player->groundPoint, NULL, NULL, TRUE, 0.0f);
-			keepEffect(effects, &this->handles[19], &this->active[19], FALSE, 0x19, &player->groundPoint, NULL, NULL, TRUE, 0.0f);
+			keepEffect(effects, &this->handles[18], &this->active[18], FALSE, eEFFECT_WATERTRAIL2, &player->waterPoint, NULL, NULL, TRUE, 0.0f);
+			keepEffect(effects, &this->handles[19], &this->active[19], FALSE, eEFFECT_WATERTRAIL, &player->waterPoint, NULL, NULL, TRUE, 0.0f);
 		}
 	}
 	if (getMissionFlags5Inverted() & eMISSIONEFFECT_HEADWIND) {

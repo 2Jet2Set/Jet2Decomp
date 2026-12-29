@@ -15,9 +15,9 @@ void  __fastcall vSub(D3DVECTOR * u, D3DVECTOR * v);
 
 // Address: 0x000870B0
 // Status: matching
-// Finds the ground below a point (from 5 above to 1 below it, in the frame of the angles) and keeps the point
-// and the attribute of the surface.
-void CPlayer::FindGround(D3DVECTOR * position, int * angles) {
+// Finds the water at a point (from 5 above to 1 below it, in the frame of the angles) and keeps the point on its
+// surface and its attribute.
+void CPlayer::FindWater(D3DVECTOR * position, int * angles) {
 	float up[3];
 	float down[3];
 	D3DVECTOR to;
@@ -37,16 +37,16 @@ void CPlayer::FindGround(D3DVECTOR * position, int * angles) {
 	down[2] = 0.0f;
 	TransformVertex(&to.x, down);
 	PopMatrix();
-	if (g_collisionManager.TraceSegment(&this->stageQuery.results, &from, &to, &probe, eSURFACE_GROUND, -1)) {
+	if (g_collisionManager.TraceSegment(&this->stageQuery.results, &from, &to, &probe, eSURFACE_WATER, -1)) {
 		void * hit;
 		if (g_collisionManager.NearestContact(&probe, &hit)) {
-			this->groundPoint = ((SegmentObjectHit *)hit)->point;
-			this->groundAttribute = ((SegmentObjectHit *)hit)->attribute;
+			this->waterPoint = ((SegmentObjectHit *)hit)->point;
+			this->waterAttribute = ((SegmentObjectHit *)hit)->attribute;
 		} else {
-			this->groundPoint = ((SegmentStageHit *)hit)->point;
-			this->groundAttribute = ((SegmentStageHit *)hit)->attribute;
+			this->waterPoint = ((SegmentStageHit *)hit)->point;
+			this->waterAttribute = ((SegmentStageHit *)hit)->attribute;
 		}
-		this->onGround = 1;
+		this->inWater = 1;
 	}
 }
 
@@ -54,7 +54,7 @@ void CPlayer::FindGround(D3DVECTOR * position, int * angles) {
 // Status: matching
 void CPlayer::AddStageQuery() {
 	g_collisionManager.makeAABB(&this->stageQuery.bounds, &this->position, 1, this->stageQueryRadius);
-	this->stageQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS | eSURFACE_STEP | eSURFACE_GROUND | eSURFACE_RAILS;
+	this->stageQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS | eSURFACE_STEP | eSURFACE_WATER | eSURFACE_RAILS;
 	g_collisionManager.addQuery(&this->stageQuery, -1);
 }
 
@@ -113,7 +113,7 @@ BOOL CPlayer::HitStage(D3DVECTOR * position, int * angles, D3DVECTOR * from) {
 // Status: matching
 void CPlayer::AddGroundStageQuery() {
 	g_collisionManager.makeAABB(&this->stageQuery.bounds, &this->position, 1, this->stageQueryRadius);
-	this->stageQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS | eSURFACE_GROUND | eSURFACE_RAILS;
+	this->stageQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS | eSURFACE_WATER | eSURFACE_RAILS;
 	g_collisionManager.addQuery(&this->stageQuery, -1);
 }
 
@@ -173,11 +173,11 @@ void CPlayer::TakeObjectRailSide() {
 // Status: matching
 void CPlayer::AddStageQueries() {
 	g_collisionManager.makeAABB(&this->stageQuery.bounds, &this->position, 1, this->stageQueryRadius);
-	this->stageQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS | eSURFACE_GROUND | eSURFACE_RAILS;
+	this->stageQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS | eSURFACE_WATER | eSURFACE_RAILS;
 	g_collisionManager.addQuery(&this->stageQuery, -1);
 	if (this->lipQueryOn) {
 		g_collisionManager.makeAABB(&this->lipQuery.bounds, &this->lipPoint, 1, this->stageQueryRadius);
-		this->lipQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS | eSURFACE_GROUND | eSURFACE_RAILS;
+		this->lipQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS | eSURFACE_WATER | eSURFACE_RAILS;
 		g_collisionManager.addQuery(&this->lipQuery, -1);
 	}
 }
