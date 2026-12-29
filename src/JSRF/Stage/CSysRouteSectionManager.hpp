@@ -12,13 +12,13 @@ of eight points that is entered and left through its two quads (kind 0) or a vol
 
 // The kinds of section
 enum eROUTESECTION {
-	eROUTESECTION_QUADS,    // crossed
+	eROUTESECTION_QUADS,               // crossed
 	eROUTESECTION_VOLUME,
-	eROUTESECTION_KEPTCLEAR // a volume in which none may be
+	eROUTESECTION_KEPTCLEAR,           // a volume in which none may be
+	eROUTESECTION_INVERTED  = 1 << 31  // with one of them: it concerns the region's own team
 };
 
-// A section as CPlayerInput gives it: the kind in the low 16 bits, with the sign bit if it is inverted, that
-// is concerns the region's own team, and the data
+// A section as CPlayerInput gives it: the kind in the low 16 bits, with eROUTESECTION_INVERTED, and the data
 struct SectionSource {
 	int    kind;     // 0x00
 	void * data;     // 0x04, of kind 0 eight points, of the others a Volume

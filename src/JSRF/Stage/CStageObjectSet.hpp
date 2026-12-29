@@ -76,10 +76,11 @@ struct CStageObjectSet : CActBase {
 
 	// Bits of the record's flags
 	enum {
-		RECORD_NO_FADE        = 0x1000000,  // and drawn at any distance
-		RECORD_NO_CULLING     = 0x10000000,
-		RECORD_FACES_CAMERA   = 0x40000000, // each mesh of it
-		RECORD_BACK_AND_FORTH = 0x80000000
+		RECORD_STILL_COLLISION = 0x800000,   // which doesn't follow the motion
+		RECORD_NO_FADE         = 0x1000000,  // and drawn at any distance
+		RECORD_NO_CULLING      = 0x10000000,
+		RECORD_FACES_CAMERA    = 0x40000000, // each mesh of it
+		RECORD_BACK_AND_FORTH  = 0x80000000
 	};
 
 	StageItem * items; // 0x44

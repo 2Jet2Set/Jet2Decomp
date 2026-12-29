@@ -8,6 +8,9 @@ the mission sets.
 #include "PadHost.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
+// In InputRecord::frames
+enum { LAST_RECORD = 0x8000 };
+
 inline void CopyVector(D3DVECTOR * dst, D3DVECTOR * src) {
 	*dst = *src;
 }
@@ -55,7 +58,7 @@ CPlayerInput::CPlayerInput(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, P
 CPlayerInput::~CPlayerInput() {
 	switch (this->state) {
 	case ePLAYERINPUT_RECORD:
-		this->record->frames |= 0x8000; // the last record
+		this->record->frames |= LAST_RECORD;
 		break;
 	}
 	if (this->sectionRegion != NULL) {
@@ -663,11 +666,11 @@ void CPlayerInput::Exec0Default() {
 	}
 	case ePLAYERINPUT_REPLAY: {
 		if (this->atRecordStart) {
-			this->recordFramesLeft = this->record->frames & ~0x8000;
+			this->recordFramesLeft = this->record->frames & ~LAST_RECORD;
 			input = *this->record;
 			this->atRecordStart = FALSE;
 		} else if (--this->recordFramesLeft == 0) {
-			if (this->record->frames & 0x8000) {
+			if (this->record->frames & LAST_RECORD) {
 				UINT sequence = g_lpActMan->GetGlobal(eGLOBAL_MISSIONMODE);
 				if (sequence >= eMISSIONMODE_KEYRECORDER && sequence <= eMISSIONMODE_KEYRECORDERMISSION) {
 					this->SetDelete(this);
@@ -677,7 +680,7 @@ void CPlayerInput::Exec0Default() {
 				}
 			} else {
 				this->record++;
-				this->recordFramesLeft = this->record->frames & ~0x8000;
+				this->recordFramesLeft = this->record->frames & ~LAST_RECORD;
 				input = *this->record;
 			}
 		} else {

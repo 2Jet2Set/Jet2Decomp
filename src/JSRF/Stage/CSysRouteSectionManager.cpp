@@ -33,7 +33,7 @@ SectionRegion * CSysRouteSectionManager::AddSectionRegion(SectionSource * source
 	for (UINT i = 0; i < count; i++) {
 		UINT k;
 		region->sections[i].kind = sources[i].kind & 0xFFFF;
-		if (sources[i].kind & 0x80000000) {
+		if (sources[i].kind & eROUTESECTION_INVERTED) {
 			region->sections[i].inverted = 1;
 		} else {
 			region->sections[i].inverted = 0;

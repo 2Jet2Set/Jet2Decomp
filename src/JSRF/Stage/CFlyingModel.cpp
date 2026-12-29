@@ -218,7 +218,7 @@ void CFlyingModel::UpdateLaunch() {
 		this->counter++;
 		if (this->counter >= 39.0) {
 			this->counter = 0;
-			this->flags |= 0x80000000;
+			this->flags |= FLAG_PLACED;
 			this->LaunchFromPlayer();
 			this->state = STATE_FLY;
 		}
@@ -362,7 +362,7 @@ void CFlyingModel::DrawLaunch(unsigned phase) {
 		case eDRAWPHASE_SORTED1:
 		case eDRAWPHASE_OPAQUE2:
 		case eDRAWPHASE_SORTED2:
-			if ((this->flags & 0x80000000) && this->alpha > 0.0f && this->model != NULL) {
+			if ((this->flags & FLAG_PLACED) && this->alpha > 0.0f && this->model != NULL) {
 				PushMatrix();
 				LoadMatrix(&this->matrix);
 				if (this->alpha < 1.0f) {

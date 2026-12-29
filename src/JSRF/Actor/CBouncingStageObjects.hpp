@@ -81,6 +81,10 @@ struct CBouncingStageObjects : CActBase {
 	// Bits of the record's flags
 	enum {
 		RECORD_PART             = 0x400000,  // made by a CStageParentObject: hidden until it throws it
+		RECORD_LIFT_BY_DEPTH    = 0x1000000, // these four are for SetRestLift: the extent along z counts, not along x
+		RECORD_FALLS_SIDEWAYS   = 0x4000000, // about z, not x
+		RECORD_LIFT_BY_EXTENTS  = 0x8000000, // no record of the disc has it
+		RECORD_LIFT_BY_RADIUS   = 0x10000000,
 		RECORD_TURNS_FROM_PLACE = 0x20000000 // its angles start at those of the placement
 	};
 

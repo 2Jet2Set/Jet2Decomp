@@ -94,7 +94,7 @@ CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, 
 			this->objects[i].collider.parts = new ColliderSpherePart;
 			this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->objects[i].collider.parts->subtype = 0;
-			if (this->objects[i].data.flags & 0x80000000) {
+			if (this->objects[i].data.flags & RECORD_MODEL_RADIUS) {
 				this->objects[i].collider.parts->sphere.radius = this->objects[i].radius * 1.5f;
 			} else {
 				this->objects[i].collider.parts->sphere.radius = this->objects[i].data.colliderRadius;
@@ -227,7 +227,7 @@ void CTumblingStageObjects::Exec0Default() {
 				this->objects[i].velocity.x = 0.0f;
 				this->objects[i].velocity.y = 0.0f;
 				this->objects[i].velocity.z = 0.0f;
-				if (!(this->objects[i].data.flags & RECORD_NO_HEADING) && !(this->objects[i].data.flags & 0x40000000)) {
+				if (!(this->objects[i].data.flags & RECORD_NO_HEADING) && !(this->objects[i].data.flags & RECORD_NO_SLIDE)) {
 					this->objects[i].state = STATE_SLIDE;
 				} else {
 					this->objects[i].state = STATE_REST;
@@ -345,7 +345,7 @@ void CTumblingStageObjects::Exec1Default() {
 								}
 							}
 							if (*(int *)&hit->normal.y != FLOAT_INDEFINITE) {
-								if (!(this->objects[i].data.flags & 0xC0000000)) {
+								if (!(this->objects[i].data.flags & (RECORD_NO_SLIDE | RECORD_MODEL_RADIUS))) {
 									this->objects[i].velocity.y = n * 0.5f;
 									this->objects[i].tiltsLeft = 2;
 								} else {
@@ -369,7 +369,7 @@ void CTumblingStageObjects::Exec1Default() {
 							}
 							this->objects[i].spinAngle = 0;
 							this->objects[i].state = STATE_FALL;
-							this->objects[i].flags |= 0x10000000;
+							this->objects[i].flags |= FLAG_TOUCHED;
 							if (this->objects[i].data.soundCue != -1) {
 								this->objects[i].soundHandle = PlayObjectSound(this->objects[i].fileIndex, 0, this->objects[i].data.soundCue, &this->objects[i].position, this->objects[i].soundHandle);
 							}
@@ -378,7 +378,7 @@ void CTumblingStageObjects::Exec1Default() {
 					}
 					hit = hit->next;
 				}
-				this->objects[i].flags &= 0xEFFFFFFF;
+				this->objects[i].flags &= ~FLAG_TOUCHED;
 				if (this->objects[i].query.results.stageResultCnt > 0 || this->objects[i].query.results.objectResultCnt > 0) {
 					if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.radius, &this->objects[i].traceHits, eSURFACEMASK_ALL, -1)) {
 						CollisionPlane plane;
@@ -448,7 +448,7 @@ void CTumblingStageObjects::Exec1Default() {
 									}
 								}
 								if (*(int *)&hit->normal.y != FLOAT_INDEFINITE) {
-									if (!(this->objects[i].data.flags & 0xC0000000)) {
+									if (!(this->objects[i].data.flags & (RECORD_NO_SLIDE | RECORD_MODEL_RADIUS))) {
 										this->objects[i].velocity.y = n * 0.5f;
 										this->objects[i].tiltsLeft = 1;
 									} else {
@@ -471,7 +471,7 @@ void CTumblingStageObjects::Exec1Default() {
 								}
 								this->objects[i].spinAngle = 0;
 								this->objects[i].flags &= ~FLAG_TILTED;
-								this->objects[i].flags |= 0x10000000;
+								this->objects[i].flags |= FLAG_TOUCHED;
 								this->objects[i].state = STATE_FALL;
 								if (!(this->objects[i].flags & FLAG_TRAIL) && this->objects[i].data.trailEffect != -1) {
 									D3DVECTOR place;

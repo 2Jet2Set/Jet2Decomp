@@ -34,10 +34,15 @@ struct CFlyingModel : CActBase {
 		STATE_FINISH
 	};
 
+	// Bits of flags
+	enum {
+		FLAG_PLACED = 0x80000000 // the model has its place
+	};
+
 	int              type;          // 0x44, 0 curve, 1 fall
 	int              state;         // 0x48
 	UINT             counter;       // 0x4C
-	UINT             flags;         // 0x50, 0x80000000 once the model is placed
+	UINT             flags;         // 0x50
 	int              inView;        // 0x54, set when drawn in view, cleared by Exec1; type 1 ends without it
 	CModel *       model;           // 0x58
 	Motion *   animation;      // of the model

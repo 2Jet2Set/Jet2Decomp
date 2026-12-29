@@ -86,7 +86,7 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 			this->collider.parts->subtype = 0;
 			this->collider.parts->sphere.radius = this->data.colliderRadius;
 			this->collider.partCnt = 1;
-			this->flags |= 0x10000000;
+			this->flags |= FLAG_DROPS;
 		} else {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
@@ -185,7 +185,7 @@ void CMotionStageObject::Exec0Default() {
 			this->velocity.z = 0.0f;
 			this->state = STATE_BLEND;
 			if (!(this->flags & FLAG_NO_MOTION)) {
-				this->flags |= 0x80000000;
+				this->flags |= FLAG_FALLEN;
 			}
 		}
 		this->previous.x = this->position.x;

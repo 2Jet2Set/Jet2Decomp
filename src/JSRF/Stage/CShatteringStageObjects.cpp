@@ -176,7 +176,7 @@ void CShatteringStageObjects::Exec0Default() {
 			this->objects[i].trailDirection.y = 0.0f;
 			this->objects[i].trailDirection.z = 0.0f;
 			this->objects[i].visibility = eMODELVISIBILITY_FULL;
-			this->objects[i].flags &= 0x7FFFFFFF;
+			this->objects[i].flags &= ~FLAG_BROKEN;
 			this->objects[i].query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP;
 			this->objects[i].depth = 0.0f;
 			if (this->objects[i].collider.parts != NULL) {
@@ -232,7 +232,7 @@ void CShatteringStageObjects::Exec1Default() {
 					this->objects[i].velocity.x = 0.0f;
 					this->objects[i].velocity.y = 0.0f;
 					this->objects[i].velocity.z = 0.0f;
-					this->objects[i].flags |= 0x80000000;
+					this->objects[i].flags |= FLAG_BROKEN;
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL && this->objects[i].trailEffectHandle != -1) {
 						effects->StopEmission(this->objects[i].trailEffectHandle);
@@ -275,7 +275,7 @@ void CShatteringStageObjects::Exec1Default() {
 								}
 							}
 							if (this->objects[i].data.flags & RECORD_AT_ONCE) {
-								this->objects[i].flags |= 0x80000000;
+								this->objects[i].flags |= FLAG_BROKEN;
 								CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 								this->objects[i].impactEffectHandle = effects->CreateEffect(this->objects[i].data.impactEffect, &this->objects[i].position, NULL);
 								this->objects[i].state = STATE_GONE;

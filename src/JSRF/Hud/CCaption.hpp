@@ -26,7 +26,7 @@ enum eCAPTION {
 	eCAPTION_COMPLETE,
 	eCAPTION_GRAFFITICLEARED,
 	eCAPTION_GRAFFITICOMPLETE,
-	eCAPTION_STAGENAME,             // of the first stage, the others follow
+	eCAPTION_STAGENAME,             // plus the eSTAGE
 	eCAPTION_FLAG             = 39,
 	eCAPTION_1ST,
 	eCAPTION_2ND,

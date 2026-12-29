@@ -36,9 +36,10 @@ extern int             g_sequenceAnimations[5];
 struct CAkumu : CMissionComponent {
 	// Bits of the owner's flags, beside eOBJECTFLAG
 	enum {
-		FLAG_NOTICED = 0x1000000, // the player, who is up at its height
-		FLAG_THROWN  = 0x4000000, // by a boost, until it gets up
-		FLAG_PAINTED = 0x8000000
+		FLAG_NOTICED      = 0x1000000, // the player, who is up at its height
+		FLAG_OTHER_STANCE = 0x2000000, // stands and walks with other motions and another face; nothing sets it
+		FLAG_THROWN       = 0x4000000, // by a boost, until it gets up
+		FLAG_PAINTED      = 0x8000000
 	};
 
 	// By g_akumuAnimationStates

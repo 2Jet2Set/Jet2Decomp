@@ -53,8 +53,10 @@ struct CMotionStageObject : CActBase {
 
 	// Bits of flags
 	enum {
+		FLAG_DROPS     = 0x10000000, // which nothing reads
 		FLAG_BLENDS    = 0x20000000,
-		FLAG_NO_MOTION = 0x40000000
+		FLAG_NO_MOTION = 0x40000000,
+		FLAG_FALLEN    = 0x80000000  // which nothing reads
 	};
 
 	// Bits of the record's flags
@@ -62,7 +64,7 @@ struct CMotionStageObject : CActBase {
 		RECORD_RANDOM_START = 0x80000000 // the frame of the motion, which it never blends
 	};
 
-	UINT                  flags;       // 0x44, also 0x80000000 once it falls and 0x10000000 with a collider, which nothing reads
+	UINT                  flags;       // 0x44
 	int                   stateFrames;    // in STATE_FALL
 	int                   state;       // 0x4C
 	int                   regionVisible;

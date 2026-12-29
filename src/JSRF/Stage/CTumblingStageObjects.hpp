@@ -114,15 +114,18 @@ struct CTumblingStageObjects : CActBase {
 
 	// Bits of flags
 	enum {
-		FLAG_THROWN = 0x8000000,
-		FLAG_TRAIL  = 0x20000000, // has been made
-		FLAG_TILTED = 0x40000000  // as far as it goes
+		FLAG_THROWN  = 0x8000000,
+		FLAG_TOUCHED = 0x10000000, // which nothing reads
+		FLAG_TRAIL   = 0x20000000, // has been made
+		FLAG_TILTED  = 0x40000000  // as far as it goes
 	};
 
 	// Bits of the record's flags
 	enum {
-		RECORD_PART       = 0x10000000, // made by a CStageParentObject: hidden until it throws it
-		RECORD_NO_HEADING = 0x20000000  // of its placement or of who touched it
+		RECORD_PART         = 0x10000000, // made by a CStageParentObject: hidden until it throws it
+		RECORD_NO_HEADING   = 0x20000000, // of its placement or of who touched it
+		RECORD_NO_SLIDE     = 0x40000000, // it rests where it lands
+		RECORD_MODEL_RADIUS = 0x80000000  // the collider is half as large again as the model
 	};
 
 	TumblingObject * objects; // 0x44

@@ -545,7 +545,7 @@ void CStageObjectSet::UpdateLoopingItem(UINT index) {
 				this->items[index].frame = 0.0f;
 				this->items[index].speed = this->items[index].speed * -1.0f;
 			}
-			if (this->items[index].record.collisionKey != -1 && this->items[index].collisionFile != NULL && !(this->items[index].record.flags & 0x800000)) {
+			if (this->items[index].record.collisionKey != -1 && this->items[index].collisionFile != NULL && !(this->items[index].record.flags & RECORD_STILL_COLLISION)) {
 				float next = this->items[index].frame + this->items[index].speed;
 				if (!(this->items[index].record.flags & RECORD_BACK_AND_FORTH)) {
 					if (next >= (float)this->items[index].motion->frames) {

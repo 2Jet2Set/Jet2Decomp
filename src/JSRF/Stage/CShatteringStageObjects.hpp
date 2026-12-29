@@ -77,6 +77,11 @@ struct CShatteringStageObjects : CActBase {
 		STATE_GONE
 	};
 
+	// Bits of flags
+	enum {
+		FLAG_BROKEN = 0x80000000 // which nothing reads
+	};
+
 	// Bits of the record's flags
 	enum {
 		RECORD_AT_ONCE = 0x80000000 // breaks at the first touch, without a fall

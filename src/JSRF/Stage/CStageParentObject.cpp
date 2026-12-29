@@ -86,13 +86,13 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 			UINT i;
 			for (i = 0; i < this->data.entryCount; i++) {
 				switch (this->entries[i].kind) {
-				case 0:
+				case eSTAGEOBJECT_FALLING:
 					this->fallingCount++;
 					break;
-				case 2:
+				case eSTAGEOBJECT_TUMBLING:
 					this->tumblingCount++;
 					break;
-				case 7:
+				case eSTAGEOBJECT_BOUNCING:
 					this->bouncingCount++;
 					break;
 				}
@@ -339,7 +339,7 @@ void CStageParentObject::Exec1Default() {
 						PopMatrix();
 						vProd(&direction, &direction, g_stageObjectRng.get() * 2.5f);
 						switch (this->entries[i].kind) {
-						case 7: {
+						case eSTAGEOBJECT_BOUNCING: {
 							CBouncingStageObjects * objects = (CBouncingStageObjects *)g_lpActMan->GetAction(this->bouncingID);
 							if (objects != NULL) {
 								objects->SetObjectFlags(index7, 1, CBouncingStageObjects::FLAG_THROWN, TRUE);
@@ -348,7 +348,7 @@ void CStageParentObject::Exec1Default() {
 							}
 							break;
 						}
-						case 2: {
+						case eSTAGEOBJECT_TUMBLING: {
 							CTumblingStageObjects * objects = (CTumblingStageObjects *)g_lpActMan->GetAction(this->tumblingID);
 							if (objects != NULL) {
 								objects->SetObjectFlags(index2, 1, CTumblingStageObjects::FLAG_THROWN, TRUE);
@@ -357,7 +357,7 @@ void CStageParentObject::Exec1Default() {
 							}
 							break;
 						}
-						case 0: {
+						case eSTAGEOBJECT_FALLING: {
 							CFallingStageObjects * objects = (CFallingStageObjects *)g_lpActMan->GetAction(this->fallingID);
 							if (objects != NULL) {
 								objects->SetObjectFlags(index0, 1, CFallingStageObjects::FLAG_THROWN, TRUE);

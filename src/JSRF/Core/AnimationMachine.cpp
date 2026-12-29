@@ -70,7 +70,7 @@ void CAkumu::PoseModel() {
 // Status: matching
 void CAkumu::PlayStand() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
-		if (this->owner->flags & 0x2000000) {
+		if (this->owner->flags & FLAG_OTHER_STANCE) {
 			this->currentAnimation = this->animations[1];
 			this->face = this->models[5];
 		} else {
@@ -89,7 +89,7 @@ void CAkumu::PlayStand() {
 void CAkumu::PlayWalk() {
 	float dist = DistanceXZ(&this->owner->position, &this->ownerPosition);
 	if (this->animationPhase == eANIMATIONPHASE_START) {
-		if (this->owner->flags & 0x2000000) {
+		if (this->owner->flags & FLAG_OTHER_STANCE) {
 			this->face = this->models[5];
 		} else {
 			this->face = this->models[4];
@@ -99,7 +99,7 @@ void CAkumu::PlayWalk() {
 		this->animationPhase = eANIMATIONPHASE_PLAYS;
 	}
 	if (dist == 0.0f) {
-		if (this->owner->flags & 0x2000000) {
+		if (this->owner->flags & FLAG_OTHER_STANCE) {
 			this->currentAnimation = this->animations[1];
 		} else {
 			this->currentAnimation = this->animations[0];
@@ -108,7 +108,7 @@ void CAkumu::PlayWalk() {
 		AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, FALSE);
 		return;
 	}
-	if (this->owner->flags & 0x2000000) {
+	if (this->owner->flags & FLAG_OTHER_STANCE) {
 		this->currentAnimation = this->animations[5];
 		this->blend = this->animations[4];
 	} else {

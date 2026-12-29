@@ -529,7 +529,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 void CBouncingStageObjects::SetRestLift(UINT index) {
 	float projection[2];
 	UINT flags = this->objects[index].data.flags;
-	if ((flags & RECORD_TURNS_FROM_PLACE) && !(flags & 0x5000000)) {
+	if ((flags & RECORD_TURNS_FROM_PLACE) && !(flags & (RECORD_LIFT_BY_DEPTH | RECORD_FALLS_SIDEWAYS))) {
 		projection[0] = FAbs(Cos(this->objects[index].angles[0]) * this->objects[index].data.extentY * 1.4f);
 		projection[1] = FAbs(Sin(this->objects[index].angles[2]) * this->objects[index].data.extentX * 1.4f);
 		if (projection[0] > projection[1]) {
@@ -537,7 +537,7 @@ void CBouncingStageObjects::SetRestLift(UINT index) {
 		} else {
 			this->objects[index].lift = projection[1];
 		}
-	} else if ((flags & RECORD_TURNS_FROM_PLACE) && (flags & 0x1000000)) {
+	} else if ((flags & RECORD_TURNS_FROM_PLACE) && (flags & RECORD_LIFT_BY_DEPTH)) {
 		projection[0] = FAbs(Cos(this->objects[index].angles[0]) * this->objects[index].data.extentY * 1.4f);
 		projection[1] = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].data.extentZ * 1.4f);
 		if (projection[0] > projection[1]) {
@@ -545,7 +545,7 @@ void CBouncingStageObjects::SetRestLift(UINT index) {
 		} else {
 			this->objects[index].lift = projection[1];
 		}
-	} else if ((flags & RECORD_TURNS_FROM_PLACE) && (flags & 0x4000000)) {
+	} else if ((flags & RECORD_TURNS_FROM_PLACE) && (flags & RECORD_FALLS_SIDEWAYS)) {
 		projection[0] = FAbs(Sin(this->objects[index].angles[0]) * this->objects[index].data.extentY * 1.4f);
 		projection[1] = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].data.extentX * 1.4f);
 		if (projection[0] > projection[1]) {
@@ -553,9 +553,9 @@ void CBouncingStageObjects::SetRestLift(UINT index) {
 		} else {
 			this->objects[index].lift = projection[1];
 		}
-	} else if (flags & 0x10000000) {
+	} else if (flags & RECORD_LIFT_BY_RADIUS) {
 		this->objects[index].lift = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].radius);
-	} else if (flags & 0x8000000) {
+	} else if (flags & RECORD_LIFT_BY_EXTENTS) {
 		projection[0] = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].data.extentY);
 		projection[1] = FAbs(Sin(this->objects[index].angles[2]) * this->objects[index].data.extentX);
 		if (projection[0] > projection[1]) {

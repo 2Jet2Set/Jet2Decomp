@@ -62,6 +62,13 @@ inline CStageObjectManager * stageObjectManager();
 #include "../Files/Language.hpp"
 #include "../Input/PadHost.hpp"
 extern ePLAYERCHARID charIds[32];
+
+// Resource::dwResId of a player's file, beside the number of the character
+enum {
+	RESOURCE_IF_UNLOCKED = 0x80000000,
+	RESOURCE_NEARBY      = 0xFFFFFFFF // the characters nearby
+};
+
 // Writes the flags of a command once its condition holds.
 #define WriteListenerFlags(cmd) g_SaveData.WriteStateFlags((cmd)->header.writes.flags, (cmd)->header.writes.count)
 BOOL __cdecl FindUnpluggedController(UINT * out);
@@ -1159,11 +1166,11 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 			if (g_SaveData.CheckFlagConditions(res->conditions.flags, bin->resources[i].conditions.count)) {
 				res = &bin->resources[i];
 				BOOL unlocked = TRUE;
-				if (res->resType == eFILETYPE_PLAYER && (res->dwResId & 0x80000000) != 0 && res->dwResId != 0xFFFFFFFF) {
+				if (res->resType == eFILETYPE_PLAYER && (res->dwResId & RESOURCE_IF_UNLOCKED) != 0 && res->dwResId != RESOURCE_NEARBY) {
 					unlocked = g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)(res->dwResId & 0xFF));
 				}
 				if (unlocked) {
-					if (bin->resources[i].resType == eFILETYPE_PLAYER && bin->resources[i].dwResId == 0xFFFFFFFF) {
+					if (bin->resources[i].resType == eFILETYPE_PLAYER && bin->resources[i].dwResId == RESOURCE_NEARBY) {
 						ePLAYERCHARID chars[9];
 						UINT n = CollectNearbyCharacters(chars);
 						for (UINT k = 0; k < n; k++) {
@@ -1373,8 +1380,8 @@ void CMission::WaitMssnDat() {
 
 // Address: 0x000521B0
 // Status: matching
-// Lists the resources whose conditions hold. An unlockable character (top bit of the id) counts only once it
-// is unlocked; the id 0xFFFFFFFF stands for the characters nearby.
+// Lists the resources whose conditions hold. A character with RESOURCE_IF_UNLOCKED counts only once it
+// is unlocked; RESOURCE_NEARBY stands for the characters nearby.
 void CMission::ReadResourceList() {
 	resources = new Resource[bin->resourceCount + 9];
 	resourceCnt = 0;
@@ -1383,11 +1390,11 @@ void CMission::ReadResourceList() {
 		if (g_SaveData.CheckFlagConditions(res->conditions.flags, bin->resources[i].conditions.count)) {
 			res = &bin->resources[i];
 			BOOL unlocked = TRUE;
-			if (res->resType == eFILETYPE_PLAYER && (res->dwResId & 0x80000000) != 0 && res->dwResId != 0xFFFFFFFF) {
+			if (res->resType == eFILETYPE_PLAYER && (res->dwResId & RESOURCE_IF_UNLOCKED) != 0 && res->dwResId != RESOURCE_NEARBY) {
 				unlocked = g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)(res->dwResId & 0xFF));
 			}
 			if (unlocked) {
-				if (bin->resources[i].resType == eFILETYPE_PLAYER && bin->resources[i].dwResId == 0xFFFFFFFF) {
+				if (bin->resources[i].resType == eFILETYPE_PLAYER && bin->resources[i].dwResId == RESOURCE_NEARBY) {
 					ePLAYERCHARID chars[9];
 					UINT n = CollectNearbyCharacters(chars);
 					for (UINT k = 0; k < n; k++) {
