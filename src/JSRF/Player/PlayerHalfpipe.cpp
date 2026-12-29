@@ -297,35 +297,35 @@ void CPlayer::UpdateHalfpipeAir() {
 		expired = TRUE;
 	}
 	switch (this->airState) {
-	case 0:
+	case AIRSTATE_JUMP:
 		if (this->animationDone == 0 || this->airTrickPlaying != 0) {
 			break;
 		}
 		if (!expired) {
 			this->requestedAnimation = 0x7E;
 		}
-		this->airState = 1;
+		this->airState = AIRSTATE_FALL;
 		this->airStartY = this->position.y;
 		break;
-	case 1:
+	case AIRSTATE_FALL:
 		if (this->airStartY - this->position.y > 25.0f) {
 			this->requestedAnimation = 0x7E;
 			this->airStartY = this->position.y;
-			this->airState = 2;
+			this->airState = AIRSTATE_FALL2;
 		}
 		break;
-	case 2:
+	case AIRSTATE_FALL2:
 		if (this->airStartY - this->position.y > 200.0f) {
 			this->airStartY = this->position.y;
 			this->requestedAnimation = 0x9C;
-			this->airState = 3;
+			this->airState = AIRSTATE_FALL3;
 			StartFallVoice();
 		}
 		break;
-	case 3:
+	case AIRSTATE_FALL3:
 		if (this->airStartY - this->position.y > 125.0f) {
 			this->requestedAnimation = 0x80;
-			this->airState = 4;
+			this->airState = AIRSTATE_FALL4;
 			this->airStartY = this->position.y;
 		}
 		break;

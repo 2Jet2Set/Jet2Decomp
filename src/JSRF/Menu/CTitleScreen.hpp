@@ -14,6 +14,19 @@ entries.
 // the entry of the exec table for the state (+0x44) and counts frames (+0x48);
 // DrawListDefault calls the entry of the draw table.
 struct CTitleScreen : CActBase {
+	// The entries of g_titleStateExecs and g_titleStateDraws
+	enum {
+		STATE_WAIT_ONE_SECOND,
+		STATE_PLAY_FORWARD,
+		STATE_WAIT_FOR_PRESS,
+		STATE_PULSE_PRESS_START,
+		STATE_MENU,
+		STATE_PLAY_BACKWARD,
+		STATE_PULSE_UNTIL_PRESS,
+		STATE_DELETE_DEMO,
+		STATE_DONE = 9
+	};
+
 	UINT              state;  // state, index of the exec and draw tables
 	UINT              frameCount;  // frames since the start
 	UINT              stateFrames;  // frames in the state

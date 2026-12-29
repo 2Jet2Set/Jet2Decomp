@@ -29,9 +29,15 @@ struct FlightParams {
 };
 extern FlightParams g_flightParams;
 
-// Base class (vtable 0x001CD120, 0x158 bytes). state: 0 flying, 1 hit
-// (starts the blast), 2 blast, 3 deleted.
+// Base class (vtable 0x001CD120, 0x158 bytes).
 struct CProjectile : CActBase {
+	enum {
+		STATE_FLIES,
+		STATE_EXPLODES,
+		STATE_BLAST,
+		STATE_ENDS
+	};
+
 	D3DVECTOR   prevPosition;       // previous position
 	D3DVECTOR   position;       // position
 	D3DVECTOR   flightDirection;       // horizontal direction (unit length, or zero)
@@ -65,7 +71,7 @@ struct CProjectile : CActBase {
 	virtual void Exec1Default();
 	virtual void DrawListDefault(unsigned);
 
-	// Flying (Exec0Default in state 0), and its Exec1Default; empty here
+	// Flying (Exec0Default in STATE_FLIES), and its Exec1Default; empty here
 	virtual void UpdateFlight() {}
 	virtual void CheckHit() {}
 	// Draws the giza model (DrawListDefault phase 8)

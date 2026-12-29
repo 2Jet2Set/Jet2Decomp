@@ -1825,8 +1825,8 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->waterPoint.z = 0.0f;
 	this->airTop = 0.0f;
 	this->jumpHeld = 0;
-	this->airPhase = 0;
-	this->airState = 0;
+	this->airPhase = AIRPHASE_RISES;
+	this->airState = AIRSTATE_JUMP;
 	this->airStartY = 0.0f;
 	this->airFrames = 0;
 	this->airAnim = 0;

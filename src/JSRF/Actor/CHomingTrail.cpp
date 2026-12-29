@@ -21,7 +21,7 @@ CHomingTrail::CHomingTrail(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3
 	// The file in a local fixes which register keeps this.
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_AKUMU, 0, 0);
 	this->texture = file->textureKeys[11];
-	this->state = 0;
+	this->state = STATE_GROWS;
 	this->start = *position;
 	this->frames = 1;
 	this->alpha = 1.0f;
@@ -84,7 +84,7 @@ void CHomingTrail::SetEndpoints(D3DVECTOR * start, D3DVECTOR * end) {
 // Status: matching
 // Whether bit 0 of the flags is clear.
 BOOL CHomingTrail::IsNotEnded() {
-	if (!(this->flags & 1)) {
+	if (!(this->flags & FLAG_ENDED)) {
 		return TRUE;
 	}
 	return FALSE;
@@ -93,10 +93,10 @@ BOOL CHomingTrail::IsNotEnded() {
 // Address: 0x000CFB50
 // Status: matching
 void CHomingTrail::RequestStop() {
-	if (this->state == 0) {
-		this->state = 1;
+	if (this->state == STATE_GROWS) {
+		this->state = STATE_FADES_OUT;
 	}
-	this->flags |= 2;
+	this->flags |= FLAG_STOP;
 }
 
 // Address: 0x000CFB70
@@ -174,32 +174,32 @@ int MakeHomingTrail(CActBase * parent, D3DVECTOR * position) {
 // Status: matching
 void CHomingTrail::Exec0Default() {
 	switch (this->state) {
-	case 2:
-		this->flags |= 1;
-		if (this->flags & 2) {
+	case STATE_ENDS:
+		this->flags |= FLAG_ENDED;
+		if (this->flags & FLAG_STOP) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		}
 		this->state++;
 		break;
-	case 1:
+	case STATE_FADES_OUT:
 		for (int i = 0; i < 8; i++) {
 			this->strips[i]->UpdateStrip();
 		}
 		this->alpha -= (1.0f / 60.0f);
 		if (this->alpha <= 0.0f) {
 			this->alpha = 0.0f;
-			this->state = 2;
+			this->state = STATE_ENDS;
 		}
 		break;
-	case 0:
+	case STATE_GROWS:
 		for (int i = 0; i < 8; i++) {
 			this->strips[i]->UpdateStrip();
 		}
 		this->frames++;
 		if (this->frames >= 600) {
 			this->frames = 600;
-			this->state = 1;
+			this->state = STATE_FADES_OUT;
 		}
 		break;
 	}

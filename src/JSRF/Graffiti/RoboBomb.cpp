@@ -35,7 +35,7 @@ CRoboBomb::CRoboBomb(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTO
 	this->position = *position;
 	this->direction = *direction;
 	this->fall = direction->y * 2.7777777f;
-	this->state = 0;
+	this->state = STATE_FLIES;
 	this->counter = 0;
 	this->timer = 0;
 	memset(this->angles, 0, sizeof(this->angles));
@@ -89,10 +89,10 @@ void CRoboBomb::MoveOutOfContact() {
 			}
 			if (kind == 1) {
 				vAdd(&this->target, &best->offset);
-				this->state = 1;
+				this->state = STATE_LIES;
 			} else if (kind == 2) {
 				vAdd(&this->target, &((SegmentObjectHit *)best)->offset);
-				this->state = 1;
+				this->state = STATE_LIES;
 			}
 			g_missionPlayer->RequestSound(0x2C, 5, &this->target);
 		}
@@ -123,22 +123,22 @@ void __cdecl SpawnRoboBombs(D3DVECTOR * position, int column, int row) {
 
 // Address: 0x000EB630
 // Status: matching
-// State 0 flies and falls, for 600 frames at most; 1 lies for three seconds and explodes; 2 deletes the bomb.
+// The bomb flies and falls, for 600 frames at most, lies for three seconds and explodes.
 // The frames are tested with <: the other way round the function compiles differently.
 void CRoboBomb::Exec0Default() {
 	switch (this->state) {
-	case 2:
+	case STATE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
-	case 1:
+	case STATE_LIES:
 		if (++this->counter > 0xB4) {
 			MakeExplosion(NULL, &this->position, eEXPLOSION_SMALL);
 			g_missionPlayer->RequestSound(0x2C, 6, &this->position);
-			this->state = 2;
+			this->state = STATE_ENDS;
 		}
 		break;
-	case 0:
+	case STATE_FLIES:
 		if (++this->timer < 0x258) {
 			this->direction.y = 0.0f;
 			vMultNorm(&this->direction, &this->direction, this->speed);
@@ -155,7 +155,7 @@ void CRoboBomb::Exec0Default() {
 			this->angles[1] += 0x4B0;
 			this->angles[2] += 0x708;
 		} else {
-			this->state = 2;
+			this->state = STATE_ENDS;
 		}
 		break;
 	}
@@ -164,7 +164,7 @@ void CRoboBomb::Exec0Default() {
 // Address: 0x000EB740
 // Status: matching
 void CRoboBomb::Exec1Default() {
-	if (this->state == 0) {
+	if (this->state == STATE_FLIES) {
 		this->MoveOutOfContact();
 	}
 }

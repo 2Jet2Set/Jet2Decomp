@@ -209,7 +209,7 @@ void CPlayer::halfpipeAir() {
 	this->movementState = MOVESTATE_PIPEAIR;
 	this->comboList = &g_comboLists[playerRNG(g_comboListCount << 8) >> 8];
 	this->comboIndex = 0;
-	this->airState = 0;
+	this->airState = AIRSTATE_JUMP;
 	if (this->jumpCountDelay > 0) {
 		this->jumpCount++;
 	}

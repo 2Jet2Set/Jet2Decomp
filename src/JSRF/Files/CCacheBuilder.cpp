@@ -37,7 +37,7 @@ void CCacheBuilder::Exec0Default() {
 			return;
 		}
 		if (this->currentTable == this->nextTable) {
-			this->state = 1;
+			this->state = eCACHESTATE_PICKFILE;
 			this->pathIndex++;
 		} else {
 			UINT tried;
@@ -59,11 +59,11 @@ void CCacheBuilder::Exec0Default() {
 			}
 			if (tried == 9) {
 				this->currentTable = 9;
-				this->state = 5;
+				this->state = eCACHESTATE_TABLEDONE;
 				return;
 			}
 		}
-	case 1: {
+	case eCACHESTATE_PICKFILE: {
 		if (this->active == 1) {
 			// a defect: only the bit of the first path is tested, so the loop stops at once or runs to the end
 			UINT index;
@@ -77,7 +77,7 @@ void CCacheBuilder::Exec0Default() {
 				}
 			}
 			if (index == this->pathCnt) {
-				this->state = 5;
+				this->state = eCACHESTATE_TABLEDONE;
 			}
 			return;
 		}
@@ -89,12 +89,12 @@ void CCacheBuilder::Exec0Default() {
 			if (!FileQueue(eFILETYPE_CACHETABLEENTRY, (UINT)this->cacheTablePaths[this->pathIndex])) {
 				return;
 			}
-			this->state = 3;
+			this->state = eCACHESTATE_WAITFORFILE;
 		} else {
-			this->state = 4;
+			this->state = eCACHESTATE_FILEDONE;
 			return;
 		}
-	case 3:
+	case eCACHESTATE_WAITFORFILE:
 		if (!FileCheck(eFILETYPE_CACHETABLEENTRY, 0)) {
 			return;
 		}
@@ -102,16 +102,16 @@ void CCacheBuilder::Exec0Default() {
 			this->state = eCACHESTATE_PICKTABLE;
 			return;
 		}
-		this->state = 4;
+		this->state = eCACHESTATE_FILEDONE;
 		FileFree(eFILETYPE_CACHETABLEENTRY, 0);
-	case 4:
+	case eCACHESTATE_FILEDONE:
 		this->SetDoneBit(this->pathIndex, 1);
 		if (!this->IsTableDone()) {
 			this->state = eCACHESTATE_PICKTABLE;
 			return;
 		}
-		this->state = 5;
-	case 5:
+		this->state = eCACHESTATE_TABLEDONE;
+	case eCACHESTATE_TABLEDONE:
 		if (!this->writeCacheCheckpoint()) {
 			return;
 		}
@@ -140,7 +140,7 @@ void CCacheBuilder::Exec0Default() {
 		if (cacheTbl != NULL) {
 			this->pathCnt = cacheTbl->count;
 			this->cacheTablePaths = cacheTbl->paths;
-			this->state = 1;
+			this->state = eCACHESTATE_PICKFILE;
 			return;
 		}
 		this->nextTable++;
@@ -158,7 +158,7 @@ void CCacheBuilder::Exec0Default() {
 // Address: 0x00024CF0
 // Status: matching
 CCacheBuilder::~CCacheBuilder() {
-	if (this->state == 3) {
+	if (this->state == eCACHESTATE_WAITFORFILE) {
 		freeCurrentFile();
 	}
 	FileFree(eFILETYPE_CACHE, 0);
@@ -185,7 +185,7 @@ BOOL CCacheBuilder::IsTableDone() {
 		return FALSE;
 	}
 	// a defect: n was to count down; it runs up into the last word, so a table of more than 32 paths is never
-	// done here (state 1 finds its end)
+	// done here (eCACHESTATE_PICKFILE finds its end)
 	int n = last - 1;
 	if (n >= 0) {
 		DWORD * word = &this->done[this->currentTable * 8 + n];

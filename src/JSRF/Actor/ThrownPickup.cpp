@@ -25,7 +25,7 @@ CThrownPickup::CThrownPickup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, 
 	this->position = *position;
 	this->previous = *position;
 	this->velocity = *velocity;
-	this->state = 0;
+	this->state = STATE_FLIES;
 	this->settleFrames = 0;
 	this->flightFrames = 0;
 	this->bounces = 0;
@@ -89,7 +89,7 @@ void CThrownPickup::Bounce() {
 	if (this->bounces >= 2) {
 		this->settleFrames++;
 		if (this->settleFrames > 0x3C) {
-			this->state = 1;
+			this->state = STATE_LIES;
 		}
 	}
 }
@@ -120,10 +120,10 @@ void __cdecl SpawnPickupPair(D3DVECTOR * position, D3DVECTOR * direction) {
 void CThrownPickup::Exec0Default() {
 	CPickupList * list = (CPickupList *)g_lpActMan->GetAction(this->pickupList);
 	if (list == NULL) {
-		this->state = 2;
+		this->state = STATE_ENDS;
 	}
 	switch (this->state) {
-	case 0:
+	case STATE_FLIES:
 		this->flightFrames++;
 		if (this->flightFrames < 0x4B0) {
 			list->allocatedPickups->position = this->previous;
@@ -134,10 +134,10 @@ void CThrownPickup::Exec0Default() {
 			vSum(&this->position, &this->previous, &this->velocity);
 			this->PlaceQueryBox();
 		} else {
-			this->state = 2;
+			this->state = STATE_ENDS;
 		}
 		break;
-	case 2:
+	case STATE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -150,11 +150,11 @@ void CThrownPickup::Exec1Default() {
 	CPickupList * list = (CPickupList *)g_lpActMan->GetAction(this->pickupList);
 	if (list != NULL) {
 		if (list->allocatedPickups->visible != 0) {
-			if (this->state == 0) {
+			if (this->state == STATE_FLIES) {
 				this->Bounce();
 			}
 		} else {
-			this->state = 2;
+			this->state = STATE_ENDS;
 		}
 	}
 }

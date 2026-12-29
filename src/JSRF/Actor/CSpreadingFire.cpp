@@ -20,7 +20,7 @@ static ColliderSphere g_flameSphere = { g_flameSphereParts, 1, { 0.0f, 10.0f, 0.
 // Status: matching
 CSpreadingFire::CSpreadingFire(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CActBase(lpParent, ActID, Flags) {
-	this->state = 0;
+	this->state = STATE_SPREADS;
 	this->unused_0x48 = 0;
 	this->counter = 0;
 	this->head = 0;
@@ -168,7 +168,7 @@ int CSpreadingFire::PickFlame() {
 	}
 	switch (lowest) {
 	default:
-		this->state = 1;
+		this->state = STATE_BURNS;
 		return best;
 	case 1:
 		this->flames[best].state = 4;

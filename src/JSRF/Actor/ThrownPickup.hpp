@@ -23,11 +23,17 @@ extern D3DVECTOR g_pickupLeftDirection;
 // The pickup that flies off (0xD0 bytes): it makes a CPickupList of one
 // pickup and moves it along a path that bounces on the stage.
 struct CThrownPickup : CActBase {
+	enum {
+		STATE_FLIES,
+		STATE_LIES,
+		STATE_ENDS
+	};
+
 	eACTID         pickupList;  // 0x44, the CPickupList that holds its pickup
 	D3DVECTOR      previous;    // 0x48
 	D3DVECTOR      position;    // 0x54
 	D3DVECTOR      velocity;    // 0x60
-	int            state;       // 0x6C, 0 flying, 1 on the ground, 2 to delete
+	int            state;       // 0x6C
 	UINT           settleFrames; // 0x70, frames since the second bounce
 	UINT           flightFrames; // 0x74, frames in the air
 	UINT           bounces;     // 0x78

@@ -46,7 +46,7 @@ CProjectile::CProjectile(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3
 	this->rotationZ = 0;
 	this->rotationY = 0;
 	this->rotationX = 0;
-	this->state = 0;
+	this->state = STATE_FLIES;
 	this->stateFrames = 0;
 	this->stageFrames = 0;
 	this->aliveFrames = 0;
@@ -90,11 +90,11 @@ CProjectile::~CProjectile() {
 // Status: matching
 void CProjectile::Exec0Default() {
 	switch (this->state) {
-	case 0:
+	case STATE_FLIES:
 		this->UpdateFlight();
 		return;
-	case 1:
-		this->state = 2;
+	case STATE_EXPLODES:
+		this->state = STATE_BLAST;
 		this->stateFrames = 0;
 		PushMatrix();
 		TranslateCoord(&this->prevPosition.x);
@@ -108,13 +108,13 @@ void CProjectile::Exec0Default() {
 		}
 		playSound(eSFXFILE_P_CMN, 0x15, &this->prevPosition);
 		// fall through
-	case 2:
+	case STATE_BLAST:
 		g_collisionManager.addColliderSphereQuery(&this->blastQuery);
 		if (++this->stateFrames > 35) {
-			this->state = 3;
+			this->state = STATE_ENDS;
 		}
 		break;
-	case 3:
+	case STATE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -124,7 +124,7 @@ void CProjectile::Exec0Default() {
 // Address: 0x000865D0
 // Status: matching
 void CProjectile::Exec1Default() {
-	if (this->state == 0) {
+	if (this->state == STATE_FLIES) {
 		this->CheckHit();
 	}
 }
@@ -132,7 +132,7 @@ void CProjectile::Exec1Default() {
 // Address: 0x000865E0
 // Status: matching
 void CProjectile::DrawListDefault(unsigned phase) {
-	if (this->state <= 1) {
+	if (this->state <= STATE_EXPLODES) {
 		TranslateCoord(&this->prevPosition.x);
 		switch (phase) {
 		case eDRAWPHASE_DEPTH2: {
@@ -193,7 +193,7 @@ void CProjectile::PushOutOfStage() {
 				this->hitNormal = record->normal;
 			}
 			if (this->stageFrames > 120) {
-				this->state = 1;
+				this->state = STATE_EXPLODES;
 			}
 		}
 	}
@@ -253,7 +253,7 @@ void CMine::UpdateFlight() {
 // Status: matching
 void CMine::CheckHit() {
 	if (this->projectileQuery.resultCnt > 0) {
-		this->state = 1;
+		this->state = STATE_EXPLODES;
 	}
 }
 
@@ -320,7 +320,7 @@ void CHomingProjectile::UpdateFlight() {
 void CHomingProjectile::CheckHit() {
 	this->PushOutOfStage();
 	if (this->projectileQuery.resultCnt > 0) {
-		this->state = 1;
+		this->state = STATE_EXPLODES;
 	}
 }
 

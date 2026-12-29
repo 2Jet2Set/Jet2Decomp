@@ -17,10 +17,14 @@ struct SCacheTable {
 };
 
 enum eCACHESTATE {
-	eCACHESTATE_PICKTABLE         = 0,
-	eCACHESTATE_QUEUEFILE       = 2,
-	eCACHESTATE_QUEUETABLE = 6,
-	eCACHESTATE_READTABLE   = 7
+	eCACHESTATE_PICKTABLE,
+	eCACHESTATE_PICKFILE,
+	eCACHESTATE_QUEUEFILE,
+	eCACHESTATE_WAITFORFILE,
+	eCACHESTATE_FILEDONE,
+	eCACHESTATE_TABLEDONE,
+	eCACHESTATE_QUEUETABLE,
+	eCACHESTATE_READTABLE
 };
 
 // The cache builder (vtable 0x001C4D58). It works on one cache table at a time (currentTable; -1 for none, 9
@@ -31,7 +35,7 @@ struct CCacheBuilder : CActBase {
 	int          currentTable;   // 0x48, the table being worked on
 	UINT         nextTable;      // 0x4C, the table to start with
 	UINT         pathIndex;       // 0x50, the path being worked on
-	UINT         state;          // 0x54, eCACHESTATE and the numbers between
+	UINT         state;          // 0x54, eCACHESTATE
 	DWORD        done[9 * 8];    // 0x58, one bit per path, eight words per table
 	char * *     cacheTablePaths; // 0x178
 	UINT         pathCnt;        // 0x17C

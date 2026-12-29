@@ -59,7 +59,7 @@ static float g_titleDepthBias[4] = { -5.0f, 0.0f, 0.0f, -50.0f };
 // Status: matching
 CTitleScreen::CTitleScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
-	this->state = 0;
+	this->state = STATE_WAIT_ONE_SECOND;
 	this->frameCount = 0;
 	this->stateFrames = 0;
 	this->pressSeen = 0;
@@ -114,7 +114,7 @@ void CTitleScreen::DrawListDefault(unsigned) {
 // Status: matching
 void CTitleScreen::WaitOneSecond() {
 	if (this->stateFrames++ >= 60) {
-		this->state = 1;
+		this->state = STATE_PLAY_FORWARD;
 		this->stateFrames = 0;
 		this->animFrame = 0;
 		this->fadeStep = 1.0f / 60.0f;
@@ -131,12 +131,12 @@ void CTitleScreen::PlayAnimationForward() {
 		!(g_inputs[2].pressedButtonMask & (ePAD_A | ePAD_START)) && !(g_inputs[3].pressedButtonMask & (ePAD_A | ePAD_START))) {
 		float last = (float)(*this->motions)->frames - 1.0f;
 		if (last <= frame) {
-			this->state = 2;
+			this->state = STATE_WAIT_FOR_PRESS;
 			this->stateFrames = 0;
 			this->animFrame = (float)(*this->motions)->frames - 1.0f;
 		}
 	} else {
-		this->state = 3;
+		this->state = STATE_PULSE_PRESS_START;
 		this->stateFrames = 0;
 		this->animFrame = (float)(*this->motions)->frames - 1.0f;
 	}
@@ -149,12 +149,12 @@ void CTitleScreen::WaitForPress() {
 		!(g_inputs[2].pressedButtonMask & ePAD_START) && !(g_inputs[3].pressedButtonMask & ePAD_START)) {
 		if (this->stateFrames++ >= 180) {
 			this->stateFrames = 0;
-			this->state = 3;
+			this->state = STATE_PULSE_PRESS_START;
 			this->pressSeen = 0;
 		}
 	} else {
 		this->stateFrames = 0;
-		this->state = 3;
+		this->state = STATE_PULSE_PRESS_START;
 		this->pressSeen = 1;
 	}
 }
@@ -165,14 +165,14 @@ void CTitleScreen::PulsePressStart() {
 	if (!(g_inputs[0].pressedButtonMask & ePAD_START) && !(g_inputs[1].pressedButtonMask & ePAD_START) &&
 		!(g_inputs[2].pressedButtonMask & ePAD_START) && !(g_inputs[3].pressedButtonMask & ePAD_START)) {
 		if (this->stateFrames++ >= 420) {
-			this->state = 5;
+			this->state = STATE_PLAY_BACKWARD;
 			this->UpdateControllerConnections();
 			this->stateFrames = 0;
 			this->pressSeen = 1;
 			this->animFrame = (float)(*this->motions)->frames - 1.0f;
 		}
 	} else {
-		this->state = 4;
+		this->state = STATE_MENU;
 		this->stateFrames = 0;
 		this->pressSeen = 1;
 		playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
@@ -191,7 +191,7 @@ void CTitleScreen::PulsePressStart() {
 // Address: 0x0007DBD0
 // Status: matching
 // Up wins over down. With neither, A or start chooses the item, and after 600 idle frames the animation runs
-// backward (state 5).
+// backward.
 void CTitleScreen::RunTitleMenu() {
 	this->menuFrames++;
 	BOOL up = FALSE;
@@ -229,7 +229,7 @@ void CTitleScreen::RunTitleMenu() {
 					break;
 				}
 			}
-			this->state = 7;
+			this->state = STATE_DELETE_DEMO;
 			g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareHandleTitleMenuSelection);
 			g_lpActMan->SetGlobal(eGLOBAL_TITLEMENUSELECTION, this->menuCursor);
 			this->lastDirection = 0;
@@ -239,7 +239,7 @@ void CTitleScreen::RunTitleMenu() {
 			setMusic(0x1E, 0);
 		} else {
 			if (this->stateFrames++ >= 600) {
-				this->state = 5;
+				this->state = STATE_PLAY_BACKWARD;
 				this->UpdateControllerConnections();
 				this->stateFrames = 0;
 				this->animFrame = (float)(*this->motions)->frames - 1.0f;
@@ -287,14 +287,14 @@ void CTitleScreen::PlayAnimationBackward() {
 		!(g_inputs[2].pressedButtonMask & ePAD_ANYBUTTON) && !(g_inputs[3].pressedButtonMask & ePAD_ANYBUTTON) &&
 		!this->UpdateControllerConnections()) {
 		if (this->animFrame <= 0.0f) {
-			this->state = 6;
+			this->state = STATE_PULSE_UNTIL_PRESS;
 			this->stateFrames = 0;
 			this->animFrame = 0;
 			this->models[1]->alphaOverride = 0;
 			this->fadeStep = 1.0f / 60.0f;
 		}
 	} else {
-		this->state = 3;
+		this->state = STATE_PULSE_PRESS_START;
 		this->stateFrames = 0;
 		this->animFrame = (float)(*this->motions)->frames - 1.0f;
 		this->models[2]->alphaOverride = 0;
@@ -307,7 +307,7 @@ void CTitleScreen::PulseUntilPress() {
 	if ((g_inputs[0].pressedButtonMask & ePAD_ANYBUTTON) || (g_inputs[1].pressedButtonMask & ePAD_ANYBUTTON) ||
 		(g_inputs[2].pressedButtonMask & ePAD_ANYBUTTON) || (g_inputs[3].pressedButtonMask & ePAD_ANYBUTTON) ||
 		this->UpdateControllerConnections()) {
-		this->state = 3;
+		this->state = STATE_PULSE_PRESS_START;
 		this->models[2]->alphaOverride = 0;
 		this->stateFrames = 0;
 		this->animFrame = (float)(*this->motions)->frames - 1.0f;
@@ -332,7 +332,7 @@ void CTitleScreen::DeleteDemoWhenReady() {
 			demo->SetDelete(demo);
 			demo->SetDeleteChild(demo->m_lpChild);
 		}
-		this->state = 9;
+		this->state = STATE_DONE;
 	}
 }
 

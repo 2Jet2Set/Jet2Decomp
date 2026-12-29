@@ -8,7 +8,7 @@ The object after CSpreadingFire: the order the compiler emits CSpreadingFire in 
 // Address: 0x000DA700
 // Status: matching
 void CSpreadingFire::Exec1Default() {
-	if (this->state == 0) {
+	if (this->state == STATE_SPREADS) {
 		this->AddFlame();
 	}
 }
@@ -39,7 +39,7 @@ void CSpreadingFire::QueueFlameQueries() {
 			}
 		} while (index != this->head);
 	}
-	if (this->state == 0) {
+	if (this->state == STATE_SPREADS) {
 		int next = this->PickFlame();
 		if (next != -1) {
 			D3DVECTOR * from = &this->flames[next].position;
@@ -69,23 +69,23 @@ void CSpreadingFire::QueueFlameQueries() {
 // Status: matching
 void CSpreadingFire::Exec0Default() {
 	switch (this->state) {
-	case 3:
+	case STATE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->QueueFlameQueries();
 		return;
-	case 1:
+	case STATE_BURNS:
 		this->counter++;
 		if (this->counter >= 0x78) {
-			this->state = 3;
+			this->state = STATE_ENDS;
 			this->QueueFlameQueries();
 			return;
 		}
 		break;
-	case 0:
+	case STATE_SPREADS:
 		this->counter++;
 		if (this->counter >= 0x78) {
-			this->state = 1;
+			this->state = STATE_BURNS;
 			this->counter = 0;
 		}
 		break;

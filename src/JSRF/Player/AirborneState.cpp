@@ -113,13 +113,13 @@ void CPlayer::SetCurveSpeed() {
 void CPlayer::StartLanding() {
 	int landing;
 	switch (this->airState) {
-	case 2:
+	case AIRSTATE_FALL2:
 		landing = eLANDING_LONGFALL;
 		break;
-	case 3:
+	case AIRSTATE_FALL3:
 		landing = eLANDING_HURT;
 		break;
-	case 4:
+	case AIRSTATE_FALL4:
 		landing = eLANDING_CRASH;
 		break;
 	default: {
@@ -289,7 +289,7 @@ void CPlayer::UpdateAir() {
 		stop = TRUE;
 	}
 	switch (this->airPhase) {
-	case 0:
+	case AIRPHASE_RISES:
 		this->airFrames++;
 		this->phaseFrame++;
 		if (!this->jumpHeld && !this->airTrickPlaying && this->airFrames >= this->stats->minRiseFrames) {
@@ -312,18 +312,18 @@ void CPlayer::UpdateAir() {
 		if (this->phaseFrame < this->jumpCurveFrames) {
 			break;
 		}
-	case 1:
-		this->airPhase = 2;
+	case AIRPHASE_TOP:
+		this->airPhase = AIRPHASE_FALLS;
 		this->pitch = 0;
 		break;
-	case 2:
+	case AIRPHASE_FALLS:
 		this->verticalSpeed = this->verticalSpeed - this->fallStep;
 		this->pitch = 0;
 		break;
 	}
 	switch (this->airState) {
-	case 0:
-		if (this->airTrickPlaying || this->flipPlaying || (!this->animationDone && this->airPhase != 2)) {
+	case AIRSTATE_JUMP:
+		if (this->airTrickPlaying || this->flipPlaying || (!this->animationDone && this->airPhase != AIRPHASE_FALLS)) {
 			break;
 		}
 		switch (this->airAnim) {
@@ -373,28 +373,28 @@ void CPlayer::UpdateAir() {
 		if (!stop) {
 			this->requestedAnimation = this->airAnim;
 		}
-		this->airState = 1;
+		this->airState = AIRSTATE_FALL;
 		this->airStartY = this->position.y;
 		break;
-	case 1:
+	case AIRSTATE_FALL:
 		if (this->airStartY - this->position.y > 25.0f) {
 			this->requestedAnimation = 0x7E;
 			this->airStartY = this->position.y;
-			this->airState = 2;
+			this->airState = AIRSTATE_FALL2;
 		}
 		break;
-	case 2:
+	case AIRSTATE_FALL2:
 		if (this->airStartY - this->position.y > 200.0f) {
 			this->requestedAnimation = 0x9C;
 			this->airStartY = this->position.y;
-			this->airState = 3;
+			this->airState = AIRSTATE_FALL3;
 			StartFallVoice();
 		}
 		break;
-	case 3:
+	case AIRSTATE_FALL3:
 		if (this->airStartY - this->position.y > 125.0f) {
 			this->requestedAnimation = 0x80;
-			this->airState = 4;
+			this->airState = AIRSTATE_FALL4;
 			this->airStartY = this->position.y;
 		}
 		break;
@@ -575,22 +575,22 @@ void CPlayer::SetUpJump(UINT flags) {
 			playShortVoice();
 		}
 		this->jumpHeld = 1;
-		this->airPhase = 0;
-		this->airState = 0;
+		this->airPhase = AIRPHASE_RISES;
+		this->airState = AIRSTATE_JUMP;
 	}
 	if (flags & eJUMPFLAG_FALL) {
 		PlayerStats * s = this->stats;
 		SetFallCurve(s->jumpHeight, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
-		this->airPhase = 1;
-		this->airState = 1;
+		this->airPhase = AIRPHASE_TOP;
+		this->airState = AIRSTATE_FALL;
 		this->airFrames = 0x24;
 		this->airAnim = 0x7E;
 		this->requestedAnimation = 0x7E;
 	}
 	if (flags & eJUMPFLAG_DROP) {
-		this->airState = 1;
+		this->airState = AIRSTATE_FALL;
 		PlayerStats * s = this->stats;
-		this->airPhase = 2;
+		this->airPhase = AIRPHASE_FALLS;
 		SetFallCurve(s->jumpHeight, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
 		this->requestedAnimation = 0xA0;
 	}
@@ -598,8 +598,8 @@ void CPlayer::SetUpJump(UINT flags) {
 		vAdd(&this->position, &this->railNormal);
 		this->flipPlaying = 1;
 		PlayerStats * s = this->stats;
-		this->airPhase = 2;
-		this->airState = 0;
+		this->airPhase = AIRPHASE_FALLS;
+		this->airState = AIRSTATE_JUMP;
 		SetFallCurve(s->jumpHeight, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
 		this->pitch = 0;
 		if (IsFacingBackwards() != this->verticalGrindUp) {
@@ -629,7 +629,7 @@ void CPlayer::SetUpJump(UINT flags) {
 			this->angles[1] = this->grindYaw;
 			PlayerStats * s = this->stats;
 			SetFallCurve(s->jumpHeight, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
-			this->airPhase = 2;
+			this->airPhase = AIRPHASE_FALLS;
 		}
 	}
 	if (flags & eJUMPFLAG_RAILFRONTONLY) {
@@ -670,7 +670,7 @@ void CPlayer::Jump(int jumpKind) {
 	this->movementState = MOVESTATE_AIR;
 	this->comboList = &g_comboLists[playerRNG(g_comboListCount << 8) >> 8];
 	this->comboIndex = 0;
-	if (this->airState == 0) {
+	if (this->airState == AIRSTATE_JUMP) {
 		if (this->jumpCountDelay > 0) {
 			this->jumpCount++;
 		}

@@ -36,7 +36,18 @@ struct CHomingTrailStrip;
 
 // The effect (0x90 bytes)
 struct CHomingTrail : CActBase {
-	int             state;        // 0x44, 0 grows, 1 fades, 2 ends
+	enum {
+		FLAG_ENDED = 1 <<  0, // the strips are gone
+		FLAG_STOP  = 1 <<  1  // RequestStop was called: it deletes itself at its end
+	};
+
+	enum {
+		STATE_GROWS,
+		STATE_FADES_OUT,
+		STATE_ENDS
+	};
+
+	int             state;        // 0x44
 	CHomingTrailStrip *  strips[8];    // 0x48
 	UINT            frames;       // 0x68, the number of points of the strips
 	float           alpha;        // 0x6C

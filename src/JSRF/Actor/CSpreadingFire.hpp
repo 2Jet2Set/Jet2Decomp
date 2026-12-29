@@ -22,7 +22,13 @@ struct Flame {
 };
 
 struct CSpreadingFire : CActBase {
-	int                 state;       // 0x44, 0 spreads, 1 burns on, 3 ends
+	enum {
+		STATE_SPREADS,
+		STATE_BURNS,
+		STATE_ENDS = 3
+	};
+
+	int                 state;       // 0x44
 	DWORD               unused_0x48;    // 0x48
 	int                 counter;     // 0x4C
 	D3DVECTOR           direction;   // 0x50, normalized, with y cleared

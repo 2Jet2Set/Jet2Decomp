@@ -308,6 +308,21 @@ enum MovementState {
 	MOVESTATE_EVENT     = 27
 };
 
+enum {
+	AIRPHASE_RISES,
+	AIRPHASE_TOP,
+	AIRPHASE_FALLS
+};
+
+// How far a fall has come: each has its animation and its landing
+enum {
+	AIRSTATE_JUMP,
+	AIRSTATE_FALL,
+	AIRSTATE_FALL2, // 25 further down
+	AIRSTATE_FALL3, // 200, with a voice
+	AIRSTATE_FALL4  // 125
+};
+
 // The kinds of jump, by g_jumpFlags; the kinds 4, 7 and 8 are not used
 enum eJUMP {
 	eJUMP_GROUND,

@@ -15,12 +15,18 @@ CRoboBomb and SpawnRoboBombs.
 
 
 struct CRoboBomb : CActBase {
+	enum {
+		STATE_FLIES,
+		STATE_LIES,
+		STATE_ENDS
+	};
+
 	D3DVECTOR       position;    // 0x44
 	D3DVECTOR       target;      // 0x50, where the piece goes this frame
 	D3DVECTOR       direction;   // 0x5C
 	float           fall;        // 0x68, added to the height every frame
 	int             angles[3];   // 0x6C, the spin of the model
-	int             state;       // 0x78, 0 flies, 1 waits, 2 is done
+	int             state;       // 0x78
 	UINT            counter;     // 0x7C
 	UINT            timer;       // 0x80
 	CModel *      model;         // 0x84

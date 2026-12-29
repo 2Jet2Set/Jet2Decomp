@@ -440,7 +440,7 @@ int CPlayer::StopHitAir
 	this->airFrames = 0;
 	this->requestedAnimation = 0xA0;
 	this->animationLocked = 1;
-	this->airPhase = 2;
+	this->airPhase = AIRPHASE_FALLS;
 	DealDamage(this->stats->damageRam, 1, eHITEFFECT_RAM, 1);
 	return 0;
 }
