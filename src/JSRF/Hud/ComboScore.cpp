@@ -153,7 +153,7 @@ void CComboScore::DrawListDefault(unsigned phase) {
 				} else {
 					colour2 = colour;
 				}
-				if (owner->partFlags & 0x100) {
+				if (owner->partFlags & eWINDOWPART_COMBOSCORE) {
 					BOOL blend = g_alphaBlendEnabled;
 					if (g_alphaBlendEnabled != TRUE) {
 						g_alphaBlendEnabled = TRUE;

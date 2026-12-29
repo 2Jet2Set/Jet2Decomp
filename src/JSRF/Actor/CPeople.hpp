@@ -62,6 +62,12 @@ struct CPeople;
 typedef void (CPeople::*PeopleState)();
 
 struct CPeople {
+	enum {
+		FLAG_SEEN      = 1 <<  0, // by a camera
+		FLAG_HIDDEN    = 1 <<  1, // until nobody sees where it stands
+		FLAG_LOOKED_AT = 1 <<  4  // GetVisibility has run in this frame
+	};
+
 	// What GetVisibility returns
 	enum {
 		VISIBILITY_HIDDEN,   // out of view or beyond 400

@@ -90,7 +90,7 @@ void CDirectionArrow::Exec0Default() {
 		}
 		break;
 	case STATE_SHOWN:
-		if (this->mode == MODE_FLAG && owner != NULL && (owner->windowFlags & 0x20000000)) {
+		if (this->mode == MODE_FLAG && owner != NULL && (owner->windowFlags & CMissionWindow::WINDOW_EXIT_SHOWN)) {
 			this->state = STATE_GIVE_WAY;
 			CCaption * caption = (CCaption *)g_lpActMan->GetAction(this->captionId);
 			if (caption != NULL) {
@@ -119,7 +119,7 @@ void CDirectionArrow::Exec0Default() {
 		}
 		break;
 	case STATE_AWAY:
-		if (this->mode == MODE_FLAG && owner != NULL && !(owner->windowFlags & 0x20000000)) {
+		if (this->mode == MODE_FLAG && owner != NULL && !(owner->windowFlags & CMissionWindow::WINDOW_EXIT_SHOWN)) {
 			this->state = STATE_COME_BACK;
 			CCaption * caption = (CCaption *)g_lpActMan->GetAction(this->captionId);
 			if (caption != NULL) {

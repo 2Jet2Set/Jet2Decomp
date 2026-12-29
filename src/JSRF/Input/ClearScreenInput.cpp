@@ -25,10 +25,10 @@ void CClearScreen::FinishChildren() {
 		if (a != NULL) {
 			a->StopAtRank();
 		}
-	} else if (this->options & 0x800000) {
+	} else if (this->options & eCLEAROPTION_TIMERANK) {
 		this->childIds[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 		new CRankRoulette(this, this->childIds[0], (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->timeRank, 0);
-	} else if (this->options & 0x20000) {
+	} else if (this->options & eCLEAROPTION_SCORERANK) {
 		this->childIds[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 		new CRankRoulette(this, this->childIds[0], (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->scoreRank, 0);
 	}
@@ -37,10 +37,10 @@ void CClearScreen::FinishChildren() {
 		if (b != NULL) {
 			b->FinishRows();
 		}
-	} else if (this->options & 0x400) {
+	} else if (this->options & eCLEAROPTION_TAGCOUNTS) {
 		this->childIds[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 		new CResultCounters(this, this->childIds[1], (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), 0, 0);
-	} else if (this->options & 0x200) {
+	} else if (this->options & eCLEAROPTION_FLAGCOUNTS) {
 		this->childIds[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 		new CResultCounters(this, this->childIds[1], (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), 1, 0);
 	}

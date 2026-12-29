@@ -98,7 +98,7 @@ void CScreenBars::Exec0Default() {
 			this->top[3].y = this->moveEnd;
 			this->bottom[0].y = 480.0f - this->moveEnd;
 			this->bottom[1].y = 480.0f - this->moveEnd;
-			this->state = (this->closeFlags & 0x80000000) ? 3 : 1;
+			this->state = (this->closeFlags & CLOSE_AT_END) ? 3 : 1;
 			this->lastTarget = this->target;
 		}
 		DWORD alpha = (DWORD)rint(this->alpha * 255.0f) << 24;
@@ -240,7 +240,7 @@ void __cdecl CloseBars(float frames) {
 		}
 		bars = BARS();
 		if (bars != NULL) {
-			bars->closeFlags |= 0x80000000;
+			bars->closeFlags |= CScreenBars::CLOSE_AT_END;
 		}
 	}
 }

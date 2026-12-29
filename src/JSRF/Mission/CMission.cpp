@@ -9309,7 +9309,7 @@ void CMission::RunCmds() {
 		return;
 	}
 	if (FindUnpluggedController(&activeController) || FindPressedController(&activeController)) {
-		if ((bin->missionFlags[1] & 0x38000000) && inputsSkipped == 0) {
+		if ((bin->missionFlags[1] & (eOVERLAYOBJECT_PAUSECITY | eOVERLAYOBJECT_PAUSEMISSION | eOVERLAYOBJECT_PAUSEUNCOVERED)) && inputsSkipped == 0) {
 			if (g_lpActMan->GetAction(eACTID_PAUSESCREEN) == NULL) {
 				nextSwitcherFunction = STATE_OPEN_PAUSE_MENU;
 			}

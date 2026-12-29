@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CPlayerBubble.hpp
 CPlayerBubble, a speech bubble on the screen at a point of the player. Kind 0 shows the size of the tag, 1 a
-talking face, 2 the START button, during which flag 1 of the pause menu is set.
+talking face, 2 the START button, during which ePAUSEMENU_CITYFULL is set.
 */
 
 #ifndef CPLAYERBUBBLE_HPP
@@ -10,6 +10,14 @@ talking face, 2 the START button, during which flag 1 of the pause menu is set.
 #include "../Menu/CPauseScreen.hpp"   // SetPauseMenuFlag
 
 struct CPlayerBubble : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_HIDDEN,
+		STATE_OPENS,
+		STATE_OPEN,
+		STATE_CLOSES = 5
+	};
+
 	int               state;        // 0x44, of the state function
 	int               player;       // 0x48, the owner's viewport (CMissionWindow::GetViewportIndex)
 	CModel *  sprite;         // 0x4C, FileGet(eFILETYPE_SPRNORM, 0, 1, n)

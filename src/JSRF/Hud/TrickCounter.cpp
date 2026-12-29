@@ -119,7 +119,7 @@ void CTrickCounter::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_SORTED1:
 		case eDRAWPHASE_OPAQUE2:
 		case eDRAWPHASE_SORTED2:
-			if (this->alpha > 0.0f && (((CMissionWindow *)owner)->partFlags & 0x20000000)) {
+			if (this->alpha > 0.0f && (((CMissionWindow *)owner)->partFlags & eWINDOWPART_TRICKCOUNTER)) {
 				DWORD colour = rint(this->alpha * 255.0f) << 24 | 0xFFFFFF;
 				BOOL blend = g_alphaBlendEnabled;
 				if (g_alphaBlendEnabled != TRUE) {

@@ -56,6 +56,10 @@ struct CarGroupRecord {
 // CCarGroup::CCarGroup; it makes the cars in AddCar): a set of up to ten cars
 // that drive along one or two tracks. Its methods are in CCarGroup.
 struct CCarGroup : CActBase {
+	enum {
+		FLAG_NO_TRACK = 1 << 31 // the action deletes itself
+	};
+
 	UINT                     fileIndex;      // 0x44
 	CarGroupSpec    spec;           // 0x48
 	DWORD                    unused_0x70;
@@ -67,7 +71,7 @@ struct CCarGroup : CActBase {
 	UINT                     carCount;       // 0xBC
 	ICurve *              curves[2];      // 0xC0, made from the points
 	D3DVECTOR4 *             pointCopies[2]; // 0xC8, what the curves were made from
-	UINT                     flags;          // 0xD0, bit 31: no track, the action deletes itself
+	UINT                     flags;          // 0xD0
 	CarGroupRecord           group;          // 0xD4
 	CarTrack *               tracks[2];      // 0x13C
 

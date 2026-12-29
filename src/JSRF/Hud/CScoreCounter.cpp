@@ -117,7 +117,7 @@ void CScoreCounter::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_OPAQUE2:
 	case eDRAWPHASE_SORTED2:
 		owner->SetCameraViewport(&g_playerViewports[owner->GetViewportIndex()]);
-		if (owner->partFlags & 0x40000000) {
+		if (owner->partFlags & eWINDOWPART_SCORE) {
 			BOOL blend = g_alphaBlendEnabled;
 			if (g_alphaBlendEnabled != TRUE) {
 				g_alphaBlendEnabled = TRUE;

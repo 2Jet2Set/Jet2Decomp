@@ -56,7 +56,7 @@ CMissionOverlay::~CMissionOverlay() {
 // Once every player has confirmed, waits for A or START on a pad of a player, then deletes the actions of the
 // pads and clears the slots.
 void CMissionOverlay::Exec0Default() {
-	if (this->allConfirmed != 0 && IsMessageBoxAbsent() && !(this->choiceFlags & 0x80000000)) {
+	if (this->allConfirmed != 0 && IsMessageBoxAbsent() && !(this->choiceFlags & CHOICE_OPEN)) {
 		for (UINT i = 0; i < 4; i++) {
 			if ((int)g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i)) > 0 && (g_inputs[i].pressedButtonMask & (ePAD_A | ePAD_START))) {
 				this->allConfirmed = 0;
@@ -175,9 +175,9 @@ void CMissionOverlay::ConfirmPad(eACTID actId, int pad) {
 // Status: matching
 void CMissionOverlay::SetChoicesOpen(int open) {
 	if (open != 0) {
-		this->choiceFlags |= 0x80000000;
+		this->choiceFlags |= CHOICE_OPEN;
 	} else {
-		this->choiceFlags &= 0x7FFFFFFF;
+		this->choiceFlags &= ~CHOICE_OPEN;
 	}
 }
 

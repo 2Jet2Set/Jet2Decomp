@@ -27,7 +27,7 @@ CPlayerBubble::CPlayerBubble(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->frame = 0.0f;
 	this->unused_0x64 = -1;
 	this->shown = 0;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0x80 = 0;
 	this->unused_0x84 = 0;
 	this->unused_0x88 = 0;
@@ -187,18 +187,18 @@ void CPlayerBubble::PlaceSprite(float * out) {
 
 // Address: 0x001008E0
 // Status: matching
-// Kind 0, the size of the tag (lastTagType of the player, 5 shown as 2). State 1 waits for the owner's flag,
-// 2 plays the animation, 3 stays on its last frame, 5 runs it backwards once the flag is clear.
+// Kind 0, the size of the tag (lastTagType of the player, 5 shown as 2). The animation plays once the
+// owner's flag is set, stays on its last frame and runs backwards when the flag is clear.
 void CPlayerBubble::StepTagSize() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->player = owner->GetViewportIndex();
 		this->frame = 0.0f;
-		this->state = 1;
-	// the test of the flag stands here and in state 5: as one, it compiles differently
-	case 1:
-		if (owner->playerBubbleFlags & 0x80000000) {
+		this->state = STATE_HIDDEN;
+	// the test of the flag stands here and in STATE_CLOSES: as one, it compiles differently
+	case STATE_HIDDEN:
+		if (owner->playerBubbleFlags & CMissionWindow::BUBBLE_TAGSIZE) {
 			CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 			if (parent != NULL) {
 				int pick = ((CPlayer *)parent)->lastTagType;
@@ -208,18 +208,18 @@ void CPlayerBubble::StepTagSize() {
 				this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, pick);
 			}
 			this->shown = 1;
-			this->state = 2;
+			this->state = STATE_OPENS;
 		}
 		break;
-	case 2: {
+	case STATE_OPENS: {
 		this->frame += 1.0f;
 		float last = (float)this->animation->frames - 1.0f;
 		if (this->frame > last) {
 			this->frame = last;
-			this->state = 3;
+			this->state = STATE_OPEN;
 		}
-		if (!(owner->playerBubbleFlags & 0x80000000)) {
-			this->state = 5;
+		if (!(owner->playerBubbleFlags & CMissionWindow::BUBBLE_TAGSIZE)) {
+			this->state = STATE_CLOSES;
 		}
 		CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 		if (parent != NULL) {
@@ -231,7 +231,7 @@ void CPlayerBubble::StepTagSize() {
 		}
 		return;
 	}
-	case 3: {
+	case STATE_OPEN: {
 		CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 		if (parent != NULL) {
 			int pick = ((CPlayer *)parent)->lastTagType;
@@ -240,19 +240,19 @@ void CPlayerBubble::StepTagSize() {
 			}
 			this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, pick);
 		}
-		if (!(owner->playerBubbleFlags & 0x80000000)) {
-			this->state = 5;
+		if (!(owner->playerBubbleFlags & CMissionWindow::BUBBLE_TAGSIZE)) {
+			this->state = STATE_CLOSES;
 		}
 		return;
 	}
-	case 5:
+	case STATE_CLOSES:
 		this->frame -= 2.0f;
 		if (this->frame <= 0.0f) {
 			this->frame = 0.0f;
 			this->shown = 0;
-			this->state = 1;
+			this->state = STATE_HIDDEN;
 		}
-		if (owner->playerBubbleFlags & 0x80000000) {
+		if (owner->playerBubbleFlags & CMissionWindow::BUBBLE_TAGSIZE) {
 			CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 			if (parent != NULL) {
 				int pick = ((CPlayer *)parent)->lastTagType;
@@ -262,7 +262,7 @@ void CPlayerBubble::StepTagSize() {
 				this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, pick);
 			}
 			this->shown = 1;
-			this->state = 2;
+			this->state = STATE_OPENS;
 		}
 		break;
 	}
@@ -270,47 +270,47 @@ void CPlayerBubble::StepTagSize() {
 
 // Address: 0x00100AB0
 // Status: matching
-// Kind 1, the talking face: the same states with the flag 0x40000000.
+// Kind 1, the talking face: the same with BUBBLE_TALK.
 void CPlayerBubble::StepTalk() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->player = owner->GetViewportIndex();
 		this->frame = 0.0f;
-		this->state = 1;
-	case 1:
-		if (owner->playerBubbleFlags & 0x40000000) {
+		this->state = STATE_HIDDEN;
+	case STATE_HIDDEN:
+		if (owner->playerBubbleFlags & CMissionWindow::BUBBLE_TALK) {
 			this->shown = 1;
-			this->state = 2;
+			this->state = STATE_OPENS;
 		}
 		break;
-	case 2: {
+	case STATE_OPENS: {
 		this->frame += 1.0f;
 		float last = (float)this->animation->frames - 1.0f;
 		if (this->frame > last) {
 			this->frame = last;
-			this->state = 3;
+			this->state = STATE_OPEN;
 		}
-		if (!(owner->playerBubbleFlags & 0x40000000)) {
-			this->state = 5;
+		if (!(owner->playerBubbleFlags & CMissionWindow::BUBBLE_TALK)) {
+			this->state = STATE_CLOSES;
 		}
 		break;
 	}
-	case 3:
-		if (!(owner->playerBubbleFlags & 0x40000000)) {
-			this->state = 5;
+	case STATE_OPEN:
+		if (!(owner->playerBubbleFlags & CMissionWindow::BUBBLE_TALK)) {
+			this->state = STATE_CLOSES;
 		}
 		break;
-	case 5:
+	case STATE_CLOSES:
 		this->frame -= 2.0f;
 		if (this->frame <= 0.0f) {
 			this->frame = 0.0f;
 			this->shown = 0;
-			this->state = 1;
+			this->state = STATE_HIDDEN;
 		}
-		if (owner->playerBubbleFlags & 0x40000000) {
+		if (owner->playerBubbleFlags & CMissionWindow::BUBBLE_TALK) {
 			this->shown = 1;
-			this->state = 2;
+			this->state = STATE_OPENS;
 		}
 		break;
 	}
@@ -318,61 +318,61 @@ void CPlayerBubble::StepTalk() {
 
 // Address: 0x00100BB0
 // Status: matching
-// Kind 2, the START button: opens (2), loops (3), closes (5). Flag 1 of the pause menu is set meanwhile.
+// Kind 2, the START button. ePAUSEMENU_CITYFULL is set meanwhile.
 void CPlayerBubble::StepStartButton() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->player = owner->GetViewportIndex();
 		this->animation = this->openAnimation;
 		this->frame = 0.0f;
-		this->state = 1;
-	case 1:
+		this->state = STATE_HIDDEN;
+	case STATE_HIDDEN:
 		SetPauseMenuFlag(ePAUSEMENU_CITYFULL, FALSE);
-		if (owner->playerBubbleFlags & 0x20000000) {
+		if (owner->playerBubbleFlags & CMissionWindow::BUBBLE_START) {
 			this->shown = 1;
-			this->state = 2;
+			this->state = STATE_OPENS;
 		}
 		break;
-	case 2: {
+	case STATE_OPENS: {
 		SetPauseMenuFlag(ePAUSEMENU_CITYFULL, TRUE);
 		this->frame += 1.0f;
 		float last = (float)this->animation->frames - 1.0f;
 		if (this->frame > last) {
 			this->frame = 0.0f;
 			this->animation = this->loopAnimation;
-			this->state = 3;
+			this->state = STATE_OPEN;
 		}
-		if (!(owner->playerBubbleFlags & 0x20000000)) {
-			this->state = 5;
+		if (!(owner->playerBubbleFlags & CMissionWindow::BUBBLE_START)) {
+			this->state = STATE_CLOSES;
 		}
 		return;
 	}
-	case 3: {
+	case STATE_OPEN: {
 		SetPauseMenuFlag(ePAUSEMENU_CITYFULL, TRUE);
 		this->frame += 1.0f;
 		float last = (float)this->animation->frames - 1.0f;
 		if (this->frame > last) {
 			this->frame = 0.0f;
 		}
-		if (!(owner->playerBubbleFlags & 0x20000000)) {
+		if (!(owner->playerBubbleFlags & CMissionWindow::BUBBLE_START)) {
 			this->animation = this->openAnimation;
 			this->frame = (float)this->animation->frames - 1.0f;
-			this->state = 5;
+			this->state = STATE_CLOSES;
 		}
 		return;
 	}
-	case 5:
+	case STATE_CLOSES:
 		SetPauseMenuFlag(ePAUSEMENU_CITYFULL, FALSE);
 		this->frame -= 2.0f;
 		if (this->frame <= 0.0f) {
 			this->frame = 0.0f;
 			this->shown = 0;
-			this->state = 1;
+			this->state = STATE_HIDDEN;
 		}
-		if (owner->playerBubbleFlags & 0x20000000) {
+		if (owner->playerBubbleFlags & CMissionWindow::BUBBLE_START) {
 			this->shown = 1;
-			this->state = 2;
+			this->state = STATE_OPENS;
 		}
 		break;
 	}

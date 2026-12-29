@@ -74,7 +74,7 @@ void CTrickName::Exec0Default() {
 // Status: matching
 // Draws the name of the trick, slid in by its width; the Japanese font is smaller.
 void CTrickName::DrawListDefault(unsigned phase) {
-	if (this->m_lpParent != NULL && (((CMissionWindow *)this->m_lpParent)->partFlags & 0x10000000) && this->alpha != 0.0f) {
+	if (this->m_lpParent != NULL && (((CMissionWindow *)this->m_lpParent)->partFlags & eWINDOWPART_TRICKNAME) && this->alpha != 0.0f) {
 		float scale = 1.0f;
 		if (g_Language.Get() == eLANGUAGE_JA) {
 			scale = 0.8f;

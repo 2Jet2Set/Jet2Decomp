@@ -61,6 +61,10 @@ enum ePAUSEITEM {
 
 struct CPauseScreen : CDrawBase {
 	enum {
+		FLAG_CLOSES = 1 << 30 // the scrolling texts go with it
+	};
+
+	enum {
 		MODE_CITY,
 		MODE_CITY_FULL, // with the characters and saving
 		MODE_MISSION

@@ -54,7 +54,7 @@ void CTargetMarker::Exec0Default() {
 		this->SetDeleteChild(this->m_lpChild);
 		break;
 	}
-	if (!(this->flags & 0x80000000)) {
+	if (!(this->flags & FLAG_STAYS)) {
 		if (owner->IsSpriteOn(this->m_ActID) == 1) {
 			if (this->target != NULL) {
 				this->position.x = this->target->x;
@@ -156,14 +156,14 @@ void CTargetMarker::PlaceSprite(float * out) {
 
 // Address: 0x001067A0
 // Status: matching
-// The marker follows position; with bit 31 of flags it stays where position is now.
+// The marker follows position; with FLAG_STAYS it stays where position is now.
 CTargetMarker::CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, D3DVECTOR * position, DWORD flags) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->flags = flags;
 	this->frame = 0.0f;
 	this->speed = 1.0f;
 	this->ownerId = ownerId;
-	if (!(flags & 0x80000000)) {
+	if (!(flags & FLAG_STAYS)) {
 		this->target = position;
 	}
 	this->position.x = position->x;

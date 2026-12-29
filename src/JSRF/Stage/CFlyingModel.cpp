@@ -282,10 +282,10 @@ void CFlyingModel::EndWhenOutOfView() {
 // Type 0 draws (passes 0, 3, 5 and 8) the model at the point of the curve that starts at
 // the attach point 3 of the owner's player on the screen and ends at the place of the
 // table by player and camera count; passes 2 and 7 sort it in front. The owner must show
-// the model (bit 0x400000 of its word at 0x16AC).
+// the model (eWINDOWPART_ITEMFLIGHT).
 void CFlyingModel::DrawOnCurve(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
-	if (owner->partFlags & 0x400000) {
+	if (owner->partFlags & eWINDOWPART_ITEMFLIGHT) {
 		PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(owner->cameraId);
 		float origin[3];
 		float screen[2];
@@ -373,7 +373,7 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 // fading it by alpha; passes 2 and 7 find the matrix and the depth of the model.
 void CFlyingModel::DrawLaunch(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
-	if (owner->partFlags & 0x200000) {
+	if (owner->partFlags & eWINDOWPART_THROWNMODEL) {
 		switch (phase) {
 		case eDRAWPHASE_OPAQUE1:
 		case eDRAWPHASE_SORTED1:

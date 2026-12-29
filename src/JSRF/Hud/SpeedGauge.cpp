@@ -142,7 +142,7 @@ void CSpeedGauge::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED1:
 	case eDRAWPHASE_OPAQUE2:
 	case eDRAWPHASE_SORTED2:
-		if (owner->partFlags & 0x2000000) {
+		if (owner->partFlags & eWINDOWPART_SPEED) {
 			g_pMGameGLInterface->SetAlphaTestEnable(FALSE);
 			BOOL blend = g_alphaBlendEnabled;
 			if (g_alphaBlendEnabled != TRUE) {

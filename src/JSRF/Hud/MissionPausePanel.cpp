@@ -43,7 +43,7 @@ CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFL
             if (g_Language.Get() == eLANGUAGE_JA) {
                 new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
             } else {
-                new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0x80000000);
+                new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, CSpriteChild::FLAG_LIT);
             }
             if (owner->pauseOptions->missionKind == eMISSIONTYPE_FLAGS || owner->pauseOptions->missionKind == eMISSIONTYPE_JETFLAG) {
                 this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0x10);

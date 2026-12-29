@@ -165,13 +165,13 @@ void CMissionWindow::MakePopupPart(UINT kind) {
 	switch (kind) {
 	// the cases stand in the original's order; in another the code moves
 	case 1:
-		if ((this->partFlags & 0x20000000) != 0 && g_lpActMan->GetAction(this->parts[21]) == NULL) {
+		if ((this->partFlags & eWINDOWPART_TRICKCOUNTER) != 0 && g_lpActMan->GetAction(this->parts[21]) == NULL) {
 			this->parts[21] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART21_MIN, eACTID_MISSIONWINDOWPART21_MAX);
 			new CTrickCounter(this, this->parts[21], eACTFLAG_SORTED2, 1, this->m_ActID);
 		}
 		break;
 	case 3:
-		if ((this->partFlags & 0x100000) != 0) {
+		if ((this->partFlags & eWINDOWPART_SOULNUMBER) != 0) {
 			if (g_lpActMan->GetAction(this->parts[23]) != NULL) {
 				CActBase * part = g_lpActMan->GetAction(this->parts[23]);
 				if (part != NULL) {
@@ -184,7 +184,7 @@ void CMissionWindow::MakePopupPart(UINT kind) {
 		}
 		break;
 	case 0:
-		if ((this->partFlags & 0x10000000) != 0) {
+		if ((this->partFlags & eWINDOWPART_TRICKNAME) != 0) {
 			if (g_lpActMan->GetAction(this->parts[20]) != NULL) {
 				CActBase * part = g_lpActMan->GetAction(this->parts[20]);
 				if (part != NULL) {
@@ -197,7 +197,7 @@ void CMissionWindow::MakePopupPart(UINT kind) {
 		}
 		break;
 	case 2:
-		if ((this->partFlags & 0x100) != 0 && g_lpActMan->GetAction(this->parts[22]) == NULL) {
+		if ((this->partFlags & eWINDOWPART_COMBOSCORE) != 0 && g_lpActMan->GetAction(this->parts[22]) == NULL) {
 			this->parts[22] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART22_MIN, eACTID_MISSIONWINDOWPART22_MAX);
 			new CComboScore(this, this->parts[22], eACTFLAG_SORTED2, 2, this->m_ActID);
 		}
@@ -241,7 +241,7 @@ void CMissionWindow::SetCameraViewport(D3DRECT * viewport) {
 // Status: matching
 // 1 when the clear screen is gone and bit 31 of the flags is set.
 int CMissionWindow::IsClearScreenGone() {
-	if (g_lpActMan->GetAction(this->parts[18]) == NULL && (this->windowFlags & 0x80000000) != 0) {
+	if (g_lpActMan->GetAction(this->parts[18]) == NULL && (this->windowFlags & WINDOW_CLEAR_SCREEN_GONE) != 0) {
 		return 1;
 	}
 	return 0;
@@ -252,7 +252,7 @@ int CMissionWindow::IsClearScreenGone() {
 // The entry that the menu of the window was left with, when the menu is gone and one of the
 // bits 0x50000000 is set; otherwise -1.
 int CMissionWindow::MenuClosedEntry() {
-	if (g_lpActMan->GetAction(this->parts[19]) == NULL && (this->windowFlags & 0x50000000) != 0) {
+	if (g_lpActMan->GetAction(this->parts[19]) == NULL && (this->windowFlags & (WINDOW_MENU_GONE | WINDOW_MENU_CLOSED)) != 0) {
 		return this->menuEntry;
 	}
 	return -1;
@@ -279,7 +279,7 @@ void CMissionWindow::CloseClearAndMenu() {
 		if (part != NULL) {
 			((CMissionEndMenu *)part)->CloseFromOwner();
 		}
-		this->windowFlags |= 0x10000000;
+		this->windowFlags |= WINDOW_MENU_CLOSED;
 		this->parts[19] = eACTID_NOTINDEXED;
 	}
 }
@@ -305,7 +305,7 @@ void CMissionWindow::AddSprite(UINT key, D3DVECTOR * point, int kind) {
 	}
 	switch (kind) {
 	case 1:
-		markerFlags = 0xC0000000;
+		markerFlags = CTargetMarker::FLAG_STAYS | CTargetMarker::FLAG_ALWAYS_SHOWN;
 		break;
 	}
 	if (!found && free != -1) {
@@ -516,7 +516,7 @@ void CMissionWindow::SetMarkerPart(int kind, UINT entry, D3DVECTOR * point, int 
 // Address: 0x00108280
 // Status: matching
 // Makes the counter of the kind and deletes the old one: 0 the countdown (count is its mode), 1 the pair of
-// numbers, 2 the caption 0x2C, only if bit 0x10000 of partFlags is set.
+// numbers, 2 the caption of the final lap, only with eWINDOWPART_LAPS.
 void CMissionWindow::MakeCounter(int kind, int count, int total, int unused) {
 	switch (kind) {
 	case 0:
@@ -530,10 +530,10 @@ void CMissionWindow::MakeCounter(int kind, int count, int total, int unused) {
 		new CNumberPair(this, this->parts[12], eACTFLAG_SORTED2, this->m_ActID, count, total);
 		break;
 	case 2:
-		if ((this->partFlags & 0x10000) != 0) {
+		if ((this->partFlags & eWINDOWPART_LAPS) != 0) {
 			SetDeletePart(&this->parts[16]);
 			this->parts[16] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART16_MIN, eACTID_MISSIONWINDOWPART16_MAX);
-			new CCaption(this, this->parts[16], eACTFLAG_SORTED2, 0x2C, NULL, 0x19000000, 0x78);
+			new CCaption(this, this->parts[16], eACTFLAG_SORTED2, eCAPTION_FINALLAP, NULL, eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFWINDOW | eCAPTIONFLAG_ISWINDOWPART, 0x78);
 		}
 		break;
 	}

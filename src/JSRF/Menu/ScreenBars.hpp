@@ -21,6 +21,11 @@ struct BarVertex {
 #include "../../MUSASHI/CQuadBatch.hpp"
 
 struct CScreenBars : CActBase {
+	// closeFlags
+	enum {
+		CLOSE_AT_END = 1 << 31 // of the move
+	};
+
 	UINT                 closeFlags;       // 0x44, constructor argument; bit 31 deletes the action after the bars have moved
 	CQuadBatch *  quads;          // 0x48
 	BarVertex   top[4];         // 0x4C

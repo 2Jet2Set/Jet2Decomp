@@ -41,20 +41,20 @@ void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on
 				}
 				window->SetMarkerPart(0, entry, point, on);
 			} else {
-				SetWindowParts(ActID, 0x80000, on);
+				SetWindowParts(ActID, eWINDOWPART_DISC, on);
 			}
 			if (window != NULL) {
-				window->windowFlags |= 0x20000000;
-				window->SetHudPartMask(8, 0x20000000, TRUE);
+				window->windowFlags |= CMissionWindow::WINDOW_EXIT_SHOWN;
+				window->SetHudPartMask(8, CCaption::DRAW_FADES_OUT, TRUE);
 			}
 		} else {
 			if (window != NULL) {
 				window->SetMarkerPart(0, entry, point, 0);
-				window->windowFlags &= ~0x20000000;
-				window->SetHudPartMask(8, 0x20000000, FALSE);
-				window->SetHudPartMask(8, 0x10000000, TRUE);
+				window->windowFlags &= ~CMissionWindow::WINDOW_EXIT_SHOWN;
+				window->SetHudPartMask(8, CCaption::DRAW_FADES_OUT, FALSE);
+				window->SetHudPartMask(8, CCaption::DRAW_FADES_IN, TRUE);
 			}
-			SetWindowParts(ActID, 0x80000, 0);
+			SetWindowParts(ActID, eWINDOWPART_DISC, 0);
 		}
 	}
 }
@@ -82,8 +82,8 @@ void __cdecl MakeWindowCounter(UINT ActID, int part, int count, int total, int u
 // Address: 0x00106D90
 // Status: matching
 // Passes the figures of the mission (the block that CMission::FillMissionStats fills) to the window:
-// mode 0 (when the window shows bit 0x8000 of its word at 0x16AC) the first two, mode 1 (bit
-// 0x4000) the third and the sum of the fourth and the fifth.
+// mode 0 (when the window shows eWINDOWPART_TAGSDONE) the first two, mode 1
+// (eWINDOWPART_OBJECTSBEATEN) the third and the sum of the fourth and the fifth.
 void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode) {
 	MissionStats block;
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
@@ -93,12 +93,12 @@ void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode) {
 		if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX && window != NULL) {
 			switch (mode) {
 			case 0:
-				if (window->partFlags & 0x8000) {
+				if (window->partFlags & eWINDOWPART_TAGSDONE) {
 					window->MakeCounter(1, block.finishedTags, block.totalTags, 0);
 				}
 				break;
 			case 1:
-				if (window->partFlags & 0x4000) {
+				if (window->partFlags & eWINDOWPART_OBJECTSBEATEN) {
 					window->MakeCounter(1, block.extraDefeated + block.objectsDefeated, block.objectsTotal, 0);
 				}
 				break;
@@ -341,10 +341,10 @@ void __cdecl SetPlayerOverlay0(CmdArg * args, int flag) {
 		CActBase * camera = g_lpActMan->GetAction(((CPlayerInput *)player)->cameraActID);
 		if (camera != NULL && args[1].i == 0) {
 			if (flag != 0) {
-				SetWindowParts(((PlayerCamera *)camera)->windowID, 0x80000, 1);
+				SetWindowParts(((PlayerCamera *)camera)->windowID, eWINDOWPART_DISC, 1);
 				return;
 			}
-			SetWindowParts(((PlayerCamera *)camera)->windowID, 0x80000, 0);
+			SetWindowParts(((PlayerCamera *)camera)->windowID, eWINDOWPART_DISC, 0);
 		}
 	}
 }
@@ -399,7 +399,7 @@ void __cdecl SetScreenElement(CmdArg * args, int flag) {
 		SetOverlayObjects(0x80000, 0, flag);
 		return;
 	case 10:
-		SetOverlayObjects(2, 0, flag);
+		SetOverlayObjects(eOVERLAYOBJECT_BALLMARKER, 0, flag);
 		return;
 	}
 }

@@ -251,7 +251,7 @@ void CMissionEndMenu::CloseMenu() {
 			owner->menuEntry = this->cursor;
 			if (!(this->menuFlags & MENU_CLOSED_BY_WINDOW)) {
 				owner->ForgetPart(0x13);
-				owner->windowFlags |= 0x40000000;
+				owner->windowFlags |= CMissionWindow::WINDOW_MENU_GONE;
 			}
 		}
 		this->menuFlags |= MENU_CLOSED;

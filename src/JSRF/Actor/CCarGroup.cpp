@@ -180,7 +180,7 @@ CCarGroup::CCarGroup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarGroup
 		if (this->tracks[0] == NULL) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
-			this->flags |= 0x80000000;
+			this->flags |= FLAG_NO_TRACK;
 		} else {
 			this->MakeTrackCurves();
 			if (makeCars == 1) {

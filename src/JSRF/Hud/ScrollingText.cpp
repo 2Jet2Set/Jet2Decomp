@@ -33,7 +33,7 @@ void CScrollingText::Exec0CoveredPause() {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		}
-	} else if (menu->flags & 0x40000000) {
+	} else if (menu->flags & CPauseScreen::FLAG_CLOSES) {
 		if (this != NULL) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
@@ -64,7 +64,7 @@ void CScrollingText::Exec0Default() {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		}
-	} else if (menu->flags & 0x40000000) {
+	} else if (menu->flags & CPauseScreen::FLAG_CLOSES) {
 		if (this != NULL) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);

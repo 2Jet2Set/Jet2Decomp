@@ -48,7 +48,7 @@ void CTagStaminaGauge::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED1:
 	case eDRAWPHASE_OPAQUE2:
 	case eDRAWPHASE_SORTED2:
-		if (owner->partFlags & 0x200) {
+		if (owner->partFlags & eWINDOWPART_TAGSTAMINA) {
 			this->player = camera->GetViewportIndex();
 			CPlayer * parent = (CPlayer *)camera->m_lpParent;
 			if (parent != NULL && parent->onExcludedTag != 0) {

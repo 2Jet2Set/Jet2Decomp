@@ -11,6 +11,10 @@ its Exec0Default.
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct CSpriteChild : CActBase {
+	enum {
+		FLAG_LIT = 1 << 31 // from the front
+	};
+
 	int              flags;
 	DWORD            unused_0x48;
 	D3DVECTOR        position;     // g_spriteOrigins[1][0]

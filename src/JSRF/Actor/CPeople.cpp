@@ -36,7 +36,7 @@ CPeople::CPeople(PeoplePathRecord * record) {
 	this->lastVariant = 0;
 	this->cameraDistance = 0.0f;
 	this->next = NULL;
-	this->flags = 2;
+	this->flags = FLAG_HIDDEN;
 	memset(&this->query, 0, sizeof(this->query));
 	this->query.mask = 0xC37;
 }
@@ -55,7 +55,7 @@ CPeople::~CPeople() {
 void CPeople::Draw() {
 	TranslateCoord(&this->position.x);
 	this->visibility = this->GetVisibility(g_peopleShared->models[this->kind]);
-	if (this->visibility != VISIBILITY_HIDDEN && !(this->flags & 2)) {
+	if (this->visibility != VISIBILITY_HIDDEN && !(this->flags & FLAG_HIDDEN)) {
 		if (this->visibility == VISIBILITY_FADES) {
 			CModel * object = g_peopleShared->models[this->kind];
 			RotateY(this->heading + 0x8000);
@@ -110,7 +110,7 @@ void CPeople::StartFleeing() {
 // State 6: flies on along its heading and lands when the animation ends, or already at frame 23 (variant 3)
 // or 17 (the kinds 0x28 to 0x2F).
 void CPeople::Flee() {
-	if (!(this->flags & 1)) {
+	if (!(this->flags & FLAG_SEEN)) {
 		this->state = STATE_PLACE;
 		return;
 	}
@@ -164,7 +164,7 @@ void CPeople::Flee() {
 // Status: matching
 // State 7: plays the animation to its last frame and goes on to state 8 with another.
 void CPeople::PlayLanding() {
-	if (!(this->flags & 1)) {
+	if (!(this->flags & FLAG_SEEN)) {
 		this->state = STATE_PLACE;
 		return;
 	}
@@ -180,7 +180,7 @@ void CPeople::PlayLanding() {
 // Status: matching
 // State 8: plays the animation in a loop.
 void CPeople::StayLanded() {
-	if (!(this->flags & 1)) {
+	if (!(this->flags & FLAG_SEEN)) {
 		this->state = STATE_PLACE;
 		return;
 	}
@@ -194,7 +194,7 @@ void CPeople::StayLanded() {
 void CPeople::MoveOnGround() {
 	D3DVECTOR from;
 	D3DVECTOR to;
-	if ((this->speed == 0.0f && this->vy == 0.0f) || !(this->flags & 1)) {
+	if ((this->speed == 0.0f && this->vy == 0.0f) || !(this->flags & FLAG_SEEN)) {
 		return;
 	}
 	if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
@@ -350,7 +350,7 @@ void CPeople::Update() {
 		this->heading = this->angles.y;
 	}
 	(this->*g_peopleStates[this->state])();
-	this->flags &= ~0x10;
+	this->flags &= ~FLAG_LOOKED_AT;
 }
 
 // Address: 0x000C2500
@@ -395,7 +395,7 @@ void CPeople::Place() {
 	this->angles = this->record->angles;
 	this->speed = g_peopleSpeeds[this->record->variant].speed;
 	this->vy = 0.0f;
-	this->flags = 2;
+	this->flags = FLAG_HIDDEN;
 	this->state = STATE_WAIT_UNSEEN;
 	this->pathIndex = 1;
 	this->pathStep = 1;
@@ -407,8 +407,8 @@ void CPeople::Place() {
 // Address: 0x000C2700
 // Status: matching
 void CPeople::WaitUnseen() {
-	if (!(this->flags & 1)) {
-		this->flags &= ~2;
+	if (!(this->flags & FLAG_SEEN)) {
+		this->flags &= ~FLAG_HIDDEN;
 		if (this->record->count == 1) {
 			this->state = STATE_STAND;
 			this->speed = 0.0f;
@@ -423,7 +423,7 @@ void CPeople::WaitUnseen() {
 // Makes the box that the object sweeps between its positions and queries the
 // collisions of it; without a speed the results are cleared.
 void CPeople::QueryCollisions() {
-	if ((this->speed == 0.0f && this->vy == 0.0f) || !(this->flags & 1)) {
+	if ((this->speed == 0.0f && this->vy == 0.0f) || !(this->flags & FLAG_SEEN)) {
 		this->query.results.objectResultCnt = 0;
 		this->query.results.stageResultCnt = 0;
 		return;
@@ -494,7 +494,7 @@ void CPeople::AlignToObjectHit(SegmentObjectHit * hit) {
 
 // Address: 0x000C29C0
 // Status: matching
-// How visible the object is: 0 not at all, 1 near (up to 15), 2 up to 300, 3 beyond. Flag 1 says it is seen.
+// How visible the object is: 0 not at all, 1 near (up to 15), 2 up to 300, 3 beyond. FLAG_SEEN says it is seen.
 int CPeople::GetVisibility(CModel * object) {
 	int result;
 	D3DVECTOR4 sphere = object->wholeMesh->sphere;
@@ -502,12 +502,12 @@ int CPeople::GetVisibility(CModel * object) {
 	TransformVertex(&sphere.x, &sphere.x);
 	float depth = FAbs(sphere.z);
 	this->cameraDistance = depth;
-	if (!(this->flags & 0x10)) {
-		this->flags = (this->flags & ~1) | 0x10;
+	if (!(this->flags & FLAG_LOOKED_AT)) {
+		this->flags = (this->flags & ~FLAG_SEEN) | FLAG_LOOKED_AT;
 	}
 	if (depth < 400.0f) {
 		if (g_pMGameGLInterface->SphereVisibility(&sphere)) {
-			this->flags |= 1;
+			this->flags |= FLAG_SEEN;
 			if (this->cameraDistance <= 15.0f) {
 				result = VISIBILITY_TOO_NEAR;
 			} else {

@@ -17,8 +17,18 @@ extern float g_clockHundredthPositions[14][2];
 extern float g_clockSeparatorPositions[14][2];
 
 struct CMissionClock : CActBase {
-	DWORD           flags;          // 0x44, bit 31: the clock stands in the window of the owner's player
-	DWORD           hidden;         // 0x48, bit 31 hides the clock (SetClockHidden)
+	// hidden
+	enum {
+		HIDDEN = 1 << 31
+	};
+
+	// flags
+	enum {
+		IN_WINDOW = 1 << 31 // the clock stands in the window of the owner's player
+	};
+
+	DWORD           flags;          // 0x44
+	DWORD           hidden;         // 0x48, SetClockHidden
 	CQuadBatch *   quad;           // 0x4C, draws the glyphs
 	int             digits[3][4];   // 0x50, minutes, seconds, hundredths: WriteDigits with 2 digits
 	float           total;          // 0x80, in frames

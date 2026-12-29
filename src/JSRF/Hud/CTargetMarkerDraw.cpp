@@ -9,7 +9,7 @@ CTargetMarker: the drawing.
 // Address: 0x001068E0
 // Status: matching
 // Draws the sprite, tinted, at the projected point when it is in front of the camera and the owner shows it
-// (or bit 30 of flags is set). A marker that follows a point ends when the owner lets it go.
+// (or with FLAG_ALWAYS_SHOWN). A marker that follows a point ends when the owner lets it go.
 void CTargetMarker::DrawListDefault(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(owner->cameraId);
@@ -19,11 +19,11 @@ void CTargetMarker::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_SORTED1:
 		case eDRAWPHASE_OPAQUE2:
 		case eDRAWPHASE_SORTED2:
-			if (!(this->flags & 0x80000000) && owner->IsSpriteOn(this->m_ActID) == 0) {
+			if (!(this->flags & FLAG_STAYS) && owner->IsSpriteOn(this->m_ActID) == 0) {
 				this->state = 6;
 				return;
 			}
-			if ((owner->partFlags & 0x40000) || (this->flags & 0x40000000)) {
+			if ((owner->partFlags & eWINDOWPART_TARGETMARKERS) || (this->flags & FLAG_ALWAYS_SHOWN)) {
 				if (this->sprite != NULL) {
 					BOOL front = FALSE;
 					float position[3];

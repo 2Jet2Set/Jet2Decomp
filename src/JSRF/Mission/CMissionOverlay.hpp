@@ -27,14 +27,34 @@ struct OverlayMapObject {
 	D3DVECTOR position;
 };
 
+// The objects of the overlay (CMissionOverlay::SetObjects and flags; MissionBin::missionFlags[1])
+enum eOVERLAYOBJECT {
+	eOVERLAYOBJECT_WINDOWS        = 1 <<  0,   // ClearWindows, only when deleting
+	eOVERLAYOBJECT_BALLMARKER     = 1 <<  1,
+	eOVERLAYOBJECT_CANCEL         = 1 << 18,   // the players may take their choice back
+	eOVERLAYOBJECT_RACEMARKERS    = 0x880000,  // one of the three rows of markers, two bits or four for each
+	eOVERLAYOBJECT_LAPMARKERS     = 0x1100000,
+	eOVERLAYOBJECT_BADGES         = 0x6600000,
+	eOVERLAYOBJECT_PAUSEUNCOVERED = 1 << 27,   // the pause menus: SetPauseMenuFlag
+	eOVERLAYOBJECT_PAUSEMISSION   = 1 << 28,
+	eOVERLAYOBJECT_PAUSECITY      = 1 << 29,
+	eOVERLAYOBJECT_BLUECLOCK      = 1 << 30,
+	eOVERLAYOBJECT_CLOCK          = 1 << 31    // red in the last 30 seconds
+};
+
 // The action eACTID_MISSIONOVERLAY
 struct CMissionOverlay : CDrawBase {
+	// choiceFlags
+	enum {
+		CHOICE_OPEN = 1 << 31 // the players still choose
+	};
+
 	int            padsReset;        // 1 after the pads were reset
 	int            allConfirmed;        // set when every player confirmed, cleared when a pad is pressed
 	UINT           count;           // 0xA0, entries of slots in use
 	PadSlot   slots[8];        // 0xA4
 	eACTID         children[5];     // 0x124, two clocks, the clear screen, the ball marker, the row of markers
-	UINT           flags;           // 0x138, the kinds that are on (SetObjectFlags)
+	UINT           flags;           // 0x138, eOVERLAYOBJECT, those that are on
 	DWORD          unused_0x13C;
 	DWORD          unused_0x140;
 	UINT           choiceFlags;       // bit 31 set by SetChoicesOpen while the screen with the five choices is open

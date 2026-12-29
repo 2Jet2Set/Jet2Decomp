@@ -127,7 +127,7 @@ void CCanCounter::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED1:
 	case eDRAWPHASE_OPAQUE2:
 	case eDRAWPHASE_SORTED2:
-		if (owner->partFlags & 0x4000000) {
+		if (owner->partFlags & eWINDOWPART_CANS) {
 			BOOL blend = g_alphaBlendEnabled;
 			if (g_alphaBlendEnabled != TRUE) {
 				g_alphaBlendEnabled = TRUE;

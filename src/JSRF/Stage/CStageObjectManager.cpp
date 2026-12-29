@@ -112,7 +112,7 @@ void CStageObjectManager::ForgetAction(eACTID ActID) {
 // Deletes the cars of the CCarGroup with this action ID, unless it has no track.
 void CStageObjectManager::DeleteCarGroupCars(eACTID ActID) {
 	CCarGroup * owner = (CCarGroup *)g_lpActMan->GetAction(ActID);
-	if (owner != NULL && !(owner->flags & 0x80000000)) {
+	if (owner != NULL && !(owner->flags & CCarGroup::FLAG_NO_TRACK)) {
 		owner->DeleteAllCars();
 	}
 }
@@ -123,7 +123,7 @@ void CStageObjectManager::DeleteCarGroupCars(eACTID ActID) {
 int CStageObjectManager::AddCarToGroup(eACTID ActID, UINT flags, UINT id, float startDistance, float speed) {
 	int result = 0;
 	CCarGroup * owner = (CCarGroup *)g_lpActMan->GetAction(ActID);
-	if (owner != NULL && !(owner->flags & 0x80000000)) {
+	if (owner != NULL && !(owner->flags & CCarGroup::FLAG_NO_TRACK)) {
 		result = owner->AddCar(flags, id, startDistance, speed);
 	}
 	return result;

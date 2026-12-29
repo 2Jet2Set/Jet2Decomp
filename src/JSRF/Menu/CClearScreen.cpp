@@ -606,10 +606,10 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		new CTotalCounter(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 2, this->totalScore, 1, &this->childReady);
 	}
 	this->clockId = g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-	if (!(this->options & 0x1000)) {
+	if (!(this->options & eCLEAROPTION_LARGECLOCK)) {
 		DWORD flag = 0;
-		if (this->options & 0x800) {
-			flag = 0x80000000;
+		if (this->options & eCLEAROPTION_CLOCKINWINDOW) {
+			flag = CMissionClock::IN_WINDOW;
 		}
 		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->finishTime, 4, this->finishTime / 100, this->ownerId, flag);
 	} else {
@@ -634,7 +634,7 @@ CClearScreen::~CClearScreen() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (owner != NULL && !(this->statusFlags & eCLEARSTATUS_CLOSEDBYOWNER)) {
 		owner->ForgetPart(0x12);
-		owner->windowFlags |= 0x80000000;
+		owner->windowFlags |= CMissionWindow::WINDOW_CLEAR_SCREEN_GONE;
 	}
 	CActBase * act = g_lpActMan->GetAction(eACTID_SCREENBARS);
 	if (act != NULL) {

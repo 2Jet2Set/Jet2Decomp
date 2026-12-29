@@ -32,7 +32,50 @@ struct QueuedModel {
 	DWORD    unused_0x50;
 };
 
+// The parts of a mission window (CMissionWindow::SetParts, partFlags and MissionBin::missionFlags[0])
+enum eWINDOWPART {
+	eWINDOWPART_EXITMARKER    = 1 <<  7,
+	eWINDOWPART_COMBOSCORE    = 1 <<  8,
+	eWINDOWPART_TAGSTAMINA    = 1 <<  9,
+	eWINDOWPART_FLAGMARKER    = 1 << 11,
+	eWINDOWPART_STARTBUTTON   = 1 << 12,
+	eWINDOWPART_TALK          = 1 << 13, // the talking face over the player
+	eWINDOWPART_OBJECTSBEATEN = 1 << 14, // the numbers of what is beaten and of all
+	eWINDOWPART_TAGSDONE      = 1 << 15,
+	eWINDOWPART_LAPS          = 1 << 16,
+	eWINDOWPART_WRONGWAY      = 1 << 17,
+	eWINDOWPART_TARGETMARKERS = 1 << 18,
+	eWINDOWPART_DISC          = 1 << 19, // the sign of an exit that has no name
+	eWINDOWPART_SOULNUMBER    = 1 << 20,
+	eWINDOWPART_THROWNMODEL   = 1 << 21, // CFlyingModel, away from the player
+	eWINDOWPART_ITEMFLIGHT    = 1 << 22, // CFlyingModel, from the player to its place on the screen
+	eWINDOWPART_RACEPLACE     = 1 << 23,
+	eWINDOWPART_TAGSIZE       = 1 << 24, // of the graffiti ahead
+	eWINDOWPART_SPEED         = 1 << 25,
+	eWINDOWPART_CANS          = 1 << 26,
+	eWINDOWPART_ITEM          = 1 << 27,
+	eWINDOWPART_TRICKNAME     = 1 << 28,
+	eWINDOWPART_TRICKCOUNTER  = 1 << 29,
+	eWINDOWPART_SCORE         = 1 << 30,
+	eWINDOWPART_STAMINA       = 1 << 31
+};
+
 struct CMissionWindow : CActBase {
+	// windowFlags
+	enum {
+		WINDOW_MENU_CLOSED       = 1 << 28, // by the window
+		WINDOW_EXIT_SHOWN        = 1 << 29, // the sign of an exit
+		WINDOW_MENU_GONE         = 1 << 30,
+		WINDOW_CLEAR_SCREEN_GONE = 1 << 31
+	};
+
+	// playerBubbleFlags: which CPlayerBubble is on
+	enum {
+		BUBBLE_START   = 1 << 29,
+		BUBBLE_TALK    = 1 << 30,
+		BUBBLE_TAGSIZE = 1 << 31
+	};
+
 	// The actions of the parts it has made, eACTID_NOTINDEXED when absent:
 	//  0 CSpeedGauge    1 CStaminaGauge   2 CTagStaminaGauge  3 CItemPicture     4 CCanCounter     5 CPlayerBubble 0
 	//  6 CScoreCounter  7 CCaption 8      8 CCaption 9        9 CDirectionArrow  10 CRacePlace     11 CLapCounter
@@ -43,8 +86,8 @@ struct CMissionWindow : CActBase {
 	QueuedModel  models[0x40];  // 0x1A4
 	UINT   modelCount;      // 0x16A4
 	int    exitName;         // the exit name whose marker is shown, -1 none
-	DWORD  partFlags;      // the parts that are on (the bits of SetParts)
-	DWORD  playerBubbleFlags;      // 0x80000000, 0x40000000, 0x20000000: the three CPlayerBubble are on
+	DWORD  partFlags;      // eWINDOWPART, the parts that are on
+	DWORD  playerBubbleFlags;      // BUBBLE_...
 	DWORD  unused_0x16B4;
 	eACTID cameraId;      // id of the camera object (PlayerCamera) of the player
 	DWORD  controller;      // the controller of the player

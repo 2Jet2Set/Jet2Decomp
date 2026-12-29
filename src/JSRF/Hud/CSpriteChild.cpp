@@ -142,7 +142,7 @@ CSpriteChild::CSpriteChild(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 		}
 		break;
 	}
-	if (this->flags & 0x80000000) {
+	if (this->flags & FLAG_LIT) {
 		SET_MODEL_FLAG(this->sprite, eMODELFLAG_LIT, TRUE);
 	}
 }
@@ -178,7 +178,7 @@ void CSpriteChild::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_OPAQUE1: case eDRAWPHASE_SORTED1: case eDRAWPHASE_OPAQUE2: case eDRAWPHASE_SORTED2:
 		g_pMGameGLInterface->SetDepthBias(this->depth - 25.0f);
 		PushIdentityMatrix();
-		if (this->flags & 0x80000000) {
+		if (this->flags & FLAG_LIT) {
 			LightSettings light = *g_lightStack.currentPart;
 			light.lightDirection1.x = 0.0f;
 			light.lightDirection1.y = 0.0f;
@@ -204,7 +204,7 @@ void CSpriteChild::DrawListDefault(unsigned phase) {
 				this->sprite->entryList->ResetTextureTransform(0);
 			}
 		}
-		if (this->flags & 0x80000000) {
+		if (this->flags & FLAG_LIT) {
 			g_lightStack.PopPart();
 		}
 		PopMatrix();

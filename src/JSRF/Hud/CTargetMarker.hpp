@@ -11,6 +11,11 @@ from ten times its size to its own and plays its animation in a loop.
 // The owner of the windows 0x115E-0x1162 is the class CMissionWindow (vtable 0x001D2020, CMissionWindow.hpp)
 
 struct CTargetMarker : CActBase {
+	enum {
+		FLAG_ALWAYS_SHOWN = 1 << 30,
+		FLAG_STAYS        = 1 << 31  // where the point is now
+	};
+
 	DWORD             flags;         // 0x44, constructor argument 6: bit 31 clear follows the position at target, bit 30 shows the sprite
 	int               state;         // 0x48, 0 starts, 2 shrinks to its size, 3 plays, 5 grows and fades (nothing sets it), 6 deletes
 	int               player;        // 0x4C, the owner's viewport (CMissionWindow::GetViewportIndex)

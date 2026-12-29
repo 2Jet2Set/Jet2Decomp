@@ -594,21 +594,21 @@ void CPlayer::Exec1Default() {
 				this->talkPrompt = 0;
 				cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 				if (cam != NULL) {
-					SetWindowParts(cam->windowID, 0x2000, FALSE);
+					SetWindowParts(cam->windowID, eWINDOWPART_TALK, FALSE);
 				}
 			}
 		} else {
 			this->talkPrompt = 0;
 			cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 			if (cam != NULL) {
-				SetWindowParts(cam->windowID, 0x2000, FALSE);
+				SetWindowParts(cam->windowID, eWINDOWPART_TALK, FALSE);
 			}
 		}
 	} else if (this->IsInPlay() && this->talkTrigger.canTalk != 0) {
 		this->talkPrompt = 1;
 		cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			SetWindowParts(cam->windowID, 0x2000, TRUE);
+			SetWindowParts(cam->windowID, eWINDOWPART_TALK, TRUE);
 		}
 	}
 
@@ -673,13 +673,13 @@ void CPlayer::Exec1Default() {
 		if (this->wrongWayShown == 0) {
 			this->wrongWayShown = 1;
 			if (cam != NULL) {
-				SetWindowParts(cam->windowID, 0x20000, TRUE);
+				SetWindowParts(cam->windowID, eWINDOWPART_WRONGWAY, TRUE);
 			}
 		}
 	} else if (this->wrongWayShown != 0) {
 		this->wrongWayShown = 0;
 		if (cam != NULL) {
-			SetWindowParts(cam->windowID, 0x20000, FALSE);
+			SetWindowParts(cam->windowID, eWINDOWPART_WRONGWAY, FALSE);
 		}
 	}
 
@@ -704,7 +704,7 @@ void CPlayer::Exec1Default() {
 			SetPauseMenuFlag(ePAUSEMENU_CITYFULL, TRUE);
 			cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 			if (cam != NULL) {
-				SetWindowParts(cam->windowID, 0x1000, TRUE);
+				SetWindowParts(cam->windowID, eWINDOWPART_STARTBUTTON, TRUE);
 			}
 			CSysTagManagerChild * tag = g_lpTagManager.FindTag(this->tagQuery.tagID);
 			if (tag != NULL) {
@@ -716,7 +716,7 @@ void CPlayer::Exec1Default() {
 		SetPauseMenuFlag(ePAUSEMENU_CITYFULL, FALSE);
 		cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			SetWindowParts(cam->windowID, 0x1000, FALSE);
+			SetWindowParts(cam->windowID, eWINDOWPART_STARTBUTTON, FALSE);
 		}
 		g_lpActMan->SetGlobal(eGLOBAL_TAGSPAWNPOSINDEX, (DWORD)-1);
 	}
@@ -2633,7 +2633,7 @@ void CPlayer::ClearOverlayState() {
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (this->tagOverlayShown != 0) {
 		if (cam != NULL) {
-			SetWindowParts(cam->windowID, 0x1000000, FALSE);
+			SetWindowParts(cam->windowID, eWINDOWPART_TAGSIZE, FALSE);
 		}
 		this->tagOverlayShown = 0;
 	}

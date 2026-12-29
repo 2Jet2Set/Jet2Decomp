@@ -61,7 +61,7 @@ CMissionClock::~CMissionClock() {
 // Status: matching
 // Sets the time by the method of the kind, keeps it between 0 and an hour and makes the digits.
 void CMissionClock::Exec0Default() {
-	if (this->playerKnown == 0 && (this->flags & 0x80000000)) {
+	if (this->playerKnown == 0 && (this->flags & IN_WINDOW)) {
 		CActBase * owner = g_lpActMan->GetAction(this->ownerId);
 		if (owner != NULL) {
 			this->player = ((CMissionWindow *)owner)->GetViewportIndex();
@@ -85,11 +85,11 @@ void CMissionClock::Exec0Default() {
 
 // Address: 0x0010EC10
 // Status: matching
-// Draws the clock in the window of the owner's player if bit 31 of flags is set, else in the full screen. The
+// Draws the clock in the window of the owner's player with IN_WINDOW, else in the full screen. The
 // types 1 and 4 have the small digits (16 by 19), the others the large ones (25 by 27).
 void CMissionClock::DrawListDefault(unsigned phase) {
 	float origin[2] = { 0.0f, 0.0f };
-	if (!(this->hidden & 0x80000000)) {
+	if (!(this->hidden & HIDDEN)) {
 		switch (phase) {
 		case eDRAWPHASE_OPAQUE1:
 		case eDRAWPHASE_SORTED1:
@@ -107,7 +107,7 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				int i;
 				int * digit;
 				MenuVertex * vertex;
-				if (this->flags & 0x80000000) {
+				if (this->flags & IN_WINDOW) {
 					origin[0] = g_clockOrigins[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
 					origin[1] = g_clockOrigins[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
 				}
@@ -294,9 +294,9 @@ void CMissionClock::SetTimeFromCounter() {
 void __cdecl SetClockHidden(CMissionClock * clock, BOOL hidden) {
 	if (clock != NULL) {
 		if (hidden) {
-			clock->hidden |= 0x80000000;
+			clock->hidden |= CMissionClock::HIDDEN;
 		} else {
-			clock->hidden &= 0x7FFFFFFF;
+			clock->hidden &= ~CMissionClock::HIDDEN;
 		}
 	}
 }

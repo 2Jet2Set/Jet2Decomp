@@ -490,7 +490,7 @@ void CPauseScreen::Exec0CoveredPause() {
 	case STATE_CLOSES:
 		if (IsFadeOver()) {
 			SetFadeEndColour(0, 1/12.f);
-			this->flags |= 0x40000000;
+			this->flags |= FLAG_CLOSES;
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		}

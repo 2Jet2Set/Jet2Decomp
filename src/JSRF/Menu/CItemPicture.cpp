@@ -159,7 +159,7 @@ CItemPicture::~CItemPicture() {
 
 // Address: 0x00109B70
 // Status: matching
-// Draws, while the window shows its item (partFlags bit 27), the background and the picture in turn, each
+// Draws, while the window shows its item (eWINDOWPART_ITEM), the background and the picture in turn, each
 // with its alpha and scaled around its own origin; in states 3 and 4 a bigger, fainter copy of the picture
 // pulses.
 void CItemPicture::DrawListDefault(unsigned phase) {
@@ -169,7 +169,7 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED1:
 	case eDRAWPHASE_OPAQUE2:
 	case eDRAWPHASE_SORTED2:
-		if (owner->partFlags & 0x8000000) {
+		if (owner->partFlags & eWINDOWPART_ITEM) {
 			BOOL blend = g_alphaBlendEnabled;
 			if (g_alphaBlendEnabled != TRUE) {
 				g_alphaBlendEnabled = TRUE;

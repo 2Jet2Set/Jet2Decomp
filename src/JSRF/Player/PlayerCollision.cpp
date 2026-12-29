@@ -2614,7 +2614,7 @@ void CPlayer::Spray() {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 			if (!this->tagOverlayShown) {
 				if (camera != NULL) {
-					SetWindowParts(camera->windowID, 0x1000000, TRUE);
+					SetWindowParts(camera->windowID, eWINDOWPART_TAGSIZE, TRUE);
 				}
 				this->tagOverlayShown = 1;
 			}
@@ -2685,7 +2685,7 @@ void CPlayer::Spray() {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 			if (this->tagOverlayShown) {
 				if (camera != NULL) {
-					SetWindowParts(camera->windowID, 0x1000000, FALSE);
+					SetWindowParts(camera->windowID, eWINDOWPART_TAGSIZE, FALSE);
 				}
 				this->tagOverlayShown = 0;
 			}
@@ -2855,7 +2855,7 @@ void CPlayer::Spray() {
 		PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (this->tagOverlayShown) {
 			if (camera != NULL) {
-				SetWindowParts(camera->windowID, 0x1000000, FALSE);
+				SetWindowParts(camera->windowID, eWINDOWPART_TAGSIZE, FALSE);
 			}
 			this->tagOverlayShown = 0;
 		}

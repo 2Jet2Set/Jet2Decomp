@@ -213,7 +213,7 @@ void CLapCounter::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_SORTED1:
 		case eDRAWPHASE_OPAQUE2:
 		case eDRAWPHASE_SORTED2:
-			if (((CMissionWindow *)owner)->partFlags & 0x10000) {
+			if (((CMissionWindow *)owner)->partFlags & eWINDOWPART_LAPS) {
 				BOOL blend = g_alphaBlendEnabled;
 				if (g_alphaBlendEnabled != TRUE) {
 					g_alphaBlendEnabled = TRUE;
