@@ -9,7 +9,7 @@ and nothing between the two calls across the edge. The object goes on past
 0x973AF: the scalar deleting destructors (0x97370-0x973B0 and on), the
 Exec1Default of CSkateRibbon (0x973D0, which calls the constructor 0x967E0
 below it) and CWallrideRibbon (0x97870) follow the other methods, up to at least
-the scalar deleting destructor 0x97C90 of CPickupEffect, whose methods
+the scalar deleting destructor 0x97C90 of CAttachedEffect, whose methods
 0x97190-0x9736A are written here too (its class is declared in
 PlayerEffects.hpp; PlayerMovement.hpp includes it). Its
 float constants sit just before the vtable 0x1CD2E0 (0x1CD2D0-0x1CD2DC).
@@ -349,7 +349,7 @@ CWindEffect::~CWindEffect() {
 
 #define WIND_STATE(state, whenSet, whenClear) \
 	case state: \
-		if (player->mirrored != 0) { \
+		if (player->facingBackwards != 0) { \
 			id = whenSet; \
 			this->variant = 1; \
 		} else { \
@@ -358,11 +358,10 @@ CWindEffect::~CWindEffect() {
 		} \
 		break;
 
-// Chooses the wind effect from the player's state (the parent CPlayer:
-// +0xE6C selects among 12 states, each with one effect while +0xE70 is set
-// and another when not) and keeps it in step with the player: started, moved
+// Chooses the wind that whirls round the player as it turns round on a rail
+// (12 animations, one effect while it faces backwards and another when not) and keeps it in step with the player: started, moved
 // and aimed along the player's up vector (turned by the angles at 0xCC8, 0xCCC
-// and 0xCD0), stopped when the state has none; it also stops whenever the
+// and 0xCD0), stopped when the animation has none; it also stops whenever the
 // player's movementState is not 3.
 // The original's three "kind = id" stores, one ending each branch of the
 // update, are VC7's tail duplication of the one store written after the
@@ -456,14 +455,14 @@ CSkateRibbon::CSkateRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 // A copy of CFadingRibbon::Exec1Default (0x00096980) that the linker folded
 // away (it has no address of its own): the vtable points at the surviving body.
 void CFadingWallrideRibbon::Exec1Default() {
-	int age = this->age;
-	if (age < 0x3C) {
-		this->fade = age * 256 / 0x3C;
+	int framesLeft = this->framesLeft;
+	if (framesLeft < 0x3C) {
+		this->fade = framesLeft * 256 / 0x3C;
 	} else {
 		this->fade = 0x100;
 	}
-	this->age = age - 1;
-	if (this->age < 0) {
+	this->framesLeft = framesLeft - 1;
+	if (this->framesLeft < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}
@@ -493,8 +492,8 @@ void CSkateRibbon::Exec1Default() {
 		}
 	}
 	for (UINT i = 0; i < 2; i++) {
-		UINT kind = (UINT)player->animationFrame;
-		if (player->movementState == 1 && player->currentAnimation == 7 && player->boostTimer > 0 && kind < 0x1C && g_ribbonFrameFlags[i][kind] != 0 && this->counts[i] < 0x78) {
+		UINT frame = (UINT)player->animationFrame;
+		if (player->movementState == 1 && player->currentAnimation == 7 && player->boostTimer > 0 && frame < 0x1C && g_ribbonFrameFlags[i][frame] != 0 && this->counts[i] < 0x78) {
 			CollisionPlane * plane = &player->groundPlane;
 			for (UINT k = this->counts[i]; k > 0; k--) {
 				this->segments[i][k].a = this->segments[i][k - 1].a;
@@ -665,7 +664,7 @@ CFadingRibbon::CFadingRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->alphas[i][0] = source->alphas[side][i][0];
 		this->alphas[i][1] = source->alphas[side][i][1];
 	}
-	this->age = 0x168;
+	this->framesLeft = 0x168;
 	g_pMGameGLInterface->CreateBuffers(0x142, 0xF0, 0, 0, (CVertexBuffer **)&this->buffer);
 }
 
@@ -687,14 +686,14 @@ CFadingRibbon::~CFadingRibbon() {
 // Status: matching
 // Symbol: ?Exec1Default@CFadingRibbon@@UAEXXZ
 inline void CFadingRibbon::Exec1Default() {
-	int age = this->age;
-	if (age < 0x3C) {
-		this->fade = age * 256 / 0x3C;
+	int framesLeft = this->framesLeft;
+	if (framesLeft < 0x3C) {
+		this->fade = framesLeft * 256 / 0x3C;
 	} else {
 		this->fade = 0x100;
 	}
-	this->age = age - 1;
-	if (this->age < 0) {
+	this->framesLeft = framesLeft - 1;
+	if (this->framesLeft < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}
@@ -899,7 +898,7 @@ CFadingWallrideRibbon::CFadingWallrideRibbon(CActBase * lpParent, eACTID ActID, 
 		this->alphas[i][0] = source->alphas[side][i][0];
 		this->alphas[i][1] = source->alphas[side][i][1];
 	}
-	this->age = 0x168;
+	this->framesLeft = 0x168;
 	g_pMGameGLInterface->CreateBuffers(0x142, 0xF0, 0, 0, (CVertexBuffer **)&this->buffer);
 }
 
@@ -1078,7 +1077,7 @@ inline void CFadingWallrideRibbon::DrawListEvent(unsigned phase) {
 
 // Address: 0x00097190
 // Status: matching
-CPickupEffect::CPickupEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int type, int point) : CActBase(lpParent, ActID, Flags) {
+CAttachedEffect::CAttachedEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int type, int point) : CActBase(lpParent, ActID, Flags) {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	this->type = type;
@@ -1092,13 +1091,13 @@ CPickupEffect::CPickupEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, 
 	}
 }
 
-// CPickupEffect::`scalar_deleting_destructor', generated with the vtable.
+// CAttachedEffect::`scalar_deleting_destructor', generated with the vtable.
 // Address: 0x00097C90
 // Status: matching
 
 // Address: 0x00097250
 // Status: matching
-CPickupEffect::~CPickupEffect() {
+CAttachedEffect::~CAttachedEffect() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL && this->handle >= 0) {
 		effects->StopEmission(this->handle);
@@ -1107,7 +1106,7 @@ CPickupEffect::~CPickupEffect() {
 
 // Address: 0x000972C0
 // Status: matching
-void CPickupEffect::Exec0Default() {
+void CAttachedEffect::Exec0Default() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	if (player != NULL && effects != NULL) {
@@ -1134,8 +1133,8 @@ void CWindEffect::Exec1Event() {
 
 // Address: 0x00097350
 // Status: matching
-// Symbol: ?Exec0Event@CPickupEffect@@UAEXXZ
-inline void CPickupEffect::Exec0Event() {
+// Symbol: ?Exec0Event@CAttachedEffect@@UAEXXZ
+inline void CAttachedEffect::Exec0Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	if (player->movementState == 0x1B) {
 		this->Exec0Default();

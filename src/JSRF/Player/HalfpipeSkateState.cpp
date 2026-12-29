@@ -10,7 +10,7 @@ handlers around them react to the landing, to the contacts and to the
 
 // Address: 0x00099AA0
 // Status: matching
-int CPlayer::ResolveLanding() {
+int CPlayer::ResolveHalfpipeLanding() {
 	if (IsOnHalfpipe()) {
 		this->speedForwards = this->verticalSpeed < 0.0f ? -this->verticalSpeed : this->verticalSpeed;
 		float speed = this->verticalSpeed < 0.0f ? -this->verticalSpeed : this->verticalSpeed;

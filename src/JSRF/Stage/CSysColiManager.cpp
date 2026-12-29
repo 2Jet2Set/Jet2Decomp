@@ -840,7 +840,7 @@ ObjectGrindPathNode * CSysColiManager::FindGrindPathNode(UINT id) {
 // Address: 0x000179E0
 // Status: matching
 // Adds one that grinds the rail (up to four).
-void CSysColiManager::AddRailRider(UINT id, int actId, int segment, float t, float weight, BOOL forward) {
+void CSysColiManager::AddRailRider(UINT id, int actId, int segment, float t, float weight, BOOL backwards) {
 	for (ObjectGrindPathNode * node = this->objectGrindPathLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
 		if (node->id == id) {
 			if (node->riderCnt < 4) {
@@ -849,7 +849,7 @@ void CSysColiManager::AddRailRider(UINT id, int actId, int segment, float t, flo
 				rider->segment = segment;
 				rider->t = t;
 				rider->weight = weight;
-				rider->forward = forward;
+				rider->backwards = backwards;
 				node->riderCnt++;
 			}
 			return;
@@ -1348,7 +1348,7 @@ static __forceinline BOOL objectPieceHit(CSysColiManager * self, GrindPathNode *
 // against dirA or dirB (dirA where the piece is steeper than about 10 degrees
 // from the vertical, dirB otherwise) and the distance from from. mask:
 // bit 0 the stage's rails, bit 1 the objects' rails, bits 4 and 5 rails and
-// walls, bits 2 and 3 whether the back of a rail or wall counts. Returns
+// the lips of halfpipes, bits 2 and 3 whether the back of a rail or lip counts. Returns
 // whether there was a hit. Where the caller gives dirA but not dirB, dirB is
 // read from dirA's local copy before that is set (the original's defect).
 // toCorner is one array for both loops and the piece and its hit point are
@@ -1432,15 +1432,15 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 					out->t = vDist(&hitOnEdge, &path->nodes[k - 1].pos) / vDist(&path->nodes[k - 1].pos, &path->nodes[k].pos);
 					if (FAbs(vDot((D3DVECTOR *)&edge.direction, &up)) > 0.9848f) {
 						if (vDot((D3DVECTOR *)&edge.direction, dirB) < 0.0f) {
-							out->forward = TRUE;
+							out->backwards = TRUE;
 						} else {
-							out->forward = FALSE;
+							out->backwards = FALSE;
 						}
 					} else {
 						if (vDot((D3DVECTOR *)&edge.direction, dirA) < 0.0f) {
-							out->forward = TRUE;
+							out->backwards = TRUE;
 						} else {
-							out->forward = FALSE;
+							out->backwards = FALSE;
 						}
 					}
 					out->distance = vDist(from, &hitOnEdge);
@@ -1491,15 +1491,15 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 									out->t = vDist(&hitOnEdge, &nodes[k - 1].pos) / vDist(&nodes[k - 1].pos, &nodes[k].pos);
 									if (FAbs(vDot((D3DVECTOR *)&edge.direction, &up)) > 0.9848f) {
 										if (vDot((D3DVECTOR *)&edge.direction, dirB) < 0.0f) {
-											out->forward = TRUE;
+											out->backwards = TRUE;
 										} else {
-											out->forward = FALSE;
+											out->backwards = FALSE;
 										}
 									} else {
 										if (vDot((D3DVECTOR *)&edge.direction, dirA) < 0.0f) {
-											out->forward = TRUE;
+											out->backwards = TRUE;
 										} else {
-											out->forward = FALSE;
+											out->backwards = FALSE;
 										}
 									}
 									out->distance = vDist(from, &hitOnEdge);

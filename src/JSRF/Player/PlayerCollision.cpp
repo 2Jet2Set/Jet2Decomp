@@ -130,7 +130,7 @@ void CPlayer::TakeRailSide() {
 	D3DVECTOR from;
 	D3DVECTOR to;
 	D3DVECTOR d;
-	if (this->railForward) {
+	if (this->railBackwards) {
 		this->PathPoint(&from, this->railPath->nodes, this->railSegment, this->railPath->nodeCnt);
 		this->PathPoint(&to, this->railPath->nodes, this->railSegment - 1, this->railPath->nodeCnt);
 		vDiff(&d, &to, &from);
@@ -156,7 +156,7 @@ void CPlayer::TakeObjectRailSide() {
 	D3DVECTOR from;
 	D3DVECTOR to;
 	D3DVECTOR d;
-	if (this->railForward) {
+	if (this->railBackwards) {
 		this->PathPoint(&from, this->railObjectPath->nodes[0], this->railSegment, this->railObjectPath->nodeCnt);
 		this->PathPoint(&to, this->railObjectPath->nodes[0], this->railSegment - 1, this->railObjectPath->nodeCnt);
 		vDiff(&d, &to, &from);
@@ -181,10 +181,10 @@ void CPlayer::AddStageQueries() {
 	g_collisionManager.makeAABB(&this->stageQuery.bounds, &this->position, 1, this->stageQueryRadius);
 	this->stageQuery.mask = 0x73F7;
 	g_collisionManager.addQuery(&this->stageQuery, -1);
-	if (this->wallQueryOn) {
-		g_collisionManager.makeAABB(&this->wallQuery.bounds, &this->wallPoint, 1, this->stageQueryRadius);
-		this->wallQuery.mask = 0x73F7;
-		g_collisionManager.addQuery(&this->wallQuery, -1);
+	if (this->lipQueryOn) {
+		g_collisionManager.makeAABB(&this->lipQuery.bounds, &this->lipPoint, 1, this->stageQueryRadius);
+		this->lipQuery.mask = 0x73F7;
+		g_collisionManager.addQuery(&this->lipQuery, -1);
 	}
 }
 
@@ -199,7 +199,7 @@ BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL wantsHandplant)
 	GrindPathHits hits;
 	D3DVECTOR segment[2];
 	PushIdentityMatrix();
-	RotateY(this->wallHeading);
+	RotateY(this->lipHeading);
 	forward[0] = 0.0f;
 	forward[1] = 0.0f;
 	forward[2] = 1.0f;
@@ -225,13 +225,13 @@ BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL wantsHandplant)
 				this->railSegment = hits.stage[i].segment;
 				this->railT = hits.stage[i].t;
 				if (this->speedForwards >= 0.0f) {
-					this->railForward = hits.stage[i].forward;
+					this->railBackwards = hits.stage[i].backwards;
 				} else {
-					this->railForward = hits.stage[i].forward == FALSE;
+					this->railBackwards = hits.stage[i].backwards == FALSE;
 				}
 				this->TakeRailSide();
 				found = TRUE;
-				this->railFound = TRUE;
+				this->railOnStage = TRUE;
 			}
 		}
 		if (!this->IsSkatingToTarget()) {
@@ -243,13 +243,13 @@ BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL wantsHandplant)
 					this->railSegment = hits.object[i].segment;
 					this->railT = hits.object[i].t;
 					if (this->speedForwards >= 0.0f) {
-						this->railForward = hits.object[i].forward;
+						this->railBackwards = hits.object[i].backwards;
 					} else {
-						this->railForward = hits.object[i].forward == FALSE;
+						this->railBackwards = hits.object[i].backwards == FALSE;
 					}
 					this->TakeObjectRailSide();
 					this->railObjectId = hits.object[i].id;
-					this->railFound = FALSE;
+					this->railOnStage = FALSE;
 					found = TRUE;
 				}
 			}
@@ -263,14 +263,14 @@ BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL wantsHandplant)
 
 // Address: 0x000879D0
 // Status: matching
-// FindRail for walls: takes the nearest wall near the segment.
-BOOL CPlayer::FindWall(D3DVECTOR * point, D3DVECTOR * from) {
+// FindRail for the lips of halfpipes: takes the nearest lip near the segment.
+BOOL CPlayer::FindLip(D3DVECTOR * point, D3DVECTOR * from) {
 	float forward[3];
 	D3DVECTOR dir;
 	GrindPathHits hits;
 	D3DVECTOR segment[2];
 	PushIdentityMatrix();
-	RotateY(this->wallHeading);
+	RotateY(this->lipHeading);
 	forward[0] = 0.0f;
 	forward[1] = 0.0f;
 	forward[2] = 1.0f;
@@ -291,15 +291,15 @@ BOOL CPlayer::FindWall(D3DVECTOR * point, D3DVECTOR * from) {
 			if (best > hits.stage[i].distance) {
 				best = hits.stage[i].distance;
 				*point = hits.stage[i].point;
-				this->wallPath = hits.stage[i].path;
-				this->wallSegment = hits.stage[i].segment;
-				this->wallT = hits.stage[i].t;
+				this->lipPath = hits.stage[i].path;
+				this->lipSegment = hits.stage[i].segment;
+				this->lipT = hits.stage[i].t;
 				if (this->speedForwards >= 0.0f) {
-					this->wallForward = hits.stage[i].forward;
+					this->lipBackwards = hits.stage[i].backwards;
 				} else {
-					this->wallForward = hits.stage[i].forward == FALSE;
+					this->lipBackwards = hits.stage[i].backwards == FALSE;
 				}
-				this->wallFound = TRUE;
+				this->lipOnStage = TRUE;
 				found = TRUE;
 			}
 		}
@@ -308,16 +308,16 @@ BOOL CPlayer::FindWall(D3DVECTOR * point, D3DVECTOR * from) {
 				if (best > hits.object[i].distance) {
 					best = hits.object[i].distance;
 					*point = hits.object[i].point;
-					this->wallObjectPath = hits.object[i].rail;
-					this->wallSegment = hits.object[i].segment;
-					this->wallT = hits.object[i].t;
+					this->lipObjectPath = hits.object[i].rail;
+					this->lipSegment = hits.object[i].segment;
+					this->lipT = hits.object[i].t;
 					if (this->speedForwards >= 0.0f) {
-						this->wallForward = hits.object[i].forward;
+						this->lipBackwards = hits.object[i].backwards;
 					} else {
-						this->wallForward = hits.object[i].forward == FALSE;
+						this->lipBackwards = hits.object[i].backwards == FALSE;
 					}
-					this->wallObjectId = hits.object[i].id;
-					this->wallFound = FALSE;
+					this->lipObjectId = hits.object[i].id;
+					this->lipOnStage = FALSE;
 					found = TRUE;
 				}
 			}
@@ -331,10 +331,10 @@ BOOL CPlayer::FindWall(D3DVECTOR * point, D3DVECTOR * from) {
 
 // Address: 0x00087C70
 // Status: matching
-// Looks for a wall along the player's side: first on the segment from from
+// Looks for the lip of a halfpipe along the player's side: first on the segment from from
 // to the first of three points of the player file, then on the segment
 // between the other two (in the direction of the first).
-BOOL CPlayer::FindSideWall(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
+BOOL CPlayer::FindSideLip(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 	D3DVECTOR dir;
 	GrindPathHits hits;
 	D3DVECTOR points[3];
@@ -353,11 +353,11 @@ BOOL CPlayer::FindSideWall(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 			if (best > hits.stage[i].distance) {
 				best = hits.stage[i].distance;
 				*point = hits.stage[i].point;
-				this->wallPath = hits.stage[i].path;
-				this->wallSegment = hits.stage[i].segment;
-				this->wallT = hits.stage[i].t;
-				this->wallForward = hits.stage[i].forward;
-				this->wallFound = TRUE;
+				this->lipPath = hits.stage[i].path;
+				this->lipSegment = hits.stage[i].segment;
+				this->lipT = hits.stage[i].t;
+				this->lipBackwards = hits.stage[i].backwards;
+				this->lipOnStage = TRUE;
 				found = TRUE;
 			}
 		}
@@ -366,12 +366,12 @@ BOOL CPlayer::FindSideWall(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 				if (best > hits.object[i].distance) {
 					best = hits.object[i].distance;
 					*point = hits.object[i].point;
-					this->wallObjectPath = hits.object[i].rail;
-					this->wallSegment = hits.object[i].segment;
-					this->wallT = hits.object[i].t;
-					this->wallForward = hits.object[i].forward;
-					this->wallObjectId = hits.object[i].id;
-					this->wallFound = FALSE;
+					this->lipObjectPath = hits.object[i].rail;
+					this->lipSegment = hits.object[i].segment;
+					this->lipT = hits.object[i].t;
+					this->lipBackwards = hits.object[i].backwards;
+					this->lipObjectId = hits.object[i].id;
+					this->lipOnStage = FALSE;
 					found = TRUE;
 				}
 			}
@@ -390,11 +390,11 @@ BOOL CPlayer::FindSideWall(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 			if (best > hits.stage[i].distance) {
 				best = hits.stage[i].distance;
 				*point = hits.stage[i].point;
-				this->wallPath = hits.stage[i].path;
-				this->wallSegment = hits.stage[i].segment;
-				this->wallT = hits.stage[i].t;
-				this->wallForward = hits.stage[i].forward;
-				this->wallFound = TRUE;
+				this->lipPath = hits.stage[i].path;
+				this->lipSegment = hits.stage[i].segment;
+				this->lipT = hits.stage[i].t;
+				this->lipBackwards = hits.stage[i].backwards;
+				this->lipOnStage = TRUE;
 				found = TRUE;
 			}
 		}
@@ -403,12 +403,12 @@ BOOL CPlayer::FindSideWall(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 				if (best > hits.object[i].distance) {
 					best = hits.object[i].distance;
 					*point = hits.object[i].point;
-					this->wallObjectPath = hits.object[i].rail;
-					this->wallSegment = hits.object[i].segment;
-					this->wallT = hits.object[i].t;
-					this->wallForward = hits.object[i].forward;
-					this->wallObjectId = hits.object[i].id;
-					this->wallFound = FALSE;
+					this->lipObjectPath = hits.object[i].rail;
+					this->lipSegment = hits.object[i].segment;
+					this->lipT = hits.object[i].t;
+					this->lipBackwards = hits.object[i].backwards;
+					this->lipObjectId = hits.object[i].id;
+					this->lipOnStage = FALSE;
 					found = TRUE;
 				}
 			}
@@ -1185,7 +1185,7 @@ void CPlayer::FollowTagStamina() {
 // Status: matching
 // The spray animation for a target point: by its height and distance in the
 // player's frame (low and near, high and near, or else by its side) and by
-// its angle; 0xF0 is the default. mirrored selects the second table.
+// its angle; 0xF0 is the default. facingBackwards selects the second table.
 int CPlayer::SprayAnimation(D3DVECTOR * target) {
 	D3DVECTOR local;
 	PushMatrix();
@@ -1198,7 +1198,7 @@ int CPlayer::SprayAnimation(D3DVECTOR * target) {
 	PopMatrix();
 	int angle = xyToAngle(-local.x, -local.z);
 	float distance = FSqrt(local.z * local.z + local.x * local.x);
-	if (this->mirrored) {
+	if (this->facingBackwards) {
 		if (local.y < 5.0f && distance < 20.0f) {
 			if (angle > 0x4000 && distance > 5.0f) {
 				return 0xF0;
@@ -1909,10 +1909,10 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 					this->railPath = hits.stage[i].path;
 					this->railSegment = hits.stage[i].segment;
 					this->railT = hits.stage[i].t;
-					this->railForward = hits.stage[i].forward;
+					this->railBackwards = hits.stage[i].backwards;
 					this->TakeRailSide();
 					found = TRUE;
-					this->railFound = TRUE;
+					this->railOnStage = TRUE;
 				}
 			}
 			if (!this->IsSkatingToTarget()) {
@@ -1923,10 +1923,10 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 						this->railObjectPath = hits.object[i].rail;
 						this->railSegment = hits.object[i].segment;
 						this->railT = hits.object[i].t;
-						this->railForward = hits.object[i].forward;
+						this->railBackwards = hits.object[i].backwards;
 						this->TakeObjectRailSide();
 						this->railObjectId = hits.object[i].id;
-						this->railFound = FALSE;
+						this->railOnStage = FALSE;
 						found = TRUE;
 					}
 				}
@@ -2163,13 +2163,13 @@ BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 				this->railSegment = hits.stage[i].segment;
 				this->railT = hits.stage[i].t;
 				if (this->speedForwards >= 0.0f) {
-					this->railForward = hits.stage[i].forward;
+					this->railBackwards = hits.stage[i].backwards;
 				} else {
-					this->railForward = hits.stage[i].forward == FALSE;
+					this->railBackwards = hits.stage[i].backwards == FALSE;
 				}
 				this->TakeRailSide();
 				found = TRUE;
-				this->railFound = TRUE;
+				this->railOnStage = TRUE;
 			}
 		}
 		if (!this->IsSkatingToTarget()) {
@@ -2181,13 +2181,13 @@ BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 					this->railSegment = hits.object[i].segment;
 					this->railT = hits.object[i].t;
 					if (this->speedForwards >= 0.0f) {
-						this->railForward = hits.object[i].forward;
+						this->railBackwards = hits.object[i].backwards;
 					} else {
-						this->railForward = hits.object[i].forward == FALSE;
+						this->railBackwards = hits.object[i].backwards == FALSE;
 					}
 					this->TakeObjectRailSide();
 					this->railObjectId = hits.object[i].id;
-					this->railFound = FALSE;
+					this->railOnStage = FALSE;
 					found = TRUE;
 				}
 			}
@@ -2201,7 +2201,7 @@ BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 
 // Address: 0x0008C360
 // Status: matching
-// FindSideWall for rails, in the frame of the angles (the rail search of
+// FindSideLip for rails, in the frame of the angles (the rail search of
 // FindRail along the player's side).
 BOOL CPlayer::FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 	D3DVECTOR dir;
@@ -2228,10 +2228,10 @@ BOOL CPlayer::FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 				this->railPath = hits.stage[i].path;
 				this->railSegment = hits.stage[i].segment;
 				this->railT = hits.stage[i].t;
-				this->railForward = hits.stage[i].forward;
+				this->railBackwards = hits.stage[i].backwards;
 				this->TakeRailSide();
 				found = TRUE;
-				this->railFound = TRUE;
+				this->railOnStage = TRUE;
 			}
 		}
 		if (!this->IsSkatingToTarget()) {
@@ -2242,10 +2242,10 @@ BOOL CPlayer::FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 					this->railObjectPath = hits.object[i].rail;
 					this->railSegment = hits.object[i].segment;
 					this->railT = hits.object[i].t;
-					this->railForward = hits.object[i].forward;
+					this->railBackwards = hits.object[i].backwards;
 					this->TakeObjectRailSide();
 					this->railObjectId = hits.object[i].id;
-					this->railFound = FALSE;
+					this->railOnStage = FALSE;
 					found = TRUE;
 				}
 			}
@@ -2267,10 +2267,10 @@ BOOL CPlayer::FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 				this->railPath = hits.stage[i].path;
 				this->railSegment = hits.stage[i].segment;
 				this->railT = hits.stage[i].t;
-				this->railForward = hits.stage[i].forward;
+				this->railBackwards = hits.stage[i].backwards;
 				this->TakeRailSide();
 				found = TRUE;
-				this->railFound = TRUE;
+				this->railOnStage = TRUE;
 			}
 		}
 		if (!this->IsSkatingToTarget()) {
@@ -2281,10 +2281,10 @@ BOOL CPlayer::FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 					this->railObjectPath = hits.object[i].rail;
 					this->railSegment = hits.object[i].segment;
 					this->railT = hits.object[i].t;
-					this->railForward = hits.object[i].forward;
+					this->railBackwards = hits.object[i].backwards;
 					this->TakeObjectRailSide();
 					this->railObjectId = hits.object[i].id;
-					this->railFound = FALSE;
+					this->railOnStage = FALSE;
 					found = TRUE;
 				}
 			}
@@ -2344,12 +2344,12 @@ BOOL CPlayer::LandOnGrindSurface() {
 	down[1] = -1.0f;
 	down[2] = 0.0f;
 	if (this->railFlags & 4) {
-		if (this->railForward) {
+		if (this->railBackwards) {
 			vVecProd(&side, (D3DVECTOR *)down, &dir);
 		} else {
 			vVecProd(&side, &dir, (D3DVECTOR *)down);
 		}
-	} else if (this->railForward) {
+	} else if (this->railBackwards) {
 		vVecProd(&side, &dir, (D3DVECTOR *)down);
 	} else {
 		vVecProd(&side, (D3DVECTOR *)down, &dir);
@@ -2415,24 +2415,24 @@ BOOL CPlayer::LandOnGrindSurface() {
 // Address: 0x0008CB40
 // Status: matching
 // Quality: stand-in (a goto into an if body that only shapes the code)
-// Moves the player along the wall he runs on by the speed (as MoveOnPath
-// moves along a path): the wall is a stage rail (wallFound) or the rail of
-// the collision object wallObjectId, the position on it is the segment
-// wallSegment and the fraction wallT, run backwards when wallForward is set.
-// Writes the new point to out and keeps it in wallPoint while the wall goes
-// on; past its ends asks FindSideWall for a wall from the old point
-// (wallQueryOn says whether one was found). Returns the heading along the
+// Moves along the lip of the halfpipe the player is over by the speed (as
+// MoveOnPath moves along a path): the lip is one of the stage (lipOnStage) or
+// of the collision object lipObjectId, the position on it is the segment
+// lipSegment and the fraction lipT, run backwards when lipBackwards is set.
+// Writes the new point to out and keeps it in lipPoint while the lip goes on;
+// past its ends asks FindSideLip for a lip from the old point (lipQueryOn says
+// whether one was found). Returns the heading along the
 // segment; when the position is already past an end, angle is returned
-// uninitialized (FindSideWall does not write it), a defect of the original.
+// uninitialized (FindSideLip does not write it), a defect of the original.
 // The segment ends are one ends[2] array: as two vectors VC7 orders the
 // stack slots a, b, d, saved by use, the array gives the original's d,
 // saved, a, b. The segment index is a separate local in each direction's
 // block: one function-scope index takes a register of its own, and VC7 then
 // clears the fields through eax instead of keeping 0 in ebp up to the
-// wallForward test (the original's ebp holds 0, then the index). In the forward
+// lipBackwards test (the original's ebp holds 0, then the index). In the first
 // loop the heading difference is written after the point, so VC7 keeps the
 // shared differences on the FPU and stores d late.
-int CPlayer::MoveAlongWall(D3DVECTOR * out) {
+int CPlayer::MoveAlongLip(D3DVECTOR * out) {
 	float length;
 	float pos;
 	int prev;
@@ -2443,7 +2443,7 @@ int CPlayer::MoveAlongWall(D3DVECTOR * out) {
 	D3DVECTOR ends[2];
 	GrindPathNode * points;
 	int count;
-	wall = &this->wallPoint;
+	wall = &this->lipPoint;
 	saved = *wall;
 	this->triangleMove.x = 0.0f;
 	this->triangleMove.y = 0.0f;
@@ -2452,22 +2452,22 @@ int CPlayer::MoveAlongWall(D3DVECTOR * out) {
 	this->stagePushX = 0;
 	this->stagePushY = 0;
 	this->stagePushZ = 0;
-	if (this->wallFound) {
-		points = (this->wallPath)->nodes;
-		count = (this->wallPath)->nodeCnt;
+	if (this->lipOnStage) {
+		points = (this->lipPath)->nodes;
+		count = (this->lipPath)->nodeCnt;
 	} else {
-		ObjectGrindPathNode * object = g_collisionManager.FindGrindPathNode(this->wallObjectId);
+		ObjectGrindPathNode * object = g_collisionManager.FindGrindPathNode(this->lipObjectId);
 		points = object->nodes[object->nodeSet];
 		count = object->nodeCnt;
 	}
 	*out = saved;
-	if (this->wallForward) {
-		int index = this->wallSegment;
+	if (this->lipBackwards) {
+		int index = this->lipSegment;
 		if (index > 0) {
 			this->PathPoint(&ends[0], points, index - 1, count);
 			this->PathPoint(&ends[1], points, index, count);
 			length = vDist(&ends[0], &ends[1]);
-			pos = (1.0f - this->wallT) * length + this->speedForwards;
+			pos = (1.0f - this->lipT) * length + this->speedForwards;
 			prev = index - 1;
 			do {
 				if (pos > length) {
@@ -2486,16 +2486,16 @@ int CPlayer::MoveAlongWall(D3DVECTOR * out) {
 					pos += length;
 				}
 				if (length > 0.0f) {
-					this->wallT = 1.0f - pos / length;
+					this->lipT = 1.0f - pos / length;
 				} else {
-					this->wallT = 1.0f;
+					this->lipT = 1.0f;
 				}
-				this->wallSegment = index;
+				this->lipSegment = index;
 				this->PathPoint(&ends[0], points, prev, count);
 				this->PathPoint(&ends[1], points, index, count);
-				out->x = (ends[1].x - ends[0].x) * this->wallT + ends[0].x;
-				out->y = (ends[1].y - ends[0].y) * this->wallT + ends[0].y;
-				out->z = (ends[1].z - ends[0].z) * this->wallT + ends[0].z;
+				out->x = (ends[1].x - ends[0].x) * this->lipT + ends[0].x;
+				out->y = (ends[1].y - ends[0].y) * this->lipT + ends[0].y;
+				out->z = (ends[1].z - ends[0].z) * this->lipT + ends[0].z;
 				d.x = ends[0].x - ends[1].x;
 				d.z = ends[0].z - ends[1].z;
 				angle = ATan(d.x, d.z);
@@ -2505,12 +2505,12 @@ int CPlayer::MoveAlongWall(D3DVECTOR * out) {
 			}
 		}
 	} else {
-		int index = this->wallSegment;
+		int index = this->lipSegment;
 		if (index < count) {
 		this->PathPoint(&ends[0], points, index - 1, count);
 		this->PathPoint(&ends[1], points, index, count);
 		length = vDist(&ends[0], &ends[1]);
-		pos = length * this->wallT + this->speedForwards;
+		pos = length * this->lipT + this->speedForwards;
 		prev = index - 1;
 		do {
 			if (pos > length) {
@@ -2529,16 +2529,16 @@ int CPlayer::MoveAlongWall(D3DVECTOR * out) {
 				pos += length;
 			}
 			if (length > 0.0f) {
-				this->wallT = pos / length;
+				this->lipT = pos / length;
 			} else {
-				this->wallT = 0.0f;
+				this->lipT = 0.0f;
 			}
-			this->wallSegment = index;
+			this->lipSegment = index;
 			this->PathPoint(&ends[0], points, prev, count);
 			this->PathPoint(&ends[1], points, index, count);
-			out->x = (ends[1].x - ends[0].x) * this->wallT + ends[0].x;
-			out->y = (ends[1].y - ends[0].y) * this->wallT + ends[0].y;
-			out->z = (ends[1].z - ends[0].z) * this->wallT + ends[0].z;
+			out->x = (ends[1].x - ends[0].x) * this->lipT + ends[0].x;
+			out->y = (ends[1].y - ends[0].y) * this->lipT + ends[0].y;
+			out->z = (ends[1].z - ends[0].z) * this->lipT + ends[0].z;
 			d.x = ends[1].x - ends[0].x;
 			d.z = ends[1].z - ends[0].z;
 			angle = ATan(d.x, d.z);
@@ -2548,22 +2548,22 @@ int CPlayer::MoveAlongWall(D3DVECTOR * out) {
 		}
 		}
 	}
-	if (this->FindSideWall(&saved, out, &angle)) {
+	if (this->FindSideLip(&saved, out, &angle)) {
 	found:
-		this->wallQueryOn = 1;
+		this->lipQueryOn = 1;
 		*wall = *out;
 		return angle;
 	}
-	this->wallQueryOn = 0;
+	this->lipQueryOn = 0;
 	return angle;
 }
 
 // Address: 0x0008D040
 // Status: matching
 // Bumping into an enemy while skating fast: picks the reaction by the kind
-// of the contact (requestedAnimation) and starts it; a cylinder contact only plays a
-// voice once. The flag is one variable stored at the end (the original keeps
-// 1 in eax for that store and 0 in edi from the entry); the voice choice is
+// of the contact (requestedAnimation) and starts it; a cylinder contact only plays an
+// animation once. The flag is one variable stored at the end (the original keeps
+// 1 in eax for that store and 0 in edi from the entry); the choice is
 // an if/else into a local, where the ternary computes it in ecx or edx.
 void CPlayer::Bump() {
 	BOOL contact = FALSE;
@@ -2607,23 +2607,23 @@ void CPlayer::Bump() {
 			}
 			this->animationLocked = 1;
 			this->PlayBump();
-			int voice;
+			int animation;
 			if (this->playerRNG(100) < 50) {
-				voice = 0x85;
+				animation = 0x85;
 			} else {
-				voice = 0x87;
+				animation = 0x87;
 			}
-			this->bumpAnimation = voice;
+			this->bumpAnimation = animation;
 			contact = TRUE;
 		} else if (this->CylinderTouchesEnemy()) {
 			if (!this->bumped) {
-				int voice;
+				int animation;
 				if (this->playerRNG(100) < 50) {
-					voice = 0x85;
+					animation = 0x85;
 				} else {
-					voice = 0x87;
+					animation = 0x87;
 				}
-				this->bumpAnimation = voice;
+				this->bumpAnimation = animation;
 				this->PlayThrowVoice();
 			}
 			contact = TRUE;

@@ -161,7 +161,7 @@ void CPlayer::PoseTableAnimation() {
 // Address: 0x0009D0C0
 // Status: matching
 void CPlayer::PoseSlopeBlend() {
-	if (this->mirrored != 0) {
+	if (this->facingBackwards != 0) {
 		AdvanceMotionFrame(EntryAnimation(0x4C, 0), &this->animationFrame, GetStateEntry(this->currentAnimation)->firstStep, FALSE);
 		PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(0x4C, 0), this->animationFrame);
 		this->poseAnimation = 0x4C;
@@ -197,7 +197,7 @@ void CPlayer::PoseSlopeBlend() {
 // Address: 0x0009D260
 // Status: matching
 void CPlayer::PoseSkating() {
-	if (this->mirrored != 0) {
+	if (this->facingBackwards != 0) {
 		PoseTreeAtTime(this->models[0]->meshes, this->slowSkatePose, 0, EntryAnimation(0x49, 0), this->animationFrame);
 		this->animationFlags = 0;
 		this->poseAnimation = 0x49;
@@ -261,7 +261,7 @@ void CPlayer::PoseSkating() {
 // Address: 0x0009D5E0
 // Status: matching
 void CPlayer::PoseSkatingFast() {
-	if (this->mirrored != 0) {
+	if (this->facingBackwards != 0) {
 		PoseTreeAtTime(this->models[0]->meshes, this->fastSkatePose, 0, EntryAnimation(0x49, 0), this->animationFrame);
 	} else {
 		PoseTreeAtTime(this->models[0]->meshes, this->scratchPoseA, 0, EntryAnimation(5, 0), this->animationFrame);
@@ -298,7 +298,7 @@ void CPlayer::PoseSkatingFast() {
 // Address: 0x0009D7E0
 // Status: matching
 void CPlayer::PoseFirstFrame() {
-	if (this->mirrored != 0) {
+	if (this->facingBackwards != 0) {
 		PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(0x4D, 0), 0.0f);
 		this->poseAnimation = 0x4D;
 		this->animationFlags = 0;
@@ -312,7 +312,7 @@ void CPlayer::PoseFirstFrame() {
 // Address: 0x0009D870
 // Status: matching
 void CPlayer::PoseBySlope() {
-	if (this->mirrored != 0) {
+	if (this->facingBackwards != 0) {
 		if (this->slopeAngle < 0) {
 			PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(0x70, 0), this->slopeRatio);
 			this->animationFlags = 0;
@@ -398,10 +398,10 @@ void CPlayer::PoseEventMotion() {
 	}
 }
 
-// The entry of the table of the player's movement states for the current state (currentAnimation)
+// The entry of the player's current animation
 #define STATE_ENTRY(player) ((player)->GetStateEntry((player)->currentAnimation))
 
-// Animation state of the movement table entry (currentAnimation): 0 plays the first animation of the
+// The phase of the entry of currentAnimation: 0 plays the first animation of the
 // entry and starts the blend, 1 blends into the following one with the curve of blendCurve,
 // 2 plays it. The original allocates edi to the first animation and ebx to the following
 // one, and spills the latter to [esp + 0x1c] while the frame pointer takes its register in
@@ -706,7 +706,7 @@ void CPlayer::UpdatePose() {
 		PoseTreeAtTime(this->models[0]->meshes, this->previousPose, 0, this->pose, 0.0f);
 		BOOL keepFrame = (STATE_AT(this, this->currentAnimation)->flags & 1) && this->requestedAnimation == 0x11;
 		if ((STATE_AT(this, this->currentAnimation)->flags & 2) && !keepFrame && STATE_AT(this, this->requestedAnimation)->poseKind != 8) {
-			if (this->mirrored != 0) {
+			if (this->facingBackwards != 0) {
 				short * bone = (short *)this->previousPose->keys->arrays.rotation;
 				if (bone != 0) {
 					UINT angle = bone[1] + 0x8000 + this->angleY;
@@ -761,14 +761,14 @@ void CPlayer::UpdatePose() {
 		}
 		if (this->requestedAnimation != 0x13) {
 			if (STATE_AT(this, previous)->flags & 8) {
-				this->mirrored = 1;
+				this->facingBackwards = 1;
 			} else if (STATE_AT(this, this->currentAnimation)->flags & 0x20) {
-				this->mirrored = 0;
+				this->facingBackwards = 0;
 			}
 			if (STATE_AT(this, this->requestedAnimation)->flags & 4) {
-				this->mirrored = 1;
+				this->facingBackwards = 1;
 			} else if (STATE_AT(this, this->requestedAnimation)->flags & 0x10) {
-				this->mirrored = 0;
+				this->facingBackwards = 0;
 			}
 		}
 	}
@@ -801,7 +801,7 @@ void CPlayer::UpdatePose() {
 		this->PoseSkating();
 		this->PoseSkatingFast();
 		PoseTreeBlend(this->models[0]->meshes, this->currentPose, 0, this->slowSkatePose, 0.0f, this->fastSkatePose, 0.0f, this->fastSkateBlend);
-		if (this->boostPoseWeight > 0.0f && this->mirrored == 0) {
+		if (this->boostPoseWeight > 0.0f && this->facingBackwards == 0) {
 			this->animationFlags = this->animationFlags | 0x4000;
 		}
 		if (this->speedForwards < 0.9259259f) {

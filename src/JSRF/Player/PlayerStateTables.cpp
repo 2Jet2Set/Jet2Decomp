@@ -2,7 +2,7 @@
 CPlayer methods 0x000A0120-0x000A27C0: the movement state table, the
 animation table and the sequence counters of the combo and air animations
 (0x000A0120-0x000A05FF), the state change EnterSkate, the contact dispatch
-UpdateSkateMove, and the skate state: UpdateSkateState, the speed update ApproachTargetSpeed,
+UpdateSkateState, and the skate state: UpdateSkateActions, the speed update ApproachTargetSpeed,
 the braking ApplyDeceleration and StartBraking, the step UpdateSkate and its two
 wrappers.
 */
@@ -13,8 +13,8 @@ wrappers.
 
 // The variant GetStateEntry gives, where the original inlines it
 static inline PlayerStateEntry * stateEntry(CPlayer * player, int id) {
-	if (player->mirrored != 0) {
-		return &g_playerStateEntries[id].mirrored;
+	if (player->facingBackwards != 0) {
+		return &g_playerStateEntries[id].facingBackwards;
 	}
 	return &g_playerStateEntries[id].normal;
 }
@@ -22,8 +22,8 @@ static inline PlayerStateEntry * stateEntry(CPlayer * player, int id) {
 // Address: 0x000A0120
 // Status: matching
 PlayerStateEntry * CPlayer::GetStateEntry(int animationId) {
-	if (this->mirrored != 0) {
-		return &g_playerStateEntries[animationId].mirrored;
+	if (this->facingBackwards != 0) {
+		return &g_playerStateEntries[animationId].facingBackwards;
 	}
 	return &g_playerStateEntries[animationId].normal;
 }
@@ -112,28 +112,29 @@ int CPlayer::IsFallingBackward() {
 	return (stateEntry(this, this->currentAnimation)->flags >> 8) & 1;
 }
 
-// Whether the state is mirrored by itself (flag 8 of the variant, or flag 0x20 of the mirrored one).
+// Whether the player faces backwards: it is set and the animation does not turn it ahead (flag 0x20),
+// or the animation shows it so (flag 8).
 // Both tests go through stateEntry: the variant pointer is materialized (add eax, 0x2104d0, then
-// test [eax + 0x2c]) only when it comes out of the inline's two arms; the direct mirrored entry
+// test [eax + 0x2c]) only when it comes out of the inline's two arms; the direct backwards entry
 // folds the base into the displacement. One condition with a single return 1 keeps the branches
 // (separate returns become a shr/and bit extraction).
 // Address: 0x000A0320
 // Status: matching
-BOOL CPlayer::IsMirrored() {
-	if ((this->mirrored != 0 && (stateEntry(this, this->currentAnimation)->flags & 0x20) == 0) || (stateEntry(this, this->currentAnimation)->flags & 8) != 0) {
+BOOL CPlayer::IsFacingBackwards() {
+	if ((this->facingBackwards != 0 && (stateEntry(this, this->currentAnimation)->flags & 0x20) == 0) || (stateEntry(this, this->currentAnimation)->flags & 8) != 0) {
 		return 1;
 	}
 	return 0;
 }
 
 // Steps grindComboSide between 0 and 1 and picks the next animation of the combo from the table at
-// 0x002150C8. The test is IsMirrored's, spelled the same way; the animation local of the
+// 0x002150C8. The test is IsFacingBackwards's, spelled the same way; the animation local of the
 // last path gives the original's lea ecx / mov eax, ecx.
 // Address: 0x000A0370
 // Status: matching
 int CPlayer::PickComboAnimation() {
 	this->grindComboSide = (this->grindComboSide - 1) & 1;
-	if ((this->mirrored != 0 && (stateEntry(this, this->currentAnimation)->flags & 0x20) == 0) || (stateEntry(this, this->currentAnimation)->flags & 8) != 0) {
+	if ((this->facingBackwards != 0 && (stateEntry(this, this->currentAnimation)->flags & 0x20) == 0) || (stateEntry(this, this->currentAnimation)->flags & 8) != 0) {
 		int value = this->comboStarts[this->grindComboSide + 4];
 		this->grindComboStep = value;
 		return g_comboStartAnimations[value];
@@ -145,19 +146,19 @@ int CPlayer::PickComboAnimation() {
 
 // Address: 0x000A0400
 // Status: matching
-int CPlayer::ToggleMirrorAnimation() {
-	if (this->mirrored != 0) {
-		this->mirrored = 0;
+int CPlayer::TurnAroundAnimation() {
+	if (this->facingBackwards != 0) {
+		this->facingBackwards = 0;
 		this->grindComboStep = this->grindComboStep + 1;
 		if ((UINT)this->grindComboStep >= 6) {
 			this->grindComboStep = 0;
 		}
-		return g_mirroredComboAnimations[this->grindComboStep];
+		return g_turnComboAnimations[this->grindComboStep];
 	}
-	this->mirrored = 1;
+	this->facingBackwards = 1;
 	if (this->currentAnimation != 0x48 && this->currentAnimation != 0x4C) {
 		this->currentAnimation = 0;
-		return g_mirroredComboAnimations[this->grindComboStep];
+		return g_turnComboAnimations[this->grindComboStep];
 	}
 	this->currentAnimation = 0;
 	int value = this->comboStarts[this->grindComboSide + 2];
@@ -223,7 +224,7 @@ void CPlayer::LoadGrindPathStep() {
 	UINT i = 0;
 	do {
 		if (g_grindPathAnimations[i] == (UINT)this->currentAnimation) {
-			if (this->mirrored != 0) {
+			if (this->facingBackwards != 0) {
 				GrindPathRow * row = &this->grindPathRows[i];
 				this->pathStep = row->values[8];
 				this->pathLookahead = ABS(row->values[11] - row->values[8]);
@@ -838,7 +839,7 @@ UINT g_comboSideAnimations[12] = {
 };
 
 // Address: 0x00215110
-UINT g_mirroredComboAnimations[6] = {
+UINT g_turnComboAnimations[6] = {
 	0x1b, 0x23, 0x2b, 0x33, 0x3b, 0x43
 };
 

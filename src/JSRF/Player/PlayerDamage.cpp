@@ -7,7 +7,7 @@ A separate object: functions of PlayerHits call forward into it, and a function 
 #include "../../MUSASHI/MMath.hpp"
 
 // The cases of the first switch pick the hit reaction (PlayReactionVoice0 and
-// relatives) and the second the effect action created for it (CPickupEffect).
+// relatives) and the second the effect action created for it (CAttachedEffect).
 // Address: 0x00092FF0
 // Status: matching
 void CPlayer::DealDamage(UINT damage, int reaction, UINT effectKind, int dropsBall) {
@@ -41,22 +41,22 @@ void CPlayer::DealDamage(UINT damage, int reaction, UINT effectKind, int dropsBa
 		}
 		switch (effectKind) {
 		case 1:
-			new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0xE, 0xB);
+			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0xE, 0xB);
 			break;
 		case 2:
-			new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0xF, 0xB);
+			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0xF, 0xB);
 			break;
 		case 3:
-			new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0x10, 0xB);
+			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x10, 0xB);
 			break;
 		case 4:
-			new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0x11, 0xB);
+			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x11, 0xB);
 			break;
 		case 5:
-			new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0x12, 0xB);
+			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x12, 0xB);
 			break;
 		case 6:
-			new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0x11, 0xB);
+			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x11, 0xB);
 			break;
 		}
 		if (this->willPlayVictoryDance == 0 && this->team != this->contactTeam) {
@@ -108,7 +108,7 @@ void CPlayer::UpdateDrop() {
 // update and test of the member keep the value on the FPU (fst).
 // Address: 0x000932E0
 // Status: matching
-void CPlayer::SteerCrawl() {
+void CPlayer::UpdateCrawl() {
 	int first;
 	int second;
 	FollowTagStamina();
@@ -575,19 +575,19 @@ int CPlayer::AirGunHitRight
 
 // Address: 0x00093F60
 // Status: matching
-void CPlayer::MiscContact(int side, int unused) {
+void CPlayer::SlamContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	DealDamage(this->stats->damageMisc, 2, 2, 1);
+	DealDamage(this->stats->damageSlam, 2, 2, 1);
 	this->angleY = this->contactAngle;
 	PlayReactionVoice2();
-	(this->*g_miscContactHandlers[side])();
+	(this->*g_slamContactHandlers[side])();
 }
 
 // Address: 0x00093FB0
 // Status: matching
-void CPlayer::AirMiscContact(int side, int unused) {
+void CPlayer::AirSlamContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	DealDamage(this->stats->damageMisc, 2, 2, 1);
+	DealDamage(this->stats->damageSlam, 2, 2, 1);
 	this->angleY = this->contactAngle;
 	(this->*g_airMiscHandlers[side])();
 }
@@ -672,7 +672,7 @@ void CPlayer::BarricadeContact(int side, int unused) {
 // Status: matching
 void CPlayer::AirBarricadeContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	DealDamage(this->stats->damageMisc, 2, 4, 1);
+	DealDamage(this->stats->damageSlam, 2, 4, 1);
 	this->angleY = this->contactAngle;
 	(this->*g_airBarricadeHandlers[side])();
 }

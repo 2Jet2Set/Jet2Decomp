@@ -12,12 +12,12 @@ PlayerContactMethod g_halfpipeAirContactMethods[12] = {
 	(PlayerContactMethod)&CPlayer::AirPlayerContact,
 	(PlayerContactMethod)&CPlayer::AirEnemyContact,
 	(PlayerContactMethod)&CPlayer::AirEnemyContact,
-	(PlayerContactMethod)&CPlayer::AirMiscContact,
+	(PlayerContactMethod)&CPlayer::AirSlamContact,
 	(PlayerContactMethod)&CPlayer::AirBarricadeContact,
 	(PlayerContactMethod)&CPlayer::AirExplosionContact,
 	(PlayerContactMethod)&CPlayer::FireContact,
 	(PlayerContactMethod)&CPlayer::AirGunContact,
 	(PlayerContactMethod)&CPlayer::ResetBoost,
 	(PlayerContactMethod)&CPlayer::AirRammedContact,
-	(PlayerContactMethod)&CPlayer::AirMiscContact
+	(PlayerContactMethod)&CPlayer::AirSlamContact
 };

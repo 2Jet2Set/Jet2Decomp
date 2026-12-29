@@ -7,13 +7,13 @@ state handler UpdateHalfpipeAirState with its dispatchers, the air tricks
 UpdateHalfpipeAir, the start of the halfpipe skating StartHalfpipeSkate, its
 handlers (UpdateHalfpipeSkate, ContinueHalfpipeSkate, UpdateHandplant) and
 halfpipeAir, the jump into the halfpipe air state.
-Object edge: 0x97C90, the scalar deleting destructor of CPickupEffect, closes
+Object edge: 0x97C90, the scalar deleting destructor of CAttachedEffect, closes
 the object of the helper actions (PlayerEffects); the next function is a method
 of CPlayer, whose floats (0x1CD460-0x1CD468) follow the last vtable (0x1CD420)
 of the previous object. The object ends with halfpipeAir (0x996A0-0x99A45): the
-next function, ResolveLanding, is the start of HalfpipeSkateState, and the floats
+next function, ResolveHalfpipeLanding, is the start of HalfpipeSkateState, and the floats
 0x1CD470-0x1CD49C that these functions read continue those of 0x97CB0 in the
-data order. UpdateHalfpipeAir calls the constructor 0x97190 of CPickupEffect (a lower
+data order. UpdateHalfpipeAir calls the constructor 0x97190 of CAttachedEffect (a lower
 address, so it is in the previous object) and StartHalfpipeSkate calls SaveHandplantAngles
 and SetPipeTurnLimit of this object.
 */
@@ -85,13 +85,13 @@ int CPlayer::BumpOffRail() {
 }
 
 // Changes the forward speed by a step that depends on the boost and on the
-// contact angle slopeAngle (steps and limits from params):
+// angle of the slope, slopeAngle (steps and limits from params):
 // with a boost the step is six times downAccel towards the boost speed; below
 // -slopeLimit and above slopeLimit the step grows with the angle up to
 // downFullSlope and upFullSlope;
 // in between it brakes towards 0. A speed is not allowed to change its sign
 // in one step, nor to pass the limit. Then the speed is capped when
-// autoskateSpraying is set, and autoGrindTricks follows it while the parent is in state 4.
+// autoskateSpraying is set, and autoGrindTricks follows it while the computer plays the player.
 // The old speed is kept in a local first and the sum reads the member again:
 // that order keeps the local in memory as the original does.
 // Address: 0x00097DC0
@@ -230,9 +230,9 @@ void CPlayer::grind(int unused) {
 		this->movementState = MOVESTATE_GRIND;
 		ResetComboLevel();
 		if (this->railSide != 0) {
-			ShowPopup(node, 1);
+			ShowGrindPopup(node, 1);
 		} else {
-			ShowPopup(node, 0);
+			ShowGrindPopup(node, 0);
 		}
 		IncrementGrindScore(1);
 		StopFallVoice();
@@ -348,9 +348,9 @@ int CPlayer::UpdateGrind() {
 		if (this->trickLockout == 0) {
 			timer = this->grindComboTimer;
 			if ((timer >= this->trickWindowStart && timer <= this->trickWindowEnd) || timer > this->trickWindowTimeout) {
-				int node = ToggleMirrorAnimation();
+				int node = TurnAroundAnimation();
 				this->requestedAnimation = node;
-				ShowPopup(node, 2);
+				ShowGrindPopup(node, 2);
 				IncrementGrindScore(3);
 				this->trickBoostFrames += 30;
 				this->trickWindowStart = 0x1A;
@@ -374,7 +374,7 @@ int CPlayer::UpdateGrind() {
 			if ((timer >= this->trickWindowStart && timer <= this->trickWindowEnd) || timer > this->trickWindowTimeout) {
 				int node = AdvanceComboAnimation();
 				this->requestedAnimation = node;
-				ShowPopup(node, 2);
+				ShowGrindPopup(node, 2);
 				IncrementGrindScore(2);
 				this->trickBoostFrames += 30;
 				this->trickWindowStart = 0x14;

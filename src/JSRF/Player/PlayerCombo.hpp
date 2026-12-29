@@ -23,7 +23,7 @@ BOOL testProfKMode(UINT index, UINT mask);
 extern int comboMultipliers[9][2];
 
 // Table indexed by the values of the table at CPlayer::popupTable, which
-// ShowPopup and ShowAnimationPopup pass to ShowWindowPopup
+// ShowGrindPopup and ShowAirTrickPopup pass to ShowWindowPopup
 extern UINT g_trickNameIds[98];
 
 #endif

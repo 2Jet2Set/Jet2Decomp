@@ -21,8 +21,8 @@ void CPlayer::UpdateClearOverlay() {
 // (projectileType for a bomb, else ballMode); targetId is the target's id, or -1 for the
 // one lockOnPointId names. Returns 0 while a throw is in progress.
 // The direction (0-7) is the angle to the target cut into eight sectors; the
-// two tables are mirrored by whether IsMirrored holds. On skates (movement
-// state 0 or 1, and not IsMirrored) the throw is an attack stance
+// two tables are chosen by whether IsFacingBackwards holds. On skates (movement
+// state 0 or 1, and not IsFacingBackwards) the throw is an attack stance
 // (animationLocked = 1, animation 0xB0 + direction); otherwise an animation
 // 0x102 + direction is started through EntryAnimationFrames.
 // The original keeps -1 (edi) and 6 (ebp) in registers from the top and zero
@@ -30,7 +30,7 @@ void CPlayer::UpdateClearOverlay() {
 // in every case of the stance switch (VC7 merges them back into one store
 // after it): the extra uses of 6 win it a register over 0. The stack slots
 // (target at esp+0x10, scratch vector at esp+0x1C) match only with the two
-// vectors in one array. The last mirrored step is a ternary of 7 and 5 (setg;
+// vectors in one array. The last backwards step is a ternary of 7 and 5 (setg;
 // lea [eax+eax+5]; mov), not arithmetic on the comparison.
 // Address: 0x0009B4E0
 // Status: matching
@@ -59,7 +59,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 		vectors[1].z = 100.0f;
 		TransformVertex(&vectors[0].x, &vectors[1].x);
 		PopMatrix();
-		direction = this->IsMirrored() != 0 ? 7 : 0;
+		direction = this->IsFacingBackwards() != 0 ? 7 : 0;
 	} else {
 		if (isBall == 0) {
 			this->projectileType = 1;
@@ -87,7 +87,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 		TransformVertex(&vectors[1].x, &vectors[0].x);
 		PopMatrix();
 		int angle = ATan(vectors[1].x, vectors[1].z);
-		if (this->IsMirrored() != 0) {
+		if (this->IsFacingBackwards() != 0) {
 			if (ABS(angle) <= 0x1555) {
 				direction = 7;
 			} else if (ABS(angle) >= 0x6AAA) {
@@ -135,7 +135,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 	vectors[1].z = 0.866f;
 	TransformVertex(&this->throwDirection.x, &vectors[1].x);
 	PopMatrix();
-	if (this->IsMirrored() == 0 && (this->movementState == MOVESTATE_SKATE || this->movementState == MOVESTATE_UNDEF)) {
+	if (this->IsFacingBackwards() == 0 && (this->movementState == MOVESTATE_SKATE || this->movementState == MOVESTATE_UNDEF)) {
 		this->throwWaitsForAnimation = 1;
 		switch (direction) {
 		case 1:
@@ -214,7 +214,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 
 // Starts the throw of an item (see ThrowBombOrBall for the version that aims at
 // a target): the player drops it behind. The direction code is 7 when
-// IsMirrored holds, else 0; the original compares it with 1, so the
+// IsFacingBackwards holds, else 0; the original compares it with 1, so the
 // result is always 0x102.
 // The store of 6 to throwTimer is written in both cases of the switch, as in
 // ThrowBombOrBall: VC7 merges it into one store scheduled after pop ebx; written
@@ -240,7 +240,7 @@ int CPlayer::PlaceMine() {
 	offset.z = -100.0f;
 	TransformVertex(&behind.x, &offset.x);
 	PopMatrix();
-	int direction = this->IsMirrored() != 0 ? 7 : 0;
+	int direction = this->IsFacingBackwards() != 0 ? 7 : 0;
 	offset.x = behind.x - this->position.x;
 	offset.z = behind.z - this->position.z;
 	int angle = ATan(offset.x, offset.z);
@@ -420,11 +420,11 @@ void CPlayer::PlayProfKGotGraffitiSoul() {
 // table local, a ternary or an index local give other registers.
 // Address: 0x0009BF70
 // Status: matching
-void CPlayer::ShowPopup(int animation, int nameGroup) {
+void CPlayer::ShowGrindPopup(int animation, int nameGroup) {
 	int row = this->GetStateEntry(animation)->popupRow;
 	if (row != -1) {
 		UINT value;
-		if (this->mirrored != 0) {
+		if (this->facingBackwards != 0) {
 			value = g_trickNameIds[((UINT (*)[2])this->popupTable)[row][1]];
 		} else {
 			value = g_trickNameIds[((UINT (*)[2])this->popupTable)[row][0]];
@@ -466,14 +466,14 @@ void CPlayer::IncrementGrindScore(UINT trickType) {
 	this->incrementCombo();
 }
 
-// ShowPopup with -1 as the popup's fourth argument (same spelling).
+// ShowGrindPopup with -1 as the popup's fourth argument (same spelling).
 // Address: 0x0009C0C0
 // Status: matching
-void CPlayer::ShowAnimationPopup(int animation) {
+void CPlayer::ShowAirTrickPopup(int animation) {
 	int row = this->GetStateEntry(animation)->popupRow;
 	if (row != -1) {
 		UINT value;
-		if (this->mirrored != 0) {
+		if (this->facingBackwards != 0) {
 			value = g_trickNameIds[((UINT (*)[2])this->popupTable)[row][1]];
 		} else {
 			value = g_trickNameIds[((UINT (*)[2])this->popupTable)[row][0]];

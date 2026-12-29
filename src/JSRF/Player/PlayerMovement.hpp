@@ -7,7 +7,7 @@ Declarations for the CPlayer methods 0x0008E130-0x0009063F.
 
 #include "PlayerCollision.hpp"
 
-#include "PlayerEffects.hpp" // CPickupEffect
+#include "PlayerEffects.hpp" // CAttachedEffect
 
 extern GraffitiSoulList g_graffitiSoulList;
 

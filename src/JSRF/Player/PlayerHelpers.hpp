@@ -137,11 +137,11 @@ BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 // Exec functions of the movement states (MovementStateFunc *[27]; a NULL
 // entry does nothing)
 typedef void (CPlayer::*MovementStateFunc)();
-extern MovementStateFunc g_movementStateFuncs1[27];
+extern MovementStateFunc g_movementFrameMethods[27];
 
 // Exec1Default functions of the movement states (0x0020D8A8, after
-// g_movementStateFuncs1)
-extern MovementStateFunc g_movementStateFuncs2[28];
+// g_movementFrameMethods)
+extern MovementStateFunc g_movementStateMethods[28];
 // Bone indices of the three positions CPlayer::Exec1Default keeps (0x0020D918)
 extern UINT g_holdBoneIndices[3];
 

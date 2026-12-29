@@ -40,7 +40,7 @@ int CPlayer::FindEnemyContact(int * side, float * length) {
 
 // Address: 0x0008E200
 // Status: matching
-int CPlayer::FindMiscContact(int * side, float * length) {
+int CPlayer::FindSlamContact(int * side, float * length) {
 	float depth = 0.0f;
 	float longest = 0.0f;
 	ColliderResult * deepest = NULL;
@@ -230,14 +230,14 @@ void CPlayer::TakePickups() {
 						ShowWindowPopup(cam->windowID, 3, node->soul.soulId, 0, 0);
 					}
 					createGraffitiSoulCollectView(this, node->soul.soulId);
-					new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
+					new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
 					this->PlayProfKGotGraffitiSoul();
 				}
 				break;
 			}
 			case 0x18:
 				createMysteryTapeCollectView(contact->otherSubtype);
-				new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
+				new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
 				break;
 			default:
 				switch (contact->otherSubtype & 0xFF) {
@@ -262,7 +262,7 @@ void CPlayer::TakePickups() {
 						if (this->stamina > this->staminaMax) {
 							this->stamina = this->staminaMax;
 						}
-						new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0x13, 0xB);
+						new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x13, 0xB);
 						this->PlayStaminaPickup();
 					}
 					break;
@@ -280,7 +280,7 @@ void CPlayer::TakePickups() {
 						this->heldItem = this->rollVsItem();
 						this->itemDelay = 0x78;
 						this->PlayVsItemPickup();
-						new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
+						new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
 					}
 					break;
 				}
@@ -291,7 +291,7 @@ void CPlayer::TakePickups() {
 		case 0x16:
 			if (GiveActiveFlag(this->controllerIndex, this->team, contact->otherSubtype)) {
 				this->PlayFlagGet();
-				new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
+				new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
 			}
 			break;
 		case 0xC:
@@ -330,7 +330,7 @@ void CPlayer::TakePickups() {
 						break;
 					default: {
 						UINT r = this->playerRNG(30);
-						if (this->movementState == 1 && !this->IsMirrored() && r < 20) {
+						if (this->movementState == 1 && !this->IsFacingBackwards() && r < 20) {
 							this->animationLocked = 1;
 							int * state = &this->carryAnimation;
 							if (r < 10) {
@@ -656,10 +656,10 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 			PopMatrix();
 			BOOL wall = FALSE;
 			if (g_collisionManager.TraceSegment(&this->stageQuery.results, &points[0], &points[1], &probe, 0x20, -1)) {
-				this->wallOnNegativeX = 0;
+				this->wallOnLeft = 0;
 				wall = TRUE;
 			} else if (g_collisionManager.TraceSegment(&this->stageQuery.results, &points[0], &points[2], &probe, 0x20, -1)) {
-				this->wallOnNegativeX = 1;
+				this->wallOnLeft = 1;
 				wall = TRUE;
 			}
 			if (wall) {
@@ -757,7 +757,7 @@ int CPlayer::AdvanceGrind(int * angle) {
 	this->stagePushZ = 0;
 	GrindPathNode * points;
 	int count;
-	if (this->railFound != 0) {
+	if (this->railOnStage != 0) {
 		points = this->railPath->nodes;
 		count = this->railPath->nodeCnt;
 	} else {
@@ -775,7 +775,7 @@ int CPlayer::AdvanceGrind(int * angle) {
 	next = base;
 	if (points != NULL) {
 		int index;
-		if (this->railForward != 0) {
+		if (this->railBackwards != 0) {
 			index = this->railSegment;
 			if (index > 0) {
 				this->PathPoint(&ends[0], points, index - 1, count);
@@ -815,9 +815,9 @@ int CPlayer::AdvanceGrind(int * angle) {
 					this->railDirection.z = ends[0].z - ends[1].z;
 					this->PathNormal(&normals[0], points, prev, count);
 					this->PathNormal(&normals[1], points, index, count);
-					this->railPoint.x = (normals[1].x - normals[0].x) * this->railT + normals[0].x;
-					this->railPoint.y = (normals[1].y - normals[0].y) * this->railT + normals[0].y;
-					this->railPoint.z = (normals[1].z - normals[0].z) * this->railT + normals[0].z;
+					this->railNormal.x = (normals[1].x - normals[0].x) * this->railT + normals[0].x;
+					this->railNormal.y = (normals[1].y - normals[0].y) * this->railT + normals[0].y;
+					this->railNormal.z = (normals[1].z - normals[0].z) * this->railT + normals[0].z;
 					this->PlaceOnPath(&next, &this->railDirection, points, count, index, this->railT, TRUE);
 					this->slopeAngle = this->Elevation(&this->railDirection);
 				} while (pos > length || pos < 0.0f);
@@ -865,9 +865,9 @@ int CPlayer::AdvanceGrind(int * angle) {
 					this->railDirection.z = ends[1].z - ends[0].z;
 					this->PathNormal(&normals[0], points, prev, count);
 					this->PathNormal(&normals[1], points, index, count);
-					this->railPoint.x = (normals[1].x - normals[0].x) * this->railT + normals[0].x;
-					this->railPoint.y = (normals[1].y - normals[0].y) * this->railT + normals[0].y;
-					this->railPoint.z = (normals[1].z - normals[0].z) * this->railT + normals[0].z;
+					this->railNormal.x = (normals[1].x - normals[0].x) * this->railT + normals[0].x;
+					this->railNormal.y = (normals[1].y - normals[0].y) * this->railT + normals[0].y;
+					this->railNormal.z = (normals[1].z - normals[0].z) * this->railT + normals[0].z;
 					this->PlaceOnPath(&next, &this->railDirection, points, count, index, this->railT, FALSE);
 					this->slopeAngle = this->Elevation(&this->railDirection);
 				} while (pos > length || pos < 0.0f);
@@ -883,14 +883,14 @@ int CPlayer::AdvanceGrind(int * angle) {
 	vNormalized(&this->railDirection, &this->railDirection);
 	dot = vDot(&this->railDirection, &up);
 	if (result == 2) {
-		if (this->railFound == 0) {
-			g_collisionManager.AddRailRider(this->railObjectId, this->m_ActID, this->railSegment, this->railT, (float)this->stats->weight, this->railForward);
+		if (this->railOnStage == 0) {
+			g_collisionManager.AddRailRider(this->railObjectId, this->m_ActID, this->railSegment, this->railT, (float)this->stats->weight, this->railBackwards);
 		}
-		if (FAbs(dot) > 0.9f || this->railPoint.y < 0.0f) {
+		if (FAbs(dot) > 0.9f || this->railNormal.y < 0.0f) {
 			this->verticalGrind = 1;
 			if (dot > 0.0f) this->verticalGrindUp = 1;
 			else this->verticalGrindUp = 0;
-			this->grindYaw = this->Yaw(&this->railPoint);
+			this->grindYaw = this->Yaw(&this->railNormal);
 		} else {
 			this->verticalGrind = 0;
 		}

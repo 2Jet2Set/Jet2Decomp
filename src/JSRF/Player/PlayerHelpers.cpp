@@ -472,7 +472,7 @@ void CPlayer::Exec0Default() {
 			this->Drown();
 			break;
 		case 1:
-			this->EnterPitRespawn();
+			this->PitFallToStart();
 			break;
 		case 2:
 			this->PitFall();
@@ -550,8 +550,8 @@ void CPlayer::Exec0Default() {
 	this->drawOffset.y = 0.0f;
 	this->drawOffset.z = 0.0f;
 	this->standingIdle = 0;
-	if (g_movementStateFuncs1[this->movementState] != NULL) {
-		(this->*g_movementStateFuncs1[this->movementState])();
+	if (g_movementFrameMethods[this->movementState] != NULL) {
+		(this->*g_movementFrameMethods[this->movementState])();
 	}
 	if (this->standingIdle != 0) {
 		if (this->lookingAround == 0) {
@@ -585,8 +585,8 @@ void CPlayer::Exec1Default() {
 	CRibbonTrail * effect;
 	this->grindBraking = 0;
 	this->onGround = 0;
-	if (g_movementStateFuncs2[this->movementState] != NULL) {
-		(this->*g_movementStateFuncs2[this->movementState])();
+	if (g_movementStateMethods[this->movementState] != NULL) {
+		(this->*g_movementStateMethods[this->movementState])();
 	}
 	this->TakeLockOn();
 	this->UpdatePose();
@@ -1298,9 +1298,9 @@ void CPlayer::PlaceOnPath(D3DVECTOR * base, D3DVECTOR * dir, GrindPathNode * poi
 	D3DVECTOR q;
 	this->LoadGrindPathStep();
 	PushIdentityMatrix();
-	BOOL flipped = this->FaceAlong(dir, &this->railPoint, FALSE, TRUE);
+	BOOL flipped = this->FaceAlong(dir, &this->railNormal, FALSE, TRUE);
 	TransposeMatrix();
-	TransformNormal((float *)&v, (float *)&this->railPoint);
+	TransformNormal((float *)&v, (float *)&this->railNormal);
 	int roll = ATan(-v.x, v.y);
 	PopMatrix();
 	this->MoveOnPath(&a, points, count, &index, &t, backwards, this->pathStep);
@@ -1310,7 +1310,7 @@ void CPlayer::PlaceOnPath(D3DVECTOR * base, D3DVECTOR * dir, GrindPathNode * poi
 	up.z = 0.0f;
 	vDiff(&d, &a, &b);
 	PushIdentityMatrix();
-	this->FaceAlong(&d, &this->railPoint, flipped, FALSE);
+	this->FaceAlong(&d, &this->railNormal, flipped, FALSE);
 	RotateZ(roll);
 	TransformNormal((float *)&w, (float *)&up);
 	this->angleX = this->Pitch(&w);
@@ -1772,7 +1772,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->moveVector.z = 0.0f;
 	this->moveLength = 0.0f;
 	this->groundY = this->position.y;
-	this->wallOnNegativeX = 0;
+	this->wallOnLeft = 0;
 	this->verticalGrind = 0;
 	this->grindYaw = 0;
 	PushIdentityMatrix();
@@ -1857,7 +1857,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->boostTimer = 0;
 	this->boostTargetPoint = -1;
 	this->boostEnded = 0;
-	this->mirrored = 0;
+	this->facingBackwards = 0;
 	this->modelVisible = 0;
 	this->animationFrame = 0.0f;
 	memset(&this->groundPlane, 0, sizeof(this->groundPlane));
@@ -1901,17 +1901,17 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->trickIndex = 0;
 	this->unused_0xACC = 0;
 	this->flipPlaying = 0;
-	this->riseFrames = 0;
+	this->jumpCurveFrames = 0;
 	this->phaseFrame = 0;
 	this->airComboOpen = 0;
 	this->airComboTimer = 0;
 	this->minAirComboTime = 0;
 	this->maxAirComboTime = 0;
-	this->railFound = 0;
+	this->railOnStage = 0;
 	this->railObjectId = 0;
 	this->railSegment = 0;
 	this->railT = 0.0f;
-	this->railForward = 0;
+	this->railBackwards = 0;
 	this->grindStopFrames = 0;
 	this->skipRailSearch = 0;
 	this->unused_0xB08 = 0;
@@ -1919,9 +1919,9 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->grindComboStep = 1;
 	this->grindComboSide = 0;
 	this->verticalGrindUp = 0;
-	this->railPoint.x = 0.0f;
-	this->railPoint.y = 0.0f;
-	this->railPoint.z = 0.0f;
+	this->railNormal.x = 0.0f;
+	this->railNormal.y = 0.0f;
+	this->railNormal.z = 0.0f;
 	this->railFrontOnly = 0;
 	this->ignoreHalfpipe = 0;
 	this->trickLockout = 0;
@@ -1954,19 +1954,19 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->halfpipeAirVelocity.x = 0.0f;
 	this->halfpipeAirVelocity.y = 0.0f;
 	this->halfpipeAirVelocity.z = 0.0f;
-	this->wallHeading = 0;
+	this->lipHeading = 0;
 	this->airTurnBlend = 0.0f;
-	this->wallQueryOn = 0;
-	this->wallFound = 0;
-	this->wallObjectId = 0;
-	this->wallSegment = 0;
-	this->wallT = 0.0f;
-	this->wallForward = 0;
-	this->wallPoint.x = 0.0f;
-	this->wallPoint.y = 0.0f;
-	this->wallPoint.z = 0.0f;
-	this->wallPath = 0;
-	this->wallObjectPath = 0;
+	this->lipQueryOn = 0;
+	this->lipOnStage = 0;
+	this->lipObjectId = 0;
+	this->lipSegment = 0;
+	this->lipT = 0.0f;
+	this->lipBackwards = 0;
+	this->lipPoint.x = 0.0f;
+	this->lipPoint.y = 0.0f;
+	this->lipPoint.z = 0.0f;
+	this->lipPath = 0;
+	this->lipObjectPath = 0;
 	this->vsItemPicture = 0;
 	this->powerupTimer = 0;
 	this->throwCooldown = 0;
@@ -2389,7 +2389,7 @@ void CPlayer::SumPushes(D3DVECTOR * out, CollisionContact * contacts, UINT count
 // Address: 0x0007F4E0
 // Status: matching
 BOOL CPlayer::IsTalkWaitOrTurn() {
-	if (this->movementState >= 24 && this->movementState <= 25) {
+	if (this->movementState >= MOVESTATE_TALKWAIT && this->movementState <= MOVESTATE_TALKTURN) {
 		return TRUE;
 	}
 	return FALSE;
@@ -3026,7 +3026,7 @@ void MatrixAngles(int * angles) {
 }
 
 // Address: 0x0020D838
-MovementStateFunc g_movementStateFuncs1[27] = {
+MovementStateFunc g_movementFrameMethods[27] = {
 	&CPlayer::UpdateSkateFrame,
 	&CPlayer::UpdateSkateFrame,
 	&CPlayer::UpdateAirFrame,
@@ -3035,15 +3035,15 @@ MovementStateFunc g_movementStateFuncs1[27] = {
 	&CPlayer::UpdateHalfpipeSkateFrame,
 	&CPlayer::UpdateHalfpipeAirFrame,
 	&CPlayer::UpdateHandplantFrame,
-	&CPlayer::ResetParentState,
+	&CPlayer::UpdateIdleFrame,
 	&CPlayer::UpdateGroundHitFrame,
 	&CPlayer::UpdateAirHitFrame,
-	&CPlayer::UpdateTagFrame,
-	&CPlayer::UpdateTagFrame,
-	&CPlayer::UpdateTagFrame,
-	&CPlayer::UpdateTagFrame,
-	&CPlayer::UpdateTagFrame,
-	&CPlayer::UpdateTagFrame,
+	&CPlayer::UpdateStageFallFrame,
+	&CPlayer::UpdateStageFallFrame,
+	&CPlayer::UpdateStageFallFrame,
+	&CPlayer::UpdateStageFallFrame,
+	&CPlayer::UpdateStageFallFrame,
+	&CPlayer::UpdateStageFallFrame,
 	&CPlayer::UpdateGroundHitFrame,
 	&CPlayer::UpdateGroundHitFrame,
 	&CPlayer::UpdateGroundHitFrame,
@@ -3057,9 +3057,9 @@ MovementStateFunc g_movementStateFuncs1[27] = {
 };
 
 // Address: 0x0020D8A8
-MovementStateFunc g_movementStateFuncs2[28] = {
-	&CPlayer::UpdateSkateMove,
-	&CPlayer::UpdateSkateMove,
+MovementStateFunc g_movementStateMethods[28] = {
+	&CPlayer::UpdateSkateState,
+	&CPlayer::UpdateSkateState,
 	&CPlayer::UpdateAirborneState,
 	&CPlayer::UpdateGrindState,
 	&CPlayer::UpdateWallrideState,
@@ -3071,12 +3071,12 @@ MovementStateFunc g_movementStateFuncs2[28] = {
 	&CPlayer::UpdateHeavyHit,
 	&CPlayer::UpdateDrown,
 	&CPlayer::SkateWhenAnimationDone,
-	&CPlayer::UpdatePitRespawn,
+	&CPlayer::UpdatePitToStart,
 	&CPlayer::SkateWhenAnimationDone,
 	&CPlayer::UpdatePit,
 	&CPlayer::SkateWhenAnimationDone,
 	&CPlayer::UpdateDrop,
-	&CPlayer::SteerCrawl,
+	&CPlayer::UpdateCrawl,
 	&CPlayer::UpdateRise,
 	&CPlayer::Nop0Arg,
 	&CPlayer::SkateIfVictoryDance,

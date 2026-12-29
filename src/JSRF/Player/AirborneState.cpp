@@ -81,7 +81,7 @@ void CPlayer::SetJumpCurve(float distance, UINT riseFrames, UINT fallFrames) {
 		fall += j + 1;
 	}
 	this->fallStep = distance / fall;
-	this->riseFrames = riseFrames + fallFrames;
+	this->jumpCurveFrames = riseFrames + fallFrames;
 	this->phaseFrame = 0;
 }
 
@@ -92,7 +92,7 @@ void CPlayer::SetFallCurve(float distance, int riseFrames, UINT fallFrames) {
 	for (UINT i = 0; i < fallFrames; i++) {
 		fall += i + 1;
 	}
-	this->fallStep = this->stats->jumpDistance / fall;
+	this->fallStep = this->stats->jumpHeight / fall;
 	this->verticalSpeed = 0.0f;
 }
 
@@ -100,7 +100,7 @@ void CPlayer::SetFallCurve(float distance, int riseFrames, UINT fallFrames) {
 // Address: 0x00099E70
 // Status: matching
 void CPlayer::SetCurveSpeed() {
-	float step = 1.0f / this->riseFrames;
+	float step = 1.0f / this->jumpCurveFrames;
 	__declspec(align(16)) D3DVECTOR4 points[2];
 	this->jumpCurve->GetPoint(&points[0], (UINT)(this->phaseFrame - 1) * step);
 	this->jumpCurve->GetPoint(&points[1], this->phaseFrame * step);
@@ -252,9 +252,9 @@ void CPlayer::UpdateAir() {
 			this->currentAnimation = this->airAnim;
 			this->airAnim = NextXTrickAnimation();
 			this->requestedAnimation = this->airAnim;
-			ShowAnimationPopup(this->airAnim);
+			ShowAirTrickPopup(this->airAnim);
 			airScore(2);
-			new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0xD, 0xB);
+			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0xD, 0xB);
 			playLongVoice();
 			this->airComboTimer = 0;
 			this->minAirComboTime = 0x2D;
@@ -272,13 +272,13 @@ void CPlayer::UpdateAir() {
 			this->currentAnimation = this->airAnim;
 			this->airAnim = NextYTrickAnimation();
 			this->requestedAnimation = this->airAnim;
-			ShowAnimationPopup(this->airAnim);
+			ShowAirTrickPopup(this->airAnim);
 			airScore(3);
 			playLongVoice();
 			this->airComboTimer = 0;
 			this->minAirComboTime = 0x3E;
 			this->maxAirComboTime = 0x57;
-			new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0xD, 0xB);
+			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0xD, 0xB);
 			this->airAnim = 0x6A;
 			this->airYTricks++;
 			this->airTricks++;
@@ -303,7 +303,7 @@ void CPlayer::UpdateAir() {
 			if (this->verticalSpeed > 0.0f) {
 				this->verticalSpeed = 0.0f;
 			}
-			this->phaseFrame = this->riseFrames;
+			this->phaseFrame = this->jumpCurveFrames;
 		} else {
 			SetCurveSpeed();
 		}
@@ -311,12 +311,12 @@ void CPlayer::UpdateAir() {
 			if (this->verticalSpeed > 0.0f) {
 				this->verticalSpeed = 0.0f;
 			}
-			this->phaseFrame = this->riseFrames;
+			this->phaseFrame = this->jumpCurveFrames;
 		}
 		if (this->verticalSpeed < 0.0f) {
 			this->pitch = 0;
 		}
-		if (this->phaseFrame < this->riseFrames) {
+		if (this->phaseFrame < this->jumpCurveFrames) {
 			break;
 		}
 	case 1:
@@ -510,10 +510,10 @@ void CPlayer::SetUpJump(UINT flags) {
 			this->airAnim = NextJumpTrickAnimation();
 			this->minAirComboTime = 0x2D;
 			this->maxAirComboTime = 0x44;
-			ShowAnimationPopup(this->airAnim);
+			ShowAirTrickPopup(this->airAnim);
 			airScore(1);
 			int frames = (int)EntryAnimationFrames(GetStateEntry(this->airAnim)->firstAnimation);
-			SetJumpCurve(this->stats->jumpDistance, frames / 2, frames / 2);
+			SetJumpCurve(this->stats->jumpHeight, frames / 2, frames / 2);
 			this->speedForwards = g_airTrickSpeedFactor * this->speedForwards;
 			this->airTrickPlaying = 1;
 			this->requestedAnimation = this->airAnim;
@@ -585,7 +585,7 @@ void CPlayer::SetUpJump(UINT flags) {
 				break;
 			}
 			this->requestedAnimation = this->airAnim;
-			SetJumpCurve(this->stats->jumpDistance, (int)((float)this->stats->jumpFrames * this->stats->riseShare), (int)((1.0f - this->stats->riseShare) * (float)this->stats->jumpFrames));
+			SetJumpCurve(this->stats->jumpHeight, (int)((float)this->stats->jumpFrames * this->stats->riseShare), (int)((1.0f - this->stats->riseShare) * (float)this->stats->jumpFrames));
 			playShortVoice();
 		}
 		this->jumpHeld = 1;
@@ -594,7 +594,7 @@ void CPlayer::SetUpJump(UINT flags) {
 	}
 	if (flags & 2) {
 		PlayerStats * s = this->stats;
-		SetFallCurve(s->jumpDistance, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
+		SetFallCurve(s->jumpHeight, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
 		this->airPhase = 1;
 		this->airState = 1;
 		this->airFrames = 0x24;
@@ -605,18 +605,18 @@ void CPlayer::SetUpJump(UINT flags) {
 		this->airState = 1;
 		PlayerStats * s = this->stats;
 		this->airPhase = 2;
-		SetFallCurve(s->jumpDistance, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
+		SetFallCurve(s->jumpHeight, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
 		this->requestedAnimation = 0xA0;
 	}
 	if (flags & 0x10) {
-		vAdd(&this->position, &this->railPoint);
+		vAdd(&this->position, &this->railNormal);
 		this->flipPlaying = 1;
 		PlayerStats * s = this->stats;
 		this->airPhase = 2;
 		this->airState = 0;
-		SetFallCurve(s->jumpDistance, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
+		SetFallCurve(s->jumpHeight, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
 		this->pitch = 0;
-		if (IsMirrored() != this->verticalGrindUp) {
+		if (IsFacingBackwards() != this->verticalGrindUp) {
 			this->airAnim = 0x77;
 			this->backflipCount++;
 		} else {
@@ -642,7 +642,7 @@ void CPlayer::SetUpJump(UINT flags) {
 			this->pitch = 0;
 			this->angleY = this->grindYaw;
 			PlayerStats * s = this->stats;
-			SetFallCurve(s->jumpDistance, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
+			SetFallCurve(s->jumpHeight, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
 			this->airPhase = 2;
 		}
 	}
@@ -711,7 +711,7 @@ void CPlayer::UpdateAirFrame() {
 
 // Address: 0x0009B290
 // Status: matching
-void CPlayer::ResetParentState() {
+void CPlayer::UpdateIdleFrame() {
 	this->requestedAnimation = 3;
 	((CPlayerInput *)getParentAction())->state = 0;
 }
@@ -745,7 +745,7 @@ void CPlayer::UpdateTalkFrame() {
 // Address: 0x0009B350
 // Status: matching
 void CPlayer::EnterTalkWait(int unused) {
-	this->movementState = 0x18;
+	this->movementState = MOVESTATE_TALKWAIT;
 	this->requestedAnimation = g_dialogueAnimations[((CPlayerInput *)getParentAction())->dialogueAnimation];
 }
 
@@ -774,7 +774,7 @@ void CPlayer::UpdateTalkWaitState() {
 // Address: 0x0009B3E0
 // Status: matching
 void CPlayer::EnterTalkTurn() {
-	this->movementState = 0x19;
+	this->movementState = MOVESTATE_TALKTURN;
 	this->requestedAnimation = g_dialogueAnimations[((CPlayerInput *)getParentAction())->dialogueAnimation];
 	this->currentAnimation = 0;
 	this->angleY = this->talkAngle;
@@ -818,14 +818,14 @@ PlayerContactMethod g_airborneContactMethods[12] = {
 	(PlayerContactMethod)&CPlayer::AirPlayerContact,
 	(PlayerContactMethod)&CPlayer::AirEnemyContact,
 	(PlayerContactMethod)&CPlayer::AirEnemyContact,
-	(PlayerContactMethod)&CPlayer::AirMiscContact,
+	(PlayerContactMethod)&CPlayer::AirSlamContact,
 	(PlayerContactMethod)&CPlayer::AirBarricadeContact,
 	(PlayerContactMethod)&CPlayer::AirExplosionContact,
 	(PlayerContactMethod)&CPlayer::FireContact,
 	(PlayerContactMethod)&CPlayer::AirGunContact,
 	(PlayerContactMethod)&CPlayer::ResetBoostToFlatSkate,
 	(PlayerContactMethod)&CPlayer::AirRammedContact,
-	(PlayerContactMethod)&CPlayer::AirMiscContact
+	(PlayerContactMethod)&CPlayer::AirSlamContact
 };
 
 

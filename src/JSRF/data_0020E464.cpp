@@ -19,5 +19,5 @@ PlayerContactMethod g_grindContactMethods[12] = {
 	0,
 	(PlayerContactMethod)&CPlayer::ResetBoost,
 	(PlayerContactMethod)&CPlayer::GrindRammedContact,
-	(PlayerContactMethod)&CPlayer::AirMiscContact
+	(PlayerContactMethod)&CPlayer::AirSlamContact
 };

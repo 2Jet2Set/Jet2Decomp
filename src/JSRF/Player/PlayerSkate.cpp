@@ -8,7 +8,7 @@ The object after PlayerStateTables: the order the compiler emits PlayerStateTabl
 
 // Address: 0x000A07C0
 // Status: matching
-void CPlayer::UpdateSkateMove() {
+void CPlayer::UpdateSkateState() {
 	int first;
 	int second;
 	int angle;
@@ -60,7 +60,7 @@ void CPlayer::DispatchSkateOnWall(int angle) {
 // jump button, the item and the spray, and the countdown of the dash.
 // Address: 0x000A08B0
 // Status: matching
-int CPlayer::UpdateSkateState(int afterContact) {
+int CPlayer::UpdateSkateActions(int afterContact) {
 	this->angleY += this->triangleTurn;
 	if (this->dead != 0 && this->willPlayVictoryDance == 0) {
 		die(0x16);
@@ -81,7 +81,7 @@ int CPlayer::UpdateSkateState(int afterContact) {
 		StartHalfpipeSkate(1, 0, 0, 0);
 		return 0;
 	}
-	if (IsMirrored() == 0 && (this->surfaceFlags & 0x10) == 0) {
+	if (IsFacingBackwards() == 0 && (this->surfaceFlags & 0x10) == 0) {
 		if (useItem(1)) {
 			if (this->lockedOn != 0) {
 				D3DVECTOR local;
@@ -262,13 +262,13 @@ void CPlayer::StartBraking() {
 // Address: 0x000A0EF0
 // Status: matching
 int CPlayer::SkateStep() {
-	return UpdateSkateState(0);
+	return UpdateSkateActions(0);
 }
 
 // Address: 0x000A0F00
 // Status: matching
 int CPlayer::SkateStepAfterContact() {
-	return UpdateSkateState(1);
+	return UpdateSkateActions(1);
 }
 
 // The skate state step: turns the player towards the lock-on target, the graffiti camera or
@@ -367,7 +367,7 @@ void CPlayer::UpdateSkate() {
 		}
 		BOOL spin = FALSE;
 		if (IsComputerPlayer()) {
-			if (this->mirrored != 0 && this->animationLocked == 0 && this->currentAnimation != 0x11) {
+			if (this->facingBackwards != 0 && this->animationLocked == 0 && this->currentAnimation != 0x11) {
 				spin = TRUE;
 			}
 		} else {
@@ -595,7 +595,7 @@ void CPlayer::UpdateSkate() {
 	}
 }
 
-// The turn dispatchers and what each does for the eight directions.
+// The methods for the result of the move and what each does for the eight directions.
 
 // Address: 0x00215230
 PlayerAngleMethod g_skateMoveResultMethods[4] = {

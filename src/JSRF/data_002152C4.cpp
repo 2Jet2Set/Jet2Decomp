@@ -19,5 +19,5 @@ PlayerContactMethod g_wallrideContactMethods[12] = {
 	0,
 	(PlayerContactMethod)&CPlayer::ResetBoostToFlatSkate,
 	(PlayerContactMethod)&CPlayer::AirRammedContact,
-	(PlayerContactMethod)&CPlayer::AirMiscContact
+	(PlayerContactMethod)&CPlayer::AirSlamContact
 };

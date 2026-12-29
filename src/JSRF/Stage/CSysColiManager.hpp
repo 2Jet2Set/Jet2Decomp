@@ -61,7 +61,7 @@ struct GrindPathNode {
 struct GrindPath {
 	GrindPathNode * nodes;   // 0x00
 	UINT            nodeCnt; // 0x04
-	UINT            flags;   // 0x08, bit 0: a point rail, bit 1: a wall
+	UINT            flags;   // 0x08, bit 0: a point rail, bit 1: the lip of a halfpipe
 	AABB            bounds;  // 0x0C
 };
 
@@ -376,7 +376,7 @@ struct RailRider {
 	int   segment;  // 0x04
 	float t;        // 0x08, how far along the segment
 	float weight;   // 0x0C
-	BOOL  forward;  // 0x10
+	BOOL  backwards; // 0x10
 };
 
 // A node of objectGrindPathLists (by id & 0xFF): the rail of an object
@@ -405,14 +405,14 @@ struct ObjectGrindPathEntry {
 	int  objectId;
 };
 
-// What FindRails records of a rail (or wall) it found near a segment (0x20
+// What FindRails records of a rail (or lip) it found near a segment (0x20
 // bytes), and of the rail of an object (0x28 bytes)
 struct GrindPathHit {
 	GrindPath * path;       // 0x00
 	D3DVECTOR   point;      // 0x04, the nearest point of the rail
 	UINT        segment;    // 0x10, the node it ends at
 	float       t;          // 0x14, how far along the segment
-	BOOL        forward;    // 0x18, the rail runs the way the query faces
+	BOOL        backwards;  // 0x18, the query faces against the order of the nodes
 	float       distance;   // 0x1C, from the start of the query segment
 };
 struct ObjectGrindPathHit {
@@ -420,7 +420,7 @@ struct ObjectGrindPathHit {
 	D3DVECTOR             point;
 	UINT                  segment;
 	float                 t;
-	BOOL                  forward;
+	BOOL                  backwards;
 	float                 distance;
 	UINT                  id;       // 0x20
 	UINT                  unused_0x24;
@@ -511,7 +511,7 @@ struct CSysColiManager {
 	void RemoveObject(ObjectCollisionNode * node);
 	void AddRider(UINT id, int actId, D3DVECTOR * position, float weight);
 	ObjectGrindPathNode * FindGrindPathNode(UINT id);
-	void AddRailRider(UINT id, int actId, int segment, float t, float weight, BOOL forward);
+	void AddRailRider(UINT id, int actId, int segment, float t, float weight, BOOL backwards);
 	void SegmentBounds(AABB * out, D3DVECTOR * a, D3DVECTOR * b);
 	void SegmentBoundsGrown(AABB * out, D3DVECTOR * a, D3DVECTOR * b, float extent);
 	void TriangleBounds(AABB * out, D3DVECTOR * a, D3DVECTOR * b, D3DVECTOR * c);

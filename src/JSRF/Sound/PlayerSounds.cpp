@@ -359,7 +359,7 @@ void CPlayer::wallride(int unused) {
 	this->wallrideTimer = this->params->wallrideTime;
 	this->verticalSpeed = 0.0f;
 	this->speedForwards = this->stats->grindWallrideStartSpeedMultiplier * this->speedForwards;
-	this->requestedAnimation = (this->wallOnNegativeX != 0 ? -5 : 0) + 0x55;
+	this->requestedAnimation = (this->wallOnLeft != 0 ? -5 : 0) + 0x55;
 	PlaySlideSound();
 	StopFallVoice();
 	ShowWallridePopup();

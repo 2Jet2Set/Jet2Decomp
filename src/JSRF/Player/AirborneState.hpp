@@ -9,7 +9,7 @@ handlers of the dialogue and respawn states.
 #define AIRBORNESTATE_HPP
 
 #include "PlayerCollision.hpp"
-#include "PlayerMovement.hpp" // CPickupEffect
+#include "PlayerMovement.hpp" // CAttachedEffect
 
 #include "../../MUSASHI/CurveBase.hpp"
 

@@ -539,7 +539,7 @@ void PlayerCamera::WallrideCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 	eye->y = behind.y;
 	eye->z = Cos(angle) * dist + target->z;
 	this->fov = TurnAngle(this->fov, fov, 0xB6);
-	if (player->wallOnNegativeX != 0) {
+	if (player->wallOnLeft != 0) {
 		this->roll = TurnAngle(this->roll, 0x4000, 0xB6);
 	} else {
 		this->roll = TurnAngle(this->roll, -0x4000, 0xB6);

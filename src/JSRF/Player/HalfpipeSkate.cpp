@@ -8,7 +8,7 @@ A separate object: functions of PlayerGrind call forward into it, and a function
 
 // Address: 0x000992D0
 // Status: matching
-void CPlayer::StartHalfpipeSkate(int fromLanding, int createEffect, int playLanding, float speed) {
+void CPlayer::StartHalfpipeSkate(int takeSpeed, int createEffect, int playLanding, float speed) {
 	if (this->cameraMode != CAMMODE_LOCKON) {
 		this->cameraMode = CAMMODE_DEFAULT;
 	}
@@ -22,7 +22,7 @@ void CPlayer::StartHalfpipeSkate(int fromLanding, int createEffect, int playLand
 	SaveHandplantAngles();
 	this->halfpipePushFrame = 0;
 	this->requestedAnimation = 9;
-	if (fromLanding != 0) {
+	if (takeSpeed != 0) {
 		this->leavingHandplant = 0;
 		this->halfpipeSpeed = this->speedForwards;
 	}
@@ -46,7 +46,7 @@ void CPlayer::StartHalfpipeSkate(int fromLanding, int createEffect, int playLand
 
 // Chooses the skating action in the halfpipe by the angle to the wall
 // (angleFromUp) against the thresholds of the stats row: beyond 0xE8 the player
-// turns towards the pipe by 0xF0/60 per frame, beyond 0xD8 SteerTowardsPipe steers,
+// turns towards the pipe by 0xF0/60 per frame, beyond 0xD8 SteerDownhill steers,
 // else SteerHalfpipe. The store of 0x77 follows each inner if/else once: VC7
 // copies it into both arms (after pop edi in the angle arm); written in each
 // arm with a goto past the rest, the two SteerHalfpipe arms are merged into
@@ -70,7 +70,7 @@ void CPlayer::UpdateHalfpipeSkate() {
 		if (!(this->speedForwards < this->stats->move[this->invincible].steerMinSpeed) && StickMagnitude() != 0.0f) {
 			SteerHalfpipe();
 		} else {
-			SteerTowardsPipe(this->stats->move[this->invincible].steerRate);
+			SteerDownhill(this->stats->move[this->invincible].steerRate);
 		}
 		this->halfpipePushFrame = 0x77;
 	} else {
@@ -142,7 +142,7 @@ void CPlayer::halfpipeAir() {
 		this->cameraMode = CAMMODE_HALFPIPEAIR;
 	}
 	PlayerStats * s = this->stats;
-	SetFallCurve(s->jumpDistance, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
+	SetFallCurve(s->jumpHeight, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
 	this->fallStep = this->fallStep * 0.6f;
 	this->halfpipeMinRiseSpeed = this->fallStep * 30.0f;
 	PushIdentityMatrix();
@@ -173,7 +173,7 @@ void CPlayer::halfpipeAir() {
 		this->airAnim = NextJumpTrickAnimation();
 		this->minAirComboTime = 0x2D;
 		this->maxAirComboTime = 0x44;
-		ShowAnimationPopup(this->airAnim);
+		ShowAirTrickPopup(this->airAnim);
 		airScore(1);
 		this->halfpipeAirCount++;
 		this->airComboOpen = 1;
@@ -195,9 +195,9 @@ void CPlayer::halfpipeAir() {
 	across.y = 0;
 	across.z = Cos(side);
 	if (vDot(&across, &this->halfpipeAirVelocity) > 0.0f) {
-		this->wallHeading = side;
+		this->lipHeading = side;
 	} else {
-		this->wallHeading = heading - 0x4000;
+		this->lipHeading = heading - 0x4000;
 	}
 	this->takeoffY = this->position.y;
 	this->triangleOffset = this->triangleMove;
@@ -206,7 +206,7 @@ void CPlayer::halfpipeAir() {
 	this->jumpHeld = 1;
 	this->triangleOffset.y = 0;
 	this->airTurnBlend = 0;
-	this->wallQueryOn = 0;
+	this->lipQueryOn = 0;
 	playLongVoice();
 	this->layersDisabled = 0;
 	this->movementState = MOVESTATE_PIPEAIR;

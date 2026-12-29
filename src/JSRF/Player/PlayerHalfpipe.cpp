@@ -8,7 +8,7 @@ The object after PlayerGrind: the order the compiler emits PlayerGrind in ends t
 
 // Address: 0x00098760
 // Status: matching
-void CPlayer::SteerTowardsPipe(int turnRate) {
+void CPlayer::SteerDownhill(int turnRate) {
 	int target = this->downHeading;
 	this->angleY = TurnAngle(this->angleY, target, turnRate / 60);
 }
@@ -265,9 +265,9 @@ void CPlayer::UpdateHalfpipeAir() {
 			int node = NextXTrickAnimation();
 			this->airAnim = node;
 			this->requestedAnimation = node;
-			ShowAnimationPopup(node);
+			ShowAirTrickPopup(node);
 			airScore(2);
-			new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0xD, 0xB);
+			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0xD, 0xB);
 			playLongVoice();
 			this->airComboTimer = 0;
 			this->minAirComboTime = 0x2D;
@@ -286,13 +286,13 @@ void CPlayer::UpdateHalfpipeAir() {
 			int node = NextYTrickAnimation();
 			this->airAnim = node;
 			this->requestedAnimation = node;
-			ShowAnimationPopup(node);
+			ShowAirTrickPopup(node);
 			airScore(3);
 			playLongVoice();
 			this->airComboTimer = 0;
 			this->minAirComboTime = 0x3E;
 			this->maxAirComboTime = 0x57;
-			new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0xD, 0xB);
+			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0xD, 0xB);
 			this->airAnim = 0x6A;
 			this->airYTricks++;
 			this->airTricks++;
@@ -381,14 +381,14 @@ PlayerMethod g_halfpipeItemMethods[8] = {
 
 // Address: 0x0020E584
 PlayerMethod g_halfpipeLandingMethods[8] = {
-	(PlayerMethod)&CPlayer::ResolveLanding,
-	(PlayerMethod)&CPlayer::ResolveLanding,
-	(PlayerMethod)&CPlayer::ResolveLanding,
-	(PlayerMethod)&CPlayer::ResolveLanding,
-	(PlayerMethod)&CPlayer::ResolveLanding,
-	(PlayerMethod)&CPlayer::ResolveLanding,
-	(PlayerMethod)&CPlayer::ResolveLanding,
-	(PlayerMethod)&CPlayer::ResolveLanding
+	(PlayerMethod)&CPlayer::ResolveHalfpipeLanding,
+	(PlayerMethod)&CPlayer::ResolveHalfpipeLanding,
+	(PlayerMethod)&CPlayer::ResolveHalfpipeLanding,
+	(PlayerMethod)&CPlayer::ResolveHalfpipeLanding,
+	(PlayerMethod)&CPlayer::ResolveHalfpipeLanding,
+	(PlayerMethod)&CPlayer::ResolveHalfpipeLanding,
+	(PlayerMethod)&CPlayer::ResolveHalfpipeLanding,
+	(PlayerMethod)&CPlayer::ResolveHalfpipeLanding
 };
 
 // Address: 0x0020E5A4

@@ -65,7 +65,7 @@ int CPlayer::MoveWallRide(int * out) {
 		PopMatrix();
 		int * angle = out;
 		BOOL wall = FALSE;
-		if (this->wallOnNegativeX) {
+		if (this->wallOnLeft) {
 			if (g_collisionManager.TraceSegment(&this->stageQuery.results, &ray[0], &ray[2], &probe, 0x20, -1)) {
 				wall = TRUE;
 			}
@@ -148,9 +148,9 @@ int CPlayer::MoveWallRide(int * out) {
 
 // Address: 0x00090CA0
 // Status: matching
-// Airborne/ground variant of MoveWallRide that also keeps the step on the ground (wallQueryOn set: MoveAlongWall
-// gives the ground point below) and tests the move against the rails and walls (FindRail, FindWall,
-// HitStageDefault). The original calls FindWall with pos before pos is assigned (an uninitialized read); that is
+// Variant of MoveWallRide for the air of a halfpipe: keeps the step over the lip (lipQueryOn set: MoveAlongLip
+// gives the point of the lip below) and tests the move against the rails and lips (FindRail, FindLip,
+// HitStageDefault). The original calls FindLip with pos before pos is assigned (an uninitialized read); that is
 // retained. Each of the two arms that start the step goes on to turn the step into the next position itself: the
 // compiler merges the two tails, and a merged tail has its independent instructions in the reverse of the order
 // they were written in. `ground` is also the push-out vector of PushOut (one slot in the original).
@@ -165,13 +165,13 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 	D3DVECTOR moved[5];
 	CollisionContact contacts[20];
 	BOOL onWall = FALSE;
-	if (this->wallQueryOn != 0) {
-		this->wallHeading = this->MoveAlongWall(&ground);
+	if (this->lipQueryOn != 0) {
+		this->lipHeading = this->MoveAlongLip(&ground);
 		if (this->position.y >= ground.y) {
 			ground.y = this->position.y;
 			PushIdentityMatrix();
 			TranslateCoord(&ground.x);
-			RotateY(this->wallHeading);
+			RotateY(this->lipHeading);
 			Translate(0.0f, this->verticalSpeed, 0.0f);
 			TransformVertex(&step.x, NULL);
 			PopMatrix();
@@ -184,7 +184,7 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 			PopMatrix();
 			onWall = TRUE;
 		} else {
-			this->wallQueryOn = 0;
+			this->lipQueryOn = 0;
 		}
 	}
 	if (!onWall) {
@@ -192,7 +192,7 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 		TranslateCoord(&this->position.x);
 		TranslateCoord(&this->triangleOffset.x);
 		TranslateCoord(&this->stagePushX);
-		RotateY(this->wallHeading);
+		RotateY(this->lipHeading);
 		Translate(0.0f, this->verticalSpeed, this->speedForwards);
 		TransformVertex(&step.x, NULL);
 		PopMatrix();
@@ -211,13 +211,13 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 	this->stagePushX = 0;
 	this->stagePushY = 0;
 	this->stagePushZ = 0;
-	if (this->wallQueryOn == 0 && this->verticalSpeed > 0.0f) {
-		if (this->FindWall(&step, &this->position)) {
-			this->wallQueryOn = 1;
+	if (this->lipQueryOn == 0 && this->verticalSpeed > 0.0f) {
+		if (this->FindLip(&step, &this->position)) {
+			this->lipQueryOn = 1;
 		}
-		if (this->wallQueryOn == 0) {
-			if (this->FindWall(&pos, &this->bodyPoint5) || this->FindWall(&pos, &this->bodyPoint6)) {
-				this->wallQueryOn = 1;
+		if (this->lipQueryOn == 0) {
+			if (this->FindLip(&pos, &this->bodyPoint5) || this->FindLip(&pos, &this->bodyPoint6)) {
+				this->lipQueryOn = 1;
 			}
 		}
 	}
@@ -334,7 +334,7 @@ int CPlayer::FindPriorityContact(int * side, int * speed) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
-				return FindMiscContact(side, (float *)speed);
+				return FindSlamContact(side, (float *)speed);
 			case 5:
 				switch (c->selfCondition) {
 				case 0: break;
@@ -605,7 +605,7 @@ void CPlayer::SetPitchFromSlope() {
 
 // Address: 0x00091AB0
 // Status: matching
-void CPlayer::UpdateTagFrame() {
+void CPlayer::UpdateStageFallFrame() {
 	PlaceBackTag();
 }
 
@@ -651,7 +651,7 @@ void CPlayer::SkateWhenAnimationDone() {
 
 // Address: 0x00091C30
 // Status: matching
-void CPlayer::UpdatePitRespawn() {
+void CPlayer::UpdatePitToStart() {
 	this->position.x += this->respawnStepX;
 	this->position.y += this->respawnStepY;
 	this->position.z += this->respawnStepZ;
@@ -672,7 +672,7 @@ void CPlayer::UpdatePitRespawn() {
 		}
 		this->cameraMode = 3;
 		this->requestedAnimation = 0x9F;
-		this->movementState = 0xE;
+		this->movementState = MOVESTATE_RESPAWNATSTART;
 		SetCameraFade(0, 1.0f / 60.0f);
 		StopFallVoice();
 		DealDamage(this->stats->damageStageFall, -1, 0, 0);
@@ -734,7 +734,7 @@ int CPlayer::ReverseHitDamaged() {
 	this->movementState = 9;
 	this->hitAnimationOver = 0;
 	this->requestedAnimation = 0x95;
-	DealDamage(this->stats->damageHardLanding, 2, 2, 1);
+	DealDamage(this->stats->damageReverseHit, 2, 2, 1);
 	return 1;
 }
 
@@ -745,12 +745,12 @@ int CPlayer::ReverseHeavyHit() {
 	this->cameraMode = 3;
 	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor);
 	this->skipRailSearch = 1;
-	SetFallStep(this->stats->landDistance, this->stats->landFrames >> 1);
+	SetFallStep(this->stats->knockHeight, this->stats->knockFrames >> 1);
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = 10;
 	this->requestedAnimation = 0x96;
-	DealDamage(this->stats->damageHardLanding, 2, 2, 1);
+	DealDamage(this->stats->damageReverseHit, 2, 2, 1);
 	return 1;
 }
 
@@ -761,12 +761,12 @@ int CPlayer::ReverseHalfHeavyHit() {
 	this->cameraMode = 3;
 	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor);
 	this->skipRailSearch = 1;
-	SetFallStep(this->stats->landDistance, this->stats->landFrames >> 1);
+	SetFallStep(this->stats->knockHeight, this->stats->knockFrames >> 1);
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = 10;
 	this->requestedAnimation = 0x96;
-	DealDamage(this->stats->damageHardLanding, 2, 2, 1);
+	DealDamage(this->stats->damageReverseHit, 2, 2, 1);
 	return 1;
 }
 
@@ -777,7 +777,7 @@ int CPlayer::KnockBackward() {
 	this->speedForwards = -0.92592591f;
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
-	SetJumpSteps(this->stats->landDistance, this->stats->landFrames >> 1, this->stats->landFrames >> 1);
+	SetJumpSteps(this->stats->knockHeight, this->stats->knockFrames >> 1, this->stats->knockFrames >> 1);
 	SetPitchFromSlope();
 	this->triangleOffset = this->triangleMove;
 	this->pitch = 0;
@@ -820,7 +820,7 @@ int CPlayer::KnockForward() {
 	this->speedForwards = 0.92592591f;
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
-	SetJumpSteps(this->stats->landDistance, this->stats->landFrames >> 1, this->stats->landFrames >> 1);
+	SetJumpSteps(this->stats->knockHeight, this->stats->knockFrames >> 1, this->stats->knockFrames >> 1);
 	SetPitchFromSlope();
 	this->triangleOffset = this->triangleMove;
 	this->pitch = 0;
@@ -861,7 +861,7 @@ int CPlayer::KnockBackwardInAir() {
 	this->speedForwards = -0.92592591f;
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
-	SetJumpSteps(this->stats->landDistance, this->stats->landFrames >> 1, this->stats->landFrames >> 1);
+	SetJumpSteps(this->stats->knockHeight, this->stats->knockFrames >> 1, this->stats->knockFrames >> 1);
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = 10;
@@ -876,7 +876,7 @@ int CPlayer::FallFromFrontHit() {
 	this->cameraMode = 3;
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
-	SetFallStep(this->stats->landDistance, this->stats->landFrames >> 1);
+	SetFallStep(this->stats->knockHeight, this->stats->knockFrames >> 1);
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = 10;
@@ -891,7 +891,7 @@ int CPlayer::KnockForwardInAir() {
 	this->speedForwards = 0.92592591f;
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
-	SetJumpSteps(this->stats->landDistance, this->stats->landFrames >> 1, this->stats->landFrames >> 1);
+	SetJumpSteps(this->stats->knockHeight, this->stats->knockFrames >> 1, this->stats->knockFrames >> 1);
 	this->pitch = 0;
 	this->movementState = 10;
 	this->requestedAnimation = 0x99;
@@ -905,7 +905,7 @@ int CPlayer::FallFromRearHit() {
 	this->cameraMode = 3;
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
-	SetFallStep(this->stats->landDistance, this->stats->landFrames >> 1);
+	SetFallStep(this->stats->knockHeight, this->stats->knockFrames >> 1);
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = 10;
@@ -943,13 +943,13 @@ int CPlayer::Drown() {
 
 // Address: 0x00092690
 // Status: matching
-int CPlayer::EnterPitRespawn() {
+int CPlayer::PitFallToStart() {
 	this->cameraMode = 11;
 	this->respawnTimer = 60;
 	this->requestedAnimation = 0x80;
 	SetCameraFade(0xFF000000, 1.0f / 60.0f);
 	this->respawnStepX = this->position.x - this->lastPosition.x;
-	this->movementState = 13;
+	this->movementState = MOVESTATE_PITTOSTART;
 	this->respawnStepY = this->position.y - this->lastPosition.y;
 	this->respawnStepZ = this->position.z - this->lastPosition.z;
 	PlayProfKPit();
@@ -1034,7 +1034,7 @@ void CPlayer::PassBall(int controllerIndex, int team) {
 // Address: 0x000929A0
 // Status: matching
 void CPlayer::EnterHeavyHit() {
-	SetFallStep(this->stats->landDistance, this->stats->landFrames >> 1);
+	SetFallStep(this->stats->knockHeight, this->stats->knockFrames >> 1);
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = 10;
@@ -1407,7 +1407,7 @@ PlayerIntMethod g_grindPlayerNotFastSoftHandlers[12] = { &CPlayer::ReverseDropBa
 PlayerIntMethod g_grindRammedHandlers[12] = { &CPlayer::GrindTiredKnockBackward, &CPlayer::GrindTiredKnockBackward, &CPlayer::GrindTiredKnockBackward, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush };
 
 // Address: 0x0020E08C
-PlayerIntMethod g_miscContactHandlers[12] = { &CPlayer::KnockBackward, &CPlayer::KnockBackward, &CPlayer::KnockBackward, &CPlayer::ReverseFromFrontHit, &CPlayer::ReverseFromSideHit, &CPlayer::ReverseFromSideHit, &CPlayer::KnockForward, &CPlayer::KnockForward, &CPlayer::KnockForward, &CPlayer::BrakeFromRearHit, &CPlayer::BrakeFromRearSideHit, &CPlayer::BrakeFromRearSideHit };
+PlayerIntMethod g_slamContactHandlers[12] = { &CPlayer::KnockBackward, &CPlayer::KnockBackward, &CPlayer::KnockBackward, &CPlayer::ReverseFromFrontHit, &CPlayer::ReverseFromSideHit, &CPlayer::ReverseFromSideHit, &CPlayer::KnockForward, &CPlayer::KnockForward, &CPlayer::KnockForward, &CPlayer::BrakeFromRearHit, &CPlayer::BrakeFromRearSideHit, &CPlayer::BrakeFromRearSideHit };
 
 // Address: 0x0020E0BC
 PlayerIntMethod g_airMiscHandlers[12] = { &CPlayer::KnockBackwardInAir, &CPlayer::KnockBackwardInAir, &CPlayer::KnockBackwardInAir, &CPlayer::FallFromFrontHit, &CPlayer::FallFromFrontHit, &CPlayer::FallFromFrontHit, &CPlayer::KnockForwardInAir, &CPlayer::KnockForwardInAir, &CPlayer::KnockForwardInAir, &CPlayer::FallFromRearHit, &CPlayer::FallFromRearHit, &CPlayer::FallFromRearHit };
@@ -1461,7 +1461,7 @@ PlayerIntMethod g_groundRammedHandlers[12] = { &CPlayer::TurnTiredKnockBackward,
 PlayerIntMethod g_airRammedHandlers[12] = { &CPlayer::TurnTiredKnockBackwardInAir, &CPlayer::TurnTiredKnockBackwardInAir, &CPlayer::TurnTiredKnockBackwardInAir, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush };
 
 // Address: 0x0020E3EC
-PlayerIntMethod g_unusedSkateContactHandlers[12] = { 0, (PlayerIntMethod)&CPlayer::GroundPlayerContact, (PlayerIntMethod)&CPlayer::GroundEnemyContact, (PlayerIntMethod)&CPlayer::GroundEnemyContact, (PlayerIntMethod)&CPlayer::MiscContact, (PlayerIntMethod)&CPlayer::BarricadeContact, (PlayerIntMethod)&CPlayer::ExplosionContact, (PlayerIntMethod)&CPlayer::FireContact, (PlayerIntMethod)&CPlayer::GunContact, (PlayerIntMethod)&CPlayer::ResetBoostToFlatSkate, (PlayerIntMethod)&CPlayer::GroundRammedContact, (PlayerIntMethod)&CPlayer::MiscContact };
+PlayerIntMethod g_unusedSkateContactMethods[12] = { 0, (PlayerIntMethod)&CPlayer::GroundPlayerContact, (PlayerIntMethod)&CPlayer::GroundEnemyContact, (PlayerIntMethod)&CPlayer::GroundEnemyContact, (PlayerIntMethod)&CPlayer::SlamContact, (PlayerIntMethod)&CPlayer::BarricadeContact, (PlayerIntMethod)&CPlayer::ExplosionContact, (PlayerIntMethod)&CPlayer::FireContact, (PlayerIntMethod)&CPlayer::GunContact, (PlayerIntMethod)&CPlayer::ResetBoostToFlatSkate, (PlayerIntMethod)&CPlayer::GroundRammedContact, (PlayerIntMethod)&CPlayer::SlamContact };
 
 // Address: 0x00257BF8
 // Layout: stand-in (12 bytes of the original's .bss that no code reads, ahead of the contact tables; they are

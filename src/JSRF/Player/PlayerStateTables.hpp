@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Player/PlayerStateTables.hpp
 Declarations for the CPlayer methods at 0x000A0120-0x000A1C46: the movement
 state table, the animation table, the next animation of the combo and air
-sequences, and the skate state step (UpdateSkateState to RumbleHit).
+sequences, and the skate state step (UpdateSkateActions to RumbleHit).
 
 */
 
@@ -13,8 +13,8 @@ sequences, and the skate state step (UpdateSkateState to RumbleHit).
 #include "../Mission/RacePathManager.hpp" // CRumble (rumble player)
 #include "PlayerGrind.hpp" // GRIND
 
-// One variant (0x30 bytes) of an entry of the table of the player's movement
-// states that GetStateEntry gives; the numbers are the offsets in the variant
+// One variant (0x30 bytes) of an entry of the table of the player's animations
+// (by currentAnimation) that GetStateEntry gives; the numbers are the offsets in the variant
 struct PlayerStateEntry {
 	int   poseKind;  // which update function runs the state (UpdatePose switch)
 	float firstStep;  // frames per step of the first animation
@@ -26,17 +26,17 @@ struct PlayerStateEntry {
 	UINT  followBlendKind;  // how the blend of the following animation is made, 2 reads the curve at blendCurve
 	float followBlendStep;  // step of the blend
 	int   trailKind;  // which set of graphics settings (GST_GIZA_*) shapes the trail
-	int   popupRow;   // row of popupTable shown for the state (ShowPopup), -1 for none
-	UINT  flags;     // 0x2C: 1, 2, 0x40 turn bookkeeping; 4, 8 mirror the state; 0x10, 0x20 unmirror; 0x100
+	int   popupRow;   // row of popupTable shown for the state (ShowGrindPopup), -1 for none
+	UINT  flags;     // 0x2C: 1, 2, 0x40 turn bookkeeping; 4, 8 face backwards on entry and after; 0x10, 0x20 ahead; 0x100 falls backward
 };
 
 // The movement block the player is using (PlayerStats::move[invincible])
 #define MOVEROW(p) (&(p)->stats->move[(p)->invincible])
 
-// Each state has the normal variant and the one for the mirrored player (mirrored)
+// Each animation has the normal variant and the one for the player facing backwards
 struct PlayerStatePair {
 	PlayerStateEntry normal;
-	PlayerStateEntry mirrored;
+	PlayerStateEntry facingBackwards;
 };
 
 // An entry of the table of animations (0x18 bytes): the animation of the
@@ -62,7 +62,7 @@ extern UINT g_partModel1Variants[4];
 extern UINT g_partModel2Variants[4];
 extern UINT g_comboStartAnimations[6];
 extern UINT g_comboSideAnimations[12];
-extern UINT g_mirroredComboAnimations[6];
+extern UINT g_turnComboAnimations[6];
 extern UINT g_comboFollowAnimations[6];
 extern UINT g_jumpTrickAnimations[4];
 extern UINT g_xTrickAnimations[4];

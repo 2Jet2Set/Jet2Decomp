@@ -12,12 +12,12 @@ PlayerContactMethod g_skateContactMethods[12] = {
 	(PlayerContactMethod)&CPlayer::GroundPlayerContact,
 	(PlayerContactMethod)&CPlayer::GroundEnemyContact,
 	(PlayerContactMethod)&CPlayer::GroundEnemyContact,
-	(PlayerContactMethod)&CPlayer::MiscContact,
+	(PlayerContactMethod)&CPlayer::SlamContact,
 	(PlayerContactMethod)&CPlayer::BarricadeContact,
 	(PlayerContactMethod)&CPlayer::ExplosionContact,
 	(PlayerContactMethod)&CPlayer::FireContact,
 	(PlayerContactMethod)&CPlayer::GunContact,
 	(PlayerContactMethod)&CPlayer::ResetBoostToFlatSkate,
 	(PlayerContactMethod)&CPlayer::GroundRammedContact,
-	(PlayerContactMethod)&CPlayer::MiscContact
+	(PlayerContactMethod)&CPlayer::SlamContact
 };

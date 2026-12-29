@@ -13,7 +13,7 @@ The methods are declared in CPlayer (JSRF/Player/CPlayer.hpp).
 #include "../Mission/CMission.hpp" // PlayerStart
 #include "../Stage/CSysTagManager.hpp" // CEffectManager
 #include "../Event/PlayerCameraModes.hpp" // TurnAngle
-#include "PlayerMovement.hpp" // CPickupEffect
+#include "PlayerMovement.hpp" // CAttachedEffect
 
 typedef void (CPlayer::*PlayerMethod)();
 typedef int  (CPlayer::*PlayerContactMethod)(int side, int hitSpeed);
@@ -49,12 +49,12 @@ extern PlayerIntMethod g_groundPlayerMidMidHandlers[12], g_groundPlayerMidSoftHa
 extern PlayerIntMethod g_groundPlayerSlowSoftHandlers[12], g_airPlayerFastHardHandlers[12], g_airPlayerFastMidHandlers[12], g_airPlayerFastSoftHandlers[12];
 extern PlayerIntMethod g_airPlayerMidHardHandlers[12], g_airPlayerMidMidHandlers[12], g_airPlayerMidSoftHandlers[12], g_airPlayerSlowHardHandlers[12];
 extern PlayerIntMethod g_airPlayerSlowMidHandlers[12], g_airPlayerSlowSoftHandlers[12], g_grindPlayerFastHardHandlers[12], g_grindPlayerFastSoftHandlers[12];
-extern PlayerIntMethod g_grindPlayerNotFastHardHandlers[12], g_grindPlayerNotFastSoftHandlers[12], g_grindRammedHandlers[12], g_miscContactHandlers[12];
+extern PlayerIntMethod g_grindPlayerNotFastHardHandlers[12], g_grindPlayerNotFastSoftHandlers[12], g_grindRammedHandlers[12], g_slamContactHandlers[12];
 extern PlayerIntMethod g_airMiscHandlers[12], g_gunContactHandlers[12], g_airGunContactHandlers[12], g_explosionContactHandlers[12];
 extern PlayerIntMethod g_airExplosionHandlers[12], g_unusedGroundEnemyMidHandlers[12], g_unusedGroundEnemySoftHandlers[12], g_groundEnemyMidHandlers[12];
 extern PlayerIntMethod g_groundEnemySoftHandlers[12], g_unusedAirEnemyMidHandlers[12], g_unusedAirEnemySoftHandlers[12], g_airEnemyMidHandlers[12];
 extern PlayerIntMethod g_airEnemySoftHandlers[12], g_barricadeContactHandlers[12], g_airBarricadeHandlers[12], g_groundRammedHandlers[12];
-extern PlayerIntMethod g_airRammedHandlers[12], g_unusedSkateContactHandlers[12];
+extern PlayerIntMethod g_airRammedHandlers[12], g_unusedSkateContactMethods[12];
 
 // Signed difference of two 16-bit angles (cdecl)
 int AngleDiff(int a, int b);

@@ -89,7 +89,7 @@ struct CFadingRibbon : CActBase {
 	RibbonSegment  segments[120];  // 0x44
 	int                alphas[120][2]; // 0xB84
 	UINT               count;          // 0xF44
-	int                age;            // 0xF48, frames left, from 0x168
+	int                framesLeft;     // 0xF48, frames left, from 0x168
 	int                fade;           // 0xF4C, 0x100 down to 0 in the last 60 frames
 	CVertexBuffer * buffer;         // 0xF50
 
@@ -125,7 +125,7 @@ struct CFadingWallrideRibbon : CActBase {
 	RibbonSegment  segments[120];  // 0x44
 	int                alphas[120][2]; // 0xB84
 	UINT               count;          // 0xF44
-	int                age;            // 0xF48
+	int                framesLeft;     // 0xF48
 	int                fade;           // 0xF4C
 	CVertexBuffer * buffer;         // 0xF50
 
@@ -138,15 +138,15 @@ struct CFadingWallrideRibbon : CActBase {
 	virtual void DrawListEvent(unsigned phase);   // 0x000967B0, folded
 };
 
-// The effect action of a pickup taken (vtable 0x001CD420, 0x50 bytes): keeps
+// An effect for a trick, a hit, a pickup or an item (vtable 0x001CD420, 0x50 bytes): keeps
 // one effect of CEffectManager on a point of the player
-struct CPickupEffect : CActBase {
+struct CAttachedEffect : CActBase {
 	int handle;   // 0x44, from CEffectManager::CreateEffect
 	int point;    // 0x48, index in the player's +0xCE0
 	int type;     // 0x4C, the effect type (0x12 also points it along the player's +0xDDC)
 
-	CPickupEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int type, int point);
-	virtual ~CPickupEffect();
+	CAttachedEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int type, int point);
+	virtual ~CAttachedEffect();
 
 	virtual void Exec0Default(); // 0x000972C0
 	virtual void Exec0Event();   // 0x00097350
