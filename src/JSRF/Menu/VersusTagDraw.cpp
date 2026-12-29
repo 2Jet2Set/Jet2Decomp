@@ -83,10 +83,7 @@ int CVersusTagSelect::SavePicks() {
 			type = (eTAGTYPE)(type + eTAGTYPE_S);
 		}
 	}
-	if (g_pickBuffer != NULL) {
-		delete[] g_pickBuffer;
-		g_pickBuffer = NULL;
-	}
+	SAFE_DELETE_ARRAY(g_pickBuffer);
 	return 1;
 }
 
@@ -146,28 +143,13 @@ void CVersusTagSelect::MakeQuads() {
 void CVersusTagSelect::ReleaseQuads() {
 	for (int player = 0; player < 4; player++) {
 		for (int size = 0; size < 5; size++) {
-			if (g_tagQuads[player * 5 + size] != NULL) {
-				g_tagQuads[player * 5 + size]->Release();
-				g_tagQuads[player * 5 + size] = NULL;
-			}
-			if (g_sizeMarkQuads[player * 5 + size] != NULL) {
-				g_sizeMarkQuads[player * 5 + size]->Release();
-				g_sizeMarkQuads[player * 5 + size] = NULL;
-			}
+			SAFE_RELEASE(g_tagQuads[player * 5 + size]);
+			SAFE_RELEASE(g_sizeMarkQuads[player * 5 + size]);
 		}
-		if (g_playerBarQuads[player] != NULL) {
-			g_playerBarQuads[player]->Release();
-			g_playerBarQuads[player] = NULL;
-		}
+		SAFE_RELEASE(g_playerBarQuads[player]);
 	}
-	if (g_backgroundQuad != NULL) {
-		g_backgroundQuad->Release();
-		g_backgroundQuad = NULL;
-	}
-	if (g_messageBoxQuad != NULL) {
-		g_messageBoxQuad->Release();
-		g_messageBoxQuad = NULL;
-	}
+	SAFE_RELEASE(g_backgroundQuad);
+	SAFE_RELEASE(g_messageBoxQuad);
 }
 
 // Address: 0x00136720

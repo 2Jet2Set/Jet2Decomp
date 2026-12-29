@@ -186,10 +186,7 @@ CRibbonTrail::~CRibbonTrail() {
 		delete this->dying[i];
 	}
 	this->dyingCount = 0;
-	if (this->buffer != NULL) {
-		this->buffer->Release();
-		this->buffer = NULL;
-	}
+	SAFE_RELEASE(this->buffer);
 }
 
 // Address: 0x00014370

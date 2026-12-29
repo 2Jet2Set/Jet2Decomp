@@ -711,14 +711,8 @@ BOOL FileManager::readMarkPressOrTex() {
 		this->tagReadState = eREADMARKPRESSORTEXPROGRESS_DONE;
 	case eREADMARKPRESSORTEXPROGRESS_DONE:
 		g_lpActMan->SetGlobal(eGLOBAL_MARKDEFAULTLOADED, 0);
-		if (g_combinedImage != NULL) {
-			delete[] g_combinedImage;
-			g_combinedImage = NULL;
-		}
-		if (g_customTagPixels != NULL) {
-			delete[] g_customTagPixels;
-			g_customTagPixels = NULL;
-		}
+		SAFE_DELETE_ARRAY(g_combinedImage);
+		SAFE_DELETE_ARRAY(g_customTagPixels);
 		if (this->tagFallbackUsed != 0) {
 			showUnableToLoadGraffiti(-1);
 		}
@@ -1413,58 +1407,19 @@ BOOL FileManager::readMark() {
 // itself).
 void FileManager::freeMark(UINT id) {
 	this->mark.read = FALSE;
-	if (this->mark.listBin != NULL) {
-		VirtualFree(this->mark.listBin, 0, MEM_RELEASE);
-		this->mark.listBin = NULL;
-	}
-	if (this->listDat != NULL) {
-		VirtualFree(this->listDat, 0, MEM_RELEASE);
-		this->listDat = NULL;
-	}
-	if (this->mark.modelBin != NULL) {
-		VirtualFree(this->mark.modelBin, 0, MEM_RELEASE);
-		this->mark.modelBin = NULL;
-	}
-	if (this->modelDat != NULL) {
-		VirtualFree(this->modelDat, 0, MEM_RELEASE);
-		this->modelDat = NULL;
-	}
-	if (this->mark.wallBin != NULL) {
-		VirtualFree(this->mark.wallBin, 0, MEM_RELEASE);
-		this->mark.wallBin = NULL;
-	}
-	if (this->wallDat != NULL) {
-		VirtualFree(this->wallDat, 0, MEM_RELEASE);
-		this->wallDat = NULL;
-	}
-	if (this->mark.keyboard1Bin != NULL) {
-		VirtualFree(this->mark.keyboard1Bin, 0, MEM_RELEASE);
-		this->mark.keyboard1Bin = NULL;
-	}
-	if (this->mark.keyboard2Bin != NULL) {
-		VirtualFree(this->mark.keyboard2Bin, 0, MEM_RELEASE);
-		this->mark.keyboard2Bin = NULL;
-	}
-	if (this->keyboard1Dat != NULL) {
-		VirtualFree(this->keyboard1Dat, 0, MEM_RELEASE);
-		this->keyboard1Dat = NULL;
-	}
-	if (this->mark.font1Bin != NULL) {
-		VirtualFree(this->mark.font1Bin, 0, MEM_RELEASE);
-		this->mark.font1Bin = NULL;
-	}
-	if (this->font1Dat != NULL) {
-		VirtualFree(this->font1Dat, 0, MEM_RELEASE);
-		this->font1Dat = NULL;
-	}
-	if (this->motionDat != NULL) {
-		VirtualFree(this->motionDat, 0, MEM_RELEASE);
-		this->motionDat = NULL;
-	}
-	if (this->cameraDat != NULL) {
-		VirtualFree(this->cameraDat, 0, MEM_RELEASE);
-		this->cameraDat = NULL;
-	}
+	SAFE_FREE(this->mark.listBin);
+	SAFE_FREE(this->listDat);
+	SAFE_FREE(this->mark.modelBin);
+	SAFE_FREE(this->modelDat);
+	SAFE_FREE(this->mark.wallBin);
+	SAFE_FREE(this->wallDat);
+	SAFE_FREE(this->mark.keyboard1Bin);
+	SAFE_FREE(this->mark.keyboard2Bin);
+	SAFE_FREE(this->keyboard1Dat);
+	SAFE_FREE(this->mark.font1Bin);
+	SAFE_FREE(this->font1Dat);
+	SAFE_FREE(this->motionDat);
+	SAFE_FREE(this->cameraDat);
 }
 
 // The steps of readMisc, in miscReadState
@@ -1878,10 +1833,7 @@ void FileManager::freeMisc(UINT id) {
 		operator delete(this->miscFilesLoading);
 		this->miscFilesLoading = NULL;
 	}
-	if (this->miscDat != NULL) {
-		VirtualFree(this->miscDat, 0, MEM_RELEASE);
-		this->miscDat = NULL;
-	}
+	SAFE_FREE(this->miscDat);
 	if (this->miscFiles != NULL) {
 		for (k = 0; k < 3; k++) {
 			if (this->miscFiles->textureKeysFirst[k] != 0) {
@@ -2170,10 +2122,7 @@ void FileManager::freeMissionDat(UINT id) {
 			}
 			delete[] this->missionDatReading->drawRecords;
 		}
-		if (this->missionDatFile != NULL) {
-			VirtualFree(this->missionDatFile, 0, MEM_RELEASE);
-			this->missionDatFile = NULL;
-		}
+		SAFE_FREE(this->missionDatFile);
 		delete this->missionDatReading;
 		this->missionDatReading = NULL;
 	}

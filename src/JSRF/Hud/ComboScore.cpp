@@ -55,10 +55,7 @@ CComboScore::CComboScore(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 // Address: 0x000FFD10
 // Status: matching
 CComboScore::~CComboScore() {
-	if (this->quad != NULL) {
-		this->quad->Release();
-		this->quad = NULL;
-	}
+	SAFE_RELEASE(this->quad);
 }
 
 // Address: 0x000FFD70

@@ -54,10 +54,7 @@ CMessageWindowManager::CMessageWindowManager(CActBase * lpParent, eACTID ActID, 
 // Status: matching
 CMessageWindowManager::~CMessageWindowManager() {
 	for (int i = 0; i < 7; i++) {
-		if (this->entries[i].text != NULL) {
-			delete[] this->entries[i].text;
-			this->entries[i].text = NULL;
-		}
+		SAFE_DELETE_ARRAY(this->entries[i].text);
 	}
 }
 
@@ -118,10 +115,7 @@ void CMessageWindowManager::DeleteWindows() {
 			this->windows[i] = eACTID_NOTINDEXED;
 		}
 		if (this->pending[i] != -1) {
-			if (this->entries[i].text != NULL) {
-				delete[] this->entries[i].text;
-				this->entries[i].text = NULL;
-			}
+			SAFE_DELETE_ARRAY(this->entries[i].text);
 			this->pending[i] = -1;
 		}
 	}
@@ -142,20 +136,14 @@ void CMessageWindowManager::CloseSpeakerWindow(int iconCharacter) {
 	}
 	if (this->pending[eMESSAGEWINDOW_BALLOON] != -1) {
 		if (this->entries[eMESSAGEWINDOW_BALLOON].iconCharacter == iconCharacter) {
-			if (this->entries[eMESSAGEWINDOW_BALLOON].text != NULL) {
-				delete[] this->entries[eMESSAGEWINDOW_BALLOON].text;
-				this->entries[eMESSAGEWINDOW_BALLOON].text = NULL;
-			}
+			SAFE_DELETE_ARRAY(this->entries[eMESSAGEWINDOW_BALLOON].text);
 			this->pending[eMESSAGEWINDOW_BALLOON] = -1;
 			return;
 		}
 		this->windows[eMESSAGEWINDOW_BALLOON] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 		new CMessageWindow(this, this->windows[eMESSAGEWINDOW_BALLOON], eACTFLAG_SORTED2, eMESSAGEWINDOW_BALLOON, this->entries[eMESSAGEWINDOW_BALLOON].iconCharacter, this->entries[eMESSAGEWINDOW_BALLOON].charDelay, this->entries[eMESSAGEWINDOW_BALLOON].text, this->entries[eMESSAGEWINDOW_BALLOON].canSkip, this->entries[eMESSAGEWINDOW_BALLOON].choices);
 		this->pending[eMESSAGEWINDOW_BALLOON] = -1;
-		if (this->entries[eMESSAGEWINDOW_BALLOON].text != NULL) {
-			delete[] this->entries[eMESSAGEWINDOW_BALLOON].text;
-			this->entries[eMESSAGEWINDOW_BALLOON].text = NULL;
-		}
+		SAFE_DELETE_ARRAY(this->entries[eMESSAGEWINDOW_BALLOON].text);
 	}
 }
 
@@ -170,10 +158,7 @@ void CMessageWindowManager::WindowEnded(int kind) {
 	this->windows[kind] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 	new CMessageWindow(this, this->windows[kind], eACTFLAG_SORTED2, kind, this->entries[kind].iconCharacter, this->entries[kind].charDelay, this->entries[kind].text, this->entries[kind].canSkip, this->entries[kind].choices);
 	this->pending[kind] = -1;
-	if (this->entries[kind].text != NULL) {
-		delete[] this->entries[kind].text;
-		this->entries[kind].text = NULL;
-	}
+	SAFE_DELETE_ARRAY(this->entries[kind].text);
 }
 
 // Address: 0x000FE480
@@ -299,10 +284,7 @@ void CMessageWindowManager::ShowKindMessage(int kind, int iconCharacter, UINT ch
 			this->windows[eMESSAGEWINDOW_TRANSMISSION] = eACTID_NOTINDEXED;
 		}
 		if (this->pending[eMESSAGEWINDOW_TRANSMISSION] != -1) {
-			if (this->entries[eMESSAGEWINDOW_TRANSMISSION].text != NULL) {
-				delete[] this->entries[eMESSAGEWINDOW_TRANSMISSION].text;
-				this->entries[eMESSAGEWINDOW_TRANSMISSION].text = NULL;
-			}
+			SAFE_DELETE_ARRAY(this->entries[eMESSAGEWINDOW_TRANSMISSION].text);
 			this->pending[eMESSAGEWINDOW_TRANSMISSION] = -1;
 		}
 	}
@@ -313,10 +295,7 @@ void CMessageWindowManager::ShowKindMessage(int kind, int iconCharacter, UINT ch
 		this->pending[kind] = kind;
 		this->entries[kind].iconCharacter = iconCharacter;
 		this->entries[kind].charDelay = charDelay;
-		if (this->entries[kind].text != NULL) {
-			delete[] this->entries[kind].text;
-			this->entries[kind].text = NULL;
-		}
+		SAFE_DELETE_ARRAY(this->entries[kind].text);
 		UINT length = TextLength(str);
 		char * copy = new char[length];
 		this->entries[kind].text = copy;

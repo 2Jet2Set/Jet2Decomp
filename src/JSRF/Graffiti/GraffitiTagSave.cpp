@@ -241,14 +241,8 @@ void CGraffitiMenu::AllocSaveBlocks() {
 // Address: 0x0012CC70
 // Status: matching
 void CGraffitiMenu::FreeSaveBlocks() {
-	if (g_picture16 != NULL) {
-		delete[] g_picture16;
-		g_picture16 = NULL;
-	}
-	if (g_picture32 != NULL) {
-		delete[] g_picture32;
-		g_picture32 = NULL;
-	}
+	SAFE_DELETE_ARRAY(g_picture16);
+	SAFE_DELETE_ARRAY(g_picture32);
 }
 
 // Address: 0x0012CCB0

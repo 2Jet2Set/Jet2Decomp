@@ -456,19 +456,10 @@ CPauseScreen::~CPauseScreen() {
 	g_lpActMan->SetFallbackBgColor(0x72B1, FALSE);
 	PauseAllSounds(0);
 	PauseVoiceLine(0);
-	if (this->mapObjects != NULL) {
-		delete[] this->mapObjects;
-		this->mapObjects = NULL;
-	}
-	if (this->pages != NULL) {
-		delete[] this->pages;
-		this->pages = NULL;
-	}
+	SAFE_DELETE_ARRAY(this->mapObjects);
+	SAFE_DELETE_ARRAY(this->pages);
 	for (i = 0; i < 7; i++) {
-		if (this->items[i] != NULL) {
-			delete[] this->items[i];
-			this->items[i] = NULL;
-		}
+		SAFE_DELETE_ARRAY(this->items[i]);
 	}
 }
 

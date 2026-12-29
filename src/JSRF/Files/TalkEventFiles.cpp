@@ -576,10 +576,7 @@ void FileManager::freeTalkEvent(UINT id) {
 	if (event == NULL) {
 		return;
 	}
-	if (event->camFile != NULL) {
-		VirtualFree(event->camFile, 0, MEM_RELEASE);
-		event->camFile = NULL;
-	}
+	SAFE_FREE(event->camFile);
 	if (event->texts != NULL) {
 		UINT i;
 		for (i = 0; i < event->lineCounts[event->language]; i++) {

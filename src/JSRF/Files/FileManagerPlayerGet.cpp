@@ -179,10 +179,7 @@ void FileManager::freePlayer(UINT id) {
 		delete this->pendingCharacter;
 		this->pendingCharacter = NULL;
 	}
-	if (this->currentPlayerTempFileBuf != NULL) {
-		VirtualFree(this->currentPlayerTempFileBuf, 0, MEM_RELEASE);
-		this->currentPlayerTempFileBuf = NULL;
-	}
+	SAFE_FREE(this->currentPlayerTempFileBuf);
 	LoadedCharacter * ptr = this->characters;
 	if (ptr != NULL) {
 		LoadedCharacter * next;

@@ -255,14 +255,8 @@ BOOL FileManager::readTitle() {
 // Frees the title files.
 void FileManager::freeTitle(DWORD id) {
 	this->title.loaded = FALSE;
-	if (this->title.motions != NULL) {
-		delete[] this->title.motions;
-		this->title.motions = NULL;
-	}
-	if (this->title.partTextures != NULL) {
-		delete[] this->title.partTextures;
-		this->title.partTextures = NULL;
-	}
+	SAFE_DELETE_ARRAY(this->title.motions);
+	SAFE_DELETE_ARRAY(this->title.partTextures);
 	if (this->title.models != NULL) {
 		for (UINT i = 0; i < this->title.modelCount; i++) {
 			if (this->title.models[i] != NULL) {
@@ -279,12 +273,6 @@ void FileManager::freeTitle(DWORD id) {
 		delete[] this->title.textures;
 		this->title.textures = NULL;
 	}
-	if (this->playdemo.file != NULL) {
-		VirtualFree(this->playdemo.file, 0, MEM_RELEASE);
-		this->playdemo.file = NULL;
-	}
-	if (this->title.bin != NULL) {
-		VirtualFree(this->title.bin, 0, MEM_RELEASE);
-		this->title.bin = NULL;
-	}
+	SAFE_FREE(this->playdemo.file);
+	SAFE_FREE(this->title.bin);
 }

@@ -132,22 +132,10 @@ void CGraffitiMenu::ClearEditor() {
 // Address: 0x001307C0
 // Status: matching
 void CGraffitiMenu::FreeEditor() {
-	if (g_editorPictureQuads != NULL) {
-		g_editorPictureQuads->Release();
-		g_editorPictureQuads = NULL;
-	}
-	if (g_unusedQuads != NULL) {
-		g_unusedQuads->Release();
-		g_unusedQuads = NULL;
-	}
-	if (g_brushCursorQuads != NULL) {
-		g_brushCursorQuads->Release();
-		g_brushCursorQuads = NULL;
-	}
-	if (g_canvasBackgroundQuads != NULL) {
-		g_canvasBackgroundQuads->Release();
-		g_canvasBackgroundQuads = NULL;
-	}
+	SAFE_RELEASE(g_editorPictureQuads);
+	SAFE_RELEASE(g_unusedQuads);
+	SAFE_RELEASE(g_brushCursorQuads);
+	SAFE_RELEASE(g_canvasBackgroundQuads);
 	if (this->canvasKey != 0xFFFFFFFF) {
 		g_textureSlots.ReleaseTexture(this->canvasKey);
 	}
@@ -702,10 +690,7 @@ void CGraffitiMenu::CreatePictureBackgroundQuads() {
 // Status: matching
 void CGraffitiMenu::ReleasePictureBackgroundQuads() {
 	for (int i = 0; i < 5; i++) {
-		if (g_pictureBackgroundQuads[i] != NULL) {
-			g_pictureBackgroundQuads[i]->Release();
-			g_pictureBackgroundQuads[i] = NULL;
-		}
+		SAFE_RELEASE(g_pictureBackgroundQuads[i]);
 	}
 }
 

@@ -52,10 +52,7 @@ CMessageWindow::CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 // Address: 0x000FD9B0
 // Status: matching
 CMessageWindow::~CMessageWindow() {
-	if (this->text != NULL) {
-		delete[] this->text;
-		this->text = NULL;
-	}
+	SAFE_DELETE_ARRAY(this->text);
 }
 
 // Address: 0x000FDA20

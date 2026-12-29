@@ -39,10 +39,7 @@ CTotalCounter::CTotalCounter(CActBase *parent,eACTID id,eACTFLAG flags,UINT kind
 // Address: 0x00110830
 // Status: matching
 CTotalCounter::~CTotalCounter() {
-	if (this->quad != NULL) {
-		this->quad->Release();
-		this->quad = NULL;
-	}
+	SAFE_RELEASE(this->quad);
 }
 
 // Address: 0x00110890

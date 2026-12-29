@@ -24,18 +24,9 @@ void FileManager::freeEnemy(UINT id) {
 	EnemyFile * record = &this->enemyRecords[id];
 	UINT i;
 	record->present = FALSE;
-	if (record->collisions != NULL) {
-		delete[] record->collisions;
-		record->collisions = NULL;
-	}
-	if (record->animations != NULL) {
-		delete[] record->animations;
-		record->animations = NULL;
-	}
-	if (record->partTextures != NULL) {
-		delete[] record->partTextures;
-		record->partTextures = NULL;
-	}
+	SAFE_DELETE_ARRAY(record->collisions);
+	SAFE_DELETE_ARRAY(record->animations);
+	SAFE_DELETE_ARRAY(record->partTextures);
 	if (record->models != NULL) {
 		for (i = 0; i < record->modelCount; i++) {
 			if (record->models[i] != NULL) {
@@ -52,10 +43,7 @@ void FileManager::freeEnemy(UINT id) {
 		delete[] record->textureKeys;
 		record->textureKeys = NULL;
 	}
-	if (record->file != NULL) {
-		VirtualFree(record->file, 0, MEM_RELEASE);
-		record->file = NULL;
-	}
+	SAFE_FREE(record->file);
 	ReleaseEffects(g_enemyEffectFiles[id]);
 	ReleaseWavInfo(g_EnemySoundFileMap[id]);
 }

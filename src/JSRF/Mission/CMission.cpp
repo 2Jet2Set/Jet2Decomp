@@ -4113,10 +4113,7 @@ void CMission::CreateStage() {
 	}
 	CStage * stage = new CStage(this, eACTID_NOTINDEXED, eACTFLAG_NONE, (StageBin *)stageFile);
 	g_SaveData.ResetTimer(eTIMER_MISSION);
-	if (resources != NULL) {
-		delete[] resources;
-		resources = NULL;
-	}
+	SAFE_DELETE_ARRAY(resources);
 }
 
 // Address: 0x0004C2A0
@@ -4737,30 +4734,12 @@ void CMission::FreeBinData() {
 		delete stationaryCarsListsAllocated;
 		stationaryCarsListsAllocated = NULL;
 	}
-	if (pickupListsAllocated != NULL) {
-		delete pickupListsAllocated;
-		pickupListsAllocated = NULL;
-	}
-	if (graffitiSoulsAllocated != NULL) {
-		delete graffitiSoulsAllocated;
-		graffitiSoulsAllocated = NULL;
-	}
-	if (tagListActIDs != NULL) {
-		delete tagListActIDs;
-		tagListActIDs = NULL;
-	}
-	if (talkCharactersAllocated != NULL) {
-		delete talkCharactersAllocated;
-		talkCharactersAllocated = NULL;
-	}
-	if (pedestrianListsAllocated != NULL) {
-		delete pedestrianListsAllocated;
-		pedestrianListsAllocated = NULL;
-	}
-	if (mysteryTapesAllocated != NULL) {
-		delete mysteryTapesAllocated;
-		mysteryTapesAllocated = NULL;
-	}
+	SAFE_DELETE(pickupListsAllocated);
+	SAFE_DELETE(graffitiSoulsAllocated);
+	SAFE_DELETE(tagListActIDs);
+	SAFE_DELETE(talkCharactersAllocated);
+	SAFE_DELETE(pedestrianListsAllocated);
+	SAFE_DELETE(mysteryTapesAllocated);
 	if (showText1Active != 0) {
 		EndWindow(eMESSAGEWINDOW_BOARD);
 	}

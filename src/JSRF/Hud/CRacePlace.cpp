@@ -53,10 +53,7 @@ CRacePlace::CRacePlace(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACT
 // Address: 0x00102B90
 // Status: matching
 CRacePlace::~CRacePlace() {
-	if (this->quad != NULL) {
-		this->quad->Release();
-		this->quad = NULL;
-	}
+	SAFE_RELEASE(this->quad);
 }
 
 // Address: 0x00102BF0

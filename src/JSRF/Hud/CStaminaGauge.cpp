@@ -139,10 +139,7 @@ CStaminaGauge::CStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 // Address: 0x00105A00
 // Status: matching
 CStaminaGauge::~CStaminaGauge() {
-	if (this->quad != NULL) {
-		this->quad->Release();
-		this->quad = NULL;
-	}
+	SAFE_RELEASE(this->quad);
 }
 
 // Address: 0x00105A60

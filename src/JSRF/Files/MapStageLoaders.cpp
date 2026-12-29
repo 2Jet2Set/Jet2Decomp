@@ -11,12 +11,12 @@ The map and stage files of FileManager: init, check, get, read and free.
 // Frees both the partly loaded and the resident SprNorm resources.
 void FileManager::freeSprNorm(UINT id) {
 	if (this->sprNormPending != NULL) {
-		if (this->sprNormPending->motions != NULL) { delete[] this->sprNormPending->motions; this->sprNormPending->motions = NULL; }
+		SAFE_DELETE_ARRAY(this->sprNormPending->motions);
 		if (this->sprNormPending->models != NULL) {
 			for (UINT i = 0; i < this->sprNormPending->modelCount; i++) delete this->sprNormPending->models[i];
 			delete[] this->sprNormPending->models; this->sprNormPending->models = NULL;
 		}
-		if (this->sprNormPending->partTextures != NULL) { delete[] this->sprNormPending->partTextures; this->sprNormPending->partTextures = NULL; }
+		SAFE_DELETE_ARRAY(this->sprNormPending->partTextures);
 		if (this->sprNormPending->textures != NULL) {
 			for (UINT i = 0; i < this->sprNormPending->textureCount; i++) g_textureSlots.ReleaseTexture(this->sprNormPending->textures[i]);
 			delete[] this->sprNormPending->textures; this->sprNormPending->textures = NULL;
@@ -24,15 +24,15 @@ void FileManager::freeSprNorm(UINT id) {
 		if (this->sprNormPending->file != NULL) VirtualFree(this->sprNormPending->file, 0, MEM_RELEASE);
 		if (this->sprNormPending->entryList != 0) ((CBufferEntryList *)this->sprNormPending->entryList)->Release();
 		delete this->sprNormPending; this->sprNormPending = NULL;
-		if (this->sprNormFileBuf != NULL) { VirtualFree(this->sprNormFileBuf, 0, MEM_RELEASE); this->sprNormFileBuf = NULL; }
+		SAFE_FREE(this->sprNormFileBuf);
 	}
 	if (this->sprNormLoaded != NULL) {
-		if (this->sprNormLoaded->motions != NULL) { delete[] this->sprNormLoaded->motions; this->sprNormLoaded->motions = NULL; }
+		SAFE_DELETE_ARRAY(this->sprNormLoaded->motions);
 		if (this->sprNormLoaded->models != NULL) {
 			for (UINT i = 0; i < this->sprNormLoaded->modelCount; i++) delete this->sprNormLoaded->models[i];
 			delete[] this->sprNormLoaded->models; this->sprNormLoaded->models = NULL;
 		}
-		if (this->sprNormLoaded->partTextures != NULL) { delete[] this->sprNormLoaded->partTextures; this->sprNormLoaded->partTextures = NULL; }
+		SAFE_DELETE_ARRAY(this->sprNormLoaded->partTextures);
 		if (this->sprNormLoaded->textures != NULL) {
 			for (UINT i = 0; i < this->sprNormLoaded->textureCount; i++) g_textureSlots.ReleaseTexture(this->sprNormLoaded->textures[i]);
 			delete[] this->sprNormLoaded->textures; this->sprNormLoaded->textures = NULL;
@@ -309,35 +309,35 @@ BOOL FileManager::readMap() {
 // Discards a partial map and unlinks the requested resident map.
 void FileManager::freeMap(UINT id) {
 	if (this->mapPending != NULL) {
-		if (this->mapPending->tables != NULL) { delete[] this->mapPending->tables; this->mapPending->tables = NULL; }
-		if (this->mapPending->motions != NULL) { delete[] this->mapPending->motions; this->mapPending->motions = NULL; }
+		SAFE_DELETE_ARRAY(this->mapPending->tables);
+		SAFE_DELETE_ARRAY(this->mapPending->motions);
 		if (this->mapPending->models != NULL) {
 			for (UINT i = 0; i < this->mapPending->modelCount; i++) delete this->mapPending->models[i];
 			delete[] this->mapPending->models; this->mapPending->models = NULL;
 		}
-		if (this->mapPending->partTextures != NULL) { delete[] this->mapPending->partTextures; this->mapPending->partTextures = NULL; }
+		SAFE_DELETE_ARRAY(this->mapPending->partTextures);
 		if (this->mapPending->textures != NULL) {
 			for (UINT i = 0; i < this->mapPending->textureCount; i++) g_textureSlots.ReleaseTexture(this->mapPending->textures[i]);
 			delete[] this->mapPending->textures; this->mapPending->textures = NULL;
 		}
-		if (this->mapPending->file != NULL) { VirtualFree(this->mapPending->file, 0, MEM_RELEASE); this->mapPending->file = NULL; }
+		SAFE_FREE(this->mapPending->file);
 		delete this->mapPending; this->mapPending = NULL;
-		if (this->mapFile != NULL) { VirtualFree(this->mapFile, 0, MEM_RELEASE); this->mapFile = NULL; }
+		SAFE_FREE(this->mapFile);
 	}
 	for (MapRecord * p = this->mapList; p != NULL; p = p->next) {
 		if (p->id != id) continue;
-		if (p->tables != NULL) { delete[] p->tables; p->tables = NULL; }
-		if (p->motions != NULL) { delete[] p->motions; p->motions = NULL; }
+		SAFE_DELETE_ARRAY(p->tables);
+		SAFE_DELETE_ARRAY(p->motions);
 		if (p->models != NULL) {
 			for (UINT i = 0; i < p->modelCount; i++) delete p->models[i];
 			delete[] p->models; p->models = NULL;
 		}
-		if (p->partTextures != NULL) { delete[] p->partTextures; p->partTextures = NULL; }
+		SAFE_DELETE_ARRAY(p->partTextures);
 		if (p->textures != NULL) {
 			for (UINT i = 0; i < p->textureCount; i++) g_textureSlots.ReleaseTexture(p->textures[i]);
 			delete[] p->textures; p->textures = NULL;
 		}
-		if (p->file != NULL) { VirtualFree(p->file, 0, MEM_RELEASE); p->file = NULL; }
+		SAFE_FREE(p->file);
 		*p->prevNext = p->next;
 		if (p->next != NULL) p->next->prevNext = p->prevNext;
 		else this->mapTail = p->prevNext;

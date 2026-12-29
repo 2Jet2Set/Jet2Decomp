@@ -51,10 +51,7 @@ CMissionClock::CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 // Address: 0x0010EAB0
 // Status: matching
 CMissionClock::~CMissionClock() {
-	if (this->quad != NULL) {
-		this->quad->Release();
-		this->quad = NULL;
-	}
+	SAFE_RELEASE(this->quad);
 }
 
 // Address: 0x0010EB10

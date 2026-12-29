@@ -127,20 +127,14 @@ void CMusashi::ReadControllers() {
 						*controller = *(PadState *)info.state;
 					}
 					g_rumble.Update(i, connectedIndex, device);
-					if (device) {
-						device->Release();
-						device = NULL;
-					}
+					SAFE_RELEASE(device);
 				}
 				connectedIndex++;
 			}
 		}
 		return;
 	}
-	if (g_inputManager) {
-		g_inputManager->Release();
-		g_inputManager = NULL;
-	}
+	SAFE_RELEASE(g_inputManager);
 	this->CreateControllerManager();
 	g_inputManagerRecreated = 1;
 }

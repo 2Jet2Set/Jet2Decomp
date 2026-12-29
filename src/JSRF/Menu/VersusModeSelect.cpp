@@ -125,10 +125,7 @@ void CVersusModeSelect::MakeQuads() {
 // Releases them.
 void CVersusModeSelect::ReleaseQuads() {
 	for (int i = 0; i < 0x3A; i++) {
-		if (this->quads[i] != NULL) {
-			this->quads[i]->Release();
-			this->quads[i] = NULL;
-		}
+		SAFE_RELEASE(this->quads[i]);
 	}
 	this->created = 0;
 }

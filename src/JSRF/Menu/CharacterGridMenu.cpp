@@ -556,10 +556,7 @@ int CCharacterGrid::SearchCellUp(int player, int cell, UINT flags) {
 void CCharacterGrid::ReleaseQuads() {
 	if (this->quadsCreated != 0) {
 		for (int i = 0; i < 5; i++) {
-			if (this->quads[i] != NULL) {
-				this->quads[i]->Release();
-				this->quads[i] = NULL;
-			}
+			SAFE_RELEASE(this->quads[i]);
 		}
 		this->quadsCreated = 0;
 	}

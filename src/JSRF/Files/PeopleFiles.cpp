@@ -271,14 +271,8 @@ void FileManager::freePeople(UINT id) {
 		delete[] rec->textureKeys;
 		rec->textureKeys = NULL;
 	}
-	if (rec->partTextures != NULL) {
-		delete[] rec->partTextures;
-		rec->partTextures = NULL;
-	}
-	if (rec->file != NULL) {
-		VirtualFree(rec->file, 0, MEM_RELEASE);
-		rec->file = NULL;
-	}
+	SAFE_DELETE_ARRAY(rec->partTextures);
+	SAFE_FREE(rec->file);
 }
 
 // Address: 0x001EE5F0

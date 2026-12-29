@@ -169,7 +169,7 @@ void ReleaseEffects(int id) {
 			}
 		}
 	}
-	if (g_effectFileStates[id].file != NULL) { VirtualFree(g_effectFileStates[id].file, 0, MEM_RELEASE); g_effectFileStates[id].file = NULL; }
+	SAFE_FREE(g_effectFileStates[id].file);
 	for (int k = 0; k < 2; k++) {
 		if (g_effectFileStates[id].textures[k] != 0) {
 			g_textureSlots.ReleaseTexture(g_effectFileStates[id].textures[k]);
@@ -701,11 +701,11 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 // Frees the stage object file being read, then the one with the id from the list.
 void FileManager::freeStageObj(UINT id) {
 	if (this->stageObjPending != NULL) {
-		if (this->stageObjPending->boxParts != NULL) { delete[] this->stageObjPending->boxParts; this->stageObjPending->boxParts = NULL; }
-		if (this->stageObjPending->pathsAndChildren != NULL) { delete[] this->stageObjPending->pathsAndChildren; this->stageObjPending->pathsAndChildren = NULL; }
-		if (this->stageObjPending->recordTables != NULL) { delete[] this->stageObjPending->recordTables; this->stageObjPending->recordTables = NULL; }
-		if (this->stageObjPending->collisionTrees != NULL) { delete[] this->stageObjPending->collisionTrees; this->stageObjPending->collisionTrees = NULL; }
-		if (this->stageObjPending->motions != NULL) { delete[] this->stageObjPending->motions; this->stageObjPending->motions = NULL; }
+		SAFE_DELETE_ARRAY(this->stageObjPending->boxParts);
+		SAFE_DELETE_ARRAY(this->stageObjPending->pathsAndChildren);
+		SAFE_DELETE_ARRAY(this->stageObjPending->recordTables);
+		SAFE_DELETE_ARRAY(this->stageObjPending->collisionTrees);
+		SAFE_DELETE_ARRAY(this->stageObjPending->motions);
 		if (this->stageObjPending->models != NULL) {
 			for (UINT i = 0; i < this->stageObjPending->modelCount; i++) {
 				if (this->stageObjPending->models[i] != NULL) delete this->stageObjPending->models[i];
@@ -713,7 +713,7 @@ void FileManager::freeStageObj(UINT id) {
 			delete[] this->stageObjPending->models;
 			this->stageObjPending->models = NULL;
 		}
-		if (this->stageObjPending->partTextures != NULL) { delete[] this->stageObjPending->partTextures; this->stageObjPending->partTextures = NULL; }
+		SAFE_DELETE_ARRAY(this->stageObjPending->partTextures);
 		if (this->stageObjPending->textures2 != NULL) {
 			for (UINT i = 0; i < this->stageObjPending->textures2Count; i++) g_textureSlots.ReleaseTexture(this->stageObjPending->textures2[i]);
 			delete[] this->stageObjPending->textures2;
@@ -724,19 +724,19 @@ void FileManager::freeStageObj(UINT id) {
 			delete[] this->stageObjPending->textures1;
 			this->stageObjPending->textures1 = NULL;
 		}
-		if (this->stageObjPending->bin != NULL) { VirtualFree(this->stageObjPending->bin, 0, MEM_RELEASE); this->stageObjPending->bin = NULL; }
+		SAFE_FREE(this->stageObjPending->bin);
 		if (this->stageObjPending->device != NULL) this->stageObjPending->device->Release();
 		delete this->stageObjPending;
 		this->stageObjPending = NULL;
-		if (this->stageObjFileBuf != NULL) { VirtualFree(this->stageObjFileBuf, 0, MEM_RELEASE); this->stageObjFileBuf = NULL; }
+		SAFE_FREE(this->stageObjFileBuf);
 	}
 	for (StageObjFile * file = this->stageObjList; file != NULL; file = file->next) {
 		if (file->id != id) continue;
-		if (file->boxParts != NULL) { delete[] file->boxParts; file->boxParts = NULL; }
-		if (file->pathsAndChildren != NULL) { delete[] file->pathsAndChildren; file->pathsAndChildren = NULL; }
-		if (file->recordTables != NULL) { delete[] file->recordTables; file->recordTables = NULL; }
-		if (file->collisionTrees != NULL) { delete[] file->collisionTrees; file->collisionTrees = NULL; }
-		if (file->motions != NULL) { delete[] file->motions; file->motions = NULL; }
+		SAFE_DELETE_ARRAY(file->boxParts);
+		SAFE_DELETE_ARRAY(file->pathsAndChildren);
+		SAFE_DELETE_ARRAY(file->recordTables);
+		SAFE_DELETE_ARRAY(file->collisionTrees);
+		SAFE_DELETE_ARRAY(file->motions);
 		if (file->models != NULL) {
 			for (UINT i = 0; i < file->modelCount; i++) {
 				if (file->models[i] != NULL) delete file->models[i];
@@ -744,7 +744,7 @@ void FileManager::freeStageObj(UINT id) {
 			delete[] file->models;
 			file->models = NULL;
 		}
-		if (file->partTextures != NULL) { delete[] file->partTextures; file->partTextures = NULL; }
+		SAFE_DELETE_ARRAY(file->partTextures);
 		if (file->textures2 != NULL) {
 			for (UINT i = 0; i < file->textures2Count; i++) g_textureSlots.ReleaseTexture(file->textures2[i]);
 			delete[] file->textures2;
@@ -755,7 +755,7 @@ void FileManager::freeStageObj(UINT id) {
 			delete[] file->textures1;
 			file->textures1 = NULL;
 		}
-		if (file->bin != NULL) { VirtualFree(file->bin, 0, MEM_RELEASE); file->bin = NULL; }
+		SAFE_FREE(file->bin);
 		if (file->device != NULL) file->device->Release();
 		*file->ptrToNextOfPrev = file->next;
 		if (file->next != NULL) file->next->ptrToNextOfPrev = file->ptrToNextOfPrev;

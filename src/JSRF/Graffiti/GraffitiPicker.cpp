@@ -44,26 +44,11 @@ CGraffitiPicker::CGraffitiPicker(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 // Status: matching
 CGraffitiPicker::~CGraffitiPicker() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	if (g_tagBufferSS != NULL) {
-		delete[] g_tagBufferSS;
-		g_tagBufferSS = NULL;
-	}
-	if (g_tagBufferS != NULL) {
-		delete[] g_tagBufferS;
-		g_tagBufferS = NULL;
-	}
-	if (g_tagBufferM != NULL) {
-		delete[] g_tagBufferM;
-		g_tagBufferM = NULL;
-	}
-	if (g_tagBufferL != NULL) {
-		delete[] g_tagBufferL;
-		g_tagBufferL = NULL;
-	}
-	if (g_tagBufferXL != NULL) {
-		delete[] g_tagBufferXL;
-		g_tagBufferXL = NULL;
-	}
+	SAFE_DELETE_ARRAY(g_tagBufferSS);
+	SAFE_DELETE_ARRAY(g_tagBufferS);
+	SAFE_DELETE_ARRAY(g_tagBufferM);
+	SAFE_DELETE_ARRAY(g_tagBufferL);
+	SAFE_DELETE_ARRAY(g_tagBufferXL);
 	menu->FreeTextures();
 	menu->ReleasePictureBackgroundQuads();
 	menu->ReleasePreviewQuads();

@@ -98,14 +98,8 @@ CSpeedGauge::CSpeedGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 // Address: 0x0010D300
 // Status: matching
 CSpeedGauge::~CSpeedGauge() {
-	if (this->quad != NULL) {
-		this->quad->Release();
-		this->quad = NULL;
-	}
-	if (this->outline != NULL) {
-		this->outline->Release();
-		this->outline = NULL;
-	}
+	SAFE_RELEASE(this->quad);
+	SAFE_RELEASE(this->outline);
 }
 
 // Address: 0x0010D380

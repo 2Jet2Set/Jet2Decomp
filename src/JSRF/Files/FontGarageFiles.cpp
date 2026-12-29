@@ -452,18 +452,9 @@ void FileManager::freeGarage(UINT id) {
 	UINT i;
 	GarageRecord * obj;
 	if (reader.cur != NULL) {
-		if (reader.cur->tables != NULL) {
-			delete[] reader.cur->tables;
-			reader.cur->tables = NULL;
-		}
-		if (reader.cur->animations != NULL) {
-			delete[] reader.cur->animations;
-			reader.cur->animations = NULL;
-		}
-		if (reader.cur->partTextures != NULL) {
-			delete[] reader.cur->partTextures;
-			reader.cur->partTextures = NULL;
-		}
+		SAFE_DELETE_ARRAY(reader.cur->tables);
+		SAFE_DELETE_ARRAY(reader.cur->animations);
+		SAFE_DELETE_ARRAY(reader.cur->partTextures);
 		if (reader.cur->models != NULL) {
 			for (i = 0; i < reader.cur->modelCount; i++) {
 				if (reader.cur->models[i] != NULL) {
@@ -487,33 +478,18 @@ void FileManager::freeGarage(UINT id) {
 			delete[] reader.cur->textures1;
 			reader.cur->textures1 = NULL;
 		}
-		if (reader.cur->file != NULL) {
-			VirtualFree(reader.cur->file, 0, MEM_RELEASE);
-			reader.cur->file = NULL;
-		}
+		SAFE_FREE(reader.cur->file);
 		delete reader.cur;
 		reader.cur = NULL;
-		if (reader.file != NULL) {
-			VirtualFree(reader.file, 0, MEM_RELEASE);
-			reader.file = NULL;
-		}
+		SAFE_FREE(reader.file);
 	}
 	obj = reader.list;
 	if (obj != NULL) {
 		while (obj != NULL && obj->id != id) obj = obj->next;
 		if (obj == NULL) return;
-		if (obj->tables != NULL) {
-			delete[] obj->tables;
-			obj->tables = NULL;
-		}
-		if (obj->animations != NULL) {
-			delete[] obj->animations;
-			obj->animations = NULL;
-		}
-		if (obj->partTextures != NULL) {
-			delete[] obj->partTextures;
-			obj->partTextures = NULL;
-		}
+		SAFE_DELETE_ARRAY(obj->tables);
+		SAFE_DELETE_ARRAY(obj->animations);
+		SAFE_DELETE_ARRAY(obj->partTextures);
 		if (obj->models != NULL) {
 			for (i = 0; i < obj->modelCount; i++) {
 				if (obj->models[i] != NULL) {
@@ -537,10 +513,7 @@ void FileManager::freeGarage(UINT id) {
 			delete[] obj->textures1;
 			obj->textures1 = NULL;
 		}
-		if (obj->file != NULL) {
-			VirtualFree(obj->file, 0, MEM_RELEASE);
-			obj->file = NULL;
-		}
+		SAFE_FREE(obj->file);
 		if (obj->id == 1) ReleaseWavInfo(eSFXFILE_SE_GRG);
 		*obj->ptrToNextOfPrev = obj->next;
 		if (obj->next != NULL) {

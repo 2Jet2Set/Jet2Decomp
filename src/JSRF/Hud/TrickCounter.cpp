@@ -48,10 +48,7 @@ CTrickCounter::CTrickCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 // Address: 0x00101D60
 // Status: matching
 CTrickCounter::~CTrickCounter() {
-	if (this->quad != NULL) {
-		this->quad->Release();
-		this->quad = NULL;
-	}
+	SAFE_RELEASE(this->quad);
 }
 
 // Address: 0x00101DC0

@@ -270,22 +270,10 @@ void CMissionObjectManager::SetCountFromRecord(CMissionObject * object, MissionR
 // Status: matching
 // Frees the singletons.
 void CMissionObjectManager::FreeSingletons() {
-	if (g_peopleShared != NULL) {
-		delete g_peopleShared;
-		g_peopleShared = NULL;
-	}
-	if (g_missionPlayer != NULL) {
-		delete g_missionPlayer;
-		g_missionPlayer = NULL;
-	}
-	if (g_graphSearch != NULL) {
-		delete g_graphSearch;
-		g_graphSearch = NULL;
-	}
-	if (g_missionGeometry != NULL) {
-		delete g_missionGeometry;
-		g_missionGeometry = NULL;
-	}
+	SAFE_DELETE(g_peopleShared);
+	SAFE_DELETE(g_missionPlayer);
+	SAFE_DELETE(g_graphSearch);
+	SAFE_DELETE(g_missionGeometry);
 }
 
 // Address: 0x000C0B30

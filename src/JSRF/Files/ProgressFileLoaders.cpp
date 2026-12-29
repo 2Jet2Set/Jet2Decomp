@@ -84,10 +84,7 @@ void FileManager::freeProgress(UINT id) {
 		this->progress.motion = NULL;
 	}
 	for (UINT i = 0; i < 3; i++) {
-		if (this->progress.models[i] != NULL) {
-			delete this->progress.models[i];
-			this->progress.models[i] = NULL;
-		}
+		SAFE_DELETE(this->progress.models[i]);
 	}
 }
 

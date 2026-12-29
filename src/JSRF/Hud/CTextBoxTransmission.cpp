@@ -60,10 +60,7 @@ CTextBoxTransmission::CTextBoxTransmission(CActBase * lpParent, eACTID ActID, eA
 CTextBoxTransmission::~CTextBoxTransmission() {
 	StopVoiceLine();
 	PauseVoiceLine(0);
-	if (this->text != NULL) {
-		delete[] this->text;
-		this->text = NULL;
-	}
+	SAFE_DELETE_ARRAY(this->text);
 }
 
 // Address: 0x000FB380

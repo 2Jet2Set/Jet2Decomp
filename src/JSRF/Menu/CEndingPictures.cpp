@@ -101,15 +101,9 @@ void CEndingPictures::CreateQuads() {
 // Status: matching
 void CEndingPictures::ReleaseQuads() {
 	for (UINT i = 0; i < 10; i++) {
-		if (g_endingPictureQuads[i] != NULL) {
-			g_endingPictureQuads[i]->Release();
-			g_endingPictureQuads[i] = NULL;
-		}
+		SAFE_RELEASE(g_endingPictureQuads[i]);
 	}
-	if (g_endingFadeQuad != NULL) {
-		g_endingFadeQuad->Release();
-		g_endingFadeQuad = NULL;
-	}
+	SAFE_RELEASE(g_endingFadeQuad);
 }
 
 // Address: 0x000723F0

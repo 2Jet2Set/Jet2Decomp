@@ -61,20 +61,14 @@ void * FileManager::getCacheTableEntry(char * id, UINT y, UINT z) {
 BOOL FileManager::initCacheTableEntry(char * path) {
 	this->cacheTableEntryReadDone = 0;
 	this->cacheTableEntryReadState = eREADCACHETABLEENTRYPROGRESS_READ;
-	if (this->cacheTableEntryBuf != NULL) {
-		VirtualFree(this->cacheTableEntryBuf, 0, MEM_RELEASE);
-		this->cacheTableEntryBuf = NULL;
-	}
+	SAFE_FREE(this->cacheTableEntryBuf);
 	return TRUE;
 }
 
 // Address: 0x00026280
 // Status: matching
 void FileManager::freeCacheTableEntry(UINT id) {
-	if (this->cacheTableEntryBuf != NULL) {
-		VirtualFree(this->cacheTableEntryBuf, 0, MEM_RELEASE);
-		this->cacheTableEntryBuf = NULL;
-	}
+	SAFE_FREE(this->cacheTableEntryBuf);
 }
 
 // The steps of readCacheTable and readDmCacheTable, in cacheTableReadState and dmCacheTableReadState
@@ -185,10 +179,7 @@ SCacheTable * FileManager::getDmCacheTable(UINT id, UINT y, UINT z) {
 // Address: 0x000264D0
 // Status: matching
 BOOL FileManager::initCacheTable(int id) {
-	if (this->cacheTableFileBuf != NULL) {
-		VirtualFree(this->cacheTableFileBuf, 0, MEM_RELEASE);
-		this->cacheTableFileBuf = NULL;
-	}
+	SAFE_FREE(this->cacheTableFileBuf);
 	this->cacheTableId = id;
 	this->cacheTableReadState = eREADCACHETABLEPROGRESS_READ;
 	this->cacheTableRead = FALSE;
@@ -198,19 +189,13 @@ BOOL FileManager::initCacheTable(int id) {
 // Address: 0x00026520
 // Status: matching
 void FileManager::freeCacheTable(UINT id) {
-	if (this->cacheTableFileBuf != NULL) {
-		VirtualFree(this->cacheTableFileBuf, 0, MEM_RELEASE);
-		this->cacheTableFileBuf = NULL;
-	}
+	SAFE_FREE(this->cacheTableFileBuf);
 }
 
 // Address: 0x00026550
 // Status: matching
 BOOL FileManager::initDmCacheTable(int id) {
-	if (this->dmCacheTableBuffer != NULL) {
-		VirtualFree(this->dmCacheTableBuffer, 0, MEM_RELEASE);
-		this->dmCacheTableBuffer = NULL;
-	}
+	SAFE_FREE(this->dmCacheTableBuffer);
 	this->dmCacheTableId = id;
 	this->dmCacheTableReadState = eREADCACHETABLEPROGRESS_READ;
 	this->dmCacheTableRead = FALSE;
@@ -220,10 +205,7 @@ BOOL FileManager::initDmCacheTable(int id) {
 // Address: 0x000265A0
 // Status: matching
 void FileManager::freeDmCacheTable(int id) {
-	if (this->dmCacheTableBuffer != NULL) {
-		VirtualFree(this->dmCacheTableBuffer, 0, MEM_RELEASE);
-		this->dmCacheTableBuffer = NULL;
-	}
+	SAFE_FREE(this->dmCacheTableBuffer);
 }
 
 // The steps of readCarObj, in CarObjectReader::state. A section of the file takes three:
@@ -688,22 +670,10 @@ void FileManager::freeCarObj(UINT id) {
 	UINT i;
 	CarObject * obj;
 	if (reader.cur != NULL) {
-		if (reader.cur->boxParts != NULL) {
-			delete[] reader.cur->boxParts;
-			reader.cur->boxParts = NULL;
-		}
-		if (reader.cur->recordTables != NULL) {
-			delete[] reader.cur->recordTables;
-			reader.cur->recordTables = NULL;
-		}
-		if (reader.cur->tags != NULL) {
-			delete[] reader.cur->tags;
-			reader.cur->tags = NULL;
-		}
-		if (reader.cur->colliders != NULL) {
-			delete[] reader.cur->colliders;
-			reader.cur->colliders = NULL;
-		}
+		SAFE_DELETE_ARRAY(reader.cur->boxParts);
+		SAFE_DELETE_ARRAY(reader.cur->recordTables);
+		SAFE_DELETE_ARRAY(reader.cur->tags);
+		SAFE_DELETE_ARRAY(reader.cur->colliders);
 		if (reader.cur->models2 != NULL) {
 			for (i = 0; i < reader.cur->models2Count; i++) {
 				if (reader.cur->models2[i] != NULL) {
@@ -722,18 +692,9 @@ void FileManager::freeCarObj(UINT id) {
 			delete[] reader.cur->models1;
 			reader.cur->models1 = NULL;
 		}
-		if (reader.cur->table4 != NULL) {
-			delete[] reader.cur->table4;
-			reader.cur->table4 = NULL;
-		}
-		if (reader.cur->partTextures2 != NULL) {
-			delete[] reader.cur->partTextures2;
-			reader.cur->partTextures2 = NULL;
-		}
-		if (reader.cur->partTextures1 != NULL) {
-			delete[] reader.cur->partTextures1;
-			reader.cur->partTextures1 = NULL;
-		}
+		SAFE_DELETE_ARRAY(reader.cur->table4);
+		SAFE_DELETE_ARRAY(reader.cur->partTextures2);
+		SAFE_DELETE_ARRAY(reader.cur->partTextures1);
 		if (reader.cur->textures2 != NULL) {
 			for (i = 0; i < reader.cur->textures2Count; i++) {
 				g_textureSlots.ReleaseTexture(reader.cur->textures2[i]);
@@ -748,42 +709,21 @@ void FileManager::freeCarObj(UINT id) {
 			delete[] reader.cur->textures1;
 			reader.cur->textures1 = NULL;
 		}
-		if (reader.cur->tracks != NULL) {
-			delete[] reader.cur->tracks;
-			reader.cur->tracks = NULL;
-		}
-		if (reader.cur->bin != NULL) {
-			VirtualFree(reader.cur->bin, 0, MEM_RELEASE);
-			reader.cur->bin = NULL;
-		}
+		SAFE_DELETE_ARRAY(reader.cur->tracks);
+		SAFE_FREE(reader.cur->bin);
 		delete reader.cur;
 		reader.cur = NULL;
-		if (reader.file != NULL) {
-			VirtualFree(reader.file, 0, MEM_RELEASE);
-			reader.file = NULL;
-		}
+		SAFE_FREE(reader.file);
 	}
 	obj = reader.list;
 	if (obj != NULL) {
 		// a defect: obj is not stepped, so this never ends unless the first is the one; only one is ever loaded
 		while (obj->id != id) {
 		}
-		if (obj->boxParts != NULL) {
-			delete[] obj->boxParts;
-			obj->boxParts = NULL;
-		}
-		if (obj->recordTables != NULL) {
-			delete[] obj->recordTables;
-			obj->recordTables = NULL;
-		}
-		if (obj->tags != NULL) {
-			delete[] obj->tags;
-			obj->tags = NULL;
-		}
-		if (obj->colliders != NULL) {
-			delete[] obj->colliders;
-			obj->colliders = NULL;
-		}
+		SAFE_DELETE_ARRAY(obj->boxParts);
+		SAFE_DELETE_ARRAY(obj->recordTables);
+		SAFE_DELETE_ARRAY(obj->tags);
+		SAFE_DELETE_ARRAY(obj->colliders);
 		if (obj->models2 != NULL) {
 			for (i = 0; i < obj->models2Count; i++) {
 				if (obj->models2[i] != NULL) {
@@ -802,18 +742,9 @@ void FileManager::freeCarObj(UINT id) {
 			delete[] obj->models1;
 			obj->models1 = NULL;
 		}
-		if (obj->table4 != NULL) {
-			delete[] obj->table4;
-			obj->table4 = NULL;
-		}
-		if (obj->partTextures2 != NULL) {
-			delete[] obj->partTextures2;
-			obj->partTextures2 = NULL;
-		}
-		if (obj->partTextures1 != NULL) {
-			delete[] obj->partTextures1;
-			obj->partTextures1 = NULL;
-		}
+		SAFE_DELETE_ARRAY(obj->table4);
+		SAFE_DELETE_ARRAY(obj->partTextures2);
+		SAFE_DELETE_ARRAY(obj->partTextures1);
 		if (obj->textures2 != NULL) {
 			for (i = 0; i < obj->textures2Count; i++) {
 				g_textureSlots.ReleaseTexture(obj->textures2[i]);
@@ -828,14 +759,8 @@ void FileManager::freeCarObj(UINT id) {
 			delete[] obj->textures1;
 			obj->textures1 = NULL;
 		}
-		if (obj->tracks != NULL) {
-			delete[] obj->tracks;
-			obj->tracks = NULL;
-		}
-		if (obj->bin != NULL) {
-			VirtualFree(obj->bin, 0, MEM_RELEASE);
-			obj->bin = NULL;
-		}
+		SAFE_DELETE_ARRAY(obj->tracks);
+		SAFE_FREE(obj->bin);
 		*obj->ptrToNextOfPrev = obj->next;
 		if (obj->next != NULL) {
 			obj->next->ptrToNextOfPrev = obj->ptrToNextOfPrev;
@@ -1004,10 +929,7 @@ BOOL FileManager::readEnding() {
 // Status: matching
 // Frees the ending files.
 void FileManager::freeEnding(UINT id) {
-	if (this->endingDemo.file != NULL) {
-		VirtualFree(this->endingDemo.file, 0, MEM_RELEASE);
-		this->endingDemo.file = NULL;
-	}
+	SAFE_FREE(this->endingDemo.file);
 	for (UINT i = 0; i < 5; i++) {
 		if (this->ending.textures[i] != 0) {
 			g_textureSlots.ReleaseTexture(this->ending.textures[i]);

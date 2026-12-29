@@ -47,10 +47,7 @@ CSoulNumber::CSoulNumber(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 // Address: 0x00104930
 // Status: matching
 CSoulNumber::~CSoulNumber() {
-	if (this->quad != NULL) {
-		this->quad->Release();
-		this->quad = NULL;
-	}
+	SAFE_RELEASE(this->quad);
 }
 
 // Address: 0x00104990

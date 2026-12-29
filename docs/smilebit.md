@@ -484,6 +484,9 @@ function returns after it.
   holds what the device is set to, and the macro tests it, sets it and calls the device. Where the value is a call, the
   original makes the call three times (CHomingTrail::DrawListDefault, 0xD02F0, looks the same texture up for the test,
   for the variable and for the device); an inline's parameter would hold the first.
+- `SAFE_DELETE`, `SAFE_DELETE_ARRAY`, `SAFE_RELEASE` and `SAFE_FREE` (VirtualFree) in Action.hpp let go of a thing and
+  clear its pointer. The bytes show only that the text repeats; the macros, and the names of the first three, are the
+  custom of the time, from Microsoft's samples.
 - A helper is plain `inline`, and most helpers match that way. `__forceinline` is used only where the compiler would
   otherwise leave a helper out of line, and a forced one is a stand-in, because no habit of the game explains it. The
   compiler expands a helper at the first calls in a function and calls it once that function's allowance is used up. So

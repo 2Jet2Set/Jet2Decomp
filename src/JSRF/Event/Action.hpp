@@ -10,6 +10,12 @@ have.
 #include <xtl.h>
 #include "../../MUSASHI/SGraphicsPerformanceCounters.hpp"
 
+// Each lets go of what p has and clears p.
+#define SAFE_DELETE(p)       { if ((p) != NULL) { delete (p); (p) = NULL; } }
+#define SAFE_DELETE_ARRAY(p) { if ((p) != NULL) { delete[] (p); (p) = NULL; } }
+#define SAFE_RELEASE(p)      { if ((p) != NULL) { (p)->Release(); (p) = NULL; } }
+#define SAFE_FREE(p)         { if ((p) != NULL) { VirtualFree((p), 0, MEM_RELEASE); (p) = NULL; } }
+
 #define ACTID_CNT 7668
 #define GLOBAL_CNT 461
 

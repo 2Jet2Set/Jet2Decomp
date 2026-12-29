@@ -41,14 +41,8 @@ void CGraffitiMenu::FreeTextures() {
 		operator delete(this->tagSurface);
 		this->tagKey = 0xFFFFFFFF;
 	}
-	if (g_unusedQuad != NULL) {
-		g_unusedQuad->Release();
-		g_unusedQuad = NULL;
-	}
-	if (g_tagQuad != NULL) {
-		g_tagQuad->Release();
-		g_tagQuad = NULL;
-	}
+	SAFE_RELEASE(g_unusedQuad);
+	SAFE_RELEASE(g_tagQuad);
 }
 
 // Address: 0x001205A0
@@ -65,10 +59,7 @@ void CGraffitiMenu::CreatePreviewQuads() {
 // Status: matching
 void CGraffitiMenu::ReleasePreviewQuads() {
 	for (int i = 0; i < 5; i++) {
-		if (g_previewQuads[i] != NULL) {
-			g_previewQuads[i]->Release();
-			g_previewQuads[i] = NULL;
-		}
+		SAFE_RELEASE(g_previewQuads[i]);
 	}
 }
 

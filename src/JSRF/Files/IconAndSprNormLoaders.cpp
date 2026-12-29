@@ -259,10 +259,7 @@ void FileManager::freeCharIcon(UINT id) {
 		}
 		delete this->pendingIcon;
 		this->pendingIcon = NULL;
-		if (this->iconFileBuf != NULL) {
-			VirtualFree(this->iconFileBuf, 0, MEM_RELEASE);
-			this->iconFileBuf = NULL;
-		}
+		SAFE_FREE(this->iconFileBuf);
 	}
 	CharIconRecord * icon;
 	for (icon = this->icons; icon != NULL; icon = icon->next) {
@@ -440,10 +437,7 @@ void FileManager::freeCurrentCharIcon(UINT id) {
 		}
 		delete this->pendingIcon;
 		this->pendingIcon = NULL;
-		if (this->iconFileBuf != NULL) {
-			VirtualFree(this->iconFileBuf, 0, MEM_RELEASE);
-			this->iconFileBuf = NULL;
-		}
+		SAFE_FREE(this->iconFileBuf);
 	}
 	CharIconRecord * icon = this->icons;
 	while (icon != NULL) {

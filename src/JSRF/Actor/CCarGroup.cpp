@@ -393,10 +393,7 @@ CCarGroup::~CCarGroup() {
 		if (this->extraBuffers[i] != NULL) {
 			operator delete(this->extraBuffers[i]);
 		}
-		if (this->curves[i] != NULL) {
-			this->curves[i]->Release();
-			this->curves[i] = NULL;
-		}
+		SAFE_RELEASE(this->curves[i]);
 		if (this->pointCopies[i] != NULL) {
 			FreeAligned16(this->pointCopies[i]);
 			this->pointCopies[i] = NULL;

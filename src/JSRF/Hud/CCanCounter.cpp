@@ -49,10 +49,7 @@ CCanCounter::CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 // Address: 0x0010D9D0
 // Status: matching
 CCanCounter::~CCanCounter() {
-	if (this->quad != NULL) {
-		this->quad->Release();
-		this->quad = NULL;
-	}
+	SAFE_RELEASE(this->quad);
 }
 
 // Address: 0x0010DA30

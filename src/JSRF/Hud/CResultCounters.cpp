@@ -54,10 +54,7 @@ CResultCounters::CResultCounters(CActBase * parent, eACTID id, eACTFLAG flags, U
 // Address: 0x0010FEC0
 // Status: matching
 CResultCounters::~CResultCounters() {
-	if (this->quad != NULL) {
-		this->quad->Release();
-		this->quad = NULL;
-	}
+	SAFE_RELEASE(this->quad);
 }
 
 // Address: 0x0010FF20

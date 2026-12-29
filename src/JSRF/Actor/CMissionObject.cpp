@@ -366,18 +366,9 @@ void CMissionMember::RemoveFromOwner() {
 // Status: matching
 // What is left of its members counts as defeated.
 CMissionObject::~CMissionObject() {
-	if (this->attack != NULL) {
-		delete this->attack;
-		this->attack = NULL;
-	}
-	if (this->walker != NULL) {
-		delete this->walker;
-		this->walker = NULL;
-	}
-	if (this->routeBuffer != 0) {
-		delete this->routeBuffer;
-		this->routeBuffer = NULL;
-	}
+	SAFE_DELETE(this->attack);
+	SAFE_DELETE(this->walker);
+	SAFE_DELETE(this->routeBuffer);
 	UINT count = this->memberCount;
 	if (count > 0) {
 		CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);

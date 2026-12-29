@@ -120,10 +120,7 @@ void CGraffitiMenu::CreateColourPicker() {
 // Address: 0x0012BDA0
 // Status: matching
 void CGraffitiMenu::FreeColourPicker() {
-	if (g_pickerQuads != NULL) {
-		g_pickerQuads->Release();
-		g_pickerQuads = NULL;
-	}
+	SAFE_RELEASE(g_pickerQuads);
 	if (this->pickerKey != 0xFFFFFFFF) {
 		g_textureSlots.ReleaseTexture(this->pickerKey);
 	}

@@ -101,10 +101,7 @@ CLapCounter::CLapCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 // Address: 0x00103560
 // Status: matching
 CLapCounter::~CLapCounter() {
-	if (this->quad != NULL) {
-		this->quad->Release();
-		this->quad = NULL;
-	}
+	SAFE_RELEASE(this->quad);
 }
 
 // Address: 0x001035C0

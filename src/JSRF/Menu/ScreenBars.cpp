@@ -41,10 +41,7 @@ CScreenBars::CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 // Address: 0x000F74E0
 // Status: matching
 CScreenBars::~CScreenBars() {
-	if (this->quads != NULL) {
-		this->quads->Release();
-		this->quads = NULL;
-	}
+	SAFE_RELEASE(this->quads);
 }
 
 // Address: 0x000F7540

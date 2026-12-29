@@ -67,10 +67,7 @@ CScrollingTransmission::CScrollingTransmission(CActBase * lpParent, eACTID ActID
 CScrollingTransmission::~CScrollingTransmission() {
 	StopVoiceLine();
 	PauseVoiceLine(0);
-	if (this->text != NULL) {
-		delete[] this->text;
-		this->text = NULL;
-	}
+	SAFE_DELETE_ARRAY(this->text);
 }
 
 // Address: 0x000FA580
@@ -323,10 +320,7 @@ void CScrollingTransmission::Exec0Default() {
 		}
 		return;
 	case STATE_NEXT_ROW: {
-		if (this->text != NULL) {
-			delete[] this->text;
-			this->text = NULL;
-		}
+		SAFE_DELETE_ARRAY(this->text);
 		int index = this->nextIndex;
 		this->row = index;
 		this->priority = this->nextPriority;

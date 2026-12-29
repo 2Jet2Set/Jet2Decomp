@@ -29,10 +29,7 @@ MissionPlayerState::MissionPlayerState() {
 // Of each list only the first node is freed: a mission object frees its own when it is deleted.
 MissionPlayerState::~MissionPlayerState() {
 	for (int i = 0; i < 0x1d; i++) {
-		if (this->lists[i] != NULL) {
-			delete[] this->lists[i];
-			this->lists[i] = NULL;
-		}
+		SAFE_DELETE_ARRAY(this->lists[i]);
 	}
 	delete this->random;
 }
