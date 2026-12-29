@@ -25,7 +25,7 @@ static DWORD * g_combinedImage = 0;
 // Address: 0x00230DC0
 static DWORD * g_customTagPixels = 0;
 // Address: 0x00230DC4
-void * g_customTagFileBuf = 0;
+DWORD * g_customTagFileBuf = 0;
 
 // Address: 0x001EDE50
 DWORD playerTagIDsPerChapter[11][4][5] = { { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x91, 0x92, 0x93, 0x94, 0x95 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x91, 0x92, 0x93, 0x94, 0x95 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x13, 0x2f, 0x4a, 0x59, 0x77 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x91, 0x92, 0x93, 0x94, 0x95 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } } };
@@ -285,7 +285,7 @@ BOOL FileManager::initMarkPressOrTex(UINT id) {
 	case 4:
 		this->tagImage.multiplayer = FALSE;
 		this->tagReadState = 4;
-		g_customTagPixels = (DWORD *)operator new(0x100000);
+		g_customTagPixels = new DWORD[1024 * 256];
 		for (UINT gang = 1; gang < this->tagGangCount; gang++) {
 			for (UINT tag = 0; tag < 5; tag++) {
 				g_SaveData.SetSelectedTag(gang, (eTAGTYPE)tag, playerTagIDsPerChapter[this->returnChapterNo][gang][tag], FALSE);
@@ -297,7 +297,7 @@ BOOL FileManager::initMarkPressOrTex(UINT id) {
 		this->tagImage.multiplayer = TRUE;
 		this->tagReadState = 4;
 		this->tagGangCount = 4;
-		g_customTagPixels = (DWORD *)operator new(0x100000);
+		g_customTagPixels = new DWORD[1024 * 256];
 		break;
 	default:
 		this->tagImage.multiplayer = FALSE;
@@ -309,9 +309,9 @@ BOOL FileManager::initMarkPressOrTex(UINT id) {
 			}
 		}
 	}
-	void * buffer = operator new(0x100000);
+	DWORD * buffer = new DWORD[1024 * 256];
 	this->tagImage.done = 0;
-	g_combinedImage = (DWORD *)buffer;
+	g_combinedImage = buffer;
 	return TRUE;
 }
 
@@ -430,9 +430,9 @@ BOOL FileManager::ReadCustomTagFile(UINT id) {
 	if (!SetFilePointerEx(hFile, distance, NULL, FILE_CURRENT)) {
 		return FALSE;
 	}
-	g_customTagFileBuf = operator new(g_tagDwordCounts[kind] << 2);
+	g_customTagFileBuf = new DWORD[g_tagDwordCounts[kind]];
 	if (!ReadFile(hFile, g_customTagFileBuf, g_tagFileLayouts[kind][3], &read, NULL)) {
-		operator delete(g_customTagFileBuf);
+		delete[] g_customTagFileBuf;
 		return FALSE;
 	}
 	HANDLE hCalcSig = XCalculateSignatureBegin(0);
@@ -457,24 +457,24 @@ BOOL FileManager::ReadCustomTagFile(UINT id) {
 	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_customTagFileBuf, g_tagFileLayouts[kind][3]) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		CloseHandle(hFile);
-		operator delete(g_customTagFileBuf);
+		delete[] g_customTagFileBuf;
 		return FALSE;
 	}
 	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
 	if (memcmp(signatures[4], computed, sizeof computed) != 0) {
 		CloseHandle(hFile);
-		operator delete(g_customTagFileBuf);
+		delete[] g_customTagFileBuf;
 		return FALSE;
 	}
 	CloseHandle(hFile);
 	if (header[4] == 'J' && header[5] == 'S' && header[6] == 'R' && header[7] == 'F') {
 		for (UINT i = 0; i < g_tagDwordCounts[kind]; i++) {
-			g_customTagPixels[i] = ((DWORD *)g_customTagFileBuf)[i];
+			g_customTagPixels[i] = g_customTagFileBuf[i];
 		}
-		operator delete(g_customTagFileBuf);
+		delete[] g_customTagFileBuf;
 		return TRUE;
 	}
-	operator delete(g_customTagFileBuf);
+	delete[] g_customTagFileBuf;
 	return FALSE;
 }
 
@@ -696,11 +696,11 @@ BOOL FileManager::readMarkPressOrTex() {
 	case 10:
 		g_lpActMan->SetGlobal((eGLOBAL)0x1C5, 0);
 		if (g_combinedImage != NULL) {
-			operator delete(g_combinedImage);
+			delete[] g_combinedImage;
 			g_combinedImage = NULL;
 		}
 		if (g_customTagPixels != NULL) {
-			operator delete(g_customTagPixels);
+			delete[] g_customTagPixels;
 			g_customTagPixels = NULL;
 		}
 		if (this->tagFallbackUsed != 0) {
@@ -1910,7 +1910,7 @@ BOOL FileManager::initMissionBin(UINT id) {
 	}
 	this->nextMissionBinReadSwitch = 0;
 	this->missionId = id;
-	mission = (LoadedMissionBin *)operator new(sizeof(LoadedMissionBin));
+	mission = new LoadedMissionBin;
 	this->pendingMissionBin = mission;
 	memset(mission, 0, sizeof(LoadedMissionBin));
 	return TRUE;
@@ -1985,7 +1985,7 @@ BOOL FileManager::initMissionDat(UINT id) {
 	this->missionDatState = 0;
 	this->missionDatId = id;
 	this->missionDatFile = NULL;
-	this->missionDatReading = (LoadedMissionDat *)operator new(sizeof(LoadedMissionDat));
+	this->missionDatReading = new LoadedMissionDat;
 	memset(this->missionDatReading, 0, sizeof(LoadedMissionDat));
 	MissionBin * bin = (MissionBin *)FileGet(eFILETYPE_MISSIONBIN, id, 0, 0);
 	if (bin != NULL) {
@@ -2029,7 +2029,7 @@ void FileManager::freeMissionBin(UINT fileId) {
 		if (this->pendingMissionBin->buf != NULL) {
 			VirtualFree(this->pendingMissionBin->buf, 0, MEM_RELEASE);
 		}
-		operator delete(this->pendingMissionBin);
+		delete this->pendingMissionBin;
 		this->pendingMissionBin = NULL;
 	}
 	LoadedMissionBin * mission;
@@ -2046,7 +2046,7 @@ void FileManager::freeMissionBin(UINT fileId) {
 		} else {
 			this->ptrToNextOfLastMissionBin = mission->ptrToNextOfPrev;
 		}
-		operator delete(mission);
+		delete mission;
 	}
 }
 
@@ -2071,9 +2071,9 @@ BOOL FileManager::readMissionDat() {
 		if (!readOk) {
 			return FALSE;
 		}
-		this->missionDatReading->recordHeads = (MissionDatRecordHead **)operator new(this->missionDatReading->count * 4);
+		this->missionDatReading->recordHeads = new MissionDatRecordHead *[this->missionDatReading->count];
 		memset(this->missionDatReading->recordHeads, 0, this->missionDatReading->count * 4);
-		this->missionDatReading->drawRecords = (BatchDrawRecord **)operator new(this->missionDatReading->count * 4);
+		this->missionDatReading->drawRecords = new BatchDrawRecord *[this->missionDatReading->count];
 		memset(this->missionDatReading->drawRecords, 0, this->missionDatReading->count * 4);
 		{
 			MissionDatRecord * file = this->missionDatFile;
@@ -2124,7 +2124,7 @@ void FileManager::freeMissionDat(UINT id) {
 					delete this->missionDatReading->recordHeads[k];
 				}
 			}
-			operator delete(this->missionDatReading->recordHeads);
+			delete[] this->missionDatReading->recordHeads;
 		}
 		if (this->missionDatReading->drawRecords != NULL) {
 			for (UINT k = 0; k < this->missionDatReading->count; k++) {
@@ -2132,13 +2132,13 @@ void FileManager::freeMissionDat(UINT id) {
 					delete this->missionDatReading->drawRecords[k];
 				}
 			}
-			operator delete(this->missionDatReading->drawRecords);
+			delete[] this->missionDatReading->drawRecords;
 		}
 		if (this->missionDatFile != NULL) {
 			VirtualFree(this->missionDatFile, 0, MEM_RELEASE);
 			this->missionDatFile = NULL;
 		}
-		operator delete(this->missionDatReading);
+		delete this->missionDatReading;
 		this->missionDatReading = NULL;
 	}
 	LoadedMissionDat * dat;
@@ -2152,7 +2152,7 @@ void FileManager::freeMissionDat(UINT id) {
 					delete dat->recordHeads[k];
 				}
 			}
-			operator delete(dat->recordHeads);
+			delete[] dat->recordHeads;
 		}
 		if (dat->drawRecords != NULL) {
 			for (UINT k = 0; k < dat->count; k++) {
@@ -2160,7 +2160,7 @@ void FileManager::freeMissionDat(UINT id) {
 					delete dat->drawRecords[k];
 				}
 			}
-			operator delete(dat->drawRecords);
+			delete[] dat->drawRecords;
 		}
 		*dat->ptrToNextOfPrev = dat->next;
 		if (dat->next != NULL) {
@@ -2168,6 +2168,6 @@ void FileManager::freeMissionDat(UINT id) {
 		} else {
 			this->missionDatsTail = dat->ptrToNextOfPrev;
 		}
-		operator delete(dat);
+		delete dat;
 	}
 }

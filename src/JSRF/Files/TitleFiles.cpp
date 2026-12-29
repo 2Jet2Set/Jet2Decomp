@@ -61,7 +61,7 @@ void FileManager::MakeTitleBinTables(FileSection * file) {
 		case 1:
 			this->title.motionCount = data->count;
 			if (this->title.motionCount > 0) {
-				this->title.motions = (Motion **)operator new(this->title.motionCount * 4);
+				this->title.motions = new Motion *[this->title.motionCount];
 				for (i = 0; i < this->title.motionCount; i++) {
 					if (entry->size > 0) {
 						this->title.motions[i] = SECTION_DATA(Motion, data, entry);
@@ -78,7 +78,7 @@ void FileManager::MakeTitleBinTables(FileSection * file) {
 		case 0:
 			this->title.partTexturesCount = data->count;
 			if (this->title.partTexturesCount > 0) {
-				this->title.partTextures = (UINT **)operator new(this->title.partTexturesCount * 4);
+				this->title.partTextures = new UINT *[this->title.partTexturesCount];
 				for (i = 0; i < this->title.partTexturesCount; i++) {
 					if (entry->size > 0) {
 						this->title.partTextures[i] = SECTION_DATA(UINT, data, entry);
@@ -108,7 +108,7 @@ void FileManager::MakeTitleDatTables(FileSection * file) {
 	UINT i = 0;
 	this->title.textureCount = section->count;
 	if (this->title.textureCount > 0) {
-		this->title.textures = (DWORD *)operator new(this->title.textureCount * 4);
+		this->title.textures = new DWORD[this->title.textureCount];
 		for (i = 0; i < this->title.textureCount; i++) {
 			if (entry->size > 0) {
 				this->title.textures[i] = g_textureSlots.ParseTexture(SECTION_DATA(void, section, entry));
@@ -125,7 +125,7 @@ void FileManager::MakeTitleDatTables(FileSection * file) {
 	entry++;
 	this->title.modelCount = section->count;
 	if (this->title.modelCount > 0) {
-		this->title.models = (CModel **)operator new(this->title.modelCount * 4);
+		this->title.models = new CModel *[this->title.modelCount];
 		for (i = 0; i < this->title.modelCount; i++) {
 			if (entry->size > 0) {
 				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, section, entry)->first;
@@ -245,11 +245,11 @@ BOOL FileManager::readTitle() {
 void FileManager::freeTitle(DWORD id) {
 	this->title.loaded = FALSE;
 	if (this->title.motions != NULL) {
-		operator delete(this->title.motions);
+		delete[] this->title.motions;
 		this->title.motions = NULL;
 	}
 	if (this->title.partTextures != NULL) {
-		operator delete(this->title.partTextures);
+		delete[] this->title.partTextures;
 		this->title.partTextures = NULL;
 	}
 	if (this->title.models != NULL) {
@@ -258,14 +258,14 @@ void FileManager::freeTitle(DWORD id) {
 				delete this->title.models[i];
 			}
 		}
-		operator delete(this->title.models);
+		delete[] this->title.models;
 		this->title.models = NULL;
 	}
 	if (this->title.textures != NULL) {
 		for (UINT i = 0; i < this->title.textureCount; i++) {
 			g_textureSlots.ReleaseTexture(this->title.textures[i]);
 		}
-		operator delete(this->title.textures);
+		delete[] this->title.textures;
 		this->title.textures = NULL;
 	}
 	if (this->playdemo.file != NULL) {

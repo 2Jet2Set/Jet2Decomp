@@ -183,7 +183,7 @@ BOOL FileManager::readGarage() {
 				return FALSE;
 			}
 		}
-		reader.cur = (GarageRecord *)operator new(sizeof(GarageRecord));
+		reader.cur = new GarageRecord;
 		memset(reader.cur, 0, sizeof(GarageRecord));
 		reader.cur->id = reader.id;
 		reader.state = 1;
@@ -206,23 +206,18 @@ BOOL FileManager::readGarage() {
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
-		entry = &reader.section->first;
-		section = reader.section;
-		reader.cur->partTextures = (UINT **)operator new(section->count * 4);
+		entry = &(section = reader.section)->first;
+		reader.cur->partTextures = new UINT *[section->count];
 		reader.state = 6;
 	case 6:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					reader.cur->partTextures[i] = (UINT *)entry->offset;
-				} else {
-					reader.cur->partTextures[i] = NULL;
-				}
-				reader.cur->partTexturesCount++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				reader.cur->partTextures[i] = (UINT *)entry->offset;
+			} else {
+				reader.cur->partTextures[i] = NULL;
+			}
+			reader.cur->partTexturesCount++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		reader.state = 7;
 		break;
@@ -232,24 +227,19 @@ BOOL FileManager::readGarage() {
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
-		entry = &reader.section->first;
-		section = reader.section;
-		reader.cur->animations = (Motion **)operator new(section->count * 4);
+		entry = &(section = reader.section)->first;
+		reader.cur->animations = new Motion *[section->count];
 		reader.state = 9;
 	case 9:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					reader.cur->animations[i] = (Motion *)entry->offset;
-					RelocateMotion(reader.cur->animations[i]);
-				} else {
-					reader.cur->animations[i] = NULL;
-				}
-				reader.cur->animationCount++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				reader.cur->animations[i] = (Motion *)entry->offset;
+				RelocateMotion(reader.cur->animations[i]);
+			} else {
+				reader.cur->animations[i] = NULL;
+			}
+			reader.cur->animationCount++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		reader.state = 10;
 		break;
@@ -259,23 +249,18 @@ BOOL FileManager::readGarage() {
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
-		entry = &reader.section->first;
-		section = reader.section;
-		reader.cur->tables = (void **)operator new(section->count * 4);
+		entry = &(section = reader.section)->first;
+		reader.cur->tables = new void *[section->count];
 		reader.state = 12;
 	case 12:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					reader.cur->tables[i] = (void *)entry->offset;
-				} else {
-					reader.cur->tables[i] = NULL;
-				}
-				reader.cur->tableCount++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				reader.cur->tables[i] = (void *)entry->offset;
+			} else {
+				reader.cur->tables[i] = NULL;
+			}
+			reader.cur->tableCount++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		reader.state = 3;
 		break;
@@ -302,19 +287,14 @@ BOOL FileManager::readGarage() {
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
-		entry = &reader.section->first;
-		section = reader.section;
-		reader.cur->textures1 = (DWORD *)operator new(section->count * 4);
+		entry = &(section = reader.section)->first;
+		reader.cur->textures1 = new DWORD[section->count];
 		reader.state = 18;
 	case 18:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				reader.cur->textures1[i] = g_textureSlots.ParseTexture((void *)entry->offset);
-				reader.cur->textures1Count++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+		for (i = 0; i < section->count; i++) {
+			reader.cur->textures1[i] = g_textureSlots.ParseTexture((void *)entry->offset);
+			reader.cur->textures1Count++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		reader.state = 19;
 		break;
@@ -326,21 +306,17 @@ BOOL FileManager::readGarage() {
 		RelocateSection(reader.section);
 		section = reader.section;
 		entry = &section->first;
-		reader.cur->textures2 = (DWORD *)operator new(section->count * 4);
+		reader.cur->textures2 = new DWORD[section->count];
 		reader.state = 21;
 	case 21:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					reader.cur->textures2[i] = g_textureSlots.ParseTexture((void *)entry->offset);
-				} else {
-					reader.cur->textures2[i] = 0;
-				}
-				reader.cur->textures2Count++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				reader.cur->textures2[i] = g_textureSlots.ParseTexture((void *)entry->offset);
+			} else {
+				reader.cur->textures2[i] = 0;
+			}
+			reader.cur->textures2Count++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		reader.state = 22;
 		break;
@@ -352,51 +328,47 @@ BOOL FileManager::readGarage() {
 		RelocateSection(reader.section);
 		section = reader.section;
 		entry = &section->first;
-		reader.cur->models = (CModel **)operator new(section->count * 4);
+		reader.cur->models = new CModel *[section->count];
 		reader.state = 0x18;
 	case 0x18:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					data = (ModelNode *)(entry->offset + 0x10);
-					RelocateModel((FileSection *)entry->offset, data);
-					reader.cur->models[i] = new CModel;
-					switch (reader.cur->id) {
-					case 1:
-						switch (i) {
-						case 3: case 4: case 5: case 6: case 8: case 9:
-							SET_MODEL_FLAG(reader.cur->models[i], eMODELFLAG_PLAINSHADERS, TRUE);
-						}
-						break;
-					case 0:
-						switch (i) {
-						case 0x13: case 0x15: case 0x17: case 0x19:
-						case 0x38: case 0x39: case 0x3A: case 0x3B: case 0x3C:
-						case 0x44: case 0x45: case 0x46: case 0x47: case 0x48: case 0x49:
-						case 0x4C: case 0x4D: case 0x50: case 0x51:
-							SET_MODEL_FLAG(reader.cur->models[i], eMODELFLAG_PLAINSHADERS, TRUE);
-						}
-						break;
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				data = (ModelNode *)(entry->offset + 0x10);
+				RelocateModel((FileSection *)entry->offset, data);
+				reader.cur->models[i] = new CModel;
+				switch (reader.cur->id) {
+				case 1:
+					switch (i) {
+					case 3: case 4: case 5: case 6: case 8: case 9:
+						SET_MODEL_FLAG(reader.cur->models[i], eMODELFLAG_PLAINSHADERS, TRUE);
 					}
-					reader.cur->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
-					reader.cur->models[i]->partTextures = reader.cur->partTextures[i];
-					if (reader.cur->id == 0) {
-						switch (i) {
-						case 0xD:
-							reader.cur->models[i]->stage1Key = reader.cur->textures2[0];
-							reader.cur->models[i]->drawMode = eMODELDRAW_BYMATERIAL;
-						}
+					break;
+				case 0:
+					switch (i) {
+					case 0x13: case 0x15: case 0x17: case 0x19:
+					case 0x38: case 0x39: case 0x3A: case 0x3B: case 0x3C:
+					case 0x44: case 0x45: case 0x46: case 0x47: case 0x48: case 0x49:
+					case 0x4C: case 0x4D: case 0x50: case 0x51:
+						SET_MODEL_FLAG(reader.cur->models[i], eMODELFLAG_PLAINSHADERS, TRUE);
 					}
-					SET_MODEL_FLAG(reader.cur->models[i], eMODELFLAG_LIT, FALSE);
-					SET_MODEL_FLAG(reader.cur->models[i], eMODELFLAG_CULLED, FALSE);
-				} else {
-					reader.cur->models[i] = NULL;
+					break;
 				}
-				reader.cur->modelCount++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+				reader.cur->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
+				reader.cur->models[i]->partTextures = reader.cur->partTextures[i];
+				if (reader.cur->id == 0) {
+					switch (i) {
+					case 0xD:
+						reader.cur->models[i]->stage1Key = reader.cur->textures2[0];
+						reader.cur->models[i]->drawMode = eMODELDRAW_BYMATERIAL;
+					}
+				}
+				SET_MODEL_FLAG(reader.cur->models[i], eMODELFLAG_LIT, FALSE);
+				SET_MODEL_FLAG(reader.cur->models[i], eMODELFLAG_CULLED, FALSE);
+			} else {
+				reader.cur->models[i] = NULL;
+			}
+			reader.cur->modelCount++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		reader.state = 0x1E;
 		break;
@@ -437,15 +409,15 @@ void FileManager::freeGarage(UINT id) {
 	GarageRecord * obj;
 	if (reader.cur != NULL) {
 		if (reader.cur->tables != NULL) {
-			operator delete(reader.cur->tables);
+			delete[] reader.cur->tables;
 			reader.cur->tables = NULL;
 		}
 		if (reader.cur->animations != NULL) {
-			operator delete(reader.cur->animations);
+			delete[] reader.cur->animations;
 			reader.cur->animations = NULL;
 		}
 		if (reader.cur->partTextures != NULL) {
-			operator delete(reader.cur->partTextures);
+			delete[] reader.cur->partTextures;
 			reader.cur->partTextures = NULL;
 		}
 		if (reader.cur->models != NULL) {
@@ -454,28 +426,28 @@ void FileManager::freeGarage(UINT id) {
 					delete reader.cur->models[i];
 				}
 			}
-			operator delete(reader.cur->models);
+			delete[] reader.cur->models;
 			reader.cur->models = NULL;
 		}
 		if (reader.cur->textures2 != NULL) {
 			for (i = 0; i < reader.cur->textures2Count; i++) {
 				g_textureSlots.ReleaseTexture(reader.cur->textures2[i]);
 			}
-			operator delete(reader.cur->textures2);
+			delete[] reader.cur->textures2;
 			reader.cur->textures2 = NULL;
 		}
 		if (reader.cur->textures1 != NULL) {
 			for (i = 0; i < reader.cur->textures1Count; i++) {
 				g_textureSlots.ReleaseTexture(reader.cur->textures1[i]);
 			}
-			operator delete(reader.cur->textures1);
+			delete[] reader.cur->textures1;
 			reader.cur->textures1 = NULL;
 		}
 		if (reader.cur->file != NULL) {
 			VirtualFree(reader.cur->file, 0, MEM_RELEASE);
 			reader.cur->file = NULL;
 		}
-		operator delete(reader.cur);
+		delete reader.cur;
 		reader.cur = NULL;
 		if (reader.file != NULL) {
 			VirtualFree(reader.file, 0, MEM_RELEASE);
@@ -487,15 +459,15 @@ void FileManager::freeGarage(UINT id) {
 		while (obj != NULL && obj->id != id) obj = obj->next;
 		if (obj == NULL) return;
 		if (obj->tables != NULL) {
-			operator delete(obj->tables);
+			delete[] obj->tables;
 			obj->tables = NULL;
 		}
 		if (obj->animations != NULL) {
-			operator delete(obj->animations);
+			delete[] obj->animations;
 			obj->animations = NULL;
 		}
 		if (obj->partTextures != NULL) {
-			operator delete(obj->partTextures);
+			delete[] obj->partTextures;
 			obj->partTextures = NULL;
 		}
 		if (obj->models != NULL) {
@@ -504,21 +476,21 @@ void FileManager::freeGarage(UINT id) {
 					delete obj->models[i];
 				}
 			}
-			operator delete(obj->models);
+			delete[] obj->models;
 			obj->models = NULL;
 		}
 		if (obj->textures2 != NULL) {
 			for (i = 0; i < obj->textures2Count; i++) {
 				g_textureSlots.ReleaseTexture(obj->textures2[i]);
 			}
-			operator delete(obj->textures2);
+			delete[] obj->textures2;
 			obj->textures2 = NULL;
 		}
 		if (obj->textures1 != NULL) {
 			for (i = 0; i < obj->textures1Count; i++) {
 				g_textureSlots.ReleaseTexture(obj->textures1[i]);
 			}
-			operator delete(obj->textures1);
+			delete[] obj->textures1;
 			obj->textures1 = NULL;
 		}
 		if (obj->file != NULL) {
@@ -532,6 +504,6 @@ void FileManager::freeGarage(UINT id) {
 		} else {
 			reader.tail = obj->ptrToNextOfPrev;
 		}
-		operator delete(obj);
+		delete obj;
 	}
 }

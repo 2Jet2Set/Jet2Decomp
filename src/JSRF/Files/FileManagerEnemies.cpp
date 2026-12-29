@@ -97,7 +97,7 @@ void FileManager::ParseEnemyBin(FileSection * file) {
 				count = section->count;
 				record->collisionCount = count;
 				if (count > 0) {
-					record->collisions = (CollisionTreeNode **)operator new(count * 4);
+					record->collisions = new CollisionTreeNode *[count];
 					for (UINT i = 0; i < record->collisionCount; i++) {
 						if (item->size > 0) {
 							record->collisions[i] = SECTION_DATA(CollisionTreeNode, section, item);
@@ -115,7 +115,7 @@ void FileManager::ParseEnemyBin(FileSection * file) {
 				count = section->count;
 				record->partTexturesCount = count;
 				if (count > 0) {
-					record->partTextures = (UINT **)operator new(count << 2);
+					record->partTextures = new UINT *[count];
 					for (UINT j = 0; j < record->partTexturesCount; j++) {
 						if (item->size > 0) {
 							record->partTextures[j] = SECTION_DATA(UINT, section, item);
@@ -132,7 +132,7 @@ void FileManager::ParseEnemyBin(FileSection * file) {
 				count = section->count;
 				record->animationCount = count;
 				if (count > 0) {
-					record->animations = (Motion **)operator new(count << 2);
+					record->animations = new Motion *[count];
 					for (UINT k = 0; k < record->animationCount; k++) {
 						if (item->size > 0) {
 							record->animations[k] = SECTION_DATA(Motion, section, item);
@@ -183,7 +183,7 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 	count = section->count;
 	record->modelCount = count;
 	if (count > 0) {
-		record->models = (CModel **)operator new(count << 2);
+		record->models = new CModel *[count];
 		i = 0;
 		if (record->modelCount > 0) {
 			do {

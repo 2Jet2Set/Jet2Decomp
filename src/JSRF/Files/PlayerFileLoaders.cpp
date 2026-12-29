@@ -48,7 +48,7 @@ BOOL FileManager::initPlayer(UINT id) {
 	}
 	this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_CHECKSHAREDANIMS;
 	this->characterId = id;
-	LoadedCharacter * ch = (LoadedCharacter *)operator new(sizeof(LoadedCharacter));
+	LoadedCharacter * ch = new LoadedCharacter;
 	this->pendingCharacter = ch;
 	memset(ch, 0, sizeof(LoadedCharacter));
 	this->pendingCharacter->requested = 1;
@@ -520,7 +520,7 @@ BOOL FileManager::readCurrentPlayer() {
 			this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READBIN;
 			return FALSE;
 		}
-		LoadedSharedAnims * fresh = (LoadedSharedAnims *)operator new(sizeof(LoadedSharedAnims));
+		LoadedSharedAnims * fresh = new LoadedSharedAnims;
 		this->pendingSharedAnims = fresh;
 		memset(fresh, 0, sizeof(LoadedSharedAnims));
 		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READSHAREDANIMS;
@@ -637,7 +637,7 @@ BOOL FileManager::readCurrentPlayer() {
 				}
 				if (loaded == NULL) {
 					this->characterId = charId;
-					LoadedCharacter * fresh = (LoadedCharacter *)operator new(sizeof(LoadedCharacter));
+					LoadedCharacter * fresh = new LoadedCharacter;
 					this->pendingCharacter = fresh;
 					memset(fresh, 0, sizeof(LoadedCharacter));
 					this->pendingCharacter->current = 1;
@@ -752,7 +752,7 @@ void FileManager::freeCurrentPlayer(UINT id) {
 		if (buf != NULL) {
 			VirtualFree(buf, 0, MEM_RELEASE);
 		}
-		operator delete(this->pendingSharedAnims);
+		delete this->pendingSharedAnims;
 		this->pendingSharedAnims = NULL;
 	}
 	if (this->pendingCharacter != NULL) {
@@ -771,7 +771,7 @@ void FileManager::freeCurrentPlayer(UINT id) {
 							} else {
 								this->ptrToNextOfLastSharedAnims = anims->ptrToNextOfPrev;
 							}
-							operator delete(anims);
+							delete anims;
 						}
 						break;
 					}
@@ -832,7 +832,7 @@ void FileManager::freeCurrentPlayer(UINT id) {
 				ReleaseWavInfo(this->pendingCharacter->pvFileId);
 			}
 		}
-		operator delete(this->pendingCharacter);
+		delete this->pendingCharacter;
 		this->pendingCharacter = NULL;
 		this->currentPlayersReading = 0;
 	}
@@ -861,7 +861,7 @@ void FileManager::freeCurrentPlayer(UINT id) {
 								} else {
 									this->ptrToNextOfLastSharedAnims = anims->ptrToNextOfPrev;
 								}
-								operator delete(anims);
+								delete anims;
 							}
 							break;
 						}
@@ -930,7 +930,7 @@ void FileManager::freeCurrentPlayer(UINT id) {
 				} else {
 					this->ptrToNextOfLastCharacter = ptr->ptrToNextOfPrev;
 				}
-				operator delete(ptr);
+				delete ptr;
 			}
 		}
 		ptr = next;
@@ -960,7 +960,7 @@ BOOL FileManager::readPlayer() {
 			this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_READBIN;
 			return FALSE;
 		}
-		LoadedSharedAnims * fresh = (LoadedSharedAnims *)operator new(sizeof(LoadedSharedAnims));
+		LoadedSharedAnims * fresh = new LoadedSharedAnims;
 		this->pendingSharedAnims = fresh;
 		memset(fresh, 0, sizeof(LoadedSharedAnims));
 		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_READSHAREDANIMS;

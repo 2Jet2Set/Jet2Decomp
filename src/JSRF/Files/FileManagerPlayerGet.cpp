@@ -97,7 +97,7 @@ void FileManager::freePlayer(UINT id) {
 		if (buf != NULL) {
 			VirtualFree(buf, 0, MEM_RELEASE);
 		}
-		operator delete(this->pendingSharedAnims);
+		delete this->pendingSharedAnims;
 		this->pendingSharedAnims = NULL;
 	}
 	if (this->pendingCharacter != NULL) {
@@ -116,7 +116,7 @@ void FileManager::freePlayer(UINT id) {
 							} else {
 								this->ptrToNextOfLastSharedAnims = anims->ptrToNextOfPrev;
 							}
-							operator delete(anims);
+							delete anims;
 						}
 						break;
 					}
@@ -178,7 +178,7 @@ void FileManager::freePlayer(UINT id) {
 				ReleaseWavInfo(this->pendingCharacter->pvFileId);
 			}
 		}
-		operator delete(this->pendingCharacter);
+		delete this->pendingCharacter;
 		this->pendingCharacter = NULL;
 	}
 	if (this->currentPlayerTempFileBuf != NULL) {
@@ -216,7 +216,7 @@ void FileManager::freePlayer(UINT id) {
 							} else {
 								this->ptrToNextOfLastSharedAnims = anims->ptrToNextOfPrev;
 							}
-							operator delete(anims);
+							delete anims;
 						}
 						break;
 					}
@@ -285,6 +285,6 @@ void FileManager::freePlayer(UINT id) {
 		} else {
 			this->ptrToNextOfLastCharacter = ptr->ptrToNextOfPrev;
 		}
-		operator delete(ptr);
+		delete ptr;
 	}
 }

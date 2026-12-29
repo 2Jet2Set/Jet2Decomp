@@ -63,7 +63,7 @@ static inline BOOL createRecord(int index, FileSectionEntry * part, ParticlePara
 	BOOL created = FALSE;
 	if (g_effectSharedRecords[index].records == NULL) {
 		created = TRUE;
-		ParticleParams * record = (ParticleParams *)operator new(sizeof(ParticleParams));
+		ParticleParams * record = new ParticleParams;
 		g_effectSharedRecords[index].records = record;
 		*out = record;
 		memset(record, 0, sizeof(ParticleParams));
@@ -156,7 +156,7 @@ void ReleaseEffects(int id) {
 					if (record->mesh != NULL) delete record->mesh;
 					g_textureSlots.ReleaseTexture(record->textureKey);
 					ParticleParams * next = record->next;
-					operator delete(record);
+					delete record;
 					record = next;
 				} while (record != NULL);
 				g_effectSharedRecords[g_effectRecordIds[id][i]].records = NULL;
@@ -334,7 +334,7 @@ BOOL FileManager::readStageObj() {
 				return FALSE;
 			}
 		}
-		this->stageObjPending = (StageObjFile *)operator new(sizeof(StageObjFile));
+		this->stageObjPending = new StageObjFile;
 		memset(this->stageObjPending, 0, sizeof(StageObjFile));
 		this->stageObjPending->fileNumber = this->stageObjFileNumber;
 		this->stageObjPending->id = this->stageObjId;
@@ -381,7 +381,7 @@ BOOL FileManager::readStageObj() {
 		entry = &this->stageObjSection->first;
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
-		this->stageObjPending->partTextures = (UINT **)operator new(section->count << 2);
+		this->stageObjPending->partTextures = new UINT *[section->count];
 		this->stageObjState = 6;
 	case 6:
 		i = 0;
@@ -408,7 +408,7 @@ BOOL FileManager::readStageObj() {
 		entry = &this->stageObjSection->first;
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
-		this->stageObjPending->motions = (Motion **)operator new(section->count << 2);
+		this->stageObjPending->motions = new Motion *[section->count];
 		this->stageObjState = 9;
 	case 9:
 		i = 0;
@@ -436,7 +436,7 @@ BOOL FileManager::readStageObj() {
 		entry = &this->stageObjSection->first;
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
-		this->stageObjPending->collisionTrees = (void **)operator new(section->count << 2);
+		this->stageObjPending->collisionTrees = new void *[section->count];
 		this->stageObjState = 0xC;
 	case 0xC:
 		i = 0;
@@ -464,7 +464,7 @@ BOOL FileManager::readStageObj() {
 		entry = &this->stageObjSection->first;
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
-		this->stageObjPending->recordTables = (void **)operator new(section->count << 2);
+		this->stageObjPending->recordTables = new void *[section->count];
 		this->stageObjState = 0xF;
 	case 0xF:
 		i = 0;
@@ -490,7 +490,7 @@ BOOL FileManager::readStageObj() {
 		this->stageObjCurrentSection = this->stageObjSection;
 		section = this->stageObjSection;
 		entry = &section->first;
-this->stageObjPending->pathsAndChildren = (void **)operator new(section->count << 2);
+this->stageObjPending->pathsAndChildren = new void *[section->count];
 		this->stageObjState = 0x12;
 	case 0x12:
 		i = 0;
@@ -523,7 +523,7 @@ this->stageObjPending->pathsAndChildren = (void **)operator new(section->count <
 		entry = &this->stageObjSection->first;
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
-		this->stageObjPending->boxParts = (void **)operator new(section->count << 2);
+		this->stageObjPending->boxParts = new void *[section->count];
 		this->stageObjState = 0x15;
 	case 0x15:
 		i = 0;
@@ -583,7 +583,7 @@ this->stageObjPending->pathsAndChildren = (void **)operator new(section->count <
 		entry = &this->stageObjSection->first;
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
-		this->stageObjPending->textures1 = (DWORD *)operator new(section->count << 2);
+		this->stageObjPending->textures1 = new DWORD[section->count];
 		this->stageObjState = 0x1E;   // 0x1B was meant; nothing reads it before the next case sets it again
 	case 0x1B:
 		i = 0;
@@ -611,7 +611,7 @@ this->stageObjPending->pathsAndChildren = (void **)operator new(section->count <
 		entry = &this->stageObjSection->first;
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
-		this->stageObjPending->textures2 = (DWORD *)operator new(section->count << 2);
+		this->stageObjPending->textures2 = new DWORD[section->count];
 		this->stageObjState = 0x1E;
 	case 0x1E:
 		i = 0;
@@ -639,7 +639,7 @@ this->stageObjPending->pathsAndChildren = (void **)operator new(section->count <
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
 		entry = &section->first;
-		this->stageObjPending->models = (CModel **)operator new(section->count << 2);
+		this->stageObjPending->models = new CModel *[section->count];
 		this->stageObjState = 0x21;
 	case 0x21: {
 		UINT total = 0;
@@ -688,58 +688,58 @@ this->stageObjPending->pathsAndChildren = (void **)operator new(section->count <
 // Frees the stage object file being read, then the one with the id from the list.
 void FileManager::freeStageObj(UINT id) {
 	if (this->stageObjPending != NULL) {
-		if (this->stageObjPending->boxParts != NULL) { operator delete(this->stageObjPending->boxParts); this->stageObjPending->boxParts = NULL; }
-		if (this->stageObjPending->pathsAndChildren != NULL) { operator delete(this->stageObjPending->pathsAndChildren); this->stageObjPending->pathsAndChildren = NULL; }
-		if (this->stageObjPending->recordTables != NULL) { operator delete(this->stageObjPending->recordTables); this->stageObjPending->recordTables = NULL; }
-		if (this->stageObjPending->collisionTrees != NULL) { operator delete(this->stageObjPending->collisionTrees); this->stageObjPending->collisionTrees = NULL; }
-		if (this->stageObjPending->motions != NULL) { operator delete(this->stageObjPending->motions); this->stageObjPending->motions = NULL; }
+		if (this->stageObjPending->boxParts != NULL) { delete[] this->stageObjPending->boxParts; this->stageObjPending->boxParts = NULL; }
+		if (this->stageObjPending->pathsAndChildren != NULL) { delete[] this->stageObjPending->pathsAndChildren; this->stageObjPending->pathsAndChildren = NULL; }
+		if (this->stageObjPending->recordTables != NULL) { delete[] this->stageObjPending->recordTables; this->stageObjPending->recordTables = NULL; }
+		if (this->stageObjPending->collisionTrees != NULL) { delete[] this->stageObjPending->collisionTrees; this->stageObjPending->collisionTrees = NULL; }
+		if (this->stageObjPending->motions != NULL) { delete[] this->stageObjPending->motions; this->stageObjPending->motions = NULL; }
 		if (this->stageObjPending->models != NULL) {
 			for (UINT i = 0; i < this->stageObjPending->modelCount; i++) {
 				if (this->stageObjPending->models[i] != NULL) delete this->stageObjPending->models[i];
 			}
-			operator delete(this->stageObjPending->models);
+			delete[] this->stageObjPending->models;
 			this->stageObjPending->models = NULL;
 		}
-		if (this->stageObjPending->partTextures != NULL) { operator delete(this->stageObjPending->partTextures); this->stageObjPending->partTextures = NULL; }
+		if (this->stageObjPending->partTextures != NULL) { delete[] this->stageObjPending->partTextures; this->stageObjPending->partTextures = NULL; }
 		if (this->stageObjPending->textures2 != NULL) {
 			for (UINT i = 0; i < this->stageObjPending->textures2Count; i++) g_textureSlots.ReleaseTexture(this->stageObjPending->textures2[i]);
-			operator delete(this->stageObjPending->textures2);
+			delete[] this->stageObjPending->textures2;
 			this->stageObjPending->textures2 = NULL;
 		}
 		if (this->stageObjPending->textures1 != NULL) {
 			for (UINT i = 0; i < this->stageObjPending->textures1Count; i++) g_textureSlots.ReleaseTexture(this->stageObjPending->textures1[i]);
-			operator delete(this->stageObjPending->textures1);
+			delete[] this->stageObjPending->textures1;
 			this->stageObjPending->textures1 = NULL;
 		}
 		if (this->stageObjPending->bin != NULL) { VirtualFree(this->stageObjPending->bin, 0, 0x8000); this->stageObjPending->bin = NULL; }
 		if (this->stageObjPending->device != NULL) this->stageObjPending->device->Release();
-		operator delete(this->stageObjPending);
+		delete this->stageObjPending;
 		this->stageObjPending = NULL;
 		if (this->stageObjFileBuf != NULL) { VirtualFree(this->stageObjFileBuf, 0, 0x8000); this->stageObjFileBuf = NULL; }
 	}
 	for (StageObjFile * file = this->stageObjList; file != NULL; file = file->next) {
 		if (file->id != id) continue;
-		if (file->boxParts != NULL) { operator delete(file->boxParts); file->boxParts = NULL; }
-		if (file->pathsAndChildren != NULL) { operator delete(file->pathsAndChildren); file->pathsAndChildren = NULL; }
-		if (file->recordTables != NULL) { operator delete(file->recordTables); file->recordTables = NULL; }
-		if (file->collisionTrees != NULL) { operator delete(file->collisionTrees); file->collisionTrees = NULL; }
-		if (file->motions != NULL) { operator delete(file->motions); file->motions = NULL; }
+		if (file->boxParts != NULL) { delete[] file->boxParts; file->boxParts = NULL; }
+		if (file->pathsAndChildren != NULL) { delete[] file->pathsAndChildren; file->pathsAndChildren = NULL; }
+		if (file->recordTables != NULL) { delete[] file->recordTables; file->recordTables = NULL; }
+		if (file->collisionTrees != NULL) { delete[] file->collisionTrees; file->collisionTrees = NULL; }
+		if (file->motions != NULL) { delete[] file->motions; file->motions = NULL; }
 		if (file->models != NULL) {
 			for (UINT i = 0; i < file->modelCount; i++) {
 				if (file->models[i] != NULL) delete file->models[i];
 			}
-			operator delete(file->models);
+			delete[] file->models;
 			file->models = NULL;
 		}
-		if (file->partTextures != NULL) { operator delete(file->partTextures); file->partTextures = NULL; }
+		if (file->partTextures != NULL) { delete[] file->partTextures; file->partTextures = NULL; }
 		if (file->textures2 != NULL) {
 			for (UINT i = 0; i < file->textures2Count; i++) g_textureSlots.ReleaseTexture(file->textures2[i]);
-			operator delete(file->textures2);
+			delete[] file->textures2;
 			file->textures2 = NULL;
 		}
 		if (file->textures1 != NULL) {
 			for (UINT i = 0; i < file->textures1Count; i++) g_textureSlots.ReleaseTexture(file->textures1[i]);
-			operator delete(file->textures1);
+			delete[] file->textures1;
 			file->textures1 = NULL;
 		}
 		if (file->bin != NULL) { VirtualFree(file->bin, 0, 0x8000); file->bin = NULL; }
@@ -747,7 +747,7 @@ void FileManager::freeStageObj(UINT id) {
 		*file->ptrToNextOfPrev = file->next;
 		if (file->next != NULL) file->next->ptrToNextOfPrev = file->ptrToNextOfPrev;
 		else this->stageObjTail = file->ptrToNextOfPrev;
-		operator delete(file);
+		delete file;
 		return;
 	}
 }

@@ -152,7 +152,7 @@ CMessageBox::CMessageBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, ch
 	this->m_dwZSort = 0xF;
 	this->message = NULL;
 	UINT size = strlen(message) + 1;
-	this->message = (char *)operator new(size);
+	this->message = new char[size];
 	memcpy(this->message, message, size);
 	this->sprites[0] = NULL;
 	this->sprites[1] = NULL;
@@ -185,7 +185,7 @@ CMessageBox::~CMessageBox() {
 		SetFadeEndColour(0, 1.0f / 60.0f);
 	}
 	if (this->message != NULL) {
-		delete this->message;
+		delete[] this->message;
 	}
 }
 
@@ -335,11 +335,11 @@ void CMessageBox::CheckOwnerPadInput() {
 // Status: matching
 void CMessageBox::setMessage(char * msg, int timeout, UINT flags, int controller) {
 	if (this->message != NULL) {
-		delete this->message;
+		delete[] this->message;
 	}
 	this->message = NULL;
 	UINT size = strlen(msg) + 1;
-	this->message = (char *)operator new(size);
+	this->message = new char[size];
 	memcpy(this->message, msg, size);
 	this->timeout = timeout;
 	this->flags = flags;

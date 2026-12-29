@@ -28,15 +28,15 @@ void FileManager::freeEnemy(UINT id) {
 	UINT i;
 	record->present = FALSE;
 	if (record->collisions != NULL) {
-		operator delete(record->collisions);
+		delete[] record->collisions;
 		record->collisions = NULL;
 	}
 	if (record->animations != NULL) {
-		operator delete(record->animations);
+		delete[] record->animations;
 		record->animations = NULL;
 	}
 	if (record->partTextures != NULL) {
-		operator delete(record->partTextures);
+		delete[] record->partTextures;
 		record->partTextures = NULL;
 	}
 	if (record->models != NULL) {
@@ -45,14 +45,14 @@ void FileManager::freeEnemy(UINT id) {
 				delete record->models[i];
 			}
 		}
-		operator delete(record->models);
+		delete[] record->models;
 		record->models = NULL;
 	}
 	if (record->textureKeys != NULL) {
 		for (i = 0; i < record->textureCount; i++) {
 			g_textureSlots.ReleaseTexture(record->textureKeys[i]);
 		}
-		operator delete(record->textureKeys);
+		delete[] record->textureKeys;
 		record->textureKeys = NULL;
 	}
 	if (record->file != NULL) {
@@ -266,7 +266,7 @@ BOOL FileManager::initEvent(UINT id) {
 		this->eventState.progress = 4;
 		return TRUE;
 	}
-	EventData * info = (EventData *)operator new(sizeof(EventData));
+	EventData * info = new EventData;
 	BOOL ok = FALSE;
 	this->events[id] = info;
 	if (info != NULL) {
@@ -317,7 +317,7 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 	eventInfo->unused_0x10 = *filePos++;
 	eventInfo->drawStageObjects = *filePos++;
 	eventInfo->entityCount = *filePos++;
-	eventInfo->records = (EventEntityRecord *)operator new(eventInfo->entityCount * sizeof(EventEntityRecord));
+	eventInfo->records = new EventEntityRecord[eventInfo->entityCount];
 	memset(eventInfo->records, 0, eventInfo->entityCount * sizeof(EventEntityRecord));
 	for (i = 0; i < eventInfo->entityCount; i++) {
 		EventEntityRecord * actor = &eventInfo->records[i];
@@ -328,9 +328,9 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 		actor->unused_0x10 = *filePos++;
 		actor->pathCount = *filePos++;
 		if (actor->pathCount != 0) {
-			actor->pathIds = (int *)operator new(actor->pathCount * 4);
-			actor->pathStart = (UINT *)operator new(actor->pathCount * 4);
-			actor->pathEnd = (UINT *)operator new(actor->pathCount * 4);
+			actor->pathIds = new int[actor->pathCount];
+			actor->pathStart = new UINT[actor->pathCount];
+			actor->pathEnd = new UINT[actor->pathCount];
 		}
 		for (UINT j = 0; j < actor->pathCount; j++) {
 			actor->pathIds[j] = *filePos++;
@@ -339,9 +339,9 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 		}
 		actor->spanCount = *filePos++;
 		if (actor->spanCount != 0) {
-			actor->spanValueIndices = (UINT *)operator new(actor->spanCount * 4);
-			actor->spanStart = (UINT *)operator new(actor->spanCount * 4);
-			actor->spanEnd = (UINT *)operator new(actor->spanCount * 4);
+			actor->spanValueIndices = new UINT[actor->spanCount];
+			actor->spanStart = new UINT[actor->spanCount];
+			actor->spanEnd = new UINT[actor->spanCount];
 		}
 		for (UINT j = 0; j < actor->spanCount; j++) {
 			actor->spanValueIndices[j] = *filePos++;
@@ -350,14 +350,14 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 		}
 		actor->motionCount = *filePos++;
 		if (actor->motionCount != 0) {
-			actor->motions = (int *)operator new(actor->motionCount * 4);
-			actor->motionStart = (UINT *)operator new(actor->motionCount * 4);
-			actor->motionEnd = (UINT *)operator new(actor->motionCount * 4);
-			actor->motionLoop = (int *)operator new(actor->motionCount * 4);
-			actor->motionOffset = (UINT *)operator new(actor->motionCount * 4);
-			actor->motionRandom = (int *)operator new(actor->motionCount * 4);
-			actor->unused_0x50 = (UINT *)operator new(actor->motionCount * 4);
-			actor->motionSpeed = (float *)operator new(actor->motionCount * 4);
+			actor->motions = new int[actor->motionCount];
+			actor->motionStart = new UINT[actor->motionCount];
+			actor->motionEnd = new UINT[actor->motionCount];
+			actor->motionLoop = new int[actor->motionCount];
+			actor->motionOffset = new UINT[actor->motionCount];
+			actor->motionRandom = new int[actor->motionCount];
+			actor->unused_0x50 = new UINT[actor->motionCount];
+			actor->motionSpeed = new float[actor->motionCount];
 		}
 		for (UINT j = 0; j < actor->motionCount; j++) {
 			actor->motions[j] = *filePos++;
@@ -371,15 +371,15 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 		}
 		actor->sceneCount = *filePos++;
 		if (actor->sceneCount != 0) {
-			actor->sceneAnimationIds = (UINT *)operator new(actor->sceneCount * 4);
-			actor->sceneStart = (UINT *)operator new(actor->sceneCount * 4);
-			actor->sceneEnd = (UINT *)operator new(actor->sceneCount * 4);
-			actor->sceneFlags = (int *)operator new(actor->sceneCount * 4);
-			actor->sceneFrame = (UINT *)operator new(actor->sceneCount * 4);
-			actor->sceneParent = (UINT *)operator new(actor->sceneCount * 4);
-			actor->scenePosition = (D3DVECTOR *)operator new(actor->sceneCount * 12);
-			actor->sceneAngle = (D3DVECTOR *)operator new(actor->sceneCount * 12);
-			actor->sceneSpeed = (float *)operator new(actor->sceneCount * 4);
+			actor->sceneAnimationIds = new UINT[actor->sceneCount];
+			actor->sceneStart = new UINT[actor->sceneCount];
+			actor->sceneEnd = new UINT[actor->sceneCount];
+			actor->sceneFlags = new int[actor->sceneCount];
+			actor->sceneFrame = new UINT[actor->sceneCount];
+			actor->sceneParent = new UINT[actor->sceneCount];
+			actor->scenePosition = new D3DVECTOR[actor->sceneCount];
+			actor->sceneAngle = new D3DVECTOR[actor->sceneCount];
+			actor->sceneSpeed = new float[actor->sceneCount];
 		}
 		for (UINT j = 0; j < actor->sceneCount; j++) {
 			actor->sceneAnimationIds[j] = *filePos++;
@@ -396,10 +396,10 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 		}
 		actor->followCount = *filePos++;
 		if (actor->followCount != 0) {
-			actor->followStart = (UINT *)operator new(actor->followCount * 4);
-			actor->followEnd = (UINT *)operator new(actor->followCount * 4);
-			actor->followActor = (int *)operator new(actor->followCount * 4);
-			actor->followOffset = (D3DVECTOR *)operator new(actor->followCount * 12);
+			actor->followStart = new UINT[actor->followCount];
+			actor->followEnd = new UINT[actor->followCount];
+			actor->followActor = new int[actor->followCount];
+			actor->followOffset = new D3DVECTOR[actor->followCount];
 		}
 		for (UINT j = 0; j < actor->followCount; j++) {
 			actor->followStart[j] = *filePos++;
@@ -410,9 +410,9 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 		}
 		actor->turnCount = *filePos++;
 		if (actor->turnCount != 0) {
-			actor->turnValues = (int *)operator new(actor->turnCount * 4);
-			actor->turnKeys = (UINT *)operator new(actor->turnCount * 4);
-			actor->turnEased = (int *)operator new(actor->turnCount * 4);
+			actor->turnValues = new int[actor->turnCount];
+			actor->turnKeys = new UINT[actor->turnCount];
+			actor->turnEased = new int[actor->turnCount];
 		}
 		for (UINT j = 0; j < actor->turnCount; j++) {
 			actor->turnValues[j] = *filePos++;
@@ -421,9 +421,9 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 		}
 		actor->angleCount = *filePos++;
 		if (actor->angleCount != 0) {
-			actor->angleValues = (int *)operator new(actor->angleCount * 4);
-			actor->angleKeys = (UINT *)operator new(actor->angleCount * 4);
-			actor->angleEased = (int *)operator new(actor->angleCount * 4);
+			actor->angleValues = new int[actor->angleCount];
+			actor->angleKeys = new UINT[actor->angleCount];
+			actor->angleEased = new int[actor->angleCount];
 		}
 		for (UINT j = 0; j < actor->angleCount; j++) {
 			actor->angleValues[j] = *filePos++;
@@ -432,9 +432,9 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 		}
 		actor->fovCount = *filePos++;
 		if (actor->fovCount != 0) {
-			actor->fovValues = (int *)operator new(actor->fovCount * 4);
-			actor->fovKeys = (UINT *)operator new(actor->fovCount * 4);
-			actor->fovEased = (int *)operator new(actor->fovCount * 4);
+			actor->fovValues = new int[actor->fovCount];
+			actor->fovKeys = new UINT[actor->fovCount];
+			actor->fovEased = new int[actor->fovCount];
 		}
 		for (UINT j = 0; j < actor->fovCount; j++) {
 			actor->fovValues[j] = *filePos++;
@@ -443,14 +443,14 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 		}
 		actor->cues.count = *filePos++;
 		if (actor->cues.count != 0) {
-			actor->cues.start = (UINT *)operator new(actor->cues.count * 4);
-			actor->cues.stop = (UINT *)operator new(actor->cues.count * 4);
-			actor->cues.sound = (UINT *)operator new(actor->cues.count * 4);
-			actor->cues.volume = (UINT *)operator new(actor->cues.count * 4);
-			actor->cues.unused_0x14 = (UINT *)operator new(actor->cues.count * 4);
-			actor->cues.position = (D3DVECTOR *)operator new(actor->cues.count * 12);
-			actor->cues.model = (int *)operator new(actor->cues.count * 4);
-			actor->cues.part = (int *)operator new(actor->cues.count * 4);
+			actor->cues.start = new UINT[actor->cues.count];
+			actor->cues.stop = new UINT[actor->cues.count];
+			actor->cues.sound = new UINT[actor->cues.count];
+			actor->cues.volume = new UINT[actor->cues.count];
+			actor->cues.unused_0x14 = new UINT[actor->cues.count];
+			actor->cues.position = new D3DVECTOR[actor->cues.count];
+			actor->cues.model = new int[actor->cues.count];
+			actor->cues.part = new int[actor->cues.count];
 		}
 		for (UINT j = 0; j < actor->cues.count; j++) {
 			actor->cues.start[j] = *filePos++;
@@ -465,9 +465,9 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 		}
 		actor->lookCount = *filePos++;
 		if (actor->lookCount != 0) {
-			actor->lookFrame = (UINT *)operator new(actor->lookCount * 4);
-			actor->lookSlot = (UINT *)operator new(actor->lookCount * 4);
-			actor->lookValue = (int *)operator new(actor->lookCount * 4);
+			actor->lookFrame = new UINT[actor->lookCount];
+			actor->lookSlot = new UINT[actor->lookCount];
+			actor->lookValue = new int[actor->lookCount];
 		}
 		for (UINT j = 0; j < actor->lookCount; j++) {
 			actor->lookFrame[j] = *filePos++;
@@ -476,14 +476,14 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 		}
 		actor->effects.count = *filePos++;
 		if (actor->effects.count != 0) {
-			actor->effects.start = (UINT *)operator new(actor->effects.count * 4);
-			actor->effects.stop = (UINT *)operator new(actor->effects.count * 4);
-			actor->effects.kind = (UINT *)operator new(actor->effects.count * 4);
-			actor->effects.model = (UINT *)operator new(actor->effects.count * 4);
-			actor->effects.part = (UINT *)operator new(actor->effects.count * 4);
-			actor->effects.position = (D3DVECTOR *)operator new(actor->effects.count * 12);
-			actor->effects.direction = (D3DVECTOR *)operator new(actor->effects.count * 12);
-			actor->effects.unused_0x20 = (UINT *)operator new(actor->effects.count * 4);
+			actor->effects.start = new UINT[actor->effects.count];
+			actor->effects.stop = new UINT[actor->effects.count];
+			actor->effects.kind = new UINT[actor->effects.count];
+			actor->effects.model = new UINT[actor->effects.count];
+			actor->effects.part = new UINT[actor->effects.count];
+			actor->effects.position = new D3DVECTOR[actor->effects.count];
+			actor->effects.direction = new D3DVECTOR[actor->effects.count];
+			actor->effects.unused_0x20 = new UINT[actor->effects.count];
 		}
 		for (UINT j = 0; j < actor->effects.count; j++) {
 			actor->effects.start[j] = *filePos++;
@@ -498,9 +498,9 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 		}
 		actor->voiceCount = *filePos++;
 		if (actor->voiceCount != 0) {
-			actor->voiceStart = (UINT *)operator new(actor->voiceCount * 4);
-			actor->voiceStop = (UINT *)operator new(actor->voiceCount * 4);
-			actor->voiceAnimation = (int *)operator new(actor->voiceCount * 4);
+			actor->voiceStart = new UINT[actor->voiceCount];
+			actor->voiceStop = new UINT[actor->voiceCount];
+			actor->voiceAnimation = new int[actor->voiceCount];
 		}
 		for (UINT j = 0; j < actor->voiceCount; j++) {
 			actor->voiceStart[j] = *filePos++;
@@ -512,10 +512,10 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 	// the lists of the scene
 	eventInfo->fades.count = *filePos++;
 	if (eventInfo->fades.count != 0) {
-		eventInfo->fades.frames = (int *)operator new(eventInfo->fades.count * 4);
-		eventInfo->fades.durations = (UINT *)operator new(eventInfo->fades.count * 4);
-		eventInfo->fades.toBlack = (int *)operator new(eventInfo->fades.count * 4);
-		eventInfo->fades.white = (int *)operator new(eventInfo->fades.count * 4);
+		eventInfo->fades.frames = new int[eventInfo->fades.count];
+		eventInfo->fades.durations = new UINT[eventInfo->fades.count];
+		eventInfo->fades.toBlack = new int[eventInfo->fades.count];
+		eventInfo->fades.white = new int[eventInfo->fades.count];
 	}
 	for (i = 0; i < eventInfo->fades.count; i++) {
 		eventInfo->fades.frames[i] = *filePos++;
@@ -525,8 +525,8 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 	}
 	eventInfo->soundList.count = *filePos++;
 	if (eventInfo->soundList.count != 0) {
-		eventInfo->soundList.frames = (int *)operator new(eventInfo->soundList.count * 4);
-		eventInfo->soundList.list = (int *)operator new(eventInfo->soundList.count * 4);
+		eventInfo->soundList.frames = new int[eventInfo->soundList.count];
+		eventInfo->soundList.list = new int[eventInfo->soundList.count];
 	}
 	for (i = 0; i < eventInfo->soundList.count; i++) {
 		eventInfo->soundList.frames[i] = *filePos++;
@@ -534,48 +534,48 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 	}
 	eventInfo->pathCount = *filePos++;
 	if (eventInfo->pathCount != 0) {
-		eventInfo->pathPointCount = (int *)operator new(eventInfo->pathCount * 4);
-		eventInfo->pathEased = (int *)operator new(eventInfo->pathCount * 4);
-		eventInfo->pathTilts = (int *)operator new(eventInfo->pathCount * 4);
-		eventInfo->pathPoints = (D3DVECTOR **)operator new(eventInfo->pathCount * 4);
-		eventInfo->pathValues = (DWORD **)operator new(eventInfo->pathCount * 4);
+		eventInfo->pathPointCount = new int[eventInfo->pathCount];
+		eventInfo->pathEased = new int[eventInfo->pathCount];
+		eventInfo->pathTilts = new int[eventInfo->pathCount];
+		eventInfo->pathPoints = new D3DVECTOR *[eventInfo->pathCount];
+		eventInfo->pathValues = new DWORD *[eventInfo->pathCount];
 	}
 	for (i = 0; i < eventInfo->pathCount; i++) {
 		eventInfo->pathEased[i] = *filePos++;
 		eventInfo->pathTilts[i] = *filePos++;
 		eventInfo->pathPointCount[i] = *filePos++;
-		eventInfo->pathPoints[i] = (D3DVECTOR *)operator new(eventInfo->pathPointCount[i] * 12);
+		eventInfo->pathPoints[i] = new D3DVECTOR[eventInfo->pathPointCount[i]];
 		memcpy(eventInfo->pathPoints[i], filePos, eventInfo->pathPointCount[i] * 12);
 		filePos += eventInfo->pathPointCount[i] * 3;
-		eventInfo->pathValues[i] = (DWORD *)operator new(eventInfo->pathPointCount[i] * 4);
+		eventInfo->pathValues[i] = new DWORD[eventInfo->pathPointCount[i]];
 		memcpy(eventInfo->pathValues[i], filePos, eventInfo->pathPointCount[i] * 4);
 		filePos += eventInfo->pathPointCount[i];
 	}
 	if (eventInfo->pathCount != 0) {
-		eventInfo->curves = (EaseKey **)operator new(eventInfo->pathCount * 4);
+		eventInfo->curves = new EaseKey *[eventInfo->pathCount];
 		memset(eventInfo->curves, 0, eventInfo->pathCount * 4);
 	}
 	for (i = 0; i < eventInfo->pathCount; i++) {
 		if (eventInfo->pathEased[i] != 0) {
-			eventInfo->curves[i] = (EaseKey *)operator new(0x4B0);
+			eventInfo->curves[i] = new EaseKey[100];
 			memcpy(eventInfo->curves[i], filePos, 0x4B0);
 			filePos += 300;
 		}
 	}
 	eventInfo->spanValueCount = *filePos++;
 	if (eventInfo->spanValueCount != 0) {
-		eventInfo->spanValues = (UINT *)operator new(eventInfo->spanValueCount * 4);
+		eventInfo->spanValues = new UINT[eventInfo->spanValueCount];
 		memcpy(eventInfo->spanValues, filePos, eventInfo->spanValueCount * 4);
 		filePos += eventInfo->spanValueCount;
 	}
 	eventInfo->motionFileCount = *filePos++;
 	eventInfo->extraMotionCount = *filePos++;
 	if (eventInfo->motionFileCount != 0) {
-		eventInfo->motionNames = (char **)operator new(eventInfo->motionFileCount * 4);
-		eventInfo->motionFromEnemy = (int *)operator new(eventInfo->motionFileCount * 4);
-		eventInfo->unused_0x54 = (UINT *)operator new(eventInfo->motionFileCount * 4);
-		eventInfo->motionEnemyIndex = (int *)operator new(eventInfo->motionFileCount * 4);
-		eventInfo->motionHeaders = (void **)operator new(eventInfo->motionFileCount * 4);
+		eventInfo->motionNames = new char *[eventInfo->motionFileCount];
+		eventInfo->motionFromEnemy = new int[eventInfo->motionFileCount];
+		eventInfo->unused_0x54 = new UINT[eventInfo->motionFileCount];
+		eventInfo->motionEnemyIndex = new int[eventInfo->motionFileCount];
+		eventInfo->motionHeaders = new void *[eventInfo->motionFileCount];
 	}
 	for (i = 0; i < eventInfo->motionFileCount; i++) {
 		eventInfo->motionFromEnemy[i] = *filePos++;
@@ -591,7 +591,7 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 			*found = '\0';
 			strcat(name, found + 5);
 		}
-		eventInfo->motionNames[i] = (char *)operator new(length);
+		eventInfo->motionNames[i] = new char[length];
 		strcpy(eventInfo->motionNames[i], name);
 		filePos = (UINT *)((BYTE *)filePos + length);
 		UINT rest = (UINT)filePos & 3;
@@ -605,18 +605,18 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 	}
 	eventInfo->kindCount = *filePos++;
 	if (eventInfo->kindCount != 0) {
-		eventInfo->kindNames = (char **)operator new(eventInfo->kindCount * 4);
-		eventInfo->hasOutline = (int *)operator new(eventInfo->kindCount * 4);
-		eventInfo->drawMode = (int *)operator new(eventInfo->kindCount * 4);
-		eventInfo->textureKeyKind = (UINT *)operator new(eventInfo->kindCount * 4);
-		eventInfo->isLayered = (int *)operator new(eventInfo->kindCount * 4);
-		eventInfo->playerSlot = (int *)operator new(eventInfo->kindCount * 4);
-		eventInfo->hasShadowModel = (int *)operator new(eventInfo->kindCount * 4);
-		eventInfo->unused_0x84 = (UINT *)operator new(eventInfo->kindCount * 4);
-		eventInfo->partSource = (UINT *)operator new(eventInfo->kindCount * 4);
-		eventInfo->characterIds = (int *)operator new(eventInfo->kindCount * 4);
-		eventInfo->unused_0x90 = (UINT *)operator new(eventInfo->kindCount * 4);
-		eventInfo->isLoaded = (int *)operator new(eventInfo->kindCount * 4);
+		eventInfo->kindNames = new char *[eventInfo->kindCount];
+		eventInfo->hasOutline = new int[eventInfo->kindCount];
+		eventInfo->drawMode = new int[eventInfo->kindCount];
+		eventInfo->textureKeyKind = new UINT[eventInfo->kindCount];
+		eventInfo->isLayered = new int[eventInfo->kindCount];
+		eventInfo->playerSlot = new int[eventInfo->kindCount];
+		eventInfo->hasShadowModel = new int[eventInfo->kindCount];
+		eventInfo->unused_0x84 = new UINT[eventInfo->kindCount];
+		eventInfo->partSource = new UINT[eventInfo->kindCount];
+		eventInfo->characterIds = new int[eventInfo->kindCount];
+		eventInfo->unused_0x90 = new UINT[eventInfo->kindCount];
+		eventInfo->isLoaded = new int[eventInfo->kindCount];
 	}
 	for (i = 0; i < eventInfo->kindCount; i++) {
 		eventInfo->hasOutline[i] = *filePos++;
@@ -642,7 +642,7 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 				strcat(name, found + 5);
 			}
 		}
-		eventInfo->kindNames[i] = (char *)operator new(length);
+		eventInfo->kindNames[i] = new char[length];
 		strcpy(eventInfo->kindNames[i], name);
 		filePos = (UINT *)((BYTE *)filePos + length);
 		UINT rest = (UINT)filePos & 3;
@@ -656,7 +656,7 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 	}
 	eventInfo->sceneAnimationCount = *filePos++;
 	if (eventInfo->sceneAnimationCount != 0) {
-		eventInfo->sceneAnimationNames = (char **)operator new(eventInfo->sceneAnimationCount * 4);
+		eventInfo->sceneAnimationNames = new char *[eventInfo->sceneAnimationCount];
 	}
 	for (i = 0; i < eventInfo->sceneAnimationCount; i++) {
 		strcpy(name, (char *)filePos);
@@ -666,7 +666,7 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 			*found = '\0';
 			strcat(name, found + 5);
 		}
-		eventInfo->sceneAnimationNames[i] = (char *)operator new(length);
+		eventInfo->sceneAnimationNames[i] = new char[length];
 		strcpy(eventInfo->sceneAnimationNames[i], name);
 		filePos = (UINT *)((BYTE *)filePos + length);
 	}
@@ -695,7 +695,7 @@ static void parseEventDatDialogue(EventData * info, UINT * file, eLANGUAGE lang)
 	}
 	for (i = 0; i < 5; i++) {
 		if (info->lineCounts[i] > 0) {
-			info->pageCounts[i] = (UINT *)operator new(info->lineCounts[i] * 4);
+			info->pageCounts[i] = new UINT[info->lineCounts[i]];
 			for (j = 0; j < info->lineCounts[i]; j++) {
 				info->pageCounts[i][j] = *file++;
 			}
@@ -703,7 +703,7 @@ static void parseEventDatDialogue(EventData * info, UINT * file, eLANGUAGE lang)
 	}
 	for (i = 0; i < 5; i++) {
 		if (info->lineCounts[i] > 0) {
-			info->lineCharacters[i] = (int *)operator new(info->lineCounts[i] * 4);
+			info->lineCharacters[i] = new int[info->lineCounts[i]];
 			for (j = 0; j < info->lineCounts[i]; j++) {
 				info->lineCharacters[i][j] = *file++;
 			}
@@ -711,7 +711,7 @@ static void parseEventDatDialogue(EventData * info, UINT * file, eLANGUAGE lang)
 	}
 	for (i = 0; i < 5; i++) {
 		if (info->lineCounts[i] > 0) {
-			info->lineStyles[i] = (int *)operator new(info->lineCounts[i] * 4);
+			info->lineStyles[i] = new int[info->lineCounts[i]];
 			for (j = 0; j < info->lineCounts[i]; j++) {
 				info->lineStyles[i][j] = *file++;
 			}
@@ -719,7 +719,7 @@ static void parseEventDatDialogue(EventData * info, UINT * file, eLANGUAGE lang)
 	}
 	for (i = 0; i < 5; i++) {
 		if (info->lineCounts[i] > 0) {
-			info->secondBoxFlags[i] = (int *)operator new(info->lineCounts[i] * 4);
+			info->secondBoxFlags[i] = new int[info->lineCounts[i]];
 			for (j = 0; j < info->lineCounts[i]; j++) {
 				info->secondBoxFlags[i][j] = *file++;
 			}
@@ -727,7 +727,7 @@ static void parseEventDatDialogue(EventData * info, UINT * file, eLANGUAGE lang)
 	}
 	for (i = 0; i < 5; i++) {
 		if (info->lineCounts[i] > 0) {
-			info->lineWaits[i] = (int *)operator new(info->lineCounts[i] * 4);
+			info->lineWaits[i] = new int[info->lineCounts[i]];
 			for (j = 0; j < info->lineCounts[i]; j++) {
 				info->lineWaits[i][j] = *file++;
 			}
@@ -735,9 +735,9 @@ static void parseEventDatDialogue(EventData * info, UINT * file, eLANGUAGE lang)
 	}
 	for (i = 0; i < 5; i++) {
 		if (info->lineCounts[i] > 0) {
-			info->pageFrames[i] = (int **)operator new(info->lineCounts[i] * 4);
+			info->pageFrames[i] = new int *[info->lineCounts[i]];
 			for (j = 0; j < info->lineCounts[i]; j++) {
-				info->pageFrames[i][j] = (int *)operator new(info->pageCounts[i][j] * 4);
+				info->pageFrames[i][j] = new int[info->pageCounts[i][j]];
 				for (k = 0; k < info->pageCounts[i][j]; k++) {
 					info->pageFrames[i][j][k] = *file++;
 				}
@@ -754,7 +754,7 @@ static void parseEventDatDialogue(EventData * info, UINT * file, eLANGUAGE lang)
 		}
 	}
 	char * end = text;
-	info->texts = (char **)operator new(info->lineCounts[lang] * 4);
+	info->texts = new char *[info->lineCounts[lang]];
 	for (i = 0; i < info->lineCounts[lang]; i++) {
 		k = 0;
 		for (;;) {
@@ -766,7 +766,7 @@ static void parseEventDatDialogue(EventData * info, UINT * file, eLANGUAGE lang)
 			end++;
 		}
 		UINT size = end - text + 1;
-		info->texts[i] = (char *)operator new(size);
+		info->texts[i] = new char[size];
 		memcpy(info->texts[i], text, size);
 		info->texts[i][size - 1] = '\0';
 		text = end;
@@ -779,12 +779,12 @@ static void parseEventDatDialogue(EventData * info, UINT * file, eLANGUAGE lang)
 // models; the file fills the first.
 static void parseEventDatModels(EventData * info, FileSectionEntry * part) {
 	if (info->kindCount != 0) {
-		info->partCount = (int *)operator new(info->kindCount * 4);
+		info->partCount = new int[info->kindCount];
 		memset(info->partCount, 0, info->kindCount * 4);
-		info->parts = (CModel ***)operator new(info->kindCount * 4);
+		info->parts = new CModel **[info->kindCount];
 		memset(info->parts, 0, info->kindCount * 4);
 		for (int i = 0; i < (int)info->kindCount; i++) {
-			info->parts[i] = (CModel **)operator new(30 * sizeof(CModel *));
+			info->parts[i] = new CModel *[30];
 			memset(info->parts[i], 0, 30 * sizeof(CModel *));
 		}
 		part++;
@@ -827,7 +827,7 @@ static void parseEventDatModels(EventData * info, FileSectionEntry * part) {
 
 static void parseEventDatShadows(EventData * info, FileSectionEntry * part) {
 	if (info->kindCount != 0) {
-		info->shadowModels = (CShadowModel **)operator new(info->kindCount * 4);
+		info->shadowModels = new CShadowModel *[info->kindCount];
 		memset(info->shadowModels, 0, info->kindCount * 4);
 		part++;
 		FileSectionEntry * entry = &((FileSection *)part)->first;
@@ -855,9 +855,9 @@ static void parseEventDatLookModels(EventData * info, FileSectionEntry * part, i
 		CModel ** models;
 		switch (kind) {   // another kind would leave models unset; readEvent passes 0 to 2
 		// a defect without effect: this clears clothModels, not the new table, and clothCount is still 0
-		case 2: models = info->lookModels[2] = (CModel **)operator new(info->lookModelCounts[kind] * 4); memset(info->clothModels, 0, info->clothCount * 4); break;
-		case 1: models = info->lookModels[1] = (CModel **)operator new(info->lookModelCounts[kind] * 4); memset(info->clothModels, 0, info->clothCount * 4); break;
-		case 0: models = info->lookModels[0] = (CModel **)operator new(info->lookModelCounts[kind] * 4); memset(info->clothModels, 0, info->clothCount * 4); break;
+		case 2: models = info->lookModels[2] = new CModel *[info->lookModelCounts[kind]]; memset(info->clothModels, 0, info->clothCount * 4); break;
+		case 1: models = info->lookModels[1] = new CModel *[info->lookModelCounts[kind]]; memset(info->clothModels, 0, info->clothCount * 4); break;
+		case 0: models = info->lookModels[0] = new CModel *[info->lookModelCounts[kind]]; memset(info->clothModels, 0, info->clothCount * 4); break;
 		}
 		FileSectionEntry * entry = &((FileSection *)part)->first;
 		for (UINT i = 0; i < info->lookModelCounts[kind]; i++) {
@@ -882,9 +882,9 @@ static void parseEventDatClothModels(EventData * info, FileSectionEntry * part) 
 	part++;
 	info->clothCount = ((FileSection *)part)->count;
 	if (info->clothCount > 0) {
-		info->clothModels = (CModel **)operator new(info->clothCount * 4);
+		info->clothModels = new CModel *[info->clothCount];
 		memset(info->clothModels, 0, info->clothCount * 4);
-		info->clothGrids = (CClothGrid **)operator new(info->clothCount * 4);
+		info->clothGrids = new CClothGrid *[info->clothCount];
 		// a defect: this clears clothModels again, not clothGrids; CreateClothGrids
 		// fills every one of those later
 		memset(info->clothModels, 0, info->clothCount * 4);
@@ -913,7 +913,7 @@ static void parseEventDatTextures(EventData * info, FileSectionEntry * part) {
 	FileSectionEntry * entry = &((FileSection *)part)->first;
 	info->textureCount = ((FileSection *)part)->count;
 	if (info->textureCount > 0) {
-		info->textures = (DWORD *)operator new(info->textureCount * 4);
+		info->textures = new DWORD[info->textureCount];
 		for (UINT i = 0; i < info->textureCount; i++) {
 			info->textures[i] = g_textureSlots.ParseTexture(entry + 1);
 			entry = NEXT_ENTRY(part, entry);
@@ -1007,13 +1007,13 @@ static void parseEventDatEffects(EventData * info, FileSectionEntry * part) {
 	part++;
 	info->effectFileCount = ((FileSection *)part)->count;
 	if (info->effectFileCount > 0) {
-		info->effectFiles = (EffectRecordList *)operator new(info->effectFileCount * 8);
+		info->effectFiles = new EffectRecordList[info->effectFileCount];
 		memset(info->effectFiles, 0, info->effectFileCount * 8);
 		FileSectionEntry * entry = &((FileSection *)part)->first;
 		for (UINT i = 0; i < info->effectFileCount; i++) {
 			FileSectionEntry * cur = entry;
 			entry++;
-			info->effectFiles[i].records = (ParticleParams *)operator new(sizeof(ParticleParams));
+			info->effectFiles[i].records = new ParticleParams;
 			ParticleParams * effect = info->effectFiles[i].records;
 			memset(effect, 0, sizeof(ParticleParams));
 			CopyEffectRecords((UINT *)(entry + 4), effect);
@@ -1122,9 +1122,9 @@ BOOL FileManager::readEvent() {
 		}
 		break;
 	case 2:
-		if (info->kindCount != 0) info->partTextures = (UINT **)operator new(info->kindCount * 4);
-		if (info->motionFileCount != 0) info->motions = (Motion **)operator new((info->motionFileCount + info->extraMotionCount) * 4);
-		if (info->sceneAnimationCount != 0) info->sceneAnimations = (CameraAnim **)operator new(info->sceneAnimationCount * 4);
+		if (info->kindCount != 0) info->partTextures = new UINT *[info->kindCount];
+		if (info->motionFileCount != 0) info->motions = new Motion *[info->motionFileCount + info->extraMotionCount];
+		if (info->sceneAnimationCount != 0) info->sceneAnimations = new CameraAnim *[info->sceneAnimationCount];
 		memset(info->partTextures, 0, info->kindCount * 4);
 		memset(info->motions, 0, info->motionFileCount * 4);
 		memset(info->sceneAnimations, 0, info->sceneAnimationCount * 4);
@@ -1186,11 +1186,11 @@ void FileManager::freeEvent(UINT id) {
 			for (i = 0; i < info->clothCount; i++) {
 				if (info->clothGrids[i] != NULL) delete info->clothGrids[i];
 			}
-			operator delete(info->clothGrids);
+			delete[] info->clothGrids;
 		}
-		if (info->sceneAnimations != NULL) operator delete(info->sceneAnimations);
-		if (info->motions != NULL) operator delete(info->motions);
-		if (info->partTextures != NULL) operator delete(info->partTextures);
+		if (info->sceneAnimations != NULL) delete[] info->sceneAnimations;
+		if (info->motions != NULL) delete[] info->motions;
+		if (info->partTextures != NULL) delete[] info->partTextures;
 		VirtualFree(this->eventFiles[id], 0, MEM_RELEASE);
 		this->eventFiles[id] = 0;
 		ReleaseWavInfo(info->eventId + 100);
@@ -1201,43 +1201,43 @@ void FileManager::freeEvent(UINT id) {
 					if (effect->mesh != NULL) delete effect->mesh;
 					g_textureSlots.ReleaseTexture(effect->textureKey);
 					ParticleParams * next = effect->next;
-					operator delete(effect);
+					delete effect;
 					effect = next;
 				}
 			}
-			operator delete(info->effectFiles);
+			delete[] info->effectFiles;
 		}
 		for (i = 0; i < info->textureCount; i++) g_textureSlots.ReleaseTexture(info->textures[i]);
-		if (info->textures != NULL) operator delete(info->textures);
+		if (info->textures != NULL) delete[] info->textures;
 		if (info->shadowModels != NULL) {
 			for (i = 0; i < info->kindCount; i++) {
 				if (info->shadowModels[i] != NULL && info->partSource[i] == 1) delete info->shadowModels[i];
 			}
-			operator delete(info->shadowModels);
+			delete[] info->shadowModels;
 		}
 		if (info->clothModels != NULL) {
 			for (i = 0; i < info->clothCount; i++) {
 				if (info->clothModels[i] != NULL) delete info->clothModels[i];
 			}
-			operator delete(info->clothModels);
+			delete[] info->clothModels;
 		}
 		if (info->lookModels[2] != NULL) {
 			for (i = 0; i < info->lookModelCounts[2]; i++) {
 				if (info->lookModels[2][i] != NULL) delete info->lookModels[2][i];
 			}
-			operator delete(info->lookModels[2]);
+			delete[] info->lookModels[2];
 		}
 		if (info->lookModels[1] != NULL) {
 			for (i = 0; i < info->lookModelCounts[1]; i++) {
 				if (info->lookModels[1][i] != NULL) delete info->lookModels[1][i];
 			}
-			operator delete(info->lookModels[1]);
+			delete[] info->lookModels[1];
 		}
 		if (info->lookModels[0] != NULL) {
 			for (i = 0; i < info->lookModelCounts[0]; i++) {
 				if (info->lookModels[0][i] != NULL) delete info->lookModels[0][i];
 			}
-			operator delete(info->lookModels[0]);
+			delete[] info->lookModels[0];
 		}
 		if (info->parts != NULL) {
 			for (i = 0; i < info->kindCount; i++) {
@@ -1247,168 +1247,168 @@ void FileManager::freeEvent(UINT id) {
 							if (info->parts[i][j] != NULL) delete info->parts[i][j];
 						}
 					}
-					operator delete(info->parts[i]);
+					delete[] info->parts[i];
 				}
 			}
-			operator delete(info->parts);
+			delete[] info->parts;
 		}
-		if (info->partCount != NULL) operator delete(info->partCount);
+		if (info->partCount != NULL) delete[] info->partCount;
 		if (info->texts != NULL) {
 			for (i = 0; i < info->lineCounts[info->language]; i++) {
-				if (info->texts[i] != NULL) operator delete(info->texts[i]);
+				if (info->texts[i] != NULL) delete[] info->texts[i];
 			}
-			operator delete(info->texts);
+			delete[] info->texts;
 		}
 		for (UINT language = 0; language < 5; language++) {
 			if (info->pageFrames[language] != NULL) {
 				for (i = 0; i < info->lineCounts[language]; i++) {
-					if (info->pageFrames[language][i] != NULL) operator delete(info->pageFrames[language][i]);
+					if (info->pageFrames[language][i] != NULL) delete[] info->pageFrames[language][i];
 				}
-				operator delete(info->pageFrames[language]);
+				delete[] info->pageFrames[language];
 			}
 		}
 		for (UINT language = 0; language < 5; language++) {
-			if (info->lineWaits[language] != NULL) operator delete(info->lineWaits[language]);
+			if (info->lineWaits[language] != NULL) delete[] info->lineWaits[language];
 		}
 		for (UINT language = 0; language < 5; language++) {
-			if (info->secondBoxFlags[language] != NULL) operator delete(info->secondBoxFlags[language]);
+			if (info->secondBoxFlags[language] != NULL) delete[] info->secondBoxFlags[language];
 		}
 		for (UINT language = 0; language < 5; language++) {
-			if (info->lineStyles[language] != NULL) operator delete(info->lineStyles[language]);
+			if (info->lineStyles[language] != NULL) delete[] info->lineStyles[language];
 		}
 		for (UINT language = 0; language < 5; language++) {
-			if (info->lineCharacters[language] != NULL) operator delete(info->lineCharacters[language]);
+			if (info->lineCharacters[language] != NULL) delete[] info->lineCharacters[language];
 		}
 		for (UINT language = 0; language < 5; language++) {
-			if (info->pageCounts[language] != NULL) operator delete(info->pageCounts[language]);
+			if (info->pageCounts[language] != NULL) delete[] info->pageCounts[language];
 		}
 		if (info->sceneAnimationNames != NULL) {
 			for (i = 0; i < info->sceneAnimationCount; i++) {
-				if (info->sceneAnimationNames[i] != NULL) operator delete(info->sceneAnimationNames[i]);
+				if (info->sceneAnimationNames[i] != NULL) delete[] info->sceneAnimationNames[i];
 			}
 		}
-		if (info->sceneAnimationNames != NULL) operator delete(info->sceneAnimationNames);
+		if (info->sceneAnimationNames != NULL) delete[] info->sceneAnimationNames;
 		if (info->kindNames != NULL) {
 			for (i = 0; i < info->kindCount; i++) {
-				if (info->kindNames[i] != NULL) operator delete(info->kindNames[i]);
+				if (info->kindNames[i] != NULL) delete[] info->kindNames[i];
 			}
 		}
-		if (info->isLoaded != NULL) operator delete(info->isLoaded);
-		if (info->unused_0x90 != NULL) operator delete(info->unused_0x90);
-		if (info->characterIds != NULL) operator delete(info->characterIds);
-		if (info->partSource != NULL) operator delete(info->partSource);
-		if (info->unused_0x84 != NULL) operator delete(info->unused_0x84);
-		if (info->hasShadowModel != NULL) operator delete(info->hasShadowModel);
-		if (info->playerSlot != NULL) operator delete(info->playerSlot);
-		if (info->isLayered != NULL) operator delete(info->isLayered);
-		if (info->textureKeyKind != NULL) operator delete(info->textureKeyKind);
-		if (info->drawMode != NULL) operator delete(info->drawMode);
-		if (info->hasOutline != NULL) operator delete(info->hasOutline);
-		if (info->kindNames != NULL) operator delete(info->kindNames);
+		if (info->isLoaded != NULL) delete[] info->isLoaded;
+		if (info->unused_0x90 != NULL) delete[] info->unused_0x90;
+		if (info->characterIds != NULL) delete[] info->characterIds;
+		if (info->partSource != NULL) delete[] info->partSource;
+		if (info->unused_0x84 != NULL) delete[] info->unused_0x84;
+		if (info->hasShadowModel != NULL) delete[] info->hasShadowModel;
+		if (info->playerSlot != NULL) delete[] info->playerSlot;
+		if (info->isLayered != NULL) delete[] info->isLayered;
+		if (info->textureKeyKind != NULL) delete[] info->textureKeyKind;
+		if (info->drawMode != NULL) delete[] info->drawMode;
+		if (info->hasOutline != NULL) delete[] info->hasOutline;
+		if (info->kindNames != NULL) delete[] info->kindNames;
 		if (info->motionNames != NULL) {
 			for (i = 0; i < info->motionFileCount; i++) {
-				if (info->motionNames[i] != NULL) operator delete(info->motionNames[i]);
+				if (info->motionNames[i] != NULL) delete[] info->motionNames[i];
 			}
-			operator delete(info->motionNames);
+			delete[] info->motionNames;
 		}
 		for (i = 0; i < info->motionFileCount; i++) {
 			if (info->motionHeaders[i] != NULL) operator delete(info->motionHeaders[i]);
 		}
-		if (info->motionHeaders != NULL) operator delete(info->motionHeaders);
-		if (info->motionEnemyIndex != NULL) operator delete(info->motionEnemyIndex);
-		if (info->unused_0x54 != NULL) operator delete(info->unused_0x54);
-		if (info->motionFromEnemy != NULL) operator delete(info->motionFromEnemy);
-		if (info->spanValues != NULL) operator delete(info->spanValues);
+		if (info->motionHeaders != NULL) delete[] info->motionHeaders;
+		if (info->motionEnemyIndex != NULL) delete[] info->motionEnemyIndex;
+		if (info->unused_0x54 != NULL) delete[] info->unused_0x54;
+		if (info->motionFromEnemy != NULL) delete[] info->motionFromEnemy;
+		if (info->spanValues != NULL) delete[] info->spanValues;
 		for (i = 0; i < info->pathCount; i++) {
-			if (info->curves[i] != NULL) operator delete(info->curves[i]);
+			if (info->curves[i] != NULL) delete[] info->curves[i];
 		}
-		if (info->curves != NULL) operator delete(info->curves);
+		if (info->curves != NULL) delete[] info->curves;
 		if (info->pathValues != NULL) {
 			for (i = 0; i < info->pathCount; i++) {
-				if (info->pathValues[i] != NULL) operator delete(info->pathValues[i]);
+				if (info->pathValues[i] != NULL) delete[] info->pathValues[i];
 			}
-			operator delete(info->pathValues);
+			delete[] info->pathValues;
 		}
 		if (info->pathPoints != NULL) {
 			for (i = 0; i < info->pathCount; i++) {
-				if (info->pathPoints[i] != NULL) operator delete(info->pathPoints[i]);
+				if (info->pathPoints[i] != NULL) delete[] info->pathPoints[i];
 			}
-			operator delete(info->pathPoints);
+			delete[] info->pathPoints;
 		}
-		if (info->pathTilts != NULL) operator delete(info->pathTilts);
-		if (info->pathEased != NULL) operator delete(info->pathEased);
-		if (info->pathPointCount != NULL) operator delete(info->pathPointCount);
-		if (info->soundList.list != NULL) operator delete(info->soundList.list);
-		if (info->soundList.frames != NULL) operator delete(info->soundList.frames);
-		if (info->fades.white != NULL) operator delete(info->fades.white);
-		if (info->fades.toBlack != NULL) operator delete(info->fades.toBlack);
-		if (info->fades.durations != NULL) operator delete(info->fades.durations);
-		if (info->fades.frames != NULL) operator delete(info->fades.frames);
+		if (info->pathTilts != NULL) delete[] info->pathTilts;
+		if (info->pathEased != NULL) delete[] info->pathEased;
+		if (info->pathPointCount != NULL) delete[] info->pathPointCount;
+		if (info->soundList.list != NULL) delete[] info->soundList.list;
+		if (info->soundList.frames != NULL) delete[] info->soundList.frames;
+		if (info->fades.white != NULL) delete[] info->fades.white;
+		if (info->fades.toBlack != NULL) delete[] info->fades.toBlack;
+		if (info->fades.durations != NULL) delete[] info->fades.durations;
+		if (info->fades.frames != NULL) delete[] info->fades.frames;
 		for (i = 0; i < info->entityCount; i++) {
 			EventEntityRecord * actor = &info->records[i];
 			if (actor != NULL) {
-				if (actor->voiceAnimation != NULL) operator delete(actor->voiceAnimation);
-				if (actor->voiceStop != NULL) operator delete(actor->voiceStop);
-				if (actor->voiceStart != NULL) operator delete(actor->voiceStart);
-				if (actor->effects.unused_0x20 != NULL) operator delete(actor->effects.unused_0x20);
-				if (actor->effects.direction != NULL) operator delete(actor->effects.direction);
-				if (actor->effects.position != NULL) operator delete(actor->effects.position);
-				if (actor->effects.part != NULL) operator delete(actor->effects.part);
-				if (actor->effects.model != NULL) operator delete(actor->effects.model);
-				if (actor->effects.kind != NULL) operator delete(actor->effects.kind);
-				if (actor->effects.stop != NULL) operator delete(actor->effects.stop);
-				if (actor->effects.start != NULL) operator delete(actor->effects.start);
-				if (actor->lookValue != NULL) operator delete(actor->lookValue);
-				if (actor->lookSlot != NULL) operator delete(actor->lookSlot);
-				if (actor->lookFrame != NULL) operator delete(actor->lookFrame);
-				if (actor->cues.part != NULL) operator delete(actor->cues.part);
-				if (actor->cues.model != NULL) operator delete(actor->cues.model);
-				if (actor->cues.position != NULL) operator delete(actor->cues.position);
-				if (actor->cues.unused_0x14 != NULL) operator delete(actor->cues.unused_0x14);
-				if (actor->cues.volume != NULL) operator delete(actor->cues.volume);
-				if (actor->cues.sound != NULL) operator delete(actor->cues.sound);
-				if (actor->cues.stop != NULL) operator delete(actor->cues.stop);
-				if (actor->cues.start != NULL) operator delete(actor->cues.start);
-				if (actor->fovEased != NULL) operator delete(actor->fovEased);
-				if (actor->fovKeys != NULL) operator delete(actor->fovKeys);
-				if (actor->fovValues != NULL) operator delete(actor->fovValues);
-				if (actor->angleEased != NULL) operator delete(actor->angleEased);
-				if (actor->angleKeys != NULL) operator delete(actor->angleKeys);
-				if (actor->angleValues != NULL) operator delete(actor->angleValues);
-				if (actor->turnEased != NULL) operator delete(actor->turnEased);
-				if (actor->turnKeys != NULL) operator delete(actor->turnKeys);
-				if (actor->turnValues != NULL) operator delete(actor->turnValues);
-				if (actor->followStart != NULL) operator delete(actor->followStart);
-				if (actor->followEnd != NULL) operator delete(actor->followEnd);
-				if (actor->followActor != NULL) operator delete(actor->followActor);
-				if (actor->followOffset != NULL) operator delete(actor->followOffset);
-				if (actor->sceneSpeed != NULL) operator delete(actor->sceneSpeed);
-				if (actor->sceneAngle != NULL) operator delete(actor->sceneAngle);
-				if (actor->scenePosition != NULL) operator delete(actor->scenePosition);
-				if (actor->sceneParent != NULL) operator delete(actor->sceneParent);
-				if (actor->sceneStart != NULL) operator delete(actor->sceneStart);
-				if (actor->sceneFlags != NULL) operator delete(actor->sceneFlags);
-				if (actor->sceneEnd != NULL) operator delete(actor->sceneEnd);
-				if (actor->sceneFrame != NULL) operator delete(actor->sceneFrame);
-				if (actor->sceneAnimationIds != NULL) operator delete(actor->sceneAnimationIds);
-				if (actor->motionSpeed != NULL) operator delete(actor->motionSpeed);
-				if (actor->unused_0x50 != NULL) operator delete(actor->unused_0x50);
-				if (actor->motionRandom != NULL) operator delete(actor->motionRandom);
-				if (actor->motionOffset != NULL) operator delete(actor->motionOffset);
-				if (actor->motionLoop != NULL) operator delete(actor->motionLoop);
-				if (actor->motionEnd != NULL) operator delete(actor->motionEnd);
-				if (actor->motionStart != NULL) operator delete(actor->motionStart);
-				if (actor->motions != NULL) operator delete(actor->motions);
-				if (actor->spanEnd != NULL) operator delete(actor->spanEnd);
-				if (actor->spanStart != NULL) operator delete(actor->spanStart);
-				if (actor->spanValueIndices != NULL) operator delete(actor->spanValueIndices);
-				if (actor->pathEnd != NULL) operator delete(actor->pathEnd);
-				if (actor->pathStart != NULL) operator delete(actor->pathStart);
-				if (actor->pathIds != NULL) operator delete(actor->pathIds);
+				if (actor->voiceAnimation != NULL) delete[] actor->voiceAnimation;
+				if (actor->voiceStop != NULL) delete[] actor->voiceStop;
+				if (actor->voiceStart != NULL) delete[] actor->voiceStart;
+				if (actor->effects.unused_0x20 != NULL) delete[] actor->effects.unused_0x20;
+				if (actor->effects.direction != NULL) delete[] actor->effects.direction;
+				if (actor->effects.position != NULL) delete[] actor->effects.position;
+				if (actor->effects.part != NULL) delete[] actor->effects.part;
+				if (actor->effects.model != NULL) delete[] actor->effects.model;
+				if (actor->effects.kind != NULL) delete[] actor->effects.kind;
+				if (actor->effects.stop != NULL) delete[] actor->effects.stop;
+				if (actor->effects.start != NULL) delete[] actor->effects.start;
+				if (actor->lookValue != NULL) delete[] actor->lookValue;
+				if (actor->lookSlot != NULL) delete[] actor->lookSlot;
+				if (actor->lookFrame != NULL) delete[] actor->lookFrame;
+				if (actor->cues.part != NULL) delete[] actor->cues.part;
+				if (actor->cues.model != NULL) delete[] actor->cues.model;
+				if (actor->cues.position != NULL) delete[] actor->cues.position;
+				if (actor->cues.unused_0x14 != NULL) delete[] actor->cues.unused_0x14;
+				if (actor->cues.volume != NULL) delete[] actor->cues.volume;
+				if (actor->cues.sound != NULL) delete[] actor->cues.sound;
+				if (actor->cues.stop != NULL) delete[] actor->cues.stop;
+				if (actor->cues.start != NULL) delete[] actor->cues.start;
+				if (actor->fovEased != NULL) delete[] actor->fovEased;
+				if (actor->fovKeys != NULL) delete[] actor->fovKeys;
+				if (actor->fovValues != NULL) delete[] actor->fovValues;
+				if (actor->angleEased != NULL) delete[] actor->angleEased;
+				if (actor->angleKeys != NULL) delete[] actor->angleKeys;
+				if (actor->angleValues != NULL) delete[] actor->angleValues;
+				if (actor->turnEased != NULL) delete[] actor->turnEased;
+				if (actor->turnKeys != NULL) delete[] actor->turnKeys;
+				if (actor->turnValues != NULL) delete[] actor->turnValues;
+				if (actor->followStart != NULL) delete[] actor->followStart;
+				if (actor->followEnd != NULL) delete[] actor->followEnd;
+				if (actor->followActor != NULL) delete[] actor->followActor;
+				if (actor->followOffset != NULL) delete[] actor->followOffset;
+				if (actor->sceneSpeed != NULL) delete[] actor->sceneSpeed;
+				if (actor->sceneAngle != NULL) delete[] actor->sceneAngle;
+				if (actor->scenePosition != NULL) delete[] actor->scenePosition;
+				if (actor->sceneParent != NULL) delete[] actor->sceneParent;
+				if (actor->sceneStart != NULL) delete[] actor->sceneStart;
+				if (actor->sceneFlags != NULL) delete[] actor->sceneFlags;
+				if (actor->sceneEnd != NULL) delete[] actor->sceneEnd;
+				if (actor->sceneFrame != NULL) delete[] actor->sceneFrame;
+				if (actor->sceneAnimationIds != NULL) delete[] actor->sceneAnimationIds;
+				if (actor->motionSpeed != NULL) delete[] actor->motionSpeed;
+				if (actor->unused_0x50 != NULL) delete[] actor->unused_0x50;
+				if (actor->motionRandom != NULL) delete[] actor->motionRandom;
+				if (actor->motionOffset != NULL) delete[] actor->motionOffset;
+				if (actor->motionLoop != NULL) delete[] actor->motionLoop;
+				if (actor->motionEnd != NULL) delete[] actor->motionEnd;
+				if (actor->motionStart != NULL) delete[] actor->motionStart;
+				if (actor->motions != NULL) delete[] actor->motions;
+				if (actor->spanEnd != NULL) delete[] actor->spanEnd;
+				if (actor->spanStart != NULL) delete[] actor->spanStart;
+				if (actor->spanValueIndices != NULL) delete[] actor->spanValueIndices;
+				if (actor->pathEnd != NULL) delete[] actor->pathEnd;
+				if (actor->pathStart != NULL) delete[] actor->pathStart;
+				if (actor->pathIds != NULL) delete[] actor->pathIds;
 			}
 		}
-		operator delete(info->records);
-		operator delete(this->events[id]);
+		delete[] info->records;
+		delete this->events[id];
 		this->events[id] = NULL;
 		this->eventLoaded[id] = FALSE;
 	}

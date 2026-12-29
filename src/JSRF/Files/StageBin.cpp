@@ -41,7 +41,7 @@ void StageBin::ReleaseGroup(int group) {
 				this->models[model].refs--;
 				if (this->models[model].refs <= 0) {
 					if (this->models[model].partTextures != NULL) {
-						operator delete(this->models[model].partTextures);
+						delete[] this->models[model].partTextures;
 					}
 					this->models[model].partTextures = NULL;
 					if (this->models[model].model != NULL) {
@@ -632,13 +632,13 @@ StageBin::StageBin(void * stgBinBuf) {
 		RELOCATE(LightZone, this->fileVisuals->regions[i].lightZones, this->fileVisuals);
 	}
 	this->modelCnt = this->fileBuf->modelCount;
-	this->models = (StageModel *)operator new(this->modelCnt * sizeof(StageModel));
+	this->models = new StageModel[this->modelCnt];
 	for (i = 0; i < this->modelCnt; i++) {
 		this->models[i].model = NULL;
 		this->models[i].lighting = FALSE;
 		this->models[i].refs = 0;
 	}
-	this->modelSets = (StageModelSet *)operator new(this->fileBuf->modelSetStarts[2] * sizeof(StageModelSet));
+	this->modelSets = new StageModelSet[this->fileBuf->modelSetStarts[2]];
 	for (i = 0; i < this->fileBuf->modelSetStarts[2]; i++) {
 		this->modelSets[i].list = NULL;
 		this->modelSets[i].handle = 0;
@@ -710,10 +710,10 @@ StageBin::~StageBin() {
 		ReleaseGroup(i);
 	}
 	if (this->models != NULL) {
-		operator delete(this->models);
+		delete[] this->models;
 	}
 	if (this->modelSets != NULL) {
-		operator delete(this->modelSets);
+		delete[] this->modelSets;
 	}
 }
 
@@ -722,7 +722,7 @@ StageBin::~StageBin() {
 // Loads a model set from its records: each creates a model or adds a user to it, and the set keeps the list
 // of its models.
 void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
-	UINT * ids = (UINT *)operator new(this->modelCnt * sizeof(UINT));
+	UINT * ids = new UINT[this->modelCnt];
 	UINT count = 0;
 	UINT kind = *filePos;
 	while (kind != 0) {
@@ -735,7 +735,7 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 			this->models[model].refs++;
 		} else {
 			this->models[model].kind = kind;
-			this->models[model].partTextures = (UINT *)operator new(textureCount * 4 + 4);
+			this->models[model].partTextures = new UINT[textureCount + 1];
 			memcpy(this->models[model].partTextures, &record->textureCount, record->textureCount * 4 + 4);
 			FileSection * section = (FileSection *)&record->textures[textureCount];
 			ModelNode * node = (ModelNode *)&((FileSection *)&record->textures[textureCount])->first;
@@ -793,7 +793,7 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 	this->modelSets[modelSet].list->count = count;
 	memcpy(this->modelSets[modelSet].list->models, ids, count * 4);
 	if (ids != NULL) {
-		operator delete(ids);
+		delete[] ids;
 	}
 	this->modelSets[modelSet].handle = g_textureSlots.ParseTextureList(filePos);
 }

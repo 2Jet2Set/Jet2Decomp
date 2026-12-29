@@ -324,7 +324,7 @@ BOOL FileManager::initTalkEvent(UINT id) {
 		link = &event->next;
 		previous = event;
 	}
-	*link = (TalkEventNode *)operator new(sizeof(TalkEventNode));
+	*link = new TalkEventNode;
 	memset(*link, 0, sizeof(TalkEventNode));
 	(*link)->id = -1;
 	if (previous != NULL) {
@@ -370,7 +370,7 @@ static void parseTalkEvent(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE 
 	}
 	for (i = 0; i < 5; i++) {
 		if (talkEvent->lineCounts[i] > 0) {
-			talkEvent->pageCounts[i] = (UINT *)operator new(talkEvent->lineCounts[i] * 4);
+			talkEvent->pageCounts[i] = new UINT[talkEvent->lineCounts[i]];
 			for (j = 0; j < talkEvent->lineCounts[i]; j++) {
 				talkEvent->pageCounts[i][j] = *filePos++;
 			}
@@ -378,7 +378,7 @@ static void parseTalkEvent(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE 
 	}
 	for (i = 0; i < 5; i++) {
 		if (talkEvent->lineCounts[i] > 0) {
-			talkEvent->lineCharacters[i] = (UINT *)operator new(talkEvent->lineCounts[i] * 4);
+			talkEvent->lineCharacters[i] = new UINT[talkEvent->lineCounts[i]];
 			for (j = 0; j < talkEvent->lineCounts[i]; j++) {
 				talkEvent->lineCharacters[i][j] = *filePos++;
 			}
@@ -386,7 +386,7 @@ static void parseTalkEvent(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE 
 	}
 	for (i = 0; i < 5; i++) {
 		if (talkEvent->lineCounts[i] > 0) {
-			talkEvent->lineStyles[i] = (UINT *)operator new(talkEvent->lineCounts[i] * 4);
+			talkEvent->lineStyles[i] = new UINT[talkEvent->lineCounts[i]];
 			for (j = 0; j < talkEvent->lineCounts[i]; j++) {
 				talkEvent->lineStyles[i][j] = *filePos++;
 			}
@@ -394,7 +394,7 @@ static void parseTalkEvent(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE 
 	}
 	for (i = 0; i < 5; i++) {
 		if (talkEvent->lineCounts[i] > 0) {
-			talkEvent->secondBoxFlags[i] = (UINT *)operator new(talkEvent->lineCounts[i] * 4);
+			talkEvent->secondBoxFlags[i] = new UINT[talkEvent->lineCounts[i]];
 			for (j = 0; j < talkEvent->lineCounts[i]; j++) {
 				talkEvent->secondBoxFlags[i][j] = *filePos++;
 			}
@@ -402,7 +402,7 @@ static void parseTalkEvent(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE 
 	}
 	for (i = 0; i < 5; i++) {
 		if (talkEvent->lineCounts[i] > 0) {
-			talkEvent->lineWaits[i] = (UINT *)operator new(talkEvent->lineCounts[i] * 4);
+			talkEvent->lineWaits[i] = new UINT[talkEvent->lineCounts[i]];
 			for (j = 0; j < talkEvent->lineCounts[i]; j++) {
 				talkEvent->lineWaits[i][j] = *filePos++;
 			}
@@ -410,9 +410,9 @@ static void parseTalkEvent(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE 
 	}
 	for (i = 0; i < 5; i++) {
 		if (talkEvent->lineCounts[i] > 0) {
-			talkEvent->pageFrames[i] = (UINT **)operator new(talkEvent->lineCounts[i] * 4);
+			talkEvent->pageFrames[i] = new UINT *[talkEvent->lineCounts[i]];
 			for (j = 0; j < talkEvent->lineCounts[i]; j++) {
-				talkEvent->pageFrames[i][j] = (UINT *)operator new(talkEvent->pageCounts[i][j] * 4);
+				talkEvent->pageFrames[i][j] = new UINT[talkEvent->pageCounts[i][j]];
 				for (k = 0; k < talkEvent->pageCounts[i][j]; k++) {
 					talkEvent->pageFrames[i][j][k] = *filePos++;
 				}
@@ -429,7 +429,7 @@ static void parseTalkEvent(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE 
 		}
 	}
 	char * end = text;
-	talkEvent->texts = (char **)operator new(talkEvent->lineCounts[lang] * 4);
+	talkEvent->texts = new char *[talkEvent->lineCounts[lang]];
 	for (i = 0; i < talkEvent->lineCounts[lang]; i++) {
 		k = 0;
 		for (;;) {
@@ -441,7 +441,7 @@ static void parseTalkEvent(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE 
 			end++;
 		}
 		UINT size = end - text + 1;
-		talkEvent->texts[i] = (char *)operator new(size);
+		talkEvent->texts[i] = new char[size];
 		memcpy(talkEvent->texts[i], text, size);
 		talkEvent->texts[i][size - 1] = '\0';
 		text = end;
@@ -574,45 +574,45 @@ void FileManager::freeTalkEvent(UINT id) {
 		UINT i;
 		for (i = 0; i < event->lineCounts[event->language]; i++) {
 			if (event->texts[i] != NULL) {
-				operator delete(event->texts[i]);
+				delete[] event->texts[i];
 			}
 		}
-		operator delete(event->texts);
+		delete[] event->texts;
 	}
 	UINT i;
 	for (i = 0; i < 5; i++) {
 		if (event->pageFrames[i] != NULL) {
 			for (UINT j = 0; j < event->lineCounts[i]; j++) {
 				if (event->pageFrames[i][j] != NULL) {
-					operator delete(event->pageFrames[i][j]);
+					delete[] event->pageFrames[i][j];
 				}
 			}
-			operator delete(event->pageFrames[i]);
+			delete[] event->pageFrames[i];
 		}
 	}
 	for (i = 0; i < 5; i++) {
 		if (event->lineWaits[i] != NULL) {
-			operator delete(event->lineWaits[i]);
+			delete[] event->lineWaits[i];
 		}
 	}
 	for (i = 0; i < 5; i++) {
 		if (event->secondBoxFlags[i] != NULL) {
-			operator delete(event->secondBoxFlags[i]);
+			delete[] event->secondBoxFlags[i];
 		}
 	}
 	for (i = 0; i < 5; i++) {
 		if (event->lineStyles[i] != NULL) {
-			operator delete(event->lineStyles[i]);
+			delete[] event->lineStyles[i];
 		}
 	}
 	for (i = 0; i < 5; i++) {
 		if (event->lineCharacters[i] != NULL) {
-			operator delete(event->lineCharacters[i]);
+			delete[] event->lineCharacters[i];
 		}
 	}
 	for (i = 0; i < 5; i++) {
 		if (event->pageCounts[i] != NULL) {
-			operator delete(event->pageCounts[i]);
+			delete[] event->pageCounts[i];
 		}
 	}
 	if (event->next != NULL) {
@@ -625,15 +625,15 @@ void FileManager::freeTalkEvent(UINT id) {
 	if (head->next != NULL) {
 		if (event == head) {
 			TalkEventNode * next = event->next;
-			operator delete(event);
+			delete event;
 			this->talkEvents = next;
 			return;
 		}
 	}
 	if (head->next == NULL && event == head) {
-		operator delete(event);
+		delete event;
 		this->talkEvents = NULL;
 		return;
 	}
-	operator delete(event);
+	delete event;
 }

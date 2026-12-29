@@ -126,7 +126,7 @@ BOOL FileManager::readCharIcon() {
 		for (UINT j = 0; j < 3; j++) {
 			// a defect: four times the size that is copied
 			if (entry->size != 0) {
-				this->pendingIcon->partTextures[j] = (UINT *)operator new(entry->size * 4);
+				this->pendingIcon->partTextures[j] = new UINT[entry->size];
 				memcpy(this->pendingIcon->partTextures[j], (void *)entry->offset, entry->size);
 			} else {
 				this->pendingIcon->partTextures[j] = NULL;
@@ -179,7 +179,7 @@ BOOL FileManager::readCharIcon() {
 			}
 			icon = icon->next;
 		}
-		this->pendingIcon = (CharIconRecord *)operator new(sizeof(CharIconRecord));
+		this->pendingIcon = new CharIconRecord;
 		memset(this->pendingIcon, 0, sizeof(CharIconRecord));
 		this->pendingIcon->id = this->iconId;
 		this->pendingIcon->current = FALSE;
@@ -216,13 +216,13 @@ void FileManager::freeCharIcon(UINT id) {
 		}
 		for (UINT j = 0; j < 3; j++) {
 			if (this->pendingIcon->partTextures[j] != NULL) {
-				operator delete(this->pendingIcon->partTextures[j]);
+				delete[] this->pendingIcon->partTextures[j];
 			}
 		}
 		for (UINT j = 0; j < 2; j++) {
 			g_textureSlots.ReleaseTexture(this->pendingIcon->textureKeys[j]);
 		}
-		operator delete(this->pendingIcon);
+		delete this->pendingIcon;
 		this->pendingIcon = NULL;
 		if (this->iconFileBuf != NULL) {
 			VirtualFree(this->iconFileBuf, 0, MEM_RELEASE);
@@ -242,7 +242,7 @@ void FileManager::freeCharIcon(UINT id) {
 			}
 			for (UINT j = 0; j < 3; j++) {
 				if (icon->partTextures[j] != NULL) {
-					operator delete(icon->partTextures[j]);
+					delete[] icon->partTextures[j];
 				}
 			}
 			for (UINT j = 0; j < 2; j++) {
@@ -254,7 +254,7 @@ void FileManager::freeCharIcon(UINT id) {
 			} else {
 				this->ptrToNextOfLastIcon = icon->ptrToNextOfPrev;
 			}
-			operator delete(icon);
+			delete icon;
 		}
 	}
 }
@@ -302,7 +302,7 @@ BOOL FileManager::readCurrentCharIcon() {
 	case 5:
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
-				this->pendingIcon->partTextures[j] = (UINT *)operator new(entry->size * 4);
+				this->pendingIcon->partTextures[j] = new UINT[entry->size];
 				memcpy(this->pendingIcon->partTextures[j], (void *)entry->offset, entry->size);
 			} else {
 				this->pendingIcon->partTextures[j] = NULL;
@@ -359,7 +359,7 @@ BOOL FileManager::readCurrentCharIcon() {
 			if (charId != 0xFFFFFFFF) {
 				UINT icon = g_charIconIds[g_charPortraitIds[charId]];
 				if (!this->checkCharIcon(icon)) {
-					this->pendingIcon = (CharIconRecord *)operator new(sizeof(CharIconRecord));
+					this->pendingIcon = new CharIconRecord;
 					memset(this->pendingIcon, 0, sizeof(CharIconRecord));
 					this->pendingIcon->id = icon;
 					this->pendingIcon->current = TRUE;
@@ -397,13 +397,13 @@ void FileManager::freeCurrentCharIcon(UINT id) {
 		}
 		for (UINT j = 0; j < 3; j++) {
 			if (this->pendingIcon->partTextures[j] != NULL) {
-				operator delete(this->pendingIcon->partTextures[j]);
+				delete[] this->pendingIcon->partTextures[j];
 			}
 		}
 		for (UINT j = 0; j < 2; j++) {
 			g_textureSlots.ReleaseTexture(this->pendingIcon->textureKeys[j]);
 		}
-		operator delete(this->pendingIcon);
+		delete this->pendingIcon;
 		this->pendingIcon = NULL;
 		if (this->iconFileBuf != NULL) {
 			VirtualFree(this->iconFileBuf, 0, MEM_RELEASE);
@@ -421,7 +421,7 @@ void FileManager::freeCurrentCharIcon(UINT id) {
 			}
 			for (UINT j = 0; j < 3; j++) {
 				if (icon->partTextures[j] != NULL) {
-					operator delete(icon->partTextures[j]);
+					delete[] icon->partTextures[j];
 				}
 			}
 			for (UINT j = 0; j < 2; j++) {
@@ -433,7 +433,7 @@ void FileManager::freeCurrentCharIcon(UINT id) {
 			} else {
 				this->ptrToNextOfLastIcon = icon->ptrToNextOfPrev;
 			}
-			operator delete(icon);
+			delete icon;
 		}
 		icon = next;
 	}

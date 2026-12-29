@@ -47,7 +47,7 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 		case 2:
 			rec->sharedAnimationCount = section->count;
 			if (rec->sharedAnimationCount > 0) {
-				rec->sharedAnimations = (Motion **)operator new(rec->sharedAnimationCount * 4);
+				rec->sharedAnimations = new Motion *[rec->sharedAnimationCount];
 				for (UINT j = 0; j < rec->sharedAnimationCount; j++) {
 					if (e->size > 0) {
 						rec->sharedAnimations[j] = SECTION_DATA(Motion, section, e);
@@ -64,7 +64,7 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 		case 1:
 			rec->variantAnimationCount = section->count;
 			if (rec->variantAnimationCount > 0) {
-				rec->variantAnimations = (Motion **)operator new(rec->variantAnimationCount * 4);
+				rec->variantAnimations = new Motion *[rec->variantAnimationCount];
 				for (UINT j = 0; j < rec->variantAnimationCount; j++) {
 					if (e->size > 0) {
 						rec->variantAnimations[j] = SECTION_DATA(Motion, section, e);
@@ -81,7 +81,7 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 		case 0:
 			rec->partTexturesCount = section->count;
 			if (rec->partTexturesCount > 0) {
-				rec->partTextures = (UINT **)operator new(rec->partTexturesCount * 4);
+				rec->partTextures = new UINT *[rec->partTexturesCount];
 				for (UINT k = 0; k < rec->partTexturesCount; k++) {
 					if (e->size > 0) {
 						rec->partTextures[k] = SECTION_DATA(UINT, section, e);
@@ -127,7 +127,7 @@ void FileManager::ParsePeopleDat(FileSection * file) {
 		e++;
 		rec->textureCount = section->count;
 		if (rec->textureCount > 0) {
-			rec->textureKeys = (DWORD *)operator new(rec->textureCount * 4);
+			rec->textureKeys = new DWORD[rec->textureCount];
 			for (UINT j = 0; j < rec->textureCount; j++) {
 				if (e->size > 0) {
 					rec->textureKeys[j] = g_textureSlots.ParseTexture((BYTE *)section + e->offset);
@@ -146,7 +146,7 @@ void FileManager::ParsePeopleDat(FileSection * file) {
 		e++;
 		rec->modelCount = section->count;
 		if (rec->modelCount > 0) {
-			rec->models = (CModel **)operator new(rec->modelCount * 4);
+			rec->models = new CModel *[rec->modelCount];
 			for (UINT j = 0; j < rec->modelCount; j++) {
 				if (e->size > 0) {
 					FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
@@ -252,11 +252,11 @@ void FileManager::freePeople(UINT id) {
 	rec->present = FALSE;
 	ReleaseWavInfo(eSFXFILE_SE_PPLE);
 	for (UINT i = 0; i < 0x12; i++) {
-		operator delete(rec->sharedAnimations);
+		delete[] rec->sharedAnimations;
 		rec->sharedAnimations = NULL;
 	}
 	for (UINT i = 0; i < 0x28; i++) {
-		operator delete(rec->variantAnimations);
+		delete[] rec->variantAnimations;
 		rec->variantAnimations = NULL;
 	}
 	if (rec->models != NULL) {
@@ -265,18 +265,18 @@ void FileManager::freePeople(UINT id) {
 				delete rec->models[i];
 			}
 		}
-		operator delete(rec->models);
+		delete[] rec->models;
 		rec->models = NULL;
 	}
 	if (rec->textureKeys != NULL) {
 		for (UINT i = 0; i < rec->textureCount; i++) {
 			g_textureSlots.ReleaseTexture(rec->textureKeys[i]);
 		}
-		operator delete(rec->textureKeys);
+		delete[] rec->textureKeys;
 		rec->textureKeys = NULL;
 	}
 	if (rec->partTextures != NULL) {
-		operator delete(rec->partTextures);
+		delete[] rec->partTextures;
 		rec->partTextures = NULL;
 	}
 	if (rec->file != NULL) {
