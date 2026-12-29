@@ -4,7 +4,7 @@ library, vtable 0x001E4020 (19 slots), the class the class factory CMFile2Factor
 interface 0x001E3F44 and the file reader of CWave (CMRIFFFile) reads its data through.
 OpenStream (StreamFactory.cpp) makes it.
 
-The slots are those of IFileStream (CWave.hpp): open (slot 3), read, seek, position,
+The slots are those of IFileStream (IFileStream.hpp): open (slot 3), read, seek, position,
 length, name, and so on. The object passes every call on to one of two inner streams: a memory
 stream (IMemoryStream of CMemStream, +0x0C, made by CreateMemStreamFromBuffer from a buffer) or a file stream
 (CLoopingStream, +0x10, opened with a path). A read that carries the flag 0x20
@@ -18,12 +18,12 @@ the event objects +0x18 and +0x1C when it is done.
 
 #include "ClassFactory.hpp"
 #include "CMemStream.hpp"
+#include "IFileStream.hpp"
 #include "CAlertableThread.hpp"
 
 #define HRESULT_BUSY 0x800700AAL
 
 extern LONG g_streamObjectCount;          // [.data] the number of stream objects alive (all classes of the factory)
-extern const IID IID_IFileStream;     // the interface id of the stream
 
 struct CFileStream;
 

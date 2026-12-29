@@ -105,72 +105,52 @@ HRESULT __stdcall DirectInput8Create(DWORD instance, DWORD version, const IID * 
 	return hr;
 }
 
-extern const IID CLSID_DirectInput8;
-
 // Address: 0x00265184
 LONG g_directInputLockCount = 0;
 
-
 // DirectInput's effect and object GUIDs, kept here behind the factory's vtable and ahead of this
 // object's own ids: the effect creators of the device object and the data format below read them.
-extern const IID GUID_Spring;
 // Address: 0x001E20B8
 const IID GUID_Spring = { 0x13541c27, 0x8e33, 0x11d0, { 0x9a, 0xd0, 0x0, 0xa0, 0xc9, 0xa0, 0x6e, 0x35 } };
 
-extern const IID GUID_SawtoothDown;
 // Address: 0x001E20C8
 const IID GUID_SawtoothDown = { 0x13541c26, 0x8e33, 0x11d0, { 0x9a, 0xd0, 0x0, 0xa0, 0xc9, 0xa0, 0x6e, 0x35 } };
 
-extern const IID GUID_SawtoothUp;
 // Address: 0x001E20D8
 const IID GUID_SawtoothUp = { 0x13541c25, 0x8e33, 0x11d0, { 0x9a, 0xd0, 0x0, 0xa0, 0xc9, 0xa0, 0x6e, 0x35 } };
 
-extern const IID GUID_Triangle;
 // Address: 0x001E20E8
 const IID GUID_Triangle = { 0x13541c24, 0x8e33, 0x11d0, { 0x9a, 0xd0, 0x0, 0xa0, 0xc9, 0xa0, 0x6e, 0x35 } };
 
-extern const IID GUID_RampForce;
 // Address: 0x001E20F8
 const IID GUID_RampForce = { 0x13541c21, 0x8e33, 0x11d0, { 0x9a, 0xd0, 0x0, 0xa0, 0xc9, 0xa0, 0x6e, 0x35 } };
 
-extern const IID GUID_ConstantForce;
 // Address: 0x001E2108
 const IID GUID_ConstantForce = { 0x13541c20, 0x8e33, 0x11d0, { 0x9a, 0xd0, 0x0, 0xa0, 0xc9, 0xa0, 0x6e, 0x35 } };
 
-extern const IID GUID_Button;
 // Address: 0x001E2118
 const IID GUID_Button = { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } };
 
-extern const IID GUID_Slider;
 // Address: 0x001E2128
 const IID GUID_Slider = { 0xa36d02e4, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } };
 
-extern const IID GUID_YAxis;
 // Address: 0x001E2138
 const IID GUID_YAxis = { 0xa36d02e1, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } };
 
-extern const IID GUID_XAxis;
 // Address: 0x001E2148
 const IID GUID_XAxis = { 0xa36d02e0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } };
 
-extern const IID IID_IDirectInputDevice8;
 // Address: 0x001E2158
 const IID IID_IDirectInputDevice8 = { 0x54d41080, 0xdc15, 0x4833, { 0xa4, 0x1b, 0x74, 0x8f, 0x73, 0xa3, 0x81, 0x79 } };
 
-extern const IID IID_IDirectInput8;
 // Address: 0x001E2168
 const IID IID_IDirectInput8 = { 0xbf798030, 0x483a, 0x4da2, { 0xaa, 0x99, 0x5d, 0x64, 0xed, 0x36, 0x97, 0x0 } };
 
-extern const IID CLSID_DirectInput8;
 // Address: 0x001E2178
 const IID CLSID_DirectInput8 = { 0x25e609e4, 0xb259, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x0, 0x0 } };
 
 // The objects of the joystick state that g_joystickDataFormat describes: a GUID, the offset in the state, the type and
 // the flags of each.
-extern const IID GUID_Button;
-extern const IID GUID_Slider;
-extern const IID GUID_YAxis;
-extern const IID GUID_XAxis;
 // Address: 0x0022EAA8
 DIOBJECTDATAFORMAT g_joystickObjectFormats[17] = {
 	{ &GUID_XAxis, DIJOFS_X, DIDFT_AXIS | DIDFT_MAKEINSTANCE(0), 0 },
@@ -195,4 +175,3 @@ DIOBJECTDATAFORMAT g_joystickObjectFormats[17] = {
 extern const DIDATAFORMAT g_joystickDataFormat;
 // Address: 0x001E2188
 const DIDATAFORMAT g_joystickDataFormat = { sizeof(DIDATAFORMAT), sizeof(DIOBJECTDATAFORMAT), DIDF_ABSAXIS, sizeof(DIJOYSTATE), 17, g_joystickObjectFormats };
-

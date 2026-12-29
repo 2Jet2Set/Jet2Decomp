@@ -275,8 +275,14 @@ struct __declspec(novtable) IDirectInput8 {
 	virtual HRESULT __stdcall ConfigureDevices(void * lpdiCallback, struct DICONFIGUREDEVICESPARAMS * lpdiCDParams, DWORD dwFlags, void * pvRefData) = 0;
 };
 
+extern const IID CLSID_DirectInput8;
 extern const IID IID_IDirectInput8;
 extern const IID IID_IDirectInputDevice8;
+
+extern const GUID GUID_XAxis;
+extern const GUID GUID_YAxis;
+extern const GUID GUID_Slider;
+extern const GUID GUID_Button;
 
 extern const GUID GUID_ConstantForce;
 extern const GUID GUID_RampForce;

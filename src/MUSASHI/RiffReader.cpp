@@ -1100,8 +1100,6 @@ HRESULT __stdcall CRiffChunk::RemoveChild(CRiffChunk * child) {
 // Status: matching
 // Symbol: ?insert@?$list@PAUCRiffChunk@@V?$allocator@PAUCRiffChunk@@@std@@@std@@QAE?AViterator@12@V312@ABQAUCRiffChunk@@@Z
 
-extern const IID IID_IFileStream;
-
 // Address: 0x001E3CF0
 extern const IID IID_CWave = { 0x588211a3, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 

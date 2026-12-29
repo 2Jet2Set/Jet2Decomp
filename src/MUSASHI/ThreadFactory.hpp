@@ -11,10 +11,8 @@ the entry points that hand the factory out.
 #include "Thread.hpp"
 #include "CAlertableThread.hpp"
 
-extern const IID IID_CAlertableThread;     // the interface id of the second class (0x50 bytes, CAlertableThread)
 extern const IID CLSID_MThread;           // the class id of the factory
 extern LONG g_threadLockCount;          // the number of locks of the class factory
-
 
 HRESULT __stdcall CreateThreadObject(IUnknown * outer, IUnknown * * out);
 HRESULT __stdcall CreateAlertableThreadObject(IUnknown * outer, IUnknown * * out);

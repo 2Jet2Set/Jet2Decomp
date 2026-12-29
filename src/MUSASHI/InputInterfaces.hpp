@@ -63,6 +63,8 @@ struct __declspec(novtable) IInputDevice {
 	virtual HRESULT __stdcall GetDoublePressTime(DWORD * doublePressTime) = 0;
 	virtual HRESULT __stdcall GetGranularity(DWORD * out) = 0;
 };
+extern const IID IID_IInputDevice;
+extern const IID g_rumbleProperty;     // the property that sets the gain of the force feedback
 
 struct __declspec(novtable) IInputManager {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
@@ -84,6 +86,7 @@ struct __declspec(novtable) IInputManager {
 	virtual HRESULT __stdcall Shutdown() = 0;
 	virtual HRESULT __stdcall GetControllerStates(DWORD index, ControllerRequest * request) = 0;
 };
+extern const IID IID_IInputManager;
 
 // The entry point of the wrapper (DirectInput8Create shaped): makes the manager and initializes it.
 HRESULT __stdcall CreateInputManager(DWORD instance, DWORD window, DWORD unused, IInputManager * * out, IUnknown * outer);   // 0x0015FCC0

@@ -100,5 +100,6 @@ struct __declspec(novtable) ISoundObject {
 	virtual HRESULT __stdcall GetNotifyDescription(NotifyDescription * description) = 0;
 	virtual HRESULT __stdcall GetLength(LONGLONG * length, DWORD flags) = 0;
 };
+extern const IID IID_ISoundObject;
 
 #endif

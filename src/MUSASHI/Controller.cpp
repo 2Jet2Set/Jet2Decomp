@@ -650,12 +650,9 @@ HRESULT __stdcall CController::Configure(IUnknown * source, ControllerInit * ini
 	return hr;
 }
 
-extern const IID IID_CController;
-
 // Defined behind its first user: QueryInterface waits a pass for it and comes out behind the vector's size(), as
 // in the image.
 // Layout: stand-in (the inline helper is defined behind its users, only to delay the function that first calls it)
 static inline bool SameIID(const IID * a, const IID * b) {
 	return a == b ? true : !memcmp(a, b, sizeof(IID));
 }
-

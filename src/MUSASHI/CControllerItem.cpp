@@ -331,5 +331,3 @@ HRESULT __stdcall CControllerItem::Clone(IUnknown * * out) {
 	}
 	return CO_E_NOTINITIALIZED;
 }
-
-extern const IID IID_IControllerItem;

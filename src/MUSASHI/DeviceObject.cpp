@@ -124,6 +124,3 @@ CDeviceObject::~CDeviceObject() {
 	}
 	_InterlockedDecrement(&g_inputObjectCount);
 }
-
-extern const IID IID_CDeviceObject;
-

@@ -11,11 +11,8 @@ object classes and the entry points that hand the factory out.
 #include "CWindowedStream.hpp"
 #include "LoopingStream.hpp"
 
-extern const IID IID_CWindowedStream;     // the interface id of the second class made by the factory (0x18 bytes)
-extern const IID IID_CLoopingStream;     // the interface id of the third class (0x34 bytes)
 extern const IID CLSID_MFile2;            // the class id of the factory
 extern LONG g_streamLockCount;          // the number of locks of the class factory
-extern const IID IID_IFileStream;     // the interface id of the fourth class (0x14C bytes) and of the file reader of CWave
 
 // The classes the factory makes besides the file object CMFile2 (CMFile2.hpp): the
 // windowed stream CWindowedStream (CWindowedStream.hpp), the looping stream CLoopingStream

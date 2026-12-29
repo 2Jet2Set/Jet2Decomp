@@ -334,5 +334,3 @@ CInputTracker::~CInputTracker() {
 	}
 	_InterlockedDecrement(&g_inputObjectCount);
 }
-
-extern const IID IID_CInputTracker;

@@ -225,9 +225,6 @@ ULONG __stdcall CDeviceLights::AddRef() {
 	return ++this->refCount;
 }
 
-extern const IID IID_CPixelShader;
-extern const IID IID_CDeviceLights;
-
 // Address: 0x00153300
 // Status: matching
 HRESULT __stdcall CDeviceLights::QueryInterface(IID * riid, void * * ppvObject) {

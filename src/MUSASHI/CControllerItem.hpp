@@ -19,7 +19,6 @@ behind it; slot 9, which makes an item, waits for the constructor and comes out 
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
-extern const IID IID_IControllerItem;     // the interface id of CControllerItem
 extern LONG g_inputObjectCount;          // the number of device objects alive
 
 #include "ControllerItemTypes.hpp"

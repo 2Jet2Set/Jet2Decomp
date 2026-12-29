@@ -152,17 +152,6 @@ extern "C" HRESULT __stdcall OpenStream(DWORD module, const char * directory, co
 	return hr;
 }
 
-extern const IID IID_CWindowedStream;
-
-extern const IID CLSID_MFile2;
-
-extern LONG g_streamLockCount;
-
-extern const IID IID_IFileStream;
-
-extern const IID IID_CLoopingStream;
-
-extern const IID IID_IBufferedFile;
 // Address: 0x001E3F34
 const IID IID_CWindowedStream = { 0x588211f4, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
@@ -180,4 +169,3 @@ const IID CLSID_MFile2 = { 0x588211f0, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 
 
 // Address: 0x002651B8
 LONG g_streamLockCount;
-

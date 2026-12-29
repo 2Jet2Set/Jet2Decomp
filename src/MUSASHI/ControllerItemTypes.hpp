@@ -58,6 +58,7 @@ struct __declspec(novtable) IControllerItem {
 	virtual HRESULT __stdcall SetDoublePressTime(DWORD doublePressTime) = 0;
 	virtual HRESULT __stdcall GetDoublePressTime(DWORD * doublePressTime) = 0;
 };
+extern const IID IID_IControllerItem;
 
 struct CControllerItem : public IControllerItem {
 	CControllerItem(IUnknown * owner);                                                  // 0x00166330

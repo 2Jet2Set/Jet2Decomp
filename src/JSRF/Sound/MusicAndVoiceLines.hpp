@@ -13,8 +13,6 @@ sound sources (CSoundSources.cpp; the child 0xE9 is in CStageSoundQueue.hpp).
 #include "../../MUSASHI/ISoundDirectSound.hpp"
 #include "../../MUSASHI/ISoundSystem.hpp"
 extern ISoundSystem * g_soundSystem;
-extern const IID g_directSound8;
-extern const IID IID_ISoundDirectSound;
 
 #include <xtl.h>
 

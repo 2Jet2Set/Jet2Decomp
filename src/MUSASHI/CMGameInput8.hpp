@@ -61,7 +61,6 @@ struct CMGameInput8 : IInputManager {
 
 // ---- the class factory (vtable 0x001E185C) ----
 
-extern const IID IID_IInputManager;     // the interface id of the manager
 extern const IID CLSID_MGameInput8;       // the class id of the manager
 extern LONG g_inputManagerLockCount;     // locks of the server (LockServer)
 

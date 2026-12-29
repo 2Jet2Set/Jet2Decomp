@@ -752,12 +752,6 @@ ULONG __stdcall CGamepad::AddRef() {
 	return _InterlockedIncrement((long *)&refCnt);
 }
 
-extern const IID IID_IDirectInputDevice8;
-
-extern const IID IID_IDirectInput8;
-
-extern const IID CLSID_DirectInput8;
-
 extern const DIDATAFORMAT g_joystickDataFormat;
 
 // Address: 0x001E21D0

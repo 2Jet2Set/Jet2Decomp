@@ -114,8 +114,6 @@ extern RumblePattern * g_rumblePatterns[];
 
 // The controller device
 #include "../../MUSASHI/InputInterfaces.hpp"
-// The property the rumble request sets (the device's slot 20)
-extern const IID g_rumbleProperty;
 
 extern UINT g_activeController;
 

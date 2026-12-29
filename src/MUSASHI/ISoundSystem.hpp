@@ -49,5 +49,6 @@ struct __declspec(novtable) ISoundSystem {
 	virtual HRESULT __stdcall GetSoundLength(UINT index, UINT sound, LONGLONG * length, DWORD flags) = 0;
 	virtual HRESULT __stdcall CopySoundItem(UINT managerIndex, UINT itemIndex, UINT targetIndex) = 0;
 };
+extern const IID IID_ISoundSystem;
 
 #endif

@@ -1086,20 +1086,6 @@ static inline bool SameIID(const IID * a, const IID * b) {
 	return a == b ? true : !memcmp(a, b, sizeof(IID));
 }
 
-extern const IID IID_IInputDevice;
-
-extern const IID GUID_Spring;
-
-extern const IID GUID_SawtoothDown;
-
-extern const IID GUID_SawtoothUp;
-
-extern const IID GUID_Triangle;
-
-extern const IID GUID_RampForce;
-
-extern const IID GUID_ConstantForce;
-
 extern DWORD g_mouseAxisOffsets[3];
 
 extern DWORD g_joystickAxisOffsets[6];
@@ -1111,4 +1097,3 @@ DWORD g_mouseAxisOffsets[3] = { 0, 4, 8 };
 
 // Address: 0x0022EA80
 DWORD g_joystickAxisOffsets[6] = { 0, 4, 8, 12, 16, 20 };
-

@@ -10,9 +10,6 @@ creates. QueryInterface 0x00179350 is the library body shared by all class facto
 
 #include "CMFile2.hpp"
 
-extern const IID IID_CMEvent;    // the interface id of the first class made by the factory (0x10 bytes)
-extern const IID IID_CEventGroup;     // the interface id of the second class (0x3C bytes)
-
 // The two classes the factory makes.
 #include "Event.hpp"
 #include "CEventGroup.hpp"

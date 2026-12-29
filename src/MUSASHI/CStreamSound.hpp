@@ -14,11 +14,8 @@ the position notifier CPositionNotifier (vtable 0x001E3C80) and the class factor
 #pragma intrinsic(_InterlockedIncrement)
 
 extern LONG g_riffLockCount;                 // [.data] the number of locks of the class factory CMRIFFFileFactory
-extern const IID IID_ISoundObject;     // the interface id the sound objects answer for besides IID_IUnknown
 extern const IID IID_CPositionNotifier;
-extern const IID IID_CWave;
 extern const IID CLSID_MRIFFFile;        // the class id of the library (DllGetClassObject)
-extern const IID IID_CMRIFFFile;
 
 // ---- the position notifier CPositionNotifier (the inner object of CStreamSound) ----
 

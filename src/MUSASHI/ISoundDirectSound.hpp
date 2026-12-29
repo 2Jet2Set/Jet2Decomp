@@ -14,5 +14,7 @@ struct __declspec(novtable) ISoundDirectSound {
 	virtual ULONG   __stdcall Release() = 0;                                  // 0x00169000 thunk
 	virtual HRESULT __stdcall QueryDirectSound(const IID * riid, void * * out) = 0;   // slot 3: the IDirectSound
 };
+extern const IID IID_ISoundDirectSound;
+extern const IID g_directSound8;     // the id QueryDirectSound answers to
 
 #endif

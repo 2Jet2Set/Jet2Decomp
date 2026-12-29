@@ -101,10 +101,7 @@ struct CSoundManager {
 	SoundGroupList groups;       // 0x20
 };
 
-extern const IID IID_ISoundDirectSound;
-extern const IID IID_ISoundSystem;
 extern const IID CLSID_MGameSound8;
-extern const IID g_directSound8;
 
 HRESULT __stdcall NewSoundSystem(IUnknown * outer, IUnknown * * out);
 HRESULT __stdcall GetSoundClassObject(const IID * clsid, const IID * riid, void * * out);

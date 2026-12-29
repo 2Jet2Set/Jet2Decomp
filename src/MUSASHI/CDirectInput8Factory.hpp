@@ -8,7 +8,6 @@ factory and the entry points of the input wrapper (vtable 0x001E20A0).
 
 #include "ClassFactory.hpp"
 
-extern const IID CLSID_DirectInput8;     // the class id of the input wrapper
 extern LONG g_directInputLockCount;       // the number of locks of the class factory
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)

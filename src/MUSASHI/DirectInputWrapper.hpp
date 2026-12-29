@@ -109,7 +109,6 @@ struct ControllerSetup {
 
 // ---- the device object (vtable 0x001E1968) ----
 
-extern const IID IID_IInputDevice;     // the interface id of CInputDevice
 extern const DIDATAFORMAT g_joystickDataFormat;   // the data format of the joystick state
 extern const StateMapping g_joystickStateMapping;       // a description (0xC, 0x50, table) copied to stateMapping
 extern LONG g_inputObjectCount;                      // the number of device objects alive

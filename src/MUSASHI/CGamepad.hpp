@@ -105,8 +105,6 @@ struct CGamepad {
 	XINPUT_FEEDBACK feedback[2];      // 0x3F4 [0] what was sent last, [1] what the game asks for (its rumble is at 0x47C)
 };
 
-extern const IID IID_IDirectInputDevice8;     // the interface id of the controller
 extern const DIDEVICEOBJECTINSTANCE g_gamepadObjects[17];   // the objects of the device
-extern const IID g_rumbleProperty;     // the property that the force feedback gain is set with
 
 #endif
