@@ -751,7 +751,7 @@ void CMission::RankByFlags() {
 					}
 				}
 				if (j >= teamCount) {
-					scores[teamCount] = j;   // the original stores the index here, not the team
+					scores[teamCount] = j;   // the index, not the team: right only if the teams come in the order 0, 1, 2, 3
 					teamCount++;
 				}
 			}

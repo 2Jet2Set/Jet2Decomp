@@ -48,16 +48,10 @@ void CClearScreen::ConfirmPad() {
 
 // Address: 0x00072C00
 // Status: matching
-// Chooses the state that follows current (Exec0Default stores the result in
-// state): states 0-2 create the result objects, states 4-10 walk through
-// the option bits (0x1000000 down to 0x40000, plus 0x800000 from
-// state 5, 0x400 and 0x200 from state 2, 0x20000 in state 10), setting the
-// matching bit in revealFlags, and every chain that finds none of its bits ends
-// in the common step to state 0x10 or 0x11.
-// The chains are written out per state, with the step at the end of each:
-// VC7 merges the identical action blocks and tails. A single shared label
-// per block, or a loop over the bits, lays the blocks out differently and
-// does not keep the zero in ecx; this form matches.
+// Returns the state that follows current and starts it, by the option bits: 1 the bars, 2 and 3 the captions,
+// 4 the rank, 5 to 10 the lines of the result (time, score, stamina, cans, items, total), 0xB and 0xC the
+// rank roulette, 0xD and 0xE the counters. After the last one comes 0x10, which waits for A, or with option
+// 0x8000 0x11, which gives the pad back.
 UINT CClearScreen::NextState(UINT current) {
 	UINT state = 0;
 	UINT kind = 4;

@@ -1363,7 +1363,8 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 		dirA = &localA;
 	}
 	if (dirB == NULL) {
-		// a defect: localA is only set when there was no dirA either
+		// a defect: localA is unset if there was a dirA, as in most of the player's searches; which way a rail
+		// within 10 degrees of upright runs is then left to chance
 		localB.x = localA.x;
 		localB.y = localA.y;
 		localB.z = localA.z;

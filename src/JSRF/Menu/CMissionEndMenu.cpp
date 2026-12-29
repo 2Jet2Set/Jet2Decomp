@@ -84,24 +84,10 @@ CMissionEndMenu::CMissionEndMenu(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 
 // Address: 0x00074680
 // Status: matching
-// The state machine of the menu (state, 0-4, 5 is the closing state set by the
-// helpers). Nothing happens while the pad of the player is not allocated; with
-// the pad unplugged it asks for it to be reconnected. Every frame it calls
-// CloseWindow on the window that made it (creatorId).
-// State 0 (and the fall through into 1): with bit 0x8000000 and one player
-// camera it makes the CScreenBars and sets their place, their frames and their alpha; then the
-// flag bits choose the first child: 0x40000000, 0x20000000, 0x10000000 or
-// bit 31 a CCaption with the type 6, 3, 8 or 1 (state 1); 0x2000000 the
-// same with rank + 0x27 (state 2); bit 0 a CMissionEndLabel; bit 2 a
-// CChoiceBox with the text for the language (state 4); bit 0x4000000 (also
-// after the bit 0 child) goes to state 5 and calls ConfirmPad, the rest to
-// state 3. States 1 and 2 wait until the child has set childDone and then make
-// the next child with the same choices (state 2 does not look at 0x2000000,
-// state 1 makes the child of the rank and goes to state 2). State 3 counts frames,
-// runs PollPad and closes the menu after 420 frames when bit 1 of the
-// flags is set; state 4 closes it when the text object is done.
-// The choices are written out in every state: the compiler merges the common
-// tails, and a shared helper changes the layout.
+// Runs the menu while its pad is connected; otherwise asks for the pad. State 0 makes the bars and the
+// caption, 1 waits for the caption and 2 for the rank caption, each followed by what the flags still ask for.
+// State 3 reads the pad and, with flag 2, closes the menu after 420 frames; 4 waits for the choice box; 5 has
+// given the pad back.
 void CMissionEndMenu::Exec0Default() {
 	if (!IsMessageBoxAbsent()) {
 		return;
@@ -355,16 +341,10 @@ CMissionEndMenu::~CMissionEndMenu() {
 
 // Address: 0x00074460
 // Status: matching
-// Reads the pad of the player (controller) in state 3. Button bits 4 and 1 close
-// the menu with a sound, bits 8 and 2 only reset the frame counter. When bit
-// 0 of the flags is set the d-pad (0x1000 up, 0x2000 down) and the left stick
-// (y at most -0.5: up, at least 0.5: down) move the cursor: once on the first
-// press, then repeating while held after the delay in the counter pair (it
-// starts at 15 frames and shrinks by one per repeat down to 10). The four
-// counter pairs of +0x44 (0, 1, 4, 5) are those of d-pad up, down, stick up,
-// stick down; a stick counter of -1 means the stick is centred.
-// The two button tests are separate single-bit tests with the same body: one
-// test of both bits gives a different layout (the compiler merges the tails).
+// Reads the pad in state 3. A and start close the menu, B and back only start the 420 frames again. With flag
+// 1 the d-pad and the left stick move the cursor; a held direction repeats after 15 frames, each time one
+// frame sooner down to 10. repeats 0, 1, 4 and 5 are d-pad up and down and stick up and down; a count of -1
+// is a stick at rest.
 void CMissionEndMenu::PollPad() {
 	UINT pressed = g_inputs[this->controller].pressedButtonMask;
 	if (pressed & 4) {

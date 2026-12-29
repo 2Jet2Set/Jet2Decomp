@@ -62,20 +62,9 @@ CTextBox::~CTextBox() {
 
 // Address: 0x000F8B10
 // Status: matching
-// The buttons of state 4 are an else-if chain with one AdvanceLine call per pad: VC7 merges the
-// four calls into one after register allocation, but the copies count before it, and they are what
-// gives the original's registers (owner in edi, spilled to [esp + 0x10] around state 6, whose
-// &this->choice takes ebp) and with them its layout (the end code after the inner case 2, the inner
-// cases 1 and 4 and the states 7, 8 after the epilogue). One `||` test and a single call keep the
-// owner in ebp and merge the two operator new tails. State 3 names the next line (`next`) for the
-// original's scratch registers; the sign bit of flags is tested with `& 0x80000000` (test/jns).
-// Slot 1: the state machine of the message box. 0 starts the first line; 1
-// waits for the owner's flag 0x20000000; 2 shows a letter every `delay` frames
-// (a button shows the rest of the line at once) until the line is done; 3 asks
-// for the box with two choices if the next line is a choice, else waits (4);
-// 4 holds a text line for a button (or 60 frames at a wait code, kind 3) and
-// then moves on (AdvanceLine); 6 waits for the box with two choices and takes
-// the line of its answer; 7 fades the box out, 8 deletes it.
+// Runs the box: 0 starts the first line, 1 waits for the window, 2 shows a letter every `delay` frames (the
+// button shows the rest at once), 3 opens the choice box or goes to 4, which waits for the button (or 60
+// frames after a "$a") and goes to the next line. 6 waits for the choice, 7 fades out and 8 deletes the box.
 void CTextBox::Exec0Default() {
 	CMessageWindow * owner = (CMessageWindow *)this->getParentAction();
 	switch (this->state) {
@@ -228,24 +217,9 @@ void CTextBox::Exec0Default() {
 
 // Address: 0x000F9090
 // Status: matching
-// A defect of the original: the end of a centred line ($r with style 0x80000000) stores the
-// width of the line in `remaining` (the width goes to remaining's slot and is reloaded into edi as
-// the count), so after it the count of letters left is a width in pixels and the loop is ended by
-// the line count. The $n centring has its own width and a float local for the position (the
-// original stores it and pushes the dword; a direct argument reuses rint's argument slot). The
-// line count scan is one `for (;;)` with the three reads in tests (a do-while per letter put the
-// count in edi and its zero before TextLength); pos and answerLine are initialized before
-// TextLength (one zero in ebp), fieldPos only by the centring code (its slot is never
-// zeroed), centre is 0x100 bytes (frame 0x114). Cases in the original's block order; the loop
-// tests the line count before the remaining letters (`while (remaining != 0)` with a break).
-// The sign bit of style is tested with `& 0x80000000` (test/jns).
-// Lays the text out into lines. A '$r' ends a line; the lines are recorded in
-// `lines` (one record per line: the letters with their codes, the kind from the
-// code that ended it - $d a wait, $k the end, $s a choice with the lines of both
-// answers, $e/$p a name -, and the offset to the next line). With the style bit
-// 0x80000000 each line starts with a "$x000" whose three digits are the
-// position that centres the line (320 - width / 2); with 0x40000000 the
-// vertical position is counted from the bottom (240 - 13 per line).
+// Splits the text into lines at each "$r" and notes for each how it ends (kind) and which line follows
+// (next). With style 0x80000000 a line begins with "$xNNN", the column that centres it on the screen; with
+// 0x40000000 the lines are counted up from the bottom, 13 units each.
 void CTextBox::LayOutLines() {
 	char * p = this->text;
 	int pos = 0;                 // position in the line being built
@@ -298,6 +272,8 @@ void CTextBox::LayOutLines() {
 			}
 			if (this->style & 0x80000000) {
 				centre[centred] = 0;
+				// a defect: the width overwrites the count of letters left; the text ends early only if the next
+				// line has more letters than this one has pixels
 				remaining = rint(TextStringWidth(1.0f, centre));
 				wsprintf(centre, "%03d", rint(320.0f - remaining * 0.5f));
 				this->lines[this->layoutLine].text[fieldPos] = centre[0];
@@ -447,16 +423,9 @@ int CTextBox::CodeKind(char * text) {
 
 // Address: 0x000F8360
 // Status: matching
-// Each case ends with its own recursive call (or, for the globals, SetGlobal and the call) and
-// `break`: VC7 merges the identical tails into the later cases as the original does (case 0 into
-// 1/6, 2/0xC and 3 into 5); a shared `goto next` label merges them the other way. The digits are
-// read into int locals (`int c = line[readPos++]`), which gives movsx at the load and `add -0x30`
-// after the increment; `(tens - '0') * 10 + (ones - '0')` gives the two lea of kind 0x15.
-// Copies the code at the read position of the line to the buffer of letters
-// (the letters of the code, as many as its kind has) and, for the codes that
-// set a global (kinds 0x12 to 0x15), sets it from the digits that follow. A code
-// that is not a letter is followed by a call for the next, so a run of codes
-// shows in one frame. Sets the flag 0x80000000 when the read position is past the line.
+// Copies the code at readPos, a letter or a "$" code, to the letters shown and goes on to the next code after
+// anything that is not a letter. "$f", "$m", "$h" and "$o" set a global instead. Sets flag 0x80000000 at the
+// end of the line.
 void CTextBox::CopyNextCode() {
 	char * line = this->lines[this->line].text;
 	char * code = line + this->readPos;

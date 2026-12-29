@@ -1837,7 +1837,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			delta.x = points[3].x - points[0].x;
 			delta.y = points[3].y - points[0].y;
 			delta.z = points[3].z - points[0].z;
-			// the radius is read from the next move record, which for an invincible player lies past the last one
+			// the radius is read from the next move record; for an invincible player that is unused_0x1D8
 			if (g_collisionManager.FindRails(&this->stageQuery.results, &points[0], &points[3], this->stats->move[this->invincible + 1].trickJumpThresh, &hits, &delta, 0, 0x3F, -1)) {
 				rail = TRUE;
 			}
@@ -2355,7 +2355,7 @@ BOOL CPlayer::LandOnGrindSurface() {
 // Moves by the speed along the lip of the halfpipe, as MoveOnPath does along a path. The lip belongs to the stage
 // (lipOnStage) or to the object lipObjectId; the place on it is lipSegment and lipT. Past its ends FindSideLip
 // looks for another one, and lipQueryOn says whether there is a lip to go on. The new point goes to out and
-// lipPoint. Returns the heading, left unset when the place was already past an end.
+// lipPoint. Returns the heading.
 int CPlayer::MoveAlongLip(D3DVECTOR * out) {
 	float length;
 	float pos;

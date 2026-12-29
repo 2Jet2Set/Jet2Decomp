@@ -191,17 +191,10 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 
 // Address: 0x00125100
 // Status: matching
-// The page: loads the five selected tags (state 0x16), opens with the camera (0x14, 0x15),
-// lets the player pick a tag of a size (3, the tags of the save data) or a custom one (the
-// pages of slotGood), loads it (0xC-0xE) and edits it (4), then saves the five tags to their
-// files (6) and loads the Mark press textures again before deleting itself (0x17-0x1A).
-// Spelling notes: the default tag is read twice before the FileQueue call (`tag` and the
-// argument; VC7 shares the load and copies it into edi after the pushes), and the custom tag
-// is looked up through tagSize just stored (keeps the store before the argument load).
-// Several cases end with an explicit `this->ShowListEntries(); return;` instead of `break`: those
-// keep their own copy of the tail, which the original's other exits jump into (0x10, 0x11, 0xD,
-// 0xE, the page check of 3 and the pad check of 4). The page buttons test menu->column, not
-// the local, so that VC7 does not thread the -1 path past the 7 test.
+// Runs the page: loads the five selected tags (0x16), moves the camera in (0x14, 0x15), lets the player pick
+// a size (2) and a tag of it (3) or a tag of their own (0xA, 0xB), loads and shows it (0xC to 0x10) and asks
+// whether to keep it (4). On leaving it saves the choice, writes the files of the player's own tags (6) and
+// loads the Mark press textures again (0x17 to 0x1A).
 void CGraffitiPicker::Exec0Default() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	menu->backIconX = -24.0f;

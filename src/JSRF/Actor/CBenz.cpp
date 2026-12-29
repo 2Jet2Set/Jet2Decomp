@@ -431,7 +431,7 @@ void CBenz::SettleOnFloor() {
 						if (effects != NULL) {
 							effects->DeleteEffect(this->cornerEffects[i]);
 						}
-						// 0 still counts as an effect in the tests above
+						// a defect: 0 passes the tests above but is no effect, so a corner never gets a second one
 						this->cornerEffects[i] = 0;
 					}
 					this->owner->StopSoundHandle(&this->sounds[i]);

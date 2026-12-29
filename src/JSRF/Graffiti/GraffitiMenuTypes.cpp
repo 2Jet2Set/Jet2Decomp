@@ -98,24 +98,10 @@ void SaveThread() {
 
 // Address: 0x00129180
 // Status: matching
-// The timer of state 4 is stepped in its test (`if ((menu->cameraFrame += 1.0f) > 299.0f)`). In state 3 the return to
-// the board (boardState and the tag's selection) is written in both arms of the cancel test; written once behind them,
-// the dispatch's 5 took edi where the original keeps the 2 of the mode switch. In the fade of state 8, steps 2 and 1
-// break to one call of ShowKeyboard behind the switch and step 0 has a call of its own: the not-done path of step 2
-// then reaches the first copy of that tail, as in the original. The keyboard marks are cleared by a byte loop (memset
-// loads the count before the address), the fade tail of phase 0 and 6 stays in case 0 when case 0 ends with break,
-// zoom is unsigned (fild with the 2^32 fix-up, jbe/jae), and the scroll sum is written doubled-first so the
-// half-size product is evaluated first. The returns to the list in step 0 of the intro and in case 2 of the board
-// are written out: with ShowList there too, 0 is not kept in ebx. Its callees InputSaveBox, HasRoomFor, CheckHardDiskSpace and InputTagSize lie
-// past 0x0012B52F, in the objects after (the forward calls force the edge), so their register use is not known to
-// this unit.
-// The frame of the page. It pulses the cursor colour (cursorPulse between 0x32 and 0xFF), clears the models
-// shown, marks the tag size and wall, counts the parts of the tag (partCount) and runs its state
-// (state): 0 starts, 1 is the intro (menu->phase: 4 the 300-frame title, 5 its fade, 0 waits
-// for InputTagSize, 6 is the out-of-space box that can launch the dashboard), 2 and 3 are the pages
-// (menu->mode 2, 3 or 4; mode 4 runs the board of saved tags by menu->boardState), 4 waits for
-// InputLeaveBox and 5 for the fade. State 3 then runs the screen menu->screen.
-// The picker pointer shares its stack slot with the CreateThread thread id.
+// Pulses the colour of the cursor, picks the models to draw, counts the parts of the tag and runs the page.
+// State 1 is the intro (menu->phase: 1 fade, 4 the camera, 5 the page appears, 0 the size of the tag, 6 no
+// space on the hard disk, 2 leaving), 2 the list of entries, 3 the entry that was picked (menu->screen; the
+// board of saved tags in menu->mode 4), 4 asks whether to leave and 5 fades to the list.
 void CGraffitiCreator::Exec0Default() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	CGraffitiPicker * picker = (CGraffitiPicker *)g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
@@ -1136,20 +1122,8 @@ inline float brushCentreY(CGraffitiMenu * menu) {
 
 // Address: 0x0012A640
 // Status: matching
-// The colour calls take their model from a local loaded before the test (`model`): VC7 then loads
-// models[i] into ecx ahead of the branch, the colour arguments are pushed in each arm and both arms share
-// one call (cases 1..0xF and 0x40.. share it across the cases too, and their slot 5 calls stay apart from
-// the motion-frame call). Written through menu->models[i] in each arm, the load sinks into the arms and the
-// slot 5 calls merge with the motion-frame call instead. For the lit models the local alone is not
-// enough: with a single `i != 0x13` test VC7 forwards the local into the call block; the second test
-// `|| i == 0x14` (always false when the first fails, so jump threading removes it) gives the call block a
-// second predecessor and keeps the load before the branch, as in the original. The z argument of case 0x54
-// is a local so that the doubling of f is scheduled after the push of y. The motion frame (+0x8c) matches
-// with g_cursorMotionFrame as a file-local static.
-// Draws the scene of the menu: the pulse of the highlighted model and the frame of the wall motion
-// advance; the camera looks at the selected box; the 12 wall models are drawn, then the 128 models by
-// kind (the page models with their own transform, the lit models 0x13 to 0x15, the model 0x30, the
-// rest with a motion frame when they have one).
+// Draws the menu: the 12 wall models, seen from the middle of the brush when the camera follows it, then
+// those of the 128 models that are shown, each kind with its own place, colour and light.
 void CGraffitiCreator::DrawScene() {
 	UINT keys[2] = { 1, 0 };
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
@@ -1277,6 +1251,7 @@ void CGraffitiCreator::DrawScene() {
 				g_lightStack.ApplyPartLights(FALSE);
 				menu->models[i]->flags &= ~1;
 				CModel * model = menu->models[i];
+				// the second test never decides, but without it VC7 loads the model only inside the branch
 				if (i != 0x13 || i == 0x14) {
 					model->SetPartColour((((menu->colourR | 0xFFFFFF00) << 8 | menu->colourG) << 8) | menu->colourB);
 				}

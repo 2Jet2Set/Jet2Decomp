@@ -960,16 +960,10 @@ void CVersusModeSelect::StepPulse() {
 
 // Address: 0x001395F0
 // Status: matching
-// Hands the choices to the versus game through the globals: 0x1B6 the entry of gameGlobals for the
-// game, 0x1B5 the kind, 0x1B9 the number of players (kind 1: 2 or 3, else the count 0x58), 0x1B7
-// the row of g_vsModeGames that holds these choices (from 1), 0x1B8 the count, 0x1BA the set of
-// teamSets (by the kind and the team setting). The player slots of the four pads go to 0x1BC-0x1BF (-1 for a
-// pad that did not join, else 1, 2, ... in order; kind 1 gives the first free pads 0), the chapter flags
-// of the pads that did join are written (the first of the pad's 9, and the one padFlagOffsets gives for
-// the set) and the pads that start in the game go to 0x1C0-0x1C3.
-// A team setting outside the four known ones hands the empty starts over from the switch itself and returns:
-// the compiler joins that copy of the calls with the one behind the if, but it counts as written, which is what
-// keeps all four starts in registers through the loops.
+// Hands the choices to the versus game: the globals 0x1B5 to 0x1BA are the kind, the game, the row of
+// g_vsModeGames (from 1), the count, the number of players and the team set; 0x1BC to 0x1BF the player number
+// of each pad (-1 for a pad that did not join; kind 1 gives the first of those 0), 0x1C0 to 0x1C3 the pads
+// that start in the game. The chapter flags of the pads that joined are set too.
 void CVersusModeSelect::SetGameGlobals() {
 	// Address: 0x0022DAF8
 	// Symbol: ?gameGlobals@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA

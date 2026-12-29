@@ -218,17 +218,8 @@ int CTextRenderer::DrawMissingSouls(char * str) {
 
 // Address: 0x0003CF20
 // Status: matching
-// Lays out a string: Latin characters from the second sheet, Shift-JIS pairs from the
-// first, and the '$' codes (see the head of the file). Each character moves the
-// position by its width less a small overlap. '$x' fills three digits and puts the
-// terminator in digits[4], so digits[3] is uninitialized (the original's defect; the
-// 8-byte frame and the store at +4 show it).
-// The original pushes the 16-bit Shift-JIS code without a movzx, so AddJapaneseGlyph (and
-// FindGlyphInRange, which it passes the code to) take a WORD; '$x' calls 0x0017C743, the
-// CRT atoi (a jmp to atol).
-// Spelling: `c &= 0xFF` and `second & 0xFF` give the movsx/and and movzx cx, cl pairs;
-// the width is a local so the call comes before the position address; `code & 0xFF`
-// for '$$' gives the original's `and eax, 0xff`; case order is the block order.
+// Lays out a string: Latin letters from the second sheet, Shift-JIS pairs from the first, and the "$" codes
+// listed at the head of this file. Each letter moves the position by its width less a small overlap.
 void CTextRenderer::LayOut(char * str) {
 	while (*str != 0) {
 		WORD c = *str++;
@@ -257,7 +248,7 @@ void CTextRenderer::LayOut(char * str) {
 				digits[0] = *str++;
 				digits[1] = *str++;
 				digits[2] = *str++;
-				digits[4] = 0;
+				digits[4] = 0;   // digits[3] is never set; it only matters if it happens to be a digit
 				this->positions[this->strIndex][0] = (float)atoi(digits);
 				break;
 			}

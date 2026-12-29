@@ -534,6 +534,7 @@ void CPatcar::SettleCorners() {
 						if (effects != NULL) {
 							effects->DeleteEffect(this->cornerEffects[i]);
 						}
+						// a defect: 0 passes the tests above but is no effect, so a corner never gets a second one
 						this->cornerEffects[i] = 0;
 					}
 					this->owner->StopSoundHandle(&this->cornerSounds[i]);

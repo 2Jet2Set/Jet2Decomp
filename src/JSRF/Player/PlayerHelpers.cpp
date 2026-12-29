@@ -1133,7 +1133,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 			}
 			TransformVertex((float *)&pts[2], g_lpActMan->m_pCurrentDraw->lastCameraTarget);
-			TransformVertex((float *)&pts[3], (float *)&pts[3]);   // the original never sets this point
+			TransformVertex((float *)&pts[3], (float *)&pts[3]);   // never set, and not read again
 			float dist = vDist(&pts[2], (D3DVECTOR *)g_lpActMan->m_pCurrentDraw->cameraTarget);
 			if (dist < GS(GST_GIZA_CAMTRT_ND)) {
 				dist = GS(GST_GIZA_CAMTRT_NR);
