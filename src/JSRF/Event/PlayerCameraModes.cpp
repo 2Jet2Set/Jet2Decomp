@@ -12,15 +12,12 @@ The camera has a mode (CameraMode). Three tables give for each mode what runs wh
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 inline void CopyVector(D3DVECTOR * dst, D3DVECTOR * src) {
 	*dst = *src;
 }
 
 // From 0 to 1, fast at first
 #define EASE_OUT(t) (1.0f - (1.0f - (t)) * (1.0f - (t)))
-
 
 extern ScreenVertex g_boostBlendVertices[4];
 extern __declspec(align(32)) ScreenVertex g_fadeOverlayQuad[2];
@@ -34,8 +31,6 @@ extern int   g_texIndex;
 extern int   g_texIndexPerStage[4];
 
 extern CQuadBatch * g_quadBatch;
-
-
 
 // Address: 0x000A4D80
 // Status: matching
@@ -112,7 +107,6 @@ void PlayerCamera::Exec1Default() {
 	this->viewYaw = xyToAngle(this->finalTarget.x - this->finalEye.x, this->finalTarget.z - this->finalEye.z);
 	this->eyeDistance = vDist(&this->finalTarget, &this->finalEye);
 }
-
 
 extern PlayerCameraModeFunc cameraModeFunctions[15];
 
@@ -331,7 +325,6 @@ inline void PlayerCamera::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
-
 // The eye 38 behind the player and 18 up, the target 14 above the player.
 // Address: 0x000A32B0
 // Status: matching
@@ -477,7 +470,6 @@ void PlayerCamera::GrindCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 	this->fov = TurnAngle(this->fov, fov, 0xB6);
 	this->roll = TurnAngle(this->roll, 0, 0xB6);
 }
-
 
 // Address: 0x000A3890
 // Status: matching
@@ -1018,7 +1010,6 @@ inline void PlayerCamera::DrawListFreezeCam(unsigned) {
 // Address: 0x000A5050
 // Status: matching
 // PlayerCamera::`scalar deleting destructor', generated with the vtable.
-
 
 // Address: 0x002153A0
 D3DVECTOR g_wallrideEyeOffset = { 0.0f, 20.0f, 25.0f };

@@ -104,7 +104,7 @@ CTrtSoundXbox::~CTrtSoundXbox() {
 // listener settings of the bank, then the 3D distances of each sound that is positioned. The listener ends ahead of that
 // loop: its slot is the 3D buffer's there.
 void CTrtSoundXbox::CreateBankSounds(int bank) {
-	DWORD global = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
+	DWORD players = g_lpActMan->GetGlobal(eGLOBAL_VERSUSPLAYERS);
 	WavInfo * wav = this->wavInfoArrs[bank];
 	UINT total = wav->count * wav->copies;
 	BOOL streamed = FALSE;
@@ -122,7 +122,7 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 			desc->size = sizeof(SoundCreationEntry);
 			desc->flags = 0x18503;
 			SoundBankRecord * record = &wav->entries[j];
-			if ((record->flags & 0x10000) == 0 && global <= 1) {
+			if ((record->flags & 0x10000) == 0 && players <= 1) {
 				desc->bufferFlags = 0x40110;
 				streamed = TRUE;
 			} else {
@@ -152,7 +152,7 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 				desc->size = sizeof(SoundCreationEntry);
 				desc->flags = 0x18007;
 				SoundBankRecord * record = &wav->entries[j];
-				if ((record->flags & 0x10000) == 0 && global <= 1) {
+				if ((record->flags & 0x10000) == 0 && players <= 1) {
 					desc->bufferFlags = 0x40110;
 				} else {
 					desc->bufferFlags = 0x40000;

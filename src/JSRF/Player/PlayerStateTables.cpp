@@ -5,8 +5,6 @@ animation of a combo or a trick, and EnterSkate.
 
 #include "PlayerStateTables.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 // The variant GetStateEntry gives, where the original inlines it
 static inline PlayerStateEntry * stateEntry(CPlayer * player, int id) {
 	if (player->facingBackwards != 0) {
@@ -812,7 +810,6 @@ UINT g_trickNameIds[98] = {
 	0x3d, 0x3e, 0x3f, 0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48,
 	0x49, 0x4a
 };
-
 
 // Address: 0x002150C8
 UINT g_comboStartAnimations[6] = {

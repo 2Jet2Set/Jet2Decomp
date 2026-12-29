@@ -694,7 +694,7 @@ BOOL FileManager::readMarkPressOrTex() {
 		this->WriteCombinedXlImage();
 		this->tagReadState = 10;
 	case 10:
-		g_lpActMan->SetGlobal((eGLOBAL)0x1C5, 0);
+		g_lpActMan->SetGlobal(eGLOBAL_MARKDEFAULTLOADED, 0);
 		if (g_combinedImage != NULL) {
 			delete[] g_combinedImage;
 			g_combinedImage = NULL;

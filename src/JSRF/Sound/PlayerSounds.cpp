@@ -5,8 +5,6 @@ The sounds of a player, and the wallride (MOVESTATE_WALLRIDE).
 #include "../Player/PlayerStateTables.hpp"
 #include "TrtSoundXbox.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 // Address: 0x000A1CF0
 // Status: matching
 void CPlayer::StopFallVoice() {

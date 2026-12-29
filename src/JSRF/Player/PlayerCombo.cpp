@@ -7,8 +7,6 @@ popups of the tricks.
 #include "PlayerStateTables.hpp" // PlayerStateEntry
 #include "../../MUSASHI/MMath.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 // Address: 0x0009B4D0
 // Status: matching
 void CPlayer::UpdateClearOverlay() {

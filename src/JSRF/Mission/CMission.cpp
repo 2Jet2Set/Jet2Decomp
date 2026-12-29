@@ -128,13 +128,13 @@ CMission::CMission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT cha
 	m_dwOnscreenTimerFrames = 0;
 	g_lpActMan->SetGlobal(eGLOBAL_NEXTMISSIONDIGITS34, 0xFFFFFFFF);
 	UINT i;
-	for (i = 109; i <= 140; i++) {
+	for (i = eGLOBAL_PLAYERSTART_BASE; i <= eGLOBAL_PLAYERSTART_MAX; i++) {
 		g_lpActMan->SetGlobal((eGLOBAL)i, 0);
 	}
-	for (i = 141; i <= 172; i++) {
+	for (i = eGLOBAL_ENDPOS; i <= eGLOBAL_ENDPOS_MAX; i++) {
 		g_lpActMan->SetGlobal((eGLOBAL)i, 0);
 	}
-	for (i = 205; i <= 236; i++) {
+	for (i = eGLOBAL_VICTORYDANCE_BASE; i <= eGLOBAL_VICTORYDANCE_MAX; i++) {
 		g_lpActMan->SetGlobal((eGLOBAL)i, 0);
 	}
 	for (UINT i = 0; i < 4; i++) {
@@ -795,7 +795,7 @@ void CMission::RankByFlags() {
 				member->path = path;
 				child->perPlayer[index] = *member;
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + index), (DWORD)member);
-				g_lpActMan->SetGlobal((eGLOBAL)(205 + index), 1);
+				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_VICTORYDANCE_BASE + index), 1);
 			}
 		}
 	}
@@ -998,7 +998,7 @@ void CMission::RankByTags() {
 				member->path = path;
 				child->perPlayer[index] = *member;
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + index), (DWORD)member);
-				g_lpActMan->SetGlobal((eGLOBAL)(205 + index), 1);
+				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_VICTORYDANCE_BASE + index), 1);
 			}
 		}
 	}
@@ -1896,7 +1896,7 @@ void CMission::SendPlayersAlongPath() {
 		member->path = path;
 		child->perPlayer[slot] = *member;
 		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + slot), (DWORD)member);
-		g_lpActMan->SetGlobal((eGLOBAL)(205 + slot), 1);
+		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_VICTORYDANCE_BASE + slot), 1);
 		PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 		if (camera != NULL) {
 			if (IsWinningTeam((UINT)player->team)) {
@@ -3596,7 +3596,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 						member->path = path;
 						child->perPlayer[i] = *member;
 						g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + i), (DWORD)member);
-						g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + 0x60 + i), 1);
+						g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_VICTORYDANCE_BASE + i), 1);
 						player->finishTime = m_dwOnscreenTimerFrames;
 						PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 						if (camera != NULL) {
@@ -3630,7 +3630,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 					member->path = path;
 					child->perPlayer[slot] = *member;
 					g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + slot), (DWORD)member);
-					g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + 0x60 + slot), 1);
+					g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_VICTORYDANCE_BASE + slot), 1);
 					player->finishTime = 0;
 					player->finished = 1;
 					if (g_lpActMan->GetAction(state->cameraActID) != NULL && player->rank == 1) {
@@ -5531,8 +5531,8 @@ void __cdecl ResetPlayerGlobals() {
 	for (UINT i = 0; i < 0x20; i++) {
 		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_SPAWNPOSINDEX_BASE + i), i);
 		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_CONTROLLER_BASE + i), (DWORD)-1);
-		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_CONTROLLER_BASE + 0x40 + i), (DWORD)-1);
-		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_CONTROLLER_BASE + 0x60 + i), 0);
+		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_CAMERAANIMATION_BASE + i), (DWORD)-1);
+		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_TEAM_BASE + i), 0);
 	}
 	for (UINT i = 0; i < 0x20; i++) {
 		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_STAMINA_BASE + i), (DWORD)-1);
@@ -6493,8 +6493,8 @@ int CCharacterSelect::AssignFreeSlot(int preview) {
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_ENDPOS), (DWORD)endPosition);
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CONTROLLER_BASE), 0xFFFFFFFF);
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CAMERAANIMATION_BASE), 0xFFFFFFFF);
-		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), 0);
-		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xCD), 1);
+		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_TEAM_BASE), 0);
+		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_VICTORYDANCE_BASE), 1);
 		return slot;
 	}
 	return 0;
@@ -7969,8 +7969,8 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_PLAYERSTART_BASE), (DWORD)preset);
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_ENDPOS), 0);
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CONTROLLER_BASE), 0xFFFFFFFF);
-				g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xCD), (UINT)cmd->args[5].i >> 16);
-				g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), cmd->args[3].i);
+				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_VICTORYDANCE_BASE), (UINT)cmd->args[5].i >> 16);
+				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_TEAM_BASE), cmd->args[3].i);
 			}
 			break;
 		case eMISSIONMODE_GAME:
@@ -7996,7 +7996,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 					g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CONTROLLER_BASE), 0xFFFFFFFF);
 				}
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CHARID_BASE), charId);
-				g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), cmd->args[3].i);
+				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_TEAM_BASE), cmd->args[3].i);
 			} else {
 				member->state = ePLAYERINPUT_PAD;
 				member->startSpeed = 0;
@@ -8033,10 +8033,10 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				}
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CHARID_BASE), charId);
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CAMERAANIMATION_BASE), cmd->args[2].i - 1);
-				g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), cmd->args[3].i);
-				g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x12D), (UINT)cmd->args[5].i & 0xFFFF);
+				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_TEAM_BASE), cmd->args[3].i);
+				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_BACKTAG_BASE), (UINT)cmd->args[5].i & 0xFFFF);
 			}
-			g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xCD), (UINT)cmd->args[5].i >> 16);
+			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_VICTORYDANCE_BASE), (UINT)cmd->args[5].i >> 16);
 			break;
 		}
 		}
@@ -8095,8 +8095,8 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 						g_lpActMan->SetGlobal((eGLOBAL)(freeSlot + eGLOBAL_PLAYERSTART_BASE), (DWORD)freeMember);
 						g_lpActMan->SetGlobal((eGLOBAL)(freeSlot + eGLOBAL_ENDPOS), (DWORD)freeEndPosition);
 						g_lpActMan->SetGlobal((eGLOBAL)(freeSlot + eGLOBAL_CONTROLLER_BASE), 0xFFFFFFFF);
-						g_lpActMan->SetGlobal((eGLOBAL)(freeSlot + 0xCD), 1);
-						g_lpActMan->SetGlobal((eGLOBAL)(freeSlot + 0x10D), 0);
+						g_lpActMan->SetGlobal((eGLOBAL)(freeSlot + eGLOBAL_VICTORYDANCE_BASE), 1);
+						g_lpActMan->SetGlobal((eGLOBAL)(freeSlot + eGLOBAL_TEAM_BASE), 0);
 						break;
 					}
 					break;
@@ -8163,9 +8163,9 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CONTROLLER_BASE), cmd->args[3].i + 4);
 		}
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CAMERAANIMATION_BASE), cmd->args[4].i - 1);
-		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), (UINT)cmd->args[5].i & 0xFFFF);
-		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x12D), 0);
-		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xCD), (UINT)cmd->args[5].i >> 16);
+		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_TEAM_BASE), (UINT)cmd->args[5].i & 0xFFFF);
+		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_BACKTAG_BASE), 0);
+		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_VICTORYDANCE_BASE), (UINT)cmd->args[5].i >> 16);
 		WriteListenerFlags(cmd);
 		break;
 	}
@@ -8205,9 +8205,9 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_PLAYERSTART_BASE), (DWORD)member);
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_ENDPOS), (DWORD)endPosition);
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CONTROLLER_BASE), 0xFFFFFFFF);
-		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), cmd->args[3].i);
-		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x12D), cmd->args[4].i);
-		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xCD), cmd->args[5].i);
+		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_TEAM_BASE), cmd->args[3].i);
+		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_BACKTAG_BASE), cmd->args[4].i);
+		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_VICTORYDANCE_BASE), cmd->args[5].i);
 		WriteListenerFlags(cmd);
 		break;
 	}
@@ -8250,9 +8250,9 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_ENDPOS), (DWORD)endPosition);
 			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CONTROLLER_BASE), 0xFFFFFFFF);
 			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CAMERAANIMATION_BASE), 0xFFFFFFFF);
-			g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), cmd->args[2].i);
-			g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x12D), cmd->args[3].i);
-			g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xCD), cmd->args[4].i);
+			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_TEAM_BASE), cmd->args[2].i);
+			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_BACKTAG_BASE), cmd->args[3].i);
+			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_VICTORYDANCE_BASE), cmd->args[4].i);
 		}
 		WriteListenerFlags(cmd);
 		break;

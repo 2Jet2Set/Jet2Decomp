@@ -8,8 +8,6 @@ queries for enemies, players, tags, talk characters and lock-on points, and the 
 #include "../Stage/CPointRegistry.hpp" // RegisteredPoint, PointQuery
 #include "../../MUSASHI/MMath.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 void  __fastcall vSub(D3DVECTOR * u, D3DVECTOR * v);
 

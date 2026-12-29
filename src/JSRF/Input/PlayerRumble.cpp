@@ -5,8 +5,6 @@ What a hit does to the pad, and the sounds of a tired and of a falling player.
 #include "../Player/PlayerStateTables.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 // Shakes the player's pad, if a pad drives the player.
 // Address: 0x000A1C20
 // Status: matching

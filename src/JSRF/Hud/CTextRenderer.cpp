@@ -289,8 +289,8 @@ void CTextRenderer::DrawTextNow(float x, float y, float depth, D3DCOLOR colour, 
 	this->scales[this->strIndex][0] = scaleX;
 	this->scales[this->strIndex][1] = scaleY;
 	this->LayOut(str);
-	this->DrawListDefault(7);
-	this->DrawListDefault(8);
+	this->DrawListDefault(eDRAWPHASE_DEPTH2);
+	this->DrawListDefault(eDRAWPHASE_SORTED2);
 	this->strIndex = 0;
 }
 

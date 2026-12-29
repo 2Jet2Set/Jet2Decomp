@@ -5,8 +5,6 @@ of the pipe.
 
 #include "PlayerGrind.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 // Address: 0x000992D0
 // Status: matching
 void CPlayer::StartHalfpipeSkate(int takeSpeed, int createEffect, int playLanding, float speed) {

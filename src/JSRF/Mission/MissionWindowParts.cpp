@@ -387,8 +387,8 @@ void CMissionWindow::ShowClearScreen(UINT clearType) {
 
 // Address: 0x00109690
 // Status: matching
-// Shows the menu CMissionEndMenu of the given kind (eENDMENU), after closing the old menu and the clear screen. Does nothing when that kind is already
-// shown.
+// Shows the menu of the kind (eENDMENU) and closes the old one and the clear screen; does nothing if it is shown
+// already.
 void CMissionWindow::ShowMenu(int kind) {
 	if (this->parts[PART_ENDMENU] != eACTID_NOTINDEXED) {
 		if (this->shownKind == kind) {

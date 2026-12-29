@@ -18,6 +18,8 @@ What PlayerHelpers.cpp needs; the methods are in CPlayer.hpp.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Actor/CSysTeleporterManager.hpp"
 
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+
 extern CSysPortalManager         g_PortalManager;
 extern CSysTeleporterManager     g_TeleporterManager;
 extern CSysPlaneRegionManager    g_PlaneRegionManager;

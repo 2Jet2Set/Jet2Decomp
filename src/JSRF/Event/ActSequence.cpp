@@ -578,7 +578,7 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 			break;
 
 		case 1:
-			if (g_lpActMan->GetGlobal((eGLOBAL)0x1ab) == 1) {
+			if (g_lpActMan->GetGlobal(eGLOBAL_GARAGETOTITLE) == 1) {
 				g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareTitle);
 				g_lpProgress->Show(FALSE, TRUE);
 				m_NextMethod = eSEQUENCE_PrepareTitle;

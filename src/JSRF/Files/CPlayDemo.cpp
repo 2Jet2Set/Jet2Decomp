@@ -168,7 +168,7 @@ void CPlayDemo::Exec0Default() {
 		return;
 	}
 	if (this->index < this->file->count) {
-		g_lpActMan->SetGlobal((eGLOBAL)1, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_KEYRECORDSSET, 1);
 		for (i = 0; i < 4; i++) {
 			g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_KEYRECORD_BASE + i), (DWORD)this->file->entries[this->index].players[i]);
 		}

@@ -8,8 +8,6 @@ the mission sets.
 #include "PadHost.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 inline void CopyVector(D3DVECTOR * dst, D3DVECTOR * src) {
 	*dst = *src;
 }

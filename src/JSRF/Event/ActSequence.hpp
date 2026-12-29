@@ -153,9 +153,6 @@ struct CActSequence : CActBase {
 	void ReturnFromStinger();
 };
 
-typedef void ActSequenceMethod();
-
-
 // What the title menu leads to
 enum eTITLEMENUSELECTION {
 	eTITLEMENUSELECTION_NEWGAME,

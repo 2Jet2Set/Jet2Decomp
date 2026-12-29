@@ -970,7 +970,7 @@ void CVersusModeSelect::SetGameGlobals() {
 	} else {
 		count = this->playerCount;
 	}
-	g_lpActMan->SetGlobal((eGLOBAL)0x1B9, count);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSCHARACTERS, count);
 	while (g_vsModeGames[row].game != this->game || g_vsModeGames[row].kind != this->kind ||
 		g_vsModeGames[row].stage != this->stage || g_vsModeGames[row].count != this->playerCount) {
 		row++;

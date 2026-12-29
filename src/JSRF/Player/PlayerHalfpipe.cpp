@@ -4,8 +4,6 @@ The halfpipe: speed and steering in it, the handplant on its lip and the air tri
 
 #include "PlayerGrind.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 // Address: 0x00098760
 // Status: matching
 void CPlayer::SteerDownhill(int turnRate) {

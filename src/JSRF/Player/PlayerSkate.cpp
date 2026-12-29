@@ -4,8 +4,6 @@ Skating on the ground: the movement state, the speed, the braking and the turnin
 
 #include "PlayerStateTables.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 // Address: 0x000A07C0
 // Status: matching
 void CPlayer::UpdateSkateState() {

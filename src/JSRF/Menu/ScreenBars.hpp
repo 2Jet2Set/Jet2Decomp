@@ -64,6 +64,8 @@ struct CScreenBars : CActBase {
 	void SetBarVertices();
 };
 
+#define BARS() ((CScreenBars *)g_lpActMan->GetAction(eACTID_SCREENBARS))
+
 int rint(float x);
 
 void __cdecl SetBarsTarget(int target);

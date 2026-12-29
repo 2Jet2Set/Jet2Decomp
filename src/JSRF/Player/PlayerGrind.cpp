@@ -4,8 +4,6 @@ Grinding: the movement state, the start, the speed on the rail and the tricks.
 
 #include "PlayerGrind.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 // Address: 0x00097CB0
 // Status: matching
 void CPlayer::UpdateGrindState() {

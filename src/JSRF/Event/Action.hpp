@@ -383,7 +383,7 @@ enum eROBOYEXIT {
 
 enum eGLOBAL {
 	eGLOBAL_NEXTSEQUENCEMETHOD             =   0,
-
+	eGLOBAL_KEYRECORDSSET                  =   1, // by the play demo; nothing reads it
 	eGLOBAL_CHAPTER                        =   2,
 	eGLOBAL_MISSIONDIGITS34                =   3,
 	eGLOBAL_NEXTMISSIONDIGITS34            =   4,
@@ -400,26 +400,25 @@ enum eGLOBAL {
 	eGLOBAL_CHARID_P3                      =  15,
 	eGLOBAL_CHARID_P4                      =  16,
 
+	// One for each of the 32 slots of CPlayerSlots
 	eGLOBAL_CHARID_BASE                    =  45,
-
 	eGLOBAL_SPAWNPOSINDEX_BASE             =  77,
-
 	eGLOBAL_SPAWNPOSINDEX_MAX              = 108,
 	eGLOBAL_PLAYERSTART_BASE               = 109,
-
+	eGLOBAL_PLAYERSTART_MAX                = 140,
 	eGLOBAL_ENDPOS                         = 141,
-
+	eGLOBAL_ENDPOS_MAX                     = 172,
 	eGLOBAL_CONTROLLER_BASE                = 173,
-
 	eGLOBAL_CONTROLLER_MAX                 = 204,
-
+	eGLOBAL_VICTORYDANCE_BASE              = 205,
+	eGLOBAL_VICTORYDANCE_MAX               = 236,
 	eGLOBAL_CAMERAANIMATION_BASE           = 237, // -1 for none
+	eGLOBAL_TEAM_BASE                      = 269,
+	eGLOBAL_BACKTAG_BASE                   = 301, // whether the player has a tag on the back
 
-	eGLOBAL_KEYRECORD_BASE                 = 333,
-
+	eGLOBAL_KEYRECORD_BASE                 = 333, // a PlayerStart for each player of a recording
 	eGLOBAL_KEYRECORD_MAX                  = 336,
-	eGLOBAL_STAMINA_BASE                   = 337,
-
+	eGLOBAL_STAMINA_BASE                   = 337, // by the character
 	eGLOBAL_STAMINA_MAX                    = 368,
 
 	eGLOBAL_SAVEDCANCOUNT                  = 370,
@@ -448,7 +447,7 @@ enum eGLOBAL {
 	eGLOBAL_GARAGEINDEX                    = 424,
 	eGLOBAL_ROBOYINGARAGE                  = 425,
 	eGLOBAL_ROBOYEXITTYPE                  = 426,
-
+	eGLOBAL_GARAGETOTITLE                  = 427, // 1: the garage 1 leads to the title; nothing sets it
 	eGLOBAL_SELECTEDCHARID                 = 428, // in the pause menu; in the character select the cursor's cell
 	eGLOBAL_CHARACTERLOADING               = 429,
 	eGLOBAL_CHANGECHARACTER                = 430,
@@ -462,7 +461,7 @@ enum eGLOBAL {
 	eGLOBAL_VERSUSGAME                     = 438,
 	eGLOBAL_VERSUSMISSION                  = 439, // from 1
 	eGLOBAL_VERSUSPLAYERS                  = 440,
-
+	eGLOBAL_VERSUSCHARACTERS               = 441, // the players and, in a practice, their partners; nothing reads it
 	eGLOBAL_VERSUSTEAMS                    = 442,
 	eGLOBAL_VERSUSLEFT                     = 443, // 1 unless a mission starts
 	eGLOBAL_VERSUSNUMBER_PAD1              = 444, // number of the player, -1 for none

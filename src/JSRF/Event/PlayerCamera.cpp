@@ -6,8 +6,6 @@ and the chase camera, and how each mode is entered. The rest of the class is in 
 #include "PlayerCameraModes.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 inline void CopyVector(D3DVECTOR * dst, D3DVECTOR * src) {
 	*dst = *src;
 }

@@ -7,8 +7,6 @@ CSpriteChild, a sprite drawn as a child of another action, and OpenBars, PlaySys
 #include "../Effect/LightStack.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 
-#define BARS() ((CScreenBars *)g_lpActMan->GetAction(eACTID_SCREENBARS))
-
 // Address: 0x000F7AF0
 // Status: matching
 // Makes the bars if there are none and has them slide in within frames.

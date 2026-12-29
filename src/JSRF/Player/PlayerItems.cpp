@@ -6,7 +6,6 @@ The player's victory, death and defeat, the use of an item, and the constructor 
 #include "PlayerItems.hpp"
 #include "../Event/PlayerCameraModes.hpp" // TurnAngle
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 void __stdcall UpdatePointSprite(int point);
 
 // Address: 0x0009C3C0

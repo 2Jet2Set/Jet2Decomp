@@ -28,7 +28,7 @@ EventEntity::EventEntity(EventEntityRecord * record) {
 	this->voiceHold = -1;
 	this->voiceLine = -1;
 	this->modelState = -1;
-	this->drawPhase = 8;
+	this->drawPhase = eDRAWPHASE_SORTED2;
 	this->effectFrame = g_fRng.get() * 15.0f;
 }
 
@@ -207,25 +207,25 @@ void CEventPlayer::PatchActors() {
 	for (UINT i = 2; i < data->entityCount; i++) {
 		EventEntity * entity = this->entities[i];
 		if (strstr(data->kindNames[entity->record->kind], "_sl_03_ori_.mdb") != NULL) {
-			entity->drawPhase = 0xD;
+			entity->drawPhase = eDRAWPHASE_SORTED3;
 		}
 	}
 	for (UINT i = 2; i < data->entityCount; i++) {
 		EventEntity * entity = this->entities[i];
 		if (strstr(data->kindNames[entity->record->kind], "e_searchlight_light.mdb") != NULL) {
-			entity->drawPhase = 0xD;
+			entity->drawPhase = eDRAWPHASE_SORTED3;
 		}
 	}
 	for (UINT i = 2; i < data->entityCount; i++) {
 		EventEntity * entity = this->entities[i];
 		if (strstr(data->kindNames[entity->record->kind], "e_tower_wind.mdb") != NULL) {
-			entity->drawPhase = 0xD;
+			entity->drawPhase = eDRAWPHASE_SORTED3;
 		}
 	}
 	for (UINT i = 2; i < data->entityCount; i++) {
 		EventEntity * entity = this->entities[i];
 		if (strstr(data->kindNames[entity->record->kind], "ntank_break_eye.mdb") != NULL) {
-			entity->drawPhase = 0xD;
+			entity->drawPhase = eDRAWPHASE_SORTED3;
 		}
 	}
 	for (UINT i = 2; i < data->entityCount; i++) {
@@ -1134,15 +1134,15 @@ void CEventPlayer::DrawTank(int entity, int phase, Motion * animation, float fra
 	UINT kind = this->entities[entity]->record->kind;
 	CModel * object = data->parts[kind][0];
 	switch ((UINT)phase) {
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		if (animation != 0) {
 			object->Draw(animation, frame);
 		} else {
 			object->Draw(0, 0);
 		}
 		break;
-	case 15:
-	case 16:
+	case eDRAWPHASE_SHADOWINCR1:
+	case eDRAWPHASE_SHADOWDECR1:
 		if (data->hasShadowModel[kind] != 0) {
 			CShadowModel * extra = data->shadowModels[kind];
 			if (extra != NULL) {
@@ -1292,7 +1292,7 @@ void CEventPlayer::DrawTaggedAkumu(int entity, int phase, Motion * animation, fl
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_LASTSTAGE, 0, 0);
 	UINT kind = actor->record->kind;
 	switch ((UINT)phase) {
-	case 8: {
+	case eDRAWPHASE_SORTED2: {
 		CLayeredModel * object = (CLayeredModel *)data->parts[kind][2];
 		for (int i = 0; i < 1; i++) {   // without the loop it compiles differently
 			object->layerAlpha[i] = 2.0f;
@@ -1321,8 +1321,8 @@ void CEventPlayer::DrawTaggedAkumu(int entity, int phase, Motion * animation, fl
 		}
 		break;
 	}
-	case 15:
-	case 16:
+	case eDRAWPHASE_SHADOWINCR1:
+	case eDRAWPHASE_SHADOWDECR1:
 		if (data->hasShadowModel[kind] != 0) {
 			CShadowModel * extra = data->shadowModels[kind];
 			if (extra != NULL) {
@@ -1345,7 +1345,7 @@ void CEventPlayer::DrawAkumu(int entity, int phase, Motion * animation, float fr
 	}
 	UINT kind = actor->record->kind;
 	switch ((UINT)phase) {
-	case 8: {
+	case eDRAWPHASE_SORTED2: {
 		CModel * object = data->parts[kind][0];
 		if (animation != 0) {
 			object->Draw(animation, frame);

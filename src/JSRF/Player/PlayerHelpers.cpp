@@ -25,8 +25,6 @@ expand them, and the object still holds each one for its callers elsewhere.
 #include "../Files/Files.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
 // A graphics setting, and GS_LERP, which takes v from the range (n, x) to the range (nv, xv), in place.
 #define GS(x) g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x)
 #define GS_LERP(v, n, x, nv, xv) { v -= GS(n); v /= GS(x) - GS(n); v = v * (GS(xv) - GS(nv)) + GS(nv); }
@@ -2798,7 +2796,7 @@ CPlayerStandIn::CPlayerStandIn(UINT charId, D3DVECTOR * position, int * angles, 
 			g_lpActMan->SetGlobal((eGLOBAL)(i + eGLOBAL_PLAYERSTART_BASE), (DWORD)this->record);
 			g_lpActMan->SetGlobal((eGLOBAL)(i + eGLOBAL_CONTROLLER_BASE), (DWORD)-1);
 			g_lpActMan->SetGlobal((eGLOBAL)(i + eGLOBAL_ENDPOS), 0);
-			g_lpActMan->SetGlobal((eGLOBAL)(i + 0xCD), 1);
+			g_lpActMan->SetGlobal((eGLOBAL)(i + eGLOBAL_VICTORYDANCE_BASE), 1);
 			return;
 		}
 	}

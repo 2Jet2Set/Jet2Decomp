@@ -9,7 +9,6 @@ an animation, and UpdatePose, which blends them every frame. Also the sorting of
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 void __stdcall UpdatePointSprite(int point);
 
 // Address: 0x0009CBE0

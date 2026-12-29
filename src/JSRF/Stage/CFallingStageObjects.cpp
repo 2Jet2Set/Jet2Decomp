@@ -48,9 +48,9 @@ void CPlayerSlots::Exec0Default() {
 			this->arr[i].unused_0x08 = 0;
 			this->arr[i].controller = ctrl;
 			this->arr[i].controllerIndex = i;
-			this->arr[i].team = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CONTROLLER_BASE + 0x60 + i));
-			this->arr[i].hasBackTag = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CONTROLLER_BASE + 0x80 + i));
-			this->arr[i].willPlayVictoryDance = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CONTROLLER_BASE + 0x20 + i));
+			this->arr[i].team = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_TEAM_BASE + i));
+			this->arr[i].hasBackTag = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_BACKTAG_BASE + i));
+			this->arr[i].willPlayVictoryDance = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VICTORYDANCE_BASE + i));
 			if (ctrl != -1) {
 				if (i < 4) {
 					this->arr[i].screenIndex = controllerCount;
