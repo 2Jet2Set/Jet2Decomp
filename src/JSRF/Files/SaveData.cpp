@@ -8,6 +8,7 @@ Save data and closely-related runtime data.
 #include "SaveData.hpp"
 #include "../Event/Action.hpp"
 #include "../Menu/RoboyMenuFull.hpp" // resetHighScores
+#include "../Sound/CTrtADXStreamManagerXbox.hpp" // eSONG
 #include "../../MUSASHI/MMath.hpp" // Random
 
 // The 0x50-byte key in front of the scrambled save data. The checksum counts
@@ -955,7 +956,7 @@ void CSaveData::Reset() {
 	memset(&m_SaveData, 0, sizeof m_SaveData);
 	m_SaveData.m_dwReturnChapterNo = 0;
 	m_SaveData.m_dwPlaytimeFrames = 0;
-	m_SaveData.m_dwUnlockedChars = 0x46;
+	m_SaveData.m_dwUnlockedChars = (1 << ePLAYERCHARID_CORN) | (1 << ePLAYERCHARID_GUM) | (1 << ePLAYERCHARID_YOYO);
 
 	// Clear flags
 	for (int i = 0; i < 16; i++) {
@@ -1009,7 +1010,7 @@ void CSaveData::Reset() {
 	fVolume = 1.0f;
 	m_SaveData.m_Settings.m_dwVolumeSfx = *(DWORD *)&fVolume;
 	m_SaveData.m_Settings.m_bRumbleEnabled = TRUE;
-	m_SaveData.m_dwGarageMusic = 0x1e;
+	m_SaveData.m_dwGarageMusic = eSONG_G_PARK;
 
 	// Clear noise tanks
 	for (int i = 0; i < 32; i++) {
@@ -1067,7 +1068,7 @@ void CSaveData::SaveDataResetTutorial() {
 	Reset();
 
 	// Persist Potts unlock state so he (dis)appears correctly in Garage
-	m_SaveData.m_dwUnlockedChars = SCRATCH_SAVE_DATA->m_dwUnlockedChars & 0x20000;
+	m_SaveData.m_dwUnlockedChars = SCRATCH_SAVE_DATA->m_dwUnlockedChars & (1 << ePLAYERCHARID_POTTS);
 
 	// Persist riddle tape flags
 	sdData * lpSaved = SCRATCH_SAVE_DATA;

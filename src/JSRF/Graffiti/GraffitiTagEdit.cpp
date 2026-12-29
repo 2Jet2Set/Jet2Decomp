@@ -43,8 +43,8 @@ void CGraffitiMenu::ResetLayer() {
 	this->keyboardPart = 0;
 	this->keyboardState = 0;
 	this->showKeyGlyph = 0;
-	this->firstKindFont = 0;
-	this->secondKindFont = 0;
+	this->letterFont = 0;
+	this->kanaFont = 0;
 	this->defaultTextureIndex = 0;
 	this->view.angleX = 0;
 	this->view.angleY = 0;
@@ -182,9 +182,9 @@ void CGraffitiMenu::StepPartFont() {
 		int font;
 		if (this->selectedPart < 0) {
 			if (this->selectedPart == PART_ALL_LETTERS) {
-				font = this->firstKindFont;
+				font = this->letterFont;
 			} else {
-				font = this->secondKindFont;
+				font = this->kanaFont;
 			}
 		} else {
 			font = this->parts[this->selectedPart].font;
@@ -219,18 +219,18 @@ void CGraffitiMenu::StepPartFont() {
 				}
 			}
 			if (this->selectedPart == PART_ALL_LETTERS) {
-				this->firstKindFont = font;
+				this->letterFont = font;
 			} else {
-				this->secondKindFont = font;
+				this->kanaFont = font;
 			}
 		} else {
 			this->parts[this->selectedPart].font = font;
 			id = this->parts[this->selectedPart].id;
 			if (id < eGLYPH_COUNT && id >= 0 && id < eGLYPH_PICTURES) {
 				if (id < eGLYPH_KANA) {
-					this->firstKindFont = font;
+					this->letterFont = font;
 				} else {
-					this->secondKindFont = font;
+					this->kanaFont = font;
 				}
 			}
 		}
@@ -615,10 +615,10 @@ int CGraffitiMenu::GlyphModel() {
 		return -1;
 	}
 	if (this->keyboardPage == eKEYBOARDPAGE_LETTERS) {
-		return this->keyGlyph + this->firstKindFont * 36;
+		return this->keyGlyph + this->letterFont * 36;
 	}
 	if (this->keyboardPage == eKEYBOARDPAGE_KANA) {
-		return this->keyGlyph + this->secondKindFont * 0x3A + 0xB4;
+		return this->keyGlyph + this->kanaFont * 0x3A + 0xB4;
 	}
 	return this->keyGlyph + 0xEE;
 }
@@ -863,11 +863,11 @@ int CGraffitiMenu::InputKeyboard() {
 		int font;
 		int count;
 		if (this->keyboardPage == eKEYBOARDPAGE_LETTERS) {
-			font = this->firstKindFont;
+			font = this->letterFont;
 			count = 6;
 		}
 		if (this->keyboardPage == eKEYBOARDPAGE_KANA) {
-			font = this->secondKindFont;
+			font = this->kanaFont;
 			count = 2;
 		}
 		if (this->keyboardPage != eKEYBOARDPAGE_PICTURES) {
@@ -884,9 +884,9 @@ int CGraffitiMenu::InputKeyboard() {
 				font = 0;
 			}
 			if (this->keyboardPage == eKEYBOARDPAGE_LETTERS) {
-				this->firstKindFont = font;
+				this->letterFont = font;
 			} else {
-				this->secondKindFont = font;
+				this->kanaFont = font;
 			}
 		}
 	}
@@ -1040,10 +1040,10 @@ int CGraffitiMenu::InputKeyboard() {
 		default:
 			this->SetGlyph(this->keyboardPart, code);
 			if (this->keyboardPage == eKEYBOARDPAGE_LETTERS) {
-				this->parts[this->keyboardPart].font = this->firstKindFont;
+				this->parts[this->keyboardPart].font = this->letterFont;
 			}
 			if (this->keyboardPage == eKEYBOARDPAGE_KANA) {
-				this->parts[this->keyboardPart].font = this->secondKindFont;
+				this->parts[this->keyboardPart].font = this->kanaFont;
 			}
 			break;
 		}

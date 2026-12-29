@@ -312,8 +312,8 @@ struct CGraffitiMenu : CActBase {
 	int                   keyGlyph;               // 0x1114, a glyph, or -1
 	BYTE                  showKeyGlyph;               // 0x1118, keyGlyph is drawn over the selection, once
 	BYTE                  unused_0x1119;               // 0x1119
-	WORD                  firstKindFont;                 // 0x111A, the font of the letters
-	WORD                  secondKindFont;                 // 0x111C, the font of the kana
+	WORD                  letterFont;                 // 0x111A
+	WORD                  kanaFont;                   // 0x111C
 	WORD                  defaultTextureIndex;               // 0x111E
 	UINT                  repeatYUp;                // 0x1120
 	UINT                  repeatYDown;              // 0x1124
