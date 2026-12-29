@@ -2563,12 +2563,12 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 4:
+		case CMD_LISTENTALKTRIGGER:
 			if (g_talkRegistry.IsTriggerEntered(cmd->args[0].i, cmd->args[1].i)) {
 				WriteListenerFlags(cmd);
 			}
 			break;
-		case 5:
+		case CMD_LISTENSOULHELD:
 			if (g_SaveData.GetSoulHeld(cmd->args[1].i)) {
 				WriteListenerFlags(cmd);
 			}
@@ -2610,7 +2610,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 11: {
+		case CMD_LISTENALLENEMIESBEATEN: {
 			CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 			if (manager != NULL) {
 				UINT group;
@@ -2634,7 +2634,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 12: {
+		case CMD_LISTENDEFEATCOUNT: {
 			CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 			if (manager != NULL) {
 				int first;
@@ -2686,7 +2686,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 15: {
+		case CMD_LISTENENEMYPAINTEDORGONE: {
 			CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 			if (manager != NULL && enemyGroupListsAllocated[cmd->args[1].i].items != NULL) {
 				UINT j = 0;
@@ -2702,7 +2702,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 16: {
+		case CMD_LISTENSTAMINAORLESS: {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(cmd->args[0].i + eACTID_PLAYERINPUT_MIN));
 			if (state == NULL) {
 				break;
@@ -2713,19 +2713,19 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 17:
+		case CMD_LISTENCHALLENGEDONE:
 			if (g_ChallengeRegionManager.IsRegionDone((ChallengeRegion *)challengeRegionListsAllocated[cmd->args[1].i], cmd->args[0].i)) {
 				WriteListenerFlags(cmd);
 				g_ChallengeRegionManager.ClearRegionDone((ChallengeRegion *)challengeRegionListsAllocated[cmd->args[1].i], cmd->args[0].i);
 			}
 			break;
-		case 18:
+		case CMD_LISTENCHALLENGEFAILED:
 			if (g_ChallengeRegionManager.IsRegionFailed((ChallengeRegion *)challengeRegionListsAllocated[cmd->args[1].i], cmd->args[0].i)) {
 				WriteListenerFlags(cmd);
 				g_ChallengeRegionManager.ClearRegionFailed((ChallengeRegion *)challengeRegionListsAllocated[cmd->args[1].i], cmd->args[0].i);
 			}
 			break;
-		case 19: {
+		case CMD_LISTENPLAYERLAP: {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(cmd->args[0].i + eACTID_PLAYERINPUT_MIN));
 			if (state == NULL) {
 				break;
@@ -2736,7 +2736,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 20:
+		case CMD_LISTENEVERYONELOST:
 			if (EveryoneLostOrDead()) {
 				WriteListenerFlags(cmd);
 			}
@@ -2756,7 +2756,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 				WriteListenerFlags(cmd);
 			}
 			break;
-		case 24:
+		case CMD_LISTENPLAYERINBOX:
 			if (boxRegionListsAllocated[cmd->args[1].i] != 0) {
 				for (UINT j = 0; j < ((BoxArea *)boxRegionListsAllocated[cmd->args[1].i])->hitCount; j++) {
 					AreaHit * entry = &((BoxArea *)boxRegionListsAllocated[cmd->args[1].i])->hits[j];
@@ -2766,7 +2766,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 				}
 			}
 			break;
-		case 25: {
+		case CMD_LISTENPLAYERNOTINBOX: {
 			BoxArea * box = (BoxArea *)boxRegionListsAllocated[cmd->args[1].i];
 			if (box != NULL) {
 				UINT j;
@@ -2781,7 +2781,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 26: {
+		case CMD_LISTENPLAYERBUSY: {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(cmd->args[0].i + eACTID_PLAYERINPUT_MIN));
 			if (state != NULL) {
 				if ((state->state != ePLAYERINPUT_PAD && state->state != ePLAYERINPUT_REPLAYOVER) || state->cutsceneActive != 0) {
@@ -2790,7 +2790,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 27: {
+		case CMD_LISTENPLAYERFREE: {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(cmd->args[0].i + eACTID_PLAYERINPUT_MIN));
 			if (state != NULL && (state->state == ePLAYERINPUT_PAD || state->state == ePLAYERINPUT_REPLAYOVER) && state->cutsceneActive == 0) {
 				WriteListenerFlags(cmd);
@@ -2812,7 +2812,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 				WriteListenerFlags(cmd);
 			}
 			break;
-		case CMD_LISTENENEMIESPAINTED: {
+		case CMD_LISTENENEMYPAINTED: {
 			CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 			if (manager != NULL && enemyGroupListsAllocated[cmd->args[1].i].items != NULL) {
 				UINT j = 0;
@@ -2828,7 +2828,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 31:
+		case CMD_LISTENNOISETANKCOUNT:
 			if (g_SaveData.CountNoiseTanksDone() >= (UINT)cmd->args[0].i) {
 				WriteListenerFlags(cmd);
 			}
@@ -2836,7 +2836,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 		case CMD_LISTENMISSIONFLAGS:
 			WriteListenerFlags(cmd);
 			break;
-		case 33:
+		case CMD_LISTENONSCREENTIMERLEFT:
 			if (m_dwOnscreenTimerFrames / 60 >= (UINT)cmd->args[0].i) {
 				WriteListenerFlags(cmd);
 			}
@@ -2979,7 +2979,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 36: {
+		case CMD_LISTENNCANSORMORE: {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(cmd->args[0].i + eACTID_PLAYERINPUT_MIN));
 			if (state == NULL) {
 				break;
@@ -2990,7 +2990,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 37: {
+		case CMD_LISTENTEAMBACKTAGSGONE: {
 			UINT j;
 			for (j = 0; j < 4; j++) {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(j + eACTID_PLAYERINPUT_MIN));
@@ -3007,7 +3007,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 38: {
+		case CMD_LISTENTEAMBACKTAGDAMAGE: {
 			float sumCC = 0.0f;
 			float sumC8 = 0.0f;
 			for (UINT j = 0; j < 4; j++) {
@@ -3026,10 +3026,10 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		}
-		case 39:
+		case CMD_SETTRIALBIT:
 			g_SaveData.SetTrialBit(stageId, cmd->args[0].i);
 			break;
-		case CMD_LISTENFLAGSCLEARED:
+		case CMD_LISTENTEAMWON:
 			switch (cmd->args[0].i) {
 			case 0:
 				if (AllFlagsTaken()) {
@@ -3056,7 +3056,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			}
 			break;
-		case 42:
+		case CMD_LISTENVERSUSOVER:
 			// who has won, by the game: 0 flags, 1 ball, 2 tags, 3 the last team left, 4 ball, which also
 			// ends when the first player dies
 			switch (cmd->args[0].i) {
@@ -3266,7 +3266,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			}
 			break;
-		case 43:
+		case CMD_RANKRACE:
 			RankRace();
 			break;
 		}
@@ -3276,19 +3276,35 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 // Address: 0x00057DE0
 // Status: matching
 // Makes the first blocking command whose conditions hold the current one and returns its opcode, -1 when there
-// is none. Opcodes 0xEF to 0xF1 do not block; 0xF9 is carried out here and never returned.
+// is none. CMD_EXITAFTEREVENT is carried out here and never returned.
 int CMission::startBlockingCall() {
 	Cmd * calls = (Cmd *)bin->blockingCmds.offset.p;
 	for (UINT i = 0; i < bin->blockingCmds.count; i++) {
 		if (g_SaveData.CheckFlagConditions((DWORD *)calls[i].header.conditions.offset.p, calls[i].header.conditions.count)) {
 			switch (calls[i].header.opcode) {
-			case 0xE2: case 0xE3: case 0xE4: case 0xE5: case 0xE6: case 0xE7: case 0xE8:
-			case 0xE9: case 0xEA: case 0xEB: case 0xEC: case 0xED: case 0xEE:
-			case 0xF2: case 0xF3: case 0xF4: case 0xF5: case 0xF7: case 0xF8:
+			case CMD_OPENWINDOWMENU:
+			case CMD_PLAYEVENT:
+			case CMD_GAMEOVERIFDEADORLOST:
+			case CMD_PLAYVICTORYDANCE:
+			case CMD_EXITMISSION:
+			case CMD_PLAYTALKEVENT:
+			case CMD_ASKYESNO1:
+			case CMD_ASKYESNO0:
+			case CMD_ASKYESNO2:
+			case CMD_ENDEFFECTS:
+			case CMD_SHOWRACERESULTS:
+			case CMD_SHOWCOPSPAWN:
+			case CMD_FADETOBLACK:
+			case CMD_SHOWFLAGRESULTS:
+			case CMD_SHOWBALLRESULTS:
+			case CMD_SHOWBACKTAGRESULTS:
+			case CMD_SHOWTAGRESULTS:
+			case CMD_ENDTESTRUN:
+			case CMD_SHOWROBOYMENU:
 				currentBlockingCmd = calls + i;
 				return calls[i].header.opcode;
 			// once the character select is closed; 2 leaves it without a choice
-			case 0xF6: {
+			case CMD_ENDCHARSELECT: {
 				DWORD answer = g_lpActMan->GetGlobal(eGLOBAL_CHARACTERSELECTRESULT);
 				if (answer != 0) {
 					if (answer == 2) {
@@ -3309,7 +3325,7 @@ int CMission::startBlockingCall() {
 				break;
 			}
 			// ends the mission once the event has been seen and a button is pressed
-			case 0xF9:
+			case CMD_EXITAFTEREVENT:
 				if (g_SaveData.GetEventSeen(calls[i].args[0].i) && (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 					CmdArg args[16];
 					args[0].i = 0;
@@ -3331,17 +3347,17 @@ int CMission::startBlockingCall() {
 // Sets the state that runs a blocking command.
 void CMission::setNextSwitchFuncFromCmdID(int opcode) {
 	switch (opcode) {
-	case 0xE2:
+	case CMD_OPENWINDOWMENU:
 		nextSwitcherFunction = STATE_OPEN_WINDOW_MENU;
 		break;
-	case 0xE3:
+	case CMD_PLAYEVENT:
 		SkipPlayerInputs();
 		nextSwitcherFunction = STATE_START_EVENT;
 		break;
-	case 0xE4:
+	case CMD_GAMEOVERIFDEADORLOST:
 		nextSwitcherFunction = STATE_START_GAME_OVER_MUSIC;
 		break;
-	case 0xE5: {
+	case CMD_PLAYVICTORYDANCE: {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(eACTID_PLAYERINPUT_MIN);
 		if (state != NULL) {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
@@ -3352,64 +3368,64 @@ void CMission::setNextSwitchFuncFromCmdID(int opcode) {
 		nextSwitcherFunction = (currentBlockingCmd->args[2].i != 10) ? STATE_START_VICTORY_MUSIC : STATE_SEND_TO_VICTORY_PLACE;
 		break;
 	}
-	case 0xE6:
+	case CMD_EXITMISSION:
 		g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p,
 			currentBlockingCmd->header.writes.count);
 		handleMssnExit(currentBlockingCmd->args[0].i);
 		break;
-	case 0xE7:
+	case CMD_PLAYTALKEVENT:
 		SkipPlayerInputs();
 		nextSwitcherFunction = STATE_START_TALK_EVENT;
 		break;
-	case 0xE8:
+	case CMD_ASKYESNO1:
 		nextSwitcherFunction = STATE_SHOW_TEXT_WINDOW1;
 		break;
-	case 0xE9:
+	case CMD_ASKYESNO0:
 		nextSwitcherFunction = STATE_SHOW_TEXT_WINDOW0;
 		break;
-	case 0xEA:
+	case CMD_ASKYESNO2:
 		nextSwitcherFunction = STATE_SHOW_TEXT_WINDOW2;
 		break;
-	case 0xEB:
+	case CMD_ENDEFFECTS:
 		nextSwitcherFunction = STATE_END_EFFECTS_STEP1;
 		break;
-	case 0xEC:
+	case CMD_SHOWRACERESULTS:
 		nextSwitcherFunction = STATE_START_RACE_RESULTS_DELAY;
 		break;
-	case 0xED:
+	case CMD_SHOWCOPSPAWN:
 		SkipPlayerInputs();
 		nextSwitcherFunction = STATE_MAKE_COP_SPAWN_VIEW;
 		break;
-	case 0xEE:
+	case CMD_FADETOBLACK:
 		nextSwitcherFunction = STATE_FADE_TO_BLACK;
 		break;
-	case 0xEF:
+	case CMD_SHOWMISSIONSTART:
 		SkipPlayerInputs();
 		nextSwitcherFunction = STATE_OPEN_MISSION_START_WINDOW;
 		break;
-	case 0xF2:
+	case CMD_SHOWFLAGRESULTS:
 		nextSwitcherFunction = STATE_RANK_BY_FLAGS;
 		break;
-	case 0xF3:
+	case CMD_SHOWBALLRESULTS:
 		nextSwitcherFunction = STATE_SEND_PLAYERS_ALONG_PATH;
 		break;
-	case 0xF4:
+	case CMD_SHOWBACKTAGRESULTS:
 		nextSwitcherFunction = STATE_START_BACK_TAG_RESULTS_MUSIC;
 		break;
-	case 0xF5:
+	case CMD_SHOWTAGRESULTS:
 		nextSwitcherFunction = STATE_RANK_BY_TAGS;
 		break;
-	case 0xF6:
+	case CMD_ENDCHARSELECT:
 		nextSwitcherFunction = STATE_END_CHARACTER_SELECT;
 		break;
-	case 0xF7:
+	case CMD_ENDTESTRUN:
 		nextSwitcherFunction = STATE_START_TEST_RUN_MUSIC;
 		break;
-	case 0xF8:
+	case CMD_SHOWROBOYMENU:
 		SkipPlayerInputs();
 		nextSwitcherFunction = STATE_SHOW_ROBOY_MENU;
 		break;
-	case 0x7E:
+	case CMD_WAITPLAYERFREE:
 		nextSwitcherFunction = STATE_WAIT_PLAYER_FREE;
 		break;
 	}
@@ -3422,32 +3438,32 @@ void CMission::setNextSwitchFuncFromCmdID(int opcode) {
 void CMission::handleMssnExit(UINT exitIndex) {
 	MissionExit * exit = &((MissionExit *)bin->missionExits.offset.p)[exitIndex];
 	switch (exit->opcode) {
-	case 251:
+	case CMD_INSTANTEXIT:
 		SkipPlayerInputs();
 		nextIdDigits34 = exit->args[0].i;
 		g_lpActMan->SetGlobal(eGLOBAL_SPAWNPOSINDEX_BASE, exit->args[1].i);
 		nextSwitcherFunction = STATE_START_INSTANT_EXIT;
 		return;
-	case 252:
+	case CMD_FADEEXIT:
 		nextIdDigits34 = exit->args[0].i;
 		g_lpActMan->SetGlobal(eGLOBAL_SPAWNPOSINDEX_BASE, exit->args[1].i);
 		nextSwitcherFunction = STATE_START_FADE_EXIT;
 		return;
-	case 253:
+	case CMD_CUTEXIT:
 		SkipPlayerInputs();
 		nextIdDigits34 = exit->args[0].i;
 		g_lpActMan->SetGlobal(eGLOBAL_SPAWNPOSINDEX_BASE, exit->args[1].i);
 		nextSwitcherFunction = STATE_START_CUT_EXIT;
 		return;
-	case 254:
+	case CMD_QUITEXIT:
 		SkipPlayerInputs();
 		nextSwitcherFunction = STATE_START_QUIT_EXIT;
 		return;
-	case 255:
+	case CMD_NEXTCHAPTEREXIT:
 		SkipPlayerInputs();
 		nextSwitcherFunction = STATE_EXIT_NEXT_CHAPTER;
 		return;
-	case 257:
+	case CMD_MENUMISSIONEXIT:
 		nextSwitcherFunction = STATE_START_MENU_MISSION_EXIT;
 	}
 }
@@ -8272,7 +8288,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	}
-	case 90: {
+	case CMD_SPAWNCHOSENCHARACTER: {
 		UINT slot = cmd->args[0].i;
 		DWORD charId = g_lpActMan->GetGlobal((eGLOBAL)(slot + eGLOBAL_CHARID_P1));
 		if (charId != 0xFFFFFFFF) {
@@ -8391,7 +8407,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	}
-	case 77: {
+	case CMD_REMOVEPLAYER: {
 		// deletes the player; the flags are written twice
 		CActBase * stateAct = g_lpActMan->GetAction((eACTID)(cmd->args[0].i + eACTID_PLAYERINPUT_MIN));
 		if (stateAct != NULL) {
@@ -8487,7 +8503,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			&((PlaneRegionSource *)bin->planeRegions.offset.p)[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
-	case 93:
+	case CMD_REMOVEPLANEREGION:
 		if (planeRegionsAllocated[cmd->args[0].i] != 0) {
 			g_PlaneRegionManager.freePlaneRegion((void *)planeRegionsAllocated[cmd->args[0].i]);
 			planeRegionsAllocated[cmd->args[0].i] = 0;
@@ -8506,7 +8522,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	}
-	case 95: {
+	case CMD_REMOVEPICKUPS: {
 		if ((int)pickupListsAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)pickupListsAllocated[cmd->args[0].i]);
 			if (act != NULL) {
@@ -8518,7 +8534,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	}
-	case 96: {
+	case CMD_SPAWNSTATIONARYCARS: {
 		CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 		if (manager != NULL) {
 			if (stationaryCarsListsAllocated[cmd->args[0].i].items != NULL) {
@@ -8541,7 +8557,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	}
-	case 97: {
+	case CMD_REMOVESTATIONARYCARS: {
 		CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 		if (manager != NULL) {
 			if (stationaryCarsListsAllocated[cmd->args[0].i].items != NULL) {
@@ -8584,7 +8600,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	}
-	case 99: {
+	case CMD_REMOVEOBJECTS: {
 		CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 		if (manager != NULL) {
 			if (objectListsAllocated[cmd->args[0].i].items != NULL) {
@@ -8642,7 +8658,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	}
-	case 103:
+	case CMD_REMOVEPEDESTRIANS:
 		if (pedestrianListsAllocated[cmd->args[0].i] != 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)pedestrianListsAllocated[cmd->args[0].i]);
 			if (act != NULL) {
@@ -8661,14 +8677,14 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			&((CameraRegionSource *)bin->cameraRegions.offset.p)[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
-	case 105:
+	case CMD_REMOVECAMERAREGION:
 		if (cameraRegionsAllocated[cmd->args[0].i] != 0) {
 			g_CameraRegionManager.freeCameraRegion((void *)cameraRegionsAllocated[cmd->args[0].i]);
 			cameraRegionsAllocated[cmd->args[0].i] = 0;
 		}
 		WriteListenerFlags(cmd);
 		break;
-	case 106:
+	case CMD_CREATECHALLENGEREGION:
 		if (challengeRegionListsAllocated[cmd->args[0].i] != 0) {
 			g_ChallengeRegionManager.freeChallengeRegion((ChallengeRegion *)challengeRegionListsAllocated[cmd->args[0].i]);
 		}
@@ -8676,7 +8692,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			&((ChallengeSteps *)bin->challengeRegionLists.offset.p)[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
-	case 107:
+	case CMD_REMOVECHALLENGEREGION:
 		if (challengeRegionListsAllocated[cmd->args[0].i] != 0) {
 			g_ChallengeRegionManager.freeChallengeRegion((ChallengeRegion *)challengeRegionListsAllocated[cmd->args[0].i]);
 			challengeRegionListsAllocated[cmd->args[0].i] = 0;
@@ -8691,14 +8707,14 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			&((DeathWarpSource *)bin->deathWarps.offset.p)[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
-	case 109:
+	case CMD_REMOVEDEATHWARP:
 		if (deathWarpsAllocated[cmd->args[0].i] != 0) {
 			g_DeathWarpManager.freeDeathWarp((void *)deathWarpsAllocated[cmd->args[0].i]);
 			deathWarpsAllocated[cmd->args[0].i] = 0;
 		}
 		WriteListenerFlags(cmd);
 		break;
-	case 110:
+	case CMD_SPAWNSOUL:
 		if ((int)graffitiSoulsAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)graffitiSoulsAllocated[cmd->args[0].i]);
 			if (act != NULL) {
@@ -8709,7 +8725,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		graffitiSoulsAllocated[cmd->args[0].i] = SpawnSoul(this, &((GraffitiSoul *)bin->graffitiSouls.offset.p)[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
-	case 111:
+	case CMD_REMOVESOUL:
 		if ((int)graffitiSoulsAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)graffitiSoulsAllocated[cmd->args[0].i]);
 			if (act != NULL) {
@@ -8720,7 +8736,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		}
 		WriteListenerFlags(cmd);
 		break;
-	case 112:
+	case CMD_CREATEBOXREGION:
 		if (boxRegionListsAllocated[cmd->args[0].i] != 0) {
 			g_BoxRegionManager.freeBoxRegion((unsigned *)boxRegionListsAllocated[cmd->args[0].i]);
 		}
@@ -8728,7 +8744,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			&((AreaSource *)bin->boxRegionLists.offset.p)[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
-	case 113:
+	case CMD_REMOVEBOXREGION:
 		if (boxRegionListsAllocated[cmd->args[0].i] != 0) {
 			g_BoxRegionManager.freeBoxRegion((unsigned *)boxRegionListsAllocated[cmd->args[0].i]);
 			boxRegionListsAllocated[cmd->args[0].i] = 0;
@@ -8743,14 +8759,14 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			&((ExitNameRegionSource *)bin->exitNameRegions.offset.p)[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
-	case 115:
+	case CMD_REMOVEEXITNAMEREGION:
 		if (exitNameRegionsAllocated[cmd->args[0].i] != 0) {
 			g_ExitNameRegionManager.freeExitNameRegion((void *)exitNameRegionsAllocated[cmd->args[0].i]);
 			exitNameRegionsAllocated[cmd->args[0].i] = 0;
 		}
 		WriteListenerFlags(cmd);
 		break;
-	case 116:
+	case CMD_CREATERACEPATH:
 		if (racePathListsAllocated[cmd->args[0].i] != 0) {
 			g_RacePathManager.freeRacePath((RacePath *)racePathListsAllocated[cmd->args[0].i]);
 		}
@@ -8758,14 +8774,14 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			&((RacePathSource *)bin->racePathLists.offset.p)[cmd->args[0].i], cmd->args[1].i);
 		WriteListenerFlags(cmd);
 		break;
-	case 117:
+	case CMD_REMOVERACEPATH:
 		if (racePathListsAllocated[cmd->args[0].i] != 0) {
 			g_RacePathManager.freeRacePath((RacePath *)racePathListsAllocated[cmd->args[0].i]);
 			racePathListsAllocated[cmd->args[0].i] = 0;
 		}
 		WriteListenerFlags(cmd);
 		break;
-	case 118:
+	case CMD_SPAWNMYSTERYTAPE:
 		if ((int)mysteryTapesAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)mysteryTapesAllocated[cmd->args[0].i]);
 			if (act != NULL) {
@@ -8776,7 +8792,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		mysteryTapesAllocated[cmd->args[0].i] = SpawnMysteryTape(this, &((MysteryTapePlacement *)bin->mysteryTapes.offset.p)[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
-	case 119:
+	case CMD_REMOVEMYSTERYTAPE:
 		if ((int)mysteryTapesAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)mysteryTapesAllocated[cmd->args[0].i]);
 			if (act != NULL) {
@@ -8791,16 +8807,16 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		SpawnFlags(this, &((OffCnt *)bin->flagLists.offset.p)[calls[index].args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
-	case 121:
+	case CMD_REMOVEFLAGS:
 		DeleteFlagList();
 		WriteListenerFlags(cmd);
 		break;
-	case 122:
+	case CMD_PLACEBALL:
 		g_CarriedBall.Activate();
 		g_CarriedBall.SetPosition(&((BinDeathBall *)bin->deathBalls.offset.p)[calls[index].args[0].i].position);
 		WriteListenerFlags(cmd);
 		break;
-	case 124:
+	case CMD_CREATETELEPORTER:
 		if (teleportersAllocated[cmd->args[0].i] != 0) {
 			g_TeleporterManager.freeTeleporter((Teleporter *)teleportersAllocated[cmd->args[0].i]);
 		}
@@ -8808,7 +8824,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			&((TeleporterSource *)bin->teleporters.offset.p)[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
-	case 125:
+	case CMD_REMOVETELEPORTER:
 		if (teleportersAllocated[cmd->args[0].i] != 0) {
 			g_TeleporterManager.freeTeleporter((Teleporter *)teleportersAllocated[cmd->args[0].i]);
 			teleportersAllocated[cmd->args[0].i] = 0;
@@ -8823,7 +8839,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		SetTagListMode(tagListActIDs[cmd->args[0].i], 1);
 		WriteListenerFlags(cmd);
 		break;
-	case 133:
+	case CMD_SPAWNTAGSOFF:
 		if (tagListActIDs[cmd->args[0].i] <= 0 || g_lpActMan->GetAction(tagListActIDs[cmd->args[0].i]) == NULL) {
 			tagListActIDs[cmd->args[0].i] = spawnTags(this, missionId, stageId,
 				&((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i]);
@@ -8831,7 +8847,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		SetTagListMode(tagListActIDs[cmd->args[0].i], 0);
 		WriteListenerFlags(cmd);
 		break;
-	case 134:
+	case CMD_SPAWNTAGSKEEPBACK:
 		if (tagListActIDs[cmd->args[0].i] <= 0 || g_lpActMan->GetAction(tagListActIDs[cmd->args[0].i]) == NULL) {
 			tagListActIDs[cmd->args[0].i] = spawnTags(this, missionId, stageId,
 				&((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i]);
@@ -8839,7 +8855,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		SetTagListMode(tagListActIDs[cmd->args[0].i], 2);
 		WriteListenerFlags(cmd);
 		break;
-	case 135:
+	case CMD_REMOVETAGS:
 		if (tagListActIDs[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction(tagListActIDs[cmd->args[0].i]);
 			if (act != NULL) {
@@ -8850,25 +8866,25 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		}
 		WriteListenerFlags(cmd);
 		break;
-	case 136: {
+	case CMD_UNPAINTTAGS: {
 		for (UINT i = 0; i < ((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].count; i++) {
 			g_SaveData.SetTagCovered(stageId, ((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].tags[i].tagIndex, cmd->args[1].i, 7);
 		}
 		WriteListenerFlags(cmd);
 		break;
 	}
-	case 137: {
+	case CMD_PAINTTAGS: {
 		for (UINT i = 0; i < ((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].count; i++) {
 			g_SaveData.SetTagCovered(stageId, ((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].tags[i].tagIndex, cmd->args[1].i, cmd->args[2].i);
 		}
 		WriteListenerFlags(cmd);
 		break;
 	}
-	case 138:
+	case CMD_CLEARHELDSOULS:
 		g_SaveData.ClearHeldSouls();
 		WriteListenerFlags(cmd);
 		break;
-	case 139:
+	case CMD_RESTOREHELDSOULS:
 		g_SaveData.RestoreHeldSouls();
 		WriteListenerFlags(cmd);
 		break;
@@ -8880,7 +8896,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			SpawnGraffitiSoulView(this, &((GraffitiSoul *)bin->graffitiSouls.offset.p)[cmd->args[0].i]);
 		}
 		return;
-	case 160: {
+	case CMD_SETENEMYGRAPH: {
 		CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 		if (manager != NULL) {
 			manager->SetGraph(&((BoxGraph *)bin->enemyGraphs.offset.p)[calls[index].args[0].i]);
@@ -8888,7 +8904,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	}
-	case 161: {
+	case CMD_CLEARENEMYGRAPH: {
 		CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 		if (manager != NULL) {
 			manager->SetGraph(NULL);
@@ -8926,7 +8942,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	}
-	case 163: {
+	case CMD_WAKEENEMYGROUP: {
 		CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 		if (manager != NULL) {
 			if (enemyGroupListsAllocated[cmd->args[0].i].items != NULL) {
@@ -8938,7 +8954,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	}
-	case 170: {
+	case CMD_SENDAWAYENEMYGROUP: {
 		CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 		if (manager != NULL) {
 			if (enemyGroupListsAllocated[cmd->args[0].i].items != NULL) {
@@ -8965,7 +8981,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		}
 		WriteListenerFlags(cmd);
 		break;
-	case 165:
+	case CMD_DESPAWNALLENEMYGROUPS:
 		for (UINT group = 0; group < bin->enemyGroupLists.count; group++) {
 			if (enemyGroupListsAllocated[group].items != NULL) {
 				for (UINT i = 0; i < enemyGroupListsAllocated[group].count; i++) {
@@ -8982,15 +8998,15 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		}
 		WriteListenerFlags(cmd);
 		break;
-	case 166:
+	case CMD_ADDCAR:
 		AddCarToSet(cmd->args[0].i, 0, cmd->args[3].i, cmd->args[2].f, cmd->args[1].f);
 		WriteListenerFlags(cmd);
 		break;
-	case 167:
+	case CMD_REMOVECARSET:
 		RemoveCarSet((eACTID)cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
-	case 190:
+	case CMD_SHOWTEXT1:
 		if ((UINT)cmd->args[11].i > 1) {
 			return;
 		}
@@ -9042,7 +9058,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		showTextDelay = cmd->args[11].i;
 		WriteListenerFlags(cmd);
 		break;
-	case 193:
+	case CMD_SHOWSINGLETEXT1:
 		ShowTextMessage(1, cmd->args[7].i, cmd->args[8].i, calls[index].args[g_Language.Get()].s, 0);
 		showText1Active = 1;
 		showText1Ended = 0;
@@ -9051,7 +9067,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		showText1Delay = 0;
 		WriteListenerFlags(cmd);
 		break;
-	case 194:
+	case CMD_SHOWSINGLETRANSMISSION:
 		ShowTextMessage(0, cmd->args[7].i, cmd->args[8].i, calls[index].args[g_Language.Get()].s, 0);
 		transmissionActive = 1;
 		transmissionEnded = 0;
@@ -9060,7 +9076,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		transmissionDelay = 0;
 		WriteListenerFlags(cmd);
 		break;
-	case 195:
+	case CMD_SHOWSINGLETEXT:
 		ShowTextMessage(2, 0, cmd->args[7].i, calls[index].args[g_Language.Get()].s, 0);
 		showTextActive = 1;
 		showTextEnded = 0;
@@ -9081,48 +9097,48 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		setMusic(g_SaveData.GetGarageMusic(), 0);
 		WriteListenerFlags(cmd);
 		break;
-	case 200:
+	case CMD_SETBGMENABLED:
 		g_SaveData.SetBgmEnabled(cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
-	case CMD_SHOWOVERLAY1:
+	case CMD_SHOWCOUNTDOWN:
 		ShowPlayerCountdown(cmd->args);
 		WriteListenerFlags(cmd);
 		break;
-	case CMD_SHOWOVERLAY2:
+	case CMD_SHOWOVERLAY:
 		ScriptShowOverlay(cmd->args);
 		WriteListenerFlags(cmd);
 		break;
-	case 204:
+	case CMD_SHOWOVERLAY0:
 		ShowOverlay0(cmd);
 		WriteListenerFlags(cmd);
 		break;
-	case 205:
+	case CMD_HIDEOVERLAY0:
 		HideOverlay0(cmd);
 		WriteListenerFlags(cmd);
 		break;
-	case 206:
+	case CMD_SHOWSCREENELEMENT:
 		ShowScreenElement(cmd);
 		WriteListenerFlags(cmd);
 		break;
-	case 207:
+	case CMD_HIDESCREENELEMENT:
 		HideScreenElement(cmd);
 		WriteListenerFlags(cmd);
 		break;
-	case 208:
+	case CMD_SETPAUSEOPTIONS:
 		setPauseOptions(cmd);
 		WriteListenerFlags(cmd);
 		break;
-	case 209:
+	case CMD_PREVIEWCHARACTERS:
 		new CharPreviewTexture(this, eACTID_CHARPREVIEWTEXTURE, eACTFLAG_CAMERA);
 		new CharPreviewView(this, eACTID_CHARPREVIEWVIEW, eACTFLAG_CAMERA);
 		WriteListenerFlags(cmd);
 		break;
-	case 210:
+	case CMD_SETEVENTSEEN:
 		g_SaveData.SetEventSeen(cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
-	case 211:
+	case CMD_PLAYPROFKCOMMENT:
 		if (IsProfKSettingOn(0, 0x200) != 0) {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(eACTID_PLAYERINPUT_MIN);
 			if (state != NULL) {
@@ -9152,7 +9168,8 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 // Address: 0x0005B3F0
 // Status: matching
 // Runs the immediate commands one after the other, up to one that blocks: that one becomes the current one and
-// its opcode is returned. Returns -1 at the end of the list. CMD_SETPAUSEOPTS blocks only if it opens a window.
+// its opcode is returned. Returns -1 at the end of the list. CMD_SHOWMISSIONSTART blocks only if it opens its
+// window.
 int CMission::RunUntilBlockingCmd() {
 	Cmd * calls = (Cmd *)bin->immediateCmds.offset.p;
 	while (nextImmediateCmdIndex < bin->immediateCmds.count) {
@@ -9161,10 +9178,17 @@ int CMission::RunUntilBlockingCmd() {
 			UINT index = nextImmediateCmdIndex;
 			int opcode = calls[index].header.opcode;
 			switch (opcode) {
-			case 0x7E: case 0x7F: case 0xE2: case 0xE3: case 0xE8: case 0xE9: case 0xEA: case 0xED:
+			case CMD_WAITPLAYERFREE:
+			case CMD_WAITFRAME:
+			case CMD_OPENWINDOWMENU:
+			case CMD_PLAYEVENT:
+			case CMD_ASKYESNO1:
+			case CMD_ASKYESNO0:
+			case CMD_ASKYESNO2:
+			case CMD_SHOWCOPSPAWN:
 				currentBlockingCmd = calls + nextImmediateCmdIndex++;
 				return opcode;
-			case 0xEF:
+			case CMD_SHOWMISSIONSTART:
 				setPauseOptions(&calls[index]);
 				if (calls[nextImmediateCmdIndex].args[7].i != 0) {
 					currentBlockingCmd = calls + nextImmediateCmdIndex++;
@@ -9187,7 +9211,7 @@ int CMission::RunUntilBlockingCmd() {
 void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 	if (hasPendingLoaderCmd != 0) {
 		switch (calls[pendingNonblockingCmdIndex].header.opcode) {
-		case 0x2C:
+		case CMD_LOADCURRENTPLAYER:
 			if (FileCheck(eFILETYPE_CURRENT_PLAYER, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_CURRENT_PLAYER, 0);
@@ -9195,7 +9219,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x2D:
+		case CMD_LOADCHARACTER:
 			if (FileCheck(eFILETYPE_PLAYER, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_PLAYER, calls[pendingNonblockingCmdIndex].args[0].i);
@@ -9203,7 +9227,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x2E:
+		case CMD_LOADENEMY:
 			if (FileCheck(eFILETYPE_ENEMY, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_ENEMY, calls[pendingNonblockingCmdIndex].args[0].i);
@@ -9211,7 +9235,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x2F:
+		case CMD_LOADSTAGEOBJ:
 			if (FileCheck(eFILETYPE_STAGEOBJ, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_STAGEOBJ, calls[pendingNonblockingCmdIndex].args[0].i);
@@ -9219,7 +9243,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x30:
+		case CMD_LOADCAROBJ:
 			if (FileCheck(eFILETYPE_CAROBJ, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_CAROBJ, calls[pendingNonblockingCmdIndex].args[0].i);
@@ -9227,7 +9251,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x31:
+		case CMD_LOADTALKEVENT:
 			if (FileCheck(eFILETYPE_TALKEVENT, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_TALKEVENT, calls[pendingNonblockingCmdIndex].args[0].i);
@@ -9235,7 +9259,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x32:
+		case CMD_LOADEVENT:
 			if (FileCheck(eFILETYPE_EVENT, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_EVENT, calls[pendingNonblockingCmdIndex].args[0].i);
@@ -9243,7 +9267,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x33:
+		case CMD_LOADSPRNORM:
 			if (FileCheck(eFILETYPE_SPRNORM, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_SPRNORM, calls[pendingNonblockingCmdIndex].args[0].i);
@@ -9251,7 +9275,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x34:
+		case CMD_LOADMISC:
 			if (FileCheck(eFILETYPE_MISC, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_MISC, calls[pendingNonblockingCmdIndex].args[0].i);
@@ -9259,7 +9283,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x35:
+		case CMD_LOADPEOPLE:
 			if (FileCheck(eFILETYPE_PEOPLE, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_PEOPLE, calls[pendingNonblockingCmdIndex].args[0].i);
@@ -9267,7 +9291,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x36:
+		case CMD_LOADCHARICON:
 			if (FileCheck(eFILETYPE_CHARICON, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_CHARICON, calls[pendingNonblockingCmdIndex].args[0].i);
@@ -9275,7 +9299,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x37:
+		case CMD_LOADEFFECT:
 			if (FileCheck(eFILETYPE_EFFECT, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_EFFECT, calls[pendingNonblockingCmdIndex].args[0].i);
@@ -9283,7 +9307,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x38:
+		case CMD_LOADMAP:
 			if (FileCheck(eFILETYPE_MAP, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_MAP, calls[pendingNonblockingCmdIndex].args[0].i);
@@ -9291,7 +9315,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 				pendingNonblockingCmdIndex = 0;
 			}
 			break;
-		case 0x39:
+		case CMD_LOADCURRENTCHARICON:
 			if (FileCheck(eFILETYPE_CURRENT_CHARICON, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_CURRENT_CHARICON, 0);
@@ -9317,7 +9341,7 @@ void CMission::RunImmediateCmds() {
 		setNextSwitchFuncFromCmdID(opcode);
 		return;
 	}
-	if (index > 0 && ((Cmd *)bin->immediateCmds.offset.p)[index - 1].header.opcode == 0xE3) {
+	if (index > 0 && ((Cmd *)bin->immediateCmds.offset.p)[index - 1].header.opcode == CMD_PLAYEVENT) {
 		SkipPlayerInputs();
 	}
 	nextSwitcherFunction = STATE_RUN_CMDS;
