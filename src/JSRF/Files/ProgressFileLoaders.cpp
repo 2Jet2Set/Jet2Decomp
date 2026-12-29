@@ -109,14 +109,14 @@ void FileManager::BuildProgressModels(FileSection * file) {
 	FileSectionEntry * next = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
 		FileSectionEntry * entry = next;
-		next = (FileSectionEntry *)((BYTE *)file + entry->next);
+		next = NEXT_ENTRY(file, entry);
 		switch (i) {
 		case 0:
 		case 1:
 		case 2:
 			if (entry->size > 0) {
-				ModelNode * data = (ModelNode *)&((FileSection *)((BYTE *)file + entry->offset))->first;
-				RelocateModel((FileSection *)((BYTE *)file + entry->offset), data);
+				ModelNode * data = (ModelNode *)&(SECTION_DATA(FileSection, file, entry))->first;
+				RelocateModel(SECTION_DATA(FileSection, file, entry), data);
 				this->progress.models[i] = new CModel;
 				this->progress.models[i]->flags &= ~0x40;
 				this->progress.models[i]->flags |= 0x40;
@@ -131,7 +131,7 @@ void FileManager::BuildProgressModels(FileSection * file) {
 			UINT size = entry->size;
 			if (size > 0) {
 				this->progress.motion = (Motion *)operator new(size);
-				memcpy(this->progress.motion, (BYTE *)file + entry->offset, size);
+				memcpy(this->progress.motion, SECTION_DATA(void, file, entry), size);
 				RelocateMotion(this->progress.motion);
 			} else {
 				this->progress.motion = NULL;

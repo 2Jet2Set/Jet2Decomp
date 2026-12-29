@@ -8,6 +8,7 @@ FileManager's enemy free function and the event file readers.
 #include "../Event/ActSequence.hpp"
 #include "../Player/PlayerItems.hpp"   // PlayerPart
 #include "../Core/CTextureSlots.hpp"
+#include "../Core/KeyframeAnimation.hpp" // CameraAnimFile
 
 void freeCurrentFile();
 void RelocateSection(FileSection * file);
@@ -301,11 +302,11 @@ void * FileManager::getEvent(UINT id, UINT y, UINT z) {
 // Builds the scene of an event from its .dat file: the header, the tracks of each entity (paths, motions,
 // scenes, follows, ...), the tracks of the scene itself and the names of the files it uses, without the part
 // up to "jet2\". Every track is a count followed by that many entries. lang is not used.
-static void parseEventDatScene(UINT * fileBuf, EventData * eventInfo, eLANGUAGE lang) {
+static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, eLANGUAGE lang) {
 	UINT i;
 	char name[260];
 	UINT length;
-	UINT * filePos = (UINT *)((BYTE *)fileBuf + 0x30);
+	UINT * filePos = (UINT *)(part + 3);
 	eventInfo->frameCount = *filePos++;
 	eventInfo->regionsFollowEye = *filePos++;
 	eventInfo->unused_0x10 = *filePos++;
@@ -775,7 +776,7 @@ static void parseEventDatDialogue(EventData * info, UINT * file, eLANGUAGE lang)
 // Status: matching
 // Only model kind 1 consumes a record from this section. Each model reserves 30
 // CModel slots; the first slot is populated here and animated copies come later.
-static void parseEventDatModels(EventData * info, void * file) {
+static void parseEventDatModels(EventData * info, FileSectionEntry * part) {
 	if (info->kindCount != 0) {
 		info->partCount = (int *)operator new(info->kindCount * 4);
 		memset(info->partCount, 0, info->kindCount * 4);
@@ -785,13 +786,13 @@ static void parseEventDatModels(EventData * info, void * file) {
 			info->parts[i] = (CModel **)operator new(30 * sizeof(CModel *));
 			memset(info->parts[i], 0, 30 * sizeof(CModel *));
 		}
-		file = (BYTE *)file + 0x10;
-		FileSectionEntry * entry = &((FileSection *)file)->first;
+		part++;
+		FileSectionEntry * entry = &((FileSection *)part)->first;
 		for (int i = 0; i < (int)info->kindCount; i++) {
 			info->isLoaded[i] = 1;
 			if (info->partSource[i] == 1) {
 				FileSectionEntry * cur = entry;
-			entry += 2;
+				entry += 2;
 				RelocateModel((FileSection *)(entry - 1), (ModelNode *)entry);
 				info->partCount[i]++;
 				if (info->isLayered[i] == 0) {
@@ -815,7 +816,7 @@ static void parseEventDatModels(EventData * info, void * file) {
 				if (model->wholeMesh != 0) model->drawMode = g_eventDrawModesWithSecondMesh[info->drawMode[i]];
 				else model->drawMode = g_eventDrawModesWithoutSecondMesh[info->drawMode[i]];
 				model->shaderIndex = 1;
-				entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+				entry = NEXT_ENTRY(part, cur);
 			}
 		}
 	}
@@ -824,22 +825,22 @@ static void parseEventDatModels(EventData * info, void * file) {
 // Address: 0x0002A500
 // Status: matching
 
-static void parseEventDatShadows(EventData * info, void * file) {
+static void parseEventDatShadows(EventData * info, FileSectionEntry * part) {
 	if (info->kindCount != 0) {
 		info->shadowModels = (CShadowModel **)operator new(info->kindCount * 4);
 		memset(info->shadowModels, 0, info->kindCount * 4);
-		file = (BYTE *)file + 0x10;
-		FileSectionEntry * entry = &((FileSection *)file)->first;
+		part++;
+		FileSectionEntry * entry = &((FileSection *)part)->first;
 		for (int i = 0; i < (int)info->kindCount; i++) {
 			if (info->hasShadowModel[i] != 0 && info->partSource[i] == 1) {
 				FileSectionEntry * cur = entry;
-			entry += 2;
+				entry += 2;
 				RelocateModel((FileSection *)(entry - 1), (ModelNode *)entry);
 				info->shadowModels[i] = new CShadowModel;
 				info->shadowModels[i]->flags &= ~2;
 				info->shadowModels[i]->flags |= 2;
 				info->shadowModels[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
-				entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+				entry = NEXT_ENTRY(part, cur);
 			}
 		}
 	}
@@ -852,10 +853,9 @@ static void parseEventDatShadows(EventData * info, void * file) {
 // The switch has no default: for another kind models is left uninitialized (an
 // original defect, C4701); VC7 homes it in the dead slot of file, which is what
 // the original loads on that path. The cases are in the original's block order.
-static void parseEventDatLookModels(EventData * info, void * file, int kind) {
-	file = (BYTE *)file + 0x10;
-	FileSection * section = (FileSection *)file;
-	info->lookModelCounts[kind] = section->count;
+static void parseEventDatLookModels(EventData * info, FileSectionEntry * part, int kind) {
+	part++;
+	info->lookModelCounts[kind] = ((FileSection *)part)->count;
 	if (info->lookModelCounts[kind] > 0) {
 		CModel ** models;
 		switch (kind) {
@@ -863,7 +863,7 @@ static void parseEventDatLookModels(EventData * info, void * file, int kind) {
 		case 1: models = info->lookModels[1] = (CModel **)operator new(info->lookModelCounts[kind] * 4); memset(info->clothModels, 0, info->clothCount * 4); break;
 		case 0: models = info->lookModels[0] = (CModel **)operator new(info->lookModelCounts[kind] * 4); memset(info->clothModels, 0, info->clothCount * 4); break;
 		}
-		FileSectionEntry * entry = &((FileSection *)file)->first;
+		FileSectionEntry * entry = &((FileSection *)part)->first;
 		for (UINT i = 0; i < info->lookModelCounts[kind]; i++) {
 			FileSectionEntry * cur = entry;
 			entry += 2;
@@ -876,7 +876,7 @@ static void parseEventDatLookModels(EventData * info, void * file, int kind) {
 			models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 			models[i]->stage1Key = TextureKeyForKind(0);
 			models[i]->drawMode = models[i]->wholeMesh != 0 ? 5 : 2;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(part, cur);
 		}
 	}
 }
@@ -884,15 +884,15 @@ static void parseEventDatLookModels(EventData * info, void * file, int kind) {
 // Address: 0x0002A7D0
 // Status: matching
 // The second memset targets +0xA8 again in the original, leaving +0xAC uncleared.
-static void parseEventDatClothModels(EventData * info, void * file) {
-	file = (BYTE *)file + 0x10;
-	info->clothCount = ((FileSection *)file)->count;
+static void parseEventDatClothModels(EventData * info, FileSectionEntry * part) {
+	part++;
+	info->clothCount = ((FileSection *)part)->count;
 	if (info->clothCount > 0) {
 		info->clothModels = (CModel **)operator new(info->clothCount * 4);
 		memset(info->clothModels, 0, info->clothCount * 4);
 		info->clothGrids = (CClothGrid **)operator new(info->clothCount * 4);
 		memset(info->clothModels, 0, info->clothCount * 4);
-		FileSectionEntry * entry = &((FileSection *)file)->first;
+		FileSectionEntry * entry = &((FileSection *)part)->first;
 		for (UINT i = 0; i < info->clothCount; i++) {
 			FileSectionEntry * cur = entry;
 			entry += 2;
@@ -906,62 +906,61 @@ static void parseEventDatClothModels(EventData * info, void * file) {
 			model->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 			model->stage1Key = TextureKeyForKind(0);
 			model->drawMode = model->wholeMesh != 0 ? 5 : 2;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(part, cur);
 		}
 	}
 }
 
 // Address: 0x0002A940
 // Status: matching
-static void parseEventDatTextures(EventData * info, void * file) {
-	file = (BYTE *)file + 0x10;
-	FileSectionEntry * entry = &((FileSection *)file)->first;
-	info->textureCount = ((FileSection *)file)->count;
+static void parseEventDatTextures(EventData * info, FileSectionEntry * part) {
+	part++;
+	FileSectionEntry * entry = &((FileSection *)part)->first;
+	info->textureCount = ((FileSection *)part)->count;
 	if (info->textureCount > 0) {
 		info->textures = (DWORD *)operator new(info->textureCount * 4);
 		for (UINT i = 0; i < info->textureCount; i++) {
-			info->textures[i] = g_textureSlots.ParseTexture((BYTE *)(entry + 1));
-			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+			info->textures[i] = g_textureSlots.ParseTexture(entry + 1);
+			entry = NEXT_ENTRY(part, entry);
 		}
 	}
 }
 
 // Address: 0x0002A9B0
 // Status: matching
-static void BindPartModelTextures(EventData * info, void * file) {
-	file = (BYTE *)file + 0x10;
-	FileSectionEntry * entry = &((FileSection *)file)->first;
+static void BindPartModelTextures(EventData * info, FileSectionEntry * part) {
+	part++;
+	FileSectionEntry * entry = &((FileSection *)part)->first;
 	for (UINT i = 0; i < info->kindCount; i++) {
 		if (info->partSource[i] == 1) {
-			info->partTextures[i] = (UINT *)((BYTE *)(entry + 1));
+			info->partTextures[i] = (UINT *)(entry + 1);
 			info->parts[i][0]->partTextures = info->partTextures[i];
-			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+			entry = NEXT_ENTRY(part, entry);
 		}
 	}
 }
 
 // Address: 0x0002AA10
 // Status: matching
-static void BindClothModelTextures(void * file, EventData * info) {
-	file = (BYTE *)file + 0x10;
-	FileSection * section = (FileSection *)file;
-	FileSectionEntry * entry = &section->first;
-	for (UINT i = 0; i < section->count; i++) {
-		info->clothModels[i]->partTextures = (UINT *)((BYTE *)(entry + 1));
-		entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+static void BindClothModelTextures(FileSectionEntry * part, EventData * info) {
+	part++;
+	FileSectionEntry * entry = &((FileSection *)part)->first;
+	for (UINT i = 0; i < ((FileSection *)part)->count; i++) {
+		info->clothModels[i]->partTextures = (UINT *)(entry + 1);
+		entry = NEXT_ENTRY(part, entry);
 	}
 }
 
 // Address: 0x0002AA40
 // Status: matching
-static void BindEventMotions(EventData * info, void * file) {
-	file = (BYTE *)file + 0x10;
-	FileSectionEntry * entry = &((FileSection *)file)->first;
+static void BindEventMotions(EventData * info, FileSectionEntry * part) {
+	part++;
+	FileSectionEntry * entry = &((FileSection *)part)->first;
 	for (UINT i = 0; i < info->motionFileCount + info->extraMotionCount; i++) {
 		if (info->motionFromEnemy[i] == 0) {
 			info->motions[i] = (Motion *)(entry + 1);
 			RelocateMotion(info->motions[i]);
-			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+			entry = NEXT_ENTRY(part, entry);
 		}
 	}
 }
@@ -1012,43 +1011,43 @@ UINT findInEventMappingArray(UINT targetId) {
 
 // Address: 0x0002ABF0
 // Status: matching
-static void parseEventDatEffects(EventData * info, void * file) {
-	file = (BYTE *)file + 0x10;
-	info->effectFileCount = ((FileSection *)file)->count;
+static void parseEventDatEffects(EventData * info, FileSectionEntry * part) {
+	part++;
+	info->effectFileCount = ((FileSection *)part)->count;
 	if (info->effectFileCount > 0) {
 		info->effectFiles = (EffectRecordList *)operator new(info->effectFileCount * 8);
 		memset(info->effectFiles, 0, info->effectFileCount * 8);
-		FileSectionEntry * entry = &((FileSection *)file)->first;
+		FileSectionEntry * entry = &((FileSection *)part)->first;
 		for (UINT i = 0; i < info->effectFileCount; i++) {
 			FileSectionEntry * cur = entry;
 			entry++;
 			info->effectFiles[i].records = (ParticleParams *)operator new(sizeof(ParticleParams));
 			ParticleParams * effect = info->effectFiles[i].records;
 			memset(effect, 0, sizeof(ParticleParams));
-			CopyEffectRecords((FileSection *)(entry + 4), effect);
-			FileSectionEntry * sub = (FileSectionEntry *)((BYTE *)entry + entry[1].next);
-			AssignEffectTextures(effect, (FileSection *)sub);
-			CreateEffectModels(effect, (FileSection *)((BYTE *)entry + sub->next));
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			CopyEffectRecords((EffectRecordFile *)(entry + 4), effect);
+			FileSectionEntry * sub = NEXT_ENTRY(entry, entry + 1);
+			AssignEffectTextures(effect, sub);
+			CreateEffectModels(effect, NEXT_ENTRY(entry, sub));
+			entry = NEXT_ENTRY(part, cur);
 		}
 	}
 }
 
 // Address: 0x0002ACE0
 // Status: matching
-static void BindEventEffects(EventData * info, void * file) {
-	file = (BYTE *)file + 0x10;
-	info->effectFileCount = ((FileSection *)file)->count;
+static void BindEventEffects(EventData * info, FileSectionEntry * part) {
+	part++;
+	info->effectFileCount = ((FileSection *)part)->count;
 	if (info->effectFileCount > 0) {
-		FileSectionEntry * entry = &((FileSection *)file)->first;
+		FileSectionEntry * entry = &((FileSection *)part)->first;
 		for (UINT i = 0; i < info->effectFileCount; i++) {
 			FileSectionEntry * cur = entry;
 			entry++;
 			ParticleParams * effect = info->effectFiles[i].records;
-			FileSectionEntry * sub = (FileSectionEntry *)((BYTE *)(entry + 1));
-			BindEffectModels(effect, (FileSection *)sub);
-			BindEffectAnimations(effect, (FileSection *)((BYTE *)entry + sub->next));
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			FileSectionEntry * sub = entry + 1;
+			BindEffectModels(effect, sub);
+			BindEffectAnimations(effect, NEXT_ENTRY(entry, sub));
+			entry = NEXT_ENTRY(part, cur);
 		}
 	}
 }
@@ -1056,9 +1055,9 @@ static void BindEventEffects(EventData * info, void * file) {
 // The part textures of one of the three kinds of look models (the same three as
 // parseEventDatLookModels, in the .bin): each model takes those of its entry.
 // The table is chosen by a switch over kind, as in parseEventDatLookModels.
-static inline void BindLookModelTextures(EventData * info, void * file, int kind) {
-	file = (BYTE *)file + 0x10;
-	FileSectionEntry * entry = &((FileSection *)file)->first;
+static inline void BindLookModelTextures(EventData * info, FileSectionEntry * part, int kind) {
+	part++;
+	FileSectionEntry * entry = &((FileSection *)part)->first;
 	for (UINT i = 0; i < info->lookModelCounts[kind]; i++) {
 		FileSectionEntry * cur = entry;
 		entry++;
@@ -1069,7 +1068,7 @@ static inline void BindLookModelTextures(EventData * info, void * file, int kind
 		case 0: models = info->lookModels[0]; break;
 		}
 		models[i]->partTextures = (UINT *)entry;
-		entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+		entry = NEXT_ENTRY(part, cur);
 	}
 }
 
@@ -1101,32 +1100,32 @@ BOOL FileManager::readEvent() {
 	case 1:
 		if (this->FinishRead()) {
 			part = &this->eventFileBuf->first;
-			if (this->eventState.language != eLANGUAGE_JA) parseEventDatScene((UINT *)part, info, this->eventState.language);
-			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
-			if (this->eventState.language == eLANGUAGE_JA) parseEventDatScene((UINT *)part, info, eLANGUAGE_JA);
+			if (this->eventState.language != eLANGUAGE_JA) parseEventDatScene(part, info, this->eventState.language);
+			part = NEXT_ENTRY(this->eventFileBuf, part);
+			if (this->eventState.language == eLANGUAGE_JA) parseEventDatScene(part, info, eLANGUAGE_JA);
 			{
-				FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+				FileSectionEntry * entry = NEXT_ENTRY(this->eventFileBuf, part);
 				part = entry;
 				entry += 2;
 				if (entry->size != 0) parseEventDatDialogue(info, (UINT *)(entry + 1), this->eventState.language);
 			}
-			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			part = NEXT_ENTRY(this->eventFileBuf, part);
 			parseEventDatModels(info, part);
-			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			part = NEXT_ENTRY(this->eventFileBuf, part);
 			parseEventDatLookModels(info, part, 0);
-			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			part = NEXT_ENTRY(this->eventFileBuf, part);
 			parseEventDatLookModels(info, part, 1);
-			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			part = NEXT_ENTRY(this->eventFileBuf, part);
 			parseEventDatLookModels(info, part, 2);
-			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			part = NEXT_ENTRY(this->eventFileBuf, part);
 			parseEventDatClothModels(info, part);
-			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			part = NEXT_ENTRY(this->eventFileBuf, part);
 			parseEventDatShadows(info, part);
-			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			part = NEXT_ENTRY(this->eventFileBuf, part);
 			parseEventDatTextures(info, part);
-			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			part = NEXT_ENTRY(this->eventFileBuf, part);
 			parseEventDatEffects(info, part);
-			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			part = NEXT_ENTRY(this->eventFileBuf, part);
 			part++;
 			if (((FileSection *)part)->count > 0) AddWavInfo(info->eventId + 100, part);
 			VirtualFree(this->eventFileBuf, 0, MEM_RELEASE);
@@ -1152,29 +1151,29 @@ BOOL FileManager::readEvent() {
 		if (this->FinishRead()) {
 			part = &this->eventFiles[this->eventReader.eventId]->first;
 			info->binData = part + 3;
-			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
+			part = NEXT_ENTRY(this->eventFiles[this->eventReader.eventId], part);
 			BindPartModelTextures(info, part);
-			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
+			part = NEXT_ENTRY(this->eventFiles[this->eventReader.eventId], part);
 			BindLookModelTextures(info, part, 0);
-			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
+			part = NEXT_ENTRY(this->eventFiles[this->eventReader.eventId], part);
 			BindLookModelTextures(info, part, 1);
-			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
+			part = NEXT_ENTRY(this->eventFiles[this->eventReader.eventId], part);
 			BindLookModelTextures(info, part, 2);
-			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
+			part = NEXT_ENTRY(this->eventFiles[this->eventReader.eventId], part);
 			BindClothModelTextures(part, info);
-			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
+			part = NEXT_ENTRY(this->eventFiles[this->eventReader.eventId], part);
 			BindEventMotions(info, part);
-			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
+			part = NEXT_ENTRY(this->eventFiles[this->eventReader.eventId], part);
 			FileSectionEntry * section = part;
 			part++;
 			FileSectionEntry * entry = part + 1;
 			for (int i = 0; i < (int)info->sceneAnimationCount; i++) {
 				info->sceneAnimations[i] = (CameraAnim *)(entry + 1);
-				info->sceneAnimations[i] = (CameraAnim *)((BYTE *)info->sceneAnimations[i] + 8);
+				info->sceneAnimations[i] = &((CameraAnimFile *)info->sceneAnimations[i])->anim;
 				RelocateCameraMotion(info->sceneAnimations[i]);
-				entry = (FileSectionEntry *)((BYTE *)part + entry->next);
+				entry = NEXT_ENTRY(part, entry);
 			}
-			BindEventEffects(info, (BYTE *)this->eventFiles[this->eventReader.eventId] + section->next);
+			BindEventEffects(info, NEXT_ENTRY(this->eventFiles[this->eventReader.eventId], section));
 			CreateClothGrids(info);
 			this->eventState.progress = 4;
 			return FALSE;

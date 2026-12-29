@@ -1263,6 +1263,13 @@ struct CameraBlock {
 	DWORD     pad_0x28[6];
 };
 
+// A camera as a data file holds it
+struct CameraBlockFile {
+	DWORD       unused_0x00;
+	DWORD       unused_0x04;
+	CameraBlock camera;     // 0x08
+};
+
 // List of graffiti souls spawned by CSpawnedGraffitiSoul, at 0x001F9138: nodes are
 // appended at the tail and get increasing ids.
 struct GraffitiSoulNode {

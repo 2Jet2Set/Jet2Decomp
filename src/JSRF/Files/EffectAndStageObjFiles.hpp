@@ -6,8 +6,18 @@
 
 struct EffectFileState {
 	DWORD textures[2];
-	void * file;
+	FileSection * file; // the .bin
 	BOOL loaded;
+};
+// The settings of an effect as its .dat holds them, one behind the other
+struct EffectRecord {
+	DWORD          unused_0x00;
+	ParticleParams params;
+};
+struct EffectRecordFile {
+	DWORD        unused_0x00;
+	UINT         count;
+	EffectRecord records[1];  // 0x08
 };
 // The records of an effect, linked by ParticleParams::next
 struct EffectRecordList {
@@ -35,14 +45,14 @@ extern char g_effectPathBuffer[260];
 extern int g_effectReadState;
 extern EffectKind g_effectKinds[133];
 
-struct FileSection * CopyEffectRecords(struct FileSection * file, ParticleParams * record);
-void AssignEffectTextures(ParticleParams * records, struct FileSection * file);
-void CreateEffectModels(ParticleParams * records, struct FileSection * file);
-void BindEffectModels(ParticleParams * records, FileSection * file);
-void BindEffectAnimations(ParticleParams * records, FileSection * file);
+UINT * CopyEffectRecords(EffectRecordFile * file, ParticleParams * record);
+void AssignEffectTextures(ParticleParams * records, FileSectionEntry * part);
+void CreateEffectModels(ParticleParams * records, FileSectionEntry * part);
+void BindEffectModels(ParticleParams * records, FileSectionEntry * part);
+void BindEffectAnimations(ParticleParams * records, FileSectionEntry * part);
 char * EffectFilePath(int id, int kind);
-void LoadEffects(int id, void ** buf);
-void RetainEffectBin(int id, void ** buf);
+void LoadEffects(int id, FileSection ** buf);
+void RetainEffectBin(int id, FileSection ** buf);
 
 void __cdecl ReleaseEffects(int id);
 
@@ -69,7 +79,7 @@ struct StageObjFile {
 	UINT          pathsAndChildrenCount; // 0x44
 	void **       boxParts;       // 0x48, .bin section 5
 	UINT          boxPartCount;   // 0x4C
-	void *        bin;            // 0x50, the .bin file
+	FileSection * bin;            // 0x50, the .bin file
 	CBufferEntryList * device;  // 0x54, made by the model interface for the models
 	StageObjFile ** ptrToNextOfPrev; // 0x58
 	StageObjFile *  next;     // 0x5C

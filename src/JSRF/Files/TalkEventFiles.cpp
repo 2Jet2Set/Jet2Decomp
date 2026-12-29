@@ -5,6 +5,7 @@ the talk event path, as an object's own data comes out ahead of its functions' c
 */
 #include <string.h>
 #include "EffectAndStageObjFiles.hpp"
+#include "../Core/KeyframeAnimation.hpp" // CameraAnimFile
 #include "Language.hpp"
 
 // Address: 0x001EEB68
@@ -497,22 +498,22 @@ BOOL FileManager::readTalkEvent() {
 		this->talkEventState = 3;
 		return FALSE;
 	case 3:
-		if (this->BeginReadFromPath("D:\\Media\\Event\\TalkEvent\\TalkCam.bin", &(*link)->camFile)) {
+		if (this->BeginReadFromPath("D:\\Media\\Event\\TalkEvent\\TalkCam.bin", (void **)&(*link)->camFile)) {
 			this->talkEventState = 4;
 			return FALSE;
 		}
 		break;
 	case 4:
 		if (this->FinishRead()) {
-			FileSectionEntry * entry = &((FileSection *)(*link)->camFile)->first;
+			FileSectionEntry * entry = &(*link)->camFile->first;
 			for (int i = 0; i < 4; i++) {
 				FileSectionEntry * cur = entry;
 				entry += 2;
-				(*link)->anims[i] = (CameraAnim *)((BYTE *)(entry + 1) + 8);
+				(*link)->anims[i] = &((CameraAnimFile *)(entry + 1))->anim;
 				RelocateCameraMotion((*link)->anims[i]);
-				FileSectionEntry * input = (FileSectionEntry *)((BYTE *)(*link)->camFile + entry->next + cur->offset);
-				(*link)->animInputs[i] = (CameraBlock *)((BYTE *)(input + 1) + 8);
-				entry = (FileSectionEntry *)((BYTE *)(*link)->camFile + input->next + cur->offset);
+				FileSectionEntry * input = NEXT_ENTRY(SECTION_DATA(FileSection, (*link)->camFile, cur), entry);
+				(*link)->animInputs[i] = &((CameraBlockFile *)(input + 1))->camera;
+				entry = NEXT_ENTRY(SECTION_DATA(FileSection, (*link)->camFile, cur), input);
 			}
 			this->talkEventState = 9;
 			return FALSE;

@@ -21,29 +21,29 @@ void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes);
 // Address: 0x00036AF0
 // Status: matching
 // Binds model data to every record with the section's model index.
-void BindEffectModels(ParticleParams * records, FileSection * file) {
-	file = (FileSection *)((BYTE *)file + 0x10);
-	FileSectionEntry * entry = &file->first;
-	for (UINT i = 0; i < file->count; i++) {
+void BindEffectModels(ParticleParams * records, FileSectionEntry * part) {
+	FileSection * section = (FileSection *)(part + 1);
+	FileSectionEntry * entry = &section->first;
+	for (UINT i = 0; i < section->count; i++) {
 		FileSectionEntry * previous = entry;
 		entry++;
-		for (ParticleParams * p = records; p != NULL; p = p->next) if (p->meshIndex == i) p->mesh->partTextures = (UINT *)((BYTE *)entry);
-		entry = (FileSectionEntry *)((BYTE *)file + previous->next);
+		for (ParticleParams * p = records; p != NULL; p = p->next) if (p->meshIndex == i) p->mesh->partTextures = (UINT *)entry;
+		entry = NEXT_ENTRY(section, previous);
 	}
 }
 
 // Address: 0x00036B50
 // Status: matching
 // Relocates each animation and binds it to the records with its index.
-void BindEffectAnimations(ParticleParams * records, FileSection * file) {
-	file = (FileSection *)((BYTE *)file + 0x10);
-	FileSectionEntry * entry = &file->first;
-	for (UINT i = 0; i < file->count; i++) {
+void BindEffectAnimations(ParticleParams * records, FileSectionEntry * part) {
+	FileSection * section = (FileSection *)(part + 1);
+	FileSectionEntry * entry = &section->first;
+	for (UINT i = 0; i < section->count; i++) {
 		FileSectionEntry * previous = entry;
 		entry++;
 		RelocateMotion((Motion *)entry);
 		for (ParticleParams * p = records; p != NULL; p = p->next) if (p->meshIndex == i) p->meshFrames = (Motion *)entry;
-		entry = (FileSectionEntry *)((BYTE *)file + previous->next);
+		entry = NEXT_ENTRY(section, previous);
 	}
 }
 
@@ -59,16 +59,16 @@ char * EffectFilePath(int id, int kind) {
 
 // One step of reading a shared record from its sections (no address: the original expands
 // these two in place).
-static inline void parsePart(int kind, ParticleParams * record, FileSectionEntry * data) {
+static inline void parsePart(int kind, ParticleParams * record, FileSectionEntry * part) {
 	switch (kind) {
-	case 0: CopyEffectRecords((FileSection *)(data + 2), record); break;
-	case 1: AssignEffectTextures(record, (FileSection *)data); break;
-	case 2: CreateEffectModels(record, (FileSection *)data); break;
+	case 0: CopyEffectRecords((EffectRecordFile *)(part + 2), record); break;
+	case 1: AssignEffectTextures(record, part); break;
+	case 2: CreateEffectModels(record, part); break;
 	}
 }
 
 // Makes the shared record of an effect the first time it is needed.
-static inline BOOL createRecord(int index, FileSectionEntry * data, ParticleParams ** out) {
+static inline BOOL createRecord(int index, FileSectionEntry * part, ParticleParams ** out) {
 	BOOL created = FALSE;
 	if (g_effectSharedRecords[index].records == NULL) {
 		created = TRUE;
@@ -76,7 +76,7 @@ static inline BOOL createRecord(int index, FileSectionEntry * data, ParticlePara
 		g_effectSharedRecords[index].records = record;
 		*out = record;
 		memset(record, 0, sizeof(ParticleParams));
-		parsePart(0, record, data);
+		parsePart(0, record, part);
 	}
 	return created;
 }
@@ -85,16 +85,16 @@ static inline BOOL createRecord(int index, FileSectionEntry * data, ParticlePara
 // Status: matching
 // Loads shared effect records and increments their reference counts. The file
 // buffer is always freed, even when this effect id was already loaded.
-void LoadEffects(int id, void ** buf) {
+void LoadEffects(int id, FileSection ** buf) {
 	if (g_effectFileStates[id].loaded) { VirtualFree(*buf, 0, 0x8000); *buf = NULL; return; }
 	{
-		FileSectionEntry * current = (FileSectionEntry *)((BYTE *)*buf + 0x10);
+		FileSectionEntry * current = &(*buf)->first;
 		if ((UINT)id <= 5) {
 			FileSectionEntry * root = current;
 			current += 2;
 			for (UINT i = 0; i < 2; i++) {
 				g_effectFileStates[id].textures[i] = g_textureSlots.ParseTexture(current + 1);
-				current = (FileSectionEntry *)((BYTE *)*buf + current->next + root->offset);
+				current = NEXT_ENTRY(SECTION_DATA(FileSection, *buf, root), current);
 			}
 		}
 		int index;
@@ -103,11 +103,11 @@ void LoadEffects(int id, void ** buf) {
 			FileSectionEntry * section = current;
 			current++;
 			BOOL created = createRecord(index, current, &record);
-			current = (FileSectionEntry *)((BYTE *)*buf + section->next);
+			current = NEXT_ENTRY(*buf, section);
 			if (created) parsePart(1, record, current);
-			current = (FileSectionEntry *)((BYTE *)*buf + current->next);
+			current = NEXT_ENTRY(*buf, current);
 			if (created) parsePart(2, record, current);
-			current = (FileSectionEntry *)((BYTE *)*buf + current->next);
+			current = NEXT_ENTRY(*buf, current);
 			if (created) {
 				for (int j = 0; j < 133; j++) {
 					if (g_effectKinds[j].recordIndex == index) {
@@ -132,17 +132,17 @@ void LoadEffects(int id, void ** buf) {
 // Address: 0x00036E60
 // Status: matching
 // Retains the .bin and binds its model and sprite data to the shared records.
-void RetainEffectBin(int id, void ** buf) {
+void RetainEffectBin(int id, FileSection ** buf) {
 	if (g_effectFileStates[id].loaded) { VirtualFree(*buf, 0, 0x8000); *buf = NULL; return; }
 	{
-		FileSection * current = (FileSection *)((BYTE *)*buf + 0x10);
+		FileSectionEntry * current = &(*buf)->first;
 		g_effectFileStates[id].file = *buf;
 		for (UINT i = 0; g_effectRecordIds[id][i] != -1; i++) {
 			ParticleParams * records = g_effectSharedRecords[g_effectRecordIds[id][i]].records;
 			BindEffectModels(records, current);
-			current = (FileSection *)((BYTE *)*buf + current->count);
+			current = NEXT_ENTRY(*buf, current);
 			BindEffectAnimations(records, current);
-			current = (FileSection *)((BYTE *)*buf + current->count);
+			current = NEXT_ENTRY(*buf, current);
 		}
 		g_effectFileStates[id].loaded = TRUE; return;
 	}
@@ -205,7 +205,7 @@ BOOL FileManager::readEffect() {
 		}
 		break;
 	case 1:
-		if (this->FinishRead()) { LoadEffects(6, (void **)&this->effectFileBuf); this->effectState = 2; }
+		if (this->FinishRead()) { LoadEffects(6, &this->effectFileBuf); this->effectState = 2; }
 		break;
 	case 2:
 		if (g_effectPaths[6][1] != 0) {
@@ -215,7 +215,7 @@ BOOL FileManager::readEffect() {
 		break;
 	case 3:
 		if (this->FinishRead()) {
-			RetainEffectBin(6, (void **)&this->effectFileBuf);
+			RetainEffectBin(6, &this->effectFileBuf);
 		loaded6:
 			this->effectState = 4;
 		}
@@ -225,7 +225,7 @@ BOOL FileManager::readEffect() {
 		if (this->BeginReadFromPath(EffectFilePath(this->effectId, 0), (void **)&this->effectFileBuf)) this->effectState = 5;
 		break;
 	case 5:
-		if (this->FinishRead()) { LoadEffects(this->effectId, (void **)&this->effectFileBuf); this->effectState = 6; }
+		if (this->FinishRead()) { LoadEffects(this->effectId, &this->effectFileBuf); this->effectState = 6; }
 		break;
 	case 6:
 		if (g_effectPaths[this->effectId][1] != 0) {
@@ -234,7 +234,7 @@ BOOL FileManager::readEffect() {
 		break;
 	case 7:
 		if (this->FinishRead()) {
-			RetainEffectBin(this->effectId, (void **)&this->effectFileBuf);
+			RetainEffectBin(this->effectId, &this->effectFileBuf);
 		loaded:
 			this->effectState = 8;
 		}
@@ -244,9 +244,9 @@ BOOL FileManager::readEffect() {
 		break;
 	case 9:
 		if (this->FinishRead()) {
-			AddWavInfo(0x34, (void *)this->effectFileBuf);
-			virtualFree((void *)this->effectFileBuf);
-			this->effectFileBuf = 0;
+			AddWavInfo(0x34, this->effectFileBuf);
+			virtualFree(this->effectFileBuf);
+			this->effectFileBuf = NULL;
 			this->effectState = 0xE;
 		}
 		break;
@@ -372,14 +372,14 @@ BOOL FileManager::readStageObj() {
 			major = this->stageObjId - 10;
 		}
 		wsprintf(binPath, "D:\\Media\\StgObj\\StgObj%1d%1d.bin", major, this->stageObjPending->fileNumber);
-		if (this->BeginReadFromPath(binPath, &this->stageObjFileBuf)) {
+		if (this->BeginReadFromPath(binPath, (void **)&this->stageObjFileBuf)) {
 			this->stageObjState = 2;
 		}
 		break;
 	case 2:
 		if (this->FinishRead()) {
-			RelocateSection((FileSection *)this->stageObjFileBuf);
-			this->stageObjEntry = (FileSectionEntry *)((BYTE *)this->stageObjFileBuf + 0x10);
+			RelocateSection(this->stageObjFileBuf);
+			this->stageObjEntry = &this->stageObjFileBuf->first;
 			this->stageObjState = 4;
 		}
 		break;
@@ -576,14 +576,14 @@ this->stageObjPending->pathsAndChildren = (void **)operator new(section->count <
 			major = this->stageObjId - 10;
 		}
 		wsprintf(datPath, "D:\\Media\\StgObj\\StgObj%1d%1d.dat", major, this->stageObjPending->fileNumber);
-		if (this->BeginReadFromPath(datPath, &this->stageObjFileBuf)) {
+		if (this->BeginReadFromPath(datPath, (void **)&this->stageObjFileBuf)) {
 			this->stageObjState = 0x17;
 		}
 		break;
 	case 0x17:
 		if (this->FinishRead()) {
-			RelocateSection((FileSection *)this->stageObjFileBuf);
-			this->stageObjEntry = (FileSectionEntry *)((BYTE *)this->stageObjFileBuf + 0x10);
+			RelocateSection(this->stageObjFileBuf);
+			this->stageObjEntry = &this->stageObjFileBuf->first;
 			this->stageObjState = 0x19;
 		}
 		break;

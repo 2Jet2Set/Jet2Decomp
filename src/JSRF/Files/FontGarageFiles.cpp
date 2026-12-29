@@ -203,12 +203,12 @@ BOOL FileManager::readGarage() {
 	case 1:
 		language = g_Language.Get();
 		wsprintf(binPath, "D:\\Media\\Garage\\Garage%1d%1d.bin", language, reader.cur->id);
-		if (this->BeginReadFromPath(binPath, &reader.file)) reader.state = 2;
+		if (this->BeginReadFromPath(binPath, (void **)&reader.file)) reader.state = 2;
 		break;
 	case 2:
 		if (this->FinishRead()) {
-			RelocateSection((FileSection *)reader.file);
-			reader.entry = &((FileSection *)reader.file)->first;
+			RelocateSection(reader.file);
+			reader.entry = &reader.file->first;
 			reader.state = 4;
 		}
 		break;
@@ -299,12 +299,12 @@ BOOL FileManager::readGarage() {
 	case 0xD:
 		language = g_Language.Get();
 		wsprintf(datPath, "D:\\Media\\Garage\\Garage%1d%1d.dat", language, reader.cur->id);
-		if (this->BeginReadFromPath(datPath, &reader.file)) reader.state = 0xE;
+		if (this->BeginReadFromPath(datPath, (void **)&reader.file)) reader.state = 0xE;
 		break;
 	case 0xE:
 		if (this->FinishRead()) {
-			RelocateSection((FileSection *)reader.file);
-			reader.entry = &((FileSection *)reader.file)->first;
+			RelocateSection(reader.file);
+			reader.entry = &reader.file->first;
 			reader.state = 0x10;
 		}
 		break;
@@ -426,7 +426,7 @@ BOOL FileManager::readGarage() {
 	case 0x19:
 		reader.state = 0x1A;
 	case 0x1A:
-		if (this->BeginReadFromPath(makeSoundEffectFilepath(0x38), &reader.file)) reader.state = 0x1B;
+		if (this->BeginReadFromPath(makeSoundEffectFilepath(0x38), (void **)&reader.file)) reader.state = 0x1B;
 		break;
 	case 0x1B:
 		if (this->FinishRead()) {

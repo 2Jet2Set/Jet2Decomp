@@ -43,7 +43,7 @@ struct SprNormFiles {
 	UINT           modelCount;    // 0x14
 	Motion **      motions;       // 0x18, relocated with RelocateMotion
 	UINT           motionCount;   // 0x1C
-	void *         file;          // 0x20, the .bin (kept loaded)
+	FileSection *  file;          // 0x20, the .bin (kept loaded)
 	DWORD          entryList;     // 0x24, the buffers the models share
 };
 

@@ -99,14 +99,14 @@ BOOL FileManager::readMap() {
 		break;
 	case 1:
 		wsprintf(binPath, "D:\\Media\\Disp\\map\\stage%02d.bin", this->mapPending->id);
-		if (BeginReadFromPath(binPath, &this->mapFile)) {
+		if (BeginReadFromPath(binPath, (void **)&this->mapFile)) {
 			this->mapState = 2;
 		}
 		break;
 	case 2:
 		if (FinishRead()) {
-			RelocateSection((FileSection *)this->mapFile);
-			this->mapNextSection = &((FileSection *)this->mapFile)->first;
+			RelocateSection(this->mapFile);
+			this->mapNextSection = &this->mapFile->first;
 			this->mapState = 4;
 		}
 		break;
@@ -187,14 +187,14 @@ BOOL FileManager::readMap() {
 		this->mapState = 0xD;
 	case 0xD:
 		wsprintf(datPath, "D:\\Media\\Disp\\map\\stage%02d.dat", this->mapPending->id);
-		if (BeginReadFromPath(datPath, &this->mapFile)) {
+		if (BeginReadFromPath(datPath, (void **)&this->mapFile)) {
 			this->mapState = 0xE;
 		}
 		break;
 	case 0xE:
 		if (FinishRead()) {
-			RelocateSection((FileSection *)this->mapFile);
-			this->mapNextSection = &((FileSection *)this->mapFile)->first;
+			RelocateSection(this->mapFile);
+			this->mapNextSection = &this->mapFile->first;
 			this->mapState = 0x10;
 		}
 		break;
@@ -410,19 +410,19 @@ BOOL FileManager::readStage1() {
 		this->stgBinLoadState = 2;
 	case 2:
 		makeStagePath(path, "t.bin");
-		if (!BeginReadFromPath(path, &this->stageFileBuf)) break;
+		if (!BeginReadFromPath(path, (void **)&this->stageFileBuf)) break;
 		this->stgBinLoadState = 3;
 	case 3:
 		if (!FinishRead()) break;
-		this->stagePending->stageBin->KeepBackdropMotions((FileSection *)this->stageFileBuf);
+		this->stagePending->stageBin->KeepBackdropMotions(this->stageFileBuf);
 		this->stageFileBuf = NULL; this->stgBinLoadState = 4;
 	case 4:
 		makeStagePath(path, "t.dat");
-		if (!BeginReadFromPath(path, &this->stageFileBuf)) break;
+		if (!BeginReadFromPath(path, (void **)&this->stageFileBuf)) break;
 		this->stgBinLoadState = 5;
 	case 5:
 		if (!FinishRead()) break;
-		this->stagePending->stageBin->LoadExtraModels((FileSection *)this->stageFileBuf);
+		this->stagePending->stageBin->LoadExtraModels(this->stageFileBuf);
 		VirtualFree(this->stageFileBuf, 0, 0x8000); this->stageFileBuf = NULL;
 		this->stgBinLoadState = 6;
 		this->stageNextModelSet = this->stagePending->stageBin->fileBuf->modelSetStarts[0];
@@ -430,7 +430,7 @@ BOOL FileManager::readStage1() {
 	case 6:
 		if (this->stageNextModelSet < this->stageModelSetEnd) {
 			makeStagePath(path, ""); wsprintf(path, "%s%02d.dat", path, this->stageNextModelSet);
-			if (!BeginReadFromPath(path, &this->stageFileBuf)) break;
+			if (!BeginReadFromPath(path, (void **)&this->stageFileBuf)) break;
 			this->stgBinLoadState = 7;
 		} else goto done;
 	case 7:
@@ -473,7 +473,7 @@ BOOL FileManager::readStage2() {
 	case 0:
 		if (this->stageNextModelSet < this->stageModelSetEnd) {
 			makeStagePath(path, ""); wsprintf(path, "%s%02d.dat", path, this->stageNextModelSet);
-			if (!BeginReadFromPath(path, &this->stageFileBuf)) return FALSE;
+			if (!BeginReadFromPath(path, (void **)&this->stageFileBuf)) return FALSE;
 			this->stgBinLoadState = 1;
 		} else goto done;
 	case 1:

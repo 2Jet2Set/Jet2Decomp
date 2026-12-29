@@ -33,7 +33,7 @@ struct TalkEventNode {
 	DWORD          readPending;
 	TalkEventNode * next;              // 0xD0
 	TalkEventNode * prev;              // 0xD4
-	void *         camFile;            // 0xD8, TalkCam.bin
+	FileSection *  camFile;            // 0xD8, TalkCam.bin
 };
 
 // The mapping from talk event ids to files

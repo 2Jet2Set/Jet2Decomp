@@ -45,7 +45,7 @@ struct CarObject {
 	UINT          recordTableCount; // 0x58
 	void **       boxParts;         // 0x5C, section 6 of the .bin
 	UINT          boxPartCount;     // 0x60
-	void *        dat;              // 0x64, the .dat file
+	FileSection * bin;              // 0x64, the .bin file
 	CarObject ** ptrToNextOfPrev;  // 0x68
 	CarObject *  next;             // 0x6C
 };
@@ -73,8 +73,8 @@ extern int g_enemyEffectFiles[24];
 
 // The files of the sound effects of an enemy, selected by g_enemyEffectFiles
 char * EffectFilePath(int id, int kind);
-void LoadEffects(int id, void ** buf);
-void RetainEffectBin(int id, void ** buf);
+void LoadEffects(int id, FileSection ** buf);
+void RetainEffectBin(int id, FileSection ** buf);
 void ReleaseEffects(int id);
 
 // The font of the game /////////////////////////////////////////////////////
@@ -101,7 +101,7 @@ struct GarageRecord {
 	UINT                animationCount;   // 0x28
 	void **             tables;           // 0x2C, .bin section 2
 	UINT                tableCount;       // 0x30
-	void *              file;             // 0x34, the .bin
+	FileSection *       file;             // 0x34, the .bin
 	GarageRecord ** ptrToNextOfPrev;  // 0x38
 	GarageRecord *  next;             // 0x3C
 };

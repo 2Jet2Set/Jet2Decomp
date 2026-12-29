@@ -95,8 +95,8 @@ void FileManager::ParseEnemyBin(FileSection * file) {
 	UINT count;
 	if (file->count > 0) {
 		do {
-			FileSectionEntry * item = (FileSectionEntry *)((BYTE *)file + entry->offset);
-			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+			FileSectionEntry * item = SECTION_DATA(FileSectionEntry, file, entry);
+			entry = NEXT_ENTRY(file, entry);
 			FileSection * section = (FileSection *)item++;
 			switch (n) {
 			case 2:
@@ -106,12 +106,12 @@ void FileManager::ParseEnemyBin(FileSection * file) {
 					record->collisions = (CollisionTreeNode **)operator new(count * 4);
 					for (UINT i = 0; i < record->collisionCount; i++) {
 						if (item->size > 0) {
-							record->collisions[i] = (CollisionTreeNode *)((BYTE *)section + item->offset);
+							record->collisions[i] = SECTION_DATA(CollisionTreeNode, section, item);
 							g_collisionManager.RelocateTree(record->collisions[i], (int)record->collisions[i]);
 						} else {
 							record->collisions[i] = NULL;
 						}
-						item = (FileSectionEntry *)((BYTE *)section + item->next);
+						item = NEXT_ENTRY(section, item);
 					}
 				} else {
 					record->collisions = NULL;
@@ -124,11 +124,11 @@ void FileManager::ParseEnemyBin(FileSection * file) {
 					record->partTextures = (UINT **)operator new(count << 2);
 					for (UINT j = 0; j < record->partTexturesCount; j++) {
 						if (item->size > 0) {
-							record->partTextures[j] = (UINT *)((BYTE *)section + item->offset);
+							record->partTextures[j] = SECTION_DATA(UINT, section, item);
 						} else {
 							record->partTextures[j] = NULL;
 						}
-						item = (FileSectionEntry *)((BYTE *)section + item->next);
+						item = NEXT_ENTRY(section, item);
 					}
 				} else {
 					record->partTextures = NULL;
@@ -141,12 +141,12 @@ void FileManager::ParseEnemyBin(FileSection * file) {
 					record->animations = (Motion **)operator new(count << 2);
 					for (UINT k = 0; k < record->animationCount; k++) {
 						if (item->size > 0) {
-							record->animations[k] = (Motion *)((BYTE *)section + item->offset);
+							record->animations[k] = SECTION_DATA(Motion, section, item);
 							RelocateMotion(record->animations[k]);
 						} else {
 							record->animations[k] = NULL;
 						}
-						item = (FileSectionEntry *)((BYTE *)section + item->next);
+						item = NEXT_ENTRY(section, item);
 					}
 				} else {
 					record->animations = NULL;
@@ -319,7 +319,7 @@ BOOL FileManager::readEnemy() {
 		break;
 	case 3:
 		if (this->FinishRead()) {
-			LoadEffects(g_enemyEffectFiles[this->enemyReader.enemyId], &this->enemyReader.file);
+			LoadEffects(g_enemyEffectFiles[this->enemyReader.enemyId], (FileSection **)&this->enemyReader.file);
 			this->enemyReader.state = 4;
 			return FALSE;
 		}
@@ -332,7 +332,7 @@ BOOL FileManager::readEnemy() {
 		break;
 	case 5:
 		if (this->FinishRead()) {
-			RetainEffectBin(g_enemyEffectFiles[this->enemyReader.enemyId], &this->enemyReader.file);
+			RetainEffectBin(g_enemyEffectFiles[this->enemyReader.enemyId], (FileSection **)&this->enemyReader.file);
 			this->enemyReader.state = 6;
 			return FALSE;
 		}

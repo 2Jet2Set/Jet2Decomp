@@ -42,8 +42,8 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 	PeopleFile * rec = &this->peopleRecords[this->peopleId];
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
-		FileSectionEntry * e = (FileSectionEntry *)((BYTE *)file + entry->offset);
-		entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+		FileSectionEntry * e = SECTION_DATA(FileSectionEntry, file, entry);
+		entry = NEXT_ENTRY(file, entry);
 		FileSection * section = (FileSection *)e++;
 		switch (i) {
 		case 2:
@@ -52,12 +52,12 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 				rec->sharedAnimations = (Motion **)operator new(rec->sharedAnimationCount * 4);
 				for (UINT j = 0; j < rec->sharedAnimationCount; j++) {
 					if (e->size > 0) {
-						rec->sharedAnimations[j] = (Motion *)((BYTE *)section + e->offset);
+						rec->sharedAnimations[j] = SECTION_DATA(Motion, section, e);
 						RelocateMotion(rec->sharedAnimations[j]);
 					} else {
 						rec->sharedAnimations[j] = NULL;
 					}
-					e = (FileSectionEntry *)((BYTE *)section + e->next);
+					e = NEXT_ENTRY(section, e);
 				}
 			} else {
 				rec->sharedAnimations = NULL;
@@ -69,12 +69,12 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 				rec->variantAnimations = (Motion **)operator new(rec->variantAnimationCount * 4);
 				for (UINT j = 0; j < rec->variantAnimationCount; j++) {
 					if (e->size > 0) {
-						rec->variantAnimations[j] = (Motion *)((BYTE *)section + e->offset);
+						rec->variantAnimations[j] = SECTION_DATA(Motion, section, e);
 						RelocateMotion(rec->variantAnimations[j]);
 					} else {
 						rec->variantAnimations[j] = NULL;
 					}
-					e = (FileSectionEntry *)((BYTE *)section + e->next);
+					e = NEXT_ENTRY(section, e);
 				}
 			} else {
 				rec->variantAnimations = NULL;
@@ -86,11 +86,11 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 				rec->partTextures = (UINT **)operator new(rec->partTexturesCount * 4);
 				for (UINT k = 0; k < rec->partTexturesCount; k++) {
 					if (e->size > 0) {
-						rec->partTextures[k] = (UINT *)((BYTE *)section + e->offset);
+						rec->partTextures[k] = SECTION_DATA(UINT, section, e);
 					} else {
 						rec->partTextures[k] = NULL;
 					}
-					e = (FileSectionEntry *)((BYTE *)section + e->next);
+					e = NEXT_ENTRY(section, e);
 				}
 			} else {
 				rec->partTextures = NULL;

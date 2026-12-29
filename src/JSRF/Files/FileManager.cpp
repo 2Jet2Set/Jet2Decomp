@@ -30,7 +30,7 @@ the copy loop of ReadCustomTagFile keeps it in a register only then.
 #include <string.h>
 #include "FileManager.hpp"
 #include "../Graffiti/CGraffitiMenu.hpp"
-#include "../Player/CPlayer.hpp" // CameraBlock
+#include "../Core/KeyframeAnimation.hpp" // CameraAnimFile
 #include "../Core/CTextureSlots.hpp"
 #include "Language.hpp"
 
@@ -785,10 +785,10 @@ void FileManager::BuildListModels(FileSection * file) {
 	if (file->count > 0) {
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				FileSection * sub = (FileSection *)(cur->offset + (BYTE *)file);
-				ModelNode * data = (ModelNode *)((BYTE *)file + cur->offset + 0x10);
+				FileSection * sub = SECTION_DATA(FileSection, file, cur);
+				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
 				RelocateModel(sub, data);
 				menu->listModels[i] = new CModel;
 				if (i != 0 && i != 2 && i != 3 && i != 4 && i != 5 && i != 6 && (i < 0x19 || i > 0x34)) {
@@ -816,9 +816,9 @@ void FileManager::SetListBins(FileSection * file) {
 		UINT ** out = menu->listKeys;
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				*out = (UINT *)((BYTE *)file + cur->offset);
+				*out = SECTION_DATA(UINT, file, cur);
 			} else {
 				*out = NULL;
 			}
@@ -837,10 +837,10 @@ void FileManager::BuildModels(FileSection * file) {
 	if (file->count > 0) {
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				FileSection * sub = (FileSection *)(cur->offset + (BYTE *)file);
-				ModelNode * data = (ModelNode *)(cur->offset + (BYTE *)file + 0x10);
+				FileSection * sub = SECTION_DATA(FileSection, file, cur);
+				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
 				RelocateModel(sub, data);
 				menu->models[i] = new CModel;
 				if (i < 0x5E && i != 0x30) {
@@ -868,9 +868,9 @@ void FileManager::SetModelBins(FileSection * file) {
 		UINT ** out = menu->modelKeys;
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				*out = (UINT *)((BYTE *)file + cur->offset);
+				*out = SECTION_DATA(UINT, file, cur);
 			} else {
 				*out = NULL;
 			}
@@ -889,10 +889,10 @@ void FileManager::BuildWallModels(FileSection * file) {
 	if (file->count > 0) {
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				FileSection * sub = (FileSection *)(cur->offset + (BYTE *)file);
-				ModelNode * data = (ModelNode *)(cur->offset + (BYTE *)file + 0x10);
+				FileSection * sub = SECTION_DATA(FileSection, file, cur);
+				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
 				RelocateModel(sub, data);
 				menu->wallModels[i] = new CModel;
 				if (i == 9 || i == 10 || i == 11) {
@@ -920,9 +920,9 @@ void FileManager::SetWallBins(FileSection * file) {
 		UINT ** out = menu->wallKeys;
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				*out = (UINT *)((BYTE *)file + cur->offset);
+				*out = SECTION_DATA(UINT, file, cur);
 			} else {
 				*out = NULL;
 			}
@@ -941,10 +941,10 @@ void FileManager::BuildKeyboard1Models(FileSection * file) {
 	if (file->count > 0) {
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				FileSection * sub = (FileSection *)(cur->offset + (BYTE *)file);
-				ModelNode * data = (ModelNode *)((BYTE *)file + cur->offset + 0x10);
+				FileSection * sub = SECTION_DATA(FileSection, file, cur);
+				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
 				RelocateModel(sub, data);
 				menu->keyboard[i] = new CModel;
 				menu->keyboard[i]->flags &= ~0x40;
@@ -970,9 +970,9 @@ void FileManager::SetKeyboard1Bins(FileSection * file) {
 		UINT ** out = menu->keyboardKeysA;
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				*out = (UINT *)((BYTE *)file + cur->offset);
+				*out = SECTION_DATA(UINT, file, cur);
 			} else {
 				*out = NULL;
 			}
@@ -992,9 +992,9 @@ void FileManager::SetKeyboard2Bins(FileSection * file) {
 		UINT ** out = menu->keyboardKeysB;
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				*out = (UINT *)((BYTE *)file + cur->offset);
+				*out = SECTION_DATA(UINT, file, cur);
 			} else {
 				*out = NULL;
 			}
@@ -1013,10 +1013,10 @@ void FileManager::BuildFont1Models(FileSection * file) {
 	if (file->count > 0) {
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				FileSection * section = (FileSection *)((BYTE *)file + cur->offset);
-				ModelNode * data = (ModelNode *)((BYTE *)file + cur->offset + 0x10);
+				FileSection * section = SECTION_DATA(FileSection, file, cur);
+				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
 				RelocateModel(section, data);
 				menu->font1Models[i] = new CModel;
 				menu->font1Models[i]->flags &= ~0x10;
@@ -1048,9 +1048,9 @@ void FileManager::SetFont1Bins(FileSection * file) {
 		UINT ** out = menu->font1Keys;
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				*out = (UINT *)((BYTE *)file + cur->offset);
+				*out = SECTION_DATA(UINT, file, cur);
 			} else {
 				*out = NULL;
 			}
@@ -1089,38 +1089,38 @@ void FileManager::ParseMarkTextures(FileSection * file) {
 		UINT * out49C = menu->textures1;
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			switch (i) {
 			case 1:
 				if (cur->size > 0) {
-					menu->backgroundTextures[3] = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
+					menu->backgroundTextures[3] = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 				}
 				break;
 			case 0x1A:
 				if (cur->size > 0) {
-					menu->backgroundTextures[0] = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
+					menu->backgroundTextures[0] = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 				}
 				break;
 			case 0xD:
 				if (cur->size > 0) {
-					menu->backgroundTextures[1] = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
+					menu->backgroundTextures[1] = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 				}
 				break;
 			case 0x25:
 				if (cur->size > 0) {
-					menu->backgroundTextures[2] = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
+					menu->backgroundTextures[2] = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 				}
 				break;
 			default:
 				if (cur->size > 0) {
 					if (i >= 0x27 && i <= 0x76) {
-						*out5DC = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
+						*out5DC = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 						out5DC++;
 					} else if (i >= 0x77 && i <= 0xC6) {
-						*out49C = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
+						*out49C = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 						out49C++;
 					} else {
-						*out764 = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
+						*out764 = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 						out764++;
 					}
 				}
@@ -1140,9 +1140,9 @@ void FileManager::SetMotionDat(FileSection * file) {
 		Motion ** out = menu->motionDat;
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				Motion * data = (Motion *)((BYTE *)file + cur->offset);
+				Motion * data = SECTION_DATA(Motion, file, cur);
 				*out = data;
 				RelocateMotion(data);
 			} else {
@@ -1163,11 +1163,11 @@ void FileManager::SetCameraDat(FileSection * file) {
 	if (file->count > 0) {
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			switch (i) {
 			case 0:
 				if (cur->size > 0) {
-					menu->cameraDat0 = (CameraBlock *)((BYTE *)file + cur->offset + 8);
+					menu->cameraDat0 = &SECTION_DATA(CameraBlockFile, file, cur)->camera;
 					menu->cameraDat0->position.z *= -1.0f;
 					menu->cameraDat0->target.z *= -1.0f;
 					menu->cameraDat0->nearZ *= -1.0f;
@@ -1178,7 +1178,7 @@ void FileManager::SetCameraDat(FileSection * file) {
 				break;
 			case 1:
 				if (cur->size > 0) {
-					menu->cameraDat1 = (CameraAnim *)((BYTE *)file + cur->offset + 8);
+					menu->cameraDat1 = &SECTION_DATA(CameraAnimFile, file, cur)->anim;
 					RelocateCameraMotion(menu->cameraDat1);
 				} else {
 					menu->cameraDat1 = NULL;
@@ -1544,7 +1544,7 @@ void FileManager::ParseMiscBin(FileSection * file, MiscFiles * misc) {
 			switch (i) {
 			case 0:
 				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+					FileSection * section = SECTION_DATA(FileSection, file, entry);
 					FileSectionEntry * e = &section->first;
 					UINT j = 0;
 					if (section->count > 0) {
@@ -1554,11 +1554,11 @@ void FileManager::ParseMiscBin(FileSection * file, MiscFiles * misc) {
 								break;
 							}
 							if (e->size != 0) {
-								Motion * data = (Motion *)((BYTE *)section + e->offset);
+								Motion * data = SECTION_DATA(Motion, section, e);
 								RelocateMotion(data);
 								*out = data;
 							}
-							e = (FileSectionEntry *)((BYTE *)section + e->next);
+							e = NEXT_ENTRY(section, e);
 							j++;
 							out++;
 						} while (j < section->count);
@@ -1567,7 +1567,7 @@ void FileManager::ParseMiscBin(FileSection * file, MiscFiles * misc) {
 				break;
 			case 1:
 				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+					FileSection * section = SECTION_DATA(FileSection, file, entry);
 					FileSectionEntry * e = &section->first;
 					UINT j = 0;
 					if (section->count > 0) {
@@ -1577,18 +1577,18 @@ void FileManager::ParseMiscBin(FileSection * file, MiscFiles * misc) {
 								break;
 							}
 							if (e->size != 0) {
-								CameraAnim * data = (CameraAnim *)((BYTE *)section + e->offset + 8);
+								CameraAnim * data = &SECTION_DATA(CameraAnimFile, section, e)->anim;
 								RelocateCameraMotion(data);
 								*out = data;
 							}
-							e = (FileSectionEntry *)((BYTE *)section + e->next);
+							e = NEXT_ENTRY(section, e);
 							j++;
 							out++;
 						} while (j < section->count);
 					}
 				}
 			}
-			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+			entry = NEXT_ENTRY(file, entry);
 			i++;
 		} while (i < file->count);
 	}
@@ -2120,7 +2120,7 @@ BOOL FileManager::readMissionDat() {
 	switch (this->missionDatState) {
 	case 0:
 		wsprintf(path, "D:\\Media\\Mission\\mssn%1d%1d%1d%1d.dat", ((this->missionDatId >> 16) / 10) % 10, (this->missionDatId >> 16) % 10, ((this->missionDatId & 0xFFFF) / 10) % 10, (this->missionDatId & 0xFFFF) % 10);
-		readOk = this->BeginReadFromPath(path, &this->missionDatFile);
+		readOk = this->BeginReadFromPath(path, (void **)&this->missionDatFile);
 		if (!readOk) {
 			return FALSE;
 		}
@@ -2135,13 +2135,13 @@ BOOL FileManager::readMissionDat() {
 		this->missionDatReading->drawRecords = (BatchDrawRecord **)operator new(this->missionDatReading->count * 4);
 		memset(this->missionDatReading->drawRecords, 0, this->missionDatReading->count * 4);
 		{
-			void * file = this->missionDatFile;
-			BYTE * p = (BYTE *)file;
+			MissionDatRecord * file = this->missionDatFile;
+			MissionDatRecord * next = file;
 			HRESULT hr = g_batchBuffer.AllocBuffers();
 			if (hr >= 0) {
 				MissionDatRecord * record;
 				do {
-					record = (MissionDatRecord *)p;
+					record = next;
 					if (record->index >= 0 && record->index < (int)this->missionDatReading->count) {
 						this->missionDatReading->recordHeads[record->index] = new MissionDatRecordHead;
 						*this->missionDatReading->recordHeads[record->index] = *record;
@@ -2150,7 +2150,7 @@ BOOL FileManager::readMissionDat() {
 						this->missionDatReading->drawRecords[record->index] = new BatchDrawRecord;
 						AppendBatchMesh(this->missionDatReading->drawRecords[record->index], record->index, g_pMGameGLInterface, g_drawFactory, (MeshDescription **)&mesh->first);
 					}
-					p += record->size;
+					next = (MissionDatRecord *)((BYTE *)next + record->size);
 				} while (record->index >= 0);
 				g_batchBuffer.CreateMeshHandle();
 			}

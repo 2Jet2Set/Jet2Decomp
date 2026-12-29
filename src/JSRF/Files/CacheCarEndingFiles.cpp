@@ -328,7 +328,7 @@ BOOL FileManager::readCarObj() {
 		break;
 	case 1:
 		wsprintf(binPath, "D:\\Media\\StgObj\\CarObj%02d.bin", reader.cur->id);
-		if (this->BeginReadFromPath(binPath, &reader.file)) {
+		if (this->BeginReadFromPath(binPath, (void **)&reader.file)) {
 			reader.state = 2;
 			goto binHeld;
 		}
@@ -336,8 +336,8 @@ BOOL FileManager::readCarObj() {
 	case 2:
 	binHeld:
 		if (this->FinishRead()) {
-			RelocateSection((FileSection *)reader.file);
-			reader.entry = &((FileSection *)reader.file)->first;
+			RelocateSection(reader.file);
+			reader.entry = &reader.file->first;
 			reader.state = 4;
 		}
 		break;
@@ -526,12 +526,12 @@ BOOL FileManager::readCarObj() {
 		reader.state = 3;
 		break;
 	case 3:
-		reader.cur->dat = reader.file;
+		reader.cur->bin = reader.file;
 		reader.file = NULL;
 		reader.state = 0x1C;
 	case 0x1C:
 		wsprintf(datPath, "D:\\Media\\StgObj\\CarObj%02d.dat", reader.cur->id);
-		if (this->BeginReadFromPath(datPath, &reader.file)) {
+		if (this->BeginReadFromPath(datPath, (void **)&reader.file)) {
 			reader.state = 0x1D;
 			goto datHeld;
 		}
@@ -539,8 +539,8 @@ BOOL FileManager::readCarObj() {
 	case 0x1D:
 	datHeld:
 		if (this->FinishRead()) {
-			RelocateSection((FileSection *)reader.file);
-			reader.entry = &((FileSection *)reader.file)->first;
+			RelocateSection(reader.file);
+			reader.entry = &reader.file->first;
 			reader.state = 0x1F;
 		}
 		break;
@@ -753,9 +753,9 @@ void FileManager::freeCarObj(UINT id) {
 			operator delete(reader.cur->tracks);
 			reader.cur->tracks = NULL;
 		}
-		if (reader.cur->dat != NULL) {
-			VirtualFree(reader.cur->dat, 0, MEM_RELEASE);
-			reader.cur->dat = NULL;
+		if (reader.cur->bin != NULL) {
+			VirtualFree(reader.cur->bin, 0, MEM_RELEASE);
+			reader.cur->bin = NULL;
 		}
 		operator delete(reader.cur);
 		reader.cur = NULL;
@@ -832,9 +832,9 @@ void FileManager::freeCarObj(UINT id) {
 			operator delete(obj->tracks);
 			obj->tracks = NULL;
 		}
-		if (obj->dat != NULL) {
-			VirtualFree(obj->dat, 0, MEM_RELEASE);
-			obj->dat = NULL;
+		if (obj->bin != NULL) {
+			VirtualFree(obj->bin, 0, MEM_RELEASE);
+			obj->bin = NULL;
 		}
 		*obj->ptrToNextOfPrev = obj->next;
 		if (obj->next != NULL) {
@@ -892,9 +892,9 @@ void FileManager::MakeEndingTextures(FileSection * file) {
 		DWORD * out = this->ending.textures;
 		do {
 			FileSectionEntry * cur = entry;
-			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
+			entry = NEXT_ENTRY(file, cur);
 			if (cur->size > 0) {
-				*out = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
+				*out = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 			}
 			i++;
 			out++;

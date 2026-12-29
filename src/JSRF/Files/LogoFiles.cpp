@@ -57,11 +57,11 @@ void FileManager::MakeLogoTextures(FileSection * file) {
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
 		if (entry->size > 0) {
-			this->logoTextures[i] = g_textureSlots.ParseTexture((BYTE *)file + entry->offset);
+			this->logoTextures[i] = g_textureSlots.ParseTexture(SECTION_DATA(void, file, entry));
 		} else {
 			this->logoTextures[i] = 0xFFFFFFFF;
 		}
-		entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+		entry = NEXT_ENTRY(file, entry);
 		this->logoTexCount++;
 	}
 }

@@ -10,6 +10,7 @@ of that class; it counts the users of the common sounds and of its own.
 #include <string.h>
 #include "PlayerFileLoaders.hpp"
 #include "../Core/CTextureSlots.hpp"
+#include "../Core/KeyframeAnimation.hpp" // CameraAnimFile
 #include "../Sound/TrtSoundXbox.hpp"
 
 extern UINT g_PlayerSharedAnimsMap[24];             // SharedAnimsId of each player
@@ -97,7 +98,7 @@ void FileManager::ParseSharedAnims(FileSection * file, LoadedSharedAnims * anims
 		switch (i) {
 		case 0:
 			if (entry->size != 0) {
-				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				if (section->first.size != 0) {
 					anims->stats = (PlayerStatsBlock *)((BYTE *)section + section->first.offset);
 					PlayerStatsBlock * stats = anims->stats;
@@ -109,41 +110,41 @@ void FileManager::ParseSharedAnims(FileSection * file, LoadedSharedAnims * anims
 			break;
 		case 1:
 			if (entry->size != 0) {
-				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				FileSectionEntry * e = &section->first;
 				for (UINT j = 0; j < section->count; j++) {
 					if (j >= 0x149) {
 						break;
 					}
 					if (e->size != 0) {
-						Motion * data = (Motion *)((BYTE *)section + e->offset);
+						Motion * data = SECTION_DATA(Motion, section, e);
 						RelocateMotion(data);
 						anims->motions[j] = data;
 					}
-					e = (FileSectionEntry *)((BYTE *)section + e->next);
+					e = NEXT_ENTRY(section, e);
 				}
 			}
 			break;
 		case 2:
 			if (entry->size != 0) {
-				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				FileSectionEntry * e = &section->first;
 				for (UINT j = 0; j < section->count; j++) {
 					if (j >= 4) {
 						break;
 					}
 					if (e->size != 0) {
-						CameraAnim * data = (CameraAnim *)((BYTE *)section + e->offset + 8);
+						CameraAnim * data = &SECTION_DATA(CameraAnimFile, section, e)->anim;
 						RelocateCameraMotion(data);
 						anims->cameraMotions[j] = data;
 					}
-					e = (FileSectionEntry *)((BYTE *)section + e->next);
+					e = NEXT_ENTRY(section, e);
 				}
 			}
 			break;
 		case 3:
 			if (entry->size != 0) {
-				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				if (section->first.size != 0) {
 					anims->tables = (PlayerTables *)((BYTE *)section + section->first.offset);
 					PlayerTables * tables = anims->tables;
@@ -157,7 +158,7 @@ void FileManager::ParseSharedAnims(FileSection * file, LoadedSharedAnims * anims
 				}
 			}
 		}
-		entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+		entry = NEXT_ENTRY(file, entry);
 	}
 }
 
@@ -173,7 +174,7 @@ void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character
 		switch (i) {
 		case 0:
 			if (entry->size != 0) {
-				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				if (section->first.size != 0) {
 					character->binStats = (PlayerStatsBlock *)((BYTE *)section + section->first.offset);
 					PlayerStatsBlock * stats = character->binStats;
@@ -185,41 +186,41 @@ void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character
 			break;
 		case 1:
 			if (entry->size != 0) {
-				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				FileSectionEntry * e = &section->first;
 				for (UINT j = 0; j < section->count; j++) {
 					if (j >= 0x149) {
 						break;
 					}
 					if (e->size != 0) {
-						Motion * data = (Motion *)((BYTE *)section + e->offset);
+						Motion * data = SECTION_DATA(Motion, section, e);
 						RelocateMotion(data);
 						character->binMotions[j] = data;
 					}
-					e = (FileSectionEntry *)((BYTE *)section + e->next);
+					e = NEXT_ENTRY(section, e);
 				}
 			}
 			break;
 		case 2:
 			if (entry->size != 0) {
-				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				FileSectionEntry * e = &section->first;
 				for (UINT j = 0; j < section->count; j++) {
 					if (j >= 4) {
 						break;
 					}
 					if (e->size != 0) {
-						CameraAnim * data = (CameraAnim *)((BYTE *)section + e->offset + 8);
+						CameraAnim * data = &SECTION_DATA(CameraAnimFile, section, e)->anim;
 						RelocateCameraMotion(data);
 						character->binCameraMotions[j] = data;
 					}
-					e = (FileSectionEntry *)((BYTE *)section + e->next);
+					e = NEXT_ENTRY(section, e);
 				}
 			}
 			break;
 		case 3:
 			if (entry->size != 0) {
-				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				if (section->first.size != 0) {
 					character->binTables = (PlayerTables *)((BYTE *)section + section->first.offset);
 					PlayerTables * tables = character->binTables;
@@ -233,7 +234,7 @@ void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character
 				}
 			}
 		}
-		entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+		entry = NEXT_ENTRY(file, entry);
 	}
 }
 

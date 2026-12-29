@@ -17,7 +17,7 @@ struct MapRecord {
 	UINT motionCount;
 	void ** tables;
 	UINT tableCount;
-	void * file;
+	FileSection * file;
 	MapRecord ** prevNext;
 	MapRecord * next;
 };

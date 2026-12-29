@@ -57,10 +57,10 @@ void * FileManager::getTitle(UINT id, int kind, DWORD z) {
 void FileManager::MakeTitleBinTables(FileSection * file) {
 	FileSectionEntry * fileEntry = &file->first;
 	for (UINT section = 0; section < file->count; section++) {
-		FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)file + fileEntry->offset);
+		FileSectionEntry * entry = SECTION_DATA(FileSectionEntry, file, fileEntry);
 		FileSection * data = (FileSection *)entry;
 		entry++;
-		fileEntry = (FileSectionEntry *)((BYTE *)file + fileEntry->next);
+		fileEntry = NEXT_ENTRY(file, fileEntry);
 		UINT i;
 		switch (section) {
 		case 1:
@@ -69,12 +69,12 @@ void FileManager::MakeTitleBinTables(FileSection * file) {
 				this->title.motions = (Motion **)operator new(this->title.motionCount * 4);
 				for (i = 0; i < this->title.motionCount; i++) {
 					if (entry->size > 0) {
-						this->title.motions[i] = (Motion *)((BYTE *)data + entry->offset);
+						this->title.motions[i] = SECTION_DATA(Motion, data, entry);
 						RelocateMotion(this->title.motions[i]);
 					} else {
 						this->title.motions[i] = NULL;
 					}
-					entry = (FileSectionEntry *)((BYTE *)data + entry->next);
+					entry = NEXT_ENTRY(data, entry);
 				}
 			} else {
 				this->title.motions = NULL;
@@ -86,11 +86,11 @@ void FileManager::MakeTitleBinTables(FileSection * file) {
 				this->title.partTextures = (UINT **)operator new(this->title.partTexturesCount * 4);
 				for (i = 0; i < this->title.partTexturesCount; i++) {
 					if (entry->size > 0) {
-						this->title.partTextures[i] = (UINT *)((BYTE *)data + entry->offset);
+						this->title.partTextures[i] = SECTION_DATA(UINT, data, entry);
 					} else {
 						this->title.partTextures[i] = NULL;
 					}
-					entry = (FileSectionEntry *)((BYTE *)data + entry->next);
+					entry = NEXT_ENTRY(data, entry);
 				}
 			} else {
 				this->title.partTextures = NULL;
@@ -109,8 +109,8 @@ void FileManager::MakeTitleBinTables(FileSection * file) {
 // (0xFFFFFFFF when a section has no data) and the models.
 void FileManager::MakeTitleDatTables(FileSection * file) {
 	FileSectionEntry * fileEntry = &file->first;
-	FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)file + fileEntry->offset);
-	FileSectionEntry * secondEntry = (FileSectionEntry *)((BYTE *)file + fileEntry->next);
+	FileSectionEntry * entry = SECTION_DATA(FileSectionEntry, file, fileEntry);
+	FileSectionEntry * secondEntry = NEXT_ENTRY(file, fileEntry);
 	FileSection * section = (FileSection *)entry;
 	entry++;
 	UINT i = 0;
@@ -119,16 +119,16 @@ void FileManager::MakeTitleDatTables(FileSection * file) {
 		this->title.textures = (DWORD *)operator new(this->title.textureCount * 4);
 		for (i = 0; i < this->title.textureCount; i++) {
 			if (entry->size > 0) {
-				this->title.textures[i] = g_textureSlots.ParseTexture((BYTE *)section + entry->offset);
+				this->title.textures[i] = g_textureSlots.ParseTexture(SECTION_DATA(void, section, entry));
 			} else {
 				this->title.textures[i] = 0xFFFFFFFF;
 			}
-			entry = (FileSectionEntry *)((BYTE *)section + entry->next);
+			entry = NEXT_ENTRY(section, entry);
 		}
 	} else {
 		this->title.textures = NULL;
 	}
-	entry = (FileSectionEntry *)((BYTE *)file + secondEntry->offset);
+	entry = SECTION_DATA(FileSectionEntry, file, secondEntry);
 	section = (FileSection *)entry;
 	entry++;
 	this->title.modelCount = section->count;
@@ -136,8 +136,8 @@ void FileManager::MakeTitleDatTables(FileSection * file) {
 		this->title.models = (CModel **)operator new(this->title.modelCount * 4);
 		for (i = 0; i < this->title.modelCount; i++) {
 			if (entry->size > 0) {
-				ModelNode * data = (ModelNode *)((BYTE *)section + entry->offset + 0x10);
-				RelocateModel((FileSection *)((BYTE *)section + entry->offset), data);
+				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, section, entry)->first;
+				RelocateModel(SECTION_DATA(FileSection, section, entry), data);
 				this->title.models[i] = new CModel;
 				this->title.models[i]->flags &= ~0x40;
 				this->title.models[i]->flags |= 0x40;
@@ -147,7 +147,7 @@ void FileManager::MakeTitleDatTables(FileSection * file) {
 			} else {
 				this->title.models[i] = NULL;
 			}
-			entry = (FileSectionEntry *)((BYTE *)section + entry->next);
+			entry = NEXT_ENTRY(section, entry);
 		}
 	} else {
 		this->title.models = NULL;

@@ -24,4 +24,8 @@ struct FileSection {
 	FileSectionEntry first; // 0x10
 };
 
+// What an entry of a section points to
+#define SECTION_DATA(type, section, entry) ((type *)((BYTE *)(section) + (entry)->offset))
+#define NEXT_ENTRY(section, entry)         ((FileSectionEntry *)((BYTE *)(section) + (entry)->next))
+
 #endif

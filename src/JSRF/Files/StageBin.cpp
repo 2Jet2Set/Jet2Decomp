@@ -68,21 +68,21 @@ void StageBin::KeepBackdropMotions(FileSection * file) {
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
 		if (entry->size != 0) {
-			FileSection * chunk = (FileSection *)((BYTE *)file + entry->offset);
+			FileSection * chunk = SECTION_DATA(FileSection, file, entry);
 			FileSectionEntry * sub = &chunk->first;
 			for (UINT k = 0; k < chunk->count; k++) {
 				if (k >= 5) {
 					break;
 				}
 				if (sub->size != 0) {
-					Motion * data = (Motion *)((BYTE *)chunk + sub->offset);
+					Motion * data = SECTION_DATA(Motion, chunk, sub);
 					RelocateMotion(data);
 					this->backdropMotions[i][k] = data;
 				}
-				sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
+				sub = NEXT_ENTRY(chunk, sub);
 			}
 		}
-		entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+		entry = NEXT_ENTRY(file, entry);
 	}
 }
 
@@ -100,14 +100,14 @@ void StageBin::LoadExtraModels(FileSection * file) {
 			UINT n = i >> 1;
 			if (i & 1) {
 				if (entry->size != 0) {
-					FileSection * chunk = (FileSection *)((BYTE *)file + entry->offset);
+					FileSection * chunk = SECTION_DATA(FileSection, file, entry);
 					FileSectionEntry * sub = &chunk->first;
 					for (k = 0; k < chunk->count; k++) {
 						if (k >= 5) {
 							break;
 						}
 						if (sub->size != 0) {
-							FileSection * data = (FileSection *)((BYTE *)chunk + sub->offset);
+							FileSection * data = SECTION_DATA(FileSection, chunk, sub);
 							RelocateModel(data, (ModelNode *)&data->first);
 							this->backdropModels[n][k] = new CModel;
 							this->backdropModels[n][k]->flags &= ~2;
@@ -117,11 +117,11 @@ void StageBin::LoadExtraModels(FileSection * file) {
 							this->backdropModels[n][k]->partTextures = this->backdropPartTextures[n][k];
 							this->backdropModels[n][k]->drawMode = 0;
 						}
-						sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
+						sub = NEXT_ENTRY(chunk, sub);
 					}
 				}
 			} else if (entry->size != 0) {
-				FileSection * chunk = (FileSection *)((BYTE *)file + entry->offset);
+				FileSection * chunk = SECTION_DATA(FileSection, file, entry);
 				FileSectionEntry * sub = &chunk->first;
 				for (k = 0; k < chunk->count; k++) {
 					if (k >= 5) {
@@ -130,64 +130,64 @@ void StageBin::LoadExtraModels(FileSection * file) {
 					if (sub->size != 0) {
 						UINT * texture = (UINT *)operator new(sub->size);
 						this->backdropPartTextures[n][k] = texture;
-						memcpy(texture, (BYTE *)chunk + sub->offset, sub->size);
+						memcpy(texture, SECTION_DATA(void, chunk, sub), sub->size);
 					}
-					sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
+					sub = NEXT_ENTRY(chunk, sub);
 				}
 			}
 		} else {
 			switch (i) {
 			case 22:
 				if (entry->size != 0) {
-					FileSection * chunk = (FileSection *)((BYTE *)file + entry->offset);
+					FileSection * chunk = SECTION_DATA(FileSection, file, entry);
 					FileSectionEntry * sub = &chunk->first;
 					for (k = 0; k < chunk->count; k++) {
 						if (k >= 10) {
 							break;
 						}
 						if (sub->size != 0) {
-							this->key101Handles[k] = g_textureSlots.ParseTexture((BYTE *)chunk + sub->offset);
+							this->key101Handles[k] = g_textureSlots.ParseTexture(SECTION_DATA(void, chunk, sub));
 						}
-						sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
+						sub = NEXT_ENTRY(chunk, sub);
 					}
 				}
 				break;
 			case 21:
 				if (entry->size != 0) {
-					FileSection * chunk = (FileSection *)((BYTE *)file + entry->offset);
+					FileSection * chunk = SECTION_DATA(FileSection, file, entry);
 					FileSectionEntry * sub = &chunk->first;
 					for (k = 0; k < chunk->count; k++) {
 						if (k >= 10) {
 							break;
 						}
 						if (sub->size != 0) {
-							BYTE * data = (BYTE *)chunk + sub->offset;
+							BYTE * data = SECTION_DATA(BYTE, chunk, sub);
 							this->key100Handles[k] = g_textureSlots.ParseTexture(data);
 						}
-						sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
+						sub = NEXT_ENTRY(chunk, sub);
 					}
 				}
 				break;
 			case 20:
 				if (entry->size != 0) {
-					FileSection * chunk = (FileSection *)((BYTE *)file + entry->offset);
+					FileSection * chunk = SECTION_DATA(FileSection, file, entry);
 					FileSectionEntry * sub = &chunk->first;
 					for (k = 0; k < chunk->count; k++) {
 						if (k >= 5) {
 							break;
 						}
 						if (sub->size != 0) {
-							BYTE * data = (BYTE *)chunk + sub->offset;
+							BYTE * data = SECTION_DATA(BYTE, chunk, sub);
 							this->extraTextures[this->extraTextureCount] = g_textureSlots.ParseTexture(data);
 							this->extraTextureCount++;
 						}
-						sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
+						sub = NEXT_ENTRY(chunk, sub);
 					}
 				}
 				break;
 			}
 		}
-		entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+		entry = NEXT_ENTRY(file, entry);
 	}
 }
 

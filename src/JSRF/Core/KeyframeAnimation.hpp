@@ -84,6 +84,13 @@ struct CameraAnim {
 	short            version; // 0x08, 0x1C1 (RelocateCameraMotion)
 };
 
+// A camera animation as a data file holds it
+struct CameraAnimFile {
+	DWORD      unused_0x00;
+	DWORD      unused_0x04;
+	CameraAnim anim;     // 0x08
+};
+
 // Camera of an animation at a frame: in is copied to out, then the keyed
 // values are set
 void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, CameraBlock * out);

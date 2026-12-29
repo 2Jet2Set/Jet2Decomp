@@ -142,7 +142,7 @@ struct CarObjectReader {
 	UINT            id;       // 0x1628
 	UINT            state;    // 0x162C
 	DWORD           subState;         // 0x1630, only cleared by the constructor
-	void *          file;     // 0x1634, the .bin, then the .dat
+	FileSection *   file;     // 0x1634, the .bin, then the .dat
 	FileSection *   section;  // 0x1638
 	FileSectionEntry * entry; // 0x163C, the next section of the file
 	BOOL            pending;  // 0x1640, set by initCarObj, cleared when the read is over
@@ -156,7 +156,7 @@ struct GarageReader {
 	UINT                id;               // 0x1730
 	UINT                state;            // 0x1734
 	DWORD               subState;         // 0x1738, only cleared by the constructor
-	void *              file;             // 0x173C, the .bin, then the .dat
+	FileSection *       file;             // 0x173C, the .bin, then the .dat
 	FileSection *       section;          // 0x1740
 	FileSectionEntry *  entry;            // 0x1744, the next section of the file
 	BOOL                pending;          // 0x1748, 0 once the garage is loaded
@@ -188,13 +188,13 @@ struct FileManager : CActBase {
 	LoadedMissionDat *   missionDatReading;                    // 0x1B4, the one being read
 	UINT                     missionDatState;                    // 0x1B8, its read state
 	UINT                     missionDatId;                    // 0x1BC, its id
-	void *                   missionDatFile;                    // 0x1C0, its file
+	MissionDatRecord *       missionDatFile;                    // 0x1C0, its file
 	StagePtrs * stages; // 0x1C4
 	StagePtrs ** stagesTail;               // 0x1C8
 	StagePtrs * stagePending; // 0x1CC
 	UINT stgBinLoadState; // 0x1D0
 	UINT stageId; // 0x1D4
-	void * stageFileBuf; // 0x1D8
+	FileSection * stageFileBuf; // 0x1D8
 	UINT stageNextModelSet; // 0x1DC
 	UINT stageModelSetEnd; // 0x1E0
 	LoadedCharacter * characters; // 0x1E4
@@ -243,7 +243,7 @@ struct FileManager : CActBase {
 	UINT stageObjId; // 0x15D8
 	UINT stageObjState; // 0x15DC
 	UINT unused_0x15E0;           // 0x15E0
-	void * stageObjFileBuf; // 0x15E4
+	FileSection * stageObjFileBuf; // 0x15E4
 	FileSection * stageObjSection; // 0x15E8
 	FileSectionEntry * stageObjEntry; // 0x15EC, the next section of the file
 	FileSection * stageObjCurrentSection; // 0x15F0
@@ -275,14 +275,14 @@ struct FileManager : CActBase {
 	UINT mapId; // 0x168C
 	UINT mapState; // 0x1690
 	DWORD unused_0x1694;      // 0x1694
-	void * mapFile; // 0x1698
+	FileSection * mapFile; // 0x1698
 	FileSection * mapSection; // 0x169C
 	FileSectionEntry * mapNextSection; // 0x16A0
 	FileSection * mapCurrentSection; // 0x16A4
 	DWORD unused_0x16A8;    // 0x16A8
 	BOOL mapReadPending; // 0x16AC
 	UINT effectState; // 0x16B0, read state of readEffect
-	DWORD effectFileBuf; // 0x16B4
+	FileSection * effectFileBuf; // 0x16B4
 	DWORD effectId; // 0x16B8
 	DWORD unused_0x16BC;        // 0x16BC
 	DWORD effectQueued[25]; // 0x16C0
