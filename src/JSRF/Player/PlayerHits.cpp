@@ -4,15 +4,8 @@ CPlayer methods 0x00090640-0x000947E0.
 
 #include "PlayerHits.hpp"
 
-// Moves the player one step (speedForwards along its heading) and resolves
-// the contacts of the five body points; on a contact *out gets the
-// heading to take. Same shape as MoveStep / MoveAirborne for a wall
-// ride: the stage is probed along the side (+-radius, a float at
-// PlayerStats 0x134 of the move block) first. The result is 3 when the
-// points find no contact.
-// The probe of the side the wall is on sets wall when it hits, and the
-// contact path runs behind both; a result of 3 skips the heading and the
-// airborne move.
+// One step of a wall ride along the heading. Returns 3 while the wall goes on and nothing touches the body; else
+// MoveAirborne makes the step, and *out is the side the body was hit from (TargetDirectionClass).
 // Address: 0x00090640
 // Status: matching
 int CPlayer::MoveWallRide(int * out) {

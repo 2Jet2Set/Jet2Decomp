@@ -131,20 +131,8 @@ void CPlayer::lose() {
 	((CPlayerInput *)getParentAction())->state = 12;
 }
 
-// Uses the item the player holds (fromButton is 1 when the button is pressed: without it only an
-// item of the boost, the can and the dash is used; returns whether the boost
-// was started). Without an item (heldItem -1) the button spends the cans of
-// a boost; with the lock-on of a point of type 0 or 1 it turns the player to
-// it. Each item then does its own thing, or throws, and leaves the player
-// holding nothing.
-// The tests nest down to one return (the original prologue and lazy pushes).
-// The point's target sets found as the nearest player does, so the two share
-// one throw: that is what lets VC7 share one "push 1; mov ecx, esi; call
-// ThrowBombOrBall" tail among those two throws, BOMB1 and the ball, where a separate
-// call per throw hoists "mov ecx, esi" above the pushes. found is cleared
-// before target is set (store order), and vsItemPicture is read into a local
-// before its test: without it VC7 rematerializes edi = -1 before ebp = 0 on
-// the loop break edge.
+// The button without an item: spends cans on a boost and turns towards the point locked on. With one: uses the
+// item or throws it. With fromButton clear no boost starts. Returns whether one did.
 // Address: 0x0009C690
 // Status: matching
 int CPlayer::useItem(int fromButton) {

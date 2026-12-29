@@ -16,22 +16,8 @@ void CPlayer::UpdateClearOverlay() {
 	this->ClearOverlayState();
 }
 
-// Starts the throw of an item (a spray-can attack, say) at the target of the
-// lock-on, or ahead of the player without one. isBall picks the slot
-// (projectileType for a bomb, else ballMode); targetId is the target's id, or -1 for the
-// one lockOnPointId names. Returns 0 while a throw is in progress.
-// The direction (0-7) is the angle to the target cut into eight sectors; the
-// two tables are chosen by whether IsFacingBackwards holds. On skates (movement
-// state 0 or 1, and not IsFacingBackwards) the throw is an attack stance
-// (animationLocked = 1, animation 0xB0 + direction); otherwise an animation
-// 0x102 + direction is started through EntryAnimationFrames.
-// The original keeps -1 (edi) and 6 (ebp) in registers from the top and zero
-// (ebx) only for the last part. That needs the store of 6 to throwTimer written
-// in every case of the stance switch (VC7 merges them back into one store
-// after it): the extra uses of 6 win it a register over 0. The stack slots
-// (target at esp+0x10, scratch vector at esp+0x1C) match only with the two
-// vectors in one array. The last backwards step is a ternary of 7 and 5 (setg;
-// lea [eax+eax+5]; mov), not arithmetic on the comparison.
+// Starts to throw a bomb, or the ball when isBall is set, at the player targetId, at the one locked on, or
+// straight ahead when there is neither. Returns 0 while an earlier throw is still under way.
 // Address: 0x0009B4E0
 // Status: matching
 int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
@@ -40,7 +26,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 	}
 	this->throwsBall = isBall;
 	D3DVECTOR vectors[2]; // [0] the target, [1] a scratch vector
-	int direction;
+	int direction;   // which of the eight throw animations
 	if (this->lockOnPointId == -1 && targetId == -1) {
 		if (isBall == 0) {
 			this->projectileType = 2;

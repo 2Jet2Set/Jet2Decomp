@@ -271,15 +271,8 @@ int CPlayer::SkateStepAfterContact() {
 	return UpdateSkateActions(1);
 }
 
-// The skate state step: turns the player towards the lock-on target, the graffiti camera or
-// the stick, brakes, starts the boost slide (sliding) and picks the animation (requestedAnimation).
-// Layout notes (docs/compiler.md, tail merging): the branches are written in the
-// original's block order (the else-if chain of the stick path and of the standing path,
-// `!= 0` cases first); `idleTimer = 0` is written once after the boost and stick chains,
-// and VC7 copies that one-store join block into every branch (the original's separate
-// `idleTimer = 0; jmp` copies). The steer tail is written in both paths and VC7
-// cross-jumps the stick path into the boost path's call. The spin test sets a
-// flag in each arm, which VC7 threads into one `je` per test past the spin.
+// One step of skating: turns the player towards the boost's target, the tag being sprayed or the stick, brakes,
+// starts the boost slide and picks the animation.
 // Address: 0x000A0F10
 // Status: matching
 void CPlayer::UpdateSkate() {

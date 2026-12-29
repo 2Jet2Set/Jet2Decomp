@@ -943,33 +943,9 @@ void CPlayer::Exec1Default() {
 
 // Address: 0x00081860
 // Status: matching
-// Draws the player for draw phase 5 (the model with its parts, the owned
-// models, the ball and the giza model), 13
-// (the three effects at bones of the model) and 15 and 16. The effect scale
-// in phase 5 interpolates three graphics settings by the camera distance, the
-// depth and the camera angle, each in place. pts holds the screen position,
-// its view space form and the camera points a (pts[2]) and b (pts[3]); b is
-// transformed without being set (as in the original).
-// The frame: screen, view, a and b are one array pts[4] and the two camera
-// directions d[2] (separate locals are placed differently whatever their
-// declaration order or scope). The view-space point of m_fZ is a block local
-// and the one of the depth a phase-5 local declared after dist: they share
-// one 16-byte slot below d (at function scope p cannot share it; one of them
-// is 16 bytes, here v; D3DVECTOR4 p or float[4] give the same frame; both 12
-// bytes leave the frame 4 short), and the later declaration puts v.z before
-// dist in the scale product. The
-// interpolations store each step into their variable (GS_LERP), so the
-// depth steps live in v.z as in the original. The inverse-translation
-// products are written parent[j] * t[i]: in the other order the operands of
-// every fmul swap (source order breaks the tie).
-// The first modelVisible block of phase 5 pops the matrix in both arms (VC7
-// merges the two calls). Written once after the if, the 1.0f and 1.75f of
-// that block are loaded at their first uses and 1.0f stays in esi through
-// the whole case, which spills the first blend and adds a frame slot; the
-// extra block before the merge gives the original's loads into esi and ebp
-// before the test, used only in that block (docs/compiler.md:
-// constant registers split by branch blocks). An if/else with the pop in
-// both arms of the second effect of phase 13 does the same.
+// Draws the player. Pass 5: the model, its parts, the ball in the hand, and the giza model, whose strength
+// follows the camera's distance, depth and turn (graphics settings). Pass 13 feeds the ribbons, 15 and 16 the
+// shadow.
 void CPlayer::DrawPlayer(unsigned phase) {
 	if (this->invisible && (g_lpActMan->m_CurrentDrawActID != this->cameraActID
 		|| ((CPlayerInput *)this->getParentAction())->state == 4)) {
@@ -1157,7 +1133,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 			}
 			TransformVertex((float *)&pts[2], g_lpActMan->m_pCurrentDraw->lastCameraTarget);
-			TransformVertex((float *)&pts[3], (float *)&pts[3]);
+			TransformVertex((float *)&pts[3], (float *)&pts[3]);   // the original never sets this point
 			float dist = vDist(&pts[2], (D3DVECTOR *)g_lpActMan->m_pCurrentDraw->cameraTarget);
 			if (dist < GS(GST_GIZA_CAMTRT_ND)) {
 				dist = GS(GST_GIZA_CAMTRT_NR);
@@ -1532,21 +1508,9 @@ void CPlayer::PathPointAt(D3DVECTOR * out, D3DVECTOR * from, GrindPathNode * poi
 
 // Address: 0x00082FB0
 // Status: matching
-// Push-out vector of three contacts. Contacts with nearly parallel normals
-// (within 10 degrees) are reduced to two for PushOut2; if two contact
-// planes intersect, they are merged into one plane in contacts[1]; with three
-// planes nearly sharing a line (within 10 degrees) the pushes are summed; else
-// the corner of the three planes moved by their depths is used.
-// Every case is an early return with its own call. VC7 allocates registers
-// with the separate blocks (the call of the 1-2 parallel case puts &line01 of
-// the next test in eax) and only then merges identical tails: the 1-2
-// parallel call, and the 0-1 and 1-2 merges with their contacts[1] stores,
-// end in one copy of the last tail. An empty then-branch jumping to one final
-// call gives the original's layout but edx for &line01; `if (!c)` around the
-// rest also cross-jumps the first two early calls. vNorm is written in each
-// depth branch (VC7 hoists lea ecx, &plane.normal above the depth test and
-// merges the tails). The moved planes put their depth products in
-// parentheses as in PushOut2 (schedule).
+// The push that frees the player from three contacts. Two that face the same way (within 10 degrees), or whose
+// planes are parallel but apart, become one for PushOut2. When the three planes nearly share a line their pushes
+// are summed; else it is the way between the corner of the three planes and that of the planes moved back.
 void CPlayer::PushOut3(D3DVECTOR * out, CollisionContact * contacts) {
 	CollisionPlane plane;
 	float depth;
@@ -2350,22 +2314,14 @@ void CPlayer::PushOut2(D3DVECTOR * out, CollisionContact * contacts) {
 
 // Address: 0x0007F340
 // Status: matching
-// The if/else with the zero case last gives the original's test (jbe) and
-// frame. The sum is cleared with vZero (the original stores edx, the zero of
-// the count test, and loads sum.y back onto the FPU; float zeros or memset
-// give fld 0.0 or a second zero register), and copied to out per
-// component (sum.x and sum.y stay on the FPU). The y product in parentheses
-// makes the remainder loop load depth before normal.y as
-// the original does: VC7 orders commutative operands by tree weight, not by
-// source order (docs/compiler.md, commutative operand order).
-// Sum of the pushes (normal times depth) of count contacts.
+// The sum of the contacts' pushes, each its normal times its depth.
 void CPlayer::SumPushes(D3DVECTOR * out, CollisionContact * contacts, UINT count) {
 	if (count > 0) {
 		D3DVECTOR sum;
 		vZero(&sum);
 		for (UINT i = 0; i < count; i++) {
 			sum.x += contacts[i].plane.normal.x * contacts[i].depth;
-			sum.y += (contacts[i].plane.normal.y * contacts[i].depth);
+			sum.y += (contacts[i].plane.normal.y * contacts[i].depth);   // the brackets decide the order of the loads
 			sum.z += contacts[i].plane.normal.z * contacts[i].depth;
 		}
 		out->x = sum.x;

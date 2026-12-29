@@ -593,20 +593,10 @@ UINT CPlayer::DropSteepContacts(CollisionContact * contacts, UINT count) {
 
 // Address: 0x00088620
 // Status: matching
-// Collects the contacts of a sphere of the given radius swept from from to
-// to into contacts (count used, at most 20): each touched triangle with a
-// positive depth joins a contact whose plane it nearly shares (its corners
-// added, the deeper depth kept) or makes a new one; object triangles are
-// skipped while the parent state is 3. Then drops contacts that lie wholly
-// behind another one, and of two contacts behind each other keeps the one
-// with surface flag 0x100, else the one facing the sweep more (the shallower
-// one when the sweep is too short). Returns the new count.
-// Shape notes: the hit loops share one index i (declared in the hit block),
-// the two removal passes share another, and j serves every loop; with
-// per-loop indices VC7 homes them differently and keeps count in a register.
-// Each removal arm ends in its own `i--; break;`. The two tie tests are
-// written negated (`!(a < b)`, `!(a > b)`) because the original removes j
-// exactly when the test holds and i otherwise, NaN included.
+// Sweeps a sphere from `from` to `to` and gathers what it touches in contacts, at most 20. A triangle joins the
+// contact whose plane it shares, or makes a new one; objects are skipped while skating to a target. A contact
+// wholly behind another goes. Of two behind each other the one with surface flag 0x100 stays, else the one that
+// faces the sweep more (the shallower one when there is hardly any sweep). Returns the new count.
 UINT CPlayer::SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, CollisionContact * contacts, UINT count, UINT mask, float radius) {
 	SegmentHits hits;
 	UINT j;
@@ -768,20 +758,9 @@ UINT CPlayer::SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, Col
 
 // Address: 0x00088F30
 // Status: matching
-// SweepSphere for five spheres: sweeps each from to[n] back to from[n] and
-// takes the triangles whose plane lies more than radius from to[n] (depth
-// radius - distance, negative). A triangle merging into a contact adds its
-// corners only while contacts[count], one past the last contact, has
-// madeBySphere clear (the original tests that record, not contacts[j]); new
-// contacts get madeBySphere 0. The removal passes skip the pairs made by
-// SweepSphere (madeBySphere set) as in the original. Returns the new count.
-// Written in the shape that matches SweepSphere (shared hit-loop and
-// removal-pass indices, j for every loop, one `i--; break;` per removal arm,
-// negated tie tests: the original removes j when i.depth < j.depth); with it
-// count stays in its argument slot and i in ebp as in the original. The last
-// pass selects a separate removal index k explicitly in both comparison
-// outcomes. Initializing k to j and assigning only the i outcomes changes
-// register allocation and merges different copy tails.
+// SweepSphere for the five body points, swept from to[n] back to from[n]: takes the triangles more than radius
+// away from to[n], with a negative depth. Contacts that SweepSphere made (madeBySphere) are not weighed against
+// each other again. Returns the new count.
 UINT CPlayer::SweepBody(D3DVECTOR * from, D3DVECTOR * to, CollisionContact * contacts, UINT count, UINT mask, float radius) {
 	SegmentHits hits;
 	UINT j;
@@ -796,7 +775,7 @@ UINT CPlayer::SweepBody(D3DVECTOR * from, D3DVECTOR * to, CollisionContact * con
 				if (depth < 0.0f) {
 					for (j = 0; j < count; j++) {
 						if (this->IsSamePlane(&contacts[j].plane, &plane, stage[i].vertices)) {
-							if (contacts[count].madeBySphere == 0) {
+							if (contacts[count].madeBySphere == 0) {   // the original tests the record behind the last contact, not contacts[j]
 								for (UINT k = 0; k < 3; k++) {
 									UINT used = contacts[j].pointCount;
 									UINT m;
@@ -841,7 +820,7 @@ UINT CPlayer::SweepBody(D3DVECTOR * from, D3DVECTOR * to, CollisionContact * con
 					if (depth < 0.0f) {
 						for (j = 0; j < count; j++) {
 							if (this->IsSamePlane(&contacts[j].plane, &plane, &objects[i].vertices[3])) {
-								if (contacts[count].madeBySphere == 0) {
+								if (contacts[count].madeBySphere == 0) {   // as above
 									for (UINT k = 0; k < 3; k++) {
 										UINT used = contacts[j].pointCount;
 										UINT m;
@@ -1270,15 +1249,8 @@ void CPlayer::CreatePaintEffect(D3DVECTOR * position) {
 
 // Address: 0x0008A1D0
 // Status: matching
-// Turns the heading to run along the tag being sprayed when the player's
-// vertical plane through its normal crosses the tag outline (an edge, or the
-// first or last edge on the right side); returns the new heading, or yaw.
-// The two points of the plane and the edge with the offset
-// of the hit from its start are arrays: as separate vectors VC7 orders their
-// stack slots by use (the copied point lowest, the side point above line),
-// the arrays keep the original's slots. Each found path computes the angle
-// itself and sets found, which the compiler threads into jumps to the shared
-// block.
+// The heading along the edge of the tag being sprayed that the upright plane through the player and the tag's
+// normal crosses (or, past its ends, along the first or the last edge); yaw when there is none.
 int CPlayer::FollowTagOutline(int yaw) {
 	D3DVECTOR up;
 	D3DVECTOR hit;
@@ -1810,33 +1782,9 @@ void CPlayer::TakeLockOn() {
 
 // Address: 0x0008B3E0
 // Status: matching
-// Looks for a rail (in movement state 5 one met from its back too) ahead of
-// position in the frame of the angles, from the first point of the player file to the
-// same point moved along the heading by the step distance plus the speed
-// (then between the second and third points): returns 2 when one is taken,
-// as in FindRail. Otherwise probes the stage from from to the first
-// point (then between the other two) and takes the surface hit: the angles
-// and slopes of its normal, its plane in plane, its surface flags and kind,
-// and for an object triangle the move of the point since the last frame
-// (+0x190, +0x19C, MapBetweenTriangles). Returns 1 when the stage was hit,
-// else 0. The search radius of state 5 is read one field past the move
-// block (move[invincible + 1].trickJumpThresh, PlayerStats 0x140). The
-// surface code is written once per probe, as the original has it twice.
-// The second probe's object arm passes the triangle and its last-frame copy
-// to MapBetweenTriangles/TriangleTurn the other way round from the first probe
-// (previous = tri.v, tri = previous): at the shared tail the original holds
-// previous in [esp+0x38] and tri in edi, and the second probe's arm stores
-// object + 0x24 into the first and leaves the object itself in edi. A defect
-// of the original (LandOnGrindSurface passes them in the second probe's order);
-// the source keeps it.
-// Shape needed for the match: result = 1 opens all four arms (VC7 hoists it
-// above the object/stage branch of both probes); each arm reads through a
-// block-scope pointer of its type, copies the point directly and sets
-// previous, tri and moved after the plane call (as in LandOnGrindSurface); hit is
-// declared in each probe's block; the forward vector of the heading and the
-// state-5 sweep delta are block locals of their own, so the hit point v is
-// not address-taken and VC7 may schedule its copy loads ahead of the stores
-// (all three share one slot, as in the original).
+// Looks ahead for a rail (when pipe skating also one met from behind) and returns 2 when it takes one. Else
+// probes the stage under the player and takes the ground there: position, slopes, plane and surface, and on an
+// object how far that carried and turned the player since the last frame. Returns 1 on ground, 0 in the air.
 int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * from, CollisionPlane * plane) {
 	SegmentHits probe;
 	D3DVECTOR dir;
@@ -1888,6 +1836,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			delta.x = points[3].x - points[0].x;
 			delta.y = points[3].y - points[0].y;
 			delta.z = points[3].z - points[0].z;
+			// the radius is read from the next move record, which for an invincible player lies past the last one
 			if (g_collisionManager.FindRails(&this->stageQuery.results, &points[0], &points[3], this->stats->move[this->invincible + 1].trickJumpThresh, &hits, &delta, 0, 0x3F, -1)) {
 				rail = TRUE;
 			}
@@ -1951,6 +1900,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			flags = object->flags;
 			MakePlane((float *)plane, (float *)&object->vertices[3], (float *)&object->vertices[4], (float *)&object->vertices[5]);
 			this->groundObjectId = object->objectId;
+			// a defect: the second probe below and LandOnGrindSurface pass the two triangles the other way round
 			previous = object->vertices;
 			tri = &object->vertices[3];
 			moved = &object->point;
@@ -2300,23 +2250,8 @@ BOOL CPlayer::FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 
 // Address: 0x0008C790
 // Status: matching
-// Lands the player on the surface under the rail he grinds: tests a segment
-// across the rail (5 to each side, 1 below) and takes the point and the
-// surface angles; on a moving object also how far it moved and turned
-// since the last frame (+0x190, +0x19C).
-// forward is block-scoped (the original frame is 0x78 bytes), the three
-// pointers are cleared just before the probe and the result is a single
-// variable set there. The segment ends are one seg[2] array (two separate
-// vectors take the wrong slots). The offsets side * 5 are written in each
-// statement (VC7 shares them): with offset locals the z offset is stored and
-// reloaded instead of kept on the FPU (fst; fadd [z]).
-// The object arm reads through a block-scope object pointer (the original
-// keeps it in ebx, which then serves as previous), copies the point
-// directly and sets current, moved and previous after the plane call, in
-// that order: VC7 shares &tri.point with moved (ebp) and spills the
-// triangle pointer across the call into moved's slot, as the original does.
-// hit is declared in the probe's block: at function scope it ranks above
-// moved and the clearing of moved lands in the wrong slot (score 13).
+// Puts the player on the surface under the rail being ridden, with its slopes, and on an object takes over how
+// far that moved and turned since the last frame. Returns whether there is a surface.
 BOOL CPlayer::LandOnGrindSurface() {
 	BOOL result;
 	D3DVECTOR * moved;
@@ -2416,23 +2351,10 @@ BOOL CPlayer::LandOnGrindSurface() {
 
 // Address: 0x0008CB40
 // Status: matching
-// Moves along the lip of the halfpipe the player is over by the speed (as
-// MoveOnPath moves along a path): the lip is one of the stage (lipOnStage) or
-// of the collision object lipObjectId, the position on it is the segment
-// lipSegment and the fraction lipT, run backwards when lipBackwards is set.
-// Writes the new point to out and keeps it in lipPoint while the lip goes on;
-// past its ends asks FindSideLip for a lip from the old point (lipQueryOn says
-// whether one was found). Returns the heading along the
-// segment; when the position is already past an end, angle is returned
-// uninitialized (FindSideLip does not write it), a defect of the original.
-// The segment ends are one ends[2] array: as two vectors VC7 orders the
-// stack slots a, b, d, saved by use, the array gives the original's d,
-// saved, a, b. The segment index is a separate local in each direction's
-// block: one function-scope index takes a register of its own, and VC7 then
-// clears the fields through eax instead of keeping 0 in ebp up to the
-// lipBackwards test (the original's ebp holds 0, then the index). In the first
-// loop the heading difference is written after the point, so VC7 keeps the
-// shared differences on the FPU and stores d late.
+// Moves by the speed along the lip of the halfpipe, as MoveOnPath does along a path. The lip belongs to the stage
+// (lipOnStage) or to the object lipObjectId; the place on it is lipSegment and lipT. Past its ends FindSideLip
+// looks for another one, and lipQueryOn says whether there is a lip to go on. The new point goes to out and
+// lipPoint. Returns the heading, left unset when the place was already past an end.
 int CPlayer::MoveAlongLip(D3DVECTOR * out) {
 	float length;
 	float pos;
@@ -2665,29 +2587,10 @@ void CPlayer::BumpPlayer() {
 
 // Address: 0x0008D280
 // Status: matching
-// Spraying. The spray button (or a held spray, sprayHeldLong and autoskateSpraying)
-// arms hasSprayCan once per spray delay when the player has a can. In a tag
-// the player can paint (TagUnderPlayer): shows the tag overlay and the nearest
-// mark not yet the player's, and while armed paints it: a big tag (excluded from the
-// progress) loses one point of its stamina per can, or gains a third while
-// the owner sprays it back; a small tag takes the nearest mark at once. Out
-// of tags a held spray still empties a can every 180 frames.
-// IsComputerPlayer() is called in both arms of the tag test; VC7 hoists the
-// call above the test (the original then tests eax directly, test eax,eax).
-// The rival ownership written here is rivalOwners (stores at +0xb4), not
-// backTagState at 0xA8.
-// Matching notes: the mark loops index the packed states with i * 3, which
-// VC7 strength-reduces into its own counter set inside the loop guard (a
-// separate shift variable stepped by 3 gives other registers in every loop).
-// The two search loops name the shifted state (`state`); without it the first
-// one loads in another order. The packed updates clear and set in separate
-// statements (the original stores twice per field). The tag-query result is
-// named (`markIndex`): tested directly it gives test eax,eax instead of
-// cmp eax,ebx. The mark's position is taken before GetAction (markPoint),
-// as the original computes it before that call. type compares unsigned
-// (jb), so the original field was probably not the signed eTAGTYPE.
-// The inTag/sprayed bookkeeping after the no-tag arm keeps the original's
-// shared tail; cameras are block locals.
+// Spraying: the button, or a spray held on, readies a can once every sprayDelay. In a tag the player can paint
+// it shows where to spray and paints. A tag that does not count for progress loses stamina each frame, or gets it
+// back when its own team sprays; any other tag gives up its nearest mark at once. Away from tags a spray held on
+// costs a can every 180 frames.
 void CPlayer::Spray() {
 	BOOL fresh = FALSE;
 	BOOL wantSpray = FALSE;

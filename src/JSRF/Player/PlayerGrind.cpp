@@ -84,16 +84,9 @@ int CPlayer::BumpOffRail() {
 	return 1;
 }
 
-// Changes the forward speed by a step that depends on the boost and on the
-// angle of the slope, slopeAngle (steps and limits from params):
-// with a boost the step is six times downAccel towards the boost speed; below
-// -slopeLimit and above slopeLimit the step grows with the angle up to
-// downFullSlope and upFullSlope;
-// in between it brakes towards 0. A speed is not allowed to change its sign
-// in one step, nor to pass the limit. Then the speed is capped when
-// autoskateSpraying is set, and autoGrindTricks follows it while the computer plays the player.
-// The old speed is kept in a local first and the sum reads the member again:
-// that order keeps the local in memory as the original does.
+// Speeds the player up or down on a rail by one step: a boost pulls towards boostSpeed, downhill gains and uphill
+// loses the more the steeper, and in between the player brakes. One step never turns the speed round or takes it
+// past the limit. Spraying caps it, and a slow computer player starts to do tricks.
 // Address: 0x00097DC0
 // Status: matching
 void CPlayer::UpdateGrindSpeed() {

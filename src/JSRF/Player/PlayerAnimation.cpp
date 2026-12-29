@@ -401,17 +401,8 @@ void CPlayer::PoseEventMotion() {
 // The entry of the player's current animation
 #define STATE_ENTRY(player) ((player)->GetStateEntry((player)->currentAnimation))
 
-// The phase of the entry of currentAnimation: 0 plays the first animation of the
-// entry and starts the blend, 1 blends into the following one with the curve of blendCurve,
-// 2 plays it. The original allocates edi to the first animation and ebx to the following
-// one, and spills the latter to [esp + 0x1c] while the frame pointer takes its register in
-// state 0. That needs state 2 written with one tail after its if/else: VC7 copies the tail
-// into both paths itself but counts the uses of `next` once, so `next` weighs less than
-// state 0's `frame`. With the tail written in each path ours kept `next` in a register.
-// The 16-byte aligned point is why the original has a frame pointer. If the animation kind of
-// the entry is neither 0, 1 nor 2 the blend is uninitialized (original defect).
-// The curve kind is a switch (case 2 laid out before cases 0 and 1, as in the original),
-// and `next >= 0` is the then-branch.
+// Plays the entry's first animation and goes on into its follow-up. blendPhase: 0 the first plays, 1 it blends
+// into the follow-up, 2 the follow-up plays. blend is left unset when followBlendKind is none of 0, 1 or 2.
 // Address: 0x0009DC60
 // Status: matching
 void CPlayer::PoseFirstThenFollow() {
@@ -653,49 +644,11 @@ void CPlayer::SetLayerAnimation(int clip, int frameCount) {
 // Graphics settings of the trail of the player (GST_GIZA_*, eGRAPHICSSETTINGTYPE)
 #define GIZA(x) g_graphicsSettings.getGraphicsSetting((eGRAPHICSSETTINGTYPE)(x))
 
-// Updates the player's pose each frame. First, when the state changes (requestedAnimation differs from
-// the current currentAnimation): the bookkeeping of the turn (the root bone's angle moves into
-// angleY, the speeds flip), the mirror of the state and the blend into the new state. Then
-// the update function of the state (the first value of the table entry) runs: 3 and 4
-// (skating, with the lean of speed and boost), 9, 10 and 13 check the frame
-// tables at 0x0020E740-0x0020E7CB for a rise from 0 to 1 and start PlaySkateSound. Then the
-// pose is made (the blend of the state's animation into the previous pose, the
-// animation flags of the frame), the layers of other animations are added with weights
-// that rise and fall (IsAnimationOnce: played once or looping; EntryAnimation: the animation for
-// the tired or the fresh player): actionAnimation and actionFramesLeft, sprayPlaying (a tag spray, ends by
-// itself), layerAnimation, the lean of CountHolders, carryAnimation. The three model values and the
-// flags that the layers carry are applied last. The angles follow their targets, the sounds
-// start and stop, the bones of the pose are copied into attachPointsWorld, the trail shape follows
-// the speed (streakIntensity) and the parts of parts are placed on their owners.
-// The original has a 16-byte aligned frame (the point of the curve at blendCurve, as in
-// PoseFirstThenFollow), and keeps the default of the animation flags in locals (1, 5 and 9 mean none).
-// The turn-around test reads currentAnimation itself in both halves: written on the local
-// `previous`, VC7 knows the second half (previous == 7) fails after previous == 6 and
-// threads that edge past it, which moves the second half and the store of 1.0 to the end
-// of the block. The switch cases are in the original's layout order (2 after 3 and 4,
-// 6, 7 and 12 after 11). In the two `animationSpeed * firstStep` paths of states 3 and 4 the
-// table entry is a local taken before the product: each path keeps its own call of
-// GetStateEntry and loads animationSpeed after it, and both jump into the fmul [eax + 4] of the
-// lean path. The curve kind is a switch and the frame flags test has `animation >= 0`
-// as the then-branch (the original's block order).
-// The flag list loop is a `for` that indexes the lists of frameFlagLists in the body: VC7 reloads
-// frameFlagLists for the bottom test and starts its pointer after the guard; a walking pointer
-// in a do/while hoists &count instead, and that also cost the second half its ebx zero.
-// The parts of parts are indexed, the owners walked by a
-// pointer. Several tests are written in the original's block order (sprayingTag != 0, the
-// sound handle cases, the stamina case written twice so VC7 cross-jumps the
-// StartTiredLoop call, `speedForwards < thresh` first); the handle is reread from the member
-// (one load before the branch), and the frame limit is written at both uses (kept on the FPU).
-// The owners of the parts loop are indexed, not walked: the compiler's own pointer gets its
-// zero between the lea and the spill, as the original. The point loop before it is a do/while
-// with `offset` in the first expression only: those two set the base/index order of the point
-// loop and the parts loop, which flip at different thresholds of one counter upstream.
-// `(this->animationSpeed * 1.0f)` in the two plain blend paths emits no code: the constant folds
-// away and leaves a pseudo-op (0x267, no bytes, inferred to be a float conversion). The paths
-// merge before it, so the block starts with that pseudo-op and the fmul. Those two fill the
-// cycle's issue slots, the load of the timer is issued alone, and only then does
-// `mov eax,[esi+0xE60]; cmp eax,ebx` fold back into `cmp [esi+0xE60],ebx`. Without the factor the load pairs with the fmul and stays split.
-// `(x + 0.0f)` and `(1.0f * x)` match too, while `x * 1.0f * k` and `1.0f * x * k` without the parentheses do not.
+// Makes the player's pose for this frame: takes over a newly requested animation (heading, turn-round and the
+// blend from the old pose), poses it by its poseKind, blends the two, then lays the action, spray, layer, hold
+// and carry animations over it with weights that rise and fall. 1, 5 and 9 are the models of the three parts that
+// no animation changes. Then the drawn angles follow the real ones, the looping sounds start and stop, and the
+// points of the body, the trail and the parts are placed.
 // Address: 0x0009E910
 // Status: matching
 // Quality: stand-in (the attach points reached by raw byte offsets, the carry frame set to 0 as an int, a factor of 1.0f and a declspec-aligned local that only schedule the code, and a goto into a case)

@@ -174,18 +174,9 @@ CPlayerEffects::~CPlayerEffects() {
 
 #undef RELEASE
 
-// Updates the effects that follow the player, from the state of its parent
-// CPlayer: flags in getMissionFlags5Inverted() switch groups of them on, and
-// CPlayer::+0xE54 says which of a group are wanted. The first groups scale
-// with the speed (speedEffectStrength), the later ones with the velocity
-// vector (+0xDE8, negated) and the distance between two bones.
-// Each group copies the velocity into its own block-scope direction, and the
-// 0x2000 group uses its own input vector: VC7 then shares their stack slots
-// as the original does (strength 0x10, a temporary 0x14, velocity 0x18, the
-// directions 0x24 and 0x3C, boneSpan 0x30, normal 0x48, offset 0x54) and
-// schedules the copies as there. The groups whose condition is tested once
-// for two effects are written as if/else with TRUE and FALSE. Normalizing the
-// copy in the 0x800 and 4 groups is dead in the original too.
+// Keeps the effects that follow the player going while player->animationFlags, the boost and the ground ask for
+// them: sparks at the feet, paint at the hand, the boost, the trail on the ground. The mission's flags say which
+// groups are allowed.
 // Address: 0x00094AB0
 // Status: matching
 void CPlayerEffects::Exec1Default() {
@@ -237,7 +228,7 @@ void CPlayerEffects::Exec1Default() {
 		}
 		D3DVECTOR dir2 = velocity;
 		if (FSqrt(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z) > 1.0f) {
-			vNormalized(&dir2, &dir2);
+			vNormalized(&dir2, &dir2);   // not used
 			strength = player->speedForwards * 0.432f;
 			strength = fmin(strength, 1.0f);
 			strength = fmax(strength, 0.2f);
@@ -251,7 +242,7 @@ void CPlayerEffects::Exec1Default() {
 			strength = player->speedForwards * 0.432f;
 			strength = fmin(strength, 1.0f);
 			strength = fmax(strength, 0.2f);
-			vNormalized(&dir2, &dir2);
+			vNormalized(&dir2, &dir2);   // not used
 			keepEffect(effects, &this->handles[4], &this->active[4], (player->animationFlags & 8) != 0, 2, &player->attachPointsWorld[0], NULL, NULL, TRUE, strength);
 			keepEffect(effects, &this->handles[5], &this->active[5], (player->animationFlags & 0x10) != 0, 2, &player->attachPointsWorld[1], NULL, NULL, TRUE, strength);
 		}
