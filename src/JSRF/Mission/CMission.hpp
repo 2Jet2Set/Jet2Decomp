@@ -36,7 +36,7 @@ struct PlayerStart {
 	DWORD     movementState;
 	DWORD     recordOffset;
 	DWORD *   inputRecord;
-	void *    path;
+	struct Route * path;
 };
 
 // What CPlayer's constructor gets
@@ -276,9 +276,9 @@ enum eCMD {
 };
 
 struct CmdHeader {
-	OffCnt conditions;
-	OffCnt writes;      // the flags it sets when it is done
-	int    opcode;      // eCMD
+	StateFlagList conditions; // the command runs when they hold
+	StateFlagList writes;     // set when it finishes
+	int           opcode;     // eCMD
 };
 
 struct Cmd {
@@ -286,181 +286,124 @@ struct Cmd {
 	CmdArg    args[16];
 };
 
-// The head of a mission's .bin file. The lists behind it are offsets until resolveMissionBinPtrs has run.
-struct MissionBin {
-	UINT   stageId;                  // 0x00
-	UINT   missionFlags[5];          // 0x04
-	UINT   pickupRespawnSeconds;               // 0x18
-	BOOL   multipleControllers;      // 0x1C
-	UINT   professorKMode;           // 0x20
-	BYTE   pad_0x24[0x34 - 0x24];
-	OffCnt resources;                // 0x34
-	OffCnt coordinates;              // 0x3C, Coordinates
-	OffCnt tagLists;                 // 0x44
-	OffCnt enemies;                  // 0x4C
-	OffCnt enemyGraphs;              // 0x54
-	OffCnt enemyGroupLists;          // 0x5C
-	OffCnt planeRegions;             // 0x64
-	OffCnt portals;                  // 0x6C
-	OffCnt teleporters;              // 0x74
-	OffCnt boxRegionLists;           // 0x7C
-	OffCnt pickupLists;              // 0x84
-	OffCnt objectLists;              // 0x8C
-	OffCnt stationaryCarsLists;      // 0x94
-	OffCnt pedestrianLists;          // 0x9C
-	OffCnt talkCharacters;           // 0xA4
-	OffCnt graffitiSouls;            // 0xAC
-	OffCnt challengeRegionLists;     // 0xB4
-	OffCnt unused_0xBC;              // 0xBC
-	OffCnt exitNameRegions;          // 0xC4
-	OffCnt racePathLists;            // 0xCC
-	OffCnt cameraRegions;            // 0xD4
-	OffCnt playerPaths;              // 0xDC
-	OffCnt recordings;               // 0xE4
-	OffCnt mapObjects;               // 0xEC
-	OffCnt deathWarps;               // 0xF4
-	OffCnt copSpawnCameras;          // 0xFC
-	OffCnt flagLists;                // 0x104
-	OffCnt mysteryTapes;             // 0x10C
-	OffCnt deathBalls;               // 0x114, BinDeathBall
-	OffCnt characterPreviewLists;    // 0x11C
-	BYTE   pad_0x124[0x174 - 0x124];
-	OffCnt immediateCmds;            // 0x174
-	OffCnt listenerCmds;             // 0x17C
-	OffCnt nonblockingCmds;          // 0x184
-	OffCnt blockingCmds;             // 0x18C
-	OffCnt missionExits;             // 0x194
-	BYTE   playerItemWeights[0x21C - 0x19C];
-	UINT   totalTags;                // 0x21C
+struct CmdList {
+	Cmd * cmds;
+	UINT  count;
 };
 
-// The records of the lists, as far as resolveMissionBinPtrs reads them
-struct BinPtrCount {         // 8 bytes, an entry of a list of lists
-	void * items;                // offset in the file, pointer once resolved
-	UINT   count;
+struct AreaSource;
+struct BoxGraph;
+struct CameraRegionSource;
+struct ChallengeSteps;
+struct CharPreviewList;
+struct CopSpawnData;
+struct DeathWarpSource;
+struct ExitNameRegionSource;
+struct GraffitiSoul;
+struct MapObject;
+struct MissionBinFlagList;
+struct MissionBinPickupList;
+struct MissionExit;
+struct MissionRecord;
+struct MssnBinTagList;
+struct MysteryTapePlacement;
+struct PeoplePathList;
+struct PlaneRegionSource;
+struct RacePathSource;
+struct RaceSectionSource;
+struct Route;
+struct StageObjectSpawnList;
+struct TalkCharacter;
+struct TeleporterSource;
+
+// The enemies of a group, by their numbers in MissionBin::enemies
+struct EnemyGroup {
+	int * enemies;
+	UINT  count;
 };
 
-struct BinTagData {
-	BYTE   pad_0x00[0x9C];
-	void * marksOffset;
-	BYTE   pad_0xA0[0x0C];
-	void * verticesOffset;
-	void * volumeOffset;
-	void * matrixOffset;
-};
-
-struct BinTagEntry {         // 0x0C bytes
-	int              kind;
-	DWORD            tagIndex;
-	BinTagData * data;       // its own offsets are used when kind is 0
-};
-
-struct BinTagList {
-	BinTagEntry * entries;
-	UINT              count;
-};
-
-struct BinEnemy {            // 0x14 bytes
-	int    kind;                 // 10 and 0x10 have records with offsets
-	DWORD  unused_0x04;
-	void * regionOffset;
-	UINT   dataCount;
-	void * data;
-};
-
-struct BinEnemyData10 {      // 0x18 bytes
-	BYTE   pad_0x00[0x14];
-	void * pointsOffset;
-};
-
-struct BinEnemyData16 {      // 0x20 bytes
-	BYTE   pad_0x00[0x1C];
-	void * pointsOffset;
-};
-
-struct BinEnemyPathPoint {   // 0x2C bytes
-	BYTE   pad_0x00[0x28];
-	void * linksOffset;
-};
-
-struct BinEnemyPath {        // 0x0C bytes
-	UINT                    count;
-	BinEnemyPathPoint * points;
-	void *                  matrixOffset;
-};
-
-struct BinPedestrian {       // 0x14 bytes
-	signed char kind;            // -1 for none
-	BYTE        pad_0x01[3];
-	void *      pathOffset;
-	BYTE        pad_0x08[0x0C];
-};
-
-struct BinPedestrianList {
-	BinPedestrian * items;
-	UINT                count;
-};
-
-struct BinTalkCharacter {    // 0x170 bytes
-	BYTE   pad_0x00[0x168];
-	void * entriesOffset;
-	BYTE   pad_0x16C[4];
-};
-
-struct BinChallenge {        // 0x20 bytes
-	BYTE   pad_0x00[0x10];
-	OffCnt volumes;
-	OffCnt failVolumes;
-};
-
-struct BinChallengeList {
-	BinChallenge * items;
-	UINT               count;
-};
-
-struct BinPathPoint {        // 0xD0 bytes
-	BYTE   pad_0x00[0xB4];
-	OffCnt sections;
-	OffCnt neighbours;
-	BYTE   pad_0xC4[0x0C];
-};
-
-struct BinPathSegment {      // 0x20 bytes
-	BYTE   pad_0x00[0x10];
-	OffCnt points;               // 0x10, BinPathPoint
-	OffCnt sections;
-};
-
-struct BinPathSegmentList {
-	DWORD  unused_0x00;
-	OffCnt segments;             // 0x04, BinPathSegment
-};
-
-struct BinPathPart {         // 8 bytes: kind 0 points at a segment, 1 at a segment list
-	int    kind;
-	void * data;
-};
-
-struct BinPlayerPath {       // 0x10 bytes
-	OffCnt parts;                // BinPathPart
-	OffCnt entries;             // BinPathEntry
-};
-
-struct BinDeathBall {        // 0x10 bytes
+struct BinDeathBall {
 	D3DVECTOR position;
 	DWORD     unused_0x0C;
 };
 
-struct BinRecording {
-	BYTE   pad_0x00[0x2C];
-	void * inputRecord;             // set to the data at 0x34
-	BYTE   pad_0x30[4];
-};
-
-struct BinDeathWarp {        // 0x30 bytes
-	DWORD  unused_0x00;
-	void * sections;
-	BYTE   pad_0x08[0x28];
+// The head of a mission's .bin file. The lists behind it are offsets until resolveMissionBinPtrs has run.
+struct MissionBin {
+	UINT                   stageId;                   // 0x00
+	UINT                   missionFlags[5];           // 0x04
+	UINT                   pickupRespawnSeconds;      // 0x18
+	BOOL                   multipleControllers;       // 0x1C
+	UINT                   professorKMode;            // 0x20
+	BYTE                   pad_0x24[0x34 - 0x24];
+	Resource *             resources;                 // 0x34
+	UINT                   resourceCount;
+	Coordinates *          coordinates;               // 0x3C
+	UINT                   coordinateCount;
+	MssnBinTagList *       tagLists;                  // 0x44
+	UINT                   tagListCount;
+	MissionRecord *        enemies;                   // 0x4C
+	UINT                   enemyCount;
+	BoxGraph *             enemyGraphs;               // 0x54
+	UINT                   enemyGraphCount;
+	EnemyGroup *           enemyGroupLists;           // 0x5C
+	UINT                   enemyGroupListCount;
+	PlaneRegionSource *    planeRegions;              // 0x64
+	UINT                   planeRegionCount;
+	RaceSectionSource *    portals;                   // 0x6C
+	UINT                   portalCount;
+	TeleporterSource *     teleporters;               // 0x74
+	UINT                   teleporterCount;
+	AreaSource *           boxRegionLists;            // 0x7C
+	UINT                   boxRegionListCount;
+	MissionBinPickupList * pickupLists;               // 0x84
+	UINT                   pickupListCount;
+	StageObjectSpawnList * objectLists;               // 0x8C
+	UINT                   objectListCount;
+	StageObjectSpawnList * stationaryCarsLists;       // 0x94
+	UINT                   stationaryCarsListCount;
+	PeoplePathList *       pedestrianLists;           // 0x9C
+	UINT                   pedestrianListCount;
+	TalkCharacter *        talkCharacters;            // 0xA4
+	UINT                   talkCharacterCount;
+	GraffitiSoul *         graffitiSouls;             // 0xAC
+	UINT                   graffitiSoulCount;
+	ChallengeSteps *       challengeRegionLists;      // 0xB4
+	UINT                   challengeRegionListCount;
+	void *                 unused_0xBC;               // 0xBC
+	UINT                   unused_0xC0;
+	ExitNameRegionSource * exitNameRegions;           // 0xC4
+	UINT                   exitNameRegionCount;
+	RacePathSource *       racePathLists;             // 0xCC
+	UINT                   racePathListCount;
+	CameraRegionSource *   cameraRegions;             // 0xD4
+	UINT                   cameraRegionCount;
+	Route *                playerPaths;               // 0xDC
+	UINT                   playerPathCount;
+	PlayerStart **         recordings;                // 0xE4
+	UINT                   recordingCount;
+	MapObject *            mapObjects;                // 0xEC
+	UINT                   mapObjectCount;
+	DeathWarpSource *      deathWarps;                // 0xF4
+	UINT                   deathWarpCount;
+	CopSpawnData *         copSpawnCameras;           // 0xFC
+	UINT                   copSpawnCameraCount;
+	MissionBinFlagList *   flagLists;                 // 0x104
+	UINT                   flagListCount;
+	MysteryTapePlacement * mysteryTapes;              // 0x10C
+	UINT                   mysteryTapeCount;
+	BinDeathBall *         deathBalls;                // 0x114
+	UINT                   deathBallCount;
+	CharPreviewList *      characterPreviewLists;     // 0x11C
+	UINT                   characterPreviewListCount;
+	BYTE                   pad_0x124[0x174 - 0x124];
+	CmdList                immediateCmds;             // 0x174
+	CmdList                listenerCmds;              // 0x17C
+	CmdList                nonblockingCmds;           // 0x184
+	CmdList                blockingCmds;              // 0x18C
+	MissionExit *          missionExits;              // 0x194
+	UINT                   missionExitCount;
+	BYTE                   playerItemWeights[0x21C - 0x19C];
+	UINT                   totalTags;                 // 0x21C
 };
 
 // A mission exit (the entries of MissionBin::missionExits, 0x44 bytes)
@@ -944,13 +887,17 @@ struct CharPreview {
 	DWORD talkEvent;    // 0x14, kind 0
 	DWORD pad_0x18[2];
 };
+struct CharPreviewList {
+	CharPreview * previews;
+	UINT          count;
+};
 
 // The character select: a preview for the highlighted character and one on each side of it
 struct CCharacterSelect : CActBase {
-	OffCnt *                 charPreviews;  // 0x44, CharPreview
+	CharPreviewList *        charPreviews;
 	Coordinates *            coords;        // 0x48
-	void *                   playerPaths[3]; // 0x4C, pathIndices says which
-	PlayerStart   perPlayer[32];            // 0x58, by player slot
+	Route *                  playerPaths[3]; // 0x4C, indexed by pathIndices of the selection slot
+	PlayerStart   perPlayer[32];            // 0x58, indexed by player slot
 	D3DVECTOR                endPos[32];    // 0x6D8
 	UINT                     loadStep;     // the case of Exec0Default
 	UINT                     highlightedSlot; // 0x85C
@@ -964,7 +911,7 @@ struct CCharacterSelect : CActBase {
 	int *                    nextPlayerSlots;         // 0x898
 	int *                    pathIndices;             // 0x89C
 
-	CCharacterSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, OffCnt * charPreviewList, Coordinates * coords, void * playerPaths1, void * playerPaths2, void * playerPaths3);
+	CCharacterSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CharPreviewList * charPreviewList, Coordinates * coords, Route * playerPaths1, Route * playerPaths2, Route * playerPaths3);
 	virtual ~CCharacterSelect();
 	virtual void Exec0Default();
 	UINT FindSelectedSlot();

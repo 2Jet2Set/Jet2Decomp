@@ -123,7 +123,7 @@ BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 		}
 		case 0: {
 			D3DVECTOR goal;
-			if (g_CarriedBall.GetPosition(&goal) && this->pathGraph < target->graphCount) {
+			if (g_CarriedBall.GetPosition(&goal) && this->pathGraph < (int)target->graphCount) {
 				PathGraph * graph = &target->graphs[this->pathGraph];
 				if (IsInVolume(&goal, (D3DVECTOR *)&graph->nodes[this->pathGoalNode]) && this->IsOnPath(graph)) {
 					this->pathGoal = goal;
@@ -770,13 +770,13 @@ void CPlayerInput::StartMemberState(PlayerStart * member) {
 		this->record = (InputRecord *)member->inputRecord;
 		break;
 	case ePLAYERINPUT_ROUTE:
-		this->route = (Route *)member->path;
+		this->route = member->path;
 		if (this->sectionRegion != NULL) {
 			g_routeSectionManager.RemoveRegion(this->sectionRegion);
 			this->sectionRegion = NULL;
 		}
-		if (this->route->sections != 0) {
-			this->sectionRegion = g_routeSectionManager.AddSectionRegion((SectionSource *)this->route->sections, this->route->sectionCount, this->controllerIndex, this->team);
+		if (this->route->sections != NULL) {
+			this->sectionRegion = g_routeSectionManager.AddSectionRegion(this->route->sections, this->route->sectionCount, this->controllerIndex, this->team);
 		}
 		break;
 	}

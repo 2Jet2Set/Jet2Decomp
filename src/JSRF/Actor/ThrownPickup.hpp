@@ -7,13 +7,13 @@ them.
 #ifndef THROWNPICKUP_HPP
 #define THROWNPICKUP_HPP
 
-#include "../Player/CPlayer.hpp" // CPickupList, MissionBinPickup, OffCnt
+#include "../Player/CPlayer.hpp" // CPickupList, MissionBinPickup
 #include "../Mission/CMissionGeometry.hpp" // vProd, vAddProd
 #include "../Player/PlayerHelpers.hpp" // vAdd, vSum, vDot
 #include "Shot.hpp" // CollisionQuery
 #include "../../MUSASHI/MMatrix.hpp"
 
-eACTID spawnPickupList(CActBase * parent, OffCnt * pickupList);
+eACTID spawnPickupList(CActBase * parent, MissionBinPickupList * pickupList);
 
 // Directions (to the left and to the right of the heading, turned by
 // TransformNormal) in which two pickups are thrown

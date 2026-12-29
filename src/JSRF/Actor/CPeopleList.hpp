@@ -14,13 +14,6 @@ range assigned for this file started at 0x000C39E0.
 #include <xtl.h>
 #include "../../MUSASHI/MMatrix.hpp"
 
-// A record of the table that the constructor reads (0x14 bytes)
-struct PeopleRecordHead {
-	BYTE kind;        // 0x00, 0xFF ends the table
-	BYTE variant;    // 0x01, records from 0x28 on are skipped
-	BYTE pad_0x02[0x12];
-};
-
 // The elements of the list of CPeopleList are objects of the classes with the
 // vtables 0x1CDC60, 0x1CDCB0 and 0x1CDCF8 (CPeople); they share the base
 // class CPeople
@@ -30,7 +23,7 @@ struct CPeopleList : CActBase {
 	PeopleElement * first;               // 0x44
 	DWORD             unused_0x48;
 
-	CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BYTE * table);
+	CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PeoplePathRecord * table);
 	virtual ~CPeopleList();
 	virtual void Exec0Default();
 	virtual void Exec1Default();

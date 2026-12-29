@@ -34,6 +34,10 @@ struct PeoplePathRecord {
 	D3DVECTOR * path;      // 0x04
 	Angles      angles;    // 0x08
 };
+struct PeoplePathList {
+	PeoplePathRecord * records;
+	UINT               count;
+};
 
 // Tables of the effects (a sound per kind, a speed per variant), and a float read by TurnToPathPoint
 struct PeopleSound {
@@ -124,7 +128,7 @@ struct CPeople {
 	CollisionQuery   query;         // 0x84
 	CPeople *   next;                       // 0xC8, the list of CPeopleList
 
-	CPeople(BYTE * record);
+	CPeople(PeoplePathRecord * record);
 	void QueryCollisions();
 	void AlignToStageHit(SegmentStageHit * hit);
 	void AlignToObjectHit(SegmentObjectHit * hit);
@@ -141,7 +145,7 @@ extern PeopleState g_peopleStates[9];
 struct CPeopleBird : CPeople {
 	int handle;                                                          // 0xCC, in the effect manager
 
-	CPeopleBird(BYTE * record);
+	CPeopleBird(PeoplePathRecord * record);
 	virtual ~CPeopleBird();
 	virtual void StartFleeing();
 	virtual void Flee();
@@ -152,7 +156,7 @@ struct CPeopleBird : CPeople {
 };
 
 struct CPeopleWalker : CPeople {
-	CPeopleWalker(BYTE * record);
+	CPeopleWalker(PeoplePathRecord * record);
 };
 
 #endif

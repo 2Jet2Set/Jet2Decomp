@@ -20,6 +20,10 @@ struct StageObjectSpawn {
 	int                   kind;
 	int                   unused_0x2C;
 };
+struct StageObjectSpawnList {
+	StageObjectSpawn * spawns;
+	UINT               count;
+};
 
 // Record of the stage object file (FileGet kind 5, entry 2, 0x30 bytes) that
 // selects the object: the layout of ShatteringObjectRecord, with the members that the

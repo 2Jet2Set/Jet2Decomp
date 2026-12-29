@@ -11,6 +11,10 @@ The order of the definitions, and which helpers are inline, decide the order of 
 #include "../Stage/CSysTagManager.hpp"
 #include "CMission.hpp"
 #include "../Event/EventPlayerTypes.hpp"  // CopSpawnData
+#include "../Event/PlayerCameraModes.hpp"  // Route
+#include "../Actor/CFireKaijin.hpp"  // RoutePoint
+#include "../Actor/CSearchLight.hpp"  // PathRecord
+#include "../Files/CFlagList.hpp"  // SpawnFlags
 #include "CProgress.hpp"
 #include "../Player/CPlayer.hpp"  // CPlayerInput, CPlayer
 #include "CTalkEvent.hpp"  // PlayerCamera
@@ -98,7 +102,7 @@ void  playVoiceLine(UINT voiceLineId);
 void  playProfKClip(UINT clipID, UINT character, UINT flagsLeft);
 extern ePLAYERCHARID charIds[32];
 // Writes the flags of a command once its condition holds.
-#define WriteListenerFlags(cmd) g_SaveData.WriteStateFlags((DWORD *)(cmd)->header.writes.offset.p, (cmd)->header.writes.count)
+#define WriteListenerFlags(cmd) g_SaveData.WriteStateFlags((cmd)->header.writes.flags, (cmd)->header.writes.count)
 BOOL __cdecl FindUnpluggedController(UINT * out);
 BOOL FindPressedController(UINT * out);
 UINT __cdecl TeamFlagCount(UINT team);
@@ -290,7 +294,7 @@ void CMission::WaitWindowMenuChoice() {
 				yesNoResponses[currentBlockingCmd->args[0].i] = choice;
 				nextSwitcherFunction = returnSwitcherFunction;
 				Cmd * cmd = currentBlockingCmd;
-				g_SaveData.WriteStateFlags((DWORD *)cmd->header.writes.offset.p, cmd->header.writes.count);
+				g_SaveData.WriteStateFlags(cmd->header.writes.flags, cmd->header.writes.count);
 				g_lpActMan->setUncoveredPauseNextFrame(FALSE);
 			}
 		}
@@ -334,7 +338,7 @@ void CMission::WaitGameOverChoice() {
 			int choice = WindowMenuSelection(camera->windowID);
 			if (choice >= 0) {
 				StopJingle();
-				g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p,
+				g_SaveData.WriteStateFlags(currentBlockingCmd->header.writes.flags,
 					currentBlockingCmd->header.writes.count);
 				switch (choice) {
 				case 1:
@@ -361,7 +365,7 @@ void CMission::SendToVictoryPlace() {
 		int player = cmd->args[0].i;
 		int index = cmd->args[1].i;
 		if (index >= 0) {
-			Coordinates * coord = &((Coordinates *)bin->coordinates.offset.p)[index];
+			Coordinates * coord = &bin->coordinates[index];
 			UINT type = coord->type;
 			BOOL hasEnd = type > COORDTYPE_START && type <= COORDTYPE_STARTDEST;
 			if (hasEnd) {
@@ -480,7 +484,7 @@ void CMission::FinishYesNoChoice1() {
 		g_lpActMan->setUncoveredPauseNextFrame(FALSE);
 		nextSwitcherFunction = returnSwitcherFunction;
 		Cmd * cmd = currentBlockingCmd;
-		g_SaveData.WriteStateFlags((DWORD *)cmd->header.writes.offset.p, cmd->header.writes.count);
+		g_SaveData.WriteStateFlags(cmd->header.writes.flags, cmd->header.writes.count);
 	}
 }
 
@@ -535,7 +539,7 @@ void CMission::FinishYesNoChoice0() {
 		g_lpActMan->setUncoveredPauseNextFrame(FALSE);
 		nextSwitcherFunction = returnSwitcherFunction;
 		Cmd * cmd = currentBlockingCmd;
-		g_SaveData.WriteStateFlags((DWORD *)cmd->header.writes.offset.p, cmd->header.writes.count);
+		g_SaveData.WriteStateFlags(cmd->header.writes.flags, cmd->header.writes.count);
 	}
 }
 
@@ -590,7 +594,7 @@ void CMission::FinishYesNoChoice2() {
 		g_lpActMan->setUncoveredPauseNextFrame(FALSE);
 		nextSwitcherFunction = returnSwitcherFunction;
 		Cmd * cmd = currentBlockingCmd;
-		g_SaveData.WriteStateFlags((DWORD *)cmd->header.writes.offset.p, cmd->header.writes.count);
+		g_SaveData.WriteStateFlags(cmd->header.writes.flags, cmd->header.writes.count);
 	}
 }
 
@@ -656,7 +660,7 @@ void CMission::WaitRaceResultsMusic() {
 // Makes the view of the place where the cops appear.
 void CMission::MakeCopSpawnView() {
 	copSpawnViewActID = createCopSpawnView(this,
-		&((CopSpawnData *)bin->copSpawnCameras.offset.p)[currentBlockingCmd->args[0].i]);
+		&bin->copSpawnCameras[currentBlockingCmd->args[0].i]);
 	nextSwitcherFunction = STATE_WAIT_COP_SPAWN_VIEW;
 }
 
@@ -673,7 +677,7 @@ void CMission::WaitMissionStartWindow() {
 	if (IsMissionStartWindowClosed()) {
 		nextSwitcherFunction = returnSwitcherFunction;
 		Cmd * cmd = currentBlockingCmd;
-		g_SaveData.WriteStateFlags((DWORD *)cmd->header.writes.offset.p, cmd->header.writes.count);
+		g_SaveData.WriteStateFlags(cmd->header.writes.flags, cmd->header.writes.count);
 		g_lpActMan->setUncoveredPauseNextFrame(FALSE);
 	}
 }
@@ -785,7 +789,7 @@ void CMission::RankByFlags() {
 				CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 				PlayerStart * member = &perPlayer[index];
 				*member = child->perPlayer[index];
-				void * path = &((BinPlayerPath *)bin->playerPaths.offset.p)[currentBlockingCmd->args[2].i];
+				Route * path = &bin->playerPaths[currentBlockingCmd->args[2].i];
 				member->state = ePLAYERINPUT_ROUTE;
 				member->inputRecord = NULL;
 				member->path = path;
@@ -988,7 +992,7 @@ void CMission::RankByTags() {
 				CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 				PlayerStart * member = &perPlayer[index];
 				*member = child->perPlayer[index];
-				void * path = &((BinPlayerPath *)bin->playerPaths.offset.p)[currentBlockingCmd->args[2].i];
+				Route * path = &bin->playerPaths[currentBlockingCmd->args[2].i];
 				member->state = ePLAYERINPUT_ROUTE;
 				member->inputRecord = NULL;
 				member->path = path;
@@ -1076,7 +1080,7 @@ void CMission::ShowTestRunClear() {
 	CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 	victoryStarts[0] = child->perPlayer[0];
 	if (coordIndex >= 0) {
-		Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
+		Coordinates * coord = &bin->coordinates[coordIndex];
 		PlayerStart * member = &victoryStarts[0];
 		member->state = ePLAYERINPUT_VICTORY;
 		vCopy(&member->startPosition, &coord->startPos);
@@ -1195,18 +1199,18 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 		bin = (MissionBin *)FileGet(eFILETYPE_MISSIONBIN, missionId, 0, 0);
 		stageId = bin->stageId;
 		stageFile = FileGet(eFILETYPE_STAGE1, bin->stageId, 0, 0);
-		resources = (Resource *)operator new((bin->resources.count + 9) * sizeof(Resource));
+		resources = (Resource *)operator new((bin->resourceCount + 9) * sizeof(Resource));
 		resourceCnt = 0;
-		for (UINT i = 0; i < bin->resources.count; i++) {
-			Resource * res = (Resource *)bin->resources.offset.p + i;
-			if (g_SaveData.CheckFlagConditions((DWORD *)res->conditions.offset.p, ((Resource *)bin->resources.offset.p)[i].conditions.count)) {
-				res = (Resource *)bin->resources.offset.p + i;
+		for (UINT i = 0; i < bin->resourceCount; i++) {
+			Resource * res = &bin->resources[i];
+			if (g_SaveData.CheckFlagConditions(res->conditions.flags, bin->resources[i].conditions.count)) {
+				res = &bin->resources[i];
 				BOOL unlocked = TRUE;
 				if (res->resType == 2 && (res->dwResId & 0x80000000) != 0 && res->dwResId != 0xFFFFFFFF) {
 					unlocked = g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)(res->dwResId & 0xFF));
 				}
 				if (unlocked) {
-					if (((Resource *)bin->resources.offset.p)[i].resType == 2 && ((Resource *)bin->resources.offset.p)[i].dwResId == 0xFFFFFFFF) {
+					if (bin->resources[i].resType == 2 && bin->resources[i].dwResId == 0xFFFFFFFF) {
 						ePLAYERCHARID chars[9];
 						UINT n = CollectNearbyCharacters(chars);
 						for (UINT k = 0; k < n; k++) {
@@ -1215,12 +1219,12 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 							resourceCnt++;
 						}
 					} else {
-						resources[resourceCnt].resType = ((Resource *)bin->resources.offset.p)[i].resType;
-						resources[resourceCnt].dwResId = ((Resource *)bin->resources.offset.p + i)->dwResId & 0xFFFF;
+						resources[resourceCnt].resType = bin->resources[i].resType;
+						resources[resourceCnt].dwResId = bin->resources[i].dwResId & 0xFFFF;
 						resourceCnt++;
 					}
-					Resource * done = (Resource *)bin->resources.offset.p + i;
-					g_SaveData.WriteStateFlags((DWORD *)done->writes.offset.p, done->writes.count);
+					Resource * done = &bin->resources[i];
+					g_SaveData.WriteStateFlags(done->writes.flags, done->writes.count);
 				}
 			}
 		}
@@ -1233,99 +1237,99 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 		SetOverlayObjectFlags(~bin->missionFlags[1], 0);
 		SetOverlayObjectFlags(bin->missionFlags[1], 1);
 		void * table;
-		if (bin->portals.count > 0) {
-			table = operator new(bin->portals.count * sizeof(DWORD));
+		if (bin->portalCount > 0) {
+			table = operator new(bin->portalCount * sizeof(DWORD));
 			portalsAllocated = (DWORD *)table;
-			memset(table, 0, bin->portals.count * sizeof(DWORD));
-			for (UINT i = 0; i < bin->portals.count; i++) {
-				portalsAllocated[i] = (DWORD)g_PortalManager.AddPortal(&((RaceSectionSource *)bin->portals.offset.p)[i],
-					&((RaceSectionSource *)bin->portals.offset.p)[i].position);
+			memset(table, 0, bin->portalCount * sizeof(DWORD));
+			for (UINT i = 0; i < bin->portalCount; i++) {
+				portalsAllocated[i] = (DWORD)g_PortalManager.AddPortal(&bin->portals[i],
+					&bin->portals[i].position);
 			}
 		}
-		if (bin->planeRegions.count > 0) {
-			table = operator new(bin->planeRegions.count * sizeof(DWORD));
+		if (bin->planeRegionCount > 0) {
+			table = operator new(bin->planeRegionCount * sizeof(DWORD));
 			planeRegionsAllocated = (DWORD *)table;
-			memset(table, 0, bin->planeRegions.count * sizeof(DWORD));
+			memset(table, 0, bin->planeRegionCount * sizeof(DWORD));
 		}
-		if (bin->boxRegionLists.count > 0) {
-			table = operator new(bin->boxRegionLists.count * sizeof(DWORD));
+		if (bin->boxRegionListCount > 0) {
+			table = operator new(bin->boxRegionListCount * sizeof(DWORD));
 			boxRegionListsAllocated = (DWORD *)table;
-			memset(table, 0, bin->boxRegionLists.count * sizeof(DWORD));
+			memset(table, 0, bin->boxRegionListCount * sizeof(DWORD));
 		}
-		if (bin->exitNameRegions.count > 0) {
-			table = operator new(bin->exitNameRegions.count * sizeof(DWORD));
+		if (bin->exitNameRegionCount > 0) {
+			table = operator new(bin->exitNameRegionCount * sizeof(DWORD));
 			exitNameRegionsAllocated = (DWORD *)table;
-			memset(table, 0, bin->exitNameRegions.count * sizeof(DWORD));
+			memset(table, 0, bin->exitNameRegionCount * sizeof(DWORD));
 		}
-		if (bin->racePathLists.count > 0) {
-			table = operator new(bin->racePathLists.count * sizeof(DWORD));
+		if (bin->racePathListCount > 0) {
+			table = operator new(bin->racePathListCount * sizeof(DWORD));
 			racePathListsAllocated = (DWORD *)table;
-			memset(table, 0, bin->racePathLists.count * sizeof(DWORD));
+			memset(table, 0, bin->racePathListCount * sizeof(DWORD));
 		}
-		if (bin->cameraRegions.count > 0) {
-			table = operator new(bin->cameraRegions.count * sizeof(DWORD));
+		if (bin->cameraRegionCount > 0) {
+			table = operator new(bin->cameraRegionCount * sizeof(DWORD));
 			cameraRegionsAllocated = (DWORD *)table;
-			memset(table, 0, bin->cameraRegions.count * sizeof(DWORD));
+			memset(table, 0, bin->cameraRegionCount * sizeof(DWORD));
 		}
-		if (bin->deathWarps.count > 0) {
-			table = operator new(bin->deathWarps.count * sizeof(DWORD));
+		if (bin->deathWarpCount > 0) {
+			table = operator new(bin->deathWarpCount * sizeof(DWORD));
 			deathWarpsAllocated = (DWORD *)table;
-			memset(table, 0, bin->deathWarps.count * sizeof(DWORD));
+			memset(table, 0, bin->deathWarpCount * sizeof(DWORD));
 		}
-		if (bin->teleporters.count > 0) {
-			table = operator new(bin->teleporters.count * sizeof(DWORD));
+		if (bin->teleporterCount > 0) {
+			table = operator new(bin->teleporterCount * sizeof(DWORD));
 			teleportersAllocated = (DWORD *)table;
-			memset(table, 0, bin->teleporters.count * sizeof(DWORD));
+			memset(table, 0, bin->teleporterCount * sizeof(DWORD));
 		}
-		if (bin->challengeRegionLists.count != 0) {
-			table = operator new(bin->challengeRegionLists.count * sizeof(DWORD));
+		if (bin->challengeRegionListCount != 0) {
+			table = operator new(bin->challengeRegionListCount * sizeof(DWORD));
 			challengeRegionListsAllocated = (DWORD *)table;
-			memset(table, 0, bin->challengeRegionLists.count * sizeof(DWORD));
+			memset(table, 0, bin->challengeRegionListCount * sizeof(DWORD));
 		}
-		if (bin->enemyGroupLists.count != 0) {
-			table = operator new(bin->enemyGroupLists.count * sizeof(ActIdList));
+		if (bin->enemyGroupListCount != 0) {
+			table = operator new(bin->enemyGroupListCount * sizeof(ActIdList));
 			enemyGroupListsAllocated = (ActIdList *)table;
-			memset(table, 0, bin->enemyGroupLists.count * sizeof(ActIdList));
+			memset(table, 0, bin->enemyGroupListCount * sizeof(ActIdList));
 		}
-		if (bin->objectLists.count != 0) {
-			table = operator new(bin->objectLists.count * sizeof(ActIdList));
+		if (bin->objectListCount != 0) {
+			table = operator new(bin->objectListCount * sizeof(ActIdList));
 			objectListsAllocated = (ActIdList *)table;
-			memset(table, 0, bin->objectLists.count * sizeof(ActIdList));
+			memset(table, 0, bin->objectListCount * sizeof(ActIdList));
 		}
-		if (bin->stationaryCarsLists.count != 0) {
-			table = operator new(bin->stationaryCarsLists.count * sizeof(ActIdList));
+		if (bin->stationaryCarsListCount != 0) {
+			table = operator new(bin->stationaryCarsListCount * sizeof(ActIdList));
 			stationaryCarsListsAllocated = (ActIdList *)table;
-			memset(table, 0, bin->stationaryCarsLists.count * sizeof(ActIdList));
+			memset(table, 0, bin->stationaryCarsListCount * sizeof(ActIdList));
 		}
-		if (bin->pickupLists.count != 0) {
-			table = operator new(bin->pickupLists.count * sizeof(DWORD));
+		if (bin->pickupListCount != 0) {
+			table = operator new(bin->pickupListCount * sizeof(DWORD));
 			pickupListsAllocated = (DWORD *)table;
-			memset(table, 0, bin->pickupLists.count * sizeof(DWORD));
+			memset(table, 0, bin->pickupListCount * sizeof(DWORD));
 		}
-		if (bin->graffitiSouls.count != 0) {
-			table = operator new(bin->graffitiSouls.count * sizeof(DWORD));
+		if (bin->graffitiSoulCount != 0) {
+			table = operator new(bin->graffitiSoulCount * sizeof(DWORD));
 			graffitiSoulsAllocated = (DWORD *)table;
-			memset(table, 0, bin->graffitiSouls.count * sizeof(DWORD));
+			memset(table, 0, bin->graffitiSoulCount * sizeof(DWORD));
 		}
-		if (bin->tagLists.count != 0) {
-			table = operator new(bin->tagLists.count * sizeof(eACTID));
+		if (bin->tagListCount != 0) {
+			table = operator new(bin->tagListCount * sizeof(eACTID));
 			tagListActIDs = (eACTID *)table;
-			memset(table, 0, bin->tagLists.count * sizeof(eACTID));
+			memset(table, 0, bin->tagListCount * sizeof(eACTID));
 		}
-		if (bin->talkCharacters.count != 0) {
-			table = operator new(bin->talkCharacters.count * sizeof(eACTID));
+		if (bin->talkCharacterCount != 0) {
+			table = operator new(bin->talkCharacterCount * sizeof(eACTID));
 			talkCharactersAllocated = (eACTID *)table;
-			memset(table, 0, bin->talkCharacters.count * sizeof(eACTID));
+			memset(table, 0, bin->talkCharacterCount * sizeof(eACTID));
 		}
-		if (bin->pedestrianLists.count != 0) {
-			table = operator new(bin->pedestrianLists.count * sizeof(DWORD));
+		if (bin->pedestrianListCount != 0) {
+			table = operator new(bin->pedestrianListCount * sizeof(DWORD));
 			pedestrianListsAllocated = (DWORD *)table;
-			memset(table, 0, bin->pedestrianLists.count * sizeof(DWORD));
+			memset(table, 0, bin->pedestrianListCount * sizeof(DWORD));
 		}
-		if (bin->mysteryTapes.count != 0) {
-			table = operator new(bin->mysteryTapes.count * sizeof(DWORD));
+		if (bin->mysteryTapeCount != 0) {
+			table = operator new(bin->mysteryTapeCount * sizeof(DWORD));
 			mysteryTapesAllocated = (DWORD *)table;
-			memset(table, 0, bin->mysteryTapes.count * sizeof(DWORD));
+			memset(table, 0, bin->mysteryTapeCount * sizeof(DWORD));
 		}
 		g_lpActMan->SetGlobal(eGLOBAL_PICKUPRESPAWNSECONDS, bin->pickupRespawnSeconds);
 		g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 0);
@@ -1438,18 +1442,18 @@ void CMission::WaitMssnDat() {
 // Lists the resources whose conditions hold. An unlockable character (top bit of the id) counts only once it
 // is unlocked; the id 0xFFFFFFFF stands for the characters nearby.
 void CMission::ReadResourceList() {
-	resources = (Resource *)operator new((bin->resources.count + 9) * sizeof(Resource));
+	resources = (Resource *)operator new((bin->resourceCount + 9) * sizeof(Resource));
 	resourceCnt = 0;
-	for (UINT i = 0; i < bin->resources.count; i++) {
-		Resource * res = (Resource *)bin->resources.offset.p + i;
-		if (g_SaveData.CheckFlagConditions((DWORD *)res->conditions.offset.p, ((Resource *)bin->resources.offset.p)[i].conditions.count)) {
-			res = (Resource *)bin->resources.offset.p + i;
+	for (UINT i = 0; i < bin->resourceCount; i++) {
+		Resource * res = &bin->resources[i];
+		if (g_SaveData.CheckFlagConditions(res->conditions.flags, bin->resources[i].conditions.count)) {
+			res = &bin->resources[i];
 			BOOL unlocked = TRUE;
 			if (res->resType == 2 && (res->dwResId & 0x80000000) != 0 && res->dwResId != 0xFFFFFFFF) {
 				unlocked = g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)(res->dwResId & 0xFF));
 			}
 			if (unlocked) {
-				if (((Resource *)bin->resources.offset.p)[i].resType == 2 && ((Resource *)bin->resources.offset.p)[i].dwResId == 0xFFFFFFFF) {
+				if (bin->resources[i].resType == 2 && bin->resources[i].dwResId == 0xFFFFFFFF) {
 					ePLAYERCHARID chars[9];
 					UINT n = CollectNearbyCharacters(chars);
 					for (UINT k = 0; k < n; k++) {
@@ -1458,12 +1462,12 @@ void CMission::ReadResourceList() {
 						resourceCnt++;
 					}
 				} else {
-					resources[resourceCnt].resType = ((Resource *)bin->resources.offset.p)[i].resType;
-					resources[resourceCnt].dwResId = ((Resource *)bin->resources.offset.p + i)->dwResId & 0xFFFF;
+					resources[resourceCnt].resType = bin->resources[i].resType;
+					resources[resourceCnt].dwResId = bin->resources[i].dwResId & 0xFFFF;
 					resourceCnt++;
 				}
-				Resource * done = (Resource *)bin->resources.offset.p + i;
-				g_SaveData.WriteStateFlags((DWORD *)done->writes.offset.p, done->writes.count);
+				Resource * done = &bin->resources[i];
+				g_SaveData.WriteStateFlags(done->writes.flags, done->writes.count);
 			}
 		}
 	}
@@ -1537,7 +1541,7 @@ void CMission::StartEvent() {
 // Status: matching
 // Once the event is over, writes the command's flags and frees its file.
 void CMission::EndEvent() {
-	g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p, currentBlockingCmd->header.writes.count);
+	g_SaveData.WriteStateFlags(currentBlockingCmd->header.writes.flags, currentBlockingCmd->header.writes.count);
 	g_ResourceManager.FreeResource(eFILETYPE_EVENT, currentBlockingCmd->args[0].i);
 	SkipPlayerInputs();
 	nextSwitcherFunction = returnSwitcherFunction;
@@ -1578,7 +1582,7 @@ void CMission::StartVictoryDance() {
 		PlayerStart * member = &victoryStarts[slot];
 		*member = child->perPlayer[slot];
 		if (coordIndex >= 0) {
-			Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
+			Coordinates * coord = &bin->coordinates[coordIndex];
 			member->state = ePLAYERINPUT_VICTORY;
 			vCopy(&member->startPosition, &coord->startPos);
 			vCopy(member->startAngles, coord->startAngles);
@@ -1622,14 +1626,14 @@ void CMission::StartTalkEvent() {
 		}
 		D3DVECTOR translation;
 		PushMatrix();
-		LoadMatrix((float *)((TalkCharacter *)bin->talkCharacters.offset.p)[currentBlockingCmd->args[1].i].matrix);
+		LoadMatrix((float *)bin->talkCharacters[currentBlockingCmd->args[1].i].matrix);
 		TransformVertex(&translation.x, NULL);
 		PopMatrix();
 		state->TurnTowards(&translation, ePLAYERINPUT_TALK, 0);
 	}
 	new CTalkEvent(this, eACTID_TALKEVENT, eACTFLAG_SORTED1, currentBlockingCmd->args[0].i,
-		((TalkCharacter *)bin->talkCharacters.offset.p)[currentBlockingCmd->args[1].i].event,
-		(float *)((TalkCharacter *)bin->talkCharacters.offset.p)[currentBlockingCmd->args[1].i].matrix,
+		bin->talkCharacters[currentBlockingCmd->args[1].i].event,
+		(float *)bin->talkCharacters[currentBlockingCmd->args[1].i].matrix,
 		yesNoResponses);
 	OpenBars(0);
 	SkipPlayerInputs();
@@ -1648,7 +1652,7 @@ void CMission::WaitTalkEvent() {
 		return;
 	}
 	if (g_lpActMan->GetAction(eACTID_TALKEVENT) == NULL) {
-		g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p, currentBlockingCmd->header.writes.count);
+		g_SaveData.WriteStateFlags(currentBlockingCmd->header.writes.flags, currentBlockingCmd->header.writes.count);
 		nextSwitcherFunction = returnSwitcherFunction;
 		TalkCharLive * talk = (TalkCharLive *)g_lpActMan->GetAction(
 			talkCharactersAllocated[currentBlockingCmd->args[1].i]);
@@ -1695,7 +1699,7 @@ void CMission::ShowRaceResults() {
 				PlayerStart * member = &victoryStarts[slot];
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
-					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
+					Coordinates * coord = &bin->coordinates[coordIndex];
 					member->state = ePLAYERINPUT_VICTORY;
 					vCopy(&member->startPosition, &coord->startPos);
 					vCopy(member->startAngles, coord->startAngles);
@@ -1724,7 +1728,7 @@ void CMission::ShowRaceResults() {
 void CMission::WaitCopSpawnView() {
 	if (g_lpActMan->GetAction((eACTID)copSpawnViewActID) == NULL) {
 		SkipPlayerInputs();
-		g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p, currentBlockingCmd->header.writes.count);
+		g_SaveData.WriteStateFlags(currentBlockingCmd->header.writes.flags, currentBlockingCmd->header.writes.count);
 		nextSwitcherFunction = returnSwitcherFunction;
 	}
 }
@@ -1812,7 +1816,7 @@ void CMission::ShowFlagResults() {
 				PlayerStart * member = &victoryStarts[slot];
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
-					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
+					Coordinates * coord = &bin->coordinates[coordIndex];
 					member->state = ePLAYERINPUT_VICTORY;
 					vCopy(&member->startPosition, &coord->startPos);
 					vCopy(member->startAngles, coord->startAngles);
@@ -1864,14 +1868,14 @@ void CMission::WaitForOverlayAnswer() {
 		if (IsWinningTeam((UINT)player->team)) {
 			if (IsWindowClearScreenGone(camera->windowID)) {
 				Cmd * cmd = currentBlockingCmd;
-				g_SaveData.WriteStateFlags((DWORD *)cmd->header.writes.offset.p, cmd->header.writes.count);
+				g_SaveData.WriteStateFlags(cmd->header.writes.flags, cmd->header.writes.count);
 				nextSwitcherFunction = STATE_OPEN_UNCOVERED_PAUSE;
 				return;
 			}
 		} else {
 			if (WindowMenuSelection(camera->windowID) >= 0) {
 				Cmd * cmd = currentBlockingCmd;
-				g_SaveData.WriteStateFlags((DWORD *)cmd->header.writes.offset.p, cmd->header.writes.count);
+				g_SaveData.WriteStateFlags(cmd->header.writes.flags, cmd->header.writes.count);
 				nextSwitcherFunction = STATE_OPEN_UNCOVERED_PAUSE;
 				return;
 			}
@@ -1905,7 +1909,7 @@ void CMission::SendPlayersAlongPath() {
 		CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 		PlayerStart * member = &perPlayer[slot];
 		*member = child->perPlayer[slot];
-		void * path = &((BinPlayerPath *)bin->playerPaths.offset.p)[currentBlockingCmd->args[2].i];
+		Route * path = &bin->playerPaths[currentBlockingCmd->args[2].i];
 		member->state = ePLAYERINPUT_ROUTE;
 		member->inputRecord = NULL;
 		member->path = path;
@@ -1955,7 +1959,7 @@ void CMission::ShowBallResults() {
 				PlayerStart * member = &victoryStarts[slot];
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
-					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
+					Coordinates * coord = &bin->coordinates[coordIndex];
 					member->state = ePLAYERINPUT_VICTORY;
 					vCopy(&member->startPosition, &coord->startPos);
 					vCopy(member->startAngles, coord->startAngles);
@@ -2020,7 +2024,7 @@ void CMission::ShowBackTagResults() {
 				PlayerStart * member = &victoryStarts[slot];
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
-					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
+					Coordinates * coord = &bin->coordinates[coordIndex];
 					member->state = ePLAYERINPUT_VICTORY;
 					vCopy(&member->startPosition, &coord->startPos);
 					vCopy(member->startAngles, coord->startAngles);
@@ -2097,7 +2101,7 @@ void CMission::ShowTagResults() {
 				PlayerStart * member = &victoryStarts[slot];
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
-					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
+					Coordinates * coord = &bin->coordinates[coordIndex];
 					member->state = ePLAYERINPUT_VICTORY;
 					vCopy(&member->startPosition, &coord->startPos);
 					vCopy(member->startAngles, coord->startAngles);
@@ -2289,7 +2293,7 @@ void CMission::StartCanThrow() {
 	g_lpActMan->setEventNextFrame(TRUE);
 	childActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONCHILD_MIN, eACTID_MISSIONCHILD_MAX);
 	DWORD spawn = g_lpActMan->GetGlobal(eGLOBAL_TAGSPAWNPOSINDEX);
-	new CCanThrow(this, childActID, eFLAGLIST_MISSION, &((Coordinates *)bin->coordinates.offset.p)[spawn].startPos, ((Coordinates *)bin->coordinates.offset.p)[spawn].startAngles);
+	new CCanThrow(this, childActID, eFLAGLIST_MISSION, &bin->coordinates[spawn].startPos, bin->coordinates[spawn].startAngles);
 	g_lpActMan->SetGlobal(eGLOBAL_SPAWNPOSINDEX_BASE, spawn);
 	nextSwitcherFunction = STATE_WAIT_CAN_THROW;
 }
@@ -2365,7 +2369,7 @@ void CMission::EndVictoryDance() {
 		PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 		if (camera != NULL) {
 			if (IsWindowClearScreenGone(camera->windowID)) {
-				g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p,
+				g_SaveData.WriteStateFlags(currentBlockingCmd->header.writes.flags,
 					currentBlockingCmd->header.writes.count);
 				handleMssnExit(currentBlockingCmd->args[3].i);
 			}
@@ -2378,7 +2382,7 @@ void CMission::EndVictoryDance() {
 // Leaves through the exit in argument 0.
 void CMission::LeaveAfterFade() {
 	if (IsFadeOver()) {
-		g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p,
+		g_SaveData.WriteStateFlags(currentBlockingCmd->header.writes.flags,
 			currentBlockingCmd->header.writes.count);
 		handleMssnExit(currentBlockingCmd->args[0].i);
 	}
@@ -2420,7 +2424,7 @@ void CMission::LeaveCharacterSelect() {
 	if (select != NULL) {
 		if (selectFadeStarted != 0) {
 			if (IsFadeOver()) {
-				g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p,
+				g_SaveData.WriteStateFlags(currentBlockingCmd->header.writes.flags,
 					currentBlockingCmd->header.writes.count);
 				handleMssnExit(currentBlockingCmd->args[1].i);
 			}
@@ -2439,7 +2443,7 @@ void CMission::LeaveByRoboyExit() {
 		switch (g_lpActMan->GetGlobal(eGLOBAL_ROBOYEXITTYPE)) {
 		default:
 			g_lpActMan->setCoveredPauseNextFrame(FALSE);
-			g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p,
+			g_SaveData.WriteStateFlags(currentBlockingCmd->header.writes.flags,
 				currentBlockingCmd->header.writes.count);
 			nextSwitcherFunction = STATE_RUN_CMDS;
 			break;
@@ -2472,7 +2476,7 @@ void CMission::EndTestRun() {
 		PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 		if (camera != NULL) {
 			if (IsWindowClearScreenGone(camera->windowID)) {
-				g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p,
+				g_SaveData.WriteStateFlags(currentBlockingCmd->header.writes.flags,
 					currentBlockingCmd->header.writes.count);
 				handleMssnExit(currentBlockingCmd->args[3].i);
 			}
@@ -2488,8 +2492,8 @@ void CMission::StartCanFlight() {
 		childActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONCHILD_MIN, eACTID_MISSIONCHILD_MAX);
 		DWORD spawn = g_lpActMan->GetGlobal(eGLOBAL_TAGSPAWNPOSINDEX);
 		new CCanFlight(this, childActID, eFLAGLIST_MISSION,
-			&((Coordinates *)bin->coordinates.offset.p)[spawn].startPos,
-			((Coordinates *)bin->coordinates.offset.p)[spawn].startAngles);
+			&bin->coordinates[spawn].startPos,
+			bin->coordinates[spawn].startAngles);
 		nextSwitcherFunction = STATE_REGISTER_PLAYER_FILE;
 	}
 }
@@ -2501,8 +2505,8 @@ void CMission::StartCanCatch() {
 	childActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONCHILD_MIN, eACTID_MISSIONCHILD_MAX);
 	DWORD spawn = g_lpActMan->GetGlobal(eGLOBAL_TAGSPAWNPOSINDEX);
 	new CCanCatch(this, childActID, eACTFLAG_NONE,
-		&((Coordinates *)bin->coordinates.offset.p)[spawn].startPos,
-		((Coordinates *)bin->coordinates.offset.p)[spawn].startAngles);
+		&bin->coordinates[spawn].startPos,
+		bin->coordinates[spawn].startAngles);
 	nextSwitcherFunction = STATE_WAIT_CAN_CATCH;
 }
 
@@ -2515,7 +2519,7 @@ BOOL AllFlagsTaken();
 void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 	for (UINT i = 0; i < count; i++) {
 		Cmd * cmd = listeners + i;
-		if (!g_SaveData.CheckFlagConditions((DWORD *)cmd->header.conditions.offset.p, cmd->header.conditions.count)) {
+		if (!g_SaveData.CheckFlagConditions(cmd->header.conditions.flags, cmd->header.conditions.count)) {
 			continue;
 		}
 		switch (cmd->header.opcode) {
@@ -2614,7 +2618,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 			if (manager != NULL) {
 				UINT group;
-				for (group = 0; group < bin->enemyGroupLists.count; group++) {
+				for (group = 0; group < bin->enemyGroupListCount; group++) {
 					if (enemyGroupListsAllocated[group].items != NULL) {
 						UINT j = 0;
 						while (j < enemyGroupListsAllocated[group].count) {
@@ -2628,7 +2632,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 						}
 					}
 				}
-				if (group >= bin->enemyGroupLists.count) {
+				if (group >= bin->enemyGroupListCount) {
 					WriteListenerFlags(cmd);
 				}
 			}
@@ -2666,7 +2670,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 			if (manager != NULL) {
 				UINT group;
-				for (group = 0; group < bin->enemyGroupLists.count; group++) {
+				for (group = 0; group < bin->enemyGroupListCount; group++) {
 					if (enemyGroupListsAllocated[group].items != NULL) {
 						UINT j = 0;
 						while (j < enemyGroupListsAllocated[group].count) {
@@ -2680,7 +2684,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 						}
 					}
 				}
-				if (group >= bin->enemyGroupLists.count) {
+				if (group >= bin->enemyGroupListCount) {
 					WriteListenerFlags(cmd);
 				}
 			}
@@ -3278,9 +3282,9 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 // Makes the first blocking command whose conditions hold the current one and returns its opcode, -1 when there
 // is none. CMD_EXITAFTEREVENT is carried out here and never returned.
 int CMission::startBlockingCall() {
-	Cmd * calls = (Cmd *)bin->blockingCmds.offset.p;
+	Cmd * calls = bin->blockingCmds.cmds;
 	for (UINT i = 0; i < bin->blockingCmds.count; i++) {
-		if (g_SaveData.CheckFlagConditions((DWORD *)calls[i].header.conditions.offset.p, calls[i].header.conditions.count)) {
+		if (g_SaveData.CheckFlagConditions(calls[i].header.conditions.flags, calls[i].header.conditions.count)) {
 			switch (calls[i].header.opcode) {
 			case CMD_OPENWINDOWMENU:
 			case CMD_PLAYEVENT:
@@ -3332,7 +3336,7 @@ int CMission::startBlockingCall() {
 					args[1].i = 1;
 					args[2].i = 0;
 					SetScreenElement(args, 0);
-					g_SaveData.WriteStateFlags((DWORD *)calls[i].header.writes.offset.p, calls[i].header.writes.count);
+					g_SaveData.WriteStateFlags(calls[i].header.writes.flags, calls[i].header.writes.count);
 					handleMssnExit(calls[i].args[1].i);
 				}
 				break;
@@ -3369,7 +3373,7 @@ void CMission::setNextSwitchFuncFromCmdID(int opcode) {
 		break;
 	}
 	case CMD_EXITMISSION:
-		g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p,
+		g_SaveData.WriteStateFlags(currentBlockingCmd->header.writes.flags,
 			currentBlockingCmd->header.writes.count);
 		handleMssnExit(currentBlockingCmd->args[0].i);
 		break;
@@ -3436,7 +3440,7 @@ void CMission::setNextSwitchFuncFromCmdID(int opcode) {
 // Leaves the mission through an exit of its bin. The first three kinds name the next mission and its spawn
 // position. There is no kind 256.
 void CMission::handleMssnExit(UINT exitIndex) {
-	MissionExit * exit = &((MissionExit *)bin->missionExits.offset.p)[exitIndex];
+	MissionExit * exit = &bin->missionExits[exitIndex];
 	switch (exit->opcode) {
 	case CMD_INSTANTEXIT:
 		SkipPlayerInputs();
@@ -3605,7 +3609,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 						CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 						PlayerStart * member = &perPlayer[i];
 						*member = child->perPlayer[i];
-						void * path = &((BinPlayerPath *)bin->playerPaths.offset.p)[dwPathIndex];
+						Route * path = &bin->playerPaths[dwPathIndex];
 						member->state = ePLAYERINPUT_ROUTE;
 						member->inputRecord = NULL;
 						member->path = path;
@@ -3639,7 +3643,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 					CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 					PlayerStart * member = &perPlayer[slot];
 					*member = child->perPlayer[slot];
-					void * path = &((BinPlayerPath *)bin->playerPaths.offset.p)[dwPathIndex];
+					Route * path = &bin->playerPaths[dwPathIndex];
 					member->state = ePLAYERINPUT_ROUTE;
 					member->inputRecord = NULL;
 					member->path = path;
@@ -4247,7 +4251,7 @@ void CMission::UpdateScriptTexts() {
 		} else {
 			switch (showText1Sequencing) {
 			case 2:
-				g_SaveData.WriteStateFlags((DWORD *)currentShowText1->header.writes.offset.p,
+				g_SaveData.WriteStateFlags(currentShowText1->header.writes.flags,
 				                           currentShowText1->header.writes.count);
 			case 1:
 				currentShowText1 = currentShowText1 + 1;
@@ -4265,10 +4269,10 @@ void CMission::UpdateScriptTexts() {
 					showText1Ended = 0;
 					break;
 				}
-				g_SaveData.WriteStateFlags((DWORD *)currentShowText1->header.writes.offset.p, currentShowText1->header.writes.count);
+				g_SaveData.WriteStateFlags(currentShowText1->header.writes.flags, currentShowText1->header.writes.count);
 				goto stop1;
 			case 3:
-				g_SaveData.WriteStateFlags((DWORD *)currentShowText1->header.writes.offset.p, currentShowText1->header.writes.count);
+				g_SaveData.WriteStateFlags(currentShowText1->header.writes.flags, currentShowText1->header.writes.count);
 			case 0:
 			stop1:
 				showText1Active = 0;
@@ -4306,7 +4310,7 @@ void CMission::UpdateScriptTexts() {
 		} else {
 			switch (transmissionSequencing) {
 			case 2:
-				g_SaveData.WriteStateFlags((DWORD *)currentShowTransmission->header.writes.offset.p,
+				g_SaveData.WriteStateFlags(currentShowTransmission->header.writes.flags,
 				                           currentShowTransmission->header.writes.count);
 			case 1:
 				currentShowTransmission = currentShowTransmission + 1;
@@ -4328,10 +4332,10 @@ void CMission::UpdateScriptTexts() {
 					}
 					goto stopped;
 				}
-				g_SaveData.WriteStateFlags((DWORD *)currentShowTransmission->header.writes.offset.p, currentShowTransmission->header.writes.count);
+				g_SaveData.WriteStateFlags(currentShowTransmission->header.writes.flags, currentShowTransmission->header.writes.count);
 				goto stop0;
 			case 3:
-				g_SaveData.WriteStateFlags((DWORD *)currentShowTransmission->header.writes.offset.p, currentShowTransmission->header.writes.count);
+				g_SaveData.WriteStateFlags(currentShowTransmission->header.writes.flags, currentShowTransmission->header.writes.count);
 			case 0:
 			stop0:
 				transmissionActive = 0;
@@ -4371,7 +4375,7 @@ void CMission::UpdateScriptTexts() {
 		}
 		switch (showTextSequencing) {
 		case 2:
-			g_SaveData.WriteStateFlags((DWORD *)currentShowText->header.writes.offset.p,
+			g_SaveData.WriteStateFlags(currentShowText->header.writes.flags,
 			                           currentShowText->header.writes.count);
 		case 1:
 			currentShowText = currentShowText + 1;
@@ -4389,10 +4393,10 @@ void CMission::UpdateScriptTexts() {
 				showTextEnded = 0;
 				return;
 			}
-			g_SaveData.WriteStateFlags((DWORD *)currentShowText->header.writes.offset.p, currentShowText->header.writes.count);
+			g_SaveData.WriteStateFlags(currentShowText->header.writes.flags, currentShowText->header.writes.count);
 			goto stop2;
 		case 3:
-			g_SaveData.WriteStateFlags((DWORD *)currentShowText->header.writes.offset.p, currentShowText->header.writes.count);
+			g_SaveData.WriteStateFlags(currentShowText->header.writes.flags, currentShowText->header.writes.count);
 		case 0:
 		stop2:
 			showTextActive = 0;
@@ -4489,9 +4493,9 @@ void CMission::setPauseOptions(Cmd * args) {
 	pauseOptions.lapCount = args->args[9].i;
 	pauseOptions.unused_0x14 = args->args[10].i;
 	pauseOptions.unused_0x18 = args->args[11].i;
-	if (bin->mapObjects.offset.p != NULL) {
-		pauseOptions.mapObjects = (MapObject *)bin->mapObjects.offset.p;
-		pauseOptions.mapObjectCnt = bin->mapObjects.count;
+	if (bin->mapObjects != NULL) {
+		pauseOptions.mapObjects = bin->mapObjects;
+		pauseOptions.mapObjectCnt = bin->mapObjectCount;
 	}
 }
 
@@ -4675,7 +4679,7 @@ void CMission::PlayVictoryDances() {
 // Frees everything the mission has made from its bin.
 void CMission::FreeBinData() {
 	if (portalsAllocated != NULL) {
-		for (UINT i = 0; i < bin->portals.count; i++) {
+		for (UINT i = 0; i < bin->portalCount; i++) {
 			if (portalsAllocated[i] != 0) {
 				g_PortalManager.freePortal((Portal *)portalsAllocated[i]);
 			}
@@ -4684,7 +4688,7 @@ void CMission::FreeBinData() {
 		portalsAllocated = NULL;
 	}
 	if (planeRegionsAllocated != NULL) {
-		for (UINT i = 0; i < bin->planeRegions.count; i++) {
+		for (UINT i = 0; i < bin->planeRegionCount; i++) {
 			if (planeRegionsAllocated[i] != 0) {
 				g_PlaneRegionManager.freePlaneRegion((void *)planeRegionsAllocated[i]);
 			}
@@ -4693,7 +4697,7 @@ void CMission::FreeBinData() {
 		planeRegionsAllocated = NULL;
 	}
 	if (boxRegionListsAllocated != NULL) {
-		for (UINT i = 0; i < bin->boxRegionLists.count; i++) {
+		for (UINT i = 0; i < bin->boxRegionListCount; i++) {
 			if (boxRegionListsAllocated[i] != 0) {
 				g_BoxRegionManager.freeBoxRegion((unsigned *)boxRegionListsAllocated[i]);
 			}
@@ -4702,7 +4706,7 @@ void CMission::FreeBinData() {
 		boxRegionListsAllocated = NULL;
 	}
 	if (exitNameRegionsAllocated != NULL) {
-		for (UINT i = 0; i < bin->exitNameRegions.count; i++) {
+		for (UINT i = 0; i < bin->exitNameRegionCount; i++) {
 			if (exitNameRegionsAllocated[i] != 0) {
 				g_ExitNameRegionManager.freeExitNameRegion((void *)exitNameRegionsAllocated[i]);
 			}
@@ -4711,7 +4715,7 @@ void CMission::FreeBinData() {
 		exitNameRegionsAllocated = NULL;
 	}
 	if (racePathListsAllocated != NULL) {
-		for (UINT i = 0; i < bin->racePathLists.count; i++) {
+		for (UINT i = 0; i < bin->racePathListCount; i++) {
 			if (racePathListsAllocated[i] != 0) {
 				g_RacePathManager.freeRacePath((RacePath *)racePathListsAllocated[i]);
 			}
@@ -4720,7 +4724,7 @@ void CMission::FreeBinData() {
 		racePathListsAllocated = NULL;
 	}
 	if (cameraRegionsAllocated != NULL) {
-		for (UINT i = 0; i < bin->cameraRegions.count; i++) {
+		for (UINT i = 0; i < bin->cameraRegionCount; i++) {
 			if (cameraRegionsAllocated[i] != 0) {
 				g_CameraRegionManager.freeCameraRegion((void *)cameraRegionsAllocated[i]);
 			}
@@ -4729,7 +4733,7 @@ void CMission::FreeBinData() {
 		cameraRegionsAllocated = NULL;
 	}
 	if (deathWarpsAllocated != NULL) {
-		for (UINT i = 0; i < bin->deathWarps.count; i++) {
+		for (UINT i = 0; i < bin->deathWarpCount; i++) {
 			if (deathWarpsAllocated[i] != 0) {
 				g_DeathWarpManager.freeDeathWarp((void *)deathWarpsAllocated[i]);
 			}
@@ -4738,7 +4742,7 @@ void CMission::FreeBinData() {
 		deathWarpsAllocated = NULL;
 	}
 	if (teleportersAllocated != NULL) {
-		for (UINT i = 0; i < bin->teleporters.count; i++) {
+		for (UINT i = 0; i < bin->teleporterCount; i++) {
 			if (teleportersAllocated[i] != 0) {
 				g_TeleporterManager.freeTeleporter((Teleporter *)teleportersAllocated[i]);
 			}
@@ -4747,7 +4751,7 @@ void CMission::FreeBinData() {
 		teleportersAllocated = NULL;
 	}
 	if (challengeRegionListsAllocated != NULL) {
-		for (UINT i = 0; i < bin->challengeRegionLists.count; i++) {
+		for (UINT i = 0; i < bin->challengeRegionListCount; i++) {
 			if (challengeRegionListsAllocated[i] != 0) {
 				g_ChallengeRegionManager.freeChallengeRegion((ChallengeRegion *)challengeRegionListsAllocated[i]);
 			}
@@ -4756,7 +4760,7 @@ void CMission::FreeBinData() {
 		challengeRegionListsAllocated = NULL;
 	}
 	if (enemyGroupListsAllocated != NULL) {
-		for (UINT i = 0; i < bin->enemyGroupLists.count; i++) {
+		for (UINT i = 0; i < bin->enemyGroupListCount; i++) {
 			if (enemyGroupListsAllocated[i].items != NULL) {
 				delete enemyGroupListsAllocated[i].items;
 			}
@@ -4765,7 +4769,7 @@ void CMission::FreeBinData() {
 		enemyGroupListsAllocated = NULL;
 	}
 	if (objectListsAllocated != NULL) {
-		for (UINT i = 0; i < bin->objectLists.count; i++) {
+		for (UINT i = 0; i < bin->objectListCount; i++) {
 			UINT k = 0;
 			if (objectListsAllocated[i].items != NULL) {
 				for (; k < objectListsAllocated[i].count; k++) {
@@ -4782,7 +4786,7 @@ void CMission::FreeBinData() {
 		objectListsAllocated = NULL;
 	}
 	if (stationaryCarsListsAllocated != NULL) {
-		for (UINT i = 0; i < bin->stationaryCarsLists.count; i++) {
+		for (UINT i = 0; i < bin->stationaryCarsListCount; i++) {
 			UINT k = 0;
 			if (stationaryCarsListsAllocated[i].items != NULL) {
 				for (; k < stationaryCarsListsAllocated[i].count; k++) {
@@ -5122,18 +5126,17 @@ void CResourceManager::FreeOtherCharacters(UINT * keepIds, UINT idCount) {
 	}
 }
 
-// Mission bin offsets to pointers. The bin stores every pointer as an offset
-// from its start; a zero offset stays zero.
-static inline void RebasePtr(MissionBin * bin, BinTagEntry * & field) {
-	field = (BinTagEntry *)((BYTE *)bin + (UINT)field);
+// Offsets to pointers: the mission file stores every pointer as an offset from its start
+static inline void RebasePtr(MissionBin * bin, MssnBinTag * & field) {
+	field = (MssnBinTag *)((BYTE *)bin + (UINT)field);
 }
 
-static inline void RebasePtr(MissionBin * bin, BinPedestrian * & field) {
-	field = (BinPedestrian *)((BYTE *)bin + (UINT)field);
+static inline void RebasePtr(MissionBin * bin, PeoplePathRecord * & field) {
+	field = (PeoplePathRecord *)((BYTE *)bin + (UINT)field);
 }
 
-static inline void RebasePtr(MissionBin * bin, BinChallenge * & field) {
-	field = (BinChallenge *)((BYTE *)bin + (UINT)field);
+static inline void RebasePtr(MissionBin * bin, ChallengeStep * & field) {
+	field = (ChallengeStep *)((BYTE *)bin + (UINT)field);
 }
 
 static inline void RebasePtr(MissionBin * bin, void * & field) {
@@ -5144,15 +5147,14 @@ static inline void RebasePtr(MissionBin * bin, char * & field) {
 	field = (char *)((BYTE *)bin + (UINT)field);
 }
 
-static inline void RebaseOff(MissionBin * bin, OffPtr & field) {
-	field.p = (BYTE *)bin + field.o;
+static inline void RebaseOff(MissionBin * bin, UINT & field) {
+	field = (UINT)((BYTE *)bin + field);
 }
 
-// Rebases a field that holds an offset, unless it is zero. A macro, since a function that takes the field by
-// reference gives other code.
-#define RebaseIfSet(bin, field) 	do { 		UINT off_ = *(UINT *)&(field); 		if (off_ > 0) { 			*(UINT *)&(field) = (UINT)(bin) + off_; 		} 	} while (0)
+// The same for a field of any type; an offset of zero stays NULL
+#define RELOCATE(type, field) if ((field) > 0) { (field) = (type *)((BYTE *)bin + (UINT)(field)); }
 
-// The same with the field tested and added to in place
+// And as functions, for the fields that are passed by reference
 static inline void RebaseIfSetDirect(MissionBin * bin, void * & field) {
 	if ((UINT)field > 0) {
 		RebasePtr(bin, field);
@@ -5183,13 +5185,13 @@ static __forceinline void ResolveCmdArgs(MissionBin * bin, int opcode, CmdArg * 
 }
 
 // Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and a macro whose test and rebase read the list's offset takes the helper's copy out of the fold)
-static __forceinline void ResolveCmdList(MissionBin * bin, OffCnt & header) {
-	if (header.offset.p > 0) {
-		RebaseOff(bin, header.offset);
+static __forceinline void ResolveCmdList(MissionBin * bin, CmdList & header) {
+	if (header.cmds > 0) {
+		RebaseOff(bin, (UINT &)header.cmds);
 		for (UINT i = 0; i < header.count; i++) {
-			Cmd * cmd = &((Cmd *)header.offset.p)[i];
-			RebaseIfSet(bin, cmd->header.conditions.offset.p);
-			RebaseIfSetDirect(bin, cmd->header.writes.offset.p);
+			Cmd * cmd = &header.cmds[i];
+			RELOCATE(DWORD, cmd->header.conditions.flags);
+			RebaseIfSetDirect(bin, (void * &)cmd->header.writes.flags);
 			ResolveCmdArgs(bin, cmd->header.opcode, cmd->args);
 		}
 	}
@@ -5197,341 +5199,268 @@ static __forceinline void ResolveCmdList(MissionBin * bin, OffCnt & header) {
 
 // Points of a player path segment: the offsets are cleared when the count is zero
 // Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and a macro with the segment in a block local takes the helper's copy out of the fold)
-static __forceinline void ResolvePathSegment(MissionBin * bin, BinPathSegment * seg) {
-	if (seg->points.count > 0) {
-		seg->points.offset.p = (BYTE *)bin + seg->points.offset.o;
-		for (UINT k = 0; k < seg->points.count; k++) {
-			BinPathPoint * point = &((BinPathPoint *)seg->points.offset.p)[k];
-			if (point->sections.count > 0) {
-				RebaseOff(bin, point->sections.offset);
+static __forceinline void ResolvePathSegment(MissionBin * bin, PathGraph * graph) {
+	if (graph->nodeCount > 0) {
+		graph->nodes = (PathNode *)((BYTE *)bin + (UINT)graph->nodes);
+		for (UINT k = 0; k < graph->nodeCount; k++) {
+			PathNode * node = &graph->nodes[k];
+			if (node->sectionCount > 0) {
+				RebaseOff(bin, (UINT &)node->sectionIndices);
 			} else {
-				point->sections.offset.o = 0;
+				node->sectionIndices = NULL;
 			}
-			if (point->neighbours.count > 0) {
-				RebaseOff(bin, point->neighbours.offset);
+			if (node->neighbourCount > 0) {
+				RebaseOff(bin, (UINT &)node->neighbours);
 			} else {
-				point->neighbours.offset.o = 0;
+				node->neighbours = NULL;
 			}
 		}
 	} else {
-		seg->points.offset.o = 0;
+		graph->nodes = NULL;
 	}
-	if (seg->sections.count > 0) {
-		RebaseOff(bin, seg->sections.offset);
+	if (graph->sectionCount > 0) {
+		RebaseOff(bin, (UINT &)graph->sectionIndices);
 	} else {
-		seg->sections.offset.o = 0;
+		graph->sectionIndices = NULL;
 	}
 }
 
-// Entries of BinPlayerPath::entries (8 bytes)
-struct BinPathEntry {
-	DWORD  unused_0x00;
-	void * data;
+// Any list of the mission file: an offset, then the count
+struct BinList {
+	void * items;
+	UINT   count;
 };
 
-// Entry i of the player paths and part j of it, both reached through the bin at each use
-#define PLAYER_PATH(i) (((BinPlayerPath *)bin->playerPaths.offset.p)[i])
-#define PATH_PART(i, j) (((BinPathPart *)PLAYER_PATH(i).parts.offset.p)[j])
-
-// A list whose entries are an offset and a count; the offset is rebased when set
-static inline void ResolvePtrCountList(MissionBin * bin, OffCnt & header, UINT & i) {
-	void * off = header.offset.p;
+// A list whose entries are lists themselves
+static inline void ResolvePtrCountList(MissionBin * bin, BinList & header, UINT & i) {
+	void * off = header.items;
 	if ((UINT)off > 0) {
-		header.offset.p = (BYTE *)bin + (UINT)off;
+		header.items = (BYTE *)bin + (UINT)off;
 		for (i = 0; i < header.count; i++) {
-			BinPtrCount * list = &((BinPtrCount *)header.offset.p)[i];
-			RebaseIfSet(bin, list->items);
+			BinList * list = &((BinList *)header.items)[i];
+			RELOCATE(void, list->items);
 		}
 	}
 }
 
 // Address: 0x0004DB30
 // Status: matching
-// Quality: stand-in (offsets rebased through a macro that writes through a UINT cast, and the paths indexed through the bin at each use, to steer the registers)
-// Turns the offsets of a freshly read mission bin into pointers: each list
-// header's offset, then the offsets inside the lists that hold further lists.
-// A count of zero clears the offset where the original does.
-// The resources loop uses the RebaseIfSet macro; spelled as a test of the
-// member and RebaseOff it changes VC7's register and zero-constant choices
-// for the whole function (the resources loop registers rotate and the enemies
-// step keeps its loop offset as a zero register).
-// The first three lists and the list headers after the tags read the offset
-// into a local before testing it; the tag data, path points and the
-// pedestrian offset are kept in locals; offsets are tested as unsigned `> 0`;
-// the enemy kind and the path part kind are switches (case 1 laid out first).
-// Lists that clear their offset for a zero count test the count first, rebase
-// in the then-branch and clear in the else; the top-level ones (challenge
-// regions, player paths, segment lists, character previews) rebase through a
-// local copy of the offset. The player paths are indexed through the bin at
-// each use (PLAYER_PATH/PATH_PART): the original reloads the chain after every
-// store and keeps no path or part pointer, which also gives its spill slots.
-// Segment points rebase through a direct expression so that the count stays in
-// a register for the loop test.
+// Turns the offsets of a freshly read mission file into pointers: that of each list, then those inside its records.
+// Where the count is tested, an empty list has its offset cleared.
 void resolveMissionBinPtrs(MissionBin * mssn) {
 	MissionBin * bin = mssn;
 	UINT i, j, k;
-	void * off;
 
-	UINT resourcesOff = bin->resources.offset.o;
-	if (resourcesOff > 0) {
-		bin->resources.offset.p = (BYTE *)bin + resourcesOff;
-		for (i = 0; i < bin->resources.count; i++) {
-			Resource * res = &((Resource *)bin->resources.offset.p)[i];
-			RebaseIfSet(bin, res->conditions.offset);
-			RebaseIfSet(bin, res->writes.offset);
+	if (bin->resources > 0) {
+		bin->resources = (Resource *)((BYTE *)bin + (UINT)bin->resources);
+		for (i = 0; i < bin->resourceCount; i++) {
+			Resource * res = &bin->resources[i];
+			RELOCATE(DWORD, res->conditions.flags);
+			RELOCATE(DWORD, res->writes.flags);
 		}
 	}
-	UINT coordinatesOff = bin->coordinates.offset.o;
-	if (coordinatesOff > 0) {
-		bin->coordinates.offset.p = (BYTE *)bin + coordinatesOff;
-	}
-	UINT tagListsOff = bin->tagLists.offset.o;
-	if (tagListsOff > 0) {
-		bin->tagLists.offset.p = (BYTE *)bin + tagListsOff;
-		for (i = 0; i < bin->tagLists.count; i++) {
-			BinTagList * list = &((BinTagList *)bin->tagLists.offset.p)[i];
-			if ((UINT)list->entries > 0) {
-				RebasePtr(bin, list->entries);
+	RELOCATE(Coordinates, bin->coordinates);
+	if (bin->tagLists > 0) {
+		bin->tagLists = (MssnBinTagList *)((BYTE *)bin + (UINT)bin->tagLists);
+		for (i = 0; i < bin->tagListCount; i++) {
+			MssnBinTagList * list = &bin->tagLists[i];
+			if ((UINT)list->tags > 0) {
+				RebasePtr(bin, list->tags);
 				for (j = 0; j < list->count; j++) {
-					BinTagEntry * entry = &list->entries[j];
-					BinTagData * data = entry->data;
+					MssnBinTag * entry = &list->tags[j];
+					TagData * data = entry->data;
 					if ((UINT)data > 0) {
-						data = (BinTagData *)((BYTE *)bin + (UINT)data);
+						data = (TagData *)((BYTE *)bin + (UINT)data);
 						entry->data = data;
 						if (entry->kind == 0) {
-							RebaseIfSet(bin, data->marksOffset);
-							RebaseIfSet(bin, data->verticesOffset);
-							RebaseIfSet(bin, data->volumeOffset);
-							RebaseIfSet(bin, data->matrixOffset);
+							RELOCATE(TagMarkSource, data->marks);
+							RELOCATE(TagPointBlock, data->pointsAndNormal);
+							RELOCATE(TagVolume, data->graffitiStopVolume);
+							RELOCATE(D3DMATRIX, data->matrix);
 						}
 					}
 				}
 			}
 		}
 	}
-	off = bin->enemies.offset.p;
-	if ((UINT)off > 0) {
-		bin->enemies.offset.p = (BYTE *)bin + (UINT)off;
-		for (i = 0; i < bin->enemies.count; i++) {
-			BinEnemy * enemy = &((BinEnemy *)bin->enemies.offset.p)[i];
-			RebaseIfSet(bin, enemy->regionOffset);
-			RebaseIfSet(bin, enemy->data);
+	if (bin->enemies > 0) {
+		bin->enemies = (MissionRecord *)((BYTE *)bin + (UINT)bin->enemies);
+		for (i = 0; i < bin->enemyCount; i++) {
+			MissionRecord * enemy = &bin->enemies[i];
+			RELOCATE(MissionRegion, enemy->region);
+			RELOCATE(MissionRecordData, enemy->data);
 			switch (enemy->kind) {
-			case 10:
-				for (j = 0; j < enemy->dataCount; j++) {
-					BinEnemyData10 * data = &((BinEnemyData10 *)enemy->data)[j];
-					RebaseIfSet(bin, data->pointsOffset);
+			case eENEMY_FIREKAIJIN:
+				for (j = 0; j < enemy->count; j++) {
+					RoutePoint * point = &((RoutePoint *)enemy->data)[j];
+					RELOCATE(D3DVECTOR, point->targets);
 				}
 				break;
-			case 0x10:
-				for (j = 0; j < enemy->dataCount; j++) {
-					BinEnemyData16 * data = &((BinEnemyData16 *)enemy->data)[j];
-					RebaseIfSet(bin, data->pointsOffset);
+			case eENEMY_SEARCHLIGHT:
+				for (j = 0; j < enemy->count; j++) {
+					PathRecord * path = &((PathRecord *)enemy->data)[j];
+					RELOCATE(D3DVECTOR, path->points);
 				}
 				break;
 			}
 		}
 	}
-	off = bin->enemyGraphs.offset.p;
-	if ((UINT)off > 0) {
-		bin->enemyGraphs.offset.p = (BYTE *)bin + (UINT)off;
-		for (i = 0; i < bin->enemyGraphs.count; i++) {
-			BinEnemyPath * path = &((BinEnemyPath *)bin->enemyGraphs.offset.p)[i];
-			BinEnemyPathPoint * points = path->points;
-			if ((UINT)points > 0) {
-				points = (BinEnemyPathPoint *)((BYTE *)bin + (UINT)points);
-				path->points = points;
-				for (j = 0; j < path->count; j++) {
-					RebaseIfSetDirect(bin, points[j].linksOffset);
+	if (bin->enemyGraphs > 0) {
+		bin->enemyGraphs = (BoxGraph *)((BYTE *)bin + (UINT)bin->enemyGraphs);
+		for (i = 0; i < bin->enemyGraphCount; i++) {
+			BoxGraph * graph = &bin->enemyGraphs[i];
+			GraphNode * nodes = graph->nodes;
+			if ((UINT)nodes > 0) {
+				nodes = (GraphNode *)((BYTE *)bin + (UINT)nodes);
+				graph->nodes = nodes;
+				for (j = 0; j < graph->nodeCount; j++) {
+					RebaseIfSetDirect(bin, (void * &)nodes[j].links);
 				}
 			}
-			RebaseIfSet(bin, path->matrixOffset);
+			RELOCATE(float, graph->matrix);
 		}
 	}
-	ResolvePtrCountList(bin, bin->enemyGroupLists, i);
-	off = bin->planeRegions.offset.p;
-	if ((UINT)off > 0) {
-		bin->planeRegions.offset.p = (BYTE *)bin + (UINT)off;
-	}
-	off = bin->portals.offset.p;
-	if ((UINT)off > 0) {
-		bin->portals.offset.p = (BYTE *)bin + (UINT)off;
-	}
-	off = bin->teleporters.offset.p;
-	if ((UINT)off > 0) {
-		bin->teleporters.offset.p = (BYTE *)bin + (UINT)off;
-	}
-	ResolvePtrCountList(bin, bin->boxRegionLists, i);
-	ResolvePtrCountList(bin, bin->pickupLists, i);
-	ResolvePtrCountList(bin, bin->objectLists, i);
-	ResolvePtrCountList(bin, bin->stationaryCarsLists, i);
-	off = bin->pedestrianLists.offset.p;
-	if ((UINT)off > 0) {
-		bin->pedestrianLists.offset.p = (BYTE *)bin + (UINT)off;
-		for (i = 0; i < bin->pedestrianLists.count; i++) {
-			BinPedestrianList * list = &((BinPedestrianList *)bin->pedestrianLists.offset.p)[i];
-			if ((UINT)list->items > 0) {
-				RebasePtr(bin, list->items);
+	ResolvePtrCountList(bin, (BinList &)bin->enemyGroupLists, i);
+	RELOCATE(PlaneRegionSource, bin->planeRegions);
+	RELOCATE(RaceSectionSource, bin->portals);
+	RELOCATE(TeleporterSource, bin->teleporters);
+	ResolvePtrCountList(bin, (BinList &)bin->boxRegionLists, i);
+	ResolvePtrCountList(bin, (BinList &)bin->pickupLists, i);
+	ResolvePtrCountList(bin, (BinList &)bin->objectLists, i);
+	ResolvePtrCountList(bin, (BinList &)bin->stationaryCarsLists, i);
+	if (bin->pedestrianLists > 0) {
+		bin->pedestrianLists = (PeoplePathList *)((BYTE *)bin + (UINT)bin->pedestrianLists);
+		for (i = 0; i < bin->pedestrianListCount; i++) {
+			PeoplePathList * list = &bin->pedestrianLists[i];
+			if ((UINT)list->records > 0) {
+				RebasePtr(bin, list->records);
 				for (j = 0; j < list->count; j++) {
-					BinPedestrian * ped = &list->items[j];
-					UINT pedOff = (UINT)ped->pathOffset;
-					if (pedOff > 0 && ped->kind != -1) {
-						ped->pathOffset = (void *)((UINT)bin + pedOff);
+					PeoplePathRecord * record = &list->records[j];
+					UINT pathOff = (UINT)record->path;
+					if (pathOff > 0 && record->kind != 0xFF) {
+						record->path = (D3DVECTOR *)((UINT)bin + pathOff);
 					}
 				}
 			}
 		}
 	}
-	off = bin->talkCharacters.offset.p;
-	if ((UINT)off > 0) {
-		bin->talkCharacters.offset.p = (BYTE *)bin + (UINT)off;
-		for (i = 0; i < bin->talkCharacters.count; i++) {
-			BinTalkCharacter * talk = &((BinTalkCharacter *)bin->talkCharacters.offset.p)[i];
-			RebaseIfSet(bin, talk->entriesOffset);
+	if (bin->talkCharacters > 0) {
+		bin->talkCharacters = (TalkCharacter *)((BYTE *)bin + (UINT)bin->talkCharacters);
+		for (i = 0; i < bin->talkCharacterCount; i++) {
+			TalkCharacter * talk = &bin->talkCharacters[i];
+			RELOCATE(TalkEntry, talk->entries);
 		}
 	}
-	off = bin->graffitiSouls.offset.p;
-	if ((UINT)off > 0) {
-		bin->graffitiSouls.offset.p = (BYTE *)bin + (UINT)off;
-	}
-	if (bin->challengeRegionLists.count > 0) {
-		UINT listOff = bin->challengeRegionLists.offset.o;
-		bin->challengeRegionLists.offset.p = (BYTE *)bin + listOff;
-		for (i = 0; i < bin->challengeRegionLists.count; i++) {
-			BinChallengeList * list = &((BinChallengeList *)bin->challengeRegionLists.offset.p)[i];
+	RELOCATE(GraffitiSoul, bin->graffitiSouls);
+	if (bin->challengeRegionListCount > 0) {
+		bin->challengeRegionLists = (ChallengeSteps *)((BYTE *)bin + (UINT)bin->challengeRegionLists);
+		for (i = 0; i < bin->challengeRegionListCount; i++) {
+			ChallengeSteps * list = &bin->challengeRegionLists[i];
 			if (list->count > 0) {
-				RebasePtr(bin, list->items);
+				RebasePtr(bin, list->steps);
 				for (j = 0; j < list->count; j++) {
-					BinChallenge * item = &list->items[j];
-					if (item->volumes.count > 0) {
-						RebaseOff(bin, item->volumes.offset);
+					ChallengeStep * step = &list->steps[j];
+					if (step->volumeCount > 0) {
+						RebaseOff(bin, (UINT &)step->volumes);
 					} else {
-						item->volumes.offset.o = 0;
+						step->volumes = NULL;
 					}
-					if (item->failVolumes.count > 0) {
-						RebaseOff(bin, item->failVolumes.offset);
+					if (step->failCount > 0) {
+						RebaseOff(bin, (UINT &)step->failVolumes);
 					} else {
-						item->failVolumes.offset.o = 0;
+						step->failVolumes = NULL;
 					}
 				}
 			} else {
-				list->items = NULL;
+				list->steps = NULL;
 			}
 		}
 	} else {
-		bin->challengeRegionLists.offset.o = 0;
+		bin->challengeRegionLists = NULL;
 	}
-	off = bin->unused_0xBC.offset.p;
-	if ((UINT)off > 0) {
-		bin->unused_0xBC.offset.p = (BYTE *)bin + (UINT)off;
-	}
-	off = bin->exitNameRegions.offset.p;
-	if ((UINT)off > 0) {
-		bin->exitNameRegions.offset.p = (BYTE *)bin + (UINT)off;
-	}
-	ResolvePtrCountList(bin, bin->racePathLists, i);
-	off = bin->cameraRegions.offset.p;
-	if ((UINT)off > 0) {
-		bin->cameraRegions.offset.p = (BYTE *)bin + (UINT)off;
-	}
-	if (bin->playerPaths.count > 0) {
-		UINT listOff = bin->playerPaths.offset.o;
-		bin->playerPaths.offset.p = (BYTE *)bin + listOff;
-		for (i = 0; i < bin->playerPaths.count; i++) {
-			if (PLAYER_PATH(i).parts.count != 0) {
-				RebaseOff(bin, PLAYER_PATH(i).parts.offset);
-				for (j = 0; j < PLAYER_PATH(i).parts.count; j++) {
-					switch (PATH_PART(i, j).kind) {
+	RELOCATE(void, bin->unused_0xBC);
+	RELOCATE(ExitNameRegionSource, bin->exitNameRegions);
+	ResolvePtrCountList(bin, (BinList &)bin->racePathLists, i);
+	RELOCATE(CameraRegionSource, bin->cameraRegions);
+	if (bin->playerPathCount > 0) {
+		bin->playerPaths = (Route *)((BYTE *)bin + (UINT)bin->playerPaths);
+		for (i = 0; i < bin->playerPathCount; i++) {
+			if (bin->playerPaths[i].entryCount != 0) {
+				RebaseOff(bin, (UINT &)bin->playerPaths[i].entries);
+				for (j = 0; j < bin->playerPaths[i].entryCount; j++) {
+					switch (bin->playerPaths[i].entries[j].type) {
 					case 1: {
-						RebasePtr(bin, PATH_PART(i, j).data);
-						BinPathSegmentList * segs = (BinPathSegmentList *)PATH_PART(i, j).data;
-						if (segs->segments.count > 0) {
-							UINT segsOff = segs->segments.offset.o;
-							segs->segments.offset.p = (BYTE *)bin + segsOff;
-							for (k = 0; k < segs->segments.count; k++) {
-								ResolvePathSegment(bin, &((BinPathSegment *)segs->segments.offset.p)[k]);
+						RebasePtr(bin, bin->playerPaths[i].entries[j].content);
+						RouteTarget * target = (RouteTarget *)bin->playerPaths[i].entries[j].content;
+						if (target->graphCount > 0) {
+							target->graphs = (PathGraph *)((BYTE *)bin + (UINT)target->graphs);
+							for (k = 0; k < target->graphCount; k++) {
+								ResolvePathSegment(bin, &target->graphs[k]);
 							}
 						} else {
-							segs->segments.offset.o = 0;
+							target->graphs = NULL;
 						}
 						break;
 					}
 					case 0:
-						RebasePtr(bin, PATH_PART(i, j).data);
-						ResolvePathSegment(bin, (BinPathSegment *)PATH_PART(i, j).data);
+						RebasePtr(bin, bin->playerPaths[i].entries[j].content);
+						ResolvePathSegment(bin, (PathGraph *)bin->playerPaths[i].entries[j].content);
 						break;
 					}
 				}
 			} else {
-				PLAYER_PATH(i).parts.offset.o = 0;
+				bin->playerPaths[i].entries = NULL;
 			}
-			if (PLAYER_PATH(i).entries.count > 0) {
-				RebaseOff(bin, PLAYER_PATH(i).entries.offset);
-				for (j = 0; j < PLAYER_PATH(i).entries.count; j++) {
-					RebasePtr(bin, ((BinPathEntry *)PLAYER_PATH(i).entries.offset.p)[j].data);
+			if (bin->playerPaths[i].sectionCount > 0) {
+				RebaseOff(bin, (UINT &)bin->playerPaths[i].sections);
+				for (j = 0; j < bin->playerPaths[i].sectionCount; j++) {
+					RebasePtr(bin, bin->playerPaths[i].sections[j].data);
 				}
 			} else {
-				PLAYER_PATH(i).entries.offset.o = 0;
+				bin->playerPaths[i].sections = NULL;
 			}
 		}
 	} else {
-		bin->playerPaths.offset.o = 0;
+		bin->playerPaths = NULL;
 	}
-	off = bin->recordings.offset.p;
-	if ((UINT)off > 0) {
-		bin->recordings.offset.p = (BYTE *)bin + (UINT)off;
-		for (i = 0; i < bin->recordings.count; i++) {
-			((BinRecording **)bin->recordings.offset.p)[i] = (BinRecording *)((BYTE *)bin + (UINT)((BinRecording **)bin->recordings.offset.p)[i]);
-			BinRecording * rec = ((BinRecording **)bin->recordings.offset.p)[i];
-			rec->inputRecord = rec + 1;
+	if (bin->recordings > 0) {
+		bin->recordings = (PlayerStart **)((BYTE *)bin + (UINT)bin->recordings);
+		for (i = 0; i < bin->recordingCount; i++) {
+			bin->recordings[i] = (PlayerStart *)((BYTE *)bin + (UINT)bin->recordings[i]);
+			PlayerStart * start = bin->recordings[i];
+			start->inputRecord = (DWORD *)(start + 1);
 		}
 	}
-	off = bin->mapObjects.offset.p;
-	if ((UINT)off > 0) {
-		bin->mapObjects.offset.p = (BYTE *)bin + (UINT)off;
-	}
-	off = bin->deathWarps.offset.p;
-	if ((UINT)off > 0) {
-		bin->deathWarps.offset.p = (BYTE *)bin + (UINT)off;
-		for (i = 0; i < bin->deathWarps.count; i++) {
-			RebasePtr(bin, ((BinDeathWarp *)bin->deathWarps.offset.p)[i].sections);
+	RELOCATE(MapObject, bin->mapObjects);
+	if (bin->deathWarps > 0) {
+		bin->deathWarps = (DeathWarpSource *)((BYTE *)bin + (UINT)bin->deathWarps);
+		for (i = 0; i < bin->deathWarpCount; i++) {
+			RebasePtr(bin, (void * &)bin->deathWarps[i].sections);
 		}
 	}
-	off = bin->copSpawnCameras.offset.p;
-	if ((UINT)off > 0) {
-		bin->copSpawnCameras.offset.p = (BYTE *)bin + (UINT)off;
-	}
-	off = bin->flagLists.offset.p;
-	if ((UINT)off > 0) {
-		bin->flagLists.offset.p = (BYTE *)bin + (UINT)off;
-		for (i = 0; i < bin->flagLists.count; i++) {
-			RebasePtr(bin, ((BinPtrCount *)bin->flagLists.offset.p)[i].items);
+	RELOCATE(CopSpawnData, bin->copSpawnCameras);
+	if (bin->flagLists > 0) {
+		bin->flagLists = (MissionBinFlagList *)((BYTE *)bin + (UINT)bin->flagLists);
+		for (i = 0; i < bin->flagListCount; i++) {
+			RebasePtr(bin, (void * &)bin->flagLists[i].flags);
 		}
 	}
-	off = bin->mysteryTapes.offset.p;
-	if ((UINT)off > 0) {
-		bin->mysteryTapes.offset.p = (BYTE *)bin + (UINT)off;
-	}
-	off = bin->deathBalls.offset.p;
-	if ((UINT)off > 0) {
-		bin->deathBalls.offset.p = (BYTE *)bin + (UINT)off;
-	}
-	if (bin->characterPreviewLists.count > 0) {
-		UINT listOff = bin->characterPreviewLists.offset.o;
-		bin->characterPreviewLists.offset.p = (BYTE *)bin + listOff;
-		for (i = 0; i < bin->characterPreviewLists.count; i++) {
-			RebasePtr(bin, ((BinPtrCount *)bin->characterPreviewLists.offset.p)[i].items);
+	RELOCATE(MysteryTapePlacement, bin->mysteryTapes);
+	RELOCATE(BinDeathBall, bin->deathBalls);
+	if (bin->characterPreviewListCount > 0) {
+		bin->characterPreviewLists = (CharPreviewList *)((BYTE *)bin + (UINT)bin->characterPreviewLists);
+		for (i = 0; i < bin->characterPreviewListCount; i++) {
+			RebasePtr(bin, (void * &)bin->characterPreviewLists[i].previews);
 		}
 	}
 	ResolveCmdList(bin, bin->immediateCmds);
 	ResolveCmdList(bin, bin->listenerCmds);
 	ResolveCmdList(bin, bin->nonblockingCmds);
 	ResolveCmdList(bin, bin->blockingCmds);
-	off = bin->missionExits.offset.p;
-	if ((UINT)off > 0) {
-		bin->missionExits.offset.p = (BYTE *)bin + (UINT)off;
-		for (i = 0; i < bin->missionExits.count; i++) {
-			MissionExit * exit = &((MissionExit *)bin->missionExits.offset.p)[i];
+	if (bin->missionExits > 0) {
+		bin->missionExits = (MissionExit *)((BYTE *)bin + (UINT)bin->missionExits);
+		for (i = 0; i < bin->missionExitCount; i++) {
+			MissionExit * exit = &bin->missionExits[i];
 			ResolveCmdArgs(bin, exit->opcode, exit->args);
 		}
 	}
@@ -6289,7 +6218,7 @@ void CMissionManager::DrawListDefault(unsigned phase) {
 // Address: 0x00058240
 // Status: matching
 // Lists the unlocked characters among the previews and starts at player 1's.
-inline CCharacterSelect::CCharacterSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, OffCnt * charPreviewList, Coordinates * coords, void * playerPaths1, void * playerPaths2, void * playerPaths3)
+inline CCharacterSelect::CCharacterSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CharPreviewList * charPreviewList, Coordinates * coords, Route * playerPaths1, Route * playerPaths2, Route * playerPaths3)
 	: CActBase(lpParent, ActID, ActFlag) {
 	charPreviews = charPreviewList;
 	this->coords = coords;
@@ -6299,14 +6228,14 @@ inline CCharacterSelect::CCharacterSelect(CActBase * lpParent, eACTID ActID, eAC
 	charCount = 0;
 	UINT i;
 	for (i = 0; i < charPreviews->count; i++) {
-		if (g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)((CharPreview *)charPreviews->offset.p)[i].charId)) {
+		if (g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)charPreviews->previews[i].charId)) {
 			charCount++;
 		}
 	}
 	previewIndices = (UINT *)operator new(charCount * sizeof(UINT));
 	UINT n = 0;
 	for (i = 0; i < charPreviews->count; i++) {
-		if (g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)((CharPreview *)charPreviews->offset.p)[i].charId)) {
+		if (g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)charPreviews->previews[i].charId)) {
 			previewIndices[n++] = i;
 		}
 	}
@@ -6322,7 +6251,7 @@ inline CCharacterSelect::CCharacterSelect(CActBase * lpParent, eACTID ActID, eAC
 	}
 	DWORD charId = g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1);
 	for (highlightedSlot = 0; highlightedSlot < charCount; highlightedSlot++) {
-		if (((CharPreview *)charPreviews->offset.p)[previewIndices[highlightedSlot]].charId == charId) {
+		if (charPreviews->previews[previewIndices[highlightedSlot]].charId == charId) {
 			break;
 		}
 	}
@@ -6544,12 +6473,12 @@ int CCharacterSelect::AssignFreeSlot(int preview) {
 			continue;
 		}
 		UINT index = previewIndices[preview];
-		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CHARID_BASE), ((CharPreview *)charPreviews->offset.p)[index].charId);
+		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CHARID_BASE), charPreviews->previews[index].charId);
 		CPlayerSlots * child =
 			(CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 		PlayerStart * member = &perPlayer[slot];
 		*member = child->perPlayer[slot];
-		int coordIndex = ((CharPreview *)charPreviews->offset.p)[index].coordIndex;
+		int coordIndex = charPreviews->previews[index].coordIndex;
 		D3DVECTOR * endPosition = NULL;
 		member->state = ePLAYERINPUT_ROUTE;
 		member->startFlags = 0;
@@ -6570,7 +6499,7 @@ int CCharacterSelect::AssignFreeSlot(int preview) {
 				*endPosition = coord->endPos;
 			}
 		}
-		void * path = playerPaths[pathIndices[preview]];
+		Route * path = playerPaths[pathIndices[preview]];
 		member->movementState = MOVESTATE_UNDEF;
 		member->inputRecord = NULL;
 		member->path = path;
@@ -6592,7 +6521,7 @@ int CCharacterSelect::AssignFreeSlot(int preview) {
 BOOL CCharacterSelect::IsCharResourcesLoaded(int slot) {
 	UINT i;
 	for (i = 0; i < 5; i++) {
-		DWORD resId = ((CharPreview *)charPreviews->offset.p)[previewIndices[(slot + i) % charCount]].charId;
+		DWORD resId = charPreviews->previews[previewIndices[(slot + i) % charCount]].charId;
 		ResourceNode * node;
 		for (node = g_ResourceManager.m_lpFront; node != NULL; node = node->lpNext) {
 			if (node->resType == eFILETYPE_PLAYER && node->dwResId == resId) {
@@ -6604,7 +6533,7 @@ BOOL CCharacterSelect::IsCharResourcesLoaded(int slot) {
 		}
 	}
 	for (i = 1; i < 5; i++) {
-		DWORD resId = ((CharPreview *)charPreviews->offset.p)[previewIndices[(charCount * 9 - i + slot) % charCount]].charId;
+		DWORD resId = charPreviews->previews[previewIndices[(charCount * 9 - i + slot) % charCount]].charId;
 		ResourceNode * node;
 		for (node = g_ResourceManager.m_lpFront; node != NULL; node = node->lpNext) {
 			if (node->resType == eFILETYPE_PLAYER && node->dwResId == resId) {
@@ -6627,7 +6556,7 @@ UINT CCharacterSelect::CollectPendingChars(int slot) {
 	UINT i = 0;
 	UINT * out = pendingChars;
 	for (; i < 5; i++) {
-		DWORD resId = ((CharPreview *)charPreviews->offset.p)[previewIndices[(slot + i) % charCount]].charId;
+		DWORD resId = charPreviews->previews[previewIndices[(slot + i) % charCount]].charId;
 		UINT k;
 		for (k = 0; k < n; k++) {
 			if (pendingChars[k] == resId) {
@@ -6651,7 +6580,7 @@ UINT CCharacterSelect::CollectPendingChars(int slot) {
 		out++;
 	}
 	for (i = 1, out = &pendingChars[n]; i < 5; i++) {
-		DWORD resId = ((CharPreview *)charPreviews->offset.p)[previewIndices[(charCount * 9 - i + slot) % charCount]].charId;
+		DWORD resId = charPreviews->previews[previewIndices[(charCount * 9 - i + slot) % charCount]].charId;
 		UINT k;
 		for (k = 0; k < n; k++) {
 			if (pendingChars[k] == resId) {
@@ -6685,7 +6614,7 @@ void CCharacterSelect::FreeCharsOutsideWindow(int slot) {
 	UINT i = 0;
 	UINT * out = pendingChars;
 	for (; i < 5; i++) {
-		DWORD resId = ((CharPreview *)charPreviews->offset.p)[previewIndices[(slot + i) % charCount]].charId;
+		DWORD resId = charPreviews->previews[previewIndices[(slot + i) % charCount]].charId;
 		UINT k;
 		for (k = 0; k < n; k++) {
 			if (pendingChars[k] == resId) {
@@ -6700,7 +6629,7 @@ void CCharacterSelect::FreeCharsOutsideWindow(int slot) {
 		out++;
 	}
 	for (i = 1, out = &pendingChars[n]; i < 5; i++) {
-		DWORD resId = ((CharPreview *)charPreviews->offset.p)[previewIndices[(charCount * 9 - i + slot) % charCount]].charId;
+		DWORD resId = charPreviews->previews[previewIndices[(charCount * 9 - i + slot) % charCount]].charId;
 		UINT k;
 		for (k = 0; k < n; k++) {
 			if (pendingChars[k] == resId) {
@@ -7868,13 +7797,11 @@ void (__fastcall * stepTable[CMissionManager::STEP_NUM])(CMissionManager *) = {
 };
 
 // What the commands call; the headers disagree on some prototypes
-eACTID spawnPickupList(CActBase * parent, OffCnt * pickupList);
+eACTID spawnPickupList(CActBase * parent, MissionBinPickupList * pickupList);
 int  newTalkCharLive(CMission * mssn, TalkCharacter * talkChar, UINT talkCharIndex, UINT talkEvent);
 int  SpawnMysteryTape(CActBase * parent, MysteryTapePlacement * param);
 int  SpawnSoul(CActBase * mssn, GraffitiSoul * soul);
 void SpawnGraffitiSoulView(CActBase * mssn, GraffitiSoul * soul);
-void SpawnFlags(CActBase * mssn, struct OffCnt * lpFlagList);
-void DeleteFlagList();
 void ShowPlayerCountdown(CmdArg * args);
 void ScriptShowOverlay(CmdArg * args);
 
@@ -7887,7 +7814,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 	Cmd * cmd = calls + index;
 	int slot;
 	CPlayerSlots * child;
-	if (!g_SaveData.CheckFlagConditions((DWORD *)cmd->header.conditions.offset.p, calls[index].header.conditions.count)) {
+	if (!g_SaveData.CheckFlagConditions(cmd->header.conditions.flags, calls[index].header.conditions.count)) {
 		return;
 	}
 	if (hasPendingLoaderCmd == 0) {
@@ -8089,7 +8016,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				member->state = ePLAYERINPUT_PAD;
 				member->startSpeed = 0;
 				if (spawnIndex >= 0) {
-					Coordinates * coord = &((Coordinates *)bin->coordinates.offset.p)[spawnIndex];
+					Coordinates * coord = &bin->coordinates[spawnIndex];
 					switch (coord->type) {
 					case COORDTYPE_START:
 					case COORDTYPE_STARTDEST: {
@@ -8127,9 +8054,9 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		}
 		child->perPlayer[slot] = *member;
 		if ((UINT)cmd->args[4].i > 0) {
-			OffCnt * list = &((OffCnt *)bin->characterPreviewLists.offset.p)[cmd->args[4].i - 1];
+			CharPreviewList * list = &bin->characterPreviewLists[cmd->args[4].i - 1];
 			for (UINT i = 0; i < list->count; i++) {
-				CharPreview * preview = &((CharPreview *)list->offset.p)[i];
+				CharPreview * preview = &list->previews[i];
 				if (!g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)preview->charId)) {
 					continue;
 				}
@@ -8155,7 +8082,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 						freeMember->startFlags = 0;
 						freeMember->startSpeed = 0;
 						if (coordIndex >= 0) {
-							Coordinates * coord = &((Coordinates *)bin->coordinates.offset.p)[coordIndex];
+							Coordinates * coord = &bin->coordinates[coordIndex];
 							switch (coord->type) {
 							case COORDTYPE_START:
 							case COORDTYPE_STARTDEST: {
@@ -8172,7 +8099,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 						}
 						freeMember->movementState = MOVESTATE_UNDEF;
 						freeMember->inputRecord = NULL;
-						freeMember->path = &((BinPlayerPath *)bin->playerPaths.offset.p)[preview->pathIndex];
+						freeMember->path = &bin->playerPaths[preview->pathIndex];
 						freeChild->perPlayer[freeSlot] = *freeMember;
 						g_lpActMan->SetGlobal((eGLOBAL)(freeSlot + eGLOBAL_PLAYERSTART_BASE), (DWORD)freeMember);
 						g_lpActMan->SetGlobal((eGLOBAL)(freeSlot + eGLOBAL_ENDPOS), (DWORD)freeEndPosition);
@@ -8192,7 +8119,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 						talkCharactersAllocated[preview->talkCharIndex] = (eACTID)0;
 					}
 					talkCharactersAllocated[preview->talkCharIndex] = (eACTID)newTalkCharLive(this,
-						&((TalkCharacter *)bin->talkCharacters.offset.p)[preview->talkCharIndex], preview->talkCharIndex, preview->talkEvent);
+						&bin->talkCharacters[preview->talkCharIndex], preview->talkCharIndex, preview->talkEvent);
 					break;
 				}
 				}
@@ -8213,7 +8140,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		member->startFlags = 0;
 		member->startSpeed = 0;
 		if (coordIndex >= 0) {
-			Coordinates * coord = &((Coordinates *)bin->coordinates.offset.p)[coordIndex];
+			Coordinates * coord = &bin->coordinates[coordIndex];
 			switch (coord->type) {
 			case COORDTYPE_START:
 			case COORDTYPE_STARTDEST: {
@@ -8260,7 +8187,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		member->startFlags = 0;
 		member->startSpeed = 0;
 		if (coordIndex >= 0) {
-			Coordinates * coord = &((Coordinates *)bin->coordinates.offset.p)[coordIndex];
+			Coordinates * coord = &bin->coordinates[coordIndex];
 			switch (coord->type) {
 			case COORDTYPE_START:
 			case COORDTYPE_STARTDEST: {
@@ -8302,7 +8229,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			member->startFlags = 0;
 			member->startSpeed = 0;
 			if (coordIndex >= 0) {
-				Coordinates * coord = &((Coordinates *)bin->coordinates.offset.p)[coordIndex];
+				Coordinates * coord = &bin->coordinates[coordIndex];
 				switch (coord->type) {
 				case COORDTYPE_START:
 				case COORDTYPE_STARTDEST: {
@@ -8344,7 +8271,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		member->startFlags = 0;
 		member->startSpeed = 0;
 		if (coordIndex >= 0) {
-			Coordinates * coord = &((Coordinates *)bin->coordinates.offset.p)[coordIndex];
+			Coordinates * coord = &bin->coordinates[coordIndex];
 			switch (coord->type) {
 			case COORDTYPE_START:
 			case COORDTYPE_STARTDEST: {
@@ -8382,11 +8309,11 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		break;
 	}
 	case CMD_SETPLAYERPATH: {
-		UINT slot = calls[index].args[0].i;
+		UINT slot = cmd->args[0].i;
 		CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 		PlayerStart * member = &perPlayer[slot];
 		*member = child->perPlayer[slot];
-		void * path = &((BinPlayerPath *)bin->playerPaths.offset.p)[calls[index].args[1].i];
+		Route * path = &bin->playerPaths[cmd->args[1].i];
 		member->state = ePLAYERINPUT_ROUTE;
 		member->inputRecord = NULL;
 		member->path = path;
@@ -8396,11 +8323,11 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		break;
 	}
 	case CMD_SETPLAYERRECORDING: {
-		UINT slot = calls[index].args[0].i;
+		UINT slot = cmd->args[0].i;
 		CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 		PlayerStart * member = &perPlayer[slot];
 		*member = child->perPlayer[slot];
-		PlayerStart * recording = ((PlayerStart * *)bin->recordings.offset.p)[calls[index].args[1].i];
+		PlayerStart * recording = bin->recordings[calls[index].args[1].i];
 		*member = *recording;
 		child->perPlayer[slot] = *recording;
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_PLAYERSTART_BASE), (DWORD)member);
@@ -8460,9 +8387,9 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 	}
 	case CMD_SHOWCHARSELECT: {
 		new CCharacterSelect(this, eACTID_CHARACTERSELECT, eACTFLAG_NONE,
-			&((OffCnt *)bin->characterPreviewLists.offset.p)[cmd->args[0].i],
-			(Coordinates *)bin->coordinates.offset.p,
-			&((BinPlayerPath *)bin->playerPaths.offset.p)[cmd->args[1].i], &((BinPlayerPath *)bin->playerPaths.offset.p)[cmd->args[2].i], &((BinPlayerPath *)bin->playerPaths.offset.p)[cmd->args[3].i]);
+			&bin->characterPreviewLists[cmd->args[0].i],
+			bin->coordinates,
+			&bin->playerPaths[cmd->args[1].i], &bin->playerPaths[cmd->args[2].i], &bin->playerPaths[cmd->args[3].i]);
 		WriteListenerFlags(cmd);
 		break;
 	}
@@ -8500,7 +8427,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			g_PlaneRegionManager.freePlaneRegion((void *)planeRegionsAllocated[cmd->args[0].i]);
 		}
 		planeRegionsAllocated[cmd->args[0].i] = (DWORD)g_PlaneRegionManager.AddPlaneRegion(
-			&((PlaneRegionSource *)bin->planeRegions.offset.p)[cmd->args[0].i]);
+			&bin->planeRegions[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_REMOVEPLANEREGION:
@@ -8518,7 +8445,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				act->SetDeleteChild(act->m_lpChild);
 			}
 		}
-		pickupListsAllocated[cmd->args[0].i] = spawnPickupList(this, &((OffCnt *)bin->pickupLists.offset.p)[cmd->args[0].i]);
+		pickupListsAllocated[cmd->args[0].i] = spawnPickupList(this, &bin->pickupLists[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
 	}
@@ -8546,10 +8473,10 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 					}
 				}
 			} else {
-				stationaryCarsListsAllocated[cmd->args[0].i].count = ((ActIdList *)bin->stationaryCarsLists.offset.p)[cmd->args[0].i].count;
+				stationaryCarsListsAllocated[cmd->args[0].i].count = bin->stationaryCarsLists[cmd->args[0].i].count;
 				stationaryCarsListsAllocated[cmd->args[0].i].items = (eACTID *)operator new(stationaryCarsListsAllocated[cmd->args[0].i].count * sizeof(eACTID));
 			}
-			StageObjectSpawn * records = (StageObjectSpawn *)((OffCnt *)bin->stationaryCarsLists.offset.p)[cmd->args[0].i].offset.p;
+			StageObjectSpawn * records = bin->stationaryCarsLists[cmd->args[0].i].spawns;
 			for (UINT i = 0; i < stationaryCarsListsAllocated[cmd->args[0].i].count; i++, records++) {
 				stationaryCarsListsAllocated[cmd->args[0].i].items[i] = manager->SpawnFromRecord(records, 0, 0xFFFFFFFF, -1);
 			}
@@ -8592,9 +8519,9 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				list->count = 1;
 				objectListsAllocated[cmd->args[0].i].items = (eACTID *)operator new(objectListsAllocated[cmd->args[0].i].count * sizeof(eACTID));
 			}
-			StageObjectSpawn * spawns = (StageObjectSpawn *)((OffCnt *)bin->objectLists.offset.p)[cmd->args[0].i].offset.p;
+			StageObjectSpawn * spawns = bin->objectLists[cmd->args[0].i].spawns;
 			for (UINT i = 0; i < objectListsAllocated[cmd->args[0].i].count; i++) {
-				objectListsAllocated[cmd->args[0].i].items[i] = manager->MakeSpawnAction(spawns, ((OffCnt *)bin->objectLists.offset.p)[cmd->args[0].i].count);
+				objectListsAllocated[cmd->args[0].i].items[i] = manager->MakeSpawnAction(spawns, bin->objectLists[cmd->args[0].i].count);
 			}
 		}
 		WriteListenerFlags(cmd);
@@ -8629,7 +8556,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			talkCharactersAllocated[cmd->args[0].i] = (eACTID)0;
 		}
 		talkCharactersAllocated[cmd->args[0].i] = (eACTID)newTalkCharLive(this,
-			&((TalkCharacter *)bin->talkCharacters.offset.p)[cmd->args[0].i], cmd->args[0].i, cmd->args[1].i);
+			&bin->talkCharacters[cmd->args[0].i], cmd->args[0].i, cmd->args[1].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_REMOVETALKCHARACTER:
@@ -8653,7 +8580,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 					act->SetDeleteChild(act->m_lpChild);
 				}
 			}
-			pedestrianListsAllocated[cmd->args[0].i] = manager->CreatePeopleList(this, (BYTE *)((OffCnt *)bin->pedestrianLists.offset.p)[cmd->args[0].i].offset.p);
+			pedestrianListsAllocated[cmd->args[0].i] = manager->CreatePeopleList(this, bin->pedestrianLists[cmd->args[0].i].records);
 		}
 		WriteListenerFlags(cmd);
 		break;
@@ -8674,7 +8601,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			g_CameraRegionManager.freeCameraRegion((void *)cameraRegionsAllocated[cmd->args[0].i]);
 		}
 		cameraRegionsAllocated[cmd->args[0].i] = (DWORD)g_CameraRegionManager.AddCameraRegion(
-			&((CameraRegionSource *)bin->cameraRegions.offset.p)[cmd->args[0].i]);
+			&bin->cameraRegions[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_REMOVECAMERAREGION:
@@ -8689,7 +8616,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			g_ChallengeRegionManager.freeChallengeRegion((ChallengeRegion *)challengeRegionListsAllocated[cmd->args[0].i]);
 		}
 		challengeRegionListsAllocated[cmd->args[0].i] = (DWORD)g_ChallengeRegionManager.AddRegion(
-			&((ChallengeSteps *)bin->challengeRegionLists.offset.p)[cmd->args[0].i]);
+			&bin->challengeRegionLists[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_REMOVECHALLENGEREGION:
@@ -8704,7 +8631,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			g_DeathWarpManager.freeDeathWarp((void *)deathWarpsAllocated[cmd->args[0].i]);
 		}
 		deathWarpsAllocated[cmd->args[0].i] = (DWORD)g_DeathWarpManager.AddDeathWarp(
-			&((DeathWarpSource *)bin->deathWarps.offset.p)[cmd->args[0].i]);
+			&bin->deathWarps[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_REMOVEDEATHWARP:
@@ -8722,7 +8649,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				act->SetDeleteChild(act->m_lpChild);
 			}
 		}
-		graffitiSoulsAllocated[cmd->args[0].i] = SpawnSoul(this, &((GraffitiSoul *)bin->graffitiSouls.offset.p)[cmd->args[0].i]);
+		graffitiSoulsAllocated[cmd->args[0].i] = SpawnSoul(this, &bin->graffitiSouls[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_REMOVESOUL:
@@ -8741,7 +8668,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			g_BoxRegionManager.freeBoxRegion((unsigned *)boxRegionListsAllocated[cmd->args[0].i]);
 		}
 		boxRegionListsAllocated[cmd->args[0].i] = (DWORD)g_BoxRegionManager.AddBoxRegion(
-			&((AreaSource *)bin->boxRegionLists.offset.p)[cmd->args[0].i]);
+			&bin->boxRegionLists[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_REMOVEBOXREGION:
@@ -8756,7 +8683,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			g_ExitNameRegionManager.freeExitNameRegion((void *)exitNameRegionsAllocated[cmd->args[0].i]);
 		}
 		exitNameRegionsAllocated[cmd->args[0].i] = (DWORD)g_ExitNameRegionManager.AddRegion(
-			&((ExitNameRegionSource *)bin->exitNameRegions.offset.p)[cmd->args[0].i]);
+			&bin->exitNameRegions[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_REMOVEEXITNAMEREGION:
@@ -8771,7 +8698,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			g_RacePathManager.freeRacePath((RacePath *)racePathListsAllocated[cmd->args[0].i]);
 		}
 		racePathListsAllocated[cmd->args[0].i] = (DWORD)g_RacePathManager.AddRacePath(
-			&((RacePathSource *)bin->racePathLists.offset.p)[cmd->args[0].i], cmd->args[1].i);
+			&bin->racePathLists[cmd->args[0].i], cmd->args[1].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_REMOVERACEPATH:
@@ -8789,7 +8716,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				act->SetDeleteChild(act->m_lpChild);
 			}
 		}
-		mysteryTapesAllocated[cmd->args[0].i] = SpawnMysteryTape(this, &((MysteryTapePlacement *)bin->mysteryTapes.offset.p)[cmd->args[0].i]);
+		mysteryTapesAllocated[cmd->args[0].i] = SpawnMysteryTape(this, &bin->mysteryTapes[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_REMOVEMYSTERYTAPE:
@@ -8804,7 +8731,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_SPAWNFLAGS:
-		SpawnFlags(this, &((OffCnt *)bin->flagLists.offset.p)[calls[index].args[0].i]);
+		SpawnFlags(this, &bin->flagLists[calls[index].args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_REMOVEFLAGS:
@@ -8813,7 +8740,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		break;
 	case CMD_PLACEBALL:
 		g_CarriedBall.Activate();
-		g_CarriedBall.SetPosition(&((BinDeathBall *)bin->deathBalls.offset.p)[calls[index].args[0].i].position);
+		g_CarriedBall.SetPosition(&bin->deathBalls[calls[index].args[0].i].position);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_CREATETELEPORTER:
@@ -8821,7 +8748,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			g_TeleporterManager.freeTeleporter((Teleporter *)teleportersAllocated[cmd->args[0].i]);
 		}
 		teleportersAllocated[cmd->args[0].i] = (DWORD)g_TeleporterManager.AddTeleporter(
-			&((TeleporterSource *)bin->teleporters.offset.p)[cmd->args[0].i]);
+			&bin->teleporters[cmd->args[0].i]);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_REMOVETELEPORTER:
@@ -8834,7 +8761,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 	case CMD_SPAWNTAGS:
 		if (tagListActIDs[cmd->args[0].i] <= 0 || g_lpActMan->GetAction(tagListActIDs[cmd->args[0].i]) == NULL) {
 			tagListActIDs[cmd->args[0].i] = spawnTags(this, missionId, stageId,
-				&((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i]);
+				&bin->tagLists[cmd->args[0].i]);
 		}
 		SetTagListMode(tagListActIDs[cmd->args[0].i], 1);
 		WriteListenerFlags(cmd);
@@ -8842,7 +8769,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 	case CMD_SPAWNTAGSOFF:
 		if (tagListActIDs[cmd->args[0].i] <= 0 || g_lpActMan->GetAction(tagListActIDs[cmd->args[0].i]) == NULL) {
 			tagListActIDs[cmd->args[0].i] = spawnTags(this, missionId, stageId,
-				&((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i]);
+				&bin->tagLists[cmd->args[0].i]);
 		}
 		SetTagListMode(tagListActIDs[cmd->args[0].i], 0);
 		WriteListenerFlags(cmd);
@@ -8850,7 +8777,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 	case CMD_SPAWNTAGSKEEPBACK:
 		if (tagListActIDs[cmd->args[0].i] <= 0 || g_lpActMan->GetAction(tagListActIDs[cmd->args[0].i]) == NULL) {
 			tagListActIDs[cmd->args[0].i] = spawnTags(this, missionId, stageId,
-				&((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i]);
+				&bin->tagLists[cmd->args[0].i]);
 		}
 		SetTagListMode(tagListActIDs[cmd->args[0].i], 2);
 		WriteListenerFlags(cmd);
@@ -8867,15 +8794,15 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_UNPAINTTAGS: {
-		for (UINT i = 0; i < ((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].count; i++) {
-			g_SaveData.SetTagCovered(stageId, ((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].tags[i].tagIndex, cmd->args[1].i, 7);
+		for (UINT i = 0; i < bin->tagLists[cmd->args[0].i].count; i++) {
+			g_SaveData.SetTagCovered(stageId, bin->tagLists[cmd->args[0].i].tags[i].tagIndex, cmd->args[1].i, 7);
 		}
 		WriteListenerFlags(cmd);
 		break;
 	}
 	case CMD_PAINTTAGS: {
-		for (UINT i = 0; i < ((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].count; i++) {
-			g_SaveData.SetTagCovered(stageId, ((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].tags[i].tagIndex, cmd->args[1].i, cmd->args[2].i);
+		for (UINT i = 0; i < bin->tagLists[cmd->args[0].i].count; i++) {
+			g_SaveData.SetTagCovered(stageId, bin->tagLists[cmd->args[0].i].tags[i].tagIndex, cmd->args[1].i, cmd->args[2].i);
 		}
 		WriteListenerFlags(cmd);
 		break;
@@ -8890,16 +8817,16 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		break;
 	case CMD_SPAWNGRAFFITISOUL:
 		// each soul appears once
-		if (!g_SaveData.GetSoulSpawned(((GraffitiSoul *)bin->graffitiSouls.offset.p)[cmd->args[0].i].soulId)) {
-			g_SaveData.SetSoulSpawned(((GraffitiSoul *)bin->graffitiSouls.offset.p)[cmd->args[0].i].soulId);
+		if (!g_SaveData.GetSoulSpawned(bin->graffitiSouls[cmd->args[0].i].soulId)) {
+			g_SaveData.SetSoulSpawned(bin->graffitiSouls[cmd->args[0].i].soulId);
 			WriteListenerFlags(cmd);
-			SpawnGraffitiSoulView(this, &((GraffitiSoul *)bin->graffitiSouls.offset.p)[cmd->args[0].i]);
+			SpawnGraffitiSoulView(this, &bin->graffitiSouls[cmd->args[0].i]);
 		}
 		return;
 	case CMD_SETENEMYGRAPH: {
 		CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 		if (manager != NULL) {
-			manager->SetGraph(&((BoxGraph *)bin->enemyGraphs.offset.p)[calls[index].args[0].i]);
+			manager->SetGraph(&bin->enemyGraphs[calls[index].args[0].i]);
 		}
 		WriteListenerFlags(cmd);
 		break;
@@ -8925,17 +8852,17 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 					}
 				}
 			} else {
-				list->count = ((ActIdList *)bin->enemyGroupLists.offset.p)[cmd->args[0].i].count;
+				list->count = bin->enemyGroupLists[cmd->args[0].i].count;
 				enemyGroupListsAllocated[cmd->args[0].i].items = (eACTID *)operator new(enemyGroupListsAllocated[cmd->args[0].i].count * sizeof(eACTID));
 			}
-			OffCnt * group = &((OffCnt *)bin->enemyGroupLists.offset.p)[cmd->args[0].i];
+			EnemyGroup * group = &bin->enemyGroupLists[cmd->args[0].i];
 			for (UINT i = 0; i < enemyGroupListsAllocated[cmd->args[0].i].count; i++) {
 				if (cmd->args[1].i != 0) {
 					enemyGroupListsAllocated[cmd->args[0].i].items[i] = (eACTID)manager->SpawnMissionObject(this,
-						&((MissionRecord *)bin->enemies.offset.p)[((int *)group->offset.p)[i]], 1);
+						&bin->enemies[group->enemies[i]], 1);
 				} else {
 					enemyGroupListsAllocated[cmd->args[0].i].items[i] = (eACTID)manager->SpawnMissionObject(this,
-						&((MissionRecord *)bin->enemies.offset.p)[((int *)group->offset.p)[i]], 0);
+						&bin->enemies[group->enemies[i]], 0);
 				}
 			}
 		}
@@ -8982,7 +8909,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_DESPAWNALLENEMYGROUPS:
-		for (UINT group = 0; group < bin->enemyGroupLists.count; group++) {
+		for (UINT group = 0; group < bin->enemyGroupListCount; group++) {
 			if (enemyGroupListsAllocated[group].items != NULL) {
 				for (UINT i = 0; i < enemyGroupListsAllocated[group].count; i++) {
 					CActBase * act = g_lpActMan->GetAction(enemyGroupListsAllocated[group].items[i]);
@@ -9171,9 +9098,9 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 // its opcode is returned. Returns -1 at the end of the list. CMD_SHOWMISSIONSTART blocks only if it opens its
 // window.
 int CMission::RunUntilBlockingCmd() {
-	Cmd * calls = (Cmd *)bin->immediateCmds.offset.p;
+	Cmd * calls = bin->immediateCmds.cmds;
 	while (nextImmediateCmdIndex < bin->immediateCmds.count) {
-		if (g_SaveData.CheckFlagConditions((DWORD *)calls[nextImmediateCmdIndex].header.conditions.offset.p,
+		if (g_SaveData.CheckFlagConditions(calls[nextImmediateCmdIndex].header.conditions.flags,
 				calls[nextImmediateCmdIndex].header.conditions.count)) {
 			UINT index = nextImmediateCmdIndex;
 			int opcode = calls[index].header.opcode;
@@ -9213,7 +9140,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		switch (calls[pendingNonblockingCmdIndex].header.opcode) {
 		case CMD_LOADCURRENTPLAYER:
 			if (FileCheck(eFILETYPE_CURRENT_PLAYER, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_CURRENT_PLAYER, 0);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9221,7 +9148,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADCHARACTER:
 			if (FileCheck(eFILETYPE_PLAYER, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_PLAYER, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9229,7 +9156,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADENEMY:
 			if (FileCheck(eFILETYPE_ENEMY, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_ENEMY, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9237,7 +9164,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADSTAGEOBJ:
 			if (FileCheck(eFILETYPE_STAGEOBJ, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_STAGEOBJ, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9245,7 +9172,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADCAROBJ:
 			if (FileCheck(eFILETYPE_CAROBJ, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_CAROBJ, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9253,7 +9180,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADTALKEVENT:
 			if (FileCheck(eFILETYPE_TALKEVENT, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_TALKEVENT, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9261,7 +9188,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADEVENT:
 			if (FileCheck(eFILETYPE_EVENT, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_EVENT, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9269,7 +9196,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADSPRNORM:
 			if (FileCheck(eFILETYPE_SPRNORM, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_SPRNORM, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9277,7 +9204,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADMISC:
 			if (FileCheck(eFILETYPE_MISC, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_MISC, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9285,7 +9212,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADPEOPLE:
 			if (FileCheck(eFILETYPE_PEOPLE, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_PEOPLE, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9293,7 +9220,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADCHARICON:
 			if (FileCheck(eFILETYPE_CHARICON, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_CHARICON, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9301,7 +9228,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADEFFECT:
 			if (FileCheck(eFILETYPE_EFFECT, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_EFFECT, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9309,7 +9236,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADMAP:
 			if (FileCheck(eFILETYPE_MAP, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_MAP, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9317,7 +9244,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 			break;
 		case CMD_LOADCURRENTCHARICON:
 			if (FileCheck(eFILETYPE_CURRENT_CHARICON, calls[pendingNonblockingCmdIndex].args[0].i)) {
-				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
+				g_SaveData.WriteStateFlags(calls[pendingNonblockingCmdIndex].header.writes.flags, calls[pendingNonblockingCmdIndex].header.writes.count);
 				g_ResourceManager.RegisterResource(eFILETYPE_CURRENT_CHARICON, 0);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
@@ -9341,7 +9268,7 @@ void CMission::RunImmediateCmds() {
 		setNextSwitchFuncFromCmdID(opcode);
 		return;
 	}
-	if (index > 0 && ((Cmd *)bin->immediateCmds.offset.p)[index - 1].header.opcode == CMD_PLAYEVENT) {
+	if (index > 0 && bin->immediateCmds.cmds[index - 1].header.opcode == CMD_PLAYEVENT) {
 		SkipPlayerInputs();
 	}
 	nextSwitcherFunction = STATE_RUN_CMDS;
@@ -9357,11 +9284,11 @@ void CMission::runNonblockingCmdsWithWait() {
 			pendingWaitFrames--;
 		}
 		if (pendingWaitFrames <= 0) {
-			g_SaveData.WriteStateFlags((DWORD *)wait->header.writes.offset.p, wait->header.writes.count);
+			g_SaveData.WriteStateFlags(wait->header.writes.flags, wait->header.writes.count);
 			pendingWaitCmd = NULL;
 		}
 	}
-	runNonblockingCmds((Cmd *)bin->nonblockingCmds.offset.p, bin->nonblockingCmds.count);
+	runNonblockingCmds(bin->nonblockingCmds.cmds, bin->nonblockingCmds.count);
 }
 
 // Address: 0x0005BAD0
@@ -9373,7 +9300,7 @@ void CMission::RunCmds() {
 		nextSwitcherFunction = STATE_RESTART_MISSION;
 		return;
 	}
-	runListenerCmds((Cmd *)bin->listenerCmds.offset.p, bin->listenerCmds.count);
+	runListenerCmds(bin->listenerCmds.cmds, bin->listenerCmds.count);
 	runNonblockingCmdsWithWait();
 	int opcode = startBlockingCall();
 	if (opcode >= 0) {
@@ -9395,7 +9322,7 @@ void CMission::RunCmds() {
 // Status: matching
 // Runs the commands that do not block while the pause menu opens, and notes where a saved game starts.
 void CMission::OpenPauseMenu() {
-	runListenerCmds((Cmd *)bin->listenerCmds.offset.p, bin->listenerCmds.count);
+	runListenerCmds(bin->listenerCmds.cmds, bin->listenerCmds.count);
 	runNonblockingCmdsWithWait();
 	if (SpawnMenuFromFlags(this, missionId)) {
 		g_SaveData.SetReturnMissionNo(idDigits34);
@@ -9413,7 +9340,7 @@ void CMission::OpenPauseMenu() {
 // Runs the commands that do not block until the pause menu is closed, then does what was chosen there:
 // another character, the versus menu, a new start or the game.
 void CMission::WaitPauseMenu() {
-	runListenerCmds((Cmd *)bin->listenerCmds.offset.p, bin->listenerCmds.count);
+	runListenerCmds(bin->listenerCmds.cmds, bin->listenerCmds.count);
 	runNonblockingCmdsWithWait();
 	if (g_lpActMan->GetGlobal(eGLOBAL_PAUSEMENUCLOSED) != 0) {
 		if (g_lpActMan->GetGlobal(eGLOBAL_CHANGECHARACTER) != 0) {

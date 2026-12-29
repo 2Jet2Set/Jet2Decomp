@@ -50,7 +50,7 @@ inline void Appear(CActBase * act, BOOL * seen, float * fade);
 
 // Address: 0x00043C00
 // Status: matching
-CPickupList::CPickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, OffCnt * pickupList) :
+CPickupList::CPickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, MissionBinPickupList * pickupList) :
 	CActBase(lpParent, ActID, Flags) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_OPAQUE1 | eACTFLAG_BLENDED1);
 	this->count = pickupList->count;
@@ -58,7 +58,7 @@ CPickupList::CPickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, OffC
 
 	for (UINT i = 0; i < this->count; i++) {
 		// copied field by field the loop compiles differently
-		memcpy(&this->allocatedPickups[i], &((MissionBinPickup *)pickupList->offset.p)[i], sizeof(MissionBinPickup));
+		memcpy(&this->allocatedPickups[i], &pickupList->pickups[i], sizeof(MissionBinPickup));
 
 		this->allocatedPickups[i].regionHandle = g_stageRegions.FindRegion(&this->allocatedPickups[i].position, -1);
 		this->allocatedPickups[i].model0Frame = 0.0f;
@@ -698,7 +698,7 @@ int SpawnMysteryTape(CActBase * parent, MysteryTapePlacement * param) {
 // Address: 0x00044740
 // Status: matching
 // Returns the id of the new action, or eACTID_NOTINDEXED when none is free.
-eACTID spawnPickupList(CActBase * parent, OffCnt * pickupList) {
+eACTID spawnPickupList(CActBase * parent, MissionBinPickupList * pickupList) {
 	eACTID ActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_PICKUP_MIN, eACTID_PICKUP_MAX);
 	if ((int)ActID >= 0) {
 		new CPickupList(parent, ActID, eACTFLAG_NONE, pickupList);

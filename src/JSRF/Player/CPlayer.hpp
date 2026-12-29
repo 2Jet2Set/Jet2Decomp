@@ -40,6 +40,10 @@ struct MissionBinPickup {
 	D3DVECTOR position;
 	DWORD     type; // ePICKUPTYPE: 0, 1 cans, 2, 3 red cans, 4 green cans, 5 vs. item
 };
+struct MissionBinPickupList {
+	MissionBinPickup * pickups;
+	UINT               count;
+};
 
 struct GraffitiSoul {
 	D3DVECTOR position;
@@ -1358,7 +1362,7 @@ struct CPickupList : CActBase {
 	Pickup * allocatedPickups; // 0x44
 	UINT     count;            // 0x48
 
-	CPickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, OffCnt * pickupList);
+	CPickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, MissionBinPickupList * pickupList);
 	void GetModels();
 	virtual ~CPickupList();
 

@@ -29,10 +29,10 @@ static BOOL stepToEnd(Motion * animation, float * frame);
 
 // Address: 0x000C2420
 // Status: matching
-CPeople::CPeople(BYTE * record) {
-	this->record = (PeoplePathRecord *)record;
+CPeople::CPeople(PeoplePathRecord * record) {
+	this->record = record;
 	this->state = STATE_PLACE;
-	this->kind = *record;
+	this->kind = record->kind;
 	this->lastVariant = 0;
 	this->cameraDistance = 0.0f;
 	this->next = NULL;

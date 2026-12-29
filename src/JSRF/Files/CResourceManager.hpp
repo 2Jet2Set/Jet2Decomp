@@ -8,22 +8,18 @@ The resources a mission loads and frees (g_ResourceManager, CMission).
 #include <xtl.h>
 #include "Files.hpp"
 
-union OffPtr {
-	void * p;
-	UINT   o;
-};
-
-struct OffCnt {
-	OffPtr offset;
-	UINT   count;
+// State flags of the save, to test or to set (CSaveData::CheckFlagConditions, WriteStateFlags)
+struct StateFlagList {
+	DWORD * flags;
+	UINT    count;
 };
 
 struct Resource {
-	eFILETYPE resType;
-	DWORD     dwResId;
-	OffCnt    conditions;
-	OffCnt    writes;
-	UINT      unused_0x18[2];
+	eFILETYPE     resType;
+	DWORD         dwResId;
+	StateFlagList conditions; // the file is read when they hold
+	StateFlagList writes;     // set when it is
+	UINT          unused_0x18[2];
 };
 
 struct ResourceNode {

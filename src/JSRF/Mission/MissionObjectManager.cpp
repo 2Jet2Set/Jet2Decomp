@@ -145,7 +145,7 @@ BOOL CMissionObjectManager::IsPaintedOrGone(eACTID ActID) {
 // Makes the snapshot of the players (g_peopleShared) if there is none and
 // an action with an unused ID among 0x12B2-0x13B2 that holds the kinds of
 // objects of the table; returns the ID.
-int CMissionObjectManager::CreatePeopleList(CActBase * lpParent, BYTE * table) {
+int CMissionObjectManager::CreatePeopleList(CActBase * lpParent, PeoplePathRecord * table) {
 	if (g_peopleShared == NULL) {
 		g_peopleShared = new CPeopleShared;
 	}

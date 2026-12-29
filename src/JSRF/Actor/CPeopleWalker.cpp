@@ -9,7 +9,7 @@ base's own object it would have been expanded.
 
 // Address: 0x000C23D0
 // Status: matching
-CPeopleWalker::CPeopleWalker(BYTE * record)
+CPeopleWalker::CPeopleWalker(PeoplePathRecord * record)
 	: CPeople(record) {
 }
 

@@ -20,7 +20,7 @@ void __fastcall PopMatrix() throw();
 // the pickup is copied after the query mask, radius and list count, as in the original.
 CThrownPickup::CThrownPickup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * velocity, DWORD type)
 	: CActBase(lpParent, ActID, Flags) {
-	OffCnt list;
+	MissionBinPickupList list;
 	MissionBinPickup pickup;
 	this->position = *position;
 	this->previous = *position;
@@ -30,7 +30,7 @@ CThrownPickup::CThrownPickup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, 
 	this->flightFrames = 0;
 	this->bounces = 0;
 	memset(&this->query, 0, sizeof(this->query));
-	list.offset.p = &pickup;
+	list.pickups = &pickup;
 	this->query.mask = 0xC3F;
 	this->radius = 4.0f;
 	list.count = 1;

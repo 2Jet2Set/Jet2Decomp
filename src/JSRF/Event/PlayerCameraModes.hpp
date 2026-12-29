@@ -70,7 +70,7 @@ struct PathNode {
 	float     stickMagnitude; // 0xAC, 0 to 1
 	UINT      flags;          // 0xB0, as CPlayerInput::nodeFlags
 	int       * sectionIndices; // 0xB4, that must be open
-	int       sectionCount;   // 0xB8
+	UINT      sectionCount;   // 0xB8
 	UINT *    neighbours;     // 0xBC
 	UINT      neighbourCount; // 0xC0
 	BYTE      pad_0xC4[0xD0 - 0xC4];
@@ -82,12 +82,12 @@ struct PathGraph {
 	PathNode *     nodes;          // 0x10
 	UINT           nodeCount;      // 0x14
 	int            * sectionIndices; // 0x18, that must be open
-	int            sectionCount;   // 0x1C
+	UINT           sectionCount;   // 0x1C
 };
 struct RouteTarget {
 	UINT        goalKind;   // 0x00, 0 a point of g_CarriedBall, 1 who has it, 2 a player of another team
 	PathGraph * graphs;     // 0x04
-	int         graphCount; // 0x08
+	UINT        graphCount; // 0x08
 };
 struct RouteEntry {
 	UINT   type;      // 0x00, 0: PathGraph, 1: RouteTarget
@@ -96,7 +96,7 @@ struct RouteEntry {
 struct Route {
 	RouteEntry * entries;      // 0x00
 	UINT         entryCount;   // 0x04
-	int          sections;     // 0x08, for g_routeSectionManager.AddSectionRegion
+	struct SectionSource * sections; // 0x08, for g_routeSectionManager.AddSectionRegion
 	UINT         sectionCount; // 0x0C
 };
 

@@ -779,23 +779,23 @@ TagList::TagList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT mssnID,
 		switch (this->mssnBinTagList->tags[i].kind) {
 		case 0:
 			this->tags[i].kind = 0;
-			this->tags[i].actID = allocateTag(this, this->missionID, this->stageID, this->mssnBinTagList->tags[i].tagIndex, (TagData *)this->mssnBinTagList->tags[i].tagData);
+			this->tags[i].actID = allocateTag(this, this->missionID, this->stageID, this->mssnBinTagList->tags[i].tagIndex, this->mssnBinTagList->tags[i].data);
 			break;
 		case 1: {
 			CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 			if (manager != NULL) {
-				UINT value = this->mssnBinTagList->tags[i].tagData;
+				TagData * data = this->mssnBinTagList->tags[i].data;
 				this->tags[i].kind = 1;
-				this->tags[i].actID = manager->SpawnFromRecord((StageObjectSpawn *)&value, this->stageID, this->mssnBinTagList->tags[i].tagIndex, -1);
+				this->tags[i].actID = manager->SpawnFromRecord((StageObjectSpawn *)&data, this->stageID, this->mssnBinTagList->tags[i].tagIndex, -1);
 			}
 			break;
 		}
 		case 2: {
 			CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 			if (manager != NULL) {
-				UINT value = this->mssnBinTagList->tags[i].tagData;
+				TagData * data = this->mssnBinTagList->tags[i].data;
 				this->tags[i].kind = 2;
-				this->tags[i].actID = manager->SpawnFromRecord((StageObjectSpawn *)&value, this->stageID, this->mssnBinTagList->tags[i].tagIndex, -1);
+				this->tags[i].actID = manager->SpawnFromRecord((StageObjectSpawn *)&data, this->stageID, this->mssnBinTagList->tags[i].tagIndex, -1);
 			}
 			break;
 		}

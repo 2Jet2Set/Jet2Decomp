@@ -11,7 +11,7 @@ float __cdecl fmax(float x, float y);
 
 // Address: 0x000C2010
 // Status: matching
-CPeopleBird::CPeopleBird(BYTE * record)
+CPeopleBird::CPeopleBird(PeoplePathRecord * record)
 	: CPeople(record) {
 }
 

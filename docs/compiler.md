@@ -771,6 +771,14 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   its first pass: one per arithmetic value in code order, folded ones included. So an operation that leaves no code
   moves every later number. `this->reached = 1 - this->current` behind `this->current = 0` becomes a store of 1 and
   one number more.
+- **The depth of a member and the way a test is spelled count as values.** `cmd->header.writes.count` names one value more
+  than a flat `cmd->header.writeCount`, and over the cases of 0x585E0 that turns `[eax+ecx+0x544]` into `[ecx+eax+0x544]`.
+  At 0x4DB30 a list's offset read into a local ahead of its test turns `[ecx+esi+4]` round three lists further on; the same
+  statement for every list, `if (bin->list > 0) bin->list = (T *)((BYTE *)bin + (UINT)bin->list)`, is the original's. When only
+  such a pair is left, give the record the original's nesting and the statements ahead one spelling before anything else.
+  In a switch of a hundred cases the pairs of one case also turn with the way another reads its arguments: at 0x585E0 the 15
+  pairs of six cases follow from whether the player's path and recording are read through `cmd` or `calls[index]`. They
+  turn in groups, so compare all pairs of the function at once, not the first difference.
 - **Two members of one structure** go by offset, higher first (with a hash of the base). `(p->pos - n + p->len)` loads
   `pos` (0x50) before `len` (0x28) in every spelling. Through a pointer parameter of an expanded function the base is
   the helper's own, and the order turns round.

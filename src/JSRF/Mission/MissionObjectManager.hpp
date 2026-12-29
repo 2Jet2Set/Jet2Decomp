@@ -80,7 +80,7 @@ struct CMissionObjectManager : CActBase {
 	void SetGraph(BoxGraph * graph);
 	void ForcePlayerInRegion(eACTID ActID);
 	void SendAway(eACTID ActID);
-	int  CreatePeopleList(CActBase * lpParent, BYTE * table);
+	int  CreatePeopleList(CActBase * lpParent, PeoplePathRecord * table);
 	void SetupRoute(CMissionObject * object, MissionRecord * record);
 	void SetupStill(CMissionObject * object, MissionRecord * record);
 	void SetupRouteHeading(CMissionObject * object, MissionRecord * record);

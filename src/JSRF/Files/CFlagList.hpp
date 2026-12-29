@@ -14,6 +14,10 @@ struct MissionBinFlag {
 	D3DVECTOR position;
 	DWORD     unused_0x0C;
 };
+struct MissionBinFlagList {
+	MissionBinFlag * flags;
+	UINT             count;
+};
 
 // One flag
 struct Flag {
@@ -41,7 +45,7 @@ struct CFlagList : CActBase {
 	CModel * model;       // 0x54, FileGet(eFILETYPE_MISC, 0, 1, 0x10)
 	void *          modelMotion; // 0x58, FileGet(eFILETYPE_MISC, 0, 4, 7)
 
-	CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, OffCnt * lpBinFlagList);
+	CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, MissionBinFlagList * lpBinFlagList);
 	virtual ~CFlagList();
 
 	virtual void Exec0Default();
@@ -52,7 +56,7 @@ struct CFlagList : CActBase {
 	BOOL TakeFlag(int controllerIndex, int team, UINT flagIndex);
 };
 
-void SpawnFlags(CActBase * mssn, OffCnt * lpFlagList);
+void SpawnFlags(CActBase * mssn, MissionBinFlagList * lpFlagList);
 void DeleteFlagList();
 BOOL GiveActiveFlag(UINT controllerIndex, int team, UINT flagIndex);
 UINT PlayerFlagCount(UINT controllerIndex);

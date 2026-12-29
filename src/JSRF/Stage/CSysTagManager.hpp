@@ -249,7 +249,7 @@ struct Tag : CActBase {
 struct MssnBinTag {
 	UINT kind;        // 0 a Tag, 1 and 2 an action of eACTID 0xEB
 	UINT tagIndex;
-	UINT tagData;     // a TagData * for kind 0
+	TagData * data;   // for kind 0
 };
 struct MssnBinTagList {
 	MssnBinTag * tags;

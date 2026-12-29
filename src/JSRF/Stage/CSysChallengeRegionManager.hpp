@@ -26,7 +26,7 @@ struct ChallengeStep {
 };
 struct ChallengeSteps {
 	ChallengeStep * steps; // 0x00
-	UINT            unused_0x04;
+	UINT            count; // 0x04, read by resolveMissionBinPtrs alone
 };
 
 // What a member has done in a region (0x14 bytes)

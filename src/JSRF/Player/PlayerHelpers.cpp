@@ -750,7 +750,7 @@ void CPlayer::Exec1Default() {
 			CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 			if (mission != NULL) {
 				new CTalkEvent(this, eACTID_TALKEVENT, eACTFLAG_SORTED1, talk->event, -1,
-					(float *)((TalkCharacter *)mission->bin->talkCharacters.offset.p)[talk->index].matrix, NULL);
+					(float *)mission->bin->talkCharacters[talk->index].matrix, NULL);
 				TalkCharLive * live = (TalkCharLive *)g_lpActMan->GetAction(mission->talkCharactersAllocated[talk->index]);
 				if (live != NULL) {
 					live->SetTalking(&this->position, TRUE);

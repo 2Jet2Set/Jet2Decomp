@@ -9,13 +9,13 @@ Object 0x000C3860-0x000C3B5F: the action CPeopleList (vtable 0x001CDD60).
 // Status: matching
 // Makes an element for each record of the table, up to a kind of 0xFF or above 0x30, and links them in order.
 // A variant of 0x28 or more is skipped; the kinds 0x21 and 0x22 are birds.
-CPeopleList::CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BYTE * table)
+CPeopleList::CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PeoplePathRecord * table)
 	: CActBase(lpParent, ActID, Flags) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_SORTED2);
 	PeopleElement * last;
 	g_lpActMan->GetAction(eACTID_PLAYER_MIN);   // the result is not used
 	this->first = NULL;
-	PeopleRecordHead * record = (PeopleRecordHead *)table;
+	PeoplePathRecord * record = table;
 	if (record->kind == 0xFF) {
 		return;
 	}
@@ -27,9 +27,9 @@ CPeopleList::CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BYTE
 		if (record->variant < 0x28) {
 			PeopleElement * element;
 			if (record->kind == 0x21 || record->kind == 0x22) {
-				element = new CPeopleBird((BYTE *)record);
+				element = new CPeopleBird(record);
 			} else {
-				element = new CPeopleWalker((BYTE *)record);
+				element = new CPeopleWalker(record);
 			}
 			if (this->first != NULL) {
 				last->next = element;

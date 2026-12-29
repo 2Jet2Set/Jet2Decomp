@@ -23,7 +23,7 @@ static ColliderSphere g_flagCollider = { &g_flagColliderPart, 1, { 5.0f, 2.5f, 0
 
 // Address: 0x0003B940
 // Status: matching
-CFlagList::CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, OffCnt * lpBinFlagList) :
+CFlagList::CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, MissionBinFlagList * lpBinFlagList) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_OPAQUE1);
 	this->nextFlag = 0;
@@ -31,7 +31,7 @@ CFlagList::CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, OffCnt
 	this->flags = new Flag[this->count];
 
 	for (UINT i = 0; i < this->count; i++) {
-		MissionBinFlag * bin = (MissionBinFlag *)lpBinFlagList->offset.p;
+		MissionBinFlag * bin = lpBinFlagList->flags;
 		this->flags[i].position = bin[i].position;
 		this->flags[i].controllerIndex = -1;
 		this->flags[i].team = -1;
@@ -178,7 +178,7 @@ BOOL CFlagList::TakeFlag(int controllerIndex, int team, UINT flagIndex) {
 // Address: 0x0003BDD0
 // Status: matching
 // Makes a new flag list under the mission; a running one goes first.
-void SpawnFlags(CActBase * mssn, OffCnt * lpFlagList) {
+void SpawnFlags(CActBase * mssn, MissionBinFlagList * lpFlagList) {
 	CActBase * old = g_lpActMan->GetAction(eACTID_FLAGLIST);
 	if (old != NULL) {
 		old->SetDelete(old);
