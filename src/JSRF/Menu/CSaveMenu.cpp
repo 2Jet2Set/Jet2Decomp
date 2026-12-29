@@ -41,16 +41,16 @@ void CSaveMenu::Exec0Default() {
 		if (Save()) {
 			this->noSaveFile = 0;
 			SetSlotsUsed(0);
-			ShowMessage(ioMessages[g_Language.Get()][9], -1, 0x28000000, -1);
+			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_SAVED], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 		} else {
-			ShowMessage(ioMessages[g_Language.Get()][6], -1, 0x28000000, -1);
+			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_SAVEFAILED], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 		}
 		this->state = 3;
 		this->counter++;
 		break;
 	case 5:
 		if (!LoadSlot(this->menus[1].cursor)) {
-			ShowMessage(ioMessages[g_Language.Get()][8], 0x78, 0x28000000, -1);
+			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_LOADED], 0x78, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 			g_lpActMan->SetGlobal(eGLOBAL_GAMELOADED, 1);
 			for (int i = 0; i < 4; i++) {
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_CHARID_P1 + i), -1);
@@ -58,7 +58,7 @@ void CSaveMenu::Exec0Default() {
 			this->state = 7;
 			this->counter++;
 		} else {
-			ShowMessage(ioMessages[g_Language.Get()][1], -1, 0x28000000, -1);
+			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_CANTLOAD], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 			this->state = 3;
 			this->counter++;
 		}
@@ -132,19 +132,19 @@ void CSaveMenu::ConfirmItem() {
 			if (this->mode == 0) {
 				int item = this->menus[0].cursor;
 				if (item == 0) {
-					ShowMessage(ioMessages[g_Language.Get()][5], -1, 0x28000000, -1);
+					ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_SAVING], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 					this->state = 4;
 				} else {
 					int header = item - 1;
 					// not reached, as only the hard disk can be chosen: Nop3Arg does nothing and leaves name unset
 					g_XboxSaveManager.Nop3Arg(header, (int)this->headers[header].saveName, name);
-					wsprintf(text, ioMessages[g_Language.Get()][4], name);
-					ShowMessage(text, -1, 0x28000000, -1);
+					wsprintf(text, ioMessages[g_Language.Get()][eIOMESSAGE_SAVINGTOUNIT], name);
+					ShowMessage(text, -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 					this->state = 4;
 				}
 				this->counter = 0;
 			} else {
-				ShowMessage(ioMessages[g_Language.Get()][0], -1, 0x28000000, -1);
+				ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_LOADING], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 				this->state = 5;
 				this->counter = 0;   // set in each arm: once behind them it compiles differently
 			}

@@ -140,6 +140,12 @@ struct Particle {
 // The particles of one effect (vtable 0x001CB040), a child of CEffectManager or of the system it is linked to
 // Layout: stand-in (three stretches of the object held as byte arrays named by offset; what they are is not known)
 struct CParticleSystem : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_BEFORE_EVENT, // made before one
+		STATE_IN_EVENT      // made in one
+	};
+
 	BYTE      unused_0x44[4];
 	CVertexBuffer * vertexBuffer;       // 0x48: the points of kind 0, the triangles of kind 1
 	int       aliveCount;            // 0x4C

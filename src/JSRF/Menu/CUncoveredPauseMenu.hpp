@@ -68,10 +68,22 @@ struct DemoCameraPose {
 	DWORD     fov;        // passed to slot 0x7C of the graphics object
 	int       roll;     // for LookAt
 };
+// DemoCamEntry::flags
+enum eDEMOCAMFLAG {
+	eDEMOCAMFLAG_ATPLAYER  = 1 <<  0, // stands where the player of its mode does
+	eDEMOCAMFLAG_SHADOWS   = 1 <<  1,
+	eDEMOCAMFLAG_TURNS     = 1 <<  2, // with that player
+	eDEMOCAMFLAG_LOOKSATP1 = 1 <<  4, // at the middle of the players named
+	eDEMOCAMFLAG_LOOKSATP2 = 1 <<  5,
+	eDEMOCAMFLAG_LOOKSATP3 = 1 <<  6,
+	eDEMOCAMFLAG_LOOKSATP4 = 1 <<  7,
+	eDEMOCAMFLAG_REPEATS   = 1 <<  8  // its animation
+};
+
 // One entry of the camera path (0x30 bytes), see CDemoCamera::Exec0Default
 struct DemoCamEntry {
 	UINT             frames;   // 0x00, frames to stay on this entry
-	UINT             flags;    // 0x04
+	UINT             flags;    // 0x04, eDEMOCAMFLAG
 	UINT             mode;     // 0x08, below 4: attached to that player
 	CameraAnim *     keys;     // 0x0C, animation of the camera, or NULL
 	DemoCameraPose   pose;     // 0x10

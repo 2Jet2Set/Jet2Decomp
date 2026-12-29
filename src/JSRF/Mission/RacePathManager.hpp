@@ -157,8 +157,41 @@ struct SaveFile {
 	SaveSlot slots[3];  // 0x1C
 };
 
+// ioMessages[language]
+enum eIOMESSAGE {
+	eIOMESSAGE_LOADING,
+	eIOMESSAGE_CANTLOAD,
+	eIOMESSAGE_UNITREMOVED,
+	eIOMESSAGE_NOSPACE,
+	eIOMESSAGE_SAVINGTOUNIT,
+	eIOMESSAGE_SAVING,
+	eIOMESSAGE_SAVEFAILED,
+	eIOMESSAGE_LOADED            = 8,
+	eIOMESSAGE_SAVED,
+	eIOMESSAGE_RECONNECTPORT,
+	eIOMESSAGE_BADDISC,
+	eIOMESSAGE_RECONNECT,
+	eIOMESSAGE_RECONNECTANDSTART,
+	eIOMESSAGE_NOGRAFFITI
+};
+
 // Messages by language (char **[5])
 extern char ** ioMessages[5];
+
+// CMessageBox::flags
+enum eMESSAGEFLAG {
+	eMESSAGEFLAG_NOBOX        = 1 << 19, // no sprites: the screen is dimmed behind the text
+	eMESSAGEFLAG_ACTIVATESPAD = 1 << 20, // makes the pad that closes it the active one
+	eMESSAGEFLAG_PADCLOSES    = 1 << 21, // once it is connected
+	eMESSAGEFLAG_STOPSGAME    = 1 << 22, // once the message is drawn
+	eMESSAGEFLAG_SHOWSB       = 1 << 23,
+	eMESSAGEFLAG_SHOWSA       = 1 << 24,
+	eMESSAGEFLAG_CENTRED      = 1 << 25,
+	eMESSAGEFLAG_ACLOSES      = 1 << 27,
+	eMESSAGEFLAG_STARTCLOSES  = 1 << 29,
+	eMESSAGEFLAG_DASHBOARD    = 1 << 31  // B and BACK go there
+};
+
 void ShowMessage(char * msg, int timeout, DWORD flags, int controllerThatCanDismiss);
 int  IsFadeOver();
 BOOL IsMessageBoxAbsent();

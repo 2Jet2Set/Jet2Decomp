@@ -64,8 +64,23 @@ struct FlareQuad {
 // against the stage, and the flare fades in or out.
 struct CModel;
 struct CLensFlare : CActBase {
+	enum {
+		STATE_OFF,      // the sun is not in the picture
+		STATE_VISIBLE,
+		STATE_HIDDEN,
+		STATE_FADES_IN,
+		STATE_FADES_OUT
+	};
+
+	// drawStyle
+	enum {
+		DRAW_POINTS,
+		DRAW_QUADS,
+		DRAW_MODEL
+	};
+
 	DWORD              unused_0x44;
-	int                state;        // 0x48: 0 off, 1 visible, 2 hidden, 3 fading in, 4 fading out
+	int                state;        // 0x48
 	BOOL               fixedView;     // the sun stays at sunPosition from the camera and is always drawn
 	D3DVECTOR          cameraPosition;
 	FlareSettings  settings;     // 0x5C
@@ -82,7 +97,7 @@ struct CLensFlare : CActBase {
 	float              viewCos;     // cosine of the angle between the view and the sun
 	float              cosFadeStart;     // at 55 degrees the flare begins to fade
 	float              cosFadeEnd;     // at 80 degrees it is gone
-	char               drawStyle;     // 0 point sprites, 1 quads, 2 a model; always 0
+	char               drawStyle;     // always DRAW_POINTS
 	DWORD              layers;
 	DWORD              unused_0xD8;
 	FlareElement * elements;     // 0xDC, three

@@ -16,6 +16,14 @@ struct EffectRecordList {
 	ParticleParams * records;
 	UINT             references; // files loaded that hold the effect
 };
+// EffectKind::flags
+enum eEFFECTKINDFLAG {
+	eEFFECTKINDFLAG_AGESUNSEEN = 1 <<  0, // goes on while it is not drawn
+	eEFFECTKINDFLAG_CULLED     = 1 <<  1, // by a sphere of the radius
+	eEFFECTKINDFLAG_ENDS       = 1 <<  2, // deletes itself with its last particle
+	eEFFECTKINDFLAG_FREEZECAM  = 1 <<  3  // goes on in the freeze camera
+};
+
 struct EffectKind {
 	int recordIndex;
 	int secondRecordIndex;
@@ -24,7 +32,7 @@ struct EffectKind {
 	int unused_0x10;
 	int * unused_0x14;
 	float radius;     // of the sphere a system of the kind is culled by
-	DWORD flags;
+	DWORD flags;      // eEFFECTKINDFLAG
 	BYTE kind;
 	BYTE pad_0x21[3];
 	float scale;

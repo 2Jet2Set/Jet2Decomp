@@ -146,8 +146,7 @@ void __stdcall FreeAligned16(void * block) {
 
 // Address: 0x0006F200
 // Status: matching
-// Copies the message and takes the sprites of the box, unless flag 0x80000 is set. A box
-// without sprites dims the screen.
+// Copies the message and takes the sprites of the box. A box without sprites dims the screen.
 CMessageBox::CMessageBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, char * message, int timeout, UINT flags, int controller) :
 	CDrawBase(lpParent, ActID, ActFlag) {
 	this->m_dwZSort = 0xF;
@@ -167,7 +166,7 @@ CMessageBox::CMessageBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, ch
 	this->position.z = 1220.0f;
 	this->state = 0;
 	this->timer = 0;
-	if (!(flags & 0x80000)) {
+	if (!(flags & eMESSAGEFLAG_NOBOX)) {
 		this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFA);
 		this->sprites[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x69);
 		this->sprites[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6A);
@@ -192,8 +191,7 @@ CMessageBox::~CMessageBox() {
 
 // Address: 0x0006EC80
 // Status: matching
-// Draws the box, its button sprites (flags 0x1000000 and 0x800000) and the message, centred with flag
-// 0x2000000. With flag 0x400000 the game stops once the message is drawn.
+// Draws the box, its button and the message.
 void CMessageBox::DrawListDefault(unsigned phase) {
 	D3DRECT viewport;
 	viewport.x1 = 0;
@@ -218,7 +216,7 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 		} else {
 			colour = 0xFFFFFFFF;
 		}
-		if (this->flags & 0x1000000) {
+		if (this->flags & eMESSAGEFLAG_SHOWSA) {
 			PushMatrix();
 			Translate(45.0f, -33.5f, -19.0f);
 			if (this->sprites[1] != NULL) {
@@ -226,7 +224,7 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 			}
 			PopMatrix();
 		}
-		if (this->flags & 0x800000) {
+		if (this->flags & eMESSAGEFLAG_SHOWSB) {
 			PushMatrix();
 			Translate(48.0f, -33.5f, -19.0f);
 			if (this->sprites[2] != NULL) {
@@ -237,14 +235,14 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 		float position[2];
 		position[0] = 128.0f;
 		position[1] = 140.0f;
-		if (this->flags & 0x2000000) {
+		if (this->flags & eMESSAGEFLAG_CENTRED) {
 			position[0] = 320.0f - TextStringWidth(1.0f, this->message) * 0.5f;
 			position[1] = 227.0f;
 		}
 		drawTextNow(position[0], position[1], 1.0f, colour, 1.0f, 1.0f, this->message);
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
-		if (this->flags & 0x400000) {
+		if (this->flags & eMESSAGEFLAG_STOPSGAME) {
 			g_lpActMan->Fatal();
 		}
 		break;
@@ -254,24 +252,23 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 
 // Address: 0x0006EE90
 // Status: matching
-// What any pad does: A closes the box (flag 0x8000000), as do START (0x20000000) and a pad that is connected
-// (0x200000); B and BACK go to the dashboard (0x80000000).
+// What any pad does, by the flags.
 void CMessageBox::CheckAnyPadInput() {
 	if (((g_inputs[0].pressedButtonMask & ePAD_A) || (g_inputs[1].pressedButtonMask & ePAD_A) ||
 	     (g_inputs[2].pressedButtonMask & ePAD_A) || (g_inputs[3].pressedButtonMask & ePAD_A)) &&
-	    (this->flags & 0x8000000)) {
+	    (this->flags & eMESSAGEFLAG_ACLOSES)) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	}
 	if (((g_inputs[0].pressedButtonMask & ePAD_START) || (g_inputs[1].pressedButtonMask & ePAD_START) ||
 	     (g_inputs[2].pressedButtonMask & ePAD_START) || (g_inputs[3].pressedButtonMask & ePAD_START)) &&
-	    (this->flags & 0x20000000)) {
+	    (this->flags & eMESSAGEFLAG_STARTCLOSES)) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	}
-	if (this->flags & 0x200000) {
+	if (this->flags & eMESSAGEFLAG_PADCLOSES) {
 		for (int i = 0; i < 4; i++) {
 			if (g_inputs[i].connected) {
 				this->SetDelete(this);
@@ -282,14 +279,14 @@ void CMessageBox::CheckAnyPadInput() {
 	}
 	if (((g_inputs[0].pressedButtonMask & ePAD_B) || (g_inputs[1].pressedButtonMask & ePAD_B) ||
 	     (g_inputs[2].pressedButtonMask & ePAD_B) || (g_inputs[3].pressedButtonMask & ePAD_B)) &&
-	    (this->flags & 0x80000000)) {
+	    (this->flags & eMESSAGEFLAG_DASHBOARD)) {
 		LD_LAUNCH_DASHBOARD launch;
 		memset(&launch, 0, sizeof(launch));
 		launch.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
 		XLaunchNewImage(NULL, (LAUNCH_DATA *)&launch);
 	} else if (((g_inputs[0].pressedButtonMask & ePAD_BACK) || (g_inputs[1].pressedButtonMask & ePAD_BACK) ||
 	            (g_inputs[2].pressedButtonMask & ePAD_BACK) || (g_inputs[3].pressedButtonMask & ePAD_BACK)) &&
-	           (this->flags & 0x80000000)) {
+	           (this->flags & eMESSAGEFLAG_DASHBOARD)) {
 		LD_LAUNCH_DASHBOARD launch;
 		memset(&launch, 0, sizeof(launch));
 		launch.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
@@ -299,34 +296,34 @@ void CMessageBox::CheckAnyPadInput() {
 
 // Address: 0x0006EFF0
 // Status: matching
-// The same for the box's own pad. With flag 0x100000 the pad that is connected becomes the active one.
+// The same for the box's own pad.
 void CMessageBox::CheckOwnerPadInput() {
 	int controller = this->controller;
 	UINT pressed = g_inputs[controller].pressedButtonMask;
-	if ((pressed & ePAD_A) && (this->flags & 0x8000000)) {
+	if ((pressed & ePAD_A) && (this->flags & eMESSAGEFLAG_ACLOSES)) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	}
-	if ((pressed & ePAD_START) && (this->flags & 0x20000000)) {
+	if ((pressed & ePAD_START) && (this->flags & eMESSAGEFLAG_STARTCLOSES)) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	}
-	if ((this->flags & 0x200000) && g_inputs[controller].connected) {
-		if (this->flags & 0x100000) {
+	if ((this->flags & eMESSAGEFLAG_PADCLOSES) && g_inputs[controller].connected) {
+		if (this->flags & eMESSAGEFLAG_ACTIVATESPAD) {
 			g_activeController = controller;
 		}
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	}
-	if ((pressed & ePAD_B) && (this->flags & 0x80000000)) {
+	if ((pressed & ePAD_B) && (this->flags & eMESSAGEFLAG_DASHBOARD)) {
 		LD_LAUNCH_DASHBOARD launch;
 		memset(&launch, 0, sizeof(launch));
 		launch.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
 		XLaunchNewImage(NULL, (LAUNCH_DATA *)&launch);
-	} else if ((pressed & ePAD_BACK) && (this->flags & 0x80000000)) {
+	} else if ((pressed & ePAD_BACK) && (this->flags & eMESSAGEFLAG_DASHBOARD)) {
 		LD_LAUNCH_DASHBOARD launch;
 		memset(&launch, 0, sizeof(launch));
 		launch.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
@@ -359,15 +356,15 @@ BOOL IsMessageBoxAbsent() {
 // Address: 0x0006F1B0
 // Status: matching
 // Checks that a save exists or fits, and its signature; on failure sets eGLOBAL_SAVELOADERR
-// (1: no space, 2: damaged) and returns FALSE.
+// and returns FALSE.
 BOOL CheckSaveIntegrity() {
-	g_lpActMan->SetGlobal(eGLOBAL_SAVELOADERR, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_SAVELOADERR, eSAVELOADERR_NONE);
 	if (!g_XboxSaveManager.CanSave(NULL)) {
-		g_lpActMan->SetGlobal(eGLOBAL_SAVELOADERR, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_SAVELOADERR, eSAVELOADERR_NOSPACE);
 		return FALSE;
 	}
 	if (g_XboxSaveManager.CheckSaveSignature() < 0) {
-		g_lpActMan->SetGlobal(eGLOBAL_SAVELOADERR, 2);
+		g_lpActMan->SetGlobal(eGLOBAL_SAVELOADERR, eSAVELOADERR_DAMAGED);
 		return FALSE;
 	}
 	return TRUE;

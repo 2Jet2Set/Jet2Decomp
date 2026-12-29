@@ -213,8 +213,7 @@ CDemoCamera::~CDemoCamera() {
 // Address: 0x0007AF90
 // Status: matching
 // Puts the camera at the current entry of the path: its own eye and target, or what the animation in keys
-// gives. Modes 0 to 3 name a player: the entry is relative to that player's position (flag 1) and heading
-// (flag 4). Flags 0x10 to 0x80 pick players: the camera looks 12 units above their middle.
+// gives. Modes 0 to 3 name a player. The camera looks 12 units above the middle of the players it looks at.
 #define ENTRY (this->entries[this->entry])
 #define PLAYER_ID(manager, slot) (((CPlayerSlots *)(manager))->stateIDs[slot])
 #define PLAYER_POS(act) (&((CPlayer *)(act))->position.x)
@@ -247,12 +246,12 @@ void CDemoCamera::Exec0Default() {
 			if (player) {
 				CActBase * target = g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
 				if (target) {
-					if (ENTRY.flags & 1) TranslateCoord(PLAYER_POS(target));
-					if (ENTRY.flags & 2) g_lpActMan->EnableDemoShadows();
+					if (ENTRY.flags & eDEMOCAMFLAG_ATPLAYER) TranslateCoord(PLAYER_POS(target));
+					if (ENTRY.flags & eDEMOCAMFLAG_SHADOWS) g_lpActMan->EnableDemoShadows();
 					if (ENTRY.flags & 8) {
 						__asm nop   // the original has only a nop here
 					}
-					if (ENTRY.flags & 4) RotateY(((CPlayer *)target)->angles[1]);
+					if (ENTRY.flags & eDEMOCAMFLAG_TURNS) RotateY(((CPlayer *)target)->angles[1]);
 					followedOk = TRUE;
 				}
 			}
@@ -260,7 +259,7 @@ void CDemoCamera::Exec0Default() {
 	}
 
 	if (ENTRY.keys) {
-		if (ENTRY.flags & 0x100) {
+		if (ENTRY.flags & eDEMOCAMFLAG_REPEATS) {
 			float length = (float)ENTRY.keys->frames;
 			if (length <= this->keyTime) this->keyTime -= length;
 		} else {
@@ -292,7 +291,7 @@ void CDemoCamera::Exec0Default() {
 		TransformVertex(&camera.target.x, &ENTRY.pose.target.x);
 	}
 
-	if (ENTRY.flags & 0xF0) {
+	if (ENTRY.flags & (eDEMOCAMFLAG_LOOKSATP1 | eDEMOCAMFLAG_LOOKSATP2 | eDEMOCAMFLAG_LOOKSATP3 | eDEMOCAMFLAG_LOOKSATP4)) {
 		average = TRUE;
 		mask = 0;
 		sum[0] = 0;
@@ -301,7 +300,7 @@ void CDemoCamera::Exec0Default() {
 		counted = 0;
 		CActBase * manager = g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 		if (manager) {
-			if (ENTRY.flags & 0x10) {
+			if (ENTRY.flags & eDEMOCAMFLAG_LOOKSATP1) {
 				CActBase * player = g_lpActMan->GetAction(PLAYER_ID(manager, 0));
 				if (player) {
 					CActBase * target = g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
@@ -310,50 +309,50 @@ void CDemoCamera::Exec0Default() {
 						sum[1] = PLAYER_POS(target)[1];
 						sum[2] = PLAYER_POS(target)[2];
 						counted = 1;
-						mask = 0x10;
+						mask = eDEMOCAMFLAG_LOOKSATP1;
 					}
 				}
 			}
-			if (ENTRY.flags & 0x20) {
+			if (ENTRY.flags & eDEMOCAMFLAG_LOOKSATP2) {
 				CActBase * player = g_lpActMan->GetAction(PLAYER_ID(manager, 1));
 				if (player) {
 					CActBase * target = g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
 					if (target) {
 						counted++;
-						mask |= 0x20;
+						mask |= eDEMOCAMFLAG_LOOKSATP2;
 						sum[0] += PLAYER_POS(target)[0];
 						sum[1] += PLAYER_POS(target)[1];
 						sum[2] += PLAYER_POS(target)[2];
 					}
 				}
 			}
-			if (ENTRY.flags & 0x40) {
+			if (ENTRY.flags & eDEMOCAMFLAG_LOOKSATP3) {
 				CActBase * player = g_lpActMan->GetAction(PLAYER_ID(manager, 2));
 				if (player) {
 					CActBase * target = g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
 					if (target) {
 						counted++;
-						mask |= 0x40;
+						mask |= eDEMOCAMFLAG_LOOKSATP3;
 						sum[0] += PLAYER_POS(target)[0];
 						sum[1] += PLAYER_POS(target)[1];
 						sum[2] += PLAYER_POS(target)[2];
 					}
 				}
 			}
-			if (ENTRY.flags & 0x80) {
+			if (ENTRY.flags & eDEMOCAMFLAG_LOOKSATP4) {
 				CActBase * player = g_lpActMan->GetAction(PLAYER_ID(manager, 3));
 				if (player) {
 					CActBase * target = g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
 					if (target) {
 						counted++;
-						mask |= 0x80;
+						mask |= eDEMOCAMFLAG_LOOKSATP4;
 						sum[0] += PLAYER_POS(target)[0];
 						sum[1] += PLAYER_POS(target)[1];
 						sum[2] += PLAYER_POS(target)[2];
 					}
 				}
 			}
-			if (mask == (ENTRY.flags & 0xF0)) averaged = TRUE;
+			if (mask == (ENTRY.flags & (eDEMOCAMFLAG_LOOKSATP1 | eDEMOCAMFLAG_LOOKSATP2 | eDEMOCAMFLAG_LOOKSATP3 | eDEMOCAMFLAG_LOOKSATP4))) averaged = TRUE;
 			if (counted > 0) {
 				float scale = 1.0f / (float)counted;
 				camera.target.x = sum[0] * scale;

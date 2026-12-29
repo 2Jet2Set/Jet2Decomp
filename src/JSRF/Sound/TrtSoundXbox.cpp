@@ -230,10 +230,9 @@ void CTrtSoundXbox::SetListenerFromEvent() {
 // Switches between no reverb and the preset for a sewer pipe, which is for the stages 2-1 and 2-3; while that
 // stays as it is, passes on the listener.
 void CTrtSoundXbox::SwitchReverb() {
-	// DSI3DL2_ENVIRONMENT_PRESET_NOREVERB and DSI3DL2_ENVIRONMENT_PRESET_SEWERPIPE
 	DSI3DL2LISTENER presets[2] = {
-		{ -10000, -10000, 0.0f, 1.0f, 1.0f, -10000, 0.0f, -10000, 0.0f, 0.0f, 0.0f, 5000.0f },
-		{ -1000, -1000, 0.0f, 2.81f, 0.14f, 429, 0.014f, 648, 0.021f, 80.0f, 60.0f, 5000.0f }
+		{ DSI3DL2_ENVIRONMENT_PRESET_NOREVERB },
+		{ DSI3DL2_ENVIRONMENT_PRESET_SEWERPIPE }
 	};
 	UINT minor = 0;
 	BOOL isSewers = FALSE;

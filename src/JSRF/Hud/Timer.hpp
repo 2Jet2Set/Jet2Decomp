@@ -25,16 +25,7 @@ struct Timer {
 };
 extern Timer g_timer;
 
-// A message box made by ShowMessage (vtable 0x001CC660). Its flags:
-//   0x80000    no sprites: the screen is dimmed behind the text
-//   0x100000   the pad that 0x200000 waited for becomes the active one
-//   0x200000   closes when its pad is connected
-//   0x400000   the game stops once the message is drawn
-//   0x800000, 0x1000000   a button sprite
-//   0x2000000  centred text
-//   0x8000000  A closes it
-//   0x20000000 START closes it
-//   0x80000000 B and BACK go to the dashboard
+// A message box made by ShowMessage (vtable 0x001CC660)
 struct CMessageBox : CDrawBase {
 	UINT             flags;      // 0x98
 	int              controller; // 0x9C, -1: any controller dismisses
@@ -63,6 +54,13 @@ struct CMessageBox : CDrawBase {
 	void CheckAnyPadInput();
 	void CheckOwnerPadInput();
 	void setMessage(char * msg, int timeout, UINT flags, int controller);
+};
+
+// eGLOBAL_SAVELOADERR, set by CheckSaveIntegrity
+enum eSAVELOADERR {
+	eSAVELOADERR_NONE,
+	eSAVELOADERR_NOSPACE,
+	eSAVELOADERR_DAMAGED
 };
 
 BOOL IsMessageBoxAbsent();

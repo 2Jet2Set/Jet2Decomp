@@ -74,9 +74,9 @@ CParticleSystem::CParticleSystem(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	}
 	params.kind = settings->kind;
 	memorySize = size;
-	if (params.kind == 1) {
-		settings->kind = 2;   // in the file's settings too
-		params.kind = 2;
+	if (params.kind == ePARTICLEDRAW_TRIANGLES) {
+		settings->kind = ePARTICLEDRAW_QUADS;   // in the file's settings too
+		params.kind = ePARTICLEDRAW_QUADS;
 	}
 	Allocate();
 	SetParams(*settings);
@@ -142,7 +142,7 @@ void CParticleSystem::AgeParticles() {
 					freeParticle(particle);
 					this->particles[i] = NULL;
 					this->aliveCount--;
-					if ((g_effectKinds[this->effectKind].flags & 4) && this->aliveCount <= 0 && this->emitDuration >= 0 && this->emitElapsed >= this->emitDuration) {
+					if ((g_effectKinds[this->effectKind].flags & eEFFECTKINDFLAG_ENDS) && this->aliveCount <= 0 && this->emitDuration >= 0 && this->emitElapsed >= this->emitDuration) {
 						this->SetDelete(this);
 						this->SetDeleteChild(this->m_lpChild);
 						return;
@@ -157,7 +157,7 @@ void CParticleSystem::AgeParticles() {
 	} else if (this->emitElapsed < made) {
 		this->emitElapsed = this->emitElapsed + 1;
 	}
-	if ((g_effectKinds[this->effectKind].flags & 4) && this->emissionStopped == 0 && this->aliveCount <= 0 && made >= 0 && this->emitElapsed >= made) {
+	if ((g_effectKinds[this->effectKind].flags & eEFFECTKINDFLAG_ENDS) && this->emissionStopped == 0 && this->aliveCount <= 0 && made >= 0 && this->emitElapsed >= made) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
@@ -182,19 +182,19 @@ DWORD CParticleSystem::ParticleColour(int index) {
 	} else if (particle->age <= this->params.colourTimes[1]) {
 		float t = (float)(particle->age - this->params.colourTimes[0]) / (this->params.colourTimes[1] - this->params.colourTimes[0]);
 		switch (this->params.colourModes[0]) {
-		case 0:
+		case ePARTICLECURVE_LINEAR:
 			a = (int)(this->params.colours[0] * (1.0f - t) + this->params.colours[4] * t);
 			b = (int)(this->params.colours[1] * (1.0f - t) + this->params.colours[5] * t);
 			c_ = (int)(this->params.colours[2] * (1.0f - t) + this->params.colours[6] * t);
 			d = (int)(this->params.colours[3] * (1.0f - t) + this->params.colours[7] * t);
 			break;
-		case 1:
+		case ePARTICLECURVE_SINE:
 			a = (int)(Sin(angleOf(t, 90.0f)) * (this->params.colours[4] - this->params.colours[0]) + this->params.colours[0]);
 			b = (int)(Sin(angleOf(t, 90.0f)) * (this->params.colours[5] - this->params.colours[1]) + this->params.colours[1]);
 			c_ = (int)(Sin(angleOf(t, 90.0f)) * (this->params.colours[6] - this->params.colours[2]) + this->params.colours[2]);
 			d = (int)(Sin(angleOf(t, 90.0f)) * (this->params.colours[7] - this->params.colours[3]) + this->params.colours[3]);
 			break;
-		case 2:
+		case ePARTICLECURVE_COSINE:
 			a = (int)((1.0f - Cos(angleOf(t, 90.0f))) * (this->params.colours[4] - this->params.colours[0]) + this->params.colours[0]);
 			b = (int)((1.0f - Cos(angleOf(t, 90.0f))) * (this->params.colours[5] - this->params.colours[1]) + this->params.colours[1]);
 			c_ = (int)((1.0f - Cos(angleOf(t, 90.0f))) * (this->params.colours[6] - this->params.colours[2]) + this->params.colours[2]);
@@ -207,19 +207,19 @@ DWORD CParticleSystem::ParticleColour(int index) {
 	} else if (particle->age <= this->params.colourTimes[3]) {
 		float t = (float)(particle->age - this->params.colourTimes[2]) / (this->params.colourTimes[3] - this->params.colourTimes[2]);
 		switch (this->params.colourModes[1]) {
-		case 0:
+		case ePARTICLECURVE_LINEAR:
 			a = (int)(this->params.colours[4] * (1.0f - t) + this->params.colours[8] * t);
 			b = (int)(this->params.colours[5] * (1.0f - t) + this->params.colours[9] * t);
 			c_ = (int)(this->params.colours[6] * (1.0f - t) + this->params.colours[10] * t);
 			d = (int)(this->params.colours[7] * (1.0f - t) + this->params.colours[11] * t);
 			break;
-		case 1:
+		case ePARTICLECURVE_SINE:
 			a = (int)(Sin(angleOf(t, 90.0f)) * (this->params.colours[8] - this->params.colours[4]) + this->params.colours[4]);
 			b = (int)(Sin(angleOf(t, 90.0f)) * (this->params.colours[9] - this->params.colours[5]) + this->params.colours[5]);
 			c_ = (int)(Sin(angleOf(t, 90.0f)) * (this->params.colours[10] - this->params.colours[6]) + this->params.colours[6]);
 			d = (int)(Sin(angleOf(t, 90.0f)) * (this->params.colours[11] - this->params.colours[7]) + this->params.colours[7]);
 			break;
-		case 2:
+		case ePARTICLECURVE_COSINE:
 			a = (int)((1.0f - Cos(angleOf(t, 90.0f))) * (this->params.colours[8] - this->params.colours[4]) + this->params.colours[4]);
 			b = (int)((1.0f - Cos(angleOf(t, 90.0f))) * (this->params.colours[9] - this->params.colours[5]) + this->params.colours[5]);
 			c_ = (int)((1.0f - Cos(angleOf(t, 90.0f))) * (this->params.colours[10] - this->params.colours[6]) + this->params.colours[6]);
@@ -248,13 +248,13 @@ float CParticleSystem::ParticleSize(int index, int axis) {
 	} else if (particle->age <= this->params.sizeTimes[1][axis]) {
 		float t = (float)(particle->age - this->params.sizeTimes[0][axis]) / (this->params.sizeTimes[1][axis] - this->params.sizeTimes[0][axis]);
 		switch (this->params.sizeModes[0][axis]) {
-		case 0:
+		case ePARTICLECURVE_LINEAR:
 			result = (1.0f - t) * this->params.sizes[axis] + t * this->params.sizes[3 + axis];
 			break;
-		case 1:
+		case ePARTICLECURVE_SINE:
 			result = (this->params.sizes[3 + axis] - this->params.sizes[axis]) * Sin(angleOf(t, 90.0f)) + this->params.sizes[axis];
 			break;
-		case 2:
+		case ePARTICLECURVE_COSINE:
 			result = (this->params.sizes[3 + axis] - this->params.sizes[axis]) * (1.0f - Cos(angleOf(t, 90.0f))) + this->params.sizes[axis];
 			break;
 		}
@@ -263,13 +263,13 @@ float CParticleSystem::ParticleSize(int index, int axis) {
 	} else if (particle->age <= this->params.sizeTimes[3][axis]) {
 		float t = (float)(particle->age - this->params.sizeTimes[2][axis]) / (this->params.sizeTimes[3][axis] - this->params.sizeTimes[2][axis]);
 		switch (this->params.sizeModes[1][axis]) {
-		case 0:
+		case ePARTICLECURVE_LINEAR:
 			result = (1.0f - t) * this->params.sizes[3 + axis] + t * this->params.sizes[6 + axis];
 			break;
-		case 1:
+		case ePARTICLECURVE_SINE:
 			result = (this->params.sizes[6 + axis] - this->params.sizes[3 + axis]) * Sin(angleOf(t, 90.0f)) + this->params.sizes[3 + axis];
 			break;
-		case 2:
+		case ePARTICLECURVE_COSINE:
 			result = (this->params.sizes[6 + axis] - this->params.sizes[3 + axis]) * (1.0f - Cos(angleOf(t, 90.0f))) + this->params.sizes[3 + axis];
 			break;
 		}
@@ -384,17 +384,17 @@ void CParticleSystem::Allocate() {
 	this->previousRadii = (float *)operator new(this->params.count * sizeof(float));
 	memset(this->previousRadii, 0, this->params.count * sizeof(float));
 	switch (this->params.kind) {
-	case 0:
+	case ePARTICLEDRAW_POINTS:
 		g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE, this->params.count, 0, 0, &this->vertexBuffer);
 		this->points = (PointVertex *)operator new(this->params.count * sizeof(PointVertex));
 		memset(this->points, 0, this->params.count * sizeof(PointVertex));
 		break;
-	case 1:
+	case ePARTICLEDRAW_TRIANGLES:
 		g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, this->params.count * 6, 0, 0, &this->vertexBuffer);
 		this->triangleVertices = (TriangleVertex *)operator new(this->params.count * 6 * sizeof(TriangleVertex));
 		memset(this->triangleVertices, 0, this->params.count * 6 * sizeof(TriangleVertex));
 		break;
-	case 2:
+	case ePARTICLEDRAW_QUADS:
 		this->quadVertices = (QuadVertex *)operator new(this->params.count * sizeof(QuadVertex));
 		memset(this->quadVertices, 0, this->params.count * sizeof(QuadVertex));
 		this->quadCorners = (QuadCorner *)operator new(this->params.count * 4 * sizeof(QuadCorner));
@@ -553,8 +553,8 @@ void CParticleSystem::SetTriangleUVs(int quad, int index) {
 // Status: matching
 // Marks a system that was made during an event (state 2), so that DrawListEvent draws it.
 void CParticleSystem::Exec0Event() {
-	if (this->state == 0) {
-		this->state = 2;
+	if (this->state == STATE_NEW) {
+		this->state = STATE_IN_EVENT;
 	}
 	this->Exec0Default();
 }
@@ -563,7 +563,7 @@ void CParticleSystem::Exec0Event() {
 // Status: matching
 // Only the kinds with flag 8 go on in the freeze camera.
 void CParticleSystem::Exec0FreezeCam() {
-	if (g_effectKinds[this->effectKind].flags & 8) {
+	if (g_effectKinds[this->effectKind].flags & eEFFECTKINDFLAG_FREEZECAM) {
 		this->Exec0Default();
 	}
 }
@@ -715,7 +715,7 @@ void CParticleSystem::MakeQuadFromAxes(TriangleVertex * out, D3DVECTOR * center,
 // Status: matching
 // The systems that were there before the event (state 1) are not drawn in it.
 void CParticleSystem::DrawListEvent(unsigned phase) {
-	if (this->state != 1) {
+	if (this->state != STATE_BEFORE_EVENT) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -1029,13 +1029,13 @@ int CEffectManager::SystemSize(ParticleParams * settings) {
 	// a defect: the trail is counted once, not for each particle
 	int size = n * (sizeof(Particle *) + sizeof(Particle) + 2 * sizeof(D3DVECTOR) + 3 * sizeof(float) + sizeof(int) + sizeof(BYTE)) + sizeof(CParticleSystem) + settings->trailLength * sizeof(D3DVECTOR);
 	switch (settings->kind) {
-	case 0:
+	case ePARTICLEDRAW_POINTS:
 		size += n * sizeof(PointVertex);
 		break;
-	case 1:
+	case ePARTICLEDRAW_TRIANGLES:
 		size += n * sizeof(TriangleVertex);
 		break;
-	case 2:
+	case ePARTICLEDRAW_QUADS:
 		size += n * (sizeof(QuadVertex) + 4 * sizeof(QuadCorner));
 		break;
 	}
@@ -1178,10 +1178,10 @@ int CEffectManager::MakeSystem(int kind, CActBase * parent, ParticleParams * set
 		vNormalized(&system->params.direction, &system->params.direction);
 	}
 	system->radius = g_effectKinds[kind].radius;
-	if (g_effectKinds[kind].flags & 1) {
+	if (g_effectKinds[kind].flags & eEFFECTKINDFLAG_AGESUNSEEN) {
 		system->agesOutOfView = 1;
 	}
-	if (g_effectKinds[kind].flags & 2) {
+	if (g_effectKinds[kind].flags & eEFFECTKINDFLAG_CULLED) {
 		system->culledBySphere = 1;
 	}
 	if (settings->next) {
@@ -1222,10 +1222,10 @@ int CEffectManager::MakeEventSystem(ParticleParams * settings, D3DVECTOR * posit
 		vNormalized(out, out);
 	}
 	system->radius = g_effectKinds[0x84].radius;
-	if (g_effectKinds[0x84].flags & 1) {
+	if (g_effectKinds[0x84].flags & eEFFECTKINDFLAG_AGESUNSEEN) {
 		system->agesOutOfView = 1;
 	}
-	if (g_effectKinds[0x84].flags & 2) {
+	if (g_effectKinds[0x84].flags & eEFFECTKINDFLAG_CULLED) {
 		system->culledBySphere = 1;
 	}
 	if (settings->next) {
@@ -1427,7 +1427,7 @@ int CParticleSystem::EmitParticle() {
 		}
 	}
 	this->aliveCount++;
-	if (this->params.kind == 2 || this->params.kind == 1) {
+	if (this->params.kind == ePARTICLEDRAW_QUADS || this->params.kind == ePARTICLEDRAW_TRIANGLES) {
 		if (this->params.randomFrame != 0) {
 			USHORT frames = (USHORT)this->params.frameCount;
 			g_particleRandom = (USHORT)(int)(g_fRng.get() * (float)frames);
@@ -1491,8 +1491,8 @@ void CParticleSystem::Exec0Default() {
 	if (!FileCheck(eFILETYPE_EFFECT, 6)) {
 		return;
 	}
-	if (this->state == 0) {
-		this->state = 1;
+	if (this->state == STATE_NEW) {
+		this->state = STATE_BEFORE_EVENT;
 	}
 	this->mesh = this->params.mesh;
 	this->meshFrames = this->params.meshFrames;
@@ -1582,7 +1582,7 @@ void CParticleSystem::Exec0Default() {
 				p->trailNext = 0;
 			}
 		}
-		float value = ((this->params.kind == 0 ? this->params.sizes[0] : ParticleSize(i, 0)) * 0.5f) * this->params.sizeScale;
+		float value = ((this->params.kind == ePARTICLEDRAW_POINTS ? this->params.sizes[0] : ParticleSize(i, 0)) * 0.5f) * this->params.sizeScale;
 		p->radius = value;
 		// the brackets here and in x, and none in z, keep the order of adding
 		p->position.y = (this->windFactors[i] * this->params.wind[1] + p->velocity.y) + p->position.y;
@@ -1645,7 +1645,7 @@ void CParticleSystem::Exec0Default() {
 			delete p;
 			this->particles[i] = NULL;
 			this->aliveCount--;
-			if ((g_effectKinds[this->effectKind].flags & 4) && this->aliveCount <= 0 && this->emitDuration >= 0 && this->emitElapsed >= this->emitDuration) {
+			if ((g_effectKinds[this->effectKind].flags & eEFFECTKINDFLAG_ENDS) && this->aliveCount <= 0 && this->emitDuration >= 0 && this->emitElapsed >= this->emitDuration) {
 				this->SetDelete(this);
 				this->SetDeleteChild(this->m_lpChild);
 				return;
@@ -1664,7 +1664,7 @@ void CParticleSystem::Exec0Default() {
 			EmitParticle();
 		}
 	}
-	if ((g_effectKinds[this->effectKind].flags & 4) && this->aliveCount <= 0 && this->emitDuration >= 0 && this->emitElapsed >= this->emitDuration) {
+	if ((g_effectKinds[this->effectKind].flags & eEFFECTKINDFLAG_ENDS) && this->aliveCount <= 0 && this->emitDuration >= 0 && this->emitElapsed >= this->emitDuration) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
@@ -2092,10 +2092,10 @@ void CParticleSystem::DrawMeshes() {
 				MultiMatrix(this->inverseRotation);
 			}
 			TranslateCoord(&p->position.x);
-			if (this->params.facing == 1 && this->params.alignToCamera == 0) {
+			if (this->params.facing == ePARTICLEFACING_CAMERA && this->params.alignToCamera == 0) {
 				MultiMatrix(this->inverseRotation);
 			}
-			if (this->params.facing == 2) {
+			if (this->params.facing == ePARTICLEFACING_DIRECTION) {
 				D3DVECTOR * direction = &p->direction;
 				p->yaw = DirectionYaw(direction);
 				flat.x = direction->x;
@@ -2146,10 +2146,10 @@ void CParticleSystem::DrawMeshes() {
 						point.z = p->position.z - stepZ * (float)i;
 						PushMatrix();
 						TranslateCoord(&point.x);
-						if (this->params.facing == 1 && this->params.alignToCamera == 0) {
+						if (this->params.facing == ePARTICLEFACING_CAMERA && this->params.alignToCamera == 0) {
 							MultiMatrix(this->inverseRotation);
 						}
-						if (this->params.facing == 2) {
+						if (this->params.facing == ePARTICLEFACING_DIRECTION) {
 							D3DVECTOR * direction = &p->direction;
 							p->yaw = DirectionYaw(direction);
 							flat.x = direction->x;
@@ -2264,7 +2264,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 	q = AxisAngle(this->params.direction, this->rotation[3]);
 	RotateQuaternion((MGLQUATERNION *)&q);
 	switch (this->params.kind) {
-	case 0:
+	case ePARTICLEDRAW_POINTS:
 		g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		if (g_lighting != 0) {
 			g_lighting = 0;
@@ -2273,14 +2273,14 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 		DrawPointSprites();
 		g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		break;
-	case 1:
+	case ePARTICLEDRAW_TRIANGLES:
 		if (g_lighting != 0) {
 			g_lighting = 0;
 			g_pMGameGLInterface->setLighting(FALSE);
 		}
 		DrawTriangles();
 		break;
-	case 3:
+	case ePARTICLEDRAW_MESHES:
 		if (this->params.meshFlags & 2) {
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		} else {
@@ -2291,7 +2291,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		}
 		break;
-	case 2:
+	case ePARTICLEDRAW_QUADS:
 		g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		if (g_lighting != 0) {
 			g_lighting = 0;
@@ -2351,10 +2351,10 @@ int CEffectManager::CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * dir
 		system->params.direction.y = 1.0f;
 	}
 	system->radius = g_effectKinds[kind].radius;
-	if (g_effectKinds[kind].flags & 1) {
+	if (g_effectKinds[kind].flags & eEFFECTKINDFLAG_AGESUNSEEN) {
 		system->agesOutOfView = 1;
 	}
-	if (g_effectKinds[kind].flags & 2) {
+	if (g_effectKinds[kind].flags & eEFFECTKINDFLAG_CULLED) {
 		system->culledBySphere = 1;
 	}
 	if (settings->next) {
@@ -2404,10 +2404,10 @@ int CEffectManager::CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3
 		system->params.direction.y = 1.0f;
 	}
 	system->radius = g_effectKinds[kind].radius;
-	if (g_effectKinds[kind].flags & 1) {
+	if (g_effectKinds[kind].flags & eEFFECTKINDFLAG_AGESUNSEEN) {
 		system->agesOutOfView = 1;
 	}
-	if (g_effectKinds[kind].flags & 2) {
+	if (g_effectKinds[kind].flags & eEFFECTKINDFLAG_CULLED) {
 		system->culledBySphere = 1;
 	}
 	if (settings->next) {

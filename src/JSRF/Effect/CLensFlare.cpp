@@ -86,7 +86,7 @@ CLensFlare::CLensFlare(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWOR
 	this->stageId  = stageId;
 	this->fixedView = fixedView;
 	this->layers = layers;
-	this->drawStyle = 0;
+	this->drawStyle = DRAW_POINTS;
 	if (sunPosition != NULL) {
 		this->sunGiven      = TRUE;
 		this->sunPosition.x = sunPosition->x;
@@ -141,11 +141,11 @@ void CLensFlare::UpdateFade() {
 		int t = this->timer - 1;
 		this->timer = t;
 		if (t <= 0) {
-			if (this->state == 3) {
-				this->state = 1;
+			if (this->state == STATE_FADES_IN) {
+				this->state = STATE_VISIBLE;
 			}
-			if (this->state == 4) {
-				this->state = 2;
+			if (this->state == STATE_FADES_OUT) {
+				this->state = STATE_HIDDEN;
 			}
 		}
 		if (this->settings.drawElements) {   // FALSE in both g_flareSettings
@@ -244,38 +244,38 @@ void CLensFlare::UpdateSunPosition() {
 // Moves the state on by what the collision queries found; 0 when the sun is outside the visible cone.
 int CLensFlare::UpdateVisibility() {
 	if (!(this->viewCos >= this->cosFadeEnd)) {
-		this->state = 0;
+		this->state = STATE_OFF;
 		this->timer = 0;
-		return 0;
+		return STATE_OFF;
 	}
 	BOOL hidden = IsOccluded();
 	switch (this->state) {
-		case 0:
-			this->state = hidden ? 2 : 1;
+		case STATE_OFF:
+			this->state = hidden ? STATE_HIDDEN : STATE_VISIBLE;
 			break;
-		case 1:
+		case STATE_VISIBLE:
 			if (hidden) {
-				this->state = 4;
+				this->state = STATE_FADES_OUT;
 				this->timer = 30;
-				return 4;
+				return STATE_FADES_OUT;
 			}
 			break;
-		case 2:
+		case STATE_HIDDEN:
 			if (!hidden) {
-				this->state = 3;
+				this->state = STATE_FADES_IN;
 				this->timer = 6;
 			}
 			break;
-		case 3:
+		case STATE_FADES_IN:
 			if (hidden) {
-				this->state = 4;
+				this->state = STATE_FADES_OUT;
 				this->timer = (6 - this->timer) * 5;
 			}
 			break;
-		case 4:
+		case STATE_FADES_OUT:
 			if (!hidden) {
 				this->timer = (30 - this->timer) / 5;
-				this->state = 3;
+				this->state = STATE_FADES_IN;
 			}
 			break;
 	}
@@ -292,7 +292,7 @@ void CLensFlare::Exec0Default() {
 	}
 	if (!this->fixedView) {
 		UpdateSunPosition();
-		if (this->state != 0) {
+		if (this->state != STATE_OFF) {
 			QueueSunQueries();
 		}
 	}
@@ -385,12 +385,12 @@ void CLensFlare::ComputeFlareColours(D3DCOLOR * out1, D3DCOLOR * out2) {
 	float b;
 	float k;
 	switch (this->state) {
-		case 3:
+		case STATE_FADES_IN:
 			k = (float)this->timer * (1.0f / 6.0f);
 			a = Interpolate(t, k, 1.0f);
 			b = Interpolate(t, 1.0f - k, 1.0f);
 			break;
-		case 4:
+		case STATE_FADES_OUT:
 			k = (float)this->timer * (1.0f / 30.0f);
 			a = Interpolate(t, 1.0f - k, 1.0f);
 			b = Interpolate(t, k, 1.0f);
@@ -478,7 +478,7 @@ void CLensFlare::DrawPointSprites() {
 		IdentityMatrix();
 		ComputeFlareColours(&colour1, &colour2);
 		g_pMGameGLInterface->UnprojectFromScreen(&position.x, this->projected, 10.0f);
-		if ((this->layers & 1) && (this->state == 4 || this->state == 3 || this->state == 1)) {
+		if ((this->layers & 1) && (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_VISIBLE)) {
 			DrawPoint(0, &position, colour1, 9.0f, 0);
 			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer1Texture)) {
 				g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer1Texture);
@@ -486,7 +486,7 @@ void CLensFlare::DrawPointSprites() {
 			}
 			this->quadBuffer->DrawQuads(1);
 		}
-		if ((this->layers & 2) && (this->state == 4 || this->state == 3 || this->state == 2)) {
+		if ((this->layers & 2) && (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_HIDDEN)) {
 			DrawPoint(0, &position, colour2, 9.0f, 0);
 			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer2Texture)) {
 				g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer2Texture);
@@ -545,7 +545,7 @@ void CLensFlare::DrawBillboardQuads() {
 	LoadMatrix(m);
 	TransformVertex(&center.x, &screen.x);
 	PopMatrix();
-	if (this->state == 4 || this->state == 3 || this->state == 1) {
+	if (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_VISIBLE) {
 		WriteQuad(0, &center, colour1, this->settings.size, &axes[0].x);
 		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer1Texture)) {
 			g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer1Texture);
@@ -561,7 +561,7 @@ void CLensFlare::DrawBillboardQuads() {
 		this->billboardVertices->SetStreamSource(0);
 		this->billboardVertices->DrawTriangleList(2);
 	}
-	if (this->state == 4 || this->state == 3 || this->state == 2) {
+	if (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_HIDDEN) {
 		WriteQuad(0, &center, colour2, 15.0f, &axes[0].x);
 		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer2Texture)) {
 			g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer2Texture);
@@ -625,10 +625,10 @@ void CLensFlare::DrawSunModel() {
 	TranslateCoord(&this->modelPosition.x);
 	MultiMatrix(rotation);
 	ScaleCoord(&scale.x);
-	if (this->state == 4 || this->state == 3 || this->state == 1) {
+	if (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_VISIBLE) {
 		this->sunModel->Draw(0, 0);
 	}
-	if (this->state == 4 || this->state == 3 || this->state == 2) {
+	if (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_HIDDEN) {
 		this->sunModel->Draw(0, 0);
 	}
 	PopMatrix();
@@ -692,7 +692,7 @@ void CLensFlare::DrawListDefault(unsigned drawPass) {
 		LookAt(&camera->finalEye.x, &camera->finalTarget.x, camera->finalRoll);
 		StoreMatrix(this->viewMatrix);
 		PopMatrix();
-		if (this->state == 0) {
+		if (this->state == STATE_OFF) {
 			return;
 		}
 		PushMatrix();
@@ -718,20 +718,20 @@ void CLensFlare::DrawListDefault(unsigned drawPass) {
 	g_pMGameGLInterface->SetDepthWriteEnable(FALSE);
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 	PushMatrix();
-	if (this->state != 0 || this->fixedView == TRUE) {
+	if (this->state != STATE_OFF || this->fixedView == TRUE) {
 		switch (this->drawStyle) {
-			case 0:
+			case DRAW_POINTS:
 				DrawPointSprites();
 				break;
-			case 1:
+			case DRAW_QUADS:
 				DrawBillboardQuads();
 				break;
-			case 2:
+			case DRAW_MODEL:
 				DrawSunModel();
 				break;
 		}
 	}
-	if (this->settings.drawElements && this->state != 2) {
+	if (this->settings.drawElements && this->state != STATE_HIDDEN) {
 		DrawElements();
 	}
 	PopMatrix();
@@ -753,7 +753,7 @@ void CLensFlare::DrawListEvent(unsigned drawPass) {
 		LookAt(&camera->from.x, &camera->to.x, camera->roll);
 		StoreMatrix(this->viewMatrix);
 		PopMatrix();
-		if (this->state == 0) {
+		if (this->state == STATE_OFF) {
 			return;
 		}
 		PushMatrix();
@@ -779,20 +779,20 @@ void CLensFlare::DrawListEvent(unsigned drawPass) {
 	g_pMGameGLInterface->SetDepthWriteEnable(FALSE);
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 	PushMatrix();
-	if (this->state != 0) {
+	if (this->state != STATE_OFF) {
 		switch (this->drawStyle) {
-			case 0:
+			case DRAW_POINTS:
 				DrawPointSprites();
 				break;
-			case 1:
+			case DRAW_QUADS:
 				DrawBillboardQuads();
 				break;
-			case 2:
+			case DRAW_MODEL:
 				DrawSunModel();
 				break;
 		}
 	}
-	if (this->settings.drawElements && this->state != 2) {
+	if (this->settings.drawElements && this->state != STATE_HIDDEN) {
 		DrawElements();
 	}
 	PopMatrix();

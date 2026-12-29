@@ -10,6 +10,27 @@ list, and the block that CParticleSystem runs on. */
 struct CModel;
 struct Motion;
 
+// What a particle is drawn as (ParticleParams::kind)
+enum ePARTICLEDRAW {
+	ePARTICLEDRAW_POINTS,
+	ePARTICLEDRAW_TRIANGLES, // made QUADS by the constructor
+	ePARTICLEDRAW_QUADS,
+	ePARTICLEDRAW_MESHES
+};
+
+// How a size or a colour moves on to the next
+enum ePARTICLECURVE {
+	ePARTICLECURVE_LINEAR,
+	ePARTICLECURVE_SINE,   // quick at first
+	ePARTICLECURVE_COSINE  // slow at first
+};
+
+// What a quad is turned to (ParticleParams::facing)
+enum ePARTICLEFACING {
+	ePARTICLEFACING_CAMERA    = 1,
+	ePARTICLEFACING_DIRECTION      // the way the particle goes
+};
+
 // 0x66C bytes, copied from the file as they are but for the key, the model, the animation and the
 // link, which the loaders fill (EffectModels.cpp). A system holds the block three times (SetParams
 // gets it by value): the settings in force (0x17C) and, for a system that changes over time, those
@@ -25,7 +46,7 @@ struct ParticleParams {
 	float     sizeRange[3];             // 0x160
 	int       colours[12];              // 0x16C, blended
 	int       sizeTimes[4][3];          // 0x19C, the keyframe times of the size, per axis
-	int       sizeModes[2][3];          // 0x1CC, how the size moves between them (0 linear, 1 sine, 2 cosine)
+	int       sizeModes[2][3];          // 0x1CC, how the size moves between them (ePARTICLECURVE)
 	int       colourTimes[4];           // 0x1E4, the keyframe times of the colour
 	int       colourModes[2];           // 0x1F4, how the colour moves between them
 	float     spawnRadius;              // 0x1FC, blended
@@ -52,7 +73,7 @@ struct ParticleParams {
 	int       trailMode;                // 0x258, 0: the trail is a line from the last position, else the recorded trail
 	int       trailLength;              // 0x25C, blended
 	float     trailScale;               // 0x260, blended
-	int       kind;                     // 0x264, what is drawn: 0 point sprites, 1 triangles, 2 quads, 3 meshes
+	int       kind;                     // 0x264, ePARTICLEDRAW
 	float     floorFriction;            // 0x268, blended
 	int       randomAngle;              // 0x26C
 	float     rotationSpeed[4];         // 0x270
