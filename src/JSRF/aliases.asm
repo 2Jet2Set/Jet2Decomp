@@ -14,7 +14,7 @@ EXTERNDEF ?DrawListDefault@CActBase@@UAEXI@Z:NEAR
 EXTERNDEF ?Exec0Default@CActBase@@UAEXXZ:NEAR
 EXTERNDEF ?PlayMenuSound@CCharacterGrid@@QAEXI@Z:NEAR
 EXTERNDEF ?SetState@CRoboyMenuFull@@QAEXK@Z:NEAR
-EXTERNDEF ?Get@Language@@QAE?AW4eLANGUAGE@@XZ:NEAR
+EXTERNDEF ?GetHead@GraffitiSoulList@@QAEPAUGraffitiSoulNode@@XZ:NEAR
 EXTERNDEF ?setColour@CLightingAction@@QAEXK@Z:NEAR
 EXTERNDEF ?IsActive@CCarriedBall@@QAEKXZ:NEAR
 EXTERNDEF ?GetState@CCarriedBall@@QAEKXZ:NEAR
@@ -45,7 +45,7 @@ ALIAS <?SetMemberLine@CSysTeleporterManager@@QAEXPAUTeleporterMember@@PAU_D3DVEC
 ALIAS <?SetMemberLine@CSysDeathWarpManager@@QAEXPAUDeathWarpMember@@PAU_D3DVECTOR@@1@Z> = <?SetMemberLine@CSysPortalManager@@QAEXPAUPortalMember@@PAU_D3DVECTOR@@1@Z>
 ALIAS <?SetMemberPosition@CSysExitNameRegionManager@@QAEXPAUExitNameMember@@PAU_D3DVECTOR@@@Z> = <?SetMemberPosition@CSysBoxRegionManager@@QAEXPAXPAU_D3DVECTOR@@@Z>
 ALIAS <?SetMemberSegment@CSysRacePathManager@@QAEXPAUCSysRacePathManagerMember@@PAU_D3DVECTOR@@1@Z> = <?SetMemberSegment@CSysPlaneRegionManager@@QAEXPAXPAU_D3DVECTOR@@1@Z>
-ALIAS <?GetHead@GraffitiSoulList@@QAEPAUGraffitiSoulNode@@XZ> = <?Get@Language@@QAE?AW4eLANGUAGE@@XZ>
+ALIAS <?Get@Language@@QAE?AW4eLANGUAGE@@XZ> = <?GetHead@GraffitiSoulList@@QAEPAUGraffitiSoulNode@@XZ>
 ALIAS <?SetState@CGridCursor@@QAEXI@Z> = <?setColour@CLightingAction@@QAEXK@Z>
 ALIAS <?SetDrawInEvents@CStageObjectManager@@QAEXH@Z> = <?SetRegionsFollowEye@CEventCamera@@QAEXH@Z>
 ; Layout: stand-in (assign named on the constructor from a C string, for a string type of our own)
