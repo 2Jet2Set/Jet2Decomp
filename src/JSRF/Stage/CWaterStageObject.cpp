@@ -221,7 +221,7 @@ void CWaterStageObject::Exec0Default() {
 		if (state != NULL) {
 			CActBase * camera = g_lpActMan->GetAction(state->cameraActID);
 			if (camera != NULL) {
-				D3DVECTOR * at = (D3DVECTOR *)((CDrawBase *)camera)->cameraPosition;
+				D3DVECTOR * at = &((CDrawBase *)camera)->cameraPosition;
 				this->cameraAt.x = at->x;
 				this->cameraAt.y = at->y;
 				this->cameraAt.z = at->z;
@@ -367,9 +367,9 @@ CReflectionCamera::~CReflectionCamera() {
 // Status: matching
 void CReflectionCamera::Exec1Default() {
 	CWaterStageObject * owner = (CWaterStageObject *)this->getParentAction();
-	this->cameraPosition[0] = owner->reflectionPosition.x;
-	this->cameraPosition[1] = owner->reflectionPosition.y;
-	this->cameraPosition[2] = owner->reflectionPosition.z;
+	this->cameraPosition.x = owner->reflectionPosition.x;
+	this->cameraPosition.y = owner->reflectionPosition.y;
+	this->cameraPosition.z = owner->reflectionPosition.z;
 	this->cameraFov = 0x71C;
 }
 
@@ -387,10 +387,10 @@ void CReflectionCamera::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 200.0f, 5000.0f);
 		IdentityMatrix();
 		RotateX(0x4000);
-		Translate(-this->cameraPosition[0], -this->cameraPosition[1], -this->cameraPosition[2]);
+		Translate(-this->cameraPosition.x, -this->cameraPosition.y, -this->cameraPosition.z);
 		TranslateY(200.0f);
-		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)this->cameraPosition);
-		g_lightStack.LoadLightSettings((D3DVECTOR *)this->cameraPosition);
+		g_stageRegions.UpdateVisibleRegions(&this->cameraPosition);
+		g_lightStack.LoadLightSettings(&this->cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
 		g_lpActMan->DrawChildren();
 	}

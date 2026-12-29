@@ -18,8 +18,8 @@ struct GraphLink {
 
 // A box of the graph
 struct GraphNode {
-	float           min[3];     // 0x00
-	float           max[3];     // 0x0C
+	D3DVECTOR       min;        // 0x00
+	D3DVECTOR       max;        // 0x0C
 	D3DVECTOR       center;     // 0x18
 	UINT            linkCount;  // 0x24
 	GraphLink * links;      // 0x28

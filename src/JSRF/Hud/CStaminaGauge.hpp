@@ -19,7 +19,7 @@ struct HudCell {
 extern HudCell g_hudCells[6];
 
 // By player + 4 * the number of cameras
-extern float g_gaugeLayoutOffsets[20][3];
+extern D3DVECTOR g_gaugeLayoutOffsets[20];
 // By character
 extern float g_gaugeWidthScales[24];
 

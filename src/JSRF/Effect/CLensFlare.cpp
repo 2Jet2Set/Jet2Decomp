@@ -170,7 +170,7 @@ inline void CLensFlare::Exec1UncoveredPause() {
 void CLensFlare::UpdateSunPosition() {
 	CActBase * parent = this->getParentAction();
 	if (parent != NULL) {
-		D3DVECTOR * camera = (D3DVECTOR *)((CDrawBase *)parent)->cameraPosition;
+		D3DVECTOR * camera = &((CDrawBase *)parent)->cameraPosition;
 		this->cameraPosition.x = camera->x;
 		this->cameraPosition.y = camera->y;
 		this->cameraPosition.z = camera->z;

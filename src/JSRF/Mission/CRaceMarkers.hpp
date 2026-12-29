@@ -50,7 +50,7 @@ struct CRaceMarkers : CActBase {
 	RaceMarker   markers[4];     // 0x44
 	CModel * frameA;           // 0xE4, drawn first
 	CModel * frameB;           // 0xE8, drawn last
-	float            position[3];    // 0xEC, (-32, 24, 1220)
+	D3DVECTOR        position;       // 0xEC, (-32, 24, 1220)
 	int              phase;          // 0xF8, 0 counts the players, 1 makes the markers, 2 follows the progress
 	int              layout;         // 0xFC, 0 or 1: the kind of animations
 	eACTID           ownerId;        // 0x100

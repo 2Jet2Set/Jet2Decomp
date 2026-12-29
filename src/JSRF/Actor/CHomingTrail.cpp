@@ -26,12 +26,12 @@ CHomingTrail::CHomingTrail(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3
 	UINT angle = 0;
 	CHomingTrailStrip * * slot = this->strips;
 	for (; angle < 0x10000; angle += 0x2000) {
-		float direction[3] = { 0.0f, 0.707f, -0.707f };
+		D3DVECTOR direction = { 0.0f, 0.707f, -0.707f };
 		PushMatrix();
 		RotateZ(angle + 0x1000);
-		TransformNormal(direction, direction);
+		TransformNormal(&direction.x, &direction.x);
 		PopMatrix();
-		*slot = new CHomingTrailStrip(this, (D3DVECTOR *)direction, angle);
+		*slot = new CHomingTrailStrip(this, &direction, angle);
 		slot++;
 	}
 }
@@ -295,8 +295,8 @@ void CHomingTrailStrip::ExtendTrail() {
 		float dot = vDot(&toEnd, &this->direction);
 		if (FAbs(dot) < 0.999f) {
 			MGLROTATE rotation;
-			vVecProd((D3DVECTOR *)rotation.axis, &this->direction, &toEnd);
-			vNormalized((D3DVECTOR *)rotation.axis, (D3DVECTOR *)rotation.axis);
+			vVecProd(&rotation.axis, &this->direction, &toEnd);
+			vNormalized(&rotation.axis, &rotation.axis);
 			int angle = ACos(dot) & 0xFFFF;
 			rotation.angle = g_missionGeometry->MoveAngleTowards(0, angle, this->turnRate);
 			PushMatrix();

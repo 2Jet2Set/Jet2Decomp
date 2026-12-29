@@ -27,7 +27,7 @@ struct CLapMarkers : CActBase {
 	D3DCOLOR         colours[4];     // 0x94
 	CModel * frame;            // 0xA4
 	DWORD            unused_0xA8;
-	float            position[3];    // 0xAC, (-32, 24, 1220)
+	D3DVECTOR        position;       // 0xAC, (-32, 24, 1220)
 	UINT             laps;           // 0xB8, 3 when the mission has none
 	int              kinds[4];       // 0xBC, eBADGE
 	int              slots[4];       // 0xCC, 1 and 2 tint the plate

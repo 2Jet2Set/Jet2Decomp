@@ -13,8 +13,8 @@ plays its animation when the number changes.
 // Where the counter and its can sit, by player + 4 * the number of cameras
 extern float g_canCounterX;
 extern float g_canCounterY;
-extern float g_canCounterPlaces[][3];
-extern float g_canSpriteOffsets[][3];
+extern D3DVECTOR g_canCounterPlaces[];
+extern D3DVECTOR g_canSpriteOffsets[];
 
 struct CCanCounter : CActBase {
 	enum {
@@ -43,7 +43,7 @@ struct CCanCounter : CActBase {
 	DWORD              unused_0xE8;
 	int                state;       // 0xEC
 	UINT               counter;     // 0xF0
-	float              position[3]; // 0xF4
+	D3DVECTOR          position;    // 0xF4
 	eACTID             ownerId;     // 0x100
 
 	CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);

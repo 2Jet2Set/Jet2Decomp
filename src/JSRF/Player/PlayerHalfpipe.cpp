@@ -103,16 +103,16 @@ void CPlayer::SteerHalfpipe() {
 		if (this->tagOutline != NULL) {
 			yaw = FollowTagOutline(this->angles[1]);
 		}
-		float down[3];
-		down[0] = Sin(yaw) * 10.0f;
-		down[1] = 0.0f;
-		down[2] = Cos(yaw) * 10.0f;
+		D3DVECTOR down;
+		down.x = Sin(yaw) * 10.0f;
+		down.y = 0.0f;
+		down.z = Cos(yaw) * 10.0f;
 		D3DVECTOR heading;
 		PushIdentityMatrix();
 		RotateX(this->angles[0]);
 		RotateZ(this->angles[2]);
 		TransposeMatrix();
-		TransformNormal((float *)&heading, down);
+		TransformNormal((float *)&heading, &down.x);
 		PopMatrix();
 		if (vNorm(&heading) > 0.1f) {
 			int target = ATan(heading.x, heading.z);

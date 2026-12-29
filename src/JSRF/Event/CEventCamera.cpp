@@ -108,12 +108,12 @@ DWORD CEventCamera::PackColour(float * colour) {
 // Status: matching
 void CEventCamera::Exec0Event() {
 	this->SaveLastCamera();
-	this->cameraPosition[0] = this->from.x;
-	this->cameraPosition[1] = this->from.y;
-	this->cameraPosition[2] = this->from.z;
-	this->cameraTarget[0] = this->to.x;
-	this->cameraTarget[1] = this->to.y;
-	this->cameraTarget[2] = this->to.z;
+	this->cameraPosition.x = this->from.x;
+	this->cameraPosition.y = this->from.y;
+	this->cameraPosition.z = this->from.z;
+	this->cameraTarget.x = this->to.x;
+	this->cameraTarget.y = this->to.y;
+	this->cameraTarget.z = this->to.z;
 	this->cameraFov = this->fov;
 	this->cameraRoll = this->roll;
 	if (this->done == 0) {
@@ -194,7 +194,7 @@ void CEventCamera::DrawListEvent(unsigned phase) {
 		} else {
 			g_stageRegions.UpdateVisibleRegions(&farAway);
 		}
-		g_lightStack.LoadLightSettings((D3DVECTOR *)&this->cameraPosition);
+		g_lightStack.LoadLightSettings(&this->cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
 		g_textureSlots.SetCharacterLightIndex(g_lightStack.currentPart->characterLightIndex);
 		g_textureSlots.SetStageLightIndex(g_lightStack.currentPart->stageLightIndex);

@@ -14,7 +14,7 @@ extern float g_lapDigitX;
 extern float g_lapDigitY;
 extern float g_lapsDigitX;
 extern float g_lapsDigitY;
-extern float g_lapLayoutOffsets[][3];
+extern D3DVECTOR g_lapLayoutOffsets[];
 
 struct CLapCounter : CActBase {
 	enum {

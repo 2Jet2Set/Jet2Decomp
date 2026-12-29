@@ -112,18 +112,18 @@ void CMissionGeometry::ReflectContact(D3DVECTOR * out, ColliderResult * contact,
 void CMissionGeometry::TurnToSide(float * direction, int * angles, int halfTurn) {
 	BOOL straight = FALSE;
 	int offset = halfTurn != 0 ? 0x4000 : -0x4000;
-	float forward[3];
+	D3DVECTOR forward;
 	PushIdentityMatrix();
 	RotateY(angles[1]);
 	RotateX(-angles[0]);
 	RotateZ(angles[2]);
-	TransformNormal(forward, g_unitZ);
+	TransformNormal(&forward.x, g_unitZ);
 	PopMatrix();
 	int heading;
-	if (forward[2] == 0.0f && forward[0] == 0.0f) {
+	if (forward.z == 0.0f && forward.x == 0.0f) {
 		straight = TRUE;
 	} else {
-		heading = ATan(forward[0], forward[2]);
+		heading = ATan(forward.x, forward.z);
 	}
 	int target;
 	if (direction[2] == 0.0f && direction[0] == 0.0f) {
@@ -215,14 +215,14 @@ void CMissionGeometry::DrawTagMarker(UINT tag) {
 	if (g_missionPlayer != NULL && tag != -1) {
 		CSysTagManagerChild * child = g_lpTagManager.FindTag(tag);
 		if (child != NULL && child->stamina > 0.0f) {
-			float position[3];
+			D3DVECTOR position;
 			float matrix[16];
 			PushMatrix();
 			TranslateCoord(&child->data->position.x);
-			TransformVertex(position, NULL);
+			TransformVertex(&position.x, NULL);
 			IdentityMatrix();
 			StoreMatrix(matrix);
-			TranslateCoord(position);
+			TranslateCoord(&position.x);
 			((CModel *)g_missionPlayer->tagModel)->Draw(g_missionPlayer->tagMotion, g_missionPlayer->tagFrame);
 			PopMatrix();
 		}
@@ -447,10 +447,10 @@ void CMissionGeometry::RefreshTagPosition(UINT tag) {
 	CSysTagManagerChild * child = g_lpTagManager.FindTag(tag);
 	if (child != NULL) {
 		g_lpTagManager.RefreshTag(tag);
-		float position[3];
-		TransformVertex(position, &child->data->position.x);
-		position[1] -= 5.0f;
-		g_lpTagManager.SetTagPosition(tag, (D3DVECTOR *)position);
+		D3DVECTOR position;
+		TransformVertex(&position.x, &child->data->position.x);
+		position.y -= 5.0f;
+		g_lpTagManager.SetTagPosition(tag, &position);
 	}
 }
 
@@ -470,9 +470,9 @@ void CMissionGeometry::TurnTowards(int * angles, D3DVECTOR * direction, int step
 	PushIdentityMatrix();
 	int yaw = ATan(direction->x, direction->z);
 	RotateY(-yaw);
-	float local[3];
-	TransformNormal(local, &direction->x);
-	int pitch = ATan(local[1], FAbs(local[2]));
+	D3DVECTOR local;
+	TransformNormal(&local.x, &direction->x);
+	int pitch = ATan(local.y, FAbs(local.z));
 	pitch = turnBy(angles[0], pitch, step);
 	int current = angles[1];
 	angles[0] = pitch;

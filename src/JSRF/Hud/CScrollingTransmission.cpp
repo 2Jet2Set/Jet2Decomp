@@ -104,10 +104,10 @@ void CScrollingTransmission::DrawListDefault(unsigned phase) {
 			TranslateY(this->offsetY);
 			this->sprite->Draw(NULL, 0.0f);
 			g_pMGameGLInterface->setViewport(&this->view);
-			float at[3];
-			at[0] = this->x - this->t * this->width;
-			at[1] = this->y;
-			drawTextNow(at[0], at[1], 1.1f, 0xFFFFFFFF, 1.0f, 1.0f, this->text);
+			D3DVECTOR at;
+			at.x = this->x - this->t * this->width;
+			at.y = this->y;
+			drawTextNow(at.x, at.y, 1.1f, 0xFFFFFFFF, 1.0f, 1.0f, this->text);
 			D3DRECT screen;
 			screen.x1 = 0;
 			screen.y1 = 0;

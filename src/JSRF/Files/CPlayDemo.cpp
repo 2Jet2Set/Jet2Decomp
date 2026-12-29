@@ -219,7 +219,7 @@ CDemoCamera::~CDemoCamera() {
 #define PLAYER_POS(act) (&((CPlayer *)(act))->position.x)
 void CDemoCamera::Exec0Default() {
 	DemoCameraPose camera;
-	float sum[3];
+	D3DVECTOR sum;
 	UINT counted;
 	UINT mask;
 	BOOL average;
@@ -294,9 +294,9 @@ void CDemoCamera::Exec0Default() {
 	if (ENTRY.flags & (eDEMOCAMFLAG_LOOKSATP1 | eDEMOCAMFLAG_LOOKSATP2 | eDEMOCAMFLAG_LOOKSATP3 | eDEMOCAMFLAG_LOOKSATP4)) {
 		average = TRUE;
 		mask = 0;
-		sum[0] = 0;
-		sum[1] = 0;
-		sum[2] = 0;
+		sum.x = 0;
+		sum.y = 0;
+		sum.z = 0;
 		counted = 0;
 		CActBase * manager = g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 		if (manager) {
@@ -305,9 +305,9 @@ void CDemoCamera::Exec0Default() {
 				if (player) {
 					CActBase * target = g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
 					if (target) {
-						sum[0] = PLAYER_POS(target)[0];
-						sum[1] = PLAYER_POS(target)[1];
-						sum[2] = PLAYER_POS(target)[2];
+						sum.x = PLAYER_POS(target)[0];
+						sum.y = PLAYER_POS(target)[1];
+						sum.z = PLAYER_POS(target)[2];
 						counted = 1;
 						mask = eDEMOCAMFLAG_LOOKSATP1;
 					}
@@ -320,9 +320,9 @@ void CDemoCamera::Exec0Default() {
 					if (target) {
 						counted++;
 						mask |= eDEMOCAMFLAG_LOOKSATP2;
-						sum[0] += PLAYER_POS(target)[0];
-						sum[1] += PLAYER_POS(target)[1];
-						sum[2] += PLAYER_POS(target)[2];
+						sum.x += PLAYER_POS(target)[0];
+						sum.y += PLAYER_POS(target)[1];
+						sum.z += PLAYER_POS(target)[2];
 					}
 				}
 			}
@@ -333,9 +333,9 @@ void CDemoCamera::Exec0Default() {
 					if (target) {
 						counted++;
 						mask |= eDEMOCAMFLAG_LOOKSATP3;
-						sum[0] += PLAYER_POS(target)[0];
-						sum[1] += PLAYER_POS(target)[1];
-						sum[2] += PLAYER_POS(target)[2];
+						sum.x += PLAYER_POS(target)[0];
+						sum.y += PLAYER_POS(target)[1];
+						sum.z += PLAYER_POS(target)[2];
 					}
 				}
 			}
@@ -346,18 +346,18 @@ void CDemoCamera::Exec0Default() {
 					if (target) {
 						counted++;
 						mask |= eDEMOCAMFLAG_LOOKSATP4;
-						sum[0] += PLAYER_POS(target)[0];
-						sum[1] += PLAYER_POS(target)[1];
-						sum[2] += PLAYER_POS(target)[2];
+						sum.x += PLAYER_POS(target)[0];
+						sum.y += PLAYER_POS(target)[1];
+						sum.z += PLAYER_POS(target)[2];
 					}
 				}
 			}
 			if (mask == (ENTRY.flags & (eDEMOCAMFLAG_LOOKSATP1 | eDEMOCAMFLAG_LOOKSATP2 | eDEMOCAMFLAG_LOOKSATP3 | eDEMOCAMFLAG_LOOKSATP4))) averaged = TRUE;
 			if (counted > 0) {
 				float scale = 1.0f / (float)counted;
-				camera.target.x = sum[0] * scale;
-				camera.target.y = sum[1] * scale;
-				camera.target.z = sum[2] * scale;
+				camera.target.x = sum.x * scale;
+				camera.target.y = sum.y * scale;
+				camera.target.z = sum.z * scale;
 				camera.target.y += 12.0f;
 			}
 		}
@@ -380,12 +380,12 @@ void CDemoCamera::Exec0Default() {
 		}
 	}
 
-	this->cameraPosition[0] = this->pose.eye.x;
-	this->cameraPosition[1] = this->pose.eye.y;
-	this->cameraPosition[2] = this->pose.eye.z;
-	this->cameraTarget[0] = this->pose.target.x;
-	this->cameraTarget[1] = this->pose.target.y;
-	this->cameraTarget[2] = this->pose.target.z;
+	this->cameraPosition.x = this->pose.eye.x;
+	this->cameraPosition.y = this->pose.eye.y;
+	this->cameraPosition.z = this->pose.eye.z;
+	this->cameraTarget.x = this->pose.target.x;
+	this->cameraTarget.y = this->pose.target.y;
+	this->cameraTarget.z = this->pose.target.z;
 	this->cameraFov = this->pose.fov;
 	this->cameraRoll = this->pose.roll;
 }
@@ -407,8 +407,8 @@ void CDemoCamera::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->setViewport(&viewport);
 		g_pMGameGLInterface->SetProjection(this->pose.fov, 1.0f, 5000.0f);
 		LookAt(&this->pose.eye.x, &this->pose.target.x, this->pose.roll);
-		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)this->cameraPosition);
-		g_lightStack.LoadLightSettings((D3DVECTOR *)this->cameraPosition);
+		g_stageRegions.UpdateVisibleRegions(&this->cameraPosition);
+		g_lightStack.LoadLightSettings(&this->cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
 		g_lpActMan->DrawChildren();
 	}

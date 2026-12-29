@@ -10,7 +10,7 @@ CCharacterPortraits, the page of the pause screen with the portraits of the char
 #include "PauseScreenTables.hpp"
 
 
-extern float g_portraitPositions[24][3];
+extern D3DVECTOR g_portraitPositions[24];
 
 inline void CCharacterPortraits::Exec0Default() {
 	CPauseScreen * menu = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
@@ -143,13 +143,13 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 		}
 		for (int i = 0; i < 24; i++) {
 			CModel ** portrait = &this->portraits[i];
-			float * place = g_portraitPositions[i];
+			D3DVECTOR * place = &g_portraitPositions[i];
 			if (*portrait == NULL) {
 				continue;
 			}
 			PushMatrix();
 			TranslateNegativeCoord(&(*portrait)->meshes->placement.position.x);
-			TranslateCoord(place);
+			TranslateCoord(&place->x);
 			if (menu->GetPageSelection(ePAUSEPAGE_CHARACTERS) != i) {
 				if (menu->GetItemValue(ePAUSEPAGE_CHARACTERS, i) == 0) {
 					(*portrait)->Draw(NULL, 0.0f);
@@ -168,7 +168,7 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 			PopMatrix();
 			float width = TextStringWidth(0.6f, charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(ePAUSEPAGE_CHARACTERS, i)]]);
 			float half = width * 0.5f;
-			drawText(place[0] * 10.0f - half, (float)(place[1] * -10.0f) + 18.0f, 1.1f, 0xFFFFFFFF, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(ePAUSEPAGE_CHARACTERS, i)]]);
+			drawText(place->x * 10.0f - half, (float)(place->y * -10.0f) + 18.0f, 1.1f, 0xFFFFFFFF, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(ePAUSEPAGE_CHARACTERS, i)]]);
 		}
 		g_lightStack.PopPart();
 		PopMatrix();
@@ -188,7 +188,7 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 
 
 // Address: 0x00221A48
-float g_portraitPositions[24][3] = {
+D3DVECTOR g_portraitPositions[24] = {
 	{13.0f, -11.0f, -2.634386f}, {24.0f, -11.0f, -2.634386f}, {35.0f, -11.0f, -2.634386f}, {46.0f, -11.0f, -2.634386f},
 	{13.0f, -16.0f, -2.634386f}, {24.0f, -16.0f, -2.634386f}, {35.0f, -16.0f, -2.634386f}, {46.0f, -16.0f, -2.634386f},
 	{13.0f, -21.0f, -2.634386f}, {24.0f, -21.0f, -2.634386f}, {35.0f, -21.0f, -2.634386f}, {46.0f, -21.0f, -2.634386f},

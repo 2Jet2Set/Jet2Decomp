@@ -43,8 +43,8 @@ struct MGLTRANSFORMVERTICES {
 };
 
 struct MGLROTATE {
-	float axis[3];
-	int   angle;
+	D3DVECTOR axis;
+	int       angle;
 };
 
 struct MGLQUATERNION {

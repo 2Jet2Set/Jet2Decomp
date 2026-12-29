@@ -80,12 +80,12 @@ inline void CCopSpawnView::PlaceCamera() {
 
 	int roll = (int)(AngleDiff(this->rollStart, this->rollEnd) * s) + this->rollStart;
 
-	this->cameraPosition[0] = pos.x;
-	this->cameraPosition[1] = pos.y;
-	this->cameraPosition[2] = pos.z;
-	this->cameraTarget[0] = this->position.x;
-	this->cameraTarget[1] = this->position.y;
-	this->cameraTarget[2] = this->position.z;
+	this->cameraPosition.x = pos.x;
+	this->cameraPosition.y = pos.y;
+	this->cameraPosition.z = pos.z;
+	this->cameraTarget.x = this->position.x;
+	this->cameraTarget.y = this->position.y;
+	this->cameraTarget.z = this->position.z;
 	this->cameraFov    = this->fieldOfView;
 	this->cameraRoll    = roll;
 }
@@ -108,9 +108,9 @@ void CCopSpawnView::DrawListFreezeCam(unsigned phase) {
 		}
 		g_pMGameGLInterface->setViewport(&this->m_Viewport);
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 1.0f, 5000.0f);
-		LookAt(this->cameraPosition, this->cameraTarget, this->cameraRoll);
-		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)this->cameraPosition);
-		g_lightStack.LoadLightSettings((D3DVECTOR *)this->cameraPosition);
+		LookAt(&this->cameraPosition.x, &this->cameraTarget.x, this->cameraRoll);
+		g_stageRegions.UpdateVisibleRegions(&this->cameraPosition);
+		g_lightStack.LoadLightSettings(&this->cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
 		g_lpActMan->DrawChildren();
 		break;

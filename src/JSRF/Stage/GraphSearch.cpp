@@ -23,18 +23,18 @@ UINT GraphSearch::FindContainingBox(float * point) {
 	UINT count = this->graph->nodeCount;
 	if (count > 0) {
 		GraphNode * node = this->graph->nodes;
-		float local[3];
+		D3DVECTOR local;
 		if (this->graph->matrix != NULL) {
 			PushMatrix();
 			LoadMatrix(this->graph->matrix);
-			TransformVertex(local, point);
-			point = local;
+			TransformVertex(&local.x, point);
+			point = &local.x;
 			PopMatrix();
 		}
 		for (UINT i = 0; i < count; i++, node++) {
-			if (node->min[0] <= point[0] && point[0] < node->max[0]
-				&& node->min[1] <= point[1] && point[1] < node->max[1]
-				&& node->min[2] <= point[2] && point[2] < node->max[2]) {
+			if (node->min.x <= point[0] && point[0] < node->max.x
+				&& node->min.y <= point[1] && point[1] < node->max.y
+				&& node->min.z <= point[2] && point[2] < node->max.z) {
 				return i;
 			}
 		}

@@ -25,8 +25,8 @@ CVersusCamera::~CVersusCamera() {
 void CVersusCamera::DrawListDefault(unsigned drawPass) {
 	g_pMGameGLInterface->setViewport(&g_menuViewport);
 	g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
-	LookAt(this->from, this->to, 0);
-	g_lightStack.LoadLightSettings((D3DVECTOR *)this->to);
+	LookAt(&this->from.x, &this->to.x, 0);
+	g_lightStack.LoadLightSettings(&this->to);
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
 	part.shadowColour2 = 0xFFFFFF;
@@ -46,15 +46,15 @@ void CVersusCamera::DrawListDefault(unsigned drawPass) {
 // Status: matching
 // Puts the camera at the origin looking at (0, 0, 3000) and sets the viewport and the projection.
 void CVersusCamera::ResetView() {
-	this->from[0] = 0.0f;
-	this->from[1] = 0.0f;
-	this->from[2] = 0.0f;
-	this->to[0] = 0.0f;
-	this->to[1] = 0.0f;
-	this->to[2] = 3000.0f;
+	this->from.x = 0.0f;
+	this->from.y = 0.0f;
+	this->from.z = 0.0f;
+	this->to.x = 0.0f;
+	this->to.y = 0.0f;
+	this->to.z = 3000.0f;
 	g_pMGameGLInterface->setViewport(&g_menuViewport);
 	g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
-	LookAt(this->from, this->to, 0);
+	LookAt(&this->from.x, &this->to.x, 0);
 }
 
 // Address: 0x00137550

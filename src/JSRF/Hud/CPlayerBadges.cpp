@@ -24,9 +24,9 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->quad = NULL;
 	this->unused_0x468 = 0;
 	this->unused_0x464 = 0;
-	this->position[0] = -32.0f;
-	this->position[1] = 24.0f;
-	this->position[2] = 1220.0f;
+	this->position.x = -32.0f;
+	this->position.y = 24.0f;
+	this->position.z = 1220.0f;
 	memset(this->badges, 0, sizeof(this->badges));
 	this->versusMode = g_lpActMan->GetGlobal(eGLOBAL_VERSUSGAME);
 	this->versusPlayerCount = g_lpActMan->GetGlobal(eGLOBAL_VERSUSPLAYERS);
@@ -191,12 +191,12 @@ void CPlayerBadges::Exec0Default() {
 				} else if (badge->kind == PlayerBadge::TEAM_SECOND) {
 					badge->colour = 0xFF009696;
 				}
-				badge->position[0] = g_badgePlateOffsets[i + this->layout * 4][0];
-				badge->position[1] = g_badgePlateOffsets[i + this->layout * 4][1];
-				badge->position[2] = g_badgePlateOffsets[i + this->layout * 4][2];
-				badge->position[3] = g_badgeIconOffsets[i + this->layout * 4][0];
-				badge->position[4] = g_badgeIconOffsets[i + this->layout * 4][1];
-				badge->position[5] = g_badgeIconOffsets[i + this->layout * 4][2];
+				badge->platePosition.x = g_badgePlateOffsets[i + this->layout * 4].x;
+				badge->platePosition.y = g_badgePlateOffsets[i + this->layout * 4].y;
+				badge->platePosition.z = g_badgePlateOffsets[i + this->layout * 4].z;
+				badge->iconPosition.x = g_badgeIconOffsets[i + this->layout * 4].x;
+				badge->iconPosition.y = g_badgeIconOffsets[i + this->layout * 4].y;
+				badge->iconPosition.z = g_badgeIconOffsets[i + this->layout * 4].z;
 				badge->icon = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[badge->portrait], 0, 0);
 				if (badge->sprite != NULL) {
 					SET_MODEL_FLAG(badge->sprite, eMODELFLAG_LIT, TRUE);
@@ -307,7 +307,7 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 		}
 		g_pMGameGLInterface->SetDepthBias(-22.0f);
 		PushIdentityMatrix();
-		TranslateCoord(this->position);
+		TranslateCoord(&this->position.x);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -325,13 +325,13 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 				PushMatrix();
 				g_pMGameGLInterface->GetMaterialPart(badge->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, &material);
 				g_pMGameGLInterface->SetMaterialPart(badge->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, badge->colour);
-				Translate(badge->position[0], badge->position[1], badge->position[2] + 0.5f);
+				Translate(badge->platePosition.x, badge->platePosition.y, badge->platePosition.z + 0.5f);
 				badge->sprite->Draw(NULL, 0.0f);
 				g_pMGameGLInterface->SetMaterialPart(badge->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, material);
 				PopMatrix();
 				PushMatrix();
 				TranslateNegativeCoord(&badge->icon->meshes->placement.position.x);
-				Translate(badge->position[3], badge->position[4], badge->position[5]);
+				Translate(badge->iconPosition.x, badge->iconPosition.y, badge->iconPosition.z);
 				TranslateCoord(&badge->icon->meshes->placement.position.x);
 				Scale(0.3f, 0.3f, 0.3f);
 				TranslateNegativeCoord(&badge->icon->meshes->placement.position.x);
@@ -347,8 +347,8 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 						g_pMGameGLInterface->setTextureByIndex(0, this->texIndex);
 					}
 					if (this->quad->BeginBatch() >= 0) {
-						float x = TO_PIXELS(badge->position[0]);
-						float y = -TO_PIXELS(badge->position[1]);
+						float x = TO_PIXELS(badge->platePosition.x);
+						float y = -TO_PIXELS(badge->platePosition.y);
 						badge->digits[0][0].x = x + 16.0f;
 						badge->digits[0][0].y = y - 4.0f;
 						badge->digits[0][1].x = badge->digits[0][0].x + 16.0f;
@@ -366,8 +366,8 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 						badge->digits[0][3].u = g_hudDigitGlyphs[badge->number / 10].u1;
 						badge->digits[0][3].v = g_hudDigitGlyphs[badge->number / 10].v1;
 						this->quad->WriteQuad(badge->digits[0], FALSE);
-						x = TO_PIXELS(badge->position[0]);
-						y = -TO_PIXELS(badge->position[1]);
+						x = TO_PIXELS(badge->platePosition.x);
+						y = -TO_PIXELS(badge->platePosition.y);
 						badge->digits[1][0].x = x + 32.0f;
 						badge->digits[1][0].y = y - 4.0f;
 						badge->digits[1][1].x = badge->digits[1][0].x + 16.0f;
@@ -414,7 +414,7 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 // CPlayerBadges::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x001D2160
-const float g_badgePlateOffsets[16][3] = { { 25.74f, -41.72f, 0.17f }, { 38.74f, -41.72f, 0.17f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 18.46f, -23.72f, 0.17f }, { 31.46f, -23.72f, 0.17f }, { 44.46f, -23.72f, 0.17f }, { 0.0f, 0.0f, 0.0f }, { 12.74f, -23.72f, 0.17f }, { 25.74f, -23.72f, 0.17f }, { 38.74f, -23.72f, 0.17f }, { 51.74f, -23.72f, 0.17f }, { 12.74f, -41.72f, 0.17f }, { 25.74f, -41.72f, 0.17f }, { 38.74f, -41.72f, 0.17f }, { 51.74f, -41.72f, 0.17f } };
+const D3DVECTOR g_badgePlateOffsets[16] = { { 25.74f, -41.72f, 0.17f }, { 38.74f, -41.72f, 0.17f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 18.46f, -23.72f, 0.17f }, { 31.46f, -23.72f, 0.17f }, { 44.46f, -23.72f, 0.17f }, { 0.0f, 0.0f, 0.0f }, { 12.74f, -23.72f, 0.17f }, { 25.74f, -23.72f, 0.17f }, { 38.74f, -23.72f, 0.17f }, { 51.74f, -23.72f, 0.17f }, { 12.74f, -41.72f, 0.17f }, { 25.74f, -41.72f, 0.17f }, { 38.74f, -41.72f, 0.17f }, { 51.74f, -41.72f, 0.17f } };
 
 // Address: 0x001D2220
-const float g_badgeIconOffsets[16][3] = { { 24.46f, -41.98f, 0.27f }, { 37.46f, -41.98f, 0.27f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 17.18f, -23.98f, 0.27f }, { 30.18f, -23.98f, 0.27f }, { 43.18f, -23.98f, 0.27f }, { 0.0f, 0.0f, 0.0f }, { 11.46f, -23.98f, 0.27f }, { 24.46f, -23.98f, 0.27f }, { 37.46f, -23.98f, 0.27f }, { 50.46f, -23.98f, 0.27f }, { 11.46f, -41.98f, 0.27f }, { 24.46f, -41.98f, 0.27f }, { 37.46f, -41.98f, 0.27f }, { 50.46f, -41.98f, 0.27f } };
+const D3DVECTOR g_badgeIconOffsets[16] = { { 24.46f, -41.98f, 0.27f }, { 37.46f, -41.98f, 0.27f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 17.18f, -23.98f, 0.27f }, { 30.18f, -23.98f, 0.27f }, { 43.18f, -23.98f, 0.27f }, { 0.0f, 0.0f, 0.0f }, { 11.46f, -23.98f, 0.27f }, { 24.46f, -23.98f, 0.27f }, { 37.46f, -23.98f, 0.27f }, { 50.46f, -23.98f, 0.27f }, { 11.46f, -41.98f, 0.27f }, { 24.46f, -41.98f, 0.27f }, { 37.46f, -41.98f, 0.27f }, { 50.46f, -41.98f, 0.27f } };

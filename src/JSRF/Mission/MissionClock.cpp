@@ -108,8 +108,8 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				int * digit;
 				MenuVertex * vertex;
 				if (this->flags & IN_WINDOW) {
-					origin[0] = g_clockOrigins[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
-					origin[1] = g_clockOrigins[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
+					origin[0] = g_clockOrigins[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x;
+					origin[1] = g_clockOrigins[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y;
 				}
 				origin[1] = origin[1] + this->yOffset;
 				BOOL blend = g_alphaBlendEnabled;
@@ -334,7 +334,7 @@ float g_clockSeparatorPositions[14][2] = {
 };
 
 // Address: 0x002215F0
-float g_clockOrigins[20][3] = {
+D3DVECTOR g_clockOrigins[20] = {
 	{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
 	{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
 	{ -180.0f, 50.0f, 0.0f }, { 120.0f, 50.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },

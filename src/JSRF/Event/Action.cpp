@@ -140,7 +140,7 @@ void CActBase::drawManyDefault(
 			PushMatrix();
 			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				TranslateCoord(lpAct->m_vPortalOffset);
+				TranslateCoord(&lpAct->m_vPortalOffset.x);
 				lpAct->DrawListDefault(drawArg2);
 				PopMatrix();
 			}
@@ -156,7 +156,7 @@ void CActBase::drawManyDefault(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						TranslateCoord(lpAct->m_vPortalOffset);
+						TranslateCoord(&lpAct->m_vPortalOffset.x);
 						lpAct->DrawListDefault(drawArg1);
 						PopMatrix();
 					}
@@ -292,7 +292,7 @@ void CActBase::drawManyEvent(
 			PushMatrix();
 			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				TranslateCoord(lpAct->m_vPortalOffset);
+				TranslateCoord(&lpAct->m_vPortalOffset.x);
 				lpAct->DrawListEvent(drawArg2);
 				PopMatrix();
 			}
@@ -308,7 +308,7 @@ void CActBase::drawManyEvent(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						TranslateCoord(lpAct->m_vPortalOffset);
+						TranslateCoord(&lpAct->m_vPortalOffset.x);
 						lpAct->DrawListEvent(drawArg1);
 						PopMatrix();
 					}
@@ -442,7 +442,7 @@ void CActBase::drawManyCoveredPause(
 			PushMatrix();
 			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				TranslateCoord(lpAct->m_vPortalOffset);
+				TranslateCoord(&lpAct->m_vPortalOffset.x);
 				lpAct->DrawListCoveredPause(drawArg2);
 				PopMatrix();
 			}
@@ -458,7 +458,7 @@ void CActBase::drawManyCoveredPause(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						TranslateCoord(lpAct->m_vPortalOffset);
+						TranslateCoord(&lpAct->m_vPortalOffset.x);
 						lpAct->DrawListCoveredPause(drawArg1);
 						PopMatrix();
 					}
@@ -592,7 +592,7 @@ void CActBase::drawManyFreezeCam(
 			PushMatrix();
 			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				TranslateCoord(lpAct->m_vPortalOffset);
+				TranslateCoord(&lpAct->m_vPortalOffset.x);
 				lpAct->DrawListFreezeCam(drawArg2);
 				PopMatrix();
 			}
@@ -608,7 +608,7 @@ void CActBase::drawManyFreezeCam(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						TranslateCoord(lpAct->m_vPortalOffset);
+						TranslateCoord(&lpAct->m_vPortalOffset.x);
 						lpAct->DrawListFreezeCam(drawArg1);
 						PopMatrix();
 					}
@@ -742,7 +742,7 @@ void CActBase::drawManyUncoveredPause(
 			PushMatrix();
 			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				TranslateCoord(lpAct->m_vPortalOffset);
+				TranslateCoord(&lpAct->m_vPortalOffset.x);
 				lpAct->DrawListUncoveredPause(drawArg2);
 				PopMatrix();
 			}
@@ -758,7 +758,7 @@ void CActBase::drawManyUncoveredPause(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						TranslateCoord(lpAct->m_vPortalOffset);
+						TranslateCoord(&lpAct->m_vPortalOffset.x);
 						lpAct->DrawListUncoveredPause(drawArg1);
 						PopMatrix();
 					}
@@ -949,13 +949,13 @@ void CActBase::Exec1UncoveredPause() {}
 // Address: 0x00011CA0
 // Status: matching
 void CDrawBase::SaveLastCamera() {
-	lastCameraPosition[0] = cameraPosition[0];
-	lastCameraPosition[1] = cameraPosition[1];
-	lastCameraPosition[2] = cameraPosition[2];
+	lastCameraPosition.x = cameraPosition.x;
+	lastCameraPosition.y = cameraPosition.y;
+	lastCameraPosition.z = cameraPosition.z;
 
-	lastCameraTarget[0] = cameraTarget[0];
-	lastCameraTarget[1] = cameraTarget[1];
-	lastCameraTarget[2] = cameraTarget[2];
+	lastCameraTarget.x = cameraTarget.x;
+	lastCameraTarget.y = cameraTarget.y;
+	lastCameraTarget.z = cameraTarget.z;
 
 	// a defect: these two are copied the wrong way round. Every camera sets both again before it draws.
 	cameraFov = lastCameraFov;

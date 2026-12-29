@@ -48,8 +48,8 @@ CStaminaGauge::CStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 			this->vertices[5][i].colour = -1;
 			this->vertices[5][i].specular = 0xFFFFFF;
 		}
-		this->vertices[0][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0] + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][0];
-		this->vertices[0][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1] + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][1];
+		this->vertices[0][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][0];
+		this->vertices[0][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][1];
 		this->vertices[0][1].x = g_hudGlyphSizes[eHUDGLYPH_GAUGE + this->slot][0] + this->vertices[0][0].x;
 		this->vertices[0][1].y = this->vertices[0][0].y;
 		this->vertices[0][2].x = this->vertices[0][0].x;
@@ -64,8 +64,8 @@ CStaminaGauge::CStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->vertices[0][2].v = g_hudGlyphs[eHUDGLYPH_GAUGE + this->slot].v1;
 		this->vertices[0][3].u = g_hudGlyphs[eHUDGLYPH_GAUGE + this->slot].u1;
 		this->vertices[0][3].v = g_hudGlyphs[eHUDGLYPH_GAUGE + this->slot].v1;
-		this->vertices[1][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0] + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][0];
-		this->vertices[1][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1] + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][1];
+		this->vertices[1][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][0];
+		this->vertices[1][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][1];
 		float width = g_hudGlyphSizes[eHUDGLYPH_GAUGE + this->slot][0];
 		this->vertices[1][1].x = width * g_gaugeWidthScales[this->character] + this->vertices[1][0].x;
 		this->vertices[1][1].y = this->vertices[1][0].y;
@@ -101,8 +101,8 @@ CStaminaGauge::CStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->vertices[3][2].v = g_hudCells[this->cell + 1].glyph.v1;
 		this->vertices[3][3].u = g_hudCells[this->cell + 1].glyph.u1;
 		this->vertices[3][3].v = g_hudCells[this->cell + 1].glyph.v1;
-		this->vertices[4][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0] + g_hudCells[this->cell].x;
-		this->vertices[4][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1] + g_hudCells[this->cell].y;
+		this->vertices[4][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x + g_hudCells[this->cell].x;
+		this->vertices[4][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y + g_hudCells[this->cell].y;
 		this->vertices[4][1].x = g_hudCells[this->cell].width + this->vertices[4][0].x;
 		this->vertices[4][1].y = this->vertices[4][0].y;
 		this->vertices[4][2].x = this->vertices[4][0].x;
@@ -117,8 +117,8 @@ CStaminaGauge::CStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->vertices[4][2].v = g_hudCells[this->cell].glyph.v1;
 		this->vertices[4][3].u = g_hudCells[this->cell].glyph.u1;
 		this->vertices[4][3].v = g_hudCells[this->cell].glyph.v1;
-		this->vertices[5][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0] + g_hudCells[this->cell + 2].x;
-		this->vertices[5][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1] + g_hudCells[this->cell + 2].y;
+		this->vertices[5][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x + g_hudCells[this->cell + 2].x;
+		this->vertices[5][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y + g_hudCells[this->cell + 2].y;
 		this->vertices[5][1].x = g_hudCells[this->cell + 2].width + this->vertices[5][0].x;
 		this->vertices[5][1].y = this->vertices[5][0].y;
 		this->vertices[5][2].x = this->vertices[5][0].x;
@@ -175,8 +175,8 @@ void CStaminaGauge::Exec0Default() {
 			this->cell = 3;
 			this->ticks = 30;
 		}
-		this->vertices[0][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0] + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][0];
-		this->vertices[0][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1] + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][1];
+		this->vertices[0][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][0];
+		this->vertices[0][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][1];
 		this->vertices[0][1].x = g_hudGlyphSizes[eHUDGLYPH_GAUGE + this->slot][0] + this->vertices[0][0].x;
 		this->vertices[0][1].y = this->vertices[0][0].y;
 		this->vertices[0][2].x = this->vertices[0][0].x;
@@ -191,8 +191,8 @@ void CStaminaGauge::Exec0Default() {
 		this->vertices[0][2].v = g_hudGlyphs[eHUDGLYPH_GAUGE + this->slot].v1;
 		this->vertices[0][3].u = g_hudGlyphs[eHUDGLYPH_GAUGE + this->slot].u1;
 		this->vertices[0][3].v = g_hudGlyphs[eHUDGLYPH_GAUGE + this->slot].v1;
-		this->vertices[1][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0] + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][0];
-		this->vertices[1][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1] + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][1];
+		this->vertices[1][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][0];
+		this->vertices[1][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y + g_hudGlyphPositions[eHUDGLYPH_GAUGE + this->slot][1];
 		float width = g_hudGlyphSizes[eHUDGLYPH_GAUGE + this->slot][0];
 		this->vertices[1][1].x = width * g_gaugeWidthScales[this->character] + this->vertices[1][0].x;
 		this->vertices[1][1].y = this->vertices[1][0].y;
@@ -228,8 +228,8 @@ void CStaminaGauge::Exec0Default() {
 		this->vertices[3][2].v = g_hudCells[this->cell + 1].glyph.v1;
 		this->vertices[3][3].u = g_hudCells[this->cell + 1].glyph.u1;
 		this->vertices[3][3].v = g_hudCells[this->cell + 1].glyph.v1;
-		this->vertices[4][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0] + g_hudCells[this->cell].x;
-		this->vertices[4][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1] + g_hudCells[this->cell].y;
+		this->vertices[4][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x + g_hudCells[this->cell].x;
+		this->vertices[4][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y + g_hudCells[this->cell].y;
 		this->vertices[4][1].x = g_hudCells[this->cell].width + this->vertices[4][0].x;
 		this->vertices[4][1].y = this->vertices[4][0].y;
 		this->vertices[4][2].x = this->vertices[4][0].x;
@@ -244,8 +244,8 @@ void CStaminaGauge::Exec0Default() {
 		this->vertices[4][2].v = g_hudCells[this->cell].glyph.v1;
 		this->vertices[4][3].u = g_hudCells[this->cell].glyph.u1;
 		this->vertices[4][3].v = g_hudCells[this->cell].glyph.v1;
-		this->vertices[5][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0] + g_hudCells[this->cell + 2].x;
-		this->vertices[5][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1] + g_hudCells[this->cell + 2].y;
+		this->vertices[5][0].x = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x + g_hudCells[this->cell + 2].x;
+		this->vertices[5][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y + g_hudCells[this->cell + 2].y;
 		this->vertices[5][1].x = g_hudCells[this->cell + 2].width + this->vertices[5][0].x;
 		this->vertices[5][1].y = this->vertices[5][0].y;
 		this->vertices[5][2].x = this->vertices[5][0].x;
@@ -297,11 +297,11 @@ void CStaminaGauge::DrawListDefault(unsigned phase) {
 					this->quad->WriteQuad(this->vertices[2], FALSE);
 					this->quad->WriteQuad(this->vertices[4], FALSE);
 					this->quad->WriteQuad(this->vertices[5], FALSE);
-					this->vertices[3][1].y = this->vertices[3][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1] + g_hudCells[this->cell + 1].y;
-					this->vertices[3][3].y = this->vertices[3][2].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1] + g_hudCells[this->cell + 1].height + g_hudCells[this->cell + 1].y;
+					this->vertices[3][1].y = this->vertices[3][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y + g_hudCells[this->cell + 1].y;
+					this->vertices[3][3].y = this->vertices[3][2].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y + g_hudCells[this->cell + 1].height + g_hudCells[this->cell + 1].y;
 					for (UINT i = 0; i < this->ticks; i++) {
 						float step = (float)i * 4.0f;
-						this->vertices[3][0].x = step + g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0] + g_hudCells[this->cell + 1].x;
+						this->vertices[3][0].x = step + g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x + g_hudCells[this->cell + 1].x;
 						this->vertices[3][1].x = this->vertices[3][0].x + 4.0f;
 						this->vertices[3][2].x = this->vertices[3][0].x;
 						this->vertices[3][3].x = this->vertices[3][1].x;
@@ -340,7 +340,7 @@ HudCell g_hudCells[6] = {
 };
 
 // Address: 0x00220558
-float g_gaugeLayoutOffsets[20][3] = {
+D3DVECTOR g_gaugeLayoutOffsets[20] = {
 	{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
 	{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
 	{ -271.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },

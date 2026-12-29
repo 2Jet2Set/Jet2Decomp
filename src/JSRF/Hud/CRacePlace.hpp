@@ -14,7 +14,7 @@ CRacePlace, the place in the race in a player's window.
 // By player + 4 * the number of cameras
 extern float g_placeDigitX;
 extern float g_placeDigitY;
-extern float g_placeLayoutOffsets[20][3];
+extern D3DVECTOR g_placeLayoutOffsets[20];
 
 struct CRacePlace : CActBase {
 	enum {

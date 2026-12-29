@@ -636,12 +636,12 @@ void CMysteryTapeCollectView::Exec0FreezeCam() {
 	}
 	PopMatrix();
 
-	this->cameraPosition[0] = out.position.x;
-	this->cameraPosition[1] = out.position.y;
-	this->cameraPosition[2] = out.position.z;
-	this->cameraTarget[0] = out.target.x;
-	this->cameraTarget[1] = out.target.y;
-	this->cameraTarget[2] = out.target.z;
+	this->cameraPosition.x = out.position.x;
+	this->cameraPosition.y = out.position.y;
+	this->cameraPosition.z = out.position.z;
+	this->cameraTarget.x = out.target.x;
+	this->cameraTarget.y = out.target.y;
+	this->cameraTarget.z = out.target.z;
 	this->cameraFov    = out.fov;
 	this->cameraRoll    = out.roll;
 }
@@ -660,9 +660,9 @@ void CMysteryTapeCollectView::DrawListFreezeCam(unsigned phase) {
 		}
 		g_pMGameGLInterface->setViewport(&this->m_Viewport);
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 1.0f, 5000.0f);
-		LookAt(this->cameraPosition, this->cameraTarget, this->cameraRoll);
-		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)this->cameraPosition);
-		g_lightStack.LoadLightSettings((D3DVECTOR *)this->cameraPosition);
+		LookAt(&this->cameraPosition.x, &this->cameraTarget.x, this->cameraRoll);
+		g_stageRegions.UpdateVisibleRegions(&this->cameraPosition);
+		g_lightStack.LoadLightSettings(&this->cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
 		g_lpActMan->DrawChildren();
 		break;

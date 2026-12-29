@@ -14,8 +14,8 @@ the character and a number (flags or tags).
 #include "../Mission/CRaceMarkers.hpp"
 #include "../Files/CFlagList.hpp"
 // Where the plates and the icons sit, by badge + 4 * layout
-extern const float g_badgePlateOffsets[][3];
-extern const float g_badgeIconOffsets[][3];
+extern const D3DVECTOR g_badgePlateOffsets[];
+extern const D3DVECTOR g_badgeIconOffsets[];
 
 // One badge
 struct PlayerBadge {
@@ -26,7 +26,8 @@ struct PlayerBadge {
 		TEAM_SECOND
 	};
 
-	float           position[6];    // 0x00, of the plate, then of the icon
+	D3DVECTOR       platePosition;  // 0x00
+	D3DVECTOR       iconPosition;   // 0x0C
 	DWORD           pad_0x18[3];
 	MenuVertex  digits[2][4];   // 0x24, of the number
 	CModel * sprite;          // 0xE4, the plate
@@ -58,7 +59,7 @@ struct CPlayerBadges : CActBase {
 	DWORD           versusPlayerCount;
 	DWORD           teamSetup;           // eVERSUSTEAMS
 	int             players;        // 0x47C
-	float           position[3];    // 0x480
+	D3DVECTOR       position;       // 0x480
 	eACTID          ownerId;        // 0x48C
 
 	CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);

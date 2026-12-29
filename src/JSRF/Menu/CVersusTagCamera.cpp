@@ -24,8 +24,8 @@ CVersusTagCamera::~CVersusTagCamera() {
 void CVersusTagCamera::DrawListDefault(unsigned phase) {
 	g_pMGameGLInterface->setViewport(&g_versusViewport);
 	g_pMGameGLInterface->SetProjection(0x18E3, 1.0f, 20000.0f);
-	LookAt(this->eye, this->target, 0);
-	g_lightStack.LoadLightSettings((D3DVECTOR *)this->target);
+	LookAt(&this->eye.x, &this->target.x, 0);
+	g_lightStack.LoadLightSettings(&this->target);
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
 	part.fogEnable = 0;
@@ -46,15 +46,15 @@ void CVersusTagCamera::DrawListDefault(unsigned phase) {
 // Puts the camera at the origin looking along z (target 3000 away), sets the viewport and the
 // projection (0x18E3, 1.0, 20000.0) and builds the view.
 void CVersusTagCamera::InitView() {
-	this->eye[0] = 0.0f;
-	this->eye[1] = 0.0f;
-	this->eye[2] = 0.0f;
-	this->target[0] = 0.0f;
-	this->target[1] = 0.0f;
-	this->target[2] = 3000.0f;
+	this->eye.x = 0.0f;
+	this->eye.y = 0.0f;
+	this->eye.z = 0.0f;
+	this->target.x = 0.0f;
+	this->target.y = 0.0f;
+	this->target.z = 3000.0f;
 	g_pMGameGLInterface->setViewport(&g_versusViewport);
 	g_pMGameGLInterface->SetProjection(0x18E3, 1.0f, 20000.0f);
-	LookAt(this->eye, this->target, 0);
+	LookAt(&this->eye.x, &this->target.x, 0);
 }
 
 // Address: 0x001352F0

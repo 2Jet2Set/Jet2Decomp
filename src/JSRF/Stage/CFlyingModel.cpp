@@ -144,16 +144,16 @@ void CFlyingModel::AllocCurvePoints() {
 // Type 1 starts at the player's attach point 3, with a velocity from the player's own
 // and the angle of the throw.
 void CFlyingModel::LaunchFromPlayer() {
-	float origin[3];
-	origin[0] = 0.0f;
-	origin[1] = 0.0f;
-	origin[2] = 0.0f;
+	D3DVECTOR origin;
+	origin.x = 0.0f;
+	origin.y = 0.0f;
+	origin.z = 0.0f;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 	if (parent != NULL) {
 		PushMatrix();
 		TranslateCoord((float *)&((CPlayer *)parent)->attachPointsWorld[3]);
-		TransformVertex(&this->position.x, origin);
+		TransformVertex(&this->position.x, &origin.x);
 		this->lastPosition = this->position;
 		this->launchPosition = this->position;
 		PopMatrix();
@@ -271,11 +271,11 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (owner->partFlags & eWINDOWPART_ITEMFLIGHT) {
 		PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(owner->cameraId);
-		float origin[3];
+		D3DVECTOR origin;
 		float screen[2];
-		origin[0] = 0.0f;
-		origin[1] = 0.0f;
-		origin[2] = 0.0f;
+		origin.x = 0.0f;
+		origin.y = 0.0f;
+		origin.z = 0.0f;
 		switch (phase) {
 		case eDRAWPHASE_OPAQUE1:
 		case eDRAWPHASE_SORTED1:
@@ -290,9 +290,9 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 				}
 				PushIdentityMatrix();
 				g_pMGameGLInterface->SetProjection(camera->finalFov, 1.0f, 4000.0f);
-				LookAt(camera->cameraPosition, camera->cameraTarget, camera->cameraRoll);
+				LookAt(&camera->cameraPosition.x, &camera->cameraTarget.x, camera->cameraRoll);
 				TranslateCoord((float *)&((CPlayer *)parent)->attachPointsWorld[3]);
-				TransformVertex(&this->position.x, origin);
+				TransformVertex(&this->position.x, &origin.x);
 				g_pMGameGLInterface->ProjectToScreen(screen, &this->position);
 				PopMatrix();
 				g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
@@ -325,10 +325,10 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 					g_pMGameGLInterface->SetProjection(0x2AAA, 1.0f, 4000.0f);
 					PushIdentityMatrix();
 					TranslateCoord(&this->offset.x);
-					origin[0] = point.x * 0.1f;
-					origin[2] = point.z;
-					origin[1] = point.y * -0.1f;
-					TranslateCoord(origin);
+					origin.x = point.x * 0.1f;
+					origin.z = point.z;
+					origin.y = point.y * -0.1f;
+					TranslateCoord(&origin.x);
 					TranslateCoord(&this->model->meshes->sphere.x);
 					RotateX(this->angle);
 					TranslateNegativeCoord(&this->model->meshes->sphere.x);

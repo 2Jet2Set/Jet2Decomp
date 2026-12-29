@@ -270,15 +270,15 @@ void CMissile::DrawTrail() {
 	MGLROTATE rotation;
 	D3DVECTOR direction;
 	rotation.angle = 0;
-	rotation.axis[0] = 0.0f;
-	rotation.axis[1] = 1.0f;
-	rotation.axis[2] = 0.0f;
+	rotation.axis.x = 0.0f;
+	rotation.axis.y = 1.0f;
+	rotation.axis.z = 0.0f;
 	vDiff(&direction, &this->trail[older], &this->trail[newest]);
 	vNormalized(&direction, &direction);
 	float cosine = vDot(&direction, &g_trailAxis);
 	if (FAbs(cosine) < 0.999f) {
-		vVecProd((D3DVECTOR *)rotation.axis, &g_trailAxis, &direction);
-		vNormalized((D3DVECTOR *)rotation.axis, (D3DVECTOR *)rotation.axis);
+		vVecProd(&rotation.axis, &g_trailAxis, &direction);
+		vNormalized(&rotation.axis, &rotation.axis);
 		rotation.angle = ACos(cosine);
 	} else if (cosine < 0.0f) {
 		rotation.angle = 0x8000;
@@ -304,16 +304,16 @@ void CMissile::DrawTrail() {
 			if (turn) {
 				cosine = vDot(&direction, &g_trailAxis);
 				if (FAbs(cosine) < 0.999f) {
-					vVecProd((D3DVECTOR *)rotation.axis, &g_trailAxis, &direction);
-					vNormalized((D3DVECTOR *)rotation.axis, (D3DVECTOR *)rotation.axis);
+					vVecProd(&rotation.axis, &g_trailAxis, &direction);
+					vNormalized(&rotation.axis, &rotation.axis);
 					rotation.angle = ACos(cosine);
 				} else if (cosine < 0.0f) {
-					rotation.axis[0] = rotation.axis[2] = 0.0f;
-					rotation.axis[1] = 1.0f;
+					rotation.axis.x = rotation.axis.z = 0.0f;
+					rotation.axis.y = 1.0f;
 					rotation.angle = 0x8000;
 				} else {
-					rotation.axis[0] = rotation.axis[2] = 0.0f;
-					rotation.axis[1] = 1.0f;
+					rotation.axis.x = rotation.axis.z = 0.0f;
+					rotation.axis.y = 1.0f;
 					rotation.angle = 0;
 				}
 			}

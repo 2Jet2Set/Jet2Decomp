@@ -85,7 +85,7 @@ void CExpandingBlast::DrawListDefault(unsigned phase) {
 		int angles[3] = { 0 };
 		if (view != NULL) {
 			D3DVECTOR direction;
-			vDiff(&direction, (D3DVECTOR *)view->cameraPosition, &this->position);
+			vDiff(&direction, &view->cameraPosition, &this->position);
 			g_missionGeometry->TurnTowards(angles, &direction, 0x8000);
 		}
 		RotateY(angles[1] + 0x8000);

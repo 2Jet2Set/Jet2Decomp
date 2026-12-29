@@ -269,11 +269,11 @@ void CPeople::MoveAlongPath() {
 		}
 		this->pathIndex = this->pathStep + index;
 	}
-	float forward[3];
-	g_missionGeometry->DirectionFromAngles(&this->angles.x, forward);
-	this->target.x = forward[0] * this->speed + this->target.x;
-	this->target.y = forward[1] * this->speed + this->target.y;
-	this->target.z = forward[2] * this->speed + this->target.z;
+	D3DVECTOR forward;
+	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
+	this->target.x = forward.x * this->speed + this->target.x;
+	this->target.y = forward.y * this->speed + this->target.y;
+	this->target.z = forward.z * this->speed + this->target.z;
 }
 
 // Address: 0x000C36F0

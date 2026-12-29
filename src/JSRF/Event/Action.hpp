@@ -211,7 +211,7 @@ struct CActBase {
 	DWORD    m_dwDrawChildMask;
 	float    m_fZ;
 	DWORD    m_dwZSort; // from m_fZ, or a fixed number for a camera
-	float    m_vPortalOffset[3];
+	D3DVECTOR m_vPortalOffset;
 
 	CActBase * m_lpParent;
 	CActBase * m_lpChild;
@@ -336,10 +336,10 @@ struct CActBase {
 
 // An action that shows the ones below it: a camera
 struct CDrawBase : CActBase {
-	float    cameraPosition[3];
-	float    lastCameraPosition[3];
-	float    cameraTarget[3];
-	float    lastCameraTarget[3];
+	D3DVECTOR cameraPosition;
+	D3DVECTOR lastCameraPosition;
+	D3DVECTOR cameraTarget;
+	D3DVECTOR lastCameraTarget;
 	unsigned cameraFov;
 	unsigned lastCameraFov;
 	unsigned cameraRoll;

@@ -196,9 +196,9 @@ void CClothGrid::StepNodes() {
 						side.x = -((up.z + up.y) / up.x);
 					}
 					vNormalized((D3DVECTOR *)&side, (D3DVECTOR *)&side);
-					rotation.axis[0] = up.x;
-					rotation.axis[1] = up.y;
-					rotation.axis[2] = up.z;
+					rotation.axis.x = up.x;
+					rotation.axis.y = up.y;
+					rotation.axis.z = up.z;
 					rotation.angle = rint(FRandom() * 32768.0f);
 					PushIdentityMatrix();
 					Rotate(&rotation);

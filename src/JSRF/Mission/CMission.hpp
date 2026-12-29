@@ -970,13 +970,13 @@ struct CharPreviewView : CDrawBase {
 
 // The can that the player has thrown
 struct CThrownCan : CActBase {
-	float                    velocity[3]; // 0x44, a frame
+	D3DVECTOR                velocity;     // 0x44, a frame
 	int                      spin[3];      // 0x50
 	int                      angles[3];    // 0x5C
 	CModel * can;           // 0x68
 	D3DVECTOR                position;     // 0x6C
 	CThrownCan(CActBase * lpParent, eACTID ActID, eACTFLAG Flags,
-	                     D3DVECTOR * startPos, float * startVelocity, int * startAngles);
+	                     D3DVECTOR * startPos, D3DVECTOR * startVelocity, int * startAngles);
 	virtual ~CThrownCan();
 	void Exec0Event();
 	void DrawListEvent(unsigned phase);

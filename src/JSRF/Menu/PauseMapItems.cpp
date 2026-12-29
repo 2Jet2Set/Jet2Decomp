@@ -67,8 +67,8 @@ static inline MapObject & MapItem(PauseOptions * settings, UINT i) {
 // settings->mapObjects[i] at each read gives the same bytes when the sprites and the offset are pointers of the
 // function (`CModel * * sprites = this->sprites; D3DVECTOR * offset = &this->offset;`), and leaves no helper.
 void CPauseMap::DrawMapItems() {
-	float zero[3] = { 0.0f, 0.0f, 0.0f };
-	float position[3];
+	D3DVECTOR zero = { 0.0f, 0.0f, 0.0f };
+	D3DVECTOR position;
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	PauseOptions * settings;
 	if (owner != NULL && (settings = owner->pauseOptions) != NULL) {
@@ -76,15 +76,15 @@ void CPauseMap::DrawMapItems() {
 		float screen[2];
 		for (UINT i = 0; i < settings->mapObjectCnt; i++) {
 			PushMatrix();
-			position[0] = MapItem(settings, i).position.x * 0.01f;
-			position[1] = MapItem(settings, i).position.y * 0.01f;
-			position[2] = MapItem(settings, i).position.z * 0.01f;
-			TranslateCoord(position);
+			position.x = MapItem(settings, i).position.x * 0.01f;
+			position.y = MapItem(settings, i).position.y * 0.01f;
+			position.z = MapItem(settings, i).position.z * 0.01f;
+			TranslateCoord(&position.x);
 			switch (MapItem(settings, i).type) {
 			case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13:
 			case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B:
 			case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22:
-				TransformVertex(&projected.x, zero);
+				TransformVertex(&projected.x, &zero.x);
 				g_pMGameGLInterface->ProjectToScreen(screen, &projected);
 				PushIdentityMatrix();
 				TranslateCoord(&this->offset.x);
@@ -100,7 +100,7 @@ void CPauseMap::DrawMapItems() {
 				PopMatrix();
 				break;
 			case 1: case 2:
-				TransformVertex(&projected.x, zero);
+				TransformVertex(&projected.x, &zero.x);
 				g_pMGameGLInterface->ProjectToScreen(screen, &projected);
 				PushIdentityMatrix();
 				TranslateCoord(&this->offset.x);
@@ -143,8 +143,8 @@ void CPauseMap::DrawMapItems() {
 // Draws the map with the tilt of the stick, the markers, the pins of the mission, the other players and then
 // the first, who is drawn turned. The rounding of the fade has no effect.
 void CPauseMap::DrawListCoveredPause(unsigned phase) {
-	float zero[3] = { 0.0f, 0.0f, 0.0f };
-	float position[3];
+	D3DVECTOR zero = { 0.0f, 0.0f, 0.0f };
+	D3DVECTOR position;
 	float fade = this->fade;
 	if (fade > 1.0f) {
 		fade = 1.0f;
@@ -164,7 +164,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 	case eDRAWPHASE_SORTED2:
 	case eDRAWPHASE_CAMERA: {
 		PushIdentityMatrix();
-		LookAt(&this->target.x, zero, 0);
+		LookAt(&this->target.x, &zero.x, 0);
 		TranslateCoord(&this->position.x);
 		RotateCoord(this->angles, 0);
 		if (StageIndex(owner->stageId) != eSTAGE_DOGENZAKAHILL && StageIndex(owner->stageId) != eSTAGE_SEWAGEBOTTOM) {
@@ -196,10 +196,10 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 		this->DrawFlagMarker();
 		for (int i = 0; i < owner->mapObjectCnt; i++) {
 			PushMatrix();
-			position[0] = owner->mapObjects[i].position.x * 0.01f;
-			position[1] = owner->mapObjects[i].position.y * 0.01f;
-			position[2] = owner->mapObjects[i].position.z * 0.01f;
-			TranslateCoord(position);
+			position.x = owner->mapObjects[i].position.x * 0.01f;
+			position.y = owner->mapObjects[i].position.y * 0.01f;
+			position.z = owner->mapObjects[i].position.z * 0.01f;
+			TranslateCoord(&position.x);
 			Scale(this->scale, this->scale, this->scale);
 			switch (owner->mapObjects[i].type) {
 			case eENEMY_HAYASHI: case eENEMY_ARMED: case eENEMY_KIGURUMI: case eENEMY_HARRIER: case eENEMY_FIREKAIJIN:
@@ -216,10 +216,10 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 		for (int i = 0; i < owner->playerCount; i++) {
 			if (owner->players[i].charId != (int)g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1)) {
 				PushMatrix();
-					position[0] = owner->players[i].position.x * 0.01f;
-				position[1] = owner->players[i].position.y * 0.01f;
-				position[2] = owner->players[i].position.z * 0.01f;
-				TranslateCoord(position);
+					position.x = owner->players[i].position.x * 0.01f;
+				position.y = owner->players[i].position.y * 0.01f;
+				position.z = owner->players[i].position.z * 0.01f;
+				TranslateCoord(&position.x);
 				Scale(this->scale, this->scale, this->scale);
 				if (this->sprites[eMAPSPRITE_PERSON] != NULL) this->sprites[eMAPSPRITE_PERSON]->Draw(NULL, 0.0f);
 				if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALL && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[eMAPSPRITE_BALL] != NULL) {
@@ -231,10 +231,10 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 		for (int i = 0; i < owner->playerCount; i++) {
 			if (owner->players[i].charId == (int)g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1)) {
 				PushMatrix();
-					position[0] = owner->players[i].position.x * 0.01f;
-				position[1] = owner->players[i].position.y * 0.01f;
-				position[2] = owner->players[i].position.z * 0.01f;
-				TranslateCoord(position);
+					position.x = owner->players[i].position.x * 0.01f;
+				position.y = owner->players[i].position.y * 0.01f;
+				position.z = owner->players[i].position.z * 0.01f;
+				TranslateCoord(&position.x);
 				RotateY(owner->players[i].angle + 0x8000);
 				Scale(this->scale, this->scale, this->scale);
 				if (this->sprites[eMAPSPRITE_PLAYER] != NULL) this->sprites[eMAPSPRITE_PLAYER]->Draw(NULL, 0.0f);

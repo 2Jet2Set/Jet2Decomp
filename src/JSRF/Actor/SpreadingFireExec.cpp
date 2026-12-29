@@ -46,9 +46,9 @@ void CSpreadingFire::QueueFlameQueries() {
 			this->segmentFrom = *from;
 			this->segmentTo = *from;
 			MGLROTATE rotation;
-			rotation.axis[0] = 0.0f;
-			rotation.axis[1] = 1.0f;
-			rotation.axis[2] = 0.0f;
+			rotation.axis.x = 0.0f;
+			rotation.axis.y = 1.0f;
+			rotation.axis.z = 0.0f;
 			rotation.angle = 0;
 			rotation.angle = (int)((g_missionPlayer->random->get() - 0.5f) * 10922.0f);
 			D3DVECTOR away;

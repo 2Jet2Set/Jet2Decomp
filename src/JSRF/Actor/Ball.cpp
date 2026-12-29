@@ -183,9 +183,9 @@ void CBall::DrawListDefault(unsigned phase) {
 		TranslateCoord(&this->prevPosition.x);
 		switch (phase) {
 		case eDRAWPHASE_DEPTH2: {
-			float out[3];
-			TransformVertex(out, NULL);
-			this->m_fZ = out[2];
+			D3DVECTOR out;
+			TransformVertex(&out.x, NULL);
+			this->m_fZ = out.z;
 			return;
 		}
 		case eDRAWPHASE_SORTED2:
@@ -327,8 +327,8 @@ void CBall::FollowPlayer(CPlayer * player) {
 			D3DVECTOR * heading = &this->heading;
 			float dot = vDot(&direction, heading);
 			if (FAbs(dot) < 0.999f) {
-				vVecProd((D3DVECTOR *)rotation.axis, heading, &direction);
-				vNormalized((D3DVECTOR *)rotation.axis, (D3DVECTOR *)rotation.axis);
+				vVecProd(&rotation.axis, heading, &direction);
+				vNormalized(&rotation.axis, &rotation.axis);
 				int angle = ACos(dot) & 0xFFFF;
 				int limit = this->params->turnLimit;
 				if ((short)angle > limit) {
@@ -354,7 +354,7 @@ void CBall::FollowPlayer(CPlayer * player) {
 		D3DVECTOR * heading = &this->heading;
 		float dot = vDot(&direction, heading);
 		if (FAbs(dot) < 0.999f) {
-			vVecProd((D3DVECTOR *)rotation.axis, heading, &direction);
+			vVecProd(&rotation.axis, heading, &direction);
 			int angle = ACos(dot) & 0xFFFF;
 			int limit = this->params->turnLimit;
 			if ((short)angle > limit) {
@@ -370,9 +370,9 @@ void CBall::FollowPlayer(CPlayer * player) {
 			TransformNormal((float *)heading, (float *)heading);
 			PopMatrix();
 		} else if (dot < 0.0f) {
-			rotation.axis[0] = 0;
-			rotation.axis[1] = 1.0f;
-			rotation.axis[2] = 0;
+			rotation.axis.x = 0;
+			rotation.axis.y = 1.0f;
+			rotation.axis.z = 0;
 			rotation.angle = this->params->turnLimit;
 			PushMatrix();
 			Rotate(&rotation);

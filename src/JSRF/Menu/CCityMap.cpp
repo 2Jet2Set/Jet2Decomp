@@ -80,13 +80,13 @@ void CCityMap::Exec0CoveredPause() {
 // Status: matching
 // Draws the stage pieces that the owner flagged, each with its name projected on top.
 void CCityMap::DrawListCoveredPause(unsigned pass) {
-    float origin[3];
+    D3DVECTOR origin;
     float screen[2];
     D3DVECTOR projected;
     D3DRECT rect;
-    origin[0] = 0.0f;
-    origin[1] = 0.0f;
-    origin[2] = 0.0f;
+    origin.x = 0.0f;
+    origin.y = 0.0f;
+    origin.z = 0.0f;
     float a = this->progress;
     if (a > 1.0f) a = 1.0f;
     rint(a * 255.0f);
@@ -106,7 +106,7 @@ void CCityMap::DrawListCoveredPause(unsigned pass) {
             PushIdentityMatrix();
             TranslateCoord(&this->eye.x);
             RotateCoord(this->angles, 0);
-            LookAt(&this->target.x, origin, 0);
+            LookAt(&this->target.x, &origin.x, 0);
             LightSettings light = *g_lightStack.currentPart;
             light.lightDirection1.x = 0.0f;
             light.lightDirection1.y = 0.0f;

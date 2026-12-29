@@ -595,7 +595,7 @@ void Tag::RegisterView() {
 			if (this->views[i].actID == g_lpActMan->m_CurrentDrawActID) {
 				TagView * view = &this->views[i];
 				if (view != NULL) {
-					view->distance = vDist((D3DVECTOR *)g_lpActMan->m_pCurrentDraw->cameraPosition, &this->binData->position);
+					view->distance = vDist(&g_lpActMan->m_pCurrentDraw->cameraPosition, &this->binData->position);
 					return;
 				}
 				break;

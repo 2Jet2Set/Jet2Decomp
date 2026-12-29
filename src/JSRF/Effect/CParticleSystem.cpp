@@ -99,9 +99,9 @@ void CParticleSystem::BlendSettings() {
 		this->params.colours[i * 4 + 3] = blendInt(this->settingsBlend, this->paramsStart.colours[i * 4 + 3], this->paramsEnd.colours[i * 4 + 3]);
 		i++;
 	} while (i < 3);
-	this->params.wind[0] = blend(this->settingsBlend, this->paramsStart.wind[0], this->paramsEnd.wind[0]);
-	this->params.wind[1] = blend(this->settingsBlend, this->paramsStart.wind[1], this->paramsEnd.wind[1]);
-	this->params.wind[2] = blend(this->settingsBlend, this->paramsStart.wind[2], this->paramsEnd.wind[2]);
+	this->params.wind.x = blend(this->settingsBlend, this->paramsStart.wind.x, this->paramsEnd.wind.x);
+	this->params.wind.y = blend(this->settingsBlend, this->paramsStart.wind.y, this->paramsEnd.wind.y);
+	this->params.wind.z = blend(this->settingsBlend, this->paramsStart.wind.z, this->paramsEnd.wind.z);
 	this->params.spawnRadius = blend(this->settingsBlend, this->paramsStart.spawnRadius, this->paramsEnd.spawnRadius);
 	this->params.emitRate = blendInt(this->settingsBlend, this->paramsStart.emitRate, this->paramsEnd.emitRate);
 	this->params.spread = blend(this->settingsBlend, this->paramsStart.spread, this->paramsEnd.spread);
@@ -594,12 +594,12 @@ D3DVECTOR CParticleSystem::Perpendicular(D3DVECTOR v) {
 // Sets distanceFade by the distance from the camera, height left out: 1 up to fadeNear, down to 0 at fadeFar.
 // FALSE beyond fadeFar; else it counts the draw.
 int CParticleSystem::UpdateDistanceFade() {
-	float position[3];
+	D3DVECTOR position;
 	PushMatrix();
 	LoadMatrix(this->cameraMatrix);
-	TransformVertex(position, &this->params.position.x);
+	TransformVertex(&position.x, &this->params.position.x);
 	PopMatrix();
-	float distance = FSqrt(position[0] * position[0] + position[2] * position[2]);
+	float distance = FSqrt(position.x * position.x + position.z * position.z);
 	if (distance > this->fadeFar) {
 		this->distanceFade = 0.0f;
 		return 0;
@@ -1477,7 +1477,7 @@ int CParticleSystem::EmitParticle() {
 
 // Address: 0x00062F50
 // Status: matching
-// One frame of the system: turns it, moves the particles (acceleration, gravity, wind, walls), frees those at
+// One frame of the system: turns it, moves the particles (acceleration, gravity, &wind.x, walls), frees those at
 // the end of their life and makes new ones, emitRate a second. The system deletes itself when it emits no more
 // and the last particle is gone, if its kind has flag 4. While it is not drawn it only calls AgeParticles.
 void CParticleSystem::Exec0Default() {
@@ -1581,9 +1581,9 @@ void CParticleSystem::Exec0Default() {
 		float value = ((this->params.kind == ePARTICLEDRAW_POINTS ? this->params.sizes[0] : ParticleSize(i, 0)) * 0.5f) * this->params.sizeScale;
 		p->radius = value;
 		// the brackets here and in x, and none in z, keep the order of adding
-		p->position.y = (this->windFactors[i] * this->params.wind[1] + p->velocity.y) + p->position.y;
-		p->position.x = (this->windFactors[i] * this->params.wind[0] + p->velocity.x) + p->position.x;
-		p->position.z = this->windFactors[i] * this->params.wind[2] + p->velocity.z + p->position.z;
+		p->position.y = (this->windFactors[i] * this->params.wind.y + p->velocity.y) + p->position.y;
+		p->position.x = (this->windFactors[i] * this->params.wind.x + p->velocity.x) + p->position.x;
+		p->position.z = this->windFactors[i] * this->params.wind.z + p->velocity.z + p->position.z;
 		if (this->params.collide) {
 			float margin = value + 0.001f;
 			if (this->collideY) {

@@ -6623,9 +6623,9 @@ void CharPreviewTexture::DrawListDefault(unsigned phase) {
 		g_lpActMan->ClearScreen();
 		g_pMGameGLInterface->setViewport(&m_Viewport);
 		g_pMGameGLInterface->SetProjection(cameraFov, 1.0f, 5000.0f);
-		LookAt(cameraPosition, cameraTarget, cameraRoll);
-		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)cameraPosition);
-		g_lightStack.LoadLightSettings((D3DVECTOR *)cameraPosition);
+		LookAt(&cameraPosition.x, &cameraTarget.x, cameraRoll);
+		g_stageRegions.UpdateVisibleRegions(&cameraPosition);
+		g_lightStack.LoadLightSettings(&cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
 		g_lpActMan->DrawChildren();
 	}
@@ -6692,12 +6692,12 @@ void CharPreviewTexture::Exec0Default() {
 			out = in;
 		}
 		PopMatrix();
-		cameraPosition[0] = out.position.x;
-		cameraPosition[1] = out.position.y;
-		cameraPosition[2] = out.position.z;
-		cameraTarget[0] = out.target.x;
-		cameraTarget[1] = out.target.y;
-		cameraTarget[2] = out.target.z;
+		cameraPosition.x = out.position.x;
+		cameraPosition.y = out.position.y;
+		cameraPosition.z = out.position.z;
+		cameraTarget.x = out.target.x;
+		cameraTarget.y = out.target.y;
+		cameraTarget.z = out.target.z;
 		cameraFov    = out.fov;
 		cameraRoll    = out.roll;
 	}
@@ -6744,12 +6744,12 @@ void CharPreviewView::Exec0Default() {
 			out = in;
 		}
 		PopMatrix();
-		cameraPosition[0] = out.position.x;
-		cameraPosition[1] = out.position.y;
-		cameraPosition[2] = out.position.z;
-		cameraTarget[0] = out.target.x;
-		cameraTarget[1] = out.target.y;
-		cameraTarget[2] = out.target.z;
+		cameraPosition.x = out.position.x;
+		cameraPosition.y = out.position.y;
+		cameraPosition.z = out.position.z;
+		cameraTarget.x = out.target.x;
+		cameraTarget.y = out.target.y;
+		cameraTarget.z = out.target.z;
 		cameraFov    = out.fov;
 		cameraRoll    = out.roll;
 	}
@@ -6816,7 +6816,7 @@ void CharPreviewView::Exec1Default() {
 		if (subject == NULL || subject->cameraRegionActive == 0) {
 			continue;
 		}
-		PosePreviewCamera(subject, cameraPosition, cameraTarget);
+		PosePreviewCamera(subject, &cameraPosition.x, &cameraTarget.x);
 		cameraFov    = 0x3555;
 		cameraRoll    = 0;
 	}
@@ -6869,9 +6869,9 @@ void CharPreviewView::DrawListDefault(unsigned phase) {
 		g_lpActMan->ClearScreen();
 		g_pMGameGLInterface->setViewport(&m_Viewport);
 		g_pMGameGLInterface->SetProjection(cameraFov, 1.0f, 5000.0f);
-		LookAt(cameraPosition, cameraTarget, cameraRoll);
-		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)cameraPosition);
-		g_lightStack.LoadLightSettings((D3DVECTOR *)cameraPosition);
+		LookAt(&cameraPosition.x, &cameraTarget.x, cameraRoll);
+		g_stageRegions.UpdateVisibleRegions(&cameraPosition);
+		g_lightStack.LoadLightSettings(&cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
 		g_lpActMan->DrawChildren();
 		break;
@@ -6936,12 +6936,12 @@ void CSelectedCharCamera::Exec0Default() {
 			out = in;
 		}
 		PopMatrix();
-		cameraPosition[0] = out.position.x;
-		cameraPosition[1] = out.position.y;
-		cameraPosition[2] = out.position.z;
-		cameraTarget[0] = out.target.x;
-		cameraTarget[1] = out.target.y;
-		cameraTarget[2] = out.target.z;
+		cameraPosition.x = out.position.x;
+		cameraPosition.y = out.position.y;
+		cameraPosition.z = out.position.z;
+		cameraTarget.x = out.target.x;
+		cameraTarget.y = out.target.y;
+		cameraTarget.z = out.target.z;
 		cameraFov    = out.fov;
 		cameraRoll    = out.roll;
 	}
@@ -6952,9 +6952,9 @@ void CSelectedCharCamera::Exec0Default() {
 void CSelectedCharCamera::DrawListDefault(unsigned phase) {
 	if (cameraActive != 0 && phase == eDRAWPHASE_CAMERA) {
 		g_pMGameGLInterface->SetProjection(cameraFov, 1.0f, 5000.0f);
-		LookAt(cameraPosition, cameraTarget, cameraRoll);
-		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)cameraPosition);
-		g_lightStack.LoadLightSettings((D3DVECTOR *)cameraPosition);
+		LookAt(&cameraPosition.x, &cameraTarget.x, cameraRoll);
+		g_stageRegions.UpdateVisibleRegions(&cameraPosition);
+		g_lightStack.LoadLightSettings(&cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
 		g_lpActMan->DrawChildren();
 	}
@@ -6990,25 +6990,25 @@ void CCanThrow::Exec0Event() {
 	case 1:
 		if (standIn->IsAnimationDone()) {
 			childActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONCHILD_MIN, eACTID_MISSIONCHILD_MAX);
-			float position[3];
-			*(D3DVECTOR *)position = *pos;
-			float velocity[3] = { 0.0f, 1.0f, 1.0f };
+			D3DVECTOR position;
+			position = *pos;
+			D3DVECTOR velocity = { 0.0f, 1.0f, 1.0f };
 			float up[3]   = { 0.0f, 1.3888888f, 0.0f };
 			CActBase * owner = g_lpActMan->GetAction(standIn->stateID);
 			if (owner != NULL) {
 				CPlayer * subject = (CPlayer *)g_lpActMan->GetAction(((CPlayerInput *)owner)->childActID);
 				if (subject != NULL) {
-					position[0] = subject->attachPointsWorld[3].x;
-					position[1] = subject->attachPointsWorld[3].y;
-					position[2] = subject->attachPointsWorld[3].z;
+					position.x = subject->attachPointsWorld[3].x;
+					position.y = subject->attachPointsWorld[3].y;
+					position.z = subject->attachPointsWorld[3].z;
 					PushIdentityMatrix();
 					TranslateCoord(&subject->position.x);
 					RotateX(subject->drawAngles[0]);
 					RotateZ(subject->drawAngles[2]);
 					RotateY(subject->drawAngles[1] + 0x8000);
-					TransformNormal(velocity, up);
+					TransformNormal(&velocity.x, up);
 					PopMatrix();
-					new CThrownCan(this, childActID, eACTFLAG_NONE, (D3DVECTOR *)position, velocity, subject->drawAngles);
+					new CThrownCan(this, childActID, eACTFLAG_NONE, &position, &velocity, subject->drawAngles);
 				}
 			}
 			standIn->PlayAnimation(ePLAYERANIMATION_CANTHROW);
@@ -7033,11 +7033,11 @@ void CCanThrow::Exec0Event() {
 // Address: 0x00050BD0
 // Status: matching
 CThrownCan::CThrownCan(CActBase * lpParent, eACTID ActID, eACTFLAG Flags,
-                                           D3DVECTOR * startPos, float * startVelocity, int * startAngles)
+                                           D3DVECTOR * startPos, D3DVECTOR * startVelocity, int * startAngles)
 	: CActBase(lpParent, ActID, Flags) {
 	m_ActFlag = (eACTFLAG)(m_ActFlag | 4);
 	position = *startPos;
-	*(D3DVECTOR *)velocity = *(D3DVECTOR *)startVelocity;
+	velocity = *startVelocity;
 	spin[0] = 0;
 	spin[1] = 0;
 	spin[2] = 0;
@@ -7055,7 +7055,7 @@ CThrownCan::~CThrownCan() {
 // Address: 0x00050CA0
 // Status: matching
 void CThrownCan::Exec0Event() {
-	vAdd(&position, (D3DVECTOR *)velocity);
+	vAdd(&position, &velocity);
 	spin[0] += 0xE38;
 }
 
@@ -7100,19 +7100,19 @@ void CCanThrowCamera::DrawListEvent(unsigned phase) {
 			RotateX(subject->drawAngles[0]);
 			RotateZ(subject->drawAngles[2]);
 			RotateY(subject->drawAngles[1] + 0x8000);
-			float offset[3] = { 0.0f, 18.0f, 40.0f };
-			TransformVertex(cameraPosition, offset);
-			cameraTarget[0] = subject->attachPointsWorld[3].x;
-			cameraTarget[1] = subject->attachPointsWorld[3].y;
-			cameraTarget[2] = subject->attachPointsWorld[3].z;
+			D3DVECTOR offset = { 0.0f, 18.0f, 40.0f };
+			TransformVertex(&cameraPosition.x, &offset.x);
+			cameraTarget.x = subject->attachPointsWorld[3].x;
+			cameraTarget.y = subject->attachPointsWorld[3].y;
+			cameraTarget.z = subject->attachPointsWorld[3].z;
 			cameraFov = 0x2000;
 			cameraRoll = 0xAAA;
 			PopMatrix();
 			CThrownCan * projectile = (CThrownCan *)g_lpActMan->GetAction(parent->childActID);
 			if (projectile != NULL) {
-				cameraTarget[0] = projectile->position.x;
-				cameraTarget[1] = projectile->position.y;
-				cameraTarget[2] = projectile->position.z;
+				cameraTarget.x = projectile->position.x;
+				cameraTarget.y = projectile->position.y;
+				cameraTarget.z = projectile->position.z;
 			}
 			cameraActive = 1;
 		}
@@ -7120,9 +7120,9 @@ void CCanThrowCamera::DrawListEvent(unsigned phase) {
 	if (cameraActive != 0 && phase == eDRAWPHASE_CAMERA) {
 		g_pMGameGLInterface->setViewport(NULL);
 		g_pMGameGLInterface->SetProjection(cameraFov, 1.0f, 5000.0f);
-		LookAt(cameraPosition, cameraTarget, cameraRoll);
-		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)cameraPosition);
-		g_lightStack.LoadLightSettings((D3DVECTOR *)cameraPosition);
+		LookAt(&cameraPosition.x, &cameraTarget.x, cameraRoll);
+		g_stageRegions.UpdateVisibleRegions(&cameraPosition);
+		g_lightStack.LoadLightSettings(&cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
 		g_lpActMan->DrawChildren();
 	}
@@ -7206,8 +7206,8 @@ void CCanFlightCamera::Exec1Event() {
 	RotateCoord(parent->angles, 0);
 	TranslateY(parent->height);
 	RotateCoord(parent->spin, 0);
-	float lookAt[3];
-	TransformVertex(lookAt, NULL);
+	D3DVECTOR lookAt;
+	TransformVertex(&lookAt.x, NULL);
 	IdentityRotate();
 	CameraBlock in;
 	CameraBlock out;
@@ -7222,19 +7222,19 @@ void CCanFlightCamera::Exec1Event() {
 	if (miscFile != NULL) {
 		SampleCameraAnim(&in, (CameraAnim *)miscFile, frame, &out);
 		AdvanceFrame((CameraAnim *)miscFile, &frame, 1.0f, 0);
-		out.target.x = lookAt[0];
-		out.target.y = lookAt[1];
-		out.target.z = lookAt[2];
+		out.target.x = lookAt.x;
+		out.target.y = lookAt.y;
+		out.target.z = lookAt.z;
 	} else {
 		out = in;
 	}
 	PopMatrix();
-	cameraPosition[0] = out.position.x;
-	cameraPosition[1] = out.position.y;
-	cameraPosition[2] = out.position.z;
-	cameraTarget[0] = out.target.x;
-	cameraTarget[1] = out.target.y;
-	cameraTarget[2] = out.target.z;
+	cameraPosition.x = out.position.x;
+	cameraPosition.y = out.position.y;
+	cameraPosition.z = out.position.z;
+	cameraTarget.x = out.target.x;
+	cameraTarget.y = out.target.y;
+	cameraTarget.z = out.target.z;
 	cameraFov    = out.fov;
 	cameraRoll    = out.roll;
 }
@@ -7245,9 +7245,9 @@ void CCanFlightCamera::DrawListEvent(unsigned phase) {
 	if (phase == eDRAWPHASE_CAMERA) {
 		g_pMGameGLInterface->setViewport(NULL);
 		g_pMGameGLInterface->SetProjection(cameraFov, 1.0f, 5000.0f);
-		LookAt(cameraPosition, cameraTarget, cameraRoll);
-		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)cameraPosition);
-		g_lightStack.LoadLightSettings((D3DVECTOR *)cameraPosition);
+		LookAt(&cameraPosition.x, &cameraTarget.x, cameraRoll);
+		g_stageRegions.UpdateVisibleRegions(&cameraPosition);
+		g_lightStack.LoadLightSettings(&cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
 		g_lpActMan->DrawChildren();
 	}
@@ -7264,14 +7264,14 @@ CCanCatch::CCanCatch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTO
 	childActID = eACTID_NOTINDEXED;
 	standIn = new CPlayerStandIn(g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1), this->pos, this->rotation, 0);
 	childActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONCHILD_MIN, eACTID_MISSIONCHILD_MAX);
-	float flightStart[3] = { 0.0f, 52.77778f, 0.0f };
+	D3DVECTOR flightStart = { 0.0f, 52.77778f, 0.0f };
 	D3DVECTOR world;
 	PushIdentityMatrix();
 	TranslateCoord((float *)this->pos);
 	RotateX(rotation[0]);
 	RotateY(rotation[1]);
 	RotateZ(rotation[2]);
-	TransformVertex((float *)&world, flightStart);
+	TransformVertex((float *)&world, &flightStart.x);
 	PopMatrix();
 	new CFallingCan(this, childActID, eACTFLAG_NONE, &world, this->pos, rotation);
 }
@@ -7350,8 +7350,8 @@ void CFallingCan::Exec0Event() {
 			RotateX(subject->drawAngles[0]);
 			RotateZ(subject->drawAngles[2]);
 			RotateY(subject->drawAngles[1] + 0x8000);
-			float offset[3] = { 0.5f, 17.0f, 0.0f };
-			TransformVertex((float *)&goal, offset);
+			D3DVECTOR offset = { 0.5f, 17.0f, 0.0f };
+			TransformVertex((float *)&goal, &offset.x);
 		}
 	}
 	float inverse = 1.0f / duration;
@@ -7406,19 +7406,19 @@ void CCanCatchCamera::Exec1Event() {
 			RotateX(subject->drawAngles[0]);
 			RotateZ(subject->drawAngles[2]);
 			RotateY(subject->drawAngles[1] + 0x8000);
-			float offset[3] = { 0.0f, 18.0f, 40.0f };
-			TransformVertex(cameraPosition, offset);
-			cameraTarget[0] = subject->attachPointsWorld[3].x;
-			cameraTarget[1] = subject->attachPointsWorld[3].y;
-			cameraTarget[2] = subject->attachPointsWorld[3].z;
+			D3DVECTOR offset = { 0.0f, 18.0f, 40.0f };
+			TransformVertex(&cameraPosition.x, &offset.x);
+			cameraTarget.x = subject->attachPointsWorld[3].x;
+			cameraTarget.y = subject->attachPointsWorld[3].y;
+			cameraTarget.z = subject->attachPointsWorld[3].z;
 			cameraFov = 0x2000;
 			cameraRoll = 0xAAA;
 			PopMatrix();
 			CFallingCan * projectile = (CFallingCan *)g_lpActMan->GetAction(parent->childActID);
 			if (projectile != NULL) {
-				cameraTarget[0] = projectile->position.x;
-				cameraTarget[1] = projectile->position.y;
-				cameraTarget[2] = projectile->position.z;
+				cameraTarget.x = projectile->position.x;
+				cameraTarget.y = projectile->position.y;
+				cameraTarget.z = projectile->position.z;
 			}
 		}
 	}
@@ -7430,9 +7430,9 @@ void CCanCatchCamera::DrawListEvent(unsigned phase) {
 	if (cameraActive != 0 && phase == eDRAWPHASE_CAMERA) {
 		g_pMGameGLInterface->setViewport(NULL);
 		g_pMGameGLInterface->SetProjection(cameraFov, 1.0f, 5000.0f);
-		LookAt(cameraPosition, cameraTarget, cameraRoll);
-		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)cameraPosition);
-		g_lightStack.LoadLightSettings((D3DVECTOR *)cameraPosition);
+		LookAt(&cameraPosition.x, &cameraTarget.x, cameraRoll);
+		g_stageRegions.UpdateVisibleRegions(&cameraPosition);
+		g_lightStack.LoadLightSettings(&cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
 		g_lpActMan->DrawChildren();
 	}

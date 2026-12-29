@@ -171,10 +171,10 @@ void CMissionMap::DrawFlagMarker() {
 // Symbol: ?HeadingBetween@CMissionMap@@QAEHPAM0@Z
 // The heading from one point to another, in 16-bit angles.
 int CMissionMap::HeadingBetween(float * from, float * to) {
-    float d[3];
-    d[0] = to[0] - from[0];
-    d[2] = to[2] - from[2];
-    return ATan(d[0], d[2]);
+    D3DVECTOR d;
+    d.x = to[0] - from[0];
+    d.z = to[2] - from[2];
+    return ATan(d.x, d.z);
 }
 
 // Address: 0x00111C10
@@ -208,10 +208,10 @@ void CMissionMap::DrawPath() {
         }
         int next = this->pathIndex + 1;
         if (next >= this->pathCount) next = 0;
-        float d[3];
-        d[0] = this->path[next].x - this->path[this->pathIndex].x;
-        d[2] = this->path[next].z - this->path[this->pathIndex].z;
-        int angle = ATan(d[0], d[2]);
+        D3DVECTOR d;
+        d.x = this->path[next].x - this->path[this->pathIndex].x;
+        d.z = this->path[next].z - this->path[this->pathIndex].z;
+        int angle = ATan(d.x, d.z);
         if (this->sprites[eMAPSPRITE_ARROW] != NULL) {
             PushMatrix();
             TranslateCoord(&this->path[this->pathIndex].x);

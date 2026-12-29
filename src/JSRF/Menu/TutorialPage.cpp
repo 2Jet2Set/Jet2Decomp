@@ -12,7 +12,7 @@ CTutorialPage, the page of the full garage menu with the tutorial entries.
 extern char ** g_tutorialLabels[5];
 extern char ** tutorialNames[5];
 // Positions (x, y, z) of the 13 entries
-extern float g_tutorialPlaces[13][3];
+extern D3DVECTOR g_tutorialPlaces[13];
 
 // Address: 0x0011D230
 // Status: matching
@@ -99,7 +99,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 			int pick;
 			if (i != this->selected && (pick = menu->ItemValue(eROBOYPAGE_TUTORIAL, i)) >= 0 && pick <= 1 && this->sprites[pick] != NULL) {
 				PushMatrix();
-				TranslateCoord(g_tutorialPlaces[i]);
+				TranslateCoord(&g_tutorialPlaces[i].x);
 				Scale(0.8f, 0.8f, 0.8f);
 				this->sprites[pick]->Draw(NULL, 0.0f);
 				PopMatrix();
@@ -108,7 +108,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 		int pick = menu->ItemValue(eROBOYPAGE_TUTORIAL, this->selected);
 		if (pick >= 0 && pick <= 1) {
 			PushMatrix();
-			TranslateCoord(g_tutorialPlaces[this->selected]);
+			TranslateCoord(&g_tutorialPlaces[this->selected].x);
 			if (this->flash >= 0.0f && this->sprites[pick] != NULL) {
 				float scale = ((0.5f - this->flash) + 1.0f) * 0.8f;
 				PushMatrix();
@@ -409,5 +409,5 @@ char ** tutorialNames[5] = {
 };
 
 // Address: 0x00225910
-float g_tutorialPlaces[13][3] = { { 9.0f, -17.665049f, -1.5f }, { 12.8f, -17.665049f, -1.5f }, { 16.599987f, -17.665049f, -1.5f }, { 20.399979f, -17.665049f, -1.5f }, { 24.199963f, -17.665049f, -1.5f }, { 27.999954f, -17.665049f, -1.5f }, { 31.79995f, -17.665049f, -1.5f }, { 35.59994f, -17.665049f, -1.5f }, { 39.399937f, -17.665049f, -1.5f }, { 43.199955f, -17.665049f, -1.5f }, { 46.999958f, -17.665049f, -1.5f }, { 50.79992f, -17.665049f, -1.5f }, { 54.599945f, -17.665049f, -1.5f } };
+D3DVECTOR g_tutorialPlaces[13] = { { 9.0f, -17.665049f, -1.5f }, { 12.8f, -17.665049f, -1.5f }, { 16.599987f, -17.665049f, -1.5f }, { 20.399979f, -17.665049f, -1.5f }, { 24.199963f, -17.665049f, -1.5f }, { 27.999954f, -17.665049f, -1.5f }, { 31.79995f, -17.665049f, -1.5f }, { 35.59994f, -17.665049f, -1.5f }, { 39.399937f, -17.665049f, -1.5f }, { 43.199955f, -17.665049f, -1.5f }, { 46.999958f, -17.665049f, -1.5f }, { 50.79992f, -17.665049f, -1.5f }, { 54.599945f, -17.665049f, -1.5f } };
 

@@ -28,9 +28,9 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		this->players[i] = 0;
 	}
 	this->frame = NULL;
-	this->position[0] = -32.0f;
-	this->position[1] = 24.0f;
-	this->position[2] = 1220.0f;
+	this->position.x = -32.0f;
+	this->position.y = 24.0f;
+	this->position.z = 1220.0f;
 	this->versusMode = g_lpActMan->GetGlobal(eGLOBAL_VERSUSGAME);
 	this->versusPlayerCount = g_lpActMan->GetGlobal(eGLOBAL_VERSUSPLAYERS);
 	this->teamSetup = g_lpActMan->GetGlobal(eGLOBAL_VERSUSTEAMS);
@@ -311,7 +311,7 @@ void CLapMarkers::DrawListDefault(unsigned phase) {
 		}
 		g_pMGameGLInterface->SetDepthBias(-24.9f);
 		PushIdentityMatrix();
-		TranslateCoord(this->position);
+		TranslateCoord(&this->position.x);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;

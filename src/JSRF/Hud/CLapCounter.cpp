@@ -39,16 +39,16 @@ CLapCounter::CLapCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 			this->vertices[3][i].colour = -1;
 			this->vertices[3][i].specular = 0xFFFFFF;
 		}
-		this->vertices[0][0].x = g_lapDigitX + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
-		this->vertices[0][0].y = g_lapDigitY + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
+		this->vertices[0][0].x = g_lapDigitX + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x;
+		this->vertices[0][0].y = g_lapDigitY + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y;
 		this->vertices[0][1].x = this->vertices[0][0].x + 25.0f;
 		this->vertices[0][1].y = this->vertices[0][0].y;
 		this->vertices[0][2].x = this->vertices[0][0].x;
 		this->vertices[0][2].y = this->vertices[0][0].y + 27.0f;
 		this->vertices[0][3].x = this->vertices[0][1].x;
 		this->vertices[0][3].y = this->vertices[0][2].y;
-		this->vertices[2][0].x = g_lapsDigitX + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
-		this->vertices[2][0].y = g_lapsDigitY + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
+		this->vertices[2][0].x = g_lapsDigitX + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x;
+		this->vertices[2][0].y = g_lapsDigitY + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y;
 		this->vertices[2][1].x = this->vertices[2][0].x + 16.0f;
 		this->vertices[2][1].y = this->vertices[2][0].y;
 		this->vertices[2][2].x = this->vertices[2][0].x;
@@ -63,8 +63,8 @@ CLapCounter::CLapCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		this->vertices[2][2].v = g_hudDigitGlyphs[this->laps].v1;
 		this->vertices[2][3].u = g_hudDigitGlyphs[this->laps].u1;
 		this->vertices[2][3].v = g_hudDigitGlyphs[this->laps].v1;
-		this->vertices[1][0].x = g_hudGlyphPositions[eHUDGLYPH_SLASH][0] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
-		this->vertices[1][0].y = g_hudGlyphPositions[eHUDGLYPH_SLASH][1] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
+		this->vertices[1][0].x = g_hudGlyphPositions[eHUDGLYPH_SLASH][0] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x;
+		this->vertices[1][0].y = g_hudGlyphPositions[eHUDGLYPH_SLASH][1] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y;
 		this->vertices[1][1].x = g_hudGlyphSizes[eHUDGLYPH_SLASH][0] + this->vertices[1][0].x;
 		this->vertices[1][1].y = this->vertices[1][0].y;
 		this->vertices[1][2].x = this->vertices[1][0].x;
@@ -79,8 +79,8 @@ CLapCounter::CLapCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		this->vertices[1][2].v = g_hudGlyphs[eHUDGLYPH_SLASH].v1;
 		this->vertices[1][3].u = g_hudGlyphs[eHUDGLYPH_SLASH].u1;
 		this->vertices[1][3].v = g_hudGlyphs[eHUDGLYPH_SLASH].v1;
-		this->vertices[3][0].x = g_hudGlyphPositions[eHUDGLYPH_LAP][0] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
-		this->vertices[3][0].y = g_hudGlyphPositions[eHUDGLYPH_LAP][1] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
+		this->vertices[3][0].x = g_hudGlyphPositions[eHUDGLYPH_LAP][0] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x;
+		this->vertices[3][0].y = g_hudGlyphPositions[eHUDGLYPH_LAP][1] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y;
 		this->vertices[3][1].x = g_hudGlyphSizes[eHUDGLYPH_LAP][0] + this->vertices[3][0].x;
 		this->vertices[3][1].y = this->vertices[3][0].y;
 		this->vertices[3][2].x = this->vertices[3][0].x;
@@ -135,16 +135,16 @@ void CLapCounter::Exec0Default() {
 		this->lapMade = this->lap;
 		this->phase = PHASE_PLACES;
 	case PHASE_PLACES:
-		this->vertices[0][0].x = g_lapDigitX + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
-		this->vertices[0][0].y = g_lapDigitY + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
+		this->vertices[0][0].x = g_lapDigitX + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x;
+		this->vertices[0][0].y = g_lapDigitY + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y;
 		this->vertices[0][1].x = this->vertices[0][0].x + 25.0f;
 		this->vertices[0][1].y = this->vertices[0][0].y;
 		this->vertices[0][2].x = this->vertices[0][0].x;
 		this->vertices[0][2].y = this->vertices[0][0].y + 27.0f;
 		this->vertices[0][3].x = this->vertices[0][1].x;
 		this->vertices[0][3].y = this->vertices[0][2].y;
-		this->vertices[2][0].x = g_lapsDigitX + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
-		this->vertices[2][0].y = g_lapsDigitY + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
+		this->vertices[2][0].x = g_lapsDigitX + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x;
+		this->vertices[2][0].y = g_lapsDigitY + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y;
 		this->vertices[2][1].x = this->vertices[2][0].x + 16.0f;
 		this->vertices[2][1].y = this->vertices[2][0].y;
 		this->vertices[2][2].x = this->vertices[2][0].x;
@@ -159,8 +159,8 @@ void CLapCounter::Exec0Default() {
 		this->vertices[2][2].v = g_hudDigitGlyphs[this->laps].v1;
 		this->vertices[2][3].u = g_hudDigitGlyphs[this->laps].u1;
 		this->vertices[2][3].v = g_hudDigitGlyphs[this->laps].v1;
-		this->vertices[1][0].x = g_hudGlyphPositions[eHUDGLYPH_SLASH][0] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
-		this->vertices[1][0].y = g_hudGlyphPositions[eHUDGLYPH_SLASH][1] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
+		this->vertices[1][0].x = g_hudGlyphPositions[eHUDGLYPH_SLASH][0] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x;
+		this->vertices[1][0].y = g_hudGlyphPositions[eHUDGLYPH_SLASH][1] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y;
 		this->vertices[1][1].x = g_hudGlyphSizes[eHUDGLYPH_SLASH][0] + this->vertices[1][0].x;
 		this->vertices[1][1].y = this->vertices[1][0].y;
 		this->vertices[1][2].x = this->vertices[1][0].x;
@@ -175,8 +175,8 @@ void CLapCounter::Exec0Default() {
 		this->vertices[1][2].v = g_hudGlyphs[eHUDGLYPH_SLASH].v1;
 		this->vertices[1][3].u = g_hudGlyphs[eHUDGLYPH_SLASH].u1;
 		this->vertices[1][3].v = g_hudGlyphs[eHUDGLYPH_SLASH].v1;
-		this->vertices[3][0].x = g_hudGlyphPositions[eHUDGLYPH_LAP][0] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
-		this->vertices[3][0].y = g_hudGlyphPositions[eHUDGLYPH_LAP][1] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
+		this->vertices[3][0].x = g_hudGlyphPositions[eHUDGLYPH_LAP][0] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x;
+		this->vertices[3][0].y = g_hudGlyphPositions[eHUDGLYPH_LAP][1] + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y;
 		this->vertices[3][1].x = g_hudGlyphSizes[eHUDGLYPH_LAP][0] + this->vertices[3][0].x;
 		this->vertices[3][1].y = this->vertices[3][0].y;
 		this->vertices[3][2].x = this->vertices[3][0].x;
@@ -291,4 +291,4 @@ float g_lapsDigitX = 520.0f;
 float g_lapsDigitY = 122.0f;
 
 // Address: 0x00220360
-float g_lapLayoutOffsets[20][3] = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -429.0f, 257.0f, 0.0f }, { -149.0f, 257.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -429.0f, 82.0f, 0.0f }, { -149.0f, 82.0f, 0.0f }, { -309.0f, 290.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -429.0f, 82.0f, 0.0f }, { -149.0f, 82.0f, 0.0f }, { -429.0f, 290.0f, 0.0f }, { -149.0f, 290.0f, 0.0f } };
+D3DVECTOR g_lapLayoutOffsets[20] = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -429.0f, 257.0f, 0.0f }, { -149.0f, 257.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -429.0f, 82.0f, 0.0f }, { -149.0f, 82.0f, 0.0f }, { -309.0f, 290.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -429.0f, 82.0f, 0.0f }, { -149.0f, 82.0f, 0.0f }, { -429.0f, 290.0f, 0.0f }, { -149.0f, 290.0f, 0.0f } };

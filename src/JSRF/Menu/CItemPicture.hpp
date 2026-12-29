@@ -9,7 +9,7 @@ faded in, pulsed and faded out.
 #include "../Hud/CTargetMarker.hpp"   // CMissionWindow, and the models (CModel)
 
 // Where the pictures sit, by player + 4 * the number of cameras
-extern float g_itemPictureOffsets[20][3];
+extern D3DVECTOR g_itemPictureOffsets[20];
 
 struct CItemPicture : CActBase {
 	enum {

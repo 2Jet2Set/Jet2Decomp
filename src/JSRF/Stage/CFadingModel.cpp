@@ -141,9 +141,9 @@ CKigurumiPiece::CKigurumiPiece(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	this->life = 1.0f;
 	this->bounced = 0;
 	MGLROTATE rotation;
-	rotation.axis[0] = 0.0f;
-	rotation.axis[1] = 1.0f;
-	rotation.axis[2] = 0.0f;
+	rotation.axis.x = 0.0f;
+	rotation.axis.y = 1.0f;
+	rotation.axis.z = 0.0f;
 	rotation.angle = 0x4000;
 	if ((int)this->position.x & 1) {
 		rotation.angle = -0x4000;

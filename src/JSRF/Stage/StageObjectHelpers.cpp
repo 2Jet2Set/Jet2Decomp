@@ -33,7 +33,7 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 	int hit = 0;
 	memset(out, 0, sizeof(*out));
 	ColliderResult * contact = *results;
-	float forward[3] = {0.0f, 0.0f, -1.0f};
+	D3DVECTOR forward = {0.0f, 0.0f, -1.0f};
 	D3DVECTOR left;
 	D3DVECTOR right;
 	while (contact != NULL) {
@@ -45,9 +45,9 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 				PushMatrix();
 				IdentityMatrix();
 				RotateY(angle - 0x4000);
-				TransformVertex(&left.x, forward);
+				TransformVertex(&left.x, &forward.x);
 				RotateY(0x8000);
-				TransformVertex(&right.x, forward);
+				TransformVertex(&right.x, &forward.x);
 				PopMatrix();
 				float side[2];
 				side[0] = left.z * -contact->normal.x - left.x * -contact->normal.z;

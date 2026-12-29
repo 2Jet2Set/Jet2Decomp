@@ -129,7 +129,7 @@ struct GrindPathRow {
 
 // A bone of a part
 struct PlayerPartBone {
-	float position[3];
+	D3DVECTOR position;
 	float radius;
 	UINT  node;
 	BOOL  enabled;

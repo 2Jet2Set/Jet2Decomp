@@ -13,8 +13,8 @@ children.
 extern D3DRECT g_menuViewport;
 
 struct CVersusCamera : CDrawBase {
-	float  from[3];   // 0x98, where the camera is
-	float  to[3];     // 0xA4, the point it looks at
+	D3DVECTOR from;   // 0x98, where the camera is
+	D3DVECTOR to;     // 0xA4, the point it looks at
 
 	CVersusCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CVersusCamera();

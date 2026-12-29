@@ -50,7 +50,7 @@ BOOL CTrtSoundXbox::PlaceSound(int handle, D3DVECTOR * position) {
 	} else {
 		CDrawBase * camera = (CDrawBase *)g_lpActMan->GetAction(eACTID_PLAYERCAMERA_MIN);
 		if (camera != NULL) {
-			place = *(D3DVECTOR *)camera->cameraPosition;
+			place = camera->cameraPosition;
 		} else {
 			memset(&place, 0, sizeof(place));
 		}

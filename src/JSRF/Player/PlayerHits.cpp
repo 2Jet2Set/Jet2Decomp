@@ -15,7 +15,7 @@ int CPlayer::MoveWallRide(int * push) {
 	D3DVECTOR pos;
 	D3DVECTOR normal;
 	D3DVECTOR next;
-	float side[3];
+	D3DVECTOR side;
 	D3DVECTOR offset;
 	D3DVECTOR points[5];
 	D3DVECTOR ray[3]; // from, to for the +radius side, to for the -radius side
@@ -49,14 +49,14 @@ int CPlayer::MoveWallRide(int * push) {
 		RotateX(-this->savedPitch);
 		TranslateCoord(&this->probePoints[22].x);
 		TransformVertex(&ray[0].x, NULL);
-		side[0] = this->stats->move[this->invincible].wallProbe[0];
-		side[1] = 0.0f;
-		side[2] = 0.0f;
-		TransformVertex(&ray[1].x, side);
-		side[0] = -this->stats->move[this->invincible].wallProbe[0];
-		side[1] = 0.0f;
-		side[2] = 0.0f;
-		TransformVertex(&ray[2].x, side);
+		side.x = this->stats->move[this->invincible].wallProbe[0];
+		side.y = 0.0f;
+		side.z = 0.0f;
+		TransformVertex(&ray[1].x, &side.x);
+		side.x = -this->stats->move[this->invincible].wallProbe[0];
+		side.y = 0.0f;
+		side.z = 0.0f;
+		TransformVertex(&ray[2].x, &side.x);
 		PopMatrix();
 		BOOL wall = FALSE;
 		if (this->wallOnLeft) {

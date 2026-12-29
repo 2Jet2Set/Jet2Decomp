@@ -1207,7 +1207,7 @@ void CPlayer::UpdatePose() {
 				if (this->parts[part].bones[bone].enabled != 0) {
 					D3DVECTOR4 vertex;
 					this->models[this->modelIndex]->LoadMeshMatrix(this->parts[part].bones[bone].node);
-					TransformVertex(&vertex.x, this->parts[part].bones[bone].position);
+					TransformVertex(&vertex.x, &this->parts[part].bones[bone].position.x);
 					vertex.w = this->parts[part].bones[bone].radius;
 					this->partObjects[part]->AddSphere(&vertex.x);
 				}

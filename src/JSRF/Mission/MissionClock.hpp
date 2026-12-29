@@ -10,7 +10,7 @@ digits each.
 #include "../../MUSASHI/MMath.hpp"
 
 // Where the clock stands, by player + 4 * the number of cameras
-extern float g_clockOrigins[20][3];
+extern D3DVECTOR g_clockOrigins[20];
 // Where the digits and the separators stand, by pair + 2 * type
 extern float g_clockMinutePositions[14][2];
 extern float g_clockSecondPositions[14][2];

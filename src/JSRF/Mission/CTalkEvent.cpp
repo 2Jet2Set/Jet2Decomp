@@ -360,8 +360,8 @@ void CTalkEvent::PlaceCamera(int matrixIndex) {
 	TransformVertex((float *)&position, (float *)&position);
 	camera->finalEye = position;
 	camera->pos = position;
-	*(D3DVECTOR *)camera->cameraPosition = position;
-	*(D3DVECTOR *)camera->lastCameraPosition = position;
+	camera->cameraPosition = position;
+	camera->lastCameraPosition = position;
 	// y first: the other way round it compiles differently
 	position.y = 0.0f;
 	position.x = this->targetOffset.x;
@@ -373,8 +373,8 @@ void CTalkEvent::PlaceCamera(int matrixIndex) {
 	TransformVertex((float *)&position, (float *)&position);
 	camera->finalTarget = position;
 	camera->target = position;
-	*(D3DVECTOR *)camera->cameraTarget = position;
-	*(D3DVECTOR *)camera->lastCameraTarget = position;
+	camera->cameraTarget = position;
+	camera->lastCameraTarget = position;
 	PopMatrix();
 	switch (this->roll) {
 	case 1:

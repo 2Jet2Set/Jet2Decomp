@@ -13,8 +13,8 @@ queries for enemies, players, tags, talk characters and lock-on points, and the 
 // Finds the water at a point (from 5 above to 1 below it, in the frame of the angles) and keeps the point on its
 // surface and its attribute.
 void CPlayer::FindWater(D3DVECTOR * position, int * angles) {
-	float up[3];
-	float down[3];
+	D3DVECTOR up;
+	D3DVECTOR down;
 	D3DVECTOR to;
 	D3DVECTOR from;
 	SegmentHits probe;
@@ -23,14 +23,14 @@ void CPlayer::FindWater(D3DVECTOR * position, int * angles) {
 	RotateX(angles[0]);
 	RotateZ(angles[2]);
 	RotateY(angles[1]);
-	up[0] = 0.0f;
-	up[1] = 5.0f;
-	up[2] = 0.0f;
-	TransformVertex(&from.x, up);
-	down[0] = 0.0f;
-	down[1] = -1.0f;
-	down[2] = 0.0f;
-	TransformVertex(&to.x, down);
+	up.x = 0.0f;
+	up.y = 5.0f;
+	up.z = 0.0f;
+	TransformVertex(&from.x, &up.x);
+	down.x = 0.0f;
+	down.y = -1.0f;
+	down.z = 0.0f;
+	TransformVertex(&to.x, &down.x);
 	PopMatrix();
 	if (g_collisionManager.TraceSegment(&this->stageQuery.results, &from, &to, &probe, eSURFACE_WATER, -1)) {
 		void * hit;
@@ -182,19 +182,19 @@ void CPlayer::AddStageQueries() {
 // Looks for a rail near the segment from `from` to point and takes the nearest: its point, rail and
 // segment, and the way along it.
 BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL wantsHandplant) {
-	float forward[3];
+	D3DVECTOR forward;
 	D3DVECTOR dir;
 	GrindPathHits hits;
 	D3DVECTOR segment[2];
 	PushIdentityMatrix();
 	RotateY(this->lipHeading);
-	forward[0] = 0.0f;
-	forward[1] = 0.0f;
-	forward[2] = 1.0f;
+	forward.x = 0.0f;
+	forward.y = 0.0f;
+	forward.z = 1.0f;
 	if (!(this->speedForwards >= 0.0f)) {
-		forward[2] = -1.0f;
+		forward.z = -1.0f;
 	}
-	TransformNormal(&dir.x, forward);
+	TransformNormal(&dir.x, &forward.x);
 	dir.y = 0.0f;
 	PopMatrix();
 	UINT mask = wantsHandplant ? eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_RAILBACKS | eFINDRAILS_LIPS
@@ -254,19 +254,19 @@ BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL wantsHandplant)
 // Status: matching
 // As FindRail for the lips of halfpipes.
 BOOL CPlayer::FindLip(D3DVECTOR * point, D3DVECTOR * from) {
-	float forward[3];
+	D3DVECTOR forward;
 	D3DVECTOR dir;
 	GrindPathHits hits;
 	D3DVECTOR segment[2];
 	PushIdentityMatrix();
 	RotateY(this->lipHeading);
-	forward[0] = 0.0f;
-	forward[1] = 0.0f;
-	forward[2] = 1.0f;
+	forward.x = 0.0f;
+	forward.y = 0.0f;
+	forward.z = 1.0f;
 	if (!(this->speedForwards >= 0.0f)) {
-		forward[2] = -1.0f;
+		forward.z = -1.0f;
 	}
-	TransformNormal(&dir.x, forward);
+	TransformNormal(&dir.x, &forward.x);
 	dir.y = 0.0f;
 	PopMatrix();
 	if ((vDist(from, point) > 0.0f &&
@@ -525,21 +525,21 @@ void CPlayer::MapBetweenTriangles(D3DVECTOR * out, D3DVECTOR * a, D3DVECTOR * b,
 int CPlayer::TriangleTurn(D3DVECTOR * a, D3DVECTOR * b, int * angles) {
 	D3DVECTOR rb;
 	D3DVECTOR ra;
-	float da[3];
-	float db[3];
-	da[0] = (a[1].x - a[0].x) + (a[2].x - a[0].x);
-	da[1] = (a[1].y - a[0].y) + (a[2].y - a[0].y);
-	da[2] = (a[1].z - a[0].z) + (a[2].z - a[0].z);
-	db[0] = (b[1].x - b[0].x) + (b[2].x - b[0].x);
-	db[1] = (b[1].y - b[0].y) + (b[2].y - b[0].y);
-	db[2] = (b[1].z - b[0].z) + (b[2].z - b[0].z);
+	D3DVECTOR da;
+	D3DVECTOR db;
+	da.x = (a[1].x - a[0].x) + (a[2].x - a[0].x);
+	da.y = (a[1].y - a[0].y) + (a[2].y - a[0].y);
+	da.z = (a[1].z - a[0].z) + (a[2].z - a[0].z);
+	db.x = (b[1].x - b[0].x) + (b[2].x - b[0].x);
+	db.y = (b[1].y - b[0].y) + (b[2].y - b[0].y);
+	db.z = (b[1].z - b[0].z) + (b[2].z - b[0].z);
 	PushIdentityMatrix();
 	RotateX(angles[0]);
 	RotateZ(angles[2]);
 	RotateY(0x8000);
 	TransposeMatrix();
-	TransformNormal(&ra.x, da);
-	TransformNormal(&rb.x, db);
+	TransformNormal(&ra.x, &da.x);
+	TransformNormal(&rb.x, &db.x);
 	PopMatrix();
 	ra.y = 0.0f;
 	rb.y = 0.0f;
@@ -1102,22 +1102,22 @@ int CPlayer::FindMarkToPaint(CSysTagManagerChild * tag) {
 // Status: matching
 // Moves the tag on the player's back to 25 above the player.
 void CPlayer::PlaceBackTag() {
-	float offset[3];
+	D3DVECTOR offset;
 	D3DVECTOR point;
 	if (this->hasBackTag && g_lpTagManager.FindTag(this->backTagId) != NULL) {
 		if (!g_lpTagManager.IsTagActive(this->backTagId)) {
 			g_lpTagManager.SetTagActive(this->backTagId, TRUE);
 		}
-		offset[0] = 0.0f;
-		offset[1] = 25.0f;
-		offset[2] = 0.0f;
+		offset.x = 0.0f;
+		offset.y = 25.0f;
+		offset.z = 0.0f;
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
 		RotateX(this->angles[0]);
 		RotateZ(this->angles[2]);
 		RotateY(this->angles[1] + 0x8000);
 		g_lpTagManager.RefreshTag(this->backTagId);
-		TransformVertex(&point.x, offset);
+		TransformVertex(&point.x, &offset.x);
 		PopMatrix();
 		g_lpTagManager.SetTagPosition(this->backTagId, &point);
 	}
@@ -1383,17 +1383,17 @@ void CPlayer::SetupSphereQuery() {
 // a direct return instead changes tail merging and the result's scheduling:
 // the original clears ebx between the argument pushes and the angle call.
 int CPlayer::PlayerContactSide(ColliderResult * contact) {
-	float forward[3];
+	D3DVECTOR forward;
 	D3DVECTOR dir;
 	int result;
 	PushIdentityMatrix();
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
 	RotateY(this->angles[1]);
-	forward[0] = 0.0f;
-	forward[1] = 0.0f;
-	forward[2] = 1.0f;
-	TransformNormal(&dir.x, forward);
+	forward.x = 0.0f;
+	forward.y = 0.0f;
+	forward.z = 1.0f;
+	TransformNormal(&dir.x, &forward.x);
 	PopMatrix();
 	switch (contact->otherPart) {
 	case 1:
@@ -1508,17 +1508,17 @@ done:
 // As PlayerContactSide for any other contact: by the way the player faces, whether the two move against each
 // other, and the part of the player hit.
 int CPlayer::ContactSide(ColliderResult * contact) {
-	float forward[3];
+	D3DVECTOR forward;
 	D3DVECTOR dir;
 	int result;
 	PushIdentityMatrix();
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
 	RotateY(this->angles[1]);
-	forward[0] = 0.0f;
-	forward[1] = 0.0f;
-	forward[2] = 1.0f;
-	TransformNormal(&dir.x, forward);
+	forward.x = 0.0f;
+	forward.y = 0.0f;
+	forward.z = 1.0f;
+	TransformNormal(&dir.x, &forward.x);
 	PopMatrix();
 	if (vDot(&contact->normal, &dir) >= 0.0f) {
 		if (vDot(&contact->selfVelocity, &contact->otherVelocity) <= 0.0f) {
@@ -1784,11 +1784,11 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 	RotateZ(angles[2]);
 	RotateY(angles[1]);
 	{
-		float forward[3];
-		forward[0] = 0.0f;
-		forward[1] = 0.0f;
-		forward[2] = 1.0f;
-		TransformNormal(&dir.x, forward);
+		D3DVECTOR forward;
+		forward.x = 0.0f;
+		forward.y = 0.0f;
+		forward.z = 1.0f;
+		TransformNormal(&dir.x, &forward.x);
 	}
 	dir.y = 1.0f;
 	PopMatrix();
@@ -2039,7 +2039,7 @@ void CPlayer::FindFreePlace(D3DVECTOR * position, int * angles) {
 // player's pitch, and the player's height against takeoffY says whether to search up or down.
 BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 	D3DVECTOR up;
-	float forward[3];
+	D3DVECTOR forward;
 	D3DVECTOR dir;
 	GrindPathHits hits;
 	D3DVECTOR segment[2];
@@ -2047,13 +2047,13 @@ BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 	TranslateCoord(&from->x);
 	RotateY(this->angles[1]);
 	RotateX(-this->pitch);
-	forward[0] = 0.0f;
-	forward[1] = 0.0f;
-	forward[2] = 1.0f;
+	forward.x = 0.0f;
+	forward.y = 0.0f;
+	forward.z = 1.0f;
 	if (!(this->speedForwards >= 0.0f)) {
-		forward[2] = -1.0f;
+		forward.z = -1.0f;
 	}
-	TransformNormal(&dir.x, forward);
+	TransformNormal(&dir.x, &forward.x);
 	dir.y = 0.0f;
 	if (this->speedForwards >= 0.0f) {
 		Translate(0.0f, 0.0f, this->stats->move[this->invincible].stepDistance);
@@ -2243,35 +2243,35 @@ BOOL CPlayer::LandOnGrindSurface() {
 	D3DVECTOR side;
 	D3DVECTOR * current;
 	D3DVECTOR * previous;
-	float down[3];
+	D3DVECTOR down;
 	D3DVECTOR dir;
 	SegmentHits probe;
 	D3DVECTOR point;
 	D3DVECTOR seg[2];
 	int yaw = ATan(this->railDirection.x, this->railDirection.z);
 	{
-		float forward[3];
+		D3DVECTOR forward;
 		PushIdentityMatrix();
 		RotateY(yaw);
-		forward[0] = 0.0f;
-		forward[1] = 0.0f;
-		forward[2] = 1.0f;
-		TransformNormal(&dir.x, forward);
+		forward.x = 0.0f;
+		forward.y = 0.0f;
+		forward.z = 1.0f;
+		TransformNormal(&dir.x, &forward.x);
 		PopMatrix();
 	}
-	down[0] = 0.0f;
-	down[1] = -1.0f;
-	down[2] = 0.0f;
+	down.x = 0.0f;
+	down.y = -1.0f;
+	down.z = 0.0f;
 	if (this->railFlags & eGRINDPATH_LIPFLIPPED) {
 		if (this->railBackwards) {
-			vVecProd(&side, (D3DVECTOR *)down, &dir);
+			vVecProd(&side, &down, &dir);
 		} else {
-			vVecProd(&side, &dir, (D3DVECTOR *)down);
+			vVecProd(&side, &dir, &down);
 		}
 	} else if (this->railBackwards) {
-		vVecProd(&side, &dir, (D3DVECTOR *)down);
+		vVecProd(&side, &dir, &down);
 	} else {
-		vVecProd(&side, (D3DVECTOR *)down, &dir);
+		vVecProd(&side, &down, &dir);
 	}
 	vNormalized(&side, &side);
 	seg[0] = this->position;

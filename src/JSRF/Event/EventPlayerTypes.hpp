@@ -293,7 +293,7 @@ extern char * g_talkSpeakerNames[6][45];
 
 extern D3DVECTOR g_clothSphereOffset2;
 extern D3DVECTOR g_clothSphereOffset1;
-extern float g_lastStagePosition[3];
+extern D3DVECTOR g_lastStagePosition;
 #include "../Effect/LightStack.hpp"
 
 // Where the police arrive, as the mission has it

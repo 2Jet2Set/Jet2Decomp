@@ -26,15 +26,15 @@ void CTargetMarker::DrawListDefault(unsigned phase) {
 			if ((owner->partFlags & eWINDOWPART_TARGETMARKERS) || (this->flags & FLAG_ALWAYS_SHOWN)) {
 				if (this->sprite != NULL) {
 					BOOL front = FALSE;
-					float position[3];
+					D3DVECTOR position;
 					PushIdentityMatrix();
 					g_pMGameGLInterface->SetProjection(camera->finalFov, 1.0f, 4000.0f);
-					LookAt(camera->cameraPosition, camera->cameraTarget, camera->cameraRoll);
-					TransformVertex(position, &this->position.x);
-					if (position[2] > 1.0f) {
+					LookAt(&camera->cameraPosition.x, &camera->cameraTarget.x, camera->cameraRoll);
+					TransformVertex(&position.x, &this->position.x);
+					if (position.z > 1.0f) {
 						front = TRUE;
 					}
-					g_pMGameGLInterface->ProjectToScreen(this->screen, (D3DVECTOR *)position);
+					g_pMGameGLInterface->ProjectToScreen(this->screen, &position);
 					PopMatrix();
 					g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
 					if (front) {
@@ -51,8 +51,8 @@ void CTargetMarker::DrawListDefault(unsigned phase) {
 						g_lightStack.ApplyPartLights(FALSE);
 						PushIdentityMatrix();
 						TranslateCoord(&this->offset.x);
-						this->PlaceSprite(position);
-						TranslateCoord(position);
+						this->PlaceSprite(&position.x);
+						TranslateCoord(&position.x);
 						Scale(this->scale, this->scale, 1.0f);
 						if (this->alpha > 0.0f) {
 							this->sprite->alphaOverride = this->alpha;

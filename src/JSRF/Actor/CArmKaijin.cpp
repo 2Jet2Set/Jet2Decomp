@@ -82,7 +82,7 @@ void CArmKaijin::PlaceAtStart() {
 	this->armBone = eBONE_RIGHTFOREARM;
 	memset(&this->rotation, 0, sizeof(this->rotation));
 	this->waypointIndex = 1;
-	this->rotation.axis[1] = 1.0f;
+	this->rotation.axis.y = 1.0f;
 	this->waypointStep = 1;
 	this->blink = 1.0f;
 	this->fadeLevel = 1.0f;
@@ -402,12 +402,12 @@ void CArmKaijin::DrawArm() {
 	PushMatrix();
 	TranslateCoord(&this->points[0].x);
 	if (FAbs(dot) < 0.999f) {
-		vVecProd((D3DVECTOR *)rotation.axis, &g_armKaijinDown, &this->startDirection);
-		vNormalized((D3DVECTOR *)rotation.axis, (D3DVECTOR *)rotation.axis);
+		vVecProd(&rotation.axis, &g_armKaijinDown, &this->startDirection);
+		vNormalized(&rotation.axis, &rotation.axis);
 		rotation.angle = ACos(dot);
 		Rotate(&rotation);
 	} else if (dot < 0.0f) {
-		*(D3DVECTOR *)rotation.axis = g_armKaijinSide;
+		rotation.axis = g_armKaijinSide;
 		rotation.angle = 0x8000;
 		Rotate(&rotation);
 	}
@@ -435,13 +435,13 @@ void CArmKaijin::DrawArm() {
 			PushMatrix();
 			TranslateCoord(&this->points[i].x);
 			if (FAbs(dot) < 0.999f) {
-				vVecProd((D3DVECTOR *)rotation.axis, &g_armKaijinDown, &direction);
-				vNormalized((D3DVECTOR *)rotation.axis, (D3DVECTOR *)rotation.axis);
+				vVecProd(&rotation.axis, &g_armKaijinDown, &direction);
+				vNormalized(&rotation.axis, &rotation.axis);
 				rotation.angle = ACos(dot);
 				Rotate(&rotation);
 			} else if (dot < 0.0f) {
 				MGLROTATE flip;
-				*(D3DVECTOR *)flip.axis = g_armKaijinSide;
+				flip.axis = g_armKaijinSide;
 				flip.angle = 0x8000;
 				Rotate(&flip);
 			}
@@ -1315,8 +1315,8 @@ void CArmKaijin::FollowArm() {
 	if (vNormalizedEx(&direction, &direction) > 0.0f) {
 		float slope = vDot(&direction, &armDirection);
 		if (FAbs(slope) < 0.999f) {
-			vVecProd((D3DVECTOR *)this->rotation.axis, &armDirection, &direction);
-			vNormalized((D3DVECTOR *)this->rotation.axis, (D3DVECTOR *)this->rotation.axis);
+			vVecProd(&this->rotation.axis, &armDirection, &direction);
+			vNormalized(&this->rotation.axis, &this->rotation.axis);
 			this->rotation.angle = ACos(slope);
 		}
 	}
@@ -1396,8 +1396,8 @@ int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 		float cosine = vDot(&direction, &this->endDirection);
 		if (FAbs(cosine) < 0.999f) {
 			MGLROTATE turn;
-			vVecProd((D3DVECTOR *)turn.axis, &this->endDirection, &direction);
-			vNormalized((D3DVECTOR *)turn.axis, (D3DVECTOR *)turn.axis);
+			vVecProd(&turn.axis, &this->endDirection, &direction);
+			vNormalized(&turn.axis, &turn.axis);
 			int angle = ACos(cosine) & 0xFFFF;
 			turn.angle = g_missionGeometry->MoveAngleTowards(0, angle, 0x222);
 			PushMatrix();

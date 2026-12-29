@@ -323,8 +323,8 @@ void CHomingProjectile::TurnTowardsTarget(CPlayer * target) {
 		if (vNormalizedEx(&dir, &dir) > 0.0f) {
 			float d = vDot(&dir, &this->flightDirection);
 			if (FAbs(d) < 0.999f) {
-				vVecProd((D3DVECTOR *)rot.axis, &this->flightDirection, &dir);
-				vNormalized((D3DVECTOR *)rot.axis, (D3DVECTOR *)rot.axis);
+				vVecProd(&rot.axis, &this->flightDirection, &dir);
+				vNormalized(&rot.axis, &rot.axis);
 				int angle = ACos(d) & 0xFFFF;
 				int limit = this->flightParams->turnLimit;
 				if ((short)angle > limit) {
@@ -348,7 +348,7 @@ void CHomingProjectile::TurnTowardsTarget(CPlayer * target) {
 	if (vNormalizedEx(&dir, &dir) > 0.0f) {
 		float d = vDot(&dir, &this->flightDirection);
 		if (FAbs(d) < 0.999f) {
-			vVecProd((D3DVECTOR *)rot.axis, &this->flightDirection, &dir);
+			vVecProd(&rot.axis, &this->flightDirection, &dir);
 			int angle = ACos(d) & 0xFFFF;
 			if ((short)angle > this->flightParams->turnLimit) {
 				rot.angle = this->flightParams->turnLimit;
@@ -362,9 +362,9 @@ void CHomingProjectile::TurnTowardsTarget(CPlayer * target) {
 			TransformNormal(&this->flightDirection.x, &this->flightDirection.x);
 			PopMatrix();
 		} else if (d < 0.0f) {
-			rot.axis[0] = 0.0f;
-			rot.axis[1] = 1.0f;
-			rot.axis[2] = 0.0f;
+			rot.axis.x = 0.0f;
+			rot.axis.y = 1.0f;
+			rot.axis.z = 0.0f;
 			rot.angle = this->flightParams->turnLimit;
 			PushMatrix();
 			Rotate(&rot);

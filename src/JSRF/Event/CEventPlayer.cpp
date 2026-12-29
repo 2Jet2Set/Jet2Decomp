@@ -1312,7 +1312,7 @@ void CEventPlayer::DrawTaggedAkumu(int entity, int phase, Motion * animation, fl
 		if (file != NULL) {
 			PushMatrix();
 			LoadMatrix(this->matrix);
-			TranslateCoord(g_lastStagePosition);
+			TranslateCoord(&g_lastStagePosition.x);
 			for (int i = 0; i < 4; i++) {
 				file->models[i]->Draw(file->animations[i], this->lastStageFrames[i]);
 			}
@@ -1361,7 +1361,7 @@ void CEventPlayer::DrawAkumu(int entity, int phase, Motion * animation, float fr
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		PushMatrix();
 		LoadMatrix(this->matrix);
-		TranslateCoord(g_lastStagePosition);
+		TranslateCoord(&g_lastStagePosition.x);
 		for (int i = 0; i < 4; i++) {
 			file->models[i]->Draw(file->animations[i], this->lastStageFrames[i]);
 		}
@@ -1413,8 +1413,8 @@ void CEventPlayer::DrawPatcar(int entity, int phase, Motion * animation, float f
 	}
 	case eDRAWPHASE_SHADOWINCR1:
 	case eDRAWPHASE_SHADOWDECR1: {
-		float offset[3] = { 0.0f, 6.0f, 0.0f };
-		TranslateCoord(offset);
+		D3DVECTOR offset = { 0.0f, 6.0f, 0.0f };
+		TranslateCoord(&offset.x);
 		SET_MODEL_FLAG(data->parts[kind][1], eMODELFLAG_OUTLINED, FALSE);
 		CModel * second = data->parts[kind][1];
 		if (data->hasShadowModel[kind] != 0) {
@@ -1812,7 +1812,7 @@ void CEventPlayer::RunSoundCues(UINT entity) {
 	EventEntity * actor = this->entities[entity];
 	EventEntityRecord * record = actor->record;
 	EventCues * cues = &record->cues;
-	float point[3];
+	D3DVECTOR point;
 	for (UINT i = 0; i < cues->count; i++) {
 		if (cues->start[i] == this->frame) {
 			UINT sound = cues->sound[i];
@@ -1844,10 +1844,10 @@ void CEventPlayer::RunSoundCues(UINT entity) {
 					}
 					model->LoadMeshMatrix(cues->part[i]);
 				}
-				memset(point, 0, sizeof(point));
+				memset(&point, 0, sizeof(point));
 				TranslateCoord(&cues->position[i].x);
-				TransformVertex(point, NULL);
-				SetSoundPosition3D(actor->soundHandles[i], (D3DVECTOR *)point);
+				TransformVertex(&point.x, NULL);
+				SetSoundPosition3D(actor->soundHandles[i], &point);
 				PopMatrix();
 			}
 		} else {
@@ -1963,7 +1963,7 @@ void CEventPlayer::RunEffectCues(UINT entity) {
 	EventEntity * actor = this->entities[entity];
 	EventEntityRecord * record = actor->record;
 	EventEffects * effects = &record->effects;
-	float point[3];
+	D3DVECTOR point;
 	for (UINT i = 0; i < effects->count; i++) {
 		if (effects->start[i] == this->frame) {
 			actor->effectHandles[i] = MakeEventEffect(this->data->effectFiles[effects->kind[i]].records, 0, 0);
@@ -1989,12 +1989,12 @@ void CEventPlayer::RunEffectCues(UINT entity) {
 					}
 					model->LoadMeshMatrix(effects->part[i]);
 				}
-				memset(point, 0, sizeof(point));
+				memset(&point, 0, sizeof(point));
 				TranslateCoord(&effects->position[i].x);
-				TransformVertex(point, NULL);
-				SetEffectPosition(actor->effectHandles[i], (D3DVECTOR *)point);
-				TransformNormal(point, &effects->direction[i].x);
-				SetEffectDirection(actor->effectHandles[i], (D3DVECTOR *)point);
+				TransformVertex(&point.x, NULL);
+				SetEffectPosition(actor->effectHandles[i], &point);
+				TransformNormal(&point.x, &effects->direction[i].x);
+				SetEffectDirection(actor->effectHandles[i], &point);
 				PopMatrix();
 			}
 		} else {
@@ -2240,7 +2240,7 @@ void CEventPlayer::SetDrawStates() {
 	EventData * data = this->data;
 	CEventCamera * camera = (CEventCamera *)g_lpActMan->GetAction(eACTID_EVENTCAMERA);
 	if (data != NULL) {
-		D3DVECTOR * position = (D3DVECTOR *)camera->cameraPosition;
+		D3DVECTOR * position = &camera->cameraPosition;
 		int handle = g_stageRegions.FindRegion(position, this->regionHandle);
 		this->regionHandle = handle;
 		float light = g_stageRegions.GetLightValue(position, handle);
@@ -2709,7 +2709,7 @@ char * g_soundBanks[57] = {
 };
 
 // Address: 0x001EBEE4
-float g_lastStagePosition[3] = { 144.77585f, -658.3994f, 46.67175f };
+D3DVECTOR g_lastStagePosition = { 144.77585f, -658.3994f, 46.67175f };
 
 // Address: 0x001EBEF0
 D3DVECTOR g_clothSphereOffset2 = { -0.002f, 2.026f, -0.0081f };

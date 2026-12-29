@@ -40,7 +40,7 @@ struct ParticleParams {
 	BYTE      pad_0x00[0x100];
 	D3DVECTOR position;                 // 0x100
 	D3DVECTOR direction;                // 0x10C, normalized by the copy
-	float     wind[3];                  // 0x118, blended
+	D3DVECTOR wind;                     // 0x118, blended
 	BYTE      pad_0x124[0x18];
 	float     sizes[9];                 // 0x13C, blended: [0], [1], [3], [4], [6] and [7]
 	float     sizeRange[3];             // 0x160

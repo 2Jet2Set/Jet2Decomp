@@ -73,24 +73,24 @@ void CPlayerBubble::DrawListDefault(unsigned phase) {
 				CActBase * parent = camera->m_lpParent;
 				BOOL front = FALSE;
 				if (parent != NULL) {
-					float position[3];
+					D3DVECTOR position;
 					PushIdentityMatrix();
 					g_pMGameGLInterface->SetProjection(camera->finalFov, 1.0f, 4000.0f);
-					LookAt(camera->cameraPosition, camera->cameraTarget, camera->cameraRoll);
-					TransformVertex(position, &((CPlayer *)parent)->attachPointsWorld[ePLAYERPOINT_BUBBLE].x);
-					if (position[2] > 1.0f) {
+					LookAt(&camera->cameraPosition.x, &camera->cameraTarget.x, camera->cameraRoll);
+					TransformVertex(&position.x, &((CPlayer *)parent)->attachPointsWorld[ePLAYERPOINT_BUBBLE].x);
+					if (position.z > 1.0f) {
 						front = TRUE;
 					}
-					g_pMGameGLInterface->ProjectToScreen(this->screen, (D3DVECTOR *)position);
+					g_pMGameGLInterface->ProjectToScreen(this->screen, &position);
 					g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
 					PopMatrix();
 					if (front) {
 						g_pMGameGLInterface->SetDepthBias(-25.0f);
 						PushIdentityMatrix();
 						TranslateCoord(&this->offset.x);
-						this->PlaceSprite(position);
-						position[2] = 0.0f;
-						TranslateCoord(position);
+						this->PlaceSprite(&position.x);
+						position.z = 0.0f;
+						TranslateCoord(&position.x);
 						this->sprite->Draw(this->animation, this->frame);
 						PopMatrix();
 						g_pMGameGLInterface->SetDepthBias(0.0f);

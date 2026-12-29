@@ -152,10 +152,10 @@ void CPauseMap::DrawTalkMarkers() {
 
 // The heading from one point to another, in 16-bit angles.
 int CPauseMap::HeadingBetween(float * from, float * to) {
-	float d[3];
-	d[0] = to[0] - from[0];
-	d[2] = to[2] - from[2];
-	return ATan(d[0], d[2]);
+	D3DVECTOR d;
+	d.x = to[0] - from[0];
+	d.z = to[2] - from[2];
+	return ATan(d.x, d.z);
 }
 
 // Address: 0x00113E90

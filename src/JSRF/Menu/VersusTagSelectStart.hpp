@@ -35,8 +35,8 @@ extern WCHAR g_vsSaveGameName[16];
 
 // The camera of CVersusTagSelect: a fixed view of the tags
 struct CVersusTagCamera : CDrawBase {
-	float eye[3];      // 0x98, 0, 0, 0
-	float target[3];   // 0xA4, 0, 0, 3000.0
+	D3DVECTOR eye;     // 0x98, 0, 0, 0
+	D3DVECTOR target;  // 0xA4, 0, 0, 3000.0
 
 	CVersusTagCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CVersusTagCamera();

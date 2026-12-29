@@ -88,12 +88,12 @@ void PlayerCamera::Exec1Default() {
 	if (g_modeExec1Functions[this->mode] != NULL) {
 		(this->*g_modeExec1Functions[this->mode])();
 	}
-	this->cameraPosition[0] = this->finalEye.x;
-	this->cameraPosition[1] = this->finalEye.y;
-	this->cameraPosition[2] = this->finalEye.z;
-	this->cameraTarget[0] = this->finalTarget.x;
-	this->cameraTarget[1] = this->finalTarget.y;
-	this->cameraTarget[2] = this->finalTarget.z;
+	this->cameraPosition.x = this->finalEye.x;
+	this->cameraPosition.y = this->finalEye.y;
+	this->cameraPosition.z = this->finalEye.z;
+	this->cameraTarget.x = this->finalTarget.x;
+	this->cameraTarget.y = this->finalTarget.y;
+	this->cameraTarget.z = this->finalTarget.z;
 	this->cameraFov = this->finalFov;
 	this->cameraRoll = this->finalRoll;
 	this->viewYaw = xyToAngle(this->finalTarget.x - this->finalEye.x, this->finalTarget.z - this->finalEye.z);
@@ -138,9 +138,9 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->setViewport(NULL);
 		}
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 1.0f, 5000.0f);
-		LookAt(this->cameraPosition, this->cameraTarget, this->cameraRoll);
-		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)this->cameraPosition);
-		g_lightStack.LoadLightSettings((D3DVECTOR *)this->cameraPosition);
+		LookAt(&this->cameraPosition.x, &this->cameraTarget.x, this->cameraRoll);
+		g_stageRegions.UpdateVisibleRegions(&this->cameraPosition);
+		g_lightStack.LoadLightSettings(&this->cameraPosition);
 		g_lightStack.ApplyPartLights(0);
 		g_lpActMan->DrawChildren();
 		break;

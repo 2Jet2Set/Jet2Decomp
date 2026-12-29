@@ -18,12 +18,12 @@ CFullScreenView::CFullScreenView(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	CDrawBase(lpParent, ActID, ActFlag) {
 	LightSettings light;
 	memset(&light, 0, sizeof(light));
-	this->cameraPosition[0] = 0.0f;
-	this->cameraPosition[1] = 0.0f;
-	this->cameraPosition[2] = 0.0f;
-	this->cameraTarget[0] = 0.0f;
-	this->cameraTarget[1] = 0.0f;
-	this->cameraTarget[2] = 3000.0f;
+	this->cameraPosition.x = 0.0f;
+	this->cameraPosition.y = 0.0f;
+	this->cameraPosition.z = 0.0f;
+	this->cameraTarget.x = 0.0f;
+	this->cameraTarget.y = 0.0f;
+	this->cameraTarget.z = 3000.0f;
 	this->m_Viewport.x1 = 0;
 	this->m_Viewport.y1 = 0;
 	this->m_Viewport.x2 = 640;
@@ -60,7 +60,7 @@ CFullScreenView::~CFullScreenView() {
 void CFullScreenView::DrawListDefault(unsigned phase) {
 	g_pMGameGLInterface->setViewport(&this->m_Viewport);
 	g_pMGameGLInterface->SetProjection(0x3555, 1.0f, 4000.0f);
-	LookAt(this->cameraPosition, this->cameraTarget, 0);
+	LookAt(&this->cameraPosition.x, &this->cameraTarget.x, 0);
 	g_lpActMan->DrawChildren();
 }
 

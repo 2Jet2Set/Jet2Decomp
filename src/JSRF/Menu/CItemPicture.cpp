@@ -186,7 +186,7 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 			g_lightStack.SetPart(&light);
 			g_lightStack.ApplyPartLights(FALSE);
 			if (this->scale > 1.0f) {
-				TranslateCoord(g_itemPictureOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4]);
+				TranslateCoord(&g_itemPictureOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 			}
 			if (this->current >= 0 || this->state == STATE_ROULETTE) {
 				if (this->models[11] != NULL) {
@@ -320,7 +320,7 @@ void CItemPicture::FollowHeldItem() {
 }
 
 // Address: 0x00220B90
-float g_itemPictureOffsets[20][3] = {
+D3DVECTOR g_itemPictureOffsets[20] = {
 	{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
 	{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
 	{ 0.0f, 20.0f, 0.0f }, { -8.0f, 20.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },

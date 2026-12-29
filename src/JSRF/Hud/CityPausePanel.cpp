@@ -27,21 +27,21 @@ void CMissionMap::Exec0Default() {
 // Draws the pins and the lines of the mission.
 void CMissionMap::DrawMapItems() {
     float screen[2];
-    float origin[3];
-    float v[3];
+    D3DVECTOR origin;
+    D3DVECTOR v;
     D3DVECTOR projected;
-    origin[0] = 0.0f;
-    origin[1] = 0.0f;
-    origin[2] = 0.0f;
+    origin.x = 0.0f;
+    origin.y = 0.0f;
+    origin.z = 0.0f;
     if (this->settings != NULL) {
         UINT i = 0;
         if (this->settings->mapObjectCnt > 0) {
             do {
                 PushMatrix();
-                v[0] = this->settings->mapObjects[i].position.x * 0.01f;
-                v[1] = this->settings->mapObjects[i].position.y * 0.01f;
-                v[2] = this->settings->mapObjects[i].position.z * 0.01f;
-                TranslateCoord(v);
+                v.x = this->settings->mapObjects[i].position.x * 0.01f;
+                v.y = this->settings->mapObjects[i].position.y * 0.01f;
+                v.z = this->settings->mapObjects[i].position.z * 0.01f;
+                TranslateCoord(&v.x);
                 switch (this->settings->mapObjects[i].type) {
                 case eMAPSPRITE_STAGENAME + eSTAGE_SHIBUYATERMINAL: case eMAPSPRITE_STAGENAME + eSTAGE_CHUOSTREET:
                 case eMAPSPRITE_STAGENAME + eSTAGE_DOGENZAKAHILL: case eMAPSPRITE_STAGENAME + eSTAGE_HIKAGESTREET:
@@ -55,7 +55,7 @@ void CMissionMap::DrawMapItems() {
                 case eMAPSPRITE_STAGENAME + eSTAGE_RADENPARK: case eMAPSPRITE_STAGENAME + eSTAGE_TSUZURAPARK:
                 case eMAPSPRITE_STAGENAME + eSTAGE_REGULATORYDISTRICT: case eMAPSPRITE_STAGENAME + eSTAGE_SECONDSTADIUM:
                 case eMAPSPRITE_STAGENAME + eSTAGE_GARAGE: {
-                    TransformVertex(&projected.x, origin);
+                    TransformVertex(&projected.x, &origin.x);
                     g_pMGameGLInterface->ProjectToScreen(screen, &projected);
                     PushIdentityMatrix();
                     TranslateCoord(&this->offset.x);
@@ -72,7 +72,7 @@ void CMissionMap::DrawMapItems() {
                 }
                 case eMAPSPRITE_EXIT:
                 case eMAPSPRITE_STARTGOAL: {
-                    TransformVertex(&projected.x, origin);
+                    TransformVertex(&projected.x, &origin.x);
                     g_pMGameGLInterface->ProjectToScreen(screen, &projected);
                     PushIdentityMatrix();
                     TranslateCoord(&this->offset.x);

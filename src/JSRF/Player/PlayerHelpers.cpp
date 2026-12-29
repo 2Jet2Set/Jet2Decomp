@@ -395,23 +395,23 @@ void CPlayer::Exec0Default() {
 			this->airStartY += this->portalMember->destination.y;
 			this->takeoffY += this->portalMember->destination.y;
 			this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_PORTALCOPY);
-			this->m_vPortalOffset[0] = -this->portalMember->destination.x;
-			this->m_vPortalOffset[1] = -this->portalMember->destination.y;
-			this->m_vPortalOffset[2] = -this->portalMember->destination.z;
+			this->m_vPortalOffset.x = -this->portalMember->destination.x;
+			this->m_vPortalOffset.y = -this->portalMember->destination.y;
+			this->m_vPortalOffset.z = -this->portalMember->destination.z;
 			cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 			if (cam != NULL) {
-				vAdd((D3DVECTOR *)cam->cameraPosition, &this->portalMember->destination);
-				vAdd((D3DVECTOR *)cam->lastCameraPosition, &this->portalMember->destination);
-				vAdd((D3DVECTOR *)cam->cameraTarget, &this->portalMember->destination);
-				vAdd((D3DVECTOR *)cam->lastCameraTarget, &this->portalMember->destination);
+				vAdd(&cam->cameraPosition, &this->portalMember->destination);
+				vAdd(&cam->lastCameraPosition, &this->portalMember->destination);
+				vAdd(&cam->cameraTarget, &this->portalMember->destination);
+				vAdd(&cam->lastCameraTarget, &this->portalMember->destination);
 				vAdd(&cam->pos, &this->portalMember->destination);
 				vAdd(&cam->target, &this->portalMember->destination);
 				vAdd(&cam->finalEye, &this->portalMember->destination);
 				vAdd(&cam->finalTarget, &this->portalMember->destination);
 				cam->m_ActFlag = (eACTFLAG)(cam->m_ActFlag | eACTFLAG_CAMERAPORTALCOPY);
-				cam->m_vPortalOffset[0] = this->portalMember->destination.x;
-				cam->m_vPortalOffset[1] = this->portalMember->destination.y;
-				cam->m_vPortalOffset[2] = this->portalMember->destination.z;
+				cam->m_vPortalOffset.x = this->portalMember->destination.x;
+				cam->m_vPortalOffset.y = this->portalMember->destination.y;
+				cam->m_vPortalOffset.z = this->portalMember->destination.z;
 			}
 		} else {
 			this->m_ActFlag = (eACTFLAG)(this->m_ActFlag & ~eACTFLAG_PORTALCOPY);
@@ -1098,9 +1098,9 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				g_alphaBlendEnabled = TRUE;
 				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 			}
-			TransformVertex((float *)&pts[2], g_lpActMan->m_pCurrentDraw->lastCameraTarget);
+			TransformVertex((float *)&pts[2], &g_lpActMan->m_pCurrentDraw->lastCameraTarget.x);
 			TransformVertex((float *)&pts[3], (float *)&pts[3]);   // never set, and not read again
-			float dist = vDist(&pts[2], (D3DVECTOR *)g_lpActMan->m_pCurrentDraw->cameraTarget);
+			float dist = vDist(&pts[2], &g_lpActMan->m_pCurrentDraw->cameraTarget);
 			if (dist < GS(GIZA_CAMTRT_ND)) {
 				dist = GS(GIZA_CAMTRT_NR);
 			} else if (dist > GS(GIZA_CAMTRT_XD)) {
@@ -1117,8 +1117,8 @@ void CPlayer::DrawPlayer(unsigned phase) {
 			} else {
 				GS_LERP(v.z, GIZA_CAMZ_ND, GIZA_CAMZ_XD, GIZA_CAMZ_NR, GIZA_CAMZ_XR);
 			}
-			vDiff(&d[0], (D3DVECTOR *)g_lpActMan->m_pCurrentDraw->lastCameraTarget, (D3DVECTOR *)g_lpActMan->m_pCurrentDraw->lastCameraPosition);
-			vDiff(&d[1], (D3DVECTOR *)g_lpActMan->m_pCurrentDraw->cameraTarget, (D3DVECTOR *)g_lpActMan->m_pCurrentDraw->cameraPosition);
+			vDiff(&d[0], &g_lpActMan->m_pCurrentDraw->lastCameraTarget, &g_lpActMan->m_pCurrentDraw->lastCameraPosition);
+			vDiff(&d[1], &g_lpActMan->m_pCurrentDraw->cameraTarget, &g_lpActMan->m_pCurrentDraw->cameraPosition);
 			vNormalized(&d[0], &d[0]);
 			vNormalized(&d[1], &d[1]);
 			float scale = vDot(&d[0], &d[1]);
@@ -2021,15 +2021,15 @@ void CPlayer::SetModelColour(ModelMesh * mesh, DWORD colour) {
 // Status: matching
 // Makes the landing effect at the player, along its up direction.
 void CPlayer::CreateLandingEffect() {
-	float up[3];
+	D3DVECTOR up;
 	D3DVECTOR dir;
-	up[0] = 0.0f;
-	up[1] = 1.0f;
-	up[2] = 0.0f;
+	up.x = 0.0f;
+	up.y = 1.0f;
+	up.z = 0.0f;
 	PushIdentityMatrix();
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
-	TransformNormal((float *)&dir, up);
+	TransformNormal((float *)&dir, &up.x);
 	PopMatrix();
 	CEffectManager * child = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (child != NULL) {
@@ -2102,21 +2102,21 @@ int CPlayer::AngleFromUp(D3DVECTOR * v) {
 // Heading of the down direction of a rotation (X then Z); the Y angle when
 // that direction is vertical.
 int CPlayer::DownHeading(int * angles) {
-	float down[3];
-	float dir[3];
-	down[0] = 0.0f;
-	down[1] = -1.0f;
-	down[2] = 0.0f;
+	D3DVECTOR down;
+	D3DVECTOR dir;
+	down.x = 0.0f;
+	down.y = -1.0f;
+	down.z = 0.0f;
 	PushIdentityMatrix();
 	RotateX(angles[0]);
 	RotateZ(angles[2]);
 	TransposeMatrix();
-	TransformNormal(dir, down);
+	TransformNormal(&dir.x, &down.x);
 	PopMatrix();
-	if (dir[0] == 0.0f && dir[2] == 0.0f) {
+	if (dir.x == 0.0f && dir.z == 0.0f) {
 		return angles[1];
 	}
-	return ATan(dir[0], dir[2]);
+	return ATan(dir.x, dir.z);
 }
 
 // Address: 0x0007EDC0
@@ -2340,18 +2340,18 @@ BOOL CPlayer::IsSkatingToTarget() {
 // The ePLAYERPUSH of a step that was to end at from and ended at to.
 int CPlayer::PushDirection(D3DVECTOR * from, D3DVECTOR * to) {
 	D3DVECTOR local;
-	float forward[3];
+	D3DVECTOR forward;
 	D3DVECTOR d;
 	D3DVECTOR dir;
 	vDiff(&d, to, from);
-	forward[0] = 0.0f;
-	forward[1] = 0.0f;
-	forward[2] = 1.0f;
+	forward.x = 0.0f;
+	forward.y = 0.0f;
+	forward.z = 1.0f;
 	PushIdentityMatrix();
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
 	RotateY(this->angles[1]);
-	TransformNormal((float *)&dir, forward);
+	TransformNormal((float *)&dir, &forward.x);
 	InverseMatrix();
 	TransformVertex((float *)&local, (float *)&d);
 	PopMatrix();
@@ -2378,17 +2378,17 @@ int CPlayer::PushDirection(D3DVECTOR * from, D3DVECTOR * to) {
 // As PushDirection, for a player who is turned by the yaw and by the pitch angleX only.
 int CPlayer::PushDirectionAtPitch(D3DVECTOR * from, D3DVECTOR * to, int angleX) {
 	D3DVECTOR local;
-	float forward[3];
+	D3DVECTOR forward;
 	D3DVECTOR d;
 	D3DVECTOR dir;
 	vDiff(&d, to, from);
-	forward[0] = 0.0f;
-	forward[1] = 0.0f;
-	forward[2] = 1.0f;
+	forward.x = 0.0f;
+	forward.y = 0.0f;
+	forward.z = 1.0f;
 	PushIdentityMatrix();
 	RotateY(this->angles[1]);
 	RotateX(angleX);
-	TransformNormal((float *)&dir, forward);
+	TransformNormal((float *)&dir, &forward.x);
 	InverseMatrix();
 	TransformVertex((float *)&local, (float *)&d);
 	PopMatrix();
@@ -2896,19 +2896,19 @@ int CPlayerStandIn::IsAnimationDone() {
 // Status: matching
 // Rotation angles (X, Y, Z) of the current matrix.
 void MatrixAngles(int * angles) {
-	float up[3];
-	float ahead[3];
+	D3DVECTOR up;
+	D3DVECTOR ahead;
 	D3DVECTOR y;
 	D3DVECTOR z;
 	D3DVECTOR t;
-	up[0] = 0.0f;
-	up[1] = 1.0f;
-	up[2] = 0.0f;
-	TransformNormal((float *)&y, up);
-	ahead[0] = 0.0f;
-	ahead[1] = 0.0f;
-	ahead[2] = 1.0f;
-	TransformNormal((float *)&z, ahead);
+	up.x = 0.0f;
+	up.y = 1.0f;
+	up.z = 0.0f;
+	TransformNormal((float *)&y, &up.x);
+	ahead.x = 0.0f;
+	ahead.y = 0.0f;
+	ahead.z = 1.0f;
+	TransformNormal((float *)&z, &ahead.x);
 	angles[0] = -ATan(-y.z, y.y);
 	angles[2] = ATan(-y.x, FSqrt(y.y * y.y + y.z * y.z));
 	PushIdentityMatrix();
