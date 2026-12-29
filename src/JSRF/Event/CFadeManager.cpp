@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Event/CFadeManager.cpp
-CFadeManager, the screen fade of the game, and the functions that the rest of the game calls it by. Its
-Exec0Default is in FadeManagerExec.cpp.
+CFadeManager, the screen fade of the game, and the functions that the rest of the game calls it by.
 */
 
 #include "CEventCamera.hpp"
@@ -20,9 +19,47 @@ CFadeManager::CFadeManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->m_fSpeed = 1.0f / 60.0f;
 }
 
+// Address: 0x000246E0
+// Status: matching
+// CFadeManager::`scalar_deleting_destructor', generated with the vtable.
+
 // Address: 0x000243F0
 // Status: matching
 CFadeManager::~CFadeManager() {
+}
+
+// Address: 0x00024700
+// Status: matching
+// Moves each channel of the colour towards the end colour by m_fSpeed.
+void CFadeManager::Exec0Default() {
+	if (this->m_bFadeOver == 0) {
+		int reached = 0;
+		for (int i = 0; i < 4; i++) {
+			float * start = &this->m_fColour[i];
+			float * end = &this->m_fEndColour[i];
+			if (*start == *end) {
+				reached++;
+			}
+			if (*start < *end) {
+				*start += this->m_fSpeed;
+				if (*start >= *end) {
+					*start = *end;
+					reached++;
+				}
+			}
+			if (*start > *end) {
+				*start -= this->m_fSpeed;
+				if (*start <= *end) {
+					*start = *end;
+					reached++;
+				}
+			}
+		}
+		if (reached == 4) {
+			this->m_bFadeOver = 1;
+		}
+		this->m_dwCurrentColour = this->PackColour(this->m_fColour);
+	}
 }
 
 // Address: 0x00024400
@@ -103,10 +140,6 @@ BOOL IsFadeOver() {
 	}
 	return 1;
 }
-
-// Address: 0x000246E0
-// Status: matching
-// CFadeManager::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x001EC020
 __declspec(align(32)) ScreenVertex g_fadeManagerQuad[2] = {

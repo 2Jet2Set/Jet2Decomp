@@ -41,6 +41,8 @@ Signs to read an object by:
 - **A class's first functions behind another class's.** The source began with that class's constructor.
 - **States written in vtable order.** Those that call something come out late in a block and the rest in front
   (0xC7240, 0xF4C80, 0xDC9F0). States that call a helper which itself waits make a third block.
+- **A method that seems to need a file of its own behind its class.** It calls a member that is defined further down and
+  folded away, so it waited (CFadeManager's Exec0Default 0x24700, behind the constructor and `??_G`, calls PackColour).
 - **Chains of waiting.** A function calling a waiting function waits with it. So count only the functions that need a
   reason of their own, and prefer the reading where those are exactly the ones with a helper written out in them. One
   constructor defined ahead of the members it calls carries every function that makes the object and everything that
