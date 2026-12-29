@@ -192,14 +192,10 @@ extern "C" USHORT __fastcall OHCD_fGetTDsRequired(URB *Urb, OHCD_ENDPOINT *Endpo
 
 // Address: 0x001C3685
 // Status: matching
-// Statement order is what decides the bytes here. A store through td stays when the next
-// statement may read it: Urb->...TransferDirection is one such read, and so is the dataToggle
-// xor, which leaves the three stores of the control dword in the data TDs. Direction_PID just
-// before ErrorCount folds their masks into one and. dataToggle = 2 right after the third
-// allocation overlaps the setupBuffer spill, which moves setupBuffer out of the dead Urb slot
-// into the slot it shares with currentVa.
-// Zero-length non-control transfers would dereference a NULL previousTD
-// (original defect; the callers never queue them).
+// The order of the statements shows in the code: a store through td is kept when the next
+// statement may read it, and Direction_PID and ErrorCount share one mask.
+// A defect that no caller meets: a transfer of no bytes that isn't a control transfer would
+// go through a NULL previousTD.
 extern "C" void __fastcall OHCD_fProgramTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint, URB *Urb)
 {
     ULONG maxPacketSize = Endpoint->HcEndpointDescriptor.Control.MaximumPacketSize;

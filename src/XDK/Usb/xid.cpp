@@ -71,9 +71,7 @@ extern "C" USB_CLASS_DRIVER_DESCRIPTION *XID_1DescriptionPointer = &XID_1Descrip
 // and initializes the enumeration watchdog timer.
 // Address: 0x001BCAA3
 // Status: matching
-// The free list is built by pushing each handle onto XID_Globals.DeviceHandles (the
-// compiler keeps the head in ecx inside the loop); the application's counts are
-// summed as they are stored, the default counts in the other order.
+// The application's counts are summed as they are stored, the default ones in the other order.
 extern "C" void __stdcall XID_Init(IUsbInit *UsbInit)
 {
     ULONG handleCount;

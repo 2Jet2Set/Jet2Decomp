@@ -310,10 +310,8 @@ void __fastcall MU_fDiskVerify(PMU_DEVICE_EXTENSION DeviceExtension, PIRP Irp)
 // Status: matching
 // A page that starts with the corrupt-sector pattern is reported as STATUS_DATA_ERROR
 // (when the read itself succeeded) and replaced with "FAIL" in its first 32 bytes;
-// read-only pages are made writable around the store. The first pattern dword is checked
-// as a character constant and the rest in a do/while; the "FAIL" fill counts
-// the same i back down. The constant comes first in the protection test: the usual
-// operand order gives 'and al, 6' where the original has 'and eax, 6'.
+// a read-only page is made writable for that. The constant comes first in the protection
+// test: the other order gives 'and al, 6' for 'and eax, 6'.
 void __stdcall MU_DiskReadComplete(MU_DEVICE_EXTENSION *DeviceExtension, LONG Status)
 {
     UCHAR *buffer = DeviceExtension->Mrb.DataBuffer;

@@ -15,17 +15,10 @@
 #pragma code_seg(".XPPCINIT")
 // Address: 0x001BD345
 // Status: matching
-// Carves the pool out of one contiguous, locked allocation: the HCCA page, then each
-// isochronous endpoint (with its buffers) followed by its regular endpoint, the remaining
-// endpoints, and as many TDs as fit (at least the TDCount asked for, the page rounding
-// reserves 16 bytes per page). Extra TDs raise the quotas: half to bulk if there is a bulk
-// quota, the rest to control. Local names from the XDK 4361 CodeView of pool.c.
-// poolMemory and poolEnd are ULONG addresses (poolEnd's CodeView type;
-// the debug build asserts poolEnd > poolMemory). index = 0 is its own statement before the
-// endpoint lists, as in the debug build's line table; written in the for, the isochronous
-// buffer count is stored before poolMemory moves past the HCCA. LastTD is the last TD freed;
-// with no room for any TD it would read transferDescriptor uninitialized (original defect,
-// its frame slot is isochEndpointSize's).
+// Carves the pool out of one contiguous, locked allocation: the HCCA page, each isochronous
+// endpoint with its buffers and its regular endpoint, the other endpoints, and as many TDs as
+// fit. TDs beyond TDCount raise the quotas: half to bulk if it has one, the rest to control.
+// A defect: with no room for a single TD, LastTD would be an uninitialized local.
 extern "C" void __fastcall OHCD_fPoolInit(HCD_RESOURCE_REQUIREMENTS *pResourceRequirements)
 {
     ULONG isochEndpointSize = pResourceRequirements->IsochMaxBuffers * sizeof(OHCI_TRANSFER_DESCRIPTOR) * 4 + sizeof(OHCD_ENDPOINT);

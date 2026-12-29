@@ -28,13 +28,9 @@ __forceinline void FlushCpuCache()
 namespace D3D {
 
 // Creates the DMA contexts and graphics objects, points the pusher at the
-// push buffer, then builds the frame buffers and the default state.  This is
-// called only by Direct3D_CreateDevice, not by Reset.  The inline asm keeps
-// the compiler from optimizing the body, which is why every member access
-// reloads `this` from the stack.  Both asm pieces come in through
-// __forceinline helpers (FlushCpuCache, KeGetCurrentPrcb): asm written in the
-// body itself forces a biased ebp frame, inlined asm keeps an esp
-// frame with `this` at [esp+0].
+// push buffer, then builds the frame buffers and the default state.  Only
+// Direct3D_CreateDevice calls it, not Reset.  FlushCpuCache and KeGetCurrentPrcb
+// are inline assembly, so the compiler loads `this` again for every member.
 // Address: 0x00192090
 // Status: matching
 HRESULT CDevice::Init(

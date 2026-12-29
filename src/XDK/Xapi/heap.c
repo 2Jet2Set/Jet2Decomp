@@ -1136,12 +1136,8 @@ PHEAP_FREE_ENTRY RtlpExtendHeap(PHEAP Heap, ULONG AllocationSize)
 // Status: matching
 // Returns a large free block to the system: decommits the whole pages inside it, keeping
 // at most a free fragment on either side (and the block's neighbours consistent).
-// The insertion macro writes no size (one explicit size store per site, the bitmap reads
-// FB->Size from memory): that puts Heap in ebx and homes Segment/DeCommitSize in the
-// Heap/FreeBlock slots. The failed-descriptor arm has its own RtlpInsertFreeBlock call
-// and return; VC7 merges it with the final call, but the extra use of FreeBlock before
-// merging gives FreeBlock esi (one shared fallback call swaps FreeBlock and
-// TrailingFreeBlock between esi and edi).
+// A failed descriptor inserts the block in an arm of its own, which the compiler merges
+// with the call at the end.
 VOID RtlpDeCommitFreeBlock(PHEAP Heap, PHEAP_FREE_ENTRY FreeBlock, ULONG FreeSize)
 {
     NTSTATUS Status;
@@ -1470,12 +1466,8 @@ PVOID NTAPI RtlCreateHeap(ULONG Flags, PVOID HeapBase, SIZE_T ReserveSize, SIZE_
 // Allocates Size bytes: 16-byte blocks with a 16-byte header, taken from the exact-size
 // list, the next larger dedicated list, or the large-block list, extending the heap or
 // going straight to virtual memory when none fits. Runs under the heap lock.
-// The extend-failure arm (Status = STATUS_NO_MEMORY) comes after the success path. Each
-// insertion goes through the dedicated or the size-ordered form, each with its own list
-// head (two _HEAD slots per site, as the debug library lists them); with one shared head
-// the frame is 0x20 smaller and Heap loses ebx to a zero register. The bitmap switch has
-// a default that joins case 3's goto, and the virtual-memory block is written through
-// VirtualAllocBlock (BusyBlock is not assigned there).
+// Each insertion has a list head of its own, two for every place, as the debug library
+// lists them.
 PVOID NTAPI RtlAllocateHeap(PVOID HeapHandle, ULONG Flags, ULONG Size)
 {
     PHEAP Heap = (PHEAP)HeapHandle;

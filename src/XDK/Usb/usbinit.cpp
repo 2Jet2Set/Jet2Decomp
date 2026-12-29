@@ -45,13 +45,10 @@ static void SetToMax(UCHAR &dest, UCHAR src)
 
 // Address: 0x001BCD16
 // Status: matching
-// Keeps, per connector (direct, top slots, bottom slots), the four largest per-device
-// endpoint counts of each kind as a sorted list (the fifth entry is the shift overflow),
-// and raises the global quotas. A two-connector requirement with more than four devices
-// is split: the first four devices go to the top slots through a recursive call.
-// Locals and their frame homes are those of the retail CodeView: ulSlotIndex and
-// pConnectorResourceList share the parameter's home, so the default case (no
-// assignment) reads pConnectorResourceList from [ebp+8].
+// Keeps, per connector (direct, top slots, bottom slots), the four largest endpoint counts of
+// a device for each kind in a sorted list (the fifth entry is what the shift pushes out), and
+// raises the global quotas. A requirement for two connectors and more than four devices is
+// split: the first four go to the top slots through a recursive call.
 void IUsbInit::RegisterResources(USB_RESOURCE_REQUIREMENTS *pResourceRequirements)
 {
     ULONG ulMaxDevices = pResourceRequirements->MaxDevices;
