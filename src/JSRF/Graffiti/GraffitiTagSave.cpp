@@ -16,6 +16,85 @@ the blocks of memory a tag needs (0x12F600). Functions are in original address o
 #include "../Input/PadHost.hpp"
 
 extern char ** g_tagSizeHintTexts[6];  // language pointers to the page hints at 0x0013017F
+
+// Address: 0x002284B8
+UINT g_pictureCounts[5] = {
+	0x4000, 0x4000, 0x20000, 0x20000, 0x40000
+};
+
+// Address: 0x002284CC
+DWORD g_pictureCopyBytes[5] = {
+	0x10000, 0x10000, 0x80000, 0x80000, 0x100000
+};
+
+// Address: 0x002284E0
+UINT g_thumbnailCounts[5] = { 0x400, 0x400, 0x600, 0x800, 0x1000 };
+
+// Address: 0x002284F4
+UINT g_compressedDwords[5] = {
+	0x4000, 0x4000, 0x18000, 0x20000, 0x40000
+};
+
+// Address: 0x00228508
+char * g_testImagePath = "D:\\Media\\TEST.TGA";
+
+// Address: 0x0022850C
+TagExtent g_unusedPictureExtents[5] = {
+	{ 0x80, 0x80, 0x80 },
+	{ 0x80, 0x80, 0x80 },
+	{ 0x180, 0x100, 0x200 },
+	{ 0x200, 0x100, 0x200 },
+	{ 0x400, 0x100, 0x400 }
+};
+
+// Address: 0x00228548
+UINT g_pixelBufferBytes[5] = { 0x10000, 0x10000, 0x60000, 0x80000, 0x100000 };
+
+// Address: 0x0022855C
+TagExtent g_pictureExtents[5] = {
+	{ 0x80, 0x80, 0x80 },
+	{ 0x80, 0x80, 0x80 },
+	{ 0x180, 0x100, 0x200 },
+	{ 0x200, 0x100, 0x200 },
+	{ 0x400, 0x100, 0x400 }
+};
+
+// Address: 0x00228598
+char * tagSaveImagePaths[5] = {
+	"D:\\Media\\Mark\\SaveImageSS.xbx",
+	"D:\\Media\\Mark\\SaveImage_S.xbx",
+	"D:\\Media\\Mark\\SaveImage_M.xbx",
+	"D:\\Media\\Mark\\SaveImage_L.xbx",
+	"D:\\Media\\Mark\\SaveImageXL.xbx"
+};
+
+// Address: 0x002285AC
+char * g_saveImageName = "SaveImage.xbx";
+
+// Address: 0x002285B0
+static char * g_graffitiSaveFileName[1] = { "\\save.dat" };
+
+// Address: 0x002285B8
+UINT g_bufferSizes[5][4] = { { 0x800, 0x10000, 0x8000, 0x4000 }, { 0x800, 0x10000, 0x8000, 0x4000 }, { 0xc00, 0x80000, 0x40000, 0x20000 }, { 0x1000, 0x80000, 0x40000, 0x20000 }, { 0x2000, 0x100000, 0x80000, 0x40000 } };
+
+// Address: 0x00228608
+UINT g_picturePixels[5] = { 0x4000, 0x4000, 0x18000, 0x20000, 0x40000 };
+
+// Address: 0x0022861C
+UINT g_pictureBytes[5] = { 0x10000, 0x10000, 0x60000, 0x80000, 0x100000 };
+
+// Address: 0x00228630
+TagTiles g_tileGrids[5] = {
+	{ 1, 1 },
+	{ 1, 1 },
+	{ 3, 2 },
+	{ 4, 2 },
+	{ 8, 2 }
+};
+
+// Address: 0x00228658
+UINT g_pictureWidths[5] = { 0x80, 0x80, 0x180, 0x200, 0x400 };
+
 // The object's .bss, in the original's order. Three of them are file-local: the original schedules stores to
 // those past later loads of members (0x12E240, 0x12D120) and keeps the frame counter on the FPU across an int
 // load (0x12F600), which VC7 only does for a static whose address is never taken; as externals, every one of
@@ -118,35 +197,32 @@ int CGraffitiMenu::InputYesNoBare() {
 
 // Address: 0x0012CB40
 // Status: matching
-// Quality: stand-in (a tens test with two identical arms for the registers, and locals that only order the arithmetic and the stores)
-// The identical tens arms preserve the original's ecx quotient and edx character constants: VC7 merges
-// them after allocating registers. The redundant condition is a stand-in; the original test is unknown.
-// Plain division, digit types, declaration order and independent hundreds/tens tests lose that allocation.
-// An else-if chain keeps the allocation, but then every spelling of the ones digit with hundreds becomes number +
-// hundreds * 0xFF9C - tens * 10. The text of FormatGraffitiName and WriteSaveName, whose ones digit reads
-// number / 100 again, gives this arithmetic, nested or as an else-if chain, but puts hundreds in ecx and tens in edx.
+// Quality: stand-in (a tens test with two identical arms, for the registers)
+// The text of FormatGraffitiName and WriteSaveName but for the tens of a number above 99, written in two equal arms:
+// written once, the tens take edx and the letters ecx, where the original has them the other way round. Two equal arms
+// of the whole split give the registers too, and so does any test of a value in a register; a test of `fromHardDisk`
+// leaves its load or its compare behind.
 // Names the save of the tag in slot `index`: GRAFFITI and the number index + 1 in three digits (the
 // WCHAR name g_saveGameName that XCreateSaveGame takes).
 void CGraffitiMenu::MakeSaveName(DWORD fromHardDisk, int index) {
-	WORD ones;
-	short tens;
-	int hundreds;
 	int number = index + 1;
 	this->saveNumber = number;
+	unsigned short hundreds;
+	unsigned short tens;
+	unsigned short ones;
 	if (number >= 100) {
 		hundreds = number / 100;
 		if (number >= 10) {
-			tens = (number - hundreds * 100) / 10;
+			tens = (number - number / 100 * 100) / 10;
 		} else {
-			tens = (number - hundreds * 100) / 10;
+			tens = (number - number / 100 * 100) / 10;
 		}
-		int hundredsValue = hundreds * 100;  // the local fixes the order of the arithmetic
-		ones = tens * -10 - hundredsValue + number;
+		ones = number - number / 100 * 100 - tens * 10;
 	} else {
 		hundreds = 0;
 		if (number >= 10) {
 			tens = number / 10;
-			ones = number + tens * -10;
+			ones = number - tens * 10;
 		} else {
 			tens = 0;
 			ones = number & 0xF;
@@ -161,8 +237,7 @@ void CGraffitiMenu::MakeSaveName(DWORD fromHardDisk, int index) {
 	g_saveGameName[6] = 'T';
 	g_saveGameName[7] = 'I';
 	g_saveGameName[8] = hundreds + '0';
-	int tensDigit = tens + '0';  // the local fixes the order of the stores
-	g_saveGameName[9] = tensDigit;
+	g_saveGameName[9] = tens + '0';
 	g_saveGameName[10] = ones + '0';
 	g_saveGameName[11] = 0;
 }
@@ -205,7 +280,7 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 		return 0;
 	}
 	char * end = path + strlen(path);
-	strcpy(end, g_graffitiSaveFileName);
+	strcpy(end, g_graffitiSaveFileName[0]);
 	DeleteFile(path);
 	HANDLE hFile = CreateFile(path, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hFile == INVALID_HANDLE_VALUE) {
@@ -335,13 +410,6 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 
 // Address: 0x0012D120
 // Status: matching
-// Quality: stand-in (a test of the file handle with two identical arms for the registers, and the file name appended in a one-iteration loop)
-// The identical layer-signature arms keep the layer pointer in ebp across the signature checks. VC7
-// merges them after register allocation; the condition is a stand-in for an unknown original test.
-// Using a spilled value for that test instead leaves a dead load; a layer pointer local, as in WriteTagSave,
-// is spilled as in the plain call. A valued final memcmp also gets the frame and pointer registers right, but
-// changes the original's zero-only repe cmpsd comparison.
-// The one-iteration strcpy loop and the static g_tileCheckBuffer preserve address and store scheduling.
 // Reads the custom tag of the save game GRAFFITInnn of slot `slot` on the drive `drive` into the
 // buffers and checks it: the size of the file, that the tag has the size of this->tagSize, and the seven
 // signatures of its parts. Sets the flag of the slot and returns 1 when the tag is good. A failed read leaves
@@ -355,7 +423,7 @@ int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 		return 0;
 	}
 	for (int i = 0; i < 1; i++) {
-		strcpy(path + strlen(path), g_graffitiSaveFileName);
+		strcpy(path + strlen(path), g_graffitiSaveFileName[i]);
 	}
 	memset(g_tagHeader, ' ', sizeof g_tagHeader);
 	HANDLE hFile = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -364,147 +432,161 @@ int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 	}
 	DWORD sizeHigh;
 	DWORD size = GetFileSize(hFile, &sizeHigh);
-	if (sizeHigh <= 0 && size >= 0x10) {
-		DWORD read;
-		ReadFile(hFile, g_tagHeader, 0x10, &read, NULL);
-		UINT kind = g_tagHeader[0];
-		if (size == g_bufferSizes[kind][1] + g_bufferSizes[kind][2] + g_bufferSizes[kind][3] + 0x37C + g_bufferSizes[kind][0] && kind == this->tagSize) {
-			DWORD signatures[7][5];
-			memset(signatures, 0, sizeof signatures);
-			for (UINT i = 0; i < 7; i++) {
-				if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
-					goto closeFile;
-				}
-			}
-			if (!ReadFile(hFile, g_thumbnail, g_bufferSizes[this->tagSize][0], &read, NULL)) {
-				return 0;
-			}
-			if (!ReadFile(hFile, g_picture16, g_bufferSizes[this->tagSize][2], &read, NULL)) {
-				return 0;
-			}
-			if (!ReadFile(hFile, g_picture32, g_bufferSizes[this->tagSize][1], &read, NULL)) {
-				return 0;
-			}
-			g_tileCheckBuffer = (BYTE *)operator new(g_compressedDwords[this->tagSize] << 2);
-			if (!ReadFile(hFile, g_tileCheckBuffer, g_bufferSizes[this->tagSize][3], &read, NULL)) {
-				operator delete(g_tileCheckBuffer);
-				return 0;
-			}
-			if (!ReadFile(hFile, this->layers[kind], 0x2D0, &read, NULL)) {
-				return 0;
-			}
-			if (!ReadFile(hFile, &this->layerViews[kind], 0x10, &read, NULL)) {
-				return 0;
-			}
-			DWORD computed[5];
-			HANDLE hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (XCalculateSignatureUpdate(hCalcSig, g_tagHeader, 0x10) != ERROR_SUCCESS) {
-				goto signatureFailed;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[0], computed, sizeof computed) != 0) {
-				goto closeFile;
-			}
-			hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_thumbnail, g_bufferSizes[this->tagSize][0]) != ERROR_SUCCESS) {
-				goto signatureFailed;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[1], computed, sizeof computed) != 0) {
-				goto closeFile;
-			}
-			hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_picture16, g_bufferSizes[this->tagSize][2]) != ERROR_SUCCESS) {
-				goto signatureFailed;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[2], computed, sizeof computed) != 0) {
-				goto closeFile;
-			}
-			hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_picture32, g_bufferSizes[this->tagSize][1]) != ERROR_SUCCESS) {
-				goto signatureFailed;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[3], computed, sizeof computed) != 0) {
-				goto closeFile;
-			}
-			hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (XCalculateSignatureUpdate(hCalcSig, g_tileCheckBuffer, g_bufferSizes[this->tagSize][3]) != ERROR_SUCCESS) {
-				XCalculateSignatureEnd(hCalcSig, NULL);
-				operator delete(g_tileCheckBuffer);
-				goto closeFile;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[4], computed, sizeof computed) != 0) {
-				operator delete(g_tileCheckBuffer);
-				goto closeFile;
-			}
-			operator delete(g_tileCheckBuffer);
-			hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (hFile) {
-				if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)this->layers[kind], 0x2D0) != ERROR_SUCCESS) {
-					goto signatureFailed;
-				}
-			} else {
-				if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)this->layers[kind], 0x2D0) != ERROR_SUCCESS) {
-					goto signatureFailed;
-				}
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[5], computed, sizeof computed) != 0) {
-				goto closeFile;
-			}
-			hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)&this->layerViews[kind], 0x10) != ERROR_SUCCESS) {
-signatureFailed:
-				XCalculateSignatureEnd(hCalcSig, NULL);
-				goto closeFile;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[6], computed, sizeof computed) != 0) {
-				CloseHandle(hFile);
-				return 0;
-			}
+	if (sizeHigh > 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	if (size < 0x10) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	DWORD read;
+	ReadFile(hFile, g_tagHeader, 0x10, &read, NULL);
+	UINT kind = g_tagHeader[0];
+	if (size != g_bufferSizes[kind][1] + g_bufferSizes[kind][2] + g_bufferSizes[kind][3] + 0x37C + g_bufferSizes[kind][0] || kind != this->tagSize) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	DWORD signatures[7][5];
+	memset(signatures, 0, sizeof signatures);
+	for (UINT i = 0; i < 7; i++) {
+		if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
 			CloseHandle(hFile);
-			if (g_tagHeader[4] != 'J' || g_tagHeader[5] != 'S' || g_tagHeader[6] != 'R' || g_tagHeader[7] != 'F') {
-				return 0;
-			}
-			this->slotGood[slot] = 1;
-			return 1;
+			return 0;
 		}
 	}
-closeFile:
+	if (!ReadFile(hFile, g_thumbnail, g_bufferSizes[this->tagSize][0], &read, NULL)) {
+		return 0;
+	}
+	if (!ReadFile(hFile, g_picture16, g_bufferSizes[this->tagSize][2], &read, NULL)) {
+		return 0;
+	}
+	if (!ReadFile(hFile, g_picture32, g_bufferSizes[this->tagSize][1], &read, NULL)) {
+		return 0;
+	}
+	g_tileCheckBuffer = (BYTE *)operator new(g_compressedDwords[this->tagSize] << 2);
+	if (!ReadFile(hFile, g_tileCheckBuffer, g_bufferSizes[this->tagSize][3], &read, NULL)) {
+		operator delete(g_tileCheckBuffer);
+		return 0;
+	}
+	if (!ReadFile(hFile, this->layers[kind], 0x2D0, &read, NULL)) {
+		return 0;
+	}
+	if (!ReadFile(hFile, &this->layerViews[kind], 0x10, &read, NULL)) {
+		return 0;
+	}
+	DWORD computed[5];
+	HANDLE hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, g_tagHeader, 0x10) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[0], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_thumbnail, g_bufferSizes[this->tagSize][0]) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[1], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_picture16, g_bufferSizes[this->tagSize][2]) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[2], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_picture32, g_bufferSizes[this->tagSize][1]) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[3], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, g_tileCheckBuffer, g_bufferSizes[this->tagSize][3]) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		operator delete(g_tileCheckBuffer);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[4], computed, sizeof computed) != 0) {
+		operator delete(g_tileCheckBuffer);
+		CloseHandle(hFile);
+		return 0;
+	}
+	operator delete(g_tileCheckBuffer);
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)this->layers[kind], 0x2D0) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[5], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)&this->layerViews[kind], 0x10) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[6], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
 	CloseHandle(hFile);
-	return 0;
+	if (g_tagHeader[4] != 'J' || g_tagHeader[5] != 'S' || g_tagHeader[6] != 'R' || g_tagHeader[7] != 'F') {
+		return 0;
+	}
+	this->slotGood[slot] = 1;
+	return 1;
 }
 
 // Address: 0x0012D6C0
 // Status: matching
-// Quality: stand-in (a test of the file handle with two identical arms for the registers, and the file name appended in a one-iteration loop)
-// The identical layer-signature arms preserve the pointer allocation, as in ReadTagSaveOfSize; their test is
-// a stand-in. The file name is appended in a one-iteration loop, as in CheckTagSave.
 // ReadTagSaveOfSize without the check against tagSize: reads the custom tag of any size from the
 // save game GRAFFITInnn of slot `slot` on the drive `drive` and checks its signatures.
 int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
@@ -516,7 +598,7 @@ int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 		return 0;
 	}
 	for (int i = 0; i < 1; i++) {
-		strcpy(path + strlen(path), g_graffitiSaveFileName);
+		strcpy(path + strlen(path), g_graffitiSaveFileName[i]);
 	}
 	memset(g_tagHeader, ' ', sizeof g_tagHeader);
 	HANDLE hFile = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -525,151 +607,161 @@ int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 	}
 	DWORD sizeHigh;
 	DWORD size = GetFileSize(hFile, &sizeHigh);
-	if (sizeHigh <= 0 && size >= 0x10) {
-		DWORD read;
-		ReadFile(hFile, g_tagHeader, 0x10, &read, NULL);
-		UINT kind = g_tagHeader[0];
-		if (size == g_bufferSizes[kind][1] + g_bufferSizes[kind][2] + g_bufferSizes[kind][3] + 0x37C + g_bufferSizes[kind][0]) {
-			DWORD signatures[7][5];
-			memset(signatures, 0, sizeof signatures);
-			for (UINT i = 0; i < 7; i++) {
-				if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
-					goto closeFile;
-				}
-			}
-			if (!ReadFile(hFile, g_thumbnail, g_bufferSizes[this->tagSize][0], &read, NULL)) {
-				return 0;
-			}
-			if (!ReadFile(hFile, g_picture16, g_bufferSizes[this->tagSize][2], &read, NULL)) {
-				return 0;
-			}
-			if (!ReadFile(hFile, g_picture32, g_bufferSizes[this->tagSize][1], &read, NULL)) {
-				return 0;
-			}
-			g_tileCheckBuffer = (BYTE *)operator new(g_compressedDwords[this->tagSize] << 2);
-			if (!ReadFile(hFile, g_tileCheckBuffer, g_bufferSizes[this->tagSize][3], &read, NULL)) {
-				operator delete(g_tileCheckBuffer);
-				return 0;
-			}
-			if (!ReadFile(hFile, this->layers[kind], 0x2D0, &read, NULL)) {
-				return 0;
-			}
-			if (!ReadFile(hFile, &this->layerViews[kind], 0x10, &read, NULL)) {
-				return 0;
-			}
-			DWORD computed[5];
-			HANDLE hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (XCalculateSignatureUpdate(hCalcSig, g_tagHeader, 0x10) != ERROR_SUCCESS) {
-				goto signatureFailed;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[0], computed, sizeof computed) != 0) {
-				goto closeFile;
-			}
-			hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_thumbnail, g_bufferSizes[this->tagSize][0]) != ERROR_SUCCESS) {
-				goto signatureFailed;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[1], computed, sizeof computed) != 0) {
-				goto closeFile;
-			}
-			hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_picture16, g_bufferSizes[this->tagSize][2]) != ERROR_SUCCESS) {
-				goto signatureFailed;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[2], computed, sizeof computed) != 0) {
-				goto closeFile;
-			}
-			hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_picture32, g_bufferSizes[this->tagSize][1]) != ERROR_SUCCESS) {
-				goto signatureFailed;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[3], computed, sizeof computed) != 0) {
-				goto closeFile;
-			}
-			hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (XCalculateSignatureUpdate(hCalcSig, g_tileCheckBuffer, g_bufferSizes[this->tagSize][3]) != ERROR_SUCCESS) {
-				XCalculateSignatureEnd(hCalcSig, NULL);
-				operator delete(g_tileCheckBuffer);
-				goto closeFile;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[4], computed, sizeof computed) != 0) {
-				operator delete(g_tileCheckBuffer);
-				goto closeFile;
-			}
-			operator delete(g_tileCheckBuffer);
-			hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (hFile) {
-				if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)this->layers[kind], 0x2D0) != ERROR_SUCCESS) {
-					goto signatureFailed;
-				}
-			} else {
-				if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)this->layers[kind], 0x2D0) != ERROR_SUCCESS) {
-					goto signatureFailed;
-				}
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[5], computed, sizeof computed) != 0) {
-				goto closeFile;
-			}
-			hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)&this->layerViews[kind], 0x10) != ERROR_SUCCESS) {
-signatureFailed:
-				XCalculateSignatureEnd(hCalcSig, NULL);
-				goto closeFile;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[6], computed, sizeof computed) != 0) {
-				CloseHandle(hFile);
-				return 0;
-			}
+	if (sizeHigh > 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	if (size < 0x10) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	DWORD read;
+	ReadFile(hFile, g_tagHeader, 0x10, &read, NULL);
+	UINT kind = g_tagHeader[0];
+	if (size != g_bufferSizes[kind][1] + g_bufferSizes[kind][2] + g_bufferSizes[kind][3] + 0x37C + g_bufferSizes[kind][0]) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	DWORD signatures[7][5];
+	memset(signatures, 0, sizeof signatures);
+	for (UINT i = 0; i < 7; i++) {
+		if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
 			CloseHandle(hFile);
-			if (g_tagHeader[4] != 'J' || g_tagHeader[5] != 'S' || g_tagHeader[6] != 'R' || g_tagHeader[7] != 'F') {
-				return 0;
-			}
-			this->slotGood[slot] = 1;
-			return 1;
+			return 0;
 		}
 	}
-closeFile:
+	if (!ReadFile(hFile, g_thumbnail, g_bufferSizes[this->tagSize][0], &read, NULL)) {
+		return 0;
+	}
+	if (!ReadFile(hFile, g_picture16, g_bufferSizes[this->tagSize][2], &read, NULL)) {
+		return 0;
+	}
+	if (!ReadFile(hFile, g_picture32, g_bufferSizes[this->tagSize][1], &read, NULL)) {
+		return 0;
+	}
+	g_tileCheckBuffer = (BYTE *)operator new(g_compressedDwords[this->tagSize] << 2);
+	if (!ReadFile(hFile, g_tileCheckBuffer, g_bufferSizes[this->tagSize][3], &read, NULL)) {
+		operator delete(g_tileCheckBuffer);
+		return 0;
+	}
+	if (!ReadFile(hFile, this->layers[kind], 0x2D0, &read, NULL)) {
+		return 0;
+	}
+	if (!ReadFile(hFile, &this->layerViews[kind], 0x10, &read, NULL)) {
+		return 0;
+	}
+	DWORD computed[5];
+	HANDLE hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, g_tagHeader, 0x10) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[0], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_thumbnail, g_bufferSizes[this->tagSize][0]) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[1], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_picture16, g_bufferSizes[this->tagSize][2]) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[2], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)g_picture32, g_bufferSizes[this->tagSize][1]) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[3], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, g_tileCheckBuffer, g_bufferSizes[this->tagSize][3]) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		operator delete(g_tileCheckBuffer);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[4], computed, sizeof computed) != 0) {
+		operator delete(g_tileCheckBuffer);
+		CloseHandle(hFile);
+		return 0;
+	}
+	operator delete(g_tileCheckBuffer);
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)this->layers[kind], 0x2D0) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[5], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)&this->layerViews[kind], 0x10) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[6], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
 	CloseHandle(hFile);
-	return 0;
+	if (g_tagHeader[4] != 'J' || g_tagHeader[5] != 'S' || g_tagHeader[6] != 'R' || g_tagHeader[7] != 'F') {
+		return 0;
+	}
+	this->slotGood[slot] = 1;
+	return 1;
 }
 
 // Address: 0x0012DC50
 // Status: matching
-// Quality: stand-in (the file name appended in a one-iteration loop)
-// The file name is appended in a one-iteration loop: VC7 removes the loop but forms the strcpy
-// destination as (length - src) + path (sub, sub, lea) only in a loop body; written plainly it is
-// (path + length) - src (lea, sub). All six such copies in the XBE have the loop form (docs/compiler.md
-// section 7); the signatures below are read by a loop of one too. Clearing the flag before the root string
-// and closing the file in both branches of the memcmp (the push of hFile is hoisted above the test) give
-// the original order.
 // Checks the save game GRAFFITInnn of slot `slot` on the drive `drive` by its header only: the size of
 // the file, the signature of the header and 'JSRF'. Clears the flag of the slot first; when the save is good,
 // sets it and records the tag size of the header in slotTagSize. The signatures are read by a loop of one
@@ -684,7 +776,7 @@ int CGraffitiMenu::CheckTagSave(char drive, DWORD fromHardDisk, int slot) {
 		return 0;
 	}
 	for (int i = 0; i < 1; i++) {
-		strcpy(path + strlen(path), g_graffitiSaveFileName);
+		strcpy(path + strlen(path), g_graffitiSaveFileName[i]);
 	}
 	HANDLE hFile = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hFile == INVALID_HANDLE_VALUE) {
@@ -692,45 +784,50 @@ int CGraffitiMenu::CheckTagSave(char drive, DWORD fromHardDisk, int slot) {
 	}
 	DWORD sizeHigh;
 	DWORD size = GetFileSize(hFile, &sizeHigh);
-	if (sizeHigh <= 0 && size >= 0x10) {
-		BYTE header[16];
-		DWORD read;
-		memset(header, ' ', sizeof header);
-		if (!ReadFile(hFile, header, 0x10, &read, NULL)) {
-			return 0;
-		}
-		DWORD signatures[7][5];
-		memset(signatures, 0, sizeof signatures);
-		for (UINT i = 0; i < 1; i++) {
-			if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
-				goto closeFile;
-			}
-		}
-		HANDLE hCalcSig = XCalculateSignatureBegin(0);
-		if (hCalcSig == INVALID_HANDLE_VALUE) {
-			return 0;
-		}
-		if (XCalculateSignatureUpdate(hCalcSig, header, 0x10) != ERROR_SUCCESS) {
-			XCalculateSignatureEnd(hCalcSig, NULL);
-		} else {
-			DWORD computed[5];
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[0], computed, sizeof computed) != 0) {
-				CloseHandle(hFile);
-				return 0;
-			}
+	if (sizeHigh > 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	if (size < 0x10) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	BYTE header[16];
+	DWORD read;
+	memset(header, ' ', sizeof header);
+	if (!ReadFile(hFile, header, 0x10, &read, NULL)) {
+		return 0;
+	}
+	DWORD signatures[7][5];
+	memset(signatures, 0, sizeof signatures);
+	for (UINT i = 0; i < 1; i++) {
+		if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
 			CloseHandle(hFile);
-			if (header[4] != 'J' || header[5] != 'S' || header[6] != 'R' || header[7] != 'F') {
-				return 0;
-			}
-			this->slotGood[slot] = 1;
-			this->slotTagSize[slot] = header[0];
-			return 1;
+			return 0;
 		}
 	}
-closeFile:
+	HANDLE hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, header, 0x10) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	DWORD computed[5];
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[0], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
 	CloseHandle(hFile);
-	return 0;
+	if (header[4] != 'J' || header[5] != 'S' || header[6] != 'R' || header[7] != 'F') {
+		return 0;
+	}
+	this->slotGood[slot] = 1;
+	this->slotTagSize[slot] = header[0];
+	return 1;
 }
 
 // Address: 0x0012DE40
@@ -1535,139 +1632,3 @@ void CGraffitiCreator::DrawTagSizePage() {
 		menu->showReconnectControllerMessage();
 	}
 }
-
-extern UINT g_pictureCounts[5];
-
-extern DWORD g_pictureCopyBytes[5];
-
-extern UINT g_thumbnailCounts[5];
-
-extern char * tagSaveImagePaths[5];
-
-extern char * g_saveImageName;
-
-extern char * g_graffitiSaveFileName;
-
-extern UINT g_bufferSizes[5][4];
-
-extern UINT g_picturePixels[5];
-
-extern UINT g_pictureBytes[5];
-
-extern TagTiles g_tileGrids[5];
-
-extern UINT g_pictureWidths[5];
-
-extern WORD g_thumbnail[4096];
-
-extern BYTE g_tagHeader[16];
-
-extern WORD * g_picture16;
-
-extern DWORD * g_picture32;
-
-extern WCHAR g_saveGameName[16];
-
-extern char * tagSizeHint_ja[1];
-
-extern char * tagSizeHint_en[1];
-
-extern char * tagSizeHint_fr[1];
-
-extern char * tagSizeHint_de[1];
-
-extern char * tagSizeHint_es[1];
-
-extern char * tagSizeHint_it[1];
-
-extern UINT g_compressedDwords[5];
-
-extern TagExtent g_pictureExtents[5];
-
-extern WORD * g_tagBufferSS;
-
-extern WORD * g_tagBufferS;
-
-extern WORD * g_tagBufferM;
-
-extern WORD * g_tagBufferL;
-
-extern WORD * g_tagBufferXL;
-
-// Address: 0x002284B8
-UINT g_pictureCounts[5] = {
-	0x4000, 0x4000, 0x20000, 0x20000, 0x40000
-};
-
-// Address: 0x002284CC
-DWORD g_pictureCopyBytes[5] = {
-	0x10000, 0x10000, 0x80000, 0x80000, 0x100000
-};
-
-// Address: 0x002284E0
-UINT g_thumbnailCounts[5] = { 0x400, 0x400, 0x600, 0x800, 0x1000 };
-
-// Address: 0x002284F4
-UINT g_compressedDwords[5] = {
-	0x4000, 0x4000, 0x18000, 0x20000, 0x40000
-};
-
-// Address: 0x00228508
-char * g_testImagePath = "D:\\Media\\TEST.TGA";
-
-// Address: 0x0022850C
-TagExtent g_unusedPictureExtents[5] = {
-	{ 0x80, 0x80, 0x80 },
-	{ 0x80, 0x80, 0x80 },
-	{ 0x180, 0x100, 0x200 },
-	{ 0x200, 0x100, 0x200 },
-	{ 0x400, 0x100, 0x400 }
-};
-
-// Address: 0x00228548
-UINT g_pixelBufferBytes[5] = { 0x10000, 0x10000, 0x60000, 0x80000, 0x100000 };
-
-// Address: 0x0022855C
-TagExtent g_pictureExtents[5] = {
-	{ 0x80, 0x80, 0x80 },
-	{ 0x80, 0x80, 0x80 },
-	{ 0x180, 0x100, 0x200 },
-	{ 0x200, 0x100, 0x200 },
-	{ 0x400, 0x100, 0x400 }
-};
-
-// Address: 0x00228598
-char * tagSaveImagePaths[5] = {
-	"D:\\Media\\Mark\\SaveImageSS.xbx",
-	"D:\\Media\\Mark\\SaveImage_S.xbx",
-	"D:\\Media\\Mark\\SaveImage_M.xbx",
-	"D:\\Media\\Mark\\SaveImage_L.xbx",
-	"D:\\Media\\Mark\\SaveImageXL.xbx"
-};
-
-// Address: 0x002285AC
-char * g_saveImageName = "SaveImage.xbx";
-
-// Address: 0x002285B0
-char * g_graffitiSaveFileName = "\\save.dat";
-
-// Address: 0x002285B8
-UINT g_bufferSizes[5][4] = { { 0x800, 0x10000, 0x8000, 0x4000 }, { 0x800, 0x10000, 0x8000, 0x4000 }, { 0xc00, 0x80000, 0x40000, 0x20000 }, { 0x1000, 0x80000, 0x40000, 0x20000 }, { 0x2000, 0x100000, 0x80000, 0x40000 } };
-
-// Address: 0x00228608
-UINT g_picturePixels[5] = { 0x4000, 0x4000, 0x18000, 0x20000, 0x40000 };
-
-// Address: 0x0022861C
-UINT g_pictureBytes[5] = { 0x10000, 0x10000, 0x60000, 0x80000, 0x100000 };
-
-// Address: 0x00228630
-TagTiles g_tileGrids[5] = {
-	{ 1, 1 },
-	{ 1, 1 },
-	{ 3, 2 },
-	{ 4, 2 },
-	{ 8, 2 }
-};
-
-// Address: 0x00228658
-UINT g_pictureWidths[5] = { 0x80, 0x80, 0x180, 0x200, 0x400 };

@@ -122,11 +122,12 @@ person wrote that amounts to this isn't known. A setter macro that clears in bot
 
 ### Identical arms behind an invented test
 
-0x12CB40, 0x12D120 and 0x12D6C0 test something only to have two equal arms. The compiler merges equal arms after
-giving out registers, so the original had a real test whose arms became equal, as RtlCreateHeap's alignment test
-does. A store that seems to need both arms can stand for a local the original read first: the CModel siblings
-0x3E230 and 0x425D0 store once behind the kind test when `MeshDescription * model = node->model;` is read first, as
-their out-of-line sibling 0x40590 reads it.
+0x12CB40 tests something only to have two equal arms. The compiler merges equal arms after giving out registers, so
+the original had a real test whose arms became equal, as RtlCreateHeap's alignment test does. Its two siblings
+(0x2D480, 0x135D00) have the same text and the same code with or without the test, so they don't tell. A store that
+seems to need both arms can stand for a local the original read first: the CModel siblings 0x3E230 and 0x425D0 store
+once behind the kind test when `MeshDescription * model = node->model;` is read first, as their out-of-line sibling
+0x40590 reads it.
 
 ### Pointer barriers and views
 

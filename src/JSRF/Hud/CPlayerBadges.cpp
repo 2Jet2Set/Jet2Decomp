@@ -297,15 +297,15 @@ void CPlayerBadges::Exec0Default() {
 	}
 }
 
+// A place of the 3D plates as one of the screen's quads
+#define TO_PIXELS(units) ((units) * 10.0f)
+
 // Address: 0x0010CA60
 // Status: matching
-// Quality: stand-in (the scaled place computed twice into float locals, for the order of the stores)
 // Draws the badges in phase 2: the plate tinted with the colour of the badge, the icon of the
 // character scaled down beside it, and the two digits of the number from the quad object.
 // The corners of a digit are written from the first one, which keeps y in its stack slot ahead of
-// the vertex and copies it as a word. The scaled place in float locals, each product in
-// parentheses, is four entries per digit without code: with them the 81-entry scheduling region
-// ends behind the second digit's fxch, and the argument of RemainderOfTen is pushed among its stores.
+// the vertex and copies it as a word.
 void CPlayerBadges::DrawListDefault(unsigned phase) {
 	if (this->phase == 2) {
 	switch (phase) {
@@ -360,8 +360,8 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 						g_pMGameGLInterface->setTextureByIndex(0, this->texIndex);
 					}
 					if (this->quad->BeginBatch() >= 0) {
-						float x = (badge->position[0] * 10.0f);
-						float y = -(badge->position[1] * 10.0f);
+						float x = TO_PIXELS(badge->position[0]);
+						float y = -TO_PIXELS(badge->position[1]);
 						badge->digits[0][0].x = x + 16.0f;
 						badge->digits[0][0].y = y - 4.0f;
 						badge->digits[0][1].x = badge->digits[0][0].x + 16.0f;
@@ -379,10 +379,10 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 						badge->digits[0][3].u = g_hudDigitGlyphs[badge->number / 10].u1;
 						badge->digits[0][3].v = g_hudDigitGlyphs[badge->number / 10].v1;
 						this->quad->WriteQuad(badge->digits[0], FALSE);
-						float x2 = (badge->position[0] * 10.0f);
-						float y2 = -(badge->position[1] * 10.0f);
-						badge->digits[1][0].x = x2 + 32.0f;
-						badge->digits[1][0].y = y2 - 4.0f;
+						x = TO_PIXELS(badge->position[0]);
+						y = -TO_PIXELS(badge->position[1]);
+						badge->digits[1][0].x = x + 32.0f;
+						badge->digits[1][0].y = y - 4.0f;
 						badge->digits[1][1].x = badge->digits[1][0].x + 16.0f;
 						badge->digits[1][1].y = badge->digits[1][0].y;
 						badge->digits[1][2].x = badge->digits[1][0].x;

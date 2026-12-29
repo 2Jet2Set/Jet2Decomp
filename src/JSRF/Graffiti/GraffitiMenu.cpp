@@ -647,18 +647,16 @@ void CGraffitiMenu::Exec0Default() {
 
 // Address: 0x001274D0
 // Status: matching
-// Quality: stand-in (padState is written through a pointer local in one arm and directly in the others, to keep two stores apart)
-// The store through the pointer keeps the last two stores from becoming a setne: the clear merges into the first arm's.
+// Quality: stand-in (the last store of padState goes through a pointer local, to keep it apart from the clear)
+// Both stores through one name become a setne; the clear is merged with case 2's.
 // Watches the controllers: padState 1 while the active one is not attached and 0 while it is;
 // a 2, which nothing sets, goes back to 0 when a button of it is released.
 void CGraffitiMenu::WatchControllers() {
 	DWORD devices = XGetDevices(&XDEVICE_TYPE_GAMEPAD_TABLE);
 	UINT * state = &this->padState;
-	if (*state > 1) {
-		if (*state == 2 && (g_inputs[g_activeController].releasedButtonMask & 1)) {
-			this->padState = 0;
-		}
-	} else {
+	switch (this->padState) {
+	case 0:
+	case 1: {
 		DWORD found[4];
 		for (int k = 0; k < 4; k++) {
 			found[k] = TRUE;
@@ -670,17 +668,23 @@ void CGraffitiMenu::WatchControllers() {
 		case 3: found[3] = devices & 8; break;
 		}
 		int missing = 0;
-		UINT i = 0;
-		do {
+		for (UINT i = 0; i < 4; i++) {
 			if (!found[i]) {
 				missing++;
 			}
-		} while (++i < 4);
+		}
 		if (missing == 0) {
 			this->padState = 0;
 		} else {
 			*state = 1;
 		}
+		break;
+	}
+	case 2:
+		if (g_inputs[g_activeController].releasedButtonMask & 1) {
+			this->padState = 0;
+		}
+		break;
 	}
 }
 

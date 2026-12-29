@@ -216,14 +216,13 @@ void CSaveMenu::CancelMenu() {
 	playSound(eSFXFILE_SYS, 2, NULL);
 }
 
-// Reads enabled into a register before it is tested, as the first search of MoveCursorUp and MoveCursorRight does
-// (`mov ebp, [esi+eax+8]; test ebp, ebp`). The volatile read in an inline is a stand-in: a plain cast leaves the compare in
-// memory and a plain inline is optimized away, and either way the start cursor and the found item swap registers.
-static inline BOOL itemEnabled(SaveMenuItem & item) { return *(volatile BOOL *)&item.enabled; }
+// Whether the cursor can stand on an item
+static inline BOOL itemEnabled(SaveMenuItem & item) {
+	return item.enabled;
+}
 
 // Address: 0x000685E0
 // Status: matching
-// Quality: stand-in (volatile helper)
 // Moves the cursor along link[2] (menu 0) or to the previous enabled slot
 // (menu 1). In menu 0, when no other enabled item lies that way, the
 // search continues along link[1] from the neighbour.
@@ -248,25 +247,27 @@ void CSaveMenu::MoveCursorUp() {
 		SaveMenuList * menus = this->menus;
 		int start = menus[0].cursor;
 		int n = items[start].link[2];
-		while (itemEnabled(items[n]) == FALSE) {
+		while (!itemEnabled(items[n])) {
 			n = items[n].link[2];
 		}
-		if (n == start) {
-			int k = items[n != 0 ? items[start].link[2] : 2].link[1];
-			while (items[k].enabled == FALSE) {
-				k = items[k].link[1];
-				if (n != 0) {
-					if (k == items[start].link[2]) {
-						goto keep;
-					}
-				} else if (k == items[2].link[1]) {
+		if (n != start) {
+			menus[0].cursor = n;
+			return;
+		}
+		int k = items[n != 0 ? items[start].link[2] : 2].link[1];
+		while (!itemEnabled(items[k])) {
+			k = items[k].link[1];
+			if (n != 0) {
+				if (k == items[start].link[2]) {
 					goto keep;
 				}
+			} else if (k == items[2].link[1]) {
+				goto keep;
 			}
-			if (k != -1) {
-				menus[0].cursor = k;
-				return;
-			}
+		}
+		if (k != -1) {
+			menus[0].cursor = k;
+			return;
 		}
 	keep:
 		menus[0].cursor = n;
@@ -300,25 +301,27 @@ void CSaveMenu::MoveCursorDown() {
 		SaveMenuList * menus = this->menus;
 		int start = menus[0].cursor;
 		int n = items[start].link[3];
-		while (items[n].enabled == FALSE) {
+		while (!itemEnabled(items[n])) {
 			n = items[n].link[3];
 		}
-		if (n == start) {
-			int k = items[n != 0 ? items[start].link[3] : 2].link[1];
-			while (items[k].enabled == FALSE) {
-				k = items[k].link[1];
-				if (n != 0) {
-					if (k == items[start].link[2]) {
-						goto keep;
-					}
-				} else if (k == items[2].link[1]) {
+		if (n != start) {
+			menus[0].cursor = n;
+			return;
+		}
+		int k = items[n != 0 ? items[start].link[3] : 2].link[1];
+		while (!itemEnabled(items[k])) {
+			k = items[k].link[1];
+			if (n != 0) {
+				if (k == items[start].link[2]) {
 					goto keep;
 				}
+			} else if (k == items[2].link[1]) {
+				goto keep;
 			}
-			if (k != -1) {
-				menus[0].cursor = k;
-				return;
-			}
+		}
+		if (k != -1) {
+			menus[0].cursor = k;
+			return;
 		}
 	keep:
 		menus[0].cursor = n;
@@ -343,25 +346,27 @@ void CSaveMenu::MoveCursorLeft() {
 		SaveMenuList * menus = this->menus;
 		int start = menus[0].cursor;
 		int n = items[start].link[0];
-		while (items[n].enabled == FALSE) {
+		while (!itemEnabled(items[n])) {
 			n = items[n].link[0];
 		}
-		if (n == start) {
-			int k = items[n != 0 ? items[start].link[2] : 2].link[0];
-			while (items[k].enabled == FALSE) {
-				k = items[k].link[1];
-				if (n != 0) {
-					if (k == items[start].link[0]) {
-						goto keep;
-					}
-				} else if (k == items[2].link[0]) {
+		if (n != start) {
+			menus[0].cursor = n;
+			return;
+		}
+		int k = items[n != 0 ? items[start].link[2] : 2].link[0];
+		while (!itemEnabled(items[k])) {
+			k = items[k].link[1];
+			if (n != 0) {
+				if (k == items[start].link[0]) {
 					goto keep;
 				}
+			} else if (k == items[2].link[0]) {
+				goto keep;
 			}
-			if (k != -1) {
-				menus[0].cursor = k;
-				return;
-			}
+		}
+		if (k != -1) {
+			menus[0].cursor = k;
+			return;
 		}
 	keep:
 		menus[0].cursor = n;
@@ -372,7 +377,6 @@ void CSaveMenu::MoveCursorLeft() {
 
 // Address: 0x000688B0
 // Status: matching
-// Quality: stand-in (volatile helper)
 void CSaveMenu::MoveCursorRight() {
 	switch (this->current) {
 	case 2:
@@ -386,25 +390,27 @@ void CSaveMenu::MoveCursorRight() {
 		SaveMenuList * menus = this->menus;
 		int start = menus[0].cursor;
 		int n = items[start].link[1];
-		while (itemEnabled(items[n]) == FALSE) {
+		while (!itemEnabled(items[n])) {
 			n = items[n].link[1];
 		}
-		if (n == start) {
-			int k = items[n != 0 ? items[start].link[2] : 8].link[1];
-			while (items[k].enabled == FALSE) {
-				k = items[k].link[1];
-				if (n != 0) {
-					if (k == items[start].link[2]) {
-						goto keep;
-					}
-				} else if (k == items[8].link[1]) {
+		if (n != start) {
+			menus[0].cursor = n;
+			return;
+		}
+		int k = items[n != 0 ? items[start].link[2] : 8].link[1];
+		while (!itemEnabled(items[k])) {
+			k = items[k].link[1];
+			if (n != 0) {
+				if (k == items[start].link[2]) {
 					goto keep;
 				}
+			} else if (k == items[8].link[1]) {
+				goto keep;
 			}
-			if (k != -1) {
-				menus[0].cursor = k;
-				return;
-			}
+		}
+		if (k != -1) {
+			menus[0].cursor = k;
+			return;
 		}
 	keep:
 		menus[0].cursor = n;

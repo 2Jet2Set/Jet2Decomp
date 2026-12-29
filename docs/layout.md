@@ -156,7 +156,8 @@ Padding a unit with unused declarations after its includes moves no function.
   0xD4F40).
 - An `inline` member held late is an ordinary member defined ahead of something it calls (0x86FA0). A function the
   object both expands and keeps out of line is an `inline` defined behind its callers, which wait for it (CPlayer
-  0x7E830, 0x827B0's arctangents). A forced-inline copy wrapped by the real function hides the reference. `/Ob2` gives
+  0x7E830, 0x827B0's arctangents). Its header can declare it `inline` as well: an object that sees no body calls the one
+  copy (TextLength, 0xFE690). A forced-inline copy wrapped by the real function hides the reference. `/Ob2` gives
   the same shape. An empty destructor that `??_G` expands survives under `/Ob2` (0xC2470), and not as `inline` under
   `/Ob1`.
 - Under `/Ob2` (MUSASHI's sound and input library) a plain destructor is expanded in `??_G`, and the link throws its
@@ -669,9 +670,10 @@ it does:
   `g_<class>AnimationStateTable`). An explicit zero (`= 0`, `= { 0 }`, `static` ones too) keeps definition order. A class with a constructor can't take one, and a global made by
   a dynamic initializer comes behind its object's explicit zeros. Two zeroed `BYTE x[22]` lie 24 bytes apart, and the
   two 16-character save names, into which the code writes 12 characters each, lie 0x20 apart with the next word 0x20
-  behind the second. A zeroed array starts on 8 even when its elements need 4, so four bytes between two arrays are
-  alignment, and an array that starts 4 bytes behind a word is in one struct with it (the colour picker's cursor,
-  0x259008). A global with only an empty destructor gets no `.data`.
+  behind the second. A zeroed array of 0x40 bytes or more starts on 8 even when its elements need 4, so four bytes
+  between two arrays are alignment. A smaller one follows its type, so what looks like a quad of four vertices 4 bytes
+  behind a word is two arrays of two: the colour picker's cursor box (0x25900C) is declared with two corners and written
+  with four, over the palette's two at 0x25903C. A global with only an empty destructor gets no `.data`.
 - [Under a precompiled header](#under-a-precompiled-header) plain definitions come out in the reverse of the order the
   unit first names them.
 - A static places its object's `.bss`, up to the next object's static or alignment. MUSASHI's block from 0x264C14 is

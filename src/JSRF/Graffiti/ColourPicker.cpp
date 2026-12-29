@@ -14,15 +14,18 @@ order.
 // Address: 0x00258FA8
 GraffitiVertex g_pickerGlyphQuad[4] = {0};
 
-// The surface the colour picker is painted into and the quad of the cursor box (its last two vertices also
-// place the palette)
+// The surface the colour picker is painted into
 // Address: 0x00259008
-// Layout: stand-in (the surface and the cursor quad as one struct: alone, the quad is aligned on 8, and the original has it at 0x0025900C right behind the surface)
-struct ColourPickerCursor {
-	CSurfaceBase * surface;
-	GraffitiVertex quad[4];
-};
-ColourPickerCursor g_pickerCursor = {0};
+CSurfaceBase * g_pickerSurface = NULL;
+
+// The quad of the cursor box. DrawColourPicker writes four corners, the last two over the palette's two, which are
+// drawn by then.
+// Address: 0x0025900C
+GraffitiVertex g_pickerCursorQuad[2] = {0};
+
+// The two corners of the palette
+// Address: 0x0025903C
+GraffitiVertex g_pickerPaletteQuad[2] = {0};
 
 // The quad of the frame of the picked colour
 // Address: 0x00259070
@@ -45,9 +48,9 @@ void CGraffitiMenu::CreateColourPicker() {
 	g_pMGameGLInterface->SetAddressMode(0, 0);
 	this->pickerKey = g_textureSlots.CreateBlankTextureKey(0x100);
 	g_pMGameGLInterface->SetAddressMode(0, 1);
-	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->pickerKey), 2, (CSurface **)&g_pickerCursor.surface);
-	g_pickerCursor.surface->Fill(0xFFFFFFFF);
-	g_pickerCursor.surface->Lock((void **)&locked, 0, 0);
+	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->pickerKey), 2, (CSurface **)&g_pickerSurface);
+	g_pickerSurface->Fill(0xFFFFFFFF);
+	g_pickerSurface->Lock((void **)&locked, 0, 0);
 	this->pixels = locked;
 	UINT colour = 0;
 	for (UINT row = 0; row < 8; row++) {
@@ -117,7 +120,7 @@ void CGraffitiMenu::CreateColourPicker() {
 		}
 	}
 	this->pickerBlink = 0;
-	g_pickerCursor.surface->Unlock();
+	g_pickerSurface->Unlock();
 }
 
 // Address: 0x0012BDA0
@@ -131,9 +134,9 @@ void CGraffitiMenu::FreeColourPicker() {
 	if (this->pickerKey != 0xFFFFFFFF) {
 		g_textureSlots.ReleaseTexture(this->pickerKey);
 	}
-	if (g_pickerCursor.surface != NULL) {
-		operator delete(g_pickerCursor.surface);
-		g_pickerCursor.surface = NULL;
+	if (g_pickerSurface != NULL) {
+		operator delete(g_pickerSurface);
+		g_pickerSurface = NULL;
 	}
 }
 
@@ -143,7 +146,7 @@ void CGraffitiMenu::FreeColourPicker() {
 void CGraffitiMenu::ClearColourPicker() {
 	g_pickerQuads = NULL;
 	this->pickerKey = 0xFFFFFFFF;
-	g_pickerCursor.surface = NULL;
+	g_pickerSurface = NULL;
 }
 
 // Address: 0x0012BE10
@@ -229,7 +232,7 @@ void CGraffitiMenu::InputColourPicker() {
 void CGraffitiMenu::DrawColourPickerCursor() {
 	BYTE * locked;
 	UINT offset;
-	g_pickerCursor.surface->Lock((void **)&locked, 0, 0);
+	g_pickerSurface->Lock((void **)&locked, 0, 0);
 	this->pixels = locked;
 	for (UINT y = 0; y < 10; y++) {
 		for (UINT x = 0; x < 10; x++) {
@@ -263,7 +266,7 @@ void CGraffitiMenu::DrawColourPickerCursor() {
 			}
 		}
 	}
-	g_pickerCursor.surface->Unlock();
+	g_pickerSurface->Unlock();
 	if (++this->pickerBlink > 0x24) {
 		this->pickerBlink = 0;
 	}
@@ -284,47 +287,46 @@ void CGraffitiMenu::DrawColourPicker() {
 			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->pickerKey);
 			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->pickerKey));
 		}
-		GraffitiVertex * pair = &g_pickerCursor.quad[2];
-		pair[0].x = 420.0f;
-		pair[0].y = 358.0f;
-		pair[0].colour = -1;
-		pair[0].specular = 0;
-		pair[0].u = 0.0f;
-		pair[0].v = 0.0f;
-		pair[1].x = 580.0f;
-		pair[1].y = 438.0f;
-		pair[1].colour = -1;
-		pair[1].specular = 0;
-		pair[1].u = 160.0f;
-		pair[1].v = 80.0f;
+		g_pickerPaletteQuad[0].x = 420.0f;
+		g_pickerPaletteQuad[0].y = 358.0f;
+		g_pickerPaletteQuad[0].colour = -1;
+		g_pickerPaletteQuad[0].specular = 0;
+		g_pickerPaletteQuad[0].u = 0.0f;
+		g_pickerPaletteQuad[0].v = 0.0f;
+		g_pickerPaletteQuad[1].x = 580.0f;
+		g_pickerPaletteQuad[1].y = 438.0f;
+		g_pickerPaletteQuad[1].colour = -1;
+		g_pickerPaletteQuad[1].specular = 0;
+		g_pickerPaletteQuad[1].u = 160.0f;
+		g_pickerPaletteQuad[1].v = 80.0f;
 		g_pickerQuads->SetDepth(2.0f, -0.1f);
-		g_pickerQuads->WriteQuad(pair, 1);
-		g_pickerCursor.quad[0].x = (this->pickerColumn * 10.0f) + 420.0f;
-		g_pickerCursor.quad[0].y = (this->pickerRow * 10.0f) + 358.0f;
-		g_pickerCursor.quad[0].colour = -1;
-		g_pickerCursor.quad[0].specular = -1;
-		g_pickerCursor.quad[0].u = 200.0f;
-		g_pickerCursor.quad[0].v = 0.0f;
-		g_pickerCursor.quad[1].x = (this->pickerColumn * 10.0f) + 430.0f;
-		g_pickerCursor.quad[1].y = (this->pickerRow * 10.0f) + 358.0f;
-		g_pickerCursor.quad[1].colour = -1;
-		g_pickerCursor.quad[1].specular = -1;
-		g_pickerCursor.quad[1].u = 210.0f;
-		g_pickerCursor.quad[1].v = 0.0f;
-		g_pickerCursor.quad[2].x = (this->pickerColumn * 10.0f) + 420.0f;
-		g_pickerCursor.quad[2].y = (this->pickerRow * 10.0f) + 368.0f;
-		g_pickerCursor.quad[2].colour = -1;
-		g_pickerCursor.quad[2].specular = -1;
-		g_pickerCursor.quad[2].u = 200.0f;
-		g_pickerCursor.quad[2].v = 10.0f;
-		g_pickerCursor.quad[3].x = (this->pickerColumn * 10.0f) + 430.0f;
-		g_pickerCursor.quad[3].y = (this->pickerRow * 10.0f) + 368.0f;
-		g_pickerCursor.quad[3].colour = -1;
-		g_pickerCursor.quad[3].specular = -1;
-		g_pickerCursor.quad[3].u = 210.0f;
-		g_pickerCursor.quad[3].v = 10.0f;
+		g_pickerQuads->WriteQuad(g_pickerPaletteQuad, 1);
+		g_pickerCursorQuad[0].x = (this->pickerColumn * 10.0f) + 420.0f;
+		g_pickerCursorQuad[0].y = (this->pickerRow * 10.0f) + 358.0f;
+		g_pickerCursorQuad[0].colour = -1;
+		g_pickerCursorQuad[0].specular = -1;
+		g_pickerCursorQuad[0].u = 200.0f;
+		g_pickerCursorQuad[0].v = 0.0f;
+		g_pickerCursorQuad[1].x = (this->pickerColumn * 10.0f) + 430.0f;
+		g_pickerCursorQuad[1].y = (this->pickerRow * 10.0f) + 358.0f;
+		g_pickerCursorQuad[1].colour = -1;
+		g_pickerCursorQuad[1].specular = -1;
+		g_pickerCursorQuad[1].u = 210.0f;
+		g_pickerCursorQuad[1].v = 0.0f;
+		g_pickerCursorQuad[2].x = (this->pickerColumn * 10.0f) + 420.0f;
+		g_pickerCursorQuad[2].y = (this->pickerRow * 10.0f) + 368.0f;
+		g_pickerCursorQuad[2].colour = -1;
+		g_pickerCursorQuad[2].specular = -1;
+		g_pickerCursorQuad[2].u = 200.0f;
+		g_pickerCursorQuad[2].v = 10.0f;
+		g_pickerCursorQuad[3].x = (this->pickerColumn * 10.0f) + 430.0f;
+		g_pickerCursorQuad[3].y = (this->pickerRow * 10.0f) + 368.0f;
+		g_pickerCursorQuad[3].colour = -1;
+		g_pickerCursorQuad[3].specular = -1;
+		g_pickerCursorQuad[3].u = 210.0f;
+		g_pickerCursorQuad[3].v = 10.0f;
 		g_pickerQuads->SetDepth(2.0f, -0.1f);
-		g_pickerQuads->WriteQuad(g_pickerCursor.quad, 0);
+		g_pickerQuads->WriteQuad(g_pickerCursorQuad, 0);
 		g_pickerGlyphQuad[0].x = 390.0f;
 		g_pickerGlyphQuad[0].y = 404.0f;
 		g_pickerGlyphQuad[0].colour = -1;

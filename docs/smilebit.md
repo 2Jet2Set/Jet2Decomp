@@ -199,6 +199,9 @@ The game's code returns early: `if (x == NULL) return;`, `if (count >= 0x100) re
 own. A BOOL function often opens with `if (active != 1) return FALSE;` (0x732D0). A loop is left with `break`, and the
 function returns after it.
 
+- A function that opens a file and checks it leaves at every failure with its own `CloseHandle(hFile); return 0;`, one
+  `if` per check, down the page (0x2D570, 0x12D120, 0x12DC50, 0x135DF0, 0x136070). The size of the file is two checks,
+  `if (sizeHigh > 0) {...} if (size < 0x10) {...}`. Nested success arms or a `goto` to one tail give other registers.
 - A search is a counted `for` that returns on a hit, `for (i = 0; i < count; i++) if (a[i] == v) return i; return 0;`.
   Expanded inline it leaves its hit path out of line behind the fallback store, the shape of a `goto found` past
   `x = 0`: PlaceSelectedPlayer and IsSelectedAnimationDone expand FindSelectedSlot (0x4FC40). A test after a search

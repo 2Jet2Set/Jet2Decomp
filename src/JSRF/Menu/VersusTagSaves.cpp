@@ -6,6 +6,120 @@ CVersusTagSelect, 0x00135310-0x00136270.
 #include "CVersusTagCamera.hpp"
 #include "../Input/PadHost.hpp"
 
+// Address: 0x0022C718
+int g_defaultSelected[20] = { 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3 };
+
+// Address: 0x0022C768
+char * g_tagTypeNames[10] = {
+	"\201@\202r\202r",
+	" \201@\202r",
+	" \201@\202l",
+	" \201@\202k",
+	"\201@\202w\202k",
+	"EDIT-SS",
+	"EDIT-\202r",
+	"EDIT-\202l",
+	"EDIT-\202k",
+	"EDIT-XL"
+};
+
+// Address: 0x0022C790
+char * g_fullWidthDigits[10] = {
+	"\202O",
+	"\202P",
+	"\202Q",
+	"\202R",
+	"\202S",
+	"\202T",
+	"\202U",
+	"\202V",
+	"\202W",
+	"\202X"
+};
+
+// Address: 0x0022C7B8
+UINT g_kindRowTypes[20] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5 };
+
+// Address: 0x0022C808
+MemoryUnitPort g_memoryUnitPorts[8] = {
+	{ 0, 0 },
+	{ 0, 1 },
+	{ 1, 0 },
+	{ 1, 1 },
+	{ 2, 0 },
+	{ 2, 1 },
+	{ 3, 0 },
+	{ 3, 1 }
+};
+
+// Address: 0x0022C848
+DWORD g_tagLevelBytesCopy[20] = {
+	0x800, 0x10000, 0x8000, 0x4000, 0x800, 0x10000, 0x8000, 0x4000,
+	0xc00, 0x80000, 0x40000, 0x20000, 0x1000, 0x80000, 0x40000, 0x20000,
+	0x2000, 0x100000, 0x80000, 0x40000
+};
+
+// Address: 0x0022C898
+UINT g_tagSurfaceWidths[5] = { 0x20, 0x20, 0x40, 0x40, 0x80 };
+
+// Address: 0x0022C8AC
+TagDimensions g_tagDimensions[5] = {
+	{ 0x20, 0x20 },
+	{ 0x20, 0x20 },
+	{ 0x30, 0x20 },
+	{ 0x40, 0x20 },
+	{ 0x80, 0x20 }
+};
+
+// Address: 0x0022C8D4
+static char * g_versusSaveFileName[1] = { "\\save.dat" };
+
+// Address: 0x0022C8D8
+UINT g_tagPixelBytes[6] = { 0x800, 0x800, 0xc00, 0x1000, 0x2000, 0 };
+
+// Address: 0x0022C8F0
+UINT g_tagLevelBytes[5][4] = {
+	{ 0x800, 0x10000, 0x8000, 0x4000 },
+	{ 0x800, 0x10000, 0x8000, 0x4000 },
+	{ 0xc00, 0x80000, 0x40000, 0x20000 },
+	{ 0x1000, 0x80000, 0x40000, 0x20000 },
+	{ 0x2000, 0x100000, 0x80000, 0x40000 }
+};
+
+// Address: 0x0022C940
+TagSaveFile g_tagSaveFile = { "\\save.dat", 0, INVALID_HANDLE_VALUE };
+
+// Address: 0x0022C94C
+UINT g_tagTextureSizes[5] = { 0x20, 0x20, 0x40, 0x40, 0x80 };
+
+extern VsRect g_sizeMarkRects[5];
+// Address: 0x0022C960
+VsRect g_sizeMarkRects[5] = {
+	{ 55.0f, 42.0f, 64.0f, 51.0f },
+	{ 135.0f, 42.0f, 144.0f, 51.0f },
+	{ 216.0f, 42.0f, 224.0f, 51.0f },
+	{ 310.0f, 42.0f, 319.0f, 51.0f },
+	{ 421.0f, 42.0f, 430.0f, 51.0f }
+};
+
+// Address: 0x0022C9B0
+VsRect g_sizeMarkRectsCopy[5] = {
+	{ 55.0f, 42.0f, 64.0f, 51.0f },
+	{ 135.0f, 42.0f, 144.0f, 51.0f },
+	{ 216.0f, 42.0f, 224.0f, 51.0f },
+	{ 310.0f, 42.0f, 319.0f, 51.0f },
+	{ 421.0f, 42.0f, 430.0f, 51.0f }
+};
+
+// Address: 0x0025C328
+BYTE g_tagPixels[8192] = { 0 };
+
+// Address: 0x0025E328
+BYTE g_vsTagHeader[16] = { 0 };
+
+// Address: 0x0025E338
+WCHAR g_vsSaveGameName[16] = { 0 };
+
 // Address: 0x00135310
 // Status: matching
 // Draws the number of the tag a player has picked on the player's row: "No." and the number in
@@ -414,10 +528,6 @@ void CVersusTagSelect::WriteSaveName(BOOL fromHardDisk, int slot) {
 
 // Address: 0x00135DF0
 // Status: matching
-// Quality: stand-in (the file name is appended in a loop of one pass)
-// The file name is appended inside a counted loop of one iteration: VC7 removes the loop but forms the
-// strcpy destination as (length - src) + path (sub, sub, lea) only in a loop body; written plainly it is
-// (path + length) - src (lea, sub). What the loop ran over is not known (docs/compiler.md).
 // Reads the tag in `slot` from the save game of the drive `drive` (the hard disk or a memory unit): the
 // header, seven signatures and the pixels, checking the signature of the header and of the pixels and the
 // magic 'JSRF'. On success the slot is marked loaded and takes the size of the tag. The signatures
@@ -436,7 +546,7 @@ int CVersusTagSelect::ReadTagFile(char drive, int driveSlot, int slot) {
 		return 0;
 	}
 	for (int i = 0; i < 1; i++) {
-		strcpy(path + strlen(path), g_versusSaveFileName);
+		strcpy(path + strlen(path), g_versusSaveFileName[i]);
 	}
 	HANDLE hFile = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hFile == INVALID_HANDLE_VALUE) {
@@ -444,74 +554,70 @@ int CVersusTagSelect::ReadTagFile(char drive, int driveSlot, int slot) {
 	}
 	DWORD sizeHigh;
 	DWORD size = GetFileSize(hFile, &sizeHigh);
-	if (sizeHigh <= 0 && size >= 0x10) {
-		DWORD read;
-		memset(g_vsTagHeader, 0x20, 0x10);
-		if (!ReadFile(hFile, g_vsTagHeader, 0x10, &read, NULL)) {
-			return 0;
-		}
-		DWORD signatures[7][5];
-		memset(signatures, 0, sizeof signatures);
-		for (UINT i = 0; i < 7; i++) {
-			if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
-				goto close;
-			}
-		}
-		if (!ReadFile(hFile, g_tagPixels, g_tagPixelBytes[g_vsTagHeader[0]], &read, NULL)) {
-			return 0;
-		}
-		HANDLE hCalcSig = XCalculateSignatureBegin(0);
-		if (hCalcSig == INVALID_HANDLE_VALUE) {
-			return 0;
-		}
-		DWORD computed[5];
-		if (XCalculateSignatureUpdate(hCalcSig, g_vsTagHeader, 0x10) != ERROR_SUCCESS) {
-			goto unsigned_;
-		}
-		XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-		if (memcmp(signatures[0], computed, sizeof computed) != 0) {
-			goto close;
-		}
-		hCalcSig = XCalculateSignatureBegin(0);
-		if (hCalcSig == INVALID_HANDLE_VALUE) {
-			return 0;
-		}
-		if (XCalculateSignatureUpdate(hCalcSig, g_tagPixels, g_tagPixelBytes[g_vsTagHeader[0]]) != ERROR_SUCCESS) {
-unsigned_:
-			XCalculateSignatureEnd(hCalcSig, NULL);
-			goto close;
-		}
-		XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-		if (memcmp(signatures[1], computed, sizeof computed) == 0) {
-			CloseHandle(hFile);
-			if (g_vsTagHeader[4] != 'J') {
-				return 0;
-			}
-			if (g_vsTagHeader[5] != 'S') {
-				return 0;
-			}
-			if (g_vsTagHeader[6] != 'R') {
-				return 0;
-			}
-			if (g_vsTagHeader[7] != 'F') {
-				return 0;
-			}
-			this->loaded[slot] = 1;
-			this->kind[slot] = g_vsTagHeader[0];
-			return 1;
-		}
+	if (sizeHigh > 0) {
 		CloseHandle(hFile);
 		return 0;
 	}
-close:
+	if (size < 0x10) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	DWORD read;
+	memset(g_vsTagHeader, 0x20, 0x10);
+	if (!ReadFile(hFile, g_vsTagHeader, 0x10, &read, NULL)) {
+		return 0;
+	}
+	DWORD signatures[7][5];
+	memset(signatures, 0, sizeof signatures);
+	for (UINT i = 0; i < 7; i++) {
+		if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
+			CloseHandle(hFile);
+			return 0;
+		}
+	}
+	if (!ReadFile(hFile, g_tagPixels, g_tagPixelBytes[g_vsTagHeader[0]], &read, NULL)) {
+		return 0;
+	}
+	HANDLE hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	DWORD computed[5];
+	if (XCalculateSignatureUpdate(hCalcSig, g_vsTagHeader, 0x10) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[0], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	if (XCalculateSignatureUpdate(hCalcSig, g_tagPixels, g_tagPixelBytes[g_vsTagHeader[0]]) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[1], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
 	CloseHandle(hFile);
-	return 0;
+	if (g_vsTagHeader[4] != 'J' || g_vsTagHeader[5] != 'S' || g_vsTagHeader[6] != 'R' || g_vsTagHeader[7] != 'F') {
+		return 0;
+	}
+	this->loaded[slot] = 1;
+	this->kind[slot] = g_vsTagHeader[0];
+	return 1;
 }
 
 // Address: 0x00136070
 // Status: matching
-// Quality: stand-in (the file name is appended in a loop of one pass)
-// The file name is appended in a one-iteration loop, as in ReadTagFile.
 // Reads only the header and the first signature of the tag in `slot` (no pixels), as ReadTagFile does
 // for the hard disk. On success the slot is marked loaded and takes the size of the tag.
 int CVersusTagSelect::ReadTagHeader(char drive, int driveSlot, int slot) {
@@ -528,60 +634,57 @@ int CVersusTagSelect::ReadTagHeader(char drive, int driveSlot, int slot) {
 		return 0;
 	}
 	for (int i = 0; i < 1; i++) {
-		strcpy(path + strlen(path), g_versusSaveFileName);
+		strcpy(path + strlen(path), g_versusSaveFileName[i]);
 	}
 	HANDLE hFile = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (hFile != INVALID_HANDLE_VALUE) {
-		DWORD sizeHigh;
-		DWORD size = GetFileSize(hFile, &sizeHigh);
-		if (sizeHigh <= 0 && size >= 0x10) {
-			DWORD read;
-			memset(g_vsTagHeader, 0x20, 0x10);
-			if (!ReadFile(hFile, g_vsTagHeader, 0x10, &read, NULL)) {
-				return 0;
-			}
-			DWORD signatures[7][5];
-			memset(signatures, 0, sizeof signatures);
-			for (UINT i = 0; i < 1; i++) {
-				if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
-					goto close;
-				}
-			}
-			HANDLE hCalcSig = XCalculateSignatureBegin(0);
-			if (hCalcSig == INVALID_HANDLE_VALUE) {
-				return 0;
-			}
-			DWORD computed[5];
-			if (XCalculateSignatureUpdate(hCalcSig, g_vsTagHeader, 0x10) != ERROR_SUCCESS) {
-				XCalculateSignatureEnd(hCalcSig, NULL);
-				goto close;
-			}
-			XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-			if (memcmp(signatures[0], computed, sizeof computed) == 0) {
-				CloseHandle(hFile);
-				if (g_vsTagHeader[4] != 'J') {
-					return 0;
-				}
-				if (g_vsTagHeader[5] != 'S') {
-					return 0;
-				}
-				if (g_vsTagHeader[6] != 'R') {
-					return 0;
-				}
-				if (g_vsTagHeader[7] != 'F') {
-					return 0;
-				}
-				this->loaded[slot] = 1;
-				this->kind[slot] = g_vsTagHeader[0];
-				return 1;
-			}
+	if (hFile == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	DWORD sizeHigh;
+	DWORD size = GetFileSize(hFile, &sizeHigh);
+	if (sizeHigh > 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	if (size < 0x10) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	DWORD read;
+	memset(g_vsTagHeader, 0x20, 0x10);
+	if (!ReadFile(hFile, g_vsTagHeader, 0x10, &read, NULL)) {
+		return 0;
+	}
+	DWORD signatures[7][5];
+	memset(signatures, 0, sizeof signatures);
+	for (UINT i = 0; i < 1; i++) {
+		if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
 			CloseHandle(hFile);
 			return 0;
 		}
-close:
-		CloseHandle(hFile);
 	}
-	return 0;
+	HANDLE hCalcSig = XCalculateSignatureBegin(0);
+	if (hCalcSig == INVALID_HANDLE_VALUE) {
+		return 0;
+	}
+	DWORD computed[5];
+	if (XCalculateSignatureUpdate(hCalcSig, g_vsTagHeader, 0x10) != ERROR_SUCCESS) {
+		XCalculateSignatureEnd(hCalcSig, NULL);
+		CloseHandle(hFile);
+		return 0;
+	}
+	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
+	if (memcmp(signatures[0], computed, sizeof computed) != 0) {
+		CloseHandle(hFile);
+		return 0;
+	}
+	CloseHandle(hFile);
+	if (g_vsTagHeader[4] != 'J' || g_vsTagHeader[5] != 'S' || g_vsTagHeader[6] != 'R' || g_vsTagHeader[7] != 'F') {
+		return 0;
+	}
+	this->loaded[slot] = 1;
+	this->kind[slot] = g_vsTagHeader[0];
+	return 1;
 }
 
 // Address: 0x00136270
@@ -606,117 +709,3 @@ BOOL CVersusTagSelect::ReadTag(int driveSlot, int slot) {
 	}
 	return read != 0;
 }
-
-// Address: 0x0022C718
-int g_defaultSelected[20] = { 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3 };
-
-// Address: 0x0022C768
-char * g_tagTypeNames[10] = {
-	"\201@\202r\202r",
-	" \201@\202r",
-	" \201@\202l",
-	" \201@\202k",
-	"\201@\202w\202k",
-	"EDIT-SS",
-	"EDIT-\202r",
-	"EDIT-\202l",
-	"EDIT-\202k",
-	"EDIT-XL"
-};
-
-// Address: 0x0022C790
-char * g_fullWidthDigits[10] = {
-	"\202O",
-	"\202P",
-	"\202Q",
-	"\202R",
-	"\202S",
-	"\202T",
-	"\202U",
-	"\202V",
-	"\202W",
-	"\202X"
-};
-
-// Address: 0x0022C7B8
-UINT g_kindRowTypes[20] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 5, 0, 5, 0, 5, 0, 5, 0, 5 };
-
-// Address: 0x0022C808
-MemoryUnitPort g_memoryUnitPorts[8] = {
-	{ 0, 0 },
-	{ 0, 1 },
-	{ 1, 0 },
-	{ 1, 1 },
-	{ 2, 0 },
-	{ 2, 1 },
-	{ 3, 0 },
-	{ 3, 1 }
-};
-
-// Address: 0x0022C848
-DWORD g_tagLevelBytesCopy[20] = {
-	0x800, 0x10000, 0x8000, 0x4000, 0x800, 0x10000, 0x8000, 0x4000,
-	0xc00, 0x80000, 0x40000, 0x20000, 0x1000, 0x80000, 0x40000, 0x20000,
-	0x2000, 0x100000, 0x80000, 0x40000
-};
-
-// Address: 0x0022C898
-UINT g_tagSurfaceWidths[5] = { 0x20, 0x20, 0x40, 0x40, 0x80 };
-
-// Address: 0x0022C8AC
-TagDimensions g_tagDimensions[5] = {
-	{ 0x20, 0x20 },
-	{ 0x20, 0x20 },
-	{ 0x30, 0x20 },
-	{ 0x40, 0x20 },
-	{ 0x80, 0x20 }
-};
-
-// Address: 0x0022C8D4
-char * g_versusSaveFileName = "\\save.dat";
-
-// Address: 0x0022C8D8
-UINT g_tagPixelBytes[6] = { 0x800, 0x800, 0xc00, 0x1000, 0x2000, 0 };
-
-// Address: 0x0022C8F0
-UINT g_tagLevelBytes[5][4] = {
-	{ 0x800, 0x10000, 0x8000, 0x4000 },
-	{ 0x800, 0x10000, 0x8000, 0x4000 },
-	{ 0xc00, 0x80000, 0x40000, 0x20000 },
-	{ 0x1000, 0x80000, 0x40000, 0x20000 },
-	{ 0x2000, 0x100000, 0x80000, 0x40000 }
-};
-
-// Address: 0x0022C940
-TagSaveFile g_tagSaveFile = { "\\save.dat", 0, INVALID_HANDLE_VALUE };
-
-// Address: 0x0022C94C
-UINT g_tagTextureSizes[5] = { 0x20, 0x20, 0x40, 0x40, 0x80 };
-
-extern VsRect g_sizeMarkRects[5];
-// Address: 0x0022C960
-VsRect g_sizeMarkRects[5] = {
-	{ 55.0f, 42.0f, 64.0f, 51.0f },
-	{ 135.0f, 42.0f, 144.0f, 51.0f },
-	{ 216.0f, 42.0f, 224.0f, 51.0f },
-	{ 310.0f, 42.0f, 319.0f, 51.0f },
-	{ 421.0f, 42.0f, 430.0f, 51.0f }
-};
-
-// Address: 0x0022C9B0
-VsRect g_sizeMarkRectsCopy[5] = {
-	{ 55.0f, 42.0f, 64.0f, 51.0f },
-	{ 135.0f, 42.0f, 144.0f, 51.0f },
-	{ 216.0f, 42.0f, 224.0f, 51.0f },
-	{ 310.0f, 42.0f, 319.0f, 51.0f },
-	{ 421.0f, 42.0f, 430.0f, 51.0f }
-};
-
-// Address: 0x0025C328
-BYTE g_tagPixels[8192] = { 0 };
-
-// Address: 0x0025E328
-BYTE g_vsTagHeader[16] = { 0 };
-
-// Address: 0x0025E338
-WCHAR g_vsSaveGameName[16] = { 0 };

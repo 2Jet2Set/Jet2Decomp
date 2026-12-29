@@ -312,6 +312,14 @@ point. So the register in `mov r, [m]; or r, c; mov [m], r` depends on what foll
   in two arms. It also works the other way: 0xA71A0's tail is one store reached through a flag and a `goto`
   (`BOOL keep = TRUE; ... if (!keep) this->unk_0x74 = NULL;`), scoring 191, where four written-out stores make `this`
   outscore the loop's node (199 against 193).
+- **A failure tail written out at each test counts at each test.** The compiler merges the copies after allocation, so
+  `CloseHandle(hFile); return 0;` or `XCalculateSignatureEnd(hCalcSig, NULL); CloseHandle(hFile); return 0;` behind every
+  check looks like a `goto` to one tail. With the `goto`, the pointer that 0x12D120 and 0x12D6C0 hold in ebp across
+  their signature checks goes to the stack. The sign is a long function of checks with shared failure blocks in the
+  middle or at the end and a long-lived value in the wrong place; write every exit out, each test an `if` of its own.
+  One store more is enough: the save menu's four cursor moves (0x685E0 to 0x688B0) keep the cursor with
+  `if (n != start) { menus[0].cursor = n; return; }` and store it again behind the second search, and with that `n` goes
+  ahead of `start` in all four, where one shared store turns the two round in two of them.
 - **A store written in both arms of a test counts in the test's block.** 0x13C070 (adxstmf_stat_exec) stores `st` into
   `stm->unk_0x20` in each arm of `if (st <= 0)`; written once ahead of the test, the chunk's address scores 45 against
   46 and loses ebx. A value spilled across a call while a pointer holds a callee-saved register needs that pointer to
@@ -795,6 +803,17 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   store, or an index kept in a counter. The sign is two sums of the same shape, one with its registers swapped and
   nothing else different. The entry test's jump past the tail is the compiler's (as in 0xC0050), and a route end written
   in both arms of the last test counts the 0 and the 4 into registers of their own.
+- An index of a table that follows the loop (`table = first + list`) is a counter of its own, stepped by the last
+  statement of the loop's body: `for (list = 0; list < lists; list++) { ...; table++; }` (0xEB950). As a sum of the loop's
+  counter, or stepped in the `for`, it turns `[ecx + edi]` round.
+- A loop's array read behind a local of the same element goes through the member at each use, not through the local
+  assigned again: `WavInfo * wav = this->banks[i]; if (wav->copies * wav->count <= n) return -1;`, then
+  `for (j = 0; j < this->banks[i]->copies; j++)` (0x118330, 0x1192E0). The compiler takes the first pass from `wav` and
+  reads the slot again at the end of the body. Two loops over records with an element test read it through
+  `Record * record = &wav->entries[j];`, which gives the array's base first (0x118D70).
+- A local is a temporary of its own even when it only renames a parameter, and one more or less turns a later sum
+  round: WavInfo's constructor (0x117BA0) needs `BYTE * file = (BYTE *)fileBuf;` for `lea ebp, [eax + edx + 4]` far
+  below. Look for a cast written out at each use that one typed pointer would save.
 - mwRnaAdjustBuf (0x13F0D0) loads the ring length ahead of the flush position because the position is moved back
   through a helper that takes its address. With the write position one line down, written out, it keeps the offset
   order and a store the compiler can sink behind later loads.
@@ -815,11 +834,13 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   `and`; a mask variable or a stepped bit offset reverses it.
 - Inline `strcpy(path + strlen(path), src)` into a stack buffer is `sub eax, ecx; lea edx, [esp+eax+X]` only inside a
   loop. Outside one, VC7 always emits `lea edx, [esp+eax+X]; sub edx, ecx`, whatever the spelling, the casts, the index
-  forms, the locals, helpers or flags, and with the 9210 and 9466 compilers too. A one-iteration counted loop,
-  `for (int i = 0; i < 1; i++)`, or `while (n--)` entered with 1, is removed late enough to leave the loop order. The
-  six copies (0x2D570, 0x12D120, 0x12D6C0, 0x12DC50, 0x135DF0, 0x136070) stand in such loops. `do`/`while (0)`,
-  `for (;;) { ...; break; }` and a loop elsewhere in the function don't do it. 0x12CCB0 keeps
-  `end = path + strlen(path)` for a second `strcpy` and forms it with `lea` first.
+  forms, the locals, helpers or flags, and with the 9210 and 9466 compilers too. A one-iteration counted loop
+  is removed late enough to leave the loop order. The readers of the saved tags append the names of a table of one,
+  `static char * names[1]; for (i = 0; i < 1; i++) strcpy(path + strlen(path), names[i]);` (0x12D120, 0x12D6C0,
+  0x12DC50, 0x135DF0, 0x136070, and 0x2D570 the same way). The table is `static` and defined ahead of the function: from
+  one with external linkage the name is loaded behind the `sub`, in another register. `do`/`while (0)`,
+  `for (;;) { ...; break; }`, a loop that also opens the file and a loop elsewhere in the function don't do it.
+  0x12CCB0 keeps `end = path + strlen(path)` for a second `strcpy` and forms it with `lea` first.
 
 ## x87 operand order and evaluation
 
@@ -1172,7 +1193,8 @@ pushes, an early `lea`, or two neighbours swapped far down a run of straight cod
   (`float reach = this->radius + 8.0f; TranslateZ(reach);`) leaves one conversion entry, and parentheses around a
   product or negation that more arithmetic follows leave one per pair (`float x = (p[0] * 10.0f);` leaves two). A value
   used twice, only stored, or returned by an inline function leaves none. 0x10CA60 needs four per digit (as do 0xEAFC0
-  and 0x111DF0). The sign is a swapped pair near entry 81 or 162. `x = (a - b);` can schedule differently from
+  and 0x111DF0), and a macro leaves its own parentheses: `float x = TO_PIXELS(p[0]); float y = -TO_PIXELS(p[1]);` with
+  `#define TO_PIXELS(units) ((units) * 10.0f)`. The sign is a swapped pair near entry 81 or 162. `x = (a - b);` can schedule differently from
   `x = a - b;` (0x1191D0).
 - Two instructions that feed only one call keep list order (`mov edx, [m]; add edx, K; lea ecx, [local]`). The `lea`
   comes between them only when it is earlier in the list: a first argument `this + K` that is used again gets a variable

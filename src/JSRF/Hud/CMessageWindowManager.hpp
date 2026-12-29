@@ -60,7 +60,7 @@ void ClearWindows();
 void ReleaseSpeakerWindow(int iconCharacter);
 void TurnPage(int kind);
 int  GetWindowState(int kind);
-UINT TextLength(char * text);
+inline UINT TextLength(char * text);
 void MakeChoiceBox(int * answer, int * choice);
 
 #endif

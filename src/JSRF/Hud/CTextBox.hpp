@@ -24,7 +24,7 @@ struct TextLine {
 
 
 // Width of the game text, string helpers (cdecl)
-UINT TextLength(char * text);
+inline UINT TextLength(char * text);
 float TextStringWidth(float scale, char * text);
 int GetTextNumber(int row, int index);
 void WriteDigits(UINT value, UINT digits, int * out, int fill);

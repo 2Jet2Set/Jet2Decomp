@@ -20,8 +20,7 @@ VersusTagSelectStart.hpp.
 extern BYTE g_vsTagHeader[16];
 // The pixels of the tag that was read last
 extern BYTE g_tagPixels[];
-// The file name of the save inside the save game, and the sizes of the pixel data by tag size
-extern char * g_versusSaveFileName;
+// The sizes of the pixel data by tag size
 extern UINT g_tagPixelBytes[];
 // The save file of the tags: its name, and a handle while it is open
 struct TagSaveFile {

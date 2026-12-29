@@ -103,19 +103,14 @@ CTrtSoundXbox::~CTrtSoundXbox() {
 
 // Address: 0x00118D70
 // Status: matching
-// Quality: stand-in (the entries through a local in the first loop only, a block around the listener and one shared copy counter, for registers and stack slots)
+// Quality: stand-in (a bare block around the listener, for the stack slot it shares with the 3D buffer)
 // Makes the sounds of the bank `bank` on the sound device from a list: one 0x38-byte description per
 // sound (and per copy of it) after a list head that names the format, then the reverb and
 // listener settings of the bank, then the 3D distances of each sound that is positioned.
-// The entry tests are `entries[j]` (VC7 makes the 0x14 stride its own induction variable);
-// the first loop reads the array through a local, which gives the original's base register.
-// The listener and the 3D buffer share one stack block, so the reverb and listener are in a
-// block of their own; one `copy` counter serves both copy loops (stack slot order).
 void CTrtSoundXbox::CreateBankSounds(int bank) {
 	DWORD global = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
 	WavInfo * wav = this->wavInfoArrs[bank];
 	UINT total = wav->count * wav->copies;
-	UINT copy;
 	BOOL streamed = FALSE;
 	UINT size = (total + 1) * sizeof(SoundCreationEntry);
 	SoundCreationEntry * descs = (SoundCreationEntry *)operator new(size);
@@ -130,8 +125,8 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 			SoundCreationEntry * desc = &descs[1 + j];
 			desc->size = sizeof(SoundCreationEntry);
 			desc->flags = 0x18503;
-			SoundBankRecord * entries = wav->entries;
-			if ((entries[j].flags & 0x10000) == 0 && global <= 1) {
+			SoundBankRecord * record = &wav->entries[j];
+			if ((record->flags & 0x10000) == 0 && global <= 1) {
 				desc->bufferFlags = 0x40110;
 				streamed = TRUE;
 			} else {
@@ -154,13 +149,14 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 	if (!streamed) {
 		wav->flags |= 1;
 	}
-	for (copy = 1; copy < wav->copies; copy++) {
+	for (UINT copy = 1; copy < wav->copies; copy++) {
 		if (wav->count > 0) {
 			for (UINT j = 0; j < wav->count; j++) {
 				SoundCreationEntry * desc = &descs[wav->count * copy + 1 + j];
 				desc->size = sizeof(SoundCreationEntry);
 				desc->flags = 0x18007;
-				if ((wav->entries[j].flags & 0x10000) == 0 && global <= 1) {
+				SoundBankRecord * record = &wav->entries[j];
+				if ((record->flags & 0x10000) == 0 && global <= 1) {
 					desc->bufferFlags = 0x40110;
 				} else {
 					desc->bufferFlags = 0x40000;
@@ -260,7 +256,6 @@ UINT CTrtSoundXbox::StartSoundCopy(UINT id, UINT index, int copy, D3DVECTOR * po
 
 // Address: 0x001192E0
 // Status: matching
-// Quality: stand-in (a bare block around the rest of the function, and wav read again from the array where it has not changed)
 // Plays the sound `soundID` of the bank `bank`: -1 when it is refused (a demo, the
 // character select, or a position too far from the listener), 0 when the sound does not exist,
 // else the handle of the copy that was started. The sounds 3 and 4 of the bank 10 use one
@@ -283,43 +278,39 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID, D3DVECTOR * position) {
 	if (charSelect != NULL && (wav->entries[soundID].flags & 2) != 0) {
 		return -1;
 	}
-	{
-		if (position != NULL && (wav->flags & 1) == 0) {
-			float range = wav->entries[soundID].range * 10.0f;
-			if (range * range < vDistSquared(&this->listener, position)) {
-				return -1;
+	if (position != NULL && (wav->flags & 1) == 0) {
+		float range = wav->entries[soundID].range * 10.0f;
+		if (range * range < vDistSquared(&this->listener, position)) {
+			return -1;
+		}
+	}
+	if (bank == 10 && (soundID == 3 || soundID == 4)) {
+		int players = 1;
+		for (eACTID id = eACTID_PLAYERINPUT_MIN; id <= eACTID_PLAYERINPUT_MAX; id = (eACTID)(id + 1)) {
+			if (g_lpActMan->GetAction(id) != NULL) {
+				players++;
 			}
 		}
-		if (bank == 10 && (soundID == 3 || soundID == 4)) {
-			int players = 1;
-			for (eACTID id = eACTID_PLAYERINPUT_MIN; id <= eACTID_PLAYERINPUT_MAX; id = (eACTID)(id + 1)) {
-				if (g_lpActMan->GetAction(id) != NULL) {
-					players++;
-				}
-			}
-			if (players > 4) {
-				players = 4;
-			}
-			for (int k = 0; k < players; k++) {
-				g_soundSystem->GetSoundState(10, g_bank10AltSoundIds[soundID - 3][k] + 1, &status);
-				if ((status & 0x80000001) == 0) {
-					soundID = g_bank10AltSoundIds[soundID - 3][k];
-					break;
-				}
-			}
+		if (players > 4) {
+			players = 4;
 		}
-		wav = this->wavInfoArrs[i];
-		int copy = 0;
-		for (int j = 0; j < (int)wav->copies; j++) {
-			g_soundSystem->GetSoundState(bank, wav->count * j + 1 + soundID, &status);
+		for (int k = 0; k < players; k++) {
+			g_soundSystem->GetSoundState(10, g_bank10AltSoundIds[soundID - 3][k] + 1, &status);
 			if ((status & 0x80000001) == 0) {
-				copy = j;
+				soundID = g_bank10AltSoundIds[soundID - 3][k];
 				break;
 			}
-			wav = this->wavInfoArrs[i];
 		}
-		return this->StartSoundCopy(bank, soundID, copy, position, i);
 	}
+	int copy = 0;
+	for (int j = 0; j < (int)this->wavInfoArrs[i]->copies; j++) {
+		g_soundSystem->GetSoundState(bank, this->wavInfoArrs[i]->count * j + 1 + soundID, &status);
+		if ((status & 0x80000001) == 0) {
+			copy = j;
+			break;
+		}
+	}
+	return this->StartSoundCopy(bank, soundID, copy, position, i);
 }
 
 // Address: 0x00119540

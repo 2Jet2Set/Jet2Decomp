@@ -107,37 +107,32 @@ void CRoboBase::FreeRails() {
 
 // Address: 0x000EB950
 // Status: matching
-// Quality: stand-in (a pointer local for one copy's destination, for the operands of the copy behind it)
-// The indexed outer loop keeps the handle and table indices in step. A local
-// for the first copy destination reproduces the later normal-copy lea operands.
 // Puts the grind rails on the nodes of the model: the points and normals
 // of each list are transformed by the node and become the new previous ones.
 void CRoboBase::PlaceRails(CModel * model) {
 	UINT lists;
-	UINT first;
+	UINT table;
 	PushMatrix();
 	if (this->roboKind == 0) {
 		lists = 5;
-		first = 0;
+		table = 0;
 	} else {
 		lists = 2;
-		first = 4;
+		table = 4;
 	}
 	for (UINT list = 0; list < lists; list++) {
-		UINT * handle = &this->rails[list];
-		UINT index = first + list;
-		ObjectGrindPathNode * object = g_collisionManager.FindGrindPathNode(*handle);
+		ObjectGrindPathNode * object = g_collisionManager.FindGrindPathNode(this->rails[list]);
 		if (object != NULL) {
 			for (int i = 0; i < (int)object->nodeCnt; i++) {
-				model->LoadMeshMatrix(g_roboRailMeshLists[index][i]);
-				TransformVertex(&object->nodes[0][i].pos.x, &g_roboRailPointLists[index][i].x);
-				TransformNormal(&object->nodes[0][i].normal.x, &g_roboRailNormalLists[index][i].x);
-				D3DVECTOR * point = &object->nodes[1][i].pos;
-				*point = object->nodes[0][i].pos;
+				model->LoadMeshMatrix(g_roboRailMeshLists[table][i]);
+				TransformVertex(&object->nodes[0][i].pos.x, &g_roboRailPointLists[table][i].x);
+				TransformNormal(&object->nodes[0][i].normal.x, &g_roboRailNormalLists[table][i].x);
+				object->nodes[1][i].pos = object->nodes[0][i].pos;
 				object->nodes[1][i].normal = object->nodes[0][i].normal;
 			}
 			g_collisionManager.PathBounds(&object->bounds, object->nodes[0], object->nodeCnt);
 		}
+		table++;
 	}
 	PopMatrix();
 }

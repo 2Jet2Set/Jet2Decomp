@@ -191,7 +191,6 @@ extern UINT g_pictureWidths[5];   // the width of the picture in pixels
 extern UINT g_bufferSizes[5][4]; // the sizes of the four buffers of a tag save, by size
 extern char * tagSaveImagePaths[5];   // the image of each tag size
 extern char * g_saveImageName;   // the name of the file of the image copied beside the save
-extern char * g_graffitiSaveFileName;   // the name of the file of the save
 
 // The buffers of a tag: the pixels, the thumbnail and the picture in 16 bits (565, 0xC618 is clear), and the
 // buffers of a save of it

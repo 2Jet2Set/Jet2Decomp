@@ -59,18 +59,14 @@ struct WavSampleChunk {
 
 // Address: 0x00117BA0
 // Status: matching
-// Quality: stand-in (a count local before one memset for the operand order)
-// The count local before the fifth memset and the section local renumber VC7's
-// temporaries (docs/compiler.md, commutative operand order): both are needed
-// for the original base/index order of `lea ebp, [eax + edx + 4]`, the pointer
-// to the 'smpl' chunk. One cursor steps over the entry and the chunks, which
-// keeps the `add eax, 0x14` of each step.
+// One cursor steps over the entry and the chunks, which keeps the `add eax, 0x14` of each step.
 // Reads the bank records of a sound file (a section, one entry per sound): the data
 // size, the WAVE file, and when the format is PCM (1) and the data is followed by a
 // 'smpl' chunk with loops, the loop start and end, converted from samples to
 // milliseconds at 22050 Hz.
 WavInfo::WavInfo(UINT id, void * fileBuf, UINT copies) {
-	FileSection * section = (FileSection *)fileBuf;
+	BYTE * file = (BYTE *)fileBuf;
+	FileSection * section = (FileSection *)file;
 	memset(this, 0, sizeof(WavInfo));
 	this->id = id;
 	this->count = section->count;
@@ -89,8 +85,7 @@ WavInfo::WavInfo(UINT id, void * fileBuf, UINT copies) {
 	this->loopStarts = (int *)operator new(this->count * sizeof(int));
 	memset(this->loopStarts, 0, this->count * sizeof(int));
 	this->loopEnds = (int *)operator new(this->count * sizeof(int));
-	UINT count = this->count;
-	memset(this->loopEnds, 0, count * sizeof(int));
+	memset(this->loopEnds, 0, this->count * sizeof(int));
 	this->target = (float *)operator new(this->count * sizeof(float));
 	this->step = (float *)operator new(this->count * sizeof(float));
 	memset(this->step, 0, this->count * sizeof(float));
@@ -116,7 +111,7 @@ WavInfo::WavInfo(UINT id, void * fileBuf, UINT copies) {
 				this->loopEnds[i] = (int)((float)chunk->loops[0].end * (1000.0f / 22050.0f));
 			}
 		}
-		p = (BYTE *)fileBuf + entry->next;
+		p = file + entry->next;
 		this->oneShots[i] = this->entries[i].oneShot;
 	}
 }
@@ -245,13 +240,13 @@ void CTrtSoundXbox::SetListenerFromEvent() {
 
 // Address: 0x00118170
 // Status: matching
-// Quality: stand-in (the test of major as a one-case switch, for registers)
 // Switches the reverb of every bank between none and the sewer pipe preset (the I3DL2
 // presets NOREVERB and SEWERPIPE) when the mission stage is the sewers (major 2, minor 1
 // or 3), and gives the listener to the sound device.
 // settings.listener is written in both arms. Its lea is hoisted over the jump, which only happens when both arms
 // give it the same register, and that takes the store after reverb in the second arm; written once before the
-// if, this has one use less and moves out of esi. The test of major is a switch for `sub eax, 2; jne`.
+// if, this has one use less and moves out of esi. The stage's major is switched on: `sub eax, 2; jne`, where an `if`
+// gives a `cmp`.
 void CTrtSoundXbox::SwitchReverb() {
 	DSI3DL2LISTENER presets[2] = {
 		{ -10000, -10000, 0.0f, 1.0f, 1.0f, -10000, 0.0f, -10000, 0.0f, 0.0f, 0.0f, 5000.0f },
@@ -273,6 +268,7 @@ void CTrtSoundXbox::SwitchReverb() {
 		if (minor == 1 || minor == 3) {
 			isSewers = TRUE;
 		}
+		break;
 	}
 	if (this->sewerReverb == isSewers) {
 		settings.block3D = &this->listener3D;
@@ -292,7 +288,6 @@ void CTrtSoundXbox::SwitchReverb() {
 
 // Address: 0x00118330
 // Status: matching
-// Quality: stand-in (the count read through a pointer taken early, and wav read again from the array where it has not changed)
 // Finds a copy of the sound `index` of the bank `id` that is not playing and returns its handle
 // (id << 16 | index of the copy, the first copy when all play), or -1.
 UINT CTrtSoundXbox::FindFreeCopy(UINT id, UINT index) {
@@ -301,21 +296,19 @@ UINT CTrtSoundXbox::FindFreeCopy(UINT id, UINT index) {
 		return -1;
 	}
 	WavInfo * wav = this->wavInfoArrs[bank];
-	UINT * count = &wav->count;
 	if (wav->copies * wav->count <= index) {
 		return -1;
 	}
 	int copy = 0;
-	for (int j = 0; j < (int)wav->copies; j++) {
+	for (int j = 0; j < (int)this->wavInfoArrs[bank]->copies; j++) {
 		DWORD status;
-		g_soundSystem->GetSoundState(id, wav->count * j + 1 + index, &status);
+		g_soundSystem->GetSoundState(id, this->wavInfoArrs[bank]->count * j + 1 + index, &status);
 		if ((status & 0x80000001) == 0) {
 			copy = j;
 			break;
 		}
-		wav = this->wavInfoArrs[bank];
 	}
-	return *count * copy + index | id << 16;
+	return wav->count * copy + index | id << 16;
 }
 
 // Address: 0x00118410
