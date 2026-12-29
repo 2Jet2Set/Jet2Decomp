@@ -1,7 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI ADX critical section (ADXCRS): adx_crs.obj of the CRI ADX library.
-   A nesting counter around the platform lock (SVM_Lock / SVM_Unlock).
-   Written from the disassembly. */
+/* CRI ADX's critical section (ADXCRS): adx_crs.obj of the CRI ADX library. A nesting counter around the platform
+   lock (SVM_Lock and SVM_Unlock). */
 #include "cri_ext.h"
 
 extern void SVM_Lock(void);

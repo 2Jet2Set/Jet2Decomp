@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI ADX middleware thread control (ADXM_*): adx_mwin.obj of the CRI ADX
-   library. Four worker threads (safe, vsync x2, middleware idle) plus the
-   lock level that raises the calling thread's priority. Written from the
-   disassembly with the SDK 1.13 ADXM_TPRM layout. */
+/* CRI ADX's middleware threads (ADXM): adx_mwin.obj of the CRI ADX library. Four worker threads (safe, two vsync,
+   middleware idle) and the lock level that raises the calling thread's priority. */
 #include <xtl.h>
 #include "fold_adx_mwin.h"
 #include "cri_ext.h"

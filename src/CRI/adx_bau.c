@@ -1,8 +1,5 @@
 // CompileFlags: /O2 /Ob0 /Gy
-/* CRI ADXB Sun/NeXT .snd (AU) header support: adx_bau.obj of the CRI ADX
-   library. Written from the disassembly. The sample converters ADXB_ExecOneAu16 /
-   ADXB_ExecOneAu8 / ADXB_ExecOneAuUlaw are also called by the AIFF dispatch in
-   adx_bfmt.c. */
+/* CRI ADXB's Sun/NeXT .snd (AU) support: adx_bau.obj of the CRI ADX library. */
 #include "cri_ext.h"
 #include "cri_adxb.h"
 

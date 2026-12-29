@@ -1,6 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI ADX header decoders (adx_dcd.obj): parse the big-endian ADX file header
-   and the ADPCM2 / footer variants. Written from the disassembly. */
+/* CRI ADX's header decoders: adx_dcd.obj of the CRI ADX library. They read the big-endian ADX file header and the
+   ADPCM2 and footer variants. */
 #include "cri_ext.h"
 #include "cri_be.h"
 
@@ -172,9 +172,3 @@ Sint32 ADX_CalcHdrInfoLen(Sint32 a, Sint32 b, Sint32 c, Sint32 d)
 		return (b + c + d + 0x21) / d * d - c;
 	return (b + c + d + 0x39) / d * d - c;
 }
-
-// Address: 0x002615B0
-Sint32 adx_decode_output_mono_flag = 0;
-
-// Address: 0x002615B4
-Sint32 adxsmp_init_cnt = 0;

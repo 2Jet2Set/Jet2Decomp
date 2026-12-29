@@ -1,6 +1,6 @@
 // CompileFlags: /O2 /Ob0 /Gy
-/* CRI ADXB SPSD support of the CRI ADX library (adx_bsps.obj of the SDK): the header parser and setup.
-   Written from the disassembly. */
+/* CRI ADXB's SPSD support: adx_bsps.obj of the CRI ADX library. The header parser and setup, the converter and
+   the magic check. */
 #include "cri_ext.h"
 #include "cri_adxb.h"
 

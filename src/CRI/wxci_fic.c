@@ -1,16 +1,9 @@
 // CompileFlags: /O2 /Gy
-/* CRI wxCi device table (wxci_dev): a table of 16 devices (0x30 bytes each at
-   0x269D80), each a prefix name and a ring of file entries (handle, size,
-   next, name), and the three lookup callbacks the table installs for wxCi
-   (wxci.c: wxci_get_hndl/D0/D4 = open handle, size, handle plus size by file
-   name). Init/finish are reference counted through wxfic_init_cnt. Unit
-   evidence: only these functions touch the table at 0x269D80 and the three
-   callbacks; they follow the SJ critical section and precede the lock thunks
-   (mw_lock.c), and wxci.c is the only user of the callbacks. Nothing in the
-   linked game calls the entries below the callbacks (the table is filled by
-   a part of the library that is not linked). Written from the disassembly. */
+/* CRI wxCi's devices: a table of 16, each a prefix of file names and a ring of file entries (handle, size, next,
+   name), and the three functions that wxci.c looks a file up with by its name (the open handle, the size, or both).
+   Nothing in the game fills the table: the part of the library that does is not linked. */
 #include <xtl.h>
-#include "fold_wxci_dev.h"
+#include "fold_wxci_fic.h"
 #include "cri_ext.h"
 
 typedef struct _wxdev_file {

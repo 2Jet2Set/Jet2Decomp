@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI stream joint ring buffer (SJRBF): sj_rbf.obj of the CRI SJ library.
-   A ring buffer of bufsize bytes followed by xsize mirror bytes; id 0 is the
-   free area, id 1 the data. Objects come from a 256 entry pool at 0x277180.
-   Written from the disassembly and checked against the vtable at 0x22DB38. */
+/* CRI's stream joint over a ring buffer (SJRBF): sj_rbf.obj of the CRI SJ library. A ring of bufsize bytes and
+   behind it xsize bytes that mirror its start; id 0 is the free area, id 1 the data. There is a pool of 256. */
 #include "fold_sj_rbf.h"
 #include "cri.h"
 

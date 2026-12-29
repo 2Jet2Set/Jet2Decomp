@@ -1,8 +1,7 @@
 // CompileFlags: /O2 /Ob0 /Gy
-/* CRI ADXB RIFF WAVE support of the CRI ADX library (adx_bwav.obj of the SDK): the header parser, whose
-   statics hold the chunk names (their strings open the object's read-only data, "data" first, as in the
-   image), the setup, the converters, the magic check and the decode dispatch. Written from the
-   disassembly. */
+/* CRI ADXB's RIFF WAVE support: adx_bwav.obj of the CRI ADX library. The header parser, whose statics hold the
+   chunk names (their strings open the object's read-only data, "data" first), the setup, the converters, the magic
+   check and the choice of the decoder. */
 #include "fold_adx_bwav.h"
 #include "cri_ext.h"
 #include "cri_adxb.h"

@@ -1,8 +1,5 @@
-/* CRI ADX middleware (statically linked into .text), shared declarations.
-   Types follow the public CRI SDK 1.13 headers (cri_adxt.h, sj.h); the object
-   layout was verified against the XBE (sizeof(ADX_TALK) = 0xA8, stride of the
-   handle table at adxt_obj). The game's library revision has no parameter
-   checks, so it is not byte-identical to the SDK 1.13 library objects. */
+/* CRI ADX middleware, shared declarations. The types follow the public headers of CRI SDK 1.13 (cri_adxt.h, sj.h).
+   The game's revision of the library is an earlier one that checks no parameters. */
 #ifndef CRI_H
 #define CRI_H
 

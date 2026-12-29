@@ -1,9 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI ADX amplitude (AMP) work area: the 0x30 byte block hung on a talk at ADX_TALK.amp.
-   The object is not named by any string; the span 0x13F8D0-0x13F901 lies between adx_dcd
-   (ends 0x13F880) and sj_rbf (starts 0x13F910), is called only from the ADXT code, and
-   handles the talk's amp block, so it is kept as one unit. The infinite loop at 0x13F900
-   is a stub kept by the build. Written from the disassembly. */
+/* CRI ADX's amplitude (AMP) work: the 0x30 byte block hung on a talk at ADX_TALK.amp. Only the talk functions
+   (adx_tlk.c) call it. */
 #include "fold_adx_amp.h"
 #include "cri_ext.h"
 
@@ -187,3 +184,6 @@ void SJRBF_Error(void)
 	for (;;)
 		;
 }
+
+// Address: 0x002615B4
+Sint32 adxsmp_init_cnt = 0;

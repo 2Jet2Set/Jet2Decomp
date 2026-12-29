@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Ob0 /Gy
-/* CRI stream joint over a fixed memory block (SJMEM): sj_mem.obj of the CRI
-   SJ library. Only id 1 (data) is served; a pool of 32 objects at 0x276D00.
-   Written from the disassembly; the SJ vtable slots confirm the identities
-   (GetNumData, GetChunk, UngetChunk, PutChunk, IsGetChunk). */
+/* CRI's stream joint over a fixed memory block (SJMEM): sj_mem.obj of the CRI SJ library. Only id 1 (data) is
+   served; there is a pool of 32. */
 #include "cri.h"
 
 typedef struct {

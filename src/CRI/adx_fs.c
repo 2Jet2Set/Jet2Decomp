@@ -1,9 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI ADX file system layer (ADXF): adx_fs.obj of the CRI ADX library. Only
-   the command history recorder and the ADXF stop/close paths are recovered here. The history is a ring of
-   256 sixteen byte entries (0x26BC40) indexed by
-   adxf_hstry_no; adxf_cmd_ncall counts the calls of each command. Written
-   from the disassembly; the name is the SDK symbol adxf_SetCmdHstry. */
+/* CRI ADX's file system layer (ADXF): adx_fs.obj of the CRI ADX library. The history of its commands is a ring of
+   256 entries of 16 bytes at adxf_hstry_no; adxf_cmd_ncall counts the calls of each command. */
 #include "cri_ext.h"
 
 typedef struct {

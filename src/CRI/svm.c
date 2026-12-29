@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI server manager (SVM): svm.obj of the CRI ADX library. Server
-   callbacks are registered per server id (four slots each) and run by the
-   SVM_ExecSvrFunc dispatcher; a lock/unlock callback pair brackets table
-   changes. Written from the disassembly. */
+/* CRI's server manager (SVM): svm.obj of the CRI ADX library. Server functions are registered by server id, four
+   slots each, and run by SVM_ExecSvrFunc; a pair of lock and unlock functions brackets the changes of the table. */
 #include "fold_svm.h"
 #include "cri.h"
 #include <stdarg.h>
@@ -225,31 +223,6 @@ void SVM_Finish(void)
 	svm_init_level--;
 }
 
-// Address: 0x0026173C
-Sint32 adxxb_exec_svr = 0;
-
-extern void ADXT_ExecServer(void);
-
-// Address: 0x00141F10
-// Status: matching
-// Server callback (SVM id 2) that runs the ADXT server, guarded against re-entry.
-Sint32 ADXXB_ExecServerEx(void *obj)
-{
-	if (adxxb_exec_svr == 0) {
-		adxxb_exec_svr = 1;
-		ADXT_ExecServer();
-		adxxb_exec_svr = 0;
-	}
-	return 0;
-}
-
-
-
-
-
-
-
 extern char * const volatile svm_build;
 // Address: 0x001DFECC
 char * const volatile svm_build = "\nSVM/XB Ver.1.06 Build:Dec 10 2001 17:51:36\n";
-

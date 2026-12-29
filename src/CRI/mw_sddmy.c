@@ -1,18 +1,8 @@
 // CompileFlags: /O2 /Gy
-/* CRI RNA dummy driver (rnadmy, "RNADMY Ver.3.01 Build:Dec 10 2001"): the
-   silent sound output used by mwRna when no real renderer is opened. It keeps
-   a table of sixteen 0x20 byte driver objects at 0x26A080 and a clock (mwTmrGetTime,
-   microseconds, mw_rnatm.c), converted to
-   sample positions at 44100 Hz (0.0441 samples per microsecond). Unit
-   evidence: the functions at 0x1432C0/0x1432F0/0x143320 are the lock-interface
-   slots 3..5 of the table at 0x22DD20 and 0x143380..0x1434C0 are
-   slots of the driver vtable at 0x22DD38; the version pointer and string
-   (0x1E004C) open this object's .rdata, behind mw_rnatm.c's constant, and the
-   two sample-rate constants 0x1E0080/0x1E0088 follow. Their remaining slots
-   point at the shared empty function NoOp and at ADXPD_GetStat (adx_xpnd
-   range). The time hook at 0x2615A4 is set to mwTmrGetTime by mwRnaSetupSnd.
-   Written from the disassembly. */
-#include "fold_mw_rnadmy.h"
+/* CRI's silent sound output (rnadmy, "RNADMY Ver.3.01 Build:Dec 10 2001"), which mwRna uses when there is no real
+   one: a table of sixteen ports and a clock (mwTmrGetTime, microseconds, mw_rnatm.c) converted to sample positions at
+   44100 Hz. */
+#include "fold_mw_sddmy.h"
 #include "cri_ext.h"
 
 typedef struct {
@@ -168,7 +158,6 @@ Sint32 mwDmyAdjstBufPause(RNADMY *d)
 	d->paused = 1;
 	return 0;
 }
-
 
 extern void ADXPD_GetStat();
 extern void mwDsGetExPrm();

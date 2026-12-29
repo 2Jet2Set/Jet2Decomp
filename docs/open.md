@@ -311,8 +311,8 @@ keep their COFF symbols: the real name of every function and table, which of the
 to, and each function's frame record (`.debug$F`: parameter words, saved registers, whether ebp is allocated). It
 confirms:
 
-- **Names, statics and object boundaries.** A function that is static there is static here, which changes what the
-  allocator keeps (AU_GetInfo's buffer in ebp).
+- **Names, statics and object boundaries.** Each file of `src/CRI` is one member and has its name. A function that is
+  static there is static here, which changes what the allocator keeps (AU_GetInfo's buffer in ebp).
 - **Shapes.** Where a function didn't change between the revisions, its code is the game's byte for byte
   (ADX_DecodeInfo, AIFF_GetInfo, the stereo decoders; AU_GetInfo differs by one signed division), so a shape that
   survives both compilers is the source.

@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI ADX talk server callbacks (adxt_*): adx_tsvr.obj of the CRI ADX library.
-   Trap and end-of-stream entries that the decoder calls to keep the loop
-   position and the output pan in sync. Written from the disassembly with the
-   public ADX_TALK layout. */
+/* CRI ADX talk's server (adxt_*): adx_tsvr.obj of the CRI ADX library. Trap and end-of-stream entries that the
+   decoder calls to keep the loop position and the output pan in sync. */
 #include "cri_ext.h"
 
 extern Sint32 ADXSJD_GetLpStartPos(ADXSJD sjd);

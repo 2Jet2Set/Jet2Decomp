@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI ADX stream joint decoder (ADXSJD): adx_sjd.obj of the CRI ADX library.
-   The decoder object is a 0x9C byte slot of a 16 entry table at adxsjd_obj;
-   it wraps a lower level ADXB decoder handle (adxb). Written from the
-   disassembly. */
+/* CRI ADX's stream joint decoder (ADXSJD): adx_sjd.obj of the CRI ADX library. A decoder is a 0x9C byte slot of a
+   16 entry table and wraps an ADXB decoder (adxb). */
 #include "cri_ext.h"
 #include "cri_adxb.h"
 

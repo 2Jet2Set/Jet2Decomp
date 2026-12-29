@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI ADX error message hub (ADXERR): adx_errs.obj of the CRI ADX library.
-   Messages are collected in a 256 byte buffer and handed to the registered
-   error callback and the platform error output. Written from the
-   disassembly. */
+/* CRI ADX's error messages (ADXERR): adx_errs.obj of the CRI ADX library. A message is collected in a 256 byte
+   buffer and handed to the registered error function and the platform's error output. */
 #include "fold_adx_errs.h"
 #include "cri_ext.h"
 

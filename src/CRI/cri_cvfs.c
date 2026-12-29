@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI file system front end (cvFs): cri_cvfs.obj of the CRI ADX library.
-   A cvFs handle is {vtbl, obj}; every operation checks the handle and the
-   vtbl slot and reports through the registered error function. Only the
-   handle-level wrappers are recovered here. Written from the disassembly. */
+/* CRI's file system front end (cvFs): cri_cvfs.obj of the CRI ADX library. A cvFs handle is {vtbl, obj}; every
+   operation checks the handle and the device's function and reports through the registered error function. */
 #include "fold_cri_cvfs.h"
 #include "cri.h"
 

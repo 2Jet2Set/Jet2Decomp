@@ -1,4 +1,4 @@
-// Layout: stand-in (the unused functions of mw_rnadmy.c's object, which the linker's sort of identical functions counts; docs/layout.md, "The fold")
+// Layout: stand-in (the unused functions of mw_sddmy.c's object, which the linker's sort of identical functions counts; docs/layout.md, "The fold")
 #include "../fold.h"
 
 UNUSED(820) REL(820) REL(820) REL(820) REL(820) REL(820) REL(820) REL(820) REL(820) REL(820) REL(820) REL(820) REL(820) REL(820) NOP128 NOP16 NOP8 NOP1 END

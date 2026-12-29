@@ -1,4 +1,4 @@
-// Layout: stand-in (the unused functions of adxf_ini.c's object, which the linker's sort of identical functions counts; docs/layout.md, "The fold")
+// Layout: stand-in (the unused functions of adx_fini.c's object, which the linker's sort of identical functions counts; docs/layout.md, "The fold")
 #include "../fold.h"
 
 UNUSED(799) REL(799) REL(799) NOP128 NOP32 NOP8 NOP4 NOP1 END

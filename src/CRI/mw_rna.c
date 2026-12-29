@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI middleware audio renderer (mwRna): mw_rna.obj of the CRI ADX library.
-   An instance is a 0xA4 byte slot of a 16 entry table at mwg_rna_obj
-   (0x27B1C0); it drives a sound output object (drv) with one SJ per channel.
-   The service and position helpers are written from the disassembly. */
+/* CRI's audio renderer (mwRna): mw_rna.obj of the CRI ADX library. A renderer is a 0xA4 byte slot of a 16 entry
+   table; it drives a sound port (drv) from one SJ per channel. */
 #include "cri_ext.h"
 
 typedef struct {

@@ -1,10 +1,8 @@
 // CompileFlags: /O2 /Gy
-/* CRI mwSnd/mwlDs: DirectSound output port of the CRI ADX library (the
-   "RNADS" object). A port is a 0x30 byte slot of a table of 16 at 0x272900
-   that owns one streaming IDirectSoundBuffer and a copy of its WAVEFORMATEX.
-   Written from the disassembly. */
+/* CRI's DirectSound output (mwDs): the port of the CRI ADX library that owns one streaming IDirectSoundBuffer and a
+   copy of its WAVEFORMATEX. A port is a 0x30 byte slot of a table of 16. */
 #include <xtl.h>
-#include "fold_mw_snd.h"
+#include "fold_mw_sdds.h"
 #include "cri.h"
 
 typedef struct {
@@ -488,7 +486,6 @@ extern void SJUNI_IsGetChunk();
 extern void SJUNI_PutChunk();
 extern void SJUNI_Reset();
 extern void SJUNI_UngetChunk();
-
 
 extern void * mwg_ds_dsound;
 

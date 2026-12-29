@@ -1,4 +1,4 @@
-// Layout: stand-in (the unused functions of mw_err.c's object, which the linker's sort of identical functions counts; docs/layout.md, "The fold")
+// Layout: stand-in (the unused functions of mw_rnaer.c's object, which the linker's sort of identical functions counts; docs/layout.md, "The fold")
 #include "../fold.h"
 
 UNUSED(816) REL(816) NOP128 NOP64 NOP32 NOP8 NOP4 NOP1 END

@@ -1,9 +1,6 @@
 // CompileFlags: /O2 /Ob0 /Gy
-/* CRI linked stream control (LSC): the server's per-entry states, start, read, end and the handle's
-   execution (lsc_svr.obj of the SDK), on the slot layout of lsc.c (entry list at +0x38, stride 0x40);
-   lsc_ExecHndl is called only from LSC_ExecServer of lsc.c. The image keeps lsc.c's copy of its message
-   E0004: in the SDK lsc.obj's LSC_EntryFname uses it too, a function the game never calls, which the link
-   drops while keeping its string; lsc.c stands for that use. Written from the disassembly. */
+/* CRI's linked stream control (LSC): lsc_svr.obj of the CRI ADX library. The server's steps for one entry of the
+   list, start, read and end, and lsc_ExecHndl, which LSC_ExecServer (lsc.c) calls for each handle. */
 #include "cri_lsc.h"
 
 extern char lsc_fname[39];

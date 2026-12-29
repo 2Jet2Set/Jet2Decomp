@@ -1,9 +1,6 @@
 // CompileFlags: /O2 /Ob0 /Gy
-/* CRI stream joint over a list of chunks (SJUNI): sj_uni.obj of the CRI SJ
-   library. Four lists (ids 0..3) of memory chunks are drawn from a node pool
-   (one array of nodes per object); in mode 1 adjacent chunks are merged.
-   Written from the disassembly; the pool bookkeeping is used by the unmerged
-   chunk objects only (SJUNI_Create is dropped from the image). */
+/* CRI's stream joint over a list of chunks (SJUNI): sj_uni.obj of the CRI SJ library. Four lists (ids 0 to 3) of
+   memory chunks take their nodes from the object's own pool; in mode 1 adjacent chunks are merged. */
 #include "cri_ext.h"
 
 typedef struct _sjuni_ck {

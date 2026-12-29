@@ -1,11 +1,7 @@
 // CompileFlags: /O2 /Gy
-/* CRI middleware lock helpers: jump thunks to the server manager's lock and unlock
-   (SVM_Lock / SVM_Unlock of svm.c) as used by wxCi (wxci.c) and
-   mwRna (mw_rna.c), and the two loops that drop every lock held by the current
-   thread (while GetThreadPriority(-2) reports 15 the unlock is called and
-   counted) and take them again. Unit evidence: the four functions are the only
-   direct users of the mwSnd lock callbacks, and they are adjacent. Written from
-   the disassembly. */
+/* CRI wxCi's lock: wxci_crs.obj of the CRI ADX library. The lock is the server manager's (SVM_Lock and SVM_Unlock
+   of svm.c), which raises the thread that holds it to priority 15. wxCrsForceUnlock gives back every lock the thread
+   holds and returns how many, wxCrsRestoreLock takes that many again. */
 #include "cri_ext.h"
 
 extern void SVM_Lock(void);

@@ -1,9 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI ADX talk (ADXT) playback API: adx_tlk.obj of the CRI ADX library.
-   Functions follow the object's address order. The game's library revision has
-   no parameter checks (the SDK 1.13 objects have), so this was written from the
-   disassembly with the public ADX_TALK layout. Callees outside the object keep
-   their FUN_ names. */
+/* CRI ADX's talk (ADXT), the playback API: adx_tlk.obj of the CRI ADX library. The functions follow the object's
+   order. The game's revision checks no parameters, which SDK 1.13's does. */
 #include "cri_ext.h"
 extern void *LSC_Create(SJ sjf);
 

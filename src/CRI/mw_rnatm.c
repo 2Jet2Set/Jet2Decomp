@@ -1,11 +1,10 @@
 // CompileFlags: /O2 /Gy
 /* CRI RNA timer: mwTmrGetTime, the clock of the dummy driver, alone in mw_rnatm.obj as in the SDK. Its
-   constant 1e-6 lies right ahead of mw_rnadmy's version pointer. */
+   constant 1e-6 lies right ahead of mw_sddmy's version pointer. */
 #include <xtl.h>
 #include "cri_ext.h"
 
 typedef __int64 Sint64;
-
 
 // Address: 0x00143280
 // Status: matching

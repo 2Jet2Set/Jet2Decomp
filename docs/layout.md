@@ -267,7 +267,7 @@ What shows a cut:
 - Identical code that doesn't merge inside the range.
 - An order one file can't give. CStreamSound is two objects cut at 0x1710E0: the three members that use the block
   vector (0x170D10, 0x170D60, 0x171030) are the waiting tail of the first.
-- Table strings behind another run of function constants (FileManager's readers, and CRI's adx_tlk2, adx_xb, adx_baif,
+- Table strings behind another run of function constants (FileManager's readers, and CRI's adx_tlk2, adx_inis, adx_baif,
   adx_bwav, adx_bsps, lsc_crs, lsc_err, lsc_svr, mw_rnatm and sj_utl).
 - Interface ids right behind one vtable (RiffReader, Event, Thread).
 
@@ -548,7 +548,7 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   an address not divisible by 8 belongs to two objects. Small definitions ahead of it that don't fit are another
   object's, and the gap is padding (0x20CC6C). A step of 4 in the shift ahead of such a table, or one starting on 8 in a
   run not aligned to 8, opens the next object (0x221A48, 0x2259B0, 0x1F7088, 0x1FA1D8). An object whose `.bss` holds
-  such a table starts its `.bss` on 8: svm.obj's opens at 0x2615E8, behind mw_snd.obj's single word, with its 0xE0-byte
+  such a table starts its `.bss` on 8: svm.obj's opens at 0x2615E8, behind mw_sdds.obj's single word, with its 0xE0-byte
   table 0x10 in.
 - A table belongs to the object that its neighbours, its alignment and the place of its strings leave, and then to the
   one whose class reads it. `.data` and `.bss` have the same order of objects, so one settles the other: the player's
@@ -640,7 +640,7 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   among the object's global strings, first if the pointer is defined last ("%s %d" at 0x1CA3DC, lsc.c's E0004 in
   lsc_held.c, mw_rna's E1205 defined ahead of the version string).
 - `extern const __declspec(selectany)` tables are a COMDAT each and come out in reverse definition order, ahead of the
-  plain data, with a string literal right behind the definition that names it (adxf_ini.c). The gate checks the base of
+  plain data, with a string literal right behind the definition that names it (adx_fini.c). The gate checks the base of
   every section of one name, and each COMDAT is a base of its own, so only the link shows their order. Defining them
   last first is the rule (math.cpp, pixeljar.cpp, present.cpp, dxgcreate.cpp, vshader.cpp).
 - A class factory's registration names and interface ids head its object's `.rdata`, ahead of the factory's vtable,

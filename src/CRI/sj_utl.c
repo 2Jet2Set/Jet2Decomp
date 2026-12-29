@@ -1,8 +1,7 @@
 // CompileFlags: /O2 /Gy
-/* CRI stream joint utilities: SJ_SplitChunk, alone in the game's sj_utl.obj. The tag helpers that
-   follow it in the SDK's object (SJ_MakeTag, SJ_SearchTag and the others) read two lookup tables
-   in the object's .data, which no link drops and the image does not hold, so the game's object
-   did not have them. Written from the disassembly. */
+/* CRI's stream joint utilities: SJ_SplitChunk, alone in the game's sj_utl.obj. The tag functions that follow it in
+   the SDK's object (SJ_MakeTag, SJ_SearchTag and the others) read two tables in the object's .data, which no link
+   drops and the image does not hold, so the game's object did not have them. */
 #include "cri_ext.h"
 
 // Address: 0x0013F880

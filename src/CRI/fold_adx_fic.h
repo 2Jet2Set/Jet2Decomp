@@ -1,4 +1,4 @@
-// Layout: stand-in (the unused functions of adx_wxfic.c's object, which the linker's sort of identical functions counts; docs/layout.md, "The fold")
+// Layout: stand-in (the unused functions of adx_fic.c's object, which the linker's sort of identical functions counts; docs/layout.md, "The fold")
 #include "../fold.h"
 
 UNUSED(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) REL(787) NOP256 NOP128 NOP32 NOP16 NOP8 NOP1 END

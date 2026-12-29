@@ -1,6 +1,6 @@
 // CompileFlags: /O2 /Gy
 /* The initialization of the ADXF library: its version string, read so that the linker keeps it, and the reference count. */
-#include "fold_adxf_ini.h"
+#include "fold_adx_fini.h"
 #include "cri_ext.h"
 
 typedef struct {
@@ -15,8 +15,6 @@ typedef struct {
 extern ADXF_HSTRY adxf_cmd_hstry[256];
 extern Sint32 adxf_hstry_no;
 extern Uint16 adxf_cmd_ncall[16];
-
-
 
 typedef struct {
 	Uint8 used;

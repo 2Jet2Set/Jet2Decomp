@@ -1,10 +1,9 @@
 // CompileFlags: /O2 /Ob0 /Gy
-/* CRI ADXB AIFF support of the CRI ADX library (adx_baif.obj of the SDK): the chunk walker, the magic
-   check, the header parser and setup and the converter. AIFF_GetInfo takes the buffer in eax: a static
-   function of this unit, so the compiler picks a register convention for it. An AIFF word is read as a
-   little-endian value assembled from bytes into its destination and swapped there, like the AU header
-   (adx_bau.c has what the swap compiles to). The magic words are read from the literal pool through a
-   register, like ADXB_CheckAu. Written from the disassembly. */
+/* CRI ADXB's AIFF support: adx_baif.obj of the CRI ADX library. The chunk walker, the magic check, the header
+   parser and setup and the converters. AIFF_GetInfo takes the buffer in eax: a static function of this unit, so the
+   compiler picks a register convention for it. An AIFF word is read as a little-endian value assembled from bytes
+   into its destination and swapped there, like the AU header (adx_bau.c has what the swap compiles to). The magic
+   words are read from the literal pool through a register, like ADXB_CheckAu. */
 #include "cri_ext.h"
 #include "cri_adxb.h"
 

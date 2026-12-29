@@ -1,4 +1,4 @@
-// Layout: stand-in (the unused functions of wxci_dev.c's object, which the linker's sort of identical functions counts; docs/layout.md, "The fold")
+// Layout: stand-in (the unused functions of wxci_fic.c's object, which the linker's sort of identical functions counts; docs/layout.md, "The fold")
 #include "../fold.h"
 
 UNUSED(824) REL(824) NOP128 NOP64 NOP8 NOP4 NOP1 END

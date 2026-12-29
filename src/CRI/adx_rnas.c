@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI ADX audio renderer front end (ADXRNA): adx_rnas.obj of the CRI ADX
-   library. Every function is a tail call into the mwRna implementation, so
-   the arguments are forwarded untouched (declared without prototypes).
-   Written from the disassembly. */
+/* CRI ADX's audio renderer (ADXRNA): adx_rnas.obj of the CRI ADX library. Every function hands its arguments on to
+   the mwRna one of the same name, which is declared without a prototype. */
 #include "cri_ext.h"
 
 extern void mwRnaInit();

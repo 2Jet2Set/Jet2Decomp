@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI mfCi: mfci.obj of the CRI ADX library (reads from a memory image; the
-   "file name" is "AAAAAAAA.SSSSSSSS", the hexadecimal address and size). A
-   handle is a 0x38 byte slot of a table of 40 at 0x272D60. Written from the
-   disassembly; the structure follows wxci.obj. */
+/* CRI mfCi: mfci.obj of the CRI ADX library. It reads "files" that lie in memory: the name is
+   "AAAAAAAA.SSSSSSSS", the hexadecimal address and size. A handle is a 0x38 byte slot of a table of 40. */
 #include "cri.h"
 
 typedef struct {

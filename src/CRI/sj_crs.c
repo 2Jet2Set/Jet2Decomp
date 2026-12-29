@@ -1,9 +1,7 @@
 // CompileFlags: /O2 /Gy
-/* CRI SJ critical section (sj_crs): the lock nesting counter shared by the
-   SJ chunk objects (SJRBF, SJMEM, SJUNI call Lock/Unlock around list
-   updates). The outermost Lock and Unlock test the volatile counter where
-   CRI's later library takes and gives back the SVM lock; the XBE build has
-   nothing behind the tests. Written from the disassembly. */
+/* CRI SJ's critical section (SJCRS): the lock counter that the SJ objects share (SJRBF, SJMEM and SJUNI lock
+   around their list updates). The outermost Lock and Unlock test the volatile counter where CRI's later library takes
+   and gives back the SVM lock; in the game nothing stands behind the tests. */
 #include "cri_ext.h"
 
 extern volatile Sint32 sjcrs_lvl;

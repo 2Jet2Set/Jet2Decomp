@@ -1,11 +1,8 @@
 // CompileFlags: /O2 /Ob0 /Gy
-/* CRI ADX ADPCM block decoders (ADX_DecodeMono3, ADX_DecodeSte3AsSte,
-   ADX_DecodeSte3AsMono) and the dispatch ADX_DecodeSte3: the object that follows
-   adx_bfmt.obj. Written from the disassembly (the XBE has no source for it).
-   The expander handles of adx_xpnd.c call it. A frame is a 16 bit big-endian
-   header (bit 15 set marks the end; the low 13 bits plus one are the scale) and
-   16 bytes of 4 bit samples, high nibble first. The predictor is the two tap
-   filter of ADX_GetCoefficient with 12 bit coefficients and a 16 bit clip. */
+/* CRI ADX's ADPCM block decoders (ADX_DecodeMono3, ADX_DecodeSte3AsSte, ADX_DecodeSte3AsMono) and the choice
+   between them, ADX_DecodeSte3; the expanders of adx_xpnd.c call them. A frame is a 16 bit big-endian header (bit 15
+   set marks the end, the low 13 bits plus one are the scale) and 16 bytes of 4 bit samples, high nibble first. The
+   predictor is the two tap filter of ADX_GetCoefficient with 12 bit coefficients and a 16 bit clip. */
 #include "cri_ext.h"
 
 extern const Sint32 AdxQtbl[16];

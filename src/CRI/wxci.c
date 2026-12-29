@@ -1,10 +1,7 @@
 // CompileFlags: /O2 /Gy
-/* CRI wxCi: wxci.obj of the CRI ADX library (file reads through the Xbox
-   file API). A handle is a 0x150 byte slot of a table of 40 at 0x273780; a
-   request reads nsct sectors of secsize bytes either with overlapped I/O or,
-   when wxci_rdmode is set, with a blocking read. Errors go through the
-   registered error function. Written from the disassembly; messages carry
-   the original error codes. */
+/* CRI wxCi: wxci.obj of the CRI ADX library, which reads files through the Xbox file API. A handle is a 0x150
+   byte slot of a table of 40; a request reads nsct sectors of secsize bytes with overlapped I/O or, when wxci_rdmode
+   is set, with a blocking read. Errors go through the registered error function. */
 #include <xtl.h>
 #include "cri.h"
 
@@ -54,17 +51,6 @@ extern void *memset(void *, int, unsigned int);
 #pragma intrinsic(memset)
 
 static const char *const volatile wxci_build = "\nWXCI/XB Ver.1.15 Build:Dec 10 2001 17:51:36\n";
-
-// Address: 0x00140110
-// Status: matching
-void wxCiSetRootDir(char *s)
-{
-	if (s == 0) {
-		wxci_root_dir[0] = 0;
-		return;
-	}
-	lstrcpyA(wxci_root_dir, s);
-}
 
 // Address: 0x00140130
 // Symbol: _wxci_wait
@@ -601,20 +587,7 @@ void wxCiClose(WXCI *h)
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
 extern unsigned char wxci_tmp[0x40];
-
-
-
 
 // Address: 0x0022DB98
 // Layout: stand-in (a table of void pointers cast from functions where the device interface struct belongs)
@@ -627,9 +600,6 @@ void *wxci_vtbl[26] = {
 	0, 0, 0, 0,
 	0, 0
 };
-
-// Address: 0x002615C0
-Sint32 wxci_rdmode = 0;
 
 // Address: 0x002615C4
 void (*wxci_err_func)() = {0};

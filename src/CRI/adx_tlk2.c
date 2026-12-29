@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Gy
-/* CRI ADX talk: the start by file name and the file system setup, the second object of the talk
-   functions (adx_tlk2.obj of the SDK holds the start functions). Its version pointer and string are its
-   only data, so they open its read-only data, behind adx_tlk's constants and ahead of the start's
-   message, as in the image. */
+/* CRI ADX talk's start functions: adx_tlk2.obj of the CRI ADX library. Its version pointer and string open its
+   read-only data, behind adx_tlk's constants and ahead of the start's message. */
 #include "cri_ext.h"
 
 extern void ADXT_Stop(ADXT adxt);
@@ -31,34 +29,4 @@ void ADXT_StartFname(ADXT adxt, Char8 *fname)
 	adxt_start_stm(adxt);
 	adxt->lnkflg = 0;
 	ADXCRS_Unlock();
-}
-
-// Address: 0x0013AF10
-// Status: matching
-void adxxb_err_dvd(void *obj, Char8 *msg)
-{
-	ADXERR_CallErrFunc1(msg);
-}
-
-// Address: 0x0013AF20
-// Status: matching
-void ADXXB_SetupDvdFs(Sint32 *sprmd)
-{
-	cvFsEntryErrFunc(adxxb_err_dvd, 0);
-	cvFsAddDev("MFS", mfCiGetInterface, 0);
-	cvFsAddDev("WX", wxCiGetInterface, 0);
-	cvFsSetDefDev("WX");
-	if (sprmd != 0)
-		wxCiSetRootDir(*sprmd);
-	else
-		wxCiSetRootDir(0);
-	ADXFIC_Init();
-}
-
-// Address: 0x0013AF90
-// Status: matching
-void ADXXB_ShutdownDvdFs(void)
-{
-	ADXFIC_Finish();
-	cvFsFinish();
 }

@@ -1,8 +1,6 @@
 // CompileFlags: /O2 /Ob0 /Gy
-/* CRI ADX stream controller for continuous (linked) playback (LSC): lsc_ini.obj
-   and neighbours of the CRI ADX library. An LSC object is a 0x438 byte slot of
-   a 12 entry table at lsc_obj with a 16 entry file list. Written from the
-   disassembly. */
+/* CRI's linked stream control (LSC): lsc.obj of the CRI ADX library. An LSC handle is a 0x438 byte slot of a 12
+   entry table with a list of 16 files. */
 #include "cri_lsc.h"
 
 extern LSC lsc_obj[16];
