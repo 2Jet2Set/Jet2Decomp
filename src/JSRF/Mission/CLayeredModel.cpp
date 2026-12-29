@@ -33,7 +33,7 @@ void CLayeredModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nod
 		}
 	}
 	this->matrixCount = nodeCount;
-	if (nodeCount > 0 && !(this->flags & 4)) {
+	if (nodeCount > 0 && !(this->flags & eMODELFLAG_WHOLEONLY)) {
 		this->meshes = new ModelMesh[nodeCount];
 		this->matrices = (ModelMatrix *)AllocAligned16(nodeCount * sizeof(ModelMatrix));
 		ModelMesh * cursor = this->meshes;

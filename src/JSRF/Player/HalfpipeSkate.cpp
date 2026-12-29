@@ -102,22 +102,22 @@ void CPlayer::UpdateHandplant() {
 	FindPriorityContact(&side, &hitSpeed);
 	useItem(0);
 	switch (this->handplantPhase) {
-	case 0:
+	case HANDPLANT_STARTS:
 		if (this->animationDone != 0) {
 			this->requestedAnimation = ePLAYERANIMATION_HANDPLANTHOLD;
-			this->handplantPhase = 1;
+			this->handplantPhase = HANDPLANT_HOLDS;
 		}
 		break;
-	case 1: {
+	case HANDPLANT_HOLDS: {
 		UINT frames = this->handplantFrames - 1;
 		this->handplantFrames = frames;
 		if (frames == 0 || (this->handplantHeld == 0 && frames < 174.0)) {
 			this->requestedAnimation = ePLAYERANIMATION_HANDPLANTEND;
-			this->handplantPhase = 2;
+			this->handplantPhase = HANDPLANT_ENDS;
 		}
 		break;
 	}
-	case 2:
+	case HANDPLANT_ENDS:
 		if (this->animationDone != 0) {
 			this->angles[1] = this->handplantAngleY;
 			this->leavingHandplant = 1;
@@ -169,7 +169,7 @@ void CPlayer::halfpipeAir() {
 		this->minAirComboTime = 0x2D;
 		this->maxAirComboTime = 0x44;
 		ShowAirTrickPopup(this->airAnim);
-		airScore(1);
+		airScore(eTRICK_START);
 		this->halfpipeAirCount++;
 		this->airComboOpen = 1;
 		if (this->maxAirSpeed < this->speedForwards) {

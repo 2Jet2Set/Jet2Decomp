@@ -37,6 +37,11 @@ enum ePARTICLEFACING {
 // it starts from (0x7E8) and ends with (0xE54); BlendSettings blends the two into the first.
 // Layout: stand-in (0x41C bytes of the settings held as byte arrays named by offset; what they are is not known)
 struct ParticleParams {
+	// Bits of meshFlags; with any of them the models are lit
+	enum {
+		MESH_BOTH_SIDES = 1 << 1 // drawn without culling
+	};
+
 	BYTE      pad_0x00[0x100];
 	D3DVECTOR position;                 // 0x100
 	D3DVECTOR direction;                // 0x10C, normalized by the copy
@@ -98,7 +103,7 @@ struct ParticleParams {
 	int       stage1Textured;           // 0x5F8
 	int       localSpace;               // 0x5FC
 	int       loopMeshFrames;           // 0x600
-	int       meshFlags;                // 0x604, not 0: the models are lit, 2: both sides are drawn
+	int       meshFlags;                // 0x604, MESH_
 	UINT      lifeRange;                // 0x608
 	UINT      emitDurationRange;        // 0x60C
 	float     accelRange;               // 0x610

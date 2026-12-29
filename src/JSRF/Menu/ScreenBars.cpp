@@ -60,15 +60,15 @@ void CScreenBars::Exec0Default() {
 		if (this->target != this->lastTarget) {
 			this->state = STATE_MOVES;
 			switch (this->target) {
-			case 0:
+			case PLACE_OFF:
 				this->moveEnd = 0.0f;
 				this->step = this->top[2].y / this->moveFrames;
 				break;
-			case 1:
+			case PLACE_BARS:
 				this->moveEnd = 100.0f;
 				this->step = (this->top[2].y - 100.0f) / this->moveFrames;
 				break;
-			case 2:
+			case PLACE_COVER:
 				this->moveEnd = 240.0f;
 				this->step = (this->top[2].y - 240.0f) / this->moveFrames;
 				break;
@@ -97,7 +97,7 @@ void CScreenBars::Exec0Default() {
 			this->top[3].y = this->moveEnd;
 			this->bottom[0].y = 480.0f - this->moveEnd;
 			this->bottom[1].y = 480.0f - this->moveEnd;
-			this->state = (this->closeFlags & CLOSE_AT_END) ? 3 : 1;
+			this->state = (this->closeFlags & CLOSE_AT_END) ? STATE_ENDS : STATE_STANDS;
 			this->lastTarget = this->target;
 		}
 		DWORD alpha = (DWORD)rint(this->alpha * 255.0f) << 24;
@@ -144,8 +144,8 @@ void CScreenBars::DrawListDefault(unsigned phase) {
 
 // Address: 0x000F77F0
 // Status: matching
-// Places the vertices of the bars for the target: 0 off the screen, 1 bars of 100 pixels, 2 the screen
-// covered. Each case writes its four inner vertices in full; shared, they compile differently.
+// Places the vertices of the bars for the target. Each case writes its four inner vertices in full; shared,
+// they compile differently.
 void CScreenBars::SetBarVertices() {
 	int place = this->target;
 	this->top[0].x = 0.0f;
@@ -157,7 +157,7 @@ void CScreenBars::SetBarVertices() {
 	this->bottom[3].x = 640.0f;
 	this->bottom[3].y = 480.0f;
 	switch (place) {
-	case 2:
+	case PLACE_COVER:
 		this->top[2].x = 0.0f;
 		this->top[2].y = 240.0f;
 		this->top[3].x = 640.0f;
@@ -167,7 +167,7 @@ void CScreenBars::SetBarVertices() {
 		this->bottom[1].x = 640.0f;
 		this->bottom[1].y = 240.0f;
 		return;
-	case 1:
+	case PLACE_BARS:
 		this->top[2].x = 0.0f;
 		this->top[2].y = 100.0f;
 		this->top[3].x = 640.0f;
@@ -177,7 +177,7 @@ void CScreenBars::SetBarVertices() {
 		this->bottom[1].x = 640.0f;
 		this->bottom[1].y = 380.0f;
 		return;
-	case 0:
+	case PLACE_OFF:
 		this->top[2].x = 0.0f;
 		this->top[2].y = 0.0f;
 		this->top[3].x = 640.0f;

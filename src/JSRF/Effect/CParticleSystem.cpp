@@ -2265,13 +2265,13 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 		DrawTriangles();
 		break;
 	case ePARTICLEDRAW_MESHES:
-		if (this->params.meshFlags & 2) {
+		if (this->params.meshFlags & ParticleParams::MESH_BOTH_SIDES) {
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		} else {
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		}
 		DrawMeshes();
-		if (this->params.meshFlags & 2) {
+		if (this->params.meshFlags & ParticleParams::MESH_BOTH_SIDES) {
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		}
 		break;

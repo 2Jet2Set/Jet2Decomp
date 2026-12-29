@@ -22,6 +22,13 @@ struct BarVertex {
 #include "../../MUSASHI/CQuadBatch.hpp"
 
 struct CScreenBars : CActBase {
+	// Where the bars should be (target)
+	enum {
+		PLACE_OFF,  // off the screen
+		PLACE_BARS, // of 100 pixels
+		PLACE_COVER // the whole screen
+	};
+
 	enum {
 		STATE_NEW,
 		STATE_STANDS,
@@ -38,7 +45,7 @@ struct CScreenBars : CActBase {
 	CQuadBatch *  quads;          // 0x48
 	BarVertex   top[4];         // 0x4C
 	BarVertex   bottom[4];      // 0xAC
-	int                  target;      // 0x10C, where the bars should be: 0 off the screen, 1 bars of 100 pixels, 2 the screen is covered
+	int                  target;      // 0x10C, PLACE_
 	int                  lastTarget;      // 0x110, the one they reached last
 	int                  state;          // 0x114
 	int                  unused_0x118;     // 0x118

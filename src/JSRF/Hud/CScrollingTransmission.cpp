@@ -6,6 +6,7 @@ CScrollingTransmission, the transmission window with a scrolling line.
 #include "CScrollingTransmission.hpp"
 #include "../Files/Files.hpp"
 #include "../Files/Language.hpp"
+#include "../Sound/CTrtADXStreamManagerXbox.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
@@ -210,7 +211,7 @@ void CScrollingTransmission::Exec0Default() {
 		this->state = STATE_STARTS;
 		return;
 	case STATE_LOADS:
-		if (GetVoiceLine1State() != 2) {
+		if (GetVoiceLine1State() != eSTREAMSTATE_PLAYS) {
 			return;
 		}
 		this->state = STATE_STARTS;
@@ -245,7 +246,7 @@ void CScrollingTransmission::Exec0Default() {
 		DJKTransmissionInfo * row = &g_transmissionTable[this->row];
 		switch (row->type) {
 		case eTRANSMISSION_VOICE:
-			if (GetVoiceLine1State() == 0) {
+			if (GetVoiceLine1State() == eSTREAMSTATE_STOPPED) {
 				this->state = STATE_WAITS;
 			}
 			break;
@@ -261,7 +262,7 @@ void CScrollingTransmission::Exec0Default() {
 					this->state = STATE_SECOND_SOUND;
 				}
 			} else if (this->namePosition == NAME_SECOND_HALF) {
-				if (GetVoiceLine1State() == 0) {
+				if (GetVoiceLine1State() == eSTREAMSTATE_STOPPED) {
 					playSound(CharacterSoundFile(this->portrait), CharacterEndNameSoundIndex(this->portrait), NULL);
 					this->state = STATE_SECOND_SOUND;
 				}
@@ -279,7 +280,7 @@ void CScrollingTransmission::Exec0Default() {
 			this->t = 0.0f;
 			this->count++;
 		}
-		if ((GetVoiceLine1State() == 0 && this->count >= 1) || this->count > 2) {
+		if ((GetVoiceLine1State() == eSTREAMSTATE_STOPPED && this->count >= 1) || this->count > 2) {
 			this->state = STATE_ENDS;
 		}
 		return;
@@ -288,7 +289,7 @@ void CScrollingTransmission::Exec0Default() {
 		UINT type = g_transmissionTable[this->row].type;
 		if (type == eTRANSMISSION_NAME) {
 			if (this->namePosition == NAME_FIRST_HALF) {
-				if (GetVoiceLine1State() == 0) {
+				if (GetVoiceLine1State() == eSTREAMSTATE_STOPPED) {
 					this->state = STATE_WAITS;
 				}
 			} else if (this->namePosition == NAME_SECOND_HALF) {
@@ -297,7 +298,7 @@ void CScrollingTransmission::Exec0Default() {
 				}
 			}
 		} else if (type == eTRANSMISSION_FLAGSLEFT) {
-			if (GetVoiceLine1State() == 0) {
+			if (GetVoiceLine1State() == eSTREAMSTATE_STOPPED) {
 				playVoiceLine(FlagsLeftLine(this->flagsLeft));
 				this->state = STATE_WAITS;
 			}
@@ -310,20 +311,20 @@ void CScrollingTransmission::Exec0Default() {
 			this->t = 0.0f;
 			this->count++;
 		}
-		if ((GetVoiceLine1State() == 0 && this->count >= 1) || this->count > 2) {
+		if ((GetVoiceLine1State() == eSTREAMSTATE_STOPPED && this->count >= 1) || this->count > 2) {
 			this->state = STATE_ENDS;
 		}
 		return;
 	case STATE_ENDS: {
 		CMessageWindowManager * owner = (CMessageWindowManager *)this->getParentAction();
-		owner->WindowEnded(6);
+		owner->WindowEnded(eMESSAGEWINDOW_TRANSMISSION);
 		SetDelete(this);
 		SetDeleteChild(this->m_lpChild);
 		return;
 	}
 	case STATE_LEAVES:
 		this->t = (1.0f - this->t) * 0.5f + this->t;
-		if (GetVoiceLine1State() == 0 && this->t > 0.98f) {
+		if (GetVoiceLine1State() == eSTREAMSTATE_STOPPED && this->t > 0.98f) {
 			this->state = STATE_NEXT_ROW;
 		}
 		return;

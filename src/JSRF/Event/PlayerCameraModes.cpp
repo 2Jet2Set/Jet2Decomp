@@ -873,7 +873,7 @@ void PlayerCamera::EnterFirstPerson() {
 	this->fpDistTo = 1.0f;
 	this->fpBlend = 0.0f;
 	this->fpPosDistance = vDist(&this->target, &this->pos);
-	this->fpPhase = 0;
+	this->fpPhase = FP_MOVES_IN;
 	this->fpPitchInput = 0;
 	this->fpYawInput = 0;
 }
@@ -884,14 +884,14 @@ void PlayerCamera::EnterFirstPerson() {
 void PlayerCamera::UpdateFirstPerson() {
 	CPlayerInput * state = (CPlayerInput *)this->getParentAction()->m_lpParent;
 	switch (this->fpPhase) {
-	case 0:
+	case FP_MOVES_IN:
 		this->fpBlend += 0.0833333358f;
 		if (this->fpBlend > 1.0f) {
 			this->fpBlend = 1.0f;
-			this->fpPhase = 1;
+			this->fpPhase = FP_LOOKS;
 		}
 		break;
-	case 1:
+	case FP_LOOKS:
 		this->fpPitchInput = (int)(state->rightStickY * -318.566681f);
 		if (this->fpPitchInput != 0) {
 			this->fpCamPitch += this->fpPitchInput;

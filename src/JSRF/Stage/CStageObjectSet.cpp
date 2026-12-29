@@ -72,7 +72,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 					this->items[i].active = 0;
 					continue;
 				}
-				if ((Flags & 8) && IsSortedModel(this->items[i].record.modelKey)) {
+				if ((Flags & eACTFLAG_BLENDED1) && IsSortedModel(this->items[i].record.modelKey)) {
 					this->items[i].active = 0;
 					new CStageObjectSet(this, eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i], 1);
 					continue;

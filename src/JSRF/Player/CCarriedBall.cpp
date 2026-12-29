@@ -8,9 +8,9 @@ g_CarriedBall: who carries the ball of the versus games, and how far.
 #include "CCarriedBall.hpp"
 
 // Address: 0x001EB928
-// The kinds of throw CCarriedBall::ThrowBall passes to CBall::Throw: to a team mate, then by mode
+// The states of the ball that CCarriedBall::ThrowBall gives to CBall::Throw, by mode
 int g_ballThrowKinds[4] = {
-	1, 2, 3, 4
+	CBall::STATE_HOMING, CBall::STATE_LAUNCH, CBall::STATE_RISE, CBall::STATE_HIGH_LAUNCH
 };
 
 // Address: 0x00014960
@@ -208,17 +208,17 @@ int CCarriedBall::ThrowBall(UINT controllerIndex, int receiverIndex, D3DVECTOR *
 	if (carrier == NULL) {
 		return 0;
 	}
-	if (mode == 0) {
+	if (mode == THROW_PASS) {
 		CPlayerInput * receiverState = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(receiverIndex + eACTID_PLAYERINPUT_MIN));
 		if (receiverState != NULL) {
 			CPlayer * receiver = (CPlayer *)g_lpActMan->GetAction(receiverState->childActID);
 			if (receiver != NULL && carrier->team == receiver->team) {
-				action->Throw(g_ballThrowKinds[0], position, direction, previousPosition, receiver->m_ActID);
+				action->Throw(g_ballThrowKinds[THROW_PASS], position, direction, previousPosition, receiver->m_ActID);
 				this->state = STATE_PASSED;
 				return 1;
 			}
 		}
-		action->Throw(g_ballThrowKinds[1], position, direction, previousPosition, eACTID_NOTINDEXED);
+		action->Throw(g_ballThrowKinds[THROW_LAUNCH], position, direction, previousPosition, eACTID_NOTINDEXED);
 		this->state = STATE_FREE;
 	} else {
 		action->Throw(g_ballThrowKinds[mode], position, direction, previousPosition, eACTID_NOTINDEXED);

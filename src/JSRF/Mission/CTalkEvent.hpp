@@ -24,6 +24,14 @@ struct TalkCameraSet {
 
 // vtable 0x001CC5D0
 struct CTalkEvent : CActBase {
+	enum {
+		STATE_LOADS,
+		STATE_LOADED,
+		STATE_STOPS_SOUNDS,
+		STATE_FIRST_SOUND,  // of the speaker
+		STATE_TALKS
+	};
+
 	DWORD               unused_0x44;
 	UINT                mappingIndex;   // from getTalkEventMappingIndex
 	UINT                eventId;        // 0x4C, of the file

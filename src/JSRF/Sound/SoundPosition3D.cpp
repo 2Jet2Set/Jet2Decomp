@@ -37,7 +37,7 @@ BOOL CTrtSoundXbox::PlaceSound(int handle, D3DVECTOR * position) {
 	WavInfo * wav = this->wavInfoArrs[bank];
 	D3DVECTOR place;
 	if (position != NULL) {
-		if ((wav->flags & 1) == 0) {
+		if ((wav->flags & WavInfo::FLAG_NO_PLACES) == 0) {
 			float range = wav->entries[index].range * 10.0f;
 			if (range * range < vDistSquared(&this->listener, position)) {
 				this->StopBankSound(id, index);

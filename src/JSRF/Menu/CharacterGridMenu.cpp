@@ -246,7 +246,7 @@ void CCharacterGrid::InitMenu() {
 			source.values[3] = 0.0f;
 			source.values[4] = 1.0f;
 			source.values[5] = (float)(id / 11) * 0.087890625f;
-			new CGridSprite(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 3, 1, 2, -1, &((D3DVECTOR *)this->positionFiles[0])[i], NULL, &scale, &source, 0.0f, 0);
+			new CGridSprite(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, eSPRITEFILE_GARAGE, 1, 2, -1, &((D3DVECTOR *)this->positionFiles[0])[i], NULL, &scale, &source, 0.0f, 0);
 		}
 	}
 	for (UINT i = 0; i < 4; i++) {
@@ -257,7 +257,7 @@ void CCharacterGrid::InitMenu() {
 			new CGridCursor(this, this->cursorIds[i], eACTFLAG_SORTED2, i, this->cursorCell[i], FALSE);
 		}
 	}
-	new CGridSprite(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 3, 1, 0, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
+	new CGridSprite(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, eSPRITEFILE_GARAGE, 1, 0, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
 	for (UINT i = 0; i < 4; i++) {
 		new CGridLabel(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, i, this->cursorIds[i]);
 	}
@@ -1117,19 +1117,19 @@ inline CGridSprite::CGridSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActF
 	this->animState = ANIM_NEW;
 	this->unused_0xAC = 0;
 	switch (kind) {
-	case 1:
+	case eSPRITEFILE_CHARICON:
 		this->image = (CModel *)FileGet(eFILETYPE_CHARICON, fileGroup, 0, spriteFile);
 		if (animFile != -1) {
 			this->anim = (Motion *)FileGet(eFILETYPE_CHARICON, this->group, 0, animFile);
 		}
 		break;
-	case 2:
+	case eSPRITEFILE_MAP:
 		this->image = (CModel *)FileGet(eFILETYPE_MAP, fileGroup, eMAPDATA_TEXTURE, spriteFile);
 		if (animFile != -1) {
 			this->anim = (Motion *)FileGet(eFILETYPE_MAP, this->group, eMAPDATA_TEXTURE, animFile);
 		}
 		break;
-	case 3:
+	case eSPRITEFILE_GARAGE:
 		this->image = (CModel *)FileGet(eFILETYPE_GARAGE, fileGroup, eGARAGEDATA_MODEL, spriteFile);
 		break;
 	default:

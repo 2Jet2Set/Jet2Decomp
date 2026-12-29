@@ -349,13 +349,13 @@ BOOL CClearScreen::IsOnlyPlayerCounted(int clearType, int charId) {
 	int ids[4];
 	MissionStats info;
 	switch (clearType) {
-	case eMISSIONTYPE_TAGS:
+	case eMISSIONTYPE_GRAFFITIWARS:
 		FillPauseSummary(&info);
 		if (info.totalTags > info.finishedTags) {
 			return FALSE;
 		}
 		break;
-	case eMISSIONTYPE_FLAGS:
+	case eMISSIONTYPE_FLAG:
 		if (!AllFlagsTaken()) {
 			return FALSE;
 		}
@@ -369,10 +369,10 @@ BOOL CClearScreen::IsOnlyPlayerCounted(int clearType, int charId) {
 			if (p != NULL) {
 				ids[player] = p->charID;
 				switch (clearType) {
-				case eMISSIONTYPE_TAGS:
+				case eMISSIONTYPE_GRAFFITIWARS:
 					counts[player] = g_lpTagManager.countTagsByPlayer(player, 0);
 					break;
-				case eMISSIONTYPE_FLAGS:
+				case eMISSIONTYPE_FLAG:
 					counts[player] = PlayerFlagCount(player);
 					break;
 				}
@@ -578,8 +578,8 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		}
 		this->AddPlayerHighScore();
 		break;
-	case eMISSIONTYPE_FLAGS:
-	case eMISSIONTYPE_TAGS:
+	case eMISSIONTYPE_FLAG:
+	case eMISSIONTYPE_GRAFFITIWARS:
 		if (!(this->options & (eCLEAROPTION_TAGCOUNTS | eCLEAROPTION_FLAGCOUNTS)) && this->IsOnlyPlayerCounted(this->clearType, param)) {
 			this->options = (this->options &
 			                 ~(eCLEAROPTION_FINISH | eCLEAROPTION_GAMESET | eCLEAROPTION_CLEARED | eCLEAROPTION_YOUWIN |
@@ -592,7 +592,7 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 	if ((this->options & eCLEAROPTION_BARS)
 		&& g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) == 1
 		&& g_lpActMan->GetAction(eACTID_SCREENBARS) == NULL) {
-		new CScreenBars(this, eACTID_SCREENBARS, eACTFLAG_SORTED2, 0, 4.0f, 0);
+		new CScreenBars(this, eACTID_SCREENBARS, eACTFLAG_SORTED2, CScreenBars::PLACE_OFF, 4.0f, 0);
 	}
 	if (this->options & eCLEAROPTION_TOTAL) {
 		new CTotalCounter(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 2, this->totalScore, 1, &this->childReady);

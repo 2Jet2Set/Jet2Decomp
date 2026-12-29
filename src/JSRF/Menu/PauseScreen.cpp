@@ -189,8 +189,8 @@ void CPauseScreen::FillMainItems() {
 		this->items[ePAUSEPAGE_MAIN] = new PauseItem[2];
 		memcpy(this->items[ePAUSEPAGE_MAIN], g_pauseMainLastItems, 2 * sizeof(PauseItem));
 		switch (this->pauseOptions->missionKind) {
-		case 2:
-		case 8:
+		case eMISSIONTYPE_SHOWDOWN:
+		case eMISSIONTYPE_URBANBATTLE:
 			this->items[ePAUSEPAGE_MAIN][1].enabled = FALSE;
 			break;
 		}

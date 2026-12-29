@@ -13,9 +13,13 @@ struct CameraAnim;
 // it was read, with the camera animations of TalkCam.bin. The arrays of five are indexed by eLANGUAGE; a talk
 // has lines, a line has pages.
 struct TalkEventNode {
+	enum {
+		FLAG_NO_SPEAKER_NAME = 1 << 1
+	};
+
 	int            id;                 // 0x00
 	UINT           language;           // 0x04, it also selects the row of the names
-	DWORD          flags;              // 0x08, bit 1: no text
+	DWORD          flags;              // 0x08, FLAG_
 	UINT           lineCounts[5];      // 0x0C
 	UINT *         lineCharacters[5];  // 0x20, the character of each line ([0] is used)
 	UINT *         lineStyles[5];      // 0x34, by line: index in g_talkWindows

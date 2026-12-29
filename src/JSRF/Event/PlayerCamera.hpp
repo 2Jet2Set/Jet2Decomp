@@ -11,6 +11,11 @@ PlayerCamera, the camera behind a player.
 // The camera behind a player. `pos` and `target` move to where the mode wants them; finalEye
 // and finalTarget are what the frame is drawn with.
 struct PlayerCamera : CDrawBase {
+	enum {
+		FP_MOVES_IN, // the eye goes into the head
+		FP_LOOKS
+	};
+
 	UINT      viewportIndex; // 0x98, PlayerSetup::screenIndex
 	CollisionQuery stageQuery; // 0x9C, the walls near the target
 	BOOL      eyePushedIn; // 0xE0, a wall stands before the eye
@@ -39,7 +44,7 @@ struct PlayerCamera : CDrawBase {
 	float     fpDistFrom; // 0x13C, of the eye from the head
 	float     fpDistTo; // 0x140
 	float     fpBlend; // 0x144, 0 to 1
-	int       fpPhase; // 0x148, 0 the eye moves into the head, 1 it looks around
+	int       fpPhase; // 0x148, FP_
 	float     fpPosDistance; // 0x14C, of pos from the head
 	int       fpPitchInput; // 0x150
 	int       fpYawInput; // 0x154

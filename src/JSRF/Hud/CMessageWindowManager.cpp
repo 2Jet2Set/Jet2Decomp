@@ -67,22 +67,22 @@ CMessageWindowManager::~CMessageWindowManager() {
 // none; a window with a row of lower priority is asked for the new one. notInStory picks the window with the
 // scrolling line, else it is the one with the text box.
 void CMessageWindowManager::ShowTransmission(int row, int character, UINT flagsLeft, BOOL notInStory) {
-	if (this->windows[6] == eACTID_NOTINDEXED) {
-		this->windows[6] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+	if (this->windows[eMESSAGEWINDOW_TRANSMISSION] == eACTID_NOTINDEXED) {
+		this->windows[eMESSAGEWINDOW_TRANSMISSION] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 		if (notInStory == 1) {
-			new CScrollingTransmission(this, this->windows[6], eACTFLAG_SORTED2, 6, row, character, flagsLeft);
+			new CScrollingTransmission(this, this->windows[eMESSAGEWINDOW_TRANSMISSION], eACTFLAG_SORTED2, eMESSAGEWINDOW_TRANSMISSION, row, character, flagsLeft);
 		} else {
-			new CTextBoxTransmission(this, this->windows[6], eACTFLAG_SORTED2, 6, row, character, flagsLeft);
+			new CTextBoxTransmission(this, this->windows[eMESSAGEWINDOW_TRANSMISSION], eACTFLAG_SORTED2, eMESSAGEWINDOW_TRANSMISSION, row, character, flagsLeft);
 		}
 	} else {
 		DJKTransmissionInfo * rows = g_djkTransmissionInfo[g_Language.Get()];
 		if (notInStory == 1) {
-			CScrollingTransmission * window = (CScrollingTransmission *)g_lpActMan->GetAction(this->windows[6]);
+			CScrollingTransmission * window = (CScrollingTransmission *)g_lpActMan->GetAction(this->windows[eMESSAGEWINDOW_TRANSMISSION]);
 			if (rows[row].priority > window->GetPriority()) {
 				window->RequestRow(row, character, flagsLeft);
 			}
 		} else {
-			CTextBoxTransmission * window = (CTextBoxTransmission *)g_lpActMan->GetAction(this->windows[6]);
+			CTextBoxTransmission * window = (CTextBoxTransmission *)g_lpActMan->GetAction(this->windows[eMESSAGEWINDOW_TRANSMISSION]);
 			if (rows[row].priority > window->GetPriority()) {
 				StopVoiceLine();
 				window->RequestRow(row, character, flagsLeft);
@@ -132,29 +132,29 @@ void CMessageWindowManager::DeleteWindows() {
 // Deletes the window of kind 0 if it shows iconCharacter. The entry that waits is dropped if it shows
 // iconCharacter, else its window is made now.
 void CMessageWindowManager::CloseSpeakerWindow(int iconCharacter) {
-	if (this->windows[0] != eACTID_NOTINDEXED) {
-		CMessageWindow * window = (CMessageWindow *)g_lpActMan->GetAction(this->windows[0]);
+	if (this->windows[eMESSAGEWINDOW_BALLOON] != eACTID_NOTINDEXED) {
+		CMessageWindow * window = (CMessageWindow *)g_lpActMan->GetAction(this->windows[eMESSAGEWINDOW_BALLOON]);
 		if (window != NULL && window->iconCharacter == iconCharacter) {
 			window->SetDelete(window);
 			window->SetDeleteChild(window->m_lpChild);
-			this->windows[0] = eACTID_NOTINDEXED;
+			this->windows[eMESSAGEWINDOW_BALLOON] = eACTID_NOTINDEXED;
 		}
 	}
-	if (this->pending[0] != -1) {
-		if (this->entries[0].iconCharacter == iconCharacter) {
-			if (this->entries[0].text != NULL) {
-				delete[] this->entries[0].text;
-				this->entries[0].text = NULL;
+	if (this->pending[eMESSAGEWINDOW_BALLOON] != -1) {
+		if (this->entries[eMESSAGEWINDOW_BALLOON].iconCharacter == iconCharacter) {
+			if (this->entries[eMESSAGEWINDOW_BALLOON].text != NULL) {
+				delete[] this->entries[eMESSAGEWINDOW_BALLOON].text;
+				this->entries[eMESSAGEWINDOW_BALLOON].text = NULL;
 			}
-			this->pending[0] = -1;
+			this->pending[eMESSAGEWINDOW_BALLOON] = -1;
 			return;
 		}
-		this->windows[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-		new CMessageWindow(this, this->windows[0], eACTFLAG_SORTED2, 0, this->entries[0].iconCharacter, this->entries[0].charDelay, this->entries[0].text, this->entries[0].canSkip, this->entries[0].choices);
-		this->pending[0] = -1;
-		if (this->entries[0].text != NULL) {
-			delete[] this->entries[0].text;
-			this->entries[0].text = NULL;
+		this->windows[eMESSAGEWINDOW_BALLOON] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+		new CMessageWindow(this, this->windows[eMESSAGEWINDOW_BALLOON], eACTFLAG_SORTED2, eMESSAGEWINDOW_BALLOON, this->entries[eMESSAGEWINDOW_BALLOON].iconCharacter, this->entries[eMESSAGEWINDOW_BALLOON].charDelay, this->entries[eMESSAGEWINDOW_BALLOON].text, this->entries[eMESSAGEWINDOW_BALLOON].canSkip, this->entries[eMESSAGEWINDOW_BALLOON].choices);
+		this->pending[eMESSAGEWINDOW_BALLOON] = -1;
+		if (this->entries[eMESSAGEWINDOW_BALLOON].text != NULL) {
+			delete[] this->entries[eMESSAGEWINDOW_BALLOON].text;
+			this->entries[eMESSAGEWINDOW_BALLOON].text = NULL;
 		}
 	}
 }
@@ -288,22 +288,22 @@ int GetTextNumber(int row, int index) {
 // Shows a message as the kind kind: makes the window, or has the message wait and asks the window of that
 // kind to end. Any other kind than 6 also takes away the transmission window.
 void CMessageWindowManager::ShowKindMessage(int kind, int iconCharacter, UINT charDelay, char * str, BOOL canSkip, int * choices) {
-	if (kind != 6) {
-		if (this->windows[6] != eACTID_NOTINDEXED) {
-			CActBase * window = g_lpActMan->GetAction(this->windows[6]);
+	if (kind != eMESSAGEWINDOW_TRANSMISSION) {
+		if (this->windows[eMESSAGEWINDOW_TRANSMISSION] != eACTID_NOTINDEXED) {
+			CActBase * window = g_lpActMan->GetAction(this->windows[eMESSAGEWINDOW_TRANSMISSION]);
 			if (window != NULL) {
 				StopVoiceLine();
 				window->SetDelete(window);
 				window->SetDeleteChild(window->m_lpChild);
 			}
-			this->windows[6] = eACTID_NOTINDEXED;
+			this->windows[eMESSAGEWINDOW_TRANSMISSION] = eACTID_NOTINDEXED;
 		}
-		if (this->pending[6] != -1) {
-			if (this->entries[6].text != NULL) {
-				delete[] this->entries[6].text;
-				this->entries[6].text = NULL;
+		if (this->pending[eMESSAGEWINDOW_TRANSMISSION] != -1) {
+			if (this->entries[eMESSAGEWINDOW_TRANSMISSION].text != NULL) {
+				delete[] this->entries[eMESSAGEWINDOW_TRANSMISSION].text;
+				this->entries[eMESSAGEWINDOW_TRANSMISSION].text = NULL;
 			}
-			this->pending[6] = -1;
+			this->pending[eMESSAGEWINDOW_TRANSMISSION] = -1;
 		}
 	}
 	if (this->windows[kind] == eACTID_NOTINDEXED) {

@@ -122,7 +122,7 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 			desc->size = sizeof(SoundCreationEntry);
 			desc->flags = 0x18503;
 			SoundBankRecord * record = &wav->entries[j];
-			if ((record->flags & 0x10000) == 0 && players <= 1) {
+			if ((record->flags & SoundBankRecord::FLAG_NO_PLACE) == 0 && players <= 1) {
 				desc->bufferFlags = 0x40110;
 				streamed = TRUE;
 			} else {
@@ -143,7 +143,7 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 		}
 	}
 	if (!streamed) {
-		wav->flags |= 1;
+		wav->flags |= WavInfo::FLAG_NO_PLACES;
 	}
 	for (UINT copy = 1; copy < wav->copies; copy++) {
 		if (wav->count > 0) {
@@ -152,7 +152,7 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 				desc->size = sizeof(SoundCreationEntry);
 				desc->flags = 0x18007;
 				SoundBankRecord * record = &wav->entries[j];
-				if ((record->flags & 0x10000) == 0 && players <= 1) {
+				if ((record->flags & SoundBankRecord::FLAG_NO_PLACE) == 0 && players <= 1) {
 					desc->bufferFlags = 0x40110;
 				} else {
 					desc->bufferFlags = 0x40000;
@@ -196,10 +196,10 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 		settings.block3D = &listener;
 		g_soundSystem->ApplySoundParams(wav->id, 0, &settings);
 	}
-	if ((wav->flags & 1) == 0) {
+	if ((wav->flags & WavInfo::FLAG_NO_PLACES) == 0) {
 		for (copy = 0; copy < wav->copies; copy++) {
 			for (UINT j = 0; j < wav->count; j++) {
-				if ((wav->entries[j].flags & 0x10000) == 0) {
+				if ((wav->entries[j].flags & SoundBankRecord::FLAG_NO_PLACE) == 0) {
 					Buffer3DBlock buffer;
 					memset(&buffer, 0, sizeof(buffer));
 					buffer.size = sizeof(buffer);
@@ -230,7 +230,7 @@ UINT CTrtSoundXbox::StartSoundCopy(UINT id, UINT index, int copy, D3DVECTOR * po
 	}
 	g_soundSystem->SetSoundVolumeRange(id, sound, -10000, volume);
 	if (id < 100) {
-		if ((g_bankRecordTables[id][index].flags & 0x10000) == 0) {
+		if ((g_bankRecordTables[id][index].flags & SoundBankRecord::FLAG_NO_PLACE) == 0) {
 			this->PlaceSound(id << 16 | index, position);
 		}
 	} else {
@@ -264,13 +264,13 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID, D3DVECTOR * position) {
 	if (wav->copies * wav->count <= soundID) {
 		return 0;
 	}
-	if ((playDemo != NULL || this->menuOpen != 0) && (wav->entries[soundID].flags & 1) != 0) {
+	if ((playDemo != NULL || this->menuOpen != 0) && (wav->entries[soundID].flags & SoundBankRecord::FLAG_NOT_IN_MENUS) != 0) {
 		return -1;
 	}
-	if (charSelect != NULL && (wav->entries[soundID].flags & 2) != 0) {
+	if (charSelect != NULL && (wav->entries[soundID].flags & SoundBankRecord::FLAG_NOT_IN_CHARACTER_SELECT) != 0) {
 		return -1;
 	}
-	if (position != NULL && (wav->flags & 1) == 0) {
+	if (position != NULL && (wav->flags & WavInfo::FLAG_NO_PLACES) == 0) {
 		float range = wav->entries[soundID].range * 10.0f;
 		if (range * range < vDistSquared(&this->listener, position)) {
 			return -1;

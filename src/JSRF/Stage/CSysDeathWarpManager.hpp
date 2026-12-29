@@ -12,6 +12,13 @@ members, one per CPlayer, that are tested against them.
 
 
 // A region of the mission file: four points per section, and what a member that enters it gets
+// What a death warp does to the player who crosses it (its id)
+enum eDEATHWARP {
+	eDEATHWARP_WATER,      // the player drowns
+	eDEATHWARP_PITTOSTART, // a fall, and back to the start
+	eDEATHWARP_PIT         // a fall, and back to the warp's place
+};
+
 struct DeathWarpSection {
 	D3DVECTOR p0;        // 0x00
 	D3DVECTOR p1;        // 0x0C
@@ -51,7 +58,7 @@ struct DeathWarpMember {
 	DeathWarpMember * *     prevNext;     // 0x30
 	DeathWarpMember *       next;         // 0x34
 	BOOL                        crossed;      // 0x38
-	DWORD                       id;           // 0x3C, of the region: 0 CPlayer::Drown, 1 PitFallToStart, 2 PitFall
+	DWORD                       id;           // 0x3C, of the region, eDEATHWARP
 	D3DVECTOR                   hit;          // 0x40, where the line crossed the plane
 	D3DVECTOR                   position;     // 0x4C, of the region
 	DWORD                       angles[3];    // 0x58, the player is put at

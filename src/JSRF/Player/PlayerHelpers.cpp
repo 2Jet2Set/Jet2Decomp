@@ -435,13 +435,13 @@ void CPlayer::Exec0Default() {
 		this->deathWarpAngles[2] = this->deathWarpMember->angles[2];
 		this->deathWarpSection = this->deathWarpMember->section;
 		switch (this->deathWarpId) {
-		case 0:
+		case eDEATHWARP_WATER:
 			this->Drown();
 			break;
-		case 1:
+		case eDEATHWARP_PITTOSTART:
 			this->PitFallToStart();
 			break;
-		case 2:
+		case eDEATHWARP_PIT:
 			this->PitFall();
 			break;
 		}
@@ -1863,7 +1863,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->slopeRatio = 0;
 	this->handplantHeld = 0;
 	this->leavingHandplant = 0;
-	this->handplantPhase = 0;
+	this->handplantPhase = HANDPLANT_STARTS;
 	this->handplantFrames = 0;
 	this->handplantAngleY = 0;
 	this->halfpipeSpeed = 0;
@@ -1891,7 +1891,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->throwCooldown = 0;
 	this->throwPending = 0;
 	this->projectileType = ePROJECTILE_MINE;
-	this->ballMode = 0;
+	this->ballMode = CCarriedBall::THROW_PASS;
 	this->projectileTarget = -1;
 	this->throwsBall = 0;
 	this->throwDirection.x = 0.0f;

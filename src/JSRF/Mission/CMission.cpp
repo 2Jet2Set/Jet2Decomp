@@ -27,6 +27,7 @@ The order of the definitions, and which helpers are inline, decide the order of 
 #include "CMissionOverlay.hpp"  // eOVERLAY
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Sound/CStageSoundQueue.hpp"
+#include "../Sound/CTrtADXStreamManagerXbox.hpp"
 #include "../Menu/CharacterGridMenu.hpp"  // MenuVertex
 #include "CGizaModel.hpp"
 #include "../Event/CFadeManager.hpp"
@@ -117,21 +118,21 @@ CMission::CMission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT cha
 	showText1PageFrames = 0;
 	showText1PageCountdown = 0;
 	currentShowText1 = NULL;
-	showText1Sequencing = 0;
+	showText1Sequencing = SEQUENCE_END;
 	showText1Delay = 0;
 	transmissionActive = 0;
 	transmissionEnded = 0;
 	transmissionPageFrames = 0;
 	transmissionPageCountdown = 0;
 	currentShowTransmission = NULL;
-	transmissionSequencing = 0;
+	transmissionSequencing = SEQUENCE_END;
 	transmissionDelay = 0;
 	showTextActive = 0;
 	showTextEnded = 0;
 	showTextPageFrames = 0;
 	showTextPageCountdown = 0;
 	currentShowText = NULL;
-	showTextSequencing = 0;
+	showTextSequencing = SEQUENCE_END;
 	showTextDelay = 0;
 	nextImmediateCmdIndex = 0;
 	pendingWaitFrames = 0;
@@ -271,7 +272,7 @@ void CMission::StartGameOverMusic() {
 // Address: 0x0004AE70
 // Status: matching
 void CMission::WaitGameOverMusic() {
-	if (GetMusicState() == 2) {
+	if (GetMusicState() == eSTREAMSTATE_PLAYS) {
 		nextState = STATE_SHOW_GAME_OVER_MENU;
 	}
 }
@@ -361,7 +362,7 @@ void CMission::WaitVictoryMusic() {
 	} else {
 		playing = GetMusicState();
 	}
-	if (playing == 2) {
+	if (playing == eSTREAMSTATE_PLAYS) {
 		nextState = STATE_START_VICTORY_DANCE;
 	}
 }
@@ -388,7 +389,7 @@ void CMission::EndReconnectPause() {
 // Shows the command's text in the current language in window 1.
 void CMission::ShowTextWindow1() {
 	Cmd * cmd = currentBlockingCmd;
-	ShowTextMessage(1, cmd->args[7].i, cmd->args[8].i, cmd->args[g_Language.Get()].s, 0);
+	ShowTextMessage(eMESSAGEWINDOW_BOARD, cmd->args[7].i, cmd->args[8].i, cmd->args[g_Language.Get()].s, 0);
 	showText1PageCountdown = showText1PageFrames = 60;
 	g_lpActMan->setUncoveredPauseNextFrame(TRUE);
 	nextState = STATE_WAIT_TEXT_WINDOW1;
@@ -397,7 +398,7 @@ void CMission::ShowTextWindow1() {
 // Address: 0x0004B140
 // Status: matching
 void CMission::WaitTextWindow1() {
-	switch (GetWindowState(1)) {
+	switch (GetWindowState(eMESSAGEWINDOW_BOARD)) {
 	case eWINDOWSTATE_WAITSLAST:
 		if (showText1PageFrames > 0) {
 			showText1PageFrames--;
@@ -411,7 +412,7 @@ void CMission::WaitTextWindow1() {
 			showText1PageCountdown--;
 			return;
 		}
-		TurnPage(1);
+		TurnPage(eMESSAGEWINDOW_BOARD);
 		showText1PageCountdown = showText1PageFrames;
 		break;
 	}
@@ -430,7 +431,7 @@ void CMission::StartYesNoChoice1() {
 // Status: matching
 void CMission::FinishYesNoChoice1() {
 	if (choiceMade != 0) {
-		TurnPage(1);
+		TurnPage(eMESSAGEWINDOW_BOARD);
 		g_lpActMan->setUncoveredPauseNextFrame(FALSE);
 		nextState = returnState;
 		Cmd * cmd = currentBlockingCmd;
@@ -443,7 +444,7 @@ void CMission::FinishYesNoChoice1() {
 void CMission::ShowTextWindow0() {
 	Cmd * cmd = currentBlockingCmd;
 	yesNoResponses[0] = -1;
-	ShowTextMessage(0, cmd->args[7].i, cmd->args[8].i, cmd->args[g_Language.Get()].s, 0);
+	ShowTextMessage(eMESSAGEWINDOW_BALLOON, cmd->args[7].i, cmd->args[8].i, cmd->args[g_Language.Get()].s, 0);
 	transmissionPageCountdown = transmissionPageFrames = 60;
 	g_lpActMan->setUncoveredPauseNextFrame(TRUE);
 	nextState = STATE_WAIT_TEXT_WINDOW0;
@@ -452,7 +453,7 @@ void CMission::ShowTextWindow0() {
 // Address: 0x0004B290
 // Status: matching
 void CMission::WaitTextWindow0() {
-	switch (GetWindowState(0)) {
+	switch (GetWindowState(eMESSAGEWINDOW_BALLOON)) {
 	case eWINDOWSTATE_WAITSLAST:
 		if (transmissionPageFrames > 0) {
 			transmissionPageFrames--;
@@ -466,7 +467,7 @@ void CMission::WaitTextWindow0() {
 			transmissionPageCountdown--;
 			return;
 		}
-		TurnPage(0);
+		TurnPage(eMESSAGEWINDOW_BALLOON);
 		transmissionPageCountdown = transmissionPageFrames;
 		break;
 	}
@@ -485,7 +486,7 @@ void CMission::StartYesNoChoice0() {
 // Status: matching
 void CMission::FinishYesNoChoice0() {
 	if (choiceMade != 0) {
-		TurnPage(0);
+		TurnPage(eMESSAGEWINDOW_BALLOON);
 		g_lpActMan->setUncoveredPauseNextFrame(FALSE);
 		nextState = returnState;
 		Cmd * cmd = currentBlockingCmd;
@@ -498,7 +499,7 @@ void CMission::FinishYesNoChoice0() {
 void CMission::ShowTextWindow2() {
 	Cmd * cmd = currentBlockingCmd;
 	yesNoResponses[0] = -1;
-	ShowTextMessage(2, 0, cmd->args[7].i, cmd->args[g_Language.Get()].s, 0);
+	ShowTextMessage(eMESSAGEWINDOW_CENTRE, 0, cmd->args[7].i, cmd->args[g_Language.Get()].s, 0);
 	showTextPageCountdown = showTextPageFrames = 60;
 	g_lpActMan->setUncoveredPauseNextFrame(TRUE);
 	nextState = STATE_WAIT_TEXT_WINDOW2;
@@ -507,7 +508,7 @@ void CMission::ShowTextWindow2() {
 // Address: 0x0004B3E0
 // Status: matching
 void CMission::WaitTextWindow2() {
-	switch (GetWindowState(2)) {
+	switch (GetWindowState(eMESSAGEWINDOW_CENTRE)) {
 	case eWINDOWSTATE_WAITSLAST:
 		if (showTextPageFrames > 0) {
 			showTextPageFrames--;
@@ -521,7 +522,7 @@ void CMission::WaitTextWindow2() {
 			showTextPageCountdown--;
 			return;
 		}
-		TurnPage(2);
+		TurnPage(eMESSAGEWINDOW_CENTRE);
 		showTextPageCountdown = showTextPageFrames;
 		break;
 	}
@@ -540,7 +541,7 @@ void CMission::StartYesNoChoice2() {
 // Status: matching
 void CMission::FinishYesNoChoice2() {
 	if (choiceMade != 0) {
-		TurnPage(2);
+		TurnPage(eMESSAGEWINDOW_CENTRE);
 		g_lpActMan->setUncoveredPauseNextFrame(FALSE);
 		nextState = returnState;
 		Cmd * cmd = currentBlockingCmd;
@@ -600,7 +601,7 @@ void CMission::WaitRaceResultsMusic() {
 	} else {
 		playing = GetMusicState();
 	}
-	if (playing == 2) {
+	if (playing == eSTREAMSTATE_PLAYS) {
 		nextState = STATE_SHOW_RACE_RESULTS;
 	}
 }
@@ -789,7 +790,7 @@ void CMission::WaitFlagResultsMusic() {
 	} else {
 		playing = GetMusicState();
 	}
-	if (playing == 2) {
+	if (playing == eSTREAMSTATE_PLAYS) {
 		nextState = STATE_SHOW_FLAG_RESULTS;
 	}
 }
@@ -820,7 +821,7 @@ void CMission::WaitBallResultsMusic() {
 	} else {
 		playing = GetMusicState();
 	}
-	if (playing == 2) {
+	if (playing == eSTREAMSTATE_PLAYS) {
 		nextState = STATE_SHOW_BALL_RESULTS;
 	}
 }
@@ -843,7 +844,7 @@ void CMission::WaitBackTagResultsMusic() {
 	} else {
 		playing = GetMusicState();
 	}
-	if (playing == 2) {
+	if (playing == eSTREAMSTATE_PLAYS) {
 		nextState = STATE_SHOW_BACK_TAG_RESULTS;
 	}
 }
@@ -994,7 +995,7 @@ void CMission::WaitTagResultsMusic() {
 	} else {
 		playing = GetMusicState();
 	}
-	if (playing == 2) {
+	if (playing == eSTREAMSTATE_PLAYS) {
 		nextState = STATE_SHOW_TAG_RESULTS;
 	}
 }
@@ -1017,7 +1018,7 @@ void CMission::WaitTestRunMusic() {
 	} else {
 		playing = GetMusicState();
 	}
-	if (playing == 2) {
+	if (playing == eSTREAMSTATE_PLAYS) {
 		nextState = STATE_SHOW_TEST_RUN_CLEAR;
 	}
 }
@@ -1666,26 +1667,26 @@ void CMission::WaitCopSpawnView() {
 
 // Address: 0x00052CA0
 // Status: matching
-// Opens the mission start window; for the kind 1 it asks "Are you ready?".
+// Opens the mission start window; for a street challenge it asks "Are you ready?".
 void CMission::OpenMissionStartWindow() {
 	switch (currentBlockingCmd->args[8].i) {
-	case 0:
-	case 2:
-	case 3:
-	case 4:
-	case 5:
-	case 6:
-	case 7:
-	case 8:
-	case 9:
-	case 10:
-	case 11:
-	case 12:
+	case eMISSIONTYPE_STREETTAG:
+	case eMISSIONTYPE_SHOWDOWN:
+	case eMISSIONTYPE_CITYRUSH:
+	case eMISSIONTYPE_FLAG:
+	case eMISSIONTYPE_GRAFFITIWARS:
+	case eMISSIONTYPE_TAGGERSTAG:
+	case eMISSIONTYPE_BALLHOG:
+	case eMISSIONTYPE_URBANBATTLE:
+	case eMISSIONTYPE_JETGRAFFITI:
+	case eMISSIONTYPE_JETTECH:
+	case eMISSIONTYPE_JETDASH:
+	case eMISSIONTYPE_JETFLAG:
 		MakeMissionStartWindow(0);
 		g_lpActMan->setUncoveredPauseNextFrame(1);
 		nextState = STATE_WAIT_MISSION_START_WINDOW;
 		break;
-	case 1:
+	case eMISSIONTYPE_STREETCHALLENGE:
 		MakeMissionStartWindow(0x80000000);
 		g_lpActMan->setUncoveredPauseNextFrame(1);
 		nextState = STATE_WAIT_MISSION_START_WINDOW;
@@ -3626,16 +3627,16 @@ void CMission::UpdateProfKCommentary() {
 		lastFlagsLeft = flagsLeft;
 		if (previousFlagsLeft != -1) {
 			UINT clipPlayer = FlagTaker(FlagsTaken() - 1);
-			if ((transmissionActive == 0 && (profKModeSettings[0] & 1)) || (transmissionActive == 0 && (profKModeSettings[3] & 1))) {
+			if ((transmissionActive == 0 && (profKModeSettings[0] & ePROFKFIRST_FLAGTAKEN)) || (transmissionActive == 0 && (profKModeSettings[3] & ePROFKANYONE_FLAGTAKEN))) {
 				switch (flagsLeft) {
 				case 1:
-					playProfKClipForPlayer(0xA6, clipPlayer, 1);
+					playProfKClipForPlayer(ePROFKCLIP_GOTFLAG, clipPlayer, 1);
 					break;
 				case 2:
-					playProfKClipForPlayer(0xA6, clipPlayer, 2);
+					playProfKClipForPlayer(ePROFKCLIP_GOTFLAG, clipPlayer, 2);
 					break;
 				default:
-					playProfKClipForPlayer(0xA6, clipPlayer, flagsLeft);
+					playProfKClipForPlayer(ePROFKCLIP_GOTFLAG, clipPlayer, flagsLeft);
 				}
 			}
 		}
@@ -3649,15 +3650,15 @@ void CMission::UpdateProfKCommentary() {
 		if (lastBallTeam != newTeam) {
 			if (newTeam == -1) {
 				if (g_CarriedBall.GetState() == CCarriedBall::STATE_FREE
-					&& (IsProfKSettingOn(0, 4) || IsProfKSettingOn(3, 4))) {
-					playProfKClipForPlayer(0xAC, 0, 0);
+					&& (IsProfKSettingOn(0, ePROFKFIRST_BALLONGROUND) || IsProfKSettingOn(3, ePROFKANYONE_BALLONGROUND))) {
+					playProfKClipForPlayer(ePROFKCLIP_BALLHITSGROUND, 0, 0);
 				}
 			} else {
-				if (transmissionActive == 0 && (profKModeSettings[0] & 2) && ballTeam == 0) {
-					playProfKClipForPlayer(4, ballPlayer, 0);
+				if (transmissionActive == 0 && (profKModeSettings[0] & ePROFKFIRST_BALLTAKEN) && ballTeam == 0) {
+					playProfKClipForPlayer(ePROFKCLIP_TEAMGOTBALL, ballPlayer, 0);
 				}
-				if (transmissionActive == 0 && (profKModeSettings[3] & 2)) {
-					playProfKClipForPlayer(0xA7, ballPlayer, 0);
+				if (transmissionActive == 0 && (profKModeSettings[3] & ePROFKANYONE_BALLTAKEN)) {
+					playProfKClipForPlayer(ePROFKCLIP_GOTBALL, ballPlayer, 0);
 				}
 			}
 		}
@@ -3692,35 +3693,35 @@ void CMission::UpdateProfKCommentary() {
 	if (deadCount != dead) {
 		if (i1 > 2) {
 			if (transmissionActive == 0) {
-				if ((profKModeSettings[0] & 8) && deadPlayers[deadCount] > 0) {
-					playProfKClipForPlayer(0xD, deadPlayers[deadCount], 0);
+				if ((profKModeSettings[0] & ePROFKFIRST_PLAYEROUT) && deadPlayers[deadCount] > 0) {
+					playProfKClipForPlayer(ePROFKCLIP_OUTOFRACE, deadPlayers[deadCount], 0);
 				}
-				if (transmissionActive == 0 && (profKModeSettings[3] & 8) && deadPlayers[deadCount] != -1) {
+				if (transmissionActive == 0 && (profKModeSettings[3] & ePROFKANYONE_PLAYEROUT) && deadPlayers[deadCount] != -1) {
 					CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(deadPlayers[deadCount] + eACTID_PLAYERINPUT_MIN));
 					if (state != NULL) {
 						CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 						if (player != NULL) {
-							playProfKClip(0xD, player->charID, 0);
+							playProfKClip(ePROFKCLIP_OUTOFRACE, player->charID, 0);
 						}
 					}
 				}
 			}
 		} else if (i1 == 2) {
-			if (transmissionActive == 0 && (profKModeSettings[0] & 0x10)) {
+			if (transmissionActive == 0 && (profKModeSettings[0] & ePROFKFIRST_TWOLEFT)) {
 				CPlayer * player = SlotPlayer(0);
 				if (player != NULL) {
-					playProfKClip(0x18, player->charID, 0);
+					playProfKClip(ePROFKCLIP_ONEONONE, player->charID, 0);
 				}
-			} else if (transmissionActive == 0 && (profKModeSettings[0] & 8) && deadPlayers[deadCount] > 0) {
-				playProfKClipForPlayer(0xD, deadPlayers[deadCount], 0);
+			} else if (transmissionActive == 0 && (profKModeSettings[0] & ePROFKFIRST_PLAYEROUT) && deadPlayers[deadCount] > 0) {
+				playProfKClipForPlayer(ePROFKCLIP_OUTOFRACE, deadPlayers[deadCount], 0);
 			}
-			if (transmissionActive == 0 && (profKModeSettings[3] & 0x10)) {
+			if (transmissionActive == 0 && (profKModeSettings[3] & ePROFKANYONE_TWOLEFT)) {
 				CPlayer * player = SlotPlayer(0);
 				if (player != NULL) {
-					playProfKClip(0x18, player->charID, 0);
+					playProfKClip(ePROFKCLIP_ONEONONE, player->charID, 0);
 				}
-			} else if (transmissionActive == 0 && (profKModeSettings[3] & 8)) {
-				playProfKClipForPlayer(0xD, deadPlayers[deadCount], 0);
+			} else if (transmissionActive == 0 && (profKModeSettings[3] & ePROFKANYONE_PLAYEROUT)) {
+				playProfKClipForPlayer(ePROFKCLIP_OUTOFRACE, deadPlayers[deadCount], 0);
 			}
 		}
 		deadCount = dead;
@@ -3728,7 +3729,7 @@ void CMission::UpdateProfKCommentary() {
 
 	// How the first player's side stands, by flags and in the race
 	if (transmissionActive == 0) {
-		if ((profKModeSettings[0] & 0x20) && !(profKClipsPlayed[0] & 0x20)) {
+		if ((profKModeSettings[0] & ePROFKFIRST_FLAGSTRAIL) && !(profKClipsPlayed[0] & ePROFKFIRST_FLAGSTRAIL)) {
 			UINT first = TeamFlagCount(0);
 			UINT best = 0;
 			for (UINT i = 1; i < 4; i++) {
@@ -3740,14 +3741,14 @@ void CMission::UpdateProfKCommentary() {
 			if (best >= first + 2) {
 				CPlayer * player = SlotPlayer(0);
 				if (player != NULL) {
-					playProfKClip(0x10, player->charID, 0);
+					playProfKClip(ePROFKCLIP_TRAILS, player->charID, 0);
 				}
-				profKClipsPlayed[0] |= 0xA0;
+				profKClipsPlayed[0] |= ePROFKFIRST_FLAGSLEAD | ePROFKFIRST_FLAGSTRAIL;
 			}
 		}
 		if (transmissionActive == 0) {
-			BOOL enabled = profKModeSettings[0] & 0x80;
-			if (enabled && !(profKClipsPlayed[0] & 0x80)) {
+			BOOL enabled = profKModeSettings[0] & ePROFKFIRST_FLAGSLEAD;
+			if (enabled && !(profKClipsPlayed[0] & ePROFKFIRST_FLAGSLEAD)) {
 				UINT first = TeamFlagCount(0);
 				UINT best = 5;
 				for (UINT i = 1; i < 4; i++) {
@@ -3759,12 +3760,12 @@ void CMission::UpdateProfKCommentary() {
 				if (first >= best + 2) {
 					CPlayer * player = SlotPlayer(0);
 					if (player != NULL) {
-						playProfKClip(0xF, player->charID, 0);
+						playProfKClip(ePROFKCLIP_LEADS, player->charID, 0);
 					}
-					profKClipsPlayed[0] |= 0xA0;
+					profKClipsPlayed[0] |= ePROFKFIRST_FLAGSLEAD | ePROFKFIRST_FLAGSTRAIL;
 				}
 			}
-			if (transmissionActive == 0 && (profKModeSettings[0] & 0x40) && !(profKClipsPlayed[0] & 0x40)) {
+			if (transmissionActive == 0 && (profKModeSettings[0] & ePROFKFIRST_RACETRAIL) && !(profKClipsPlayed[0] & ePROFKFIRST_RACETRAIL)) {
 				int first = -10000;
 				CPlayer * player = SlotPlayer(0);
 				if (player != NULL) {
@@ -3785,14 +3786,14 @@ void CMission::UpdateProfKCommentary() {
 				if (best >= first + 20) {
 					player = SlotPlayer(0);
 					if (player != NULL) {
-						playProfKClip(0x10, player->charID, 0);
+						playProfKClip(ePROFKCLIP_TRAILS, player->charID, 0);
 					}
-					profKClipsPlayed[0] |= 0x140;
+					profKClipsPlayed[0] |= ePROFKFIRST_RACELEAD | ePROFKFIRST_RACETRAIL;
 				}
 			}
 		}
 	}
-	if (transmissionActive == 0 && (profKModeSettings[0] & 0x100) && !(profKClipsPlayed[0] & 0x100)) {
+	if (transmissionActive == 0 && (profKModeSettings[0] & ePROFKFIRST_RACELEAD) && !(profKClipsPlayed[0] & ePROFKFIRST_RACELEAD)) {
 		int first = 10000;
 		CPlayer * player = SlotPlayer(0);
 		if (player != NULL) {
@@ -3813,15 +3814,15 @@ void CMission::UpdateProfKCommentary() {
 		if (first >= best + 20) {
 			player = SlotPlayer(0);
 			if (player != NULL) {
-				playProfKClip(0xF, player->charID, 0);
+				playProfKClip(ePROFKCLIP_LEADS, player->charID, 0);
 			}
-			profKClipsPlayed[0] |= 0x140;
+			profKClipsPlayed[0] |= ePROFKFIRST_RACELEAD | ePROFKFIRST_RACETRAIL;
 		}
 	}
 
 	// Who leads and who trails, by tags, by flags and in the race
 	if (transmissionActive == 0) {
-		if ((profKModeSettings[3] & 0x40) && !(profKClipsPlayed[3] & 0x40)) {
+		if ((profKModeSettings[3] & ePROFKANYONE_TAGSLEAD) && !(profKClipsPlayed[3] & ePROFKANYONE_TAGSLEAD)) {
 			UINT best = 0;
 			int bestPlayer = -1;
 			for (UINT i = 0; i < 4; i++) {
@@ -3839,12 +3840,12 @@ void CMission::UpdateProfKCommentary() {
 				}
 			}
 			if (best >= second + 10) {
-				playProfKClipForTeam(0xF, bestPlayer, 0);
-				profKClipsPlayed[3] |= 0x240;
+				playProfKClipForTeam(ePROFKCLIP_LEADS, bestPlayer, 0);
+				profKClipsPlayed[3] |= ePROFKANYONE_TAGSTRAIL | ePROFKANYONE_TAGSLEAD;
 			}
 		}
 		if (transmissionActive == 0) {
-			if ((profKModeSettings[3] & 0x200) && !(profKClipsPlayed[3] & 0x200)) {
+			if ((profKModeSettings[3] & ePROFKANYONE_TAGSTRAIL) && !(profKClipsPlayed[3] & ePROFKANYONE_TAGSTRAIL)) {
 				UINT lowest = 1000;
 				int lowestPlayer = -1;
 				for (UINT i = 0; i < 4; i++) {
@@ -3862,13 +3863,13 @@ void CMission::UpdateProfKCommentary() {
 					}
 				}
 				if (second >= lowest + 5) {
-					playProfKClipForTeam(0x10, lowestPlayer, 0);
-					profKClipsPlayed[3] |= 0x240;
+					playProfKClipForTeam(ePROFKCLIP_TRAILS, lowestPlayer, 0);
+					profKClipsPlayed[3] |= ePROFKANYONE_TAGSTRAIL | ePROFKANYONE_TAGSLEAD;
 				}
 			}
 			if (transmissionActive == 0) {
-				BOOL enabled = profKModeSettings[3] & 0x80;
-				if (enabled && !(profKClipsPlayed[3] & 0x80)) {
+				BOOL enabled = profKModeSettings[3] & ePROFKANYONE_FLAGSLEAD;
+				if (enabled && !(profKClipsPlayed[3] & ePROFKANYONE_FLAGSLEAD)) {
 					UINT best = 0;
 					int bestPlayer = -1;
 					for (UINT i = 0; i < 4; i++) {
@@ -3886,14 +3887,14 @@ void CMission::UpdateProfKCommentary() {
 						}
 					}
 					if (best >= second + 2) {
-						playProfKClipForTeam(0xF, bestPlayer, 0);
-						profKClipsPlayed[3] |= 0x480;
+						playProfKClipForTeam(ePROFKCLIP_LEADS, bestPlayer, 0);
+						profKClipsPlayed[3] |= ePROFKANYONE_FLAGSTRAIL | ePROFKANYONE_FLAGSLEAD;
 					}
 				}
 			}
 		}
 	}
-	if (transmissionActive == 0 && (profKModeSettings[3] & 0x400) && !(profKClipsPlayed[3] & 0x400)) {
+	if (transmissionActive == 0 && (profKModeSettings[3] & ePROFKANYONE_FLAGSTRAIL) && !(profKClipsPlayed[3] & ePROFKANYONE_FLAGSTRAIL)) {
 		int lowestPlayer = -1;
 		UINT lowest = 5;
 		for (UINT i = 0; i < 4; i++) {
@@ -3911,11 +3912,11 @@ void CMission::UpdateProfKCommentary() {
 			}
 		}
 		if (second >= lowest + 2) {
-			playProfKClipForTeam(0x10, lowestPlayer, 0);
-			profKClipsPlayed[3] |= 0x480;
+			playProfKClipForTeam(ePROFKCLIP_TRAILS, lowestPlayer, 0);
+			profKClipsPlayed[3] |= ePROFKANYONE_FLAGSTRAIL | ePROFKANYONE_FLAGSLEAD;
 		}
 	}
-	if (transmissionActive == 0 && (profKModeSettings[3] & 0x100) && !(profKClipsPlayed[3] & 0x100)) {
+	if (transmissionActive == 0 && (profKModeSettings[3] & ePROFKANYONE_RACELEAD) && !(profKClipsPlayed[3] & ePROFKANYONE_RACELEAD)) {
 		int best = -10000;
 		int bestPlayer = -1;
 		for (UINT i = 0; i < 4; i++) {
@@ -3942,13 +3943,13 @@ void CMission::UpdateProfKCommentary() {
 			if (bestPlayer != -1) {
 				CPlayer * player = SlotPlayer(bestPlayer);
 				if (player != NULL) {
-					playProfKClip(0xF, player->charID, 0);
+					playProfKClip(ePROFKCLIP_LEADS, player->charID, 0);
 				}
 			}
-			profKClipsPlayed[3] |= 0x900;
+			profKClipsPlayed[3] |= ePROFKANYONE_RACETRAIL | ePROFKANYONE_RACELEAD;
 		}
 	}
-	if (transmissionActive == 0 && (profKModeSettings[3] & 0x800) && !(profKClipsPlayed[3] & 0x800)) {
+	if (transmissionActive == 0 && (profKModeSettings[3] & ePROFKANYONE_RACETRAIL) && !(profKClipsPlayed[3] & ePROFKANYONE_RACETRAIL)) {
 		int lowest = 10000;
 		int lowestPlayer = -1;
 		for (UINT i = 0; i < 4; i++) {
@@ -3975,14 +3976,14 @@ void CMission::UpdateProfKCommentary() {
 			if (lowestPlayer != -1) {
 				CPlayer * player = SlotPlayer(lowestPlayer);
 				if (player != NULL) {
-					playProfKClip(0x10, player->charID, 0);
+					playProfKClip(ePROFKCLIP_TRAILS, player->charID, 0);
 				}
 			}
-			profKClipsPlayed[3] |= 0x900;
+			profKClipsPlayed[3] |= ePROFKANYONE_RACETRAIL | ePROFKANYONE_RACELEAD;
 		}
 	}
 	if (transmissionActive == 0) {
-		if ((profKModeSettings[3] & 0x20) && !(profKClipsPlayed[3] & 0x20) && m_dwOnscreenTimerFrames < 0xE10) {
+		if ((profKModeSettings[3] & ePROFKANYONE_LASTMINUTE) && !(profKClipsPlayed[3] & ePROFKANYONE_LASTMINUTE) && m_dwOnscreenTimerFrames < 0xE10) {
 			UINT best = 0;
 			int bestPlayer = -1;
 			for (UINT i = 0; i < 4; i++) {
@@ -3993,12 +3994,12 @@ void CMission::UpdateProfKCommentary() {
 				}
 			}
 			if (bestPlayer != -1) {
-				playProfKClipForTeam(0xE, bestPlayer, 0);
+				playProfKClipForTeam(ePROFKCLIP_HANGON, bestPlayer, 0);
 			}
-			profKClipsPlayed[3] |= 0x20;
+			profKClipsPlayed[3] |= ePROFKANYONE_LASTMINUTE;
 		}
 		if (transmissionActive == 0) {
-			if ((profKModeSettings[3] & 0x1000) && !(profKClipsPlayed[3] & 0x1000)) {
+			if ((profKModeSettings[3] & ePROFKANYONE_FIRSTLAPOVER) && !(profKClipsPlayed[3] & ePROFKANYONE_FIRSTLAPOVER)) {
 				int lapper = -1;
 				for (UINT i = 0; i < 4; i++) {
 					CPlayer * player = SlotPlayer(i);
@@ -4009,12 +4010,12 @@ void CMission::UpdateProfKCommentary() {
 				if (lapper != -1) {
 					CPlayer * player = SlotPlayer(lapper);
 					if (player != NULL) {
-						playProfKClip(0x12, player->charID, 0);
+						playProfKClip(ePROFKCLIP_FIRSTLAPOVER, player->charID, 0);
 					}
-					profKClipsPlayed[3] |= 0x1000;
+					profKClipsPlayed[3] |= ePROFKANYONE_FIRSTLAPOVER;
 				}
 			}
-			if (transmissionActive == 0 && (profKModeSettings[3] & 0x2000) && !(profKClipsPlayed[3] & 0x2000)) {
+			if (transmissionActive == 0 && (profKModeSettings[3] & ePROFKANYONE_LASTLAP) && !(profKClipsPlayed[3] & ePROFKANYONE_LASTLAP)) {
 				int lapper = -1;
 				for (UINT i = 0; i < 4; i++) {
 					CPlayer * player = SlotPlayer(i);
@@ -4025,9 +4026,9 @@ void CMission::UpdateProfKCommentary() {
 				if (lapper != -1) {
 					CPlayer * player = SlotPlayer(lapper);
 					if (player != NULL) {
-						playProfKClip(0x14, player->charID, 0);
+						playProfKClip(ePROFKCLIP_LASTLAP, player->charID, 0);
 					}
-					profKClipsPlayed[3] |= 0x2000;
+					profKClipsPlayed[3] |= ePROFKANYONE_LASTLAP;
 				}
 			}
 		}
@@ -4175,16 +4176,16 @@ void CMission::UpdateScriptTexts() {
 			showText1Delay--;
 		} else {
 			switch (showText1Sequencing) {
-			case 2:
+			case SEQUENCE_WRITE_NEXT:
 				g_SaveData.WriteStateFlags(currentShowText1->header.writes.flags,
 				                           currentShowText1->header.writes.count);
-			case 1:
+			case SEQUENCE_NEXT:
 				currentShowText1 = currentShowText1 + 1;
-				if (currentShowText1->args[11].i != 4) {
+				if (currentShowText1->args[11].i != SEQUENCE_STOP) {
 					if (g_Language.Get() == eLANGUAGE_JA) {
-						ShowTextMessage(1, currentShowText1->args[7].i, currentShowText1->args[8].i, currentShowText1->args[g_Language.Get()].s, 0);
+						ShowTextMessage(eMESSAGEWINDOW_BOARD, currentShowText1->args[7].i, currentShowText1->args[8].i, currentShowText1->args[g_Language.Get()].s, 0);
 					} else {
-						ShowTextMessage(1, currentShowText1->args[7].i, currentShowText1->args[10].i, currentShowText1->args[g_Language.Get()].s, 0);
+						ShowTextMessage(eMESSAGEWINDOW_BOARD, currentShowText1->args[7].i, currentShowText1->args[10].i, currentShowText1->args[g_Language.Get()].s, 0);
 					}
 					Cmd * cmd = currentShowText1;
 					showText1Active = 1;
@@ -4196,9 +4197,9 @@ void CMission::UpdateScriptTexts() {
 				}
 				g_SaveData.WriteStateFlags(currentShowText1->header.writes.flags, currentShowText1->header.writes.count);
 				goto stop1;
-			case 3:
+			case SEQUENCE_WRITE_END:
 				g_SaveData.WriteStateFlags(currentShowText1->header.writes.flags, currentShowText1->header.writes.count);
-			case 0:
+			case SEQUENCE_END:
 			stop1:
 				showText1Active = 0;
 			default:
@@ -4206,12 +4207,12 @@ void CMission::UpdateScriptTexts() {
 			}
 		}
 	} else if (showText1Active != 0) {
-		switch (GetWindowState(1)) {
+		switch (GetWindowState(eMESSAGEWINDOW_BOARD)) {
 		case eWINDOWSTATE_WAITSLAST:
 			if (showText1PageFrames > 0) {
 				showText1PageFrames--;
 			} else {
-				TurnPage(1);
+				TurnPage(eMESSAGEWINDOW_BOARD);
 				showText1Ended = 1;
 			}
 			break;
@@ -4219,7 +4220,7 @@ void CMission::UpdateScriptTexts() {
 			if (showText1PageCountdown > 0) {
 				showText1PageCountdown--;
 			} else {
-				TurnPage(1);
+				TurnPage(eMESSAGEWINDOW_BOARD);
 				showText1PageCountdown = showText1PageFrames;
 			}
 			break;
@@ -4234,16 +4235,16 @@ void CMission::UpdateScriptTexts() {
 			transmissionDelay--;
 		} else {
 			switch (transmissionSequencing) {
-			case 2:
+			case SEQUENCE_WRITE_NEXT:
 				g_SaveData.WriteStateFlags(currentShowTransmission->header.writes.flags,
 				                           currentShowTransmission->header.writes.count);
-			case 1:
+			case SEQUENCE_NEXT:
 				currentShowTransmission = currentShowTransmission + 1;
-				if (currentShowTransmission->args[11].i != 4) {
+				if (currentShowTransmission->args[11].i != SEQUENCE_STOP) {
 					if (g_Language.Get() == eLANGUAGE_JA) {
-						ShowTextMessage(0, currentShowTransmission->args[7].i, currentShowTransmission->args[8].i, currentShowTransmission->args[g_Language.Get()].s, 0);
+						ShowTextMessage(eMESSAGEWINDOW_BALLOON, currentShowTransmission->args[7].i, currentShowTransmission->args[8].i, currentShowTransmission->args[g_Language.Get()].s, 0);
 					} else {
-						ShowTextMessage(0, currentShowTransmission->args[7].i, currentShowTransmission->args[10].i, currentShowTransmission->args[g_Language.Get()].s, 0);
+						ShowTextMessage(eMESSAGEWINDOW_BALLOON, currentShowTransmission->args[7].i, currentShowTransmission->args[10].i, currentShowTransmission->args[g_Language.Get()].s, 0);
 					}
 					Cmd * cmd = currentShowTransmission;
 					transmissionActive = 1;
@@ -4259,9 +4260,9 @@ void CMission::UpdateScriptTexts() {
 				}
 				g_SaveData.WriteStateFlags(currentShowTransmission->header.writes.flags, currentShowTransmission->header.writes.count);
 				goto stop0;
-			case 3:
+			case SEQUENCE_WRITE_END:
 				g_SaveData.WriteStateFlags(currentShowTransmission->header.writes.flags, currentShowTransmission->header.writes.count);
-			case 0:
+			case SEQUENCE_END:
 			stop0:
 				transmissionActive = 0;
 			default:
@@ -4270,12 +4271,12 @@ void CMission::UpdateScriptTexts() {
 			}
 		}
 	} else if (transmissionActive != 0) {
-		switch (GetWindowState(0)) {
+		switch (GetWindowState(eMESSAGEWINDOW_BALLOON)) {
 		case eWINDOWSTATE_WAITSLAST:
 			if (transmissionPageFrames > 0) {
 				transmissionPageFrames--;
 			} else {
-				TurnPage(0);
+				TurnPage(eMESSAGEWINDOW_BALLOON);
 				transmissionEnded = 1;
 			}
 			break;
@@ -4283,7 +4284,7 @@ void CMission::UpdateScriptTexts() {
 			if (transmissionPageCountdown > 0) {
 				transmissionPageCountdown--;
 			} else {
-				TurnPage(0);
+				TurnPage(eMESSAGEWINDOW_BALLOON);
 				transmissionPageCountdown = transmissionPageFrames;
 			}
 			break;
@@ -4299,16 +4300,16 @@ void CMission::UpdateScriptTexts() {
 			return;
 		}
 		switch (showTextSequencing) {
-		case 2:
+		case SEQUENCE_WRITE_NEXT:
 			g_SaveData.WriteStateFlags(currentShowText->header.writes.flags,
 			                           currentShowText->header.writes.count);
-		case 1:
+		case SEQUENCE_NEXT:
 			currentShowText = currentShowText + 1;
-			if (currentShowText->args[10].i != 4) {
+			if (currentShowText->args[10].i != SEQUENCE_STOP) {
 				if (g_Language.Get() == eLANGUAGE_JA) {
-					ShowTextMessage(2, 0, currentShowText->args[7].i, currentShowText->args[g_Language.Get()].s, 0);
+					ShowTextMessage(eMESSAGEWINDOW_CENTRE, 0, currentShowText->args[7].i, currentShowText->args[g_Language.Get()].s, 0);
 				} else {
-					ShowTextMessage(2, 0, currentShowText->args[9].i, currentShowText->args[g_Language.Get()].s, 0);
+					ShowTextMessage(eMESSAGEWINDOW_CENTRE, 0, currentShowText->args[9].i, currentShowText->args[g_Language.Get()].s, 0);
 				}
 				Cmd * cmd = currentShowText;
 				showTextActive = 1;
@@ -4320,21 +4321,21 @@ void CMission::UpdateScriptTexts() {
 			}
 			g_SaveData.WriteStateFlags(currentShowText->header.writes.flags, currentShowText->header.writes.count);
 			goto stop2;
-		case 3:
+		case SEQUENCE_WRITE_END:
 			g_SaveData.WriteStateFlags(currentShowText->header.writes.flags, currentShowText->header.writes.count);
-		case 0:
+		case SEQUENCE_END:
 		stop2:
 			showTextActive = 0;
 		default:
 			showTextEnded = 0;
 		}
 	} else if (showTextActive != 0) {
-		switch (GetWindowState(2)) {
+		switch (GetWindowState(eMESSAGEWINDOW_CENTRE)) {
 		case eWINDOWSTATE_WAITSLAST:
 			if (showTextPageFrames > 0) {
 				showTextPageFrames--;
 			} else {
-				TurnPage(2);
+				TurnPage(eMESSAGEWINDOW_CENTRE);
 				showTextEnded = 1;
 			}
 			break;
@@ -4342,7 +4343,7 @@ void CMission::UpdateScriptTexts() {
 			if (showTextPageCountdown > 0) {
 				showTextPageCountdown--;
 			} else {
-				TurnPage(2);
+				TurnPage(eMESSAGEWINDOW_CENTRE);
 				showTextPageCountdown = showTextPageFrames;
 			}
 			break;
@@ -4752,13 +4753,13 @@ void CMission::FreeBinData() {
 		mysteryTapesAllocated = NULL;
 	}
 	if (showText1Active != 0) {
-		EndWindow(1);
+		EndWindow(eMESSAGEWINDOW_BOARD);
 	}
 	if (transmissionActive != 0) {
-		EndWindow(0);
+		EndWindow(eMESSAGEWINDOW_BALLOON);
 	}
 	if (showTextActive != 0) {
-		EndWindow(2);
+		EndWindow(eMESSAGEWINDOW_CENTRE);
 	}
 	RemoveAllCarSets();
 }
@@ -6185,7 +6186,7 @@ inline CCharacterSelect::CCharacterSelect(CActBase * lpParent, eACTID ActID, eAC
 	}
 	RebuildSlotTables(highlightedSlot);
 	g_lpActMan->SetGlobal(eGLOBAL_CHARACTERLOADING, 0);
-	loadStep = 0;
+	loadStep = LOAD_IDLE;
 }
 
 // Address: 0x0004FBC0
@@ -6203,39 +6204,39 @@ CCharacterSelect::~CCharacterSelect() {
 // others. eGLOBAL_CHARACTERLOADING keeps the cursor still meanwhile.
 void CCharacterSelect::Exec0Default() {
 	switch (loadStep) {
-	case 0: {
+	case LOAD_IDLE: {
 		UINT selected = FindSelectedSlot();
 		if (highlightedSlot != selected) {
 			highlightedSlot = selected;
 			RebuildSlotTables(selected);
 			if (!IsCharResourcesLoaded(highlightedSlot)) {
-				loadStep = 1;
+				loadStep = LOAD_START;
 				g_lpActMan->SetGlobal(eGLOBAL_CHARACTERLOADING, 1);
 			}
 		}
 		break;
 	}
-	case 1:
+	case LOAD_START:
 		FreeCharsOutsideWindow(highlightedSlot);
 		pendingCount = CollectPendingChars(highlightedSlot);
 		pendingIndex = 0;
-		loadStep = 2;
+		loadStep = LOAD_NEXT;
 		break;
-	case 2:
+	case LOAD_NEXT:
 		if (pendingIndex < pendingCount) {
 			if (!IsReadPending() && FileQueue(eFILETYPE_PLAYER, pendingChars[pendingIndex])) {
-				loadStep = 3;
+				loadStep = LOAD_WAIT;
 			}
 		} else {
 			g_lpActMan->SetGlobal(eGLOBAL_CHARACTERLOADING, 0);
-			loadStep = 0;
+			loadStep = LOAD_IDLE;
 		}
 		break;
-	case 3:
+	case LOAD_WAIT:
 		if (FileCheck(eFILETYPE_PLAYER, pendingChars[pendingIndex])) {
 			g_ResourceManager.RegisterResource(eFILETYPE_PLAYER, pendingChars[pendingIndex]);
 			pendingIndex++;
-			loadStep = 2;
+			loadStep = LOAD_NEXT;
 		}
 		break;
 	}
@@ -7035,7 +7036,7 @@ void CCanThrow::Exec0Event() {
 CThrownCan::CThrownCan(CActBase * lpParent, eACTID ActID, eACTFLAG Flags,
                                            D3DVECTOR * startPos, D3DVECTOR * startVelocity, int * startAngles)
 	: CActBase(lpParent, ActID, Flags) {
-	m_ActFlag = (eACTFLAG)(m_ActFlag | 4);
+	m_ActFlag = (eACTFLAG)(m_ActFlag | eACTFLAG_OPAQUE1);
 	position = *startPos;
 	velocity = *startVelocity;
 	spin[0] = 0;
@@ -7133,7 +7134,7 @@ void CCanThrowCamera::DrawListEvent(unsigned phase) {
 // Puts the can 50 units above pos and makes its camera.
 CCanFlight::CCanFlight(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, D3DVECTOR * pos, int * angles)
 	: CActBase(lpParent, ActID, (eACTFLAG)Flags) {
-	m_ActFlag = (eACTFLAG)(m_ActFlag | 4);
+	m_ActFlag = (eACTFLAG)(m_ActFlag | eACTFLAG_OPAQUE1);
 	PushIdentityMatrix();
 	TranslateCoord((float *)pos);
 	RotateX(angles[0]);
@@ -7317,7 +7318,7 @@ void CCanCatch::Exec0Event() {
 CFallingCan::CFallingCan(CActBase * lpParent, eACTID ActID, eACTFLAG Flags,
                                            D3DVECTOR * startPos, D3DVECTOR * parentPos, int * rotation)
 	: CActBase(lpParent, ActID, Flags) {
-	m_ActFlag = (eACTFLAG)(m_ActFlag | 4);
+	m_ActFlag = (eACTFLAG)(m_ActFlag | eACTFLAG_OPAQUE1);
 	start = *startPos;
 	target = *parentPos;
 	t = 0.0f;
@@ -8232,15 +8233,15 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		child->perPlayer[slot] = *member;
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_PLAYERSTART_BASE), (DWORD)member);
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_ENDPOS), (DWORD)endPosition);
-		if (cmd->args[2].i != 0 && IsProfKSettingOn(1, 0x200) != 0) {
+		if (cmd->args[2].i != 0 && IsProfKSettingOn(1, ePROFKPLAYER_NOTFINISHED) != 0) {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(eACTID_PLAYERINPUT_MIN);
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL) {
 					if ((Random() & 0x10) != 0) {
-						playProfKClip(0x31, player->charID, 0);
+						playProfKClip(ePROFKCLIP_NOTFINISHED, player->charID, 0);
 					} else {
-						playProfKClip(0x32, player->charID, 0);
+						playProfKClip(ePROFKCLIP_BATHROOM, player->charID, 0);
 					}
 				}
 			}
@@ -8878,9 +8879,9 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			return;
 		}
 		if (g_Language.Get() == eLANGUAGE_JA) {
-			ShowTextMessage(1, cmd->args[7].i, cmd->args[8].i, calls[index].args[g_Language.Get()].s, 0);
+			ShowTextMessage(eMESSAGEWINDOW_BOARD, cmd->args[7].i, cmd->args[8].i, calls[index].args[g_Language.Get()].s, 0);
 		} else {
-			ShowTextMessage(1, cmd->args[7].i, cmd->args[10].i, calls[index].args[g_Language.Get()].s, 0);
+			ShowTextMessage(eMESSAGEWINDOW_BOARD, cmd->args[7].i, cmd->args[10].i, calls[index].args[g_Language.Get()].s, 0);
 		}
 		showText1Active = 1;
 		showText1Ended = 0;
@@ -8895,9 +8896,9 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			return;
 		}
 		if (g_Language.Get() == eLANGUAGE_JA) {
-			ShowTextMessage(0, cmd->args[7].i, cmd->args[8].i, calls[index].args[g_Language.Get()].s, 0);
+			ShowTextMessage(eMESSAGEWINDOW_BALLOON, cmd->args[7].i, cmd->args[8].i, calls[index].args[g_Language.Get()].s, 0);
 		} else {
-			ShowTextMessage(0, cmd->args[7].i, cmd->args[10].i, calls[index].args[g_Language.Get()].s, 0);
+			ShowTextMessage(eMESSAGEWINDOW_BALLOON, cmd->args[7].i, cmd->args[10].i, calls[index].args[g_Language.Get()].s, 0);
 		}
 		transmissionActive = 1;
 		transmissionPageCountdown = transmissionPageFrames = cmd->args[9].i;
@@ -8914,9 +8915,9 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			return;
 		}
 		if (g_Language.Get() == eLANGUAGE_JA) {
-			ShowTextMessage(2, 0, cmd->args[7].i, calls[index].args[g_Language.Get()].s, 0);
+			ShowTextMessage(eMESSAGEWINDOW_CENTRE, 0, cmd->args[7].i, calls[index].args[g_Language.Get()].s, 0);
 		} else {
-			ShowTextMessage(2, 0, cmd->args[9].i, calls[index].args[g_Language.Get()].s, 0);
+			ShowTextMessage(eMESSAGEWINDOW_CENTRE, 0, cmd->args[9].i, calls[index].args[g_Language.Get()].s, 0);
 		}
 		showTextActive = 1;
 		showTextPageCountdown = showTextPageFrames = cmd->args[8].i;
@@ -8926,29 +8927,29 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_SHOWSINGLETEXT1:
-		ShowTextMessage(1, cmd->args[7].i, cmd->args[8].i, calls[index].args[g_Language.Get()].s, 0);
+		ShowTextMessage(eMESSAGEWINDOW_BOARD, cmd->args[7].i, cmd->args[8].i, calls[index].args[g_Language.Get()].s, 0);
 		showText1Active = 1;
 		showText1Ended = 0;
 		showText1PageCountdown = showText1PageFrames = cmd->args[9].i;
-		showText1Sequencing = 0;
+		showText1Sequencing = SEQUENCE_END;
 		showText1Delay = 0;
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_SHOWSINGLETRANSMISSION:
-		ShowTextMessage(0, cmd->args[7].i, cmd->args[8].i, calls[index].args[g_Language.Get()].s, 0);
+		ShowTextMessage(eMESSAGEWINDOW_BALLOON, cmd->args[7].i, cmd->args[8].i, calls[index].args[g_Language.Get()].s, 0);
 		transmissionActive = 1;
 		transmissionEnded = 0;
 		transmissionPageCountdown = transmissionPageFrames = cmd->args[9].i;
-		transmissionSequencing = 0;
+		transmissionSequencing = SEQUENCE_END;
 		transmissionDelay = 0;
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_SHOWSINGLETEXT:
-		ShowTextMessage(2, 0, cmd->args[7].i, calls[index].args[g_Language.Get()].s, 0);
+		ShowTextMessage(eMESSAGEWINDOW_CENTRE, 0, cmd->args[7].i, calls[index].args[g_Language.Get()].s, 0);
 		showTextActive = 1;
 		showTextEnded = 0;
 		showTextPageCountdown = showTextPageFrames = cmd->args[8].i;
-		showTextSequencing = 0;
+		showTextSequencing = SEQUENCE_END;
 		showTextDelay = 0;
 		WriteListenerFlags(cmd);
 		break;
@@ -9006,15 +9007,15 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_PLAYPROFKCOMMENT:
-		if (IsProfKSettingOn(0, 0x200) != 0) {
+		if (IsProfKSettingOn(0, ePROFKFIRST_AREADONE) != 0) {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(eACTID_PLAYERINPUT_MIN);
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL) {
 					if ((Random() & 0x10) != 0) {
-						playProfKClip(0x33, player->charID, 0);
+						playProfKClip(ePROFKCLIP_DONEWITHAREA, player->charID, 0);
 					} else {
-						playProfKClip(0x34, player->charID, 0);
+						playProfKClip(ePROFKCLIP_SAYSAYONARA, player->charID, 0);
 					}
 				}
 			}

@@ -5,6 +5,7 @@ popups of the tricks.
 
 #include "PlayerCombo.hpp"
 #include "PlayerStateTables.hpp" // PlayerStateEntry
+#include "../Hud/CMessageWindowManager.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
 // Address: 0x0009B4D0
@@ -28,7 +29,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 		if (isBall == 0) {
 			this->projectileType = ePROJECTILE_FALLING;
 		} else {
-			this->ballMode = 1;
+			this->ballMode = CCarriedBall::THROW_LAUNCH;
 		}
 		this->projectileTarget = -1;
 		this->ballTarget = -1;
@@ -47,7 +48,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 		if (isBall == 0) {
 			this->projectileType = ePROJECTILE_HOMING;
 		} else {
-			this->ballMode = 0;
+			this->ballMode = CCarriedBall::THROW_PASS;
 		}
 		this->projectileTarget = targetId;
 		RegisteredPoint * point = g_pointRegistry.FindPoint(this->lockOnPointId);
@@ -252,7 +253,7 @@ int CPlayer::PlaceMine() {
 // Status: matching
 void CPlayer::ResetComboLevel() {
 	this->comboLevel = 0;
-	this->trickType = 0;
+	this->trickType = eTRICK_NONE;
 	this->comboScore = 0;
 }
 
@@ -267,19 +268,19 @@ void CPlayer::ResetComboCount() {
 // Status: matching
 void CPlayer::incrementCombo() {
 	this->comboCount++;
-	if (testProfKMode(1, 1) && this->controllerIndex == 0) {
+	if (testProfKMode(1, ePROFKPLAYER_COMBO) && this->controllerIndex == 0) {
 		switch (this->comboCount) {
 		case 30:
-			playProfKClip(0x19, this->charID, 0);
+			playProfKClip(ePROFKCLIP_SWEET, this->charID, 0);
 			break;
 		case 50:
-			playProfKClip(0x1A, this->charID, 0);
+			playProfKClip(ePROFKCLIP_CRAZY, this->charID, 0);
 			break;
 		case 100:
-			playProfKClip(0x1B, this->charID, 0);
+			playProfKClip(ePROFKCLIP_TIGHT, this->charID, 0);
 			break;
 		case 200:
-			playProfKClip(0x1C, this->charID, 0);
+			playProfKClip(ePROFKCLIP_CRAZYAGAIN, this->charID, 0);
 			break;
 		}
 	}
@@ -289,16 +290,16 @@ void CPlayer::incrementCombo() {
 // Status: matching
 void CPlayer::IncrementGrindCombo() {
 	this->grindComboCount++;
-	if (testProfKMode(1, 2) && this->controllerIndex == 0 && this->grindComboCount == 20) {
-		playProfKClip(0x1D, this->charID, 0);
+	if (testProfKMode(1, ePROFKPLAYER_GRINDCOMBO) && this->controllerIndex == 0 && this->grindComboCount == 20) {
+		playProfKClip(ePROFKCLIP_GRINDCOMBO, this->charID, 0);
 	}
 }
 
 // Address: 0x0009BCF0
 // Status: matching
 void CPlayer::PlayProfKGoodJob() {
-	if (testProfKMode(1, 4) && this->controllerIndex == 0) {
-		playProfKClip(0x1E, this->charID, 0);
+	if (testProfKMode(1, ePROFKPLAYER_GOODJOB) && this->controllerIndex == 0) {
+		playProfKClip(ePROFKCLIP_GOODJOB, this->charID, 0);
 	}
 }
 
@@ -306,11 +307,11 @@ void CPlayer::PlayProfKGoodJob() {
 // Status: matching
 void CPlayer::PlayProfKLongIdle() {
 	if (this->idleTimer == 0x4B0 && this->controllerIndex == 0) {
-		if (testProfKMode(1, 8)) {
+		if (testProfKMode(1, ePROFKPLAYER_LONGIDLE)) {
 			if (this->playerRNG(100) < 50) {
-				playProfKClip(0x2F, this->charID, 0);
+				playProfKClip(ePROFKCLIP_GETMOVING, this->charID, 0);
 			} else {
-				playProfKClip(0x30, this->charID, 0);
+				playProfKClip(ePROFKCLIP_STANDALLDAY, this->charID, 0);
 			}
 		}
 	}
@@ -320,11 +321,11 @@ void CPlayer::PlayProfKLongIdle() {
 // Status: matching
 void CPlayer::PlayProfKLowStaminaClip() {
 	if (this->controllerIndex == 0) {
-		if (testProfKMode(1, 0x10)) {
+		if (testProfKMode(1, ePROFKPLAYER_LOWSTAMINA)) {
 			if (this->playerRNG(100) < 50) {
-				playProfKClip(0x43, this->charID, 0);
+				playProfKClip(ePROFKCLIP_DONTLOOKGOOD, this->charID, 0);
 			} else {
-				playProfKClip(0x44, this->charID, 0);
+				playProfKClip(ePROFKCLIP_INTROUBLE, this->charID, 0);
 			}
 		}
 	}
@@ -334,11 +335,11 @@ void CPlayer::PlayProfKLowStaminaClip() {
 // Status: matching
 void CPlayer::PlayProfKDamageClip() {
 	if (this->controllerIndex == 0) {
-		if (testProfKMode(1, 0x20)) {
+		if (testProfKMode(1, ePROFKPLAYER_BURNS)) {
 			if (this->playerRNG(100) < 50) {
-				playProfKClip(0x45, this->charID, 0);
+				playProfKClip(ePROFKCLIP_FLAMMABLE, this->charID, 0);
 			} else {
-				playProfKClip(0x46, this->charID, 0);
+				playProfKClip(ePROFKCLIP_FIREBALL, this->charID, 0);
 			}
 		}
 	}
@@ -348,11 +349,11 @@ void CPlayer::PlayProfKDamageClip() {
 // Status: matching
 void CPlayer::PlayProfKDrown() {
 	if (this->controllerIndex == 0) {
-		if (testProfKMode(1, 0x40)) {
+		if (testProfKMode(1, ePROFKPLAYER_DROWNS)) {
 			if (this->playerRNG(100) < 50) {   // a defect: both arms are the same
-				playProfKClip(0x47, this->charID, 0);
+				playProfKClip(ePROFKCLIP_LAUGHS, this->charID, 0);
 			} else {
-				playProfKClip(0x47, this->charID, 0);
+				playProfKClip(ePROFKCLIP_LAUGHS, this->charID, 0);
 			}
 		}
 	}
@@ -362,11 +363,11 @@ void CPlayer::PlayProfKDrown() {
 // Status: matching
 void CPlayer::PlayProfKPit() {
 	if (this->controllerIndex == 0) {
-		if (testProfKMode(1, 0x80)) {
+		if (testProfKMode(1, ePROFKPLAYER_PIT)) {
 			if (this->playerRNG(100) < 50) {
-				playProfKClip(0x48, this->charID, 0);
+				playProfKClip(ePROFKCLIP_UHOH, this->charID, 0);
 			} else {
-				playProfKClip(0x49, this->charID, 0);
+				playProfKClip(ePROFKCLIP_SAYONARA, this->charID, 0);
 			}
 		}
 	}
@@ -376,12 +377,12 @@ void CPlayer::PlayProfKPit() {
 // Status: matching
 void CPlayer::PlayProfKGotGraffitiSoul() {
 	if (this->controllerIndex == 0) {
-		BOOL profKEnabled = testProfKMode(1, 0x100);
+		BOOL profKEnabled = testProfKMode(1, ePROFKPLAYER_GRAFFITISOUL);
 		if (profKEnabled) {
 			if (this->playerRNG(100) < 50) {   // as in PlayProfKDrown
-				playProfKClip(0x42, this->charID, 0);
+				playProfKClip(ePROFKCLIP_GRAFFITISOUL, this->charID, 0);
 			} else {
-				playProfKClip(0x42, this->charID, 0);
+				playProfKClip(ePROFKCLIP_GRAFFITISOUL, this->charID, 0);
 			}
 		}
 	}
@@ -412,7 +413,7 @@ void CPlayer::IncrementGrindScore(UINT trickType) {
 	if (trickType == this->trickType) {
 		this->comboLevel++;
 	} else {
-		if (this->trickType == 1) {
+		if (this->trickType == eTRICK_START) {
 			this->comboLevel++;
 		}
 		this->trickType = trickType;
@@ -422,7 +423,7 @@ void CPlayer::IncrementGrindScore(UINT trickType) {
 	}
 	int trickScore = this->hasPointRailBonus ? 500 : 10;
 	int multiplier;
-	if (this->trickType == 3) {
+	if (this->trickType == eTRICK_Y) {
 		multiplier = comboMultipliers[this->comboLevel][1];
 	} else {
 		multiplier = comboMultipliers[this->comboLevel][0];
@@ -458,8 +459,8 @@ void CPlayer::ShowAirTrickPopup(int animation) {
 // Address: 0x0009C130
 // Status: matching
 void CPlayer::airScore(int trickType) {
-	if (trickType != 1) {
-		if (trickType == this->trickType || this->trickType == 1) {
+	if (trickType != eTRICK_START) {
+		if (trickType == this->trickType || this->trickType == eTRICK_START) {
 			this->comboLevel++;
 		}
 		this->trickType = trickType;
@@ -469,7 +470,7 @@ void CPlayer::airScore(int trickType) {
 	}
 	int trickScore = this->hasPointRailBonus ? 1000 : 20;
 	int multiplier;
-	if (this->trickType == 3) {
+	if (this->trickType == eTRICK_Y) {
 		multiplier = comboMultipliers[this->comboLevel][1];
 	} else {
 		multiplier = comboMultipliers[this->comboLevel][0];
@@ -500,7 +501,7 @@ void CPlayer::wallrideHandplantScore() {
 	}
 	int trickScore = this->hasPointRailBonus ? 1500 : 30;
 	int multiplier;
-	if (this->trickType == 3) {
+	if (this->trickType == eTRICK_Y) {
 		multiplier = comboMultipliers[this->comboLevel][1];
 	} else {
 		multiplier = comboMultipliers[this->comboLevel][0];
@@ -537,7 +538,7 @@ void CPlayer::EndCombo() {
 		}
 	}
 	this->comboLevel = 0;
-	this->trickType = 0;
+	this->trickType = eTRICK_NONE;
 	this->comboScore = 0;
 	this->comboCount = 0;
 	this->hasPointRailBonus = 0;

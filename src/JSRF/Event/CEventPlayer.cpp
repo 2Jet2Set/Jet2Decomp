@@ -10,6 +10,7 @@ sounds, effects and looks, the camera, the subtitles, and the drawing of each ki
 #include "../Core/CTextureSlots.hpp"
 #include "../Hud/CMessageWindowManager.hpp"
 #include "../Input/PadHost.hpp"
+#include "../Sound/CTrtADXStreamManagerXbox.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 #include "../Files/EnemyFile.hpp"
 #include "../Files/EffectAndStageObjFiles.hpp"
@@ -39,12 +40,12 @@ CEventPlayer::CEventPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	memset(&this->unused_0x44, 0, sizeof(CEventPlayer) - sizeof(CActBase));
 	this->eventId = eventId;
 	this->line = -1;
-	EndWindow(0);
-	EndWindow(1);
-	EndWindow(2);
-	EndWindow(3);
-	EndWindow(4);
-	EndWindow(5);
+	EndWindow(eMESSAGEWINDOW_BALLOON);
+	EndWindow(eMESSAGEWINDOW_BOARD);
+	EndWindow(eMESSAGEWINDOW_CENTRE);
+	EndWindow(eMESSAGEWINDOW_TOP);
+	EndWindow(eMESSAGEWINDOW_BOTTOM);
+	EndWindow(eMESSAGEWINDOW_BOTTOMCENTRED);
 	this->frame = g_eventMappings[findInEventMappingArray(eventId)].values[1];
 }
 
@@ -77,18 +78,18 @@ void CEventPlayer::LoadEvent() {
 	CActBase * display = g_lpActMan->GetAction(eACTID_SCREENBARS);
 	if (this->data->lineCounts[this->data->language] != NULL) {
 		if (this->data->showBars != 0 && display == NULL) {
-			new CScreenBars(g_lpActMan->GetAction(eACTID_MISSION), eACTID_SCREENBARS, eACTFLAG_OPAQUE1, 0, 1.5f, 0);
+			new CScreenBars(g_lpActMan->GetAction(eACTID_MISSION), eACTID_SCREENBARS, eACTFLAG_OPAQUE1, CScreenBars::PLACE_OFF, 1.5f, 0);
 			SetBarsFrames(30.0f);
-			SetBarsTarget(1);
+			SetBarsTarget(CScreenBars::PLACE_BARS);
 		}
 		this->lineWait = *this->data->lineWaits[this->data->language] - 1;
 		if (this->lineWait < 0) {
 			this->lineWait = 0;
 		}
 	} else if (display == NULL) {
-		new CScreenBars(g_lpActMan->GetAction(eACTID_MISSION), eACTID_SCREENBARS, eACTFLAG_OPAQUE1, 0, 1.5f, 0);
+		new CScreenBars(g_lpActMan->GetAction(eACTID_MISSION), eACTID_SCREENBARS, eACTFLAG_OPAQUE1, CScreenBars::PLACE_OFF, 1.5f, 0);
 		SetBarsFrames(30.0f);
-		SetBarsTarget(1);
+		SetBarsTarget(CScreenBars::PLACE_BARS);
 	}
 	camera->SetFrom(&from);
 	camera->SetTo(&to);
@@ -153,7 +154,7 @@ void CEventPlayer::Exec0Event() {
 				}
 			} else {
 				int finished = GetWindowState(this->textBox);
-				if (playing != 0 && finished == eWINDOWSTATE_NONE && GetVoiceLineState(0) == 0 && GetVoiceLineState(1) == 0) {
+				if (playing != 0 && finished == eWINDOWSTATE_NONE && GetVoiceLineState(0) == eSTREAMSTATE_STOPPED && GetVoiceLineState(1) == eSTREAMSTATE_STOPPED) {
 					this->EndEvent();
 					return;
 				}
@@ -164,7 +165,7 @@ void CEventPlayer::Exec0Event() {
 		}
 		break;
 	case STATE_WAITS_FOR_VOICE:
-		if (GetVoiceLineState(0) == 2) {
+		if (GetVoiceLineState(0) == eSTREAMSTATE_PLAYS) {
 			this->state = STATE_PLAYS;
 		}
 		camera->SetFrom(&from);
@@ -176,7 +177,7 @@ void CEventPlayer::Exec0Event() {
 			this->LoadEvent();
 			if (this->data->soundList.count != 0) {
 				if (this->eventId < 200 || this->eventId >= 0x118) {
-					FadeStream(0, 0, 0.95f, 0x3C);
+					FadeStream(0, eSTREAMFADEEND_PLAYSON, 0.95f, 0x3C);
 				}
 				this->state = STATE_WAITS_FOR_VOICE;
 			} else {
@@ -245,7 +246,7 @@ void CEventPlayer::PatchActors() {
 // Ends the event: marks it as seen, ends its effects, takes the bars away and deletes the event's actions.
 void CEventPlayer::EndEvent() {
 	g_SaveData.SetEventSeen(this->data->eventId);
-	FadeStream(0, 0, 1.0f, 0x3C);
+	FadeStream(0, eSTREAMFADEEND_PLAYSON, 1.0f, 0x3C);
 	for (UINT i = 0; i < this->data->entityCount; i++) {
 		for (UINT j = 0; j < this->entities[i]->record->effects.count; j++) {
 			// a defect: a handle is only set when its effect starts, which it may not have done yet
@@ -264,7 +265,7 @@ void CEventPlayer::EndEvent() {
 		}
 	}
 	g_lpActMan->setEventNextFrame(FALSE);
-	EndWindow(5);
+	EndWindow(eMESSAGEWINDOW_BOTTOMCENTRED);
 	if (this->order != NULL) {
 		delete[] this->order;
 	}
@@ -1368,8 +1369,8 @@ void CEventPlayer::DrawAkumu(int entity, int phase, Motion * animation, float fr
 		PopMatrix();
 		break;
 	}
-	case 15:
-	case 16:
+	case eDRAWPHASE_SHADOWINCR1:
+	case eDRAWPHASE_SHADOWDECR1:
 		if (data->hasShadowModel[kind] != 0) {
 			CShadowModel * extra = data->shadowModels[kind];
 			if (extra != NULL) {
@@ -1744,8 +1745,8 @@ int CEventPlayer::StepSubtitles() {
 		line = lines - 1;
 	}
 	this->textBox = g_subtitleBoxes[data->lineStyles[data->language][line]];
-	if (this->textBox == 4 && data->secondBoxFlags[data->language][line] != 0) {
-		this->textBox = 5;
+	if (this->textBox == eMESSAGEWINDOW_BOTTOM && data->secondBoxFlags[data->language][line] != 0) {
+		this->textBox = eMESSAGEWINDOW_BOTTOMCENTRED;
 	}
 	int status = GetWindowState(this->textBox);
 	switch (status) {
@@ -1782,8 +1783,8 @@ int CEventPlayer::StepSubtitles() {
 		}
 		this->page = 0;
 		this->textBox = g_subtitleBoxes[data->lineStyles[data->language][line]];
-		if (this->textBox == 4 && data->secondBoxFlags[data->language][line] != 0) {
-			this->textBox = 5;
+		if (this->textBox == eMESSAGEWINDOW_BOTTOM && data->secondBoxFlags[data->language][line] != 0) {
+			this->textBox = eMESSAGEWINDOW_BOTTOMCENTRED;
 		}
 		char * text = data->texts[line];
 		if (text[0] == '$' && text[1] == 'e') {
@@ -1797,7 +1798,7 @@ int CEventPlayer::StepSubtitles() {
 		strcpy(buffer, "$n");
 		strcat(buffer, g_talkSpeakerNames[data->language][id]);
 		strcat(buffer, "$r$e$r");
-		ShowTextMessage(5, id, 0, buffer, 0);
+		ShowTextMessage(eMESSAGEWINDOW_BOTTOMCENTRED, id, 0, buffer, 0);
 		return 0;
 	}
 	}
@@ -2328,12 +2329,12 @@ CEventPlayer::~CEventPlayer() {
 	StopVoiceLines();
 	pauseMusicVoiceStreams(0);
 	PauseVoiceLine(0);
-	EndWindow(0);
-	EndWindow(1);
-	EndWindow(2);
-	EndWindow(3);
-	EndWindow(4);
-	EndWindow(5);
+	EndWindow(eMESSAGEWINDOW_BALLOON);
+	EndWindow(eMESSAGEWINDOW_BOARD);
+	EndWindow(eMESSAGEWINDOW_CENTRE);
+	EndWindow(eMESSAGEWINDOW_TOP);
+	EndWindow(eMESSAGEWINDOW_BOTTOM);
+	EndWindow(eMESSAGEWINDOW_BOTTOMCENTRED);
 	if (this->entities != NULL) {
 		for (UINT i = 0; i < this->data->entityCount; i++) {
 			EventEntity * actor = this->entities[i];

@@ -12,11 +12,11 @@ CSpriteChild, a sprite drawn as a child of another action, and OpenBars, PlaySys
 // Makes the bars if there are none and has them slide in within frames.
 void __cdecl OpenBars(float frames) {
 	if (BARS() == NULL) {
-		new CScreenBars(g_lpActMan->GetAction(eACTID_MISSIONOVERLAY), eACTID_SCREENBARS, eACTFLAG_SORTED2, 0, 1.5f, 0);
+		new CScreenBars(g_lpActMan->GetAction(eACTID_MISSIONOVERLAY), eACTID_SCREENBARS, eACTFLAG_SORTED2, CScreenBars::PLACE_OFF, 1.5f, 0);
 	}
 	CScreenBars * bars = BARS();
 	if (bars != NULL) {
-		bars->target = 1;
+		bars->target = CScreenBars::PLACE_BARS;
 	}
 	bars = BARS();
 	if (bars != NULL) {
@@ -118,19 +118,19 @@ CSpriteChild::CSpriteChild(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->state = STATE_NEW;
 	this->unused_0xAC = 0;
 	switch (kind) {
-	case 1:
+	case eSPRITEFILE_CHARICON:
 		this->sprite = (CModel *)FileGet(eFILETYPE_CHARICON, fileIndex, 0, spriteIndex);
 		if (animIndex != -1) {
 			this->animation = (Motion *)FileGet(eFILETYPE_CHARICON, this->fileIndex, 0, animIndex);
 		}
 		break;
-	case 2:
+	case eSPRITEFILE_MAP:
 		this->sprite = (CModel *)FileGet(eFILETYPE_MAP, fileIndex, eMAPDATA_TEXTURE, spriteIndex);
 		if (animIndex != -1) {
 			this->animation = (Motion *)FileGet(eFILETYPE_MAP, this->fileIndex, eMAPDATA_TEXTURE, animIndex);
 		}
 		break;
-	case 3:
+	case eSPRITEFILE_GARAGE:
 		this->sprite = (CModel *)FileGet(eFILETYPE_GARAGE, fileIndex, eGARAGEDATA_MODEL, spriteIndex);
 		break;
 	default:

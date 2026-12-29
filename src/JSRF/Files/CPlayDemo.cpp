@@ -9,6 +9,7 @@ CUncoveredPauseMenu.
 #include "Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 #include "../Mission/CMission.hpp"
+#include "../Sound/CTrtADXStreamManagerXbox.hpp"
 
 // Address: 0x0007AB40
 // Status: matching
@@ -144,7 +145,7 @@ void CPlayDemo::Exec0Default() {
 					setMusic(0, 0);
 				}
 			}
-		} else if (GetMusicState() == 2) {
+		} else if (GetMusicState() == eSTREAMSTATE_PLAYS) {
 			this->waiting = FALSE;
 		}
 		return;

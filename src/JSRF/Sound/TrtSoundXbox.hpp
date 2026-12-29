@@ -14,8 +14,14 @@ CTrtSoundXbox.hpp.
 
 // What is known of a sound besides its file
 struct SoundBankRecord {
+	enum {
+		FLAG_NOT_IN_MENUS            = 1 <<  0, // nor in a demo
+		FLAG_NOT_IN_CHARACTER_SELECT = 1 <<  1,
+		FLAG_NO_PLACE                = 1 << 16
+	};
+
 	DWORD oneShot;          // 0: it loops
-	DWORD flags;      // 0x04, 1 not in a menu or a demo, 2 not in the character select, 0x10000 without a place
+	DWORD flags;      // 0x04, FLAG_
 	float unused_0x08;
 	float minDistance;   // 0x0C, full volume up to here
 	float range;      // 0x10, in units of 10; beyond it the sound does not start

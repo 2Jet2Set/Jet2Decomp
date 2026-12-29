@@ -87,9 +87,9 @@ void CMissionEndMenu::Exec0Default() {
 		this->stateFrames = 0;
 		if ((this->flags & eENDOPTION_BARS) && g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) == 1) {
 			if (g_lpActMan->GetAction(eACTID_SCREENBARS) == NULL) {
-				new CScreenBars(this, eACTID_SCREENBARS, eACTFLAG_SORTED2, 0, 4.0f, 0);
+				new CScreenBars(this, eACTID_SCREENBARS, eACTFLAG_SORTED2, CScreenBars::PLACE_OFF, 4.0f, 0);
 			}
-			SetBarsTarget(2);
+			SetBarsTarget(CScreenBars::PLACE_COVER);
 			SetBarsFrames(1.0f);
 			SetBarsAlpha(0.5f);
 		}

@@ -7,6 +7,7 @@ CTextBoxTransmission, the transmission window with a text box.
 #include "../Effect/CLensFlare.hpp" // LightStack
 #include "../Files/Files.hpp"
 #include "../Files/Language.hpp"
+#include "../Sound/CTrtADXStreamManagerXbox.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 
 // The place of the message box
@@ -207,7 +208,7 @@ void CTextBoxTransmission::Exec0Default() {
 		this->state = STATE_STARTS;
 		break;
 	case STATE_LOADS:
-		if (GetVoiceLine1State() == 2) {
+		if (GetVoiceLine1State() == eSTREAMSTATE_PLAYS) {
 			this->state = STATE_STARTS;
 		}
 		break;
@@ -247,13 +248,13 @@ void CTextBoxTransmission::Exec0Default() {
 		switch (g_transmissionRows[this->row].type) {
 		case eTRANSMISSION_VOICE:
 			done = GetVoiceLine1State();
-			if (done == 0) {
+			if (done == eSTREAMSTATE_STOPPED) {
 				this->state = STATE_WAITS;
 			}
 			break;
 		case eTRANSMISSION_SOUND:
 			done = IsSoundPlaying(this->sound);
-			if (done == 0) {
+			if (done == eSTREAMSTATE_STOPPED) {
 				this->state = STATE_WAITS;
 			}
 			break;
@@ -263,7 +264,7 @@ void CTextBoxTransmission::Exec0Default() {
 					PauseVoiceLine(0);
 					this->state = STATE_SECOND_SOUND;
 				}
-			} else if (this->namePosition == NAME_SECOND_HALF && GetVoiceLine1State() == 0) {
+			} else if (this->namePosition == NAME_SECOND_HALF && GetVoiceLine1State() == eSTREAMSTATE_STOPPED) {
 				this->sound = playSound(CharacterSoundFile(this->portrait), CharacterEndNameSoundIndex(this->portrait), NULL);
 				this->state = STATE_SECOND_SOUND;
 			}
@@ -285,7 +286,7 @@ void CTextBoxTransmission::Exec0Default() {
 		UINT type = g_transmissionRows[this->row].type;
 		if (type == eTRANSMISSION_NAME) {
 			if (this->namePosition == NAME_FIRST_HALF) {
-				if (GetVoiceLine1State() == 0) {
+				if (GetVoiceLine1State() == eSTREAMSTATE_STOPPED) {
 					this->state = STATE_WAITS;
 				}
 			} else if (this->namePosition == NAME_SECOND_HALF) {
@@ -294,7 +295,7 @@ void CTextBoxTransmission::Exec0Default() {
 				}
 			}
 		} else if (type == eTRANSMISSION_FLAGSLEFT) {
-			if (GetVoiceLine1State() == 0) {
+			if (GetVoiceLine1State() == eSTREAMSTATE_STOPPED) {
 				playVoiceLine(FlagsLeftLine(this->flagsLeft));
 				this->counter = 0x48;
 				this->state = STATE_WAITS;
@@ -313,9 +314,9 @@ void CTextBoxTransmission::Exec0Default() {
 			this->state = STATE_ENDS;
 			return;
 		}
-		UINT r = ((CMessageWindowManager *)parent)->WindowState(6);
+		UINT r = ((CMessageWindowManager *)parent)->WindowState(eMESSAGEWINDOW_TRANSMISSION);
 		if (r == eWINDOWSTATE_WAITSLAST) {
-			if (this->counter > 0x78 && GetVoiceLine1State() == 0) {
+			if (this->counter > 0x78 && GetVoiceLine1State() == eSTREAMSTATE_STOPPED) {
 				this->counter = 0;
 				this->state = STATE_ENDS;
 			}
@@ -333,13 +334,13 @@ void CTextBoxTransmission::Exec0Default() {
 	case STATE_LEAVES: {
 		CActBase * parent = this->getParentAction();
 		if (parent != NULL) {
-			((CMessageWindowManager *)parent)->EndWindowOfKind(6);
+			((CMessageWindowManager *)parent)->EndWindowOfKind(eMESSAGEWINDOW_TRANSMISSION);
 			this->state = STATE_NEXT_ROW;
 		}
 		break;
 	}
 	case STATE_NEXT_ROW:
-		if (g_lpActMan->GetAction(this->messageBox) == NULL && GetVoiceLine1State() == 0) {
+		if (g_lpActMan->GetAction(this->messageBox) == NULL && GetVoiceLine1State() == eSTREAMSTATE_STOPPED) {
 			this->row = this->nextIndex;
 			this->portrait = g_charPortraitIds[this->nextCharacter];
 			this->flagsLeft = this->nextFlagsLeft;
@@ -355,7 +356,7 @@ void CTextBoxTransmission::Exec0Default() {
 		break;
 	case STATE_ENDS: {
 		CMessageWindowManager * parent = (CMessageWindowManager *)this->getParentAction();
-		parent->WindowEnded(6);
+		parent->WindowEnded(eMESSAGEWINDOW_TRANSMISSION);
 		SetDelete(this);
 		SetDeleteChild(this->m_lpChild);
 		break;

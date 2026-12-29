@@ -4,6 +4,7 @@ CCountdown, the "3, 2, 1, go" of a mission.
 #include "Countdown.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/Files.hpp"
+#include "../Sound/CTrtADXStreamManagerXbox.hpp"
 
 
 // Address: 0x0010E120
@@ -85,7 +86,7 @@ void CCountdown::Exec0Default() {
         }
     // falls through
     case STATE_WAITS_FOR_VOICE:
-        if (GetVoiceLine1State() != 2) break;
+        if (GetVoiceLine1State() != eSTREAMSTATE_PLAYS) break;
         this->state = STATE_SHOWS;
         this->counter++;
         switch (this->mode) {

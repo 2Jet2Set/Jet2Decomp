@@ -29,11 +29,18 @@ struct MapObject {
 	D3DVECTOR position; // 0x04, in hundredths
 };
 
+// The kind of a mission, as its sprite on the start window calls it (models 15 to 27 of the SprNorm file)
 enum eMISSIONTYPE {
-	eMISSIONTYPE_FLAGS       = 4,
-	eMISSIONTYPE_TAGS,
-	eMISSIONTYPE_BALL        = 7,
-	eMISSIONTYPE_JETGRAFFITI = 9, // this and the next three: the test runs
+	eMISSIONTYPE_STREETTAG,
+	eMISSIONTYPE_STREETCHALLENGE, // asks whether the player is ready
+	eMISSIONTYPE_SHOWDOWN,
+	eMISSIONTYPE_CITYRUSH,
+	eMISSIONTYPE_FLAG,
+	eMISSIONTYPE_GRAFFITIWARS,
+	eMISSIONTYPE_TAGGERSTAG,
+	eMISSIONTYPE_BALLHOG,
+	eMISSIONTYPE_URBANBATTLE,
+	eMISSIONTYPE_JETGRAFFITI,     // this and the next three: the test runs
 	eMISSIONTYPE_JETTECH,
 	eMISSIONTYPE_JETDASH,
 	eMISSIONTYPE_JETFLAG

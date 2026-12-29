@@ -246,7 +246,7 @@ void CPlayer::UpdateAir() {
 			this->airAnim = NextXTrickAnimation();
 			this->requestedAnimation = this->airAnim;
 			ShowAirTrickPopup(this->airAnim);
-			airScore(2);
+			airScore(eTRICK_X);
 			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_AIRTRICK, ePLAYERPOINT_BODY);
 			playLongVoice();
 			this->airComboTimer = 0;
@@ -266,7 +266,7 @@ void CPlayer::UpdateAir() {
 			this->airAnim = NextYTrickAnimation();
 			this->requestedAnimation = this->airAnim;
 			ShowAirTrickPopup(this->airAnim);
-			airScore(3);
+			airScore(eTRICK_Y);
 			playLongVoice();
 			this->airComboTimer = 0;
 			this->minAirComboTime = 0x3E;
@@ -497,7 +497,7 @@ void CPlayer::SetUpJump(UINT flags) {
 			this->minAirComboTime = 0x2D;
 			this->maxAirComboTime = 0x44;
 			ShowAirTrickPopup(this->airAnim);
-			airScore(1);
+			airScore(eTRICK_START);
 			int frames = (int)EntryAnimationFrames(GetStateEntry(this->airAnim)->firstAnimation);
 			SetJumpCurve(this->stats->jumpHeight, frames / 2, frames / 2);
 			this->speedForwards = g_airTrickSpeedFactor * this->speedForwards;

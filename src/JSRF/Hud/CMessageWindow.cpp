@@ -16,8 +16,8 @@ static float g_messageBoxPlaces[6][2] = {
 
 // Address: 0x000FD870
 // Status: matching
-// Keeps a copy of the text, makes the sprite of the kind (0: the window
-// with an extra action, 1: the other sprite) and clears the state.
+// Keeps a copy of the text, makes the sprite of the kind, for a balloon with the
+// icon of the character, and clears the state.
 CMessageWindow::CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, int iconCharacter, UINT charDelay, char * str, BOOL canSkip, int * choices)
 	: CActBase(lpParent, ActID, ActFlag) {
 	this->row = kind;
@@ -38,11 +38,11 @@ CMessageWindow::CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->position.z = g_spriteOrigins[1][0].z;
 	this->charDelay = charDelay;
 	switch (this->row) {
-	case 0:
+	case eMESSAGEWINDOW_BALLOON:
 		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0);
 		new CCharacterIcon(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->iconCharacter);
 		break;
-	case 1:
+	case eMESSAGEWINDOW_BOARD:
 		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 1);
 		break;
 	}
@@ -71,22 +71,22 @@ void CMessageWindow::Exec0Default() {
 		this->flags |= FLAG_WRITE;
 		this->messageBox = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 		switch (this->row) {
-		case 0:
+		case eMESSAGEWINDOW_BALLOON:
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0);
 			break;
-		case 1:
+		case eMESSAGEWINDOW_BOARD:
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0, this->text, this->charDelay, this->canSkip, this->choices, 0);
 			break;
-		case 2:
+		case eMESSAGEWINDOW_CENTRE:
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, CTextBox::STYLE_FROM_BOTTOM | CTextBox::STYLE_CENTRED);
 			break;
-		case 3:
+		case eMESSAGEWINDOW_TOP:
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0);
 			break;
-		case 4:
+		case eMESSAGEWINDOW_BOTTOM:
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0);
 			break;
-		case 5:
+		case eMESSAGEWINDOW_BOTTOMCENTRED:
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, CTextBox::STYLE_CENTRED);
 			break;
 		}
@@ -120,7 +120,7 @@ void CMessageWindow::Exec0Default() {
 
 // Address: 0x000FDCD0
 // Status: matching
-// Draws the sprite at the position (a little lower for kind 0).
+// Draws the sprite at the position (a balloon a little lower).
 void CMessageWindow::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1:
@@ -137,7 +137,7 @@ void CMessageWindow::DrawListDefault(unsigned phase) {
 			PushMatrix();
 			IdentityMatrix();
 			TranslateCoord(&this->position.x);
-			if (this->row == 0) {
+			if (this->row == eMESSAGEWINDOW_BALLOON) {
 				TranslateY(1.0f);
 			}
 			this->sprite->Draw(NULL, 0.0f);
@@ -185,7 +185,7 @@ void CMessageWindow::SetButtonPrompt(int enabled) {
 		place.z = 0.0f;
 		if (this->buttonPrompt == 0) {
 			this->buttonPrompt = g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CSpriteChild(this, (eACTID)this->buttonPrompt, eACTFLAG_SORTED2, 0, -1, 0x69, 0x11, &place, NULL, NULL, NULL, 0.0f, 0);
+			new CSpriteChild(this, (eACTID)this->buttonPrompt, eACTFLAG_SORTED2, eSPRITEFILE_SPRNORM, -1, 0x69, 0x11, &place, NULL, NULL, NULL, 0.0f, 0);
 		}
 	} else {
 		if (this->buttonPrompt != eACTID_ACTSEQUENCE) {

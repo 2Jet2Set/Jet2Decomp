@@ -147,7 +147,7 @@ void CPlayer::SteerHalfpipe() {
 void CPlayer::handplant() {
 	this->cameraMode = CAMMODE_HANDPLANT;
 	this->handplantFrames = 180;
-	this->handplantPhase = 0;
+	this->handplantPhase = HANDPLANT_STARTS;
 	this->requestedAnimation = ePLAYERANIMATION_HANDPLANT;
 	this->leavingHandplant = 0;
 	this->angles[0] = this->handplantAngleX;
@@ -258,7 +258,7 @@ void CPlayer::UpdateHalfpipeAir() {
 			this->airAnim = node;
 			this->requestedAnimation = node;
 			ShowAirTrickPopup(node);
-			airScore(2);
+			airScore(eTRICK_X);
 			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_AIRTRICK, ePLAYERPOINT_BODY);
 			playLongVoice();
 			this->airComboTimer = 0;
@@ -279,7 +279,7 @@ void CPlayer::UpdateHalfpipeAir() {
 			this->airAnim = node;
 			this->requestedAnimation = node;
 			ShowAirTrickPopup(node);
-			airScore(3);
+			airScore(eTRICK_Y);
 			playLongVoice();
 			this->airComboTimer = 0;
 			this->minAirComboTime = 0x3E;

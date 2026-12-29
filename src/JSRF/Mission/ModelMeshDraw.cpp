@@ -13,16 +13,16 @@ IsMeshVisible.
 // Address: 0x0005BCE0
 // Status: matching
 // Frustum test of the bounding sphere of mesh: its centre transformed by the
-// mesh matrix, its radius scaled by the same matrix when flags has 0x80. True
-// when flags has no 0x08 (no test) or the sphere is visible.
+// mesh matrix, its radius scaled by the same matrix with eMODELFLAG_SCALED. True
+// without eMODELFLAG_CULLED (no test) or when the sphere is visible.
 BOOL IsMeshVisible(DWORD flags, ModelMesh * mesh) {
-	if (flags & 0x08) {
+	if (flags & eMODELFLAG_CULLED) {
 		D3DVECTOR4 sphere;
 		sphere.w = mesh->sphere.w;
 		PushMatrix();
 		TranslateCoord(&mesh->placement.position.x);
 		TransformVertex(&sphere.x, &mesh->sphere.x);
-		if (flags & 0x80) {
+		if (flags & eMODELFLAG_SCALED) {
 			D3DVECTOR radius;
 			radius.x = 0.0f;
 			radius.y = 0.0f;
@@ -108,7 +108,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					g_texIndexPerStage[1] = -1;
 					g_pMGameGLInterface->setTextureByIndex(1, -1);
 				}
-				if (model->flags & 1) {
+				if (model->flags & eMODELFLAG_LIT) {
 					if (g_lighting != TRUE) {
 						g_lighting = TRUE;
 						g_pMGameGLInterface->setLighting(TRUE);

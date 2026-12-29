@@ -82,7 +82,7 @@ CMissionMap::~CMissionMap() {
 // Draws a marker on the map for every active tag that has an unpainted mark left.
 void CMissionMap::DrawTagMarkers() {
     D3DVECTOR v;
-    if (this->settings->missionKind != 6) {
+    if (this->settings->missionKind != eMISSIONTYPE_TAGGERSTAG) {
         CSysTagManagerChild * tag = g_lpTagManager.getTagList();
         if (tag != NULL) do {
             if (tag->active != 0) {
@@ -132,7 +132,7 @@ void CMissionMap::DrawTalkMarkers() {
 // Status: matching
 // Draws the ball marker at the position of the ball spawner.
 void CMissionMap::DrawBallMarker() {
-    if (this->settings->missionKind == eMISSIONTYPE_BALL) {
+    if (this->settings->missionKind == eMISSIONTYPE_BALLHOG) {
         D3DVECTOR v;
         if (g_CarriedBall.GetPosition(&v)) {
             PushMatrix();
@@ -151,7 +151,7 @@ void CMissionMap::DrawBallMarker() {
 // Status: matching
 // Draws the marker of the current flag.
 void CMissionMap::DrawFlagMarker() {
-    if (this->settings->missionKind == eMISSIONTYPE_FLAGS || this->settings->missionKind == eMISSIONTYPE_JETFLAG) {
+    if (this->settings->missionKind == eMISSIONTYPE_FLAG || this->settings->missionKind == eMISSIONTYPE_JETFLAG) {
         D3DVECTOR v;
         if (CurrentFlagPosition(&v)) {
             PushMatrix();

@@ -9,6 +9,7 @@ the first speaker's sound and moves the player's camera.
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 #include "../Hud/CMessageWindowManager.hpp"
+#include "../Menu/ScreenBars.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 
 // Sound per character (sound, parameter; -1 for none)
@@ -178,7 +179,7 @@ CTalkEvent::CTalkEvent(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT
 // Status: matching
 // Takes the bars away and closes the message windows that were used.
 CTalkEvent::~CTalkEvent() {
-	SetBarsTarget(0);
+	SetBarsTarget(CScreenBars::PLACE_OFF);
 	for (int i = 0; i < 6; i++) {
 		if (this->windowOpen[i]) {
 			EndWindow(g_talkWindows[i]);
@@ -244,19 +245,19 @@ BOOL CTalkEvent::AdvanceLine() {
 		this->part = 0;
 		int next = g_talkWindows[file->lineStyles[file->language][this->line]];
 		// a defect: this takes the flag of the line before; no talk event uses box 4, so it does not show
-		if (next == 4 && file->secondBoxFlags[file->language][line] != 0) {
-			next = 5;
+		if (next == eMESSAGEWINDOW_BOTTOM && file->secondBoxFlags[file->language][line] != 0) {
+			next = eMESSAGEWINDOW_BOTTOMCENTRED;
 		}
-		if (!(this->file->flags & 2) && this->mode >= 0) {
+		if (!(this->file->flags & TalkEventNode::FLAG_NO_SPEAKER_NAME) && this->mode >= 0) {
 			if (this->lineCharacters[this->line] != 0x2C) {
 				char buffer[0x100];
 				strcpy(buffer, "$n");
 				strcat(buffer, g_talkSpeakerNames[this->file->language][this->lineCharacters[this->line]]);
 				strcat(buffer, "$r$e$r");
-				ShowTextMessage(5, this->lineCharacters[this->line], 0, buffer, 0);
+				ShowTextMessage(eMESSAGEWINDOW_BOTTOMCENTRED, this->lineCharacters[this->line], 0, buffer, 0);
 				int i;
 				for (i = 0; i < 6; i++) {
-					if (g_talkWindows[i] == 5) {
+					if (g_talkWindows[i] == eMESSAGEWINDOW_BOTTOMCENTRED) {
 						break;
 					}
 				}
@@ -411,26 +412,26 @@ void CTalkEvent::PlaceCamera(int matrixIndex) {
 // line is over and endWait has run out it fades out and deletes itself.
 void CTalkEvent::Exec0Default() {
 	switch (this->state) {
-	case 0:
+	case STATE_LOADS:
 		if (FileCheck(eFILETYPE_TALKEVENT, this->eventId)) {
 			this->LoadEventFile();
 			this->state++;
 		}
 		break;
-	case 1:
-		this->state = 2;
+	case STATE_LOADED:
+		this->state = STATE_STOPS_SOUNDS;
 		break;
-	case 2:
+	case STATE_STOPS_SOUNDS:
 		StopAllSounds();
 		this->state++;
 		break;
-	case 3:
+	case STATE_FIRST_SOUND:
 		if (this->lineCharacters != NULL && g_talkCharacterSounds[*this->lineCharacters].sound >= 0) {
 			playSound(g_talkCharacterSounds[*this->lineCharacters].sound, g_talkCharacterSounds[*this->lineCharacters].param, NULL);
 		}
 		this->state++;
 		break;
-	case 4: {
+	case STATE_TALKS: {
 		BOOL done = this->AdvanceLine();
 		int speaker = g_talkWindows[this->file->lineStyles[this->file->language][0]];
 		if (this->mode <= 1) {
@@ -468,7 +469,7 @@ void CTalkEvent::Exec0Default() {
 // Places the camera, twice while the lines run.
 void CTalkEvent::Exec1Default() {
 	if (this->mode != -1) {
-		if (this->state == 4) {
+		if (this->state == STATE_TALKS) {
 			this->PlaceCamera(this->cameraSet);
 		}
 		this->PlaceCamera(this->cameraSet);

@@ -59,6 +59,14 @@ struct SpriteTexMatrix {
 };
 #include "../Effect/CLensFlare.hpp"
 #include "../Player/Motion.hpp"
+// The kind of file that a sprite is taken from (CSpriteChild, CGridSprite)
+enum eSPRITEFILE {
+	eSPRITEFILE_SPRNORM,
+	eSPRITEFILE_CHARICON,
+	eSPRITEFILE_MAP,
+	eSPRITEFILE_GARAGE
+};
+
 struct CGridSprite : CActBase {
 	enum {
 		ANIM_NEW,

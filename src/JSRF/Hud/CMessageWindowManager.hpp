@@ -19,6 +19,53 @@ struct PendingMessage {
 	UINT        unused_0x14;
 };
 
+// What Professor K says (playProfKClip), after the texts of g_djkTransmissionInfoEnglish and the mission's remarks.
+// The numbers up to 0x60 are the rows of that table.
+enum ePROFKCLIP {
+	ePROFKCLIP_TEAMGOTBALL    = 4,    // the first player's
+	ePROFKCLIP_OUTOFRACE      = 0xD,
+	ePROFKCLIP_HANGON,                // "for 1 more minute!"
+	ePROFKCLIP_LEADS,                 // "is kickin' butt and takin' names!!"
+	ePROFKCLIP_TRAILS,                // "What're you doin'?!"
+	ePROFKCLIP_FIRSTLAPOVER   = 0x12,
+	ePROFKCLIP_LASTLAP        = 0x14,
+	ePROFKCLIP_ONEONONE       = 0x18,
+	ePROFKCLIP_SWEET,
+	ePROFKCLIP_CRAZY,
+	ePROFKCLIP_TIGHT,
+	ePROFKCLIP_CRAZYAGAIN,
+	ePROFKCLIP_GRINDCOMBO,
+	ePROFKCLIP_GOODJOB,
+	ePROFKCLIP_GETMOVING      = 0x2F,
+	ePROFKCLIP_STANDALLDAY,
+	ePROFKCLIP_NOTFINISHED,
+	ePROFKCLIP_BATHROOM,
+	ePROFKCLIP_DONEWITHAREA,
+	ePROFKCLIP_SAYSAYONARA,
+	ePROFKCLIP_GRAFFITISOUL   = 0x42,
+	ePROFKCLIP_DONTLOOKGOOD,
+	ePROFKCLIP_INTROUBLE,
+	ePROFKCLIP_FLAMMABLE,
+	ePROFKCLIP_FIREBALL,
+	ePROFKCLIP_LAUGHS,
+	ePROFKCLIP_UHOH,
+	ePROFKCLIP_SAYONARA,
+	ePROFKCLIP_GOTFLAG        = 0xA6,
+	ePROFKCLIP_GOTBALL,
+	ePROFKCLIP_BALLHITSGROUND = 0xAC
+};
+
+// The message windows (kind), by what their text stands on or where it is
+enum eMESSAGEWINDOW {
+	eMESSAGEWINDOW_BALLOON,       // of the character whose icon is beside it
+	eMESSAGEWINDOW_BOARD,         // black letters at the top
+	eMESSAGEWINDOW_CENTRE,
+	eMESSAGEWINDOW_TOP,
+	eMESSAGEWINDOW_BOTTOM,
+	eMESSAGEWINDOW_BOTTOMCENTRED,
+	eMESSAGEWINDOW_TRANSMISSION
+};
+
 // GetWindowState
 enum eWINDOWSTATE {
 	eWINDOWSTATE_NONE,
@@ -31,7 +78,7 @@ struct CMessageWindowManager : CDrawBase {
 	UINT                              unused_0x98;
 	UINT                              unused_0x9C;
 	UINT                              unused_0xA0;
-	eACTID                            windows[7];     // 0xA4, by kind; 6 is the transmission window
+	eACTID                            windows[7];     // 0xA4, by eMESSAGEWINDOW
 	int                               pending[7];     // 0xC0, by kind: the kind if its entry waits, else -1
 	PendingMessage   entries[7];     // 0xDC
 	int                               textNumbers[5][16];    // 0x184, read by GetTextNumber

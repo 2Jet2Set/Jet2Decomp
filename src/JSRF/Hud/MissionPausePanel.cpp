@@ -41,11 +41,11 @@ CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFL
         this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x80);
         if (owner->pauseOptions != NULL) {
             if (g_Language.Get() == eLANGUAGE_JA) {
-                new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
+                new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, eSPRITEFILE_SPRNORM, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
             } else {
-                new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, CSpriteChild::FLAG_LIT);
+                new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, eSPRITEFILE_SPRNORM, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, CSpriteChild::FLAG_LIT);
             }
-            if (owner->pauseOptions->missionKind == eMISSIONTYPE_FLAGS || owner->pauseOptions->missionKind == eMISSIONTYPE_JETFLAG) {
+            if (owner->pauseOptions->missionKind == eMISSIONTYPE_FLAG || owner->pauseOptions->missionKind == eMISSIONTYPE_JETFLAG) {
                 this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0x10);
                 this->introAnim = (Motion *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MOTION, 7);
             }

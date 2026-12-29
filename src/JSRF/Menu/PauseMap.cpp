@@ -178,7 +178,7 @@ void CPauseMap::DrawSoulMarkers() {
 // Draws the ball in a mission with one.
 void CPauseMap::DrawBallMarker() {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
-	if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALL) {
+	if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALLHOG) {
 		D3DVECTOR p;
 		if (g_CarriedBall.GetPosition(&p)) {
 			PushMatrix();
@@ -202,7 +202,7 @@ inline void CPauseMap::Exec0Event() {
 // Draws the current flag in a mission with flags.
 void CPauseMap::DrawFlagMarker() {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
-	if (owner->pauseOptions->missionKind == eMISSIONTYPE_FLAGS || owner->pauseOptions->missionKind == eMISSIONTYPE_JETFLAG) {
+	if (owner->pauseOptions->missionKind == eMISSIONTYPE_FLAG || owner->pauseOptions->missionKind == eMISSIONTYPE_JETFLAG) {
 		D3DVECTOR p;
 		if (CurrentFlagPosition(&p)) {
 			PushMatrix();

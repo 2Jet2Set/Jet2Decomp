@@ -102,6 +102,14 @@ enum eHITSIDE {
 	eHITSIDE_REARRIGHTSAMEWAY
 };
 
+// The player's last trick, by its button (CPlayer::trickType)
+enum eTRICK {
+	eTRICK_NONE,
+	eTRICK_START, // the jump, or the landing on a rail
+	eTRICK_X,
+	eTRICK_Y      // it takes the higher multipliers
+};
+
 // Where the target of a throw is, as the player skates
 enum eTHROW {
 	eTHROW_AHEAD,
@@ -797,6 +805,12 @@ struct ColliderCylinder;
 struct CSysRacePathManagerMember;
 
 struct CPlayer : CPlayerBase {
+	enum {
+		HANDPLANT_STARTS,
+		HANDPLANT_HOLDS,
+		HANDPLANT_ENDS
+	};
+
 	// How far an animation with a follow-up is (blendPhase)
 	enum {
 		BLENDPHASE_FIRST,
@@ -873,7 +887,7 @@ struct CPlayer : CPlayerBase {
 	D3DVECTOR racePlaneNormal; // 0x3B8, of the plane that was crossed
 	struct CameraRegionMember * cameraRegionMember; // 0x3C4
 	struct DeathWarpMember * deathWarpMember; // 0x3C8
-	int       deathWarpId; // 0x3CC
+	int       deathWarpId; // 0x3CC, eDEATHWARP
 	D3DVECTOR deathWarpHit; // 0x3D0
 	D3DVECTOR deathWarpPosition; // 0x3DC
 	float     respawnStepX; // 0x3E8
@@ -1020,7 +1034,7 @@ struct CPlayer : CPlayerBase {
 	float     slopeRatio;   // 0xB90
 	int       handplantHeld; // 0xB94
 	int       leavingHandplant;      // 0xB98
-	int       handplantPhase; // 0xB9C
+	int       handplantPhase; // 0xB9C, HANDPLANT_
 	UINT      handplantFrames; // 0xBA0
 	int       handplantAngleY; // 0xBA4
 	int       lastAngleFromUp; // 0xBA8
@@ -1047,7 +1061,7 @@ struct CPlayer : CPlayerBase {
 	int       throwCooldown; // 0xC0C
 	int       throwPending; // 0xC10
 	int       projectileType; // 0xC14, ePROJECTILE
-	int       ballMode; // 0xC18
+	int       ballMode; // 0xC18, CCarriedBall::THROW_
 	int       projectileTarget; // 0xC1C
 	int       ballTarget; // 0xC20
 	int       throwsBall; // 0xC24

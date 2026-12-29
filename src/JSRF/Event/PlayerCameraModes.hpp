@@ -74,8 +74,16 @@ struct PathNode {
 	UINT      neighbourCount; // 0xC0
 	BYTE      pad_0xC4[0xD0 - 0xC4];
 };
+// When a path of a route is open (CPlayerInput::IsConditionMet)
+enum ePATHCONDITION {
+	ePATHCONDITION_ALWAYS,
+	ePATHCONDITION_FLAGSTAKEN, // conditionValue of them
+	ePATHCONDITION_OWNBALL,    // the player's team has it
+	ePATHCONDITION_OTHERBALL   // another team has it
+};
+
 struct PathGraph {
-	UINT           condition;      // 0x00, for IsConditionMet
+	UINT           condition;      // 0x00, ePATHCONDITION
 	int            conditionValue; // 0x04
 	BYTE           pad_0x08[0x10 - 0x08];
 	PathNode *     nodes;          // 0x10

@@ -11,7 +11,7 @@ it.
 #include "../Menu/CUncoveredPauseMenu.hpp" // CModel
 #include "CTextBox.hpp" // CTextBox, TextLength
 #include "CMessageWindowManager.hpp" // CMessageWindowManager
-#include "../Menu/CCharacterIcon.hpp" // CCharacterIcon, made by the constructor for the type 0
+#include "../Menu/CCharacterIcon.hpp" // CCharacterIcon, made by the constructor for the balloon
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct CMessageWindow : CActBase {
@@ -46,7 +46,7 @@ struct CMessageWindow : CActBase {
 	UINT              canSkip;      // 0x70
 	int *             choices;      // 0x74, of the text box
 	UINT              buttonPrompt; // 0x78, made by SetButtonPrompt
-	int               row;          // the kind of the window, 0 to 5; in the transmission windows the row
+	int               row;          // eMESSAGEWINDOW; in the transmission windows the row
 	UINT              flags;        // 0x80
 	UINT              unused_0x84;
 	eACTID            messageBox;   // 0x88

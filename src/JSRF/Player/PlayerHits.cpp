@@ -996,7 +996,7 @@ void CPlayer::dropBall() {
 	direction.y = 1.0f;
 	direction.z = 0.0f;
 	if (this->heldItem == ITEM_BALL) {
-		g_CarriedBall.ThrowBall(this->controllerIndex, -1, &this->attachPointsWorld[ePLAYERPOINT_THROW], &direction, this->bodyPoints, 2);
+		g_CarriedBall.ThrowBall(this->controllerIndex, -1, &this->attachPointsWorld[ePLAYERPOINT_THROW], &direction, this->bodyPoints, CCarriedBall::THROW_RISE);
 		this->heldItem = ITEM_NONE;
 	}
 }
@@ -1016,7 +1016,7 @@ void CPlayer::ThrowHeldBall() {
 		RotateY(this->angles[1]);
 		TransformNormal(&direction.x, &forward.x);
 		PopMatrix();
-		g_CarriedBall.ThrowBall(this->controllerIndex, -1, &this->attachPointsWorld[ePLAYERPOINT_THROW], &direction, this->bodyPoints, 3);
+		g_CarriedBall.ThrowBall(this->controllerIndex, -1, &this->attachPointsWorld[ePLAYERPOINT_THROW], &direction, this->bodyPoints, CCarriedBall::THROW_HIGH_LAUNCH);
 		this->heldItem = ITEM_NONE;
 	}
 }

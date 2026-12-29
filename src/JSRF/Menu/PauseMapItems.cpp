@@ -222,7 +222,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 				TranslateCoord(&position.x);
 				Scale(this->scale, this->scale, this->scale);
 				if (this->sprites[eMAPSPRITE_PERSON] != NULL) this->sprites[eMAPSPRITE_PERSON]->Draw(NULL, 0.0f);
-				if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALL && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[eMAPSPRITE_BALL] != NULL) {
+				if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALLHOG && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[eMAPSPRITE_BALL] != NULL) {
 					this->sprites[eMAPSPRITE_BALL]->Draw(NULL, 0.0f);
 				}
 				PopMatrix();
@@ -238,7 +238,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 				RotateY(owner->players[i].angle + 0x8000);
 				Scale(this->scale, this->scale, this->scale);
 				if (this->sprites[eMAPSPRITE_PLAYER] != NULL) this->sprites[eMAPSPRITE_PLAYER]->Draw(NULL, 0.0f);
-				if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALL && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[eMAPSPRITE_BALL] != NULL) {
+				if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALLHOG && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[eMAPSPRITE_BALL] != NULL) {
 					this->sprites[eMAPSPRITE_BALL]->Draw(NULL, 0.0f);
 				}
 				PopMatrix();

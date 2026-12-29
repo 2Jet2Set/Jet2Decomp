@@ -16,6 +16,14 @@ struct CarryEntry {
 };
 
 struct CCarriedBall {
+	// ThrowBall's modes: the entry of g_ballThrowKinds
+	enum {
+		THROW_PASS,       // to a team mate
+		THROW_LAUNCH,     // the throw ahead
+		THROW_RISE,       // dropped by a hit
+		THROW_HIGH_LAUNCH // lost in a crash
+	};
+
 	enum {
 		STATE_FREE,
 		STATE_PASSED,  // on its way to a team mate

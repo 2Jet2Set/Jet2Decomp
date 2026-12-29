@@ -446,9 +446,64 @@ struct ActIdList {
 
 #include "MissionStats.hpp"
 
+// What Professor K comments on (CMission::profKModeSettings): [0], about the first player's side
+enum ePROFKFIRST {
+	ePROFKFIRST_FLAGTAKEN    = 1 <<  0,
+	ePROFKFIRST_BALLTAKEN    = 1 <<  1,
+	ePROFKFIRST_BALLONGROUND = 1 <<  2,
+	ePROFKFIRST_PLAYEROUT    = 1 <<  3,
+	ePROFKFIRST_TWOLEFT      = 1 <<  4,
+	ePROFKFIRST_FLAGSTRAIL   = 1 <<  5,
+	ePROFKFIRST_RACETRAIL    = 1 <<  6,
+	ePROFKFIRST_FLAGSLEAD    = 1 <<  7,
+	ePROFKFIRST_RACELEAD     = 1 <<  8,
+	ePROFKFIRST_AREADONE     = 1 <<  9
+};
+
+// [1], about what the first player does
+enum ePROFKPLAYER {
+	ePROFKPLAYER_COMBO        = 1 <<  0,
+	ePROFKPLAYER_GRINDCOMBO   = 1 <<  1,
+	ePROFKPLAYER_GOODJOB      = 1 <<  2,
+	ePROFKPLAYER_LONGIDLE     = 1 <<  3,
+	ePROFKPLAYER_LOWSTAMINA   = 1 <<  4,
+	ePROFKPLAYER_BURNS        = 1 <<  5,
+	ePROFKPLAYER_DROWNS       = 1 <<  6,
+	ePROFKPLAYER_PIT          = 1 <<  7,
+	ePROFKPLAYER_GRAFFITISOUL = 1 <<  8,
+	ePROFKPLAYER_NOTFINISHED  = 1 <<  9
+};
+
+// [3], about whoever it is
+enum ePROFKANYONE {
+	ePROFKANYONE_FLAGTAKEN    = 1 <<  0,
+	ePROFKANYONE_BALLTAKEN    = 1 <<  1,
+	ePROFKANYONE_BALLONGROUND = 1 <<  2,
+	ePROFKANYONE_PLAYEROUT    = 1 <<  3,
+	ePROFKANYONE_TWOLEFT      = 1 <<  4,
+	ePROFKANYONE_LASTMINUTE   = 1 <<  5,
+	ePROFKANYONE_TAGSLEAD     = 1 <<  6,
+	ePROFKANYONE_FLAGSLEAD    = 1 <<  7,
+	ePROFKANYONE_RACELEAD     = 1 <<  8,
+	ePROFKANYONE_TAGSTRAIL    = 1 <<  9,
+	ePROFKANYONE_FLAGSTRAIL   = 1 << 10,
+	ePROFKANYONE_RACETRAIL    = 1 << 11,
+	ePROFKANYONE_FIRSTLAPOVER = 1 << 12,
+	ePROFKANYONE_LASTLAP      = 1 << 13
+};
+
 // A mission: loads its files and runs its commands. In each frame the function of the state
 // nextState is called.
 struct CMission : CActBase {
+	// What a text of a command does when it has ended (showTextSequencing and the two like it)
+	enum {
+		SEQUENCE_END,
+		SEQUENCE_NEXT,       // the text of the next command follows
+		SEQUENCE_WRITE_NEXT, // the same, once the command's flags are written
+		SEQUENCE_WRITE_END,
+		SEQUENCE_STOP        // of the next command: its text is not shown
+	};
+
 	BOOL   loadOnly;                           // 0x44
 	UINT   setupProgress;                      // 0x48, 1 the bin is loaded, 2 the stage too, 3 all is made
 	UINT   chapter;                            // 0x4C
@@ -522,7 +577,7 @@ struct CMission : CActBase {
 	DWORD  selectButtonPressed;                // 0xFE8, a button was pressed in the character select
 	DWORD  selectFadeStarted;                  // 0xFEC, the character select is fading out
 	DWORD  keepStage;                           // 0xFF0, the stage is not freed: the tutorial needs it
-	UINT   profKModeSettings[4];               // 0xFF4, what Professor K comments on, as bits
+	UINT   profKModeSettings[4];               // 0xFF4, ePROFKFIRST, ePROFKPLAYER, none, ePROFKANYONE
 	DWORD  profKClipsPlayed[4];                // 0x1004, the bits of profKModeSettings that are done
 	int    lastFlagsLeft;                      // 0x1014, the flags left at the last pass
 	int    lastBallTeam;                       // 0x1018, the team that carried the ball at the last pass
@@ -912,12 +967,19 @@ struct CharPreviewList {
 
 // The character select: a preview for the highlighted character and one on each side of it
 struct CCharacterSelect : CActBase {
+	enum {
+		LOAD_IDLE,  // until another character is highlighted
+		LOAD_START,
+		LOAD_NEXT,
+		LOAD_WAIT   // for the file
+	};
+
 	CharPreviewList *        charPreviews;
 	Coordinates *            coords;        // 0x48
 	Route *                  playerPaths[3]; // 0x4C, by the pathIndices of the slot
 	PlayerStart   perPlayer[32];            // 0x58, by player slot
 	D3DVECTOR                endPos[32];    // 0x6D8
-	UINT                     loadStep;     // the case of Exec0Default
+	UINT                     loadStep;     // LOAD_
 	UINT                     highlightedSlot; // 0x85C
 	UINT                     pendingIndex;
 	UINT                     pendingChars[9]; // 0x864, the characters still to be loaded

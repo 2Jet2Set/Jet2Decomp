@@ -852,19 +852,19 @@ void CPlayerInput::SkipInput() {
 // own team, or with another.
 BOOL CPlayerInput::IsConditionMet(PathGraph * condition) {
 	switch (condition->condition) {
-	case 0:
+	case ePATHCONDITION_ALWAYS:
 		return TRUE;
-	case 1:
+	case ePATHCONDITION_FLAGSTAKEN:
 		if (FlagsTaken() == condition->conditionValue) {
 			return TRUE;
 		}
 		break;
-	case 2:
+	case ePATHCONDITION_OWNBALL:
 		if (g_CarriedBall.IsCarriedByTeam(this->team)) {
 			return TRUE;
 		}
 		break;
-	case 3: {
+	case ePATHCONDITION_OTHERBALL: {
 		int player;
 		int team;
 		if (g_CarriedBall.GetCarrier(&player, &team) && team != this->team) {
