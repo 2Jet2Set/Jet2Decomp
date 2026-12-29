@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Input/PlayerRumble.cpp
-The object after PlayerStateTables: the order the compiler emits PlayerStateTables in ends there.
+What a hit does to the pad, and the sounds of a tired and of a falling player.
 */
 
 #include "../Player/PlayerStateTables.hpp"
@@ -7,7 +7,7 @@ The object after PlayerStateTables: the order the compiler emits PlayerStateTabl
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-// Starts the rumble pattern 0 of the controller of the player (called by DealDamage).
+// Shakes the player's pad, if a pad drives the player.
 // Address: 0x000A1C20
 // Status: matching
 void CPlayer::RumbleHit() {
@@ -31,7 +31,7 @@ void CPlayer::StartFallVoice() {
 	}
 }
 
-// Moves the voice of the fall with the player while it plays and drops the handle when it ends.
+// Moves the voice of the fall with the player and forgets it when it has ended.
 // Address: 0x000A1CA0
 // Status: matching
 void CPlayer::FollowFallVoice() {

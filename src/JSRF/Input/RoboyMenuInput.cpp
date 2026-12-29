@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Input/RoboyMenuInput.cpp
-Object 0x00074D60-0x000776EF: CRoboyMenuFull, the full
-garage menu, and the global resetHighScores.
-
-The code at
-0x000776F0-0x0007820D belongs to CPauseScreen (0x000776F0 is slot 1 of
-its vtable 0x001CCD18, the helpers after it work on its fields and are called
-by its constructor), so it is in PauseScreen.cpp. See that file.
+The input of CRoboyMenuFull, the garage menu; its pages; and the default high scores.
 */
 
 #include <string.h>
@@ -29,8 +23,7 @@ void CreateFullRoboyMenu(void * unused, DWORD inGarage) {
 
 // Address: 0x00075E90
 // Status: matching
-// Select (A or start): acts on the selected item of the current page and
-// plays the select sound.
+// Acts on the selected item of the page.
 void CRoboyMenuFull::SelectItem() {
 	SXboxSaveInfoHeader headers[9];
 	switch (this->page) {
@@ -205,8 +198,7 @@ void CRoboyMenuFull::SelectItem() {
 
 // Address: 0x00076660
 // Status: matching
-// Back (B or back): returns to the parent page, or leaves the menu from page
-// 0; plays the back sound.
+// Goes back to the parent page, or closes the menu from the main page.
 void CRoboyMenuFull::GoBack() {
 	int parent;
 	switch (this->page) {
@@ -257,7 +249,7 @@ void CRoboyMenuFull::GoBack() {
 
 // Address: 0x00076850
 // Status: matching
-// Cursor up: previous item (wrapping), skipping disabled items on pages 8-11.
+// To the item above, from the first to the last; the stages of the test runs (8 to 11) pass over disabled ones.
 void CRoboyMenuFull::CursorUp() {
 	switch (this->page) {
 	case 13:
@@ -300,7 +292,7 @@ void CRoboyMenuFull::CursorUp() {
 
 // Address: 0x000769F0
 // Status: matching
-// Cursor down: next item (wrapping), skipping disabled items on pages 8-11.
+// To the item below, as CursorUp.
 void CRoboyMenuFull::CursorDown() {
 	switch (this->page) {
 	case 13:
@@ -343,9 +335,7 @@ void CRoboyMenuFull::CursorDown() {
 
 // Address: 0x00076BA0
 // Status: matching
-// Cursor left: previous item on pages 0, 1, 3 and 6; on page 13 turns the
-// selected setting down (rumble wraps and rumbles once when switched on,
-// the volumes step by 0.05 down to 0).
+// To the item on the left where a page has them in a row; on the options page turns the setting down.
 void CRoboyMenuFull::CursorLeft() {
 	float volume;
 	switch (this->page) {
@@ -376,6 +366,7 @@ void CRoboyMenuFull::CursorLeft() {
 			if (this->items[this->page][this->pages[this->page].selection].value < 0) {
 				this->items[this->page][this->pages[this->page].selection].value = 1;
 			}
+			// a defect: the pad shakes only if rumble was on already; the new setting is saved in SelectItem
 			if (this->items[this->page][this->pages[this->page].selection].value == 1) {
 				g_rumble.Start(g_activeController, 1, NULL);
 			}
@@ -413,8 +404,7 @@ void CRoboyMenuFull::CursorLeft() {
 
 // Address: 0x00076DC0
 // Status: matching
-// Cursor right: next item on pages 0, 1, 3 and 6; on page 13 turns the
-// selected setting up (volumes up to 1).
+// To the item on the right, as CursorLeft; on the options page turns the setting up.
 void CRoboyMenuFull::CursorRight() {
 	float volume;
 	switch (this->page) {
@@ -482,9 +472,8 @@ void CRoboyMenuFull::CursorRight() {
 
 // Address: 0x00077000
 // Status: matching
-// Reads the active controller: A/start select, B/back go back, the d-pad and
-// the left stick move the cursor. A held direction repeats after a delay that
-// shortens from 15 frames down to 10; a stick direction moves once at once.
+// Reads the active controller. A direction that is held repeats after 15 frames, then faster, down to 10. The
+// timers 0 to 3 are for the d-pad, 4 to 7 for the left stick.
 void CRoboyMenuFull::PollController() {
 	if (!this->inputEnabled) {
 		return;
@@ -652,15 +641,12 @@ void CRoboyMenuFull::PollController() {
 
 // Address: 0x00077400
 // Status: matching
-// Fills the high score tables of the four test runs with the default scores:
-// four from the per-stage target tables and a fixed fifth, by five
-// characters. m_dwMinute is never written (the original leaves it
-// uninitialized).
+// Fills the high scores of the four test runs: four scores of the stage's ranks and a fixed worst one.
 void resetHighScores() {
 	ePLAYERCHARID characters[5] = {
 		ePLAYERCHARID_BEAT, ePLAYERCHARID_CORN, ePLAYERCHARID_GUM, ePLAYERCHARID_COMBO, ePLAYERCHARID_YOYO
 	};
-	STestRunScoreUnpacked score;
+	STestRunScoreUnpacked score; // a defect: m_dwMinute is not set; nothing reads the date and the time
 	DWORD stageId;
 	int i;
 	int rank;
@@ -743,6 +729,8 @@ void resetHighScores() {
 	}
 }
 
+// 0 the main page, 1 system, 3 tutorial, 5 music, 6 the test runs, 8 to 11 the stages of each of them, 12
+// saving, 13 options. 2 and 4 have no page: the characters and the graffiti are menus of their own.
 // Address: 0x0020CFC0
 RoboyMenuPage g_roboyMenuPages[17] = {
 	{ 0, 6, 0, -1 },

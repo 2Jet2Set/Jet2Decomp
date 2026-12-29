@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Core/CTextureSlots.cpp
-Object 0x0006E000-0x0006E90F: CTextureSlots, texture
-slots by key.
-
-Order. The constructor and the five small members use nothing defined behind
-them and come out first. The scalar deleting destructor waits for the
-destructor, and every member that takes or frees a node waits for Link or
-Free, the inline members at the end of the file: they follow in source order.
+CTextureSlots finds, loads and frees textures by key.
 */
 
 #include <string.h>
@@ -76,8 +70,8 @@ void CTextureSlots::SetKey101Index(UINT index) {
 
 // Address: 0x0006E130
 // Status: matching
-// Slot of a key, -1 if absent; keys 0x100 and 0x101 stand for the current
-// entries of key100Handles and key101Handles.
+// The slot of a key, -1 if it has none. 0x100 and 0x101 stand for the current entries of
+// key100Handles and key101Handles.
 int CTextureSlots::getTexIndex(UINT key) {
 	switch (key) {
 	case 0x100:
@@ -99,7 +93,7 @@ int CTextureSlots::getTexIndex(UINT key) {
 // Status: matching
 // CTextureSlots::`scalar_deleting_destructor', generated with the global.
 
-// A texture record of the files: the key, then the description, then the data
+// A texture as the files hold it; the data follow
 struct TextureRecord {
 	UINT        key;
 	DWORD       unused_0x04[3];
@@ -108,9 +102,7 @@ struct TextureRecord {
 
 // Address: 0x0006E1C0
 // Status: matching
-// Takes a reference to the texture of a texture record (key, then a 16-byte
-// description at +0x10 and the data at +0x20): a known key gains a reference,
-// a new one gets a node and a slot that CMGameGL loads. Returns the key.
+// Takes a reference to the texture of a TextureRecord, and loads the texture if its key is new. Returns the key.
 DWORD CTextureSlots::ParseTexture(void * texData) {
 	TextureRecord * record = (TextureRecord *)texData;
 	UINT key = record->key;
@@ -152,15 +144,14 @@ DWORD CTextureSlots::ParseTexture(void * texData) {
 			this->slotUsed[slot] = TRUE;
 			g_pMGameGLInterface->LoadTexture(slot, &desc);
 		}
-		node->slot = slot;
+		node->slot = slot; // a defect: 500 if no slot is free, and ReleaseTexture frees slot 500
 	}
 	return key;
 }
 
 // Address: 0x0006E360
 // Status: matching
-// Makes a new key (0x10000-0x100FF, skipping keys in use) with a render
-// target of size by size pixels in its slot (flags 0x21002); returns the key.
+// A new key (0x10000 to 0x100FF) with a render target of size by size pixels.
 UINT CTextureSlots::CreateRenderTargetKey(UINT size) {
 	TextureSlot * node;
 	UINT key;
@@ -207,7 +198,7 @@ UINT CTextureSlots::CreateRenderTargetKey(UINT size) {
 
 // Address: 0x0006E4E0
 // Status: matching
-// As CreateRenderTargetKey with the flags 0x20806.
+// As CreateRenderTargetKey, but with the flags 0x20806.
 UINT CTextureSlots::CreateBlankTextureKey(UINT size) {
 	TextureSlot * node;
 	UINT key;
@@ -253,7 +244,7 @@ UINT CTextureSlots::CreateBlankTextureKey(UINT size) {
 }
 
 // Address: 0x0020CC40
-// Keys of LoadFixedKeyTexture
+// The keys of the two pictures of the default marks
 static UINT g_fixedTextureKeys[2] = { 0x102, 0x103 };
 
 // Address: 0x0018AF50
@@ -267,9 +258,7 @@ CTextureSlots g_textureSlots;
 
 // Address: 0x0006E660
 // Status: matching
-// Loads texture into the slot of key 0x102 or 0x103 (index 0 or 1), taking a
-// node and a slot for the key first if it has none. Without a free node the
-// original reads the slot through a null pointer.
+// Loads the pixels at texture under key 0x102 or 0x103 (index 0 or 1). Returns the key.
 UINT CTextureSlots::LoadFixedKeyTexture(int index, UINT texture) {
 	UINT key = g_fixedTextureKeys[index];
 	UINT bucket = key & 0xFF;
@@ -305,15 +294,13 @@ load:
 	desc.dimensions = 0x400;
 	desc.flags = 0x1000206;
 	desc.levels = 0;
-	g_pMGameGLInterface->LoadTexture(node->slot, &desc);
+	g_pMGameGLInterface->LoadTexture(node->slot, &desc); // a defect: node is NULL if no node was free
 	return key;
 }
 
 // Address: 0x0006E7B0
 // Status: matching
-// Drops a reference to a key; the last one frees its node and slot. The free
-// count rises on every call, also when references remain (as in the
-// original).
+// Drops a reference to a key; the last one frees its node and slot.
 void CTextureSlots::ReleaseTexture(UINT key) {
 	for (TextureSlot * node = this->buckets[key & 0xFF]; node != NULL; node = node->next) {
 		if (node->key == key) {
@@ -328,7 +315,7 @@ void CTextureSlots::ReleaseTexture(UINT key) {
 				this->slotUsed[node->slot] = FALSE;
 				g_pMGameGLInterface->FreeTextures(node->slot);
 			}
-			this->freeCount++;
+			this->freeCount++; // a defect: also while references remain; nothing reads the count
 			return;
 		}
 	}
@@ -336,10 +323,10 @@ void CTextureSlots::ReleaseTexture(UINT key) {
 
 // Address: 0x0006E860
 // Status: matching
-// Takes the textures of a list of records (each a size, then the record) and
-// returns a block of their keys: the count, then the keys.
+// Takes the textures of a list: a size and a TextureRecord each, up to a size of 0. Returns a block of
+// their keys, the count first.
 DWORD CTextureSlots::ParseTextureList(void * records) {
-	UINT keys[100];
+	UINT keys[100]; // a defect: the length of the list is not checked
 	UINT count = 0;
 	DWORD * record = (DWORD *)records;
 	DWORD size = *record;
@@ -360,7 +347,7 @@ DWORD CTextureSlots::ParseTextureList(void * records) {
 
 // Address: 0x0006E8D0
 // Status: matching
-// Releases the keys of a block made by ParseTextureList and frees it.
+// Releases the textures of a block of ParseTextureList and frees it.
 void CTextureSlots::ReleaseTextureList(DWORD handle) {
 	UINT * block = (UINT *)handle;
 	for (UINT i = 0; i < block[0]; i++) {
@@ -369,12 +356,12 @@ void CTextureSlots::ReleaseTextureList(DWORD handle) {
 	operator delete(block);
 }
 
-// The scalar deleting destructor 0x0006E190 has the body.
+// The inline members stand last: ahead of their callers the functions come out in another order.
 inline CTextureSlots::~CTextureSlots() {
 	operator delete(this->pool);
 }
 
-// Gives a node its key and its first reference and appends it to the key's bucket.
+// Gives a node its key and its first reference and puts it at the end of its bucket.
 inline void CTextureSlots::Link(TextureSlot * node, UINT key, UINT bucket) {
 	node->key = key;
 	node->refCount = 1;

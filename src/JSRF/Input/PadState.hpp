@@ -1,8 +1,8 @@
 /* JSRF Decompilation: JSRF/Input/PadState.hpp
-The state of one pad as CMusashi keeps it (0xB0 bytes, four from CMusashi + 0x14), copied whole from the controller
-device and turned into the game's inputs by readInput: the sticks as integers of about +-10000, the buttons as three
-words in which bit 7 of a byte means "pressed" (the analog buttons count from 0x80 on) and the hat angle in hundredths
-of a degree (-1 when it is centered, and when the controller is not connected). */
+A pad as CMusashi keeps it, copied whole from the controller device: the sticks from about -10000 to 10000,
+the buttons as three words in which bit 7 of a byte means pressed (the analog buttons count from 0x80 on), and
+the hat in hundredths of a degree, -1 when it is centred or there is no pad.
+*/
 
 #ifndef PADSTATE_HPP
 #define PADSTATE_HPP

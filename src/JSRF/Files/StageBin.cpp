@@ -614,9 +614,8 @@ StageBin::StageBin(void * stgBinBuf) {
 	this->fileRails = (GrindPathGroup **)((BYTE *)stgBinBuf + this->fileBuf->rails);
 	RELOCATE(GrindPathGroup, *this->fileRails, this->fileRails);
 	for (i = 0; i < 0x400; i++) {
-		UINT offset = (UINT)(*this->fileRails)[i].grindPaths;
-		if (offset != 0) {
-			(*this->fileRails)[i].grindPaths = (GrindPath **)((BYTE *)this->fileRails + offset);
+		if ((*this->fileRails)[i].grindPaths != NULL) {
+			RELOCATE(GrindPath *, (*this->fileRails)[i].grindPaths, this->fileRails);
 			GrindPath ** paths = (*this->fileRails)[i].grindPaths;
 			for (UINT j = 0; j < (*this->fileRails)[i].cnt; j++) {
 				RELOCATE(GrindPath, paths[j], this->fileRails);

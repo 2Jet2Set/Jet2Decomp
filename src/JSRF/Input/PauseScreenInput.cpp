@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Input/PauseScreenInput.cpp
-CPauseScreen, 0x00078B50-0x00079740.
+The input of CPauseScreen, and SpawnMenuFromFlags, which opens the pause menus.
 */
 
 #include "../Menu/PauseScreen.hpp"
@@ -10,10 +10,7 @@ CPauseScreen, 0x00078B50-0x00079740.
 
 // Address: 0x00078B50
 // Status: matching
-// Creates the 0x1167 action from the bits of global 0x1B3 (none while global
-// 0x1B4 is set): CPauseScreen in mode 1 or 0 (bit 31, by bit 0) or
-// mode 2 (bit 30), or CUncoveredPauseMenu (bit 29). Returns TRUE when it
-// created one.
+// Opens the pause menu that SetPauseMenuFlag has allowed, but none during a countdown. TRUE if it opened one.
 BOOL SpawnMenuFromFlags(CActBase * lpParent, DWORD missionId) {
 	DWORD flags;
 	if (g_lpActMan->GetGlobal(eGLOBAL_COUNTDOWN) != 0) {
@@ -42,29 +39,13 @@ BOOL SpawnMenuFromFlags(CActBase * lpParent, DWORD missionId) {
 
 // Address: 0x00078CC0
 // Status: matching
-// The cases are in the order 6, 1, 0, and case 0 reads the selection into a
-// local before it indexes the items: with case 0 first, or the selection
-// inline, the temporaries from the inner switch on use other registers than
-// the original (eax/ecx/edx rotated).
-// Select (A or start).
+// Acts on the selected item of the page.
 void CPauseScreen::SelectItem() {
 	SXboxSaveInfoHeader headers[9];
 	int i;
 	switch (this->page) {
-	case 6:
-		this->page = 0;
-		playSound(eSFXFILE_SYS, 0, NULL);
-		break;
-	case 1:
-		g_lpActMan->SetGlobal(eGLOBAL_CHANGECHARACTER, 1);
-		g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, g_portraitCharIds[this->items[1][this->pages[1].selection].id]);
-		this->flags |= 0x40000000;
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
-		playSound(eSFXFILE_SYS, 2, NULL);
-		break;
-	case 0:
-		int selection = this->pages[0].selection;
+	case 0: {
+		int selection = this->pages[0].selection; // written out in the next line it compiles differently
 		this->page = this->items[0][selection].page;
 		switch (this->page) {
 		case 1:
@@ -126,11 +107,24 @@ void CPauseScreen::SelectItem() {
 		}
 		break;
 	}
+	case 1:
+		g_lpActMan->SetGlobal(eGLOBAL_CHANGECHARACTER, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, g_portraitCharIds[this->items[1][this->pages[1].selection].id]);
+		this->flags |= 0x40000000;
+		this->SetDelete(this);
+		this->SetDeleteChild(this->m_lpChild);
+		playSound(eSFXFILE_SYS, 2, NULL);
+		break;
+	case 6:
+		this->page = 0;
+		playSound(eSFXFILE_SYS, 0, NULL);
+		break;
+	}
 }
 
 // Address: 0x00079030
 // Status: matching
-// Back (B or back).
+// Goes back to the main page, or closes the screen from there.
 void CPauseScreen::GoBack() {
 	switch (this->page) {
 	case 0:
@@ -183,9 +177,8 @@ void CPauseScreen::NextMap() {
 
 // Address: 0x000791C0
 // Status: matching
-// Grid search: from start, follow the down links (wrapping to the next
-// column through the left link of the column start) to the first enabled
-// item; stop when reaching stop.
+// The first enabled item from start on: down the column, then down each column to its left. Gives stop
+// when it comes by there first.
 int CPauseScreen::FindEnabledInGrid(int page, int start, int stop) {
 	PauseItem * items = this->items[page];
 	int cur;
@@ -209,7 +202,7 @@ int CPauseScreen::FindEnabledInGrid(int page, int start, int stop) {
 
 // Address: 0x00079210
 // Status: matching
-// Follows a link of the items of a page to the next enabled item.
+// The first enabled item down the column of start, else by FindEnabledInGrid from the column to the right on.
 int CPauseScreen::FindEnabledDown(int page, int start, int stop) {
 	int cur = start;
 	while (!this->items[page][cur].enabled) {
@@ -226,7 +219,7 @@ int CPauseScreen::FindEnabledDown(int page, int start, int stop) {
 
 // Address: 0x00079280
 // Status: matching
-// As FindEnabledDown, along another link.
+// The first enabled item along the row of start, else by FindEnabledInGrid from the item above on.
 int CPauseScreen::FindEnabledRight(int page, int start, int stop) {
 	int cur = start;
 	while (!this->items[page][cur].enabled) {
@@ -243,7 +236,7 @@ int CPauseScreen::FindEnabledRight(int page, int start, int stop) {
 
 // Address: 0x000792F0
 // Status: matching
-// As FindEnabledDown, along another link.
+// The first enabled item along the row of start, else by FindEnabledInGrid from the item below on.
 int CPauseScreen::FindEnabledRightDown(int page, int start, int stop) {
 	int cur = start;
 	while (!this->items[page][cur].enabled) {
@@ -260,7 +253,7 @@ int CPauseScreen::FindEnabledRightDown(int page, int start, int stop) {
 
 // Address: 0x00079360
 // Status: matching
-// Cursor up: previous enabled item on page 0, the up neighbour on page 1.
+// To the enabled item above, on the main page and on the page of the characters.
 void CPauseScreen::MoveCursorUp() {
 	switch (this->page) {
 	case 0: {
@@ -300,7 +293,7 @@ void CPauseScreen::MoveCursorUp() {
 
 // Address: 0x00079440
 // Status: matching
-// Cursor down.
+// To the enabled item below, as MoveCursorUp.
 void CPauseScreen::MoveCursorDown() {
 	switch (this->page) {
 	case 0: {
@@ -340,8 +333,8 @@ void CPauseScreen::MoveCursorDown() {
 
 // Address: 0x00079520
 // Status: matching
-// Cursor left: the left neighbour on page 1; on page 3 the previous enabled
-// entry, recreating child 4 for it.
+// To the enabled item on the left on the page of the characters; to the stage before,
+// with its goals, on the map.
 void CPauseScreen::MoveCursorLeft() {
 	switch (this->page) {
 	case 1: {
@@ -385,7 +378,7 @@ void CPauseScreen::MoveCursorLeft() {
 
 // Address: 0x00079630
 // Status: matching
-// Cursor right.
+// To the item on the right or to the next stage, as MoveCursorLeft.
 void CPauseScreen::MoveCursorRight() {
 	switch (this->page) {
 	case 1: {
@@ -432,8 +425,7 @@ void CPauseScreen::MoveCursorRight() {
 
 // Address: 0x00079740
 // Status: matching
-// Reads the active controller, like CRoboyMenuFull::PollController; buttons
-// 0x100 and 0x200 switch the map (shownMap).
+// Reads the active controller as CRoboyMenuFull::PollController does; the triggers change the map.
 void CPauseScreen::ReadInput() {
 	if (g_activeControllerInput.pressedButtonMask & ePAD_A) {
 		this->SelectItem();

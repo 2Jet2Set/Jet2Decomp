@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Core/CLastStage.hpp
-Declarations for the object at 0x000E34F0 (see CLastStage.cpp): the action
-CLastStage (vtable 0x001CECD8, 0x60 bytes) that plays four animations.
+CLastStage (vtable 0x001CECD8), the animated models and the effect of the last stage.
 */
 
 #ifndef CLASTSTAGE_HPP
@@ -14,10 +13,10 @@ CLastStage (vtable 0x001CECD8, 0x60 bytes) that plays four animations.
 void __cdecl EndEffect(int handle);
 
 struct CLastStage : CActBase {
-	CModel ** models;       // 0x44, four models
+	CModel ** models;       // 0x44, four
 	Motion * *    animations; // 0x48, the animation of each
 	float       frames[4];  // 0x4C, the frame of each
-	int         effect;     // 0x5C, the handle of the effect that CEffectManager::CreateEffect started
+	int         effect;     // 0x5C, the handle from CEffectManager::CreateEffect
 
 	CLastStage(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
 	virtual ~CLastStage();
@@ -27,7 +26,6 @@ struct CLastStage : CActBase {
 	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
-// Makes the action
 void MakeLastStage(CActBase * lpParent);
 
 #endif

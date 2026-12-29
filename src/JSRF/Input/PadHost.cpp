@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Input/PadHost.cpp
-Object 0x00065940-0x00065CAF: the input state. initInputs clears g_inputs and
-asks CMusashi to read the pads, readInput turns CMusashi's pad state into
-g_inputs once per frame, DisarmButtons clears the "armed" flags.
-
+The pads as the game reads them: once a frame the four controllers of CMusashi become g_inputs.
 */
 
 #include "PadHost.hpp"
@@ -35,20 +32,19 @@ void __cdecl InitInputs(void) {
 
 // Address: 0x000659C0
 // Status: matching
-// The old held and start masks are read into locals ahead of the five button statements (held first); the edges and the
-// new masks are made from them, and the entry's down mask is stored last. The triggers are bytes 2 and 3 of the second
-// button word; the button words declared c, b, a give b and c their registers and a its place on the stack.
+// Turns the controllers of CMusashi into g_inputs. A button that is down at DisarmButtons counts
+// only after it has been let go.
 void __stdcall readInput(void) {
 	g_lpMusashi->ReadControllers();
 	UINT i = 0;
 	do {
 		PadState * pad = &g_lpMusashi->controllers[i];
-		int c = pad->buttonsC;
+		int c = pad->buttonsC; // in the order a, b, c it compiles differently
 		int b = pad->buttonsB;
 		int a = pad->buttonsA;
 		UINT down = (((((((((((BIT(c, 31) << 1 | BIT(c, 23)) << 1 | BIT(b, 31)) << 1 | BIT(b, 23)) << 1 | BIT(b, 15)) << 1 |
 			BIT(a, 31)) << 1 | BIT(a, 23)) << 1 | BIT(b, 7)) << 1 | BIT(a, 15)) << 1 | BIT(a, 7)) << 1 | BIT(c, 15)) << 1 | BIT(c, 7));
-		int hat = pad->hat;
+		int hat = pad->hat; // in hundredths of a degree
 		if (hat != -1) {
 			if (hat <= 0x1194 || hat >= 0x7B0C) {
 				down |= ePAD_UP;
@@ -63,6 +59,7 @@ void __stdcall readInput(void) {
 				down |= ePAD_RIGHT;
 			}
 		}
+		// held is read first and downButtonMask set last: otherwise it compiles differently
 		UINT held = g_inputs[i].heldButtonMask;
 		UINT start = g_inputs[i].armedButtonMask;
 		g_inputs[i].pressedButtonMask = ~held & start & down;
@@ -80,7 +77,7 @@ void __stdcall readInput(void) {
 		g_inputs[i].rTrigger = (float)((pad->buttonsB >> 24) & 0xFF) * (1.0f / 255.0f);
 		g_inputs[i].lStickAngle = xyToAngle(g_inputs[i].lStickX, -g_inputs[i].lStickY);
 		float magnitude = FSqrt(g_inputs[i].lStickX * g_inputs[i].lStickX + g_inputs[i].lStickY * g_inputs[i].lStickY) / FSqrt(2.0f);
-		if (magnitude < 0.25f) {
+		if (magnitude < 0.25f) { // 0 below 0.25, full above 0.7, linear between
 			magnitude = 0.0f;
 		} else if (magnitude > 0.7f) {
 			magnitude = 1.0f;

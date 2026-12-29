@@ -1,18 +1,15 @@
 /* JSRF Decompilation: JSRF/Input/VersusModeSelectInput.cpp
-Object 0x00139B50-0x0013A52B: the other members of the action CVersusModeSelect (declared in
-VersusModeSelect.hpp): the four handlers of the steps 0 to 3, which Exec0Default jumps to (at 0x00139B50,
-0x00139C00, 0x00139CF0 and 0x00139F40), the handler of step 4, DrawListDefault
-(slot 3) and Exec0Default (slot 1), then the jump tables of the latter.
+The input of CVersusModeSelect, by step, its states and the order of its drawing.
 */
 
 #include "PadHost.hpp"
 #include "../Menu/VersusModeSelect.hpp"
 #include "../Event/CFadeManager.hpp"
 
-// Merge each pad byte at each test: caching a partial merge changes VC7 register allocation.
+// The buttons of the four pads as one; each test makes them anew, as from a variable it compiles differently
 #define MERGED_PAD_BUTTONS(buttons) ((buttons) | ((buttons) >> 8) | ((buttons) >> 16) | ((buttons) >> 24))
 
-// Plays sound `id` of kind 8 on the sound manager, if there is one (written out at each place in the original)
+// PlayMenuSound written out, for the places where the original does not call it
 #define PLAY_MENU_SOUND(id) \
 	do { \
 		CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER); \
@@ -23,9 +20,7 @@ VersusModeSelect.hpp): the four handlers of the steps 0 to 3, which Exec0Default
 
 // Address: 0x00139B50
 // Status: matching
-// Step 0 (the kind of game): a button of the cancel kind (0xA) goes back to state 3 (the page closes), the
-// d-pad (0x40 or 0x80) switches the kind, a button of the pick kind (0x5) moves on to step 1. The
-// buttons of the four pads are merged first.
+// The kind of game: cancel leaves the page, left and right change the kind, confirm goes on to the game.
 void CVersusModeSelect::ReadKindInput() {
 
 	UINT pressed = this->buttons;
@@ -54,9 +49,7 @@ void CVersusModeSelect::ReadKindInput() {
 
 // Address: 0x00139C00
 // Status: matching
-// Step 1 (the second row): a button of the cancel kind goes back to step 0, the d-pad moves the game
-// (0 to 4, wrapping), a button of the pick kind moves on to step 2 and finds the first entry of
-// the third row that gameStageMasks allows (the mask 0x60), starting at the one that was selected.
+// The game: confirm goes on to the stages, to the first from the last choice on that stageMask allows.
 void CVersusModeSelect::ReadGameInput() {
 	UINT pressed = this->buttons;
 	if ((MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_CANCEL) != 0) {
@@ -94,10 +87,9 @@ void CVersusModeSelect::ReadGameInput() {
 
 // Address: 0x00139CF0
 // Status: matching
-// Step 2 (the third row, the stage list): a cancel button goes back to step 1; the buttons 0x10 and 0x20
-// jump between the two halves of the list; left and right move through the entries the mask allows (wrapping
-// inside 0-2 and 3-8); a pick button joins the first player (or moves on to step 3 for a single player
-// game).
+// The stage, one that stageMask allows: left and right go through 0 to 2 or 3 to 8, up and down change
+// between 0 to 2 and 3 to 5. After confirm the players join; practice of a game for one starts at once
+// with the pad that confirmed.
 void CVersusModeSelect::ReadStageInput() {
 
 	UINT pressed = this->buttons;
@@ -173,17 +165,14 @@ void CVersusModeSelect::ReadStageInput() {
 
 // Address: 0x00139F40
 // Status: matching
-// Steps 3 and 4 (the players join): for each of the four players, a player whose pad is gone is taken
-// out; a cancel button takes the player out (or, for a player who has not joined, goes back to step 2); a
-// pick button of a player who has not joined puts the player in, up to the number of players the game
-// allows (5 and the sound 5 when it is full). The page moves to step 3 when too few remain and to step 4
-// when enough have joined.
+// The players join with confirm and leave with cancel or without their pad; cancel of one who has not joined
+// goes back to the stages. As soon as enough have joined the teams can be picked too.
 void CVersusModeSelect::ReadJoinInput() {
 	int index;
 	UINT shift;
 	for (index = 0, shift = 0; shift < 0x20; index++, shift += 8) {
 		if (this->players[index] != 0 && this->pads[index] == 0) {
-			this->players[index] = 0;
+			this->players[index] = 0; // a defect: firstPlayer and secondPlayer keep the player
 			this->playerCount--;
 			if ((this->kind == eVERSUSKIND_BATTLE && this->playerCount < 2) ||
 				(this->kind == eVERSUSKIND_PRACTICE && this->game == eVERSUSGAME_BALLHOG && this->playerCount < 1)) {
@@ -213,7 +202,7 @@ void CVersusModeSelect::ReadJoinInput() {
 			this->secondPlayer = -1;
 			PLAY_MENU_SOUND(2);
 		} else if (((this->buttons >> shift) & eMENUBUTTON_CONFIRM) && this->players[index] == 0) {
-			if (this->kind != eVERSUSKIND_BATTLE || this->stage >= 6) {
+			if (this->kind != eVERSUSKIND_BATTLE || this->stage >= 6) { // for two players at most
 				if (this->playerCount == 2) {
 					PLAY_MENU_SOUND(5);
 					continue;
@@ -237,11 +226,10 @@ void CVersusModeSelect::ReadJoinInput() {
 
 // Address: 0x0013A140
 // Status: matching
-// Step 4 (the players pick the team setting): keeps it within what the game and the players allow,
-// moves it with the d-pad (0x40 and 0x80) in a battle, and sends the page to state 2
-// when a player presses a button (0x1 or 0x4). Returns 1 for that.
+// The teams: left and right change them in a battle, confirm of a player who has joined
+// ends the page. Returns 1 then.
 int CVersusModeSelect::ReadTeamsInput() {
-	g_lpActMan->GetAction(eACTID_VERSUSMENU);
+	g_lpActMan->GetAction(eACTID_VERSUSMENU); // for nothing
 	UINT type = this->kind;
 	UINT limit = 0;
 	if (type == eVERSUSKIND_BATTLE && this->playerCount > 2) {
@@ -304,9 +292,7 @@ moved:
 
 // Address: 0x0013A240
 // Status: matching
-// Slot 3. Draws the page once the versus menu is in state 1 and the quads exist: the clear, the state of
-// the buttons, then the highlights, the slots, the pictures, the labels, the shades, the notice and the sprite, each at a
-// depth 10 nearer than the one before (90 down to 5).
+// Draws the page while the versus menu shows it, from the back to the front.
 void CVersusModeSelect::DrawListDefault(unsigned drawPass) {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() == eVERSUSPAGE_GAME && this->created != 0) {
@@ -331,11 +317,7 @@ void CVersusModeSelect::DrawListDefault(unsigned drawPass) {
 
 // Address: 0x0013A340
 // Status: matching
-// Slot 1. The states of the page: 0 and 4 make the quads (once), 5 and 6 wait for the fade, 1 waits for
-// the versus menu to leave state 1, 2 sends the picks to the globals and releases the quads, 3 closes
-// the page with a fade, 7 is the page (MergePadButtons reads the pads, then the handler of the step), 10
-// waits for the pads to come back. The handlers of the steps are tail calls in the original; the case
-// blocks are in this order in the object.
+// The page by its state; STATE_PICK reads the pads for the current step.
 void CVersusModeSelect::Exec0Default() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	switch (this->state) {
@@ -382,7 +364,7 @@ void CVersusModeSelect::Exec0Default() {
 		this->StepPulse();
 		if (this->ReadPads() == 0) {
 			switch (this->padWaitKind) {
-			case 1:
+			case 1: // never comes up: ReadPads sets only 0
 				if (this->kind == eVERSUSKIND_BATTLE) {
 					if (this->playerCount + 2 <= this->padCount) {
 						this->state = STATE_PICK;
@@ -422,6 +404,7 @@ void CVersusModeSelect::Exec0Default() {
 			if (this->ReadTeamsInput() == 1) {
 				break;
 			}
+			// falls through: the players can still join and leave
 		case STEP_PLAYERS:
 			this->ReadJoinInput();
 			break;

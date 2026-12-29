@@ -1,22 +1,5 @@
 /* JSRF Decompilation: JSRF/Core/CBatchBuffer.cpp
-Object 0x00042CC0-0x000432DF: a vertex/index batch buffer
-with one global instance at 0x001F90C0. Meshes of 32-byte vertices and 16-bit
-indices are appended to it (AppendMesh, AppendBatchMesh) and a draw record is
-drawn from it (DrawBatch). Functions are in original address order; none
-has exception handling.
-
-Notes. The functions are members of CBatchBuffer and BatchDrawRecord (thiscall); AppendBatchMesh passes
-ecx through unchanged and stays a __fastcall global. The scalar deleting
-destructor 0x00042EC0 has the empty destructor inlined, which needs an
-inline destructor plus a definition of the global in this unit (an
-out-of-line destructor is called instead; without the global nothing is
-emitted). Known deviation: the original keeps the vtable pointer of 0x001F90C0
-in initialized .data with no initializer; VC7 emits a dynamic initializer and
-atexit registration (.text$yc/.text$yd) here and places the scalar deleting
-destructor outside the main .text section. The
-inline helpers before DrawBatch are expanded in it, as in the
-original; plain inline is not expanded, and the unused out-of-line copies are
-COMDATs.
+CBatchBuffer collects meshes in one vertex and one index buffer; a BatchDrawRecord draws its part of them.
 */
 
 #include <string.h>
@@ -98,7 +81,7 @@ void CBatchBuffer::ReleaseMesh() {
 // Status: matching
 BatchDrawRecord::BatchDrawRecord() {
 	memset(&this->pos, 0, 10 * 2 * sizeof(float));
-	memset(&this->pos2, 0, 10 * 2 * sizeof(float));
+	memset(&this->pos2, 0, 10 * 2 * sizeof(float)); // a defect: DrawBatch reads the eleventh pair too
 }
 
 // Address: 0x00042EA0
@@ -113,8 +96,6 @@ void __fastcall AppendBatchMesh(BatchDrawRecord * out, int unused, CMGameGL * gl
 // Status: matching
 inline CBatchBuffer::~CBatchBuffer() {
 }
-
-// The graphics interface's vtable is read again at every call.
 
 inline int TextureIndex(BatchTexture * tex) {
 	if (tex != NULL && tex->count > 0) {
@@ -145,7 +126,6 @@ inline void ClearTexture(UINT stage) {
 
 // Address: 0x00042EE0
 // Status: matching
-// CMusashi has a vtable, so its unknown[] starts at +4.
 void BatchDrawRecord::DrawBatch() {
 	if (g_lighting != FALSE) {
 		g_lighting = FALSE;

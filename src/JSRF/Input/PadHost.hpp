@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Input/PadHost.hpp
-Types of the object 0x00065940-0x00065CAF: the pad state that the game loop
-reads from CMusashi once per frame (g_inputs).
+The state of the pads, g_inputs, and the masks of their buttons.
 */
 
 #ifndef PADHOST_HPP
@@ -10,7 +9,6 @@ reads from CMusashi once per frame (g_inputs).
 #include <xtl.h>
 #include "../CMusashi.hpp"
 
-// The state of one pad as CMusashi keeps it
 #include "PadState.hpp"
 
 
@@ -45,13 +43,13 @@ enum eMENUBUTTON {
 	eMENUBUTTON_RIGHT   = 0x80
 };
 
-// Pad state, one per controller (stride 0x40)
+// The state of a pad
 struct Inputs {
-	UINT  downButtonMask;      // 0x00
+	UINT  downButtonMask;      // 0x00, all that are down
 	UINT  heldButtonMask;      // 0x04
 	UINT  pressedButtonMask;   // 0x08
 	UINT  releasedButtonMask;  // 0x0C
-	int   armedButtonMask;
+	int   armedButtonMask;     // those that have been up since DisarmButtons, the only ones in the last three
 	float lStickX;
 	float lStickY;
 	float rStickX1;
@@ -66,7 +64,7 @@ struct Inputs {
 };
 
 extern Inputs g_inputs[4];
-// The pad state of the active controller, right after g_inputs
+// A copy of the state of the active controller; as it lies right behind g_inputs, g_inputs[4] is the same
 extern Inputs g_activeControllerInput;
 
 extern CMusashi * g_lpMusashi;

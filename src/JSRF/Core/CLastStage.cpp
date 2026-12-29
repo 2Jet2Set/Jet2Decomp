@@ -1,13 +1,12 @@
 /* JSRF Decompilation: JSRF/Core/CLastStage.cpp
-Object 0x000E34F0-0x000E371F: the action CLastStage (vtable 0x001CECD8, 16
-slots, 0x60 bytes) and the function that makes it.
+CLastStage draws the four animated models of the last stage and starts the effect at the same place.
 */
 
 #include "CLastStage.hpp"
 #include "../Files/Files.hpp"
 #include "KeyframeAnimation.hpp"
 
-// Where the effect is made (and where the models are drawn from)
+// Where the models and the effect stand
 // Address: 0x002188D8
 static D3DVECTOR g_lastStagePlace = { 144.77585f, -658.3994f, 46.67175f };
 

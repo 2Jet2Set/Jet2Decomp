@@ -1,8 +1,7 @@
 /* JSRF Decompilation: JSRF/Core/GameHelpers.cpp
-Small helpers ahead of CMission: the plane volume test, angle steps and the game's
-allocation operators, which forward to the CRT heap. The operators cannot share an
-object with code that uses them: VC7 would see they do not throw and drop EH states
-the original has in CMissionManager's constructor.
+Helpers for volumes and angles, and the game's allocation operators, which forward to the CRT. The operators
+need a file apart from the code that uses them: where the compiler sees that they do not throw, it drops
+exception handling that the original has.
 */
 
 #include <stdlib.h>
@@ -19,9 +18,8 @@ float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 
 // Address: 0x0004A6F0
 // Status: matching
-// Tests a point against a convex volume of six planes: the volume holds the
-// six plane points followed by the six plane normals (0x90 bytes), and the
-// point is inside when it lies behind every plane (the normals point out of the volume).
+// Whether ref lies in a volume of six planes: a point of each, then their normals,
+// which point out of the volume.
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume) {
 	D3DVECTOR diff;
 	for (UINT i = 0; i < 6; i++) {
@@ -35,7 +33,7 @@ BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume) {
 
 // Address: 0x0004A750
 // Status: matching
-// Carries a six-plane volume (points, then normals) through the current matrix.
+// Takes the points and the normals of such a volume through the current matrix.
 void TransformVolume(D3DVECTOR * out, D3DVECTOR * in) {
 	for (UINT i = 0; i < 6; i++) {
 		TransformVertex((float *)&out[i], (float *)&in[i]);
@@ -45,7 +43,7 @@ void TransformVolume(D3DVECTOR * out, D3DVECTOR * in) {
 
 // Address: 0x0004A7A0
 // Status: matching
-// Angle of the vector (x, y) in the game's 16-bit angle units.
+// The angle of (x, y) from the y axis, 0x10000 to a turn.
 int xyToAngle(float x, float y) {
 	int angle = ATan(x, FAbs(y));
 	if (y < 0.0f) {
@@ -59,7 +57,7 @@ int xyToAngle(float x, float y) {
 
 // Address: 0x0004A7F0
 // Status: matching
-// Signed difference b - a of two 16-bit angles, in -0x8000..0x7FFF.
+// b - a as a 16 bit angle, -0x8000 to 0x7FFF.
 int AngleDiff(int a, int b) {
 	int diff = (b & 0xFFFF) - (a & 0xFFFF);
 	if (diff > 0x7FFF) {
@@ -73,7 +71,7 @@ int AngleDiff(int a, int b) {
 
 // Address: 0x0004A820
 // Status: matching
-// Turns the 16-bit angle a towards b by at most step, the short way round.
+// Turns a towards b by at most step, the short way round.
 int TurnAngle(int a, int b, int step) {
 	a &= 0xFFFF;
 	b &= 0xFFFF;

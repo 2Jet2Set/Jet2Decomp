@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Core/CTextureSlots.hpp
-Texture slots by key (g_textureSlots).
+CTextureSlots, the textures by key.
 */
 
 #ifndef CTEXTURESLOTS_HPP
@@ -7,32 +7,30 @@ Texture slots by key (g_textureSlots).
 
 #include <xtl.h>
 
-// A texture key and the CMGameGL texture slot it holds (TextureSlot,
-// 0x18 bytes; pool of 0x400 in CTextureSlots)
+// A key with the texture slot of CMGameGL that it holds
 struct TextureSlot {
 	UINT                     key;      // 0x00
 	int                      refCount; // 0x04
 	UINT                     slot;     // 0x08, index into slotUsed
-	TextureSlot * * prev;     // 0x0C, bucket link
-	TextureSlot *   next;     // 0x10, bucket link
+	TextureSlot * * prev;     // 0x0C, the link that points to this node: a next, or the bucket
+	TextureSlot *   next;     // 0x10, in the bucket
 	TextureSlot *   freeNext; // 0x14
 };
-// Texture slots by key (0x1040 bytes): keys hash by their
-// low byte; each key takes a node of the pool and one of 500 slots that
-// CMGameGL loads.
+// The slots by key: the low byte of a key names its bucket; each key takes a node of the
+// pool and one of 500 slots.
 struct CTextureSlots {
 	TextureSlot *   pool;             // 0x04, 0x400 nodes
 	TextureSlot *   freeHead;         // 0x08
 	TextureSlot *   freeTail;         // 0x0C
 	int                      freeCount;        // 0x10
 	TextureSlot *   buckets[256];     // 0x14
-	TextureSlot * * bucketTails[256]; // 0x414
+	TextureSlot * * bucketTails[256]; // 0x414, the last link of each bucket
 	BOOL                     slotUsed[500];    // 0x814
-	UINT                     key100Index;        // index into key100Handles (key 0x100)
-	UINT                     key101Index;        // index into key101Handles (key 0x101)
-	UINT                     key100Handles[10];
+	UINT                     key100Index;        // the entry of key100Handles that key 0x100 stands for
+	UINT                     key101Index;        // the entry of key101Handles that key 0x101 stands for
+	UINT                     key100Handles[10];  // keys of textures of the stage, chosen by the light region
 	UINT                     key101Handles[10];
-	UINT                     lastKey;          // 0x103C, keys made by CreateRenderTargetKey
+	UINT                     lastKey;          // 0x103C, the last that CreateRenderTargetKey made
 
 	CTextureSlots();
 	virtual ~CTextureSlots();
@@ -41,15 +39,11 @@ struct CTextureSlots {
 
 	void ReleaseTexture(UINT key);
 	int getTexIndex(UINT key);
-	// Called by LightStack::ApplyPartLights (CLensFlare); a free function,
-	// called with g_textureSlots in ecx
 	void SetKey100Index(UINT index);
 	void SetKey101Index(UINT index);
 	UINT CreateRenderTargetKey(UINT size);
 	UINT CreateBlankTextureKey(UINT size);
 	UINT LoadFixedKeyTexture(int index, UINT texture);
-	// Called by StageBin (RacePathManager); a free function, called with
-	// g_textureSlots in ecx
 	void SetKey100Handle(UINT index, DWORD handle);
 	void SetKey101Handle(UINT index, DWORD handle);
 	DWORD ParseTexture(void * texData);

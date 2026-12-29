@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Core/AnimationMachine.cpp
-Object 0x000D0A80-0x000D143F: the animation state machine of CAkumu
-(PoseModel, which its Update calls every frame) and its 21 animation states.
+The animation states of CAkumu, and PoseModel, which runs them.
 */
 
 #include "../Actor/CAkumu.hpp"
@@ -8,7 +7,7 @@ Object 0x000D0A80-0x000D143F: the animation state machine of CAkumu
 
 typedef void (CAkumu::*AkumuAnimationState)();
 
-// The state functions by state number
+// By CAkumu::animationState
 // Address: 0x00216730
 static AkumuAnimationState g_akumuAnimationStates[21] = {
 	&CAkumu::PlayStand,
@@ -36,8 +35,8 @@ static AkumuAnimationState g_akumuAnimationStates[21] = {
 
 // Address: 0x000D0A80
 // Status: matching
-// Runs the state function and poses the model: the pose of the current
-// animation, the blend with a second one and the overlay.
+// Runs the animation state and poses the model: the current animation, blended with blend, and overlay on
+// top. With usePose2 the pose drawn, pose1, goes a quarter of the way to the new one every frame.
 void CAkumu::PoseModel() {
 	if (!(this->owner->flags & 0x120)) {
 		int state = this->animationState;

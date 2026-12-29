@@ -1,12 +1,7 @@
 /* JSRF Decompilation: JSRF/Core/ClothGrid.hpp
-Types of the first half of the object whose vtable is 0x001C454C
-(CClothGrid, 0x118 bytes), 0x15420-0x15B9F: the model of an actor drawn
-as a grid of nodes that hang from the model's first mesh and swing like
-hair or cloth. Each row of the grid is a chain of columns nodes; the nodes
-are moved by a Verlet step (position and previous position), pulled towards
-the anchors the meshes give them, kept at the length of their chain links,
-pushed out of the spheres in the vector list, and the meshes are posed on
-them. The second half (0x15BA0-0x16038) is in the same file.
+The nodes of CClothGrid. A row is a chain that hangs from the model's first mesh. A step moves the nodes on
+from their last two positions, pulls them to the anchors the meshes give, keeps the lengths of the links and
+pushes the nodes out of the spheres.
 */
 
 #ifndef CLOTHGRID_HPP
@@ -17,7 +12,7 @@ them. The second half (0x15BA0-0x16038) is in the same file.
 #include <xtl.h>
 #include "../Stage/PlaneRegionManager.hpp"
 
-// One node of the grid (0x5C bytes)
+// One node of the grid
 struct ClothGridNode {
 	D3DVECTOR position;      // 0x00
 	D3DVECTOR previous;      // 0x0C, position of the last step
@@ -48,8 +43,7 @@ int   rint(float x);
 float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 void  __fastcall vVecProd(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
 
-// Constants for the vertex shader context, in .data: (1024, 1, 0, 0.5); the
-// call passes a count of 2 and so also reads the first face of g_boxTriangleCorners
+// Vertex shader constant 0; DrawModel sets constant 1 too, from what lies behind it
 extern float g_gridShaderConstants[4];
 
 #endif

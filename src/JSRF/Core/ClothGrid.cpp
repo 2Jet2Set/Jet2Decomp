@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Core/ClothGrid.cpp
-First half of the object of CClothGrid (vtable 0x001C454C), 0x15420-
-0x15B9F: the constructor, the placing of the nodes on their anchors and the
-step of the nodes. The second half, 0x15BA0-0x16038 (the posing of the meshes, the sphere
-list, the scalar deleting destructor, the node set-up and the draw), follows
-in this file.
+CClothGrid: makes the grid of nodes, moves them and poses the meshes on them.
 */
 
 #include <string.h>
@@ -28,16 +24,12 @@ CClothGrid::CClothGrid(CModel * model) {
 
 // Address: 0x00015D50
 // Status: matching
-// CClothGrid::`scalar_deleting_destructor', generated with the vtable:
-// frees the node grid.
+// CClothGrid::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00015D90
 // Status: matching
-// Makes the grid of nodes for the model: one node per mesh, a column count
-// that is the length of the chain of first children of the first mesh and
-// the rows that fill the rest. Then sets the directions along each row and
-// down each column (the scratch pad holds the down directions of one node
-// per entry) and the node normals.
+// Makes a node for every mesh. The first mesh is the root; the first children below it are a row, and the
+// other meshes are further rows of that length. Then measures the links and sets the normals.
 void CClothGrid::MakeGrid() {
 	this->nodes = (ClothGridNode *)operator new(this->model->matrixCount * sizeof(ClothGridNode));
 	memset(this->nodes, 0, this->model->matrixCount * sizeof(ClothGridNode));
@@ -50,7 +42,7 @@ void CClothGrid::MakeGrid() {
 	}
 	this->rows = (this->model->matrixCount - 1) / this->columns;
 	ClothGridNode * node = this->nodes + 1;
-	D3DVECTOR * down = (D3DVECTOR *)&g_scratchPad;
+	D3DVECTOR * down = (D3DVECTOR *)&g_scratchPad; // the direction down the column, for every node
 	for (UINT row = 0; row < this->rows; row++) {
 		vDiff(&this->nodes->alongDir, &node->anchor, &this->nodes->anchor);
 		node->alongLength = vNormalizedEx(&this->nodes->alongDir, &this->nodes->alongDir);
@@ -83,12 +75,10 @@ void CClothGrid::MakeGrid() {
 
 // Address: 0x00015F90
 // Status: matching
-// Draws the model: sets the constants of vertex shader context 4 (a constant
-// vector and the matrix of every mesh, which PoseMeshes poses first), then
-// calls the model's slot 6 on itself.
+// Poses the meshes and draws the model.
 void CClothGrid::DrawModel() {
 	CVertexShader * context = g_lpMusashi->modelShaders[this->model->shaderIndex][4];
-	context->SetShaderConstant(0, g_gridShaderConstants, 2);
+	context->SetShaderConstant(0, g_gridShaderConstants, 2); // a defect: the array holds only one constant
 	context->SetShaderConstant(6, NULL, 0x30);
 	context->SetShaderConstant(7, NULL, 3);
 	this->PoseMeshes();
@@ -103,12 +93,7 @@ void CClothGrid::DrawModel() {
 
 // Address: 0x00015480
 // Status: matching
-// The node pointer is declared at function scope and the copies are written
-// previous first, then the anchor (VC7 then loads z, x, y once and
-// interleaves the stores); the mesh is a walking pointer stepped at the end of
-// the body (the step comes before the counter's in the latch).
-// Puts the node of every mesh on the mesh: the anchor and the previous
-// position become the position of the mesh and the velocity is cleared.
+// Puts every node on its mesh, at rest.
 void CClothGrid::PlaceNodesOnMeshes() {
 	ClothGridNode * node;
 	ModelMesh * mesh = this->model->meshes;
@@ -118,6 +103,7 @@ void CClothGrid::PlaceNodesOnMeshes() {
 		TranslateCoord(&mesh->nodeMatrix.m[0]);
 		node = &this->nodes[mesh->matrix];
 		TransformVertex(&node->position.x, NULL);
+		// z first: in the order x, y, z, or as struct copies, it compiles differently
 		node->previous.z = node->position.z;
 		node->previous.x = node->position.x;
 		node->previous.y = node->position.y;
@@ -298,9 +284,8 @@ void CClothGrid::StepNodes() {
 
 // Address: 0x00015BA0
 // Status: matching
-// Stores the matrix of every mesh of the model: the first mesh gets the
-// object's matrix, the others are moved to their node and turned from the
-// node's up direction to the direction of the next node in the row.
+// Stores the matrix of every mesh: the first mesh gets the object's, the others move to their node and turn
+// from its up direction to the next node of the row.
 void CClothGrid::PoseMeshes() {
 	ModelMesh * mesh = this->model->meshes;
 	ClothGridNode * node = this->nodes;
@@ -343,7 +328,7 @@ void CClothGrid::PoseMeshes() {
 
 // Address: 0x00015D10
 // Status: matching
-// Adds a sphere that the nodes keep out of (room for eight).
+// Adds a sphere that the nodes keep out of; a ninth is ignored.
 void CClothGrid::AddSphere(void * sphere) {
 	if (this->sphereCount < 8) {
 		this->spheres[this->sphereCount] = *(D3DVECTOR4 *)sphere;

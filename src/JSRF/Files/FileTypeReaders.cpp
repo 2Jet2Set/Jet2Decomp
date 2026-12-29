@@ -50,9 +50,7 @@ void FileManager::Exec0Default() {
 // Address: 0x00025390
 // Status: matching
 // Starts a file of the type: its init function in the table prepares the read.
-// One result variable and a single return give the original's lazy pushes.
 BOOL FileManager::QueueFile(eFILETYPE FileType, UINT dwFileId) {
-	BOOL result;
 	if (this->readPending == 0) {
 		if ((UINT)FileType < eFILETYPE_NUM) {
 			if (FileManager::fileInitializers[FileType] != NULL) {
@@ -67,11 +65,9 @@ BOOL FileManager::QueueFile(eFILETYPE FileType, UINT dwFileId) {
 				this->readPending = 0;
 			}
 		}
-		result = TRUE;
-	} else {
-		result = FALSE;
+		return TRUE;
 	}
-	return result;
+	return FALSE;
 }
 
 // Address: 0x00025400
@@ -176,12 +172,11 @@ BOOL FileQueue(eFILETYPE fileType, UINT id) {
 // Status: matching
 // A single result variable (one return) gives the original's register choice.
 BOOL FileCheck(eFILETYPE fileType, UINT id) {
-	int result;
+	BOOL result;
 	FileManager * fileManager = (FileManager *)g_lpActMan->GetAction(eACTID_FILEMANAGER);
 	if ((UINT)fileType < eFILETYPE_NUM) {
-		FileChecker checker = FileManager::fileCheckers[fileType];
-		if (checker) {
-			result = (fileManager->*checker)(id);
+		if (FileManager::fileCheckers[fileType] != NULL) {
+			result = (fileManager->*FileManager::fileCheckers[fileType])(id);
 		} else {
 			result = TRUE;
 		}

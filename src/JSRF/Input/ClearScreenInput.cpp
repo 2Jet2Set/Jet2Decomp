@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Input/ClearScreenInput.cpp
-CClearScreen, 0x00072990-0x000729B0.
+What the A button does on CClearScreen.
 */
 
 #include "../Menu/CEndingScene.hpp"

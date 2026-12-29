@@ -1,12 +1,7 @@
 /* JSRF Decompilation: JSRF/Core/KeyframeAnimation.cpp
-Object 0x0005D3B0-0x0005E02F:
-keyframe animation of bone trees and of camera paths. A bone has up to three
-channels (translation and scale as vectors, rotation as three 16-bit angles)
-with a key per frame (BoneKeys, Motion); a cursor (AnimCursor)
-names two frames and a weight between them.
-
-0x5D3B0 or continues ModelMeshDraw has no evidence either way: no function of
-the two calls the other and nothing between them is shared.
+Keyframe animation of bone trees and of camera paths. A bone has up to three channels (translation and scale
+as vectors, rotation as three 16 bit angles) with a key per frame; an AnimCursor names two frames and the
+weight between them.
 */
 
 #include <string.h>
@@ -17,9 +12,8 @@ void * __cdecl operator new(unsigned size);
 
 // Address: 0x0005D3B0
 // Status: matching
-// Moves three 16 bit angles towards to by the weight t (0 gives from, 1 gives to). With wrap it takes the
-// shorter way: (x + half a turn, half a turn - y, z + half a turn) is the same rotation as (x, y, z), and the
-// one nearer to from is the target.
+// Blends two angle triples: t 0 gives from, 1 gives to. With wrap it goes the shorter way: (x + half a turn,
+// half a turn - y, z + half a turn) is the same rotation as (x, y, z), and the nearer of the two is the target.
 static void BlendAngles(int * out, AngleTriple * from, AngleTriple * to, float t, int wrap) {
 	if (t == 0.0f) {
 		out[0] = from->x;
@@ -75,12 +69,7 @@ static void BlendAngles(int * out, AngleTriple * from, AngleTriple * to, float t
 
 // Address: 0x0005D5C0
 // Status: matching
-// The order of the parameters is read from the caller: PoseBlended loads
-// its arguments from the last to the first, and the same order fits the
-// scale and the rotation helper.
-// Translation of a bone between two poses: each cursor gives the keys of a
-// pose at its frame (zero when the pose has no translation), blended by t.
-// node is not read.
+// Translation of a bone between the poses at two cursors (zero for a pose that has none), blended by t.
 static void BlendBoneTranslation(D3DVECTOR * aKeys, AnimCursor * a, D3DVECTOR * bKeys, AnimCursor * b, ModelMesh * node, D3DVECTOR * out, float t) {
 	D3DVECTOR fromA;
 	D3DVECTOR fromB;
@@ -99,7 +88,7 @@ static void BlendBoneTranslation(D3DVECTOR * aKeys, AnimCursor * a, D3DVECTOR * 
 
 // Address: 0x0005D650
 // Status: matching
-// Scale of a bone between two poses, as BlendBoneTranslation (a missing scale is 1).
+// Scale of a bone between two poses, as BlendBoneTranslation (1 for a pose that has none).
 static void BlendBoneScale(D3DVECTOR * aKeys, AnimCursor * a, D3DVECTOR * bKeys, AnimCursor * b, ModelMesh * node, D3DVECTOR * out, float t) {
 	D3DVECTOR fromA;
 	D3DVECTOR fromB;
@@ -118,10 +107,8 @@ static void BlendBoneScale(D3DVECTOR * aKeys, AnimCursor * a, D3DVECTOR * bKeys,
 
 // Address: 0x0005D6F0
 // Status: matching
-// The cleared poses are memsets (the third word stays in a register, as in
-// the original); matched once BlendAngles took out first.
-// Rotation of a bone between two poses (out gets three angles in the low 16
-// bits of three ints), as BlendBoneTranslation but through the angle blend.
+// Rotation of a bone between two poses, as BlendBoneTranslation, as three angles. A cursor from the last
+// frame back to the first blends the shorter way.
 static void BlendBoneRotation(AngleTriple * aKeys, AnimCursor * a, AngleTriple * bKeys, AnimCursor * b, ModelMesh * node, int * out, float t) {
 	int fromA[3];
 	int fromB[3];
@@ -150,9 +137,6 @@ static void BlendBoneRotation(AngleTriple * aKeys, AnimCursor * a, AngleTriple *
 
 // Address: 0x0005D800
 // Status: matching
-// node is the second parameter here and in the scale helper and the last in
-// the rotation helper: PoseAdded pushes it between the register arguments
-// accordingly.
 // Translation of a bone with a second pose added on top (a missing one is zero).
 static void BoneTranslationAdded(AnimCursor * base, ModelMesh * node, D3DVECTOR * out, AnimCursor * layer) {
 	if (base->keys->channels & eANIMCHANNEL_TRANSLATION) {
@@ -189,7 +173,7 @@ static void BoneScaleAdded(AnimCursor * base, ModelMesh * node, D3DVECTOR * out,
 
 // Address: 0x0005D900
 // Status: matching
-// Rotation of a bone with a second pose added on top (angles in three ints).
+// Rotation of a bone with a second pose added on top, as three angles.
 static void BoneRotationAdded(int * out, AnimCursor * base, AnimCursor * layer, ModelMesh * node) {
 	if (base->keys->channels & eANIMCHANNEL_ROTATION) {
 		AngleTriple * keys = base->keys->arrays.rotation;
@@ -217,11 +201,8 @@ static void BoneRotationAdded(int * out, AnimCursor * base, AnimCursor * layer, 
 
 // Address: 0x0005D9C0
 // Status: matching
-// The channel store right after the memset, the scales written z first
-// (x = y = z = 1) and indexed by frame decide the original's registers.
-// Makes an animation of bones bones with frames frames each: every bone
-// gets room for a translation, a rotation and a scale per frame, and the
-// scales start at 1. Returns NULL when there is no memory.
+// An animation with a translation, a rotation and a scale for every bone and frame; the scales start at 1.
+// NULL if there is no memory.
 static Motion * AllocAnimation(UINT frames, UINT bones) {
 	UINT keysSize = bones * sizeof(BoneKeys);
 	UINT size = keysSize + sizeof(Motion);
@@ -262,7 +243,6 @@ static Motion * AllocAnimation(UINT frames, UINT bones) {
 
 // Address: 0x0005DAA0
 // Status: matching
-// Frees an animation made by NewAnimation (the original is a jump to operator delete).
 void FreeAnimation(void * ptr) {
 	operator delete(ptr);
 }
@@ -334,9 +314,9 @@ void PoseFromCursor(ModelMesh * node, BoneKeys ** out, int frame, BoneKeys ** in
 
 // Address: 0x0005DC90
 // Status: matching
-// Camera of an animation at a frame: copies in to out and sets the position, the target (both taken through
-// the current matrix), the roll and the field of view from the keys the frame has reached. It takes a key to
-// be one frame from the next; in the game's files only rolls of a tenth of a degree lie further apart.
+// The camera of an animation at a frame: copies in to out, then sets position and target (through the current
+// matrix), roll and field of view from the keys. The blend is right for keys one frame apart; in the game's
+// files only rolls of a tenth of a degree lie further apart.
 void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, CameraBlock * out) {
 	CameraPath * path = anim->path;
 	*out = *in;
@@ -432,8 +412,8 @@ void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, Ca
 
 // Address: 0x0005DF50
 // Status: matching
-// Advances frame by step. Without clamp it wraps into 0 to frames and returns
-// FALSE. With clamp it stops at the last frame or at 0 and returns TRUE then.
+// Advances frame by step. Without clamp it wraps into the animation and returns FALSE; with clamp it stops at
+// the last frame or at 0 and returns TRUE then.
 BOOL AdvanceFrame(CameraAnim * anim, float * frame, float step, BOOL clamp) {
 	step += *frame;
 	*frame = step;
@@ -464,10 +444,7 @@ BOOL AdvanceFrame(CameraAnim * anim, float * frame, float step, BOOL clamp) {
 
 // Address: 0x0005E030
 // Status: matching
-// Adds increment to *out and keeps the sum in 0 to the length of the
-// animation: without clamp it wraps round (subtracting or adding the
-// length), with clamp it stops at the last frame (length - 1) or at 0 and
-// returns TRUE then.
+// As AdvanceFrame, for the animation of a model.
 BOOL AdvanceMotionFrame(Motion * anim, float * out, float increment, BOOL clamp) {
 	increment += *out;
 	*out = increment;
@@ -498,8 +475,8 @@ BOOL AdvanceMotionFrame(Motion * anim, float * out, float increment, BOOL clamp)
 
 // Address: 0x0005E110
 // Status: matching
-// Pose of one bone at a frame: translation, rotation and scale from the keys, or 0, 0 and 1 for a channel the
-// bone lacks. Returns FALSE when the frame or the bone is out of range.
+// The pose of one bone at a frame, 0, 0 and 1 for a channel the bone lacks. FALSE if
+// there is no such frame or bone.
 BOOL SampleBonePose(Motion * anim, float frame, UINT bone, AnimPose * out) {
 	memset(&out->translation, 0, sizeof(out->translation));
 	int * rotation = out->rotation;
@@ -533,17 +510,15 @@ BOOL SampleBonePose(Motion * anim, float frame, UINT bone, AnimPose * out) {
 
 // Address: 0x0005E270
 // Status: matching
-// Pose of a bone tree at a frame, taken from one of two poses (the channels
-// of the second cursor win, then those of the first; a channel that neither
-// has is cleared in the output). out and the cursors advance by a record per
-// bone. A matrix level is pushed per bone, as in PoseAdded.
+// Poses a bone tree into frame frame of out: each channel from b if b has it, else from a. out and the
+// cursors advance by a record per bone.
 void PoseOverlaid(ModelMesh * node, BoneKeys ** out, int frame, AnimCursor * a, AnimCursor * b) {
 	for (; node != NULL; node = node->sibling) {
 		BoneKeys * dst = *out;
 		AngleTriple * dstRotation = dst->arrays.rotation;
 		D3DVECTOR * dstScale = dst->arrays.scale;
 		D3DVECTOR * dstTranslation = dst->arrays.translation;
-		PushMatrix();
+		PushMatrix(); // for nothing: the matrix is not changed before the pop
 		if (!(a->keys->channels & eANIMCHANNEL_TRANSLATION) && !(b->keys->channels & eANIMCHANNEL_TRANSLATION)) {
 			(*out)->channels &= ~eANIMCHANNEL_TRANSLATION;
 		} else {
@@ -606,16 +581,12 @@ void PoseOverlaid(ModelMesh * node, BoneKeys ** out, int frame, AnimCursor * a, 
 
 // Address: 0x0005E480
 // Status: matching
-// a->keys and b->keys are taken once at the top, ahead of the arrays of the
-// output record, for the call arguments, while the channel tests reread
-// them after each call.
-// Pose of a bone tree at a frame, blended between the poses of two cursors
-// by t (the channels both poses lack are cleared in the output). out and the
-// cursors advance by a record per bone.
+// Poses a bone tree into frame frame of out, the poses of the two cursors blended by t. out and the cursors
+// advance by a record per bone.
 void PoseBlended(ModelMesh * node, BoneKeys ** out, int frame, AnimCursor * a, AnimCursor * b, float t) {
 	for (; node != NULL; node = node->sibling) {
 		BoneKeys * dst = *out;
-		BoneKeys * aKeys = a->keys;
+		BoneKeys * aKeys = a->keys; // the calls below compile differently with a->keys and b->keys
 		BoneKeys * bKeys = b->keys;
 		AngleTriple * dstRotation = dst->arrays.rotation;
 		D3DVECTOR * dstTranslation = dst->arrays.translation;
@@ -653,14 +624,13 @@ void PoseBlended(ModelMesh * node, BoneKeys ** out, int frame, AnimCursor * a, A
 
 // Address: 0x0005E620
 // Status: matching
-// Pose of a bone tree at a frame as PoseBlended but adding the second pose
-// on top of the first, with a matrix level per bone.
+// As PoseBlended, but with the pose of b added on top of that of a.
 void PoseAdded(ModelMesh * node, BoneKeys ** out, int frame, AnimCursor * a, AnimCursor * b) {
 	for (; node != NULL; node = node->sibling) {
 		AngleTriple * dstRotation = (*out)->arrays.rotation;
 		D3DVECTOR * dstScale = (*out)->arrays.scale;
 		D3DVECTOR * dstTranslation = (*out)->arrays.translation;
-		PushMatrix();
+		PushMatrix(); // for nothing, as in PoseOverlaid
 		if (!(a->keys->channels & eANIMCHANNEL_TRANSLATION) && !(b->keys->channels & eANIMCHANNEL_TRANSLATION)) {
 			(*out)->channels &= ~eANIMCHANNEL_TRANSLATION;
 		} else {
@@ -695,18 +665,14 @@ void PoseAdded(ModelMesh * node, BoneKeys ** out, int frame, AnimCursor * a, Ani
 
 // Address: 0x0005E790
 // Status: matching
-// A new animation with the bones of anim and frames frames.
+// An empty animation for the bones of anim.
 Motion * NewAnimation(Motion * anim, UINT frames) {
 	return AllocAnimation(frames, anim->bones);
 }
 
 // Address: 0x0005E7B0
 // Status: matching
-// The keys are passed through their own local (in the dead src slot), not
-// cursor.keys. The parentheses around the weight are needed: without them
-// VC7 stores it before the last argument pushes instead of after them.
-// Poses the bone tree root into frame frame of dst from the animation src at
-// the time time (between two of its frames).
+// Poses the bone tree root into frame frame of dst from the animation src at a time between its frames.
 BOOL PoseTreeAtTime(ModelMesh * root, Motion * dst, int frame, Motion * src, float time) {
 	BoneKeys * out = dst->keys;
 	BoneKeys * in = src->keys;
@@ -719,22 +685,18 @@ BOOL PoseTreeAtTime(ModelMesh * root, Motion * dst, int frame, Motion * src, flo
 	if (cursor.to >= src->frames) {
 		cursor.to = 0;
 	}
-	cursor.t = (time - (float)rint((float)floor(time)));
+	cursor.t = (time - (float)rint((float)floor(time))); // without the parentheses it compiles differently
 	PoseFromCursor(root, &out, frame, &in, &cursor);
 	return TRUE;
 }
 
 // Address: 0x0005E880
 // Status: matching
-// The three arrays are read through a pointer to the record's arrays, which loads
-// the scale through (rec + 4) + 8.
-// Moves the matrix stack along a collision bone tree for the keys at a
-// cursor (translation, rotation and scale of each bone on top of its own),
-// and hands the collision model of each bone to the collision manager. The
-// cursor advances by a record per bone.
+// Moves the collision models of a bone tree: hands each to the collision manager under the matrix of its
+// bone, with the keys of the cursor on top. The cursor advances by a record per bone.
 void TransformCollisionBones(CollisionBone * bone, AnimCursor * cursor) {
 	for (; bone != NULL; bone = bone->next) {
-		KeyArrays * arrays = &cursor->keys->arrays;
+		KeyArrays * arrays = &cursor->keys->arrays; // written out in each line it compiles differently
 		D3DVECTOR * translation = arrays->translation;
 		AngleTriple * rotation = arrays->rotation;
 		D3DVECTOR * scale = arrays->scale;
@@ -772,10 +734,8 @@ void TransformCollisionBones(CollisionBone * bone, AnimCursor * cursor) {
 
 // Address: 0x0005E9B0
 // Status: matching
-// Draws a mesh tree at the keys of a cursor: each mesh gets its matrix
-// (the keys on top of its position) stored in the matrix slot it names, and
-// the function of g_meshDrawFuncs for the cursor's kind is called for the
-// meshes that have one. The cursor advances by a record per mesh.
+// Draws a mesh tree at the keys of a cursor: stores the matrix of each mesh in the drawer and calls the
+// drawing function of cursor->kind for the meshes that draw. The cursor advances by a record per mesh.
 void DrawMeshTreeAtKeys(CModel * drawer, ModelMesh * mesh, AnimCursor * cursor) {
 	for (; mesh != NULL; mesh = mesh->sibling) {
 		D3DVECTOR * translation = cursor->keys->arrays.translation;
@@ -817,10 +777,7 @@ void DrawMeshTreeAtKeys(CModel * drawer, ModelMesh * mesh, AnimCursor * cursor) 
 
 // Address: 0x0005EAF0
 // Status: matching
-// The parentheses around the second weight place its store after the
-// argument pushes, as in PoseTreeAtTime.
-// Poses the bone tree root into frame frame of dst from two animations at
-// their times, PoseOverlaid choosing the channels.
+// As PoseTreeAtTime from two animations, each at its time; PoseOverlaid chooses the channels.
 void PoseTreeOverlaid(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB) {
 	AnimCursor cursorA;
 	AnimCursor cursorB;
@@ -841,7 +798,7 @@ void PoseTreeOverlaid(ModelMesh * root, Motion * dst, int frame, Motion * a, flo
 	cursorB.keys = b->keys;
 	cursorB.from = fromB;
 	cursorB.to = toB;
-	cursorB.t = (timeB - (float)rint((float)floor(timeB)));
+	cursorB.t = (timeB - (float)rint((float)floor(timeB))); // the parentheses as in PoseTreeAtTime
 	BoneKeys * out = dst->keys;
 	PoseOverlaid(root, &out, frame, &cursorA, &cursorB);
 }
@@ -885,12 +842,8 @@ __forceinline void blendPoses(ModelMesh * root, Motion * dst, int frame, Motion 
 
 // Address: 0x0005EC20
 // Status: matching
-// Poses the bone tree root into frame frame of dst from two animations at
-// their times, blended by the weight blend. A weight of 0 or 1 poses with one
-// animation only (a time between two frames then blends those two frames,
-// through a call of itself that VC7 turns into a loop: the arguments are
-// evaluated from the last, which orders the stores of the retry);
-// otherwise PoseBlended blends the two poses.
+// As PoseTreeOverlaid with the two poses blended by blend. At 0 or 1 only one animation counts; at a time
+// between two of its frames the function calls itself to blend those two.
 BOOL PoseTreeBlend(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend) {
 	if (blend == 0.0f) {
 		float t = timeA - (float)rint((float)floor(timeA));
@@ -912,8 +865,7 @@ BOOL PoseTreeBlend(ModelMesh * root, Motion * dst, int frame, Motion * a, float 
 
 // Address: 0x0005EF30
 // Status: matching
-// As PoseTreeOverlaid but adding the second animation on top of the first
-// (PoseAdded).
+// As PoseTreeOverlaid with the pose of b added on top.
 void PoseTreeAdded(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB) {
 	AnimCursor cursorA;
 	AnimCursor cursorB;
@@ -934,15 +886,14 @@ void PoseTreeAdded(ModelMesh * root, Motion * dst, int frame, Motion * a, float 
 	cursorB.keys = b->keys;
 	cursorB.from = fromB;
 	cursorB.to = toB;
-	cursorB.t = (timeB - (float)rint((float)floor(timeB)));
+	cursorB.t = (timeB - (float)rint((float)floor(timeB))); // the parentheses as in PoseTreeAtTime
 	BoneKeys * out = dst->keys;
 	PoseAdded(root, &out, frame, &cursorA, &cursorB);
 }
 
 // Address: 0x0005F060
 // Status: matching
-// Moves the matrix stack along the collision bone tree below root for the
-// animation anim at the time time.
+// Moves the collision models of the bones below root to the animation at a time.
 void MoveCollisionTree(CollisionBone * root, Motion * anim, float time) {
 	AnimCursor cursor;
 	int from = rint((float)floor(time));
@@ -959,8 +910,7 @@ void MoveCollisionTree(CollisionBone * root, Motion * anim, float time) {
 
 // Address: 0x0005F0F0
 // Status: matching
-// Draws the mesh tree root with the animation anim at the time time; kind
-// selects the function of g_meshDrawFuncs the meshes call.
+// Draws the mesh tree root with an animation at a time; kind chooses the drawing function of g_meshDrawFuncs.
 void DrawAnimated(CModel * drawer, ModelMesh * root, Motion * anim, float time, int kind) {
 	AnimCursor cursor;
 	int from = rint((float)floor(time));
