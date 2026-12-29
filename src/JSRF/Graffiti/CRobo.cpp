@@ -228,7 +228,7 @@ void CRobo::DropRings() {
 		D3DVECTOR place = this->owner->position;
 		place.y += 5.0f;
 		MakeShockRing(this->owner, &place);
-		this->owner->RunCallback(0x36, &place);
+		this->owner->RunCallback(eENEMYSOUND_SHOCKRING, &place);
 		if (++this->ringsDropped >= 3) {
 			this->state = STATE_CHARGE;
 		}
@@ -358,7 +358,7 @@ void CRobo::FollowFeet() {
 					if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 						this->owner->StopSoundHandle(&this->sounds[i]);
 					}
-					this->sounds[i] = this->owner->RunCallback(0x2F, &corner);
+					this->sounds[i] = this->owner->RunCallback(eENEMYSOUND_FOOTDOWN, &corner);
 				}
 				effects->SetPosition(this->footEffects[i], &corner);
 			} else {
@@ -368,7 +368,7 @@ void CRobo::FollowFeet() {
 					if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 						this->owner->StopSoundHandle(&this->sounds[i]);
 					}
-					this->sounds[i] = this->owner->RunCallback(0x2E, &corner);
+					this->sounds[i] = this->owner->RunCallback(eENEMYSOUND_FOOTUP, &corner);
 				}
 				if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 					this->owner->MoveSoundHandle(this->sounds[i], &corner);
@@ -377,7 +377,7 @@ void CRobo::FollowFeet() {
 			if (this->owner->IsSoundHandlePlaying(this->sounds[4 + i])) {
 				this->owner->MoveSoundHandle(this->sounds[4 + i], &corner);
 			} else {
-				this->sounds[4 + i] = this->owner->RunCallback(0x30, &corner);
+				this->sounds[4 + i] = this->owner->RunCallback(eENEMYSOUND_FOOT, &corner);
 			}
 		}
 		D3DVECTOR top = { 0.0f, 44.2253f, 6.3819f };
@@ -578,7 +578,7 @@ void CRobo::StartCharge() {
 		if (effects != NULL) {
 			this->chargeEffects[4] = effects->CreateEffect(eEFFECT_ROBOCHARGE, &marks[4], NULL);
 		}
-		this->chargeSound = this->owner->RunCallback(0x35, &marks[0]);
+		this->chargeSound = this->owner->RunCallback(eENEMYSOUND_CHARGE, &marks[0]);
 	}
 }
 
@@ -652,7 +652,7 @@ void CRobo::DropFirstRing() {
 			}
 		}
 		this->owner->StopSoundHandle(&this->chargeSound);
-		this->owner->RunCallback(0x36, &place);
+		this->owner->RunCallback(eENEMYSOUND_SHOCKRING, &place);
 	}
 }
 

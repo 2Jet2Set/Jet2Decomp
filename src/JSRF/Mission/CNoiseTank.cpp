@@ -70,10 +70,10 @@ int __cdecl PlayNoiseTankSound(int eventId, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(0xF);
 	int id;
 	switch (eventId) {
-	case 3:
+	case eENEMYSOUND_BLOWUP:
 		id = 5;
 		break;
-	case 0x10:
+	case eENEMYSOUND_HIT:
 		id = (int)(g_missionPlayer->random->get() * 4.0f);
 		break;
 	case 0x2A:
@@ -117,13 +117,13 @@ void CNoiseTank::DrawMember() {
 	g_missionGeometry->UpdatePointSprite(this->pointId);
 	TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
 	int visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere, 100.0f, 300.0f, 500.0f);
-	if (visibility == 0) {
+	if (visibility == eVISIBILITY_HIDDEN) {
 		return;
 	}
-	if (visibility == 1) {
+	if (visibility == eVISIBILITY_NEAR) {
 		this->model->flags &= ~0x10;
 		this->model->flags |= 0x10;
-	} else if (visibility == 2) {
+	} else if (visibility == eVISIBILITY_MIDDLE) {
 		this->model->flags &= ~0x10;
 		this->model->flags |= 0x10;
 	} else {
@@ -171,7 +171,7 @@ void CNoiseTank::Vanish() {
 	if (effects != NULL) {
 		effects->CreateEffect(eEFFECT_NOISETANKVANISH, &effect, NULL);
 	}
-	this->owner->RunCallback(3, &effect);
+	this->owner->RunCallback(eENEMYSOUND_BLOWUP, &effect);
 }
 
 // Address: 0x000E79C0

@@ -133,7 +133,7 @@ void CClothStageObject::Exec0Default() {
 		this->velocity.z = 0.0f;
 		this->alpha = 0xFF;
 		this->stateFrames = 0;
-		this->visibility = 0;
+		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		this->collider.parts->sphere.x = this->spherePosition.x;
@@ -225,7 +225,7 @@ void CClothStageObject::DrawListDefault(unsigned phase) {
 	this->regionVisible = 1;
 	switch (phase) {
 	case eDRAWPHASE_SORTED1:
-		if (this->visibility != 2 && this->visibility != 3 && this->cloth != NULL) {
+		if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN && this->cloth != NULL) {
 			if (this->model != NULL) {
 				this->model->stage1VOffset = this->lightValue;
 			}
@@ -240,7 +240,7 @@ void CClothStageObject::DrawListDefault(unsigned phase) {
 		RotateCoord(this->angles, 0);
 		ScaleCoord(this->scale);
 		this->visibility = GetModelVisibility(this->model, &this->depth);
-		if (this->visibility != 2 && this->visibility != 3) {
+		if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 			this->visible = 1;
 		}
 		PopMatrix();

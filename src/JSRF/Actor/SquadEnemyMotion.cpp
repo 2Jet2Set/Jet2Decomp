@@ -640,7 +640,7 @@ void CSquadEnemy::UpdateAnimation() {
 	}
 	int animationState = this->animation_state;
 	if (animationState != this->lastAnimationState) {
-		this->animationPhase = 0;
+		this->animationPhase = eANIMATIONPHASE_START;
 		this->lastAnimationState = animationState;
 		this->blendFrame = 0.0f;
 		this->frame = 0.0f;
@@ -680,7 +680,7 @@ void CSquadEnemy::PlayStand() {
 		this->overlay = limit;
 		AdvanceMotionFrame(limit, &this->overlayFrame, 0.5f, FALSE);
 	}
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		PoseTreeAtTime(this->model->meshes, this->blendPose, 0, this->pose1, 0);
 		if (this->animations[17] == (Motion *)-1) {
 			this->animation = this->animations[15];
@@ -721,7 +721,7 @@ void CSquadEnemy::PlayWalk() {
 		this->overlay = limit;
 		AdvanceMotionFrame(limit, &this->overlayFrame, 0.5f, FALSE);
 	}
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		PoseTreeAtTime(this->model->meshes, this->blendPose, 0, this->pose1, 0);
 		this->animation = this->animations[39];
 		AdvanceMotionFrame(this->animation, &this->secondFrame, 0.5f, FALSE);
@@ -771,10 +771,10 @@ void CSquadEnemy::PlayWalk() {
 // Status: matching
 void CSquadEnemy::PlayDive() {
 	float ratio = (float)this->animation->frames / (float)this->walker->params->hopFrames;
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[18];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, ratio * 0.5f, TRUE);
@@ -783,10 +783,10 @@ void CSquadEnemy::PlayDive() {
 // Address: 0x000CB1A0
 // Status: matching
 void CSquadEnemy::PlayDiveLanding() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[19];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
@@ -797,10 +797,10 @@ void CSquadEnemy::PlayDiveLanding() {
 // Address: 0x000CB200
 // Status: matching
 void CSquadEnemy::PlayLieAfterDive() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[21];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
@@ -809,10 +809,10 @@ void CSquadEnemy::PlayLieAfterDive() {
 // Address: 0x000CB250
 // Status: matching
 void CSquadEnemy::PlayGetUpAfterDive() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[20];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);
@@ -821,11 +821,11 @@ void CSquadEnemy::PlayGetUpAfterDive() {
 // Address: 0x000CB2A0
 // Status: matching
 void CSquadEnemy::PlayIdle() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[15];
 		this->frame = 0.0f;
 		this->overlayFrame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
@@ -842,10 +842,10 @@ void CSquadEnemy::PlayIdle() {
 // Address: 0x000CB360
 // Status: matching
 void CSquadEnemy::PlayNotice() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[2];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);
@@ -854,52 +854,52 @@ void CSquadEnemy::PlayNotice() {
 // Address: 0x000CB3B0
 // Status: matching
 void CSquadEnemy::PlayFlyForwardSoft() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[27];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000CB410
 // Status: matching
 void CSquadEnemy::PlayFlyForwardHard() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[28];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000CB470
 // Status: matching
 void CSquadEnemy::PlayLandForward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[29];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000CB4D0
 // Status: matching
 void CSquadEnemy::PlayGetUpForward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[7];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
@@ -910,52 +910,52 @@ void CSquadEnemy::PlayGetUpForward() {
 // Address: 0x000CB530
 // Status: matching
 void CSquadEnemy::PlayFlyBackwardSoft() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[22];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000CB590
 // Status: matching
 void CSquadEnemy::PlayFlyBackwardHard() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[23];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000CB5F0
 // Status: matching
 void CSquadEnemy::PlayLandBackward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[24];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000CB650
 // Status: matching
 void CSquadEnemy::PlayGetUpBackward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[6];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
@@ -966,63 +966,63 @@ void CSquadEnemy::PlayGetUpBackward() {
 // Address: 0x000CB6B0
 // Status: matching
 void CSquadEnemy::PlayFlyRight() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[33];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000CB720
 // Status: matching
 void CSquadEnemy::PlayLandRight() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[34];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000CB790
 // Status: matching
 void CSquadEnemy::PlayFlyLeft() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[35];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000CB800
 // Status: matching
 void CSquadEnemy::PlayLandLeft() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[36];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000CB870
 // Status: matching
 void CSquadEnemy::PlayGrab() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		if (this->slot != 1) {
 			this->animation = this->animations[38];
 		} else {
@@ -1046,14 +1046,14 @@ void CSquadEnemy::PlayGrab() {
 // Address: 0x000CB950
 // Status: matching
 void CSquadEnemy::PlayHold() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		if (this->slot != 1) {
 			this->animation = this->animations[38];
 		} else {
 			this->animation = this->animations[37];
 		}
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
@@ -1062,37 +1062,37 @@ void CSquadEnemy::PlayHold() {
 // Address: 0x000CB9C0
 // Status: matching
 void CSquadEnemy::PlayDropForward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[29];
 		this->frame = 11.0f;
 		this->usePose2 = 0;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000CBA30
 // Status: matching
 void CSquadEnemy::PlayDropBackward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[22];
 		this->frame = 0.0f;
 		this->usePose2 = 0;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000CBAA0
 // Status: matching
 void CSquadEnemy::PlayTagged() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		UINT i = 0;
 		Motion ** entry = this->animations;
 		do {
@@ -1104,7 +1104,7 @@ void CSquadEnemy::PlayTagged() {
 			entry++;
 		} while (i < 0x28);
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
@@ -1115,9 +1115,9 @@ void CSquadEnemy::PlayTagged() {
 // Address: 0x000CBB30
 // Status: matching
 void CSquadEnemy::HoldLastFrame() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		int last = this->animation->frames;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		this->frame = (float)last - 1.0f;
 	}
 }
@@ -1125,13 +1125,13 @@ void CSquadEnemy::HoldLastFrame() {
 // Address: 0x000CBB70
 // Status: matching
 void CSquadEnemy::PlayFallForward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[12];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->animation_state = ANIMATION_FALL_FORWARD_LANDING;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
@@ -1140,10 +1140,10 @@ void CSquadEnemy::PlayFallForward() {
 // Address: 0x000CBBD0
 // Status: matching
 void CSquadEnemy::PlayFallForwardLanding() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[13];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);
@@ -1152,13 +1152,13 @@ void CSquadEnemy::PlayFallForwardLanding() {
 // Address: 0x000CBC20
 // Status: matching
 void CSquadEnemy::PlayFallBackward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[10];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->animation_state = ANIMATION_FALL_BACKWARD_LANDING;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
@@ -1167,10 +1167,10 @@ void CSquadEnemy::PlayFallBackward() {
 // Address: 0x000CBC80
 // Status: matching
 void CSquadEnemy::PlayFallBackwardLanding() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[11];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);

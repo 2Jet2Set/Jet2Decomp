@@ -55,14 +55,14 @@ CPeople::~CPeople() {
 void CPeople::Draw() {
 	TranslateCoord(&this->position.x);
 	this->visibility = this->GetVisibility(g_peopleShared->models[this->kind]);
-	if (this->visibility != 0 && !(this->flags & 2)) {
-		if (this->visibility == 3) {
+	if (this->visibility != VISIBILITY_HIDDEN && !(this->flags & 2)) {
+		if (this->visibility == VISIBILITY_FADES) {
 			CModel * object = g_peopleShared->models[this->kind];
 			RotateY(this->heading + 0x8000);
 			object->stage1VOffset = this->light;
 			object->alphaOverride = (400.0f - this->cameraDistance) * 0.01f;
 			object->Draw(this->animation, this->frame);
-		} else if (this->visibility != 1) {
+		} else if (this->visibility != VISIBILITY_TOO_NEAR) {
 			CModel * object = g_peopleShared->models[this->kind];
 			RotateY(this->heading + 0x8000);
 			object->stage1VOffset = this->light;
@@ -498,7 +498,7 @@ void CPeople::AlignToObjectHit(SegmentObjectHit * hit) {
 int CPeople::GetVisibility(CModel * object) {
 	int result;
 	D3DVECTOR4 sphere = object->wholeMesh->sphere;
-	result = 0;
+	result = VISIBILITY_HIDDEN;
 	TransformVertex(&sphere.x, &sphere.x);
 	float depth = FAbs(sphere.z);
 	this->cameraDistance = depth;
@@ -509,12 +509,12 @@ int CPeople::GetVisibility(CModel * object) {
 		if (g_pMGameGLInterface->SphereVisibility(&sphere)) {
 			this->flags |= 1;
 			if (this->cameraDistance <= 15.0f) {
-				result = 1;
+				result = VISIBILITY_TOO_NEAR;
 			} else {
 				if (this->cameraDistance < 300.0f) {
-					result = 2;
+					result = VISIBILITY_SHOWN;
 				} else {
-					result = 3;
+					result = VISIBILITY_FADES;
 				}
 			}
 		}

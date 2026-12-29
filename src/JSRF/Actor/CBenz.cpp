@@ -30,19 +30,19 @@ int __cdecl PlayBenzSound(int id, D3DVECTOR * position) {
 	case 0x1D:
 		kind = 2;
 		break;
-	case 0x1E:
+	case eENEMYSOUND_CARENGINE:
 		kind = 8;
 		break;
-	case 0x1F:
+	case eENEMYSOUND_CARSCRAPES:
 		kind = 4;
 		break;
-	case 0x20:
+	case eENEMYSOUND_CARSTOPS:
 		kind = 5;
 		break;
-	case 0x21:
+	case eENEMYSOUND_CARWRECK:
 		kind = 6;
 		break;
-	case 0x22:
+	case eENEMYSOUND_CARBLOWUP:
 		kind = 7;
 		break;
 	default:
@@ -143,7 +143,7 @@ void CBenz::Draw(unsigned phase) {
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		this->owner->flags &= ~0x400000;
-		if (this->visibility == 0) {
+		if (this->visibility == eVISIBILITY_HIDDEN) {
 			this->owner->flags |= 0x400000;
 			return;
 		}
@@ -160,7 +160,7 @@ void CBenz::Draw(unsigned phase) {
 		return;
 	case eDRAWPHASE_SHADOWINCR1:
 	case eDRAWPHASE_SHADOWDECR1:
-		if (this->visibility != 1 && this->visibility != 2) {
+		if (this->visibility != eVISIBILITY_NEAR && this->visibility != eVISIBILITY_MIDDLE) {
 			return;
 		}
 		RotateY(this->owner->angles.y + 0x8000);
@@ -185,7 +185,7 @@ void CBenz::DrawFreezeCam(unsigned phase) {
 		RotateZ(this->owner->angles.z);
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
-		if (this->visibility != 0) {
+		if (this->visibility != eVISIBILITY_HIDDEN) {
 			model->layerAlpha[0] = this->tagFraction;
 			model->layerV[0] = this->tagOffset;
 			model->stage1VOffset = this->light;
@@ -200,7 +200,7 @@ void CBenz::DrawFreezeCam(unsigned phase) {
 		break;
 	case eDRAWPHASE_SHADOWINCR1:
 	case eDRAWPHASE_SHADOWDECR1:
-		if (this->visibility == 1 || this->visibility == 2) {
+		if (this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -277,7 +277,7 @@ void CBenz::StopTagged() {
 	this->counter = 0;
 	this->owner->speed = 0;
 	this->owner->StopSoundHandle(&this->handle);
-	this->owner->RunCallback(0x20, &this->owner->position);
+	this->owner->RunCallback(eENEMYSOUND_CARSTOPS, &this->owner->position);
 	g_missionGeometry->ShowDefeatedCount();
 }
 
@@ -289,7 +289,7 @@ void CBenz::BecomeWreck() {
 		this->state = STATE_BLOW_UP;
 		this->owner->flags |= 0x1000000;
 		this->owner->flags |= 0x20;
-		this->owner->RunCallback(0x21, &this->owner->position);
+		this->owner->RunCallback(eENEMYSOUND_CARWRECK, &this->owner->position);
 	}
 }
 
@@ -311,7 +311,7 @@ void CBenz::BlowUp() {
 		RotateZ(this->owner->angles.z);
 		SpawnFadingModel(eFADINGMODEL_BENZ);
 		PopMatrix();
-		this->owner->RunCallback(0x22, &this->owner->position);
+		this->owner->RunCallback(eENEMYSOUND_CARBLOWUP, &this->owner->position);
 	}
 }
 
@@ -418,7 +418,7 @@ void CBenz::SettleOnFloor() {
 					if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 						this->owner->MoveSoundHandle(this->sounds[i], at);
 					} else {
-						this->sounds[i] = this->owner->RunCallback(0x1F, at);
+						this->sounds[i] = this->owner->RunCallback(eENEMYSOUND_CARSCRAPES, at);
 					}
 					n++;
 				} else {

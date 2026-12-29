@@ -142,7 +142,7 @@ void CHarrier::UpdatePose() {
 		if (this->owner->IsSoundHandlePlaying(this->hoverSound)) {
 			this->owner->MoveSoundHandle(this->hoverSound, &this->owner->position);
 		} else {
-			this->hoverSound = this->owner->RunCallback(0x24, &this->owner->position);
+			this->hoverSound = this->owner->RunCallback(eENEMYSOUND_HOVER, &this->owner->position);
 		}
 		PopMatrix();
 		return;
@@ -176,7 +176,7 @@ void CHarrier::UpdatePose() {
 	if (this->owner->IsSoundHandlePlaying(this->flySound)) {
 		this->owner->MoveSoundHandle(this->flySound, &this->owner->position);
 	} else {
-		this->flySound = this->owner->RunCallback(0x23, &this->owner->position);
+		this->flySound = this->owner->RunCallback(eENEMYSOUND_FLY, &this->owner->position);
 	}
 	PopMatrix();
 }
@@ -245,7 +245,7 @@ void CHarrier::LaunchMissile() {
 		TransformVertex(&vertex.x, &g_harrierMissilePlaces[this->nextPlace].x);
 		TransformNormal(&direction.x, &direction.x);
 		SpawnMissile(&vertex, &direction, this->owner->m_ActID);
-		this->owner->RunCallback(0x25, &vertex);
+		this->owner->RunCallback(eENEMYSOUND_FIRE, &vertex);
 		PopMatrix();
 		this->nextPlace++;
 		if (this->nextPlace >= 4) {

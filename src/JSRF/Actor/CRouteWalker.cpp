@@ -109,11 +109,11 @@ void CRouteWalker::Update() {
 			if (this->handle != -1) {
 				this->owner->MoveSoundHandle(this->handle, &this->owner->position);
 			} else if (count > 3) {
-				this->handle = this->owner->RunCallback(2, &this->owner->position);
+				this->handle = this->owner->RunCallback(eENEMYSOUND_WALKMANY, &this->owner->position);
 			} else if (count > 1) {
-				this->handle = this->owner->RunCallback(1, &this->owner->position);
+				this->handle = this->owner->RunCallback(eENEMYSOUND_WALKTWO, &this->owner->position);
 			} else {
-				this->handle = this->owner->RunCallback(0, &this->owner->position);
+				this->handle = this->owner->RunCallback(eENEMYSOUND_WALK, &this->owner->position);
 			}
 		} else {
 			count = 0;
@@ -175,7 +175,7 @@ void CRouteWalker::WaitForPlayer() {
 			node->flags &= ~1;
 		}
 		this->state = STATE_LOCATE_IN_GRAPH;
-		this->owner->RunCallback(8, &this->owner->position);
+		this->owner->RunCallback(eENEMYSOUND_NOTICE, &this->owner->position);
 	}
 }
 

@@ -25,31 +25,31 @@ int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(0xB);
 	int id;
 	switch (event) {
-	case 8:
+	case eENEMYSOUND_NOTICE:
 		id = (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
-	case 10:
+	case eENEMYSOUND_RAISE:
 		id = 2 - (int)(g_missionPlayer->random->get() * -2.0f);
 		break;
-	case 12:
+	case eENEMYSOUND_ATTACK:
 		id = 4;
 		break;
 	case 14:
 		id = 5;
 		break;
-	case 15:
+	case eENEMYSOUND_REST:
 		id = 6;
 		break;
-	case 16:
+	case eENEMYSOUND_HIT:
 		id = 9 - (int)(g_missionPlayer->random->get() * -2.0f);
 		break;
-	case 17:
+	case eENEMYSOUND_BEATEN:
 		id = 0xB;
 		break;
-	case 38:
+	case eENEMYSOUND_ARMMOVES:
 		id = 0xC;
 		break;
-	case 39:
+	case eENEMYSOUND_ARMHITS:
 		id = 0xD;
 		break;
 	default:
@@ -734,7 +734,7 @@ void CArmKaijin::ChooseNextArm() {
 				this->counter = 0;
 				if (!(this->owner->flags & 0x10000000)) {
 					this->owner->flags |= 0x10000000;
-					this->owner->RunCallback(8, &this->owner->position);
+					this->owner->RunCallback(eENEMYSOUND_NOTICE, &this->owner->position);
 				}
 			} else if (this->counter >= 0x258) {
 				this->stage = 0;
@@ -884,7 +884,7 @@ void CArmKaijin::WaitForFacing() {
 		this->extendSpeed = 0.0f;
 		this->state = STATE_START_ARM_AT_PLAYER;
 		this->motion = MOTION_BEFORE_ARM_AT_PLAYER;
-		this->owner->RunCallback(10, &this->owner->position);
+		this->owner->RunCallback(eENEMYSOUND_RAISE, &this->owner->position);
 	}
 	this->ReactToBodyHit();
 }
@@ -905,7 +905,7 @@ void CArmKaijin::StartArmAtPlayer() {
 		this->state = STATE_EXTEND_ARM_TO_PLAYER;
 		this->motion = MOTION_EXTEND_ARM_TO_PLAYER;
 		this->owner->flags |= 0x8000000;
-		this->owner->RunCallback(0xC, &this->owner->position);
+		this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->owner->position);
 	}
 	this->ReactToBodyHit();
 }
@@ -951,7 +951,7 @@ void CArmKaijin::ExtendArmToPlayer() {
 	this->counter = 0;
 	this->DeleteEffects();
 	this->owner->StopSoundHandle(&this->handle);
-	this->owner->RunCallback(0x27, &this->owner->position);
+	this->owner->RunCallback(eENEMYSOUND_ARMHITS, &this->owner->position);
 }
 
 // Address: 0x000D4150
@@ -1143,7 +1143,7 @@ void CArmKaijin::LateUpdate() {
 		this->counter = 0;
 		this->owner->CountDefeated(1);
 		this->releasePoint = 1;
-		this->owner->RunCallback(0x11, &this->owner->position);
+		this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->owner->position);
 	} else {
 		AddMapObject(this->owner->kind, &this->owner->position);
 	}
@@ -1184,14 +1184,14 @@ void CArmKaijin::Draw(unsigned phase) {
 		Rotate(&this->rotation);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->boundSphere, 100.0f, 500.0f, 700.0f);
-		if (this->visibility == 0) {
+		if (this->visibility == eVISIBILITY_HIDDEN) {
 			PopMatrix();
 		} else {
-			if (this->visibility == 1) {
+			if (this->visibility == eVISIBILITY_NEAR) {
 				model->flags |= 0x10;
 				this->models[this->layerIndex]->flags &= ~0x10;
 				this->models[this->layerIndex]->flags |= 0x10;
-			} else if (this->visibility == 2) {
+			} else if (this->visibility == eVISIBILITY_MIDDLE) {
 				model->flags |= 0x10;
 				this->models[this->layerIndex]->flags &= ~0x10;
 				this->models[this->layerIndex]->flags |= 0x10;
@@ -1212,7 +1212,7 @@ void CArmKaijin::Draw(unsigned phase) {
 			this->models[this->layerIndex]->DrawAt(model);
 			PopMatrix();
 			if (this->shadowModel != NULL && this->surface == 0 && this->state != STATE_FOLLOW_ARM &&
-				(this->visibility == 2 || this->visibility == 1)) {
+				(this->visibility == eVISIBILITY_MIDDLE || this->visibility == eVISIBILITY_NEAR)) {
 				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 				RotateY(g_missionPlayer->lightAngle);
 				this->shadowModel->Draw(0, 0);
@@ -1250,14 +1250,14 @@ void CArmKaijin::DrawFreezeCam(unsigned phase) {
 		Rotate(&this->rotation);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->boundSphere, 100.0f, 500.0f, 700.0f);
-		if (this->visibility == 0) {
+		if (this->visibility == eVISIBILITY_HIDDEN) {
 			PopMatrix();
 		} else {
-			if (this->visibility == 1) {
+			if (this->visibility == eVISIBILITY_NEAR) {
 				model->flags |= 0x10;
 				this->models[this->layerIndex]->flags &= ~0x10;
 				this->models[this->layerIndex]->flags |= 0x10;
-			} else if (this->visibility == 2) {
+			} else if (this->visibility == eVISIBILITY_MIDDLE) {
 				model->flags |= 0x10;
 				this->models[this->layerIndex]->flags &= ~0x10;
 				this->models[this->layerIndex]->flags |= 0x10;
@@ -1275,7 +1275,7 @@ void CArmKaijin::DrawFreezeCam(unsigned phase) {
 			this->models[this->layerIndex]->DrawAt(model);
 			PopMatrix();
 			if (this->shadowModel != NULL && this->surface == 0 && this->state != STATE_FOLLOW_ARM &&
-				(this->visibility == 2 || this->visibility == 1)) {
+				(this->visibility == eVISIBILITY_MIDDLE || this->visibility == eVISIBILITY_NEAR)) {
 				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 				RotateY(g_missionPlayer->lightAngle);
 				this->shadowModel->Draw(0, 0);
@@ -1406,7 +1406,7 @@ found:
 	this->owner->flags &= 0xF9FF7FFF;
 	this->owner->flags |= 0x1000000;
 	this->DeleteEffects();
-	this->owner->RunCallback(0x10, &this->owner->position);
+	this->owner->RunCallback(eENEMYSOUND_HIT, &this->owner->position);
 }
 
 // Address: 0x000D36A0
@@ -1444,7 +1444,7 @@ int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 	if (this->owner->IsSoundHandlePlaying(this->handle)) {
 		this->owner->MoveSoundHandle(this->handle, &this->points[this->pointCount]);
 	} else {
-		this->handle = this->owner->RunCallback(0x26, &this->points[this->pointCount]);
+		this->handle = this->owner->RunCallback(eENEMYSOUND_ARMMOVES, &this->points[this->pointCount]);
 	}
 	if ((UINT)++this->pointCount >= 0x12B) {
 		this->pointCount = 0x12B;
@@ -1474,7 +1474,7 @@ void CArmKaijin::ShortenArm(UINT count) {
 		if (this->owner->IsSoundHandlePlaying(this->handle)) {
 			this->owner->MoveSoundHandle(this->handle, &this->points[this->pointCount]);
 		} else {
-			this->handle = this->owner->RunCallback(0x26, &this->points[this->pointCount]);
+			this->handle = this->owner->RunCallback(eENEMYSOUND_ARMMOVES, &this->points[this->pointCount]);
 		}
 		if ((UINT)this->pointCount < 1) {
 			this->pointCount = 1;

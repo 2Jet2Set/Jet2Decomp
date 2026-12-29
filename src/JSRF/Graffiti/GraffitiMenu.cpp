@@ -18,7 +18,7 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
 	this->cursor = 0;
 	this->childId = eACTID_NOTINDEXED;
-	this->state = 0;
+	this->state = STATE_START;
 	this->counter = 0;
 	this->tagSize = 0;
 	this->padState = 0;
@@ -201,7 +201,7 @@ void CGraffitiMenu::ResetEditing() {
 	this->column = 0;
 	this->row = 0;
 	this->tagType = 0;
-	this->driveSlot = 8;
+	this->driveSlot = eGRAFFITIDRIVE_HARDDISK;
 	this->page = 0;
 	this->okIconX = 0;
 	this->okIconY = 0;
@@ -236,9 +236,9 @@ void CGraffitiMenu::ReadStick() {
 		this->repeatXRight = 0;
 		return;
 	}
-	if (this->screen == 8 || this->state == 4) {
+	if (this->screen == eGRAFFITISCREEN_KEYBOARD || this->state == STATE_PICK_PAGE) {
 		float x = g_activeControllerInput.lStickX;
-		UINT delay = this->screen == 8 ? 10 : 20;
+		UINT delay = this->screen == eGRAFFITISCREEN_KEYBOARD ? 10 : 20;
 		if (x < -0.5) {
 			this->repeatXLeft++;
 		} else {
@@ -339,13 +339,13 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 		return;
 	}
 	switch (this->state) {
-	case 3:
+	case STATE_SHOW_PAGES:
 		g_pMGameGLInterface->setClearColour(0);
 		g_pMGameGLInterface->clear(0xFFFFFFFF);
 		g_wallPopTime = 0.5f;
 		return;
-	case 4:
-	case 8:
+	case STATE_PICK_PAGE:
+	case STATE_OPEN_PAGE:
 		for (i = 0; i < 12; i++) {
 			if (!this->wallShown[i]) {
 				continue;
@@ -411,13 +411,13 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 			this->showReconnectControllerMessage();
 		}
 		break;
-	case 5:
-	case 6:
-	case 7:
+	case STATE_PAGE_OPEN:
+	case STATE_OPEN_EDITOR:
+	case STATE_EDITOR_OPEN:
 		break;
-	case 0:
-	case 1:
-	case 2:
+	case STATE_START:
+	case STATE_WAIT_FOR_SEQUENCE:
+	case STATE_WAIT_FOR_SCAN:
 		return;
 	}
 }
@@ -437,7 +437,7 @@ void CGraffitiMenu::Exec0Default() {
 		this->listShown[i] = 0;
 	}
 	UINT state = this->state;
-	if (state == 4 || state == 8) {
+	if (state == STATE_PICK_PAGE || state == STATE_OPEN_PAGE) {
 		g_wallTint += g_wallTintRate * (1.0f / 30.0f);
 		if (g_wallTintRate > 0.0f) {
 			if (g_wallTint >= 1.0f) {
@@ -454,28 +454,28 @@ void CGraffitiMenu::Exec0Default() {
 		}
 	}
 	switch (state) {
-	case 0:
-		this->state = 1;
-	case 1:
+	case STATE_START:
+		this->state = STATE_WAIT_FOR_SEQUENCE;
+	case STATE_WAIT_FOR_SEQUENCE:
 		if (sequence->m_NextMethod == eSEQUENCE_WaitEndGraffitiMenu) {
-			this->state = 2;
+			this->state = STATE_WAIT_FOR_SCAN;
 			SetFadeEndColour(0xFF000000, 0.05f);
 		}
 		break;
-	case 2:
+	case STATE_WAIT_FOR_SCAN:
 		if (IsFadeOver() && g_lpActMan->GetGlobal(eGLOBAL_TAGSCANDONE)) {
 			SetFadeEndColour(0, (1.0f / 60.0f));
-			this->state = 3;
+			this->state = STATE_SHOW_PAGES;
 		}
 		break;
-	case 3:
-		this->mode = 0;
+	case STATE_SHOW_PAGES:
+		this->mode = eGRAFFITIMODE_NONE;
 		this->canvasSurface = 0;
 		this->zoom = 0;
-		this->state = 4;
+		this->state = STATE_PICK_PAGE;
 		this->inputEnabled = 1;
 		return;
-	case 4: {
+	case STATE_PICK_PAGE: {
 		for (i = 0; i < 12; i++) {
 			this->wallShown[i] = 0;
 		}
@@ -554,7 +554,7 @@ void CGraffitiMenu::Exec0Default() {
 			if (sound != NULL) {
 				sound->PlaySound(8, 0, NULL);
 			}
-			this->state = 8;
+			this->state = STATE_OPEN_PAGE;
 			this->counter = 0;
 			SetFadeEndColour(0xFF000000, 0.05f);
 			}
@@ -569,9 +569,9 @@ void CGraffitiMenu::Exec0Default() {
 		}
 		break;
 	}
-	case 8:
+	case STATE_OPEN_PAGE:
 		if (this->counter >= 15 && IsFadeOver()) {
-			this->state = 5;
+			this->state = STATE_PAGE_OPEN;
 			switch (this->cursor) {
 			case 0:
 				new CGraffitiPicker(this, eACTID_GRAFFITIPICKER, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2));
@@ -603,24 +603,24 @@ void CGraffitiMenu::Exec0Default() {
 			return;
 		}
 		break;
-	case 5:
+	case STATE_PAGE_OPEN:
 		if (g_lpActMan->GetAction(this->childId) == NULL && IsFadeOver()) {
-			this->state = 3;
+			this->state = STATE_SHOW_PAGES;
 			if (this->hasPicture != 0) {
-				this->state = 6;
+				this->state = STATE_OPEN_EDITOR;
 			}
 			this->ResetEditing();
 			SetFadeEndColour(0, (1.0f / 60.0f));
 		}
 		break;
-	case 6:
+	case STATE_OPEN_EDITOR:
 		new CGraffitiCreator(this, eACTID_GRAFFITICREATOR, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2));
 		this->childId = eACTID_GRAFFITICREATOR;
-		this->state = 7;
+		this->state = STATE_EDITOR_OPEN;
 		return;
-	case 7:
+	case STATE_EDITOR_OPEN:
 		if (g_lpActMan->GetAction(this->childId) == NULL && IsFadeOver()) {
-			this->state = 3;
+			this->state = STATE_SHOW_PAGES;
 			this->hasPicture = 0;
 			SetFadeEndColour(0, (1.0f / 60.0f));
 		}

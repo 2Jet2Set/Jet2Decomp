@@ -58,6 +58,14 @@ struct CPeople;
 typedef void (CPeople::*PeopleState)();
 
 struct CPeople {
+	// What GetVisibility returns
+	enum {
+		VISIBILITY_HIDDEN,   // out of view or beyond 400
+		VISIBILITY_TOO_NEAR, // not drawn
+		VISIBILITY_SHOWN,
+		VISIBILITY_FADES     // with the distance
+	};
+
 	// By g_peopleStates
 	enum {
 		STATE_PLACE,

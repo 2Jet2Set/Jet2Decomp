@@ -32,7 +32,108 @@ struct GraffitiGrain {
 	WORD  life;        // 0x1A
 };
 
+// CGraffitiMenu::mode
+enum eGRAFFITIMODE {
+	eGRAFFITIMODE_NONE,
+	eGRAFFITIMODE_BRUSH   = 2,
+	eGRAFFITIMODE_LETTERS,
+	eGRAFFITIMODE_SAVE
+};
+
+// CGraffitiMenu::screen
+enum eGRAFFITISCREEN {
+	eGRAFFITISCREEN_SPRAY,
+	eGRAFFITISCREEN_STAMP,
+	eGRAFFITISCREEN_ERASER,
+	eGRAFFITISCREEN_ZOOM,
+	eGRAFFITISCREEN_ERASEALL,
+	eGRAFFITISCREEN_LETTERS,     // the tools of the letters
+	eGRAFFITISCREEN_SAVE,
+	eGRAFFITISCREEN_LEAVE,
+	eGRAFFITISCREEN_KEYBOARD,
+	eGRAFFITISCREEN_FONT,
+	eGRAFFITISCREEN_MOVE,
+	eGRAFFITISCREEN_SCALE,
+	eGRAFFITISCREEN_TURN,
+	eGRAFFITISCREEN_PERSPECTIVE,
+	eGRAFFITISCREEN_DESIGN,
+	eGRAFFITISCREEN_CLEAR,
+	eGRAFFITISCREEN_BRUSH,       // back to the tools of the brush
+	eGRAFFITISCREEN_LIST         // the tools to pick from
+};
+
+// CGraffitiMenu::phase
+enum eGRAFFITIPHASE {
+	eGRAFFITIPHASE_INPUT,
+	eGRAFFITIPHASE_FADEOUT,
+	eGRAFFITIPHASE_LEAVE,
+	eGRAFFITIPHASE_CAMERA   = 4,
+	eGRAFFITIPHASE_FADEIN,       // of the texts
+	eGRAFFITIPHASE_DISKFULL
+};
+
+// CGraffitiMenu::boardState
+enum eGRAFFITIBOARD {
+	eGRAFFITIBOARD_START       = -1,
+	eGRAFFITIBOARD_PICK,
+	eGRAFFITIBOARD_ASK,
+	eGRAFFITIBOARD_LEAVE,
+	eGRAFFITIBOARD_SCAN,
+	eGRAFFITIBOARD_LOAD        = 5,
+	eGRAFFITIBOARD_SAVE,
+	eGRAFFITIBOARD_NOTREAD,
+	eGRAFFITIBOARD_NOTWRITTEN,
+	eGRAFFITIBOARD_DISKFULL,
+	eGRAFFITIBOARD_SHOWTAG,
+	eGRAFFITIBOARD_HIDETAG,
+	eGRAFFITIBOARD_WAITFORSCAN = 13
+};
+
+// CGraffitiMenu::keyboardPhase
+enum eGRAFFITIKEYBOARD {
+	eGRAFFITIKEYBOARD_FADEIN,
+	eGRAFFITIKEYBOARD_INPUT,
+	eGRAFFITIKEYBOARD_FADEOUT
+};
+
+// CGraffitiMenu::zoomAnimation
+enum eGRAFFITIZOOM {
+	eGRAFFITIZOOM_REST,
+	eGRAFFITIZOOM_IN,
+	eGRAFFITIZOOM_OUT
+};
+
+// CGraffitiMenu::cursorMode
+enum eGRAFFITICURSOR {
+	eGRAFFITICURSOR_NONE,
+	eGRAFFITICURSOR_BRUSH,
+	eGRAFFITICURSOR_ERASER,
+	eGRAFFITICURSOR_STAMP
+};
+
+// CGraffitiMenu::tagType of a tag made with this menu, behind the sizes of the tags of the game
+enum eGRAFFITITAGTYPE {
+	eGRAFFITITAGTYPE_CUSTOM = 5
+};
+
+// CGraffitiMenu::driveSlot, behind the eight memory units
+enum eGRAFFITIDRIVE {
+	eGRAFFITIDRIVE_HARDDISK = 8
+};
+
 struct CGraffitiMenu : CActBase {
+	enum {
+		STATE_START,
+		STATE_WAIT_FOR_SEQUENCE,
+		STATE_WAIT_FOR_SCAN,
+		STATE_SHOW_PAGES,
+		STATE_PICK_PAGE,
+		STATE_PAGE_OPEN,
+		STATE_OPEN_EDITOR,       // on the tag that the board gave
+		STATE_EDITOR_OPEN,
+		STATE_OPEN_PAGE
+	};
+
 	eACTID                childId;                  // 0x44, the action of the open page: 0x1DE3 (the graffiti to use), 0x1DE4 (a new one) or 0x1DE5 (the saved ones); -1 at first
 	UINT                  counter;                  // 0x48, frames in the state
 	DWORD                 framesSinceDraw;          // 0x4C, frames since the editor last painted (the stamp waits for 5, a line for 1)

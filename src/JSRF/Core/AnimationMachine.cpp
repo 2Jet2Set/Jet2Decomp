@@ -42,7 +42,7 @@ void CAkumu::PoseModel() {
 	if (!(this->owner->flags & 0x120)) {
 		int state = this->animationState;
 		if (state != this->previousAnimationState) {
-			this->animationPhase = 0;
+			this->animationPhase = eANIMATIONPHASE_START;
 			this->previousAnimationState = state;
 			this->blendFrame = 0.0f;
 			this->frame = 0.0f;
@@ -70,7 +70,7 @@ void CAkumu::PoseModel() {
 // Address: 0x000D0BA0
 // Status: matching
 void CAkumu::PlayStand() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		if (this->owner->flags & 0x2000000) {
 			this->currentAnimation = this->animations[1];
 			this->face = this->models[5];
@@ -79,7 +79,7 @@ void CAkumu::PlayStand() {
 			this->face = this->models[4];
 		}
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, FALSE);
@@ -89,7 +89,7 @@ void CAkumu::PlayStand() {
 // Status: matching
 void CAkumu::PlayWalk() {
 	float dist = DistanceXZ(&this->owner->position.x, &this->ownerPosition.x);
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		if (this->owner->flags & 0x2000000) {
 			this->face = this->models[5];
 		} else {
@@ -97,7 +97,7 @@ void CAkumu::PlayWalk() {
 		}
 		this->frame = 0.0f;
 		this->approachFrame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 	}
 	if (dist == 0.0f) {
 		if (this->owner->flags & 0x2000000) {
@@ -128,56 +128,56 @@ void CAkumu::PlayWalk() {
 // Address: 0x000D0D40
 // Status: matching
 void CAkumu::PlayPunch() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[6];
 		this->face = this->models[6];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D0DA0
 // Status: matching
 void CAkumu::PlayStartTrail() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[11];
 		this->face = this->models[4];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D0E00
 // Status: matching
 void CAkumu::PlayChargeTrail() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[12];
 		this->face = this->models[7];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D0E60
 // Status: matching
 void CAkumu::PlayFireTrail() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[13];
 		this->face = this->models[7];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, FALSE);
@@ -186,56 +186,56 @@ void CAkumu::PlayFireTrail() {
 // Address: 0x000D0EB0
 // Status: matching
 void CAkumu::PlayEndTrail() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[14];
 		this->face = this->models[4];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D0F10
 // Status: matching
 void CAkumu::PlayStartBlast() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[7];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D0F70
 // Status: matching
 void CAkumu::PlayChargeBlast() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[8];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D0FD0
 // Status: matching
 void CAkumu::PlayFireBlast() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[9];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, FALSE);
@@ -244,26 +244,26 @@ void CAkumu::PlayFireBlast() {
 // Address: 0x000D1020
 // Status: matching
 void CAkumu::PlayRest() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[10];
 		this->face = this->models[4];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D1080
 // Status: matching
 void CAkumu::PlayGetUpBackward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[15];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
@@ -274,11 +274,11 @@ void CAkumu::PlayGetUpBackward() {
 // Address: 0x000D10E0
 // Status: matching
 void CAkumu::PlayGetUpForward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[16];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
@@ -289,119 +289,119 @@ void CAkumu::PlayGetUpForward() {
 // Address: 0x000D1140
 // Status: matching
 void CAkumu::PlayFlyBackward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[19];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D11A0
 // Status: matching
 void CAkumu::PlayLandBackward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[20];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D1200
 // Status: matching
 void CAkumu::PlayFlyForward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[17];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D1260
 // Status: matching
 void CAkumu::PlayLandForward() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[18];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D12C0
 // Status: matching
 void CAkumu::PlayFlyRight() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[23];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D1320
 // Status: matching
 void CAkumu::PlayLandRight() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[24];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D1380
 // Status: matching
 void CAkumu::PlayFlyLeft() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[21];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000D13E0
 // Status: matching
 void CAkumu::PlayLandLeft() {
-	if (this->animationPhase == 0) {
+	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->currentAnimation = this->animations[22];
 		this->face = this->models[5];
 		this->frame = 0.0f;
-		this->animationPhase = 1;
+		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 	}
 }

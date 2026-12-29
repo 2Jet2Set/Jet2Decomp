@@ -94,17 +94,17 @@ int GetModelVisibility(CModel * model, float * out) {
 	*out = sphere.z;
 	if (g_pMGameGLInterface->SphereVisibility(&sphere)) {
 		if (*out <= 400.0f) {
-			return 0;
+			return eMODELVISIBILITY_FULL;
 		}
 		if (*out < 500.0f) {
-			return 1;
+			return eMODELVISIBILITY_FADES;
 		}
 		if (*out > 500.0f) {
-			return 2;
+			return eMODELVISIBILITY_FAR;
 		}
 		*out = FAbs(*out);
 	}
-	return 3;
+	return eMODELVISIBILITY_HIDDEN;
 }
 
 // Address: 0x000B9C20

@@ -41,7 +41,7 @@ void CGraffitiCamera::DrawListDefault(unsigned phase) {
 	light.fogEnable = FALSE;
 	light.shadowColour2 = 0xFFFFFF;
 	light.shadowColour1 = 0xFFFFFF;
-	if (menu->state == 4 || menu->state == 8) {
+	if (menu->state == CGraffitiMenu::STATE_PICK_PAGE || menu->state == CGraffitiMenu::STATE_OPEN_PAGE) {
 		light.lightColour = 0xFFFFFF;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;

@@ -142,7 +142,7 @@ void CBouncingStageObjects::Exec0Default() {
 				this->objects[i].velocity.z = 0.0f;
 				this->objects[i].alpha = 0xFF;
 				this->objects[i].counter = 0;
-				this->objects[i].visibility = 0;
+				this->objects[i].visibility = eMODELVISIBILITY_FULL;
 				this->objects[i].query.mask = 3;
 				this->objects[i].depth = 0.0f;
 				if (this->objects[i].collider.parts == NULL) {
@@ -471,19 +471,19 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 						RotateCoord(this->objects[i].extraAngles, 0);
 						ScaleCoord(this->objects[i].scale);
 						this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
-						if (this->objects[i].state != 5 && (this->objects[i].visibility == 0 || this->objects[i].visibility == 1)) {
+						if (this->objects[i].state != 5 && (this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES)) {
 							this->objects[i].inView = 1;
 						}
-						if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
+						if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {
 							this->objects[i].inView = 1;
 							this->objects[i].visible = 1;
 							if (this->objects[i].model != NULL) {
-								if (this->objects[i].visibility == 1) {
+								if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 									this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
 								}
 								this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 								this->objects[i].model->Draw(0, 0);
-								if (this->objects[i].visibility == 1) {
+								if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 									this->objects[i].model->alphaOverride = 1.0f;
 								}
 							}
@@ -497,9 +497,9 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 			case eDRAWPHASE_SORTED1:
 			case eDRAWPHASE_SORTED2:
 				if (this->objects[i].state != 5 && this->objects[i].state != 10
-					&& this->objects[i].visibility != 2 && this->objects[i].visibility != 3
+					&& this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN
 					&& this->objects[i].model != NULL) {
-					if (this->objects[i].visibility == 1) {
+					if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 						this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
 					}
 					PushMatrix();
@@ -507,7 +507,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 					this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 					this->objects[i].model->Draw(0, 0);
 					PopMatrix();
-					if (this->objects[i].visibility == 1) {
+					if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 						this->objects[i].model->alphaOverride = 1.0f;
 					}
 				}
@@ -527,10 +527,10 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 						ScaleCoord(this->objects[i].scale);
 						StoreMatrix(this->objects[i].matrix);
 						this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
-						if (this->objects[i].state != 5 && (this->objects[i].visibility == 0 || this->objects[i].visibility == 1)) {
+						if (this->objects[i].state != 5 && (this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES)) {
 							this->objects[i].inView = 1;
 						}
-						if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
+						if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {
 							this->objects[i].visible = 1;
 							this->objects[i].inView = 1;
 						}

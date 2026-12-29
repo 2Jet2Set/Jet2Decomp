@@ -69,7 +69,7 @@ void CBenz::Patrol() {
 	if (this->owner->IsSoundHandlePlaying(this->handle)) {
 		this->owner->MoveSoundHandle(this->handle, &this->owner->position);
 	} else {
-		this->handle = this->owner->RunCallback(0x1E, &this->owner->position);
+		this->handle = this->owner->RunCallback(eENEMYSOUND_CARENGINE, &this->owner->position);
 	}
 }
 

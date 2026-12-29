@@ -30,19 +30,19 @@ int __cdecl PlayPatcarSound(int id, D3DVECTOR * position) {
 	case 0x1D:
 		kind = 2;
 		break;
-	case 0x1E:
+	case eENEMYSOUND_CARENGINE:
 		kind = 3;
 		break;
-	case 0x1F:
+	case eENEMYSOUND_CARSCRAPES:
 		kind = 4;
 		break;
-	case 0x20:
+	case eENEMYSOUND_CARSTOPS:
 		kind = 5;
 		break;
-	case 0x21:
+	case eENEMYSOUND_CARWRECK:
 		kind = 6;
 		break;
-	case 0x22:
+	case eENEMYSOUND_CARBLOWUP:
 		kind = 7;
 		break;
 	default:
@@ -226,10 +226,10 @@ void CPatcar::Draw(unsigned phase) {
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		this->owner->flags &= ~0x400000;
-		BOOL shown = this->visibility == 1 || this->visibility == 2;
+		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;
 		if (shown) {
 			model->flags |= 0x10;
-		} else if (this->visibility == 3) {
+		} else if (this->visibility == eVISIBILITY_FADES) {
 			model->flags &= ~0x10;
 		} else {
 			this->owner->flags |= 0x400000;
@@ -246,7 +246,7 @@ void CPatcar::Draw(unsigned phase) {
 		this->owner->m_fZ = this->viewSphere.z;
 		return;
 	case eDRAWPHASE_SORTED3:
-		if (this->visibility != 0 && !(this->owner->flags & 0x1000000)) {
+		if (this->visibility != eVISIBILITY_HIDDEN && !(this->owner->flags & 0x1000000)) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -257,7 +257,7 @@ void CPatcar::Draw(unsigned phase) {
 		return;
 	case eDRAWPHASE_SHADOWINCR1:
 	case eDRAWPHASE_SHADOWDECR1:
-		if (this->visibility == 1 || this->visibility == 2) {
+		if (this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -282,10 +282,10 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 		RotateZ(this->owner->angles.z);
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
-		BOOL shown = this->visibility == 1 || this->visibility == 2;
+		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;
 		if (shown) {
 			model->flags |= 0x10;
-		} else if (this->visibility == 3) {
+		} else if (this->visibility == eVISIBILITY_FADES) {
 			model->flags &= ~0x10;
 		} else {
 			return;
@@ -300,7 +300,7 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 		this->owner->m_fZ = this->viewSphere.z;
 		return;
 	case eDRAWPHASE_SORTED3:
-		if (this->visibility != 0) {
+		if (this->visibility != eVISIBILITY_HIDDEN) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -311,7 +311,7 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 		return;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
-		if (this->visibility == 1 || this->visibility == 2) {
+		if (this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -369,7 +369,7 @@ inline void CPatcar::Patrol() {
 	if (this->owner->IsSoundHandlePlaying(this->sound)) {
 		this->owner->MoveSoundHandle(this->sound, &this->owner->position);
 	} else {
-		this->sound = this->owner->RunCallback(0x1E, &this->owner->position);
+		this->sound = this->owner->RunCallback(eENEMYSOUND_CARENGINE, &this->owner->position);
 	}
 }
 
@@ -413,7 +413,7 @@ void CPatcar::BlowUp() {
 		RotateZ(this->owner->angles.z);
 		SpawnFadingModel(eFADINGMODEL_PATCAR);
 		PopMatrix();
-		this->owner->RunCallback(0x22, &this->owner->position);
+		this->owner->RunCallback(eENEMYSOUND_CARBLOWUP, &this->owner->position);
 	}
 }
 
@@ -524,7 +524,7 @@ void CPatcar::SettleCorners() {
 					if (this->owner->IsSoundHandlePlaying(this->cornerSounds[i])) {
 						this->owner->MoveSoundHandle(this->cornerSounds[i], at);
 					} else {
-						this->cornerSounds[i] = this->owner->RunCallback(0x1F, at);
+						this->cornerSounds[i] = this->owner->RunCallback(eENEMYSOUND_CARSCRAPES, at);
 					}
 					n++;
 				} else {

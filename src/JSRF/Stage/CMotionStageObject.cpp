@@ -135,7 +135,7 @@ void CMotionStageObject::Exec0Default() {
 		this->velocity.z = 0.0f;
 		this->alpha = 0xFF;
 		this->stateFrames = 0;
-		this->visibility = 0;
+		this->visibility = eMODELVISIBILITY_FULL;
 		this->query.mask = 0xF;
 		if (this->collider.parts != NULL) {
 			g_collisionManager.SphereColliderBounds(&this->collider);
@@ -359,8 +359,8 @@ void CMotionStageObject::DrawListDefault(unsigned phase) {
 		this->regionVisible = 1;
 		switch (phase) {
 		case eDRAWPHASE_SORTED1:
-			if (this->visibility != 2 && this->visibility != 3 && this->model != NULL) {
-				if (this->visibility == 1) {
+			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN && this->model != NULL) {
+				if (this->visibility == eMODELVISIBILITY_FADES) {
 					if (g_alphaBlendEnabled != TRUE) {
 						g_alphaBlendEnabled = TRUE;
 						g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
@@ -376,7 +376,7 @@ void CMotionStageObject::DrawListDefault(unsigned phase) {
 					this->model->Draw(this->motion, this->frame);
 					PopMatrix();
 				}
-				if (this->visibility == 1) {
+				if (this->visibility == eMODELVISIBILITY_FADES) {
 					this->model->alphaOverride = -1.0f;
 				}
 			}
@@ -388,7 +388,7 @@ void CMotionStageObject::DrawListDefault(unsigned phase) {
 			ScaleCoord(this->scale);
 			StoreMatrix(this->matrix);
 			this->visibility = GetModelVisibility(this->model, &this->depth);
-			if (this->visibility != 2 && this->visibility != 3) {
+			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 				this->visible = 1;
 			}
 			PopMatrix();

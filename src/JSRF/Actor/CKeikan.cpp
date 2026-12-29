@@ -119,14 +119,14 @@ inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 
 // Slots 36 and 38: copies of slots 32 and 27 that the linker folded.
 inline void CSquadEnemy::LandRight() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BACKWARD;
 		this->counter = 0;
 	}
 }
 
 inline void CSquadEnemy::LandLeft() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_FORWARD;
 		this->counter = 0;
 	}
@@ -140,28 +140,28 @@ int __cdecl PlayKeikanSound(int event, D3DVECTOR * soundPosition) {
 	int group = g_missionGeometry->GetSoundGroup(0);
 	int id;
 	switch (event) {
-	case 0:
+	case eENEMYSOUND_WALK:
 		group = 0x22;
 		id = 0;
 		break;
-	case 1:
+	case eENEMYSOUND_WALKTWO:
 		group = 0x22;
 		id = 1;
 		break;
-	case 2:
+	case eENEMYSOUND_WALKMANY:
 		group = 0x22;
 		id = 2;
 		break;
-	case 8:
+	case eENEMYSOUND_NOTICE:
 		id = (int)(g_missionPlayer->random->get() * 3.0f);
 		break;
-	case 12:
+	case eENEMYSOUND_ATTACK:
 		id = 0xE;
 		break;
-	case 16:
+	case eENEMYSOUND_HIT:
 		id = 0x14 - (int)(g_missionPlayer->random->get() * -5.0f);
 		break;
-	case 17:
+	case eENEMYSOUND_BEATEN:
 		id = 0x19 - (int)(g_missionPlayer->random->get() * -3.0f);
 		break;
 	default:
@@ -184,7 +184,7 @@ CKeikan::CKeikan(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KEIKAN, 0, 0);
 	this->model = (CLayeredModel *)file->models[0];
 	this->animations = file->animations;
-	this->animationPhase = 0;
+	this->animationPhase = eANIMATIONPHASE_START;
 	this->animation_state = this->lastAnimationState = ANIMATION_IDLE;
 	this->animation = this->animations[15];
 	this->secondFrame = 0.0f;

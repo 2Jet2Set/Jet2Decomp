@@ -377,7 +377,7 @@ void CGraffitiMenu::PaintBrush() {
 		this->pressure = this->strength;
 	}
 	UINT size;
-	if (this->screen == 1) {
+	if (this->screen == eGRAFFITISCREEN_STAMP) {
 		size = 0x20;
 	} else if (this->brushSize == 0) {
 		size = 0x18;
@@ -399,7 +399,7 @@ void CGraffitiMenu::PaintBrush() {
 			if ((float)row + this->lineY >= g_pictureFrames[this->zoom * 5 + this->tagSize].v1) {
 				continue;
 			}
-			if (this->screen == 1) {
+			if (this->screen == eGRAFFITISCREEN_STAMP) {
 				if (g_stampPixels[row * 32 + col] == 0) {
 					continue;
 				}
@@ -409,7 +409,7 @@ void CGraffitiMenu::PaintBrush() {
 				}
 			}
 			UINT i = ((int)this->lineX + (col + ((int)this->lineY + row) * g_pictureFrames[this->zoom * 5 + this->tagSize].pitch)) * 4;
-			if (this->screen == 2) {
+			if (this->screen == eGRAFFITISCREEN_ERASER) {
 				this->pixels[i + 2] = 0;
 				this->pixels[i + 1] = 0;
 				this->pixels[i] = 0;
@@ -849,7 +849,7 @@ void CGraffitiMenu::PaintSpacedLine() {
 	BYTE * locked;
 	this->canvasSurface->Lock((void **)&locked, 0, 0);
 	this->pixels = locked;
-	if (this->screen == 1) {
+	if (this->screen == eGRAFFITISCREEN_STAMP) {
 		k = 24.0f;
 	} else {
 		k = 1.0f;
@@ -945,11 +945,11 @@ void CGraffitiMenu::PaintSpacedLine() {
 void CGraffitiMenu::StepEditor() {
 	this->framesSinceDraw++;
 	switch (this->mode) {
-	case 2: {
+	case eGRAFFITIMODE_BRUSH: {
 		int screen = this->screen;
-		if (screen == 1 || screen == 2 || screen == 0) {
+		if (screen == eGRAFFITISCREEN_STAMP || screen == eGRAFFITISCREEN_ERASER || screen == eGRAFFITISCREEN_SPRAY) {
 			this->MoveBrush();
-			if (this->screen == 0) {
+			if (this->screen == eGRAFFITISCREEN_SPRAY) {
 				this->StartGrain();
 				this->StepGrains();
 			}
@@ -970,7 +970,7 @@ void CGraffitiMenu::StepEditor() {
 				if (this->strength < pressure) {
 					this->strength = pressure;
 				}
-				if (this->screen == 1) {
+				if (this->screen == eGRAFFITISCREEN_STAMP) {
 					if (this->framesSinceDraw > 4) {
 						this->PaintSpacedLine();
 						return;
@@ -983,14 +983,14 @@ void CGraffitiMenu::StepEditor() {
 		}
 		return;
 	}
-	case 0:
+	case eGRAFFITIMODE_NONE:
 		this->CreateEditor();
 	case 1:
 		break;
 	default:
 		return;
 	}
-	this->mode = 2;
+	this->mode = eGRAFFITIMODE_BRUSH;
 	this->zoom = 0;
 	this->brushX = g_pictureFrames[this->tagSize].width * 0.5f;
 	this->brushY = g_pictureFrames[this->tagSize].height * 0.5f;

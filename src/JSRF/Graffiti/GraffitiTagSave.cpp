@@ -1379,7 +1379,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 	CameraBlock camera;
 	LightSettings light;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	if (menu->phase == 4) {
+	if (menu->phase == eGRAFFITIPHASE_CAMERA) {
 		SampleCameraAnim(menu->cameraDat0, menu->cameraDat1, menu->cameraFrame, &camera);
 		g_pMGameGLInterface->SetProjection(camera.fov, camera.nearZ, camera.farZ);
 		LookAt(&camera.position.x, &camera.target.x, camera.roll);
@@ -1392,7 +1392,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 	menu->listShown[0x7E] = 1;
 	menu->listShown[0x7F] = 1;
 	menu->listShown[0x80] = 1;
-	if (menu->phase == 5) {
+	if (menu->phase == eGRAFFITIPHASE_FADEIN) {
 		menu->listShown[0x14] = 1;
 		menu->listShown[0x13] = 1;
 		menu->listShown[0x11] = 1;
@@ -1470,7 +1470,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 			break;
 		case 0x7A:
 		case 0x7B:
-			if (menu->phase != 4) {
+			if (menu->phase != eGRAFFITIPHASE_CAMERA) {
 				if (menu->alpha >= 1.0f) {
 					menu->listModels[i]->drawMode = 2;
 				} else {
@@ -1487,7 +1487,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 			menu->listModels[i]->Draw(0, 0);   // drawn a second time, without its animation
 			break;
 		case 0x79:
-			if (menu->phase != 4) {
+			if (menu->phase != eGRAFFITIPHASE_CAMERA) {
 				menu->listModels[0x79]->drawMode = 0;
 				menu->listModels[0x79]->flags &= ~1;
 				TranslateZ(100.0f);
@@ -1495,7 +1495,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 			menu->listModels[0x79]->Draw(0, 0);
 			break;
 		default:
-			if (menu->phase != 4) {
+			if (menu->phase != eGRAFFITIPHASE_CAMERA) {
 				if (menu->alpha >= 1.0f) {
 					menu->listModels[i]->drawMode = 2;
 				} else {
@@ -1511,7 +1511,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 		}
 		PopMatrix();
 	}
-	if (menu->phase != 4) {
+	if (menu->phase != eGRAFFITIPHASE_CAMERA) {
 		D3DCOLOR colour;
 		if (menu->alpha >= 1.0f) {
 			colour = 0xFFFFFFFF;

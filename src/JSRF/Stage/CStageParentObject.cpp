@@ -264,7 +264,7 @@ void CStageParentObject::Exec0Default() {
 		this->velocity.z = 0.0f;
 		this->alpha = 0xFF;
 		this->stateFrames = 0;
-		this->visibility = 0;
+		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
 		if (this->data.boxKey != -1) {
 			PushMatrix();
@@ -405,9 +405,9 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 		switch (phase) {
 		case eDRAWPHASE_SORTED1:
 		case eDRAWPHASE_SORTED2:
-			if (this->visibility != 2 && this->visibility != 3 && this->model != NULL) {
+			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN && this->model != NULL) {
 				this->model->stage1VOffset = this->lightValue;
-				if (this->visibility == 1) {
+				if (this->visibility == eMODELVISIBILITY_FADES) {
 					this->model->alphaOverride = DepthFade(this->depth);
 				}
 				if (this->model->alphaOverride != 0.0f) {
@@ -416,7 +416,7 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 					this->model->Draw(0, 0);
 					PopMatrix();
 				}
-				if (this->visibility == 1) {
+				if (this->visibility == eMODELVISIBILITY_FADES) {
 					this->model->alphaOverride = -1.0f;
 				}
 			}
@@ -429,7 +429,7 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 			ScaleCoord(this->scale);
 			StoreMatrix(this->matrix);
 			this->visibility = GetModelVisibility(this->model, &this->depth);
-			if (this->visibility != 2 && this->visibility != 3) {
+			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 				this->visible = 1;
 			}
 			PopMatrix();

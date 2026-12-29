@@ -10,6 +10,31 @@ player's own.
 #include "Graffiti.hpp"
 
 struct CGraffitiPicker : CActBase {
+	enum {
+		STATE_START,
+		STATE_WAIT_FOR_SCAN,
+		STATE_PICK_TYPE,
+		STATE_PICK_CELL,
+		STATE_ASK,
+		STATE_LEAVE,
+		STATE_SAVE_CHOICE,
+		STATE_FADE_IN = 8,
+		STATE_SCAN = 10,
+		STATE_WAIT_FOR_RESCAN,
+		STATE_LOAD_TAG,
+		STATE_WAIT_FOR_TAG,
+		STATE_SHOW_TAG = 16,
+		STATE_HIDE_TAG,
+		STATE_NOT_READ,
+		STATE_CAMERA = 20,
+		STATE_FADE_IN_TEXTS,
+		STATE_LOAD_TAGS,
+		STATE_FREE_TEXTURES,
+		STATE_QUEUE_PRESSORS,
+		STATE_WAIT_FOR_PRESSORS,
+		STATE_END
+	};
+
 	int              state;      // 0x44, 0-0x1A, Exec0Default
 	DWORD            unused_0x48;
 	int              step;       // 0x4C, the tag file being loaded (state 0x16)

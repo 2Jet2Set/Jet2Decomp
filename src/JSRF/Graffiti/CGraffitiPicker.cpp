@@ -14,7 +14,7 @@ CGraffitiPicker's Exec0Default and DrawListDefault, the steps of the page that p
 // Shows the list entries of the current tag size (or of the page of saved tags).
 void CGraffitiPicker::ShowListEntries() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	if (menu->tagType == 5) {
+	if (menu->tagType == eGRAFFITITAGTYPE_CUSTOM) {
 		menu->listShown[0x71] = TRUE;
 		menu->listShown[0x86] = TRUE;
 		menu->listShown[0x87] = TRUE;
@@ -45,7 +45,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 	if (phase != eDRAWPHASE_AFTERSORTED1) {
 		return;
 	}
-	if (this->state == 0x18 || this->state == 0x19 || this->state == 0x1A || this->state == 0x16) {
+	if (this->state == STATE_QUEUE_PRESSORS || this->state == STATE_WAIT_FOR_PRESSORS || this->state == STATE_END || this->state == STATE_LOAD_TAGS) {
 		return;
 	}
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
@@ -56,9 +56,9 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		colour = ((int)(menu->alpha * 255.0f) << 24) | 0xFFFFFF;
 	}
 	int state = this->state;
-	if (state != 0x12) {
+	if (state != STATE_NOT_READ) {
 		menu->listShown[0x7B] = TRUE;
-		if (state == 0x15) {
+		if (state == STATE_FADE_IN_TEXTS) {
 			menu->listShown[0x14] = TRUE;
 			menu->listShown[0x13] = TRUE;
 			menu->listShown[0x11] = TRUE;
@@ -70,7 +70,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		menu->listShown[0x79] = TRUE;
 	}
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
-	if (this->state == 4) {
+	if (this->state == STATE_ASK) {
 		menu->HideYesNoModels();
 		menu->modelShown[0x20] = TRUE;
 		menu->modelShown[0x24] = TRUE;
@@ -89,15 +89,15 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 			menu->RenderPicture(menu->tagSize);
 			if (g_pMGameGLInterface->BeginScene() >= 0) {
 				menu->DrawPreviewQuadWithMenuAlpha(menu->tagSize);
-				if (menu->tagType < 5) {
+				if (menu->tagType < eGRAFFITITAGTYPE_CUSTOM) {
 					menu->listShown[0x09] = TRUE;
 				}
 				g_pMGameGLInterface->EndScene();
 			}
 		}
 	}
-	if (this->state == 0x10 || this->state == 0x11) {
-		if (menu->tagType < 5) {
+	if (this->state == STATE_SHOW_TAG || this->state == STATE_HIDE_TAG) {
+		if (menu->tagType < eGRAFFITITAGTYPE_CUSTOM) {
 			menu->listShown[0x09] = TRUE;
 		}
 	}
@@ -107,7 +107,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 	}
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 	g_pMGameGLInterface->setViewport(NULL);
-	if (this->state == 0x14) {
+	if (this->state == STATE_CAMERA) {
 		CameraBlock camera;
 		SampleCameraAnim(menu->cameraDat0, menu->cameraDat1, menu->cameraFrame, &camera);
 		g_pMGameGLInterface->SetProjection(camera.fov, camera.nearZ, camera.farZ);
@@ -116,7 +116,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 	if (g_pMGameGLInterface->BeginScene() < 0) {
 		return;
 	}
-	if (this->state == 0x14) {
+	if (this->state == STATE_CAMERA) {
 		this->DrawListModels(TRUE);
 	} else {
 		this->DrawListModels(FALSE);
@@ -125,7 +125,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		menu->showReconnectControllerMessage();
 	}
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
-	if (this->state != 0 && this->state != 1) {
+	if (this->state != STATE_START && this->state != STATE_WAIT_FOR_SCAN) {
 		for (int i = 0; i < 5; i++) {
 			menu->RenderPicture(i);
 		}
@@ -135,7 +135,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->setTextureByIndex(0, -1);
 	}
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
-	if (this->state == 0x10 || this->state == 0x11) {
+	if (this->state == STATE_SHOW_TAG || this->state == STATE_HIDE_TAG) {
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 		menu->RenderPictureUnlit(menu->tagSize);
@@ -148,20 +148,20 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 	}
 	this->DrawPageCaption();
-	if (this->state == 4) {
-		if (menu->padState == 0 && menu->tagType < 5) {
+	if (this->state == STATE_ASK) {
+		if (menu->padState == 0 && menu->tagType < eGRAFFITITAGTYPE_CUSTOM) {
 			this->DrawTagName(1.0f);
 		}
-	} else if (this->state == 0x10 || this->state == 0x11) {
-		if (menu->tagType < 5) {
+	} else if (this->state == STATE_SHOW_TAG || this->state == STATE_HIDE_TAG) {
+		if (menu->tagType < eGRAFFITITAGTYPE_CUSTOM) {
 			this->DrawTagName(menu->tagFade);
 		}
 	}
-	if (this->state != 0x14 && this->state != 0 && menu->padState == 0) {
+	if (this->state != STATE_CAMERA && this->state != STATE_START && menu->padState == 0) {
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 		state = this->state;
-		if (state != 0xC && state != 0xD && state != 0xE && state != 0x10 && state != 0x11 && state != 0xF &&
-			menu->tagType >= 0 && menu->tagType <= 4 && state != 4) {
+		if (state != STATE_LOAD_TAG && state != STATE_WAIT_FOR_TAG && state != 0xE && state != STATE_SHOW_TAG && state != STATE_HIDE_TAG && state != 0xF &&
+			menu->tagType >= 0 && menu->tagType <= 4 && state != STATE_ASK) {
 			menu->DrawPreviewQuadWithMenuAlpha(menu->tagType);
 		}
 		if (g_texIndexPerStage[0] != -1) {
@@ -170,7 +170,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		}
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 	}
-	if (this->state != 0x12) {
+	if (this->state != STATE_NOT_READ) {
 		if (menu->padState == 0) {
 			drawTextNow(90.0f, 173.0f, 1.0f, colour, 0.8f, 0.8f, g_backHintTexts[g_Language.Get()][0]);
 		}
@@ -178,8 +178,8 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		menu->ShowSaveMessage(1);
 	}
 	state = this->state;
-	if (state == 3 || state == 0xC || state == 0x12 || state == 0x10 || state == 0x11 || state == 4) {
-		if (menu->tagType == 5) {
+	if (state == STATE_PICK_CELL || state == STATE_LOAD_TAG || state == STATE_NOT_READ || state == STATE_SHOW_TAG || state == STATE_HIDE_TAG || state == STATE_ASK) {
+		if (menu->tagType == eGRAFFITITAGTYPE_CUSTOM) {
 			menu->Nop0Arg();
 			menu->DrawCellNumber();
 		} else {
@@ -210,22 +210,22 @@ void CGraffitiPicker::Exec0Default() {
 	menu->listShown[0x02] = TRUE;
 	menu->listShown[0x06] = TRUE;
 	switch ((UINT)this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_START:
+		this->state = STATE_WAIT_FOR_SCAN;
 		this->counter = 0;
 		menu->tagType = 0;
 		menu->alpha = 0.0f;
 		menu->ResetSavedLayers();
-		menu->driveSlot = 8;
+		menu->driveSlot = eGRAFFITIDRIVE_HARDDISK;
 		menu->ResetBoardCursor();
 		return;
-	case 1:
+	case STATE_WAIT_FOR_SCAN:
 		if (g_lpActMan->GetGlobal(eGLOBAL_TAGSCANDONE)) {
-			this->state = 0x16;
+			this->state = STATE_LOAD_TAGS;
 			this->step = 0;
 		}
 		return;
-	case 0x16:
+	case STATE_LOAD_TAGS:
 		switch ((UINT)this->step) {
 		case 0:
 			if (menu->tags[0].custom[0]) {
@@ -344,24 +344,24 @@ void CGraffitiPicker::Exec0Default() {
 				menu->CopyFilePicture(4);
 			}
 			this->step = 6;
-			this->state = 8;
+			this->state = STATE_FADE_IN;
 			return;
 		}
 		return;
-	case 8:
+	case STATE_FADE_IN:
 		if (IsFadeOver()) {
 			SetFadeEndColour(0, (1.0f / 60.0f));
-			this->state = 0x14;
+			this->state = STATE_CAMERA;
 			menu->cameraFrame = 0.0f;
 			menu->skipCamera = 0;
 		}
 		return;
-	case 0x14:
+	case STATE_CAMERA:
 		menu->cameraFrame += 1.0f;
 		if (menu->cameraFrame > 299.0f) {
 			menu->cameraFrame = 299.0f;
 			menu->alpha = 0.0f;
-			this->state = 0x15;
+			this->state = STATE_FADE_IN_TEXTS;
 			return;
 		}
 		if (menu->cameraFrame > 30.0f) {
@@ -381,16 +381,16 @@ void CGraffitiPicker::Exec0Default() {
 			menu->skipCamera = 1;
 		}
 		return;
-	case 0x15:
+	case STATE_FADE_IN_TEXTS:
 		menu->alpha += 0.08f;
 		if (menu->alpha >= 1.0f || menu->skipCamera != 0) {
 			menu->skipCamera = 0;
 			menu->alpha = 1.0f;
-			this->state = 2;
+			this->state = STATE_PICK_TYPE;
 			menu->InputTagSizePage();
 		}
 		return;
-	case 2: {
+	case STATE_PICK_TYPE: {
 		if (menu->padState != 0) {
 			menu->InputTagSizePage();
 			return;
@@ -398,24 +398,24 @@ void CGraffitiPicker::Exec0Default() {
 		int result = menu->InputTagSizePage();
 		if (result < 0) {
 			this->counter = 10;
-			this->state = 5;
+			this->state = STATE_LEAVE;
 			return;
 		}
 		if (result > 0) {
-			this->state = menu->tagType == 5 ? 10 : 3;
+			this->state = menu->tagType == eGRAFFITITAGTYPE_CUSTOM ? STATE_SCAN : STATE_PICK_CELL;
 			menu->column = 0;
 			menu->row = 0;
 		}
 		return;
 	}
-	case 0xA:
+	case STATE_SCAN:
 		menu->slotScanned[menu->driveSlot] = menu->StartScan(menu->driveSlot);
-		this->state = 0xB;
+		this->state = STATE_WAIT_FOR_RESCAN;
 		return;
-	case 0xB:
+	case STATE_WAIT_FOR_RESCAN:
 		if (g_lpActMan->GetGlobal(eGLOBAL_TAGSCANDONE)) {
 			this->ShowSavedTags();
-			this->state = 3;
+			this->state = STATE_PICK_CELL;
 		}
 		menu->ResetBoardCursor();
 		return;
@@ -423,24 +423,24 @@ void CGraffitiPicker::Exec0Default() {
 		menu->slotScanned[menu->driveSlot] = menu->ScanHardDisk(menu->driveSlot);
 		menu->ResetBoardCursor();
 		this->ShowSavedTags();
-		this->state = 2;
+		this->state = STATE_PICK_TYPE;
 		break;
-	case 3: {
+	case STATE_PICK_CELL: {
 		this->ShowCollectedTags();
 		if (menu->padState != 0) {
 			break;
 		}
 		int result = menu->InputBoardCell();
 		if (result < 0) {
-			this->state = 2;
+			this->state = STATE_PICK_TYPE;
 		}
 		if (result <= 0) {
 			break;
 		}
-		if (menu->tagType == 5) {
+		if (menu->tagType == eGRAFFITITAGTYPE_CUSTOM) {
 			int column = menu->column;
 			if (column < 0 || column > 6) {
-				if (menu->driveSlot != 8) {
+				if (menu->driveSlot != eGRAFFITIDRIVE_HARDDISK) {
 					break;
 				}
 				if (menu->column == -1) {
@@ -470,12 +470,12 @@ void CGraffitiPicker::Exec0Default() {
 			menu->tagIndex += menu->tagType * 28;
 		}
 		menu->pageBoxEntry = 1;
-		if (menu->tagType == 5) {
+		if (menu->tagType == eGRAFFITITAGTYPE_CUSTOM) {
 			menu->tagSize = menu->slotTagSize[menu->tagIndex];
 		} else {
 			menu->tagSize = menu->tagType;
 		}
-		if (menu->tagType == 5) {
+		if (menu->tagType == eGRAFFITITAGTYPE_CUSTOM) {
 			this->backupIndex = 0;
 		} else {
 			this->backupIndex = 2;
@@ -485,8 +485,8 @@ void CGraffitiPicker::Exec0Default() {
 		}
 		menu->SaveLayer(menu->tagSize);
 		menu->CopyPixelsToSecondHalf(this->backupIndex);
-		this->state = 0xC;
-		if (menu->tagType == 5) {
+		this->state = STATE_LOAD_TAG;
+		if (menu->tagType == eGRAFFITITAGTYPE_CUSTOM) {
 			menu->savedSelected[0] = menu->tags[0].selected[menu->tagSize];
 			menu->savedCustom[0] = menu->tags[0].custom[menu->tagSize];
 			menu->tags[0].selected[menu->tagSize] = menu->tagIndex;
@@ -500,34 +500,34 @@ void CGraffitiPicker::Exec0Default() {
 		}
 		break;
 	}
-	case 0x12:
+	case STATE_NOT_READ:
 		if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 			menu->PlayMenuSound(0);
-			this->state = 0x11;
+			this->state = STATE_HIDE_TAG;
 		}
 		break;
-	case 0xC:
-		if (menu->tagType == 5) {
+	case STATE_LOAD_TAG:
+		if (menu->tagType == eGRAFFITITAGTYPE_CUSTOM) {
 			if (menu->LoadCustomTag(menu->tagFromHardDisk, menu->tagIndex) == 0) {
-				this->state = 0x12;
+				this->state = STATE_NOT_READ;
 				return;
 			}
-			this->state = 0x10;
+			this->state = STATE_SHOW_TAG;
 			menu->tagFade = 0.0f;
 			break;
 		}
 		FileQueue(eFILETYPE_MARKTEX, menu->tagIndex);
-		this->state = 0xD;
+		this->state = STATE_WAIT_FOR_TAG;
 		break;
-	case 0x10:
+	case STATE_SHOW_TAG:
 		menu->tagFade += 0.08f;
 		if (menu->tagFade >= 1.0f) {
 			menu->tagFade = 1.0f;
-			this->state = 4;
+			this->state = STATE_ASK;
 		}
 		this->ShowListEntries();
 		return;
-	case 0x11:
+	case STATE_HIDE_TAG:
 		menu->tagFade -= 0.08f;
 		if (menu->tagFade <= 0.0f) {
 			menu->tagFade = 0.0f;
@@ -538,42 +538,42 @@ void CGraffitiPicker::Exec0Default() {
 				menu->LoadCustomTag(menu->tags[0].custom[menu->tagSize], menu->tags[0].selected[menu->tagSize]);
 			}
 			menu->CopyPixelsFromSecondHalf(this->backupIndex);
-			this->state = 3;
+			this->state = STATE_PICK_CELL;
 		}
 		this->ShowListEntries();
 		return;
 	case 0xE:
 		if (FileCheck(eFILETYPE_MARKTEX, 0)) {
 			menu->CopyFilePicture(menu->tagSize);
-			this->state = 3;
+			this->state = STATE_PICK_CELL;
 		}
 		this->ShowListEntries();
 		return;
-	case 0xD:
+	case STATE_WAIT_FOR_TAG:
 		if (FileCheck(eFILETYPE_MARKTEX, 0)) {
 			menu->CopyFilePicture(menu->tagType);
-			this->state = 0x10;
+			this->state = STATE_SHOW_TAG;
 			menu->tagFade = 0.0f;
 		}
 		this->ShowListEntries();
 		return;
-	case 4: {
+	case STATE_ASK: {
 		if (menu->padState != 0) {
 			this->ShowListEntries();
 			return;
 		}
 		int result = menu->InputYesNoBare();
 		if (result == 1) {
-			this->state = 2;
+			this->state = STATE_PICK_TYPE;
 		} else if (result == -1) {
-			this->state = 0x11;
+			this->state = STATE_HIDE_TAG;
 		}
 		break;
 	}
-	case 5:
-		this->state = 6;
+	case STATE_LEAVE:
+		this->state = STATE_SAVE_CHOICE;
 		return;
-	case 6: {
+	case STATE_SAVE_CHOICE: {
 		for (int i = 0; i < 5; i++) {
 			BOOL custom = menu->tags[0].custom[i];
 			g_SaveData.SetSelectedTag(0, (eTAGTYPE)i, menu->tags[0].selected[i], FALSE);
@@ -582,7 +582,7 @@ void CGraffitiPicker::Exec0Default() {
 				this->WriteTagFile(i);
 			}
 		}
-		this->state = 0x17;
+		this->state = STATE_FREE_TEXTURES;
 		if (g_tagBufferSS != NULL) {
 			operator delete(g_tagBufferSS);
 			g_tagBufferSS = NULL;
@@ -606,23 +606,23 @@ void CGraffitiPicker::Exec0Default() {
 		g_lpProgress->Show(FALSE, TRUE);
 		return;
 	}
-	case 0x17:
-		this->state = 0x18;
+	case STATE_FREE_TEXTURES:
+		this->state = STATE_QUEUE_PRESSORS;
 		menu->FreeTextures();
 		menu->ReleasePictureBackgroundQuads();
 		menu->ReleasePreviewQuads();
 		return;
-	case 0x18:
+	case STATE_QUEUE_PRESSORS:
 		if (FileQueue(eFILETYPE_MARKPRESSORTEX, 4) == TRUE) {
-			this->state = 0x19;
+			this->state = STATE_WAIT_FOR_PRESSORS;
 		}
 		return;
-	case 0x19:
+	case STATE_WAIT_FOR_PRESSORS:
 		if (FileCheck(eFILETYPE_MARKPRESSORTEX, 0)) {
-			this->state = 0x1A;
+			this->state = STATE_END;
 		}
 		return;
-	case 0x1A:
+	case STATE_END:
 		g_lpProgress->Hide();
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);

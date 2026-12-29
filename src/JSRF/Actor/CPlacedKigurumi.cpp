@@ -97,38 +97,38 @@ int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(5);
 	int id;
 	switch (event) {
-	case 8:
+	case eENEMYSOUND_NOTICE:
 		id = 0;
 		break;
-	case 10:
+	case eENEMYSOUND_RAISE:
 		id = 6 - (int)(g_missionPlayer->random->get() * -2.0f);
 		break;
 	case 44:
 		id = 0xB;
 		break;
-	case 12:
+	case eENEMYSOUND_ATTACK:
 		id = 0xC;
 		break;
 	case 45:
 		id = 0xF;
 		break;
-	case 16:
+	case eENEMYSOUND_HIT:
 		id = 0x10 - (int)(g_missionPlayer->random->get() * -3.0f);
 		break;
-	case 17:
+	case eENEMYSOUND_BEATEN:
 		id = 0x13;
 		break;
-	case 18:
+	case eENEMYSOUND_DIVELANDING:
 		id = 0x14;
 		break;
-	case 19:
+	case eENEMYSOUND_ARMOUROFF:
 		id = 0x18;
 		break;
-	case 4:
+	case eENEMYSOUND_GUN:
 		group = 0x22;
 		id = 4;
 		break;
-	case 5:
+	case eENEMYSOUND_GUNHITS:
 		group = 0x22;
 	case 43:
 		id = 5;
@@ -156,7 +156,7 @@ void CPlacedKigurumi::PlaceAtStart() {
 	this->angles.x = 0;
 	this->lastAnimState = ANIMATION_STAND;
 	this->animState = ANIMATION_STAND;
-	this->animPhase = 0;
+	this->animPhase = eANIMATIONPHASE_START;
 	this->blendFrom = 0;
 	this->turnAnim = 0;
 	this->frame = 0.0f;
@@ -228,8 +228,8 @@ void CPlacedKigurumi::HandleContacts() {
 				this->model = (CLayeredModel *)file->models[3];
 				this->flags &= ~0x1000;
 				this->armour = 0;
-				this->owner->RunCallback(0x10, &side);
-				this->owner->RunCallback(0x13, &side);
+				this->owner->RunCallback(eENEMYSOUND_HIT, &side);
+				this->owner->RunCallback(eENEMYSOUND_ARMOUROFF, &side);
 				PopMatrix();
 				return;
 			}

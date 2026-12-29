@@ -155,7 +155,7 @@ void CSquadEnemy::Exec1Default() {
 				}
 				this->slot = -1;
 			}
-			this->owner->RunCallback(0x11, &this->position);
+			this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->position);
 			this->releasePoint = 1;
 		} else {
 			AddMapObject(this->owner->kind, &this->position);
@@ -191,7 +191,7 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 		}
 		g_missionGeometry->UpdatePointSprite(this->point);
 		if (this->flags & 0x100) {
-			this->visibility = 0;
+			this->visibility = eVISIBILITY_HIDDEN;
 			return;
 		}
 		PushMatrix();
@@ -202,17 +202,17 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 		}
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
 			this->walker->params->nearLimit, this->walker->params->fadeDistance, this->walker->params->goneDistance);
-		if (this->visibility == 0) {
+		if (this->visibility == eVISIBILITY_HIDDEN) {
 			this->flags |= 0x40000;
 			PopMatrix();
 			return;
 		}
 		this->flags &= ~0x40000;
 		if (this->owner->kind != eMISSIONOBJECTKIND_KEIKAN2) {
-			if (this->visibility == 1) {
+			if (this->visibility == eVISIBILITY_NEAR) {
 				this->model->flags &= ~0x10;
 				this->model->flags |= 0x10;
-			} else if (this->visibility == 2) {
+			} else if (this->visibility == eVISIBILITY_MIDDLE) {
 				this->model->flags &= ~0x10;
 				this->model->flags |= 0x10;
 			} else {
@@ -233,7 +233,7 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 			model->Draw(this->pose1, 0.0f);
 		}
 		PopMatrix();
-		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)
+		if (this->shadowModel != NULL && (this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE)
 			&& !(this->flags & 0x2000000) && this->state != STATE_CLING_TO_PLAYER) {
 			RotateY(g_missionPlayer->lightAngle);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
@@ -262,14 +262,14 @@ void CSquadEnemy::DrawListFreezeCam(unsigned phase) {
 		}
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
 			this->walker->params->nearLimit, this->walker->params->fadeDistance, this->walker->params->goneDistance);
-		if (this->visibility == 0) {
+		if (this->visibility == eVISIBILITY_HIDDEN) {
 			PopMatrix();
 			return;
 		}
-		if (this->visibility == 1) {
+		if (this->visibility == eVISIBILITY_NEAR) {
 			this->model->flags &= ~0x10;
 			this->model->flags |= 0x10;
-		} else if (this->visibility == 2) {
+		} else if (this->visibility == eVISIBILITY_MIDDLE) {
 			this->model->flags &= ~0x10;
 			this->model->flags |= 0x10;
 		} else {
@@ -287,7 +287,7 @@ void CSquadEnemy::DrawListFreezeCam(unsigned phase) {
 			model->Draw(this->animations[15], this->frame);
 		}
 		PopMatrix();
-		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)
+		if (this->shadowModel != NULL && (this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE)
 			&& !(this->flags & 0x2000000) && this->state != STATE_CLING_TO_PLAYER) {
 			RotateY(g_missionPlayer->lightAngle);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
@@ -308,7 +308,7 @@ void CSquadEnemy::Reset() {
 	this->fallStartY = this->position.y;
 	this->queries[0].results.objectResultCnt = 0;
 	this->queries[0].results.stageResultCnt = 0;
-	this->animationPhase = 0;
+	this->animationPhase = eANIMATIONPHASE_START;
 	this->blendAnimation = NULL;
 	this->overlay = 0;
 	this->frame = 0.0f;
@@ -397,7 +397,7 @@ void CSquadEnemy::StartDive() {
 	this->state = STATE_AIRBORNE;
 	this->flags = (this->flags & 0xFFFFFFBF) | 0x2000000;
 	this->counter = 0;
-	this->soundHandle = this->owner->RunCallback(0xC, &this->position);
+	this->soundHandle = this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->position);
 	this->MoveForward();
 }
 
@@ -420,7 +420,7 @@ void CSquadEnemy::Airborne() {
 			this->animation_state = ANIMATION_DIVE_LANDING;
 			this->flags |= 0x8000;
 			this->speed = 0.0f;
-			this->owner->RunCallback(0x12, &this->position);
+			this->owner->RunCallback(eENEMYSOUND_DIVELANDING, &this->position);
 		}
 	} else {
 		this->counter++;
@@ -472,7 +472,7 @@ void CSquadEnemy::ReturnToPlace() {
 // Status: matching
 void CSquadEnemy::FlyForwardSoft() {
 	moveAhead(this);
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->flags |= 0x8000;
 		this->state = STATE_LIE_FORWARD;
 		this->counter = 0;
@@ -484,7 +484,7 @@ void CSquadEnemy::FlyForwardSoft() {
 // Status: matching
 void CSquadEnemy::FlyForwardHard() {
 	moveAhead(this);
-	if (this->animationPhase == 2 && !(this->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
 		this->state = STATE_LAND_FORWARD;
 		this->animation_state = ANIMATION_LAND_FORWARD;
@@ -499,7 +499,7 @@ void CSquadEnemy::FlyForwardHard() {
 // Address: 0x000C7CD0
 // Status: matching
 void CSquadEnemy::LandForward() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_FORWARD;
 		this->counter = 0;
 	}
@@ -507,7 +507,7 @@ void CSquadEnemy::LandForward() {
 
 // Slot 38: the body of slot 27, written behind it; the linker keeps one copy.
 inline void CSquadEnemy::LandLeft() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_FORWARD;
 		this->counter = 0;
 	}
@@ -546,7 +546,7 @@ void CSquadEnemy::GetUpForward() {
 // Status: matching
 void CSquadEnemy::FlyBackwardSoft() {
 	moveAhead(this);
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->flags |= 0x8000;
 		this->state = STATE_LIE_BACKWARD;
 		this->counter = 0;
@@ -558,7 +558,7 @@ void CSquadEnemy::FlyBackwardSoft() {
 // Status: matching
 void CSquadEnemy::FlyBackwardHard() {
 	moveAhead(this);
-	if (this->animationPhase == 2 && !(this->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
 		this->state = STATE_LAND_BACKWARD;
 		this->animation_state = ANIMATION_LAND_BACKWARD;
@@ -573,7 +573,7 @@ void CSquadEnemy::FlyBackwardHard() {
 // Address: 0x000C7DB0
 // Status: matching
 void CSquadEnemy::LandBackward() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BACKWARD;
 		this->counter = 0;
 	}
@@ -581,7 +581,7 @@ void CSquadEnemy::LandBackward() {
 
 // Slot 36: the body of slot 32, written behind it; the linker keeps one copy.
 inline void CSquadEnemy::LandRight() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BACKWARD;
 		this->counter = 0;
 	}
@@ -620,7 +620,7 @@ void CSquadEnemy::GetUpBackward() {
 // Status: matching
 void CSquadEnemy::FlyRight() {
 	moveAhead(this);
-	if (this->animationPhase == 2 && !(this->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
 		this->state = STATE_LAND_RIGHT;
 		this->animation_state = ANIMATION_LAND_RIGHT;
@@ -636,7 +636,7 @@ void CSquadEnemy::FlyRight() {
 // Status: matching
 void CSquadEnemy::FlyLeft() {
 	moveAhead(this);
-	if (this->animationPhase == 2 && !(this->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
 		this->state = STATE_LAND_LEFT;
 		this->animation_state = ANIMATION_LAND_LEFT;
@@ -792,7 +792,7 @@ void CSquadEnemy::FatalFall() {
 	if (!(this->flags & 0x80) || this->fallStartY - this->position.y > 200.0f) {
 		this->flags |= 0x2000;
 		this->state = STATE_VANISH;
-		this->animationPhase = 2;
+		this->animationPhase = eANIMATIONPHASE_OVER;
 		this->counter = 0;
 		this->speed = 0.0f;
 		this->fall = 0.0f;
@@ -897,7 +897,7 @@ found:
 		}
 		this->slot = -1;
 	}
-	this->owner->RunCallback(0x10, &this->position);
+	this->owner->RunCallback(eENEMYSOUND_HIT, &this->position);
 	if ((UINT)++this->barricadeHits >= 10) {
 		this->state = STATE_START_FATAL_FALL;
 		this->flags |= 0x400000;
@@ -982,7 +982,7 @@ void CSquadEnemy::HandleContacts() {
 		}
 		this->model->LoadMeshMatrix(0xB);
 		TransformVertex(&forward.x, NULL);
-		this->owner->RunCallback(0x10, &forward);
+		this->owner->RunCallback(eENEMYSOUND_HIT, &forward);
 		PopMatrix();
 		return;
 	}

@@ -266,33 +266,33 @@ int __cdecl PlayTrainSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(13);
 	int id;
 	switch (event) {
-	case 55:
+	case eENEMYSOUND_TRAINRUNS:
 		id = 0;
 		break;
-	case 56:
+	case eENEMYSOUND_TRAINSTANDS:
 		id = 1;
 		break;
-	case 57:
+	case eENEMYSOUND_TRAINFAR:
 		id = 2;
 		break;
-	case 59:
+	case eENEMYSOUND_RIBBON:
 		id = 4;
 		break;
-	case 60:
+	case eENEMYSOUND_TRAINGUN:
 		id = 5;
 		break;
-	case 61:
+	case eENEMYSOUND_TRAINGUNOPENS:
 		id = 6;
 		break;
-	case 62:
+	case eENEMYSOUND_TRAINSHOT:
 		id = 7;
 		break;
 	case 63:
 		id = 8;
 		break;
-	case 3:
+	case eENEMYSOUND_BLOWUP:
 		group = 0x22;
-	case 58:
+	case eENEMYSOUND_TRAINEFFECT:
 		id = 3;
 		break;
 	default:
@@ -509,23 +509,23 @@ void CTrain::EaseSpeed() {
 			if (this->owner->IsSoundHandlePlaying(this->sounds[0])) {
 				this->owner->MoveSoundHandle(this->sounds[0], &this->owner->position);
 			} else {
-				this->sounds[0] = this->owner->RunCallback(0x37, &this->owner->position);
+				this->sounds[0] = this->owner->RunCallback(eENEMYSOUND_TRAINRUNS, &this->owner->position);
 			}
 		} else if (this->owner->speed == 0.0f) {
-			this->sounds[1] = this->owner->RunCallback(0x38, &this->owner->position);
+			this->sounds[1] = this->owner->RunCallback(eENEMYSOUND_TRAINSTANDS, &this->owner->position);
 		} else if (this->owner->IsSoundHandlePlaying(this->sounds[1])) {
 			this->owner->MoveSoundHandle(this->sounds[1], &this->owner->position);
 		} else if (this->owner->IsSoundHandlePlaying(this->sounds[0])) {
 			this->owner->MoveSoundHandle(this->sounds[0], &this->owner->position);
 		} else {
-			this->sounds[0] = this->owner->RunCallback(0x37, &this->owner->position);
+			this->sounds[0] = this->owner->RunCallback(eENEMYSOUND_TRAINRUNS, &this->owner->position);
 		}
 	} else {
 			this->owner->StopSoundHandle(&this->sounds[1]);
 			if (this->owner->IsSoundHandlePlaying(this->sounds[2])) {
 				this->owner->MoveSoundHandle(this->sounds[2], &this->owner->position);
 			} else {
-				this->sounds[2] = this->owner->RunCallback(0x39, &this->owner->position);
+				this->sounds[2] = this->owner->RunCallback(eENEMYSOUND_TRAINFAR, &this->owner->position);
 			}
 	}
 	if (this->owner->speed < limit) {

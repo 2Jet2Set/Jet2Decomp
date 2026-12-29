@@ -13,7 +13,7 @@ void CNoiseTank::Exec1Default() {
 	if (this->state == STATE_LOOP_IDLE) {
 		if (this->body.results != NULL) {
 			this->state = STATE_VANISH;
-			this->owner->RunCallback(0x11, &this->position);
+			this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->position);
 		}
 		AddMapObject(this->owner->kind, &this->position);
 	}

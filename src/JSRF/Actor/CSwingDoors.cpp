@@ -127,7 +127,7 @@ void CSwingDoors::Exec0Default() {
 		this->velocity.z = 0.0f;
 		this->alpha = 0xFF;
 		this->counter = 0;
-		this->visibility = 0;
+		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
 		if (this->collider.parts != NULL) {
 			g_collisionManager.SphereColliderBounds(&this->collider);
@@ -322,7 +322,7 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 		ScaleCoord(this->scale);
 		StoreMatrix(this->matrix);
 		this->visibility = GetModelVisibility(this->models[0], &this->depth);
-		if (this->visibility != 2 && this->visibility != 3) {
+		if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 			this->visible = 1;
 		}
 		PopMatrix();

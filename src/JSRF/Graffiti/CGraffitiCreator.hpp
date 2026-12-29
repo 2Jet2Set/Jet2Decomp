@@ -8,6 +8,15 @@ CGraffitiCreator, the page of the graffiti menu where a tag is made or edited.
 
 // The page of the graffiti menu where a graffiti is made (vtable 0x001DA350, 0x130 bytes)
 struct CGraffitiCreator : CActBase {
+	enum {
+		STATE_START,
+		STATE_TAG_SIZE,
+		STATE_LIST,
+		STATE_TOOL,
+		STATE_ASK_TO_LEAVE,
+		STATE_FADE_TO_LIST
+	};
+
 	int              state;      // 0x44, 0 starts, 1 the intro, 2 the list, 3 a screen of the menu, 4 and 5 leave
 	int              tagSize;   // 0x48, the tag size picked on the first list, 0 to 4
 	int              previousState;         // 0x4C, the state the page returns to when the leave box is refused (never written)

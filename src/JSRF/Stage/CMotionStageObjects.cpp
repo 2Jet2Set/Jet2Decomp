@@ -229,17 +229,17 @@ void CMotionStageObjects::DrawListDefault(unsigned phase) {
 					RotateCoord(this->objects[i].angles, 0);
 					ScaleCoord(this->objects[i].scale);
 					this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
-					if (this->objects[i].visibility == 0 || this->objects[i].visibility == 1) {
+					if (this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 						this->objects[i].visible = 1;
 						if (this->objects[i].model != NULL) {
-							if (this->objects[i].kind != 1 && this->objects[i].visibility == 1) {
+							if (this->objects[i].kind != 1 && this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 								this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
 							}
 							if (this->objects[i].model->alphaOverride != 0.0f) {
 								this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 								this->objects[i].model->Draw(this->objects[i].activeMotion, this->objects[i].frame);
 							}
-							if (this->objects[i].kind != 1 && this->objects[i].visibility == 1) {
+							if (this->objects[i].kind != 1 && this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 								this->objects[i].model->alphaOverride = -1.0f;
 							}
 						}
@@ -316,8 +316,8 @@ void CMotionStageObjects::Exec1Default() {
 // it; the others fade through DepthFade.
 void CMotionStageObjects::DrawEntry(UINT index) {
 	int kind = this->objects[index].kind;
-	if ((kind == 1 || (this->objects[index].visibility != 2 && this->objects[index].visibility != 3)) && this->objects[index].model != NULL) {
-		if (kind != 1 && this->objects[index].visibility == 1) {
+	if ((kind == 1 || (this->objects[index].visibility != eMODELVISIBILITY_FAR && this->objects[index].visibility != eMODELVISIBILITY_HIDDEN)) && this->objects[index].model != NULL) {
+		if (kind != 1 && this->objects[index].visibility == eMODELVISIBILITY_FADES) {
 			this->objects[index].model->alphaOverride = DepthFade(this->objects[index].depth);
 		}
 		if (this->objects[index].model->alphaOverride != 0.0f) {
@@ -334,7 +334,7 @@ void CMotionStageObjects::DrawEntry(UINT index) {
 			}
 			PopMatrix();
 		}
-		if (this->objects[index].kind != 1 && this->objects[index].visibility == 1) {
+		if (this->objects[index].kind != 1 && this->objects[index].visibility == eMODELVISIBILITY_FADES) {
 			this->objects[index].model->alphaOverride = -1.0f;
 		}
 	}
@@ -344,8 +344,8 @@ void CMotionStageObjects::DrawEntry(UINT index) {
 // Status: matching
 // As DrawEntry, always drawing with 0, 0.
 void CMotionStageObjects::DrawTurnedEntry(UINT index) {
-	if ((this->objects[index].kind == 1 || (this->objects[index].visibility != 2 && this->objects[index].visibility != 3)) && this->objects[index].model != NULL) {
-		if (this->objects[index].kind != 1 && this->objects[index].visibility == 1) {
+	if ((this->objects[index].kind == 1 || (this->objects[index].visibility != eMODELVISIBILITY_FAR && this->objects[index].visibility != eMODELVISIBILITY_HIDDEN)) && this->objects[index].model != NULL) {
+		if (this->objects[index].kind != 1 && this->objects[index].visibility == eMODELVISIBILITY_FADES) {
 			this->objects[index].model->alphaOverride = DepthFade(this->objects[index].depth);
 		}
 		if (this->objects[index].model->alphaOverride != 0.0f) {
@@ -355,7 +355,7 @@ void CMotionStageObjects::DrawTurnedEntry(UINT index) {
 			this->objects[index].model->Draw(0, 0);
 			PopMatrix();
 		}
-		if (this->objects[index].kind != 1 && this->objects[index].visibility == 1) {
+		if (this->objects[index].kind != 1 && this->objects[index].visibility == eMODELVISIBILITY_FADES) {
 			this->objects[index].model->alphaOverride = -1.0f;
 		}
 	}
@@ -384,7 +384,7 @@ void CMotionStageObjects::PlaceEntry(UINT index) {
 		break;
 	}
 	PopMatrix();
-	if (this->objects[index].visibility == 0 || this->objects[index].visibility == 1) {
+	if (this->objects[index].visibility == eMODELVISIBILITY_FULL || this->objects[index].visibility == eMODELVISIBILITY_FADES) {
 		this->objects[index].visible = 1;
 	}
 }
@@ -413,7 +413,7 @@ void CMotionStageObjects::PlaceTurnedEntry(UINT index) {
 	MultiMatrix(turned);
 	StoreMatrix(this->objects[index].matrix);
 	this->objects[index].visibility = GetModelVisibility(this->objects[index].model, &this->objects[index].depth);
-	if (this->objects[index].visibility == 0 || this->objects[index].visibility == 1 || visibility == 0 || visibility == 1) {
+	if (this->objects[index].visibility == eMODELVISIBILITY_FULL || this->objects[index].visibility == eMODELVISIBILITY_FADES || visibility == eMODELVISIBILITY_FULL || visibility == eMODELVISIBILITY_FADES) {
 		this->objects[index].visible = 1;
 	}
 	PopMatrix();
@@ -443,7 +443,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 		this->objects[index].velocity.z = 0.0f;
 		this->objects[index].alpha = 0xFF;
 		this->objects[index].stateFrames = 0;
-		this->objects[index].visibility = 0;
+		this->objects[index].visibility = eMODELVISIBILITY_FULL;
 		this->objects[index].depth = 0.0f;
 		if (this->objects[index].data.flags & 0x200000) {
 			PushMatrix();
@@ -777,7 +777,7 @@ void CMotionStageObjects::RunTwoMotions(UINT index) {
 		this->objects[index].velocity.z = 0.0f;
 		this->objects[index].alpha = 0xFF;
 		this->objects[index].stateFrames = 0;
-		this->objects[index].visibility = 0;
+		this->objects[index].visibility = eMODELVISIBILITY_FULL;
 		this->objects[index].depth = 0.0f;
 		if (this->objects[index].data.collisionKey != -1) {
 			PushMatrix();

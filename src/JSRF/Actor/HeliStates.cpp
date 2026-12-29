@@ -60,7 +60,7 @@ void CHeli::UpdatePose() {
 			this->owner->StopSoundHandle(&this->engineSounds[1]);
 		}
 		if (!this->owner->IsSoundHandlePlaying(this->engineSounds[0])) {
-			this->engineSounds[0] = this->owner->RunCallback(0x24, &this->owner->position);
+			this->engineSounds[0] = this->owner->RunCallback(eENEMYSOUND_HOVER, &this->owner->position);
 		} else {
 			this->owner->MoveSoundHandle(this->engineSounds[0], &this->owner->position);
 		}
@@ -72,7 +72,7 @@ void CHeli::UpdatePose() {
 	if (this->owner->IsSoundHandlePlaying(this->engineSounds[1])) {
 		this->owner->MoveSoundHandle(this->engineSounds[1], &this->owner->position);
 	} else {
-		this->engineSounds[1] = this->owner->RunCallback(0x23, &this->owner->position);
+		this->engineSounds[1] = this->owner->RunCallback(eENEMYSOUND_FLY, &this->owner->position);
 	}
 }
 

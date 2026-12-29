@@ -105,18 +105,18 @@ int __cdecl PlayHeliSound(int event, D3DVECTOR * soundPosition) {
 	int group = g_missionGeometry->GetSoundGroup(6);
 	int kind;
 	switch (event) {
-	case 35:
+	case eENEMYSOUND_FLY:
 		kind = 0;
 		break;
-	case 36:
+	case eENEMYSOUND_HOVER:
 		kind = 1;
 		break;
-	case 4:
+	case eENEMYSOUND_GUN:
 		kind = 2;
 		break;
-	case 3:
+	case eENEMYSOUND_BLOWUP:
 		group = 0x22;
-	case 5:
+	case eENEMYSOUND_GUNHITS:
 		kind = 3;
 		break;
 	default:
@@ -249,10 +249,10 @@ void CHeli::DrawFreezeCam(unsigned phase) {
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		// kept in shown: tested in the if itself, the two arms would change places
-		BOOL shown = this->visibility == 1 || this->visibility == 2;
+		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;
 		if (shown) {
 			model->flags |= 0x10;
-		} else if (this->visibility == 3) {
+		} else if (this->visibility == eVISIBILITY_FADES) {
 			model->flags &= ~0x10;
 		} else {
 			return;
@@ -448,12 +448,12 @@ void CHeli::Shoot() {
 	if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
 		this->owner->MoveSoundHandle(this->gunSound, &this->owner->position);
 	} else {
-		this->gunSound = this->owner->RunCallback(4, &this->owner->position);
+		this->gunSound = this->owner->RunCallback(eENEMYSOUND_GUN, &this->owner->position);
 	}
 	if (this->owner->IsSoundHandlePlaying(this->hitSound)) {
 		this->owner->MoveSoundHandle(this->hitSound, &g_missionPlayer->playerPosition);
 	} else {
-		this->hitSound = this->owner->RunCallback(5, &g_missionPlayer->playerPosition);
+		this->hitSound = this->owner->RunCallback(eENEMYSOUND_GUNHITS, &g_missionPlayer->playerPosition);
 	}
 }
 

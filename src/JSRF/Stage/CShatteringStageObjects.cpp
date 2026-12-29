@@ -181,7 +181,7 @@ void CShatteringStageObjects::Exec0Default() {
 			this->objects[i].trailDirection.x = 0.0f;
 			this->objects[i].trailDirection.y = 0.0f;
 			this->objects[i].trailDirection.z = 0.0f;
-			this->objects[i].visibility = 0;
+			this->objects[i].visibility = eMODELVISIBILITY_FULL;
 			this->objects[i].flags &= 0x7FFFFFFF;
 			this->objects[i].query.mask = 0xF;
 			this->objects[i].depth = 0.0f;
@@ -323,9 +323,9 @@ void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 			this->objects[i].regionVisible = 1;
 			switch (phase) {
 			case eDRAWPHASE_SORTED1:
-				if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3 && this->objects[i].model != NULL) {
+				if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN && this->objects[i].model != NULL) {
 					this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
-					if (this->objects[i].visibility == 1) {
+					if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 						this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
 					}
 					if (this->objects[i].model->alphaOverride != 0.0f) {
@@ -334,7 +334,7 @@ void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 						this->objects[i].model->Draw(0, 0);
 						PopMatrix();
 					}
-					if (this->objects[i].visibility == 1) {
+					if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 						this->objects[i].model->alphaOverride = -1.0f;
 					}
 				}
@@ -346,7 +346,7 @@ void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 				ScaleCoord(this->objects[i].scale);
 				StoreMatrix(this->objects[i].matrix);
 				this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
-				if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
+				if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {
 					this->objects[i].inView = 1;
 				}
 				PopMatrix();
@@ -358,17 +358,17 @@ void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 				RotateCoord(this->objects[i].angles, 0);
 				ScaleCoord(this->objects[i].scale);
 				this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
-				if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
+				if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {
 					this->objects[i].inView = 1;
 					if (this->objects[i].model != NULL) {
 						this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
-						if (this->objects[i].visibility == 1) {
+						if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 							this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
 						}
 						if (this->objects[i].model->alphaOverride != 0.0f) {
 							this->objects[i].model->Draw(0, 0);
 						}
-						if (this->objects[i].visibility == 1) {
+						if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 							this->objects[i].model->alphaOverride = -1.0f;
 						}
 					}

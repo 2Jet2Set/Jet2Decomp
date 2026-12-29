@@ -20,44 +20,44 @@ int __cdecl PlayAkumuSound(int kind, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(0x13);
 	int variant = -1;
 	switch (kind) {
-	case 8:
+	case eENEMYSOUND_NOTICE:
 		variant = (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
-	case 64:
+	case eENEMYSOUND_TRAILSTART:
 		variant = 2;
 		break;
-	case 65:
+	case eENEMYSOUND_BLASTSTART:
 		variant = 3;
 		break;
-	case 66:
+	case eENEMYSOUND_BLAST:
 		variant = 4;
 		break;
-	case 67:
-	case 68:
+	case eENEMYSOUND_TRAIL:
+	case eENEMYSOUND_PUNCH:
 		variant = 5;
 		break;
 	case 14:
 		variant = 6;
 		break;
-	case 15:
+	case eENEMYSOUND_REST:
 		variant = 7;
 		break;
-	case 69:
+	case eENEMYSOUND_RAMMED1:
 		variant = 8;
 		break;
-	case 70:
+	case eENEMYSOUND_RAMMED2:
 		variant = 9;
 		break;
-	case 71:
+	case eENEMYSOUND_TAGGED1:
 		variant = 10;
 		break;
-	case 72:
+	case eENEMYSOUND_TAGGED2:
 		variant = 11;
 		break;
 	case 73:
 		variant = 12;
 		break;
-	case 17:
+	case eENEMYSOUND_BEATEN:
 		variant = 13;
 		break;
 	}
@@ -84,13 +84,13 @@ void CAkumu::LateUpdate() {
 		AddMapObject(this->owner->kind, &this->owner->position);
 		if (this->tagFraction > 0.7f && this->tagStage < 3) {
 			this->tagStage++;
-			this->soundHandle = this->owner->RunCallback(0x47, &this->owner->position);
+			this->soundHandle = this->owner->RunCallback(eENEMYSOUND_TAGGED1, &this->owner->position);
 		} else if (this->tagFraction > 0.4f && this->tagStage < 2) {
 			this->tagStage++;
-			this->owner->RunCallback(0x48, &this->owner->position);
+			this->owner->RunCallback(eENEMYSOUND_TAGGED2, &this->owner->position);
 		} else if (this->tagFraction > 0.1f && this->tagStage < 1) {
 			this->tagStage++;
-			this->owner->RunCallback(0x47, &this->owner->position);
+			this->owner->RunCallback(eENEMYSOUND_TAGGED1, &this->owner->position);
 		}
 	}
 	if (this->point != -1) {
@@ -270,7 +270,7 @@ void CAkumu::Punch() {
 		manager->SetPosition(this->handEffectB, &place);
 	}
 	PopMatrix();
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_CHASE_PLAYER;
 		this->animationState = ANIMATION_WALK;
 	}
@@ -329,7 +329,7 @@ void CAkumu::LieBackward() {
 // Status: matching
 // States 21 and 24 (the table has this address twice): goes to state 19 when the animation has ended.
 void CAkumu::LandForward() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_FORWARD;
 		this->counter = 0;
 	}
@@ -339,7 +339,7 @@ void CAkumu::LandForward() {
 // Status: matching
 // States 18 and 26 (the table has this address twice): goes to state 22 when the animation has ended.
 void CAkumu::LandBackward() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BACKWARD;
 		this->counter = 0;
 	}
@@ -433,7 +433,7 @@ BOOL CAkumu::ReactToBoostTouch() {
 				if (manager) {
 					this->headEffect = manager->CreateEffect(eEFFECT_AKUMUHIT1, &place, NULL);
 				}
-				this->owner->RunCallback(0x45, &place);
+				this->owner->RunCallback(eENEMYSOUND_RAMMED1, &place);
 				return TRUE;
 			}
 			if (this->hits == 2) {
@@ -447,7 +447,7 @@ BOOL CAkumu::ReactToBoostTouch() {
 				if (manager) {
 					this->headEffect = manager->CreateEffect(eEFFECT_AKUMUHIT2, &place, NULL);
 				}
-				this->owner->RunCallback(0x46, &place);
+				this->owner->RunCallback(eENEMYSOUND_RAMMED2, &place);
 			}
 			return TRUE;
 		}
@@ -595,7 +595,7 @@ CAkumu::CAkumu(CMissionObject * owner) {
 	this->state = STATE_START;
 	this->previousAnimationState = 0;
 	this->animationState = ANIMATION_STAND;
-	this->animationPhase = 0;
+	this->animationPhase = eANIMATIONPHASE_START;
 	this->approachFrame = 0;
 	this->frame = 0;
 	this->overlayFrame = 0;
@@ -755,7 +755,7 @@ CAkumu::~CAkumu() {
 void CAkumu::Update() {
 	if (this->owner->position.y - 15.0f < g_missionPlayer->playerPosition.y) {
 		if (!(this->owner->flags & 0x1000000)) {
-			this->owner->RunCallback(8, &this->owner->position);
+			this->owner->RunCallback(eENEMYSOUND_NOTICE, &this->owner->position);
 			this->owner->flags |= 0x1000000;
 		}
 	} else {
@@ -916,7 +916,7 @@ void CAkumu::WindUpPunch() {
 			this->handEffectB = manager->CreateEffect(eEFFECT_AKUMUPUNCH, &place, NULL);
 		}
 		PopMatrix();
-		this->owner->RunCallback(0x44, &this->owner->position);
+		this->owner->RunCallback(eENEMYSOUND_PUNCH, &this->owner->position);
 	}
 	this->ReactToBoostTouch();
 }
@@ -926,7 +926,7 @@ void CAkumu::WindUpPunch() {
 // State 7: when the animation has ended goes to state 8, starts its effect and
 // its sound.
 void CAkumu::StartTrail() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		D3DVECTOR place;
 		this->state = STATE_CHARGE_TRAIL;
 		this->animationState = ANIMATION_CHARGE_TRAIL;
@@ -943,7 +943,7 @@ void CAkumu::StartTrail() {
 		if (manager) {
 			this->handEffectA = manager->CreateEffect(eEFFECT_AKUMUCHARGE, &place, NULL);
 		}
-		this->owner->RunCallback(0x40, &place);
+		this->owner->RunCallback(eENEMYSOUND_TRAILSTART, &place);
 	}
 	this->ReactToBoostTouch();
 }
@@ -961,7 +961,7 @@ void CAkumu::ChargeTrail() {
 	this->models[0]->Animate(this->pose1, 0.0f);
 	this->models[0]->LoadMeshMatrix(0xB);
 	TransformVertex(&place.x, &g_beamOffset.x);
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_FIRE_TRAIL;
 		this->animationState = ANIMATION_FIRE_TRAIL;
 		CActBase * action = g_lpActMan->GetAction((eACTID)this->trailId);
@@ -978,7 +978,7 @@ void CAkumu::ChargeTrail() {
 		if (manager) {
 			this->handEffectA = manager->CreateEffect(eEFFECT_AKUMUTRAIL, &place, NULL);
 		}
-		this->owner->RunCallback(0x43, &this->owner->position);
+		this->owner->RunCallback(eENEMYSOUND_TRAIL, &this->owner->position);
 	} else {
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
@@ -1038,7 +1038,7 @@ void CAkumu::FireTrail() {
 // State 10: when the animation has ended takes the next animation and goes to
 // state 3 (state 2 when the object is not seen).
 void CAkumu::EndTrail() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->sequenceIndex++;
 		this->counter = 0;
 		if (this->owner->flags & 0x1000000) {
@@ -1056,11 +1056,11 @@ void CAkumu::EndTrail() {
 // Status: matching
 // State 11: when the animation has ended goes to state 12 and starts its sound.
 void CAkumu::StartBlast() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_CHARGE_BLAST;
 		this->animationState = ANIMATION_CHARGE_BLAST;
 		this->counter = 0;
-		this->owner->RunCallback(0x41, &this->owner->position);
+		this->owner->RunCallback(eENEMYSOUND_BLASTSTART, &this->owner->position);
 	}
 	this->ReactToBoostTouch();
 }
@@ -1070,7 +1070,7 @@ void CAkumu::StartBlast() {
 // State 12: when the animation has ended goes to state 13, makes the effect on
 // the model and starts its sound.
 void CAkumu::ChargeBlast() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		D3DVECTOR place;
 		this->state = STATE_FIRE_BLAST;
 		this->animationState = ANIMATION_FIRE_BLAST;
@@ -1083,7 +1083,7 @@ void CAkumu::ChargeBlast() {
 		TransformVertex(&place.x, NULL);
 		PopMatrix();
 		this->blastId = (eACTID)MakeExpandingBlast(this->owner, &place);
-		this->owner->RunCallback(0x42, &this->owner->position);
+		this->owner->RunCallback(eENEMYSOUND_BLAST, &this->owner->position);
 	} else {
 		this->ReactToBoostTouch();
 	}
@@ -1151,7 +1151,7 @@ void CAkumu::GetUpForward() {
 // State 17: falls; goes to state 18 when it is on the ground and the animation has ended.
 void CAkumu::FlyBackward() {
 	this->StepWithFall();
-	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & 0x80)) {
 		this->state = STATE_LAND_BACKWARD;
 		this->animationState = ANIMATION_LAND_BACKWARD;
 		this->owner->speed = 0;
@@ -1163,7 +1163,7 @@ void CAkumu::FlyBackward() {
 // State 20: as state 17, goes to state 21.
 void CAkumu::FlyForward() {
 	this->StepWithFall();
-	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & 0x80)) {
 		this->state = STATE_LAND_FORWARD;
 		this->animationState = ANIMATION_LAND_FORWARD;
 		this->owner->speed = 0;
@@ -1175,7 +1175,7 @@ void CAkumu::FlyForward() {
 // State 23: as state 17, goes to state 24.
 void CAkumu::FlyRight() {
 	this->StepWithFall();
-	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & 0x80)) {
 		this->state = STATE_LAND_RIGHT;
 		this->animationState = ANIMATION_LAND_RIGHT;
 		this->owner->speed = 0;
@@ -1187,7 +1187,7 @@ void CAkumu::FlyRight() {
 // State 25: as state 17, goes to state 26.
 void CAkumu::FlyLeft() {
 	this->StepWithFall();
-	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & 0x80)) {
 		this->state = STATE_LAND_LEFT;
 		this->animationState = ANIMATION_LAND_LEFT;
 		this->owner->speed = 0;

@@ -34,6 +34,70 @@ union MissionRegion {
 	D3DVECTOR segment[2];   // HasCrossedRegion, HasCrossedRegionOneWay: the line to cross
 };
 
+// What an enemy makes a sound for, the events of CMissionObject::callback
+enum eENEMYSOUND {
+	eENEMYSOUND_WALK,               // one walks, or the tank drives
+	eENEMYSOUND_WALKTWO,            // two or three do
+	eENEMYSOUND_WALKMANY,
+	eENEMYSOUND_BLOWUP,
+	eENEMYSOUND_GUN,
+	eENEMYSOUND_GUNHITS,
+	eENEMYSOUND_NOTICE        = 8,  // the player comes into the region
+	eENEMYSOUND_RAISE         = 10, // raises the weapon or the arm
+	eENEMYSOUND_ATTACK        = 12,
+	eENEMYSOUND_REST          = 15,
+	eENEMYSOUND_HIT,
+	eENEMYSOUND_BEATEN,
+	eENEMYSOUND_DIVELANDING,
+	eENEMYSOUND_ARMOUROFF,
+	eENEMYSOUND_LIGHTTURNS,
+	eENEMYSOUND_WARNINGSHOT   = 24, // above the player
+	eENEMYSOUND_SHOT,               // at the player, and the flame of CFireKaijin
+	eENEMYSOUND_CARENGINE     = 30,
+	eENEMYSOUND_CARSCRAPES,
+	eENEMYSOUND_CARSTOPS,
+	eENEMYSOUND_CARWRECK,
+	eENEMYSOUND_CARBLOWUP,
+	eENEMYSOUND_FLY,
+	eENEMYSOUND_HOVER,
+	eENEMYSOUND_FIRE,               // a missile, the cannon or the gun of the light
+	eENEMYSOUND_ARMMOVES,
+	eENEMYSOUND_ARMHITS,
+	eENEMYSOUND_TURRETTURNS,
+	eENEMYSOUND_TANKSTOPS,
+	eENEMYSOUND_FOOTUP        = 46,
+	eENEMYSOUND_FOOTDOWN,
+	eENEMYSOUND_FOOT,               // goes with each foot
+	eENEMYSOUND_OPENLAUNCHER,
+	eENEMYSOUND_LAUNCHBOMBS,
+	eENEMYSOUND_CHARGE        = 53,
+	eENEMYSOUND_SHOCKRING,
+	eENEMYSOUND_TRAINRUNS,
+	eENEMYSOUND_TRAINSTANDS,
+	eENEMYSOUND_TRAINFAR,
+	eENEMYSOUND_TRAINEFFECT,
+	eENEMYSOUND_RIBBON,
+	eENEMYSOUND_TRAINGUN,
+	eENEMYSOUND_TRAINGUNOPENS,
+	eENEMYSOUND_TRAINSHOT,
+	eENEMYSOUND_TRAILSTART    = 64,
+	eENEMYSOUND_BLASTSTART,
+	eENEMYSOUND_BLAST,
+	eENEMYSOUND_TRAIL,
+	eENEMYSOUND_PUNCH,
+	eENEMYSOUND_RAMMED1,
+	eENEMYSOUND_RAMMED2,
+	eENEMYSOUND_TAGGED1,
+	eENEMYSOUND_TAGGED2
+};
+
+// Where the motion of an enemy's animation is (animationPhase)
+enum eANIMATIONPHASE {
+	eANIMATIONPHASE_START,
+	eANIMATIONPHASE_PLAYS,
+	eANIMATIONPHASE_OVER
+};
+
 // A member of a mission object (vtable 0x001CE1B8, 0x78 bytes). Offsets are from the start of the member. Slot 0 links it to its owner, slot 1 unlinks it; derived classes (0x001CE1C0, 0x001CE1C8, where it
 // sits at offset 0x44 of the object) override the second.
 struct CMissionMember {

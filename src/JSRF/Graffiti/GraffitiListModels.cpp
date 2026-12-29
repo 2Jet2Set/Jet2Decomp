@@ -328,10 +328,10 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 				menu->listModels[i]->entryList->ResetTextureTransform(0);
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 			} else if (i == 0x75 || i == 0x76 || (i >= 0x53 && i <= 0x6E) || (i >= 0x37 && i <= 0x52)) {
-				if ((menu->driveSlot < 8 && i == menu->row * 7 + menu->column + 0x53) ||
-					(menu->driveSlot == 8 && menu->column < 7 && menu->column != -1 && i == menu->row * 7 + menu->column + 0x37) ||
-					(menu->driveSlot == 8 && menu->column == -1 && i == 0x75) ||
-					(menu->driveSlot == 8 && menu->column == 7 && i == 0x76)) {
+				if ((menu->driveSlot < eGRAFFITIDRIVE_HARDDISK && i == menu->row * 7 + menu->column + 0x53) ||
+					(menu->driveSlot == eGRAFFITIDRIVE_HARDDISK && menu->column < 7 && menu->column != -1 && i == menu->row * 7 + menu->column + 0x37) ||
+					(menu->driveSlot == eGRAFFITIDRIVE_HARDDISK && menu->column == -1 && i == 0x75) ||
+					(menu->driveSlot == eGRAFFITIDRIVE_HARDDISK && menu->column == 7 && i == 0x76)) {
 					menu->listModels[i]->drawMode = 0;
 					menu->listModels[i]->flags &= ~1;
 					menu->listModels[i]->SetPartColour((((g_cursorPulseLevel | 0xFFFFFF00) << 8) | g_cursorPulseLevel) << 8 | g_cursorPulseLevel);

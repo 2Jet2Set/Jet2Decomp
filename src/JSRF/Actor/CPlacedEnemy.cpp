@@ -34,29 +34,29 @@ int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(3);
 	int id;
 	switch (event) {
-	case 8:
+	case eENEMYSOUND_NOTICE:
 		id = 0;
 		break;
-	case 10:
+	case eENEMYSOUND_RAISE:
 		id = 6 - (int)(g_missionPlayer->random->get() * -2.0f);
 		break;
-	case 12:
+	case eENEMYSOUND_ATTACK:
 		id = 0xC;
 		break;
-	case 16:
+	case eENEMYSOUND_HIT:
 		id = 0x10 - (int)(g_missionPlayer->random->get() * -3.0f);
 		break;
-	case 17:
+	case eENEMYSOUND_BEATEN:
 		id = 0x13;
 		break;
-	case 18:
+	case eENEMYSOUND_DIVELANDING:
 		id = 0x19;
 		break;
-	case 4:
+	case eENEMYSOUND_GUN:
 		group = 0x22;
 		id = 4;
 		break;
-	case 5:
+	case eENEMYSOUND_GUNHITS:
 		group = 0x22;
 		id = 5;
 		break;
@@ -91,7 +91,7 @@ CPlacedEnemy::CPlacedEnemy(CMissionObject * lpParent, eACTID ActID, eACTFLAG Fla
 	this->startHeading = record->angles.y;
 	this->lastAnimState = ANIMATION_STAND;
 	this->animState = ANIMATION_STAND;
-	this->animPhase = 0;
+	this->animPhase = eANIMATIONPHASE_START;
 	this->animation = this->animations[15];
 	this->turnFrame = 0.0f;
 	this->frame = 0.0f;
@@ -189,7 +189,7 @@ void CPlacedEnemy::Exec1Default() {
 			this->RemoveFromOwner();
 			this->counter = 0;
 			this->releasePoint = 1;
-			this->owner->RunCallback(0x11, &this->position);
+			this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->position);
 		} else {
 			AddMapObject(this->owner->kind, &this->position);
 		}
@@ -225,23 +225,23 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 		}
 		g_missionGeometry->UpdatePointSprite(this->point);
 		if (this->flags & 0x100) {
-			this->visibility = 0;
+			this->visibility = eVISIBILITY_HIDDEN;
 			return;
 		}
 		PushMatrix();
 		RotateY(this->angles.y + 0x8000);
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
 			this->config->nearLimit, this->config->fadeDistance, this->config->hideDistance);
-		if (this->visibility == 0) {
+		if (this->visibility == eVISIBILITY_HIDDEN) {
 			this->flags |= 0x40000;
 			PopMatrix();
 			return;
 		}
 		this->flags &= ~0x40000;
-		if (this->visibility == 1) {
+		if (this->visibility == eVISIBILITY_NEAR) {
 			this->model->flags &= ~0x10;
 			this->model->flags |= 0x10;
-		} else if (this->visibility == 2) {
+		} else if (this->visibility == eVISIBILITY_MIDDLE) {
 			this->model->flags &= ~0x10;
 			this->model->flags |= 0x10;
 		} else {
@@ -261,7 +261,7 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 			model->Draw(this->currentPose, 0.0f);
 		}
 		PopMatrix();
-		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)) {
+		if (this->shadowModel != NULL && (this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE)) {
 			RotateY(g_missionPlayer->lightAngle);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			this->shadowModel->Draw(0, 0);
@@ -286,14 +286,14 @@ void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
 		RotateY(this->angles.y + 0x8000);
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
 			this->config->nearLimit, this->config->fadeDistance, this->config->hideDistance);
-		if (this->visibility == 0) {
+		if (this->visibility == eVISIBILITY_HIDDEN) {
 			PopMatrix();
 			return;
 		}
-		if (this->visibility == 1) {
+		if (this->visibility == eVISIBILITY_NEAR) {
 			this->model->flags &= ~0x10;
 			this->model->flags |= 0x10;
-		} else if (this->visibility == 2) {
+		} else if (this->visibility == eVISIBILITY_MIDDLE) {
 			this->model->flags &= ~0x10;
 			this->model->flags |= 0x10;
 		} else {
@@ -311,7 +311,7 @@ void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
 			model->Draw(this->animations[15], this->frame);
 		}
 		PopMatrix();
-		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)) {
+		if (this->shadowModel != NULL && (this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE)) {
 			RotateY(g_missionPlayer->lightAngle);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			this->shadowModel->Draw(0, 0);
@@ -342,7 +342,7 @@ void CPlacedEnemy::PlaceAtStart() {
 	this->state = STATE_WAIT_UNTIL_OUT_OF_VIEW;
 	this->lastAnimState = ANIMATION_STAND;
 	this->animState = ANIMATION_STAND;
-	this->animPhase = 0;
+	this->animPhase = eANIMATIONPHASE_START;
 	this->blendFrom = NULL;
 	this->turnAnim = NULL;
 	this->frame = 0.0f;
@@ -390,7 +390,7 @@ void CPlacedEnemy::Stand() {
 	if (DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x) <= 150.0f) {
 		this->state = STATE_RAISE_GUN;
 		this->animState = ANIMATION_RAISE_GUN;
-		this->owner->RunCallback(10, &this->position);
+		this->owner->RunCallback(eENEMYSOUND_RAISE, &this->position);
 	}
 	this->HandleContacts();
 }
@@ -406,11 +406,11 @@ void CPlacedEnemy::RaiseGun() {
 		if (distance <= 100.0f) {
 			this->state = STATE_SHOOT_AT_PLAYER;
 			this->animState = ANIMATION_SHOOT_TURNING;
-			this->owner->RunCallback(0xC, &this->position);
+			this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->position);
 		} else if (distance <= 150.0f) {
 			this->state = STATE_SHOOT_AHEAD;
 			this->animState = ANIMATION_SHOOT;
-			this->owner->RunCallback(0xC, &this->position);
+			this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->position);
 		} else {
 			this->state = STATE_LOWER_GUN;
 			this->animState = ANIMATION_LOWER_GUN;
@@ -523,7 +523,7 @@ void CPlacedEnemy::GetUpBackward() {
 // Status: matching
 void CPlacedEnemy::FlyRight() {
 	moveAhead(this);
-	if (this->animPhase == 2 && !(this->flags & 0x80)) {
+	if (this->animPhase == eANIMATIONPHASE_OVER && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
 		this->state = STATE_LAND_RIGHT;
 		this->animState = ANIMATION_LAND_RIGHT;
@@ -539,7 +539,7 @@ void CPlacedEnemy::FlyRight() {
 // Status: matching
 // Slot 28
 void CPlacedEnemy::LandRight() {
-	if (this->animPhase == 2) {
+	if (this->animPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BACKWARD;
 		this->counter = 0;
 	}
@@ -549,7 +549,7 @@ void CPlacedEnemy::LandRight() {
 // Status: matching
 void CPlacedEnemy::FlyLeft() {
 	moveAhead(this);
-	if (this->animPhase == 2 && !(this->flags & 0x80)) {
+	if (this->animPhase == eANIMATIONPHASE_OVER && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
 		this->state = STATE_LAND_LEFT;
 		this->animState = ANIMATION_LAND_LEFT;
@@ -565,7 +565,7 @@ void CPlacedEnemy::FlyLeft() {
 // Status: matching
 // Slot 30
 void CPlacedEnemy::LandLeft() {
-	if (this->animPhase == 2) {
+	if (this->animPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_FORWARD;
 		this->counter = 0;
 	}
@@ -600,7 +600,7 @@ void CPlacedEnemy::FatalFall() {
 	if (!(this->flags & 0x80) || this->fallStartY - this->position.y > 200.0f) {
 		this->flags |= 0x2000;
 		this->state = STATE_VANISH;
-		this->animPhase = 2;
+		this->animPhase = eANIMATIONPHASE_OVER;
 		this->RemoveFromOwner();
 		this->counter = 0;
 		this->releasePoint = 1;
@@ -664,7 +664,7 @@ void CPlacedEnemy::HandleContacts() {
 					if (effects != NULL) {
 						effects->CreateEffect(eEFFECT_KNOCKEDENEMY, &vertex, NULL);
 					}
-					this->owner->RunCallback(0x10, &vertex);
+					this->owner->RunCallback(eENEMYSOUND_HIT, &vertex);
 					PopMatrix();
 					this->SetSoundsPlaying(FALSE);
 					return;
@@ -865,12 +865,12 @@ inline void CPlacedEnemy::SetSoundsPlaying(BOOL playing) {
 		if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
 			this->owner->MoveSoundHandle(this->gunSound, &this->position);
 		} else {
-			this->gunSound = this->owner->RunCallback(4, &this->position);
+			this->gunSound = this->owner->RunCallback(eENEMYSOUND_GUN, &this->position);
 		}
 		if (this->owner->IsSoundHandlePlaying(this->secondGunSound)) {
 			this->owner->MoveSoundHandle(this->secondGunSound, &this->position);
 		} else {
-			this->secondGunSound = this->owner->RunCallback(5, &this->position);
+			this->secondGunSound = this->owner->RunCallback(eENEMYSOUND_GUNHITS, &this->position);
 		}
 	} else {
 		if (this->owner->IsSoundHandlePlaying(this->gunSound)) {

@@ -500,7 +500,7 @@ CGraffitiTagBoard::CGraffitiTagBoard(CActBase * lpParent, eACTID ActID, eACTFLAG
 	CActBase(lpParent, ActID, ActFlag) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
-	this->state = 0;
+	this->state = STATE_START;
 	menu->CreateTextures();
 	menu->CreatePictureBackgroundQuads();
 	menu->CreatePreviewQuads();
@@ -535,7 +535,7 @@ CGraffitiTagBoard::~CGraffitiTagBoard() {
 // Draws the hint of the state at the bottom left.
 void CGraffitiTagBoard::DrawStateHint() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	if (this->state == 0) {
+	if (this->state == STATE_START) {
 		return;
 	}
 	D3DCOLOR colour;
@@ -545,16 +545,16 @@ void CGraffitiTagBoard::DrawStateHint() {
 		colour = ((int)(menu->alpha * 255.0f) << 24) | 0xFFFFFF;
 	}
 	switch (this->state) {
-	case 1:
-	case 3:
-	case 4:
-	case 5:
-	case 9:
-	case 10:
-	case 12:
+	case STATE_WAIT_FOR_SCAN:
+	case STATE_FADE_IN_TEXTS:
+	case STATE_PICK_CELL:
+	case STATE_LOAD_TAG:
+	case STATE_LEAVE:
+	case STATE_SCAN:
+	case STATE_NOT_READ:
 		drawTextNow(48.0f, 378.0f, 1.0f, colour, 0.8f, 0.8f, g_tagBoardHints[g_Language.Get()][0]);
 		break;
-	case 8:
+	case STATE_ASK:
 		drawTextNow(48.0f, 378.0f, 1.0f, colour, 0.8f, 0.8f, g_tagBoardHints[g_Language.Get()][1]);
 		break;
 	}

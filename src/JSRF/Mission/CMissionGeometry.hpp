@@ -44,6 +44,14 @@ struct PathWalker {
 	BOOL             backwards; // 0x18
 };
 
+// How visible an enemy is (GetVisibility)
+enum eVISIBILITY {
+	eVISIBILITY_HIDDEN, // out of view or too far
+	eVISIBILITY_NEAR,
+	eVISIBILITY_MIDDLE,
+	eVISIBILITY_FADES   // with the distance
+};
+
 // The class with vtable 0x001CDC58: the destructor is its only virtual function
 struct CMissionGeometry {
 	CMissionGeometry();

@@ -504,7 +504,7 @@ void CGraffitiMenu::StepPartDesign() {
 // Picks a letter with left and right. In front of the first is -1 for all letters; in the font tool (screen
 // 9) -1 and -2 are the letters of the second and first keyboard page.
 void CGraffitiMenu::SelectPart() {
-	int lowest = this->screen != 9 ? -1 : -2;
+	int lowest = this->screen != eGRAFFITISCREEN_FONT ? -1 : -2;
 	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 		this->holdLeft++;
 	} else {
@@ -534,7 +534,7 @@ void CGraffitiMenu::SelectPart() {
 		}
 	}
 	if (this->selectedPart < 0) {
-		if (this->screen == 9) {
+		if (this->screen == eGRAFFITISCREEN_FONT) {
 			this->modelShown[0x55] = 1;
 		} else {
 			this->modelShown[0x7C] = 1;
@@ -551,7 +551,7 @@ void CGraffitiMenu::SelectPart() {
 void CGraffitiMenu::DrawGlyphs() {
 	UINT first;
 	UINT last;
-	if (this->screen == 8) {
+	if (this->screen == eGRAFFITISCREEN_KEYBOARD) {
 		first = 0x6D;
 		last = 0x7B;
 	} else {
@@ -731,37 +731,37 @@ void CGraffitiMenu::DrawLayer() {
 	int sel = -1;
 	this->selectionModel = -1;
 	int model = 0x3E;
-	if (this->mode == 3 && g_cursorBlinkFrame < 0x30) {
+	if (this->mode == eGRAFFITIMODE_LETTERS && g_cursorBlinkFrame < 0x30) {
 		switch (this->screen) {
-		case 8:
+		case eGRAFFITISCREEN_KEYBOARD:
 			sel = this->keyboardPart;
 			model = 0x3E;
 			break;
-		case 9:
-		case 14:
+		case eGRAFFITISCREEN_FONT:
+		case eGRAFFITISCREEN_DESIGN:
 			sel = this->selectedPart;
 			model = 0x3F;
 			if (sel < 0) {
 				this->selectionModel = 0x5C;
 			}
 			break;
-		case 10:
-		case 11:
-		case 12:
-		case 15:
+		case eGRAFFITISCREEN_MOVE:
+		case eGRAFFITISCREEN_SCALE:
+		case eGRAFFITISCREEN_TURN:
+		case eGRAFFITISCREEN_CLEAR:
 			sel = this->selectedPart;
 			model = 0x3E;
 			if (sel < 0) {
 				this->selectionModel = g_allPartsModels[this->tagSize];
 			}
 			break;
-		case 13:
+		case eGRAFFITISCREEN_PERSPECTIVE:
 			this->selectionModel = 0x5C;
 		default:
 			sel = 100;
 			break;
 		}
-		if (!(g_activeControllerInput.lStickMagnitude <= 0.2f && sel >= 0 && sel < 100) && this->screen != 8) {
+		if (!(g_activeControllerInput.lStickMagnitude <= 0.2f && sel >= 0 && sel < 100) && this->screen != eGRAFFITISCREEN_KEYBOARD) {
 			sel = -1;
 		}
 	}

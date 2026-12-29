@@ -17,6 +17,14 @@ struct ModelMatrix;
 struct ModelNode;
 struct CVertexShader;
 
+// How visible a model is (GetModelVisibility)
+enum eMODELVISIBILITY {
+	eMODELVISIBILITY_FULL,
+	eMODELVISIBILITY_FADES, // with the distance
+	eMODELVISIBILITY_FAR,   // too far to be drawn
+	eMODELVISIBILITY_HIDDEN // out of view
+};
+
 // Model drawing object (0x74 bytes, vtable 0x001CAA8C)
 struct CModel {
 	union {

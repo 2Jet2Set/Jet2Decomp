@@ -144,7 +144,7 @@ void CStageCarObject::Exec0Default() {
 		this->velocity.z = 0.0f;
 		this->alpha = 0xFF;
 		this->counter = 0;
-		this->visibility = 0;
+		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		this->collider.parts->sphere.x = this->previous.x;

@@ -181,7 +181,7 @@ void CTumblingStageObjects::Exec0Default() {
 			this->objects[i].velocity.z = 0.0f;
 			this->objects[i].alpha = 0xFF;
 			this->objects[i].fallFrames = 0;
-			this->objects[i].visibility = 0;
+			this->objects[i].visibility = eMODELVISIBILITY_FULL;
 			this->objects[i].query.mask = 0xF;
 			this->objects[i].depth = 0.0f;
 			if (this->objects[i].collider.parts != NULL) {
@@ -443,7 +443,7 @@ void CTumblingStageObjects::Exec1Default() {
 				break;
 			}
 			case 1: {
-				if (this->objects[i].regionVisible != 0 && this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
+				if (this->objects[i].regionVisible != 0 && this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {
 					hit = this->objects[i].sphereQuery.results;
 					while (hit != NULL) {
 						if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
@@ -523,9 +523,9 @@ void CTumblingStageObjects::DrawListDefault(unsigned phase) {
 			this->objects[i].regionVisible = 1;
 			switch (phase) {
 			case eDRAWPHASE_SORTED1:
-				if (this->objects[i].state != 5 && this->objects[i].state != 10 && this->objects[i].visibility != 2 && this->objects[i].visibility != 3 && this->objects[i].model != NULL) {
+				if (this->objects[i].state != 5 && this->objects[i].state != 10 && this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN && this->objects[i].model != NULL) {
 					this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
-					if (this->objects[i].visibility == 1) {
+					if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 						this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
 					}
 					if (this->objects[i].model->alphaOverride != 0.0f) {
@@ -534,7 +534,7 @@ void CTumblingStageObjects::DrawListDefault(unsigned phase) {
 						this->objects[i].model->Draw(0, 0);
 						PopMatrix();
 					}
-					if (this->objects[i].visibility == 1) {
+					if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 						this->objects[i].model->alphaOverride = -1.0f;
 					}
 				}
@@ -557,10 +557,10 @@ void CTumblingStageObjects::DrawListDefault(unsigned phase) {
 					StoreMatrix(this->objects[i].matrix);
 					this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
 					if (this->objects[i].data.flags & 0x10000000) {
-						if (this->objects[i].state != 3 || this->objects[i].visibility == 0 || this->objects[i].visibility == 1) {
+						if (this->objects[i].state != 3 || this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 							this->objects[i].drawn = 1;
 						}
-					} else if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
+					} else if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {
 						this->objects[i].inView = 1;
 					}
 					PopMatrix();
@@ -585,21 +585,21 @@ void CTumblingStageObjects::DrawListDefault(unsigned phase) {
 					ScaleCoord(this->objects[i].scale);
 					this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
 					if (this->objects[i].data.flags & 0x10000000) {
-						if (this->objects[i].state != 3 || this->objects[i].visibility == 0 || this->objects[i].visibility == 1) {
+						if (this->objects[i].state != 3 || this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 							this->objects[i].drawn = 1;
 						}
-					} else if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
+					} else if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {
 						this->objects[i].inView = 1;
 					}
 					if ((this->objects[i].drawn != 0 || this->objects[i].inView != 0) && this->objects[i].model != NULL) {
 						this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
-						if (this->objects[i].visibility == 1) {
+						if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 							this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
 						}
 						if (this->objects[i].model->alphaOverride != 0.0f) {
 							this->objects[i].model->Draw(0, 0);
 						}
-						if (this->objects[i].visibility == 1) {
+						if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 							this->objects[i].model->alphaOverride = -1.0f;
 						}
 					}

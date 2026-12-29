@@ -102,7 +102,7 @@ void CPlacedEnemy::UpdateAnimation() {
 	}
 	int animation = this->animState;
 	if (animation != this->lastAnimState) {
-		this->animPhase = 0;
+		this->animPhase = eANIMATIONPHASE_START;
 		this->lastAnimState = animation;
 		this->blendFrom = NULL;
 		this->turnAnim = NULL;
@@ -133,7 +133,7 @@ void CPlacedEnemy::UpdateAnimation() {
 // Status: matching
 // Slot 36: the animation 0 (from the pose of the third buffer).
 void CPlacedEnemy::PlayStand() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		PoseTreeAtTime(this->model->meshes, this->savedPose, 0, this->currentPose, 0.0f);
 		this->animation = this->animations[15];
 		this->frame = 0.0f;
@@ -147,10 +147,10 @@ void CPlacedEnemy::PlayStand() {
 // Status: matching
 // Slot 37: the animation 41, once.
 void CPlacedEnemy::PlayRaiseGun() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[41];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 	} else {
 		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);
 	}
@@ -160,10 +160,10 @@ void CPlacedEnemy::PlayRaiseGun() {
 // Status: matching
 // Slot 38: the animation 44, looped.
 void CPlacedEnemy::PlayShoot() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[44];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 	} else {
 		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	}
@@ -174,10 +174,10 @@ void CPlacedEnemy::PlayShoot() {
 // Slot 39: the animation 42, with a second one (49 or 50) laid over it when
 // the heading of the object turns.
 void CPlacedEnemy::PlayShootTurning() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[42];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
@@ -199,10 +199,10 @@ void CPlacedEnemy::PlayShootTurning() {
 // Status: matching
 // Slot 40: the animation 43, then back to the animation 0.
 void CPlacedEnemy::PlayLowerGun() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[43];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animState = ANIMATION_STAND;
@@ -214,10 +214,10 @@ void CPlacedEnemy::PlayLowerGun() {
 // Status: matching
 // Slot 41: the animation 7, then back to the animation 0.
 void CPlacedEnemy::PlayGetUpForward() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[7];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animState = ANIMATION_STAND;
@@ -229,10 +229,10 @@ void CPlacedEnemy::PlayGetUpForward() {
 // Status: matching
 // Slot 42: the animation 6, then back to the animation 0.
 void CPlacedEnemy::PlayGetUpBackward() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[6];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animState = ANIMATION_STAND;
@@ -244,13 +244,13 @@ void CPlacedEnemy::PlayGetUpBackward() {
 // Status: matching
 // Slot 43: the animation 33, once; the state functions wait for the 2.
 void CPlacedEnemy::PlayFlyRight() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[33];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-			this->animPhase = 2;
+			this->animPhase = eANIMATIONPHASE_OVER;
 		}
 	}
 }
@@ -259,13 +259,13 @@ void CPlacedEnemy::PlayFlyRight() {
 // Status: matching
 // Slot 44: the animation 34, once.
 void CPlacedEnemy::PlayLandRight() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[34];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-			this->animPhase = 2;
+			this->animPhase = eANIMATIONPHASE_OVER;
 		}
 	}
 }
@@ -274,13 +274,13 @@ void CPlacedEnemy::PlayLandRight() {
 // Status: matching
 // Slot 45: the animation 35, once.
 void CPlacedEnemy::PlayFlyLeft() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[35];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-			this->animPhase = 2;
+			this->animPhase = eANIMATIONPHASE_OVER;
 		}
 	}
 }
@@ -289,13 +289,13 @@ void CPlacedEnemy::PlayFlyLeft() {
 // Status: matching
 // Slot 46: the animation 36, once.
 void CPlacedEnemy::PlayLandLeft() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[36];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-			this->animPhase = 2;
+			this->animPhase = eANIMATIONPHASE_OVER;
 		}
 	}
 }
@@ -305,7 +305,7 @@ void CPlacedEnemy::PlayLandLeft() {
 // Slot 47: the animation that the table g_placedEnemyTaggedAnimations gives for the one that
 // runs (when it is one of the first 51 of the file), once.
 void CPlacedEnemy::PlayTagged() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		for (UINT i = 0; i < 0x33; i++) {
 			if (this->animation == this->animations[i]) {
 				this->animation = this->animations[g_placedEnemyTaggedAnimations[i]];
@@ -313,7 +313,7 @@ void CPlacedEnemy::PlayTagged() {
 			}
 		}
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animState = ANIMATION_HOLD_LAST_FRAME;
@@ -325,9 +325,9 @@ void CPlacedEnemy::PlayTagged() {
 // Status: matching
 // Slot 48: starts on the last frame of the animation.
 void CPlacedEnemy::HoldLastFrame() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		int length = this->animation->frames;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 		this->frame = (float)length - 1.0f;
 	}
 }
@@ -336,13 +336,13 @@ void CPlacedEnemy::HoldLastFrame() {
 // Status: matching
 // Slot 49: the animation 12, looped; the animation 0xE follows it.
 void CPlacedEnemy::PlayFallForward() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[12];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
-	if (this->animPhase == 2) {
+	if (this->animPhase == eANIMATIONPHASE_OVER) {
 		this->animState = ANIMATION_FALL_FORWARD_LANDING;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
@@ -352,10 +352,10 @@ void CPlacedEnemy::PlayFallForward() {
 // Status: matching
 // Slot 50: the animation 13, once.
 void CPlacedEnemy::PlayFallForwardLanding() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[13];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);
@@ -365,13 +365,13 @@ void CPlacedEnemy::PlayFallForwardLanding() {
 // Status: matching
 // Slot 51: the animation 10, looped; the animation 0x10 follows it.
 void CPlacedEnemy::PlayFallBackward() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[10];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
-	if (this->animPhase == 2) {
+	if (this->animPhase == eANIMATIONPHASE_OVER) {
 		this->animState = ANIMATION_FALL_BACKWARD_LANDING;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
@@ -381,10 +381,10 @@ void CPlacedEnemy::PlayFallBackward() {
 // Status: matching
 // Slot 52: the animation 11, once.
 void CPlacedEnemy::PlayFallBackwardLanding() {
-	if (this->animPhase == 0) {
+	if (this->animPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[11];
 		this->frame = 0.0f;
-		this->animPhase = 1;
+		this->animPhase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);

@@ -11,7 +11,7 @@ CGraffitiPicker's constructor, destructor and helpers, the names of the tags, an
 CGraffitiPicker::CGraffitiPicker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED1);
-	this->state = 0;
+	this->state = STATE_START;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	g_tagBufferSS = (WORD *)operator new(0x8000);
 	g_tagBufferS = (WORD *)operator new(0x8000);
@@ -121,7 +121,7 @@ BOOL CGraffitiPicker::WriteTagFile(int size) {
 // Shows the tags of the size that the player has collected.
 void CGraffitiPicker::ShowCollectedTags() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	if (menu->tagType != 5) {
+	if (menu->tagType != eGRAFFITITAGTYPE_CUSTOM) {
 		for (int i = 0; i < 28; i++) {
 			if (g_SaveData.GetSoulCollectedByType((eTAGTYPE)menu->tagType, i) == TRUE) {
 				menu->listShown[0x19 + i] = TRUE;
@@ -174,7 +174,7 @@ void CGraffitiPicker::DrawTagName(float alpha) {
 void CGraffitiPicker::DrawPageCaption() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	int state = this->state;
-	if (state == 0) {
+	if (state == STATE_START) {
 		return;
 	}
 	D3DCOLOR colour;
@@ -184,19 +184,19 @@ void CGraffitiPicker::DrawPageCaption() {
 		colour = ((int)(menu->alpha * 255.0f) << 24) | 0xFFFFFF;
 	}
 	switch (state) {
-	case 2:
+	case STATE_PICK_TYPE:
 	case 9:
-	case 0x15:
+	case STATE_FADE_IN_TEXTS:
 		drawTextNow(48.0f, 378.0f, 1.0f, colour, 0.8f, 0.8f, g_pageCaptionRows[g_Language.Get()][menu->tagType]);
 		break;
-	case 3:
-	case 10:
-	case 11:
-	case 12:
-	case 0x12:
+	case STATE_PICK_CELL:
+	case STATE_SCAN:
+	case STATE_WAIT_FOR_RESCAN:
+	case STATE_LOAD_TAG:
+	case STATE_NOT_READ:
 		drawTextNow(48.0f, 378.0f, 1.0f, colour, 0.8f, 0.8f, g_pageCaptionRows[g_Language.Get()][7]);
 		break;
-	case 4:
+	case STATE_ASK:
 		drawTextNow(48.0f, 378.0f, 1.0f, colour, 0.8f, 0.8f, g_pageCaptionRows[g_Language.Get()][8]);
 		break;
 	}

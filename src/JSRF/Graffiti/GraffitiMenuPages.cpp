@@ -48,11 +48,11 @@ int CGraffitiMenu::InputTagSizePage() {
 			}
 			this->tagType++;
 		}
-		if (this->tagType > 5) {
+		if (this->tagType > eGRAFFITITAGTYPE_CUSTOM) {
 			this->tagType = 0;
 		}
 		if (this->tagType < 0) {
-			this->tagType = 5;
+			this->tagType = eGRAFFITITAGTYPE_CUSTOM;
 		}
 	}
 	this->listShown[0x14] = 1;
@@ -103,8 +103,8 @@ int CGraffitiMenu::InputTagSizePage() {
 // Puts the cursor on the first cell of the board, or in front of it for tags on a
 // memory unit (driveSlot below 8).
 void CGraffitiMenu::ResetBoardCursor() {
-	if (this->tagType == 5) {
-		this->column = (this->driveSlot == 8) - 1;
+	if (this->tagType == eGRAFFITITAGTYPE_CUSTOM) {
+		this->column = (this->driveSlot == eGRAFFITIDRIVE_HARDDISK) - 1;
 		this->row = 0;
 		this->page = 0;
 		return;
@@ -129,8 +129,8 @@ int CGraffitiMenu::InputBoardCell() {
 	maxColumn = 6;
 	skipColumn = 100;
 	skipFlag = 0;
-	if (this->tagType == 5) {
-		if (this->driveSlot == 8) {
+	if (this->tagType == eGRAFFITITAGTYPE_CUSTOM) {
+		if (this->driveSlot == eGRAFFITIDRIVE_HARDDISK) {
 			minColumn = -1;
 			maxColumn = 7;
 			skipColumn = -2;
@@ -162,8 +162,8 @@ int CGraffitiMenu::InputBoardCell() {
 		this->holdRight = 0;
 	}
 	if (this->slotScanned[this->driveSlot] != 1) {
-		if (this->tagType == 5) {
-			this->column = (this->driveSlot == 8) - 1;
+		if (this->tagType == eGRAFFITITAGTYPE_CUSTOM) {
+			this->column = (this->driveSlot == eGRAFFITIDRIVE_HARDDISK) - 1;
 		} else {
 			this->column = 0;
 		}
@@ -647,7 +647,7 @@ int CGraffitiMenu::InputLeaveBox(int unused) {
 void CGraffitiMenu::showReconnectControllerMessage() {
 	PushIdentityMatrix();
 	g_pMGameGLInterface->SetDepthBias(-10.0f);
-	if (this->state == 4 || this->state == 8) {
+	if (this->state == STATE_PICK_PAGE || this->state == STATE_OPEN_PAGE) {
 		TranslateZ(949.0f);
 	} else {
 		TranslateZ(100.0f);

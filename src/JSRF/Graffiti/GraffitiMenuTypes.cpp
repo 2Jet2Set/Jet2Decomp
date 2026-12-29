@@ -14,7 +14,7 @@ save page.
 CGraffitiCreator::CGraffitiCreator(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
-	this->state = 0;
+	this->state = STATE_START;
 	this->tagSize = 0;
 	this->cursor = 0;
 	this->pageOffset = 0;
@@ -32,12 +32,12 @@ CGraffitiCreator::CGraffitiCreator(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	menu->CreatePreviewQuads();
 	if (menu->hasPicture != 0) {
 		this->ShowList();
-		menu->phase = 1;
-		menu->mode = 0;
+		menu->phase = eGRAFFITIPHASE_FADEOUT;
+		menu->mode = eGRAFFITIMODE_NONE;
 		this->tagSize = menu->tagSize;
 		menu->StepEditor();
 		menu->ResetLayer();
-		menu->screen = 0x11;
+		menu->screen = eGRAFFITISCREEN_LIST;
 		menu->sceneX = g_scenePositions[this->tagSize].x;
 		menu->sceneY = g_scenePositions[this->tagSize].y;
 		menu->sceneDepth = g_scenePositions[this->tagSize].depth;
@@ -130,17 +130,17 @@ void CGraffitiCreator::Exec0Default() {
 	menu->wallShown[0x01] = 1;
 	menu->wallShown[g_wallByTagSize[menu->tagSize]] = 1;
 	switch (menu->cursorMode) {
-	case 3:
+	case eGRAFFITICURSOR_STAMP:
 		menu->modelShown[0x15] = 1;
 		break;
-	case 2:
+	case eGRAFFITICURSOR_ERASER:
 		menu->modelShown[0x13] = 1;
 		break;
-	case 1:
+	case eGRAFFITICURSOR_BRUSH:
 		menu->modelShown[0x14] = 1;
 		break;
 	}
-	if (menu->screen != 3 || menu->zoomAnimation == 0) {
+	if (menu->screen != eGRAFFITISCREEN_ZOOM || menu->zoomAnimation == eGRAFFITIZOOM_REST) {
 		menu->sceneDepth = g_scenePositions[menu->zoom * 5 + this->tagSize].depth;
 	}
 	this->partCount = 0;
@@ -153,12 +153,12 @@ void CGraffitiCreator::Exec0Default() {
 	}
 
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_START:
+		this->state = STATE_TAG_SIZE;
 		menu->cameraFrame = 0.0f;
-		menu->phase = 1;
+		menu->phase = eGRAFFITIPHASE_FADEOUT;
 		return;
-	case 4:
+	case STATE_ASK_TO_LEAVE:
 		result = menu->InputLeaveBox(0);
 		if (result == 1) {
 			this->SetDelete(this);
@@ -169,19 +169,19 @@ void CGraffitiCreator::Exec0Default() {
 			this->state = this->previousState;
 		}
 		return;
-	case 1:
+	case STATE_TAG_SIZE:
 		switch (menu->phase) {
-		case 1:
+		case eGRAFFITIPHASE_FADEOUT:
 			if (IsFadeOver()) {
-				menu->phase = 4;
+				menu->phase = eGRAFFITIPHASE_CAMERA;
 				menu->cameraFrame = 0.0f;
 				menu->skipCamera = 0;
 				SetFadeEndColour(0, 1.0f / 60.0f);
 			}
 			return;
-		case 4:
+		case eGRAFFITIPHASE_CAMERA:
 			if ((menu->cameraFrame += 1.0f) > 299.0f) {
-				menu->phase = 5;
+				menu->phase = eGRAFFITIPHASE_FADEIN;
 				menu->alpha = 0.0f;
 				menu->cameraFrame = 299.0f;
 				return;
@@ -196,46 +196,46 @@ void CGraffitiCreator::Exec0Default() {
 				menu->skipCamera = 1;
 			}
 			return;
-		case 5:
+		case eGRAFFITIPHASE_FADEIN:
 			menu->alpha += 0.08f;
 			if (menu->alpha >= 1.0f || menu->skipCamera != 0) {
 				menu->alpha = 1.0f;
 				menu->skipCamera = 0;
-				menu->phase = 0;
+				menu->phase = eGRAFFITIPHASE_INPUT;
 				this->InputTagSize();
 			}
 			return;
-		case 0:
+		case eGRAFFITIPHASE_INPUT:
 			result = this->InputTagSize();
 			if (result < 0) {
 				SetFadeEndColour(0xFF000000, 0.05f);
-				menu->phase = 2;
+				menu->phase = eGRAFFITIPHASE_LEAVE;
 				return;
 			}
 			if (result <= 0) {
 				return;
 			}
 			if (menu->CheckHardDiskSpace(this->tagSize) != TRUE) {
-				menu->phase = 6;
+				menu->phase = eGRAFFITIPHASE_DISKFULL;
 				return;
 			}
 			page = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-			this->state = 2;
+			this->state = STATE_LIST;
 			page->scroll = -482.0f;
 			this->pageOffset = 0;
 			this->cursor = 0;
 			menu->tagSize = this->tagSize;
-			menu->mode = 0;
+			menu->mode = eGRAFFITIMODE_NONE;
 			menu->StepEditor();
 			menu->ResetLayer();
-			menu->screen = 0x11;
+			menu->screen = eGRAFFITISCREEN_LIST;
 			menu->sceneX = g_scenePositions[this->tagSize].x;
 			menu->sceneY = g_scenePositions[this->tagSize].y;
 			menu->sceneDepth = g_scenePositions[this->tagSize].depth;
 			SetFadeEndColour(0xFF000000, 0.05f);
-			this->state = 5;
+			this->state = STATE_FADE_TO_LIST;
 			break;
-		case 6:
+		case eGRAFFITIPHASE_DISKFULL:
 			if (!(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 				if (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK)) {
 					menu->PlayMenuSound(2);
@@ -249,22 +249,22 @@ void CGraffitiCreator::Exec0Default() {
 				return;
 			}
 			menu->PlayMenuSound(0);
-			menu->phase = 0;
+			menu->phase = eGRAFFITIPHASE_INPUT;
 			this->ShowList();
 			this->pageOffset = 0;
 			this->cursor = 0;
 			menu->tagSize = this->tagSize;
-			menu->mode = 0;
+			menu->mode = eGRAFFITIMODE_NONE;
 			menu->StepEditor();
 			menu->ResetLayer();
-			menu->screen = 0x11;
+			menu->screen = eGRAFFITISCREEN_LIST;
 			menu->sceneX = g_scenePositions[this->tagSize].x;
 			menu->sceneY = g_scenePositions[this->tagSize].y;
 			menu->sceneDepth = g_scenePositions[this->tagSize].depth;
 			SetFadeEndColour(0xFF000000, 0.05f);
-			this->state = 5;
+			this->state = STATE_FADE_TO_LIST;
 			break;
-		case 2:
+		case eGRAFFITIPHASE_LEAVE:
 			if (IsFadeOver()) {
 				this->SetDelete(this);
 				this->SetDeleteChild(this->m_lpChild);
@@ -272,28 +272,28 @@ void CGraffitiCreator::Exec0Default() {
 			return;
 		}
 		return;
-	case 5:
+	case STATE_FADE_TO_LIST:
 		if (IsFadeOver()) {
-			this->state = 2;
+			this->state = STATE_LIST;
 			SetFadeEndColour(0, 1.0f / 60.0f);
 		}
 		return;
-	case 2:
-		menu->cursorMode = 0;
+	case STATE_LIST:
+		menu->cursorMode = eGRAFFITICURSOR_NONE;
 		switch (menu->mode) {
-		case 4:
+		case eGRAFFITIMODE_SAVE:
 			menu->listShown[0x0A] = 1;
 			menu->listShown[0x00] = 1;
 			menu->listShown[0x01] = 1;
 			break;
-		case 3:
+		case eGRAFFITIMODE_LETTERS:
 			menu->modelShown[0x52] = 1;
 			menu->modelShown[0x53] = 1;
 			menu->modelShown[0x7F] = 1;
 			menu->modelShown[0x3D] = 1;
 			menu->sceneDepth = g_partsSceneDepths[this->tagSize];
 			break;
-		case 2:
+		case eGRAFFITIMODE_BRUSH:
 			if (menu->padState == 0) {
 				menu->StepEditor();
 			}
@@ -301,32 +301,32 @@ void CGraffitiCreator::Exec0Default() {
 			menu->modelShown[0x12] = 1;
 			break;
 		}
-		menu->screen = 0x11;
-		if (menu->phase == 0 && menu->padState == 0) {
+		menu->screen = eGRAFFITISCREEN_LIST;
+		if (menu->phase == eGRAFFITIPHASE_INPUT && menu->padState == 0) {
 			this->ReadEntryInput();
 		}
 		this->ShowEntries();
-		if (menu->phase == 1 && IsFadeOver()) {
-			menu->phase = 0;
+		if (menu->phase == eGRAFFITIPHASE_FADEOUT && IsFadeOver()) {
+			menu->phase = eGRAFFITIPHASE_INPUT;
 			SetFadeEndColour(0, 1.0f / 60.0f);
 		}
 		return;
-	case 3:
-		menu->cursorMode = 0;
+	case STATE_TOOL:
+		menu->cursorMode = eGRAFFITICURSOR_NONE;
 		switch (menu->mode) {
-		case 4:
+		case eGRAFFITIMODE_SAVE:
 			menu->listShown[0x0A] = 1;
 			menu->listShown[0x00] = 1;
 			menu->listShown[0x01] = 1;
-			menu->tagType = 5;
+			menu->tagType = eGRAFFITITAGTYPE_CUSTOM;
 			switch (menu->boardState) {
-			case -1:
+			case eGRAFFITIBOARD_START:
 				if (IsFadeOver()) {
-					menu->StartScan(8);
-					menu->boardState = 13;
+					menu->StartScan(eGRAFFITIDRIVE_HARDDISK);
+					menu->boardState = eGRAFFITIBOARD_WAITFORSCAN;
 				}
 				break;
-			case 13:
+			case eGRAFFITIBOARD_WAITFORSCAN:
 				if (g_lpActMan->GetGlobal(eGLOBAL_TAGSCANDONE)) {
 					SetFadeEndColour(0, 1.0f / 60.0f);
 					menu->SaveCanvas(this->tagSize);
@@ -334,17 +334,17 @@ void CGraffitiCreator::Exec0Default() {
 					menu->FreeEditor();
 					menu->CreateTextures();
 					menu->CreatePictureBackgroundQuads();
-					menu->boardState = 0;
+					menu->boardState = eGRAFFITIBOARD_PICK;
 				}
 				break;
-			case 2:
+			case eGRAFFITIBOARD_LEAVE:
 				if (IsFadeOver() && this->editorRestored != 0) {
 					SetFadeEndColour(0, 1.0f / 60.0f);
-					menu->boardState = 0;
+					menu->boardState = eGRAFFITIBOARD_PICK;
 					page = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-					this->state = 2;
+					this->state = STATE_LIST;
 					page->scroll = -482.0f;
-					menu->mode = 2;
+					menu->mode = eGRAFFITIMODE_BRUSH;
 				} else if (this->editorRestored == 0) {
 					this->editorRestored = 1;
 					menu->FreeTextures();
@@ -353,27 +353,27 @@ void CGraffitiCreator::Exec0Default() {
 					menu->RestoreCanvas(this->tagSize);
 				}
 				break;
-			case 3:
-				menu->driveSlot = 8;
-				menu->slotScanned[8] = menu->ScanHardDisk(8);
+			case eGRAFFITIBOARD_SCAN:
+				menu->driveSlot = eGRAFFITIDRIVE_HARDDISK;
+				menu->slotScanned[8] = menu->ScanHardDisk(eGRAFFITIDRIVE_HARDDISK);
 				menu->ResetBoardCursor();
 				picker->ShowSavedTags();
-				menu->boardState = 0;
+				menu->boardState = eGRAFFITIBOARD_PICK;
 				break;
-			case 0:
+			case eGRAFFITIBOARD_PICK:
 				if (menu->padState != 0) {
 					goto screen;
 				}
 				result = menu->InputBoardCell();
 				if (result < 0) {
 					SetFadeEndColour(0xFF000000, 0.05f);
-					menu->boardState = 2;
+					menu->boardState = eGRAFFITIBOARD_LEAVE;
 					this->editorRestored = 0;
 					return;
 				}
 				if (result > 0) {
 					if (menu->column < 0 || menu->column > 6) {
-						if (menu->driveSlot == 8) {
+						if (menu->driveSlot == eGRAFFITIDRIVE_HARDDISK) {
 							if (menu->column == -1) {
 								menu->page--;
 								if (menu->page < 0) {
@@ -388,9 +388,9 @@ void CGraffitiCreator::Exec0Default() {
 							}
 						}
 					} else {
-						menu->boardState = 1;
+						menu->boardState = eGRAFFITIBOARD_ASK;
 						menu->pageBoxEntry = 1;
-						if (menu->driveSlot < 8) {
+						if (menu->driveSlot < eGRAFFITIDRIVE_HARDDISK) {
 							menu->cellIndex = menu->row * 7 + menu->column;
 							menu->fromHardDisk = 0;
 						} else {
@@ -402,50 +402,50 @@ void CGraffitiCreator::Exec0Default() {
 							this->pickedSize = -1;
 						}
 						if (menu->HasRoomFor(this->tagSize, this->pickedSize) != TRUE) {
-							menu->boardState = 9;
+							menu->boardState = eGRAFFITIBOARD_DISKFULL;
 							return;
 						}
 						if (menu->slotGood[menu->cellIndex] != 0) {
-							menu->boardState = 5;
+							menu->boardState = eGRAFFITIBOARD_LOAD;
 						}
 					}
 				}
 				break;
-			case 7:
-			case 8:
-			case 9:
+			case eGRAFFITIBOARD_NOTREAD:
+			case eGRAFFITIBOARD_NOTWRITTEN:
+			case eGRAFFITIBOARD_DISKFULL:
 				if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 					menu->PlayMenuSound(0);
-					menu->boardState = 3;
+					menu->boardState = eGRAFFITIBOARD_SCAN;
 				}
 				break;
-			case 5:
+			case eGRAFFITIBOARD_LOAD:
 				menu->tagSize = this->pickedSize = menu->slotTagSize[menu->cellIndex];
 				if (menu->LoadTagPicture(menu->fromHardDisk, menu->cellIndex) == 0) {
-					menu->boardState = 7;
+					menu->boardState = eGRAFFITIBOARD_NOTREAD;
 					return;
 				}
 				this->previousTag = menu->tags[0].selected[menu->tagSize];
 				menu->tags[0].selected[menu->tagSize] = menu->cellIndex;
 				menu->tagSize = this->tagSize;
-				menu->boardState = 10;
+				menu->boardState = eGRAFFITIBOARD_SHOWTAG;
 				menu->tagFade = 0.0f;
 				break;
-			case 10:
+			case eGRAFFITIBOARD_SHOWTAG:
 				menu->tagFade += 0.08f;
 				if (menu->tagFade >= 1.0f) {
 					menu->tagFade = 1.0f;
-					menu->boardState = 1;
+					menu->boardState = eGRAFFITIBOARD_ASK;
 				}
 				break;
-			case 11:
+			case eGRAFFITIBOARD_HIDETAG:
 				menu->tagFade -= 0.08f;
 				if (menu->tagFade <= 0.0f) {
 					menu->tagFade = 0.0f;
-					menu->boardState = 0;
+					menu->boardState = eGRAFFITIBOARD_PICK;
 				}
 				break;
-			case 1:
+			case eGRAFFITIBOARD_ASK:
 				choice = 0;
 				if (menu->padState != 0) {
 					goto screen;
@@ -479,7 +479,7 @@ void CGraffitiCreator::Exec0Default() {
 				} else {
 					if (choice == 1) {
 						DWORD threadId;
-						menu->boardState = 6;
+						menu->boardState = eGRAFFITIBOARD_SAVE;
 						g_lpActMan->SetGlobal(eGLOBAL_TAGHARDDISK, menu->fromHardDisk);
 						g_lpActMan->SetGlobal(eGLOBAL_TAGCELL, menu->cellIndex);
 						g_lpActMan->SetGlobal(eGLOBAL_TAGSAVEDONE, 0);
@@ -493,39 +493,39 @@ void CGraffitiCreator::Exec0Default() {
 					menu->tags[0].selected[this->pickedSize] = this->previousTag;
 				}
 				break;
-			case 6:
+			case eGRAFFITIBOARD_SAVE:
 				if (g_lpActMan->GetGlobal(eGLOBAL_TAGSAVEDONE)) {
 					menu->tags[0].selected[this->pickedSize] = this->previousTag;
 					SetFadeEndColour(0xFF000000, 0.05f);
-					menu->boardState = 2;
+					menu->boardState = eGRAFFITIBOARD_LEAVE;
 					this->editorRestored = 0;
 					return;
 				}
 				break;
 			}
 			break;
-		case 3:
+		case eGRAFFITIMODE_LETTERS:
 			menu->modelShown[0x52] = 1;
 			menu->modelShown[0x53] = 1;
-			if (menu->screen == 9) {
+			if (menu->screen == eGRAFFITISCREEN_FONT) {
 				menu->modelShown[0x7E] = 1;
-			} else if (menu->screen == 13) {
+			} else if (menu->screen == eGRAFFITISCREEN_PERSPECTIVE) {
 				menu->modelShown[0x7F] = 1;
-			} else if (menu->screen != 8) {
+			} else if (menu->screen != eGRAFFITISCREEN_KEYBOARD) {
 				menu->modelShown[0x7D] = 1;
 			}
 			menu->modelShown[0x3D] = 1;
 			menu->sceneDepth = g_partsSceneDepths[this->tagSize];
 			break;
-		case 2:
+		case eGRAFFITIMODE_BRUSH:
 			menu->modelShown[0x11] = 1;
 			menu->modelShown[0x12] = 1;
 			break;
 		}
 		if (menu->padState == 0) {
 			menu->StepEditor();
-			if (menu->mode != 4 && menu->screen != 6 && menu->screen != 8 &&
-			    (menu->screen != 3 || menu->zoomAnimation == 0) &&
+			if (menu->mode != eGRAFFITIMODE_SAVE && menu->screen != eGRAFFITISCREEN_SAVE && menu->screen != eGRAFFITISCREEN_KEYBOARD &&
+			    (menu->screen != eGRAFFITISCREEN_ZOOM || menu->zoomAnimation == eGRAFFITIZOOM_REST) &&
 			    (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK))) {
 				this->ShowList();
 				menu->PlayMenuSound(2);
@@ -540,7 +540,7 @@ void CGraffitiCreator::Exec0Default() {
 screen:
 	this->ShowEntries();
 	switch (menu->screen) {
-	case 4:
+	case eGRAFFITISCREEN_ERASEALL:
 		result = menu->InputEraseAllBox();
 		if (result == 1) {
 			menu->EraseAll();
@@ -550,8 +550,8 @@ screen:
 			return;
 		}
 		break;
-	case 6:
-		if (menu->mode == 4) {
+	case eGRAFFITISCREEN_SAVE:
+		if (menu->mode == eGRAFFITIMODE_SAVE) {
 			return;
 		}
 		if (menu->boardState == -1) {
@@ -559,10 +559,10 @@ screen:
 				return;
 			}
 			SetFadeEndColour(0, 1.0f / 60.0f);
-			menu->mode = 4;
+			menu->mode = eGRAFFITIMODE_SAVE;
 			menu->boardState = -1;
-			menu->tagType = 5;
-			menu->driveSlot = 8;
+			menu->tagType = eGRAFFITITAGTYPE_CUSTOM;
+			menu->driveSlot = eGRAFFITIDRIVE_HARDDISK;
 			menu->ResetBoardCursor();
 			SetFadeEndColour(0xFF000000, 0.05f);
 			return;
@@ -571,7 +571,7 @@ screen:
 		if (result == 1) {
 			menu->boardState = -1;
 			SetFadeEndColour(0xFF000000, 0.05f);
-			menu->driveSlot = 8;
+			menu->driveSlot = eGRAFFITIDRIVE_HARDDISK;
 			menu->ResetBoardCursor();
 			return;
 		}
@@ -579,8 +579,8 @@ screen:
 			return;
 		}
 		break;
-	case 7:
-		if (menu->phase == 1) {
+	case eGRAFFITISCREEN_LEAVE:
+		if (menu->phase == eGRAFFITIPHASE_FADEOUT) {
 			menu->modelShown[0x20] = 1;
 			menu->modelShown[0x24] = 1;
 			menu->modelShown[0x23] = 1;
@@ -594,40 +594,40 @@ screen:
 		result = menu->InputLeaveBox(1);
 		if (result == 1) {
 			SetFadeEndColour(0xFF000000, 0.05f);
-			menu->phase = 1;
+			menu->phase = eGRAFFITIPHASE_FADEOUT;
 			return;
 		}
 		if (result != -1) {
 			return;
 		}
 		break;
-	case 1:
+	case eGRAFFITISCREEN_STAMP:
 		menu->StepStamp();
 		if (menu->padState == 0) {
-			menu->cursorMode = 3;
+			menu->cursorMode = eGRAFFITICURSOR_STAMP;
 		}
 		return;
-	case 8:
+	case eGRAFFITISCREEN_KEYBOARD:
 		switch (menu->keyboardPhase) {
-		case 2:
+		case eGRAFFITIKEYBOARD_FADEOUT:
 			this->keyboardFade -= 0.08f;
 			if (this->keyboardFade <= 0.0f) {
 				this->keyboardFade = 0.0f;
 				goto back;
 			}
 			break;
-		case 1:
+		case eGRAFFITIKEYBOARD_INPUT:
 			menu->showKeyGlyph = 1;
 			if (menu->padState == 0 && menu->InputKeyboard()) {
-				menu->keyboardPhase = 2;
+				menu->keyboardPhase = eGRAFFITIKEYBOARD_FADEOUT;
 				this->keyboardFade = 1.0f;
 			}
 			break;
-		case 0:
+		case eGRAFFITIKEYBOARD_FADEIN:
 			this->keyboardFade += 0.08f;
 			if (this->keyboardFade >= 1.0f) {
 				this->keyboardFade = 1.0f;
-				menu->keyboardPhase = 1;
+				menu->keyboardPhase = eGRAFFITIKEYBOARD_INPUT;
 			}
 			menu->ShowKeyboard();
 			return;
@@ -636,37 +636,37 @@ screen:
 		}
 		menu->ShowKeyboard();
 		return;
-	case 14:
+	case eGRAFFITISCREEN_DESIGN:
 		if (menu->padState == 0) {
 			menu->SelectPart();
 			menu->StepPartDesign();
 		}
 		return;
-	case 9:
+	case eGRAFFITISCREEN_FONT:
 		if (menu->padState == 0) {
 			menu->SelectPart();
 			menu->StepPartFont();
 		}
 		return;
-	case 10:
+	case eGRAFFITISCREEN_MOVE:
 		if (menu->padState == 0) {
 			menu->SelectPart();
 			menu->InputMove();
 		}
 		return;
-	case 11:
+	case eGRAFFITISCREEN_SCALE:
 		if (menu->padState == 0) {
 			menu->SelectPart();
 			menu->InputScale();
 		}
 		return;
-	case 12:
+	case eGRAFFITISCREEN_TURN:
 		if (menu->padState == 0) {
 			menu->SelectPart();
 			menu->InputTurn();
 		}
 		return;
-	case 15:
+	case eGRAFFITISCREEN_CLEAR:
 		if (this->partCount == 0) {
 			break;
 		}
@@ -675,43 +675,43 @@ screen:
 			menu->ClearPart();
 		}
 		return;
-	case 13:
+	case eGRAFFITISCREEN_PERSPECTIVE:
 		if (menu->padState == 0) {
 			menu->StepPerspective();
 		}
 		return;
-	case 0:
+	case eGRAFFITISCREEN_SPRAY:
 		if (menu->padState == 0) {
 			menu->StepBrushSize();
 			menu->InputColourPicker();
-			menu->cursorMode = 1;
+			menu->cursorMode = eGRAFFITICURSOR_BRUSH;
 		}
 		menu->modelShown[0x16] = 1;
 		return;
-	case 2:
+	case eGRAFFITISCREEN_ERASER:
 		if (menu->padState == 0) {
 			menu->StepBrushSize();
-			menu->cursorMode = 2;
+			menu->cursorMode = eGRAFFITICURSOR_ERASER;
 		}
 		return;
-	case 3:
+	case eGRAFFITISCREEN_ZOOM:
 		menu->modelShown[0x39] = 1;
 		menu->modelShown[0x3B] = 1;
 		menu->modelShown[0x3C] = 1;
 		menu->motion[0x3C] = 0;
 		menu->frame[0x3C] = (float)menu->zoom;
-		if (menu->zoomAnimation != 0) {
-			if (menu->zoomAnimation == 1) {
+		if (menu->zoomAnimation != eGRAFFITIZOOM_REST) {
+			if (menu->zoomAnimation == eGRAFFITIZOOM_IN) {
 				menu->sceneDepth -= 16.0f;
 				if (menu->sceneDepth <= g_scenePositions[menu->zoom * 5 + this->tagSize].depth) {
 					menu->sceneDepth = g_scenePositions[menu->zoom * 5 + this->tagSize].depth;
-					menu->zoomAnimation = 0;
+					menu->zoomAnimation = eGRAFFITIZOOM_REST;
 				}
-			} else if (menu->zoomAnimation == 2) {
+			} else if (menu->zoomAnimation == eGRAFFITIZOOM_OUT) {
 				menu->sceneDepth += 16.0f;
 				if (menu->sceneDepth >= g_scenePositions[menu->zoom * 5 + this->tagSize].depth) {
 					menu->sceneDepth = g_scenePositions[menu->zoom * 5 + this->tagSize].depth;
-					menu->zoomAnimation = 0;
+					menu->zoomAnimation = eGRAFFITIZOOM_REST;
 				}
 			}
 			return;
@@ -719,7 +719,7 @@ screen:
 		if (menu->padState == 0) {
 			if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) && menu->zoom > 0) {
 				menu->PlayMenuSound(3);
-				menu->zoomAnimation = 2;
+				menu->zoomAnimation = eGRAFFITIZOOM_OUT;
 				menu->scrollX *= 0.5f;
 				menu->zoom--;
 				menu->scrollY *= 0.5f;
@@ -730,7 +730,7 @@ screen:
 			}
 			if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) && menu->zoom < 2) {
 				menu->PlayMenuSound(3);
-				menu->zoomAnimation = 1;
+				menu->zoomAnimation = eGRAFFITIZOOM_IN;
 				menu->brushX += menu->brushX;
 				menu->zoom++;
 				menu->brushY += menu->brushY;
@@ -755,7 +755,7 @@ screen:
 		menu->sceneX = g_scenePositions[this->tagSize + menu->zoom * 5].x;
 		menu->sceneY = g_scenePositions[this->tagSize + menu->zoom * 5].y;
 		menu->sceneDepth = g_scenePositions[this->tagSize + menu->zoom * 5].depth;
-		menu->zoomAnimation = 0;
+		menu->zoomAnimation = eGRAFFITIZOOM_REST;
 		if (menu->padState != 0 || !(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 			return;
 		}
@@ -775,9 +775,9 @@ back:
 void CGraffitiCreator::ReadEntryInput() {
 	WORD last = 0;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	if (menu->mode == 2) {
+	if (menu->mode == eGRAFFITIMODE_BRUSH) {
 		last = 6;
-	} else if (menu->mode == 3) {
+	} else if (menu->mode == eGRAFFITIMODE_LETTERS) {
 		last = 7;
 		if (this->partCount == 0) {
 			last = 0;
@@ -818,73 +818,73 @@ void CGraffitiCreator::ReadEntryInput() {
 	if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 		menu->PlayMenuSound(0);
 		WORD base = 0;
-		if (menu->mode == 3) {
+		if (menu->mode == eGRAFFITIMODE_LETTERS) {
 			base = 8;
 		}
 		int entry = g_mainEntryScreens[base + this->cursor];
-		if (entry == 5) {
-			menu->mode = 3;
+		if (entry == eGRAFFITISCREEN_LETTERS) {
+			menu->mode = eGRAFFITIMODE_LETTERS;
 			this->mainCursor = this->cursor;
 			this->cursor = 0;
 			return;
 		}
-		if (entry == 0x10) {
-			menu->mode = 2;
+		if (entry == eGRAFFITISCREEN_BRUSH) {
+			menu->mode = eGRAFFITIMODE_BRUSH;
 			this->cursor = this->mainCursor;
 			return;
 		}
-		this->state = 3;
+		this->state = STATE_TOOL;
 		menu->screen = entry;
-		menu->zoomAnimation = 0;
+		menu->zoomAnimation = eGRAFFITIZOOM_REST;
 		menu->scroll = -482.0f;
-		menu->phase = 0;
+		menu->phase = eGRAFFITIPHASE_INPUT;
 		switch (entry) {
-		case 3:
+		case eGRAFFITISCREEN_ZOOM:
 			menu->sceneX = g_scenePositions[this->tagSize + menu->zoom * 5].x;
 			menu->sceneY = g_scenePositions[this->tagSize + menu->zoom * 5].y;
 			menu->sceneDepth = g_scenePositions[this->tagSize + menu->zoom * 5].depth;
 			break;
-		case 6:
+		case eGRAFFITISCREEN_SAVE:
 			menu->unused_0x113C = 0;
 			menu->pageBoxEntry = 1;
 			break;
-		case 7:
+		case eGRAFFITISCREEN_LEAVE:
 			menu->leaveBoxEntry = 1;
 			break;
-		case 4:
+		case eGRAFFITISCREEN_ERASEALL:
 			menu->eraseAllBoxEntry = 1;
 			break;
-		case 8:
+		case eGRAFFITISCREEN_KEYBOARD:
 			menu->keyboardPage = 0;
 			menu->keyboardColumn = 0;
 			menu->keyboardRow = 0;
 			menu->keyboardPart = 0;
-			menu->keyboardPhase = 0;
+			menu->keyboardPhase = eGRAFFITIKEYBOARD_FADEIN;
 			this->keyboardFade = 0;
 			break;
-		case 9:
-		case 10:
-		case 11:
-		case 12:
-		case 13:
-		case 14:
-		case 15:
+		case eGRAFFITISCREEN_FONT:
+		case eGRAFFITISCREEN_MOVE:
+		case eGRAFFITISCREEN_SCALE:
+		case eGRAFFITISCREEN_TURN:
+		case eGRAFFITISCREEN_PERSPECTIVE:
+		case eGRAFFITISCREEN_DESIGN:
+		case eGRAFFITISCREEN_CLEAR:
 			menu->selectedPart = 0;
 			break;
 		}
 	}
 	} else {
-		if (menu->mode == 3) {
-			menu->mode = 2;
+		if (menu->mode == eGRAFFITIMODE_LETTERS) {
+			menu->mode = eGRAFFITIMODE_BRUSH;
 			this->cursor = this->mainCursor;
 			menu->PlayMenuSound(2);
 			return;
 		}
-		this->state = 3;
-		menu->screen = 7;
-		menu->zoomAnimation = 0;
+		this->state = STATE_TOOL;
+		menu->screen = eGRAFFITISCREEN_LEAVE;
+		menu->zoomAnimation = eGRAFFITIZOOM_REST;
 		menu->scroll = -482.0f;
-		menu->phase = 0;
+		menu->phase = eGRAFFITIPHASE_INPUT;
 		menu->leaveBoxEntry = 1;
 		menu->PlayMenuSound(2);
 	}
@@ -896,7 +896,7 @@ void CGraffitiCreator::ReadEntryInput() {
 void CGraffitiCreator::ShowEntries() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	switch (menu->mode) {
-	case 3: {
+	case eGRAFFITIMODE_LETTERS: {
 		int entry = g_mainEntryScreens[8 + this->cursor];
 		menu->modelShown[0x52] = 1;
 		menu->modelShown[0x53] = 1;
@@ -909,28 +909,28 @@ void CGraffitiCreator::ShowEntries() {
 		menu->modelShown[0x4C] = 1;
 		menu->modelShown[0x50] = 1;
 		menu->modelShown[0x4E] = 1;
-		if (entry == 8) {
+		if (entry == eGRAFFITISCREEN_KEYBOARD) {
 			menu->modelShown[0x47] = 1;
 			menu->modelShown[0x46] = 0;
-		} else if (entry == 9) {
+		} else if (entry == eGRAFFITISCREEN_FONT) {
 			menu->modelShown[0x41] = 1;
 			menu->modelShown[0x40] = 0;
-		} else if (entry == 0xD) {
+		} else if (entry == eGRAFFITISCREEN_PERSPECTIVE) {
 			menu->modelShown[0x43] = 1;
 			menu->modelShown[0x42] = 0;
-		} else if (entry == 0xE) {
+		} else if (entry == eGRAFFITISCREEN_DESIGN) {
 			menu->modelShown[0x45] = 1;
 			menu->modelShown[0x44] = 0;
-		} else if (entry == 0xC) {
+		} else if (entry == eGRAFFITISCREEN_TURN) {
 			menu->modelShown[0x4B] = 1;
 			menu->modelShown[0x4A] = 0;
-		} else if (entry == 0xB) {
+		} else if (entry == eGRAFFITISCREEN_SCALE) {
 			menu->modelShown[0x4D] = 1;
 			menu->modelShown[0x4C] = 0;
-		} else if (entry == 0xA) {
+		} else if (entry == eGRAFFITISCREEN_MOVE) {
 			menu->modelShown[0x51] = 1;
 			menu->modelShown[0x50] = 0;
-		} else if (entry == 0xF) {
+		} else if (entry == eGRAFFITISCREEN_CLEAR) {
 			menu->modelShown[0x4F] = 1;
 			menu->modelShown[0x4E] = 0;
 		}
@@ -944,7 +944,7 @@ void CGraffitiCreator::ShowEntries() {
 		menu->modelShown[0x10] = 1;
 		break;
 	}
-	case 2: {
+	case eGRAFFITIMODE_BRUSH: {
 		int entry = g_mainEntryScreens[this->cursor];
 		menu->modelShown[0x03] = 1;
 		menu->modelShown[0x05] = 1;
@@ -953,26 +953,26 @@ void CGraffitiCreator::ShowEntries() {
 		menu->modelShown[0x0B] = 1;
 		menu->modelShown[0x0D] = 1;
 		menu->modelShown[0x0F] = 1;
-		if (this->state != 3 || menu->screen != 7) {
-			if (entry == 0) {
+		if (this->state != STATE_TOOL || menu->screen != eGRAFFITISCREEN_LEAVE) {
+			if (entry == eGRAFFITISCREEN_SPRAY) {
 				menu->modelShown[0x03] = 0;
 				menu->modelShown[0x04] = 1;
-			} else if (entry == 1) {
+			} else if (entry == eGRAFFITISCREEN_STAMP) {
 				menu->modelShown[0x0D] = 0;
 				menu->modelShown[0x0E] = 1;
-			} else if (entry == 2) {
+			} else if (entry == eGRAFFITISCREEN_ERASER) {
 				menu->modelShown[0x07] = 0;
 				menu->modelShown[0x08] = 1;
-			} else if (entry == 3) {
+			} else if (entry == eGRAFFITISCREEN_ZOOM) {
 				menu->modelShown[0x09] = 0;
 				menu->modelShown[0x0A] = 1;
-			} else if (entry == 4) {
+			} else if (entry == eGRAFFITISCREEN_ERASEALL) {
 				menu->modelShown[0x05] = 0;
 				menu->modelShown[0x06] = 1;
-			} else if (entry == 5) {
+			} else if (entry == eGRAFFITISCREEN_LETTERS) {
 				menu->modelShown[0x0F] = 0;
 				menu->modelShown[0x10] = 1;
-			} else if (entry == 6) {
+			} else if (entry == eGRAFFITISCREEN_SAVE) {
 				menu->modelShown[0x0C] = 1;
 				menu->modelShown[0x0B] = 0;
 			}
@@ -985,7 +985,7 @@ void CGraffitiCreator::ShowEntries() {
 // Back to the list (state 2), with the menu scrolled in from the left.
 inline void CGraffitiCreator::ShowList() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	this->state = 2;
+	this->state = STATE_LIST;
 	menu->scroll = -482.0f;
 }
 
@@ -999,46 +999,46 @@ void CGraffitiCreator::DrawListDefault(unsigned phase) {
 		this->showBackHint = 0;
 		if (g_pMGameGLInterface->BeginScene() >= 0) {
 			switch (this->state) {
-			case 1:
-			case 5:
-				if (menu->phase == 6) {
+			case STATE_TAG_SIZE:
+			case STATE_FADE_TO_LIST:
+				if (menu->phase == eGRAFFITIPHASE_DISKFULL) {
 					menu->listShown[0x79] = 1;
 				}
 				this->DrawTagSizePage();
 				break;
-			case 4:
+			case STATE_ASK_TO_LEAVE:
 				this->DrawSceneWithHint();
 				this->DrawPage();
 				break;
-			case 2:
+			case STATE_LIST:
 				this->showBackHint = 1;
 				this->showOkHint = 1;
 				this->DrawSceneWithHint();
 				this->DrawPage();
 				this->DrawScrollingText(menu->screen);
 				break;
-			case 3:
+			case STATE_TOOL:
 				this->showBackHint = 1;
-				if (menu->screen == 7) {
+				if (menu->screen == eGRAFFITISCREEN_LEAVE) {
 					menu->listShown[0x79] = 1;
 					CGraffitiPicker * picker = (CGraffitiPicker *)g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
 					g_pMGameGLInterface->SetDepthBias(-9.0f);
 					picker->DrawListModels(0);
 					g_pMGameGLInterface->SetDepthBias(0.0f);
 				}
-				if (menu->screen == 8) {
-					if (menu->padState == 0 && menu->keyboardPhase == 1) {
+				if (menu->screen == eGRAFFITISCREEN_KEYBOARD) {
+					if (menu->padState == 0 && menu->keyboardPhase == eGRAFFITIKEYBOARD_INPUT) {
 						menu->modelShown[0x5D] = 1;
 					}
 					this->showBackHint = 0;
 				}
-				if (menu->mode == 4) {
+				if (menu->mode == eGRAFFITIMODE_SAVE) {
 					this->showBackHint = 0;
 				}
 				this->DrawSceneWithHint();
 				this->DrawPage();
 				this->DrawScrollingText(menu->screen);
-				if (menu->screen == 7 && menu->padState == 0) {
+				if (menu->screen == eGRAFFITISCREEN_LEAVE && menu->padState == 0) {
 					drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_eraseWarningTexts[g_Language.Get()][0]);
 				}
 				break;
@@ -1071,11 +1071,11 @@ void CGraffitiCreator::DrawListDefault(unsigned phase) {
 void CGraffitiCreator::DrawSceneWithHint() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	switch (menu->mode) {
-	case 3: {
+	case eGRAFFITIMODE_LETTERS: {
 		this->DrawScene();
 		int index = this->cursor + 8;
-		if (this->state == 3) {
-			if (menu->screen == 8) {
+		if (this->state == STATE_TOOL) {
+			if (menu->screen == eGRAFFITISCREEN_KEYBOARD) {
 				return;
 			}
 			drawTextNow(68.0f, 376.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_entryHintTexts[g_Language.Get()][index]);
@@ -1084,9 +1084,9 @@ void CGraffitiCreator::DrawSceneWithHint() {
 		}
 		return;
 	}
-	case 2:
+	case eGRAFFITIMODE_BRUSH:
 		this->DrawScene();
-		if ((this->state != 3 || menu->screen != 7) && this->state != 4) {
+		if ((this->state != STATE_TOOL || menu->screen != eGRAFFITISCREEN_LEAVE) && this->state != STATE_ASK_TO_LEAVE) {
 			int index = this->cursor;
 			drawTextNow(54.0f, 370.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_entryHintTexts[g_Language.Get()][index]);
 		}
@@ -1155,7 +1155,7 @@ void CGraffitiCreator::DrawScene() {
 		g_pMGameGLInterface->setViewport(NULL);
 		float x = 0.0f;
 		float y = 0.0f;
-		if (menu->mode != 3) {
+		if (menu->mode != eGRAFFITIMODE_LETTERS) {
 			if (g_cameraFollowsBrush[menu->zoom][menu->tagSize] != 0) {
 				x = brushCentreX(menu);
 				y = brushCentreY(menu);
@@ -1280,7 +1280,7 @@ void CGraffitiCreator::DrawScene() {
 			case 0x5D: {
 				PushMatrix();
 				float f;
-				if (menu->screen == 8) {
+				if (menu->screen == eGRAFFITISCREEN_KEYBOARD) {
 					f = (float)menu->keyboardPart;
 					g_pMGameGLInterface->SetDepthBias(-11.0f);
 				} else {
@@ -1314,7 +1314,7 @@ void CGraffitiCreator::DrawScene() {
 				menu->models[i]->drawMode = 0;
 				menu->models[i]->flags &= ~1;
 				CModel * model = menu->models[i];
-				if (this->state == 3) {
+				if (this->state == STATE_TOOL) {
 					model->SetPartColour(0xFF606060);
 				} else {
 					model->SetPartColour(0xFFFFFFFF);
@@ -1337,7 +1337,7 @@ void CGraffitiCreator::DrawScene() {
 				menu->models[i]->drawMode = 0;
 				menu->models[i]->flags &= ~1;
 				CModel * model = menu->models[i];
-				if (menu->mode == 3) {
+				if (menu->mode == eGRAFFITIMODE_LETTERS) {
 					if (this->partCount == 0 && i != 0x46) {
 						model->SetPartColour(0xFF606060);
 					}
@@ -1418,7 +1418,7 @@ void CGraffitiCreator::DrawScene() {
 			menu->models[menu->selectionModel]->Draw(0, 0);
 			PopMatrix();
 		}
-		if (this->state == 3 && menu->screen == 8) {
+		if (this->state == STATE_TOOL && menu->screen == eGRAFFITISCREEN_KEYBOARD) {
 			this->DrawKeyboardModels(this->keyboardFade);
 		}
 		g_pMGameGLInterface->EndScene();
@@ -1432,10 +1432,10 @@ void CGraffitiCreator::DrawScene() {
 void CGraffitiCreator::DrawPage() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	switch (menu->mode) {
-	case 4:
+	case eGRAFFITIMODE_SAVE:
 		this->DrawSavePage();
 		return;
-	case 3:
+	case eGRAFFITIMODE_LETTERS:
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 		this->RenderLetteringPage();
@@ -1446,7 +1446,7 @@ void CGraffitiCreator::DrawPage() {
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		return;
-	case 2:
+	case eGRAFFITIMODE_BRUSH:
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 		this->RenderPaintPage();
@@ -1465,10 +1465,10 @@ void CGraffitiCreator::DrawPage() {
 // Draws the hint of a tool as a line that runs to the left; a second copy follows the first.
 void CGraffitiCreator::DrawScrollingText(int index) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	if (this->state == 2) {
+	if (this->state == STATE_LIST) {
 		index = 0x11;
 	}
-	if (g_screenHasText[index] != 0 && menu->mode != 4) {
+	if (g_screenHasText[index] != 0 && menu->mode != eGRAFFITIMODE_SAVE) {
 		D3DRECT strip = {0x50, 0x26, 0x230, 0x44};
 		g_pMGameGLInterface->setViewport(&strip);
 		float textWidth = TextStringWidth(1.0f, g_screenDescriptions[g_Language.Get()][index]);
@@ -1540,7 +1540,7 @@ void CGraffitiCreator::DrawSavePage() {
 	menu->listShown[0x71] = 1;
 	menu->listShown[0x86] = 1;
 	menu->listShown[0x87] = 1;
-	if (menu->driveSlot >= 8) {
+	if (menu->driveSlot >= eGRAFFITIDRIVE_HARDDISK) {
 		menu->listShown[0x72] = 1;
 		menu->listShown[0x07] = 1;
 		menu->listShown[0x6F] = 1;
@@ -1548,7 +1548,7 @@ void CGraffitiCreator::DrawSavePage() {
 		menu->listShown[0x75] = 1;
 		menu->listShown[0x76] = 1;
 	}
-	if (menu->boardState == 6 || (menu->boardState > 6 && menu->boardState <= 9)) {
+	if (menu->boardState == eGRAFFITIBOARD_SAVE || (menu->boardState > eGRAFFITIBOARD_SAVE && menu->boardState <= eGRAFFITIBOARD_DISKFULL)) {
 		menu->listShown[0x79] = 1;
 	} else {
 		menu->listShown[0x7B] = 1;
@@ -1557,30 +1557,30 @@ void CGraffitiCreator::DrawSavePage() {
 	menu->backIconY = 5.4f;
 	menu->backIconZ = 100.0f;
 	picker->DrawListModels(FALSE);
-	if (menu->boardState != 7 && menu->boardState != 8 && menu->boardState != 9 && menu->boardState != 6 &&
+	if (menu->boardState != eGRAFFITIBOARD_NOTREAD && menu->boardState != eGRAFFITIBOARD_NOTWRITTEN && menu->boardState != eGRAFFITIBOARD_DISKFULL && menu->boardState != eGRAFFITIBOARD_SAVE &&
 		menu->padState == 0) {
 		drawTextNow(90.0f, 173.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_backHintTexts[g_Language.Get()][0]);
 	}
 	menu->Nop0Arg();
 	menu->DrawCellNumber();
 	switch (menu->boardState) {
-	case 0:
-	case 3:
+	case eGRAFFITIBOARD_PICK:
+	case eGRAFFITIBOARD_SCAN:
 		drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][0]);
 		break;
-	case 9:
+	case eGRAFFITIBOARD_DISKFULL:
 		if (menu->padState == 0) {
 			menu->ShowSaveMessage(4);
 			drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][0]);
 		}
 		break;
-	case 7:
+	case eGRAFFITIBOARD_NOTREAD:
 		if (menu->padState == 0) {
 			menu->ShowSaveMessage(1);
 			drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][1]);
 		}
 		break;
-	case 8:
+	case eGRAFFITIBOARD_NOTWRITTEN:
 		if (menu->padState == 0) {
 			menu->ShowSaveMessage(0);
 			if (menu->slotGood[menu->cellIndex] != 0) {
@@ -1590,8 +1590,8 @@ void CGraffitiCreator::DrawSavePage() {
 			}
 		}
 		break;
-	case 10:
-	case 11:
+	case eGRAFFITIBOARD_SHOWTAG:
+	case eGRAFFITIBOARD_HIDETAG:
 		if (menu->padState == 0) {
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
@@ -1605,11 +1605,11 @@ void CGraffitiCreator::DrawSavePage() {
 			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		}
 		break;
-	case 6:
+	case eGRAFFITIBOARD_SAVE:
 		if (menu->padState == 0) {
 			menu->ShowSaveMessage(2);
 		}
-	case 1:
+	case eGRAFFITIBOARD_ASK:
 		menu->HideYesNoModels();
 		menu->modelShown[0x20] = 1;
 		menu->modelShown[0x24] = 1;
@@ -1623,7 +1623,7 @@ void CGraffitiCreator::DrawSavePage() {
 		menu->DrawYesNoModels();
 		if (menu->slotGood[menu->cellIndex] != 0) {
 			drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][1]);
-			if (menu->padState == 0 && menu->boardState != 6) {
+			if (menu->padState == 0 && menu->boardState != eGRAFFITIBOARD_SAVE) {
 				g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 				menu->RenderPictureUnlit(this->pickedSize);
@@ -1674,12 +1674,12 @@ void CGraffitiCreator::RenderPaintPage() {
 			menu->DrawCanvasBackground();
 			menu->DrawEditorPicture();
 			menu->DrawLayer();
-			if (menu->cursorMode != 0) {
+			if (menu->cursorMode != eGRAFFITICURSOR_NONE) {
 				menu->DrawBrushCursor();
 			}
 			g_pMGameGLInterface->setRenderTargetFromArray(-1);
 			g_pMGameGLInterface->setViewport(NULL);
-			if (menu->screen == 0) {
+			if (menu->screen == eGRAFFITISCREEN_SPRAY) {
 				menu->DrawColourPicker();
 			}
 			g_pMGameGLInterface->EndScene();
@@ -1725,23 +1725,23 @@ void CGraffitiCreator::RenderLetteringPage() {
 		}
 	}
 	switch (menu->screen) {
-	case 8:
+	case eGRAFFITISCREEN_KEYBOARD:
 		for (int i = 0; i < 15; i++) {
 			menu->modelShown[0x6D + i] = 1;
 		}
 		break;
-	case 9:
-	case 10:
-	case 11:
-	case 12:
-	case 14:
-	case 15:
+	case eGRAFFITISCREEN_FONT:
+	case eGRAFFITISCREEN_MOVE:
+	case eGRAFFITISCREEN_SCALE:
+	case eGRAFFITISCREEN_TURN:
+	case eGRAFFITISCREEN_DESIGN:
+	case eGRAFFITISCREEN_CLEAR:
 		for (int k = 0; k < 15; k++) {
 			menu->modelShown[0x5E + k] = 1;
 		}
 		break;
 	}
-	if (menu->screen != 8 || (menu->padState == 0 && menu->keyboardPhase == 1)) {
+	if (menu->screen != eGRAFFITISCREEN_KEYBOARD || (menu->padState == 0 && menu->keyboardPhase == eGRAFFITIKEYBOARD_INPUT)) {
 		menu->DrawGlyphs();
 	}
 }
@@ -1774,13 +1774,15 @@ extern int g_wallByTagSize[5];
 
 // Address: 0x00227720
 int g_mainEntryScreens[8] = {
-	0, 2, 3, 1, 5, 4, 6, 7
+	eGRAFFITISCREEN_SPRAY, eGRAFFITISCREEN_ERASER, eGRAFFITISCREEN_ZOOM, eGRAFFITISCREEN_STAMP,
+	eGRAFFITISCREEN_LETTERS, eGRAFFITISCREEN_ERASEALL, eGRAFFITISCREEN_SAVE, eGRAFFITISCREEN_LEAVE
 };
 
 // Address: 0x00227740
 DWORD g_partsEntryScreens[10] = {
-	8, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf,
-	0x10, 0
+	eGRAFFITISCREEN_KEYBOARD, eGRAFFITISCREEN_FONT, eGRAFFITISCREEN_MOVE, eGRAFFITISCREEN_SCALE,
+	eGRAFFITISCREEN_TURN, eGRAFFITISCREEN_PERSPECTIVE, eGRAFFITISCREEN_DESIGN, eGRAFFITISCREEN_CLEAR,
+	eGRAFFITISCREEN_BRUSH
 };
 
 // Address: 0x00227768

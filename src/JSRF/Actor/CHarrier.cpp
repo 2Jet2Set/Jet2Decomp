@@ -24,21 +24,21 @@ int __cdecl PlayHarrierSound(int event, D3DVECTOR * point) {
 	int group = g_missionGeometry->GetSoundGroup(7);
 	int kind;
 	switch (event) {
-	case 36:
+	case eENEMYSOUND_HOVER:
 		kind = 0;
 		break;
-	case 35:
+	case eENEMYSOUND_FLY:
 		kind = 1;
 		break;
-	case 37:
+	case eENEMYSOUND_FIRE:
 		kind = 2;
 		break;
-	case 39:
+	case eENEMYSOUND_ARMHITS:
 		kind = 4;
 		break;
-	case 3:
+	case eENEMYSOUND_BLOWUP:
 		group = 0x22;
-	case 38:
+	case eENEMYSOUND_ARMMOVES:
 		kind = 3;
 		break;
 	default:
@@ -134,10 +134,10 @@ void CHarrier::Draw(unsigned phase) {
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		// kept in shown: tested in the if itself, the two arms would change places
-		BOOL shown = this->visibility == 1 || this->visibility == 2;
+		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;
 		if (shown) {
 			model->flags |= 0x10;
-		} else if (this->visibility == 3) {
+		} else if (this->visibility == eVISIBILITY_FADES) {
 			model->flags &= ~0x10;
 		} else {
 			this->owner->flags |= 0x400000;
@@ -181,10 +181,10 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 		RotateZ(this->owner->angles.z);
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
-		BOOL shown = this->visibility == 1 || this->visibility == 2;   // in a flag of its own, as in Draw
+		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;   // in a flag of its own, as in Draw
 		if (shown) {
 			model->flags |= 0x10;
-		} else if (this->visibility == 3) {
+		} else if (this->visibility == eVISIBILITY_FADES) {
 			model->flags &= ~0x10;
 		} else {
 			return;
@@ -278,7 +278,7 @@ void CHarrier::BlowUp() {
 	if (this->flySound != 0) {
 		this->owner->StopSoundHandle(&this->flySound);
 	}
-	this->owner->RunCallback(3, &this->owner->position);
+	this->owner->RunCallback(eENEMYSOUND_BLOWUP, &this->owner->position);
 	g_missionGeometry->ShowDefeatedCount();
 }
 

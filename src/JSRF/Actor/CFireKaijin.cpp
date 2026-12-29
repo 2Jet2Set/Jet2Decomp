@@ -94,41 +94,41 @@ int __cdecl PlayFireKaijinSound(int event, D3DVECTOR * soundPosition) {
 	int group = g_missionGeometry->GetSoundGroup(10);
 	int kind;
 	switch (event) {
-	case 0:
+	case eENEMYSOUND_WALK:
 		group = 0x22;
-	case 8:
+	case eENEMYSOUND_NOTICE:
 		kind = 0;
 		break;
-	case 1:
+	case eENEMYSOUND_WALKTWO:
 		group = 0x22;
 		kind = 1;
 		break;
-	case 2:
+	case eENEMYSOUND_WALKMANY:
 		group = 0x22;
 		kind = 2;
 		break;
-	case 10:
+	case eENEMYSOUND_RAISE:
 		kind = 1 - (int)(g_missionPlayer->random->get() * -2.0f);
 		break;
-	case 12:
+	case eENEMYSOUND_ATTACK:
 		kind = 3 - (int)(g_missionPlayer->random->get() * -2.0f);
 		break;
 	case 14:
 		kind = 5 - (int)(g_missionPlayer->random->get() * -2.0f);
 		break;
-	case 15:
+	case eENEMYSOUND_REST:
 		kind = 7;
 		break;
 	case 9:
 		kind = 8 - (int)(g_missionPlayer->random->get() * -2.0f);
 		break;
-	case 16:
+	case eENEMYSOUND_HIT:
 		kind = 10 - (int)(g_missionPlayer->random->get() * -2.0f);
 		break;
-	case 17:
+	case eENEMYSOUND_BEATEN:
 		kind = 12;
 		break;
-	case 25:
+	case eENEMYSOUND_SHOT:
 		kind = 13;
 		break;
 	case 26:
@@ -163,15 +163,15 @@ void CFireKaijin::Draw(unsigned phase) {
 		PushMatrix();
 		RotateY(this->owner->angles.y + 0x8000);
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, 100.0f, 500.0f, 700.0f);
-		if (this->visibility == 0) {
+		if (this->visibility == eVISIBILITY_HIDDEN) {
 			PopMatrix();
 			return;
 		}
-		if (this->visibility == 1) {
+		if (this->visibility == eVISIBILITY_NEAR) {
 			model->flags |= 0x10;
 			this->models[this->index]->flags &= ~0x10;
 			this->models[this->index]->flags |= 0x10;
-		} else if (this->visibility == 2) {
+		} else if (this->visibility == eVISIBILITY_MIDDLE) {
 			model->flags |= 0x10;
 			this->models[this->index]->flags &= ~0x10;
 			this->models[this->index]->flags |= 0x10;
@@ -191,7 +191,7 @@ void CFireKaijin::Draw(unsigned phase) {
 		this->models[this->index]->stage1VOffset = this->light;
 		this->models[this->index]->DrawAt(model);
 		PopMatrix();
-		if (this->shadowModel != NULL && (this->visibility == 2 || this->visibility == 1)) {
+		if (this->shadowModel != NULL && (this->visibility == eVISIBILITY_MIDDLE || this->visibility == eVISIBILITY_NEAR)) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			RotateY(g_missionPlayer->lightAngle);
 			this->shadowModel->Draw(0, 0);
@@ -215,15 +215,15 @@ void CFireKaijin::DrawFreezeCam(unsigned phase) {
 		PushMatrix();
 		RotateY(this->owner->angles.y + 0x8000);
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, 100.0f, 500.0f, 700.0f);
-		if (this->visibility == 0) {
+		if (this->visibility == eVISIBILITY_HIDDEN) {
 			PopMatrix();
 			return;
 		}
-		if (this->visibility == 1) {
+		if (this->visibility == eVISIBILITY_NEAR) {
 			model->flags |= 0x10;
 			this->models[this->index]->flags &= ~0x10;
 			this->models[this->index]->flags |= 0x10;
-		} else if (this->visibility == 2) {
+		} else if (this->visibility == eVISIBILITY_MIDDLE) {
 			model->flags |= 0x10;
 			this->models[this->index]->flags &= ~0x10;
 			this->models[this->index]->flags |= 0x10;
@@ -240,7 +240,7 @@ void CFireKaijin::DrawFreezeCam(unsigned phase) {
 		this->models[this->index]->stage1VOffset = this->light;
 		this->models[this->index]->DrawAt(model);
 		PopMatrix();
-		if (this->shadowModel != NULL && (this->visibility == 2 || this->visibility == 1)) {
+		if (this->shadowModel != NULL && (this->visibility == eVISIBILITY_MIDDLE || this->visibility == eVISIBILITY_NEAR)) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			RotateY(g_missionPlayer->lightAngle);
 			this->shadowModel->Draw(0, 0);
@@ -491,7 +491,7 @@ CFireKaijin::CFireKaijin(CMissionObject * owner) {
 	this->state = STATE_PLACE_AT_START;
 	this->lastAnimationState = ANIMATION_STAND;
 	this->animationState = ANIMATION_STAND;
-	this->animationPhase = 0;
+	this->animationPhase = eANIMATIONPHASE_START;
 	this->frame_walk = 0;
 	this->frame_animation = 0;
 	this->frame_overlay1 = 0;
@@ -584,7 +584,7 @@ void CFireKaijin::Update() {
 		if (this->owner->IsSoundHandlePlaying(this->handle)) {
 			this->owner->MoveSoundHandle(this->handle, &this->owner->position);
 		} else {
-			this->handle = this->owner->RunCallback(0, &this->owner->position);
+			this->handle = this->owner->RunCallback(eENEMYSOUND_WALK, &this->owner->position);
 		}
 	} else {
 		this->owner->StopSoundHandle(&this->handle);
@@ -612,7 +612,7 @@ void CFireKaijin::LateUpdate() {
 			if (effects != NULL) {
 				effects->DeleteEffect(this->effectHandle);
 			}
-			this->owner->RunCallback(0x11, &this->owner->position);
+			this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->owner->position);
 		} else {
 			AddMapObject(this->owner->kind, &this->owner->position);
 		}
@@ -675,7 +675,7 @@ void CFireKaijin::PlaceAtStart() {
 void CFireKaijin::FlyRight() {
 	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
-	if (this->animationPhase == 2 && !(owner->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(owner->flags & 0x80)) {
 		this->state = STATE_LAND_RIGHT;
 		this->animationState = ANIMATION_LAND_RIGHT;
 		owner->flags |= 0x8000;
@@ -693,7 +693,7 @@ void CFireKaijin::FlyRight() {
 void CFireKaijin::FlyLeft() {
 	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
-	if (this->animationPhase == 2 && !(owner->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(owner->flags & 0x80)) {
 		this->state = STATE_LAND_LEFT;
 		this->animationState = ANIMATION_LAND_LEFT;
 		owner->flags |= 0x8000;
@@ -723,7 +723,7 @@ void CFireKaijin::WalkToStop() {
 			D3DVECTOR difference;
 			vDiff(&difference, this->owner->target, &point);
 			this->aimPitch = ATan(difference.y, FSqrt(difference.x * difference.x + difference.z * difference.z));
-			this->owner->RunCallback(10, &this->owner->position);
+			this->owner->RunCallback(eENEMYSOUND_RAISE, &this->owner->position);
 		}
 	}
 	this->ReactToBodyHit();
@@ -735,7 +735,7 @@ void CFireKaijin::WalkToStop() {
 // effect (and the sounds) and goes on to state 3.
 void CFireKaijin::AimFlame() {
 	this->owner->target = &this->points[this->nearest].targets[this->targetIndex];
-	if (this->TurnToPoint() && this->animationPhase == 2) {
+	if (this->TurnToPoint() && this->animationPhase == eANIMATIONPHASE_OVER) {
 		D3DVECTOR a;
 		D3DVECTOR b;
 		this->state = STATE_SPRAY_FLAME;
@@ -753,8 +753,8 @@ void CFireKaijin::AimFlame() {
 			effects->SetEmissionStopped(this->effectHandle, 1);
 		}
 		this->flameOn = 1;
-		this->owner->RunCallback(0xC, &this->owner->position);
-		this->owner->RunCallback(0x19, &a);
+		this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->owner->position);
+		this->owner->RunCallback(eENEMYSOUND_SHOT, &a);
 	}
 	this->ReactToBodyHit();
 }
@@ -793,7 +793,7 @@ void CFireKaijin::SprayFlame() {
 // Status: matching
 // State 4.
 void CFireKaijin::LowerFlame() {
-	if (this->animationPhase == 2) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->targetIndex++;
 		if (this->targetIndex < this->points[this->nearest].targetCount) {
 			this->state = STATE_AIM_FLAME;
@@ -886,7 +886,7 @@ found:
 		action->Stop();
 		this->flameAction = -1;
 	}
-	this->owner->RunCallback(0x10, &this->owner->position);
+	this->owner->RunCallback(eENEMYSOUND_HIT, &this->owner->position);
 }
 
 // Address: 0x000D9390

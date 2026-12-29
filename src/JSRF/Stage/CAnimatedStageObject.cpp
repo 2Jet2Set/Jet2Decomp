@@ -138,7 +138,7 @@ void CAnimatedStageObject::Exec0Default() {
 		this->state = 1;
 		this->alpha = 0xFF;
 		this->counter = 0;
-		this->visibility = 0;
+		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
 		this->frame = 0.0f;
 		this->collider.parts->sphere.x = this->sphereCenter.x;
@@ -317,12 +317,12 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED1:
 	case eDRAWPHASE_SORTED2:
 		if (!(this->data.flags & 0x40000000)) {
-			if (this->visibility != 2 && this->visibility != 3 && this->models[this->anim] != NULL) {
+			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN && this->models[this->anim] != NULL) {
 				if ((this->data.flags & 0x80000000) && g_alphaBlendEnabled != TRUE) {
 					g_alphaBlendEnabled = TRUE;
 					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 				}
-				if (this->visibility == 1) {
+				if (this->visibility == eMODELVISIBILITY_FADES) {
 					if (g_alphaBlendEnabled != TRUE) {
 						g_alphaBlendEnabled = TRUE;
 						g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
@@ -337,7 +337,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 					this->models[this->anim]->Draw(this->motions[this->anim], this->frame);
 					PopMatrix();
 				}
-				if (this->visibility == 1) {
+				if (this->visibility == eMODELVISIBILITY_FADES) {
 					this->models[this->anim]->alphaOverride = -1.0f;
 				}
 				if (g_alphaBlendEnabled != blend) {
@@ -346,7 +346,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 				}
 			}
 		} else {
-			if (this->visibility != 3 && this->models[this->anim] != NULL) {
+			if (this->visibility != eMODELVISIBILITY_HIDDEN && this->models[this->anim] != NULL) {
 				if ((this->data.flags & 0x80000000) && g_alphaBlendEnabled != TRUE) {
 					g_alphaBlendEnabled = TRUE;
 					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
@@ -370,7 +370,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 		ScaleCoord(this->scale);
 		StoreMatrix(this->matrix);
 		this->visibility = GetModelVisibility(this->model, &this->depth);
-		if (this->visibility != 2 && this->visibility != 3) {
+		if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 			this->visible = 1;
 		}
 		PopMatrix();

@@ -140,7 +140,7 @@ void CStageHitEffect::Exec0Default() {
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
 		this->stateFrames = 0;
-		this->visibility = 0;
+		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
 		this->alpha = 0xFF;
 		if (this->data.effectKey2 != -1) {
@@ -271,12 +271,12 @@ void CStageHitEffect::DrawListDefault(unsigned phase) {
 		switch (phase) {
 		case eDRAWPHASE_SORTED1:
 		case eDRAWPHASE_SORTED2:
-			if (this->visibility != 2 && this->visibility != 3 && this->model != NULL) {
+			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN && this->model != NULL) {
 				if (g_alphaBlendEnabled != TRUE) {
 					g_alphaBlendEnabled = TRUE;
 					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 				}
-				if (this->visibility == 1) {
+				if (this->visibility == eMODELVISIBILITY_FADES) {
 					this->model->alphaOverride = DepthFade(this->depth);
 				}
 				PushMatrix();
@@ -284,7 +284,7 @@ void CStageHitEffect::DrawListDefault(unsigned phase) {
 				this->model->stage1VOffset = this->lightValue;
 				this->model->Draw(0, 0);
 				PopMatrix();
-				if (this->visibility == 1) {
+				if (this->visibility == eMODELVISIBILITY_FADES) {
 					this->model->alphaOverride = 1.0f;
 				}
 				if (g_alphaBlendEnabled != blend) {
@@ -302,7 +302,7 @@ void CStageHitEffect::DrawListDefault(unsigned phase) {
 				ScaleCoord(this->scale);
 				StoreMatrix(this->matrix);
 				this->visibility = GetModelVisibility(this->model, &this->depth);
-				if (this->visibility != 2 && this->visibility != 3) {
+				if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 					this->visible = 1;
 				}
 				PopMatrix();

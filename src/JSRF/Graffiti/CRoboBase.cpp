@@ -12,16 +12,16 @@ int __cdecl PlayRoboSound(int id, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(0xC);
 	UINT kind;
 	switch (id) {
-	case 0x2E:
+	case eENEMYSOUND_FOOTUP:
 		kind = 0;
 		break;
-	case 0x2F:
+	case eENEMYSOUND_FOOTDOWN:
 		kind = 1;
 		break;
-	case 0x30:
+	case eENEMYSOUND_FOOT:
 		kind = 2;
 		break;
-	case 0x32:
+	case eENEMYSOUND_LAUNCHBOMBS:
 		kind = 4;
 		break;
 	case 0x33:
@@ -30,15 +30,15 @@ int __cdecl PlayRoboSound(int id, D3DVECTOR * position) {
 	case 0x34:
 		kind = 6;
 		break;
-	case 0x35:
+	case eENEMYSOUND_CHARGE:
 		kind = 7;
 		break;
-	case 0x36:
+	case eENEMYSOUND_SHOCKRING:
 		kind = 8;
 		break;
-	case 3:
+	case eENEMYSOUND_BLOWUP:
 		group = 0x22;
-	case 0x31:
+	case eENEMYSOUND_OPENLAUNCHER:
 		kind = 3;
 		break;
 	default:

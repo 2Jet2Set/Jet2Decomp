@@ -224,7 +224,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 	}
 	switch (phase) {
 	case eDRAWPHASE_SORTED1:
-		if (!(this->data.flags & 0x20000000) && (this->visibility == 2 || this->visibility == 3)) {
+		if (!(this->data.flags & 0x20000000) && (this->visibility == eMODELVISIBILITY_FAR || this->visibility == eMODELVISIBILITY_HIDDEN)) {
 			break;
 		}
 		if (this->shown == NULL) {
@@ -233,7 +233,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 		if (this->flags & 0x10000000) {
 			break;
 		}
-		if (!(this->data.flags & 0x20000000) && (this->visibility == 1 || this->alpha < 0xFF)) {
+		if (!(this->data.flags & 0x20000000) && (this->visibility == eMODELVISIBILITY_FADES || this->alpha < 0xFF)) {
 			if (g_alphaBlendEnabled != TRUE) {
 				g_alphaBlendEnabled = TRUE;
 				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
@@ -266,7 +266,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		}
 		PopMatrix();
-		if (!(this->data.flags & 0x20000000) && (this->visibility == 1 || this->alpha < 0xFF)) {
+		if (!(this->data.flags & 0x20000000) && (this->visibility == eMODELVISIBILITY_FADES || this->alpha < 0xFF)) {
 			this->shown->alphaOverride = -1.0f;
 		}
 		if (g_alphaBlendEnabled != blend) {
@@ -302,10 +302,10 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 			depth = corner[0].z;
 		}
 		this->visibility = GetModelVisibility(this->shown, &this->depth);
-		if ((this->data.flags & 0x400000) && (this->state != 3 || this->visibility == 0 || this->visibility == 1)) {
+		if ((this->data.flags & 0x400000) && (this->state != 3 || this->visibility == eMODELVISIBILITY_FULL || this->visibility == eMODELVISIBILITY_FADES)) {
 			this->inView = 1;
 		}
-		if (this->visibility != 2 && this->visibility != 3) {
+		if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 			this->visible = 1;
 		}
 		this->m_fZ = depth;
@@ -341,7 +341,7 @@ void CStageHitObject::UpdateKnocked() {
 		this->velocity.z = 0.0f;
 		this->shown = this->model;
 		this->stateFrames = 0;
-		this->visibility = 0;
+		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
 		this->alpha = 0xFF;
 		this->query.mask = 0xF;
@@ -539,7 +539,7 @@ void CStageHitObject::UpdateFixed() {
 		this->angles[1] = 0;
 		this->angles[2] = 0;
 		this->stateFrames = 0;
-		this->visibility = 0;
+		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
 		this->state = 1;
 		this->alpha = 0xFF;

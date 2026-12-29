@@ -416,7 +416,7 @@ void CTrackCar::ResetCar() {
 	this->velocity.x = 0.0f;
 	this->velocity.y = 0.0f;
 	this->velocity.z = 0.0f;
-	this->visibility = 0;
+	this->visibility = eMODELVISIBILITY_FULL;
 }
 
 // Address: 0x000AD340

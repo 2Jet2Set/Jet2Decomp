@@ -254,31 +254,31 @@ int __cdecl PlayTankSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(8);
 	int id;
 	switch (event) {
-	case 0:
+	case eENEMYSOUND_WALK:
 		id = 0;
 		break;
-	case 37:
+	case eENEMYSOUND_FIRE:
 		id = 1;
 		break;
-	case 38:
+	case eENEMYSOUND_ARMMOVES:
 		id = 2;
 		break;
-	case 17:
+	case eENEMYSOUND_BEATEN:
 		id = 6 - (int)(g_missionPlayer->random->get() * -3.0f);
 		break;
-	case 3:
+	case eENEMYSOUND_BLOWUP:
 		group = 0x22;
-	case 39:
+	case eENEMYSOUND_ARMHITS:
 		id = 3;
 		break;
-	case 4:
+	case eENEMYSOUND_GUN:
 		group = 0x22;
-	case 40:
+	case eENEMYSOUND_TURRETTURNS:
 		id = 4;
 		break;
-	case 5:
+	case eENEMYSOUND_GUNHITS:
 		group = 0x22;
-	case 41:
+	case eENEMYSOUND_TANKSTOPS:
 		id = 5;
 		break;
 	default:
@@ -375,11 +375,11 @@ void CTank::Draw(unsigned phase) {
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		DWORD visible;
-		if (this->visibility == 1) {
+		if (this->visibility == eVISIBILITY_NEAR) {
 			visible = model->flags | 0x10;
-		} else if (this->visibility == 2) {
+		} else if (this->visibility == eVISIBILITY_MIDDLE) {
 			visible = model->flags | 0x10;
-		} else if (this->visibility == 3) {
+		} else if (this->visibility == eVISIBILITY_FADES) {
 			visible = model->flags & ~0x10;
 		} else {
 			this->owner->flags |= 0x400000;
@@ -419,7 +419,7 @@ void CTank::Draw(unsigned phase) {
 	}
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
-		if ((this->visibility == 1 || this->visibility == 2) && (phase == eDRAWPHASE_SHADOWINCR2 || phase == eDRAWPHASE_SHADOWDECR2)) {
+		if ((this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE) && (phase == eDRAWPHASE_SHADOWINCR2 || phase == eDRAWPHASE_SHADOWDECR2)) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -446,11 +446,11 @@ void CTank::DrawFreezeCam(unsigned phase) {
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		DWORD visible;
-		if (this->visibility == 1) {
+		if (this->visibility == eVISIBILITY_NEAR) {
 			visible = model->flags | 0x10;
-		} else if (this->visibility == 2) {
+		} else if (this->visibility == eVISIBILITY_MIDDLE) {
 			visible = model->flags | 0x10;
-		} else if (this->visibility == 3) {
+		} else if (this->visibility == eVISIBILITY_FADES) {
 			visible = model->flags & ~0x10;
 		} else {
 			this->owner->flags |= 0x400000;
@@ -490,7 +490,7 @@ void CTank::DrawFreezeCam(unsigned phase) {
 	}
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
-		if ((this->visibility == 1 || this->visibility == 2) && (phase == eDRAWPHASE_SHADOWINCR2 || phase == eDRAWPHASE_SHADOWDECR2)) {
+		if ((this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE) && (phase == eDRAWPHASE_SHADOWINCR2 || phase == eDRAWPHASE_SHADOWDECR2)) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -687,7 +687,7 @@ void CTank::FireCannon() {
 					TransformVertex(&to.x, &g_tankBarrelPoints[1].x);
 					vSub(&to, &from);
 					SpawnShot(NULL, &from, &to, 2);
-					this->owner->RunCallback(0x25, &from);
+					this->owner->RunCallback(eENEMYSOUND_FIRE, &from);
 					PopMatrix();
 					this->repeatsLeft--;
 					if (this->repeatsLeft == 0) {
@@ -1017,7 +1017,7 @@ void CTank::TurnTurretToPlayer() {
 		if (this->owner->IsSoundHandlePlaying(this->handles[2])) {
 			this->owner->MoveSoundHandle(this->handles[2], &this->owner->position);
 		} else {
-			this->handles[2] = this->owner->RunCallback(0x28, &this->owner->position);
+			this->handles[2] = this->owner->RunCallback(eENEMYSOUND_TURRETTURNS, &this->owner->position);
 		}
 	} else {
 		this->owner->StopSoundHandle(&this->handles[2]);
@@ -1047,13 +1047,13 @@ void CTank::SetGunSoundsPlaying(int enabled) {
 		if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
 			this->owner->MoveSoundHandle(this->gunSound, &this->place);
 		} else {
-			this->gunSound = this->owner->RunCallback(4, &this->place);
+			this->gunSound = this->owner->RunCallback(eENEMYSOUND_GUN, &this->place);
 		}
 		if (this->owner->IsSoundHandlePlaying(this->secondGunSound)) {
 			this->owner->MoveSoundHandle(this->secondGunSound, &this->place);
 			return;
 		}
-		this->secondGunSound = this->owner->RunCallback(5, &this->place);
+		this->secondGunSound = this->owner->RunCallback(eENEMYSOUND_GUNHITS, &this->place);
 	} else {
 		if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
 			this->owner->StopSoundHandle(&this->gunSound);
@@ -1234,14 +1234,14 @@ void CTank::UpdatePose() {
 				if (this->owner->IsSoundHandlePlaying(this->handles[1])) {
 					this->owner->MoveSoundHandle(this->handles[1], &this->owner->position);
 				} else {
-					this->handles[1] = this->owner->RunCallback(0, &this->owner->position);
+					this->handles[1] = this->owner->RunCallback(eENEMYSOUND_WALK, &this->owner->position);
 				}
 			} else {
 				this->owner->StopSoundHandle(&this->handles[1]);
 				if (this->owner->IsSoundHandlePlaying(this->handles[0])) {
 					this->owner->MoveSoundHandle(this->handles[0], &this->owner->position);
 				} else {
-					this->handles[0] = this->owner->RunCallback(0, &this->owner->position);
+					this->handles[0] = this->owner->RunCallback(eENEMYSOUND_WALK, &this->owner->position);
 				}
 			}
 		} else {
@@ -1307,7 +1307,7 @@ void CTank::UpdateContacts() {
 						} while (n != 0);
 						PopMatrix();
 					}
-					this->owner->RunCallback(0x29, &this->owner->position);
+					this->owner->RunCallback(eENEMYSOUND_TANKSTOPS, &this->owner->position);
 				}
 			} else if (g_missionGeometry->UpdateTag(&this->tags[2], &this->bodyTagOffset, &this->bodyTagFraction)) {
 				this->clip = this->animations[10];
@@ -1318,7 +1318,7 @@ void CTank::UpdateContacts() {
 				this->stage = STAGE_REARM;
 				this->timer = 0x7FFFFFFF;
 				this->releasePoint = 1;
-				this->owner->RunCallback(0x11, &this->place);
+				this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->place);
 			}
 		}
 		AddMapObject(this->owner->kind, &this->owner->position);

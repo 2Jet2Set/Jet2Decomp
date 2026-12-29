@@ -110,20 +110,20 @@ int __cdecl PlaySearchLightSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(0x10);
 	int id;
 	switch (event) {
-	case 12:
+	case eENEMYSOUND_ATTACK:
 		id = (int)(g_missionPlayer->random->get() * 3.0f);
 		break;
-	case 20:
+	case eENEMYSOUND_LIGHTTURNS:
 		id = 8;
 		break;
-	case 17:
+	case eENEMYSOUND_BEATEN:
 		id = 0xB;
 		break;
-	case 37:
+	case eENEMYSOUND_FIRE:
 		group = 0x22;
 		id = 4;
 		break;
-	case 39:
+	case eENEMYSOUND_ARMHITS:
 		group = 0x22;
 		id = 5;
 		break;
@@ -260,13 +260,13 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 			this->flags &= ~0x1000000;
 		}
 		int visible = g_missionGeometry->GetVisibility(model, &this->sphere, 300.0f, 500.0f, 700.0f);
-		if (visible == 0) {
+		if (visible == eVISIBILITY_HIDDEN) {
 			return;
 		}
-		if (visible == 1) {
+		if (visible == eVISIBILITY_NEAR) {
 			model->flags &= ~0x10;
 			model->flags |= 0x10;
-		} else if (visible == 2) {
+		} else if (visible == eVISIBILITY_MIDDLE) {
 			model->flags &= ~0x10;
 			model->flags |= 0x10;
 		} else {
@@ -328,13 +328,13 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 			this->flags &= ~0x1000000;
 		}
 		int visible = g_missionGeometry->GetVisibility(model, &this->sphere, 300.0f, 500.0f, 700.0f);
-		if (visible == 0) {
+		if (visible == eVISIBILITY_HIDDEN) {
 			return;
 		}
-		if (visible == 1) {
+		if (visible == eVISIBILITY_NEAR) {
 			model->flags &= ~0x10;
 			model->flags |= 0x10;
-		} else if (visible == 2) {
+		} else if (visible == eVISIBILITY_MIDDLE) {
 			model->flags &= ~0x10;
 			model->flags |= 0x10;
 		} else {
@@ -370,7 +370,7 @@ void CSearchLight::EnterAimAtPlayer() {
 	this->cylinderQuery.collider->parts->radius = 15.0f;
 	this->counter = 0xC;
 	this->state = STATE_SHOOT_AT_PLAYER;
-	this->owner->RunCallback(0xC, &this->position);
+	this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->position);
 }
 
 // Address: 0x000E3E00
@@ -394,7 +394,7 @@ void CSearchLight::EnterFinished() {
 	this->finishBlend = 0.0f;
 	PoseTreeAtTime(this->models[0]->meshes, this->startPose, 0, this->pose, 0.0f);
 	this->owner->StopSoundHandle(&this->turnSound);
-	this->owner->RunCallback(0x11, &this->position);
+	this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->position);
 	g_missionGeometry->ShowDefeatedCount();
 }
 
@@ -553,7 +553,7 @@ void CSearchLight::ShootAtPlayer() {
 	if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
 		this->owner->MoveSoundHandle(this->gunSound, &this->position);
 	} else {
-		this->gunSound = this->owner->RunCallback(0x25, &this->owner->position);
+		this->gunSound = this->owner->RunCallback(eENEMYSOUND_FIRE, &this->owner->position);
 	}
 }
 
@@ -577,7 +577,7 @@ int CSearchLight::TurnToTarget() {
 	if (this->owner->IsSoundHandlePlaying(this->turnSound)) {
 		this->owner->MoveSoundHandle(this->turnSound, &here);
 	} else {
-		this->turnSound = this->owner->RunCallback(0x14, &here);
+		this->turnSound = this->owner->RunCallback(eENEMYSOUND_LIGHTTURNS, &here);
 	}
 	TransposeMatrix();
 	TransformNormal(&direction.x, &direction.x);

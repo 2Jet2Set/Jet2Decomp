@@ -36,17 +36,17 @@ int CMissionGeometry::GetVisibility(CModel * object, D3DVECTOR4 * position, floa
 	float depth = position->z;
 	if (!(depth > farLimit) && g_pMGameGLInterface->SphereVisibility(position)) {
 		if (depth <= nearLimit) {
-			result = 1;
+			result = eVISIBILITY_NEAR;
 			object->alphaOverride = 1.0f;
 		} else if (depth < fadeStart) {
-			result = 2;
+			result = eVISIBILITY_MIDDLE;
 			object->alphaOverride = 1.0f;
 		} else {
-			result = 3;
+			result = eVISIBILITY_FADES;
 			object->alphaOverride = (farLimit - depth) / (farLimit - fadeStart);
 		}
 	} else {
-		result = 0;
+		result = eVISIBILITY_HIDDEN;
 	}
 	return result;
 }

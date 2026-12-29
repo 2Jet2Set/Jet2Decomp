@@ -128,7 +128,7 @@ void CStageChildObject::Exec0Default() {
 		this->lift = 0.0f;
 		this->alpha = 0xFF;
 		this->followFrame = 0;
-		this->visibility = 0;
+		this->visibility = eMODELVISIBILITY_FULL;
 		this->query.mask = 0xF;
 		this->frame = 0.0f;
 		break;
@@ -422,7 +422,7 @@ void CStageChildObject::DrawListDefault(unsigned phase) {
 				this->m_fZ = here.z;
 				if ((this->data.flags & 0x20000000) && this->state == 3) {
 					this->visibility = GetModelVisibility((this->model), &this->depth);
-					if (this->visibility == 3 || this->visibility == 2) {
+					if (this->visibility == eMODELVISIBILITY_HIDDEN || this->visibility == eMODELVISIBILITY_FAR) {
 						this->state = 7;
 					}
 				}

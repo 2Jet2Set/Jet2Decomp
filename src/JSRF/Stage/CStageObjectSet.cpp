@@ -91,7 +91,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 				this->items[i].motion = NULL;
 				this->items[i].frame = this->items[i].record.startFrame;
 				this->items[i].speed = this->items[i].record.speed;
-				this->items[i].visibility = 0;
+				this->items[i].visibility = eMODELVISIBILITY_FULL;
 				if (this->items[i].record.modelKey != -1) {
 					this->items[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 2, this->items[i].record.modelKey);
 					switch ((UINT)this->items[i].record.modelKey) {
@@ -342,7 +342,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 						PushMatrix();
 						LoadMatrix(this->items[i].model->matrices->m);
 						this->items[i].visibility = GetModelVisibility((this->items[i].model), &this->items[i].depth);
-						if (this->items[i].visibility != 2 && this->items[i].visibility != 3) {
+						if (this->items[i].visibility != eMODELVISIBILITY_FAR && this->items[i].visibility != eMODELVISIBILITY_HIDDEN) {
 							this->items[i].visible = 1;
 						}
 						PopMatrix();
@@ -357,14 +357,14 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 						LoadMatrix(this->items[i].model->matrices->m);
 						StoreMatrix(this->items[i].poseMatrix);
 						this->items[i].visibility = GetModelVisibility((this->items[i].model), &this->items[i].depth);
-						if (this->items[i].visibility != 2 && this->items[i].visibility != 3) {
+						if (this->items[i].visibility != eMODELVISIBILITY_FAR && this->items[i].visibility != eMODELVISIBILITY_HIDDEN) {
 							this->items[i].visible = 1;
 						}
 						PopMatrix();
 					}
 					if ((this->items[i].record.flags & 0x1000000) || this->items[i].visible == 1) {
 						if (this->items[i].model != NULL) {
-							if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == 1) {
+							if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == eMODELVISIBILITY_FADES) {
 								this->items[i].model->alphaOverride = DepthFade(this->items[i].depth);
 							}
 							if (this->items[i].model->alphaOverride != 0.0f) {
@@ -400,7 +400,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 								}
 								PopMatrix();
 							}
-							if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == 1) {
+							if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == eMODELVISIBILITY_FADES) {
 								this->items[i].model->alphaOverride = -1.0f;
 							}
 						}
@@ -409,9 +409,9 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 				break;
 			case eDRAWPHASE_SORTED1:
 			case eDRAWPHASE_SORTED2:
-				if ((this->items[i].record.flags & 0x1000000) || (this->items[i].visibility != 2 && this->items[i].visibility != 3)) {
+				if ((this->items[i].record.flags & 0x1000000) || (this->items[i].visibility != eMODELVISIBILITY_FAR && this->items[i].visibility != eMODELVISIBILITY_HIDDEN)) {
 					if (this->items[i].model != NULL) {
-						if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == 1) {
+						if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == eMODELVISIBILITY_FADES) {
 							this->items[i].model->alphaOverride = DepthFade(this->items[i].depth);
 						}
 						if (this->items[i].model->alphaOverride != 0.0f) {
@@ -447,7 +447,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 							}
 							PopMatrix();
 						}
-						if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == 1) {
+						if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == eMODELVISIBILITY_FADES) {
 							this->items[i].model->alphaOverride = -1.0f;
 						}
 					}
@@ -467,7 +467,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 						PushMatrix();
 						LoadMatrix(this->items[i].model->matrices->m);
 						this->items[i].visibility = GetModelVisibility((this->items[i].model), &this->items[i].depth);
-						if (this->items[i].visibility != 2 && this->items[i].visibility != 3) {
+						if (this->items[i].visibility != eMODELVISIBILITY_FAR && this->items[i].visibility != eMODELVISIBILITY_HIDDEN) {
 							this->items[i].visible = 1;
 						}
 						PopMatrix();
@@ -482,7 +482,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 						LoadMatrix(this->items[i].model->matrices->m);
 						StoreMatrix(this->items[i].poseMatrix);
 						this->items[i].visibility = GetModelVisibility((this->items[i].model), &this->items[i].depth);
-						if (this->items[i].visibility != 2 && this->items[i].visibility != 3) {
+						if (this->items[i].visibility != eMODELVISIBILITY_FAR && this->items[i].visibility != eMODELVISIBILITY_HIDDEN) {
 							this->items[i].visible = 1;
 						}
 						PopMatrix();
