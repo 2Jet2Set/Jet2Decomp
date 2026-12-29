@@ -10,8 +10,8 @@ g_BoxRegionManager: which members are in the box regions of the mission.
 // Adds a region with a copy of the volumes.
 BoxArea * CSysBoxRegionManager::AddBoxRegion(AreaSource * source) {
 	BoxArea * region = new BoxArea;
-	region->volumes = new AreaVolume[source->count];
-	memcpy(region->volumes, source->volumes, source->count * sizeof(AreaVolume));
+	region->volumes = new Volume[source->count];
+	memcpy(region->volumes, source->volumes, source->count * sizeof(Volume));
 	region->count = source->count;
 	region->next = NULL;
 	*this->regionsTail = region;
@@ -81,7 +81,7 @@ void CSysBoxRegionManager::TestMembers() {
 		for (; member != NULL; member = member->next) {
 			UINT i;
 			for (i = 0; i < region->count; i++) {
-				if (IsInVolume(&member->position, region->volumes[i].vectors)) {
+				if (IsInVolume(&member->position, &region->volumes[i])) {
 					break;
 				}
 			}

@@ -53,7 +53,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		if (this->model != NULL) {
 			this->model->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 			if (this->data.radius == 0.0f) {
-				this->radius = this->model->meshes->sphere.w;
+				this->radius = this->model->meshes->sphere.radius;
 			} else {
 				this->radius = this->data.radius;
 			}
@@ -149,7 +149,7 @@ void CStageCarObject::Exec0Default() {
 		this->sphereQuery.collider = &this->collider;
 		PushMatrix();
 		IdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateCoord(this->angles, 0);
 		g_collisionManager.PoseObject(this->collision);
 		g_collisionManager.PoseObject(this->collision);
@@ -206,7 +206,7 @@ void CStageCarObject::DrawListDefault(unsigned phase) {
 		switch (phase) {
 		case eDRAWPHASE_SORTED1: {
 			PushMatrix();
-			LoadMatrix(this->matrix);
+			LoadMatrix(&this->matrix);
 			UINT j = 0;
 			if (this->model != NULL) {
 				this->model->Draw(this->motion, this->frame);
@@ -236,14 +236,14 @@ void CStageCarObject::DrawListDefault(unsigned phase) {
 								position.y = (tag->marks[j].position.y - this->tagPosition.y) * this->fade + this->tagPosition.y;
 								position.z = (tag->marks[j].position.z - this->tagPosition.z) * this->fade + this->tagPosition.z;
 								PushMatrix();
-								TranslateCoord(&position.x);
+								TranslateCoord(&position);
 								this->tagModel->Draw(this->tagMotion, this->tagFrame);
 								PopMatrix();
 							}
 						}
 					} else {
 						PushMatrix();
-						TranslateCoord(&this->tagPosition.x);
+						TranslateCoord(&this->tagPosition);
 						this->tagModel->Draw(this->tagMotion, this->tagFrame);
 						PopMatrix();
 					}
@@ -254,10 +254,10 @@ void CStageCarObject::DrawListDefault(unsigned phase) {
 		}
 		case eDRAWPHASE_DEPTH1:
 			PushMatrix();
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
-			StoreMatrix(this->matrix);
+			StoreMatrix(&this->matrix);
 			this->visibility = GetModelVisibility(this->model, &this->depth);
 			PopMatrix();
 			this->m_fZ = this->depth;

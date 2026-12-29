@@ -28,7 +28,7 @@ struct GraphNode {
 struct BoxGraph {
 	UINT            nodeCount;  // 0x00
 	GraphNode * nodes;      // 0x04
-	float *         matrix;     // 0x08, from the world's space to the graph's, NULL for none
+	D3DMATRIX *     matrix;     // 0x08, from the world's space to the graph's, NULL for none
 };
 
 // What the search knows of a node: where it was reached from and at what cost
@@ -61,7 +61,7 @@ struct GraphSearch {
 	int             goal;      // 0x18
 
 	GraphSearch();
-	UINT FindContainingBox(float * point);                                     // the node that contains point, or -1
+	UINT FindContainingBox(D3DVECTOR * point);                                     // the node that contains point, or -1
 	BOOL RunSearch();                                                  // FALSE when the goal cannot be reached
 	void FindRoute(RouteStep * route, int start, int goal);         // the route from start to goal
 };

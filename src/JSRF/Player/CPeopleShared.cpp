@@ -35,15 +35,15 @@ void CPeopleShared::CopyPlayers() {
 			this->speeds[this->count] = player->speedForwards;
 			memcpy(&this->angles[this->count], player->angles, sizeof(player->angles));
 			PushIdentityMatrix();
-			float forward[4];
-			forward[0] = 0.0f;
-			forward[1] = 0.0f;
-			forward[2] = 1.0f;
-			forward[3] = 0.0f;
+			D3DVECTOR4 forward;
+			forward.x = 0.0f;
+			forward.y = 0.0f;
+			forward.z = 1.0f;
+			forward.w = 0.0f;
 			RotateX(player->angles[0]);
 			RotateZ(player->angles[2]);
 			RotateY(player->angles[1]);
-			TransformNormal(this->directions[this->count], forward);
+			TransformNormal((D3DVECTOR *)&this->directions[this->count], (D3DVECTOR *)&forward);
 			PopMatrix();
 		}
 		this->count++;   // a defect: a missing player counts too, as one that stands at the origin or where it was last

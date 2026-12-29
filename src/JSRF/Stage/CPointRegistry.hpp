@@ -57,8 +57,6 @@ struct PointQuery {
 	PointQuery *   next;       // 0x68
 };
 
-float __fastcall DistanceXZ(float * point, float * query);
-
 // vtable 0x001CC618
 struct CPointRegistry {
 	struct RegisteredPoint *   buckets[256];     // 0x004, by the low byte of the id

@@ -117,7 +117,7 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 	case eDRAWPHASE_OPAQUE1:
 	case eDRAWPHASE_SORTED2: {
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -148,8 +148,8 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 				continue;
 			}
 			PushMatrix();
-			TranslateNegativeCoord(&(*portrait)->meshes->placement.position.x);
-			TranslateCoord(&place->x);
+			TranslateNegativeCoord(&(*portrait)->meshes->placement.position);
+			TranslateCoord(place);
 			if (menu->GetPageSelection(ePAUSEPAGE_CHARACTERS) != i) {
 				if (menu->GetItemValue(ePAUSEPAGE_CHARACTERS, i) == 0) {
 					(*portrait)->Draw(NULL, 0.0f);

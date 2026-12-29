@@ -25,14 +25,14 @@ int CPlayer::MoveWallRide(int * push) {
 	D3DVECTOR body;
 	CollisionContact contacts[20];
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
-	TranslateCoord(&this->triangleMove.x);
-	TranslateCoord(&this->contactPush.x);
+	TranslateCoord(&this->position);
+	TranslateCoord(&this->triangleMove);
+	TranslateCoord(&this->contactPush);
 	RotateY(this->angles[1]);
 	RotateX(-this->savedPitch);
-	TransformVertex(&body.x, &this->probePoints[22].x);
+	TransformVertex(&body, &this->probePoints[22]);
 	Translate(0.0f, 0.0f, this->speedForwards);
-	TransformVertex(&next.x, &this->probePoints[22].x);
+	TransformVertex(&next, &this->probePoints[22]);
 	PopMatrix();
 	this->triangleMove.x = 0.0f;
 	this->triangleMove.y = 0.0f;
@@ -44,19 +44,19 @@ int CPlayer::MoveWallRide(int * push) {
 	pos = next;
 	if (this->stageQuery.results.stageResultCnt > 0 || this->stageQuery.results.objectResultCnt > 0 || this->stageQuery.results.stageGrindPathResultCnt > 0 || this->stageQuery.results.objectGrindPathResultCnt > 0) {
 		PushIdentityMatrix();
-		TranslateCoord(&pos.x);
+		TranslateCoord(&pos);
 		RotateY(this->angles[1]);
 		RotateX(-this->savedPitch);
-		TranslateCoord(&this->probePoints[22].x);
-		TransformVertex(&ray[0].x, NULL);
+		TranslateCoord(&this->probePoints[22]);
+		TransformVertex(&ray[0], NULL);
 		side.x = this->stats->move[this->invincible].wallProbe[0];
 		side.y = 0.0f;
 		side.z = 0.0f;
-		TransformVertex(&ray[1].x, &side.x);
+		TransformVertex(&ray[1], &side);
 		side.x = -this->stats->move[this->invincible].wallProbe[0];
 		side.y = 0.0f;
 		side.z = 0.0f;
-		TransformVertex(&ray[2].x, &side.x);
+		TransformVertex(&ray[2], &side);
 		PopMatrix();
 		BOOL wall = FALSE;
 		if (this->wallOnLeft) {
@@ -84,14 +84,14 @@ int CPlayer::MoveWallRide(int * push) {
 			normal.y = 0.0f;
 			vNormalized(&normal, &normal);
 			PushIdentityMatrix();
-			TranslateCoord(&pos.x);
+			TranslateCoord(&pos);
 			RotateY(heading);
 			RotateX(-this->savedPitch);
-			TransformVertex(&points[0].x, &this->probePoints[23].x);
-			TransformVertex(&points[1].x, &this->probePoints[24].x);
-			TransformVertex(&points[2].x, &this->probePoints[25].x);
-			TransformVertex(&points[3].x, &this->probePoints[26].x);
-			TransformVertex(&points[4].x, &this->probePoints[27].x);
+			TransformVertex(&points[0], &this->probePoints[23]);
+			TransformVertex(&points[1], &this->probePoints[24]);
+			TransformVertex(&points[2], &this->probePoints[25]);
+			TransformVertex(&points[3], &this->probePoints[26]);
+			TransformVertex(&points[4], &this->probePoints[27]);
 			PopMatrix();
 			UINT count = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, eSURFACEMASK_WALLS, 2.0f);
 			count = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, count, eSURFACEMASK_WALLS, 2.0f);
@@ -126,16 +126,16 @@ int CPlayer::MoveWallRide(int * push) {
 		}
 	}
 	PushIdentityMatrix();
-	TranslateCoord(&pos.x);
+	TranslateCoord(&pos);
 	RotateY(this->angles[1]);
 	RotateX(-this->savedPitch);
 	Translate(-this->probePoints[22].x, -this->probePoints[22].y, -this->probePoints[22].z);
-	TransformVertex(&this->position.x, NULL);
-	TransformVertex(&this->bodyPoints[0].x, &this->probePoints[23].x);
-	TransformVertex(&this->bodyPoints[1].x, &this->probePoints[24].x);
-	TransformVertex(&this->bodyPoints[2].x, &this->probePoints[25].x);
-	TransformVertex(&this->bodyPoints[3].x, &this->probePoints[26].x);
-	TransformVertex(&this->bodyPoints[4].x, &this->probePoints[27].x);
+	TransformVertex(&this->position, NULL);
+	TransformVertex(&this->bodyPoints[0], &this->probePoints[23]);
+	TransformVertex(&this->bodyPoints[1], &this->probePoints[24]);
+	TransformVertex(&this->bodyPoints[2], &this->probePoints[25]);
+	TransformVertex(&this->bodyPoints[3], &this->probePoints[26]);
+	TransformVertex(&this->bodyPoints[4], &this->probePoints[27]);
 	PopMatrix();
 	return result;
 }
@@ -160,17 +160,17 @@ int CPlayer::MovePipeAir(int * push, int wantsHandplant) {
 		if (this->position.y >= ground.y) {
 			ground.y = this->position.y;
 			PushIdentityMatrix();
-			TranslateCoord(&ground.x);
+			TranslateCoord(&ground);
 			RotateY(this->lipHeading);
 			Translate(0.0f, this->verticalSpeed, 0.0f);
-			TransformVertex(&step.x, NULL);
+			TransformVertex(&step, NULL);
 			PopMatrix();
 			PushIdentityMatrix();
-			TranslateCoord(&step.x);
+			TranslateCoord(&step);
 			RotateX(this->angles[0]);
 			RotateZ(this->angles[2]);
 			RotateY(this->angles[1]);
-			TransformVertex(&next.x, &this->probePoints[8].x);
+			TransformVertex(&next, &this->probePoints[8]);
 			PopMatrix();
 			onWall = TRUE;
 		} else {
@@ -179,19 +179,19 @@ int CPlayer::MovePipeAir(int * push, int wantsHandplant) {
 	}
 	if (!onWall) {
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
-		TranslateCoord(&this->triangleOffset.x);
-		TranslateCoord(&this->contactPush.x);
+		TranslateCoord(&this->position);
+		TranslateCoord(&this->triangleOffset);
+		TranslateCoord(&this->contactPush);
 		RotateY(this->lipHeading);
 		Translate(0.0f, this->verticalSpeed, this->speedForwards);
-		TransformVertex(&step.x, NULL);
+		TransformVertex(&step, NULL);
 		PopMatrix();
 		PushIdentityMatrix();
-		TranslateCoord(&step.x);
+		TranslateCoord(&step);
 		RotateX(this->angles[0]);
 		RotateZ(this->angles[2]);
 		RotateY(this->angles[1]);
-		TransformVertex(&next.x, &this->probePoints[8].x);
+		TransformVertex(&next, &this->probePoints[8]);
 		PopMatrix();
 	}
 	this->triangleMove.x = 0.0f;
@@ -220,16 +220,16 @@ int CPlayer::MovePipeAir(int * push, int wantsHandplant) {
 	}
 	if (this->stageQuery.results.stageResultCnt > 0 || this->stageQuery.results.objectResultCnt > 0 || this->stageQuery.results.stageGrindPathResultCnt > 0 || this->stageQuery.results.objectGrindPathResultCnt > 0) {
 		PushIdentityMatrix();
-		TranslateCoord(&pos.x);
+		TranslateCoord(&pos);
 		RotateX(this->angles[0]);
 		RotateZ(this->angles[2]);
 		RotateY(this->angles[1]);
 		Translate(-this->probePoints[8].x, -this->probePoints[8].y, -this->probePoints[8].z);
-		TransformVertex(&points[0].x, &this->probePoints[9].x);
-		TransformVertex(&points[1].x, &this->probePoints[10].x);
-		TransformVertex(&points[2].x, &this->probePoints[11].x);
-		TransformVertex(&points[3].x, &this->probePoints[12].x);
-		TransformVertex(&points[4].x, &this->probePoints[13].x);
+		TransformVertex(&points[0], &this->probePoints[9]);
+		TransformVertex(&points[1], &this->probePoints[10]);
+		TransformVertex(&points[2], &this->probePoints[11]);
+		TransformVertex(&points[3], &this->probePoints[12]);
+		TransformVertex(&points[4], &this->probePoints[13]);
 		PopMatrix();
 		UINT count = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
 		count = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
@@ -261,18 +261,18 @@ int CPlayer::MovePipeAir(int * push, int wantsHandplant) {
 	}
 	this->bodyPoint5 = pos;
 	PushIdentityMatrix();
-	TranslateCoord(&pos.x);
+	TranslateCoord(&pos);
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
 	RotateY(this->angles[1]);
-	TransformVertex(&this->bodyPoint6.x, &g_bodyPoint6Offset.x);
+	TransformVertex(&this->bodyPoint6, &g_bodyPoint6Offset);
 	Translate(-this->probePoints[8].x, -this->probePoints[8].y, -this->probePoints[8].z);
-	TransformVertex(&this->position.x, NULL);
-	TransformVertex(&this->bodyPoints[0].x, &this->probePoints[9].x);
-	TransformVertex(&this->bodyPoints[1].x, &this->probePoints[10].x);
-	TransformVertex(&this->bodyPoints[2].x, &this->probePoints[11].x);
-	TransformVertex(&this->bodyPoints[3].x, &this->probePoints[12].x);
-	TransformVertex(&this->bodyPoints[4].x, &this->probePoints[13].x);
+	TransformVertex(&this->position, NULL);
+	TransformVertex(&this->bodyPoints[0], &this->probePoints[9]);
+	TransformVertex(&this->bodyPoints[1], &this->probePoints[10]);
+	TransformVertex(&this->bodyPoints[2], &this->probePoints[11]);
+	TransformVertex(&this->bodyPoints[3], &this->probePoints[12]);
+	TransformVertex(&this->bodyPoints[4], &this->probePoints[13]);
 	PopMatrix();
 	this->railFrontOnly = 0;
 	this->ignoreHalfpipe = 0;
@@ -1014,7 +1014,7 @@ void CPlayer::ThrowHeldBall() {
 		RotateX(this->angles[0]);
 		RotateZ(this->angles[2]);
 		RotateY(this->angles[1]);
-		TransformNormal(&direction.x, &forward.x);
+		TransformNormal(&direction, &forward);
 		PopMatrix();
 		g_CarriedBall.ThrowBall(this->controllerIndex, -1, &this->attachPointsWorld[ePLAYERPOINT_THROW], &direction, this->bodyPoints, CCarriedBall::THROW_HIGH_LAUNCH);
 		this->heldItem = ITEM_NONE;

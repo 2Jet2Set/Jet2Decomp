@@ -190,7 +190,7 @@ CPatcar::~CPatcar() {
 // Status: matching
 // The car with its tag, its lights and its shadow
 void CPatcar::Draw(unsigned phase) {
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	switch (phase) {
 	case eDRAWPHASE_SORTED1: {
 		RotateY(this->owner->angles.y + 0x8000);
@@ -226,8 +226,8 @@ void CPatcar::Draw(unsigned phase) {
 		return;
 	}
 	case eDRAWPHASE_DEPTH1:
-		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->viewSphere.z;
+		TransformVertex(&this->viewSphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		this->owner->m_fZ = this->viewSphere.centre.z;
 		return;
 	case eDRAWPHASE_SORTED3:
 		if (this->visibility != eVISIBILITY_HIDDEN && !(this->owner->flags & FLAG_WRECK)) {
@@ -255,7 +255,7 @@ void CPatcar::Draw(unsigned phase) {
 // Status: matching
 // As Draw, without the tag
 void CPatcar::DrawFreezeCam(unsigned phase) {
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	switch (phase) {
 	case eDRAWPHASE_SORTED1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
@@ -278,8 +278,8 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 		return;
 	}
 	case eDRAWPHASE_DEPTH1:
-		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->viewSphere.z;
+		TransformVertex(&this->viewSphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		this->owner->m_fZ = this->viewSphere.centre.z;
 		return;
 	case eDRAWPHASE_SORTED3:
 		if (this->visibility != eVISIBILITY_HIDDEN) {
@@ -382,7 +382,7 @@ void CPatcar::BlowUp() {
 		this->counter = 0;
 		this->state = STATE_REMOVE;
 		PushMatrix();
-		TranslateCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position);
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
@@ -412,8 +412,8 @@ void CPatcar::QueueCollision() {
 		}
 	} else {
 		for (UINT i = 0; i < 4; i++) {
-			TransformVertex(&this->bounds[i].x, &g_patcarTopCorners[i].x);
-			TransformVertex(&this->bounds[4 + i].x, &g_patcarBottomCorners[i].x);
+			TransformVertex(&this->bounds[i], &g_patcarTopCorners[i]);
+			TransformVertex(&this->bounds[4 + i], &g_patcarBottomCorners[i]);
 			g_collisionManager.makeAABB(&this->queries[i].bounds, &this->bounds[i], 1, 7.0f);
 			g_collisionManager.addQuery(&this->queries[i], this->owner->m_ActID);
 		}
@@ -637,7 +637,7 @@ void CPatcar::SettleCorners() {
 	PushIdentityMatrix();
 	RotateX(-this->owner->angles.x);
 	RotateY(-this->owner->angles.y);
-	TransformNormal(&axis.x, &axis.x);
+	TransformNormal(&axis, &axis);
 	PopMatrix();
 	this->owner->angles.z = -ATan(axis.y, axis.x);
 }
@@ -655,8 +655,8 @@ void CPatcar::WalkToPlayer() {
 	if (!(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->AdjustSpeed(1.7592592f);
 	}
-	this->TurnTowardPoint(&this->owner->angles.x, distance, &toPlayer.x);
-	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->direction.x);
+	this->TurnTowardPoint(&this->owner->angles.x, distance, &toPlayer);
+	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->direction);
 	this->position.x = this->direction.x * this->owner->speed + this->position.x;
 	this->position.z = this->direction.z * this->owner->speed + this->position.z;
 }

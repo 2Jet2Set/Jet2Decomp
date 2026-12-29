@@ -34,12 +34,12 @@ CThrownPickup::CThrownPickup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, 
 // Status: matching
 void CThrownPickup::PlaceQueryBox() {
 	PushMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	D3DVECTOR up;
 	up.x = 0.0f;
 	up.y = this->radius;
 	up.z = 0.0f;
-	TransformVertex(&this->center.x, &up.x);
+	TransformVertex(&this->center, &up);
 	g_collisionManager.makeAABB(&this->query.bounds, &this->center, 1, this->radius);
 	g_collisionManager.addQuery(&this->query, -1);
 	PopMatrix();
@@ -91,11 +91,11 @@ void __cdecl SpawnPickupPair(D3DVECTOR * position, D3DVECTOR * direction) {
 	RotateY(angle);
 	D3DVECTOR spawn = *position;
 	D3DVECTOR velocity;
-	TransformNormal(&velocity.x, &g_pickupRightDirection.x);
+	TransformNormal(&velocity, &g_pickupRightDirection);
 	vAddProd(&spawn, &velocity, 10.0f);
 	new CThrownPickup(mission, eACTID_NOTINDEXED, eACTFLAG_NONE, &spawn, &velocity, 1);
 	spawn = *position;
-	TransformNormal(&velocity.x, &g_pickupLeftDirection.x);
+	TransformNormal(&velocity, &g_pickupLeftDirection);
 	vAddProd(&spawn, &velocity, 10.0f);
 	new CThrownPickup(mission, eACTID_NOTINDEXED, eACTFLAG_NONE, &spawn, &velocity, 1);
 	PopMatrix();
@@ -115,7 +115,7 @@ void CThrownPickup::Exec0Default() {
 		if (this->flightFrames < 0x4B0) {
 			list->allocatedPickups->position = this->previous;
 			PushMatrix();
-			TranslateCoord(&this->previous.x);
+			TranslateCoord(&this->previous);
 			g_collisionManager.TransformSphereCollider(list->allocatedPickups->query.collider, &g_colliderSphereTemplatePickup);
 			PopMatrix();
 			vSum(&this->position, &this->previous, &this->velocity);

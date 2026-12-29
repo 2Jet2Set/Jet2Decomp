@@ -52,11 +52,11 @@ CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Stag
 	SwingDoorRecord * table = (SwingDoorRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_SWINGDOORS);
 	this->data = table[entry];
 	PushIdentityMatrix();
-	TranslateCoord(&this->placement.position.x);
+	TranslateCoord(&this->placement.position);
 	RotateCoord(this->placement.angles, 0);
-	TranslateCoord(&this->data.objectOffset.x);
+	TranslateCoord(&this->data.objectOffset);
 	D3DVECTOR4 position;
-	GetTranslate(&position.x);
+	GetTranslate((D3DVECTOR *)&position);
 	GetRotationCoord(this->angles, 0);
 	PopMatrix();
 	this->position.x = position.x;
@@ -77,7 +77,7 @@ CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Stag
 	this->models[1] = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.model1Key);
 	if (this->models[0] != NULL && this->models[1] != NULL) {
 		if (this->data.radius == 0.0f) {
-			this->radius = this->models[0]->meshes->sphere.w;
+			this->radius = this->models[0]->meshes->sphere.radius;
 		} else {
 			this->radius = this->data.radius;
 		}
@@ -212,7 +212,7 @@ void CSwingDoors::Exec1Default() {
 			if ((result->otherType == eCOLLIDERTYPE_PLAYER || result->otherType == eCOLLIDERTYPE_ENEMY) && vNorm(&result->otherVelocity) > 0.1f) {
 				PushIdentityMatrix();
 				RotateY(this->angles[1]);
-				TransformVertex(&xAxis.x, &xAxis.x);
+				TransformVertex(&xAxis, &xAxis);
 				if (xAxis.z * result->normal.x - xAxis.x * result->normal.z < 0.0f) {
 					this->touchSide = -1.0f;
 				} else {
@@ -268,14 +268,14 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_SORTED1:
 		PushMatrix();
-		LoadMatrix(this->matrix);
+		LoadMatrix(&this->matrix);
 		if (this->touchSide <= 0.0f) {
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		}
 		if (this->models[0] != NULL) {
 			this->models[0]->stage1VOffset = this->lightValue;
 			PushMatrix();
-			TranslateCoord(&this->data.model0Offset.x);
+			TranslateCoord(&this->data.model0Offset);
 			if (this->touchSide <= 0.0f) {
 				ScaleZ(this->touchSide);
 			}
@@ -285,7 +285,7 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 		if (this->models[1] != NULL) {
 			this->models[1]->stage1VOffset = this->lightValue;
 			PushMatrix();
-			TranslateCoord(&this->data.model1Offset.x);
+			TranslateCoord(&this->data.model1Offset);
 			if (this->touchSide <= 0.0f) {
 				ScaleZ(this->touchSide);
 			}
@@ -299,10 +299,10 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 		break;
 	case eDRAWPHASE_DEPTH1:
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateCoord(this->angles, 0);
 		ScaleCoord(this->scale);
-		StoreMatrix(this->matrix);
+		StoreMatrix(&this->matrix);
 		this->visibility = GetModelVisibility(this->models[0], &this->depth);
 		if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 			this->visible = 1;

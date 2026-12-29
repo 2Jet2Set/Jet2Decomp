@@ -64,7 +64,7 @@ CStageChildObject::CStageChildObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 		}
 		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_MODEL, this->data.modelKey);
 		if (this->model != NULL) {
-			this->radius = this->model->meshes->sphere.w;
+			this->radius = this->model->meshes->sphere.radius;
 			if (this->data.motionKey != -1) {
 				this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_MOTION, this->data.motionKey);
 			}
@@ -380,7 +380,7 @@ void CStageChildObject::DrawListDefault(unsigned phase) {
 					this->model->alphaOverride = (float)this->alpha * 0.003921569f;
 				}
 				PushMatrix();
-				LoadMatrix(this->matrix);
+				LoadMatrix(&this->matrix);
 				this->model->stage1VOffset = this->lightValue;
 				this->model->Draw(this->motion, this->frame);
 				PopMatrix();
@@ -397,18 +397,18 @@ void CStageChildObject::DrawListDefault(unsigned phase) {
 				here.z = 0.0f;
 				PushMatrix();
 				if (!(this->flags & FLAG_FLIES)) {
-					TranslateCoord(&this->placement.position.x);
+					TranslateCoord(&this->placement.position);
 					RotateCoord(this->placement.angles, 0);
 					ScaleCoord(this->placement.scale);
-					TranslateCoord(&this->data.offset.x);
+					TranslateCoord(&this->data.offset);
 					RotateCoord(this->baseAngles, 0);
 				} else {
-					TranslateCoord(&this->position.x);
+					TranslateCoord(&this->position);
 					TranslateY(this->lift * -1.0f);
 					RotateCoord(this->angles, 0);
 					ScaleCoord(this->scale);
 				}
-				TransformVertex(&here.x, &here.x);
+				TransformVertex(&here, &here);
 				this->m_fZ = here.z;
 				if ((this->data.flags & RECORD_PASSES) && this->state == STATE_FLY) {
 					this->visibility = GetModelVisibility((this->model), &this->depth);
@@ -416,7 +416,7 @@ void CStageChildObject::DrawListDefault(unsigned phase) {
 						this->state = STATE_GONE;
 					}
 				}
-				StoreMatrix(this->matrix);
+				StoreMatrix(&this->matrix);
 				PopMatrix();
 			}
 			break;
@@ -438,7 +438,7 @@ void CStageChildObject::InheritParentMotion() {
 	CStageHitObject * owner = (CStageHitObject *)g_lpActMan->GetAction(this->parent);
 	PushMatrix();
 	IdentityMatrix();
-	TranslateCoord(&owner->position.x);
+	TranslateCoord(&owner->position);
 	TranslateY(owner->lift * -1.0f);
 	RotateCoord(owner->baseAngles, 0);
 	RotateCoord(owner->angles, 0);
@@ -448,7 +448,7 @@ void CStageChildObject::InheritParentMotion() {
 	turn[1] = (int)(owner->data.turn[1] * 182.04445f);
 	turn[2] = (int)(owner->data.turn[2] * 182.04445f);
 	RotateCoord(turn, 0);
-	TransformVertex(&direction.x, &direction.x);
+	TransformVertex(&direction, &direction);
 	vNormalized(&direction, &direction);
 	vNormalized(&heading, &owner->velocity);
 	float speed = vNorm(&owner->velocity);
@@ -456,9 +456,9 @@ void CStageChildObject::InheritParentMotion() {
 	this->velocity.y = (direction.y + owner->velocity.y) * speed * 0.6f;
 	this->velocity.z = (direction.z + owner->velocity.z) * speed * 0.6f;
 	PopMatrix();
-	TranslateCoord(&this->data.offset.x);
+	TranslateCoord(&this->data.offset);
 	RotateCoord(this->baseAngles, 0);
-	GetTranslate(&this->position.x);
+	GetTranslate(&this->position);
 	GetRotationCoord(this->angles, 0);
 	PopMatrix();
 }

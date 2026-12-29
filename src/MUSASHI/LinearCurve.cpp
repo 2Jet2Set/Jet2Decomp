@@ -53,7 +53,7 @@ done:
 // Address: 0x0015F3F0
 // Status: matching
 // out = key0 + (key1 - key0) * t, the keys themselves for 0 and 1
-__declspec(naked) void __fastcall InterpolateLinear(CurveKeys * keys, float * out, float t) {
+__declspec(naked) void __fastcall InterpolateLinear(CurveKeys * keys, D3DVECTOR4 * out, float t) {
 __asm {
 	mov eax, dword ptr [esp+4]
 	cmp eax, 0
@@ -109,7 +109,7 @@ void __stdcall CLinearCurve::SelectSegment(int segment) {
 
 // Address: 0x0015F4C0
 // Status: matching
-void __stdcall CLinearCurve::InterpolateSegment(float * out, float t) {
+void __stdcall CLinearCurve::InterpolateSegment(D3DVECTOR4 * out, float t) {
 	InterpolateLinear(this->keys, out, t);
 }
 
@@ -129,7 +129,7 @@ void __stdcall CLinearCurve::GetPoint(D3DVECTOR4 * out, float t) {
 			float position = t * this->scale;
 			int segment = tint(position);
 			SetCurrentSegment(this->keys, segment);
-			InterpolateLinear(this->keys, (float *)out, position - segment);
+			InterpolateLinear(this->keys, out, position - segment);
 		} else {
 			CopyKey(out, this->keys->first + this->keys->stride * this->keys->last);
 		}
@@ -248,7 +248,7 @@ done:
 // Address: 0x0015F6B0
 // Status: matching
 // out = the sum of the four keys times their weights at 255 * t
-__declspec(naked) void __fastcall InterpolateCubic(CurveKeys * keys, float * out, float t) {
+__declspec(naked) void __fastcall InterpolateCubic(CurveKeys * keys, D3DVECTOR4 * out, float t) {
 __asm {
 	push ebx
 	mov eax, 0xff
@@ -296,7 +296,7 @@ void __stdcall CCubicCurveBase::SelectSegment(int segment) {
 
 // Address: 0x0015F750
 // Status: matching
-void __stdcall CCubicCurveBase::InterpolateSegment(float * out, float t) {
+void __stdcall CCubicCurveBase::InterpolateSegment(D3DVECTOR4 * out, float t) {
 	InterpolateCubic(this->keys, out, t);
 }
 
@@ -309,7 +309,7 @@ void __stdcall CCubicCurve::GetPoint(D3DVECTOR4 * out, float t) {
 			float position = t * this->scale;
 			int segment = tint(position);
 			SetCubicSegment(this->keys, segment);
-			InterpolateCubic(this->keys, (float *)out, position - segment);
+			InterpolateCubic(this->keys, out, position - segment);
 		} else {
 			CopyLastKey((float *)out, this->keys);
 		}

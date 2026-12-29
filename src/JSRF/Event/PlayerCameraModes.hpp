@@ -10,9 +10,8 @@ What the modes of PlayerCamera share, and the routes of the computer players for
 #include "../Hud/ScreenVertex.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/CFlagList.hpp"
+#include "../Core/GameHelpers.hpp" // Volume
 #include "../../MUSASHI/MMath.hpp"
-
-float __fastcall DistanceXZ(float * from, float * to);
 
 // The offsets of the eye and the target from the player, and the fields of view
 extern D3DVECTOR g_wallrideEyeOffset;
@@ -31,13 +30,11 @@ extern D3DVECTOR g_handplantTargetOffset;
 
 // A corner of the quad that shows the boost
 struct BoostQuadVertex {
-	float x;
-	float y;
-	float z;
-	float u0;
-	float v0;
-	float u1;
-	float v1;
+	D3DVECTOR position;
+	float     u0;
+	float     v0;
+	float     u1;
+	float     v1;
 };
 extern BoostQuadVertex g_boostQuadVertices[4];
 extern WORD             g_boostQuadIndices[6];
@@ -62,7 +59,7 @@ enum ePATHNODE {
 // The way of a computer player: a list of entries, each a condition (a graph) or a target. A target is a set
 // of graphs and what it wants to reach.
 struct PathNode {
-	BYTE      pad_0x00[0x90]; // the volume of the node
+	Volume    volume;         // 0x00
 	D3DVECTOR position;       // 0x90
 	UINT      kind;           // 0x9C, ePATHNODE
 	BYTE      pad_0xA0[0xAC - 0xA0];

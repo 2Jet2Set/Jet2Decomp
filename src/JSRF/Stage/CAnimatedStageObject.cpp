@@ -70,7 +70,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 		this->model = this->models[0];
 		this->motion = this->motions[0];
 		if (this->model != NULL) {
-			this->radius = this->model->meshes->sphere.w;
+			this->radius = this->model->meshes->sphere.radius;
 			if ((this->data.flags & RECORD_NO_FADE) && this->model->drawMode == eMODELDRAW_BYMATERIAL) {
 				SET_MODEL_FLAG(this->model, eMODELFLAG_CULLED, FALSE);
 			}
@@ -142,7 +142,7 @@ void CAnimatedStageObject::Exec0Default() {
 		this->sphereQuery.collider = &this->collider;
 		PushMatrix();
 		IdentityMatrix();
-		TranslateCoord(&this->placement.position.x);
+		TranslateCoord(&this->placement.position);
 		RotateCoord(this->placement.angles, 0);
 		ScaleCoord(this->placement.scale);
 		g_collisionManager.PoseObject(this->collisionObject);
@@ -285,7 +285,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 			}
 			PushMatrix();
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
 			this->models[this->anim]->Draw(this->motions[this->anim], this->frame);
@@ -315,7 +315,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 				}
 				if (this->models[this->anim]->alphaOverride != 0.0f) {
 					PushMatrix();
-					LoadMatrix(this->matrix);
+					LoadMatrix(&this->matrix);
 					this->models[this->anim]->Draw(this->motions[this->anim], this->frame);
 					PopMatrix();
 				}
@@ -334,7 +334,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 				}
 				PushMatrix();
-				LoadMatrix(this->matrix);
+				LoadMatrix(&this->matrix);
 				this->models[this->anim]->Draw(this->motions[this->anim], this->frame);
 				PopMatrix();
 				if ((this->data.flags & RECORD_BLENDED) && g_alphaBlendEnabled != blend) {
@@ -347,10 +347,10 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_DEPTH1:
 	case eDRAWPHASE_DEPTH2:
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateCoord(this->angles, 0);
 		ScaleCoord(this->scale);
-		StoreMatrix(this->matrix);
+		StoreMatrix(&this->matrix);
 		this->visibility = GetModelVisibility(this->model, &this->depth);
 		if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 			this->visible = 1;

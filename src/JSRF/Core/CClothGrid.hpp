@@ -27,10 +27,10 @@ struct CClothGrid {
 	CModel *      model;          // 0x38
 	int             wobblePhase;  // 0x3C
 	FRNG            random;       // 0x40
-	float           matrix[16];   // 0x44, the matrix when the step started
+	D3DMATRIX       matrix;   // 0x44, the matrix when the step started
 	ClothGridNode *  nodes;              // 0x84, the root node and rows of columns nodes
 	UINT            sphereCount;  // 0x88
-	D3DVECTOR4      spheres[8];   // 0x8C, spheres (x, y, z, radius) the nodes keep out of
+	Sphere          spheres[8];   // 0x8C, what the nodes keep out of
 	UINT            columns;      // 0x10C
 	UINT            rows;         // 0x110
 	UINT            flags;        // 0x114
@@ -40,7 +40,7 @@ struct CClothGrid {
 	void PlaceNodesOnMeshes();
 	void StepNodes();
 	void PoseMeshes();
-	void AddSphere(void * sphere);
+	void AddSphere(Sphere * sphere);
 	void MakeGrid();
 	void DrawModel();
 };

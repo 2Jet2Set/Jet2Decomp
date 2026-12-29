@@ -36,11 +36,11 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 		ParentRecord * table = (ParentRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_PARENT);
 		this->data = table[entry];
 		PushIdentityMatrix();
-		TranslateCoord(&this->placement.position.x);
+		TranslateCoord(&this->placement.position);
 		RotateCoord(this->placement.angles, 0);
-		TranslateCoord(&this->data.offset.x);
+		TranslateCoord(&this->data.offset);
 		D3DVECTOR4 position;
-		GetTranslate(&position.x);
+		GetTranslate((D3DVECTOR *)&position);
 		GetRotationCoord(this->angles, 0);
 		PopMatrix();
 		this->position.x = position.x;
@@ -56,7 +56,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 		this->soundHandle = -1;
 		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.modelKey);
 		if (this->model != NULL) {
-			this->radius = this->model->meshes->sphere.w;
+			this->radius = this->model->meshes->sphere.radius;
 			if (this->data.boxKey != -1) {
 				this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_BOXPART, this->data.boxKey);
 				this->boxCollider.parts = new ColliderBoxPart;
@@ -116,7 +116,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 					spawn.kind = this->entries[i].kind;
 					spawn.placement.id = this->entries[i].id;
 					PushMatrix();
-					TranslateCoord(&this->position.x);
+					TranslateCoord(&this->position);
 					RotateCoord(this->angles, 0);
 					Translate(this->data.childOffset.x, this->data.childOffset.y, -this->data.childOffset.z);
 					degrees = -this->data.angles[0];
@@ -133,7 +133,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 					RotateY((int)(degrees * 182.04445f));
 					degrees = this->entries[i].angles[2];
 					RotateZ((int)(degrees * 182.04445f));
-					GetTranslate(&position.x);
+					GetTranslate((D3DVECTOR *)&position);
 					spawn.placement.position.x = position.x;
 					spawn.placement.position.y = position.y;
 					spawn.placement.position.z = position.z;
@@ -260,11 +260,11 @@ void CStageParentObject::Exec0Default() {
 		this->depth = 0.0f;
 		if (this->data.boxKey != -1) {
 			PushMatrix();
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
 			for (int i = 0; i < 8; i++) {
-				TransformVertex(&this->boxCollider.parts->corners[i].x, &this->boxTemplate->corners[i].x);
+				TransformVertex(&this->boxCollider.parts->corners[i], &this->boxTemplate->corners[i]);
 			}
 			PopMatrix();
 			this->boxCollider.parts->velocity = this->velocity;
@@ -335,7 +335,7 @@ void CStageParentObject::Exec1Default() {
 						RotateY((int)(degrees * 182.04445f));
 						degrees = (g_stageObjectRng.get() - 0.5f) * 45.0f;
 						RotateZ((int)(degrees * 182.04445f));
-						TransformNormal(&direction.x, &normal->x);
+						TransformNormal(&direction, normal);
 						PopMatrix();
 						vProd(&direction, &direction, g_stageObjectRng.get() * 2.5f);
 						switch (this->entries[i].kind) {
@@ -402,7 +402,7 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 				}
 				if (this->model->alphaOverride != 0.0f) {
 					PushMatrix();
-					LoadMatrix(this->matrix);
+					LoadMatrix(&this->matrix);
 					this->model->Draw(0, 0);
 					PopMatrix();
 				}
@@ -414,10 +414,10 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_DEPTH1:
 		case eDRAWPHASE_DEPTH2:
 			PushMatrix();
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
-			StoreMatrix(this->matrix);
+			StoreMatrix(&this->matrix);
 			this->visibility = GetModelVisibility(this->model, &this->depth);
 			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 				this->visible = 1;

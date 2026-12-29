@@ -150,8 +150,8 @@ struct CParticleSystem : CActBase {
 	float *   sizeOffsets;             // 0x88: a particle's own part of its size, three axes
 	BYTE *    baseFrames;            // 0x8C: the frame of the texture a particle starts with
 	int       sortCount;            // 0x90: length of the two
-	float     cameraMatrix[16];     // 0x94: stored by DrawListDefault
-	float     inverseRotation[16];     // 0xD4: the inverse of its rotation; turns things to the camera
+	D3DMATRIX cameraMatrix;     // 0x94: stored by DrawListDefault
+	D3DMATRIX inverseRotation;     // 0xD4: the inverse of its rotation; turns things to the camera
 	int       collideX;     // 0x114: the particles bounce off the walls across that axis
 	int       collideY;     // 0x118
 	int       collideZ;     // 0x11C

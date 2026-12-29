@@ -59,7 +59,7 @@ struct CStageCarObject : CActBase {
 	D3DVECTOR                startPosition;
 	D3DVECTOR                velocity;     // 0x108
 	int                      alpha;        // 0x114
-	float                    matrix[16];   // 0x118
+	D3DMATRIX                matrix;   // 0x118
 	int                      visibility;    // an eMODELVISIBILITY
 	float                    depth;    // becomes m_fZ
 	int                      counter;

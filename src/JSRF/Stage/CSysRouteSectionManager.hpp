@@ -10,11 +10,6 @@ of eight points that is entered and left through its two quads (kind 0) or a vol
 #include "PlaneRegionManager.hpp"
 #include "../Core/GameHelpers.hpp"
 
-// The planes of a volume, as in TagVolume
-struct SectionVolume {
-	D3DVECTOR vectors[12];
-};
-
 // The kinds of section
 enum eROUTESECTION {
 	eROUTESECTION_QUADS,    // crossed
@@ -26,7 +21,7 @@ enum eROUTESECTION {
 // is concerns the region's own team, and the data
 struct SectionSource {
 	int    kind;     // 0x00
-	void * data;     // 0x04, of kind 0 eight points, of the others a SectionVolume
+	void * data;     // 0x04, of kind 0 eight points, of the others a Volume
 };
 
 // A section
@@ -35,7 +30,7 @@ struct RegionSection {
 	BOOL          inverted;    // 0x004
 	TrianglePlane planes[4];   // 0x008, kind 0: two planes per quad
 	int           hit[32];     // 0x0C8, per member: its team while it is in the section, else -1
-	SectionVolume volume;      // 0x148, kinds 1 and 2
+	Volume volume;      // 0x148, kinds 1 and 2
 };
 
 struct SectionRegion {

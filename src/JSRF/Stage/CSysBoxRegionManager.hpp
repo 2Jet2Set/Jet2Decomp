@@ -10,13 +10,8 @@ made by the mission's commands, and the members, one per CPlayer, that are teste
 #include <xtl.h>
 #include "../Core/GameHelpers.hpp"
 
-// The planes of a volume, as in TagVolume
-struct AreaVolume {
-	D3DVECTOR vectors[12];
-};
-
 struct AreaSource {
-	AreaVolume * volumes; // 0x00
+	Volume * volumes; // 0x00
 	UINT                count;   // 0x04
 };
 
@@ -27,7 +22,7 @@ struct AreaHit {
 };
 
 struct BoxArea {
-	AreaVolume * volumes;   // 0x00, a copy of the source
+	Volume * volumes;   // 0x00, a copy of the source
 	UINT                count;     // 0x04
 	BoxArea * *     prevNext;  // 0x08
 	BoxArea *       next;      // 0x0C

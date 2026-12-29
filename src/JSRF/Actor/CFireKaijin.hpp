@@ -11,7 +11,7 @@ the targets of a point.
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "CFlameJet.hpp" // CFlameJet
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
-#include "../Stage/CPointRegistry.hpp" // DistanceXZ
+#include "../Stage/CPointRegistry.hpp" // g_pointRegistry
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
@@ -77,7 +77,7 @@ struct CFireKaijin : CMissionComponent {
 	D3DVECTOR           direction;   // 0x58
 	int                 angle;       // 0x64
 	D3DVECTOR           groundNormal;    // 0x68
-	D3DVECTOR4          viewSphere;      // 0x74
+	Sphere              viewSphere;      // 0x74
 	int                 pickupSpawned;    // 0x84
 	int                 visibility;  // 0x88, eVISIBILITY
 	UINT                blinkCount;      // 0x8C

@@ -35,7 +35,7 @@ void CLayeredModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nod
 	this->matrixCount = nodeCount;
 	if (nodeCount > 0 && !(this->flags & eMODELFLAG_WHOLEONLY)) {
 		this->meshes = new ModelMesh[nodeCount];
-		this->matrices = (ModelMatrix *)AllocAligned16(nodeCount * sizeof(ModelMatrix));
+		this->matrices = (D3DMATRIX *)AllocAligned16(nodeCount * sizeof(D3DMATRIX));
 		ModelMesh * cursor = this->meshes;
 		int index = 0;
 		this->BuildTree(nodes, &cursor, &index);
@@ -56,7 +56,7 @@ void CLayeredModel::Draw(Motion * anim, float frame) {
 	if (this->entryList != NULL) {
 		PushMatrix();
 		this->Animate(anim, frame);
-		LoadMatrix(this->matrices[0].m);
+		LoadMatrix(&this->matrices[0]);
 		if (IsMeshVisible(this->flags, this->wholeMesh)) {
 			if (this->drawMode == eMODELDRAW_WHOLEBYMATERIAL) {
 				this->DrawPartsByMaterial(this->matrices, this);
@@ -74,7 +74,7 @@ void CLayeredModel::Draw(Motion * anim, float frame) {
 void CLayeredModel::DrawAt(CModel * other) {
 	if (this->entryList != NULL) {
 		PushMatrix();
-		LoadMatrix(other->matrices[0].m);
+		LoadMatrix(&other->matrices[0]);
 		if (IsMeshVisible(this->flags, this->wholeMesh)) {
 			if (this->drawMode == eMODELDRAW_WHOLEBYMATERIAL) {
 				this->DrawPartsByMaterial(other->matrices, other);

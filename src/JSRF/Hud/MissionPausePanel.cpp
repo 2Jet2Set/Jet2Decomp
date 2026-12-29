@@ -94,7 +94,7 @@ void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
     case eDRAWPHASE_SORTED2: {
         int alpha = rint(this->timer * 255.0f);
         PushIdentityMatrix();
-        TranslateCoord(&this->position.x);
+        TranslateCoord(&this->position);
         if (this->background != NULL) this->background->Draw(NULL, 0.0f);
         g_pMGameGLInterface->SetDepthBias(-25.0f);
         if (this->noiseTop != NULL) this->noiseTop->Draw(NULL, 0.0f);

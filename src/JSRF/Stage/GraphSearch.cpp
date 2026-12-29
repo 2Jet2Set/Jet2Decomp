@@ -16,7 +16,7 @@ GraphSearch::GraphSearch() {
 // Address: 0x000BFF80
 // Status: matching
 // The index of the box that contains the point, which is given in the world's space; -1 without one.
-UINT GraphSearch::FindContainingBox(float * point) {
+UINT GraphSearch::FindContainingBox(D3DVECTOR * point) {
 	if (this->graph == NULL) {
 		return -1;
 	}
@@ -27,14 +27,14 @@ UINT GraphSearch::FindContainingBox(float * point) {
 		if (this->graph->matrix != NULL) {
 			PushMatrix();
 			LoadMatrix(this->graph->matrix);
-			TransformVertex(&local.x, point);
-			point = &local.x;
+			TransformVertex(&local, point);
+			point = &local;
 			PopMatrix();
 		}
 		for (UINT i = 0; i < count; i++, node++) {
-			if (node->min.x <= point[0] && point[0] < node->max.x
-				&& node->min.y <= point[1] && point[1] < node->max.y
-				&& node->min.z <= point[2] && point[2] < node->max.z) {
+			if (node->min.x <= point->x && point->x < node->max.x
+				&& node->min.y <= point->y && point->y < node->max.y
+				&& node->min.z <= point->z && point->z < node->max.z) {
 				return i;
 			}
 		}

@@ -163,7 +163,7 @@ struct CTrackCar : CActBase {
 	float                     deceleration;
 	D3DVECTOR                 partOffsets[2];
 	D3DVECTOR                 velocity;      // 0x9C, from the last frame to this one
-	float                     matrix[16];    // 0xA8
+	D3DMATRIX                 matrix;    // 0xA8
 	int                       visibility;
 	float                     depth;      // becomes m_fZ
 	int                       unused_0xF0;

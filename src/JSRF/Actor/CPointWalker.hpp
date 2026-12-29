@@ -74,7 +74,7 @@ struct CPointWalker : CMissionComponent {
 	virtual void  UpdateContacts() = 0;
 	virtual float WalkTowardPoint();
 	virtual float WalkTowardPointXZ();
-	virtual BOOL  TurnTowardPoint(int * angles, float distance, float * direction);
+	virtual BOOL  TurnTowardPoint(int * angles, float distance, D3DVECTOR * direction);
 
 	CPointWalker();
 	virtual ~CPointWalker();

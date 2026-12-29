@@ -54,7 +54,7 @@ void CSpreadingFire::QueueFlameQueries() {
 			D3DVECTOR away;
 			PushIdentityMatrix();
 			Rotate(&rotation);
-			TransformNormal(&away.x, &this->direction.x);
+			TransformNormal(&away, &this->direction);
 			PopMatrix();
 			vAddProd(&this->segmentTo, &away, 40.0f);
 			this->segmentFrom.y = this->segmentFrom.y + 20.0f;

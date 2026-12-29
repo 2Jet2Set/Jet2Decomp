@@ -197,7 +197,7 @@ void CCaption::DrawListDefault(unsigned phase) {
 			g_lightStack.SetPart(&light);
 			g_lightStack.ApplyPartLights(FALSE);
 		}
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		if (this->flags & eCAPTIONFLAG_HIGHER) {
 			TranslateY(8.0f);
 		}
@@ -646,12 +646,12 @@ void CCaption::DrawSingle() {
 			this->backModel->SetPartColour((rint(this->backAlpha * 255.0f) << 24) | 0xFFFFFF);
 		}
 		if (this->drawFlags & DRAW_IN_VIEWPORT) {
-			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
-			TranslateCoord(&this->backModel->meshes->placement.position.x);
-			TranslateCoord(&this->backModel->meshes->sphere.x);
+			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4]);
+			TranslateCoord(&this->backModel->meshes->placement.position);
+			TranslateCoord(&this->backModel->meshes->sphere.centre);
 			Scale(this->scale, this->scale, this->scale);
-			TranslateNegativeCoord(&this->backModel->meshes->sphere.x);
-			TranslateNegativeCoord(&this->backModel->meshes->placement.position.x);
+			TranslateNegativeCoord(&this->backModel->meshes->sphere.centre);
+			TranslateNegativeCoord(&this->backModel->meshes->placement.position);
 		}
 		this->backModel->Draw(this->animation, this->frame);
 		if (this->backAlpha < 1.0f) {
@@ -663,12 +663,12 @@ void CCaption::DrawSingle() {
 			this->models[0]->alphaOverride = this->alpha;
 		}
 		if (this->drawFlags & DRAW_IN_VIEWPORT) {
-			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
-			TranslateCoord(&this->models[0]->meshes->placement.position.x);
-			TranslateCoord(&this->models[0]->meshes->sphere.x);
+			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4]);
+			TranslateCoord(&this->models[0]->meshes->placement.position);
+			TranslateCoord(&this->models[0]->meshes->sphere.centre);
 			Scale(this->scale, this->scale, this->scale);
-			TranslateNegativeCoord(&this->models[0]->meshes->sphere.x);
-			TranslateNegativeCoord(&this->models[0]->meshes->placement.position.x);
+			TranslateNegativeCoord(&this->models[0]->meshes->sphere.centre);
+			TranslateNegativeCoord(&this->models[0]->meshes->placement.position);
 		}
 		this->models[0]->Draw(0, 0);
 		if (this->alpha < 1.0f) {
@@ -693,7 +693,7 @@ void CCaption::DrawLayered() {
 		}
 		PushMatrix();
 		if (this->drawFlags & DRAW_IN_VIEWPORT) {
-			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
+			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4]);
 		}
 		this->backModel->Draw(this->animation, this->frame);
 		PopMatrix();
@@ -707,7 +707,7 @@ void CCaption::DrawLayered() {
 		}
 		PushMatrix();
 		if (this->drawFlags & DRAW_IN_VIEWPORT) {
-			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
+			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4]);
 		}
 		this->models[2]->Draw(0, 0);
 		PopMatrix();
@@ -723,17 +723,17 @@ void CCaption::DrawLayered() {
 			PushMatrix();
 			TranslateZ(0.1f);
 			if (this->drawFlags & DRAW_IN_VIEWPORT) {
-				TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
+				TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4]);
 			}
 			if (this->kind != eCAPTION_FINALLAP) {
 				this->models[0]->Draw(this->animation3, this->frame3);
 			} else if (this->state == STATE_WORDS_FADE_IN) {
 				float s = (3.0f - (this->alpha + this->alpha)) * this->scale;
-				TranslateCoord(&this->models[0]->meshes->placement.position.x);
-				TranslateCoord(&this->models[0]->meshes->sphere.x);
+				TranslateCoord(&this->models[0]->meshes->placement.position);
+				TranslateCoord(&this->models[0]->meshes->sphere.centre);
 				Scale(s, s, s);
-				TranslateNegativeCoord(&this->models[0]->meshes->sphere.x);
-				TranslateNegativeCoord(&this->models[0]->meshes->placement.position.x);
+				TranslateNegativeCoord(&this->models[0]->meshes->sphere.centre);
+				TranslateNegativeCoord(&this->models[0]->meshes->placement.position);
 				this->models[0]->Draw(0, 0);
 			}
 			PopMatrix();
@@ -749,12 +749,12 @@ void CCaption::DrawLayered() {
 			}
 			PushMatrix();
 			if (this->drawFlags & DRAW_IN_VIEWPORT) {
-				TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
-				TranslateCoord(&this->models[0]->meshes->placement.position.x);
-				TranslateCoord(&this->models[0]->meshes->sphere.x);
+				TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4]);
+				TranslateCoord(&this->models[0]->meshes->placement.position);
+				TranslateCoord(&this->models[0]->meshes->sphere.centre);
 				Scale(this->scale, this->scale, this->scale);
-				TranslateNegativeCoord(&this->models[0]->meshes->sphere.x);
-				TranslateNegativeCoord(&this->models[0]->meshes->placement.position.x);
+				TranslateNegativeCoord(&this->models[0]->meshes->sphere.centre);
+				TranslateNegativeCoord(&this->models[0]->meshes->placement.position);
 			}
 			g_pMGameGLInterface->SetDepthBias(-26.0f);
 			this->models[0]->Draw(0, 0);
@@ -774,7 +774,7 @@ void CCaption::DrawLayered() {
 		}
 		PushMatrix();
 		if (this->drawFlags & DRAW_IN_VIEWPORT) {
-			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
+			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4]);
 		}
 		this->models[1]->Draw(0, 0);
 		PopMatrix();

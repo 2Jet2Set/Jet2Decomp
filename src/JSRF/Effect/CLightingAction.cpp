@@ -36,7 +36,7 @@ CLightingAction::~CLightingAction() {
 // Turns the light's direction into the camera's frame, hands it to the device and sets
 // the MUSASHI light vectors.
 void CLightingAction::DrawListDefault(unsigned phase) {
-	TransformNormal(&this->lightDirectionTransformed.x, &this->lightDirectionRaw.x);
+	TransformNormal(&this->lightDirectionTransformed, &this->lightDirectionRaw);
 	g_pMGameGLInterface->setLightDirection(&this->lightDirectionTransformed);
 	this->SetLightVectors();
 }
@@ -76,7 +76,7 @@ void CLightingAction::SetLightVectors() {
 		angleXY = 0;
 	}
 	RotateZ(-angleXY);
-	TransformNormal(&lightDirectionTransformed.x, &lightDirectionRaw->x);
+	TransformNormal((D3DVECTOR *)&lightDirectionTransformed, lightDirectionRaw);
 	if (lightDirectionTransformed.z != 0.0f) {
 		angleXZ = ATan(lightDirectionTransformed.x, lightDirectionTransformed.z);
 	} else if (lightDirectionTransformed.x > 0.0f) {
@@ -87,7 +87,7 @@ void CLightingAction::SetLightVectors() {
 		angleXZ = 0;
 	}
 	RotateY(-angleXZ);
-	TransformNormal(&lightDirectionTransformed.x, &lightDirectionTransformed.x);
+	TransformNormal((D3DVECTOR *)&lightDirectionTransformed, (D3DVECTOR *)&lightDirectionTransformed);
 	if (lightDirectionTransformed.z != 0.0f) {
 		angleYZ = ATan(lightDirectionTransformed.y, FAbs(lightDirectionTransformed.z));
 	} else if (lightDirectionTransformed.y > 0.0f) {
@@ -102,8 +102,8 @@ void CLightingAction::SetLightVectors() {
 	RotateZ(angleXY);
 	RotateY(angleXZ);
 	RotateX(angleYZ);
-	TransformNormal(&g_lpMusashi->lightAxisX.x, &g_lightAxisX.x);
-	TransformNormal(&g_lpMusashi->lightAxisDown.x, &g_lightAxisDown.x);
+	TransformNormal((D3DVECTOR *)&g_lpMusashi->lightAxisX, (D3DVECTOR *)&g_lightAxisX);
+	TransformNormal((D3DVECTOR *)&g_lpMusashi->lightAxisDown, (D3DVECTOR *)&g_lightAxisDown);
 	PopMatrix();
 }
 

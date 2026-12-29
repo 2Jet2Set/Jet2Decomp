@@ -46,7 +46,7 @@ struct CPauseMap : CDrawBase {
 	void DrawSoulMarkers();
 	void DrawBallMarker();
 	void DrawFlagMarker();
-	int HeadingBetween(float * from, float * to);
+	int HeadingBetween(D3DVECTOR * from, D3DVECTOR * to);
 	void StepPath();
 	void DrawPath();
 	void DrawMapItems();

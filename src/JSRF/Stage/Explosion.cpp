@@ -50,7 +50,7 @@ CLargeExplosion::CLargeExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	this->query.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
 	this->query.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	PushIdentityMatrix();
-	TranslateCoord(&position->x);
+	TranslateCoord(position);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &sphere);
 	PopMatrix();
 	g_missionPlayer->RequestSound(eSFXFILE_E_CMN, 3, position);
@@ -70,7 +70,7 @@ CSmallExplosion::CSmallExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	this->query.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
 	this->query.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	PushIdentityMatrix();
-	TranslateCoord(&position->x);
+	TranslateCoord(position);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &sphere);
 	PopMatrix();
 }
@@ -89,7 +89,7 @@ CLargeExplosion2::CLargeExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG F
 	this->query.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
 	this->query.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	PushIdentityMatrix();
-	TranslateCoord(&position->x);
+	TranslateCoord(position);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &sphere);
 	PopMatrix();
 	g_missionPlayer->RequestSound(eSFXFILE_E_CMN, 3, position);
@@ -109,7 +109,7 @@ CSmallExplosion2::CSmallExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG F
 	this->query.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
 	this->query.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	PushIdentityMatrix();
-	TranslateCoord(&position->x);
+	TranslateCoord(position);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &sphere);
 	PopMatrix();
 }

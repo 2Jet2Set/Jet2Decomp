@@ -409,7 +409,7 @@ BOOL CTitleScreen::UpdateControllerConnections() {
 inline void CTitleScreen::SetView() {
 	g_pMGameGLInterface->SetDepthBias(g_titleDepthBias[0]);
 	g_pMGameGLInterface->SetProjection(0xB6, 1.0f, 4000.0f);
-	LookAt((float *)&g_titleEye, (float *)&g_titleTarget, 0);
+	LookAt(&g_titleEye, &g_titleTarget, 0);
 }
 
 // Address: 0x0007DA10

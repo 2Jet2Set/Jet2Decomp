@@ -11,9 +11,9 @@ void * CSysExitNameRegionManager::AddRegion(void * regionSource) {
 	ExitNameRegion * region = new ExitNameRegion;
 	region->volume = source->volume;
 	region->name = source->name;
-	region->nameX = source->nameX;
-	region->nameY = source->nameY;
-	region->nameZ = source->nameZ;
+	region->namePosition.x = source->namePosition.x;
+	region->namePosition.y = source->namePosition.y;
+	region->namePosition.z = source->namePosition.z;
 	region->next = NULL;
 	*this->regionsTail = region;
 	region->prevNext = this->regionsTail;
@@ -66,10 +66,10 @@ void CSysExitNameRegionManager::TestMembers() {
 	for (ExitNameMember * member = this->members; member != NULL; member = member->next) {
 		member->active = FALSE;
 		for (ExitNameRegion * region = this->regions; region != NULL; region = region->next) {
-			if (IsInVolume((D3DVECTOR *)member, (D3DVECTOR *)region)) {
+			if (IsInVolume(&member->position, &region->volume)) {
 				member->active = TRUE;
 				member->name = region->name;
-				member->namePosition = *(D3DVECTOR *)&region->nameX;
+				member->namePosition = region->namePosition;
 				break;
 			}
 			if (member->active) {

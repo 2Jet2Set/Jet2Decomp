@@ -25,7 +25,7 @@ extern D3DVECTOR4 g_partLightAxisDown;
 // Address: 0x00046670
 // Status: matching
 void LightStack::LoadLightSettings(D3DVECTOR * position) {
-	StoreMatrix(this->savedMatrix);
+	StoreMatrix(&this->savedMatrix);
 	g_stageRegions.GetLightSettings(position, &this->parts[this->partIndex]);
 	this->currentPart = &this->parts[this->partIndex];
 	this->basePart = &this->parts[this->partIndex];
@@ -80,7 +80,7 @@ void LightStack::RotateLightVectors() {
 		angleXY = 0;
 	}
 	RotateZ(-angleXY);
-	TransformNormal(&r.x, &v->x);
+	TransformNormal((D3DVECTOR *)&r, (D3DVECTOR *)v);
 	if (r.z != 0.0f) {
 		angleXZ = ATan(r.x, r.z);
 	} else if (r.x > 0.0f) {
@@ -91,7 +91,7 @@ void LightStack::RotateLightVectors() {
 		angleXZ = 0;
 	}
 	RotateY(-angleXZ);
-	TransformNormal(&r.x, &r.x);
+	TransformNormal((D3DVECTOR *)&r, (D3DVECTOR *)&r);
 	if (r.z != 0.0f) {
 		angleYZ = ATan(r.y, FAbs(r.z));
 	} else if (r.y > 0.0f) {
@@ -106,8 +106,8 @@ void LightStack::RotateLightVectors() {
 	RotateZ(angleXY);
 	RotateY(angleXZ);
 	RotateX(angleYZ);
-	TransformNormal(&g_lpMusashi->lightAxisX.x, &g_partLightAxisX.x);
-	TransformNormal(&g_lpMusashi->lightAxisDown.x, &g_partLightAxisDown.x);
+	TransformNormal((D3DVECTOR *)&g_lpMusashi->lightAxisX, (D3DVECTOR *)&g_partLightAxisX);
+	TransformNormal((D3DVECTOR *)&g_lpMusashi->lightAxisDown, (D3DVECTOR *)&g_partLightAxisDown);
 	PopMatrix();
 }
 

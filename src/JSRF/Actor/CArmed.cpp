@@ -174,7 +174,7 @@ void MakeArmed(CMissionObject * owner) {
 	owner->playEventSound = PlayArmedSound;
 	int * angles = &owner->angles.x;
 	PushIdentityMatrix();
-	TranslateCoord(&owner->position.x);
+	TranslateCoord(&owner->position);
 	RotateZ(angles[2]);
 	RotateY(angles[1] + 0x8000);
 	RotateX(angles[0]);
@@ -184,7 +184,7 @@ void MakeArmed(CMissionObject * owner) {
 		member->walker = walk;
 		member->AddToOwner(prev, owner, i);
 		prev = member;
-		TransformVertex(&prev->position.x, &owner->formation[i].x);
+		TransformVertex(&prev->position, &owner->formation[i]);
 		member->nextPosition = prev->position;
 		prev->origin = prev->position;
 		prev->angles = owner->angles;
@@ -222,8 +222,8 @@ CArmed::CArmed(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	PoseTreeAtTime(this->model->meshes, this->pose1, 0, this->animation, 0.0f);
 	this->bodyQuery.collider = g_collisionManager.createColliderSphere(&g_armedSphere);
 	this->colliderTemplate = &g_armedSphere;
-	this->sweepFrom.w = 4.0f;
-	this->sweepTo.w = 4.0f;
+	this->sweepFrom.radius = 4.0f;
+	this->sweepTo.radius = 4.0f;
 	if (lpParent->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_armedTag, -1, -1, TRUE, 0.5f, eTAGTARGET_ENEMY, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
@@ -319,7 +319,7 @@ void CArmed::ReactToContacts() {
 				this->nextPosition.z += this->direction.z;
 				break;
 			}
-			g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
+			g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward);
 			float d = vDot(&this->direction, &forward);
 			this->speed = speed;
 			if (d > 0.7f) {
@@ -340,10 +340,10 @@ void CArmed::ReactToContacts() {
 			g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->direction);
 			this->flags = (this->flags & ~(eMEMBERFLAG_CLINGS | eMEMBERFLAG_GETSUP | eMEMBERFLAG_LIES)) | eMEMBERFLAG_THROWN;
 			PushIdentityMatrix();
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			this->model->Animate(this->pose1, 0.0f);
 			this->model->LoadMeshMatrix(eBONE_WAIST);
-			TransformVertex(&forward.x, NULL);
+			TransformVertex(&forward, NULL);
 			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effects != NULL) {
 				effects->CreateEffect(eEFFECT_KNOCKEDARMOUR, &forward, NULL);
@@ -355,7 +355,7 @@ void CArmed::ReactToContacts() {
 			this->flags &= ~eMEMBERFLAG_ARMOURED;
 			this->armour = 0;
 			this->model->LoadMeshMatrix(eBONE_HEAD);
-			TransformVertex(&forward.x, NULL);
+			TransformVertex(&forward, NULL);
 			this->owner->PlayEventSound(eENEMYSOUND_HIT, &forward);
 			this->owner->PlayEventSound(eENEMYSOUND_ARMOUROFF, &forward);
 			PopMatrix();

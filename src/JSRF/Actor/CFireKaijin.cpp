@@ -132,11 +132,11 @@ int __cdecl PlayFireKaijinSound(int event, D3DVECTOR * soundPosition) {
 // Address: 0x000D7EC0
 // Status: matching
 void CFireKaijin::Draw(unsigned phase) {
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:
-		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->viewSphere.z;
+		TransformVertex(&this->viewSphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		this->owner->m_fZ = this->viewSphere.centre.z;
 		break;
 	case eDRAWPHASE_SORTED2:
 		if (this->releasePoint != 0) {
@@ -187,11 +187,11 @@ void CFireKaijin::Draw(unsigned phase) {
 // Address: 0x000D8130
 // Status: matching
 void CFireKaijin::DrawFreezeCam(unsigned phase) {
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:
-		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->viewSphere.z;
+		TransformVertex(&this->viewSphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		this->owner->m_fZ = this->viewSphere.centre.z;
 		break;
 	case eDRAWPHASE_SORTED2:
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
@@ -288,7 +288,7 @@ void CFireKaijin::ChooseNextPoint() {
 	UINT nearest = 0;
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->points[i].targetCount > 0) {
-			float distance = DistanceXZ(&g_missionPlayer->playerPosition.x, &this->points[i].position.x);
+			float distance = DistanceXZ(&g_missionPlayer->playerPosition, &this->points[i].position);
 			if (distance < best) {
 				best = distance;
 				nearest = i;
@@ -346,7 +346,7 @@ BOOL CFireKaijin::TurnToPoint() {
 // Status: matching
 // TRUE within 15 of the target
 BOOL CFireKaijin::WalkToPoint() {
-	float distance = DistanceXZ(&this->owner->target->x, &this->position.x);
+	float distance = DistanceXZ(this->owner->target, &this->position);
 	if (this->owner->speed < 1.8518518f) {
 		this->owner->speed = this->owner->speed + 0.013888889f;
 		if (this->owner->speed > 1.8518518f) {
@@ -354,7 +354,7 @@ BOOL CFireKaijin::WalkToPoint() {
 		}
 	}
 	this->TurnToPoint();
-	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->owner->movement.x);
+	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->owner->movement);
 	vAddProd(&this->position, &this->owner->movement,this->owner->speed);
 	this->position.y = this->owner->verticalSpeed + this->position.y;
 	if (distance > 15.0f) {
@@ -444,12 +444,12 @@ void CFireKaijin::DropToGround() {
 // Status: matching
 void CFireKaijin::LocateNozzle(D3DVECTOR * out1, D3DVECTOR * out2) {
 	PushIdentityMatrix();
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	this->models[0]->Animate(this->pose1, 0.0f);
 	this->models[0]->LoadMeshMatrix(eBONE_RIGHTHAND);
-	TransformVertex(&out1->x, &g_trailStartOffset.x);
-	TransformNormal(&out2->x, &g_downNormal.x);
+	TransformVertex(out1, &g_trailStartOffset);
+	TransformNormal(out2, &g_downNormal);
 	PopMatrix();
 }
 
@@ -538,7 +538,7 @@ void CFireKaijin::Update() {
 	this->lastOwnerPosition = this->owner->position;
 	this->angle = this->owner->angles.y;
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	this->QueueQueries();
 	if (this->tag != -1) {
@@ -591,11 +591,11 @@ void CFireKaijin::LateUpdate() {
 		}
 		if (this->point != -1) {
 			PushMatrix();
-			TranslateCoord(&this->owner->position.x);
+			TranslateCoord(&this->owner->position);
 			this->models[0]->Animate(this->pose1, 0.0f);
 			this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 			D3DVECTOR vertex;
-			TransformVertex(&vertex.x, NULL);
+			TransformVertex(&vertex, NULL);
 			PopMatrix();
 			g_pointRegistry.SetPointPosition(this->point, &vertex);
 		}

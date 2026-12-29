@@ -151,7 +151,7 @@ struct CMissionMember {
 	float         fall;            // 0x20, added to the height each frame
 	D3DVECTOR     aimPoint;                  // 0x24
 	float         distance;        // 0x30, to the player
-	D3DVECTOR4    sphere;        // 0x34, of the model
+	Sphere        sphere;        // 0x34, of the model
 	float         light;        // 0x44
 	int           soundHandle;        // 0x48
 	UINT          flags;           // 0x4C, eMEMBERFLAG
@@ -224,7 +224,7 @@ struct CMissionObject : CActBase {
 	BOOL IsInSectorRegion(D3DVECTOR * point);
 	BOOL IsInCircleRegion(D3DVECTOR * point);
 	RouteStep * MakeStepRing(int count);
-	BOOL IntersectLines(D3DVECTOR * out, float * a, float * b);
+	BOOL IntersectLines(D3DVECTOR * out, D3DVECTOR * a, D3DVECTOR * b);
 	BOOL HasCrossedRegion(D3DVECTOR * point);
 	BOOL HasCrossedRegionOneWay(D3DVECTOR * point);
 };

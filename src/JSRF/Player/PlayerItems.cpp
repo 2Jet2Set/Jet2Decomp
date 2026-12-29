@@ -161,7 +161,7 @@ int CPlayer::useItem(int fromButton) {
 						RotateX(this->angles[0]);
 						RotateZ(this->angles[2]);
 						TransposeMatrix();
-						TransformNormal(&local.x, &toTarget.x);
+						TransformNormal(&local, &toTarget);
 						PopMatrix();
 						this->angles[1] = ATan(local.x, local.z);
 						this->lockDashed = 1;

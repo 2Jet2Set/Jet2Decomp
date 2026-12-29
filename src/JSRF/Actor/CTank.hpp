@@ -75,7 +75,7 @@ struct CTank : CPointWalker {
 	BYTE                     pad_0x78[0x30];
 	float                    footFall[4];     // 0xA8, how fast each foot falls
 	BYTE                     pad_0xB8[8];
-	D3DVECTOR4               viewSphere;          // 0xC0, the model's place in view space
+	Sphere                   viewSphere;          // 0xC0, the model's place in view space
 	int                      visibility;      // 0xD0, eVISIBILITY
 	TankRecord *     record;          // 0xD4
 	int                      repeatsLeft;     // 0xD8, counted down

@@ -73,9 +73,9 @@ void CSquadEnemy::UpdateCollisionQueries() {
 			g_collisionManager.addQuery(&this->queries[5], this->m_ActID);
 			PushMatrix();
 			this->model->LoadMeshMatrix(eBONE_HEAD);
-			TransformVertex(&this->sweepFrom.x, NULL);
+			TransformVertex(&this->sweepFrom.centre, NULL);
 			PopMatrix();
-			g_collisionManager.makeAABB(&this->queries[1].bounds, (D3DVECTOR *)&this->sweepFrom, 1, this->sweepFrom.w);
+			g_collisionManager.makeAABB(&this->queries[1].bounds, &this->sweepFrom.centre, 1, this->sweepFrom.radius);
 			g_collisionManager.addQuery(&this->queries[1], this->m_ActID);
 			return;
 		}
@@ -91,15 +91,15 @@ void CSquadEnemy::UpdateCollisionQueries() {
 			g_collisionManager.addQuery(&this->queries[0], -1);
 			PushMatrix();
 			this->model->LoadMeshMatrix(eBONE_WAIST);
-			TransformVertex(&this->sweepFrom.x, NULL);
+			TransformVertex(&this->sweepFrom.centre, NULL);
 			PopMatrix();
-			g_collisionManager.makeAABB(&this->queries[1].bounds, (D3DVECTOR *)&this->sweepFrom, 1, this->sweepFrom.w);
+			g_collisionManager.makeAABB(&this->queries[1].bounds, &this->sweepFrom.centre, 1, this->sweepFrom.radius);
 			g_collisionManager.addQuery(&this->queries[1], -1);
 			points[0] = *position;
-			points[0].y += this->sweepTo.w;
+			points[0].y += this->sweepTo.radius;
 			points[1] = *draw;
-			points[1].y += this->sweepTo.w;
-			g_collisionManager.makeAABB(&this->queries[2].bounds, points, 2, this->sweepTo.w);
+			points[1].y += this->sweepTo.radius;
+			g_collisionManager.makeAABB(&this->queries[2].bounds, points, 2, this->sweepTo.radius);
 			g_collisionManager.addQuery(&this->queries[2], -1);
 			return;
 		}
@@ -117,21 +117,21 @@ void CSquadEnemy::UpdateCollisionQueries() {
 void CSquadEnemy::ResolveSweptSphere() {
 	if (this->queries[1].results.stageResultCnt > 0 || this->queries[1].results.objectResultCnt > 0) {
 		SegmentHits hits;
-		if (g_collisionManager.TraceSweptSphere(&this->queries[1].results, (D3DVECTOR *)&this->sweepFrom, (D3DVECTOR *)&this->sweepTo, this->sweepFrom.w, &hits, eSURFACEMASK_ALL, 0, -1)) {
+		if (g_collisionManager.TraceSweptSphere(&this->queries[1].results, &this->sweepFrom.centre, &this->sweepTo.centre, this->sweepFrom.radius, &hits, eSURFACEMASK_ALL, 0, -1)) {
 			D3DVECTOR target;
 			D3DVECTOR toTarget;
 			D3DVECTOR toSphere;
 			D3DVECTOR cross;
-			target.x = this->sweepTo.x;
-			target.y = this->sweepTo.y;
-			target.z = this->sweepTo.z;
+			target.x = this->sweepTo.centre.x;
+			target.y = this->sweepTo.centre.y;
+			target.z = this->sweepTo.centre.z;
 			float nearest = 10000.0f;
 			for (UINT i = 0; i < hits.stageCnt; i++) {
 				if ((hits.stage[i].flags & eSURFACEMASK_ENEMYWALLS) && nearest > hits.stage[i].distance) {
 					nearest = hits.stage[i].distance;
 					D3DVECTOR * normal = &hits.stage[i].normal;
 					this->contactNormal = *normal;
-					vAddProd(&target, normal, this->sweepFrom.w + 2.0f);
+					vAddProd(&target, normal, this->sweepFrom.radius + 2.0f);
 				}
 			}
 			for (UINT i = 0; i < hits.objectCnt; i++) {
@@ -139,7 +139,7 @@ void CSquadEnemy::ResolveSweptSphere() {
 					nearest = hits.object[i].distance;
 					D3DVECTOR * normal = &hits.object[i].normal;
 					this->contactNormal = *normal;
-					vAddProd(&target, normal, this->sweepFrom.w + 2.0f);
+					vAddProd(&target, normal, this->sweepFrom.radius + 2.0f);
 				}
 			}
 			float nearestLow = 10000.0f;
@@ -147,7 +147,7 @@ void CSquadEnemy::ResolveSweptSphere() {
 				SegmentStageHit * hit = &hits.stage[i];
 				if ((hit->flags & eSURFACEMASK_ENEMYFLOORS) && nearestLow > hit->distance) {
 					D3DVECTOR point = hit->point;
-					vAddProd(&point, &hit->normal, this->sweepFrom.w);
+					vAddProd(&point, &hit->normal, this->sweepFrom.radius);
 					target.y = point.y;
 					nearestLow = hit->distance;
 				}
@@ -156,17 +156,17 @@ void CSquadEnemy::ResolveSweptSphere() {
 				SegmentObjectHit * hit = &hits.object[i];
 				if ((hit->flags & eSURFACEMASK_ENEMYFLOORS) && nearestLow > hit->distance) {
 					D3DVECTOR point = hit->point;
-					vAddProd(&point, &hit->normal, this->sweepFrom.w);
+					vAddProd(&point, &hit->normal, this->sweepFrom.radius);
 					target.y = point.y;
 					nearestLow = hit->distance;
 				}
 			}
-			this->sweepTo.x = target.x;
-			this->sweepTo.y = target.y;
-			this->sweepTo.z = target.z;
+			this->sweepTo.centre.x = target.x;
+			this->sweepTo.centre.y = target.y;
+			this->sweepTo.centre.z = target.z;
 			vDiff(&toTarget, &target, &this->nextPosition);
 			float length = vNorm(&toTarget);
-			vDiff(&toSphere, &target, (D3DVECTOR *)&this->sweepFrom);
+			vDiff(&toSphere, &target, &this->sweepFrom.centre);
 			this->angles.x -= ATan(toSphere.y, length);
 			toSphere.y = 0.0f;
 			vVecProd(&cross, &toTarget, &toSphere);
@@ -186,16 +186,16 @@ void CSquadEnemy::AddSweepQuery() {
 	this->sweepFrom = this->sweepTo;
 	PushMatrix();
 	this->model->LoadMeshMatrix(eBONE_LEFTFOOT);
-	TransformVertex(&this->sweepTo.x, NULL);
+	TransformVertex(&this->sweepTo.centre, NULL);
 	PopMatrix();
 	D3DVECTOR points[2];
-	points[0].x = this->sweepFrom.x;
-	points[0].y = this->sweepFrom.y;
-	points[0].z = this->sweepFrom.z;
-	points[1].x = this->sweepTo.x;
-	points[1].y = this->sweepTo.y;
-	points[1].z = this->sweepTo.z;
-	g_collisionManager.makeAABB(&this->queries[1].bounds, points, 2, this->sweepFrom.w);
+	points[0].x = this->sweepFrom.centre.x;
+	points[0].y = this->sweepFrom.centre.y;
+	points[0].z = this->sweepFrom.centre.z;
+	points[1].x = this->sweepTo.centre.x;
+	points[1].y = this->sweepTo.centre.y;
+	points[1].z = this->sweepTo.centre.z;
+	g_collisionManager.makeAABB(&this->queries[1].bounds, points, 2, this->sweepFrom.radius);
 	g_collisionManager.addQuery(&this->queries[1], -1);
 	g_collisionManager.TransformSphereCollider(this->bodyQuery.collider, this->colliderTemplate);
 	this->bodyQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
@@ -212,7 +212,7 @@ float CSquadEnemy::MoveForward() {
 		this->speed = 0.0f;
 	}
 	D3DVECTOR forward;
-	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
+	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward);
 	this->nextPosition.x = forward.x * this->speed + this->nextPosition.x;
 	float y = this->nextPosition.y;
 	this->nextPosition.y = y + this->verticalSpeed;
@@ -327,9 +327,9 @@ void CSquadEnemy::MarkPlayerContact() {
 
 // Address: 0x000CA0A0
 // Status: matching
-void CSquadEnemy::PushAwayFromContacts(CollisionQuery * query, D3DVECTOR4 * sphere) {
+void CSquadEnemy::PushAwayFromContacts(CollisionQuery * query, Sphere * sphere) {
 	SegmentHits hits;
-	if (g_collisionManager.TraceSphere(&query->results, (D3DVECTOR *)sphere, sphere->w, &hits, eSURFACEMASK_ALL, -1)) {
+	if (g_collisionManager.TraceSphere(&query->results, &sphere->centre, sphere->radius, &hits, eSURFACEMASK_ALL, -1)) {
 		D3DVECTOR sum = { 0.0f, 0.0f, 0.0f };
 		SegmentStageHit * stage = hits.stage;
 		for (UINT i = 0; i < hits.stageCnt; i++) {
@@ -349,28 +349,28 @@ void CSquadEnemy::PushAwayFromContacts(CollisionQuery * query, D3DVECTOR4 * sphe
 // Address: 0x000CA1C0
 // Status: matching
 // Stops 1 off the first contact.
-void CSquadEnemy::StopAtSweepContact(CollisionQuery * query, D3DVECTOR4 * sphere) {
+void CSquadEnemy::StopAtSweepContact(CollisionQuery * query, Sphere * sphere) {
 	SegmentHits hits;
 	void * hit;
 	D3DVECTOR points[2];
 	points[0] = this->position;
-	points[0].y = points[0].y + sphere->w;
+	points[0].y = points[0].y + sphere->radius;
 	points[1] = this->nextPosition;
-	points[1].y = points[1].y + sphere->w;
-	if (g_collisionManager.TraceSweptSphere(&query->results, &points[0], &points[1], sphere->w, &hits, eSURFACEMASK_ALL, 0, -1)) {
+	points[1].y = points[1].y + sphere->radius;
+	if (g_collisionManager.TraceSweptSphere(&query->results, &points[0], &points[1], sphere->radius, &hits, eSURFACEMASK_ALL, 0, -1)) {
 		D3DVECTOR target;
 		D3DVECTOR * normal;
 		if (g_collisionManager.NearestContact(&hits, &hit) == 0) {
 			target = ((SegmentStageHit *)hit)->point;
 			normal = &((SegmentStageHit *)hit)->normal;
-			vAddProd(&target, normal, sphere->w + 1.0f);
+			vAddProd(&target, normal, sphere->radius + 1.0f);
 			this->nextPosition.x = target.x;
 			this->nextPosition.z = target.z;
 			this->contactNormal = *normal;
 		} else {
 			target = ((SegmentObjectHit *)hit)->point;
 			normal = &((SegmentObjectHit *)hit)->normal;
-			vAddProd(&target, normal, sphere->w + 1.0f);
+			vAddProd(&target, normal, sphere->radius + 1.0f);
 			this->nextPosition.x = target.x;
 			this->nextPosition.z = target.z;
 			this->contactNormal = *normal;
@@ -445,9 +445,9 @@ float CSquadEnemy::WalkToPlace() {
 	if (this->flags & eMEMBERFLAG_ATWALL) {
 		g_missionGeometry->TurnTowards(&angles.x, &this->motion, 0x8000);
 		if (vDist(&this->position, &this->turnStart) > 2.0f) {
-			g_missionGeometry->TurnToSide(&this->contactNormal.x, &angles.x, 1);
+			g_missionGeometry->TurnToSide(&this->contactNormal, &angles.x, 1);
 		} else {
-			g_missionGeometry->TurnToSide(&this->contactNormal.x, &angles.x, this->turnSide);
+			g_missionGeometry->TurnToSide(&this->contactNormal, &angles.x, this->turnSide);
 			this->turnSide = this->turnSide == 0;
 		}
 		this->turnTimer = rint(12.0f);
@@ -471,7 +471,7 @@ float CSquadEnemy::WalkToPlace() {
 		angles = this->angles;
 		this->turnTimer--;
 	}
-	g_missionGeometry->DirectionFromAngles(&angles.x, &direction.x);
+	g_missionGeometry->DirectionFromAngles(&angles.x, &direction);
 	this->angles.y = angles.y;
 	this->nextPosition.x = direction.x * *pace + this->nextPosition.x;
 	this->nextPosition.y = this->fall + this->nextPosition.y;
@@ -530,7 +530,7 @@ void CSquadEnemy::PlaceFeet() {
 	PushIdentityMatrix();
 	RotateX(-this->angles.x);
 	RotateY(-this->angles.y);
-	TransformNormal(&axis.x, &axis.x);
+	TransformNormal(&axis, &axis);
 	PopMatrix();
 	this->angles.z = -ATan(axis.y, axis.x);
 }

@@ -91,7 +91,7 @@ int CPlayer::UpdateSkateActions(int afterContact) {
 				RotateX(this->angles[0]);
 				RotateZ(this->angles[2]);
 				TransposeMatrix();
-				TransformNormal(&local.x, &delta.x);
+				TransformNormal(&local, &delta);
 				PopMatrix();
 				this->angles[1] = ATan(local.x, local.z);
 			}
@@ -305,7 +305,7 @@ void CPlayer::UpdateSkate() {
 			RotateX(this->angles[0]);
 			RotateZ(this->angles[2]);
 			TransposeMatrix();
-			TransformNormal(&local.x, &delta.x);
+			TransformNormal(&local, &delta);
 			PopMatrix();
 			target = ATan(local.x, local.z);
 			difference = AngleDiff(target, this->angles[1]);
@@ -332,7 +332,7 @@ void CPlayer::UpdateSkate() {
 		RotateX(this->angles[0]);
 		RotateZ(this->angles[2]);
 		TransposeMatrix();
-		TransformNormal(&local.x, &delta.x);
+		TransformNormal(&local, &delta);
 		PopMatrix();
 		target = ATan(local.x, local.z);
 		difference = AngleDiff(target, this->angles[1]);

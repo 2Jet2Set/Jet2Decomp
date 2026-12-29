@@ -158,7 +158,7 @@ struct CEventPlayer : CActBase {
 	};
 
 	DWORD            unused_0x44;
-	float            matrix[16];   // 0x48, the view of the camera
+	D3DMATRIX        matrix;   // 0x48, the view of the camera
 	int              state;        // 0x88
 	UINT             eventId;      // 0x8C
 	UINT             index;        // 0x90, row of eventId in g_eventMappings

@@ -145,8 +145,8 @@ struct CSquadEnemy : CActBase, CMissionMember {
 	float         secondFrame;     // 0x1CC
 	float         walkBlend;    // 0x1D0
 	ColliderSphere * colliderTemplate;  // 0x1D4
-	D3DVECTOR4    sweepFrom;     // 0x1D8
-	D3DVECTOR4    sweepTo;     // 0x1E8
+	Sphere        sweepFrom;     // 0x1D8
+	Sphere        sweepTo;     // 0x1E8
 	CollisionQuery queries[6];   // 0x1F8
 	ColliderSphereQuery bodyQuery;   // 0x390
 	CRouteWalker * walker;   // 0x3B4
@@ -240,8 +240,8 @@ struct CSquadEnemy : CActBase, CMissionMember {
 	float MoveForward();
 	void  FaceTarget();
 	void  ApproachSpeed(float targetSpeed);
-	void  PushAwayFromContacts(CollisionQuery * query, D3DVECTOR4 * sphere);
-	void  StopAtSweepContact(CollisionQuery * query, D3DVECTOR4 * sphere);
+	void  PushAwayFromContacts(CollisionQuery * query, Sphere * sphere);
+	void  StopAtSweepContact(CollisionQuery * query, Sphere * sphere);
 	void  AimDive();
 	void  MarkPlayerContact();
 	float WalkToPlace();

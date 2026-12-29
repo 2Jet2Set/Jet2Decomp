@@ -49,12 +49,12 @@ CMissile::CMissile(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR 
 	this->objectId = objectId;
 	this->fade = 1.0f;
 	PushIdentityMatrix();
-	TranslateCoord(&this->place.x);
+	TranslateCoord(&this->place);
 	RotateY(this->angles[1] + 0x8000);
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
 	D3DVECTOR place;
-	TransformVertex(&place.x, &g_missileTip.x);
+	TransformVertex(&place, &g_missileTip);
 	PopMatrix();
 	D3DVECTOR * trail = this->trail;
 	for (int i = 0; i < 95; i++) {
@@ -84,7 +84,7 @@ void CMissile::Exec0Default() {
 	(this->*g_missileStates[this->state])();
 	if (!(this->contactFlags & CONTACT_TOUCHED)) {
 		PushIdentityMatrix();
-		TranslateCoord(&this->segmentEnd.x);
+		TranslateCoord(&this->segmentEnd);
 		RotateY(this->segmentAngles[1] + 0x8000);
 		RotateX(this->segmentAngles[0]);
 		RotateZ(this->segmentAngles[2]);
@@ -95,7 +95,7 @@ void CMissile::Exec0Default() {
 			// a defect: the handle isn't kept, so another copy of the sound starts in each frame
 			g_missionPlayer->RequestSound(eSFXFILE_E_HARRI, 3, &this->segmentEnd);
 		}
-		TransformVertex(&this->trail[this->trailIndex].x, &g_missileTip.x);
+		TransformVertex(&this->trail[this->trailIndex], &g_missileTip);
 		if ((UINT)++this->trailIndex >= 0x5F) {
 			this->trailIndex = 0;
 		}
@@ -123,13 +123,13 @@ void CMissile::DrawListDefault(unsigned phase) {
 		this->DrawTrail();
 		break;
 	case eDRAWPHASE_DEPTH2:
-		TranslateCoord(&this->segmentEnd.x);
-		TransformVertex(&place.x, NULL);
+		TranslateCoord(&this->segmentEnd);
+		TransformVertex(&place, NULL);
 		this->m_fZ = place.z;
 		break;
 	case eDRAWPHASE_OPAQUE1:
 		if (!(this->contactFlags & CONTACT_TOUCHED)) {
-			TranslateCoord(&this->segmentEnd.x);
+			TranslateCoord(&this->segmentEnd);
 			RotateY(this->segmentAngles[1] + 0x8000);
 			RotateX(this->segmentAngles[0]);
 			RotateZ(this->segmentAngles[2]);
@@ -284,15 +284,15 @@ void CMissile::DrawTrail() {
 		rotation.angle = 0x8000;
 	}
 	PushMatrix();
-	TranslateCoord(&this->trail[newest].x);
+	TranslateCoord(&this->trail[newest]);
 	Rotate(&rotation);
-	StoreMatrix(model->matrices[19].m);
+	StoreMatrix(&model->matrices[19]);
 	this->headModel->Draw(0, 0);
 	PopMatrix();
 	do {
 		PushMatrix();
 		model->LoadMeshMatrix(0x13);
-		StoreMatrix(model->matrices[0].m);
+		StoreMatrix(&model->matrices[0]);
 		PopMatrix();
 		for (UINT mesh = 1; mesh < 20; mesh++) {
 			BOOL turn = TRUE;
@@ -318,10 +318,10 @@ void CMissile::DrawTrail() {
 				}
 			}
 			PushMatrix();
-			TranslateCoord(&this->trail[newest].x);
+			TranslateCoord(&this->trail[newest]);
 			Rotate(&rotation);
-			TranslateNegativeCoord(&model->meshes[mesh].placement.position.x);
-			StoreMatrix(model->matrices[mesh].m);
+			TranslateNegativeCoord(&model->meshes[mesh].placement.position);
+			StoreMatrix(&model->matrices[mesh]);
 			PopMatrix();
 			drawn++;
 			if (--newest < 0) {
@@ -348,7 +348,7 @@ void CMissile::MoveTowardPlayer() {
 	D3DVECTOR vector;
 	vDiff(&toPlayer, &g_missionPlayer->playerPosition, &this->place);
 	g_missionGeometry->TurnTowards(this->angles, &toPlayer, 0x111);
-	g_missionGeometry->DirectionFromAngles(this->angles, &this->direction.x);
+	g_missionGeometry->DirectionFromAngles(this->angles, &this->direction);
 	vAddProd(&this->movedPlace, &this->direction, this->speed);
 	vector.x = 0.0f;
 	vector.y = 1.0f;
@@ -357,7 +357,7 @@ void CMissile::MoveTowardPlayer() {
 	RotateY(this->angles[1] + 0x8000);
 	RotateX(this->angles[0]);
 	RotateZ(this->wobbleRoll);
-	TransformNormal(&vector.x, &vector.x);
+	TransformNormal(&vector, &vector);
 	PopMatrix();
 	vProd(&vector, &vector, this->wobble);
 	vSum(&this->segmentEnd, &this->movedPlace, &vector);

@@ -21,7 +21,7 @@ CPlacedBarricade::CPlacedBarricade(CActBase * lpParent, eACTID ActID, eACTFLAG F
 	this->animation = file->animations[1];
 	this->frame = (float)floor(g_missionPlayer->random->get() * (int)this->animation->frames);
 	PushMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateCoord(&this->angles.x, 0);
 	this->objectCollision.collision = g_collisionManager.MakeObject(file->collisions[1], -1);
 	PopMatrix();
@@ -46,7 +46,7 @@ void CPlacedBarricade::Exec0Default() {
 // Address: 0x000DB5B0
 // Status: matching
 void CPlacedBarricade::DrawListDefault(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	switch (phase) {
 	case eDRAWPHASE_SORTED1:
 		RotateCoord(&this->angles.x, 0);
@@ -54,9 +54,9 @@ void CPlacedBarricade::DrawListDefault(unsigned phase) {
 		this->model1->Draw(0, 0);
 		break;
 	case eDRAWPHASE_DEPTH1: {
-		float vertex[4];
-		TransformVertex(vertex, NULL);
-		this->m_fZ = vertex[2];
+		D3DVECTOR4 vertex;
+		TransformVertex((D3DVECTOR *)&vertex, NULL);
+		this->m_fZ = vertex.z;
 		break;
 	}
 	case eDRAWPHASE_SORTED3:
@@ -74,7 +74,7 @@ void CPlacedBarricade::DrawListDefault(unsigned phase) {
 // Address: 0x000DB690
 // Status: matching
 void CPlacedBarricade::DrawListFreezeCam(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	switch (phase) {
 	case eDRAWPHASE_SORTED1:
 		RotateCoord(&this->angles.x, 0);
@@ -82,9 +82,9 @@ void CPlacedBarricade::DrawListFreezeCam(unsigned phase) {
 		this->model1->Draw(0, 0);
 		break;
 	case eDRAWPHASE_DEPTH1: {
-		float vertex[4];
-		TransformVertex(vertex, NULL);
-		this->m_fZ = vertex[2];
+		D3DVECTOR4 vertex;
+		TransformVertex((D3DVECTOR *)&vertex, NULL);
+		this->m_fZ = vertex.z;
 		break;
 	}
 	case eDRAWPHASE_SORTED3:

@@ -51,7 +51,7 @@ void CGizaModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes)
 	this->matrixCount = nodeCount;
 	if (nodeCount > 0 && !(this->flags & eMODELFLAG_WHOLEONLY)) {
 		this->meshes = new ModelMesh[nodeCount];
-		this->matrices = (ModelMatrix *)AllocAligned16(nodeCount * sizeof(ModelMatrix));
+		this->matrices = (D3DMATRIX *)AllocAligned16(nodeCount * sizeof(D3DMATRIX));
 		ModelMesh * cursor = this->meshes;
 		int index = 0;
 		this->BuildTree(nodes, &cursor, &index);
@@ -252,9 +252,9 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 				constants[2] = 0.0f;
 				constants[3] = 0.5f;
 				float scale = (this->flicker * 0.4f + 0.6f) * this->scale;
-				float m[16];
-				g_pMGameGLInterface->getTransform(1, (D3DMATRIX *)m, 0);
-				float depth = m[11] * other->matrices[0].m[14];
+				D3DMATRIX m;
+				g_pMGameGLInterface->getTransform(1, &m, 0);
+				float depth = m._34 * other->matrices[0]._43;
 				float alpha = GS(GIZA_MESH_BA);
 				float meshAP = GS(GIZA_MESH_AP);
 				if (GS(GIZA_CAMALPHA_ENABLE) > 0.5f) {
@@ -276,7 +276,7 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 				context->SetShaderConstant(7, NULL, 3);
 				PushMatrix();
 				for (UINT j = 0; j < this->matrixCount; j++) {
-					LoadMatrix(other->matrices[j].m);
+					LoadMatrix(&other->matrices[j]);
 					context->SetShaderConstant(j * 4 + 11, NULL, 2);
 				}
 				PopMatrix();

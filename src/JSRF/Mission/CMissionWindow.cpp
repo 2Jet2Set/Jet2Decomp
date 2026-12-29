@@ -142,7 +142,7 @@ void CMissionWindow::DrawListDefault(unsigned phase) {
             g_pMGameGLInterface->SetProjection(0x2AAA, 1.0f, 4000.0f);
             g_pMGameGLInterface->SetDepthBias(this->models[i].depthBias);
             PushIdentityMatrix();
-            LoadMatrix(this->models[i].matrix.m);
+            LoadMatrix(&this->models[i].matrix);
             this->models[i].model->Draw(0, 0);
             PopMatrix();
             g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
@@ -404,10 +404,10 @@ void CMissionWindow::MakeThrowOrFall(int kind, int modelKind, float throwAngle) 
 // Status: matching
 // Adds a model that the next draw shows with the matrix and the depth bias, at most 0x40 a
 // frame. The colour is not read.
-void CMissionWindow::AddModel(CModel * model, float * matrix, int layer, float depthBias, DWORD colour) {
+void CMissionWindow::AddModel(CModel * model, D3DMATRIX * matrix, int layer, float depthBias, DWORD colour) {
 	if (this->modelCount < 0x40) {
 		this->models[this->modelCount].model = model;
-		this->models[this->modelCount].matrix = *(Matrix4 *)matrix;
+		this->models[this->modelCount].matrix = *matrix;
 		this->models[this->modelCount].layer = layer;
 		this->models[this->modelCount].depthBias = depthBias;
 		this->models[this->modelCount].colour = colour;

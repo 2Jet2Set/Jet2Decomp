@@ -189,7 +189,7 @@ void CFallingStageObjects::Exec0Default() {
 			if (this->objects[i].data.collisionKey != -1) {
 				PushMatrix();
 				IdentityMatrix();
-				TranslateCoord(&this->objects[i].position.x);
+				TranslateCoord(&this->objects[i].position);
 				RotateCoord(this->objects[i].placement.angles, 0);
 				RotateCoord(this->objects[i].angles, 0);
 				ScaleCoord(this->objects[i].scale);
@@ -275,7 +275,7 @@ void CFallingStageObjects::Exec0Default() {
 					if (this->objects[i].data.collisionKey != -1) {
 						PushMatrix();
 						IdentityMatrix();
-						TranslateCoord(&this->objects[i].position.x);
+						TranslateCoord(&this->objects[i].position);
 						RotateCoord(this->objects[i].placement.angles, 0);
 						RotateCoord(this->objects[i].angles, 0);
 						ScaleCoord(this->objects[i].scale);
@@ -442,7 +442,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 					}
 					if (this->objects[i].model->alphaOverride != 0.0f) {
 						PushMatrix();
-						LoadMatrix(this->objects[i].matrix);
+						LoadMatrix(&this->objects[i].matrix);
 						this->objects[i].model->Draw(0, 0);
 						PopMatrix();
 					}
@@ -460,11 +460,11 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 					break;
 				default: {
 					PushMatrix();
-					TranslateCoord(&this->objects[i].position.x);
+					TranslateCoord(&this->objects[i].position);
 					RotateCoord(this->objects[i].placement.angles, 0);
 					RotateCoord(this->objects[i].angles, 0);
 					ScaleCoord(this->objects[i].scale);
-					StoreMatrix(this->objects[i].matrix);
+					StoreMatrix(&this->objects[i].matrix);
 					this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
 					if (this->objects[i].data.flags & RECORD_PART) {
 						if (this->objects[i].state != STATE_FALL || this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
@@ -488,7 +488,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 					break;
 				default: {
 					PushMatrix();
-					TranslateCoord(&this->objects[i].position.x);
+					TranslateCoord(&this->objects[i].position);
 					RotateCoord(this->objects[i].placement.angles, 0);
 					RotateCoord(this->objects[i].angles, 0);
 					ScaleCoord(this->objects[i].scale);
@@ -550,7 +550,7 @@ BOOL CFallingStageObjects::CheckLyingFlat(UINT index) {
 	axis.direction.x = 1.0f;
 	axis.direction.y = 0.0f;
 	axis.direction.z = 0.0f;
-	TransformVertex(&axis.direction.x, &axis.direction.x);
+	TransformVertex(&axis.direction, &axis.direction);
 	if (AreParallel(&axis, &up) == 1) {
 		this->objects[index].flags |= FLAG_FLAT;
 		PopMatrix();
@@ -559,7 +559,7 @@ BOOL CFallingStageObjects::CheckLyingFlat(UINT index) {
 	axis.direction.x = 0.0f;
 	axis.direction.y = 0.0f;
 	axis.direction.z = 1.0f;
-	TransformVertex(&axis.direction.x, &axis.direction.x);
+	TransformVertex(&axis.direction, &axis.direction);
 	if (AreParallel(&axis, &up) == 1) {
 		this->objects[index].flags |= FLAG_FLAT;
 		PopMatrix();
@@ -568,7 +568,7 @@ BOOL CFallingStageObjects::CheckLyingFlat(UINT index) {
 	axis.direction.x = 0.0f;
 	axis.direction.y = 1.0f;
 	axis.direction.z = 0.0f;
-	TransformVertex(&axis.direction.x, &axis.direction.x);
+	TransformVertex(&axis.direction, &axis.direction);
 	if (AreParallel(&axis, &up) == 1) {
 		this->objects[index].flags |= FLAG_FLAT;
 		PopMatrix();

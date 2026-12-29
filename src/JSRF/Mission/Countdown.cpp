@@ -190,16 +190,16 @@ void CCountdown::DrawListDefault(unsigned phase) {
         if (this->state != STATE_ENDS) {
             g_pMGameGLInterface->SetDepthBias(-24.9f);
             PushIdentityMatrix();
-            TranslateCoord(&this->position.x);
+            TranslateCoord(&this->position);
             for (int i = 0; i < 4; i++) {
                 PushMatrix();
                 if (this->sprites[i] != NULL) {
                     if (0.0f < this->alpha[i]) {
                         if (this->alpha[i] < 1.0f) this->sprites[i]->SetPartColour(rint(this->alpha[i] * 255.0f) << 24 | 0xFFFFFF);
                         if (this->alpha[i] > 0.0f) {
-                            TranslateCoord(&this->sprites[i]->meshes->placement.position.x);
+                            TranslateCoord(&this->sprites[i]->meshes->placement.position);
                             Scale(this->size[i] * 3.0f + 1.5f, this->size[i] * 3.0f + 1.5f, this->size[i] * 3.0f + 1.5f);
-                            TranslateNegativeCoord(&this->sprites[i]->meshes->placement.position.x);
+                            TranslateNegativeCoord(&this->sprites[i]->meshes->placement.position);
                             this->sprites[i]->Draw(NULL, 0.0f);
                         }
                     }

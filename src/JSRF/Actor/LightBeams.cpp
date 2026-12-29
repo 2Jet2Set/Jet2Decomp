@@ -22,14 +22,14 @@ void CSearchLight::Exec1Default() {
 		}
 		if (this->point != -1) {
 			PushMatrix();
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			RotateY(this->angles.y + 0x8000);
 			RotateX(this->angles.x);
 			RotateZ(this->angles.z);
 			this->models[0]->Animate(this->pose, 0.0f);
 			this->models[0]->LoadMeshMatrix(2);
 			D3DVECTOR here;
-			TransformVertex(&here.x, NULL);
+			TransformVertex(&here, NULL);
 			PopMatrix();
 			g_pointRegistry.SetPointPosition(this->point, &here);
 		}
@@ -78,7 +78,7 @@ void CLightBeams::Draw(unsigned phase) {
 				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_ZERO, D3DBLEND_ONE);
 				g_pMGameGLInterface->SetDepthFunc(D3DCMP_GREATEREQUAL);
 				PushMatrix();
-				LoadMatrix(node->matrix);
+				LoadMatrix(&node->matrix);
 				ScaleZ(node->length);
 				g_pMGameGLInterface->SetCullMode(eCULLMODE_CW);
 				g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_INCRSAT, D3DCMP_ALWAYS, 1);
@@ -88,7 +88,7 @@ void CLightBeams::Draw(unsigned phase) {
 				node->models[3]->Draw(0, 0);
 				PopMatrix();
 				if (node->state == CSearchLight::STATE_SHOOT_AT_PLAYER) {
-					TransformNormal(&light.lightDirection2.x, &node->normal.x);
+					TransformNormal((D3DVECTOR *)&light.lightDirection2, &node->normal);
 					g_lightStack.SetPart(&light);
 					g_lightStack.ApplyPartLights(TRUE);
 					g_pMGameGLInterface->SetCullMode(eCULLMODE_CW);

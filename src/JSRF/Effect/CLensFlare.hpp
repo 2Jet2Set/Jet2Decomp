@@ -109,7 +109,7 @@ struct CLensFlare : CActBase {
 	void *             layer1Texture;
 	void *             layer2Texture;
 	DWORD              pad_0xEC[3];
-	float              viewMatrix[16];
+	D3DMATRIX          viewMatrix;
 	FlareVertex *  vertices;     // 0x138, three
 	CollisionQuery     queries[30];  // 0x13C
 	int                queryCount;   // 0x934
@@ -128,7 +128,7 @@ struct CLensFlare : CActBase {
 	BOOL IsOccluded();
 	void ComputeFlareColours(D3DCOLOR * out1, D3DCOLOR * out2);
 	void DrawPoint(int index, D3DVECTOR * position, D3DCOLOR colour, float size, DWORD angle);
-	void WriteQuad(int index, D3DVECTOR * position, D3DCOLOR colour, float size, float * axes);
+	void WriteQuad(int index, D3DVECTOR * position, D3DCOLOR colour, float size, D3DVECTOR * axes);
 	void DrawPointSprites();
 	void DrawBillboardQuads();
 	void DrawSunModel();
@@ -162,12 +162,7 @@ struct ModelMeshPart {
 	int    texture;  // 0x10, -1 for none
 	DWORD  unused_0x14;
 	DWORD  unused_0x18;
-	D3DVECTOR4 * partSphere;   // 0x1C, or NULL
-};
-
-// One matrix of CModel::matrices
-struct ModelMatrix {
-	float m[16];
+	Sphere * partSphere;   // 0x1C, or NULL
 };
 
 // Where a node of a model stands: only the position is read
@@ -184,7 +179,7 @@ struct ModelMesh {
 	ModelMeshPart * parts;       // 0x0C
 	UINT                   partCount; // 0x10
 	NodePlacement   placement;     // the node's
-	D3DVECTOR4             sphere; // the node's bounding sphere
+	Sphere                 sphere; // the node's bounding sphere
 	ModelMesh *     child;       // 0x64, the first child
 	ModelMesh *     sibling;     // 0x68, the next one beside it
 };
@@ -197,7 +192,7 @@ struct ModelNode {
 	PackedMaterial *       textures;     // 0x04
 	DWORD                  unused_0x08;
 	DWORD                  partTextureIndex;
-	D3DVECTOR4             sphere;
+	Sphere                 sphere;
 	NodePlacement   placement;
 	ModelNode *     child;        // the first child
 	ModelNode *     sibling;        // the next one beside it

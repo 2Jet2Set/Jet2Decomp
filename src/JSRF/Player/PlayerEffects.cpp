@@ -261,11 +261,11 @@ void CPlayerEffects::Exec1Default() {
 		forward.x = 0.0f;
 		forward.y = 0.0f;
 		forward.z = 14.0f;
-		TransformNormal(&offset.x, &forward.x);
+		TransformNormal(&offset, &forward);
 		velocity.x = 0.0f;
 		velocity.y = 0.0f;
 		velocity.z = -1.0f;
-		TransformNormal(&normal.x, &velocity.x);
+		TransformNormal(&normal, &velocity);
 		PopMatrix();
 		D3DVECTOR dir;
 		dir.x = player->attachPointsWorld[ePLAYERPOINT_BODY].x;
@@ -343,7 +343,7 @@ void CWindEffect::Exec1Default() {
 	RotateX(player->drawAngles[0]);
 	RotateZ(player->drawAngles[2]);
 	RotateY(player->drawAngles[1] + 0x8000);
-	TransformNormal(&direction.x, &up.x);
+	TransformNormal(&direction, &up);
 	PopMatrix();
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {

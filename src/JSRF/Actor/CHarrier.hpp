@@ -67,7 +67,7 @@ struct CHarrier : CPointWalker {
 	HarrierRecord *     record;        // 0x8C
 	BYTE                     pad_0x90[8];
 	int                      mode;          // 0x98, MODE_*
-	D3DVECTOR4               viewSphere;        // 0x9C, the model's place in view space
+	Sphere                   viewSphere;        // 0x9C, the model's place in view space
 	int                      countdown;      // 0xAC
 	UINT                     nextPlace;     // 0xB0, the place that the next missile leaves from
 	CModel **    models;        // 0xB4
@@ -94,7 +94,7 @@ struct CHarrier : CPointWalker {
 	virtual void Patrol();
 	virtual void UpdatePose();
 	virtual void UpdateContacts();
-	virtual BOOL TurnTowardPoint(int * angles, float distance, float * direction);
+	virtual BOOL TurnTowardPoint(int * angles, float distance, D3DVECTOR * direction);
 
 	// The states; the first three are in CPointWalker
 	void WatchPlayer();

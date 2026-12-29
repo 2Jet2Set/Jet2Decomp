@@ -52,7 +52,7 @@ struct CPlayerBubble : CActBase {
 	void Exec0FreezeCam()      { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }
 
-	void PlaceSprite(float * out);
+	void PlaceSprite(D3DVECTOR * out);
 	void StepTagSize();
 	void StepTalk();
 	void StepStartButton();

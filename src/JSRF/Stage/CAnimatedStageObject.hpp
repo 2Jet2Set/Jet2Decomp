@@ -70,7 +70,7 @@ struct CAnimatedStageObject : CActBase {
 	D3DVECTOR                homePosition;
 	D3DVECTOR                velocity;      // 0x1E0
 	int                      alpha;         // 0x1EC
-	float                    matrix[16];    // 0x1F0
+	D3DMATRIX                matrix;    // 0x1F0
 	int                      visibility;     // an eMODELVISIBILITY
 	float                    depth;     // from GetModelVisibility, becomes m_fZ
 	int                      counter;       // 0x238, frames in the animation

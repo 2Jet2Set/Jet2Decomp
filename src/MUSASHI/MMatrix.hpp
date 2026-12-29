@@ -12,6 +12,11 @@ struct D3DVECTOR4 {
 	float x, y, z, w;
 };
 
+struct Sphere {
+	D3DVECTOR centre;
+	float     radius;
+};
+
 // Address: 0x0022E5B0
 extern D3DVECTOR4* g_lpMMatrix1Vector;
 
@@ -35,11 +40,12 @@ struct SMMatrixExport {
 	float     *   m_lpMatrixStack;
 };
 
+// What TransformVertices works on: it reads three floats of a point and writes four
 struct MGLTRANSFORMVERTICES {
-	float * m_lpfDst;
-	float * m_lpfSrc;
-	float * m_lpfDstStrideBytes;
-	float * m_lpfSrcStrideBytes;
+	D3DVECTOR4 * m_lpDst;
+	D3DVECTOR4 * m_lpSrc;
+	DWORD        m_dwDstStrideBytes;
+	DWORD        m_dwSrcStrideBytes;
 };
 
 struct MGLROTATE {
@@ -57,23 +63,23 @@ struct MGLSINCOS {
 };
 
 void                   IdentityMatrix();
-void        __fastcall LoadMatrix(float * m);
-void        __fastcall StoreMatrix(float * out);
+void        __fastcall LoadMatrix(D3DMATRIX * m);
+void        __fastcall StoreMatrix(D3DMATRIX * out);
 float *                GetCurrentMatrixPointer();
 void        __fastcall PushMatrix();
 void                   PushIdentityMatrix();
 void        __fastcall PopMatrix() throw();
 void                   Translate(float x, float y, float z);
-void        __fastcall TranslateCoord(float * v);
-void        __fastcall TranslateNegativeCoord(float * v);
-void        __fastcall TransformVertex(float * out, float * v);
+void        __fastcall TranslateCoord(D3DVECTOR * v);
+void        __fastcall TranslateNegativeCoord(D3DVECTOR * v);
+void        __fastcall TransformVertex(D3DVECTOR * out, D3DVECTOR * v);
 void        __fastcall TransformVertices(MGLTRANSFORMVERTICES * srcDst, DWORD n);
-void        __fastcall TransformNormal(float * out, float * v);
+void        __fastcall TransformNormal(D3DVECTOR * out, D3DVECTOR * v);
 void        __fastcall RotateCoord(int * angles, int unused);
 void        __fastcall Rotate(MGLROTATE * rotation);
-void        __fastcall MultiMatrix(float * m);
-void        __fastcall MultiMatrixReverse(float * m);
-void        __fastcall LookAt(float * from, float * to, int angle);
+void        __fastcall MultiMatrix(D3DMATRIX * m);
+void        __fastcall MultiMatrixReverse(D3DMATRIX * m);
+void        __fastcall LookAt(D3DVECTOR * from, D3DVECTOR * to, int angle);
 void                   Scale(float x, float y, float z);
 void        __fastcall ScaleCoord(float * v);
 void                   ProportionalScale(float a);
@@ -81,7 +87,7 @@ void        __fastcall RotateX(int angle);
 void        __fastcall RotateY(int angle);
 void        __fastcall RotateZ(int angle);
 void                   IdentityRotate();
-void        __fastcall GetTranslate(float * out);
+void        __fastcall GetTranslate(D3DVECTOR * out);
 void        __fastcall SetTranslate(float * v);
 void                   InverseMatrix();
 void                   TransposeMatrix();

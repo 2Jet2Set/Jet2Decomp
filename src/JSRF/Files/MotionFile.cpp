@@ -39,13 +39,13 @@ void __stdcall RelocateModel(FileSection * section, ModelNode * nodes) {
 		if (node->parts != NULL) {
 			node->parts = (ModelMeshPart *)((DWORD)node->parts + base);
 			for (UINT j = 0; j < node->partCount; j++) {
-				D3DVECTOR4 ** sphere = &node->parts[j].partSphere;
-				if (*sphere == (D3DVECTOR4 *)0xFFFFFFFF) {
+				Sphere ** sphere = &node->parts[j].partSphere;
+				if (*sphere == (Sphere *)0xFFFFFFFF) {
 					*sphere = NULL;
-				} else if (*sphere == (D3DVECTOR4 *)0xCDCDCDCD) {
+				} else if (*sphere == (Sphere *)0xCDCDCDCD) {
 					*sphere = NULL;
 				} else if (*sphere != NULL) {
-					*sphere = (D3DVECTOR4 *)((DWORD)*sphere + base);
+					*sphere = (Sphere *)((DWORD)*sphere + base);
 				}
 			}
 		}
@@ -75,7 +75,7 @@ int __stdcall CreateMaterial(void * material) {
 		if (g_materialRefs[i] != 0) {
 			continue;
 		}
-		int handle = g_pMGameGLInterface->StoreMaterial(i, (float *)material, 0);
+		int handle = g_pMGameGLInterface->StoreMaterial(i, material, 0);
 		if (handle < 0) {
 			break;
 		}
@@ -210,7 +210,7 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_CAMERA: {
 		g_pMGameGLInterface->SetDepthBias(-28.5f);
 		PushIdentityMatrix();
-		TranslateCoord((float *)&this->position);
+		TranslateCoord(&this->position);
 		if (this->sprites[0] != NULL) {
 			this->sprites[0]->Draw(NULL, 0.0f);
 		} else {

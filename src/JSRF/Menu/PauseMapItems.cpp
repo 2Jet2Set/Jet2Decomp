@@ -79,15 +79,15 @@ void CPauseMap::DrawMapItems() {
 			position.x = MapItem(settings, i).position.x * 0.01f;
 			position.y = MapItem(settings, i).position.y * 0.01f;
 			position.z = MapItem(settings, i).position.z * 0.01f;
-			TranslateCoord(&position.x);
+			TranslateCoord(&position);
 			switch (MapItem(settings, i).type) {
 			case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13:
 			case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B:
 			case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22:
-				TransformVertex(&projected.x, &zero.x);
+				TransformVertex(&projected, &zero);
 				g_pMGameGLInterface->ProjectToScreen(screen, &projected);
 				PushIdentityMatrix();
-				TranslateCoord(&this->offset.x);
+				TranslateCoord(&this->offset);
 				TranslateX(screen[0] * 0.1f);
 				TranslateY(screen[1] * -0.1f);
 				TranslateZ(1.0f);
@@ -100,10 +100,10 @@ void CPauseMap::DrawMapItems() {
 				PopMatrix();
 				break;
 			case 1: case 2:
-				TransformVertex(&projected.x, &zero.x);
+				TransformVertex(&projected, &zero);
 				g_pMGameGLInterface->ProjectToScreen(screen, &projected);
 				PushIdentityMatrix();
-				TranslateCoord(&this->offset.x);
+				TranslateCoord(&this->offset);
 				TranslateX(screen[0] * 0.1f);
 				TranslateY(screen[1] * -0.1f);
 				g_pMGameGLInterface->SetDepthBias(-25.0f);
@@ -117,7 +117,7 @@ void CPauseMap::DrawMapItems() {
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 				MapObject * item = &MapItem(settings, i);
 				if (item[1].type == 3) {
-					int angle = this->HeadingBetween(&item->position.x, &item[1].position.x);
+					int angle = this->HeadingBetween(&item->position, &item[1].position);
 					if (this->sprites[MapItem(settings, i).type] != NULL) {
 						PushMatrix();
 						RotateY(angle);
@@ -164,8 +164,8 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 	case eDRAWPHASE_SORTED2:
 	case eDRAWPHASE_CAMERA: {
 		PushIdentityMatrix();
-		LookAt(&this->target.x, &zero.x, 0);
-		TranslateCoord(&this->position.x);
+		LookAt(&this->target, &zero, 0);
+		TranslateCoord(&this->position);
 		RotateCoord(this->angles, 0);
 		if (StageIndex(owner->stageId) != eSTAGE_DOGENZAKAHILL && StageIndex(owner->stageId) != eSTAGE_SEWAGEBOTTOM) {
 			float tiltX = this->tiltX * 90.0f;
@@ -175,7 +175,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 		}
 		PushMatrix();
 		if (this->map != NULL) {
-			TranslateCoord(&this->map->meshes[1].placement.position.x);
+			TranslateCoord(&this->map->meshes[1].placement.position);
 		}
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
@@ -199,7 +199,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 			position.x = owner->mapObjects[i].position.x * 0.01f;
 			position.y = owner->mapObjects[i].position.y * 0.01f;
 			position.z = owner->mapObjects[i].position.z * 0.01f;
-			TranslateCoord(&position.x);
+			TranslateCoord(&position);
 			Scale(this->scale, this->scale, this->scale);
 			switch (owner->mapObjects[i].type) {
 			case eENEMY_HAYASHI: case eENEMY_ARMED: case eENEMY_KIGURUMI: case eENEMY_HARRIER: case eENEMY_FIREKAIJIN:
@@ -219,7 +219,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 					position.x = owner->players[i].position.x * 0.01f;
 				position.y = owner->players[i].position.y * 0.01f;
 				position.z = owner->players[i].position.z * 0.01f;
-				TranslateCoord(&position.x);
+				TranslateCoord(&position);
 				Scale(this->scale, this->scale, this->scale);
 				if (this->sprites[eMAPSPRITE_PERSON] != NULL) this->sprites[eMAPSPRITE_PERSON]->Draw(NULL, 0.0f);
 				if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALLHOG && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[eMAPSPRITE_BALL] != NULL) {
@@ -234,7 +234,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 					position.x = owner->players[i].position.x * 0.01f;
 				position.y = owner->players[i].position.y * 0.01f;
 				position.z = owner->players[i].position.z * 0.01f;
-				TranslateCoord(&position.x);
+				TranslateCoord(&position);
 				RotateY(owner->players[i].angle + 0x8000);
 				Scale(this->scale, this->scale, this->scale);
 				if (this->sprites[eMAPSPRITE_PLAYER] != NULL) this->sprites[eMAPSPRITE_PLAYER]->Draw(NULL, 0.0f);

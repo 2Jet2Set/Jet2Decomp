@@ -190,7 +190,7 @@ void CHeli::Draw(unsigned phase) {
 		return;
 	}
 	if (!(flags & FLAG_FLIES)) {
-		TranslateCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position);
 		RotateCoord(&this->owner->angles.x, 0);
 	}
 	this->models[0]->Animate(this->blend, 0.0f);
@@ -216,8 +216,8 @@ void CHeli::Draw(unsigned phase) {
 	}
 	case eDRAWPHASE_DEPTH1:
 		this->models[0]->LoadMeshMatrix(1);
-		TransformVertex(&this->viewSphere.x, NULL);
-		this->owner->m_fZ = this->viewSphere.z;
+		TransformVertex(&this->viewSphere.centre, NULL);
+		this->owner->m_fZ = this->viewSphere.centre.z;
 		break;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
@@ -232,7 +232,7 @@ void CHeli::DrawFreezeCam(unsigned phase) {
 	if (this->owner->flags & FLAG_GONE) {
 		return;
 	}
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateCoord(&this->owner->angles.x, 0);
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1: {
@@ -260,9 +260,9 @@ void CHeli::DrawFreezeCam(unsigned phase) {
 		this->models[0]->Animate(this->blend, 0.0f);
 		PushMatrix();
 		this->models[0]->LoadMeshMatrix(1);
-		TransformVertex(&this->viewSphere.x, NULL);
+		TransformVertex(&this->viewSphere.centre, NULL);
 		PopMatrix();
-		this->owner->m_fZ = this->viewSphere.z;
+		this->owner->m_fZ = this->viewSphere.centre.z;
 		break;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
@@ -332,7 +332,7 @@ void CHeli::FlyToPoint() {
 // Status: matching
 void CHeli::BlowUp() {
 	PushMatrix();
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateCoord(&this->owner->angles.x, 0);
 	SpawnFadingModel(eFADINGMODEL_HELI);
 	PopMatrix();
@@ -386,12 +386,12 @@ void CHeli::Shoot() {
 	D3DVECTOR to;
 	D3DVECTOR offset;
 	PushMatrix();
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateCoord(&this->owner->angles.x, 0);
 	this->models[0]->Animate(this->blend, 0.0f);
 	this->models[0]->LoadMeshMatrix(3);
-	TransformVertex(&from.x, &g_heliMuzzleLine[0].x);
-	TransformVertex(&to.x, &g_heliMuzzleLine[1].x);
+	TransformVertex(&from, &g_heliMuzzleLine[0]);
+	TransformVertex(&to, &g_heliMuzzleLine[1]);
 	vSub(&to, &from);
 	PopMatrix();
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -467,12 +467,12 @@ void CHeli::Rearm() {
 // Address: 0x000E1000
 // Status: matching
 // Turns by turnSpeed, which grows to maxTurn and slows down again. TRUE within reachDistance.
-BOOL CHeli::TurnTowardPoint(int * angles, float distance, float * direction) {
+BOOL CHeli::TurnTowardPoint(int * angles, float distance, D3DVECTOR * direction) {
 	if (distance < this->params->reachDistance) {
 		return TRUE;
 	}
 	int target[3];
-	g_missionGeometry->TurnTowards(target, (D3DVECTOR *)direction, 0x8000);
+	g_missionGeometry->TurnTowards(target, direction, 0x8000);
 	int turnA = g_missionGeometry->AngleDifference(angles[0], target[0]);
 	int turnB = g_missionGeometry->AngleDifference(angles[1], target[1]);
 	turnA = max(turnA, -turnA);
@@ -502,13 +502,13 @@ void CHeli::AimGunAtPlayer() {
 	D3DVECTOR place = { 0.0f, -18.0f, -18.0f };
 	D3DVECTOR direction;
 	PushMatrix();
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateCoord(&this->owner->angles.x, 0);
-	TransformVertex(&place.x, &place.x);
+	TransformVertex(&place, &place);
 	vDiff(&direction, &g_missionPlayer->playerPosition, &place);
 	direction.y += 1.0f;
 	TransposeMatrix();
-	TransformNormal(&direction.x, &direction.x);
+	TransformNormal(&direction, &direction);
 	PopMatrix();
 	float ground = FSqrt(direction.x * direction.x + direction.z * direction.z);
 	int angle = ATan(direction.y, ground);

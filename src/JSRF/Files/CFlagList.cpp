@@ -47,7 +47,7 @@ CFlagList::CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, Missio
 
 		PushMatrix();
 		this->flags[i].query.collider = g_collisionManager.createColliderSphere(&g_flagCollider);
-		TranslateCoord(&this->flags[i].position.x);
+		TranslateCoord(&this->flags[i].position);
 		g_collisionManager.TransformSphereCollider(this->flags[i].query.collider, &g_flagCollider);
 		this->flags[i].query.mask1 = 1 << eCOLLIDERTYPE_FLAG;
 		this->flags[i].query.mask2 = 1 << eCOLLIDERTYPE_TAKESFLAGS;
@@ -128,7 +128,7 @@ void CFlagList::DrawListDefault(unsigned phase) {
 		case Flag::STATE_WAITS:
 		case Flag::STATE_TAKEN:
 			PushMatrix();
-			TranslateCoord(&this->flags[i].position.x);
+			TranslateCoord(&this->flags[i].position);
 			Scale(this->flags[i].scaleX, this->flags[i].scaleY, 1.0f);
 			if (this->GetFlagFade(&this->model->alphaOverride)) {
 				this->model->alphaOverride = this->flags[i].fade * this->model->alphaOverride;
@@ -148,16 +148,16 @@ void CFlagList::DrawListDefault(unsigned phase) {
 // The fade of a flag drawn at the current matrix: 1 up to 300 units away, down to 0 at 400. FALSE when it is
 // further off or out of view.
 int CFlagList::GetFlagFade(float * out) {
-	D3DVECTOR4 v = { 0.0f, 0.0f, 0.0f, 5.0f };
+	Sphere sphere = { { 0.0f, 0.0f, 0.0f }, 5.0f };
 
-	TransformVertex(&v.x, NULL);
-	if (!(v.z > 400.0f)) {
-		if (g_pMGameGLInterface->SphereVisibility(&v)) {
-			if (v.z < 300.0f) {
+	TransformVertex(&sphere.centre, NULL);
+	if (!(sphere.centre.z > 400.0f)) {
+		if (g_pMGameGLInterface->SphereVisibility(&sphere)) {
+			if (sphere.centre.z < 300.0f) {
 				*out = 1.0f;
 				return TRUE;
 			}
-			*out = (400.0f - v.z) * 0.01f;
+			*out = (400.0f - sphere.centre.z) * 0.01f;
 			return TRUE;
 		}
 	}

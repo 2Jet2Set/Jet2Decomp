@@ -13,7 +13,7 @@ void CPatcar::UpdatePose() {
 	this->BlendAnimations();
 	this->lastYaw = this->owner->angles.y;
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);

@@ -11,11 +11,6 @@ and the players who are tested against them every frame.
 #include "../../MUSASHI/CollisionPlane.hpp"
 #include "../Core/GameHelpers.hpp"
 
-// A volume: six plane points, then the six plane normals
-struct CameraVolume {
-	D3DVECTOR vectors[12];
-};
-
 // A region as CMission::runNonblockingCmd gives it: the volume, and the values the camera takes in it
 // Where the camera is while the player is in a region (mode)
 enum eCAMERAREGION {
@@ -26,7 +21,7 @@ enum eCAMERAREGION {
 };
 
 struct CameraRegionSource {
-	CameraVolume volume;       // 0x00
+	Volume volume;       // 0x00
 	DWORD            mode;     // 0x90
 	float            duration; // 0x94
 	BYTE             pad_0x98[0xA0 - 0x98];
@@ -36,7 +31,7 @@ struct CameraRegionSource {
 
 // A camera region
 struct CameraRegion {
-	CameraVolume volume;       // 0x00
+	Volume volume;       // 0x00
 	DWORD            mode;     // 0x90
 	D3DVECTOR        cameraPosition; // 0x94
 	CollisionPlane   plane;    // 0xA0

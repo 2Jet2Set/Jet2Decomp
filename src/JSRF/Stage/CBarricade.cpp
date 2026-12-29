@@ -32,7 +32,7 @@ CBarricade::CBarricade(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Placem
 	this->animation = file->animations[0];
 	this->frame = 0.0f;
 	PushMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateCoord(&this->angles.x, 0);
 	this->objectCollision.collision = g_collisionManager.MakeObject(file->collisions[0], -1);
 	this->query.collider = g_collisionManager.createColliderSphere(&g_barricadeSphere);
@@ -92,11 +92,11 @@ void CBarricade::Exec1Default() {
 // Address: 0x000D6130
 // Status: matching
 void CBarricade::DrawListDefault(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	if (phase == eDRAWPHASE_DEPTH2) {
-		float vertex[4];
-		TransformVertex(vertex, NULL);
-		this->m_fZ = vertex[2];
+		D3DVECTOR4 vertex;
+		TransformVertex((D3DVECTOR *)&vertex, NULL);
+		this->m_fZ = vertex.z;
 		return;
 	}
 	RotateCoord(&this->angles.x, 0);
@@ -107,11 +107,11 @@ void CBarricade::DrawListDefault(unsigned phase) {
 // Address: 0x000D6190
 // Status: matching
 void CBarricade::DrawListFreezeCam(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	if (phase == eDRAWPHASE_DEPTH2) {
-		float vertex[4];
-		TransformVertex(vertex, NULL);
-		this->m_fZ = vertex[2];
+		D3DVECTOR4 vertex;
+		TransformVertex((D3DVECTOR *)&vertex, NULL);
+		this->m_fZ = vertex.z;
 		return;
 	}
 	RotateCoord(&this->angles.x, 0);

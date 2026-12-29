@@ -87,7 +87,7 @@ void CShockRing::DrawListDefault(unsigned phase) {
 			g_lighting = FALSE;
 			g_pMGameGLInterface->setLighting(FALSE);
 		}
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		if (shader->SelectShader() >= 0) {
 			D3DVECTOR4 first;
 			D3DVECTOR4 second;
@@ -128,13 +128,13 @@ void CShockRing::PlaceColliderSpheres() {
 	vDiff(&direction, &g_missionPlayer->playerPosition, &this->position);
 	int angle = ATan(direction.x, direction.z);
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(angle);
 	float reach = this->radius + 8.0f;
 	TranslateZ(reach);
-	TransformVertex(&first.x, &g_shockRingCorners[0].x);
-	TransformVertex(&second.x, &g_shockRingCorners[1].x);
-	TransformVertex(&third.x, &g_shockRingCorners[2].x);
+	TransformVertex(&first, &g_shockRingCorners[0]);
+	TransformVertex(&second, &g_shockRingCorners[1]);
+	TransformVertex(&third, &g_shockRingCorners[2]);
 	PopMatrix();
 	this->body.collider->bounds.centre = first;
 	vNormalized(&parts[0].velocity, &direction);

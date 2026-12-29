@@ -75,7 +75,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -99,7 +99,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 			int pick;
 			if (i != this->selected && (pick = menu->ItemValue(eROBOYPAGE_TUTORIAL, i)) >= 0 && pick <= 1 && this->sprites[pick] != NULL) {
 				PushMatrix();
-				TranslateCoord(&g_tutorialPlaces[i].x);
+				TranslateCoord(&g_tutorialPlaces[i]);
 				Scale(0.8f, 0.8f, 0.8f);
 				this->sprites[pick]->Draw(NULL, 0.0f);
 				PopMatrix();
@@ -108,7 +108,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 		int pick = menu->ItemValue(eROBOYPAGE_TUTORIAL, this->selected);
 		if (pick >= 0 && pick <= 1) {
 			PushMatrix();
-			TranslateCoord(&g_tutorialPlaces[this->selected].x);
+			TranslateCoord(&g_tutorialPlaces[this->selected]);
 			if (this->flash >= 0.0f && this->sprites[pick] != NULL) {
 				float scale = ((0.5f - this->flash) + 1.0f) * 0.8f;
 				PushMatrix();

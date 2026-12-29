@@ -51,11 +51,11 @@ void CGridLabel::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED2:
 		g_pMGameGLInterface->SetDepthBias(-26.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		if (cursor->IsActive() != 0 && menu->cells[cursor->GetCell()].unlocked != 0 && this->cellLabel != NULL) {
 			SpriteTexMatrix source;
 			PushMatrix();
-			TranslateCoord(&this->playerPositions[this->player + 4].x);
+			TranslateCoord(&this->playerPositions[this->player + 4]);
 			menu->GetCellVTexMatrix(cursor->GetCell(), source.values);
 			this->cellLabel->entryList->SetTextureTransformKind(0, 7);
 			this->cellLabel->entryList->SetTextureTransform(0, source.values);
@@ -65,7 +65,7 @@ void CGridLabel::DrawListDefault(unsigned phase) {
 		}
 		if (menu->IsSharingPad(this->player) != 0 && this->playerTag != NULL) {
 			PushMatrix();
-			TranslateCoord(&g_playerTagPositions[this->player].x);
+			TranslateCoord(&g_playerTagPositions[this->player]);
 			this->playerTag->Draw(NULL, 0.0f);
 			PopMatrix();
 		}

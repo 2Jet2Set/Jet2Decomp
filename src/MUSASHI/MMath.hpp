@@ -49,6 +49,7 @@ void        __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
 void        __fastcall vSub(D3DVECTOR * u, D3DVECTOR * v);
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 float       __fastcall vDistSquared(D3DVECTOR * u, D3DVECTOR * v);
+float       __fastcall DistanceXZ(D3DVECTOR * u, D3DVECTOR * v);
 void        __fastcall vMultNorm(D3DVECTOR * out, D3DVECTOR * v, float a);
 float       __fastcall Sin(int x);
 float       __fastcall Cos(int x);
@@ -70,6 +71,8 @@ float          __cdecl fmax(float x, float y);
 float          __cdecl fmin(float x, float y);
 float          __cdecl Lerp(float x, float y, float z);
 void        __fastcall vLerp(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v, float a);
+// Turns v by angle (0x4000 is a quarter turn) about the y axis into out
+void        __fastcall RotateVectorY(D3DVECTOR * out, D3DVECTOR * v, int angle);
 int            __cdecl InitializeSinCos();
 int            __cdecl MMath_Initialize();
 void           __cdecl UninitializeSinCos();

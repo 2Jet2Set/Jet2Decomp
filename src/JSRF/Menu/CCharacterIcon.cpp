@@ -81,7 +81,7 @@ void CCharacterIcon::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushMatrix();
 		IdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		if (this->icon != NULL) {
 			this->icon->Draw(NULL, 0.0f);
 		}

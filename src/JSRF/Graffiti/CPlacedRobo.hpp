@@ -60,7 +60,7 @@ struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
 	float                    idleFrame;         // 0x15C
 	float                    glowFrame;          // 0x160
 	int                      footEffects[4];     // 0x164, handles, by foot
-	D3DVECTOR4               feet[4];        // 0x174, the place and the radius of each foot
+	Sphere                   feet[4];        // 0x174
 	UINT                     footStates[4];  // 0x1B4, FOOT_
 	int                      topEffect;        // 0x1C4
 	ColliderSphereQuery      bodies[4];      // 0x1C8

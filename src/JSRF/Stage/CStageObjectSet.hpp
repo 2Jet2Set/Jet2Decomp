@@ -57,10 +57,10 @@ struct StageItem {
 	float                 frameACopy;      // the same as frames[0]
 	DWORD                 unused_0x164;
 	float                 speeds[2];
-	float                 poseMatrix[16];   // 0x170, the pose when drawing
+	D3DMATRIX             poseMatrix;   // 0x170, the pose when drawing
 	int                   visibility;       // an eMODELVISIBILITY
 	float                 depth;       // becomes m_fZ
-	float                 matrix[16];      // 0x1B8
+	D3DMATRIX             matrix;      // 0x1B8
 	eACTID                childActions[16]; // 0x1F8, the actions made for the children
 	CollisionTreeNode *   collisionFile;       // a defect: gets the id of the last child too
 	ObjectCollisionNode * collisionObject;

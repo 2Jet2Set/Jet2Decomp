@@ -2836,7 +2836,7 @@ void __stdcall CImageSurface::Unlock() {
 // given as the packed colours (diffuse, specular, ambient, emissive, then the power) or, with
 // bit 8 of the flags, as a D3DMATERIAL8. With bit 0 or 1 of the flags an identical material
 // already in a slot is reused, else the first free slot is taken (else the given index).
-UINT __stdcall CMGameGL::StoreMaterial(UINT index, float * data, UINT flags) {
+UINT __stdcall CMGameGL::StoreMaterial(UINT index, void * data, UINT flags) {
 	D3DMATERIAL8 material;
 	UINT i;
 	if (index < g_materialSlotCount) {

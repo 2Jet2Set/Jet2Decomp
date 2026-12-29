@@ -45,9 +45,9 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 				PushMatrix();
 				IdentityMatrix();
 				RotateY(angle - 0x4000);
-				TransformVertex(&left.x, &forward.x);
+				TransformVertex(&left, &forward);
 				RotateY(0x8000);
-				TransformVertex(&right.x, &forward.x);
+				TransformVertex(&right, &forward);
 				PopMatrix();
 				float side[2];
 				side[0] = left.z * -contact->normal.x - left.x * -contact->normal.z;
@@ -77,12 +77,12 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 // Whether a model is in sight, an eMODELVISIBILITY: full up to 400 units, fading up to 500. *out gets its depth.
 int GetModelVisibility(CModel * model, float * out) {
 	ModelMesh * mesh = model->wholeMesh;
-	D3DVECTOR4 sphere;
+	Sphere sphere;
 	if (mesh != NULL || (mesh = model->meshes) != NULL) {
 		sphere = mesh->sphere;
 	}
-	TransformVertex(&sphere.x, &sphere.x);
-	*out = sphere.z;
+	TransformVertex(&sphere.centre, &sphere.centre);
+	*out = sphere.centre.z;
 	if (g_pMGameGLInterface->SphereVisibility(&sphere)) {
 		if (*out <= 400.0f) {
 			return eMODELVISIBILITY_FULL;
@@ -247,10 +247,10 @@ eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID
 		new CStageParentObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
 	case eSTAGEOBJECT_EFFECT:
-		MakeEffectOn(id, spawn->placement.id, (D3DVECTOR *)&spawn->placement, spawn->placement.angles);
+		MakeEffectOn(id, spawn->placement.id, &spawn->placement.position, spawn->placement.angles);
 		break;
 	case eSTAGEOBJECT_UNUSED16:
-		MakeUnusedObject(spawn->placement.id, (D3DVECTOR *)&spawn->placement);
+		MakeUnusedObject(spawn->placement.id, &spawn->placement.position);
 		break;
 	case eSTAGEOBJECT_CLOTH:
 		new CClothStageObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
@@ -259,10 +259,10 @@ eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID
 		new CWaterStageObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
 	case eSTAGEOBJECT_SOUNDSOURCE:
-		AddSoundSource(spawn->placement.id, (D3DVECTOR *)&spawn->placement, spawn->placement.scale[0], spawn->placement.scale[1]);
+		AddSoundSource(spawn->placement.id, &spawn->placement.position, spawn->placement.scale[0], spawn->placement.scale[1]);
 		break;
 	case eSTAGEOBJECT_SOUND:
-		QueueStageSound(spawn->placement.id, (D3DVECTOR *)&spawn->placement);
+		QueueStageSound(spawn->placement.id, &spawn->placement.position);
 		break;
 	}
 	return id;

@@ -34,14 +34,14 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 		this->projectileTarget = -1;
 		this->ballTarget = -1;
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateX(this->angles[0]);
 		RotateZ(this->angles[2]);
 		RotateY(this->angles[1]);
 		vectors[1].x = 0.0f;
 		vectors[1].y = 0.0f;
 		vectors[1].z = 100.0f;
-		TransformVertex(&vectors[0].x, &vectors[1].x);
+		TransformVertex(&vectors[0], &vectors[1]);
 		PopMatrix();
 		direction = this->IsFacingBackwards() != 0 ? eTHROW_BEHIND : eTHROW_AHEAD;
 	} else {
@@ -63,12 +63,12 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 			this->ballTarget = -1;
 		}
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateX(this->angles[0]);
 		RotateZ(this->angles[2]);
 		RotateY(this->angles[1]);
 		InverseMatrix();
-		TransformVertex(&vectors[1].x, &vectors[0].x);
+		TransformVertex(&vectors[1], &vectors[0]);
 		PopMatrix();
 		int angle = ATan(vectors[1].x, vectors[1].z);
 		if (this->IsFacingBackwards() != 0) {
@@ -117,7 +117,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 	vectors[1].x = 0.0f;
 	vectors[1].y = 0.5f;
 	vectors[1].z = 0.866f;
-	TransformVertex(&this->throwDirection.x, &vectors[1].x);
+	TransformVertex(&this->throwDirection, &vectors[1]);
 	PopMatrix();
 	if (this->IsFacingBackwards() == 0 && (this->movementState == MOVESTATE_SKATE || this->movementState == MOVESTATE_UNDEF)) {
 		this->throwWaitsForAnimation = 1;
@@ -207,7 +207,7 @@ int CPlayer::PlaceMine() {
 	this->projectileType = ePROJECTILE_MINE;
 	this->projectileTarget = -1;
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
 	RotateY(this->angles[1]);
@@ -216,7 +216,7 @@ int CPlayer::PlaceMine() {
 	offset.x = 0.0f;
 	offset.y = 0.0f;
 	offset.z = -100.0f;
-	TransformVertex(&behind.x, &offset.x);
+	TransformVertex(&behind, &offset);
 	PopMatrix();
 	int direction = this->IsFacingBackwards() != 0 ? eTHROW_BEHIND : eTHROW_AHEAD;
 	offset.x = behind.x - this->position.x;
@@ -227,7 +227,7 @@ int CPlayer::PlaceMine() {
 	offset.x = 0.0f;
 	offset.y = 0.0f;
 	offset.z = 1.0f;
-	TransformVertex(&this->throwDirection.x, &offset.x);
+	TransformVertex(&this->throwDirection, &offset);
 	PopMatrix();
 	this->throwWaitsForAnimation = 0;
 	int clip;

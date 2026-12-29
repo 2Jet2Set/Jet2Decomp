@@ -302,7 +302,7 @@ void CCharacterSelectOverlay::DrawListDefault(unsigned phase) {
 	}
 	g_pMGameGLInterface->SetDepthBias(-25.0f);
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	LightSettings light = *g_lightStack.currentPart;
 	light.lightDirection1.x = 0.0f;
 	light.lightDirection1.y = 0.0f;
@@ -329,11 +329,11 @@ void CCharacterSelectOverlay::DrawListDefault(unsigned phase) {
 	CharSelectCell * cell = &this->cells[prev];
 	if (this->portraits[cell->id] != NULL) {
 		PushMatrix();
-		TranslateNegativeCoord(&this->portraits[cell->id]->meshes->placement.position.x);
+		TranslateNegativeCoord(&this->portraits[cell->id]->meshes->placement.position);
 		Translate(13.0f, -39.0f, -2.0f);
-		TranslateCoord(&this->portraits[cell->id]->meshes->placement.position.x);
+		TranslateCoord(&this->portraits[cell->id]->meshes->placement.position);
 		Scale(0.6f, 0.6f, 1.0f);
-		TranslateNegativeCoord(&this->portraits[cell->id]->meshes->placement.position.x);
+		TranslateNegativeCoord(&this->portraits[cell->id]->meshes->placement.position);
 		this->portraits[cell->id]->SetPartColour(0xFF323232);
 		this->portraits[cell->id]->Draw(NULL, 0.0f);
 		this->portraits[cell->id]->SetPartColour(0xFF94FFDB);
@@ -343,7 +343,7 @@ void CCharacterSelectOverlay::DrawListDefault(unsigned phase) {
 	drawText(130.0f - width, 416.0f, 1.1f, 0xFF000064, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]);
 	if (this->portraits[this->cells[this->cursor].id] != NULL) {
 		PushMatrix();
-		TranslateNegativeCoord(&this->portraits[this->cells[this->cursor].id]->meshes->placement.position.x);
+		TranslateNegativeCoord(&this->portraits[this->cells[this->cursor].id]->meshes->placement.position);
 		Translate(32.0f, -39.0f, -2.0f);
 		this->portraits[this->cells[this->cursor].id]->SetPartColour(0xFF323232);
 		this->portraits[this->cells[this->cursor].id]->Draw(NULL, 0.0f);
@@ -353,9 +353,9 @@ void CCharacterSelectOverlay::DrawListDefault(unsigned phase) {
 	for (int i = 0; i < 7; i++) {
 		if (this->stats[i] != NULL) {
 			PushMatrix();
-			TranslateCoord(&this->stats[i]->meshes->placement.position.x);
+			TranslateCoord(&this->stats[i]->meshes->placement.position);
 			ScaleX(this->values[this->cells[this->cursor].id * 7 + i]);
-			TranslateNegativeCoord(&this->stats[i]->meshes->placement.position.x);
+			TranslateNegativeCoord(&this->stats[i]->meshes->placement.position);
 			this->stats[i]->Draw(NULL, 0.0f);
 			PopMatrix();
 		}
@@ -377,11 +377,11 @@ void CCharacterSelectOverlay::DrawListDefault(unsigned phase) {
 	cell = &this->cells[next];
 	if (this->portraits[cell->id] != NULL) {
 		PushMatrix();
-		TranslateNegativeCoord(&this->portraits[cell->id]->meshes->placement.position.x);
+		TranslateNegativeCoord(&this->portraits[cell->id]->meshes->placement.position);
 		Translate(51.0f, -39.0f, -2.0f);
-		TranslateCoord(&this->portraits[cell->id]->meshes->placement.position.x);
+		TranslateCoord(&this->portraits[cell->id]->meshes->placement.position);
 		Scale(0.6f, 0.6f, 1.0f);
-		TranslateNegativeCoord(&this->portraits[cell->id]->meshes->placement.position.x);
+		TranslateNegativeCoord(&this->portraits[cell->id]->meshes->placement.position);
 		this->portraits[cell->id]->SetPartColour(0xFF323232);
 		this->portraits[cell->id]->Draw(NULL, 0.0f);
 		this->portraits[cell->id]->SetPartColour(0xFF94FFDB);

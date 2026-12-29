@@ -56,13 +56,13 @@ struct CTalkEvent : CActBase {
 	int                 cameraSet;      // 0xC0, the row in g_talkCameraSets and in matrices
 	int                 mode;           // 0xC4, -1: no camera
 	float               frameCounts[4]; // 0xC8
-	float               matrices[2][16]; // 0xD8
+	D3DMATRIX           matrices[2]; // 0xD8
 	int                 roll;           // 0x158, file->roll
 	DWORD               pad_0x15C[4];
 	BOOL                speakerStarted; // 0x16C, the speaker has talked
 	BOOL                windowOpen[6];  // 0x170, by entry of g_talkWindows
 
-	CTalkEvent(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT eventId, int mode, float * matrix, int * responses);
+	CTalkEvent(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT eventId, int mode, D3DMATRIX * matrix, int * responses);
 	virtual ~CTalkEvent();
 	virtual void Exec0Default();
 	virtual void Exec1Default();
@@ -71,7 +71,7 @@ struct CTalkEvent : CActBase {
 
 	void LoadEventFile();
 	BOOL AdvanceLine();
-	void BuildCameraMatrices(float * matrix);
+	void BuildCameraMatrices(D3DMATRIX * matrix);
 	void PlaceCamera(int matrixIndex);
 };
 

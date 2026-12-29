@@ -188,7 +188,7 @@ void CEventCamera::DrawListEvent(unsigned phase) {
 		}
 		g_pMGameGLInterface->setViewport(&g_viewports[this->viewport]);
 		g_pMGameGLInterface->SetProjection(this->fov, 1.5f, 5000.0f);
-		LookAt(&this->from.x, &this->to.x, this->roll);
+		LookAt(&this->from, &this->to, this->roll);
 		if (this->regionsFollowEye) {
 			g_stageRegions.UpdateVisibleRegions(&this->from);
 		} else {

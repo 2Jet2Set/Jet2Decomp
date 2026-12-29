@@ -311,7 +311,7 @@ void CLapMarkers::DrawListDefault(unsigned phase) {
 		}
 		g_pMGameGLInterface->SetDepthBias(-24.9f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -334,14 +334,14 @@ void CLapMarkers::DrawListDefault(unsigned phase) {
 				PopMatrix();
 				PushMatrix();
 				this->icons[i]->Animate((Motion *)this->iconAnims[i], this->progress[i]);
-				LoadMatrix(this->icons[i]->matrices->m);
-				TranslateNegativeCoord(&this->icons[i]->meshes->placement.position.x);
-				TranslateCoord(&this->icons[i]->meshes->sphere.x);
-				TranslateCoord(&this->icons[i]->meshes->placement.position.x);
+				LoadMatrix(this->icons[i]->matrices);
+				TranslateNegativeCoord(&this->icons[i]->meshes->placement.position);
+				TranslateCoord(&this->icons[i]->meshes->sphere.centre);
+				TranslateCoord(&this->icons[i]->meshes->placement.position);
 				Scale(0.3f, 0.3f, 0.3f);
-				TranslateNegativeCoord(&this->icons[i]->meshes->placement.position.x);
-				TranslateNegativeCoord(&this->icons[i]->meshes->sphere.x);
-				StoreMatrix(this->icons[i]->matrices->m);
+				TranslateNegativeCoord(&this->icons[i]->meshes->placement.position);
+				TranslateNegativeCoord(&this->icons[i]->meshes->sphere.centre);
+				StoreMatrix(this->icons[i]->matrices);
 				this->icons[i]->DrawAt(this->icons[i]);
 				PopMatrix();
 			}

@@ -47,7 +47,7 @@ CRoboBomb::CRoboBomb(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTO
 // Address: 0x000EB390
 // Status: matching
 void CRoboBomb::DrawListDefault(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateCoord(this->angles, 0);
 	this->model->Draw(0, 0);
 }
@@ -57,12 +57,12 @@ void CRoboBomb::DrawListDefault(unsigned phase) {
 // Queues the query for what the bomb touches.
 void CRoboBomb::PutQueryBox() {
 	PushMatrix();
-	TranslateCoord(&this->target.x);
+	TranslateCoord(&this->target);
 	D3DVECTOR top;
 	top.x = 0.0f;
 	top.y = this->radius;
 	top.z = 0.0f;
-	TransformVertex(&this->corner.x, &top.x);
+	TransformVertex(&this->corner, &top);
 	g_collisionManager.makeAABB(&this->query.bounds, &this->corner, 1, this->radius);
 	g_collisionManager.addQuery(&this->query, -1);
 	PopMatrix();
@@ -113,7 +113,7 @@ void __cdecl SpawnRoboBombs(D3DVECTOR * position, int column, int row) {
 		RotateY(g_bombFanTurns[column + row * 3]);
 		RotateY(angle);
 		RotateX(g_bombRises[i]);
-		TransformNormal(&direction.x, &g_bombStartDirection.x);
+		TransformNormal(&direction, &g_bombStartDirection);
 		PopMatrix();
 		piece = new CRoboBomb(mission, eACTID_NOTINDEXED, eACTFLAG_OPAQUE1, position, &direction);
 		piece->speed = g_bombSpeeds[column + row * 3];

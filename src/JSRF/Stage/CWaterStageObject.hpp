@@ -66,7 +66,7 @@ struct CWaterStageObject : CActBase {
 	int                      playerCount;
 	D3DVECTOR                playerPositions[4]; // 0xF0
 	float                    playerDistances[4]; // 0x120
-	float                    matrix[16];    // 0x130
+	D3DMATRIX                matrix;    // 0x130
 	CBufferEntryList *           reflectionEntries;
 	BufferEntry *        reflectionEntry;
 	CollisionTreeNode *                   collisionTree;

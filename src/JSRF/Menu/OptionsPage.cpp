@@ -91,7 +91,7 @@ void COptionsPage::DrawListDefault(unsigned pass) {
 	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -122,11 +122,11 @@ void COptionsPage::DrawListDefault(unsigned pass) {
 			PushMatrix();
 			TranslateZ(0.5f);
 			if (scale > 1.0f) {
-				TranslateCoord(&(this->sprites[this->selected])->meshes->sphere.x);
-				TranslateCoord(&(this->sprites[this->selected])->meshes->placement.position.x);
+				TranslateCoord(&(this->sprites[this->selected])->meshes->sphere.centre);
+				TranslateCoord(&(this->sprites[this->selected])->meshes->placement.position);
 				Scale(scale, scale, 0.0f);
-				TranslateNegativeCoord(&(this->sprites[this->selected])->meshes->placement.position.x);
-				TranslateNegativeCoord(&(this->sprites[this->selected])->meshes->sphere.x);
+				TranslateNegativeCoord(&(this->sprites[this->selected])->meshes->placement.position);
+				TranslateNegativeCoord(&(this->sprites[this->selected])->meshes->sphere.centre);
 			}
 			if (this->flash < 1.0f) {
 				this->sprites[this->selected]->alphaOverride = this->flash;

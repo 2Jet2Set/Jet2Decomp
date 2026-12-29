@@ -68,7 +68,7 @@ struct CStageParentObject : CActBase {
 	UINT                  bouncingCount;       // 0x138
 	float                 radius;       // 0x13C
 	int                   alpha;        // 0x140
-	float                 matrix[16];   // 0x144
+	D3DMATRIX             matrix;   // 0x144
 	int                   visibility;    // an eMODELVISIBILITY
 	float                 depth;    // from GetModelVisibility, becomes m_fZ
 	int                   unused_0x18C;

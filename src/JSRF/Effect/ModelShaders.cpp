@@ -268,7 +268,7 @@ void CShadowModel::DrawShadowVolumes(CMGameGL * gl, CModel * other) {
 	ModelMesh * mesh = this->meshes;
 	for (UINT i = 0; i < this->matrixCount; i++) {
 		if (mesh->entry != 0) {
-			LoadMatrix(other->matrices[i].m);
+			LoadMatrix(&other->matrices[i]);
 			this->meshList->DrawShadowVolume((MeshEntry *)mesh->entry, this->shadowLength);
 		}
 		mesh++;
@@ -281,7 +281,7 @@ void CShadowModel::RedrawShadowVolumes(CMGameGL * gl, CModel * other) {
 	ModelMesh * mesh = this->meshes;
 	for (UINT i = 0; i < this->matrixCount; i++) {
 		if (mesh->entry != 0) {
-			LoadMatrix(other->matrices[i].m);
+			LoadMatrix(&other->matrices[i]);
 			this->meshList->RedrawShadowVolume((MeshEntry *)mesh->entry);
 		}
 		mesh++;
@@ -291,7 +291,7 @@ void CShadowModel::RedrawShadowVolumes(CMGameGL * gl, CModel * other) {
 // Address: 0x00069E10
 // Status: matching
 // Draws the single buffer with all matrices at once.
-void CShadowModel::DrawSingleBuffer(CMGameGL * gl, ModelMatrix * matrices) {
+void CShadowModel::DrawSingleBuffer(CMGameGL * gl, D3DMATRIX * matrices) {
 	CVertexShader * context = g_lpMusashi->shadowShaders[this->shaderIndex];
 	if (context->SelectShader() >= 0) {
 		D3DVECTOR values;
@@ -304,7 +304,7 @@ void CShadowModel::DrawSingleBuffer(CMGameGL * gl, ModelMatrix * matrices) {
 		context->SetShaderConstant(7, NULL, 3);
 		PushMatrix();
 		for (UINT i = 0; i < this->matrixCount; i++) {
-			LoadMatrix(matrices[i].m);
+			LoadMatrix(&matrices[i]);
 			context->SetShaderConstant(i * 4 + 11, NULL, 2);
 		}
 		PopMatrix();

@@ -41,7 +41,7 @@ void CMissionMap::DrawMapItems() {
                 v.x = this->settings->mapObjects[i].position.x * 0.01f;
                 v.y = this->settings->mapObjects[i].position.y * 0.01f;
                 v.z = this->settings->mapObjects[i].position.z * 0.01f;
-                TranslateCoord(&v.x);
+                TranslateCoord(&v);
                 switch (this->settings->mapObjects[i].type) {
                 case eMAPSPRITE_STAGENAME + eSTAGE_SHIBUYATERMINAL: case eMAPSPRITE_STAGENAME + eSTAGE_CHUOSTREET:
                 case eMAPSPRITE_STAGENAME + eSTAGE_DOGENZAKAHILL: case eMAPSPRITE_STAGENAME + eSTAGE_HIKAGESTREET:
@@ -55,10 +55,10 @@ void CMissionMap::DrawMapItems() {
                 case eMAPSPRITE_STAGENAME + eSTAGE_RADENPARK: case eMAPSPRITE_STAGENAME + eSTAGE_TSUZURAPARK:
                 case eMAPSPRITE_STAGENAME + eSTAGE_REGULATORYDISTRICT: case eMAPSPRITE_STAGENAME + eSTAGE_SECONDSTADIUM:
                 case eMAPSPRITE_STAGENAME + eSTAGE_GARAGE: {
-                    TransformVertex(&projected.x, &origin.x);
+                    TransformVertex(&projected, &origin);
                     g_pMGameGLInterface->ProjectToScreen(screen, &projected);
                     PushIdentityMatrix();
-                    TranslateCoord(&this->offset.x);
+                    TranslateCoord(&this->offset);
                     TranslateX(screen[0] * 0.1f);
                     TranslateY(screen[1] * -0.1f);
                     TranslateZ(1.0f);
@@ -72,10 +72,10 @@ void CMissionMap::DrawMapItems() {
                 }
                 case eMAPSPRITE_EXIT:
                 case eMAPSPRITE_STARTGOAL: {
-                    TransformVertex(&projected.x, &origin.x);
+                    TransformVertex(&projected, &origin);
                     g_pMGameGLInterface->ProjectToScreen(screen, &projected);
                     PushIdentityMatrix();
-                    TranslateCoord(&this->offset.x);
+                    TranslateCoord(&this->offset);
                     TranslateX(screen[0] * 0.1f);
                     TranslateY(screen[1] * -0.1f);
                     g_pMGameGLInterface->SetDepthBias(-25.0f);
@@ -89,7 +89,7 @@ void CMissionMap::DrawMapItems() {
                     g_pMGameGLInterface->SetDepthBias(0.0f);
                     MapObject * item = &this->settings->mapObjects[i];
                     if (item[1].type == eMAPSPRITE_LINE) {
-                        int angle = this->HeadingBetween(&item->position.x, &item[1].position.x);
+                        int angle = this->HeadingBetween(&item->position, &item[1].position);
                         if (this->sprites[this->settings->mapObjects[i].type] != NULL) {
                             PushMatrix();
                             RotateY(angle);
@@ -129,9 +129,9 @@ void CMissionMap::DrawListDefault(unsigned pass) {
         case eDRAWPHASE_CAMERA: {
             g_pMGameGLInterface->SetDepthBias(0.0f);
             PushIdentityMatrix();
-            TranslateCoord(&this->position.x);
+            TranslateCoord(&this->position);
             RotateCoord(this->angles, 0);
-            LookAt(&this->target.x, &zero.x, 0);
+            LookAt(&this->target, &zero, 0);
             LightSettings light = *g_lightStack.currentPart;
             light.lightDirection1.x = 0.0f;
             light.lightDirection1.y = 0.0f;
@@ -143,7 +143,7 @@ void CMissionMap::DrawListDefault(unsigned pass) {
             g_lightStack.SetPart(&light);
             g_lightStack.ApplyPartLights(FALSE);
             PushMatrix();
-            if (this->map != NULL) TranslateCoord(&this->map->meshes[1].placement.position.x);
+            if (this->map != NULL) TranslateCoord(&this->map->meshes[1].placement.position);
             this->DrawMapItems();
             this->DrawTagMarkers();
             this->DrawTalkMarkers();
@@ -254,7 +254,7 @@ void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
     case eDRAWPHASE_SORTED2: {
         int alpha = rint(this->timer * 255.0f);
         PushIdentityMatrix();
-        TranslateCoord(&this->position.x);
+        TranslateCoord(&this->position);
         LightSettings light = *g_lightStack.currentPart;
         light.lightDirection1.x = 0.0f;
         light.lightDirection1.y = 0.0f;

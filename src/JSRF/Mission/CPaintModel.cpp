@@ -99,7 +99,7 @@ void CPaintModel::CreateMesh(CMGameGL * gl, ModelNode * node, ModelMesh * mesh) 
 // Status: matching
 // Draws every part of the model with one vertex shader and the
 // pixel shader of the lighting.
-void CPaintModel::DrawParts(ModelMatrix * matrices) {
+void CPaintModel::DrawParts(D3DMATRIX * matrices) {
 	if (g_lighting != FALSE) {
 		g_lighting = FALSE;
 		g_pMGameGLInterface->setLighting(FALSE);
@@ -137,7 +137,7 @@ void CPaintModel::DrawParts(ModelMatrix * matrices) {
 			vertex->SetShaderConstant(7, NULL, 3);
 			PushMatrix();
 			for (UINT i = 0; i < this->matrixCount; i++) {
-				LoadMatrix(matrices[i].m);
+				LoadMatrix(&matrices[i]);
 				vertex->SetShaderConstant(i * 4 + 11, NULL, 2);
 			}
 			PopMatrix();
@@ -195,7 +195,7 @@ void CPaintModel::DrawParts(ModelMatrix * matrices) {
 // Draws each part of the model with the vertex shader of its pass (the low
 // nibble of bits 16 to 23 of its material's second word) and the
 // pixel shader of its blend.
-void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
+void CPaintModel::DrawPartsByMaterial(D3DMATRIX * matrices) {
 	UINT i;
 	if (g_lighting != FALSE) {
 		g_lighting = FALSE;
@@ -340,7 +340,7 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 				vertex->SetShaderConstant(7, NULL, 3);
 				PushMatrix();
 				for (UINT j = 0; j < this->matrixCount; j++) {
-					LoadMatrix(matrices[j].m);
+					LoadMatrix(&matrices[j]);
 					vertex->SetShaderConstant(j * 4 + 11, NULL, 2);
 				}
 				PopMatrix();
@@ -403,7 +403,7 @@ void CPaintModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes
 	this->matrixCount = nodeCount;
 	if (nodeCount > 0 && !(this->flags & eMODELFLAG_WHOLEONLY)) {
 		this->meshes = new ModelMesh[nodeCount];
-		this->matrices = (ModelMatrix *)AllocAligned16(nodeCount * sizeof(ModelMatrix));
+		this->matrices = (D3DMATRIX *)AllocAligned16(nodeCount * sizeof(D3DMATRIX));
 		ModelMesh * cursor = this->meshes;
 		int index = 0;
 		this->BuildTree(nodes, &cursor, &index);
@@ -425,7 +425,7 @@ void CPaintModel::Draw(Motion * anim, float frame) {
 	if (this->entryList != NULL) {
 		PushMatrix();
 		this->Animate(anim, frame);
-		LoadMatrix(this->matrices[0].m);
+		LoadMatrix(&this->matrices[0]);
 		if (IsMeshVisible(this->flags, this->wholeMesh)) {
 			DWORD specular = g_specularEnable;
 			if (g_specularEnable != 1) {
@@ -452,7 +452,7 @@ void CPaintModel::Draw(Motion * anim, float frame) {
 void CPaintModel::DrawAt(CModel * other) {
 	if (this->entryList != NULL) {
 		PushMatrix();
-		LoadMatrix(other->matrices[0].m);
+		LoadMatrix(&other->matrices[0]);
 		if (IsMeshVisible(this->flags, this->wholeMesh)) {
 			DWORD specular = g_specularEnable;
 			if (g_specularEnable != 1) {
@@ -491,7 +491,7 @@ CLayeredModel::CLayeredModel() {
 // Draws every part of the model with one vertex shader and the
 // pixel shader of the lighting (as CPaintModel::DrawParts), with a third
 // texture stage.
-void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
+void CLayeredModel::DrawParts(D3DMATRIX * matrices, CModel * other) {
 	if (g_lighting != FALSE) {
 		g_lighting = FALSE;
 		g_pMGameGLInterface->setLighting(FALSE);
@@ -549,7 +549,7 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 			pixel->SetPixelShaderConstant(0, values, 2);
 			PushMatrix();
 			for (UINT i = 0; i < this->matrixCount; i++) {
-				LoadMatrix(matrices[i].m);
+				LoadMatrix(&matrices[i]);
 				vertex->SetShaderConstant(i * 4 + 11, NULL, 2);
 			}
 			PopMatrix();
@@ -602,7 +602,7 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 // Status: matching
 // As CPaintModel::DrawPartsByMaterial with a third texture stage; the pixel shader
 // constants are set for every part.
-void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) {
+void CLayeredModel::DrawPartsByMaterial(D3DMATRIX * matrices, CModel * other) {
 	UINT i;
 	if (g_lighting != FALSE) {
 		g_lighting = FALSE;
@@ -757,7 +757,7 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 				vertex->SetShaderConstant(7, NULL, 3);
 				PushMatrix();
 				for (UINT j = 0; j < this->matrixCount; j++) {
-					LoadMatrix(matrices[j].m);
+					LoadMatrix(&matrices[j]);
 					vertex->SetShaderConstant(j * 4 + 11, NULL, 2);
 				}
 				PopMatrix();

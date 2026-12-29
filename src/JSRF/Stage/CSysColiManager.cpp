@@ -43,9 +43,9 @@ CSysColiManager::CSysColiManager() {
 	this->objectGrindPaths = NULL;
 	this->nextRailId = 1;
 	this->stageCollisionVertices = (D3DVECTOR4 *)g_scratchPad;
-	this->transform.m_lpfSrcStrideBytes = (float *)0x10;
-	this->transform.m_lpfDstStrideBytes = (float *)0x10;
-	this->transform.m_lpfDst = (float *)g_scratchPad;
+	this->transform.m_dwSrcStrideBytes = sizeof(D3DVECTOR4);
+	this->transform.m_dwDstStrideBytes = sizeof(D3DVECTOR4);
+	this->transform.m_lpDst = (D3DVECTOR4 *)g_scratchPad;
 }
 
 // Address: 0x00016160
@@ -211,8 +211,8 @@ void CSysColiManager::QueryStage() {
 						      model->bounds.min.z > query->bounds.max.z || model->bounds.max.z < query->bounds.min.z ||
 						      model->bounds.min.y > query->bounds.max.y || model->bounds.max.y < query->bounds.min.y)) {
 							PushMatrix();
-							LoadMatrix(model->transform);
-							this->transform.m_lpfSrc = (float *)model->vertices;
+							LoadMatrix(&model->transform);
+							this->transform.m_lpSrc = model->vertices;
 							TransformVertices(&this->transform, model->vertexCnt);
 							PopMatrix();
 							for (UINT t = 0; t < model->triangleCnt; t++) {
@@ -306,7 +306,7 @@ void CSysColiManager::QueryStage() {
 // Address: 0x000169D0
 // Status: matching
 // depth, if given, gets how deep the spheres overlap.
-BOOL CSysColiManager::SpheresTouch(CollisionSphere * sphereA, CollisionSphere * sphereB, float * depth) {
+BOOL CSysColiManager::SpheresTouch(Sphere * sphereA, Sphere * sphereB, float * depth) {
 	float distanceSquared;
 	if (SpheresOverlap(&distanceSquared, sphereA, sphereB)) {
 		if (depth != NULL) {
@@ -321,11 +321,11 @@ BOOL CSysColiManager::SpheresTouch(CollisionSphere * sphereA, CollisionSphere * 
 // Status: matching
 // Whether a sphere touches a capsule: two end points and a radius. depth gets the distance of the sphere's
 // centre from the axis or, at an end, how deep the two overlap.
-BOOL CSysColiManager::SphereTouchesCapsule(CollisionSphere * sphere, ColliderCylinderPart * capsule, float * depth) {
+BOOL CSysColiManager::SphereTouchesCapsule(Sphere * sphere, ColliderCylinderPart * capsule, float * depth) {
 	CollisionSegment line;
 	D3DVECTOR closest;
 	float distance;
-	CollisionSphere end;
+	Sphere end;
 	D3DVECTOR * tip = &capsule->to;
 	MakeSegment(&line, &capsule->from, tip);
 	distance = DistanceToLine(&closest, &sphere->centre, &line);
@@ -368,8 +368,8 @@ UINT g_boxEdgeCorners[24] = { 0, 1, 1, 2, 2, 3, 3, 0, 0, 4, 1, 5, 2, 6, 3, 7, 4,
 // Status: matching
 // Whether a sphere touches a box of 8 corners. depth gets the distance of the first corner from the
 // sphere's centre, touched or not.
-BOOL CSysColiManager::SphereTouchesBox(CollisionSphere * sphere, D3DVECTOR * corners, float * depth) {
-	CollisionSphere bound;
+BOOL CSysColiManager::SphereTouchesBox(Sphere * sphere, D3DVECTOR * corners, float * depth) {
+	Sphere bound;
 	TrianglePlane plane[12];
 	CollisionSegment line;
 	D3DVECTOR closest;
@@ -434,7 +434,7 @@ BOOL CSysColiManager::SphereTouchesBox(CollisionSphere * sphere, D3DVECTOR * cor
 // Whether two capsules touch, along their axes or with an end. depth gets the distance of the axes or what
 // SphereTouchesCapsule gives.
 BOOL CSysColiManager::CapsulesTouch(ColliderCylinderPart * capsuleA, ColliderCylinderPart * capsuleB, float * depth) {
-	CollisionSphere end;
+	Sphere end;
 	D3DVECTOR pointA;
 	D3DVECTOR pointB;
 	CollisionSegment lineA;
@@ -478,7 +478,7 @@ BOOL CSysColiManager::CapsulesTouch(ColliderCylinderPart * capsuleA, ColliderCyl
 // Whether a capsule touches a box of 8 corners. depth gets the distance of the box's first corner from the
 // capsule's first end, or from the end that touches.
 BOOL CSysColiManager::CapsuleTouchesBox(ColliderCylinderPart * capsule, D3DVECTOR * corners, float * depth) {
-	CollisionSphere bound, middle, end;
+	Sphere bound, middle, end;
 	TrianglePlane plane[12];
 	CollisionSegment line;
 	CollisionSegment edge;
@@ -539,7 +539,7 @@ BOOL CSysColiManager::CapsuleTouchesBox(ColliderCylinderPart * capsule, D3DVECTO
 // Whether two boxes of 8 corners touch: a corner of one in the other or an edge of one through a face of the
 // other. The bounding spheres are not used. depth gets the distance of the first corners.
 BOOL CSysColiManager::BoxesTouch(D3DVECTOR * cornersA, D3DVECTOR * cornersB, float * depth) {
-	CollisionSphere bound[2]; // around box A, around box B
+	Sphere bound[2]; // around box A, around box B
 	D3DVECTOR point;
 	D3DVECTOR offset;
 	TrianglePlane plane[2][12]; // the faces of box A, of box B
@@ -871,7 +871,7 @@ void CSysColiManager::PathBounds(AABB * bounds, GrindPathNode * points, UINT cou
 // Address: 0x00017EC0
 // Status: matching
 // Grows a sphere to the smallest that also holds the other.
-void CSysColiManager::GrowSphere(CollisionSphere * sphere, CollisionSphere * other) {
+void CSysColiManager::GrowSphere(Sphere * sphere, Sphere * other) {
 	float dist = vDist(&sphere->centre, &other->centre);
 	if (!(dist + other->radius < sphere->radius)) {
 		if (dist + sphere->radius < other->radius) {
@@ -905,7 +905,7 @@ void CSysColiManager::SphereColliderBounds(ColliderSphere * collider) {
 // Status: matching
 void CSysColiManager::CylinderColliderBounds(ColliderCylinder * collider) {
 	if (collider != NULL && collider->parts != NULL) {
-		CollisionSphere end;
+		Sphere end;
 		collider->bounds.centre = collider->parts[0].from;
 		collider->bounds.radius = collider->parts[0].radius;
 		end.centre = collider->parts[0].to;
@@ -923,7 +923,7 @@ void CSysColiManager::CylinderColliderBounds(ColliderCylinder * collider) {
 
 // Address: 0x000180C0
 // Status: matching
-void CSysColiManager::SphereOfCorners(CollisionSphere * sphere, D3DVECTOR * corners) {
+void CSysColiManager::SphereOfCorners(Sphere * sphere, D3DVECTOR * corners) {
 	UINT i;
 	sphere->centre = corners[0];
 	for (i = 1; i < 8; i++) {
@@ -948,7 +948,7 @@ void CSysColiManager::SphereOfCorners(CollisionSphere * sphere, D3DVECTOR * corn
 // Status: matching
 void CSysColiManager::BoxColliderBounds(ColliderBox * collider) {
 	if (collider != NULL && collider->parts != NULL) {
-		CollisionSphere sphere;
+		Sphere sphere;
 		SphereOfCorners(&collider->bounds, collider->parts[0].corners);
 		for (UINT i = 1; i < collider->partCnt; i++) {
 			SphereOfCorners(&sphere, collider->parts[i].corners);
@@ -1048,7 +1048,7 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 				MakeSegment(&candidates->objectResults[i].segments[1], &candidates->objectResults[i].vertices[4], &candidates->objectResults[i].vertices[5]);
 				MakeSegment(&candidates->objectResults[i].segments[2], &candidates->objectResults[i].vertices[5], &candidates->objectResults[i].vertices[3]);
 				if ((candidates->objectResults[i].flags & eSURFACE_BYSLOPE) != 0) {
-					if (vDot((D3DVECTOR *)&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
+					if (vDot(&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
 						candidates->objectResults[i].flags = eSURFACE_FLOOR2;
 					} else {
 						candidates->objectResults[i].flags = eSURFACE_WALL;
@@ -1435,12 +1435,12 @@ int CSysColiManager::NearestContact(SegmentHits * hits, void * * nearest) {
 // Status: matching
 // Places the template by the current matrix; a part's velocity is how far it moves.
 void CSysColiManager::TransformSphereCollider(ColliderSphere * out, ColliderSphere * templ) {
-	TransformVertex(&out->bounds.centre.x, &templ->bounds.centre.x);
+	TransformVertex(&out->bounds.centre, &templ->bounds.centre);
 	ColliderSpherePart * u = out->parts;
 	ColliderSpherePart * v = templ->parts;
 	for (UINT i = 0; i < out->partCnt; i++, u++, v++) {
 		D3DVECTOR previous = u->sphere.centre;
-		TransformVertex(&u->sphere.centre.x, &v->sphere.centre.x);
+		TransformVertex(&u->sphere.centre, &v->sphere.centre);
 		vDiff(&u->velocity, &u->sphere.centre, &previous);
 	}
 	this->SphereColliderBounds(out);
@@ -1449,13 +1449,13 @@ void CSysColiManager::TransformSphereCollider(ColliderSphere * out, ColliderSphe
 // Address: 0x000195F0
 // Status: matching
 void CSysColiManager::TransformCylinderCollider(ColliderCylinder * out, ColliderCylinder * templ) {
-	TransformVertex(&out->bounds.centre.x, &templ->bounds.centre.x);
+	TransformVertex(&out->bounds.centre, &templ->bounds.centre);
 	ColliderCylinderPart * u = out->parts;
 	ColliderCylinderPart * v = templ->parts;
 	for (UINT i = 0; i < out->partCnt; i++, u++, v++) {
 		D3DVECTOR previous = u->from;
-		TransformVertex(&u->from.x, &v->from.x);
-		TransformVertex(&u->to.x, &v->to.x);
+		TransformVertex(&u->from, &v->from);
+		TransformVertex(&u->to, &v->to);
 		vDiff(&u->velocity, &u->from, &previous);
 	}
 	this->CylinderColliderBounds(out);
@@ -1616,7 +1616,7 @@ void CSysColiManager::CollectObjectTriangles(CollisionQuery * query, ObjectModel
 	}
 }
 
-static inline BOOL BoundsOverlap(CollisionSphere * a, CollisionSphere * b) {
+static inline BOOL BoundsOverlap(Sphere * a, Sphere * b) {
 	float distance;
 	return SpheresOverlap(&distance, a, b);
 }
@@ -1634,8 +1634,8 @@ void CSysColiManager::SphereVsSphere(ColliderSphereQuery * a, ColliderSphereQuer
 		&& BoundsOverlap(&a->collider->bounds, &b->collider->bounds)) {
 		for (UINT i = 0; i < a->collider->partCnt; i++) {
 			for (UINT j = 0; j < b->collider->partCnt; j++) {
-				CollisionSphere * sphereB = &b->collider->parts[j].sphere;
-				CollisionSphere * sphereA = &a->collider->parts[i].sphere;
+				Sphere * sphereB = &b->collider->parts[j].sphere;
+				Sphere * sphereA = &a->collider->parts[i].sphere;
 				float depth;
 				if (SpheresOverlap(&distance, sphereA, sphereB)) {
 					depth = ((sphereA->radius + sphereB->radius) - FSqrt(distance));
@@ -1753,7 +1753,7 @@ void CSysColiManager::SphereVsBox(ColliderSphereQuery * a, ColliderBoxQuery * b)
 		for (UINT i = 0; i < a->collider->partCnt; i++) {
 			for (UINT j = 0; j < b->collider->partCnt; j++) {
 				float depth;
-				if (this->SphereTouchesBox(&a->collider->parts[i].sphere, (D3DVECTOR *)b->collider->parts[j].corners, &depth)) {
+				if (this->SphereTouchesBox(&a->collider->parts[i].sphere, b->collider->parts[j].corners, &depth)) {
 					if ((a->mask2 & b->mask1) != 0) {
 						*a->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
@@ -1868,7 +1868,7 @@ void CSysColiManager::CylinderVsBox(ColliderCylinderQuery * a, ColliderBoxQuery 
 		for (UINT i = 0; i < a->collider->partCnt; i++) {
 			for (UINT j = 0; j < b->collider->partCnt; j++) {
 				float depth;
-				if (this->CapsuleTouchesBox(&a->collider->parts[i], (D3DVECTOR *)b->collider->parts[j].corners, &depth)) {
+				if (this->CapsuleTouchesBox(&a->collider->parts[i], b->collider->parts[j].corners, &depth)) {
 					if ((a->mask2 & b->mask1) != 0) {
 						*a->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
@@ -1978,7 +1978,7 @@ void CSysColiManager::TransformModel(ObjectCollisionModel * model) {
 	if (model != NULL) {
 		model->frame = (model->frame - 1) & 1;
 		for (UINT i = 0; i < model->vertexCnt; i++) {
-			TransformVertex(&model->vertices[model->frame][i].x, &model->source[i].x);
+			TransformVertex(&model->vertices[model->frame][i], &model->source[i]);
 		}
 		this->PointsBounds(&model->bounds, model->vertices[model->frame], model->vertexCnt);
 	}
@@ -2037,8 +2037,8 @@ void CSysColiManager::TransformRail(UINT id) {
 			node->nodeSet = (node->nodeSet - 1) & 1;
 			GrindPathNode * nodes = node->nodes[node->nodeSet];
 			for (int i = 0; i < (int)node->nodeCnt; i++) {
-				TransformVertex(&nodes[i].pos.x, &source[i].pos.x);
-				TransformNormal(&nodes[i].normal.x, &source[i].normal.x);
+				TransformVertex(&nodes[i].pos, &source[i].pos);
+				TransformNormal(&nodes[i].normal, &source[i].normal);
 				// a defect: this is the untransformed normal; the new one keeps the scale of the matrix
 				vNormalized(&source[i].normal, &source[i].normal);
 			}
@@ -2150,7 +2150,7 @@ BOOL CSysColiManager::TraceSphere(CollisionQueryResults * candidates, D3DVECTOR 
 				MakeSegment(&candidates->objectResults[i].segments[1], &candidates->objectResults[i].vertices[4], &candidates->objectResults[i].vertices[5]);
 				MakeSegment(&candidates->objectResults[i].segments[2], &candidates->objectResults[i].vertices[5], &candidates->objectResults[i].vertices[3]);
 				if ((candidates->objectResults[i].flags & eSURFACE_BYSLOPE) != 0) {
-					if (vDot((D3DVECTOR *)&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
+					if (vDot(&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
 						candidates->objectResults[i].flags = eSURFACE_FLOOR2;
 					} else {
 						candidates->objectResults[i].flags = eSURFACE_WALL;
@@ -2473,7 +2473,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 				MakeSegment(&candidates->objectResults[i].segments[1], &candidates->objectResults[i].vertices[4], &candidates->objectResults[i].vertices[5]);
 				MakeSegment(&candidates->objectResults[i].segments[2], &candidates->objectResults[i].vertices[5], &candidates->objectResults[i].vertices[3]);
 				if ((candidates->objectResults[i].flags & eSURFACE_BYSLOPE) != 0) {
-					if (vDot((D3DVECTOR *)&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
+					if (vDot(&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
 						candidates->objectResults[i].flags = eSURFACE_FLOOR2;
 					} else {
 						candidates->objectResults[i].flags = eSURFACE_WALL;
@@ -2751,7 +2751,7 @@ void CSysColiManager::TestQueryPairs() {
 void CSysColiManager::PoseCollisionTree(ObjectModelNode * node) {
 	for (; node != NULL; node = node->next) {
 		PushMatrix();
-		TranslateCoord(&node->position.x);
+		TranslateCoord(&node->position);
 		RotateCoord(node->angles, 0);
 		ScaleCoord(&node->scale.x);
 		this->TransformModel(node->model);

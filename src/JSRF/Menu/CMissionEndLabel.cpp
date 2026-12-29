@@ -74,7 +74,7 @@ void CMissionEndLabel::DrawListDefault(unsigned phase) {
 		int alpha = rint(this->timer * 255.0f);
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		if (this->noiseBottom != NULL) {
 			this->noiseBottom->Draw(NULL, 0.0f);
 		}

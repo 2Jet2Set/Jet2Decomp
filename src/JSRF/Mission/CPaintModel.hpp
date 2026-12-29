@@ -22,8 +22,8 @@ struct CPaintModel : CModel {
 	virtual void DrawAt(CModel * other);
 
 	void CreateMesh(CMGameGL * gl, ModelNode * node, ModelMesh * mesh);
-	void DrawParts(ModelMatrix * matrices);
-	void DrawPartsByMaterial(ModelMatrix * matrices);
+	void DrawParts(D3DMATRIX * matrices);
+	void DrawPartsByMaterial(D3DMATRIX * matrices);
 };
 
 // A model with one or two more textures over its own (vtable 0x001CA5CC)
@@ -39,8 +39,8 @@ struct CLayeredModel : CModel {
 	virtual void Draw(Motion * anim, float frame);
 	virtual void DrawAt(CModel * other);
 
-	void DrawParts(ModelMatrix * matrices, CModel * other);
-	void DrawPartsByMaterial(ModelMatrix * matrices, CModel * other);
+	void DrawParts(D3DMATRIX * matrices, CModel * other);
+	void DrawPartsByMaterial(D3DMATRIX * matrices, CModel * other);
 };
 
 #endif

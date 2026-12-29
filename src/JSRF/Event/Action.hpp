@@ -556,7 +556,7 @@ struct CActMan {
 	CDrawBase *  m_pCurrentDraw;
 	eACTID       m_CurrentDrawActID;
 	eACTID       m_CurrentDrawViewIndex;
-	float        m_mParentMatrix[16];
+	D3DMATRIX    m_mParentMatrix;
 	unsigned     m_renderTargetKey0;
 	unsigned     m_renderTargetKey1;
 

@@ -198,8 +198,8 @@ void CLensFlare::UpdateSunPosition() {
 		}
 		D3DVECTOR view;
 		PushMatrix();
-		LoadMatrix(this->viewMatrix);
-		TransformNormal(&view.x, &dir.x);
+		LoadMatrix(&this->viewMatrix);
+		TransformNormal(&view, &dir);
 		PopMatrix();
 		Normalize(&view);
 		this->viewCos = (view.x + view.y) * 0.0f + view.z;
@@ -398,25 +398,25 @@ void CLensFlare::DrawPoint(int index, D3DVECTOR * position, D3DCOLOR colour, flo
 // Status: matching
 // Writes the quad `index` of billboardQuads as two triangles: the corners are the position plus size
 // times the four vectors in axes.
-void CLensFlare::WriteQuad(int index, D3DVECTOR * position, D3DCOLOR colour, float size, float * axes) {
+void CLensFlare::WriteQuad(int index, D3DVECTOR * position, D3DCOLOR colour, float size, D3DVECTOR * axes) {
 	FlareQuadVertex * v = &this->billboardQuads[index * 6];
-	v->position.x = size * axes[6] + position->x;
-	v->position.y = size * axes[7] + position->y;
-	v->position.z = size * axes[8] + position->z;
+	v->position.x = size * axes[2].x + position->x;
+	v->position.y = size * axes[2].y + position->y;
+	v->position.z = size * axes[2].z + position->z;
 	v->colour = colour;
 	v->u      = 0.0f;
 	v->v      = 1.0f;
 	v++;
-	v->position.x = size * axes[9] + position->x;
-	v->position.y = size * axes[10] + position->y;
-	v->position.z = size * axes[11] + position->z;
+	v->position.x = size * axes[3].x + position->x;
+	v->position.y = size * axes[3].y + position->y;
+	v->position.z = size * axes[3].z + position->z;
 	v->colour = colour;
 	v->u      = 1.0f;
 	v->v      = 1.0f;
 	v++;
-	v->position.x = size * axes[0] + position->x;
-	v->position.y = size * axes[1] + position->y;
-	v->position.z = size * axes[2] + position->z;
+	v->position.x = size * axes[0].x + position->x;
+	v->position.y = size * axes[0].y + position->y;
+	v->position.z = size * axes[0].z + position->z;
 	v->colour = colour;
 	v->u      = 0.0f;
 	v->v      = 0.0f;
@@ -425,9 +425,9 @@ void CLensFlare::WriteQuad(int index, D3DVECTOR * position, D3DCOLOR colour, flo
 	v++;
 	*v = this->billboardQuads[index * 6 + 1];
 	v++;
-	v->position.x = size * axes[3] + position->x;
-	v->position.y = size * axes[4] + position->y;
-	v->position.z = size * axes[5] + position->z;
+	v->position.x = size * axes[1].x + position->x;
+	v->position.y = size * axes[1].y + position->y;
+	v->position.z = size * axes[1].z + position->z;
 	v->colour = colour;
 	v->u      = 1.0f;
 	v->v      = 0.0f;
@@ -444,7 +444,7 @@ void CLensFlare::DrawPointSprites() {
 	if (!this->fixedView) {
 		IdentityMatrix();
 		ComputeFlareColours(&colour1, &colour2);
-		g_pMGameGLInterface->UnprojectFromScreen(&position.x, this->projected, 10.0f);
+		g_pMGameGLInterface->UnprojectFromScreen(&position, this->projected, 10.0f);
 		if ((this->layers & LAYER_SUN) && (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_VISIBLE)) {
 			DrawPoint(0, &position, colour1, 9.0f, 0);
 			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer1Texture)) {
@@ -481,7 +481,7 @@ void CLensFlare::DrawPointSprites() {
 // Drawing style 1: the sun as a quad per layer that faces the camera.
 void CLensFlare::DrawBillboardQuads() {
 	void *    lock = NULL;
-	float     m[16];
+	D3DMATRIX m;
 	D3DCOLOR  colour1;
 	D3DCOLOR  colour2;
 	D3DVECTOR screen;
@@ -489,31 +489,31 @@ void CLensFlare::DrawBillboardQuads() {
 	D3DVECTOR center;
 	IdentityMatrix();
 	PushMatrix();
-	LoadMatrix(this->viewMatrix);
+	LoadMatrix(&this->viewMatrix);
 	InverseMatrix();
-	StoreMatrix(m);
+	StoreMatrix(&m);
 	PopMatrix();
-	axes[0].x = g_squareCorners[0].x * m[0] + g_squareCorners[0].y * m[4] + g_squareCorners[0].z * m[8];
-	axes[0].y = g_squareCorners[0].x * m[1] + g_squareCorners[0].y * m[5] + g_squareCorners[0].z * m[9];
-	axes[0].z = g_squareCorners[0].x * m[2] + g_squareCorners[0].y * m[6] + g_squareCorners[0].z * m[10];
-	axes[1].x = g_squareCorners[1].x * m[0] + g_squareCorners[1].y * m[4] + g_squareCorners[1].z * m[8];
-	axes[1].y = g_squareCorners[1].x * m[1] + g_squareCorners[1].y * m[5] + g_squareCorners[1].z * m[9];
-	axes[1].z = g_squareCorners[1].x * m[2] + g_squareCorners[1].y * m[6] + g_squareCorners[1].z * m[10];
-	axes[2].x = g_squareCorners[2].x * m[0] + g_squareCorners[2].y * m[4] + g_squareCorners[2].z * m[8];
-	axes[2].y = g_squareCorners[2].x * m[1] + g_squareCorners[2].y * m[5] + g_squareCorners[2].z * m[9];
-	axes[2].z = g_squareCorners[2].x * m[2] + g_squareCorners[2].y * m[6] + g_squareCorners[2].z * m[10];
-	axes[3].x = g_squareCorners[3].x * m[0] + g_squareCorners[3].y * m[4] + g_squareCorners[3].z * m[8];
-	axes[3].y = g_squareCorners[3].x * m[1] + g_squareCorners[3].y * m[5] + g_squareCorners[3].z * m[9];
-	axes[3].z = g_squareCorners[3].x * m[2] + g_squareCorners[3].y * m[6] + g_squareCorners[3].z * m[10];
+	axes[0].x = g_squareCorners[0].x * m._11 + g_squareCorners[0].y * m._21 + g_squareCorners[0].z * m._31;
+	axes[0].y = g_squareCorners[0].x * m._12 + g_squareCorners[0].y * m._22 + g_squareCorners[0].z * m._32;
+	axes[0].z = g_squareCorners[0].x * m._13 + g_squareCorners[0].y * m._23 + g_squareCorners[0].z * m._33;
+	axes[1].x = g_squareCorners[1].x * m._11 + g_squareCorners[1].y * m._21 + g_squareCorners[1].z * m._31;
+	axes[1].y = g_squareCorners[1].x * m._12 + g_squareCorners[1].y * m._22 + g_squareCorners[1].z * m._32;
+	axes[1].z = g_squareCorners[1].x * m._13 + g_squareCorners[1].y * m._23 + g_squareCorners[1].z * m._33;
+	axes[2].x = g_squareCorners[2].x * m._11 + g_squareCorners[2].y * m._21 + g_squareCorners[2].z * m._31;
+	axes[2].y = g_squareCorners[2].x * m._12 + g_squareCorners[2].y * m._22 + g_squareCorners[2].z * m._32;
+	axes[2].z = g_squareCorners[2].x * m._13 + g_squareCorners[2].y * m._23 + g_squareCorners[2].z * m._33;
+	axes[3].x = g_squareCorners[3].x * m._11 + g_squareCorners[3].y * m._21 + g_squareCorners[3].z * m._31;
+	axes[3].y = g_squareCorners[3].x * m._12 + g_squareCorners[3].y * m._22 + g_squareCorners[3].z * m._32;
+	axes[3].z = g_squareCorners[3].x * m._13 + g_squareCorners[3].y * m._23 + g_squareCorners[3].z * m._33;
 	screen = g_squareCorners[3];
 	ComputeFlareColours(&colour1, &colour2);
-	g_pMGameGLInterface->UnprojectFromScreen(&screen.x, this->projected, 10.0f);
+	g_pMGameGLInterface->UnprojectFromScreen(&screen, this->projected, 10.0f);
 	PushMatrix();
-	LoadMatrix(m);
-	TransformVertex(&center.x, &screen.x);
+	LoadMatrix(&m);
+	TransformVertex(&center, &screen);
 	PopMatrix();
 	if (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_VISIBLE) {
-		WriteQuad(0, &center, colour1, this->settings.size, &axes[0].x);
+		WriteQuad(0, &center, colour1, this->settings.size, axes);
 		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer1Texture)) {
 			g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer1Texture);
 			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex((UINT)this->layer1Texture));
@@ -529,7 +529,7 @@ void CLensFlare::DrawBillboardQuads() {
 		this->billboardVertices->DrawTriangleList(2);
 	}
 	if (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_HIDDEN) {
-		WriteQuad(0, &center, colour2, 15.0f, &axes[0].x);
+		WriteQuad(0, &center, colour2, 15.0f, axes);
 		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer2Texture)) {
 			g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer2Texture);
 			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex((UINT)this->layer2Texture));
@@ -555,21 +555,21 @@ void CLensFlare::DrawSunModel() {
 	D3DVECTOR scale;
 	D3DVECTOR screen;
 	D3DVECTOR center;
-	float     rotation[16];
-	float     view[16];
+	D3DMATRIX rotation;
+	D3DMATRIX view;
 	g_lpActMan->GetAction(eACTID_FILEMANAGER);
 	scale.x = 9.0f;
 	scale.y = 9.0f;
 	scale.z = 9.0f;
 	PushMatrix();
-	LoadMatrix(this->viewMatrix);
+	LoadMatrix(&this->viewMatrix);
 	InverseMatrix();
-	StoreMatrix(view);
-	StoreMatrix(rotation);
+	StoreMatrix(&view);
+	StoreMatrix(&rotation);
 	PopMatrix();
-	rotation[12] = 0.0f;
-	rotation[13] = 0.0f;
-	rotation[14] = 0.0f;
+	rotation._41 = 0.0f;
+	rotation._42 = 0.0f;
+	rotation._43 = 0.0f;
 	ComputeFlareColours(&colour1, &colour2);
 	g_pMGameGLInterface->SetMaterialPart(this->sunModel->meshes->parts->texture, eMATERIALPART_AMBIENT, 0);
 	g_pMGameGLInterface->SetMaterialPart(this->sunModel->meshes->parts->texture, eMATERIALPART_EMISSIVE, 0xFFFFFF);
@@ -579,18 +579,18 @@ void CLensFlare::DrawSunModel() {
 	SET_MODEL_FLAG(this->sunModel, eMODELFLAG_CULLED, FALSE);
 	g_pMGameGLInterface->SetMaterialPart(this->sunModel->meshes->parts->texture, eMATERIALPART_DIFFUSE, colour1);
 	g_pMGameGLInterface->SetMaterialPart(this->sunModel->meshes->parts->texture, eMATERIALPART_DIFFUSE, colour2);
-	g_pMGameGLInterface->UnprojectFromScreen(&screen.x, this->projected, 10.0f);
+	g_pMGameGLInterface->UnprojectFromScreen(&screen, this->projected, 10.0f);
 	PushMatrix();
-	LoadMatrix(view);
-	TransformVertex(&center.x, &screen.x);
+	LoadMatrix(&view);
+	TransformVertex(&center, &screen);
 	PopMatrix();
 	PushMatrix();
 	float dx = this->sunPosition.x - this->cameraPosition.x;
 	float dy = this->sunPosition.y - this->cameraPosition.y;
 	float dz = this->sunPosition.z - this->cameraPosition.z;
 	FSqrt(dx * dx + dy * dy + dz * dz);
-	TranslateCoord(&this->modelPosition.x);
-	MultiMatrix(rotation);
+	TranslateCoord(&this->modelPosition);
+	MultiMatrix(&rotation);
 	ScaleCoord(&scale.x);
 	if (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_VISIBLE) {
 		this->sunModel->Draw(0, 0);
@@ -620,7 +620,7 @@ void CLensFlare::DrawElements() {
 		D3DVECTOR position;
 		screen[0] = this->elements[i].scale * this->screenOffsetX + 320.0f;
 		screen[1] = this->elements[i].scale * this->screenOffsetY + 240.0f;
-		g_pMGameGLInterface->UnprojectFromScreen(&position.x, screen, 10.0f);
+		g_pMGameGLInterface->UnprojectFromScreen(&position, screen, 10.0f);
 		float t = (1.0f - this->viewCos) / (1.0f - this->cosFadeStart);
 		if (t > 1.0f) {
 			t = 1.0f;
@@ -656,15 +656,15 @@ void CLensFlare::DrawListDefault(unsigned drawPass) {
 	}
 	if (!this->fixedView) {
 		PushIdentityMatrix();
-		LookAt(&camera->finalEye.x, &camera->finalTarget.x, camera->finalRoll);
-		StoreMatrix(this->viewMatrix);
+		LookAt(&camera->finalEye, &camera->finalTarget, camera->finalRoll);
+		StoreMatrix(&this->viewMatrix);
 		PopMatrix();
 		if (this->state == STATE_OFF) {
 			return;
 		}
 		PushMatrix();
-		LoadMatrix(this->viewMatrix);
-		TransformVertex(&this->sunViewPosition.x, &this->sunPosition.x);
+		LoadMatrix(&this->viewMatrix);
+		TransformVertex(&this->sunViewPosition, &this->sunPosition);
 		PopMatrix();
 		g_pMGameGLInterface->ProjectToScreen(this->projected, &this->sunViewPosition);
 		this->screenOffsetX = this->projected[0] - 320.0f;
@@ -717,15 +717,15 @@ void CLensFlare::DrawListEvent(unsigned drawPass) {
 	}
 	if (!this->fixedView) {
 		PushIdentityMatrix();
-		LookAt(&camera->from.x, &camera->to.x, camera->roll);
-		StoreMatrix(this->viewMatrix);
+		LookAt(&camera->from, &camera->to, camera->roll);
+		StoreMatrix(&this->viewMatrix);
 		PopMatrix();
 		if (this->state == STATE_OFF) {
 			return;
 		}
 		PushMatrix();
-		LoadMatrix(this->viewMatrix);
-		TransformVertex(&this->sunViewPosition.x, &this->sunPosition.x);
+		LoadMatrix(&this->viewMatrix);
+		TransformVertex(&this->sunViewPosition, &this->sunPosition);
 		PopMatrix();
 		g_pMGameGLInterface->ProjectToScreen(this->projected, &this->sunViewPosition);
 		this->screenOffsetX = this->projected[0] - 320.0f;

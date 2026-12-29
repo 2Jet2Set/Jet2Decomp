@@ -83,7 +83,7 @@ CFlyingModel::CFlyingModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	}
 	if (this->model != NULL) {
 		SET_MODEL_FLAG(this->model, eMODELFLAG_CULLED, FALSE);
-		this->radius = this->model->meshes->sphere.w;
+		this->radius = this->model->meshes->sphere.radius;
 	}
 	if (this->model2 != NULL) {
 		SET_MODEL_FLAG(this->model2, eMODELFLAG_CULLED, FALSE);
@@ -152,8 +152,8 @@ void CFlyingModel::LaunchFromPlayer() {
 	CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 	if (parent != NULL) {
 		PushMatrix();
-		TranslateCoord((float *)&((CPlayer *)parent)->attachPointsWorld[3]);
-		TransformVertex(&this->position.x, &origin.x);
+		TranslateCoord(&((CPlayer *)parent)->attachPointsWorld[3]);
+		TransformVertex(&this->position, &origin);
 		this->lastPosition = this->position;
 		this->launchPosition = this->position;
 		PopMatrix();
@@ -290,9 +290,9 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 				}
 				PushIdentityMatrix();
 				g_pMGameGLInterface->SetProjection(camera->finalFov, 1.0f, 4000.0f);
-				LookAt(&camera->cameraPosition.x, &camera->cameraTarget.x, camera->cameraRoll);
-				TranslateCoord((float *)&((CPlayer *)parent)->attachPointsWorld[3]);
-				TransformVertex(&this->position.x, &origin.x);
+				LookAt(&camera->cameraPosition, &camera->cameraTarget, camera->cameraRoll);
+				TranslateCoord(&((CPlayer *)parent)->attachPointsWorld[3]);
+				TransformVertex(&this->position, &origin);
 				g_pMGameGLInterface->ProjectToScreen(screen, &this->position);
 				PopMatrix();
 				g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
@@ -320,23 +320,23 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 			case STATE_FLY:
 				if (this->model != NULL) {
 					__declspec(align(16)) D3DVECTOR4 point;
-					float matrix[16];
+					D3DMATRIX matrix;
 					this->curve->GetPoint(&point, this->t);
 					g_pMGameGLInterface->SetProjection(0x2AAA, 1.0f, 4000.0f);
 					PushIdentityMatrix();
-					TranslateCoord(&this->offset.x);
+					TranslateCoord(&this->offset);
 					origin.x = point.x * 0.1f;
 					origin.z = point.z;
 					origin.y = point.y * -0.1f;
-					TranslateCoord(&origin.x);
-					TranslateCoord(&this->model->meshes->sphere.x);
+					TranslateCoord(&origin);
+					TranslateCoord(&this->model->meshes->sphere.centre);
 					RotateX(this->angle);
-					TranslateNegativeCoord(&this->model->meshes->sphere.x);
+					TranslateNegativeCoord(&this->model->meshes->sphere.centre);
 					ScaleCoord(this->scale);
-					StoreMatrix(matrix);
-					owner->AddModel(this->model, matrix, 0, -23.0f, -1);
+					StoreMatrix(&matrix);
+					owner->AddModel(this->model, &matrix, 0, -23.0f, -1);
 					if (this->model2 != NULL) {
-						owner->AddModel(this->model2, matrix, 0, -23.0f, -1);
+						owner->AddModel(this->model2, &matrix, 0, -23.0f, -1);
 					}
 					g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
 					PopMatrix();
@@ -364,7 +364,7 @@ void CFlyingModel::DrawLaunch(unsigned phase) {
 		case eDRAWPHASE_SORTED2:
 			if ((this->flags & 0x80000000) && this->alpha > 0.0f && this->model != NULL) {
 				PushMatrix();
-				LoadMatrix(this->matrix);
+				LoadMatrix(&this->matrix);
 				if (this->alpha < 1.0f) {
 					this->model->alphaOverride = this->alpha;
 				}
@@ -378,10 +378,10 @@ void CFlyingModel::DrawLaunch(unsigned phase) {
 		case eDRAWPHASE_DEPTH1:
 		case eDRAWPHASE_DEPTH2:
 			PushMatrix();
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			RotateCoord(this->rotation, 0);
 			ScaleCoord(this->scale);
-			StoreMatrix(this->matrix);
+			StoreMatrix(&this->matrix);
 			if ((UINT)GetModelVisibility(this->model, &this->depth) <= eMODELVISIBILITY_FADES) {
 				this->inView = 1;
 			}

@@ -53,7 +53,7 @@ struct BouncingStageObject {
 	int                   extraAngles[3];
 	float                 radius;        // 0xF0
 	int                   alpha;         // 0xF4
-	float                 matrix[16];    // 0xF8
+	D3DMATRIX             matrix;    // 0xF8
 	int                   visibility;     // an eMODELVISIBILITY
 	float                 depth;     // becomes m_fZ
 	CollisionQuery        query;         // 0x140

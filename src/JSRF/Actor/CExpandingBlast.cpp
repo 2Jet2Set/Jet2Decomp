@@ -26,13 +26,13 @@ CExpandingBlast::CExpandingBlast(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	this->fade = 1.0f;
 	this->index = 0;
 	this->angle = 0;
-	g_blastSphere.bounds.radius = this->model1->wholeMesh->sphere.w;
+	g_blastSphere.bounds.radius = this->model1->wholeMesh->sphere.radius;
 	this->query.collider = g_collisionManager.createColliderSphere(&g_blastSphere);
 	this->query.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
 	this->query.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->query.results = NULL;
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &g_blastSphere);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &g_blastSphere);
 	PopMatrix();
@@ -78,7 +78,7 @@ void CExpandingBlast::Exec0Default() {
 // Status: matching
 // The models face the camera.
 void CExpandingBlast::DrawListDefault(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	switch (phase) {
 	case eDRAWPHASE_SORTED3: {
 		CDrawBase * view = (CDrawBase *)g_lpActMan->GetAction(g_lpActMan->m_CurrentDrawActID);
@@ -100,7 +100,7 @@ void CExpandingBlast::DrawListDefault(unsigned phase) {
 	}
 	case eDRAWPHASE_DEPTH3: {
 		D3DVECTOR vertex;
-		TransformVertex(&vertex.x, NULL);
+		TransformVertex(&vertex, NULL);
 		this->m_fZ = vertex.z;
 		break;
 	}

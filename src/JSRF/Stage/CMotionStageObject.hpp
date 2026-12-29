@@ -39,9 +39,6 @@ struct CharacterHitInfo {
 	float     offCentre;          // the sign gives the side
 };
 
-// Turns v by angle (0x4000 is a quarter turn) into out
-void __fastcall RotateVectorY(float * out, float * v, int angle);
-
 int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out);
 
 struct CMotionStageObject : CActBase {
@@ -92,7 +89,7 @@ struct CMotionStageObject : CActBase {
 	D3DVECTOR             velocity;    // 0x130
 	float                 radius;      // 0x13C
 	int                   alpha;       // 0x140
-	float                 matrix[16];  // 0x144
+	D3DMATRIX             matrix;  // 0x144
 	int                   visibility;   // an eMODELVISIBILITY
 	float                 depth;   // from GetModelVisibility, becomes m_fZ
 	CollisionQuery        query;       // 0x18C

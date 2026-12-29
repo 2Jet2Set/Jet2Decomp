@@ -134,8 +134,8 @@ CKeikan2::CKeikan2(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	PoseTreeAtTime(this->model->meshes, this->pose1, 0, this->animation, 0.0f);
 	this->bodyQuery.collider = g_collisionManager.createColliderSphere(&g_keikan2Collider);
 	this->colliderTemplate = &g_keikan2Collider;
-	this->sweepFrom.w = 4.0f;
-	this->sweepTo.w = 4.0f;
+	this->sweepFrom.radius = 4.0f;
+	this->sweepTo.radius = 4.0f;
 	this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 }
 
@@ -161,7 +161,7 @@ void MakeKeikan2(CMissionObject * owner) {
 	owner->playEventSound = PlayKeikan2Sound;
 	int * angles = &owner->angles.x;
 	PushIdentityMatrix();
-	TranslateCoord(&owner->position.x);
+	TranslateCoord(&owner->position);
 	RotateZ(angles[2]);
 	RotateY(angles[1] + 0x8000);
 	RotateX(angles[0]);
@@ -171,7 +171,7 @@ void MakeKeikan2(CMissionObject * owner) {
 		member->walker = walk;
 		member->AddToOwner(prev, owner, i);
 		prev = member;
-		TransformVertex(&prev->position.x, &owner->formation[i].x);
+		TransformVertex(&prev->position, &owner->formation[i]);
 		member->nextPosition = prev->position;
 		prev->origin = prev->position;
 		prev->angles = owner->angles;

@@ -198,8 +198,8 @@ CZako::CZako(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	PoseTreeAtTime(this->model->meshes, this->pose1, 0, this->animation, 0.0f);
 	this->bodyQuery.collider = g_collisionManager.createColliderSphere(&g_zakoBody);
 	this->colliderTemplate = &g_zakoBody;
-	this->sweepFrom.w = 4.0f;
-	this->sweepTo.w = 4.0f;
+	this->sweepFrom.radius = 4.0f;
+	this->sweepTo.radius = 4.0f;
 	if (lpParent->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_zakoTag, -1, -1, TRUE, 0.5f, eTAGTARGET_ENEMY, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
@@ -232,7 +232,7 @@ void MakeZako(CMissionObject * owner) {
 	owner->playEventSound = PlayZakoSound;
 	int * angles = &owner->angles.x;
 	PushIdentityMatrix();
-	TranslateCoord(&owner->position.x);
+	TranslateCoord(&owner->position);
 	RotateZ(angles[2]);
 	RotateY(angles[1] + 0x8000);
 	RotateX(angles[0]);
@@ -242,7 +242,7 @@ void MakeZako(CMissionObject * owner) {
 		member->walker = walk;
 		member->AddToOwner(prev, owner, i);
 		prev = member;
-		TransformVertex(&prev->position.x, &owner->formation[i].x);
+		TransformVertex(&prev->position, &owner->formation[i]);
 		member->nextPosition = prev->position;
 		prev->origin = prev->position;
 		prev->angles = owner->angles;

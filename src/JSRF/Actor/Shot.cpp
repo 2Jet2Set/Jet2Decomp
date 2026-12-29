@@ -148,10 +148,10 @@ void CShot::Exec1Default() {
 // Address: 0x000C5170
 // Status: matching
 void CShot::DrawListDefault(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	if (phase == eDRAWPHASE_DEPTH3) {
 		D3DVECTOR transformed;
-		TransformVertex(&transformed.x, NULL);
+		TransformVertex(&transformed, NULL);
 		this->m_fZ = transformed.z;
 		return;
 	}

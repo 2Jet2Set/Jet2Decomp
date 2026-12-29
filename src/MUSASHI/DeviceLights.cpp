@@ -95,7 +95,7 @@ HRESULT __stdcall CDeviceLights::TransformLights(int index) {
 		for (UINT i = 0; i < g_lightTableCount; i++) {
 			D3DLIGHT8 * light = &g_lightTable[i].light;
 			if (light->Type == 1) {
-				TransformVertex(&light->Position.x, &light->Direction.x);
+				TransformVertex(&light->Position, &light->Direction);
 				D3DDevice_SetLight(i + 1, light);
 			}
 		}
@@ -104,7 +104,7 @@ HRESULT __stdcall CDeviceLights::TransformLights(int index) {
 	if ((UINT)index < g_lightTableCount) {
 		D3DLIGHT8 * light = &g_lightTable[index].light;
 		if (light->Type == 1) {
-			TransformVertex(&light->Position.x, &light->Direction.x);
+			TransformVertex(&light->Position, &light->Direction);
 			return D3DDevice_SetLight(index + 1, light);
 		}
 	}
@@ -147,7 +147,7 @@ HRESULT __stdcall CDeviceLights::SetLightsEnabled(int index, BOOL enable) {
 // Status: matching
 // Hand written SSE (asm, no frame): does the sphere (centre and radius) reach into the range of
 // the point light?
-static __declspec(naked) BOOL __cdecl IsSphereInLightRange(D3DLIGHT8 * light, D3DVECTOR4 * sphere) {
+static __declspec(naked) BOOL __cdecl IsSphereInLightRange(D3DLIGHT8 * light, Sphere * sphere) {
 __asm {
 	mov ecx, dword ptr [esp + 4]
 	mov edx, dword ptr [esp + 8]
@@ -193,7 +193,7 @@ int __stdcall CDeviceLights::ListEnabledPointLights() {
 // Status: matching
 // Slot 0x28: switches on the listed point lights that reach the sphere and off the others;
 // returns the number switched on.
-int __stdcall CDeviceLights::UpdateLightsForSphere(D3DVECTOR4 * sphere) {
+int __stdcall CDeviceLights::UpdateLightsForSphere(Sphere * sphere) {
 	LightSlot * * list = g_pointLightList;
 	int count = 0;
 	for (LightSlot * slot = *list; slot != NULL; slot = *++list) {
@@ -597,7 +597,7 @@ float g_viewVolume[4][2] = { 0 };
 static float * * g_worldMatrixPtr = {0};
 
 // Address: 0x00264EA0
-__declspec(align(32)) D3DVECTOR4 g_viewSphere = { 0 };
+__declspec(align(32)) Sphere g_viewSphere = { 0 };
 // Address: 0x00264EC0
 __declspec(align(32)) D3DVECTOR4 g_viewPoint = { 0 };
 // Address: 0x00264ED0
@@ -651,7 +651,7 @@ void CMGameGL::UpdateViewVolume() {
 // Status: matching
 // Hand written SSE (asm, no frame): is the sphere (x, y, z, radius, in view space) inside the four
 // sides of the view volume? 0 outside, else 1, or 2 when it reaches in front of the near plane.
-__declspec(naked) UINT __fastcall ClassifySphere(D3DVECTOR4 * sphere) {
+__declspec(naked) UINT __fastcall ClassifySphere(Sphere * sphere) {
 __asm {
 	xorps xmm7, xmm7
 	movss xmm0, dword ptr [ecx]
@@ -722,7 +722,7 @@ inside:
 // Status: matching
 // Slot 0x9C: the visibility of a sphere given in view space (0 when it is not between the clip
 // distances).
-__declspec(naked) UINT __stdcall CMGameGL::SphereVisibility(D3DVECTOR4 * sphere) {
+__declspec(naked) UINT __stdcall CMGameGL::SphereVisibility(Sphere * sphere) {
 __asm {
 	mov ecx, dword ptr [esp + 8]
 	movss xmm0, dword ptr [ecx + 8]
@@ -746,7 +746,7 @@ outside:
 // Address: 0x00153CA0
 // Status: matching
 // Slot 0xA4: the same for a sphere in world space (transformed into g_viewSphere first).
-__declspec(naked) UINT __stdcall CMGameGL::WorldSphereVisibility(D3DVECTOR4 * sphere) {
+__declspec(naked) UINT __stdcall CMGameGL::WorldSphereVisibility(Sphere * sphere) {
 __asm {
 	mov ecx, offset g_viewSphere
 	mov edx, dword ptr [esp + 8]
@@ -987,7 +987,7 @@ __asm {
 // Address: 0x00154180
 // Status: matching
 // Slot 0x94 (hand written SSE): the inverse: a screen position and a depth to view space.
-__declspec(naked) void __stdcall CMGameGL::UnprojectFromScreen(float * out, float * position, float depth) {
+__declspec(naked) void __stdcall CMGameGL::UnprojectFromScreen(D3DVECTOR * out, float * position, float depth) {
 __asm {
 	movss xmm7, dword ptr [esp + 0x10]
 	mov eax, dword ptr [esp + 0xc]

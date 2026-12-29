@@ -140,7 +140,7 @@ void CActBase::drawManyDefault(
 			PushMatrix();
 			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				TranslateCoord(&lpAct->m_vPortalOffset.x);
+				TranslateCoord(&lpAct->m_vPortalOffset);
 				lpAct->DrawListDefault(drawArg2);
 				PopMatrix();
 			}
@@ -156,7 +156,7 @@ void CActBase::drawManyDefault(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						TranslateCoord(&lpAct->m_vPortalOffset.x);
+						TranslateCoord(&lpAct->m_vPortalOffset);
 						lpAct->DrawListDefault(drawArg1);
 						PopMatrix();
 					}
@@ -292,7 +292,7 @@ void CActBase::drawManyEvent(
 			PushMatrix();
 			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				TranslateCoord(&lpAct->m_vPortalOffset.x);
+				TranslateCoord(&lpAct->m_vPortalOffset);
 				lpAct->DrawListEvent(drawArg2);
 				PopMatrix();
 			}
@@ -308,7 +308,7 @@ void CActBase::drawManyEvent(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						TranslateCoord(&lpAct->m_vPortalOffset.x);
+						TranslateCoord(&lpAct->m_vPortalOffset);
 						lpAct->DrawListEvent(drawArg1);
 						PopMatrix();
 					}
@@ -442,7 +442,7 @@ void CActBase::drawManyCoveredPause(
 			PushMatrix();
 			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				TranslateCoord(&lpAct->m_vPortalOffset.x);
+				TranslateCoord(&lpAct->m_vPortalOffset);
 				lpAct->DrawListCoveredPause(drawArg2);
 				PopMatrix();
 			}
@@ -458,7 +458,7 @@ void CActBase::drawManyCoveredPause(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						TranslateCoord(&lpAct->m_vPortalOffset.x);
+						TranslateCoord(&lpAct->m_vPortalOffset);
 						lpAct->DrawListCoveredPause(drawArg1);
 						PopMatrix();
 					}
@@ -592,7 +592,7 @@ void CActBase::drawManyFreezeCam(
 			PushMatrix();
 			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				TranslateCoord(&lpAct->m_vPortalOffset.x);
+				TranslateCoord(&lpAct->m_vPortalOffset);
 				lpAct->DrawListFreezeCam(drawArg2);
 				PopMatrix();
 			}
@@ -608,7 +608,7 @@ void CActBase::drawManyFreezeCam(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						TranslateCoord(&lpAct->m_vPortalOffset.x);
+						TranslateCoord(&lpAct->m_vPortalOffset);
 						lpAct->DrawListFreezeCam(drawArg1);
 						PopMatrix();
 					}
@@ -742,7 +742,7 @@ void CActBase::drawManyUncoveredPause(
 			PushMatrix();
 			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				TranslateCoord(&lpAct->m_vPortalOffset.x);
+				TranslateCoord(&lpAct->m_vPortalOffset);
 				lpAct->DrawListUncoveredPause(drawArg2);
 				PopMatrix();
 			}
@@ -758,7 +758,7 @@ void CActBase::drawManyUncoveredPause(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						TranslateCoord(&lpAct->m_vPortalOffset.x);
+						TranslateCoord(&lpAct->m_vPortalOffset);
 						lpAct->DrawListUncoveredPause(drawArg1);
 						PopMatrix();
 					}

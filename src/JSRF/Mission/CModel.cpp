@@ -453,7 +453,7 @@ void CModel::CopyParts(ModelNode * node, ModelMesh * mesh) {
 				}
 			}
 			if (part->partSphere != NULL) {
-				D3DVECTOR4 * copy = new D3DVECTOR4;
+				Sphere * copy = new Sphere;
 				mesh->parts[i].partSphere = copy;
 				*copy = *part->partSphere;
 			}
@@ -640,9 +640,9 @@ void CModel::DrawEntryQuadList(BufferEntry * entry, DWORD count, DWORD firstInde
 // The outline's width from the projection and the depth of a CModel's first matrix
 // (callers pass this), at most 0.3.
 void CModel::SetOutlineWidth(CModel * other) {
-	float m[16];
-	g_pMGameGLInterface->getTransform(1, (D3DMATRIX *)m, 0);
-	this->outlineWidth = m[11] * other->matrices[0].m[14] * 0.0022f + 0.02f;
+	D3DMATRIX m;
+	g_pMGameGLInterface->getTransform(1, &m, 0);
+	this->outlineWidth = m._34 * other->matrices[0]._43 * 0.0022f + 0.02f;
 	if (this->outlineWidth > 0.3f) {
 		this->outlineWidth = 0.3f;
 	}
@@ -671,7 +671,7 @@ void CModel::DrawOutline() {
 		context->SetShaderConstant(7, NULL, 3);
 		PushMatrix();
 		for (UINT i = 0; i < this->matrixCount; i++) {
-			LoadMatrix(this->matrices[i].m);
+			LoadMatrix(&this->matrices[i]);
 			context->SetShaderConstant(i * 4 + 11, NULL, 2);
 		}
 		PopMatrix();
@@ -698,7 +698,7 @@ void CModel::Animate(Motion * anim, float frame) {
 		DrawAnimated(this, this->meshes, anim, frame, 2);
 		return;
 	}
-	StoreMatrix(this->matrices[0].m);
+	StoreMatrix(&this->matrices[0]);
 	for (UINT i = 1; i < this->matrixCount; i++) {
 		this->matrices[i] = this->matrices[0];
 	}
@@ -735,9 +735,9 @@ void CModel::DrawOutlines(ModelMesh * meshes, ModelMesh * wholeMesh) {
 	g_pMGameGLInterface->SetCullMode(2);
 	for (UINT i = 0; i < this->matrixCount; meshes++, i++) {
 		if (meshes->outlineEntry != 0) {
-			LoadMatrix(this->matrices[i].m);
+			LoadMatrix(&this->matrices[i]);
 			float t[4];
-			v4Copy(t, &this->matrices[i].m[12]);
+			v4Copy(t, &this->matrices[i]._41);
 			t[2] += this->outlineDepth;
 			SetTranslate(t);
 			this->entryList->DrawBufferEntry(meshes->outlineEntry);
@@ -777,11 +777,11 @@ void CModel::DrawOutlineScaled(CModel * other, CVertexShader * context) {
 // Address: 0x00047BE0
 // Status: matching
 // As DrawMeshes over the meshes, each at its matrix.
-void CModel::DrawMeshesAt(ModelMatrix * matrices, int function) {
+void CModel::DrawMeshesAt(D3DMATRIX * matrices, int function) {
 	ModelMesh * mesh = this->meshes;
 	for (UINT i = 0; i < this->matrixCount; i++, matrices++, mesh++) {
 		if (mesh->entry != 0) {
-			LoadMatrix(matrices->m);
+			LoadMatrix(matrices);
 			g_meshDrawFuncs[function](this, mesh);
 		}
 	}
@@ -790,7 +790,7 @@ void CModel::DrawMeshesAt(ModelMatrix * matrices, int function) {
 // Address: 0x00047C30
 // Status: matching
 // As DrawOutlines with the matrices given and the draw function at 0x64.
-void CModel::DrawOutlinesAt(ModelMatrix * matrices) {
+void CModel::DrawOutlinesAt(D3DMATRIX * matrices) {
 	ModelMesh * meshes = this->meshes;
 	PushMatrix();
 	if (g_lighting != FALSE) {
@@ -808,9 +808,9 @@ void CModel::DrawOutlinesAt(ModelMatrix * matrices) {
 	g_pMGameGLInterface->SetCullMode(2);
 	for (UINT i = 0; i < this->matrixCount; meshes++, i++) {
 		if (meshes->outlineEntry != 0) {
-			LoadMatrix(matrices[i].m);
+			LoadMatrix(&matrices[i]);
 			float t[4];
-			v4Copy(t, &matrices[i].m[12]);
+			v4Copy(t, &matrices[i]._41);
 			t[2] += this->outlineDepth;
 			SetTranslate(t);
 			(this->*drawEntry)(meshes->outlineEntry);
@@ -917,13 +917,13 @@ BOOL CModel::IsVisible() {
 	if (mesh == NULL) {
 		mesh = this->meshes;
 	}
-	D3DVECTOR4 sphere;
-	sphere.x = mesh->sphere.x;
-	sphere.y = mesh->sphere.y;
-	sphere.z = mesh->sphere.z;
-	sphere.w = mesh->sphere.w;
-	TranslateCoord(&mesh->placement.position.x);
-	TransformVertex(&sphere.x, &sphere.x);
+	Sphere sphere;
+	sphere.centre.x = mesh->sphere.centre.x;
+	sphere.centre.y = mesh->sphere.centre.y;
+	sphere.centre.z = mesh->sphere.centre.z;
+	sphere.radius = mesh->sphere.radius;
+	TranslateCoord(&mesh->placement.position);
+	TransformVertex(&sphere.centre, &sphere.centre);
 	return g_pMGameGLInterface->SphereVisibility(&sphere);
 }
 
@@ -960,7 +960,7 @@ void CModel::SetShaderConstants() {
 	context->SetShaderConstant(7, NULL, 3);
 	PushMatrix();
 	for (UINT i = 0; i < this->matrixCount; i++) {
-		LoadMatrix(this->matrices[i].m);
+		LoadMatrix(&this->matrices[i]);
 		context->SetShaderConstant(i * 4 + 11, NULL, 2);
 	}
 	PopMatrix();
@@ -971,8 +971,8 @@ void CModel::SetShaderConstants() {
 // Loads the matrix of a mesh and moves to its origin.
 void CModel::LoadMeshMatrix(UINT index) {
 	if (!(this->flags & 4) && index < this->matrixCount) {
-		LoadMatrix(this->matrices[index].m);
-		TranslateCoord(&this->meshes[index].placement.position.x);
+		LoadMatrix(&this->matrices[index]);
+		TranslateCoord(&this->meshes[index].placement.position);
 	}
 }
 
@@ -1045,7 +1045,7 @@ void CModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes) {
 	this->matrixCount = nodeCount;
 	if (nodeCount > 0 && !(this->flags & 4)) {
 		this->meshes = new ModelMesh[nodeCount];
-		this->matrices = (ModelMatrix *)AllocAligned16(nodeCount * sizeof(ModelMatrix));
+		this->matrices = (D3DMATRIX *)AllocAligned16(nodeCount * sizeof(D3DMATRIX));
 		ModelMesh * cursor = this->meshes;
 		int index = 0;
 		this->BuildTree(nodes, &cursor, &index);
@@ -1097,7 +1097,7 @@ void CModel::CreateShared(CMGameGL * gl, CBufferEntryList * device, ModelNode * 
 	this->matrixCount = nodeCount;
 	if (nodeCount > 0 && !(this->flags & 4)) {
 		this->meshes = new ModelMesh[nodeCount];
-		this->matrices = (ModelMatrix *)AllocAligned16(nodeCount * sizeof(ModelMatrix));
+		this->matrices = (D3DMATRIX *)AllocAligned16(nodeCount * sizeof(D3DMATRIX));
 		ModelMesh * cursor = this->meshes;
 		int index = 0;
 		this->BuildTree(nodes, &cursor, &index);
@@ -1146,7 +1146,7 @@ void CModel::DrawPlain(Motion * anim, float frame) {
 		}
 	} else if (anim == 0) {
 		this->DrawMeshes(this->meshes, 1);
-		StoreMatrix(this->matrices[0].m);
+		StoreMatrix(&this->matrices[0]);
 		for (UINT i = 1; i < this->matrixCount; i++) {
 			this->matrices[i] = this->matrices[0];
 		}
@@ -1230,7 +1230,7 @@ void CModel::DrawByMaterial(Motion * anim, float frame) {
 	if (!(this->flags & 0x40)) {
 		if (anim == 0) {
 			this->DrawMeshes(this->meshes, 3);
-			StoreMatrix(this->matrices[0].m);
+			StoreMatrix(&this->matrices[0]);
 			for (UINT i = 1; i < this->matrixCount; i++) {
 				this->matrices[i] = this->matrices[0];
 			}
@@ -1239,7 +1239,7 @@ void CModel::DrawByMaterial(Motion * anim, float frame) {
 		}
 	} else if (anim == 0) {
 		this->DrawMeshes(this->meshes, 6);
-		StoreMatrix(this->matrices[0].m);
+		StoreMatrix(&this->matrices[0]);
 		for (UINT i = 1; i < this->matrixCount; i++) {
 			this->matrices[i] = this->matrices[0];
 		}
@@ -1267,7 +1267,7 @@ void CModel::DrawWholeMesh(Motion * anim, float frame) {
 		g_pMGameGLInterface->setLighting(FALSE);
 	}
 	this->Animate(anim, frame);
-	LoadMatrix(this->matrices[0].m);
+	LoadMatrix(&this->matrices[0]);
 	if (IsMeshVisible(this->flags, this->wholeMesh)) {
 		CVertexShader ** contexts = g_lpMusashi->modelShaders[this->shaderIndex];
 		CVertexShader * context;
@@ -1297,7 +1297,7 @@ void CModel::DrawWholeMesh(Motion * anim, float frame) {
 			context->SetShaderConstant(7, NULL, 3);
 			PushMatrix();
 			for (UINT i = 0; i < this->matrixCount; i++) {
-				LoadMatrix(this->matrices[i].m);
+				LoadMatrix(&this->matrices[i]);
 				context->SetShaderConstant(i * 4 + 11, NULL, 2);
 			}
 			PopMatrix();
@@ -1359,7 +1359,7 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 		g_pMGameGLInterface->setLighting(FALSE);
 	}
 	this->Animate(anim, frame);
-	LoadMatrix(this->matrices[0].m);
+	LoadMatrix(&this->matrices[0]);
 	if (IsMeshVisible(this->flags, this->wholeMesh)) {
 		BOOL constantsSet = FALSE;
 		ModelMeshPart * part = this->wholeMesh->parts;
@@ -1509,7 +1509,7 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 					context->SetShaderConstant(7, NULL, 3);
 					PushMatrix();
 					for (UINT j = 0; j < this->matrixCount; j++) {
-						LoadMatrix(this->matrices[j].m);
+						LoadMatrix(&this->matrices[j]);
 						context->SetShaderConstant(j * 4 + 11, NULL, 2);
 					}
 					PopMatrix();
@@ -1584,7 +1584,7 @@ void CModel::DrawPlainAt(CModel * other) {
 		if (context->SelectShader() >= 0) {
 			context->SetShaderConstant(5, NULL, 3);
 			this->DrawMeshesAt(other->matrices, 5);
-			StoreMatrix(this->matrices[0].m);
+			StoreMatrix(&this->matrices[0]);
 			for (UINT i = 1; i < this->matrixCount; i++) {
 				this->matrices[i] = this->matrices[0];
 			}
@@ -1674,7 +1674,7 @@ void CModel::DrawWholeMeshAt(CModel * other) {
 		g_lighting = FALSE;
 		g_pMGameGLInterface->setLighting(FALSE);
 	}
-	LoadMatrix(other->matrices[0].m);
+	LoadMatrix(&other->matrices[0]);
 	if (IsMeshVisible(this->flags, this->wholeMesh)) {
 		CVertexShader ** contexts = g_lpMusashi->modelShaders[this->shaderIndex];
 		CVertexShader * context;
@@ -1746,7 +1746,7 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 		g_lighting = FALSE;
 		g_pMGameGLInterface->setLighting(FALSE);
 	}
-	LoadMatrix(other->matrices[0].m);
+	LoadMatrix(&other->matrices[0]);
 	if (IsMeshVisible(this->flags, this->wholeMesh)) {
 		ModelMeshPart * part = this->wholeMesh->parts;
 		CVertexShader ** contexts = g_lpMusashi->modelShaders[this->shaderIndex];

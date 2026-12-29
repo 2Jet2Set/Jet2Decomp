@@ -782,7 +782,7 @@ unsigned int __stdcall MMath_ImportLibrary(SMMathExport * lib) {
 
 // Address: 0x0014CB60
 // Status: matching
-__declspec(naked) float __fastcall DistanceXZ(float * u, float * v) {
+__declspec(naked) float __fastcall DistanceXZ(D3DVECTOR * u, D3DVECTOR * v) {
 __asm {
 	movss xmm0, dword ptr [ecx]
 	movss xmm1, dword ptr [ecx+8]
@@ -920,7 +920,7 @@ __asm {
 
 // Address: 0x0014CCF0
 // Status: matching
-__declspec(naked) void __fastcall RotateVectorY(float * out, float * v, int angle) {
+__declspec(naked) void __fastcall RotateVectorY(D3DVECTOR * out, D3DVECTOR * v, int angle) {
 __asm {
 	mov eax, dword ptr [esp+4]
 	sar eax, 1

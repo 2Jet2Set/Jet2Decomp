@@ -198,16 +198,16 @@ void CPlacedKigurumi::ReactToContacts() {
 				}
 				this->flags = (this->flags & ~(eMEMBERFLAG_DIVES | eMEMBERFLAG_GETSUP | eMEMBERFLAG_LIES)) | eMEMBERFLAG_BOUNCED | eMEMBERFLAG_THROWN;
 				PushIdentityMatrix();
-				TranslateCoord(&this->position.x);
+				TranslateCoord(&this->position);
 				this->model->Animate(this->currentPose, 0.0f);
 				this->model->LoadMeshMatrix(eBONE_CHEST);
-				TransformVertex(&side.x, NULL);
+				TransformVertex(&side, NULL);
 				CEffectManager * sounds = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 				if (sounds != NULL) {
 					sounds->CreateEffect(eEFFECT_KNOCKEDARMOUR, &side, NULL);
 				}
 				this->model->LoadMeshMatrix(eBONE_HEAD);
-				TransformVertex(&side.x, NULL);
+				TransformVertex(&side, NULL);
 				SpawnKigurumiPiece(0, &side, &this->moveDirection, this->angles.y);
 				EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
 				this->model = (CLayeredModel *)file->models[3];

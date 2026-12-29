@@ -103,7 +103,7 @@ BOOL CMissionObject::IsPlayerInRegion() {
 // Status: matching
 // FALSE outside the graph
 BOOL CMissionObject::StartRoute() {
-	int node = g_graphSearch->FindContainingBox(&this->position.x);
+	int node = g_graphSearch->FindContainingBox(&this->position);
 	this->route->node = node;
 	this->startNode = node;
 	return node >= 0;
@@ -113,7 +113,7 @@ BOOL CMissionObject::StartRoute() {
 // Status: matching
 // 2 when the target is outside the graph, 0 when it is in the box of startNode, else 1 with a route to it
 int CMissionObject::UpdateRoute() {
-	int node = g_graphSearch->FindContainingBox(&this->target->x);
+	int node = g_graphSearch->FindContainingBox(this->target);
 	if (node < 0) {
 		this->route->node = -1;
 		this->targetNode = node;
@@ -192,12 +192,12 @@ BOOL CMissionObject::IsInQuadRegion(D3DVECTOR * point) {
 	corners[1].y = 0.0f;
 	corners[0].y = 0.0f;
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->angles.y);
-	TransformVertex(&transformed[0].x, &region->corners[0].x);
-	TransformVertex(&transformed[1].x, &region->corners[1].x);
-	TransformVertex(&transformed[2].x, &region->corners[2].x);
-	TransformVertex(&transformed[3].x, &region->corners[3].x);
+	TransformVertex(&transformed[0], &region->corners[0]);
+	TransformVertex(&transformed[1], &region->corners[1]);
+	TransformVertex(&transformed[2], &region->corners[2]);
+	TransformVertex(&transformed[3], &region->corners[3]);
 	PopMatrix();
 	corners[0].x = transformed[0].x - point->x;
 	corners[0].z = transformed[0].z - point->z;
@@ -236,7 +236,7 @@ BOOL CMissionObject::IsInSectorRegion(D3DVECTOR * point) {
 	if (delta.z * delta.z + delta.x * delta.x > region->sector.radius * region->sector.radius) {
 		return FALSE;
 	}
-	g_missionGeometry->DirectionFromAngles(&this->angles.x, &direction.x);
+	g_missionGeometry->DirectionFromAngles(&this->angles.x, &direction);
 	return region->sector.angle >= g_missionGeometry->AngleBetween(&delta, &direction);
 }
 
@@ -272,50 +272,50 @@ RouteStep * CMissionObject::MakeStepRing(int count) {
 // Address: 0x000C5EE0
 // Status: matching
 // Where the lines through a and b cross, seen from above; FALSE for parallel ones
-BOOL CMissionObject::IntersectLines(D3DVECTOR * out, float * a, float * b) {
+BOOL CMissionObject::IntersectLines(D3DVECTOR * out, D3DVECTOR * a, D3DVECTOR * b) {
 	float slopeB;
 	float slopeA;
-	float dxA = a[3] - a[0];
+	float dxA = a[1].x - a[0].x;
 	if (dxA == 0.0f) {
 		slopeA = 0.0f;
-		out->x = a[0];
+		out->x = a[0].x;
 	} else {
-		slopeA = (a[5] - a[2]) / dxA;
+		slopeA = (a[1].z - a[0].z) / dxA;
 	}
-	float dxB = b[3] - b[0];
+	float dxB = b[1].x - b[0].x;
 	if (dxB == 0.0f) {
 		slopeB = 0.0f;
-		out->x = b[0];
+		out->x = b[0].x;
 	} else {
-		slopeB = (b[5] - b[2]) / dxB;
+		slopeB = (b[1].z - b[0].z) / dxB;
 	}
 	// a defect: opposite slopes, and a line along x with one along z (both 0), pass for parallel
 	if (FAbs(slopeA) == FAbs(slopeB)) {
 		return FALSE;
 	}
 	if (dxA == 0.0f) {
-		out->z = slopeB * out->x + (b[2] - slopeB * b[0]);
+		out->z = slopeB * out->x + (b[0].z - slopeB * b[0].x);
 		return TRUE;
 	}
 	if (dxB == 0.0f) {
-		out->z = slopeA * out->x + (a[2] - slopeA * a[0]);
+		out->z = slopeA * out->x + (a[0].z - slopeA * a[0].x);
 		return TRUE;
 	}
 	if (slopeA != 0.0f && slopeB != 0.0f) {
-		float interceptA = a[2] - slopeA * a[0];
-		float x = ((b[2] - slopeB * b[0]) - interceptA) / (slopeA - slopeB);
+		float interceptA = a[0].z - slopeA * a[0].x;
+		float x = ((b[0].z - slopeB * b[0].x) - interceptA) / (slopeA - slopeB);
 		out->x = x;
 		out->z = x * slopeA + interceptA;
 		return TRUE;
 	} else if (slopeA == 0.0f) {
-		float interceptB = b[2] - slopeB * b[0];
-		float z = a[2];
+		float interceptB = b[0].z - slopeB * b[0].x;
+		float z = a[0].z;
 		out->z = z;
 		out->x = (z - interceptB) / slopeB;
 		return TRUE;
 	} else {
-		float interceptA = a[2] - slopeA * a[0];
-		float z = b[2];
+		float interceptA = a[0].z - slopeA * a[0].x;
+		float z = b[0].z;
 		out->z = z;
 		out->x = (z - interceptA) / slopeA;
 		return TRUE;
@@ -428,7 +428,7 @@ BOOL CMissionObject::HasCrossedRegion(D3DVECTOR * point) {
 	movement[0] = g_missionPlayer->prevPosition;
 	movement[1] = *point;
 	MissionRegion * region = this->region;
-	if (this->IntersectLines(&crossing, &movement[0].x, &region->segment[0].x)) {
+	if (this->IntersectLines(&crossing, movement, region->segment)) {
 		if (region->segment[0].x < region->segment[1].x) {
 			if (crossing.x < region->segment[0].x) {
 				return FALSE;
@@ -506,7 +506,7 @@ BOOL CMissionObject::HasCrossedRegionOneWay(D3DVECTOR * point) {
 	movement[0] = g_missionPlayer->prevPosition;
 	movement[1] = *point;
 	MissionRegion * region = this->region;
-	if (!this->IntersectLines(&crossing, &movement[0].x, &region->segment[0].x)) {
+	if (!this->IntersectLines(&crossing, movement, region->segment)) {
 		return FALSE;
 	}
 	if (region->segment[0].x < region->segment[1].x) {

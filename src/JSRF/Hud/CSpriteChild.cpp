@@ -188,8 +188,8 @@ void CSpriteChild::DrawListDefault(unsigned phase) {
 			g_lightStack.SetPart(&light);
 			g_lightStack.ApplyPartLights(FALSE);
 		}
-		TranslateCoord(&this->position.x);
-		TranslateCoord(&this->offset.x);
+		TranslateCoord(&this->position);
+		TranslateCoord(&this->offset);
 		RotateCoord(this->rotation, 0);
 		ScaleCoord(&this->scale.x);
 		if (this->sprite != NULL) {

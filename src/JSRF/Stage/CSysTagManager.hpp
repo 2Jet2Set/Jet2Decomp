@@ -26,13 +26,7 @@ struct TagQuery {
 #include "CSysRouteSectionManager.hpp"
 #include "../Effect/CEffectManager.hpp"
 #include "../Core/CBatchBuffer.hpp"
-
-// The volume of a tag or of one of its marks, for IsInVolume
-struct TagVolume {
-	// Six planes, a point and a normal each
-	D3DVECTOR points[6];  // 0x00
-	D3DVECTOR normals[6]; // 0x48
-};
+#include "../Core/GameHelpers.hpp" // Volume
 
 struct TagPointBlock {
 	D3DVECTOR points[5]; // 0x00
@@ -42,14 +36,14 @@ struct TagPointBlock {
 
 // A mark of a tag in the mission file
 struct TagMarkSource {
-	TagVolume volume;
+	Volume volume;
 	D3DVECTOR position;
 	D3DVECTOR cameraPosition;
 };
 
 // A mark of a tag as CSysTagManager keeps it
 struct TagMark {
-	TagVolume volume;         // the source's, transformed
+	Volume volume;         // the source's, transformed
 	float     paintFade;      // how far it is painted, 0 to 1.5
 	D3DVECTOR position;
 	D3DVECTOR cameraPosition;
@@ -60,14 +54,14 @@ struct TagMark {
 
 // A tag in the mission file; RelocateTagRecord turns its offsets into pointers
 struct TagData {
-	TagVolume       volume;             // 0x00
+	Volume          volume;             // 0x00
 	D3DVECTOR       position;           // 0x90
 	TagMarkSource * marks;              // 0x9C
 	UINT            markCount;          // 0xA0
 	eTAGTYPE        type;               // 0xA4
 	UINT            idInMssnDat;        // 0xA8, the number of its paint in the mission data file, eFILETYPE_MISSIONDAT
 	TagPointBlock * pointsAndNormal;    // 0xAC, or NULL
-	TagVolume *     graffitiStopVolume; // 0xB0, or NULL
+	Volume *        graffitiStopVolume; // 0xB0, or NULL
 	D3DMATRIX *     matrix;             // 0xB4, or NULL
 };
 
@@ -87,7 +81,7 @@ enum eMARK {
 
 struct CSysTagManagerChild {
 	TagData *                data;                   // 0x00, bin
-	TagVolume            volume;                 // 0x04, that of data, transformed
+	Volume               volume;                 // 0x04, that of data, transformed
 	TagMark *            marks;                  // 0x94
 	UINT                     GMarkCnt;               // 0x98
 	UINT                     id;                     // 0x9C, CSysTagManager::nextTagID << 4
@@ -111,8 +105,8 @@ struct CSysTagManagerChild {
 	UINT                     ownerPlayer;            // 0xEC
 	UINT                     graffitiWarsOwner;      // 0xF0
 	TagPointBlock *          transformedPoints;         // bin's, transformed
-	TagVolume *          graffitiStopVolume;       // bin's, transformed
-	float *                  transformedMatrix;        // bin's, transformed
+	Volume *             graffitiStopVolume;       // bin's, transformed
+	D3DMATRIX *              transformedMatrix;        // bin's, transformed
 	CSysTagManagerChild * *  prevByID;               // 0x100, in byID
 	CSysTagManagerChild *    nextByID;               // 0x104
 	CSysTagManagerChild * *  prevNext;                // in tagRoot

@@ -17,18 +17,18 @@ IsMeshVisible.
 // without eMODELFLAG_CULLED (no test) or when the sphere is visible.
 BOOL IsMeshVisible(DWORD flags, ModelMesh * mesh) {
 	if (flags & eMODELFLAG_CULLED) {
-		D3DVECTOR4 sphere;
-		sphere.w = mesh->sphere.w;
+		Sphere sphere;
+		sphere.radius = mesh->sphere.radius;
 		PushMatrix();
-		TranslateCoord(&mesh->placement.position.x);
-		TransformVertex(&sphere.x, &mesh->sphere.x);
+		TranslateCoord(&mesh->placement.position);
+		TransformVertex(&sphere.centre, &mesh->sphere.centre);
 		if (flags & eMODELFLAG_SCALED) {
 			D3DVECTOR radius;
 			radius.x = 0.0f;
 			radius.y = 0.0f;
-			radius.z = sphere.w;
-			TransformNormal(&radius.x, &radius.x);
-			sphere.w = vNorm(&radius);
+			radius.z = sphere.radius;
+			TransformNormal(&radius, &radius);
+			sphere.radius = vNorm(&radius);
 		}
 		PopMatrix();
 		if (!g_pMGameGLInterface->SphereVisibility(&sphere)) {
@@ -291,27 +291,27 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 // Mesh function 4: draws the parts with their textures, but skips the mesh and those of its parts
 // whose spheres are out of view.
 void DrawMeshVisibleParts(CModel * model, ModelMesh * mesh) {
-	D3DVECTOR4 sphere;
-	sphere.x = mesh->sphere.x;
-	sphere.y = mesh->sphere.y;
-	sphere.z = mesh->sphere.z;
-	sphere.w = mesh->sphere.w;
-	TransformVertex(&sphere.x, &sphere.x);
+	Sphere sphere;
+	sphere.centre.x = mesh->sphere.centre.x;
+	sphere.centre.y = mesh->sphere.centre.y;
+	sphere.centre.z = mesh->sphere.centre.z;
+	sphere.radius = mesh->sphere.radius;
+	TransformVertex(&sphere.centre, &sphere.centre);
 	if (!g_pMGameGLInterface->SphereVisibility(&sphere)) {
 		return;
 	}
 	ModelMeshPart * part = mesh->parts;
 	PushMatrix();
-	TranslateCoord(&mesh->placement.position.x);
+	TranslateCoord(&mesh->placement.position);
 	for (UINT i = 0; i < mesh->partCount; i++, part++) {
 		BOOL visible = TRUE;
 		if (part->partSphere != NULL) {
-			D3DVECTOR4 partSphere;
-			partSphere.x = part->partSphere->x;
-			partSphere.y = part->partSphere->y;
-			partSphere.z = part->partSphere->z;
-			partSphere.w = part->partSphere->w;
-			TransformVertex(&partSphere.x, &partSphere.x);
+			Sphere partSphere;
+			partSphere.centre.x = part->partSphere->centre.x;
+			partSphere.centre.y = part->partSphere->centre.y;
+			partSphere.centre.z = part->partSphere->centre.z;
+			partSphere.radius = part->partSphere->radius;
+			TransformVertex(&partSphere.centre, &partSphere.centre);
 			visible = g_pMGameGLInterface->SphereVisibility(&partSphere);
 		}
 		if (visible) {

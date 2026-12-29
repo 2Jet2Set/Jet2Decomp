@@ -66,7 +66,7 @@ static ColliderSphere g_manikinSphere = { g_manikinSphereParts, 2, { { 0.0f, 9.0
 // Draws the model where the manikin is, steps its animation and puts the tag where the player can see it.
 void CManikin::Draw(unsigned phase) {
 	if (phase == eDRAWPHASE_OPAQUE1) {
-		TranslateCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position);
 		RotateY(this->heading + 0x8000);
 		this->model->layerAlpha[0] = this->tagFraction;
 		this->model->layerV[0] = this->tagOffset;
@@ -96,7 +96,7 @@ void CManikin::Place() {
 	direction.z = -1.0f;
 	PushIdentityMatrix();
 	RotateCoord(&this->owner->angles.x, 0);
-	TransformNormal(&direction.x, &direction.x);
+	TransformNormal(&direction, &direction);
 	PopMatrix();
 	g_missionGeometry->TurnTowards(&this->owner->angles.x, &direction, 0x8000);
 	this->owner->angles.z = 0;
@@ -425,15 +425,15 @@ void CManikin::QueueQueries() {
 		offset.z = 0.0f;
 		PushMatrix();
 		this->model->LoadMeshMatrix(0);
-		TransformVertex(&this->probes[0].x, &offset.x);
+		TransformVertex(&this->probes[0], &offset);
 		g_collisionManager.makeAABB(&this->queries[0].bounds, &this->probes[0], 1, 3.5f);
 		g_collisionManager.addQuery(&this->queries[0], -1);
 		this->model->LoadMeshMatrix(1);
-		TransformVertex(&this->probes[1].x, NULL);
+		TransformVertex(&this->probes[1], NULL);
 		g_collisionManager.makeAABB(&this->queries[1].bounds, &this->probes[1], 1, 3.5f);
 		g_collisionManager.addQuery(&this->queries[1], -1);
 		offset.y = 5.0f;
-		TransformVertex(&this->probes[2].x, &offset.x);
+		TransformVertex(&this->probes[2], &offset);
 		PopMatrix();
 		g_collisionManager.makeAABB(&this->queries[2].bounds, &this->probes[2], 1, 3.5f);
 		g_collisionManager.addQuery(&this->queries[2], -1);
@@ -609,13 +609,13 @@ void CManikin::Update() {
 	(this->*g_manikinStateList[this->state])();
 	(this->*g_manikinAnimationStates[this->animation])();
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	this->model->Animate(this->clip, this->frame);
 	this->QueueQueries();
 	PopMatrix();
 	PushMatrix();
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateY(this->heading + 0x8000);
 	this->model->Animate(this->clip, this->frame);
 	if ((this->owner->flags & FLAG_LIES) && this->tag != -1) {
@@ -625,7 +625,7 @@ void CManikin::Update() {
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 	}
 	this->model->LoadMeshMatrix(1);
-	TransformVertex(&place.x, NULL);
+	TransformVertex(&place, NULL);
 	g_pointRegistry.SetPointPosition(this->point, &place);
 	PopMatrix();
 }
@@ -757,7 +757,7 @@ void CManikin::ReactToContact() {
 		this->position.x += this->velocity.x;
 		this->position.z += this->velocity.z;
 	} else {
-		g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &forward.x);
+		g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &forward);
 		float side = vDot(&this->velocity, &forward);
 		this->owner->speed = speed;
 		if (side > 0.7f) {

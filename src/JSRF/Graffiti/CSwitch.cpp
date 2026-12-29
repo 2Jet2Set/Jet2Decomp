@@ -83,7 +83,7 @@ CSwitch::CSwitch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, SwitchRecord
 	this->effect = -1;
 	this->frame = 0.0f;
 	PushMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateCoord(&this->angles.x, 0);
 	this->entry.collision = g_collisionManager.MakeObject(file->collisions[record->kind], -1);
 	if (record->kind == KIND_NOISETANK && g_SaveData.GetNoiseTankDone(index)) {
@@ -166,7 +166,7 @@ void CSwitch::Exec1Default() {
 // Address: 0x000ED670
 // Status: matching
 void CSwitch::DrawListDefault(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	if (phase == eDRAWPHASE_SORTED2) {
 		RotateCoord(&this->angles.x, 0);
 		if (this->flags & eMEMBERFLAG_BEATEN) {
@@ -183,14 +183,14 @@ void CSwitch::DrawListDefault(unsigned phase) {
 		return;
 	}
 	D3DVECTOR place;
-	TransformVertex(&place.x, NULL);
+	TransformVertex(&place, NULL);
 	this->m_fZ = place.z;
 }
 
 // Address: 0x000ED730
 // Status: matching
 void CSwitch::DrawListFreezeCam(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	if (phase == eDRAWPHASE_SORTED2) {
 		RotateCoord(&this->angles.x, 0);
 		if (this->flags & eMEMBERFLAG_BEATEN) {
@@ -206,7 +206,7 @@ void CSwitch::DrawListFreezeCam(unsigned phase) {
 		return;
 	}
 	D3DVECTOR place;
-	TransformVertex(&place.x, NULL);
+	TransformVertex(&place, NULL);
 	this->m_fZ = place.z;
 }
 

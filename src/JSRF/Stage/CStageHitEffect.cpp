@@ -56,7 +56,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		if (this->data.modelKey != -1) {
 			this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_MODEL, this->data.modelKey);
 			if (this->model != NULL) {
-				this->radius = this->model->meshes->sphere.w;
+				this->radius = this->model->meshes->sphere.radius;
 			} else {
 				this->state = STATE_OFF;
 			}
@@ -157,7 +157,7 @@ void CStageHitEffect::Exec0Default() {
 		if (this->data.collisionKey != -1) {
 			PushMatrix();
 			IdentityMatrix();
-			TranslateCoord(&this->placement.position.x);
+			TranslateCoord(&this->placement.position);
 			RotateCoord(this->placement.angles, 0);
 			ScaleCoord(this->placement.scale);
 			g_collisionManager.PoseObject(this->collisionObject);
@@ -270,7 +270,7 @@ void CStageHitEffect::DrawListDefault(unsigned phase) {
 					this->model->alphaOverride = DepthFade(this->depth);
 				}
 				PushMatrix();
-				LoadMatrix(this->matrix);
+				LoadMatrix(&this->matrix);
 				this->model->stage1VOffset = this->lightValue;
 				this->model->Draw(0, 0);
 				PopMatrix();
@@ -287,10 +287,10 @@ void CStageHitEffect::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_DEPTH2:
 			if (this->model != NULL) {
 				PushMatrix();
-				TranslateCoord(&this->position.x);
+				TranslateCoord(&this->position);
 				RotateCoord(this->angles, 0);
 				ScaleCoord(this->scale);
-				StoreMatrix(this->matrix);
+				StoreMatrix(&this->matrix);
 				this->visibility = GetModelVisibility(this->model, &this->depth);
 				if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 					this->visible = 1;

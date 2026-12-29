@@ -37,7 +37,7 @@ CNoiseTank::CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, NoiseT
 	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->body.results = NULL;
 	PushMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->angles.y + 0x8000);
 	RotateX(this->angles.x);
 	RotateZ(this->angles.z);
@@ -104,13 +104,13 @@ void CNoiseTank::Exec0Default() {
 // Status: matching
 // Draws the member: places the model, fades it with the distance and animates it.
 void CNoiseTank::DrawMember() {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	if (this->releasePoint != 0) {
 		g_missionGeometry->ReleasePoint(&this->pointId);
 		this->releasePoint = 0;
 	}
 	g_missionGeometry->UpdatePointSprite(this->pointId);
-	TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
+	TransformVertex(&this->sphere.centre, &this->model->wholeMesh->sphere.centre);
 	int visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere, 100.0f, 300.0f, 500.0f);
 	if (visibility == eVISIBILITY_HIDDEN) {
 		return;
@@ -151,7 +151,7 @@ void CNoiseTank::Vanish() {
 	this->RemoveFromOwner();
 	g_SaveData.SetNoiseTankDone(this->index);
 	PushMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->angles.y + 0x8000);
 	RotateX(this->angles.x);
 	RotateZ(this->angles.z);

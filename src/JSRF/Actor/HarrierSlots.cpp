@@ -101,7 +101,7 @@ HarrierState g_harrierStates[12] = {
 void CHarrier::UpdatePose() {
 	(this->*g_harrierStates[8 + this->mode])();
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
@@ -120,7 +120,7 @@ void CHarrier::UpdatePose() {
 			int * handle = this->effectHandles;
 			for (int count = 2; count != 0; count--, handle++, source++) {
 				D3DVECTOR vertex;
-				TransformVertex(&vertex.x, &source->x);
+				TransformVertex(&vertex, source);
 				if (handle[0] < 0 || effects->IsOver(handle[0]) != 0) {
 					handle[0] = effects->CreateEffect(eEFFECT_HARRIERHOVER, &vertex, &normal);
 					effects->SetBlend(handle[0], 1.0f);
@@ -152,8 +152,8 @@ void CHarrier::UpdatePose() {
 		int * handle = this->effectHandles + 2;
 		for (int count = 2; count != 0; count--, handle++, source++) {
 			D3DVECTOR vertex;
-			TransformVertex(&vertex.x, &source->x);
-			TransformNormal(&normal.x, &normal.x);
+			TransformVertex(&vertex, source);
+			TransformNormal(&normal, &normal);
 			if (handle[0] >= 0) {
 				effects->SetPosition(handle[0], &vertex);
 				effects->SetDirection(handle[0], &normal);
@@ -203,7 +203,7 @@ void CHarrier::WatchPlayer() {
 		Angles angles = this->owner->angles;
 		D3DVECTOR direction;
 		vDiff(&direction, &g_missionPlayer->playerPosition, &this->owner->position);
-		this->TurnTowardPoint(&angles.x, this->owner->playerDistance, &direction.x);
+		this->TurnTowardPoint(&angles.x, this->owner->playerDistance, &direction);
 		if (this->mode == MODE_HOLD_FIRE && this->IsPlayerInAttackRange()) {
 			int turn = angles.y - this->owner->angles.y;
 			turn = max(turn, -turn);
@@ -233,11 +233,11 @@ void CHarrier::LaunchMissile() {
 		direction.y = 0.0f;
 		direction.z = -1.0f;
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateY(this->owner->angles.y + 0x8000);
 		D3DVECTOR vertex;
-		TransformVertex(&vertex.x, &g_harrierMissilePlaces[this->nextPlace].x);
-		TransformNormal(&direction.x, &direction.x);
+		TransformVertex(&vertex, &g_harrierMissilePlaces[this->nextPlace]);
+		TransformNormal(&direction, &direction);
 		SpawnMissile(&vertex, &direction, this->owner->m_ActID);
 		this->owner->PlayEventSound(eENEMYSOUND_FIRE, &vertex);
 		PopMatrix();

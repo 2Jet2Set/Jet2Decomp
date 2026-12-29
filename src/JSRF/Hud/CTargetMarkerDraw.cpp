@@ -29,8 +29,8 @@ void CTargetMarker::DrawListDefault(unsigned phase) {
 					D3DVECTOR position;
 					PushIdentityMatrix();
 					g_pMGameGLInterface->SetProjection(camera->finalFov, 1.0f, 4000.0f);
-					LookAt(&camera->cameraPosition.x, &camera->cameraTarget.x, camera->cameraRoll);
-					TransformVertex(&position.x, &this->position.x);
+					LookAt(&camera->cameraPosition, &camera->cameraTarget, camera->cameraRoll);
+					TransformVertex(&position, &this->position);
 					if (position.z > 1.0f) {
 						front = TRUE;
 					}
@@ -50,9 +50,9 @@ void CTargetMarker::DrawListDefault(unsigned phase) {
 						g_lightStack.SetPart(&light);
 						g_lightStack.ApplyPartLights(FALSE);
 						PushIdentityMatrix();
-						TranslateCoord(&this->offset.x);
-						this->PlaceSprite(&position.x);
-						TranslateCoord(&position.x);
+						TranslateCoord(&this->offset);
+						this->PlaceSprite(&position);
+						TranslateCoord(&position);
 						Scale(this->scale, this->scale, 1.0f);
 						if (this->alpha > 0.0f) {
 							this->sprite->alphaOverride = this->alpha;

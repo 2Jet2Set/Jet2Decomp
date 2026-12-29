@@ -103,7 +103,7 @@ void CSaveConfirmMenu::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		TranslateZ(-1.0f);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
@@ -123,11 +123,11 @@ void CSaveConfirmMenu::DrawListDefault(unsigned phase) {
 					PushMatrix();
 					TranslateZ(0.5f);
 					if (scale > 1.0f) {
-						TranslateCoord(&this->buttons[i]->meshes->sphere.x);
-						TranslateCoord(&this->buttons[i]->meshes->placement.position.x);
+						TranslateCoord(&this->buttons[i]->meshes->sphere.centre);
+						TranslateCoord(&this->buttons[i]->meshes->placement.position);
 						Scale(scale, scale, 0.0f);
-						TranslateNegativeCoord(&this->buttons[i]->meshes->placement.position.x);
-						TranslateNegativeCoord(&this->buttons[i]->meshes->sphere.x);
+						TranslateNegativeCoord(&this->buttons[i]->meshes->placement.position);
+						TranslateNegativeCoord(&this->buttons[i]->meshes->sphere.centre);
 					}
 					if (this->pulse < 1.0f) {
 						this->buttons[i]->alphaOverride = this->pulse;

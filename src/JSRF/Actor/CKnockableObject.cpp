@@ -54,7 +54,7 @@ CKnockableObject::CKnockableObject(CActBase * lpParent, eACTID ActID, eACTFLAG F
 		this->radius = 0.0f;
 		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.modelKey);
 		if (this->model != NULL) {
-			this->radius = this->model->meshes->sphere.w;
+			this->radius = this->model->meshes->sphere.radius;
 			if (this->data.motionKey != -1) {
 				this->motionFile = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.motionKey);
 				if (this->data.flags & RECORD_RANDOM_START) {
@@ -267,9 +267,9 @@ void CKnockableObject::Exec1Default() {
 		} else {
 			if (CharacterHitFromContacts(&this->sphereQuery.results, &hit) == 1) {
 				if (hit.offCentre < 0.0f) {
-					RotateVectorY(&rotated.x, &hit.direction.x, 0x4000);
+					RotateVectorY(&rotated, &hit.direction, 0x4000);
 				} else {
-					RotateVectorY(&rotated.x, &hit.direction.x, -0x4000);
+					RotateVectorY(&rotated, &hit.direction, -0x4000);
 				}
 				float vx = rotated.x * this->data.speedScale;
 				this->velocity.x += vx * hit.strength * 0.2f;
@@ -292,9 +292,9 @@ void CKnockableObject::Exec1Default() {
 		if (this->regionVisible != 0 && this->visible != 0) {
 			if (CharacterHitFromContacts(&this->sphereQuery.results, &hit) == 1 && hit.strength > 0.5f) {
 				if (hit.offCentre < 0.0f) {
-					RotateVectorY(&rotated.x, &hit.direction.x, 0x4000);
+					RotateVectorY(&rotated, &hit.direction, 0x4000);
 				} else {
-					RotateVectorY(&rotated.x, &hit.direction.x, -0x4000);
+					RotateVectorY(&rotated, &hit.direction, -0x4000);
 				}
 				float vx = rotated.x * this->data.speedScale;
 				this->velocity.x = vx * hit.strength;
@@ -340,7 +340,7 @@ void CKnockableObject::DrawListDefault(unsigned phase) {
 					this->model->alphaOverride = DepthFade(this->depth);
 				}
 				PushMatrix();
-				LoadMatrix(this->matrix);
+				LoadMatrix(&this->matrix);
 				SetMeshPartColour(this->model->meshes, -1);
 				this->model->stage1VOffset = this->lightValue;
 				this->model->Draw(this->motion, this->frame);
@@ -357,10 +357,10 @@ void CKnockableObject::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_DEPTH1:
 		case eDRAWPHASE_DEPTH2:
 			PushMatrix();
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
-			StoreMatrix(this->matrix);
+			StoreMatrix(&this->matrix);
 			this->visibility = GetModelVisibility(this->model, &this->depth);
 			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 				this->visible = 1;

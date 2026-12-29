@@ -72,7 +72,7 @@ CShatteringStageObjects::CShatteringStageObjects(CActBase * lpParent, eACTID Act
 			this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MODEL, this->objects[i].data.modelKey);
 			if (this->objects[i].model != NULL) {
 				if (this->objects[i].data.radius <= 0.0f) {
-					this->objects[i].radius = this->objects[i].model->meshes->sphere.w;
+					this->objects[i].radius = this->objects[i].model->meshes->sphere.radius;
 				} else {
 					this->objects[i].radius = this->objects[i].data.radius;
 				}
@@ -112,9 +112,9 @@ void CShatteringStageObjects::Exec0Default() {
 			this->objects[i].position.z = this->objects[i].velocity.z + this->objects[i].position.z;
 			if (this->objects[i].model != NULL) {
 				float vz = this->objects[i].velocity.z;
-				float turnZ = vz / (this->objects[i].model->meshes->sphere.w * 6.28f) * 360.0f;
+				float turnZ = vz / (this->objects[i].model->meshes->sphere.radius * 6.28f) * 360.0f;
 				this->objects[i].angles[0] += (int)(turnZ * 182.04445f);
-				float turnX = this->objects[i].velocity.x * -1.0f / (this->objects[i].model->meshes->sphere.w * 6.28f) * 360.0f;
+				float turnX = this->objects[i].velocity.x * -1.0f / (this->objects[i].model->meshes->sphere.radius * 6.28f) * 360.0f;
 				this->objects[i].angles[2] += (int)(turnX * 182.04445f);
 			}
 			this->objects[i].previous.x = this->objects[i].position.x;
@@ -128,11 +128,11 @@ void CShatteringStageObjects::Exec0Default() {
 				if (effects != NULL) {
 					D3DVECTOR direction;
 					PushMatrix();
-					TranslateCoord(&this->objects[i].position.x);
+					TranslateCoord(&this->objects[i].position);
 					RotateCoord(this->objects[i].angles, 0);
-					TransformVertex(&direction.x, &this->objects[i].data.trailOffset.x);
+					TransformVertex(&direction, &this->objects[i].data.trailOffset);
 					effects->SetPosition(this->objects[i].trailEffectHandle, &direction);
-					TransformVertex(&direction.x, &this->objects[i].trailDirection.x);
+					TransformVertex(&direction, &this->objects[i].trailDirection);
 					effects->SetDirection(this->objects[i].trailEffectHandle, &direction);
 					PopMatrix();
 					this->objects[i].trailDirection.y = this->objects[i].trailDirection.y + 0.1f;
@@ -283,9 +283,9 @@ void CShatteringStageObjects::Exec1Default() {
 								if (this->objects[i].data.trailEffect != -1) {
 									D3DVECTOR place;
 									PushMatrix();
-									TranslateCoord(&this->objects[i].position.x);
+									TranslateCoord(&this->objects[i].position);
 									RotateCoord(this->objects[i].angles, 0);
-									TransformVertex(&place.x, &this->objects[i].data.trailOffset.x);
+									TransformVertex(&place, &this->objects[i].data.trailOffset);
 									PopMatrix();
 									CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 									if (effects != NULL) {
@@ -322,7 +322,7 @@ void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 					}
 					if (this->objects[i].model->alphaOverride != 0.0f) {
 						PushMatrix();
-						LoadMatrix(this->objects[i].matrix);
+						LoadMatrix(&this->objects[i].matrix);
 						this->objects[i].model->Draw(0, 0);
 						PopMatrix();
 					}
@@ -333,10 +333,10 @@ void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 				break;
 			case eDRAWPHASE_DEPTH1:
 				PushMatrix();
-				TranslateCoord(&this->objects[i].position.x);
+				TranslateCoord(&this->objects[i].position);
 				RotateCoord(this->objects[i].angles, 0);
 				ScaleCoord(this->objects[i].scale);
-				StoreMatrix(this->objects[i].matrix);
+				StoreMatrix(&this->objects[i].matrix);
 				this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
 				if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {
 					this->objects[i].inView = 1;
@@ -346,7 +346,7 @@ void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 				break;
 			case eDRAWPHASE_BLENDED1:
 				PushMatrix();
-				TranslateCoord(&this->objects[i].position.x);
+				TranslateCoord(&this->objects[i].position);
 				RotateCoord(this->objects[i].angles, 0);
 				ScaleCoord(this->objects[i].scale);
 				this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);

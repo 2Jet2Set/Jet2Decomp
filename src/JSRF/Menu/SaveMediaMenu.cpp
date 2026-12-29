@@ -124,7 +124,7 @@ void CSaveMediaMenu::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -146,7 +146,7 @@ void CSaveMediaMenu::DrawListDefault(unsigned phase) {
 		}
 		if (this->hardDisk) {
 			PushMatrix();
-			TranslateCoord(&g_saveMediaMenuPlaces[0].x);
+			TranslateCoord(&g_saveMediaMenuPlaces[0]);
 			if (menu->IsItemEnabled(eSAVEMENU_MEDIA, 0)) {
 				if (this->selected == 0) {
 					float scale = (0.5f - this->pulse) + 1.0f;
@@ -176,7 +176,7 @@ void CSaveMediaMenu::DrawListDefault(unsigned phase) {
 			int i = 1;
 			do {
 				PushMatrix();
-				TranslateCoord(&g_saveMediaMenuPlaces[i].x);
+				TranslateCoord(&g_saveMediaMenuPlaces[i]);
 				if (menu->IsItemEnabled(eSAVEMENU_MEDIA, i)) {
 					if (this->selected == i) {
 						float scale = (0.5f - this->pulse) + 1.0f;
@@ -208,7 +208,7 @@ void CSaveMediaMenu::DrawListDefault(unsigned phase) {
 			int i = 9;
 			do {
 				PushMatrix();
-				TranslateCoord(&g_saveMediaMenuPlaces[i].x);
+				TranslateCoord(&g_saveMediaMenuPlaces[i]);
 				this->decorations->Draw(0, 0);
 				PopMatrix();
 				i++;

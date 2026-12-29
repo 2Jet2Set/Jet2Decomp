@@ -121,7 +121,7 @@ void CChoiceBox::DrawListDefault(unsigned phase) {
 		a = rint(this->alpha * 255.0f);
 		g_pMGameGLInterface->SetDepthBias(-27.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		if (this->firstChoice != NULL) {
 			if (*this->choice == CHOICE_YES) {
 				this->firstChoice->SetPartColour(((a | 0xFFFFFF00) << 8) | a);

@@ -82,7 +82,7 @@ void CRibbon::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_DEPTH3: {
 			D3DVECTOR place;
 			vLerp(&place, &this->points[0], &this->points[this->count - 1], 0.5f);
-			TransformVertex(&place.x, &place.x);
+			TransformVertex(&place, &place);
 			this->m_fZ = place.z;
 			break;
 		}
@@ -97,7 +97,7 @@ void CRibbon::DrawListDefault(unsigned phase) {
 				int angle = ATan(diff.x, diff.z);
 				vAddProd(&mid, &diff, 0.5f);
 				PushMatrix();
-				TranslateCoord(&mid.x);
+				TranslateCoord(&mid);
 				RotateY(angle + 0x4000);
 				TranslateX(-1.0f);
 				TranslateY(2.0f);
@@ -121,7 +121,7 @@ void CRibbon::DrawListFreezeCam(unsigned phase) {
 		case eDRAWPHASE_DEPTH3: {
 			D3DVECTOR place;
 			vLerp(&place, &this->points[0], &this->points[this->count - 1], 0.5f);
-			TransformVertex(&place.x, &place.x);
+			TransformVertex(&place, &place);
 			this->m_fZ = place.z;
 			break;
 		}
@@ -136,7 +136,7 @@ void CRibbon::DrawListFreezeCam(unsigned phase) {
 				int angle = ATan(diff.x, diff.z);
 				vAddProd(&mid, &diff, 0.5f);
 				PushMatrix();
-				TranslateCoord(&mid.x);
+				TranslateCoord(&mid);
 				RotateY(angle + 0x4000);
 				TranslateX(-1.0f);
 				TranslateY(2.0f);

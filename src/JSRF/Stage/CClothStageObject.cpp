@@ -38,14 +38,14 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 		OneModelRecord * table = (OneModelRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_CLOTH);
 		this->data = table[entry];
 		PushIdentityMatrix();
-		TranslateCoord(&this->placement.position.x);
+		TranslateCoord(&this->placement.position);
 		RotateCoord(this->placement.angles, 0);
-		TranslateCoord(&this->data.modelOffset.x);
+		TranslateCoord(&this->data.modelOffset);
 		RotateX((int)(this->data.angles[0] * 182.04445f));
 		RotateY((int)(this->data.angles[1] * 182.04445f));
 		RotateZ((int)(this->data.angles[2] * 182.04445f));
 		D3DVECTOR4 position;
-		GetTranslate(&position.x);
+		GetTranslate((D3DVECTOR *)&position);
 		GetRotationCoord(this->angles, 0);
 		PopMatrix();
 		this->position.x = position.x;
@@ -61,7 +61,7 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			if (this->data.radius > 0.0f) {
 				this->radius = this->data.radius;
 			} else {
-				this->radius = this->model->meshes->sphere.w;
+				this->radius = this->model->meshes->sphere.radius;
 			}
 			this->cloth = new CClothGrid(this->model);
 			if (this->cloth != NULL) {
@@ -168,22 +168,19 @@ void CClothStageObject::Exec1Default() {
 			if (result->otherType == eCOLLIDERTYPE_PLAYER) {
 				D3DVECTOR point;
 				D3DVECTOR contact;
-				struct {
-					D3DVECTOR point;
-					float     depth;
-				} record;
-				vProd(&contact, (D3DVECTOR *)&result->normal.x, this->radius);
+				Sphere sphere;
+				vProd(&contact, &result->normal, this->radius);
 				PushMatrix();
-				TranslateCoord(&this->collider.parts->sphere.centre.x);
+				TranslateCoord(&this->collider.parts->sphere.centre);
 				RotateCoord(this->angles, 0);
 				ScaleCoord(this->scale);
-				TransformVertex(&point.x, &contact.x);
-				record.point.x = point.x;
-				record.point.y = point.y;
-				record.point.z = point.z;
-				record.depth = result->depth;
+				TransformVertex(&point, &contact);
+				sphere.centre.x = point.x;
+				sphere.centre.y = point.y;
+				sphere.centre.z = point.z;
+				sphere.radius = result->depth;
 				if (this->cloth != NULL) {
-					this->cloth->AddSphere(&record);
+					this->cloth->AddSphere(&sphere);
 				}
 				PopMatrix();
 				break;
@@ -194,7 +191,7 @@ void CClothStageObject::Exec1Default() {
 	}
 	if (this->cloth != NULL) {
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateCoord(this->angles, 0);
 		ScaleCoord(this->scale);
 		this->cloth->StepNodes();
@@ -225,7 +222,7 @@ void CClothStageObject::DrawListDefault(unsigned phase) {
 		break;
 	case eDRAWPHASE_DEPTH1:
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateCoord(this->angles, 0);
 		ScaleCoord(this->scale);
 		this->visibility = GetModelVisibility(this->model, &this->depth);

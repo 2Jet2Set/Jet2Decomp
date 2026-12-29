@@ -70,19 +70,19 @@ void CRouteWalker::Update() {
 	PushIdentityMatrix();
 	UINT count = 0;
 	PushMatrix();
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	int i = 0;
 	for (node = this->owner->firstMember; node != NULL; node = node->next) {
-		TransformVertex(&node->origin.x, &this->owner->formation[i].x);
+		TransformVertex(&node->origin, &this->owner->formation[i]);
 		if (node->flags & eMEMBERFLAG_INPLACE) {
 			count++;
 		}
 		i++;
 	}
-	TransformVertex(&this->owner->followPoint.x,&this->owner->formation[this->owner->memberCount].x);
+	TransformVertex(&this->owner->followPoint,&this->owner->formation[this->owner->memberCount]);
 	PopMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	this->QueueCollisionQueries();
 	if (this->owner->firstMember == NULL && (UINT)this->owner->memberCount > 0) {
@@ -168,9 +168,9 @@ void CRouteWalker::WaitForPlayer() {
 // the same box, or, off the graph, back to the last box it was in.
 void CRouteWalker::LocateInGraph() {
 	this->counter = 0;
-	this->owner->startNode = g_graphSearch->FindContainingBox(&this->owner->position.x);
+	this->owner->startNode = g_graphSearch->FindContainingBox(&this->owner->position);
 	if (this->owner->startNode < 0) {
-		int node = g_graphSearch->FindContainingBox(&this->lastGraphPosition.x);
+		int node = g_graphSearch->FindContainingBox(&this->lastGraphPosition);
 		if (node < 0) {
 			if (this->owner->speed > 0.0f) {
 				this->owner->speed -= this->params->decelStep;
@@ -256,7 +256,7 @@ void CRouteWalker::WalkToTarget() {
 	}
 	this->owner->playerDistance = this->StepTowardTarget();
 	CMissionObject * owner = this->owner;
-	if (owner->playerDistance < 0.0f || owner->startNode != g_graphSearch->FindContainingBox(&owner->target->x)) {
+	if (owner->playerDistance < 0.0f || owner->startNode != g_graphSearch->FindContainingBox(owner->target)) {
 		this->state = STATE_LOCATE_IN_GRAPH;
 		goto leave;
 	}
@@ -285,7 +285,7 @@ leave:
 void CRouteWalker::ApproachTarget() {
 	this->RaiseSpeedToLimit(this->params->walkSpeed);
 	this->AccelerateTowardTarget();
-	this->owner->startNode = g_graphSearch->FindContainingBox(&this->owner->position.x);
+	this->owner->startNode = g_graphSearch->FindContainingBox(&this->owner->position);
 	if (this->owner->startNode >= 0) {
 		this->state = STATE_LOCATE_IN_GRAPH;
 		this->owner->target = &g_missionPlayer->playerPosition;
@@ -433,16 +433,16 @@ float CRouteWalker::StepTowardTarget() {
 		*speed = 0.0f;
 	}
 	if (this->owner->flags & eOBJECTFLAG_ATWALL) {
-		g_missionGeometry->TurnToSide(&this->contactNormal.x, &this->owner->angles.x, 1);
+		g_missionGeometry->TurnToSide(&this->contactNormal, &this->owner->angles.x, 1);
 	} else {
 		g_missionGeometry->TurnTowards(&this->owner->angles.x, &direction, this->params->turnStep);
 	}
-	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &direction.x);
+	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &direction);
 	D3DVECTOR next;
 	next.x = direction.x * *speed + this->position.x;
 	next.y = this->owner->verticalSpeed + this->position.y;
 	next.z = direction.z * *speed + this->position.z;
-	int node = g_graphSearch->FindContainingBox(&next.x);
+	int node = g_graphSearch->FindContainingBox(&next);
 	if (node < 0) {
 		return -1.0f;
 	}
@@ -465,11 +465,11 @@ void CRouteWalker::AccelerateTowardTarget() {
 	direction.z = target->z - this->position.z;
 	this->RaiseSpeedToLimit(this->params->walkSpeed);
 	if (this->owner->flags & eOBJECTFLAG_ATWALL) {
-		g_missionGeometry->TurnToSide(&this->contactNormal.x, &this->owner->angles.x, 1);
+		g_missionGeometry->TurnToSide(&this->contactNormal, &this->owner->angles.x, 1);
 	} else {
 		g_missionGeometry->TurnTowards(&this->owner->angles.x, &direction, this->params->turnStep);
 	}
-	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &direction.x);
+	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &direction);
 	D3DVECTOR next;
 	next.x = direction.x * *speed + this->position.x;
 	next.y = this->owner->verticalSpeed + this->position.y;
@@ -548,13 +548,13 @@ BOOL CRouteWalker::WalkRoute() {
 	direction.z = target->z - this->position.z;
 	g_missionGeometry->TurnTowards(&owner->angles.x, &direction, this->params->turnStep);
 	float distance = direction.x * direction.x + direction.z * direction.z;
-	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &direction.x);
+	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &direction);
 	D3DVECTOR * position = &this->position;
 	position->x += direction.x * owner->speed;
 	position->y += this->owner->verticalSpeed;
 	position->z += direction.z * owner->speed;
 	this->heading = direction;
-	if ((int)g_graphSearch->FindContainingBox(&this->owner->position.x) >= 0) {
+	if ((int)g_graphSearch->FindContainingBox(&this->owner->position) >= 0) {
 		this->lastGraphPosition = this->owner->position;
 	}
 	if (owner->speed * owner->speed >= distance) {
@@ -635,7 +635,7 @@ void CRouteWalker::QueueCollisionQueries() {
 		steps[0].x = 0.0f;
 		steps[0].y = 7.0f;
 		steps[0].z = 0.0f;
-		TransformVertex(&this->center.x, &steps[0].x);
+		TransformVertex(&this->center, &steps[0]);
 	}
 	g_collisionManager.makeAABB(&this->around.bounds, &this->center, 1, this->radius);
 	g_collisionManager.addQuery(&this->around, -1);

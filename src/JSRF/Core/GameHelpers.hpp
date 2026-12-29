@@ -7,9 +7,13 @@ Helpers for volumes, angles and values that go to a target in steps.
 
 #include <xtl.h>
 
-// A volume is six planes: a point of each, then their normals
-BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
-void TransformVolume(D3DVECTOR * out, D3DVECTOR * in);
+// What lies behind six planes: a point of each and their normals, which point out of the volume
+struct Volume {
+	D3DVECTOR points[6];
+	D3DVECTOR normals[6];
+};
+BOOL IsInVolume(D3DVECTOR * point, Volume * volume);
+void TransformVolume(Volume * out, Volume * in);
 
 // The bits of the float that 0 / 0 gives, which the C library prints as -1.#IND
 #define FLOAT_INDEFINITE 0xFFC00000

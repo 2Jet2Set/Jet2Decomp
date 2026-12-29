@@ -114,8 +114,8 @@ void CRoboBase::PlaceRails(CModel * model) {
 		if (object != NULL) {
 			for (int i = 0; i < (int)object->nodeCnt; i++) {
 				model->LoadMeshMatrix(g_roboRailMeshLists[table][i]);
-				TransformVertex(&object->nodes[0][i].pos.x, &g_roboRailPointLists[table][i].x);
-				TransformNormal(&object->nodes[0][i].normal.x, &g_roboRailNormalLists[table][i].x);
+				TransformVertex(&object->nodes[0][i].pos, &g_roboRailPointLists[table][i]);
+				TransformNormal(&object->nodes[0][i].normal, &g_roboRailNormalLists[table][i]);
 				object->nodes[1][i].pos = object->nodes[0][i].pos;
 				object->nodes[1][i].normal = object->nodes[0][i].normal;
 			}

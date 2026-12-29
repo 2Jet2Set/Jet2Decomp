@@ -58,7 +58,7 @@ struct CStageHitEffect : CActBase {
 	D3DVECTOR                homePosition;
 	D3DVECTOR                velocity;
 	int                      alpha;         // 0xFC
-	float                    matrix[16];    // 0x100
+	D3DMATRIX                matrix;    // 0x100
 	int                      visibility;     // an eMODELVISIBILITY
 	float                    depth;     // from GetModelVisibility, becomes m_fZ
 	int                      stateFrames;

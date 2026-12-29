@@ -713,7 +713,7 @@ void CGraffitiMenu::DrawLayer() {
 	keys[0] = 2;
 	keys[1] = 0;
 	keys[2] = 0;
-	float matrix[16];
+	D3DMATRIX matrix;
 	g_lpActMan->GetAction(eACTID_GRAFFITICAMERA);
 	if (g_cursorBlinkRising == 0) {
 		g_cursorBlinkLevel -= 8;
@@ -788,14 +788,14 @@ void CGraffitiMenu::DrawLayer() {
 					}
 					this->showKeyGlyph = 0;
 				}
-				StoreMatrix(matrix);
+				StoreMatrix(&matrix);
 			}
 			g_pMGameGLInterface->SetProjection(0x18E3, 1.0f, 20000.0f);
 			PopMatrix();
 		}
 	}
 	if (sel >= 0 && sel < 15) {
-		LoadMatrix(matrix);
+		LoadMatrix(&matrix);
 		g_pMGameGLInterface->SetProjection(g_perspectiveAngles[this->view.perspective], 0.005f, 10000.0f);
 		Scale(0.15f, 0.15f, 0.15f);
 		g_pMGameGLInterface->SetDepthBias(-2.0f);

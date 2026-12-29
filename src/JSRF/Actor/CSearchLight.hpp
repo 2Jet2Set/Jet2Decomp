@@ -67,10 +67,10 @@ struct CSearchLight : CActBase, CMissionMember {
 	D3DVECTOR                probeTo;       // 0xE8
 	D3DVECTOR                normal;         // 0xF4
 	float                    length;         // 0x100
-	float                    matrix[16];     // 0x104
+	D3DMATRIX                matrix;     // 0x104
 	int                      turnSpeed;      // 0x144
 	UINT                     cooldown;            // 0x148
-	D3DVECTOR4               drawSphere;      // 0x14C
+	Sphere                   drawSphere;      // 0x14C
 	D3DVECTOR *              points;         // 0x15C
 	UINT                     pointCount;     // 0x160
 	CModel **              models;           // 0x164

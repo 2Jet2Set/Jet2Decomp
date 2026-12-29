@@ -1179,7 +1179,7 @@ void CGraffitiCreator::DrawScene() {
 		PushMatrix();
 		camera->target.x = camera->eye.x = x;
 		camera->target.y = camera->eye.y = y;
-		LookAt(&camera->eye.x, &camera->target.x, 0);
+		LookAt(&camera->eye, &camera->target, 0);
 		for (int i = 0; i < 12; i++) {
 			if (menu->wallShown[i] != 0) {
 				PushMatrix();

@@ -432,7 +432,7 @@ void CEventPlayer::SampleScene(int entity, int index, int frame, D3DVECTOR * out
 	} else {
 		origin = &record->scenePosition[index];
 	}
-	TranslateCoord(&origin->x);
+	TranslateCoord(origin);
 	memset(&in, 0, sizeof(in));
 	RotateY((int)(record->sceneAngle[index].y * (65536.0f / 360.0f)));
 	SampleCameraAnim(&in, this->data->sceneAnimations[index],
@@ -908,9 +908,9 @@ void CEventPlayer::StepClothGrids(UINT entity) {
 	if (data->isLoaded[actor->record->kind] != 0) {
 		CModel * model = data->parts[actor->record->kind][2];
 		if (actor->motion != -1) {
-			D3DVECTOR4 point;
+			Sphere sphere;
 			PushMatrix();
-			TranslateCoord(&actor->position.x);
+			TranslateCoord(&actor->position);
 			RotateY(actor->heading + actor->turn);
 			if (this->data->pathTilts[actor->pathId] != 0) {
 				RotateX(actor->pitch);
@@ -920,13 +920,13 @@ void CEventPlayer::StepClothGrids(UINT entity) {
 			model->LoadMeshMatrix(eBONE_NECK);
 			actor->firstGrid->StepNodes();
 			model->LoadMeshMatrix(eBONE_HIPS);
-			TransformVertex(&point.x, &g_clothSphereOffset1.x);
-			point.w = 3.1603f;
-			actor->secondGrid->AddSphere(&point);
+			TransformVertex(&sphere.centre, &g_clothSphereOffset1);
+			sphere.radius = 3.1603f;
+			actor->secondGrid->AddSphere(&sphere);
 			model->LoadMeshMatrix(eBONE_RIGHTTHIGH);
-			TransformVertex(&point.x, &g_clothSphereOffset2.x);
-			point.w = 3.4805f;
-			actor->secondGrid->AddSphere(&point);
+			TransformVertex(&sphere.centre, &g_clothSphereOffset2);
+			sphere.radius = 3.4805f;
+			actor->secondGrid->AddSphere(&sphere);
 			model->LoadMeshMatrix(eBONE_CHEST);
 			actor->secondGrid->StepNodes();
 			PopMatrix();
@@ -1197,7 +1197,7 @@ void CEventPlayer::DrawRobo(int entity, int phase, Motion * animation, float fra
 		data->parts[kind][2]->DrawAt(object);
 		g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		object->Animate(animation, frame);
-		LoadMatrix(object->matrices->m);
+		LoadMatrix(object->matrices);
 		data->parts[kind][4]->Draw(file->animations[19], actor->effectFrame);
 		g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
@@ -1308,8 +1308,8 @@ void CEventPlayer::DrawTaggedAkumu(int entity, int phase, Motion * animation, fl
 		PushMatrix();
 		if (file != NULL) {
 			PushMatrix();
-			LoadMatrix(this->matrix);
-			TranslateCoord(&g_lastStagePosition.x);
+			LoadMatrix(&this->matrix);
+			TranslateCoord(&g_lastStagePosition);
 			for (int i = 0; i < 4; i++) {
 				file->models[i]->Draw(file->animations[i], this->lastStageFrames[i]);
 			}
@@ -1357,8 +1357,8 @@ void CEventPlayer::DrawAkumu(int entity, int phase, Motion * animation, float fr
 		PushMatrix();
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		PushMatrix();
-		LoadMatrix(this->matrix);
-		TranslateCoord(&g_lastStagePosition.x);
+		LoadMatrix(&this->matrix);
+		TranslateCoord(&g_lastStagePosition);
 		for (int i = 0; i < 4; i++) {
 			file->models[i]->Draw(file->animations[i], this->lastStageFrames[i]);
 		}
@@ -1401,7 +1401,7 @@ void CEventPlayer::DrawPatcar(int entity, int phase, Motion * animation, float f
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			object->Animate(animation, frame);
-			LoadMatrix(object->matrices->m);
+			LoadMatrix(object->matrices);
 			effect->Draw(file->animations[4], actor->effectFrame);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
@@ -1411,7 +1411,7 @@ void CEventPlayer::DrawPatcar(int entity, int phase, Motion * animation, float f
 	case eDRAWPHASE_SHADOWINCR1:
 	case eDRAWPHASE_SHADOWDECR1: {
 		D3DVECTOR offset = { 0.0f, 6.0f, 0.0f };
-		TranslateCoord(&offset.x);
+		TranslateCoord(&offset);
 		SET_MODEL_FLAG(data->parts[kind][1], eMODELFLAG_OUTLINED, FALSE);
 		CModel * second = data->parts[kind][1];
 		if (data->hasShadowModel[kind] != 0) {
@@ -1443,7 +1443,7 @@ void CEventPlayer::DrawGosousha(int entity, int phase, Motion * animation, float
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			object->Animate(animation, frame);
-			LoadMatrix(object->matrices->m);
+			LoadMatrix(object->matrices);
 			effect->Draw(file->animations[1], actor->effectFrame);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
@@ -1472,7 +1472,7 @@ void CEventPlayer::DrawSearchLight(int entity, int phase, Motion * animation, fl
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			object->Animate(animation, frame);
-			LoadMatrix(object->matrices->m);
+			LoadMatrix(object->matrices);
 			effect->Draw(file->animations[2], actor->effectFrame);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
@@ -1605,7 +1605,7 @@ void CEventPlayer::DrawPlacedActor(int index, unsigned phase) {
 	EventEntity * actor = this->entities[index];
 	if (actor->record->hasPlayerModel == 0 || this->data->partSource[actor->record->kind] != eEVENTACTOR_PLAYER) {
 		PushMatrix();
-		TranslateCoord(&actor->position.x);
+		TranslateCoord(&actor->position);
 		RotateY(actor->heading + actor->turn);
 		if (this->data->pathTilts[actor->pathId] != 0) {
 			RotateX(actor->pitch);
@@ -1827,7 +1827,7 @@ void CEventPlayer::RunSoundCues(UINT entity) {
 			if (this->data->isLoaded[actor->record->kind] != 0) {
 				CModel * model = this->data->parts[actor->record->kind][0];
 				PushIdentityMatrix();
-				TranslateCoord(&actor->position.x);
+				TranslateCoord(&actor->position);
 				RotateY(actor->heading + actor->turn);
 				if (this->data->pathTilts[actor->pathId] != 0) {
 					RotateX(actor->pitch);
@@ -1842,8 +1842,8 @@ void CEventPlayer::RunSoundCues(UINT entity) {
 					model->LoadMeshMatrix(cues->part[i]);
 				}
 				memset(&point, 0, sizeof(point));
-				TranslateCoord(&cues->position[i].x);
-				TransformVertex(&point.x, NULL);
+				TranslateCoord(&cues->position[i]);
+				TransformVertex(&point, NULL);
 				SetSoundPosition3D(actor->soundHandles[i], &point);
 				PopMatrix();
 			}
@@ -1972,7 +1972,7 @@ void CEventPlayer::RunEffectCues(UINT entity) {
 			CModel * model = this->data->parts[actor->record->kind][0];
 			if (model != NULL) {
 				PushIdentityMatrix();
-				TranslateCoord(&actor->position.x);
+				TranslateCoord(&actor->position);
 				RotateY(actor->heading + actor->turn);
 				if (this->data->pathTilts[actor->pathId] != 0) {
 					RotateX(actor->pitch);
@@ -1987,10 +1987,10 @@ void CEventPlayer::RunEffectCues(UINT entity) {
 					model->LoadMeshMatrix(effects->part[i]);
 				}
 				memset(&point, 0, sizeof(point));
-				TranslateCoord(&effects->position[i].x);
-				TransformVertex(&point.x, NULL);
+				TranslateCoord(&effects->position[i]);
+				TransformVertex(&point, NULL);
 				SetEffectPosition(actor->effectHandles[i], &point);
-				TransformNormal(&point.x, &effects->direction[i].x);
+				TransformNormal(&point, &effects->direction[i]);
 				SetEffectDirection(actor->effectHandles[i], &point);
 				PopMatrix();
 			}
@@ -2439,7 +2439,7 @@ void CEventPlayer::StepActors() {
 			vNormalized(&direction, &direction);
 			actor->pitch = ASin(direction.y);
 		}
-		this->MotionFrames(i, this->frame, &actor->motion, (float *)&actor->motionFrame);
+		this->MotionFrames(i, this->frame, &actor->motion, &actor->motionFrame);
 	}
 }
 
@@ -2512,7 +2512,7 @@ void CEventPlayer::SortActors() {
 	for (int i = 0; i < (int)data->entityCount - 2; i++) {
 		EventEntity * entity = this->entities[i + 2];
 		D3DVECTOR position = entity->position;
-		TransformVertex(&position.x, &position.x);
+		TransformVertex(&position, &position);
 		this->depths[this->visibleCount] = position.z;
 		this->order[this->visibleCount] = i + 2;
 		this->visibleCount++;
@@ -2525,7 +2525,7 @@ void CEventPlayer::SortActors() {
 // Address: 0x000232A0
 // Status: matching
 void CEventPlayer::DrawListEvent(unsigned phase) {
-	StoreMatrix(this->matrix);
+	StoreMatrix(&this->matrix);
 	switch (this->state) {
 	case STATE_PLAYS:
 		switch (phase) {

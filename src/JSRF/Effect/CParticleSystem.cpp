@@ -311,7 +311,7 @@ D3DVECTOR CParticleSystem::RandomSpawnPosition(D3DVECTOR direction) {
 	this->spawnAngle = angle;
 	PushIdentityMatrix();
 	RotateQuaternion((MGLQUATERNION *)&q);
-	TransformNormal(&result.x, &result.x);
+	TransformNormal(&result, &result);
 	PopMatrix();
 	if (this->params.radialSpawn) {
 		D3DVECTOR other;
@@ -320,7 +320,7 @@ D3DVECTOR CParticleSystem::RandomSpawnPosition(D3DVECTOR direction) {
 		q = AxisAngle(other, angle);
 		PushIdentityMatrix();
 		RotateQuaternion((MGLQUATERNION *)&q);
-		TransformNormal(&result.x, &result.x);
+		TransformNormal(&result, &result);
 		PopMatrix();
 	}
 	if (this->params.localSpace == 0) {
@@ -346,7 +346,7 @@ void CParticleSystem::CollectVisible() {
 				p.y = p.y + this->params.position.y;
 				p.z = p.z + this->params.position.z;
 			}
-			float depth = p.z * this->cameraMatrix[10] + p.y * this->cameraMatrix[6] + p.x * this->cameraMatrix[2] + this->cameraMatrix[14];
+			float depth = p.z * this->cameraMatrix._33 + p.y * this->cameraMatrix._23 + p.x * this->cameraMatrix._13 + this->cameraMatrix._43;
 			if (!(depth < 0.0f)) {
 				this->sortKeys[this->sortCount] = depth;
 				this->sortOrder[this->sortCount] = i;
@@ -596,8 +596,8 @@ D3DVECTOR CParticleSystem::Perpendicular(D3DVECTOR v) {
 int CParticleSystem::UpdateDistanceFade() {
 	D3DVECTOR position;
 	PushMatrix();
-	LoadMatrix(this->cameraMatrix);
-	TransformVertex(&position.x, &this->params.position.x);
+	LoadMatrix(&this->cameraMatrix);
+	TransformVertex(&position, &this->params.position);
 	PopMatrix();
 	float distance = FSqrt(position.x * position.x + position.z * position.z);
 	if (distance > this->fadeFar) {
@@ -619,10 +619,10 @@ void CParticleSystem::SetMeshLight() {
 	if (this->mesh) {
 		D3DVECTOR cameraPosition;
 		PushMatrix();
-		LoadMatrix(this->cameraMatrix);
-		GetTranslate(&cameraPosition.x);
-		LoadMatrix(this->inverseRotation);
-		TransformNormal(&cameraPosition.x, &cameraPosition.x);
+		LoadMatrix(&this->cameraMatrix);
+		GetTranslate(&cameraPosition);
+		LoadMatrix(&this->inverseRotation);
+		TransformNormal(&cameraPosition, &cameraPosition);
 		vProd(&cameraPosition, &cameraPosition, -1.0f);
 		PopMatrix();
 		this->mesh->stage1Key = TextureKeyForKind(g_effectKinds[this->effectKind].kind);
@@ -1324,7 +1324,7 @@ int CParticleSystem::EmitParticle() {
 		i++;
 	} while (i <= 2);
 	RotateCoord(angles, 0);
-	TransformNormal(&direction.x, &direction.x);
+	TransformNormal(&direction, &direction);
 	PopMatrix();
 	position = RandomSpawnPosition(direction);
 	this->previousPositions[index] = position;
@@ -1349,7 +1349,7 @@ int CParticleSystem::EmitParticle() {
 		PushIdentityMatrix();
 		RotateQuaternion((MGLQUATERNION *)&q);
 		D3DVECTOR turned;
-		TransformNormal(&turned.x, &direction.x);
+		TransformNormal(&turned, &direction);
 		PopMatrix();
 		if (this->params.spreadByDistance == 0) {
 			q = AxisAngle(direction, g_fRng.get() * 360.0f);
@@ -1358,7 +1358,7 @@ int CParticleSystem::EmitParticle() {
 		}
 		PushIdentityMatrix();
 		RotateQuaternion((MGLQUATERNION *)&q);
-		TransformNormal(&velocity.x, &turned.x);
+		TransformNormal(&velocity, &turned);
 		PopMatrix();
 		vNormalized(&velocity, &velocity);
 	} else if (this->params.localSpace == 0) {
@@ -1759,7 +1759,7 @@ void CParticleSystem::DrawPointSprites() {
 		}
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
 		if (this->params.alignToCamera) {
-			MultiMatrix(this->inverseRotation);
+			MultiMatrix(&this->inverseRotation);
 		}
 		this->vertexBuffer->SelectVertexShader();
 		this->vertexBuffer->SetStreamSource(0);
@@ -1791,7 +1791,7 @@ void CParticleSystem::DrawQuads() {
 	int n = 0;
 	if (this->sortCount != 0) {
 		if (this->params.alignToCamera) {
-			MultiMatrix(this->inverseRotation);
+			MultiMatrix(&this->inverseRotation);
 		}
 		int angles[4];
 		int i;
@@ -1890,9 +1890,9 @@ void CParticleSystem::DrawQuads() {
 // Kind 1: two triangles per particle and per point of its trail, facing the camera, turned by the angle of
 // the particle if it has one. No system has this kind: the constructor makes it kind 2.
 void CParticleSystem::DrawTriangles() {
-	float inverse[16];
+	D3DMATRIX inverse;
 	Quat q;
-	float m[16];
+	D3DMATRIX m;
 	int angles[4];
 	D3DVECTOR corners[4];
 	D3DVECTOR t[4];
@@ -1901,9 +1901,9 @@ void CParticleSystem::DrawTriangles() {
 	int n = 0;
 	if (this->sortCount != 0) {
 		PushMatrix();
-		LoadMatrix(this->cameraMatrix);
+		LoadMatrix(&this->cameraMatrix);
 		if (this->params.alignToCamera) {
-			MultiMatrix(this->inverseRotation);
+			MultiMatrix(&this->inverseRotation);
 		}
 		int i;
 		for (i = 0; i < 4; i++) {
@@ -1912,36 +1912,36 @@ void CParticleSystem::DrawTriangles() {
 		RotateCoord(angles, 0);
 		q = AxisAngle(this->params.direction, this->rotation[3]);
 		RotateQuaternion((MGLQUATERNION *)&q);
-		StoreMatrix(m);
-		if (m[0] <= 0.001f && m[0] >= 0.0f) {
-			m[0] = 0.001f;
-		} else if (m[0] >= -0.001f && m[0] <= 0.0f) {
-			m[0] = -0.001f;
+		StoreMatrix(&m);
+		if (m._11 <= 0.001f && m._11 >= 0.0f) {
+			m._11 = 0.001f;
+		} else if (m._11 >= -0.001f && m._11 <= 0.0f) {
+			m._11 = -0.001f;
 		}
-		if (m[5] <= 0.001f && m[5] >= 0.0f) {
-			m[5] = 0.001f;
-		} else if (m[5] >= -0.001f && m[5] <= 0.0f) {
-			m[5] = -0.001f;
+		if (m._22 <= 0.001f && m._22 >= 0.0f) {
+			m._22 = 0.001f;
+		} else if (m._22 >= -0.001f && m._22 <= 0.0f) {
+			m._22 = -0.001f;
 		}
-		if (m[10] <= 0.001f && m[10] >= 0.0f) {
-			m[10] = 0.001f;
-		} else if (m[10] >= -0.001f && m[10] <= 0.0f) {
-			m[10] = -0.001f;
+		if (m._33 <= 0.001f && m._33 >= 0.0f) {
+			m._33 = 0.001f;
+		} else if (m._33 >= -0.001f && m._33 <= 0.0f) {
+			m._33 = -0.001f;
 		}
-		LoadMatrix(m);
+		LoadMatrix(&m);
 		InverseMatrix();
-		StoreMatrix(inverse);
-		TransformNormal(&t[0].x, &g_unitQuadOffsets[0].x);
-		TransformNormal(&t[1].x, &g_unitQuadOffsets[1].x);
-		TransformNormal(&t[2].x, &g_unitQuadOffsets[2].x);
-		TransformNormal(&t[3].x, &g_unitQuadOffsets[3].x);
+		StoreMatrix(&inverse);
+		TransformNormal(&t[0], &g_unitQuadOffsets[0]);
+		TransformNormal(&t[1], &g_unitQuadOffsets[1]);
+		TransformNormal(&t[2], &g_unitQuadOffsets[2]);
+		TransformNormal(&t[3], &g_unitQuadOffsets[3]);
 		PopMatrix();
 		corners[0] = t[0];
 		corners[1] = t[1];
 		corners[2] = t[2];
 		corners[3] = t[3];
 		if (this->params.alignToCamera) {
-			MultiMatrix(this->inverseRotation);
+			MultiMatrix(&this->inverseRotation);
 		}
 		PushMatrix();
 		int s;
@@ -1957,12 +1957,12 @@ void CParticleSystem::DrawTriangles() {
 				i++;
 			} while (i <= 1);
 			if (p->angles[2] != 0.0f) {
-				LoadMatrix(inverse);
+				LoadMatrix(&inverse);
 				RotateZ((int)(p->angles[2] * 182.04445f));
 				ScaleX(size[0]);
 				ScaleY(size[1]);
-				TransformNormal(&corners[2].x, &g_unitQuadOffsets[2].x);
-				TransformNormal(&corners[3].x, &g_unitQuadOffsets[3].x);
+				TransformNormal(&corners[2], &g_unitQuadOffsets[2]);
+				TransformNormal(&corners[3], &g_unitQuadOffsets[3]);
 				MakeQuadFromAxes(this->triangleVertices + n * 6, &p->position, corners, colour);
 			} else {
 				MakeQuad(this->triangleVertices + n * 6, &p->position, t, size[0], size[1], colour);
@@ -2077,11 +2077,11 @@ void CParticleSystem::DrawMeshes() {
 			this->mesh->alphaOverride = (float)(int)(colour >> 24) * 0.003921569f;
 			PushMatrix();
 			if (this->params.alignToCamera) {
-				MultiMatrix(this->inverseRotation);
+				MultiMatrix(&this->inverseRotation);
 			}
-			TranslateCoord(&p->position.x);
+			TranslateCoord(&p->position);
 			if (this->params.facing == ePARTICLEFACING_CAMERA && this->params.alignToCamera == 0) {
-				MultiMatrix(this->inverseRotation);
+				MultiMatrix(&this->inverseRotation);
 			}
 			if (this->params.facing == ePARTICLEFACING_DIRECTION) {
 				D3DVECTOR * direction = &p->direction;
@@ -2131,9 +2131,9 @@ void CParticleSystem::DrawMeshes() {
 					point.y = p->position.y - stepY * (float)i;
 					point.z = p->position.z - stepZ * (float)i;
 					PushMatrix();
-					TranslateCoord(&point.x);
+					TranslateCoord(&point);
 					if (this->params.facing == ePARTICLEFACING_CAMERA && this->params.alignToCamera == 0) {
-						MultiMatrix(this->inverseRotation);
+						MultiMatrix(&this->inverseRotation);
 					}
 					if (this->params.facing == ePARTICLEFACING_DIRECTION) {
 						D3DVECTOR * direction = &p->direction;
@@ -2187,7 +2187,7 @@ void CParticleSystem::DrawMeshes() {
 // Draws the system by its kind, blended and without fog. The depth phases only light the model of kind 3. A
 // system with culledBySphere is not drawn when its sphere is out of view.
 void CParticleSystem::DrawListDefault(unsigned phase) {
-	D3DVECTOR4 sphere;
+	Sphere sphere;
 	Quat q;
 	int angles[4];
 	if (this->startDelay > 0) {
@@ -2195,13 +2195,13 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 		this->startDelay--;
 		return;
 	}
-	StoreMatrix(this->cameraMatrix);
+	StoreMatrix(&this->cameraMatrix);
 	PushMatrix();
 	InverseMatrix();
-	StoreMatrix(this->inverseRotation);
-	this->inverseRotation[14] = 0.0f;
-	this->inverseRotation[13] = 0.0f;
-	this->inverseRotation[12] = 0.0f;
+	StoreMatrix(&this->inverseRotation);
+	this->inverseRotation._43 = 0.0f;
+	this->inverseRotation._42 = 0.0f;
+	this->inverseRotation._41 = 0.0f;
 	PopMatrix();
 	if (phase == eDRAWPHASE_DEPTH1 || phase == eDRAWPHASE_DEPTH2 || phase == eDRAWPHASE_DEPTH3) {
 		this->m_fZ = 0.0f;
@@ -2209,8 +2209,8 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 		return;
 	}
 	if (this->culledBySphere != 0) {
-		TransformVertex(&sphere.x, &this->params.position.x);
-		sphere.w = this->radius;
+		TransformVertex(&sphere.centre, &this->params.position);
+		sphere.radius = this->radius;
 		if (g_pMGameGLInterface->SphereVisibility(&sphere) == 0) {
 			return;
 		}
@@ -2238,7 +2238,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 	g_pMGameGLInterface->SetDepthWriteEnable(FALSE);
 	PushMatrix();
 	if (this->params.localSpace == 1) {
-		TranslateCoord(&this->params.position.x);
+		TranslateCoord(&this->params.position);
 	}
 	angles[0] = (int)(this->rotation[0] * 182.04445f);
 	angles[1] = (int)(this->rotation[1] * 182.04445f);
@@ -2414,7 +2414,7 @@ int CEffectManager::CreateEffectTurned(eACTID id, int kind, D3DVECTOR * position
 	PushMatrix();
 	IdentityMatrix();
 	RotateCoord(angles, 0);
-	TransformNormal(&s_effectDirection.x, &g_effectKinds[kind].settings->direction.x);
+	TransformNormal(&s_effectDirection, &g_effectKinds[kind].settings->direction);
 	PopMatrix();
 	return CreateEffectOn(id, kind, position, &s_effectDirection);
 }

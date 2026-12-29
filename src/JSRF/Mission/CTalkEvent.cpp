@@ -158,7 +158,7 @@ extern const int g_talkWindows[6] = { 0, 1, 2, 3, 4, 5 };
 // Status: matching
 // Clears the members, takes the event id and, with a camera mode, places the
 // camera matrices from the matrix argument.
-CTalkEvent::CTalkEvent(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT eventId, int mode, float * matrix, int * responses) :
+CTalkEvent::CTalkEvent(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT eventId, int mode, D3DMATRIX * matrix, int * responses) :
 	CActBase(lpParent, ActID, ActFlag) {
 	memset(&this->unused_0x44, 0, sizeof(CTalkEvent) - sizeof(CActBase));
 	this->eventId = eventId;
@@ -299,12 +299,12 @@ BOOL CTalkEvent::AdvanceLine() {
 // Status: matching
 // Builds the two camera matrices: at the player and at the matrix position,
 // both turned to face along the line between them.
-void CTalkEvent::BuildCameraMatrices(float * matrix) {
+void CTalkEvent::BuildCameraMatrices(D3DMATRIX * matrix) {
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 	D3DVECTOR target;
 	PushMatrix();
 	LoadMatrix(matrix);
-	GetTranslate((float *)&target);
+	GetTranslate(&target);
 	PopMatrix();
 	D3DVECTOR position = player->position;
 	D3DVECTOR delta;
@@ -317,14 +317,14 @@ void CTalkEvent::BuildCameraMatrices(float * matrix) {
 		angle = -angle;
 	}
 	PushIdentityMatrix();
-	TranslateCoord((float *)&position);
+	TranslateCoord(&position);
 	RotateY(angle);
-	StoreMatrix(this->matrices[0]);
+	StoreMatrix(&this->matrices[0]);
 	PopMatrix();
 	PushIdentityMatrix();
-	TranslateCoord((float *)&target);
+	TranslateCoord(&target);
 	RotateY(angle);
-	StoreMatrix(this->matrices[1]);
+	StoreMatrix(&this->matrices[1]);
 	PopMatrix();
 	this->targetOffset = g_talkCameraSets[this->cameraSet].targetOffset;
 	this->positionOffset = g_talkCameraSets[this->cameraSet].positionOffset;
@@ -357,8 +357,8 @@ void CTalkEvent::PlaceCamera(int matrixIndex) {
 		position.y = block.position.y + this->positionOffset.y;
 	}
 	position.z = block.position.z + this->positionOffset.z;
-	LoadMatrix(this->matrices[matrixIndex]);
-	TransformVertex((float *)&position, (float *)&position);
+	LoadMatrix(&this->matrices[matrixIndex]);
+	TransformVertex(&position, &position);
 	camera->finalEye = position;
 	camera->pos = position;
 	camera->cameraPosition = position;
@@ -370,8 +370,8 @@ void CTalkEvent::PlaceCamera(int matrixIndex) {
 		position.y = this->targetOffset.y;
 	}
 	position.z = this->targetOffset.z;
-	LoadMatrix(this->matrices[1]);
-	TransformVertex((float *)&position, (float *)&position);
+	LoadMatrix(&this->matrices[1]);
+	TransformVertex(&position, &position);
 	camera->finalTarget = position;
 	camera->target = position;
 	camera->cameraTarget = position;

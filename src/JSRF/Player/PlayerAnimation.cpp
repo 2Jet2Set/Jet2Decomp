@@ -16,8 +16,8 @@ void CPointSprite::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_DEPTH2: {
 		PushMatrix();
 		D3DVECTOR4 position;
-		TranslateCoord(&g_pointRegistry.FindPoint(this->point)->position.x);
-		TransformVertex(&position.x, NULL);
+		TranslateCoord(&g_pointRegistry.FindPoint(this->point)->position);
+		TransformVertex((D3DVECTOR *)&position, NULL);
 		this->m_fZ = position.z;
 		PopMatrix();
 		break;
@@ -1118,7 +1118,7 @@ void CPlayer::UpdatePose() {
 
 	// The pose is drawn once to place the bones, then the points of the player follow them
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateX(this->drawAngles[0]);
 	RotateZ(this->drawAngles[2]);
 	RotateY(this->drawAngles[1] + 0x8000);
@@ -1128,13 +1128,13 @@ void CPlayer::UpdatePose() {
 		PushIdentityMatrix();
 		UINT mesh = this->attachPoints[i].mesh;
 		this->models[0]->LoadMeshMatrix(mesh);
-		TransformVertex(&this->attachPointsWorld[i].x, &this->attachPoints[i].position.x);
+		TransformVertex(&this->attachPointsWorld[i], &this->attachPoints[i].position);
 		if (i == 0xB) {
 			D3DVECTOR up;
 			up.x = 0.0f;
 			up.y = 1.0f;
 			up.z = 0.0f;
-			TransformNormal(&this->upDirection.x, &up.x);
+			TransformNormal(&this->upDirection, &up);
 		}
 		PopMatrix();
 	}
@@ -1205,11 +1205,11 @@ void CPlayer::UpdatePose() {
 		if (this->partObjects[part] != 0 && this->parts[part].shown != 0) {
 			for (UINT bone = 0; bone < 8; bone++) {
 				if (this->parts[part].bones[bone].enabled != 0) {
-					D3DVECTOR4 vertex;
+					Sphere sphere;
 					this->models[this->modelIndex]->LoadMeshMatrix(this->parts[part].bones[bone].node);
-					TransformVertex(&vertex.x, &this->parts[part].bones[bone].position.x);
-					vertex.w = this->parts[part].bones[bone].radius;
-					this->partObjects[part]->AddSphere(&vertex.x);
+					TransformVertex(&sphere.centre, &this->parts[part].bones[bone].position);
+					sphere.radius = this->parts[part].bones[bone].radius;
+					this->partObjects[part]->AddSphere(&sphere);
 				}
 			}
 			this->models[this->modelIndex]->LoadMeshMatrix(this->parts[part].node);

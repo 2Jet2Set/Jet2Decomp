@@ -44,6 +44,6 @@ void __fastcall vSum(D3DVECTOR * out, D3DVECTOR * a, D3DVECTOR * b);
 void __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * a, D3DVECTOR * b);
 float __fastcall vNorm(D3DVECTOR * vector);
 void __fastcall vAddProd(D3DVECTOR * out, D3DVECTOR * vector, float scalar);
-void __fastcall TransformNormal(float * out, float * vector);
+void __fastcall TransformNormal(D3DVECTOR * out, D3DVECTOR * vector);
 int ROUND(float value);
 #endif

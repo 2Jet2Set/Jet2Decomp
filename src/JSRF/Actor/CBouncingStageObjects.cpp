@@ -73,7 +73,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 				this->objects[i].radius = 0.0f;
 				this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MODEL, this->objects[i].data.modelKey);
 				if (this->objects[i].model != NULL) {
-					this->objects[i].radius = this->objects[i].model->meshes->sphere.w * this->objects[i].placement.scale[0];
+					this->objects[i].radius = this->objects[i].model->meshes->sphere.radius * this->objects[i].placement.scale[0];
 				}
 				this->objects[i].collider.parts = new ColliderSpherePart;
 				this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
@@ -438,7 +438,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 				if (this->objects[i].state != STATE_WAIT_HIDDEN) {
 					if (this->objects[i].state != STATE_GONE) {
 						PushMatrix();
-						TranslateCoord(&this->objects[i].position.x);
+						TranslateCoord(&this->objects[i].position);
 						TranslateY(this->objects[i].lift * -1.0f);
 						if (!(this->objects[i].data.flags & RECORD_TURNS_FROM_PLACE)) {
 							RotateCoord(this->objects[i].placement.angles, 0);
@@ -479,7 +479,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 						this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
 					}
 					PushMatrix();
-					LoadMatrix(this->objects[i].matrix);
+					LoadMatrix(&this->objects[i].matrix);
 					this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 					this->objects[i].model->Draw(0, 0);
 					PopMatrix();
@@ -493,7 +493,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 				if (this->objects[i].state != STATE_WAIT_HIDDEN) {
 					if (this->objects[i].state != STATE_GONE) {
 						PushMatrix();
-						TranslateCoord(&this->objects[i].position.x);
+						TranslateCoord(&this->objects[i].position);
 						TranslateY(this->objects[i].lift * -1.0f);
 						if (!(this->objects[i].data.flags & RECORD_TURNS_FROM_PLACE)) {
 							RotateCoord(this->objects[i].placement.angles, 0);
@@ -501,7 +501,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 						RotateCoord(this->objects[i].angles, 0);
 						RotateCoord(this->objects[i].extraAngles, 0);
 						ScaleCoord(this->objects[i].scale);
-						StoreMatrix(this->objects[i].matrix);
+						StoreMatrix(&this->objects[i].matrix);
 						this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
 						if (this->objects[i].state != STATE_WAIT_HIDDEN && (this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES)) {
 							this->objects[i].inView = 1;

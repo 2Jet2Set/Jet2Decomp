@@ -49,7 +49,7 @@ struct CBenz : CPointWalker {
 	BYTE                    pad_0xB8[0x10];
 	int                     lastYaw;             // 0xC8
 	BYTE                    pad_0xCC[4];
-	D3DVECTOR4              viewSphere;     // 0xD0, the model's place in view space
+	Sphere                  viewSphere;     // 0xD0, the model's place in view space
 	int                     visibility;     // 0xE0, eVISIBILITY
 	float                   lastSpeed;          // 0xE4
 	float                   fallStartY;       // 0xE8

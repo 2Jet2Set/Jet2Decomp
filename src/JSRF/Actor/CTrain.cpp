@@ -300,7 +300,7 @@ void CTrain::LateUpdate() {
 			if (*tag != -1) {
 				if (g_missionGeometry->CheckTagPainted(tag, &this->tagOffsets[i], &this->tagFractions[i])) {
 					this->model->LoadMeshMatrix(g_tagParts[i]);
-					TransformVertex(&place.x, &g_tagHitPlaces[i].x);
+					TransformVertex(&place, &g_tagHitPlaces[i]);
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL) {
 						effects->CreateEffect(eEFFECT_SMALLEXPLOSION2, &place, NULL);
@@ -350,7 +350,7 @@ void CTrain::Draw(unsigned phase) {
 			this->model->Draw(this->pose, 0.0f);
 			this->model2->Draw(this->pose2, 0.0f);
 			PushMatrix();
-			TranslateCoord(&this->owner->position.x);
+			TranslateCoord(&this->owner->position);
 			if (this->releasePoint != 0) {
 				g_missionGeometry->ReleasePoint(&this->point);
 				this->releasePoint = 0;
@@ -526,7 +526,7 @@ void CTrain::UpdateWreck() {
 	this->model->LoadMeshMatrix(0);
 	PushMatrix();
 	TranslateZ(-250.0f);
-	TransformVertex(&this->owner->position.x, NULL);
+	TransformVertex(&this->owner->position, NULL);
 	PopMatrix();
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
@@ -545,7 +545,7 @@ void CTrain::UpdateWreck() {
 		D3DVECTOR place;
 		for (UINT i = 0; i < 4; i++) {
 			this->model->LoadMeshMatrix(g_tagParts[i]);
-			TransformVertex(&place.x, &g_wreckEffectPlaces[i].x);
+			TransformVertex(&place, &g_wreckEffectPlaces[i]);
 			if (this->tagEffects[i] != 0) {
 				effects->SetPosition(this->tagEffects[i], &place);
 			} else {
@@ -653,9 +653,9 @@ void CTrain::Update() {
 	this->model->Animate(this->pose, 0.0f);
 	this->model2->Animate(this->pose2, 0.0f);
 	this->model->LoadMeshMatrix(8);
-	TransformVertex(&ends[0].x, &ends[0].x);
+	TransformVertex(&ends[0], &ends[0]);
 	this->model->LoadMeshMatrix(0x15);
-	TransformVertex(&ends[1].x, &ends[1].x);
+	TransformVertex(&ends[1], &ends[1]);
 	vLerp(&this->owner->position, &ends[0], &ends[1], 0.5f);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
@@ -663,7 +663,7 @@ void CTrain::Update() {
 		D3DVECTOR * v = g_sparkPlaces;
 		int * effect = this->sparkEffects;
 		for (int n = 3; n != 0; n--) {
-			TransformVertex(&place.x, &v->x);
+			TransformVertex(&place, v);
 			if (*effect != 0) {
 				effects->SetPosition(*effect, &place);
 			} else {
@@ -674,17 +674,17 @@ void CTrain::Update() {
 		}
 		if (effects->IsOver(this->sparkEffects[3])) {
 			if (g_missionPlayer->random->get() < 0.01f) {
-				TransformVertex(&place.x, &g_lastSparkPlace[0].x);
+				TransformVertex(&place, &g_lastSparkPlace[0]);
 				this->sparkEffects[3] = effects->CreateEffect(eEFFECT_TRAINSPARKS2, &place, NULL);
 			}
 		} else {
-			TransformVertex(&place.x, &g_lastSparkPlace[0].x);
+			TransformVertex(&place, &g_lastSparkPlace[0]);
 			effects->SetPosition(this->sparkEffects[3], &place);
 		}
 		if (this->owner->speed > 0.0f) {
 			for (UINT i = 0; i < 4; i++) {
 				this->model->LoadMeshMatrix(g_trailParts[i]);
-				TransformVertex(&place.x, &g_trailPlaces[i].x);
+				TransformVertex(&place, &g_trailPlaces[i]);
 				if (this->trailStopped != 0) {
 					effects->SetEmissionStopped(this->trailEffects[i], 0);
 				}
@@ -705,7 +705,7 @@ void CTrain::Update() {
 		for (UINT i = 0; i < 4; i++) {
 			if (this->tags[i] == -1) {
 				this->model->LoadMeshMatrix(g_tagParts[i]);
-				TransformVertex(&place.x, &g_freeTagEffectPlaces[i].x);
+				TransformVertex(&place, &g_freeTagEffectPlaces[i]);
 				if (this->tagEffects[i] != 0) {
 					effects->SetPosition(this->tagEffects[i], &place);
 				} else {

@@ -69,7 +69,7 @@ CPlacedRobo::CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWOR
 	for (int i = 0; i < 4; i++) {
 		memset(&this->queries[i], 0, sizeof(CollisionQuery));
 		this->queries[i].mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP | eSURFACE_SLIDE | eSURFACE_CEILING;
-		this->feet[i].w = 5.0f;
+		this->feet[i].radius = 5.0f;
 		this->footStates[i] = FOOT_STANDS;
 	}
 	this->RegisterTags(this->m_ActID);
@@ -95,11 +95,11 @@ void CPlacedRobo::Exec0Default() {
 	if (!(this->flags & FLAG_PAINTED)) {
 		this->FollowFeet();
 		this->model->LoadMeshMatrix(0);
-		TransformVertex(&this->position.x, NULL);
+		TransformVertex(&this->position, NULL);
 		this->distance = vDist(&this->position, &g_missionPlayer->playerPosition);
 		this->RefreshTags(this->model);
 		if (this->pointSprite != -1) {
-			TransformVertex(&this->position.x, NULL);
+			TransformVertex(&this->position, NULL);
 			g_pointRegistry.SetPointPosition(this->pointSprite, &this->position);
 		}
 	}
@@ -192,8 +192,8 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 		CModel * model = this->model;
 		model->Animate(this->pose, 0.0f);
 		model->LoadMeshMatrix(0);
-		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
-		if (this->sphere.z < 600.0f) {
+		TransformVertex(&this->sphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		if (this->sphere.centre.z < 600.0f) {
 			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else {
 			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, FALSE);
@@ -222,14 +222,14 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 			this->model->SetShaderConstants();
 			this->models[2]->DrawAt(this->model);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
-			LoadMatrix((float *)this->model->matrices);
+			LoadMatrix(this->model->matrices);
 			this->models[4]->Draw(this->animations[0x13], this->glowFrame);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	case eDRAWPHASE_DEPTH3:
-		this->m_fZ = this->sphere.z;
+		this->m_fZ = this->sphere.centre.z;
 		break;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
@@ -246,8 +246,8 @@ void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 		CModel * model = this->model;
 		model->Animate(this->pose, 0.0f);
 		model->LoadMeshMatrix(0);
-		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
-		if (this->sphere.z < 600.0f) {
+		TransformVertex(&this->sphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		if (this->sphere.centre.z < 600.0f) {
 			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else {
 			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, FALSE);
@@ -268,14 +268,14 @@ void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 			this->model->SetShaderConstants();
 			this->models[2]->DrawAt(this->model);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
-			LoadMatrix((float *)this->model->matrices);
+			LoadMatrix(this->model->matrices);
 			this->models[4]->Draw(this->animations[0x13], this->glowFrame);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	case eDRAWPHASE_DEPTH2:
-		this->m_fZ = this->sphere.z;
+		this->m_fZ = this->sphere.centre.z;
 		break;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
@@ -345,7 +345,7 @@ void CPlacedRobo::LaunchBombs() {
 		this->model->Animate(this->pose, 0.0f);
 		this->model->LoadMeshMatrix(0);
 		D3DVECTOR place;
-		TransformVertex(&place.x, &g_bombStartOffset.x);
+		TransformVertex(&place, &g_bombStartOffset);
 		PopMatrix();
 		SpawnRoboBombs(&place, this->column, this->index);
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -440,10 +440,10 @@ void CPlacedRobo::QueueCollision() {
 	for (UINT i = 0; i < 4; i++) {
 		if (!(this->flags & FLAG_PAINTED)) {
 			this->model->LoadMeshMatrix(g_placedRoboFootNodes[i]);
-			TransformVertex(&this->feet[i].x, &g_placedRoboFootQueryOffsets[i].x);
-			g_collisionManager.makeAABB(&this->queries[i].bounds, (D3DVECTOR *)&this->feet[i], 1, this->feet[i].w);
+			TransformVertex(&this->feet[i].centre, &g_placedRoboFootQueryOffsets[i]);
+			g_collisionManager.makeAABB(&this->queries[i].bounds, &this->feet[i].centre, 1, this->feet[i].radius);
 			g_collisionManager.addQuery(&this->queries[i], this->m_ActID);
-			TranslateCoord(&g_placedRoboFootOffsets[i].x);
+			TranslateCoord(&g_placedRoboFootOffsets[i]);
 			g_collisionManager.TransformSphereCollider(this->bodies[i].collider, &g_placedRoboFootSphere);
 			g_collisionManager.addColliderSphereQuery(&this->bodies[i]);
 		}
@@ -458,7 +458,7 @@ void CPlacedRobo::UpdateFeet() {
 	for (int i = 0; i < 4; i++) {
 		SegmentHits contacts;
 		if ((this->queries[i].results.stageResultCnt > 0 || this->queries[i].results.objectResultCnt > 0)
-			&& g_collisionManager.TraceSphere(&this->queries[i].results, (D3DVECTOR *)&this->feet[i], this->feet[i].w, &contacts, eSURFACEMASK_ALL, -1)) {
+			&& g_collisionManager.TraceSphere(&this->queries[i].results, &this->feet[i].centre, this->feet[i].radius, &contacts, eSURFACEMASK_ALL, -1)) {
 			this->footStates[i] = this->footStates[i] > FOOT_LANDS ? FOOT_LANDS : FOOT_STANDS;
 		} else {
 			this->footStates[i] = this->footStates[i] < FOOT_IN_AIR ? FOOT_LIFTS : FOOT_IN_AIR;
@@ -478,36 +478,36 @@ void CPlacedRobo::FollowFeet() {
 	for (int i = 0; i < 4; i++) {
 		switch (this->footStates[i]) {
 		case FOOT_LANDS:
-			effects->CreateEffect(eEFFECT_ROBOSTEP, (D3DVECTOR *)&this->feet[i], NULL);
+			effects->CreateEffect(eEFFECT_ROBOSTEP, &this->feet[i].centre, NULL);
 			effects->SetEmissionStopped(this->footEffects[i], 0);
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->StopSoundHandle(&this->sounds[i]);
 			}
-			this->sounds[i] = this->owner->PlayEventSound(eENEMYSOUND_FOOTDOWN, (D3DVECTOR *)&this->feet[i]);
+			this->sounds[i] = this->owner->PlayEventSound(eENEMYSOUND_FOOTDOWN, &this->feet[i].centre);
 		case FOOT_STANDS:
-			effects->SetPosition(this->footEffects[i], (D3DVECTOR *)&this->feet[i]);
+			effects->SetPosition(this->footEffects[i], &this->feet[i].centre);
 			break;
 		case FOOT_LIFTS:
 			effects->SetEmissionStopped(this->footEffects[i], 1);
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->StopSoundHandle(&this->sounds[i]);
 			}
-			this->sounds[i] = this->owner->PlayEventSound(eENEMYSOUND_FOOTUP, (D3DVECTOR *)&this->feet[i]);
+			this->sounds[i] = this->owner->PlayEventSound(eENEMYSOUND_FOOTUP, &this->feet[i].centre);
 		case FOOT_IN_AIR:
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
-				this->owner->MoveSoundHandle(this->sounds[i], (D3DVECTOR *)&this->feet[i]);
+				this->owner->MoveSoundHandle(this->sounds[i], &this->feet[i].centre);
 			}
 			break;
 		}
 		if (this->owner->IsSoundHandlePlaying(this->sounds[4 + i])) {
-			this->owner->MoveSoundHandle(this->sounds[4 + i], (D3DVECTOR *)&this->feet[i]);
+			this->owner->MoveSoundHandle(this->sounds[4 + i], &this->feet[i].centre);
 		} else {
-			this->sounds[4 + i] = this->owner->PlayEventSound(eENEMYSOUND_FOOT, (D3DVECTOR *)&this->feet[i]);
+			this->sounds[4 + i] = this->owner->PlayEventSound(eENEMYSOUND_FOOT, &this->feet[i].centre);
 		}
 	}
 	D3DVECTOR top = { 0.0f, 44.2253f, 6.3819f };
 	this->model->LoadMeshMatrix(0);
-	TransformVertex(&top.x, &top.x);
+	TransformVertex(&top, &top);
 	effects->SetPosition(this->topEffect, &top);
 	PopMatrix();
 }

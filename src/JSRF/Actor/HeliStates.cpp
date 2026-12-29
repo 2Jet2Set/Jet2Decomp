@@ -20,7 +20,7 @@ void CHeli::UpdatePose() {
 		offset.y = 0.0f;
 		if (vNormalizedEx(&offset, &offset) < record->playerRange) {
 			D3DVECTOR facing;
-			g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &facing.x);
+			g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &facing);
 			facing.y = 0.0f;
 			vNormalized(&facing, &facing);
 			if (vDot(&offset, &facing) > 0.7f) {
@@ -40,7 +40,7 @@ void CHeli::UpdatePose() {
 		this->owner->position.z = place.translation.z;
 		this->owner->angles = *(Angles *)place.rotation;
 	}
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateCoord(&this->owner->angles.x, 0);
 	g_collisionManager.TransformSphereCollider(this->collider, this->shape);
 	this->sphereQuery.collider = this->collider;
@@ -115,7 +115,7 @@ void CHeli::HoverAtPoint() {
 		angles[2] = 0;
 		D3DVECTOR direction;
 		vDiff(&direction, &this->owner->position, &g_missionPlayer->playerPosition);
-		this->TurnTowardPoint(angles, this->owner->playerDistance, &direction.x);
+		this->TurnTowardPoint(angles, this->owner->playerDistance, &direction);
 		this->owner->angles.y = angles[1];
 		this->owner->angles.x = g_missionGeometry->MoveAngleTowards(this->owner->angles.x, 0, this->params->turnStep);
 		this->owner->angles.z = g_missionGeometry->MoveAngleTowards(this->owner->angles.z, 0, this->params->turnStep);
@@ -139,7 +139,7 @@ void CHeli::HoverInPlace() {
 		angles[2] = 0;
 		D3DVECTOR direction;
 		vDiff(&direction, &this->owner->position, &g_missionPlayer->playerPosition);
-		this->TurnTowardPoint(angles, this->owner->playerDistance, &direction.x);
+		this->TurnTowardPoint(angles, this->owner->playerDistance, &direction);
 		this->owner->angles.y = angles[1];
 		this->owner->angles.x = g_missionGeometry->MoveAngleTowards(this->owner->angles.x, 0, this->params->turnStep);
 		this->owner->angles.z = g_missionGeometry->MoveAngleTowards(this->owner->angles.z, 0, this->params->turnStep);

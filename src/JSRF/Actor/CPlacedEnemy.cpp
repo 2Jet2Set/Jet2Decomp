@@ -148,7 +148,7 @@ void CPlacedEnemy::Exec0Default() {
 	(this->*g_placedEnemyStateTable[this->state])();
 	this->UpdateAnimation();
 	PushMatrix();
-	TranslateCoord(&this->target.x);
+	TranslateCoord(&this->target);
 	RotateY(this->angles.y + 0x8000);
 	this->model->Animate(this->currentPose, 0.0f);
 	this->SetupCollision();
@@ -184,11 +184,11 @@ void CPlacedEnemy::Exec1Default() {
 		}
 		if (this->point != -1) {
 			PushMatrix();
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			this->model->Animate(this->currentPose, 0.0f);
 			this->model->LoadMeshMatrix(eBONE_CHEST);
 			D3DVECTOR vertex;
-			TransformVertex(&vertex.x, NULL);
+			TransformVertex(&vertex, NULL);
 			PopMatrix();
 			g_pointRegistry.SetPointPosition(this->point, &vertex);
 		}
@@ -198,11 +198,11 @@ void CPlacedEnemy::Exec1Default() {
 // Address: 0x000F4DD0
 // Status: matching
 void CPlacedEnemy::DrawListDefault(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:
-		TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
-		this->m_fZ = this->sphere.z;
+		TransformVertex(&this->sphere.centre, &this->model->wholeMesh->sphere.centre);
+		this->m_fZ = this->sphere.centre.z;
 		break;
 	case eDRAWPHASE_SORTED2:
 		if (this->releasePoint != 0) {
@@ -259,11 +259,11 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 // Status: matching
 // As DrawListDefault, with the animation 15 running on
 void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:
-		TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
-		this->m_fZ = this->sphere.z;
+		TransformVertex(&this->sphere.centre, &this->model->wholeMesh->sphere.centre);
+		this->m_fZ = this->sphere.centre.z;
 		break;
 	case eDRAWPHASE_SORTED2:
 		PushMatrix();
@@ -366,7 +366,7 @@ void CPlacedEnemy::WaitUntilOutOfView() {
 // Address: 0x000F5380
 // Status: matching
 void CPlacedEnemy::Stand() {
-	if (DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x) <= 150.0f) {
+	if (DistanceXZ(&this->position, &g_missionPlayer->playerPosition) <= 150.0f) {
 		this->state = STATE_RAISE_GUN;
 		this->animState = ANIMATION_RAISE_GUN;
 		this->owner->PlayEventSound(eENEMYSOUND_RAISE, &this->position);
@@ -380,7 +380,7 @@ void CPlacedEnemy::Stand() {
 void CPlacedEnemy::RaiseGun() {
 	if ((float)this->animation->frames - 1.0f <= this->frame) {
 		this->counter = this->delays->firstShotFrames;
-		float distance = DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x);
+		float distance = DistanceXZ(&this->position, &g_missionPlayer->playerPosition);
 		if (distance <= 100.0f) {
 			this->state = STATE_SHOOT_AT_PLAYER;
 			this->animState = ANIMATION_SHOOT_TURNING;
@@ -406,7 +406,7 @@ void CPlacedEnemy::ShootAhead() {
 		this->counter = this->delays->shotInterval;
 	}
 	this->SetSoundsPlaying(TRUE);
-	float distance = DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x);
+	float distance = DistanceXZ(&this->position, &g_missionPlayer->playerPosition);
 	if (distance <= 100.0f) {
 		this->state = STATE_SHOOT_AT_PLAYER;
 		this->animState = ANIMATION_SHOOT_TURNING;
@@ -427,7 +427,7 @@ void CPlacedEnemy::ShootAtPlayer() {
 		this->counter = this->delays->shotInterval;
 	}
 	this->SetSoundsPlaying(TRUE);
-	if (DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x) > 150.0f) {
+	if (DistanceXZ(&this->position, &g_missionPlayer->playerPosition) > 150.0f) {
 		this->state = STATE_LOWER_GUN;
 		this->animState = ANIMATION_LOWER_GUN;
 	}
@@ -627,10 +627,10 @@ void CPlacedEnemy::ReactToContacts() {
 					}
 					this->flags = (this->flags & ~(eMEMBERFLAG_DIVES | eMEMBERFLAG_GETSUP | eMEMBERFLAG_LIES)) | eMEMBERFLAG_BOUNCED | eMEMBERFLAG_THROWN;
 					PushIdentityMatrix();
-					TranslateCoord(&this->position.x);
+					TranslateCoord(&this->position);
 					this->model->Animate(this->currentPose, 0.0f);
 					this->model->LoadMeshMatrix(eBONE_CHEST);
-					TransformVertex(&vertex.x, NULL);
+					TransformVertex(&vertex, NULL);
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL) {
 						effects->CreateEffect(eEFFECT_KNOCKEDENEMY, &vertex, NULL);
@@ -665,12 +665,12 @@ void CPlacedEnemy::Shoot(BOOL aimAtPlayer) {
 	D3DVECTOR direction = { 0.0f, -1.0f, 0.0f };
 	D3DVECTOR point;
 	PushMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->angles.y + 0x8000);
 	this->model->Animate(this->currentPose, 0.0f);
 	this->model->LoadMeshMatrix(eBONE_RIGHTHAND);
-	TransformVertex(&point.x, &g_muzzlePlace.x);
-	TransformNormal(&direction.x, &direction.x);
+	TransformVertex(&point, &g_muzzlePlace);
+	TransformNormal(&direction, &direction);
 	PopMatrix();
 	if (aimAtPlayer) {
 		D3DVECTOR player = g_missionPlayer->olderPositionCopy;

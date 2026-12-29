@@ -258,9 +258,9 @@ void CSysChallengeRegionManager::SetMemberState(ChallengeMember * member, D3DVEC
 // Address: 0x00015040
 // Status: matching
 // Whether the point is inside one of the volumes
-BOOL CSysChallengeRegionManager::IsInsideVolumes(D3DVECTOR * point, AreaVolume * volumes, UINT count) {
+BOOL CSysChallengeRegionManager::IsInsideVolumes(D3DVECTOR * point, Volume * volumes, UINT count) {
 	for (UINT i = 0; i < count; i++) {
-		if (IsInVolume(point, volumes[i].vectors)) {
+		if (IsInVolume(point, &volumes[i])) {
 			return TRUE;
 		}
 	}

@@ -2672,9 +2672,9 @@ HRESULT __stdcall ConvertMeshVertices(CBufferEntryList * self, DWORD * destBuffe
 								source++;
 							}
 						}
-						g_drawGraphics->ComputeVertexLighting(colors, (float *)vertex, (float *)afterPosition, colors);
+						g_drawGraphics->ComputeVertexLighting(colors, (D3DVECTOR *)vertex, (D3DVECTOR *)afterPosition, colors);
 					} else {
-						g_drawGraphics->ComputeVertexLighting(colors, (float *)vertex, (float *)afterPosition, NULL);
+						g_drawGraphics->ComputeVertexLighting(colors, (D3DVECTOR *)vertex, (D3DVECTOR *)afterPosition, NULL);
 					}
 					if (destFlags & 0x40) {
 						*dest = colors[0];

@@ -8,7 +8,7 @@ made by the mission's commands, and the members, one per CPlayer, that are teste
 
 #include <stddef.h>
 #include <xtl.h>
-#include "CSysBoxRegionManager.hpp" // AreaVolume
+#include "CSysBoxRegionManager.hpp" // Volume
 
 // What a member is doing, by CPlayer
 enum eCHALLENGESTATE {
@@ -42,9 +42,9 @@ struct ChallengeStep {
 	float  amount;        // 0x04, the distance
 	float  seconds;       // 0x08
 	DWORD  unused_0x0C;
-	AreaVolume * volumes; // 0x10, the volumes that count
+	Volume * volumes; // 0x10, the volumes that count
 	UINT   volumeCount;  // 0x14
-	AreaVolume * failVolumes;  // 0x18, entering one of these restarts the challenge
+	Volume * failVolumes;  // 0x18, entering one of these restarts the challenge
 	UINT   failCount;    // 0x1C
 };
 struct ChallengeSteps {
@@ -94,7 +94,7 @@ struct CSysChallengeRegionManager {
 	ChallengeMember * AddMember(UINT controllerIndex);
 	void RemoveMember(ChallengeMember * member);
 	void SetMemberState(ChallengeMember * member, D3DVECTOR * position, int state, float amount);
-	BOOL IsInsideVolumes(D3DVECTOR * point, AreaVolume * volumes, UINT count);
+	BOOL IsInsideVolumes(D3DVECTOR * point, Volume * volumes, UINT count);
 	UINT IsRegionDone(ChallengeRegion * region, UINT controllerIndex);
 	void ClearRegionDone(ChallengeRegion * region, UINT controllerIndex);
 	UINT IsRegionFailed(ChallengeRegion * region, UINT controllerIndex);

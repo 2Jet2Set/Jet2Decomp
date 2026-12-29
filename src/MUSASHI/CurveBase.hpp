@@ -47,7 +47,7 @@ struct __declspec(novtable) ICurve {
 	virtual UINT    __stdcall GetSegment() = 0;
 	virtual void    __stdcall SelectSegment(int segment) = 0;
 	virtual void    __stdcall ReplaceKeys(void * points, UINT stride, UINT count) = 0;
-	virtual void    __stdcall InterpolateSegment(float * out, float t) = 0;                     // t from 0 to 1 along the segment
+	virtual void    __stdcall InterpolateSegment(D3DVECTOR4 * out, float t) = 0;                     // t from 0 to 1 along the segment
 	virtual void    __stdcall GetPoint(D3DVECTOR4 * out, float t) = 0;                 // t from 0 to 1 along the curve
 
 	ICurve() { }

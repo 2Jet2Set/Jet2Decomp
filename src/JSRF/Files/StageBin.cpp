@@ -234,7 +234,7 @@ void StageBin::DrawSorted() {
 	}
 	for (; draw != NULL; draw = draw->next) {
 		PushMatrix();
-		MultiMatrix(draw->object->matrix);
+		MultiMatrix(&draw->object->matrix);
 		if (this->models[draw->object->model].model != NULL) {
 			if (g_lighting != this->models[draw->object->model].lighting) {
 				g_lighting = this->models[draw->object->model].lighting;
@@ -296,10 +296,10 @@ void CStageRegions::UpdateVisibleRegions(D3DVECTOR * position) {
 		return;
 	}
 	for (UINT i = 0; i < this->visuals->count; i++) {
-		if (IsInVolume(position, this->visuals->regions[i].bounds)) {
+		if (IsInVolume(position, &this->visuals->regions[i].volume)) {
 			UINT j;
 			for (j = 0; j < this->visuals->regions[i].subCount; j++) {
-				if (IsInVolume(position, this->visuals->regions[i].subs[j].bounds)) {
+				if (IsInVolume(position, &this->visuals->regions[i].subs[j])) {
 					break;
 				}
 			}
@@ -324,9 +324,9 @@ int CStageRegions::FindRegion(D3DVECTOR * position, int hint) {
 	if (this->visuals != NULL) {
 		UINT j;
 		if (hint >= 0 && hint < (int)this->visuals->count &&
-		    IsInVolume(position, this->visuals->regions[hint].bounds)) {
+		    IsInVolume(position, &this->visuals->regions[hint].volume)) {
 			for (j = 0; j < this->visuals->regions[hint].subCount; j++) {
-				if (IsInVolume(position, this->visuals->regions[hint].subs[j].bounds)) {
+				if (IsInVolume(position, &this->visuals->regions[hint].subs[j])) {
 					break;
 				}
 			}
@@ -335,9 +335,9 @@ int CStageRegions::FindRegion(D3DVECTOR * position, int hint) {
 			}
 		}
 		for (UINT i = 0; i < this->visuals->count; i++) {
-			if (IsInVolume(position, this->visuals->regions[i].bounds)) {
+			if (IsInVolume(position, &this->visuals->regions[i].volume)) {
 				for (j = 0; j < this->visuals->regions[i].subCount; j++) {
-					if (IsInVolume(position, this->visuals->regions[i].subs[j].bounds)) {
+					if (IsInVolume(position, &this->visuals->regions[i].subs[j])) {
 						break;
 					}
 				}
@@ -497,7 +497,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 			break;
 		}
 	}
-	TransformNormal(&out->lightDirection2.x, &out->lightDirection2.x);
+	TransformNormal((D3DVECTOR *)&out->lightDirection2, (D3DVECTOR *)&out->lightDirection2);
 	out->lightDirection1.x = this->visuals->regions[region].direction2.x;
 	out->lightDirection1.y = this->visuals->regions[region].direction2.y;
 	out->lightDirection1.z = this->visuals->regions[region].direction2.z;
@@ -543,7 +543,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 		}
 	}
 	out->rotationDirection = out->lightDirection1;
-	TransformNormal(&out->lightDirection1.x, &out->lightDirection1.x);
+	TransformNormal((D3DVECTOR *)&out->lightDirection1, (D3DVECTOR *)&out->lightDirection1);
 	out->lightColour = PackRgb(light);
 	out->ambient = PackRgb(ambient);
 	out->fogEnable = this->visuals->regions[region].fogEnable;
@@ -595,7 +595,7 @@ StageBin::StageBin(void * stgBinBuf) {
 					UINT offset = (UINT)this->collisions->groups[i].models[j].vertices;
 					if (offset != 0) {
 						CollisionModel * models = this->collisions->groups[i].models;
-						models[j].vertices = (D3DVECTOR *)((BYTE *)this->collisions + offset);
+						models[j].vertices = (D3DVECTOR4 *)((BYTE *)this->collisions + offset);
 					}
 					offset = (UINT)this->collisions->groups[i].models[j].triangles;
 					if (offset != 0) {
@@ -625,7 +625,7 @@ StageBin::StageBin(void * stgBinBuf) {
 	RELOCATE(StageVisual, this->fileVisuals->regions, this->fileVisuals);
 	for (i = 0; i < this->fileVisuals->count; i++) {
 		RELOCATE(StageObject, this->fileVisuals->groups[i].objects, this->fileVisuals);
-		RELOCATE(StageSubRegion, this->fileVisuals->regions[i].subs, this->fileVisuals);
+		RELOCATE(Volume, this->fileVisuals->regions[i].subs, this->fileVisuals);
 		RELOCATE(UINT, this->fileVisuals->regions[i].visible, this->fileVisuals);
 		RELOCATE(DirectionZone, this->fileVisuals->regions[i].directionZones, this->fileVisuals);
 		RELOCATE(ColourZone, this->fileVisuals->regions[i].colourZones, this->fileVisuals);
@@ -819,12 +819,12 @@ void StageBin::DrawStatic() {
 		g_pMGameGLInterface->setFogEnable(FALSE);
 	}
 	PushMatrix();
-	float matrix[16];
-	StoreMatrix(matrix);
-	matrix[12] = 0.0f;
-	matrix[13] = 0.0f;
-	matrix[14] = 0.0f;
-	LoadMatrix(matrix);
+	D3DMATRIX matrix;
+	StoreMatrix(&matrix);
+	matrix._41 = 0.0f;
+	matrix._42 = 0.0f;
+	matrix._43 = 0.0f;
+	LoadMatrix(&matrix);
 	UINT k;
 	for (k = 0; k < 5; k++) {
 		if (this->backdropModels[this->animGroup][k] != NULL) {
@@ -930,7 +930,7 @@ void StageBin::DrawOwnMatrix() {
 				StageObject * object = &this->fileVisuals->groups[i].objects[k];
 				if (object->type == StageObject::TYPE_OWN_MATRIX) {
 					PushMatrix();
-					MultiMatrix(object->matrix);
+					MultiMatrix(&object->matrix);
 					if (this->models[object->model].model != NULL) {
 						this->models[object->model].model->Draw(0, 0);
 					}

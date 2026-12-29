@@ -60,7 +60,7 @@ struct ShatteringObject {
 	D3DVECTOR             trailDirection;
 	float                 radius;         // 0xDC
 	int                   alpha;          // 0xE0
-	float                 matrix[16];     // 0xE4
+	D3DMATRIX             matrix;     // 0xE4
 	int                   visibility;
 	float                 depth;
 	CollisionQuery        query;          // 0x12C

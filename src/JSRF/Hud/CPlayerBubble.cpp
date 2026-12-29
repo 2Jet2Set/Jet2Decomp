@@ -76,8 +76,8 @@ void CPlayerBubble::DrawListDefault(unsigned phase) {
 					D3DVECTOR position;
 					PushIdentityMatrix();
 					g_pMGameGLInterface->SetProjection(camera->finalFov, 1.0f, 4000.0f);
-					LookAt(&camera->cameraPosition.x, &camera->cameraTarget.x, camera->cameraRoll);
-					TransformVertex(&position.x, &((CPlayer *)parent)->attachPointsWorld[ePLAYERPOINT_BUBBLE].x);
+					LookAt(&camera->cameraPosition, &camera->cameraTarget, camera->cameraRoll);
+					TransformVertex(&position, &((CPlayer *)parent)->attachPointsWorld[ePLAYERPOINT_BUBBLE]);
 					if (position.z > 1.0f) {
 						front = TRUE;
 					}
@@ -87,10 +87,10 @@ void CPlayerBubble::DrawListDefault(unsigned phase) {
 					if (front) {
 						g_pMGameGLInterface->SetDepthBias(-25.0f);
 						PushIdentityMatrix();
-						TranslateCoord(&this->offset.x);
-						this->PlaceSprite(&position.x);
+						TranslateCoord(&this->offset);
+						this->PlaceSprite(&position);
 						position.z = 0.0f;
-						TranslateCoord(&position.x);
+						TranslateCoord(&position);
 						this->sprite->Draw(this->animation, this->frame);
 						PopMatrix();
 						g_pMGameGLInterface->SetDepthBias(0.0f);
@@ -124,65 +124,65 @@ void CPlayerBubble::Exec0Default() {
 // Status: matching
 // Where the sprite goes: the player's point on the 640x480 screen as an offset from the middle of the
 // player's view (one to four cameras), in the units of the sprites.
-void CPlayerBubble::PlaceSprite(float * out) {
+void CPlayerBubble::PlaceSprite(D3DVECTOR * out) {
 	switch (g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED)) {
 	case 4:
 		switch (this->player) {
 		case 0:
-			out[0] = this->screen[0] * 0.2f;
-			out[1] = this->screen[1] * -0.2f;
+			out->x = this->screen[0] * 0.2f;
+			out->y = this->screen[1] * -0.2f;
 			break;
 		case 1:
-			out[0] = (this->screen[0] - 320.0f) * 0.2f;
-			out[1] = this->screen[1] * -0.2f;
+			out->x = (this->screen[0] - 320.0f) * 0.2f;
+			out->y = this->screen[1] * -0.2f;
 			break;
 		case 2:
-			out[0] = this->screen[0] * 0.2f;
-			out[1] = (this->screen[1] - 240.0f) * -0.2f;
+			out->x = this->screen[0] * 0.2f;
+			out->y = (this->screen[1] - 240.0f) * -0.2f;
 			break;
 		case 3:
-			out[0] = (this->screen[0] - 320.0f) * 0.2f;
-			out[1] = (this->screen[1] - 240.0f) * -0.2f;
+			out->x = (this->screen[0] - 320.0f) * 0.2f;
+			out->y = (this->screen[1] - 240.0f) * -0.2f;
 			break;
 		}
 		break;
 	case 3:
 		switch (this->player) {
 		case 0:
-			out[0] = this->screen[0] * 0.2f;
-			out[1] = this->screen[1] * -0.2f;
+			out->x = this->screen[0] * 0.2f;
+			out->y = this->screen[1] * -0.2f;
 			break;
 		case 1:
-			out[0] = (this->screen[0] - 320.0f) * 0.2f;
-			out[1] = this->screen[1] * -0.2f;
+			out->x = (this->screen[0] - 320.0f) * 0.2f;
+			out->y = this->screen[1] * -0.2f;
 			break;
 		case 2:
-			out[0] = (this->screen[0] - 160.0f) * 0.2f;
-			out[1] = (this->screen[1] - 240.0f) * -0.2f;
+			out->x = (this->screen[0] - 160.0f) * 0.2f;
+			out->y = (this->screen[1] - 240.0f) * -0.2f;
 			break;
 		}
 		break;
 	case 2:
 		switch (this->player) {
 		case 0:
-			out[0] = this->screen[0] * 0.2f;
+			out->x = this->screen[0] * 0.2f;
 			break;
 		case 1:
-			out[0] = (this->screen[0] - 320.0f) * 0.2f;
+			out->x = (this->screen[0] - 320.0f) * 0.2f;
 			break;
 		}
 		if (this->screen[1] < 240.0f) {
-			out[1] = (this->screen[1] + this->screen[1] - 240.0f) * -0.1f;
+			out->y = (this->screen[1] + this->screen[1] - 240.0f) * -0.1f;
 		} else {
-			out[1] = ((this->screen[1] - 240.0f) + (this->screen[1] - 240.0f) + 240.0f) * -0.1f;
+			out->y = ((this->screen[1] - 240.0f) + (this->screen[1] - 240.0f) + 240.0f) * -0.1f;
 		}
 		break;
 	default:
-		out[0] = this->screen[0] * 0.1f;
-		out[1] = this->screen[1] * -0.1f;
+		out->x = this->screen[0] * 0.1f;
+		out->y = this->screen[1] * -0.1f;
 		break;
 	}
-	out[2] = 0.0f;
+	out->z = 0.0f;
 }
 
 // Address: 0x001008E0

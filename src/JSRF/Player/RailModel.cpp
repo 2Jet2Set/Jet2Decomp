@@ -52,14 +52,14 @@ inline void CRailSlider::DrawListUncoveredPause(unsigned phase) {
 void CRailSlider::DrawListDefault(unsigned phase) {
 	if (phase == eDRAWPHASE_SORTED2) {
 		if (this->state > 0) {
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			RotateY(this->angle + 0x8000);
 			this->model->Draw(this->animation, this->frame);
 		}
 	} else {
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		D3DVECTOR place;
-		TransformVertex(&place.x, NULL);
+		TransformVertex(&place, NULL);
 		this->m_fZ = place.z;
 	}
 }
@@ -69,15 +69,15 @@ void CRailSlider::DrawListDefault(unsigned phase) {
 void CRailSlider::DrawListFreezeCam(unsigned phase) {
 	if (phase == eDRAWPHASE_SORTED2) {
 		if (this->state > 0) {
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			RotateY(this->angle + 0x8000);
 			this->model->Draw(this->animation, this->frame);
 		}
 		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	} else {
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		D3DVECTOR place;
-		TransformVertex(&place.x, NULL);
+		TransformVertex(&place, NULL);
 		this->m_fZ = place.z;
 	}
 }
@@ -86,11 +86,11 @@ void CRailSlider::DrawListFreezeCam(unsigned phase) {
 // Address: 0x000F40E0
 // Status: matching
 void CRailSlider::Burst() {
-	MakeExplosion(NULL, (D3DVECTOR *)&this->body.collider->parts[1], 1);
+	MakeExplosion(NULL, &this->body.collider->parts[1].sphere.centre, 1);
 	this->state = 4;
 	this->counter = 0;
 	StopSound(this->sound);
-	g_missionPlayer->RequestSound(0x30, 9, (D3DVECTOR *)&this->body.collider->parts[1]);
+	g_missionPlayer->RequestSound(0x30, 9, &this->body.collider->parts[1].sphere.centre);
 }
 
 // State 4: gone after six calls
@@ -108,7 +108,7 @@ void CRailSlider::WaitForDelete() {
 // Status: matching
 void CRailSlider::UpdateCollider() {
 	PushMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->angle + 0x8000);
 	g_collisionManager.TransformSphereCollider(this->body.collider, &g_railSliderBody);
 	g_collisionManager.addColliderSphereQuery(&this->body);

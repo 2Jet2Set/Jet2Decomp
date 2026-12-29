@@ -335,7 +335,7 @@ void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, Ca
 			vLerp(&blend, &keys->value, &keys[1].value, frame - (float)(keys->time - first));
 			v = &blend;
 		}
-		TransformVertex(&out->position.x, &v->x);
+		TransformVertex(&out->position, v);
 	}
 	keys = path->target;
 	if (keys != NULL) {
@@ -355,7 +355,7 @@ void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, Ca
 			vLerp(&blend, &keys->value, &keys[1].value, frame - (float)(keys->time - first));
 			v = &blend;
 		}
-		TransformVertex(&out->target.x, &v->x);
+		TransformVertex(&out->target, v);
 	}
 	CameraKeyValue * values = path->roll;
 	if (values != NULL) {
@@ -696,11 +696,11 @@ void TransformCollisionBones(CollisionBone * bone, AnimCursor * cursor) {
 		AngleTriple * rotation = arrays->rotation;
 		D3DVECTOR * scale = arrays->scale;
 		PushMatrix();
-		TranslateCoord(&bone->position.x);
+		TranslateCoord(&bone->position);
 		if (cursor->keys->channels & eANIMCHANNEL_TRANSLATION) {
 			D3DVECTOR v;
 			vLerp(&v, &translation[cursor->from], &translation[cursor->to], cursor->t);
-			TranslateCoord(&v.x);
+			TranslateCoord(&v);
 		}
 		RotateCoord(bone->angles, 0);
 		if (cursor->keys->channels & eANIMCHANNEL_ROTATION) {
@@ -737,11 +737,11 @@ void DrawMeshTreeAtKeys(CModel * drawer, ModelMesh * mesh, AnimCursor * cursor) 
 		AngleTriple * rotation = cursor->keys->arrays.rotation;
 		D3DVECTOR * scale = cursor->keys->arrays.scale;
 		PushMatrix();
-		TranslateCoord(&mesh->placement.position.x);
+		TranslateCoord(&mesh->placement.position);
 		if (cursor->keys->channels & eANIMCHANNEL_TRANSLATION) {
 			D3DVECTOR v;
 			vLerp(&v, &translation[cursor->from], &translation[cursor->to], cursor->t);
-			TranslateCoord(&v.x);
+			TranslateCoord(&v);
 		}
 		if (cursor->keys->channels & eANIMCHANNEL_ROTATION) {
 			int angles[3];
@@ -757,8 +757,8 @@ void DrawMeshTreeAtKeys(CModel * drawer, ModelMesh * mesh, AnimCursor * cursor) 
 			vLerp(&v, &scale[cursor->from], &scale[cursor->to], cursor->t);
 			ScaleCoord(&v.x);
 		}
-		TranslateNegativeCoord(&mesh->placement.position.x);
-		StoreMatrix(drawer->matrices[mesh->matrix].m);
+		TranslateNegativeCoord(&mesh->placement.position);
+		StoreMatrix(&drawer->matrices[mesh->matrix]);
 		if (mesh->entry != 0) {
 			g_meshDrawFuncs[cursor->kind](drawer, mesh);
 		}

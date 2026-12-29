@@ -87,15 +87,15 @@ void CSquadEnemy::Exec0Default() {
 	if (!(this->flags & eMEMBERFLAG_BEATEN)) {
 		this->BounceOffBarricade();
 		PushMatrix();
-		TranslateCoord(&this->nextPosition.x);
+		TranslateCoord(&this->nextPosition);
 		RotateY(this->angles.y + 0x8000);
 		if (this->state != STATE_CLING_TO_PLAYER) {
 			if (this->flags & eMEMBERFLAG_DIVES) {
 				RotateX(this->angles.x);
 				RotateZ(this->angles.z);
-				TransformVertex(&this->feet[0].x, &g_footOffsets[0].x);
-				TransformVertex(&this->feet[1].x, &g_footOffsets[1].x);
-				TransformVertex(&this->feet[2].x, &g_footOffsets[2].x);
+				TransformVertex(&this->feet[0], &g_footOffsets[0]);
+				TransformVertex(&this->feet[1], &g_footOffsets[1]);
+				TransformVertex(&this->feet[2], &g_footOffsets[2]);
 			}
 			this->model->Animate(this->pose1, 0.0f);
 			this->UpdateCollisionQueries();
@@ -151,10 +151,10 @@ void CSquadEnemy::Exec1Default() {
 	if (this->point != -1) {
 		D3DVECTOR vertex = { 0.0f };
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		this->model->Animate(this->pose1, 0.0f);
 		this->model->LoadMeshMatrix(eBONE_CHEST);
-		TransformVertex(&vertex.x, &vertex.x);
+		TransformVertex(&vertex, &vertex);
 		PopMatrix();
 		g_pointRegistry.SetPointPosition(this->point, &vertex);
 	}
@@ -163,11 +163,11 @@ void CSquadEnemy::Exec1Default() {
 // Address: 0x000C74B0
 // Status: matching
 void CSquadEnemy::DrawListDefault(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:
-		TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
-		this->m_fZ = this->sphere.z;
+		TransformVertex(&this->sphere.centre, &this->model->wholeMesh->sphere.centre);
+		this->m_fZ = this->sphere.centre.z;
 		break;
 	case eDRAWPHASE_SORTED2:
 		if (this->releasePoint != 0) {
@@ -231,11 +231,11 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 // Address: 0x000C7720
 // Status: matching
 void CSquadEnemy::DrawListFreezeCam(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:
-		TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
-		this->m_fZ = this->sphere.z;
+		TransformVertex(&this->sphere.centre, &this->model->wholeMesh->sphere.centre);
+		this->m_fZ = this->sphere.centre.z;
 		break;
 	case eDRAWPHASE_SORTED2:
 		PushMatrix();
@@ -659,18 +659,18 @@ void CSquadEnemy::ClingToPlayer() {
 	{
 		D3DVECTOR vertex = { 0.0f };
 		PushMatrix();
-		TranslateCoord(&this->nextPosition.x);
+		TranslateCoord(&this->nextPosition);
 		RotateY(this->angles.y + 0x8000);
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->model->Animate(this->pose1, 0.0f);
 		if (this->slot == 0) {
 			this->model->LoadMeshMatrix(eBONE_RIGHTFOOT);
-			TransformVertex(&this->nextPosition.x, &vertex.x);
+			TransformVertex(&this->nextPosition, &vertex);
 			this->state = STATE_DROP_BACKWARD;
 		} else {
 			this->model->LoadMeshMatrix(eBONE_WAIST);
-			TransformVertex(&this->nextPosition.x, &vertex.x);
+			TransformVertex(&this->nextPosition, &vertex);
 			this->state = STATE_DROP_FORWARD;
 		}
 		PopMatrix();
@@ -736,13 +736,13 @@ void CSquadEnemy::Tagged() {
 		this->counter = 0;
 		D3DVECTOR vertex;
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateY(this->angles.y + 0x8000);
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->model->Animate(this->pose1, 0.0f);
 		this->model->LoadMeshMatrix(eBONE_WAIST);
-		TransformVertex(&vertex.x, NULL);
+		TransformVertex(&vertex, NULL);
 		PopMatrix();
 		vertex.y = this->position.y + 1.0f;
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -777,13 +777,13 @@ void CSquadEnemy::FatalFall() {
 		this->fall = 0.0f;
 		D3DVECTOR vertex;
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateY(this->angles.y + 0x8000);
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->model->Animate(this->pose1, 0.0f);
 		this->model->LoadMeshMatrix(eBONE_WAIST);
-		TransformVertex(&vertex.x, NULL);
+		TransformVertex(&vertex, NULL);
 		PopMatrix();
 		vertex.y = this->position.y + 1.0f;
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -847,7 +847,7 @@ found:
 	} else {
 		vNormalized(direction, direction);
 	}
-	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
+	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward);
 	float dot = vDot(direction, &forward);
 	this->speed = 1.3888888f;
 	if (dot > 0.7f) {
@@ -930,7 +930,7 @@ void CSquadEnemy::ReactToContacts() {
 		}
 	}
 	if (bounce) {
-		g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
+		g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward);
 		float dot = vDot(&this->direction, &forward);
 		this->speed = speed;
 		if (dot > 0.7f) {
@@ -953,16 +953,16 @@ void CSquadEnemy::ReactToContacts() {
 			eMEMBERFLAG_BOUNCED | eMEMBERFLAG_THROWN;
 		this->queries[1].mask &= ~eSURFACEMASK_ENEMYFLOORS;
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		this->model->Animate(this->pose1, 0.0f);
 		this->model->LoadMeshMatrix(eBONE_WAIST);
-		TransformVertex(&forward.x, NULL);
+		TransformVertex(&forward, NULL);
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager != NULL) {
 			manager->CreateEffect(eEFFECT_KNOCKEDENEMY, &forward, NULL);
 		}
 		this->model->LoadMeshMatrix(eBONE_HEAD);
-		TransformVertex(&forward.x, NULL);
+		TransformVertex(&forward, NULL);
 		this->owner->PlayEventSound(eENEMYSOUND_HIT, &forward);
 		PopMatrix();
 		return;
@@ -1054,7 +1054,7 @@ BOOL CSquadEnemy::TryGrabPlayer() {
 				g_pointRegistry.SetPointEnabled(this->point, 0);
 				this->queries[1].mask |= eSURFACEMASK_ENEMYFLOORS;
 				vCopy(&this->sweepTo, &this->position);
-				this->sweepTo.y += this->sweepTo.w;
+				this->sweepTo.centre.y += this->sweepTo.radius;
 				return TRUE;
 			}
 		}

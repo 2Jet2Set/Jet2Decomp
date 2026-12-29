@@ -112,7 +112,7 @@ void CPlayer::SteerHalfpipe() {
 		RotateX(this->angles[0]);
 		RotateZ(this->angles[2]);
 		TransposeMatrix();
-		TransformNormal((float *)&heading, &down.x);
+		TransformNormal(&heading, &down);
 		PopMatrix();
 		if (vNorm(&heading) > 0.1f) {
 			int target = ATan(heading.x, heading.z);

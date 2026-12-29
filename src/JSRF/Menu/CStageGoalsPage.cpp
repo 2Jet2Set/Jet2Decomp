@@ -77,7 +77,7 @@ void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 	case eDRAWPHASE_OPAQUE1:
 	case eDRAWPHASE_SORTED2: {
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -103,7 +103,7 @@ void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 					this->title->SetPartColour(-1);
 					if (this->clearedStamp != NULL) {
 						PushMatrix();
-						TranslateCoord(&g_pausePositions[g_Language.Get()][5].x);
+						TranslateCoord(&g_pausePositions[g_Language.Get()][5]);
 						this->clearedStamp->Draw(NULL, 0.0f);
 						PopMatrix();
 					}
@@ -137,7 +137,7 @@ void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 							this->lines[i]->SetPartColour(-1);
 							if (this->clearedStamp != NULL) {
 								PushMatrix();
-								TranslateCoord(&g_pausePositions[g_Language.Get()][i].x);
+								TranslateCoord(&g_pausePositions[g_Language.Get()][i]);
 								this->clearedStamp->Draw(NULL, 0.0f);
 								PopMatrix();
 							}

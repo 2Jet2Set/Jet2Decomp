@@ -109,7 +109,7 @@ void MissionPlayerState::UpdateFromPlayer() {
 		this->playerSpeed = player->speedForwards;
 		this->moveVector = player->moveVector;
 		this->moveLength = player->moveLength;
-		this->playerBox = g_graphSearch->FindContainingBox(&player->position.x);
+		this->playerBox = g_graphSearch->FindContainingBox(&player->position);
 	} else {
 		this->playerBox = -1;
 	}

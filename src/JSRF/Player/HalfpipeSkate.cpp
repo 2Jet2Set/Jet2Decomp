@@ -147,7 +147,7 @@ void CPlayer::halfpipeAir() {
 	forward.z = this->speedForwards;
 	forward.x = 0;
 	forward.y = 0;
-	TransformNormal(&velocity.x, &forward.x);
+	TransformNormal(&velocity, &forward);
 	PopMatrix();
 	this->verticalSpeed = velocity.y * 1.2f;
 	if (this->verticalSpeed > 3.0092592f) {

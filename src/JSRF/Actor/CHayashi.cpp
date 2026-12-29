@@ -244,7 +244,7 @@ void CHayashi::Update() {
 	if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
 		this->BounceOffBarricade();
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->QueueCollisionQueries();
 		this->QueueSphereQuery();
@@ -297,10 +297,10 @@ void CHayashi::LateUpdate() {
 		if (this->point != -1) {
 			D3DVECTOR vertex;
 			PushMatrix();
-			TranslateCoord(&this->owner->position.x);
+			TranslateCoord(&this->owner->position);
 			this->models[0]->Animate(this->pose1, 0.0f);
 			this->models[0]->LoadMeshMatrix(eBONE_CHEST);
-			TransformVertex(&vertex.x, NULL);
+			TransformVertex(&vertex, NULL);
 			PopMatrix();
 			g_pointRegistry.SetPointPosition(this->point, &vertex);
 		}
@@ -311,11 +311,11 @@ void CHayashi::LateUpdate() {
 // Address: 0x000DCFF0
 // Status: matching
 void CHayashi::Draw(unsigned phase) {
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:
-		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->viewSphere.z;
+		TransformVertex(&this->viewSphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		this->owner->m_fZ = this->viewSphere.centre.z;
 		break;
 	case eDRAWPHASE_SORTED2:
 		if (this->releasePoint != 0) {
@@ -381,11 +381,11 @@ void CHayashi::Draw(unsigned phase) {
 // Address: 0x000DD370
 // Status: matching
 void CHayashi::DrawFreezeCam(unsigned phase) {
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:
-		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->viewSphere.z;
+		TransformVertex(&this->viewSphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		this->owner->m_fZ = this->viewSphere.centre.z;
 		break;
 	case eDRAWPHASE_SORTED2:
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
@@ -507,9 +507,9 @@ void CHayashi::LocateInGraph() {
 		this->ReactToBodyHit();
 		return;
 	}
-	this->owner->startNode = g_graphSearch->FindContainingBox(&this->owner->position.x);
+	this->owner->startNode = g_graphSearch->FindContainingBox(&this->owner->position);
 	if (this->owner->startNode < 0) {
-		int node = g_graphSearch->FindContainingBox(&this->lastGraphPosition.x);
+		int node = g_graphSearch->FindContainingBox(&this->lastGraphPosition);
 		if (node < 0) {
 			if (this->owner->speed > 0.0f) {
 				this->owner->speed = this->owner->speed - this->params->decelStep;
@@ -619,7 +619,7 @@ void CHayashi::ReturnToGraph() {
 	this->animationState = ANIMATION_WALK;
 	this->RaiseSpeedToLimit(this->params->walkSpeed);
 	this->AccelerateTowardTarget();
-	this->owner->startNode = g_graphSearch->FindContainingBox(&this->owner->position.x);
+	this->owner->startNode = g_graphSearch->FindContainingBox(&this->owner->position);
 	if (this->owner->startNode >= 0) {
 		this->state = STATE_LOCATE_IN_GRAPH;
 		this->owner->target = &g_missionPlayer->playerPosition;
@@ -666,11 +666,11 @@ void CHayashi::ChasePlayer() {
 			if (this->shotsLeft > 0) {
 				D3DVECTOR target = g_missionPlayer->playerPosition;
 				PushIdentityMatrix();
-				TranslateCoord(&this->owner->position.x);
+				TranslateCoord(&this->owner->position);
 				RotateY(this->owner->angles.y + 0x8000);
 				this->models[0]->Animate(this->pose1, 0.0f);
 				this->models[0]->LoadMeshMatrix(eBONE_RIGHTHAND);
-				TransformVertex(&vertex.x, &g_shotOffset.x);
+				TransformVertex(&vertex, &g_shotOffset);
 				if (this->shotsLeft > g_hayashiAttackParams.shots - 3) {
 					target.y = target.y + 30.0f;
 					vDiff(&target, &target, &vertex);
@@ -955,13 +955,13 @@ void CHayashi::Tagged() {
 	if (this->animationState == ANIMATION_HOLD_LAST_FRAME) {
 		this->state = STATE_VANISH;
 		PushMatrix();
-		TranslateCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position);
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		this->models[0]->Animate(this->pose1, 0.0f);
 		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
-		TransformVertex(&vertex.x, NULL);
+		TransformVertex(&vertex, NULL);
 		PopMatrix();
 		vertex.y = this->owner->position.y + 1.0f;
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -997,14 +997,14 @@ void CHayashi::FatalFall() {
 		this->owner->speed = 0.0f;
 		this->owner->verticalSpeed = 0.0f;
 		PushMatrix();
-		TranslateCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position);
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		this->models[0]->Animate(this->pose1, 0.0f);
 		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 		D3DVECTOR vertex;
-		TransformVertex(&vertex.x, NULL);
+		TransformVertex(&vertex, NULL);
 		PopMatrix();
 		vertex.y = this->owner->position.y + 1.0f;
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -1070,7 +1070,7 @@ void CHayashi::BounceOffBarricade() {
 			vNormalized(&this->push, &this->push);
 		}
 		D3DVECTOR forward;
-		g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &forward.x);
+		g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &forward);
 		float dot = vDot(&this->push, &forward);
 		this->owner->speed = 1.388888836f;
 		if (dot > 0.7f) {
@@ -1137,7 +1137,7 @@ found:
 		return;
 	}
 	D3DVECTOR forward;
-	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &forward.x);
+	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &forward);
 	float dot = vDot(&this->push, &forward);
 	this->owner->speed = speed;
 	if (dot > 0.7f) {
@@ -1249,15 +1249,15 @@ BOOL CHayashi::WalkToPoint() {
 		return FALSE;
 	}
 	if (this->owner->flags & eOBJECTFLAG_ATWALL) {
-		g_missionGeometry->TurnToSide(&this->contactNormal.x, &this->owner->angles.x, 1);
+		g_missionGeometry->TurnToSide(&this->contactNormal, &this->owner->angles.x, 1);
 	} else {
 		g_missionGeometry->TurnTowards(&this->owner->angles.x, &direction, this->params->turnStep);
 	}
-	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &direction.x);
+	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &direction);
 	position->x = direction.x * *speed + position->x;
 	position->y = this->owner->verticalSpeed + position->y;
 	position->z = direction.z * *speed + position->z;
-	this->owner->startNode = g_graphSearch->FindContainingBox(&position->x);
+	this->owner->startNode = g_graphSearch->FindContainingBox(position);
 	if (this->owner->startNode >= 0) {
 		this->lastGraphPosition = this->owner->position;
 	}

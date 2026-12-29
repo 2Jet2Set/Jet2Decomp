@@ -44,12 +44,12 @@ CBestScoreRow::CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		SET_MODEL_FLAG(this->portrait, eMODELFLAG_LIT, FALSE);
 		SET_MODEL_FLAG(this->portrait, eMODELFLAG_CULLED, FALSE);
 		PushIdentityMatrix();
-		TranslateNegativeCoord(&this->portrait->meshes->placement.position.x);
-		TranslateCoord(&g_bestScorePlaces[this->row].x);
-		TranslateCoord(&this->portrait->meshes->placement.position.x);
+		TranslateNegativeCoord(&this->portrait->meshes->placement.position);
+		TranslateCoord(&g_bestScorePlaces[this->row]);
+		TranslateCoord(&this->portrait->meshes->placement.position);
 		Scale(0.45f, 0.45f, 0.45f);
-		TranslateNegativeCoord(&this->portrait->meshes->placement.position.x);
-		StoreMatrix(this->matrix);
+		TranslateNegativeCoord(&this->portrait->meshes->placement.position);
+		StoreMatrix(&this->matrix);
 		PopMatrix();
 	}
 }
@@ -81,9 +81,9 @@ void CBestScoreRow::DrawListDefault(unsigned phase) {
 		char text[256];
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		PushMatrix();
-		MultiMatrix(this->matrix);
+		MultiMatrix(&this->matrix);
 		if (this->portrait) {
 			this->portrait->Draw(0, 0);
 		}

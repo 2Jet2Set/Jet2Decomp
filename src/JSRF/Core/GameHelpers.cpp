@@ -17,13 +17,11 @@ exception handling that the original has.
 
 // Address: 0x0004A6F0
 // Status: matching
-// Whether ref lies in a volume of six planes: a point of each, then their normals,
-// which point out of the volume.
-BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume) {
+BOOL IsInVolume(D3DVECTOR * point, Volume * volume) {
 	D3DVECTOR diff;
 	for (UINT i = 0; i < 6; i++) {
-		vDiff(&diff, &volume[i], ref);
-		if (vDot(&diff, &volume[i + 6]) < 0.0f) {
+		vDiff(&diff, &volume->points[i], point);
+		if (vDot(&diff, &volume->normals[i]) < 0.0f) {
 			return FALSE;
 		}
 	}
@@ -33,10 +31,10 @@ BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume) {
 // Address: 0x0004A750
 // Status: matching
 // Takes the points and the normals of such a volume through the current matrix.
-void TransformVolume(D3DVECTOR * out, D3DVECTOR * in) {
+void TransformVolume(Volume * out, Volume * in) {
 	for (UINT i = 0; i < 6; i++) {
-		TransformVertex((float *)&out[i], (float *)&in[i]);
-		TransformNormal((float *)&out[i + 6], (float *)&in[i + 6]);
+		TransformVertex(&out->points[i], &in->points[i]);
+		TransformNormal(&out->normals[i], &in->normals[i]);
 	}
 }
 

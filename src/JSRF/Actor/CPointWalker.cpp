@@ -64,12 +64,12 @@ void CPointWalker::AdjustSpeed(float limit) {
 // Address: 0x000CD390
 // Status: matching
 // Turns by turnSpeed, which grows to maxTurn. TRUE, without a turn, within reachDistance.
-BOOL CPointWalker::TurnTowardPoint(int * angles, float distance, float * direction) {
+BOOL CPointWalker::TurnTowardPoint(int * angles, float distance, D3DVECTOR * direction) {
 	if (distance < this->params->reachDistance) {
 		return TRUE;
 	}
 	if (!(this->owner->flags & eOBJECTFLAG_INAIR)) {
-		int target = ATan(direction[0], direction[2]);
+		int target = ATan(direction->x, direction->z);
 		int turn = g_missionGeometry->AngleDifference(angles[1], target);
 		turn = max(turn, -turn);
 		if (this->turnSpeed < turn) {
@@ -95,7 +95,7 @@ float CPointWalker::WalkTowardPoint() {
 	D3DVECTOR toPoint;
 	vDiff(&toPoint, &this->points[this->index].position, &this->position);
 	float distance = vNorm(&toPoint);
-	if (this->TurnTowardPoint(&this->owner->angles.x, distance, &toPoint.x)) {
+	if (this->TurnTowardPoint(&this->owner->angles.x, distance, &toPoint)) {
 		this->index = this->index + this->step;
 		if (this->index == -1) {
 			this->index = this->count - 1;
@@ -103,7 +103,7 @@ float CPointWalker::WalkTowardPoint() {
 			this->index = 0;
 		}
 	}
-	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->direction.x);
+	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->direction);
 	vAddProd(&this->position, &this->direction, this->owner->speed);
 	return distance;
 }
@@ -117,7 +117,7 @@ float CPointWalker::WalkTowardPointXZ() {
 	toPoint.y = 0.0f;
 	toPoint.z = this->points[this->index].position.z - this->position.z;
 	float distance = FSqrt(toPoint.x * toPoint.x + toPoint.z * toPoint.z);
-	if (this->TurnTowardPoint(&this->owner->angles.x, distance, &toPoint.x)) {
+	if (this->TurnTowardPoint(&this->owner->angles.x, distance, &toPoint)) {
 		this->index = this->index + this->step;
 		if (this->index == -1) {
 			this->index = this->count - 1;
@@ -125,7 +125,7 @@ float CPointWalker::WalkTowardPointXZ() {
 			this->index = 0;
 		}
 	}
-	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->direction.x);
+	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->direction);
 	this->position.x += this->direction.x * this->owner->speed;
 	this->position.z += this->direction.z * this->owner->speed;
 	return distance;

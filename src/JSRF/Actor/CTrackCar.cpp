@@ -196,12 +196,12 @@ void CTrackCar::Exec0Default() {
 	g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 	PushMatrix();
 	IdentityMatrix();
-	TranslateCoord(&this->previous.x);
+	TranslateCoord(&this->previous);
 	RotateCoord(this->prevAngles, 0);
 	g_collisionManager.PoseObject(this->collisionObject);
 	if (this->boxTemplate != NULL && vNormSquared(&this->velocity) >= 2.0f) {
 		for (int i = 0; i < 8; i++) {
-			TransformVertex(&this->box.parts->corners[i].x, &this->boxTemplate->corners[i].x);
+			TransformVertex(&this->box.parts->corners[i], &this->boxTemplate->corners[i]);
 		}
 		this->box.parts->velocity = this->velocity;
 		g_collisionManager.BoxColliderBounds(&this->box);
@@ -230,9 +230,9 @@ UINT CTrackCar::ContactSide(ColliderResult ** results) {
 	PushMatrix();
 	IdentityMatrix();
 	RotateY(this->angles[1] - 0xE38);
-	TransformVertex(&left.x, &back.x);
+	TransformVertex(&left, &back);
 	RotateY(0x1C71);
-	TransformVertex(&right.x, &back.x);
+	TransformVertex(&right, &back);
 	PopMatrix();
 	for (ColliderResult * result = *results; result != NULL; result = result->next) {
 		if (result->otherType == eCOLLIDERTYPE_PLAYER || result->otherType == eCOLLIDERTYPE_ENEMY) {
@@ -299,7 +299,7 @@ void CTrackCar::Exec1Default() {
 // Each phase draws with the matrix that the phase before it stored.
 void CTrackCar::DrawListDefault(unsigned phase) {
 	BOOL blend = g_alphaBlendEnabled;
-	float local[16];
+	D3DMATRIX local;
 	if (this->regionHandle != -1 && g_stageRegions.IsVisible(this->regionHandle) != 0) {
 		switch (phase) {
 		case eDRAWPHASE_OPAQUE1:
@@ -311,39 +311,39 @@ void CTrackCar::DrawListDefault(unsigned phase) {
 					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 				}
 				PushMatrix();
-				LoadMatrix(this->matrix);
-				StoreMatrix(this->model->matrices[0].m);
+				LoadMatrix(&this->matrix);
+				StoreMatrix(&this->model->matrices[0]);
 				ModelMesh * node = FindNthMesh(this->model->meshes, 2);
 				PushMatrix();
-				TranslateCoord(&node->placement.position.x);
+				TranslateCoord(&node->placement.position);
 				RotateCoord(this->prevPartAngles[0], 0);
-				TranslateNegativeCoord(&node->placement.position.x);
-				StoreMatrix(this->model->matrices[2].m);
+				TranslateNegativeCoord(&node->placement.position);
+				StoreMatrix(&this->model->matrices[2]);
 				PopMatrix();
 				node = FindNthMesh(this->model->meshes, 1);
 				PushMatrix();
-				TranslateCoord(&node->placement.position.x);
+				TranslateCoord(&node->placement.position);
 				RotateCoord(this->prevPartAngles[0], 0);
-				TranslateNegativeCoord(&node->placement.position.x);
-				StoreMatrix(this->model->matrices[1].m);
+				TranslateNegativeCoord(&node->placement.position);
+				StoreMatrix(&this->model->matrices[1]);
 				PopMatrix();
 				node = FindNthMesh(this->model->meshes, 3);
 				PushMatrix();
-				TranslateCoord(&node->placement.position.x);
+				TranslateCoord(&node->placement.position);
 				RotateX(this->prevPartAngles[0][0]);
-				TranslateNegativeCoord(&node->placement.position.x);
-				StoreMatrix(this->model->matrices[3].m);
+				TranslateNegativeCoord(&node->placement.position);
+				StoreMatrix(&this->model->matrices[3]);
 				PopMatrix();
 				PushMatrix();
 				RotateCoord(this->prevPartAngles[1], 0);
-				StoreMatrix(local);
-				StoreMatrix(this->model->matrices[4].m);
+				StoreMatrix(&local);
+				StoreMatrix(&this->model->matrices[4]);
 				PopMatrix();
 				this->model->SetShaderConstants();
 				this->model->DrawAt(this->model);
 				if (this->tiltedModel != NULL) {
 					PushMatrix();
-					LoadMatrix(local);
+					LoadMatrix(&local);
 					this->tiltedModel->Draw(0, 0);
 					PopMatrix();
 				}
@@ -357,10 +357,10 @@ void CTrackCar::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_DEPTH1:
 		case eDRAWPHASE_DEPTH2:
 			PushMatrix();
-			TranslateCoord(&this->previous.x);
+			TranslateCoord(&this->previous);
 			RotateCoord(this->prevAngles, 0);
 			ScaleCoord(this->scale);
-			StoreMatrix(this->matrix);
+			StoreMatrix(&this->matrix);
 			this->visibility = GetModelVisibility(this->model, &this->depth);
 			PopMatrix();
 			this->m_fZ = this->depth;

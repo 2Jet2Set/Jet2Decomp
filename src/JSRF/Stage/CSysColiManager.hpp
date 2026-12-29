@@ -53,12 +53,12 @@ struct CollisionTriangle {
 };
 
 struct CollisionModel {
-	AABB                bounds;        // 0x00
-	float               transform[16]; // 0x18
-	D3DVECTOR *         vertices;      // 0x58
-	UINT                vertexCnt;     // 0x5C
-	CollisionTriangle * triangles;     // 0x60
-	UINT                triangleCnt;   // 0x64
+	AABB                bounds;      // 0x00
+	D3DMATRIX           transform;   // 0x18
+	D3DVECTOR4 *        vertices;    // 0x58
+	UINT                vertexCnt;   // 0x5C
+	CollisionTriangle * triangles;   // 0x60
+	UINT                triangleCnt; // 0x64
 	UINT                unused_0x68;
 	UINT                unused_0x6C;
 };
@@ -234,7 +234,7 @@ enum eCOLLIDERTYPE {
 
 // The colliders: parts and a sphere around them all
 struct ColliderSpherePart {
-	CollisionSphere sphere;
+	Sphere sphere;
 	D3DVECTOR  velocity; // 0x10, the movement since the previous frame
 	UINT       type;    // 0x1C, eCOLLIDERTYPE
 	UINT       subtype; // 0x20, a ColliderResult shows its bytes
@@ -242,7 +242,7 @@ struct ColliderSpherePart {
 struct ColliderSphere {
 	ColliderSpherePart * parts;
 	UINT                 partCnt;
-	CollisionSphere bounds;
+	Sphere bounds;
 };
 struct ColliderCylinderPart {
 	D3DVECTOR from;
@@ -255,7 +255,7 @@ struct ColliderCylinderPart {
 struct ColliderCylinder {
 	ColliderCylinderPart * parts;
 	UINT                   partCnt;
-	CollisionSphere bounds;
+	Sphere bounds;
 };
 struct ColliderBoxPart {
 	D3DVECTOR corners[8];
@@ -266,7 +266,7 @@ struct ColliderBoxPart {
 struct ColliderBox {
 	ColliderBoxPart * parts;
 	UINT              partCnt;
-	CollisionSphere bounds;
+	Sphere bounds;
 };
 
 // What a collider test reports to one of the two queries: the other's part, its own part, how deep they
@@ -521,9 +521,9 @@ struct CSysColiManager {
 	void addColliderBoxQuery(ColliderBoxQuery * query);
 	void QueryStage();
 	BOOL AxisBoxesOverlap(AABB * boundsA, AABB * boundsB);
-	BOOL SpheresTouch(CollisionSphere * sphereA, CollisionSphere * sphereB, float * depth);
-	BOOL SphereTouchesCapsule(CollisionSphere * sphere, ColliderCylinderPart * capsule, float * depth);
-	BOOL SphereTouchesBox(CollisionSphere * sphere, D3DVECTOR * corners, float * depth);
+	BOOL SpheresTouch(Sphere * sphereA, Sphere * sphereB, float * depth);
+	BOOL SphereTouchesCapsule(Sphere * sphere, ColliderCylinderPart * capsule, float * depth);
+	BOOL SphereTouchesBox(Sphere * sphere, D3DVECTOR * corners, float * depth);
 	BOOL CapsulesTouch(ColliderCylinderPart * capsuleA, ColliderCylinderPart * capsuleB, float * depth);
 	BOOL CapsuleTouchesBox(ColliderCylinderPart * capsule, D3DVECTOR * corners, float * depth);
 	BOOL BoxesTouch(D3DVECTOR * cornersA, D3DVECTOR * cornersB, float * depth);
@@ -540,10 +540,10 @@ struct CSysColiManager {
 	void PointsBounds(AABB * outBounds, D3DVECTOR * points, UINT cnt);
 	void makeAABB(AABB * outBounds, D3DVECTOR * inBounds, UINT count, float extent);
 	void PathBounds(AABB * bounds, GrindPathNode * points, UINT count);
-	void GrowSphere(CollisionSphere * sphere, CollisionSphere * other);
+	void GrowSphere(Sphere * sphere, Sphere * other);
 	void SphereColliderBounds(ColliderSphere * collider);
 	void CylinderColliderBounds(ColliderCylinder * collider);
-	void SphereOfCorners(CollisionSphere * sphere, D3DVECTOR * corners);
+	void SphereOfCorners(Sphere * sphere, D3DVECTOR * corners);
 	void BoxColliderBounds(ColliderBox * collider);
 	float DepthInSphere(D3DVECTOR * point, D3DVECTOR * centre, D3DVECTOR * direction, float radius);
 	BOOL FindRails(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, float extent, GrindPathHits * hits, D3DVECTOR * dirA, D3DVECTOR * dirB, UINT mask, int objectId);

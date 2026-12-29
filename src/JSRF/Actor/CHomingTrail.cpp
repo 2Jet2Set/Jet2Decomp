@@ -29,7 +29,7 @@ CHomingTrail::CHomingTrail(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3
 		D3DVECTOR direction = { 0.0f, 0.707f, -0.707f };
 		PushMatrix();
 		RotateZ(angle + 0x1000);
-		TransformNormal(&direction.x, &direction.x);
+		TransformNormal(&direction, &direction);
 		PopMatrix();
 		*slot = new CHomingTrailStrip(this, &direction, angle);
 		slot++;
@@ -224,14 +224,14 @@ void CHomingTrailStrip::DrawStrip() {
 	DWORD colour = ((int)(this->owner->alpha * 255.0f) << 24) | 0xFFFFFF;
 	D3DVECTOR previous;
 	PushMatrix();
-	TranslateCoord(&this->points[0].x);
-	TransformVertex(&previous.x, NULL);
+	TranslateCoord(&this->points[0]);
+	TransformVertex(&previous, NULL);
 	PopMatrix();
 	for (UINT i = 1; i < this->owner->frames; i++) {
 		D3DVECTOR current;
 		PushMatrix();
-		TranslateCoord(&this->points[i].x);
-		TransformVertex(&current.x, NULL);
+		TranslateCoord(&this->points[i]);
+		TransformVertex(&current, NULL);
 		PopMatrix();
 		D3DVECTOR side;
 		vDiff(&side, &current, &previous);
@@ -301,7 +301,7 @@ void CHomingTrailStrip::ExtendTrail() {
 			rotation.angle = g_missionGeometry->MoveAngleTowards(0, angle, this->turnRate);
 			PushMatrix();
 			Rotate(&rotation);
-			TransformNormal(&this->direction.x, &this->direction.x);
+			TransformNormal(&this->direction, &this->direction);
 			PopMatrix();
 		}
 	}

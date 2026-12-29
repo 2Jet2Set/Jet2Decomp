@@ -201,7 +201,7 @@ void __cdecl UpdatePlayerWindowSprite(UINT playerId, UINT key, UINT operation) {
 				if (point != NULL) {
 					switch (operation) {
 					case eWINDOWSPRITE_ADD:
-						window->AddSprite(key, (D3DVECTOR *)point, CMissionWindow::SPRITE_POINT);
+						window->AddSprite(key, &point->position, CMissionWindow::SPRITE_POINT);
 						break;
 					case eWINDOWSPRITE_FAST:
 						window->SetSpriteSpeed(key, TRUE, CMissionWindow::SPRITE_POINT);

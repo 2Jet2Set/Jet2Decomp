@@ -307,7 +307,7 @@ void CRaceMarkers::DrawListDefault(unsigned phase) {
 		}
 		g_pMGameGLInterface->SetDepthBias(-24.9f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -336,14 +336,14 @@ void CRaceMarkers::DrawListDefault(unsigned phase) {
 				PopMatrix();
 				PushMatrix();
 				marker->icon->Animate((Motion *)marker->iconAnim, marker->progress);
-				LoadMatrix(marker->icon->matrices->m);
-				TranslateNegativeCoord(&marker->icon->meshes->placement.position.x);
-				TranslateCoord(&marker->icon->meshes->sphere.x);
-				TranslateCoord(&marker->icon->meshes->placement.position.x);
+				LoadMatrix(marker->icon->matrices);
+				TranslateNegativeCoord(&marker->icon->meshes->placement.position);
+				TranslateCoord(&marker->icon->meshes->sphere.centre);
+				TranslateCoord(&marker->icon->meshes->placement.position);
 				Scale(0.3f, 0.3f, 0.3f);
-				TranslateNegativeCoord(&marker->icon->meshes->placement.position.x);
-				TranslateNegativeCoord(&marker->icon->meshes->sphere.x);
-				StoreMatrix(marker->icon->matrices->m);
+				TranslateNegativeCoord(&marker->icon->meshes->placement.position);
+				TranslateNegativeCoord(&marker->icon->meshes->sphere.centre);
+				StoreMatrix(marker->icon->matrices);
 				marker->icon->DrawAt(marker->icon);
 				PopMatrix();
 			}

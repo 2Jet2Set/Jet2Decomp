@@ -43,7 +43,7 @@ SectionRegion * CSysRouteSectionManager::AddSectionRegion(SectionSource * source
 		}
 		switch (sources[i].kind & 0xFFFF) {
 		case eROUTESECTION_KEPTCLEAR:
-			region->sections[i].volume = *(SectionVolume *)sources[i].data;
+			region->sections[i].volume = *(Volume *)sources[i].data;
 			break;
 		case eROUTESECTION_QUADS: {
 			D3DVECTOR * p = (D3DVECTOR *)sources[i].data;
@@ -55,7 +55,7 @@ SectionRegion * CSysRouteSectionManager::AddSectionRegion(SectionSource * source
 		}
 		// the same as case 2: merged they compile differently
 		case eROUTESECTION_VOLUME:
-			region->sections[i].volume = *(SectionVolume *)sources[i].data;
+			region->sections[i].volume = *(Volume *)sources[i].data;
 			break;
 		}
 	}
@@ -198,7 +198,7 @@ void CSysRouteSectionManager::TestMembers() {
 				switch (section->kind) {
 				case eROUTESECTION_VOLUME:
 				case eROUTESECTION_KEPTCLEAR:
-					if (IsInVolume(&member->position, section->volume.vectors)) {
+					if (IsInVolume(&member->position, &section->volume)) {
 						section->hit[member->id] = member->team;
 					} else {
 						section->hit[member->id] = -1;

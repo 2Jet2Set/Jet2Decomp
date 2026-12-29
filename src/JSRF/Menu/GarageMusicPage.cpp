@@ -76,7 +76,7 @@ void CGarageMusicPage::DrawListDefault(unsigned phase) {
 		g_lightStack.ApplyPartLights(FALSE);
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		if (this->background) {
 			this->background->Draw(this->backgroundAnim, this->backgroundFrame);
 		}

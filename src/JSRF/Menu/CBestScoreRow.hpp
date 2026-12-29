@@ -31,7 +31,7 @@ struct CBestScoreRow : CActBase {
 	int           hundredths;   // 0x78
 	CModel *    rowFrame;
 	CModel *    portrait;       // 0x80
-	float         matrix[16];   // 0x84, the place of the portrait
+	D3DMATRIX     matrix;   // 0x84, the place of the portrait
 	D3DVECTOR     position;     // 0xC4
 	UINT          state;        // 0xD0
 	DWORD         unused_0xD4;

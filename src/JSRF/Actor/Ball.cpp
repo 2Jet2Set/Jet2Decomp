@@ -180,11 +180,11 @@ void CBall::Exec1Default() {
 // Status: matching
 void CBall::DrawListDefault(unsigned phase) {
 	if (this->flags & FLAG_VISIBLE) {
-		TranslateCoord(&this->prevPosition.x);
+		TranslateCoord(&this->prevPosition);
 		switch (phase) {
 		case eDRAWPHASE_DEPTH2: {
 			D3DVECTOR out;
-			TransformVertex(&out.x, NULL);
+			TransformVertex(&out, NULL);
 			this->m_fZ = out.z;
 			return;
 		}
@@ -341,7 +341,7 @@ void CBall::FollowPlayer(CPlayer * player) {
 				}
 				PushMatrix();
 				Rotate(&rotation);
-				TransformNormal(&heading->x, &heading->x);
+				TransformNormal(heading, heading);
 				PopMatrix();
 			}
 		}
@@ -367,7 +367,7 @@ void CBall::FollowPlayer(CPlayer * player) {
 			}
 			PushMatrix();
 			Rotate(&rotation);
-			TransformNormal((float *)heading, (float *)heading);
+			TransformNormal(heading, heading);
 			PopMatrix();
 		} else if (dot < 0.0f) {
 			rotation.axis.x = 0;
@@ -376,7 +376,7 @@ void CBall::FollowPlayer(CPlayer * player) {
 			rotation.angle = this->params->turnLimit;
 			PushMatrix();
 			Rotate(&rotation);
-			TransformNormal((float *)heading, (float *)heading);
+			TransformNormal(heading, heading);
 			PopMatrix();
 		}
 	}
@@ -401,7 +401,7 @@ void CBall::EnterRest() {
 void CBall::RelaxPitch() {
 	if (this->flags & FLAG_VISIBLE) {
 		PushMatrix();
-		TranslateCoord(&this->prevPosition.x);
+		TranslateCoord(&this->prevPosition);
 		this->UpdateColliderQuery();
 		PopMatrix();
 		int angle = this->pitch;
@@ -479,7 +479,7 @@ void CBall::MoveHoming() {
 rotate:
 	this->Spin();
 	PushMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	this->AddMovementQuery();
 	this->UpdateColliderQuery();
 	PopMatrix();
@@ -504,7 +504,7 @@ void CBall::MoveAirborne() {
 	this->speedY = this->speedY - this->params->gravity;
 	this->Spin();
 	PushMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	this->AddMovementQuery();
 	this->UpdateColliderQuery();
 	PopMatrix();
@@ -514,7 +514,7 @@ void CBall::MoveAirborne() {
 // Status: matching
 void CBall::UpdateQueries() {
 	PushMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	this->AddMovementQuery();
 	this->UpdateColliderQuery();
 	PopMatrix();

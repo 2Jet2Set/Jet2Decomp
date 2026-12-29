@@ -136,7 +136,7 @@ struct CHayashi : CRouteWalker {
 	D3DVECTOR            push;          // 0x124, away from the stage that he hit
 	BYTE                 pad_0x130[0x14];
 	D3DVECTOR            previous;      // 0x144, the place at the start of the frame
-	D3DVECTOR4           viewSphere;        // 0x150, the model's place in view space
+	Sphere               viewSphere;        // 0x150, the model's place in view space
 	int                  pickupSpawned;     // 0x160
 	int                  visibility;    // 0x164, eVISIBILITY
 	UINT                 blinkCount;        // 0x168

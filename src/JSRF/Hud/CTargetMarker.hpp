@@ -56,7 +56,7 @@ struct CTargetMarker : CActBase {
 
 	void EndSprite();
 	void SetPace(BOOL fast);
-	void PlaceSprite(float * out);
+	void PlaceSprite(D3DVECTOR * out);
 };
 
 #endif

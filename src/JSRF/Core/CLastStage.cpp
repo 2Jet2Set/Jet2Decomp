@@ -44,7 +44,7 @@ void CLastStage::Exec0Default() {
 // Status: matching
 void CLastStage::DrawListDefault(unsigned phase) {
 	if (phase == eDRAWPHASE_BLENDED1) {
-		TranslateCoord(&g_lastStagePlace.x);
+		TranslateCoord(&g_lastStagePlace);
 		for (UINT i = 0; i < 4; i++) {
 			this->models[i]->Draw(this->animations[i], this->frames[i]);
 		}

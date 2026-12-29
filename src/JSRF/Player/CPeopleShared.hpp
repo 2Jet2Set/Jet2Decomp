@@ -20,7 +20,7 @@ struct CPeopleShared {
 	D3DVECTOR        positions[4];  // 0x08
 	float            speeds[4];     // 0x38
 	Angles           angles[4];     // 0x48
-	float            directions[4][4]; // 0x78, the angles as vectors
+	D3DVECTOR4       directions[4]; // 0x78, the angles as vectors
 	int              shadowAngle;   // 0xB8, where the shadows of the people fall
 	FRNG             random;        // 0xBC, starts at 0x7B
 	CModel **        models;        // 0xC0, of the people's file

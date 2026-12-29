@@ -23,12 +23,12 @@ CFadingModel::CFadingModel(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UI
 	this->frame = 0.0f;
 	this->fade = 1.0f;
 	this->kind = kind;
-	StoreMatrix(this->matrix);
+	StoreMatrix(&this->matrix);
 	memset(this->handles, 0, sizeof(this->handles));
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager != NULL) {
 		D3DVECTOR4 position;
-		TransformVertex(&position.x, NULL);
+		TransformVertex((D3DVECTOR *)&position, NULL);
 		if (kind == eFADINGMODEL_NOISETANK) {
 			position.y += 10.0f;
 		}
@@ -75,7 +75,7 @@ void CFadingModel::Exec0Default() {
 				for (UINT i = 0; i < 2; i++) {
 					D3DVECTOR4 position;
 					this->model->LoadMeshMatrix(nodes[i]);
-					TransformVertex(&position.x, NULL);
+					TransformVertex((D3DVECTOR *)&position, NULL);
 					manager->SetPosition(this->handles[i], (D3DVECTOR *)&position);
 				}
 				break;
@@ -89,7 +89,7 @@ void CFadingModel::Exec0Default() {
 				for (UINT i = 0; i < 4; i++) {
 					D3DVECTOR4 position;
 					this->model->LoadMeshMatrix(nodes[i]);
-					TransformVertex(&position.x, NULL);
+					TransformVertex((D3DVECTOR *)&position, NULL);
 					manager->SetPosition(this->handles[i], (D3DVECTOR *)&position);
 				}
 				break;
@@ -102,7 +102,7 @@ void CFadingModel::Exec0Default() {
 // Address: 0x000C47F0
 // Status: matching
 void CFadingModel::DrawListDefault(unsigned phase) {
-	MultiMatrix(this->matrix);
+	MultiMatrix(&this->matrix);
 	switch (phase) {
 	case eDRAWPHASE_SORTED2:
 		this->model->alphaOverride = this->fade;
@@ -110,7 +110,7 @@ void CFadingModel::DrawListDefault(unsigned phase) {
 		break;
 	case eDRAWPHASE_DEPTH2: {
 		D3DVECTOR position;
-		TransformVertex(&position.x, NULL);
+		TransformVertex(&position, NULL);
 		this->m_fZ = position.z;
 		break;
 	}
@@ -150,7 +150,7 @@ CKigurumiPiece::CKigurumiPiece(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	}
 	PushIdentityMatrix();
 	Rotate(&rotation);
-	TransformNormal(&this->direction.x, &direction->x);
+	TransformNormal(&this->direction, direction);
 	PopMatrix();
 	memset(&this->query, 0, sizeof(this->query));
 	this->query.mask = eSURFACEMASK_ALL;
@@ -180,7 +180,7 @@ void CKigurumiPiece::Exec0Default() {
 // Status: matching
 void CKigurumiPiece::DrawListDefault(unsigned phase) {
 	if (this->life > 0.0f) {
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateY(this->heading);
 		RotateY(this->spin);
 		RotateY(this->tilt);
@@ -191,7 +191,7 @@ void CKigurumiPiece::DrawListDefault(unsigned phase) {
 			break;
 		case eDRAWPHASE_DEPTH2: {
 			D3DVECTOR transformed;
-			TransformVertex(&transformed.x, NULL);
+			TransformVertex(&transformed, NULL);
 			this->m_fZ = transformed.z;
 			break;
 		}

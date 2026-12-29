@@ -307,7 +307,7 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 		}
 		g_pMGameGLInterface->SetDepthBias(-22.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -330,11 +330,11 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 				g_pMGameGLInterface->SetMaterialPart(badge->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, material);
 				PopMatrix();
 				PushMatrix();
-				TranslateNegativeCoord(&badge->icon->meshes->placement.position.x);
+				TranslateNegativeCoord(&badge->icon->meshes->placement.position);
 				Translate(badge->iconPosition.x, badge->iconPosition.y, badge->iconPosition.z);
-				TranslateCoord(&badge->icon->meshes->placement.position.x);
+				TranslateCoord(&badge->icon->meshes->placement.position);
 				Scale(0.3f, 0.3f, 0.3f);
-				TranslateNegativeCoord(&badge->icon->meshes->placement.position.x);
+				TranslateNegativeCoord(&badge->icon->meshes->placement.position);
 				badge->icon->Draw(NULL, 0.0f);
 				PopMatrix();
 				if (this->quad != NULL) {

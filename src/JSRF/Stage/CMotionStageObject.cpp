@@ -66,7 +66,7 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 		this->soundHandle = -1;
 		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.modelKey);
 		if (this->model != NULL) {
-			this->radius = this->model->meshes->sphere.w;
+			this->radius = this->model->meshes->sphere.radius;
 			if (this->data.motionKey != -1) {
 				this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.motionKey);
 				if (this->data.flags & RECORD_RANDOM_START) {
@@ -318,9 +318,9 @@ void CMotionStageObject::Exec1Default() {
 			D3DVECTOR rotated;
 			if (CharacterHitFromContacts(&this->sphereQuery.results, &hit) == 1 && hit.strength > 0.4f) {
 				if (hit.offCentre < 0.0f) {
-					RotateVectorY(&rotated.x, &hit.direction.x, 0x4000);
+					RotateVectorY(&rotated, &hit.direction, 0x4000);
 				} else {
-					RotateVectorY(&rotated.x, &hit.direction.x, -0x4000);
+					RotateVectorY(&rotated, &hit.direction, -0x4000);
 				}
 				float side = 1.0f - hit.offCentre;
 				this->velocity.x = rotated.x * side * hit.strength * this->data.hitSpeed;
@@ -365,8 +365,8 @@ void CMotionStageObject::DrawListDefault(unsigned phase) {
 				if (this->model->alphaOverride != 0.0f) {
 					D3DVECTOR origin = { 0.0f, 0.0f, 0.0f };
 					PushMatrix();
-					LoadMatrix(this->matrix);
-					TransformVertex(&origin.x, NULL);
+					LoadMatrix(&this->matrix);
+					TransformVertex(&origin, NULL);
 					this->model->stage1VOffset = this->lightValue;
 					this->model->Draw(this->motion, this->frame);
 					PopMatrix();
@@ -378,10 +378,10 @@ void CMotionStageObject::DrawListDefault(unsigned phase) {
 			break;
 		case eDRAWPHASE_DEPTH1:
 			PushMatrix();
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
-			StoreMatrix(this->matrix);
+			StoreMatrix(&this->matrix);
 			this->visibility = GetModelVisibility(this->model, &this->depth);
 			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
 				this->visible = 1;

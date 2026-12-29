@@ -19,12 +19,12 @@ inline CMissionGeometry::~CMissionGeometry() {
 // Address: 0x000C1300
 // Status: matching
 // Turns the direction (0, 0, 1) by the angles (x is negated) into out.
-void CMissionGeometry::DirectionFromAngles(int * angles, float * out) {
+void CMissionGeometry::DirectionFromAngles(int * angles, D3DVECTOR * out) {
 	PushIdentityMatrix();
 	RotateY(angles[1]);
 	RotateX(-angles[0]);
 	RotateZ(angles[2]);
-	TransformNormal(out, g_unitZ);
+	TransformNormal(out, (D3DVECTOR *)&g_unitZ);
 	PopMatrix();
 }
 
@@ -32,10 +32,10 @@ void CMissionGeometry::DirectionFromAngles(int * angles, float * out) {
 // Status: matching
 // How visible the object is: 1 up to nearLimit, 2 up to fadeStart, 3 up to farLimit (the object's alpha falls
 // from 1 to 0 there), 0 beyond that or outside the view.
-int CMissionGeometry::GetVisibility(CModel * object, D3DVECTOR4 * position, float nearLimit, float fadeStart, float farLimit) {
+int CMissionGeometry::GetVisibility(CModel * object, Sphere * sphere, float nearLimit, float fadeStart, float farLimit) {
 	int result;
-	float depth = position->z;
-	if (!(depth > farLimit) && g_pMGameGLInterface->SphereVisibility(position)) {
+	float depth = sphere->centre.z;
+	if (!(depth > farLimit) && g_pMGameGLInterface->SphereVisibility(sphere)) {
 		if (depth <= nearLimit) {
 			result = eVISIBILITY_NEAR;
 			object->alphaOverride = 1.0f;
@@ -109,7 +109,7 @@ void CMissionGeometry::ReflectContact(D3DVECTOR * out, ColliderResult * contact,
 // Sets the heading in angles[1] at right angles to the direction: a quarter turn past it, seen from the old
 // heading, or with halfTurn a quarter turn short of it. When one of the two has no heading, the old one is
 // turned by a quarter.
-void CMissionGeometry::TurnToSide(float * direction, int * angles, int halfTurn) {
+void CMissionGeometry::TurnToSide(D3DVECTOR * direction, int * angles, int halfTurn) {
 	BOOL straight = FALSE;
 	int offset = halfTurn != 0 ? 0x4000 : -0x4000;
 	D3DVECTOR forward;
@@ -117,7 +117,7 @@ void CMissionGeometry::TurnToSide(float * direction, int * angles, int halfTurn)
 	RotateY(angles[1]);
 	RotateX(-angles[0]);
 	RotateZ(angles[2]);
-	TransformNormal(&forward.x, g_unitZ);
+	TransformNormal(&forward, (D3DVECTOR *)&g_unitZ);
 	PopMatrix();
 	int heading;
 	if (forward.z == 0.0f && forward.x == 0.0f) {
@@ -126,10 +126,10 @@ void CMissionGeometry::TurnToSide(float * direction, int * angles, int halfTurn)
 		heading = ATan(forward.x, forward.z);
 	}
 	int target;
-	if (direction[2] == 0.0f && direction[0] == 0.0f) {
+	if (direction->z == 0.0f && direction->x == 0.0f) {
 		straight = TRUE;
 	} else {
-		target = ATan(direction[0], direction[2]);
+		target = ATan(direction->x, direction->z);
 	}
 	if (straight) {
 		angles[1] += offset;
@@ -216,13 +216,13 @@ void CMissionGeometry::DrawTagMarker(UINT tag) {
 		CSysTagManagerChild * child = g_lpTagManager.FindTag(tag);
 		if (child != NULL && child->stamina > 0.0f) {
 			D3DVECTOR position;
-			float matrix[16];
+			D3DMATRIX matrix;
 			PushMatrix();
-			TranslateCoord(&child->data->position.x);
-			TransformVertex(&position.x, NULL);
+			TranslateCoord(&child->data->position);
+			TransformVertex(&position, NULL);
 			IdentityMatrix();
-			StoreMatrix(matrix);
-			TranslateCoord(&position.x);
+			StoreMatrix(&matrix);
+			TranslateCoord(&position);
 			((CModel *)g_missionPlayer->tagModel)->Draw(g_missionPlayer->tagMotion, g_missionPlayer->tagFrame);
 			PopMatrix();
 		}
@@ -448,7 +448,7 @@ void CMissionGeometry::RefreshTagPosition(UINT tag) {
 	if (child != NULL) {
 		g_lpTagManager.RefreshTag(tag);
 		D3DVECTOR position;
-		TransformVertex(&position.x, &child->data->position.x);
+		TransformVertex(&position, &child->data->position);
 		position.y -= 5.0f;
 		g_lpTagManager.SetTagPosition(tag, &position);
 	}
@@ -471,7 +471,7 @@ void CMissionGeometry::TurnTowards(int * angles, D3DVECTOR * direction, int step
 	int yaw = ATan(direction->x, direction->z);
 	RotateY(-yaw);
 	D3DVECTOR local;
-	TransformNormal(&local.x, &direction->x);
+	TransformNormal(&local, direction);
 	int pitch = ATan(local.y, FAbs(local.z));
 	pitch = turnBy(angles[0], pitch, step);
 	int current = angles[1];

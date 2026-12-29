@@ -28,13 +28,13 @@ enum eFADINGMODEL {
 };
 
 struct CFadingModel : CActBase {
-	CModel * model;          // 0x44
-	Motion *    animation;    // 0x48
-	float      frame;        // 0x4C, in the animation
-	float      fade;         // 0x50
-	float      matrix[16];   // 0x54, the current matrix when it was made
-	UINT       kind;         // 0x94
-	int        handles[4];   // 0x98, the effects that follow the model
+	CModel *  model;      // 0x44
+	Motion *  animation;  // 0x48
+	float     frame;      // 0x4C, in the animation
+	float     fade;       // 0x50
+	D3DMATRIX matrix;     // 0x54, the current matrix when it was made
+	UINT      kind;       // 0x94
+	int       handles[4]; // 0x98, the effects that follow the model
 
 	CFadingModel(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT kind);
 	virtual void Exec0Default();

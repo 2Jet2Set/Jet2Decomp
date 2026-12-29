@@ -67,7 +67,7 @@ CPickupList::CPickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Miss
 
 		PushMatrix();
 		this->allocatedPickups[i].query.collider = g_collisionManager.createColliderSphere(&g_colliderSphereTemplatePickup);
-		TranslateCoord(&this->allocatedPickups[i].position.x);
+		TranslateCoord(&this->allocatedPickups[i].position);
 		g_collisionManager.TransformSphereCollider(this->allocatedPickups[i].query.collider, &g_colliderSphereTemplatePickup);
 
 		switch (this->allocatedPickups[i].type) {
@@ -222,7 +222,7 @@ void CPickupList::DrawListDefault(unsigned phase) {
 					continue;
 				}
 				PushMatrix();
-				TranslateCoord(&this->allocatedPickups[i].position.x);
+				TranslateCoord(&this->allocatedPickups[i].position);
 				Scale(this->allocatedPickups[i].scale, this->allocatedPickups[i].scale, this->allocatedPickups[i].scale);
 				switch (this->allocatedPickups[i].type) {
 					case ePICKUP_YELLOWCAN:
@@ -283,7 +283,7 @@ void CPickupList::DrawListDefault(unsigned phase) {
 					continue;
 				}
 				PushMatrix();
-				TranslateCoord(&this->allocatedPickups[i].position.x);
+				TranslateCoord(&this->allocatedPickups[i].position);
 				Scale(this->allocatedPickups[i].scale, this->allocatedPickups[i].scale, this->allocatedPickups[i].scale);
 				if (this->allocatedPickups[i].type == ePICKUP_VSITEM && this->allocatedPickups[i].drawn) {
 					g_miscFile1Pointers[13]->stage1VOffset = this->allocatedPickups[i].light;
@@ -301,18 +301,18 @@ void CPickupList::DrawListDefault(unsigned phase) {
 // Whether the origin of the current matrix is in view and nearer than 500. *out is the
 // fade: 1 up to 450, 0 at 500.
 int CActBase::GetFadeInView(float * out) {
-	D3DVECTOR4 v = { 0.0f, 0.0f, 0.0f, 5.0f };
+	Sphere sphere = { { 0.0f, 0.0f, 0.0f }, 5.0f };
 
-	TransformVertex(&v.x, NULL);
-	if (v.z > 500.0f) {
+	TransformVertex(&sphere.centre, NULL);
+	if (sphere.centre.z > 500.0f) {
 		return FALSE;
 	}
-	if (g_pMGameGLInterface->SphereVisibility(&v)) {
-		if (v.z < 450.0f) {
+	if (g_pMGameGLInterface->SphereVisibility(&sphere)) {
+		if (sphere.centre.z < 450.0f) {
 			*out = 1.0f;
 			return TRUE;
 		}
-		*out = (500.0f - v.z) * 0.02f;
+		*out = (500.0f - sphere.centre.z) * 0.02f;
 		return TRUE;
 	}
 	return FALSE;
@@ -334,7 +334,7 @@ CSpawnedGraffitiSoul::CSpawnedGraffitiSoul(CActBase * parent, eACTID index, eACT
 
 	PushMatrix();
 	this->query.collider = g_collisionManager.createColliderSphere(&g_colliderSphereTemplatePickup);
-	TranslateCoord(&soul->position.x);
+	TranslateCoord(&soul->position);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &g_colliderSphereTemplatePickup);
 	this->query.mask1 = 1 << eCOLLIDERTYPE_GRAFFITISOUL;
 	this->query.mask2 = 1 << eCOLLIDERTYPE_TAKESSOULS;
@@ -382,14 +382,14 @@ void CSpawnedGraffitiSoul::DrawListDefault(unsigned phase) {
 			return;
 		}
 		PushMatrix();
-		TranslateCoord(&this->soul.position.x);
+		TranslateCoord(&this->soul.position);
 		Appear(this, &this->inView, &this->fade);
 		PopMatrix();
 	} else if (this->inView != FALSE) {
 		switch (phase) {
 			case eDRAWPHASE_SORTED3:
 				PushMatrix();
-				TranslateCoord(&this->soul.position.x);
+				TranslateCoord(&this->soul.position);
 				this->model->stage1VOffset = this->light;
 				this->model->alphaOverride = this->fade;
 				this->model->Draw((Motion *)this->animation, this->animFrame);
@@ -400,7 +400,7 @@ void CSpawnedGraffitiSoul::DrawListDefault(unsigned phase) {
 				break;
 			case eDRAWPHASE_DEPTH3: {
 				D3DVECTOR v;
-				TransformVertex(&v.x, &this->soul.position.x);
+				TransformVertex(&v, &this->soul.position);
 				this->m_fZ = v.z;
 				break;
 			}
@@ -480,7 +480,7 @@ CMysteryTape::CMysteryTape(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, My
 
 	PushMatrix();
 	this->query.collider = g_collisionManager.createColliderSphere(&g_colliderSphereTemplatePickup);
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &g_colliderSphereTemplatePickup);
 	PopMatrix();
 	this->query.mask1 = 1 << eCOLLIDERTYPE_MYSTERYTAPE;
@@ -535,21 +535,21 @@ void CMysteryTape::DrawListDefault(unsigned phase) {
 			return;
 		}
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		Appear(this, &this->inView, &this->fade);
 		PopMatrix();
 	} else if (this->inView != FALSE) {
 		switch (phase) {
 			case eDRAWPHASE_SORTED3:
 				PushMatrix();
-				TranslateCoord(&this->position.x);
+				TranslateCoord(&this->position);
 				this->model->stage1VOffset = this->light;
 				this->model->Draw((Motion *)this->animation, this->animFrame);
 				PopMatrix();
 				break;
 			case eDRAWPHASE_DEPTH3: {
 				D3DVECTOR v;
-				TransformVertex(&v.x, &this->position.x);
+				TransformVertex(&v, &this->position);
 				this->m_fZ = v.z;
 				break;
 			}
@@ -611,7 +611,7 @@ void CMysteryTapeCollectView::Exec0FreezeCam() {
 	CameraBlock out;
 
 	PushIdentityMatrix();
-	TranslateCoord(&player->position.x);
+	TranslateCoord(&player->position);
 	RotateX(player->drawAngles[0]);
 	RotateZ(player->drawAngles[2]);
 	RotateY(player->drawAngles[1] + 0x8000);
@@ -660,7 +660,7 @@ void CMysteryTapeCollectView::DrawListFreezeCam(unsigned phase) {
 		}
 		g_pMGameGLInterface->setViewport(&this->m_Viewport);
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 1.0f, 5000.0f);
-		LookAt(&this->cameraPosition.x, &this->cameraTarget.x, this->cameraRoll);
+		LookAt(&this->cameraPosition, &this->cameraTarget, this->cameraRoll);
 		g_stageRegions.UpdateVisibleRegions(&this->cameraPosition);
 		g_lightStack.LoadLightSettings(&this->cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);

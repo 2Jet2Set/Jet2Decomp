@@ -36,7 +36,7 @@ float g_scratchFloat = 0;
 
 // Address: 0x0014B7A0
 // Status: matching
-__declspec(naked) BOOL __fastcall SpheresOverlap(float * out, CollisionSphere * sphereA, CollisionSphere * sphereB) {
+__declspec(naked) BOOL __fastcall SpheresOverlap(float * out, Sphere * sphereA, Sphere * sphereB) {
 __asm {
 	mov eax, dword ptr [esp+4]
 	movss xmm0, dword ptr [edx]

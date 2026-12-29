@@ -135,7 +135,7 @@ extern D3DMATRIX      g_projectionBuffer;           // the projection matrix bef
 // view, read by ClassifySphere and IsPointInView); the current world matrix pointer after them
 // (g_worldMatrixPtr) is a static of DeviceLights.cpp
 extern float          g_viewVolume[4][2];
-extern __declspec(align(32)) D3DVECTOR4 g_viewSphere; // the sphere of WorldSphereVisibility in view space
+extern __declspec(align(32)) Sphere g_viewSphere; // the sphere of WorldSphereVisibility in view space
 extern __declspec(align(32)) D3DVECTOR4 g_viewPoint; // the point of WorldPointVisibility in view space
 
 struct CMGameGL;
@@ -251,7 +251,7 @@ struct CDeviceLights : CColourPacker {
 	virtual HRESULT __stdcall SetLightsEnabled(int index, BOOL enable);             // 0x001530F0
 	virtual HRESULT __stdcall TransformLights(int index);                          // 0x00152FE0
 	virtual int     __stdcall ListEnabledPointLights();                                   // 0x001531E0
-	virtual int     __stdcall UpdateLightsForSphere(D3DVECTOR4 * sphere);                // 0x00153240
+	virtual int     __stdcall UpdateLightsForSphere(Sphere * sphere);                // 0x00153240
 	virtual int     __stdcall EnableListedLights();                                   // 0x001532A0
 	HRESULT __stdcall FreeLight(UINT index);                                 // 0x00152DE0
 	void    __stdcall SetLightEnabled(UINT index, BOOL enable);                    // 0x00153080
@@ -265,11 +265,11 @@ extern const IID IID_CPixelShader;
 extern const IID IID_CDeviceLights;
 
 float __cdecl ReciprocalEstimate(float x);                                    // 0x00186A90
-void __fastcall TransformVertex(float * out, float * v);                // 0x001BAB20
+void __fastcall TransformVertex(D3DVECTOR * out, D3DVECTOR * v);                // 0x001BAB20
 float __fastcall Cos(int x);                                            // 0x0014C640
 float __fastcall Tan(int x);                                            // 0x0014C660
 int   __cdecl ATan(float x, float y);                                   // 0x0014C7D0
-UINT  __fastcall ClassifySphere(D3DVECTOR4 * sphere);                     // 0x00153B70
+UINT  __fastcall ClassifySphere(Sphere * sphere);                     // 0x00153B70
 UINT  __fastcall IsPointInView(D3DVECTOR4 * point);                      // 0x00153D00
 void  __fastcall transpose(D3DMATRIX * mat);                            // 0x00154250
 

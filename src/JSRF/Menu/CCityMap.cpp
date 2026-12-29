@@ -104,9 +104,9 @@ void CCityMap::DrawListCoveredPause(unsigned pass) {
         case eDRAWPHASE_SORTED2:
         case eDRAWPHASE_CAMERA: {
             PushIdentityMatrix();
-            TranslateCoord(&this->eye.x);
+            TranslateCoord(&this->eye);
             RotateCoord(this->angles, 0);
-            LookAt(&this->target.x, &origin.x, 0);
+            LookAt(&this->target, &origin, 0);
             LightSettings light = *g_lightStack.currentPart;
             light.lightDirection1.x = 0.0f;
             light.lightDirection1.y = 0.0f;
@@ -121,11 +121,11 @@ void CCityMap::DrawListCoveredPause(unsigned pass) {
                 if (this->stagePieces[i] != NULL) this->stagePieces[i]->Draw(NULL, 0.0f);
                 if (this->stageNames[i] != NULL) {
                     PushMatrix();
-                    TransformVertex(&projected.x, &this->stagePieces[i]->meshes->placement.position.x);
+                    TransformVertex(&projected, &this->stagePieces[i]->meshes->placement.position);
                     g_pMGameGLInterface->ProjectToScreen(screen, &projected);
                     PopMatrix();
                     PushIdentityMatrix();
-                    TranslateCoord(&this->offset.x);
+                    TranslateCoord(&this->offset);
                     TranslateX(screen[0] * 0.1f);
                     TranslateY(screen[1] * -0.1f);
                     this->stageNames[i]->Draw(NULL, 0.0f);

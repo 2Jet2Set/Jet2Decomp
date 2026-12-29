@@ -38,12 +38,12 @@ float StageBin::ListSorted() {
 				StageObject * object = &this->fileVisuals->groups[i].objects[k];
 				if (object->type == 1 && this->models[object->model].model != NULL) {
 					PushMatrix();
-					MultiMatrix(object->matrix);
+					MultiMatrix(&object->matrix);
 					D3DVECTOR centre;
-					TransformVertex(&centre.x, &this->models[object->model].model->meshes->sphere.x);
+					TransformVertex(&centre, &this->models[object->model].model->meshes->sphere.centre);
 					this->draws[this->drawCount].object = object;
 					this->draws[this->drawCount].depth = centre.z;
-					float back = centre.z + this->models[object->model].model->meshes->sphere.w;
+					float back = centre.z + this->models[object->model].model->meshes->sphere.radius;
 					if (centre.z >= 0.0f) {
 						this->draws[this->drawCount].key = *(DWORD *)&back | 0x80000000;
 					} else {
@@ -143,12 +143,12 @@ void CTalkRegistry::TestTriggers() {
 			if (trigger->talking) {
 				if (trigger->characterId == character->id) {
 					if (character->character.boundsOnly) {
-						if (IsInVolume(&trigger->position, character->character.bounds)) {
+						if (IsInVolume(&trigger->position, &character->character.bounds)) {
 							hit = TRUE;
 						}
-					} else if (IsInVolume(&trigger->position, character->character.bounds2)) {
+					} else if (IsInVolume(&trigger->position, &character->character.bounds2)) {
 						hit = TRUE;
-					} else if (IsInVolume(&trigger->position, character->character.bounds) && !trigger->talkPressed) {
+					} else if (IsInVolume(&trigger->position, &character->character.bounds) && !trigger->talkPressed) {
 						hit = TRUE;
 					}
 					if (hit) {
@@ -160,12 +160,12 @@ void CTalkRegistry::TestTriggers() {
 			} else {
 				if (trigger->canStart) {
 					if (character->character.boundsOnly) {
-						if (IsInVolume(&trigger->position, character->character.bounds)) {
+						if (IsInVolume(&trigger->position, &character->character.bounds)) {
 							hit = TRUE;
 						}
-					} else if (IsInVolume(&trigger->position, character->character.bounds2)) {
+					} else if (IsInVolume(&trigger->position, &character->character.bounds2)) {
 						hit = TRUE;
-					} else if (IsInVolume(&trigger->position, character->character.bounds)) {
+					} else if (IsInVolume(&trigger->position, &character->character.bounds)) {
 						if (trigger->talkPressed) {
 							hit = TRUE;
 						}
@@ -224,8 +224,8 @@ TalkCharLive::TalkCharLive(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 			this->records[i].startFlags = 0;
 			this->records[i].speedAtStart = 0;
 			PushIdentityMatrix();
-			LoadMatrix(talkChar->entries[i].matrix);
-			TransformVertex((float *)&this->records[i].position, NULL);
+			LoadMatrix(&talkChar->entries[i].matrix);
+			TransformVertex(&this->records[i].position, NULL);
 			MatrixAngles(this->records[i].startAngles);
 			PopMatrix();
 			this->records[i].movementState = MOVESTATE_TALKWAIT;
@@ -251,10 +251,10 @@ TalkCharLive::TalkCharLive(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	}
 	this->marker = g_pointRegistry.AddPoint(ePOINTTYPE_TALKCHARACTER, TRUE, -1, -1);
 	PushIdentityMatrix();
-	LoadMatrix((float *)talkChar->matrix);
+	LoadMatrix(&talkChar->matrix);
 	TranslateY(15.0f);
 	D3DVECTOR position;
-	TransformVertex((float *)&position, NULL);
+	TransformVertex(&position, NULL);
 	g_pointRegistry.SetPointPosition(this->marker, &position);
 	PopMatrix();
 	g_pointRegistry.SetPointEnabled(this->marker, FALSE);

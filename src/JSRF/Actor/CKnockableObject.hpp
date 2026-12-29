@@ -6,7 +6,7 @@ when something hits it, slides, falls and comes to rest.
 #ifndef CKNOCKABLEOBJECT_HPP
 #define CKNOCKABLEOBJECT_HPP
 
-#include "../Stage/CMotionStageObject.hpp" // CharacterHitInfo, CharacterHitFromContacts, RotateVectorY, NewAnimation
+#include "../Stage/CMotionStageObject.hpp" // CharacterHitInfo, CharacterHitFromContacts, NewAnimation
 #include "../Stage/StageObjectHelpers.hpp" // SetMeshPartColour
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -74,7 +74,7 @@ struct CKnockableObject : CActBase {
 	D3DVECTOR             velocity;    // 0x11C
 	float                 radius;      // 0x128
 	int                   alpha;       // 0x12C
-	float                 matrix[16];  // 0x130
+	D3DMATRIX             matrix;  // 0x130
 	int                   visibility;   // an eMODELVISIBILITY
 	float                 depth;   // depth from GetModelVisibility, becomes m_fZ
 	CollisionQuery        query;       // 0x178

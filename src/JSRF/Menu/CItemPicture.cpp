@@ -174,7 +174,7 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 			}
 			g_pMGameGLInterface->SetDepthBias(-24.0f);
 			PushIdentityMatrix();
-			TranslateCoord(&this->offset.x);
+			TranslateCoord(&this->offset);
 			LightSettings light = *g_lightStack.currentPart;
 			light.lightDirection1.x = 0.0f;
 			light.lightDirection1.y = 0.0f;
@@ -186,7 +186,7 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 			g_lightStack.SetPart(&light);
 			g_lightStack.ApplyPartLights(FALSE);
 			if (this->scale > 1.0f) {
-				TranslateCoord(&g_itemPictureOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
+				TranslateCoord(&g_itemPictureOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4]);
 			}
 			if (this->current >= 0 || this->state == STATE_ROULETTE) {
 				if (this->models[11] != NULL) {
@@ -195,9 +195,9 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 						this->models[11]->SetPartColour((rint(this->alpha2 * 255.0f) << 24) | 0xFFFFFF);
 					}
 					if (this->scale > 1.0f) {
-						TranslateCoord(&this->models[11]->meshes->placement.position.x);
+						TranslateCoord(&this->models[11]->meshes->placement.position);
 						Scale(this->scale, this->scale, this->scale);
-						TranslateNegativeCoord(&this->models[11]->meshes->placement.position.x);
+						TranslateNegativeCoord(&this->models[11]->meshes->placement.position);
 					}
 					this->models[11]->Draw(0, 0);
 					if (this->alpha2 < 1.0f) {
@@ -217,9 +217,9 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 						this->models[index]->SetPartColour((rint(this->alpha * 255.0f) << 24) | 0xFFFFFF);
 					}
 					if (this->scale > 1.0f) {
-						TranslateCoord(&this->models[index]->meshes->placement.position.x);
+						TranslateCoord(&this->models[index]->meshes->placement.position);
 						Scale(this->scale, this->scale, this->scale);
-						TranslateNegativeCoord(&this->models[index]->meshes->placement.position.x);
+						TranslateNegativeCoord(&this->models[index]->meshes->placement.position);
 					}
 					this->models[index]->Draw(0, 0);
 					if (this->alpha < 1.0f) {
@@ -229,11 +229,11 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 					if (this->state >= STATE_FADES_IN && this->state <= STATE_PULSES) {
 						g_pMGameGLInterface->SetDepthBias(-24.1f);
 						PushMatrix();
-						TranslateCoord(&this->models[index]->meshes->placement.position.x);
+						TranslateCoord(&this->models[index]->meshes->placement.position);
 						float grow = this->pulse * 5.0f;
 						float s = grow * this->scale + 1.0f;
 						Scale(s, s, this->scale);
-						TranslateNegativeCoord(&this->models[index]->meshes->placement.position.x);
+						TranslateNegativeCoord(&this->models[index]->meshes->placement.position);
 						if (this->pulse < 1.0f) {
 							this->models[index]->SetPartColour((rint((1.0f - this->pulse) * 255.0f) << 24) | 0xFFFFFF);
 						}

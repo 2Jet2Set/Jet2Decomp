@@ -60,7 +60,7 @@ struct MotionStageEntry {
 	D3DVECTOR                velocity;       // 0xE4
 	int                      turnAngle;
 	int                      alpha;          // 0xF4
-	float                    matrix[16];     // 0xF8
+	D3DMATRIX                matrix;     // 0xF8
 	int                      visibility;      // an eMODELVISIBILITY
 	float                    depth;      // from GetModelVisibility, becomes m_fZ
 	int                      stateFrames;

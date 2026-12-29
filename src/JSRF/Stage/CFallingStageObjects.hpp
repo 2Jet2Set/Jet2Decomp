@@ -59,7 +59,7 @@ struct FallingObject {
 	D3DVECTOR             velocity;       // 0xD0
 	float                 radius;         // 0xDC
 	int                   alpha;
-	float                 matrix[16];     // 0xE4
+	D3DMATRIX             matrix;     // 0xE4
 	int                   visibility;
 	float                 depth;      // becomes the action's m_fZ
 	CollisionQuery        query;          // 0x12C

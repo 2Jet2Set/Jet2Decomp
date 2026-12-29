@@ -602,7 +602,7 @@ void CPlayer::Exec1Default() {
 			zero.z = 0.0f;
 			PushMatrix();
 			((CModel *)this->models[this->modelIndex])->LoadMeshMatrix(g_holdBoneIndices[i]);
-			TransformVertex((float *)&this->holdPositions[i], (float *)&zero);
+			TransformVertex(&this->holdPositions[i], &zero);
 			PopMatrix();
 		}
 	}
@@ -640,7 +640,7 @@ void CPlayer::Exec1Default() {
 		RotateX(this->angles[0]);
 		RotateZ(this->angles[2]);
 		RotateY(this->angles[1] + 0x8000);
-		TransformNormal((float *)&dir, (float *)&back);
+		TransformNormal(&dir, &back);
 		PopMatrix();
 		if (vDot(&dir, &this->racePlaneNormal) < -0.707f) {
 			this->wrongWayFrames++;
@@ -732,7 +732,7 @@ void CPlayer::Exec1Default() {
 			CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 			if (mission != NULL) {
 				new CTalkEvent(this, eACTID_TALKEVENT, eACTFLAG_SORTED1, talk->event, -1,
-					(float *)mission->bin->talkCharacters[talk->index].matrix, NULL);
+					&mission->bin->talkCharacters[talk->index].matrix, NULL);
 				TalkCharLive * live = (TalkCharLive *)g_lpActMan->GetAction(mission->talkCharactersAllocated[talk->index]);
 				if (live != NULL) {
 					live->SetTalking(&this->position, TRUE);
@@ -918,24 +918,24 @@ void CPlayer::DrawPlayer(unsigned phase) {
 		return;
 	}
 	float fade;
-	float t[16];
+	D3DMATRIX t;
 	D3DVECTOR pts[4];
-	float parent[16];
-	TransformVertex((float *)&pts[0], (float *)&this->position);
+	D3DMATRIX parent;
+	TransformVertex(&pts[0], &this->position);
 	PushMatrix();
-	memcpy(parent, g_lpActMan->m_mParentMatrix, sizeof(parent));
-	LoadMatrix(g_lpActMan->m_mParentMatrix);
+	parent = g_lpActMan->m_mParentMatrix;
+	LoadMatrix(&g_lpActMan->m_mParentMatrix);
 	TransposeMatrix();
-	StoreMatrix(t);
-	t[3] = 0.0f;
-	t[7] = 0.0f;
-	t[11] = 0.0f;
-	t[15] = 1.0f;
-	t[12] = -(parent[12] * t[0] + parent[13] * t[4] + parent[14] * t[8]);
-	t[13] = -(parent[12] * t[1] + parent[13] * t[5] + parent[14] * t[9]);
-	t[14] = -(parent[12] * t[2] + parent[13] * t[6] + parent[14] * t[10]);
-	LoadMatrix(t);
-	TransformVertex((float *)&pts[1], (float *)&pts[0]);
+	StoreMatrix(&t);
+	t._14 = 0.0f;
+	t._24 = 0.0f;
+	t._34 = 0.0f;
+	t._44 = 1.0f;
+	t._41 = -(parent._41 * t._11 + parent._42 * t._21 + parent._43 * t._31);
+	t._42 = -(parent._41 * t._12 + parent._42 * t._22 + parent._43 * t._32);
+	t._43 = -(parent._41 * t._13 + parent._42 * t._23 + parent._43 * t._33);
+	LoadMatrix(&t);
+	TransformVertex(&pts[1], &pts[0]);
 	PopMatrix();
 	if (!g_stageRegions.IsVisible(g_stageRegions.FindRegion(&pts[1], this->region))) {
 		return;
@@ -944,15 +944,15 @@ void CPlayer::DrawPlayer(unsigned phase) {
 		return;
 	}
 	PushMatrix();
-	TranslateCoord((float *)&this->position);
-	TranslateCoord((float *)&this->drawOffset);
+	TranslateCoord(&this->position);
+	TranslateCoord(&this->drawOffset);
 	RotateX(this->drawAngles[0]);
 	RotateZ(this->drawAngles[2]);
 	RotateY(this->drawAngles[1] + 0x8000);
 	this->model(this->modelIndex)->Animate(this->pose, 0.0f);
 	{
 		D3DVECTOR p;
-		TransformVertex((float *)&p, NULL);
+		TransformVertex(&p, NULL);
 		this->m_fZ = p.z;
 	}
 	this->modelVisible = this->model(this->modelIndex)->IsVisible();
@@ -976,8 +976,8 @@ void CPlayer::DrawPlayer(unsigned phase) {
 		case eDRAWPHASE_OPAQUE2: {
 			D3DVECTOR d[2];
 			PushMatrix();
-			TranslateCoord((float *)&this->position);
-			TranslateCoord((float *)&this->drawOffset);
+			TranslateCoord(&this->position);
+			TranslateCoord(&this->drawOffset);
 			RotateX(this->drawAngles[0]);
 			RotateZ(this->drawAngles[2]);
 			RotateY(this->drawAngles[1] + 0x8000);
@@ -1089,7 +1089,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 			if (this->throwPending == 0 && this->heldItem == ITEM_BALL) {
 				PushMatrix();
 				this->model(0)->LoadMeshMatrix(this->attachPoints[ePLAYERPOINT_BALL].mesh);
-				TranslateCoord((float *)&this->attachPoints[ePLAYERPOINT_BALL].position);
+				TranslateCoord(&this->attachPoints[ePLAYERPOINT_BALL].position);
 				((CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xF))->Draw(NULL, 0.0f);
 				PopMatrix();
 			}
@@ -1098,8 +1098,8 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				g_alphaBlendEnabled = TRUE;
 				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 			}
-			TransformVertex((float *)&pts[2], &g_lpActMan->m_pCurrentDraw->lastCameraTarget.x);
-			TransformVertex((float *)&pts[3], (float *)&pts[3]);   // never set, and not read again
+			TransformVertex(&pts[2], &g_lpActMan->m_pCurrentDraw->lastCameraTarget);
+			TransformVertex(&pts[3], &pts[3]);   // never set, and not read again
 			float dist = vDist(&pts[2], &g_lpActMan->m_pCurrentDraw->cameraTarget);
 			if (dist < GS(GIZA_CAMTRT_ND)) {
 				dist = GS(GIZA_CAMTRT_NR);
@@ -1109,7 +1109,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				GS_LERP(dist, GIZA_CAMTRT_ND, GIZA_CAMTRT_XD, GIZA_CAMTRT_NR, GIZA_CAMTRT_XR);
 			}
 			D3DVECTOR4 v;
-			TransformVertex((float *)&v, (float *)&this->position);
+			TransformVertex((D3DVECTOR *)&v, &this->position);
 			if (v.z < GS(GIZA_CAMZ_ND)) {
 				v.z = GS(GIZA_CAMZ_NR);
 			} else if (v.z > GS(GIZA_CAMZ_XD)) {
@@ -1131,7 +1131,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 			}
 			scale = scale * this->streakIntensity * v.z * dist;
 			if (this->modelVisible && scale > 0.0f && (GetMissionEffects() & eMISSIONEFFECT_STREAK)) {
-				TransformNormal((float *)&this->gizaModel->direction, (float *)&this->moveVector);
+				TransformNormal(&this->gizaModel->direction, &this->moveVector);
 				this->gizaModel->scale = scale;
 				this->gizaModel->alphaOverride = fade;
 				this->gizaModel->stage1VOffset = this->lightValue;
@@ -1238,7 +1238,7 @@ void CPlayer::PlaceOnPath(D3DVECTOR * base, D3DVECTOR * dir, GrindPathNode * poi
 	PushIdentityMatrix();
 	BOOL flipped = this->FaceAlong(dir, &this->railNormal, FALSE, TRUE);
 	TransposeMatrix();
-	TransformNormal((float *)&v, (float *)&this->railNormal);
+	TransformNormal(&v, &this->railNormal);
 	int roll = ATan(-v.x, v.y);
 	PopMatrix();
 	this->MoveOnPath(&a, points, count, &index, &t, backwards, this->pathStep);
@@ -1250,7 +1250,7 @@ void CPlayer::PlaceOnPath(D3DVECTOR * base, D3DVECTOR * dir, GrindPathNode * poi
 	PushIdentityMatrix();
 	this->FaceAlong(&d, &this->railNormal, flipped, FALSE);
 	RotateZ(roll);
-	TransformNormal((float *)&w, (float *)&up);
+	TransformNormal(&w, &up);
 	this->angles[0] = this->Pitch(&w);
 	this->angles[2] = this->Roll(&w);
 	PopMatrix();
@@ -1258,7 +1258,7 @@ void CPlayer::PlaceOnPath(D3DVECTOR * base, D3DVECTOR * dir, GrindPathNode * poi
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
 	TransposeMatrix();
-	TransformNormal((float *)&q, (float *)&d);
+	TransformNormal(&q, &d);
 	this->angles[1] = ATan(q.x, q.z);
 	PopMatrix();
 	float f = this->pathStep / this->pathLookahead;
@@ -1695,15 +1695,15 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->verticalGrind = 0;
 	this->grindYaw = 0;
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
 	RotateY(this->angles[1]);
-	TransformVertex(&this->bodyPoints[0].x, &this->probePoints[3].x);
-	TransformVertex(&this->bodyPoints[1].x, &this->probePoints[4].x);
-	TransformVertex(&this->bodyPoints[2].x, &this->probePoints[5].x);
-	TransformVertex(&this->bodyPoints[3].x, &this->probePoints[6].x);
-	TransformVertex(&this->bodyPoints[4].x, &this->probePoints[7].x);
+	TransformVertex(&this->bodyPoints[0], &this->probePoints[3]);
+	TransformVertex(&this->bodyPoints[1], &this->probePoints[4]);
+	TransformVertex(&this->bodyPoints[2], &this->probePoints[5]);
+	TransformVertex(&this->bodyPoints[3], &this->probePoints[6]);
+	TransformVertex(&this->bodyPoints[4], &this->probePoints[7]);
 	PopMatrix();
 	this->hasSprayCan = 0;
 	this->sprayCanFrames = 0;
@@ -1967,11 +1967,11 @@ void CPlayer::PlaceAt(D3DVECTOR * position, int * angles, float speed, float sti
 	this->verticalSpeed = 0.0f;
 	this->stickLean = stickLean;
 	PushIdentityMatrix();
-	TranslateCoord(&position->x);
+	TranslateCoord(position);
 	RotateX(angles[0]);
 	RotateY(angles[1]);
 	RotateZ(angles[2]);
-	TransformVertex(&this->position.x, NULL);
+	TransformVertex(&this->position, NULL);
 	MatrixAngles(&this->angles[0]);
 	PopMatrix();
 	for (int i = 0; i < 3; i++) {
@@ -2029,7 +2029,7 @@ void CPlayer::CreateLandingEffect() {
 	PushIdentityMatrix();
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
-	TransformNormal((float *)&dir, &up.x);
+	TransformNormal(&dir, &up);
 	PopMatrix();
 	CEffectManager * child = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (child != NULL) {
@@ -2111,7 +2111,7 @@ int CPlayer::DownHeading(int * angles) {
 	RotateX(angles[0]);
 	RotateZ(angles[2]);
 	TransposeMatrix();
-	TransformNormal(&dir.x, &down.x);
+	TransformNormal(&dir, &down);
 	PopMatrix();
 	if (dir.x == 0.0f && dir.z == 0.0f) {
 		return angles[1];
@@ -2351,9 +2351,9 @@ int CPlayer::PushDirection(D3DVECTOR * from, D3DVECTOR * to) {
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
 	RotateY(this->angles[1]);
-	TransformNormal((float *)&dir, &forward.x);
+	TransformNormal(&dir, &forward);
 	InverseMatrix();
-	TransformVertex((float *)&local, (float *)&d);
+	TransformVertex(&local, &d);
 	PopMatrix();
 	if (FAbs(this->speedForwards) > 1.3888888f) {
 		if (vDot(&dir, &d) < 0.0f) {
@@ -2388,9 +2388,9 @@ int CPlayer::PushDirectionAtPitch(D3DVECTOR * from, D3DVECTOR * to, int angleX) 
 	PushIdentityMatrix();
 	RotateY(this->angles[1]);
 	RotateX(angleX);
-	TransformNormal((float *)&dir, &forward.x);
+	TransformNormal(&dir, &forward);
 	InverseMatrix();
-	TransformVertex((float *)&local, (float *)&d);
+	TransformVertex(&local, &d);
 	PopMatrix();
 	if (FAbs(this->speedForwards) > 1.3888888f) {
 		if (vDot(&dir, &d) < 0.0f) {
@@ -2776,11 +2776,11 @@ CPlayerStandIn::CPlayerStandIn(UINT charId, D3DVECTOR * position, int * angles, 
 	this->record->startFlags = 0;
 	this->record->speedAtStart = 0;
 	PushIdentityMatrix();
-	TranslateCoord((float *)position);
+	TranslateCoord(position);
 	RotateX(angles[0]);
 	RotateY(angles[1]);
 	RotateZ(angles[2]);
-	TransformVertex((float *)&this->record->position, NULL);
+	TransformVertex(&this->record->position, NULL);
 	MatrixAngles(this->record->startAngles);
 	PopMatrix();
 	this->record->movementState = MOVESTATE_EVENT;
@@ -2904,18 +2904,18 @@ void MatrixAngles(int * angles) {
 	up.x = 0.0f;
 	up.y = 1.0f;
 	up.z = 0.0f;
-	TransformNormal((float *)&y, &up.x);
+	TransformNormal(&y, &up);
 	ahead.x = 0.0f;
 	ahead.y = 0.0f;
 	ahead.z = 1.0f;
-	TransformNormal((float *)&z, &ahead.x);
+	TransformNormal(&z, &ahead);
 	angles[0] = -ATan(-y.z, y.y);
 	angles[2] = ATan(-y.x, FSqrt(y.y * y.y + y.z * y.z));
 	PushIdentityMatrix();
 	RotateX(angles[0]);
 	RotateZ(angles[2]);
 	InverseMatrix();
-	TransformNormal((float *)&t, (float *)&z);
+	TransformNormal(&t, &z);
 	PopMatrix();
 	angles[1] = ATan(t.x, t.z);
 }

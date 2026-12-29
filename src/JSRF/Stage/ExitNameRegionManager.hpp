@@ -10,39 +10,29 @@ made by the mission's commands, and the members, one per CPlayer, that are teste
 #include <xtl.h>
 #include "../Core/GameHelpers.hpp"
 
-// The planes of a volume, as in TagVolume
-struct ExitNameVolume {
-	D3DVECTOR points[6];  // 0x00
-	D3DVECTOR normals[6]; // 0x48
-};
-
 // A region in the mission file: the volume, and what a member gets while it is inside
 struct ExitNameRegionSource {
-	ExitNameVolume volume;   // 0x00
-	DWORD              nameX;            // 0x90
-	DWORD              nameY;            // 0x94
-	DWORD              nameZ;            // 0x98
-	DWORD              name;     // 0x9C
+	Volume    volume;       // 0x00
+	D3DVECTOR namePosition; // 0x90
+	DWORD     name;         // 0x9C
 };
 
 struct ExitNameRegion {
-	ExitNameVolume volume;   // 0x00
-	DWORD              name;     // 0x90
-	DWORD              nameX;            // 0x94
-	DWORD              nameY;            // 0x98
-	DWORD              nameZ;            // 0x9C
-	ExitNameRegion * * prevNext; // 0xA0
-	ExitNameRegion *   next;     // 0xA4
+	Volume             volume;       // 0x00
+	DWORD              name;         // 0x90
+	D3DVECTOR          namePosition; // 0x94
+	ExitNameRegion * * prevNext;     // 0xA0
+	ExitNameRegion *   next;         // 0xA4
 };
 
 // A member; a CPlayer reads the name of the region it is in from its own
 struct ExitNameMember {
-	D3DVECTOR   position;   // 0x00
-	BOOL        active;     // 0x0C, inside a region
-	int         name;       // 0x10
-	D3DVECTOR   namePosition;     // 0x14, from the region
-	ExitNameMember * * prevNext; // 0x20
-	ExitNameMember *   next;     // 0x24
+	D3DVECTOR          position;     // 0x00
+	BOOL               active;       // 0x0C, inside a region
+	int                name;         // 0x10
+	D3DVECTOR          namePosition; // 0x14, from the region
+	ExitNameMember * * prevNext;     // 0x20
+	ExitNameMember *   next;         // 0x24
 };
 
 struct CSysExitNameRegionManager {

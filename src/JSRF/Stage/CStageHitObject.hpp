@@ -89,7 +89,7 @@ struct CStageHitObject : CActBase {
 	int                   childCount;    // 0xD8
 	float                 radius;        // 0xDC
 	int                   alpha;         // 0xE0
-	float                 matrix[16];    // 0xE4
+	D3DMATRIX             matrix;    // 0xE4
 	int                   visibility;    // 0x124, an eMODELVISIBILITY
 	float                 depth;         // 0x128, from GetModelVisibility, becomes m_fZ
 	DWORD                 unused_0x12C;

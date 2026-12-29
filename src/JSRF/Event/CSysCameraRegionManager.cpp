@@ -77,7 +77,7 @@ void CSysCameraRegionManager::TestMembers() {
 	for (CameraRegionMember * member = this->members; member != NULL; member = member->next) {
 		member->active = FALSE;
 		for (CameraRegion * region = this->regions; region != NULL; region = region->next) {
-			if (IsInVolume(&member->position, region->volume.vectors)) {
+			if (IsInVolume(&member->position, &region->volume)) {
 				member->active = TRUE;
 				member->mode = region->mode;
 				member->cameraPosition = region->cameraPosition;

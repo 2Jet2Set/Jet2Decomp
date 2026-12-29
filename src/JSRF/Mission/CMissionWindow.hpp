@@ -17,18 +17,14 @@ struct SpriteSlot {
 	DWORD  unused_0x0C;
 };
 
-struct Matrix4 {
-	float m[16];
-};
-
 // A model that AddModel has listed for the next draw
 struct QueuedModel {
-	int      layer;       // 0x00, 0 is drawn
-	CModel * model;       // 0x04
-	Matrix4 matrix;  // 0x08
-	float    depthBias;   // 0x48
-	DWORD    colour;      // 0x4C
-	DWORD    unused_0x50;
+	int       layer;     // 0x00, 0 is drawn
+	CModel *  model;     // 0x04
+	D3DMATRIX matrix;    // 0x08
+	float     depthBias; // 0x48
+	DWORD     colour;    // 0x4C
+	DWORD     unused_0x50;
 };
 
 // The parts of a mission window (CMissionWindow::SetParts, partFlags and MissionBin::missionFlags[0])
@@ -188,7 +184,7 @@ struct CMissionWindow : CActBase {
 	void StartCanAnimation();
 	void AddCans(int count);
 	void MakeThrowOrFall(int kind, int modelKind, float throwAngle);
-	void AddModel(CModel * model, float * matrix, int layer, float depthBias, DWORD colour);
+	void AddModel(CModel * model, D3DMATRIX * matrix, int layer, float depthBias, DWORD colour);
 	void SetItemRoulette(int stop);
 	BOOL IsItemRouletteDone();
 	void SetCaptionState(int index, int state);

@@ -84,7 +84,7 @@ void CClothGrid::DrawModel() {
 	this->PoseMeshes();
 	for (UINT i = 0; i < this->model->matrixCount; i++) {
 		PushMatrix();
-		LoadMatrix(this->model->matrices[i].m);
+		LoadMatrix(&this->model->matrices[i]);
 		context->SetShaderConstant(i * 4 + 11, NULL, 2);
 		PopMatrix();
 	}
@@ -100,9 +100,9 @@ void CClothGrid::PlaceNodesOnMeshes() {
 	PushIdentityMatrix();
 	for (UINT i = 0; i < this->model->matrixCount; i++) {
 		PushMatrix();
-		TranslateCoord(&mesh->placement.position.x);
+		TranslateCoord(&mesh->placement.position);
 		node = &this->nodes[mesh->matrix];
-		TransformVertex(&node->position.x, NULL);
+		TransformVertex(&node->position, NULL);
 		// z first: in the order x, y, z, or as struct copies, it compiles differently
 		node->previous.z = node->position.z;
 		node->previous.x = node->position.x;
@@ -135,15 +135,15 @@ void CClothGrid::StepNodes() {
 	UINT i;
 	int phase;
 	UINT k;
-	StoreMatrix(this->matrix);
+	StoreMatrix(&this->matrix);
 	// the anchors, where the object is now
 	for (i = 0; i < this->model->matrixCount; i++) {
 		PushMatrix();
-		TranslateCoord(&this->model->meshes[i].placement.position.x);
-		TransformVertex(&this->nodes[i].anchor.x, NULL);
-		TransformNormal(&this->nodes[i].up.x, &this->nodes[i].alongDir.x);
-		TransformNormal(winds[0], this->winds[0]);
-		TransformNormal(winds[1], this->winds[1]);
+		TranslateCoord(&this->model->meshes[i].placement.position);
+		TransformVertex(&this->nodes[i].anchor, NULL);
+		TransformNormal(&this->nodes[i].up, &this->nodes[i].alongDir);
+		TransformNormal((D3DVECTOR *)winds[0], (D3DVECTOR *)this->winds[0]);
+		TransformNormal((D3DVECTOR *)winds[1], (D3DVECTOR *)this->winds[1]);
 		PopMatrix();
 		if (this->flags & FLAG_PLACED) {
 			this->nodes[i].position.x = this->nodes[i].anchor.x;
@@ -178,7 +178,7 @@ void CClothGrid::StepNodes() {
 				float swing = (float)column * wobble;
 				float amount = (float)(swing * this->wobbleStrength) * speed * speed;
 				if (this->rows > 1) {
-					TransformNormal(&side.x, &node->normal.x);
+					TransformNormal((D3DVECTOR *)&side, &node->normal);
 				} else {
 					D3DVECTOR4 up;
 					vCopy(&up, &node->up);
@@ -202,7 +202,7 @@ void CClothGrid::StepNodes() {
 					rotation.angle = rint(FRandom() * 32768.0f);
 					PushIdentityMatrix();
 					Rotate(&rotation);
-					TransformNormal(&side.x, &side.x);
+					TransformNormal((D3DVECTOR *)&side, (D3DVECTOR *)&side);
 					PopMatrix();
 				}
 				vAddProd(&node->position, (D3DVECTOR *)&side, amount);
@@ -251,11 +251,11 @@ void CClothGrid::StepNodes() {
 				node++;
 				mesh++;
 				for (UINT column = 1; column < this->columns; column++) {
-					float radius = mesh->sphere.w + this->spheres[k].w;
-					if (vDist(&node->position, (D3DVECTOR *)&this->spheres[k]) < radius) {
-						vDiff((D3DVECTOR *)&delta, &node->position, (D3DVECTOR *)&this->spheres[k]);
+					float radius = mesh->sphere.radius + this->spheres[k].radius;
+					if (vDist(&node->position, &this->spheres[k].centre) < radius) {
+						vDiff((D3DVECTOR *)&delta, &node->position, &this->spheres[k].centre);
 						vMultNorm((D3DVECTOR *)&delta, (D3DVECTOR *)&delta, radius);
-						vSum(&node->position, (D3DVECTOR *)&this->spheres[k], (D3DVECTOR *)&delta);
+						vSum(&node->position, &this->spheres[k].centre, (D3DVECTOR *)&delta);
 					}
 					node++;
 					mesh++;
@@ -284,15 +284,15 @@ void CClothGrid::PoseMeshes() {
 	ModelMesh * mesh = this->model->meshes;
 	ClothGridNode * node = this->nodes;
 	PushMatrix();
-	MultiMatrix(this->matrix);
-	StoreMatrix(this->model->matrices[mesh->matrix].m);
+	MultiMatrix(&this->matrix);
+	StoreMatrix(&this->model->matrices[mesh->matrix]);
 	PopMatrix();
 	mesh++;
 	node++;
 	for (UINT row = 0; row < this->rows; row++) {
 		for (UINT column = 0; column < this->columns; column++) {
 			PushMatrix();
-			TranslateCoord(&node->position.x);
+			TranslateCoord(&node->position);
 			if (column != this->columns - 1) {
 				D3DVECTOR4 direction;
 				vDiff((D3DVECTOR *)&direction, &node[1].position, &node->position);
@@ -304,15 +304,15 @@ void CClothGrid::PoseMeshes() {
 				float cosine = vDot((D3DVECTOR *)&up, (D3DVECTOR *)&direction);
 				if (FAbs(cosine) < 0.999f) {
 					MGLROTATE rotation;
-					vVecProd((D3DVECTOR *)&rotation, (D3DVECTOR *)&up, (D3DVECTOR *)&direction);
-					vNormalized((D3DVECTOR *)&rotation, (D3DVECTOR *)&rotation);
+					vVecProd(&rotation.axis, (D3DVECTOR *)&up, (D3DVECTOR *)&direction);
+					vNormalized(&rotation.axis, &rotation.axis);
 					rotation.angle = ACos(cosine);
 					Rotate(&rotation);
 				}
 			}
-			TranslateNegativeCoord(&node->anchor.x);
-			MultiMatrix(this->matrix);
-			StoreMatrix(this->model->matrices[mesh->matrix].m);
+			TranslateNegativeCoord(&node->anchor);
+			MultiMatrix(&this->matrix);
+			StoreMatrix(&this->model->matrices[mesh->matrix]);
 			PopMatrix();
 			node++;
 			mesh++;
@@ -323,9 +323,9 @@ void CClothGrid::PoseMeshes() {
 // Address: 0x00015D10
 // Status: matching
 // Adds a sphere that the nodes keep out of; a ninth is ignored.
-void CClothGrid::AddSphere(void * sphere) {
+void CClothGrid::AddSphere(Sphere * sphere) {
 	if (this->sphereCount < 8) {
-		this->spheres[this->sphereCount] = *(D3DVECTOR4 *)sphere;
+		this->spheres[this->sphereCount] = *sphere;
 		this->sphereCount++;
 	}
 }

@@ -51,7 +51,7 @@ void CGraffitiCamera::DrawListDefault(unsigned phase) {
 		g_lightStack.ApplyPartLights(FALSE);
 		g_pMGameGLInterface->setViewport(&g_graffitiViewport);
 		g_pMGameGLInterface->SetProjection(0x2D8, 1.0f, 4000.0f);
-		LookAt(&this->eye.x, &target->x, 0);
+		LookAt(&this->eye, target, 0);
 	} else {
 		light.lightColour = 0xFFFFFF;
 		light.lightDirection1.x = 1.0f;
@@ -62,7 +62,7 @@ void CGraffitiCamera::DrawListDefault(unsigned phase) {
 		g_lightStack.ApplyPartLights(FALSE);
 		g_pMGameGLInterface->setViewport(&g_graffitiViewport);
 		g_pMGameGLInterface->SetProjection(0x18E3, 1.0f, 20000.0f);
-		LookAt(&this->eye.x, &target->x, 0);
+		LookAt(&this->eye, target, 0);
 	}
 	g_lpActMan->DrawChildren();
 }
@@ -80,7 +80,7 @@ void CGraffitiCamera::SetFarViewCamera() {
 	this->target.z = 3000.0f;
 	g_pMGameGLInterface->setViewport(&g_graffitiViewport);
 	g_pMGameGLInterface->SetProjection(0x18E3, 1.0f, 20000.0f);
-	LookAt(&this->eye.x, &this->target.x, 0);
+	LookAt(&this->eye, &this->target, 0);
 }
 
 // Address: 0x00120400

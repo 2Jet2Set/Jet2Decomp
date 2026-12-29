@@ -29,10 +29,10 @@ struct LightSettings {
 };
 struct LightStack {
 	LightSettings   parts[5];
-	UINT                  partIndex;         // 0x230, index of the current part
-	float savedMatrix[16];      // stored by LoadLightSettings, read by nothing
-	LightSettings * currentPart;       // 0x274
-	LightSettings * basePart;          // 0x278
+	UINT            partIndex;   // 0x230, index of the current part
+	D3DMATRIX       savedMatrix; // stored by LoadLightSettings, read by nothing
+	LightSettings * currentPart; // 0x274
+	LightSettings * basePart;    // 0x278
 
 	LightStack();
 	~LightStack() { }

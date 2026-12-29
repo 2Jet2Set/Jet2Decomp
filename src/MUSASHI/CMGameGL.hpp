@@ -146,14 +146,14 @@ struct CMGameGL : CColourPacker {
 	virtual BOOL    __stdcall isTextureFormatSupported(UINT index);                 // 0x34 0x001548E0
 	virtual HRESULT __stdcall LoadTexture(UINT slot, TextureDesc * desc);  // 0x38 0x0014F720, loads a texture into a slot
 	virtual void    __stdcall FreeTextures(int index);                          // 0x3C 0x0014F6D0
-	virtual UINT    __stdcall StoreMaterial(UINT index, float * data, UINT flags);   // 0x40 0x00150A70
+	virtual UINT    __stdcall StoreMaterial(UINT index, void * data, UINT flags);   // 0x40 0x00150A70
 	virtual HRESULT __stdcall FreeMaterials(int index);                          // 0x44 0x00150C00
 	virtual int     __stdcall setMaterial(UINT index);                          // 0x48 0x00150C70
 	virtual HRESULT __stdcall SetLight(D3DVECTOR * direction, D3DCOLOR colour);   // 0x4C 0x0014FA40
 	virtual HRESULT __stdcall setLightDirection(D3DVECTOR * direction);         // 0x50 0x0014FB20
 	virtual HRESULT __stdcall setLightColour(D3DCOLOR colour);                  // 0x54 0x0014FBB0
 	virtual void    __stdcall setAmbient(D3DCOLOR colour);                      // 0x58 0x0014FDB0
-	virtual HRESULT __stdcall ComputeVertexLighting(DWORD * out, float * position, float * normal, DWORD * colours);   // 0x5C 0x00154560
+	virtual HRESULT __stdcall ComputeVertexLighting(DWORD * out, D3DVECTOR * position, D3DVECTOR * normal, DWORD * colours);   // 0x5C 0x00154560
 	virtual void    __stdcall setClearColour(D3DCOLOR colour);                  // 0x60 0x0014D020
 	virtual HRESULT __stdcall clear(DWORD flags);                               // 0x64 0x0014D030
 	virtual UINT    __stdcall getTransform(UINT type, D3DMATRIX * out, BOOL transposed);   // 0x68 0x001542A0
@@ -167,11 +167,11 @@ struct CMGameGL : CColourPacker {
 	virtual float   __stdcall ProjectDepth(float z);                            // 0x88 0x001540F0
 	virtual float   __stdcall ProjectRhw(float z);                            // 0x8C 0x00154110
 	virtual void    __stdcall ProjectToScreen(float * out, D3DVECTOR * v);      // 0x90 0x00154130
-	virtual void    __stdcall UnprojectFromScreen(float * out, float * position, float depth);    // 0x94 0x00154180
+	virtual void    __stdcall UnprojectFromScreen(D3DVECTOR * out, float * position, float depth);    // 0x94 0x00154180
 	virtual UINT    __stdcall PointVisibility(D3DVECTOR4 * point);                 // 0x98 0x00153DB0
-	virtual UINT    __stdcall SphereVisibility(D3DVECTOR4 * sphere);                // 0x9C 0x00153C50
+	virtual UINT    __stdcall SphereVisibility(Sphere * sphere);                // 0x9C 0x00153C50
 	virtual UINT    __stdcall WorldPointVisibility(D3DVECTOR4 * point);                 // 0xA0 0x00153DF0
-	virtual UINT    __stdcall WorldSphereVisibility(D3DVECTOR4 * sphere);                // 0xA4 0x00153CA0
+	virtual UINT    __stdcall WorldSphereVisibility(Sphere * sphere);                // 0xA4 0x00153CA0
 	virtual HRESULT __stdcall setRenderTargetFromArray(int index);              // 0xA8 0x0014D340
 	virtual HRESULT __stdcall GetRenderTargetIndex(int * out);                  // 0xAC 0x0014D0F0
 	virtual HRESULT      __stdcall BeginScene();                                // 0xB0 0x0014D080

@@ -90,7 +90,7 @@ UINT __stdcall CMGameGL::setTextureTransform(UINT index, D3DMATRIX * matrix) {
 // Status: matching
 // Computes diffuse/specular vertex lighting from the current material or the
 // supplied packed vertex colours, including the enabled point-light list.
-HRESULT __stdcall CMGameGL::ComputeVertexLighting(DWORD * out, float * position, float * normal, DWORD * colours) {
+HRESULT __stdcall CMGameGL::ComputeVertexLighting(DWORD * out, D3DVECTOR * position, D3DVECTOR * normal, DWORD * colours) {
 	struct {
 		D3DVECTOR4 diffuse;
 		D3DVECTOR4 specular;
@@ -101,7 +101,7 @@ HRESULT __stdcall CMGameGL::ComputeVertexLighting(DWORD * out, float * position,
 	} lighting;
 	if (out != NULL && normal != NULL) {
 		float alpha;
-		TransformNormal(&lighting.direction.x, normal);
+		TransformNormal((D3DVECTOR *)&lighting.direction, normal);
 		vNormalized((D3DVECTOR *)&lighting.direction, (D3DVECTOR *)&lighting.direction);
 		*(D3DVECTOR *)&lighting.ambient = *(D3DVECTOR *)&g_sceneLighting.ambient;
 		elementMul((D3DVECTOR *)&lighting.ambient, (D3DVECTOR *)&lighting.ambient, (D3DVECTOR *)&g_sceneLighting.light.Ambient);
@@ -129,7 +129,7 @@ HRESULT __stdcall CMGameGL::ComputeVertexLighting(DWORD * out, float * position,
 			vSum((D3DVECTOR *)&lighting.specular, (D3DVECTOR *)&lighting.specular, (D3DVECTOR *)&material->Ambient);
 		}
 		if (g_pointLightList != NULL && position != NULL) {
-			TransformVertex(&lighting.work.x, position);
+			TransformVertex((D3DVECTOR *)&lighting.work, position);
 			for (LightSlot ** slot = g_pointLightList; *slot != NULL; slot++) {
 				D3DLIGHT8 * light = &(*slot)->light;
 				vDiff((D3DVECTOR *)&lighting.colour, (D3DVECTOR *)&lighting.work, &light->Position);

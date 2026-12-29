@@ -99,7 +99,7 @@ void CRankRoulette::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED2:
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		TranslateY(-3.0f);
 		light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
@@ -126,11 +126,11 @@ void CRankRoulette::DrawListDefault(unsigned phase) {
 					this->sprites[this->index]->SetPartColour(rint(this->fade * 127.5f) << 24 | 0xDCDC);
 				}
 				if (scale > 1.0f) {
-					TranslateCoord(&this->sprites[this->index]->meshes->placement.position.x);
-					TranslateCoord(&this->sprites[this->index]->meshes->sphere.x);
+					TranslateCoord(&this->sprites[this->index]->meshes->placement.position);
+					TranslateCoord(&this->sprites[this->index]->meshes->sphere.centre);
 					Scale(scale, scale, 1.0f);
-					TranslateNegativeCoord(&this->sprites[this->index]->meshes->sphere.x);
-					TranslateNegativeCoord(&this->sprites[this->index]->meshes->placement.position.x);
+					TranslateNegativeCoord(&this->sprites[this->index]->meshes->sphere.centre);
+					TranslateNegativeCoord(&this->sprites[this->index]->meshes->placement.position);
 				}
 				this->sprites[this->index]->Draw(NULL, 0.0f);
 				PopMatrix();

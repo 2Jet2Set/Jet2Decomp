@@ -136,7 +136,7 @@ void CMessageWindow::DrawListDefault(unsigned phase) {
 			}
 			PushMatrix();
 			IdentityMatrix();
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			if (this->row == eMESSAGEWINDOW_BALLOON) {
 				TranslateY(1.0f);
 			}

@@ -1196,8 +1196,8 @@ void CGridSprite::DrawListDefault(unsigned phase) {
 			g_lightStack.SetPart(&light);
 			g_lightStack.ApplyPartLights(FALSE);
 		}
-		TranslateCoord(&this->basePosition.x);
-		TranslateCoord(&this->offset.x);
+		TranslateCoord(&this->basePosition);
+		TranslateCoord(&this->offset);
 		RotateCoord((int *)&this->rotation, 0);
 		ScaleCoord(&this->scale.x);
 		if (this->image != NULL) {

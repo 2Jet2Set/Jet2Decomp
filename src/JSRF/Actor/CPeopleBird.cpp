@@ -39,7 +39,7 @@ void CPeopleBird::StartFleeing() {
 	this->state = STATE_FLEE;
 	this->animation = g_peopleShared->sharedAnimations[3];
 	this->speed = 0.6944444f;
-	g_missionGeometry->DirectionFromAngles(&this->angles.x, &this->direction.x);
+	g_missionGeometry->DirectionFromAngles(&this->angles.x, &this->direction);
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager != NULL) {
 		int effect = this->kind == ePEOPLE_PIGEON ? eEFFECT_PIGEONFLEES : eEFFECT_CROWFLEES;
@@ -106,10 +106,10 @@ BOOL CPeopleBird::IsPlayerComing() {
 	if (distance > (g_peopleShared->random.get() + 0.3f) * strength * 30.0) {
 		return FALSE;
 	}
-	if (vDot(&toObject, (D3DVECTOR *)g_peopleShared->directions[this->nearest]) < 0.866f) {
+	if (vDot(&toObject, (D3DVECTOR *)&g_peopleShared->directions[this->nearest]) < 0.866f) {
 		return FALSE;
 	}
-	vVecProd(&toObject, &toObject, (D3DVECTOR *)g_peopleShared->directions[this->nearest]);
+	vVecProd(&toObject, &toObject, (D3DVECTOR *)&g_peopleShared->directions[this->nearest]);
 	this->nearestSide = toObject.y;
 	return TRUE;
 }

@@ -58,7 +58,7 @@ struct CFlyingModel : CActBase {
 	D3DVECTOR        lastPosition;            // of type 1, as position was
 	D3DVECTOR        launchPosition;
 	D3DVECTOR        velocity;      // 0xD0, type 1
-	float            matrix[16];    // 0xDC
+	D3DMATRIX        matrix;    // 0xDC
 	float            radius;        // 0x11C, of the model's bounding sphere
 	float            alpha;         // 0x120
 	int              unused_0x124;

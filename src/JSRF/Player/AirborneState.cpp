@@ -416,18 +416,18 @@ void CPlayer::UpdateAir() {
 			this->ramTimer = 0;
 		}
 	} else {
-		float * target = (float *)g_pointRegistry.FindPoint(this->boostTargetPoint);
+		RegisteredPoint * target = g_pointRegistry.FindPoint(this->boostTargetPoint);
 		if (this->boostTimer > 0 && target != NULL) {
 			D3DVECTOR to;
 			D3DVECTOR local;
-			to.x = target[0] - this->position.x;
-			to.y = target[1] - this->position.y;
-			to.z = target[2] - this->position.z;
+			to.x = target->position.x - this->position.x;
+			to.y = target->position.y - this->position.y;
+			to.z = target->position.z - this->position.z;
 			PushIdentityMatrix();
 			RotateX(this->angles[0]);
 			RotateZ(this->angles[2]);
 			TransposeMatrix();
-			TransformNormal(&local.x, &to.x);
+			TransformNormal(&local, &to);
 			PopMatrix();
 			int angle = ATan(local.x, local.z);
 			this->angles[1] = TurnAngle(this->angles[1], angle, this->stats->move[this->invincible].cornering);

@@ -16,7 +16,7 @@ void CRibbonTrail::AddPoint() {
 		for (UINT i = 0; i < this->liveCount; i++) {
 			if (this->live[i]->drawActID == g_lpActMan->m_CurrentDrawActID) {
 				TrailEntry * entry = this->live[i];
-				TransformVertex(&entry->points[entry->last].x, &this->param.position.x);
+				TransformVertex(&entry->points[entry->last], &this->param.position);
 				entry->lastDrawn = entry->last;
 				return;
 			}
@@ -29,7 +29,7 @@ void CRibbonTrail::AddPoint() {
 			entry->last = 0;
 			entry->points = new D3DVECTOR[this->param.maxPoints];
 			entry->lastDrawn = 0;
-			TransformVertex(&entry->points[entry->last].x, &this->param.position.x);
+			TransformVertex(&entry->points[entry->last], &this->param.position);
 			this->liveCount++;
 		}
 	}
@@ -40,14 +40,14 @@ void CRibbonTrail::AddPoint() {
 // As AddPoint, but only when the position is inside the view.
 void CRibbonTrail::AddPointInView() {
 	if (this->enabled) {
-		D3DVECTOR4 sphere;
-		sphere.w = this->param.width;
-		TransformVertex(&sphere.x, &this->param.position.x);
+		Sphere sphere;
+		sphere.radius = this->param.width;
+		TransformVertex(&sphere.centre, &this->param.position);
 		if (g_pMGameGLInterface->SphereVisibility(&sphere)) {
 			for (UINT i = 0; i < this->liveCount; i++) {
 				if (this->live[i]->drawActID == g_lpActMan->m_CurrentDrawActID) {
 					TrailEntry * entry = this->live[i];
-					TransformVertex(&entry->points[entry->last].x, &this->param.position.x);
+					TransformVertex(&entry->points[entry->last], &this->param.position);
 					entry->lastDrawn = entry->last;
 					return;
 				}
@@ -60,7 +60,7 @@ void CRibbonTrail::AddPointInView() {
 				entry->last = 0;
 				entry->points = new D3DVECTOR[this->param.maxPoints];
 				entry->lastDrawn = 0;
-				TransformVertex(&entry->points[entry->last].x, &this->param.position.x);
+				TransformVertex(&entry->points[entry->last], &this->param.position);
 				this->liveCount++;
 			}
 		}

@@ -74,7 +74,7 @@ struct CRobo : CMissionComponent, CRoboBase {
 	UINT                count;       // 0xA4
 	UINT                round;       // 0xA8
 	UINT                index;       // 0xAC
-	D3DVECTOR4          viewSphere;  // 0xB0, the model's place in view space
+	Sphere              viewSphere;  // 0xB0, the model's place in view space
 	BYTE                pad_0xC0[4];
 	int                 ringTimer;    // 0xC4
 	UINT                ringsDropped;    // 0xC8

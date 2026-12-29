@@ -31,12 +31,12 @@ CTower::CTower(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlacementRecor
 	if (effects != NULL) {
 		D3DVECTOR vertex;
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		PushMatrix();
-		TransformVertex(&vertex.x, &g_towerFarPoint.x);
+		TransformVertex(&vertex, &g_towerFarPoint);
 		this->effects[0] = effects->CreateEffect(eEFFECT_TOWERFAR, &vertex, NULL);
 		PopMatrix();
-		TransformVertex(&vertex.x, &g_towerNearPoint.x);
+		TransformVertex(&vertex, &g_towerNearPoint);
 		this->effects[1] = effects->CreateEffect(eEFFECT_TOWERNEAR, &vertex, NULL);
 		PopMatrix();
 	}
@@ -63,13 +63,13 @@ void CTower::Exec0Default() {
 // Address: 0x000F0B00
 // Status: matching
 void CTower::DrawListDefault(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	switch (phase) {
 	case eDRAWPHASE_SORTED1:
 		RotateCoord(&this->angles.x, 0);
 		this->models[0]->stage1VOffset = this->light;
 		this->models[0]->Draw(this->animations[0], this->frames[0]);
-		TranslateCoord(&g_towerModelOffset.x);
+		TranslateCoord(&g_towerModelOffset);
 		this->models[1]->stage1VOffset = this->light;
 		this->models[1]->Draw(this->animations[1], this->frames[1]);
 		this->models[2]->stage1VOffset = this->light;
@@ -81,7 +81,7 @@ void CTower::DrawListDefault(unsigned phase) {
 		break;
 	case eDRAWPHASE_DEPTH1: {
 		D3DVECTOR4 vertex;
-		TransformVertex(&vertex.x, NULL);
+		TransformVertex((D3DVECTOR *)&vertex, NULL);
 		this->m_fZ = vertex.z;
 		break;
 	}

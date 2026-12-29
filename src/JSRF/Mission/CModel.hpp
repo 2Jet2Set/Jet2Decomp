@@ -15,7 +15,6 @@ struct CShadowVolumeList;
 struct BufferEntry;
 struct CDrawFactory;
 struct ModelMesh;
-struct ModelMatrix;
 struct ModelNode;
 struct CVertexShader;
 
@@ -91,26 +90,26 @@ struct CModel {
 		CBufferEntryList * entryList;      // 0x04, the device's entries of the meshes
 		CShadowVolumeList *        meshList; // the same for a model that casts shadow volumes
 	};
-	ModelMesh *   meshes;              // 0x08, by node
-	ModelMesh *   wholeMesh;           // 0x0C, for the drawing kinds 1 and 2
-	int                  drawMode;         // 0x10, eMODELDRAW
-	DWORD                drawKind;         // 0x14, 0 to 3, from the last node
-	DWORD                shaderIndex;      // 0x18, the row in the tables of the shaders and vertex formats
-	UINT                 matrixCount;      // 0x1C, of the meshes too
-	ModelMatrix * matrices;            // 0x20, by mesh
-	DWORD                flags;            // 0x24, eMODELFLAG
-	float                outlineRed;       // 0x28
-	float                outlineGreen;     // 0x2C
-	float                outlineBlue;      // 0x30
-	float                outlineAlpha;     // 0x34
-	float                outlineWidth;     // 0x38
-	float                outlineDepth;     // 0x3C, is added to the depth of the outline
-	DWORD                stage1Operation;  // 0x40, D3DTOP_*
-	DWORD                stage1Key;        // 0x44, of the texture
-	D3DVECTOR4           stage1Transform;  // 0x48, u scale, u offset, v scale, v offset
-	float                alphaOverride;    // 0x58, is used from 0 up
-	float                stage1VOffset;     // 0x5C, added to the v offset of stage1Transform
-	UINT *               partTextures;     // 0x60, their number, then their keys
+	ModelMesh * meshes;          // 0x08, by node
+	ModelMesh * wholeMesh;       // 0x0C, for the drawing kinds 1 and 2
+	int         drawMode;        // 0x10, eMODELDRAW
+	DWORD       drawKind;        // 0x14, 0 to 3, from the last node
+	DWORD       shaderIndex;     // 0x18, the row in the tables of the shaders and vertex formats
+	UINT        matrixCount;     // 0x1C, of the meshes too
+	D3DMATRIX * matrices;        // 0x20, by mesh
+	DWORD       flags;           // 0x24, eMODELFLAG
+	float       outlineRed;      // 0x28
+	float       outlineGreen;    // 0x2C
+	float       outlineBlue;     // 0x30
+	float       outlineAlpha;    // 0x34
+	float       outlineWidth;    // 0x38
+	float       outlineDepth;    // 0x3C, is added to the depth of the outline
+	DWORD       stage1Operation; // 0x40, D3DTOP_*
+	DWORD       stage1Key;       // 0x44, of the texture
+	D3DVECTOR4  stage1Transform; // 0x48, u scale, u offset, v scale, v offset
+	float       alphaOverride;   // 0x58, is used from 0 up
+	float       stage1VOffset;   // 0x5C, added to the v offset of stage1Transform
+	UINT *      partTextures;    // 0x60, their number, then their keys
 	void (CModel::*    drawEntry)(BufferEntry * entry);                           // 0x64
 	void (CModel::*    drawEntryRange)(BufferEntry * entry, DWORD count, DWORD firstIndex);   // 0x68
 	DWORD *              textureKeys;      // 0x6C
@@ -143,8 +142,8 @@ struct CModel {
 	void DrawOutlineScaled(CModel * other, CVertexShader * context);
 	void DrawOutline();
 	void DrawMeshes(ModelMesh * mesh, int function);
-	void DrawMeshesAt(ModelMatrix * matrices, int function);
-	void DrawOutlinesAt(ModelMatrix * matrices);
+	void DrawMeshesAt(D3DMATRIX * matrices, int function);
+	void DrawOutlinesAt(D3DMATRIX * matrices);
 	void BuildTree(ModelNode * node, ModelMesh * * cursor, int * index);
 	void ReadDrawKind(ModelNode * nodes, UINT count);
 	void UnlinkLastSibling(ModelNode * node);

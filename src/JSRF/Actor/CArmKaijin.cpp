@@ -245,7 +245,7 @@ void CArmKaijin::QueryCollisions() {
 			g_collisionManager.SetRailActive(this->rail, TRUE);
 		}
 		PushIdentityMatrix();
-		TranslateCoord(&this->points[this->pointCount - 1].x);
+		TranslateCoord(&this->points[this->pointCount - 1]);
 		g_collisionManager.TransformSphereCollider(this->feet.collider, &g_armKaijinFootSphere);
 		g_collisionManager.addColliderSphereQuery(&this->feet);
 		PopMatrix();
@@ -334,13 +334,13 @@ placed:
 	this->owner->position = this->position;
 	if (this->owner->flags & FLAG_ARM_OUT) {
 		PushIdentityMatrix();
-		TranslateCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position);
 		Rotate(&this->rotation);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->models[1]->Animate(this->pose1, 0.0f);
 		this->models[1]->LoadMeshMatrix(this->armBone);
-		TransformVertex(&this->points[0].x, &g_armKaijinOrigin.x);
-		TransformNormal(&this->startDirection.x, &g_armKaijinDown.x);
+		TransformVertex(&this->points[0], (D3DVECTOR *)&g_armKaijinOrigin);
+		TransformNormal(&this->startDirection, &g_armKaijinDown);
 		PopMatrix();
 	}
 }
@@ -373,7 +373,7 @@ BOOL CArmKaijin::TurnToward(D3DVECTOR * target, int step, int limit) {
 // Address: 0x000D2220
 // Status: matching
 BOOL CArmKaijin::IsArmClosed() {
-	if (DistanceXZ(&this->owner->position.x, &this->points[this->pointCount - 1].x) < 4.0f) {
+	if (DistanceXZ(&this->owner->position, &this->points[this->pointCount - 1]) < 4.0f) {
 		float height = this->points[this->pointCount - 1].y - this->owner->position.y;
 		if (height > -4.0f && height < 20.0f) {
 			return TRUE;
@@ -400,7 +400,7 @@ void CArmKaijin::DrawArm() {
 	arm->stage1VOffset = this->light;
 	float dot = vDot(&this->startDirection, &g_armKaijinDown);
 	PushMatrix();
-	TranslateCoord(&this->points[0].x);
+	TranslateCoord(&this->points[0]);
 	if (FAbs(dot) < 0.999f) {
 		vVecProd(&rotation.axis, &g_armKaijinDown, &this->startDirection);
 		vNormalized(&rotation.axis, &rotation.axis);
@@ -415,8 +415,8 @@ void CArmKaijin::DrawArm() {
 	int first = 20 - length % 19;
 	for (; k < first; k++) {
 		PushMatrix();
-		TranslateNegativeCoord(&arm->meshes[k].placement.position.x);
-		StoreMatrix(arm->matrices[k].m);
+		TranslateNegativeCoord(&arm->meshes[k].placement.position);
+		StoreMatrix(&arm->matrices[k]);
 		PopMatrix();
 	}
 	PopMatrix();
@@ -433,7 +433,7 @@ void CArmKaijin::DrawArm() {
 			vNormalized(&direction, &direction);
 			dot = vDot(&direction, &g_armKaijinDown);
 			PushMatrix();
-			TranslateCoord(&this->points[i].x);
+			TranslateCoord(&this->points[i]);
 			if (FAbs(dot) < 0.999f) {
 				vVecProd(&rotation.axis, &g_armKaijinDown, &direction);
 				vNormalized(&rotation.axis, &rotation.axis);
@@ -445,15 +445,15 @@ void CArmKaijin::DrawArm() {
 				flip.angle = 0x8000;
 				Rotate(&flip);
 			}
-			TranslateNegativeCoord(&arm->meshes[k].placement.position.x);
-			StoreMatrix(arm->matrices[k].m);
+			TranslateNegativeCoord(&arm->meshes[k].placement.position);
+			StoreMatrix(&arm->matrices[k]);
 			PopMatrix();
 		}
 		arm->SetShaderConstants();
 		arm->DrawAt(arm);
 		PushMatrix();
 		arm->LoadMeshMatrix(0x13);
-		StoreMatrix(arm->matrices[0].m);
+		StoreMatrix(&arm->matrices[0]);
 		PopMatrix();
 		k = 1;
 	}
@@ -474,7 +474,7 @@ void CArmKaijin::DrawArm() {
 		this->models[1]->LoadMeshMatrix(eBONE_LEFTFOREARM);
 		other = this->models[3];
 	}
-	TranslateCoord(&g_armKaijinOrigin.x);
+	TranslateCoord((D3DVECTOR *)&g_armKaijinOrigin);
 	this->models[2]->stage1VOffset = this->light;
 	this->models[2]->Draw(0, 0);
 	TranslateY(-1.271f);
@@ -492,17 +492,17 @@ void CArmKaijin::CreateEffects() {
 		RotateY(0x8000);
 	}
 	D3DVECTOR vertex;
-	TransformVertex(&vertex.x, &g_effectPoints[0].x);
+	TransformVertex(&vertex, &g_effectPoints[0]);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(eEFFECT_ARMKAIJIN, &vertex, NULL);
 	}
-	TransformVertex(&vertex.x, &g_effectPoints[1].x);
+	TransformVertex(&vertex, &g_effectPoints[1]);
 	effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(eEFFECT_ARMKAIJIN, &vertex, NULL);
 	}
-	TransformVertex(&vertex.x, &g_effectPoints[2].x);
+	TransformVertex(&vertex, &g_effectPoints[2]);
 	effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(eEFFECT_ARMKAIJIN, &vertex, NULL);
@@ -755,12 +755,12 @@ void CArmKaijin::WaitForTurn() {
 void CArmKaijin::StartArm() {
 	if (this->phase == eANIMATIONPHASE_OVER) {
 		PushIdentityMatrix();
-		TranslateCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->models[1]->Animate(this->pose1, 0.0f);
 		this->models[1]->LoadMeshMatrix(this->armBone);
-		TransformVertex(&this->points[0].x, &g_armKaijinOrigin.x);
-		TransformNormal(&this->endDirection.x, &g_armKaijinDown.x);
+		TransformVertex(&this->points[0], (D3DVECTOR *)&g_armKaijinOrigin);
+		TransformNormal(&this->endDirection, &g_armKaijinDown);
 		this->CreateEffects();
 		PopMatrix();
 		this->pointCount = 1;
@@ -877,12 +877,12 @@ void CArmKaijin::WaitForFacing() {
 void CArmKaijin::StartArmAtPlayer() {
 	if (this->phase == eANIMATIONPHASE_OVER) {
 		PushIdentityMatrix();
-		TranslateCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->models[1]->Animate(this->pose1, 0.0f);
 		this->models[1]->LoadMeshMatrix(this->armBone);
-		TransformVertex(&this->points[0].x, &g_armKaijinOrigin.x);
-		TransformNormal(&this->endDirection.x, &g_armKaijinDown.x);
+		TransformVertex(&this->points[0], (D3DVECTOR *)&g_armKaijinOrigin);
+		TransformNormal(&this->endDirection, &g_armKaijinDown);
 		this->CreateEffects();
 		PopMatrix();
 		this->state = STATE_EXTEND_ARM_TO_PLAYER;
@@ -1094,7 +1094,7 @@ void CArmKaijin::Update() {
 	(this->*g_armKaijinStates[this->state])();
 	this->UpdateAnimation();
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	Rotate(&this->rotation);
 	RotateY(this->owner->angles.y + 0x8000);
 	this->QueryCollisions();
@@ -1130,13 +1130,13 @@ void CArmKaijin::LateUpdate() {
 	}
 	if (this->pointId != -1) {
 		PushMatrix();
-		TranslateCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position);
 		Rotate(&this->rotation);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->models[0]->Animate(this->pose1, 0.0f);
 		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 		D3DVECTOR place;
-		TransformVertex(&place.x, NULL);
+		TransformVertex(&place, NULL);
 		PopMatrix();
 		g_pointRegistry.SetPointPosition(this->pointId, &place);
 	}
@@ -1146,7 +1146,7 @@ void CArmKaijin::LateUpdate() {
 // Status: matching
 // Draws the model with its shadow and hands, or finds its depth in the phase DEPTH2.
 void CArmKaijin::Draw(unsigned phase) {
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	switch (phase) {
 	case eDRAWPHASE_SORTED2: {
 		if (this->releasePoint != 0) {
@@ -1205,8 +1205,8 @@ void CArmKaijin::Draw(unsigned phase) {
 		break;
 	}
 	case eDRAWPHASE_DEPTH2:
-		TransformVertex(&this->boundSphere.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->boundSphere.z;
+		TransformVertex(&this->boundSphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		this->owner->m_fZ = this->boundSphere.centre.z;
 		break;
 	}
 }
@@ -1215,7 +1215,7 @@ void CArmKaijin::Draw(unsigned phase) {
 // Status: matching
 // As Draw, without the lock-on point, the tag and the pose.
 void CArmKaijin::DrawFreezeCam(unsigned phase) {
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	switch (phase) {
 	case eDRAWPHASE_SORTED2: {
 		CModel * model;
@@ -1266,8 +1266,8 @@ void CArmKaijin::DrawFreezeCam(unsigned phase) {
 		break;
 	}
 	case eDRAWPHASE_DEPTH2:
-		TransformVertex(&this->boundSphere.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->boundSphere.z;
+		TransformVertex(&this->boundSphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		this->owner->m_fZ = this->boundSphere.centre.z;
 		break;
 	}
 }
@@ -1308,7 +1308,7 @@ void CArmKaijin::FollowArm() {
 	this->models[1]->Animate(this->pose1, 0.0f);
 	this->models[1]->LoadMeshMatrix(this->armBone);
 	D3DVECTOR armDirection;
-	TransformNormal(&armDirection.x, &g_armKaijinDown.x);
+	TransformNormal(&armDirection, &g_armKaijinDown);
 	PopMatrix();
 	D3DVECTOR direction;
 	vDiff(&direction, &this->points[this->walkIndex], &this->points[this->walkIndex - 1]);
@@ -1346,18 +1346,18 @@ found:
 			vNormalized(&this->hitDirection, &this->hitDirection);
 		}
 	} else {
-		g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->hitDirection.x);
+		g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->hitDirection);
 		this->owner->flags |= FLAG_THROWN;
 		this->owner->verticalSpeed = 0.1f;
 		this->state = STATE_THROWN_UP;
 		this->motion = MOTION_THROWN_UP;
 		PushIdentityMatrix();
-		TranslateCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position);
 		Rotate(&this->rotation);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->models[0]->Animate(this->pose1, 0.0f);
 		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
-		TransformVertex(&this->position.x, NULL);
+		TransformVertex(&this->position, NULL);
 		PopMatrix();
 	}
 	if (mode != SURFACE_FLOOR) {
@@ -1402,7 +1402,7 @@ int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 			turn.angle = g_missionGeometry->MoveAngleTowards(0, angle, 0x222);
 			PushMatrix();
 			Rotate(&turn);
-			TransformNormal(&this->endDirection.x, &this->endDirection.x);
+			TransformNormal(&this->endDirection, &this->endDirection);
 			PopMatrix();
 		} else if (cosine < 0.0f) {
 			vNegate(&this->endDirection, &this->endDirection);

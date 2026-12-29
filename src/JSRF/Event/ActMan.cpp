@@ -182,7 +182,7 @@ static inline void sortDrawListInline(CActMan * lpMan) {
 
 static inline void drawOneInline(CActMan * lpMan, CActBase * lpAct, unsigned phase) {
 	drawListByMode(lpMan, lpAct, phase);
-	if (lpMan->m_bDrawChildren) StoreMatrix(lpMan->m_mParentMatrix);
+	if (lpMan->m_bDrawChildren) StoreMatrix(&lpMan->m_mParentMatrix);
 }
 
 static inline void drawLateTreeByMode(CActMan * lpMan, CActBase * lpAct) {
@@ -286,7 +286,7 @@ void CActMan::drawAllPasses(eACTFLAG flagFilterAll, BOOL bTranslated) {
 				this->drawOnePass(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_CAMERA, eACTFLAG_NONE);
 				PushMatrix();
-				TranslateCoord(&this->m_pCurrentDraw->m_vPortalOffset.x);
+				TranslateCoord(&this->m_pCurrentDraw->m_vPortalOffset);
 				this->drawOnePass(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_CAMERA, eACTFLAG_CAMERA);
 				PopMatrix();
@@ -301,7 +301,7 @@ void CActMan::drawAllPasses(eACTFLAG flagFilterAll, BOOL bTranslated) {
 				this->drawOnePass(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg2, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_CAMERA, eACTFLAG_NONE);
 				PushMatrix();
-				TranslateCoord(&this->m_pCurrentDraw->m_vPortalOffset.x);
+				TranslateCoord(&this->m_pCurrentDraw->m_vPortalOffset);
 				this->drawOnePass(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg2, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_CAMERA, eACTFLAG_CAMERA);
 				PopMatrix();
@@ -352,7 +352,7 @@ void CActMan::drawAllPasses(eACTFLAG flagFilterAll, BOOL bTranslated) {
 				drawManyByMode(this, drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, drawFuncArgs[i].arg2,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_NONE, eACTFLAG_NONE);
 				PushMatrix();
-				TranslateCoord(&this->m_pCurrentDraw->m_vPortalOffset.x);
+				TranslateCoord(&this->m_pCurrentDraw->m_vPortalOffset);
 				drawManyByMode(this, drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, drawFuncArgs[i].arg2,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_NOPORTALCOPY, eACTFLAG_NONE);
 				PopMatrix();

@@ -115,7 +115,7 @@ void CHarrier::Draw(unsigned phase) {
 	if (this->owner->flags & FLAG_GONE) {
 		return;
 	}
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
@@ -148,8 +148,8 @@ void CHarrier::Draw(unsigned phase) {
 		break;
 	}
 	case eDRAWPHASE_DEPTH1:
-		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->viewSphere.z;
+		TransformVertex(&this->viewSphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		this->owner->m_fZ = this->viewSphere.centre.z;
 		break;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
@@ -168,7 +168,7 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 	if (this->owner->flags & FLAG_GONE) {
 		return;
 	}
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
@@ -193,8 +193,8 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 		break;
 	}
 	case eDRAWPHASE_DEPTH1:
-		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->viewSphere.z;
+		TransformVertex(&this->viewSphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		this->owner->m_fZ = this->viewSphere.centre.z;
 		break;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
@@ -240,7 +240,7 @@ void CHarrier::TurnToPoint() {
 	Angles angles = this->owner->angles;
 	D3DVECTOR direction;
 	vDiff(&direction, &this->points[this->index].position, &this->owner->position);
-	this->TurnTowardPoint(&angles.x, this->params->reachDistance, &direction.x);
+	this->TurnTowardPoint(&angles.x, this->params->reachDistance, &direction);
 	if (++this->counter > 0xB4) {
 		if (angles.y - this->owner->angles.y == 0) {
 			this->state = STATE_PATROL;
@@ -253,7 +253,7 @@ void CHarrier::TurnToPoint() {
 // Status: matching
 void CHarrier::BlowUp() {
 	PushMatrix();
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
@@ -349,12 +349,12 @@ void CHarrier::UpdateCollision() {
 // Address: 0x000DC290
 // Status: matching
 // Turns by turnSpeed, which grows to maxTurn and never passes what is left. TRUE within reachDistance.
-BOOL CHarrier::TurnTowardPoint(int * angles, float distance, float * direction) {
+BOOL CHarrier::TurnTowardPoint(int * angles, float distance, D3DVECTOR * direction) {
 	if (distance < this->params->reachDistance) {
 		return TRUE;
 	}
 	int target[3];
-	g_missionGeometry->TurnTowards(target, (D3DVECTOR *)direction, 0x8000);
+	g_missionGeometry->TurnTowards(target, direction, 0x8000);
 	int turn = g_missionGeometry->AngleDifference(angles[1], target[1]);
 	turn = max(turn, -turn);
 	if (this->turnSpeed < turn) {

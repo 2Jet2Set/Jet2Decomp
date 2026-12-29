@@ -78,7 +78,7 @@ struct CStageChildObject : CActBase {
 	float                 radius;       // 0x138
 	int                   baseAngles[3]; // 0x13C
 	int                   alpha;        // 0x148
-	float                 matrix[16];   // 0x14C
+	D3DMATRIX             matrix;   // 0x14C
 	int                   visibility;    // an eMODELVISIBILITY
 	float                 depth;
 	CollisionQuery        query;        // 0x194

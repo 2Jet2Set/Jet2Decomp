@@ -92,7 +92,7 @@ struct TumblingObject {
 	int                   soundHandle;
 	float                 radius;         // 0xEC
 	int                   alpha;          // 0xF0
-	float                 matrix[16];     // 0xF4
+	D3DMATRIX             matrix;     // 0xF4
 	int                   visibility;
 	float                 depth;      // becomes the action's m_fZ
 	eACTID                childActID;     // 0x13C, the bouncing object on top, for two models

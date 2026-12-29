@@ -14,7 +14,7 @@ colliders.
 #include "CSquadEnemy.hpp"
 #include "../Player/Motion.hpp"
 #include "CExpandingBlast.hpp"  // MakeExpandingBlast, vNormalized, MakeHomingTrail through CHomingTrail.hpp
-#include "../Stage/CPointRegistry.hpp"  // DistanceXZ
+#include "../Stage/CPointRegistry.hpp" // g_pointRegistry
 #include "../Event/Action.hpp"         // g_lpActMan
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Core/KeyframeAnimation.hpp"

@@ -40,7 +40,7 @@ UINT CSysTagManager::AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL
 		size += sizeof(TagPointBlock) * 2;
 	}
 	if (binData->graffitiStopVolume != NULL) {
-		size += sizeof(TagVolume) * 2;
+		size += sizeof(Volume) * 2;
 	}
 	if (binData->matrix != NULL) {
 		size += sizeof(D3DMATRIX) * 2;
@@ -65,9 +65,9 @@ UINT CSysTagManager::AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL
 		cursor += sizeof(TagPointBlock);
 	}
 	if (binData->graffitiStopVolume != NULL) {
-		copy->graffitiStopVolume = (TagVolume *)cursor;
-		memcpy(cursor, binData->graffitiStopVolume, sizeof(TagVolume));
-		cursor += sizeof(TagVolume);
+		copy->graffitiStopVolume = (Volume *)cursor;
+		memcpy(cursor, binData->graffitiStopVolume, sizeof(Volume));
+		cursor += sizeof(Volume);
 	}
 	if (binData->matrix != NULL) {
 		copy->matrix = (D3DMATRIX *)cursor;
@@ -113,11 +113,11 @@ UINT CSysTagManager::AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL
 		cursor += 0x50;
 	}
 	if (binData->graffitiStopVolume != NULL) {
-		tag->graffitiStopVolume = (TagVolume *)cursor;
+		tag->graffitiStopVolume = (Volume *)cursor;
 		cursor += 0x90;
 	}
 	if (binData->matrix != NULL) {
-		tag->transformedMatrix = (float *)cursor;
+		tag->transformedMatrix = (D3DMATRIX *)cursor;
 	}
 	UINT bucket = tag->id & 0xFF;
 	*this->byIDTail[bucket] = tag;
@@ -352,13 +352,13 @@ void CSysTagManager::RunQueries() {
 		for (CSysTagManagerChild * tag = this->tagRoot; tag != NULL; tag = tag->next) {
 			if (tag->ownerActID != query->ownerActID) {
 				if (tag->isGraffitiStop != 0 && tag->active == 0) {
-					if (tag->graffitiStopVolume != NULL && IsInVolume(&query->position, tag->graffitiStopVolume->points)) {
+					if (tag->graffitiStopVolume != NULL && IsInVolume(&query->position, tag->graffitiStopVolume)) {
 						query->atGraffitiStop = 1;
 						query->tagID = tag->id;
 					}
 				}
 				if (tag->active != 0) {
-					if (IsInVolume(&query->position, tag->volume.points)) {
+					if (IsInVolume(&query->position, &tag->volume)) {
 						query->tagID = tag->id;
 						break;
 					}
@@ -372,26 +372,26 @@ void CSysTagManager::RunQueries() {
 // Status: matching
 void CSysTagManager::TransformTag(CSysTagManagerChild * tag) {
 	TagData * data = tag->data;
-	TransformVolume(tag->volume.points, data->volume.points);
+	TransformVolume(&tag->volume, &data->volume);
 	for (UINT i = 0; i < tag->GMarkCnt; i++) {
-		TransformVolume(tag->marks[i].volume.points, data->marks[i].volume.points);
-		TransformVertex(&tag->marks[i].position.x, &data->marks[i].position.x);
-		TransformVertex(&tag->marks[i].cameraPosition.x, &data->marks[i].cameraPosition.x);
+		TransformVolume(&tag->marks[i].volume, &data->marks[i].volume);
+		TransformVertex(&tag->marks[i].position, &data->marks[i].position);
+		TransformVertex(&tag->marks[i].cameraPosition, &data->marks[i].cameraPosition);
 	}
 	if (tag->transformedPoints != NULL) {
 		UINT i = 0;
 		do {
-			TransformVertex(&tag->transformedPoints->points[i].x, &data->pointsAndNormal->points[i].x);
+			TransformVertex(&tag->transformedPoints->points[i], &data->pointsAndNormal->points[i]);
 			i++;
 		} while (i < 5);
-		TransformNormal(&tag->transformedPoints->normal.x, &data->pointsAndNormal->normal.x);
+		TransformNormal(&tag->transformedPoints->normal, &data->pointsAndNormal->normal);
 	}
 	if (tag->graffitiStopVolume != NULL) {
-		TransformVolume(tag->graffitiStopVolume->points, data->graffitiStopVolume->points);
+		TransformVolume(tag->graffitiStopVolume, data->graffitiStopVolume);
 	}
 	if (tag->transformedMatrix != NULL) {
 		PushMatrix();
-		MultiMatrix((float *)data->matrix);
+		MultiMatrix(data->matrix);
 		StoreMatrix(tag->transformedMatrix);
 		PopMatrix();
 	}
@@ -522,11 +522,11 @@ void Tag::Exec0Default() {
 				D3DVECTOR up;
 				PushIdentityMatrix();
 				LoadMatrix(tag->transformedMatrix);
-				TransformVertex(&position.x, NULL);
+				TransformVertex(&position, NULL);
 				up.x = 0.0f;
 				up.y = 1.0f;
 				up.z = 0.0f;
-				TransformNormal(&normal.x, &up.x);
+				TransformNormal(&normal, &up);
 				if (this->effectHandle < 0) {
 					this->effectHandle = act->CreateEffect(eEFFECT_GRAFFITISTOP, &position, &normal);
 				}
@@ -701,7 +701,7 @@ void Tag::DrawPaint(UINT phase) {
 				}
 			}
 			PushMatrix();
-			MultiMatrix(this->mssnDatData1->matrix);
+			MultiMatrix(&this->mssnDatData1->matrix);
 			this->mssnDatData2->DrawBatch();
 			PopMatrix();
 		}
@@ -729,7 +729,7 @@ void Tag::DrawPaint(UINT phase) {
 							position.y = (this->binData->marks[j].position.y - this->binData->position.y) * view->fade + this->binData->position.y;
 							position.z = (this->binData->marks[j].position.z - this->binData->position.z) * view->fade + this->binData->position.z;
 							PushMatrix();
-							TranslateCoord(&position.x);
+							TranslateCoord(&position);
 							IdentityRotate();
 							this->miscFiles[this->mssnDatData1->type]->alphaOverride = view->marks[j];
 							this->miscFiles[this->mssnDatData1->type]->Draw((Motion *)this->miscFile7, this->miscFile7Frame);
@@ -745,7 +745,7 @@ void Tag::DrawPaint(UINT phase) {
 					}
 					if (unpainted > 0) {
 						PushMatrix();
-						TranslateCoord(&this->binData->position.x);
+						TranslateCoord(&this->binData->position);
 						IdentityRotate();
 						this->miscFiles[this->mssnDatData1->type]->Draw((Motion *)this->miscFile7, this->miscFile7Frame);
 						PopMatrix();
@@ -850,7 +850,7 @@ void RelocateTagRecord(TagData * record) {
 		record->pointsAndNormal = (TagPointBlock *)((BYTE *)record->pointsAndNormal + (UINT)record);
 	}
 	if ((UINT)record->graffitiStopVolume > 0) {
-		record->graffitiStopVolume = (TagVolume *)((BYTE *)record->graffitiStopVolume + (UINT)record);
+		record->graffitiStopVolume = (Volume *)((BYTE *)record->graffitiStopVolume + (UINT)record);
 	}
 	if ((UINT)record->matrix > 0) {
 		record->matrix = (D3DMATRIX *)((BYTE *)record->matrix + (UINT)record);

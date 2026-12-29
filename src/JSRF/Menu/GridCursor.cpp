@@ -180,11 +180,11 @@ void CGridCursor::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED2:
 		g_pMGameGLInterface->SetDepthBias(-26.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		if (this->active != 0 && menu->cells[this->cell].unlocked != 0) {
 			SpriteTexMatrix source;
 			PushMatrix();
-			TranslateCoord(&this->playerPositions[this->player].x);
+			TranslateCoord(&this->playerPositions[this->player]);
 			menu->GetCellTexMatrix(this->cell, source.values);
 			if (this->characterPicture != NULL) {
 				this->characterPicture->entryList->SetTextureTransformKind(0, 7);
@@ -199,7 +199,7 @@ void CGridCursor::DrawListDefault(unsigned phase) {
 		}
 		if (this->active != 0) {
 			PushMatrix();
-			TranslateCoord(&this->cellPositions[this->cell].x);
+			TranslateCoord(&this->cellPositions[this->cell]);
 			if (this->marker != NULL) {
 				if (this->picked != 0) {
 					this->marker->SetPartColour(0xFFA0A0A0);
@@ -214,7 +214,7 @@ void CGridCursor::DrawListDefault(unsigned phase) {
 		if (this->statBar != NULL) {
 			for (UINT i = 0; i < 7; i++) {
 				PushMatrix();
-				TranslateCoord(&this->statPositions[this->player * 7 + i].x);
+				TranslateCoord(&this->statPositions[this->player * 7 + i]);
 				if (this->active != 0 && menu->cells[this->cell].unlocked != 0) {
 					ScaleX(1.0f - this->statValues[menu->GetCellId(this->cell) * 7 + i]);
 				}

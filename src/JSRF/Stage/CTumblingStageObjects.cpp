@@ -89,7 +89,7 @@ CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, 
 			this->objects[i].childActID = (eACTID)0;
 			this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MODEL, this->objects[i].data.modelKey);
 			if (this->objects[i].model != NULL) {
-				this->objects[i].radius = this->objects[i].model->meshes->sphere.w;
+				this->objects[i].radius = this->objects[i].model->meshes->sphere.radius;
 			}
 			this->objects[i].collider.parts = new ColliderSpherePart;
 			this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
@@ -207,11 +207,11 @@ void CTumblingStageObjects::Exec0Default() {
 				if (effects != NULL) {
 					D3DVECTOR direction;
 					PushMatrix();
-					TranslateCoord(&this->objects[i].position.x);
+					TranslateCoord(&this->objects[i].position);
 					RotateCoord(this->objects[i].angles, 0);
-					TransformVertex(&direction.x, &this->objects[i].data.trailOffset.x);
+					TransformVertex(&direction, &this->objects[i].data.trailOffset);
 					effects->SetPosition(this->objects[i].trailEffectHandle, &direction);
-					TransformVertex(&direction.x, &this->objects[i].trailDirection.x);
+					TransformVertex(&direction, &this->objects[i].trailDirection);
 					effects->SetDirection(this->objects[i].trailEffectHandle, &direction);
 					PopMatrix();
 					this->objects[i].trailDirection.y = this->objects[i].trailDirection.y + 0.1f;
@@ -243,7 +243,7 @@ void CTumblingStageObjects::Exec0Default() {
 				}
 				PushMatrix();
 				RotateCoord(this->objects[i].angles, 0);
-				TransformVertex(&forward.x, &forward.x);
+				TransformVertex(&forward, &forward);
 				PopMatrix();
 				this->objects[i].velocity.x = forward.x * 0.1f;
 				this->objects[i].velocity.z = forward.z * 0.1f;
@@ -476,9 +476,9 @@ void CTumblingStageObjects::Exec1Default() {
 								if (!(this->objects[i].flags & FLAG_TRAIL) && this->objects[i].data.trailEffect != -1) {
 									D3DVECTOR place;
 									PushMatrix();
-									TranslateCoord(&this->objects[i].position.x);
+									TranslateCoord(&this->objects[i].position);
 									RotateCoord(this->objects[i].angles, 0);
-									TransformVertex(&place.x, &this->objects[i].data.trailOffset.x);
+									TransformVertex(&place, &this->objects[i].data.trailOffset);
 									PopMatrix();
 									CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 									if (effects != NULL) {
@@ -520,7 +520,7 @@ void CTumblingStageObjects::DrawListDefault(unsigned phase) {
 					}
 					if (this->objects[i].model->alphaOverride != 0.0f) {
 						PushMatrix();
-						LoadMatrix(this->objects[i].matrix);
+						LoadMatrix(&this->objects[i].matrix);
 						this->objects[i].model->Draw(0, 0);
 						PopMatrix();
 					}
@@ -538,13 +538,13 @@ void CTumblingStageObjects::DrawListDefault(unsigned phase) {
 					break;
 				default:
 					PushMatrix();
-					TranslateCoord(&this->objects[i].position.x);
+					TranslateCoord(&this->objects[i].position);
 					if (!(this->objects[i].data.flags & RECORD_NO_HEADING)) {
 						RotateCoord(this->objects[i].placement.angles, 0);
 					}
 					RotateCoord(this->objects[i].angles, 0);
 					ScaleCoord(this->objects[i].scale);
-					StoreMatrix(this->objects[i].matrix);
+					StoreMatrix(&this->objects[i].matrix);
 					this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
 					if (this->objects[i].data.flags & RECORD_PART) {
 						if (this->objects[i].state != STATE_FALL || this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
@@ -567,7 +567,7 @@ void CTumblingStageObjects::DrawListDefault(unsigned phase) {
 					break;
 				default:
 					PushMatrix();
-					TranslateCoord(&this->objects[i].position.x);
+					TranslateCoord(&this->objects[i].position);
 					if (!(this->objects[i].data.flags & RECORD_NO_HEADING)) {
 						RotateCoord(this->objects[i].placement.angles, 0);
 					}

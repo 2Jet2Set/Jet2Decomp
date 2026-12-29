@@ -22,7 +22,7 @@ struct CLinearCurve : ICurve, CurveBase {
 	virtual UINT    __stdcall GetSegment();
 	virtual void    __stdcall SelectSegment(int segment);
 	virtual void    __stdcall ReplaceKeys(void * points, UINT stride, UINT count);
-	virtual void    __stdcall InterpolateSegment(float * out, float t);
+	virtual void    __stdcall InterpolateSegment(D3DVECTOR4 * out, float t);
 	virtual void    __stdcall GetPoint(D3DVECTOR4 * out, float t);
 
 	CLinearCurve();
@@ -39,7 +39,7 @@ struct CCubicCurveBase : ICurve, CurveBase {
 	virtual UINT    __stdcall GetSegment();
 	virtual void    __stdcall SelectSegment(int segment);
 	virtual void    __stdcall ReplaceKeys(void * points, UINT stride, UINT count) { SetKeys(points, stride, count); }
-	virtual void    __stdcall InterpolateSegment(float * out, float t);
+	virtual void    __stdcall InterpolateSegment(D3DVECTOR4 * out, float t);
 	virtual void    __stdcall GetPoint(D3DVECTOR4 * out, float t) { }
 
 	CCubicCurveBase();
@@ -57,11 +57,11 @@ struct CCubicCurve : CCubicCurveBase {
 
 // The assembly on the table of keys
 void __fastcall SetCurrentSegment(CurveKeys * keys, int segment);
-void __fastcall InterpolateLinear(CurveKeys * keys, float * out, float t);
+void __fastcall InterpolateLinear(CurveKeys * keys, D3DVECTOR4 * out, float t);
 void __fastcall CopyVector16(float * out, CurveKeys * keys);
 void __fastcall CopyLastKey(float * out, CurveKeys * keys);
 void __fastcall SetCubicSegment(CurveKeys * keys, int segment);
-void __fastcall InterpolateCubic(CurveKeys * keys, float * out, float t);
+void __fastcall InterpolateCubic(CurveKeys * keys, D3DVECTOR4 * out, float t);
 
 int __cdecl tint(float x);
 

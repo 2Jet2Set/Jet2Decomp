@@ -106,16 +106,16 @@ void PlayerCamera::LockOnCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 	D3DVECTOR e;
 	D3DVECTOR t;
 	PushIdentityMatrix();
-	TranslateCoord(&player->position.x);
+	TranslateCoord(&player->position);
 	RotateY(this->lockOnYaw);
-	TransformVertex(&e.x, &eyeOffset.x);
-	TransformVertex(&t.x, &targetOffset.x);
+	TransformVertex(&e, &eyeOffset);
+	TransformVertex(&t, &targetOffset);
 	PopMatrix();
 	eye->x = e.x;
 	eye->z = e.z;
 	target->x = t.x;
 	target->z = t.z;
-	float dist = DistanceXZ(&player->position.x, &player->lockonCamPos.x);
+	float dist = DistanceXZ(&player->position, &player->lockonCamPos);
 	int pitch = ATan(g_lockOnOffsets[0].y + player->position.y - player->lockonCamPos.y, dist);
 	if (ABS(pitch) < 0x38E) {
 		pitch = 0;
@@ -134,11 +134,11 @@ void PlayerCamera::LockOnCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 		}
 	}
 	PushIdentityMatrix();
-	TranslateCoord(&player->position.x);
+	TranslateCoord(&player->position);
 	TranslateY(g_lockOnOffsets[0].y);
 	RotateX(pitch);
-	TransformVertex(&e.x, &eyeOffset.x);
-	TransformVertex(&t.x, &targetOffset.x);
+	TransformVertex(&e, &eyeOffset);
+	TransformVertex(&t, &targetOffset);
 	PopMatrix();
 	eye->y = e.y;
 	target->y = t.y;
@@ -180,16 +180,16 @@ void PlayerCamera::GraffitiCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 	D3DVECTOR e;
 	D3DVECTOR t;
 	PushIdentityMatrix();
-	TranslateCoord(&player->position.x);
+	TranslateCoord(&player->position);
 	RotateY(this->graffitiYaw);
-	TransformVertex(&e.x, &eyeOffset.x);
-	TransformVertex(&t.x, &targetOffset.x);
+	TransformVertex(&e, &eyeOffset);
+	TransformVertex(&t, &targetOffset);
 	PopMatrix();
 	eye->x = e.x;
 	eye->z = e.z;
 	target->x = t.x;
 	target->z = t.z;
-	float dist = DistanceXZ(&player->position.x, &player->graffitiCamPos.x);
+	float dist = DistanceXZ(&player->position, &player->graffitiCamPos);
 	int pitch = ATan(g_graffitiOffsets[0].y + player->position.y - player->graffitiCamPos.y, dist);
 	if (ABS(pitch) < 0x38E) {
 		pitch = 0;
@@ -208,11 +208,11 @@ void PlayerCamera::GraffitiCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 		}
 	}
 	PushIdentityMatrix();
-	TranslateCoord(&player->position.x);
+	TranslateCoord(&player->position);
 	TranslateY(g_graffitiOffsets[0].y);
 	RotateX(pitch);
-	TransformVertex(&e.x, &eyeOffset.x);
-	TransformVertex(&t.x, &targetOffset.x);
+	TransformVertex(&e, &eyeOffset);
+	TransformVertex(&t, &targetOffset);
 	PopMatrix();
 	eye->y = e.y;
 	target->y = t.y;
@@ -433,7 +433,7 @@ void PlayerCamera::UpdateMoving() {
 			this->finalEye = ((SegmentStageHit *)found)->point;
 		}
 	}
-	this->eyeDistanceXZ = DistanceXZ(&this->pos.x, &this->target.x);
+	this->eyeDistanceXZ = DistanceXZ(&this->pos, &this->target);
 	this->finalRoll = this->roll;
 	this->finalFov = this->fov;
 }

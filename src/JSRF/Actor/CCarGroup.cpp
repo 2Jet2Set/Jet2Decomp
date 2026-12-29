@@ -420,9 +420,9 @@ void CCarGroup::PointOnTrack(int lane, float distance, D3DVECTOR * out) {
 	} else if (t < 0.0f) {
 		t = 0.0f;
 	}
-	__declspec(align(16)) D3DVECTOR point;
+	__declspec(align(16)) D3DVECTOR4 point;
 	this->curves[lane]->SelectSegment(segment);
-	this->curves[lane]->InterpolateSegment((float *)&point, t);
+	this->curves[lane]->InterpolateSegment(&point, t);
 	out->x = point.x;
 	out->y = point.y;
 	out->z = point.z;

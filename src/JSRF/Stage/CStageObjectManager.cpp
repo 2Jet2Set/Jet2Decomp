@@ -219,19 +219,19 @@ void CStageSpawnGroup::MakeObjectsOfKind(UINT kind, StageObjectPlacement * place
 			new CClothStageObject(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
 		case eSTAGEOBJECT_EFFECT:
-			MakeEffect(placements[i].id, (D3DVECTOR *)&placements[i], placements[i].angles);
+			MakeEffect(placements[i].id, &placements[i].position, placements[i].angles);
 			break;
 		case eSTAGEOBJECT_UNUSED16:
-			MakeUnusedObject(placements[i].id, (D3DVECTOR *)&placements[i]);
+			MakeUnusedObject(placements[i].id, &placements[i].position);
 			break;
 		case eSTAGEOBJECT_WATER:
 			new CWaterStageObject(this, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
 		case eSTAGEOBJECT_SOUNDSOURCE:
-			AddSoundSource(placements[i].id, (D3DVECTOR *)&placements[i], placements[i].scale[0], placements[i].scale[1]);
+			AddSoundSource(placements[i].id, &placements[i].position, placements[i].scale[0], placements[i].scale[1]);
 			break;
 		case eSTAGEOBJECT_SOUND:
-			QueueStageSound(placements[i].id, (D3DVECTOR *)&placements[i]);
+			QueueStageSound(placements[i].id, &placements[i].position);
 			break;
 		}
 	}

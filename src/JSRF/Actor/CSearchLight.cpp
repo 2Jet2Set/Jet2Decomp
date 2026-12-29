@@ -70,7 +70,7 @@ static D3DVECTOR g_sphereOffset = { 0.0f, 1.9f, -6.5f };
 // Address: 0x00218AD8
 static D3DVECTOR g_muzzleOffset = { -6.6f, -0.84f, -13.9f };
 // Address: 0x00218AE4
-D3DVECTOR4 g_drawSphereTemplate = { 0.0f, 0.0f, 0.0f, 300.0f };
+Sphere g_drawSphereTemplate = { { 0.0f, 0.0f, 0.0f }, 300.0f };
 
 // The two rails of the lamp, in the space of its model
 // Address: 0x00218AF4
@@ -168,7 +168,7 @@ CSearchLight::CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Pa
 	this->query.mask = eSURFACEMASK_ALL & ~(eSURFACE_ENEMYFLOOR | eSURFACE_ENEMYWALL);
 	if (((CMissionObject *)this->m_lpParent)->flags & eOBJECTFLAG_TAGGABLE) {
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateY(this->angles.y + 0x8000);
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
@@ -219,11 +219,11 @@ CSearchLight::~CSearchLight() {
 // Address: 0x000E3930
 // Status: matching
 void CSearchLight::DrawListDefault(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:
-		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
-		this->m_fZ = this->sphere.z;
+		TransformVertex(&this->sphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		this->m_fZ = this->sphere.centre.z;
 		break;
 	case eDRAWPHASE_SORTED2: {
 		if (this->releasePoint != 0) {
@@ -243,11 +243,11 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 		PushMatrix();
 		model->Animate(this->pose, 0.0f);
 		model->LoadMeshMatrix(2);
-		TranslateCoord(&g_sphereOffset.x);
-		StoreMatrix(this->matrix);
-		TransformVertex(&this->drawSphere.x, NULL);
+		TranslateCoord(&g_sphereOffset);
+		StoreMatrix(&this->matrix);
+		TransformVertex(&this->drawSphere.centre, NULL);
 		PopMatrix();
-		if (this->drawSphere.z > 600.0f || !g_pMGameGLInterface->SphereVisibility(&this->drawSphere)) {
+		if (this->drawSphere.centre.z > 600.0f || !g_pMGameGLInterface->SphereVisibility(&this->drawSphere)) {
 			this->flags |= FLAG_BEAM_HIDDEN;
 		} else {
 			this->flags &= ~FLAG_BEAM_HIDDEN;
@@ -279,7 +279,7 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->models[4]->Draw(this->animations[2], this->glowFrame);
-		LoadMatrix(this->matrix);
+		LoadMatrix(&this->matrix);
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 		this->models[2]->Draw(0, 0);
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
@@ -290,11 +290,11 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 // Address: 0x000E3BB0
 // Status: matching
 void CSearchLight::DrawListFreezeCam(unsigned phase) {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:
-		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
-		this->m_fZ = this->sphere.z;
+		TransformVertex(&this->sphere.centre, &this->models[0]->wholeMesh->sphere.centre);
+		this->m_fZ = this->sphere.centre.z;
 		break;
 	case eDRAWPHASE_SORTED2: {
 		RotateY(this->angles.y + 0x8000);
@@ -309,11 +309,11 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 		PushMatrix();
 		model->Animate(0, 0);
 		model->LoadMeshMatrix(2);
-		TranslateCoord(&g_sphereOffset.x);
-		StoreMatrix(this->matrix);
-		TransformVertex(&this->drawSphere.x, NULL);
+		TranslateCoord(&g_sphereOffset);
+		StoreMatrix(&this->matrix);
+		TransformVertex(&this->drawSphere.centre, NULL);
 		PopMatrix();
-		if (this->drawSphere.z > 600.0f || !g_pMGameGLInterface->SphereVisibility(&this->drawSphere)) {
+		if (this->drawSphere.centre.z > 600.0f || !g_pMGameGLInterface->SphereVisibility(&this->drawSphere)) {
 			this->flags |= FLAG_BEAM_HIDDEN;
 		} else {
 			this->flags &= ~FLAG_BEAM_HIDDEN;
@@ -338,7 +338,7 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 		if (this->flags & eMEMBERFLAG_BEATEN) {
 			return;
 		}
-		LoadMatrix(this->matrix);
+		LoadMatrix(&this->matrix);
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 		this->models[2]->Draw(0, 0);
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
@@ -411,8 +411,8 @@ void CSearchLight::UpdateCollision() {
 			this->cylinderQuery.results = NULL;
 		}
 		D3DVECTOR direction = { 0.0f, 0.0f, -1.0f };
-		TransformVertex(&this->probeFrom.x, NULL);
-		TransformNormal(&direction.x, &direction.x);
+		TransformVertex(&this->probeFrom, NULL);
+		TransformNormal(&direction, &direction);
 		this->normal = direction;
 		vProd(&direction, &direction, 300.0f);
 		vSum(&this->probeTo, &this->probeFrom, &direction);
@@ -428,8 +428,8 @@ void CSearchLight::UpdateCollision() {
 	this->models[0]->LoadMeshMatrix(0);
 	if (object != NULL) {
 		for (int i = 0; i < (int)object->nodeCnt; i++) {
-			TransformVertex(&object->nodes[0][i].pos.x, &g_shortRailPoints[i].x);
-			TransformNormal(&object->nodes[0][i].normal.x, &g_shortRailNormals[i].x);
+			TransformVertex(&object->nodes[0][i].pos, &g_shortRailPoints[i]);
+			TransformNormal(&object->nodes[0][i].normal, &g_shortRailNormals[i]);
 			object->nodes[1][i].pos = object->nodes[0][i].pos;
 			object->nodes[1][i].normal = object->nodes[0][i].normal;
 		}
@@ -438,8 +438,8 @@ void CSearchLight::UpdateCollision() {
 	object = g_collisionManager.FindGrindPathNode(this->longRail);
 	if (object != NULL) {
 		for (int i = 0; i < (int)object->nodeCnt; i++) {
-			TransformVertex(&object->nodes[0][i].pos.x, &g_longRailPoints[i].x);
-			TransformNormal(&object->nodes[0][i].normal.x, &g_longRailNormals[i].x);
+			TransformVertex(&object->nodes[0][i].pos, &g_longRailPoints[i]);
+			TransformNormal(&object->nodes[0][i].normal, &g_longRailNormals[i]);
 			object->nodes[1][i].pos = object->nodes[0][i].pos;
 			object->nodes[1][i].normal = object->nodes[0][i].normal;
 		}
@@ -455,7 +455,7 @@ void CSearchLight::Exec0Default() {
 	this->UpdatePose();
 	this->distance = vDist(&this->position, &g_missionPlayer->playerPosition);
 	PushIdentityMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->angles.y + 0x8000);
 	RotateX(this->angles.x);
 	RotateZ(this->angles.z);
@@ -526,14 +526,14 @@ void CSearchLight::ShootAtPlayer() {
 		this->counter = 0xC;
 		D3DVECTOR direction = g_missionPlayer->olderPositionCopy;
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateY(this->angles.y + 0x8000);
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->models[0]->Animate(this->pose, 0.0f);
 		this->models[0]->LoadMeshMatrix(2);
 		D3DVECTOR muzzle;
-		TransformVertex(&muzzle.x, &g_muzzleOffset.x);
+		TransformVertex(&muzzle, &g_muzzleOffset);
 		PopMatrix();
 		vSub(&direction, &muzzle);
 		SpawnShot(NULL, &muzzle, &direction, eSHOT_RIFLE);
@@ -550,7 +550,7 @@ void CSearchLight::ShootAtPlayer() {
 // Turns the lamp up to turnSpeed towards the target. Returns how far the turn still has to go.
 int CSearchLight::TurnToTarget() {
 	PushMatrix();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->angles.y + 0x8000);
 	RotateX(this->angles.x);
 	RotateZ(this->angles.z);
@@ -558,7 +558,7 @@ int CSearchLight::TurnToTarget() {
 	this->models[0]->LoadMeshMatrix(2);
 	D3DVECTOR direction;
 	D3DVECTOR here;
-	TransformVertex(&here.x, NULL);
+	TransformVertex(&here, NULL);
 	vDiff(&direction, &this->target, &here);
 	if (this->owner->IsSoundHandlePlaying(this->turnSound)) {
 		this->owner->MoveSoundHandle(this->turnSound, &here);
@@ -566,7 +566,7 @@ int CSearchLight::TurnToTarget() {
 		this->turnSound = this->owner->PlayEventSound(eENEMYSOUND_LIGHTTURNS, &here);
 	}
 	TransposeMatrix();
-	TransformNormal(&direction.x, &direction.x);
+	TransformNormal(&direction, &direction);
 	PopMatrix();
 	int tilt;
 	if (direction.y > 0.0f) {

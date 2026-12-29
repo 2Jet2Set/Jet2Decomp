@@ -5,6 +5,7 @@ Planes, triangles, segments and lines in space, tested and built with SSE; every
 #define COLLISIONPLANE_HPP
 
 #include <xtl.h>
+#include "MMatrix.hpp" // Sphere
 
 // A plane: a point on it, the unit normal and its distance from the origin
 struct CollisionPlane {
@@ -19,11 +20,6 @@ struct TrianglePlane : CollisionPlane {
 	D3DVECTOR * cornerB;
 	D3DVECTOR * cornerC;
 	DWORD     pad_0x28[2];
-};
-
-struct CollisionSphere {
-	D3DVECTOR centre;
-	float     radius;
 };
 
 // A line: a point on it and its unit direction
@@ -46,7 +42,7 @@ struct SegmentRecord : CollisionSegment {
 };
 
 // Whether the spheres overlap; out gets the square of the distance of their centres
-BOOL __fastcall SpheresOverlap(float * out, CollisionSphere * sphereA, CollisionSphere * sphereB);
+BOOL __fastcall SpheresOverlap(float * out, Sphere * sphereA, Sphere * sphereB);
 BOOL __fastcall IsPointBetween(CollisionSegment * segment, D3DVECTOR * point);
 float __fastcall DistanceToLine(D3DVECTOR * out, D3DVECTOR * point, CollisionLine * line);
 void __cdecl MakeSegment(CollisionSegment * out, D3DVECTOR * from, D3DVECTOR * to);

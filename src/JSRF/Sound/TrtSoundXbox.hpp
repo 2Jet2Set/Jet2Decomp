@@ -7,7 +7,6 @@ CTrtSoundXbox.hpp.
 #define TRTSOUNDXBOX_HPP
 
 #include <string.h>
-#include "../Event/Action.hpp"
 #include "../Files/SaveData.hpp"
 #include <xtl.h>
 #include "../../MUSASHI/MMath.hpp"

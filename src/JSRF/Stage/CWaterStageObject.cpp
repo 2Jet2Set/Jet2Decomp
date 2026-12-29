@@ -93,7 +93,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			}
 			if (g_waterRecord.collisionKey != -1 && this->collisionTree != NULL) {
 				PushIdentityMatrix();
-				TranslateCoord(&this->position.x);
+				TranslateCoord(&this->position);
 				RotateCoord(this->angles, 0);
 				g_collisionManager.PoseObject(this->collisionObject);
 				g_collisionManager.PoseObject(this->collisionObject);
@@ -102,14 +102,14 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			}
 		}
 		D3DVECTOR origin;
-		origin.x = this->model->meshes->sphere.x;
-		origin.y = this->model->meshes->sphere.y;
-		origin.z = this->model->meshes->sphere.z;
+		origin.x = this->model->meshes->sphere.centre.x;
+		origin.y = this->model->meshes->sphere.centre.y;
+		origin.z = this->model->meshes->sphere.centre.z;
 		PushIdentityMatrix();
-		TranslateCoord(&origin.x);
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&origin);
+		TranslateCoord(&this->position);
 		RotateCoord(this->angles, 0);
-		TransformVertex(&origin.x, &origin.x);
+		TransformVertex(&origin, &origin);
 		this->regionHandle = g_stageRegions.FindRegion(&origin, this->regionHandle);
 		PopMatrix();
 		if (this->hasReflection != 0) {
@@ -147,10 +147,10 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 					box->parts->subtype = 0;
 					box->partCnt = 1;
 					PushIdentityMatrix();
-					TranslateCoord(&this->position.x);
+					TranslateCoord(&this->position);
 					RotateCoord(this->angles, 0);
 					for (int i = 0; i < 8; i++) {
-						TransformVertex(&box->parts->corners[i].x, &this->boxPart->corners[i].x);
+						TransformVertex(&box->parts->corners[i], &this->boxPart->corners[i]);
 					}
 					PopMatrix();
 					box->parts->velocity = velocity;
@@ -262,10 +262,10 @@ void CWaterStageObject::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateCoord(this->angles, 0);
 		ScaleCoord(this->scale);
-		StoreMatrix(this->matrix);
+		StoreMatrix(&this->matrix);
 		PopMatrix();
 		this->m_fZ = 10.0f;
 		break;
@@ -290,7 +290,7 @@ void CWaterStageObject::DrawListDefault(unsigned phase) {
 				g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
 			}
 			PushMatrix();
-			LoadMatrix(this->matrix);
+			LoadMatrix(&this->matrix);
 			CPixelShader * begin = g_lpMusashi->pixelShaders[10];
 			if (begin->SelectPixelShader() >= 0) {
 				if (this->entryList->SetTextureTransformKind(0, 7) >= 0) {
@@ -339,7 +339,7 @@ void CWaterStageObject::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			PushMatrix();
-			TranslateCoord(&this->reflectionPosition.x);
+			TranslateCoord(&this->reflectionPosition);
 			this->reflectionEntries->DrawBufferEntry(this->reflectionEntry);
 			PopMatrix();
 			if (g_texIndexPerStage[0] != -1) {

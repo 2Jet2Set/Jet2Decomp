@@ -63,7 +63,7 @@ struct CSwingDoors : CActBase {
 	float                 axisZ;
 	float                 touchSide;   // 1 or -1, the side it was touched from
 	int                   alpha;       // 0x11C
-	float                 matrix[16];  // 0x120
+	D3DMATRIX             matrix;  // 0x120
 	int                   visibility;   // an eMODELVISIBILITY
 	float                 depth;   // becomes m_fZ
 	int                   counter;

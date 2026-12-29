@@ -100,10 +100,10 @@ endm
 	fill 8
 ; Address: 0x001BA8F0
 ; Status: matching
-; Symbol: ?LoadMatrix@@YIXPAM@Z
+; Symbol: ?LoadMatrix@@YIXPAU_D3DMATRIX@@@Z
 ; Replace the top of the stack with the given matrix
-	public ?LoadMatrix@@YIXPAM@Z
-?LoadMatrix@@YIXPAM@Z proc near
+	public ?LoadMatrix@@YIXPAU_D3DMATRIX@@@Z
+?LoadMatrix@@YIXPAU_D3DMATRIX@@@Z proc near
 	; eax = *g_lplpCurrentMatrix
 	mov eax, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, [eax]
@@ -139,15 +139,15 @@ use_movups:
 	movaps [eax + 2 * 16], xmm2
 	movaps [eax + 3 * 16], xmm3
 	ret
-?LoadMatrix@@YIXPAM@Z endp
+?LoadMatrix@@YIXPAU_D3DMATRIX@@@Z endp
 
 	fill 1
 ; Address: 0x001BA950
 ; Status: matching
-; Symbol: ?StoreMatrix@@YIXPAM@Z
+; Symbol: ?StoreMatrix@@YIXPAU_D3DMATRIX@@@Z
 ; Copy the top of the matrix stack to out
-	public ?StoreMatrix@@YIXPAM@Z
-?StoreMatrix@@YIXPAM@Z proc near
+	public ?StoreMatrix@@YIXPAU_D3DMATRIX@@@Z
+?StoreMatrix@@YIXPAU_D3DMATRIX@@@Z proc near
 	; prefetch the matrix into 2 cachelines (a cacheline is 32-bytes here)
 	prefetchnta [ecx]
 	prefetchnta [ecx+32]
@@ -183,7 +183,7 @@ use_movups:
 	movups [ecx + 2 * 16], xmm2
 	movups [ecx + 3 * 16], xmm3
 	ret
-?StoreMatrix@@YIXPAM@Z endp
+?StoreMatrix@@YIXPAU_D3DMATRIX@@@Z endp
 
 	fill 1
 ; Address: 0x001BA9B0
@@ -331,10 +331,10 @@ use_movups:
 	fill 1
 ; Address: 0x001BAAA0
 ; Status: matching
-; Symbol: ?TranslateCoord@@YIXPAM@Z
+; Symbol: ?TranslateCoord@@YIXPAU_D3DVECTOR@@@Z
 ; Move the current matrix by the vector along its own axes
-	public ?TranslateCoord@@YIXPAM@Z
-?TranslateCoord@@YIXPAM@Z proc near
+	public ?TranslateCoord@@YIXPAU_D3DVECTOR@@@Z
+?TranslateCoord@@YIXPAU_D3DVECTOR@@@Z proc near
 	; eax = *g_lplpCurrentMatrix;
 	mov eax, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, [eax]
@@ -358,16 +358,16 @@ use_movups:
 	addps xmm0, xmm1
 	movaps [eax + 3 * 16], xmm0
 	ret
-?TranslateCoord@@YIXPAM@Z endp
+?TranslateCoord@@YIXPAU_D3DVECTOR@@@Z endp
 
 	fill 5
 ; Address: 0x001BAAE0
 ; Status: matching
-; Symbol: ?TranslateNegativeCoord@@YIXPAM@Z
+; Symbol: ?TranslateNegativeCoord@@YIXPAU_D3DVECTOR@@@Z
 ; Subtract v from the translation of the current matrix, but apply the linear
 ; part of the matrix to v first
-	public ?TranslateNegativeCoord@@YIXPAM@Z
-?TranslateNegativeCoord@@YIXPAM@Z proc near
+	public ?TranslateNegativeCoord@@YIXPAU_D3DVECTOR@@@Z
+?TranslateNegativeCoord@@YIXPAU_D3DVECTOR@@@Z proc near
 	; eax = *g_lplpCurrentMatrix;
 	mov eax, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, [eax]
@@ -392,17 +392,17 @@ use_movups:
 	subps xmm3, xmm1
 	movaps [eax + 3 * 16], xmm3
 	ret
-?TranslateNegativeCoord@@YIXPAM@Z endp
+?TranslateNegativeCoord@@YIXPAU_D3DVECTOR@@@Z endp
 
 	fill 2
 ; Address: 0x001BAB20
 ; Status: matching
-; Symbol: ?TransformVertex@@YIXPAM0@Z
+; Symbol: ?TransformVertex@@YIXPAU_D3DVECTOR@@0@Z
 ; Apply the matrix to v and store the result in the out parameter
 ; If v is NULL, it is treated as a 0 vector (i.e. the output is just the matrix's
 ; translation).
-	public ?TransformVertex@@YIXPAM0@Z
-?TransformVertex@@YIXPAM0@Z proc near
+	public ?TransformVertex@@YIXPAU_D3DVECTOR@@0@Z
+?TransformVertex@@YIXPAU_D3DVECTOR@@0@Z proc near
 	; eax = *g_lplpCurrentMatrix
 	mov eax, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, [eax]
@@ -455,7 +455,7 @@ zero_vector:
 	movss [ecx + 1 * 4], xmm1
 	movss [ecx + 2 * 4], xmm2
 	ret
-?TransformVertex@@YIXPAM0@Z endp
+?TransformVertex@@YIXPAU_D3DVECTOR@@0@Z endp
 
 	fill 2
 ; Address: 0x001BABA0
@@ -467,17 +467,17 @@ zero_vector:
 	push ebx
 	push esi
 	push edi
-	mov eax, [ecx + 0 * 4] ; eax = m_lpfDst
-	mov ebx, [ecx + 1 * 4] ; ebx = m_lpfSrc
-	mov esi, [ecx + 2 * 4] ; esi = m_lpfDstStrideBytes
-	mov ecx, [ecx + 3 * 4] ; ecx = m_lpfSrcStrideBytes
+	mov eax, [ecx + 0 * 4] ; eax = m_lpDst
+	mov ebx, [ecx + 1 * 4] ; ebx = m_lpSrc
+	mov esi, [ecx + 2 * 4] ; esi = m_dwDstStrideBytes
+	mov ecx, [ecx + 3 * 4] ; ecx = m_dwSrcStrideBytes
 
 	; edi = *g_lplpCurrentMatrix
 	mov edi, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov edi, [edi]
 
 transform_vertex:
-	; load m_lpfSrc
+	; load m_lpSrc
 	movss xmm0, [ebx + 0 * 4]
 	movss xmm1, [ebx + 1 * 4]
 	movss xmm2, [ebx + 2 * 4]
@@ -485,12 +485,12 @@ transform_vertex:
 	; prefetch the matrix into a cacheline
 	prefetchnta [eax]
 
-	; move m_lpfSrc into all 4 lanes of XMM registers
+	; move m_lpSrc into all 4 lanes of XMM registers
 	shufps xmm0, xmm0, 0
 	shufps xmm1, xmm1, 0
 	shufps xmm2, xmm2, 0
 
-	; m_lpfSrc *= currentMatrix
+	; m_lpSrc *= currentMatrix
 	mulps xmm0, [edi + 0 * 16]
 	mulps xmm1, [edi + 1 * 16]
 	mulps xmm2, [edi + 2 * 16]
@@ -514,10 +514,10 @@ transform_vertex:
 	fill 10
 ; Address: 0x001BAC00
 ; Status: matching
-; Symbol: ?TransformNormal@@YIXPAM0@Z
+; Symbol: ?TransformNormal@@YIXPAU_D3DVECTOR@@0@Z
 ; Apply linear part of the current matrix to v, storing the result in out
-	public ?TransformNormal@@YIXPAM0@Z
-?TransformNormal@@YIXPAM0@Z proc near
+	public ?TransformNormal@@YIXPAU_D3DVECTOR@@0@Z
+?TransformNormal@@YIXPAU_D3DVECTOR@@0@Z proc near
 	mov eax, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, [eax]
 
@@ -551,7 +551,7 @@ transform_vertex:
 	movss [ecx + 1 * 4], xmm1
 	movss [ecx + 2 * 4], xmm2
 	ret
-?TransformNormal@@YIXPAM0@Z endp
+?TransformNormal@@YIXPAU_D3DVECTOR@@0@Z endp
 
 	fill 1
 ; Address: 0x001BAC50
@@ -712,10 +712,10 @@ transform_vertex:
 	fill 3
 ; Address: 0x001BADB0
 ; Status: matching
-; Symbol: ?MultiMatrix@@YIXPAM@Z
+; Symbol: ?MultiMatrix@@YIXPAU_D3DMATRIX@@@Z
 ; Multiply m and the matrix at the top of the stack, replacing the latter
-	public ?MultiMatrix@@YIXPAM@Z
-?MultiMatrix@@YIXPAM@Z proc near
+	public ?MultiMatrix@@YIXPAU_D3DMATRIX@@@Z
+?MultiMatrix@@YIXPAU_D3DMATRIX@@@Z proc near
 	; eax = *g_lplpCurrentMatrix
 	mov eax, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, [eax]
@@ -827,17 +827,17 @@ transform_vertex:
 	addps xmm0, xmm2
 	movaps [eax + 3 * 16], xmm0
 	ret
-?MultiMatrix@@YIXPAM@Z endp
+?MultiMatrix@@YIXPAU_D3DMATRIX@@@Z endp
 
 	fill 4
 ; Address: 0x001BAE90
 ; Status: matching
-; Symbol: ?MultiMatrixReverse@@YIXPAM@Z
+; Symbol: ?MultiMatrixReverse@@YIXPAU_D3DMATRIX@@@Z
 ; Multiply the matrix at the top of the stack and m, replacing the former
 ; Effectively MultiMatrix() with multiplication order swapped (AB instead of BA
 ; for matrices A and B).
-	public ?MultiMatrixReverse@@YIXPAM@Z
-?MultiMatrixReverse@@YIXPAM@Z proc near
+	public ?MultiMatrixReverse@@YIXPAU_D3DMATRIX@@@Z
+?MultiMatrixReverse@@YIXPAU_D3DMATRIX@@@Z proc near
 	; eax = *g_lplpCurrentMatrix
 	mov eax, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, [eax]
@@ -949,20 +949,20 @@ transform_vertex:
 	addps xmm0, xmm2
 	movaps [eax + 3 * 16], xmm0
 	ret
-?MultiMatrixReverse@@YIXPAM@Z endp
+?MultiMatrixReverse@@YIXPAU_D3DMATRIX@@@Z endp
 
 	fill 4
 ; Address: 0x001BAF70
 ; Status: matching
-; Symbol: ?LookAt@@YIXPAM0H@Z
+; Symbol: ?LookAt@@YIXPAU_D3DVECTOR@@0H@Z
 ; In practice, subtracts "from" from the translation of the current matrix
 ; Then spends a whole bunch more time modifying a statically allocated
 ; matrix that only this function appears to access.  Intention unclear,
 ; but it bears incredible similarity to LookAt() from Yakuza 1, which
 ; modifies the current matrix rather than this other statically
 ; allocated one, hence the name.
-	public ?LookAt@@YIXPAM0H@Z
-?LookAt@@YIXPAM0H@Z proc near
+	public ?LookAt@@YIXPAU_D3DVECTOR@@0H@Z
+?LookAt@@YIXPAU_D3DVECTOR@@0H@Z proc near
 	; eax = *g_lplpCurrentMatrix
 	mov eax, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, [eax]
@@ -1034,7 +1034,7 @@ transform_vertex:
 
 	; MultiMatrixReverse(lookAt)
 	mov ecx, eax
-	call ?MultiMatrixReverse@@YIXPAM@Z
+	call ?MultiMatrixReverse@@YIXPAU_D3DMATRIX@@@Z
 
 	; xmm0 = sqrt(scratchVectors[1][3] + scratchVectors[0][2] + scratchVectors[1][1]) * scratchVectors[0][1]
 	; xmm1 = sqrt(scratchVectors[1][3] + scratchVectors[0][2] + scratchVectors[1][1]) * scratchVectors[0][3]
@@ -1067,7 +1067,7 @@ transform_vertex:
 
 	; MultiMatrixReverse(lookAt)
 	mov ecx, eax
-	call ?MultiMatrixReverse@@YIXPAM@Z
+	call ?MultiMatrixReverse@@YIXPAU_D3DMATRIX@@@Z
 
 	; skip else condition
 	jmp after_sqrt_check
@@ -1102,7 +1102,7 @@ above_ten_thirds:
 
 	; MultiMatrixReverse(lookAt)
 	mov ecx, eax
-	call ?MultiMatrixReverse@@YIXPAM@Z
+	call ?MultiMatrixReverse@@YIXPAU_D3DMATRIX@@@Z
 
 	; xmm0 = sqrt(scratchVectors[1][3] + scratchVectors[0][2] + scratchVectors[1][1]) * scratchVectors[1][2]
 	; xmm1 = sqrt(scratchVectors[1][3] + scratchVectors[0][2] + scratchVectors[1][1]) * scratchVectors[0][3]
@@ -1135,7 +1135,7 @@ above_ten_thirds:
 
 	; MultiMatrixReverse(lookAt)
 	mov ecx, eax
-	call ?MultiMatrixReverse@@YIXPAM@Z
+	call ?MultiMatrixReverse@@YIXPAU_D3DMATRIX@@@Z
 
 ; NOT aligned for some reason
 after_sqrt_check:
@@ -1173,9 +1173,9 @@ continue:
 
 	; MultiMatrixReverse(lookAt)
 	mov ecx, eax
-	call ?MultiMatrixReverse@@YIXPAM@Z
+	call ?MultiMatrixReverse@@YIXPAU_D3DMATRIX@@@Z
 	ret 4
-?LookAt@@YIXPAM0H@Z endp
+?LookAt@@YIXPAU_D3DVECTOR@@0H@Z endp
 
 	fill 8
 ; Address: 0x001BB230
@@ -1455,10 +1455,10 @@ exit:
 	fill 4
 ; Address: 0x001BB410
 ; Status: matching
-; Symbol: ?GetTranslate@@YIXPAM@Z
+; Symbol: ?GetTranslate@@YIXPAU_D3DVECTOR@@@Z
 ; Pull the translation vector from the current matrix
-	public ?GetTranslate@@YIXPAM@Z
-?GetTranslate@@YIXPAM@Z proc near
+	public ?GetTranslate@@YIXPAU_D3DVECTOR@@@Z
+?GetTranslate@@YIXPAU_D3DVECTOR@@@Z proc near
 	; eax = *g_lplpCurrentMatrix
 	mov eax, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, [eax]
@@ -1473,7 +1473,7 @@ exit:
 	mov [ecx + (1 * 4)], edx            ; out[1] = edx
 	mov [ecx + (2 * 4)], eax            ; out[2] = eax
 	ret
-?GetTranslate@@YIXPAM@Z endp
+?GetTranslate@@YIXPAU_D3DVECTOR@@@Z endp
 
 	db 7 dup (90h)
 ; Address: 0x001BB430

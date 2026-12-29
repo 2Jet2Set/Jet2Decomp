@@ -71,7 +71,7 @@ struct CHeli : CPointWalker {
 	int                      gunPitch;             // 0x98
 	int                      gunRoll;             // 0x9C
 	int                      mode;          // 0xA0, MODE_*
-	D3DVECTOR4               viewSphere;        // 0xA4, the model's place in view space
+	Sphere                   viewSphere;        // 0xA4, the model's place in view space
 	int                      modeFrames;      // 0xB4, counted down
 	CModel **    models;        // 0xB8
 	Motion **       animations; // 0xBC, 0 at rest, 1 the shot, 2 the gun, from 5 on two for each point
@@ -103,7 +103,7 @@ struct CHeli : CPointWalker {
 	virtual void Patrol();
 	virtual void UpdatePose();
 	virtual void UpdateContacts();
-	virtual BOOL TurnTowardPoint(int * angles, float distance, float * direction);
+	virtual BOOL TurnTowardPoint(int * angles, float distance, D3DVECTOR * direction);
 
 	// The states; the first three are in CPointWalker
 	void FlyToPoint();

@@ -59,7 +59,7 @@ void CBallMarker::DrawListDefault(unsigned phase) {
 			g_lightStack.SetPart(&light);
 			g_lightStack.ApplyPartLights(FALSE);
 			PushMatrix();
-			TranslateCoord(&this->position.x);
+			TranslateCoord(&this->position);
 			IdentityRotate();
 			this->sprite->Draw(this->animation, this->frame);
 			PopMatrix();

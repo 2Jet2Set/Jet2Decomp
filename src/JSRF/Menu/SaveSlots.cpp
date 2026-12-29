@@ -115,7 +115,7 @@ void CSaveSlots::DrawListDefault(unsigned phase) {
 		SaveSlot * saved = menu->GetSlots();
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;

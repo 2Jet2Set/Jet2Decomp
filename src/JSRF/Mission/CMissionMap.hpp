@@ -43,7 +43,7 @@ struct CMissionMap : CDrawBase {
     void Exec0CoveredPause() { Exec0Default(); }
     void DrawListEvent(unsigned pass);
     void DrawListCoveredPause(unsigned pass) { DrawListDefault(pass); }
-    int HeadingBetween(float * from, float * to);
+    int HeadingBetween(D3DVECTOR * from, D3DVECTOR * to);
     void DrawTagMarkers();
     void DrawTalkMarkers();
     void DrawBallMarker();

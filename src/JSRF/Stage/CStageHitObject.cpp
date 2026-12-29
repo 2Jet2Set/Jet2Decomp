@@ -45,11 +45,11 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->region = -1;
 		this->lightValue = 0.0f;
 		PushIdentityMatrix();
-		TranslateCoord(&this->placement.position.x);
+		TranslateCoord(&this->placement.position);
 		RotateCoord(this->placement.angles, 0);
-		TranslateCoord(&this->data.offset.x);
+		TranslateCoord(&this->data.offset);
 		D3DVECTOR4 here;
-		GetTranslate(&here.x);
+		GetTranslate((D3DVECTOR *)&here);
 		GetRotationCoord(this->baseAngles, 0);
 		PopMatrix();
 		this->position.x = here.x;
@@ -80,7 +80,7 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		}
 		this->shown = this->model;
 		if (this->model != NULL) {
-			this->radius = this->model->meshes->sphere.w;
+			this->radius = this->model->meshes->sphere.radius;
 		} else {
 			this->state = STATE_GONE;
 		}
@@ -251,7 +251,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 			}
 		}
 		PushMatrix();
-		LoadMatrix(this->matrix);
+		LoadMatrix(&this->matrix);
 		if (this->data.flags & RECORD_NO_CULLING) {
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		}
@@ -271,7 +271,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 		break;
 	case eDRAWPHASE_DEPTH1: {
 		PushMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		if (!(this->data.flags & RECORD_NO_LIFT)) {
 			TranslateY(this->lift * -1.0f);
 		}
@@ -282,7 +282,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 		D3DVECTOR corner[8];
 		if (this->alpha < 0xFF && !(this->data.flags & RECORD_DEPTH_OF_CENTRE)) {
 			for (int i = 0; i < 8; i++) {
-				TransformVertex(&corner[i].x, &this->data.corners[i].x);
+				TransformVertex(&corner[i], &this->data.corners[i]);
 				if (i == 0) {
 					depth = corner[0].z;
 				} else if (corner[i].z > 0.0f && corner[i].z < depth) {
@@ -293,7 +293,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 			corner[0].x = 0.0f;
 			corner[0].y = 0.0f;
 			corner[0].z = 0.0f;
-			TransformVertex(&corner[0].x, &corner[0].x);
+			TransformVertex(&corner[0], &corner[0]);
 			depth = corner[0].z;
 		}
 		this->visibility = GetModelVisibility(this->shown, &this->depth);
@@ -304,7 +304,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 			this->visible = 1;
 		}
 		this->m_fZ = depth;
-		StoreMatrix(this->matrix);
+		StoreMatrix(&this->matrix);
 		PopMatrix();
 		break;
 	}
@@ -349,12 +349,12 @@ void CStageHitObject::UpdateKnocked() {
 		this->sphereQuery.mask1 = 0x800;
 		if (this->data.boxKey != -1) {
 			PushMatrix();
-			TranslateCoord(&v->x);
+			TranslateCoord(v);
 			RotateCoord(this->baseAngles, 0);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
 			for (int i = 0; i < 8; i++) {
-				TransformVertex(&this->box.parts->corners[i].x, &this->boxTemplate->corners[i].x);
+				TransformVertex(&this->box.parts->corners[i], &this->boxTemplate->corners[i]);
 			}
 			PopMatrix();
 			this->box.parts->velocity = this->velocity;
@@ -548,12 +548,12 @@ void CStageHitObject::UpdateFixed() {
 		this->sphereQuery.mask1 = 0x800;
 		if (this->data.boxKey != -1) {
 			PushMatrix();
-			TranslateCoord(&v->x);
+			TranslateCoord(v);
 			RotateCoord(this->baseAngles, 0);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
 			for (int i = 0; i < 8; i++) {
-				TransformVertex(&this->box.parts->corners[i].x, &this->boxTemplate->corners[i].x);
+				TransformVertex(&this->box.parts->corners[i], &this->boxTemplate->corners[i]);
 			}
 			PopMatrix();
 			this->box.parts->velocity = this->velocity;

@@ -51,7 +51,7 @@ CPeople::~CPeople() {
 // Address: 0x000C2FE0
 // Status: matching
 void CPeople::Draw() {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	this->visibility = this->GetVisibility(g_peopleShared->models[this->kind]);
 	if (this->visibility != VISIBILITY_HIDDEN && !(this->flags & FLAG_HIDDEN)) {
 		if (this->visibility == VISIBILITY_FADES) {
@@ -109,7 +109,7 @@ void CPeople::Flee() {
 		this->state = STATE_PLACE;
 		return;
 	}
-	g_missionGeometry->DirectionFromAngles(&this->angles.x, &this->direction.x);
+	g_missionGeometry->DirectionFromAngles(&this->angles.x, &this->direction);
 	this->target.x = this->direction.x * this->speed + this->target.x;
 	this->target.y = this->vy + this->target.y;
 	this->target.z = this->direction.z * this->speed + this->target.z;
@@ -270,7 +270,7 @@ void CPeople::MoveAlongPath() {
 		this->pathIndex = this->pathStep + index;
 	}
 	D3DVECTOR forward;
-	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
+	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward);
 	this->target.x = forward.x * this->speed + this->target.x;
 	this->target.y = forward.y * this->speed + this->target.y;
 	this->target.z = forward.z * this->speed + this->target.z;
@@ -345,7 +345,7 @@ void CPeople::Update() {
 // Address: 0x000C2500
 // Status: matching
 void CPeople::DrawFaded() {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->heading + 0x8000);
 	g_peopleShared->models[this->kind]->alphaOverride = this->cameraDistance * 0.06666667f;
 	g_peopleShared->models[this->kind]->Draw(this->animation, this->frame);
@@ -355,7 +355,7 @@ void CPeople::DrawFaded() {
 // Status: matching
 void CPeople::DrawShadow() {
 	if (this->record->variant < 0x10 || this->record->variant > 0x15) {
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		RotateY(g_peopleShared->shadowAngle);
 		if (this->kind < ePEOPLE_DOG1) {
 			g_peopleShared->models[ePEOPLE_SHADOW]->Draw(0, 0);
@@ -368,7 +368,7 @@ void CPeople::DrawShadow() {
 // Address: 0x000C25D0
 // Status: matching
 void CPeople::DrawOutline() {
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->heading + 0x8000);
 	g_peopleShared->models[this->kind]->Animate(this->animation, this->frame);
 	g_peopleShared->models[this->kind]->DrawOutline();
@@ -435,7 +435,7 @@ void CPeople::AlignToStageHit(SegmentStageHit * hit) {
 	PaddedVector forward;
 	PaddedVector slope;
 	PaddedVector side;
-	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
+	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward);
 	slope.x = hit->normal.x;
 	slope.z = hit->normal.z;
 	forward.y = 0.0f;
@@ -460,7 +460,7 @@ void CPeople::AlignToObjectHit(SegmentObjectHit * hit) {
 	PaddedVector forward;
 	PaddedVector slope;
 	PaddedVector side;
-	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
+	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward);
 	slope.x = hit->normal.x;
 	slope.z = hit->normal.z;
 	forward.y = 0.0f;
@@ -483,10 +483,10 @@ void CPeople::AlignToObjectHit(SegmentObjectHit * hit) {
 // Sets FLAG_SEEN while it is in view and nearer than 400.
 int CPeople::GetVisibility(CModel * object) {
 	int result;
-	D3DVECTOR4 sphere = object->wholeMesh->sphere;
+	Sphere sphere = object->wholeMesh->sphere;
 	result = VISIBILITY_HIDDEN;
-	TransformVertex(&sphere.x, &sphere.x);
-	float depth = FAbs(sphere.z);
+	TransformVertex(&sphere.centre, &sphere.centre);
+	float depth = FAbs(sphere.centre.z);
 	this->cameraDistance = depth;
 	if (!(this->flags & FLAG_LOOKED_AT)) {
 		this->flags = (this->flags & ~FLAG_SEEN) | FLAG_LOOKED_AT;
@@ -524,10 +524,10 @@ BOOL CPeople::IsPlayerComing() {
 	if (length > strength * 30.0) {
 		return FALSE;
 	}
-	if (vDot(&toObject, (D3DVECTOR *)g_peopleShared->directions[this->nearest]) < 0.866f) {
+	if (vDot(&toObject, (D3DVECTOR *)&g_peopleShared->directions[this->nearest]) < 0.866f) {
 		return FALSE;
 	}
-	vVecProd(&toObject, &toObject, (D3DVECTOR *)g_peopleShared->directions[this->nearest]);
+	vVecProd(&toObject, &toObject, (D3DVECTOR *)&g_peopleShared->directions[this->nearest]);
 	this->nearestSide = toObject.y;
 	return TRUE;
 }

@@ -299,7 +299,7 @@ void CTrainMachine::LayRibbon(int index, BOOL create) {
 	PushIdentityMatrix();
 	this->body->model->Animate(this->body->pose, 0.0f);
 	this->body->model->LoadMeshMatrix(g_ribbonParts[index]);
-	TransformVertex(&position.x, &g_ribbonPlace.x);
+	TransformVertex(&position, &g_ribbonPlace);
 	PopMatrix();
 	if (create == 0) {
 		CRibbon * ribbon = (CRibbon *)g_lpActMan->GetAction((eACTID)this->ribbons[index]);
@@ -328,10 +328,10 @@ void CTrainMachine::Shoot(int index) {
 	PushIdentityMatrix();
 	this->body->model->Animate(this->body->pose, 0.0f);
 	this->body->model->LoadMeshMatrix(g_shotParts[index]);
-	TransformVertex(&position.x, &g_shotOrigin.x);
-	TransformNormal(&direction.x, &direction.x);
+	TransformVertex(&position, &g_shotOrigin);
+	TransformNormal(&direction, &direction);
 	MakeRailSlider(&position, &direction);
-	TransformVertex(&position.x, &g_shotEffectPlace.x);
+	TransformVertex(&position, &g_shotEffectPlace);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(eEFFECT_TRAINSHOT, &position, &direction);
@@ -352,11 +352,11 @@ void CTrainMachine::MoveEffects() {
 		if (this->body->clips[i] != NULL) {
 			D3DVECTOR position;
 			this->body->model->LoadMeshMatrix(g_effectParts[i]);
-			TransformVertex(&position.x, &g_effectPlaceFirst.x);
+			TransformVertex(&position, &g_effectPlaceFirst);
 			effects->SetPosition(this->effects[i * 3], &position);
-			TransformVertex(&position.x, &g_effectPlaceSecond.x);
+			TransformVertex(&position, &g_effectPlaceSecond);
 			effects->SetPosition(this->effects[i * 3 + 1], &position);
-			TransformVertex(&position.x, &g_effectPlaceThird.x);
+			TransformVertex(&position, &g_effectPlaceThird);
 			effects->SetPosition(this->effects[i * 3 + 2], &position);
 			if (this->owner->IsSoundHandlePlaying(this->effectSounds[i])) {
 				this->owner->MoveSoundHandle(this->effectSounds[i], &position);
@@ -440,7 +440,7 @@ void CTrainMachine::Exec0() {
 			D3DVECTOR position;
 			PushIdentityMatrix();
 			this->body->model->LoadMeshMatrix(g_gunParts[i]);
-			TransformVertex(&position.x, &g_gunSoundPlace.x);
+			TransformVertex(&position, &g_gunSoundPlace);
 			PopMatrix();
 			if (this->owner->IsSoundHandlePlaying(this->gunSounds[i])) {
 				this->owner->MoveSoundHandle(this->gunSounds[i], &position);
@@ -808,7 +808,7 @@ void CTrainMachine::SetGunState(int index, BOOL finish) {
 			this->body->model->Animate(this->body->pose, 0.0f);
 			PushIdentityMatrix();
 			this->body->model->LoadMeshMatrix(g_gunParts[index]);
-			TransformVertex(&position.x, &g_gunSoundPlace.x);
+			TransformVertex(&position, &g_gunSoundPlace);
 			PopMatrix();
 			this->owner->PlayEventSound(eENEMYSOUND_TRAINGUNOPENS, &position);
 		}

@@ -182,7 +182,7 @@ void CStageScores::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -197,15 +197,15 @@ void CStageScores::DrawListDefault(unsigned phase) {
 			this->background->Draw(this->backgroundAnim, this->frame);
 		}
 		PushMatrix();
-		TranslateCoord(&g_stageCellPositions[this->cell].x);
+		TranslateCoord(&g_stageCellPositions[this->cell]);
 		if (this->cellMarker != NULL) {
 			this->cellMarker->Draw(NULL, 0.0f);
 		}
 		PopMatrix();
 		PushMatrix();
 		if (this->preview != NULL) {
-			TranslateNegativeCoord(&this->preview->meshes->sphere.x);
-			TranslateNegativeCoord(&this->preview->meshes->placement.position.x);
+			TranslateNegativeCoord(&this->preview->meshes->sphere.centre);
+			TranslateNegativeCoord(&this->preview->meshes->placement.position);
 			Translate(8.655578f, -40.618755f, 2.0f);
 			this->preview->Draw(NULL, 0.0f);
 		}

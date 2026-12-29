@@ -158,7 +158,7 @@ void CDirectionArrow::DrawListDefault(unsigned phase) {
 		if (this->alpha > 0.0f) {
 			g_pMGameGLInterface->SetDepthBias(-24.9f);
 			PushIdentityMatrix();
-			TranslateCoord((float *)&this->origin);
+			TranslateCoord(&this->origin);
 			TranslateX(32.0f);
 			TranslateY(-12.0f);
 			RotateY(this->angleY);

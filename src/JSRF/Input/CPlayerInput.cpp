@@ -93,7 +93,7 @@ BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 					CPlayer * player = (CPlayer *)g_lpActMan->GetAction(other->childActID);
 					if (player != NULL && this->pathGraph >= 0) {
 						PathGraph * graph = &target->graphs[this->pathGraph];
-						if (IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[this->pathGoalNode]) && this->IsOnPath(graph)) {
+						if (IsInVolume(&player->position, &graph->nodes[this->pathGoalNode].volume) && this->IsOnPath(graph)) {
 							this->pathGoal = player->position;
 							return TRUE;
 						}
@@ -110,7 +110,7 @@ BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 					CPlayer * player = (CPlayer *)g_lpActMan->GetAction(other->childActID);
 					if (player != NULL) {
 						PathGraph * graph = &target->graphs[this->pathGraph];
-						if (IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[this->pathGoalNode]) && this->IsOnPath(graph)) {
+						if (IsInVolume(&player->position, &graph->nodes[this->pathGoalNode].volume) && this->IsOnPath(graph)) {
 							this->pathGoal = player->position;
 							return TRUE;
 						}
@@ -123,7 +123,7 @@ BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 			D3DVECTOR goal;
 			if (g_CarriedBall.GetPosition(&goal) && this->pathGraph < (int)target->graphCount) {
 				PathGraph * graph = &target->graphs[this->pathGraph];
-				if (IsInVolume(&goal, (D3DVECTOR *)&graph->nodes[this->pathGoalNode]) && this->IsOnPath(graph)) {
+				if (IsInVolume(&goal, &graph->nodes[this->pathGoalNode].volume) && this->IsOnPath(graph)) {
 					this->pathGoal = goal;
 					return TRUE;
 				}
@@ -159,7 +159,7 @@ BOOL CPlayerInput::FindPath(RouteTarget * target, D3DVECTOR * from, D3DVECTOR * 
 		}
 		for (UINT n = 0; n < graph->nodeCount; n++) {
 			PathNode * node = graph->nodes + n;
-			if (node->kind == ePATHNODE_GO && IsInVolume(to, (D3DVECTOR *)(graph->nodes + n))) {
+			if (node->kind == ePATHNODE_GO && IsInVolume(to, &graph->nodes[n].volume)) {
 				path[0] = n;
 				if (this->SearchGraph(graph, &graph->nodes[n], from, path, 1, 0.0f, to, &best, g)) {
 					found = TRUE;
@@ -299,7 +299,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 		PathGraph * graph = &target->graphs[this->pathGraph];
 		for (int k = 0; k < this->pathNodeCount; k++) {
 			PathNode * node = &graph->nodes[this->pathNodes[k]];
-			if (IsInVolume(&player->position, (D3DVECTOR *)node)) {
+			if (IsInVolume(&player->position, &node->volume)) {
 				if (this->pathGoalNode == this->pathNodes[k] && node->kind == ePATHNODE_GO) {
 					input->stickAngle = xyToAngle(this->pathGoal.x - player->position.x, this->pathGoal.z - player->position.z);
 					input->stickMagnitude = (int)(node->stickMagnitude * 65535.0f);
@@ -333,7 +333,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 			}
 		}
 		for (UINT n = 0; n < graph->nodeCount; n++) {
-			if (IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[n])) {
+			if (IsInVolume(&player->position, &graph->nodes[n].volume)) {
 				PathNode * node = &graph->nodes[n];
 				if (this->AreSectionsOpen(node->sectionIndices, node->sectionCount) && node->kind == ePATHNODE_BOOST) {
 					input->buttons |= ePLAYERBUTTON_BOOST;
@@ -347,7 +347,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 		PathGraph * graph = (PathGraph *)this->routeEntry->content;
 		for (UINT n = 0; n < graph->nodeCount; n++) {
 			PathNode * node = &graph->nodes[n];
-			if (!IsInVolume(&player->position, (D3DVECTOR *)node)) {
+			if (!IsInVolume(&player->position, &node->volume)) {
 				continue;
 			}
 			switch (node->kind) {
@@ -376,7 +376,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 			}
 			for (UINT m = 0; m < graph->nodeCount; m++) {
 				PathNode * button = &graph->nodes[m];
-				if (button->kind == ePATHNODE_BOOST && IsInVolume(&player->position, (D3DVECTOR *)button) && this->AreSectionsOpen(button->sectionIndices, button->sectionCount)) {
+				if (button->kind == ePATHNODE_BOOST && IsInVolume(&player->position, &button->volume) && this->AreSectionsOpen(button->sectionIndices, button->sectionCount)) {
 					input->buttons |= ePLAYERBUTTON_BOOST;
 					return;
 				}
@@ -798,7 +798,7 @@ void CPlayerInput::TurnTowards(D3DVECTOR * point, int state, int animation) {
 		RotateX(player->angles[0]);
 		RotateZ(player->angles[2]);
 		TransposeMatrix();
-		TransformNormal(&local.x, &d.x);
+		TransformNormal(&local, &d);
 		PopMatrix();
 		player->talkAngle = ATan(local.x, local.z);
 		player->drawAngles[0] = player->angles[0];
@@ -884,7 +884,7 @@ BOOL CPlayerInput::IsOnPath(PathGraph * graph) {
 	if (player != NULL) {
 		for (UINT i = 0; i < this->pathNodeCount; i++) {
 			PathNode * node = &graph->nodes[this->pathNodes[i]];
-			if (IsInVolume(&player->position, (D3DVECTOR *)node)) {
+			if (IsInVolume(&player->position, &node->volume)) {
 				return TRUE;
 			}
 		}
@@ -902,7 +902,7 @@ BOOL CPlayerInput::SearchGraph(PathGraph * graph, PathNode * node, D3DVECTOR * f
 	float shortest = 0.0f;
 	g_searchNodeCount++;
 	if (depth < 0x200) {
-		if (IsInVolume(from, (D3DVECTOR *)node)) {
+		if (IsInVolume(from, &node->volume)) {
 			float dist = vDist(from, to);
 			*best = dist;
 			dist += length;
@@ -1004,7 +1004,7 @@ BOOL CPlayerInput::IsOnGraph(PathGraph * graph) {
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 	if (player != NULL) {
 		for (UINT i = 0; i < graph->nodeCount; i++) {
-			if (graph->nodes[i].kind <= ePATHNODE_JUMP && IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[i])) {
+			if (graph->nodes[i].kind <= ePATHNODE_JUMP && IsInVolume(&player->position, &graph->nodes[i].volume)) {
 				return TRUE;
 			}
 		}

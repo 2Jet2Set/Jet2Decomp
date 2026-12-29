@@ -146,7 +146,7 @@ void CPointRegistry::RunQueries() {
 			if (point->forcesLockOn) {
 				best = point->id;
 			}
-			float d = DistanceXZ((float *)point, (float *)query);
+			float d = DistanceXZ(&point->position, &query->position);
 			if (!(d >= query->minDistance)) {
 				continue;
 			}

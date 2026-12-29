@@ -365,7 +365,7 @@ struct CShadowModel : CModel {
 	void CreateSingleBuffer(CMGameGL * gl, ModelNode * nodes, ModelMesh * mesh);
 	void DrawShadowVolumes(CMGameGL * gl, CModel * other);
 	void RedrawShadowVolumes(CMGameGL * gl, CModel * other);
-	void DrawSingleBuffer(CMGameGL * gl, ModelMatrix * matrices);
+	void DrawSingleBuffer(CMGameGL * gl, D3DMATRIX * matrices);
 };
 
 // For CMusashi::CreateShaders: the layouts of the vertices, and the shaders
@@ -411,11 +411,11 @@ struct StageObject {
 		TYPE_TRANSPARENT
 	};
 
-	float matrix[16];
-	int   model;      // 0x40, index in StageBin::models
-	int   type;       // 0x44, TYPE_
-	DWORD unused_0x48;
-	float stage1VOffset;      // CModel's stage1VOffset
+	D3DMATRIX matrix;
+	int       model;         // 0x40, index in StageBin::models
+	int       type;          // 0x44, TYPE_
+	DWORD     unused_0x48;
+	float     stage1VOffset; // CModel's stage1VOffset
 };
 struct StageObjectGroup {
 	StageObject * objects;
@@ -453,14 +453,10 @@ struct LightZone {     // 0x80 bytes
 	float     scale;       // 0x74, 1 / (outer - inner)
 	DWORD     pad_0x78[2];
 };
-// A part of a region
-struct StageSubRegion {
-	D3DVECTOR bounds[12];
-};
 // A region of the stage and how it is lit
 struct StageVisual {
-	D3DVECTOR bounds[12];     // 0x00, for IsInVolume
-	StageSubRegion * subs;    // 0x90
+	Volume    volume;         // 0x00
+	Volume *  subs;           // 0x90, its parts
 	UINT      subCount;       // 0x94
 	UINT *    visible;        // 0x98, the regions visible from here
 	UINT      visibleCount;   // 0x9C
@@ -626,19 +622,19 @@ struct TalkTrigger {
 };
 // A player of a talk character
 struct TalkEntry {
-	int   id;        // ePLAYERCHARID, -1 for none
-	DWORD talkAnimations;   // for CPlayerInput: the low word + 6 while waiting, the high word + 1 while turning
-	float matrix[16]; // 0x08
+	int       id;             // ePLAYERCHARID, -1 for none
+	DWORD     talkAnimations; // for CPlayerInput: the low word + 6 while waiting, the high word + 1 while turning
+	D3DMATRIX matrix;         // 0x08
 };
 // A talk character of the mission data
 struct TalkCharacter {
-	BOOL  boundsOnly;
-	int   event;        // -1 for none
-	BYTE  matrix[0x40];
-	D3DVECTOR bounds[12];  // 0x48
-	D3DVECTOR bounds2[12]; // 0xD8
+	BOOL        boundsOnly;
+	int         event;   // -1 for none
+	D3DMATRIX   matrix;
+	Volume      bounds;  // 0x48
+	Volume      bounds2; // 0xD8
 	TalkEntry * entries;
-	UINT   entryCount;
+	UINT        entryCount;
 };
 // A talk character in the list of CTalkRegistry
 struct TalkCharacterNode {

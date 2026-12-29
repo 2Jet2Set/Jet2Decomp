@@ -17,8 +17,6 @@ travels along its extending arm.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-float __fastcall DistanceXZ(float * from, float * to);
-
 // The sound for an event of the owner
 int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position);
 
@@ -77,7 +75,7 @@ struct CArmKaijin : CMissionComponent {
 	D3DVECTOR             hitDirection;         // 0x40, away from what the body hit
 	int                   angle;         // 0x4C
 	D3DVECTOR             normal;        // 0x50
-	D3DVECTOR4            boundSphere;          // 0x5C, of the model, for GetVisibility
+	Sphere                boundSphere;          // 0x5C, of the model, for GetVisibility
 	int                   pickupsSpawned;       // 0x6C
 	int                   visibility;           // 0x70, eVISIBILITY
 	UINT                  blinkCount;           // 0x74, once it is beaten

@@ -15,7 +15,7 @@ them are called on g_missionGeometry.
 #include "../../MUSASHI/MMath.hpp"
 
 // What DirectionFromAngles turns by the angles
-extern float g_unitZ[4];
+extern D3DVECTOR4 g_unitZ;
 extern int g_soundGroupOfKind[];
 
 // A walk along a polyline of points (WalkPath)
@@ -43,15 +43,15 @@ struct CMissionGeometry {
 	CMissionGeometry();
 	virtual ~CMissionGeometry();
 
-	void  DirectionFromAngles(int * angles, float * out);
-	int   GetVisibility(CModel * object,D3DVECTOR4 * position, float nearLimit, float fadeStart, float farLimit);
+	void  DirectionFromAngles(int * angles, D3DVECTOR * out);
+	int   GetVisibility(CModel * object, Sphere * sphere, float nearLimit, float fadeStart, float farLimit);
 	int   AngleBetween(D3DVECTOR * a, D3DVECTOR * b);
 	int   AngleDifference(int from, int to);
 	int   MoveAngleTowards(int angle, int target, int step);
 	void  ReflectContact(D3DVECTOR * out, ColliderResult * contact, float a, float b);
-	void  TurnToSide(float * direction, int * angles, int halfTurn);
+	void  TurnToSide(D3DVECTOR * direction, int * angles, int halfTurn);
 	BOOL  IsPlayerReachable();
-	BOOL  IsSphereInView(D3DVECTOR4 * sphere, float distance);         // always FALSE
+	BOOL  IsSphereInView(Sphere * sphere, float distance);         // always FALSE
 	BOOL  IsWallFlags(UINT flags);
 	void  UpdatePointSprite(int point);
 	void  ReleasePoint(int * point);

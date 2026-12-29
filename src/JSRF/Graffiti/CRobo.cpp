@@ -81,15 +81,15 @@ void CRobo::LateUpdate() {
 // Status: matching
 // Draws the robo at the mission object; its glow and its shadow have phases of their own.
 void CRobo::Draw(unsigned phase) {
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1: {
 		CModel * model = this->model;
-		TransformVertex(&this->viewSphere.x, &model->wholeMesh->sphere.x);
-		if (this->viewSphere.z < 600.0f) {
+		TransformVertex(&this->viewSphere.centre, &model->wholeMesh->sphere.centre);
+		if (this->viewSphere.centre.z < 600.0f) {
 			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else {
 			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, FALSE);
@@ -118,14 +118,14 @@ void CRobo::Draw(unsigned phase) {
 			this->model->SetShaderConstants();
 			this->models[2]->DrawAt(this->model);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
-			LoadMatrix((float *)this->model->matrices);
+			LoadMatrix(this->model->matrices);
 			this->models[4]->Draw(this->animations[0x13], this->glowFrame);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	case eDRAWPHASE_DEPTH3:
-		this->owner->m_fZ = this->viewSphere.z;
+		this->owner->m_fZ = this->viewSphere.centre.z;
 		break;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
@@ -138,15 +138,15 @@ void CRobo::Draw(unsigned phase) {
 // Status: matching
 // As Draw, without the point sprite and the tags.
 void CRobo::DrawFreezeCam(unsigned phase) {
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1: {
 		CModel * model = this->model;
-		TransformVertex(&this->viewSphere.x, &model->wholeMesh->sphere.x);
-		if (this->viewSphere.z < 600.0f) {
+		TransformVertex(&this->viewSphere.centre, &model->wholeMesh->sphere.centre);
+		if (this->viewSphere.centre.z < 600.0f) {
 			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else {
 			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, FALSE);
@@ -167,14 +167,14 @@ void CRobo::DrawFreezeCam(unsigned phase) {
 			this->model->SetShaderConstants();
 			this->models[2]->DrawAt(this->model);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
-			LoadMatrix((float *)this->model->matrices);
+			LoadMatrix(this->model->matrices);
 			this->models[4]->Draw(this->animations[0x13], this->glowFrame);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	case eDRAWPHASE_DEPTH3:
-		this->owner->m_fZ = this->viewSphere.z;
+		this->owner->m_fZ = this->viewSphere.centre.z;
 		break;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
@@ -257,7 +257,7 @@ void CRobo::StartWreckEffects() {
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
 			PushMatrix();
-			TranslateCoord(&this->owner->position.x);
+			TranslateCoord(&this->owner->position);
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -267,7 +267,7 @@ void CRobo::StartWreckEffects() {
 			int * handle = this->wreckEffects;
 			for (int i = 0; i < 3; i++, handle++, mark++) {
 				D3DVECTOR4 place;
-				TransformVertex(&place.x, &mark->x);
+				TransformVertex((D3DVECTOR *)&place, mark);
 				*handle = effects->CreateEffect(eEFFECT_ROBOTOP, (D3DVECTOR *)&place, NULL);
 			}
 			PopMatrix();
@@ -300,7 +300,7 @@ void CRobo::QueueFootColliders() {
 	this->PlaceRails(this->model);
 	for (UINT i = 0; i < 4; i++) {
 		this->model->LoadMeshMatrix(g_roboFootNodes[i]);
-		TranslateCoord(&g_roboFootOffsets[i].x);
+		TranslateCoord(&g_roboFootOffsets[i]);
 		g_collisionManager.TransformSphereCollider(this->bodies[i].collider, &g_roboFootSphere);
 		g_collisionManager.addColliderSphereQuery(&this->bodies[i]);
 	}
@@ -310,13 +310,13 @@ void CRobo::QueueFootColliders() {
 // Status: matching
 void CRobo::GetChargeCentre(D3DVECTOR * out) {
 	PushIdentityMatrix();
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	this->model->Animate(this->pose, 0.0f);
 	this->model->LoadMeshMatrix(0);
-	TransformVertex(&out->x, &g_roboChargeCentre.x);
+	TransformVertex(out, &g_roboChargeCentre);
 	PopMatrix();
 }
 
@@ -324,17 +324,17 @@ void CRobo::GetChargeCentre(D3DVECTOR * out) {
 // Status: matching
 void CRobo::GetChargePlaces(D3DVECTOR out[5]) {
 	PushIdentityMatrix();
-	TranslateCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	this->model->Animate(this->pose, 0.0f);
 	this->model->LoadMeshMatrix(0);
-	TransformVertex(&out[0].x, &g_roboChargePoints[0].x);
-	TransformVertex(&out[1].x, &g_roboChargePoints[1].x);
-	TransformVertex(&out[2].x, &g_roboChargePoints[2].x);
-	TransformVertex(&out[3].x, &g_roboChargePoints[3].x);
-	TransformVertex(&out[4].x, &g_roboChargePoints[4].x);
+	TransformVertex(&out[0], &g_roboChargePoints[0]);
+	TransformVertex(&out[1], &g_roboChargePoints[1]);
+	TransformVertex(&out[2], &g_roboChargePoints[2]);
+	TransformVertex(&out[3], &g_roboChargePoints[3]);
+	TransformVertex(&out[4], &g_roboChargePoints[4]);
 	PopMatrix();
 }
 
@@ -349,7 +349,7 @@ void CRobo::FollowFeet() {
 		for (UINT i = 0; i < 4; i++) {
 			D3DVECTOR corner;
 			this->model->LoadMeshMatrix(g_roboFootNodes[i]);
-			TransformVertex(&corner.x, &g_roboFootOffsets[i].x);
+			TransformVertex(&corner, &g_roboFootOffsets[i]);
 			if (corner.y - this->owner->position.y < 3.0f) {
 				if (this->footUp[i] != 0) {
 					effects->CreateEffect(eEFFECT_ROBOSTEP, &corner, NULL);
@@ -382,7 +382,7 @@ void CRobo::FollowFeet() {
 		}
 		D3DVECTOR top = { 0.0f, 44.2253f, 6.3819f };
 		this->model->LoadMeshMatrix(0);
-		TransformVertex(&top.x, &top.x);
+		TransformVertex(&top, &top);
 		effects->SetPosition(this->topEffect, &top);
 		PopMatrix();
 	}
@@ -519,7 +519,7 @@ CRobo::~CRobo() {
 void CRobo::Update() {
 	(this->*g_roboStates[this->state])();
 	this->RunPhase();
-	TranslateCoord(&this->position.x);
+	TranslateCoord(&this->position);
 	RotateY(this->owner->angles.y + 0x8000);
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
@@ -531,7 +531,7 @@ void CRobo::Update() {
 		if (this->point != -1) {
 			this->model->LoadMeshMatrix(0);
 			D3DVECTOR place;
-			TransformVertex(&place.x, NULL);
+			TransformVertex(&place, NULL);
 			place.y -= 20.0f;
 			g_pointRegistry.SetPointPosition(this->point, &place);
 		}
@@ -669,7 +669,7 @@ BOOL CRobo::WalkToNextPoint() {
 	}
 	this->TurnToNextPoint();
 	D3DVECTOR direction;
-	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &direction.x);
+	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &direction);
 	vAddProd(&this->position, &direction, this->owner->speed);
 	if (vDistSquared(&this->position, this->owner->target) > 400.0f) {
 		return FALSE;

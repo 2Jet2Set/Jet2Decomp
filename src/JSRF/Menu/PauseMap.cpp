@@ -124,7 +124,7 @@ void CPauseMap::DrawTagMarkers() {
 				v.x = tag->data->position.x * 0.01f;
 				v.y = tag->data->position.y * 0.01f;
 				v.z = tag->data->position.z * 0.01f;
-				TranslateCoord(&v.x);
+				TranslateCoord(&v);
 				Scale(this->scale, this->scale, this->scale);
 				if (this->sprites[eMAPSPRITE_TAG] != NULL) this->sprites[eMAPSPRITE_TAG]->Draw(NULL, 0.0f);
 				PopMatrix();
@@ -142,7 +142,7 @@ void CPauseMap::DrawTalkMarkers() {
 		for (UINT i = 0; i < character->entryCount; i++) {
 			PushMatrix();
 			Scale(0.01f, 0.01f, 0.01f);
-			MultiMatrix(character->entries[i].matrix);
+			MultiMatrix(&character->entries[i].matrix);
 			Scale(this->scale, this->scale, this->scale);
 			if (this->sprites[eMAPSPRITE_PERSON] != NULL) this->sprites[eMAPSPRITE_PERSON]->Draw(NULL, 0.0f);
 			PopMatrix();
@@ -151,10 +151,10 @@ void CPauseMap::DrawTalkMarkers() {
 }
 
 // The heading from one point to another, in 16-bit angles.
-int CPauseMap::HeadingBetween(float * from, float * to) {
+int CPauseMap::HeadingBetween(D3DVECTOR * from, D3DVECTOR * to) {
 	D3DVECTOR d;
-	d.x = to[0] - from[0];
-	d.z = to[2] - from[2];
+	d.x = to->x - from->x;
+	d.z = to->z - from->z;
 	return ATan(d.x, d.z);
 }
 
@@ -185,7 +185,7 @@ void CPauseMap::DrawBallMarker() {
 			p.x = p.x * 0.01f;
 			p.y = p.y * 0.01f;
 			p.z = p.z * 0.01f;
-			TranslateCoord(&p.x);
+			TranslateCoord(&p);
 			Scale(this->scale, this->scale, this->scale);
 			if (this->sprites[eMAPSPRITE_BALL] != NULL) this->sprites[eMAPSPRITE_BALL]->Draw(NULL, 0.0f);
 			PopMatrix();
@@ -209,7 +209,7 @@ void CPauseMap::DrawFlagMarker() {
 			p.x = p.x * 0.01f;
 			p.y = p.y * 0.01f;
 			p.z = p.z * 0.01f;
-			TranslateCoord(&p.x);
+			TranslateCoord(&p);
 			Scale(this->scale, this->scale, this->scale);
 			if (this->sprites[eMAPSPRITE_FLAG] != NULL) this->sprites[eMAPSPRITE_FLAG]->Draw(NULL, 0.0f);
 			PopMatrix();
@@ -240,12 +240,12 @@ void CPauseMap::DrawPath() {
 	if (this->hasPath != 0 && this->path != NULL) {
 		PushMatrix();
 		if (this->map != NULL) {
-			TranslateNegativeCoord(&this->map->meshes[1].placement.position.x);
+			TranslateNegativeCoord(&this->map->meshes[1].placement.position);
 		}
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		for (int i = 0; i < this->pathIndex - 1; i++) {
 			PushMatrix();
-			TranslateCoord(&this->path[i].x);
+			TranslateCoord(&this->path[i]);
 			float s = this->scale * 1.5f;
 			Scale(s, s, s);
 			if (this->sprites[eMAPSPRITE_PATHPOINT] != NULL) this->sprites[eMAPSPRITE_PATHPOINT]->Draw(NULL, 0.0f);
@@ -262,7 +262,7 @@ void CPauseMap::DrawPath() {
 		int angle = ATan(d.x, d.z);
 		if (this->sprites[eMAPSPRITE_ARROW] != NULL) {
 			PushMatrix();
-			TranslateCoord(&this->path[this->pathIndex].x);
+			TranslateCoord(&this->path[this->pathIndex]);
 			RotateY(angle + 0x8000);
 			float s = this->scale * 0.7f;
 			Scale(s, s, s);
