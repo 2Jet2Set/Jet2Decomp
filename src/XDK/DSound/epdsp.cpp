@@ -1,4 +1,4 @@
-// CompileFlags: /O1giy /Ob1 /GF /Gz /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
 // Include: dsp
 /* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
    DirectSound encode processor manager, checked
@@ -6,18 +6,9 @@
    encode processor, each assembled from a DSP56300 source of its own beside this file. The
    tables are the file's own and its functions stand in the order of the library object's
    line records. */
-#include "segments.h"
-#include "mcpx.h"
-#include "epdsp.h"
+#include "dsoundi.h"
 
 using namespace DirectSound;
-
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define MCPX_HW_AC3_NUM_INPUT_PAGES 3
-#define PAGE_SIZE 0x1000
-#define AC3_FRAME_SIZE 256
-#define AC3_NUM_CHANNELS 6
-#define MCPX_MEM_EPSCRATCH 14
 
 #pragma const_seg("DOLBY")
 // The encoder's image: the super executive, the loader and the six programs.
@@ -183,11 +174,7 @@ CMcpxEPDspManager::CMcpxEPDspManager()
 // Status: matching
 CMcpxEPDspManager::~CMcpxEPDspManager()
 {
-    if(m_pScratchDma)
-    {
-        delete m_pScratchDma;
-        m_pScratchDma = NULL;
-    }
+    DELETE(m_pScratchDma);
 }
 
 // Copies the Dolby encoder image into the EP scratch memory: super executive, loader,

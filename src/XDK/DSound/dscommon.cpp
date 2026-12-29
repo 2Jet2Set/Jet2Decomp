@@ -1,66 +1,8 @@
-// CompileFlags: /O1giy /Ob1 /GF /Gz /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
 /* Copyright (C) 1997-2001 Microsoft Corporation. All Rights Reserved.
    DirectSound common code: the memory manager, checked against the 4134 XBE. The 4134
    library counts pool and physical use in the globals g_dwDirectSound*Usage. */
-#include "segments.h"
-#include "../Win32.h"
-
-// Layout: stand-in (basic macros, the pool tags, the kernel imports and the two classes are declared again in the file, standing for the library's headers)
-#define NULL 0
-#define TRUE 1
-#define FALSE 0
-typedef unsigned long ULONG;
-typedef ULONG *LPDWORD;
-extern "C" void * __cdecl memset(void *, int, unsigned int);
-#pragma intrinsic(memset)
-#define ZeroMemory(d, n) memset(d, 0, n)
-
-enum DSOUND_POOL_TAG
-{
-    DSOUND_OBJECT_POOL_TAG = 'boSD',
-    DSOUND_DATA_POOL_TAG = 'adSD'
-};
-
-enum DSOUND_ALLOCATOR_TAG
-{
-    DSOUND_ALLOCATOR_POOL = 'loop',
-    DSOUND_ALLOCATOR_PHYS = 'syhp',
-    DSOUND_ALLOCATOR_SLOP = 'pols'
-};
-
-extern DWORD g_dwDirectSoundPoolMemoryUsage;
-extern DWORD g_dwDirectSoundPhysicalMemoryUsage;
-
-// Kernel imports used by the memory manager.
-extern "C" __declspec(dllimport) PVOID __stdcall ExAllocatePoolWithTag(ULONG NumberOfBytes, ULONG Tag);
-extern "C" __declspec(dllimport) ULONG __stdcall ExQueryPoolBlockSize(PVOID PoolBlock);
-extern "C" __declspec(dllimport) void __stdcall ExFreePool(PVOID P);
-extern "C" __declspec(dllimport) PVOID __stdcall MmAllocateContiguousMemoryEx(ULONG NumberOfBytes, ULONG LowestAcceptableAddress, ULONG HighestAcceptableAddress, ULONG Alignment, ULONG Protect);
-extern "C" __declspec(dllimport) ULONG __stdcall MmQueryAllocationSize(PVOID BaseAddress);
-extern "C" __declspec(dllimport) void __stdcall MmFreeContiguousMemory(PVOID BaseAddress);
-
-namespace DirectSound
-{
-    class CMcpxSlopMemoryHeap
-    {
-    public:
-        static CMcpxSlopMemoryHeap *m_pSlopMemoryHeap;
-
-        PVOID Alloc(ULONG cbBuffer);
-        void Free(PVOID pvBuffer);
-    };
-
-    class CMemoryManager
-    {
-    public:
-        static PVOID PoolAlloc(DSOUND_POOL_TAG nPoolTag, ULONG cbBuffer, BOOL fZeroInit);
-        static void PoolFree(PVOID pvBuffer);
-        static PVOID PhysicalAlloc(ULONG cbBuffer, ULONG cbAlignment, DWORD dwFlags, BOOL fZeroInit);
-        static void PhysicalFree(PVOID pvBuffer);
-        static PVOID MemAlloc(DSOUND_POOL_TAG nPoolTag, ULONG cbBuffer, BOOL fZeroInit);
-        static void MemFree(PVOID pvBuffer);
-    };
-}
+#include "dsoundi.h"
 
 using namespace DirectSound;
 

@@ -1,34 +1,11 @@
-// CompileFlags: /O1giy /Ob1 /GF /Gz /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
 /* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
    DirectSound MCPX voice object, checked against the 4134 XBE. The 3D helper
    objects are created from the listener bases of CMcpxAPU. */
-#include "segments.h"
-#include "mcpx.h"
-#include "autoirql.inl"
+#include "dsoundi.h"
 
 using namespace DirectSound;
 
-namespace DirectSound
-{
-    class CFpState
-    {
-    public:
-        void Save(void);
-        void Restore(void);
-    };
-
-    class CAutoFpState : private CFpState
-    {
-    public:
-        CAutoFpState(void) { Save(); }
-        ~CAutoFpState(void) { Restore(); }
-    };
-}
-
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define MCPX_VOICESTATUS_ALLPAUSEDMASK 0x0404
-#define MCPX_VOICE_LOCK_ON_ 1
-#define MCPX_VOICE_LOCK_OFF_ 0
 #define MCPX_PIO_METHOD_QUEUE_CLEAR 32
 
 // Bit layouts of the cached voice registers touched by the LFO and envelope
@@ -92,19 +69,19 @@ struct MCPX_VOICE_ON_BITS
 
 // Address: 0x001A35FB
 // Status: matching
-// DirectSound::CMcpxNotifier::Initialize, inline in mcpx.h: the copy this object keeps.
+// DirectSound::CMcpxNotifier::Initialize, inline in mcpxcore.h: the copy this object keeps.
 
 // Address: 0x001A287F
 // Status: matching
-// DirectSound::CMcpxNotifier::Reset, inline in mcpx.h: the copy this object keeps.
+// DirectSound::CMcpxNotifier::Reset, inline in mcpxcore.h: the copy this object keeps.
 
 // Address: 0x001A3619
 // Status: matching
-// DirectSound::CMcpxVoiceNotifier::Initialize, inline in mcpx.h: the copy this object keeps.
+// DirectSound::CMcpxVoiceNotifier::Initialize, inline in mcpvoice.h: the copy this object keeps.
 
 // Address: 0x001A289B
 // Status: matching
-// DirectSound::CMcpxVoiceClient::SamplesToBytes, inline in mcpx.h: the copy this object keeps.
+// DirectSound::CMcpxVoiceClient::SamplesToBytes, inline in mcpvoice.h: the copy this object keeps.
 
 // Address: 0x001A3CA4
 // Status: matching
@@ -645,11 +622,11 @@ void CMcpxVoiceClient::ConvertPitchValue(LPDWORD pdwPitch)
 
         if(pSubMixDestination = GetSubMixDestination())
         {
-            lPitch += pSubMixDestination->m_pBufferSettings->m_lPitch;
+            lPitch += pSubMixDestination->m_pSettings->m_lPitch;
 
-            if(pSubMixDestination->m_pBufferSettings->m_dwFlags & DSBCAPS_CTRL3D)
+            if(pSubMixDestination->m_pSettings->m_dwFlags & DSBCAPS_CTRL3D)
             {
-                if(DS3DMODE_DISABLE != pSubMixDestination->m_pBufferSettings->m_p3dParams->HrtfParams.dwMode)
+                if(DS3DMODE_DISABLE != pSubMixDestination->m_pSettings->m_p3dParams->HrtfParams.dwMode)
                 {
                     lPitch += pSubMixDestination->m_pHrtfSource->m_3dVoiceData.lDopplerPitch;
                 }
@@ -672,10 +649,10 @@ void CMcpxVoiceClient::GetAntecedentVoice(LPBYTE pbVoiceList, CMcpxVoiceClient *
 
     if(pSubMixDestination = GetSubMixDestination())
     {
-        *pbVoiceList = 2;
+        *pbVoiceList = MCPX_VOICELIST_MP;
         pleAntecedentVoice = pSubMixDestination->m_leActiveVoice.Blink;
 
-        if(&m_pMcpxApu->m_alstActiveVoices[2] == pleAntecedentVoice)
+        if(&m_pMcpxApu->m_alstActiveVoices[MCPX_VOICELIST_MP] == pleAntecedentVoice)
         {
             *ppAntecedentVoice = NULL;
         }
@@ -686,17 +663,17 @@ void CMcpxVoiceClient::GetAntecedentVoice(LPBYTE pbVoiceList, CMcpxVoiceClient *
     }
     else if(m_pSettings->m_dwFlags & DSBCAPS_SUBMIXMASK)
     {
-        *pbVoiceList = 2;
+        *pbVoiceList = MCPX_VOICELIST_MP;
         *ppAntecedentVoice = NULL;
     }
     else if(m_pSettings->m_dwFlags & DSBCAPS_CTRL3D)
     {
-        *pbVoiceList = 1;
+        *pbVoiceList = MCPX_VOICELIST_3D;
         *ppAntecedentVoice = NULL;
     }
     else
     {
-        *pbVoiceList = 0;
+        *pbVoiceList = MCPX_VOICELIST_2D;
         *ppAntecedentVoice = NULL;
     }
 }
@@ -781,12 +758,12 @@ void CMcpxVoiceClient::ActivateVoice(void)
             dwVoicePause |= MCPX_MAKE_REG_VALUE(m_ahVoices[i], NV1BA0_PIO_VOICE_PAUSE_HANDLE);
 
             MCPX_VOICE_WRITE(SetCurrentVoice, m_ahVoices[i]);
-            MCPX_VOICE_WRITE(VoiceLock, MCPX_VOICE_LOCK_ON_);
+            MCPX_VOICE_WRITE(VoiceLock, NV1BA0_PIO_VOICE_LOCK_PARAMETER_ON);
             MCPX_VOICE_WRITE(SetVoiceCfgFMT, GetVoiceCfgFMT(i));
             MCPX_VOICE_WRITE(SetAntecedentVoice, dwAntecedentVoice);
             MCPX_VOICE_WRITE(VoiceOn, dwVoiceOn);
             MCPX_VOICE_WRITE(VoicePause, dwVoicePause);
-            MCPX_VOICE_WRITE(VoiceLock, MCPX_VOICE_LOCK_OFF_);
+            MCPX_VOICE_WRITE(VoiceLock, NV1BA0_PIO_VOICE_LOCK_PARAMETER_OFF);
         }
 
         if(pAntecedentVoice)
@@ -835,7 +812,7 @@ void CMcpxVoiceClient::DeactivateVoice(BOOL fBlock)
         m_RegCache.CfgFMT = MCPX_SET_REG_VALUE(m_RegCache.CfgFMT, NV1BA0_PIO_SET_VOICE_CFG_FMT_PERSIST_OFF, NV1BA0_PIO_SET_VOICE_CFG_FMT_PERSIST);
         m_RegCache.CfgFMT = MCPX_SET_REG_VALUE(m_RegCache.CfgFMT, NV1BA0_PIO_SET_VOICE_CFG_FMT_LOOP_OFF, NV1BA0_PIO_SET_VOICE_CFG_FMT_LOOP);
 
-        if(m_bVoiceList < 3)
+        if(m_bVoiceList < MCPX_VOICELIST_COUNT)
         {
             m_dwStatus |= MCPX_VOICESTATUS_VOICEOFF;
 
@@ -1020,7 +997,7 @@ void CMcpxVoiceClient::RemoveIdleVoice(void)
     }
     else
     {
-        m_Notifier.SetStatus(3, TRUE);
+        m_Notifier.SetStatus(MCPX_NOTIFIER_VOICE_OFF, TRUE);
 
         InsertTailList(&m_pMcpxApu->m_lstPendingInactiveVoices, &m_lePendingInactiveVoice);
         m_pMcpxApu->m_arInterruptStatus[0].FEVoice = TRUE;
@@ -1075,7 +1052,7 @@ DWORD CMcpxVoiceClient::Commit3dSettings(void)
 {
     DWORD dwParameterMask = 0;
     DWORD dwChangeMask;
-    CAutoFpState AutoFpState;
+    AutoFpState();
 
     if((m_dwStatus & MCPX_VOICESTATUS_ACTIVEMASK) == MCPX_VOICESTATUS_ACTIVEMASK)
     {
@@ -1085,37 +1062,37 @@ DWORD CMcpxVoiceClient::Commit3dSettings(void)
         {
             if((DS3DMODE_DISABLE == m_pSettings->m_p3dParams->HrtfParams.dwMode) != (DS3DMODE_DISABLE == m_dw3dMode))
             {
-                dwChangeMask = 0xF;
+                dwChangeMask = MCPX_3DCHANGE_ALL;
             }
 
             m_dw3dMode = m_pSettings->m_p3dParams->HrtfParams.dwMode;
-            m_pSettings->m_p3dParams->dwParameterMask |= 0xFF;
+            m_pSettings->m_p3dParams->dwParameterMask |= DS3DPARAM_BUFFER_MASK;
         }
 
         dwParameterMask = m_pSettings->m_p3dParams->dwParameterMask;
 
         if(DS3DMODE_DISABLE != m_pSettings->m_p3dParams->HrtfParams.dwMode)
         {
-            HRTFVOICEDATA Previous3d = m_pHrtfSource->m_3dVoiceData;
+            HRTFVOICE Previous3d = m_pHrtfSource->m_3dVoiceData;
 
             m_pHrtfSource->Calculate3d(dwParameterMask);
 
             if((Previous3d.lDistanceVolume != m_pHrtfSource->m_3dVoiceData.lDistanceVolume) || (Previous3d.lConeVolume != m_pHrtfSource->m_3dVoiceData.lConeVolume) || (Previous3d.lFrontVolume != m_pHrtfSource->m_3dVoiceData.lFrontVolume) || (Previous3d.lRearVolume != m_pHrtfSource->m_3dVoiceData.lRearVolume))
             {
-                dwChangeMask |= 1;
+                dwChangeMask |= MCPX_3DCHANGE_VOLUME;
             }
 
             if(Previous3d.lDopplerPitch != m_pHrtfSource->m_3dVoiceData.lDopplerPitch)
             {
-                dwChangeMask |= 2;
+                dwChangeMask |= MCPX_3DCHANGE_PITCH;
             }
 
             if((Previous3d.FilterPair.pLeftFilter != m_pHrtfSource->m_3dVoiceData.FilterPair.pLeftFilter) || (Previous3d.FilterPair.pRightFilter != m_pHrtfSource->m_3dVoiceData.FilterPair.pRightFilter))
             {
-                dwChangeMask |= 4;
+                dwChangeMask |= MCPX_3DCHANGE_HRTFFILTER;
             }
 
-            if(dwParameterMask & 0x80)
+            if(dwParameterMask & MCPX_3DCALC_I3DL2SOURCE)
             {
                 I3DL2SOURCE PreviousI3dl2 = m_pI3dl2Source->m_I3dl2Data;
 
@@ -1123,7 +1100,7 @@ DWORD CMcpxVoiceClient::Commit3dSettings(void)
 
                 if((PreviousI3dl2.nDirectIir != m_pI3dl2Source->m_I3dl2Data.nDirectIir) || (PreviousI3dl2.nReverbIir != m_pI3dl2Source->m_I3dl2Data.nReverbIir))
                 {
-                    dwChangeMask |= 8;
+                    dwChangeMask |= MCPX_3DCHANGE_I3DL2FILTER;
                 }
             }
         }
@@ -1138,28 +1115,27 @@ DWORD CMcpxVoiceClient::Commit3dSettings(void)
 }
 
 
-// Applies the changes a 3D recalculation found. The mask is 1 volume, 2 pitch,
-// 4 HRTF filter, 8 I3DL2 filter.
+// Applies the changes a 3D recalculation found.
 // Address: 0x001A3AE9
 // Status: matching
 void CMcpxVoiceClient::Apply3dSettings(DWORD dwChangeMask)
 {
-    if(dwChangeMask & 1)
+    if(dwChangeMask & MCPX_3DCHANGE_VOLUME)
     {
         SetVolume();
     }
 
-    if(dwChangeMask & 2)
+    if(dwChangeMask & MCPX_3DCHANGE_PITCH)
     {
         SetPitch();
     }
 
-    if(dwChangeMask & 4)
+    if(dwChangeMask & MCPX_3DCHANGE_HRTFFILTER)
     {
         LoadHrtfFilter();
     }
 
-    if(dwChangeMask & 8)
+    if(dwChangeMask & MCPX_3DCHANGE_I3DL2FILTER)
     {
         SetFilter(NULL);
     }
@@ -1206,9 +1182,7 @@ void CMcpxVoiceClient::LoadHrtfFilter(void)
     dwFilterIndex = ((DWORD)m_ahVoices[0] * 2) + m_bAvailable3dFilter;
     m_bAvailable3dFilter = !m_bAvailable3dFilter;
 
-    while((MCPX_VOICE_REGISTER(PIOFree) & 0xFFFFFFFC) < 4 * (1 + 15 + 1 + 2))
-    {
-    }
+    MCPX_CHECK_VOICE_FIFO(1 + NUMELMS(((MCPXVPREGSET *)0)->SetHRIR) + 1 + 2);
 
     MCPX_VOICE_WRITE(SetCurrentHRTFEntry, dwFilterIndex & 0xFFFF);
 

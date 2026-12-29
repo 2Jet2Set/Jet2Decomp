@@ -1,33 +1,12 @@
-// CompileFlags: /O1giy /Ob1 /GF /Gz /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
 /* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
    DirectSound AC'97 device driver, checked against
    the 4134 XBE. The XBE build uses memory-mapped register access (AC97_USE_MIO),
    has no debug output and no AMR support. Not in the XBE: AttachBuffer,
    Discontinuity, GetPosition, the Peek/Verify register helpers. */
-#include "segments.h"
-#include "mcpx.h"
-#include "autoirql.inl"
+#include "dsoundi.h"
 
 using namespace DirectSound;
-
-// Layout: stand-in (kernel imports declared by hand in the file, standing for the kernel's headers)
-extern "C" __declspec(dllimport) void __stdcall KeStallExecutionProcessor(DWORD MicroSeconds);
-extern "C" __declspec(dllimport) void __stdcall KeInitializeDpc(KDPC *Dpc, void (__stdcall *DeferredRoutine)(KDPC *, LPVOID, LPVOID, LPVOID), LPVOID DeferredContext);
-extern "C" __declspec(dllimport) DWORD __stdcall HalGetInterruptVector(DWORD BusInterruptLevel, BYTE *Irql);
-extern "C" __declspec(dllimport) void __stdcall KeInitializeInterrupt(KINTERRUPT *Interrupt, BYTE (__stdcall *ServiceRoutine)(KINTERRUPT *, LPVOID), LPVOID ServiceContext, DWORD Vector, BYTE Irql, int InterruptMode, BYTE ShareVector);
-extern "C" __declspec(dllimport) BYTE __stdcall KeConnectInterrupt(KINTERRUPT *Interrupt);
-extern "C" __declspec(dllimport) void __stdcall KeDisconnectInterrupt(KINTERRUPT *Interrupt);
-extern "C" __declspec(dllimport) BYTE __stdcall KeRemoveQueueDpc(KDPC *Dpc);
-extern "C" __declspec(dllimport) BYTE __stdcall KeSynchronizeExecution(KINTERRUPT *Interrupt, BYTE (__stdcall *SynchronizeRoutine)(PVOID SynchronizeContext), PVOID SynchronizeContext);
-extern "C" __declspec(dllimport) void __stdcall HalRegisterShutdownNotification(HAL_SHUTDOWN_REGISTRATION *Registration, BYTE Register);
-extern "C" __declspec(dllimport) ULONG __stdcall MmGetPhysicalAddress(PVOID BaseAddress);
-
-// Layout: stand-in (constants and allocation macros written again in the file, standing for the library's headers)
-#define PAGE_SIZE 0x1000
-#define LevelSensitive 0
-#define PHYSALLOC(type, size, align, flags) \
-    ((type *)DirectSound::CMemoryManager::PhysicalAlloc(size, align, flags, TRUE))
-#define PHYSFREE(p) { if(p) { DirectSound::CMemoryManager::PhysicalFree(p); (p) = NULL; } }
 
 const DWORD CAc97Device::m_dwAc97RegisterBase = AC97_BASE;
 const DWORD CAc97Device::m_dwAciRegisterBase = ACI_BASE;
@@ -43,11 +22,6 @@ const DWORD CAc97Channel::m_dwSilenceSize = 0x2000;
 CAc97Device *CAc97Device::m_pDevice = NULL;
 KINTERRUPT CAc97Device::m_Interrupt = { 0 };
 
-inline void CAc97Device::WaitRegisterRetry(void)
-{
-    KeStallExecutionProcessor(20);
-}
-
 // Address: 0x001A6C5F
 // Status: matching
 CAc97Device::CAc97Device(void)
@@ -57,7 +31,7 @@ CAc97Device::CAc97Device(void)
 
 // Address: 0x001A6C67
 // Status: matching
-BOOL __stdcall CAc97Device::AcquireCodecSemaphore(void)
+BOOL CAc97Device::AcquireCodecSemaphore(void)
 {
     DWORD dwAttempts = 1000;
     BOOL fAcquired = TRUE;
@@ -134,7 +108,7 @@ void CAc97Device::SynchronizeAciInterrupt(void)
 
 // Address: 0x001A6CF8
 // Status: matching
-BOOL __stdcall CAc97Device::PokeAc97Register(DWORD reg, WORD wValue)
+BOOL CAc97Device::PokeAc97Register(AC97REGISTER nRegister, WORD wValue)
 {
     BOOL fSuccess;
 
@@ -142,7 +116,7 @@ BOOL __stdcall CAc97Device::PokeAc97Register(DWORD reg, WORD wValue)
 
     if(fSuccess)
     {
-        PokeRegister16(AC97_BASE + (reg * 2), wValue);
+        PokeRegister16(AC97_BASE + (nRegister * sizeof(WORD)), wValue);
     }
 
     return fSuccess;
@@ -156,7 +130,7 @@ HRESULT CAc97Device::PowerUp(void)
 
     if(!PokeAc97Register(AC97REG_POWERDOWN, AC97REG_PCS_FULL_POWER))
     {
-        hr = DSERR_GENERIC_;
+        hr = DSERR_GENERIC;
     }
 
     return hr;
@@ -244,7 +218,7 @@ void CAc97Channel::SetPosition(DWORD dwPosition)
 
 // Address: 0x001A6E4B
 // Status: matching
-BYTE __stdcall CAc97Device::AciSynchronizationRoutine(LPVOID pvContext)
+BOOLEAN CAc97Device::AciSynchronizationRoutine(LPVOID pvContext)
 {
     CAc97Device *pThis = (CAc97Device *)pvContext;
 
@@ -525,7 +499,7 @@ void CAc97Device::ServiceAciInterruptDpc(void)
 
 // Address: 0x001A72E0
 // Status: matching
-BYTE __stdcall CAc97Device::AciInterruptServiceRoutine(KINTERRUPT *pInterrupt, LPVOID pvContext)
+BOOLEAN CAc97Device::AciInterruptServiceRoutine(PKINTERRUPT pInterrupt, LPVOID pvContext)
 {
     CAc97Device *pThis = (CAc97Device *)pvContext;
 
@@ -534,7 +508,7 @@ BYTE __stdcall CAc97Device::AciInterruptServiceRoutine(KINTERRUPT *pInterrupt, L
 
 // Address: 0x001A72F1
 // Status: matching
-void __stdcall CAc97Device::AciInterruptDpcHandler(KDPC *pdpc, LPVOID pvDeferredContext, LPVOID pvSystemArgument1, LPVOID pvSystemArgument2)
+void CAc97Device::AciInterruptDpcHandler(PKDPC pdpc, LPVOID pvDeferredContext, LPVOID pvSystemArgument1, LPVOID pvSystemArgument2)
 {
     CAc97Device *pThis = (CAc97Device *)pvDeferredContext;
 
@@ -587,7 +561,7 @@ void CAc97Device::Terminate(void)
 
 // Address: 0x001A73AB
 // Status: matching
-void __stdcall CAc97Device::AciShutdownNotifier(HAL_SHUTDOWN_REGISTRATION *pHalShutdownData)
+void CAc97Device::AciShutdownNotifier(PHAL_SHUTDOWN_REGISTRATION pHalShutdownData)
 {
     CAc97Device *pThis = CONTAINING_RECORD(pHalShutdownData, CAc97Device, m_HalShutdownData);
 
@@ -615,7 +589,7 @@ HRESULT CAc97Device::Initialize(DWORD dwFlags)
 
     if(!CodecReady())
     {
-        hr = DSERR_NODRIVER_;
+        hr = DSERR_NODRIVER;
     }
 
     if(SUCCEEDED(hr))
@@ -644,7 +618,7 @@ HRESULT CAc97Device::Initialize(DWORD dwFlags)
 
         if(!KeConnectInterrupt(&m_Interrupt))
         {
-            hr = DSERR_GENERIC_;
+            hr = DSERR_GENERIC;
         }
     }
 
@@ -652,7 +626,7 @@ HRESULT CAc97Device::Initialize(DWORD dwFlags)
     {
         if(!PokeAc97Register(AC97REG_FRONT_VOLUME, 0))
         {
-            hr = DSERR_GENERIC_;
+            hr = DSERR_GENERIC;
         }
     }
 
@@ -660,7 +634,7 @@ HRESULT CAc97Device::Initialize(DWORD dwFlags)
     {
         if(!PokeAc97Register(AC97REG_PCM_OUT_VOLUME, 0x0808))
         {
-            hr = DSERR_GENERIC_;
+            hr = DSERR_GENERIC;
         }
     }
 

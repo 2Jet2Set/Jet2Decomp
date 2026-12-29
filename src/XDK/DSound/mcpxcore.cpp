@@ -1,127 +1,10 @@
-// CompileFlags: /O1giy /Ob1 /GF /Gz /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
 /* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
-   DirectSound MCPX core object: the
-   register state helpers and memory mapping helpers, checked against the
-   4134 XBE. */
-#include "segments.h"
-#include "mcpx.h"
-#include "autoirql.inl"
-#include "epdsp.h"
+   DirectSound MCPX core object: the state of the registers, the memory the hardware works in, the DSPs and the
+   AC'97 device. */
+#include "dsoundi.h"
 
 using namespace DirectSound;
-
-extern "C" __declspec(dllimport) ULONG __stdcall MmGetPhysicalAddress(PVOID BaseAddress);
-
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define MCPX_REG_READ(reg, value) \
-    { *(value) = MCPX_REGISTER(reg); }
-#define MCPX_REG_WRITE(reg, value) \
-    { MCPX_REGISTER(reg) = (DWORD)(value); }
-#define BYTE_OFFSET(va) ((DWORD)(va) & (PAGE_SIZE - 1))
-#define PAGE_SIZE 0x1000
-#define PHYSALLOC(type, size, align, flags) \
-    ((type *)DirectSound::CMemoryManager::PhysicalAlloc(size, align, flags, TRUE))
-extern "C" const DSMIXBINS DirectSoundRequiredMixBins_3D;
-
-#define PAGE_READWRITE_ 4
-#define MCPX_MEM_COUNT 16
-#define MCPX_MEM_GPOUTPUT 0
-#define MCPX_MEM_EPOUTPUT 1
-#define MCPX_MEM_MAGICWRITE 2
-#define MCPX_MEM_INPUTSGE 5
-#define MCPX_MEM_INPUTPRD 6
-#define MCPX_MEM_HRTFTARGET 7
-#define MCPX_MEM_HRTFCURRENT 8
-#define MCPX_MEM_GPOUTPUTSGE 9
-#define MCPX_MEM_EPOUTPUTSGE 10
-#define MCPX_MEM_GPMULTIPASS 11
-#define MCPX_MEM_GPSCRATCH 12
-#define MCPX_MEM_GPSCRATCHSGE 13
-#define MCPX_MEM_EPSCRATCH 14
-#define MCPX_MEM_EPSCRATCHSGE 15
-#define NV_PSGE_SIZE 8
-#define NV_PAHRTFT_SIZE 0x40
-#define NV_PAHRTFC_SIZE 0x20
-#define MCPX_HW_MULTIPASS_NUM_PAGES 1
-#define MCPX_HW_AC3_NUM_INPUT_PAGES 3
-#define MCPX_HW_MAX_FX_SCRATCH_PAGES 512
-#define MCPX_GLOBAL_PROC_SCRATCH_SIZE 0x8000
-#define MCPX_HW_NOTIFICATION_SIZE 16
-#define MCPX_HW_MAX_NOTIFIERS 1026
-#define MCPX_HW_FRAME_LENGTH_US 667
-#define MCPX_HW_EP_STEP_SIZE 0x100
-#define MCPX_HW_DEFAULT_TRACKING 0xFFF
-#define DSSPEAKER_IS_AC3(c) (((c) & 0x80010000) == 0x00010000)
-#define DSAC97_MODE_PCM 0x02000000
-#define DSAC97_MODE_ENCODED 0x02000002
-#define NV_PAPU_IGSCNT 0x00002008
-#define NV_PAPU_XGSCNT 0x0000200C
-#define NV_PAPU_DGSCNT 0x00002010
-#define NV_PAPU_WGSCNT 0x00002014
-#define NV_PAPU_RGSCNT 0x00002018
-#define NV_PAPU_PGSCNT 0x0000201C
-#define NV_PAPU_EGSCNT 0x00002020
-#define NV_PAPU_DEGSCNT 0x00002024
-#define NV_PAPU_ECNTSTP 0x00002028
-#define NV_PAPU_EPOFCUR0 0x0000402C
-#define NV_PAPU_EPOFCUR1 0x0000403C
-#define NV_PAPU_VPVADDR 0x0000202C
-#define NV_PAPU_VPSGEADDR 0x00002030
-#define NV_PAPU_VPSSLADDR 0x00002034
-#define NV_PAPU_VPHTADDR 0x00002038
-#define NV_PAPU_VPHCADDR 0x0000203C
-#define NV_PAPU_FENADDR 0x0000115C
-
-class DirectSound::CMcpxSlopMemoryHeap : public CRefCount
-{
-public:
-    CMcpxSlopMemoryHeap(void);
-    BOOL AddRun(LPVOID pvBase, DWORD dwSize, DWORD dwUsed);
-    static CMcpxSlopMemoryHeap *m_pSlopMemoryHeap;
-private:
-    BYTE m_abPad[0x1c - 8];
-};
-
-#define PHYSFREE(p) { if(p) { DirectSound::CMemoryManager::PhysicalFree(p); (p) = NULL; } }
-#define RELEASE(p) { if(p) { (p)->Release(); (p) = NULL; } }
-#define DELETE_OBJECT(p) { if(p) { delete (p); (p) = NULL; } }
-
-#define NV_PAPU_GPFADDR 0x00002044
-#define NV_PAPU_GPGET 0x0003FF00
-#define NV_PAPU_GPPUT 0x0003FF04
-#define NV_PAPU_GPFMAXSGE 0x000020D8
-#define NV_PAPU_FEMAXGPSGE 0x00001148
-#define NV_PAPU_GPOFBASE0 0x00003024
-#define NV_PAPU_GPOFEND0 0x00003028
-#define NV_PAPU_GPIDRDY 0x0003FF10
-#define NV_PAPU_GPISTS 0x0003FF14
-
-// Global processor control register: bit 0 sets the processor idle, bit 3
-// requests a notify interrupt.
-union R_GP_CONTROL
-{
-    struct
-    {
-        ULONG Idle : 1;
-        ULONG Reserved : 2;
-        ULONG IntrNotify : 1;
-    };
-    ULONG uValue;
-};
-
-
-#define NV_PAPU_EPFADDR 0x0000204C
-#define NV_PAPU_EPGET 0x0005FF00
-#define NV_PAPU_EPPUT 0x0005FF04
-#define NV_PAPU_EPFMAXSGE 0x000020E0
-#define NV_PAPU_EPOFBASE0 0x00004024
-#define NV_PAPU_EPOFEND0 0x00004028
-#define NV_PAPU_EPDCFG 0x0005FF5C
-#define NV_PAPU_EPIDRDY 0x0005FF10
-#define NV_PAPU_EPISTS 0x0005FF14
-#define DSSPEAKER_BASIC_(c) ((c) & 0xFFFF)
-#define DSSPEAKER_IS_SURROUND_ENCODED_(c) (((c) & 0xFFFF) == 2 || (((c) & 0x80010000) == 0x10000))
-
 
 // Address: 0x001A5D51
 // Status: matching
@@ -138,8 +21,8 @@ CMcpxCore::~CMcpxCore(void)
 {
     DWORD i;
 
-    DELETE_OBJECT(m_pGpDspManager);
-    DELETE_OBJECT(m_pEpDspManager);
+    DELETE(m_pGpDspManager);
+    DELETE(m_pEpDspManager);
 
     for(i = 0; i < MCPX_MEM_COUNT; i++)
     {
@@ -190,7 +73,7 @@ HRESULT CMcpxCore::Initialize(void)
 
     if(SUCCEEDED(hr))
     {
-        SetSetupEngineState(1);
+        SetSetupEngineState(MCPX_SE_STATE_AC_SYNC);
     }
 
     if(SUCCEEDED(hr))
@@ -211,18 +94,18 @@ void CMcpxCore::Reset(void)
     IdleVoiceProcessor(TRUE);
     SetInterruptState(FALSE);
     SetPrivLockState(TRUE);
-    SetFrontEndState(0);
-    SetSetupEngineState(0);
+    SetFrontEndState(MCPX_FE_STATE_HALTED);
+    SetSetupEngineState(MCPX_SE_STATE_OFF);
 
-    MCPX_REG_WRITE(NV_PAPU_TVL2D, 0xFFFF);
-    MCPX_REG_WRITE(NV_PAPU_TVL3D, 0xFFFF);
-    MCPX_REG_WRITE(NV_PAPU_TVLMP, 0xFFFF);
-    MCPX_REG_WRITE(NV_PAPU_CVL2D, 0xFFFF);
-    MCPX_REG_WRITE(NV_PAPU_CVL3D, 0xFFFF);
-    MCPX_REG_WRITE(NV_PAPU_CVLMP, 0xFFFF);
-    MCPX_REG_WRITE(NV_PAPU_NVL2D, 0xFFFF);
-    MCPX_REG_WRITE(NV_PAPU_NVL3D, 0xFFFF);
-    MCPX_REG_WRITE(NV_PAPU_NVLMP, 0xFFFF);
+    MCPX_REG_WRITE(NV_PAPU_TVL2D, NV_PAPU_FECV_VALUE_NULL);
+    MCPX_REG_WRITE(NV_PAPU_TVL3D, NV_PAPU_FECV_VALUE_NULL);
+    MCPX_REG_WRITE(NV_PAPU_TVLMP, NV_PAPU_FECV_VALUE_NULL);
+    MCPX_REG_WRITE(NV_PAPU_CVL2D, NV_PAPU_FECV_VALUE_NULL);
+    MCPX_REG_WRITE(NV_PAPU_CVL3D, NV_PAPU_FECV_VALUE_NULL);
+    MCPX_REG_WRITE(NV_PAPU_CVLMP, NV_PAPU_FECV_VALUE_NULL);
+    MCPX_REG_WRITE(NV_PAPU_NVL2D, NV_PAPU_FECV_VALUE_NULL);
+    MCPX_REG_WRITE(NV_PAPU_NVL3D, NV_PAPU_FECV_VALUE_NULL);
+    MCPX_REG_WRITE(NV_PAPU_NVLMP, NV_PAPU_FECV_VALUE_NULL);
 
     MCPX_REG_WRITE(NV_PAPU_GPRST, 0);
     MCPX_REG_WRITE(NV_PAPU_EPRST, 1);
@@ -303,8 +186,6 @@ void CMcpxCore::SetupFrontEndProcessor(void)
     SetFrontEndState(MCPX_FE_STATE_ISO);
     SetSetupEngineState(MCPX_SE_STATE_ISO);
 }
-
-extern "C" __declspec(dllimport) void __stdcall KeStallExecutionProcessor(DWORD MicroSeconds);
 
 MCPX_ALLOC_CONTEXT CMcpxCore::m_ctxMemory[MCPX_MEM_COUNT];
 
@@ -398,7 +279,7 @@ HRESULT CMcpxCore::AllocateApuMemory(void)
     for(i = 0; (i < NUMELMS(Alloc)) && SUCCEEDED(hr); i++)
     {
         m_ctxMemory[i].Size = Alloc[i].Size;
-        hr = AllocateContext(&m_ctxMemory[i], Alloc[i].Alignment, PAGE_READWRITE_);
+        hr = AllocateContext(&m_ctxMemory[i], Alloc[i].Alignment, PAGE_READWRITE);
 
         if(SUCCEEDED(hr))
         {
@@ -438,9 +319,7 @@ BOOL CMcpxCore::IdleVoiceProcessor(BOOL fIdle)
 
                 if(m_ctxMemory[MCPX_MEM_NOTIFIERS].VirtualAddress)
                 {
-                    Notifier.m_paNotifier = (BYTE *)m_ctxMemory[MCPX_MEM_NOTIFIERS].VirtualAddress;
-                    Notifier.m_dwNotifierCount = 1;
-                    Notifier.Reset();
+                    Notifier.Initialize(0, 1);
 
                     MCPX_VOICE_WRITE(Synchronize, 2);
 
@@ -647,13 +526,13 @@ void CMcpxCore::SetupEncodeProcessor(void)
 
         m_pGpDspManager->SetMultipassBuffer(&m_ctxMemory[MCPX_MEM_GPMULTIPASS], MCPX_HW_MULTIPASS_NUM_PAGES);
 
-        if(!DSSPEAKER_IS_SURROUND_ENCODED_(m_pSettings->m_dwSpeakerConfig))
+        if(!DSSPEAKER_IS_SURROUND(m_pSettings->m_dwSpeakerConfig))
         {
             pTable = m_pEpDspManager->GetDolbyConfigTable();
             pTable->do_surround_encode = FALSE;
             pTable->do_game_encode = FALSE;
 
-            if(DSSPEAKER_BASIC_(m_pSettings->m_dwSpeakerConfig) == 1)
+            if(DSSPEAKER_BASIC(m_pSettings->m_dwSpeakerConfig) == DSSPEAKER_MONO)
             {
                 pTable->do_downmix_encode = 1;
             }

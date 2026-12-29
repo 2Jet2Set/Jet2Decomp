@@ -1395,6 +1395,9 @@ use where the original keeps `step * size` in a callee-saved register.
   are its own `__real@` COMDATs. Functions that share an object's constant pool are compiled in one unit with every
   user written (CBenz). A file-local static that explains the scheduling also tells which object owns the
   data.
+- A static member of reference type (`const DWORD &CLASS::m_rValue = g_dwValue;`) is bound at compile time, and code
+  reads through the plain address. Behind a `#pragma data_seg` or `bss_seg` that names a section it is bound at start-up,
+  by a `_$E` function of the object (DSound's heap.cpp).
 - Data missing between two statics shows as `_DAT_x+0 is y, original z` with the bytes equal. Add it, and make it
   non-static when no code uses it, since an unreferenced static is thrown away (0xE45D0).
 

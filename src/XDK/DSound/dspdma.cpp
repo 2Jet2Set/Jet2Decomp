@@ -1,38 +1,11 @@
-// CompileFlags: /O1giy /Ob1 /GF /Gz /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
 /* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
    DirectSound DSP scratch DMA window, checked
    against the 4134 XBE. The scratch queue class (CMcpxDspScratchQ) is not in
    the XBE. */
-#include "segments.h"
-#include "mcpx.h"
-#include "dspdma.h"
+#include "dsoundi.h"
 
 using namespace DirectSound;
-
-// Layout: stand-in (kernel imports declared by hand in the file, standing for the kernel's headers)
-extern "C" __declspec(dllimport) void __stdcall MmLockUnlockBufferPages(PVOID BaseAddress, ULONG NumberOfBytes, BYTE UnlockPages);
-extern "C" __declspec(dllimport) ULONG __stdcall MmGetPhysicalAddress(PVOID BaseAddress);
-
-// Layout: stand-in (register numbers, memory indices, a pool tag as a hex number and an error code under a changed name written in the file, standing for the library's headers)
-#define PAGE_SIZE 0x1000
-#define MCPX_REG_WRITE(reg, value) \
-    { MCPX_REGISTER(reg) = (DWORD)(value); }
-#define POOLALLOC(type, size) \
-    ((type *)DirectSound::CMemoryManager::PoolAlloc(DSOUND_DMA_POOL_TAG, size, TRUE))
-#define POOLFREE(p) \
-    { if(p) { DirectSound::CMemoryManager::PoolFree(p); (p) = NULL; } }
-#define DSOUND_DMA_POOL_TAG ((DSOUND_POOL_TAG)0x61645344)
-#define MCPX_MEM_GPSCRATCH 12
-#define MCPX_MEM_EPSCRATCH 14
-#define MCPX_MEM_GPSCRATCHSGE 13
-#define NV_PSGE_SIZE 8
-#define NV_PAPU_GPSADDR 0x00002040
-#define NV_PAPU_GPSMAXSGE 0x000020D4
-#define NV_PAPU_EPSADDR 0x00002048
-#define NV_PAPU_EPSMAXSGE 0x000020DC
-#define MCPX_HW_MAX_FX_SCRATCH_PAGES 512
-#define E_OUTOFMEMORY_ ((HRESULT)0x8007000E)
-
 
 // Address: 0x001A52AF
 // Status: matching
@@ -41,7 +14,7 @@ CMcpxDspScratchDma::CMcpxDspScratchDma(BOOL fGpScratch)
     m_dwMaxPages = 0;
     m_fGpScratch = fGpScratch;
 
-    memset(&m_ctxFxScratch, 0, sizeof(m_ctxFxScratch));
+    ZeroMemory(&m_ctxFxScratch, sizeof(m_ctxFxScratch));
 }
 
 // Address: 0x001A52C9
@@ -118,7 +91,7 @@ void CMcpxDspScratchDma::Copy(ULONG uLinOffset, void *pSource, ULONG uSize)
 {
     PUCHAR pDest = (PUCHAR)m_pDmaBufferContext->VirtualAddress + uLinOffset;
 
-    memcpy(pDest, pSource, uSize);
+    CopyMemory(pDest, pSource, uSize);
 }
 
 // Address: 0x001A5424
@@ -133,21 +106,21 @@ HRESULT CMcpxDspScratchDma::AdjustFxScratch(DWORD dwSize)
 
     if(dwCount > m_dwReservedPages)
     {
-        return E_OUTOFMEMORY_;
+        return E_OUTOFMEMORY;
     }
 
     ctx.Size = 0;
 
     if(m_ctxFxScratch.Size < dwSize)
     {
-        memcpy(&ctx, &m_ctxFxScratch, sizeof(m_ctxFxScratch));
+        CopyMemory(&ctx, &m_ctxFxScratch, sizeof(m_ctxFxScratch));
 
         m_ctxFxScratch.Size = dwSize;
         m_ctxFxScratch.VirtualAddress = POOLALLOC(BYTE, m_ctxFxScratch.Size);
 
         if(m_ctxFxScratch.VirtualAddress == NULL)
         {
-            return E_OUTOFMEMORY_;
+            return E_OUTOFMEMORY;
         }
 
         MmLockUnlockBufferPages(m_ctxFxScratch.VirtualAddress, dwSize, FALSE);

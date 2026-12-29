@@ -439,12 +439,12 @@ set.
 
 - **`DSOUND`** has an array of its own and four live sets of twins: the `__AddRef` thunks, `??_GCRefCount` with
   `??_GCDirectSoundSettings`, CDirectSound's and CDirectSoundBuffer's AddRef, and FloatToLong. FloatToLong is `static` in
-  hrtf and i3dl2, and the sort leaves i3dl2's copy ahead of hrtf's (0x1A0F3D) unless one unused function of key
-  (3, 78) goes ahead of i3dl2. `XDK/DSound/fold_i3dl2.h`, which i3dl2.cpp includes and segments.h puts into that
-  section, is that function. Of the keys that differ, any from (1, 77) to (5, 130) keeps all four sets in place there. In XDK 4361,
-  KeGetCurrentIrql is a static in each object that uses it (i386.h's FORCEINLINE is ntdef.h's `static __forceinline`),
-  and so are KeIsExecutingDpc, InterlockedExchange, `operator new` and `delete`, and dsmath.h's helpers; the tree has
-  one public `__inline` copy, which matches every function but decides no keeper on its own.
+  hrtf and i3dl2. The private headers alone give all four keepers: each object's copies are the header functions it
+  uses, so what a header declares `static` decides the sort. `operator new` and `delete`, dsmath.h's helpers and
+  KeIsExecutingDpc are static in each object, as in XDK 4361. The list helpers are the 4361 library's, where
+  RemoveEntryList returns the entry and an empty list is seen from `RemoveEntryList(list.Flink)`. KeGetCurrentIrql is
+  one public `__inline`, which XAPI's object defines first; 4361 has it static too, and with both static the
+  `__AddRef` thunk is kept from mcpvoice.
 - **`.XPPCODE`** has its own array of about 220 entries. The body at 0x1BDF3C is xid.cpp's XID_SyncComplete, into which
   usbdev's USBD_SubmitSynchronousRequestComplete folds. The linker keeps xid's copy once xid.cpp also has the
   `__inline` XID_ClearEnumWatchdog, whose unreferenced copy the 4361 xid.obj has too. hub.cpp's data lands ahead of
@@ -589,6 +589,9 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   CPlayer::LoseSpeed's two thirds, the brush's centre 48.0f ahead of DrawScrollingText's). A constant later than a helper
   would put it isn't in that helper: the particle systems' angle helper takes 90.0f as an argument, so it comes out with
   ParticleColour, behind the constructor's vtable.
+- A `static const` structure or array at file scope stays in the object's plain data when code reads a field of it, even
+  if the compiler folds every read, so the image has data that nothing refers to (DSound's ADPCM block shapes,
+  0x1B9F18). One that no code reads leaves nothing, nor does a scalar or a function's own `static const` once folded.
 - The first object to define a constant keeps it, used or not. A constant kept where no function uses it was held by a
   function the link threw away, and is held here by a marked stand-in function or, for a string, by an unreferenced
   `extern __declspec(selectany) const char * const name = "...";`. The declspec has to come first: written after

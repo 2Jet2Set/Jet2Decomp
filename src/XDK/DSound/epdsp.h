@@ -1,11 +1,7 @@
 /* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
-   Encode processor (EP) manager, reduced to the
-   members present in the 4134 XBE. */
+   Encode processor (EP) manager: the Dolby Digital encoder and its tables. */
 #ifndef DSOUND_EPDSP_H
 #define DSOUND_EPDSP_H
-#include "dspdma.h"
-
-#define AC3_LOADERTABLEBASE 0x100
 
 // Layout of the Dolby loader table in the EP scratch memory (24-bit DSP words).
 // The 4134 build's table is 30 words (Initialize stores that count).
@@ -66,10 +62,14 @@ struct DOLBY_CONFIG_TABLE
 
 // Where the encoder's parts lie in the EP scratch memory, in DSP words.
 #define AC3_SUPREXECBASE 0x000
+#define AC3_LOADERTABLEBASE 0x100
 #define AC3_LOADERBASE 0x180
 #define AC3_DOLBYBASE 0x300
 #define AC3_HEAPLENGTH 8192
 #define AC3_MAX_PROGRAMS 6
+
+#define AC3_FRAME_SIZE 256
+#define AC3_NUM_CHANNELS 6
 
 #define DOLBY_LOADER_TABLE_OFFSET(x) (ULONG)&(((DOLBY_LOADER_TABLE *)0)->x)
 

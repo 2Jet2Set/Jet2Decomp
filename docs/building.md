@@ -132,7 +132,8 @@ Some objects have flags of their own:
   null test after a `new` from being threaded. CurveFactory.cpp is the exception. It is built without `/GX`, because
   its creator functions don't guard a `new` whose constructor lives in another object, and it carries a mark because
   the rest of its component uses `/GX`.
-- **The libraries.** D3D is built with `/Ogityb1 /GF /GX /Gz /Gy`, XAPI and USB with `/O1giy /Gz /Gy`, and the C
+- **The libraries.** D3D is built with `/Ogityb1 /GF /GX /Gz /Gy`, DirectSound with
+  `/O1giy /Ob2 /GF /Gz /Gy`, XAPI and USB with `/O1giy /Gz /Gy`, and the C
   runtime with `/O1giy` plus `/Ob0` to `/Ob2`, `/GF`, `/GX` and `/Gz` set per file. CRI's 48 `.c` files use `/O2 /Gy`
   or `/O2 /Ob0 /Gy`. Nearly every library object has one COMDAT per function. Library code goes into named sections
   (`D3D`, `DSOUND`, `XGRPH`, `.XPPCODE`, `.XPPCINIT`), and those objects carry linker directives of their own, such as

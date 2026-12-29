@@ -1,4 +1,4 @@
-// CompileFlags: /O1giy /Ob1 /GF /Gz /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
 /* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
    DirectSound math helpers, checked against the 4134
    XBE. The game calls only NormalizeVector3(pdst) and RatioToPitch; the others
@@ -7,62 +7,7 @@
    of DSOUND's identical functions. NormalizeDouble and NormalizeFloat are left
    out: they call the CRT's _fpclass, whose member (ieeemisc.obj) the tree does
    not have. */
-#include "segments.h"
-#include "../Win32.h"
-#include "../D3D.h"
-#include "../D3D/d3d8types.h"
-
-// Layout: stand-in (FLT_MAX, sqrt, VECTOR4 and the Math namespace are declared by hand in the file, standing for float.h, math.h and the library's header)
-#define FLT_MAX 3.402823466e+38F
-
-extern "C" double __cdecl sqrt(double);
-
-typedef struct _VECTOR4 {
-    float x;
-    float y;
-    float z;
-    float w;
-} VECTOR4;
-
-namespace DirectSound
-{
-    namespace Math
-    {
-        double NormalizeVector3(D3DVECTOR *pdst, double x, double y, double z);
-        float NormalizeVector3(D3DVECTOR *pdst, const D3DVECTOR *psrc);
-        float NormalizeVector3(D3DVECTOR *pdst);
-
-        double NormalizeVector2(D3DVECTOR *pdst, double x, double z);
-        float NormalizeVector2(D3DVECTOR *pdst, const D3DVECTOR *psrc);
-        float NormalizeVector2(D3DVECTOR *pdst);
-
-        long RatioToPitch(float flRatio);
-
-        VECTOR4* Vec3Transform( VECTOR4 *pOut, const D3DVECTOR *pV, const D3DMATRIX *pM );
-        D3DMATRIX* MatrixRotationAxis( D3DMATRIX *pOut, const D3DVECTOR *pV, float angle );
-
-        __inline double MagnitudeVector3(double x, double y, double z)
-        {
-            return sqrt((x * x) + (y * y) + (z * z));
-        }
-
-        // Defined in hrtf.cpp: the XBE keeps its first COMDAT copy there. Because
-        // it is outside this unit the compiler cannot see its register use, which
-        // is why NormalizeVector3 keeps pdst in esi across the call.
-        // Layout: stand-in (declared without a body, unlike its inline neighbours, so that the copy in another file is the one kept)
-        float MagnitudeVector3(const D3DVECTOR *p);
-
-        __inline double MagnitudeVector2(double x, double z)
-        {
-            return sqrt((x * x) + (z * z));
-        }
-
-        __inline float MagnitudeVector2(const D3DVECTOR *p)
-        {
-            return (float)sqrt((p->x * p->x) + (p->z * p->z));
-        }
-    }
-}
+#include "dsoundi.h"
 
 using namespace DirectSound::Math;
 
@@ -164,7 +109,7 @@ float DirectSound::Math::NormalizeVector3(D3DVECTOR *pdst, const D3DVECTOR *psrc
 
 // Address: 0x001A27F0
 // Status: matching
-// Symbol: ?NormalizeVector3@Math@DirectSound@@YGMPAUD3DVECTOR@@@Z
+// Symbol: ?NormalizeVector3@Math@DirectSound@@YGMPAU_D3DVECTOR@@@Z
 float DirectSound::Math::NormalizeVector3(D3DVECTOR *pdst)
 {
     float magnitude;
@@ -271,10 +216,10 @@ float DirectSound::Math::NormalizeVector2(D3DVECTOR *pdst)
 // log2(ratio) * 4096: the pitch value for a frequency ratio.
 // Address: 0x001A2861
 // Status: matching
-long DirectSound::Math::RatioToPitch(float flRatio)
+LONG DirectSound::Math::RatioToPitch(float flRatio)
 {
     const float fl4096 = 4096.0f;
-    long lPitch;
+    LONG lPitch;
 
     __asm
     {

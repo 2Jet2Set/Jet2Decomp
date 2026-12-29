@@ -1,37 +1,18 @@
-// CompileFlags: /O1giy /Ob1 /GF /Gz /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
 /* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
    DirectSound MCPX buffer object, checked
-   against the 4134 XBE. Only the small methods recovered so far are
-   defined. */
-#include "segments.h"
-#include "mcpx.h"
-#include "autoirql.inl"
+   against the 4134 XBE. */
+#include "dsoundi.h"
 
 using namespace DirectSound;
 
-// 4134 values of the play and stop flags and voice status masks (they differ
-// from the later headers).
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define DSBPLAY_FROMSTART_ 0x00000002
-#define DSBSTOPEX_ENVELOPE_ 0x00000001
-#define DSBSTOPEX_RELEASEWAVEFORM_ 0x00000002
-#define MCPX_VOICESTATUS_LOOPINGMASK (MCPX_VOICESTATUS_ALLOCATED | MCPX_VOICESTATUS_ACTIVE | MCPX_VOICESTATUS_LOOPING)
-#define MCPX_DEFERREDCMDF_LOWPRIORITY_ 0x00000001
-#define MCPX_DEFERREDCMDF_PERSIST_ 0x00000004
-#define MCPX_VOICE_STRUCT_READ(voice_index, reg, value) \
-    { *(value) = MCPX_VOICE_STRUCT(voice_index, reg); }
-#define MCPX_HW_FRAME_SIZE_SAMPLES 32
-#define MCPX_VOICE_LOCK_ON 1
-#define MCPX_VOICE_LOCK_OFF 0
-
-
 // Address: 0x001A4003
 // Status: matching
-// DirectSound::CMcpxNotifier::GetStatus, inline in mcpx.h: the copy this object keeps.
+// DirectSound::CMcpxNotifier::GetStatus, inline in mcpxcore.h: the copy this object keeps.
 
 // Address: 0x001A4021
 // Status: matching
-// DirectSound::CMcpxVoiceClient::BytesToSamples, inline in mcpx.h: the copy this object keeps.
+// DirectSound::CMcpxVoiceClient::BytesToSamples, inline in mcpvoice.h: the copy this object keeps.
 
 // Address: 0x001A403A
 // Status: matching
@@ -85,7 +66,7 @@ HRESULT CMcpxBuffer::SetCurrentPosition(DWORD dwPlayCursor)
 
         if((m_dwStatus & MCPX_VOICESTATUS_LOOPINGMASK) == MCPX_VOICESTATUS_LOOPINGMASK)
         {
-            if(dwPlayCursor >= m_pBufferSettings->m_dwLoopStart + m_pBufferSettings->m_dwLoopLength)
+            if(dwPlayCursor >= m_pSettings->m_dwLoopStart + m_pSettings->m_dwLoopLength)
             {
                 hr = Play(0);
             }
@@ -102,9 +83,9 @@ HRESULT CMcpxBuffer::SetCurrentPosition(DWORD dwPlayCursor)
             for(i = 0; i < m_bVoiceCount; i++)
             {
                 MCPX_VOICE_WRITE(SetCurrentVoice, m_ahVoices[i]);
-                MCPX_VOICE_WRITE(VoiceLock, MCPX_VOICE_LOCK_ON);
+                MCPX_VOICE_WRITE(VoiceLock, NV1BA0_PIO_VOICE_LOCK_PARAMETER_ON);
                 MCPX_VOICE_WRITE(SetVoiceBufCBO, dwPlayCursor);
-                MCPX_VOICE_WRITE(VoiceLock, MCPX_VOICE_LOCK_OFF);
+                MCPX_VOICE_WRITE(VoiceLock, NV1BA0_PIO_VOICE_LOCK_PARAMETER_OFF);
             }
 
             irql.Lower();
@@ -126,19 +107,19 @@ void CMcpxBuffer::ServiceDeferredCommand(DWORD dwCommand, DWORD dwContext)
 {
     switch(dwCommand)
     {
-        case 0:
+        case MCPX_DEFERREDCMD_BUFFER_RELEASERESOURCES:
             ReleaseBufferResources();
             break;
 
-        case 1:
+        case MCPX_DEFERREDCMD_BUFFER_POSITIONDELTA:
             OnPositionDelta();
             break;
 
-        case 2:
+        case MCPX_DEFERREDCMD_BUFFER_PLAY:
             Play(dwContext);
             break;
 
-        case 3:
+        case MCPX_DEFERREDCMD_BUFFER_STOP:
             Stop(dwContext);
             break;
     }
@@ -151,7 +132,7 @@ CMcpxBuffer::CMcpxBuffer(CMcpxAPU *pMcpxApu, CDirectSoundBufferSettings *pSettin
 {
     DWORD i;
 
-    m_pBufferSettings = ADDREF(pSettings);
+    m_pSettings = ADDREF(pSettings);
 
     for(i = 0; i < NUMELMS(m_aDeferredCommands); i++)
     {
@@ -160,12 +141,12 @@ CMcpxBuffer::CMcpxBuffer(CMcpxAPU *pMcpxApu, CDirectSoundBufferSettings *pSettin
         m_aDeferredCommands[i].dwCommand = i;
     }
 
-    for(i = 0; i < 2; i++)
+    for(i = 0; i < MCPX_DEFERREDCMD_BUFFER_PLAY; i++)
     {
-        m_aDeferredCommands[i].dwFlags |= MCPX_DEFERREDCMDF_LOWPRIORITY_;
+        m_aDeferredCommands[i].dwFlags |= MCPX_DEFERREDCMDF_LOWPRIORITY;
     }
 
-    m_aDeferredCommands[1].dwFlags |= MCPX_DEFERREDCMDF_PERSIST_;
+    m_aDeferredCommands[MCPX_DEFERREDCMD_BUFFER_POSITIONDELTA].dwFlags |= MCPX_DEFERREDCMDF_PERSIST;
 }
 
 // Points an effects-input buffer at its slice of the multipass buffer.
@@ -180,12 +161,12 @@ void CMcpxBuffer::MapEffectsBuffer(void)
     {
         m_dwStatus |= MCPX_VOICESTATUS_BUFFERMAPPED;
 
-        dwBufferSize = SamplesToBytes(32);
-        pvBufferData = (LPBYTE)m_pMcpxApu->m_ctxMemory[11].VirtualAddress + ((m_pBufferSettings->m_dwInputMixBin - 11) * dwBufferSize);
+        dwBufferSize = SamplesToBytes(MCPX_HW_FRAME_SIZE_SAMPLES);
+        pvBufferData = (LPBYTE)m_pMcpxApu->m_ctxMemory[MCPX_MEM_GPMULTIPASS].VirtualAddress + ((m_pSettings->m_dwInputMixBin - DSMIXBIN_FXSEND_0) * dwBufferSize);
 
-        m_pBufferSettings->SetBufferData(pvBufferData, dwBufferSize);
+        m_pSettings->SetBufferData(pvBufferData, dwBufferSize);
 
-        MapBuffer(m_pBufferSettings->m_dwPlayStart);
+        MapBuffer(m_pSettings->m_dwPlayStart);
     }
 }
 
@@ -198,20 +179,20 @@ void CMcpxBuffer::MapBuffer(DWORD dwOffset)
     DWORD dwSgeIndex;
     AutoIrql();
 
-    if(m_pBufferSettings->m_dwFlags & DSBCAPS_FXIN)
+    if(m_pSettings->m_dwFlags & DSBCAPS_FXIN)
     {
-        dwOffset = (DWORD)m_pBufferSettings->m_pvBufferData & 0xFFF;
-        dwSgeIndex = 0x7FF;
+        dwOffset = (DWORD)m_pSettings->m_pvBufferData & (PAGE_SIZE - 1);
+        dwSgeIndex = MCPX_HW_MAX_BUFFER_PRDS - 1;
     }
     else
     {
         dwSgeIndex = m_pSgeHeapEntry->nElement;
-        dwOffset += (DWORD)m_pBufferSettings->m_pvBufferData & 0xFFF;
-        dwSgeIndex += dwOffset >> 12;
-        dwOffset &= 0xFFF;
+        dwOffset += (DWORD)m_pSettings->m_pvBufferData & (PAGE_SIZE - 1);
+        dwSgeIndex += dwOffset >> PAGE_SHIFT;
+        dwOffset &= (PAGE_SIZE - 1);
     }
 
-    m_dwBufferBase = (dwSgeIndex << 12) | dwOffset;
+    m_dwBufferBase = (dwSgeIndex << PAGE_SHIFT) | dwOffset;
 }
 
 // Address: 0x001A476C
@@ -242,7 +223,7 @@ void CMcpxBuffer::ReleaseBufferResources(void)
     Stop(0);
     WaitForVoiceOff();
 
-    for(i = 0; i < 2; i++)
+    for(i = 0; i < MCPX_DEFERREDCMD_BUFFER_PLAY; i++)
     {
         RemoveDeferredCommand(i);
     }
@@ -264,14 +245,14 @@ HRESULT CMcpxBuffer::MapInputBuffer(void)
     {
         m_dwStatus |= MCPX_VOICESTATUS_BUFFERMAPPED;
 
-        if(!(m_pSgeHeapEntry = m_pMcpxApu->m_SgeHeap.Alloc(m_pBufferSettings->m_pvBufferData, m_pBufferSettings->m_dwBufferSize)))
+        if(!(m_pSgeHeapEntry = m_pMcpxApu->m_SgeHeap.Alloc(m_pSettings->m_pvBufferData, m_pSettings->m_dwBufferSize)))
         {
             hr = E_OUTOFMEMORY;
         }
 
         if(SUCCEEDED(hr))
         {
-            MapBuffer(m_pBufferSettings->m_dwPlayStart);
+            MapBuffer(m_pSettings->m_dwPlayStart);
         }
 
         if(FAILED(hr))
@@ -292,17 +273,17 @@ void CMcpxBuffer::OnPositionDelta(void)
     DWORD dwEndPosition;
     HRESULT hr;
 
-    if(m_pBufferSettings->m_dwNotifyCount)
+    if(m_pSettings->m_dwNotifyCount)
     {
         if(MCPX_GET_REG_VALUE(m_RegCache.CfgFMT, NV1BA0_PIO_SET_VOICE_CFG_FMT_LOOP))
         {
-            dwStartPosition = m_pBufferSettings->m_dwLoopStart;
-            dwEndPosition = m_pBufferSettings->m_dwLoopStart + m_pBufferSettings->m_dwLoopLength;
+            dwStartPosition = m_pSettings->m_dwLoopStart;
+            dwEndPosition = m_pSettings->m_dwLoopStart + m_pSettings->m_dwLoopLength;
         }
         else
         {
             dwStartPosition = 0;
-            dwEndPosition = m_pBufferSettings->m_dwPlayLength;
+            dwEndPosition = m_pSettings->m_dwPlayLength;
         }
 
         hr = GetCurrentPosition(&dwPlayCursor, NULL);
@@ -323,7 +304,7 @@ void CMcpxBuffer::OnPositionDelta(void)
 
         if(!(m_dwStatus & (MCPX_VOICESTATUS_ACTIVE | MCPX_VOICESTATUS_VOICEOFF)))
         {
-            RemoveDeferredCommand(1);
+            RemoveDeferredCommand(MCPX_DEFERREDCMD_BUFFER_POSITIONDELTA);
             NotifyStop();
         }
     }
@@ -342,14 +323,14 @@ CMcpxBuffer::~CMcpxBuffer(void)
         RemoveDeferredCommand(i);
     }
 
-    RELEASE(m_pBufferSettings);
+    RELEASE(m_pSettings);
 }
 
 // Address: 0x001A488E
 // Status: matching
 HRESULT CMcpxBuffer::ReleaseBufferData(BOOL fChanging)
 {
-    if(!fChanging && (m_pBufferSettings->m_dwFlags & DSBCAPS_LOCDEFER))
+    if(!fChanging && (m_pSettings->m_dwFlags & DSBCAPS_LOCDEFER))
     {
         ReleaseBufferResources();
     }
@@ -382,7 +363,7 @@ void CMcpxBuffer::PlayFromCurrent(DWORD dwFlags)
 
     irql.Raise();
 
-    pSettings = m_pBufferSettings;
+    pSettings = m_pSettings;
 
     if(dwFlags & DSBPLAY_LOOPING)
     {
@@ -409,19 +390,19 @@ void CMcpxBuffer::PlayFromCurrent(DWORD dwFlags)
     for(i = 0; i < m_bVoiceCount; i++)
     {
         MCPX_VOICE_WRITE(SetCurrentVoice, m_ahVoices[i]);
-        MCPX_VOICE_WRITE(VoiceLock, MCPX_VOICE_LOCK_ON);
+        MCPX_VOICE_WRITE(VoiceLock, NV1BA0_PIO_VOICE_LOCK_PARAMETER_ON);
         MCPX_VOICE_WRITE(SetVoiceCfgFMT, GetVoiceCfgFMT(i));
         MCPX_VOICE_WRITE(SetVoiceCfgBufBase, m_dwBufferBase + (dwIncrement * i));
         MCPX_VOICE_WRITE(SetVoiceCfgBufEBO, dwEndBufferOffset);
         MCPX_VOICE_WRITE(SetVoiceCfgBufLBO, dwLoopBackOffset);
-        MCPX_VOICE_WRITE(VoiceLock, MCPX_VOICE_LOCK_OFF);
+        MCPX_VOICE_WRITE(VoiceLock, NV1BA0_PIO_VOICE_LOCK_PARAMETER_OFF);
     }
 
     irql.Lower();
 
     ActivateVoice();
 
-    RemoveDeferredCommand(0);
+    RemoveDeferredCommand(MCPX_DEFERREDCMD_BUFFER_RELEASERESOURCES);
 }
 
 // Address: 0x001A4212
@@ -444,7 +425,7 @@ void CMcpxBuffer::PlayFromPosition(DWORD dwPosition, DWORD dwFlags)
     for(i = 0; i < m_bVoiceCount; i++)
     {
         MCPX_VOICE_WRITE(SetCurrentVoice, m_ahVoices[i]);
-        MCPX_VOICE_WRITE(VoiceLock, MCPX_VOICE_LOCK_ON);
+        MCPX_VOICE_WRITE(VoiceLock, NV1BA0_PIO_VOICE_LOCK_PARAMETER_ON);
         MCPX_VOICE_WRITE(SetVoiceCfgFMT, GetVoiceCfgFMT(i));
         MCPX_VOICE_WRITE(SetVoiceTarVOLA, Volume.TarVOLA[i]);
         MCPX_VOICE_WRITE(SetVoiceTarVOLB, Volume.TarVOLB[i]);
@@ -452,7 +433,7 @@ void CMcpxBuffer::PlayFromPosition(DWORD dwPosition, DWORD dwFlags)
         MCPX_VOICE_WRITE(SetVoiceCfgBufBase, m_dwBufferBase);
         MCPX_VOICE_WRITE(SetVoiceCfgBufEBO, MCPX_HW_FRAME_SIZE_SAMPLES);
         MCPX_VOICE_WRITE(SetVoiceCfgBufLBO, 0);
-        MCPX_VOICE_WRITE(VoiceLock, MCPX_VOICE_LOCK_OFF);
+        MCPX_VOICE_WRITE(VoiceLock, NV1BA0_PIO_VOICE_LOCK_PARAMETER_OFF);
     }
 
     irql.Lower();
@@ -478,12 +459,12 @@ void CMcpxBuffer::PlayFromPosition(DWORD dwPosition, DWORD dwFlags)
     for(i = 0; i < m_bVoiceCount; i++)
     {
         MCPX_VOICE_WRITE(SetCurrentVoice, m_ahVoices[i]);
-        MCPX_VOICE_WRITE(VoiceLock, MCPX_VOICE_LOCK_ON);
+        MCPX_VOICE_WRITE(VoiceLock, NV1BA0_PIO_VOICE_LOCK_PARAMETER_ON);
         MCPX_VOICE_WRITE(SetVoiceTarVOLA, Volume.TarVOLA[i]);
         MCPX_VOICE_WRITE(SetVoiceTarVOLB, Volume.TarVOLB[i]);
         MCPX_VOICE_WRITE(SetVoiceTarVOLC, Volume.TarVOLC[i]);
         MCPX_VOICE_WRITE(SetVoiceBufCBO, dwPosition);
-        MCPX_VOICE_WRITE(VoiceLock, MCPX_VOICE_LOCK_OFF);
+        MCPX_VOICE_WRITE(VoiceLock, NV1BA0_PIO_VOICE_LOCK_PARAMETER_OFF);
     }
 
     irql.Lower();
@@ -534,21 +515,21 @@ HRESULT CMcpxBuffer::GetCurrentPosition(LPDWORD pdwPlayCursor, LPDWORD pdwWriteC
         {
             dwFrameSize = SamplesToBytes(MCPX_HW_FRAME_SIZE_SAMPLES);
 
-            if(dwFrameSize < m_pBufferSettings->m_fmt.nBlockAlign)
+            if(dwFrameSize < m_pSettings->m_fmt.nBlockAlign)
             {
-                dwFrameSize = m_pBufferSettings->m_fmt.nBlockAlign;
+                dwFrameSize = m_pSettings->m_fmt.nBlockAlign;
             }
 
             *pdwWriteCursor = dwPlayCursor + dwFrameSize;
 
-            if((m_dwStatus & MCPX_VOICESTATUS_LOOPING) && (dwPlayCursor >= m_pBufferSettings->m_dwLoopStart) && (dwPlayCursor < m_pBufferSettings->m_dwLoopStart + m_pBufferSettings->m_dwLoopLength))
+            if((m_dwStatus & MCPX_VOICESTATUS_LOOPING) && (dwPlayCursor >= m_pSettings->m_dwLoopStart) && (dwPlayCursor < m_pSettings->m_dwLoopStart + m_pSettings->m_dwLoopLength))
             {
-                *pdwWriteCursor %= m_pBufferSettings->m_dwLoopLength;
-                *pdwWriteCursor += m_pBufferSettings->m_dwLoopStart;
+                *pdwWriteCursor %= m_pSettings->m_dwLoopLength;
+                *pdwWriteCursor += m_pSettings->m_dwLoopStart;
             }
             else
             {
-                *pdwWriteCursor %= m_pBufferSettings->m_dwBufferSize;
+                *pdwWriteCursor %= m_pSettings->m_dwBufferSize;
             }
         }
     }
@@ -574,15 +555,15 @@ BOOL CMcpxBuffer::ServiceVoiceInterrupt(void)
 {
     BOOL fHandled;
 
-    if(fHandled = m_Notifier.GetStatus(3))
+    if(fHandled = m_Notifier.GetStatus(MCPX_NOTIFIER_VOICE_OFF))
     {
-        m_Notifier.SetStatus(3, FALSE);
+        m_Notifier.SetStatus(MCPX_NOTIFIER_VOICE_OFF, FALSE);
 
         DeactivateVoice(FALSE);
 
-        if(m_pBufferSettings->m_dwFlags & DSBCAPS_LOCDEFER)
+        if(m_pSettings->m_dwFlags & DSBCAPS_LOCDEFER)
         {
-            ScheduleDeferredCommand(0, 0, 0);
+            ScheduleDeferredCommand(MCPX_DEFERREDCMD_BUFFER_RELEASERESOURCES, 0, 0);
         }
     }
 
@@ -594,20 +575,20 @@ BOOL CMcpxBuffer::ServiceVoiceInterrupt(void)
 // Status: matching
 void CMcpxBuffer::NotifyToPosition(DWORD dwPlayCursor, BOOL fSignal)
 {
-    while(m_dwNextNotifyIndex < m_pBufferSettings->m_dwNotifyCount)
+    while(m_dwNextNotifyIndex < m_pSettings->m_dwNotifyCount)
     {
-        if(DSBPN_OFFSETSTOP == m_pBufferSettings->m_paNotifies[m_dwNextNotifyIndex].dwOffset)
+        if(DSBPN_OFFSETSTOP == m_pSettings->m_paNotifies[m_dwNextNotifyIndex].dwOffset)
         {
             break;
         }
-        else if(m_pBufferSettings->m_paNotifies[m_dwNextNotifyIndex].dwOffset >= dwPlayCursor)
+        else if(m_pSettings->m_paNotifies[m_dwNextNotifyIndex].dwOffset >= dwPlayCursor)
         {
             break;
         }
 
         if(fSignal)
         {
-            NtSetEvent(m_pBufferSettings->m_paNotifies[m_dwNextNotifyIndex].hEventNotify, NULL);
+            NtSetEvent(m_pSettings->m_paNotifies[m_dwNextNotifyIndex].hEventNotify, NULL);
         }
 
         m_dwNextNotifyIndex++;
@@ -623,14 +604,14 @@ void CMcpxBuffer::NotifyStop(void)
 {
     DWORD i;
 
-    for(i = m_pBufferSettings->m_dwNotifyCount; i > 0; i--)
+    for(i = m_pSettings->m_dwNotifyCount; i > 0; i--)
     {
-        if(DSBPN_OFFSETSTOP != m_pBufferSettings->m_paNotifies[i - 1].dwOffset)
+        if(DSBPN_OFFSETSTOP != m_pSettings->m_paNotifies[i - 1].dwOffset)
         {
             break;
         }
 
-        NtSetEvent(m_pBufferSettings->m_paNotifies[i - 1].hEventNotify, NULL);
+        NtSetEvent(m_pSettings->m_paNotifies[i - 1].hEventNotify, NULL);
     }
 }
 
@@ -642,11 +623,11 @@ HRESULT CMcpxBuffer::Stop(DWORD dwFlags)
 
     if((m_dwStatus & MCPX_VOICESTATUS_ACTIVEMASK) == MCPX_VOICESTATUS_ACTIVEMASK)
     {
-        if(dwFlags & DSBSTOPEX_ENVELOPE_)
+        if(dwFlags & DSBSTOPEX_ENVELOPE)
         {
             if(!(m_dwStatus & MCPX_VOICESTATUS_NOTEOFF))
             {
-                if(dwFlags & DSBSTOPEX_RELEASEWAVEFORM_)
+                if(dwFlags & DSBSTOPEX_RELEASEWAVEFORM)
                 {
                     if((m_dwStatus & MCPX_VOICESTATUS_LOOPINGMASK) == MCPX_VOICESTATUS_LOOPINGMASK)
                     {
@@ -662,7 +643,7 @@ HRESULT CMcpxBuffer::Stop(DWORD dwFlags)
         }
         else
         {
-            if(!(m_pBufferSettings->m_dwFlags & DSBCAPS_SUBMIXMASK))
+            if(!(m_pSettings->m_dwFlags & DSBCAPS_SUBMIXMASK))
             {
                 GetCurrentPosition(&m_dwCachedPlayCursor, NULL);
             }
@@ -683,7 +664,7 @@ HRESULT CMcpxBuffer::Initialize(void)
 
     hr = CMcpxVoiceClient::Initialize(FALSE);
 
-    if(SUCCEEDED(hr) && !(m_pBufferSettings->m_dwFlags & DSBCAPS_LOCDEFER))
+    if(SUCCEEDED(hr) && !(m_pSettings->m_dwFlags & DSBCAPS_LOCDEFER))
     {
         hr = AllocateBufferResources();
     }
@@ -699,7 +680,7 @@ HRESULT CMcpxBuffer::SetBufferData(void)
 
     m_dwCachedPlayCursor = 0;
 
-    if(!(m_pBufferSettings->m_dwFlags & DSBCAPS_LOCDEFER))
+    if(!(m_pSettings->m_dwFlags & DSBCAPS_LOCDEFER))
     {
         hr = AllocateBufferResources();
     }
@@ -715,13 +696,13 @@ HRESULT CMcpxBuffer::AllocateBufferResources(void)
 
     hr = AllocateVoiceResources();
 
-    if(SUCCEEDED(hr) && !(m_pBufferSettings->m_dwFlags & DSBCAPS_MIXIN))
+    if(SUCCEEDED(hr) && !(m_pSettings->m_dwFlags & DSBCAPS_MIXIN))
     {
-        if(m_pBufferSettings->m_dwFlags & DSBCAPS_FXIN)
+        if(m_pSettings->m_dwFlags & DSBCAPS_FXIN)
         {
             MapEffectsBuffer();
         }
-        else if(m_pBufferSettings->m_pvBufferData && m_pBufferSettings->m_dwBufferSize)
+        else if(m_pSettings->m_pvBufferData && m_pSettings->m_dwBufferSize)
         {
             hr = MapInputBuffer();
         }
@@ -741,13 +722,13 @@ HRESULT CMcpxBuffer::Play(DWORD dwFlags)
 
     if(SUCCEEDED(hr))
     {
-        if(m_pBufferSettings->m_dwFlags & DSBCAPS_MIXIN)
+        if(m_pSettings->m_dwFlags & DSBCAPS_MIXIN)
         {
             ActivateVoice();
         }
         else
         {
-            if(!(dwFlags & DSBPLAY_FROMSTART_) && !(m_dwStatus & MCPX_VOICESTATUS_ACTIVE))
+            if(!(dwFlags & DSBPLAY_FROMSTART) && !(m_dwStatus & MCPX_VOICESTATUS_ACTIVE))
             {
                 dwCurrentBufferOffset = m_dwCachedPlayCursor;
             }
@@ -767,7 +748,7 @@ HRESULT CMcpxBuffer::Play(DWORD dwFlags)
                 PlayFromCurrent(dwFlags);
             }
 
-            if(m_pBufferSettings->m_dwNotifyCount)
+            if(m_pSettings->m_dwNotifyCount)
             {
                 ScheduleDeferredCommand(1, 0, 0);
             }

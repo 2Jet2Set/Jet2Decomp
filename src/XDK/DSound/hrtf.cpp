@@ -1,129 +1,43 @@
-// CompileFlags: /O1giy /Ob1 /GF /Gz /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
 /* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
-   DirectSound HRTF code, written against the 4134
-   XBE. CHrtfSource::Calculate3d dispatches
-   on the parameter mask through a table of seven function pointers (in .bss at
-   0x001BA080, filled by the algorithm setup in another object) to the
-   CFullHrtfSource calculation functions, and the filter lookup is reached
-   through an eighth pointer. The lookup and filter tables (hrtffull.flt,
-   hrtffull.idx) are generated from the XBE bytes. The math helpers come from
-   dsmath.h. */
-#include "segments.h"
-#include "mcpx.h"
-
-extern "C" double __cdecl sqrt(double);
-#pragma intrinsic(sqrt)
-extern "C" double __cdecl fabs(double);
-#pragma intrinsic(fabs)
-extern "C" double __cdecl log10(double);
-extern "C" int __cdecl abs(int);
-#pragma intrinsic(abs)
-
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-#define DSBVOLUME_MIN (-10000)
-#define fabsf(x) ((float)fabs((double)(x)))
-#define max(a, b) (((a) > (b)) ? (a) : (b))
-
-namespace DirectSound
-{
-    namespace Math
-    {
-        // Address: 0x001A0F3D
-        // Status: matching
-        static __declspec(naked) long FloatToLong(float x)
-        {
-            __asm
-            {
-                cvttss2si eax, [esp+4]
-                ret 4
-            }
-        }
-
-        // Called out of line without register knowledge (the original inline body
-        // is compiled after its callers).
-        // Address: 0x001A0F46
-        // Status: matching
-        inline float MagnitudeVector3(const D3DVECTOR *p)
-        {
-            return (float)sqrt((double)((p->x * p->x) + (p->y * p->y) + (p->z * p->z)));
-        }
-
-        inline long __stdcall PowerToVolume(float x);
-        float NormalizeVector3(D3DVECTOR *pdst);
-        long RatioToPitch(float flRatio);
-    }
-
-    // The 4134 library keeps the 3D calculation in these static members.
-    class CFullHrtfSource
-    {
-    public:
-        static void CalcNormPos(CHrtfSource *pSource);
-        static void CalcLeftRightGains(CHrtfSource *pSource);
-        static void CalcDistanceVolume(CHrtfSource *pSource);
-        static void CalcDirection(CHrtfSource *pSource);
-        static void CalcConeVolume(CHrtfSource *pSource);
-        static void CalcFrontRearGains(CHrtfSource *pSource);
-        static void CalcDoppler(CHrtfSource *pSource);
-        static void GetHrtfFilterPair(float flAzimuth, float flElevation, int fSurround, HRTFFILTERPAIR *pFilterPair);
-    };
-
-    typedef void(__stdcall *LPFNHRTFCALC)(CHrtfSource *pSource);
-    typedef void(__stdcall *LPFNGETHRTFFILTERPAIR)(float flAzimuth, float flElevation, int fSurround, HRTFFILTERPAIR *pFilterPair);
-}
+   DirectSound HRTF code. CHrtfSource::Calculate3d dispatches on the parameter mask
+   through a table of seven functions, which CHrtfSource::SetAlgorithm_FullHrtf fills
+   with CFullHrtfSource's; the filter lookup is reached through an eighth pointer. */
+#include "dsoundi.h"
 
 using namespace DirectSound;
 
-// The calculation function table CHrtfSource::Calculate3d dispatches through and the
-// filter lookup; filled by CHrtfSource::SetAlgorithm_FullHrtf (dsapi.cpp). 
-// seven calculation entries, then the lookup.
 // Address: 0x001BA080
-LPFNHRTFCALC g_apfnHrtfCalculate[7] = { 0 };
+LPFNHRTFCALC CHrtfSource::m_apfnCalculate[7] = { 0 };
 // Address: 0x001BA09C
-LPFNGETHRTFFILTERPAIR g_pfnHrtfGetFilterPair = 0;
+LPFNGETHRTFFILTERPAIR CHrtfSource::m_pfnGetFilterPair = 0;
 
-// Converts distances at or above one to negative millibel attenuation;
-// smaller or unordered inputs return zero.
+// Address: 0x001A0F3D
+// Status: matching
+// DirectSound::Math::FloatToLong, static in dsmath.h: the copy this object keeps.
+
+// Address: 0x001A0F46
+// Status: matching
+// DirectSound::Math::MagnitudeVector3, inline in dsmath.h: the copy this object keeps.
+
 // Address: 0x001A0F6D
 // Status: matching
-inline long __stdcall DistanceToMillibels(float x) {
-    if (x >= 1.f)
-        return DirectSound::Math::FloatToLong(-2000.f * (float)log10(x));
-    return 0;
-}
+// DirectSound::Math::MetersToVolume, inline in dsmath.h: the copy this object keeps.
 
-// The conversion of a power ratio to millibels (PowerToVolume of dsmath.h); 4134
-// keeps it as a function.
 // Address: 0x001A0F9C
 // Status: matching
-inline long __stdcall DirectSound::Math::PowerToVolume(float x)
-{
-    if(x <= 0.0f)
-    {
-        return DSBVOLUME_MIN;
-    }
-    else if(x >= 1.0f)
-    {
-        return 0;
-    }
-    else
-    {
-        return FloatToLong(1000.0f * (float)log10((double)x));
-    }
-}
+// DirectSound::Math::PowerToVolume, inline in dsmath.h: the copy this object keeps.
 
 // Address: 0x001A0FE3
 // Status: matching
-void CHrtfSource::GetHrtfFilterPair(void)
-{
-    g_pfnHrtfGetFilterPair(m_3dData.flAzimuth, m_3dData.flElevation, m_pListener->m_fSurround, &m_3dVoiceData.FilterPair);
-}
+// DirectSound::CHrtfSource::GetHrtfFilterPair, inline in hrtf.h: the copy this object keeps.
 
 // The listener starts out facing along the x axis.
 // Address: 0x001A1005
 // Status: matching
-CHrtfListener::CHrtfListener(DS3DLISTENER &Params)
+CHrtfListener::CHrtfListener(const DS3DLISTENER &Params)
+    : m_3dParams(Params)
 {
-    m_pParams = &Params;
     m_vNormOrient.x = 1.0f;
     m_vNormOrient.y = 0.0f;
     m_vNormOrient.z = 0.0f;
@@ -135,69 +49,67 @@ CHrtfListener::CHrtfListener(DS3DLISTENER &Params)
 // Status: matching
 void CHrtfListener::Calculate3d(DWORD dwParameterMask)
 {
-    if(dwParameterMask & 0x26)
+    if(dwParameterMask & DS3DPARAM_LISTENER_ORIENTATION)
     {
-        m_vNormOrient.x = (m_pParams->vOrientFront.z * m_pParams->vOrientTop.y) - (m_pParams->vOrientFront.y * m_pParams->vOrientTop.z);
-        m_vNormOrient.y = (m_pParams->vOrientFront.x * m_pParams->vOrientTop.z) - (m_pParams->vOrientFront.z * m_pParams->vOrientTop.x);
-        m_vNormOrient.z = (m_pParams->vOrientFront.y * m_pParams->vOrientTop.x) - (m_pParams->vOrientFront.x * m_pParams->vOrientTop.y);
+        m_vNormOrient.x = (m_3dParams.vOrientFront.z * m_3dParams.vOrientTop.y) - (m_3dParams.vOrientFront.y * m_3dParams.vOrientTop.z);
+        m_vNormOrient.y = (m_3dParams.vOrientFront.x * m_3dParams.vOrientTop.z) - (m_3dParams.vOrientFront.z * m_3dParams.vOrientTop.x);
+        m_vNormOrient.z = (m_3dParams.vOrientFront.y * m_3dParams.vOrientTop.x) - (m_3dParams.vOrientFront.x * m_3dParams.vOrientTop.y);
     }
 }
 
 // Address: 0x001A7808
-const HRTFSOURCE CHrtfSource::m_Default3dData = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0, 0.0f, 0.0f, 0.0f, 0.0f };
+const HRTFSOURCE CHrtfSource::m_Default3dData = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0, 0.0f, 0.0f, 0.0f };
 
 // Address: 0x001A7838
-const HRTFVOICEDATA CHrtfSource::m_Default3dVoiceData = { 0, 0, 0, 0, 0, { 0, 0 } };
+const HRTFVOICE CHrtfSource::m_Default3dVoiceData = { 0, 0, 0, 0, 0, { 0, 0 } };
 
 // Address: 0x001A105E
 // Status: matching
-CHrtfSource::CHrtfSource(CHrtfListener &Listener, DS3DSOURCEPARAMS &Params)
+CHrtfSource::CHrtfSource(const CHrtfListener &Listener, const DS3DSOURCEPARAMS &Params)
+    : m_Listener(Listener), m_3dParams(Params)
 {
-    m_pListener = &Listener;
-    m_pParams = &Params;
     m_3dData = m_Default3dData;
     m_3dVoiceData = m_Default3dVoiceData;
 }
 
-// Runs the calculations selected by the parameter mask: bit 0 position, 1 left and
-// right gains, 2 distance, 3 direction, 4 cone, 5 front and rear gains, 6 doppler.
+// Runs the calculations selected by the parameter mask.
 // Address: 0x001A108E
 // Status: matching
 void CHrtfSource::Calculate3d(DWORD dwParameterMask)
 {
-    if(dwParameterMask & 0x01)
+    if(dwParameterMask & MCPX_3DCALC_NORMPOS)
     {
-        g_apfnHrtfCalculate[0](this);
+        m_apfnCalculate[0](this);
     }
 
-    if(dwParameterMask & 0x02)
+    if(dwParameterMask & MCPX_3DCALC_LEFTRIGHT)
     {
-        g_apfnHrtfCalculate[1](this);
+        m_apfnCalculate[1](this);
     }
 
-    if(dwParameterMask & 0x04)
+    if(dwParameterMask & MCPX_3DCALC_DISTANCE)
     {
-        g_apfnHrtfCalculate[2](this);
+        m_apfnCalculate[2](this);
     }
 
-    if(dwParameterMask & 0x08)
+    if(dwParameterMask & MCPX_3DCALC_DIRECTION)
     {
-        g_apfnHrtfCalculate[3](this);
+        m_apfnCalculate[3](this);
     }
 
-    if(dwParameterMask & 0x10)
+    if(dwParameterMask & MCPX_3DCALC_CONEVOLUME)
     {
-        g_apfnHrtfCalculate[4](this);
+        m_apfnCalculate[4](this);
     }
 
-    if(dwParameterMask & 0x20)
+    if(dwParameterMask & MCPX_3DCALC_FRONTREAR)
     {
-        g_apfnHrtfCalculate[5](this);
+        m_apfnCalculate[5](this);
     }
 
-    if(dwParameterMask & 0x40)
+    if(dwParameterMask & MCPX_3DCALC_DOPPLER)
     {
-        g_apfnHrtfCalculate[6](this);
+        m_apfnCalculate[6](this);
     }
 }
 
@@ -207,13 +119,13 @@ void CHrtfSource::Calculate3d(DWORD dwParameterMask)
 // Status: matching
 void CFullHrtfSource::CalcNormPos(CHrtfSource *pSource)
 {
-    const DS3DBUFFER &Source = pSource->m_pParams->HrtfParams;
+    const DS3DBUFFER &Source = pSource->m_3dParams.HrtfParams;
 
     if(DS3DMODE_NORMAL == Source.dwMode)
     {
-        pSource->m_3dData.vNormPos.x = Source.vPosition.x - pSource->m_pListener->m_pParams->vPosition.x;
-        pSource->m_3dData.vNormPos.y = Source.vPosition.y - pSource->m_pListener->m_pParams->vPosition.y;
-        pSource->m_3dData.vNormPos.z = Source.vPosition.z - pSource->m_pListener->m_pParams->vPosition.z;
+        pSource->m_3dData.vNormPos.x = Source.vPosition.x - pSource->m_Listener.m_3dParams.vPosition.x;
+        pSource->m_3dData.vNormPos.y = Source.vPosition.y - pSource->m_Listener.m_3dParams.vPosition.y;
+        pSource->m_3dData.vNormPos.z = Source.vPosition.z - pSource->m_Listener.m_3dParams.vPosition.z;
     }
     else
     {
@@ -229,7 +141,7 @@ void CFullHrtfSource::CalcNormPos(CHrtfSource *pSource)
 // Status: matching
 void CFullHrtfSource::CalcLeftRightGains(CHrtfSource *pSource)
 {
-    CHrtfListener *pListener = pSource->m_pListener;
+    const CHrtfListener &Listener = pSource->m_Listener;
     HRTFSOURCE &Data = pSource->m_3dData;
     float PdotT;
     float absPdotT;
@@ -237,13 +149,13 @@ void CFullHrtfSource::CalcLeftRightGains(CHrtfSource *pSource)
     float absPdotF;
     float absPdotR;
 
-    Data.vPDot.z = (pListener->m_pParams->vOrientFront.x * Data.vNormPos.x) + (pListener->m_pParams->vOrientFront.z * Data.vNormPos.z) + (pListener->m_pParams->vOrientFront.y * Data.vNormPos.y);
-    Data.vPDot.x = (pListener->m_vNormOrient.x * Data.vNormPos.x) + (pListener->m_vNormOrient.z * Data.vNormPos.z) + (pListener->m_vNormOrient.y * Data.vNormPos.y);
+    Data.vPDot.z = (Listener.m_3dParams.vOrientFront.x * Data.vNormPos.x) + (Listener.m_3dParams.vOrientFront.z * Data.vNormPos.z) + (Listener.m_3dParams.vOrientFront.y * Data.vNormPos.y);
+    Data.vPDot.x = (Listener.m_vNormOrient.x * Data.vNormPos.x) + (Listener.m_vNormOrient.z * Data.vNormPos.z) + (Listener.m_vNormOrient.y * Data.vNormPos.y);
     Data.vPDot.y = 0.0f;
 
     if(Data.dMagPos != 0.0)
     {
-        PdotT = (pListener->m_pParams->vOrientTop.x * Data.vNormPos.x) + (pListener->m_pParams->vOrientTop.z * Data.vNormPos.z) + (pListener->m_pParams->vOrientTop.y * Data.vNormPos.y);
+        PdotT = (Listener.m_3dParams.vOrientTop.x * Data.vNormPos.x) + (Listener.m_3dParams.vOrientTop.z * Data.vNormPos.z) + (Listener.m_3dParams.vOrientTop.y * Data.vNormPos.y);
         absPdotT = fabsf(PdotT);
 
         magnitude = (float)sqrt((double)(float)((Data.vPDot.x * Data.vPDot.x) + (Data.vPDot.z * Data.vPDot.z)));
@@ -311,8 +223,8 @@ void CFullHrtfSource::CalcLeftRightGains(CHrtfSource *pSource)
 // Status: matching
 void CFullHrtfSource::CalcDistanceVolume(CHrtfSource *pSource)
 {
-    const DS3DBUFFER &Source = pSource->m_pParams->HrtfParams;
-    float flRolloffFactor = pSource->m_pListener->m_pParams->flRolloffFactor * Source.flRolloffFactor;
+    const DS3DBUFFER &Source = pSource->m_3dParams.HrtfParams;
+    float flRolloffFactor = pSource->m_Listener.m_3dParams.flRolloffFactor * Source.flRolloffFactor;
 
     if((Source.flMinDistance >= pSource->m_3dData.dMagPos) || !(flRolloffFactor > 0.0f))
     {
@@ -322,11 +234,11 @@ void CFullHrtfSource::CalcDistanceVolume(CHrtfSource *pSource)
     {
         if(Source.flMaxDistance <= pSource->m_3dData.dMagPos)
         {
-            pSource->m_3dVoiceData.lDistanceVolume = DistanceToMillibels((Source.flMaxDistance / Source.flMinDistance - 1.0f) * flRolloffFactor + 1.0f);
+            pSource->m_3dVoiceData.lDistanceVolume = Math::MetersToVolume((Source.flMaxDistance / Source.flMinDistance - 1.0f) * flRolloffFactor + 1.0f);
             return;
         }
 
-        pSource->m_3dVoiceData.lDistanceVolume = DistanceToMillibels((float)pSource->m_3dData.dMagPos / Source.flMinDistance * flRolloffFactor);
+        pSource->m_3dVoiceData.lDistanceVolume = Math::MetersToVolume((float)pSource->m_3dData.dMagPos / Source.flMinDistance * flRolloffFactor);
     }
 }
 
@@ -339,7 +251,7 @@ void CFullHrtfSource::CalcDistanceVolume(CHrtfSource *pSource)
 // constructor would).
 void CFullHrtfSource::CalcDirection(CHrtfSource *pSource)
 {
-    const DS3DBUFFER &Source = pSource->m_pParams->HrtfParams;
+    const DS3DBUFFER &Source = pSource->m_3dParams.HrtfParams;
     const D3DVECTOR &vNormPos = pSource->m_3dData.vNormPos;
     float absCplusP;
     float absCminusP;
@@ -375,7 +287,7 @@ void CFullHrtfSource::CalcDirection(CHrtfSource *pSource)
 // Status: matching
 void CFullHrtfSource::CalcConeVolume(CHrtfSource *pSource)
 {
-    const DS3DBUFFER &Source = pSource->m_pParams->HrtfParams;
+    const DS3DBUFFER &Source = pSource->m_3dParams.HrtfParams;
 
     if(pSource->m_3dData.flThetaS <= (float)Source.dwInsideConeAngle)
     {
@@ -399,12 +311,12 @@ void CFullHrtfSource::CalcConeVolume(CHrtfSource *pSource)
 // the (float) conversion of the double magnitude keeps it the first operand loaded.
 void CFullHrtfSource::CalcFrontRearGains(CHrtfSource *pSource)
 {
-    const DS3DBUFFER &Source = pSource->m_pParams->HrtfParams;
-    CHrtfListener *pListener = pSource->m_pListener;
+    const DS3DBUFFER &Source = pSource->m_3dParams.HrtfParams;
+    const CHrtfListener &Listener = pSource->m_Listener;
 
-    if(pListener->m_fSurround)
+    if(Listener.m_fSurround)
     {
-        float flDistance = (float)pSource->m_3dData.dMagPos * Source.flDistanceFactor * pListener->m_pParams->flDistanceFactor;
+        float flDistance = (float)pSource->m_3dData.dMagPos * Source.flDistanceFactor * Listener.m_3dParams.flDistanceFactor;
         float flFactor = 0.5f * (1.0f + (fabsf(pSource->m_3dData.flAzimuth) * (1.0f / 90.0f) - 1.0f) * (1.0f - fabsf(pSource->m_3dData.flElevation) * (1.0f / 90.0f)));
 
         flFactor *= 2.0f;
@@ -440,8 +352,8 @@ void CFullHrtfSource::CalcFrontRearGains(CHrtfSource *pSource)
 void CFullHrtfSource::CalcDoppler(CHrtfSource *pSource)
 {
     static const float flSpeedOfSound = 342.0f;
-    const DS3DBUFFER &Source = pSource->m_pParams->HrtfParams;
-    const DS3DLISTENER &Listener = *pSource->m_pListener->m_pParams;
+    const DS3DBUFFER &Source = pSource->m_3dParams.HrtfParams;
+    const DS3DLISTENER &Listener = pSource->m_Listener.m_3dParams;
     const D3DVECTOR &vNormPos = pSource->m_3dData.vNormPos;
     float flVelocity;
 
@@ -474,7 +386,7 @@ void CFullHrtfSource::CalcDoppler(CHrtfSource *pSource)
 // azimuths fold to the front.
 // Address: 0x001A1597
 // Status: matching
-void CFullHrtfSource::GetHrtfFilterPair(float flAzimuth, float flElevation, int fSurround, HRTFFILTERPAIR *pFilterPair)
+void CFullHrtfSource::GetHrtfFilterPair(FLOAT flAzimuth, FLOAT flElevation, BOOL fSurround, LPHRTFFILTERPAIR pFilterPair)
 {
     static const FIRFILTER8 aFilters[] =
     {

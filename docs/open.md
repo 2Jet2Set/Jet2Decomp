@@ -53,9 +53,8 @@ with its file, line and reason.
 
 These are build scaffolding standing in for functions Smilebit compiled but never called. Each `fold_<object>.cpp` of
 the game holds unused functions linked ahead of its object, so that the linker's sort of identical functions keeps the
-original's copy ([The fold](layout.md#the-fold)). A library member includes its own as `fold_<object>.h`, and
-`XDK/DSound/fold_i3dl2.h` does the same inside `DSOUND`. The `unwind_*` files do the same for exception handler blocks
-([Exception handler blocks](layout.md#exception-handler-blocks)).
+original's copy ([The fold](layout.md#the-fold)). A library member includes its own as `fold_<object>.h`. The `unwind_*`
+files do the same for exception handler blocks ([Exception handler blocks](layout.md#exception-handler-blocks)).
 
 The original's array held what the image can't show: the unused functions of every library member the link pulled
 in, and the unreferenced out-of-line copies of the game's and MUSASHI's inline helpers. The files shrink only as such
@@ -170,8 +169,7 @@ writes, or a function the link drops.
 - Data in a file named by its address, because the object that defines it isn't known: the commons of
   [The release link](#the-release-link), `data_002653C4.c`, and the game's `data_XXXXXXXX` files ([Files](#files)).
 - Constants of a function the link throws away, held by an unreferenced select-any pointer: lsc.c's E0004, mw_rna.c's
-  E1205, "%s %d", and 0.1f, 3.0f with a third ([Data inside an object](layout.md#data-inside-an-object)). DSound's two
-  ADPCM block shapes in format.cpp, which nothing refers to.
+  E1205, "%s %d", and 0.1f, 3.0f with a third ([Data inside an object](layout.md#data-inside-an-object)).
 - `fill N` in two assembly units where the original's assembler had `ALIGN 16`. ML 6.15 fills with `05 00 00 00 00`
   and `lea` chains, and the image has `jmp short` fills, which a later MASM writes.
 - d3d8.h defines `D3DDIRTYFROMRENDERSTATE` and four more state tables in the header, as constants every object gets a
@@ -212,8 +210,8 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   likely made from those records. The tree's objects carry none, and `xbewrite.py` writes the table from
   `config/xbe.json`.
 - **Headers.** The library's members hold what the real headers bring in (d3d8.h's state tables in dsound's
-  epdsp.obj), where the tree's library units include its own `XDK/Win32.h`, `XDK/D3D.h`, `XDK/unknwn.h` and
-  `XDK/DSound/dsound.h` ([Files](#files)).
+  epdsp.obj). DSound's units include the public `<xtl.h>` and the library's own headers (`XDK/DSound/dsoundi.h`);
+  others of the tree's library units include its own `XDK/Win32.h`, `XDK/D3D.h` and `XDK/unknwn.h` ([Files](#files)).
 
 ## Two CRI functions under the wrong name
 
@@ -231,7 +229,7 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
 
 - **System headers.** The game and MUSASHI take the runtime's functions from the runtime's headers, and the Windows,
   XAPI, Direct3D 8, XGraphics and DirectSound types and functions from `<xtl.h>` and `<xgraphics.h>`. `XDK/Win32.h`,
-  `XDK/D3D.h`, `XDK/unknwn.h` and `XDK/DSound/dsound.h` are only for the library units. Still written by hand in the
+  `XDK/D3D.h` and `XDK/unknwn.h` are only for the library units. Still written by hand in the
   game and MUSASHI:
   - d3d8.h's render and texture state setters (DeviceSetup.cpp, MGameGL.cpp). A unit that calls the real
     `D3DDevice_SetRenderState` or `D3DDevice_SetTextureStageState` keeps a static copy of it (464 bytes with 36

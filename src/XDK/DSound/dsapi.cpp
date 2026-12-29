@@ -1,547 +1,27 @@
-// CompileFlags: /O1giy /Ob1 /GF /Gz /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
 /* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
-   DirectSound API objects and entry points, checked against the 4134 XBE.
-   Flags: the XBE object is __stdcall by default (/Gz) and keeps its
-   inline functions as COMDAT contributions (/Gy), like i3dl2.cpp.
-   Original defects reproduced: CDirectSoundVoiceSettings::SetFormat indexes
-   the mixbin pair array after incrementing the count, so the shift reads the
-   next, uninitialized entry.
- */
-#include "segments.h"
-#include "dsapi.h"
-
-// The 3D parameter bits of hrtf.h that the API functions touch.
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define MCPX_3DCALC_NORMPOS 0x00000001
-#define MCPX_3DCALC_LEFTRIGHT 0x00000002
-#define MCPX_3DCALC_DISTANCE 0x00000004
-#define MCPX_3DCALC_DIRECTION 0x00000008
-#define MCPX_3DCALC_CONEVOLUME 0x00000010
-#define MCPX_3DCALC_FRONTREAR 0x00000020
-#define MCPX_3DCALC_DOPPLER 0x00000040
-#define MCPX_3DCALC_I3DL2SOURCE 0x00000080
-#define DS3DPARAM_BUFFER_CONEANGLES (MCPX_3DCALC_CONEVOLUME)
-#define DS3DPARAM_BUFFER_CONEORIENTATION (MCPX_3DCALC_DIRECTION | MCPX_3DCALC_CONEVOLUME)
-#define DS3DPARAM_BUFFER_CONEOUTSIDEVOLUME (MCPX_3DCALC_CONEVOLUME)
-#define DS3DPARAM_BUFFER_MAXDISTANCE (MCPX_3DCALC_DISTANCE)
-#define DS3DPARAM_BUFFER_MINDISTANCE (MCPX_3DCALC_DISTANCE)
-#define DS3DPARAM_BUFFER_POSITION (MCPX_3DCALC_NORMPOS | MCPX_3DCALC_LEFTRIGHT | MCPX_3DCALC_DISTANCE | MCPX_3DCALC_DIRECTION | MCPX_3DCALC_CONEVOLUME | MCPX_3DCALC_FRONTREAR | MCPX_3DCALC_DOPPLER | MCPX_3DCALC_I3DL2SOURCE)
-#define DS3DPARAM_BUFFER_VELOCITY (MCPX_3DCALC_DOPPLER)
-#define DS3DPARAM_BUFFER_DISTANCEFACTOR (MCPX_3DCALC_FRONTREAR | MCPX_3DCALC_DOPPLER)
-#define DS3DPARAM_BUFFER_DOPPLERFACTOR (MCPX_3DCALC_DOPPLER)
-#define DS3DPARAM_BUFFER_ROLLOFFFACTOR (MCPX_3DCALC_DISTANCE)
-#define DS3DPARAM_BUFFER_I3DL2 (MCPX_3DCALC_I3DL2SOURCE)
-#define DS3DPARAM_BUFFER_MASK DS3DPARAM_BUFFER_POSITION
-#define DS3D_DEFERRED 0x00000001
-#define DSBCAPS_CTRL3D 0x00000010
-#define DSBLOCK_FROMWRITECURSOR 0x00000001
-#define DSBLOCK_ENTIREBUFFER 0x00000002
-#define NormalizeFloat(a) (a)
-#define DSBCAPS_APPALLOCBUFFER 0x80000000
-#define DSBCAPS_SUBMIXMASK 0x00082000
-#define DSBCAPS_MIXIN 0x00002000
-#define DSBCAPS_FXIN 0x00080000
-#define DSMIXBIN_SUBMIX 31
-#define DSHEADROOM_DEFAULT 1
-#define DSBHEADROOM_DEFAULT_2D 600
-#define DSBHEADROOM_DEFAULT_3D 0
-#define DSBHEADROOM_DEFAULT_SUBMIX 0
-#define DSBVOLUME_MAX 0
-#define MEMALLOC(type, count) ((type *)DirectSound::CMemoryManager::MemAlloc(DSOUND_DATA_POOL_TAG, sizeof(type) * (count), TRUE))
-#define DS3DPARAM_LISTENER_DISTANCEFACTOR (MCPX_3DCALC_FRONTREAR | MCPX_3DCALC_DOPPLER)
-#define DS3DPARAM_LISTENER_DOPPLERFACTOR (MCPX_3DCALC_DOPPLER)
-#define DS3DPARAM_LISTENER_ROLLOFFFACTOR (MCPX_3DCALC_DISTANCE)
-#define DS3DPARAM_LISTENER_ORIENTATION (MCPX_3DCALC_LEFTRIGHT | MCPX_3DCALC_DISTANCE | MCPX_3DCALC_FRONTREAR)
-#define DS3DPARAM_LISTENER_POSITION DS3DPARAM_BUFFER_POSITION
-#define DS3DPARAM_LISTENER_VELOCITY (MCPX_3DCALC_DOPPLER)
-#define MCPX_3DCALC_I3DL2LISTENER 0x00000100
-#define DS3DPARAM_LISTENER_I3DL2 (MCPX_3DCALC_I3DL2SOURCE | MCPX_3DCALC_I3DL2LISTENER)
-#define DS3DPARAM_LISTENER_MASK DS3DPARAM_BUFFER_POSITION
-#define DSSPEAKER_IS_VALID(a) ((((a) & 0xffff) <= 2) && !((a) & 0xfffc0000))
-#define CONTAINING_RECORD(address, type, field) ((type *)((char *)(address) - (unsigned long)(&((type *)0)->field)))
-#define HRFROMP(p) ((p) ? S_OK : E_OUTOFMEMORY)
-#define MEMALLOC_NOINIT(type, count) ((type *)DirectSound::CMemoryManager::MemAlloc(DSOUND_DATA_POOL_TAG, sizeof(type) * (count), FALSE))
-#define MEMFREE(p) { if(p) { DirectSound::CMemoryManager::MemFree(p); (p) = NULL; } }
-#define CopyMemory(d, s, n) memcpy(d, s, n)
-extern "C" void * __cdecl memset(void *, int, unsigned int);
-#pragma intrinsic(memset)
-extern "C" void * __cdecl memcpy(void *, const void *, unsigned int);
-#pragma intrinsic(memcpy)
-
-extern "C" const DSMIXBINS DirectSoundDefaultMixBins_Mono;
-extern "C" const DSMIXBINS DirectSoundDefaultMixBins_Stereo;
-extern "C" const DSMIXBINS DirectSoundDefaultMixBins_4Channel;
-extern "C" const DSMIXBINS DirectSoundDefaultMixBins_6Channel;
-extern "C" const DSMIXBINS DirectSoundDefaultMixBins_3D;
-extern "C" const DS3DLISTENER DirectSoundDefault3DListener;
-extern "C" const DSI3DL2LISTENER DirectSoundI3DL2ListenerPreset_Default;
-extern "C" const DS3DBUFFER DirectSoundDefault3DBuffer;
-extern "C" const DSI3DL2BUFFER DirectSoundDefaultI3DL2Buffer;
-extern DWORD g_dwDirectSoundOverrideSpeakerConfig;
-extern "C" DWORD __stdcall XGetAudioFlags(void);
-
-
-struct DS3DLISTENERPARAMS
-{
-    DS3DLISTENER HrtfParams;
-    DSI3DL2LISTENER I3dl2Params;
-    DWORD dwParameterMask;
-};
-
-// Free-standing helpers of the library headers.
-extern "C" LONG __stdcall XAudioCalculatePitch(DWORD dwFrequency);
-#define MCPX_BASEFREQ 48000
-#define MCPX_ONEOVERBASEFREQ (1.0f / 48000.0f)
-
-// ntos.h: KeIsExecutingDpc reads PrcbData.DpcRoutineActive through the PCR.
-__inline DWORD KeIsExecutingDpc(void)
-{
-    __asm mov eax, fs:[58h]
-}
-
-typedef struct _KFLOATING_SAVE {
-    ULONG ControlWord;
-    ULONG StatusWord;
-    ULONG ErrorOffset;
-    ULONG ErrorSelector;
-    ULONG DataOffset;
-    ULONG DataSelector;
-    ULONG Cr0NpxState;
-    ULONG Spare1;
-} KFLOATING_SAVE;
-extern "C" __declspec(dllimport) LONG __stdcall KeSaveFloatingPointState(KFLOATING_SAVE *);
-extern "C" __declspec(dllimport) LONG __stdcall KeRestoreFloatingPointState(KFLOATING_SAVE *);
-
-// ntos.h reads the current IRQL from the PCR (fs:[24h]).
-#define PASSIVE_LEVEL 0
-__inline UCHAR KeGetCurrentIrql(void)
-{
-    __asm movzx eax, byte ptr fs:[24h]
-}
-
-namespace DirectSound
-{
-    class CMemoryManager
-    {
-    public:
-        static void *MemAlloc(DSOUND_POOL_TAG nPoolTag, DWORD cbBuffer, BOOL fZeroInit);
-        static void MemFree(void *pvBuffer);
-    };
-
-    namespace WaveFormat
-    {
-        DWORD CreateInternalFormat(DSWAVEFORMAT *pFormat, LPCWAVEFORMATEX pwfxFormat);
-    }
-
-    class CHrtfSource;
-    struct HRTFFILTERPAIR;
-    typedef void(__stdcall *LPFNHRTFCALC)(CHrtfSource *pSource);
-    typedef void(__stdcall *LPFNGETHRTFFILTERPAIR)(float flAzimuth, float flElevation, int fSurround, HRTFFILTERPAIR *pFilterPair);
-
-    // The 3D calculation functions of the full HRTF algorithm (hrtf.cpp).
-    class CFullHrtfSource
-    {
-    public:
-        static void CalcNormPos(CHrtfSource *pSource);
-        static void CalcLeftRightGains(CHrtfSource *pSource);
-        static void CalcDistanceVolume(CHrtfSource *pSource);
-        static void CalcDirection(CHrtfSource *pSource);
-        static void CalcConeVolume(CHrtfSource *pSource);
-        static void CalcFrontRearGains(CHrtfSource *pSource);
-        static void CalcDoppler(CHrtfSource *pSource);
-        static void GetHrtfFilterPair(float flAzimuth, float flElevation, int fSurround, HRTFFILTERPAIR *pFilterPair);
-    };
-
-    class CHrtfSource
-    {
-    public:
-        static inline void SetAlgorithm_FullHrtf(void);
-    };
-
-    namespace Math
-    {
-        long RatioToPitch(float flRatio);
-
-    }
-}
-
-// The calculation function table of the HRTF algorithm (hrtf.cpp, .bss at 0x001BA080).
-extern DirectSound::LPFNHRTFCALC g_apfnHrtfCalculate[7];
-extern DirectSound::LPFNGETHRTFFILTERPAIR g_pfnHrtfGetFilterPair;
-
-// Address: 0x0019E340
-// Status: matching
-PLIST_ENTRY __stdcall RemoveEntryList(PLIST_ENTRY Entry)
-{
-    if(Entry->Flink != Entry)
-    {
-        Entry->Flink->Blink = Entry->Blink;
-        Entry->Blink->Flink = Entry->Flink;
-
-        Entry->Flink = Entry->Blink = Entry;
-    }
-
-    return Entry;
-}
-
-namespace DirectSound
-{
-namespace Math
-{
-// Index of the lowest set bit.
-// Address: 0x0019E35F
-// Status: matching
-static unsigned int __fastcall lsb(unsigned int x)
-{
-    __asm
-    {
-        bsf eax, ecx
-    }
-}
-}
-}
-
-// Pool allocations of API objects (0x0019E363, operator new; it is spelled by
-// address because the game's own operator new would collide with its name).
-// Address: 0x0019E363
-// Symbol: ??2@YAPAXI@Z
-// Status: matching
-static void * __cdecl operator new(unsigned int n)
-{
-    return DirectSound::CMemoryManager::MemAlloc(DSOUND_OBJECT_POOL_TAG, n, TRUE);
-}
-
-static __inline void __cdecl operator delete(void *p)
-{
-    DirectSound::CMemoryManager::MemFree(p);
-}
-
-#define InitializeListHead(ListHead) \
-    ((ListHead)->Flink = (ListHead)->Blink = (ListHead))
-
-namespace DirectSound
-{
-    class CMcpxVoiceClient : public CRefCount
-    {
-    public:
-        HRESULT SetPitch(void);
-        HRESULT SetVolume(void);
-        HRESULT SetLFO(LPCDSLFODESC pLFODesc);
-        HRESULT SetEG(LPCDSENVELOPEDESC pEnvelopeDesc);
-        HRESULT SetFilter(LPCDSFILTERDESC pFilterDesc);
-        HRESULT SetMixBins(void);
-        DWORD Commit3dSettings(void);
-    };
-
-    class CFpState
-    {
-    private:
-        static DWORD m_dwRefCount;
-        static KFLOATING_SAVE m_fps;
-    public:
-        void Save(void);
-        void Restore(void);
-    };
-
-    class CMcpxBuffer : public CMcpxVoiceClient
-    {
-    public:
-        BYTE m_abPad[0x118 - 8];
-        CMcpxBuffer(CMcpxAPU *pDevice, CDirectSoundBufferSettings *pSettings);
-        HRESULT Initialize(void);
-        HRESULT Play(DWORD dwFlags);
-        HRESULT Stop(DWORD dwFlags);
-        HRESULT GetStatus(LPDWORD pdwStatus);
-        HRESULT GetCurrentPosition(LPDWORD pdwPlayCursor, LPDWORD pdwWriteCursor);
-        HRESULT SetCurrentPosition(DWORD dwPlayCursor);
-        HRESULT SetLoopRegion(void);
-        HRESULT SetBufferData(void);
-        HRESULT ReleaseBufferData(BOOL fChanging);
-    };
-
-    class CMcpxGPDspManager
-    {
-    public:
-        HRESULT DownloadEffectsImage(LPCVOID pvImageBuffer, DWORD dwImageSize, LPDSEFFECTIMAGEDESC *ppImageDesc);
-        HRESULT SetEffectData(DWORD dwEffectIndex, DWORD dwOffset, LPCVOID pvData, DWORD dwDataSize, DWORD dwFlags);
-        HRESULT GetEffectData(DWORD dwEffectIndex, DWORD dwOffset, LPVOID pvData, DWORD dwDataSize);
-    };
-
-    // Only the device state that the API objects read.
-    class CMcpxAPU : public CRefCount
-    {
-    public:
-        BYTE m_abPad0[0x0c];
-        CMcpxGPDspManager *m_pGpDspManager;
-        BYTE m_abPad1[0x290 - 0x18];
-        WORD m_wFree2dVoices;
-        WORD m_wFree3dVoices;
-        BYTE m_abPad2[0x2b4 - 0x294];
-        DWORD m_dwFreeBufferSGEs;
-        DWORD m_dwPad3;
-        DWORD m_dwEffectsFlags;
-
-        BYTE m_abPad4[0x778 - 0x2c0];
-        CMcpxAPU(CDirectSoundSettings *pSettings);
-        HRESULT Initialize(void);
-        HRESULT GetCaps(LPDWORD pdwFree2d, LPDWORD pdwFree3d, LPDWORD pdwFreeSGEs);
-        HRESULT DownloadEffectsImage(LPCVOID pvImageBuffer, DWORD dwImageSize, LPDSEFFECTIMAGEDESC *ppImageDesc);
-        void ServiceDeferredCommandsLow(void);
-        DWORD Commit3dSettings(void);
-    };
-
-    class CDirectSoundSettings : public CRefCount
-    {
-    public:
-        DWORD m_dwSpeakerConfig;
-        DSEFFECTIMAGELOC m_EffectLocations;
-        BYTE m_abMixBinHeadroom[DSMIXBIN_COUNT];
-        DS3DLISTENERPARAMS m_3dParams;
-
-        CDirectSoundSettings(void);
-        virtual ~CDirectSoundSettings(void) {}
-        void SetEffectImageLocations(LPCDSEFFECTIMAGELOC pImageLoc);
-    };
-
-    class CDirectSoundVoiceSettings : public CRefCount
-    {
-    public:
-        DWORD m_dwFlags;
-        DSWAVEFORMAT m_fmt;
-        LONG m_lPitch;
-        LONG m_lVolume;
-        DWORD m_dwHeadroom;
-        DWORD m_dwMixBinCount;
-        BYTE m_abMixBins[8];
-        LONG m_alMixBinVolumes[DSMIXBIN_COUNT];
-        CDirectSoundBuffer *m_pMixinBuffer;
-        DS3DSOURCEPARAMS *m_p3dParams;
-
-        CDirectSoundVoiceSettings(void);
-        virtual ~CDirectSoundVoiceSettings(void);
-        HRESULT Initialize(DWORD dwFlags, LPCWAVEFORMATEX pwfxFormat, LPCDSMIXBINS pMixBins);
-        __inline void SetVolume(LONG lVolume)
-        {
-            m_lVolume = lVolume - m_dwHeadroom;
-        }
-        BOOL SetFormat(LPCWAVEFORMATEX pwfxFormat, BOOL fAllowMixBins);
-        void SetMixBins(LPCDSMIXBINS pMixBins);
-        __inline void SetHeadroom(DWORD dwHeadroom)
-        {
-            LONG lDiff = m_dwHeadroom - dwHeadroom;
-
-            m_dwHeadroom = dwHeadroom;
-            m_lVolume += lDiff;
-        }
-        void SetOutputBuffer(CDirectSoundBuffer *pMixinBuffer);
-    };
-
-    class CDirectSoundBufferSettings : public CDirectSoundVoiceSettings
-    {
-    public:
-        LPVOID m_pvBufferData;
-        DWORD m_dwBufferSize;
-        DWORD m_dwPlayStart;
-        DWORD m_dwPlayLength;
-        DWORD m_dwLoopStart;
-        DWORD m_dwLoopLength;
-        DWORD m_dwInputMixBin;
-        LPDSBPOSITIONNOTIFY m_paNotifies;
-        DWORD m_dwNotifyCount;
-
-        static const tWAVEFORMATEX m_wfxMixDest;
-
-        CDirectSoundBufferSettings(void);
-        virtual ~CDirectSoundBufferSettings(void);
-        HRESULT Initialize(LPCDSBUFFERDESC pdsbd);
-        HRESULT SetBufferData(LPVOID pvBufferData, DWORD dwBufferSize);
-
-        void SetPlayRegion(DWORD dwPlayStart, DWORD dwPlayLength);
-        void SetLoopRegion(DWORD dwLoopStart, DWORD dwLoopLength);
-        HRESULT SetNotificationPositions(DWORD dwNotifyCount, LPCDSBPOSITIONNOTIFY paNotifies);
-    };
-
-    class CDirectSoundVoice : public CRefCount
-    {
-    public:
-        CDirectSound *m_pDirectSound;
-        CMcpxVoiceClient *m_pVoice;
-        CDirectSoundVoiceSettings *m_pSettings;
-        LIST_ENTRY m_le3dVoice;
-
-        CDirectSoundVoice(CDirectSound *pDirectSound);
-        virtual ~CDirectSoundVoice(void);
-        void __stdcall Initialize(CMcpxVoiceClient *pVoice, CDirectSoundVoiceSettings *pSettings);
-        HRESULT __stdcall SetFrequency(DWORD dwFrequency);
-        HRESULT __stdcall SetPitch(LONG lPitch);
-        HRESULT __stdcall SetVolume(LONG lVolume);
-        HRESULT __stdcall SetLFO(LPCDSLFODESC pLFODesc);
-        HRESULT __stdcall SetEG(LPCDSENVELOPEDESC pEnvelopeDesc);
-        HRESULT __stdcall SetFilter(LPCDSFILTERDESC pFilterDesc);
-        HRESULT __stdcall SetHeadroom(DWORD dwHeadroom);
-        HRESULT __stdcall SetMixBins(LPCDSMIXBINS pMixBins);
-        HRESULT __stdcall SetAllParameters(LPCDS3DBUFFER pParams, DWORD dwFlags);
-        HRESULT __stdcall SetConeAngles(DWORD dwInside, DWORD dwOutside, DWORD dwFlags);
-        HRESULT __stdcall SetConeOrientation(FLOAT x, FLOAT y, FLOAT z, DWORD dwFlags);
-        HRESULT __stdcall SetConeOutsideVolume(LONG lVolume, DWORD dwFlags);
-        HRESULT __stdcall SetMaxDistance(FLOAT flMaxDistance, DWORD dwFlags);
-        HRESULT __stdcall SetMinDistance(FLOAT flMinDistance, DWORD dwFlags);
-        HRESULT __stdcall SetMode(DWORD dwMode, DWORD dwFlags);
-        HRESULT __stdcall SetPosition(FLOAT x, FLOAT y, FLOAT z, DWORD dwFlags);
-        HRESULT __stdcall SetVelocity(FLOAT x, FLOAT y, FLOAT z, DWORD dwFlags);
-        HRESULT __stdcall SetDistanceFactor(FLOAT flDistanceFactor, DWORD dwFlags);
-        HRESULT __stdcall SetDopplerFactor(FLOAT flDopplerFactor, DWORD dwFlags);
-        HRESULT __stdcall SetRolloffFactor(FLOAT flRolloffFactor, DWORD dwFlags);
-        HRESULT __stdcall SetI3DL2Source(LPCDSI3DL2BUFFER pds3db, DWORD dwFlags);
-        HRESULT __stdcall CommitDeferredSettings(void);
-    };
-
-    class CDirectSoundBuffer : public IDirectSoundBuffer, public CDirectSoundVoice
-    {
-    public:
-        CDirectSoundBufferSettings *m_pSettings;
-        CMcpxBuffer *m_pBuffer;
-
-        CDirectSoundBuffer(CDirectSound *pDirectSound);
-        virtual ~CDirectSoundBuffer(void);
-        HRESULT __stdcall Initialize(LPCDSBUFFERDESC pdsbd);
-        virtual DWORD __stdcall AddRef(void);
-        virtual DWORD __stdcall Release(void);
-        HRESULT __stdcall Play(DWORD dwReserved1, DWORD dwReserved2, DWORD dwFlags);
-        HRESULT __stdcall Stop(void);
-        HRESULT __stdcall SetLoopRegion(DWORD dwLoopStart, DWORD dwLoopLength);
-        HRESULT __stdcall GetStatus(LPDWORD pdwStatus);
-        HRESULT __stdcall GetCurrentPosition(LPDWORD pdwPlayCursor, LPDWORD pdwWriteCursor);
-        HRESULT __stdcall SetCurrentPosition(DWORD dwPlayCursor);
-        HRESULT __stdcall SetBufferData(LPVOID pvBufferData, DWORD dwBufferBytes);
-        HRESULT __stdcall Lock(DWORD dwOffset, DWORD dwBytes, LPVOID *ppvAudioPtr1, LPDWORD pdwAudioBytes1, LPVOID *ppvAudioPtr2, LPDWORD pdwAudioBytes2, DWORD dwFlags);
-        HRESULT __stdcall SetFrequency(DWORD dwFrequency);
-        HRESULT __stdcall SetVolume(LONG lVolume);
-        HRESULT __stdcall SetLFO(LPCDSLFODESC pLFODesc);
-        HRESULT __stdcall SetEG(LPCDSENVELOPEDESC pEnvelopeDesc);
-        HRESULT __stdcall SetFilter(LPCDSFILTERDESC pFilterDesc);
-        HRESULT __stdcall SetHeadroom(DWORD dwHeadroom);
-        HRESULT __stdcall SetMixBins(LPCDSMIXBINS pMixBins);
-        HRESULT __stdcall SetAllParameters(LPCDS3DBUFFER pParams, DWORD dwFlags);
-        HRESULT __stdcall SetConeAngles(DWORD dwInside, DWORD dwOutside, DWORD dwFlags);
-        HRESULT __stdcall SetConeOrientation(FLOAT x, FLOAT y, FLOAT z, DWORD dwFlags);
-        HRESULT __stdcall SetConeOutsideVolume(LONG lVolume, DWORD dwFlags);
-        HRESULT __stdcall SetMaxDistance(FLOAT flMaxDistance, DWORD dwFlags);
-        HRESULT __stdcall SetMinDistance(FLOAT flMinDistance, DWORD dwFlags);
-        HRESULT __stdcall SetMode(DWORD dwMode, DWORD dwFlags);
-        HRESULT __stdcall SetPosition(FLOAT x, FLOAT y, FLOAT z, DWORD dwFlags);
-        HRESULT __stdcall SetVelocity(FLOAT x, FLOAT y, FLOAT z, DWORD dwFlags);
-        HRESULT __stdcall SetDistanceFactor(FLOAT flDistanceFactor, DWORD dwFlags);
-        HRESULT __stdcall SetDopplerFactor(FLOAT flDopplerFactor, DWORD dwFlags);
-        HRESULT __stdcall SetRolloffFactor(FLOAT flRolloffFactor, DWORD dwFlags);
-        HRESULT __stdcall SetI3DL2Source(LPCDSI3DL2BUFFER pds3db, DWORD dwFlags);
-    };
-
-    // Inline in the header: each calls the voice's method defined further down, so waits a pass
-    // and comes out behind the scalar deleting destructor of CRefCount.
-    // Address: 0x0019EE50
-    // Status: matching
-    __inline HRESULT CDirectSoundBuffer::SetVolume(LONG lVolume)
-    {
-        ENTER_EXTERNAL_METHOD();
-
-        return CDirectSoundVoice::SetVolume(lVolume);
-    }
-
-    // Address: 0x0019EE9E
-    // Status: matching
-    __inline HRESULT CDirectSoundBuffer::SetLFO(LPCDSLFODESC pLFODesc)
-    {
-        ENTER_EXTERNAL_METHOD();
-
-        return CDirectSoundVoice::SetLFO(pLFODesc);
-    }
-
-    // Address: 0x0019EEEC
-    // Status: matching
-    __inline HRESULT CDirectSoundBuffer::SetEG(LPCDSENVELOPEDESC pEnvelopeDesc)
-    {
-        ENTER_EXTERNAL_METHOD();
-
-        return CDirectSoundVoice::SetEG(pEnvelopeDesc);
-    }
-
-    // Address: 0x0019EF3A
-    // Status: matching
-    __inline HRESULT CDirectSoundBuffer::SetFilter(LPCDSFILTERDESC pFilterDesc)
-    {
-        ENTER_EXTERNAL_METHOD();
-
-        return CDirectSoundVoice::SetFilter(pFilterDesc);
-    }
-
-    // Address: 0x0019EF88
-    // Status: matching
-    __inline HRESULT CDirectSoundBuffer::SetHeadroom(DWORD dwHeadroom)
-    {
-        ENTER_EXTERNAL_METHOD();
-
-        return CDirectSoundVoice::SetHeadroom(dwHeadroom);
-    }
-
-    // Address: 0x0019EFD6
-    // Status: matching
-    __inline HRESULT CDirectSoundBuffer::SetMixBins(LPCDSMIXBINS pMixBins)
-    {
-        ENTER_EXTERNAL_METHOD();
-
-        return CDirectSoundVoice::SetMixBins(pMixBins);
-    }
-
-    class CDirectSound : public IDirectSound, public CRefCount
-    {
-    public:
-        static CDirectSound *m_pDirectSound;
-        CDirectSoundSettings *m_pSettings;
-        CMcpxAPU *m_pDevice;
-        LIST_ENTRY m_lst3dVoices;
-        LPDIRECTSOUNDBUFFER m_apKeepAliveBuffers[4];
-
-        CDirectSound(void);
-        virtual ~CDirectSound(void);
-        virtual DWORD __stdcall AddRef(void);
-        virtual DWORD __stdcall Release(void);
-        HRESULT __stdcall Initialize(void);
-        HRESULT __stdcall GetCaps(DSCAPS *pdsc);
-        HRESULT __stdcall CreateSoundBuffer(LPCDSBUFFERDESC pdsbd, LPDIRECTSOUNDBUFFER *ppBuffer, LPUNKNOWN pUnkOuter);
-        HRESULT __stdcall GetSpeakerConfig(LPDWORD pdwSpeakerConfig);
-        HRESULT __stdcall SetAllParameters(LPCDS3DLISTENER pds3dl, DWORD dwFlags);
-        HRESULT __stdcall SetDistanceFactor(FLOAT flDistanceFactor, DWORD dwFlags);
-        HRESULT __stdcall SetDopplerFactor(FLOAT flDopplerFactor, DWORD dwFlags);
-        HRESULT __stdcall SetRolloffFactor(FLOAT flRolloffFactor, DWORD dwFlags);
-        HRESULT __stdcall SetOrientation(FLOAT xFront, FLOAT yFront, FLOAT zFront, FLOAT xTop, FLOAT yTop, FLOAT zTop, DWORD dwFlags);
-        HRESULT __stdcall SetPosition(FLOAT x, FLOAT y, FLOAT z, DWORD dwFlags);
-        HRESULT __stdcall SetVelocity(FLOAT x, FLOAT y, FLOAT z, DWORD dwFlags);
-        HRESULT __stdcall SetI3DL2Listener(LPCDSI3DL2LISTENER pProperties, DWORD dwFlags);
-        HRESULT __stdcall DownloadEffectsImage(LPCVOID pvImageBuffer, DWORD dwImageSize, LPCDSEFFECTIMAGELOC pImageLoc, LPDSEFFECTIMAGEDESC *ppImageDesc);
-        HRESULT __stdcall SetEffectData(DWORD dwEffectIndex, DWORD dwOffset, LPCVOID pvData, DWORD dwDataSize, DWORD dwFlags);
-        HRESULT __stdcall GetEffectData(DWORD dwEffectIndex, DWORD dwOffset, LPVOID pvData, DWORD dwDataSize);
-        HRESULT __stdcall CommitDeferredSettings(void);
-        void __stdcall DoWork(void);
-    };
-}
+   DirectSound API objects and entry points. CDirectSoundVoiceSettings::SetFormat
+   indexes the mixbin pair array after incrementing the count, so its shift reads
+   the next, uninitialized entry. */
+#include "dsoundi.h"
 
 using namespace DirectSound;
 
+#define MCPX_ONEOVERBASEFREQ (1.0f / 48000.0f)
 
 CDirectSound *CDirectSound::m_pDirectSound;
 
-
 // Address: 0x001BA048
-DWORD g_dwDirectSoundOverrideSpeakerConfig = 0xffffffff;
+DWORD g_dwDirectSoundOverrideSpeakerConfig = ~0UL;
 
 // Address: 0x001BA04C
-int g_fDirectSoundInFinalRelease = 0;
+BOOL g_fDirectSoundInFinalRelease = FALSE;
 
 // Address: 0x001BA050
 RTL_CRITICAL_SECTION g_DirectSoundCriticalSection =
 {
-    { 1, 0, 4, 0, 0, { &g_DirectSoundCriticalSection.Event.WaitListHead, &g_DirectSoundCriticalSection.Event.WaitListHead } },
+    // A synchronization event of four DWORDs, not signaled, nobody waiting
+    { MAKELONG(1, 4), 0, (ULONG_PTR)&g_DirectSoundCriticalSection.Synchronization.RawEvent[2], (ULONG_PTR)&g_DirectSoundCriticalSection.Synchronization.RawEvent[2] },
     -1,
     0,
     0
@@ -562,162 +42,81 @@ DWORD g_dwDirectSoundPhysicalMemoryRecovered = 0;
 // Address: 0x001BA07C
 DWORD CFpState::m_dwRefCount = 0;
 KFLOATING_SAVE CFpState::m_fps;
-#define AutoFpState() DirectSound::CAutoFpState __AutoFpState
-#define NEW(type) new type
-#define DSBPLAY_LOOPING 0x00000001
-#define ZeroMemory(d, n) memset(d, 0, n)
 
 HRESULT DirectSoundCreateInternal(CDirectSound **ppDirectSound);
 
+// Address: 0x0019E340
+// Status: matching
+// RemoveEntryList, inline in ntlist.h: the copy this object keeps.
+
+// Address: 0x0019E35F
+// Status: matching
+// DirectSound::Math::lsb, static in dsmath.h: the copy this object keeps.
+
+// Address: 0x0019E363
+// Symbol: ??2@YAPAXI@Z
+// Status: matching
+// operator new, static in memmgr.h: the copy this object keeps.
+
 // Address: 0x0019E374
 // Status: matching
-void CFpState::Save(void)
-{
-    if(KeIsExecutingDpc())
-    {
-        if(!m_dwRefCount++)
-        {
-            KeSaveFloatingPointState(&m_fps);
-        }
-    }
-}
+// DirectSound::CFpState::Save, inline in drvhlp.h: the copy this object keeps.
 
 // Address: 0x0019E399
 // Status: matching
-void CFpState::Restore(void)
-{
-    if(KeIsExecutingDpc())
-    {
-        if(!--m_dwRefCount)
-        {
-            KeRestoreFloatingPointState(&m_fps);
-        }
-    }
-}
-
-namespace DirectSound
-{
-    class CAutoFpState : private CFpState
-    {
-    public:
-        CAutoFpState(void) { Save(); }
-        ~CAutoFpState(void) { Restore(); }
-    };
-}
+// DirectSound::CFpState::Restore, inline in drvhlp.h: the copy this object keeps.
 
 // Address: 0x0019E3B7
 // Status: matching
-__inline DWORD CRefCount::AddRef(void)
-{
-    return ++m_dwRefCount;
-}
+// DirectSound::CRefCount::AddRef, inline in refcount.h: the copy this object keeps.
 
 // Address: 0x0019E3C4
 // Status: matching
-__inline DWORD CRefCount::Release(void)
-{
-    if(m_dwRefCount > 0)
-    {
-        if(!--m_dwRefCount)
-        {
-            delete this;
-            return 0;
-        }
-    }
+// DirectSound::CRefCount::Release, inline in refcount.h: the copy this object keeps.
 
-    return m_dwRefCount;
-}
-
-// Selects the full HRTF algorithm: fills the calculation function table that
-// CHrtfSource::Calculate3d dispatches through (hrtf.cpp). Inline in the original
-// header; the XBE keeps one copy here, where DirectSoundUseFullHRTF first uses it.
 // Address: 0x0019E3E7
 // Status: matching
-inline void CHrtfSource::SetAlgorithm_FullHrtf(void)
-{
-    g_apfnHrtfCalculate[0] = CFullHrtfSource::CalcNormPos;
-    g_apfnHrtfCalculate[1] = CFullHrtfSource::CalcLeftRightGains;
-    g_apfnHrtfCalculate[2] = CFullHrtfSource::CalcDistanceVolume;
-    g_apfnHrtfCalculate[3] = CFullHrtfSource::CalcDirection;
-    g_apfnHrtfCalculate[4] = CFullHrtfSource::CalcConeVolume;
-    g_apfnHrtfCalculate[5] = CFullHrtfSource::CalcFrontRearGains;
-    g_apfnHrtfCalculate[6] = CFullHrtfSource::CalcDoppler;
-    g_pfnHrtfGetFilterPair = CFullHrtfSource::GetHrtfFilterPair;
-}
+// DirectSound::CHrtfSource::SetAlgorithm_FullHrtf, inline in hrtf.h: the copy this object keeps.
 
 // Address: 0x0019E438
 // Status: matching
-BOOL __stdcall DirectSoundEnterCriticalSection(void)
-{
-    if(KeGetCurrentIrql() != PASSIVE_LEVEL)
-    {
-        return FALSE;
-    }
+// DirectSoundEnterCriticalSection, inline in dsapi.h: the copy this object keeps.
 
-    RtlEnterCriticalSection(&g_DirectSoundCriticalSection);
-
-    return TRUE;
-}
-
-namespace DirectSound
-{
-    __inline CAutoLock::CAutoLock(void)
-    {
-        m_fLocked = (unsigned char)DirectSoundEnterCriticalSection();
-    }
-    __inline CAutoLock::~CAutoLock(void)
-    {
-        if(m_fLocked)
-        {
-            DirectSoundLeaveCriticalSection();
-        }
-    }
-}
-
-// Reads the free voice counts and scatter/gather entries of the device.
 // Address: 0x0019E456
 // Status: matching
-HRESULT CMcpxAPU::GetCaps(LPDWORD pdwFree2d, LPDWORD pdwFree3d, LPDWORD pdwFreeSGEs)
-{
-    if(pdwFree2d)
-    {
-        *pdwFree2d = m_wFree2dVoices;
-    }
-
-    if(pdwFree3d)
-    {
-        *pdwFree3d = m_wFree3dVoices;
-    }
-
-    if(pdwFreeSGEs)
-    {
-        *pdwFreeSGEs = m_dwFreeBufferSGEs;
-    }
-
-    return DS_OK;
-}
+// DirectSound::CMcpxAPU::GetCaps, inline in mcpapu.h: the copy this object keeps.
 
 // Address: 0x0019E48D
 // Status: matching
-HRESULT CMcpxAPU::DownloadEffectsImage(LPCVOID pvImageBuffer, DWORD dwImageSize, LPDSEFFECTIMAGEDESC *ppImageDesc)
-{
-    HRESULT hr = m_pGpDspManager->DownloadEffectsImage(pvImageBuffer, dwImageSize, ppImageDesc);
+// DirectSound::CMcpxAPU::DownloadEffectsImage, inline in mcpapu.h: the copy this object keeps.
 
-    if(SUCCEEDED(hr))
-    {
-        m_dwEffectsFlags |= 1;
-    }
-    else
-    {
-        m_dwEffectsFlags &= ~1;
-    }
+// Address: 0x0019EE50
+// Status: matching
+// DirectSound::CDirectSoundBuffer::SetVolume, inline in dsapi.h: the copy this object keeps.
 
-    return hr;
-}
+// Address: 0x0019EE9E
+// Status: matching
+// DirectSound::CDirectSoundBuffer::SetLFO, inline in dsapi.h: the copy this object keeps.
+
+// Address: 0x0019EEEC
+// Status: matching
+// DirectSound::CDirectSoundBuffer::SetEG, inline in dsapi.h: the copy this object keeps.
+
+// Address: 0x0019EF3A
+// Status: matching
+// DirectSound::CDirectSoundBuffer::SetFilter, inline in dsapi.h: the copy this object keeps.
+
+// Address: 0x0019EF88
+// Status: matching
+// DirectSound::CDirectSoundBuffer::SetHeadroom, inline in dsapi.h: the copy this object keeps.
+
+// Address: 0x0019EFD6
+// Status: matching
+// DirectSound::CDirectSoundBuffer::SetMixBins, inline in dsapi.h: the copy this object keeps.
 
 // Address: 0x0019E4BC
 // Status: matching
-extern "C" HRESULT __stdcall IDirectSound_SetCooperativeLevel(LPDIRECTSOUND pDirectSound, HANDLE hWnd, DWORD dwLevel)
+extern "C" HRESULT __stdcall IDirectSound_SetCooperativeLevel(LPDIRECTSOUND pDirectSound, HWND hWnd, DWORD dwLevel)
 {
     return DS_OK;
 }
@@ -1119,7 +518,7 @@ HRESULT DirectSoundCreateInternal(CDirectSound **ppDirectSound)
 
 // Address: 0x001A0D9C
 // Status: matching
-extern "C" HRESULT __stdcall DirectSoundCreate(LPVOID pguidDeviceId, LPDIRECTSOUND *ppDirectSound, LPUNKNOWN pControllingUnknown)
+extern "C" HRESULT __stdcall DirectSoundCreate(LPGUID pguidDeviceId, LPDIRECTSOUND *ppDirectSound, LPUNKNOWN pControllingUnknown)
 {
     CDirectSound *pDirectSound;
     HRESULT hr;
@@ -1137,11 +536,7 @@ extern "C" HRESULT __stdcall DirectSoundCreate(LPVOID pguidDeviceId, LPDIRECTSOU
 }
 
 // Address: 0x001A7788
-const tWAVEFORMATEX CDirectSoundBufferSettings::m_wfxMixDest = { 1, 1, 48000, 192000, 4, 24, 0 };
-
-
-
-
+const WAVEFORMATEX CDirectSoundBufferSettings::m_wfxMixDest = { WAVE_FORMAT_PCM, 1, 48000, 192000, 4, 24, 0 };
 
 // Address: 0x0019F260
 // Status: matching
@@ -1207,6 +602,10 @@ CDirectSoundSettings::CDirectSoundSettings(void)
     SetEffectImageLocations(NULL);
 }
 
+CDirectSoundSettings::~CDirectSoundSettings(void)
+{
+}
+
 // Address: 0x0019E58D
 // Status: matching
 void CDirectSoundSettings::SetEffectImageLocations(LPCDSEFFECTIMAGELOC pImageLoc)
@@ -1217,7 +616,7 @@ void CDirectSoundSettings::SetEffectImageLocations(LPCDSEFFECTIMAGELOC pImageLoc
     }
     else
     {
-        memset(&m_EffectLocations, 0xff, sizeof(m_EffectLocations));
+        FillMemory(&m_EffectLocations, sizeof(m_EffectLocations), 0xFF);
     }
 }
 
@@ -1269,20 +668,20 @@ DWORD CDirectSound::Release(void)
 
     ENTER_EXTERNAL_METHOD();
 
-    if((dwRefCount = CRefCount::Release()) == 4 + 1)
+    if((dwRefCount = CRefCount::Release()) == NUMELMS(m_apKeepAliveBuffers) + 1)
     {
-        for(i = 0; i < 4; i++)
+        for(i = 0; i < NUMELMS(m_apKeepAliveBuffers); i++)
         {
             m_apKeepAliveBuffers[i]->Stop();
         }
 
-        for(i = 0; i < 4; i++)
+        for(i = 0; i < NUMELMS(m_apKeepAliveBuffers); i++)
         {
             do
             {
                 hr = m_apKeepAliveBuffers[i]->GetStatus(&dwStatus);
             }
-            while(SUCCEEDED(hr) && (dwStatus & 1));
+            while(SUCCEEDED(hr) && (dwStatus & DSBSTATUS_PLAYING));
 
             RELEASE(m_apKeepAliveBuffers[i]);
         }
@@ -1297,10 +696,10 @@ DWORD CDirectSound::Release(void)
 // Status: matching
 HRESULT CDirectSound::Initialize(void)
 {
-    static const tWAVEFORMATEX wfxSilence = { 1, 1, 48000, 96000, 2, 16, 0 };
-    static const SHORT asSilence[32] = { 0 };
+    static const WAVEFORMATEX wfxSilence = { WAVE_FORMAT_PCM, 1, 48000, 96000, 2, 16, 0 };
+    static const SHORT asSilence[MCPX_HW_FRAME_SIZE_SAMPLES] = { 0 };
     DSBUFFERDESC dsbd;
-    DSMIXBINVOLUMEPAIR MixBinVolumePairs[8];
+    DSMIXBINVOLUMEPAIR MixBinVolumePairs[DSMIXBIN_ASSIGNMENT_MAX];
     DSMIXBINS MixBins;
     DWORD i, z;
     HRESULT hr;
@@ -1323,20 +722,20 @@ HRESULT CDirectSound::Initialize(void)
         ZeroMemory(&MixBinVolumePairs, sizeof(MixBinVolumePairs));
 
         dsbd.dwSize = sizeof(dsbd);
-        dsbd.lpwfxFormat = (tWAVEFORMATEX *)&wfxSilence;
+        dsbd.lpwfxFormat = (LPWAVEFORMATEX)&wfxSilence;
         dsbd.lpMixBins = &MixBins;
 
-        MixBins.dwMixBinCount = 8;
+        MixBins.dwMixBinCount = DSMIXBIN_ASSIGNMENT_MAX;
         MixBins.lpMixBinVolumePairs = MixBinVolumePairs;
 
-        for(i = 0; SUCCEEDED(hr) && (i < 4); i++)
+        for(i = 0; SUCCEEDED(hr) && (i < NUMELMS(m_apKeepAliveBuffers)); i++)
         {
-            for(z = 0; z < 8; z++)
+            for(z = 0; z < DSMIXBIN_ASSIGNMENT_MAX; z++)
             {
-                MixBinVolumePairs[z].dwMixBin = (i * 8) + z;
+                MixBinVolumePairs[z].dwMixBin = (i * DSMIXBIN_ASSIGNMENT_MAX) + z;
             }
 
-            if(DSMIXBIN_SUBMIX == MixBinVolumePairs[7].dwMixBin)
+            if(DSMIXBIN_SUBMIX == MixBinVolumePairs[DSMIXBIN_ASSIGNMENT_MAX - 1].dwMixBin)
             {
                 MixBins.dwMixBinCount--;
             }
@@ -1412,7 +811,7 @@ HRESULT CDirectSound::CreateSoundBuffer(LPCDSBUFFERDESC pdsbd, LPDIRECTSOUNDBUFF
 // Status: matching
 HRESULT CDirectSound::GetSpeakerConfig(LPDWORD pdwSpeakerConfig)
 {
-    *pdwSpeakerConfig = m_pSettings->m_dwSpeakerConfig & 0x7fffffff;
+    *pdwSpeakerConfig = m_pSettings->m_dwSpeakerConfig & ~DSSPEAKER_DISABLE_AC3;
 
     return DS_OK;
 }
@@ -1434,7 +833,7 @@ HRESULT CDirectSound::SetEffectData(DWORD dwEffectIndex, DWORD dwOffset, LPCVOID
 {
     ENTER_EXTERNAL_METHOD();
 
-    return m_pDevice->m_pGpDspManager->SetEffectData(dwEffectIndex, dwOffset, pvData, dwDataSize, dwFlags);
+    return m_pDevice->SetEffectData(dwEffectIndex, dwOffset, pvData, dwDataSize, dwFlags);
 }
 
 // Address: 0x0019E79D
@@ -1443,7 +842,7 @@ HRESULT CDirectSound::GetEffectData(DWORD dwEffectIndex, DWORD dwOffset, LPVOID 
 {
     ENTER_EXTERNAL_METHOD();
 
-    return m_pDevice->m_pGpDspManager->GetEffectData(dwEffectIndex, dwOffset, pvData, dwDataSize);
+    return m_pDevice->GetEffectData(dwEffectIndex, dwOffset, pvData, dwDataSize);
 }
 
 // Address: 0x001A016E
@@ -1666,10 +1065,10 @@ void CDirectSound::DoWork(void)
 {
     ENTER_EXTERNAL_METHOD_VOID();
 
-    m_pDevice->ServiceDeferredCommandsLow();
+    m_pDevice->DoWork();
 }
 
-__inline CDirectSoundVoiceSettings::CDirectSoundVoiceSettings(void)
+CDirectSoundVoiceSettings::CDirectSoundVoiceSettings(void)
 {
 }
 
@@ -1738,7 +1137,7 @@ BOOL CDirectSoundVoiceSettings::SetFormat(LPCWAVEFORMATEX pwfxFormat, BOOL fAllo
     BOOL fSetMixBins = FALSE;
     DWORD dwChannelMask;
     DSMIXBINS MixBins;
-    DSMIXBINVOLUMEPAIR MixBinVolumePairs[8];
+    DSMIXBINVOLUMEPAIR MixBinVolumePairs[DSMIXBIN_ASSIGNMENT_MAX];
 
     if(dwChannelMask = WaveFormat::CreateInternalFormat(&m_fmt, pwfxFormat))
     {
@@ -1747,7 +1146,7 @@ BOOL CDirectSoundVoiceSettings::SetFormat(LPCWAVEFORMATEX pwfxFormat, BOOL fAllo
             MixBins.dwMixBinCount = 0;
             MixBins.lpMixBinVolumePairs = MixBinVolumePairs;
 
-            while(dwChannelMask && (MixBins.dwMixBinCount < 8))
+            while(dwChannelMask && (MixBins.dwMixBinCount < DSMIXBIN_ASSIGNMENT_MAX))
             {
                 MixBinVolumePairs[MixBins.dwMixBinCount].dwMixBin = Math::lsb(dwChannelMask);
                 MixBinVolumePairs[MixBins.dwMixBinCount].lVolume = 0;
@@ -1856,13 +1255,7 @@ void CDirectSoundVoice::Initialize(CMcpxVoiceClient *pVoice, CDirectSoundVoiceSe
 
     if(m_pSettings->m_dwFlags & DSBCAPS_CTRL3D)
     {
-        PLIST_ENTRY ListHead = &m_pDirectSound->m_lst3dVoices;
-        PLIST_ENTRY Entry = &m_le3dVoice;
-
-        Entry->Flink = ListHead;
-        Entry->Blink = ListHead->Blink;
-        Entry->Blink->Flink = Entry;
-        Entry->Flink->Blink = Entry;
+        InsertTailList(&m_pDirectSound->m_lst3dVoices, &m_le3dVoice);
     }
 }
 
@@ -2197,7 +1590,7 @@ HRESULT CDirectSoundVoice::CommitDeferredSettings(void)
     return DS_OK;
 }
 
-__inline CDirectSoundBufferSettings::CDirectSoundBufferSettings(void)
+CDirectSoundBufferSettings::CDirectSoundBufferSettings(void)
 {
 }
 
@@ -2287,7 +1680,7 @@ void CDirectSoundBufferSettings::SetPlayRegion(DWORD dwPlayStart, DWORD dwPlayLe
     SetLoopRegion(0, dwPlayLength);
 }
 
-__inline void CDirectSoundBufferSettings::SetLoopRegion(DWORD dwLoopStart, DWORD dwLoopLength)
+void CDirectSoundBufferSettings::SetLoopRegion(DWORD dwLoopStart, DWORD dwLoopLength)
 {
     m_dwLoopStart = dwLoopStart;
     m_dwLoopLength = dwLoopLength;

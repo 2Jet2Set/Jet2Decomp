@@ -1,196 +1,33 @@
-// CompileFlags: /O1giy /Ob1 /GF /Gz /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
 /* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
    DirectSound MCPX heaps: the buffer SGE heap and the slop memory heap,
    checked against the 4134 XBE. The SGE heap keeps its free element count as
    a plain member. */
-#include "segments.h"
-#include "dsapi.h"
-
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-#define TRUE 1
-#define FALSE 0
-#define PAGE_SIZE 0x1000
-#define PAGE_SHIFT 12
-#define COMPUTE_PAGES_SPANNED(Va, Size) \
-    ((((DWORD)(Va) & (PAGE_SIZE - 1)) + (Size) + (PAGE_SIZE - 1)) >> PAGE_SHIFT)
-#define CONTAINING_RECORD(address, type, field) ((type *)((char *)(address) - (unsigned long)(&((type *)0)->field)))
-#define HRFROMP(p) ((p) ? S_OK : E_OUTOFMEMORY)
-#define MEMALLOC(type, count) ((type *)DirectSound::CMemoryManager::MemAlloc(DSOUND_DATA_POOL_TAG, sizeof(type) * (count), TRUE))
-#define MEMFREE(p) { if(p) { DirectSound::CMemoryManager::MemFree(p); (p) = NULL; } }
-#define PHYSFREE(p) { if(p) { DirectSound::CMemoryManager::PhysicalFree(p); (p) = NULL; } }
-
-typedef unsigned char *LPBYTE;
-enum { DSOUND_ALLOCATOR_SLOP = 'pols' };
-
-// Kernel imports.
-extern "C" __declspec(dllimport) LONG __stdcall MmLockUnlockBufferPages(PVOID BaseAddress, ULONG NumberOfBytes, ULONG Protect);
-extern "C" __declspec(dllimport) ULONG __stdcall MmGetPhysicalAddress(PVOID BaseAddress);
-
-#define MCPX_REG(offset) (*(volatile DWORD *)(0xFE800000 + (offset)))
-#define NV_PAPU_FETFORCE1 0x20010
-#define NV1BA0_PIO_SET_CURRENT_IN_BUF_SGE 0x20804
-#define NV1BA0_PIO_SET_CURRENT_IN_BUF_SGE_OFFSET 0x20808
-
-extern DWORD g_dwDirectSoundPhysicalMemorySlop;
-extern DWORD g_dwDirectSoundPhysicalMemoryRecovered;
-
-PLIST_ENTRY __stdcall RemoveEntryList(PLIST_ENTRY Entry);
-PLIST_ENTRY __stdcall MoveEntryTailList(PLIST_ENTRY ListHead, PLIST_ENTRY Entry);
-
-#define IsListEmpty(ListHead) ((ListHead)->Flink == (ListHead))
-__inline PLIST_ENTRY RemoveHeadList(PLIST_ENTRY ListHead)
-{
-    return RemoveEntryList(ListHead->Flink);
-}
-__inline void InsertHeadListUninit(PLIST_ENTRY ListHead, PLIST_ENTRY Entry)
-{
-    Entry->Flink = ListHead->Flink;
-    Entry->Blink = ListHead;
-    Entry->Flink->Blink = Entry;
-    Entry->Blink->Flink = Entry;
-}
-__inline void InsertTailListUninit(PLIST_ENTRY ListHead, PLIST_ENTRY Entry)
-{
-    Entry->Flink = ListHead;
-    Entry->Blink = ListHead->Blink;
-    Entry->Flink->Blink = Entry;
-    Entry->Blink->Flink = Entry;
-}
-#define InitializeListHead(ListHead) \
-    ((ListHead)->Flink = (ListHead)->Blink = (ListHead))
-
-struct SLOPMEMENTRY
-{
-    LIST_ENTRY leListEntry;
-    LPVOID pvBaseAddress;
-};
-typedef SLOPMEMENTRY *LPSLOPMEMENTRY;
-
-struct SLOPRUNMARKER
-{
-    LIST_ENTRY leListEntry;
-    DWORD nLength;
-    union
-    {
-        DWORD dwSignature;
-        BOOL fAllocated;
-    };
-};
-typedef SLOPRUNMARKER *LPSLOPRUNMARKER;
-
-namespace DirectSound
-{
-    class CMemoryManager
-    {
-    public:
-        static PVOID MemAlloc(DSOUND_POOL_TAG nPoolTag, ULONG cbBuffer, BOOL fZeroInit);
-        static void MemFree(PVOID pvBuffer);
-        static void PhysicalFree(PVOID pvBuffer);
-    };
-
-    class CIrql
-    {
-    private:
-        UCHAR m_irql;
-        BOOL m_fRaised;
-    public:
-        CIrql(void) { m_fRaised = FALSE; }
-        void Raise(void);
-        void Lower(void);
-    };
-
-    class CAutoIrql : public CIrql
-    {
-    public:
-        CAutoIrql(void) { Raise(); }
-        ~CAutoIrql(void) { Lower(); }
-    };
-
-    class CMcpxBufferSgeHeap
-    {
-    protected:
-        LIST_ENTRY m_lstRuns;
-        LIST_ENTRY m_lstMarkers;
-        LPSGEHEAPRUNMARKER m_paMarkers;
-        DWORD m_nFreeElementCount;
-        LPSGEHEAPRUNMARKER m_pLargestFreeRunMarker;
-    public:
-        CMcpxBufferSgeHeap(void);
-        virtual ~CMcpxBufferSgeHeap(void);
-        HRESULT Initialize(WORD nElementCount);
-        LPSGEHEAPRUNMARKER Alloc(LPVOID pvBuffer, DWORD dwBufferSize);
-        void Free(LPSGEHEAPRUNMARKER pMarker);
-        DWORD GetFreeElementCount(void);
-    protected:
-        LPSGEHEAPRUNMARKER AllocRun(LPVOID pvBaseAddress, WORD nElementCount);
-        void FreeRun(LPSGEHEAPRUNMARKER pMarker);
-        LPSGEHEAPRUNMARKER CoalesceRuns(LPSGEHEAPRUNMARKER pMarker, LPSGEHEAPRUNMARKER pNextMarker);
-        LPSGEHEAPRUNMARKER CreateMarker(LPSGEHEAPRUNMARKER pMarker, WORD nElement, WORD nLength, PLIST_ENTRY plePrevEntry);
-        static void MapBuffer(DWORD dwSgeIndex, LPVOID pvBaseAddress, DWORD dwLength);
-        static void UnmapBuffer(LPVOID pvBaseAddress, DWORD dwLength);
-    };
-
-    class CMcpxSlopMemoryHeap : public CRefCount
-    {
-    public:
-        static const DWORD m_dwUsageThreshold;
-        static CMcpxSlopMemoryHeap *m_pSlopMemoryHeap;
-        static DWORD &m_dwAvailable;
-        static DWORD &m_dwUsed;
-    protected:
-        LIST_ENTRY m_lstEntries;
-        LIST_ENTRY m_lstRuns;
-        LPSLOPRUNMARKER m_pLargestFreeRunMarker;
-    public:
-        CMcpxSlopMemoryHeap(void);
-        virtual ~CMcpxSlopMemoryHeap(void);
-        BOOL AddRun(LPVOID pvBaseAddress, DWORD dwLength, DWORD dwUsed);
-        LPVOID Alloc(DWORD dwLength);
-        void Free(LPVOID pvBuffer);
-    protected:
-        LPSLOPRUNMARKER CoalesceRuns(LPSLOPRUNMARKER pMarker, LPSLOPRUNMARKER pNextMarker);
-        LPSLOPRUNMARKER CreateMarker(LPVOID pvBaseAddress, DWORD nLength, PLIST_ENTRY plePrevEntry);
-    };
-
-    // The compiler emitted both out of line (callers: Initialize, AllocRun, AddRun, Alloc);
-    // each is also called, so the object defines them.
-    // Address: 0x001A4C07
-    // Status: matching
-    __inline LPSGEHEAPRUNMARKER CMcpxBufferSgeHeap::CreateMarker(LPSGEHEAPRUNMARKER pMarker, WORD nElement, WORD nLength, PLIST_ENTRY plePrevEntry)
-    {
-        InsertHeadListUninit(plePrevEntry, &pMarker->leListEntry);
-        pMarker->nElement = nElement;
-        pMarker->nLength = nLength;
-        pMarker->dwRefCount = 0;
-        pMarker->pvBaseAddress = NULL;
-        return pMarker;
-    }
-
-    // Address: 0x001A4C3D
-    // Status: matching
-    __inline LPSLOPRUNMARKER CMcpxSlopMemoryHeap::CreateMarker(LPVOID pvBaseAddress, DWORD nLength, PLIST_ENTRY plePrevEntry)
-    {
-        LPSLOPRUNMARKER pRunMarker = (LPSLOPRUNMARKER)pvBaseAddress;
-        InsertHeadListUninit(plePrevEntry, &pRunMarker->leListEntry);
-        pRunMarker->nLength = nLength;
-        pRunMarker->dwSignature = 0;
-        return pRunMarker;
-    }
-}
+#include "dsoundi.h"
 
 using namespace DirectSound;
 
-static __inline void __cdecl operator delete(void *p)
-{
-    DirectSound::CMemoryManager::MemFree(p);
-}
-
 const DWORD CMcpxSlopMemoryHeap::m_dwUsageThreshold = 64;
 CMcpxSlopMemoryHeap *CMcpxSlopMemoryHeap::m_pSlopMemoryHeap = NULL;
-// The 4134 library binds these references at run time (initUnknownStatic49/50);
-// the conditional keeps the optimizer from folding them into static data.
-// Layout: stand-in (a made-up macro whose conditional picks the same address either way, only to keep the references from folding into static data)
-#define BIND_REFERENCE(g) (*((g) ? &(g) : &(g)))
+
+// The compiler binds a reference at start-up when its data goes to a named segment.
+// Address: 0x001A5299
+// Status: matching
+// Symbol: _$E1
+DWORD &CMcpxSlopMemoryHeap::m_dwAvailable = g_dwDirectSoundPhysicalMemorySlop;
+// Address: 0x001A52A4
+// Status: matching
+// Symbol: _$E3
+DWORD &CMcpxSlopMemoryHeap::m_dwUsed = g_dwDirectSoundPhysicalMemoryRecovered;
+
+// Address: 0x001A4C07
+// Status: matching
+// DirectSound::CMcpxBufferSgeHeap::CreateMarker, inline in heap.h: the copy this object keeps.
+
+// Address: 0x001A4C3D
+// Status: matching
+// DirectSound::CMcpxSlopMemoryHeap::CreateMarker, inline in heap.h: the copy this object keeps.
+
 // Address: 0x001A4C64
 // Status: matching
 CMcpxBufferSgeHeap::CMcpxBufferSgeHeap(void)
@@ -387,7 +224,7 @@ LPSGEHEAPRUNMARKER CMcpxBufferSgeHeap::AllocRun(LPVOID pvBaseAddress, WORD nLeng
             {
                 if(nLength < pRunMarker->nLength)
                 {
-                    pleEntry = RemoveHeadList(&m_lstMarkers);
+                    pleEntry = RemoveEntryList(m_lstMarkers.Flink);
                     pMarkerNode = CONTAINING_RECORD(pleEntry, SGEHEAPRUNMARKER, leListEntry);
 
                     CreateMarker(pMarkerNode, pRunMarker->nElement + nLength, pRunMarker->nLength - nLength, &pRunMarker->leListEntry);
@@ -459,12 +296,9 @@ void CMcpxBufferSgeHeap::MapBuffer(DWORD dwSgeIndex, LPVOID pvBaseAddress, DWORD
 
         irql.Raise();
 
-        while((MCPX_REG(NV_PAPU_FETFORCE1) & 0xFFFFFFFC) < 8)
-        {
-        }
-
-        MCPX_REG(NV1BA0_PIO_SET_CURRENT_IN_BUF_SGE) = dwSgeIndex;
-        MCPX_REG(NV1BA0_PIO_SET_CURRENT_IN_BUF_SGE_OFFSET) = dwAddress;
+        MCPX_CHECK_VOICE_FIFO(2);
+        MCPX_VOICE_WRITE(SetCurrentInBufSGE, dwSgeIndex);
+        MCPX_VOICE_WRITE(SetCurrentInBufSGEOffset, dwAddress);
 
         irql.Lower();
 
@@ -501,7 +335,7 @@ void CMcpxSlopMemoryHeap::Free(LPVOID pvBaseAddress)
     LPSLOPRUNMARKER pRunMarker = (LPSLOPRUNMARKER)pvBaseAddress - 1;
     PLIST_ENTRY pleEntry;
     LPSLOPRUNMARKER pMarkerNode;
-    CAutoIrql __AutoIrql;
+    AutoIrql();
 
     m_dwUsed -= pRunMarker->nLength;
 
@@ -594,15 +428,6 @@ void CMcpxBufferSgeHeap::Free(LPSGEHEAPRUNMARKER pRunMarker)
     irql.Lower();
 }
 
-// Address: 0x001A5299
-// Status: matching
-// Symbol: _$E1
-DWORD &CMcpxSlopMemoryHeap::m_dwAvailable = BIND_REFERENCE(g_dwDirectSoundPhysicalMemorySlop);
-// Address: 0x001A52A4
-// Status: matching
-// Symbol: _$E3
-DWORD &CMcpxSlopMemoryHeap::m_dwUsed = BIND_REFERENCE(g_dwDirectSoundPhysicalMemoryRecovered);
-
 // Address: 0x001A4EBB
 // Status: matching
 CMcpxSlopMemoryHeap::~CMcpxSlopMemoryHeap(void)
@@ -610,12 +435,12 @@ CMcpxSlopMemoryHeap::~CMcpxSlopMemoryHeap(void)
     PLIST_ENTRY pleEntry;
     LPSLOPMEMENTRY pEntryNode;
     LPVOID pvBaseAddress;
-    CAutoIrql __AutoIrql;
+    AutoIrql();
 
     m_pSlopMemoryHeap = NULL;
 
     // Free memory owned by the heap.
-    while((pleEntry = RemoveHeadList(&m_lstEntries)) != &m_lstEntries)
+    while((pleEntry = RemoveEntryList(m_lstEntries.Flink)) != &m_lstEntries)
     {
         pEntryNode = CONTAINING_RECORD(pleEntry, SLOPMEMENTRY, leListEntry);
         pvBaseAddress = pEntryNode->pvBaseAddress;
@@ -635,7 +460,7 @@ BOOL CMcpxSlopMemoryHeap::AddRun(LPVOID pvBaseAddress, DWORD nLength, DWORD nUse
     LPSLOPRUNMARKER pRunMarker;
     LPSLOPMEMENTRY pEntry;
     BOOL fOwned;
-    CAutoIrql __AutoIrql;
+    AutoIrql();
 
     nSlopLength = nLength - nUsed;
 
@@ -674,7 +499,7 @@ LPVOID CMcpxSlopMemoryHeap::Alloc(DWORD nLength)
     LPSLOPRUNMARKER pRunMarker = NULL;
     LPSLOPRUNMARKER pMarkerNode;
     PLIST_ENTRY pleEntry;
-    CAutoIrql __AutoIrql;
+    AutoIrql();
 
     nLength += sizeof(SLOPRUNMARKER);
 
@@ -765,4 +590,3 @@ LPSLOPRUNMARKER CMcpxSlopMemoryHeap::CoalesceRuns(LPSLOPRUNMARKER pRunMarker, LP
 
     return pRunMarker;
 }
-

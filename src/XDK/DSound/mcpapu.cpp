@@ -1,120 +1,29 @@
-// CompileFlags: /O1giy /Ob1 /GF /Gz /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
 /* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
    DirectSound MCPX APU object with its
    header helpers (CIrql and the list macros), checked against
    the 4134 XBE. Only the small functions recovered so far are defined; the
    rest of CMcpxAPU is declared where these need it. */
 #include "fold_mcpapu.h"
-#include "segments.h"
-#include "mcpx.h"
-
-// Kernel imports (the XBE calls them through its import thunks).
-extern "C" __declspec(dllimport) UCHAR __fastcall KfRaiseIrql(UCHAR NewIrql);
-extern "C" __declspec(dllimport) void __fastcall KfLowerIrql(UCHAR NewIrql);
-
-// Hardware registers of the MCPX APU voice processor.
-// Layout: stand-in (the SDK's and the hardware header's constants are defined by hand in this file)
-#define MCPX_REG(offset) (*(volatile DWORD *)(0xFE800000 + (offset)))
-#define MCPX_VP_PIOFREE 0x20010
-#define MCPX_VP_HRTF_HEADROOM 0x20280
-#define MCPX_VP_SUBMIX_HEADROOM 0x20200
-
-// Kernel imports used by the APU object.
-extern "C" __declspec(dllimport) void __stdcall KeQuerySystemTime(REFERENCE_TIME *CurrentTime);
-extern "C" __declspec(dllimport) BYTE __stdcall KeSetTimer(KTIMER *Timer, __int64 DueTime, KDPC *Dpc);
-extern "C" __declspec(dllimport) BYTE __stdcall KeCancelTimer(KTIMER *Timer);
-extern "C" __declspec(dllimport) BYTE __stdcall KeRemoveQueueDpc(KDPC *Dpc);
-extern "C" __declspec(dllimport) void __stdcall KeStallExecutionProcessor(DWORD MicroSeconds);
-extern "C" __declspec(dllimport) BYTE __stdcall KeSynchronizeExecution(KINTERRUPT *Interrupt, BYTE (__stdcall *SynchronizeRoutine)(PVOID SynchronizeContext), PVOID SynchronizeContext);
-extern "C" __declspec(dllimport) void __stdcall KeDisconnectInterrupt(KINTERRUPT *Interrupt);
-extern "C" __declspec(dllimport) void __stdcall HalRegisterShutdownNotification(HAL_SHUTDOWN_REGISTRATION *Registration, BYTE Register);
-
-#define MCPX_REG_READ(reg, value) \
-    { *(value) = MCPX_REGISTER(reg); }
-#define MCPX_REG_WRITE(reg, value) \
-    { MCPX_REGISTER(reg) = (DWORD)(value); }
-#define INTERLOCKED_EXCHANGE(target, value) InterlockedExchange((volatile LONG *)&(target), (LONG)(value))
-
-#define MCPX_MEM_MAGICWRITE 2
-#define NV_PAPU_ISTS 0x1000
-#define NV_PAPU_FECTL 0x1100
-#define NV_PAPU_FEMEMADDR 0x1324
-#define NV_PAPU_FEMEMDATA 0x1334
-#define NV_PAPU_FEDECMETH 0x1300
-#define NV_PAPU_FEDECPARAM 0x1304
-#define NV_PAPU_FECTL_TRAPREASON_REQUESTED 0xF
-extern "C" __declspec(dllimport) void __stdcall KeInitializeTimerEx(KTIMER *Timer, int Type);
-extern "C" __declspec(dllimport) DWORD __stdcall HalGetInterruptVector(DWORD BusInterruptLevel, BYTE *Irql);
-extern "C" __declspec(dllimport) BYTE __stdcall KeConnectInterrupt(KINTERRUPT *Interrupt);
-extern "C" __declspec(dllimport) void __stdcall KeInitializeDpc(KDPC *Dpc, void (__stdcall *DeferredRoutine)(KDPC *, LPVOID, LPVOID, LPVOID), LPVOID DeferredContext);
-extern "C" __declspec(dllimport) void __stdcall KeInitializeInterrupt(KINTERRUPT *Interrupt, BOOLEAN_ (__stdcall *ServiceRoutine)(void *, LPVOID), LPVOID ServiceContext, DWORD Vector, BYTE Irql, int InterruptMode, BYTE ShareVector);
-extern int g_fDirectSoundInFinalRelease;
-
-#define XPCICFG_APU_IRQ 5
-#define LevelSensitive_ 0
-#define NV_PAPU_ISTS_ 0x00001000
-#define DpcObject_ 19
-#define MCPX_HW_MAX_2D_VOICES_ 192
-#define DSSPEAKER_IS_SURROUND_(c) (((c) & 0xFFFF) == 2 || (((c) & 0x80010000) == 0x10000))
-
-
-// ntos.h reads the current IRQL from the PCR (fs:[24h]).
-__inline UCHAR KeGetCurrentIrql(void)
-{
-    __asm movzx eax, byte ptr fs:[24h]
-}
-
-// Moves an entry from wherever it is to the tail of another list.
-// Address: 0x001A1B52
-// Status: matching
-PLIST_ENTRY __stdcall MoveEntryTailList(PLIST_ENTRY ListHead, PLIST_ENTRY Entry)
-{
-    Entry->Flink->Blink = Entry->Blink;
-    Entry->Blink->Flink = Entry->Flink;
-
-    Entry->Flink = ListHead;
-    Entry->Blink = ListHead->Blink;
-
-    Entry->Flink->Blink = Entry;
-    Entry->Blink->Flink = Entry;
-
-    return Entry;
-}
+#include "dsoundi.h"
 
 using namespace DirectSound;
 
+// Address: 0x001A1B52
+// Status: matching
+// MoveEntryTailList, inline in ntlist.h: the copy this object keeps.
+
 // Address: 0x001A1B7C
 // Status: matching
-void CIrql::Raise(void)
-{
-    if(m_fRaised = (KeGetCurrentIrql() < DISPATCH_LEVEL))
-    {
-        m_irql = KfRaiseIrql(DISPATCH_LEVEL);
-    }
-}
+// DirectSound::CIrql::Raise, inline in drvhlp.h: the copy this object keeps.
 
 // Address: 0x001A1BAF
 // Status: matching
-void CIrql::Lower(void)
-{
-    if(m_fRaised)
-    {
-        KfLowerIrql(m_irql);
-        m_fRaised = FALSE;
-    }
-}
+// DirectSound::CIrql::Lower, inline in drvhlp.h: the copy this object keeps.
 
-#include "autoirql.inl"
-
-// Programs the global and encode processors and gives them time to start.
 // Address: 0x001A1BC6
 // Status: matching
-void CMcpxCore::SetupDSPs(void)
-{
-    SetupGlobalProcessor();
-    SetupEncodeProcessor();
-    KeStallExecutionProcessor(10 * 1000);
-}
+// DirectSound::CMcpxCore::SetupDSPs, inline in mcpxcore.h: the copy this object keeps.
 
 // Address: 0x001A1BE2
 // Status: matching
@@ -134,7 +43,7 @@ CMcpxAPU::CMcpxAPU(CDirectSoundSettings *pSettings)
     InitializeListHead(&m_lstDeferredCommandsHigh);
     InitializeListHead(&m_lstDeferredCommandsLow);
 
-    m_wFree2dVoices = MCPX_HW_MAX_2D_VOICES_;
+    m_wFree2dVoices = MCPX_HW_MAX_2D_VOICES;
     m_wFree3dVoices = MCPX_HW_MAX_3D_VOICES;
 }
 
@@ -152,13 +61,13 @@ CMcpxAPU::~CMcpxAPU(void)
 
     KeCancelTimer(&m_tmrDeferredCommandsHigh);
 
-    if(DpcObject_ == m_dpcInterrupt.Type)
+    if(DpcObject == m_dpcInterrupt.Type)
     {
         KeRemoveQueueDpc(&m_dpcInterrupt);
         m_dpcInterrupt.Type = ~m_dpcInterrupt.Type;
     }
 
-    if(DpcObject_ == m_dpcDeferredCommandsHigh.Type)
+    if(DpcObject == m_dpcDeferredCommandsHigh.Type)
     {
         KeRemoveQueueDpc(&m_dpcDeferredCommandsHigh);
         m_dpcDeferredCommandsHigh.Type = ~m_dpcInterrupt.Type;
@@ -178,7 +87,7 @@ CMcpxAPU::~CMcpxAPU(void)
 HRESULT CMcpxAPU::Initialize(void)
 {
     ULONG ulInterruptVector;
-    BYTE irql;
+    KIRQL irql;
     HRESULT hr;
     DWORD i;
 
@@ -192,7 +101,7 @@ HRESULT CMcpxAPU::Initialize(void)
     if(SUCCEEDED(hr))
     {
         KeInitializeDpc(&m_dpcInterrupt, ApuInterruptDpcRoutine, this);
-        KeInitializeTimerEx(&m_tmrDeferredCommandsHigh, 0);
+        KeInitializeTimerEx(&m_tmrDeferredCommandsHigh, NotificationTimer);
         KeInitializeDpc(&m_dpcDeferredCommandsHigh, DeferredCommandDpcRoutine, this);
     }
 
@@ -200,7 +109,7 @@ HRESULT CMcpxAPU::Initialize(void)
     {
         ulInterruptVector = HalGetInterruptVector(XPCICFG_APU_IRQ, &irql);
 
-        KeInitializeInterrupt(&m_Interrupt, ApuInterruptServiceRoutine, this, ulInterruptVector, irql, LevelSensitive_, TRUE);
+        KeInitializeInterrupt(&m_Interrupt, ApuInterruptServiceRoutine, this, ulInterruptVector, irql, LevelSensitive, TRUE);
 
         if(!KeConnectInterrupt(&m_Interrupt))
         {
@@ -210,7 +119,7 @@ HRESULT CMcpxAPU::Initialize(void)
 
     if(SUCCEEDED(hr))
     {
-        MCPX_REG_WRITE(NV_PAPU_ISTS_, ~0UL);
+        MCPX_REG_WRITE(NV_PAPU_ISTS, ~0UL);
     }
 
     if(SUCCEEDED(hr))
@@ -229,7 +138,7 @@ HRESULT CMcpxAPU::Initialize(void)
         hr = SetHrtfHeadroom(0);
     }
 
-    for(i = 0; (i < 32) && SUCCEEDED(hr); i++)
+    for(i = 0; (i < DSMIXBIN_COUNT) && SUCCEEDED(hr); i++)
     {
         hr = SetMixBinHeadroom(i);
     }
@@ -237,7 +146,7 @@ HRESULT CMcpxAPU::Initialize(void)
     if(SUCCEEDED(hr))
     {
         // Whether the output is surround (or Dolby Digital) encoded.
-        m_fSurround = DSSPEAKER_IS_SURROUND_(m_pSettings->m_dwSpeakerConfig);
+        m_fSurround = DSSPEAKER_IS_SURROUND(m_pSettings->m_dwSpeakerConfig);
     }
 
     return hr;
@@ -252,9 +161,9 @@ void CMcpxAPU::Terminate(void)
     DWORD i;
     AutoIrql();
 
-    m_dwVoiceMapLock += 1;
+    BlockIdleHandler();
 
-    for(i = 0; i < 3; i++)
+    for(i = 0; i < MCPX_VOICELIST_COUNT; i++)
     {
         for(pleEntry = m_alstActiveVoices[i].Flink; pleEntry != &m_alstActiveVoices[i]; pleEntry = pleEntry->Flink)
         {
@@ -262,7 +171,7 @@ void CMcpxAPU::Terminate(void)
         }
     }
 
-    m_dwVoiceMapLock -= 1;
+    UnblockIdleHandler();
 
     CMcpxCore::Reset();
 }
@@ -283,7 +192,7 @@ HRESULT CMcpxAPU::AllocateVoices(CMcpxVoiceClient *pVoice)
     AutoIrql();
 
     // Block the idle handler in order to lock the voice map.
-    m_dwVoiceMapLock += 1;
+    BlockIdleHandler();
 
     bVoiceCount = pVoice->m_bVoiceCount;
 
@@ -309,7 +218,7 @@ HRESULT CMcpxAPU::AllocateVoices(CMcpxVoiceClient *pVoice)
 
         while(b2dCount)
         {
-            for(nVoice = 0x40; nVoice < 0x100; nVoice++)
+            for(nVoice = MCPX_HW_MAX_3D_VOICES; nVoice < MCPX_HW_MAX_VOICES; nVoice++)
             {
                 if(!m_apVoiceMap[nVoice])
                 {
@@ -324,7 +233,7 @@ HRESULT CMcpxAPU::AllocateVoices(CMcpxVoiceClient *pVoice)
 
         while(b3dCount)
         {
-            for(nVoice = 0; nVoice < 0x40; nVoice++)
+            for(nVoice = 0; nVoice < MCPX_HW_MAX_3D_VOICES; nVoice++)
             {
                 if(!m_apVoiceMap[nVoice])
                 {
@@ -345,7 +254,7 @@ HRESULT CMcpxAPU::AllocateVoices(CMcpxVoiceClient *pVoice)
     }
 
     // Unlock the voice map.
-    m_dwVoiceMapLock -= 1;
+    UnblockIdleHandler();
 
     return hr;
 }
@@ -359,7 +268,7 @@ void CMcpxAPU::FreeVoices(CMcpxVoiceClient *pVoice)
     WORD i;
     AutoIrql();
 
-    m_dwVoiceMapLock += 1;
+    BlockIdleHandler();
 
     for(i = 0; i < pVoice->m_bVoiceCount; i++)
     {
@@ -368,7 +277,7 @@ void CMcpxAPU::FreeVoices(CMcpxVoiceClient *pVoice)
 
         m_apVoiceMap[dwVoiceIndex] = NULL;
 
-        if(dwVoiceIndex < 0x40)
+        if(dwVoiceIndex < MCPX_HW_MAX_3D_VOICES)
         {
             m_wFree3dVoices++;
         }
@@ -378,21 +287,7 @@ void CMcpxAPU::FreeVoices(CMcpxVoiceClient *pVoice)
         }
     }
 
-    m_dwVoiceMapLock -= 1;
-}
-
-// Atomically exchanges a value (ntos.h InterlockedExchange).
-__inline LONG InterlockedExchange(volatile LONG *Target, LONG Value)
-{
-    __asm
-    {
-        mov edx, Value
-        mov ecx, Target
-        mov eax, [ecx]
-    retry:
-        cmpxchg [ecx], edx
-        jne retry
-    }
+    UnblockIdleHandler();
 }
 
 DWORD CMcpxAPU::m_dwDeltaPanicCount = 0;
@@ -407,7 +302,7 @@ BOOL CMcpxAPU::ServiceApuInterrupt(void)
 
     MCPX_REG_READ(NV_PAPU_ISTS, &rInterruptStatus.uValue);
 
-    if(fServiced = (rInterruptStatus.uValue & 1))
+    if(fServiced = rInterruptStatus.General)
     {
         MCPX_REG_WRITE(NV_PAPU_ISTS, rInterruptStatus.uValue);
 
@@ -431,9 +326,9 @@ BOOL CMcpxAPU::ServiceApuInterrupt(void)
 
 // Address: 0x001A2681
 // Status: matching
-BOOLEAN_ __stdcall CMcpxAPU::ApuInterruptServiceRoutine(void *pInterrupt, LPVOID pvContext)
+BOOLEAN CMcpxAPU::ApuInterruptServiceRoutine(PKINTERRUPT pInterrupt, LPVOID pvContext)
 {
-    return (BOOLEAN_)((CMcpxAPU *)pvContext)->ServiceApuInterrupt();
+    return (BOOLEAN)((CMcpxAPU *)pvContext)->ServiceApuInterrupt();
 }
 
 // Writes a changing value through the front end and waits for it to arrive in
@@ -475,7 +370,7 @@ void CMcpxAPU::ServiceApuInterruptDpc(void)
 {
     while(TRUE)
     {
-        KeSynchronizeExecution(&m_Interrupt, (BYTE (__stdcall *)(PVOID))GetInterruptStatusCallback, this);
+        KeSynchronizeExecution(&m_Interrupt, GetInterruptStatusCallback, this);
 
         if(!m_arInterruptStatus[1].General)
         {
@@ -510,7 +405,7 @@ void CMcpxAPU::ServiceVoiceInterrupt(void)
 
     BlockIdleHandler();
 
-    for(dwVoiceList = 0; dwVoiceList < 3; dwVoiceList++)
+    for(dwVoiceList = 0; dwVoiceList < MCPX_VOICELIST_COUNT; dwVoiceList++)
     {
         for(pleEntry = m_alstActiveVoices[dwVoiceList].Flink; pleEntry != &m_alstActiveVoices[dwVoiceList]; pleEntry = pleEntry->Flink)
         {
@@ -532,11 +427,11 @@ void CMcpxAPU::ServiceVoiceInterrupt(void)
 // runs synchronized with the interrupt.
 // Address: 0x001A1F31
 // Status: matching
-BYTE __stdcall CMcpxAPU::GetInterruptStatusCallback(LPVOID pvContext)
+BOOLEAN CMcpxAPU::GetInterruptStatusCallback(LPVOID pvContext)
 {
     CMcpxAPU *pThis = (CMcpxAPU *)pvContext;
 
-    pThis->m_arInterruptStatus[1].uValue |= INTERLOCKED_EXCHANGE(pThis->m_arInterruptStatus[0].uValue, 0);
+    pThis->m_arInterruptStatus[1].uValue |= InterlockedExchange((PLONG)&pThis->m_arInterruptStatus[0].uValue, 0);
 
     return TRUE;
 }
@@ -562,15 +457,14 @@ void CMcpxAPU::HandleFETrap(void)
     SetFrontEndState(MCPX_FE_STATE_FREE_RUNNING);
 }
 
-// Resets the audio processors after a delta panic and restores their state:
-// two stores into the scratch memory (their meaning is not yet identified) and
-// the GP and EP reset registers.
+// Restarts the DSPs after a delta panic: takes the pending command from the global processor, resets both and has
+// the effects' code and state loaded again.
 // Address: 0x001A1F5D
 // Status: matching
 void CMcpxAPU::HandleDeltaPanic(void)
 {
     BOOL fIdle;
-    DWORD *pdwScratch;
+    PHOST_TO_DSP_COMMANDBLOCK pCmdBlock;
 
     m_dwDeltaPanicCount++;
 
@@ -583,9 +477,9 @@ void CMcpxAPU::HandleDeltaPanic(void)
 
     ResetGlobalCounters();
 
-    pdwScratch = (DWORD *)((LPBYTE)m_ctxMemory[12].VirtualAddress + 0x800);
-    pdwScratch[4] = 0;
-    pdwScratch[0] = 0;
+    pCmdBlock = (PHOST_TO_DSP_COMMANDBLOCK)((LPBYTE)m_ctxMemory[MCPX_MEM_GPSCRATCH].VirtualAddress + DSP_COMMANDBLOCK_SCRATCHOFFSET);
+    pCmdBlock->dwCommandFlags = 0;
+    pCmdBlock->dwOffset = 0;
     MCPX_REG_WRITE(NV_PAPU_GPRST, 0);
     MCPX_REG_WRITE(NV_PAPU_EPRST, 0);
 
@@ -593,15 +487,15 @@ void CMcpxAPU::HandleDeltaPanic(void)
 
     m_pGpDspManager->RestoreCommandBlock();
 
-    pdwScratch[4] = 3;
+    pCmdBlock->dwCommandFlags = BIT_H2DCB_COMMAND_LOAD_CODE | BIT_H2DCB_COMMAND_LOAD_XRAM_STATE;
 
-    m_arInterruptStatus[0].uValue &= ~8;
-    m_arInterruptStatus[1].uValue &= ~8;
+    m_arInterruptStatus[0].DeltaPanic = FALSE;
+    m_arInterruptStatus[1].DeltaPanic = FALSE;
 
     SetInterruptState(TRUE);
 
-    m_Ac97.m_apChannels[AC97_CHANNELTYPE_ANALOG]->Run(-1);
-    m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->Run(-1);
+    m_Ac97.m_apChannels[AC97_CHANNELTYPE_ANALOG]->Run();
+    m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->Run();
 
     if(fIdle)
     {
@@ -615,7 +509,7 @@ void CMcpxAPU::HandleSoftwareMethod(DWORD dwMethod, DWORD dwParam)
 {
     switch(dwMethod)
     {
-        case 0x8000:
+        case MCPX_SOFTWAREMETHOD_IDLEVOICE:
             HandleIdleVoice(dwParam);
             break;
 
@@ -630,11 +524,11 @@ void CMcpxAPU::HandleIdleVoice(DWORD dwIdleVoice)
 {
     DWORD dwVoiceFormat;
 
-    if(dwIdleVoice < 0x100)
+    if(dwIdleVoice < MCPX_HW_MAX_VOICES)
     {
         if(!m_dwVoiceMapLock)
         {
-            dwVoiceFormat = MCPX_VOICE_STRUCT(dwIdleVoice, 4);
+            dwVoiceFormat = MCPX_VOICE_STRUCT(dwIdleVoice, NV_PAVS_VOICE_CFG_FMT);
 
             if(!MCPX_GET_REG_VALUE(dwVoiceFormat, NV1BA0_PIO_SET_VOICE_CFG_FMT_PERSIST))
             {
@@ -653,7 +547,7 @@ void CMcpxAPU::RemoveIdleVoice(DWORD dwIdleVoice)
 
     if(dwIdleVoice == (DWORD)pClient->m_ahVoices[pClient->m_bVoiceCount - 1])
     {
-        if(pClient->m_leActiveVoice.Flink != &pClient->m_leActiveVoice)
+        if(!IsListEmpty(&pClient->m_leActiveVoice))
         {
             pClient->RemoveIdleVoice();
         }
@@ -665,25 +559,25 @@ void CMcpxAPU::RemoveIdleVoice(DWORD dwIdleVoice)
 // Status: matching
 DWORD CMcpxAPU::Commit3dSettings(void)
 {
-    static const DWORD dwStateOffset = 0x10;
-    static const DWORD dwParamOffset = 0x118;
+    static const DWORD dwStateOffset = FIELD_OFFSET(DSFX_I3DL2REVERB_PARAMS, State.dwFlags);
+    static const DWORD dwParamOffset = FIELD_OFFSET(DSFX_I3DL2REVERB_PARAMS, dwReflectionsInputDelay);
     DWORD dwParameterMask;
 
     dwParameterMask = m_pSettings->m_3dParams.dwParameterMask;
 
     CHrtfListener::Calculate3d(dwParameterMask);
 
-    if((dwParameterMask & 0x100) && (0xFFFFFFFF != m_pSettings->m_EffectLocations.dwI3DL2ReverbIndex))
+    if((dwParameterMask & MCPX_3DCALC_I3DL2LISTENER) && (DSFX_IMAGELOC_UNUSED != m_pSettings->m_EffectLocations.dwI3DL2ReverbIndex))
     {
-        if(SUCCEEDED(m_pGpDspManager->GetEffectData(m_pSettings->m_EffectLocations.dwI3DL2ReverbIndex, 0, m_abI3dl2Data, dwParamOffset)))
+        if(SUCCEEDED(m_pGpDspManager->GetEffectData(m_pSettings->m_EffectLocations.dwI3DL2ReverbIndex, 0, &m_I3dl2Data, dwParamOffset)))
         {
             CI3dl2Listener::Initialize();
             CI3dl2Listener::CalculateI3dl2();
 
-            m_dwStateFlags |= 4;
+            m_I3dl2Data.State.dwFlags |= 4;
 
-            m_pGpDspManager->SetEffectData(m_pSettings->m_EffectLocations.dwI3DL2ReverbIndex, dwStateOffset, &m_dwStateFlags, sizeof(m_dwStateFlags), 1);
-            m_pGpDspManager->SetEffectData(m_pSettings->m_EffectLocations.dwI3DL2ReverbIndex, dwParamOffset, m_abI3dl2Data + dwParamOffset, 0x220 - dwParamOffset, 1);
+            m_pGpDspManager->SetEffectData(m_pSettings->m_EffectLocations.dwI3DL2ReverbIndex, dwStateOffset, &m_I3dl2Data.State.dwFlags, sizeof(m_I3dl2Data.State.dwFlags), DSFX_DEFERRED);
+            m_pGpDspManager->SetEffectData(m_pSettings->m_EffectLocations.dwI3DL2ReverbIndex, dwParamOffset, (LPBYTE)&m_I3dl2Data + dwParamOffset, sizeof(m_I3dl2Data) - dwParamOffset, DSFX_DEFERRED);
             m_pGpDspManager->CommitChanges(0, 0);
         }
     }
@@ -725,7 +619,7 @@ BOOL CMcpxAPU::ScheduleDeferredCommandHigh(LPMCPX_DEFERRED_COMMAND pCmd)
 
     if(pCmd->rtTimestamp)
     {
-        KeQuerySystemTime(&rtCurrentTime);
+        KeQuerySystemTime((PLARGE_INTEGER)&rtCurrentTime);
 
         if(pCmd->rtTimestamp <= 0)
         {
@@ -751,7 +645,7 @@ BOOL CMcpxAPU::ScheduleDeferredCommandHigh(LPMCPX_DEFERRED_COMMAND pCmd)
 
             if(&pCmd->leListEntry == m_lstDeferredCommandsHigh.Flink)
             {
-                KeSetTimer(&m_tmrDeferredCommandsHigh, pCmd->rtTimestamp, &m_dpcDeferredCommandsHigh);
+                KeSetTimer(&m_tmrDeferredCommandsHigh, *(PLARGE_INTEGER)&pCmd->rtTimestamp, &m_dpcDeferredCommandsHigh);
             }
         }
     }
@@ -767,7 +661,7 @@ BOOL CMcpxAPU::ScheduleDeferredCommandHigh(LPMCPX_DEFERRED_COMMAND pCmd)
 // Status: matching
 BOOL CMcpxAPU::ScheduleDeferredCommandLow(LPMCPX_DEFERRED_COMMAND pCmd)
 {
-    if(!(pCmd->dwFlags & 2))
+    if(!(pCmd->dwFlags & MCPX_DEFERREDCMDF_SCHEDULED))
     {
         InsertTailList(&m_lstDeferredCommandsLow, &pCmd->leListEntry);
     }
@@ -810,7 +704,7 @@ void CMcpxAPU::RemoveDeferredCommand(LPMCPX_DEFERRED_COMMAND pCmd)
 
 // Address: 0x001A2497
 // Status: matching
-void __stdcall CMcpxAPU::ApuInterruptDpcRoutine(KDPC *pDpc, LPVOID pvDeferredContext, LPVOID pvSystemContext1, LPVOID pvSystemContext2)
+void CMcpxAPU::ApuInterruptDpcRoutine(PKDPC pDpc, LPVOID pvDeferredContext, LPVOID pvSystemContext1, LPVOID pvSystemContext2)
 {
     ((CMcpxAPU *)pvDeferredContext)->ServiceApuInterruptDpc();
 }
@@ -825,14 +719,14 @@ void CMcpxAPU::RemoveDeferredCommandHigh(LPMCPX_DEFERRED_COMMAND pCmd)
 
     RemoveEntryList(&pCmd->leListEntry);
 
-    if(m_lstDeferredCommandsHigh.Flink == &m_lstDeferredCommandsHigh)
+    if(IsListEmpty(&m_lstDeferredCommandsHigh))
     {
         KeCancelTimer(&m_tmrDeferredCommandsHigh);
         KeRemoveQueueDpc(&m_dpcDeferredCommandsHigh);
     }
     else if(fListHead)
     {
-        KeSetTimer(&m_tmrDeferredCommandsHigh, CONTAINING_RECORD(m_lstDeferredCommandsHigh.Flink, MCPX_DEFERRED_COMMAND, leListEntry)->rtTimestamp, &m_dpcDeferredCommandsHigh);
+        KeSetTimer(&m_tmrDeferredCommandsHigh, *(PLARGE_INTEGER)&CONTAINING_RECORD(m_lstDeferredCommandsHigh.Flink, MCPX_DEFERRED_COMMAND, leListEntry)->rtTimestamp, &m_dpcDeferredCommandsHigh);
     }
 }
 
@@ -845,11 +739,11 @@ void CMcpxAPU::ServiceDeferredCommandsHigh(void)
     REFERENCE_TIME rtCurrentTime;
     AutoIrql();
 
-    while(m_lstDeferredCommandsHigh.Flink != &m_lstDeferredCommandsHigh)
+    while(!IsListEmpty(&m_lstDeferredCommandsHigh))
     {
         pCmd = CONTAINING_RECORD(m_lstDeferredCommandsHigh.Flink, MCPX_DEFERRED_COMMAND, leListEntry);
 
-        KeQuerySystemTime(&rtCurrentTime);
+        KeQuerySystemTime((PLARGE_INTEGER)&rtCurrentTime);
 
         if(pCmd->rtTimestamp <= rtCurrentTime)
         {
@@ -859,7 +753,7 @@ void CMcpxAPU::ServiceDeferredCommandsHigh(void)
         }
         else
         {
-            KeSetTimer(&m_tmrDeferredCommandsHigh, pCmd->rtTimestamp, &m_dpcDeferredCommandsHigh);
+            KeSetTimer(&m_tmrDeferredCommandsHigh, *(PLARGE_INTEGER)&pCmd->rtTimestamp, &m_dpcDeferredCommandsHigh);
             break;
         }
     }
@@ -878,7 +772,7 @@ void CMcpxAPU::ServiceDeferredCommandsLow(void)
 
     irql.Raise();
 
-    while(m_lstDeferredCommandsLow.Flink != &m_lstDeferredCommandsLow)
+    while(!IsListEmpty(&m_lstDeferredCommandsLow))
     {
         MoveEntryTailList(&lstCommands, m_lstDeferredCommandsLow.Flink);
     }
@@ -892,7 +786,7 @@ void CMcpxAPU::ServiceDeferredCommandsLow(void)
         pCmd->pVoice->ServiceDeferredCommand(pCmd->dwCommand, pCmd->dwContext);
         irql.Raise();
 
-        if((pCmd->dwFlags & 6) == 6)
+        if((pCmd->dwFlags & (MCPX_DEFERREDCMDF_SCHEDULED | MCPX_DEFERREDCMDF_PERSIST)) == (MCPX_DEFERREDCMDF_SCHEDULED | MCPX_DEFERREDCMDF_PERSIST))
         {
             InsertTailList(&m_lstDeferredCommandsLow, pleEntry);
         }
@@ -910,13 +804,11 @@ void CMcpxAPU::ServiceDeferredCommandsLow(void)
 // Status: matching
 HRESULT CMcpxAPU::SetHrtfHeadroom(DWORD dwHeadroom)
 {
-    CAutoIrql __AutoIrql;
+    AutoIrql();
 
-    while((MCPX_REG(MCPX_VP_PIOFREE) & 0xFFFFFFFC) < 4)
-    {
-    }
+    MCPX_CHECK_VOICE_FIFO(1);
 
-    MCPX_REG(MCPX_VP_HRTF_HEADROOM) = dwHeadroom & 7;
+    MCPX_VOICE_WRITE(SetHRTFHeadroom, dwHeadroom & 7);
 
     return DS_OK;
 }
@@ -925,27 +817,25 @@ HRESULT CMcpxAPU::SetHrtfHeadroom(DWORD dwHeadroom)
 // Status: matching
 HRESULT CMcpxAPU::SetMixBinHeadroom(DWORD dwMixBin)
 {
-    CAutoIrql __AutoIrql;
+    AutoIrql();
 
-    while((MCPX_REG(MCPX_VP_PIOFREE) & 0xFFFFFFFC) < 4)
-    {
-    }
+    MCPX_CHECK_VOICE_FIFO(1);
 
-    *(volatile DWORD *)(0xFE800000 + MCPX_VP_SUBMIX_HEADROOM + dwMixBin * 4) = m_pSettings->m_abMixBinHeadroom[dwMixBin] & 7;
+    MCPX_VOICE_WRITE(SetSubMixHeadroom[dwMixBin], m_pSettings->m_abMixBinHeadroom[dwMixBin] & 7);
 
     return DS_OK;
 }
 
 // Address: 0x001A2301
 // Status: matching
-void __stdcall CMcpxAPU::DeferredCommandDpcRoutine(KDPC *pDpc, LPVOID pvDeferredContext, LPVOID pvSystemContext1, LPVOID pvSystemContext2)
+void CMcpxAPU::DeferredCommandDpcRoutine(PKDPC pDpc, LPVOID pvDeferredContext, LPVOID pvSystemContext1, LPVOID pvSystemContext2)
 {
     ((CMcpxAPU *)pvDeferredContext)->ServiceDeferredCommandsHigh();
 }
 
 // Address: 0x001A230D
 // Status: matching
-void __stdcall CMcpxAPU::ApuShutdownNotifier(HAL_SHUTDOWN_REGISTRATION *pHalShutdownData)
+void CMcpxAPU::ApuShutdownNotifier(PHAL_SHUTDOWN_REGISTRATION pHalShutdownData)
 {
     CMcpxAPU *pThis = CONTAINING_RECORD(pHalShutdownData, CMcpxAPU, m_HalShutdownData);
 
