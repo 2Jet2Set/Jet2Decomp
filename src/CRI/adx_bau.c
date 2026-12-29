@@ -1,4 +1,4 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* CRI ADXB's Sun/NeXT .snd (AU) support: adx_bau.obj of the CRI ADX library. */
 #include "cri_ext.h"
 #include "cri_adxb.h"
@@ -119,7 +119,7 @@ Sint32 ADX_DecodeInfoAu(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, Si
 // Address: 0x00143DD0
 // Status: matching
 // enc in the push ecx slot, dataofst in the dead argument slot of b.
-// The lpflg clear sits right after the dec.nch copy: that is what makes VC7
+// The cof clear sits right after the dec.nch copy: that is what makes VC7
 // zero eax before the copies (family 3), as in the original.
 Sint32 ADXB_DecodeHeaderAu(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 {
@@ -129,7 +129,7 @@ Sint32 ADXB_DecodeHeaderAu(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 	if (ADX_DecodeInfoAu(buf, siz, &dataofst, &b->fmt, &b->bps, &b->bsize, &b->nch, &b->sfreq, &b->nsmpl, &b->smplblk, &enc) < 0)
 		return 0;
 	b->dec.nch = b->nch;
-	b->lpflg = 0;
+	b->cof = 0;
 	b->dec.bsize = b->bsize;
 	b->dec.smplblk = b->smplblk;
 	b->dec.buf = (Sint16 *)b->pcmbuf;

@@ -2,7 +2,7 @@
    objects under src/CRI. */
 #ifndef CRI_EXT_H
 #define CRI_EXT_H
-#include "cri.h"
+#include "cri_cvfs.h"
 
 extern void *memset(void *, int, unsigned int);
 #pragma intrinsic(memset)
@@ -18,20 +18,22 @@ extern ADXSJD ADXSJD_Create(SJ sjf, Sint32 maxnch, SJ *sjo);
 extern void ADXERR_CallErrFunc2(const char *msg, const char *path);
 extern void ADXERR_CallErrFunc1(const char *msg);
 extern void cvFsEntryErrFunc(void (*func)(void *obj, Char8 *msg), void *obj);
-extern Sint32 cvFsAddDev(const char *name, void (*func)(), void *arg);
-extern void cvFsSetDefDev(const char *name);
-extern void mfCiGetInterface();
-extern void wxCiGetInterface();
-extern void wxCiSetRootDir(Sint32 buf);
+extern void cvFsAddDev(char *name, CVFS_DEV_IF *(*func)(void), void *obj);
+extern void cvFsSetDefDev(char *name);
+extern CVFS_DEV_IF *mfCiGetInterface(void);
+extern CVFS_DEV_IF *wxCiGetInterface(void);
+extern void wxCiSetRootDir(char *dir);
 extern void ADXFIC_Init(void);
 extern void ADXFIC_Finish(void);
 extern void cvFsFinish(void);
-extern void mwRnaSetupSnd(Sint32 a, Sint32 b);
+struct _mwsnd_lib_if;
+extern void mwRnaSetupSnd(struct _mwsnd_lib_if *iface, void *obj);
 extern void ADXCRS_Init(void);
 extern void SJUNI_Init(void);
 extern void SJRBF_Init(void);
 extern void SJMEM_Init(void);
 extern void ADXERR_Init(void);
+extern void ADXERR_Finish(void);
 extern void ADXSJD_Init(void);
 extern void ADXF_Init(void);
 extern void ADXRNA_Init(void);

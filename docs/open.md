@@ -2,7 +2,7 @@
 
 The linked image is the original byte for byte. What's still open is how the tree gets there: a few things in the
 link that are ours rather than the original's, the stand-ins, some names in the DSP programs, the library files checked
-against the libraries' own objects, two CRI functions under the wrong name, and some files.
+against the libraries' own objects, and some files.
 
 ## The release link
 
@@ -13,26 +13,18 @@ The tree links the way the original did: the game's objects against one library 
    shows only as the order of the loaded members. It names most of the library objects, about 280 of 350: in each
    library, those up to the last one that the search wouldn't load in its place by itself. These wait on things the tree
    doesn't yet say the way the original did:
-   - Functions credited to the object that keeps a folded twin. ADXT_GetStat
-     ([Two CRI functions under the wrong name](#two-cri-functions-under-the-wrong-name)) is defined in adx_stmc.c, so
-     the game's calls of it pull adx_stmc in ahead of its place.
    - The order of MUSASHI's members inside each component. MUSASHI is one library per component (math, graphics,
      drawing, curves, input, DirectInput, sound, RIFF, memory stream, streams, events, threads), each with its factory
      first, and SseHelpers one of its own.
-   - Members that nothing references: `src/CRI/lsc_held.c` and `src/XDK/Xapi/compstr.c`, and the members that hold
+   - Members that nothing references: `src/CRI/adx_lsc.c` and `src/XDK/Xapi/compstr.c`, and the members that hold
      only unused functions (XAPI's lcompat, and the runtime's vswprint, vsnprint, wcsicmp, wcscat, towlower and
      iswctype). These stand by `// LinkBefore:` at places inside their library's run that were chosen for the fold.
-2. **CRI's and XAPI's commons,** each library's in one object (`src/CRI/data_00269A40.asm`,
-   `src/XDK/Usb/data_0027DBC0.asm`). They should be tentative definitions in the members that own them, the way the
-   runtime's are written ([`.bss` and commons](layout.md#bss-and-commons)). CRI's SDK library gives their names and
-   owners. The USB stack's two belong to pool and ohcd, which are C in the library and C++ here, as are the other six
-   files of the OHCI driver. Two words of XAPI's run (0x27DCD0 and 0x27DCE4) have no known owner. A library's commons
-   have to move to their members all at once, because a member's commons are laid out where that member is read, so a
-   single object holding the rest can't stand in the right place for all of them. CRI's owners load in the order the
-   run needs (adx_tlk first, adx_xpnd last), and the compiler orders a member's commons by their names alone, so
-   adx_mwin's come out in the SDK object's order from the tree's source. The image has that order in every member but
-   two: adx_mwin's eight thread words and adxf_ini's `adxf_flno` lie elsewhere, so some of their names in the game's
-   revision aren't the SDK's.
+2. **XAPI's commons,** in one object (`src/XDK/Usb/data_0027DBC0.asm`). They should be tentative definitions in the
+   members that own them, the way the runtime's and CRI's are written ([`.bss` and
+   commons](layout.md#bss-and-commons)). The USB stack's two belong to pool and ohcd, which are C in the library and
+   C++ here, as are the other six files of the OHCI driver. Two words of the run (0x27DCD0 and 0x27DCE4) have no known
+   owner. A library's commons have to move to their members all at once, because a member's commons are laid out where
+   that member is read, so a single object holding the rest can't stand in the right place for all of them.
 3. **The runtime's data-only unit** (`src/XDK/CRT/data_002653C4.c`) is a library member on its own. It belongs in an
    object that isn't known yet.
 4. **The order of the game's objects** comes from their claimed addresses (`link.order` takes an object's middle
@@ -46,8 +38,7 @@ The tree links the way the original did: the game's objects against one library 
 with its file, line and reason.
 
 - **Fakematched functions:** `// Quality: stand-in` marks on functions that match only through a form nobody wrote.
-- **Fake files steering the linker:** the `fold_*` and `unwind_*` files, more than two hundred of the one and five of
-  the other.
+- **Fake files steering the linker:** the `fold_*` and `unwind_*` files (198 fold files and 5 unwind files).
 - **Other fake layout:** `// Layout: stand-in` marks on anything else that only puts bytes in place.
 
 ### Fold and unwind files
@@ -57,10 +48,11 @@ the game holds unused functions linked ahead of its object, so that the linker's
 original's copy ([The fold](layout.md#the-fold)). A library member includes its own as `fold_<object>.h`. The `unwind_*`
 files do the same for exception handler blocks ([Exception handler blocks](layout.md#exception-handler-blocks)).
 
-The original's array held what the image can't show: the unused functions of every library member the link pulled
-in, and the unreferenced out-of-line copies of the game's and MUSASHI's inline helpers. The files shrink only as such
-real functions are found. For CRI, its SDK library names candidates ([CRI's own library](#cris-own-library)). For the
-XDK's libraries, the 4361 members of libcpmt's string (43 unused functions), ieeemisc and winsig haven't been checked.
+The original's array held what the image can't show: the unused functions of every library member the link pulled in,
+and the unreferenced out-of-line copies of the game's and MUSASHI's inline helpers. The files shrink only as such real
+functions are found. For CRI, its SDK library names candidates ([CRI's own library](#cris-own-library)). The XDK 4361
+members have three functions that the array lacks: `out_of_range`'s copy constructor in libcpmt's string, and the
+static KeGetCurrentIrql and KeGetCurrentThread of the runtime's tidtable.
 
 ### Forms that change the linker's sort
 
@@ -69,8 +61,6 @@ Several stand-ins have a more natural form that adds one function to the linker'
 - InterpolateEntries in MeshLists (0x15D1C0) reads the vertex buffer's vtable through a view before clearing `data`,
   which no form of a method call does. A helper that takes the buffer and makes the call, as `copyBlockBack` beside it
   does, gives the same bytes but emits a COMDAT of its own.
-- mw_rna.c's E1205 is held behind the version string for mwRnaFlush, and lsc.c's E0004 for LSC_EntryFname, two
-  functions the link dropped. svm.c's unread buffer belongs to SVM_ItoA, dropped the same way.
 
 One entry more or fewer changes the kept copy of many sets of twins, so each of these lands with the fold's stand-ins
 repaired for it ([Repairing the stand-ins after a change](layout.md#repairing-the-stand-ins-after-a-change)).
@@ -93,8 +83,7 @@ A helper that gives the bytes as plain `inline` is declared that way. The ones m
 habit of the game explains forcing, so the original was likely a macro, a loop, or the body written out in a shape not
 yet found ([Macros and inline helpers](smilebit.md#macros-and-inline-helpers)). MUSASHI has four such helpers
 (`copyBlockBack`, `CopyVertexInline`, `readInner` and `SeekTo`), and its wrappers of the 3D sound calls are forced where
-the SDK's `dsound.h` has `__inline`. `__declspec(noinline)` keeps one call each in cri_cvfs.c (`toUpperStr`) and in
-D3D's mphal.cpp.
+the SDK's `dsound.h` has `__inline`. `__declspec(noinline)` keeps one call in D3D's mphal.cpp.
 
 The game's helpers are longer than a plain `inline` may be ([Inline expansion](compiler.md#inline-expansion)). These
 have a plain form that matches but takes the helper's copy out of the object, so they wait for the fold:
@@ -205,10 +194,10 @@ under (`/Yc`): MUSASHI's `.bss` has no word of `/Yl`, so the order of the two ob
 - `.bss` gaps of 4 to 16 bytes that no code reads, each defined in the object ahead of or behind it. An unused
   `static int x = 0;` keeps its slot where `static int x;` is dropped, so these were most likely statics declared and
   never used. The unread word behind each MUSASHI COM object count is one of these.
-- Data in a file named by its address, because the object that defines it isn't known: the commons of
+- Data in a file named by its address, because the object that defines it isn't known: XAPI's commons of
   [The release link](#the-release-link), `data_002653C4.c`, and the game's `data_XXXXXXXX` files ([Files](#files)).
-- Constants of a function the link throws away, held by an unreferenced select-any pointer: lsc.c's E0004, mw_rna.c's
-  E1205, "%s %d", and 0.1f, 3.0f with a third ([Data inside an object](layout.md#data-inside-an-object)).
+- Constants of a function the link throws away, held by an unreferenced select-any pointer: "%s %d", and 0.1f, 3.0f
+  with a third ([Data inside an object](layout.md#data-inside-an-object)).
 - `fill N` in two assembly units where the original's assembler had `ALIGN 16`. ML 6.15 fills with `05 00 00 00 00`
   and `lea` chains, and the image has `jmp short` fills. The XDK compiler's inline assembler writes these same fills
   for `align 16`, so the original's MASM was of that release (7.0).
@@ -239,7 +228,8 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   decorated names), and the functions are put in the order of the member's line records, in the header or the `.cpp`
   as recorded. What the library has and the image disagrees with belongs to the later revision and stays out.
 - CRI's SDK library has no line records (none in its 107 members). Its symbol tables give each object's functions and
-  statics ([CRI's own library](#cris-own-library)), and `src/CRI` hasn't been compared with them file by file either.
+  statics ([CRI's own library](#cris-own-library)). `src/CRI` agrees with them on the functions the image has and the
+  helpers they call. The rest of each member's unused functions isn't written.
 - **Version stamps.** Members of an XDK library carry its version in `.XBLD$V`: `_DSoundBuildNumber` in 41 of dsound's
   42, `___CrtBuildNumberMT` in 454 of libcmt's 613, `_XapiBuildNumber` in 5 of xapilib's 83, `_XGraphicsBuildNumber`
   in 6 of xgraphics' 38, and `_D3D8BuildNumber` in one of d3d8's 40. The XBE's table of library versions was most
@@ -250,18 +240,6 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   epdsp.obj). The tree's library units include the public headers and each library's own (`XDK/DSound/dsoundi.h`,
   `XDK/D3D/precomp.hpp`, `XDK/Xapi/xapip.h`). The kernel's interface is one header, `XDK/ntos.h`, laid out as the
   libraries' CodeView records have it, and the debug monitor's is `XDK/dm.h`.
-
-## Two CRI functions under the wrong name
-
-- 0x13BF30, `return adxt->stat;`, is named ADXT_GetStat in `src/CRI/adx_stmc.c` and lies among adx_stmc's functions.
-  CRI's SDK library has ADXT_GetStat in adx_tlk and ADXSTM_GetStat in adx_stmc. The body is most likely ADXSTM_GetStat,
-  with ADXT_GetStat folded into it, and the library link pulls adx_stmc in ahead of its place through the game's calls
-  of ADXT_GetStat. In the tree, adx_fs.c calls it with an ADX stream and adx_tsvr.c with an ADXSJD handle.
-- 0x143A10, `return pd->nblk;`, is named ADXPD_GetNumBlk in `src/CRI/adx_xpnd.c` and has the bytes of ADXB_GetBlkSmpl
-  too. adx_sjd.c calls it as `ADXPD_GetNumBlk(sjd->adxb)` in ADXSJD_GetBlkSmpl (0x13BA80) and in adxsjd_decexec_end,
-  where the SDK calls ADXB_GetBlkSmpl, so those two calls are ADXB_GetBlkSmpl.
-- The fix is to check each against the two bodies, write both functions in their own objects with the callers using
-  the SDK's names, and carry the fold so the linker keeps the copy the image has.
 
 ## Files
 
@@ -301,7 +279,7 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
 - **Aliases.** `src/JSRF/aliases.asm` gives second names to bodies the linker folded, which the units declare
   separately, each for a reason: the folded getters (IsActive and GetState), the empty and one-instruction bodies that
   each caller's class declares as its own member (the managers' SetMember* functions, CDrawFactory's empty parts,
-  CMGameGL::ClearDefaultViewport, CSquadEnemy::MustStayDown, IsInRange, `_NoOp`), CGridCursor::SetState,
+  CMGameGL::ClearDefaultViewport, CSquadEnemy::MustStayDown, IsInRange), CGridCursor::SetState,
   `_CallMemberFunction0` with its three signatures, the `std::string` and `logic_error` names, and heap.c's Rtl critical
   section pointers (the `dllimport` form changes RtlAllocateHeap). `Language::Get` is the name of 0x43700, which lies in
   the graffiti soul list's object and is called with that list by 0x113E90: the list's `GetHead`, kept by the fold.
@@ -333,9 +311,9 @@ confirms:
   (`mov eax, [_cvfs_build]` in cvFsInit and cvFsAddDev, likewise mfCiGetInterface, mwRnaInit, LSC_Init and others), so
   the `(void)x_build;` of a `volatile` pointer is CRI's own and carries no mark.
 
-Its members are `/Gy`, with about 390 more functions than ours, and which of them the game's older library had isn't
-known. The per-file `/Ob0` to `/Ob2` flags of CRI's units, and of the runtime's, carry no mark, since a vendor's library
-has makefiles of its own, but they're unproven: some of CRI's files build with `/O2 /Ob0`, the others with `/O2`.
+Its members are `/Gy`, with several hundred more functions than ours, and which of them the game's older library had
+isn't known. Every CRI unit here builds with `/O2 /Gy`. The per-file `/Ob0` to `/Ob2` flags of the runtime's units carry
+no mark, since a vendor's library has makefiles of its own, but they're unproven.
 
 ### The XDK's libraries
 

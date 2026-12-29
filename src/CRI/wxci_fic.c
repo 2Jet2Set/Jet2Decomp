@@ -3,7 +3,6 @@
    name), and the three functions that wxci.c looks a file up with by its name (the open handle, the size, or both).
    Nothing in the game fills the table: the part of the library that does is not linked. */
 #include <xtl.h>
-#include "fold_wxci_fic.h"
 #include "cri_ext.h"
 
 typedef struct _wxdev_file {
@@ -28,12 +27,18 @@ typedef struct {
 	WXDEV_FILE *cur;
 } WXDEV;
 
-extern WXDEV wxfic_obj[16];
 extern Sint32 wxfic_init_cnt;
-// Layout: stand-in (the three lookup callbacks are declared here as void pointers, unlike their definitions in wxci.c)
-extern void *wxci_get_hndl;
-extern void *wxci_get_fsize;
-extern void *wxci_get_finfo;
+extern HANDLE (*wxci_get_hndl)(char *fname);
+extern Sint32 (*wxci_get_fsize)(char *fname);
+extern HANDLE (*wxci_get_finfo)(char *fname, Sint32 *size);
+
+// Address: 0x00269D80
+WXDEV wxfic_obj[16];
+
+extern Sint32 wxci_rdmode;
+extern char wxci_err_str[300];
+extern void wxCiAppendRtDir(char *path, const char *fname);
+extern void wxci_call_errfn(void *h, const char *msg);
 
 // Address: 0x00143510
 // Status: matching
@@ -118,6 +123,53 @@ Sint32 wxFicGetFileSize(char *path)
 	if (f == 0)
 		return -1;
 	return f->size;
+}
+
+// Not in the image: unused, dropped by /OPT:REF.
+void wxFicDisableFile(WXDEV *dev, const char *fname)
+{
+	char path[260];
+	WXDEV_FILE *f;
+	wxCiAppendRtDir(path, fname);
+	f = wxFicGetFileInfo(path);
+	if (f == 0) {
+		wsprintfA(wxci_err_str, "E0111091:'%s' is not in cache (wxFicDisableFile).", path);
+		wxci_call_errfn(0, wxci_err_str);
+		return;
+	}
+	if (f->hfile != 0) {
+		CloseHandle(f->hfile);
+		f->hfile = 0;
+	}
+}
+
+// Not in the image: unused, dropped by /OPT:REF.
+void wxFicEnableFile(WXDEV *dev, const char *fname)
+{
+	char path[260];
+	WXDEV_FILE *f;
+	HANDLE hf;
+	Sint32 size;
+	wxCiAppendRtDir(path, fname);
+	f = wxFicGetFileInfo(path);
+	if (f == 0) {
+		wsprintfA(wxci_err_str, "E0111092:'%s' is not in cache (wxFicEnableFile).", path);
+		wxci_call_errfn(0, wxci_err_str);
+	}
+	if (f->hfile == 0) {
+		if (wxci_rdmode == 0)
+			hf = CreateFileA(fname, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING, 0);
+		else
+			hf = CreateFileA(fname, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_FLAG_RANDOM_ACCESS, 0);
+		if (hf == INVALID_HANDLE_VALUE) {
+			wsprintfA(wxci_err_str, "E0109191:can not open '%s'(wxFicEnableFile).", fname);
+			wxci_call_errfn(0, wxci_err_str);
+			return;
+		}
+		size = GetFileSize(hf, 0);
+		f->hfile = hf;
+		f->size = size;
+	}
 }
 
 // Address: 0x00143640

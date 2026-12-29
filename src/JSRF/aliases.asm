@@ -79,8 +79,6 @@ ALIAS <?_CallMemberFunction0@@YGXPAX00@Z> = <?_CallMemberFunction0@@YGXPAX0@Z>
 ALIAS <?_CallMemberFunction0@@YGXPAX00H@Z> = <?_CallMemberFunction0@@YGXPAX0@Z>
 ALIAS <?MustStayDown@CSquadEnemy@@QAEHXZ> = <?IgnoreHit@CPlayer@@QAEHXZ>
 ALIAS <?IsInRange@CMissionObject@@QAEHM@Z> = <?initEmptyFile@FileManager@@QAEHI@Z>
-; Layout: stand-in (one function declared with two signatures)
-ALIAS <_NoOp> = <?Exec0Default@CActBase@@UAEXXZ>
 ; Layout: stand-in (three function names made aliases of import slots, which hold an address and no code)
 ALIAS <_RtlEnterCriticalSection> = <__imp__RtlEnterCriticalSection@4>
 ALIAS <_RtlInitializeCriticalSection> = <__imp__RtlInitializeCriticalSection@4>

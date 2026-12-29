@@ -1,16 +1,12 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* CRI ADX's bitstream decoder control (ADXB): adx_bsc.obj of the CRI ADX library. The pool of 16 decoder
    handles and the decoding of ADX itself (format 0). cri_adxb.h has the handle. */
-#include "fold_adx_bsc.h"
 #include "cri_ext.h"
 #include "cri_adxb.h"
 #include "cri_be.h"
 
-extern ADXB_OBJ adxb_obj[16];
-extern void (*ahxsetsjifunc)(Sint32 arg);
-
 extern Sint32 ADX_DecodeInfo(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, Sint8 *bps, Sint8 *nch, Sint8 *bsize, Sint32 *sfreq, Sint32 *nsmpl, Sint32 *smplblk);
-extern Sint32 ADX_DecodeInfoExADPCM2(Uint8 *buf, Sint32 siz, Sint16 *lpflg);
+extern Sint32 ADX_DecodeInfoExADPCM2(Uint8 *buf, Sint32 siz, Sint16 *cof);
 extern Sint32 ADX_DecodeInfoExLoop(Uint8 *buf, Sint32 siz, void *a, void *b, void *c, void *d, void *e, void *f, void *g);
 extern void ADXPD_SetCoef(void *pd, Sint32 sfreq, Sint32 coef);
 extern void ADXPD_EntryMono(void *pd, Sint8 *a, Sint32 n, Sint16 *buf);
@@ -29,6 +25,9 @@ extern void ADXB_ExecOneAiff(ADXB_OBJ *b);
 extern void ADXB_ExecOneAu(ADXB_OBJ *b);
 extern void ADXB_ExecOneWav(ADXB_OBJ *b);
 extern void ADXB_ExecOneAhx(ADXB_OBJ *b);
+
+// Address: 0x0026A4A0
+ADXB_OBJ adxb_obj[16];
 
 // Address: 0x00142550
 // Status: matching
@@ -85,9 +84,9 @@ Sint32 ADXB_DecodeHeaderAdx(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 		b->smplblk = 0x60;
 		b->format = 10;
 	} else {
-		if (ADX_DecodeInfoExADPCM2(buf, siz, &b->lpflg) < 0)
+		if (ADX_DecodeInfoExADPCM2(buf, siz, &b->cof) < 0)
 			return 0;
-		ADXPD_SetCoef(b->pd, b->sfreq, b->lpflg);
+		ADXPD_SetCoef(b->pd, b->sfreq, b->cof);
 		ADX_DecodeInfoExLoop(buf, siz, &b->lpinsnsmpl, &b->numloop, &b->lptype, &b->lpstartpos, &b->lpstartofst, &b->lpendpos, &b->lpendofst);
 		b->format = 0;
 	}
@@ -187,6 +186,12 @@ Sint32 ADXB_GetOutBps(ADXB_OBJ *b)
 	if (b->format == 1)
 		return (b->enc == 2) ? 4 : 16;
 	return 16;
+}
+
+// The linker folds it into ADXPD_GetNumBlk.
+Sint32 ADXB_GetBlkSmpl(ADXB_OBJ *b)
+{
+	return b->smplblk;
 }
 
 // Address: 0x001428D0
@@ -296,35 +301,35 @@ Sint32 ADXB_GetDecNumSmpl(ADXB_OBJ *b)
 	return b->decnsmpl;
 }
 
+void ADXB_EvokeExpandMono(ADXB_OBJ *b, Sint32 n)
+{
+	void *pd = b->pd;
+	Sint16 *buf = b->dec.buf + b->dec.pos;
+	ADXPD_EntryMono(pd, b->dec.src, n, buf);
+	ADXPD_Start(pd);
+}
+
+void ADXB_EvokeExpandSte(ADXB_OBJ *b, Sint32 n)
+{
+	void *pd = b->pd;
+	Sint16 *buf = b->dec.buf + b->dec.pos;
+	ADXPD_EntrySte(pd, b->dec.src, n * 2, buf, buf + b->dec.stride);
+	ADXPD_Start(pd);
+}
+
 // Address: 0x00142A40
 // Status: matching
-// Quality: stand-in (the decode is read both through a pointer local and through the handle, buf is worked out in each arm and skip is stepped apart from its definition, only for the registers)
-// The counts are worked out through the decode's own pointer and the request in each arm through the handle: the
-// position read again there keeps w0 in a register to the end of the counts. buf is worked out in each arm, and the
-// moved load is what puts dec.nch in eax ahead of the compare. skip-- sits right after its definition, otherwise the
-// subtraction moves past the second divide and the remainder is spilled.
 void ADXB_EvokeDecode(ADXB_OBJ *b)
 {
 	ADXB_DEC *dec = &b->dec;
-	Sint32 n;
-	Sint32 blk;
-	Sint32 w0;
-	Sint32 end;
-	Sint32 w1;
-	Sint32 q1;
-	Sint32 skip;
-	Sint32 q2;
-	Sint16 *buf;
-	void *pd;
-	n = dec->srcblk / dec->nch;
-	blk = dec->smplblk;
-	w0 = dec->pos;
-	end = dec->end;
-	w1 = dec->room;
-	q1 = (dec->total + blk - 1) / blk;
-	skip = blk - (dec->total + blk - 1) % blk;
-	skip--;
-	q2 = (end - w0 + blk - 1) / blk;
+	Sint32 n = dec->srcblk / dec->nch;
+	Sint32 blk = dec->smplblk;
+	Sint32 w0 = dec->pos;
+	Sint32 end = dec->end;
+	Sint32 w1 = dec->room;
+	Sint32 q1 = (dec->total + blk - 1) / blk;
+	Sint32 skip = blk - (dec->total + blk - 1) % blk - 1;
+	Sint32 q2 = (end - w0 + blk - 1) / blk;
 	if (q1 < q2) {
 		if (q2 * blk - skip + w0 < end)
 			q2++;
@@ -338,16 +343,10 @@ void ADXB_EvokeDecode(ADXB_OBJ *b)
 		n = q1;
 	if (n > q2)
 		n = q2;
-	pd = b->pd;
-	if (dec->nch == 2) {
-		buf = b->dec.buf + b->dec.pos;
-		ADXPD_EntrySte(pd, b->dec.src, n * 2, buf, buf + b->dec.stride);
-		ADXPD_Start(pd);
-	} else {
-		buf = b->dec.buf + b->dec.pos;
-		ADXPD_EntryMono(pd, b->dec.src, n, buf);
-		ADXPD_Start(pd);
-	}
+	if (dec->nch == 2)
+		ADXB_EvokeExpandSte(b, n);
+	else
+		ADXB_EvokeExpandMono(b, n);
 }
 
 // Address: 0x00142B40
@@ -361,6 +360,15 @@ void ADXB_CopyExtraBufSte(Sint16 *base, Sint32 off1, Sint32 off2, Sint32 n)
 		*dst++ = *src++;
 	src = base + off1 + off2;
 	dst = base + off2;
+	for (i = n; i > 0; i--)
+		*dst++ = *src++;
+}
+
+void ADXB_CopyExtraBufMono(Sint16 *base, Sint32 ofst, Sint32 n)
+{
+	Sint16 *src = base + ofst;
+	Sint16 *dst = base;
+	Sint32 i;
 	for (i = n; i > 0; i--)
 		*dst++ = *src++;
 }
@@ -388,15 +396,10 @@ void ADXB_EndDecode(ADXB_OBJ *b)
 	w0 += n;
 	if (w0 >= end) {
 		w0 -= end;
-		if (dec->nch == 2) {
+		if (dec->nch == 2)
 			ADXB_CopyExtraBufSte(buf, end, stride, w0);
-		} else {
-			Sint16 *src = buf + end;
-			Sint16 *dst = buf;
-			Sint32 i;
-			for (i = w0; i > 0; i--)
-				*dst++ = *src++;
-		}
+		else
+			ADXB_CopyExtraBufMono(buf, end, w0);
 	}
 }
 
@@ -458,9 +461,7 @@ ADXB_OBJ *ADXB_Create(Sint32 a, Sint8 *b, Sint32 c, Sint32 d)
 	p->used = 1;
 	p->pd = ADXPD_Create();
 	if (p->pd == 0) {
-		ADXPD_Destroy(0);
-		memset(p, 0, sizeof(ADXB_OBJ));
-		p->used = 0;
+		ADXB_Destroy(p);
 		return 0;
 	}
 	p->maxnch = a;
@@ -472,20 +473,4 @@ ADXB_OBJ *ADXB_Create(Sint32 a, Sint8 *b, Sint32 c, Sint32 d)
 	p->addwr = (void (*)(ADXB_OBJ *, Sint32, Sint32))adxb_DefAddWr;
 	p->addwr_obj = p;
 	return p;
-}
-
-// Address: 0x00142EA0
-// Status: matching
-void ADXB_SetAhxInSj(ADXB_OBJ *b)
-{
-	if (b->ahxinsj != 0)
-		ahxsetsjifunc(b->ahxinsj);
-}
-
-// Address: 0x00142EC0
-// Status: matching
-void ADXB_SetAhxDecSmpl(ADXB_OBJ *b, Sint32 n)
-{
-	b->maxdecsmpl = n;
-	b->maxdecblk = n / 0x60;
 }

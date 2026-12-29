@@ -14,6 +14,53 @@ extern void ADXSJD_SetDecPos(ADXSJD sjd, Sint32 v);
 extern void ADXSTM_SetEos(ADXSTM stm, Sint32 n);
 extern void ADXRNA_SetOutPan(ADXRNA rna, Sint32 ch, Sint32 pan);
 extern Sint32 ADXSTM_Seek(ADXSTM stm, Sint32 off);
+extern Sint32 ADX_DecodeFooter(Uint8 *buf, Sint32 siz, Sint16 *footsiz);
+extern Sint32 ADX_ScanInfoCode(Uint8 *buf, Sint32 siz, Sint16 *ofst);
+extern void SJ_SplitChunk(SJCK *ck, Sint32 nbyte, SJCK *ck1, SJCK *ck2);
+extern Sint32 ADXSJD_GetStat(ADXSJD sjd);
+extern Sint32 ADXB_GetLpStartOfst(ADXSJD sjd);
+extern void ADXSJD_Stop(ADXSJD sjd);
+extern void ADXSJD_Start(ADXSJD sjd);
+extern void ADXSJD_ExecHndl(ADXSJD sjd);
+extern void ADXSJD_SetMaxDecSmpl(ADXSJD sjd, Sint32 v);
+extern Sint32 ADXSJD_GetTotalNumSmpl(ADXSJD sjd);
+extern Sint32 ADXSJD_GetSfreq(ADXSJD sjd);
+extern Sint32 ADXSJD_GetBlkSmpl(ADXSJD sjd);
+extern Sint32 ADXSJD_GetNumLoop(ADXSJD sjd);
+extern Sint32 ADXSJD_GetOutBps(ADXSJD sjd);
+extern Sint32 ADXSJD_GetLpEndOfst(ADXSJD sjd);
+extern void *ADXSJD_GetSpsdInfo(ADXSJD sjd);
+extern Sint32 ADXSJD_GetFormat(ADXSJD sjd);
+extern void ADXSJD_EntryTrapFunc(ADXSJD sjd, void (*func)(void *obj), void *obj);
+extern void ADXSTM_EntryEosFunc(ADXSTM stm, void (*func)(void *obj), void *obj);
+extern void ADXRNA_SetNumChan(ADXRNA rna, Sint32 v);
+extern void ADXRNA_SetSfreq(ADXRNA rna, Sint32 v);
+extern void ADXRNA_SetOutVol(ADXRNA rna, Sint32 v);
+extern void ADXRNA_SetBitPerSmpl(ADXRNA rna, Sint32 v);
+extern Sint32 ADXRNA_SetStmHdInfo(ADXRNA rna, void *v);
+extern void ADXRNA_SetTransSw(ADXRNA rna, Sint32 n);
+extern void ADXRNA_SetTotalNumSmpl(ADXRNA rna, Sint32 v);
+extern void ADXAMP_SetSfreq(ADXAMP amp, Sint32 v);
+extern void ADXERR_ItoA2(Sint32 a, Sint32 b, char *buf, Sint32 n);
+extern void ADXT_Stop(ADXT adxt);
+extern Sint32 ADXRNA_GetNumData(ADXRNA rna);
+extern void ADXRNA_SetPlaySw(ADXRNA rna, Sint32 n);
+extern Uint32 adxt_vsync_cnt;
+extern Sint32 ADXSTM_GetStat(ADXSTM stm);
+extern void ADXSTM_Stop(ADXSTM stm);
+extern void ADXSTM_Start(ADXSTM stm);
+extern void adxt_start_sj(ADXT adxt, SJ sji);
+extern Sint32 ADXRNA_GetNumRoom(ADXRNA rna);
+extern Sint32 ADXT_GetNumChan(ADXT adxt);
+
+// Address: 0x0027BC08
+Sint32 adxt_dbg_ndt;
+
+// Address: 0x0027BC0C
+Sint32 adxt_dbg_nch;
+
+// Address: 0x0027BC10
+Sint32 adxt_dbg_rna_ndata;
 
 // Address: 0x0013CA20
 // Status: matching
@@ -85,36 +132,6 @@ void adxt_set_outpan(ADXT adxt)
 		ADXRNA_SetOutPan(adxt->rna, 1, adxt->outpan[1]);
 }
 
-extern Sint32 ADX_DecodeFooter(Uint8 *buf, Sint32 siz, Sint16 *footsiz);
-extern Sint32 ADX_ScanInfoCode(Uint8 *buf, Sint32 siz, Sint16 *ofst);
-extern void SJ_SplitChunk(SJCK *ck, Sint32 nbyte, SJCK *ck1, SJCK *ck2);
-extern Sint32 ADXB_GetLpStartOfst(ADXSJD sjd);
-extern void ADXSJD_Stop(ADXSJD sjd);
-extern void ADXSJD_Start(ADXSJD sjd);
-extern void ADXSJD_ExecHndl(ADXSJD sjd);
-extern void ADXSJD_SetMaxDecSmpl(ADXSJD sjd, Sint32 v);
-extern Sint32 ADXT_GetStat(void *sjd);
-extern Sint32 ADXSJD_GetTotalNumSmpl(ADXSJD sjd);
-extern Sint32 ADXSJD_GetSfreq(ADXSJD sjd);
-extern Sint32 ADXSJD_GetBlkSmpl(ADXSJD sjd);
-extern Sint32 ADXSJD_GetNumLoop(ADXSJD sjd);
-extern Sint32 ADXSJD_GetOutBps(ADXSJD sjd);
-extern Sint32 ADXSJD_GetLpEndOfst(ADXSJD sjd);
-extern void *ADXSJD_GetSpsdInfo(ADXSJD sjd);
-extern Sint32 ADXSJD_GetFormat(ADXSJD sjd);
-extern void ADXSJD_EntryTrapFunc(ADXSJD sjd, void (*func)(void *obj), void *obj);
-extern void ADXSTM_EntryEosFunc(ADXSTM stm, void (*func)(void *obj), void *obj);
-extern void ADXRNA_SetNumChan(ADXRNA rna, Sint32 v);
-extern void ADXRNA_SetSfreq(ADXRNA rna, Sint32 v);
-extern void ADXRNA_SetOutVol(ADXRNA rna, Sint32 v);
-extern void ADXRNA_SetBitPerSmpl(ADXRNA rna, Sint32 v);
-extern void ADXRNA_SetStmHdInfo(ADXRNA rna, void *v);
-extern void ADXRNA_SetTransSw(ADXRNA rna, Sint32 n);
-extern void NoOp(ADXRNA rna, Sint32 v);
-extern void ADXAMP_SetSfreq(ADXAMP amp, Sint32 v);
-extern void ADXERR_ItoA2(Sint32 a, Sint32 b, char *buf, Sint32 n);
-extern void ADXT_Stop(ADXT adxt);
-
 // Address: 0x0013CC20
 // Status: matching
 // Loop-footer handling: finds the next info code after the ADX footer and splits the stream chunks there.
@@ -166,7 +183,7 @@ void adxt_nlp_trap_entry(ADXT adxt)
 	ADXSJD_Stop(sjd);
 	ADXSJD_Start(sjd);
 	ADXSJD_ExecHndl(sjd);
-	if (ADXT_GetStat(sjd) != 2) {
+	if (ADXSJD_GetStat(sjd) != 2) {
 		adxt->lnkflg = 0;
 		return;
 	}
@@ -185,7 +202,7 @@ void adxt_stat_decinfo(ADXT adxt)
 	ADXSJD sjd = adxt->sjd;
 	Sint32 nch, sfreq, nsmpl, unit, x, y, z;
 	char buf[32];
-	if (ADXT_GetStat(sjd) != 2)
+	if (ADXSJD_GetStat(sjd) != 2)
 		return;
 	nch = ADXSJD_GetNumChan(sjd);
 	if (nch > adxt->maxnch) {
@@ -232,7 +249,7 @@ void adxt_stat_decinfo(ADXT adxt)
 	ADXRNA_SetBitPerSmpl(adxt->rna, ADXSJD_GetOutBps(sjd));
 	ADXRNA_SetSfreq(adxt->rna, x);
 	ADXRNA_SetNumChan(adxt->rna, y);
-	NoOp(adxt->rna, z);
+	ADXRNA_SetTotalNumSmpl(adxt->rna, z);
 	ADXRNA_SetOutVol(adxt->rna, adxt->outvol);
 	adxt_set_outpan(adxt);
 	if (adxt->amp != 0)
@@ -242,15 +259,6 @@ void adxt_stat_decinfo(ADXT adxt)
 	ADXRNA_SetTransSw(adxt->rna, 1);
 	adxt->stat = 2;
 }
-
-extern Sint32 ADXT_GetStat(void *sjd);
-extern Sint32 ADXRNA_GetNumData(ADXRNA rna);
-extern void ADXRNA_SetTransSw(ADXRNA rna, Sint32 n);
-extern void ADXRNA_SetPlaySw(ADXRNA rna, Sint32 n);
-extern Uint32 adxt_vsync_cnt;
-extern Sint32 adxt_dbg_ndt;
-extern Sint32 adxt_dbg_nch;
-extern Sint32 adxt_dbg_rna_ndata;
 
 // Address: 0x0013D080
 // Status: matching
@@ -262,7 +270,7 @@ void adxt_stat_prep(ADXT adxt)
 	Sint32 pre = ADXRNA_GetNumRoom(rna);
 	Sint32 i, nch, len;
 	SJCK ck;
-	if (wr >= adxt->maxdecsmpl * 2 || pre <= ADXSJD_GetBlkSmpl(sjd) || ADXT_GetStat(adxt->sjd) == 3) {
+	if (wr >= adxt->maxdecsmpl * 2 || pre <= ADXSJD_GetBlkSmpl(sjd) || ADXSJD_GetStat(adxt->sjd) == 3) {
 		if (adxt->pstwait_flag == 0) {
 			if (adxt->pause_flag == 0) {
 				ADXRNA_SetPlaySw(rna, 1);
@@ -273,7 +281,7 @@ void adxt_stat_prep(ADXT adxt)
 		}
 		adxt->pstready_flag = 1;
 	}
-	if (ADXT_GetStat(adxt->sjd) == 3) {
+	if (ADXSJD_GetStat(adxt->sjd) == 3) {
 		nch = ADXT_GetNumChan(adxt);
 		len = adxt->maxdecsmpl * nch * 2;
 		for (i = 0; i < nch; i++) {
@@ -284,15 +292,13 @@ void adxt_stat_prep(ADXT adxt)
 		}
 	}
 }
-extern void ADXT_Stop(ADXT adxt);
-extern Sint32 ADXB_GetLpStartOfst(ADXSJD sjd);
 
 // Address: 0x0013D1A0
 // Status: matching
 void adxt_stat_playing(ADXT adxt)
 {
 	Sint32 i, nch;
-	if (ADXT_GetStat(adxt->sjd) == 3) {
+	if (ADXSJD_GetStat(adxt->sjd) == 3) {
 		nch = ADXSJD_GetNumChan(adxt->sjd);
 		adxt_dbg_nch = nch;
 		for (i = 0; i < nch; i++) {
@@ -317,11 +323,6 @@ void adxt_stat_decend(ADXT adxt)
 		adxt->stat = 5;
 	}
 }
-
-extern void ADXSTM_Stop(ADXSTM stm);
-extern void ADXSTM_Start(ADXSTM stm);
-extern void ADXSJD_Stop(ADXSJD sjd);
-extern void adxt_start_sj(ADXT adxt, SJ sji);
 
 // Address: 0x0013D250
 // Status: matching
@@ -348,16 +349,12 @@ void adxt_RcvrReplay(ADXT adxt)
 	ADXCRS_Unlock();
 }
 
-extern Sint32 ADXRNA_GetNumRoom(ADXRNA rna);
-extern Sint32 ADXSJD_GetBlkSmpl(ADXSJD sjd);
-extern Sint32 ADXT_GetNumChan(ADXT adxt);
-
 // Address: 0x0013D300
 // Status: matching
 void ADXT_ExecErrChk(ADXT adxt)
 {
 	Sint32 stat = adxt->stat;
-	if (stat == 3 && adxt->pause_flag == 0 && ADXT_GetStat(adxt->sjd) != stat) {
+	if (stat == 3 && adxt->pause_flag == 0 && ADXSJD_GetStat(adxt->sjd) != stat) {
 		Sint32 pos = ADXB_GetLpStartOfst(adxt->sjd);
 		if (adxt->edecpos == pos) {
 			adxt->edeccnt++;
@@ -378,7 +375,7 @@ void ADXT_ExecErrChk(ADXT adxt)
 	} else {
 		adxt->edeccnt = 0;
 	}
-	if (stat >= 1 && stat <= 3 && adxt->pause_flag == 0 && ADXT_GetStat(adxt->sjd) != 3
+	if (stat >= 1 && stat <= 3 && adxt->pause_flag == 0 && ADXSJD_GetStat(adxt->sjd) != 3
 	    && (adxt->sji == 0 || adxt->sji->vtbl->GetNumData(adxt->sji, 1) < 0x40)) {
 		adxt->eshrtcnt++;
 		if (stat == 3) {
@@ -401,7 +398,7 @@ void ADXT_ExecErrChk(ADXT adxt)
 	} else {
 		adxt->eshrtcnt = 0;
 	}
-	if (adxt->stm != 0 && ADXT_GetStat(adxt->stm) == 4) {
+	if (adxt->stm != 0 && ADXSTM_GetStat(adxt->stm) == 4) {
 		if (adxt->autorcvr == 1)
 			ADXT_Stop(adxt);
 		else if (adxt->autorcvr == 2)
@@ -429,6 +426,3 @@ void ADXT_ExecHndl(ADXT adxt)
 	}
 	ADXT_ExecErrChk(adxt);
 }
-
-
-

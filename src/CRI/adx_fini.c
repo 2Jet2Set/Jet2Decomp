@@ -1,48 +1,37 @@
 // CompileFlags: /O2 /Gy
 /* The initialization of the ADXF library: its version string, read so that the linker keeps it, and the reference count. */
-#include "fold_adx_fini.h"
-#include "cri_ext.h"
+#include "cri_adxf.h"
 
-typedef struct {
-	Uint8 cmd;
-	Sint8 phase;
-	Uint16 no;
-	Sint32 a;
-	Sint32 b;
-	Sint32 c;
-} ADXF_HSTRY;
-
-extern ADXF_HSTRY adxf_cmd_hstry[256];
-extern Sint32 adxf_hstry_no;
-extern Uint16 adxf_cmd_ncall[16];
-
-typedef struct {
-	Uint8 used;
-	Sint8 stat;
-	Sint8 sjflag;
-	Sint8 pad_0x03;
-	ADXSTM stm;
-	SJ sj;
-	Sint32 fnsct;
-	Sint32 fsize;
-	Sint32 skpos;
-	Sint32 rdstpos;
-	Sint32 rqsct;
-	Sint32 rdsct;
-	Sint32 buf;
-	Sint32 bsize;
-	Sint32 unused_0x2c[0x4e - 0xb];
-} ADXF;
-
-extern ADXF adxf_obj[16];
-extern Sint32 adxf_ocbi_fg;
-extern Sint32 adxf_ptinfo[256];
-extern Sint32 adxf_flno;
-extern ADXF *adxf_ldptnw_hn;
-extern Sint32 adxf_ldptnw_ptid;
 extern void ADXF_CloseAll(void);
 extern Sint32 adxf_init_cnt;
 extern char * const volatile adxf_build;
+
+// Address: 0x0026BC20
+Sint32 adxf_ldptnw_ptid;
+
+// Address: 0x0026BC40
+ADXF_CMD_HSTRY adxf_cmd_hstry[256];
+
+// Address: 0x0026CC40
+Sint32 adxf_hstry_no;
+
+// Address: 0x0026CC44
+Sint32 adxf_ocbi_fg;
+
+// Address: 0x0026CC60
+Uint16 adxf_cmd_ncall[16];
+
+// Address: 0x0026CC80
+ADXF adxf_ldptnw_hn;
+
+// Address: 0x0026CC84
+Sint32 adxf_flno;
+
+// Address: 0x0026CCA0
+ADXF_PTINFO *adxf_ptinfo[256];
+
+// Address: 0x0026D0A0
+ADX_FS adxf_obj[16];
 
 // Address: 0x00141FE0
 // Status: matching

@@ -2,9 +2,10 @@
 /* CRI wxCi's settings, the folder that file names are relative to and the way of reading: wxci_sub.obj of the CRI ADX
    library. */
 #include <xtl.h>
-#include "cri_ext.h"
+#include "cri_cvfs.h"
 
-extern char wxci_root_dir[256];
+// Address: 0x00276C00
+char wxci_root_dir[256];
 
 // Address: 0x00140110
 // Status: matching

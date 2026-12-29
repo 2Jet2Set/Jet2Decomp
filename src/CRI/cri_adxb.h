@@ -33,7 +33,7 @@ typedef struct _adxb {
 	Sint32 smplblk;
 	Sint32 sfreq;
 	Sint32 nsmpl;
-	Sint16 lpflg;
+	Sint16 cof;
 	Sint16 unused_0x1e;
 	Sint32 lpinsnsmpl;
 	Sint16 numloop;

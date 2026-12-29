@@ -1,14 +1,15 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* CRI's renderer errors (mwRnaErr): the error function, which mwRnaInit clears, and its call with a formatted
    message by mwRna (mw_rna.c) and mwDsOpenPort (mw_sdds.c). */
-#include "fold_mw_rnaer.h"
 #include "cri_ext.h"
 #include <stdarg.h>
 
 extern void (*mwg_rna_err_func)(void *obj, Char8 *msg);
 extern void *mwg_rna_err_obj;
-extern Char8 mwg_rna_err_msg[256];
 extern int __cdecl vsprintf(char *, const char *, va_list);
+
+// Address: 0x0026A280
+Char8 mwg_rna_err_msg[256];
 
 // Address: 0x001431F0
 // Status: matching

@@ -2,11 +2,9 @@
 /* CRI ADX's middleware threads (ADXM): adx_mwin.obj of the CRI ADX library. Four worker threads (safe, two vsync,
    middleware idle) and the lock level that raises the calling thread's priority. */
 #include <xtl.h>
-#include "fold_adx_mwin.h"
 #include "cri_ext.h"
 
 typedef struct { int prio_lock, prio_safe, prio_vsync, prio_main, prio_mwidle; } ADXM_TPRM;
-
 
 extern void SVM_CallErr1(const char *msg);
 extern void SVM_ExecSvrVsync0(void);
@@ -30,25 +28,45 @@ extern volatile Sint32 adxm_safe_loop;
 extern volatile Sint32 adxm_safe_exit;
 extern volatile Sint32 adxm_vsync_loop;
 extern volatile Sint32 adxm_vsync_exit;
-extern volatile Sint32 adxm_vsync1_loop;
-extern volatile Sint32 adxm_vsync1_exit;
+extern volatile Sint32 adxm_v2_loop;
+extern volatile Sint32 adxm_v2_exit;
 extern volatile Sint32 adxm_mwidle_loop;
 extern volatile Sint32 adxm_mwidle_exit;
-extern HANDLE adxm_safe_thrdhn;
-extern unsigned int adxm_safe_tid;
-extern HANDLE adxm_mwidle_thrdhn;
-extern unsigned int adxm_vsync_tid;
-extern HANDLE adxm_main_thrdhn;
-extern unsigned int adxm_mwidle_tid;
-extern int adxm_cur_prio;
-extern HANDLE adxm_vsync_thrdhn;
-extern unsigned int adxm_vsync1_tid;
-extern HANDLE adxm_vsync1_thrdhn;
 
-void __stdcall adxm_safe_proc(void);
-void __stdcall adxm_vsync_proc(void);
-void __stdcall adxm_vsync1_proc(void);
-void __stdcall adxm_mwidle_proc(void);
+// Address: 0x0027D0E0
+HANDLE adxm_safe_hThread;
+
+// Address: 0x0027D0E4
+unsigned int adxm_safe_tid;
+
+// Address: 0x0027D0E8
+HANDLE adxm_mwidle_hThread;
+
+// Address: 0x0027D0EC
+unsigned int adxm_vsync_tid;
+
+// Address: 0x0027D0F0
+HANDLE adxm_main_hThread;
+
+// Address: 0x0027D0F4
+unsigned int adxm_mwidle_tid;
+
+// Address: 0x0027D0F8
+int adxm_cur_prio;
+
+// Address: 0x0027D0FC
+HANDLE adxm_vsync_hThread;
+
+// Address: 0x0027D100
+unsigned int adxm_v2_tid;
+
+// Address: 0x0027D104
+HANDLE adxm_v2_hThread;
+
+void adxm_safe_proc(void);
+void adxm_vsync_proc(void);
+void adxm_v2_proc(void);
+void adxm_mwidle_proc(void);
 void adxm_goto_mwidle_border(void);
 void adxm_lock(void);
 void adxm_unlock(void);
@@ -59,10 +77,10 @@ void adxm_lock(void)
 {
 	int prio;
 	if (adxm_lock_level == 0) {
-		prio = GetThreadPriority((HANDLE)-2);
-		SetThreadPriority((HANDLE)-2, adxm_save_tprm.prio_lock);
+		prio = GetThreadPriority(GetCurrentThread());
+		SetThreadPriority(GetCurrentThread(), adxm_save_tprm.prio_lock);
 		adxm_cur_prio = prio;
-		ResumeThread(adxm_safe_thrdhn);
+		ResumeThread(adxm_safe_hThread);
 	}
 	adxm_lock_level++;
 }
@@ -72,8 +90,8 @@ void adxm_lock(void)
 void adxm_unlock(void)
 {
 	if (--adxm_lock_level == 0) {
-		SuspendThread(adxm_safe_thrdhn);
-		SetThreadPriority((HANDLE)-2, adxm_cur_prio);
+		SuspendThread(adxm_safe_hThread);
+		SetThreadPriority(GetCurrentThread(), adxm_cur_prio);
 	}
 }
 
@@ -85,20 +103,20 @@ void adxm_goto_mwidle_border(void)
 	adxm_goto_border_flag = 1;
 	i = 0;
 	do {
-		SetThreadPriority(adxm_mwidle_thrdhn, adxm_save_tprm.prio_lock);
-		ResumeThread(adxm_mwidle_thrdhn);
+		SetThreadPriority(adxm_mwidle_hThread, adxm_save_tprm.prio_lock);
+		ResumeThread(adxm_mwidle_hThread);
 		if (adxm_goto_border_flag == 0)
 			break;
 		i++;
 	} while (i < 200000000);
 	if (i == 200000000)
 		SVM_CallErr1("1060102: Internal Error: adxm_goto_mwidle_border");
-	SetThreadPriority(adxm_mwidle_thrdhn, adxm_save_tprm.prio_mwidle);
+	SetThreadPriority(adxm_mwidle_hThread, adxm_save_tprm.prio_mwidle);
 }
 
 // Address: 0x0013B180
 // Status: matching
-void __stdcall adxm_safe_proc(void)
+void adxm_safe_proc(void)
 {
 	while (adxm_safe_loop == 0)
 		adxm_safe_cnt++;
@@ -108,14 +126,13 @@ void __stdcall adxm_safe_proc(void)
 
 // Address: 0x0013B1C0
 // Status: matching
-// Symbol: _adxm_vsync_proc@0
-void __stdcall adxm_vsync_proc(void)
+void adxm_vsync_proc(void)
 {
 	while (adxm_vsync_loop == 0) {
 		D3DDevice_BlockUntilVerticalBlank();
 		adxm_vsync_cnt++;
 		SVM_ExecSvrVsync0();
-		ResumeThread(adxm_mwidle_thrdhn);
+		ResumeThread(adxm_mwidle_hThread);
 		if (adxm_mwidle_sleep_cb != 0)
 			adxm_mwidle_sleep_cb(adxm_mwidle_sleep_obj);
 	}
@@ -125,34 +142,34 @@ void __stdcall adxm_vsync_proc(void)
 
 // Address: 0x0013B230
 // Status: matching
-void __stdcall adxm_vsync1_proc(void)
+void adxm_v2_proc(void)
 {
-	while (adxm_vsync1_loop == 0) {
+	while (adxm_v2_loop == 0) {
 		D3DDevice_BlockUntilVerticalBlank();
 		adxm_vsync_cnt++;
 		SVM_ExecSvrVsync1();
-		ResumeThread(adxm_mwidle_thrdhn);
+		ResumeThread(adxm_mwidle_hThread);
 		if (adxm_mwidle_sleep_cb != 0)
 			adxm_mwidle_sleep_cb(adxm_mwidle_sleep_obj);
 	}
-	adxm_vsync1_exit = 1;
+	adxm_v2_exit = 1;
 	ExitThread(0xf0000001);
 }
 
 // Address: 0x0013B2A0
 // Status: matching
-void __stdcall adxm_mwidle_proc(void)
+void adxm_mwidle_proc(void)
 {
 	while (adxm_mwidle_loop == 0) {
 		adxm_mwidle_cnt++;
 		if (SVM_ExecSvrMwIdle() == 0 || adxm_goto_border_flag == 1) {
 			if (adxm_goto_border_flag == 1) {
 				adxm_goto_border_flag = 0;
-				SetThreadPriority(adxm_mwidle_thrdhn, adxm_save_tprm.prio_mwidle);
+				SetThreadPriority(adxm_mwidle_hThread, adxm_save_tprm.prio_mwidle);
 			}
 			if (adxm_mwidle_sleep_cb != 0)
 				adxm_mwidle_sleep_cb(adxm_mwidle_sleep_obj);
-			SuspendThread(adxm_mwidle_thrdhn);
+			SuspendThread(adxm_mwidle_hThread);
 		}
 	}
 	adxm_mwidle_exit = 1;
@@ -168,8 +185,8 @@ void ADXM_SetupThrd(ADXM_TPRM *tprm)
 		adxm_safe_exit = 0;
 		adxm_vsync_loop = 0;
 		adxm_vsync_exit = 0;
-		adxm_vsync1_loop = 0;
-		adxm_vsync1_exit = 0;
+		adxm_v2_loop = 0;
+		adxm_v2_exit = 0;
 		adxm_mwidle_loop = 0;
 		adxm_mwidle_exit = 0;
 		SVM_Init();
@@ -184,23 +201,23 @@ void ADXM_SetupThrd(ADXM_TPRM *tprm)
 		} else {
 			adxm_save_tprm = *tprm;
 		}
-		adxm_safe_thrdhn = CreateThread(0, 0, (void *)adxm_safe_proc, 0, 4, &adxm_safe_tid);
-		SetThreadPriority(adxm_safe_thrdhn, adxm_save_tprm.prio_safe);
-		SetThreadPriorityBoost(adxm_safe_thrdhn, 1);
-		adxm_vsync_thrdhn = CreateThread(0, 0, (void *)adxm_vsync_proc, 0, 4, &adxm_vsync_tid);
-		SetThreadPriority(adxm_vsync_thrdhn, adxm_save_tprm.prio_vsync);
-		SetThreadPriorityBoost(adxm_vsync_thrdhn, 1);
-		adxm_vsync1_thrdhn = CreateThread(0, 0, (void *)adxm_vsync1_proc, 0, 4, &adxm_vsync1_tid);
-		SetThreadPriority(adxm_vsync1_thrdhn, adxm_save_tprm.prio_vsync);
-		SetThreadPriorityBoost(adxm_vsync1_thrdhn, 1);
-		adxm_mwidle_thrdhn = CreateThread(0, 0, (void *)adxm_mwidle_proc, 0, 4, &adxm_mwidle_tid);
-		SetThreadPriority(adxm_mwidle_thrdhn, adxm_save_tprm.prio_mwidle);
-		SetThreadPriorityBoost(adxm_mwidle_thrdhn, 1);
-		adxm_main_thrdhn = (HANDLE)-2;
-		ResumeThread(adxm_vsync_thrdhn);
-		ResumeThread(adxm_vsync1_thrdhn);
-		ResumeThread(adxm_mwidle_thrdhn);
-		SetThreadPriorityBoost((HANDLE)-2, 1);
+		adxm_safe_hThread = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)adxm_safe_proc, 0, 4, &adxm_safe_tid);
+		SetThreadPriority(adxm_safe_hThread, adxm_save_tprm.prio_safe);
+		SetThreadPriorityBoost(adxm_safe_hThread, 1);
+		adxm_vsync_hThread = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)adxm_vsync_proc, 0, 4, &adxm_vsync_tid);
+		SetThreadPriority(adxm_vsync_hThread, adxm_save_tprm.prio_vsync);
+		SetThreadPriorityBoost(adxm_vsync_hThread, 1);
+		adxm_v2_hThread = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)adxm_v2_proc, 0, 4, &adxm_v2_tid);
+		SetThreadPriority(adxm_v2_hThread, adxm_save_tprm.prio_vsync);
+		SetThreadPriorityBoost(adxm_v2_hThread, 1);
+		adxm_mwidle_hThread = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)adxm_mwidle_proc, 0, 4, &adxm_mwidle_tid);
+		SetThreadPriority(adxm_mwidle_hThread, adxm_save_tprm.prio_mwidle);
+		SetThreadPriorityBoost(adxm_mwidle_hThread, 1);
+		adxm_main_hThread = GetCurrentThread();
+		ResumeThread(adxm_vsync_hThread);
+		ResumeThread(adxm_v2_hThread);
+		ResumeThread(adxm_mwidle_hThread);
+		SetThreadPriorityBoost(GetCurrentThread(), 1);
 		SVM_SetCbBdr(5, adxm_goto_mwidle_border, 0);
 	}
 	adxm_init_level++;
@@ -233,7 +250,6 @@ Sint32 adxm_mwidle_exec_flag = 0;
 // Address: 0x0025EFB8
 void (*adxm_mwidle_sleep_cb)(void *obj) = 0;
 
-
 // Address: 0x0025EFBC
 void * adxm_mwidle_sleep_obj = 0;
 
@@ -250,23 +266,13 @@ volatile Sint32 adxm_vsync_loop = 0;
 volatile Sint32 adxm_vsync_exit = 0;
 
 // Address: 0x0025EFD0
-volatile Sint32 adxm_vsync1_loop = 0;
+volatile Sint32 adxm_v2_loop = 0;
 
 // Address: 0x0025EFD4
-volatile Sint32 adxm_vsync1_exit = 0;
+volatile Sint32 adxm_v2_exit = 0;
 
 // Address: 0x0025EFD8
 volatile Sint32 adxm_mwidle_loop = 0;
 
 // Address: 0x0025EFDC
 volatile Sint32 adxm_mwidle_exit = 0;
-
-
-
-
-
-
-
-
-
-

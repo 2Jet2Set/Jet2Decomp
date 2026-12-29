@@ -1,7 +1,6 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* CRI's linked stream control (LSC): lsc_crs.obj of the CRI ADX library. The lock and unlock of its critical
    section, which are SJCRS's. */
-#include "fold_lsc_crs.h"
 #include "cri_lsc.h"
 
 extern void SJCRS_Lock(void);

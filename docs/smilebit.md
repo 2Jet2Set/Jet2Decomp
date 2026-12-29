@@ -626,7 +626,7 @@ The original has bugs and oddities, and the bytes prove each of these. They stay
 
 ### CRI
 
-CRI's ADX library (`src/CRI`) is C, built with `/O2 /Gy` or `/O2 /Ob0 /Gy` per file. It uses CRI's own types
+CRI's ADX library (`src/CRI`) is C, built with `/O2 /Gy`. It uses CRI's own types
 (`Sint32`, `Uint16`, `Sint8`) and passes objects as handles (`ADXB_OBJ *b`). The byte-level signs of its forms are in
 [Library code](compiler.md#library-code).
 
@@ -636,7 +636,17 @@ CRI's ADX library (`src/CRI`) is C, built with `/O2 /Gy` or `/O2 /Ob0 /Gy` per f
   `*sfreq = RD32(p); *sfreq = SWAP32(*sfreq); p += 4;`. The signedness of the destination decides the code.
 - Small functions are called and left to the compiler to expand: accessors that report a NULL handle and return -1
   (`mwRnaGetTransSw`, `mwRnaGetPlaySw`), the error report `cvFsError`, `releaseCvFsHn`, `mwlRnaStartCopy`. A function
-  the SDK library has but the image lacks was expanded everywhere it was called, so it is written `static` and called.
+  the SDK library has but the image lacks was expanded everywhere it was called, so it is written as the SDK has it,
+  static or not, and called. What the SDK's object calls and the image doesn't is such a helper (`mwRnaStop`,
+  `SJCRS_Lock`, `mwlDsMakeDmyWfx`, `appendRtDir`): CRI's units need no `/Ob0` and no `noinline` once their helpers
+  are written out, and the odd forms that stood for the expanded bodies go with them.
+- The interfaces are typed structs of function slots: cvFs's `CVFS_DEV_IF` (`cri_cvfs.h`), the sound output's
+  `MWSND_IF` (`cri_mwsnd.h`), the stream joints' `SJ_IF`. The functions in a table take the handle as the table has it
+  (`void *hn`, `SJ sj`, `MWSND snd`) and cast it into a local of their own type first.
+- A buffer that one function uses is a `static` in it. A dead function's keeps its place in `.bss`: ADXT_EntryAfs's
+  `static Char8 fname[288]` is all the image has of adx_lsc.obj.
+- An error function takes the handle first and the message second (`wxci_call_errfn(h, msg)`), so the call for a NULL
+  handle pushes the register the test left at zero.
 - A choice between two values is written arm by arm:
   `if (nch == 1) n = ck[0].len; else if (...) n = ck[0].len; else n = ck[1].len;` (mwlRnaStartTrans, 0x13E790). A
   factor is read through the handle at each use (`h->nch`, 0x141A00). Calls with shared arguments are a plain chain,

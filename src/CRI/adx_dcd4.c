@@ -1,4 +1,4 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* CRI ADX's ADPCM block decoders (ADX_DecodeMono3, ADX_DecodeSte3AsSte, ADX_DecodeSte3AsMono) and the choice
    between them, ADX_DecodeSte3; the expanders of adx_xpnd.c call them. A frame is a 16 bit big-endian header (bit 15
    set marks the end, the low 13 bits plus one are the scale) and 16 bytes of 4 bit samples, high nibble first. The

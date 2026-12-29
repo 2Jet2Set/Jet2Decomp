@@ -1,7 +1,6 @@
 // CompileFlags: /O2 /Gy
 /* CRI ADX's amplitude (AMP) work: the 0x30 byte block hung on a talk at ADX_TALK.amp. Only the talk functions
    (adx_tlk.c) call it. */
-#include "fold_adx_amp.h"
 #include "cri_ext.h"
 
 typedef struct _adxamp_obj {
@@ -175,14 +174,6 @@ void ADXAMP_SetFrmPrd(ADXAMP amp, float prd)
 float ADXAMP_GetFrmPrd(ADXAMP amp)
 {
 	return amp->frmprd;
-}
-
-// Address: 0x0013F900
-// Status: matching
-void SJRBF_Error(void)
-{
-	for (;;)
-		;
 }
 
 // Address: 0x002615B4

@@ -1,4 +1,4 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* CRI's stream joint over a list of chunks (SJUNI): sj_uni.obj of the CRI SJ library. Four lists (ids 0 to 3) of
    memory chunks take their nodes from the object's own pool; in mode 1 adjacent chunks are merged. */
 #include "cri_ext.h"
@@ -10,10 +10,10 @@ typedef struct _sjuni_ck {
 } SJUNI_CK;
 
 typedef struct {
-	void *vtbl;
+	SJ_IF *vtbl;
 	Sint8 used;
 	Sint8 mode;
-	void *uuid;
+	UUID *uuid;
 	SJUNI_CK *pool;
 	Sint32 npool;
 	SJUNI_CK *freelist;
@@ -23,10 +23,14 @@ typedef struct {
 } SJUNI;
 
 extern Sint32 sjuni_init_cnt;
-extern SJUNI sjuni_obj[64];
+extern SJ_IF sjuni_vtbl;
+extern const UUID sjuni_uuid;
 extern void SJCRS_Lock(void);
 extern void SJCRS_Unlock(void);
 extern void SJ_SplitChunk(SJCK *ck, Sint32 nbyte, SJCK *ck1, SJCK *ck2);
+
+// Address: 0x0026B020
+SJUNI sjuni_obj[64];
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's sj_uni.obj).
 void SJUNI_Error(void *obj, Sint32 ecode)
@@ -55,37 +59,41 @@ void SJUNI_Finish(void)
 
 // Address: 0x00142110
 // Status: matching
-void SJUNI_Destroy(SJUNI *sj)
+void SJUNI_Destroy(SJ sj)
 {
-	if (sj != 0) {
-		memset(sj, 0, sizeof(SJUNI));
-		sj->used = 0;
+	SJUNI *uni = (SJUNI *)sj;
+	if (uni != 0) {
+		memset(uni, 0, sizeof(SJUNI));
+		uni->used = 0;
 	}
 }
 
 // Address: 0x00142130
 // Status: matching
-void *SJUNI_GetUuid(SJUNI *sj)
+UUID *SJUNI_GetUuid(SJ sj)
 {
-	return sj->uuid;
+	SJUNI *uni = (SJUNI *)sj;
+	return uni->uuid;
 }
 
 // Address: 0x00142140
 // Status: matching
-void SJUNI_EntryErrFunc(SJUNI *sj, void (*func)(void *obj, Sint32 ecode), void *obj)
+void SJUNI_EntryErrFunc(SJ sj, void (*func)(void *obj, Sint32 ecode), void *obj)
 {
-	sj->errfn = func;
-	sj->errobj = obj;
+	SJUNI *uni = (SJUNI *)sj;
+	uni->errfn = func;
+	uni->errobj = obj;
 }
 
 // Address: 0x00142160
 // Status: matching
-void SJUNI_Reset(SJUNI *sj)
+void SJUNI_Reset(SJ sj)
 {
-	SJUNI_CK *ck = sj->pool;
+	SJUNI *uni = (SJUNI *)sj;
+	SJUNI_CK *ck = uni->pool;
 	Sint32 i;
-	sj->freelist = ck;
-	for (i = 0; i < sj->npool - 1; i++) {
+	uni->freelist = ck;
+	for (i = 0; i < uni->npool - 1; i++) {
 		ck[i].next = &ck[i + 1];
 		ck[i].ck.data = 0;
 		ck[i].ck.len = 0;
@@ -94,44 +102,46 @@ void SJUNI_Reset(SJUNI *sj)
 	ck[i].ck.data = 0;
 	ck[i].ck.len = 0;
 	for (i = 0; i < 4; i++)
-		sj->list[i] = 0;
+		uni->list[i] = 0;
 }
 
 // Address: 0x001421C0
 // Status: matching
-Sint32 SJUNI_GetNumData(SJUNI *sj, Sint32 id)
+Sint32 SJUNI_GetNumData(SJ sj, Sint32 id)
 {
+	SJUNI *uni = (SJUNI *)sj;
 	if (id >= 0 && id < 4) {
 		Sint32 n = 0;
-		SJUNI_CK *ck = sj->list[id];
+		SJUNI_CK *ck = uni->list[id];
 		while (ck != 0) {
 			n += ck->ck.len;
 			ck = ck->next;
 		}
 		return n;
 	}
-	if (sj->errfn != 0)
-		sj->errfn(sj->errobj, -3);
+	if (uni->errfn != 0)
+		uni->errfn(uni->errobj, SJ_ERR_PRM);
 	return 0;
 }
 
 // Address: 0x00142210
 // Status: matching
 // One unlock at the end of the locked region: early returns inside it move the pushes to entry.
-void SJUNI_GetChunk(SJUNI *sj, Sint32 id, Sint32 nbyte, SJCK *ck)
+void SJUNI_GetChunk(SJ sj, Sint32 id, Sint32 nbyte, SJCK *ck)
 {
+	SJUNI *uni = (SJUNI *)sj;
 	SJCK src;
 	SJCK rest;
 	SJUNI_CK *node;
 	if (id < 0 || id >= 4) {
-		if (sj->errfn != 0)
-			sj->errfn(sj->errobj, -3);
+		if (uni->errfn != 0)
+			uni->errfn(uni->errobj, SJ_ERR_PRM);
 		ck->data = 0;
 		ck->len = 0;
 		return;
 	}
 	SJCRS_Lock();
-	node = sj->list[id];
+	node = uni->list[id];
 	if (node == 0) {
 		ck->data = 0;
 		ck->len = 0;
@@ -141,10 +151,10 @@ void SJUNI_GetChunk(SJUNI *sj, Sint32 id, Sint32 nbyte, SJCK *ck)
 		if (src.len <= nbyte) {
 			ck->data = src.data;
 			ck->len = src.len;
-			sj->list[id] = node->next;
-			node->next = sj->freelist;
-			sj->freelist = node;
-		} else if (sj->mode == 1) {
+			uni->list[id] = node->next;
+			node->next = uni->freelist;
+			uni->freelist = node;
+		} else if (uni->mode == 1) {
 			SJ_SplitChunk(&src, nbyte, &src, &rest);
 			ck->data = src.data;
 			ck->len = src.len;
@@ -160,31 +170,32 @@ void SJUNI_GetChunk(SJUNI *sj, Sint32 id, Sint32 nbyte, SJCK *ck)
 
 // Address: 0x00142320
 // Status: matching
-void SJUNI_PutChunk(SJUNI *sj, Sint32 id, SJCK *ck)
+void SJUNI_PutChunk(SJ sj, Sint32 id, SJCK *ck)
 {
+	SJUNI *uni = (SJUNI *)sj;
 	SJUNI_CK **link;
 	SJUNI_CK *last;
 	SJUNI_CK *node;
 	if (id < 0 || id >= 4) {
-		if (sj->errfn != 0)
-			sj->errfn(sj->errobj, -3);
+		if (uni->errfn != 0)
+			uni->errfn(uni->errobj, SJ_ERR_PRM);
 		return;
 	}
 	if (ck->len <= 0 || ck->data == 0)
 		return;
 	SJCRS_Lock();
 	last = 0;
-	for (link = &sj->list[id]; *link != 0; link = &(*link)->next)
+	for (link = &uni->list[id]; *link != 0; link = &(*link)->next)
 		last = *link;
-	if (sj->mode == 1 && last != 0 && last->ck.data + last->ck.len == ck->data) {
+	if (uni->mode == 1 && last != 0 && last->ck.data + last->ck.len == ck->data) {
 		last->ck.len += ck->len;
 	} else {
-		node = sj->freelist;
+		node = uni->freelist;
 		if (node == 0) {
-			if (sj->errfn != 0)
-				sj->errfn(sj->errobj, -3);
+			if (uni->errfn != 0)
+				uni->errfn(uni->errobj, SJ_ERR_PRM);
 		} else {
-			sj->freelist = node->next;
+			uni->freelist = node->next;
 			node->next = 0;
 			node->ck.data = ck->data;
 			node->ck.len = ck->len;
@@ -197,64 +208,67 @@ void SJUNI_PutChunk(SJUNI *sj, Sint32 id, SJCK *ck)
 // Address: 0x00142400
 // Status: matching
 // The free-list branch and the insert path share one unlock and return.
-void SJUNI_UngetChunk(SJUNI *sj, Sint32 id, SJCK *ck)
+void SJUNI_UngetChunk(SJ sj, Sint32 id, SJCK *ck)
 {
+	SJUNI *uni = (SJUNI *)sj;
 	if (id >= 0 && id < 4) {
 		SJUNI_CK *node;
 		if (ck->len <= 0 || ck->data == 0)
 			return;
 		SJCRS_Lock();
-		node = sj->list[id];
-		if (sj->mode == 1 && node != 0 && ck->data + ck->len == node->ck.data) {
+		node = uni->list[id];
+		if (uni->mode == 1 && node != 0 && ck->data + ck->len == node->ck.data) {
 			node->ck.data = ck->data;
 			node->ck.len += ck->len;
 			SJCRS_Unlock();
 			return;
 		}
-		node = sj->freelist;
+		node = uni->freelist;
 		if (node == 0) {
-			if (sj->errfn != 0)
-				sj->errfn(sj->errobj, -3);
+			if (uni->errfn != 0)
+				uni->errfn(uni->errobj, SJ_ERR_PRM);
 		} else {
-			sj->freelist = node->next;
+			uni->freelist = node->next;
 			node->next = 0;
 			node->ck.data = ck->data;
 			node->ck.len = ck->len;
-			node->next = sj->list[id];
-			sj->list[id] = node;
+			node->next = uni->list[id];
+			uni->list[id] = node;
 		}
 		SJCRS_Unlock();
 		return;
 	}
-	if (sj->errfn != 0)
-		sj->errfn(sj->errobj, -3);
+	if (uni->errfn != 0)
+		uni->errfn(uni->errobj, SJ_ERR_PRM);
 }
 
 // Address: 0x001424D0
 // Status: matching
-Sint32 SJUNI_IsGetChunk(SJUNI *sj, Sint32 id, Sint32 nbyte, Sint32 *rbyte)
+Sint32 SJUNI_IsGetChunk(SJ sj, Sint32 id, Sint32 nbyte, Sint32 *rbyte)
 {
+	SJUNI *uni = (SJUNI *)sj;
 	SJCK ck;
 	*rbyte = 0;
 	if (id >= 0 && id < 4) {
-		SJUNI_CK *node = sj->list[id];
+		SJUNI_CK *node = uni->list[id];
 		if (node != 0) {
 			ck = node->ck;
 			*rbyte = ck.len;
-			if (sj->mode == 1)
+			if (uni->mode == 1)
 				return ck.len >= nbyte;
 			return ck.len == nbyte;
 		}
-	} else if (sj->errfn != 0) {
-		sj->errfn(sj->errobj, -3);
+	} else if (uni->errfn != 0) {
+		uni->errfn(uni->errobj, SJ_ERR_PRM);
 	}
 	return 0;
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's sj_uni.obj).
-Sint32 SJUNI_GetNumChunk(SJUNI *sj, Sint32 id)
+Sint32 SJUNI_GetNumChunk(SJ sj, Sint32 id)
 {
-	SJUNI_CK *ck = sj->list[id];
+	SJUNI *uni = (SJUNI *)sj;
+	SJUNI_CK *ck = uni->list[id];
 	Sint32 n = 0;
 	while (ck != 0) {
 		ck = ck->next;
@@ -264,9 +278,10 @@ Sint32 SJUNI_GetNumChunk(SJUNI *sj, Sint32 id)
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's sj_uni.obj).
-Sint32 SJUNI_GetNumChainPool(SJUNI *sj)
+Sint32 SJUNI_GetNumChainPool(SJ sj)
 {
-	SJUNI_CK *ck = sj->freelist;
+	SJUNI *uni = (SJUNI *)sj;
+	SJUNI_CK *ck = uni->freelist;
 	Sint32 n = 0;
 	while (ck != 0) {
 		ck = ck->next;
@@ -275,14 +290,10 @@ Sint32 SJUNI_GetNumChainPool(SJUNI *sj)
 	return n;
 }
 
-/* The vtable is the second half of mw_snd.c's lsc_mark_sjuni_vtbl. */
-extern unsigned long lsc_mark_sjuni_vtbl[16];
-extern const Uint32 sjuni_uuid[4];
-
 // Not in the image: unused, dropped by /OPT:REF (in CRI's sj_uni.obj).
-SJUNI *SJUNI_Create(Sint8 mode, SJUNI_CK *pool, Sint32 size)
+SJ SJUNI_Create(Sint32 mode, Sint8 *work, Sint32 wksize)
 {
-	SJUNI *sj;
+	SJUNI *uni;
 	Sint32 i;
 	for (i = 0; i < 64; i++) {
 		if (sjuni_obj[i].used == 0)
@@ -290,23 +301,28 @@ SJUNI *SJUNI_Create(Sint8 mode, SJUNI_CK *pool, Sint32 size)
 	}
 	if (i == 64)
 		return 0;
-	sj = &sjuni_obj[i];
-	sj->mode = mode;
-	sj->used = 1;
-	sj->vtbl = &lsc_mark_sjuni_vtbl[4];
-	sj->uuid = (void *)sjuni_uuid;
-	sj->pool = pool;
-	sj->npool = size / 16;
-	sj->errfn = (void (*)(void *, Sint32))SJUNI_Error;
-	sj->errobj = sj;
-	SJUNI_Reset(sj);
-	return sj;
+	uni = &sjuni_obj[i];
+	uni->mode = mode;
+	uni->used = 1;
+	uni->vtbl = &sjuni_vtbl;
+	uni->uuid = (UUID *)&sjuni_uuid;
+	uni->pool = (SJUNI_CK *)work;
+	uni->npool = wksize / 16;
+	uni->errfn = SJUNI_Error;
+	uni->errobj = uni;
+	SJUNI_Reset((SJ)uni);
+	return (SJ)uni;
 }
 
-/* The object's id, which SJUNI_Create stores and SJUNI_GetUuid returns; it is plain constant data and stays. */
-extern const Uint32 sjuni_uuid[4];
+// Address: 0x0022DCF0
+SJ_IF sjuni_vtbl = {
+	0, 0, 0,
+	SJUNI_Destroy, SJUNI_GetUuid, SJUNI_Reset, SJUNI_GetChunk, SJUNI_UngetChunk,
+	SJUNI_PutChunk, SJUNI_GetNumData, SJUNI_IsGetChunk, SJUNI_EntryErrFunc
+};
+
 // Address: 0x001DFFB4
-const Uint32 sjuni_uuid[4] = { 0x2e534fa3, 0x11d2af97, 0x600027a5, 0xbc489408 };
+const UUID sjuni_uuid = { 0x2e534fa3, 0xaf97, 0x11d2, { 0xa5, 0x27, 0x00, 0x60, 0x08, 0x94, 0x48, 0xbc } };
 
 // Address: 0x00261748
 Sint32 sjuni_init_cnt = 0;

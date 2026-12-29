@@ -36,9 +36,6 @@ extern void ADXRNA_ExecServer(void);
 extern void LSC_ExecServer(void);
 
 extern ADX_TALK adxt_obj[16];
-extern float adxt_diff_av;
-extern void (*ahxdetachfunc)(ADXT adxt);
-extern Sint32 adxt_time_unit;
 extern Sint32 adxt_time_mode;
 extern Sint32 adxt_time_adjust_cnt;
 extern Sint32 adxt_svrcnt;
@@ -46,6 +43,21 @@ extern Sint32 adxt_svrcnt_rna;
 extern Sint32 adxt_svrcnt_adxf;
 extern Sint32 adxt_svrcnt_adxstm;
 extern Uint32 adxt_vsync_cnt;
+
+// Address: 0x0027DBA0
+float adxt_diff_av;
+
+// Address: 0x0027DBA4
+void (*ahxdetachfunc)(ADXT adxt);
+
+// Address: 0x0027DBA8
+Sint32 adxt_time_unit;
+
+extern Sint32 ADXRNA_DiscardData(ADXRNA rna, Sint32 nsmpl);
+extern Sint32 ADXRNA_GetNumData(ADXRNA rna);
+extern Sint32 ADXB_GetLpStartOfst(ADXSJD sjd);
+extern void ADXSJD_EntryFltFunc(ADXSJD sjd, void (*func)(), void *obj);
+extern Sint32 mwRnaGetPitch(ADXRNA rna, Sint32 *transps, Sint32 *detune);
 
 // Address: 0x0013A570
 // Status: matching
@@ -112,6 +124,12 @@ void ADXT_Stop(ADXT adxt)
 			adxt->sji->vtbl->Reset(adxt->sji);
 	}
 	ADXT_StopWithoutLsc(adxt);
+}
+
+// The linker folds it into ADXSTM_GetStat.
+Sint32 ADXT_GetStat(ADXT adxt)
+{
+	return adxt->stat;
 }
 
 // Address: 0x0013A720
@@ -280,6 +298,25 @@ void ADXT_Pause(ADXT adxt, Sint32 sw)
 	ADXCRS_Unlock();
 }
 
+// Not in the image: unused, dropped by /OPT:REF.
+Sint32 ADXT_DiscardSmpl(ADXT adxt, Sint32 nsmpl)
+{
+	Sint32 ncount, tscale;
+	Sint32 mode;
+	Sint32 ret;
+	if (adxt->pause_flag == 0)
+		return 0;
+	ret = ADXRNA_DiscardData(adxt->rna, nsmpl);
+	ADXT_ExecServer();
+	mode = adxt_time_mode;
+	adxt_time_mode = 0;
+	ADXT_GetTime(adxt, &ncount, &tscale);
+	adxt_time_mode = mode;
+	adxt->tvofst = (Sint32)((float)ncount / tscale * adxt_time_unit);
+	adxt->svcnt = adxt_vsync_cnt;
+	return ret;
+}
+
 // Address: 0x0013AB80
 // Status: matching
 void ADXT_Destroy(ADXT adxt)
@@ -315,6 +352,26 @@ void ADXT_Destroy(ADXT adxt)
 	memset(adxt, 0, sizeof(ADX_TALK));
 	adxt->used = 0;
 	ADXCRS_Unlock();
+}
+
+// Not in the image: unused, dropped by /OPT:REF.
+void ADXT_GetTimeSfreq2(ADXT adxt, Sint32 *ncount, Sint32 *tscale)
+{
+	Sint32 n;
+	if (adxt->stat == 3 || adxt->stat == 4) {
+		*tscale = ADXSJD_GetSfreq(adxt->sjd);
+		n = adxt->decofst + ADXB_GetLpStartOfst(adxt->sjd) - ADXRNA_GetNumData(adxt->rna) - ADXT_GetNumSmplObuf(adxt, 0);
+		*ncount = n;
+	} else if (adxt->stat == 5) {
+		*ncount = ADXSJD_GetTotalNumSmpl(adxt->sjd);
+		*tscale = ADXSJD_GetSfreq(adxt->sjd);
+		*ncount = 16 / ADXSJD_GetOutBps(adxt->sjd) * *ncount;
+		*ncount += adxt->decofst;
+	} else {
+		*ncount = 0;
+		*tscale = 1;
+	}
+	*ncount += adxt->time_ofst;
 }
 
 // Address: 0x0013AC80
@@ -421,6 +478,5 @@ Sint32 adxt_svrcnt_adxf = 0;
 // Address: 0x0025ED4C
 Sint32 adxt_svrcnt_adxstm = 0;
 
-// Layout: stand-in (one array for the .bss up to adxt_init_cnt that no code in the image reads; the variables it covers are not known)
 // Address: 0x0025ED50
-unsigned char adxt_svrcnt_hndl[0x108] = {0};
+Sint32 adxt_svrcnt_hndl = 0;

@@ -1,18 +1,17 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* The initialization of the LSC library: its version string, read so that the linker keeps it, and the reference count. */
 #include "cri_lsc.h"
 
-extern LSC lsc_obj[16];
 extern void (*lsc_stat_func)(void *obj, void *msg);
 extern void *lsc_stat_obj1;
 extern void *lsc_stat_obj2;
 
 extern void LSC_CallErrFunc(const char *msg, ...);
+extern void LSC_EntryErrFunc(void (*func)(void *obj, Char8 *msg), void *obj);
 extern char *strncpy(char *, const char *, unsigned int);
 extern void ADXSTM_Stop(void *stm);
 extern void lsc_ExecHndl(LSC *lsc);
 extern void LSC_Stop(LSC *lsc);
-
 
 extern Sint32 lsc_init_cnt;
 
@@ -27,6 +26,9 @@ void lsc_DeleteSvrInt(void)
 }
 
 extern char * const volatile lsc_build;
+
+// Address: 0x0026E420
+LSC lsc_obj[16];
 // Address: 0x001DFF50
 char * const volatile lsc_build = "\nLSC Ver 2.04 Build:Dec 10 2001 17:51:35\n";
 
@@ -60,6 +62,9 @@ void LSC_Finish(void)
 		LSC_EntryErrFunc(0, 0);
 	}
 }
+
+// Address: 0x0022DCE0
+char lsc_obj_mark[16] = "MARK:lsc_obj";
 
 // Address: 0x00261740
 Sint32 lsc_init_cnt = 0;

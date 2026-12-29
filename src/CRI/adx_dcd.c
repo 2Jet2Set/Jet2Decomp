@@ -91,7 +91,7 @@ Sint32 ADX_DecodeInfo(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, Sint
 // Status: matching
 // Checks the ADPCM2 header (header size at least 0xE) and returns its loop flag.
 // The magic is read with CRI_BE16S (movzx r16,[p+1]; mov rh,[p]).
-Sint32 ADX_DecodeInfoExADPCM2(Uint8 *buf, Sint32 siz, Sint16 *lpflg)
+Sint32 ADX_DecodeInfoExADPCM2(Uint8 *buf, Sint32 siz, Sint16 *cof)
 {
 	if (siz < 0x12)
 		return -1;
@@ -104,7 +104,7 @@ Sint32 ADX_DecodeInfoExADPCM2(Uint8 *buf, Sint32 siz, Sint16 *lpflg)
 	}
 	{
 		Uint16 v = *(Uint16 *)(buf + 0x10);
-		*lpflg = (Sint16)(((v >> 8) | (v << 8)));
+		*cof = (Sint16)(((v >> 8) | (v << 8)));
 	}
 	return 0;
 }

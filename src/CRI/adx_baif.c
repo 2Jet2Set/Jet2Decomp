@@ -1,4 +1,4 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* CRI ADXB's AIFF support: adx_baif.obj of the CRI ADX library. The chunk walker, the magic check, the header
    parser and setup and the converters. AIFF_GetInfo takes the buffer in eax: a static function of this unit, so the
    compiler picks a register convention for it. An AIFF word is read as a little-endian value assembled from bytes
@@ -12,8 +12,7 @@
 #define SWAP16(x) ((((x) << 8) & 0xff00) | (((x) >> 8) & 0xff))
 #define SWAP32(x) ((((x) << 24) & 0xff000000) | (((x) << 8) & 0xff0000) | (((x) >> 8) & 0xff00) | (((x) >> 24) & 0xff))
 
-extern void ADXB_ExecOneAu16(ADXB_OBJ *b);
-extern void ADXB_ExecOneAu8(ADXB_OBJ *b);
+extern Sint32 ADXPD_GetStat(void *pd);
 extern int memcmp(const void *, const void *, unsigned int);
 
 // Walks the chunks of an AIFF file: the COMM chunk gives the channel count, the sample
@@ -143,7 +142,7 @@ Sint32 ADX_DecodeInfoAiff(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, 
 // Fills the ADXB handle from an AIFF header; returns the data offset or 0.
 // Address: 0x00144570
 // Status: matching
-// The copies follow the order of ADXB_DecodeHeaderAu (adx_bau.c): dec.nch, lpflg, dec.bsize ... dec.stride.
+// The copies follow the order of ADXB_DecodeHeaderAu (adx_bau.c): dec.nch, cof, dec.bsize ... dec.stride.
 Sint32 ADXB_DecodeHeaderAiff(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 {
 	Sint16 dataofst;
@@ -151,7 +150,7 @@ Sint32 ADXB_DecodeHeaderAiff(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 	if (ADX_DecodeInfoAiff(buf, siz, &dataofst, &b->fmt, &b->bps, &b->bsize, &b->nch, &b->sfreq, &b->nsmpl, &b->smplblk) < 0)
 		return 0;
 	b->dec.nch = b->nch;
-	b->lpflg = 0;
+	b->cof = 0;
 	b->dec.bsize = b->bsize;
 	b->dec.smplblk = b->smplblk;
 	b->dec.buf = (Sint16 *)b->pcmbuf;
@@ -177,13 +176,90 @@ Sint32 ADXB_DecodeHeaderAiff(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 	return dataofst;
 }
 
+// The linker folds the two converters into ADXB_ExecOneAu16 and ADXB_ExecOneAu8.
+void ADXB_ExecOneAiff16(ADXB_OBJ *b)
+{
+	Uint16 *src = (Uint16 *)b->dec.src;
+	if (b->stat == 1) {
+		if (ADXPD_GetStat(b->pd) == 0) {
+			Sint32 n;
+			Sint32 i;
+			Uint16 *dst;
+			b->getwr(b->getwr_obj, &b->dec.pos, &b->dec.room, &b->dec.total);
+			n = b->dec.end - b->dec.pos;
+			if (n > b->dec.room)
+				n = b->dec.room;
+			if (n > b->dec.srcblk)
+				n = b->dec.srcblk;
+			dst = (Uint16 *)b->dec.buf + b->dec.pos;
+			if (b->nch == 2) {
+				Uint16 *dst2 = (Uint16 *)b->dec.buf + b->dec.stride + b->dec.pos;
+				for (i = 0; i < n; i++) {
+					Uint16 l = src[i * 2];
+					dst[i] = (Uint16)((l >> 8) | (l << 8));
+					l = src[i * 2 + 1];
+					dst2[i] = (Uint16)((l >> 8) | (l << 8));
+				}
+			} else {
+				for (i = 0; i < n; i++) {
+					Uint16 v = src[i];
+					dst[i] = (Uint16)((v >> 8) | (v << 8));
+				}
+			}
+			b->decnsmpl = n;
+			b->decdtlen = b->nch * n * 2;
+			b->stat = 2;
+		}
+	}
+	if (b->stat == 2) {
+		b->addwr(b->addwr_obj, b->decdtlen, b->decnsmpl);
+		b->stat = 3;
+	}
+}
+
+void ADXB_ExecOneAiff8(ADXB_OBJ *b)
+{
+	Uint8 *src = (Uint8 *)b->dec.src;
+	if (b->stat == 1) {
+		if (ADXPD_GetStat(b->pd) == 0) {
+			Sint32 n;
+			Sint32 i;
+			Sint16 *dst;
+			b->getwr(b->getwr_obj, &b->dec.pos, &b->dec.room, &b->dec.total);
+			n = b->dec.end - b->dec.pos;
+			if (n > b->dec.room)
+				n = b->dec.room;
+			if (n > b->dec.srcblk)
+				n = b->dec.srcblk;
+			dst = b->dec.buf + b->dec.pos;
+			if (b->nch == 2) {
+				Sint16 *dst2 = b->dec.buf + b->dec.stride + b->dec.pos;
+				for (i = 0; i < n; i++) {
+					dst[i] = (Sint16)(src[i * 2] << 8);
+					dst2[i] = (Sint16)(src[i * 2 + 1] << 8);
+				}
+			} else {
+				for (i = 0; i < n; i++)
+					dst[i] = (Sint16)(src[i] << 8);
+			}
+			b->decnsmpl = n;
+			b->decdtlen = b->nch * n;
+			b->stat = 2;
+		}
+	}
+	if (b->stat == 2) {
+		b->addwr(b->addwr_obj, b->decdtlen, b->decnsmpl);
+		b->stat = 3;
+	}
+}
+
 // Selects the sample converter of an AIFF stream (8 bit or 16 bit big-endian).
 // Address: 0x00144650
 // Status: matching
 void ADXB_ExecOneAiff(ADXB_OBJ *b)
 {
 	if (b->enc == 1)
-		ADXB_ExecOneAu8(b);
+		ADXB_ExecOneAiff8(b);
 	else
-		ADXB_ExecOneAu16(b);
+		ADXB_ExecOneAiff16(b);
 }

@@ -1,22 +1,22 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* CRI's linked stream control (LSC): lsc_svr.obj of the CRI ADX library. The server's steps for one entry of the
    list, start, read and end, and lsc_ExecHndl, which LSC_ExecServer (lsc.c) calls for each handle. */
 #include "cri_lsc.h"
 
 extern char lsc_fname[39];
 extern void LSC_CallErrFunc(const char *fmt, ...);
-extern Sint32 ADXT_GetStat(void *stm);
-extern void *ADXSTM_OpenFnameRangeExRt(const char *fname, Sint32 a, Sint32 b, Sint32 c, SJ sj);
+extern Sint32 ADXSTM_GetStat(void *stm);
+extern Sint32 ADXB_GetSfreq(void *stm);
+extern void *ADXSTM_OpenFileRangeExRt(const char *fname, void *dir, Sint32 ofst, Sint32 nsct, SJ sj);
 extern void ADXSTM_SetBufSize(void *stm, Sint32 minlen, Sint32 maxlen);
 extern Sint32 ADXSTM_Seek(void *stm, Sint32 off);
 extern Sint32 ADXSTM_Tell(void *stm);
 extern void ADXSTM_Start(void *stm);
 extern void ADXSTM_Close(void *stm);
 extern void LSC_CallStatFunc(void);
-extern Sint32 LSC_EntryFileRange(LSC *lsc, char *name, Sint32 a, Sint32 b, Sint32 c);
+extern Sint32 LSC_EntryFileRange(LSC *lsc, const char *fname, void *dir, Sint32 ofst, Sint32 nsct);
 extern void *memcpy(void *, const void *, unsigned int);
 #pragma intrinsic(memcpy)
-extern Sint32 ADXB_GetSfreq(void *stm);
 
 // Address: 0x00142F90
 // Status: matching
@@ -29,7 +29,7 @@ void lsc_StatWait(LSC *lsc)
 	Sint32 nsct;
 	if (lsc->nstm > 0) {
 		if (lsc->stm == 0) {
-			lsc->stm = ADXSTM_OpenFnameRangeExRt(ent->name, ent->dir, ent->ofst, ent->nsct, lsc->sj);
+			lsc->stm = ADXSTM_OpenFileRangeExRt(ent->name, ent->dir, ent->ofst, ent->nsct, lsc->sj);
 			if (lsc->stm == 0)
 				LSC_CallErrFunc("E0004: Can not open '%s'", ent->name);
 			nsct = (ADXB_GetSfreq(lsc->stm) + 2047) / 2048;
@@ -63,7 +63,7 @@ void lsc_StatRead(LSC *lsc)
 		return;
 	}
 	ent = &lsc->ent[lsc->curIdx];
-	stat = ADXT_GetStat(lsc->stm);
+	stat = ADXSTM_GetStat(lsc->stm);
 	if (stat == 4) {
 		lsc->stat = 3;
 	} else if (stat == 2) {
@@ -80,18 +80,18 @@ void lsc_StatRead(LSC *lsc)
 // ran out and, in mode 1, reports the finished entry through LSC_EntryFileRange.
 void lsc_StatEnd(LSC *lsc)
 {
-	Sint32 a = 0;
-	Sint32 b = 0;
-	Sint32 c = 0;
+	void *dir = 0;
+	Sint32 ofst = 0;
+	Sint32 nsct = 0;
 	if (lsc->stm != 0) {
 		ADXSTM_Close(lsc->stm);
 		lsc->stm = 0;
 		if (lsc->lpFlg == 1) {
 			LSC_ENT *ent = &lsc->ent[lsc->curIdx];
 			memcpy(lsc_fname, ent->name, 39);
-			a = ent->dir;
-			b = ent->ofst;
-			c = ent->nsct;
+			dir = ent->dir;
+			ofst = ent->ofst;
+			nsct = ent->nsct;
 		}
 		lsc->nstm--;
 		lsc->curIdx = (lsc->curIdx + 1) % 16;
@@ -100,7 +100,7 @@ void lsc_StatEnd(LSC *lsc)
 			lsc->stat = 1;
 		}
 		if (lsc->lpFlg == 1)
-			LSC_EntryFileRange(lsc, lsc_fname, a, b, c);
+			LSC_EntryFileRange(lsc, lsc_fname, dir, ofst, nsct);
 	}
 }
 

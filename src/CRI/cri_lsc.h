@@ -7,7 +7,7 @@
 typedef struct {
 	Sint32 stmId;
 	char name[0x28];
-	Sint32 dir;
+	void *dir;
 	Sint32 ofst;
 	Sint32 nsct;
 	Sint32 stmStat;

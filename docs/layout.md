@@ -336,6 +336,18 @@ linker's listing; a change that adds or drops a COMDAT can be tried against the 
 - A perfect set of keepers decides only 5 to 16% of `.text`'s bytes at their original addresses; the order of objects
   and the sizes of slots hold the rest. But an array that gives the right keepers gives the right bytes.
 
+### Three classes
+
+The first two pivots cut the array of `.text` into three classes that are sorted apart: the small entries (keys up to
+(0, 108)), the middle ones (up to (4, 58), the key of the array's last entry, which is the first pivot) and the large
+ones. A class sees nothing of the others but how many of their entries stand among its own, so each is solved alone
+with the other two held.
+
+The classes stay apart as long as three things hold: each keeps its count, the last slot keeps its key, and the slot in
+the middle of the array, a sample of the first partition, holds a small entry. A change that adds small entries behind
+the middle and takes as many out ahead of it moves the middle. Taking two large entries from behind it for each small
+one ahead of it puts it back: the array is then two slots shorter and its middle one slot earlier, on the entry it held.
+
 ### How qsort places a twin
 
 `qsort` leaves a range of all-equal keys as it is, so the order of a run of twins comes only from swaps made while it
@@ -461,6 +473,38 @@ CBatchBuffer's run, three places ahead of CPlayer's stand-ins. A stand-in of tha
 CSquadEnemy's deleting destructor in the middle where it sampled `length_error`'s constructor. Moving one (2, 33)
 stand-in from `fold_CMarquee.cpp` to `fold_MissionOverlay.cpp` brings the sample back, and the real link keeps every
 set.
+
+A change of several library members at once puts hundreds of slots under another key, and laid on the stand-ins of
+before it leaves half of the sets wrong, which is what chance gives. Then the keys are searched for again:
+
+- The array is first given its shape: each class has the count it had, and the middle and the last slot hold what they
+  held. A class that is an entry short gets one more of the library's own unused functions.
+- The first two partitions pour the entries of one class into the places of another, so an entry of another class shifts
+  every pour behind it, and a class of the right count still gets its entries in another order. Stand-ins near the
+  change take another class until each class's range gets the solved array's keys place by place; then each stand-in
+  takes the key of its place. Only the functions that are new or moved stay off, and a large class closes from there in
+  seconds.
+- From there every stand-in keeps its place and its class and only its key changes. The classes don't touch one another,
+  so each is searched alone.
+- The keys of the stand-ins of every library may change, not only those near the change or in its library. With the
+  game's and XAPI's alone the small class can't be closed; with MUSASHI's and the runtime's it takes minutes.
+- The search starts from an arrangement with a few sets wrong, aims at one of them, puts right what that breaks, and
+  keeps the best few arrangements. The count of entries stays as it is: one stand-in more, at any object's edge,
+  leaves fifty sets or more wrong.
+- An arrangement with one set wrong is common and often can't close. The pivots above a set's range decide it: which
+  stand-ins lie on each side of them fixes the order in which the range gets its entries, and no key inside the range
+  changes that. Stand-ins change sides until every set can come right by itself, and only then are the keys searched.
+- The range is closed in pieces, cut at its pivots. A key that stays on its side of a cut leaves the other pieces as
+  they are, and with one piece closed a third to a half of all changes across the cut keep it closed, so the piece
+  beside it can be tried from ever new arrangements.
+- A kept copy that is far from its range's ends gets ahead of its twins as the middle sample of a range whose two ends
+  hold a smaller and a larger key, or when each twin ahead of it is thrown back. Such a set is held by the slots that
+  place the range's middle, not by the stand-ins beside it.
+- In a block of equal keys, such as the 452 functions of (2, 32), most of them deleting destructors, a twin is thrown
+  back only as the middle entry of a pass whose last entry has a smaller key and lies behind the kept copy. That pass
+  takes every entry up to the smaller key out of the block, so there are no more such passes than smaller keys. A set
+  that stays wrong there wants a search that measures how far the middles of those passes are from the twins, and only
+  in the passes that still hold the kept copy. One that counts wrong sets alone gives it no direction.
 
 ### Other arrays
 
@@ -643,8 +687,9 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   function the link threw away, and is held here by a marked stand-in function or, for a string, by an unreferenced
   `extern __declspec(selectany) const char * const name = "...";`. The declspec has to come first: written after
   `const` in C++ it makes a plain word that the link keeps. The pointer is a COMDAT the link drops, and its string stays
-  among the object's global strings, first if the pointer is defined last ("%s %d" at 0x1CA3DC, lsc.c's E0004 in
-  lsc_held.c, mw_rna's E1205 defined ahead of the version string).
+  among the object's global strings, first if the pointer is defined last ("%s %d" at 0x1CA3DC). When the library's
+  function is known it is written, and the constant stands in it: lsc.c's E0004 in LSC_EntryFname, mw_rna's E1205 in
+  mwRnaFlush.
 - `extern const __declspec(selectany)` tables are a COMDAT each and come out in reverse definition order, ahead of the
   plain data, with a string literal right behind the definition that names it (adx_fini.c). The gate checks the base of
   every section of one name, and each COMDAT is a base of its own, so only the link shows their order. Defining them
@@ -714,18 +759,23 @@ it does:
 - A tentative definition in a `.c` file is a COMMON. Link.Exe puts commons behind every object's `.bss`, one run per
   library in search order (the command line's objects make one run ahead of them), each run in the reverse of the order
   the definitions were read: the member loaded last comes first, and each member's commons are in the reverse of its
-  symbol table, where the compiler writes them in an order of its own that depends on the names. This was measured with
-  four objects of two commons each, linked as objects and from two libraries. A common is aligned on the smallest power
-  of two that holds it, 32 at most. `/OPT:REF` drops one that no live code names (crt0dat's `__env_initialized`), and
-  a name that another object defines with a value is no common (crt0dat's `_FPinit`). The librarian lists
-  a common as it lists any definition, so a member can be loaded for one. A C++ unit can't make a common.
+  symbol table, where the compiler writes them in an order of its own that depends on the names (two that tie keep the
+  order they are defined in). This was measured with four objects of two commons each, linked as objects and from two
+  libraries. A common is aligned on the smallest power of two that holds it, 32 at most. `/OPT:REF` drops one that no
+  live code names (crt0dat's `__env_initialized`), and a name that another object defines with a value is no common
+  (crt0dat's `_FPinit`). The librarian lists a common as it lists any definition, so a member can be loaded for one. A
+  C++ unit can't make a common.
 - The image's runs follow the rule: CRI's in the reverse of its members' load order (adx_xpnd.obj's adxpd_obj first,
   adx_tlk.obj's last), xapilib's from pool.obj to thread.obj, and libcmt's from `__piob` to `__ptd_glob`. The runtime's
   are written where the 4361 library's members have them: `__ptd_glob` in tidtable, `__mbctype_initialized`,
   `__onexitbegin` and `__onexitend` in crt0dat (mbctype and onexit only use them), `__active_heap` in heapinit,
-  `__pioinfo` and `_nhandle` in ioinit, the multibyte tables in mbctype, and `__piob` and `_nstream` in file. CRI's and
-  XAPI's stand in one object per library, `COMM` lines last address first
-  ([The release link](open.md#the-release-link)).
+  `__pioinfo` and `_nhandle` in ioinit, the multibyte tables in mbctype, and `__piob` and `_nstream` in file. CRI's are
+  written in the members the SDK library's symbol tables name. XAPI's stand in one object, `COMM` lines last address
+  first ([The release link](open.md#the-release-link)).
+- Since the compiler orders a member's commons by their names, the order is evidence for the names. CRI's are the SDK
+  library's wherever it has them, and every member comes out in the image's order but adx_mwin, whose thread handles
+  can't be the SDK's `_thrdhn` words: `adxm_safe_hThread` and its kind fit the order beside the SDK's `_tid` words.
+  mw_sdds's `mwg_ds_wait_time` and adx_mwin's `adxm_v2_` words, which the SDK lacks, are ours and fit too.
 - CRI's object-local variables lie in each object's `.bss` in link order (0x25ED30 to 0x261794), written `= {0}`. The
   SDK library's objects name them and say which are static (svm.obj's lock, unlock, server table and callbacks).
 - The game's globals from 0x251DD8 are the `.bss` of the objects behind CParticleSystem: PadHost's four (explicit zeros,

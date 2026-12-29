@@ -6,8 +6,10 @@
 extern void ADXSTM_Init(void);
 extern void ADXSTM_Finish(void);
 
-extern ADX_TALK adxt_obj[16];
 extern Uint32 adxt_vsync_cnt;
+
+// Address: 0x0027D120
+ADX_TALK adxt_obj[16];
 
 // Address: 0x0013AFB0
 // Status: matching
@@ -49,7 +51,7 @@ void ADXT_Finish(void)
 		ADXCRS_Unlock();
 		ADXCRS_Lock();
 		ADXSJD_Finish();
-		ADXERR_Init();
+		ADXERR_Finish();
 		SJMEM_Finish();
 		SJRBF_Finish();
 		SJUNI_Finish();
@@ -74,7 +76,3 @@ Uint32 adxt_vsync_cnt = 0;
 
 // Address: 0x0025EE64
 Sint32 adxwin_init_flag = 0;
-
-// Layout: stand-in (one array for the .bss up to adxm_init_level that no code in the image reads; the variables it covers are not known)
-// Address: 0x0025EE68
-unsigned char adxwin_thread_kill_flag[0x120] = {0};

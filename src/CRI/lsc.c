@@ -1,4 +1,4 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* CRI's linked stream control (LSC): lsc.obj of the CRI ADX library. An LSC handle is a 0x438 byte slot of a 12
    entry table with a list of 16 files. */
 #include "cri_lsc.h"
@@ -10,7 +10,10 @@ extern void *lsc_stat_obj2;
 
 extern void LSC_CallErrFunc(const char *msg, ...);
 extern char *strncpy(char *, const char *, unsigned int);
+extern void *ADXSTM_OpenFnameEx(const char *fname, SJ sj);
+extern Sint32 ADXB_GetSfreq(void *stm);
 extern void ADXSTM_Stop(void *stm);
+extern void ADXSTM_Close(void *stm);
 extern void lsc_ExecHndl(LSC *lsc);
 extern void LSC_Stop(LSC *lsc);
 
@@ -31,17 +34,14 @@ LSC *lsc_Alloc(void)
 
 // Address: 0x0013C600
 // Status: matching
-// Quality: stand-in (the joint argument is copied into a local of its own only for where it is kept)
-// The handle is a local copy and the lock word its own local, which is homed in the argument's dead
-// slot. The unlock and the return are one join, which VC7 copies into both arms: that gives the
+// The unlock and the return are one join, which VC7 copies into both arms: that gives the
 // original's `mov eax, esi` on the failure path, where an explicit `return 0` gives xor.
 LSC *LSC_Create(SJ sj)
 {
-	SJ s = sj;
 	LSC *lsc;
 	Sint32 lock;
 	Sint32 i;
-	if (s == 0) {
+	if (sj == 0) {
 		LSC_CallErrFunc("E0001: Illigal parameter=sj (LSC_Create)");
 		return 0;
 	}
@@ -50,9 +50,9 @@ LSC *LSC_Create(SJ sj)
 	if (lsc == 0) {
 		LSC_CallErrFunc("E0002: Not enough instance (LSC_Create)");
 	} else {
-		lsc->sj = s;
+		lsc->sj = sj;
 		lsc->stat = 0;
-		lsc->ibufSize = s->vtbl->GetNumData(s, 1) + s->vtbl->GetNumData(s, 0);
+		lsc->ibufSize = sj->vtbl->GetNumData(sj, 1) + sj->vtbl->GetNumData(sj, 0);
 		lsc->reloadSct = (lsc->ibufSize * 8) / 10;
 		for (i = 0; i < 16; i++)
 			lsc->ent[i].stmStat = 0;
@@ -68,7 +68,7 @@ LSC *LSC_Create(SJ sj)
 // number plus one (0 after 0x7fffffff), the name (at most 0x28 bytes), three values supplied
 // by the caller and zero progress. Returns the serial number, or -1 when the ring is full or
 // a parameter is missing. A waiting LSC (stat 1) becomes stat 2.
-Sint32 LSC_EntryFileRange(LSC *lsc, const char *fname, Sint32 a, Sint32 b, Sint32 c)
+Sint32 LSC_EntryFileRange(LSC *lsc, const char *fname, void *dir, Sint32 ofst, Sint32 nsct)
 {
 	LSC_ENT *ent;
 	Sint32 prev;
@@ -91,9 +91,9 @@ Sint32 LSC_EntryFileRange(LSC *lsc, const char *fname, Sint32 a, Sint32 b, Sint3
 	ent = &lsc->ent[lsc->appendIdx];
 	ent->stmId = n;
 	strncpy(ent->name, fname, 0x28);
-	ent->ofst = b;
-	ent->nsct = c;
-	ent->dir = a;
+	ent->ofst = ofst;
+	ent->nsct = nsct;
+	ent->dir = dir;
 	ent->stmStat = 0;
 	ent->rdSct = 0;
 	lsc->nstm++;
@@ -305,6 +305,21 @@ void LSC_Destroy(LSC *lsc)
 	}
 }
 
+// Not in the image: unused, dropped by /OPT:REF (in CRI's lsc.obj). The linker keeps this object's copy of
+// the message E0004, which lsc_svr.c uses too.
+Sint32 LSC_EntryFname(LSC *lsc, const char *fname)
+{
+	void *stm = ADXSTM_OpenFnameEx(fname, lsc->sj);
+	Sint32 nsct;
+	if (stm == 0) {
+		LSC_CallErrFunc("E0004: Can not open '%s'", fname);
+		return -1;
+	}
+	nsct = (ADXB_GetSfreq(stm) + 2047) / 2048;
+	ADXSTM_Close(stm);
+	return LSC_EntryFileRange(lsc, fname, 0, 0, nsct);
+}
+
 // Not in the image: unused, dropped by /OPT:REF (in CRI's lsc.obj).
 void LSC_Start(LSC *lsc)
 {
@@ -320,8 +335,6 @@ void LSC_Start(LSC *lsc)
 		lsc->stat = 1;
 }
 
-extern void LSC_EntryErrFunc(void *func, void *obj);
-extern Sint32 lsc_init_cnt;
 
 // Address: 0x0025EFF4
 void (*lsc_stat_func)(void *obj, void *msg) = 0;

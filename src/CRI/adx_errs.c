@@ -1,16 +1,19 @@
 // CompileFlags: /O2 /Gy
 /* CRI ADX's error messages (ADXERR): adx_errs.obj of the CRI ADX library. A message is collected in a 256 byte
    buffer and handed to the registered error function and the platform's error output. */
-#include "fold_adx_errs.h"
 #include "cri_ext.h"
 
 extern char *strncpy(char *, const char *, unsigned int);
 extern char *strncat(char *, const char *, unsigned int);
+extern unsigned int strlen(const char *);
+#pragma intrinsic(strlen)
 extern void SVM_CallErr(const char *msg);
 
-extern char adxerr_msg[256];
 extern void (*adxerr_func)(void *obj, const char *msg);
 extern void *adxerr_obj;
+
+// Address: 0x0027BC20
+char adxerr_msg[256];
 
 // Address: 0x0013C870
 // Status: matching
@@ -51,60 +54,45 @@ void ADXERR_CallErrFunc2(const char *msg, const char *path)
 	SVM_CallErr(adxerr_msg);
 }
 
-extern unsigned int strlen(const char *);
-#pragma intrinsic(strlen)
-extern char adxerr_itoa_buf[];
-
 // Address: 0x0013C930
 // Status: matching
 // Symbol: _ADXERR_ItoA
-// Digit string of value (least significant first, raw digit values, 32 at most), followed
-// by a copy of the text at adxerr_itoa_buf written reversed over the start of buf, clipped to
-// size - 1. As the original has it, the digit that ends the number is zeroed as it is
-// stored and the reversed copy replaces the digits; with an empty adxerr_itoa_buf buf is "".
-void ADXERR_ItoA(Sint32 value, char *buf, Sint32 size)
+// Puts the digits of n into str, least significant first and as raw values, the one that ends the number
+// zeroed as it is stored. The text of buf is then written reversed over the start of str, clipped to
+// size - 1; nothing fills buf, so str ends up "".
+void ADXERR_ItoA(Sint32 n, char *str, Sint32 size)
 {
+	static char buf[32];
 	Sint32 i;
 	Sint32 len;
 	for (i = 0; i < 32; i++) {
-		buf[i] = (char)(value % 10);
-		value /= 10;
-		if (value == 0) {
-			buf[i] = 0;
+		str[i] = (char)(n % 10);
+		n /= 10;
+		if (n == 0) {
+			str[i] = 0;
 			break;
 		}
 	}
-	len = strlen(adxerr_itoa_buf);
+	len = strlen(buf);
 	if (len >= size - 1)
 		len = size - 1;
 	for (i = 0; i < len; i++)
-		buf[i] = adxerr_itoa_buf[len - 1 - i];
-	buf[i] = 0;
+		str[i] = buf[len - 1 - i];
+	str[i] = 0;
 }
 
 // Address: 0x0013C9A0
 // Status: matching
-// Writes a number and the text at adxerr_itoa_buf into buf (size bytes), appends a space and
-// writes a second number after it into what is left of a 4 byte field.
-void ADXERR_ItoA2(Sint32 a, Sint32 b, char *buf, Sint32 size)
+// Two numbers with a space between them; the second gets what is left of a 4 byte field.
+void ADXERR_ItoA2(Sint32 n1, Sint32 n2, char *str, Sint32 size)
 {
-	ADXERR_ItoA(a, buf, size);
-	strncat(buf, " ", size - strlen(buf) - 1);
-	ADXERR_ItoA(b, buf + strlen(buf), 4 - strlen(buf));
+	ADXERR_ItoA(n1, str, size);
+	strncat(str, " ", size - strlen(str) - 1);
+	ADXERR_ItoA(n2, str + strlen(str), 4 - strlen(str));
 }
-
-// Address: 0x0025F000
-char adxerr_itoa_buf[32] = {0};
 
 // Address: 0x0025F020
 void (*adxerr_func)(void *obj, const char *msg) = 0;
 
-
 // Address: 0x0025F024
 void * adxerr_obj = 0;
-
-// Layout: stand-in (one array for the .bss up to cvfs_defdev that no code in the image reads; the variables it covers and their owners are not known)
-// Address: 0x0025F028
-unsigned char adx_bss_gap[0x20e0] = {0};
-
-

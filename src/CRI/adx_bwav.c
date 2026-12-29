@@ -1,13 +1,10 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* CRI ADXB's RIFF WAVE support: adx_bwav.obj of the CRI ADX library. The header parser, whose statics hold the
    chunk names (their strings open the object's read-only data, "data" first), the setup, the converters, the magic
    check and the choice of the decoder. */
-#include "fold_adx_bwav.h"
 #include "cri_ext.h"
 #include "cri_adxb.h"
 
-
-extern void ADXB_ExecOneSpsd(ADXB_OBJ *b);
 extern Sint32 ADXPD_GetStat(void *pd);
 extern int memcmp(const void *, const void *, unsigned int);
 
@@ -85,7 +82,7 @@ Sint32 ADXB_DecodeHeaderWav(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 	if (ADX_DecodeInfoWav(buf, siz, &dataofst, &b->fmt, &b->bps, &b->bsize, &b->nch, &b->sfreq, &b->nsmpl, &b->smplblk, &b->enc) < 0)
 		return 0;
 	b->dec.nch = b->nch;
-	b->lpflg = 0;
+	b->cof = 0;
 	b->dec.bsize = b->bsize;
 	b->dec.smplblk = b->smplblk;
 	b->dec.buf = (Sint16 *)b->pcmbuf;
@@ -110,8 +107,7 @@ Sint32 ADXB_DecodeHeaderWav(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 	return dataofst;
 }
 
-// Not in the image: unused, dropped by /OPT:REF (in CRI's adx_bwav.obj). The live copy of its body is
-// ADXB_ExecOneSpsd's (ADXB_ExecOneSpsd), which the linker folded it into.
+// The linker folds it into ADXB_ExecOneSpsd.
 void ADXB_ExecOneWav16(ADXB_OBJ *b)
 {
 	Sint16 *src = (Sint16 *)b->dec.src;
@@ -251,5 +247,5 @@ void ADXB_ExecOneWav(ADXB_OBJ *b)
 	else if (b->enc == 1)
 		ADXB_ExecOneWav8(b);
 	else if (b->enc == 0)
-		ADXB_ExecOneSpsd(b);
+		ADXB_ExecOneWav16(b);
 }

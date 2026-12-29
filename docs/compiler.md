@@ -1452,6 +1452,10 @@ step scaled at every use where the original keeps `step * size` in a callee-save
   register known to hold zero comes with it. Helpers the image lacks are static functions without an address, called
   (`mwlRnaStartCopy`, `mwlDsCopy`), and a never-true test in one leaves its mark: `ret = n` in 0x13E790 and 0x13E920 is
   `ret = mwlRnaStartCopy(...)`, whose `if (n <= 0) return 0` is threaded away.
+- Whether a helper without `inline` is expanded depends on its size as it is written, so a call the original has means a
+  helper too large for that caller, and `__declspec(noinline)` isn't needed: cvFs's `toUpperStr` with the length in a
+  local (`len = strlen(name); for (i = 0; i < len + 1; i++)`) is called from two functions and expanded in a third.
+- A function that only passes its own arguments on in their order is a bare `jmp` with real prototypes on both sides.
 - A `return` in a helper is a jump to the helper's exit. A `__forceinline` helper in the middle of a function gives
   direct returns with epilogues of their own and a late push; one result and one return give the same (0x178C40,
   0x178100).

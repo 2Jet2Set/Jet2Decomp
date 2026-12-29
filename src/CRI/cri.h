@@ -11,15 +11,26 @@ typedef unsigned short Uint16;
 typedef unsigned int Uint32;
 typedef char Char8;
 
+typedef struct _UUID {
+	Uint32 Data1;
+	Uint16 Data2;
+	Uint16 Data3;
+	Uint8 Data4[8];
+} UUID;
+
+#define SJ_LIN_FREE 0
+#define SJ_LIN_DATA 1
+#define SJ_ERR_PRM (-3)
+
 typedef struct { Sint8 *data; Sint32 len; } SJCK;
-typedef struct _sj_obj { struct _sj_vtbl *vtbl; } SJ_OBJ;
+typedef struct { struct _sj_vtbl *vtbl; } SJ_OBJ;
 typedef SJ_OBJ *SJ;
 typedef struct _sj_vtbl {
 	void (*QueryInterface)();
 	void (*AddRef)();
 	void (*Release)();
 	void (*Destroy)(SJ sj);
-	void *(*GetUuid)(SJ sj);
+	UUID *(*GetUuid)(SJ sj);
 	void (*Reset)(SJ sj);
 	void (*GetChunk)(SJ sj, Sint32 id, Sint32 nbyte, SJCK *ck);
 	void (*UngetChunk)(SJ sj, Sint32 id, SJCK *ck);

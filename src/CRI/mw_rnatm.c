@@ -6,6 +6,7 @@
 
 typedef __int64 Sint64;
 
+
 // Address: 0x00143280
 // Status: matching
 // Microseconds of the performance counter; 0 when the counter is unavailable.

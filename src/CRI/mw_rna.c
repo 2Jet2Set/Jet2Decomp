@@ -1,35 +1,7 @@
 // CompileFlags: /O2 /Gy
 /* CRI's audio renderer (mwRna): mw_rna.obj of the CRI ADX library. A renderer is a 0xA4 byte slot of a 16 entry
    table; it drives a sound port (drv) from one SJ per channel. */
-#include "cri_ext.h"
-
-typedef struct {
-	void *unusedSlots[3];
-	void (*destroy)(void *drv);
-	void (*start)(void *drv);
-	void (*stop)(void *drv);
-	Sint32 (*getBufSize)(void *drv);
-	void (*setNumChan)(void *drv, Sint32 n);
-	Sint32 (*getPlayPos)(void *drv, Sint32 n);
-	void (*setSfreq)(void *drv, Sint32 v);
-	Sint32 (*getSfreq)(void *drv);
-	void (*setBitPerSmpl)(void *drv, Sint32 v);
-	Sint32 (*getBitPerSmpl)(void *drv);
-	void (*setOutVol)(void *drv, Sint32 v);
-	Sint32 (*getOutVol)(void *drv);
-	void (*setOutPan)(void *drv, Sint32 ch, Sint32 pan);
-	Sint32 (*getOutPan)(void *drv, Sint32 ch);
-	void (*setExPrm)(void *drv, Sint32 a, Sint32 b, Sint32 c);
-	void (*getExPrm)(void *drv, Sint32 a, Sint32 *b, Sint32 *c);
-	void (*copyData)(void *drv, Sint32 ch, Sint32 pos, void *data, Sint32 len);
-	void (*stopTrns)(void *drv, Sint32 arg);
-	Sint32 (*isdone)(void *drv, Sint32 ch);
-	Sint32 (*adjstBufPause)(void *drv, Sint32 a, Sint32 *b);
-} MWRNA_DRV_VTBL;
-
-typedef struct {
-	MWRNA_DRV_VTBL *vtbl;
-} MWRNA_DRV;
+#include "cri_mwsnd.h"
 
 typedef struct {
 	Sint8 used;
@@ -55,7 +27,7 @@ typedef struct {
 	Sint32 wrPos;
 	Sint32 rdPos;
 	Sint32 numData;
-	MWRNA_DRV *drv;
+	MWSND snd;
 	Sint32 transLen;
 	Sint32 playStartNum;
 	Sint32 startSmpl;
@@ -83,39 +55,37 @@ typedef struct {
 	Sint32 outVolApplied;
 } MWRNA;
 
-extern MWRNA mwg_rna_obj[16];
 extern Sint32 mwg_rna_wait_cnt;
 extern Sint32 mwg_rna_not_end_cnt;
-extern Sint32 mwg_rna_tcnt0;
-extern Sint32 mwg_rna_tcnt1;
 extern Sint32 mwg_rna_init_cnt;
 extern Sint32 mwg_rna_exec_flag;
 extern void mwlRnaExecSvrHndl(MWRNA *rna);
 extern void mwRnaSetOutPan(MWRNA *rna, Sint32 ch, Sint32 pan);
-struct MWRNA_LIB_IF {
-	void *unusedSlots[3];
-	void (*init)(void *arg);
-	void (*finish)(void);
-	MWRNA_DRV *(*create)(Sint32 nch);
-};
-extern struct MWRNA_LIB_IF *mwg_sndlib_vtbl;
+extern MWSND_LIB_IF *mwg_sndlib_vtbl;
 extern void *mwg_sndlib_obj;
 extern void (*mwg_dmy_tmr_func)(void);
-extern void *mwg_dmylib_vtbl[6];
-extern Sint32 mwg_rna_zero[0x208];
-extern Sint32 mwg_rna_zero_adpcm[0x200];
+extern MWSND_LIB_IF mwg_dmylib_vtbl;
 extern Sint32 mwTmrGetTime(void);
-extern void NoOp(void);
-extern struct MWRNA_LIB_IF *mwSndGetLibHn(void);
+extern MWSND_LIB_IF *mwSndGetLibHn(void);
 extern void mwRnaErrEntryFunc(Sint32 a, Sint32 b);
 extern void mwRnaErrCallFunc(const char *msg);
-extern void wxCrsLock(Sint32 *state);
-extern void wxCrsUnlock(Sint32 *state);
+extern void mwRnaInitCs(void);
+extern void mwRnaFinishCs(void);
+extern void mwRnaLockCs(Sint32 *lock);
+extern void mwRnaUnlockCs(Sint32 *lock);
 extern void SJ_SplitChunk(SJCK *src, Sint32 nbyte, SJCK *first, SJCK *rest);
-// Layout: stand-in (the image keeps E1205 right behind the version string: mwRnaFlush, which the link dropped, used it
-// first, behind mwRnaStop as in the SDK's mw_rna.obj; written out it is one more entry in the linker's sort of identical
-// functions, which moves kept copies, and no single fold stand-in it could replace keeps them all)
-extern __declspec(selectany) const char * const mwrna_illegal_handle = "E1205:Illigal parameter (MWRNA=NULL)";
+
+// Address: 0x0027A180
+Sint8 mwg_rna_zero[0x820];
+
+// Address: 0x0027A9A0
+Sint8 mwg_rna_zero_adpcm[0x820];
+
+// Address: 0x0027B1C0
+MWRNA mwg_rna_obj[16];
+
+// Address: 0x0027BC00
+Sint32 mwg_rna_tcnt[2];
 static const char *const volatile mwg_rna_build = "\nRNA Ver.3.14 Build:Dec 10 2001 17:51:38\n";
 
 // Address: 0x0013E440
@@ -124,30 +94,35 @@ void mwRnaInit(void)
 {
 	(void)mwg_rna_build;
 	if (mwg_rna_init_cnt == 0) {
-		NoOp();
+		mwRnaInitCs();
 		memset(mwg_rna_obj, 0, sizeof(mwg_rna_obj));
 		memset(mwg_rna_zero, 0, sizeof(mwg_rna_zero));
-		memset(mwg_rna_zero_adpcm, 0x80, sizeof(mwg_rna_zero_adpcm));
+		memset(mwg_rna_zero_adpcm, 0x80, 0x800);
 		if (mwg_sndlib_vtbl == 0)
 			mwg_sndlib_vtbl = mwSndGetLibHn();
-		mwg_sndlib_vtbl->init(mwg_sndlib_obj);
+		mwg_sndlib_vtbl->Init(mwg_sndlib_obj);
 		mwRnaErrEntryFunc(0, 0);
 	}
 	mwg_rna_init_cnt++;
 }
 
+void mwRnaEntryTmrFunc(void (*func)(void))
+{
+	mwg_dmy_tmr_func = func;
+}
+
 // Address: 0x0013E4B0
 // Status: matching
-void mwRnaSetupSnd(struct MWRNA_LIB_IF *iface, void *arg)
+void mwRnaSetupSnd(MWSND_LIB_IF *iface, void *obj)
 {
-	if (arg == 0) {
+	if (obj == 0) {
 		mwg_sndlib_vtbl = &mwg_dmylib_vtbl;
 		mwg_sndlib_obj = 0;
-		mwg_dmy_tmr_func = (void (*)(void))mwTmrGetTime;
+		mwRnaEntryTmrFunc((void (*)(void))mwTmrGetTime);
 		return;
 	}
 	mwg_sndlib_vtbl = iface;
-	mwg_sndlib_obj = arg;
+	mwg_sndlib_obj = obj;
 }
 
 // Address: 0x0013E4F0
@@ -196,17 +171,27 @@ MWRNA *mwlRnaAlloc(void)
 // Status: matching
 void mwRnaStop(MWRNA *rna)
 {
-	MWRNA_DRV *drv = rna->drv;
-	drv->vtbl->stopTrns(drv, 0);
+	rna->snd->vtbl->StopTrns(rna->snd, 0);
+}
+
+// Not in the image: unused, dropped by /OPT:REF (in CRI's mw_rna.obj).
+void mwRnaFlush(MWRNA *rna)
+{
+	if (rna == 0) {
+		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
+		return;
+	}
+	if (rna->flshFlg != 1)
+		rna->flshFlg = 1;
 }
 
 // Hands one channel's data to the output. Expanded at both of its uses, so it has no address; CRI's later library
 // keeps it as mwlRnaStartCopy ahead of mwlRnaIsCopyEnd. The test is never true where it is expanded.
-static Sint32 mwlRnaStartCopy(MWRNA *rna, Sint32 ch, Sint32 pos, void *data, Sint32 n)
+Sint32 mwlRnaStartCopy(MWRNA *rna, Sint32 ch, Sint32 pos, void *data, Sint32 n)
 {
 	if (n <= 0)
 		return 0;
-	rna->drv->vtbl->copyData(rna->drv, ch, pos, data, n);
+	rna->snd->vtbl->Trns(rna->snd, ch, pos, data, n);
 	rna->copyPending = 1;
 	return n;
 }
@@ -228,7 +213,7 @@ Sint32 mwlRnaIsCopyEnd(MWRNA *rna)
 	flag[1] = 1;
 	flag[0] = 1;
 	for (i = 0; i < rna->nch; i++) {
-		if (rna->drv->vtbl->isdone(rna->drv, i) != 1)
+		if (rna->snd->vtbl->GetTrnsStat(rna->snd, i) != 1)
 			flag[i] = 0;
 	}
 	if (flag[0] == 0 || flag[1] == 0)
@@ -249,7 +234,7 @@ void mwlRnaAddWrPos(MWRNA *rna)
 	SJCK src;
 	SJCK put;
 	SJCK rest;
-	wxCrsLock(&lock);
+	mwRnaLockCs(&lock);
 	for (i = 0; i < rna->nch; i++) {
 		if (rna->sjo[i] == 0)
 			mwRnaErrCallFunc("E1213:mwlRnaAddWrPos rna->sj=NULL");
@@ -268,7 +253,7 @@ void mwlRnaAddWrPos(MWRNA *rna)
 		rna->wrPos = (rna->wrPos + n) % rna->bufSize;
 		rna->wrTotal += n;
 	}
-	wxCrsUnlock(&lock);
+	mwRnaUnlockCs(&lock);
 }
 
 // Address: 0x0013E730
@@ -307,7 +292,7 @@ void mwlRnaWaitTransEnd(MWRNA *rna)
 // crosses three blocks on its way to the clamp instead of five, outranks the cursor over the joints and takes its
 // register in the first loop. The data and the position of the copy are locals read ahead of the first counter
 // store, where the original has their loads. CRI's later library has this function with the copy as a real call, and
-// this source built that way is its code. The two counters are one array there, mwg_rna_tcnt[2].
+// this source built that way is its code.
 Sint32 mwlRnaStartTrans(MWRNA *rna)
 {
 	Sint32 ret = 0;
@@ -343,9 +328,9 @@ Sint32 mwlRnaStartTrans(MWRNA *rna)
 	for (i = 0; i < rna->nch; i++) {
 		void *data = rna->ck[i].data;
 		Sint32 pos = rna->wrPos;
-		mwg_rna_tcnt0 = 0;
+		mwg_rna_tcnt[0] = 0;
 		ret = mwlRnaStartCopy(rna, i, pos, data, n);
-		mwg_rna_tcnt1 = 0;
+		mwg_rna_tcnt[1] = 0;
 	}
 	rna->transLen = ret;
 	return ret;
@@ -394,27 +379,33 @@ void mwlRnaExecCmd(MWRNA *rna)
 {
 	if (rna->playMode != rna->playApplied) {
 		if (rna->playMode == 1)
-			rna->drv->vtbl->start(rna->drv);
+			rna->snd->vtbl->Play(rna->snd);
 		else {
-			rna->drv->vtbl->stop(rna->drv);
+			rna->snd->vtbl->Stop(rna->snd);
 			rna->restart = 0;
 		}
 		rna->playApplied = rna->playMode;
 	} else if (rna->playApplied == 1 && rna->restart == 1) {
-		rna->drv->vtbl->stop(rna->drv);
-		rna->drv->vtbl->start(rna->drv);
+		rna->snd->vtbl->Stop(rna->snd);
+		rna->snd->vtbl->Play(rna->snd);
 		rna->restart = 0;
 	}
 	if (rna->outVolCmd != rna->outVolApplied) {
-		rna->drv->vtbl->setOutVol(rna->drv, rna->outVolCmd);
+		rna->snd->vtbl->SetVol(rna->snd, rna->outVolCmd);
 		rna->outVolApplied = rna->outVolCmd;
 	}
+}
+
+// Not in the image: unused, dropped by /OPT:REF.
+Sint32 mwRnaDiscardData(MWRNA *rna, Sint32 nsmpl)
+{
+	return 0;
 }
 
 // The two switches of the state byte. Expanded at every use, so they have no address; CRI's later library keeps
 // them as mwRnaGetTransSw and mwRnaGetPlaySw. The check for a NULL handle goes where they are expanded, but the
 // result it would have set to -1 keeps its place on the stack: that is the store of the bit ahead of each test.
-static Sint32 mwRnaGetTransSw(MWRNA *rna)
+Sint32 mwRnaGetTransSw(MWRNA *rna)
 {
 	if (rna == 0) {
 		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
@@ -423,7 +414,7 @@ static Sint32 mwRnaGetTransSw(MWRNA *rna)
 	return rna->state & 1;
 }
 
-static Sint32 mwRnaGetPlaySw(MWRNA *rna)
+Sint32 mwRnaGetPlaySw(MWRNA *rna)
 {
 	if (rna == 0) {
 		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
@@ -457,7 +448,7 @@ void mwRnaSetBitPerSmpl(MWRNA *mwrna, Sint32 v)
 		Sint32 bytes = mwrna->bufSize * mwrna->bitPerSmpl / 8;
 		mwrna->bufSize = bytes / v * 8;
 	}
-	mwrna->drv->vtbl->setBitPerSmpl(mwrna->drv, v);
+	mwrna->snd->vtbl->SetBitPerSmpl(mwrna->snd, v);
 	mwrna->bitPerSmpl = v;
 }
 
@@ -469,7 +460,7 @@ void mwRnaSetSfreq(MWRNA *mwrna, Sint32 v)
 		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
 		return;
 	}
-	mwrna->drv->vtbl->setSfreq(mwrna->drv, v);
+	mwrna->snd->vtbl->SetSfreq(mwrna->snd, v);
 	mwrna->sfreq = v;
 }
 
@@ -503,16 +494,36 @@ void mwRnaSetOutPan(MWRNA *mwrna, Sint32 ch, Sint32 pan)
 			pan = -15;
 		else if (pan > 15)
 			pan = 15;
-		mwrna->drv->vtbl->setOutPan(mwrna->drv, ch, pan);
+		mwrna->snd->vtbl->SetPan(mwrna->snd, ch, pan);
 		mwrna->pan[ch] = pan;
 	}
+}
+
+// Not in the image: unused, dropped by /OPT:REF.
+void mwRnaSetFx(MWRNA *rna, Sint32 ch, Sint32 lvl)
+{
+	if (rna == 0) {
+		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
+		return;
+	}
+	if (ch < 0 || ch > 16) {
+		mwRnaErrCallFunc("E1207:mwRnaSetFx Illigal parameter (FXCH)");
+		return;
+	}
+	if (lvl < -45)
+		lvl = -45;
+	else if (lvl > 0)
+		lvl = 0;
+	rna->snd->vtbl->SetExPrm(rna->snd, 0, (void *)ch, lvl);
+	rna->fxch = ch;
+	rna->fxlvl = lvl;
 }
 
 // Address: 0x0013EBD0
 // Status: matching
 // Reads the state of the sound output (frequency, bits, volume, the pan of both channels and
 // two more pairs of values) back into the instance after the output was reset.
-void mwRnaSetStmHdInfo(MWRNA *mwrna, Sint32 a, Sint32 *b)
+void mwRnaSetStmHdInfo(MWRNA *mwrna, void *a, Sint32 *b)
 {
 	Sint32 v0;
 	Sint32 v1;
@@ -523,19 +534,19 @@ void mwRnaSetStmHdInfo(MWRNA *mwrna, Sint32 a, Sint32 *b)
 		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
 		return;
 	}
-	mwrna->drv->vtbl->setExPrm(mwrna->drv, 4, a, 0);
-	mwrna->drv->vtbl->getExPrm(mwrna->drv, 4, b, &x);
+	mwrna->snd->vtbl->SetExPrm(mwrna->snd, 4, a, 0);
+	mwrna->snd->vtbl->GetExPrm(mwrna->snd, 4, b, &x);
 	if (*b > 0) {
-		Sint32 bits = mwrna->drv->vtbl->getBitPerSmpl(mwrna->drv);
-		Sint32 freq = mwrna->drv->vtbl->getSfreq(mwrna->drv);
-		Sint32 vol = mwrna->drv->vtbl->getOutVol(mwrna->drv);
+		Sint32 bits = mwrna->snd->vtbl->GetBitPerSmpl(mwrna->snd);
+		Sint32 freq = mwrna->snd->vtbl->GetSfreq(mwrna->snd);
+		Sint32 vol = mwrna->snd->vtbl->GetVol(mwrna->snd);
 		Sint32 y;
-		pan[0] = mwrna->drv->vtbl->getOutPan(mwrna->drv, 0);
-		pan[1] = mwrna->drv->vtbl->getOutPan(mwrna->drv, 1);
-		mwrna->drv->vtbl->getExPrm(mwrna->drv, 0, &y, &v0);
-		mwrna->drv->vtbl->getExPrm(mwrna->drv, 3, &v1, &v2);
+		pan[0] = mwrna->snd->vtbl->GetPan(mwrna->snd, 0);
+		pan[1] = mwrna->snd->vtbl->GetPan(mwrna->snd, 1);
+		mwrna->snd->vtbl->GetExPrm(mwrna->snd, 0, &y, &v0);
+		mwrna->snd->vtbl->GetExPrm(mwrna->snd, 3, &v1, &v2);
 		mwRnaSetBitPerSmpl(mwrna, bits);
-		mwrna->drv->vtbl->setSfreq(mwrna->drv, freq);
+		mwrna->snd->vtbl->SetSfreq(mwrna->snd, freq);
 		mwrna->outVol = vol;
 		mwrna->pan[0] = pan[0];
 		mwrna->pan[1] = pan[1];
@@ -557,11 +568,11 @@ void mwlRnaAddRdPos(MWRNA *rna)
 {
 	Sint32 lock;
 	Sint32 old = rna->rdPos;
-	Sint32 pos = rna->drv->vtbl->getPlayPos(rna->drv, 0);
+	Sint32 pos = rna->snd->vtbl->GetPlayPos(rna->snd, 0);
 	Sint32 unit = 0x20 / rna->bitPerSmpl * 8;
 	Sint32 n;
 	Sint32 rest;
-	wxCrsLock(&lock);
+	mwRnaLockCs(&lock);
 	pos = pos / unit * unit;
 	n = pos - old;
 	rna->rdPos = pos;
@@ -578,7 +589,7 @@ void mwlRnaAddRdPos(MWRNA *rna)
 	}
 	rna->numData = rest;
 	rna->rdTotal += n;
-	wxCrsUnlock(&lock);
+	mwRnaUnlockCs(&lock);
 }
 
 // Address: 0x0013ED70
@@ -601,7 +612,7 @@ void mwRnaSetTransSw(MWRNA *rna, Sint32 mode)
 			mwlRnaAddFlshPos(rna);
 		rna->transPending = 0;
 	}
-	wxCrsLock(&lock);
+	mwRnaLockCs(&lock);
 	rna->swBusy = 0;
 	if (mode == 0) {
 		if (mwRnaGetTransSw(rna) == 1) {
@@ -626,7 +637,7 @@ void mwRnaSetTransSw(MWRNA *rna, Sint32 mode)
 			rna->state |= 1;
 		}
 	}
-	wxCrsUnlock(&lock);
+	mwRnaUnlockCs(&lock);
 }
 
 // Address: 0x0013EE60
@@ -640,7 +651,7 @@ void mwRnaSetPlaySw(MWRNA *rna, Sint32 mode)
 		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
 		return;
 	}
-	wxCrsLock(&lock);
+	mwRnaLockCs(&lock);
 	rna->playMode = mode;
 	if (mode == 0) {
 		if (mwRnaGetPlaySw(rna) == 1) {
@@ -651,7 +662,7 @@ void mwRnaSetPlaySw(MWRNA *rna, Sint32 mode)
 		if (mwRnaGetPlaySw(rna) == 0)
 			rna->state |= 2;
 	}
-	wxCrsUnlock(&lock);
+	mwRnaUnlockCs(&lock);
 }
 
 // Address: 0x0013EF00
@@ -717,6 +728,23 @@ void mwRnaExecServer(void)
 	}
 }
 
+// Not in the image: unused, dropped by /OPT:REF.
+void mwRnaContinue(MWRNA *rna)
+{
+	Sint32 lock;
+	if (rna == 0) {
+		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
+		return;
+	}
+	mwRnaLockCs(&lock);
+	if (rna->pauseFlg == 1) {
+		if (rna->pauseSw != 0 && rna->pauseSw != 1)
+			mwRnaSetPlaySw(rna, 1);
+		rna->pauseFlg = 0;
+	}
+	mwRnaUnlockCs(&lock);
+}
+
 // Moves a ring position back by n. The original reaches the position through the pointer: its length is
 // read ahead of the position, which a field read through rna never is (CRI's later library writes the line out).
 // Layout: stand-in (a made-up helper, written only to reach the position through a pointer; CRI's later library writes the line out)
@@ -738,7 +766,7 @@ void mwRnaAdjustBuf(MWRNA *rna)
 		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
 		return;
 	}
-	wxCrsLock(&lock);
+	mwRnaLockCs(&lock);
 	if (rna->transPending == 1) {
 		if (mwRnaGetTransSw(rna) == 1)
 			mwlRnaAddWrPos(rna);
@@ -747,18 +775,27 @@ void mwRnaAdjustBuf(MWRNA *rna)
 		rna->transPending = 0;
 	}
 	if (rna->rdPos == 0) {
-		wxCrsUnlock(&lock);
+		mwRnaUnlockCs(&lock);
 		return;
 	}
 	if (rna->numData > 0) {
-		done = rna->drv->vtbl->adjstBufPause(rna->drv, rna->rdPos, &left);
+		done = rna->snd->vtbl->AdjstBufPause(rna->snd, rna->rdPos, &left);
 		if (rna->pauseSw == 2)
 			subRingPos(rna, &rna->flshPos, left);
 		rna->wrPos = (rna->wrPos - left + rna->bufSize) % rna->bufSize;
 		rna->rdPos += done - left;
 		rna->numData -= done;
 	}
-	wxCrsUnlock(&lock);
+	mwRnaUnlockCs(&lock);
+}
+
+Sint32 mwRnaGetSfreq(MWRNA *mwrna)
+{
+	if (mwrna == 0) {
+		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
+		return -1;
+	}
+	return mwrna->sfreq;
 }
 
 // Address: 0x0013F1D0
@@ -770,7 +807,7 @@ void mwRnaGetTime(MWRNA *mwrna, Sint32 *a, Sint32 *b)
 		return;
 	}
 	*a = mwrna->wrTotal - mwrna->numData;
-	*b = mwrna->sfreq;
+	*b = mwRnaGetSfreq(mwrna);
 }
 
 // Address: 0x0013F200
@@ -788,7 +825,7 @@ void mwRnaSetNumChan(MWRNA *mwrna, Sint32 nch)
 		return;
 	}
 	mwrna->nch = nch;
-	mwrna->drv->vtbl->setNumChan(mwrna->drv, (Sint8)nch);
+	mwrna->snd->vtbl->SetNumChan(mwrna->snd, (Sint8)nch);
 	if (nch == 1) {
 		mwrna->pan[0] = 0;
 		mwrna->pan[1] = 0;
@@ -822,7 +859,7 @@ MWRNA *mwRnaCreate(SJ *sj, Sint32 maxnch)
 			return 0;
 		}
 	}
-	wxCrsLock(&lock);
+	mwRnaLockCs(&lock);
 	rna = mwlRnaAlloc();
 	if (rna == 0) {
 		mwRnaErrCallFunc("E1203:mwRnaCreate Not enough instance (MWRNA)");
@@ -831,23 +868,20 @@ MWRNA *mwRnaCreate(SJ *sj, Sint32 maxnch)
 		rna->maxNch = maxnch;
 		for (i = 0; i < maxnch; i++)
 			rna->sjo[i] = sj[i];
-		rna->drv = mwg_sndlib_vtbl->create(maxnch);
-		if (rna->drv == 0) {
+		rna->snd = mwg_sndlib_vtbl->OpenPort(maxnch);
+		if (rna->snd == 0) {
 			mwRnaErrCallFunc("E1204:mwRnaCreate Cannot open MWSND");
 			rna = 0;
 		} else {
 			mwlRnaSetInitMember(rna);
-			rna->bufSize = rna->bufSize * rna->bitPerSmpl / 8 / 16 * 8;
-			rna->drv->vtbl->setBitPerSmpl(rna->drv, 0x10);
-			rna->bitPerSmpl = 0x10;
-			rna->drv->vtbl->setSfreq(rna->drv, 0xac44);
-			rna->sfreq = 0xac44;
+			mwRnaSetBitPerSmpl(rna, 16);
+			mwRnaSetSfreq(rna, 44100);
 			mwRnaSetNumChan(rna, rna->nch);
-			rna->bufSize = rna->drv->vtbl->getBufSize(rna->drv);
+			rna->bufSize = rna->snd->vtbl->GetBufSize(rna->snd);
 			rna->used = 1;
 		}
 	}
-	wxCrsUnlock(&lock);
+	mwRnaUnlockCs(&lock);
 	return rna;
 }
 
@@ -861,18 +895,62 @@ void mwRnaDestroy(MWRNA *mwrna)
 		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
 		return;
 	}
-	wxCrsLock(&lock);
+	mwRnaLockCs(&lock);
 	if (mwrna->state != 0) {
-		mwrna->drv->vtbl->stopTrns(mwrna->drv, 0);
+		mwRnaStop(mwrna);
 		while (mwrna->playApplied != 0)
 			mwRnaExecServer();
 	}
 	mwrna->used = 0;
 	for (i = 0; i < mwrna->maxNch; i++)
 		mwrna->sjo[i] = 0;
-	mwrna->drv->vtbl->destroy(mwrna->drv);
+	mwrna->snd->vtbl->ClosePort(mwrna->snd);
 	memset(mwrna, 0, sizeof(MWRNA));
-	wxCrsUnlock(&lock);
+	mwRnaUnlockCs(&lock);
+}
+
+// Not in the image: unused, dropped by /OPT:REF.
+void mwRnaStart(MWRNA *rna)
+{
+	Sint32 lock;
+	if (rna == 0) {
+		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
+		return;
+	}
+	mwRnaLockCs(&lock);
+	if (rna->state != 0)
+		mwRnaStop(rna);
+	rna->state = 4;
+	rna->playStartNum = rna->startSmpl;
+	mwRnaSetTransSw(rna, 1);
+	mwRnaUnlockCs(&lock);
+}
+
+// Not in the image: unused, dropped by /OPT:REF.
+void mwRnaPause(MWRNA *rna)
+{
+	Sint32 lock;
+	if (rna == 0) {
+		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
+		return;
+	}
+	mwRnaLockCs(&lock);
+	if (rna->pauseFlg == 0) {
+		Sint32 sw = mwRnaGetPlaySw(rna) << 1;
+		sw |= mwRnaGetTransSw(rna);
+		rna->pauseSw = sw;
+		mwRnaSetPlaySw(rna, 0);
+		rna->pauseFlg = 1;
+		if (rna->transPending == 1) {
+			rna->swBusy = 1;
+			mwRnaUnlockCs(&lock);
+			mwlRnaWaitTransEnd(rna);
+			mwRnaLockCs(&lock);
+			rna->swBusy = 0;
+		}
+		mwRnaAdjustBuf(rna);
+	}
+	mwRnaUnlockCs(&lock);
 }
 
 // Address: 0x0013F470
@@ -880,22 +958,20 @@ void mwRnaDestroy(MWRNA *mwrna)
 void mwRnaFinish(void)
 {
 	Sint32 i;
-	struct MWRNA_LIB_IF *iface;
 	if (--mwg_rna_init_cnt == 0) {
 		for (i = 0; i < 16; i++) {
 			if (mwg_rna_obj[i].used == 1)
-				mwg_rna_obj[i].drv->vtbl->stopTrns(mwg_rna_obj[i].drv, 0);
+				mwRnaStop(&mwg_rna_obj[i]);
 		}
 		for (i = 0; i < 16; i++) {
 			if (mwg_rna_obj[i].used == 1)
 				mwRnaDestroy(&mwg_rna_obj[i]);
 		}
-		iface = mwg_sndlib_vtbl;
 		memset(mwg_rna_obj, 0, sizeof(mwg_rna_obj));
 		memset(mwg_rna_zero, 0, sizeof(mwg_rna_zero));
-		memset(mwg_rna_zero_adpcm, 0x80, sizeof(mwg_rna_zero_adpcm));
-		iface->finish();
-		NoOp();
+		memset(mwg_rna_zero_adpcm, 0x80, 0x800);
+		mwg_sndlib_vtbl->Finish();
+		mwRnaFinishCs();
 	}
 }
 
@@ -903,7 +979,7 @@ void mwRnaFinish(void)
 Sint32 mwg_rna_init_cnt = 0;
 
 // Address: 0x00261598
-struct MWRNA_LIB_IF * mwg_sndlib_vtbl = {0};
+MWSND_LIB_IF * mwg_sndlib_vtbl = {0};
 
 // Address: 0x0026159C
 void * mwg_sndlib_obj = 0;

@@ -1,7 +1,6 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* CRI ADX's sample expander (ADXPD): adx_xpnd.obj of the CRI ADX library. A handle is a 0x34 byte slot of a 16
    entry pool that holds one pending ADPCM expansion (mono or stereo) and the filter history. */
-#include "fold_adx_xpnd.h"
 #include "cri_ext.h"
 
 typedef struct {
@@ -20,12 +19,14 @@ typedef struct {
 	Uint16 coef_b;
 } ADXPD_OBJ;
 
-extern ADXPD_OBJ adxpd_obj[16];
 extern Sint32 adxpd_internal_error;
 
 extern void ADX_GetCoefficient(Sint32 cutoff, Sint32 sfreq, Uint16 *a, Uint16 *b);
 extern Sint32 ADX_DecodeMono3(Uint8 *src, Sint32 n, Sint16 *dst, Sint16 *dly, Sint16 coef_a, Sint16 coef_b);
 extern Sint32 ADX_DecodeSte3(Uint8 *src, Sint32 n, Sint16 *dst0, Sint16 *dly0, Sint16 *dst1, Sint16 *dly1, Sint16 coef_a, Sint16 coef_b);
+
+// Address: 0x00269A40
+ADXPD_OBJ adxpd_obj[16];
 
 // Address: 0x001437F0
 // Status: matching
@@ -144,6 +145,12 @@ Sint32 ADXPD_GetNumBlk(ADXPD_OBJ *pd)
 	return pd->nblk;
 }
 
+// Expanded where ADXPD_ExecHndl calls it.
+void adxpd_error(void)
+{
+	adxpd_internal_error = 1;
+}
+
 // Address: 0x00143A20
 // Status: matching
 void ADXPD_ExecHndl(ADXPD_OBJ *pd)
@@ -158,7 +165,7 @@ void ADXPD_ExecHndl(ADXPD_OBJ *pd)
 			r = ADX_DecodeSte3(pd->src, pd->nreq, pd->dst0, pd->dly[0], pd->dst1, pd->dly[1], pd->coef_a, pd->coef_b);
 			pd->nblk = r;
 			if (r % 2 == 1)
-				adxpd_internal_error = 1;
+				adxpd_error();
 		}
 		pd->stat = 3;
 	}

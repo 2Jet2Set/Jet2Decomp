@@ -11,7 +11,7 @@ void adxxb_err_dvd(void *obj, Char8 *msg)
 
 // Address: 0x0013AF20
 // Status: matching
-void ADXXB_SetupDvdFs(Sint32 *sprmd)
+void ADXXB_SetupDvdFs(char **sprmd)
 {
 	cvFsEntryErrFunc(adxxb_err_dvd, 0);
 	cvFsAddDev("MFS", mfCiGetInterface, 0);
@@ -34,7 +34,7 @@ void ADXXB_ShutdownDvdFs(void)
 
 // Address: 0x0013AFA0
 // Status: matching
-void ADXXB_SetupSound(Sint32 ds)
+void ADXXB_SetupSound(void *ds)
 {
 	mwRnaSetupSnd(0, ds);
 }

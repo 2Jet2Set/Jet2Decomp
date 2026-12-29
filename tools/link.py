@@ -61,8 +61,8 @@ BEHIND = (('XDK/DSound/globals.c', 'XDK/DSound/hrtf.cpp'), ('CRI/adx_qtbl.c', 'C
           ('JSRF/SharedTables.cpp', 'JSRF/Menu/ScreenBars.cpp'), ('JSRF/data_0021C9E0.cpp', 'JSRF/SharedTables.cpp'),
           ('XDK/CRT/nlsdata2.c', 'XDK/CRT/_stricmp.asm'), ('XDK/CRT/heapinit.c', 'XDK/CRT/strchr.asm'),
           ('XDK/CRT/constpow.c', 'XDK/CRT/tenpow.c'))
-# the units that hold a library's commons in one object
-COMMONS = ('CRI/data_00269A40.asm', 'XDK/Usb/data_0027DBC0.asm')
+# the unit that holds XAPI's commons in one object
+COMMONS = ('XDK/Usb/data_0027DBC0.asm',)
 
 
 def object_path(unit):
@@ -155,7 +155,7 @@ def order(functions, data, every):
     for k, u in enumerate(('XDK/Uuid/unknwn.c', 'XDK/Uuid/cguid.c')):
         if u in middle and 'XDK/CRT/xstring.cpp' in middle:
             middle[u] = middle['XDK/CRT/xstring.cpp'] + 1e-7 * (k + 1)
-    # the end of .bss, after the libraries' code: XGRPH's statics, CRI's commons, XAPI's
+    # the end of .bss, after the libraries' code: XGRPH's statics, XAPI's commons
     top = max(v for v in middle.values() if v < (1 << 39))
     for i, u in enumerate(('XDK/XGraphics/s3_intrf.cpp',) + COMMONS):
         if u in middle:

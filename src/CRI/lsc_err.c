@@ -1,4 +1,4 @@
-// CompileFlags: /O2 /Ob0 /Gy
+// CompileFlags: /O2 /Gy
 /* CRI's linked stream control (LSC): lsc_err.obj of the CRI ADX library. The error function's registration and
    call. */
 #include "cri_ext.h"
@@ -6,8 +6,10 @@
 
 extern void (*lsc_err_func)(void *obj, Char8 *msg);
 extern void *lsc_err_obj;
-extern Char8 lsc_err_msg[];
 extern int __cdecl vsprintf(char *, const char *, va_list);
+
+// Address: 0x0026A380
+Char8 lsc_err_msg[256];
 
 // Address: 0x00142F20
 // Status: matching
