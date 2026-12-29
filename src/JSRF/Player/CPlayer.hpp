@@ -73,12 +73,40 @@ enum ePICKUP {
 	ePICKUP_VSITEM
 };
 
+// The models of a player's file: the body, and what is drawn on it for the face and the hands
+enum ePLAYERMODEL {
+	ePLAYERMODEL_BODY,
+	ePLAYERMODEL_FACE,
+	ePLAYERMODEL_FACESHUTEYES,
+	ePLAYERMODEL_FACESMILE,
+	ePLAYERMODEL_FACEGRIMACE,
+	ePLAYERMODEL_LEFTHAND,
+	ePLAYERMODEL_LEFTHANDOPEN,
+	ePLAYERMODEL_LEFTHANDFIST,
+	ePLAYERMODEL_RIGHTHAND     = 9, // no file has a model 8
+	ePLAYERMODEL_RIGHTHANDOPEN,
+	ePLAYERMODEL_RIGHTHANDFIST,
+	ePLAYERMODEL_RIGHTHANDCAN       // with a spray can
+};
+
 // The part of the player's sphere collider that a contact names: the low byte of its subtype
 enum ePLAYERPART {
 	ePLAYERPART_FRONT = 1,
 	ePLAYERPART_REAR,
 	ePLAYERPART_LEFT,
 	ePLAYERPART_RIGHT
+};
+
+// Where the player bumps into an enemy or another player: the parts that the contacts name, put together
+enum ePLAYERBUMP {
+	ePLAYERBUMP_NONE,
+	ePLAYERBUMP_FRONTORREAR,
+	ePLAYERBUMP_FRONTLEFT,
+	ePLAYERBUMP_FRONTRIGHT,
+	ePLAYERBUMP_LEFT,
+	ePLAYERBUMP_RIGHT,
+	ePLAYERBUMP_REARLEFT,
+	ePLAYERBUMP_REARRIGHT
 };
 
 // And the second byte, which says what a contact with the player does
@@ -474,7 +502,11 @@ enum ePLAYERANIMATION {
 	ePLAYERANIMATION_SHORTVICTORY        = 0xB8,
 	ePLAYERANIMATION_STANDWITHBALL,
 	ePLAYERANIMATION_IDLEWITHBALL,
-	ePLAYERANIMATION_EVENT               = 0xC3,
+	ePLAYERANIMATION_CANWINDUP           = 0xBF, // the can thrown from player to player
+	ePLAYERANIMATION_CANTHROW,
+	ePLAYERANIMATION_CANWAIT,
+	ePLAYERANIMATION_CANCATCH,
+	ePLAYERANIMATION_EVENT,
 	ePLAYERANIMATION_CATCHBALL1,
 	ePLAYERANIMATION_CATCHBALL2,
 	ePLAYERANIMATION_TAKEBALL
@@ -1006,7 +1038,7 @@ struct CPlayer : CPlayerBase {
 	CClothGrid * partObjects[10];       // 0xF5C
 	float     lightValue;  // 0xF84
 	int       modelIndex; // 0xF88
-	UINT      partModels[3]; // 0xF8C, of the three parts
+	UINT      partModels[3]; // 0xF8C, of the face, the left and the right hand, ePLAYERMODEL
 	int       stamina; // 0xF98
 	int       staminaMax; // 0xF9C
 	int       cans; // 0xFA0

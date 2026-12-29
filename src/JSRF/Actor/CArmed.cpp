@@ -342,19 +342,19 @@ void CArmed::HandleContacts() {
 			PushIdentityMatrix();
 			TranslateCoord(&this->position.x);
 			this->model->Animate(this->pose1, 0.0f);
-			this->model->LoadMeshMatrix(8);
+			this->model->LoadMeshMatrix(eBONE_WAIST);
 			TransformVertex(&forward.x, NULL);
 			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effects != NULL) {
 				effects->CreateEffect(eEFFECT_KNOCKEDARMOUR, &forward, NULL);
 			}
-			this->model->LoadMeshMatrix(0);
+			this->model->LoadMeshMatrix(eBONE_ROOT);
 			SpawnFadingModel(eFADINGMODEL_ARMOUR);
 			EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ARMED, 0, 0);
 			this->model = (CLayeredModel *)file->models[1];
 			this->flags &= ~eMEMBERFLAG_ARMOURED;
 			this->armour = 0;
-			this->model->LoadMeshMatrix(0xB);
+			this->model->LoadMeshMatrix(eBONE_HEAD);
 			TransformVertex(&forward.x, NULL);
 			this->owner->RunCallback(eENEMYSOUND_HIT, &forward);
 			this->owner->RunCallback(eENEMYSOUND_ARMOUROFF, &forward);

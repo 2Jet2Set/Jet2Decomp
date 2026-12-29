@@ -1002,24 +1002,24 @@ UINT CPlayer::EnemyContactKind() {
 		} while (contact != NULL);
 		if (mask != 0) {
 			if (mask == 1 << ePLAYERPART_LEFT) {
-				return 4;
+				return ePLAYERBUMP_LEFT;
 			}
 			if (mask == 1 << ePLAYERPART_RIGHT) {
-				return 5;
+				return ePLAYERBUMP_RIGHT;
 			}
 			if (mask == ((1 << ePLAYERPART_FRONT) | (1 << ePLAYERPART_LEFT))) {
-				return 2;
+				return ePLAYERBUMP_FRONTLEFT;
 			}
 			if (mask == ((1 << ePLAYERPART_FRONT) | (1 << ePLAYERPART_RIGHT))) {
-				return 3;
+				return ePLAYERBUMP_FRONTRIGHT;
 			}
 			if (mask == ((1 << ePLAYERPART_REAR) | (1 << ePLAYERPART_LEFT))) {
-				return 6;
+				return ePLAYERBUMP_REARLEFT;
 			}
-			return mask == ((1 << ePLAYERPART_REAR) | (1 << ePLAYERPART_RIGHT)) ? 7 : 1;
+			return mask == ((1 << ePLAYERPART_REAR) | (1 << ePLAYERPART_RIGHT)) ? ePLAYERBUMP_REARRIGHT : ePLAYERBUMP_FRONTORREAR;
 		}
 	}
-	return 0;
+	return ePLAYERBUMP_NONE;
 }
 
 // Address: 0x00089B50
@@ -1050,24 +1050,24 @@ UINT CPlayer::PlayerContactKind() {
 		} while (contact != NULL);
 		if (mask != 0) {
 			if (mask == 1 << ePLAYERPART_LEFT) {
-				return 4;
+				return ePLAYERBUMP_LEFT;
 			}
 			if (mask == 1 << ePLAYERPART_RIGHT) {
-				return 5;
+				return ePLAYERBUMP_RIGHT;
 			}
 			if (mask == ((1 << ePLAYERPART_FRONT) | (1 << ePLAYERPART_LEFT))) {
-				return 2;
+				return ePLAYERBUMP_FRONTLEFT;
 			}
 			if (mask == ((1 << ePLAYERPART_FRONT) | (1 << ePLAYERPART_RIGHT))) {
-				return 3;
+				return ePLAYERBUMP_FRONTRIGHT;
 			}
 			if (mask == ((1 << ePLAYERPART_REAR) | (1 << ePLAYERPART_LEFT))) {
-				return 6;
+				return ePLAYERBUMP_REARLEFT;
 			}
-			return mask == ((1 << ePLAYERPART_REAR) | (1 << ePLAYERPART_RIGHT)) ? 7 : 1;
+			return mask == ((1 << ePLAYERPART_REAR) | (1 << ePLAYERPART_RIGHT)) ? ePLAYERBUMP_REARRIGHT : ePLAYERBUMP_FRONTORREAR;
 		}
 	}
-	return 0;
+	return ePLAYERBUMP_NONE;
 }
 
 // Address: 0x00089C10
@@ -2473,7 +2473,7 @@ void CPlayer::Bump() {
 	BOOL contact = FALSE;
 	if (this->speedForwards > 1.3888888f) {
 		UINT kind = this->EnemyContactKind();
-		if (kind != 0) {
+		if (kind != ePLAYERBUMP_NONE) {
 			switch (this->currentAnimation) {
 			case ePLAYERANIMATION_NEARENEMY2:
 				this->requestedAnimation = ePLAYERANIMATION_NEARENEMY2BUMP;
@@ -2485,25 +2485,25 @@ void CPlayer::Bump() {
 				break;
 			default:
 				switch (kind) {
-				case 1:
+				case ePLAYERBUMP_FRONTORREAR:
 					this->requestedAnimation = this->playerRNG(100) < 50 ? ePLAYERANIMATION_BUMP1 : ePLAYERANIMATION_BUMP2;
 					break;
-				case 2:
+				case ePLAYERBUMP_FRONTLEFT:
 					this->requestedAnimation = ePLAYERANIMATION_BUMPFRONTLEFT;
 					break;
-				case 3:
+				case ePLAYERBUMP_FRONTRIGHT:
 					this->requestedAnimation = ePLAYERANIMATION_BUMPFRONTRIGHT;
 					break;
-				case 4:
+				case ePLAYERBUMP_LEFT:
 					this->requestedAnimation = ePLAYERANIMATION_BUMPLEFT;
 					break;
-				case 5:
+				case ePLAYERBUMP_RIGHT:
 					this->requestedAnimation = ePLAYERANIMATION_BUMPRIGHT;
 					break;
-				case 6:
+				case ePLAYERBUMP_REARLEFT:
 					this->requestedAnimation = ePLAYERANIMATION_BUMPREARLEFT;
 					break;
-				case 7:
+				case ePLAYERBUMP_REARRIGHT:
 					this->requestedAnimation = ePLAYERANIMATION_BUMPREARRIGHT;
 					break;
 				}

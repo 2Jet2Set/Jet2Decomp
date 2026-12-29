@@ -186,7 +186,7 @@ void CPlacedEnemy::Exec1Default() {
 			PushMatrix();
 			TranslateCoord(&this->position.x);
 			this->model->Animate(this->currentPose, 0.0f);
-			this->model->LoadMeshMatrix(9);
+			this->model->LoadMeshMatrix(eBONE_CHEST);
 			D3DVECTOR vertex;
 			TransformVertex(&vertex.x, NULL);
 			PopMatrix();
@@ -629,7 +629,7 @@ void CPlacedEnemy::HandleContacts() {
 					PushIdentityMatrix();
 					TranslateCoord(&this->position.x);
 					this->model->Animate(this->currentPose, 0.0f);
-					this->model->LoadMeshMatrix(9);
+					this->model->LoadMeshMatrix(eBONE_CHEST);
 					TransformVertex(&vertex.x, NULL);
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL) {
@@ -668,7 +668,7 @@ void CPlacedEnemy::Shoot(BOOL aimAtPlayer) {
 	TranslateCoord(&this->position.x);
 	RotateY(this->angles.y + 0x8000);
 	this->model->Animate(this->currentPose, 0.0f);
-	this->model->LoadMeshMatrix(0xF);
+	this->model->LoadMeshMatrix(eBONE_RIGHTHAND);
 	TransformVertex(&point.x, &g_muzzlePlace.x);
 	TransformNormal(&direction.x, &direction.x);
 	PopMatrix();

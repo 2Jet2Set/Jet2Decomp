@@ -1386,7 +1386,7 @@ void CTank::ShootAtPlayer() {
 					RotateX(this->angles.x);
 					RotateZ(this->angles.z);
 					this->models[1]->Animate(this->clip, this->frame);
-					this->models[1]->LoadMeshMatrix(0xF);
+					this->models[1]->LoadMeshMatrix(eBONE_RIGHTHAND);
 					TransformVertex(&muzzle.x, &g_tankMuzzlePoints[0].x);
 					PopMatrix();
 					target.y = target.y + 5.0f;

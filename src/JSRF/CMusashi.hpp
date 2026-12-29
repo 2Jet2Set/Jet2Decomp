@@ -14,6 +14,27 @@ struct CVertexShader;
 struct CPixelShader;
 struct CVertexBuffer;
 
+// The shaders of a model, one row of the tables in CMusashi. The first eight are the modes of a material (its low
+// three bits): what the coordinates of the second texture are made of. With the fourth bit the first texture takes the
+// place of the second, and a texture that moves goes along v.
+enum eMODELSHADER {
+	eMODELSHADER_PLAIN,      // no second texture; the blend picks the blend factors
+	eMODELSHADER_NORMAL,     // the normal, as the camera sees it
+	eMODELSHADER_POSITIONXY, // x and y of the position, as the camera sees it
+	eMODELSHADER_POSITIONXZ, // x and z of the position
+	eMODELSHADER_TOON,       // the angle between the normal and the light
+	eMODELSHADER_HIGHLIGHT,  // the angle between the normal and the half vector
+	eMODELSHADER_LIGHTAXES,  // the normal along the two axes of the light
+	eMODELSHADER_MOVING,     // no second texture; the first one moves
+	eMODELSHADER_LIT         // lit, no mode of a material
+};
+
+// The rows of g_materialBlendFactors that add; what they draw has no fog
+enum eMATERIALBLEND {
+	eMATERIALBLEND_ADDCOLOUR = 2,
+	eMATERIALBLEND_ADDALPHA  = 5
+};
+
 struct CMusashi {
 	UINT           window;
 	UINT *         instance;              // for CreateInputManager

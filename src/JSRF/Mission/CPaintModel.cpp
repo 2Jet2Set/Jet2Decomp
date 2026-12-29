@@ -116,7 +116,7 @@ void CPaintModel::DrawParts(ModelMatrix * matrices) {
 	CVertexShader * vertex;
 	CPixelShader * pixel;
 	if (this->drawMode == eMODELDRAW_WHOLETOON) {
-		vertex = row[4];
+		vertex = row[eMODELSHADER_TOON];
 		if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
 			g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
 			g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
@@ -125,9 +125,9 @@ void CPaintModel::DrawParts(ModelMatrix * matrices) {
 		pixel = g_lpMusashi->pixelShaders[4];
 	} else {
 		if (this->flags & eMODELFLAG_LIT) {
-			vertex = row[8];
+			vertex = row[eMODELSHADER_LIT];
 		} else {
-			vertex = row[0];
+			vertex = row[eMODELSHADER_PLAIN];
 		}
 		pixel = g_lpMusashi->pixelShaders[5];
 	}
@@ -244,11 +244,11 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 				g_texIndexPerStage[1] = -1;
 				g_pMGameGLInterface->setTextureByIndex(1, -1);
 			}
-			vertex = row[8];
+			vertex = row[eMODELSHADER_LIT];
 			pixel = g_lpMusashi->pixelShaders[5];
 		} else {
 			switch (mode & 7) {
-			case 7: {
+			case eMODELSHADER_MOVING: {
 				UINT period = g_materialAnimPeriods[blend];
 				UINT frame = g_lpActMan->m_dwAnimFrame % (((material[1] & 0xFF) + 1) * period) / period;
 				float step = (float)((material[1] >> 8) & 0xFF) * (1.0f / 256.0f);
@@ -256,14 +256,14 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 				uv[0] = 1.0f;
 				uv[2] = 0.0f;
 				uv[1] = 0.0f;
-				if (mode == 7) {
+				if (mode == eMODELSHADER_MOVING) {
 					uv[4] = (float)frame * step;
 					uv[5] = 0.0f;
 				} else {
 					uv[4] = 0.0f;
 					uv[5] = (float)frame * step;
 				}
-				vertex = row[7];
+				vertex = row[eMODELSHADER_MOVING];
 				pixel = g_lpMusashi->pixelShaders[5];
 				if (g_texIndexPerStage[1] != -1) {
 					g_texIndexPerStage[1] = -1;
@@ -271,12 +271,12 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 				}
 				break;
 			}
-			case 4:
+			case eMODELSHADER_TOON:
 				uv[3] += this->stage1VOffset;
 				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
-			case 1:
-			case 2:
-			case 3:
+			case eMODELSHADER_NORMAL:
+			case eMODELSHADER_POSITIONXY:
+			case eMODELSHADER_POSITIONXZ:
 				mode &= 7;
 				if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
 					g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
@@ -285,17 +285,17 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 				vertex = row[mode];
 				pixel = g_lpMusashi->pixelShaders[4 + g_paintPixelByBlend[blend]];
 				break;
-			case 5:
-				mode = 5;
+			case eMODELSHADER_HIGHLIGHT:
+				mode = eMODELSHADER_HIGHLIGHT;
 				if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
 					g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
 					g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
 				}
-				vertex = row[5];
+				vertex = row[eMODELSHADER_HIGHLIGHT];
 				vertex->SetShaderConstant(3, NULL, 0x40);
 				pixel = g_lpMusashi->pixelShaders[4 + g_paintPixelByBlend[blend]];
 				break;
-			case 6: {
+			case eMODELSHADER_LIGHTAXES: {
 				D3DVECTOR4 axes[2];
 				vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->lightAxisX, uv[0]);
 				vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->lightAxisDown, uv[2]);
@@ -309,30 +309,30 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 				uv[5] = axes[1].z;
 				uv[6] = axes[0].w;
 				uv[7] = axes[1].w;
-				vertex = row[6];
+				vertex = row[eMODELSHADER_LIGHTAXES];
 				pixel = g_lpMusashi->pixelShaders[4 + g_paintPixelByBlend[blend]];
 				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 				if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
 					g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
 					g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
 				}
-				mode = 6;
+				mode = eMODELSHADER_LIGHTAXES;
 				break;
 			}
-			case 0:
-				mode = 0;
+			case eMODELSHADER_PLAIN:
+				mode = eMODELSHADER_PLAIN;
 				if (g_texIndexPerStage[1] != -1) {
 					g_texIndexPerStage[1] = -1;
 					g_pMGameGLInterface->setTextureByIndex(1, -1);
 				}
 				if (blend > 0) {
 					g_pMGameGLInterface->SetBlendFunc(g_materialBlendFactors[blend][0], g_materialBlendFactors[blend][1]);
-					if ((blend == 2 || blend == 5) && g_fogEnable != FALSE) {
+					if ((blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) && g_fogEnable != FALSE) {
 						g_fogEnable = FALSE;
 						g_pMGameGLInterface->setFogEnable(FALSE);
 					}
 				}
-				vertex = row[0];
+				vertex = row[eMODELSHADER_PLAIN];
 				pixel = g_lpMusashi->pixelShaders[5];
 				break;
 			}
@@ -365,7 +365,7 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 				g_objectCount++;
 				pixel->DeselectPixelShader();
 			}
-			if (mode == 0 && blend > 0) {
+			if (mode == eMODELSHADER_PLAIN && blend > 0) {
 				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			}
 			vertex->ClearShaderHandle();
@@ -512,7 +512,7 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 	CVertexShader * vertex;
 	CPixelShader * pixel;
 	if (this->drawMode == eMODELDRAW_WHOLETOON) {
-		vertex = row[4];
+		vertex = row[eMODELSHADER_TOON];
 		if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
 			g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
 			g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
@@ -521,9 +521,9 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 		pixel = g_lpMusashi->pixelShaders[0];
 	} else {
 		if (this->flags & eMODELFLAG_LIT) {
-			vertex = row[8];
+			vertex = row[eMODELSHADER_LIT];
 		} else {
-			vertex = row[0];
+			vertex = row[eMODELSHADER_PLAIN];
 		}
 		pixel = g_lpMusashi->pixelShaders[1];
 	}
@@ -655,11 +655,11 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 				g_texIndexPerStage[1] = -1;
 				g_pMGameGLInterface->setTextureByIndex(1, -1);
 			}
-			vertex = row[8];
+			vertex = row[eMODELSHADER_LIT];
 			pixel = g_lpMusashi->pixelShaders[5];
 		} else {
 			switch (mode & 7) {
-			case 7: {
+			case eMODELSHADER_MOVING: {
 				UINT period = g_materialAnimPeriods[blend];
 				UINT frame = g_lpActMan->m_dwAnimFrame % (((material[1] & 0xFF) + 1) * period) / period;
 				float step = (float)((material[1] >> 8) & 0xFF) * (1.0f / 256.0f);
@@ -667,14 +667,14 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 				uv[0] = 1.0f;
 				uv[2] = 0.0f;
 				uv[1] = 0.0f;
-				if (mode == 7) {
+				if (mode == eMODELSHADER_MOVING) {
 					uv[4] = (float)frame * step;
 					uv[5] = 0.0f;
 				} else {
 					uv[4] = 0.0f;
 					uv[5] = (float)frame * step;
 				}
-				vertex = row[7];
+				vertex = row[eMODELSHADER_MOVING];
 				pixel = g_lpMusashi->pixelShaders[1];
 				if (g_texIndexPerStage[1] != -1) {
 					g_texIndexPerStage[1] = -1;
@@ -682,12 +682,12 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 				}
 				break;
 			}
-			case 4:
+			case eMODELSHADER_TOON:
 				uv[3] += this->stage1VOffset;
 				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
-			case 1:
-			case 2:
-			case 3:
+			case eMODELSHADER_NORMAL:
+			case eMODELSHADER_POSITIONXY:
+			case eMODELSHADER_POSITIONXZ:
 				mode &= 7;
 				if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
 					g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
@@ -696,17 +696,17 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 				vertex = row[mode];
 				pixel = g_lpMusashi->pixelShaders[g_layeredPixelByBlend[blend]];
 				break;
-			case 5:
-				mode = 5;
+			case eMODELSHADER_HIGHLIGHT:
+				mode = eMODELSHADER_HIGHLIGHT;
 				if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
 					g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
 					g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
 				}
-				vertex = row[5];
+				vertex = row[eMODELSHADER_HIGHLIGHT];
 				vertex->SetShaderConstant(3, NULL, 0x40);
 				pixel = g_lpMusashi->pixelShaders[g_layeredPixelByBlend[blend]];
 				break;
-			case 6: {
+			case eMODELSHADER_LIGHTAXES: {
 				D3DVECTOR4 axes[2];
 				vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->lightAxisX, uv[0]);
 				vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->lightAxisDown, uv[2]);
@@ -720,30 +720,30 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 				uv[5] = axes[1].z;
 				uv[6] = axes[0].w;
 				uv[7] = axes[1].w;
-				vertex = row[6];
+				vertex = row[eMODELSHADER_LIGHTAXES];
 				pixel = g_lpMusashi->pixelShaders[g_layeredPixelByBlend[blend]];
 				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 				if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
 					g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
 					g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
 				}
-				mode = 6;
+				mode = eMODELSHADER_LIGHTAXES;
 				break;
 			}
-			case 0:
-				mode = 0;
+			case eMODELSHADER_PLAIN:
+				mode = eMODELSHADER_PLAIN;
 				if (g_texIndexPerStage[1] != -1) {
 					g_texIndexPerStage[1] = -1;
 					g_pMGameGLInterface->setTextureByIndex(1, -1);
 				}
 				if (blend > 0) {
 					g_pMGameGLInterface->SetBlendFunc(g_materialBlendFactors[blend][0], g_materialBlendFactors[blend][1]);
-					if ((blend == 2 || blend == 5) && g_fogEnable != FALSE) {
+					if ((blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) && g_fogEnable != FALSE) {
 						g_fogEnable = FALSE;
 						g_pMGameGLInterface->setFogEnable(FALSE);
 					}
 				}
-				vertex = row[0];
+				vertex = row[eMODELSHADER_PLAIN];
 				pixel = g_lpMusashi->pixelShaders[1];
 				break;
 			}
@@ -784,7 +784,7 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 				g_objectCount++;
 				pixel->DeselectPixelShader();
 			}
-			if (mode == 0 && blend > 0) {
+			if (mode == eMODELSHADER_PLAIN && blend > 0) {
 				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			}
 			vertex->ClearShaderHandle();

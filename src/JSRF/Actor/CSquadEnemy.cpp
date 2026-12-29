@@ -153,7 +153,7 @@ void CSquadEnemy::Exec1Default() {
 		PushMatrix();
 		TranslateCoord(&this->position.x);
 		this->model->Animate(this->pose1, 0.0f);
-		this->model->LoadMeshMatrix(9);
+		this->model->LoadMeshMatrix(eBONE_CHEST);
 		TransformVertex(&vertex.x, &vertex.x);
 		PopMatrix();
 		g_pointRegistry.SetPointPosition(this->point, &vertex);
@@ -665,11 +665,11 @@ void CSquadEnemy::ClingToPlayer() {
 		RotateZ(this->angles.z);
 		this->model->Animate(this->pose1, 0.0f);
 		if (this->slot == 0) {
-			this->model->LoadMeshMatrix(4);
+			this->model->LoadMeshMatrix(eBONE_RIGHTFOOT);
 			TransformVertex(&this->nextPosition.x, &vertex.x);
 			this->state = STATE_DROP_BACKWARD;
 		} else {
-			this->model->LoadMeshMatrix(8);
+			this->model->LoadMeshMatrix(eBONE_WAIST);
 			TransformVertex(&this->nextPosition.x, &vertex.x);
 			this->state = STATE_DROP_FORWARD;
 		}
@@ -741,7 +741,7 @@ void CSquadEnemy::Tagged() {
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->model->Animate(this->pose1, 0.0f);
-		this->model->LoadMeshMatrix(8);
+		this->model->LoadMeshMatrix(eBONE_WAIST);
 		TransformVertex(&vertex.x, NULL);
 		PopMatrix();
 		vertex.y = this->position.y + 1.0f;
@@ -782,7 +782,7 @@ void CSquadEnemy::FatalFall() {
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->model->Animate(this->pose1, 0.0f);
-		this->model->LoadMeshMatrix(8);
+		this->model->LoadMeshMatrix(eBONE_WAIST);
 		TransformVertex(&vertex.x, NULL);
 		PopMatrix();
 		vertex.y = this->position.y + 1.0f;
@@ -955,13 +955,13 @@ void CSquadEnemy::HandleContacts() {
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
 		this->model->Animate(this->pose1, 0.0f);
-		this->model->LoadMeshMatrix(8);
+		this->model->LoadMeshMatrix(eBONE_WAIST);
 		TransformVertex(&forward.x, NULL);
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager != NULL) {
 			manager->CreateEffect(eEFFECT_KNOCKEDENEMY, &forward, NULL);
 		}
-		this->model->LoadMeshMatrix(0xB);
+		this->model->LoadMeshMatrix(eBONE_HEAD);
 		TransformVertex(&forward.x, NULL);
 		this->owner->RunCallback(eENEMYSOUND_HIT, &forward);
 		PopMatrix();

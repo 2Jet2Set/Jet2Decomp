@@ -70,7 +70,7 @@ CPlacedRobo::CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWOR
 		memset(&this->queries[i], 0, sizeof(CollisionQuery));
 		this->queries[i].mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP | eSURFACE_SLIDE | eSURFACE_CEILING;
 		this->feet[i].w = 5.0f;
-		this->footStates[i] = 0;
+		this->footStates[i] = FOOT_STANDS;
 	}
 	this->RegisterTags(this->m_ActID);
 	this->tagFraction[1] = 0.0f;
@@ -453,22 +453,22 @@ void CPlacedRobo::QueueCollision() {
 
 // Address: 0x000EC910
 // Status: matching
-// Asks for each foot whether it touches something: 0 on the ground, 1 just landed, 2 in the air, 3 just lifted.
+// Asks for each foot whether it touches something.
 void CPlacedRobo::UpdateFeet() {
 	for (int i = 0; i < 4; i++) {
 		SegmentHits contacts;
 		if ((this->queries[i].results.stageResultCnt > 0 || this->queries[i].results.objectResultCnt > 0)
 			&& g_collisionManager.TraceSphere(&this->queries[i].results, (D3DVECTOR *)&this->feet[i], this->feet[i].w, &contacts, eSURFACEMASK_ALL, -1)) {
-			this->footStates[i] = (1 < this->footStates[i]);
+			this->footStates[i] = this->footStates[i] > FOOT_LANDS ? FOOT_LANDS : FOOT_STANDS;
 		} else {
-			this->footStates[i] = (this->footStates[i] < 2) + 2;
+			this->footStates[i] = this->footStates[i] < FOOT_IN_AIR ? FOOT_LIFTS : FOOT_IN_AIR;
 		}
 	}
 }
 
 // Address: 0x000EC990
 // Status: matching
-// Moves the effect and the sounds of each foot, with a sound of its own when the foot lands (1) or lifts (3).
+// Moves the effect and the sounds of each foot, with a sound of its own when the foot lands or lifts.
 void CPlacedRobo::FollowFeet() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects == NULL) {
@@ -477,23 +477,23 @@ void CPlacedRobo::FollowFeet() {
 	PushMatrix();
 	for (int i = 0; i < 4; i++) {
 		switch (this->footStates[i]) {
-		case 1:
+		case FOOT_LANDS:
 			effects->CreateEffect(eEFFECT_ROBOSTEP, (D3DVECTOR *)&this->feet[i], NULL);
 			effects->SetEmissionStopped(this->footEffects[i], 0);
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->StopSoundHandle(&this->sounds[i]);
 			}
 			this->sounds[i] = this->owner->RunCallback(eENEMYSOUND_FOOTDOWN, (D3DVECTOR *)&this->feet[i]);
-		case 0:
+		case FOOT_STANDS:
 			effects->SetPosition(this->footEffects[i], (D3DVECTOR *)&this->feet[i]);
 			break;
-		case 3:
+		case FOOT_LIFTS:
 			effects->SetEmissionStopped(this->footEffects[i], 1);
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->StopSoundHandle(&this->sounds[i]);
 			}
 			this->sounds[i] = this->owner->RunCallback(eENEMYSOUND_FOOTUP, (D3DVECTOR *)&this->feet[i]);
-		case 2:
+		case FOOT_IN_AIR:
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->MoveSoundHandle(this->sounds[i], (D3DVECTOR *)&this->feet[i]);
 			}

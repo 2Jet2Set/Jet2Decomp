@@ -26,6 +26,33 @@ struct EventLook {
 };
 
 struct EventEntity {
+	// pathValue: what a player's model does on the path
+	enum {
+		PATH_SKATE,
+		PATH_JUMP,
+		PATH_FALL,  // only while it moves
+		PATH_GRIND
+	};
+
+	// modelState: a player's model that has no motion of its own
+	enum {
+		MODEL_LAND,          // plays to its end
+		MODEL_STARTSKATE,
+		MODEL_SKATE,
+		MODEL_LEAVEGRIND,    // with a jump
+		MODEL_STARTJUMP,
+		MODEL_JUMP,
+		MODEL_JUMPTOP,
+		MODEL_JUMPFALL,
+		MODEL_DROPFROMGRIND,
+		MODEL_STARTFALL,
+		MODEL_FALL,
+		MODEL_LONGFALL,
+		MODEL_ENTERGRIND,    // never set
+		MODEL_STARTGRIND,
+		MODEL_GRIND
+	};
+
 	DWORD                   unused_0x00;
 	DWORD                   unused_0x04;
 	EventEntityRecord * record;      // 0x08
@@ -33,7 +60,7 @@ struct EventEntity {
 	D3DVECTOR               direction;   // 0x10
 	D3DVECTOR               position;    // 0x1C
 	D3DVECTOR               prevPosition; // 0x28, in the last frame
-	DWORD                   pathValue;    // of the path where it is; what a player's model does
+	DWORD                   pathValue;    // of the path where it is, PATH_
 	int                     pathId;
 	int                     turn;
 	int                     roll;
@@ -53,7 +80,7 @@ struct EventEntity {
 	struct CClothGrid * secondGrid;
 	int                     blinkFrames;    // left of a blink
 	int                     drawPhase;    // eDRAWPHASE_SORTED2, or eDRAWPHASE_SORTED3 for lights
-	int                     modelState;    // what a player's model does (StepModelState), -1 at first
+	int                     modelState;    // MODEL_ (StepModelState), -1 at first
 	int                     stateFrames;    // left in the modelState
 	DWORD                   characterId;    // -1 none
 	EventLook           look;        // 0x90

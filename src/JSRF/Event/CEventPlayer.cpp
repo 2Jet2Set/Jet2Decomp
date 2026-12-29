@@ -921,17 +921,17 @@ void CEventPlayer::StepClothGrids(UINT entity) {
 			}
 			RotateZ(actor->roll);
 			model->Animate(data->motions[actor->motion], actor->motionFrame);
-			model->LoadMeshMatrix(10);
+			model->LoadMeshMatrix(eBONE_NECK);
 			actor->firstGrid->StepNodes();
-			model->LoadMeshMatrix(1);
+			model->LoadMeshMatrix(eBONE_HIPS);
 			TransformVertex(&point.x, &g_clothSphereOffset1.x);
 			point.w = 3.1603f;
 			actor->secondGrid->AddSphere(&point);
-			model->LoadMeshMatrix(2);
+			model->LoadMeshMatrix(eBONE_RIGHTTHIGH);
 			TransformVertex(&point.x, &g_clothSphereOffset2.x);
 			point.w = 3.4805f;
 			actor->secondGrid->AddSphere(&point);
-			model->LoadMeshMatrix(9);
+			model->LoadMeshMatrix(eBONE_CHEST);
 			actor->secondGrid->StepNodes();
 			PopMatrix();
 		}
@@ -1115,7 +1115,7 @@ void CEventPlayer::DrawHayashi(int entity, int phase, Motion * animation, float 
 			}
 		}
 		if (look[0] == 3) {
-			int partIndex = (actor->blinkFrames <= 0) + 3;
+			int partIndex = actor->blinkFrames <= 0 ? 4 : 3;
 			data->parts[kind][partIndex]->DrawAt(object);
 		} else {
 			data->parts[kind][look[0] + 1]->DrawAt(object);
@@ -2030,152 +2030,152 @@ static __forceinline void stepEnd7F(EventEntity * actor, int next) {
 void CEventPlayer::StepModelState(UINT entityIndex) {
 	EventEntity * actor = this->entities[entityIndex];
 	int next;   // a defect: not set for another value of the path
-	if (actor->pathValue == 0) {
-		next = 1;
+	if (actor->pathValue == EventEntity::PATH_SKATE) {
+		next = EventEntity::MODEL_STARTSKATE;
 	}
-	if (actor->pathValue == 1) {
-		next = 4;
+	if (actor->pathValue == EventEntity::PATH_JUMP) {
+		next = EventEntity::MODEL_STARTJUMP;
 	}
-	if (actor->pathValue == 3) {
-		next = 0xD;
+	if (actor->pathValue == EventEntity::PATH_GRIND) {
+		next = EventEntity::MODEL_STARTGRIND;
 	}
-	if (actor->pathValue == 2) {
-		next = 1;
+	if (actor->pathValue == EventEntity::PATH_FALL) {
+		next = EventEntity::MODEL_STARTSKATE;
 		if (actor->speed != 0.0f) {
-			next = 9;
+			next = EventEntity::MODEL_STARTFALL;
 		}
 	}
 	if (actor->modelState == -1) {
 		actor->modelState = next;
 	}
 	switch (actor->modelState) {
-	case 0:
-		// a defect, here and in states 3, 8 and 0xC: goes on while the animation still plays
+	case EventEntity::MODEL_LAND:
+		// a defect, here and where a grind is left or entered: goes on while the animation still plays
 		if (actor->player->IsAnimationDone() == 0) {
-			actor->modelState = 1;
+			actor->modelState = EventEntity::MODEL_STARTSKATE;
 			return;
 		}
 		break;
-	case 1:
-		actor->player->PlayAnimation(6);
-		actor->modelState = 2;
+	case EventEntity::MODEL_STARTSKATE:
+		actor->player->PlayAnimation(ePLAYERANIMATION_SKATE);
+		actor->modelState = EventEntity::MODEL_SKATE;
 		return;
-	case 2:
+	case EventEntity::MODEL_SKATE:
 		if (actor->speed == 0.0f) {
-			actor->player->PlayAnimation(0);
+			actor->player->PlayAnimation(ePLAYERANIMATION_STAND);
 		} else {
-			actor->player->PlayAnimation(6);
+			actor->player->PlayAnimation(ePLAYERANIMATION_SKATE);
 		}
-		if (next == 4) {
-			actor->modelState = 4;
+		if (next == EventEntity::MODEL_STARTJUMP) {
+			actor->modelState = EventEntity::MODEL_STARTJUMP;
 			return;
 		}
-		if (next == 0xD) {
-			actor->modelState = 0xD;
+		if (next == EventEntity::MODEL_STARTGRIND) {
+			actor->modelState = EventEntity::MODEL_STARTGRIND;
 			return;
 		}
-		if (next == 9) {
-			actor->modelState = 9;
+		if (next == EventEntity::MODEL_STARTFALL) {
+			actor->modelState = EventEntity::MODEL_STARTFALL;
 			return;
 		}
 		return;
-	case 3:
+	case EventEntity::MODEL_LEAVEGRIND:
 		if (actor->player->IsAnimationDone() == 0) {
-			actor->modelState = 4;
+			actor->modelState = EventEntity::MODEL_STARTJUMP;
 			return;
 		}
 		break;
-	case 4:
-		actor->player->PlayAnimation(0x6A);
-		actor->modelState = 5;
+	case EventEntity::MODEL_STARTJUMP:
+		actor->player->PlayAnimation(ePLAYERANIMATION_JUMPFAST);
+		actor->modelState = EventEntity::MODEL_JUMP;
 		return;
-	case 5:
+	case EventEntity::MODEL_JUMP:
 		if (actor->prevPosition.y > actor->position.y) {
-			actor->modelState = 6;
+			actor->modelState = EventEntity::MODEL_JUMPTOP;
 			actor->stateFrames = 10;
 			return;
 		}
-	case 7:
-		if (next == 1) {
-			actor->player->PlayAnimation(0x6C);
-			actor->modelState = 0;
+	case EventEntity::MODEL_JUMPFALL:
+		if (next == EventEntity::MODEL_STARTSKATE) {
+			actor->player->PlayAnimation(ePLAYERANIMATION_LANDHIGH);
+			actor->modelState = EventEntity::MODEL_LAND;
 			return;
 		}
-		if (next == 9) {
-			actor->modelState = 9;
+		if (next == EventEntity::MODEL_STARTFALL) {
+			actor->modelState = EventEntity::MODEL_STARTFALL;
 			return;
 		}
-		if (next == 0xD) {
-			actor->modelState = 0xD;
+		if (next == EventEntity::MODEL_STARTGRIND) {
+			actor->modelState = EventEntity::MODEL_STARTGRIND;
 		}
 		break;
-	case 6:
+	case EventEntity::MODEL_JUMPTOP:
 		if (--actor->stateFrames <= 0) {
-			actor->player->PlayAnimation(0x6B);
-			actor->modelState = 7;
+			actor->player->PlayAnimation(ePLAYERANIMATION_JUMPFASTFALL);
+			actor->modelState = EventEntity::MODEL_JUMPFALL;
 			actor->stateFrames = 0x3C;
 			return;
 		}
-		if (next == 1) {
-			actor->player->PlayAnimation(0x6C);
-			actor->modelState = 0;
+		if (next == EventEntity::MODEL_STARTSKATE) {
+			actor->player->PlayAnimation(ePLAYERANIMATION_LANDHIGH);
+			actor->modelState = EventEntity::MODEL_LAND;
 			return;
 		}
-		if (next == 9) {
-			actor->modelState = 9;
+		if (next == EventEntity::MODEL_STARTFALL) {
+			actor->modelState = EventEntity::MODEL_STARTFALL;
 			return;
 		}
-		if (next == 0xD) {
-			actor->modelState = 0xD;
+		if (next == EventEntity::MODEL_STARTGRIND) {
+			actor->modelState = EventEntity::MODEL_STARTGRIND;
 		}
 		break;
-	case 0xC:
+	case EventEntity::MODEL_ENTERGRIND:
 		if (actor->player->IsAnimationDone() == 0) {
-			actor->modelState = 0xD;
+			actor->modelState = EventEntity::MODEL_STARTGRIND;
 			return;
 		}
 		break;
-	case 0xD:
-		actor->player->PlayAnimation(0x18);
-		actor->modelState = 0xE;
+	case EventEntity::MODEL_STARTGRIND:
+		actor->player->PlayAnimation(ePLAYERANIMATION_GRIND1);
+		actor->modelState = EventEntity::MODEL_GRIND;
 		return;
-	case 0xE:
-		if (next == 1) {
-			actor->player->PlayAnimation(0x1F);
-			actor->modelState = 0;
+	case EventEntity::MODEL_GRIND:
+		if (next == EventEntity::MODEL_STARTSKATE) {
+			actor->player->PlayAnimation(ePLAYERANIMATION_GRIND1FALL);
+			actor->modelState = EventEntity::MODEL_LAND;
 			return;
 		}
-		if (next == 4) {
-			actor->player->PlayAnimation(0x1D);
-			actor->modelState = 3;
+		if (next == EventEntity::MODEL_STARTJUMP) {
+			actor->player->PlayAnimation(ePLAYERANIMATION_GRIND1JUMP);
+			actor->modelState = EventEntity::MODEL_LEAVEGRIND;
 			return;
 		}
-		if (next == 9) {
-			actor->player->PlayAnimation(0x1F);
-			actor->modelState = 8;
+		if (next == EventEntity::MODEL_STARTFALL) {
+			actor->player->PlayAnimation(ePLAYERANIMATION_GRIND1FALL);
+			actor->modelState = EventEntity::MODEL_DROPFROMGRIND;
 			return;
 		}
 		return;
-	case 8:
+	case EventEntity::MODEL_DROPFROMGRIND:
 		if (actor->player->IsAnimationDone() == 0) {
-			actor->modelState = 9;
+			actor->modelState = EventEntity::MODEL_STARTFALL;
 			return;
 		}
 		break;
-	case 9:
-		actor->player->PlayAnimation(0x7E);
-		actor->modelState = 10;
+	case EventEntity::MODEL_STARTFALL:
+		actor->player->PlayAnimation(ePLAYERANIMATION_FALL);
+		actor->modelState = EventEntity::MODEL_FALL;
 		actor->stateFrames = 0xB4;
 		return;
-	case 10:
+	case EventEntity::MODEL_FALL:
 		if (--actor->stateFrames <= 0) {
-			actor->player->PlayAnimation(0x80);
-			actor->modelState = 0xB;
+			actor->player->PlayAnimation(ePLAYERANIMATION_LONGFALL);
+			actor->modelState = EventEntity::MODEL_LONGFALL;
 			return;
 		}
 		stepEnd7F(actor, next);
 		break;
-	case 0xB:
+	case EventEntity::MODEL_LONGFALL:
 		stepEnd7F(actor, next);
 		break;
 	}
@@ -2481,7 +2481,7 @@ void CEventPlayer::LoadEventData(void * unused) {
 				this->data->isLoaded[record->kind] = 0;
 			} else if (FileGet(eFILETYPE_CURRENT_PLAYER, actor->characterId, ePLAYERDATA_MODEL, 0) != NULL) {
 				actor->player = new CPlayerStandIn(actor->characterId, &position, angles, 0);
-				actor->player->PlayAnimation(0);
+				actor->player->PlayAnimation(ePLAYERANIMATION_STAND);
 			} else {
 				this->data->isLoaded[actor->record->kind] = 0;
 			}

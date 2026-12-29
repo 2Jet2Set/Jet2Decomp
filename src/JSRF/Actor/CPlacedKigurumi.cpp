@@ -200,13 +200,13 @@ void CPlacedKigurumi::HandleContacts() {
 				PushIdentityMatrix();
 				TranslateCoord(&this->position.x);
 				this->model->Animate(this->currentPose, 0.0f);
-				this->model->LoadMeshMatrix(9);
+				this->model->LoadMeshMatrix(eBONE_CHEST);
 				TransformVertex(&side.x, NULL);
 				CEffectManager * sounds = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 				if (sounds != NULL) {
 					sounds->CreateEffect(eEFFECT_KNOCKEDARMOUR, &side, NULL);
 				}
-				this->model->LoadMeshMatrix(0xB);
+				this->model->LoadMeshMatrix(eBONE_HEAD);
 				TransformVertex(&side.x, NULL);
 				SpawnKigurumiPiece(0, &side, &this->moveDirection, this->angles.y);
 				EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);

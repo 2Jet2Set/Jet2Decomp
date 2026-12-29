@@ -182,7 +182,11 @@ int CTextBoxTransmission::NamePosition(int index) {
 		}
 		*dst = 0;
 		int length = strlen(buffer);
-		result = name >= 0 ? (name >= length / 2) + 1 : 0;
+		if (name >= 0) {
+			result = name >= length / 2 ? NAME_SECOND_HALF : NAME_FIRST_HALF;
+		} else {
+			result = NAME_NONE;
+		}
 	}
 	return result;
 }

@@ -92,7 +92,7 @@ void CAkumu::LateUpdate() {
 		RotateY(this->owner->angles.y + 0x8000);
 		ProportionalScale(2.0f);
 		this->models[0]->Animate(this->pose1, 0.0f);
-		this->models[0]->LoadMeshMatrix(9);
+		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 		D3DVECTOR place;
 		TransformVertex(&place.x, NULL);
 		PopMatrix();
@@ -105,7 +105,7 @@ void CAkumu::LateUpdate() {
 		direction.y = 0.0f;
 		direction.z = -1.0f;
 		PushMatrix();
-		this->models[0]->LoadMeshMatrix(8);
+		this->models[0]->LoadMeshMatrix(eBONE_WAIST);
 		TransformVertex(&place.x, &g_headOffset.x);
 		TransformNormal(&direction.x, &direction.x);
 		PopMatrix();
@@ -157,7 +157,7 @@ void CAkumu::Draw(unsigned phase) {
 			this->models[11]->DrawAt(model);
 		}
 		if (this->hits >= 2) {
-			model->LoadMeshMatrix(8);
+			model->LoadMeshMatrix(eBONE_WAIST);
 			g_missionGeometry->DrawTagMarker(this->tag);
 		}
 		PopMatrix();
@@ -254,14 +254,14 @@ void CAkumu::Punch() {
 	RotateY(this->owner->angles.y + 0x8000);
 	ProportionalScale(2.0f);
 	this->models[0]->Animate(this->pose1, 0.0f);
-	this->models[0]->LoadMeshMatrix(0xF);
+	this->models[0]->LoadMeshMatrix(eBONE_RIGHTHAND);
 	TranslateY(-5.0f);
 	TransformVertex(&place.x, NULL);
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager) {
 		manager->SetPosition(this->handEffectA, &place);
 	}
-	this->models[0]->LoadMeshMatrix(0x13);
+	this->models[0]->LoadMeshMatrix(eBONE_LEFTHAND);
 	TranslateY(-5.0f);
 	TransformVertex(&place.x, NULL);
 	manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -407,7 +407,7 @@ BOOL CAkumu::ReactToBoostTouch() {
 			TranslateCoord(&this->owner->position.x);
 			ProportionalScale(2.0f);
 			this->models[0]->Animate(this->pose1, 0.0f);
-			this->models[0]->LoadMeshMatrix(8);
+			this->models[0]->LoadMeshMatrix(eBONE_WAIST);
 			TransformVertex(&place.x, &g_headOffset.x);
 			PopMatrix();
 			CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -470,9 +470,9 @@ void CAkumu::UpdateColliders() {
 		g_collisionManager.addColliderSphereQuery(&this->body);
 		if (this->state == STATE_PUNCH || this->state == STATE_WIND_UP_PUNCH) {
 			PushMatrix();
-			this->models[0]->LoadMeshMatrix(0xF);
+			this->models[0]->LoadMeshMatrix(eBONE_RIGHTHAND);
 			g_collisionManager.TransformSphereCollider(this->handL.collider, &g_handSphere);
-			this->models[0]->LoadMeshMatrix(0x13);
+			this->models[0]->LoadMeshMatrix(eBONE_LEFTHAND);
 			g_collisionManager.TransformSphereCollider(this->handR.collider, &g_handSphere);
 			PopMatrix();
 			if (this->state == STATE_PUNCH) {
@@ -758,25 +758,25 @@ void CAkumu::Update() {
 	CModel * model = this->models[0];
 	model->Animate(this->pose1, 0.0f);
 	PushMatrix();
-	model->LoadMeshMatrix(0xA);
+	model->LoadMeshMatrix(eBONE_NECK);
 	this->cloth1->StepNodes();
-	model->LoadMeshMatrix(1);
+	model->LoadMeshMatrix(eBONE_HIPS);
 	D3DVECTOR4 sphere;
 	TransformVertex(&sphere.x, &g_clothPoint1.x);
 	sphere.w = 3.1603f;
 	this->cloth2->AddSphere(&sphere);
-	model->LoadMeshMatrix(2);
+	model->LoadMeshMatrix(eBONE_RIGHTTHIGH);
 	TransformVertex(&sphere.x, &g_clothPoint2.x);
 	sphere.w = 3.4805f;
 	this->cloth2->AddSphere(&sphere);
-	model->LoadMeshMatrix(9);
+	model->LoadMeshMatrix(eBONE_CHEST);
 	this->cloth2->StepNodes();
 	PopMatrix();
 	if (!(this->owner->flags & FLAG_PAINTED)) {
 		this->UpdateColliders();
 		if (this->tag != -1) {
 			if (this->hits >= 2) {
-				model->LoadMeshMatrix(8);
+				model->LoadMeshMatrix(eBONE_WAIST);
 				g_lpTagManager.SetTagActive(this->tag, 1);
 				g_missionGeometry->RefreshTagPosition(this->tag);
 				PopMatrix();
@@ -878,14 +878,14 @@ void CAkumu::WindUpPunch() {
 		RotateY(this->owner->angles.y + 0x8000);
 		ProportionalScale(2.0f);
 		this->models[0]->Animate(this->pose1, 0.0f);
-		this->models[0]->LoadMeshMatrix(0xF);
+		this->models[0]->LoadMeshMatrix(eBONE_RIGHTHAND);
 		TranslateY(-5.0f);
 		TransformVertex(&place.x, NULL);
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
 			this->handEffectA = manager->CreateEffect(eEFFECT_AKUMUPUNCH, &place, NULL);
 		}
-		this->models[0]->LoadMeshMatrix(0x13);
+		this->models[0]->LoadMeshMatrix(eBONE_LEFTHAND);
 		TranslateY(-5.0f);
 		TransformVertex(&place.x, NULL);
 		manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -911,7 +911,7 @@ void CAkumu::StartTrail() {
 		RotateY(this->owner->angles.y + 0x8000);
 		ProportionalScale(2.0f);
 		this->models[0]->Animate(this->pose1, 0.0f);
-		this->models[0]->LoadMeshMatrix(0xB);
+		this->models[0]->LoadMeshMatrix(eBONE_HEAD);
 		TransformVertex(&place.x, &g_beamOffset.x);
 		PopMatrix();
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -933,7 +933,7 @@ void CAkumu::ChargeTrail() {
 	RotateY(this->owner->angles.y + 0x8000);
 	ProportionalScale(2.0f);
 	this->models[0]->Animate(this->pose1, 0.0f);
-	this->models[0]->LoadMeshMatrix(0xB);
+	this->models[0]->LoadMeshMatrix(eBONE_HEAD);
 	TransformVertex(&place.x, &g_beamOffset.x);
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_FIRE_TRAIL;
@@ -974,7 +974,7 @@ void CAkumu::FireTrail() {
 		RotateY(this->owner->angles.y + 0x8000);
 		ProportionalScale(2.0f);
 		this->models[0]->Animate(this->pose1, 0.0f);
-		this->models[0]->LoadMeshMatrix(0xB);
+		this->models[0]->LoadMeshMatrix(eBONE_HEAD);
 		TransformVertex(&place.x, &g_beamOffset.x);
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
@@ -1046,7 +1046,7 @@ void CAkumu::ChargeBlast() {
 		RotateY(this->owner->angles.y + 0x8000);
 		ProportionalScale(2.0f);
 		this->models[0]->Animate(this->pose1, 0.0f);
-		this->models[0]->LoadMeshMatrix(8);
+		this->models[0]->LoadMeshMatrix(eBONE_WAIST);
 		TransformVertex(&place.x, NULL);
 		PopMatrix();
 		this->blastId = (eACTID)MakeExpandingBlast(this->owner, &place);

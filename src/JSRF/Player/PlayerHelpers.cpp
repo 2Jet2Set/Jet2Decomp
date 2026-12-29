@@ -1784,9 +1784,9 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	memset(&this->surfacePlane, 0, sizeof(this->surfacePlane));
 	this->airTrickPlaying = 0;
 	this->modelIndex = 0;
-	this->partModels[0] = 1;
-	this->partModels[1] = 5;
-	this->partModels[2] = 9;
+	this->partModels[0] = ePLAYERMODEL_FACE;
+	this->partModels[1] = ePLAYERMODEL_LEFTHAND;
+	this->partModels[2] = ePLAYERMODEL_RIGHTHAND;
 	this->stickLean = 0.0f;
 	this->slopeAngle = NULL;
 	this->dashTimer = 0;

@@ -20,6 +20,14 @@ struct PlacedRoboRecords {
 
 // A robo that stands on four feet and throws bombs, a member of a mission object
 struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
+	// How a foot stands (footStates)
+	enum {
+		FOOT_STANDS,
+		FOOT_LANDS,
+		FOOT_IN_AIR,
+		FOOT_LIFTS
+	};
+
 	// Bits of flags, beside eMEMBERFLAG
 	enum {
 		FLAG_PAINTED_ON = 0x2000000, // one of its tags
@@ -53,7 +61,7 @@ struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
 	float                    glowFrame;          // 0x160
 	int                      footEffects[4];     // 0x164, handles, by foot
 	D3DVECTOR4               feet[4];        // 0x174, the place and the radius of each foot
-	UINT                     footStates[4];  // 0x1B4, 0 to 3, how each foot stands
+	UINT                     footStates[4];  // 0x1B4, FOOT_
 	int                      topEffect;        // 0x1C4
 	ColliderSphereQuery      bodies[4];      // 0x1C8
 	ObjectCollisionNode *                   collision;      // 0x258

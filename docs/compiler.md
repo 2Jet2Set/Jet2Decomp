@@ -1184,6 +1184,12 @@ a repeated test or a duplicated arm. Smilebit writes both often ([Control flow](
 - `setne dl; dec edx; and edx, 0x102; mov eax, edx` is `if (c) x = 0; else x = 0x102;`, while `x = c ? 0 : 0x102`
   computes in the variable's own register (0x171B50). A negated test stored in a BOOL moves the block layout (0xD4860,
   0x1C08AB).
+- `c ? A : B` with two constants comes out as arithmetic on the condition: `setcc; add B` when they are one apart
+  (0xA0F10), `setcc; lea [x + x + B]` when they are two apart (0xD5600, 0x71250), `setcc; dec; and A` when B is 0
+  (0xA0F10), `neg; sbb; and; add B` when a value is tested for zero (0x9BFE0, 0xA24F0). Source that has the arithmetic,
+  `(x < 0x4000) + 0xB`, `(a != b) * 2 + 3`, `(a != b) - 1 & 0xB9`, `(f ? -5 : 0) + 0x55`, is a copy of the compiler's
+  work: write the choice, which gives the same bytes. With an enumerator for the literal the copy doesn't even:
+  `(x < 0x4000) + eNAME` widens the test by `movzx`, where the choice clears the register first.
 
 ## Switch forms
 

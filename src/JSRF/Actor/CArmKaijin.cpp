@@ -79,7 +79,7 @@ void CArmKaijin::PlaceAtStart() {
 	this->stage = 0;
 	this->previous = 0;
 	this->motion = MOTION_STAND;
-	this->armBone = 0xE;
+	this->armBone = eBONE_RIGHTFOREARM;
 	memset(&this->rotation, 0, sizeof(this->rotation));
 	this->waypointIndex = 1;
 	this->rotation.axis[1] = 1.0f;
@@ -113,7 +113,7 @@ void CArmKaijin::WaitForMotionEnd() {
 // Status: matching
 void CArmKaijin::SwapArms() {
 	this->state = STATE_CHOOSE_NEXT_ARM;
-	this->armBone = (this->armBone == 0xE) ? 0x12 : 0xE;
+	this->armBone = (this->armBone == eBONE_RIGHTFOREARM) ? eBONE_LEFTFOREARM : eBONE_RIGHTFOREARM;
 }
 
 // Address: 0x000D1750
@@ -203,7 +203,7 @@ void CArmKaijin::QueryCollisions() {
 		}
 		PushMatrix();
 		this->models[0]->Animate(this->pose1, 0.0f);
-		this->models[0]->LoadMeshMatrix(9);
+		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 		g_collisionManager.TransformSphereCollider(this->body.collider, &g_armKaijinBodySphere);
 		PopMatrix();
 		g_collisionManager.addColliderSphereQuery(&this->body);
@@ -211,7 +211,7 @@ void CArmKaijin::QueryCollisions() {
 		if (this->owner->playerDistance < 100.0f) {
 			PushMatrix();
 			this->models[0]->Animate(this->pose1, 0.0f);
-			this->models[0]->LoadMeshMatrix(9);
+			this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 			g_collisionManager.TransformSphereCollider(this->body.collider, &g_armKaijinBodySphere);
 			PopMatrix();
 			this->body.results = NULL;
@@ -459,7 +459,7 @@ void CArmKaijin::DrawArm() {
 	}
 	PushMatrix();
 	arm->LoadMeshMatrix(0x13);
-	if (this->armBone == 0x12) {
+	if (this->armBone == eBONE_LEFTFOREARM) {
 		this->models[3]->stage1VOffset = this->light;
 		this->models[3]->Draw(0, 0);
 	} else {
@@ -467,11 +467,11 @@ void CArmKaijin::DrawArm() {
 		this->models[5]->Draw(0, 0);
 	}
 	CModel * other;
-	if (this->armBone == 0x12) {
-		this->models[1]->LoadMeshMatrix(0xE);
+	if (this->armBone == eBONE_LEFTFOREARM) {
+		this->models[1]->LoadMeshMatrix(eBONE_RIGHTFOREARM);
 		other = this->models[5];
 	} else {
-		this->models[1]->LoadMeshMatrix(0x12);
+		this->models[1]->LoadMeshMatrix(eBONE_LEFTFOREARM);
 		other = this->models[3];
 	}
 	TranslateCoord(&g_armKaijinOrigin.x);
@@ -485,10 +485,10 @@ void CArmKaijin::DrawArm() {
 // Address: 0x000D26C0
 // Status: matching
 void CArmKaijin::CreateEffects() {
-	if (this->armBone == 0xE) {
-		this->models[1]->LoadMeshMatrix(13);
+	if (this->armBone == eBONE_RIGHTFOREARM) {
+		this->models[1]->LoadMeshMatrix(eBONE_RIGHTUPPERARM);
 	} else {
-		this->models[1]->LoadMeshMatrix(17);
+		this->models[1]->LoadMeshMatrix(eBONE_LEFTUPPERARM);
 		RotateY(0x8000);
 	}
 	D3DVECTOR vertex;
@@ -1134,7 +1134,7 @@ void CArmKaijin::LateUpdate() {
 		Rotate(&this->rotation);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->models[0]->Animate(this->pose1, 0.0f);
-		this->models[0]->LoadMeshMatrix(9);
+		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 		D3DVECTOR place;
 		TransformVertex(&place.x, NULL);
 		PopMatrix();
@@ -1356,7 +1356,7 @@ found:
 		Rotate(&this->rotation);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->models[0]->Animate(this->pose1, 0.0f);
-		this->models[0]->LoadMeshMatrix(9);
+		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 		TransformVertex(&this->position.x, NULL);
 		PopMatrix();
 	}

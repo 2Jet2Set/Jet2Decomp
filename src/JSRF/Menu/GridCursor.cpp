@@ -238,7 +238,7 @@ void CGridCursor::SetCellPicked(BOOL picked) {
 	CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
 	this->picked = picked;
 	menu->SetPlayerPick(this->player, this->cell, picked);
-	this->state = (picked != 0) + 1;
+	this->state = picked ? STATE_PICKED : STATE_CHOOSES;
 }
 
 // Address: 0x00119C00

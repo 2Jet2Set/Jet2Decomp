@@ -122,17 +122,17 @@ void CPlayer::FreePoses() {
 	FreeAnimation(this->scratchPoseD);
 }
 
-// Blinks: every 60 frames model 2 takes the place of model 1 for the frames 0-5 and 21-25.
+// Blinks: every 60 frames the eyes are shut for the frames 0-5 and 21-25.
 // Address: 0x0009CFF0
 // Status: matching
 void CPlayer::Blink() {
-	if (this->partModels[0] == 1) {
+	if (this->partModels[0] == ePLAYERMODEL_FACE) {
 		UINT phase = this->frameCounter % 0x3C;
 		if (phase <= 5) {
-			this->partModels[0] = 2;
+			this->partModels[0] = ePLAYERMODEL_FACESHUTEYES;
 		}
 		if (phase >= 0x15 && phase <= 0x19) {
-			this->partModels[0] = 2;
+			this->partModels[0] = ePLAYERMODEL_FACESHUTEYES;
 		}
 	}
 }
@@ -866,9 +866,9 @@ void CPlayer::UpdatePose() {
 		this->partModels[2] = frameFlags->models[2];
 		this->animationFlags |= frameFlags->flags;
 	} else {
-		this->partModels[0] = 1;
-		this->partModels[1] = 5;
-		this->partModels[2] = 9;
+		this->partModels[0] = ePLAYERMODEL_FACE;
+		this->partModels[1] = ePLAYERMODEL_LEFTHAND;
+		this->partModels[2] = ePLAYERMODEL_RIGHTHAND;
 	}
 	int sequence = this->EntryAnimationIndex(animation);
 	for (UINT i = 0; i < this->frameFlagLists->count; i++) {
@@ -900,9 +900,9 @@ void CPlayer::UpdatePose() {
 
 	// Layers of other animations, each with a weight that rises while it plays and falls after
 	if (this->layersDisabled == 0) {
-		int modelA = 1;
-		int modelB = 5;
-		int modelC = 9;
+		int modelA = ePLAYERMODEL_FACE;
+		int modelB = ePLAYERMODEL_LEFTHAND;
+		int modelC = ePLAYERMODEL_RIGHTHAND;
 		UINT flags = 0;
 		if (this->actionFramesLeft > 0) {
 			this->actionWeight += 1.0f;
@@ -918,13 +918,13 @@ void CPlayer::UpdatePose() {
 		}
 		if (this->actionWeight > 0.0f) {
 			AnimationPartRecord * frameFlags = &this->animationParts[this->actionAnimation];
-			if (frameFlags->models[0] != 1) {
+			if (frameFlags->models[0] != ePLAYERMODEL_FACE) {
 				modelA = frameFlags->models[0];
 			}
-			if (frameFlags->models[1] != 5) {
+			if (frameFlags->models[1] != ePLAYERMODEL_LEFTHAND) {
 				modelB = frameFlags->models[1];
 			}
-			if (frameFlags->models[2] != 9) {
+			if (frameFlags->models[2] != ePLAYERMODEL_RIGHTHAND) {
 				modelC = frameFlags->models[2];
 			}
 			flags = frameFlags->flags;
@@ -940,13 +940,13 @@ void CPlayer::UpdatePose() {
 		if (this->sprayPlaying != 0 || this->sprayWeight > 0.0f) {
 			if (this->sprayPlaying != 0) {
 				AnimationPartRecord * frameFlags = &this->animationParts[this->sprayAnimation];
-				if (frameFlags->models[0] != 1) {
+				if (frameFlags->models[0] != ePLAYERMODEL_FACE) {
 					modelA = frameFlags->models[0];
 				}
-				if (frameFlags->models[1] != 5) {
+				if (frameFlags->models[1] != ePLAYERMODEL_LEFTHAND) {
 					modelB = frameFlags->models[1];
 				}
-				if (frameFlags->models[2] != 9) {
+				if (frameFlags->models[2] != ePLAYERMODEL_RIGHTHAND) {
 					modelC = frameFlags->models[2];
 				}
 				flags |= frameFlags->flags;
@@ -988,13 +988,13 @@ void CPlayer::UpdatePose() {
 		}
 		if (this->layerWeight > 0.0f) {
 			AnimationPartRecord * frameFlags = &this->animationParts[this->layerAnimation];
-			if (frameFlags->models[0] != 1) {
+			if (frameFlags->models[0] != ePLAYERMODEL_FACE) {
 				modelA = frameFlags->models[0];
 			}
-			if (frameFlags->models[1] != 5) {
+			if (frameFlags->models[1] != ePLAYERMODEL_LEFTHAND) {
 				modelB = frameFlags->models[1];
 			}
-			if (frameFlags->models[2] != 9) {
+			if (frameFlags->models[2] != ePLAYERMODEL_RIGHTHAND) {
 				modelC = frameFlags->models[2];
 			}
 			flags |= frameFlags->flags;
@@ -1019,13 +1019,13 @@ void CPlayer::UpdatePose() {
 			}
 		}
 		if (this->holdLayerWeight > 0.0f) {
-			if (this->animationParts[0xEF].models[0] != 1) {
+			if (this->animationParts[0xEF].models[0] != ePLAYERMODEL_FACE) {
 				modelA = this->animationParts[0xEF].models[0];
 			}
-			if (this->animationParts[0xEF].models[1] != 5) {
+			if (this->animationParts[0xEF].models[1] != ePLAYERMODEL_LEFTHAND) {
 				modelB = this->animationParts[0xEF].models[1];
 			}
-			if (this->animationParts[0xEF].models[2] != 9) {
+			if (this->animationParts[0xEF].models[2] != ePLAYERMODEL_RIGHTHAND) {
 				modelC = this->animationParts[0xEF].models[2];
 			}
 			flags |= this->animationParts[0xEF].flags;
@@ -1044,13 +1044,13 @@ void CPlayer::UpdatePose() {
 				break;
 			default: {
 				AnimationPartRecord * frameFlags = &this->animationParts[this->carryAnimation];
-				if (frameFlags->models[0] != 1) {
+				if (frameFlags->models[0] != ePLAYERMODEL_FACE) {
 					modelA = frameFlags->models[0];
 				}
-				if (frameFlags->models[1] != 5) {
+				if (frameFlags->models[1] != ePLAYERMODEL_LEFTHAND) {
 					modelB = frameFlags->models[1];
 				}
-				if (frameFlags->models[2] != 9) {
+				if (frameFlags->models[2] != ePLAYERMODEL_RIGHTHAND) {
 					modelC = frameFlags->models[2];
 				}
 				flags |= frameFlags->flags;
@@ -1065,13 +1065,13 @@ void CPlayer::UpdatePose() {
 			}
 			}
 		}
-		if (modelA != 1) {
+		if (modelA != ePLAYERMODEL_FACE) {
 			this->partModels[0] = modelA;
 		}
-		if (modelB != 5) {
+		if (modelB != ePLAYERMODEL_LEFTHAND) {
 			this->partModels[1] = modelB;
 		}
-		if (modelC != 9) {
+		if (modelC != ePLAYERMODEL_RIGHTHAND) {
 			this->partModels[2] = modelC;
 		}
 		this->animationFlags |= flags;
@@ -1271,15 +1271,15 @@ float g_unusedEaseInPoints[11][3] = {
 
 // Address: 0x0020E8DC
 UINT g_partModel0Variants[4] = {
-	1, 2, 3, 4
+	ePLAYERMODEL_FACE, ePLAYERMODEL_FACESHUTEYES, ePLAYERMODEL_FACESMILE, ePLAYERMODEL_FACEGRIMACE
 };
 
 // Address: 0x0020E8EC
 UINT g_partModel1Variants[4] = {
-	5, 6, 7, 8
+	ePLAYERMODEL_LEFTHAND, ePLAYERMODEL_LEFTHANDOPEN, ePLAYERMODEL_LEFTHANDFIST, 8
 };
 
 // Address: 0x0020E8FC
 UINT g_partModel2Variants[4] = {
-	9, 0xa, 0xb, 0xc
+	ePLAYERMODEL_RIGHTHAND, ePLAYERMODEL_RIGHTHANDOPEN, ePLAYERMODEL_RIGHTHANDFIST, ePLAYERMODEL_RIGHTHANDCAN
 };

@@ -7039,8 +7039,8 @@ CCanThrow::~CCanThrow() {
 void CCanThrow::Exec0Event() {
 	switch (state) {
 	case 0:
-		standIn->PlayAnimation(0xBF);
-		standIn->SetPartModels(1, 5, 0xC);
+		standIn->PlayAnimation(ePLAYERANIMATION_CANWINDUP);
+		standIn->SetPartModels(ePLAYERMODEL_FACE, ePLAYERMODEL_LEFTHAND, ePLAYERMODEL_RIGHTHANDCAN);
 		new CCanThrowCamera(this, eACTID_NOTINDEXED, eACTFLAG_CAMERA);
 		break;
 	case 1:
@@ -7067,18 +7067,18 @@ void CCanThrow::Exec0Event() {
 					new CThrownCan(this, childActID, eACTFLAG_NONE, (D3DVECTOR *)position, velocity, subject->drawAngles);
 				}
 			}
-			standIn->PlayAnimation(0xC0);
-			standIn->SetPartModels(1, 5, 9);
+			standIn->PlayAnimation(ePLAYERANIMATION_CANTHROW);
+			standIn->SetPartModels(ePLAYERMODEL_FACE, ePLAYERMODEL_LEFTHAND, ePLAYERMODEL_RIGHTHAND);
 			break;
 		}
-		standIn->PlayAnimation(0xBF);
+		standIn->PlayAnimation(ePLAYERANIMATION_CANWINDUP);
 		return;
 	case 2:
 		if (standIn->IsAnimationDone()) {
 			SetDelete(this);
 			SetDeleteChild(m_lpChild);
 		}
-		standIn->PlayAnimation(0xC0);
+		standIn->PlayAnimation(ePLAYERANIMATION_CANTHROW);
 		return;
 	default:
 		return;
@@ -7344,18 +7344,18 @@ CCanCatch::~CCanCatch() {
 void CCanCatch::Exec0Event() {
 	switch (state) {
 	case 0:
-		standIn->PlayAnimation(0xC1);
-		standIn->SetPartModels(1, 5, 9);
+		standIn->PlayAnimation(ePLAYERANIMATION_CANWAIT);
+		standIn->SetPartModels(ePLAYERMODEL_FACE, ePLAYERMODEL_LEFTHAND, ePLAYERMODEL_RIGHTHAND);
 		new CCanCatchCamera(this, eACTID_NOTINDEXED, eACTFLAG_CAMERA);
 		state++;
 		break;
 	case 1:
 		if (g_lpActMan->GetAction(childActID) == NULL) {
-			standIn->PlayAnimation(0xC2);
-			standIn->SetPartModels(1, 5, 0xC);
+			standIn->PlayAnimation(ePLAYERANIMATION_CANCATCH);
+			standIn->SetPartModels(ePLAYERMODEL_FACE, ePLAYERMODEL_LEFTHAND, ePLAYERMODEL_RIGHTHANDCAN);
 			state++;
 		} else {
-			standIn->PlayAnimation(0xC1);
+			standIn->PlayAnimation(ePLAYERANIMATION_CANWAIT);
 		}
 		break;
 	case 2:
@@ -7363,7 +7363,7 @@ void CCanCatch::Exec0Event() {
 			SetDelete(this);
 			SetDeleteChild(m_lpChild);
 		}
-		standIn->PlayAnimation(0xC2);
+		standIn->PlayAnimation(ePLAYERANIMATION_CANCATCH);
 		break;
 	}
 }

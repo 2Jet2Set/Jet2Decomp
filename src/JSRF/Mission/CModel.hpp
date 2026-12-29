@@ -62,6 +62,30 @@ enum eMODELFLAG {
 		(model)->flags |= (on) ? (flag) : 0; \
 	}
 
+// The bones of a person, the same for the players and all enemies with arms and legs (LoadMeshMatrix)
+enum eBONE {
+	eBONE_ROOT,
+	eBONE_HIPS,
+	eBONE_RIGHTTHIGH,
+	eBONE_RIGHTSHIN,
+	eBONE_RIGHTFOOT,
+	eBONE_LEFTTHIGH,
+	eBONE_LEFTSHIN,
+	eBONE_LEFTFOOT,
+	eBONE_WAIST,
+	eBONE_CHEST,
+	eBONE_NECK,
+	eBONE_HEAD,
+	eBONE_RIGHTSHOULDER,
+	eBONE_RIGHTUPPERARM,
+	eBONE_RIGHTFOREARM,
+	eBONE_RIGHTHAND,
+	eBONE_LEFTSHOULDER,
+	eBONE_LEFTUPPERARM,
+	eBONE_LEFTFOREARM,
+	eBONE_LEFTHAND
+};
+
 struct CModel {
 	union {
 		CBufferEntryList * entryList;      // 0x04, the device's entries of the meshes

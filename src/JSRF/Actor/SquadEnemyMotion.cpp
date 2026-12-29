@@ -72,7 +72,7 @@ void CSquadEnemy::UpdateCollisionQueries() {
 			g_collisionManager.PointsBounds(&this->queries[5].bounds, points, 2);
 			g_collisionManager.addQuery(&this->queries[5], this->m_ActID);
 			PushMatrix();
-			this->model->LoadMeshMatrix(0xB);
+			this->model->LoadMeshMatrix(eBONE_HEAD);
 			TransformVertex(&this->sweepFrom.x, NULL);
 			PopMatrix();
 			g_collisionManager.makeAABB(&this->queries[1].bounds, (D3DVECTOR *)&this->sweepFrom, 1, this->sweepFrom.w);
@@ -90,7 +90,7 @@ void CSquadEnemy::UpdateCollisionQueries() {
 			g_collisionManager.PointsBounds(&this->queries[0].bounds, points, 2);
 			g_collisionManager.addQuery(&this->queries[0], -1);
 			PushMatrix();
-			this->model->LoadMeshMatrix(8);
+			this->model->LoadMeshMatrix(eBONE_WAIST);
 			TransformVertex(&this->sweepFrom.x, NULL);
 			PopMatrix();
 			g_collisionManager.makeAABB(&this->queries[1].bounds, (D3DVECTOR *)&this->sweepFrom, 1, this->sweepFrom.w);
@@ -185,7 +185,7 @@ void CSquadEnemy::ResolveSweptSphere() {
 void CSquadEnemy::AddSweepQuery() {
 	this->sweepFrom = this->sweepTo;
 	PushMatrix();
-	this->model->LoadMeshMatrix(7);
+	this->model->LoadMeshMatrix(eBONE_LEFTFOOT);
 	TransformVertex(&this->sweepTo.x, NULL);
 	PopMatrix();
 	D3DVECTOR points[2];

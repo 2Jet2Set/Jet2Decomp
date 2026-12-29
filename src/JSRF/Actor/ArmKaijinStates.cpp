@@ -118,7 +118,7 @@ void CArmKaijin::StartStanding() {
 // Status: matching
 void CArmKaijin::PlayExtendArm() {
 	if (this->phase == eANIMATIONPHASE_START) {
-		if (this->armBone == 0x12) {
+		if (this->armBone == eBONE_LEFTFOREARM) {
 			if (this->surface != SURFACE_FLOOR) {
 				this->overlay = this->animations[27];
 				goto overlay;
@@ -147,7 +147,7 @@ overlay:
 // Status: matching
 void CArmKaijin::LoopOnArm() {
 	if (this->phase == eANIMATIONPHASE_START) {
-		if (this->armBone == 0x12) {
+		if (this->armBone == eBONE_LEFTFOREARM) {
 			this->animation = this->animations[15];
 		} else {
 			this->animation = this->animations[17];
@@ -164,7 +164,7 @@ void CArmKaijin::LoopOnArm() {
 // Status: matching
 void CArmKaijin::PlayArmEnd() {
 	if (this->phase == eANIMATIONPHASE_START) {
-		if (this->armBone == 0x12) {
+		if (this->armBone == eBONE_LEFTFOREARM) {
 			this->animation = this->animations[8];
 		} else {
 			this->animation = this->animations[11];
@@ -182,7 +182,7 @@ void CArmKaijin::PlayArmEnd() {
 // Status: matching
 void CArmKaijin::PlayFall() {
 	if (this->phase == eANIMATIONPHASE_START) {
-		if (this->armBone == 0x12) {
+		if (this->armBone == eBONE_LEFTFOREARM) {
 			this->animation = this->animations[10];
 		} else {
 			this->animation = this->animations[13];
@@ -204,10 +204,10 @@ void CArmKaijin::PlayLandOnSurface() {
 	if (this->phase == eANIMATIONPHASE_START) {
 		switch (this->surface) {
 		case SURFACE_WALL:
-			index = this->armBone != 0x12 ? 5 : 3;
+			index = this->armBone != eBONE_LEFTFOREARM ? 5 : 3;
 			break;
 		case SURFACE_CEILING:
-			index = this->armBone != 0x12 ? 0x34 : 0x32;
+			index = this->armBone != eBONE_LEFTFOREARM ? 0x34 : 0x32;
 			break;
 		}
 		this->animation = this->animations[index];
@@ -230,10 +230,10 @@ void CArmKaijin::StartSurfaceLoop() {
 		this->usePose2 = 0;
 		break;
 	case SURFACE_WALL:
-		index = this->armBone != 0x12 ? 6 : 4;
+		index = this->armBone != eBONE_LEFTFOREARM ? 6 : 4;
 		break;
 	case SURFACE_CEILING:
-		index = this->armBone != 0x12 ? 0x35 : 0x33;
+		index = this->armBone != eBONE_LEFTFOREARM ? 0x35 : 0x33;
 		break;
 	}
 	this->animation = this->animations[index];
@@ -246,7 +246,7 @@ void CArmKaijin::StartSurfaceLoop() {
 void CArmKaijin::PlayBeforeArm() {
 	if (this->phase == eANIMATIONPHASE_START) {
 		Motion * start;
-		if (this->armBone == 0x12) {
+		if (this->armBone == eBONE_LEFTFOREARM) {
 			if (this->surface != SURFACE_FLOOR) {
 				this->overlay = this->animations[25];
 				goto overlay;
@@ -287,7 +287,7 @@ overlay:
 // Status: matching
 void CArmKaijin::PlayHoldArm() {
 	if (this->phase == eANIMATIONPHASE_START) {
-		if (this->armBone == 0x12) {
+		if (this->armBone == eBONE_LEFTFOREARM) {
 			if (this->surface != SURFACE_FLOOR) {
 				this->overlay = this->animations[27];
 				this->phase = eANIMATIONPHASE_PLAYS;
@@ -316,7 +316,7 @@ void CArmKaijin::PlayHoldArm() {
 // Status: matching
 void CArmKaijin::PlayAfterRetract() {
 	if (this->phase == eANIMATIONPHASE_START) {
-		if (this->armBone == 0x12) {
+		if (this->armBone == eBONE_LEFTFOREARM) {
 			if (this->surface != SURFACE_FLOOR) {
 				this->overlay = this->animations[29];
 			} else {

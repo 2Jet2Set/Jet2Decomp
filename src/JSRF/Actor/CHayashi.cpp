@@ -299,7 +299,7 @@ void CHayashi::LateUpdate() {
 			PushMatrix();
 			TranslateCoord(&this->owner->position.x);
 			this->models[0]->Animate(this->pose1, 0.0f);
-			this->models[0]->LoadMeshMatrix(9);
+			this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 			TransformVertex(&vertex.x, NULL);
 			PopMatrix();
 			g_pointRegistry.SetPointPosition(this->point, &vertex);
@@ -669,7 +669,7 @@ void CHayashi::ChasePlayer() {
 				TranslateCoord(&this->owner->position.x);
 				RotateY(this->owner->angles.y + 0x8000);
 				this->models[0]->Animate(this->pose1, 0.0f);
-				this->models[0]->LoadMeshMatrix(0xF);
+				this->models[0]->LoadMeshMatrix(eBONE_RIGHTHAND);
 				TransformVertex(&vertex.x, &g_shotOffset.x);
 				if (this->shotsLeft > g_hayashiAttackParams.shots - 3) {
 					target.y = target.y + 30.0f;
@@ -960,7 +960,7 @@ void CHayashi::Tagged() {
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		this->models[0]->Animate(this->pose1, 0.0f);
-		this->models[0]->LoadMeshMatrix(9);
+		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 		TransformVertex(&vertex.x, NULL);
 		PopMatrix();
 		vertex.y = this->owner->position.y + 1.0f;
@@ -1002,7 +1002,7 @@ void CHayashi::FatalFall() {
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		this->models[0]->Animate(this->pose1, 0.0f);
-		this->models[0]->LoadMeshMatrix(9);
+		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 		D3DVECTOR vertex;
 		TransformVertex(&vertex.x, NULL);
 		PopMatrix();

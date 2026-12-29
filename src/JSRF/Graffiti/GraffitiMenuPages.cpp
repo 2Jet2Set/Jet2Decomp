@@ -104,7 +104,7 @@ int CGraffitiMenu::InputTagSizePage() {
 // memory unit (driveSlot below 8).
 void CGraffitiMenu::ResetBoardCursor() {
 	if (this->tagType == eGRAFFITITAGTYPE_CUSTOM) {
-		this->column = (this->driveSlot == eGRAFFITIDRIVE_HARDDISK) - 1;
+		this->column = this->driveSlot == eGRAFFITIDRIVE_HARDDISK ? 0 : -1;
 		this->row = 0;
 		this->page = 0;
 		return;
@@ -163,7 +163,7 @@ int CGraffitiMenu::InputBoardCell() {
 	}
 	if (this->slotScanned[this->driveSlot] != 1) {
 		if (this->tagType == eGRAFFITITAGTYPE_CUSTOM) {
-			this->column = (this->driveSlot == eGRAFFITIDRIVE_HARDDISK) - 1;
+			this->column = this->driveSlot == eGRAFFITIDRIVE_HARDDISK ? 0 : -1;
 		} else {
 			this->column = 0;
 		}

@@ -136,7 +136,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 				}
 			} else {
 				switch (mode & 7) {
-				case 7: {
+				case eMODELSHADER_MOVING: {
 					UINT period = g_materialAnimPeriods[blend];
 					UINT frame = g_lpActMan->m_dwAnimFrame % (((material[1] & 0xFF) + 1) * period) / period;
 					float step = (float)((material[1] >> 8) & 0xFF) * (1.0f / 256.0f);
@@ -146,7 +146,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 						g_pMGameGLInterface->setTextureByIndex(1, -1);
 					}
 					texCoordsChanged = TRUE;
-					if (mode == 7) {
+					if (mode == eMODELSHADER_MOVING) {
 						matrix[2] = (float)frame * step;
 					} else {
 						matrix[5] = (float)frame * step;
@@ -157,7 +157,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					model->entryList->ResetTextureTransform(0);
 					break;
 				}
-				case 4: {
+				case eMODELSHADER_TOON: {
 					UINT stage = 1;
 					if (mode >= 8) {
 						if (g_textureOps[0] != g_materialTextureOps[blend]) {
@@ -192,10 +192,10 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					}
 					break;
 				}
-				case 1:
-				case 2:
-				case 3:
-				case 5: {
+				case eMODELSHADER_NORMAL:
+				case eMODELSHADER_POSITIONXY:
+				case eMODELSHADER_POSITIONXZ:
+				case eMODELSHADER_HIGHLIGHT: {
 					UINT stage = 1;
 					if (mode >= 8) {
 						mode &= 7;
@@ -228,7 +228,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					}
 					break;
 				}
-				case 6: {
+				case eMODELSHADER_LIGHTAXES: {
 					UINT stage = 1;
 					if (mode >= 8) {
 						if (g_textureOps[0] != g_materialTextureOps[blend]) {
@@ -267,14 +267,14 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					}
 					break;
 				}
-				case 0:
+				case eMODELSHADER_PLAIN:
 					if (g_texIndexPerStage[1] != -1) {
 						g_texIndexPerStage[1] = -1;
 						g_pMGameGLInterface->setTextureByIndex(1, -1);
 					}
 					if (blend > 0) {
 						g_pMGameGLInterface->SetBlendFunc(g_materialBlendFactors[blend][0], g_materialBlendFactors[blend][1]);
-						if ((blend == 2 || blend == 5) && g_fogEnable != FALSE) {
+						if ((blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) && g_fogEnable != FALSE) {
 							g_fogEnable = FALSE;
 							g_pMGameGLInterface->setFogEnable(FALSE);
 						}
@@ -282,7 +282,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 					if (blend > 0) {
 						g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
-						if ((blend == 2 || blend == 5) && g_fogEnable != fogEnable) {
+						if ((blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) && g_fogEnable != fogEnable) {
 							g_fogEnable = fogEnable;
 							g_pMGameGLInterface->setFogEnable(fogEnable);
 						}
@@ -346,7 +346,7 @@ void DrawMeshVisibleParts(CModel * model, ModelMesh * mesh) {
 // alphaOverride replaces the alpha when it is not negative.
 void DrawMeshWithShader(CModel * model, ModelMesh * mesh) {
 	if (IsMeshVisible(model->flags, mesh)) {
-		CVertexShader * context = g_lpMusashi->plainShaders[0];
+		CVertexShader * context = g_lpMusashi->plainShaders[eMODELSHADER_PLAIN];
 		ModelMeshPart * part = mesh->parts;
 		context->SetShaderConstant(0xB, NULL, 2);
 		for (UINT i = 0; i < mesh->partCount; i++) {
@@ -423,10 +423,10 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 					g_texIndexPerStage[1] = -1;
 					g_pMGameGLInterface->setTextureByIndex(1, -1);
 				}
-				context = contexts[8];
+				context = contexts[eMODELSHADER_LIT];
 			} else {
 				switch (mode & 7) {
-				case 7: {
+				case eMODELSHADER_MOVING: {
 					UINT period = g_materialAnimPeriods[blend];
 					UINT frame = g_lpActMan->m_dwAnimFrame % (((material[1] & 0xFF) + 1) * period) / period;
 					float step = (float)((material[1] >> 8) & 0xFF) * (1.0f / 256.0f);
@@ -434,27 +434,27 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 					uv[0] = 1.0f;
 					uv[2] = 0.0f;
 					uv[1] = 0.0f;
-					if (mode == 7) {
+					if (mode == eMODELSHADER_MOVING) {
 						uv[4] = (float)frame * step;
 						uv[5] = 0.0f;
 					} else {
 						uv[4] = 0.0f;
 						uv[5] = (float)frame * step;
 					}
-					context = contexts[7];
+					context = contexts[eMODELSHADER_MOVING];
 					if (g_texIndexPerStage[1] != -1) {
 						g_texIndexPerStage[1] = -1;
 						g_pMGameGLInterface->setTextureByIndex(1, -1);
 					}
 					break;
 				}
-				case 4:
+				case eMODELSHADER_TOON:
 					uv[3] += model->stage1VOffset;
 					g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 					stage1 = TRUE;
-				case 1:
-				case 2:
-				case 3:
+				case eMODELSHADER_NORMAL:
+				case eMODELSHADER_POSITIONXY:
+				case eMODELSHADER_POSITIONXZ:
 					mode &= 7;
 					if (g_textureOps[1] != g_materialTextureOps[blend]) {
 						g_textureOps[1] = g_materialTextureOps[blend];
@@ -466,8 +466,8 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 					}
 					context = contexts[mode];
 					break;
-				case 5:
-					mode = 5;
+				case eMODELSHADER_HIGHLIGHT:
+					mode = eMODELSHADER_HIGHLIGHT;
 					if (g_textureOps[1] != g_materialTextureOps[blend]) {
 						g_textureOps[1] = g_materialTextureOps[blend];
 						g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
@@ -476,10 +476,10 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 						g_texIndexPerStage[1] = g_textureSlots.getTexIndex(model->stage1Key);
 						g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(model->stage1Key));
 					}
-					context = contexts[5];
+					context = contexts[eMODELSHADER_HIGHLIGHT];
 					context->SetShaderConstant(3, NULL, 0x40);
 					break;
-				case 6: {
+				case eMODELSHADER_LIGHTAXES: {
 					D3DVECTOR4 axes[2];
 					vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->lightAxisX, uv[0]);
 					vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->lightAxisDown, uv[2]);
@@ -493,7 +493,7 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 					uv[5] = axes[1].z;
 					uv[6] = axes[0].w;
 					uv[7] = axes[1].w;
-					context = contexts[6];
+					context = contexts[eMODELSHADER_LIGHTAXES];
 					g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 					stage1 = TRUE;
 					if (g_textureOps[1] != g_materialTextureOps[blend]) {
@@ -504,23 +504,23 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 						g_texIndexPerStage[1] = g_textureSlots.getTexIndex(model->stage1Key);
 						g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(model->stage1Key));
 					}
-					mode = 6;
+					mode = eMODELSHADER_LIGHTAXES;
 					break;
 				}
-				case 0:
-					mode = 0;
+				case eMODELSHADER_PLAIN:
+					mode = eMODELSHADER_PLAIN;
 					if (g_texIndexPerStage[1] != -1) {
 						g_texIndexPerStage[1] = -1;
 						g_pMGameGLInterface->setTextureByIndex(1, -1);
 					}
 					if (blend > 0) {
 						g_pMGameGLInterface->SetBlendFunc(g_materialBlendFactors[blend][0], g_materialBlendFactors[blend][1]);
-						if ((blend == 2 || blend == 5) && g_fogEnable != FALSE) {
+						if ((blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) && g_fogEnable != FALSE) {
 							g_fogEnable = FALSE;
 							g_pMGameGLInterface->setFogEnable(FALSE);
 						}
 					}
-					context = contexts[0];
+					context = contexts[eMODELSHADER_PLAIN];
 					break;
 				}
 			}
@@ -541,9 +541,9 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 				context->SetShaderConstant(2, uv, 2);
 				model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 				g_objectCount++;
-				if (mode == 0 && blend > 0) {
+				if (mode == eMODELSHADER_PLAIN && blend > 0) {
 					g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
-					if ((blend == 2 || blend == 5) && g_fogEnable != fogEnable) {
+					if ((blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) && g_fogEnable != fogEnable) {
 						g_fogEnable = fogEnable;
 						g_pMGameGLInterface->setFogEnable(fogEnable);
 					}
