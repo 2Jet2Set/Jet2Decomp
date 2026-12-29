@@ -2416,7 +2416,6 @@ BOOL CPlayer::LandOnGrindSurface() {
 
 // Address: 0x0008CB40
 // Status: matching
-// Quality: stand-in (a goto into an if body that only shapes the code)
 // Moves along the lip of the halfpipe the player is over by the speed (as
 // MoveOnPath moves along a path): the lip is one of the stage (lipOnStage) or
 // of the collision object lipObjectId, the position on it is the segment
@@ -2463,6 +2462,7 @@ int CPlayer::MoveAlongLip(D3DVECTOR * out) {
 		count = object->nodeCnt;
 	}
 	*out = saved;
+	BOOL found = FALSE;
 	if (this->lipBackwards) {
 		int index = this->lipSegment;
 		if (index > 0) {
@@ -2502,61 +2502,59 @@ int CPlayer::MoveAlongLip(D3DVECTOR * out) {
 				d.z = ends[0].z - ends[1].z;
 				angle = ATan(d.x, d.z);
 			} while (pos > length || pos < 0.0f);
-			if (index > 0 && index < count) {
-				goto found;
-			}
+			found = index > 0 && index < count;
 		}
 	} else {
 		int index = this->lipSegment;
 		if (index < count) {
-		this->PathPoint(&ends[0], points, index - 1, count);
-		this->PathPoint(&ends[1], points, index, count);
-		length = vDist(&ends[0], &ends[1]);
-		pos = length * this->lipT + this->speedForwards;
-		prev = index - 1;
-		do {
-			if (pos > length) {
-				pos -= length;
-				index++;
-				prev++;
-				this->PathPoint(&ends[0], points, prev, count);
-				this->PathPoint(&ends[1], points, index, count);
-				length = vDist(&ends[0], &ends[1]);
-			} else if (pos < 0.0f) {
-				index--;
-				prev--;
-				this->PathPoint(&ends[0], points, prev, count);
-				this->PathPoint(&ends[1], points, index, count);
-				length = vDist(&ends[0], &ends[1]);
-				pos += length;
-			}
-			if (length > 0.0f) {
-				this->lipT = pos / length;
-			} else {
-				this->lipT = 0.0f;
-			}
-			this->lipSegment = index;
-			this->PathPoint(&ends[0], points, prev, count);
+			this->PathPoint(&ends[0], points, index - 1, count);
 			this->PathPoint(&ends[1], points, index, count);
-			out->x = (ends[1].x - ends[0].x) * this->lipT + ends[0].x;
-			out->y = (ends[1].y - ends[0].y) * this->lipT + ends[0].y;
-			out->z = (ends[1].z - ends[0].z) * this->lipT + ends[0].z;
-			d.x = ends[1].x - ends[0].x;
-			d.z = ends[1].z - ends[0].z;
-			angle = ATan(d.x, d.z);
-		} while (pos > length || pos < 0.0f);
-		if (index > 0 && index < count) {
-			goto found;
-		}
+			length = vDist(&ends[0], &ends[1]);
+			pos = length * this->lipT + this->speedForwards;
+			prev = index - 1;
+			do {
+				if (pos > length) {
+					pos -= length;
+					index++;
+					prev++;
+					this->PathPoint(&ends[0], points, prev, count);
+					this->PathPoint(&ends[1], points, index, count);
+					length = vDist(&ends[0], &ends[1]);
+				} else if (pos < 0.0f) {
+					index--;
+					prev--;
+					this->PathPoint(&ends[0], points, prev, count);
+					this->PathPoint(&ends[1], points, index, count);
+					length = vDist(&ends[0], &ends[1]);
+					pos += length;
+				}
+				if (length > 0.0f) {
+					this->lipT = pos / length;
+				} else {
+					this->lipT = 0.0f;
+				}
+				this->lipSegment = index;
+				this->PathPoint(&ends[0], points, prev, count);
+				this->PathPoint(&ends[1], points, index, count);
+				out->x = (ends[1].x - ends[0].x) * this->lipT + ends[0].x;
+				out->y = (ends[1].y - ends[0].y) * this->lipT + ends[0].y;
+				out->z = (ends[1].z - ends[0].z) * this->lipT + ends[0].z;
+				d.x = ends[1].x - ends[0].x;
+				d.z = ends[1].z - ends[0].z;
+				angle = ATan(d.x, d.z);
+			} while (pos > length || pos < 0.0f);
+			found = index > 0 && index < count;
 		}
 	}
-	if (this->FindSideLip(&saved, out, &angle)) {
-	found:
+	if (!found) {
+		found = this->FindSideLip(&saved, out, &angle);
+	}
+	if (found) {
 		this->lipQueryOn = 1;
 		*wall = *out;
-		return angle;
+	} else {
+		this->lipQueryOn = 0;
 	}
-	this->lipQueryOn = 0;
 	return angle;
 }
 

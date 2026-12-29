@@ -194,11 +194,10 @@ int CPlayer::FindGunContact(int * side, float * hitSpeed) {
 
 // Address: 0x0008E5A0
 // Status: matching
-// Quality: stand-in (the kind stored through a pointer temporary only to keep the stores in order)
 // Takes what the sphere query met: pickups (each id once per frame, at most
 // 20), souls, tapes, the ball and the objects of GiveActiveFlag.
-// The kind goes through a pointer in the r < 10 branches: VC7 then keeps the stores in order in each arm, where it would
-// schedule the 0x10F store first and merge the two above the test. The pointer is a stand-in for that barrier.
+// The stores of the carry animation through a pointer keep their place in each arm: written to the member,
+// the two of 0x10F are one ahead of the test.
 void CPlayer::TakePickups() {
 	UINT count = 0;
 	UINT ids[20];
@@ -296,6 +295,7 @@ void CPlayer::TakePickups() {
 			break;
 		case 0xC:
 			if (g_CarriedBall.PickUp(this->controllerIndex, this->team)) {
+				int * carry = &this->carryAnimation;
 				this->heldItem = ITEM_BALL;
 				if (this->vsItemPicture != 0) {
 					PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
@@ -307,7 +307,7 @@ void CPlayer::TakePickups() {
 				if (contact->otherSubtype == 0 && this->movementState == 1) {
 					this->requestedAnimation = 0xC6;
 					this->animationLocked = 1;
-					this->carryAnimation = 0x10F;
+					*carry = 0x10F;
 					this->carryFrame = 0.0f;
 				} else {
 					if (contact->otherSubtype == 1) {
@@ -318,30 +318,29 @@ void CPlayer::TakePickups() {
 					case 4:
 					case 7:
 					case 10:
-						this->carryAnimation = 0x10B;
+						*carry = 0x10B;
 						this->carryFrame = 0.0f;
 						break;
 					case 2:
 					case 5:
 					case 8:
 					case 11:
-						this->carryAnimation = 0x10C;
+						*carry = 0x10C;
 						this->carryFrame = 0.0f;
 						break;
 					default: {
 						UINT r = this->playerRNG(30);
 						if (this->movementState == 1 && !this->IsFacingBackwards() && r < 20) {
 							this->animationLocked = 1;
-							int * state = &this->carryAnimation;
 							if (r < 10) {
 								this->requestedAnimation = 0xC4;
-								*state = 0x10F;
+								*carry = 0x10F;
 							} else {
 								this->requestedAnimation = 0xC5;
-								*state = 0x10F;
+								*carry = 0x10F;
 							}
 						} else {
-							this->carryAnimation = 0x10A;
+							*carry = 0x10A;
 						}
 						this->carryFrame = 0.0f;
 						break;

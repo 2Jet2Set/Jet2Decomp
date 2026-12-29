@@ -524,13 +524,12 @@ static UINT ModelBitsFile3(UINT value) {
 
 // Address: 0x000BA800
 // Status: matching
-// Quality: stand-in (volatile, see note)
 // Plays the sound of a stage object (group and index from its file number and
 // the number that the record gives) unless the previous sound of the object
-// still plays, in which case it moves that one and returns its handle. The file index is volatile as a stand-in: the
-// original switches on it in eax and rereads it from the stack in the default block, where VC7 would otherwise keep it
-// in esi for the whole function.
-int PlayObjectSound(volatile UINT fileIndex, int soundSet, int offset, D3DVECTOR * position, int previous) {
+// still plays, in which case it moves that one and returns its handle. For any other file or set
+// the group and the base are not set (a defect of the original: both are then read from the
+// slot of fileIndex).
+int PlayObjectSound(UINT fileIndex, int soundSet, int offset, D3DVECTOR * position, int previous) {
 	UINT group;
 	UINT base;
 	switch (fileIndex) {
@@ -550,14 +549,7 @@ int PlayObjectSound(volatile UINT fileIndex, int soundSet, int offset, D3DVECTOR
 		case 1:
 			base = 0x1A;
 			break;
-		default:
-			base = fileIndex;
-			break;
 		}
-		break;
-	default:
-		group = fileIndex;
-		base = fileIndex;
 		break;
 	}
 	if (IsSoundPlaying(previous) == 0) {

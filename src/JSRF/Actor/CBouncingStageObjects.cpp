@@ -22,81 +22,78 @@ with its own handler block (0x00188658).
 
 // Address: 0x000BBD10
 // Status: matching
-// Quality: stand-in (the angle goes through a second local that is a dead copy, only for the operand order of the stores)
-// The angle copy goes through two locals (one a dead copy): it adds the IR
-// copies that give the original operand order of the addresses in the stores
-// through this->objects[i] ([ebx + eax + 0x20] at +0xE5; family 7 of
-// docs/compiler.md, as in CShatteringStageObjects::CShatteringStageObjects). A direct copy gives
-// [eax + ebx + 0x20]. Replace it when a natural form is found.
 // Makes a table of objects for the placements. An object whose model is one
 // that IsSortedModel accepts (when bit 3 of the flags is set) is instead made
 // by a nested set of one, with this set as the parent.
 CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
+	BOOL ok = TRUE;
 	if (placements == NULL) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
-	} else {
+		ok = FALSE;
+	}
+	if (ok) {
 		this->count = count;
 		this->objects = NULL;
 		this->objects = (BouncingStageObject *)operator new(count * sizeof(BouncingStageObject));
 		if (this->objects == NULL) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
-		} else {
-			memset(this->objects, 0, count * sizeof(BouncingStageObject));
-			for (UINT i = 0; i < count; i++) {
-				this->objects[i].placement = placements[i];
-				UINT file = placements[i].id >> 10;
-				if (file < 5) {
-					this->objects[i].fileIndex = file + 1;
-				} else {
-					this->objects[i].fileIndex = 0;
+			ok = FALSE;
+		}
+	}
+	if (ok) {
+		memset(this->objects, 0, count * sizeof(BouncingStageObject));
+		for (UINT i = 0; i < count; i++) {
+			this->objects[i].placement = placements[i];
+			UINT file = placements[i].id >> 10;
+			if (file < 5) {
+				this->objects[i].fileIndex = file + 1;
+			} else {
+				this->objects[i].fileIndex = 0;
+			}
+			UINT entry = placements[i].id - (file << 10);
+			BouncingStageRecord * table = (BouncingStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 5, 7);
+			this->objects[i].data = table[entry];
+			if ((Flags & 8) && IsSortedModel(this->objects[i].data.modelKey)) {
+				this->objects[i].active = 0;
+				new CBouncingStageObjects(this, (eACTID)-1, (eACTFLAG)0x200100, &placements[i], 1);
+			} else {
+				this->objects[i].active = 1;
+				this->objects[i].regionVisible = 0;
+				this->objects[i].inView = 1;
+				this->objects[i].visible = 1;
+				this->objects[i].model = NULL;
+				this->objects[i].collider.parts = NULL;
+				this->objects[i].region = -1;
+				this->objects[i].lightValue = 0;
+				for (int j = 0; j < 3; j++) {
+					this->objects[i].angles[j] = this->objects[i].placement.angles[j];
+					this->objects[i].scale[j] = this->objects[i].placement.scale[j];
 				}
-				UINT entry = placements[i].id - (file << 10);
-				BouncingStageRecord * table = (BouncingStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 5, 7);
-				this->objects[i].data = table[entry];
-				if ((Flags & 8) && IsSortedModel(this->objects[i].data.modelKey)) {
-					this->objects[i].active = 0;
-					new CBouncingStageObjects(this, (eACTID)-1, (eACTFLAG)0x200100, &placements[i], 1);
-				} else {
-					this->objects[i].active = 1;
-					this->objects[i].regionVisible = 0;
-					this->objects[i].inView = 1;
-					this->objects[i].visible = 1;
-					this->objects[i].model = NULL;
-					this->objects[i].collider.parts = NULL;
-					this->objects[i].region = -1;
-					this->objects[i].lightValue = 0;
-					for (int j = 0; j < 3; j++) {
-						int angle = this->objects[i].placement.angles[j];
-						int copy = angle;
-						this->objects[i].angles[j] = copy;
-						this->objects[i].scale[j] = this->objects[i].placement.scale[j];
-					}
-					this->objects[i].position.x = this->objects[i].placement.position.x;
-					this->objects[i].position.y = this->objects[i].placement.position.y;
-					this->objects[i].position.z = this->objects[i].placement.position.z;
-					this->objects[i].velocity.x = 0.0f;
-					this->objects[i].velocity.y = 0.0f;
-					this->objects[i].velocity.z = 0.0f;
-					this->objects[i].lift = 0;
-					this->objects[i].soundHandle = -1;
-					this->objects[i].state = 0;
-					this->objects[i].counter = 0;
-					this->objects[i].flags = 0;
-					this->objects[i].alpha = 0xFF;
-					this->objects[i].radius = 0.0f;
-					this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 2, this->objects[i].data.modelKey);
-					if (this->objects[i].model != NULL) {
-						this->objects[i].radius = this->objects[i].model->meshes->sphere.w * this->objects[i].placement.scale[0];
-					}
-					this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-					this->objects[i].collider.parts->type = 3;
-					this->objects[i].collider.parts->subtype = 0;
-					this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
-					this->objects[i].collider.partCnt = 1;
+				this->objects[i].position.x = this->objects[i].placement.position.x;
+				this->objects[i].position.y = this->objects[i].placement.position.y;
+				this->objects[i].position.z = this->objects[i].placement.position.z;
+				this->objects[i].velocity.x = 0.0f;
+				this->objects[i].velocity.y = 0.0f;
+				this->objects[i].velocity.z = 0.0f;
+				this->objects[i].lift = 0;
+				this->objects[i].soundHandle = -1;
+				this->objects[i].state = 0;
+				this->objects[i].counter = 0;
+				this->objects[i].flags = 0;
+				this->objects[i].alpha = 0xFF;
+				this->objects[i].radius = 0.0f;
+				this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 2, this->objects[i].data.modelKey);
+				if (this->objects[i].model != NULL) {
+					this->objects[i].radius = this->objects[i].model->meshes->sphere.w * this->objects[i].placement.scale[0];
 				}
+				this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+				this->objects[i].collider.parts->type = 3;
+				this->objects[i].collider.parts->subtype = 0;
+				this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
+				this->objects[i].collider.partCnt = 1;
 			}
 		}
 	}

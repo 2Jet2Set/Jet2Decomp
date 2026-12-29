@@ -543,8 +543,10 @@ So which variable a value lives in moves registers throughout the function.
 - **Aliasing.** A load that must stay behind stores goes through a pointer: `float * gains = this->gains;` (0x1162E0),
   and `float gain0 = gains[0]; gain0 * gain0` gives `fld st(0); fmulp`. `UINT * flags = &this->flags; *flags &= ~X;`
   gives the in-memory `and`, and a store through a pointer to a member keeps stores in order in each arm where VC7
-  would otherwise merge two of them above the test (0x8E5A0, a stand-in). Fields of a sub-struct written through a pointer to it aren't told
-  apart from the parent's members (0x1BD50A). Read through such a pointer, a field is read again after a store through
+  would otherwise merge two of them above the test (0x8E5A0). The pointer is one local for all the uses of a member that
+  the function reads and writes many times, and it holds the stores of the other members too: `float * pace =
+  &this->speed;` alone keeps the arrive distance and the heading ahead of the x87 code (0xCA2F0). Fields of a
+  sub-struct written through a pointer to it aren't told apart from the parent's members (0x1BD50A). Read through such a pointer, a field is read again after a store through
   the parent (ADXB_EndDecode, 0x142BA0), and a field read through the pointer and again through the parent is two
   values, so the first keeps a register (ADXB_EvokeDecode, 0x142A40). Where the original reads a member again that VC7
   would merge, look for a struct inside the object and a pointer to it. A global reached as
@@ -663,7 +665,10 @@ VC7 lays the frame out as follows (0x1075A6D7). A model of the rule gives 0x1892
   declaration) starts after a parameter's last use takes that parameter's home; of two candidates, the one with more
   references wins. A struct larger than the slot never takes it, and a `new` temporary can. If a local took a home and
   the locals reach 0x70 bytes, the bins are made again without homes. A byte parameter is the smallest symbol, so its
-  home is tried first. An address-taken block local can land in a dead argument slot (0x120670, 0x120C70), and loop
+  home is tried first. A pointer whose address goes to a call and a flag that is set right behind its last use share one
+  slot when the pointer is declared in the block (`void * contact;` in each of two blocks, `first = TRUE;`, 0xE4C20);
+  declared for the function it takes a slot more. An address-taken block local can land in a dead argument slot
+  (0x120670, 0x120C70), and loop
   indices go into dead argument slots only when the loops share one index (0x88620).
 - **Over 0x80 bytes** of bins, padding not counted, the bins are sorted by count × 1000 / size, highest first
   (0x1079C366), with a quicksort on the middle element that isn't stable, so equal keys follow the order the bins were
@@ -820,9 +825,12 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   order and a store the compiler can sink behind later loads.
 - **A status variable between checks.** `BOOL ok = TRUE; if (placements == NULL) { ...; ok = FALSE; } if (ok) { ... }`
   leaves no code of its own, as the compiler takes each failed check straight to the end, but it turns the `[a+b]` of
-  the stores in the loop behind it. The three constructors of the stage objects (0xA87E0, 0xAA180, 0xAB2A0) have it, and
-  with it plain members and arguments. Nested `else`s, early returns, `goto` and a flag set by the last check alone don't
-  do it. Suspect it where siblings each need another set of copies of `this` and the arguments.
+  the stores in the loop behind it. The four constructors of the stage objects (0xA87E0, 0xAA180, 0xAB2A0, 0xBBD10) have
+  it, and with it plain members and arguments. Nested `else`s, early returns, `goto` and a flag set by the last check
+  alone don't do it. Suspect it where siblings each need another set of copies of `this` and the arguments.
+  MoveAlongLip (0x8CB40) sets one in both arms, `found = index > 0 && index < count;`, and asks for a side lip behind
+  them, `if (!found) { found = this->FindSideLip(...); }`: the compiler takes each failed test straight to the call,
+  which looks like a `goto` into the body of an `if`.
 - **One pointer for two loops.** Two walks of a list with one `ColliderResult * hit;` declared for the whole function,
   against a `hit` in each block, turn every `objects[i]` of the function round (0xAC0B0). Member names and the shape of
   the union they lie in do so as well, so sweep the scopes of the declarations before a type gets a second view.
@@ -1186,8 +1194,10 @@ gives comes from a repeated test or a duplicated arm. Smilebit writes both often
 - A parameter read in the arms of a jump table is reloaded from its home slot in each arm, and a plain local copy of it
   is propagated away. A local with two definitions, `UINT slot = index ? index : index;`, survives until the webs are
   built and then folds to nothing, leaving one register across the table and no code. It splits a web, but nobody writes
-  it, so it is only ever a stand-in. A parameter reread from its home in a default block isn't a register
-  candidate, and `volatile` on it is the stand-in (0xBA800).
+  it, so it is only ever a stand-in.
+- A `default` block that loads its values from an argument's slot, where the switch has just had the argument in a
+  register, has no source: a local that no case has set is read from its home, which can be a dead argument's slot.
+  Leave the `default` out (PlayObjectSound, 0xBA800).
 
 ## Scheduling of loads, stores and pushes
 

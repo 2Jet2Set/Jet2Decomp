@@ -415,12 +415,9 @@ static inline void FlatDiff(D3DVECTOR * out, const D3DVECTOR * a, const D3DVECTO
 
 // Address: 0x000CA2F0
 // Status: matching
-// Quality: stand-in (the heading and the arrive distance are stored through pointer locals, only as barriers for the order of the x87 code)
-// Stores that the original keeps ahead of the following x87 code go through
-// pointers, which VC7 does not move loads and stores across: the direction
-// differences (FlatDiff, so the clear of flag 0x40 comes before the loads),
-// arriveDistance (`range`) and angles.y (`heading`). Written directly, each was
-// scheduled one or two x87 instructions later.
+// The compiler moves no store across those through a pointer: the differences (FlatDiff) keep
+// the clear of flag 0x40 ahead of the loads, and the speed (`pace`) keeps those of the arrive
+// distance and the heading ahead of the x87 code behind them.
 // Walks toward its place in the formation (origin) and, near it, toward the
 // player. Returns the horizontal distance minus the speed. The mission's word at
 // 0x5C is read as a float (the speed near the player). One variable holds the sum
@@ -428,6 +425,7 @@ static inline void FlatDiff(D3DVECTOR * out, const D3DVECTOR * a, const D3DVECTO
 float CSquadEnemy::WalkToPlace() {
 	this->flags &= ~0x40;
 	D3DVECTOR direction;
+	float * pace = &this->speed;
 	FlatDiff(&direction, &this->origin, &this->nextPosition);
 	float distance = direction.x * direction.x + direction.z * direction.z;
 	distance = FSqrt(distance);
@@ -435,26 +433,25 @@ float CSquadEnemy::WalkToPlace() {
 	RouteWalkerParams * config = walker->params;
 	if (distance < config->followDistance) {
 		float speed = walker->owner->speed;
-		float * range = &this->arriveDistance;
-		if (distance < *range) {
-			*range = config->leaveDistance;
-			this->speed = speed;
+		if (distance < this->arriveDistance) {
+			this->arriveDistance = config->leaveDistance;
+			*pace = speed;
 			distance = distance - 1.0f;
 			if (distance < 0.0f) {
 				distance = 0.0f;
 			}
 			if (distance < speed) {
-				this->speed = distance;
+				*pace = distance;
 			}
 			FlatDiff(&direction, &g_missionPlayer->playerPosition, &this->nextPosition);
 		} else {
-			*range = config->arriveDistance;
-			if (speed < this->speed) {
-				this->speed = this->speed - walker->params->decelStep;
-				if (this->speed < 0.0f) {
-					this->speed = 0.0f;
+			this->arriveDistance = config->arriveDistance;
+			if (speed < *pace) {
+				*pace = *pace - walker->params->decelStep;
+				if (*pace < 0.0f) {
+					*pace = 0.0f;
 				}
-			} else if (this->speed == 0.0f) {
+			} else if (*pace == 0.0f) {
 				FlatDiff(&direction, &g_missionPlayer->playerPosition, &this->nextPosition);
 			}
 		}
@@ -507,12 +504,11 @@ float CSquadEnemy::WalkToPlace() {
 		this->turnTimer--;
 	}
 	g_missionGeometry->DirectionFromAngles(&angles.x, &direction.x);
-	int * heading = &this->angles.y;
-	*heading = angles.y;
-	this->nextPosition.x = direction.x * this->speed + this->nextPosition.x;
+	this->angles.y = angles.y;
+	this->nextPosition.x = direction.x * *pace + this->nextPosition.x;
 	this->nextPosition.y = this->fall + this->nextPosition.y;
-	this->nextPosition.z = direction.z * this->speed + this->nextPosition.z;
-	return distance - this->speed;
+	this->nextPosition.z = direction.z * *pace + this->nextPosition.z;
+	return distance - *pace;
 }
 
 // Address: 0x000CA6B0

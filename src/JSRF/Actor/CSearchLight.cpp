@@ -608,12 +608,10 @@ int CSearchLight::TurnToTarget() {
 
 // Address: 0x000E4C20
 // Status: matching
-// Quality: stand-in (one UINT holds the contact pointer and then the found flag; separate pointers take a slot more)
 // Pushes the end of the segment out of the walls: the segment from +0xDC to
 // +0xE8 is tested against the stage and the objects, and again from the other
 // end; the end point moves to the middle of the two contacts, or is pushed along
 // the normal by 10.
-// The variables first and second hold the contact (a pointer) and then 1, which keeps them in one stack slot.
 // A contact behind the start reverses the push, and VC7 threads the tests of reversed straight to the arms.
 void CSearchLight::TraceBeam() {
 	if (this->cylinderQuery.results != NULL) {
@@ -624,41 +622,43 @@ void CSearchLight::TraceBeam() {
 		this->state = 3;
 	}
 	if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt != 0) {
-		UINT first = 0;
-		UINT second = 0;
+		BOOL first = FALSE;
+		BOOL second = FALSE;
 		BOOL reversed = FALSE;
 		SegmentHits hits;
 		float distance;
 		D3DVECTOR pointA;
 		D3DVECTOR pointB;
 		if (g_collisionManager.TraceSegment(&this->query.results, &this->probeFrom, &this->probeTo, &hits, 0xFFFF, -1)) {
-			if (g_collisionManager.NearestContact(&hits, (void * *)&first) == 0) {
-				pointA = ((SegmentStageHit *)first)->point;
-				distance = ((SegmentStageHit *)first)->distance;
+			void * contact;
+			if (g_collisionManager.NearestContact(&hits, &contact) == 0) {
+				pointA = ((SegmentStageHit *)contact)->point;
+				distance = ((SegmentStageHit *)contact)->distance;
 			} else {
-				pointA = ((SegmentObjectHit *)first)->point;
-				distance = ((SegmentObjectHit *)first)->distance;
+				pointA = ((SegmentObjectHit *)contact)->point;
+				distance = ((SegmentObjectHit *)contact)->distance;
 			}
-			first = 1;
+			first = TRUE;
 		}
 		if (g_collisionManager.TraceSegment(&this->query.results, &this->probeTo, &this->probeFrom, &hits, 0xFFFF, -1)) {
-			if (this->FindFarthestContact(&hits, (void * *)&second) == 0) {
-				pointB = ((SegmentStageHit *)second)->point;
+			void * contact;
+			if (this->FindFarthestContact(&hits, &contact) == 0) {
+				pointB = ((SegmentStageHit *)contact)->point;
 			} else {
-				pointB = ((SegmentObjectHit *)second)->point;
+				pointB = ((SegmentObjectHit *)contact)->point;
 			}
-			second = 1;
-			if (first != 0 && vDist(&this->probeFrom, &pointB) < distance) {
+			second = TRUE;
+			if (first && vDist(&this->probeFrom, &pointB) < distance) {
 				reversed = TRUE;
 			}
 		}
-		if (!reversed && first != 0 && second != 0) {
+		if (!reversed && first && second) {
 			vLerp(&this->probeTo, &pointA, &pointB, 0.5f);
-		} else if (!reversed && first != 0) {
+		} else if (!reversed && first) {
 			D3DVECTOR push = this->normal;
 			vProd(&push, &push, 10.0f);
 			vAdd(&this->probeTo, &push);
-		} else if (second != 0) {
+		} else if (second) {
 			D3DVECTOR push = this->normal;
 			vProd(&push, &push, -10.0f);
 			vAdd(&this->probeTo, &push);
