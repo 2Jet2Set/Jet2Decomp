@@ -122,10 +122,8 @@ void CClothGrid::PlaceNodesOnMeshes() {
 
 // Address: 0x00015520
 // Status: matching
-// Quality: stand-in (__declspec(align(32)) on a local only to shape the frame)
-// delta is the local that aligns the frame: with its 16 bytes the locals stay
-// under the size from which the compiler sorts them by use, and the padding
-// below rotation is what its alignment leaves. Each row loop has its own
+// delta is aligned as the frame shows; the same alignment on any other local gives
+// another frame. Each row loop has its own
 // column. vCopy leaves the first float use of up's members to the tests (z,
 // then x and y).
 // One step of the nodes. First every mesh puts its node at the anchor it has

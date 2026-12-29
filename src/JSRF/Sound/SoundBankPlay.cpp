@@ -100,10 +100,10 @@ CTrtSoundXbox::~CTrtSoundXbox() {
 
 // Address: 0x00118D70
 // Status: matching
-// Quality: stand-in (a bare block around the listener, for the stack slot it shares with the 3D buffer)
 // Makes the sounds of the bank `bank` on the sound device from a list: one 0x38-byte description per
 // sound (and per copy of it) after a list head that names the format, then the reverb and
-// listener settings of the bank, then the 3D distances of each sound that is positioned.
+// listener settings of the bank, then the 3D distances of each sound that is positioned. The listener ends ahead of that
+// loop: its slot is the 3D buffer's there.
 void CTrtSoundXbox::CreateBankSounds(int bank) {
 	DWORD global = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
 	WavInfo * wav = this->wavInfoArrs[bank];

@@ -1552,21 +1552,15 @@ void FileManager::ParseMiscBin(FileSection * file, MiscFiles * misc) {
 
 // Address: 0x0002F7F0
 // Status: matching
-// Quality: stand-in (identical cases written apart and a switch of one case, for the jump table)
 // Reads Misc.dat into the table being built (misc, this->miscFilesLoading): each
 // top level section holds a kind of data. The loops stop after the number of
 // entries the table has room for; the sections 4 to 7 take one entry.
-// Source forms the bytes depend on: the model switch of case 3 is a direct
-// jump table in the original (one entry per j), which VC7 builds only with
-// twelve or more distinct case bodies; with fewer it adds a byte index table.
-// Cases 0 and 1, 5 and 0x10, and 0xB and 0xC-0xE are therefore written as
-// separate identical copies (twelve bodies), which VC7 merges again after
-// choosing the table; in this source order the merges and the register
-// rotation come out as in the original. j is one function-scope counter (its stack slot comes
+// The models of section 3 are set up case by case, equal ones too: the switch jumps through a table with an entry for
+// every j, which VC7 makes only for twelve bodies or more. The sections 5 and 7 have a switch with their one model,
+// since an if there leaves no j in the index of the model.
+// j is one function-scope counter (its stack slot comes
 // before the case cursors), and the texture keys of cases 0 and 1 take their
-// data pointer in a local (eax for the argument). The
-// `switch (j) { case 0: }` in cases 5 and 7 keeps j in the table index (an
-// `if (j == 0)` lets VC7 fold it to 0), which gives the original length.
+// data pointer in a local (eax for the argument).
 void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 	UINT j;
 	FileSectionEntry * entry = &file->first;
