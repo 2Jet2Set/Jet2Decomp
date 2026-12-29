@@ -8,9 +8,9 @@ What the files of the tag editor need: its quads, tables and texts.
 #include <string.h>
 #include "../Event/Action.hpp"
 #include "../Files/SaveData.hpp"
-#include "../Menu/CharacterGridMenu.hpp"   // CTrtSoundXbox, drawTextNow
+#include "../Menu/CharacterGridMenu.hpp"   // CTrtSoundXbox
 #include "../Effect/CLensFlare.hpp"   // CModel, LightStack
-#include "../Mission/RacePathManager.hpp"   // g_lighting, g_alphaBlendEnabled, g_texIndexPerStage, rint
+#include "../Mission/RacePathManager.hpp"   // g_lighting, g_alphaBlendEnabled, g_texIndexPerStage
 #include "../Core/CBatchBuffer.hpp"   // g_textureOps
 #include "GraffitiCamera.hpp"   // CGraffitiCamera (the camera of the menu scene)
 #include "../../MUSASHI/MMatrix.hpp"
@@ -19,11 +19,9 @@ What the files of the tag editor need: its quads, tables and texts.
 #include "../Event/CFadeManager.hpp"
 #include "Graffiti.hpp"   // the surfaces, quads and tags of the graffiti code
 #include "../Hud/Timer.hpp"
-
-void SetFadeEndColour(DWORD packed, float fSpeed);
-float TextStringWidth(float scale, char * text);
-
-UINT Random();
+#include "../Hud/CTextRenderer.hpp"
+#include "GraffitiMenuPictures.hpp"
+#include "GraffitiTagEdit.hpp"
 
 // The quads of the editor; g_pictureBackgroundQuads by tag size
 extern CQuadBatch * g_pictureBackgroundQuads[5];
@@ -33,16 +31,13 @@ extern CQuadBatch * g_brushCursorQuads;
 extern CQuadBatch * g_canvasBackgroundQuads;
 
 // The texts by language
-extern char ** graffitiMenuStrings[6];
 extern char ** g_okHintTexts[6];
-extern char ** g_backHintTexts[6];
 extern char ** g_saveHintTexts[];
 extern char ** g_entryHintTexts[6];
 extern char ** g_eraseWarningTexts[6];
 extern char ** g_screenDescriptions[];    // then by eGRAFFITISCREEN
 // By language, then by port
 extern char ** reconnectController[6];
-extern UINT g_activeController;
 
 extern char * g_digitStrings[10];
 extern char * g_tagSizeNames[];
@@ -118,7 +113,6 @@ struct PictureBackgroundUV {
 	float c[8];
 };
 extern PictureBackgroundUV g_pictureBackgroundUVs[];
-extern GraffitiPos g_picturePositions[5];
 extern GraffitiVertex g_pictureBackgroundVertices[5][4]; // drawn through g_pictureBackgroundQuads
 
 // By brush size and by zoom: the reach of the brush, its scale and its least offset
@@ -167,19 +161,11 @@ extern char * g_saveImageName;   // of the image that is copied beside the save
 
 // The buffers of a tag: the pixels, the thumbnail and the picture in 16 bits (565, 0xC618 is clear), and the
 // buffers of a save of it
-extern DWORD * g_savedPixels;
-extern WORD * g_savedThumbnail;  // every 4th or 8th pixel
-extern WORD * g_savedPicture;
 extern WORD   g_thumbnail[];
 extern BYTE   g_tagHeader[16];   // of the save: the size, then 'JSRF'
 extern WCHAR  g_saveGameName[];     // GRAFFITInnn
 extern WORD * g_picture16;
 extern DWORD * g_picture32;
-extern WORD * g_tagBufferSS;   // the picture of the tag, by size
-extern WORD * g_tagBufferS;
-extern WORD * g_tagBufferM;
-extern WORD * g_tagBufferL;
-extern WORD * g_tagBufferXL;
 
 #include "CGraffitiMenu.hpp"
 

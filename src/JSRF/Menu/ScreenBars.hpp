@@ -7,6 +7,7 @@ CScreenBars, two bars that slide in from the top and the bottom of the screen an
 
 #include "../Event/Action.hpp"
 #include "../Core/CBatchBuffer.hpp" // g_texIndexPerStage
+#include "../../MUSASHI/MMath.hpp"
 
 // A vertex of the bars as the quad batch draws it
 struct BarVertex {
@@ -65,8 +66,6 @@ struct CScreenBars : CActBase {
 };
 
 #define BARS() ((CScreenBars *)g_lpActMan->GetAction(eACTID_SCREENBARS))
-
-int rint(float x);
 
 void __cdecl SetBarsTarget(int target);
 void __cdecl SetBarsFrames(float frames);

@@ -6,8 +6,8 @@ the player.
 #ifndef CTANK_HPP
 #define CTANK_HPP
 
-#include "CPointWalker.hpp" // CPointWalker, WalkPoint, PointWalkParams, max
-#include "CSquadEnemy.hpp" // NewAnimation
+#include "CPointWalker.hpp" // CPointWalker, WalkPoint, PointWalkParams
+#include "CSquadEnemy.hpp"
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
 #include "CArmKaijin.hpp"
@@ -17,12 +17,10 @@ the player.
 #include "../Event/Action.hpp"        // g_lpActMan
 #include "../Stage/CFallingStageObjects.hpp" // ObjectCollisionEntry
 #include "Shot.hpp" // SpawnShot
-#include "../Player/PlayerHelpers.hpp" // vDiff, vNorm, vDot, vAdd
+#include "../Player/PlayerHelpers.hpp"
 #include "../Files/SaveData.hpp"      // g_scratchPad
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
-
-int  __cdecl ATan(float a, float b);
 
 // One of its two attacks
 struct TankRecord {

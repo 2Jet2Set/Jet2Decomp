@@ -8,15 +8,14 @@ CMissile (vtable 0x001CEDA0): a missile that flies straight and then homes on th
 #include <string.h>
 #include "CSquadEnemy.hpp" // CModel
 #include "../Files/EnemyFile.hpp"
-#include "../Mission/CMissionGeometry.hpp" // CMissionGeometry, vAddProd
+#include "../Mission/CMissionGeometry.hpp" // CMissionGeometry
 #include "../Mission/MissionObjectManager.hpp" // g_missionPlayer, g_missionGeometry
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Effect/CLensFlare.hpp" // CollisionQuery
-#include "../Player/PlayerHelpers.hpp" // StopSound
+#include "../Player/PlayerHelpers.hpp"
 #include "../Stage/Explosion.hpp" // MakeExplosion
 #include "../../MUSASHI/MMatrix.hpp"
 
-void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * direction, int id);
 
 struct CMissile : CActBase {

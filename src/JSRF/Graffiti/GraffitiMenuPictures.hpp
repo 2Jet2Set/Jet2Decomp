@@ -12,6 +12,7 @@ What GraffitiMenuPictures.cpp needs: the quads and the sizes of the pictures by 
 #include "../Core/CBatchBuffer.hpp" // g_textureOps
 #include "../../MUSASHI/MMatrix.hpp"
 #include "Graffiti.hpp"   // the surfaces, quads and tags of the graffiti code
+#include "../Hud/CTextRenderer.hpp"
 
 extern CQuadBatch * g_previewQuads[5];
 extern CQuadBatch * g_unusedQuad;
@@ -41,9 +42,6 @@ extern GraffitiSize  g_filePictureSizes[];
 
 #include "CGraffitiPicker.hpp"
 
-void SetFadeEndColour(DWORD packed, float fSpeed);
-int  IsFadeOver();
-void drawTextNow(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 // By language
 extern char ** g_tagBoardHints[];
 extern char ** g_backHintTexts[];

@@ -99,36 +99,3 @@ void CTrickName::DrawListDefault(unsigned phase) {
 // Status: matching
 // CTrickName::`scalar_deleting_destructor', generated with the vtable.
 
-extern char * g_airTrickNamesJapanese[76];
-
-extern char * g_airTrickNamesEnglish[76];
-
-extern char * g_airTrickNamesFrench[76];
-
-extern char * g_airTrickNamesGerman[76];
-
-extern char * g_airTrickNamesSpanish[75];
-
-extern char * g_grindTrickNamesJapanese[70];
-
-extern char * g_grindTrickNamesEnglish[70];
-
-extern char * g_grindTrickNamesFrench[70];
-
-extern char * g_grindTrickNamesGerman[70];
-
-extern char * g_grindTrickNamesSpanish[69];
-
-extern char ** grindTrickNames[5];
-
-extern char * g_invertTrickNamesJapanese[3];
-
-extern char * g_invertTrickNamesEnglish[3];
-
-extern char * g_invertTrickNamesFrench[3];
-
-extern char * g_invertTrickNamesGerman[3];
-
-extern char * g_invertTrickNamesSpanish[3];
-
-extern char ** invertTrickNames[5];

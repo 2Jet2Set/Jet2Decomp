@@ -402,12 +402,6 @@ char * g_pausePanelTextsEsp[6] = {
 	"ROTATE MAP(Esp)"
 };
 
-
-extern char * g_pausePanelTextsJa[6];
-extern char * g_pausePanelTextsEn[6];
-extern char * g_pausePanelTextsFr[6];
-extern char * g_pausePanelTextsGer[6];
-extern char * g_pausePanelTextsEsp[6];
 // Address: 0x002219E0
 char ** g_pausePanelTexts[5] = {
 	g_pausePanelTextsJa,

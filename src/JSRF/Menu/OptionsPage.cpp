@@ -269,11 +269,6 @@ char * g_optionsPageNamesSpanish[3] = {
 	"SE Volume(Ger)"
 };
 
-extern char * g_optionsPageNamesJapanese[3];
-extern char * g_optionsPageNamesEnglish[3];
-extern char * g_optionsPageNamesFrench[3];
-extern char * g_optionsPageNamesGerman[3];
-extern char * g_optionsPageNamesSpanish[3];
 // Address: 0x002256CC
 char ** g_optionsPageNames[5] = {
 	(char * *)g_optionsPageNamesJapanese,

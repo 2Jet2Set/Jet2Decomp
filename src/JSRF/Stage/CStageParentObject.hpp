@@ -6,9 +6,9 @@ record's list, of the kinds 0, 2 and 7, relative to itself.
 #ifndef CSTAGEPARENTOBJECT_HPP
 #define CSTAGEPARENTOBJECT_HPP
 
-#include "CClothStageObject.hpp" // GetRotationCoord, CModel, StageObjectPlacement
+#include "CClothStageObject.hpp" // CModel, StageObjectPlacement
 #include "CTumblingStageObjects.hpp" // CTumblingStageObjects, StageObjectSpawn, MakeStageObjects, g_stageObjectRng
-#include "../Player/PlayerHelpers.hpp" // vNorm
+#include "../Player/PlayerHelpers.hpp"
 #include "../Actor/CBouncingStageObjects.hpp" // CBouncingStageObjects
 #include "../../MUSASHI/MMatrix.hpp"
 

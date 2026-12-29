@@ -6,9 +6,7 @@ What ComboScore.cpp needs; the class is in CComboScore.hpp.
 #define COMBOSCORE_HPP
 
 #include "../Menu/CClearScreen.hpp"   // CMissionWindow, MenuVertex, and CCaption.hpp
-#include "CTextBox.hpp"   // drawText, WriteDigits, rint
-
-extern BOOL g_alphaBlendEnabled;
+#include "CTextBox.hpp"
 
 #include "HudQuad.hpp"
 

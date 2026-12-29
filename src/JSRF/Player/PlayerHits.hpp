@@ -8,7 +8,7 @@ What PlayerHits.cpp needs; the methods are in CPlayer.hpp.
 #include "PlayerCollision.hpp"
 #include "../Mission/CMission.hpp" // PlayerStart
 #include "../Stage/CSysTagManager.hpp" // CEffectManager
-#include "../Event/PlayerCameraModes.hpp" // TurnAngle
+#include "../Event/PlayerCameraModes.hpp"
 #include "PlayerMovement.hpp" // CAttachedEffect
 
 // For the light and the heavy hit: by ePLAYERCONTACT, by ePLAYERMOVE, and for each of those by ePLAYERPUSH
@@ -44,8 +44,5 @@ extern PlayerIntMethod g_groundEnemySoftHandlers[12], g_unusedAirEnemyMidHandler
 extern PlayerIntMethod g_airEnemySoftHandlers[12], g_barricadeContactHandlers[12], g_airBarricadeHandlers[12], g_groundRammedHandlers[12];
 extern PlayerIntMethod g_airRammedHandlers[12];
 extern PlayerContactMethod g_unusedSkateContactMethods[12];
-
-// From one angle to the other, the short way
-int AngleDiff(int a, int b);
 
 #endif

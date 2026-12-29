@@ -7,14 +7,10 @@ The messages of the save screens; the class CSaveSlots is in CSaveSlots.hpp.
 
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (CModel, Motion, Language)
 #include "../Effect/CLensFlare.hpp"   // CModel, LightStack
-#include "../Hud/CTextBox.hpp"   // drawText
+#include "../Hud/CTextBox.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
-
 #include "CSaveMenu.hpp"
-
-// Messages of the save screen by language (char **[5])
-extern char ** saveScreenMessages[5];
 
 #include "CSaveSlots.hpp"
 

@@ -8,9 +8,6 @@ queries for enemies, players, tags, talk characters and lock-on points, and the 
 #include "../Stage/CPointRegistry.hpp" // RegisteredPoint, PointQuery
 #include "../../MUSASHI/MMath.hpp"
 
-float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vSub(D3DVECTOR * u, D3DVECTOR * v);
-
 // Address: 0x000870B0
 // Status: matching
 // Finds the water at a point (from 5 above to 1 below it, in the frame of the angles) and keeps the point on its
@@ -2998,4 +2995,3 @@ UINT g_sphereColliderPartIds[12] = {
 	ePLAYERPART_REAR, ePLAYERPART_REAR, ePLAYERPART_REAR
 };
 
-extern int g_vsItems[8];

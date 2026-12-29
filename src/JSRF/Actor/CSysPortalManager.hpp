@@ -27,5 +27,16 @@ struct CSysPortalManager {
 };
 
 void ShowSaveLoadErr();
+void ShowMessage(char * msg, int timeout, DWORD flags, int controllerThatCanDismiss);
+void showReconnectControllerMessage();
+void showReconnectNMessage(UINT controllerId);
+void ShowProblemWithDisc();
+void showCharacterJoinMessage(int character, int controller);
+void showInsufficientMemory(int controller);
+void showReconnectNAndStartAsActiveMessage(UINT controllerId);
+void showReconnectNAndStartMessage(UINT controllerId);
+void showUnableToLoadGraffiti(int controller);
+
+extern CSysPortalManager g_PortalManager;
 
 #endif

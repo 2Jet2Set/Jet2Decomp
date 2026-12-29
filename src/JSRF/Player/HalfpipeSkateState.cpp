@@ -3,7 +3,7 @@ The movement state of skating in a halfpipe, and the landing back in it.
 */
 
 #include "AirborneState.hpp"
-#include "../Event/PlayerCameraModes.hpp" // TurnAngle
+#include "../Event/PlayerCameraModes.hpp"
 
 // Address: 0x00099AA0
 // Status: matching

@@ -7,6 +7,7 @@ MissionPlayerState: where the player is and was, and the sounds that the mission
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
+#include "MissionObjectManager.hpp"
 
 // Address: 0x000C0E00
 // Status: matching

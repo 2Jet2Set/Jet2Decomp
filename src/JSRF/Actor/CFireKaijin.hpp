@@ -7,17 +7,13 @@ the targets of a point.
 #define CFIREKAIJIN_HPP
 
 #include "CRouteWalker.hpp" // CMissionComponent, CMissionObject, CollisionQuery
-#include "CSquadEnemy.hpp" // PoseTreeAtTime, AddMapObject
+#include "CSquadEnemy.hpp"
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "CFlameJet.hpp" // CFlameJet
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
 #include "../Stage/CPointRegistry.hpp" // DistanceXZ
 #include "../../MUSASHI/MMatrix.hpp"
-
-struct Motion;
-Motion * NewAnimation(Motion * anim, UINT frames);
-
-int __cdecl MakeFlameJet(D3DVECTOR * position, D3DVECTOR * velocity);
+#include "../Core/KeyframeAnimation.hpp"
 
 // A point of the route
 struct RoutePoint {

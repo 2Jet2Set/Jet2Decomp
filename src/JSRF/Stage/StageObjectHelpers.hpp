@@ -22,8 +22,6 @@ void SetMeshPartColour(ModelMesh * mesh, DWORD materialData);
 // Makes the action of one spawn record; stageID is for the cars only
 eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID, int reserved1, int reserved2);
 
-int __cdecl MakeEffectOn(eACTID id, int kind, D3DVECTOR * position, int * angles);
-
 #include "../Files/EffectAndStageObjFiles.hpp" // StageObjFile
 // How a model of a stage object file is made and drawn; the names are those of eMODELFLAG and eMODELDRAW
 enum eSTAGEOBJMODEL {
@@ -41,8 +39,6 @@ enum eSTAGEOBJMODEL {
 };
 
 void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes);
-
-// The key of a shared texture, by eTEXTUREKIND
-int TextureKeyForKind(int kind);
+ModelMesh * FindNthMesh(ModelMesh * meshes, int index);
 
 #endif

@@ -71,7 +71,6 @@ union CmdArg {
 	float  f;
 	char * s;
 };
-void ScriptShowOverlay(CmdArg * args);
 
 // The commands of a mission: Cmd::header.opcode, and MissionExit::opcode at the end
 enum eCMD {
@@ -1097,5 +1096,15 @@ namespace missionSteps {
 #include "../../MUSASHI/CQuadBatch.hpp"
 
 void ResetPlayerGlobals();
+void FillPauseSummary(struct MissionStats * out);
+void SetStageAnimGroup(int animGroup);
+int TextureKeyForKind(int kind);
+UINT getMissionFlags5Inverted();
+void resolveMissionBinPtrs(MissionBin * mssn);
+// Whether Professor K remarks on this: a bit of CMission::profKModeSettings
+BOOL testProfKMode(UINT index, UINT mask);
+BOOL IsMissionLoaded();
+void MissionCreate(UINT chapter, UINT idDigits34, BOOL loadOnly);
+BOOL setupMssnFromBin(BOOL loadBin);
 
 #endif

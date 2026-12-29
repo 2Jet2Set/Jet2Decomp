@@ -6,7 +6,7 @@ CSwitch, a thing that plays an animation once its tag is painted, and the record
 #define CSWITCH_HPP
 
 #include "CRobo.hpp" // ObjectCollisionEntry, CEffectManager
-#include "RoboBomb.hpp" // RotateCoord
+#include "RoboBomb.hpp"
 #include "../Stage/CSysTagManager.hpp" // TagData, TagMarkSource, g_lpTagManager
 #include "../Effect/CLensFlare.hpp" // CModel
 #include "../../MUSASHI/MMatrix.hpp"

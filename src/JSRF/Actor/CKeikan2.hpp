@@ -9,9 +9,7 @@ CKeikan2 (vtable 0x001CEBA0): the second policeman, a CSquadEnemy with parameter
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams
 #include "../Files/EnemyFile.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-
-struct Motion;
-Motion * NewAnimation(Motion * anim, UINT frames);
+#include "../Core/KeyframeAnimation.hpp"
 
 struct CKeikan2 : CSquadEnemy {
 	CKeikan2(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags);

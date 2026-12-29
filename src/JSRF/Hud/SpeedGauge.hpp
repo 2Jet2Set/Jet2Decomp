@@ -8,9 +8,6 @@ CSpeedGauge, the speed in a player's window: a bar that fills up and goes from b
 #include "CStaminaGauge.hpp"   // the quad object, the tables of glyphs, g_alphaBlendEnabled
 #include "../Mission/CMissionWindow.hpp"   // CMissionWindow (the owner)
 
-// (int)x
-int __cdecl tint(float x);
-
 // The parts of the bar; 0 and 6 are used
 extern HudCell g_fillBarCells[];
 

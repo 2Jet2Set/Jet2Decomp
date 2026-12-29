@@ -10,9 +10,7 @@ CKigurumi (vtable 0x001CE980): a CSquadEnemy in a costume, which a player with a
 #include "../Files/EnemyFile.hpp"
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
 #include "../../MUSASHI/MMatrix.hpp"
-
-struct Motion;
-Motion * NewAnimation(Motion * anim, UINT frames);
+#include "../Core/KeyframeAnimation.hpp"
 
 struct CKigurumi : CSquadEnemy {
 	int armour;           // 0x3CC, 0 once a boosting player has knocked it off, set again by Reset

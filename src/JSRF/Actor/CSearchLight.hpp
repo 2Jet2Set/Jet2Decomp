@@ -15,10 +15,6 @@ CSearchLight (vtable 0x001CED20, that of CMissionMember 0x001CED18), a search li
 #include "../Player/CPeopleShared.hpp" // g_lightStack.currentPart
 #include "../../MUSASHI/MMatrix.hpp"
 
-void __cdecl AddMapObject(int kind, D3DVECTOR * position);
-struct Motion;
-Motion * NewAnimation(Motion * anim, UINT frames);
-
 // A light in the record of the mission object: where it stands, how it faces and the points that it sweeps over
 struct PathRecord {
 	D3DVECTOR   position;   // 0x00

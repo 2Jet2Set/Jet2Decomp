@@ -5,6 +5,7 @@ CBarricade, a barricade of the mission, and the function that makes one per plac
 #include "CBarricade.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
+#include "../Mission/MissionObjectManager.hpp"
 
 // The six spheres of the collider and the collider itself
 // Address: 0x00216E28

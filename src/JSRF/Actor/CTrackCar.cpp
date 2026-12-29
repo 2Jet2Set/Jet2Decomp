@@ -7,8 +7,7 @@ CTrackCar, a car that follows a track of its CCarGroup.
 #include "../Stage/CStageRegions.hpp"
 #include "../Files/Files.hpp"
 #include "../../MUSASHI/MMath.hpp"
-
-extern BOOL g_alphaBlendEnabled;
+#include "../Stage/StageObjectHelpers.hpp"
 
 // Address: 0x000AD4B0
 // Status: matching

@@ -7,10 +7,6 @@ CTotalCounter, the total on the clear screen. Its drawing is in TotalGlyph.cpp.
 #include "CTextRenderer.hpp"
 #include "../Core/CTextureSlots.hpp"
 #include "../Files/Files.hpp"
-void FillTextGlyph(char * str, struct TextGlyph * out);
-extern D3DRECT g_totalViewports[4];
-extern float g_totalDigitX[7];
-extern float g_totalDigitY[11];
 
 // Address: 0x00110710
 // Status: matching

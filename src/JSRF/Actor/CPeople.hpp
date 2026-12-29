@@ -15,9 +15,6 @@ effect, CPeopleWalker nothing.
 #include "../Effect/CLensFlare.hpp" // CModel
 #include "../../MUSASHI/MMatrix.hpp"
 
-extern CPeopleShared * g_peopleShared;
-extern CMissionGeometry * g_missionGeometry;
-
 #include "../../MUSASHI/PaddedVector.hpp"
 
 struct PeoplePathRecord {
@@ -46,9 +43,6 @@ struct PeopleSpeed {
 	DWORD unused_0x04;
 };
 extern PeopleSpeed g_peopleSpeeds[40];
-
-BOOL IsSoundOfBankPlaying(UINT id, UINT index);
-UINT __fastcall StepRng(void * random);
 
 struct CPeople;
 typedef void (CPeople::*PeopleState)();

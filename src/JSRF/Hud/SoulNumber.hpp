@@ -7,7 +7,7 @@ shown for 120 frames and fades out.
 #define SOULNUMBER_HPP
 
 #include "TrickName.hpp"   // the quad object, the tables of glyphs, g_textRowPositions
-void __cdecl PlaySystemSound(UINT soundId);
+#include "CSpriteChild.hpp"
 
 // Where the digits sit
 extern float g_counterDigitOffsets[3][2];

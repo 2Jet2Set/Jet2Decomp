@@ -57,8 +57,6 @@ extern RoboyMenuItem g_roboyMenuRootItems[6];
 #include "CRoboyMenuFull.hpp"
 
 void resetHighScores();
-void showInsufficientMemory(int controller);
-
 
 void CreateFullRoboyMenu(void* unused, DWORD inGarage);
 

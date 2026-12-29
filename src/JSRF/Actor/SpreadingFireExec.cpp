@@ -4,6 +4,7 @@ The Exec functions of CSpreadingFire, an object of its own.
 
 #include <string.h>
 #include "CSpreadingFire.hpp"
+#include "../Mission/MissionObjectManager.hpp"
 
 // Address: 0x000DA700
 // Status: matching

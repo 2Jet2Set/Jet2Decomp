@@ -7,18 +7,17 @@ integers of its creator.
 #define CCHOICEBOX_HPP
 
 #include "../Event/Action.hpp"
+#include "../Input/PadHost.hpp"
+#include "../../MUSASHI/MMath.hpp"
+#include "../Hud/CTextRenderer.hpp"
+#include "../Files/MotionFile.hpp"
+#include "../Actor/CSysPortalManager.hpp"
 #include "../Effect/CLensFlare.hpp" // CModel
 #include "../Hud/RepeatTimer.hpp" // RepeatTimer, a button that repeats when held
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Hud/HudLayout.hpp"
-BOOL IsMessageBoxAbsent();
-void showReconnectNMessage(UINT controllerId);
 
-float TextStringWidth(float scale, char * text);
-void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
-int rint(float x);
 extern char * whichIsChosen[5];
-extern UINT g_activeController;
 
 struct CChoiceBox : CActBase {
 	enum {

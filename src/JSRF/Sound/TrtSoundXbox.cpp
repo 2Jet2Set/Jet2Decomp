@@ -1218,7 +1218,6 @@ SoundBankRecord g_fallbackBankRecords[33] = {
 	{ 0xFFFF, 1, 1.0f, 100.0f, 1000.0f }
 };
 
-extern UINT g_bank10AltSoundIds[2][4];
 // Address: 0x00224ED8
 SoundBankRecord * g_bankRecordTables[57] = {
 	g_bankRecords0,
@@ -1280,7 +1279,6 @@ SoundBankRecord * g_bankRecordTables[57] = {
 	g_bankRecords56
 };
 
-extern SoundBankRecord g_fallbackBankRecords[33];
 // Address: 0x00224FBC
 SoundBankRecord * g_highBankRecords = g_fallbackBankRecords;
 

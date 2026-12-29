@@ -7,13 +7,6 @@ CMissionEndMenu, the menu at the end of a mission.
 #include "../Input/PadHost.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 
-BOOL IsMessageBoxAbsent();
-void showReconnectNMessage(UINT controllerId);
-void SetMenuOpen(UINT val);
-void __cdecl SetBarsTarget(int target);
-void SetBarsFrames(float frames);
-void SetBarsAlpha(float alpha);
-
 // The retry prompt, which nothing reads, and the continue prompt in each language.
 // Address: 0x0020CFA8
 char * g_continueTexts[6] = {

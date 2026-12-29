@@ -4,7 +4,7 @@ without.
 */
 
 #include "Explosion.hpp"
-
+#include "../Mission/MissionObjectManager.hpp"
 
 // Address: 0x000C6B90
 // Status: matching

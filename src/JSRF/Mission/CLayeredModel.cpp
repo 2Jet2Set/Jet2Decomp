@@ -5,8 +5,7 @@ The rest of CLayeredModel; its constructor and the drawing of its parts are in C
 #include "CPaintModel.hpp"
 #include "../Files/MotionFile.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-
-BOOL IsMeshVisible(DWORD flags, ModelMesh * mesh);
+#include "ModelMeshDraw.hpp"
 
 // Address: 0x000425D0
 // Status: matching
@@ -87,4 +86,3 @@ void CLayeredModel::DrawAt(CModel * other) {
 	}
 }
 
-extern DWORD g_layeredLayouts[4];

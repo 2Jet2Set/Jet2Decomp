@@ -9,10 +9,8 @@ collision object.
 #include "CMotionStageObjects.hpp" // ObjectCollisionNode, ObjectCollisionEntry, CModel, StageObjectPlacement
 #include "CSysTagManager.hpp" // CEffectManager
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
-#include "../Player/PlayerHelpers.hpp" // vNorm
+#include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-
-extern BOOL g_alphaBlendEnabled;
 
 // The record of the stage object file that the placement selects
 struct StageHitEffectRecord {

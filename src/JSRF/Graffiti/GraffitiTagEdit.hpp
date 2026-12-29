@@ -6,6 +6,8 @@ What GraffitiTagEdit.cpp and the page that picks tags need.
 #define GRAFFITITAGEDIT_HPP
 
 #include "GraffitiMenu.hpp"   // CGraffitiMenu, CGraffitiPicker, GraffitiPart, CModel, drawTextNow
+#include "GraffitiMenuPictures.hpp"
+#include "../Mission/CProgressObject.hpp"
 
 // By tag size and part: where a new part stands
 extern float g_partPositions[][15][2];
@@ -25,8 +27,6 @@ extern DWORD g_perspectiveAngles[];
 extern float g_perspectiveDepths[];
 
 float Hypot(float a, float b);
-float __fastcall Sin(int x);
-float __fastcall Cos(int x);
 
 // The key under the cursor by keyboardPage, keyboardRow and keyboardColumn, and for each key its model and
 // what it writes on each of the three pages
@@ -65,7 +65,6 @@ inline int GraffitiPartKind(int id) {
 }
 
 #include "../Mission/CProgress.hpp"
-extern CProgress * g_lpProgress;
 
 extern char * tagNames_ja[140];
 extern char * tagNames_en[140];
@@ -81,8 +80,6 @@ struct GraffitiTagFile {
 	DWORD  pad_0x04[11];
 };
 extern GraffitiTagFile g_tagFiles[5];
-// By language
-extern char ** g_backHintTexts[];
 
 // The texture matrix of the tag pages, and by tag size the offsets that go to [2] and [5]
 extern float g_tagTextureMatrix[6];

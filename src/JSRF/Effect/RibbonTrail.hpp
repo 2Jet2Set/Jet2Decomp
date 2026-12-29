@@ -12,6 +12,8 @@ What RibbonTrail.cpp needs; the class is in CRibbonTrail.hpp.
 #include <xtl.h>
 
 #include "../../MUSASHI/CVertexBuffer.hpp"
+#include "../../MUSASHI/MMath.hpp"
+#include "../Core/CBatchBuffer.hpp"
 
 // A vertex of the ribbon, two per point
 struct TrailVertex {
@@ -34,15 +36,5 @@ struct TrailEntry {
 
 void MakeRibbon(CActBase * lpParent, eACTID ActID, TrailParam * param);
 void AddRibbonPoint(eACTID index);
-
-float __fastcall vNormalizedEx(D3DVECTOR * out, D3DVECTOR * v);
-void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-void  __fastcall vSum(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vVecProd(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
-
-extern BOOL g_lighting;
-extern int g_texIndexPerStage[4];
 
 #endif

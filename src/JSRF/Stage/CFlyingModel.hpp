@@ -10,16 +10,9 @@ table of states.
 #include "../Menu/CClearScreen.hpp"   // CMissionWindow, and CCaption.hpp (CModel)
 #include "../Hud/CPlayerBubble.hpp"
 
-float __fastcall Sin(int x);
-float __fastcall Cos(int x);
-void  __fastcall vNegate(D3DVECTOR * out, D3DVECTOR * v);
-void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-int   rint(float x);
-
 #include "../../MUSASHI/CurveBase.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-
-int GetModelVisibility(struct CModel * model, float * out);
+#include "CShatteringStageObjects.hpp"
 
 // One control point of the curve
 struct CurvePoint {

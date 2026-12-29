@@ -7,6 +7,7 @@ digits each.
 #define MISSIONCLOCK_HPP
 
 #include "../Hud/CRacePlace.hpp"   // the quad object and the glyph tables
+#include "../../MUSASHI/MMath.hpp"
 
 // Where the clock stands, by player + 4 * the number of cameras
 extern float g_clockOrigins[20][3];
@@ -73,7 +74,5 @@ struct CMissionClock : CActBase {
 extern void (CMissionClock::* g_missionClockMethods[7])();
 
 void __cdecl SetClockHidden(CMissionClock * clock, BOOL hidden);
-
-int __cdecl tint(float x);
 
 #endif

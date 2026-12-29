@@ -7,7 +7,7 @@ The titles of the save screens and the places of the items; the class is in CSav
 
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (CModel, Motion, Language)
 #include "../Effect/CLensFlare.hpp"   // CModel, LightStack
-#include "../Hud/CTextBox.hpp"   // drawText
+#include "../Hud/CTextBox.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 #include "CSaveMenu.hpp"

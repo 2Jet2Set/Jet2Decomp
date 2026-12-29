@@ -8,24 +8,21 @@ travels along its extending arm.
 
 #include "CRouteWalker.hpp" // CMissionComponent, CMissionObject, CMissionGeometry, vAddProd
 #include "CPointWalker.hpp" // WalkPoint
-#include "CSquadEnemy.hpp" // CModel, PoseTreeAtTime, PoseTreeBlend, g_missionPlayer, g_missionGeometry
+#include "CSquadEnemy.hpp" // CModel, g_missionPlayer, g_missionGeometry
 #include "../Files/EnemyFile.hpp"
 #include "../Player/CPlayer.hpp" // CPlayer
 #include "../Stage/CFallingStageObjects.hpp" // ColliderResult
 #include "../Event/Action.hpp"         // g_lpActMan
 #include "../Player/PlayerCollision.hpp" // ObjectGrindPathNode
 #include "../../MUSASHI/MMatrix.hpp"
+#include "../Core/KeyframeAnimation.hpp"
 
-struct Motion;
-Motion * NewAnimation(Motion * anim, UINT frames);
 float __fastcall DistanceXZ(float * from, float * to);
-void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 
 // The sound for an event of the owner
 int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position);
 
 // Makes the machine of a mission object
-struct MissionRecord;
 void __cdecl MakeArmKaijin(CMissionObject * object, MissionRecord * record);
 
 // By g_armKaijinStates. RIGHT and LEFT are the sides that a hit throws it to.

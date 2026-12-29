@@ -92,7 +92,6 @@ TagSaveFile g_tagSaveFile = { "\\save.dat", 0, INVALID_HANDLE_VALUE };
 // Address: 0x0022C94C
 UINT g_tagTextureSizes[5] = { 0x20, 0x20, 0x40, 0x40, 0x80 };
 
-extern VsRect g_sizeMarkRects[5];
 // Address: 0x0022C960
 VsRect g_sizeMarkRects[5] = {
 	{ 55.0f, 42.0f, 64.0f, 51.0f },

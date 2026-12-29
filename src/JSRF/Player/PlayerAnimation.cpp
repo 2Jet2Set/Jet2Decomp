@@ -4,12 +4,10 @@ an animation, and UpdatePose, which blends them every frame. Also the sorting of
 */
 
 #include "PlayerItems.hpp"
-#include "../Event/PlayerCameraModes.hpp" // TurnAngle
+#include "../Event/PlayerCameraModes.hpp"
 #include "../Stage/CStageRegions.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
-
-void __stdcall UpdatePointSprite(int point);
 
 // Address: 0x0009CBE0
 // Status: matching

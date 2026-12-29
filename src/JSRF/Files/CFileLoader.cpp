@@ -5,8 +5,7 @@ and ask for it.
 
 #include "CFileLoader.hpp"
 #include "Files.hpp"
-
-void freeCurrentFile();
+#include "FileTypeReaders.hpp"
 
 // The files that CFileLoader queues, by index: type and id
 // Address: 0x0020D438

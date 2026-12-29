@@ -8,9 +8,7 @@ roll up by 19 pixels in 20 steps.
 
 #include "../Mission/CMissionWindow.hpp"   // CMissionWindow (the window), CModel, MenuVertex
 #include "CRacePlace.hpp"   // quad objects and glyph tables
-#include "CTextBox.hpp"   // rint, WriteDigits
-
-extern BOOL g_alphaBlendEnabled;
+#include "CTextBox.hpp"
 
 // Where the seven digits sit, and the viewport of each window
 extern float  g_digitPositions[][2];

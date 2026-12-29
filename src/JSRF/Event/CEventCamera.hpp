@@ -10,20 +10,13 @@ CEventCamera, the camera of an event, and what the files of the event and of the
 #include "EventPlayerTypes.hpp"   // CEventPlayer
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>
+#include "../Sound/TrtSoundXbox.hpp"
 
-BOOL PauseAllSounds(int paused);
 extern DWORD g_ownsEventFile;
-
-float __cdecl fmin(float a, float b);
-float __cdecl fmax(float a, float b);
-
-extern BOOL g_alphaBlendEnabled;
-extern int  g_texIndexPerStage[4];
 
 #include "CSunFlareSpawner.hpp"
 
 #include "../../MUSASHI/CQuadBatch.hpp"
-extern CQuadBatch * g_quadBatch;
 
 #include "../Hud/ScreenVertex.hpp"
 // Aligned: a function that uses it and reads a stack parameter keeps a frame pointer (DrawListEvent)
@@ -75,9 +68,5 @@ struct CEventCamera : CDrawBase {
 #include "Event.hpp"
 
 #include "CFadeManager.hpp"
-
-void SetFadeStartColour(DWORD packed);
-void SetFadeEndColour(DWORD packed, float fSpeed);
-BOOL IsFadeOver();
 
 #endif

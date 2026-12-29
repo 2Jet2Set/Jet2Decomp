@@ -9,8 +9,7 @@ CLastStage (vtable 0x001CECD8), the animated models and the effect of the last s
 #include "../Files/EnemyFile.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
-
-void __cdecl EndEffect(int handle);
+#include "../Musashi.hpp"
 
 struct CLastStage : CActBase {
 	CModel ** models;       // 0x44, four

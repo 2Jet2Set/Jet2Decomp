@@ -11,16 +11,13 @@ colliders.
 #include "../Effect/CLensFlare.hpp"  // CModel
 #include "../Player/CPlayer.hpp"  // ColliderSphereQuery, CClothGrid, CPlayer
 #include "../Stage/CFallingStageObjects.hpp"  // ColliderResult
-#include "CSquadEnemy.hpp"  // AddMapObject, PoseTreeAtTime, FreeAnimation
+#include "CSquadEnemy.hpp"
 #include "../Player/Motion.hpp"
 #include "CExpandingBlast.hpp"  // MakeExpandingBlast, vNormalized, MakeHomingTrail through CHomingTrail.hpp
 #include "../Stage/CPointRegistry.hpp"  // DistanceXZ
 #include "../Event/Action.hpp"         // g_lpActMan
 #include "../../MUSASHI/MMatrix.hpp"
-
-// Makes an empty pose with the bones of anim
-struct Motion;
-Motion * NewAnimation(Motion * anim, UINT frames);
+#include "../Core/KeyframeAnimation.hpp"
 
 // The sound for an event of the owner, -1 for the events it does not know
 int __cdecl PlayAkumuSound(int kind, D3DVECTOR * position);

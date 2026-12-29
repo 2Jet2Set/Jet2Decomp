@@ -7,9 +7,6 @@ The program's main function.
 #include "Event/Action.hpp"
 
 
-extern CActMan * g_lpActMan;
-
-
 // Address: 0x0006F9E0
 // Status: matching
 void main(void) {

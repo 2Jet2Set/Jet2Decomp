@@ -11,10 +11,6 @@ The projectiles that the player's items throw or drop, and ThrowProjectile, whic
 #include "../Sound/TrtSoundXbox.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-void  __fastcall vSub(D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vAddProd(D3DVECTOR * u, D3DVECTOR * v, float a);
-void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-
 // Address: 0x000862B0
 // Status: matching
 CProjectile::CProjectile(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3DVECTOR * position, D3DVECTOR * direction)
@@ -446,7 +442,6 @@ ColliderSpherePart g_projectileColliderParts[1] = {
 	{ { 0.0f, 0.0f, 0.0f, 10.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_OBJECT, 0 }
 };
 
-extern ColliderSpherePart g_projectileColliderParts[1];
 // Address: 0x0020DA3C
 ColliderSphere g_projectileCollider = { g_projectileColliderParts, 1, { { 0.0f, 0.0f, 0.0f, 10.0f } } };
 
@@ -455,7 +450,6 @@ ColliderSpherePart g_blastColliderParts[1] = {
 	{ { 0.0f, 0.0f, 0.0f, 12.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, 0 }
 };
 
-extern ColliderSpherePart g_blastColliderParts[1];
 // Address: 0x0020DA78
 ColliderSphere g_blastCollider = { g_blastColliderParts, 1, { { 0.0f, 0.0f, 0.0f, 12.5f } } };
 

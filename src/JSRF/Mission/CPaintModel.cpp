@@ -8,13 +8,9 @@ CLayeredModel.
 #include "../CMusashi.hpp"
 #include "../Core/CTextureSlots.hpp"
 #include "../Files/MotionFile.hpp"
-
-BOOL IsMeshVisible(DWORD flags, ModelMesh * mesh);
-void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
-extern const DWORD g_materialTextureOps[];
-extern const DWORD g_materialBlendFactors[][2];
-extern const DWORD g_materialAnimPeriods[];
-extern BOOL g_fogEnable;
+#include "ModelMeshDraw.hpp"
+#include "../../MUSASHI/MMath.hpp"
+#include "../Core/CBatchBuffer.hpp"
 
 // Constants of the vertex shaders (the first four values of each table; the
 // next seven are the pixel shader of a blend, see DrawParts)
@@ -813,4 +809,3 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 // Symbol: ??1CPaintModel@@UAE@XZ
 // Implicit destructor of the CModel subclasses (a jump to ~CModel), shared by them.
 
-extern DWORD g_paintLayouts[4];

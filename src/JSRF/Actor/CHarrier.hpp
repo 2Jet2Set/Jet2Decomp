@@ -6,19 +6,16 @@ launches missiles.
 #ifndef CHARRIER_HPP
 #define CHARRIER_HPP
 
-#include "CPointWalker.hpp" // CPointWalker, WalkPoint, PointWalkParams, max, vDist
-#include "CSquadEnemy.hpp" // PoseTreeAtTime, AddMapObject
+#include "CPointWalker.hpp" // CPointWalker, WalkPoint, PointWalkParams
+#include "CSquadEnemy.hpp"
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
 #include "../Stage/Explosion.hpp" // MakeExplosion
 #include "../Stage/CFallingStageObjects.hpp" // ObjectCollisionEntry
-#include "../Player/PlayerHelpers.hpp" // vNorm
+#include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-
-struct Motion;
-Motion * NewAnimation(Motion * anim, UINT frames);
-void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * direction, int id);
+#include "Missile.hpp"
 
 // The attack
 struct HarrierRecord {

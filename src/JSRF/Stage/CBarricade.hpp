@@ -7,8 +7,8 @@ CBarricade (vtable 0x001CE5B0): a placed model with an animation, a collision sp
 
 #include "CFallingStageObjects.hpp" // ColliderResult, ObjectCollisionEntry
 #include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, g_missionPlayer
-#include "../Mission/CMissionGeometry.hpp" // vAddProd
-#include "CSysTagManager.hpp" // CEffectManager, vDist
+#include "../Mission/CMissionGeometry.hpp"
+#include "CSysTagManager.hpp" // CEffectManager
 #include "../Effect/CLensFlare.hpp" // CModel
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../../MUSASHI/MMatrix.hpp"

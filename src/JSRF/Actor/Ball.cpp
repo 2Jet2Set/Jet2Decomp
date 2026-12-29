@@ -10,18 +10,7 @@ Exec1Default.
 #include "../Files/Files.hpp"
 #include "../Effect/CRibbonTrail.hpp"
 #include "../../MUSASHI/MMath.hpp"
-
-void  __fastcall vAddProd(D3DVECTOR * u, D3DVECTOR * v, float a);
-void  __fastcall vSub(D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vVecProd(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vMultNorm(D3DVECTOR * out, D3DVECTOR * v, float a);
-void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-float __fastcall vNormalizedEx(D3DVECTOR * out, D3DVECTOR * v);
-float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
-float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
-void AddRibbonPoint(eACTID index);
-void MakeRibbon(CActBase * lpParent, eACTID ActID, struct TrailParam * param);
+#include "../Effect/RibbonTrail.hpp"
 
 extern ColliderSphere g_ballCollider;
 extern BallParams   g_ballParams;
@@ -565,7 +554,6 @@ ColliderSpherePart g_ballColliderParts[1] = {
 	{ { 0.0f, 0.0f, 0.0f, 3.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BALL, 0 }
 };
 
-extern ColliderSpherePart g_ballColliderParts[1];
 // Address: 0x0020D948
 ColliderSphere g_ballCollider = { g_ballColliderParts, 1, { { 0.0f, 0.0f, 0.0f, 3.5f } } };
 

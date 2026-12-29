@@ -4,9 +4,7 @@ CPeopleBird (vtable 0x001CDC60), one of the people of a stage with an effect of 
 
 #include "CPeople.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
-
-float __cdecl fmin(float x, float y);
-float __cdecl fmax(float x, float y);
+#include "../Mission/MissionObjectManager.hpp"
 
 // Address: 0x000C2010
 // Status: matching

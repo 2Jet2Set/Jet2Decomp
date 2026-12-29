@@ -8,11 +8,8 @@ come to rest, as CFallingStageObjects does.
 
 #include <string.h>
 #include "../Stage/CShatteringStageObjects.hpp" // CModel, CollisionPlane, PlayObjectSound, MakePlane, DistanceToPlane
-#include "../Player/PlayerHelpers.hpp" // vNorm, vDot
+#include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-
-int IsSortedModel(UINT modelKey);
-int rint(float x);
 
 // The record of the stage object file that the placement selects
 struct BouncingStageRecord {

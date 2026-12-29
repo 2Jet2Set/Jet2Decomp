@@ -5,8 +5,8 @@ and the states in which the player idles, talks and waits. Also the start of the
 
 #include "AirborneState.hpp"
 #include "PlayerStateTables.hpp" // PlayerStateEntry
-#include "../Event/PlayerCameraModes.hpp" // TurnAngle
-#include "PlayerGrind.hpp" // ATan
+#include "../Event/PlayerCameraModes.hpp"
+#include "PlayerGrind.hpp"
 
 // Address: 0x00099CA0
 // Status: matching

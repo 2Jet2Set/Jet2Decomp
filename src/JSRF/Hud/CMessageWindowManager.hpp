@@ -66,5 +66,6 @@ void TurnPage(int kind);
 int  GetWindowState(int kind);
 inline UINT TextLength(char * text);
 void MakeChoiceBox(int * answer, int * choice);
+int GetTextNumber(int row, int index);
 
 #endif

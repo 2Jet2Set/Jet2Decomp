@@ -8,8 +8,7 @@ one of its own file that it calls.
 #include "../Mission/RacePathManager.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Input/PadHost.hpp"
-
-extern UINT g_objectCount;
+#include "../Core/CBatchBuffer.hpp"
 
 // Address: 0x00069430
 // Status: matching
@@ -2934,7 +2933,6 @@ DWORD g_modelLayouts[4] = {
 	D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX1 | eVERTEXFORMAT_LASTBETAPBYTE4
 };
 
-extern DWORD g_gizaLayouts[2];
 // Address: 0x0020C3AC
 DWORD g_gizaLayouts[2] = {
 	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4,
@@ -2947,7 +2945,6 @@ DWORD g_unusedLayouts[2] = {
 	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4
 };
 
-extern DWORD g_layeredLayouts[4];
 // Address: 0x0020C3BC
 DWORD g_layeredLayouts[4] = {
 	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4,
@@ -2956,7 +2953,6 @@ DWORD g_layeredLayouts[4] = {
 	D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4
 };
 
-extern DWORD g_paintLayouts[4];
 // Address: 0x0020C3CC
 DWORD g_paintLayouts[4] = {
 	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX3 | eVERTEXFORMAT_LASTBETAPBYTE4,
@@ -2965,15 +2961,6 @@ DWORD g_paintLayouts[4] = {
 	D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX3 | eVERTEXFORMAT_LASTBETAPBYTE4
 };
 
-extern DWORD g_plainProgram0[50];
-extern DWORD g_plainProgram8[70];
-extern DWORD g_plainProgram4[66];
-extern DWORD g_plainProgram5[66];
-extern DWORD g_plainProgram1[62];
-extern DWORD g_plainProgram7[58];
-extern DWORD g_plainProgram6[154];
-extern DWORD g_plainProgram2[58];
-extern DWORD g_plainProgram3[58];
 // Address: 0x0020C3DC
 void * g_plainPrograms[9] = {
 	&g_plainProgram0,
@@ -2987,28 +2974,9 @@ void * g_plainPrograms[9] = {
 	&g_plainProgram8
 };
 
-extern DWORD g_gizaProgram00[150];
-extern DWORD g_gizaProgram08[162];
-extern DWORD g_gizaProgram04[158];
-extern DWORD g_gizaProgram05[158];
-extern DWORD g_gizaProgram01[158];
-extern DWORD g_gizaProgram07[162];
-extern DWORD g_gizaProgram06[278];
-extern DWORD g_gizaProgram02[158];
-extern DWORD g_gizaProgram03[158];
-extern DWORD g_gizaProgram10[162];
-extern DWORD g_gizaProgram18[174];
-extern DWORD g_gizaProgram14[170];
-extern DWORD g_gizaProgram15[170];
-extern DWORD g_gizaProgram11[170];
-extern DWORD g_gizaProgram17[174];
-extern DWORD g_gizaProgram16[294];
-extern DWORD g_gizaProgram12[170];
-extern DWORD g_gizaProgram13[170];
 // Address: 0x0020C400
 void * g_gizaPrograms[2][9] = { { &g_gizaProgram00, &g_gizaProgram01, &g_gizaProgram02, &g_gizaProgram03, &g_gizaProgram04, &g_gizaProgram05, &g_gizaProgram06, &g_gizaProgram07, &g_gizaProgram08 }, { &g_gizaProgram10, &g_gizaProgram11, &g_gizaProgram12, &g_gizaProgram13, &g_gizaProgram14, &g_gizaProgram15, &g_gizaProgram16, &g_gizaProgram17, &g_gizaProgram18 } };
 
-extern DWORD g_shadowProgram[86];
 // Address: 0x0020C448
 void * g_shadowPrograms[4] = {
 	&g_shadowProgram,
@@ -3017,10 +2985,6 @@ void * g_shadowPrograms[4] = {
 	&g_shadowProgram
 };
 
-extern DWORD g_scaledProgram0[126];
-extern DWORD g_scaledProgram2[74];
-extern DWORD g_scaledProgram1[134];
-extern DWORD g_scaledProgram3[86];
 // Address: 0x0020C458
 void * g_scaledPrograms[4] = {
 	&g_scaledProgram0,
@@ -3029,10 +2993,6 @@ void * g_scaledPrograms[4] = {
 	&g_scaledProgram3
 };
 
-extern DWORD g_modelOutlineProgram0[126];
-extern DWORD g_modelOutlineProgram2[74];
-extern DWORD g_modelOutlineProgram1[138];
-extern DWORD g_modelOutlineProgram3[86];
 // Address: 0x0020C468
 void * g_modelOutlinePrograms[4] = {
 	&g_modelOutlineProgram0,
@@ -3041,96 +3001,12 @@ void * g_modelOutlinePrograms[4] = {
 	&g_modelOutlineProgram3
 };
 
-extern DWORD g_paintProgram00[106];
-extern DWORD g_paintProgram08[154];
-extern DWORD g_paintProgram04[146];
-extern DWORD g_paintProgram05[146];
-extern DWORD g_paintProgram01[138];
-extern DWORD g_paintProgram07[118];
-extern DWORD g_paintProgram06[266];
-extern DWORD g_paintProgram02[114];
-extern DWORD g_paintProgram03[114];
-extern DWORD g_paintProgram20[78];
-extern DWORD g_paintProgram28[102];
-extern DWORD g_paintProgram24[94];
-extern DWORD g_paintProgram25[94];
-extern DWORD g_paintProgram21[90];
-extern DWORD g_paintProgram27[86];
-extern DWORD g_paintProgram26[194];
-extern DWORD g_paintProgram22[86];
-extern DWORD g_paintProgram23[86];
-extern DWORD g_paintProgram18[162];
-extern DWORD g_paintProgram14[154];
-extern DWORD g_paintProgram15[154];
-extern DWORD g_paintProgram11[154];
-extern DWORD g_paintProgram16[278];
-extern DWORD g_paintProgram38[110];
-extern DWORD g_paintProgram34[102];
-extern DWORD g_paintProgram35[102];
-extern DWORD g_paintProgram31[102];
-extern DWORD g_paintProgram36[206];
 // Address: 0x0020C478
 void * g_paintPrograms[4][9] = { { &g_paintProgram00, &g_paintProgram01, &g_paintProgram02, &g_paintProgram03, &g_paintProgram04, &g_paintProgram05, &g_paintProgram06, &g_paintProgram07, &g_paintProgram08 }, { &g_paintProgram00, &g_paintProgram11, &g_paintProgram02, &g_paintProgram03, &g_paintProgram14, &g_paintProgram15, &g_paintProgram16, &g_paintProgram07, &g_paintProgram18 }, { &g_paintProgram20, &g_paintProgram21, &g_paintProgram22, &g_paintProgram23, &g_paintProgram24, &g_paintProgram25, &g_paintProgram26, &g_paintProgram27, &g_paintProgram28 }, { &g_paintProgram20, &g_paintProgram31, &g_paintProgram22, &g_paintProgram23, &g_paintProgram34, &g_paintProgram35, &g_paintProgram36, &g_paintProgram27, &g_paintProgram38 } };
 
-extern DWORD g_layeredProgram00[94];
-extern DWORD g_layeredProgram08[138];
-extern DWORD g_layeredProgram04[130];
-extern DWORD g_layeredProgram05[130];
-extern DWORD g_layeredProgram01[122];
-extern DWORD g_layeredProgram07[102];
-extern DWORD g_layeredProgram06[250];
-extern DWORD g_layeredProgram02[102];
-extern DWORD g_layeredProgram03[102];
-extern DWORD g_layeredProgram20[62];
-extern DWORD g_layeredProgram28[86];
-extern DWORD g_layeredProgram24[78];
-extern DWORD g_layeredProgram25[78];
-extern DWORD g_layeredProgram21[74];
-extern DWORD g_layeredProgram27[70];
-extern DWORD g_layeredProgram26[178];
-extern DWORD g_layeredProgram22[70];
-extern DWORD g_layeredProgram23[70];
-extern DWORD g_layeredProgram18[146];
-extern DWORD g_layeredProgram14[138];
-extern DWORD g_layeredProgram15[138];
-extern DWORD g_layeredProgram11[138];
-extern DWORD g_layeredProgram16[262];
-extern DWORD g_layeredProgram38[94];
-extern DWORD g_layeredProgram34[90];
-extern DWORD g_layeredProgram35[90];
-extern DWORD g_layeredProgram31[90];
-extern DWORD g_layeredProgram36[194];
 // Address: 0x0020C508
 void * g_layeredPrograms[4][9] = { { &g_layeredProgram00, &g_layeredProgram01, &g_layeredProgram02, &g_layeredProgram03, &g_layeredProgram04, &g_layeredProgram05, &g_layeredProgram06, &g_layeredProgram07, &g_layeredProgram08 }, { &g_layeredProgram00, &g_layeredProgram11, &g_layeredProgram02, &g_layeredProgram03, &g_layeredProgram14, &g_layeredProgram15, &g_layeredProgram16, &g_layeredProgram07, &g_layeredProgram18 }, { &g_layeredProgram20, &g_layeredProgram21, &g_layeredProgram22, &g_layeredProgram23, &g_layeredProgram24, &g_layeredProgram25, &g_layeredProgram26, &g_layeredProgram27, &g_layeredProgram28 }, { &g_layeredProgram20, &g_layeredProgram31, &g_layeredProgram22, &g_layeredProgram23, &g_layeredProgram34, &g_layeredProgram35, &g_layeredProgram36, &g_layeredProgram27, &g_layeredProgram38 } };
 
-extern DWORD g_modelProgram00[82];
-extern DWORD g_modelProgram08[130];
-extern DWORD g_modelProgram04[122];
-extern DWORD g_modelProgram05[122];
-extern DWORD g_modelProgram01[114];
-extern DWORD g_modelProgram07[98];
-extern DWORD g_modelProgram06[242];
-extern DWORD g_modelProgram02[94];
-extern DWORD g_modelProgram03[94];
-extern DWORD g_modelProgram20[54];
-extern DWORD g_modelProgram28[78];
-extern DWORD g_modelProgram24[70];
-extern DWORD g_modelProgram25[70];
-extern DWORD g_modelProgram21[66];
-extern DWORD g_modelProgram27[62];
-extern DWORD g_modelProgram26[170];
-extern DWORD g_modelProgram22[62];
-extern DWORD g_modelProgram23[62];
-extern DWORD g_modelProgram18[138];
-extern DWORD g_modelProgram14[130];
-extern DWORD g_modelProgram15[130];
-extern DWORD g_modelProgram11[130];
-extern DWORD g_modelProgram16[254];
-extern DWORD g_modelProgram38[86];
-extern DWORD g_modelProgram34[82];
-extern DWORD g_modelProgram35[82];
-extern DWORD g_modelProgram31[82];
-extern DWORD g_modelProgram36[186];
 // Address: 0x0020C598
 void * g_modelPrograms[4][9] = { { &g_modelProgram00, &g_modelProgram01, &g_modelProgram02, &g_modelProgram03, &g_modelProgram04, &g_modelProgram05, &g_modelProgram06, &g_modelProgram07, &g_modelProgram08 }, { &g_modelProgram00, &g_modelProgram11, &g_modelProgram02, &g_modelProgram03, &g_modelProgram14, &g_modelProgram15, &g_modelProgram16, &g_modelProgram07, &g_modelProgram18 }, { &g_modelProgram20, &g_modelProgram21, &g_modelProgram22, &g_modelProgram23, &g_modelProgram24, &g_modelProgram25, &g_modelProgram26, &g_modelProgram27, &g_modelProgram28 }, { &g_modelProgram20, &g_modelProgram31, &g_modelProgram22, &g_modelProgram23, &g_modelProgram34, &g_modelProgram35, &g_modelProgram36, &g_modelProgram27, &g_modelProgram38 } };
 

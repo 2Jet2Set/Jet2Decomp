@@ -6,9 +6,8 @@ The effect files (their records, reading and freeing) and the stage object files
 #include "../Musashi.hpp" // CEffectManager, EndEffectGroup
 #include "../Core/CTextureSlots.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
-void RelocateSection(FileSection * file); // relocates a section of a loaded file (FileTypeReaders.cpp)
-// StageObjectHelpers.hpp defines the model set but its includes redefine CEffectManager
-void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes);
+#include "FileTypeReaders.hpp"
+#include "../Stage/StageObjectHelpers.hpp"
 
 // Address: 0x00036AF0
 // Status: matching

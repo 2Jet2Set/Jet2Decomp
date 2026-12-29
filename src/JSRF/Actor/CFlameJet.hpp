@@ -5,10 +5,11 @@ CFlameJet (vtable 0x001CE6F8): a ring of flames, fed by CFireKaijin; the ones ne
 #ifndef CFLAMEJET_HPP
 #define CFLAMEJET_HPP
 
-#include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, g_missionPlayer, vDistSquared, CEffectManager
+#include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, g_missionPlayer, CEffectManager
 #include "../Player/CPlayer.hpp" // ColliderSphereQuery
-#include "../Mission/CMissionGeometry.hpp" // vAddProd
+#include "../Mission/CMissionGeometry.hpp"
 #include "../Stage/CSysColiManager.hpp" // SegmentStageHit, SegmentObjectHit
+#include "CSpreadingFire.hpp"
 
 // One effect of the ring
 struct RingEffect {
@@ -54,8 +55,6 @@ struct CFlameJet : CActBase {
 	void QueueEffectQueries();
 	void TestJetHit();
 };
-
-void __cdecl MakeSpreadingFire(D3DVECTOR * position, D3DVECTOR * direction);
 
 // Makes one with the place and the velocity of the flames
 int __cdecl MakeFlameJet(D3DVECTOR * position, D3DVECTOR * velocity);

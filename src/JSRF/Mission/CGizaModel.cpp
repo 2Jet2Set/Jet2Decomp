@@ -8,15 +8,9 @@ CGizaModel, the model of the big graffiti.
 #include "../Core/CTextureSlots.hpp"
 #include "../Files/MotionFile.hpp"
 #include "../Core/FRNG.hpp"
-
-void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
-extern const DWORD g_materialTextureOps[];
-extern const DWORD g_materialBlendFactors[][2];
-extern const DWORD g_materialAnimPeriods[];
-extern DWORD g_gizaLayouts[2];
-extern BOOL g_fogEnable;
-extern UINT g_objectCount;
-extern DWORD g_textureOps[4];
+#include "../../MUSASHI/MMath.hpp"
+#include "../Core/CBatchBuffer.hpp"
+#include "ModelMeshDraw.hpp"
 
 // Address: 0x0003D790
 // Status: matching

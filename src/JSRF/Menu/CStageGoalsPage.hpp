@@ -6,13 +6,12 @@ five more, those that are done greyed and stamped. It deletes itself when the pa
 #ifndef CSTAGEGOALSPAGE_HPP
 #define CSTAGEGOALSPAGE_HPP
 
-#include "../Hud/CCaption.hpp"   // CCaption, CModel, Motion, FileGet
-#include "CUncoveredPauseMenu.hpp"   // g_Language, TextStringWidth
+#include "../Hud/CCaption.hpp"   // CCaption, CModel, Motion
+#include "CUncoveredPauseMenu.hpp"   // g_Language
 #include "../../MUSASHI/MMatrix.hpp"
 
 #include "PauseScreenTables.hpp"
-
-void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
+#include "../Hud/CTextRenderer.hpp"
 
 // CStageGoalsPage::flags, which goals of the stage are done
 enum eGOALFLAG {

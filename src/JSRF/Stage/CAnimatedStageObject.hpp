@@ -6,7 +6,7 @@ CAnimatedStageObject (vtable 0x001CD7F8): a placed stage object of up to ten ani
 #define CANIMATEDSTAGEOBJECT_HPP
 
 #include "../Actor/CSwingDoors.hpp" // Motion, CModel, StageObjectPlacement, ColliderResult
-#include "../Player/PlayerHelpers.hpp" // vNorm
+#include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 // One animation of the record: a model and the motion it plays

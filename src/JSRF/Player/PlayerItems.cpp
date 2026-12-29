@@ -4,9 +4,7 @@ The player's victory, death and defeat, the use of an item, and the constructor 
 */
 
 #include "PlayerItems.hpp"
-#include "../Event/PlayerCameraModes.hpp" // TurnAngle
-
-void __stdcall UpdatePointSprite(int point);
+#include "../Event/PlayerCameraModes.hpp"
 
 // Address: 0x0009C3C0
 // Status: matching

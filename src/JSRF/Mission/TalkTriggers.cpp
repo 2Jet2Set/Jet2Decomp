@@ -13,6 +13,7 @@ vtable-storing function of a class last (docs/layout.md).
 #include "CMission.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Stage/CStageRegions.hpp"
+#include "../Player/PlayerHelpers.hpp"
 
 inline BOOL IsRegionVisible(CStageRegions * regions, int id) {
 	if (id >= 0 && (regions->visible[id >> 5] & (1 << (id & 0x1F)))) {

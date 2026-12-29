@@ -6,8 +6,6 @@ CEndingPictures, the pictures that scroll by in the ending.
 #include "../Core/CTextureSlots.hpp"
 #include "../Files/Files.hpp"
 
-extern BOOL g_alphaBlendEnabled;
-
 // Address: 0x000720B0
 // Status: matching
 // Counts the time and scrolls the pictures. The speed is the same in all three ranges of time.

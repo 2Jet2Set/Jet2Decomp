@@ -32,6 +32,4 @@ struct CProgress : CDrawBase {
 	CProgress(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 };
 
-extern CProgress * g_lpProgress;
-
 #endif

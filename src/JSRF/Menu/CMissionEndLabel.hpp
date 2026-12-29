@@ -6,7 +6,7 @@ What CMissionEndLabel.cpp needs; the class is in CMissionEndLabels.hpp.
 #define CMISSIONENDLABEL_HPP
 
 #include "../Mission/RacePathManager.hpp"   // CModel (CLensFlare.hpp), Language
-#include "../Hud/CTextBox.hpp"   // TextStringWidth, drawText
+#include "../Hud/CTextBox.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Hud/HudLayout.hpp"
 
@@ -15,7 +15,6 @@ What CMissionEndLabel.cpp needs; the class is in CMissionEndLabels.hpp.
 extern char * * g_missionEndTexts[];
 
 #include "../Mission/MissionStats.hpp"
-void FillPauseSummary(struct MissionStats * out);
 
 #include "CMissionEndLabels.hpp"
 

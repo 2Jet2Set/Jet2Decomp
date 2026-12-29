@@ -8,8 +8,7 @@ of eight points that is entered and left through its two quads (kind 0) or a vol
 #define CSYSROUTESECTIONMANAGER_HPP
 
 #include "PlaneRegionManager.hpp"
-
-BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
+#include "../Core/GameHelpers.hpp"
 
 // The planes of a volume, as in TagVolume
 struct SectionVolume {

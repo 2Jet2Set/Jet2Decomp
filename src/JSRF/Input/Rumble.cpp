@@ -7,8 +7,6 @@ CRumble, CSaveMenu, GraphicsSettings, CMusashi and others, 0x00067030-0x0006A190
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../../MUSASHI/dinput.h"
 
-extern UINT g_objectCount;
-
 // The vertex shader contexts of CMusashi used by the model drawing code
 
 // Address: 0x00067030
@@ -268,12 +266,6 @@ RumblePattern g_rumbleShortPattern[1] = {
 	{ 0x1e, g_rumbleShortLeftKeys, g_rumbleShortRightKeys }
 };
 
-extern RumbleKey g_rumbleLongLeftKeys[3];
-extern RumbleKey g_rumbleLongRightKeys[3];
-extern RumbleKey g_rumbleShortLeftKeys[2];
-extern RumbleKey g_rumbleShortRightKeys[2];
-extern RumblePattern g_rumbleLongPattern[1];
-extern RumblePattern g_rumbleShortPattern[1];
 // Address: 0x001FB93C
 RumblePattern * g_rumblePatterns[3] = {
 	g_rumbleLongPattern,

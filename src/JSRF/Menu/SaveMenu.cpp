@@ -7,8 +7,6 @@ CSaveMenu: its constructor and destructor, the slots and the save file.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Input/PadHost.hpp"
 
-extern UINT g_objectCount;
-
 // The vertex shader contexts of CMusashi used by the model drawing code
 
 // Address: 0x00067850

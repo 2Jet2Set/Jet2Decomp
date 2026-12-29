@@ -9,6 +9,7 @@ sphere that is thrown up when it is hit.
 #include "CTumblingStageObjects.hpp" // g_stageObjectRng, CModel, StageObjectPlacement
 #include "../Actor/CSwingDoors.hpp" // Motion
 #include "../../MUSASHI/MMatrix.hpp"
+#include "../Core/KeyframeAnimation.hpp"
 
 // The record of the stage object file that the placement selects
 struct MotionStageRecord {
@@ -42,9 +43,6 @@ struct CharacterHitInfo {
 void __fastcall RotateVectorY(float * out, float * v, int angle);
 
 int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out);
-BOOL PoseTreeBlend(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend);
-Motion * NewAnimation(Motion * anim, UINT frames);
-void FreeAnimation(void * ptr);
 
 struct CMotionStageObject : CActBase {
 	enum {

@@ -16,9 +16,6 @@ What MissionMap.cpp needs; the class is in CMissionMap.hpp.
 #include "MissionStats.hpp"
 
 
-void FillPauseSummary(struct MissionStats * out);
-
-
 #include "CMissionMap.hpp"
 
 #include "../Player/CCarriedBall.hpp"

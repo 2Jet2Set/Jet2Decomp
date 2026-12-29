@@ -12,7 +12,7 @@ from a record and answers questions about an object by its action id.
 #include "MissionPlayerState.hpp" // MissionPlayerState
 #include "CMissionGeometry.hpp" // CMissionGeometry
 #include "../Actor/CMissionObject.hpp" // CMissionObject, CMissionMember
-#include "../Player/PlayerHelpers.hpp" // vDiff
+#include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 // What SetupRoute and its siblings read of a record

@@ -368,12 +368,6 @@ char * g_pressStartEs[2] = {
 	"Press the B,Back"
 };
 
-
-extern char * g_pressStartJa[2];
-extern char * g_pressStartEn[2];
-extern char * g_pressStartFr[2];
-extern char * g_pressStartDe[2];
-extern char * g_pressStartEs[2];
 // Address: 0x002250F8
 char ** g_pressStart[5] = {
 	g_pressStartJa,

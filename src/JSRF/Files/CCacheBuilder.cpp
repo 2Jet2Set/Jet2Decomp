@@ -7,8 +7,7 @@ start and control it.
 #include "CCacheBuilder.hpp"
 #include "../Event/ActSequence.hpp"
 #include "Files.hpp"
-
-void freeCurrentFile();
+#include "FileTypeReaders.hpp"
 
 // Address: 0x00024C90
 // Status: matching

@@ -9,9 +9,6 @@ The loaders of the enemy, player and event files make them.
 #include "RacePathManager.hpp" // CModel, g_lighting, g_texIndexPerStage and friends
 #include <xtl.h>
 
-extern UINT g_objectCount;
-extern DWORD g_textureOps[4];
-
 // A model that is drawn as if painted (vtable 0x001CA5A8)
 struct CPaintModel : CModel {
 	float paintAmount[5];     // by pass, constant 0 of the vertex shader

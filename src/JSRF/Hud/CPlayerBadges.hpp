@@ -11,10 +11,8 @@ the character and a number (flags or tags).
 #include "../Effect/CLensFlare.hpp"   // CModel, LightStack
 #include "../SharedTables.hpp"
 
-UINT PlayerFlagCount(UINT playerIndex);
-int __fastcall clamp(int x, int min, int max);
-
 #include "../Mission/CRaceMarkers.hpp"
+#include "../Files/CFlagList.hpp"
 // Where the plates and the icons sit, by badge + 4 * layout
 extern const float g_badgePlateOffsets[][3];
 extern const float g_badgeIconOffsets[][3];

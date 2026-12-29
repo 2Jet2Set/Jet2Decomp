@@ -8,9 +8,9 @@ CShockRing, the ring that CRobo drops.
 #include "../Mission/CPaintModel.hpp" // CModel, g_lighting, g_texIndexPerStage
 #include "../Player/CPlayer.hpp" // ColliderSphereQuery
 #include "../Files/EnemyFile.hpp"
-#include "CRobo.hpp" // CMissionObject, MakeShockRing, vDiff, vNormalized
-#include "../Stage/CFadingModel.hpp" // vMultNorm
-#include "../Actor/CHeli.hpp" // ATan
+#include "CRobo.hpp" // CMissionObject, MakeShockRing
+#include "../Stage/CFadingModel.hpp"
+#include "../Actor/CHeli.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct CShockRing : CActBase {

@@ -7,7 +7,7 @@ questions about the camera and the player.
 #ifndef CMISSIONWINDOW_HPP
 #define CMISSIONWINDOW_HPP
 
-#include "../Hud/CCaption.hpp"   // CModel, FileGet
+#include "../Hud/CCaption.hpp"   // CModel
 
 // A CTargetMarker for a point
 struct SpriteSlot {
@@ -204,5 +204,8 @@ struct CMissionWindow : CActBase {
 	void SetSprayCans(UINT cans);
 	void SetPartFlags(UINT mask, int enabled);
 };
+
+eACTID MakeWindow(CActBase * parent);
+void WriteDigits(UINT value, UINT digits, int * out, int fill);
 
 #endif

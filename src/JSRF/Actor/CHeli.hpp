@@ -5,18 +5,16 @@ CHeli (vtable 0x001CE804): the machine of a helicopter that flies a list of poin
 #ifndef CHELI_HPP
 #define CHELI_HPP
 
-#include "CPointWalker.hpp" // CPointWalker, WalkPoint, max, vDist
-#include "CSquadEnemy.hpp" // NewAnimation
+#include "CPointWalker.hpp" // CPointWalker, WalkPoint
+#include "CSquadEnemy.hpp"
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
 #include "../Stage/Explosion.hpp" // MakeExplosion
-#include "../Event/EventPlayerTypes.hpp" // NewAnimation
+#include "../Event/EventPlayerTypes.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 #include "Shot.hpp" // SpawnShot
-BOOL SampleBonePose(struct Motion * anim, float frame, UINT bone, struct AnimPose * out);
-int  __cdecl ATan(float a, float b);
 
 // The attack
 struct HeliRecord {

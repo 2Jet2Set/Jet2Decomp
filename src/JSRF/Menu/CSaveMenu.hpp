@@ -111,4 +111,6 @@ struct CSaveMenu : CDrawBase {
 
 void CreateSaveMenu(int mode, void* headers);
 
+extern char ** saveScreenMessages[5];   // by language
+
 #endif

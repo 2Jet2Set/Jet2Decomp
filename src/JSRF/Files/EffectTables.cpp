@@ -201,29 +201,6 @@ int g_effectRecordIds24[3] = {
 	0x83, -1, 0
 };
 
-extern int g_effectRecordIds6[38];
-extern int g_effectRecordIds0[14];
-extern int g_effectRecordIds2[30];
-extern int g_effectRecordIds3[18];
-extern int g_effectRecordIds4[4];
-extern int g_effectRecordIds7[4];
-extern int g_effectRecordIds8[6];
-extern int g_effectRecordIds9[7];
-extern int g_effectRecordIds10[4];
-extern int g_effectRecordIds11[4];
-extern int g_effectRecordIds12[6];
-extern int g_effectRecordIds13[6];
-extern int g_effectRecordIds14[10];
-extern int g_effectRecordIds15[3];
-extern int g_effectRecordIds16[3];
-extern int g_effectRecordIds17[6];
-extern int g_effectRecordIds18[9];
-extern int g_effectRecordIds19[6];
-extern int g_effectRecordIds20[7];
-extern int g_effectRecordIds21[7];
-extern int g_effectRecordIds22[11];
-extern int g_effectRecordIds23[8];
-extern int g_effectRecordIds24[3];
 // Address: 0x001EEAF0
 int * g_effectRecordIds[25] = {
 	g_effectRecordIds0,

@@ -6,8 +6,8 @@ CThrownPickup (vtable 0x001CE030): a pickup that flies off from an enemy.
 #define THROWNPICKUP_HPP
 
 #include "../Player/CPlayer.hpp" // CPickupList, MissionBinPickup
-#include "../Mission/CMissionGeometry.hpp" // vProd, vAddProd
-#include "../Player/PlayerHelpers.hpp" // vAdd, vSum, vDot
+#include "../Mission/CMissionGeometry.hpp"
+#include "../Player/PlayerHelpers.hpp"
 #include "Shot.hpp" // CollisionQuery
 #include "../../MUSASHI/MMatrix.hpp"
 

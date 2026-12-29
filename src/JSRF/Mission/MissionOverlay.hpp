@@ -6,14 +6,7 @@ What MissionOverlay.cpp and its neighbours need; the class is in CMissionOverlay
 #define MISSIONOVERLAY_HPP
 
 #include "CMissionOverlay.hpp"
-
-void FillPauseSummary(struct MissionStats * out);
-
-
-BOOL IsMessageBoxAbsent();
-void SetPauseMenuFlag(int kind, BOOL set);
-void ClearWindows();
-void SetCancelAllowed(int allowed);
+#include "../Hud/CMessageWindowManager.hpp"
 
 // What it makes
 struct CMissionClock;

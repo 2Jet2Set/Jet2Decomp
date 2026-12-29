@@ -30,11 +30,8 @@ tree.
 // The first word of .bss, so one of the first objects defines it; this one has its class.
 CActMan * g_lpActMan = NULL;
 
-void __cdecl DisarmButtons();
 ULONGLONG __cdecl rdtsc();
 UINT __cdecl getVblankCount();
-extern UINT  g_objectCount;
-extern DWORD g_textureOps[4];
 
 struct SDrawFuncArgs {
 	eACTFLAG flagFilterAny;

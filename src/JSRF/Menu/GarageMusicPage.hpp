@@ -7,12 +7,10 @@ The titles and the credits of the songs; the class is in CGarageMusicPage.hpp.
 
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (CModel, Motion, Language)
 #include "../Effect/CLensFlare.hpp"   // LightStack
-#include "../Hud/CTextBox.hpp"   // drawText, TextStringWidth
+#include "../Hud/CTextBox.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 #include "CRoboyMenuFull.hpp"
-
-void setMusic(int id, UINT fadeFrames);
 
 // The titles and the credits of the songs
 extern char * g_songTitles[30];

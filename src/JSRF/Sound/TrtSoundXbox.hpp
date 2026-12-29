@@ -47,7 +47,7 @@ BOOL   IsSoundOfBankPlaying(UINT id, UINT index);
 BOOL   PauseAllSounds(int paused);
 void   StopAllSounds();
 void   SetMenuOpen(UINT val);
-UINT   FindFreeSoundCopy(UINT id, UINT index);
+UINT   FindFreeSoundCopy(UINT id, UINT index);   // the first copy that does not play, or the first of all
 BOOL ReleaseWavInfo(UINT id);
 BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 

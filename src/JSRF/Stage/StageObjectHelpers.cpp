@@ -6,7 +6,7 @@ make a whole list in one.
 
 #include <string.h>
 #include "StageObjectHelpers.hpp"
-#include "CStageObjectManager.hpp" // MakeUnusedObject, AddSoundSource, QueueStageSound
+#include "CStageObjectManager.hpp" // MakeUnusedObject
 #include "CMotionStageObject.hpp" // CMotionStageObject
 #include "CStageHitObject.hpp" // CStageHitObject
 #include "CAnimatedStageObject.hpp" // CAnimatedStageObject

@@ -275,16 +275,3 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 	}
 }
 
-extern char * g_backHintJapanese[1];
-
-extern char * g_backHintEnglish[1];
-
-extern char * g_backHintFrench[1];
-
-extern char * g_backHintGerman[1];
-
-extern char * g_backHintSpanish[1];
-
-extern char * g_backHintItalian[1];
-
-extern char ** g_backHintTexts[6];

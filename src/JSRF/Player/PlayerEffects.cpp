@@ -9,10 +9,6 @@ CAttachedEffect.
 #include "../Stage/CShatteringStageObjects.hpp" // CollisionPlane, DistanceToPlane
 #include "../../MUSASHI/MMath.hpp"
 
-float __cdecl FAbs(float x);
-float __cdecl FSqrt(float x);
-extern int g_texIndexPerStage[4];
-
 // A speed setting of the grind effects: GRIND_NS where they start, GRIND_XS where they are at full strength
 // (GRIND_NR and GRIND_XR are the strengths there). The parentheses keep the two factors apart.
 #define grindSetting(setting) ((g_graphicsSettings.getGraphicsSetting(setting) * 10000.0f) * 4.6296295e-06f)

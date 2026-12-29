@@ -37,5 +37,6 @@ struct CFadeManager : CDrawBase {
 
 void SetFadeStartColour(DWORD packed);
 void SetFadeEndColour(DWORD packed, float fSpeed);
+BOOL IsFadeOver();
 
 #endif

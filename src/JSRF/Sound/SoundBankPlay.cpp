@@ -315,4 +315,3 @@ int __cdecl playSound(UINT bank, UINT soundID, D3DVECTOR * position) {
 	return sndMgr->PlaySound(bank, soundID, position);
 }
 
-extern UINT g_bank10AltSoundIds[2][4];

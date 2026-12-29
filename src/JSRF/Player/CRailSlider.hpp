@@ -11,8 +11,8 @@ is complete (0x000F3E60-0x000F46AB).
 #include "../Effect/CLensFlare.hpp" // CModel, CollisionQuery
 #include "CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Actor/CSquadEnemy.hpp"
-#include "PlayerHelpers.hpp" // StopSound
-#include "../Stage/CPointRegistry.hpp" // vNormalized
+#include "PlayerHelpers.hpp"
+#include "../Stage/CPointRegistry.hpp"
 #include "../Mission/CMissionGeometry.hpp" // PathWalker, CMissionGeometry
 #include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, g_missionPlayer
 #include "../Stage/Explosion.hpp" // MakeExplosion

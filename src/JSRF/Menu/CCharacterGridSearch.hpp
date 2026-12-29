@@ -11,10 +11,9 @@ The headers of the character grid's cursors and labels, and CEndingPictures with
 
 #include "CGridLabel.hpp"
 
-int IsFadeOver();
-
 #include "../Mission/CProgress.hpp"
-extern CProgress * g_lpProgress;
+#include "../Event/CFadeManager.hpp"
+#include "../Mission/CProgressObject.hpp"
 
 // For CEndingPictures
 extern MenuVertex g_endingPictureVertices[10][4]; // one quad a picture

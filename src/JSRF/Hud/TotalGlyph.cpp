@@ -6,7 +6,6 @@ CTotalCounter: the drawing.
 #include "ComboScore.hpp"
 #include "CTextRenderer.hpp"
 #include "../Mission/CTalkEvent.hpp"
-void FillTextGlyph(char * str, struct TextGlyph * out);
 extern D3DRECT g_totalViewports[4];
 extern float g_totalDigitX[7];
 extern float g_totalDigitY[11];

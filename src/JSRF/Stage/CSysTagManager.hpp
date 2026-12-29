@@ -27,10 +27,6 @@ struct TagQuery {
 #include "../Effect/CEffectManager.hpp"
 #include "../Core/CBatchBuffer.hpp"
 
-BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
-float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
-extern BOOL g_lighting;
-
 // The volume of a tag or of one of its marks, for IsInVolume
 struct TagVolume {
 	// Six planes, a point and a normal each
@@ -268,7 +264,6 @@ struct TagList : CActBase {
 
 struct CMission;
 
-void TransformVolume(D3DVECTOR * out, D3DVECTOR * in);
 void SetTagListMode(eACTID TagListActID, UINT Value);
 void RelocateTagRecord(TagData * record);
 eACTID allocateTag(CActBase * parent, UINT mssnID, UINT stageID, UINT tagIndex, TagData * binData);

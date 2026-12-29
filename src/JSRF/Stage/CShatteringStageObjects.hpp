@@ -8,7 +8,7 @@ break, with an effect and a sound, at their first contact with the stage.
 
 #include "CFallingStageObjects.hpp" // CFallingStageObjects, FallingObject
 #include "../Mission/RacePathManager.hpp" // TrianglePlane
-#include "../Player/PlayerHelpers.hpp" // vNorm, vDot
+#include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 #include "../../MUSASHI/CollisionPlane.hpp"

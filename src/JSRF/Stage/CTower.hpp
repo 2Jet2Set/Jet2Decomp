@@ -6,7 +6,7 @@ CTower (vtable 0x001CEFE8): a model with two effects that plays two animations.
 #define CTOWER_HPP
 
 #include "../Actor/CSquadEnemy.hpp" // CEffectManager, Angles
-#include "../Graffiti/RoboBomb.hpp" // RotateCoord
+#include "../Graffiti/RoboBomb.hpp"
 #include "../Event/Action.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "CBarricade.hpp" // PlacementRecord, PlacementList
@@ -27,5 +27,7 @@ struct CTower : CActBase {
 	virtual void DrawListFreezeCam(unsigned phase);
 	virtual void DrawListUncoveredPause(unsigned phase);
 };
+
+void __cdecl MakeTower(CActBase * lpParent, PlacementList * record);
 
 #endif

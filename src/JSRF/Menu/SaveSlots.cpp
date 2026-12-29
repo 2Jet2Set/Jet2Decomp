@@ -190,14 +190,3 @@ void CSaveSlots::DrawListDefault(unsigned phase) {
 // Status: matching
 // CSaveSlots::`scalar_deleting_destructor', generated with the vtable.
 
-extern char * saveScreenMessagesJa[11];
-
-extern char * saveScreenMessagesEn[11];
-
-extern char * saveScreenMessagesFr[11];
-
-extern char * saveScreenMessagesDe[11];
-
-extern char * saveScreenMessagesEs[11];
-
-extern char ** saveScreenMessages[5];

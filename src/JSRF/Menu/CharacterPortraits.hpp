@@ -7,14 +7,10 @@ CCharacterPortraits is in CCharacterPortraits.hpp.
 #define CHARACTERPORTRAITS_HPP
 
 #include <string.h>
-#include "CharacterGridMenu.hpp" // CModel, Motion, FileGet, rint
+#include "CharacterGridMenu.hpp" // CModel, Motion
 #include "../Effect/CLensFlare.hpp" // CModel, LightStack
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/SaveData.hpp"
-
-
-float TextStringWidth(float scale, char * text);
-void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 
 #include "CPauseScreen.hpp"
 
@@ -24,6 +20,7 @@ void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float sc
 
 // From CRI's cri_adxt.h and cri_xpts.h
 #include "../Sound/CTrtADXStreamManagerXbox.hpp"
+#include "../Actor/CSysPortalManager.hpp"
 typedef int Sint32;
 typedef short Sint16;
 #define ADXT_IBUF_XLEN (36)
@@ -57,26 +54,8 @@ extern const FileMapping musicMapping[56];
 extern const FileMapping voiceLineMapping[623];
 extern const FileMapping soundEffectMapping[17];
 extern char g_voiceLinePathBuf[260];
-void ShowProblemWithDisc();
 extern "C" void ADXT_Finish();
 extern "C" void ADXXB_ShutdownDvdFs();
-
-int  ShutdownAdx();
-void FadeOutMusic(UINT frames);
-void pauseMusicVoiceStreams(BOOL paused);
-void PauseVoiceLine(Sint32 paused);
-void SwitchMusic(int prepare);
-UINT GetMusicState();
-void StopVoiceLine();
-void StopJingle();
-void StopVoiceLines();
-UINT GetJingleState();
-UINT GetVoiceLine1State();
-void StopEffectStream();
-void SetEffectVolume(float volume);
-void ResumeVoiceStream(int slot);
-UINT GetVoiceLineState(int which);
-void FadeStream(int slot, UINT mode, float target, UINT frames);
 
 // The songs of the music numbers from 100 on: the one that plays, and the one that
 // plays while altSongFlag is set

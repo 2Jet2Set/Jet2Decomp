@@ -11,8 +11,6 @@ Input/Rumble.cpp.
 #include "../Input/PadHost.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 
-extern UINT g_objectCount;
-
 // The vertex shader contexts of CMusashi used by the model drawing code
 
 // Address: 0x00067E90
@@ -788,7 +786,6 @@ SaveMenuItem g_saveMenuItemTemplate[9] = {
 // Address: 0x001FBA68
 int g_saveMenuHeaderIndices[9] = { 8, 0, 1, 2, 3, 4, 5, 6, 7 };
 
-extern char * saveScreenMessagesJa[11];
 // Address: 0x001FBA8C
 char * saveScreenMessagesJa[11] = {
 	"\220V\213K\203Q\201[\203\200\203f\201[\203^",
@@ -804,7 +801,6 @@ char * saveScreenMessagesJa[11] = {
 	"\213\363\203L\203u\203\215\203b\203N\220\224\201F%d%s"
 };
 
-extern char * saveScreenMessagesEn[11];
 // Address: 0x001FBAB8
 char * saveScreenMessagesEn[11] = {
 	"New Game Data",
@@ -820,7 +816,6 @@ char * saveScreenMessagesEn[11] = {
 	"Free Block Num: %d%s"
 };
 
-extern char * saveScreenMessagesFr[11];
 // Address: 0x001FBAE4
 char * saveScreenMessagesFr[11] = {
 	"New File(Fr)",
@@ -836,7 +831,6 @@ char * saveScreenMessagesFr[11] = {
 	"Free Block Num: %d%s"
 };
 
-extern char * saveScreenMessagesDe[11];
 // Address: 0x001FBB10
 char * saveScreenMessagesDe[11] = {
 	"New File(Ger)",
@@ -852,7 +846,6 @@ char * saveScreenMessagesDe[11] = {
 	"Free Block Num: %d%s"
 };
 
-extern char * saveScreenMessagesEs[11];
 // Address: 0x001FBB3C
 char * saveScreenMessagesEs[11] = {
 	"New File(Esp)",
@@ -868,7 +861,6 @@ char * saveScreenMessagesEs[11] = {
 	"Free Block Num: %d%s"
 };
 
-extern char ** saveScreenMessages[5];
 // Address: 0x001FBB68
 char ** saveScreenMessages[5] = {
 	saveScreenMessagesJa,
@@ -973,11 +965,6 @@ char * ioMessagesEs[15] = {
 	"Unable to load Graffiti. $nPress the A button to continue."
 };
 
-extern char * ioMessagesJa[15];
-extern char * ioMessagesEn[15];
-extern char * ioMessagesFr[15];
-extern char * ioMessagesDe[15];
-extern char * ioMessagesEs[15];
 // Address: 0x001FBCA8
 char ** ioMessages[5] = {
 	ioMessagesJa,

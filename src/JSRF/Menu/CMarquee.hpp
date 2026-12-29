@@ -6,10 +6,7 @@ CMarquee, a line of text that scrolls from the right edge of the screen to the l
 #define CMARQUEE_HPP
 
 #include "../Event/Action.hpp"
-
-// In pixels
-float TextStringWidth(float scale, char * text);
-void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
+#include "../Hud/CTextRenderer.hpp"
 
 struct CMarquee : CActBase {
 	enum {

@@ -38,4 +38,7 @@ struct CSoundSources : CActBase {
 	int  SortSourcesByDistance();
 };
 
+void AddSoundSource(int entry, D3DVECTOR * place, float nearDistance, float farDistance);
+void ClearSoundSources();
+
 #endif

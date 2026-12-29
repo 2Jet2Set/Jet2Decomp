@@ -21,6 +21,7 @@ CActSequence, the course of the game from the logos over the title and the missi
 #include "../Menu/CLogoScreen.hpp"
 #include "../Menu/RoboyMenuFull.hpp"
 #include "../../MUSASHI/MMath.hpp"
+#include "../Mission/CProgressObject.hpp"
 
 // The steps of the game, in the order of eSEQUENCE; m_NextMethod is the one that runs in this frame
 void (CActSequence::*fSequenceMethods[])() = {

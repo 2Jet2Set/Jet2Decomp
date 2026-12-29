@@ -7,7 +7,7 @@ CPlacedRobo, a robo that stands on four feet and throws bombs, and the record it
 
 #include "CRobo.hpp" // CRoboBase, PlayRoboSound
 #include "RoboBomb.hpp" // SpawnRoboBombs
-#include "../Actor/CArmKaijin.hpp" // NewAnimation
+#include "../Actor/CArmKaijin.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 

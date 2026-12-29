@@ -6,8 +6,8 @@ when something touches it and backwards afterwards.
 #ifndef CSWINGDOORS_HPP
 #define CSWINGDOORS_HPP
 
-#include "../Stage/CClothStageObject.hpp" // GetRotationCoord, CModel, ColliderResult
-#include "../Player/PlayerHelpers.hpp" // vNorm
+#include "../Stage/CClothStageObject.hpp" // CModel, ColliderResult
+#include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 #include "../Player/Motion.hpp"

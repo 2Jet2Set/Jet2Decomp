@@ -6,10 +6,6 @@ of the two helpers they call: with those first the functions come out in another
 #include "Musashi.hpp"
 #include "CMusashi.hpp"
 
-extern CMGameGL * g_pMGameGLInterface;
-extern CDrawFactory * g_drawFactory;
-extern CQuadBatch * g_quadBatch;
-
 // Address: 0x0005F180
 // Status: matching
 CMusashi::CMusashi() {

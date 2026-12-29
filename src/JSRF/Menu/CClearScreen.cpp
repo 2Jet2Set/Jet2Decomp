@@ -11,18 +11,10 @@ CClearScreen, the clear screen of a test run.
 // when there is no mission (the constructor reads it anyway).
 #include "../Mission/MissionStats.hpp"
 #include "../Input/PadHost.hpp"
-void FillPauseSummary(struct MissionStats * out);
-BOOL AllFlagsTaken();
-UINT PlayerFlagCount(UINT playerIndex);
-DWORD StageIndex(DWORD dwStageId);
-BOOL IsMessageBoxAbsent();
-void showReconnectNMessage(UINT controllerId);
-void SetMenuOpen(UINT val);
-void __cdecl SetClockHidden(struct CMissionClock * clock, BOOL hidden);
-void __cdecl SetBarsTarget(int target);
-void SetBarsFrames(float frames);
+#include "../Files/CFlagList.hpp"
+#include "../Hud/CSpriteChild.hpp"
+#include "../Sound/TrtSoundXbox.hpp"
 
-extern CSysTagManager g_lpTagManager;
 extern DWORD g_dwTestRunStageIndices[4][14];
 
 // Address: 0x00072BA0

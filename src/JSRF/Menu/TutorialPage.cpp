@@ -220,43 +220,6 @@ void CTutorialPage::DrawSpriteHighlight(int index, float amount) {
 	}
 }
 
-extern char ** tutorialNames[5];
-
-extern float g_tutorialPlaces[13][3];
-
-extern char * g_tutorialLabelsJapanese[13];
-
-extern char * g_tutorialLabelsEnglish[13];
-
-extern char * g_tutorialLabelsFrench[13];
-
-extern char * g_tutorialLabelsGerman[13];
-
-extern char * g_tutorialLabelsSpanish[13];
-
-extern char ** g_tutorialLabels[5];
-
-extern char * g_tutorialNamesJapanese[13];
-
-extern char * g_tutorialNamesEnglish[13];
-
-extern char * g_tutorialNamesFrench[13];
-
-extern char * g_tutorialNamesGerman[13];
-
-extern char * g_tutorialNamesSpanish[13];
-
-extern char * g_saveScreenTitlesJapanese[2];
-
-extern char * g_saveScreenTitlesEnglish[2];
-
-extern char * g_saveScreenTitlesFrench[2];
-
-extern char * g_saveScreenTitlesGerman[2];
-
-extern char * g_saveScreenTitlesSpanish[2];
-
-extern char ** g_saveScreenTitles[5];
 // Address: 0x002256E0
 char * g_tutorialLabelsJapanese[13] = {
 	"\203v\203\211\203N\203e\203B\203X\202P",
@@ -342,11 +305,6 @@ char * g_tutorialLabelsSpanish[13] = {
 	"Basics 13"
 };
 
-extern char * g_tutorialLabelsJapanese[13];
-extern char * g_tutorialLabelsEnglish[13];
-extern char * g_tutorialLabelsFrench[13];
-extern char * g_tutorialLabelsGerman[13];
-extern char * g_tutorialLabelsSpanish[13];
 // Address: 0x002257E4
 char ** g_tutorialLabels[5] = {
 	g_tutorialLabelsJapanese,
@@ -441,11 +399,6 @@ char * g_tutorialNamesSpanish[13] = {
 	"Combo Air"
 };
 
-extern char * g_tutorialNamesJapanese[13];
-extern char * g_tutorialNamesEnglish[13];
-extern char * g_tutorialNamesFrench[13];
-extern char * g_tutorialNamesGerman[13];
-extern char * g_tutorialNamesSpanish[13];
 // Address: 0x002258FC
 char ** tutorialNames[5] = {
 	g_tutorialNamesJapanese,

@@ -5,18 +5,15 @@ CManikin, the component of a manikin; its functions are in CManikin.cpp.
 #ifndef CMANIKIN_HPP
 #define CMANIKIN_HPP
 
-#include "../Actor/CSquadEnemy.hpp" // ColliderResult, AddMapObject
+#include "../Actor/CSquadEnemy.hpp" // ColliderResult
 #include "../Actor/CRouteWalker.hpp" // CMissionComponent, CMissionObject
 #include "../Mission/MissionObjectManager.hpp" // MissionRecord, g_missionPlayer, g_missionGeometry
 #include "../Stage/CSysTagManager.hpp" // g_lpTagManager, TagData
 #include "../Effect/CLensFlare.hpp" // CollisionQuery
 #include "CPlayer.hpp" // ColliderSphereQuery
-#include "PlayerHelpers.hpp" // vDiff, vNorm, vVecProd, vDot, vAdd
+#include "PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "Motion.hpp"
-
-void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
-void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 
 struct CManikin : CMissionComponent {
 	// Bits of the owner's flags, beside eOBJECTFLAG

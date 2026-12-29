@@ -6,6 +6,7 @@ CBouncingStageObjects, a set of stage objects that bounce when they are touched.
 #include "../Stage/CStageRegions.hpp"
 #include "../Files/Files.hpp"
 #include "../../MUSASHI/MMath.hpp"
+#include "../Stage/CMotionStageObjects.hpp"
 
 // Address: 0x000BBD10
 // Status: matching

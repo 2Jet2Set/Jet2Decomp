@@ -9,10 +9,8 @@ CLogoScreen, the logos at the start of the game, and StartLogos, which makes it.
 #include "../Core/CTextureSlots.hpp"
 #include "../Files/Files.hpp"
 #include "../Input/PadHost.hpp"
+#include "../Files/CCacheBuilder.hpp"
 
-int IsFadeOver();
-void activateCacheBuilder(UINT table);
-void deactivateCacheBuilder();
 extern D3DCOLOR g_logoBgColours[6];
 extern MenuVertex segaLogoBuf_ja[];
 extern MenuVertex segaLogoBuf_en[];
@@ -20,8 +18,6 @@ extern MenuVertex smilebitLogoBuf[][4];
 extern MenuVertex dolbyLogoBuf[][4];
 extern MenuVertex * adxLogoBufs[];
 extern MenuVertex * legalLogoBufs[];
-extern BOOL g_lighting;
-extern int g_texIndexPerStage[4];
 
 // Address: 0x0007E6A0
 // Status: matching
@@ -259,8 +255,6 @@ MenuVertex dolbyLogoBuf[3][4] = {
 };
 
 
-
-extern MenuVertex smilebitLogoBuf[4][4];
 // Address: 0x0020D810
 MenuVertex * adxLogoBufs[3] = {
 	smilebitLogoBuf[1],
@@ -268,7 +262,6 @@ MenuVertex * adxLogoBufs[3] = {
 	smilebitLogoBuf[3]
 };
 
-extern MenuVertex dolbyLogoBuf[3][4];
 // Address: 0x0020D81C
 MenuVertex * legalLogoBufs[7] = {
 	dolbyLogoBuf[1],

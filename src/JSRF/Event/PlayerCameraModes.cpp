@@ -11,6 +11,7 @@ The camera has a mode (CameraMode). Three tables give for each mode what runs wh
 #include "../Core/CTextureSlots.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
+#include "../Musashi.hpp"
 
 inline void CopyVector(D3DVECTOR * dst, D3DVECTOR * src) {
 	*dst = *src;
@@ -22,15 +23,6 @@ inline void CopyVector(D3DVECTOR * dst, D3DVECTOR * src) {
 extern ScreenVertex g_boostBlendVertices[4];
 extern __declspec(align(32)) ScreenVertex g_fadeOverlayQuad[2];
 extern float g_boostBumpMatrix[];
-
-extern BOOL  g_lighting;
-extern DWORD g_specularEnable;
-extern BOOL  g_alphaBlendEnabled;
-extern DWORD g_textureOps[4];
-extern int   g_texIndex;
-extern int   g_texIndexPerStage[4];
-
-extern CQuadBatch * g_quadBatch;
 
 // Address: 0x000A4D80
 // Status: matching
@@ -107,8 +99,6 @@ void PlayerCamera::Exec1Default() {
 	this->viewYaw = xyToAngle(this->finalTarget.x - this->finalEye.x, this->finalTarget.z - this->finalEye.z);
 	this->eyeDistance = vDist(&this->finalTarget, &this->finalEye);
 }
-
-extern PlayerCameraModeFunc cameraModeFunctions[15];
 
 // Draws the view of a player. While the player boosts, the scene is drawn into one of two textures, frame by
 // frame in turns (eDRAWPHASE_CAMERA). Then one is drawn through a distorting shader and the other blended
@@ -1112,7 +1102,6 @@ PlayerCameraModeFunc g_modeExec0Functions[15] = {
 	&PlayerCamera::Nop0Arg
 };
 
-extern PlayerCameraModeFunc cameraModeFunctions[15];
 // Address: 0x002155AC
 PlayerCameraModeFunc cameraModeFunctions[15] = {
 	&PlayerCamera::Nop0Arg,

@@ -9,9 +9,7 @@ mission's commands, and the members, one per CPlayer, whose way is tested agains
 #include <stddef.h>
 #include <xtl.h>
 #include "../../MUSASHI/CollisionPlane.hpp"
-
-
-float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
+#include "../../MUSASHI/MMath.hpp"
 
 // The four points of a region in the mission file
 struct PlaneRegionSource {

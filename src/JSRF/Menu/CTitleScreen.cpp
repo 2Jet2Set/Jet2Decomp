@@ -14,11 +14,8 @@ CTitleScreen, the title screen. CTitleScreenHost, which makes it, is in CTitleSc
 #include "../Input/PadHost.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 #include "../../MUSASHI/CMGameGL.hpp"
-
-extern BOOL g_fogEnable;
-extern UINT g_activeController;
-int IsFadeOver();
-void setMusic(int id, UINT fadeFrames);
+#include "../Core/CBatchBuffer.hpp"
+#include "../Mission/CProgressObject.hpp"
 
 // The exec and the draw methods by state
 static void (CTitleScreen::*g_titleStateExecs[])() = {

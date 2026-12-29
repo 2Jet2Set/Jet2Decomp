@@ -669,7 +669,6 @@ ColliderSpherePart g_bodySphereParts[2] = {
 	{ { 0.0f, 8.0f, 0.0f, 8.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_AKUMU }
 };
 
-extern ColliderSpherePart g_bodySphereParts[2];
 // Address: 0x00216580
 ColliderSphere g_bodySphere = { g_bodySphereParts, 2, { { 0.0f, 18.0f, 0.0f, 18.0f } } };
 
@@ -678,14 +677,12 @@ ColliderSpherePart g_handSphereParts[1] = {
 	{ { 0.0f, -5.0f, 0.0f, 5.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_AKUMU }
 };
 
-extern ColliderSpherePart g_handSphereParts[1];
 // Address: 0x002165BC
 ColliderSphere g_handSphere = { g_handSphereParts, 1, { { 0.0f, -5.0f, 0.0f, 5.0f } } };
 
 // Address: 0x002165D4
 D3DVECTOR g_headOffset = { 0.0f, 0.16f, -3.15f };
 
-extern D3DVECTOR g_beamOffset;
 // Address: 0x002165E0
 D3DVECTOR g_beamOffset = { -0.002f, 0.506f, -0.9143f };
 

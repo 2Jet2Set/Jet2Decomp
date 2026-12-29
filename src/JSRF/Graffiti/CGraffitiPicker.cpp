@@ -652,4 +652,3 @@ void CGraffitiPicker::Exec0Default() {
 	this->ShowListEntries();
 }
 
-extern int g_defaultTags[4][5];

@@ -20,10 +20,7 @@ with.
 #include "../MUSASHI/CQuadBuffer.hpp"
 
 #include "../MUSASHI/ISoundSystem.hpp"
-extern ISoundSystem * g_soundSystem;
-HRESULT StartADX();
 HRESULT __stdcall CreateSoundSystem(DWORD window, IUnknown * * out, IUnknown * outer);
-int ShutdownAdx();
 
 HRESULT __stdcall MGameGLCreate(CMGameGL * * out);
 HRESULT __stdcall MGameGL_Initialize(MGLCLASS * settings, CMGameGL * * out);
@@ -32,7 +29,6 @@ HRESULT __stdcall CreateDrawFactory(CMGameGL * gameGL, CDrawFactory * * out);
 
 #include "../MUSASHI/CMGameGLFont.hpp"
 
-struct CQuadBatch;
 extern CQuadBatch * g_quadBatch;
 #include "../MUSASHI/CGammaRamp.hpp"
 
@@ -51,9 +47,6 @@ struct QuadVertex {
 	float     width;
 	float     height;
 };
-
-// 0 while ReadControllers reads the controllers anew, 1 when it had to make the manager again
-extern int g_inputManagerRecreated;
 
 // A corner of a quad
 struct QuadCorner {
@@ -89,9 +82,6 @@ struct TriangleVertex {
 	float u;
 	float v;
 };
-
-struct CModel;
-struct Motion;
 
 extern int g_systemCounter;
 // The corners of the unit quad
@@ -242,8 +232,6 @@ struct CParticleSystem : CActBase {
 	Quat AxisAngle(D3DVECTOR axis, float angle);
 };
 
-UINT getMissionFlags5Inverted();
-
 // The effects by handle; without a manager they do nothing and return 0
 void __cdecl SetEffectPosition(int handle, D3DVECTOR * position);
 void __cdecl SetEffectDirection(int handle, D3DVECTOR * direction);
@@ -262,5 +250,6 @@ extern const UINT g_blendFactors[3][2];
 extern CQuadBuffer * g_effectQuads;
 // The last answer of CEffectManager::IsOver
 extern int g_effectOver;
+extern CDrawFactory * g_drawFactory;
 
 #endif

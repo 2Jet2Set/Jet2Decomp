@@ -5,7 +5,7 @@ What BallMarker.cpp needs; the class is in CBallMarker.hpp.
 #ifndef BALLMARKER_HPP
 #define BALLMARKER_HPP
 
-#include "../Menu/CharacterGridMenu.hpp" // CModel, Motion, FileGet
+#include "../Menu/CharacterGridMenu.hpp" // CModel, Motion
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct CCarriedBall;

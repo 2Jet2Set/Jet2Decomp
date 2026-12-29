@@ -6,7 +6,6 @@ CBenz::UpdateAnimations, an object of its own.
 #include "CBenz.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
 // Address: 0x00216F18
 static TagMarkSource g_benzTagMark = {
 	{ {
@@ -79,8 +78,6 @@ D3DVECTOR g_benzFeet[4] = {
 	{ -6.0f, 0.0f, 18.0f },
 	{ 6.0f, 0.0f, 18.0f }
 };
-
-extern PointWalkerState g_benzStates[];
 
 // Address: 0x000D79E0
 // Status: matching

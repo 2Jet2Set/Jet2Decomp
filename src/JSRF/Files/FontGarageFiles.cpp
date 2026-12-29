@@ -7,8 +7,6 @@ The font and garage files of FileManager, with the paths of the fonts.
 #include "../Core/CTextureSlots.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 
-void RelocateSection(FileSection * file);
-
 // Address: 0x001EDE3C
 char * g_fontFileNames[1] = {
 	"D:\\Media\\Font\\jetfont.dat"

@@ -10,20 +10,6 @@ IsMeshVisible.
 #include "../CMusashi.hpp"
 #include "../Core/CTextureSlots.hpp"
 
-
-float __fastcall vNorm(D3DVECTOR * v);
-
-void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
-extern const DWORD g_materialTextureOps[]; // texture stage 1 operations by material blend
-extern const DWORD g_materialBlendFactors[][2]; // blend factors by material blend
-extern const DWORD g_materialAnimPeriods[]; // animation frame lengths by material blend
-extern BOOL g_fogEnable;
-
-extern UINT g_objectCount;
-extern BOOL g_lighting;
-extern int  g_texIndexPerStage[4];
-extern DWORD g_textureOps[4];
-
 // Address: 0x0005BCE0
 // Status: matching
 // Frustum test of the bounding sphere of mesh: its centre transformed by the

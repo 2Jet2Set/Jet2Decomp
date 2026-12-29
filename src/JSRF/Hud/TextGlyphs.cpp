@@ -7,10 +7,6 @@ string.
 #include "CTextRenderer.hpp"
 #include "../Files/SaveData.hpp"
 
-extern int g_texIndexPerStage[4];
-extern BOOL g_alphaBlendEnabled;
-void WriteDigits(UINT value, UINT digits, int * out, int fill);
-
 // Address: 0x0003D370
 // Status: matching
 // Fills a glyph, without its place, for the first character of a string.

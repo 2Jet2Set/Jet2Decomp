@@ -20,5 +20,7 @@ void __stdcall ReleaseMaterial(UINT handle);
 
 void * __stdcall AllocAligned16(UINT size);
 void __stdcall FreeAligned16(void * block);
+BOOL CheckSaveIntegrity();
+BOOL IsMessageBoxAbsent();
 
 #endif

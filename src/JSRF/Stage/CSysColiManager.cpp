@@ -11,27 +11,10 @@ collision objects and rails of moving objects.
 #include "../../MUSASHI/MMath.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/SaveData.hpp" // g_scratchPad
-
-float __cdecl IntersectPlanes(float * out, float * planeA, float * planeB);
-float __fastcall vNormalizedEx(D3DVECTOR * out, D3DVECTOR * v);
+#include "../Core/KeyframeAnimation.hpp"
 
 // MUSASHI's geometry; the last value of a sphere is its radius
 BOOL __fastcall SpheresOverlap(float * out, float * sphereA, float * sphereB);
-void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-float __cdecl FAbs(float x);
-float __cdecl FSqrt(float x);
-float __cdecl fmax(float a, float b);
-float __cdecl fmin(float a, float b);
-void MoveCollisionTree(struct CollisionBone * root, struct Motion * anim, float time);
-
-void  __fastcall vSum(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
-float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
-
-// The 12 triangles and 12 edges of a box, as numbers of its 8 corners
-extern UINT g_boxTriangleCorners[36];
-extern UINT g_boxEdgeCorners[24];
 
 // Address: 0x00016040
 // Status: matching
@@ -379,6 +362,7 @@ BOOL CSysColiManager::SphereTouchesCapsule(float * sphere, float * capsule, floa
 }
 
 // Address: 0x001EB9B8
+// The 12 triangles and 12 edges of a box, as numbers of its 8 corners
 UINT g_boxTriangleCorners[36] = { 0, 1, 2, 0, 2, 3, 0, 3, 7, 0, 7, 4, 0, 4, 5, 0, 5, 1, 1, 5, 6, 1, 6, 2, 2, 7, 3, 2, 6, 7, 4, 7, 6, 4, 6, 5 };
 
 // Address: 0x001EBA48

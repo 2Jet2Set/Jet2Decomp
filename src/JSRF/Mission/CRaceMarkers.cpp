@@ -7,8 +7,6 @@ CRaceMarkers: the frame of each marker's animations is the progress of its playe
 #include "../Files/Files.hpp"
 #include "../Menu/CVersusMenu.hpp"
 
-extern BOOL g_alphaBlendEnabled;
-
 // Address: 0x0010ABD0
 // Status: matching
 // Sets the team of each marker by eGLOBAL_VERSUSTEAMS, then its kind: from the characters of the players in

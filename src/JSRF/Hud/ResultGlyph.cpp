@@ -9,8 +9,6 @@ CResultCounters: its states and the drawing.
 #include "../Stage/CSysTagManager.hpp"
 #include "../Files/Language.hpp"
 #include "../SharedTables.hpp"
-UINT PlayerFlagCount(UINT playerIndex);
-void FillTextGlyph(char * str, struct TextGlyph * out);
 extern D3DRECT g_resultViewports[];
 extern float g_resultDigitX[2];
 extern float g_resultRowY[4];

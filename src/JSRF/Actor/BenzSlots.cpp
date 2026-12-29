@@ -5,12 +5,6 @@ The functions of CBenz that call UpdateAnimations: the pose, the contacts, and t
 #include <string.h>
 #include "CBenz.hpp"
 
-extern PointWalkerState g_benzStates[];
-extern ColliderSphere g_benzCollider;
-extern TagData g_benzTag;
-extern D3DVECTOR g_benzBoxTops[4];
-extern D3DVECTOR g_benzFeet[4];
-extern CarWalkParams g_benzParams;
 // Address: 0x000D77D0
 // Status: matching
 void CBenz::UpdatePose() {

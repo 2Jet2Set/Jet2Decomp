@@ -4,6 +4,7 @@ CFlameJet, the flames that CFireKaijin sprays.
 
 #include <string.h>
 #include "CFlameJet.hpp"
+#include "../Mission/MissionObjectManager.hpp"
 
 // Address: 0x002174CC
 static ColliderSpherePart g_effectSphereParts[1] = {

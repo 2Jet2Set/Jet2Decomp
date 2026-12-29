@@ -12,7 +12,8 @@ CTalkEvent, the action that plays a talk event file: its lines, sound and camera
 #include "../Files/TalkEventFiles.hpp"
 
 #include "../Event/PlayerCamera.hpp"
-
+#include "../Hud/MessageWindowCalls.hpp"
+#include "../Menu/ScreenBars.hpp"
 
 // Where the camera of a talk event stands and looks
 struct TalkCameraSet {
@@ -65,14 +66,5 @@ struct CTalkEvent : CActBase {
 	void BuildCameraMatrices(float * matrix);
 	void PlaceCamera(int matrixIndex);
 };
-
-// The message windows
-void __cdecl SetBarsTarget(int target);
-void EndWindow(int window);
-void TurnPage(int window);
-int  GetWindowState(int window);
-void ShowTextMessage(int window, int iconCharacter, UINT charDelay, char * str, int canSkip);
-void ShowMessageWithResponses(int window, int iconCharacter, UINT charDelay, char * str, BOOL canSkip, int * responses);
-void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 
 #endif

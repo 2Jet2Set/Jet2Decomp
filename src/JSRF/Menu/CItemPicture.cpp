@@ -6,9 +6,7 @@ CItemPicture, the picture of the item that a player holds.
 #include "CItemPicture.hpp"
 #include "../Files/Files.hpp"
 #include "../Effect/LightStack.hpp"
-
-extern BOOL g_alphaBlendEnabled;
-int rint(float x);
+#include "../../MUSASHI/MMath.hpp"
 
 // Address: 0x00109900
 // Status: matching

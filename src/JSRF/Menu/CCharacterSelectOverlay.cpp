@@ -559,11 +559,6 @@ char * g_statNamesSpanish[7] = {
 	"GRIND"
 };
 
-extern char * g_statNamesJapanese[7];
-extern char * g_statNamesEnglish[7];
-extern char * g_statNamesGerman[7];
-extern char * g_statNamesFrench[7];
-extern char * g_statNamesSpanish[7];
 // Address: 0x0022549C
 char ** statNames[5] = {
 	g_statNamesJapanese,

@@ -8,15 +8,6 @@ CLightingAction, the colour and the direction of the light.
 #include "../CMusashi.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
-extern const DWORD g_materialTextureOps[];
-extern const DWORD g_materialBlendFactors[][2];
-extern const DWORD g_materialAnimPeriods[];
-extern DWORD g_gizaLayouts[2];
-extern BOOL g_fogEnable;
-extern UINT g_objectCount;
-extern DWORD g_textureOps[4];
-
 extern D3DVECTOR4 g_lightAxisX;
 
 extern D3DVECTOR4 g_lightAxisDown;
@@ -122,6 +113,4 @@ D3DVECTOR4 g_lightAxisX = { 1.0f, 0.0f, 0.0f, 0.0f };
 
 // Address: 0x001F8BAC
 D3DVECTOR4 g_lightAxisDown = { 0.0f, -1.0f, 0.0f, 0.0f };
-
-extern DWORD g_gizaLayouts[2];
 

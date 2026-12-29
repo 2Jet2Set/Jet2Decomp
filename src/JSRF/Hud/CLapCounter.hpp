@@ -8,7 +8,6 @@ CLapCounter, the laps in a player's window: the lap, a slash and the number of l
 #include "CRacePlace.hpp"   // the quad object, the tables of glyphs
 
 #include "../Mission/MissionStats.hpp"
-void FillPauseSummary(struct MissionStats * out);
 
 // Where the two numbers sit; g_lapLayoutOffsets by player + 4 * the number of cameras
 extern float g_lapDigitX;

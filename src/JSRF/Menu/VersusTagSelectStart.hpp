@@ -14,11 +14,10 @@ CVersusTagCamera, the camera of the versus menu's tags, and the tables of CVersu
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>
 
-
 #include "../Mission/CProgress.hpp"
-extern CProgress * g_lpProgress;
 
 #include "CVersusMenu.hpp"
+#include "../Mission/CProgressObject.hpp"
 
 // The controller of each player (four ints) and the viewport (a D3DRECT)
 extern int g_playerControllers[4];

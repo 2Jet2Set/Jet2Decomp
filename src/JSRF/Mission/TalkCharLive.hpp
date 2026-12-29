@@ -45,7 +45,4 @@ struct TalkCharLive : CActBase {
 
 int newTalkCharLive(struct CMission * mssn, TalkCharacter * talkChar, UINT talkCharIndex, UINT talkEvent);
 
-// Of the current matrix
-void MatrixAngles(int * angles);
-
 #endif

@@ -7,7 +7,7 @@ sight that it lays on the player.
 #define CHAYASHI_HPP
 
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams, CMissionObject
-#include "CSquadEnemy.hpp" // PoseTreeAtTime, AddMapObject
+#include "CSquadEnemy.hpp"
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CFallingStageObjects.hpp" // ColliderResult
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
@@ -15,12 +15,10 @@ sight that it lays on the player.
 #include "ThrownPickup.hpp" // SpawnPickupPair
 #include "Shot.hpp" // SpawnShot
 #include "../Mission/MissionObjectManager.hpp" // MissionRecord
-#include "../Player/PlayerHelpers.hpp" // vVecProd, vDot
-#include "../Stage/CPointRegistry.hpp" // vNormalized
+#include "../Player/PlayerHelpers.hpp"
+#include "../Stage/CPointRegistry.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-
-struct Motion;
-Motion * NewAnimation(Motion * anim, UINT frames);
+#include "../Core/KeyframeAnimation.hpp"
 
 // A point over the player, drawn by its scale. Its states are the entries 34 to 37 of g_hayashiStates; what
 // the original called it is not known.

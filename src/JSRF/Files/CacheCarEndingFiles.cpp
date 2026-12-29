@@ -6,9 +6,7 @@ FileManager's cache table reader and the car and ending file readers.
 #include "FileTypeReaders.hpp"
 #include "../Event/ActSequence.hpp"
 #include "../Core/CTextureSlots.hpp"
-
-void freeCurrentFile();
-void RelocateSection(FileSection * file);
+#include "../Musashi.hpp"
 
 // Address: 0x00026170
 // Status: matching
@@ -948,6 +946,3 @@ void FileManager::freeEnding(UINT id) {
 	this->ending.read = FALSE;
 }
 
-extern Language g_Language;
-
-extern CDrawFactory * g_drawFactory;

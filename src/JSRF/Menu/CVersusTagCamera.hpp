@@ -9,7 +9,7 @@ CVersusTagCamera are in CVersusTagSelect.hpp and VersusTagSelectStart.hpp.
 #include "VersusTagSelectStart.hpp"   // CVersusTagSelect
 #include "../Files/SaveData.hpp"
 #include "../Core/CBatchBuffer.hpp"   // g_textureOps
-#include "../Mission/RacePathManager.hpp"   // g_texIndexPerStage, rint
+#include "../Mission/RacePathManager.hpp"   // g_texIndexPerStage
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>
 #include "../Graffiti/Graffiti.hpp"   // the surfaces, quads and tags of the graffiti code

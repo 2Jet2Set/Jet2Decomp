@@ -25,6 +25,10 @@ them.
 // Race paths //////////////////////////////////////////////////////////////////
 
 #include "../../MUSASHI/CollisionPlane.hpp"
+#include "../Actor/CSysPortalManager.hpp"
+#include "../../MUSASHI/MMath.hpp"
+#include "../Core/CBatchBuffer.hpp"
+#include "../Input/PadHost.hpp"
 
 // One section of a race path: two planes and a position
 struct RaceSection {
@@ -104,8 +108,6 @@ struct RumblePattern {
 extern RumblePattern * g_rumblePatterns[];
 
 #include "../../MUSASHI/InputInterfaces.hpp"
-
-extern UINT g_activeController;
 
 // One pattern a controller
 struct CRumble {
@@ -193,13 +195,6 @@ enum eMESSAGEFLAG {
 	eMESSAGEFLAG_STARTCLOSES  = 1 << 29,
 	eMESSAGEFLAG_DASHBOARD    = 1 << 31  // B and BACK go there
 };
-
-void ShowMessage(char * msg, int timeout, DWORD flags, int controllerThatCanDismiss);
-int  IsFadeOver();
-BOOL IsMessageBoxAbsent();
-extern char g_saveFileName[]; // "JSRFDATA.SAV"
-void showReconnectNMessage(UINT controllerId);
-void showReconnectControllerMessage();
 
 // What ShowMenu makes
 #include "../Menu/CSaveMediaMenu.hpp"
@@ -558,17 +553,6 @@ struct StageDraw {
 	StageDraw *   next;   // 0x0C
 };
 
-BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
-float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-float __cdecl fmin(float x, float y);
-float __cdecl fmax(float x, float y);
-int rint(float x);
-extern BOOL g_lighting;
-extern BOOL g_alphaBlendEnabled;
-extern BOOL g_fogEnable;
-extern DWORD g_specularEnable;
-extern int g_texIndexPerStage[4];
 // The step of each motion of the backdrop
 extern float g_backdropMotionIncrements[5];
 // The light outside every region

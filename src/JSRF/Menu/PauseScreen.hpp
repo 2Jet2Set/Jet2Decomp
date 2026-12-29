@@ -10,6 +10,8 @@ The items of the pause screen and the functions that make it; the class is in CP
 #include "CChoiceBox.hpp"  // CChoiceBox
 #include "CStageGoalsPage.hpp"
 #include "../SharedTables.hpp"
+#include "../Hud/CSpriteChild.hpp"
+#include "../Sound/TrtSoundXbox.hpp"
 
 // One item of a page
 struct PauseItem {
@@ -29,13 +31,7 @@ extern PauseItem g_menuItemTemplate[24];
 // Message by language for the CChoiceBox child of SelectItem
 extern char * g_retryPrompts[];
 
-
 #include "../Mission/MissionStats.hpp"
-void FillPauseSummary(struct MissionStats * out);
-DWORD StageIndex(DWORD dwStageId);
-BOOL PauseAllSounds(int paused);
-void PauseVoiceLine(int paused);
-void showReconnectNAndStartMessage(UINT controllerId);
 
 // The panels
 #include "../Hud/CCityPausePanel.hpp"

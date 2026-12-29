@@ -21,9 +21,7 @@ Data. The state table 0x00215E50 is this object's (its thunks lie in this object
 #include "CPeople.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 #include "../../MUSASHI/MMath.hpp"
-
-float __cdecl fmin(float x, float y);
-float __cdecl fmax(float x, float y);
+#include "../Mission/MissionObjectManager.hpp"
 
 static BOOL stepToEnd(Motion * animation, float * frame);
 

@@ -8,6 +8,33 @@ An item is of kind 0 or 1, and each kind has its own update function.
 #include "../Mission/MissionObjectManager.hpp"
 #include "CStageRegions.hpp"
 #include "../Files/Files.hpp"
+#include "../Actor/CAkumu.hpp"
+#include "../Actor/CArmKaijin.hpp"
+#include "../Actor/CArmed.hpp"
+#include "../Actor/CBenz.hpp"
+#include "../Actor/CFireKaijin.hpp"
+#include "../Actor/CHarrier.hpp"
+#include "../Actor/CHayashi.hpp"
+#include "../Actor/CHeli.hpp"
+#include "../Actor/CKeikan.hpp"
+#include "../Actor/CKeikan2.hpp"
+#include "../Actor/CKigurumi.hpp"
+#include "../Actor/CPatcar.hpp"
+#include "../Actor/CPlacedEnemy.hpp"
+#include "../Actor/CPlacedKigurumi.hpp"
+#include "../Actor/CSearchLight.hpp"
+#include "../Actor/CTank.hpp"
+#include "../Actor/CTrain.hpp"
+#include "../Actor/CZako.hpp"
+#include "../Core/CLastStage.hpp"
+#include "../Graffiti/CPlacedRobo.hpp"
+#include "../Graffiti/CSwitch.hpp"
+#include "../Menu/CBlastPointList.hpp"
+#include "../Mission/CNoiseTank.hpp"
+#include "../Player/CManikin.hpp"
+#include "CBarricade.hpp"
+#include "CPlacedBarricade.hpp"
+#include "CTower.hpp"
 
 // Address: 0x000B4FD0
 // Status: matching
@@ -724,41 +751,6 @@ StageItemUpdate g_itemUpdateMethods[2] = {
 	&CStageObjectSet::UpdateTwoMotionItem
 };
 
-struct PlacementList;
-struct NoiseTankRecords;
-struct PlacedRoboRecords;
-struct SwitchRecords;
-struct PlacedEnemyRecords;
-struct PathRecords;
-void MakeKeikan2(CMissionObject * owner);
-void __cdecl MakeBarricade(CActBase * parent, PlacementList * param);
-void __cdecl MakePlacedBarricade(CActBase * parent, PlacementList * param);
-void __cdecl MakeTower(CActBase * lpParent, PlacementList * record);
-void __cdecl MakeBlastPointList(CActBase * parent, MissionRecord * record);
-void MakeLastStage(CActBase * lpParent);
-void __cdecl MakeNoiseTank(CMissionObject * owner, NoiseTankRecords * record);
-void __cdecl MakePlacedRobo(CMissionObject * owner, PlacedRoboRecords * record);
-void __cdecl MakeSwitch(CMissionObject * owner, SwitchRecords * record);
-void __cdecl MakePlacedKigurumi(CMissionObject * owner, PlacedEnemyRecords * record);
-void __cdecl MakePlacedEnemy(CMissionObject * owner, PlacedEnemyRecords * record);
-void __cdecl MakeAkumu(CMissionObject * object, MissionRecord * record);
-void __cdecl MakeArmKaijin(CMissionObject * object, MissionRecord * record);
-void __cdecl MakeBenz(CMissionObject * object, MissionRecord * record);
-void __cdecl MakeFireKaijin(CMissionObject * owner, MissionRecord * record);
-void __cdecl MakeHarrier(CMissionObject * owner, MissionRecord * record);
-void __cdecl MakeHayashi(CMissionObject * owner, MissionRecord * record);
-void __cdecl MakeHeli(CMissionObject * owner, MissionRecord * record);
-void __cdecl MakeManikin(CMissionObject * object, MissionRecord * record);
-void __cdecl MakePatcar(CMissionObject * object, MissionRecord * record);
-void __cdecl MakeRobo(CMissionObject * object, MissionRecord * record);
-void __cdecl MakeTank(CMissionObject * owner, MissionRecord * record);
-void __cdecl MakeSearchLight(CMissionObject * owner, PathRecords * record);
-void MakeArmed(CMissionObject * owner);
-void MakeKeikan(CMissionObject * owner);
-void MakeKigurumi(CMissionObject * owner);
-void MakeZako(CMissionObject * owner);
-void __cdecl MakeTrain(CMissionObject * owner);
-
 // The makers of the mission objects by kind; those that take other records are cast to the common type
 // Layout: stand-in (the mission's table, defined in this file)
 // Address: 0x00215D68
@@ -794,6 +786,5 @@ MissionSpawnFunc g_missionSpawnFuncs[eMISSIONOBJECTKIND_NUM] = {
 	(MissionSpawnFunc)MakeKeikan2
 };
 
-extern float g_unitZ[4];
 // Address: 0x00215DDC
 float g_unitZ[4] = { 0.0f, 0.0f, 1.0f, 0.0f };

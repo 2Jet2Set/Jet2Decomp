@@ -9,8 +9,8 @@ CRoboBomb, a bomb that CPlacedRobo throws.
 #include "../Actor/CSquadEnemy.hpp" // SegmentHits, SegmentStageHit
 #include "../Files/EnemyFile.hpp"
 #include "../Stage/Explosion.hpp" // MakeExplosion
-#include "../Player/PlayerHelpers.hpp" // vDiff, vSum, vAdd
-#include "../Stage/CFadingModel.hpp" // vMultNorm
+#include "../Player/PlayerHelpers.hpp"
+#include "../Stage/CFadingModel.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 

@@ -1494,6 +1494,10 @@ step scaled at every use where the original keeps `step * size` in a callee-save
   (0x16E7E0). The store of -1 before a base destructor is left out when the callee is in the same file and visibly
   doesn't throw, so a missing one means the class hierarchy spans two objects (0xC2030). The scalar deleting destructor
   that ends a class is a good place to look for that edge.
+- What a header includes can take frames away: `<string>` brings `<new>`, where `operator delete` is `throw()`, and a
+  destructor that only deletes then has no frame (~CChoiceBox, 0xF9A80; ~CCharacterSelect, 0x4FBC0). It also leaves
+  `std::ios_base`'s constants in the object (`_Iosb`, `_Locbase`). So a header of the game includes no header of MUSASHI
+  that has a `std::string` (SoundSystemFactory.hpp, DirectInputWrapper.hpp, CEventGroup.hpp).
 - A `new` whose constructor is in another object gets a frame unless the constructor is `throw()`. With neither a frame
   nor a visible constructor, the object was built without `/GX` (CurveFactory). Two `new`s in an if/else keep their own
   states and share one hoisted `operator new` (0x62030).

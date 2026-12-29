@@ -10,9 +10,6 @@ the aircraft and the tank derive from it.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
-float __fastcall vDistSquared(D3DVECTOR * u, D3DVECTOR * v);
-
 // A point of the way
 struct WalkPoint {
 	D3DVECTOR position;   // 0x00

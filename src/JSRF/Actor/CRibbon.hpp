@@ -7,14 +7,12 @@ CRibbon (vtable 0x001CF058): a ribbon of marks along a list of points, which CTr
 
 #include "../Effect/CLensFlare.hpp" // CModel
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
-#include "../Mission/CMissionGeometry.hpp" // vLerp, vAddProd
-#include "../Player/PlayerHelpers.hpp" // vDiff
+#include "../Mission/CMissionGeometry.hpp"
+#include "../Player/PlayerHelpers.hpp"
 #include "CSquadEnemy.hpp"
 #include "../Event/Action.hpp"
 #include "../Player/Motion.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-
-int __cdecl ATan(float a, float b);
 
 struct CRibbon : CActBase {
 	// Bits of flags

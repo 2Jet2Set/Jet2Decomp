@@ -7,6 +7,7 @@ of the files they read.
 #define FILETYPEREADERS_HPP
 
 #include "FileManager.hpp"
+#include "EffectAndStageObjFiles.hpp"
 
 // CSysColiManager.hpp, which has this and RelocateTree, does not compile together with the headers below.
 struct CollisionTreeNode;
@@ -60,11 +61,9 @@ extern int g_EnemySoundFileMap[24];
 extern char * enemyFilenames[24];
 extern int g_enemyEffectFiles[24];
 
-// The files of the sound effects of an enemy, selected by g_enemyEffectFiles
-char * EffectFilePath(int id, int kind);
-void LoadEffects(int id, FileSection ** buf);
-void RetainEffectBin(int id, FileSection ** buf);
-void ReleaseEffects(int id);
+UINT GetReadAttempts();
+void RelocateSection(FileSection * file);
+void freeCurrentFile();
 
 // The font of the game /////////////////////////////////////////////////////
 

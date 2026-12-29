@@ -7,11 +7,9 @@ The labels of the best-score rows and the places of their portraits; the class i
 
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (Language, SaveData.hpp)
 #include "../Effect/CLensFlare.hpp"   // CModel
-#include "../Hud/CTextBox.hpp"   // drawText, TextStringWidth
+#include "../Hud/CTextBox.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../SharedTables.hpp"
-
-int __cdecl tint(float x);
 
 // By row
 extern char * g_bestScoreRankLabels[5];

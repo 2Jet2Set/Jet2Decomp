@@ -6,12 +6,10 @@ textures and fades, with a sphere of its size that hurts the player.
 #ifndef CEXPANDINGBLAST_HPP
 #define CEXPANDINGBLAST_HPP
 
-#include "CHomingTrail.hpp" // CModel, vDiff, vNormalized
+#include "CHomingTrail.hpp" // CModel, vDiff
 #include "../Mission/CMissionGeometry.hpp" // CMissionGeometry
 #include "../Mission/MissionObjectManager.hpp" // g_missionGeometry
 #include "../../MUSASHI/MMatrix.hpp"
-
-BOOL SampleBonePose(struct Motion * anim, float frame, UINT bone, struct AnimPose * out);
 
 struct CExpandingBlast : CActBase {
 	D3DVECTOR            position;    // 0x44

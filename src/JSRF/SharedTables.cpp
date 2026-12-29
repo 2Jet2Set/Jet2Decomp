@@ -303,8 +303,6 @@ int g_iJetFlagStageIds[13] = {
 	eSTAGE_99THSTREET, eSTAGE_PHARAOHPARK, -1, -1, -1, -1, -1, -1
 };
 
-extern DWORD g_unusedStageCharIds[13];
-
 // Address: 0x0021C1C8
 DWORD g_unusedStageCharIds[13] = {
 	0x13, 0x14, 0x10, 0x11, 0x16, 0xc, 0x12, 0xc,
@@ -349,8 +347,6 @@ StageFlagRecord g_stageFlagRecords[23] = {
 	{ 0x1ee, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff },
 	{ 0x1c2, 0x1c7, 0xffffffff, 0, 0 }
 };
-
-extern DWORD g_unusedStageFlags[4];
 
 // Address: 0x0021C43C
 DWORD g_unusedStageFlags[4] = {

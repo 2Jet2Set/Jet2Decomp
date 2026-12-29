@@ -22,4 +22,10 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh);
 // By CModel::drawKind; the entry 2 does nothing
 extern void (* g_meshDrawFuncs[7])(CModel * model, ModelMesh * mesh);
 
+// By the blend of a material
+extern const DWORD g_materialTextureOps[];      // the operation of texture stage 1
+extern const DWORD g_materialBlendFactors[][2];
+extern const DWORD g_materialAnimPeriods[];     // how long a picture of an animated texture stays
+
+
 #endif

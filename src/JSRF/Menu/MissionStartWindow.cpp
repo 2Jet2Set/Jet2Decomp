@@ -18,7 +18,6 @@ press.
 
 extern char * g_pressAButtonTexts[5];
 extern char * g_readyTexts[5];
-BOOL PauseAllSounds(int paused);
 
 // Address: 0x00110EE0
 // Status: matching

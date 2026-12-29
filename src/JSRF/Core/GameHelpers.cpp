@@ -5,9 +5,8 @@ exception handling that the original has.
 */
 
 #include <stdlib.h>
+#include "GameHelpers.hpp"
 #include "../Mission/CMission.hpp"
-void __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Stage/CSysBoxRegionManager.hpp"
 #include "../Event/CSysCameraRegionManager.hpp"

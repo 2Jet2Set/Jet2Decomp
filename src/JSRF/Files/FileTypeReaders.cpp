@@ -8,9 +8,6 @@ the functions by type of file.
 #include "FileTypeReaders.hpp"
 #include "../Event/ActSequence.hpp"
 
-void freeCurrentFile();
-void RelocateSection(FileSection * file);
-
 // Address: 0x000252E0
 // Status: matching
 // Turns the offsets in the entries of a section into pointers.

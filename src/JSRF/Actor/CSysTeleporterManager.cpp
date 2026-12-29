@@ -102,8 +102,6 @@ void CSysTeleporterManager::TestMembers() {
 // Address: 0x001EBABC
 CSysTeleporterManager g_TeleporterManager;
 
-extern D3DRECT g_fullScreenViewport;
-
 inline CSysTeleporterManager::~CSysTeleporterManager() {}
 
 // Address: 0x0001E0B0

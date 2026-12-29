@@ -10,8 +10,6 @@ CPatcar (vtable 0x001CEE44): the machine of a patrol car, a copy of CBenz with a
 // The sound for an event of the owner
 int __cdecl PlayPatcarSound(int id, D3DVECTOR * position);
 
-void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
-
 struct CPatcar : CPointWalker {
 	// Bits of the owner's flags, beside eOBJECTFLAG
 	enum {

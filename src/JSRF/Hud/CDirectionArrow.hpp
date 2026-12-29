@@ -9,10 +9,7 @@ the current flag, with a caption (CCaption).
 #include "../Menu/CClearScreen.hpp"   // CMissionWindow, CCaption (CCaption.hpp), CharacterGridMenu.hpp
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../../MUSASHI/MMath.hpp"
-
-int  __cdecl CurrentFlagPosition(D3DVECTOR * out);
-float __fastcall vNorm(D3DVECTOR * v);
-int  __cdecl ATan(float x, float y);
+#include "../Files/CFlagList.hpp"
 
 struct CDirectionArrow : CActBase {
 	enum {

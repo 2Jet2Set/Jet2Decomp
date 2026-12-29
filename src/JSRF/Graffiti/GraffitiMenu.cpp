@@ -674,14 +674,3 @@ void CGraffitiMenu::WatchControllers() {
 // Status: matching
 // CGraffitiMenu::`scalar_deleting_destructor', generated with the vtable.
 
-extern char * graffitiMenu_ja[3];
-
-extern char * graffitiMenu_en[3];
-
-extern char * graffitiMenu_fr[3];
-
-extern char * graffitiMenu_de[3];
-
-extern char * graffitiMenu_es[3];
-
-extern char * graffitiMenu_it[3];

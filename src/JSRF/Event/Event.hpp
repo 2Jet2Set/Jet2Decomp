@@ -16,4 +16,7 @@ struct Event : CActBase {
 	virtual ~Event();
 };
 
+void * AllocVirtual(DWORD size);
+void virtualFree(void * ptr);
+
 #endif

@@ -9,22 +9,15 @@ The functions of CTrtADXStreamManagerXbox.cpp and CSoundSources.cpp.
 
 #include "../../MUSASHI/ISoundDirectSound.hpp"
 #include "../../MUSASHI/ISoundSystem.hpp"
-extern ISoundSystem * g_soundSystem;
+#include "../../MUSASHI/MMath.hpp"
 
 #include <xtl.h>
+#include "TrtSoundXbox.hpp"
 
 	extern "C" void ADXXB_SetupDvdFs(UINT * sprmd);
 extern "C" void ADXXB_SetupSound(void * ds);
 extern "C" void ADXM_SetupThrd(int tprm);
 extern "C" void ADXT_Init();
-
-HRESULT StartADX();
-void PlaySong(int id, int fadeIn, int fadeOut);
-void StartJingle(int id, UINT frames);
-void playVoiceLine(UINT voiceLineId);
-void PlayStreamEffect(int id);
-void PrepareVoiceStream(int slot, int id);
-void setMusic(int id, UINT fadeFrames);
 
 #include "CSoundSources.hpp"
 
@@ -35,9 +28,5 @@ struct SourceSound {
 	float farDistance;
 };
 extern SourceSound g_sourceSounds[];
-float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
-
-void AddSoundSource(int entry, D3DVECTOR * place, float nearDistance, float farDistance);
-void ClearSoundSources();
 
 #endif

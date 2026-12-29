@@ -8,7 +8,7 @@ touched, tip over, slide and come to rest.
 
 #include "CShatteringStageObjects.hpp" // CShatteringStageObjects, ShatteringObject
 #include "CSysTagManager.hpp" // CEffectManager
-#include "../Player/PlayerHelpers.hpp" // vNorm
+#include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 

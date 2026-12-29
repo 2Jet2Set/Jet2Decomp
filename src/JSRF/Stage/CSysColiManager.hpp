@@ -604,4 +604,6 @@ struct CSysColiManager {
 
 extern CSysColiManager g_collisionManager;
 
+float __cdecl IntersectPlanes(float * out, float * planeA, float * planeB);
+
 #endif

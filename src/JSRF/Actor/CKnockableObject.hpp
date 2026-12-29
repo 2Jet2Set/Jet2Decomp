@@ -6,11 +6,9 @@ when something hits it, slides, falls and comes to rest.
 #ifndef CKNOCKABLEOBJECT_HPP
 #define CKNOCKABLEOBJECT_HPP
 
-#include "../Stage/CMotionStageObject.hpp" // CharacterHitInfo, CharacterHitFromContacts, RotateVectorY, PoseTreeBlend, NewAnimation, FreeAnimation
+#include "../Stage/CMotionStageObject.hpp" // CharacterHitInfo, CharacterHitFromContacts, RotateVectorY, NewAnimation
 #include "../Stage/StageObjectHelpers.hpp" // SetMeshPartColour
 #include "../../MUSASHI/MMatrix.hpp"
-
-void SetMeshPartColour(struct ModelMesh * mesh, DWORD materialData);
 
 // The record of the stage object file that the placement selects
 struct KnockableRecord {

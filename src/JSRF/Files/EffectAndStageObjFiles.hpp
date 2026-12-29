@@ -50,10 +50,11 @@ void AssignEffectTextures(ParticleParams * records, FileSectionEntry * part);
 void CreateEffectModels(ParticleParams * records, FileSectionEntry * part);
 void BindEffectModels(ParticleParams * records, FileSectionEntry * part);
 void BindEffectAnimations(ParticleParams * records, FileSectionEntry * part);
+
+// The files of the sound effects of an enemy, selected by g_enemyEffectFiles
 char * EffectFilePath(int id, int kind);
 void LoadEffects(int id, FileSection ** buf);
 void RetainEffectBin(int id, FileSection ** buf);
-
 void __cdecl ReleaseEffects(int id);
 
 // A stage object file (a node of FileManager::stageObjList): the tables built from the sections of

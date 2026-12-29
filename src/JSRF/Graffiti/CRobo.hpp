@@ -5,13 +5,13 @@ CRobo, the robo that walks and drops shock rings, and CRoboBase, the part it sha
 #ifndef CROBO_HPP
 #define CROBO_HPP
 
-#include "../Actor/CSquadEnemy.hpp" // ColliderResult, AddMapObject
+#include "../Actor/CSquadEnemy.hpp" // ColliderResult
 #include "../Actor/CRouteWalker.hpp" // CMissionComponent, CMissionObject
 #include "../Mission/MissionObjectManager.hpp" // MissionRecord, g_missionPlayer, g_missionGeometry
 #include "../Stage/CSysTagManager.hpp" // CEffectManager
-#include "../Actor/CArmKaijin.hpp" // NewAnimation
+#include "../Actor/CArmKaijin.hpp"
 #include "../Player/CPlayer.hpp" // ColliderSphereQuery
-#include "../Player/PlayerHelpers.hpp" // vDiff, g_pointRegistry
+#include "../Player/PlayerHelpers.hpp" // g_pointRegistry
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 

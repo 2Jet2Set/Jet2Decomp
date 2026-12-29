@@ -7,14 +7,13 @@ What CSystemPage.cpp needs; the class is in SystemPage.hpp.
 
 #include <string.h>
 #include "../Event/Action.hpp"
-#include "CharacterGridMenu.hpp" // CModel, Motion, FileGet, rint
+#include "CharacterGridMenu.hpp" // CModel, Motion
 #include "../Effect/CLensFlare.hpp" // CModel, LightStack
 #include "../../MUSASHI/MMatrix.hpp"
-
-void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 
 #include "CRoboyMenuFull.hpp"
 
 #include "SystemPage.hpp"
+#include "../Hud/CTextRenderer.hpp"
 
 #endif

@@ -15,16 +15,8 @@ typedef void (CPlayer::*PlayerMethod)();
 typedef int  (CPlayer::*PlayerContactMethod)(int side, float hitSpeed);
 typedef void (CPlayer::*PlayerPushMethod)(int push);
 
-// rollVsItem reads the weights of the items from it
-void FillPauseSummary(struct MissionStats * out);
+// What rollVsItem chooses from
 extern int g_vsItems[8];
-
-// The window of the player
-void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode);
-void __cdecl StartWindowCanAnimation(UINT ActID);
-
-// The angle of (x, y)
-int xyToAngle(float x, float y);
 
 // The parts of the player's sphere collider
 extern UINT g_sphereColliderPartIds[];

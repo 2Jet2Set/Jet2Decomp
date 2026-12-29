@@ -6,14 +6,10 @@ collision sphere.
 #ifndef CCLOTHSTAGEOBJECT_HPP
 #define CCLOTHSTAGEOBJECT_HPP
 
-#include "CShatteringStageObjects.hpp" // CModel, RotateCoord, GetModelVisibility
+#include "CShatteringStageObjects.hpp" // CModel, GetModelVisibility
 #include "CFallingStageObjects.hpp" // StageObjectPlacement, ColliderResult, CStageObjectManager
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery, CClothGrid
 #include "../../MUSASHI/MMatrix.hpp"
-
-void GetRotationCoord(int * out, int unused);
-
-void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 
 // The record of the stage object file that the placement selects; the CClothGrid takes gravity to lastWind.
 struct OneModelRecord {

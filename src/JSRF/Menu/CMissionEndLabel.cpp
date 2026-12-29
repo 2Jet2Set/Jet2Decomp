@@ -157,11 +157,6 @@ char * g_missionEndTextsSpanish[3] = {
 	"RETURN TO GARAGE?"
 };
 
-extern char * g_missionEndTextsJapanese[3];
-extern char * g_missionEndTextsEnglish[3];
-extern char * g_missionEndTextsFrench[3];
-extern char * g_missionEndTextsGerman[3];
-extern char * g_missionEndTextsSpanish[3];
 // Address: 0x00221738
 char * * g_missionEndTexts[5] = {
 	(char * *)g_missionEndTextsJapanese,

@@ -322,6 +322,5 @@ ColliderCylinderPart g_shotCylinderParts[1] = {
 	{ { 0.0f, 0.0f, -1.0f }, { 0.0f, 0.0f, 1.0f }, 1.0f, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SHOT, 0 }
 };
 
-extern ColliderCylinderPart g_shotCylinderParts[1];
 // Address: 0x002161FC
 ColliderCylinder g_shotCylinder = { g_shotCylinderParts, 1, { { 0.0f, 0.0f, 0.0f, 4.0f } } };

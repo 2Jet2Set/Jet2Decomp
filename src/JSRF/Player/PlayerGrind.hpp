@@ -8,7 +8,7 @@ What PlayerGrind.cpp needs; the methods are in CPlayer.hpp.
 #include "PlayerHits.hpp" // PlayerMethod and the other method types
 #include "../Stage/CSysTagManager.hpp" // CSysTagManager
 #include "AirborneState.hpp" // ComboList, g_comboLists, AIR
-#include "../Event/PlayerCameraModes.hpp" // TurnAngle, fmin
+#include "../Event/PlayerCameraModes.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
 // For UpdateGrindState: by ePLAYERCONTACT, by ePLAYERMOVE, and for each of those by ePLAYERPUSH
@@ -26,7 +26,5 @@ extern PlayerMethod        g_halfpipeItemMethods[8];
 extern PlayerMethod        g_halfpipeLandingMethods[8];
 extern PlayerMethod        g_halfpipeGrindMethods[8];
 extern PlayerMethod        g_halfpipeWallrideMethods[8];
-
-int __cdecl ATan(float a, float b);
 
 #endif

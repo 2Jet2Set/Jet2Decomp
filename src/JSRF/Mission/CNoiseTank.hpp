@@ -6,7 +6,7 @@ object, and CNoiseTankDrawer (vtable 0x001CEE30), which draws the group.
 #ifndef CNOISETANK_HPP
 #define CNOISETANK_HPP
 
-#include "../Actor/CSquadEnemy.hpp" // CModel, AddMapObject
+#include "../Actor/CSquadEnemy.hpp" // CModel
 #include "../Files/EnemyFile.hpp"
 #include "../Actor/CRouteWalker.hpp" // CMissionComponent
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel

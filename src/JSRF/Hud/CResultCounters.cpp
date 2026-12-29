@@ -8,11 +8,7 @@ CResultCounters: its constructor and destructor and the turning of the digits. T
 #include "CTextRenderer.hpp"
 #include "../Core/CTextureSlots.hpp"
 #include "../Files/Files.hpp"
-UINT PlayerFlagCount(UINT playerIndex);
-void FillTextGlyph(char * str, struct TextGlyph * out);
-extern D3DRECT g_resultViewports[];
-extern float g_resultDigitX[2];
-extern float g_resultRowY[4];
+#include "../Files/CFlagList.hpp"
 
 // Address: 0x0010FD30
 // Status: matching

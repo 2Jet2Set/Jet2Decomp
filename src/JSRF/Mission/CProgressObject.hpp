@@ -8,12 +8,8 @@ What CProgressObject.cpp needs; the class is in CProgress.hpp.
 #include "../Event/Action.hpp"
 #include "../Files/LoadedFiles.hpp"
 #include "../Player/Motion.hpp"
-#include "../Hud/Timer.hpp" // Timer, g_timer, ShowProblemWithDisc
+#include "../Hud/Timer.hpp" // Timer, g_timer
 #include "../../MUSASHI/MMatrix.hpp"
-
-void pauseMusicVoiceStreams(BOOL paused);
-BOOL StopSound(int handle);
-UINT GetReadAttempts();
 
 // Bits of CProgress::flags
 #define PROGRESS_DISC_CHECK  0x01 // set after 15 seconds
@@ -22,6 +18,8 @@ UINT GetReadAttempts();
 #define PROGRESS_UNCOVERED   0x08 // hidden while the uncovered pause is running
 
 #include "CProgress.hpp"
+#include "../Files/FileTypeReaders.hpp"
+#include "../Sound/CTrtADXStreamManagerXbox.hpp"
 extern CProgress * g_lpProgress;
 
 #endif

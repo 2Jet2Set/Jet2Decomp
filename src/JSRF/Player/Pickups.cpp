@@ -12,10 +12,7 @@ CMysteryTapeCollectView), the graffiti soul (CSpawnedGraffitiSoul) and the funct
 #include "../Files/Language.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 #include "../../MUSASHI/CMGameGL.hpp"
-extern GraffitiSoulList g_graffitiSoulList;
-extern D3DRECT g_fullScreenRect;
 
-extern UINT g_pickupColliderTag;
 // Address: 0x001F90EC
 // Not static, though only this file uses it: the constructor would read it too early.
 D3DRECT g_fullScreenRect = { 0, 0, 640, 480 };

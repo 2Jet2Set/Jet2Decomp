@@ -6,7 +6,7 @@ CTrackCar (vtable 0x001CD6E8), a car that follows a track, and CCarGroup, which 
 #define TRACKCARGROUP_HPP
 
 #include "../Stage/CFallingStageObjects.hpp" // ColliderResult, ObjectCollisionEntry, CModel
-#include "../Player/PlayerHelpers.hpp" // vNorm
+#include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 // A track of the car object file: this, then its points
@@ -207,11 +207,5 @@ struct CTrackCar : CActBase {
 	int  LaneSide();
 	UINT ContactSide(ColliderResult ** results);
 };
-
-
-// Returns an eMODELVISIBILITY, and the depth in out
-int GetModelVisibility(struct CModel * model, float * out);
-
-ModelMesh * FindNthMesh(ModelMesh * meshes, int index);
 
 #endif

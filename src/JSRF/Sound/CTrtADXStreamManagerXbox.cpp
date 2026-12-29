@@ -905,8 +905,6 @@ void PrepareVoiceStream(int slot, int id) {
 // Status: matching
 // CTrtADXStreamManagerXbox::`scalar_deleting_destructor', generated with the vtable.
 
-extern char g_voiceLinePathBuf[260];
-
 // Address: 0x001D37B0
 // The two sets of each stage, for the ids from 100 on
 const StageSongs g_stageSongs[8] = {
@@ -927,12 +925,6 @@ const RandomSongs g_randomSongChoices[3] = {
 	{ 9, { 0x33, 0x29, 0x2f, 0x22, 0x23, 0x32, 0x36, 0x31, 0x2b, 0 } },
 	{ 5, { 0x25, 0x27, 0x37, 0x34, 0x28, 0, 0, 0, 0, 0 } }
 };
-
-extern const FileMapping musicMapping[56];
-
-extern const FileMapping voiceLineMapping[623];
-
-extern const FileMapping soundEffectMapping[17];
 
 // Address: 0x001D3878
 const FileMapping musicMapping[56] = {

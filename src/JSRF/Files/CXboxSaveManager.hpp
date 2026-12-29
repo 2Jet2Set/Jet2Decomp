@@ -6,6 +6,7 @@ Saved games on the hard disk and memory units (g_XboxSaveManager).
 #define CXBOXSAVEMANAGER_HPP
 
 #include <xtl.h>
+#include "MotionFile.hpp"
 
 // What is known of the save on one of the nine drives
 struct SXboxSaveInfoHeader {
@@ -37,7 +38,6 @@ struct CXboxSaveManager {
 	void Nop3Arg(int header, int wideName, char* name);   // does nothing
 };
 extern CXboxSaveManager g_XboxSaveManager;
-
-BOOL CheckSaveIntegrity();
+extern char g_saveFileName[];
 
 #endif

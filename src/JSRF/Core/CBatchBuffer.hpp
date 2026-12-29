@@ -16,10 +16,17 @@ them.
 #include "../../MUSASHI/CVertexShader.hpp"
 #include "../../MUSASHI/CPixelShader.hpp"
 
+// What the device is set to; a call that would change nothing is left out
+extern BOOL g_alphaBlendEnabled;
 extern BOOL g_lighting;
-extern DWORD g_textureOps[4];   // one per texture stage
-extern int g_texIndexPerStage[4];
-extern UINT g_objectCount;
+extern BOOL g_fogEnable;
+extern DWORD g_specularEnable;
+extern DWORD g_textureOps[4];       // by texture stage
+extern int g_texIndexPerStage[4];   // by texture stage
+extern int g_texIndex;              // the render target, -1 for the default one
+
+extern UINT g_objectCount;          // meshes drawn in this frame, for the debug display
+
 
 
 // A texture by its key; none if count is 0

@@ -11,8 +11,6 @@ the first speaker's sound and moves the player's camera.
 #include "../Hud/CMessageWindowManager.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 
-extern FRNG g_fRng;
-
 // Sound per character (sound, parameter; -1 for none)
 struct TalkCharacterSound {
 	int sound;

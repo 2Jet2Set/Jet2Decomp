@@ -25,23 +25,7 @@ struct ClothGridNode {
 	D3DVECTOR normal;        // 0x50
 };
 
-
 #include "CClothGrid.hpp"
-
-void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vSum(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vAddProd(D3DVECTOR * u, D3DVECTOR * v, float a);
-void  __fastcall vMultNorm(D3DVECTOR * out, D3DVECTOR * v, float a);
-void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-float __fastcall vNormalizedEx(D3DVECTOR * out, D3DVECTOR * v);
-float __fastcall vNorm(D3DVECTOR * v);
-float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
-float __fastcall Sin(int x);
-float FRandom();
-int   rint(float x);
-
-float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vVecProd(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
 
 // Vertex shader constant 0; DrawModel sets constant 1 too, from what lies behind it
 extern float g_gridShaderConstants[4];

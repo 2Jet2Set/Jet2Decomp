@@ -8,9 +8,7 @@ shrink while they fade in. It runs only in the default state and the uncovered p
 
 #include "../Hud/CStaminaGauge.hpp"   // the HUD cells and the sprite types
 #include "CMissionWindow.hpp"   // CMissionWindow (the creator of the mission manager parts)
-
-UINT GetVoiceLine1State();
-void playVoiceLine(UINT voiceLineId);
+#include "../Sound/CTrtADXStreamManagerXbox.hpp"
 
 struct CCountdown : CActBase {
 	enum {

@@ -480,12 +480,6 @@ D3DVECTOR g_roboRailPoints5[21] = {
 	{ 8.3887f, -37.4772f, 6.9718f }
 };
 
-extern D3DVECTOR g_roboRailPoints0[12];
-extern D3DVECTOR g_roboRailPoints1[11];
-extern D3DVECTOR g_roboRailPoints2[6];
-extern D3DVECTOR g_roboRailPoints3[6];
-extern D3DVECTOR g_roboRailPoints4[11];
-extern D3DVECTOR g_roboRailPoints5[21];
 // Address: 0x00219C4C
 D3DVECTOR * g_roboRailPointLists[6] = {
 	g_roboRailPoints0,
@@ -587,12 +581,6 @@ D3DVECTOR g_roboRailNormals5[21] = {
 	{ 0.867863f, 0.241908f, 0.43393f }
 };
 
-extern D3DVECTOR g_roboRailNormals0[12];
-extern D3DVECTOR g_roboRailNormals1[11];
-extern D3DVECTOR g_roboRailNormals2[6];
-extern D3DVECTOR g_roboRailNormals3[6];
-extern D3DVECTOR g_roboRailNormals4[11];
-extern D3DVECTOR g_roboRailNormals5[21];
 // Address: 0x00219F94
 D3DVECTOR * g_roboRailNormalLists[6] = {
 	g_roboRailNormals0,
@@ -638,12 +626,6 @@ int g_roboRailMeshes5[21] = {
 	0, 0xe, 0xe, 0xf, 0xf
 };
 
-extern int g_roboRailMeshes0[12];
-extern int g_roboRailMeshes1[11];
-extern int g_roboRailMeshes2[6];
-extern int g_roboRailMeshes3[6];
-extern int g_roboRailMeshes4[12];
-extern int g_roboRailMeshes5[21];
 // Address: 0x0021A0BC
 int * g_roboRailMeshLists[6] = {
 	g_roboRailMeshes0,

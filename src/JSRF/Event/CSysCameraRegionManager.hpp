@@ -9,9 +9,7 @@ and the players who are tested against them every frame.
 #include <stddef.h>
 #include <xtl.h>
 #include "../../MUSASHI/CollisionPlane.hpp"
-
-// Whether the point ref is in the volume (CSysTagManager.cpp)
-BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
+#include "../Core/GameHelpers.hpp"
 
 // A volume: six plane points, then the six plane normals
 struct CameraVolume {

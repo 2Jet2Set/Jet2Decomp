@@ -96,5 +96,27 @@ struct CTrtADXStreamManagerXbox : CActBase {
 };
 
 void FadeOutMusic(UINT frames);
+void FadeStream(int slot, UINT mode, float target, UINT frames);
+UINT GetJingleState();
+UINT GetMusicState();
+UINT GetVoiceLine1State();
+UINT GetVoiceLineState(int which);
+void PauseVoiceLine(int paused);
+void PlaySong(int id, int fadeIn, int fadeOut);
+void PlayStreamEffect(int id);
+void PrepareVoiceStream(int slot, int id);
+void ResumeVoiceStream(int slot);
+HRESULT StartADX();
+void StartJingle(int id, UINT frames);
+void StopJingle();
+void StopVoiceLines();
+void pauseMusicVoiceStreams(BOOL paused);
+void playVoiceLine(UINT voiceLineId);
+void setMusic(int id, UINT fadeFrames);
+void SetEffectVolume(float volume);
+int ShutdownAdx();
+void StopEffectStream();
+void StopVoiceLine();
+void SwitchMusic(int prepare);
 
 #endif

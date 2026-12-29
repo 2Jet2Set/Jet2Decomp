@@ -7,16 +7,12 @@ CHomingTrailStrip (vtable 0x001CE3F8) is one trail.
 #define CHOMINGTRAIL_HPP
 
 #include "../Files/EnemyFile.hpp"
-#include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, CPlayer, vDistSquared
+#include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, CPlayer
 #include "../Mission/MissionObjectManager.hpp" // g_missionPlayer, g_missionGeometry
-#include "../Mission/CMissionGeometry.hpp" // CMissionGeometry, vAddProd, vNegate
+#include "../Mission/CMissionGeometry.hpp" // CMissionGeometry
 #include "../Stage/CSysTagManager.hpp" // CEffectManager
-#include "../Player/PlayerHelpers.hpp" // vDiff, vNormalizedEx, vVecProd, vSum
+#include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-
-void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-
-extern int g_texIndexPerStage[4];
 
 #include "../../MUSASHI/CVertexBuffer.hpp"
 

@@ -1235,7 +1235,6 @@ UINT g_contactTypeOrder[8] = {
 	eCOLLIDERTYPE_ENEMY
 };
 
-extern int g_vsItems[8];
 // Address: 0x0020DAFC
 int g_vsItems[8] = { 1, 2, 3, 4, 6, 7, 8, 9 };
 

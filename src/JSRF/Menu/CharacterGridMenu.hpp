@@ -12,13 +12,9 @@ menu's pages draw with them too.
 #include <xtl.h>
 #include "../Hud/HudLayout.hpp"   // g_spriteOrigins
 
-
-void drawTextNow(float x, float y, float depth, D3DCOLOR colour, float scaleX, float scaleY, char * str);
-
-// Rounds to the nearest
-int rint(float x);
-
 #include "../Effect/CLightingAction.hpp"
+#include "../Hud/CTextRenderer.hpp"
+#include "../../MUSASHI/MMath.hpp"
 
 // A vertex of the quads and lines of the menus
 struct MenuVertex {

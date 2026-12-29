@@ -14,11 +14,6 @@ motions, collision objects, effects and children.
 #include "../Files/SaveData.hpp"      // g_SaveData
 #include "../../MUSASHI/MMatrix.hpp"
 
-void GetRotationCoord(int * out, int unused);
-
-// Whether a model has to be sorted
-int IsSortedModel(UINT modelKey);
-
 // The record of the stage object file that the placement selects
 struct StageItemRecord {
 	int       modelKey;      // 0x00, -1 for none

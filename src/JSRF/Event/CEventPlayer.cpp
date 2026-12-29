@@ -2556,7 +2556,6 @@ void CEventPlayer::DrawListEvent(unsigned phase) {
 	}
 }
 
-extern const int g_subtitleBoxes[5];
 // Address: 0x001C4B90
 const int g_subtitleBoxes[5] = { 0, 1, 2, 3, 4 };
 
@@ -2718,8 +2717,6 @@ D3DVECTOR g_clothSphereOffset2 = { -0.002f, 2.026f, -0.0081f };
 // Address: 0x001EBEFC
 D3DVECTOR g_clothSphereOffset1 = { -0.002f, 0.3996f, -0.6527f };
 
-extern LightStack g_lightStack;
 // Address: 0x00230D94
 DWORD g_ownsEventFile = 0;
 
-extern Inputs g_activeControllerInput;

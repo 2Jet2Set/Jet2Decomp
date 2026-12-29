@@ -10,22 +10,16 @@ formation, dives at the player and clings to them. It is the base of the squads'
 #include "../Mission/CPaintModel.hpp" // CPaintModel, CLayeredModel, CShadowModel
 #include "../Mission/MissionMachine.hpp" // CSquadAttack
 #include "../Mission/MissionObjectManager.hpp" // CMissionObject, g_missionPlayer, g_missionGeometry
-#include "../Mission/CMissionGeometry.hpp" // CMissionGeometry, vProd, vNegate
+#include "../Mission/CMissionGeometry.hpp" // CMissionGeometry
 #include "../Effect/CLensFlare.hpp" // CModel
 #include "../Stage/CSysTagManager.hpp" // CEffectManager, g_lpTagManager
-#include "../Player/PlayerHelpers.hpp" // vVecProd, vDot, g_pointRegistry
+#include "../Player/PlayerHelpers.hpp" // g_pointRegistry
 #include "../Player/CPlayer.hpp" // CPlayer, ColliderSphere
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../../MUSASHI/MMath.hpp"
+#include "ThrownPickup.hpp"
+#include "../Core/KeyframeAnimation.hpp"
 
-void FreeAnimation(void * ptr);
-void __cdecl SpawnPickupPair(D3DVECTOR * position, D3DVECTOR * direction);
-void __cdecl AddMapObject(int kind, D3DVECTOR * position);
-struct Motion;
-BOOL PoseTreeAtTime(ModelMesh * root, Motion * dst, int frame, Motion * src, float time);
-BOOL PoseTreeBlend(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend);
-void PoseTreeOverlaid(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB);
-int rint(float x);
 float __fastcall DistanceSquaredXZ(D3DVECTOR * from, D3DVECTOR * to);
 
 struct CRouteWalker;

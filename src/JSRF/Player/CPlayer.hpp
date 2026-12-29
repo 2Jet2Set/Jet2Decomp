@@ -32,9 +32,6 @@ struct ObjectGrindPathNode;
 
 extern ColliderSphere g_colliderSphereTemplatePickup;
 
-// The render target last set, -1 for the default one
-extern int g_texIndex;
-
 // What a mission's file holds
 struct MissionBinPickup {
 	D3DVECTOR position;

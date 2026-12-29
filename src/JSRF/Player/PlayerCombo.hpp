@@ -6,13 +6,7 @@ What PlayerCombo.cpp needs; the methods are in CPlayer.hpp.
 #define PLAYERCOMBO_HPP
 
 #include "PlayerCollision.hpp"
-#include "PlayerMovement.hpp" // ShowWindowPopup
-
-// Plays a remark of Professor K
-void playProfKClip(UINT clipID, UINT character, UINT flagsLeft);
-
-// Whether Professor K remarks on this: a bit of CMission::profKModeSettings
-BOOL testProfKMode(UINT index, UINT mask);
+#include "PlayerMovement.hpp"
 
 // By the length of the combo, up to 8; the second is for tricks of the kind 3
 extern int comboMultipliers[9][2];

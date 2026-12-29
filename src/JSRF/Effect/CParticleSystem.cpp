@@ -27,10 +27,6 @@ static int blendInt(float t, int start, int end);
 static int angleOf(float t, float range);
 static inline void freeParticle(Particle * particle);
 
-extern CMGameGL * g_pMGameGLInterface;
-extern CDrawFactory * g_drawFactory;
-extern CQuadBatch * g_quadBatch;
-
 inline void CParticleSystem::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
@@ -2470,7 +2466,6 @@ static inline void freeParticle(Particle * particle) {
 // Status: matching
 // CParticleSystem::`scalar_deleting_destructor', generated with the vtable.
 
-extern const UINT g_blendFactors[3][2];
 // Address: 0x001CAF90
 const UINT g_blendFactors[3][2] = {
 	{ D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA },

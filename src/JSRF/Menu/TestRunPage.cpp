@@ -253,11 +253,6 @@ char * g_testRunNamesSpanish[4] = {
 	"Jet Flag(Esp)"
 };
 
-extern char * g_testRunNamesJapanese[4];
-extern char * g_testRunNamesEnglish[4];
-extern char * g_testRunNamesFrench[4];
-extern char * g_testRunNamesGerman[4];
-extern char * g_testRunNamesSpanish[4];
 // Address: 0x0022567C
 char ** g_testRunNames[5] = {
 	(char * *)g_testRunNamesJapanese,

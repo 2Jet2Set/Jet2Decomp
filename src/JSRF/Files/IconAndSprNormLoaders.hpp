@@ -7,12 +7,8 @@ The records of the character icons and of the SprNorm sprite files.
 
 #include "FileManager.hpp"
 #include "../Mission/CPaintModel.hpp" // CLayeredModel
-
-// Relocates a section of a loaded file (FileTypeReaders.cpp)
-void RelocateSection(FileSection * file);
-
-// Updates the first message window of a speaker icon (CMessageWindowManager.cpp)
-void ReleaseSpeakerWindow(int iconCharacter);
+#include "FileTypeReaders.hpp"
+#include "../Hud/CMessageWindowManager.hpp"
 
 // A loaded character icon, a node of FileManager::icons
 struct CharIconRecord {

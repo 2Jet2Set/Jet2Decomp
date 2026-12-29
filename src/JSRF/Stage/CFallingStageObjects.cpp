@@ -5,7 +5,7 @@ FallingStageObjectsExec.cpp.
 
 #include <string.h>
 #include "CFallingStageObjects.hpp"
-#include "../Menu/CUncoveredPauseMenu.hpp" // IsMissionLoaded
+#include "../Menu/CUncoveredPauseMenu.hpp"
 
 // Address: 0x000A82D0
 // Status: matching

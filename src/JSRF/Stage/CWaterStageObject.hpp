@@ -11,11 +11,8 @@ CReflectionCamera, draws into a texture.
 #include "../Actor/TrackCarGroup.hpp" // ColliderBox
 #include "../Player/CPlayer.hpp" // ColliderSphereQuery, ColliderResult
 #include "../Core/CBatchBuffer.hpp" // g_texIndexPerStage, g_lighting
-#include "../Player/PlayerHelpers.hpp" // Sin
+#include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-
-extern BOOL g_alphaBlendEnabled;
-extern int g_texIndex;
 
 #include "../../MUSASHI/CVertexShader.hpp"
 #include "../../MUSASHI/CPixelShader.hpp"

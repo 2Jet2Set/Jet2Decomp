@@ -10,7 +10,8 @@ The state of the pads, g_inputs, and the masks of their buttons.
 #include "../CMusashi.hpp"
 
 #include "PadState.hpp"
-
+#include "../Core/GameHelpers.hpp"
+#include "../../MUSASHI/MMath.hpp"
 
 // The buttons of a pad in the masks of Inputs (readInput)
 enum ePAD {
@@ -67,15 +68,11 @@ extern Inputs g_inputs[4];
 // A copy of the state of the active controller; as it lies right behind g_inputs, g_inputs[4] is the same
 extern Inputs g_activeControllerInput;
 
-extern CMusashi * g_lpMusashi;
-
 void __cdecl InitInputs(void);
 void __stdcall readInput(void);
 void __cdecl DisarmButtons(void);
 
-float __cdecl FSqrt(float x);
-int xyToAngle(float x, float y);
 extern UINT g_activeController;
-extern int g_inputManagerRecreated;
+extern int g_inputManagerRecreated;   // 0 while ReadControllers reads the controllers anew, 1 when it had to make the manager again
 
 #endif

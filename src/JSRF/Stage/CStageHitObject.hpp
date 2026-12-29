@@ -7,7 +7,7 @@ the children that its record lists.
 #ifndef CSTAGEHITOBJECT_HPP
 #define CSTAGEHITOBJECT_HPP
 
-#include "CMotionStageObject.hpp" // NewAnimation, PoseTreeBlend, CharacterHitFromContacts, Motion, StageObjectPlacement
+#include "CMotionStageObject.hpp" // NewAnimation, CharacterHitFromContacts, Motion, StageObjectPlacement
 #include "CShatteringStageObjects.hpp" // CModel, CollisionPlane, GetModelVisibility, DepthFade, PickContact
 #include "../Actor/TrackCarGroup.hpp" // ColliderBox, ColliderBoxPart
 #include "CSysTagManager.hpp" // CStageObjectManager

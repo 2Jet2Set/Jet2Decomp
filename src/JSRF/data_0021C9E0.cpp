@@ -9,13 +9,6 @@ follow that object's in .rdata.
 
 #include <xtl.h>
 
-
-extern char * g_airTrickNamesJapanese[76];
-extern char * g_airTrickNamesEnglish[76];
-extern char * g_airTrickNamesFrench[76];
-extern char * g_airTrickNamesGerman[76];
-extern char * g_airTrickNamesSpanish[75];
-
 // Address: 0x0021C9E0
 char * g_airTrickNamesJapanese[76] = {
 	"\203t\203\215\203\223\203g\203t\203\212\203b\203v",

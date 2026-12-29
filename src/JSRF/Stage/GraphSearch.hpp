@@ -8,8 +8,7 @@ GraphSearch: finds a way through a graph of boxes, the nodes, that are linked wh
 #include "../Files/SaveData.hpp" // g_scratchPad
 #include <stddef.h>
 #include "../../MUSASHI/MMatrix.hpp"
-
-float __fastcall vDistSquared(D3DVECTOR * u, D3DVECTOR * v);
+#include "../../MUSASHI/MMath.hpp"
 
 // A way from one node into a neighbour
 struct GraphLink {

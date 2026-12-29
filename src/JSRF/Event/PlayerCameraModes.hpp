@@ -9,19 +9,10 @@ What the modes of PlayerCamera share, and the routes of the computer players for
 #include "../Player/PlayerHelpers.hpp"
 #include "../Hud/ScreenVertex.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
+#include "../Files/CFlagList.hpp"
+#include "../../MUSASHI/MMath.hpp"
 
-// Move an angle or a number towards the target by step at most
-int   TurnAngle(int angle, int target, int step);
-float Approach(float value, float target, float step);
-
-float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 float __fastcall DistanceXZ(float * from, float * to);
-float __cdecl    fmin(float a, float b);
-float __cdecl    fmax(float a, float b);
-
-eACTID MakeWindow(CActBase * parent);
-void __cdecl SetWindowPartFlags(UINT ActID, UINT mask, int on);
 
 // The offsets of the eye and the target from the player, and the fields of view
 extern D3DVECTOR g_wallrideEyeOffset;
@@ -121,9 +112,6 @@ struct Route {
 
 #include "../Actor/TeleporterMember.hpp"
 
-int  FlagsTaken();
 extern UINT g_padIndices[8];
-int  xyToAngle(float x, float y);
-UINT Random();
 
 #endif

@@ -8,7 +8,7 @@ the sounds they ask for. The game's one is g_missionPlayer.
 
 #include "../Player/CPlayer.hpp" // CPlayer
 #include "../Effect/CLensFlare.hpp" // CModel
-#include "../Player/PlayerHelpers.hpp" // vDist, IsSoundPlaying, SetSoundPosition3D
+#include "../Player/PlayerHelpers.hpp"
 #include "../Stage/GraphSearch.hpp" // GraphSearch
 #include "../Player/CPeopleShared.hpp" // LightStack
 #include "../../MUSASHI/MMatrix.hpp"
@@ -62,11 +62,5 @@ struct MissionPlayerState {
 	UINT RequestSound(UINT group, UINT soundID, D3DVECTOR * position);
 	void MoveRequest(int sound, D3DVECTOR * position);
 };
-
-extern MissionPlayerState * g_missionPlayer;
-extern GraphSearch * g_graphSearch;
-
-// The first copy of a sound that is not playing, or the first of all; group << 16 | id
-UINT FindFreeSoundCopy(UINT id, UINT index);
 
 #endif

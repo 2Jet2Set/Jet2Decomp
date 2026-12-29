@@ -10,9 +10,6 @@ CZako (vtable 0x001CF0E0): a CSquadEnemy with parameters and sounds of its own.
 #include "../Files/EnemyFile.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
-struct Motion;
-Motion * NewAnimation(Motion * anim, UINT frames);
-
 struct CZako : CSquadEnemy {
 	CZako(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags);
 	virtual ~CZako();

@@ -8,11 +8,12 @@ table and shows its text as a line that scrolls through a strip.
 
 #include <string.h>
 #include "../Event/Action.hpp"
-#include "../Menu/CUncoveredPauseMenu.hpp" // CModel, drawTextNow
+#include "../Menu/CUncoveredPauseMenu.hpp" // CModel
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Sound/CharacterSoundTables.hpp"
 #include "CMessageWindow.hpp" // CMessageWindow
 #include "../SharedTables.hpp"
+#include "../Sound/CTrtADXStreamManagerXbox.hpp"
 
 // What a transmission plays (DJKTransmissionInfo::type)
 enum eTRANSMISSION {
@@ -31,13 +32,6 @@ struct DJKTransmissionInfo {
 	char * text;
 };
 extern DJKTransmissionInfo * g_djkTransmissionInfo[5];
-
-
-void StopVoiceLine();
-void PauseVoiceLine(int paused);
-UINT GetVoiceLine1State();
-BOOL IsSoundOfBankPlaying(UINT id, UINT index);
-void playVoiceLine(UINT voiceLineId);
 
 struct CScrollingTransmission : CMessageWindow {
 	enum {

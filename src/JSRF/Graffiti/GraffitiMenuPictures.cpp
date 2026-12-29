@@ -564,7 +564,6 @@ void CGraffitiTagBoard::DrawStateHint() {
 // Status: matching
 // CGraffitiTagBoard::`scalar_deleting_destructor', generated with the vtable.
 
-extern D3DRECT g_graffitiViewport;
 // Address: 0x00225B18
 D3DRECT g_graffitiViewport = { 0, 0, 0x280, 0x1e0 };
 
@@ -692,21 +691,6 @@ UINT g_textureWidths4[5] = { 0x80, 0x80, 0x200, 0x200, 0x400 };
 
 // Address: 0x00225DE4
 int g_unusedIndex2 = -1;
-
-
-extern char * g_tagBoardHintsJapanese[2];
-
-extern char * g_tagBoardHintsEnglish[2];
-
-extern char * g_tagBoardHintsFrench[2];
-
-extern char * g_tagBoardHintsGerman[2];
-
-extern char * g_tagBoardHintsSpanish[2];
-
-extern char * g_tagBoardHintsItalian[2];
-
-extern char ** g_tagBoardHints[6];
 
 // Address: 0x00258B00
 GraffitiVertex g_previewVertices[8] = { 0 };

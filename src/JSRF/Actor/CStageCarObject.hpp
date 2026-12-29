@@ -6,7 +6,7 @@ record names one, a tag whose paint it draws. CStageSpawnGroup makes it.
 #ifndef CSTAGECAROBJECT_HPP
 #define CSTAGECAROBJECT_HPP
 
-#include "../Stage/CShatteringStageObjects.hpp" // CModel, GetModelVisibility, PlayObjectSound, RotateCoord
+#include "../Stage/CShatteringStageObjects.hpp" // CModel, GetModelVisibility, PlayObjectSound
 #include "../Stage/CMotionStageObjects.hpp" // ObjectCollisionNode
 #include "../Stage/CSysTagManager.hpp" // g_lpTagManager, CSysTagManagerChild
 #include "../../MUSASHI/MMatrix.hpp"

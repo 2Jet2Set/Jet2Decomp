@@ -8,12 +8,9 @@ CKigurumiPiece (vtable 0x001CDE20), a knocked off piece of a costume that bounce
 
 #include "../Effect/CLensFlare.hpp" // CModel, CollisionQuery, AABB
 #include "CSysTagManager.hpp" // CEffectManager
-#include "../Player/PlayerHelpers.hpp" // vDiff, vNormalizedEx, vDot, vAdd
+#include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
-
-void __fastcall vAddProd(D3DVECTOR * u, D3DVECTOR * v, float a);
-void __fastcall vMultNorm(D3DVECTOR * out, D3DVECTOR * v, float a);
 
 // By the kind of a CFadingModel
 extern int g_fadingModelEffects[6];  // an eEFFECT

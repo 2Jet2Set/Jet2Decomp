@@ -7,26 +7,16 @@ them are called on g_missionGeometry.
 #define CMISSIONGEOMETRY_HPP
 
 #include "../Player/PlayerHelpers.hpp" // vector helpers, CPlayer, CSysTagManager, CPointRegistry, IsSoundPlaying, SetSoundPosition3D
-#include "../Player/PlayerCollision.hpp" // SegmentStageHit, SetWindowMissionFigures
+#include "../Player/PlayerCollision.hpp" // SegmentStageHit
 #include "../Stage/CPointRegistry.hpp" // RegisteredPoint
 #include "MissionPlayerState.hpp" // MissionPlayerState
 #include "CTalkEvent.hpp" // PlayerCamera
 #include "../../MUSASHI/MMatrix.hpp"
-
-void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
-void __fastcall vAddProd(D3DVECTOR * u, D3DVECTOR * v, float a);
-void __fastcall vSub(D3DVECTOR * u, D3DVECTOR * v);
-void __fastcall vNegate(D3DVECTOR * out, D3DVECTOR * v);
-void __fastcall vLerp(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v, float a);
-
-// Marks a point as drawn (mode 0 to 3) for the action that is drawing
-void __cdecl UpdatePlayerWindowSprite(UINT playerId, UINT key, UINT operation);
+#include "../../MUSASHI/MMath.hpp"
 
 // What DirectionFromAngles turns by the angles
 extern float g_unitZ[4];
 extern int g_soundGroupOfKind[];
-
-struct CModel;
 
 // A walk along a polyline of points (WalkPath)
 struct PathPoints {

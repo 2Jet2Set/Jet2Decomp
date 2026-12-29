@@ -8,8 +8,7 @@ plays its animation when the number changes.
 
 #include "CStaminaGauge.hpp"   // the quad object, the tables of glyphs, g_alphaBlendEnabled
 #include "../Mission/CMissionWindow.hpp"   // CMissionWindow (the owner)
-
-void __cdecl MakeWindowThrowOrFall(UINT ActID, int type, int modelKind, float throwAngle);
+#include "../Mission/MissionWindowInterface.hpp"
 
 // Where the counter and its can sit, by player + 4 * the number of cameras
 extern float g_canCounterX;

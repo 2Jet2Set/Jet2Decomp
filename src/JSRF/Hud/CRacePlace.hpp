@@ -6,9 +6,7 @@ CRacePlace, the place in the race in a player's window.
 #define CRACEPLACE_HPP
 
 #include "../Menu/CClearScreen.hpp"   // CMissionWindow, MenuVertex, and CCaption.hpp
-#include "CTextBox.hpp"   // rint, WriteDigits
-
-extern BOOL g_alphaBlendEnabled;
+#include "CTextBox.hpp"
 
 #include "HudQuad.hpp"
 #include "HudLayout.hpp"

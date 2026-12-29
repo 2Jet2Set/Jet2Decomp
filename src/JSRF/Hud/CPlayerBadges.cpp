@@ -413,7 +413,6 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 // Status: matching
 // CPlayerBadges::`scalar_deleting_destructor', generated with the vtable.
 
-extern const float g_badgePlateOffsets[16][3];
 // Address: 0x001D2160
 const float g_badgePlateOffsets[16][3] = { { 25.74f, -41.72f, 0.17f }, { 38.74f, -41.72f, 0.17f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 18.46f, -23.72f, 0.17f }, { 31.46f, -23.72f, 0.17f }, { 44.46f, -23.72f, 0.17f }, { 0.0f, 0.0f, 0.0f }, { 12.74f, -23.72f, 0.17f }, { 25.74f, -23.72f, 0.17f }, { 38.74f, -23.72f, 0.17f }, { 51.74f, -23.72f, 0.17f }, { 12.74f, -41.72f, 0.17f }, { 25.74f, -41.72f, 0.17f }, { 38.74f, -41.72f, 0.17f }, { 51.74f, -41.72f, 0.17f } };
 

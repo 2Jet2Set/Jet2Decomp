@@ -8,8 +8,6 @@ CTrain, the models, tags, effects and sounds of a train. CTrainMachine drives it
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
-
 // Address: 0x0021A9C8
 static TagMarkSource g_leftTagMark = {
 	{ {

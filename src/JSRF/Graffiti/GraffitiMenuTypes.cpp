@@ -1750,32 +1750,6 @@ void CGraffitiCreator::RenderLetteringPage() {
 	}
 }
 
-extern int g_mainEntryScreens[8];
-
-extern DWORD g_partsEntryScreens[10];
-
-extern ScenePosition g_scenePositions[15];
-
-extern BYTE g_cameraFollowsBrush[3][5];
-
-extern float g_partsSceneDepths[5];
-
-extern BYTE g_screenHasText[20];
-
-extern float g_stampTexTransform[7];
-
-extern StampOffset g_stampOffsets[64];
-
-extern UINT g_pulseAlpha;
-
-extern float g_keyboardPage0Transform[6];
-
-extern float g_keyboardPage1Transform[6];
-
-extern float g_keyboardPage2Transform[6];
-
-extern int g_wallByTagSize[5];
-
 // Address: 0x00227720
 int g_mainEntryScreens[8] = {
 	eGRAFFITISCREEN_SPRAY, eGRAFFITISCREEN_ERASER, eGRAFFITISCREEN_ZOOM, eGRAFFITISCREEN_STAMP,

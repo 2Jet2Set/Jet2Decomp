@@ -19,6 +19,10 @@ its course in key frames. Also here: CCopSpawnView and the teleporters.
 #include "../Mission/CModel.hpp"
 
 #include "EventData.hpp"
+#include "../Core/GameHelpers.hpp"
+#include "../Hud/MessageWindowCalls.hpp"
+#include "../Musashi.hpp"
+#include "../Sound/CTrtADXStreamManagerXbox.hpp"
 
 // How an actor looks: which eyes, mouth and arms or head it shows
 struct EventLook {
@@ -255,26 +259,12 @@ extern void (CEventPlayer::*g_drawMovers[])(int entity, int phase, Motion * anim
 
 #include "EventMapping.hpp"
 
-void StopVoiceLines();
-void ResumeVoiceStream(int slot);
-void PrepareVoiceStream(int slot, int id);
-UINT GetVoiceLineState(int which);
-void FadeStream(int slot, UINT mode, float target, UINT frames);
-Motion * NewAnimation(Motion * anim, UINT frames);
-int  GetWindowState(int kind);
-void __cdecl SetBarsTarget(int target);
-void __cdecl SetBarsFrames(float frames);
-
 extern D3DRECT g_fullScreenViewport;
 extern D3DRECT g_eventFullScreenRect;
 
 #include "../../MUSASHI/CollisionPlane.hpp"
 struct ModelMesh;
 struct Motion;
-BOOL PoseTreeBlend(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend);
-void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
-float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 
 // A teleporter: two planes, and the way that one who crosses a plane is moved along
 struct Teleporter {
@@ -296,18 +286,10 @@ struct Teleporter {
 // The parts of a player's file for the look values 0 to 3
 extern int g_lookParts[3][4];
 
-BOOL StopSound(int handle);
 // The window of a subtitle by its style
 extern const int g_subtitleBoxes[];
 // The names of the speakers by language and character
 extern char * g_talkSpeakerNames[6][45];
-void TurnPage(int kind);
-void ShowTextMessage(int kind, int iconCharacter, UINT charDelay, char * str, int canSkip);
-int __cdecl MakeEventEffect(struct ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * direction);
-void __cdecl StopEffectEmission(int handle);
-void __cdecl SetEffectPosition(int handle, D3DVECTOR * position);
-void __cdecl SetEffectDirection(int handle, D3DVECTOR * direction);
-BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 
 extern D3DVECTOR g_clothSphereOffset2;
 extern D3DVECTOR g_clothSphereOffset1;
@@ -354,18 +336,6 @@ struct CCopSpawnView : CDrawBase {
 };
 
 int createCopSpawnView(CActBase * mssn, CopSpawnData * mssnData);
-
-int AngleDiff(int a, int b);
-void __cdecl EndEffect(int handle);
-void EndWindow(int kind);
-float __cdecl FSqrt(float x);
-int __cdecl ASin(float x);
-float __cdecl Lerp(float x, float y, float z);
-extern int g_texIndex;
-void FreeAnimation(void * ptr);
-void pauseMusicVoiceStreams(BOOL paused);
-void PauseVoiceLine(int paused);
-int TextureKeyForKind(int kind);
 
 UINT findInEventMappingArray(UINT targetId);
 

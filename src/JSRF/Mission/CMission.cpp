@@ -29,18 +29,19 @@ The order of the definitions, and which helpers are inline, decide the order of 
 #include "../Sound/CStageSoundQueue.hpp"
 #include "../Menu/CharacterGridMenu.hpp"  // MenuVertex
 #include "CGizaModel.hpp"
+#include "../Event/CFadeManager.hpp"
+#include "../Files/FileTypeReaders.hpp"
+#include "../Graffiti/GraffitiSoulViews.hpp"
+#include "../Hud/CSpriteChild.hpp"
+#include "CProgressObject.hpp"
 
 void __cdecl MissionCreate(UINT chapter, UINT idDigits34, BOOL loadOnly);
-
-extern CQuadBatch * g_quadBatch;
-
 
 // Defined behind the members that use them
 void __cdecl ClearGameFlags();
 void __cdecl createNextMission(UINT chapter, UINT mssnDigits34, BOOL loadOnly);
 inline CMission * nextMission();
 inline CStageObjectManager * stageObjectManager();
-UINT Random();
 
 // The debug font
 #include "../../MUSASHI/CMGameGLFont.hpp"
@@ -48,31 +49,6 @@ UINT Random();
 
 #include "../Sound/CSoundSources.hpp"
 
-// Declared here, as the headers of their files disagree on some of the prototypes
-void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall TransformVertex(float * out, float * v);
-void  __fastcall TransformNormal(float * out, float * v);
-void  __cdecl ShowWindowMenu(UINT ActID, int kind);
-int   __cdecl WindowMenuSelection(UINT windowID);
-void setMusic(int id, UINT fadeFrames);
-UINT GetMusicState();
-UINT GetJingleState();
-void  StopJingle();
-void  showReconnectNMessage(UINT controllerId);
-BOOL  IsMessageBoxAbsent();
-int   GetWindowState(int kind);
-void  TurnPage(int kind);
-void MakeChoiceBox(int * answer, int * choice);
-void  ShowTextMessage(int kind, int iconCharacter, UINT charDelay, char * str, int canSkip);
-DWORD IsMissionStartWindowClosed();
-void  EndAllEffects();
-extern CCarriedBall g_CarriedBall;
-void SetOverlayObjectFlags(UINT kinds, int on);
-void MakeMissionStartWindow(int confirmFlags);
-void __cdecl OpenBars(float frames);
-void __cdecl CloseBars(float frames);
-int  __cdecl IsWindowClearScreenGone(UINT ActID);
 // The event that plays a cut scene
 #include "../Event/ActSequence.hpp"
 #include "../Event/Event.hpp"
@@ -82,37 +58,11 @@ int  __cdecl IsWindowClearScreenGone(UINT ActID);
 #include "../Core/KeyframeAnimation.hpp"
 #include "../Files/Language.hpp"
 #include "../Input/PadHost.hpp"
-void  freeCurrentFile();
-void  ClearSoundSources();
-BOOL  SpawnMenuFromFlags(CActBase * lpParent, DWORD missionId);
-UINT  PlayerFlagCount(UINT playerIndex);
-void  ShowWindowClearScreen(UINT ActID, UINT clearType);
-void  SetFadeEndColour(DWORD packed, float fSpeed);
-void  SetFadeStartColour(DWORD packed);
-void __cdecl MakeWindowCounter(UINT ActID, int part, int count, int total, int unused);
-int   IsFadeOver();
-void  CreateUncoveredPause(CActBase * lpParent);
-BOOL  IsReadPending();
-BOOL  FileCheck(enum eFILETYPE fileType, UINT id);
-BOOL  FileQueue(enum eFILETYPE fileType, UINT id);
-void  __cdecl SetPlayerOverlay0(CmdArg * args, int flag);
-void  __cdecl SetScreenElement(CmdArg * args, int flag);
-void  EndWindow(int kind);
-void  playVoiceLine(UINT voiceLineId);
-void  playProfKClip(UINT clipID, UINT character, UINT flagsLeft);
 extern ePLAYERCHARID charIds[32];
 // Writes the flags of a command once its condition holds.
 #define WriteListenerFlags(cmd) g_SaveData.WriteStateFlags((cmd)->header.writes.flags, (cmd)->header.writes.count)
 BOOL __cdecl FindUnpluggedController(UINT * out);
 BOOL FindPressedController(UINT * out);
-UINT __cdecl TeamFlagCount(UINT team);
-
-BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
-void TransformVolume(D3DVECTOR * out, D3DVECTOR * in);
-int xyToAngle(float x, float y);
-int AngleDiff(int a, int b);
-int TurnAngle(int a, int b, int step);
-float Approach(float a, float b, float step);
 
 // Address: 0x0004A910
 // Status: matching
@@ -2491,8 +2441,6 @@ void CMission::StartCanCatch() {
 	nextSwitcherFunction = STATE_WAIT_CAN_CATCH;
 }
 
-BOOL AllFlagsTaken();
-
 // Address: 0x00056990
 // Status: matching
 // Runs the bin's listener commands: each one whose flag conditions hold tests something in the game (a timer,
@@ -3648,10 +3596,6 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 	}
 	return FALSE;
 }
-
-int FlagsLeft();
-int  FlagsTaken();
-int FlagTaker(UINT index);
 
 // The character of the player slot, or NULL.
 static __inline CPlayer * SlotPlayer(UINT slot) {
@@ -7783,12 +7727,8 @@ void (__fastcall * stepTable[CMissionManager::STEP_NUM])(CMissionManager *) = {
 
 // What the commands call; the headers disagree on some prototypes
 eACTID spawnPickupList(CActBase * parent, MissionBinPickupList * pickupList);
-int  newTalkCharLive(CMission * mssn, TalkCharacter * talkChar, UINT talkCharIndex, UINT talkEvent);
 int  SpawnMysteryTape(CActBase * parent, MysteryTapePlacement * param);
 int  SpawnSoul(CActBase * mssn, GraffitiSoul * soul);
-void SpawnGraffitiSoulView(CActBase * mssn, GraffitiSoul * soul);
-void ShowPlayerCountdown(CmdArg * args);
-void ScriptShowOverlay(CmdArg * args);
 
 // Address: 0x000585E0
 // Status: matching
@@ -9362,6 +9302,3 @@ void CMission::WaitPauseMenu() {
 	}
 }
 
-extern UINT g_activeController;
-
-extern CProgress * g_lpProgress;

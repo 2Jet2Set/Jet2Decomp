@@ -7,7 +7,7 @@ GAME OVER; 8 a disc, 9 a bar), 15 to 37 the names of the stages, 39 FLAG, 40 to 
 #define CCAPTION_HPP
 
 #include "../Effect/CLensFlare.hpp" // CModel, LightStack
-#include "../Menu/CharacterGridMenu.hpp" // Motion, FileGet
+#include "../Menu/CharacterGridMenu.hpp" // Motion
 #include "../../MUSASHI/MMatrix.hpp"
 
 // What a caption says (CCaption::kind)

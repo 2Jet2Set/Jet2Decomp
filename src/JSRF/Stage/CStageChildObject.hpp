@@ -7,7 +7,7 @@ is hit it flies off, falls, comes to rest, plays a motion and fades out.
 #define CSTAGECHILDOBJECT_HPP
 
 #include "CStageHitObject.hpp" // CStageHitObject (the parent), Motion, StageObjectPlacement, GetModelVisibility, PickContact
-#include "CMotionStageObject.hpp" // NewAnimation, PoseTreeBlend
+#include "CMotionStageObject.hpp" // NewAnimation
 #include "../Effect/CLensFlare.hpp" // CModel, CollisionQuery
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../../MUSASHI/MMatrix.hpp"

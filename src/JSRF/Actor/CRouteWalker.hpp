@@ -7,9 +7,9 @@ CRouteWalker (vtable 0x001CE320): the machine that walks a mission object along 
 
 #include "../Mission/MissionMachine.hpp" // MissionStateParams, CMissionObject, MissionPlayerState, CMissionGeometry
 #include "../Mission/MissionObjectManager.hpp" // g_graphSearch, g_missionPlayer, g_missionGeometry
-#include "../Mission/CMissionGeometry.hpp" // CMissionGeometry, vAddProd
+#include "../Mission/CMissionGeometry.hpp" // CMissionGeometry
 #include "CMissionObject.hpp" // CMissionObject, CMissionMember
-#include "../Player/PlayerHelpers.hpp" // vDiff, vNorm, vAdd
+#include "../Player/PlayerHelpers.hpp"
 #include "../Effect/CLensFlare.hpp" // CollisionQuery
 #include "../../MUSASHI/MMatrix.hpp"
 

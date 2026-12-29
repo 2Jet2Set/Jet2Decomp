@@ -281,11 +281,6 @@ char * g_saveScreenTitlesSpanish[2] = {
 	"Select a Media for Data Saving(Esp)", "Select a Media for Data Loading(Esp)"
 };
 
-extern char * g_saveScreenTitlesJapanese[2];
-extern char * g_saveScreenTitlesEnglish[2];
-extern char * g_saveScreenTitlesFrench[2];
-extern char * g_saveScreenTitlesGerman[2];
-extern char * g_saveScreenTitlesSpanish[2];
 // Address: 0x002259D8
 char ** g_saveScreenTitles[5] = {
 	g_saveScreenTitlesJapanese, g_saveScreenTitlesEnglish, g_saveScreenTitlesFrench, g_saveScreenTitlesGerman, g_saveScreenTitlesSpanish

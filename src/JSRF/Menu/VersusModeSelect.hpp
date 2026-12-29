@@ -7,7 +7,7 @@ The table of the versus games; the class is in CVersusModeSelect.hpp.
 
 #include <stdlib.h>
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp, CVersusMenu, XGetDevices
-#include "../Mission/RacePathManager.hpp"   // g_texIndexPerStage, IsFadeOver
+#include "../Mission/RacePathManager.hpp"   // g_texIndexPerStage
 #include "../../MUSASHI/MMatrix.hpp"
 
 // The number of pads at the last call of ReadPads

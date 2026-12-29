@@ -7,7 +7,7 @@ What PlayerHelpers.cpp needs; the methods are in CPlayer.hpp.
 
 #include "CPlayer.hpp"
 #include "../Mission/RacePathManager.hpp" // CSysRacePathManager, TrianglePlane, g_talkRegistry
-#include "../Mission/TalkCharLive.hpp" // TalkCharLive, TalkCharRecord, MatrixAngles
+#include "../Mission/TalkCharLive.hpp" // TalkCharLive, TalkCharRecord
 #include "../Mission/CTalkEvent.hpp" // CTalkEvent, PlayerCamera
 #include "../Mission/CMission.hpp" // PlayerStart
 #include "../Mission/CPaintModel.hpp" // CLayeredModel
@@ -17,33 +17,13 @@ What PlayerHelpers.cpp needs; the methods are in CPlayer.hpp.
 #include "PlayerEffects.hpp" // CPlayerEffects, CWindEffect, CSkateRibbon, CWallrideRibbon
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Actor/CSysTeleporterManager.hpp"
+#include "../Actor/CProjectile.hpp"
+#include "../Effect/RibbonTrail.hpp"
+#include "../Sound/TrtSoundXbox.hpp"
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-extern CSysPortalManager         g_PortalManager;
 extern CSysTeleporterManager     g_TeleporterManager;
-extern CSysPlaneRegionManager    g_PlaneRegionManager;
-extern CSysBoxRegionManager      g_BoxRegionManager;
-extern CSysExitNameRegionManager g_ExitNameRegionManager;
-extern CSysCameraRegionManager   g_CameraRegionManager;
-extern CSysDeathWarpManager      g_DeathWarpManager;
-extern CSysChallengeRegionManager g_ChallengeRegionManager;
-extern CSysRouteSectionManager           g_routeSectionManager;
-extern CPointRegistry           g_pointRegistry;
-extern CSysTagManager            g_lpTagManager;
-
-void  __fastcall vSum(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vVecProd(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-float __fastcall vNorm(D3DVECTOR * v);
-float __fastcall vNormalizedEx(D3DVECTOR * out, D3DVECTOR * v);
-float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
-float __fastcall Sin(int x);
-float __fastcall Cos(int x);
-float __cdecl    FSqrt(float x);
-
-// From one angle to the other, the short way
-int AngleDiff(int a, int b);
 
 #include "../../MUSASHI/CollisionPlane.hpp"
 
@@ -59,9 +39,6 @@ struct CollisionContact {
 	DWORD            madeBySphere; // 1 from SweepSphere, 0 from SweepBody
 };
 
-#include "../../MUSASHI/CollisionPlane.hpp"
-float __cdecl IntersectPlanes(float * out, float * planeA, float * planeB);
-
 // What SlopeAngle hands to IntersectLinePlane
 struct SlopeLine {
 	D3DVECTOR start;     // 0x00
@@ -69,10 +46,6 @@ struct SlopeLine {
 	D3DVECTOR direction; // 0x10
 	DWORD     unused_0x1C;
 };
-
-// The window of the player
-void __cdecl SetWindowParts(UINT ActID, UINT parts, int show);
-void __cdecl UpdateWindowSprite(UINT ActID, UINT key, D3DVECTOR * point, UINT operation);
 
 // What CPlayer::Spray makes (vtable 0x001CD048): after 60 frames it hands the two states to the tag
 struct CSprayTagTimer : CActBase {
@@ -102,7 +75,6 @@ struct PlayerRibbonParam {
 	float     alongEnd;
 	float     acrossSecond;
 };
-void MakeRibbon(CActBase * lpParent, eACTID ActID, struct TrailParam * param);
 
 // Draws the sprite of a point (made by CPlayer::CPlayer)
 struct CPointSprite : CActBase {
@@ -112,15 +84,6 @@ struct CPointSprite : CActBase {
 
 	virtual void DrawListDefault(unsigned phase);
 };
-
-UINT getMissionFlags5Inverted();
-
-void __fastcall vAdd(D3DVECTOR * u, D3DVECTOR * v);
-
-// By the handle of a sound
-BOOL IsSoundPlaying(int handle);
-BOOL StopSound(int handle);
-BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 
 // By MovementState, for Exec0Default; NULL for nothing
 typedef void (CPlayer::*MovementStateFunc)();
@@ -133,7 +96,8 @@ extern UINT g_holdBoneIndices[3];
 
 #include "../Mission/MissionWindowInterface.hpp"   // SetWindowExitName, SetWindowItemRoulette
 #include "../Menu/CPauseScreen.hpp"   // SetPauseMenuFlag
-void ThrowProjectile(D3DVECTOR * position, D3DVECTOR * direction, int target, int type);
+// Of the current matrix
+void MatrixAngles(int * angles);
 
 #include "CCarriedBall.hpp"
 #include "../Actor/CSysTeleporterManager.hpp"

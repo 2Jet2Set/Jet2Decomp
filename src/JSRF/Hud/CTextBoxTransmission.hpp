@@ -9,9 +9,6 @@ table and has a CTextBox write its text.
 #include "CScrollingTransmission.hpp" // DJKTransmissionInfo, the sound queue, CMessageWindow
 #include "../Sound/CharacterSoundTables.hpp"
 
-BOOL StopSoundOfBank(UINT id, UINT index);
-BOOL IsSoundPlaying(int handle);
-
 struct CTextBoxTransmission : CMessageWindow {
 	enum {
 		STATE_NEW,

@@ -9,9 +9,7 @@ CKeikan (vtable 0x001CE840): a policeman, a CSquadEnemy with parameters of its o
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams
 #include "../Files/EnemyFile.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-
-struct Motion;
-Motion * NewAnimation(Motion * anim, UINT frames);
+#include "../Core/KeyframeAnimation.hpp"
 
 struct CKeikan : CSquadEnemy {
 	CKeikan(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags);

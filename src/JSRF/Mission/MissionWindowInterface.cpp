@@ -6,6 +6,8 @@ The functions that reach a CMissionWindow by its action id; for an id outside th
 #include "CTalkEvent.hpp"   // PlayerCamera
 #include "../Hud/MessageWindowCalls.hpp"   // SetOverlayObjects, ShowOverlay
 #include "../Stage/CPointRegistry.hpp"
+#include "../Event/CFadeManager.hpp"
+#include "../Hud/CSpriteChild.hpp"
 
 // Address: 0x00106B90
 // Status: matching
@@ -311,11 +313,6 @@ BOOL __cdecl IsWindowItemRouletteDone(UINT ActID) {
 	}
 	return TRUE;
 }
-
-// Declared here: the headers of these redefine types of the others
-void SetFadeEndColour(DWORD packed, float fSpeed);
-void __cdecl CloseBars(float frames);
-void __cdecl OpenBars(float frames);
 
 // Address: 0x00107260
 // Status: matching

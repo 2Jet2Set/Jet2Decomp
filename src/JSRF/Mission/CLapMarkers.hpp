@@ -9,10 +9,8 @@ lap.
 
 #include "CRaceMarkers.hpp"   // CMission, CPlayerInput, CPlayer, g_charPortraitIds, g_charIconIds
 
-int __fastcall clamp(int x, int min, int max);
-
 #include "MissionStats.hpp"
-void FillPauseSummary(struct MissionStats * out);
+#include "../../MUSASHI/MMath.hpp"
 
 struct CLapMarkers : CActBase {
 	enum {

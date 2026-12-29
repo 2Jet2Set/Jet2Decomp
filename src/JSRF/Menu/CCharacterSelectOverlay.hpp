@@ -9,7 +9,7 @@ cells of the character table, and the previous, the current and the next charact
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp
 #include "CUncoveredPauseMenu.hpp"   // RacePathManager.hpp (RepeatTimer, CModel)
 #include "PauseScreen.hpp"   // g_portraitCharIds, g_charPortraitIds
-#include "../Hud/CTextBox.hpp"   // drawText, TextStringWidth
+#include "../Hud/CTextBox.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 // One of the 24 cells

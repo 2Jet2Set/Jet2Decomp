@@ -4,6 +4,7 @@ CSpreadingFire, a fire that spreads flame by flame from where a CFlameJet hit th
 
 #include <string.h>
 #include "CSpreadingFire.hpp"
+#include "../Mission/MissionObjectManager.hpp"
 
 // Address: 0x00217480
 static ColliderSpherePart g_flameSphereParts[1] = {

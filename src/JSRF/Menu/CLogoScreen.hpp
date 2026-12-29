@@ -11,9 +11,9 @@ CLogoScreen, the logos at the start of the game.
 #include "../Files/CFileLoader.hpp"
 
 #include "../../MUSASHI/CQuadBatch.hpp"
+#include "../Musashi.hpp"
 
 struct CDrawFactory;
-extern CDrawFactory * g_drawFactory;
 
 struct CLogoScreen : CDrawBase {
 	UINT                 logoDisplayState;         // 0x98, three steps for each logo

@@ -13,9 +13,6 @@ shoots at the player. CPlacedKigurumi derives from it.
 #include "../Stage/CSysTagManager.hpp" // TagData, g_lpTagManager
 #include "../../MUSASHI/MMatrix.hpp"
 
-struct Motion;
-Motion * NewAnimation(Motion * anim, UINT frames);
-
 // What the constructor reads of the record of the mission object
 struct PlacedEnemyRecord {
 	D3DVECTOR  position;   // 0x00

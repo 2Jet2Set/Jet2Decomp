@@ -13,7 +13,6 @@ and which live until the window lets them go.
 #include "../Mission/CModel.hpp"
 #include "../Player/Motion.hpp"
 #include "../Hud/HudLayout.hpp"
-extern BOOL g_alphaBlendEnabled;
 
 struct CCharacterIcon : CActBase {
 	enum {

@@ -15,10 +15,7 @@ missing to that number, "$n" a new line, "$x" and three digits a column, "$$" a 
 #include "../Files/Language.hpp"
 #include "../../MUSASHI/CDrawFactory.hpp"
 #include "../../MUSASHI/CMGameGL.hpp"
-
-extern int g_texIndexPerStage[4];
-extern BOOL g_alphaBlendEnabled;
-void WriteDigits(UINT value, UINT digits, int * out, int fill);
+#include "../Mission/CMissionWindow.hpp"
 
 // Address: 0x0003C150
 // Status: matching

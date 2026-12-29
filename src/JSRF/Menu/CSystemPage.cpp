@@ -233,11 +233,6 @@ char * g_saveSettingsNamesSpanish[2] = {
 	"Change Settings(Esp)"
 };
 
-extern char * g_saveSettingsNamesJapanese[2];
-extern char * g_saveSettingsNamesEnglish[2];
-extern char * g_saveSettingsNamesFrench[2];
-extern char * g_saveSettingsNamesGerman[2];
-extern char * g_saveSettingsNamesSpanish[2];
 // Address: 0x00225B04
 char ** g_saveSettingsNames[5] = {
 	g_saveSettingsNamesJapanese,

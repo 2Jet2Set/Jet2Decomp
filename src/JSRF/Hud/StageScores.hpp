@@ -8,7 +8,7 @@ What StageScores.cpp needs; the class is in CStageScores.hpp.
 #include <string.h>
 #include "../Menu/CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (CModel, Motion)
 #include "../Menu/CUncoveredPauseMenu.hpp"   // RacePathManager.hpp (CModel), TextStringWidth, drawTextNow
-#include "CTextBox.hpp"   // drawText
+#include "CTextBox.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/Language.hpp"
 
@@ -16,9 +16,7 @@ What StageScores.cpp needs; the class is in CStageScores.hpp.
 
 #include "../Menu/CBestScoreRow.hpp"
 #include "../SharedTables.hpp"
-
-extern UINT g_activeController;
-void showCharacterJoinMessage(int character, int controller);
+#include "../Input/PadHost.hpp"
 
 // The place of the preview sprite by cell, and by language the two lines on the buttons (A starts, B goes back)
 extern D3DVECTOR g_stageCellPositions[];

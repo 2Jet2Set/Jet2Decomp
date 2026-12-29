@@ -6,11 +6,11 @@ with a sound that follows the newest flame.
 #ifndef CSPREADINGFIRE_HPP
 #define CSPREADINGFIRE_HPP
 
-#include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, g_missionPlayer, vDist, IsSoundPlaying, MissionRecord, vDistSquared
+#include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, g_missionPlayer, vDist, IsSoundPlaying, MissionRecord
 #include "../Stage/CSysTagManager.hpp" // CEffectManager
 #include "../Player/CPlayer.hpp" // ColliderSphereQuery
-#include "../Mission/CMissionGeometry.hpp" // vAddProd
-#include "../Stage/CPointRegistry.hpp" // vNormalized
+#include "../Mission/CMissionGeometry.hpp"
+#include "../Stage/CPointRegistry.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 // One flame: where it is and how often the fire spread from it (0: not yet, 1: once,

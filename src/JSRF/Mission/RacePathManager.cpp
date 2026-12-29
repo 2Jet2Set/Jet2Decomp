@@ -6,8 +6,6 @@ CSysRacePathManager: the sections of a race's path, and the members whose sectio
 #include "RacePathManager.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
-extern UINT g_objectCount;
-
 // Address: 0x00066BB0
 // Status: matching
 // Builds a race path from the mission data and appends it to the list.

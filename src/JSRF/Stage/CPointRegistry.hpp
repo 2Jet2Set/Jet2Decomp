@@ -57,11 +57,6 @@ struct PointQuery {
 	PointQuery *   next;       // 0x68
 };
 
-float __fastcall Cos(int x);
-void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
-float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 float __fastcall DistanceXZ(float * point, float * query);
 
 // vtable 0x001CC618

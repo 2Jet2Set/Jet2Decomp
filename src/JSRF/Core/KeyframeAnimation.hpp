@@ -98,5 +98,6 @@ void DrawAnimated(CModel * drawer, ModelMesh * root, Motion * anim, float time, 
 void FreeAnimation(void * ptr);
 
 BOOL AdvanceMotionFrame(struct Motion * anim, float * out, float increment, BOOL clamp);
+Motion * NewAnimation(Motion * anim, UINT frames);
 
 #endif

@@ -5,6 +5,7 @@ CPlacedBarricade, a barricade of three parts, and the function that makes one pe
 #include "CPlacedBarricade.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
+#include "../Mission/MissionObjectManager.hpp"
 
 // Address: 0x000DB3E0
 // Status: matching

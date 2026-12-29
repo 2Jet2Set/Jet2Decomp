@@ -10,6 +10,9 @@ begin with "$", and waits for the buttons.
 #include "../Event/Action.hpp"
 #include "../Files/SaveData.hpp"
 #include "../SharedTables.hpp"
+#include "CTextRenderer.hpp"
+#include "../Mission/CMissionWindow.hpp"
+#include "../../MUSASHI/MMath.hpp"
 
 // A line of the message, filled by LayOutLines
 struct TextLine {
@@ -29,13 +32,7 @@ struct TextLine {
 	float y;
 };
 
-
 inline UINT TextLength(char * text);
-float TextStringWidth(float scale, char * text);
-int GetTextNumber(int row, int index);
-void WriteDigits(UINT value, UINT digits, int * out, int fill);
-int rint(float x);
-void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 
 struct CChoiceBox;
 

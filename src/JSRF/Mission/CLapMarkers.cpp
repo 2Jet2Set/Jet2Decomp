@@ -6,8 +6,6 @@ CLapMarkers, which shows how far each player of a versus race has got.
 #include "../Menu/CVersusMenu.hpp"
 #include "../Player/CPlayer.hpp"
 
-extern BOOL g_alphaBlendEnabled;
-
 // Address: 0x0010B740
 // Status: matching
 // Sets the team of each marker by eGLOBAL_VERSUSTEAMS, then its kind: from the characters of the players in

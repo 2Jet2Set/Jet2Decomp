@@ -19,6 +19,8 @@ Its other files are declared in the headers that include this one.
 #include "Files.hpp"
 #include "../Mission/CGizaModel.hpp"
 #include "../Mission/CMission.hpp" // MissionBin
+#include "../Event/Event.hpp"
+#include "../Sound/TrtSoundXbox.hpp"
 
 struct EventData;
 
@@ -41,12 +43,6 @@ struct LoadedMissionDat {
 	BatchDrawRecord **      drawRecords;      // 0x10, a BatchDrawRecord for each
 	UINT                    count;            // 0x14, from the mission file
 };
-
-void resolveMissionBinPtrs(MissionBin * mssn);
-
-
-// Texture stage key for a draw kind: 0x100 for 0, 0x101 for 1, else -1
-int TextureKeyForKind(int kind);
 
 // Misc files //////////////////////////////////////////////////////////////////
 
@@ -612,13 +608,5 @@ struct FileManager : CActBase {
 	void MakeLogoTextures(FileSection * file);
 	BOOL readLogo();
 };
-
-// People sound effects
-char * makeSoundEffectFilepath(int id);
-UINT AddWavInfo(UINT id, void * fileBuf);
-BOOL ReleaseWavInfo(UINT id);
-
-// Frees a buffer that VirtualAlloc made
-void virtualFree(void * ptr);
 
 #endif

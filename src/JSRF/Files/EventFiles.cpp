@@ -16,9 +16,6 @@ struct EventBinData {
 	PlayerPart cloths[1];           // 0x1648
 };
 
-void freeCurrentFile();
-void RelocateSection(FileSection * file);
-
 // Address: 0x00028860
 // Status: matching
 // Frees the files and the tables of an enemy (the models are deleted through their

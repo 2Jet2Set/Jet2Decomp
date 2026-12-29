@@ -6,8 +6,6 @@ CStage, the action that draws a loaded stage file and registers its collisions.
 #include "CStageRegions.hpp"
 #include "../Mission/CMission.hpp" // eMISSIONEFFECT
 
-UINT getMissionFlags5Inverted();
-
 // Address: 0x00074BD0
 // Status: matching
 // Takes the stage file and hands its regions to g_stageRegions.

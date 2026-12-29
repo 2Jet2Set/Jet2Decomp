@@ -148,18 +148,6 @@ void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
 // Status: matching
 // Symbol: ??_GCMissionPausePanel@@UAEPAXI@Z
 
-extern char * g_stagePanelTextsJa[3];
-
-extern char * g_stagePanelTextsEn[3];
-
-extern char * g_stagePanelTextsFr[3];
-
-extern char * g_stagePanelTextsGer[3];
-
-extern char * g_stagePanelTextsEsp[3];
-
-extern char ** g_stagePanelTexts[5];
-
 // Address: 0x002219F4
 char * g_stagePanelTextsJa[3] = {
 	"\203Q\201[\203\200\202\311\202\340\202\307\202\351",
@@ -195,11 +183,6 @@ char * g_stagePanelTextsEsp[3] = {
 	"ROTATE MAP(Esp)"
 };
 
-extern char * g_stagePanelTextsJa[3];
-extern char * g_stagePanelTextsEn[3];
-extern char * g_stagePanelTextsFr[3];
-extern char * g_stagePanelTextsGer[3];
-extern char * g_stagePanelTextsEsp[3];
 // Address: 0x00221A30
 char ** g_stagePanelTexts[5] = {
 	(char * *)g_stagePanelTextsJa,

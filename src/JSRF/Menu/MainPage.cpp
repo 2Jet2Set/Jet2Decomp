@@ -276,11 +276,6 @@ char * g_mainPageHintsSpanish[6] = {
 	"You wanna go for a test run?(Esp)"
 };
 
-extern char * g_mainPageHintsJapanese[6];
-extern char * g_mainPageHintsEnglish[6];
-extern char * g_mainPageHintsFrench[6];
-extern char * g_mainPageHintsGerman[6];
-extern char * g_mainPageHintsSpanish[6];
 // Address: 0x00225618
 char ** g_mainPageHints[5] = {
 	(char * *)g_mainPageHintsJapanese,

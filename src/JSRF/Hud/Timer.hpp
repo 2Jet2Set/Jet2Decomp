@@ -7,7 +7,7 @@ Timer, the message box CMessageBox with ShowMessage, and the portals of a stage 
 
 #include "../Event/Action.hpp"
 #include "../Mission/RacePathManager.hpp" // SegmentRecord, TrianglePlane, ioMessages, g_activeController
-#include "../Menu/CUncoveredPauseMenu.hpp" // CModel, drawTextNow, TextStringWidth
+#include "../Menu/CUncoveredPauseMenu.hpp" // CModel
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>
 #include "../Actor/CSysPortalManager.hpp"
@@ -68,17 +68,6 @@ enum eSAVELOADERR {
 	eSAVELOADERR_DAMAGED
 };
 
-BOOL IsMessageBoxAbsent();
-void ShowMessage(char * msg, int timeout, DWORD flags, int controller);
-void showInsufficientMemory(int controller);
-void showUnableToLoadGraffiti(int controller);
-void showReconnectNMessage(UINT controllerId);
-void showReconnectNAndStartMessage(UINT controllerId);
-void showReconnectNAndStartAsActiveMessage(UINT controllerId);
-void showReconnectControllerMessage();
-void showCharacterJoinMessage(int character, int controller);
-void ShowProblemWithDisc();
-
 // A portal: two planes and the position it leads to
 struct Portal {
 	TrianglePlane   a;           // 0x00
@@ -89,9 +78,5 @@ struct Portal {
 };
 
 #include "../Actor/PortalMember.hpp"
-extern CSysPortalManager g_PortalManager;
-
-float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
-
 
 #endif

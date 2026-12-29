@@ -7,9 +7,6 @@ FireKaijinAnimation.cpp.
 #include "CFireKaijin.hpp"
 #include "../Files/Files.hpp"
 
-
-extern RouteState g_fireKaijinStates[12];
-
 // Address: 0x002171B8
 static TagMarkSource g_fireKaijinTagMark = {
 	{ {

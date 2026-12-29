@@ -16,9 +16,6 @@ struct BankSound {
 	UINT index;
 };
 extern BankSound g_stageSounds[];
-BOOL StopSoundOfBank(UINT id, UINT index);
-
-int __cdecl playSound(UINT bank, UINT soundID, D3DVECTOR * position);
 
 struct QueuedSound {
 	UINT      sound;

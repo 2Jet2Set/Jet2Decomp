@@ -8,7 +8,7 @@ made by the mission's commands, and the members, one per CPlayer, that are teste
 
 #include <stddef.h>
 #include <xtl.h>
-#include "CSysBoxRegionManager.hpp" // AreaVolume, IsInVolume
+#include "CSysBoxRegionManager.hpp" // AreaVolume
 
 // What a member is doing, by CPlayer
 enum eCHALLENGESTATE {

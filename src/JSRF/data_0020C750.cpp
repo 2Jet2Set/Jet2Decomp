@@ -5,8 +5,6 @@ Data only: the table and the global at the end of the object of TalkTriggers.cpp
 
 #include "Mission/CTalkRegistry.hpp"
 
-
-extern DWORD g_keyIds[26];
 // Address: 0x0020C6E8
 DWORD g_keyIds[26] = {
 	0, 1, 2, 3, 4, 5, 6, 7,

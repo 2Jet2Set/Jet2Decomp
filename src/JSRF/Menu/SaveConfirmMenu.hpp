@@ -7,13 +7,10 @@ The messages of the save screens; the class CSaveConfirmMenu is in CSaveConfirmM
 
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (Language)
 #include "../Effect/CLensFlare.hpp"   // CModel, LightStack
-#include "../Hud/CTextBox.hpp"   // drawText, rint
+#include "../Hud/CTextBox.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 #include "CSaveMenu.hpp"
-
-// Messages of the save screen by language (char **[5])
-extern char ** saveScreenMessages[5];
 
 #include "CSaveConfirmMenu.hpp"
 

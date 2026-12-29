@@ -9,6 +9,7 @@ collision sphere or box.
 #include "CStageParentObject.hpp" // ColliderBox, CModel, StageObjectPlacement, CStageObjectManager
 #include "../Actor/CSwingDoors.hpp" // Motion
 #include "../../MUSASHI/MMatrix.hpp"
+#include "../Core/KeyframeAnimation.hpp"
 
 // The record of the stage object file that the placement of an object selects
 struct MotionSetRecord {
@@ -142,10 +143,5 @@ extern MotionEntryUpdate g_secondUpdateMethods[3];
 // Whether a model has to be sorted; with bit 3 of the action's flags such an object
 // becomes an action of its own.
 int IsSortedModel(UINT modelKey);
-
-Motion * NewAnimation(Motion * anim, UINT frames);
-// Poses a model by the sum of two motions
-void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
-void FreeAnimation(void * ptr);
 
 #endif

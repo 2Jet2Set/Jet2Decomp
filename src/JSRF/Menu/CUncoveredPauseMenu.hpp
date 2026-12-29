@@ -13,19 +13,15 @@ the title screen and the ending, with its camera CDemoCamera.
 
 #include "CEndingPicturesParent.hpp"
 #include "../Hud/HudLayout.hpp"
-
+#include "../Hud/CTextRenderer.hpp"
+#include "../Sound/CTrtADXStreamManagerXbox.hpp"
 
 // By language
 extern char ** g_uncoveredMenuTexts[5];
-extern int g_texIndex;
 
-float __fastcall Cos(int x);
 int  DegreesToAngle(float degrees);
 int  __fastcall ClampUnsigned(int x, int min, int max);
 int  __fastcall LerpColour(int from, int to, float t);
-float TextStringWidth(float scale, char * text);
-void drawTextNow(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
-void showReconnectNAndStartAsActiveMessage(UINT controllerId);
 
 struct CUncoveredPauseMenu : CDrawBase {
 	enum {
@@ -156,11 +152,5 @@ struct CPlayDemo : CActBase {
 	virtual ~CPlayDemo();
 	virtual void Exec0Default();
 };
-
-void MissionCreate(UINT chapter, UINT idDigits34, BOOL loadOnly);
-BOOL IsMissionLoaded();
-BOOL setupMssnFromBin(BOOL loadBin);
-void setMusic(int id, UINT fadeFrames);
-UINT GetMusicState();
 
 #endif
