@@ -1106,8 +1106,7 @@ void CEventPlayer::DrawHayashi(int entity, int phase, Motion * animation, float 
 			object->Draw(0, 0);
 		}
 		int look[3];
-		int i = 0;
-		for (; i <= 2; i++) {
+		for (int i = 0; i <= 2; i++) {
 			look[i] = actor->look.value[i];
 			if (look[i] < 0) {
 				look[i] = 0;

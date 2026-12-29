@@ -161,8 +161,6 @@ DWORD CTextureSlots::ParseTexture(void * texData) {
 // Status: matching
 // Makes a new key (0x10000-0x100FF, skipping keys in use) with a render
 // target of size by size pixels in its slot (flags 0x21002); returns the key.
-// Taking the node as this->freeHead->freeNext (not node->freeNext) gives the
-// original store of node->next before the lea of its address.
 UINT CTextureSlots::CreateRenderTargetKey(UINT size) {
 	TextureSlot * node;
 	UINT key;
@@ -181,7 +179,7 @@ UINT CTextureSlots::CreateRenderTargetKey(UINT size) {
 	UINT bucket = key & 0xFF;
 	if (this->freeHead != NULL) {
 		node = this->freeHead;
-		this->freeHead = this->freeHead->freeNext;
+		this->freeHead = node->freeNext;
 		if (this->freeHead == NULL) {
 			this->freeTail = NULL;
 		}
@@ -228,7 +226,7 @@ UINT CTextureSlots::CreateBlankTextureKey(UINT size) {
 	UINT bucket = key & 0xFF;
 	if (this->freeHead != NULL) {
 		node = this->freeHead;
-		this->freeHead = this->freeHead->freeNext;
+		this->freeHead = node->freeNext;
 		if (this->freeHead == NULL) {
 			this->freeTail = NULL;
 		}
@@ -272,22 +270,19 @@ CTextureSlots g_textureSlots;
 // Loads texture into the slot of key 0x102 or 0x103 (index 0 or 1), taking a
 // node and a slot for the key first if it has none. Without a free node the
 // original reads the slot through a null pointer.
-// The found node goes through its own variable and the free list head is
-// reread through this->freeHead: other forms swap eax and edx.
 UINT CTextureSlots::LoadFixedKeyTexture(int index, UINT texture) {
 	UINT key = g_fixedTextureKeys[index];
 	UINT bucket = key & 0xFF;
 	TextureSlot * node;
-	for (TextureSlot * found = this->buckets[bucket]; found != NULL; found = found->next) {
-		if (found->key == key) {
-			node = found;
+	for (node = this->buckets[bucket]; node != NULL; node = node->next) {
+		if (node->key == key) {
 			goto load;
 		}
 	}
-	node = NULL;
+	node = NULL; // it is NULL already, but without the line the function compiles differently
 	if (this->freeHead != NULL) {
 		node = this->freeHead;
-		this->freeHead = this->freeHead->freeNext;
+		this->freeHead = this->freeHead->freeNext; // node->freeNext compiles differently here
 		if (this->freeHead == NULL) {
 			this->freeTail = NULL;
 		}
