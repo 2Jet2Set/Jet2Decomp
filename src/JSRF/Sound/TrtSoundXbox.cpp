@@ -441,11 +441,8 @@ BOOL IsSoundOfBankPlaying(UINT bank, UINT soundID) {
 
 // Address: 0x00118780
 // Status: matching
-// Quality: stand-in (a volatile cast forces the second load of wavInfoArrs[i] for the id)
-// The original reloads wavInfoArrs[i] for the id, though the loop test has just read it. The volatile cast is a stand-in
-// for whatever stopped the reuse; with no id local the temporaries rotate. Two paths to the slot give the reload too
-// (`WavInfo ** wav = &sndMgr->wavInfoArrs[i];` in the outer loop, the count read through it), but the call's scratch
-// registers then start one later (edx where the original has ecx), with or without an id local.
+// Quality: stand-in (the bank is read by two paths, as the original reads it twice, and the id and index go through a
+// pair for the registers of the call; a constructor or an inline that makes the pair gives the same code)
 // Pauses or resumes every sound of every bank: PauseSound of the device (slot 0x60) with the argument.
 BOOL PauseAllSounds(int paused) {
 	CTrtSoundXbox * sndMgr = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
@@ -453,9 +450,12 @@ BOOL PauseAllSounds(int paused) {
 		return FALSE;
 	}
 	for (UINT i = 0; i < sndMgr->wavInfoArrCount; i++) {
-		for (UINT j = 0; j < sndMgr->wavInfoArrs[i]->count; j++) {
-			int id = (*(WavInfo * volatile *)&sndMgr->wavInfoArrs[i])->id;
-			g_soundSystem->PauseSound(id, j, paused);
+		WavInfo ** slot = &sndMgr->wavInfoArrs[i];
+		for (UINT j = 0; j < (*slot)->count; j++) {
+			struct { UINT id; UINT index; } sound;
+			sound.id = sndMgr->wavInfoArrs[i]->id;
+			sound.index = j;
+			g_soundSystem->PauseSound(sound.id, sound.index, paused);
 		}
 	}
 	return TRUE;

@@ -780,6 +780,11 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   with the way another reads its arguments: at 0x585E0 the 15 pairs of six cases follow from whether the player's path
   and recording are read through `cmd` or `calls[index]`. They turn in groups, so compare all pairs of the function at
   once, not the first difference.
+- **The loops of a function count too**, by whether they share a counter, and so does a loop of one, which leaves no
+  loop behind. In freeMisc (0x30230) one `UINT k;` for all loops turns the pair of the fourth loop and that of the
+  sixth; the arrays of one behind them, walked by `for (k = 0; k < 1; k++)`, turn the sixth back. None of twenty other
+  wordings of the fourth loop turns its pair. So with a single turned pair among several loops, try the counters
+  shared and apart before anything else.
 - **Two members of one structure** go by offset, higher first (with a hash of the base). `(p->pos - n + p->len)` loads
   `pos` (0x50) before `len` (0x28) in every spelling. Through a pointer parameter of an expanded function the base is
   the helper's own, and the order turns round.
@@ -1143,6 +1148,11 @@ a repeated test or a duplicated arm. Smilebit writes both often ([Control flow](
   constant (CModel 0x47410, 0x11E420, 0x21F30). A 1 or 0 pushed by a branch is the call written once per value.
   `mov ecx, this` ahead of a push that both arms reach is the call written in each arm (0x1358B0), and an argument
   pushed before the test is a call written in each branch (FAbs, 0xBFA20).
+- **Equal arms with registers of their own.** Two arms with the same text are merged before registers are given out. A
+  local value of two words (a struct or an array) that is set and read ahead of them keeps them apart, and only what
+  the registers still make equal is joined at the end: AddHighScore (0x3B7E0) splits the stage id into its two halves
+  first, where its siblings write the index in one expression. The value has to be read; an unused one changes nothing,
+  nor does a pair of scalars.
 - **Identical arms.** A value reloaded and never used, or a branch where a `setcc` would be expected, is an if/else with
   identical arms, merged after allocation and if-conversion. A compare against memory vanishes, and a compare of a
   register leaves its dead load (0x130BA0, 0x130FD0, 0x2BFF0, 0x34830; identical-arm stores in 0xCA1C0

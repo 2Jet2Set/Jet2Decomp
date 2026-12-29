@@ -1788,26 +1788,25 @@ BOOL FileManager::readMisc() {
 
 // Address: 0x00030230
 // Status: matching
-// Quality: stand-in (the texture keys walked by a byte offset over the array)
 // Frees the Misc table being built (miscFilesLoading) and the one in use
 // (miscFiles): the textures, the copies of the data, the models, Misc.bin
-// and the table itself, and Misc.dat. The first loop over the texture keys
-// of the table in use steps a byte offset over the array (the other loops index); written
-// with an index it addresses the keys with the registers swapped.
+// and the table itself, and Misc.dat.
 void FileManager::freeMisc(UINT id) {
+	UINT k;
+
 	if (this->miscFilesLoading != NULL) {
-		for (UINT k = 0; k < 3; k++) {
+		for (k = 0; k < 3; k++) {
 			if (this->miscFilesLoading->textureKeysFirst[k] != 0) {
 				g_textureSlots.ReleaseTexture(this->miscFilesLoading->textureKeysFirst[k]);
 			}
 		}
-		for (UINT k = 0; k < this->miscFilesLoading->textureCount; k++) {
+		for (k = 0; k < this->miscFilesLoading->textureCount; k++) {
 			if (this->miscFilesLoading->textures[k] != 0) {
 				g_textureSlots.ReleaseTexture(this->miscFilesLoading->textures[k]);
 			}
 		}
 		this->miscFilesLoading->textureCount = 0;
-		for (UINT k = 0; k < 18; k++) {
+		for (k = 0; k < 18; k++) {
 			if (this->miscFilesLoading->partTextures[k] != NULL) {
 				operator delete(this->miscFilesLoading->partTextures[k]);
 			}
@@ -1826,18 +1825,18 @@ void FileManager::freeMisc(UINT id) {
 		this->miscDat = NULL;
 	}
 	if (this->miscFiles != NULL) {
-		for (UINT k = 0; k < sizeof(this->miscFiles->textureKeysFirst); k += sizeof(DWORD)) {
-			if (*(DWORD *)((BYTE *)this->miscFiles->textureKeysFirst + k) != 0) {
-				g_textureSlots.ReleaseTexture(*(DWORD *)((BYTE *)this->miscFiles->textureKeysFirst + k));
+		for (k = 0; k < 3; k++) {
+			if (this->miscFiles->textureKeysFirst[k] != 0) {
+				g_textureSlots.ReleaseTexture(this->miscFiles->textureKeysFirst[k]);
 			}
 		}
-		for (UINT k = 0; k < this->miscFiles->textureCount; k++) {
+		for (k = 0; k < this->miscFiles->textureCount; k++) {
 			if (this->miscFiles->textures[k] != 0) {
 				g_textureSlots.ReleaseTexture(this->miscFiles->textures[k]);
 			}
 		}
 		this->miscFiles->textureCount = 0;
-		for (UINT k = 0; k < 18; k++) {
+		for (k = 0; k < 18; k++) {
 			if (this->miscFiles->partTextures[k] != NULL) {
 				operator delete(this->miscFiles->partTextures[k]);
 			}
@@ -1845,17 +1844,21 @@ void FileManager::freeMisc(UINT id) {
 				delete this->miscFiles->models[k];
 			}
 		}
-		if (this->miscFiles->gizaPartTextures[0] != NULL) {
-			operator delete(this->miscFiles->gizaPartTextures[0]);
+		for (k = 0; k < 1; k++) {
+			if (this->miscFiles->gizaPartTextures[k] != NULL) {
+				operator delete(this->miscFiles->gizaPartTextures[k]);
+			}
+			if (this->miscFiles->gizaModels[k] != NULL) {
+				delete this->miscFiles->gizaModels[k];
+			}
 		}
-		if (this->miscFiles->gizaModels[0] != NULL) {
-			delete this->miscFiles->gizaModels[0];
-		}
-		if (this->miscFiles->shadowPartTextures[0] != NULL) {
-			operator delete(this->miscFiles->shadowPartTextures[0]);
-		}
-		if (this->miscFiles->shadowModels[0] != NULL) {
-			delete this->miscFiles->shadowModels[0];
+		for (k = 0; k < 1; k++) {
+			if (this->miscFiles->shadowPartTextures[k] != NULL) {
+				operator delete(this->miscFiles->shadowPartTextures[k]);
+			}
+			if (this->miscFiles->shadowModels[k] != NULL) {
+				delete this->miscFiles->shadowModels[k];
+			}
 		}
 		if (this->miscFiles->fileBuf != NULL) {
 			VirtualFree(this->miscFiles->fileBuf, 0, MEM_RELEASE);

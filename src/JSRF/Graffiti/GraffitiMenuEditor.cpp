@@ -435,12 +435,10 @@ void CGraffitiMenu::EraseAll() {
 
 // Address: 0x00131720
 // Status: matching
-// Quality: stand-in (the left and top of the quad go through double locals so that the stores share a narrowed value)
+// Quality: stand-in (the left and top of the quad go through double locals: as floats they are stored in another order)
 // Draws the cursor of the editor: the colours of its outline blink every 16 frames; the bitmap of the brush size (or,
 // with the stamp picker, the stamp) is painted into the 32 by 32 texture with the blinking colour, and a quad of
 // that texture is placed at the brush.
-// The quad's edges are locals declared at their first store: left and top are doubles, so that each store narrows
-// its copy and the two vertices that share a coordinate share the narrowed value; right and bottom are floats.
 void CGraffitiMenu::DrawBrushCursor() {
 	UINT t = (this->blink + 1) & 0x1F;
 	this->blink = t;
@@ -550,22 +548,20 @@ void CGraffitiMenu::DrawBrushCursor() {
 		this->brushCursorVertices[0].specular = 0;
 		this->brushCursorVertices[0].u = 0;
 		this->brushCursorVertices[0].v = 0;
-		float right = side + x;
-		this->brushCursorVertices[1].x = right;
+		this->brushCursorVertices[1].x = side + x;
 		this->brushCursorVertices[1].y = top;
 		this->brushCursorVertices[1].colour = 0xFFFFFFFF;
 		this->brushCursorVertices[1].specular = 0;
 		this->brushCursorVertices[1].u = side;
 		this->brushCursorVertices[1].v = 0;
 		this->brushCursorVertices[2].x = left;
-		float bottom = side + y;
-		this->brushCursorVertices[2].y = bottom;
+		this->brushCursorVertices[2].y = side + y;
 		this->brushCursorVertices[2].colour = 0xFFFFFFFF;
 		this->brushCursorVertices[2].specular = 0;
 		this->brushCursorVertices[2].u = 0;
 		this->brushCursorVertices[2].v = side;
-		this->brushCursorVertices[3].x = right;
-		this->brushCursorVertices[3].y = bottom;
+		this->brushCursorVertices[3].x = side + x;
+		this->brushCursorVertices[3].y = side + y;
 		this->brushCursorVertices[3].colour = 0xFFFFFFFF;
 		this->brushCursorVertices[3].specular = 0;
 		this->brushCursorVertices[3].u = side;

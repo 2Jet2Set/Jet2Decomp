@@ -153,7 +153,7 @@ void CStaminaGauge::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->phase) {
 	case 2: {
-		this->value = (float)(UINT)owner->GetPlayerWord(1);
+		this->value = (float)(UINT)owner->GetPlayerWord(ePLAYERWORD_STAMINA);
 		if (this->value > this->maximum) {
 			this->value = this->maximum;
 		}

@@ -1215,19 +1215,15 @@ CSaveData g_SaveData;
 
 // Address: 0x0003B7E0
 // Status: matching
-// Quality: stand-in (the stage index computed through a two-word key array that only keeps the two arms apart)
-// The two arms are complete copies in the original with different registers
-// (lpScore in edi and the shift temporary in ebp for times, ebp and ebx for
-// points), joined only at the last byte store. With the plain stage index
-// expression VC7 merges the whole insertion of both arms (or, with a signed
-// shift index in one arm, steps its pointer with add ecx, -8). Computing the
-// index through a two-element key array (high word, then key) keeps the arms
-// apart; scalar locals, an inline helper and other array layouts do not.
+// Quality: stand-in (the stage id split into a struct of two words, which only keeps the two arms apart)
+// Puts the score among the five best of the stage and the test run, if it is one, and flags it as the latest.
+// The two arms have registers of their own in the original. With the index written out as in the other functions the
+// compiler merges them; an array set the same way, or a small class, keeps them apart as the struct does.
 void CSaveData::AddHighScore(DWORD dwStageId, eTESTRUN Type, STestRunScoreUnpacked * lpScore) {
-	DWORD key[2];
-	key[1] = dwStageId >> 0x10;
-	key[0] = (dwStageId & 0xffff) % 10 + (key[1] % 10) * 10;
-	DWORD dwStageIndex = g_stageIdToStageIndex[key[0]];
+	struct { DWORD dwMinor; DWORD dwMajor; } Id;
+	Id.dwMinor = dwStageId;
+	Id.dwMajor = dwStageId >> 0x10;
+	DWORD dwStageIndex = g_stageIdToStageIndex[(Id.dwMinor & 0xffff) % 10 + (Id.dwMajor % 10) * 10];
 
 	// Only the score added by this call is flagged as most recent
 	memset(m_bMostRecentHighScore, 0, sizeof m_bMostRecentHighScore);

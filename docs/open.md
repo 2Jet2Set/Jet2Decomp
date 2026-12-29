@@ -125,11 +125,13 @@ point at the real forms:
 ### Identical arms behind an invented test
 
 0x12CB40 tests something only to have two equal arms. The compiler merges equal arms after giving out registers, so
-the original had a real test whose arms became equal, as RtlCreateHeap's alignment test does. Its two siblings
-(0x2D480, 0x135D00) have the same text and the same code with or without the test, so they don't tell. A store that
-seems to need both arms can stand for a local the original read first: the CModel siblings 0x3E230 and 0x425D0 store
-once behind the kind test when `MeshDescription * model = node->model;` is read first, as their out-of-line sibling
-0x40590 reads it.
+the original had a real test whose arms became equal, as RtlCreateHeap's alignment test does. It isn't one of
+`fromHardDisk`, which nothing else reads: every form of that leaves a load. The types of the digits, an array or a
+struct for them, an inline for the split or the name, and reading the number from the member change nothing. Its two
+siblings (0x2D480, 0x135D00) have the same text and the same code with or without the test, so they don't tell. A
+store that seems to need both arms can stand for a local the original read first: the CModel siblings 0x3E230 and
+0x425D0 store once behind the kind test when `MeshDescription * model = node->model;` is read first, as their
+out-of-line sibling 0x40590 reads it.
 
 ### Pointer barriers and views
 
@@ -153,12 +155,11 @@ g_fadeOverlayQuad can carry it.
   expressions and the span gives the whole direction; the position's x and y then add up in the other order.
 - FileManager::readSprNorm (0x348A0): the one zero of state 0x14 is in a register, so that state had a second zero that
   went late. Comparisons with the state, loops and other ends of the states 0x13 and 0x14 go early.
-- FileManager::freeMisc (0x30230): `miscFiles->textureKeysFirst[k]` in the second loop of its kind has base and index
-  turned round, and so has every wording of the loops ahead of it.
 - CPlayer::PlayerContactSide (0x8A730): one of twenty exits is kept apart by a jump. Returns, breaks and arms in every
-  other place merge the calls differently.
-- PauseAllSounds (0x118780): the bank is loaded again for its id. Two paths to it give the load and move the scratch
-  registers by one.
+  other place merge the calls differently. The result set after the angle in that arm keeps it apart without a jump, but
+  clears ebx after the call.
+- PauseAllSounds (0x118780): the bank is loaded again for its id. Two paths to it give the load, and a value of two words
+  for the id and the index the registers; no inline tried gives both.
 - CGraffitiMenu::DrawBrushCursor (0x131720): with x a double and y a float the quad is the original's, but the factors
   of x become doubles.
 - CGraffitiMenu::WatchControllers (0x1274D0): two plain stores of 0 and 1 become a `setne`. Behind a second test
@@ -167,8 +168,8 @@ g_fadeOverlayQuad can carry it.
   references to the corners, used alike for x and y, leave one store too early in every combination.
 - PoseFromCursor (0x5DAB0): the two frames in an array decide a stack slot; about 2,000 forms without it leave a
   branch turned round at best.
-- AddHighScore (0x3B7E0) needs a value of two elements ahead of its switch, and FillStageItems (0x756E0) turns round the
-  last loop's operands only.
+- FillStageItems (0x756E0): the address pairs of three loops turn as one group. Items read through a small accessor leave
+  the last loop's alone; the counters, one helper for the four loops and some 1,000 mixes of plain wordings don't settle it.
 - CStreamSound's FinishRegion (0x170A50): a read's result is used again on the way out and folds to `S_OK`. It matches
   with `return hr == 0x8000000A ? S_OK : hr;`. A test that the compiler removes only late still counts in the
   allocator and leaves no code, whereas a test of a local under a test of the same local is removed early.
