@@ -624,7 +624,7 @@ CTrain::CTrain(CMissionObject * owner) {
 	memset(this->tagFractions, 0, sizeof(this->tagFractions));
 	memset(this->tagOffsets, 0, sizeof(this->tagOffsets));
 	memset(this->lastTagFractions, 0, sizeof(this->lastTagFractions));
-	this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
+	this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 	owner->speed = 0.0f;
 	this->releasePoint = 0;
 	this->sounds[2] = -1;

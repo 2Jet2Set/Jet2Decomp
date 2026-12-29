@@ -161,7 +161,7 @@ BOOL CPlayerInput::FindPath(RouteTarget * target, D3DVECTOR * from, D3DVECTOR * 
 		}
 		for (UINT n = 0; n < graph->nodeCount; n++) {
 			PathNode * node = graph->nodes + n;
-			if (node->kind == 0 && IsInVolume(to, (D3DVECTOR *)(graph->nodes + n))) {
+			if (node->kind == ePATHNODE_GO && IsInVolume(to, (D3DVECTOR *)(graph->nodes + n))) {
 				path[0] = n;
 				if (this->SearchGraph(graph, &graph->nodes[n], from, path, 1, 0.0f, to, &best, g)) {
 					found = TRUE;
@@ -302,16 +302,16 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 		for (int k = 0; k < this->pathNodeCount; k++) {
 			PathNode * node = &graph->nodes[this->pathNodes[k]];
 			if (IsInVolume(&player->position, (D3DVECTOR *)node)) {
-				if (this->pathGoalNode == this->pathNodes[k] && node->kind == 0) {
+				if (this->pathGoalNode == this->pathNodes[k] && node->kind == ePATHNODE_GO) {
 					input->stickAngle = xyToAngle(this->pathGoal.x - player->position.x, this->pathGoal.z - player->position.z);
 					input->stickMagnitude = (int)(node->stickMagnitude * 65535.0f);
 					this->nodeFlags = node->flags;
 				} else {
 					switch (node->kind) {
-					case 2:
+					case ePATHNODE_END:
 						this->routeEntry = NULL;
 						break;
-					case 1:
+					case ePATHNODE_JUMP:
 						input->stickAngle = xyToAngle(node->position.x - player->position.x, node->position.z - player->position.z);
 						input->stickMagnitude = (int)(node->stickMagnitude * 65535.0f);
 						switch (player->movementState) {
@@ -324,7 +324,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 						}
 						this->nodeFlags = node->flags;
 						break;
-					case 0:
+					case ePATHNODE_GO:
 						input->stickAngle = xyToAngle(node->position.x - player->position.x, node->position.z - player->position.z);
 						input->stickMagnitude = (int)(node->stickMagnitude * 65535.0f);
 						this->nodeFlags = node->flags;
@@ -337,7 +337,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 		for (UINT n = 0; n < graph->nodeCount; n++) {
 			if (IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[n])) {
 				PathNode * node = &graph->nodes[n];
-				if (this->AreSectionsOpen(node->sectionIndices, node->sectionCount) && node->kind == 3) {
+				if (this->AreSectionsOpen(node->sectionIndices, node->sectionCount) && node->kind == ePATHNODE_BOOST) {
 					input->buttons |= ePLAYERBUTTON_BOOST;
 					return;
 				}
@@ -353,7 +353,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 				continue;
 			}
 			switch (node->kind) {
-			case 1:
+			case ePATHNODE_JUMP:
 				input->stickAngle = xyToAngle(node->position.x - player->position.x, node->position.z - player->position.z);
 				input->stickMagnitude = (int)(node->stickMagnitude * 65535.0f);
 				switch (player->movementState) {
@@ -366,19 +366,19 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 				}
 				this->nodeFlags = node->flags;
 				break;
-			case 0:
+			case ePATHNODE_GO:
 				input->stickAngle = xyToAngle(node->position.x - player->position.x, node->position.z - player->position.z);
 				input->stickMagnitude = (int)(node->stickMagnitude * 65535.0f);
 				this->nodeFlags = node->flags;
 				break;
-			case 2:
+			case ePATHNODE_END:
 				goto drop;
 			default:
 				continue;
 			}
 			for (UINT m = 0; m < graph->nodeCount; m++) {
 				PathNode * button = &graph->nodes[m];
-				if (button->kind == 3 && IsInVolume(&player->position, (D3DVECTOR *)button) && this->AreSectionsOpen(button->sectionIndices, button->sectionCount)) {
+				if (button->kind == ePATHNODE_BOOST && IsInVolume(&player->position, (D3DVECTOR *)button) && this->AreSectionsOpen(button->sectionIndices, button->sectionCount)) {
 					input->buttons |= ePLAYERBUTTON_BOOST;
 					return;
 				}
@@ -1006,7 +1006,7 @@ BOOL CPlayerInput::IsOnGraph(PathGraph * graph) {
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 	if (player != NULL) {
 		for (UINT i = 0; i < graph->nodeCount; i++) {
-			if (graph->nodes[i].kind <= 1 && IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[i])) {
+			if (graph->nodes[i].kind <= ePATHNODE_JUMP && IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[i])) {
 				return TRUE;
 			}
 		}

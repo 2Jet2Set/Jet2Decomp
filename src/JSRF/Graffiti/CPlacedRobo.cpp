@@ -77,7 +77,7 @@ CPlacedRobo::CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWOR
 	this->tagFraction[0] = 0.0f;
 	this->CRoboBase::tagOffset[1] = 0.0f;
 	this->CRoboBase::tagOffset[0] = 0.0f;
-	this->pointSprite = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
+	this->pointSprite = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 	this->releasePoint = 0;
 }
 

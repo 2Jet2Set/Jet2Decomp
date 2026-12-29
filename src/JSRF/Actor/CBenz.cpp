@@ -77,7 +77,7 @@ CBenz::CBenz(CMissionObject * owner) {
 	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_benzTag, -1, -1, TRUE, 0.2f, 1, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
-		this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
+		this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 		if (this->point != -1) {
 			g_pointRegistry.SetPointEnabled(this->point, FALSE);
 		}

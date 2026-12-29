@@ -43,7 +43,7 @@ CNoiseTank::CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, NoiseT
 	RotateZ(this->angles.z);
 	g_collisionManager.TransformSphereCollider(this->body.collider, &g_noiseTankSphere);
 	PopMatrix();
-	this->pointId = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
+	this->pointId = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 	if (this->pointId != -1) {
 		g_pointRegistry.SetPointEnabled(this->pointId, FALSE);
 	}

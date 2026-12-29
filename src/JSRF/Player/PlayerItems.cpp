@@ -141,7 +141,7 @@ int CPlayer::useItem(int fromButton) {
 	BOOL found;
 	if (this->heldItem < ITEM_BOOSTDASH) {
 		if (fromButton != 0
-		    && ((GetButtons() & ePLAYERBUTTON_BOOSTPRESSED) || (IsComputerPlayer() && (UINT)this->lockOnFrames > 300 && this->autoBoostDelay == 0 && (ParentNodeFlags() & 1)))
+		    && ((GetButtons() & ePLAYERBUTTON_BOOSTPRESSED) || (IsComputerPlayer() && (UINT)this->lockOnFrames > 300 && this->autoBoostDelay == 0 && (ParentNodeFlags() & ePATHNODEFLAG_BOOST)))
 		    && this->boostTimer == 0 && this->throwCooldown == 0 && cansGreaterOrEqual(this->stats->cansToBoost)) {
 			subtractCans(this->stats->cansToBoost);
 			this->boostTimer = this->params->boostTime;
@@ -180,7 +180,7 @@ int CPlayer::useItem(int fromButton) {
 	} else {
 		found = FALSE;
 		target = -1;
-		if (this->heldItem == ITEM_BALL && IsComputerPlayer() && this->targeted != 0 && (ParentNodeFlags() & 8) && (UINT)this->ballHoldFrames > 0xB4) {
+		if (this->heldItem == ITEM_BALL && IsComputerPlayer() && this->targeted != 0 && (ParentNodeFlags() & ePATHNODEFLAG_THROWBALL) && (UINT)this->ballHoldFrames > 0xB4) {
 			for (int i = 0; i < 4; i++) {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
 				if (state != NULL) {
@@ -196,7 +196,7 @@ int CPlayer::useItem(int fromButton) {
 				}
 			}
 		}
-		if (this->heldItem == ITEM_BALL && IsComputerPlayer() && (ParentNodeFlags() & 8) && (UINT)this->ballHoldFrames > 0xB4 && this->lockOnPointId != -1) {
+		if (this->heldItem == ITEM_BALL && IsComputerPlayer() && (ParentNodeFlags() & ePATHNODEFLAG_THROWBALL) && (UINT)this->ballHoldFrames > 0xB4 && this->lockOnPointId != -1) {
 			point = g_pointRegistry.FindPoint(this->lockOnPointId);
 			if (point != NULL && this->team == point->team) {
 				target = point->owner;
@@ -207,7 +207,7 @@ int CPlayer::useItem(int fromButton) {
 			if (ThrowBombOrBall(1, target)) {
 				this->heldItem = ITEM_NONE;
 			}
-		} else if ((GetButtons() & ePLAYERBUTTON_BOOSTPRESSED) || (this->itemDelay == 0 && IsComputerPlayer() && (ParentNodeFlags() & 0x20))) {
+		} else if ((GetButtons() & ePLAYERBUTTON_BOOSTPRESSED) || (this->itemDelay == 0 && IsComputerPlayer() && (ParentNodeFlags() & ePATHNODEFLAG_USEITEM))) {
 			if (this->vsItemPicture == 0) {
 				switch (this->heldItem) {
 				case ITEM_BOOSTDASH:

@@ -117,7 +117,7 @@ void CClothGrid::PlaceNodesOnMeshes() {
 	PopMatrix();
 	this->wobblePhase = 0;
 	this->sphereCount = 0;
-	this->flags |= 1;
+	this->flags |= FLAG_PLACED;
 }
 
 // Address: 0x00015520
@@ -154,7 +154,7 @@ void CClothGrid::StepNodes() {
 		TransformNormal(winds[0], this->winds[0]);
 		TransformNormal(winds[1], this->winds[1]);
 		PopMatrix();
-		if (this->flags & 1) {
+		if (this->flags & FLAG_PLACED) {
 			this->nodes[i].position.x = this->nodes[i].anchor.x;
 			this->nodes[i].position.y = this->nodes[i].anchor.y;
 			this->nodes[i].position.z = this->nodes[i].anchor.z;
@@ -163,7 +163,7 @@ void CClothGrid::StepNodes() {
 			this->nodes[i].previous.z = this->nodes[i].anchor.z;
 		}
 	}
-	if ((this->flags & 1) == 0) {
+	if ((this->flags & FLAG_PLACED) == 0) {
 		node = this->nodes;
 		node->position.x = node->anchor.x;
 		node->position.y = node->anchor.y;
@@ -275,7 +275,7 @@ void CClothGrid::StepNodes() {
 			node++;
 		}
 	} else {
-		this->flags &= ~1;
+		this->flags &= ~FLAG_PLACED;
 	}
 	this->sphereCount = 0;
 }

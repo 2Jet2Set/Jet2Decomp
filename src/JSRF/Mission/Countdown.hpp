@@ -14,6 +14,10 @@ void playVoiceLine(UINT voiceLineId);
 
 struct CCountdown : CActBase {
 	enum {
+		FLAG_TELLS_WINDOW = 1 << 31 // when it ends
+	};
+
+	enum {
 		STATE_NEW,
 		STATE_WAITS_FOR_VOICE,
 		STATE_SHOWS,
@@ -22,7 +26,7 @@ struct CCountdown : CActBase {
 		STATE_ENDS
 	};
 
-	int                flags;          // 0x44, bit 31: tells the window when it ends
+	int                flags;          // 0x44
 	DWORD              unused_0x48;          // 0
 	D3DVECTOR          position;       // 0x4C, g_spriteOrigins[1][0]
 	UINT               mode;           // 0x58, 0 the countdown of the mission, 1 and 2 a single word

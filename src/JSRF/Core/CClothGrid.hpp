@@ -14,6 +14,10 @@ struct CModel;
 struct ClothGridNode;
 
 struct CClothGrid {
+	enum {
+		FLAG_PLACED = 1 <<  0 // the next step puts the nodes on their anchors
+	};
+
 	float           gravity;      // 0x04, taken from the vertical velocity every step
 	float           velocityScale; // 0x08, the share of the velocity that a node keeps
 	float           anchorPull;   // 0x0C
@@ -29,7 +33,7 @@ struct CClothGrid {
 	D3DVECTOR4      spheres[8];   // 0x8C, spheres (x, y, z, radius) the nodes keep out of
 	UINT            columns;      // 0x10C
 	UINT            rows;         // 0x110
-	UINT            flags;        // 0x114, bit 0: put the nodes on their anchors
+	UINT            flags;        // 0x114
 
 	CClothGrid(CModel * model);
 	virtual ~CClothGrid();

@@ -181,7 +181,7 @@ CSearchLight::CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Pa
 		RotateZ(this->angles.z);
 		this->tag = g_lpTagManager.AddTag(&g_searchLightTag, -1, -1, TRUE, 0.1f, 1, this->m_ActID, -1);
 		PopMatrix();
-		this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
+		this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 	} else {
 		this->tag = -1;
 		this->point = -1;

@@ -149,7 +149,7 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	this->challengeRegionMember = g_ChallengeRegionManager.AddMember(this->controllerIndex);
 	this->commonSfxFileID = FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, ePLAYERDATA_COMMONSFXFILE, 0);
 	this->playerSfxFileID = FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, ePLAYERDATA_SFXFILE, 0);
-	this->ownLockOnPoint = g_pointRegistry.AddPoint(0, FALSE, this->m_ActID, this->team);
+	this->ownLockOnPoint = g_pointRegistry.AddPoint(ePOINTTYPE_PLAYER, FALSE, this->m_ActID, this->team);
 	new CPointSprite(this, eACTID_NOTINDEXED, eACTFLAG_NONE, this->ownLockOnPoint);
 
 	this->sphereQuery.collider = this->colliderSphere1 = g_collisionManager.createColliderSphere(this->colliderSphereTemplate);
@@ -512,7 +512,7 @@ void CPlayer::Exec0Default() {
 		this->autoBoostDelay--;
 	}
 	if (this->onExcludedTag != 0 && ((CPlayerInput *)this->getParentAction())->state == ePLAYERINPUT_ROUTE
-		&& (((CPlayerInput *)this->getParentAction())->nodeFlags & 4)) {
+		&& (((CPlayerInput *)this->getParentAction())->nodeFlags & ePATHNODEFLAG_SPRAYLATE)) {
 		this->sprayHoldFrames++;
 		if (this->sprayHeldLong == 0 && this->sprayHoldFrames > 120) {
 			this->sprayHeldLong = 1;
@@ -522,7 +522,7 @@ void CPlayer::Exec0Default() {
 		this->sprayHeldLong = 0;
 	}
 	if (this->tagOverlayShown != 0 && ((CPlayerInput *)this->getParentAction())->state == ePLAYERINPUT_ROUTE
-		&& (((CPlayerInput *)this->getParentAction())->nodeFlags & 0x10)) {
+		&& (((CPlayerInput *)this->getParentAction())->nodeFlags & ePATHNODEFLAG_SPRAY)) {
 		this->autoskateSpraying = 1;
 	} else {
 		this->autoskateSpraying = 0;

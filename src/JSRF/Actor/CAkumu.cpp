@@ -623,7 +623,7 @@ CAkumu::CAkumu(CMissionObject * owner) {
 	this->handR.results = NULL;
 	this->tag = g_lpTagManager.AddTag(&g_akumuTag, -1, -1, 1, 7.0f, 2, owner->m_ActID, -1);
 	g_lpTagManager.SetTagActive(this->tag, 0);
-	this->point = g_pointRegistry.AddPoint(1, 0, -1, -1);
+	this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, 0, -1, -1);
 	this->releasePoint = 0;
 	this->tagFraction = 0;
 	this->tagOffset = 0;

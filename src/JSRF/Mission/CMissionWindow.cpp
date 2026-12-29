@@ -522,7 +522,7 @@ void CMissionWindow::MakeCounter(int kind, int count, int total, int unused) {
 	case 0:
 		SetDeletePart(&this->parts[17]);
 		this->parts[17] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART17_MIN, eACTID_MISSIONWINDOWPART17_MAX);
-		new CCountdown(this, this->parts[17], eACTFLAG_SORTED2, count, 0x80000000);
+		new CCountdown(this, this->parts[17], eACTFLAG_SORTED2, count, CCountdown::FLAG_TELLS_WINDOW);
 		break;
 	case 1:
 		SetDeletePart(&this->parts[12]);

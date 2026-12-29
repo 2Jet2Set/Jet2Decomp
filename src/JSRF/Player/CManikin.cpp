@@ -528,7 +528,7 @@ CManikin::CManikin(CMissionObject * owner) {
 	g_lpTagManager.SetTagActive(this->tag, FALSE);
 	this->tagFraction = 0.0f;
 	this->tagOffset = 0.0f;
-	this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
+	this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 }
 
 // Address: 0x000E68E0

@@ -65,6 +65,11 @@ struct FlareQuad {
 struct CModel;
 struct CLensFlare : CActBase {
 	enum {
+		LAYER_SUN    = 1 <<  0, // while the sun is seen
+		LAYER_BEHIND = 1 <<  1  // while something hides it
+	};
+
+	enum {
 		STATE_OFF,      // the sun is not in the picture
 		STATE_VISIBLE,
 		STATE_HIDDEN,

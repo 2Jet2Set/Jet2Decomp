@@ -9,6 +9,10 @@ CMissionStartWindow, the window at the start of a mission.
 
 struct CMissionStartWindow : CActBase {
 	enum {
+		CONFIRM_ASKS = 1 << 31 // before the mission starts
+	};
+
+	enum {
 		STATE_NEW,
 		STATE_WAITS_FOR_A,
 		STATE_ASKS,

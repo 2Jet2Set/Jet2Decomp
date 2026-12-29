@@ -478,7 +478,7 @@ void CLensFlare::DrawPointSprites() {
 		IdentityMatrix();
 		ComputeFlareColours(&colour1, &colour2);
 		g_pMGameGLInterface->UnprojectFromScreen(&position.x, this->projected, 10.0f);
-		if ((this->layers & 1) && (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_VISIBLE)) {
+		if ((this->layers & LAYER_SUN) && (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_VISIBLE)) {
 			DrawPoint(0, &position, colour1, 9.0f, 0);
 			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer1Texture)) {
 				g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer1Texture);
@@ -486,7 +486,7 @@ void CLensFlare::DrawPointSprites() {
 			}
 			this->quadBuffer->DrawQuads(1);
 		}
-		if ((this->layers & 2) && (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_HIDDEN)) {
+		if ((this->layers & LAYER_BEHIND) && (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_HIDDEN)) {
 			DrawPoint(0, &position, colour2, 9.0f, 0);
 			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer2Texture)) {
 				g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer2Texture);

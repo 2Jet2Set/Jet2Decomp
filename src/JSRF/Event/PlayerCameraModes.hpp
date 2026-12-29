@@ -60,15 +60,23 @@ extern PlayerCameraModeFunc g_modeEnterFunctions[15];
 extern PlayerCameraModeFunc g_modeExec0Functions[15];
 extern PlayerCameraModeFunc cameraModeFunctions[15];
 
+// What a computer player does at a node of its way
+enum ePATHNODE {
+	ePATHNODE_GO,
+	ePATHNODE_JUMP,
+	ePATHNODE_END,
+	ePATHNODE_BOOST
+};
+
 // The way of a computer player: a list of entries, each a condition (a graph) or a target. A target is a set
 // of graphs and what it wants to reach.
 struct PathNode {
 	BYTE      pad_0x00[0x90]; // the volume of the node
 	D3DVECTOR position;       // 0x90
-	UINT      kind;           // 0x9C, 0 go to position, 1 jump there, 2 the end, 3 boost
+	UINT      kind;           // 0x9C, ePATHNODE
 	BYTE      pad_0xA0[0xAC - 0xA0];
 	float     stickMagnitude; // 0xAC, 0 to 1
-	UINT      flags;          // 0xB0, as CPlayerInput::nodeFlags
+	UINT      flags;          // 0xB0, ePATHNODEFLAG
 	int       * sectionIndices; // 0xB4, that must be open
 	UINT      sectionCount;   // 0xB8
 	UINT *    neighbours;     // 0xBC

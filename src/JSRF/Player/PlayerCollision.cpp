@@ -1633,7 +1633,7 @@ void CPlayer::QueueLockOn() {
 			vNormalized(&dir, &dir);
 			this->lockOnQuery.direction = dir;
 			this->lockOnQuery.angle = camera->finalFov;
-			this->lockOnQuery.maxDistance[1] = this->lockOnQuery.maxDistance[0] = 350.0f;
+			this->lockOnQuery.maxDistance[ePOINTTYPE_ENEMY] = this->lockOnQuery.maxDistance[ePOINTTYPE_PLAYER] = 350.0f;
 			this->lockOnQuery.heightBelow = this->lockOnQuery.heightAbove = 80.0f;
 			this->lockOnQuery.keepResult = this->lockedOn;
 			this->lockOnQuery.minDistance = 0;
@@ -1648,21 +1648,21 @@ void CPlayer::QueueLockOn() {
 			this->lockOnQuery.value = this->cameraActID;
 			this->lockOnQuery.excludeOwner = this->m_ActID;
 			this->lockOnQuery.queryTeam = this->team;
-			this->lockOnQuery.typeMask = 6;
+			this->lockOnQuery.typeMask = (1 << ePOINTTYPE_ENEMY) | (1 << ePOINTTYPE_TALKCHARACTER);
 			switch (this->heldItem) {
 			case ITEM_BOMB1:
 			case ITEM_BOMB2:
 			case ITEM_BOMB3:
-				this->lockOnQuery.typeMask = 7;
+				this->lockOnQuery.typeMask = (1 << ePOINTTYPE_PLAYER) | (1 << ePOINTTYPE_ENEMY) | (1 << ePOINTTYPE_TALKCHARACTER);
 				this->lockOnQuery.ownTeamOnly = 0;
 				break;
 			case ITEM_BALL:
 				this->lockOnQuery.ownTeamOnly = 1;
-				this->lockOnQuery.typeMask = 7;
+				this->lockOnQuery.typeMask = (1 << ePOINTTYPE_PLAYER) | (1 << ePOINTTYPE_ENEMY) | (1 << ePOINTTYPE_TALKCHARACTER);
 				break;
 			default:
 				if (this->cansGreaterOrEqual(this->stats->cansToBoost)) {
-					this->lockOnQuery.typeMask |= 1;
+					this->lockOnQuery.typeMask |= 1 << ePOINTTYPE_PLAYER;
 					this->lockOnQuery.ownTeamOnly = 0;
 				}
 				break;
@@ -1680,7 +1680,7 @@ void CPlayer::QueueLockOn() {
 			TransformNormal(&this->lockOnQuery.direction.x, &dir.x);
 			TransformNormal(&this->lockOnQuery.segmentEnd.x, &dir.x);
 			PopMatrix();
-			this->lockOnQuery.maxDistance[1] = this->lockOnQuery.maxDistance[0] = 350.0f;
+			this->lockOnQuery.maxDistance[ePOINTTYPE_ENEMY] = this->lockOnQuery.maxDistance[ePOINTTYPE_PLAYER] = 350.0f;
 			this->lockOnQuery.heightBelow = this->lockOnQuery.heightAbove = 80.0f;
 			this->lockOnQuery.keepResult = this->lockedOn;
 			this->lockOnQuery.angle = 0x3555;
@@ -1690,11 +1690,11 @@ void CPlayer::QueueLockOn() {
 			this->lockOnQuery.queryTeam = this->team;
 			// the mask is set in both arms, in this order: written once it compiles differently
 			if (this->heldItem == ITEM_BALL) {
-				this->lockOnQuery.typeMask |= 1;
+				this->lockOnQuery.typeMask |= 1 << ePOINTTYPE_PLAYER;
 				this->lockOnQuery.ownTeamOnly = 1;
 			} else {
 				this->lockOnQuery.ownTeamOnly = 0;
-				this->lockOnQuery.typeMask |= 1;
+				this->lockOnQuery.typeMask |= 1 << ePOINTTYPE_PLAYER;
 			}
 			g_pointRegistry.AddQuery(&this->lockOnQuery);
 		}
@@ -2267,7 +2267,7 @@ BOOL CPlayer::LandOnGrindSurface() {
 	down[0] = 0.0f;
 	down[1] = -1.0f;
 	down[2] = 0.0f;
-	if (this->railFlags & 4) {
+	if (this->railFlags & eGRINDPATH_LIPFLIPPED) {
 		if (this->railBackwards) {
 			vVecProd(&side, (D3DVECTOR *)down, &dir);
 		} else {

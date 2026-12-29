@@ -9,6 +9,13 @@ CPointRegistry, a table of registered points, and its queries.
 #include <xtl.h>
 #include "PlaneRegionManager.hpp"
 
+// What a point that a player can lock on to belongs to
+enum ePOINTTYPE {
+	ePOINTTYPE_PLAYER,
+	ePOINTTYPE_ENEMY,        // whatever is painted or knocked over
+	ePOINTTYPE_TALKCHARACTER
+};
+
 // A registered point. The lookups by id start at the bucket but follow next, the list of all points, not
 // bucketNext; they find a point all the same, as the later points of a bucket come later in that list too.
 struct RegisteredPoint {
@@ -44,7 +51,7 @@ struct PointQuery {
 	DWORD             value;      // 0x50, given to the points hit
 	int               excludeOwner; // 0x54, points with this owner are skipped
 	int               result;     // 0x58, id of the point found, or -1
-	DWORD             typeMask;   // 0x5C
+	DWORD             typeMask;   // 0x5C, the bits 1 << ePOINTTYPE
 	int               ownTeamOnly;    // 0x60, 0: points of queryTeam are skipped, 1: only they pass
 	int               queryTeam;  // 0x64
 	PointQuery *   next;       // 0x68

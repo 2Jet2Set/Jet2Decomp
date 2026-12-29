@@ -144,7 +144,7 @@ CKeikan2::CKeikan2(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->colliderTemplate = &g_keikan2Collider;
 	this->sweepFrom.w = 4.0f;
 	this->sweepTo.w = 4.0f;
-	this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
+	this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 }
 
 // Address: 0x000E32A0

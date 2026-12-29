@@ -213,7 +213,7 @@ void CMissionStartWindow::WaitForAPress() {
                        (g_inputs[2].pressedButtonMask & (ePAD_A | ePAD_START)) || (g_inputs[3].pressedButtonMask & (ePAD_A | ePAD_START))) pressed = TRUE;
             if (pressed) {
                 playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
-                if ((this->confirmFlags & 0x80000000) == 0) {
+                if ((this->confirmFlags & CONFIRM_ASKS) == 0) {
                     this->state = STATE_LEAVES;
                     return;
                 }

@@ -248,7 +248,7 @@ TalkCharLive::TalkCharLive(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 			this->actIds[i] = eACTID_NOTINDEXED;
 		}
 	}
-	this->marker = g_pointRegistry.AddPoint(2, TRUE, -1, -1);
+	this->marker = g_pointRegistry.AddPoint(ePOINTTYPE_TALKCHARACTER, TRUE, -1, -1);
 	PushIdentityMatrix();
 	LoadMatrix((float *)talkChar->matrix);
 	TranslateY(15.0f);

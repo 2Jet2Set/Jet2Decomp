@@ -330,7 +330,7 @@ CTank::CTank(CMissionObject * owner) {
 		g_lpTagManager.SetTagActive(this->tags[0], FALSE);
 		g_lpTagManager.SetTagActive(this->tags[1], FALSE);
 		g_lpTagManager.SetTagActive(this->tags[2], FALSE);
-		this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
+		this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 		if (this->point != -1) {
 			g_pointRegistry.SetPointEnabled(this->point, FALSE);
 		}

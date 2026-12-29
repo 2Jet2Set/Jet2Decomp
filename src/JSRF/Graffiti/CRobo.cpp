@@ -436,7 +436,7 @@ CRobo::CRobo(CMissionObject * owner) : CRoboBase(0) {
 	this->tagFraction[0] = 0.0f;
 	this->tagOffset[1] = 0.0f;
 	this->tagOffset[0] = 0.0f;
-	this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
+	this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 	this->releasePoint = 0;
 }
 

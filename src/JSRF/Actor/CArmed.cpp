@@ -240,7 +240,7 @@ CArmed::CArmed(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->flags |= eMEMBERFLAG_ARMOURED;
 	}
-	this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
+	this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 	if (this->point != -1) {
 		g_pointRegistry.SetPointEnabled(this->point, FALSE);
 	}

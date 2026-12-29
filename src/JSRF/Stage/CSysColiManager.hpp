@@ -86,8 +86,9 @@ struct GrindPathNode {
 };
 
 enum eGRINDPATH {
-	eGRINDPATH_POINT = 1 << 0,
-	eGRINDPATH_LIP   = 1 << 1  // of a halfpipe
+	eGRINDPATH_POINT      = 1 << 0,
+	eGRINDPATH_LIP        = 1 << 1, // of a halfpipe
+	eGRINDPATH_LIPFLIPPED = 1 << 2  // the halfpipe is on the other side
 };
 
 // What FindRails looks for: at least one of the places and one of RAILS and LIPS

@@ -571,7 +571,7 @@ CArmKaijin::CArmKaijin(CMissionObject * owner) {
 	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_armKaijinTag, -1, -1, TRUE, 6.0f, 2, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
-		this->pointId = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
+		this->pointId = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 	} else {
 		this->tag = -1;
 		this->pointId = -1;

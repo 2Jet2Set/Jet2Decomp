@@ -38,7 +38,8 @@ struct PlayerStateEntry {
 		BACKWARDS_AFTER = 1 <<  3,
 		FORWARDS        = 1 <<  4,
 		FORWARDS_AFTER  = 1 <<  5,
-		TURNS_ROUND     = 1 <<  6  // with the turn of the last pose; the speed changes its sign
+		TURNS_ROUND     = 1 <<  6, // with the turn of the last pose; the speed changes its sign
+		FALLS_BACKWARD  = 1 <<  8
 	};
 
 	int   poseKind;  // how UpdatePose poses it

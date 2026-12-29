@@ -200,6 +200,15 @@ enum ePLAYERINPUT {
 	ePLAYERINPUT_EVENT
 };
 
+// What a computer player may do on its way to a node (PathNode::flags)
+enum ePATHNODEFLAG {
+	ePATHNODEFLAG_BOOST      = 1 << 0, // at a point that is locked on for 300 frames
+	ePATHNODEFLAG_SPRAYLATE  = 1 << 2, // a tag that does not count, after 120 frames
+	ePATHNODEFLAG_THROWBALL  = 1 << 3,
+	ePATHNODEFLAG_SPRAY      = 1 << 4, // slowly
+	ePATHNODEFLAG_USEITEM    = 1 << 5
+};
+
 // Player state action and player action. The
 // player state (0x8E8 bytes) reads the pad, a recording or a computer
 // route and hands the input to its CPlayer (PlayerCameraModes).
@@ -238,7 +247,7 @@ struct CPlayerInput : CActBase {
 	struct PlayerStart * playerMember;            // 0x8D0
 	eACTID childActID;            // 0x8D4
 	eACTID cameraActID;           // 0x8D8
-	UINT   nodeFlags;             // 0x8DC, flags of the route node the computer player steers to (CPlayer reads bits 4 and 0x10)
+	UINT   nodeFlags;             // 0x8DC, ePATHNODEFLAG of the node the computer player steers to
 	int    latestStickAngle;      // 0x8E0
 	DWORD  previousStickAngle;    // 0x8E4, the angle of the frame before, used while the camera keeps its yaw
 

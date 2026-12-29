@@ -439,7 +439,7 @@ void CEventPlayer::SampleScene(int entity, int index, int frame, D3DVECTOR * out
 	             (float)record->sceneFrame[index] + ((float)frame - (float)record->sceneStart[index]) * record->sceneSpeed[index] * 0.5f,
 	             &result);
 	PopMatrix();
-	if ((this->sceneFlags & 2) != 0) {
+	if ((this->sceneFlags & SCENE_POSITION) != 0) {
 		out->x = result.position.x;
 		out->y = result.position.y;
 		out->z = result.position.z;
@@ -1633,7 +1633,7 @@ void CEventPlayer::PlaceEventCamera() {
 	DWORD value;
 	int kind = this->SampleActor(0, this->frame, &position, &pathId, &direction, &value, 1);
 	camera->SetFrom(&position);
-	if (kind == 2 && (this->sceneFlags & 4) != 0) {
+	if (kind == 2 && (this->sceneFlags & SCENE_ROLL) != 0) {
 		camera->SetRoll(this->sceneRoll);
 	} else {
 		EventEntityRecord * record = this->entities[0]->record;
@@ -1669,7 +1669,7 @@ void CEventPlayer::PlaceEventCamera() {
 		}
 		camera->SetRoll(angle);
 	}
-	if (kind == 2 && (this->sceneFlags & 8) != 0) {
+	if (kind == 2 && (this->sceneFlags & SCENE_TARGET) != 0) {
 		camera->SetTo(&this->sceneTarget);
 	} else {
 		if (this->SampleActor(1, this->frame, &position, &pathId, &direction, &value, 0) != 0) {
@@ -1678,7 +1678,7 @@ void CEventPlayer::PlaceEventCamera() {
 			camera->SetTo(&none);
 		}
 	}
-	if (kind == 2 && (this->sceneFlags & 1) != 0) {
+	if (kind == 2 && (this->sceneFlags & SCENE_FOV) != 0) {
 		camera->SetFov(this->sceneFov);
 		return;
 	}

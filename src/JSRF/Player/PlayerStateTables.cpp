@@ -104,12 +104,12 @@ int CPlayer::IsFallingBackward() {
 	return (stateEntry(this, this->currentAnimation)->flags >> 8) & 1;
 }
 
-// Whether the player faces backwards: it is set and the animation does not turn it ahead (flag 0x20),
-// or the animation shows it so (flag 8).
+// Whether the player faces backwards: it is set and the animation does not turn it ahead,
+// or the animation shows it so.
 // Address: 0x000A0320
 // Status: matching
 BOOL CPlayer::IsFacingBackwards() {
-	if ((this->facingBackwards != 0 && (stateEntry(this, this->currentAnimation)->flags & 0x20) == 0) || (stateEntry(this, this->currentAnimation)->flags & 8) != 0) {
+	if ((this->facingBackwards != 0 && (stateEntry(this, this->currentAnimation)->flags & PlayerStateEntry::FORWARDS_AFTER) == 0) || (stateEntry(this, this->currentAnimation)->flags & PlayerStateEntry::BACKWARDS_AFTER) != 0) {
 		return 1;
 	}
 	return 0;
@@ -121,7 +121,7 @@ BOOL CPlayer::IsFacingBackwards() {
 // Status: matching
 int CPlayer::PickComboAnimation() {
 	this->grindComboSide = (this->grindComboSide - 1) & 1;
-	if ((this->facingBackwards != 0 && (stateEntry(this, this->currentAnimation)->flags & 0x20) == 0) || (stateEntry(this, this->currentAnimation)->flags & 8) != 0) {
+	if ((this->facingBackwards != 0 && (stateEntry(this, this->currentAnimation)->flags & PlayerStateEntry::FORWARDS_AFTER) == 0) || (stateEntry(this, this->currentAnimation)->flags & PlayerStateEntry::BACKWARDS_AFTER) != 0) {
 		int value = this->comboStarts[this->grindComboSide + 4];
 		this->grindComboStep = value;
 		return g_comboStartAnimations[value];

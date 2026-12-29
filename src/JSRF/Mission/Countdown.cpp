@@ -168,7 +168,7 @@ void CCountdown::Exec0Default() {
         }
         break;
     case 5:
-        if (this->flags & 0x80000000) {
+        if (this->flags & FLAG_TELLS_WINDOW) {
             CActBase * parent = this->getParentAction();
             if (parent != NULL) ((CMissionWindow *)parent)->ForgetPart(0x11);
         }

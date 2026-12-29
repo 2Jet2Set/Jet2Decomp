@@ -75,6 +75,13 @@ extern EventPartSource g_partSources[];
 
 // Plays an event (vtable 0x001C4BA8)
 struct CEventPlayer : CActBase {
+	enum {
+		SCENE_FOV      = 1 <<  0,
+		SCENE_POSITION = 1 <<  1,
+		SCENE_ROLL     = 1 <<  2,
+		SCENE_TARGET   = 1 <<  3
+	};
+
 	DWORD            unused_0x44;
 	float            matrix[16];   // 0x48, the view of the camera
 	int              state;        // 0x88, 0 waits for the file, 1 waits for the first voice, 2 plays
@@ -97,7 +104,7 @@ struct CEventPlayer : CActBase {
 	D3DVECTOR        sceneTarget;    // 0xE4, what a scene gives for the camera
 	DWORD            sceneRoll;
 	DWORD            sceneFov;
-	DWORD            sceneFlags;     // 1 it gives the field of view, 2 the place, 4 the roll, 8 the target
+	DWORD            sceneFlags;     // SCENE_..., what the scene gives
 	int              pageCountdown; // 0xFC, frames left for the page
 	int              lineWait;     // 0x100, frames until the next line
 	int              line;         // 0x104, of the subtitles, -1 before the first
