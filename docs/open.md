@@ -131,10 +131,11 @@ once behind the kind test when `MeshDescription * model = node->model;` is read 
 
 ### Pointer barriers and views
 
-0xF0DE0's `tag[4]` uses a store through a pointer to keep an order or an in-memory `and`. Matched code gets the same
-barrier naturally: one pointer for all the uses of a member (0x8E5A0, 0xCA2F0), `DWORD * dst; dst[0] = k;` (0x4BF70), interleaved copies of neighbouring members as an
-unrolled `for (i = 0; i < 3; i++)` over `(&v.x)[i]` (0xAD7C0), or a dead store that keeps an otherwise empty arm
-(`result = 2;`, 0x8FE10). The real form is likely a macro, a loop or the original's struct type.
+A store through a pointer keeps an order or an in-memory `and`. Matched code gets the barrier naturally: one pointer
+for all the uses of a member (0x8E5A0, 0xCA2F0), `DWORD * dst; dst[0] = k;` (0x4BF70), interleaved copies of
+neighbouring members as an unrolled `for (i = 0; i < 3; i++)` over `(&v.x)[i]` (0xAD7C0), or a dead store that keeps
+an otherwise empty arm (`result = 2;`, 0x8FE10). The real form is likely a macro, a loop or the original's struct
+type.
 
 ### Frames from an aligned global
 

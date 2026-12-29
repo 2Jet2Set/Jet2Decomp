@@ -303,10 +303,8 @@ int __cdecl PlayTrainSound(int event, D3DVECTOR * position) {
 
 // Address: 0x000F0DE0
 // Status: matching
-// Quality: stand-in (the fractions reached as tag[4]; the array name and the walking pointer are not what the original wrote)
-// VC7 walks the loop on the first address it forms: with a local for &tags[i] and the fractions read through it, that is tags[], and
-// [esi] is compared directly (written as this->tagFractions[i] in the call, it walks tagFractions[] and loads the tag). The owner local puts the
-// owner in ecx and its flags in eax.
+// VC7 walks the loop on tags[], the first address it forms: the fraction of the last frame has its pointer where it
+// is compared. The owner local puts the owner in ecx and its flags in eax.
 // Slot 1: counts the tags that are not in use and asks the rest whether the
 // player is on them (UpdateTag gives the fractions); each hit puts an effect
 // and stops the sounds. The owner is beaten when four are not in use.
@@ -317,13 +315,12 @@ void CTrain::LateUpdate() {
 		float sum = 0.0f;
 		D3DVECTOR place;
 		owner->flags &= ~0x1000000;
-		D3DVECTOR * v = g_tagHitPlaces;
 		for (UINT i = 0; i < 4; i++) {
 			UINT * tag = &this->tags[i];
 			if (*tag != -1) {
-				if (g_missionGeometry->UpdateTag(tag, &this->tagOffsets[i], (float *)&tag[4])) {
+				if (g_missionGeometry->UpdateTag(tag, &this->tagOffsets[i], &this->tagFractions[i])) {
 					this->model->LoadMeshMatrix(g_tagParts[i]);
-					TransformVertex(&place.x, &v[i].x);
+					TransformVertex(&place.x, &g_tagHitPlaces[i].x);
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL) {
 						effects->CreateEffect(0x22, &place, NULL);
@@ -335,11 +332,12 @@ void CTrain::LateUpdate() {
 			} else {
 				count++;
 			}
-			if (this->lastTagFractions[i] != this->tagFractions[i]) {
+			float * last = &this->lastTagFractions[i];
+			if (*last != this->tagFractions[i]) {
 				this->owner->flags |= 0x1000000;
 			}
-			sum = sum + this->tagFractions[i];
-			this->lastTagFractions[i] = this->tagFractions[i];
+			sum += this->tagFractions[i];
+			*last = this->tagFractions[i];
 		}
 		if (sum >= 2.0f) {
 			this->owner->flags |= 0x4000000;
