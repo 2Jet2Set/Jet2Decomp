@@ -80,6 +80,18 @@ struct TextVertex {
 #include "../../MUSASHI/CQuadBatch.hpp"
 
 struct CTextRenderer : CActBase {
+	// The colours that a code in a text sets (SetTextColour)
+	enum {
+		COLOUR_BLACK,
+		COLOUR_WHITE,
+		COLOUR_RED,
+		COLOUR_GREEN,
+		COLOUR_BLUE,
+		COLOUR_YELLOW,
+		COLOUR_MAGENTA,
+		COLOUR_CYAN
+	};
+
 	CQuadBatch *  quad;           // 0x44
 	TextBuffer  buffers[2][2];  // 0x48, by strIndex and sheet
 	int             unused_0x4B0E8[2];

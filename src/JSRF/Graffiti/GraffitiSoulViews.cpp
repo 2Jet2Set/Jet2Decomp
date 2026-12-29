@@ -35,7 +35,7 @@ CGraffitiSoulSpawnView::CGraffitiSoulSpawnView(CActBase * lpParent, eACTID ActID
 
 	this->progress = 0.0f;
 	this->progressStep = 1.0f / 90.0f;
-	this->stage = 0;
+	this->stage = STAGE_FLIES;
 	this->framesLeft = 90;
 
 	g_lpActMan->setFreezeCamNextFrame(TRUE);
@@ -267,17 +267,17 @@ void createGraffitiSoulCollectView(CActBase * lpParent, DWORD dwSoulID) {
 // Moves the camera for 90 frames, holds it for 30, then deletes the view.
 inline void CGraffitiSoulSpawnView::Exec1FreezeCam() {
 	switch (this->stage) {
-		case 0:
+		case STAGE_FLIES:
 			this->progress += this->progressStep;
 			if (this->progress > 1.0f) {
 				this->progress = 1.0f;
 			}
 			if (this->framesLeft > 0 && --this->framesLeft == 0) {
-				this->stage = 1;
+				this->stage = STAGE_STAYS;
 				this->framesLeft = 30;
 			}
 			break;
-		case 1:
+		case STAGE_STAYS:
 			if (this->framesLeft > 0 && --this->framesLeft == 0) {
 				this->SetDelete(this);
 				this->SetDeleteChild(this->m_lpChild);

@@ -320,6 +320,11 @@ struct CopSpawnData {
 // The view of the place where the police arrive (vtable 0x001C45C8): the camera flies from cameraPos1 to
 // cameraPos2 and stays there for a moment.
 struct CCopSpawnView : CDrawBase {
+	enum {
+		STAGE_FLIES,
+		STAGE_STAYS
+	};
+
 	D3DVECTOR position;     // 0x98, what it looks at
 	D3DVECTOR cameraPos1;   // 0xA4
 	D3DVECTOR cameraPos2;   // 0xB0

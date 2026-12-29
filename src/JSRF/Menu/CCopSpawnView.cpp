@@ -21,7 +21,7 @@ CCopSpawnView::CCopSpawnView(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 
 	this->progress = 0.0f;
 	this->progressStep = 1.0f / 90.0f;
-	this->stage = 0;
+	this->stage = STAGE_FLIES;
 	this->framesLeft = 90;
 
 	g_lpActMan->setFreezeCamNextFrame(TRUE);
@@ -44,20 +44,20 @@ inline void CCopSpawnView::Exec0FreezeCam() {
 
 // Address: 0x0001E3C0
 // Status: matching
-// Stage 0 moves the camera until its frames are up, stage 1 holds it for 30 frames and deletes the view.
+// Moves the camera until its frames are up, then holds it for 30 frames and deletes the view.
 void CCopSpawnView::Exec1FreezeCam() {
 	switch (this->stage) {
-		case 0:
+		case STAGE_FLIES:
 			this->progress += this->progressStep;
 			if (this->progress > 1.0f) {
 				this->progress = 1.0f;
 			}
 			if (this->framesLeft > 0 && --this->framesLeft == 0) {
-				this->stage = 1;
+				this->stage = STAGE_STAYS;
 				this->framesLeft = 30;
 			}
 			break;
-		case 1:
+		case STAGE_STAYS:
 			if (this->framesLeft > 0 && --this->framesLeft == 0) {
 				this->SetDelete(this);
 				this->SetDeleteChild(this->m_lpChild);

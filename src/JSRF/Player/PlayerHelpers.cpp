@@ -842,7 +842,7 @@ void CPlayer::Exec1Default() {
 
 	if (this->heldItem == ITEM_BALL) {
 		if (this->carryAnimation == 0) {
-			this->carryAnimation = 0x10F;
+			this->carryAnimation = ePLAYERMOTION_CARRYBALL;
 			this->carryFrame = 0.0f;
 		}
 	} else if (this->carryAnimation > 0) {
@@ -1723,7 +1723,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->bumpAnimation = 0;
 	this->holdDamageTimer = 0;
 	this->blendWeight = 1.0f;
-	this->blendPhase = 0;
+	this->blendPhase = BLENDPHASE_FIRST;
 	this->blendFromFrame = 0;
 	this->blendProgress = 0;
 	this->fastSkateBlend = 0.0f;
@@ -1891,7 +1891,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->powerupTimer = 0;
 	this->throwCooldown = 0;
 	this->throwPending = 0;
-	this->projectileType = 0;
+	this->projectileType = ePROJECTILE_MINE;
 	this->ballMode = 0;
 	this->projectileTarget = -1;
 	this->throwsBall = 0;

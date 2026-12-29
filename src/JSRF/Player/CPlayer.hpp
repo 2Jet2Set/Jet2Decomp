@@ -89,6 +89,41 @@ enum ePLAYERMODEL {
 	ePLAYERMODEL_RIGHTHANDCAN       // with a spray can
 };
 
+// The side from which something hits the player (ContactSide): the entry of the tables of contact handlers
+enum eHITSIDE {
+	eHITSIDE_FRONT,             // the two move against each other
+	eHITSIDE_FRONTLEFT,
+	eHITSIDE_FRONTRIGHT,
+	eHITSIDE_FRONTSAMEWAY,      // they move the same way
+	eHITSIDE_FRONTLEFTSAMEWAY,
+	eHITSIDE_FRONTRIGHTSAMEWAY,
+	eHITSIDE_REAR,
+	eHITSIDE_REARLEFT,
+	eHITSIDE_REARRIGHT,
+	eHITSIDE_REARSAMEWAY,
+	eHITSIDE_REARLEFTSAMEWAY,
+	eHITSIDE_REARRIGHTSAMEWAY
+};
+
+// Where the target of a throw is, as the player skates
+enum eTHROW {
+	eTHROW_AHEAD,
+	eTHROW_AHEADLEFT,
+	eTHROW_AHEADRIGHT,
+	eTHROW_LEFT,
+	eTHROW_RIGHT,
+	eTHROW_BEHINDLEFT,
+	eTHROW_BEHINDRIGHT,
+	eTHROW_BEHIND
+};
+
+// What the player throws (ThrowProjectile)
+enum ePROJECTILE {
+	ePROJECTILE_MINE,
+	ePROJECTILE_HOMING, // flies to a player; without one it falls
+	ePROJECTILE_FALLING
+};
+
 // The part of the player's sphere collider that a contact names: the low byte of its subtype
 enum ePLAYERPART {
 	ePLAYERPART_FRONT = 1,
@@ -347,6 +382,52 @@ enum MovementState {
 	MOVESTATE_EVENT     = 27
 };
 
+// The motions of a player that the code plays by number: the row of g_playerAnimEntries
+enum ePLAYERMOTION {
+	ePLAYERMOTION_SKATE1,                        // the faster, the higher
+	ePLAYERMOTION_SKATE2,
+	ePLAYERMOTION_SKATE3,
+	ePLAYERMOTION_SKATE4,
+	ePLAYERMOTION_LEANRIGHTSLOW,
+	ePLAYERMOTION_LEANRIGHT,
+	ePLAYERMOTION_LEANLEFTSLOW,
+	ePLAYERMOTION_LEANLEFT,
+	ePLAYERMOTION_BOOST,
+	ePLAYERMOTION_ROLL                  = 0xE,
+	ePLAYERMOTION_ROLLSLOPE,                     // on a slope
+	ePLAYERMOTION_HALFPIPEUP            = 0x40,
+	ePLAYERMOTION_HALFPIPEDOWN,
+	ePLAYERMOTION_SKATEBACKWARDS        = 0x49,
+	ePLAYERMOTION_ROLLBACKWARDS         = 0x4C,
+	ePLAYERMOTION_HALFPIPEUPBACKWARDS   = 0x6F,
+	ePLAYERMOTION_HALFPIPEDOWNBACKWARDS,
+	ePLAYERMOTION_SLIPUP                = 0x78,
+	ePLAYERMOTION_SLIPDOWN,
+	ePLAYERMOTION_STAND                 = 0xD8,
+	ePLAYERMOTION_LONGIDLE              = 0xDA,
+	ePLAYERMOTION_BURN                  = 0xEE,  // laid over the others, as those that follow
+	ePLAYERMOTION_HOLD,
+	ePLAYERMOTION_SPRAY,
+	ePLAYERMOTION_SPRAYLOW,
+	ePLAYERMOTION_SPRAYHIGH,
+	ePLAYERMOTION_SPRAYBEHINDLEFT,
+	ePLAYERMOTION_SPRAYBEHINDRIGHT,
+	ePLAYERMOTION_SPRAYLEFT,
+	ePLAYERMOTION_SPRAYRIGHT,
+	ePLAYERMOTION_THROWAHEAD            = 0x102, // by the direction, eTHROW
+	ePLAYERMOTION_THROWAHEADLEFT,
+	ePLAYERMOTION_THROWAHEADRIGHT,
+	ePLAYERMOTION_THROWLEFT,
+	ePLAYERMOTION_THROWRIGHT,
+	ePLAYERMOTION_THROWBEHINDLEFT,
+	ePLAYERMOTION_THROWBEHINDRIGHT,
+	ePLAYERMOTION_THROWBEHIND,
+	ePLAYERMOTION_CATCHBALL,
+	ePLAYERMOTION_CATCHBALLLEFT,
+	ePLAYERMOTION_CATCHBALLRIGHT,
+	ePLAYERMOTION_CARRYBALL             = 0x10F
+};
+
 // The player's animations: the row of g_playerStateEntries
 enum ePLAYERANIMATION {
 	ePLAYERANIMATION_STAND,
@@ -499,7 +580,15 @@ enum ePLAYERANIMATION {
 	ePLAYERANIMATION_LIE,
 	ePLAYERANIMATION_CRAWL,
 	ePLAYERANIMATION_RISE,
-	ePLAYERANIMATION_SHORTVICTORY        = 0xB8,
+	ePLAYERANIMATION_THROWAHEAD         = 0xB0, // by the direction, eTHROW
+	ePLAYERANIMATION_THROWAHEADLEFT,
+	ePLAYERANIMATION_THROWAHEADRIGHT,
+	ePLAYERANIMATION_THROWLEFT,
+	ePLAYERANIMATION_THROWRIGHT,
+	ePLAYERANIMATION_THROWBEHINDLEFT,
+	ePLAYERANIMATION_THROWBEHINDRIGHT,
+	ePLAYERANIMATION_THROWBEHIND,
+	ePLAYERANIMATION_SHORTVICTORY,
 	ePLAYERANIMATION_STANDWITHBALL,
 	ePLAYERANIMATION_IDLEWITHBALL,
 	ePLAYERANIMATION_CANWINDUP           = 0xBF, // the can thrown from player to player
@@ -701,6 +790,13 @@ struct ColliderCylinder;
 struct CSysRacePathManagerMember;
 
 struct CPlayer : CPlayerBase {
+	// How far an animation with a follow-up is (blendPhase)
+	enum {
+		BLENDPHASE_FIRST,
+		BLENDPHASE_BLENDS,
+		BLENDPHASE_FOLLOWS
+	};
+
 	struct AttachPoint * attachPoints; // 0x4C, by ePLAYERPOINT, from PlayerStatsBlock
 	struct AnimationPartRecord * animationParts; // 0x50, from PlayerStatsBlock
 	struct PlayerPart * parts; // 0x54, ten, from PlayerStatsBlock
@@ -812,7 +908,7 @@ struct CPlayer : CPlayerBase {
 	Motion * scratchPoseC;       // 0x9B8
 	Motion *  scratchPoseD;       // 0x9BC
 	float     blendWeight; // 0x9C0
-	int       blendPhase; // 0x9C4
+	int       blendPhase; // 0x9C4, BLENDPHASE_
 	float       blendFromFrame; // 0x9C8
 	float       blendProgress; // 0x9CC
 	float     fastSkateBlend; // 0x9D0
@@ -943,7 +1039,7 @@ struct CPlayer : CPlayerBase {
 	int       powerupTimer; // 0xC08
 	int       throwCooldown; // 0xC0C
 	int       throwPending; // 0xC10
-	int       projectileType; // 0xC14
+	int       projectileType; // 0xC14, ePROJECTILE
 	int       ballMode; // 0xC18
 	int       projectileTarget; // 0xC1C
 	int       ballTarget; // 0xC20

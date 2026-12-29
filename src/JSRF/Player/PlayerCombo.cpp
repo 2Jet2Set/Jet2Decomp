@@ -26,7 +26,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 	int direction;   // which of the eight throw animations
 	if (this->lockOnPointId == -1 && targetId == -1) {
 		if (isBall == 0) {
-			this->projectileType = 2;
+			this->projectileType = ePROJECTILE_FALLING;
 		} else {
 			this->ballMode = 1;
 		}
@@ -42,10 +42,10 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 		vectors[1].z = 100.0f;
 		TransformVertex(&vectors[0].x, &vectors[1].x);
 		PopMatrix();
-		direction = this->IsFacingBackwards() != 0 ? 7 : 0;
+		direction = this->IsFacingBackwards() != 0 ? eTHROW_BEHIND : eTHROW_AHEAD;
 	} else {
 		if (isBall == 0) {
-			this->projectileType = 1;
+			this->projectileType = ePROJECTILE_HOMING;
 		} else {
 			this->ballMode = 0;
 		}
@@ -72,37 +72,37 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 		int angle = ATan(vectors[1].x, vectors[1].z);
 		if (this->IsFacingBackwards() != 0) {
 			if (ABS(angle) <= 0x1555) {
-				direction = 7;
+				direction = eTHROW_BEHIND;
 			} else if (ABS(angle) >= 0x6AAA) {
-				direction = 0;
+				direction = eTHROW_AHEAD;
 			} else if (angle >= 0x5555) {
-				direction = 2;
+				direction = eTHROW_AHEADRIGHT;
 			} else if (angle >= 0x2AAA) {
-				direction = 4;
+				direction = eTHROW_RIGHT;
 			} else if (angle >= 0x1555) {
-				direction = 6;
+				direction = eTHROW_BEHINDRIGHT;
 			} else if (angle <= -0x6AAA) {
-				direction = 1;
+				direction = eTHROW_AHEADLEFT;
 			} else if (angle <= -0x2AAA) {
-				direction = 3;
+				direction = eTHROW_LEFT;
 			} else {
-				direction = angle > -0xE38 ? 7 : 5;
+				direction = angle > -0xE38 ? eTHROW_BEHIND : eTHROW_BEHINDLEFT;
 			}
 		} else {
 			if (ABS(angle) <= 0x1555) {
-				direction = 0;
+				direction = eTHROW_AHEAD;
 			} else if (ABS(angle) >= 0x6AAA) {
-				direction = 7;
+				direction = eTHROW_BEHIND;
 			} else if (angle >= 0x5555) {
-				direction = 6;
+				direction = eTHROW_BEHINDRIGHT;
 			} else if (angle >= 0x2AAA) {
-				direction = 4;
+				direction = eTHROW_RIGHT;
 			} else if (angle >= 0x1555) {
-				direction = 2;
+				direction = eTHROW_AHEADRIGHT;
 			} else if (angle <= -0x6AAA) {
-				direction = 5;
+				direction = eTHROW_BEHINDLEFT;
 			} else if (angle <= -0x2AAA) {
-				direction = 3;
+				direction = eTHROW_LEFT;
 			} else {
 				direction = angle <= -0xE38;
 			}
@@ -121,36 +121,36 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 	if (this->IsFacingBackwards() == 0 && (this->movementState == MOVESTATE_SKATE || this->movementState == MOVESTATE_UNDEF)) {
 		this->throwWaitsForAnimation = 1;
 		switch (direction) {
-		case 1:
-			this->throwAnimation = 0xB1;
+		case eTHROW_AHEADLEFT:
+			this->throwAnimation = ePLAYERANIMATION_THROWAHEADLEFT;
 			this->throwTimer = 6;
 			break;
-		case 2:
-			this->throwAnimation = 0xB2;
+		case eTHROW_AHEADRIGHT:
+			this->throwAnimation = ePLAYERANIMATION_THROWAHEADRIGHT;
 			this->throwTimer = 6;
 			break;
-		case 3:
-			this->throwAnimation = 0xB3;
+		case eTHROW_LEFT:
+			this->throwAnimation = ePLAYERANIMATION_THROWLEFT;
 			this->throwTimer = 6;
 			break;
-		case 4:
-			this->throwAnimation = 0xB4;
+		case eTHROW_RIGHT:
+			this->throwAnimation = ePLAYERANIMATION_THROWRIGHT;
 			this->throwTimer = 6;
 			break;
-		case 5:
-			this->throwAnimation = 0xB5;
+		case eTHROW_BEHINDLEFT:
+			this->throwAnimation = ePLAYERANIMATION_THROWBEHINDLEFT;
 			this->throwTimer = 6;
 			break;
-		case 6:
-			this->throwAnimation = 0xB6;
+		case eTHROW_BEHINDRIGHT:
+			this->throwAnimation = ePLAYERANIMATION_THROWBEHINDRIGHT;
 			this->throwTimer = 6;
 			break;
-		case 7:
-			this->throwAnimation = 0xB7;
+		case eTHROW_BEHIND:
+			this->throwAnimation = ePLAYERANIMATION_THROWBEHIND;
 			this->throwTimer = 6;
 			break;
 		default:
-			this->throwAnimation = 0xB0;
+			this->throwAnimation = ePLAYERANIMATION_THROWAHEAD;
 			this->throwTimer = 6;
 		}
 		this->requestedAnimation = this->throwAnimation;
@@ -160,29 +160,29 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 		this->throwWaitsForAnimation = 0;
 		int clip;
 		switch (direction) {
-		case 1:
-			clip = 0x103;
+		case eTHROW_AHEADLEFT:
+			clip = ePLAYERMOTION_THROWAHEADLEFT;
 			break;
-		case 2:
-			clip = 0x104;
+		case eTHROW_AHEADRIGHT:
+			clip = ePLAYERMOTION_THROWAHEADRIGHT;
 			break;
-		case 3:
-			clip = 0x105;
+		case eTHROW_LEFT:
+			clip = ePLAYERMOTION_THROWLEFT;
 			break;
-		case 4:
-			clip = 0x106;
+		case eTHROW_RIGHT:
+			clip = ePLAYERMOTION_THROWRIGHT;
 			break;
-		case 5:
-			clip = 0x107;
+		case eTHROW_BEHINDLEFT:
+			clip = ePLAYERMOTION_THROWBEHINDLEFT;
 			break;
-		case 6:
-			clip = 0x108;
+		case eTHROW_BEHINDRIGHT:
+			clip = ePLAYERMOTION_THROWBEHINDRIGHT;
 			break;
-		case 7:
-			clip = 0x109;
+		case eTHROW_BEHIND:
+			clip = ePLAYERMOTION_THROWBEHIND;
 			break;
 		default:
-			clip = 0x102;
+			clip = ePLAYERMOTION_THROWAHEAD;
 		}
 		this->throwTimer = 6;
 		this->actionAnimation = clip;
@@ -203,7 +203,7 @@ int CPlayer::PlaceMine() {
 		return 0;
 	}
 	this->throwsBall = 0;
-	this->projectileType = 0;
+	this->projectileType = ePROJECTILE_MINE;
 	this->projectileTarget = -1;
 	PushIdentityMatrix();
 	TranslateCoord(&this->position.x);
@@ -217,7 +217,7 @@ int CPlayer::PlaceMine() {
 	offset.z = -100.0f;
 	TransformVertex(&behind.x, &offset.x);
 	PopMatrix();
-	int direction = this->IsFacingBackwards() != 0 ? 7 : 0;
+	int direction = this->IsFacingBackwards() != 0 ? eTHROW_BEHIND : eTHROW_AHEAD;
 	offset.x = behind.x - this->position.x;
 	offset.z = behind.z - this->position.z;
 	int angle = ATan(offset.x, offset.z);
@@ -231,13 +231,13 @@ int CPlayer::PlaceMine() {
 	this->throwWaitsForAnimation = 0;
 	int clip;
 	switch (direction) {
-	// a defect: direction is 0 or 7, so the clip is always 0x102
-	case 1:
-		clip = 0x103;
+	// a defect: direction is 0 or 7, so the throw is always the one ahead
+	case eTHROW_AHEADLEFT:
+		clip = ePLAYERMOTION_THROWAHEADLEFT;
 		this->throwTimer = 6;
 		break;
 	default:
-		clip = 0x102;
+		clip = ePLAYERMOTION_THROWAHEAD;
 		this->throwTimer = 6;
 	}
 	this->actionAnimation = clip;

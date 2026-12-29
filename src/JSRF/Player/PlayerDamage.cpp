@@ -678,7 +678,7 @@ int CPlayer::FireContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageFire, 4, eHITEFFECT_FIRE, 1);
 	this->burnTimer = 0xB4;
-	SetLayerAnimation(0xEE, 0xB4);
+	SetLayerAnimation(ePLAYERMOTION_BURN, 0xB4);
 	return 0;
 }
 

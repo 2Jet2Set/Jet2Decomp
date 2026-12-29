@@ -71,7 +71,7 @@ CCountdown::~CCountdown() {}
 void CCountdown::Exec0Default() {
     int i;
     switch ((UINT)this->state) {
-    case 0:
+    case STATE_NEW:
         this->counter = 0;
         for (i = 0; i < 4; i++) {
             this->alpha[i] = 0.0f;
@@ -84,7 +84,7 @@ void CCountdown::Exec0Default() {
             playVoiceLine(1);
         }
     // falls through
-    case 1:
+    case STATE_WAITS_FOR_VOICE:
         if (GetVoiceLine1State() != 2) break;
         this->state = STATE_SHOWS;
         this->counter++;
@@ -121,7 +121,7 @@ void CCountdown::Exec0Default() {
             break;
         }
         break;
-    case 2:
+    case STATE_SHOWS:
         this->counter++;
         switch (this->mode) {
         case 0:
@@ -156,18 +156,18 @@ void CCountdown::Exec0Default() {
             break;
         }
         break;
-    case 3:
+    case STATE_PAUSES:
         this->counter++;
         if (this->counter >= 60) this->state = STATE_FADES_OUT;
         break;
-    case 4:
+    case STATE_FADES_OUT:
         this->alpha[this->index] -= (1.0f / 30.0f);
         if (this->alpha[this->index] <= 0.0f) {
             this->alpha[this->index] = 0.0f;
             this->state = STATE_ENDS;
         }
         break;
-    case 5:
+    case STATE_ENDS:
         if (this->flags & FLAG_TELLS_WINDOW) {
             CActBase * parent = this->getParentAction();
             if (parent != NULL) ((CMissionWindow *)parent)->ForgetPart(0x11);

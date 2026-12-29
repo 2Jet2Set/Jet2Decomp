@@ -29,6 +29,12 @@ struct PlayerStateEntry {
 		POSE_SKATE_THEN_FOLLOW        // with the sound of the skates
 	};
 
+	// blendKind and followBlendKind
+	enum {
+		BLEND_LINEAR,
+		BLEND_CURVE = 2
+	};
+
 	// trailKind: the graphics settings that shape the trail (GIZA_NO to GIZA_SDASH)
 	enum {
 		TRAIL_NO,
@@ -55,7 +61,7 @@ struct PlayerStateEntry {
 	float followStep;  // and of the one that follows
 	int   firstAnimation;
 	int   followAnimation;
-	UINT  blendKind;  // 2 blends into the state by blendCurve
+	UINT  blendKind;  // BLEND_*, how it blends into the state
 	float blendStep;  // a frame
 	UINT  followBlendKind;  // the same for the animation that follows
 	float followBlendStep;  // a frame

@@ -306,25 +306,25 @@ void CPlayer::TakePickups() {
 				if (contact->otherSubtype == 0 && this->movementState == MOVESTATE_SKATE) {
 					this->requestedAnimation = ePLAYERANIMATION_TAKEBALL;
 					this->animationLocked = 1;
-					*carry = 0x10F;
+					*carry = ePLAYERMOTION_CARRYBALL;
 					this->carryFrame = 0.0f;
 				} else {
 					if (contact->otherSubtype == 1) {
 						this->passedBall = TRUE;
 					}
 					switch (this->ContactSide((ColliderResult *)contact)) {
-					case 1:
-					case 4:
-					case 7:
-					case 10:
-						*carry = 0x10B;
+					case eHITSIDE_FRONTLEFT:
+					case eHITSIDE_FRONTLEFTSAMEWAY:
+					case eHITSIDE_REARLEFT:
+					case eHITSIDE_REARLEFTSAMEWAY:
+						*carry = ePLAYERMOTION_CATCHBALLLEFT;
 						this->carryFrame = 0.0f;
 						break;
-					case 2:
-					case 5:
-					case 8:
-					case 11:
-						*carry = 0x10C;
+					case eHITSIDE_FRONTRIGHT:
+					case eHITSIDE_FRONTRIGHTSAMEWAY:
+					case eHITSIDE_REARRIGHT:
+					case eHITSIDE_REARRIGHTSAMEWAY:
+						*carry = ePLAYERMOTION_CATCHBALLRIGHT;
 						this->carryFrame = 0.0f;
 						break;
 					default: {
@@ -333,13 +333,13 @@ void CPlayer::TakePickups() {
 							this->animationLocked = 1;
 							if (r < 10) {
 								this->requestedAnimation = ePLAYERANIMATION_CATCHBALL1;
-								*carry = 0x10F;
+								*carry = ePLAYERMOTION_CARRYBALL;
 							} else {
 								this->requestedAnimation = ePLAYERANIMATION_CATCHBALL2;
-								*carry = 0x10F;
+								*carry = ePLAYERMOTION_CARRYBALL;
 							}
 						} else {
-							*carry = 0x10A;
+							*carry = ePLAYERMOTION_CATCHBALL;
 						}
 						this->carryFrame = 0.0f;
 						break;

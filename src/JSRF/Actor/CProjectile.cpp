@@ -423,10 +423,10 @@ void ThrowProjectile(D3DVECTOR * position, D3DVECTOR * direction, int target, in
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	if (mission != NULL) {
 		switch (kind) {
-		case 0:
+		case ePROJECTILE_MINE:
 			new CMine(mission, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction);
 			break;
-		case 1: {
+		case ePROJECTILE_HOMING: {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction((eACTID)target);
 			if (player != NULL && !player->invisible) {
 				new CHomingProjectile(mission, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction, (eACTID)target);
@@ -434,7 +434,7 @@ void ThrowProjectile(D3DVECTOR * position, D3DVECTOR * direction, int target, in
 			}
 		}
 			// fall through: a missing or invisible target gets a plain throw
-		case 2:
+		case ePROJECTILE_FALLING:
 			new CFallingProjectile(mission, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction);
 			break;
 		}

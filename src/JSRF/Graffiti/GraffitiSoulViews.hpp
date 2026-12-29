@@ -17,6 +17,11 @@ int AngleDiff(int a, int b);
 // The view of a graffiti soul that appears (vtable 0x001CA5F0): the camera flies from cameraPos1 to
 // cameraPos2, looking at the soul, and stays there for a moment.
 struct CGraffitiSoulSpawnView : CDrawBase {
+	enum {
+		STAGE_FLIES,
+		STAGE_STAYS
+	};
+
 	D3DVECTOR position;         // 0x98, what it looks at
 	D3DVECTOR cameraPos1;       // 0xA4
 	D3DVECTOR cameraPos2;       // 0xB0
@@ -25,7 +30,7 @@ struct CGraffitiSoulSpawnView : CDrawBase {
 	int       fieldOfView;      // 0xC4, 0x471C, 100 degrees
 	float     progress;         // 0xC8, 0 to 1
 	float     progressStep;     // 0xCC, a frame
-	unsigned  stage;            // 0xD0, 0 flies, 1 stays
+	unsigned  stage;            // 0xD0, STAGE_
 	unsigned  framesLeft;       // 0xD4, of the stage: 90, then 30
 
 	CGraffitiSoulSpawnView(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, GraffitiSoul * soul);

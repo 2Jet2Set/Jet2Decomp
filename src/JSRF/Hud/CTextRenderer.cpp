@@ -495,32 +495,31 @@ int CTextRenderer::FindLatinGlyph(int hint, WORD code) {
 
 // Address: 0x0003C8D0
 // Status: matching
-// Sets the colour of the string and keeps its alpha: 0 black, 2 to 7 red, green, blue, yellow,
-// magenta and cyan, else white.
+// Sets the colour of the string and keeps its alpha; a colour it does not know is white.
 void CTextRenderer::SetTextColour(int colour) {
 	switch (colour) {
-	case 0:
+	case COLOUR_BLACK:
 		this->colours[this->strIndex] = this->alphas[this->strIndex] << 24;
 		break;
-	case 2:
+	case COLOUR_RED:
 		this->colours[this->strIndex] = (this->alphas[this->strIndex] << 24) | 0xFF0000;
 		break;
-	case 3:
+	case COLOUR_GREEN:
 		this->colours[this->strIndex] = (this->alphas[this->strIndex] << 24) | 0xFF00;
 		break;
-	case 4:
+	case COLOUR_BLUE:
 		this->colours[this->strIndex] = (this->alphas[this->strIndex] << 24) | 0xFF;
 		break;
-	case 5:
+	case COLOUR_YELLOW:
 		this->colours[this->strIndex] = (this->alphas[this->strIndex] << 24) | 0xFFFF00;
 		break;
-	case 6:
+	case COLOUR_MAGENTA:
 		this->colours[this->strIndex] = (this->alphas[this->strIndex] << 24) | 0xFF00FF;
 		break;
-	case 7:
+	case COLOUR_CYAN:
 		this->colours[this->strIndex] = (this->alphas[this->strIndex] << 24) | 0xFFFF;
 		break;
-	case 1:
+	case COLOUR_WHITE:
 	default:
 		this->colours[this->strIndex] = (this->alphas[this->strIndex] << 24) | 0xFFFFFF;
 		break;

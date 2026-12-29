@@ -1151,7 +1151,7 @@ void CPlayer::FollowTagStamina() {
 // Address: 0x00089EB0
 // Status: matching
 // The spray animation for a target point, by its height and distance in the player's frame, else by its side
-// and angle; 0xF0 when none fits. facingBackwards selects the second table.
+// and angle; the one straight ahead when none fits. facingBackwards selects the second table.
 int CPlayer::SprayAnimation(D3DVECTOR * target) {
 	D3DVECTOR local;
 	PushMatrix();
@@ -1167,61 +1167,61 @@ int CPlayer::SprayAnimation(D3DVECTOR * target) {
 	if (this->facingBackwards) {
 		if (local.y < 5.0f && distance < 20.0f) {
 			if (angle > 0x4000 && distance > 5.0f) {
-				return 0xF0;
+				return ePLAYERMOTION_SPRAY;
 			}
 			if (angle < -0x4000 && distance > 5.0f) {
-				return 0xF0;
+				return ePLAYERMOTION_SPRAY;
 			}
-			return 0xF1;
+			return ePLAYERMOTION_SPRAYLOW;
 		}
 		if (local.y > 20.0f && distance < 20.0f) {
 			if (angle > 0x4000 && distance > 5.0f) {
-				return 0xF0;
+				return ePLAYERMOTION_SPRAY;
 			}
 			if (angle < -0x4000 && distance > 5.0f) {
-				return 0xF0;
+				return ePLAYERMOTION_SPRAY;
 			}
-			return 0xF2;
+			return ePLAYERMOTION_SPRAYHIGH;
 		}
 		if (angle > 0x5555) {
-			return 0xF0;
+			return ePLAYERMOTION_SPRAY;
 		}
 		if (angle < -0x5555) {
-			return 0xF0;
+			return ePLAYERMOTION_SPRAY;
 		}
 		if (angle > 0x2AAA) {
-			return 0xF5;
+			return ePLAYERMOTION_SPRAYLEFT;
 		}
 		if (angle < -0x2AAA) {
-			return 0xF6;
+			return ePLAYERMOTION_SPRAYRIGHT;
 		}
-		return angle < 0 ? 0xF4 : 0xF3;
+		return angle < 0 ? ePLAYERMOTION_SPRAYBEHINDRIGHT : ePLAYERMOTION_SPRAYBEHINDLEFT;
 	}
 	if (local.y < 5.0f && distance < 20.0f) {
 		if (angle > 0x4000 && distance > 5.0f) {
-			return 0xF4;
+			return ePLAYERMOTION_SPRAYBEHINDRIGHT;
 		}
 		if (angle < -0x4000 && distance > 5.0f) {
-			return 0xF3;
+			return ePLAYERMOTION_SPRAYBEHINDLEFT;
 		}
-		return 0xF1;
+		return ePLAYERMOTION_SPRAYLOW;
 	}
 	if (local.y > 20.0f && distance < 20.0f) {
 		if (angle > 0x4000 && distance > 5.0f) {
-			return 0xF4;
+			return ePLAYERMOTION_SPRAYBEHINDRIGHT;
 		}
 		if (angle < -0x4000 && distance > 5.0f) {
-			return 0xF3;
+			return ePLAYERMOTION_SPRAYBEHINDLEFT;
 		}
-		return 0xF2;
+		return ePLAYERMOTION_SPRAYHIGH;
 	}
 	if (angle > 0x2AAA) {
-		return angle > 0x5555 ? 0xF4 : 0xF6;
+		return angle > 0x5555 ? ePLAYERMOTION_SPRAYBEHINDRIGHT : ePLAYERMOTION_SPRAYRIGHT;
 	}
 	if (angle < -0x2AAA) {
-		return angle < -0x5555 ? 0xF3 : 0xF5;
+		return angle < -0x5555 ? ePLAYERMOTION_SPRAYBEHINDLEFT : ePLAYERMOTION_SPRAYLEFT;
 	}
-	return 0xF0;
+	return ePLAYERMOTION_SPRAY;
 }
 
 // Address: 0x0008A1A0
@@ -1528,13 +1528,13 @@ int CPlayer::ContactSide(ColliderResult * contact) {
 			switch (contact->selfPart) {
 			case ePLAYERPART_FRONT:
 			case ePLAYERPART_REAR:
-				result = 0;
+				result = eHITSIDE_FRONT;
 				break;
 			case ePLAYERPART_LEFT:
-				result = 1;
+				result = eHITSIDE_FRONTLEFT;
 				break;
 			case ePLAYERPART_RIGHT:
-				result = 2;
+				result = eHITSIDE_FRONTRIGHT;
 				break;
 			}
 			this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
@@ -1542,13 +1542,13 @@ int CPlayer::ContactSide(ColliderResult * contact) {
 			switch (contact->selfPart) {
 			case ePLAYERPART_FRONT:
 			case ePLAYERPART_REAR:
-				result = 3;
+				result = eHITSIDE_FRONTSAMEWAY;
 				break;
 			case ePLAYERPART_LEFT:
-				result = 4;
+				result = eHITSIDE_FRONTLEFTSAMEWAY;
 				break;
 			case ePLAYERPART_RIGHT:
-				result = 5;
+				result = eHITSIDE_FRONTRIGHTSAMEWAY;
 				break;
 			}
 			this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
@@ -1558,26 +1558,26 @@ int CPlayer::ContactSide(ColliderResult * contact) {
 			switch (contact->selfPart) {
 			case ePLAYERPART_FRONT:
 			case ePLAYERPART_REAR:
-				result = 6;
+				result = eHITSIDE_REAR;
 				break;
 			case ePLAYERPART_LEFT:
-				result = 7;
+				result = eHITSIDE_REARLEFT;
 				break;
 			case ePLAYERPART_RIGHT:
-				result = 8;
+				result = eHITSIDE_REARRIGHT;
 				break;
 			}
 		} else {
 			switch (contact->selfPart) {
 			case ePLAYERPART_FRONT:
 			case ePLAYERPART_REAR:
-				result = 9;
+				result = eHITSIDE_REARSAMEWAY;
 				break;
 			case ePLAYERPART_LEFT:
-				result = 10;
+				result = eHITSIDE_REARLEFTSAMEWAY;
 				break;
 			case ePLAYERPART_RIGHT:
-				result = 11;
+				result = eHITSIDE_REARRIGHTSAMEWAY;
 				break;
 			}
 		}
@@ -2891,7 +2891,7 @@ void CPlayer::Spray() {
 				this->tagOutline = NULL;
 				this->sprayCanFrames = 180;
 				this->sprayPlaying = 1;
-				this->sprayAnimation = 0xF0;
+				this->sprayAnimation = ePLAYERMOTION_SPRAY;
 				return;
 			}
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
@@ -2981,7 +2981,7 @@ int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 		this->contactController = best->otherController;
 		this->contactTeam = best->otherTeam;
 	} else {
-		*side = 0;
+		*side = eHITSIDE_FRONT;
 		*hitSpeed = 0;
 	}
 	return result;
