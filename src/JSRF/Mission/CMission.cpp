@@ -732,16 +732,8 @@ void CMission::ShowRoboyMenu() {
 
 // Address: 0x0004B6A0
 // Status: matching
-// Ranks the players of the mission by a score from PlayerFlagCount per team
-// (twin of RankByTags, which ranks by tag count): when every present player
-// is on a different team, the best score gets rank 1 and the following ones
-// the next ranks (+0xFC4 of the player's object). Then the players in state
-// 0 get the command's player path and the first camera shows overlay 0x11.
-// The scores are cleared by a loop (VC7 unrolls it into ascending stores and
-// keeps no zero register; the chained `a[0] = a[1] = ... = 0` stores descending
-// and holds 0 in a register through the first loop). The first loop stores the
-// index j, not the team, into the list it searches: the original's defect.
-// The path goes through a local before the member's constant stores.
+// Ranks the players by their team's PlayerFlagCount total (RankByTags is its twin for the tags), when each
+// is on a team of their own. Then sends those still playing along the command's path and shows a clear screen.
 void CMission::RankByFlags() {
 	UINT scores[4];
 	UINT playerCount = 0;
@@ -759,7 +751,7 @@ void CMission::RankByFlags() {
 					}
 				}
 				if (j >= teamCount) {
-					scores[teamCount] = j;
+					scores[teamCount] = j;   // the original stores the index here, not the team
 					teamCount++;
 				}
 			}
@@ -1248,15 +1240,9 @@ CMission::~CMission() {
 
 // Address: 0x00051780
 // Status: matching
-// The resource record and the portal are indexed through the bin at each use,
-// `((Resource *)bin->resources.offset.p)[i].resType`: VC7 forms the record
-// address once (lea) for both reads, where a pointer or type local folds the
-// address into the first load and adds it afterwards.
-// Finishes the mission's setup from its bin. With loadBin set it first loads
-// the bin and the stage file and lists the resources the bin needs (those whose
-// conditions hold and whose character is unlocked; the character wildcard -1
-// expands to every character in play). Then, in setup step 2, it allocates the
-// per-list tables of live actions and makes the stage objects manager.
+// Finishes the setup from the mission's bin. With loadBin set it first loads the bin and the stage and lists
+// the resources the mission needs; the character id -1 stands for every character in play. Then it makes the
+// tables of live actions, one entry for each list of the bin, and the stage objects' manager.
 UINT CMission::setupFromBin(BOOL loadBin) {
 	// Address: 0x001FA0E0
 	// Symbol: ?g_profKModeSettings@?1??setupFromBin@CMission@@QAEIH@Z@4PAY03IA
@@ -1554,15 +1540,7 @@ void CMission::ReadResourceList() {
 
 // Address: 0x00052350
 // Status: matching
-// A while loop over the index (its guard keeps resourceCnt in ebx for the test
-// after the loop, the loop test reloads it) around a for loop over the list that
-// indexes the wanted record at each use: a pointer local for it gives the loop
-// test a copy of the index (`mov eax,edx; cmp eax,ecx`). A do-while or a break
-// test on the count shares ebx with the loop test instead (lea eax,[edx+1]); a
-// `while (head)` outer loop is rotated and hoists the resources pointer.
-// State 8: loads the listed resources one at a time. A resource already in
-// the manager's list is skipped; the first missing one is queued (resourceLoading
-// is set while it loads) and registered when it has arrived.
+// State 8: loads the listed resources one at a time, skipping those g_ResourceManager holds already.
 void CMission::LoadResources() {
 	if (resourceLoading != 0) {
 		if (FileCheck(resources[resourcePendingIndex].resType, resources[resourcePendingIndex].dwResId)) {
@@ -2638,31 +2616,8 @@ BOOL AllFlagsTaken();
 
 // Address: 0x00056990
 // Status: matching
-// Runs the listener commands of the mission bin: each one whose flag conditions
-// hold is tested against the game (a timer, a player's score, the enemies, the
-// tags, the regions, the players' actions...) and writes its flags when the
-// test passes. Opcode 0x2A (sub-kinds 0 to 4) decides which characters have won
-// a points, tag, ball or race game (winningTeams) and opcode 0x2B ranks the
-// players of a race. Compares with a command argument are unsigned.
-// RankRace, CountTeams, PlayVictoryDances and the four IsBeaten to
-// IsPaintedOrGone are called with ecx set but ignore it.
-// The source shape here decides the bytes of cases far away, so these are not style:
-// - Case 32 stays in numeric order. Its label lands on case 0's write copy only because
-//   the compiler merged it there, and its own block still takes a step of the register
-//   rotation that cases 34 to 41 follow.
-// - Each sub-case of case 34 has its own test, with no shared `have >= needed` compare and
-//   no locals. The original's `mov ecx,[ebx+X]; jmp` into one `cmp ecx,eax` is those tests
-//   merged before the load folds into the compare. The locals version gives the same code
-//   in case 34 but swaps ebx and ebp in case 11.
-// - Sub-case 4 of case 42 is if/else, with nested ifs in the else. Written as
-//   `if (...) { ...; break; }` followed by the rest, the other cases' write blocks merge
-//   into sub-case 0's copy instead of this one.
-// - `totals` is zeroed by a loop: VC7 unrolls it into the original's 3, 0, 1, 2 store order.
-// - The player-slot lookups are written out: SlotPlayer, as plain inline, leaves the
-//   function 16 bytes short.
-// - Case 0's `&listeners[i]` renumbers temporaries, which fixes case 24's `[edx+eax]`; any
-//   write before case 24 does the same. It is the one spelling here with no other reason.
-// Compares with a command argument are unsigned.
+// Runs the bin's listener commands: each one whose flag conditions hold tests something in the game (a timer,
+// a score, the enemies, the tags, a player's action) and writes its flags when the test passes.
 void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 	for (UINT i = 0; i < count; i++) {
 		Cmd * cmd = listeners + i;
@@ -3208,6 +3163,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		case 42:
+			// who has won, by the game: 0 flags, 1 ball, 2 tags, 3 the last team left, 4 ball, also over when the first player dies
 			switch (cmd->args[0].i) {
 			case 0:
 				if (AllFlagsTaken()) {
@@ -3424,15 +3380,8 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 
 // Address: 0x00057DE0
 // Status: matching
-// The state store of the answer-2 path is written in both arms of the 0x61
-// test (VC7 merges the copies): written once after the if, it gives `this`
-// one use fewer and VC7 swaps the registers of `this` (edi) and the index (ebp).
-// Finds the first blocking command whose conditions hold and makes it the
-// current one: returns its opcode (-1 when there is none). Two commands are
-// resolved here instead of run by the state machine: opcode 0xF6 waits for the
-// answer in global 0x1AF (2 leaves for state 0x63 through global 0x199) and
-// opcode 0xF9 ends the mission when the event has been seen and a button is pressed.
-// Opcodes 0xEF to 0xF1 are not blocking.
+// Makes the first blocking command whose conditions hold the current one and returns its opcode, -1 when there
+// is none. Opcodes 0xEF to 0xF1 do not block; 0xF9 is carried out here and never returned.
 int CMission::startBlockingCall() {
 	Cmd * calls = (Cmd *)bin->blockingCmds.offset.p;
 	for (UINT i = 0; i < bin->blockingCmds.count; i++) {
@@ -3443,6 +3392,7 @@ int CMission::startBlockingCall() {
 			case 0xF2: case 0xF3: case 0xF4: case 0xF5: case 0xF7: case 0xF8:
 				currentBlockingCmd = calls + i;
 				return calls[i].header.opcode;
+			// waits for the answer in global 0x1AF; 2 leaves for state 0x63
 			case 0xF6: {
 				DWORD answer = g_lpActMan->GetGlobal((eGLOBAL)0x1AF);
 				if (answer != 0) {
@@ -3463,6 +3413,7 @@ int CMission::startBlockingCall() {
 				}
 				break;
 			}
+			// ends the mission once the event has been seen and a button is pressed
 			case 0xF9:
 				if (g_SaveData.GetEventSeen(calls[i].args[0].i) && (g_activeControllerInput.pressedButtonMask & 5)) {
 					CmdArg args[16];
@@ -3636,17 +3587,8 @@ void CMission::AddCarToSet(int key, UINT flags, UINT carId, float startDistance,
 
 // Address: 0x00054150
 // Status: matching
-// Race laps: counts each player's laps (clamped to lapCount; the lap before
-// the last shows overlay 2), puts the finishing order into the players' place
-// numbers, and when a player has done all its laps stores the finish time,
-// sends it along the path dwPathIndex and shows the finish overlay. Returns 0
-// while the race goes on and 1 when it is decided. The first
-// argument is compared and stored as an integer.
-// The first leader update stores the fraction last: VC7 merges the identical
-// tails of the three updates, and only this order leaves the first with its
-// own copy (as the original does). The path goes through a local before the
-// member's constant stores, as in the matching spawn commands. Both identical
-// ShowWindowClearScreen calls are the original's.
+// Counts each player's laps and puts the race order into their ranks. A player who has done lapCount laps gets
+// a finish time and goes on along the path dwPathIndex. Returns whether the race is decided.
 BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 	UINT playerCount = 0;
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
@@ -3767,6 +3709,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 						player->finishTime = m_dwOnscreenTimerFrames;
 						PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 						if (camera != NULL) {
+							// the original has the same call in both arms
 							if (playerCount > 2) {
 								ShowWindowClearScreen(camera->windowID, 0xD);
 							} else {
@@ -3837,19 +3780,9 @@ static __inline int RaceProgress(CPlayer * player) {
 
 // Address: 0x00054750
 // Status: matching
-// Professor K's commentary during a mission, one pass per frame: the number of flags left changing, the team that carries the ball, new deaths (deadCount of them, listed in deadPlayers), and the milestones of the
-// tag, race and graffiti games. The two settings words profKModeSettings[0]
-// and [3] say which clips are on for the two commentary tracks; the bits of
-// profKClipsPlayed[0] and [3] remember which were played. Original defect: the
-// least-tags test (bit 0x200) compares the number of flags left instead of the score it just fetched.
-// Each milestone block of the second track picks its player in a local of
-// its own (bestPlayer, lowestPlayer), and the least-tags-by-count test (bit
-// 0x400) stands behind the nested graffiti and tag tests, not inside them.
-// The ball's player is its own address-taken local in the ball block.
-// The bit-7 tests are `mov al,[m]; test al,al; jns/js` in the original: a
-// BOOL local for the setting bit gives that. Each setting test is written
-// out whole, transmissionActive == 0 with its track's bit, also where two are
-// joined by ||: the compiler keeps the second transmissionActive test.
+// Professor K's comments on the game, one pass a frame. The bits of profKModeSettings[0] (clips about the first
+// player's side) and [3] (clips about whoever leads or trails) say which are on for this mission;
+// profKClipsPlayed holds those that are not to be played again.
 void CMission::UpdateProfKCommentary() {
 	int ballTeam;
 	UINT flagsLeft = FlagsLeft();
@@ -4082,7 +4015,7 @@ void CMission::UpdateProfKCommentary() {
 				UINT lowest = 1000;
 				int lowestPlayer = -1;
 				for (UINT i = 0; i < 4; i++) {
-					g_lpTagManager.getGraffitiWarsScore(i);
+					g_lpTagManager.getGraffitiWarsScore(i);   // the original drops the score and compares flagsLeft
 					if (lowest > flagsLeft) {
 						lowest = flagsLeft;
 						lowestPlayer = i;
@@ -4407,18 +4340,9 @@ void CMission::RemoveAllCarSets() {
 
 // Address: 0x0004C400
 // Status: matching
-// The end of a list (a type-4 command reached in mode 1) writes the new
-// command's flags itself and jumps to the stop of mode 0, rather than falling
-// into the mode 3 write: VC7 then merges the two writes after register
-// allocation, so the type-4 path enters the mode 3 copy past its reload of the
-// command and `mov ecx, g_SaveData` is scheduled between the two argument
-// pushes, as in the original.
-// Per-frame upkeep of the three text slots of the script (slot 1: the blocking
-// command's text, slot 0: transmissions, slot 2: the show text list). Each
-// slot counts down the text being shown and, when it ended, steps to the next
-// command of its list by the sequencing mode of the command: 0 stops, 1
-// continues, 2 continues after writing the command's flags, 3 stops after
-// writing them; a following command of type 4 ends the list.
+// Steps the script's three texts (1 the blocking command's, 0 the transmission, 2 the show text) each frame.
+// When a text has ended, its command's sequencing says what follows: 0 stop, 1 the next command, 2 write the
+// flags and then the next, 3 write the flags and stop. A next command whose sequencing is 4 ends the list.
 void CMission::UpdateScriptTexts() {
 	if (showText1Ended != 0) {
 		if (showText1Delay > 0) {
@@ -8172,54 +8096,10 @@ void ScriptShowOverlay(CmdArg * args);
 
 // Address: 0x000585E0
 // Status: matching
-// Runs one nonblocking command (the immediate commands that do not block use it
-// too) when its flag conditions hold. First the loader commands (opcodes 0x2C to
-// 0x39) queue their file when nothing is being read and remember themselves as the
-// pending loader command; runNonblockingCmds creates the resource once the file
-// is in. Then the command itself, by opcode: the Free commands (0x3A to 0x47),
-// the player spawns and moves, the timers and waits, the regions, warps, teleporters
-// and object lists the mission makes and frees (each keeps what it made in a
-// list indexed by the first argument, and frees a previous one first), the tags,
-// the souls, the enemy groups, the show text and overlay commands, the music and
-// the character locks. Almost every command then writes its state flags; those
-// that return early (a character slot in use, a soul already spawned, an unusable
-// opcode) write none, and opcode 0x4D writes them twice.
-// A spawn sets the globals of the player slot (0x2D character, 0x4D start
-// coordinates, 0x6D block, 0x8D end position, 0xAD controller, 0xCD, 0xED, 0x10D and
-// 0x12D the command's extras), copying the child 0xB's block into the mission's own
-// and back. Args 5 of the player spawns holds two 16-bit values.
-// The case order is the original's block order, not the opcode order (0x4F lies
-// before 0x49 and 0x5A before 0x4A, 0xAA before 0xA4), and the two-way switches
-// and ifs keep the original's order as well (SPAWNPLAYER tests mode 1 first, a
-// list is deleted before the else-branch allocates it).
-// SPAWNPLAYER and SPAWNPOVPLAYER share one function-scope slot and child; every other
-// case has its own. Sharing is what makes the bytes come out: slot then counts the
-// references of both cases, outranks member and takes the dead home of calls, leaving
-// the home of index to member (docs/compiler.md). The other five
-// copies keep `[child + slot * 0x34]` only with a slot of their own, and the object
-// lists' base/index order needs child shared by these two cases (why is not understood;
-// sharing it with any other case breaks that case's copy). slot must be int: UINT here
-// gives about 700 differences across the function, with different shared tails.
-// The show text cases store their duration pairs as one chained assignment (`a2 = a1 = x`, one load); with that the
-// register rotation of later cases lines up and the write copies are shared as in
-// the original (the Free cases match too). SPAWNPLAYER points member at the preset
-// when there is one, so the block copied back into child 0xB is the preset's. The
-// object, stationary car and enemy group lists are indexed at each use (`list[i].f`,
-// no pointer local), which gives the original's `shl 3` element offsets; the enemy
-// group spawn passes 1 or 0 in two calls (VC7 shares them, `push 1 / push 0`), and
-// SETPLAYERSTATE has separate cases 1 and 2 (the sub/dec chain and the 0xC constant
-// register).
-// Like the flag test at the top (`cmd->...offset.p` but `calls[index]...count`), the
-// original reads the arguments of some cases through `calls[index]` instead of cmd:
-// SETPLAYERPATH, SETPLAYERRECORDING, SPAWNFLAGS, 122 and 160 here. The code is the
-// same (both are ebx), but the expression trees number the compiler temporaries
-// differently, which decides the index/bin registers and load order of those
-// cases, the write copies 160/161 keep, and the [base+idx] operand order of the
-// object and stationary car lists (; with `cmd` there, or with
-// `calls[index]` everywhere, one of these groups is always wrong).
-// The six copies of the coordinate block (start position and angles copied as six
-// dwords, end position as a vector) are the original's inline code, as in
-// CCharacterSelect::AssignFreeSlot.
+// Runs one nonblocking command, or an immediate one that does not block, when its flag conditions hold. A
+// loader command (0x2C to 0x39) only queues its file here; runNonblockingCmds makes the resource when it is in.
+// What a spawn makes is kept in a list by the command's first argument, and a second spawn frees the first.
+// Nearly every command ends by writing its flags; those that return early write none.
 void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 	Cmd * cmd = calls + index;
 	int slot;

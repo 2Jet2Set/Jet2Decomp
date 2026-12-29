@@ -40,16 +40,11 @@ struct QueuedModel {
 };
 
 struct CMissionWindow : CActBase {
-	// The ids of the parts it made, -1 when absent (set and cleared by SetParts, the others
-	// by the MakePopupPart and SetMarkerPart/MakeCounter families):
-	// 0 0x44 CSpeedGauge                   1 0x48 gauge CStaminaGauge   2 0x4C CTagStaminaGauge
-	// 3 0x50 CItemPicture             4 0x54 CCanCounter         5 0x58 CPlayerBubble type 0
-	// 6 0x5C CScoreCounter              7 0x60 and 8 0x64 CCaption types 8 and 9
-	// 9 0x68 and 15 0x80 CDirectionArrow     10 0x6C CRacePlace       11 0x70 CLapCounter
-	// 12 0x74 CNumberPair               13 0x78, 14 0x7C CPlayerBubble types 1 and 2
-	// 16 0x84 CCaption               17 0x88 CCountdown         18 0x8C clear screen
-	// 19 0x90 menu CMissionEndMenu          20 0x94 CTrickName       21 0x98 CTrickCounter
-	// 22 0x9C CComboScore               23 0xA0 CSoulNumber
+	// The actions of the parts it has made, eACTID_NOTINDEXED when absent:
+	//  0 CSpeedGauge    1 CStaminaGauge   2 CTagStaminaGauge  3 CItemPicture     4 CCanCounter     5 CPlayerBubble 0
+	//  6 CScoreCounter  7 CCaption 8      8 CCaption 9        9 CDirectionArrow  10 CRacePlace     11 CLapCounter
+	// 12 CNumberPair   13 CPlayerBubble 1 14 CPlayerBubble 2  15 CDirectionArrow 16 CCaption       17 CCountdown
+	// 18 CClearScreen  19 CMissionEndMenu 20 CTrickName       21 CTrickCounter   22 CComboScore    23 CSoulNumber
 	eACTID           parts[24];     // 0x44
 	SpriteSlot sprites[16];   // 0xA4
 	QueuedModel  models[0x40];  // 0x1A4

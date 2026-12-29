@@ -472,6 +472,7 @@ struct CMission : CActBase {
 	DWORD  selectButtonPressed;                // 0xFE8, a button was pressed in the character select
 	DWORD  selectFadeStarted;                  // 0xFEC, the character select is fading out
 	DWORD  keepStage;                           // 0xFF0, set when leaving for the tutorial: the stage resource is not freed
+	// Professor K's clips that are on; UpdateProfKCommentary tests [0] and [3]
 	UINT   profKModeSettings[4];               // 0xFF4
 	DWORD  profKClipsPlayed[4];                // 0x1004, the bits of profKModeSettings whose clip was played
 	int    lastFlagsLeft;                      // 0x1014, flags left at the last pass

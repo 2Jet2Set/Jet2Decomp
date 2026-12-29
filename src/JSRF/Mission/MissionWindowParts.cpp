@@ -78,19 +78,8 @@ void CMissionWindow::Exec0Default() {
 
 // Address: 0x00108870
 // Status: matching
-// The CCaption parts are closed and masked through the inline copies of CloseHudPart and
-// SetHudPartMask (ClosePart, SetPartMask): their parameter copies give the original's register
-// moves before the GetAction pushes. The bit tests are all masks (`& 0x80` gives `test bl,bl;
-// jns`, `(int)mask < 0` would give jge).
-// Makes (enabled != 0) or deletes the parts of the window in the mask:
-//   0x2000000 gauge CSpeedGauge      0x80000000 gauge CStaminaGauge     0x200 CTagStaminaGauge
-//   0x8000000 pictures CItemPicture   0x4000000 CCanCounter (the cans)  0x1000000, 0x2000, 0x1000
-//   the three CPlayerBubble sprites    0x40000000 score CScoreCounter     0x80000 and 0x20000 the
-//   two CCaption (the 0x20000 one only when the flag 0x20000 of the word at 0x16AC is set)
-//   0x800000 CRacePlace   0x10000 CLapCounter   0x800 the sprite (through SetWindowFlagMarker)
-// Deleting 0x40000000 tests the part 6 but deletes the part 10 (as the original does), and deleting
-// 0x1000000 does not delete the part 5 at all (it only clears the bit 31 of 0x16B0). The CCaption
-// parts are closed with SetState(6) and give back the mask bits 0x20000000 and 0x10000000.
+// Makes (enabled set) or deletes the parts named by the bits of mask. The caption of part 8 is made only while
+// its bit is also in partFlags.
 void CMissionWindow::SetParts(UINT mask, int enabled) {
 	if (enabled != 0) {
 		if ((mask & 0x2000000) != 0 && this->parts[0] == eACTID_NOTINDEXED) {
@@ -173,10 +162,12 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 		if ((mask & 0x4000000) != 0) {
 			DeletePart(&this->parts[4]);
 		}
+		// the original only clears the flag and leaves the part
 		if ((mask & 0x1000000) != 0) {
 			this->playerBubbleFlags &= 0x7FFFFFFF;
 		}
 		if ((mask & 0x40000000) != 0 && this->parts[6] != eACTID_NOTINDEXED) {
+			// the original deletes the race place here, not the score counter
 			if (g_lpActMan->GetAction(this->parts[10]) != NULL) {
 				CActBase * part = g_lpActMan->GetAction(this->parts[10]);
 				if (part != NULL) {
