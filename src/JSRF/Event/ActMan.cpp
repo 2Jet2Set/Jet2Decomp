@@ -692,17 +692,11 @@ CActRoot::~CActRoot() {
 
 // Address: 0x000131F0
 // Status: matching
-// The camera loops test m_pCurrentDraw (a while loop, even inside the phase 1
-// guard). The helpers take their own parameters (sortDrawListInline(g_lpActMan)
-// gives `mov ecx,[g]; mov edi,ecx`).
-// Draws the camera list in four phases:
-//  1. cameras flagged eACTFLAG_DRAWFIRST; if any drew children, the render
-//     target is reset to the back buffer and cleared afterwards;
-//  2. the remaining cameras with phase argument 0x13;
-//  3. the same cameras again with phase argument 0x14;
-//  4. cameras flagged eACTFLAG_DRAWLAST, sorted by m_dwZSort, fog off;
-// then the plain draw list. Some camera draws call drawOne/drawLateTree, others
-// the helpers behind them.
+// Draws the cameras in four phases, then the plain draw list:
+//  1. those flagged eACTFLAG_DRAWFIRST; if one of them drew children, the back buffer is set and cleared again;
+//  2. the others, draw phase 0x13;
+//  3. the same again, draw phase 0x14;
+//  4. those flagged eACTFLAG_DRAWLAST, sorted by m_dwZSort, without fog.
 void CActMan::drawCameras() {
 	BOOL bDrewFirst = FALSE;
 	CDrawBase * lpCam;

@@ -711,16 +711,6 @@ void CEventPlayer::LoadMotion(UINT index) {
 
 // Address: 0x0001F8B0
 // Status: matching
-// The switch reads this->data->partSource (the cases read data->...): with
-// the same expression VC7 keeps the value in ebx and folds the table index of
-// the single-kind cases to constants; the original reloads it in each case.
-// Case 0xC is last (its isLoaded = 0 is the shared tail of the failed
-// loads); id is read before slot; the file tests are written positive first,
-// the second as an else-if (a nested `== NULL` test with break rotates the
-// scratch registers of that arm, so the two FileGet(type, id, 1, 0) tails do
-// not cross-jump). The final loop reads the source entry through a pointer
-// taken before it (the original's hoisted shl/add and its 1.0f/~0x10
-// registers).
 // Loads the parts of a kind of actor by its part source: the player's own parts (2), parts listed in g_partSources
 // (most kinds), a person of the crowd (0xC), or the fifth or second model of the train's file (0x13, 0x15). A kind
 // whose file is missing is switched off. Then every part gets its full alpha, and the outline for the kinds that
@@ -1678,16 +1668,10 @@ void CEventPlayer::DrawPlacedActor(int index, unsigned phase) {
 
 // Address: 0x000214C0
 // Status: matching
-// The curve lookups are written as in StepActors (see there); the next
-// key's value is the result when the two keys share a frame. The position of
-// the second actor is passed by two calls in an if/else (VC7 shares their
-// tail; a ternary argument does not).
-// Places the camera of the event (CEventCamera) for this frame: it looks from
-// the position of the first actor to the position of the second (a scene
-// segment of the first actor may give both, with its own roll and field of
-// view), rolled and zoomed by the two curves of the camera record. A curve
-// holds the value of the key before the frame, or eases to the next key when
-// the next key is marked so.
+// Places the camera of the event for this frame: it looks from the first actor to the second, rolled and
+// zoomed by the first one's two curves. A scene of the first actor may give the target, the roll and the
+// field of view. A curve holds the value of the last key, or moves to the next one if that is marked as
+// eased.
 void CEventPlayer::PlaceEventCamera() {
 	D3DVECTOR none = { 0.0f, 0.0f, 0.0f };
 	CEventCamera * camera = (CEventCamera *)g_lpActMan->GetAction(eACTID_EVENTCAMERA);
@@ -1783,20 +1767,10 @@ void CEventPlayer::PlaceEventCamera() {
 
 // Address: 0x00021830
 // Status: matching
-// The two tests of the first exit are separate ifs: VC7 then emits that
-// return 1 inline before it saves ebp (one combined test shares a single
-// return 1 at the end). The text buffer (0x100, the frame) is declared at
-// function scope, which keeps the load of the language table below the
-// inline strcpy; the count of the next line is read through data, its wait
-// through this->data, as the original loads them.
-// Steps the subtitles; returns 1 when there are none left (or none in the
-// language) and the caller can go on, 0 while a line is showing. A line is
-// shown once the one before it has ended (GetWindowState gives the state of the
-// text box: 0 free, 1 or 3 showing). States 1 and 3 count the frames of each
-// page down and turn the page; state 3 (the last page of a line) also
-// sets the wait before the next line. A new line is shown with its style,
-// and for events that ask for it a second box (style 5) repeats it with the
-// text of the language table between $n and $r$e$r.
+// Steps the subtitles. Returns 1 when there are none left, or none in the language, and 0 while they run.
+// When the text box is free the next line is shown, in the box of its style, with the speaker's name in box 5
+// if the event asks for it. A shown line has its pages turned after their frames; after the last page comes
+// the wait before the next.
 int CEventPlayer::StepSubtitles() {
 	char buffer[0x100];
 	EventData * data = this->data;
@@ -2120,19 +2094,9 @@ static __forceinline void stepEnd7F(EventEntity * actor, int next) {
 
 // Address: 0x00022200
 // Status: matching
-// `next` is left uninitialized for a mode other than 0-3 (an original defect: VC7 then reads the dead slot of the first parameter, the
-// original's `mov edi, [esp+0x14]`), and the mode tests read actor->pathValue itself (a mode local lets VC7 thread the tests
-// into an else-if chain; the original tests all four). The counters test `<= 0` (test/jg) and case 2 calls in an if/else
-// with the zero test first. The tests of cases 10 and 0xB are one inlined helper: its compare and store of 4 are the two uses
-// that keep 4 in ebp, and case 0xB's PlayAnimation(0x7F) becomes `push 0x7F; jmp` into case 0xE's copy. Written out in both
-// cases with a return in each test, that tail stays apart; as else-if chains the function matches, but the helper's copy
-// leaves the object and the fold of the image moves. The tests of cases 7 and 6 are written out: a helper for them breaks
-// case 6's merge.
-// Steps the state of an actor that plays a player model: the state is set from
-// the mode of the actor (pathValue) the first time, then each state starts a
-// player animation (PlayAnimation) and waits for it (IsAnimationDone) before it
-// goes to the next. Cases 7, 6 and 11 end in the same tests, which the
-// original shares between them.
+// Steps an actor that plays a player model through its animations. pathValue, the mode, gives the state to
+// reach: 0 skates (1), 1 goes to 4, 2 to 9 while the actor moves, 3 to 0xD; other modes leave next unset.
+// States 0, 3, 8 and 0xC go on when the animation is not over, so one frame after it began.
 void CEventPlayer::StepModelState(UINT entityIndex) {
 	EventEntity * actor = this->entities[entityIndex];
 	int next;
@@ -2483,20 +2447,9 @@ CEventPlayer::~CEventPlayer() {
 
 // Address: 0x00022AF0
 // Status: matching
-// The curve lookups convert in each arm of an if/else-if chain (the
-// original's separate `fld before; jmp` copies are VC7's merged tails of
-// those conversions; a result variable joined before one conversion keeps
-// one copy, or keeps `before` on the FPU), and the two key values are one
-// array per lookup: its own 8-byte slot, not shared with the other lookup.
-// The interpolation is a ternary inside the conversion (an if/else with two
-// conversions puts the loop index in ebx for the rest of the body), and
-// `direction` is declared at the top of the loop body (in its block, VC7
-// schedules the copy of x after the other two).
-// Steps the actors from the third on to the current frame: keeps the last
-// position, takes the new position, direction and path from the path
-// animation, the turn and the roll from their key curves (degrees to 16 bit
-// angles), the pitch from the direction for the kinds that tilt, and the
-// motions that play.
+// Steps the actors from the third on to the current frame: the position, direction and path from the path or
+// scene, the turn and the roll from their key curves (degrees to 16 bit angles), the pitch from the direction
+// for the kinds that tilt, and the motions that play.
 void CEventPlayer::StepActors() {
 	for (UINT i = 2; i < this->data->entityCount; i++) {
 		D3DVECTOR direction;

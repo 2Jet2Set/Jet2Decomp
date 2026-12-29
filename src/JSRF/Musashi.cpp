@@ -116,15 +116,8 @@ int CMusashi::Init(UINT * instance, UINT window) {
 
 // Address: 0x0005F590
 // Status: matching
-// Reads the controllers again: the manager reports how many it sees (zero
-// when it works); every connected controller of the mask has its state
-// copied and its rumble updated. When the manager fails it is released and
-// made anew (and g_inputManagerRecreated is left at 1).
-// The result is a local that is E_FAIL without a manager: tested after the
-// merge it is compared with the zero register (cmp eax, ebp), where a test of
-// the call itself gives test eax, eax. The port argument of openDevice is a
-// UINT taking (BYTE)connectedIndex (the original zero-extends it, movzx;
-// a BYTE parameter is pushed without it).
+// Reads the controllers: copies the state of every connected one and updates its rumble. When the manager
+// fails or is missing it is made again, and g_inputManagerRecreated tells so.
 void CMusashi::ReadControllers() {
 	UINT i = 0;
 	g_inputManagerRecreated = 0;

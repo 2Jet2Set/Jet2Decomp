@@ -919,19 +919,10 @@ BOOL CPlayerInput::IsOnPath(PathGraph * graph) {
 
 // Address: 0x000A6510
 // Status: matching
-// Depth-first search through the graph from the node towards the node that
-// contains from; path holds the nodes so far (depth of them), length their
-// length. A shorter path than bestPathLength replaces the current one. Each node
-// caches its remaining length in remainingLengths (negative: not
-// searched, 0: no way). *best receives the shortest remaining length.
-// Each recursive call takes a child pointer local (it puts the node in ecx,
-// so the two calls of the cached branch stay two blocks that share the push
-// of the node and the call, as in the original); the store of pathGoalNode comes
-// first so path[0] is read before the stores.
-// One `return found` at the end (VC7 duplicates the tail into two exits): with
-// a second one inside `if (found)` found has one reference more than shortest
-// and takes the lower stack slot (slot order: size, then reference count, then
-// last reference; docs/compiler.md). found is initialized first.
+// Searches the graph depth first from node for a way to the node that contains from. path holds the nodes so
+// far (depth of them) and length their length; a way shorter than bestPathLength replaces the best one. The
+// length that remains from each node is kept in remainingLengths (negative: not searched yet, 0: no way) and
+// goes to best.
 BOOL CPlayerInput::SearchGraph(PathGraph * graph, PathNode * node, D3DVECTOR * from, UINT * path, UINT depth, float length, D3DVECTOR * to, float * best, int graphIndex) {
 	BOOL found = FALSE;
 	float shortest = 0.0f;

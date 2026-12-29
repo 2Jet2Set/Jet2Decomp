@@ -17,17 +17,9 @@ void * __cdecl operator new(unsigned size);
 
 // Address: 0x0005D3B0
 // Status: matching
-// out is the first parameter, as in vLerp: VC7 evaluates the arguments
-// of a call from the last parameter to the first, the register ones (from in
-// edx, to in ecx) included, and only this order gives the callers' scheduling.
-// The target is turned into the difference where it stands (tx -= fx) before
-// the other triple is: with tx overwritten in between, the compiler cannot
-// fold the half turn into the difference.
-// Moves the angle triple from towards to by the weight t (out gets from at 0
-// and to at 1; the triples are 16 bits per angle, 0x10000 a turn). With wrap
-// the shorter way round is taken: (x + half a turn, half a turn - y, z + half
-// a turn) is the same rotation as (x, y, z), and of the two the one whose
-// differences to from sum up smaller is the target.
+// Moves three 16 bit angles towards to by the weight t (0 gives from, 1 gives to). With wrap it takes the
+// shorter way: (x + half a turn, half a turn - y, z + half a turn) is the same rotation as (x, y, z), and the
+// one nearer to from is the target.
 static void BlendAngles(int * out, AngleTriple * from, AngleTriple * to, float t, int wrap) {
 	if (t == 0.0f) {
 		out[0] = from->x;
@@ -342,15 +334,9 @@ void PoseFromCursor(ModelMesh * node, BoneKeys ** out, int frame, BoneKeys ** in
 
 // Address: 0x0005DC90
 // Status: matching
-// The key searches run a UINT index down with the test `i >= 0`, always
-// true (the original's own defect; VC7 folds it away): that keeps the loops
-// unrotated as in the original (test at the top, jmp at the bottom). The
-// last index is written out again at its test, and the vector sections move
-// the key pointer itself to the key found.
-// Camera of an animation at a frame: out is in with the position and the
-// target (transformed by the current matrix), and the two values, set
-// from the keys that the frame reaches. A vector is interpolated between its
-// key and the next, a value moves the short way round a turn (0x10000).
+// Camera of an animation at a frame: copies in to out and sets the position, the target (both taken through
+// the current matrix), the roll and the field of view from the keys the frame has reached. It takes a key to
+// be one frame from the next; in the game's files only rolls of a tenth of a degree lie further apart.
 void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, CameraBlock * out) {
 	CameraPath * path = anim->path;
 	*out = *in;
@@ -359,6 +345,7 @@ void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, Ca
 	if (keys != NULL) {
 		UINT first = keys[0].time;
 		UINT i;
+		// i >= 0 is always true; the first key ends the loop, as no frame lies before it
 		for (i = path->positionCount - 1; i >= 0; i--) {
 			if ((float)(keys[i].time - first) <= frame) {
 				break;
@@ -511,17 +498,8 @@ BOOL AdvanceMotionFrame(Motion * anim, float * out, float increment, BOOL clamp)
 
 // Address: 0x0005E110
 // Status: matching
-// The translation and the rotation are cleared with memset (each gets its
-// own zero register, the rotation through a pointer local that the original
-// keeps in the dead `out` slot and passes to BlendAngles), the scale z, y,
-// x. The rotation keys go through a local of their own: with
-// keys->rotation[from] written in both calls VC7 kept bone in ebx (pushed at
-// entry) and computed the record address in place; the local gives the
-// original's anim->keys in ebx, the address in eax and a copy, with ebx
-// pushed after the range test.
-// Pose of one bone at a frame (translation, rotation, scale of the keys, the
-// channels the bone lacks stay at 0, 0 and 1). Returns FALSE when the frame
-// or the bone is out of range.
+// Pose of one bone at a frame: translation, rotation and scale from the keys, or 0, 0 and 1 for a channel the
+// bone lacks. Returns FALSE when the frame or the bone is out of range.
 BOOL SampleBonePose(Motion * anim, float frame, UINT bone, AnimPose * out) {
 	memset(&out->translation, 0, sizeof(out->translation));
 	int * rotation = out->rotation;
