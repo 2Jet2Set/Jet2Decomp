@@ -1,24 +1,19 @@
 /* JSRF Decompilation: JSRF/Stage/CClothStageObject.cpp
-Object 0x000ADE90-0x000AE6BD: the action CClothStageObject (vtable 0x001CD730).
-The constructor, destructor and three methods are followed in the original by
-the event slot 6 (0x000AE660, the surviving copy of an inline body that the
-linker folded for many classes) and the scalar deleting destructor, both
-emitted with the vtable.
+CClothStageObject, a stage object with a cloth.
 */
 
 #include "CClothStageObject.hpp"
 #include "CStageRegions.hpp"
 #include "../Files/Files.hpp"
 
-// Slot 4: folded into the identical body at 0x000AECC0 (CSwingDoors)
 void CClothStageObject::Exec0Event() {
 	this->Exec0Default();
 }
 
 // Address: 0x000ADE90
 // Status: matching
-// Takes the placement and the record it selects, places the object by both, and makes its model, the
-// CClothGrid and the collision sphere. Without a placement or a model the object deletes itself.
+// Places the object by the placement and the record it selects, and makes its model, the cloth and the
+// collision sphere. Without a placement or a model the object deletes itself.
 CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	this->regionVisible = 0;
@@ -112,9 +107,7 @@ CClothStageObject::~CClothStageObject() {
 
 // Address: 0x000AE290
 // Status: matching
-// State 0 sets the object up at its position and goes on as state 1, which
-// queues the collision sphere once its region and the object are visible
-// (regionVisible, visible); state 10 deletes the action.
+// Queues the collision sphere while the object is in sight.
 void CClothStageObject::Exec0Default() {
 	switch (this->state) {
 	case 0:
@@ -161,10 +154,7 @@ void CClothStageObject::Exec0Default() {
 
 // Address: 0x000AE430
 // Status: matching
-// In state 8, or in state 1 once its region and the object are visible, hands the first
-// contact of the sphere with the player (its point scaled by the radius, in model space) to
-// the CClothGrid; then updates the CClothGrid at the object's
-// position.
+// Hands the first contact with the player to the cloth, and moves the cloth on.
 void CClothStageObject::Exec1Default() {
 	switch (this->state) {
 	case 1:
@@ -216,8 +206,7 @@ void CClothStageObject::Exec1Default() {
 
 // Address: 0x000AE560
 // Status: matching
-// Pass 2 places the model and records whether it is visible; pass 3 draws
-// the CClothGrid.
+// The sorted phase draws the cloth where the depth phase placed the model.
 void CClothStageObject::DrawListDefault(unsigned phase) {
 	if (this->regionHandle == -1 || !g_stageRegions.IsVisible(this->regionHandle)) {
 		return;
@@ -252,9 +241,6 @@ void CClothStageObject::DrawListDefault(unsigned phase) {
 // Address: 0x000AE660
 // Status: matching
 // Symbol: ?DrawListEvent@CClothStageObject@@UAEXI@Z
-// Slot 6: the surviving copy of the identical inline bodies of many classes
-// (CFallingStageObjects, CTumblingStageObjects, CSwingDoors and others). Draws only without
-// the action of eACTID 0xEB or while its member 0xA4 is set.
 inline void CClothStageObject::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 	if (action == NULL || action->drawInEvents != 0) {
@@ -266,12 +252,10 @@ inline void CClothStageObject::DrawListEvent(unsigned phase) {
 // Status: matching
 // CClothStageObject::`scalar_deleting_destructor', generated with the vtable.
 
-// Slot 5: folded into the identical body at 0x000AEE80 (CSwingDoors)
 inline void CClothStageObject::Exec1Event() {
 	this->Exec1Default();
 }
 
-// Slots 12 and 15: the folded body at 0x000B3DE0 (CActBase::callDrawDefault)
 inline void CClothStageObject::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }

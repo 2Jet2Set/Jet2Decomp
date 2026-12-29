@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CMotionStageObjects.hpp
-Declarations for the object at 0x000B0A20 (the action with vtable
-0x001CD838, CMotionStageObjects): a set of placed stage objects, each with a model
-and motions and a collision sphere or box, of the shape of CFallingStageObjects
-(CFallingStageObjects). The constructor and destructor (0x000B0A20-0x000B1289) and
-the methods (0x000B1290-0x000B2D3F, with the scalar deleting destructor at
-0x000B2D00) are written in CMotionStageObjects.cpp.
+CMotionStageObjects (vtable 0x001CD838): a set of placed stage objects, each with a model, motions and a
+collision sphere or box.
 */
 
 #ifndef CMOTIONSTAGEOBJECTS_HPP
@@ -14,22 +10,20 @@ the methods (0x000B1290-0x000B2D3F, with the scalar deleting destructor at
 #include "../Actor/CSwingDoors.hpp" // Motion
 #include "../../MUSASHI/MMatrix.hpp"
 
-// Record of the stage object file (FileGet type 6, kind 5, 4) that the
-// placement of an object selects (0x38 bytes)
+// The record of the stage object file that the placement of an object selects
 struct MotionSetRecord {
 	UINT      flags;        // 0x00
-	DWORD     modelKey;     // 0x04, key of the model (FileGet kind 2)
-	int       motionKey;    // 0x08, key of the motion (FileGet kind 3)
-	float     radius;       // 0x0C, radius of the collision sphere, 0 to take the model's
-	int       collisionKey; // 0x10, key of the collision file (FileGet kind 4), -1 for none
-	int       boxKey;       // 0x14, key of the box (FileGet kind 7)
+	DWORD     modelKey;     // 0x04
+	int       motionKey;    // 0x08
+	float     radius;       // 0x0C, 0 to take the model's
+	int       collisionKey; // 0x10, -1 for none
+	int       boxKey;       // 0x14
 	D3DVECTOR offset;       // 0x18, of the object from the placement
-	float     angles[3];    // 0x24, its rotation in degrees
+	float     angles[3];    // 0x24, in degrees
 	DWORD     soundCue;
-	int       motionKey2;   // 0x34, key of a second motion (kinds 1 and 2)
+	int       motionKey2;   // 0x34, of the kinds 1 and 2
 };
 
-// One object of CMotionStageObjects (0x1E0 bytes)
 struct MotionStageEntry {
 	int                      active;       // 1 for an object of its own, 0 where a nested set took over
 	UINT                     kind;           // 0x04, 1 or 2 from the flags of the record
@@ -47,9 +41,9 @@ struct MotionStageEntry {
 	CModel *      model;            // 0x8C
 	Motion *     activeMotion;       // the motion in use
 	Motion *     motion;         // 0x94
-	float                    frame;          // 0x98, frame of the motion in use
+	float                    frame;          // 0x98
 	Motion *     motion2;        // 0x9C
-	float                    frame2;       // frame of the second motion
+	float                    frame2;
 	Motion *     blend;          // 0xA4, made by NewAnimation (kind 1)
 	D3DVECTOR                position;       // 0xA8
 	int                      angles[3];      // 0xB4
@@ -60,24 +54,23 @@ struct MotionStageEntry {
 	int                      turnAngle;
 	int                      alpha;          // 0xF4
 	float                    matrix[16];     // 0xF8
-	int                      visibility;      // result of GetModelVisibility
+	int                      visibility;      // an eMODELVISIBILITY
 	float                    depth;      // depth from GetModelVisibility, becomes m_fZ
 	int                      stateFrames;
 	int                      state;          // 0x144
 	float                    radius;         // 0x148
-	UINT                     railCount;      // number of collision handles in rails
-	UINT *                   rails;      // rails (MakeRail), made for the model 0xC45
+	UINT                     railCount;
+	UINT *                   rails;      // from MakeRail, for the model 0xC45 only
 	ColliderSphereQuery      sphereQuery;    // 0x154
 	ColliderSphere           collider;       // 0x178
-	ColliderBoxPart *   boxTemplate;      // FileGet kind 7, the box the collider follows
+	ColliderBoxPart *   boxTemplate;      // the box the collider follows
 	ColliderBoxQuery      boxQuery;       // 0x194
 	ColliderBox         boxCollider;    // 0x1B8
-	CollisionTreeNode *                   collisionFile;      // collision file (FileGet kind 4)
-	ObjectCollisionNode *  collisionObject;      // its collision object (CSysColiManager::MakeObject)
-	ObjectCollisionEntry collisionEntry;      // registered each frame with CSysColiManager
+	CollisionTreeNode *                   collisionFile;
+	ObjectCollisionNode *  collisionObject;
+	ObjectCollisionEntry collisionEntry;
 };
 
-// The action with vtable 0x001CD838
 struct CMotionStageObjects : CActBase {
 	enum {
 		STATE_SET_UP,
@@ -132,19 +125,20 @@ struct CMotionStageObjects : CActBase {
 	void StartOnTouch(UINT index);
 	void RunTwoMotions(UINT index);
 	void StartOnTouchBySide(UINT index);
-	void Nop1Arg(unsigned unused);      // what the table holds for a state with nothing to do
+	void Nop1Arg(unsigned unused);      // for the states with nothing to do
 };
 
-// The two update functions of each of the three kinds, called with the index of the entry
+// The update functions of the three kinds; index is the number of the entry
 typedef void (CMotionStageObjects::* MotionEntryUpdate)(UINT index);
 extern MotionEntryUpdate g_firstUpdateMethods[3];
 extern MotionEntryUpdate g_secondUpdateMethods[3];
 
-// Takes the model key of a record. The constructor makes a nested set in place of an object when this is nonzero and the action flags have bit 3 set
+// Whether a model has to be sorted; with bit 3 of the action's flags such an object
+// becomes an action of its own.
 int IsSortedModel(UINT modelKey);
 
 Motion * NewAnimation(Motion * anim, UINT frames);
-// Poses a model: the info of its model, the blend motion, 0, and a motion with its frame twice
+// Poses a model by the sum of two motions
 void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
 void FreeAnimation(void * ptr);
 

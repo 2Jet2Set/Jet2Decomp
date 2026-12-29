@@ -1,23 +1,20 @@
 /* JSRF Decompilation: JSRF/Stage/CAnimatedStageObject.cpp
-Object 0x000AFEE0-0x000B0A1D: the action CAnimatedStageObject (vtable 0x001CD7F8). The
-constructor, destructor and three methods are followed by the scalar deleting
-destructor (0x000B0A00), which VC7 generates with the vtable.
+CAnimatedStageObject, a stage object of up to ten animated models that plays its animations in turn when it is
+touched.
 */
 
 #include "CAnimatedStageObject.hpp"
 #include "CStageRegions.hpp"
 #include "../Files/Files.hpp"
 
-// Slot 4: folded into the identical body at 0x000AECC0 (CSwingDoors)
 void CAnimatedStageObject::Exec0Event() {
 	this->Exec0Default();
 }
 
 // Address: 0x000AFEE0
 // Status: matching
-// Takes the placement and the record it selects, and loads the models and motions of its animations. The
-// collision sphere takes the radius of the first model. Without a placement or a model the object deletes
-// itself.
+// Loads the models and motions of the record that the placement selects. The collision sphere takes the
+// radius of the first model. Without a placement or a model the object deletes itself.
 CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	this->regionVisible = 0;
@@ -107,13 +104,8 @@ CAnimatedStageObject::~CAnimatedStageObject() {
 
 // Address: 0x000B0210
 // Status: matching
-// State 0 sets the object up at its placement and goes on as state 1 (or
-// state 3 when bit 27 of the flags is set). State 1 queues the sphere (unless
-// bit 29 is set) and loops the motion of the current animation. State 3 plays
-// each animation for its length, then the next one, and ends in state 8,
-// which holds the last frame (bit 28) or loops. State 4 fades the object
-// out; state 10 deletes the action. Every state registers the collision
-// file of the object.
+// Runs the state and registers the collision object. With RECORD_STARTS the object plays from the
+// start and waits for nobody.
 void CAnimatedStageObject::Exec0Default() {
 	switch (this->state) {
 	case STATE_SET_UP:
@@ -227,12 +219,7 @@ void CAnimatedStageObject::Exec0Default() {
 
 // Address: 0x000B0600
 // Status: matching
-// Unless bit 29 of the flags is set: when something touched the sphere in
-// state 1 with some strength, moves on to the next animation (state 3, or 8
-// for the last one) and plays the sound of the record. Then forgets that
-// its region was visible. The search for the first contact of the player or an enemy never goes on
-// to the next result (the original loops forever on a result of another
-// type).
+// A touch of some strength starts the animations after the first, with the record's sound.
 void CAnimatedStageObject::Exec1Default() {
 	if (!(this->data.flags & RECORD_UNTOUCHED)) {
 		switch (this->state) {
@@ -260,8 +247,6 @@ void CAnimatedStageObject::Exec1Default() {
 	}
 }
 
-// Slots 5 and 6: folded into the identical bodies at 0x000AEE80
-// (CSwingDoors) and 0x000AE660 (CClothStageObject)
 inline void CAnimatedStageObject::Exec1Event() {
 	this->Exec1Default();
 }
@@ -273,7 +258,6 @@ inline void CAnimatedStageObject::DrawListEvent(unsigned phase) {
 	}
 }
 
-// Slots 12 and 15: the folded body at 0x000B3DE0 (CActBase::callDrawDefault)
 inline void CAnimatedStageObject::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
@@ -284,9 +268,7 @@ inline void CAnimatedStageObject::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000B06E0
 // Status: matching
-// Passes 0 and 5 draw the model of the animation. Passes 2 and 7 place the object and note whether it is in
-// view; passes 3 and 8 draw it with that matrix. Flag 0x80000000 draws it alpha blended, 0x40000000 without
-// fading in the distance.
+// The sorted phases draw the model where the depth phase before them placed it.
 void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 	if (this->regionHandle == -1 || !g_stageRegions.IsVisible(this->regionHandle)) {
 		return;

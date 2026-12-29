@@ -1,17 +1,12 @@
 /* JSRF Decompilation: JSRF/Stage/StageObjectHelpers.cpp
-Object 0x000B99D0-0x000BAC1F: the helpers the stage object actions share, the
-two factories for the stage objects (SpawnStageObject for kinds 6 to 0x17,
-MakeStageObjects for kinds 0 to 7) and the sound and model-slot functions that
-follow them.
-The functions are in original address order. Both factories need the
-constructors of classes that are not recovered (CStageHitEffect, CKnockableObject,
-CWaterStageObject, CStageCarObject and, for MakeStageObjects, CBouncingStageObjects): declared in
-CStageObjectManager.hpp and CBouncingStageObjects.hpp.
+What the stage objects share: the test of a hit, the visibility and fade of a model, walks over its meshes,
+sounds and draw modes. SpawnStageObject makes the kinds that have an action each, MakeStageObjects those that
+make a whole list in one.
 */
 
 #include <string.h>
 #include "StageObjectHelpers.hpp"
-#include "CStageObjectManager.hpp" // the constructors of the classes not recovered yet, MakeUnusedObject, AddSoundSource, QueueStageSound
+#include "CStageObjectManager.hpp" // MakeUnusedObject, AddSoundSource, QueueStageSound
 #include "CMotionStageObject.hpp" // CMotionStageObject
 #include "CStageHitObject.hpp" // CStageHitObject
 #include "CAnimatedStageObject.hpp" // CAnimatedStageObject
@@ -25,15 +20,15 @@ CStageObjectManager.hpp and CBouncingStageObjects.hpp.
 
 // Address: 0x000B99D0
 // Status: matching
-// Adds a turn to an angle (0x10000 is a full turn).
+// Adds a turn to an angle; 0x10000 is a full turn.
 int AddTurn(int angle, int delta) {
 	return (angle + delta) & 0xFFFF;
 }
 
 // Address: 0x000B99E0
 // Status: matching
-// Makes a hit record of the first contact with the player or an enemy (types 0 and 1) when it is stronger than
-// 0.5 and comes from ahead. offCentre says on which side it hit. Returns 1 for a hit; the record is cleared first.
+// Makes a hit record of the first contact with a player or an enemy, if that comes from ahead and is stronger
+// than 0.5. Returns whether there is one; without one the record is zero.
 int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out) {
 	int hit = 0;
 	memset(out, 0, sizeof(*out));
@@ -45,7 +40,7 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 		if (contact->otherType == eCOLLIDERTYPE_PLAYER || contact->otherType == eCOLLIDERTYPE_ENEMY) {
 			float strength = vNorm(&contact->otherVelocity);
 			if (strength > 0.5f) {
-				// the brackets here and in offCentre decide the order of the loads
+				// the brackets here and at offCentre stay: without them it compiles differently
 				int angle = ATan(-(contact->otherVelocity.x), -(contact->otherVelocity.z));
 				PushMatrix();
 				IdentityMatrix();
@@ -79,12 +74,7 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 
 // Address: 0x000B9B50
 // Status: matching
-// Tests a model for the draw list: transforms the bounding sphere of its mesh
-// (the first of the second tree when the first has none; unset when the model
-// has neither), stores the depth in *out and asks the interface whether the
-// sphere is in view. In view it returns 0 up to 400 units, 1 up to 500 and 2
-// beyond (a depth of exactly 500 falls through to 3 with |depth| stored); 3
-// when it is not in view.
+// Whether a model is in sight, an eMODELVISIBILITY: full up to 400 units, fading up to 500. *out gets its depth.
 int GetModelVisibility(CModel * model, float * out) {
 	ModelMesh * mesh = model->wholeMesh;
 	D3DVECTOR4 sphere;
@@ -100,7 +90,7 @@ int GetModelVisibility(CModel * model, float * out) {
 		if (*out < 500.0f) {
 			return eMODELVISIBILITY_FADES;
 		}
-		if (*out > 500.0f) {
+		if (*out > 500.0f) {   // at exactly 500 units the model counts as hidden
 			return eMODELVISIBILITY_FAR;
 		}
 		*out = FAbs(*out);
@@ -110,8 +100,7 @@ int GetModelVisibility(CModel * model, float * out) {
 
 // Address: 0x000B9C20
 // Status: matching
-// Finds the mesh that is `*index` steps on in a depth-first walk of the tree of
-// meshes (first child, then next sibling); the count goes down as it goes.
+// The mesh *index steps into the tree, children ahead of siblings; NULL when the tree has fewer.
 ModelMesh * NthMesh(ModelMesh * mesh, int * index) {
 	if (*index == 0) {
 		return mesh;
@@ -135,7 +124,7 @@ ModelMesh * NthMesh(ModelMesh * mesh, int * index) {
 
 // Address: 0x000B9C70
 // Status: matching
-// Fade of a model by its depth: 1 up to 400 units, falling by 0.01 per unit to 0.
+// The opacity of a model at a depth: 1 up to 400 units, 0 from 500.
 float DepthFade(float value) {
 	float fade = 1.0f - (value - 400.0f) * 0.01f;
 	if (fade > 1.0f) {
@@ -149,7 +138,6 @@ float DepthFade(float value) {
 
 // Address: 0x000B9CC0
 // Status: matching
-// Sets the diffuse colour of the material of every part of a mesh, its children and its siblings.
 void SetMeshPartColour(ModelMesh * mesh, DWORD materialData) {
 	do {
 		UINT i = 0;
@@ -166,8 +154,8 @@ void SetMeshPartColour(ModelMesh * mesh, DWORD materialData) {
 
 // Address: 0x000B9D20
 // Status: matching
-// The nearest contact, in *out: one with the stage, those with flag 1 or 2 first, or an object that is nearer
-// still. Returns 1 when it is an object. *out is NULL when there is none.
+// The nearest contact, in *out, NULL for none: the stage's, where flag 1 and eSURFACE_FLOOR go ahead,
+// or an object's that is nearer still. Returns 1 for an object's.
 int PickContact(SegmentHits * list, void * * out) {
 	float flaggedDistance = -1.0f;
 	int flagged = 0;
@@ -226,13 +214,10 @@ int PickContact(SegmentHits * list, void * * out) {
 
 // Address: 0x000B9E70
 // Status: matching
-// The last two arguments are pushed by the one caller (-1, -1) and unused.
-// Makes the action for one spawn record of the stage file, by kind. The cases
-// are in the original's block order (the unwind states of the new expressions
-// follow it); kind 7, 0x15 and 0x16 make nothing. Kinds 0xF, 0x10, 0x13 and 0x14
-// call functions instead of making a class (0x10 a folded empty body).
+// Makes the action, effect or sound of one spawn record, by its kind. The last two arguments are not used.
 eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID, int reserved1, int reserved2) {
 	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECT_MIN, eACTID_STAGEOBJECT_MAX);
+	// in this order: sorted by number, the cases compile differently
 	switch (spawn->kind) {
 	case 0xD:
 		new CMotionStageObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
@@ -510,11 +495,8 @@ static UINT ModelBitsFile3(UINT value) {
 
 // Address: 0x000BA800
 // Status: matching
-// Plays the sound of a stage object (group and index from its file number and
-// the number that the record gives) unless the previous sound of the object
-// still plays, in which case it moves that one and returns its handle. For any other file or set
-// the group and the base are not set (a defect of the original: both are then read from the
-// slot of fileIndex).
+// Plays a sound of a stage object, numbered from its file and set, or moves the previous one while that still
+// plays. There are only the files 0 to 3 and the sets 0 and 1; with others, group and base would be unset.
 int PlayObjectSound(UINT fileIndex, int soundSet, int offset, D3DVECTOR * position, int previous) {
 	UINT group;
 	UINT base;
@@ -626,7 +608,7 @@ int IsSortedModel(UINT modelKey) {
 
 // Address: 0x000BAA30
 // Status: matching
-// Makes the shared model of a stage object file by a word of flags that the file's number and the index select.
+// Sets up the model index of a stage object file by its bits, eSTAGEOBJMODEL.
 void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes) {
 	UINT bits;
 	switch (file->fileNumber) {

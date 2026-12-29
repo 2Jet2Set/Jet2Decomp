@@ -1,14 +1,11 @@
 /* JSRF Decompilation: JSRF/Stage/CTower.cpp
-Object 0x000F08E0-0x000F0CEF: the action CTower (vtable 0x001CEFE8, the
-16 slots of CActBase; 0x78 bytes) that shows a model of the enemy file with two
-effects and two looping animations.
+CTower, a model with two effects and two animations that repeat.
 */
 
 #include "CTower.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-// The place that DrawListDefault moves to and the places of the effects
 // Address: 0x0021A9A4
 static D3DVECTOR g_towerModelOffset = { 0.0f, 297.5703125f, -5.668f };
 // Address: 0x0021A9B0
@@ -65,7 +62,6 @@ void CTower::Exec0Default() {
 
 // Address: 0x000F0B00
 // Status: matching
-// Pass 3 draws five of the six models, 2 only takes the depth of the place, 17 and 18 draw the fourth.
 void CTower::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {

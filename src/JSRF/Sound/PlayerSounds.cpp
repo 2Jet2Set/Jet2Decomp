@@ -414,7 +414,7 @@ void CPlayer::DispatchWallrideOnWall(int angle) {
 // Address: 0x000A2650
 // Status: matching
 int CPlayer::LandOnGround() {
-	EnterSkate(2);
+	EnterSkate(eLANDING_HIGH);
 	return 1;
 }
 

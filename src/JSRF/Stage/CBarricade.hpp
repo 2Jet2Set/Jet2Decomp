@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CBarricade.hpp
-Declarations for the object at 0x000D5E60 (see CBarricade.cpp): the effect
-CBarricade (vtable 0x001CE5B0, 0xA0 bytes), a placed model that plays an
-animation with a collision sphere and an object collision.
+CBarricade (vtable 0x001CE5B0): a placed model with an animation, a collision sphere and a collision object.
 */
 
 #ifndef CBARRICADE_HPP
@@ -19,21 +17,20 @@ animation with a collision sphere and an object collision.
 #include "../Actor/CMissionObject.hpp" // Angles
 
 
-// A placement of the effect or of a glow prop (0x1C bytes)
+// A placement of the effect or of a glow prop
 struct PlacementRecord {
 	D3DVECTOR position;     // 0x00
 	Angles angles; // 0x0C
 	DWORD     unused_0x18;
 };
 
-// What the factories read of their parameters
+// The parameters of the functions that make them, as far as they are read
 struct PlacementList {
 	BYTE                    pad_0x00[0x0C];
 	UINT                    count;       // 0x0C
 	PlacementRecord * placements;  // 0x10
 };
 
-// The effect (0xA0 bytes)
 struct CBarricade : CActBase {
 	D3DVECTOR                position;    // 0x44
 	Angles       angles;      // 0x50

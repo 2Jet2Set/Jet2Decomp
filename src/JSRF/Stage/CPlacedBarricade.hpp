@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CPlacedBarricade.hpp
-Declarations for the object at 0x000DB3E0 (see CPlacedBarricade.cpp): the action
-CPlacedBarricade (vtable 0x001CE740, 0x80 bytes), a placed model with three parts
-that plays an animation and has an object collision.
+CPlacedBarricade (vtable 0x001CE740): a placed model of three parts with an animation and a collision object.
 */
 
 #ifndef CPLACEDBARRICADE_HPP
@@ -13,8 +11,7 @@ that plays an animation and has an object collision.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 
-// The effect (0x80 bytes). It reads the same file entry and placement
-// records as CBarricade.
+// It has the same files and placements as CBarricade.
 struct CPlacedBarricade : CActBase {
 	D3DVECTOR                position;    // 0x44
 	Angles       angles;      // 0x50
@@ -35,7 +32,6 @@ struct CPlacedBarricade : CActBase {
 	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
-// The factory: makes an effect for each placement of the record
 void __cdecl MakePlacedBarricade(CActBase * parent, PlacementList * param);
 
 inline void CPlacedBarricade::DrawListUncoveredPause(unsigned phase) {

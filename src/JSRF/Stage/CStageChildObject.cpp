@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CStageChildObject.cpp
-Object 0x000B7170-0x000B822D: the action CStageChildObject (vtable 0x001CD950).
+CStageChildObject, a stage object that waits for its parent to be hit and then flies off with it.
 */
 
 #include "CStageChildObject.hpp"
@@ -9,9 +9,8 @@ Object 0x000B7170-0x000B822D: the action CStageChildObject (vtable 0x001CD950).
 
 // Address: 0x000B7170
 // Status: matching
-// Copies the placement and the record it selects, and makes the model, its
-// motions and a collision sphere. Without a placement or a model the action
-// deletes itself.
+// Copies the placement and the record it selects, and makes the model, its motions and a collision sphere.
+// Without a placement or a model the action deletes itself.
 CStageChildObject::CStageChildObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	if (placement == NULL) {
@@ -95,11 +94,8 @@ CStageChildObject::CStageChildObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 
 // Address: 0x000B7870
 // Status: matching
-// The states: 0 sets the object up at its placement; 1 waits until the
-// parent was hit and then follows it (2, for the record's frame count) or goes
-// off at once (3); 3 lets the object fall and turn towards rest, and when it
-// has rested blends to its second motion (4) and plays it (5), then fades (6)
-// and goes (7). The turn of the three axes is taken from the speed along z and x.
+// Hidden until the parent is hit, the object stays with it for the record's frames, then flies and turns to
+// its rest. Once it lies still it blends into the second motion, plays it, and fades out.
 void CStageChildObject::Exec0Default() {
 	CStageHitObject * owner = (CStageHitObject *)g_lpActMan->GetAction(this->parent);
 	float low;
@@ -281,10 +277,8 @@ void CStageChildObject::Exec0Default() {
 
 // Address: 0x000B7FE0
 // Status: matching
-// In state 1 the object waits for the parent to be hit (bit 31 of the
-// parent's flags) and then starts (2 or 3). In state 3 a contact with the
-// stage or with something solid pushes the object out of it, bounces it off
-// the contact plane and takes a fraction of its speed.
+// Starts with the parent. In the air, contacts with the stage push the object out and reflect its speed;
+// any contact slows it down.
 void CStageChildObject::Exec1Default() {
 	CStageHitObject * owner = (CStageHitObject *)g_lpActMan->GetAction(this->parent);
 	switch (this->state) {
@@ -336,8 +330,6 @@ void CStageChildObject::Exec1Default() {
 	}
 }
 
-// Slots 4 to 6 and 12 to 15: folded into the identical bodies at 0x000AECC0,
-// 0x000AEE80, 0x000AE660 and 0x000B3DE0.
 inline void CStageChildObject::Exec0Event() {
 	this->Exec0Default();
 }
@@ -374,9 +366,7 @@ CStageChildObject::~CStageChildObject() {
 
 // Address: 0x000B74B0
 // Status: matching
-// Draw list: phase 2 places the object (at the placement until it was hit,
-// then at its own position) and takes its depth; phase 3 draws the model, once
-// the parent was hit.
+// The sorted phase draws the object where the depth phase placed it: at its place on the parent until it flies.
 void CStageChildObject::DrawListDefault(unsigned phase) {
 	if (this->state != STATE_GONE) {
 		switch (phase) {
@@ -436,9 +426,8 @@ void CStageChildObject::DrawListDefault(unsigned phase) {
 
 // Address: 0x000B76A0
 // Status: matching
-// Starts the object off with the velocity of the parent: the parent's own
-// speed along a direction turned from -z by the angles in its record, and
-// places it at the parent turned by the object's own offset and angles.
+// Takes the parent's speed, turned the way the parent's record says, and the place and angles that
+// the object has on the parent.
 void CStageChildObject::InheritParentMotion() {
 	D3DVECTOR direction;
 	int turn[3];
@@ -476,7 +465,7 @@ void CStageChildObject::InheritParentMotion() {
 
 // Address: 0x000B7840
 // Status: matching
-// Called by CStageHitObject on the action it makes.
+// The CStageHitObject that makes the action calls this.
 void CStageChildObject::SetParent(eACTID parent) {
 	this->parent = parent;
 }

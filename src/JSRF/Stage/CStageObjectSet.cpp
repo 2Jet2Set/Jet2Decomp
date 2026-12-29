@@ -1,12 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CStageObjectSet.cpp
-Object 0x000B4FD0-0x000B716D: the action CStageObjectSet (vtable 0x001CD910).
-The constructor (0x000B4FD0) and the destructor (0x000B5CC0) come first; then
-the two vtable methods Exec0Default (0x000B5E70) and DrawListDefault
-(0x000B5EB0), the two update functions that Exec0Default reaches only through
-the member-function table at 0x00215D60 (0x000B6760 for items of kind 0,
-0x000B6ED0 for kind 1; the jump table of DrawListDefault at 0x000B6734 lies
-between DrawListDefault and them) and the scalar deleting destructor
-(0x000B7150).
+CStageObjectSet, a set of stage objects that stay where they are and may have motions, effects and children.
+An item is of kind 0 or 1, and each kind has its own update function.
 */
 
 #include <string.h>
@@ -17,9 +11,8 @@ between DrawListDefault and them) and the scalar deleting destructor
 
 // Address: 0x000B4FD0
 // Status: matching
-// Makes the item of each placement: its record, model, motion, collision and rails, and the objects its record
-// lists as children. Placement 0x1402 is left out once character 0x11 is unlocked. With flag 8 a model that
-// IsSortedModel takes gets a set of its own.
+// Makes the item of each placement, with the objects that its record lists as children. Placement 0x1402 is left
+// out once Potts is unlocked. With bit 3 of Flags, a model that IsSortedModel takes gets a set of its own.
 CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
 	if (placements == NULL) {
@@ -244,7 +237,8 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 							}
 						}
 						if (type != 6) {
-							// k is the fill loop's, left at 16: one past childActions, so the id lands in collisionFile.
+							// a defect: k is the first loop's, left at 16, so the id is written past
+							// childActions into collisionFile
 							this->items[i].childActions[k] = MakeStageObjects(this, type, spawns, childCount);
 						} else {
 							for (UINT k = 0; k < made; k++) {
@@ -300,8 +294,6 @@ CStageObjectSet::~CStageObjectSet() {
 
 // Address: 0x000B5E70
 // Status: matching
-// Calls the update function of every item in use, selected by its kind
-// (kind), through the table at 0x00215D60.
 void CStageObjectSet::Exec0Default() {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->items[i].active != 0) {
@@ -312,9 +304,8 @@ void CStageObjectSet::Exec0Default() {
 
 // Address: 0x000B5EB0
 // Status: matching
-// Draws the items in sight. Pass 0 only draws; 1 poses, looks how visible the model is and draws; 2 and 7 pose
-// and look, and give the depth for the sort; 3 and 8 draw. Record flags: 0x1000000 always draws,
-// 0x40000000 turns each mesh to the camera, 0x10000000 draws both sides.
+// Draws the items in sight. The depth phases pose an item and give its depth, a set with a camera facing item
+// lies in front; the blended phase poses and draws at once.
 void CStageObjectSet::DrawListDefault(unsigned phase) {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->items[i].active != 0 && this->items[i].regionHandle != -1 && g_stageRegions.IsVisible(this->items[i].regionHandle) != 0) {
@@ -500,12 +491,8 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 
 // Address: 0x000B6760
 // Status: matching
-// Update of the items of kind 0 (table 0x00215D60), by state. State 0 starts
-// the effects of the models 0x852 and 0xC1B and the collision object, then runs as
-// state 3: the motion runs at speed a frame (bit 31 of the record flags
-// makes it go back and forth), the collision object is posed at the next frame
-// and registered, and the effects follow the pose (the effect of 0x852 is turned off
-// from frame 2 to 25).
+// Runs the motion of an item, moves its collision object and rails with it, and keeps its effects in place.
+// The model 0x852 has its effect only from frame 2 to 25.
 void CStageObjectSet::UpdateLoopingItem(UINT index) {
 	switch (this->items[index].state) {
 	case 0:
@@ -669,10 +656,7 @@ void CStageObjectSet::UpdateLoopingItem(UINT index) {
 
 // Address: 0x000B6ED0
 // Status: matching
-// Update of the items of kind 1 (the model 0x86E, table 0x00215D60): runs the
-// two motions of the model at their speeds, poses the model at the first and
-// the collision object at the frame the second held when the call began, and
-// registers it.
+// Runs the two motions of the model 0x86E: the model takes the first, the collision object the second.
 void CStageObjectSet::UpdateTwoMotionItem(UINT index) {
 	this->items[index].frameACopy = this->items[index].frames[0];
 	this->items[index].frame = this->items[index].frames[1];
@@ -715,8 +699,6 @@ void CStageObjectSet::UpdateTwoMotionItem(UINT index) {
 // Status: matching
 // CStageObjectSet::`scalar_deleting_destructor', generated with the vtable.
 
-// Slots 4, 6, 12 and 15 of CStageObjectSet: folded with the identical bodies of
-// CTrackCar (see TrackCarGroup.cpp) and CMotionStageObject (CMotionStageObject.cpp).
 inline void CStageObjectSet::Exec0Event() {
 	this->Exec0Default();
 }
@@ -777,7 +759,7 @@ void MakeKigurumi(CMissionObject * owner);
 void MakeZako(CMissionObject * owner);
 void __cdecl MakeTrain(CMissionObject * owner);
 
-// The makers of the mission objects by kind; the ones that take other records are cast to the common type
+// The makers of the mission objects by kind; those that take other records are cast to the common type
 // Layout: stand-in (the mission's table, defined in this file)
 // Address: 0x00215D68
 MissionSpawnFunc g_missionSpawnFuncs[eMISSIONOBJECTKIND_NUM] = {

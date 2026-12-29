@@ -1,12 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CPointRegistry.cpp
-Object 0x0006DA80-0x0006DFFF: CPointRegistry, registered
-points and the queries that search them each frame.
-
-Object edges: the previous object (CTalkEvent) ends with the constructor and
-scalar deleting destructor of CTalkEvent. This one ends with what waited
-for the point search: the scalar deleting destructor, then the two members
-defined ahead of the search they expand. CTextureSlots (CTextureSlots)
-follows.
+CPointRegistry: points that actions register, and the queries that search them every frame.
 */
 
 #include <string.h>
@@ -33,7 +26,6 @@ inline CPointRegistry::~CPointRegistry() {
 
 // Address: 0x0006DAE0
 // Status: matching
-// Adds a point and returns its id.
 int CPointRegistry::AddPoint(int type, BOOL forcesLockOn, int owner, int team) {
 	RegisteredPoint * point = (RegisteredPoint *)operator new(sizeof(RegisteredPoint));
 	memset(point, 0, sizeof(RegisteredPoint));
@@ -56,12 +48,10 @@ int CPointRegistry::AddPoint(int type, BOOL forcesLockOn, int owner, int team) {
 
 // Address: 0x0006DF10
 // Status: matching
-// CPointRegistry::`scalar_deleting_destructor'. It waits for the destructor
-// and the two members below for the search, so the three end the object.
+// CPointRegistry::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0006DF30
 // Status: matching
-// Removes a point from its bucket and from the list of all points.
 void CPointRegistry::RemovePoint(int id) {
 	RegisteredPoint * point = this->FindPoint(id);
 	if (point != NULL) {
@@ -105,7 +95,7 @@ inline RegisteredPoint * CPointRegistry::FindPoint(int id) {
 
 // Address: 0x0006DBB0
 // Status: matching
-// Empties the query list and clears the hit counts of every point.
+// Empties the list of queries and clears the hits and picks of every point.
 void CPointRegistry::ClearQueries() {
 	this->queries = NULL;
 	this->queriesTail = &this->queries;

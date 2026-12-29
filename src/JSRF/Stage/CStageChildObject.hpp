@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CStageChildObject.hpp
-Declarations for the object at 0x000B7170 (the action with vtable
-0x001CD950, CStageChildObject): one placed stage object that CStageHitObject (kind 6,
-CStageHitObject) makes for a child. It waits until its parent is hit, then
-flies off with the velocity of the parent, falls, turns and comes to rest like
-CStageHitObject and CMotionStageObject (CMotionStageObject), plays a motion and fades out.
+CStageChildObject (vtable 0x001CD950): a stage object that CStageHitObject makes as its child. Once the parent
+is hit it flies off, falls, comes to rest, plays a motion and fades out.
 */
 
 #ifndef CSTAGECHILDOBJECT_HPP
@@ -15,13 +12,12 @@ CStageHitObject and CMotionStageObject (CMotionStageObject), plays a motion and 
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../../MUSASHI/MMatrix.hpp"
 
-// Record of the stage object file (FileGet type 6, kind 5, 0x10) that the
-// placement selects (0x4C bytes)
+// The record of the stage object file that the placement selects
 struct StageChildRecord {
 	UINT      flags;       // 0x00
-	DWORD     modelKey;    // 0x04, FileGet kind 2
-	int       motionKey;   // 0x08, FileGet kind 3, -1 for none
-	int       motion2Key;  // 0x0C, FileGet kind 3, -1 for none
+	DWORD     modelKey;    // 0x04
+	int       motionKey;   // 0x08, -1 for none
+	int       motion2Key;  // 0x0C, -1 for none
 	float     gravity;     // 0x10
 	float     friction;    // 0x14, fraction of the speed lost per contact
 	float     spinSpeedZ;    // below this speed along z the object settles its first turn
@@ -33,7 +29,6 @@ struct StageChildRecord {
 	DWORD     unused_0x48;
 };
 
-// The action with vtable 0x001CD950
 struct CStageChildObject : CActBase {
 	enum {
 		STATE_SET_UP,
@@ -60,21 +55,21 @@ struct CStageChildObject : CActBase {
 	};
 
 	UINT                  flags;        // 0x44
-	int                   followFrame;     // frames in state 2
+	int                   followFrame;     // in STATE_WAIT
 	int                   state;        // 0x4C
 	StageObjectPlacement placement;    // 0x50
 	StageChildRecord      data;         // 0x78
-	int                   region;     // handle from CStageRegions::FindRegion
+	int                   region;
 	float                 lightValue;
 	CModel *            model;          // 0xCC
 	Motion *  motion;       // 0xD0, the one in use
 	Motion *  motions[2];   // 0xD4
-	Motion *  blend;        // 0xDC, made by NewAnimation
+	Motion *  blend;        // 0xDC, between the two motions, made by NewAnimation
 	float                 frame;        // 0xE0
-	float                 blendStartFrame;     // frame the blend started from
-	float                 blendWeight;     // blend, 0 to 1
+	float                 blendStartFrame;     // of the first motion
+	float                 blendWeight;     // 0 to 1
 	D3DVECTOR             position;     // 0xEC
-	float                 lift;     // how far the model is lifted
+	float                 lift;     // of the model
 	int                   angles[3];    // 0xFC
 	float                 scale[3];     // 0x108
 	D3DVECTOR             previous;     // 0x114
@@ -84,8 +79,8 @@ struct CStageChildObject : CActBase {
 	int                   baseAngles[3]; // 0x13C
 	int                   alpha;        // 0x148
 	float                 matrix[16];   // 0x14C
-	int                   visibility;    // result of GetModelVisibility
-	float                 depth;    // depth from GetModelVisibility
+	int                   visibility;    // an eMODELVISIBILITY
+	float                 depth;
 	CollisionQuery        query;        // 0x194
 	SegmentHits                  contacts;
 	ColliderSphere        collider;     // 0x1E8

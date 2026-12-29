@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CFadingModel.hpp
-Declarations for the object at 0x000C4510 (see CFadingModel.cpp): two small
-effect actions of the mission, the one with vtable 0x001CDDE0 (a model that
-plays an animation and fades out, with sound effects through the effect
-manager) and the one with vtable 0x001CDE20 (a piece of a knocked off costume that bounces off the stage), and the free functions that make them.
+CFadingModel (vtable 0x001CDDE0), a model that plays an animation with its sounds and fades out, and
+CKigurumiPiece (vtable 0x001CDE20), a knocked off piece of a costume that bounces off the stage.
 */
 
 #ifndef CFADINGMODEL_HPP
@@ -17,13 +15,12 @@ manager) and the one with vtable 0x001CDE20 (a piece of a knocked off costume th
 void __fastcall vAddProd(D3DVECTOR * u, D3DVECTOR * v, float a);
 void __fastcall vMultNorm(D3DVECTOR * out, D3DVECTOR * v, float a);
 
-// Tables indexed by the kind (0 to 5) of the first effect
-extern int g_fadingModelEffects[6];  // the effect for CEffectManager::CreateEffect
-extern int g_fadingModelAnimations[6];  // index of the animation in the file
-extern int g_fadingModelModels[6];  // index of the model in the file
-extern int g_fadingModelFiles[6];  // the file (FileGet type 5)
+// By the kind of a CFadingModel
+extern int g_fadingModelEffects[6];  // an eEFFECT
+extern int g_fadingModelAnimations[6];  // its number in the file
+extern int g_fadingModelModels[6];  // its number in the file
+extern int g_fadingModelFiles[6];  // the number of the file of type eFILETYPE_ENEMY
 
-// The action with vtable 0x001CDDE0 (0xA8 bytes)
 enum eFADINGMODEL {
 	eFADINGMODEL_ARMOUR,
 	eFADINGMODEL_BENZ,
@@ -38,7 +35,7 @@ struct CFadingModel : CActBase {
 	Motion *    animation;    // 0x48
 	float      frame;        // 0x4C, in the animation
 	float      fade;         // 0x50
-	float      matrix[16];   // 0x54, the matrix of the creator
+	float      matrix[16];   // 0x54, the current matrix when it was made
 	UINT       kind;         // 0x94
 	int        handles[4];   // 0x98, the effects that follow the model
 
@@ -49,7 +46,6 @@ struct CFadingModel : CActBase {
 	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
-// The action with vtable 0x001CDE20 (0xC0 bytes)
 struct CKigurumiPiece : CActBase {
 	D3DVECTOR      position;   // 0x44
 	D3DVECTOR      direction;   // 0x50

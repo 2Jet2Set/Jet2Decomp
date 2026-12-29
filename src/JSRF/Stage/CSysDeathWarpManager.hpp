@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CSysDeathWarpManager.hpp
-Types of the object part 0x00024970-0x00024C8F: CSysDeathWarpManager (global
-g_DeathWarpManager), the death warp regions it keeps and the members tested
-against them (CPlayer keeps one member each).
+CSysDeathWarpManager (vtable 0x001C4D50), the class of g_DeathWarpManager: the death warp regions and the
+members, one per CPlayer, that are tested against them.
 */
 
 #ifndef CSYSDEATHWARPMANAGER_HPP
@@ -12,8 +11,7 @@ against them (CPlayer keeps one member each).
 #include "../../MUSASHI/CollisionPlane.hpp"
 
 
-// A region as read from the mission data: four points per section (0x30
-// bytes each) and the data the region hands to a member that enters it
+// A region of the mission file: four points per section, and what a member that enters it gets
 struct DeathWarpSection {
 	D3DVECTOR p0;        // 0x00
 	D3DVECTOR p1;        // 0x0C
@@ -25,15 +23,15 @@ struct DeathWarpSource {
 	DeathWarpSection * sections;    // 0x04
 	UINT                   count;       // 0x08
 	DWORD                  unused_0x0C;
-	D3DVECTOR              position;    // 0x10, copied to member->warpPosition
+	D3DVECTOR              position;    // 0x10, where the member is put
 	DWORD                  section;     // 0x1C, race section a member takes
-	DWORD                  angles[3];   // 0x20, copied to member->angles
+	DWORD                  angles[3];   // 0x20, and its angles there
 	DWORD                  unused_0x2C;
 };
 
-// A region (0x30 bytes, followed by two planes per section)
+// A region, with two planes per section behind it
 struct DeathWarp {
-	struct DeathWarpPlanes * planes;    // 0x00, the planes that follow
+	struct DeathWarpPlanes * planes;    // 0x00
 	UINT                         count;     // 0x04
 	DWORD                        id;        // 0x08
 	D3DVECTOR                    position;  // 0x0C
@@ -47,7 +45,7 @@ struct DeathWarpPlanes {
 	TrianglePlane b;
 };
 
-// A member tested against the regions (0x68 bytes)
+// A member tested against the regions
 struct DeathWarpMember {
 	SegmentRecord                line;         // 0x00
 	DeathWarpMember * *     prevNext;     // 0x30
@@ -56,7 +54,7 @@ struct DeathWarpMember {
 	DWORD                       id;           // 0x3C, of the region crossed (CPlayer picks Drown, 690 or 750 by it)
 	D3DVECTOR                   hit;          // 0x40, where the line crossed the plane
 	D3DVECTOR                   position;     // 0x4C, of the region
-	DWORD                       angles[3];    // 0x58, angles (x, y, z) the player is put at
+	DWORD                       angles[3];    // 0x58, the player is put at
 	DWORD                       section;      // 0x64, race section it takes
 };
 

@@ -1,13 +1,11 @@
 /* JSRF Decompilation: JSRF/Stage/GraphSearch.cpp
-Object 0x000BFF60-0x000C0468: the plain class GraphSearch, a search over a
-graph of boxes.
+GraphSearch: finds a way through a graph of boxes, for the enemies.
 */
 
 #include "GraphSearch.hpp"
 
 // Address: 0x000BFF60
 // Status: matching
-// The work lists and the costs are ranges of the scratch memory.
 GraphSearch::GraphSearch() {
 	this->graph = NULL;
 	this->lists[0] = (int *)&g_scratchPad;
@@ -17,8 +15,7 @@ GraphSearch::GraphSearch() {
 
 // Address: 0x000BFF80
 // Status: matching
-// The index of the box that contains point (given in the world's space; the
-// graph's matrix, when there is one, takes it into the graph's), or -1.
+// The index of the box that contains the point, which is given in the world's space; -1 without one.
 UINT GraphSearch::FindContainingBox(float * point) {
 	if (this->graph == NULL) {
 		return -1;
@@ -47,11 +44,8 @@ UINT GraphSearch::FindContainingBox(float * point) {
 
 // Address: 0x000C0050
 // Status: matching
-// One round per pass of the loop: every node of the list being expanded
-// reaches its neighbours at the distance between their centers added to its
-// own cost, and the neighbours that are reached for the first time or on a
-// shorter way go into the other list. Once the goal has a cost, only the
-// nodes that are cheaper than it are kept for the next round.
+// In every round each node of the current list reaches its neighbours; those reached for the first time or on
+// a cheaper way are in the next round's list. Once the goal is reached, only cheaper nodes go on.
 BOOL GraphSearch::RunSearch() {
 	for (;;) {
 		UINT count = 0;
@@ -64,6 +58,7 @@ BOOL GraphSearch::RunSearch() {
 					float cost = this->costs[this->lists[this->current][i]].cost;
 					int to = from->links[k].node;
 					if (to != this->costs[this->lists[this->current][i]].from) {
+						// the square of each step, so a way of many short steps wins
 						float total = vDistSquared(&from->center, &this->graph->nodes[to].center) + cost;
 						if (to == this->goal) {
 							if (this->costs[this->goal].from == -1) {
@@ -126,10 +121,8 @@ BOOL GraphSearch::RunSearch() {
 
 // Address: 0x000C02D0
 // Status: matching
-// Searches from start to goal and writes the route into the ring of steps
-// (as many as the route is long, plus the end): the center of every node on
-// the way and the link into the next. Without a route the first step is the
-// start and the next one ends the route.
+// Writes the route from start to goal into the ring of steps: the centre of each node and the link into the
+// next, as far as the ring goes. Without a route it has the start only.
 void GraphSearch::FindRoute(RouteStep * route, int start, int goal) {
 	for (int i = 0; i < (int)this->graph->nodeCount; i++) {
 		this->costs[i].from = -1;

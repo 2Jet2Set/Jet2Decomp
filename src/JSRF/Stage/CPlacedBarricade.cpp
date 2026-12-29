@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CPlacedBarricade.cpp
-Object 0x000DB3E0-0x000DB83D: the action CPlacedBarricade (vtable 0x001CE740, 0x80
-bytes) and the factory that makes one per placement (0x000DB780).
+CPlacedBarricade, a barricade of three parts, and the function that makes one per placement.
 */
 
 #include "CPlacedBarricade.hpp"
@@ -102,7 +101,7 @@ void CPlacedBarricade::DrawListFreezeCam(unsigned phase) {
 
 // Address: 0x000DB780
 // Status: matching
-// Makes a barricade for each placement of the record.
+// Makes a barricade for each placement.
 void __cdecl MakePlacedBarricade(CActBase * parent, PlacementList * param) {
 	UINT i;
 	PlacementRecord * placement = param->placements;

@@ -429,13 +429,13 @@ void CPlayer::DispatchLightHitOnWall(int direction) {
 void CPlayer::GroundCoast() {
 	if (this->hitAnimationOver) {
 		if (!this->tiredTimer) {
-			EnterSkate(1);
+			EnterSkate(eLANDING_PLAIN);
 		}
 	} else if (this->animationDone) {
 		if (this->dead && !this->willPlayVictoryDance) {
 			die(0x16);
 		} else if (!this->tiredTimer) {
-			EnterSkate(1);
+			EnterSkate(eLANDING_PLAIN);
 		} else {
 			this->hitAnimationOver = 1;
 			this->requestedAnimation = 1;
@@ -456,13 +456,13 @@ void CPlayer::GroundCoast() {
 void CPlayer::GroundStop() {
 	if (this->hitAnimationOver) {
 		if (!this->tiredTimer) {
-			EnterSkate(1);
+			EnterSkate(eLANDING_PLAIN);
 		}
 	} else if (this->animationDone) {
 		if (this->dead && !this->willPlayVictoryDance) {
 			die(0x16);
 		} else if (!this->tiredTimer) {
-			EnterSkate(1);
+			EnterSkate(eLANDING_PLAIN);
 		} else {
 			this->hitAnimationOver = 1;
 			this->requestedAnimation = 1;
@@ -655,7 +655,7 @@ void CPlayer::SkateWhenAnimationDone() {
 	FollowTagStamina();
 	ClearOverlayState();
 	if (this->animationDone) {
-		EnterSkate(1);
+		EnterSkate(eLANDING_PLAIN);
 	}
 }
 

@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/ExitNameRegionManager.hpp
-Types of the object part 0x0001DC20-0x0001DDFF: CSysExitNameRegionManager
-(vtable 0x001C45C0, one slot; global g_ExitNameRegionManager at 0x001EBAA8).
-The list of exit name regions that the mission commands make (CMission) and
-the list of members (one per CPlayer) that are tested against them every
-frame. The design is that of CSysCameraRegionManager (CSysCameraRegionManager).
+CSysExitNameRegionManager (vtable 0x001C45C0), the class of g_ExitNameRegionManager: the regions of the exits,
+made by the mission's commands, and the members, one per CPlayer, that are tested against them every frame.
 */
 
 #ifndef EXITNAMEREGIONMANAGER_HPP
@@ -12,17 +9,16 @@ frame. The design is that of CSysCameraRegionManager (CSysCameraRegionManager).
 #include <stddef.h>
 #include <xtl.h>
 
-// Whether a point is inside a volume (0x90 bytes each; CSysTagManager.hpp)
+// Whether a point is inside a volume (CSysTagManager.hpp)
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 
-// The same six planes as TagVolume in CSysTagManager.hpp (0x90 bytes)
+// The planes of a volume, as in TagVolume
 struct ExitNameVolume {
 	D3DVECTOR points[6];  // 0x00
 	D3DVECTOR normals[6]; // 0x48
 };
 
-// What CMission::runNonblockingCmd hands over (0xA0 bytes): the volume, then
-// the values a member takes while it is inside, read by offset
+// A region in the mission file: the volume, and what a member gets while it is inside
 struct ExitNameRegionSource {
 	ExitNameVolume volume;   // 0x00
 	DWORD              nameX;            // 0x90
@@ -31,9 +27,8 @@ struct ExitNameRegionSource {
 	DWORD              name;     // 0x9C
 };
 
-// An exit name region (0xA8 bytes)
 struct ExitNameRegion {
-	ExitNameVolume volume;   // 0x00, what the members are tested against
+	ExitNameVolume volume;   // 0x00
 	DWORD              name;     // 0x90
 	DWORD              nameX;            // 0x94
 	DWORD              nameY;            // 0x98
@@ -42,8 +37,7 @@ struct ExitNameRegion {
 	ExitNameRegion *   next;     // 0xA4
 };
 
-// A member tested against the regions (0x28 bytes; CPlayer keeps one and
-// reads the name of the region it is in)
+// A member; a CPlayer reads the name of the region it is in from its own
 struct ExitNameMember {
 	D3DVECTOR   position;   // 0x00
 	BOOL        active;     // 0x0C, inside a region

@@ -1,17 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CStageObjectManager.cpp
-The object 0x000BAC20-0x000BB4B7: the methods of CStageObjectManager
-(vtable 0x001CD9E0), two helpers, and the action CStageSpawnGroup (vtable
-0x001CDA20). The destructors 0x000BAC20 and 0x000BAE00 are
-empty (vtable store and a jump to ~CActBase); the scalar deleting destructors
-are generated with the vtables. DeleteCarGroupCars and AddCarToGroup reach a CCarGroup by its
-action ID and follow the class's other methods.
-
-Order. Each class is written constructor, destructor, members. Both constructors
-call a member defined behind them (the inline ClearCarGroups and MakeObjectsOfKind),
-so they wait, and each scalar deleting destructor, which follows its constructor,
-waits for the destructor: the destructors and the members come out first, then the
-two constructors, each with its scalar deleting destructor, and MakeSpawnAction,
-which makes a CStageSpawnGroup.
+CStageObjectManager, which makes the stage objects of a mission and keeps its groups of cars, and
+CStageSpawnGroup, the action that makes a list of them.
 */
 
 #include "CStageObjectManager.hpp"
@@ -25,8 +14,7 @@ which makes a CStageSpawnGroup.
 
 // Address: 0x000BB1A0
 // Status: matching
-// The manager of the stage objects. It seeds the second random number
-// generator; without skipCreatedCall it calls an empty function.
+// Without skipCreatedCall it calls an empty function.
 CStageObjectManager::CStageObjectManager(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BOOL skipCreatedCall)
 	: CActBase(lpParent, ActID, Flags) {
 	this->ClearCarGroups();
@@ -41,7 +29,6 @@ CStageObjectManager::CStageObjectManager(CActBase * lpParent, eACTID ActID, eACT
 	this->unused_0xAC = 0;
 }
 
-// Frees every slot; expanded in the constructor, its only user.
 inline void CStageObjectManager::ClearCarGroups() {
 	for (int i = 0; i < 20; i++) {
 		this->carGroups[i] = (eACTID)0;
@@ -59,8 +46,7 @@ CStageObjectManager::~CStageObjectManager() {
 
 // Address: 0x000BAC30
 // Status: matching
-// Counts the call and makes the stage object for a spawn record (a placement
-// and its kind); only the stage ID is handed on, and -1 twice.
+// Makes the stage object of a spawn record. Only the stage is handed on.
 eACTID CStageObjectManager::SpawnFromRecord(StageObjectSpawn * record, UINT stageID, UINT unused, int unused2) {
 	this->spawnCount++;
 	return SpawnStageObject(this, record, stageID, -1, -1);
@@ -68,9 +54,7 @@ eACTID CStageObjectManager::SpawnFromRecord(StageObjectSpawn * record, UINT stag
 
 // Address: 0x000BAC60
 // Status: matching
-// Makes a CCarGroup (a set of cars on a track) for the id in the
-// first free one of the 20 slots; the spec it is given has the position
-// and the angles zero and the scale one.
+// Makes a CCarGroup (a set of cars on a track) in the first free slot and returns its id, 0 without a slot.
 int CStageObjectManager::AddCarSet(UINT id, int makeCars) {
 	int result = 0;
 	for (int slot = 0; slot < 20; slot++) {
@@ -97,7 +81,6 @@ int CStageObjectManager::AddCarSet(UINT id, int makeCars) {
 
 // Address: 0x000BAD50
 // Status: matching
-// Forgets the action in its slot.
 void CStageObjectManager::ForgetAction(eACTID ActID) {
 	for (int i = 0; i < 20; i++) {
 		if (this->carGroups[i] == ActID) {
@@ -109,7 +92,7 @@ void CStageObjectManager::ForgetAction(eACTID ActID) {
 
 // Address: 0x000BAD80
 // Status: matching
-// Deletes the cars of the CCarGroup with this action ID, unless it has no track.
+// Deletes the cars of a CCarGroup, unless it has no track.
 void CStageObjectManager::DeleteCarGroupCars(eACTID ActID) {
 	CCarGroup * owner = (CCarGroup *)g_lpActMan->GetAction(ActID);
 	if (owner != NULL && !(owner->flags & CCarGroup::FLAG_NO_TRACK)) {
@@ -119,7 +102,7 @@ void CStageObjectManager::DeleteCarGroupCars(eACTID ActID) {
 
 // Address: 0x000BADB0
 // Status: matching
-// Makes a car for the CCarGroup with this action ID; 0 without one.
+// Makes a car for a CCarGroup and returns what AddCar does; 0 without the group or its track.
 int CStageObjectManager::AddCarToGroup(eACTID ActID, UINT flags, UINT id, float startDistance, float speed) {
 	int result = 0;
 	CCarGroup * owner = (CCarGroup *)g_lpActMan->GetAction(ActID);
@@ -131,8 +114,7 @@ int CStageObjectManager::AddCarToGroup(eACTID ActID, UINT flags, UINT id, float 
 
 // Address: 0x000BB270
 // Status: matching
-// Sorts the spawn records by kind (two passes: count, then copy into one
-// buffer per kind) and makes the objects of each kind.
+// Sorts the spawn records by kind and makes the objects of each kind.
 CStageSpawnGroup::CStageSpawnGroup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectSpawn * spawns, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
 	StageObjectPlacement * buckets[24];
@@ -198,15 +180,13 @@ CStageSpawnGroup::~CStageSpawnGroup() {
 
 // Address: 0x000BAE10
 // Status: matching
-// A counted loop indexing the placements: walking the argument or a copy of it moves the load of the
-// pointer and rotates the frame slots.
-// Makes the actions of one kind for a list of placements, one action per
-// placement. The cases are in the original's block order (the unwind states of
-// the new expressions follow it). Kinds 7, 0x15 and 0x16 make nothing here.
+// Makes one action, effect or sound for each placement. The kinds that take a whole list
+// are made by MakeStageObjects.
 void CStageSpawnGroup::MakeObjectsOfKind(UINT kind, StageObjectPlacement * placements, UINT count) {
 	eACTID id;
 	for (UINT i = 0; i < count; i++) {
 		id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECT_MIN, eACTID_STAGEOBJECT_MAX);
+		// in this order: sorted by number, the cases compile differently
 		switch (kind) {
 		case 0xD:
 			new CMotionStageObject(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i]);
@@ -259,8 +239,7 @@ void CStageSpawnGroup::MakeObjectsOfKind(UINT kind, StageObjectPlacement * place
 
 // Address: 0x000BB440
 // Status: matching
-// Makes the action (a free id between 0xEC and 0x10EC) that creates the
-// objects for a list of spawn records. The caller is CMission::runNonblockingCmd.
+// Makes the action that creates the objects of a list of spawn records, and returns its id.
 eACTID CStageObjectManager::MakeSpawnAction(StageObjectSpawn * spawns, UINT count) {
 	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECT_MIN, eACTID_STAGEOBJECT_MAX);
 	new CStageSpawnGroup(this, id, eACTFLAG_NONE, spawns, count);

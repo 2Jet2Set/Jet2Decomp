@@ -1,17 +1,11 @@
 /* JSRF Decompilation: JSRF/Stage/ExitNameRegionManager.cpp
-Object part 0x0001DC20-0x0001DDFF: CSysExitNameRegionManager (vtable
-0x001C45C0, one slot; global g_ExitNameRegionManager at 0x001EBAA8), see
-ExitNameRegionManager.hpp.
-
-The caller of the member functions is CPlayer (the member add and remove).
+g_ExitNameRegionManager: which members are where the name of an exit is shown.
 */
 
 #include "ExitNameRegionManager.hpp"
 
 // Address: 0x0001DC20
 // Status: matching
-// Adds a region (copies what the mission command gives; the four values at
-// the end of the source are rotated by one place).
 void * CSysExitNameRegionManager::AddRegion(void * regionSource) {
 	ExitNameRegionSource * source = (ExitNameRegionSource *)regionSource;
 	ExitNameRegion * region = (ExitNameRegion *)operator new(sizeof(ExitNameRegion));
@@ -29,7 +23,6 @@ void * CSysExitNameRegionManager::AddRegion(void * regionSource) {
 
 // Address: 0x0001DCA0
 // Status: matching
-// Removes a region.
 void CSysExitNameRegionManager::freeExitNameRegion(void * regionToFree) {
 	ExitNameRegion * region = (ExitNameRegion *)regionToFree;
 	*region->prevNext = region->next;
@@ -43,7 +36,7 @@ void CSysExitNameRegionManager::freeExitNameRegion(void * regionToFree) {
 
 // Address: 0x0001DCF0
 // Status: matching
-// Adds a member (CPlayer::CPlayer keeps it).
+// Adds a member; a CPlayer keeps one.
 ExitNameMember * CSysExitNameRegionManager::AddMember() {
 	ExitNameMember * member = (ExitNameMember *)operator new(sizeof(ExitNameMember));
 	member->next = NULL;
@@ -55,7 +48,6 @@ ExitNameMember * CSysExitNameRegionManager::AddMember() {
 
 // Address: 0x0001DD20
 // Status: matching
-// Removes a member.
 void CSysExitNameRegionManager::RemoveMember(void * memberToRemove) {
 	ExitNameMember * member = (ExitNameMember *)memberToRemove;
 	*member->prevNext = member->next;
@@ -69,8 +61,7 @@ void CSysExitNameRegionManager::RemoveMember(void * memberToRemove) {
 
 // Address: 0x0001DD60
 // Status: matching
-// Finds, for every member, the first region it is inside and takes that
-// region's name and values.
+// Gives every member the name of the first region that it is inside.
 void CSysExitNameRegionManager::TestMembers() {
 	for (ExitNameMember * member = this->members; member != NULL; member = member->next) {
 		member->active = FALSE;
@@ -102,5 +93,4 @@ CSysExitNameRegionManager g_ExitNameRegionManager;
 
 // Address: 0x0001DDE0
 // Status: matching
-// CSysExitNameRegionManager::`scalar_deleting_destructor', generated with
-// the global.
+// CSysExitNameRegionManager::`scalar_deleting_destructor', generated with the global.

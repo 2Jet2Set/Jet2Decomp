@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CStageParentObject.cpp
-Object 0x000AF090-0x000AFEDD (vtable 0x001CD7B0, CStageParentObject): the constructor,
-destructor, Exec0Default, Exec1Default, DrawListDefault and the scalar deleting
-destructor, generated with the vtable.
+CStageParentObject, a stage object that places a list of others around itself.
 */
 
 #include <string.h>
@@ -12,7 +10,7 @@ destructor, generated with the vtable.
 // Address: 0x000AF090
 // Status: matching
 // Places the object, makes its model and collider, and makes the objects of the record's list around it, one
-// action for each kind (0, 2, 7). Without a placement or a model the action deletes itself.
+// action for each of the kinds 0, 2 and 7. Without a placement or a model the action deletes itself.
 CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	this->regionVisible = 0;
@@ -199,8 +197,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 
 // Address: 0x000AF790
 // Status: matching
-// Frees the colliders, then deletes the three objects the action made (the
-// actions listed in madeActionIDs) and the list.
+// madeActionIDs is never filled in, so nothing is deleted by it.
 CStageParentObject::~CStageParentObject() {
 	if (this->boxCollider.parts != NULL) {
 		delete this->boxCollider.parts;
@@ -223,7 +220,6 @@ CStageParentObject::~CStageParentObject() {
 	}
 }
 
-// Slot 6: folded into the identical body at 0x000AE660 (CClothStageObject)
 inline void CStageParentObject::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 	if (action == NULL || action->drawInEvents != 0) {
@@ -231,7 +227,6 @@ inline void CStageParentObject::DrawListEvent(unsigned phase) {
 	}
 }
 
-// Slots 12 and 15: the folded body at 0x000B3DE0 (CActBase::callDrawDefault)
 inline void CStageParentObject::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
@@ -242,10 +237,7 @@ inline void CStageParentObject::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000AF860
 // Status: matching
-// State 0 sets the object up at its position (the collider follows the
-// position, or the box follows the placement's matrix) and goes on as state
-// 1, which queues the box or the sphere once its region and the object are
-// visible (regionVisible, visible).
+// Queues the box or the sphere while the object is in sight.
 void CStageParentObject::Exec0Default() {
 	switch (this->state) {
 	case STATE_SET_UP:
@@ -306,15 +298,14 @@ void CStageParentObject::Exec0Default() {
 	}
 }
 
-// Slot 4: folded into the identical body at 0x000AECC0 (CSwingDoors)
 inline void CStageParentObject::Exec0Event() {
 	this->Exec0Default();
 }
 
 // Address: 0x000AFA90
 // Status: matching
-// When the player hits the object, throws the objects made around it the way it was hit, each turned up to 22.5
-// degrees on every axis and 0 to 2.5 times as fast. The object itself is then gone (state 10).
+// When the player hits the object, throws the objects made around it the way it was hit, each turned by up to
+// 22.5 degrees on every axis and 0 to 2.5 times as fast. The object itself is then gone.
 void CStageParentObject::Exec1Default() {
 	switch (this->state) {
 	case STATE_REST:
@@ -394,8 +385,7 @@ void CStageParentObject::Exec1Default() {
 
 // Address: 0x000AFD40
 // Status: matching
-// Pass 2 (and 7) places the model and records whether it is visible; pass 3
-// (and 8) draws the model with the matrix stored then.
+// The sorted phases draw the model where the depth phase placed it.
 void CStageParentObject::DrawListDefault(unsigned phase) {
 	if (this->regionHandle == -1 || !g_stageRegions.IsVisible(this->regionHandle)) {
 		return;
@@ -439,7 +429,6 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Slot 5: folded into the identical body at 0x000AEE80 (CSwingDoors)
 inline void CStageParentObject::Exec1Event() {
 	this->Exec1Default();
 }

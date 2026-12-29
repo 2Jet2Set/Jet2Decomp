@@ -1,18 +1,9 @@
 /* JSRF Decompilation: JSRF/Stage/CSysDeathWarpManager.cpp
-Object part 0x00024970-0x00024C8F: CSysDeathWarpManager (vtable 0x001C4D50, one
-slot; global g_DeathWarpManager at 0x001EC050), the list of death warp regions
-and the list of members that are tested against them, the same design as
-CSysPortalManager (Timer) and CSysRacePathManager (RacePathManager).
-
-
-The scalar deleting destructor 0x00024C70 is generated where the global is
-defined (inline destructor), as for g_PortalManager.
+g_DeathWarpManager: which members are in the regions that put a player back.
 */
 
 #include "CSysDeathWarpManager.hpp"
 
-// Removes a member; folded into the identical method of CSysTeleporterManager
-// (0x0001DEF0).
 void CSysDeathWarpManager::RemoveMember(void * memberToUnlink) {
 	DeathWarpMember * member = (DeathWarpMember *)memberToUnlink;
 	*member->prevNext = member->next;
@@ -29,7 +20,7 @@ inline CSysDeathWarpManager::CSysDeathWarpManager() : warps(NULL), warpsTail(&wa
 
 // Address: 0x00024970
 // Status: matching
-// Adds a region: the two planes of each section are built from its points.
+// Adds a region: each section becomes two triangles.
 DeathWarp * CSysDeathWarpManager::AddDeathWarp(DeathWarpSource * source) {
 	UINT words = (source->count * sizeof(DeathWarpPlanes) + sizeof(DeathWarp)) / sizeof(DWORD) + 1;
 	DeathWarp * warp = (DeathWarp *)operator new(words * sizeof(DWORD));
@@ -68,7 +59,7 @@ void CSysDeathWarpManager::freeDeathWarp(void * warpToFree) {
 
 // Address: 0x00024AB0
 // Status: matching
-// Adds a member (CPlayer::CPlayer keeps it).
+// Adds a member; a CPlayer keeps one.
 DeathWarpMember * CSysDeathWarpManager::AddMember() {
 	DeathWarpMember * member = (DeathWarpMember *)operator new(sizeof(DeathWarpMember));
 	member->crossed = FALSE;
@@ -81,8 +72,7 @@ DeathWarpMember * CSysDeathWarpManager::AddMember() {
 
 // Address: 0x00024AE0
 // Status: matching
-// Finds, for every member, the last region with a section whose plane its
-// line crosses, and takes the region's data.
+// Gives every member the data of the last region that its line crosses.
 void CSysDeathWarpManager::TestMembers() {
 	for (DeathWarpMember * member = this->members; member != NULL; member = member->next) {
 		for (DeathWarp * warp = this->warps; warp != NULL; warp = warp->next) {
@@ -131,5 +121,4 @@ CSysDeathWarpManager g_DeathWarpManager;
 
 // Address: 0x00024C70
 // Status: matching
-// CSysDeathWarpManager::`scalar_deleting_destructor', generated with the
-// global.
+// CSysDeathWarpManager::`scalar_deleting_destructor', generated with the global.

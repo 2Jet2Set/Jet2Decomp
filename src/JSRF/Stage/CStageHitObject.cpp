@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CStageHitObject.cpp
-Object 0x000B8230-0x000B99CC: the action CStageHitObject (vtable 0x001CD998).
+CStageHitObject, a stage object that is knocked over, with the objects that hang on it.
 */
 
 #include "CStageHitObject.hpp"
@@ -10,10 +10,9 @@ Object 0x000B8230-0x000B99CC: the action CStageHitObject (vtable 0x001CD998).
 
 // Address: 0x000B8230
 // Status: matching
-// Copies the placement and the record it selects, and makes the models,
-// motions and the collider (a sphere, or a box when the record has one). It
-// then makes the actions the record lists as children. Without a placement
-// the action deletes itself; without a model it goes to state 7.
+// Copies the placement and the record it selects, and makes the models, the motions, the collider (a
+// box if the record has one) and the objects that the record lists as children. Without a placement
+// the action deletes itself.
 CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	if (placement == NULL) {
@@ -94,7 +93,6 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 			this->motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.motion2Key);
 		}
 		if (this->data.motionKey != -1 && this->data.motion2Key != -1) {
-			// The second argument is a member of the model that is not declared
 			this->blend = NewAnimation(this->motions[0], this->shown->matrixCount);
 		}
 		this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
@@ -160,7 +158,6 @@ void CStageHitObject::Exec1Default() {
 	this->visible = 0;
 }
 
-// Slots 4 to 6 and 12 to 15: bodies that the linker folded into other objects.
 inline void CStageHitObject::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
@@ -186,7 +183,6 @@ inline void CStageHitObject::DrawListEvent(unsigned phase) {
 
 // Address: 0x000B8610
 // Status: matching
-// Deletes the actions it made, then frees the colliders and the blend motion.
 CStageHitObject::~CStageHitObject() {
 	for (int k = 0; k < 16; k++) {
 		if (this->childActions[k] != 0) {
@@ -210,9 +206,8 @@ CStageHitObject::~CStageHitObject() {
 
 // Address: 0x000B86E0
 // Status: matching
-// Pass 2 places the object and records its depth (the nearest corner of its
-// box, or its origin) and whether it is visible; pass 3 draws the model with
-// the matrix stored then, alpha blended while it fades.
+// The sorted phase draws the model where the depth phase placed it. A fading object is sorted by the
+// nearest corner of its box.
 void CStageHitObject::DrawListDefault(unsigned phase) {
 	BOOL blend = g_alphaBlendEnabled;
 	if (this->region == -1 || !g_stageRegions.IsVisible(this->region)) {
@@ -318,8 +313,8 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 
 // Address: 0x000B8A60
 // Status: matching
-// The update of an object that can be knocked away. States: 1 stands, 3 flies and turns to rest, 4 blends to its
-// second motion, 5 plays that, 6 fades out, 7 gone. An object without a second motion fades at once.
+// The update of an object that can be knocked away: it flies, turns to its rest and, once it lies still on
+// the stage, blends into the second motion, plays it and fades out.
 void CStageHitObject::UpdateKnocked() {
 	BOOL ok = TRUE;
 	int spin;
@@ -586,8 +581,8 @@ void CStageHitObject::UpdateFixed() {
 
 // Address: 0x000B94B0
 // Status: matching
-// In state 1 the first contact with a player sets the speed from its normal (at most 2.0) and starts state 3,
-// where the object bounces off the stage it touches.
+// A player's touch knocks the object away, upwards and to the other side of the normal. In the air it is
+// reflected by the stage it meets, and slowed down by any contact.
 void CStageHitObject::ResolveContact() {
 	switch (this->state) {
 	case STATE_FLY: {

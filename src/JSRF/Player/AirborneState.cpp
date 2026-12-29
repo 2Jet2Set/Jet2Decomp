@@ -111,33 +111,33 @@ void CPlayer::SetCurveSpeed() {
 // Address: 0x00099F10
 // Status: matching
 void CPlayer::StartLanding() {
-	int state;
+	int landing;
 	switch (this->airState) {
 	case 2:
-		state = 8;
+		landing = eLANDING_LONGFALL;
 		break;
 	case 3:
-		state = 9;
+		landing = eLANDING_HURT;
 		break;
 	case 4:
-		state = 10;
+		landing = eLANDING_CRASH;
 		break;
 	default: {
 		float drop = this->airTop - this->position.y;
 		if (drop < 5.0f) {
-			state = 1;
+			landing = eLANDING_PLAIN;
 		} else if (drop < 20.0f) {
-			state = 4;
+			landing = eLANDING_LOW;
 		} else if (drop < 40.0f) {
-			state = 3;
+			landing = eLANDING_MIDDLE;
 		} else {
-			state = 2;
+			landing = eLANDING_HIGH;
 		}
 		break;
 	}
 	}
 	g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, 7, 0);
-	EnterSkate(state);
+	EnterSkate(landing);
 }
 
 // The pitch at the take-off: the slope's angle when the player moves up it, forwards or backwards, 0 when it
@@ -706,7 +706,7 @@ void CPlayer::UpdateIdleFrame() {
 // Status: matching
 void CPlayer::SkateIfVictoryDance() {
 	if (this->willPlayVictoryDance) {
-		EnterSkate(1);
+		EnterSkate(eLANDING_PLAIN);
 	}
 }
 

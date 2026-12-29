@@ -1,25 +1,7 @@
 /* JSRF Decompilation: JSRF/Stage/CSysColiManager.cpp
-CSysColiManager (g_collisionManager), 0x16040-0x1AFDF: the constructor and destructor, the
-registration lists, the box query of the stage triangles and grind paths (QueryStage), the
-sphere/segment/box tests the collider code uses, the copy of a collision tree (CopyCollisionTree),
-the per-object lists, the bounds helpers (segment, points, spheres of the colliders) and the two
-segment queries of the stage and objects (TraceSegment for triangles, FindRails for grind
-rails), then (0x194B0 on) the nearest-hit search, the collider set-up/copy functions, the
-rebasing of a loaded collision tree, IntersectPlanes (a free cdecl function between members), the
-object-tree box query (CollectObjectTriangles) and the five collider-against-collider tests. The object
-continues with the per-frame work of the objects (0x1D570-0x1D6D0, RunAllQueries at
-0x1D920) and the collision objects of object files (0x1D7B0-0x1DA1B). It ends there: 0x1DA20 is
-CFullScreenView (CFullScreenView.cpp), whose functions carry EH handlers.
-
-The collider tests share inline helpers whose scratch floats the compiler puts in dead argument
-slots (BoundsOverlap) and write every result field through COLLIDER_RESULT because the original
-recomputes the record address for each store.
-
-
-Calling convention note: SegmentBounds, SegmentBoundsGrown, TriangleBounds and RaySphere look like
-plain stdcall functions (their bodies never read ecx), but their callers load ecx = this before
-each call (0x18985, 0x18B48, 0x19A9D, 0x1B7BB), so they are CSysColiManager methods that ignore
-this. The same holds for PointsBounds, GrowSphere and the other helpers here.
+g_collisionManager: finds for the queries of a frame the triangles and rails in their boxes, traces segments
+and spheres through them, and tests the colliders (spheres, cylinders and boxes) against each other. Also the
+collision objects and rails of moving objects.
 */
 
 #include <string.h>
@@ -33,8 +15,7 @@ this. The same holds for PointsBounds, GrowSphere and the other helpers here.
 float __cdecl IntersectPlanes(float * out, float * planeA, float * planeB);
 float __fastcall vNormalizedEx(D3DVECTOR * out, D3DVECTOR * v);
 
-// MUSASHI geometry (CollisionPlane): spheres are (x, y, z, radius); lines are
-// 0x30-byte records, planes likewise
+// MUSASHI's geometry; the last value of a sphere is its radius
 BOOL __fastcall SpheresOverlap(float * out, float * sphereA, float * sphereB);
 void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 float __cdecl FAbs(float x);
@@ -48,15 +29,14 @@ void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 
-// The 12 triangles (three corner indices each) and 12 edges (two) of a box
-// given by its 8 corners, in .data
+// The 12 triangles and 12 edges of a box, as numbers of its 8 corners
 extern UINT g_boxTriangleCorners[36];
 extern UINT g_boxEdgeCorners[24];
 
 // Address: 0x00016040
 // Status: matching
-// Allocates the result and trace buffers and sets the empty lists.
 CSysColiManager::CSysColiManager() {
+	// nothing checks the sizes of these lists
 	this->stageCollisionQueryResults = new StageCollisionQueryResult[1500];
 	this->grindPathQueryResults = new GrindPath *[600];
 	this->objectQueryResults = new ObjectCollisionTriangle[600];
@@ -88,6 +68,7 @@ CSysColiManager::CSysColiManager() {
 
 // Address: 0x00016160
 // Status: matching
+// a defect: objectGrindPathTraces is not freed
 CSysColiManager::~CSysColiManager() {
 	operator delete(this->stageCollisionQueryResults);
 	operator delete(this->grindPathQueryResults);
@@ -101,7 +82,6 @@ CSysColiManager::~CSysColiManager() {
 
 // Address: 0x000161B0
 // Status: matching
-// Empties the lists of entries, queries and colliders and the counts of the results.
 void CSysColiManager::reset() {
 	this->collisionsEntries = NULL;
 	this->grindPathEntries = NULL;
@@ -149,7 +129,6 @@ void CSysColiManager::registerObjectCollisions(ObjectCollisionEntry * ent) {
 
 // Address: 0x00016260
 // Status: matching
-// Appends a query to the list with its results cleared.
 void CSysColiManager::addQuery(CollisionQuery * query, int objectId) {
 	*this->queriesTail = query;
 	query->results.stageResults = NULL;
@@ -206,8 +185,7 @@ void CSysColiManager::addColliderBoxQuery(ColliderBoxQuery * query) {
 
 // Address: 0x00016360
 // Status: matching
-// Whether two boxes overlap on all three axes (separate early returns give
-// the original's layout of the two returns).
+// In separate tests: as one condition it compiles differently.
 inline BOOL CSysColiManager::AxisBoxesOverlap(AABB * boundsA, AABB * boundsB) {
 	if (boundsA->min.x > boundsB->max.x) {
 		return FALSE;
@@ -232,9 +210,8 @@ inline BOOL CSysColiManager::AxisBoxesOverlap(AABB * boundsA, AABB * boundsB) {
 
 // Address: 0x000163D0
 // Status: matching
-// Collects for every query the stage triangles whose bounds touch its box, and with 0x4000 in its mask the
-// grind paths of the cells (128 units wide) under the box. A triangle's flags name, two bits a side, the
-// vertex that gives each side of its bounds.
+// Collects for every query the triangles of the stage in its box and, with eSURFACE_RAILS in its mask, the
+// grind paths of the cells under it. The grid has 32 by 32 cells of 128 units and repeats.
 void CSysColiManager::QueryStage() {
 	CollisionQuery * query = this->queries;
 	this->stageResultCnt = 0;
@@ -346,8 +323,7 @@ void CSysColiManager::QueryStage() {
 
 // Address: 0x000169D0
 // Status: matching
-// Whether two spheres (x, y, z, radius) touch; depth, when given, gets the
-// sum of the radii minus the distance of the centres.
+// depth, if given, gets how deep the spheres overlap.
 BOOL CSysColiManager::SpheresTouch(float * sphereA, float * sphereB, float * depth) {
 	float distanceSquared;
 	if (SpheresOverlap(&distanceSquared, sphereA, sphereB)) {
@@ -361,9 +337,8 @@ BOOL CSysColiManager::SpheresTouch(float * sphereA, float * sphereB, float * dep
 
 // Address: 0x00016A30
 // Status: matching
-// Whether a sphere (x, y, z, radius) touches a capsule (two end points, then
-// the radius at +0x18); depth gets the distance to the capsule's axis, or to
-// the nearer end sphere's centre test.
+// Whether a sphere touches a capsule: two end points and a radius. depth gets the distance of the sphere's
+// centre from the axis or, at an end, how deep the two overlap.
 BOOL CSysColiManager::SphereTouchesCapsule(float * sphere, float * capsule, float * depth) {
 	float line[12];
 	float closest[3];
@@ -411,11 +386,8 @@ UINT g_boxEdgeCorners[24] = { 0, 1, 1, 2, 2, 3, 3, 0, 0, 4, 1, 5, 2, 6, 3, 7, 4,
 
 // Address: 0x00016B40
 // Status: matching
-// Whether a sphere touches a convex box given by its 8 corners: through the
-// bounding sphere of the corners first, then a corner inside the sphere, the
-// sphere centre behind all 12 face planes, a face the centre projects onto
-// within the radius, or an edge within the radius. depth gets the distance
-// from the first corner to the centre once the bounding spheres touch.
+// Whether a sphere touches a box of 8 corners. depth gets the distance of the first corner from the
+// sphere's centre, touched or not.
 BOOL CSysColiManager::SphereTouchesBox(float * sphere, D3DVECTOR * corners, float * depth) {
 	struct {
 		D3DVECTOR center;
@@ -471,6 +443,8 @@ BOOL CSysColiManager::SphereTouchesBox(float * sphere, D3DVECTOR * corners, floa
 	}
 	for (i = 0; i < 12; i++) {
 		MakeSegment(line, &corners[g_boxEdgeCorners[i * 2]].x, &corners[g_boxEdgeCorners[i * 2 + 1]].x);
+		// a defect: this is the distance to a plane, which a segment has no value for, so chance decides
+		// whether a touched edge is found
 		if (DistanceToPlane(closest, sphere, line) <= sphere[3] && IsPointBetween(line, closest)) {
 			return TRUE;
 		}
@@ -480,12 +454,8 @@ BOOL CSysColiManager::SphereTouchesBox(float * sphere, D3DVECTOR * corners, floa
 
 // Address: 0x00016DA0
 // Status: matching
-// Whether two capsules (two end points, radius at +0x18) touch: the closest
-// points of their axes (DistanceBetweenLines) within the sum of the radii, both on
-// their segments, or else an end sphere of either one touching the other
-// capsule. depth gets the distance of the axes.
-// The end sphere tests sit in an else branch so that the shared `return TRUE` block
-// follows the two IsPointBetween tests, as in the original.
+// Whether two capsules touch, along their axes or with an end. depth gets the distance of the axes or what
+// SphereTouchesCapsule gives.
 BOOL CSysColiManager::CapsulesTouch(float * capsuleA, float * capsuleB, float * depth) {
 	struct {
 		D3DVECTOR center;
@@ -531,9 +501,8 @@ BOOL CSysColiManager::CapsulesTouch(float * capsuleA, float * capsuleB, float * 
 
 // Address: 0x00016F40
 // Status: matching
-// Whether a capsule (two end points and a radius) touches a box of 8 corners: the bounding spheres first,
-// then an end of the capsule in the box, its axis through a face, or an edge of the box within the radius of
-// the axis. depth gets the distance from the capsule's first end to the box's first corner.
+// Whether a capsule touches a box of 8 corners. depth gets the distance of the box's first corner from the
+// capsule's first end, or from the end that touches.
 BOOL CSysColiManager::CapsuleTouchesBox(ColliderCylinderPart * capsule, D3DVECTOR * corners, float * depth) {
 	struct {
 		D3DVECTOR center;
@@ -542,7 +511,7 @@ BOOL CSysColiManager::CapsuleTouchesBox(ColliderCylinderPart * capsule, D3DVECTO
 	TrianglePlane plane[12];
 	float line[12];
 	float edge[12];
-	float closest[2][3]; // on the capsule axis, on the box edge
+	float closest[2][3]; // on the capsule's axis, on the box's edge
 	float distanceSquared;
 	UINT i;
 	vZero(&bound.center);
@@ -596,18 +565,17 @@ BOOL CSysColiManager::CapsuleTouchesBox(ColliderCylinderPart * capsule, D3DVECTO
 
 // Address: 0x00017220
 // Status: matching
-// Whether two boxes of 8 corners touch: a corner of one inside the other, or an edge of one through a face of
-// the other. The bounding spheres are worked out but not tested. depth gets the distance between the first
-// corners.
+// Whether two boxes of 8 corners touch: a corner of one in the other or an edge of one through a face of the
+// other. The bounding spheres are not used. depth gets the distance of the first corners.
 BOOL CSysColiManager::BoxesTouch(D3DVECTOR * cornersA, D3DVECTOR * cornersB, float * depth) {
 	struct {
 		D3DVECTOR center;
 		float     radius;
-	} bound[2]; // bounding spheres of box A, box B
+	} bound[2]; // around box A, around box B
 	float point[3];
 	D3DVECTOR offset;
-	TrianglePlane plane[2][12]; // face planes of box A, box B
-	float edge[2][12][12]; // edge lines of box A, box B
+	TrianglePlane plane[2][12]; // the faces of box A, of box B
+	float edge[2][12][12]; // the edges of box A, of box B
 	UINT i, j;
 	vZero(&bound[0].center);
 	for (i = 0; i < 8; i++) {
@@ -687,16 +655,14 @@ BOOL CSysColiManager::BoxesTouch(D3DVECTOR * cornersA, D3DVECTOR * cornersB, flo
 
 // Address: 0x00017670
 // Status: matching
-// *cursor is advanced in each branch (the original reloads it for the child
-// link), and the node pointer is taken before the first header store.
-// Copies a tree of collision parts (a node with its placement, the part, its
-// children and its siblings) to *cursor, behind each node the part's three
-// vertex arrays and the second array it carries, and advances *cursor.
+// Copies a collision tree with its children and siblings to *cursor and moves *cursor behind the copy. Each
+// part gets its vertices three times: the untransformed ones and those of two frames.
 void CSysColiManager::CopyCollisionTree(ObjectModelNode * * cursor, CollisionTreeNode * src) {
 	if (src != NULL) {
 		ObjectModelNode * node;
 		for (;;) {
 			node = *cursor;
+			// all through *cursor: through node it compiles differently
 			(*cursor)->position.x = src->position.x;
 			(*cursor)->position.y = src->position.y;
 			(*cursor)->position.z = src->position.z;
@@ -742,7 +708,7 @@ void CSysColiManager::CopyCollisionTree(ObjectModelNode * * cursor, CollisionTre
 
 // Address: 0x00017860
 // Status: matching
-// The bytes the copy of CopyCollisionTree takes.
+// The size of a tree's copy
 int CSysColiManager::CollisionTreeSize(CollisionTreeNode * node) {
 	int size = 0;
 	for (; node != NULL; node = node->next) {
@@ -763,8 +729,6 @@ void CSysColiManager::MoveObjectCollision(ObjectCollisionNode * collision, Motio
 
 // Address: 0x000178D0
 // Status: matching
-// Unlinks an object's collision node from its bucket and from the list of
-// all of them and frees it.
 void CSysColiManager::RemoveObject(ObjectCollisionNode * node) {
 	if (node == NULL) {
 		return;
@@ -791,9 +755,7 @@ void CSysColiManager::RemoveObject(ObjectCollisionNode * node) {
 
 // Address: 0x00017940
 // Status: matching
-// Adds one that stands on the object (up to four).
-// CPlayer's 0x8F044 converts the last argument from integer to float; its
-// bits are forwarded here with integer moves, without an x87 load/store.
+// Notes one that stands on the object, up to four in a frame.
 void CSysColiManager::AddRider(UINT id, int actId, D3DVECTOR * position, float weight) {
 	for (ObjectCollisionNode * node = this->objectCollisionLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
 		if (node->id == id) {
@@ -823,7 +785,7 @@ ObjectGrindPathNode * CSysColiManager::FindGrindPathNode(UINT id) {
 
 // Address: 0x000179E0
 // Status: matching
-// Adds one that grinds the rail (up to four).
+// Notes one that grinds the rail, up to four in a frame.
 void CSysColiManager::AddRailRider(UINT id, int actId, int segment, float t, float weight, BOOL backwards) {
 	for (ObjectGrindPathNode * node = this->objectGrindPathLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
 		if (node->id == id) {
@@ -843,7 +805,6 @@ void CSysColiManager::AddRailRider(UINT id, int actId, int segment, float t, flo
 
 // Address: 0x00017A50
 // Status: matching
-// The bounds of a segment.
 void CSysColiManager::SegmentBounds(AABB * out, D3DVECTOR * a, D3DVECTOR * b) {
 	out->min = *a;
 	out->max = *a;
@@ -857,7 +818,6 @@ void CSysColiManager::SegmentBounds(AABB * out, D3DVECTOR * a, D3DVECTOR * b) {
 
 // Address: 0x00017AF0
 // Status: matching
-// The bounds of a segment grown by extent.
 void CSysColiManager::SegmentBoundsGrown(AABB * out, D3DVECTOR * a, D3DVECTOR * b, float extent) {
 	out->min = *a;
 	out->max = *a;
@@ -877,7 +837,6 @@ void CSysColiManager::SegmentBoundsGrown(AABB * out, D3DVECTOR * a, D3DVECTOR * 
 
 // Address: 0x00017BC0
 // Status: matching
-// The bounds of three points.
 void CSysColiManager::TriangleBounds(AABB * out, D3DVECTOR * a, D3DVECTOR * b, D3DVECTOR * c) {
 	out->min = *a;
 	out->max = *a;
@@ -897,7 +856,6 @@ void CSysColiManager::TriangleBounds(AABB * out, D3DVECTOR * a, D3DVECTOR * b, D
 
 // Address: 0x00017CC0
 // Status: matching
-// The bounds of an array of points.
 void CSysColiManager::PointsBounds(AABB * outBounds, D3DVECTOR * points, UINT cnt) {
 	if (outBounds != NULL && points != NULL && cnt > 0) {
 		outBounds->min = points[0];
@@ -915,7 +873,6 @@ void CSysColiManager::PointsBounds(AABB * outBounds, D3DVECTOR * points, UINT cn
 
 // Address: 0x00017D90
 // Status: matching
-// The bounds of an array of points, grown by extent.
 void CSysColiManager::makeAABB(AABB * outBounds, D3DVECTOR * inBounds, UINT count, float extent) {
 	PointsBounds(outBounds, inBounds, count);
 	outBounds->min.x = outBounds->min.x - extent;
@@ -928,7 +885,6 @@ void CSysColiManager::makeAABB(AABB * outBounds, D3DVECTOR * inBounds, UINT coun
 
 // Address: 0x00017DF0
 // Status: matching
-// The bounds of the positions of an array of path points.
 void CSysColiManager::PathBounds(AABB * bounds, GrindPathNode * points, UINT count) {
 	if (bounds != NULL && points != NULL && count > 0) {
 		bounds->min = points[0].pos;
@@ -946,8 +902,7 @@ void CSysColiManager::PathBounds(AABB * bounds, GrindPathNode * points, UINT cou
 
 // Address: 0x00017EC0
 // Status: matching
-// Grows sphere to hold other as well (the smallest sphere that holds both,
-// or the larger one when it holds the other).
+// Grows a sphere to the smallest that also holds the other.
 void CSysColiManager::GrowSphere(D3DVECTOR4 * sphere, D3DVECTOR4 * other) {
 	float dist = vDist((D3DVECTOR *)sphere, (D3DVECTOR *)other);
 	if (!(dist + other->w < sphere->w)) {
@@ -969,7 +924,6 @@ void CSysColiManager::GrowSphere(D3DVECTOR4 * sphere, D3DVECTOR4 * other) {
 
 // Address: 0x00017F60
 // Status: matching
-// The bounding sphere of a sphere collider.
 void CSysColiManager::SphereColliderBounds(ColliderSphere * collider) {
 	if (collider != NULL && collider->parts != NULL) {
 		collider->bounds = collider->parts[0].sphere;
@@ -981,8 +935,6 @@ void CSysColiManager::SphereColliderBounds(ColliderSphere * collider) {
 
 // Address: 0x00017FD0
 // Status: matching
-// The bounding sphere of a cylinder collider: the spheres at the ends of
-// each part.
 void CSysColiManager::CylinderColliderBounds(ColliderCylinder * collider) {
 	if (collider != NULL && collider->parts != NULL) {
 		D3DVECTOR4 end;
@@ -1003,7 +955,6 @@ void CSysColiManager::CylinderColliderBounds(ColliderCylinder * collider) {
 
 // Address: 0x000180C0
 // Status: matching
-// The sphere around the 8 corners of a box: their mean and the largest distance to it.
 void CSysColiManager::SphereOfCorners(D3DVECTOR4 * sphere, D3DVECTOR * corners) {
 	UINT i;
 	*(D3DVECTOR *)sphere = corners[0];
@@ -1027,7 +978,6 @@ void CSysColiManager::SphereOfCorners(D3DVECTOR4 * sphere, D3DVECTOR * corners) 
 
 // Address: 0x000181F0
 // Status: matching
-// The bounding sphere of a box collider.
 void CSysColiManager::BoxColliderBounds(ColliderBox * collider) {
 	if (collider != NULL && collider->parts != NULL) {
 		D3DVECTOR4 sphere;
@@ -1039,7 +989,6 @@ void CSysColiManager::BoxColliderBounds(ColliderBox * collider) {
 	}
 }
 
-// AxisBoxesOverlap, inline for the loops over the objects
 static inline BOOL BoxesOverlap(AABB * boundsA, AABB * boundsB) {
 	if (boundsA->min.x > boundsB->max.x) {
 		return FALSE;
@@ -1064,8 +1013,8 @@ static inline BOOL BoxesOverlap(AABB * boundsA, AABB * boundsB) {
 
 // Address: 0x00018260
 // Status: matching
-// Finds the triangles a box query found that the segment crosses from the front. hits points at the first one of
-// the stage and of the objects in the manager's trace buffers. Returns whether there is one.
+// Records the triangles of a query's results that the segment crosses from the front, in the manager's
+// buffers; hits gets the first of the stage and of the objects. Returns whether there is one.
 BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, SegmentHits * hits, UINT mask, int objectId) {
 	UINT i;
 	BOOL        result;
@@ -1087,7 +1036,7 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 	for (i = 0; i < candidates->stageResultCnt; i++) {
 		if ((mask & candidates->stageResults[i].flags) != 0 && AxisBoxesOverlap(&seg, &candidates->stageResults[i].bounds)) {
 			StageCollisionQueryResult * tri = &candidates->stageResults[i];
-			// the original never sets planeMade, so every query makes the plane and edges again
+			// planeMade is never set, so every trace makes the plane and the edges again
 			if (tri->planeMade == 0) {
 				MakeTriangle((float *)&tri->trianglePlane, (float *)&tri->triangleVertices[0], (float *)&tri->triangleVertices[1], (float *)&tri->triangleVertices[2]);
 				MakeSegment((float *)&candidates->stageResults[i].triangleSegments[0], (float *)&candidates->stageResults[i].triangleVertices[0], (float *)&candidates->stageResults[i].triangleVertices[1]);
@@ -1178,8 +1127,7 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 
 // Address: 0x00018870
 // Status: matching
-// Where a ray from a toward dir (unit length) meets the sphere around b with
-// the given radius: the smaller root, negated.
+// How far a point in the sphere around b has to move against dir, a unit vector, to leave the sphere
 float CSysColiManager::RaySphere(float * a, float * b, D3DVECTOR * dir, float radius) {
 	D3DVECTOR d;
 	d.x = a[0] - b[0];
@@ -1194,7 +1142,6 @@ float CSysColiManager::RaySphere(float * a, float * b, D3DVECTOR * dir, float ra
 	return -disc;
 }
 
-// Whether the first count entries of two lists are equal.
 inline BOOL SameEntries(GrindPath * * a, GrindPath * * b, UINT count) {
 	for (UINT n = 0; n < count; n++) {
 		if (a[n] != b[n]) {
@@ -1312,9 +1259,9 @@ static __forceinline BOOL objectPieceHit(CSysColiManager * self, GrindPathNode *
 
 // Address: 0x00018920
 // Status: matching
-// Finds the rails among the results of a query that pass the segment within extent. mask: 1 the stage's, 2 the
-// objects', 0x10 rails, 0x20 lips of halfpipes, 4 and 8 also the back of a rail or a lip. A hit is backwards when
-// the rail runs against dirA, or against dirB where it is nearly upright. Returns whether there is one.
+// Records the rails of a query's results that the segment passes within extent. mask is an eFINDRAILS.
+// backwards tells that the rail runs against dirA or, where it is nearly upright, against dirB.
+// Returns whether there is one.
 BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, float extent, GrindPathHits * hits, D3DVECTOR * dirA, D3DVECTOR * dirB, UINT mask, int objectId) {
 	LineSegment line;
 	AABB        queryBounds;
@@ -1345,8 +1292,8 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 		dirA = &localA;
 	}
 	if (dirB == NULL) {
-		// a defect: localA is unset if there was a dirA, as in most of the player's searches; which way a rail
-		// within 10 degrees of upright runs is then left to chance
+		// a defect: with a dirA, as in most of the player's searches, localA is unset, and chance decides
+		// which way a rail within 10 degrees of upright runs
 		localB.x = localA.x;
 		localB.y = localA.y;
 		localB.z = localA.z;
@@ -1372,7 +1319,7 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 					allowBack = FALSE;
 				}
 			}
-			// a path listed twice counts once
+			// a path that runs through several cells is listed more than once
 			for (k = 0; k < i; k++) {
 				if (SameEntries(&candidates->stageGrindPathResults[i], &candidates->stageGrindPathResults[k], 1)) {
 					break;
@@ -1483,9 +1430,8 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 
 // Address: 0x000194B0
 // Status: matching
-// Finds the nearest contact (the least distance) among the hits of the stage and
-// of the objects; returns 1 if it is one of the objects. The first stage hit
-// seeds the minimum, so a negative distance wins against the objects' 0.
+// The contact with the least distance, in *nearest, NULL for none; returns 1 if it is an object's. A stage
+// contact with a negative distance loses to any object's.
 int CSysColiManager::NearestContact(SegmentHits * hits, void * * nearest) {
 	float best = -1.0f;
 	int object = 0;
@@ -1519,8 +1465,7 @@ int CSysColiManager::NearestContact(SegmentHits * hits, void * * nearest) {
 
 // Address: 0x00019570
 // Status: matching
-// Moves a sphere collider to the transform of the template: the bounds and every
-// part are transformed, the part's offset is how far it moved.
+// Places the template by the current matrix; a part's velocity is how far it moves.
 void CSysColiManager::TransformSphereCollider(ColliderSphere * out, ColliderSphere * templ) {
 	TransformVertex(&out->bounds.x, &templ->bounds.x);
 	ColliderSpherePart * u = out->parts;
@@ -1550,7 +1495,7 @@ void CSysColiManager::TransformCylinderCollider(ColliderCylinder * out, Collider
 
 // Address: 0x00019680
 // Status: matching
-// Copies a sphere collider and its parts into one allocation.
+// Copies a collider and its parts, in one block.
 ColliderSphere * CSysColiManager::createColliderSphere(ColliderSphere * templ) {
 	UINT size = templ->partCnt * sizeof(ColliderSpherePart) + sizeof(ColliderSphere);
 	ColliderSphere * out = (ColliderSphere *)operator new(size);
@@ -1598,8 +1543,7 @@ void CSysColiManager::freeCollider(void * collider) {
 
 // Address: 0x00019770
 // Status: matching
-// Turns the stored offsets of a loaded collision tree (each node's part, first
-// child and next sibling, and the part's arrays) into pointers by adding the base.
+// Turns the offsets of a loaded collision tree into pointers.
 void CSysColiManager::RelocateTree(CollisionTreeNode * node, int offset) {
 	while (node != NULL) {
 		if (node->source != NULL) {
@@ -1633,8 +1577,8 @@ void CSysColiManager::AddIfNonZero(int * target, int delta) {
 
 // Address: 0x00019800
 // Status: matching
-// The line where two planes meet: a point of it goes to out[0..2], its direction to out[4..6], and the result
-// is 0. For parallel planes out is cleared and the result is their distance.
+// The line where two planes meet, as a PlaneLine; returns 0. For parallel planes the line is zero, and
+// their distance is returned.
 float __cdecl IntersectPlanes(float * out, float * planeA, float * planeB) {
 	D3DVECTOR n;
 	n.x = planeB[6] * planeA[5] - planeA[6] * planeB[5];
@@ -1663,8 +1607,8 @@ float __cdecl IntersectPlanes(float * out, float * planeA, float * planeB) {
 
 // Address: 0x00019970
 // Status: matching
-// Adds the triangles of an object's collision tree that touch the query's box to its results, with their
-// corners of this frame and the last. Goes through the children and the next siblings of node.
+// Adds the triangles of an object's tree in the query's box to its results, with their corners
+// of this frame and the last.
 void CSysColiManager::CollectObjectTriangles(CollisionQuery * query, ObjectModelNode * node, UINT collisionId, UINT objectNumber) {
 	for (; node != NULL; node = node->next) {
 		if (node->model != NULL && this->AxisBoxesOverlap(&node->model->bounds, &query->bounds)) {
@@ -1705,20 +1649,18 @@ void CSysColiManager::CollectObjectTriangles(CollisionQuery * query, ObjectModel
 	}
 }
 
-// Whether the bounding spheres of two colliders touch.
 static inline BOOL BoundsOverlap(D3DVECTOR4 * a, D3DVECTOR4 * b) {
 	float distance;
 	return SpheresOverlap(&distance, &a->x, &b->x);
 }
 
-// The record the next collider test reports into. It is written out at each store, as the counter moves on
-// between them.
+// The next record of the results; the field writes compile differently through a pointer.
 #define COLLIDER_RESULT (((ColliderResult *)this->colliderResults)[this->colliderResultCnt])
 
 // Address: 0x00019C90
 // Status: matching
-// Tests two sphere colliders against each other part by part; the depth is the sum of the radii less the
-// distance of the centres.
+// Tests each part of one collider against each of the other. Both queries get the contact if their masks ask
+// for it; the normal points from their own part to the other's.
 void CSysColiManager::SphereVsSphere(ColliderSphereQuery * a, ColliderSphereQuery * b) {
 	float distance;
 	if ((((a->mask1 & b->mask2) | (a->mask2 & b->mask1)) != 0)
@@ -1780,7 +1722,7 @@ void CSysColiManager::SphereVsSphere(ColliderSphereQuery * a, ColliderSphereQuer
 
 // Address: 0x0001A0A0
 // Status: matching
-// Sphere collider a against cylinder collider b (SphereTouchesCapsule gives the depth).
+// The normal is taken from or to the capsule's first end, wherever it is touched.
 void CSysColiManager::SphereVsCapsule(ColliderSphereQuery * a, ColliderCylinderQuery * b) {
 	if ((((a->mask1 & b->mask2) | (a->mask2 & b->mask1)) != 0)
 		&& BoundsOverlap(&a->collider->bounds, &b->collider->bounds)) {
@@ -1837,7 +1779,7 @@ void CSysColiManager::SphereVsCapsule(ColliderSphereQuery * a, ColliderCylinderQ
 
 // Address: 0x0001A480
 // Status: matching
-// Sphere collider a against box collider b (SphereTouchesBox).
+// The normal is taken from or to the box's first corner, wherever it is touched.
 void CSysColiManager::SphereVsBox(ColliderSphereQuery * a, ColliderBoxQuery * b) {
 	if ((((a->mask1 & b->mask2) | (a->mask2 & b->mask1)) != 0)
 		&& BoundsOverlap(&a->collider->bounds, &b->collider->bounds)) {
@@ -1895,9 +1837,8 @@ void CSysColiManager::SphereVsBox(ColliderSphereQuery * a, ColliderBoxQuery * b)
 
 // Address: 0x0001A860
 // Status: matching
-// Cylinder collider a against cylinder collider b (CapsulesTouch).
-// A defect: next of the results is not set to NULL, as the other tests do; no two cylinders have masks that
-// meet.
+// a defect: next of the results is not set. It does no harm, as no two cylinders have
+// masks that ask for each other.
 void CSysColiManager::CylinderVsCylinder(ColliderCylinderQuery * a, ColliderCylinderQuery * b) {
 	if ((((a->mask1 & b->mask2) | (a->mask2 & b->mask1)) != 0)
 		&& BoundsOverlap(&a->collider->bounds, &b->collider->bounds)) {
@@ -1953,8 +1894,7 @@ void CSysColiManager::CylinderVsCylinder(ColliderCylinderQuery * a, ColliderCyli
 
 // Address: 0x0001AC20
 // Status: matching
-// Cylinder collider a against box collider b (CapsuleTouchesBox).
-// next is not set either, and no box has a mask that meets a cylinder's.
+// next is not set here either; no box asks for a cylinder or the other way round.
 void CSysColiManager::CylinderVsBox(ColliderCylinderQuery * a, ColliderBoxQuery * b) {
 	if ((((a->mask1 & b->mask2) | (a->mask2 & b->mask1)) != 0)
 		&& BoundsOverlap(&a->collider->bounds, &b->collider->bounds)) {
@@ -2010,8 +1950,7 @@ void CSysColiManager::CylinderVsBox(ColliderCylinderQuery * a, ColliderBoxQuery 
 
 // Address: 0x0001AFE0
 // Status: matching
-// Box collider a against box collider b (BoxesTouch); the result records are
-// not linked (next is not stored), as in CylinderVsCylinder.
+// next is not set here either; no two boxes ask for each other.
 void CSysColiManager::BoxVsBox(ColliderBoxQuery * a, ColliderBoxQuery * b) {
 	if ((((a->mask1 & b->mask2) | (a->mask2 & b->mask1)) != 0)
 		&& BoundsOverlap(&a->collider->bounds, &b->collider->bounds)) {
@@ -2067,8 +2006,7 @@ void CSysColiManager::BoxVsBox(ColliderBoxQuery * a, ColliderBoxQuery * b) {
 
 // Address: 0x0001B3A0
 // Status: matching
-// Moves the model to the other vertex list (frame - 1 modulo 2), transforms the
-// untransformed vertices into it and takes the bounds of the result.
+// Places the model by the current matrix, in the older of its two sets of vertices.
 void CSysColiManager::TransformModel(ObjectCollisionModel * model) {
 	if (model != NULL) {
 		model->frame = (model->frame - 1) & 1;
@@ -2081,7 +2019,6 @@ void CSysColiManager::TransformModel(ObjectCollisionModel * model) {
 
 // Address: 0x0001B400
 // Status: matching
-// Removes the rail of an object (by id) from its bucket and from the list of all rails.
 void CSysColiManager::RemoveRail(UINT id) {
 	ObjectGrindPathNode * node = this->objectGrindPathLists[id & 0xFF];
 	while (node != NULL) {
@@ -2112,7 +2049,6 @@ void CSysColiManager::RemoveRail(UINT id) {
 
 // Address: 0x0001B4C0
 // Status: matching
-// Sets the active flag of the rail of an object.
 void CSysColiManager::SetRailActive(UINT id, BOOL active) {
 	for (ObjectGrindPathNode * node = this->objectGrindPathLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
 		if (node->id == id) {
@@ -2124,7 +2060,7 @@ void CSysColiManager::SetRailActive(UINT id, BOOL active) {
 
 // Address: 0x0001B500
 // Status: matching
-// Moves the rail of an object to its other list of nodes, placed by the current matrix.
+// Places the rail by the current matrix, in the older of its two sets of nodes.
 void CSysColiManager::TransformRail(UINT id) {
 	UINT bucket = id & 0xFF;
 	ObjectGrindPathNode * node = this->objectGrindPathLists[bucket];
@@ -2136,7 +2072,7 @@ void CSysColiManager::TransformRail(UINT id) {
 			for (int i = 0; i < (int)node->nodeCnt; i++) {
 				TransformVertex(&nodes[i].pos.x, &source[i].pos.x);
 				TransformNormal(&nodes[i].normal.x, &source[i].normal.x);
-				// a defect: this is the source's normal, so the transformed one keeps the scale of the matrix
+				// a defect: this is the untransformed normal; the new one keeps the scale of the matrix
 				vNormalized(&source[i].normal, &source[i].normal);
 			}
 			this->PathBounds(&node->bounds, nodes, node->nodeCnt);
@@ -2148,13 +2084,8 @@ void CSysColiManager::TransformRail(UINT id) {
 
 // Address: 0x0001B5C0
 // Status: matching
-// Which of the triangles a box query found does the sphere around centre
-// (radius) touch (from the front of the triangle only). A sphere that meets the
-// plane of the triangle inside the triangle is as deep as radius minus its
-// distance to the plane; one that only meets an edge or a corner is as deep as
-// the deepest of those contacts (RaySphere). The hits are recorded in the
-// manager's trace buffers like TraceSegment does, hits points at the first of
-// each kind. As there, the plane data of a stage triangle is made on every use.
+// Records the triangles of a query's results that a sphere touches from the front, as TraceSegment does. A
+// hit's distance is how deep the sphere is in: through the face, or the deepest of its edges and corners.
 BOOL CSysColiManager::TraceSphere(CollisionQueryResults * candidates, D3DVECTOR * centre, float radius, SegmentHits * hits, UINT mask, int objectId) {
 	BOOL              result;
 	float             depth;
@@ -2331,20 +2262,9 @@ BOOL CSysColiManager::TraceSphere(CollisionQueryResults * candidates, D3DVECTOR 
 
 // Address: 0x0001BE50
 // Status: matching
-// Sweeps a sphere of the given radius from `from` to `to` through the triangles
-// a box query found (the stage's, then the objects') and records the ones it
-// touches, like TraceSphere does for a sphere that stands still. The depth of a
-// hit is the largest of: how far the sphere end that is inside the triangle
-// reaches through the plane (radius minus its distance), or, where the segment
-// crosses the plane outside the triangle or not at all, the deepest edge and
-// corner contact (RaySphere). A triangle counts when `ref` (the start if not
-// given) is on the front of its plane. DistanceBetweenLines finds the closest points of
-// an edge and of the swept line, and the edge case then measures the distance of
-// the closer one to a plane through `to` (a plane with the triangle's normal).
-// The original defect: vDiff is given the address of the parameter `to`
-// (the pointer variable) instead of the pointer, so the test that decides
-// whether the start or the end of the sweep gives the depth reads the stack
-// beyond it (garbage); reproduced.
+// Records the triangles of a query's results that a sphere touches on its way from one point to the other.
+// Only triangles whose front faces ref, or the start without one, count. A hit's distance is how deep the
+// sphere gets, as in TraceSphere.
 BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, float radius, SegmentHits * hits, UINT mask, D3DVECTOR * ref, int objectId) {
 	UINT              i;
 	UINT              k;
@@ -2485,6 +2405,8 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 				} else {
 					if (IsInTriangle((float *)plane, (float *)&hit)) {
 						D3DVECTOR delta;
+						// a defect: the address of the parameter, not the end, so chance
+						// decides which end gives the depth
 						vDiff(&delta, (D3DVECTOR *)&to, &hit);
 						if (vDot(&delta, (D3DVECTOR *)&plane->normal) < 0.0f) {
 							depth = dTo + radius;
@@ -2534,6 +2456,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 								moved.point.y = to->y;
 								moved.point.z = to->z;
 								moved.distance = vDot(&moved.point, &moved.normal);
+								// a defect: onLine is the point nearest the edge, the corner's is in onEdge
 								float tPlane = DistanceToPlane(NULL, (float *)&onLine, (float *)&moved);
 								t = RaySphere((float *)corner[k], (float *)&onEdge, (D3DVECTOR *)&plane->normal, radius) + tPlane;
 								if (found) {
@@ -2607,6 +2530,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 				if (IntersectLinePlane((float *)&hit, (float *)&line, (float *)plane) && IsPointBetween((float *)&line, (float *)&hit)) {
 					if (IsInTriangle((float *)plane, (float *)&hit)) {
 						D3DVECTOR delta;
+						// the same defect
 						vDiff(&delta, (D3DVECTOR *)&to, &hit);
 						if (vDot(&delta, (D3DVECTOR *)&plane->normal) < 0.0f) {
 							depth = dTo + radius;
@@ -2656,6 +2580,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 								moved.point.y = to->y;
 								moved.point.z = to->z;
 								moved.distance = vDot(&moved.point, &moved.normal);
+								// the same defect
 								float tPlane = DistanceToPlane(NULL, (float *)&onLine, (float *)&moved);
 								t = RaySphere((float *)corner[k], (float *)&onEdge, (D3DVECTOR *)&plane->normal, radius) + tPlane;
 								if (found) {
@@ -2781,9 +2706,8 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 
 // Address: 0x0001D570
 // Status: matching
-// For every query: lists the rails of objects whose bounds touch the query
-// box (when the query asks for rails) and runs the object-tree box query
-// (CollectObjectTriangles) on every registered object that is not the query's own.
+// Clears the riders and collects for every query the triangles of the objects in its box and, with
+// eSURFACE_RAILS in its mask, their rails. A query leaves its own object out.
 void CSysColiManager::QueryObjects() {
 	for (ObjectCollisionEntry * entry = this->objectCollisionEntryList; entry != NULL; entry = entry->next) {
 		if (entry->collision != NULL) {
@@ -2826,8 +2750,6 @@ void CSysColiManager::QueryObjects() {
 
 // Address: 0x0001D6D0
 // Status: matching
-// Tests every pair of collider queries (sphere with sphere, cylinder, box;
-// cylinder with cylinder, box; box with box), each pair once.
 void CSysColiManager::TestQueryPairs() {
 	this->colliderResultCnt = 0;
 	for (ColliderSphereQuery * sphere = this->colliderSphereQueries; sphere != NULL; sphere = sphere->next) {
@@ -2858,8 +2780,7 @@ void CSysColiManager::TestQueryPairs() {
 
 // Address: 0x0001D7B0
 // Status: matching
-// Places the collision tree of an object: every node's position, angles and scale go around its block and its
-// children.
+// Places a tree by the current matrix, with its children and siblings.
 void CSysColiManager::PoseCollisionTree(ObjectModelNode * node) {
 	for (; node != NULL; node = node->next) {
 		PushMatrix();
@@ -2874,10 +2795,8 @@ void CSysColiManager::PoseCollisionTree(ObjectModelNode * node) {
 
 // Address: 0x0001D810
 // Status: matching
-// Makes the rail of an object from a file section: the node, a copy of the
-// untransformed nodes and room for the two transformed sets, then links it
-// into its bucket (by id) and the list of all rails and transforms it once
-// for each set. Returns the id.
+// Makes the rail of an object from its file and returns its id. It is placed twice, for the nodes
+// of this frame and the last.
 UINT CSysColiManager::MakeRail(ObjectGrindPathFile * file, int objectId) {
 	UINT size = file->nodeCnt * 3 * sizeof(GrindPathNode) + sizeof(ObjectGrindPathNode);
 	ObjectGrindPathNode * rail = (ObjectGrindPathNode *)operator new(size);
@@ -2909,7 +2828,6 @@ UINT CSysColiManager::MakeRail(ObjectGrindPathFile * file, int objectId) {
 
 // Address: 0x0001D920
 // Status: matching
-// The three steps of the per-frame work (CActMan::ActionExec).
 void CSysColiManager::RunAllQueries() {
 	this->QueryStage();
 	this->QueryObjects();
@@ -2918,16 +2836,14 @@ void CSysColiManager::RunAllQueries() {
 
 // Address: 0x0001D940
 // Status: matching
-// Poses the collision object (its first member is the tree).
 void CSysColiManager::PoseObject(void * collision) {
 	this->PoseCollisionTree(*(ObjectModelNode * *)collision);
 }
 
 // Address: 0x0001D950
 // Status: matching
-// Makes the collision object of an object file: the node with the copy of the
-// tree behind it (CollisionTreeSize gives the size), linked into its bucket (by
-// id) and the list of all of them, then poses it twice.
+// Makes the collision object of a file's tree, a copy with room for the vertices of two frames; it
+// is placed twice, for both.
 ObjectCollisionNode * CSysColiManager::MakeObject(CollisionTreeNode * file, int objectId) {
 	UINT size = this->CollisionTreeSize(file) + sizeof(ObjectCollisionNode);
 	ObjectCollisionNode * node = (ObjectCollisionNode *)operator new(size);

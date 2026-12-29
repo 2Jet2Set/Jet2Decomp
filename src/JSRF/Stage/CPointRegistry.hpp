@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CPointRegistry.hpp
-Types of the object at 0x0006DA80-0x0006E90F: CPointRegistry, a table of registered points that queries
-search each frame, and CTextureSlots, the texture slots by key (CTextureSlots.hpp).
+CPointRegistry, a table of registered points, and its queries.
 */
 
 #ifndef CPOINTREGISTRY_HPP
@@ -14,36 +13,35 @@ search each frame, and CTextureSlots, the texture slots by key (CTextureSlots.hp
 // bucketNext; they find a point all the same, as the later points of a bucket come later in that list too.
 struct RegisteredPoint {
 	D3DVECTOR         position;   // 0x00
-	int               type;       // 0x0C, bit of a query's type mask
+	int               type;       // 0x0C, a bit of typeMask of the queries that look for it
 	int               id;         // 0x10
 	BOOL              enabled;    // 0x14
 	int               owner;      // 0x18, the object it belongs to; a query with excludeOwner skips it
 	BOOL              forcesLockOn;     // 0x1C, a query that tests it takes it whatever the distance
 	int               team;       // 0x20, -1 for none, else tested against a query's queryTeam
-	DWORD             hitValues[4]; // 0x24, values of the chained queries that hit this point
-	UINT              hitCount;   // 0x34, count of hitValues
-	DWORD             pickValues[4]; // 0x38, values of the queries that picked this point
-	UINT              pickCount;  // 0x48, count of pickValues
+	DWORD             hitValues[4]; // 0x24, the values of the queries that hit it
+	UINT              hitCount;   // 0x34
+	DWORD             pickValues[4]; // 0x38, the values of the queries that picked it
+	UINT              pickCount;  // 0x48
 	RegisteredPoint *   bucketNext; // 0x4C
 	RegisteredPoint * * bucketPrev; // 0x50
 	RegisteredPoint *   next;       // 0x54
 	RegisteredPoint * * prev;       // 0x58
 };
 
-// A query (at least 0x6C bytes, owned by the caller; CPlayer::QueueLockOn
-// adds them each frame with AddQuery)
+// A query; its owner keeps it, as CPlayer does its lock on
 struct PointQuery {
 	D3DVECTOR         position;   // 0x00
 	D3DVECTOR         direction;  // 0x0C
-	D3DVECTOR         segmentStart; // 0x18, the segment the nearest point is measured from
+	D3DVECTOR         segmentStart; // 0x18, the point is the nearest to this segment
 	D3DVECTOR         segmentEnd;   // 0x24
 	int               angle;      // 0x30, Cos(angle / 2) limits the direction
 	float             minDistance; // 0x34, least distance
-	float             maxDistance[3]; // 0x38, greatest distance per point type
-	float             heightAbove; // 0x44, height range above
-	float             heightBelow; // 0x48, height range below
+	float             maxDistance[3]; // 0x38, by the type of the point
+	float             heightAbove; // 0x44
+	float             heightBelow; // 0x48
 	BOOL              keepResult;    // 0x4C, records its value in the points hit by the previous result
-	DWORD             value;      // 0x50, value stored in the points hit
+	DWORD             value;      // 0x50, given to the points hit
 	int               excludeOwner; // 0x54, points with this owner are skipped
 	int               result;     // 0x58, id of the point found, or -1
 	DWORD             typeMask;   // 0x5C
@@ -52,17 +50,14 @@ struct PointQuery {
 	PointQuery *   next;       // 0x68
 };
 
-// MUSASHI vector helpers
 float __fastcall Cos(int x);
 void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
 void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
-// Distance of a point to a query (both as floats)
 float __fastcall DistanceXZ(float * point, float * query);
-// Nearest point on the segments of a query (third argument)
 
-// Registered points and the queries that search them each frame (vtable 0x001CC618, 0x818 bytes)
+// vtable 0x001CC618
 struct CPointRegistry {
 	struct RegisteredPoint *   buckets[256];     // 0x004, by the low byte of the id
 	struct RegisteredPoint * * bucketTails[256]; // 0x404

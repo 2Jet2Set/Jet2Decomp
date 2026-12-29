@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CTower.hpp
-Declarations for the object at 0x000F08E0 (see CTower.cpp): the action
-CTower (vtable 0x001CEFE8, 0x78 bytes), a model with two effects that
-plays two animations and is drawn with the parts of its model posed.
+CTower (vtable 0x001CEFE8): a model with two effects that plays two animations.
 */
 
 #ifndef CTOWER_HPP

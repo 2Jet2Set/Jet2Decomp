@@ -1,6 +1,7 @@
 /* JSRF Decompilation: JSRF/Stage/CWaterStageObject.hpp
-Declarations for the object at 0x000BE1B0 (the action with vtable 0x001CDB20,
-CWaterStageObject, and the camera CReflectionCamera that it makes): a placed stage object (record table 0xF of the stage object file), a sheet of water that bobs about its place under a moving bump map, can take part in the collision manager with up to six boxes and shows the reflection of the first player (an offscreen render, drawn by CReflectionCamera) while a player touches a box. The constructor (0x000BEA80) is the last function of the object.
+CWaterStageObject (vtable 0x001CDB20): a sheet of water that bobs under a moving bump map and may have a
+collision object. While a player touches one of its boxes, up to six, it shows a reflection, which its camera,
+CReflectionCamera, draws into a texture.
 */
 
 #ifndef CWATERSTAGEOBJECT_HPP
@@ -16,33 +17,26 @@ CWaterStageObject, and the camera CReflectionCamera that it makes): a placed sta
 extern BOOL g_alphaBlendEnabled;
 extern int g_texIndex;
 
-// The object at CMusashi + 0x598: only the slot used here is named
-// The shaders and the vertex buffer of CMusashi
 #include "../../MUSASHI/CVertexShader.hpp"
 #include "../../MUSASHI/CPixelShader.hpp"
 #include "../../MUSASHI/CVertexBuffer.hpp"
 
-// The mesh object of the model (model + 4), called COM style
-
-// Record of the stage object file (FileGet type 6, kind 5, entry 0xF) that the
-// placement selects (0x34 bytes)
+// The record of the stage object file that the placement selects
 struct WaterRecord {
 	DWORD unused_0x00;
-	int   modelKey;       // 0x04, FileGet kind 2
-	int   collisionKey;   // 0x08, FileGet kind 4, -1 for none
-	UINT  kind;           // 0x0C, nonzero: the reflection is made; 1: boxes follow the object
-	int   boxCount;       // 0x10, boxes of kind 1
-	int   boxKey;         // 0x14, key of the first box (FileGet kind 7)
-	float tuning[5];    // copied to 0xCC
+	int   modelKey;       // 0x04
+	int   collisionKey;   // 0x08, -1 for none
+	UINT  kind;           // 0x0C, not 0: with a reflection; 1: with boxes too
+	int   boxCount;       // 0x10
+	int   boxKey;         // 0x14
+	float tuning[5];    // bumpScaleX to reflectionHeight of the object
 	DWORD unused_0x2C;
 	DWORD unused_0x30;
 };
 
 
-// The vertex buffer object (this + 0x170): release and free by handle, and a draw slot
-
-// The camera made by CWaterStageObject (vtable 0x001CDB60, 0x98 bytes, a CDrawBase):
-// it renders the scene as seen from under the surface into a texture. It takes the place of the reflection from its parent every frame.
+// The camera of the reflection (vtable 0x001CDB60): takes the reflection's place from its parent and draws
+// the scene from under the surface into its texture.
 struct CReflectionCamera : CDrawBase {
 	inline CReflectionCamera(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
 	virtual ~CReflectionCamera();
@@ -50,47 +44,46 @@ struct CReflectionCamera : CDrawBase {
 	virtual void DrawListDefault(unsigned phase);
 };
 
-// The action with vtable 0x001CDB20 (0x320 bytes)
 struct CWaterStageObject : CActBase {
 	StageObjectPlacement    placement;     // 0x44
-	CModel *      model;           // 0x6C, FileGet kind 2
-	UINT *                   modelTextureKeys;      // model + 0x60
-	UINT                     stage1Key;      // texture key, from modelTextureKeys[1]
-	UINT                     stage0Key;      // texture key, from modelTextureKeys[2]
+	CModel *      model;           // 0x6C
+	UINT *                   modelTextureKeys;      // the model's
+	UINT                     stage1Key;      // modelTextureKeys[1]
+	UINT                     stage0Key;      // modelTextureKeys[2]
 	float                    textureTransform[5];
-	float                    phase;      // phase, 0 to 1
-	CBufferEntryList *     entryList;      // model + 4
-	ModelMesh *       mesh;         // model + 8
-	StageObjectPlacement *  placementPtr;      // this + 0x44
-	void *                   recordTable;      // FileGet kind 5 entry 0xF
-	int                      regionHandle;      // handle from CStageRegions::FindRegion
+	float                    phase;      // 0 to 1
+	CBufferEntryList *     entryList;      // the model's
+	ModelMesh *       mesh;         // the model's
+	StageObjectPlacement *  placementPtr;      // &placement
+	void *                   recordTable;      // entry 0xF
+	int                      regionHandle;
 	D3DVECTOR                position;      // 0xA8
 	int                      angles[3];     // 0xB4
 	float                    scale[3];      // 0xC0
 	float                    bumpScaleX;
 	float                    bumpScaleY;
-	float                    phaseStep;      // how far the phase moves per frame
+	float                    phaseStep;      // a frame
 	float                    bobAmplitude;      // how far the object bobs
 	float                    reflectionHeight;
 	DWORD                    textureKeys[3];
-	int                      playerCount;      // players looked at so far
+	int                      playerCount;
 	D3DVECTOR                playerPositions[4]; // 0xF0
 	float                    playerDistances[4]; // 0x120
 	float                    matrix[16];    // 0x130
 	CBufferEntryList *           reflectionEntries;
 	BufferEntry *        reflectionEntry;
-	CollisionTreeNode *                   collisionTree;     // collision file (FileGet kind 4)
-	ObjectCollisionNode *  collisionObject;     // its collision object
-	ObjectCollisionEntry collisionEntry;     // registered each frame with CSysColiManager
+	CollisionTreeNode *                   collisionTree;
+	ObjectCollisionNode *  collisionObject;
+	ObjectCollisionEntry collisionEntry;
 	ColliderBoxPart *        boxPart;
 	ColliderBoxQuery         boxQueries[6]; // 0x18C
 	ColliderBox          boxes[6];      // 0x264
-	int                      boxCount;     // boxes in use
-	int                      boxTouched;     // set while something touches a box
+	int                      boxCount;     // of boxes in use
+	int                      boxTouched;     // by a player
 	UINT                     playersFound;     // players found
 	D3DVECTOR                reflectionPosition;
-	UINT                     reflectionTexture; // texture key made by CTextureSlots::CreateRenderTargetKey
-	int                      hasReflection; // the record's kind, nonzero when the reflection is made
+	UINT                     reflectionTexture; // from CreateRenderTargetKey
+	int                      hasReflection; // the record's kind
 	D3DVECTOR                cameraAt;
 
 	CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement);

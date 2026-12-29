@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CSysBoxRegionManager.cpp
-Object 0x00066990-0x00066BAF: CSysBoxRegionManager (vtable 0x001CB0F0, one
-slot; global g_BoxRegionManager at 0x001FB8CC), see CSysBoxRegionManager.hpp.
-
+g_BoxRegionManager: which members are in the box regions of the mission.
 */
 
 #include <string.h>
@@ -9,7 +7,7 @@ slot; global g_BoxRegionManager at 0x001FB8CC), see CSysBoxRegionManager.hpp.
 
 // Address: 0x00066990
 // Status: matching
-// Adds a region (a copy of the volumes the mission command gives).
+// Adds a region with a copy of the volumes.
 BoxArea * CSysBoxRegionManager::AddBoxRegion(AreaSource * source) {
 	BoxArea * region = (BoxArea *)operator new(sizeof(BoxArea));
 	region->volumes = (AreaVolume *)operator new(source->count * sizeof(AreaVolume));
@@ -24,7 +22,6 @@ BoxArea * CSysBoxRegionManager::AddBoxRegion(AreaSource * source) {
 
 // Address: 0x00066A00
 // Status: matching
-// Removes a region.
 void CSysBoxRegionManager::freeBoxRegion(unsigned * regionToFree) {
 	BoxArea * region = (BoxArea *)regionToFree;
 	*region->prevNext = region->next;
@@ -41,7 +38,7 @@ void CSysBoxRegionManager::freeBoxRegion(unsigned * regionToFree) {
 
 // Address: 0x00066A40
 // Status: matching
-// Adds a member (CPlayer::CPlayer keeps it).
+// Adds a member; a CPlayer keeps one.
 BoxAreaMember * CSysBoxRegionManager::AddMember() {
 	BoxAreaMember * member = (BoxAreaMember *)operator new(sizeof(BoxAreaMember));
 	member->next = NULL;
@@ -53,7 +50,6 @@ BoxAreaMember * CSysBoxRegionManager::AddMember() {
 
 // Address: 0x00066A70
 // Status: matching
-// Removes a member.
 void CSysBoxRegionManager::RemoveMember(void * memberToRemove) {
 	BoxAreaMember * member = (BoxAreaMember *)memberToRemove;
 	*member->prevNext = member->next;
@@ -68,18 +64,14 @@ void CSysBoxRegionManager::RemoveMember(void * memberToRemove) {
 // Address: 0x00066AB0
 // Status: matching
 // Symbol: ?SetMemberPosition@CSysBoxRegionManager@@QAEXPAXPAU_D3DVECTOR@@@Z
-// Sets a member's position. Also called on g_ExitNameRegionManager
-// (CPlayer::Exec0Default); does not use this.
+// Also called on g_ExitNameRegionManager; doesn't use this.
 void CSysBoxRegionManager::SetMemberPosition(void * member, D3DVECTOR * position) {
 	*(D3DVECTOR *)member = *position;
 }
 
 // Address: 0x00066AD0
 // Status: matching
-// Gives every region the hits of this frame: the members that are inside one
-// of its volumes. Original defect: the count of hits so far (used) is the
-// number of all hits, so a region's hits start in the buffer after those of
-// the regions in front of it.
+// Gives every region the members that are inside one of its volumes this frame.
 void CSysBoxRegionManager::TestMembers() {
 	this->used = 0;
 	for (BoxArea * region = this->regions; region != NULL; region = region->next) {
@@ -120,6 +112,5 @@ CSysBoxRegionManager g_BoxRegionManager;
 
 // Address: 0x00066B80
 // Status: matching
-// CSysBoxRegionManager::`scalar_deleting_destructor', generated with the
-// global.
+// CSysBoxRegionManager::`scalar_deleting_destructor', generated with the global.
 

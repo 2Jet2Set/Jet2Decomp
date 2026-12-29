@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CSysChallengeRegionManager.hpp
-Types of the object part 0x00014ED0-0x00015418: CSysChallengeRegionManager (vtable 0x001C4544,
-one slot; global g_ChallengeRegionManager at 0x001EB994), the list of
-challenge regions that the mission commands make and the list of members that
-are tested against them (CPlayer keeps one member each). The design is that of
-CSysPortalManager (Timer) and CSysDeathWarpManager (CSysDeathWarpManager).
+CSysChallengeRegionManager (vtable 0x001C4544), the class of g_ChallengeRegionManager: the challenge regions,
+made by the mission's commands, and the members, one per CPlayer, that are tested against them.
 */
 
 #ifndef CSYSCHALLENGEREGIONMANAGER_HPP
@@ -15,7 +12,7 @@ CSysPortalManager (Timer) and CSysDeathWarpManager (CSysDeathWarpManager).
 
 // One step of a challenge: what a member has to do inside the volumes
 struct ChallengeStep {
-	UINT   kind;         // 0x00, 0 to 9: which states the member passes through
+	UINT   kind;         // 0x00, 0 to 9: what the member has to do
 	float  amount;        // 0x04, amount to gather (kinds 0 and 2)
 	float  seconds;       // 0x08, seconds to stay (kinds 1 and 3)
 	DWORD  unused_0x0C;
@@ -29,7 +26,7 @@ struct ChallengeSteps {
 	UINT            count; // 0x04, read by resolveMissionBinPtrs alone
 };
 
-// What a member has done in a region (0x14 bytes)
+// What a member has done in a region
 struct ChallengeProgress {
 	BOOL  done;      // 0x00
 	BOOL  failed;    // 0x04
@@ -38,7 +35,7 @@ struct ChallengeProgress {
 	float amount;    // 0x10
 };
 
-// A region (0x8C bytes): its steps, and one progress record per member
+// A region: its steps, and one progress record per member
 // (made when the member is first tested against the region)
 struct ChallengeRegion {
 	ChallengeSteps *     data;           // 0x00
@@ -47,7 +44,7 @@ struct ChallengeRegion {
 	ChallengeRegion *    next;           // 0x88
 };
 
-// A member tested against the regions (0x20 bytes)
+// A member tested against the regions
 struct ChallengeMember {
 	UINT                     controllerIndex; // 0x00
 	D3DVECTOR                position;        // 0x04

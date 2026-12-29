@@ -1,19 +1,12 @@
 /* JSRF Decompilation: JSRF/Stage/CSysChallengeRegionManager.cpp
-Object part 0x00014ED0-0x00015418: CSysChallengeRegionManager (vtable
-0x001C4544, one slot; global g_ChallengeRegionManager at 0x001EB994), see
-CSysChallengeRegionManager.hpp.
-
-
-The scalar deleting destructor 0x00015110 is generated where the global is
-defined (inline destructor), as for g_DeathWarpManager.
+g_ChallengeRegionManager: the challenges of the mission, their steps and the players that try them.
 */
 
 #include "CSysChallengeRegionManager.hpp"
 
 // Address: 0x00015110
 // Status: matching
-// CSysChallengeRegionManager::`scalar_deleting_destructor', generated with
-// the global.
+// CSysChallengeRegionManager::`scalar_deleting_destructor', generated with the global.
 
 // Address: 0x00015130
 // Status: matching
@@ -192,7 +185,6 @@ CSysChallengeRegionManager g_ChallengeRegionManager;
 
 // Address: 0x00014ED0
 // Status: matching
-// Adds a region.
 ChallengeRegion * CSysChallengeRegionManager::AddRegion(ChallengeSteps * data) {
 	ChallengeRegion * region = (ChallengeRegion *)operator new(sizeof(ChallengeRegion));
 	region->data = data;
@@ -208,7 +200,7 @@ ChallengeRegion * CSysChallengeRegionManager::AddRegion(ChallengeSteps * data) {
 
 // Address: 0x00014F20
 // Status: matching
-// Removes a region and frees its progress records.
+// Frees the region with the progress of its members.
 void CSysChallengeRegionManager::freeChallengeRegion(ChallengeRegion * region) {
 	*region->prevNext = region->next;
 	if (region->next != NULL) {
@@ -226,7 +218,7 @@ void CSysChallengeRegionManager::freeChallengeRegion(ChallengeRegion * region) {
 
 // Address: 0x00014F90
 // Status: matching
-// Adds a member (CPlayer::CPlayer keeps it).
+// Adds a member; a CPlayer keeps one.
 ChallengeMember * CSysChallengeRegionManager::AddMember(UINT controllerIndex) {
 	ChallengeMember * member = (ChallengeMember *)operator new(sizeof(ChallengeMember));
 	member->controllerIndex = controllerIndex;
@@ -265,7 +257,7 @@ void CSysChallengeRegionManager::SetMemberState(ChallengeMember * member, D3DVEC
 
 // Address: 0x00015040
 // Status: matching
-// Whether the point is inside one of the volumes. Ignores this.
+// Whether the point is inside one of the volumes
 BOOL CSysChallengeRegionManager::IsInsideVolumes(D3DVECTOR * point, AreaVolume * volumes, UINT count) {
 	for (UINT i = 0; i < count; i++) {
 		if (IsInVolume(point, volumes[i].vectors)) {
@@ -277,8 +269,7 @@ BOOL CSysChallengeRegionManager::IsInsideVolumes(D3DVECTOR * point, AreaVolume *
 
 // Address: 0x00015090
 // Status: matching
-// Whether the member has finished the region (0 if it has no record yet).
-// Ignores this, like the three that follow.
+// Whether the member has finished the region; 0 if it has no progress yet.
 UINT CSysChallengeRegionManager::IsRegionDone(ChallengeRegion * region, UINT controllerIndex) {
 	ChallengeProgress * progress = region->progress[controllerIndex];
 	if (progress != NULL) {
@@ -298,7 +289,6 @@ void CSysChallengeRegionManager::ClearRegionDone(ChallengeRegion * region, UINT 
 
 // Address: 0x000150D0
 // Status: matching
-// Whether the member has failed the region.
 UINT CSysChallengeRegionManager::IsRegionFailed(ChallengeRegion * region, UINT controllerIndex) {
 	ChallengeProgress * progress = region->progress[controllerIndex];
 	if (progress != NULL) {

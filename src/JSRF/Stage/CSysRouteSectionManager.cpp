@@ -1,13 +1,9 @@
 /* JSRF Decompilation: JSRF/Stage/CSysRouteSectionManager.cpp
-Object 0x00065CB0-0x000663DF: CSysRouteSectionManager (vtable 0x001CB0A0, one slot;
-global g_routeSectionManager at 0x001FB820), see CSysRouteSectionManager.hpp.
-
+g_routeSectionManager: which players are in the sections of a route, and whether a section is closed.
 */
 
 #include "CSysRouteSectionManager.hpp"
 
-// Removes a member; folded into the identical
-// CSysCameraRegionManager::RemoveCameraMember (0x00039A40).
 void CSysRouteSectionManager::RemoveMember(void * memberToRemove) {
 	SectionMember * member = (SectionMember *)memberToRemove;
 	*member->prevNext = member->next;
@@ -27,10 +23,7 @@ inline CSysRouteSectionManager::CSysRouteSectionManager() : regions(NULL), regio
 
 // Address: 0x00065CB0
 // Status: matching
-// Adds a region made of the sections that the source lists. The low word of a source's kind says what it holds and the
-// top bit that it is inverted. Kind 0 gives the eight points of a box (two planes per quad), kinds 1 and 2 a volume; the
-// two volume cases are written twice, as in the original, and the original counts the sections with the parameter id
-// once it is stored.
+// Adds a region made of the given sections. The top bit of a source's kind says that the section is inverted.
 SectionRegion * CSysRouteSectionManager::AddSectionRegion(SectionSource * sources, UINT count, UINT id, int team) {
 	SectionRegion * region = (SectionRegion *)operator new(sizeof(SectionRegion));
 	region->id = id;
@@ -60,6 +53,7 @@ SectionRegion * CSysRouteSectionManager::AddSectionRegion(SectionSource * source
 			MakeTriangle((float *)&region->sections[id].planes[3], (float *)&p[4], (float *)&p[6], (float *)&p[5]);
 			break;
 		}
+		// the same as case 2: merged they compile differently
 		case 1:
 			region->sections[id].volume = *(SectionVolume *)sources[id].data;
 			break;
@@ -73,7 +67,6 @@ SectionRegion * CSysRouteSectionManager::AddSectionRegion(SectionSource * source
 }
 // Address: 0x00065E50
 // Status: matching
-// Removes a region.
 void CSysRouteSectionManager::RemoveRegion(void * regionToRemove) {
 	SectionRegion * region = (SectionRegion *)regionToRemove;
 	*region->prevNext = region->next;
@@ -88,7 +81,7 @@ void CSysRouteSectionManager::RemoveRegion(void * regionToRemove) {
 
 // Address: 0x00065E90
 // Status: matching
-// Adds a member (CPlayer::CPlayer keeps it).
+// Adds a member; a CPlayer keeps one.
 SectionMember * CSysRouteSectionManager::AddMember(UINT id, int team) {
 	SectionMember * member = (SectionMember *)operator new(sizeof(SectionMember));
 	member->id = id;
@@ -102,8 +95,6 @@ SectionMember * CSysRouteSectionManager::AddMember(UINT id, int team) {
 
 // Address: 0x00065ED0
 // Status: matching
-// Sets a member's position and its line from the previous to the current
-// position.
 void CSysRouteSectionManager::MoveMember(void * memberToMove, D3DVECTOR * previous, D3DVECTOR * position) {
 	SectionMember * member = (SectionMember *)memberToMove;
 	member->position = *position;
@@ -112,10 +103,8 @@ void CSysRouteSectionManager::MoveMember(void * memberToMove, D3DVECTOR * previo
 
 // Address: 0x00065F10
 // Status: matching
-// Whether the given sections are closed to the member of a region: every other
-// member they concern is in one of the sections of kind 0 or 1, and none is in
-// one of kind 2. A section concerns the other teams, an inverted one the
-// region's own. Without sections they are open.
+// Whether the sections of a region are closed: every other member that they concern is in one of kind 0 or 1,
+// and none is in one of kind 2. A section concerns the other teams, an inverted one the region's own.
 BOOL CSysRouteSectionManager::AreSectionsClosed(SectionRegion * region, int * sectionIndices, UINT count) {
 	if (count == 0) {
 		return FALSE;
@@ -191,10 +180,8 @@ BOOL CSysRouteSectionManager::AreSectionsClosed(SectionRegion * region, int * se
 
 // Address: 0x00066110
 // Status: matching
-// Records, for every member, its team in memberTeam and, in every section of
-// the other regions, whether the member's line crosses it from the front
-// (kind 0: the planes, tested one by one) or its position is inside (kinds 1
-// and 2).
+// Finds out which sections every member is in: one of kind 0 it enters and leaves by crossing its planes,
+// those of the kinds 1 and 2 are volumes.
 void CSysRouteSectionManager::TestMembers() {
 	for (UINT k = 0; k < 32; k++) {
 		this->memberTeam[k] = -1;

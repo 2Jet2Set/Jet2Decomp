@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CStageRegions.hpp
-The visual regions of the stage (g_stageRegions): which region a position is in, and
-the regions visible from the camera's region.
+CStageRegions, the class of g_stageRegions: which region of the stage a position is in, and which regions are
+visible from the camera's.
 */
 
 #ifndef CSTAGEREGIONS_HPP
@@ -25,7 +25,6 @@ struct CStageRegions {
 	int FindRegion(D3DVECTOR * position, int hint);
 	int IsVisible(int region);
 
-	// The light value and the light settings at a position
 	float GetLightValue(D3DVECTOR * position, int hint);
 	void  GetLightSettings(D3DVECTOR * position, LightSettings * out);
 };

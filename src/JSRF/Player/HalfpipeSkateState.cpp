@@ -63,7 +63,7 @@ void CPlayer::UpdateHalfpipeSkateState() {
 			ContinueHalfpipeSkate();
 			this->leavingHandplant = 0;
 		} else {
-			EnterSkate(1);
+			EnterSkate(eLANDING_PLAIN);
 		}
 		break;
 	case ePLAYERMOVE_AIR:

@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CTumblingStageObjects.cpp
-Object 0x000AB2A0-0x000ACDAD: the constructor, destructor,
-methods and scalar deleting destructor of CTumblingStageObjects.
+CTumblingStageObjects, a set of stage objects that tip over when they are touched.
 */
 
 #include <string.h>
@@ -9,8 +8,6 @@ methods and scalar deleting destructor of CTumblingStageObjects.
 #include "../Files/Files.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-// Slots 4 to 6 and 12 of CTumblingStageObjects: folded with the identical bodies of
-// CFallingStageObjects (see FallingStageObjectsExec.cpp).
 inline void CTumblingStageObjects::Exec0Event() {
 	this->Exec0Default();
 }
@@ -32,9 +29,7 @@ inline void CTumblingStageObjects::DrawListFreezeCam(unsigned phase) {
 
 // Address: 0x000AB2A0
 // Status: matching
-// Makes an object at each placement and deletes itself if there are none or no memory.
-// The placement block handed to the factory MakeStageObjects is followed by the kind
-// and one more dword; the original frame has room for both.
+// Makes an object at each placement. Without placements or memory the action deletes itself.
 CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
 	BOOL ok = TRUE;
@@ -142,10 +137,7 @@ CTumblingStageObjects::~CTumblingStageObjects() {
 
 // Address: 0x000AB740
 // Status: matching
-// Moves the objects: state 0 sets one up (and falls through into state 1),
-// 1 waits for the collision queries, 3 lets it fall and spin until it comes
-// to rest, 8 lets it slide to a stop; states 3 and 8 then queue their
-// collision queries.
+// In the air an object tips over and drags its trail along. Once it lies still it slides to a stop, turning.
 void CTumblingStageObjects::Exec0Default() {
 	D3DVECTOR forward;
 	forward.x = 1.0f;
@@ -242,6 +234,8 @@ void CTumblingStageObjects::Exec0Default() {
 				}
 				this->objects[i].flags &= ~FLAG_TILTED;
 				if (g_stageObjectRng.get() > 0.5f) {
+					// a defect: stays for the next object that comes to rest in this frame,
+					// and is turned in place below
 					forward.x = -1.0f;
 					this->objects[i].spinSpeed = -5.0f;
 				} else {
@@ -323,10 +317,8 @@ void CTumblingStageObjects::Exec0Default() {
 
 // Address: 0x000AC0B0
 // Status: matching
-// Lets the objects react to what they touched. The first contact of an object
-// that rests (state 1) or flies (states 3 and 8) gives it its speed from the
-// hit and sets it flying; in flight the stage triangles it hit push it out
-// and bounce it.
+// A touch of some strength throws an object that rests, flies or slides. In the air it is reflected by what
+// it meets; one that slides keeps its height.
 void CTumblingStageObjects::Exec1Default() {
 	ColliderResult * hit;
 	void * found;
@@ -515,8 +507,6 @@ void CTumblingStageObjects::Exec1Default() {
 
 // Address: 0x000AC950
 // Status: matching
-// Draws the objects that are in sight. Phase 1 draws them, phase 2 stores
-// their matrix and depth, phase 3 draws the stored ones with a fixed matrix.
 void CTumblingStageObjects::DrawListDefault(unsigned phase) {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->objects[i].regionHandle != -1 && g_stageRegions.IsVisible(this->objects[i].regionHandle) != 0) {
@@ -614,8 +604,7 @@ void CTumblingStageObjects::DrawListDefault(unsigned phase) {
 
 // Address: 0x000ACCE0
 // Status: matching
-// Sets or clears the bits of mask in the flags of an object: which is 1 for
-// the object's own flags, anything else for the flags of its data record.
+// Sets or clears the bits of mask in the object's own flags (which is 1) or in those of its record.
 void CTumblingStageObjects::SetObjectFlags(UINT index, UINT which, UINT mask, BOOL set) {
 	if (set) {
 		switch (which) {
@@ -640,7 +629,6 @@ void CTumblingStageObjects::SetObjectFlags(UINT index, UINT which, UINT mask, BO
 
 // Address: 0x000ACD40
 // Status: matching
-// Throws the object: sets its velocity from a direction.
 void CTumblingStageObjects::ThrowObject(UINT index, UINT unused, D3DVECTOR * direction) {
 	this->objects[index].velocity.x = direction->x * 0.8f;
 	this->objects[index].velocity.y = direction->y * 0.6f;
@@ -649,11 +637,8 @@ void CTumblingStageObjects::ThrowObject(UINT index, UINT unused, D3DVECTOR * dir
 
 // Address: 0x000ACD90
 // Status: matching
-// CTumblingStageObjects::`scalar_deleting_destructor', generated with the vtable by the
-// constructor.
+// CTumblingStageObjects::`scalar_deleting_destructor', generated with the vtable.
 
-// Slot 15 of CTumblingStageObjects: folded with the identical body of CFallingStageObjects
-// (see FallingStageObjectsExec.cpp).
 inline void CTumblingStageObjects::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

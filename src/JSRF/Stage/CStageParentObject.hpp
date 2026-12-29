@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CStageParentObject.hpp
-Declarations for the object at 0x000AF090 (the action with vtable
-0x001CD7B0, CStageParentObject): a placed stage object with a model that places a
-list of further objects (kinds 0, 2 and 7 of the factory MakeStageObjects)
-relative to itself. The whole object is 0x000AF090-0x000AFEDD: the constructor, destructor,
-Exec0Default, Exec1Default, DrawListDefault and the scalar deleting destructor.
+CStageParentObject (vtable 0x001CD7B0): a placed stage object with a model that places the objects of its
+record's list, of the kinds 0, 2 and 7, relative to itself.
 */
 
 #ifndef CSTAGEPARENTOBJECT_HPP
@@ -15,22 +12,20 @@ Exec0Default, Exec1Default, DrawListDefault and the scalar deleting destructor.
 #include "../Actor/CBouncingStageObjects.hpp" // CBouncingStageObjects, the kind 7 action
 #include "../../MUSASHI/MMatrix.hpp"
 
-// Record of the stage object file (FileGet type 6, kind 5, 0xC) that the
-// placement selects (0x40 bytes)
+// The record of the stage object file that the placement selects
 struct ParentRecord {
 	DWORD     unused_0x00;
-	DWORD     modelKey;   // key of the model (FileGet kind 2)
-	DWORD     entriesKey;   // key of the list of objects to place (FileGet kind 6)
-	UINT      entryCount;   // number of entries in that list
-	D3DVECTOR offset;   // offset of the object from the placement
-	D3DVECTOR childOffset;   // offset of the listed objects (z negated)
-	float     angles[3];  // 0x28, their rotation in degrees (x and y negated)
-	int       boxKey;   // key of FileGet kind 7, -1 for none
+	DWORD     modelKey;
+	DWORD     entriesKey;   // of the ChildEntry list
+	UINT      entryCount;
+	D3DVECTOR offset;   // from the placement
+	D3DVECTOR childOffset;   // of the listed objects, z negated
+	float     angles[3];  // 0x28, of the listed objects in degrees, x and y negated
+	int       boxKey;   // -1 for none
 	int       soundCue;
 	DWORD     unused_0x3C;
 };
 
-// An entry of the list of objects to place (0x20 bytes)
 struct ChildEntry {
 	UINT      kind;       // 0x00, 0, 2 or 7 (the kind of MakeStageObjects)
 	UINT      id;         // 0x04, becomes the placement id
@@ -38,9 +33,6 @@ struct ChildEntry {
 	float     angles[3];  // 0x14, in degrees (x and y negated)
 };
 
-// The action of kind 7 that CStageParentObject places is CBouncingStageObjects (CBouncingStageObjects).
-
-// The action with vtable 0x001CD7B0
 struct CStageParentObject : CActBase {
 	enum {
 		STATE_SET_UP,
@@ -55,8 +47,8 @@ struct CStageParentObject : CActBase {
 	ParentRecord      data;         // 0x78
 	int                   regionHandle;
 	float                 lightValue;
-	int                   regionVisible; // set by the draw list when its region is visible
-	int                   visible;      // set when visible
+	int                   regionVisible;
+	int                   visible;
 	UINT                  fileIndex;    // 0xC8
 	int                   soundHandle;
 	CModel *   model;          // 0xD0
@@ -67,7 +59,7 @@ struct CStageParentObject : CActBase {
 	D3DVECTOR             homePosition;
 	D3DVECTOR             velocity;     // 0x110
 	ChildEntry *   entries;      // 0x11C
-	DWORD *               madeActionIDs;          // three dwords, cleared
+	DWORD *               madeActionIDs;          // three, never filled in
 	eACTID                actIDs0;      // 0x124, the kind 0 objects
 	UINT                  count0;       // 0x128
 	eACTID                actIDs2;      // 0x12C, the kind 2 objects
@@ -77,10 +69,10 @@ struct CStageParentObject : CActBase {
 	float                 radius;       // 0x13C
 	int                   alpha;        // 0x140
 	float                 matrix[16];   // 0x144
-	int                   visibility;    // result of GetModelVisibility
+	int                   visibility;    // an eMODELVISIBILITY
 	float                 depth;    // depth from GetModelVisibility, becomes m_fZ
 	int                   unused_0x18C;
-	ColliderBoxPart * boxTemplate;   // FileGet kind 7, the box the collider follows
+	ColliderBoxPart * boxTemplate;   // the box the collider follows
 	ColliderBoxQuery      boxQuery;     // 0x194
 	ColliderBox      boxCollider;    // 0x1B8
 	ColliderSphereQuery   sphereQuery;  // 0x1D0

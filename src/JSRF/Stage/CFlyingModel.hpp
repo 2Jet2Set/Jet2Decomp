@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CFlyingModel.hpp
-Declarations for the object at 0x00100F40 (see CFlyingModel.cpp): the action
-CFlyingModel (vtable 0x001D1D48, 16 slots), a model that is thrown from the player's attach point 3 (type 0: it flies along a curve across the screen; type
-1: it is placed there and falls). The constructor makes the model of a
-kind (1-4) from the game files (type MISC) and starts the state function of
-the type.
+CFlyingModel (vtable 0x001D1D48): a model that flies off from the player's attach point 3. A type has its own
+table of states.
 */
 
 #ifndef CFLYINGMODEL_HPP
@@ -24,7 +21,7 @@ int   rint(float x);
 
 int GetModelVisibility(struct CModel * model, float * out);
 
-// One control point of the curve (16 bytes)
+// One control point of the curve
 struct CurvePoint {
 	float x;
 	float y;
@@ -32,11 +29,11 @@ struct CurvePoint {
 	float unused_0x0C;
 };
 
-// The offsets of the curve by the number of cameras and the player, 8 floats (32 bytes) each
+// The offsets of the curve by the number of cameras and the player, 8 floats each
 extern float g_curveOffsets[][8];
 
 struct CFlyingModel : CActBase {
-	int              type;          // 0x44, constructor argument 5: 0 curve, 1 fall
+	int              type;          // 0x44, 0 curve, 1 fall
 	int              state;         // 0x48, 0 starts, 3 runs, 5 fades out, 6 deletes
 	UINT             counter;       // 0x4C
 	UINT             flags;         // 0x50, 0x80000000 once the model is placed
@@ -49,10 +46,10 @@ struct CFlyingModel : CActBase {
 	DWORD            unused_0x6C;
 	D3DVECTOR        offset;        // 0x70, type 0: (-32, 24, 0)
 	int              angle;         // 0x7C, turned by speed per frame
-	float            throwAngle;    // 0x80, constructor argument 7: the angle of the throw, in degrees
+	float            throwAngle;    // 0x80, of the throw, in degrees
 	int              speed;         // 0x84, 0x1555
-	ICurve *  curve;         // 0x88, type 0: four points at points
-	CurvePoint *   points;        // 0x8C, type 0: 0x40 bytes
+	ICurve *  curve;         // 0x88, of type 0, through points
+	CurvePoint *   points;        // 0x8C, of type 0, four
 	float            t;             // 0x90, parameter on the curve
 	D3DVECTOR        position;      // 0x94, type 1: starts at the player's attach point 3
 	int              rotation[3];   // 0xA0
@@ -67,7 +64,7 @@ struct CFlyingModel : CActBase {
 	float            depth;         // 0x128, GetModelVisibility: becomes m_fZ
 	int              unused_0x12C;
 	int              player;        // 0x130, CMissionWindow::GetViewportIndex of the owner
-	eACTID           ownerId;       // 0x134, constructor argument 4
+	eACTID           ownerId;       // 0x134
 	BYTE             pad_0x138[0x18C - 0x138];
 	void *           buffer;        // 0x18C, freed by the destructor
 	DWORD            unused_0x190[5]; // 0x190
@@ -78,9 +75,9 @@ struct CFlyingModel : CActBase {
 	virtual void Exec1Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// The base bodies do nothing in the other states; the slots 4-15 are not overridden
+	// what the two tables of states hold where there is nothing to do
 
-	void Nop0Arg() {}     // Exec1 of type 0
+	void Nop0Arg() {}
 	void AllocCurvePoints();
 	void LaunchFromPlayer();
 	void MoveAlongCurve();

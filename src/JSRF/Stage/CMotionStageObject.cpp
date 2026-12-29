@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CMotionStageObject.cpp
-Object 0x000B2F40-0x000B3E0D: the action CMotionStageObject (vtable 0x001CD878).
+CMotionStageObject, a stage object that is thrown up when it is hit and falls back.
 */
 
 #include "CMotionStageObject.hpp"
@@ -7,8 +7,6 @@ Object 0x000B2F40-0x000B3E0D: the action CMotionStageObject (vtable 0x001CD878).
 #include "../Files/Files.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-// Slots 4 and 5: folded into the identical bodies at 0x000AECC0 and
-// 0x000AEE80 (CSwingDoors)
 void CMotionStageObject::Exec0Event() {
 	this->Exec0Default();
 }
@@ -19,9 +17,8 @@ void CMotionStageObject::Exec1Event() {
 
 // Address: 0x000B2F40
 // Status: matching
-// Copies the placement and the record it selects, and makes the model, its
-// motions and the collision sphere. Without a placement or a model the action
-// deletes itself.
+// Copies the placement and the record it selects, and makes the model, its motions and the collision sphere.
+// Without a placement or a model the action deletes itself.
 CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	if (placement == NULL) {
@@ -110,9 +107,8 @@ CMotionStageObject::~CMotionStageObject() {
 
 // Address: 0x000B3270
 // Status: matching
-// State 0 puts the object at its placement and goes on as 1, which blends its motion in and queues the
-// collision sphere while the object is in sight. Once hit it goes up (3) until it no longer rises, blends
-// into the second motion (4) and falls (5). State 6 starts over.
+// At rest it plays the first motion and queues its collision sphere while it is in sight. Hit, it goes up
+// until it no longer rises, blends into the second motion and falls.
 void CMotionStageObject::Exec0Default() {
 	switch (this->state) {
 	case STATE_SET_UP:
@@ -276,8 +272,8 @@ void CMotionStageObject::Exec0Default() {
 
 // Address: 0x000B3970
 // Status: matching
-// State 1: a hit stronger than 0.4 sends the object off (state 3), a quarter turn to the side it was hit on.
-// States 3 and 5: contacts push the object out of the stage, and ground under it (flags 1 and 2) stops it.
+// A hit stronger than 0.4 sends the object off, a quarter turn to the side it was hit on. In the air,
+// contacts push it out of the stage, and ground under it stops it.
 void CMotionStageObject::Exec1Default() {
 	switch (this->state) {
 	case STATE_RISE:
@@ -303,7 +299,7 @@ void CMotionStageObject::Exec1Default() {
 						this->velocity.x = 0.0f;
 						this->velocity.y = 0.0f;
 						this->velocity.z = 0.0f;
-						// from 3 through 5 to 1 at once
+						// from STATE_RISE through STATE_FALL to STATE_REST at once
 						if (this->state == STATE_RISE) {
 							this->state = STATE_FALL;
 						}
@@ -352,8 +348,7 @@ void CMotionStageObject::Exec1Default() {
 
 // Address: 0x000B3C30
 // Status: matching
-// Draws the object when it is in sight: phase 2 stores its matrix and depth,
-// phase 3 draws the model with the motion at the current frame.
+// The sorted phase draws the object where the depth phase placed it.
 void CMotionStageObject::DrawListDefault(unsigned phase) {
 	if (this->regionHandle != -1 && g_stageRegions.IsVisible(this->regionHandle) != 0) {
 		this->regionVisible = 1;
@@ -398,8 +393,6 @@ void CMotionStageObject::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Slots 12 and 15: the folded body at 0x000B3DE0, emitted by this object
-// (it follows the last method). Slot 6 is folded into the body at 0x000AE660.
 // Address: 0x000B3DE0
 // Status: matching
 // Symbol: ?DrawListFreezeCam@CMotionStageObject@@UAEXI@Z

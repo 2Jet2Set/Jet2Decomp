@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CStage.hpp
-Types of the object at 0x00074BD0-0x00074D5D: CStage, a stage object that holds a pointer to a
-loaded stage file (+0x44), hands its collisions and grind paths to the
-collision manager and draws the stage through the methods of the file object.
-
+CStage, the action of a loaded stage file: hands its collisions and grind paths to g_collisionManager and
+draws it.
 */
 
 #ifndef CSTAGE_HPP
@@ -12,9 +10,9 @@ collision manager and draws the stage through the methods of the file object.
 #include "../Mission/RacePathManager.hpp" // StageBin
 
 
-// The stage object (vtable 0x001CCC98)
+// vtable 0x001CCC98
 struct CStage : CActBase {
-	StageBin *      stageFile;  // the stage, from the constructor argument
+	StageBin *      stageFile;
 	CollisionsEntry collisions;
 	GrindPathEntry  grindPaths;
 

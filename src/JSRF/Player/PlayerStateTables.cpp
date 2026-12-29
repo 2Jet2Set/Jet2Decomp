@@ -226,8 +226,7 @@ void CPlayer::LoadGrindPathStep() {
 	this->pathLookahead = 4.0f;
 }
 
-// Starts to skate. landingKind picks the landing's animation (2, 3, 4 and 8), 9 is the heavy fall that costs
-// stamina, 10 hands over to CrashLand.
+// Starts to skate; landingKind is an eLANDING.
 // Address: 0x000A0610
 // Status: matching
 void CPlayer::EnterSkate(int landingKind) {
@@ -249,31 +248,31 @@ void CPlayer::EnterSkate(int landingKind) {
 	this->skateLean = 0;
 	this->stickReleased = 0;
 	switch (landingKind) {
-	case 2:
+	case eLANDING_HIGH:
 		this->requestedAnimation = 0x6C;
 		CreateLandingEffect();
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
-	case 3:
+	case eLANDING_MIDDLE:
 		this->requestedAnimation = 0x6F;
 		CreateLandingEffect();
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
-	case 4:
+	case eLANDING_LOW:
 		this->requestedAnimation = 0x72;
 		CreateLandingEffect();
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
-	case 8:
+	case eLANDING_LONGFALL:
 		this->requestedAnimation = 0x7F;
 		CreateLandingEffect();
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
-	case 9:
+	case eLANDING_HURT:
 		this->requestedAnimation = 0x7F;
 		DealDamage(this->stats->damageFall, 3, eHITEFFECT_SLAM, 1);
 		CreateLandingEffect();
@@ -281,7 +280,7 @@ void CPlayer::EnterSkate(int landingKind) {
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
-	case 10:
+	case eLANDING_CRASH:
 		CrashLand();
 		PlayHeavyLanding();
 		return;

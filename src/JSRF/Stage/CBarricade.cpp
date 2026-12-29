@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CBarricade.cpp
-Object 0x000D5E60-0x000D62BD: the effect CBarricade (vtable 0x001CE5B0)
-and the factory that makes one per placement (0x000D6200).
+CBarricade, a barricade of the mission, and the function that makes one per placement.
 */
 
 #include "CBarricade.hpp"
@@ -57,8 +56,6 @@ CBarricade::~CBarricade() {
 
 // Address: 0x000D6020
 // Status: matching
-// Registers the object collision while the player is near, queries the
-// collider and plays the animation without looping.
 void CBarricade::Exec0Default() {
 	if (vDist(&g_missionPlayer->playerPosition, &this->position) < 100.0f) {
 		g_collisionManager.registerObjectCollisions(&this->objectCollision);
@@ -72,8 +69,7 @@ void CBarricade::Exec0Default() {
 
 // Address: 0x000D6090
 // Status: matching
-// When something touched the collider, makes an effect and a sound at the
-// point of the touched sphere that the contact direction moves out of it.
+// Bumped into, it makes an effect and a sound at the edge of the sphere that was touched.
 void CBarricade::Exec1Default() {
 	D3DVECTOR point;
 	ColliderResult * hit = this->query.results;
@@ -124,7 +120,7 @@ void CBarricade::DrawListFreezeCam(unsigned phase) {
 
 // Address: 0x000D6200
 // Status: matching
-// Makes an effect for each placement of the record.
+// Makes a barricade for each placement.
 void __cdecl MakeBarricade(CActBase * parent, PlacementList * list) {
 	UINT i;
 	PlacementRecord * placement = list->placements;

@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CSysTagManager.cpp
-Object 0x0003E690-0x00040537: CSysTagManager, TagList and
-Tag, the graffiti tags of a stage, and the functions that spawn them.
+The graffiti tags of a stage: g_lpTagManager, which keeps them all, and the actions Tag and TagList.
 */
 
 #include <string.h>
@@ -30,14 +29,11 @@ inline CSysTagManager::~CSysTagManager() {
 
 // Address: 0x0003EE70
 // Status: matching
-// CSysTagManager::`scalar_deleting_destructor'. It waits for the destructor, and
-// the members below wait for the search and TransformTag, so they all come
-// out after the rest of the class.
+// CSysTagManager::`scalar_deleting_destructor'
 
 // Address: 0x0003EE90
 // Status: matching
-// Copies a tag record of the mission file into a new CSysTagManagerChild with room for its marks, adds it to
-// the lists and returns its id.
+// Copies a tag's record with room for its marks, adds the tag to the lists and returns its id.
 UINT CSysTagManager::AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL excludeFromTagProgress, float gStamina, DWORD kind, DWORD ownerActID, DWORD team) {
 	UINT size = binData->markCount * (sizeof(TagMarkSource) + sizeof(TagMark)) + sizeof(CSysTagManagerChild);
 	if (binData->pointsAndNormal != NULL) {
@@ -143,7 +139,7 @@ UINT CSysTagManager::AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL
 
 // Address: 0x0003F280
 // Status: matching
-// Writes the tag's states to the save data and removes it from the lists.
+// Keeps the tag's states in the save data and removes it.
 void CSysTagManager::RemoveTag(UINT id) {
 	CSysTagManagerChild * tag = this->FindTag(id);
 	if (tag != NULL) {
@@ -229,7 +225,6 @@ void CSysTagManager::AddTagQuery(TagQuery * query) {
 
 // Address: 0x0003E720
 // Status: matching
-// Returns the tag with the given id, or NULL.
 inline CSysTagManagerChild * CSysTagManager::FindTag(UINT id) {
 	UINT idx = id & 0xFF;
 	CSysTagManagerChild * tag = this->byID[idx];
@@ -262,7 +257,7 @@ int CSysTagManager::getTotalTagCount() {
 
 // Address: 0x0003E7A0
 // Status: matching
-// Counts the tags of the progress all of whose marks are painted; with delayed by the delayed state.
+// The number of tags with all marks painted, by the delayed state if delayed is set.
 UINT CSysTagManager::getFinishedTagCount(BOOL delayed) {
 	UINT tagCnt = 0;
 	for (CSysTagManagerChild * tag = this->tagRoot; tag != NULL; tag = tag->next) {
@@ -271,7 +266,7 @@ UINT CSysTagManager::getFinishedTagCount(BOOL delayed) {
 			UINT marksPainted;
 			for (marksPainted = 0; marksPainted < marksTotal; marksPainted++) {
 				UINT state = ((delayed != 0 ? tag->delayedFrontTagState : tag->frontTagState) >> marksPainted * 3) & 7;
-				// the same test twice: with one the comparison comes out differently
+				// the same test twice: with one it compiles differently
 				if (state == 7 || state == 7) {
 					break;
 				}
@@ -310,7 +305,6 @@ int CSysTagManager::getGraffitiWarsScore(UINT player) {
 
 // Address: 0x0003E8B0
 // Status: matching
-// The mark test matches getFinishedTagCount.
 BOOL CSysTagManager::allTagsFinished(BOOL delayed) {
 	for (CSysTagManagerChild * tag = this->tagRoot; tag != NULL; tag = tag->next) {
 		if (tag->excludeFromTagProgress == 0 && tag->tagIndex >= 3) {
@@ -455,8 +449,7 @@ Tag::Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT s
 
 // Address: 0x0003FEA0
 // Status: matching
-// Tag::`scalar_deleting_destructor', generated here with the vtable by the
-// constructor 0x0003F4E0.
+// Tag::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0003F760
 // Status: matching
@@ -472,9 +465,9 @@ Tag::~Tag() {
 
 // Address: 0x0003FEC0
 // Status: matching
-// Mode 0 switches the tag off. Mode 1 keeps it active while a mark is unpainted, fades the paint in and, for
-// a graffiti stop that is done, starts its effect. Mode 2 moves what a mark showed into the back tag when it
-// is painted over.
+// Mode 0 switches the tag off. Mode 1 is for painting: the tag is active while a mark is unpainted, and a
+// finished graffiti stop gets its effect. In mode 2 the marks change hands: what a mark showed goes into the
+// back state when it is painted over.
 void Tag::Exec0Default() {
 	AdvanceMotionFrame((Motion *)this->miscFile7, &this->miscFile7Frame, 0.5f, 0);
 	switch (this->mode) {
@@ -627,8 +620,8 @@ void Tag::RegisterView() {
 
 // Address: 0x0003F7F0
 // Status: matching
-// Fades the views of the tag by their distance and its marks by the player who painted them, then takes the
-// inactive views out of the list.
+// Fades the marks of each view in or out by the distance, 200 units, and out once the view's own player has
+// painted them. No view is ever inactive, so none is taken out of the list.
 void Tag::UpdateViews() {
 	UINT kept = 0;
 	UINT i;
@@ -676,8 +669,7 @@ void Tag::UpdateViews() {
 
 // Address: 0x0003F9E0
 // Status: matching
-// Pass 6: writes the state of every mark into the tag's paint and draws it, then the marks as the current camera
-// sees them.
+// Draws the paint of the tag and, over it, the marks as the current camera's view has them.
 void Tag::DrawPaint(UINT phase) {
 	if (phase != eDRAWPHASE_BLENDED2) {
 		return;
@@ -805,8 +797,7 @@ TagList::TagList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT mssnID,
 
 // Address: 0x0003FE00
 // Status: matching
-// TagList::`scalar_deleting_destructor', generated here with the vtable by the
-// constructor 0x00040330.
+// TagList::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0003ED40
 // Status: matching
@@ -848,7 +839,7 @@ void SetTagListMode(eACTID TagListActID, UINT Value) {
 
 // Address: 0x0003EE20
 // Status: matching
-// Relocates the offsets of a tag record in the mission file to pointers.
+// Turns the offsets of a tag record in the mission file into pointers.
 void RelocateTagRecord(TagData * record) {
 	if ((UINT)record->marks > 0) {
 		record->marks = (TagMarkSource *)((BYTE *)record->marks + (UINT)record);

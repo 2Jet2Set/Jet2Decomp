@@ -1,8 +1,7 @@
 /* JSRF Decompilation: JSRF/Stage/CSysColiManager.hpp
-CSysColiManager (g_collisionManager, 0x10AC bytes, no vtable) and the types it shares with its
-callers: the stage collision and grind path data, the queries and their results, the colliders,
-the hit records of the segment and sphere queries and the collision objects of object files.
-The object runs from 0x00016040 to 0x1DA1B.
+CSysColiManager, the class of g_collisionManager, and what it shares with its callers: the collision and grind
+path data of a stage, the queries and their results, the colliders, the hits of a trace and the collision
+objects.
 */
 
 #ifndef CSYSCOLIMANAGER_HPP
@@ -13,7 +12,6 @@ The object runs from 0x00016040 to 0x1DA1B.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../../MUSASHI/CollisionPlane.hpp"
 
-// Layouts of the CSysColiManager data types
 struct AABB {
 	D3DVECTOR min;
 	D3DVECTOR max;
@@ -67,7 +65,6 @@ struct CollisionsEntry {
 	CollisionsEntry * next;
 };
 
-// A point of a grind path (0x18 bytes)
 struct GrindPathNode {
 	D3DVECTOR pos;
 	D3DVECTOR normal;
@@ -118,7 +115,7 @@ struct LineSegment {
 	D3DVECTOR4 to;
 };
 
-// A triangle of the stage found by a query (0x108 bytes)
+// A triangle of the stage in the box of a query
 struct StageCollisionQueryResult {
 	D3DVECTOR       triangleVertices[3]; // 0x00
 	UINT            flags;               // 0x24, the low half of the triangle flags
@@ -131,13 +128,13 @@ struct StageCollisionQueryResult {
 
 struct ObjectGrindPathEntry;
 
-// A triangle of an object found by a query (0x134 bytes): the vertices at the
-// current frame, then at the previous one (the plane is made from those)
+// A triangle of an object in the box of a query: the corners of this frame, then those of the last,
+// which the plane is made from
 struct ObjectCollisionTriangle {
 	D3DVECTOR       vertices[6];  // 0x00
 	UINT            flags;        // 0x48
 	UINT            attribute;    // 0x4C, the low half of the triangle flags
-	UINT            collisionId;  // 0x50, id of the collision node the triangle belongs to
+	UINT            collisionId;  // 0x50, the id of its ObjectCollisionNode
 	AABB            bounds;       // 0x54
 	int             objectId;     // 0x6C
 	UINT            planeMade;    // 0x70, 1 once the plane is made
@@ -145,20 +142,18 @@ struct ObjectCollisionTriangle {
 	LineSegment     segments[3];  // 0xA4
 };
 
-// What the segment and sphere queries (TraceSegment, TraceSphere, TraceSweptSphere)
-// record of a hit on a stage triangle (0x58 bytes)
+// What TraceSegment, TraceSphere and TraceSweptSphere record of a hit on a triangle of the stage
 struct SegmentStageHit {
 	D3DVECTOR vertices[3];
 	UINT      flags;          // 0x24, eSURFACE
 	UINT      attribute;      // 0x28, surface kind
 	D3DVECTOR point;          // 0x2C
-	float     distance;       // 0x38, from the start of the segment
+	float     distance;       // 0x38, from the start of the segment; of a sphere how deep it is in
 	D3DVECTOR offset;         // 0x3C, how far to move the end out of the surface
 	D3DVECTOR normal;         // 0x48
 	float     fromDistance;   // 0x54, of the start of a sweep to the plane
 };
-// A hit on a triangle of an object (0x84 bytes): the triangle at the current
-// frame, then at the previous one, whose plane was hit, as SegmentStageHit has it
+// The same for a triangle of an object: the corners of this frame, then those of the last, whose plane was hit
 struct SegmentObjectHit {
 	D3DVECTOR vertices[6];    // 0x00
 	UINT      flags;          // 0x48
@@ -226,13 +221,12 @@ enum eCOLLIDERTYPE {
 	eCOLLIDERTYPE_MYSTERYTAPE
 };
 
-// Colliders: the parts
-// and a bounding sphere (x, y, z, radius)
+// The colliders: parts and a sphere around them all
 struct ColliderSpherePart {
 	D3DVECTOR4 sphere;
 	D3DVECTOR  velocity; // 0x10, the movement since the previous frame
-	UINT       type;    // 0x1C, collision kind set by the owner
-	UINT       subtype; // 0x20, owner-specific tag
+	UINT       type;    // 0x1C, an eCOLLIDERTYPE
+	UINT       subtype; // 0x20, a ColliderResult shows its bytes
 };
 struct ColliderSphere {
 	ColliderSpherePart * parts;
@@ -282,16 +276,14 @@ struct ColliderBox {
 	};
 };
 
-// What a collider test reports to one of the two queries (0x3C bytes): the
-// other collider's part, this collider's part, how deep they overlap and the
-// direction away from the other part. The subtypes are read a byte at a time
-// by CPlayer (the low byte selects the surface kind). otherType 0 is the player, 1 an enemy; the velocities are the movement of the parts since the previous frame.
+// What a collider test reports to one of the two queries: the other's part, its own part, how deep they
+// overlap and the direction to the other. The velocities are the movement of the parts since the last frame.
 struct ColliderResult {
 	UINT             otherType;    // 0x00
 	union {
 		UINT         otherSubtype; // 0x04
 		struct {
-			UINT     otherPart     : 8; // 0x04, the part of the other: of a player 1 front, 2 rear, 3 left, 4 right
+			UINT     otherPart     : 8; // 0x04, the part of the other; of a player 1 front, 2 rear, 3 left, 4 right
 			UINT     otherCondition : 8;     // 2: not counted
 			UINT     otherController : 8;
 			UINT     otherTeam : 8;
@@ -318,10 +310,10 @@ struct ColliderSphereQuery {
 	UINT                  mask1;
 	UINT                  mask2;
 	ColliderSphere *      collider;
-	ColliderResult *      results;    // 0x0C, non-NULL once something touched the collider
+	ColliderResult *      results;    // 0x0C, the contacts, NULL for none
 	ColliderResult * *    resultsEnd; // 0x10
 	UINT                  resultCnt;  // 0x14
-	UINT                  unused_0x18;  // 0x18, cleared when the query is added
+	UINT                  unused_0x18;  // 0x18
 	UINT                  unused_0x1C;  // 0x1C
 	ColliderSphereQuery * next;       // 0x20
 };
@@ -348,15 +340,14 @@ struct ColliderBoxQuery {
 	ColliderBoxQuery * next;
 };
 
-// a triangle of an object's collision model (12 bytes)
+// A triangle of an object's collision model
 struct ObjectModelTriangle {
 	UINT vertexAB; // high half: first vertex, low half: second
 	UINT vertexC;  // high half: third vertex, low half: query mask
 	UINT flags;    // low half: material flags
 };
 
-// The tree of collision parts that CopyCollisionTree copies into one block (the
-// copy is a node with its block behind it, children and siblings follow)
+// A part of an object's collision tree, as the file has it
 struct CollisionTreeSource {
 	D3DVECTOR * vertices;     // 0x00
 	UINT        vertexCnt;    // 0x04
@@ -372,9 +363,7 @@ struct CollisionTreeNode {
 	CollisionTreeNode *   next;   // 0x2C
 };
 
-// the block of a node of an object's collision tree (CopyCollisionTree
-// puts it behind the node): the bounds, the current and previous vertex lists (indexed
-// by frame) and the triangles
+// The copy of a part that CopyCollisionTree puts behind its node
 struct ObjectCollisionModel {
 	AABB                 bounds;       // 0x00
 	int                  frame;        // 0x18
@@ -393,16 +382,15 @@ struct ObjectModelNode {
 	ObjectModelNode *     next;   // 0x2C
 };
 
-// The collision object of an object file (MakeObject makes it from the
-// collision tree): a node of objectCollisionLists (by id & 0xFF) that is also
-// on the list of all of them (objectCollisions)
+// The collision object of an object file, made by MakeObject. It stands in objectCollisionLists by the low
+// byte of its id, and in objectCollisions.
 struct ObjectRider {
 	int       actId;
 	D3DVECTOR position;
 	float     weight;
 };
 struct ObjectCollisionNode {
-	ObjectModelNode *        model;      // 0x00, the copy of the collision tree (what MoveObjectCollision poses)
+	ObjectModelNode *        model;      // 0x00, the tree
 	UINT                     id;         // 0x04
 	int                      objectId;   // 0x08, -1 for none
 	ObjectRider     riders[4];           // 0x0C
@@ -413,7 +401,7 @@ struct ObjectCollisionNode {
 	ObjectCollisionNode *    next;       // 0x6C
 };
 
-// Who grinds the rail of an object (20 bytes)
+// Who grinds the rail of an object
 struct RailRider {
 	int   actId;    // 0x00
 	int   segment;  // 0x04
@@ -422,14 +410,14 @@ struct RailRider {
 	BOOL  backwards; // 0x10
 };
 
-// A node of objectGrindPathLists (by id & 0xFF): the rail of an object
+// The rail of an object. It stands in objectGrindPathLists by the low byte of its id, and in objectGrindPaths.
 struct ObjectGrindPathNode {
 	GrindPathNode *       source;     // 0x00, the untransformed nodes
 	GrindPathNode *       nodes[2];   // 0x04, the one nodeSet selects
 	int                   nodeSet;    // 0x0C
 	AABB                  bounds;     // 0x10
 	UINT                  nodeCnt;    // 0x28
-	UINT                  flags;      // 0x2C, bit 0: a point rail, bit 1: a wall
+	UINT                  flags;      // 0x2C, eGRINDPATH
 	int                   objectId;   // 0x30, -1 for none
 	int                   active;     // 0x34
 	UINT                  id;         // 0x38
@@ -441,21 +429,19 @@ struct ObjectGrindPathNode {
 	ObjectGrindPathNode * next;       // 0x9C
 };
 
-// What a query lists of the rails of objects: the id of the rail and the
-// object it belongs to
+// A rail of an object in the box of a query
 struct ObjectGrindPathEntry {
 	UINT id;
 	int  objectId;
 };
 
-// What FindRails records of a rail (or lip) it found near a segment (0x20
-// bytes), and of the rail of an object (0x28 bytes)
+// What FindRails records of a rail or lip of the stage, and of an object
 struct GrindPathHit {
 	GrindPath * path;       // 0x00
 	D3DVECTOR   point;      // 0x04, the nearest point of the rail
 	UINT        segment;    // 0x10, the node it ends at
 	float       t;          // 0x14, how far along the segment
-	BOOL        backwards;  // 0x18, the query faces against the order of the nodes
+	BOOL        backwards;  // 0x18, against the order of the nodes
 	float       distance;   // 0x1C, from the start of the query segment
 };
 struct ObjectGrindPathHit {
@@ -527,7 +513,7 @@ struct CSysColiManager {
 	ObjectGrindPathNode * *      objectGrindPathListEnds[256]; // 0xC90
 	ObjectGrindPathNode *        objectGrindPaths;             // 0x1090
 	ObjectGrindPathNode * *      objectGrindPathsEnd;          // 0x1094
-	MGLTRANSFORMVERTICES         transform;                    // 0x1098: output, input, strides
+	MGLTRANSFORMVERTICES         transform;                    // 0x1098
 	D3DVECTOR4 *                 stageCollisionVertices;       // 0x10A8
 
 	CSysColiManager();

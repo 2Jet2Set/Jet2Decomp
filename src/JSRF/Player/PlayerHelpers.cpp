@@ -2356,7 +2356,7 @@ BOOL CPlayer::IsSkatingToTarget() {
 // Address: 0x0007F5B0
 // Status: matching
 // Where the target is, seen from the player at from: 3 behind or 7 ahead when faster than 1.3888888, else 4
-// or 5 to the sides, 6 in front, 2 behind.
+// to the right, 5 to the left, 6 in front, 2 behind.
 int CPlayer::DirectionClass(D3DVECTOR * from, D3DVECTOR * target) {
 	D3DVECTOR local;
 	float forward[3];

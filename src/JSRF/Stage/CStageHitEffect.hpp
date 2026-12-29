@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CStageHitEffect.hpp
-Declarations for the object at 0x000BD8D0 (the action with vtable 0x001CDAE0,
-CStageHitEffect): one placed stage object (record kind 8 of the stage object file) that waits to be hit, makes an effect through the manager with
-ID 0xE8 and may take part in the collision manager. The constructor is
-declared opaquely in CStageObjectManager.hpp (made by SpawnStageObject and
-CStageSpawnGroup::MakeObjectsOfKind); a unit that includes both must drop that one.
+CStageHitEffect (vtable 0x001CDAE0): a placed stage object that makes an effect when it is hit and may have a
+collision object.
 */
 
 #ifndef CSTAGEHITEFFECT_HPP
@@ -17,20 +14,18 @@ CStageSpawnGroup::MakeObjectsOfKind); a unit that includes both must drop that o
 
 extern BOOL g_alphaBlendEnabled;
 
-// Record of the stage object file (FileGet type 6, kind 5, entry 8, 0x20
-// bytes) that the placement selects
+// The record of the stage object file that the placement selects
 struct StageHitEffectRecord {
 	UINT  flags;         // 0x00
-	int   modelKey;      // 0x04, FileGet kind 2, -1 for none
-	int   effectKey;     // 0x08, effect for CEffectManager::CreateEffect, -1 for none
-	int   collisionKey;  // 0x0C, FileGet kind 4, -1 for none
+	int   modelKey;      // 0x04, -1 for none
+	int   effectKey;     // 0x08, an eEFFECT, -1 for none
+	int   collisionKey;  // 0x0C, -1 for none
 	DWORD unused_0x10;
-	float effectHeight;      // height of the effect above the object
+	float effectHeight;      // above the object
 	float radius;        // 0x18, of the collision sphere
-	int   effectKey2;    // 0x1C, a second effect, made when the object is set up
+	int   effectKey2;    // 0x1C, a second one, made when the object is set up
 };
 
-// The action with vtable 0x001CDAE0 (0x1A0 bytes)
 struct CStageHitEffect : CActBase {
 	enum {
 		STATE_SET_UP,
@@ -49,11 +44,11 @@ struct CStageHitEffect : CActBase {
 	int                      unused_0x44;
 	StageObjectPlacement    placement;     // 0x48
 	StageHitEffectRecord         data;          // 0x70
-	int                      region;      // handle from CStageRegions::FindRegion, -1 for none
-	float                    lightValue;       // from CStageRegions::GetLightValue, passed to the model
-	int                      regionVisible; // set by the draw list when its region is visible
-	int                      visible;      // set when visible
-	CModel *      model;           // 0xA0, FileGet kind 2
+	int                      region;      // -1 for none
+	float                    lightValue;
+	int                      regionVisible;
+	int                      visible;
+	CModel *      model;           // 0xA0
 	DWORD                    unused_0xA4;
 	DWORD                    unused_0xA8;
 	int                      effect;        // 0xAC, handle in CEffectManager, -1 for none
@@ -66,16 +61,16 @@ struct CStageHitEffect : CActBase {
 	D3DVECTOR                velocity;
 	int                      alpha;         // 0xFC
 	float                    matrix[16];    // 0x100
-	int                      visibility;     // result of GetModelVisibility
+	int                      visibility;     // an eMODELVISIBILITY
 	float                    depth;     // depth from GetModelVisibility, becomes m_fZ
 	int                      stateFrames;
 	int                      state;         // 0x14C
 	float                    radius;        // 0x150
 	ColliderSphereQuery      sphereQuery;   // 0x154
 	ColliderSphere           collider;      // 0x178
-	CollisionTreeNode *                   collisionTree;     // collision file (FileGet kind 4)
-	ObjectCollisionNode *  collisionObject;     // its collision object (CSysColiManager::MakeObject)
-	ObjectCollisionEntry collisionEntry;     // registered each frame with CSysColiManager
+	CollisionTreeNode *                   collisionTree;
+	ObjectCollisionNode *  collisionObject;
+	ObjectCollisionEntry collisionEntry;
 
 	CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement);
 	virtual ~CStageHitEffect();

@@ -353,6 +353,18 @@ enum eJUMPFLAG {
 	eJUMPFLAG_IGNOREHALFPIPE = 1 << 17
 };
 
+// How EnterSkate lands the player
+enum eLANDING {
+	eLANDING_NONE,
+	eLANDING_PLAIN,        // as eLANDING_NONE: without an animation
+	eLANDING_HIGH,         // fell 40 or more
+	eLANDING_MIDDLE,       // 20 to 40
+	eLANDING_LOW,          // 5 to 20
+	eLANDING_LONGFALL = 8,
+	eLANDING_HURT,         // costs stamina and half the speed
+	eLANDING_CRASH         // CrashLand
+};
+
 enum CameraMode {
 	CAMMODE_CUTSCENE           = 0,
 	CAMMODE_VICTORY            = 1,

@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CMotionStageObject.hpp
-Declarations for the object at 0x000B2F40 (the action with vtable
-0x001CD878, CMotionStageObject): one placed stage object with a model and up to two
-motions that falls, slides and comes to rest on the stage, and plays its
-motion while it moves. The shape of CShatteringStageObjects (CShatteringStageObjects) for a single
-object.
+CMotionStageObject (vtable 0x001CD878): a placed stage object with a model, up to two motions and a collision
+sphere that is thrown up when it is hit.
 */
 
 #ifndef CMOTIONSTAGEOBJECT_HPP
@@ -13,13 +10,12 @@ object.
 #include "../Actor/CSwingDoors.hpp" // Motion
 #include "../../MUSASHI/MMatrix.hpp"
 
-// Record of the stage object file (FileGet type 6, kind 5, 0xD) that the
-// placement selects (0x38 bytes)
+// The record of the stage object file that the placement selects
 struct MotionStageRecord {
-	DWORD     modelKey;   // key of the model (FileGet kind 2)
-	int       motionKey;   // key of the motion (FileGet kind 3), -1 for none
-	int       motionKey2;   // key of the second motion, -1 for none
-	int       soundCue;   // -1 for none; handed to PlayObjectSound once it was hit
+	DWORD     modelKey;
+	int       motionKey;   // -1 for none
+	int       motionKey2;   // -1 for none
+	int       soundCue;   // -1 for none
 	DWORD     unused_0x10;
 	float     hardHitLift;   // scale of the sideways speed when hit hard
 	float     hitSpeed;   // scale of the speed after a hit
@@ -27,19 +23,19 @@ struct MotionStageRecord {
 	DWORD     unused_0x20;
 	DWORD     unused_0x24;
 	DWORD     unused_0x28;
-	float     colliderRadius;   // radius of the collision sphere
+	float     colliderRadius;
 	float     friction;   // fraction of its speed the object loses per frame
 	DWORD     unused_0x34;
 };
 
-// What CharacterHitFromContacts makes of the contacts of a sphere query (0x30 bytes)
+// What CharacterHitFromContacts makes of the contacts of a sphere query
 struct CharacterHitInfo {
 	BYTE      pad_0x00[0x0C];
 	int       angle;        // 0x0C, of the direction around the vertical axis
 	D3DVECTOR direction;    // 0x10
-	float     strength;     // strength of the hit
+	float     strength;
 	D3DVECTOR normal;       // 0x20, of the contact
-	float     offCentre;          // sign gives the side
+	float     offCentre;          // the sign gives the side
 };
 
 // Turns v by angle (0x4000 is a quarter turn) into out
@@ -50,7 +46,6 @@ BOOL PoseTreeBlend(ModelMesh * root, Motion * dst, int frame, Motion * a, float 
 Motion * NewAnimation(Motion * anim, UINT frames);
 void FreeAnimation(void * ptr);
 
-// The action with vtable 0x001CD878
 struct CMotionStageObject : CActBase {
 	enum {
 		STATE_SET_UP,
@@ -73,23 +68,23 @@ struct CMotionStageObject : CActBase {
 	};
 
 	UINT                  flags;       // 0x44, also 0x80000000 once it falls and 0x10000000 with a collider, which nothing reads
-	int                   stateFrames;    // frames in state 3
+	int                   stateFrames;    // in STATE_FALL
 	int                   state;       // 0x4C
-	int                   regionVisible; // set by the draw list when its region is visible
-	int                   visible;    // set when visible
+	int                   regionVisible;
+	int                   visible;
 	StageObjectPlacement placement;   // 0x58
 	MotionStageRecord      data;        // 0x80
-	int                   regionHandle;    // handle from CStageRegions::FindRegion
+	int                   regionHandle;
 	float                 lightValue;
 	UINT                  fileIndex;   // 0xC0
-	int                   soundHandle;    // last result of PlayObjectSound
+	int                   soundHandle;
 	CModel *   model;         // 0xC8
 	Motion *  motion;      // 0xCC, the one in use
 	Motion *  motions[2];  // 0xD0
-	Motion *  blend;       // 0xD8, made by NewAnimation
+	Motion *  blend;       // 0xD8, between the two motions, made by NewAnimation
 	float                 frame;       // 0xDC
-	float                 blendFrame;    // frame the blend started from
-	float                 blendAmount;    // blend, 0 to 1
+	float                 blendFrame;    // of the first motion
+	float                 blendAmount;    // 0 to 1
 	BYTE                  pad_0xE8[0xF4 - 0xE8];
 	D3DVECTOR             position;    // 0xF4
 	int                   angles[3];   // 0x100
@@ -100,7 +95,7 @@ struct CMotionStageObject : CActBase {
 	float                 radius;      // 0x13C
 	int                   alpha;       // 0x140
 	float                 matrix[16];  // 0x144
-	int                   visibility;   // result of GetModelVisibility
+	int                   visibility;   // an eMODELVISIBILITY
 	float                 depth;   // depth from GetModelVisibility, becomes m_fZ
 	CollisionQuery        query;       // 0x18C
 	SegmentHits                  traceHits;

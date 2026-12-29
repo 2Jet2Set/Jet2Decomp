@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/GraphSearch.hpp
-Declarations for the object at 0x000BFF60 (see GraphSearch.cpp): a search
-over a graph of boxes (nodes) that touch each other. The class has no virtual
-functions; its constructor is called by the initializer at 0x000C04D0, and
-its users (0x000C1050, 0x000C59E0, 0x000C5A10, 0x000CBE60 ...) are in other
-objects.
+GraphSearch: finds a way through a graph of boxes, the nodes, that are linked where they touch.
 */
 
 #ifndef GRAPHSEARCH_HPP
@@ -15,13 +11,13 @@ objects.
 
 float __fastcall vDistSquared(D3DVECTOR * u, D3DVECTOR * v);
 
-// A way from one node into a neighbour (0x10 bytes)
+// A way from one node into a neighbour
 struct GraphLink {
 	int       node;   // 0x00
 	D3DVECTOR point;  // 0x04
 };
 
-// A box of the graph (0x2C bytes)
+// A box of the graph
 struct GraphNode {
 	float           min[3];     // 0x00
 	float           max[3];     // 0x0C
@@ -33,7 +29,7 @@ struct GraphNode {
 struct BoxGraph {
 	UINT            nodeCount;  // 0x00
 	GraphNode * nodes;      // 0x04
-	float *         matrix;     // 0x08, from the graph's space to the world's, NULL for none
+	float *         matrix;     // 0x08, from the world's space to the graph's, NULL for none
 };
 
 // What the search knows of a node: where it was reached from and at what cost
@@ -42,7 +38,7 @@ struct GraphCost {
 	float cost;   // 0x04
 };
 
-// One step of a route (0x10 bytes); the steps form a ring
+// One step of a route; the steps form a ring
 struct RouteStep {
 	int             node;   // 0x00, -1 ends the route
 	D3DVECTOR *     point;  // 0x04
@@ -50,7 +46,7 @@ struct RouteStep {
 	RouteStep * next;   // 0x0C
 };
 
-// The search (0x1C bytes); the work lists and the costs live in g_scratchPad
+// The lists and the costs stand in g_scratchPad.
 struct GraphSearch {
 	BoxGraph *     graph;     // 0x00
 	int *           lists[2];  // 0x04, nodes to expand and nodes reached, -1 ends a list
@@ -61,7 +57,7 @@ struct GraphSearch {
 
 	GraphSearch();
 	UINT FindContainingBox(float * point);                                     // the node that contains point, or -1
-	BOOL RunSearch();                                                  // expands lists until the goal is reached (1) or nothing is left (0)
+	BOOL RunSearch();                                                  // FALSE when the goal cannot be reached
 	void FindRoute(RouteStep * route, int start, int goal);         // the route from start to goal
 };
 

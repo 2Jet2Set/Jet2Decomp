@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CSysTagManager.hpp
-Classes of the object at 0x0003E690: CSysTagManager, which keeps every graffiti tag of the stage in hash
-chains and lists, and the actions that spawn and draw the tags: TagList (one
-per mission tag list) and Tag (one per tag).
-
-Fields are named after analysis/names/datatypes.tsv where it has a name; the
-others by offset.
+CSysTagManager, the class of g_lpTagManager, and the actions of the tags: a TagList for each list of the
+mission and a Tag for each tag in it.
 */
 
 #ifndef CSYSTAGMANAGER_HPP
@@ -12,13 +8,12 @@ others by offset.
 
 #include "../Event/Action.hpp"
 
-// A point looked up against the tags by CSysTagManager::RunQueries
-// (0x1C bytes); queued with AddTagQuery
+// A point that CSysTagManager::RunQueries looks up; queued with AddTagQuery
 struct TagQuery {
 	D3DVECTOR      position; // 0x00
-	DWORD          tagID;    // 0x0C, set to the tag that contains the point
-	DWORD          atGraffitiStop; // 0x10, set when the point is inside a tag's second volume
-	DWORD          ownerActID; // compared with CSysTagManagerChild::ownerActID
+	DWORD          tagID;    // 0x0C, the tag that the point is at
+	DWORD          atGraffitiStop; // 0x10, in a graffiti stop that is finished
+	DWORD          ownerActID; // its own tag is left out
 	TagQuery * next;     // 0x18
 };
 
@@ -32,101 +27,94 @@ struct TagQuery {
 #include "../Effect/CEffectManager.hpp"
 #include "../Core/CBatchBuffer.hpp"
 
-// Declared again here (RacePathManager.hpp has them too) so that units whose
-// headers define CDrawFactory differently can include this header.
+// RacePathManager.hpp has them too
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 extern BOOL g_lighting;
 
-// A bounding volume (0x90 bytes) of a tag or of one of its marks. TransformVolume
-// copies it through the current matrix; IsInVolume tests a point
-// against it.
+// The volume of a tag or of one of its marks, for IsInVolume
 struct TagVolume {
-	// Six planes: CPlayer::CPlayer builds a box as the two corners, each
-	// three times, with the normals -x, -y, -z, +x, +y, +z (PlayerHelpers)
+	// Six planes, a point and a normal each
 	D3DVECTOR points[6];  // 0x00
 	D3DVECTOR normals[6]; // 0x48
 };
 
-// The five points and the normal of a tag (0x50 bytes)
 struct TagPointBlock {
 	D3DVECTOR points[5]; // 0x00
 	D3DVECTOR normal;    // 0x3C
 	BYTE      pad_0x48[8];
 };
 
-// One mark of a tag as stored in the mission file (0xA8 bytes)
+// A mark of a tag in the mission file
 struct TagMarkSource {
 	TagVolume volume;
-	D3DVECTOR position;       // transformed into TagMark::position
-	D3DVECTOR cameraPosition; // transformed into TagMark::cameraPosition
-};
-
-// One mark of a tag as kept by CSysTagManager (0xB8 bytes)
-struct TagMark {
-	TagVolume volume;         // transformed copy of the source volume
-	float     paintFade;      // 0 or 1.5 while drawing
 	D3DVECTOR position;
 	D3DVECTOR cameraPosition;
-	DWORD     unused_0xAC;    // 0 when made
-	DWORD     unused_0xB0;    // 0 when made
-	DWORD     unused_0xB4;    // 0 when made
 };
 
-// Tag record of the mission file (0xB8 bytes). The offsets are relocated by RelocateTagRecord.
+// A mark of a tag as CSysTagManager keeps it
+struct TagMark {
+	TagVolume volume;         // the source's, transformed
+	float     paintFade;      // how far it is painted, 0 to 1.5
+	D3DVECTOR position;
+	D3DVECTOR cameraPosition;
+	DWORD     unused_0xAC;
+	DWORD     unused_0xB0;
+	DWORD     unused_0xB4;
+};
+
+// A tag in the mission file; RelocateTagRecord turns its offsets into pointers
 struct TagData {
 	TagVolume       volume;             // 0x00
 	D3DVECTOR       position;           // 0x90
 	TagMarkSource * marks;              // 0x9C
 	UINT            markCount;          // 0xA0
 	eTAGTYPE        type;               // 0xA4
-	UINT            idInMssnDat;        // 0xA8, index into the mission data file (FileGet type 0x1D)
+	UINT            idInMssnDat;        // 0xA8, the number of its paint in the mission data file, eFILETYPE_MISSIONDAT
 	TagPointBlock * pointsAndNormal;    // 0xAC, or NULL
 	TagVolume *     graffitiStopVolume; // 0xB0, or NULL
 	D3DMATRIX *     matrix;             // 0xB4, or NULL
 };
 
-// A tag as CSysTagManager keeps it (0x1D0 bytes). It is allocated with room after it for the
-// marks (a copy of the mission file's, then the runtime marks) and for copies of
-// the three optional blocks of the TagData.
+// A tag as CSysTagManager keeps it. Behind it stand its marks, as in the mission file and as they are now,
+// and the copies of the optional blocks of its TagData.
 struct CSysTagManagerChild {
 	TagData *                data;                   // 0x00, &bin
 	TagVolume            volume;                 // 0x04, data->volume transformed by TransformTag
-	TagMark *            marks;                  // 0x94, GMarkCnt marks
+	TagMark *            marks;                  // 0x94
 	UINT                     GMarkCnt;               // 0x98
 	UINT                     id;                     // 0x9C, CSysTagManager::nextTagID << 4
-	BOOL                     active;               // set by SetTagActive
+	BOOL                     active;               // can be painted
 	DWORD                    frontTagState;          // 0xA4, 3 bits per mark
 	DWORD                    backTagState;           // 0xA8
 	DWORD                    delayedFrontTagState;   // 0xAC
-	DWORD                    delayedBackTagState;     // set from the spray timer, copy of backTagState at the start
+	DWORD                    delayedBackTagState;     // backTagState as it was 60 frames ago, from CSprayTagTimer
 	DWORD                    rivalOwners;           // -1 when made, 3 bits per mark: the team owning it
 	int                      stageID;                // 0xB8
 	UINT                     tagIndex;               // 0xBC
 	eTAGTYPE                 type;                    // bin.type
 	BOOL                     excludeFromTagProgress; // 0xC4
-	float                    stamina;                // frames of paint left (gStamina * 60), the spray takes one a frame
-	float                    maxStamina;             // frames of paint when made
-	DWORD                    targetKind;             // the kind the caller gave (0 to 2)
-	D3DVECTOR                position;               // set by SetTagPosition
-	DWORD                    team;                   // the team of the maker (-1 none)
-	DWORD                    isGraffitiStop;         // 1 for tags of model type 5: an effect at the matrix while inactive
-	DWORD                    ownerActID;             // the action that made the tag
+	float                    stamina;                // frames of spraying left
+	float                    maxStamina;             // what it began with
+	DWORD                    targetKind;             // 0 the stage or a player, 1 an enemy, a manikin or a switch, 2 a boss
+	D3DVECTOR                position;
+	DWORD                    team;                   // of who carries it, -1 for none
+	DWORD                    isGraffitiStop;         // a graffiti stop, which has an effect once it is finished
+	DWORD                    ownerActID;             // who carries it, -1 for none
 	UINT                     ownerPlayer;            // 0xEC
 	UINT                     graffitiWarsOwner;      // 0xF0
-	TagPointBlock *          transformedPoints;         // transformed copy of bin.pointsAndNormal
-	TagVolume *          graffitiStopVolume;       // transformed copy of bin.graffitiStopVolume
-	float *                  transformedMatrix;        // transformed copy of bin.matrix
-	CSysTagManagerChild * *  prevByID;               // 0x100, hash chain of CSysTagManager::byID
+	TagPointBlock *          transformedPoints;         // bin's, transformed
+	TagVolume *          graffitiStopVolume;       // bin's, transformed
+	float *                  transformedMatrix;        // bin's, transformed
+	CSysTagManagerChild * *  prevByID;               // 0x100, in byID
 	CSysTagManagerChild *    nextByID;               // 0x104
-	CSysTagManagerChild * *  prevNext;                // links in CSysTagManager::tagRoot
+	CSysTagManagerChild * *  prevNext;                // in tagRoot
 	CSysTagManagerChild *    next;                   // 0x10C
-	CSysTagManagerChild * *  secondTagPrevNext;          // links in CSysTagManager::secondTagRoot
+	CSysTagManagerChild * *  secondTagPrevNext;          // in secondTagRoot
 	CSysTagManagerChild *    secondTagNext;
-	TagData                  bin;                    // 0x118, copy of the mission file's record
+	TagData                  bin;                    // 0x118, the mission file's
 };
 
-// The tag manager, global g_lpTagManager (0x820 bytes)
 struct CSysTagManager {
 	UINT                     nextTagID;            // 0x04, starts at 1
 	CSysTagManagerChild *    byID[256];            // 0x08, chain heads by id & 0xFF
@@ -141,8 +129,7 @@ struct CSysTagManager {
 	CSysTagManager();
 	virtual ~CSysTagManager();
 
-	// The chain search of FindTag, defined by the one other object that has
-	// it (CStageCarObject); every other object calls FindTag.
+	// as FindTag; CStageCarObject has it
 	CSysTagManagerChild * find(UINT id);
 
 	void AddTagQuery(TagQuery * query);
@@ -168,8 +155,8 @@ extern CSysTagManager g_lpTagManager;
 
 struct BatchDrawRecord;
 
-// The action with ID 0xEB (vtable 0x001CD9E0, 0xB0 bytes, CStageObjectManager): the manager
-// that makes the stage objects of the mission. Its 20 slots hold the car groups it made.
+// eACTID_STAGEOBJECTMANAGER (vtable 0x001CD9E0): makes the stage objects of the mission and keeps the ids
+// of the car groups it made.
 struct StageObjectSpawn;
 struct CStageObjectManager : CActBase {
 	eACTID carGroups[20];  // 0x44, 0 for a free slot
@@ -177,7 +164,7 @@ struct CStageObjectManager : CActBase {
 	DWORD  unused_0x98;
 	DWORD  unused_0x9C;
 	UINT   spawnCount;     // counts the calls of SpawnFromRecord
-	BOOL   drawInEvents;    // 1 from the constructor on
+	BOOL   drawInEvents;
 	DWORD  unused_0xA8;
 	DWORD  unused_0xAC;
 
@@ -187,49 +174,47 @@ struct CStageObjectManager : CActBase {
 	void   ForgetAction(eACTID ActID);
 	// Deletes the cars of the CCarGroup with this action ID, unless it has no track
 	void   DeleteCarGroupCars(eACTID ActID);
-	// Makes a car for the CCarGroup with this action ID (CCarGroup::AddCar); 0 without one
+	// Makes a car for the CCarGroup with this action ID; 0 without one
 	void   SetDrawInEvents(BOOL newDrawInEvents);
 	int    AddCarToGroup(eACTID ActID, UINT flags, UINT id, float startDistance, float speed);
-	// Makes a CCarGroup (CStageObjectManager) in the first free slot; returns its action ID or 0
+	// Makes a CCarGroup in the first free slot; returns its action ID, 0 without a slot
 	int    AddCarSet(UINT id, int makeCars);
-	// Makes one object per spawn record (CStageObjectManager); this is the parent of the objects
+	// Makes the action that makes the objects of the list
 	eACTID MakeSpawnAction(StageObjectSpawn * spawns, UINT count);
-	void   ClearCarGroups();  // inline (CStageObjectManager)
+	void   ClearCarGroups();
 };
 
-// Per-camera state of a Tag (0x3C bytes): the fade and distance of the tag for
-// the draw tree of one camera, and the fade of each mark
+// How a Tag looks from one camera
 struct TagView {
 	BOOL   active;      // 0x00
-	eACTID actID;       // 0x04, CActMan::m_CurrentDrawActID
-	DWORD  playerIndex;        // compared with the state of each mark (CActMan::m_CurrentDrawViewIndex)
+	eACTID actID;       // 0x04, the camera's
+	DWORD  playerIndex;        // the camera's player, whose own marks fade out
 	float  fade;        // 0x0C
 	float  distance;    // 0x10, from the camera
-	float  marks[10];   // 0x14, 1.0 while the mark is not finished
+	float  marks[10];   // 0x14, the opacity of the sign at each mark
 };
 
-// Spawned for one tag of the mission file (vtable
-// 0x001CA558, 0x190 bytes). The array miscFiles holds the six misc file
-// members: the model of the mission data type indexes it.
+// A tag of the mission (vtable 0x001CA558). The type of its mission data selects the model
+// of its signs in miscFiles.
 struct Tag : CActBase {
 	UINT              mssnID;       // 0x44
 	UINT              stageID;      // 0x48
 	int               statePlayer;  // 0x4C
 	int               stateRival;   // 0x50
 	TagData *         binData;      // 0x54
-	UINT              managerTagId; // id in CSysTagManager (AddTag)
+	UINT              managerTagId; // its id in CSysTagManager
 	UINT              tagIndex;     // 0x5C
-	UINT              mode;     // mode 0..2, set by SetMode
+	UINT              mode;     // 0 off, 1 to be painted, 2 the marks change hands
 	CModel *  miscFiles[6];    // FileGet(eFILETYPE_MISC, 0, 1, 6..10 and 8)
 	void *            miscFile7;    // 0x7C, FileGet(eFILETYPE_MISC, 0, 4, 4)
-	float             miscFile7Frame;// animation frame of miscFile7
-	BatchTexture      texture;      // 0x84, the draw record's texture; key: FileGet(eFILETYPE_MISC, 0, 0, 0x101, 0x100 or 1)
+	float             miscFile7Frame;
+	BatchTexture      texture;      // 0x84, of the paint
 	MissionDatRecordHead * mssnDatData1; // 0x8C, FileGet(eFILETYPE_MISSIONDAT, mssnID, 0, idInMssnDat)
 	BatchDrawRecord *   mssnDatData2; // 0x90, FileGet(eFILETYPE_MISSIONDAT, mssnID, 1, idInMssnDat)
 	TagView       views[4];     // 0x94
 	UINT              viewCount;    // 0x184
-	int               regionHandle;  // handle from CStageRegions::FindRegion
-	int               effectHandle;  // handle returned by CreateEffect, -1 for none
+	int               regionHandle;
+	int               effectHandle;  // -1 for none
 
 	Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT stageID, UINT tagIndex, TagData * binData);
 	virtual ~Tag();
@@ -245,9 +230,9 @@ struct Tag : CActBase {
 	void DrawPaint(UINT phase);
 };
 
-// Entry of a mission's tag list in the mission file
+// A tag of a mission's list
 struct MssnBinTag {
-	UINT kind;        // 0 a Tag, 1 and 2 an action of eACTID 0xEB
+	UINT kind;        // 0 a Tag, 1 and 2 an object of CStageObjectManager
 	UINT tagIndex;
 	TagData * data;   // for kind 0
 };
@@ -256,14 +241,13 @@ struct MssnBinTagList {
 	UINT         count;
 };
 
-// One tag of a mission's tag list (8 bytes): where
-// the entry came from and the action that was spawned for it
+// The action that was made for a tag of the list
 struct TagMeta {
-	DWORD  kind;  // 0 a Tag, 1 and 2 an action of eACTID 0xEB
+	DWORD  kind;  // 0 a Tag, 1 and 2 an object of CStageObjectManager
 	eACTID actID;
 };
 
-// The tag list (vtable 0x001CA510, 0x58 bytes)
+// The tags of a mission (vtable 0x001CA510)
 struct TagList : CActBase {
 	UINT      missionID;     // 0x44
 	UINT      stageID;       // 0x48

@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/FallingStageObjectsExec.cpp
-Object 0x000A8740-0x000AA17F: the CPlayer helpers
-CreateCurves and ReleaseCurves and the stage object class CFallingStageObjects.
-
-Order. Exec0Default is defined behind the destructor and ahead of the helpers
-it calls, so it waits and comes out last, behind the scalar deleting
-destructor (which waits for the destructor).
+The methods of CFallingStageObjects, and the curves of the player's jumps.
 */
 
 #include <string.h>
@@ -13,10 +8,6 @@ destructor (which waits for the destructor).
 #include "../Files/Files.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-// Slots 4 to 6 of CFallingStageObjects: not in this object's code; the linker folded
-// the bodies with the identical ones of the other event slots at 0x000AECC0,
-// 0x000AEE80 and 0x000AE660. The draw one runs only without the action of
-// eACTID 0xEB or while its member 0xA4 is set.
 void CFallingStageObjects::Exec0Event() {
 	this->Exec0Default();
 }
@@ -35,7 +26,7 @@ void CFallingStageObjects::DrawListEvent(unsigned phase) {
 // Layout: stand-in (CreateCurves and ReleaseCurves are the code of PlayerParams.cpp's object; they stand here for their place in the linker's sort)
 // Address: 0x000A8740
 // Status: matching
-// Makes the three curves of the player (13, 11 and 11 points).
+// Makes the curves of the jumps, of 13, 11 and 11 points.
 void CPlayer::CreateCurves() {
 	this->jumpCurveCount = 13;
 	MakeCubicCurve(g_jumpCurvePoints, 16, 13, &this->jumpCurve);
@@ -47,7 +38,6 @@ void CPlayer::CreateCurves() {
 
 // Address: 0x000A87A0
 // Status: matching
-// Releases the three curves until their reference counts reach zero.
 void CPlayer::ReleaseCurves() {
 	while (this->jumpCurve->Release() != 0) {
 	}
@@ -59,7 +49,7 @@ void CPlayer::ReleaseCurves() {
 
 // Address: 0x000A87E0
 // Status: matching
-// Makes an object at each placement and deletes itself if there are none, no memory or no model.
+// Makes an object at each placement. Without placements, memory or a model the action deletes itself.
 CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
 	BOOL ok = TRUE;
@@ -154,9 +144,7 @@ CFallingStageObjects::~CFallingStageObjects() {
 
 // Address: 0x000A9830
 // Status: matching
-// Moves the objects: sets them up in state 0, lets them fall and bounce in
-// state 3 (rotating them with their speed) until they stop, and queues
-// their collision queries.
+// In the air an object falls, bounces and rolls until it lies flat and still.
 void CFallingStageObjects::Exec0Default() {
 	for (UINT i = 0; i < this->count; i++) {
 		switch (this->objects[i].state) {
@@ -441,9 +429,6 @@ void CFallingStageObjects::Exec1Default() {
 
 // Address: 0x000A9200
 // Status: matching
-// Draws the visible objects. Phase 1 draws and marks them for the next
-// frame, phase 2 stores the matrix and the depth, phase 3 draws the stored
-// ones with a fixed matrix.
 void CFallingStageObjects::DrawListDefault(unsigned phase) {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->objects[i].regionHandle != -1 && g_stageRegions.IsVisible(this->objects[i].regionHandle) != 0) {
@@ -544,8 +529,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 
 // Address: 0x000A95B0
 // Status: matching
-// Sets the stopped flag (bit 31) when one of the object's axes, turned by its
-// rotation, points straight up or down, and returns whether it did.
+// Whether an axis of the object points straight up or down; if so, sets FLAG_FLAT.
 BOOL CFallingStageObjects::CheckLyingFlat(UINT index) {
 	CollisionPlane up;
 	CollisionPlane axis;
@@ -596,8 +580,7 @@ BOOL CFallingStageObjects::CheckLyingFlat(UINT index) {
 
 // Address: 0x000A9760
 // Status: matching
-// Sets or clears the bits of mask in the flags of an object: which is 1 for
-// the object's own flags, anything else for the flags of its data record.
+// Sets or clears the bits of mask in the object's own flags (which is 1) or in those of its record.
 void CFallingStageObjects::SetObjectFlags(UINT index, UINT which, UINT mask, BOOL set) {
 	if (set) {
 		switch (which) {
@@ -622,7 +605,6 @@ void CFallingStageObjects::SetObjectFlags(UINT index, UINT which, UINT mask, BOO
 
 // Address: 0x000A97C0
 // Status: matching
-// Throws the object: sets its velocity from a direction.
 void CFallingStageObjects::ThrowObject(UINT index, UINT unused, D3DVECTOR * direction) {
 	this->objects[index].velocity.x = direction->x * 0.8f;
 	this->objects[index].velocity.y = direction->y * 0.6f;
@@ -631,11 +613,8 @@ void CFallingStageObjects::ThrowObject(UINT index, UINT unused, D3DVECTOR * dire
 
 // Address: 0x000A9810
 // Status: matching
-// CFallingStageObjects::`scalar_deleting_destructor', generated with the vtable by the
-// constructor (so it is part of this object's code even though the original
-// places it after the other methods).
+// CFallingStageObjects::`scalar_deleting_destructor', generated with the vtable.
 
-// Slots 12 and 15: the folded body at 0x000B3DE0 (CActBase::callDrawDefault)
 inline void CFallingStageObjects::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }

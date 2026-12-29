@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CFadingModel.cpp
-Object 0x000C4510-0x000C4CEF: the effect actions CFadingModel (vtable 0x001CDDE0) and CKigurumiPiece (vtable 0x001CDE20, a piece of the costume of CKigurumi) and the two free functions
-that make them (0x000C4B70, 0x000C4BE0).
+Two effects of the mission: CFadingModel, a model that plays an animation and fades out, and CKigurumiPiece, a
+piece of the costume of CKigurumi.
 */
 
 #include <string.h>
@@ -13,10 +13,8 @@ struct SegmentHits;
 
 // Address: 0x000C4510
 // Status: matching
-// Takes the model and the animation of the kind from the enemy file and, if
-// the mission manager (action 0xE8) exists, starts the effect of the kind at
-// the position of the matrix; kinds 2 and 3 start four and two more effects
-// that follow the model.
+// Makes the model of the kind at the current matrix, with its effect; the wrecks of the Harrier and the
+// helicopter have four and two more effects, which follow the parts.
 CFadingModel::CFadingModel(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT kind)
 	: CActBase(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, g_fadingModelFiles[kind], 0, 0);
@@ -52,9 +50,7 @@ CFadingModel::CFadingModel(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UI
 
 // Address: 0x000C4670
 // Status: matching
-// Plays the animation and deletes the action at its end; the last 30 frames
-// fade the model out. The effects that follow the model are moved to its
-// nodes.
+// Plays the animation once. The model fades over its last 30 frames, and the effects follow the model's nodes.
 void CFadingModel::Exec0Default() {
 	if (!AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		if ((float)this->animation->frames - 1.0f - this->frame <= 30.0f) {
@@ -121,7 +117,6 @@ void CFadingModel::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Slots 12 and 15: bodies that the linker folded into other objects.
 inline void CFadingModel::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
@@ -132,8 +127,7 @@ inline void CFadingModel::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000C4850
 // Status: matching
-// A piece of the costume at the position that moves along the direction (turned a
-// quarter either way by the parity of the position).
+// A piece of the costume, thrown along direction and a quarter turn to one side or the other.
 CKigurumiPiece::CKigurumiPiece(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction, int heading)
 	: CActBase(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
@@ -205,7 +199,6 @@ void CKigurumiPiece::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Slots 12 and 15: bodies that the linker folded into other objects.
 inline void CKigurumiPiece::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
@@ -216,8 +209,7 @@ inline void CKigurumiPiece::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000C4A90
 // Status: matching
-// Pushes the piece out of the contact and reflects its movement at the
-// normal, losing 30% of its speed.
+// Pushes the piece out of the contact and reflects it at the normal with 70% of its speed.
 void CKigurumiPiece::BounceOff(void * hit, BOOL stage) {
 	D3DVECTOR * normal;
 	if (stage) {
@@ -260,7 +252,6 @@ void SpawnKigurumiPiece(int kind, D3DVECTOR * position, D3DVECTOR * direction, i
 
 // Address: 0x000C4C60
 // Status: matching
-// Looks for a contact when the query has results and bounces off it.
 void CKigurumiPiece::Exec1Default() {
 	if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 		SegmentHits probe;

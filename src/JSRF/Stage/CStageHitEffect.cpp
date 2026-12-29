@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CStageHitEffect.cpp
-Object 0x000BD8D0-0x000BE1AD: the action CStageHitEffect (vtable 0x001CDAE0).
+CStageHitEffect, a stage object that makes an effect when it is hit.
 */
 
 #include "CStageHitEffect.hpp"
@@ -8,9 +8,8 @@ Object 0x000BD8D0-0x000BE1AD: the action CStageHitEffect (vtable 0x001CDAE0).
 
 // Address: 0x000BD8D0
 // Status: matching
-// Makes the object for a placement: the record, the model, a
-// collision sphere of the record's radius and, for a record with a collision
-// file, the collision object. Without a placement it deletes itself.
+// Makes the object of a placement: the model, a collision sphere of the record's radius and the collision
+// object, where the record has them. Without a placement it deletes itself.
 CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	this->effect = -1;
@@ -75,7 +74,6 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	}
 }
 
-// Folded into the identical body at 0x000AE660.
 inline void CStageHitEffect::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 	if (action == NULL || action->drawInEvents != 0) {
@@ -85,8 +83,6 @@ inline void CStageHitEffect::DrawListEvent(unsigned phase) {
 
 // Address: 0x000BDAE0
 // Status: matching
-// Lets the manager 0xE8 drop the effects and the collision manager the
-// collision object.
 CStageHitEffect::~CStageHitEffect() {
 	CEffectManager * effectManager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (this->collider.parts != NULL) {
@@ -107,9 +103,7 @@ CStageHitEffect::~CStageHitEffect() {
 
 // Address: 0x000BDBA0
 // Status: matching
-// State 0 sets the object up at its placement (retired at once for a record
-// with bit 29) and goes on as state 1, which queues the sphere once its
-// region and the object are visible. State 3 (hit) queues it every frame.
+// Queues the collision sphere and the collision object while the object is in sight or touched.
 void CStageHitEffect::Exec0Default() {
 	switch (this->state) {
 	case STATE_TOUCHED:
@@ -184,7 +178,6 @@ void CStageHitEffect::Exec0Default() {
 	}
 }
 
-// Folded into the identical bodies at 0x000AEE80, 0x000B3DE0 and 0x000AECC0.
 inline void CStageHitEffect::Exec1Event() {
 	this->Exec1Default();
 }
@@ -199,11 +192,8 @@ inline void CStageHitEffect::Exec0Event() {
 
 // Address: 0x000BDE30
 // Status: matching
-// State 1 waits for the player or an enemy (types 0 and 1) to push the sphere and
-// then makes the effect (or moves the one made earlier) and goes to state 3;
-// state 3 goes back to 1 once nothing pushes any more and stops the effect.
-// Pass-through spin on the result list: the original loops forever on a
-// result whose type is neither 0 nor 1.
+// Somebody who moves in the sphere starts the effect, at each touch a new one with RECORD_EFFECT_EACH; it
+// stops when nobody moves there any more.
 void CStageHitEffect::Exec1Default() {
 	CEffectManager * effectManager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	switch (this->state) {
@@ -240,6 +230,7 @@ void CStageHitEffect::Exec1Default() {
 	case STATE_TOUCHED: {
 		ColliderResult * hit = this->sphereQuery.results;
 		if (hit != NULL) {
+			// never goes on to hit->next; the query finds only players and enemies
 			do {
 				if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 					break;
@@ -262,8 +253,7 @@ void CStageHitEffect::Exec1Default() {
 
 // Address: 0x000BDFD0
 // Status: matching
-// Draw list: phase 2 places the model (and the action takes its depth),
-// phase 3 draws it with alpha blending on.
+// The sorted phases draw the model, blended, where the depth phase placed it.
 void CStageHitEffect::DrawListDefault(unsigned phase) {
 	if (this->region != -1 && g_stageRegions.IsVisible(this->region)) {
 		this->regionVisible = 1;
@@ -315,7 +305,6 @@ void CStageHitEffect::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Folded into the identical body at 0x000B3DE0.
 inline void CStageHitEffect::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

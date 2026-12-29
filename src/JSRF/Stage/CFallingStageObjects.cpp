@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CFallingStageObjects.cpp
-Object 0x000A82D0-0x000A873F: CPlayerSlots. Its
-scalar deleting destructor waits for the destructor, defined behind the
-constructor, and ends the object.
+CPlayerSlots, and the constructor and destructor of CFallingStageObjects; its other methods are in
+FallingStageObjectsExec.cpp.
 */
 
 #include <string.h>
@@ -28,9 +27,8 @@ CPlayerSlots::~CPlayerSlots() {
 
 // Address: 0x000A8370
 // Status: matching
-// Starts the players whose globals hold a PlayerStart: fills the slot's PlayerSetup from the slot's other globals
-// and hands it to the slot's CPlayerInput, which is made when there is none. Clears the start and the end
-// position afterwards, so each is used once.
+// Starts the players whose globals hold a PlayerStart: fills the slot's PlayerSetup and hands it to the
+// slot's CPlayerInput, which is made when there is none. The start and the end position are used once.
 void CPlayerSlots::Exec0Default() {
 	UINT controllerCount = 0;
 	for (UINT i = 0; i < 32; i++) {
@@ -110,11 +108,8 @@ void CPlayerSlots::Exec0Default() {
 
 // Address: 0x000A8720
 // Status: matching
-// CPlayerSlots::`scalar_deleting_destructor', generated with the
-// vtable by the constructor.
+// CPlayerSlots::`scalar_deleting_destructor', generated with the vtable.
 
-// Slot 4: not in this object's code; folded into the identical body at
-// 0x000AECC0 (CActBase::callExec0Default)
 inline void CPlayerSlots::Exec0Event() {
 	this->Exec0Default();
 }

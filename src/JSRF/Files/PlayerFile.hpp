@@ -58,7 +58,7 @@ struct PlayerStats {
 	float               sprayDelay;    // 0x10
 	float               dropTime;      // 0x14, drop time of EnterDrop
 	float               dropRate;      // 0x18, crawl drop rate
-	float               dropRateHeld;  // 0x1C, crawl drop rate with the button held
+	float               dropRatePressed; // 0x1C, crawl drop rate in a frame that the jump button is pressed
 	int                 tiredStamina;  // 0x20
 	int                 damageRam;     // 0x24
 	int                 damageHold;    // 0x28

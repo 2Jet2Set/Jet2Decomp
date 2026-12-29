@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/PlaneRegionManager.hpp
-Types of the object part 0x000656D0-0x0006593E: CSysPlaneRegionManager (vtable
-0x001CB094, one slot; global g_PlaneRegionManager at 0x001FB804), the list of
-plane regions that the mission commands make (CMission) and the list of
-members (one per CPlayer) that are tested against them every frame. The design
-is that of CSysPortalManager (Timer) and CSysDeathWarpManager
-(CSysDeathWarpManager).
+CSysPlaneRegionManager (vtable 0x001CB094), the class of g_PlaneRegionManager: the plane regions, made by the
+mission's commands, and the members, one per CPlayer, whose way is tested against them every frame.
 */
 
 #ifndef PLANEREGIONMANAGER_HPP
@@ -15,10 +11,9 @@ is that of CSysPortalManager (Timer) and CSysDeathWarpManager
 #include "../../MUSASHI/CollisionPlane.hpp"
 
 
-// MUSASHI geometry helpers
 float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 
-// The four points of a section as the mission data gives them
+// The four points of a region in the mission file
 struct PlaneRegionSource {
 	D3DVECTOR p0;        // 0x00
 	D3DVECTOR p1;        // 0x0C
@@ -26,14 +21,14 @@ struct PlaneRegionSource {
 	D3DVECTOR p3;        // 0x24
 };
 
-// What a member that crosses a region leaves in the buffer (0x0C bytes)
+// What a member that crosses a region leaves in the buffer
 struct PlaneHit {
 	DWORD kind;
 	DWORD id;
 	DWORD controllerIndex; // 0x08, the member's (PlaneRegionMember in PlayerHelpers.hpp)
 };
 
-// A plane region (0x70 bytes): two planes; the hits of this frame
+// A region: two planes, and the hits of this frame
 struct PlaneRegion {
 	TrianglePlane       a;          // 0x00
 	TrianglePlane       b;          // 0x30
@@ -43,8 +38,7 @@ struct PlaneRegion {
 	int                 hitCount;   // 0x6C
 };
 
-// A member tested against the regions (0x44 bytes; CPlayer::CPlayer keeps
-// one and sets its controllerIndex)
+// A member; its CPlayer sets controllerIndex
 struct PlaneRegionMember {
 	SegmentRecord              line;     // 0x00
 	DWORD                     kind;

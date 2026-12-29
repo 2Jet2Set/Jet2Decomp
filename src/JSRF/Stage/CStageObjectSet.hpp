@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CStageObjectSet.hpp
-Declarations for the object at 0x000B4FD0 (the action with vtable 0x001CD910,
-CStageObjectSet): a set of placed stage objects that each pose their model, take
-part in the collision manager and make further objects of their own. The same
-shape as CTumblingStageObjects (CTumblingStageObjects), made from an array of placements.
+CStageObjectSet (vtable 0x001CD910): a set of placed stage objects that stay where they are, with models,
+motions, collision objects, effects and children.
 */
 
 #ifndef CSTAGEOBJECTSET_HPP
@@ -16,69 +14,65 @@ shape as CTumblingStageObjects (CTumblingStageObjects), made from an array of pl
 #include "../Files/SaveData.hpp"      // g_SaveData
 #include "../../MUSASHI/MMatrix.hpp"
 
-// The callers pass a second argument 0 to GetRotationCoord and RotateCoord,
-// which both ignore it.
+// the callers pass 0 for unused
 void GetRotationCoord(int * out, int unused);
 
-// Takes the key of a model (cdecl); the constructor asks it for every record
+// Whether a model has to be sorted
 int IsSortedModel(UINT modelKey);
 
-// Record of the stage object file (FileGet(eFILETYPE_STAGEOBJ, file, 5, 5))
-// that the placement selects (0x78 bytes)
+// The record of the stage object file that the placement selects
 struct StageItemRecord {
-	int       modelKey;      // 0x00, FileGet kind 2, -1 for none
-	int       motionKey;     // 0x04, FileGet kind 3, -1 for none
-	int       collisionKey;  // 0x08, FileGet kind 4, -1 for none
+	int       modelKey;      // 0x00, -1 for none
+	int       motionKey;     // 0x04, -1 for none
+	int       collisionKey;  // 0x08, -1 for none
 	DWORD     flags;
-	D3DVECTOR offset;        // 0x10, where the model sits relative to the placement
+	D3DVECTOR offset;        // 0x10, of the model from the placement
 	float     angles[3];     // 0x1C, degrees
-	int       children[16];  // 0x28, ids of further stage objects that this one makes, -1 for none
-	float     startFrame;      // the frame the motion starts at
-	float     speed;      // speed of the motion
+	int       children[16];  // 0x28, placement ids of the objects this one makes, -1 for none
+	float     startFrame;      // of the motion
+	float     speed;      // of the motion
 	DWORD     effectKey;
 	DWORD     unused_0x74;
 };
 
-// One placed object (0x248 bytes)
 struct StageItem {
 	BOOL                  active;          // 0x00
 	DWORD                 pad_0x04[2];
-	int                   state;        // state: 0 sets up, 3 runs
-	int                   kind;        // 0 or 1, selects the update and draw code
+	int                   state;        // 0 sets up, 3 runs
+	int                   kind;        // 0, or 1 with two motions
 	StageObjectPlacement placement;       // 0x14
 	StageItemRecord    record;          // 0x3C
-	int                   regionHandle;        // handle from CStageRegions::FindRegion, -1 for none
-	float                 lightValue;         // from CStageRegions::GetLightValue, handed to the models before they are drawn
+	int                   regionHandle;        // -1 for none
+	float                 lightValue;
 	int                   visible;
 	D3DVECTOR             translation;     // 0xC0, where the model is drawn
 	int                   rotation[3];     // 0xCC
-	D3DVECTOR             facing;        // the direction the placement faces (record.modelKey 0x852)
+	D3DVECTOR             facing;        // of the placement, for the model 0x852
 	D3DVECTOR             aheadPoint;        // the point 127 units ahead
-	CModel *            model;             // 0xF0, FileGet kind 2
+	CModel *            model;             // 0xF0
 	CModel *            secondModel;          // second model
-	int                   effects[16];     // 0xF8, tags in CEffectManager, -1 for none
+	int                   effects[16];     // 0xF8, handles in CEffectManager, -1 for none
 	int                   effectRunning;
 	UINT                  railCount;       // 0x13C
 	UINT *                rails;           // 0x140, one per collision file
 	Motion *  motion;       // motion
-	float                 frame;           // 0x148, frame of the motion
+	float                 frame;           // 0x148
 	float                 speed;       // its speed
-	Motion *              motions[2];      // motions of the model 0x86E
-	float                 frames[2];       // 0x158, frame of each motion
+	Motion *              motions[2];      // of the model 0x86E
+	float                 frames[2];       // 0x158
 	float                 frameACopy;      // copy of frames[0]
 	DWORD                 unused_0x164;
-	float                 speeds[2];       // speed of each motion
+	float                 speeds[2];
 	float                 poseMatrix[16];   // 0x170, the pose when drawing
-	int                   visibility;       // result of GetModelVisibility
-	float                 depth;       // its depth, becomes m_fZ
+	int                   visibility;       // an eMODELVISIBILITY
+	float                 depth;       // becomes m_fZ
 	float                 matrix[16];      // 0x1B8
 	eACTID                childActions[16]; // 0x1F8, the actions made for the children
-	CollisionTreeNode *   collisionFile;       // collision file, then the action the factory returned
-	ObjectCollisionNode * collisionObject;     // its collision object
-	ObjectCollisionEntry collisionEntry;    // registered each frame with CSysColiManager
+	CollisionTreeNode *   collisionFile;       // a defect: gets the id of the last child too
+	ObjectCollisionNode * collisionObject;
+	ObjectCollisionEntry collisionEntry;
 };
 
-// The action with vtable 0x001CD910
 struct CStageObjectSet : CActBase {
 	// Bits of the record's flags
 	enum {
@@ -104,8 +98,7 @@ struct CStageObjectSet : CActBase {
 	void UpdateTwoMotionItem(UINT index);
 };
 
-// The update functions of the two kinds of item (kind), called with the
-// index of the item by Exec0Default
+// The update functions of the two kinds; index is the number of the item
 typedef void (CStageObjectSet::* StageItemUpdate)(UINT index);
 extern StageItemUpdate g_itemUpdateMethods[2];
 

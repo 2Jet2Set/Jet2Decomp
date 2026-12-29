@@ -1,13 +1,7 @@
 /* JSRF Decompilation: JSRF/Stage/CSysRouteSectionManager.hpp
-Types of the object 0x00065CB0-0x000663DF: CSysRouteSectionManager (vtable 0x001CB0A0,
-one slot; global g_routeSectionManager at 0x001FB820). The list of regions that
-CPlayerInput makes (PlayerCameraModes) and the list of members (one per CPlayer)
-that are tested against them every frame. A region is made of sections; a
-section is either a box given by eight points (kind 0: four planes, two per
-quad) or a volume (kinds 1 and 2: whatever IsInVolume tests). The
-design is that of CSysPlaneRegionManager (PlaneRegionManager).
-
-The geometry helpers come from PlaneRegionManager.hpp.
+CSysRouteSectionManager (vtable 0x001CB0A0), the class of g_routeSectionManager: regions made of sections, for
+CPlayerInput, and the members, one per CPlayer, that are tested against them every frame. A section is a box
+of eight points that is entered and left through its two quads (kind 0) or a volume (kinds 1 and 2).
 */
 
 #ifndef CSYSROUTESECTIONMANAGER_HPP
@@ -15,22 +9,22 @@ The geometry helpers come from PlaneRegionManager.hpp.
 
 #include "PlaneRegionManager.hpp"
 
-// Whether a point is inside a volume (0x90 bytes each; CSysTagManager.hpp)
+// Whether a point is inside a volume (CSysTagManager.hpp)
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 
-// A volume (0x90 bytes): twelve vectors
+// The planes of a volume, as in TagVolume
 struct SectionVolume {
 	D3DVECTOR vectors[12];
 };
 
-// What CPlayerInput hands over for a section: the kind (in the low 16 bits;
-// the sign bit marks an inverted section, which concerns the region's own team) and the data, by kind
+// A section as CPlayerInput gives it: the kind in the low 16 bits, with the sign bit if it is inverted, that
+// is concerns the region's own team, and the data
 struct SectionSource {
 	int    kind;     // 0x00
-	void * data;     // 0x04, kind 0: eight D3DVECTORs, kinds 1 and 2: an SectionVolume
+	void * data;     // 0x04, of kind 0 eight points, of the others a SectionVolume
 };
 
-// A section (0x1D8 bytes)
+// A section
 struct RegionSection {
 	UINT          kind;        // 0x000
 	BOOL          inverted;    // 0x004
@@ -39,7 +33,6 @@ struct RegionSection {
 	SectionVolume volume;      // 0x148, kinds 1 and 2
 };
 
-// A region (0x18 bytes)
 struct SectionRegion {
 	UINT              id;        // 0x00, the member with this id is not tested
 	int               team;      // 0x04
@@ -49,7 +42,6 @@ struct SectionRegion {
 	SectionRegion *   next;      // 0x14
 };
 
-// A member (0x4C bytes; CPlayer::CPlayer keeps one)
 struct SectionMember {
 	UINT             id;         // 0x00, the controller index of the player
 	int              team;       // 0x04

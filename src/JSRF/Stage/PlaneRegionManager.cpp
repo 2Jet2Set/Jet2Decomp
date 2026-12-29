@@ -1,15 +1,12 @@
 /* JSRF Decompilation: JSRF/Stage/PlaneRegionManager.cpp
-Object part 0x000656D0-0x0006593E: CSysPlaneRegionManager (vtable 0x001CB094,
-one slot; global g_PlaneRegionManager at 0x001FB804), see PlaneRegionManager.hpp.
-The scalar deleting destructor 0x00065910 is generated where the global is
-defined (inline destructor), as for g_PortalManager.
+g_PlaneRegionManager: which members cross the planes of the mission in a frame.
 */
 
 #include "PlaneRegionManager.hpp"
 
 // Address: 0x000656D0
 // Status: matching
-// Adds a region made of the two planes of a section.
+// Adds a region: the section becomes two triangles.
 PlaneRegion * CSysPlaneRegionManager::AddPlaneRegion(PlaneRegionSource * section) {
 	PlaneRegion * region = (PlaneRegion *)operator new(sizeof(PlaneRegion));
 	MakeTriangle((float *)&region->a, (float *)&section->p0, (float *)&section->p3, (float *)&section->p2);
@@ -23,7 +20,6 @@ PlaneRegion * CSysPlaneRegionManager::AddPlaneRegion(PlaneRegionSource * section
 
 // Address: 0x00065730
 // Status: matching
-// Removes a region.
 void CSysPlaneRegionManager::freePlaneRegion(void * regionToFree) {
 	PlaneRegion * region = (PlaneRegion *)regionToFree;
 	*region->prevNext = region->next;
@@ -37,7 +33,7 @@ void CSysPlaneRegionManager::freePlaneRegion(void * regionToFree) {
 
 // Address: 0x00065770
 // Status: matching
-// Adds a member (CPlayer::CPlayer keeps it); returns it.
+// Adds a member; a CPlayer keeps one.
 PlaneRegionMember * CSysPlaneRegionManager::AddMember() {
 	PlaneRegionMember * member = (PlaneRegionMember *)operator new(sizeof(PlaneRegionMember));
 	member->next = NULL;
@@ -49,7 +45,6 @@ PlaneRegionMember * CSysPlaneRegionManager::AddMember() {
 
 // Address: 0x000657A0
 // Status: matching
-// Removes a member.
 void CSysPlaneRegionManager::RemoveMember(void * memberToRemove) {
 	PlaneRegionMember * member = (PlaneRegionMember *)memberToRemove;
 	*member->prevNext = member->next;
@@ -63,19 +58,14 @@ void CSysPlaneRegionManager::RemoveMember(void * memberToRemove) {
 
 // Address: 0x000657E0
 // Status: matching
-// Sets a member's line from the previous to the current position. Called on
-// g_PlaneRegionManager and g_RacePathManager (CPlayer::Exec0Default); does not
-// use this.
+// Sets the member's line of this frame. Also called on g_RacePathManager; doesn't use this.
 void CSysPlaneRegionManager::SetMemberSegment(void * member, D3DVECTOR * previous, D3DVECTOR * position) {
 	MakeSegment((float *)member, (float *)previous, (float *)position);
 }
 
 // Address: 0x00065800
 // Status: matching
-// Gives every region the hits of this frame: the members whose line crosses
-// the front of one of its planes. Original defect: the count of hits already
-// in the buffer (used) is zero throughout, so every region's hits start at
-// the start of the buffer.
+// Gives every region the members whose line crosses it from the front this frame.
 void CSysPlaneRegionManager::TestMembers() {
 	this->used = 0;
 	for (PlaneRegion * region = this->regions; region != NULL; region = region->next) {
@@ -116,5 +106,4 @@ CSysPlaneRegionManager g_PlaneRegionManager;
 
 // Address: 0x00065910
 // Status: matching
-// CSysPlaneRegionManager::`scalar_deleting_destructor', generated with the
-// global.
+// CSysPlaneRegionManager::`scalar_deleting_destructor', generated with the global.

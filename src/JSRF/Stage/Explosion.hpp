@@ -1,8 +1,7 @@
 /* JSRF Decompilation: JSRF/Stage/Explosion.hpp
-Declarations for the object at 0x000C6B90 (see Explosion.cpp): the explosions, which hurt the player who touches them. CExplosion (vtable
-0x001CE078, 0x70 bytes) is their base; CLargeExplosion, CSmallExplosion, CLargeExplosion2
-and CSmallExplosion2 are four kinds of it that differ in the effect, the lifetime
-and the sphere of the collider.
+CExplosion (vtable 0x001CE078) and its four kinds, which differ in effect, sound, duration and size:
+CLargeExplosion (vtable 0x001CE0B8), CSmallExplosion (vtable 0x001CE0F8), CLargeExplosion2 (vtable 0x001CE138)
+and CSmallExplosion2 (vtable 0x001CE178).
 */
 
 #ifndef EXPLOSION_HPP

@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CSysBoxRegionManager.hpp
-Types of the object 0x00066990-0x00066BAF: CSysBoxRegionManager (vtable
-0x001CB0F0, one slot; global g_BoxRegionManager at 0x001FB8CC). The list of
-box regions that the mission commands make (CMission) and the list of members
-(one per CPlayer) that are tested against them every frame; a region is a
-number of 0x90 byte volumes (what IsInVolume tests). The design is
-that of CSysPlaneRegionManager (PlaneRegionManager).
+CSysBoxRegionManager (vtable 0x001CB0F0), the class of g_BoxRegionManager: regions of one or more volumes,
+made by the mission's commands, and the members, one per CPlayer, that are tested against them every frame.
 */
 
 #ifndef CSYSBOXREGIONMANAGER_HPP
@@ -13,27 +9,25 @@ that of CSysPlaneRegionManager (PlaneRegionManager).
 #include <stddef.h>
 #include <xtl.h>
 
-// Whether a point is inside a volume (0x90 bytes each; CSysTagManager.hpp)
+// Whether a point is inside a volume (CSysTagManager.hpp)
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 
-// A volume (0x90 bytes): twelve vectors
+// The planes of a volume, as in TagVolume
 struct AreaVolume {
 	D3DVECTOR vectors[12];
 };
 
-// What CMission::runNonblockingCmd hands over: the volumes and their number
 struct AreaSource {
 	AreaVolume * volumes; // 0x00
 	UINT                count;   // 0x04
 };
 
-// What a member inside a region leaves in the buffer (8 bytes)
+// What a member inside a region leaves in the buffer
 struct AreaHit {
 	DWORD kind;
 	DWORD id;
 };
 
-// A region (0x18 bytes)
 struct BoxArea {
 	AreaVolume * volumes;   // 0x00, a copy of the source
 	UINT                count;     // 0x04
@@ -43,8 +37,7 @@ struct BoxArea {
 	int                 hitCount;  // 0x14
 };
 
-// A member (0x1C bytes; CPlayer::CPlayer keeps one). Its first three dwords
-// are the position that the regions are tested with.
+// A member; its first three values are the position that is tested
 struct BoxAreaMember {
 	D3DVECTOR             position;  // 0x00
 	DWORD                 kind;             // copied into the hit

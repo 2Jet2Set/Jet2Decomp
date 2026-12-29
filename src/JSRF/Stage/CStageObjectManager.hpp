@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CStageObjectManager.hpp
-Declarations for the object 0x000BAC20-0x000BB4B7 (see CStageObjectManager.cpp): the
-action CStageSpawnGroup (vtable 0x001CDA20) that makes the stage objects of a list of
-spawn records, and the constructors of classes that are not recovered yet
-(opaque, sized from the operator new calls in MakeObjectsOfKind).
+CStageSpawnGroup (vtable 0x001CDA20), the action that makes the stage objects of a list of spawn records, and
+the functions that make them.
 */
 
 #ifndef CSTAGEOBJECTMANAGER_HPP
@@ -18,16 +16,15 @@ spawn records, and the constructors of classes that are not recovered yet
 #include "../Actor/CKnockableObject.hpp" // CKnockableObject
 #include "../../MUSASHI/MMatrix.hpp"
 
-// Empty in this build
+// empty in this build
 void StageObjectManagerCreated(CStageObjectManager * manager);
 void MakeUnusedObject(UINT id, D3DVECTOR * position);
 
-// Unnamed functions that MakeObjectsOfKind calls for some kinds (cdecl)
+// The effects and sounds that a spawn record can ask for
 int __cdecl MakeEffect(int kind, D3DVECTOR * position, int * angles);
 void AddSoundSource(int entry, D3DVECTOR * place, float nearDistance, float farDistance);
 void __cdecl QueueStageSound(UINT sound, D3DVECTOR * position);
 
-// The action with vtable 0x001CDA20 (0xA4 bytes)
 struct CStageSpawnGroup : CActBase {
 	eACTID children[24];   // 0x44, the action made for each kind that MakeStageObjects makes
 

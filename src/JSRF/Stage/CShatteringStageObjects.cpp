@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CShatteringStageObjects.cpp
-Object 0x000AA180-0x000AB29F : the shard class
-CShatteringStageObjects. Its scalar deleting destructor waits for the destructor, defined
-behind the constructor, and ends the object.
+CShatteringStageObjects, a set of stage objects that fly off when they are hit and break where they land.
 */
 
 #include <string.h>
@@ -9,16 +7,13 @@ behind the constructor, and ends the object.
 #include "CStageRegions.hpp"
 #include "../Files/Files.hpp"
 
-// Slot 4: not in this object's code; folded with the identical body of
-// CFallingStageObjects (see FallingStageObjectsExec.cpp), as are the other event slots
-// below.
 void CShatteringStageObjects::Exec0Event() {
 	this->Exec0Default();
 }
 
 // Address: 0x000AA180
 // Status: matching
-// Makes an object at each placement and deletes itself if there are none or no memory.
+// Makes an object at each placement. Without placements or memory the action deletes itself.
 CShatteringStageObjects::CShatteringStageObjects(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
 	BOOL ok = TRUE;
@@ -106,8 +101,7 @@ CShatteringStageObjects::~CShatteringStageObjects() {
 
 // Address: 0x000AA550
 // Status: matching
-// Runs the objects: state 0 sets one up, 1 waits for the collision queries,
-// 3 lets it fall, spin and fade out, and queues its collision queries.
+// In the air an object falls and turns with its trail; below a height of -50 it fades out.
 void CShatteringStageObjects::Exec0Default() {
 	for (UINT i = 0; i < this->count; i++) {
 		switch (this->objects[i].state) {
@@ -215,9 +209,8 @@ void CShatteringStageObjects::Exec0Default() {
 
 // Address: 0x000AAB90
 // Status: matching
-// Lets the objects react to what they touched: in state 1 the first contact
-// of a hit gives an object its speed, in state 3 a stage hit stops it and
-// retires it.
+// A touch of some strength sends an object off, or breaks it at once with RECORD_AT_ONCE; one in the air
+// breaks where it meets the stage, with its effect and sound.
 void CShatteringStageObjects::Exec1Default() {
 	void * found;
 	for (UINT i = 0; i < this->count; i++) {
@@ -244,6 +237,7 @@ void CShatteringStageObjects::Exec1Default() {
 					if (effects != NULL && this->objects[i].trailEffectHandle != -1) {
 						effects->StopEmission(this->objects[i].trailEffectHandle);
 					}
+					// a defect: outside of the test for effects
 					effects->CreateEffect(this->objects[i].data.impactEffect, &this->objects[i].position, NULL);
 					if (this->objects[i].data.soundCue != -1) {
 						this->objects[i].soundHandle = PlayObjectSound(this->objects[i].fileIndex, 0, 0, &this->objects[i].position, this->objects[i].soundHandle);
@@ -315,8 +309,6 @@ void CShatteringStageObjects::Exec1Default() {
 
 // Address: 0x000AAFB0
 // Status: matching
-// Draws the objects that are in sight and not retired: phase 1 draws them,
-// phase 2 stores their matrix and depth, phase 3 draws the stored ones.
 void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->objects[i].state != STATE_GONE && this->objects[i].regionHandle != -1 && g_stageRegions.IsVisible(this->objects[i].regionHandle) != 0) {
@@ -382,11 +374,8 @@ void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 
 // Address: 0x000AB280
 // Status: matching
-// CShatteringStageObjects::`scalar_deleting_destructor', generated with the vtable by the
-// constructor.
+// CShatteringStageObjects::`scalar_deleting_destructor', generated with the vtable.
 
-// Slots 5, 6, 12 and 15 of CShatteringStageObjects: not in this object's code; folded
-// with the identical bodies of CFallingStageObjects (see FallingStageObjectsExec.cpp).
 inline void CShatteringStageObjects::Exec1Event() {
 	this->Exec1Default();
 }

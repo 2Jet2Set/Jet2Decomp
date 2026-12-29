@@ -408,7 +408,7 @@ void CPlayerInput::Exec0Default() {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 		if (player != NULL && player->cameraMode != CAMMODE_CUTSCENE && g_lpActMan->GetGlobal(eGLOBAL_COUNTDOWN) == 0) {
 			this->cutsceneActive = 0;
-			player->EnterSkate(0);
+			player->EnterSkate(eLANDING_NONE);
 		}
 	} else {
 		int animation = g_lpActMan->GetGlobal((eGLOBAL)(this->controllerIndex + eGLOBAL_CAMERAANIMATION_BASE));
@@ -753,7 +753,7 @@ void CPlayerInput::ResetState() {
 	this->state = ePLAYERINPUT_PAD;
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 	if (player != NULL) {
-		player->EnterSkate(0);
+		player->EnterSkate(eLANDING_NONE);
 	}
 }
 

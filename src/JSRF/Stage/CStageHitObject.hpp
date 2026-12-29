@@ -1,12 +1,7 @@
 /* JSRF Decompilation: JSRF/Stage/CStageHitObject.hpp
-Declarations for the object at 0x000B8230 (the action with vtable
-0x001CD998, CStageHitObject): one placed stage object of kind 6 that a
-CStageObjectSet makes for each of its children. A model (and a second model it
-shows once it was hit) that sits at its placement until something touches it,
-then falls, turns and comes to rest, plays a motion and fades out. It can
-make further actions of its own (the ids in its record). The shape of
-CMotionStageObject (CMotionStageObject) with a box collider as an alternative to the
-sphere.
+CStageHitObject (vtable 0x001CD998): a placed stage object with a sphere or a box that falls when it is
+touched, comes to rest, plays a motion and fades out. It may show a second model once it was hit, and makes
+the children that its record lists.
 */
 
 #ifndef CSTAGEHITOBJECT_HPP
@@ -18,15 +13,14 @@ sphere.
 #include "CSysTagManager.hpp" // CStageObjectManager
 #include "../../MUSASHI/MMatrix.hpp"
 
-// Record of the stage object file (FileGet type 6, kind 5, 6) that the
-// placement selects (0xF0 bytes)
+// The record of the stage object file that the placement selects
 struct StageHitRecord {
 	UINT      flags;          // 0x00
-	int       modelKey;       // 0x04, FileGet kind 2
+	int       modelKey;       // 0x04
 	int       model2Key;      // 0x08, the model shown after a hit, -1 for none
-	int       motionKey;      // 0x0C, FileGet kind 3, -1 for none
-	int       motion2Key;     // 0x10, FileGet kind 3, -1 for none
-	int       boxKey;         // 0x14, the corners of a box collider (FileGet kind 7), -1 for a sphere
+	int       motionKey;      // 0x0C, -1 for none
+	int       motion2Key;     // 0x10, -1 for none
+	int       boxKey;         // 0x14, the corners of a box collider, -1 for a sphere
 	float     gravity;        // 0x18
 	float     friction;       // 0x1C, fraction of the speed lost per contact
 	float     spinSpeedZ;       // below this speed along z the object settles its first turn
@@ -34,12 +28,11 @@ struct StageHitRecord {
 	float     turn[3];        // 0x28, degrees
 	float     rest[3];        // 0x34, the angle (degrees) the three axes turn back to
 	D3DVECTOR corners[8];     // 0x40, the model's box (the object's depth is taken from them)
-	int       children[16];  // 0xA0, ids of further stage objects this one makes, -1 for none
+	int       children[16];  // 0xA0, placement ids of the objects this one makes, -1 for none
 	D3DVECTOR offset;         // 0xE0
-	int       soundCue;       // 0xEC, sound for PlayObjectSound, -1 for none
+	int       soundCue;       // 0xEC, -1 for none
 };
 
-// The action with vtable 0x001CD998
 struct CStageHitObject : CActBase {
 	enum {
 		STATE_SET_UP,
@@ -74,13 +67,13 @@ struct CStageHitObject : CActBase {
 
 	int                   stateFrames;
 	int                   state;         // 0x48
-	int                   regionVisible; // 0x4C, set by the draw list when its region is visible
+	int                   regionVisible; // 0x4C
 	int                   inView;      // set when drawn in view this frame
-	int                   visible;       // 0x54, set when visible
-	int                   region;         // 0x58, handle from CStageRegions::FindRegion
+	int                   visible;       // 0x54
+	int                   region;         // 0x58
 	float                 lightValue;    // 0x5C, from GetLightValue
 	UINT                  fileIndex;     // 0x60
-	int                   soundHandle;      // last result of PlayObjectSound
+	int                   soundHandle;
 	CModel *   model;           // 0x68
 	CModel *   model2;          // 0x6C, shown after the hit
 	CModel *   shown;           // 0x70, the one in use
@@ -88,30 +81,30 @@ struct CStageHitObject : CActBase {
 	int                   unused_0x78;
 	Motion *  motion;        // 0x7C, the one in use
 	Motion *  motions[2];    // 0x80
-	Motion *  blend;         // 0x88, made by NewAnimation
+	Motion *  blend;         // 0x88, between the two motions, made by NewAnimation
 	float                 frame;         // 0x8C
-	float                 blendStartFrame;      // frame the blend started from
-	float                 blendWeight;      // blend, 0 to 1
+	float                 blendStartFrame;      // of the first motion
+	float                 blendWeight;      // 0 to 1
 	eACTID                childActions[16]; // 0x98, the actions made for the children
 	int                   childCount;    // 0xD8
 	float                 radius;        // 0xDC
 	int                   alpha;         // 0xE0
 	float                 matrix[16];    // 0xE4
-	int                   visibility;    // 0x124, result of GetModelVisibility
+	int                   visibility;    // 0x124, an eMODELVISIBILITY
 	float                 depth;         // 0x128, depth from GetModelVisibility, becomes m_fZ
 	DWORD                 unused_0x12C;
 	CollisionQuery        query;         // 0x130
 	SegmentHits                  contacts;
 	ColliderSphereQuery   sphereQuery;   // 0x184
 	ColliderSphere        collider;      // 0x1A8
-	ColliderBoxPart * boxTemplate;   // 0x1C0, FileGet kind 7
+	ColliderBoxPart * boxTemplate;   // 0x1C0
 	ColliderBoxQuery   boxQuery;      // 0x1C4
 	ColliderBox       box;           // 0x1E8
 	StageObjectPlacement placement;     // 0x200
 	StageHitRecord      data;          // 0x228
 	UINT                  flags;         // 0x318
 	D3DVECTOR             position;      // 0x31C
-	float                 lift;     // how far the model is lifted
+	float                 lift;     // of the model
 	int                   angles[3];     // 0x32C
 	int                   baseAngles[3]; // 0x338
 	float                 scale[3];      // 0x344

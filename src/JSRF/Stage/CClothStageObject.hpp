@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CClothStageObject.hpp
-Declarations for the object at 0x000ADE90 (the action with vtable
-0x001CD730, CClothStageObject): one placed stage object with a model, a
-CClothGrid made for that model and a collision sphere.
+CClothStageObject (vtable 0x001CD730): a placed stage object with a model, the CClothGrid made for it and a
+collision sphere.
 */
 
 #ifndef CCLOTHSTAGEOBJECT_HPP
@@ -12,43 +11,40 @@ CClothGrid made for that model and a collision sphere.
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery, CClothGrid
 #include "../../MUSASHI/MMatrix.hpp"
 
-// The callers pass a second argument 0, which GetRotationCoord ignores
+// the callers pass 0 for unused
 void GetRotationCoord(int * out, int unused);
 
 void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 
-// Record of the stage object file (FileGet type 6, kind 5, 0x11) that the
-// placement selects (0x68 bytes). gravity to lastWind are handed to the
-// CClothGrid.
+// The record of the stage object file that the placement selects; the CClothGrid takes gravity to lastWind.
 struct OneModelRecord {
 	DWORD     unused_0x00;
-	DWORD     modelKey;      // key of the model (FileGet kind 2)
+	DWORD     modelKey;
 	DWORD     unused_0x08;
 	DWORD     unused_0x0C;
 	DWORD     unused_0x10;
-	float     radius;      // radius, or 0 (or less) to take the model's
-	D3DVECTOR modelOffset;      // offset of the model from the placement
+	float     radius;      // 0 or less for the model's
+	D3DVECTOR modelOffset;      // from the placement
 	float     angles[3];     // 0x24, in degrees
 	float     gravity;
 	float     velocityScale;
 	float     anchorPull;
 	float     wobbleStrength;
 	float     windStrength;
-	float     sphereHeight;      // height of the collision sphere above the position
+	float     sphereHeight;      // of the collision sphere above the position
 	float     firstWind[3];
 	DWORD     unused_0x54;
 	float     lastWind[3];
 	DWORD     unused_0x64;
 };
 
-// The action with vtable 0x001CD730
 struct CClothStageObject : CActBase {
 	int                   unused_0x44;
 	StageObjectPlacement placement;   // 0x48
 	OneModelRecord      data;        // 0x70
-	int                   regionHandle;    // handle from CStageRegions::FindRegion
+	int                   regionHandle;
 	float                 lightValue;
-	int                   regionVisible; // set by the draw list when its region is visible
+	int                   regionVisible;
 	int                   visible;
 	UINT                  fileIndex;   // 0xE8
 	int                   unused_0xEC;
@@ -62,7 +58,7 @@ struct CClothStageObject : CActBase {
 	D3DVECTOR             velocity;    // 0x134
 	int                   alpha;       // 0x140
 	BYTE                  pad_0x144[0x184 - 0x144];
-	int                   visibility;   // result of GetModelVisibility
+	int                   visibility;   // an eMODELVISIBILITY
 	float                 depth;   // depth from GetModelVisibility, becomes m_fZ
 	int                   stateFrames;
 	int                   state;       // 0x190

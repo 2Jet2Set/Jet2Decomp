@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CWaterStageObject.cpp
-Object 0x000BE1B0-0x000BF0B6 (only 0x000BE1B0-0x000BEA7D are written here):
-the action CWaterStageObject (vtable 0x001CDB20) and the camera CReflectionCamera
-(vtable 0x001CDB60) that its constructor makes.
-Functions are in original address order except the constructor, defined first.
+CWaterStageObject, a sheet of water, and the camera of its reflection.
 */
 
 #include "CWaterStageObject.hpp"
@@ -20,8 +17,7 @@ static float g_bumpEnvMatrix[4] = { 0 };
 // Address: 0x00257C9C
 static UINT g_bumpEnvFlags = 0;
 
-// The record of the stage object file that the constructor copies (static
-// to the object) and the indices that select it
+// The record in work and the numbers that select it
 // Address: 0x00257CA0
 static WaterRecord g_waterRecord = { 0 };
 // Address: 0x00257CD4
@@ -31,7 +27,6 @@ static UINT g_waterFileIndex = 0;
 // Address: 0x00257CDC
 static UINT g_waterFile = 0;
 
-// A vertex of the reflection (0x18 bytes)
 struct ReflectionVertex {
 	float x, y, z;
 	DWORD color;
@@ -40,13 +35,9 @@ struct ReflectionVertex {
 
 // Address: 0x000BEA80
 // Status: matching
-// Defined first on purpose; see the unit header. Copies the placement and the
-// record it selects, and makes the model, the collision object (registered
-// once) and, for the records of kind 1, the boxes that follow the object,
-// each a collider of eight corners moved by the placement. When the record
-// asks for it the action also makes the reflection: the camera that renders it (CReflectionCamera, constructor inline) and the vertex buffer it is drawn with,
-// four vertices of 25 units around the origin. Without a model the action
-// deletes itself.
+// Copies the placement and the record it selects, and makes the model and the collision object. A record of
+// kind 1 also has boxes around the water; any kind but 0 has a reflection, a quad of 50 units with the
+// picture that a CReflectionCamera takes. Without a model the action deletes itself.
 CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	this->placement = *placement;
@@ -131,7 +122,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 				{ 25.0f, 0.0f, 25.0f, 0x80FFFFFF, 256.0f, 256.0f }
 			};
 			WORD indices[6] = { 0, 1, 2, 1, 3, 2 };
-			// the last two words of the description are left unset
+			// the last two words are left unset
 			MeshDescription desc;
 			desc.vertices = (BYTE *)vertices;
 			desc.vertexCount = 4;
@@ -180,8 +171,6 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 
 // Address: 0x000BE1B0
 // Status: matching
-// Releases the collision object, the six boxes, the texture key and the
-// vertex buffer of the reflection.
 CWaterStageObject::~CWaterStageObject() {
 	if (this->collisionTree != NULL) {
 		g_collisionManager.RemoveObject(this->collisionObject);
@@ -200,9 +189,8 @@ CWaterStageObject::~CWaterStageObject() {
 
 // Address: 0x000BE280
 // Status: matching
-// Bobs the object, moves its phase on, registers its collision and takes the positions and distances of the
-// first four players. With a reflection and at most two players it also takes the place of the first camera,
-// puts the reflection under the first player and queues the boxes.
+// Bobs the object and moves its waves on. With a reflection and at most two players, the reflection follows
+// player 1 and the boxes are queued.
 void CWaterStageObject::Exec0Default() {
 	this->playerCount = 0;
 	this->playersFound = 0;
@@ -255,7 +243,7 @@ void CWaterStageObject::Exec0Default() {
 
 // Address: 0x000BE480
 // Status: matching
-// Notes whether a player touches any of the boxes (a result of type 0).
+// Notes whether a player touches a box.
 void CWaterStageObject::Exec1Default() {
 	if (this->hasReflection != 0 && this->playersFound <= 2) {
 		this->boxTouched = 0;
@@ -269,8 +257,7 @@ void CWaterStageObject::Exec1Default() {
 
 // Address: 0x000BE4E0
 // Status: matching
-// Phase 7 places the object and gives the action the depth 10; phase 8 draws the model alpha blended and
-// unlit and, while a player touches one of the boxes, the reflection.
+// Draws the water in the second layer's sorted phase and, while a player touches a box, the reflection over it.
 void CWaterStageObject::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:
@@ -366,20 +353,18 @@ void CWaterStageObject::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Inline and defined late: the constructor above waits for it, so both scalar deleting destructors come out first.
+// behind the constructor above, which uses it: ahead of it the functions come out in another order
 inline CReflectionCamera::CReflectionCamera(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CDrawBase(lpParent, ActID, Flags) {
 }
 
 // Address: 0x000BE8F0
 // Status: matching
-// Empty: the vtable store and a jump to ~CActBase.
 CReflectionCamera::~CReflectionCamera() {
 }
 
 // Address: 0x000BE900
 // Status: matching
-// Takes the place of the parent's reflection.
 void CReflectionCamera::Exec1Default() {
 	CWaterStageObject * owner = (CWaterStageObject *)this->getParentAction();
 	this->cameraPosition[0] = owner->reflectionPosition.x;
@@ -390,7 +375,7 @@ void CReflectionCamera::Exec1Default() {
 
 // Address: 0x000BE930
 // Status: matching
-// In phase 0x13 renders the scene into the texture of the parent's reflection: looks straight up from 200 units under the surface, which is the near plane, and draws the children.
+// Takes the reflection's picture: straight up from 200 units below it, with the near plane in the surface.
 void CReflectionCamera::DrawListDefault(unsigned phase) {
 	CWaterStageObject * owner = (CWaterStageObject *)this->getParentAction();
 	if (phase == eDRAWPHASE_CAMERA) {
@@ -413,14 +398,10 @@ void CReflectionCamera::DrawListDefault(unsigned phase) {
 
 // Address: 0x000BEA40
 // Status: matching
-// CWaterStageObject::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x000BEA60
 // Status: matching
-// CReflectionCamera::`scalar_deleting_destructor', generated with the vtable.
 
-// Slots 4 to 6 and 12: folded into the identical bodies at 0x000AECC0,
-// 0x000AEE80 and 0x000B3DE0. Slot 15 is the empty default.
 inline void CWaterStageObject::Exec0Event() {
 	this->Exec0Default();
 }

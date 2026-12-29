@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/Explosion.cpp
-Object 0x000C6B90-0x000C723F: the explosions CExplosion (vtable
-0x001CE078) and its four kinds CLargeExplosion, CSmallExplosion, CLargeExplosion2,
-CSmallExplosion2 (vtables 0x001CE0B8, 0x001CE0F8, 0x001CE138, 0x001CE178, 0x40
-bytes apart) with the function that makes one of a kind (0x000C70A0).
+The explosions, which hurt the player who touches them: two large ones with a sound and two small ones
+without.
 */
 
 #include "Explosion.hpp"
@@ -24,12 +22,11 @@ void CExplosion::Exec0Default() {
 		this->SetDeleteChild(this->m_lpChild);
 	}
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
-	if (player != NULL && player->invulnerableTimer == 0) {
+	if (player != NULL && player->invulnerableTimer == 0) {   // only player 1 counts, in a versus game too
 		g_collisionManager.addColliderSphereQuery(&this->query);
 	}
 }
 
-// The spheres of the colliders of the four kinds (radius 40, 20, 40, 20)
 // Address: 0x00216240
 static ColliderSpherePart g_largeExplosionSphere = { { 0.0f, 0.0f, 0.0f, 40.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_EFFECT };
 // Address: 0x00216264
@@ -41,7 +38,6 @@ static ColliderSpherePart g_smallExplosion2Sphere = { { 0.0f, 0.0f, 0.0f, 20.0f 
 
 // Address: 0x000C6C40
 // Status: matching
-// Starts effect 0x21 at the position, lasts 120 frames and plays sound 0x22.
 CLargeExplosion::CLargeExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position)
 	: CExplosion(lpParent, ActID, Flags) {
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -62,7 +58,6 @@ CLargeExplosion::CLargeExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 
 // Address: 0x000C6D60
 // Status: matching
-// Effect 0x20, 60 frames, no sound.
 CSmallExplosion::CSmallExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position)
 	: CExplosion(lpParent, ActID, Flags) {
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -82,7 +77,6 @@ CSmallExplosion::CSmallExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 
 // Address: 0x000C6E70
 // Status: matching
-// Effect 0x23, 120 frames and sound 0x22.
 CLargeExplosion2::CLargeExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position)
 	: CExplosion(lpParent, ActID, Flags) {
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -103,7 +97,6 @@ CLargeExplosion2::CLargeExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG F
 
 // Address: 0x000C6F90
 // Status: matching
-// Effect 0x22, 60 frames, no sound.
 CSmallExplosion2::CSmallExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position)
 	: CExplosion(lpParent, ActID, Flags) {
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -123,8 +116,7 @@ CSmallExplosion2::CSmallExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG F
 
 // Address: 0x000C70A0
 // Status: matching
-// Makes the object of the kind (0 to 3); without a parent it belongs to the
-// mission (action 9).
+// Makes an explosion; without a parent it belongs to the mission.
 void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind) {
 	if (parent == NULL) {
 		parent = g_lpActMan->GetAction(eACTID_MISSION);
@@ -145,11 +137,6 @@ void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind) {
 	}
 }
 
-// 0x000C71F0 is the scalar deleting destructor of CExplosion (slot 0 of
-// its vtable). 0x000C7210 (a jump to the destructor above) and 0x000C7220 are
-// the implicit destructor and scalar deleting destructor of the four kinds,
-// which the linker folded into one body each.
-
 // Address: 0x000C71F0
 // Status: matching
 // CExplosion::`scalar_deleting_destructor', generated with the vtable.
@@ -157,13 +144,9 @@ void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind) {
 // Address: 0x000C7210
 // Status: matching
 // Symbol: ??1CLargeExplosion@@UAE@XZ
-// The implicit destructor of the four kinds (a jump to ~CExplosion), folded
-// into one body.
+// The implicit destructor of the four kinds
 
 // Address: 0x000C7220
 // Status: matching
 // Symbol: ??_GCSmallExplosion2@@UAEPAXI@Z
-// The scalar deleting destructor of the four kinds, folded into one body.
-// The copy kept
-// lies behind the destructor kept, so it is not the first kind's: each
-// kind's comes out ahead of its destructor.
+// The scalar deleting destructor of the four kinds

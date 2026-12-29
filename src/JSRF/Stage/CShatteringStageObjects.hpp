@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CShatteringStageObjects.hpp
-Declarations for the object at 0x000AA180 (see CShatteringStageObjects.cpp): the set
-CShatteringStageObjects (vtable 0x001CD658) of placed stage objects that rest until
-they are hit, fly off and end with an effect and a sound at the first contact with
-the stage.
+CShatteringStageObjects (vtable 0x001CD658): a set of placed stage objects that fly off when they are hit and
+break, with an effect and a sound, at their first contact with the stage.
 */
 
 #ifndef CSHATTERINGSTAGEOBJECTS_HPP
@@ -18,38 +16,35 @@ the stage.
 
 
 
-// Helpers of the stage object actions (cdecl unless noted)
 int GetModelVisibility(struct CModel * model, float * out);
 float DepthFade(float value);
 int   PickContact(SegmentHits * query, void * * out);
 int   AddTurn(int angle, int delta);
 int   PlayObjectSound(UINT fileIndex, int soundSet, int offset, D3DVECTOR * position, int previous);
 
-// Record of the stage object file (FileGet type 6, kind 5, entry 1, 0x30 bytes)
-// of one object of  CShatteringStageObjects
+// The record of the stage object file that the placement of an object selects
 struct ShatteringObjectRecord {
-	DWORD     modelKey;           // key of the model (FileGet kind 2)
-	int       impactEffect;           // kind of the effect at the end, for CEffectManager
-	int       trailEffect;           // kind of the effect in flight, -1 for none
+	DWORD     modelKey;
+	int       impactEffect;           // an eEFFECT
+	int       trailEffect;           // an eEFFECT, -1 for none
 	int       soundCue;           // -1 for none
 	DWORD     unused_0x10;
 	float     gravity;           // gravity
 	DWORD     unused_0x18;
 	UINT      flags;              // 0x1C
-	D3DVECTOR trailOffset;              // place of the effect on the object
-	float     radius;           // radius, or 0 to take the model's
+	D3DVECTOR trailOffset;              // on the object
+	float     radius;           // 0 to take the model's
 };
 
-// One object of CShatteringStageObjects (0x1BC bytes)
 struct ShatteringObject {
 	UINT                  flags;          // 0x00
-	int                   fallFrames;       // frames in state 3
+	int                   fallFrames;       // in STATE_FALL
 	int                   state;          // 0x08
 	int                   regionVisible;
 	int                   inView;
 	StageObjectPlacement placement;      // 0x14
 	ShatteringObjectRecord         data; // 0x3C
-	int                   regionHandle;       // handle from CStageRegions::FindRegion
+	int                   regionHandle;
 	float                 lightValue;
 	CModel * model;       // 0x74
 	int                   impactEffectHandle;
@@ -74,8 +69,6 @@ struct ShatteringObject {
 	ColliderSphere        collider;       // 0x1A4
 };
 
-// The action with vtable 0x001CD658: a set of placed stage objects that
-// stage objects of CFallingStageObjects and fade out
 struct CShatteringStageObjects : CActBase {
 	enum {
 		STATE_SET_UP,

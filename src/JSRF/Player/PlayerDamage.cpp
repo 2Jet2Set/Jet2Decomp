@@ -124,7 +124,7 @@ void CPlayer::UpdateCrawl() {
 		this->requestedAnimation = 0xA7;
 	}
 	if (GetButtons() & ePLAYERBUTTON_JUMPPRESSED) {
-		this->dropFrames -= this->stats->dropRateHeld * 60.0f;
+		this->dropFrames -= this->stats->dropRatePressed * 60.0f;
 	} else {
 		this->dropFrames -= this->stats->dropRate * 60.0f;
 	}
@@ -154,7 +154,7 @@ void CPlayer::UpdateRise() {
 	MoveStep(&angle, NULL);
 	ClearOverlayState();
 	if (this->animationDone != 0) {
-		EnterSkate(1);
+		EnterSkate(eLANDING_PLAIN);
 	}
 }
 

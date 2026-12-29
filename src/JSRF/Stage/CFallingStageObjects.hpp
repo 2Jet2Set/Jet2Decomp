@@ -1,11 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CFallingStageObjects.hpp
-Declarations for the object at 0x000A82D0 : the mission
-manager's child 0xB, two CPlayer helpers and the constructor and destructor of
-the action with vtable 0x001CD608 (CFallingStageObjects, a set of placed stage objects
-that fall, bounce off the stage and come to rest; its other methods are in
-CShatteringStageObjects). Its scalar deleting destructor (0x000A9810) is generated with
-the vtable here, so its claim is in CFallingStageObjects.cpp although the original
-places it among the methods.
+CFallingStageObjects (vtable 0x001CD608): a set of placed stage objects that fall when they are touched,
+bounce off the stage and come to rest.
 */
 
 #ifndef CFALLINGSTAGEOBJECTS_HPP
@@ -17,12 +12,11 @@ places it among the methods.
 #include "CSysTagManager.hpp" // CStageObjectManager
 #include "../../MUSASHI/MMatrix.hpp"
 
-// Record of the stage object file (FileGet type 6, kind 5, 0x40 bytes) that
-// the placement of an object selects
+// The record of the stage object file that the placement of an object selects
 struct FallingObjectRecord {
-	DWORD  modelKey;           // key of the model (FileGet kind 2)
+	DWORD  modelKey;
 	DWORD  unused_0x04;
-	int    collisionKey;           // key of the collision file (FileGet kind 4), -1 for none
+	int    collisionKey;           // -1 for none
 	float  gravity;
 	float  friction;
 	float  rollThresholdZ;
@@ -35,7 +29,7 @@ struct FallingObjectRecord {
 	BYTE   pad_0x30[0x40 - 0x30];
 };
 
-// Placement of one object in the stage (0x28 bytes, the table the constructor gets)
+// The placement of one object
 struct StageObjectPlacement {
 	D3DVECTOR position;        // 0x00
 	int       angles[3];       // 0x0C
@@ -43,7 +37,6 @@ struct StageObjectPlacement {
 	UINT      id;              // 0x24, file number * 0x400 + index in the file
 };
 
-// One object of CFallingStageObjects (0x1CC bytes)
 struct FallingObject {
 	UINT                  flags;          // 0x00
 	DWORD                 fallFrames;
@@ -55,7 +48,7 @@ struct FallingObject {
 	int                   soundHandle;
 	StageObjectPlacement placement;      // 0x20
 	FallingObjectRecord      data;           // 0x48
-	int                   regionHandle;       // handle from CStageRegions::FindRegion
+	int                   regionHandle;
 	float                 lightValue;
 	CModel * model;       // 0x90
 	D3DVECTOR             position;       // 0x94
@@ -68,18 +61,16 @@ struct FallingObject {
 	int                   alpha;
 	float                 matrix[16];     // 0xE4
 	int                   visibility;
-	float                 depth;      // depth of the model, becomes the action's m_fZ
+	float                 depth;      // becomes the action's m_fZ
 	CollisionQuery        query;          // 0x12C
 	SegmentHits           traceHits;      // 0x170
 	ColliderSphereQuery   sphereQuery;    // 0x180
 	ColliderSphere        collider;       // 0x1A4
-	CollisionTreeNode *                collisionFile;      // collision file (FileGet kind 4)
-	ObjectCollisionNode *                collisionObject;      // its collision object (CSysColiManager::MakeObject)
-	ObjectCollisionEntry collisionEntry;   // registered each frame with CSysColiManager
+	CollisionTreeNode *                collisionFile;
+	ObjectCollisionNode *                collisionObject;
+	ObjectCollisionEntry collisionEntry;
 };
 
-// The action with vtable 0x001CD608: a set of placed stage objects that fall,
-// bounce off the stage and rest
 struct CFallingStageObjects : CActBase {
 	enum {
 		STATE_SET_UP,

@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/CTumblingStageObjects.hpp
-Declarations for the object at 0x000AB2A0 (see CTumblingStageObjects.cpp): the set
-CTumblingStageObjects (vtable 0x001CD6A0) of placed stage objects that are thrown
-when touched, tip over, bounce, slide and come to rest.
+CTumblingStageObjects (vtable 0x001CD6A0): a set of placed stage objects that are thrown when they are
+touched, tip over, slide and come to rest.
 */
 
 #ifndef CTUMBLINGSTAGEOBJECTS_HPP
@@ -13,8 +12,7 @@ when touched, tip over, bounce, slide and come to rest.
 #include "../../MUSASHI/MMatrix.hpp"
 
 
-// The parameter block of the factory MakeStageObjects: a placement and the kind
-// of object (the factory's second argument is repeated after the placement)
+// A stage object to make: its kind and placement
 struct StageObjectSpawn {
 	StageObjectPlacement placement;
 	int                   kind;
@@ -25,33 +23,30 @@ struct StageObjectSpawnList {
 	UINT               count;
 };
 
-// Record of the stage object file (FileGet kind 5, entry 2, 0x30 bytes) that
-// selects the object: the layout of ShatteringObjectRecord, with the members that the
-// set reads as floats declared as such
+// The record of the stage object file that the placement of an object selects
 struct TumblingObjectRecord {
-	DWORD     modelKey;           // key of the model (FileGet kind 2)
+	DWORD     modelKey;
 	int       unused_0x04;
-	int       trailEffect;           // kind of the effect in flight, -1 for none
+	int       trailEffect;           // an eEFFECT, -1 for none
 	int       soundCue;           // -1 for none
 	float     tiltAngle;
 	float     gravity;
 	float     friction;
 	UINT      flags;              // 0x1C
-	D3DVECTOR trailOffset;              // place of the effect on the object
-	float     colliderRadius;           // radius, or 0 to take the model's
+	D3DVECTOR trailOffset;              // on the object
+	float     colliderRadius;           // 0 to take the model's
 };
 
-// One object of CTumblingStageObjects (0x1D0 bytes)
 struct TumblingObject {
 	UINT                  flags;          // 0x00
-	int                   fallFrames;         // frames in state 3
+	int                   fallFrames;         // in STATE_FALL
 	int                   state;          // 0x08
-	int                   regionVisible;       // seen by the draw list
+	int                   regionVisible;
 	int                   drawn;
 	int                   inView;
 	StageObjectPlacement placement;      // 0x18
 	TumblingObjectRecord         data;  // 0x40
-	int                   regionHandle;       // handle from CStageRegions::FindRegion
+	int                   regionHandle;
 	float                 lightValue;
 	CModel * model;       // 0x78
 	D3DVECTOR             position;       // 0x7C
@@ -64,7 +59,7 @@ struct TumblingObject {
 	int                   tiltsLeft;
 	int                   spinAngle;
 	float                 spinSpeed;
-	int                   trailEffectHandle;       // tag of the effect in CEffectManager, -1 for none
+	int                   trailEffectHandle;       // -1 for none
 	D3DVECTOR             trailDirection;
 	UINT                  fileIndex;      // 0xE4
 	int                   soundHandle;
@@ -72,16 +67,14 @@ struct TumblingObject {
 	int                   alpha;          // 0xF0
 	float                 matrix[16];     // 0xF4
 	int                   visibility;
-	float                 depth;      // depth of the model, becomes the action's m_fZ
-	eACTID                childActID;     // 0x13C, the action the factory made
+	float                 depth;      // becomes the action's m_fZ
+	eACTID                childActID;     // 0x13C, the bouncing object on top, for two models
 	CollisionQuery        query;          // 0x140
 	SegmentHits           traceHits;      // 0x184
 	ColliderSphereQuery   sphereQuery;    // 0x194
 	ColliderSphere        collider;       // 0x1B8
 };
 
-// The action with vtable 0x001CD6A0: a set of placed stage objects that are thrown when
-// touched, tip over, bounce, slide and come to rest
 struct CTumblingStageObjects : CActBase {
 	enum {
 		STATE_SET_UP,
@@ -123,11 +116,10 @@ struct CTumblingStageObjects : CActBase {
 	void ThrowObject(UINT index, UINT unused, D3DVECTOR * direction);
 };
 
-// Makes the object of the given kind (0 to 7) for a set of placements and
-// returns its action ID
+// Makes the action for a set of placements by the kind, 0 to 7, and returns its id
 eACTID MakeStageObjects(CActBase * lpParent, UINT kind, void * placements, UINT count);
 
-// A second random number generator, used for the speed of the shards
+// A random number generator of the stage objects' own
 extern FRNG g_stageObjectRng;
 
 #endif
