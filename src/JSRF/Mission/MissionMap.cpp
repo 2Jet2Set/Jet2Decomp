@@ -196,7 +196,7 @@ void CMissionMap::StepPath() {
 void CMissionMap::DrawPath() {
     if (this->hasPath != 0 && this->path != NULL) {
         PushMatrix();
-        if (this->map != NULL) TranslateNegativeCoord(this->map->meshes[1].nodeMatrix.m);
+        if (this->map != NULL) TranslateNegativeCoord(&this->map->meshes[1].placement.position.x);
         g_pMGameGLInterface->SetDepthBias(0.0f);
         for (int i = 0; i < this->pathIndex - 1; i++) {
             PushMatrix();

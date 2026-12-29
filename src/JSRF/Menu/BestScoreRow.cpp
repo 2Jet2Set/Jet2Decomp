@@ -44,11 +44,11 @@ CBestScoreRow::CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		SET_MODEL_FLAG(this->portrait, eMODELFLAG_LIT, FALSE);
 		SET_MODEL_FLAG(this->portrait, eMODELFLAG_CULLED, FALSE);
 		PushIdentityMatrix();
-		TranslateNegativeCoord((float *)&this->portrait->meshes->nodeMatrix);
+		TranslateNegativeCoord(&this->portrait->meshes->placement.position.x);
 		TranslateCoord(&g_bestScorePlaces[this->row].x);
-		TranslateCoord((float *)&this->portrait->meshes->nodeMatrix);
+		TranslateCoord(&this->portrait->meshes->placement.position.x);
 		Scale(0.45f, 0.45f, 0.45f);
-		TranslateNegativeCoord((float *)&this->portrait->meshes->nodeMatrix);
+		TranslateNegativeCoord(&this->portrait->meshes->placement.position.x);
 		StoreMatrix(this->matrix);
 		PopMatrix();
 	}

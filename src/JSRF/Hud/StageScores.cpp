@@ -205,7 +205,7 @@ void CStageScores::DrawListDefault(unsigned phase) {
 		PushMatrix();
 		if (this->preview != NULL) {
 			TranslateNegativeCoord(&this->preview->meshes->sphere.x);
-			TranslateNegativeCoord(this->preview->meshes->nodeMatrix.m);
+			TranslateNegativeCoord(&this->preview->meshes->placement.position.x);
 			Translate(8.655578f, -40.618755f, 2.0f);
 			this->preview->Draw(NULL, 0.0f);
 		}

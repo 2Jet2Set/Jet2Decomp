@@ -196,9 +196,9 @@ void CCountdown::DrawListDefault(unsigned phase) {
                     if (0.0f < this->alpha[i]) {
                         if (this->alpha[i] < 1.0f) this->sprites[i]->SetPartColour(rint(this->alpha[i] * 255.0f) << 24 | 0xFFFFFF);
                         if (this->alpha[i] > 0.0f) {
-                            TranslateCoord(this->sprites[i]->meshes->nodeMatrix.m);
+                            TranslateCoord(&this->sprites[i]->meshes->placement.position.x);
                             Scale(this->size[i] * 3.0f + 1.5f, this->size[i] * 3.0f + 1.5f, this->size[i] * 3.0f + 1.5f);
-                            TranslateNegativeCoord(this->sprites[i]->meshes->nodeMatrix.m);
+                            TranslateNegativeCoord(&this->sprites[i]->meshes->placement.position.x);
                             this->sprites[i]->Draw(NULL, 0.0f);
                         }
                     }

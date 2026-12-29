@@ -121,7 +121,7 @@ void CCityMap::DrawListCoveredPause(unsigned pass) {
                 if (this->stagePieces[i] != NULL) this->stagePieces[i]->Draw(NULL, 0.0f);
                 if (this->stageNames[i] != NULL) {
                     PushMatrix();
-                    TransformVertex(&projected.x, (float *)&this->stagePieces[i]->meshes->nodeMatrix);
+                    TransformVertex(&projected.x, &this->stagePieces[i]->meshes->placement.position.x);
                     g_pMGameGLInterface->ProjectToScreen(screen, &projected);
                     PopMatrix();
                     PushIdentityMatrix();

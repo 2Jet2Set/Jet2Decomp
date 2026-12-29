@@ -100,7 +100,7 @@ void CClothGrid::PlaceNodesOnMeshes() {
 	PushIdentityMatrix();
 	for (UINT i = 0; i < this->model->matrixCount; i++) {
 		PushMatrix();
-		TranslateCoord(&mesh->nodeMatrix.m[0]);
+		TranslateCoord(&mesh->placement.position.x);
 		node = &this->nodes[mesh->matrix];
 		TransformVertex(&node->position.x, NULL);
 		// z first: in the order x, y, z, or as struct copies, it compiles differently
@@ -139,7 +139,7 @@ void CClothGrid::StepNodes() {
 	// the anchors, where the object is now
 	for (i = 0; i < this->model->matrixCount; i++) {
 		PushMatrix();
-		TranslateCoord(&this->model->meshes[i].nodeMatrix.m[0]);
+		TranslateCoord(&this->model->meshes[i].placement.position.x);
 		TransformVertex(&this->nodes[i].anchor.x, NULL);
 		TransformNormal(&this->nodes[i].up.x, &this->nodes[i].alongDir.x);
 		TransformNormal(winds[0], this->winds[0]);

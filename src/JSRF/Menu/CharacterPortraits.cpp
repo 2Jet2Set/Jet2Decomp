@@ -148,7 +148,7 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 				continue;
 			}
 			PushMatrix();
-			TranslateNegativeCoord((float *)&(*portrait)->meshes->nodeMatrix);
+			TranslateNegativeCoord(&(*portrait)->meshes->placement.position.x);
 			TranslateCoord(place);
 			if (menu->GetPageSelection(ePAUSEPAGE_CHARACTERS) != i) {
 				if (menu->GetItemValue(ePAUSEPAGE_CHARACTERS, i) == 0) {

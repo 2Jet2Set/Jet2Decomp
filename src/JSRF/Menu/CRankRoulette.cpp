@@ -126,11 +126,11 @@ void CRankRoulette::DrawListDefault(unsigned phase) {
 					this->sprites[this->index]->SetPartColour(rint(this->fade * 127.5f) << 24 | 0xDCDC);
 				}
 				if (scale > 1.0f) {
-					TranslateCoord(this->sprites[this->index]->meshes->nodeMatrix.m);
+					TranslateCoord(&this->sprites[this->index]->meshes->placement.position.x);
 					TranslateCoord(&this->sprites[this->index]->meshes->sphere.x);
 					Scale(scale, scale, 1.0f);
 					TranslateNegativeCoord(&this->sprites[this->index]->meshes->sphere.x);
-					TranslateNegativeCoord(this->sprites[this->index]->meshes->nodeMatrix.m);
+					TranslateNegativeCoord(&this->sprites[this->index]->meshes->placement.position.x);
 				}
 				this->sprites[this->index]->Draw(NULL, 0.0f);
 				PopMatrix();

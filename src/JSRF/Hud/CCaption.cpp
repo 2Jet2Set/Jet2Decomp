@@ -647,11 +647,11 @@ void CCaption::DrawSingle() {
 		}
 		if (this->drawFlags & DRAW_IN_VIEWPORT) {
 			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
-			TranslateCoord(this->backModel->meshes->nodeMatrix.m);
+			TranslateCoord(&this->backModel->meshes->placement.position.x);
 			TranslateCoord(&this->backModel->meshes->sphere.x);
 			Scale(this->scale, this->scale, this->scale);
 			TranslateNegativeCoord(&this->backModel->meshes->sphere.x);
-			TranslateNegativeCoord(this->backModel->meshes->nodeMatrix.m);
+			TranslateNegativeCoord(&this->backModel->meshes->placement.position.x);
 		}
 		this->backModel->Draw(this->animation, this->frame);
 		if (this->backAlpha < 1.0f) {
@@ -664,11 +664,11 @@ void CCaption::DrawSingle() {
 		}
 		if (this->drawFlags & DRAW_IN_VIEWPORT) {
 			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
-			TranslateCoord(this->models[0]->meshes->nodeMatrix.m);
+			TranslateCoord(&this->models[0]->meshes->placement.position.x);
 			TranslateCoord(&this->models[0]->meshes->sphere.x);
 			Scale(this->scale, this->scale, this->scale);
 			TranslateNegativeCoord(&this->models[0]->meshes->sphere.x);
-			TranslateNegativeCoord(this->models[0]->meshes->nodeMatrix.m);
+			TranslateNegativeCoord(&this->models[0]->meshes->placement.position.x);
 		}
 		this->models[0]->Draw(0, 0);
 		if (this->alpha < 1.0f) {
@@ -729,11 +729,11 @@ void CCaption::DrawLayered() {
 				this->models[0]->Draw(this->animation3, this->frame3);
 			} else if (this->state == STATE_WORDS_FADE_IN) {
 				float s = (3.0f - (this->alpha + this->alpha)) * this->scale;
-				TranslateCoord(this->models[0]->meshes->nodeMatrix.m);
+				TranslateCoord(&this->models[0]->meshes->placement.position.x);
 				TranslateCoord(&this->models[0]->meshes->sphere.x);
 				Scale(s, s, s);
 				TranslateNegativeCoord(&this->models[0]->meshes->sphere.x);
-				TranslateNegativeCoord(this->models[0]->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(&this->models[0]->meshes->placement.position.x);
 				this->models[0]->Draw(0, 0);
 			}
 			PopMatrix();
@@ -750,11 +750,11 @@ void CCaption::DrawLayered() {
 			PushMatrix();
 			if (this->drawFlags & DRAW_IN_VIEWPORT) {
 				TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
-				TranslateCoord(this->models[0]->meshes->nodeMatrix.m);
+				TranslateCoord(&this->models[0]->meshes->placement.position.x);
 				TranslateCoord(&this->models[0]->meshes->sphere.x);
 				Scale(this->scale, this->scale, this->scale);
 				TranslateNegativeCoord(&this->models[0]->meshes->sphere.x);
-				TranslateNegativeCoord(this->models[0]->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(&this->models[0]->meshes->placement.position.x);
 			}
 			g_pMGameGLInterface->SetDepthBias(-26.0f);
 			this->models[0]->Draw(0, 0);

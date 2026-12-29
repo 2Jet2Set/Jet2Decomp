@@ -46,7 +46,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			this->model->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 			ModelMesh * front = FindNthMesh(this->model->meshes, 1);
 			ModelMesh * rear = FindNthMesh(this->model->meshes, 3);
-			this->drive.length = FAbs(rear->nodeMatrix.m[2] - front->nodeMatrix.m[2]);
+			this->drive.length = FAbs(rear->placement.position.z - front->placement.position.z);
 		}
 		if (this->model == NULL) {
 			this->SetDelete(this);
@@ -315,23 +315,23 @@ void CTrackCar::DrawListDefault(unsigned phase) {
 				StoreMatrix(this->model->matrices[0].m);
 				ModelMesh * node = FindNthMesh(this->model->meshes, 2);
 				PushMatrix();
-				TranslateCoord(node->nodeMatrix.m);
+				TranslateCoord(&node->placement.position.x);
 				RotateCoord(this->prevPartAngles[0], 0);
-				TranslateNegativeCoord(node->nodeMatrix.m);
+				TranslateNegativeCoord(&node->placement.position.x);
 				StoreMatrix(this->model->matrices[2].m);
 				PopMatrix();
 				node = FindNthMesh(this->model->meshes, 1);
 				PushMatrix();
-				TranslateCoord(node->nodeMatrix.m);
+				TranslateCoord(&node->placement.position.x);
 				RotateCoord(this->prevPartAngles[0], 0);
-				TranslateNegativeCoord(node->nodeMatrix.m);
+				TranslateNegativeCoord(&node->placement.position.x);
 				StoreMatrix(this->model->matrices[1].m);
 				PopMatrix();
 				node = FindNthMesh(this->model->meshes, 3);
 				PushMatrix();
-				TranslateCoord(node->nodeMatrix.m);
+				TranslateCoord(&node->placement.position.x);
 				RotateX(this->prevPartAngles[0][0]);
-				TranslateNegativeCoord(node->nodeMatrix.m);
+				TranslateNegativeCoord(&node->placement.position.x);
 				StoreMatrix(this->model->matrices[3].m);
 				PopMatrix();
 				PushMatrix();

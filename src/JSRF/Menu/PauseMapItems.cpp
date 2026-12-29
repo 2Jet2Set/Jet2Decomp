@@ -175,7 +175,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 		}
 		PushMatrix();
 		if (this->map != NULL) {
-			TranslateCoord(this->map->meshes[1].nodeMatrix.m);
+			TranslateCoord(&this->map->meshes[1].placement.position.x);
 		}
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;

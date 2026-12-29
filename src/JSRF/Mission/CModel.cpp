@@ -827,7 +827,7 @@ void CModel::DrawOutlinesAt(ModelMatrix * matrices) {
 // with *index, and leaves *cursor at the last mesh written.
 void CModel::BuildTree(ModelNode * node, ModelMesh * * cursor, int * index) {
 	ModelMesh * mesh = *cursor;
-	(*cursor)->nodeMatrix = node->matrix;
+	(*cursor)->placement = node->placement;
 	(*cursor)->sphere = node->sphere;
 	(*cursor)->matrix = *index;
 	(*index)++;
@@ -922,7 +922,7 @@ BOOL CModel::IsVisible() {
 	sphere.y = mesh->sphere.y;
 	sphere.z = mesh->sphere.z;
 	sphere.w = mesh->sphere.w;
-	TranslateCoord(mesh->nodeMatrix.m);
+	TranslateCoord(&mesh->placement.position.x);
 	TransformVertex(&sphere.x, &sphere.x);
 	return g_pMGameGLInterface->SphereVisibility(&sphere);
 }
@@ -972,7 +972,7 @@ void CModel::SetShaderConstants() {
 void CModel::LoadMeshMatrix(UINT index) {
 	if (!(this->flags & 4) && index < this->matrixCount) {
 		LoadMatrix(this->matrices[index].m);
-		TranslateCoord(this->meshes[index].nodeMatrix.m);
+		TranslateCoord(&this->meshes[index].placement.position.x);
 	}
 }
 

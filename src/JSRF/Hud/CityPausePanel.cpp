@@ -143,7 +143,7 @@ void CMissionMap::DrawListDefault(unsigned pass) {
             g_lightStack.SetPart(&light);
             g_lightStack.ApplyPartLights(FALSE);
             PushMatrix();
-            if (this->map != NULL) TranslateCoord(this->map->meshes[1].nodeMatrix.m);
+            if (this->map != NULL) TranslateCoord(&this->map->meshes[1].placement.position.x);
             this->DrawMapItems();
             this->DrawTagMarkers();
             this->DrawTalkMarkers();

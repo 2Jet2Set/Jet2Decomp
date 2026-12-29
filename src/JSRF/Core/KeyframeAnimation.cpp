@@ -742,7 +742,7 @@ void DrawMeshTreeAtKeys(CModel * drawer, ModelMesh * mesh, AnimCursor * cursor) 
 		AngleTriple * rotation = cursor->keys->arrays.rotation;
 		D3DVECTOR * scale = cursor->keys->arrays.scale;
 		PushMatrix();
-		TranslateCoord(mesh->nodeMatrix.m);
+		TranslateCoord(&mesh->placement.position.x);
 		if (cursor->keys->channels & eANIMCHANNEL_TRANSLATION) {
 			D3DVECTOR v;
 			vLerp(&v, &translation[cursor->from], &translation[cursor->to], cursor->t);
@@ -762,7 +762,7 @@ void DrawMeshTreeAtKeys(CModel * drawer, ModelMesh * mesh, AnimCursor * cursor) 
 			vLerp(&v, &scale[cursor->from], &scale[cursor->to], cursor->t);
 			ScaleCoord(&v.x);
 		}
-		TranslateNegativeCoord(mesh->nodeMatrix.m);
+		TranslateNegativeCoord(&mesh->placement.position.x);
 		StoreMatrix(drawer->matrices[mesh->matrix].m);
 		if (mesh->entry != 0) {
 			g_meshDrawFuncs[cursor->kind](drawer, mesh);

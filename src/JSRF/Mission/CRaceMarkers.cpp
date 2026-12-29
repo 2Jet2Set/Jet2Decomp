@@ -337,11 +337,11 @@ void CRaceMarkers::DrawListDefault(unsigned phase) {
 				PushMatrix();
 				marker->icon->Animate((Motion *)marker->iconAnim, marker->progress);
 				LoadMatrix(marker->icon->matrices->m);
-				TranslateNegativeCoord(marker->icon->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(&marker->icon->meshes->placement.position.x);
 				TranslateCoord(&marker->icon->meshes->sphere.x);
-				TranslateCoord(marker->icon->meshes->nodeMatrix.m);
+				TranslateCoord(&marker->icon->meshes->placement.position.x);
 				Scale(0.3f, 0.3f, 0.3f);
-				TranslateNegativeCoord(marker->icon->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(&marker->icon->meshes->placement.position.x);
 				TranslateNegativeCoord(&marker->icon->meshes->sphere.x);
 				StoreMatrix(marker->icon->matrices->m);
 				marker->icon->DrawAt(marker->icon);

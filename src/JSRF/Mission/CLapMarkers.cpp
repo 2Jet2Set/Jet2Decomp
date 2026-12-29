@@ -335,11 +335,11 @@ void CLapMarkers::DrawListDefault(unsigned phase) {
 				PushMatrix();
 				this->icons[i]->Animate((Motion *)this->iconAnims[i], this->progress[i]);
 				LoadMatrix(this->icons[i]->matrices->m);
-				TranslateNegativeCoord(this->icons[i]->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(&this->icons[i]->meshes->placement.position.x);
 				TranslateCoord(&this->icons[i]->meshes->sphere.x);
-				TranslateCoord(this->icons[i]->meshes->nodeMatrix.m);
+				TranslateCoord(&this->icons[i]->meshes->placement.position.x);
 				Scale(0.3f, 0.3f, 0.3f);
-				TranslateNegativeCoord(this->icons[i]->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(&this->icons[i]->meshes->placement.position.x);
 				TranslateNegativeCoord(&this->icons[i]->meshes->sphere.x);
 				StoreMatrix(this->icons[i]->matrices->m);
 				this->icons[i]->DrawAt(this->icons[i]);

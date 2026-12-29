@@ -192,9 +192,9 @@ void CCanCounter::DrawListDefault(unsigned phase) {
 				PushMatrix();
 				if (this->scale > 1.0f) {
 					TranslateCoord(g_canSpriteOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4]);
-					TranslateCoord(this->sprite->meshes->nodeMatrix.m);
+					TranslateCoord(&this->sprite->meshes->placement.position.x);
 					Scale(this->scale, this->scale, this->scale);
-					TranslateNegativeCoord(this->sprite->meshes->nodeMatrix.m);
+					TranslateNegativeCoord(&this->sprite->meshes->placement.position.x);
 				}
 				this->sprite->Draw(this->animation, this->frame);
 				PopMatrix();

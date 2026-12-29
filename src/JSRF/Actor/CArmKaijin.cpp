@@ -415,7 +415,7 @@ void CArmKaijin::DrawArm() {
 	int first = 20 - length % 19;
 	for (; k < first; k++) {
 		PushMatrix();
-		TranslateNegativeCoord(arm->meshes[k].nodeMatrix.m);
+		TranslateNegativeCoord(&arm->meshes[k].placement.position.x);
 		StoreMatrix(arm->matrices[k].m);
 		PopMatrix();
 	}
@@ -445,7 +445,7 @@ void CArmKaijin::DrawArm() {
 				flip.angle = 0x8000;
 				Rotate(&flip);
 			}
-			TranslateNegativeCoord(arm->meshes[k].nodeMatrix.m);
+			TranslateNegativeCoord(&arm->meshes[k].placement.position.x);
 			StoreMatrix(arm->matrices[k].m);
 			PopMatrix();
 		}

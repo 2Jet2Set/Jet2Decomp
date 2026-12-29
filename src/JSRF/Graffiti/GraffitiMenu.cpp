@@ -360,9 +360,9 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 					PushMatrix();
 					TranslateZ(0.5f);
 					if (scale > 1.0f) {
-						TranslateCoord(this->wallModels[i]->meshes->nodeMatrix.m);
+						TranslateCoord(&this->wallModels[i]->meshes->placement.position.x);
 						Scale(scale, scale, 0.0f);
-						TranslateNegativeCoord(this->wallModels[i]->meshes->nodeMatrix.m);
+						TranslateNegativeCoord(&this->wallModels[i]->meshes->placement.position.x);
 					}
 					if (g_wallPopTime < 1.0f) {
 						this->wallModels[i]->alphaOverride = g_wallPopTime;

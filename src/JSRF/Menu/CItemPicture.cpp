@@ -195,9 +195,9 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 						this->models[11]->SetPartColour((rint(this->alpha2 * 255.0f) << 24) | 0xFFFFFF);
 					}
 					if (this->scale > 1.0f) {
-						TranslateCoord(this->models[11]->meshes->nodeMatrix.m);
+						TranslateCoord(&this->models[11]->meshes->placement.position.x);
 						Scale(this->scale, this->scale, this->scale);
-						TranslateNegativeCoord(this->models[11]->meshes->nodeMatrix.m);
+						TranslateNegativeCoord(&this->models[11]->meshes->placement.position.x);
 					}
 					this->models[11]->Draw(0, 0);
 					if (this->alpha2 < 1.0f) {
@@ -217,9 +217,9 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 						this->models[index]->SetPartColour((rint(this->alpha * 255.0f) << 24) | 0xFFFFFF);
 					}
 					if (this->scale > 1.0f) {
-						TranslateCoord(this->models[index]->meshes->nodeMatrix.m);
+						TranslateCoord(&this->models[index]->meshes->placement.position.x);
 						Scale(this->scale, this->scale, this->scale);
-						TranslateNegativeCoord(this->models[index]->meshes->nodeMatrix.m);
+						TranslateNegativeCoord(&this->models[index]->meshes->placement.position.x);
 					}
 					this->models[index]->Draw(0, 0);
 					if (this->alpha < 1.0f) {
@@ -229,11 +229,11 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 					if (this->state >= STATE_FADES_IN && this->state <= STATE_PULSES) {
 						g_pMGameGLInterface->SetDepthBias(-24.1f);
 						PushMatrix();
-						TranslateCoord(this->models[index]->meshes->nodeMatrix.m);
+						TranslateCoord(&this->models[index]->meshes->placement.position.x);
 						float grow = this->pulse * 5.0f;
 						float s = grow * this->scale + 1.0f;
 						Scale(s, s, this->scale);
-						TranslateNegativeCoord(this->models[index]->meshes->nodeMatrix.m);
+						TranslateNegativeCoord(&this->models[index]->meshes->placement.position.x);
 						if (this->pulse < 1.0f) {
 							this->models[index]->SetPartColour((rint((1.0f - this->pulse) * 255.0f) << 24) | 0xFFFFFF);
 						}

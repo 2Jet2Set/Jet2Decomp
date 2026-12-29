@@ -392,9 +392,9 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 								if (this->items[i].record.flags & RECORD_FACES_CAMERA) {
 									for (UINT k = 0; k < this->items[i].model->matrixCount; k++) {
 										PushMatrix();
-										TranslateCoord(this->items[i].model->meshes[k].nodeMatrix.m);
+										TranslateCoord(&this->items[i].model->meshes[k].placement.position.x);
 										IdentityRotate();
-										TranslateNegativeCoord(this->items[i].model->meshes[k].nodeMatrix.m);
+										TranslateNegativeCoord(&this->items[i].model->meshes[k].placement.position.x);
 										StoreMatrix(this->items[i].model->matrices[k].m);
 										PopMatrix();
 									}
@@ -439,9 +439,9 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 							if (this->items[i].record.flags & RECORD_FACES_CAMERA) {
 								for (UINT k = 0; k < this->items[i].model->matrixCount; k++) {
 									PushMatrix();
-									TranslateCoord(this->items[i].model->meshes[k].nodeMatrix.m);
+									TranslateCoord(&this->items[i].model->meshes[k].placement.position.x);
 									IdentityRotate();
-									TranslateNegativeCoord(this->items[i].model->meshes[k].nodeMatrix.m);
+									TranslateNegativeCoord(&this->items[i].model->meshes[k].placement.position.x);
 									StoreMatrix(this->items[i].model->matrices[k].m);
 									PopMatrix();
 								}

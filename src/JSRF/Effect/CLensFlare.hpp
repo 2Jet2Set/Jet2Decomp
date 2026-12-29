@@ -170,6 +170,12 @@ struct ModelMatrix {
 	float m[16];
 };
 
+// Where a node of a model stands: only the position is read
+struct NodePlacement {
+	D3DVECTOR position;
+	DWORD     unused_0x0C[13];
+};
+
 // A mesh of a CModel, built from a ModelNode
 struct ModelMesh {
 	BufferEntry *      entry; // NULL: the mesh is not drawn; in the list of a skin a MeshEntry
@@ -177,7 +183,7 @@ struct ModelMesh {
 	DWORD                  matrix;   // 0x08, index in CModel::matrices
 	ModelMeshPart * parts;       // 0x0C
 	UINT                   partCount; // 0x10
-	ModelMatrix     nodeMatrix;    // the node's matrix
+	NodePlacement   placement;     // the node's
 	D3DVECTOR4             sphere; // the node's bounding sphere
 	ModelMesh *     child;       // 0x64, the first child
 	ModelMesh *     sibling;     // 0x68, the next one beside it
@@ -192,7 +198,7 @@ struct ModelNode {
 	DWORD                  unused_0x08;
 	DWORD                  partTextureIndex;
 	D3DVECTOR4             sphere;
-	ModelMatrix     matrix;
+	NodePlacement   placement;
 	ModelNode *     child;        // the first child
 	ModelNode *     sibling;        // the next one beside it
 	DWORD                  unused_0x68;

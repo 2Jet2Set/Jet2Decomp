@@ -320,7 +320,7 @@ void CMissile::DrawTrail() {
 			PushMatrix();
 			TranslateCoord(&this->trail[newest].x);
 			Rotate(&rotation);
-			TranslateNegativeCoord(model->meshes[mesh].nodeMatrix.m);
+			TranslateNegativeCoord(&model->meshes[mesh].placement.position.x);
 			StoreMatrix(model->matrices[mesh].m);
 			PopMatrix();
 			drawn++;

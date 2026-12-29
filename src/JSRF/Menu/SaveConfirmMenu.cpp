@@ -124,9 +124,9 @@ void CSaveConfirmMenu::DrawListDefault(unsigned phase) {
 					TranslateZ(0.5f);
 					if (scale > 1.0f) {
 						TranslateCoord(&this->buttons[i]->meshes->sphere.x);
-						TranslateCoord((float *)&this->buttons[i]->meshes->nodeMatrix);
+						TranslateCoord(&this->buttons[i]->meshes->placement.position.x);
 						Scale(scale, scale, 0.0f);
-						TranslateNegativeCoord((float *)&this->buttons[i]->meshes->nodeMatrix);
+						TranslateNegativeCoord(&this->buttons[i]->meshes->placement.position.x);
 						TranslateNegativeCoord(&this->buttons[i]->meshes->sphere.x);
 					}
 					if (this->pulse < 1.0f) {

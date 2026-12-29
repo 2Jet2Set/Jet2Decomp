@@ -330,11 +330,11 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 				g_pMGameGLInterface->SetMaterialPart(badge->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, material);
 				PopMatrix();
 				PushMatrix();
-				TranslateNegativeCoord(badge->icon->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(&badge->icon->meshes->placement.position.x);
 				Translate(badge->position[3], badge->position[4], badge->position[5]);
-				TranslateCoord(badge->icon->meshes->nodeMatrix.m);
+				TranslateCoord(&badge->icon->meshes->placement.position.x);
 				Scale(0.3f, 0.3f, 0.3f);
-				TranslateNegativeCoord(badge->icon->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(&badge->icon->meshes->placement.position.x);
 				badge->icon->Draw(NULL, 0.0f);
 				PopMatrix();
 				if (this->quad != NULL) {

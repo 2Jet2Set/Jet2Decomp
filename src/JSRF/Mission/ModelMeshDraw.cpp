@@ -20,7 +20,7 @@ BOOL IsMeshVisible(DWORD flags, ModelMesh * mesh) {
 		D3DVECTOR4 sphere;
 		sphere.w = mesh->sphere.w;
 		PushMatrix();
-		TranslateCoord(mesh->nodeMatrix.m);
+		TranslateCoord(&mesh->placement.position.x);
 		TransformVertex(&sphere.x, &mesh->sphere.x);
 		if (flags & 0x80) {
 			D3DVECTOR radius;
@@ -302,7 +302,7 @@ void DrawMeshVisibleParts(CModel * model, ModelMesh * mesh) {
 	}
 	ModelMeshPart * part = mesh->parts;
 	PushMatrix();
-	TranslateCoord(mesh->nodeMatrix.m);
+	TranslateCoord(&mesh->placement.position.x);
 	for (UINT i = 0; i < mesh->partCount; i++, part++) {
 		BOOL visible = TRUE;
 		if (part->partSphere != NULL) {

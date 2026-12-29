@@ -123,9 +123,9 @@ void COptionsPage::DrawListDefault(unsigned pass) {
 			TranslateZ(0.5f);
 			if (scale > 1.0f) {
 				TranslateCoord(&(this->sprites[this->selected])->meshes->sphere.x);
-				TranslateCoord(&(this->sprites[this->selected])->meshes->nodeMatrix.m[0]);
+				TranslateCoord(&(this->sprites[this->selected])->meshes->placement.position.x);
 				Scale(scale, scale, 0.0f);
-				TranslateNegativeCoord(&(this->sprites[this->selected])->meshes->nodeMatrix.m[0]);
+				TranslateNegativeCoord(&(this->sprites[this->selected])->meshes->placement.position.x);
 				TranslateNegativeCoord(&(this->sprites[this->selected])->meshes->sphere.x);
 			}
 			if (this->flash < 1.0f) {
