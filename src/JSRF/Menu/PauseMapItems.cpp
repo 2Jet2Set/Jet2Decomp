@@ -177,16 +177,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 		if (this->map != NULL) {
 			TranslateCoord(&this->map->meshes[1].placement.position);
 		}
-		LightSettings light = *g_lightStack.currentPart;
-		light.lightDirection1.x = 0.0f;
-		light.lightDirection1.y = 0.0f;
-		light.lightDirection1.z = 1.0f;
-		light.fogEnable = FALSE;
-		light.lightColour = 0xFFFFFF;
-		light.ambient = 0;
-		g_lightStack.PushPart();
-		g_lightStack.SetPart(&light);
-		g_lightStack.ApplyPartLights(FALSE);
+		PUSH_FRONT_LIGHT(0);
 		this->DrawMapItems();
 		this->DrawTagMarkers();
 		this->DrawTalkMarkers();

@@ -132,16 +132,7 @@ void CMissionMap::DrawListDefault(unsigned pass) {
             TranslateCoord(&this->position);
             RotateCoord(this->angles, 0);
             LookAt(&this->target, &zero, 0);
-            LightSettings light = *g_lightStack.currentPart;
-            light.lightDirection1.x = 0.0f;
-            light.lightDirection1.y = 0.0f;
-            light.lightDirection1.z = 1.0f;
-            light.fogEnable = FALSE;
-            light.lightColour = 0xFFFFFF;
-            light.ambient = 0;
-            g_lightStack.PushPart();
-            g_lightStack.SetPart(&light);
-            g_lightStack.ApplyPartLights(FALSE);
+            PUSH_FRONT_LIGHT(0);
             PushMatrix();
             if (this->map != NULL) TranslateCoord(&this->map->meshes[1].placement.position);
             this->DrawMapItems();
@@ -255,16 +246,7 @@ void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
         int alpha = rint(this->timer * 255.0f);
         PushIdentityMatrix();
         TranslateCoord(&this->position);
-        LightSettings light = *g_lightStack.currentPart;
-        light.lightDirection1.x = 0.0f;
-        light.lightDirection1.y = 0.0f;
-        light.lightDirection1.z = 1.0f;
-        light.fogEnable = FALSE;
-        light.lightColour = 0xFFFFFF;
-        light.ambient = 0;
-        g_lightStack.PushPart();
-        g_lightStack.SetPart(&light);
-        g_lightStack.ApplyPartLights(FALSE);
+        PUSH_FRONT_LIGHT(0);
         if (this->background != NULL) {
             DWORD material[2];
             g_pMGameGLInterface->GetMaterialPart(this->background->meshes->parts->texture, eMATERIALPART_DIFFUSE, &material[1]);

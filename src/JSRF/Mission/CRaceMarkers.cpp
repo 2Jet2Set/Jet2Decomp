@@ -305,16 +305,7 @@ void CRaceMarkers::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-24.9f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position);
-		LightSettings light = *g_lightStack.currentPart;
-		light.lightDirection1.x = 0.0f;
-		light.lightDirection1.y = 0.0f;
-		light.lightDirection1.z = 1.0f;
-		light.fogEnable = FALSE;
-		light.lightColour = 0xFFFFFF;
-		light.ambient = 0;
-		g_lightStack.PushPart();
-		g_lightStack.SetPart(&light);
-		g_lightStack.ApplyPartLights(FALSE);
+		PUSH_FRONT_LIGHT(0);
 		if (this->frameA != NULL) {
 			PushMatrix();
 			TranslateY(this->yOffset);

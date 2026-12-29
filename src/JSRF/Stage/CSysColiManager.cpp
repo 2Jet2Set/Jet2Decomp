@@ -13,6 +13,15 @@ collision objects and rails of moving objects.
 #include "../Files/SaveData.hpp" // g_scratchPad
 #include "../Core/KeyframeAnimation.hpp"
 
+// Takes t as the depth of the hit if it is the first or deeper than the one before.
+#define KEEP_DEEPEST(t) \
+	if (found) { \
+		depth = fmax(depth, t); \
+	} else { \
+		depth = t; \
+		found = TRUE; \
+	}
+
 // MUSASHI's geometry; the last value of a sphere is its radius
 
 // Address: 0x00016040
@@ -2096,21 +2105,11 @@ BOOL CSysColiManager::TraceSphere(CollisionQueryResults * candidates, D3DVECTOR 
 							CollisionSegment * edge = &candidates->stageResults[i].triangleSegments[k];
 							if (radius > DistanceToLine(&closest, centre, edge) && IsPointBetween(edge, &closest)) {
 								t = DepthInSphere(&closest, centre, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > vDist(&candidates->stageResults[i].triangleVertices[k], centre)) {
 								t = DepthInSphere(&candidates->stageResults[i].triangleVertices[k], centre, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 						}
 					}
@@ -2176,21 +2175,11 @@ BOOL CSysColiManager::TraceSphere(CollisionQueryResults * candidates, D3DVECTOR 
 							CollisionSegment * edge = &candidates->objectResults[i].segments[k];
 							if (radius > DistanceToLine(&closest, centre, edge) && IsPointBetween(edge, &closest)) {
 								t = DepthInSphere(&closest, centre, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > vDist(&candidates->objectResults[i].vertices[3 + k], centre)) {
 								t = DepthInSphere(&candidates->objectResults[i].vertices[3 + k], centre, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 						}
 					}
@@ -2302,12 +2291,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 					if (IsInTriangle(plane, &projFrom)) {
 						if (dFrom < radius) {
 							t = radius - dFrom;
-							if (found) {
-								depth = fmax(depth, t);
-							} else {
-								depth = t;
-								found = TRUE;
-							}
+							KEEP_DEEPEST(t);
 						}
 					}
 					if (!found) {
@@ -2315,57 +2299,27 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 							CollisionSegment * seg = &candidates->stageResults[i].triangleSegments[k];
 							if (radius > DistanceToLine(&onEdge, from, seg) && IsPointBetween(seg, &onEdge)) {
 								t = DepthInSphere(&onEdge, from, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > DistanceToLine(&onLine, to, seg) && IsPointBetween(seg, &onLine)) {
 								t = DepthInSphere(&onLine, to, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > vDist(from, corner[k])) {
 								t = DepthInSphere(corner[k], from, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > vDist(to, corner[k])) {
 								t = DepthInSphere(corner[k], to, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > DistanceToLine(&onEdge, corner[k], &line) && IsPointBetween(&line, &onEdge)) {
 								t = DepthInSphere(corner[k], &onEdge, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > DistanceBetweenLines(&onEdge, &onLine, seg, &line) && IsPointBetween(seg, &onEdge) && IsPointBetween(&line, &onLine)) {
 								t = DepthInSphere(&onEdge, &onLine, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 						}
 					}
@@ -2392,30 +2346,15 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 								moved.distance = vDot(&moved.point, &moved.normal);
 								t = DistanceToPlane(NULL, &onLine, &moved);
 								t = DepthInSphere(&onEdge, &onLine, &plane->normal, radius) + t;
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > DistanceToLine(&onEdge, from, seg) && IsPointBetween(seg, &onEdge)) {
 								t = DepthInSphere(&onEdge, from, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > DistanceToLine(&onEdge, to, seg) && IsPointBetween(seg, &onEdge)) {
 								t = DepthInSphere(&onEdge, to, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > DistanceToLine(&onEdge, corner[k], &line) && IsPointBetween(&line, &onEdge)) {
 								CollisionPlane moved = *plane;
@@ -2426,12 +2365,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 								// a defect: onLine is the point nearest the edge, the corner's is in onEdge
 								float tPlane = DistanceToPlane(NULL, &onLine, &moved);
 								t = DepthInSphere(corner[k], &onEdge, &plane->normal, radius) + tPlane;
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 						}
 					}
@@ -2516,30 +2450,15 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 								moved.distance = vDot(&moved.point, &moved.normal);
 								t = DistanceToPlane(NULL, &onLine, &moved);
 								t = DepthInSphere(&onEdge, &onLine, &plane->normal, radius) + t;
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > DistanceToLine(&onEdge, from, seg) && IsPointBetween(seg, &onEdge)) {
 								t = DepthInSphere(&onEdge, from, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > DistanceToLine(&onEdge, to, seg) && IsPointBetween(seg, &onEdge)) {
 								t = DepthInSphere(&onEdge, to, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > DistanceToLine(&onEdge, corner[k], &line) && IsPointBetween(&line, &onEdge)) {
 								CollisionPlane moved = *plane;
@@ -2550,12 +2469,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 								// the same defect
 								float tPlane = DistanceToPlane(NULL, &onLine, &moved);
 								t = DepthInSphere(corner[k], &onEdge, &plane->normal, radius) + tPlane;
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 						}
 					}
@@ -2569,69 +2483,34 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 					}
 					if (IsInTriangle(plane, &projFrom)) {
 						t = radius - dFrom;
-						if (found) {
-							depth = fmax(depth, t);
-						} else {
-							depth = t;
-							found = TRUE;
-						}
+						KEEP_DEEPEST(t);
 					}
 					if (!found) {
 						for (k = 0; k < 3; k++) {
 							CollisionSegment * seg = &candidates->objectResults[i].segments[k];
 							if (radius > DistanceToLine(&onEdge, from, seg) && IsPointBetween(seg, &onEdge)) {
 								t = DepthInSphere(&onEdge, from, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > DistanceToLine(&onLine, to, seg) && IsPointBetween(seg, &onLine)) {
 								t = DepthInSphere(&onLine, to, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > vDist(from, corner[k])) {
 								t = DepthInSphere(corner[k], from, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > vDist(to, corner[k])) {
 								t = DepthInSphere(corner[k], to, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > DistanceToLine(&onEdge, corner[k], &line) && IsPointBetween(&line, &onEdge)) {
 								t = DepthInSphere(corner[k], &onEdge, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 							if (radius > DistanceBetweenLines(&onEdge, &onLine, seg, &line) && IsPointBetween(seg, &onEdge) && IsPointBetween(&line, &onLine)) {
 								t = DepthInSphere(&onEdge, &onLine, &plane->normal, radius);
-								if (found) {
-									depth = fmax(depth, t);
-								} else {
-									depth = t;
-									found = TRUE;
-								}
+								KEEP_DEEPEST(t);
 							}
 						}
 					}

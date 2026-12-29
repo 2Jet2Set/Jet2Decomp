@@ -196,16 +196,7 @@ void CCaption::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		if (this->kind == eCAPTION_FINALLAP) {
-			LightSettings light = *g_lightStack.currentPart;
-			light.lightDirection1.x = 0.0f;
-			light.lightDirection1.y = 0.0f;
-			light.lightDirection1.z = 1.0f;
-			light.fogEnable = FALSE;
-			light.lightColour = 0xFFFFFF;
-			light.ambient = 0;
-			g_lightStack.PushPart();
-			g_lightStack.SetPart(&light);
-			g_lightStack.ApplyPartLights(FALSE);
+			PUSH_FRONT_LIGHT(0);
 		}
 		TranslateCoord(&this->position);
 		if (this->flags & eCAPTIONFLAG_HIGHER) {
@@ -641,16 +632,7 @@ void CCaption::UpdateLayered() {
 // The draw of the types 0 and 1: the model 0x7C fading with the second alpha and the
 // model 0x60 with the first, both lit from the front.
 void CCaption::DrawSingle() {
-	LightSettings light = *g_lightStack.currentPart;
-	light.lightDirection1.x = 0.0f;
-	light.lightDirection1.y = 0.0f;
-	light.lightDirection1.z = 1.0f;
-	light.fogEnable = FALSE;
-	light.lightColour = 0xFFFFFF;
-	light.ambient = 0xFFFFFF;
-	g_lightStack.PushPart();
-	g_lightStack.SetPart(&light);
-	g_lightStack.ApplyPartLights(FALSE);
+	PUSH_FRONT_LIGHT(0xFFFFFF);
 	if (this->backModel != NULL) {
 		if (this->backAlpha < 1.0f) {
 			this->backModel->SetPartColour((rint(this->backAlpha * 255.0f) << 24) | 0xFFFFFF);

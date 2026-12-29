@@ -82,16 +82,7 @@ void CTextBoxTransmission::DrawListDefault(unsigned phase) {
 			PushMatrix();
 			IdentityMatrix();
 			TranslateCoord(&this->position);
-			LightSettings light = *g_lightStack.currentPart;
-			light.lightDirection1.x = 0.0f;
-			light.lightDirection1.y = 0.0f;
-			light.lightDirection1.z = 1.0f;
-			light.fogEnable = FALSE;
-			light.lightColour = 0xFFFFFF;
-			light.ambient = 0;
-			g_lightStack.PushPart();
-			g_lightStack.SetPart(&light);
-			g_lightStack.ApplyPartLights(FALSE);
+			PUSH_FRONT_LIGHT(0);
 			TranslateY(1.0f);
 			this->sprite->Draw(NULL, 0.0f);
 			g_lightStack.PopPart();

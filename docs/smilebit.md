@@ -487,6 +487,9 @@ function returns after it.
 - `SAFE_DELETE`, `SAFE_DELETE_ARRAY`, `SAFE_RELEASE` and `SAFE_FREE` (VirtualFree) in Action.hpp let go of a thing and
   clear its pointer. The bytes show only that the text repeats; the macros, and the names of the first three, are the
   custom of the time, from Microsoft's samples.
+- `PUSH_FRONT_LIGHT(ambientColour)` in LightStack.hpp and `KEEP_DEEPEST(t)` in CSysColiManager.cpp stand for blocks that
+  30 and 26 places have word for word. Here too the bytes show only the repeated text. `light` belongs to the block that
+  the text stands in: in a block of its own it gives SaveMediaMenu.cpp's draw function a smaller body.
 - A helper is plain `inline`, and most helpers match that way. `__forceinline` is used only where the compiler would
   otherwise leave a helper out of line, and a forced one is a stand-in, because no habit of the game explains it. The
   compiler expands a helper at the first calls in a function and calls it once that function's allowance is used up. So

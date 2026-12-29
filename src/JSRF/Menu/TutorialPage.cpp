@@ -76,16 +76,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position);
-		LightSettings light = *g_lightStack.currentPart;
-		light.lightDirection1.x = 0.0f;
-		light.lightDirection1.y = 0.0f;
-		light.lightDirection1.z = 1.0f;
-		light.fogEnable = FALSE;
-		light.lightColour = 0xFFFFFF;
-		light.ambient = 0x644600;
-		g_lightStack.PushPart();
-		g_lightStack.SetPart(&light);
-		g_lightStack.ApplyPartLights(FALSE);
+		PUSH_FRONT_LIGHT(0x644600);
 		if (this->background != NULL) {
 			this->background->Draw(this->anim, this->animFrame);
 		}

@@ -105,16 +105,7 @@ void CSaveConfirmMenu::DrawListDefault(unsigned phase) {
 		PushIdentityMatrix();
 		TranslateCoord(&this->position);
 		TranslateZ(-1.0f);
-		LightSettings light = *g_lightStack.currentPart;
-		light.lightDirection1.x = 0.0f;
-		light.lightDirection1.y = 0.0f;
-		light.lightDirection1.z = 1.0f;
-		light.fogEnable = FALSE;
-		light.lightColour = 0xFFFFFF;
-		light.ambient = 0x644600;
-		g_lightStack.PushPart();
-		g_lightStack.SetPart(&light);
-		g_lightStack.ApplyPartLights(FALSE);
+		PUSH_FRONT_LIGHT(0x644600);
 		for (i = 0; i < 2; i++) {
 			if (this->buttons[i]) {
 				if (this->selected == i) {

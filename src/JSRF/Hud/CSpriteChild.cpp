@@ -177,16 +177,7 @@ void CSpriteChild::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(this->depth - 25.0f);
 		PushIdentityMatrix();
 		if (this->flags & FLAG_LIT) {
-			LightSettings light = *g_lightStack.currentPart;
-			light.lightDirection1.x = 0.0f;
-			light.lightDirection1.y = 0.0f;
-			light.lightDirection1.z = 1.0f;
-			light.fogEnable = FALSE;
-			light.lightColour = 0xFFFFFF;
-			light.ambient = 0xFFFFFF;
-			g_lightStack.PushPart();
-			g_lightStack.SetPart(&light);
-			g_lightStack.ApplyPartLights(FALSE);
+			PUSH_FRONT_LIGHT(0xFFFFFF);
 		}
 		TranslateCoord(&this->position);
 		TranslateCoord(&this->offset);

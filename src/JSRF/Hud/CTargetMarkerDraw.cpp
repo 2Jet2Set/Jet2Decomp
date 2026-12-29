@@ -39,16 +39,7 @@ void CTargetMarker::DrawListDefault(unsigned phase) {
 					g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
 					if (front) {
 						g_pMGameGLInterface->SetDepthBias(-25.0f);
-						LightSettings light = *g_lightStack.currentPart;
-						light.lightDirection1.x = 0.0f;
-						light.lightDirection1.y = 0.0f;
-						light.lightDirection1.z = 1.0f;
-						light.fogEnable = FALSE;
-						light.lightColour = 0xFFFFFF;
-						light.ambient = 0xFFFFFF;
-						g_lightStack.PushPart();
-						g_lightStack.SetPart(&light);
-						g_lightStack.ApplyPartLights(FALSE);
+						PUSH_FRONT_LIGHT(0xFFFFFF);
 						PushIdentityMatrix();
 						TranslateCoord(&this->offset);
 						this->PlaceSprite(&position);

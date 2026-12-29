@@ -107,16 +107,7 @@ void CCityMap::DrawListCoveredPause(unsigned pass) {
             TranslateCoord(&this->eye);
             RotateCoord(this->angles, 0);
             LookAt(&this->target, &origin, 0);
-            LightSettings light = *g_lightStack.currentPart;
-            light.lightDirection1.x = 0.0f;
-            light.lightDirection1.y = 0.0f;
-            light.lightDirection1.z = 1.0f;
-            light.fogEnable = FALSE;
-            light.lightColour = 0xFFFFFF;
-            light.ambient = 0xFFFFFF;
-            g_lightStack.PushPart();
-            g_lightStack.SetPart(&light);
-            g_lightStack.ApplyPartLights(FALSE);
+            PUSH_FRONT_LIGHT(0xFFFFFF);
             for (UINT i = 0; i < 23; i++) {
                 if (this->stagePieces[i] != NULL) this->stagePieces[i]->Draw(NULL, 0.0f);
                 if (this->stageNames[i] != NULL) {
