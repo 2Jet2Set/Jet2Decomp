@@ -387,7 +387,7 @@ BOOL FileManager::readGarage() {
 						switch (i) {
 						case 0xD:
 							reader.cur->models[i]->stage1Key = reader.cur->textures2[0];
-							reader.cur->models[i]->drawMode = 2;
+							reader.cur->models[i]->drawMode = eMODELDRAW_BYMATERIAL;
 						}
 					}
 					reader.cur->models[i]->flags &= ~eMODELFLAG_LIT;

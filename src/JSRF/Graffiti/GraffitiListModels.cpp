@@ -75,7 +75,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			continue;
 		}
 		PushMatrix();
-		menu->listModels[i]->drawMode = 0;
+		menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 		menu->listModels[i]->SetPartColour(0xFFFFFFFF);
 		menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 		CModel * model = menu->listModels[i];
@@ -91,7 +91,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			menu->listModels[i]->partTextures = keys;
 			menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 			menu->listModels[i]->flags |= eMODELFLAG_LIT;
-			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			TranslateZ(menu->listDepth);
 			menu->listModels[i]->Draw(0, 0);
 			if (g_texIndexPerStage[0] != -1) {
@@ -105,7 +105,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			menu->wallModels[i]->entryList->SetTextureTransformKind(0, 0);
 			menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 			menu->listModels[i]->flags |= eMODELFLAG_LIT;
-			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			TranslateZ(menu->listDepth);
 			menu->listModels[i]->Draw(0, 0);
 			break;
@@ -135,7 +135,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 				TranslateX(g_cursorCellOffsets[cell][0]);
 				TranslateY(g_cursorCellOffsets[cell][1]);
 				TranslateZ(100.0f);
-				menu->listModels[i]->drawMode = 0;
+				menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 				menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 				menu->listModels[i]->Draw(0, 0);
 			}
@@ -163,7 +163,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			}
 			TranslateZ(100.0f);
 			menu->listModels[i]->alphaOverride = menu->alpha;
-			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 			menu->listModels[i]->Draw(0, 0);
 			g_pMGameGLInterface->SetDepthBias(0.0f);
@@ -175,7 +175,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			}
 			TranslateZ(100.0f);
 			menu->listModels[i]->alphaOverride = menu->alpha;
-			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 			menu->listModels[i]->Draw(0, 0);
 			break;
@@ -185,7 +185,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			}
 			TranslateZ(100.0f);
 			menu->listModels[i]->alphaOverride = menu->tagFade;
-			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 			menu->listModels[i]->Draw(0, 0);
 			break;
@@ -194,7 +194,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 				break;
 			}
 			model->alphaOverride = menu->alpha;
-			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			TranslateZ(100.0f);
 			if (menu->slotScanned[menu->driveSlot] != 1) {
 				menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
@@ -211,7 +211,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			}
 			model->alphaOverride = menu->alpha;
 			TranslateZ(100.0f);
-			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 			menu->listModels[i]->Draw(0, 0);
 			break;
@@ -221,11 +221,11 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			}
 			model->alphaOverride = menu->alpha;
 			if (menu->alpha >= 1.0f) {
-				menu->listModels[i]->drawMode = 2;
+				menu->listModels[i]->drawMode = eMODELDRAW_BYMATERIAL;
 				menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 				menu->listModels[i]->flags |= eMODELFLAG_LIT;
 			} else {
-				menu->listModels[i]->drawMode = 0;
+				menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 				menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 			}
 			TranslateX(menu->okIconX);
@@ -240,11 +240,11 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			}
 			model->alphaOverride = menu->alpha;
 			if (menu->alpha >= 1.0f) {
-				menu->listModels[i]->drawMode = 2;
+				menu->listModels[i]->drawMode = eMODELDRAW_BYMATERIAL;
 				menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 				menu->listModels[i]->flags |= eMODELFLAG_LIT;
 			} else {
-				menu->listModels[i]->drawMode = 0;
+				menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 				menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 			}
 			TranslateX(menu->backIconX);
@@ -258,7 +258,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 				break;
 			}
 			model->alphaOverride = menu->alpha;
-			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 			menu->listModels[i]->flags |= eMODELFLAG_LIT;
 			menu->listModels[i]->SetPartColour((g_cursorPulseLevel | 0xFFFF0000) << 8);
@@ -271,12 +271,12 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			}
 			model->alphaOverride = menu->alpha;
 			if (menu->alpha >= 1.0f) {
-				menu->listModels[i]->drawMode = 2;
+				menu->listModels[i]->drawMode = eMODELDRAW_BYMATERIAL;
 			} else {
-				menu->listModels[i]->drawMode = 0;
+				menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			}
 			// a defect: undoes the choice just made
-			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			TranslateZ(100.0f);
 			menu->listModels[i]->Draw(0, 0);
 			break;
@@ -285,7 +285,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 				break;
 			}
 			model->alphaOverride = menu->alpha;
-			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			TranslateZ(100.0f);
 			menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 			menu->listModels[i]->Draw(menu->motionDat[4], (float)menu->page);
@@ -301,9 +301,9 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 				break;
 			}
 			if (menu->alpha >= 1.0f) {
-				model->drawMode = 2;
+				model->drawMode = eMODELDRAW_BYMATERIAL;
 			} else {
-				model->drawMode = 0;
+				model->drawMode = eMODELDRAW_PLAIN;
 			}
 			TranslateZ(100.0f);
 			menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
@@ -332,20 +332,20 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 					(menu->driveSlot == eGRAFFITIDRIVE_HARDDISK && menu->column < 7 && menu->column != -1 && i == menu->row * 7 + menu->column + 0x37) ||
 					(menu->driveSlot == eGRAFFITIDRIVE_HARDDISK && menu->column == -1 && i == 0x75) ||
 					(menu->driveSlot == eGRAFFITIDRIVE_HARDDISK && menu->column == 7 && i == 0x76)) {
-					menu->listModels[i]->drawMode = 0;
+					menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 					menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 					menu->listModels[i]->SetPartColour((((g_cursorPulseLevel | 0xFFFFFF00) << 8) | g_cursorPulseLevel) << 8 | g_cursorPulseLevel);
 					TranslateZ(100.0f);
 					menu->listModels[i]->Draw(0, 0);
 				} else {
-					menu->listModels[i]->drawMode = 0;
+					menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 					menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 					menu->listModels[i]->SetPartColour(0xFFC0C0C0);
 					TranslateZ(100.0f);
 					menu->listModels[i]->Draw(0, 0);
 				}
 			} else {
-				menu->listModels[i]->drawMode = 0;
+				menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 				TranslateZ(100.0f);
 				menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 				menu->listModels[i]->Draw(0, 0);
@@ -375,7 +375,7 @@ void CGraffitiMenu::DrawHintIcon(BOOL back) {
 		}
 		this->listModels[0x7A]->SetPartColour(0xFFFFFFFF);
 		this->listModels[0x7A]->alphaOverride = 1.0f;
-		this->listModels[0x7A]->drawMode = 0;
+		this->listModels[0x7A]->drawMode = eMODELDRAW_PLAIN;
 		this->listModels[0x7A]->flags &= ~eMODELFLAG_LIT;
 		this->listModels[0x7A]->Draw(this->motionDat[2], g_okIconFrame);
 	} else {
@@ -391,7 +391,7 @@ void CGraffitiMenu::DrawHintIcon(BOOL back) {
 		}
 		this->listModels[0x7B]->SetPartColour(0xFFFFFFFF);
 		this->listModels[0x7B]->alphaOverride = 1.0f;
-		this->listModels[0x7B]->drawMode = 0;
+		this->listModels[0x7B]->drawMode = eMODELDRAW_PLAIN;
 		this->listModels[0x7B]->flags &= ~eMODELFLAG_LIT;
 		this->listModels[0x7B]->Draw(this->motionDat[2], g_backIconFrame);
 	}

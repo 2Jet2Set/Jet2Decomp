@@ -59,7 +59,7 @@ struct PassWeightVertexSmall {
 // Status: matching
 CPaintModel::CPaintModel() {
 	this->flags |= eMODELFLAG_PAINT;
-	this->drawMode = 5;
+	this->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 	for (UINT i = 0; i < 5; i++) {
 		this->paintAmount[i] = 0.0f;
 		this->paintOffset[i] = 0.0f;
@@ -116,7 +116,7 @@ void CPaintModel::DrawParts(ModelMatrix * matrices) {
 	CVertexShader ** row = g_lpMusashi->paintShaders[this->shaderIndex];
 	CVertexShader * vertex;
 	CPixelShader * pixel;
-	if (this->drawMode == 4) {
+	if (this->drawMode == eMODELDRAW_WHOLETOON) {
 		vertex = row[4];
 		if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
 			g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
@@ -179,7 +179,7 @@ void CPaintModel::DrawParts(ModelMatrix * matrices) {
 		}
 		vertex->ClearShaderHandle();
 	}
-	if (this->drawMode == 4) {
+	if (this->drawMode == eMODELDRAW_WHOLETOON) {
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		if (g_texIndexPerStage[1] != -1) {
 			g_texIndexPerStage[1] = -1;
@@ -439,7 +439,7 @@ void CPaintModel::Draw(Motion * anim, float frame) {
 				g_specularEnable = 1;
 				g_pMGameGLInterface->setSpecularEnable(1);
 			}
-			if (this->drawMode == 5) {
+			if (this->drawMode == eMODELDRAW_WHOLEBYMATERIAL) {
 				this->DrawPartsByMaterial(this->matrices);
 			} else {
 				this->DrawParts(this->matrices);
@@ -466,7 +466,7 @@ void CPaintModel::DrawAt(CModel * other) {
 				g_specularEnable = 1;
 				g_pMGameGLInterface->setSpecularEnable(1);
 			}
-			if (this->drawMode == 5) {
+			if (this->drawMode == eMODELDRAW_WHOLEBYMATERIAL) {
 				this->DrawPartsByMaterial(other->matrices);
 			} else {
 				this->DrawParts(other->matrices);
@@ -490,7 +490,7 @@ CLayeredModel::CLayeredModel() {
 	this->layerV[1] = 0;
 	this->layerV[0] = 0;
 	this->stage23Key = 0;
-	this->drawMode = 5;
+	this->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 }
 
 // Address: 0x00041700
@@ -514,7 +514,7 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 	CVertexShader ** row = g_lpMusashi->layeredShaders[this->shaderIndex];
 	CVertexShader * vertex;
 	CPixelShader * pixel;
-	if (this->drawMode == 4) {
+	if (this->drawMode == eMODELDRAW_WHOLETOON) {
 		vertex = row[4];
 		if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
 			g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
@@ -585,7 +585,7 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 		}
 		vertex->ClearShaderHandle();
 	}
-	if (this->drawMode == 4) {
+	if (this->drawMode == eMODELDRAW_WHOLETOON) {
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		if (g_texIndexPerStage[1] != -1) {
 			g_texIndexPerStage[1] = -1;

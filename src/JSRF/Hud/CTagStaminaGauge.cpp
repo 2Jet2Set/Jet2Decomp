@@ -24,7 +24,7 @@ CTagStaminaGauge::CTagStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG A
 		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFB + i);
 		if (this->sprites[i] != NULL) {
 			this->sprites[i]->flags &= ~eMODELFLAG_LIT;
-			this->sprites[i]->drawMode = 5;
+			this->sprites[i]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 		}
 	}
 	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2C);

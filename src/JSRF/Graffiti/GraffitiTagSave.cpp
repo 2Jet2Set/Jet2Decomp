@@ -1454,7 +1454,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 				g_lightStack.ApplyPartLights(FALSE);
 				menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 				menu->listModels[i]->SetPartColour(0xFFFFFF00);
-				menu->listModels[i]->drawMode = 0;
+				menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 				TranslateZ(menu->listDepth);
 				menu->listModels[i]->Draw(0, 0);
 				g_lightStack.PopPart();
@@ -1464,7 +1464,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 			menu->listModels[i]->SetPartColour(0xFFFFFFFF);
 		case 0:
 		case 1:
-			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			TranslateZ(menu->listDepth);
 			menu->listModels[i]->Draw(0, 0);
 			break;
@@ -1472,9 +1472,9 @@ void CGraffitiCreator::DrawTagSizePage() {
 		case 0x7B:
 			if (menu->phase != eGRAFFITIPHASE_CAMERA) {
 				if (menu->alpha >= 1.0f) {
-					menu->listModels[i]->drawMode = 2;
+					menu->listModels[i]->drawMode = eMODELDRAW_BYMATERIAL;
 				} else {
-					menu->listModels[i]->drawMode = 0;
+					menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 				}
 				TranslateX(menu->backIconX);
 				TranslateY(menu->backIconY);
@@ -1488,7 +1488,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 			break;
 		case 0x79:
 			if (menu->phase != eGRAFFITIPHASE_CAMERA) {
-				menu->listModels[0x79]->drawMode = 0;
+				menu->listModels[0x79]->drawMode = eMODELDRAW_PLAIN;
 				menu->listModels[0x79]->flags &= ~eMODELFLAG_LIT;
 				TranslateZ(100.0f);
 			}
@@ -1497,9 +1497,9 @@ void CGraffitiCreator::DrawTagSizePage() {
 		default:
 			if (menu->phase != eGRAFFITIPHASE_CAMERA) {
 				if (menu->alpha >= 1.0f) {
-					menu->listModels[i]->drawMode = 2;
+					menu->listModels[i]->drawMode = eMODELDRAW_BYMATERIAL;
 				} else {
-					menu->listModels[i]->drawMode = 0;
+					menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 				}
 				menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
 				menu->listModels[i]->flags |= eMODELFLAG_LIT;

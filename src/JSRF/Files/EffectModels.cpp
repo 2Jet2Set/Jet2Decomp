@@ -64,10 +64,10 @@ void CreateEffectModels(ParticleParams * records, FileSectionEntry * part) {
 					model->flags |= eMODELFLAG_SKINNED;
 					model->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 					if (model->wholeMesh != NULL) {
-						model->drawMode = 3;
+						model->drawMode = eMODELDRAW_WHOLE;
 						model->shaderIndex = 1;
 					} else {
-						model->drawMode = 0;
+						model->drawMode = eMODELDRAW_PLAIN;
 					}
 				} else {
 					model->flags |= eMODELFLAG_SKINNED;
@@ -78,10 +78,10 @@ void CreateEffectModels(ParticleParams * records, FileSectionEntry * part) {
 					}
 					model->stage1Key = TextureKeyForKind(0);
 					if (model->wholeMesh != NULL) {
-						model->drawMode = 4;
+						model->drawMode = eMODELDRAW_WHOLETOON;
 						model->shaderIndex = 1;
 					} else {
-						model->drawMode = 1;
+						model->drawMode = eMODELDRAW_TOON;
 					}
 				}
 			}

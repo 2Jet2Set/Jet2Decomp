@@ -663,7 +663,7 @@ void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes) {
 			entry->CreateSharedWithOutline(g_pMGameGLInterface, file->device, nodes);
 		}
 		if (bits & 0x20000000) {
-			entry->drawMode = 4;
+			entry->drawMode = eMODELDRAW_WHOLETOON;
 			if ((bits & 0x4000000) == 0) {
 				entry->stage1Transform.x = 0.25f;
 				entry->stage1Transform.y = 0.25f;
@@ -671,7 +671,7 @@ void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes) {
 				entry->stage1Transform.w = 0.0f;
 			}
 		} else {
-			entry->drawMode = (bits & 0x10000000) ? 5 : 3;
+			entry->drawMode = (bits & 0x10000000) ? eMODELDRAW_WHOLEBYMATERIAL : eMODELDRAW_WHOLE;
 		}
 	} else {
 		UINT held = bits & 0x10000000;
@@ -684,7 +684,7 @@ void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes) {
 			entry->CreateSharedWithOutline(g_pMGameGLInterface, file->device, nodes);
 		}
 		if (bits & 0x20000000) {
-			entry->drawMode = 1;
+			entry->drawMode = eMODELDRAW_TOON;
 			if ((bits & 0x4000000) == 0) {
 				entry->stage1Transform.x = 0.25f;
 				entry->stage1Transform.y = 0.25f;
@@ -692,7 +692,7 @@ void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes) {
 				entry->stage1Transform.w = 0.0f;
 			}
 		} else {
-			entry->drawMode = held ? 2 : 0;
+			entry->drawMode = held ? eMODELDRAW_BYMATERIAL : eMODELDRAW_PLAIN;
 		}
 	}
 	if (bits & 0x800) {

@@ -61,7 +61,7 @@ void CLayeredModel::Draw(Motion * anim, float frame) {
 		this->Animate(anim, frame);
 		LoadMatrix(this->matrices[0].m);
 		if (IsMeshVisible(this->flags, this->wholeMesh)) {
-			if (this->drawMode == 5) {
+			if (this->drawMode == eMODELDRAW_WHOLEBYMATERIAL) {
 				this->DrawPartsByMaterial(this->matrices, this);
 			} else {
 				this->DrawParts(this->matrices, this);
@@ -79,7 +79,7 @@ void CLayeredModel::DrawAt(CModel * other) {
 		PushMatrix();
 		LoadMatrix(other->matrices[0].m);
 		if (IsMeshVisible(this->flags, this->wholeMesh)) {
-			if (this->drawMode == 5) {
+			if (this->drawMode == eMODELDRAW_WHOLEBYMATERIAL) {
 				this->DrawPartsByMaterial(other->matrices, other);
 			} else {
 				this->DrawParts(other->matrices, other);

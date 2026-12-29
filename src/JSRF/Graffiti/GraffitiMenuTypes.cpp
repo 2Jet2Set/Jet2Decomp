@@ -1188,7 +1188,7 @@ void CGraffitiCreator::DrawScene() {
 					TranslateZ(menu->sceneDepth);
 					menu->wallModels[i]->flags &= ~eMODELFLAG_LIT;
 					menu->wallModels[i]->flags |= eMODELFLAG_LIT;
-					menu->wallModels[i]->drawMode = 0;
+					menu->wallModels[i]->drawMode = eMODELDRAW_PLAIN;
 					menu->wallModels[i]->Draw(0, 0);
 				} else {
 					g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
@@ -1196,7 +1196,7 @@ void CGraffitiCreator::DrawScene() {
 					menu->wallModels[i]->partTextures = keys;
 					TranslateZ(menu->sceneDepth);
 					menu->wallModels[i]->flags &= ~eMODELFLAG_LIT;
-					menu->wallModels[i]->drawMode = 0;
+					menu->wallModels[i]->drawMode = eMODELDRAW_PLAIN;
 					menu->wallModels[i]->Draw(0, 0);
 					if (g_texIndexPerStage[0] != -1) {
 						g_texIndexPerStage[0] = -1;
@@ -1215,7 +1215,7 @@ void CGraffitiCreator::DrawScene() {
 				continue;
 			}
 			menu->models[i]->entryList->SetTextureTransformKind(0, 0);
-			menu->models[i]->drawMode = 0;
+			menu->models[i]->drawMode = eMODELDRAW_PLAIN;
 			menu->models[i]->SetPartColour(0xFFFFFFFF);
 			menu->models[i]->flags &= ~eMODELFLAG_LIT;
 			switch (i) {
@@ -1241,7 +1241,7 @@ void CGraffitiCreator::DrawScene() {
 				if (i != 0x13 || i == 0x14) {
 					model->SetPartColour((((menu->colourR | 0xFFFFFF00) << 8 | menu->colourG) << 8) | menu->colourB);
 				}
-				menu->models[i]->drawMode = 0;
+				menu->models[i]->drawMode = eMODELDRAW_PLAIN;
 				if (i == 0x14) {
 					if (menu->still == 0x4BF) {
 						menu->PlayMenuSound(7);
@@ -1310,7 +1310,7 @@ void CGraffitiCreator::DrawScene() {
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
 				Translate(menu->partsX, menu->partsY, menu->partsZ);
-				menu->models[i]->drawMode = 0;
+				menu->models[i]->drawMode = eMODELDRAW_PLAIN;
 				menu->models[i]->flags &= ~eMODELFLAG_LIT;
 				CModel * model = menu->models[i];
 				if (this->state == STATE_TOOL) {
@@ -1333,7 +1333,7 @@ void CGraffitiCreator::DrawScene() {
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
 				Translate(menu->partsX, menu->partsY, menu->partsZ);
-				menu->models[i]->drawMode = 0;
+				menu->models[i]->drawMode = eMODELDRAW_PLAIN;
 				menu->models[i]->flags &= ~eMODELFLAG_LIT;
 				CModel * model = menu->models[i];
 				if (menu->mode == eGRAFFITIMODE_LETTERS) {
@@ -1375,7 +1375,7 @@ void CGraffitiCreator::DrawScene() {
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
 				Translate(menu->partsX, menu->partsY, menu->partsZ);
-				menu->models[i]->drawMode = 2;
+				menu->models[i]->drawMode = eMODELDRAW_BYMATERIAL;
 				menu->models[i]->flags &= ~eMODELFLAG_LIT;
 				menu->models[i]->flags |= eMODELFLAG_LIT;
 				menu->models[i]->Draw(0, 0);
@@ -1411,7 +1411,7 @@ void CGraffitiCreator::DrawScene() {
 		if (menu->selectionModel >= 0x58 && menu->selectionModel <= 0x5C) {
 			PushMatrix();
 			TranslateZ(menu->sceneDepth);
-			menu->models[menu->selectionModel]->drawMode = 0;
+			menu->models[menu->selectionModel]->drawMode = eMODELDRAW_PLAIN;
 			menu->models[menu->selectionModel]->flags &= ~eMODELFLAG_LIT;
 			menu->models[menu->selectionModel]->SetPartColour((g_pulseAlpha | 0xFFFFFF00) << 16);
 			menu->models[menu->selectionModel]->Draw(0, 0);
@@ -1516,7 +1516,7 @@ void CGraffitiCreator::DrawKeyboardModels(float alpha) {
 				menu->keyboard[i]->entryList->SetTextureTransform(0, g_keyboardPage0Transform);
 			}
 			Translate(menu->partsX, menu->partsY, menu->partsZ);
-			menu->keyboard[i]->drawMode = 0;
+			menu->keyboard[i]->drawMode = eMODELDRAW_PLAIN;
 			menu->keyboard[i]->flags &= ~eMODELFLAG_LIT;
 			menu->keyboard[i]->flags |= eMODELFLAG_LIT;
 			menu->keyboard[i]->SetPartColour(colour);

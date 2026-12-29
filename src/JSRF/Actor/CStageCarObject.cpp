@@ -55,7 +55,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->soundHandle = -1;
 		this->model = (CModel *)FileGet(eFILETYPE_CAROBJ, fileIndex, 2, this->data.modelKey);
 		if (this->model != NULL) {
-			this->model->drawMode = 5;
+			this->model->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 			if (this->data.radius == 0.0f) {
 				this->radius = this->model->meshes->sphere.w;
 			} else {

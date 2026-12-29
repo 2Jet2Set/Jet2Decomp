@@ -1518,14 +1518,13 @@ void CEventPlayer::DrawZako(int entity, int phase, Motion * animation, float fra
 
 // Address: 0x00021200
 // Status: matching
-// All parts of the kind, each drawn twice; those of a layered kind the second time with their layer. With
-// drawMode 4 only the shadow model.
+// All parts of the kind, each drawn twice; those of a layered kind the second time with their layer.
 void CEventPlayer::DrawAllParts(int entity, int phase, Motion * animation, float frame) {
 	EventData * data = this->data;
 	EventEntity * actor = this->entities[entity];
 	if (actor->drawPhase == phase) {
 		UINT kind = actor->record->kind;
-		if (data->drawMode[kind] == 4) {
+		if (data->drawMode[kind] == eEVENTDRAW_SHADOW) {
 			CShadowModel * extra = data->shadowModels[kind];
 			extra->Draw(0, 0);
 			return;
@@ -1573,7 +1572,7 @@ void CEventPlayer::DrawAllParts(int entity, int phase, Motion * animation, float
 
 // Address: 0x00021320
 // Status: matching
-// Draws an actor in the pose of its motion, by its mover; drawMode 3 blends additively.
+// Draws an actor in the pose of its motion, by its mover.
 void CEventPlayer::DrawActor(int entity, int phase) {
 	EventEntity * actor = this->entities[entity];
 	EventData * data = this->data;
@@ -1588,7 +1587,7 @@ void CEventPlayer::DrawActor(int entity, int phase) {
 	UINT kind = actor->record->kind;
 	if (data->isLoaded[kind] != 0) {
 		if (phase == eDRAWPHASE_SORTED2 || phase == eDRAWPHASE_SORTED3) {
-			if (data->drawMode[kind] == 3) {
+			if (data->drawMode[kind] == eEVENTDRAW_ADDED) {
 				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			} else {
 				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);

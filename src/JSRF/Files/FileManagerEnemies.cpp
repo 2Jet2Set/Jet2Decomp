@@ -15,31 +15,31 @@ static UINT ChooseDrawMode(UINT flags, CModel * model) {
 	UINT result;
 	if (flags & 0x41) {
 		if ((flags & 0x800) != 0) {
-			result = 5;
+			result = eMODELDRAW_WHOLEBYMATERIAL;
 		} else if ((flags & 0x200) != 0) {
-			result = 3;
+			result = eMODELDRAW_WHOLE;
 		} else {
-			result = 4;
+			result = eMODELDRAW_WHOLETOON;
 			model->stage1Transform.y = model->stage1Transform.x = 0.25f;
 			model->stage1Transform.z = model->stage1Transform.w = 0.0f;
 		}
 	} else if ((flags & 0x2000) == 0) {
 		if ((flags & 0x800) != 0) {
-			result = 2;
+			result = eMODELDRAW_BYMATERIAL;
 		} else if ((flags & 0x200) != 0) {
-			result = 0;
+			result = eMODELDRAW_PLAIN;
 		} else {
-			result = 1;
+			result = eMODELDRAW_TOON;
 			model->stage1Transform.y = model->stage1Transform.x = 0.25f;
 			model->stage1Transform.z = model->stage1Transform.w = 0.0f;
 		}
 	} else {
 		if ((flags & 0x800) != 0) {
-			result = 5;
+			result = eMODELDRAW_WHOLEBYMATERIAL;
 		} else if ((flags & 0x200) != 0) {
-			result = 3;
+			result = eMODELDRAW_WHOLE;
 		} else {
-			result = 4;
+			result = eMODELDRAW_WHOLETOON;
 			model->stage1Transform.y = model->stage1Transform.x = 0.25f;
 			model->stage1Transform.z = model->stage1Transform.w = 0.0f;
 		}

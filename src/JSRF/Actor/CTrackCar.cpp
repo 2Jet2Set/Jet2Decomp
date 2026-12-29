@@ -57,7 +57,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 		this->fileIndex = this->spec.id >> 10;
 		this->model = (CModel *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 2, this->spec.id);
 		if (this->model != NULL) {
-			this->model->drawMode = 5;
+			this->model->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 			ModelMesh * front = FindNthMesh(this->model->meshes, 1);
 			ModelMesh * rear = FindNthMesh(this->model->meshes, 3);
 			this->drive.length = FAbs(rear->nodeMatrix.m[2] - front->nodeMatrix.m[2]);

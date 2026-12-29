@@ -10,6 +10,15 @@ unused_0xNN is filled from the file and read by nothing.
 #include <xtl.h>
 #include "../Files/Language.hpp"
 
+// How an actor of an event is drawn (EventData::drawMode)
+enum eEVENTDRAW {
+	eEVENTDRAW_BYMATERIAL,
+	eEVENTDRAW_PLAIN,
+	eEVENTDRAW_TOON,
+	eEVENTDRAW_ADDED,      // to what is behind it
+	eEVENTDRAW_SHADOW      // its shadow model alone
+};
+
 struct CModel;
 struct CShadowModel;
 struct CClothGrid;
@@ -160,7 +169,7 @@ struct EventData {
 	UINT      kindCount;        // 0x64
 	int *     isLoaded;         // 0x68, by kind: 0, it is not drawn
 	int *     hasOutline;       // 0x6C, by kind
-	int *     drawMode;         // 0x70, by kind: 3 additive, 4 only the shadow model
+	int *     drawMode;         // 0x70, eEVENTDRAW by kind
 	UINT *    textureKeyKind;   // 0x74, by kind: 0, 1 as TextureKeyForKind, 2 a fixed texture
 	int *     isLayered;        // 0x78, by kind: the first model is a CLayeredModel or a CPaintModel
 	int *     playerSlot;       // 0x7C, by kind: the player whose character it is, -1 none

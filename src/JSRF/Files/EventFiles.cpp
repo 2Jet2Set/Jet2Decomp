@@ -873,7 +873,7 @@ static void parseEventDatLookModels(EventData * info, FileSectionEntry * part, i
 			models[i]->flags &= ~eMODELFLAG_WHOLEONLY;
 			models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 			models[i]->stage1Key = TextureKeyForKind(0);
-			models[i]->drawMode = models[i]->wholeMesh != 0 ? 5 : 2;
+			models[i]->drawMode = models[i]->wholeMesh != 0 ? eMODELDRAW_WHOLEBYMATERIAL : eMODELDRAW_BYMATERIAL;
 			entry = NEXT_ENTRY(part, cur);
 		}
 	}
@@ -904,7 +904,7 @@ static void parseEventDatClothModels(EventData * info, FileSectionEntry * part) 
 			model->flags &= ~eMODELFLAG_WHOLEONLY;
 			model->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 			model->stage1Key = TextureKeyForKind(0);
-			model->drawMode = model->wholeMesh != 0 ? 5 : 2;
+			model->drawMode = model->wholeMesh != 0 ? eMODELDRAW_WHOLEBYMATERIAL : eMODELDRAW_BYMATERIAL;
 			entry = NEXT_ENTRY(part, cur);
 		}
 	}
@@ -1793,7 +1793,11 @@ EventMapping g_eventMappings[301] = {
 };
 
 // Address: 0x001EDE14
-int g_eventDrawModesWithSecondMesh[5] = { 5, 3, 4, 5, 5 };
+int g_eventDrawModesWithSecondMesh[5] = {
+	eMODELDRAW_WHOLEBYMATERIAL, eMODELDRAW_WHOLE, eMODELDRAW_WHOLETOON, eMODELDRAW_WHOLEBYMATERIAL, eMODELDRAW_WHOLEBYMATERIAL
+};
 
 // Address: 0x001EDE28
-int g_eventDrawModesWithoutSecondMesh[5] = { 2, 0, 1, 2, 2 };
+int g_eventDrawModesWithoutSecondMesh[5] = {
+	eMODELDRAW_BYMATERIAL, eMODELDRAW_PLAIN, eMODELDRAW_TOON, eMODELDRAW_BYMATERIAL, eMODELDRAW_BYMATERIAL
+};

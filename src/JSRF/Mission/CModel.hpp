@@ -25,6 +25,17 @@ enum eMODELVISIBILITY {
 	eMODELVISIBILITY_HIDDEN // out of view
 };
 
+// How a model is drawn (CModel::drawMode), the indices of g_modelDrawFuncs and g_modelDrawAtFuncs
+enum eMODELDRAW {
+	eMODELDRAW_PLAIN,
+	eMODELDRAW_TOON,            // the second texture by the light
+	eMODELDRAW_BYMATERIAL,
+	eMODELDRAW_WHOLE,           // the mesh of the whole model, by a vertex shader
+	eMODELDRAW_WHOLETOON,
+	eMODELDRAW_WHOLEBYMATERIAL,
+	eMODELDRAW_VISIBLEPARTS
+};
+
 // CModel::flags
 enum eMODELFLAG {
 	eMODELFLAG_LIT          = 1 <<  0,
@@ -50,7 +61,7 @@ struct CModel {
 	};
 	ModelMesh *   meshes;              // 0x08, one per node
 	ModelMesh *   wholeMesh;           // 0x0C, the last node's mesh of drawing kinds 1 and 2
-	int                  drawMode;         // 0x10, index into the draw tables g_modelDrawFuncs and g_modelDrawAtFuncs
+	int                  drawMode;         // 0x10, eMODELDRAW
 	DWORD                drawKind;         // 0x14, drawing kind 0-3 from the last node (ReadDrawKind)
 	DWORD                shaderIndex;      // 0x18, row of the shader contexts and vertex formats
 	UINT                 matrixCount;      // 0x1C, one per mesh

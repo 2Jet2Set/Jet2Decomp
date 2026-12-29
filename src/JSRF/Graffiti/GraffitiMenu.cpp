@@ -353,7 +353,7 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 			PushMatrix();
 			if ((this->cursor == 0 && i == 9) || (this->cursor == 1 && i == 10) || (this->cursor == 2 && i == 11)) {
 				this->wallModels[i]->flags &= ~eMODELFLAG_LIT;
-				this->wallModels[i]->drawMode = 0;
+				this->wallModels[i]->drawMode = eMODELDRAW_PLAIN;
 				Translate(-32.0f, 24.0f, 949.0f);
 				if (g_wallPopTime > 0.0f && this->wallModels[i] != NULL) {
 					float scale = 0.5f - g_wallPopTime + 1.0f;
@@ -388,7 +388,7 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 			} else if (i == 7) {
 				this->wallModels[7]->flags &= ~eMODELFLAG_LIT;
 				this->wallModels[7]->flags |= eMODELFLAG_LIT;
-				this->wallModels[7]->drawMode = 0;
+				this->wallModels[7]->drawMode = eMODELDRAW_PLAIN;
 				Motion * motion = this->motionDat[3];
 				if (motion != NULL) {
 					g_wallMotionFrame += 1.0f;

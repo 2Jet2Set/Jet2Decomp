@@ -612,7 +612,7 @@ BOOL FileManager::readCarObj() {
 					reader.cur->models1[i]->shaderIndex = 2;
 					reader.cur->models1[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 					reader.cur->models1[i]->stage1Key = reader.cur->textures1[0];
-					reader.cur->models1[i]->drawMode = 2;
+					reader.cur->models1[i]->drawMode = eMODELDRAW_BYMATERIAL;
 					reader.cur->models1[i]->partTextures = reader.cur->partTextures1[i];
 				} else {
 					reader.cur->models1[i] = NULL;
@@ -643,7 +643,7 @@ BOOL FileManager::readCarObj() {
 					RelocateModel((FileSection *)entry->offset, data);
 					reader.cur->models2[i] = new CModel;
 					reader.cur->models2[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
-					reader.cur->models2[i]->drawMode = 2;
+					reader.cur->models2[i]->drawMode = eMODELDRAW_BYMATERIAL;
 					reader.cur->models2[i]->partTextures = reader.cur->partTextures2[i];
 				} else {
 					reader.cur->models2[i] = NULL;

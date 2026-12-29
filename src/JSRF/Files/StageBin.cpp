@@ -113,7 +113,7 @@ void StageBin::LoadExtraModels(FileSection * file) {
 							this->backdropModels[n][k]->flags |= eMODELFLAG_CULLED;
 							this->backdropModels[n][k]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)&data->first);
 							this->backdropModels[n][k]->partTextures = this->backdropPartTextures[n][k];
-							this->backdropModels[n][k]->drawMode = 0;
+							this->backdropModels[n][k]->drawMode = eMODELDRAW_PLAIN;
 						}
 						sub = NEXT_ENTRY(chunk, sub);
 					}
@@ -758,21 +758,21 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 				}
 				this->models[model].model->partTextures = this->models[model].partTextures;
 				if (kind == 2 || kind == 4) {
-					this->models[model].model->drawMode = 2;
+					this->models[model].model->drawMode = eMODELDRAW_BYMATERIAL;
 					this->models[model].model->stage1Key = 0x101;
 				} else {
 					if (node->textures != NULL && node->textures->specular != 0 &&
 					    node->textures->specular != 0xFFFFFF && node->textures->specular != 0xFF0000) {
-						this->models[model].model->drawMode = 2;
+						this->models[model].model->drawMode = eMODELDRAW_BYMATERIAL;
 					} else {
-						this->models[model].model->drawMode = 6;
+						this->models[model].model->drawMode = eMODELDRAW_VISIBLEPARTS;
 					}
 					switch (mode) {
 					case 2:
 						this->models[model].model->stage1Key = 0xFFFFFFFF;
 						break;
 					case 0:
-						this->models[model].model->drawMode = 2;
+						this->models[model].model->drawMode = eMODELDRAW_BYMATERIAL;
 						this->models[model].lighting = TRUE;
 						this->models[model].model->stage1Key = 0x101;
 						this->models[model].model->flags &= ~eMODELFLAG_LIT;
