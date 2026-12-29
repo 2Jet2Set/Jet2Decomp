@@ -34,8 +34,8 @@ void __stdcall UpdatePointSprite(int point) {
 				DWORD * cursor = &p->hitValues[0];
 				do {
 					if (drawing == *cursor) {
-						UpdatePlayerWindowSprite(drawing, point, 0);
-						UpdatePlayerWindowSprite(drawing, point, 1);
+						UpdatePlayerWindowSprite(drawing, point, eWINDOWSPRITE_ADD);
+						UpdatePlayerWindowSprite(drawing, point, eWINDOWSPRITE_FAST);
 						return;
 					}
 					i++;
@@ -49,8 +49,8 @@ void __stdcall UpdatePointSprite(int point) {
 				DWORD * cursor = &p->pickValues[0];
 				do {
 					if (drawing == *cursor) {
-						UpdatePlayerWindowSprite(drawing, point, 2);
-						UpdatePlayerWindowSprite(drawing, point, 0);
+						UpdatePlayerWindowSprite(drawing, point, eWINDOWSPRITE_SLOW);
+						UpdatePlayerWindowSprite(drawing, point, eWINDOWSPRITE_ADD);
 						return;
 					}
 					i++;
@@ -58,8 +58,8 @@ void __stdcall UpdatePointSprite(int point) {
 				} while (i < p->pickCount);
 			}
 		}
-		UpdatePlayerWindowSprite(drawing, point, 2);
-		UpdatePlayerWindowSprite(drawing, point, 3);
+		UpdatePlayerWindowSprite(drawing, point, eWINDOWSPRITE_SLOW);
+		UpdatePlayerWindowSprite(drawing, point, eWINDOWSPRITE_REMOVE);
 	}
 }
 

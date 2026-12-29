@@ -664,7 +664,7 @@ CClearScreen::~CClearScreen() {
 // Address: 0x00073C20
 // Status: matching
 // Runs the screen while its pad is connected; the states are those of NextState. A skips to the end of the
-// lines and counters (state 0xF).
+// lines and counters.
 void CClearScreen::Exec0Default() {
 	if (IsMessageBoxAbsent()) {
 		if (g_inputs[this->controllerId].connected == 0) {

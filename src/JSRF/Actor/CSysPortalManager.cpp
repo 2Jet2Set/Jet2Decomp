@@ -25,11 +25,11 @@ UINT g_materialRefs[0x1000];
 // Status: matching
 void CMessageBox::Exec0Default() {
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_NEW:
+		this->state = STATE_READS_INPUT;
 		this->timer = 0;
 		break;
-	case 1:
+	case STATE_READS_INPUT:
 		if (this->controller >= 0) {
 			this->CheckOwnerPadInput();
 		} else {

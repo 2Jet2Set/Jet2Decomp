@@ -10,6 +10,12 @@ its drawing.
 struct PauseOptions;
 
 struct CMissionMap : CDrawBase {
+	enum {
+		STATE_NEW,
+		STATE_OPEN,
+		STATE_CLOSES
+	};
+
     CModel * map;                // 0x98
     CModel * sprites[35];     // 0x9C, twelve markers, then the names of the stages
     float scale;                    // 0x128
@@ -17,7 +23,7 @@ struct CMissionMap : CDrawBase {
     D3DVECTOR target;               // 0x138, from g_stageCameraTargets
     int angles[3];                  // 0x144, from g_stageCameraAngles
     D3DVECTOR offset;               // 0x150, (-32, 24, 42)
-    int state;                      // 0x15C, set to 2 by SetState
+    int state;                      // 0x15C
     DWORD unused_0x160;
     DWORD stageId;                  // 0x164
     DWORD file;                     // 0x168, the high word of stageId

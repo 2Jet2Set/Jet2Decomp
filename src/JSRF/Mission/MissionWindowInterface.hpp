@@ -9,6 +9,69 @@ share.
 #include "CMissionWindow.hpp"   // CMissionWindow
 #include "CMission.hpp"   // CMission, MissionStats, CmdArg
 
+// What ShowWindowPopup shows, each with values of its own; also the row of g_textRowPositions
+enum eWINDOWPOPUP {
+	eWINDOWPOPUP_TRICKNAME,
+	eWINDOWPOPUP_TRICKCOUNTER,
+	eWINDOWPOPUP_COMBOSCORE,
+	eWINDOWPOPUP_SOULNUMBER
+};
+
+enum eWINDOWCOUNTER {
+	eWINDOWCOUNTER_COUNTDOWN,
+	eWINDOWCOUNTER_NUMBERPAIR,
+	eWINDOWCOUNTER_FINALLAP
+};
+
+// The figures of the mission: done and of all
+enum eWINDOWFIGURES {
+	eWINDOWFIGURES_TAGS,
+	eWINDOWFIGURES_OBJECTS
+};
+
+// What to do with the target marker of a point; its animation runs fast while the query of the player hits the point
+enum eWINDOWSPRITE {
+	eWINDOWSPRITE_ADD,
+	eWINDOWSPRITE_FAST,
+	eWINDOWSPRITE_SLOW,
+	eWINDOWSPRITE_REMOVE
+};
+
+// The clear screens, by what they show. The kinds 3, 4 and 6 are all YOU WIN with the total, 7 and 9 CLEARED with
+// the time.
+enum eCLEARSCREEN {
+	eCLEARSCREEN_STAGEGRAFFITICLEARED  = 1,
+	eCLEARSCREEN_CLEAREDANDTOTAL,
+	eCLEARSCREEN_YOUWINRANKANDTOTAL    = 5,
+	eCLEARSCREEN_TIMEUPANDTOTAL        = 8,
+	eCLEARSCREEN_YOUWINANDTIME         = 10,
+	eCLEARSCREEN_CLEARED,
+	eCLEARSCREEN_GRAFFITICLEARED,
+	eCLEARSCREEN_FINISHANDRANK,
+	eCLEARSCREEN_YOUWINANDRANK,
+	eCLEARSCREEN_YOUWINCLOSES,               // by itself
+	eCLEARSCREEN_TAGCOUNTS,
+	eCLEARSCREEN_FLAGCOUNTS,
+	eCLEARSCREEN_STAGEGRAFFITICOMPLETE,
+	eCLEARSCREEN_PERFECT,
+	eCLEARSCREEN_YOUWIN,
+	eCLEARSCREEN_FINISH
+};
+
+// The menus of a player who is out, by what they show
+enum eENDMENU {
+	eENDMENU_TIMEOVERCHOICE = 2,
+	eENDMENU_YOULOSECHOICE,
+	eENDMENU_DISCCHOICE,
+	eENDMENU_GAMEOVERCLOSES,     // by itself
+	eENDMENU_DISCCONTINUE,
+	eENDMENU_YOULOSECLOSES,
+	eENDMENU_GAMEOVER,
+	eENDMENU_YOULOSEANDRANK,
+	eENDMENU_RANK,
+	eENDMENU_YOULOSE
+};
+
 void __cdecl SetWindowPartFlags(UINT ActID, UINT mask, int on);
 void __cdecl SetWindowParts(UINT ActID, UINT mask, int make);
 void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on);

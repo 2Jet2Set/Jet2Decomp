@@ -18,6 +18,12 @@ extern float g_canCounterPlaces[][3];
 extern float g_canSpriteOffsets[][3];
 
 struct CCanCounter : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_WAITS,
+		STATE_PLAYS_ANIMATION
+	};
+
 	CModel *   sprite;        // 0x44, the can
 	Motion *   animation;   // 0x48
 	float              frame;       // 0x4C
@@ -36,7 +42,7 @@ struct CCanCounter : CActBase {
 	float              scale;       // 0xE0, 1.0, 1.4 with more than one camera
 	int                texIndex;    // 0xE4
 	DWORD              unused_0xE8;
-	int                state;       // 0xEC, 0 starts, 1 waits, 2 plays the animation
+	int                state;       // 0xEC
 	UINT               counter;     // 0xF0
 	float              position[3]; // 0xF4
 	eACTID             ownerId;     // 0x100

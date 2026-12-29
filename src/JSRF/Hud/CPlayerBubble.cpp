@@ -36,17 +36,17 @@ CPlayerBubble::CPlayerBubble(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->offset.z = 1220.0f;
 	this->unused_0x68 = 0;
 	switch (this->kind) {
-	case 2:
+	case KIND_START_BUTTON:
 		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xFE);
 		this->openAnimation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x2D);
 		this->loopAnimation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x2E);
 		this->animation = this->openAnimation;
 		break;
-	case 1:
+	case KIND_TALK:
 		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x7B);
 		this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x13);
 		break;
-	case 0:
+	case KIND_TAG_SIZE:
 		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x39);
 		this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0);
 		break;
@@ -63,7 +63,7 @@ CPlayerBubble::CPlayerBubble(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 void CPlayerBubble::DrawListDefault(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(owner->cameraId);
-	if ((camera == NULL || camera->mode != CAMMODE_FIRSTPERSON) && (this->kind != 0 || (UINT)owner->GetPlayerWord(5) > 0)) {
+	if ((camera == NULL || camera->mode != CAMMODE_FIRSTPERSON) && (this->kind != KIND_TAG_SIZE || (UINT)owner->GetPlayerWord(ePLAYERWORD_CANS) > 0)) {
 		switch (phase) {
 		case eDRAWPHASE_OPAQUE1:
 		case eDRAWPHASE_SORTED1:
@@ -109,7 +109,7 @@ void CPlayerBubble::DrawListDefault(unsigned phase) {
 // Address: 0x00100710
 // Status: matching
 CPlayerBubble::~CPlayerBubble() {
-	if (this->kind == 2) {
+	if (this->kind == KIND_START_BUTTON) {
 		SetPauseMenuFlag(ePAUSEMENU_CITYFULL, FALSE);
 	}
 }

@@ -1114,7 +1114,7 @@ inline CGridSprite::CGridSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActF
 	this->basePosition.x = g_spriteOrigins[1][0].x;
 	this->basePosition.y = g_spriteOrigins[1][0].y;
 	this->basePosition.z = g_spriteOrigins[1][0].z;
-	this->animState = 0;
+	this->animState = ANIM_NEW;
 	this->unused_0xAC = 0;
 	switch (kind) {
 	case 1:
@@ -1163,10 +1163,10 @@ void CGridSprite::Exec0Default() {
 		this->SetDeleteChild(this->m_lpChild);
 	}
 	switch (this->animState) {
-	case 0:
+	case ANIM_NEW:
 		this->animFrame = 0.0f;
-		this->animState = 1;
-	case 1:
+		this->animState = ANIM_PLAYS;
+	case ANIM_PLAYS:
 		if (this->anim != NULL) {
 			this->animFrame += 1.0f;
 			if (this->animFrame > (float)this->anim->frames - 1.0f) {

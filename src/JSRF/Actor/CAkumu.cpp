@@ -124,19 +124,8 @@ void CAkumu::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
 	ProportionalScale(2.0f);
-	if (phase != eDRAWPHASE_OPAQUE1) {
-		if (phase > eDRAWPHASE_SHADOWDECR1 && phase <= eDRAWPHASE_SHADOWDECR2) {
-			CModel * model;
-			if (this->hits == 0) {
-				model = this->models[0];
-			} else if (this->hits == 1) {
-				model = this->models[1];
-			} else {
-				model = this->models[2];
-			}
-			this->models[3]->DrawAt(model);
-		}
-	} else {
+	switch (phase) {
+	case eDRAWPHASE_OPAQUE1: {
 		if (this->releasePoint != 0) {
 			g_missionGeometry->ReleasePoint(&this->point);
 			this->releasePoint = 0;
@@ -175,6 +164,21 @@ void CAkumu::Draw(unsigned phase) {
 		this->cloth1->DrawModel();
 		this->cloth2->DrawModel();
 		PushMatrix();
+		break;
+	}
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2: {
+		CModel * model;
+		if (this->hits == 0) {
+			model = this->models[0];
+		} else if (this->hits == 1) {
+			model = this->models[1];
+		} else {
+			model = this->models[2];
+		}
+		this->models[3]->DrawAt(model);
+		break;
+	}
 	}
 }
 
@@ -185,11 +189,8 @@ void CAkumu::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
 	ProportionalScale(2.0f);
-	if (phase != eDRAWPHASE_OPAQUE1) {
-		if (phase > eDRAWPHASE_SHADOWDECR1 && phase <= eDRAWPHASE_SHADOWDECR2) {
-			this->models[3]->DrawAt(this->models[0]);
-		}
-	} else {
+	switch (phase) {
+	case eDRAWPHASE_OPAQUE1: {
 		CModel * model;
 		if (this->hits == 0) {
 			model = this->models[0];
@@ -219,6 +220,13 @@ void CAkumu::DrawFreezeCam(unsigned phase) {
 		this->cloth1->DrawModel();
 		this->cloth2->DrawModel();
 		PushMatrix();
+		break;
+	}
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2: {
+		this->models[3]->DrawAt(this->models[0]);
+		break;
+	}
 	}
 }
 

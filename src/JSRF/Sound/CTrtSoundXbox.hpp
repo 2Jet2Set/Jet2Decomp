@@ -75,6 +75,12 @@ enum eSYSSOUND {
 
 // The record of a sound file. An array has one element for each sound.
 struct WavInfo {
+	// fadeEnds: what a sound does when its fade is over
+	enum {
+		FADE_STOPS = 1,
+		FADE_PAUSES
+	};
+
 	UINT             id;          // 0x00
 	UINT             count;       // 0x04, of the sounds
 	UINT             copies;      // 0x08, of each sound; always 1
@@ -88,7 +94,7 @@ struct WavInfo {
 	float *          volume;      // 0x28, 0 to 1
 	float *          target;      // 0x2C
 	float *          step;        // 0x30
-	int *            fadeEnds;    // 0x34, at the target: 1 stops, 2 is paused
+	int *            fadeEnds;    // 0x34, FADE_
 	SoundBankRecord * entries;     // 0x38
 
 	WavInfo(UINT id, void * fileBuf, UINT copies);

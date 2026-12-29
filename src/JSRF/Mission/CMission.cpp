@@ -273,7 +273,7 @@ void CMission::OpenWindowMenu() {
 	if (state != NULL) {
 		PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 		if (camera != NULL) {
-			ShowWindowMenu(camera->windowID, 4);
+			ShowWindowMenu(camera->windowID, eENDMENU_DISCCHOICE);
 		}
 	}
 	g_lpActMan->setUncoveredPauseNextFrame(TRUE);
@@ -804,7 +804,7 @@ void CMission::RankByFlags() {
 		if (state) {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 			if (camera) {
-				ShowWindowClearScreen(camera->windowID, 0x11);
+				ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_FLAGCOUNTS);
 				break;
 			}
 		}
@@ -1008,7 +1008,7 @@ void CMission::RankByTags() {
 			if (state) {
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera) {
-					ShowWindowClearScreen(camera->windowID, 0x10);
+					ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_TAGCOUNTS);
 					break;
 				}
 			}
@@ -1670,7 +1670,7 @@ void CMission::ShowRaceResults() {
 		if (state->state == ePLAYERINPUT_DEAD) {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 			if (camera != NULL && WindowMenuSelection(camera->windowID) >= 0) {
-				ShowWindowMenu(camera->windowID, 8);
+				ShowWindowMenu(camera->windowID, eENDMENU_GAMEOVER);
 			}
 		} else {
 			if (IsWinningTeam((UINT)player->team)) {
@@ -1689,13 +1689,13 @@ void CMission::ShowRaceResults() {
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_ENDPOS + slot), 0);
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
-					ShowWindowClearScreen(camera->windowID, 0xE);
+					ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_YOUWINANDRANK);
 				}
 			} else {
 				state->state = ePLAYERINPUT_LOST;
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
-					ShowWindowMenu(camera->windowID, 9);
+					ShowWindowMenu(camera->windowID, eENDMENU_YOULOSEANDRANK);
 				}
 			}
 		}
@@ -1786,7 +1786,7 @@ void CMission::ShowFlagResults() {
 		if (state->state == ePLAYERINPUT_DEAD) {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 			if (camera != NULL && WindowMenuSelection(camera->windowID) >= 0) {
-				ShowWindowMenu(camera->windowID, 8);
+				ShowWindowMenu(camera->windowID, eENDMENU_GAMEOVER);
 			}
 		} else {
 			if (IsWinningTeam((UINT)player->team)) {
@@ -1807,9 +1807,9 @@ void CMission::ShowFlagResults() {
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
 					if (withChild == distinct) {
-						ShowWindowClearScreen(camera->windowID, 0xE);
+						ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_YOUWINANDRANK);
 					} else {
-						ShowWindowClearScreen(camera->windowID, 0x14);
+						ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_YOUWIN);
 					}
 				}
 			} else {
@@ -1817,9 +1817,9 @@ void CMission::ShowFlagResults() {
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
 					if (withChild == distinct) {
-						ShowWindowMenu(camera->windowID, 9);
+						ShowWindowMenu(camera->windowID, eENDMENU_YOULOSEANDRANK);
 					} else {
-						ShowWindowMenu(camera->windowID, 0xB);
+						ShowWindowMenu(camera->windowID, eENDMENU_YOULOSE);
 					}
 				}
 			}
@@ -1901,9 +1901,9 @@ void CMission::SendPlayersAlongPath() {
 		if (camera != NULL) {
 			if (IsWinningTeam((UINT)player->team)) {
 				if (playerCount > 2) {   // both arms show the same screen
-					ShowWindowClearScreen(camera->windowID, 0x15);
+					ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_FINISH);
 				} else {
-					ShowWindowClearScreen(camera->windowID, 0x15);
+					ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_FINISH);
 				}
 			}
 		}
@@ -1929,7 +1929,7 @@ void CMission::ShowBallResults() {
 		if (state->state == ePLAYERINPUT_DEAD) {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 			if (camera != NULL && WindowMenuSelection(camera->windowID) >= 0) {
-				ShowWindowMenu(camera->windowID, 8);
+				ShowWindowMenu(camera->windowID, eENDMENU_GAMEOVER);
 			}
 		} else {
 			if (IsWinningTeam((UINT)player->team)) {
@@ -1949,13 +1949,13 @@ void CMission::ShowBallResults() {
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_ENDPOS + slot), 0);
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
-					ShowWindowClearScreen(camera->windowID, 0x14);
+					ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_YOUWIN);
 				}
 			} else {
 				state->state = ePLAYERINPUT_LOST;
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
-					ShowWindowMenu(camera->windowID, 0xB);
+					ShowWindowMenu(camera->windowID, eENDMENU_YOULOSE);
 				}
 			}
 		}
@@ -1991,9 +1991,9 @@ void CMission::ShowBackTagResults() {
 			if (camera != NULL && WindowMenuSelection(camera->windowID) >= 0
 				&& (tag = g_lpTagManager.FindTag(player->backTagId)) != NULL) {
 				if (tag->stamina > 0.0f) {
-					ShowWindowMenu(camera->windowID, 8);
+					ShowWindowMenu(camera->windowID, eENDMENU_GAMEOVER);
 				} else {
-					ShowWindowMenu(camera->windowID, 0xB);
+					ShowWindowMenu(camera->windowID, eENDMENU_YOULOSE);
 				}
 			}
 		} else {
@@ -2014,13 +2014,13 @@ void CMission::ShowBackTagResults() {
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_ENDPOS + slot), 0);
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
-					ShowWindowClearScreen(camera->windowID, 0x14);
+					ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_YOUWIN);
 				}
 			} else {
 				state->state = ePLAYERINPUT_LOST;
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
-					ShowWindowMenu(camera->windowID, 0xB);
+					ShowWindowMenu(camera->windowID, eENDMENU_YOULOSE);
 				}
 			}
 		}
@@ -2071,7 +2071,7 @@ void CMission::ShowTagResults() {
 		if (state->state == ePLAYERINPUT_DEAD) {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 			if (camera != NULL && WindowMenuSelection(camera->windowID) >= 0) {
-				ShowWindowMenu(camera->windowID, 8);
+				ShowWindowMenu(camera->windowID, eENDMENU_GAMEOVER);
 			}
 		} else {
 			if (IsWinningTeam((UINT)player->team)) {
@@ -2092,9 +2092,9 @@ void CMission::ShowTagResults() {
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
 					if (withChild == distinct) {
-						ShowWindowClearScreen(camera->windowID, 0xE);
+						ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_YOUWINANDRANK);
 					} else {
-						ShowWindowClearScreen(camera->windowID, 0x14);
+						ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_YOUWIN);
 					}
 				}
 			} else {
@@ -2102,9 +2102,9 @@ void CMission::ShowTagResults() {
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
 					if (withChild == distinct) {
-						ShowWindowMenu(camera->windowID, 9);
+						ShowWindowMenu(camera->windowID, eENDMENU_YOULOSEANDRANK);
 					} else {
-						ShowWindowMenu(camera->windowID, 0xB);
+						ShowWindowMenu(camera->windowID, eENDMENU_YOULOSE);
 					}
 				}
 			}
@@ -3203,9 +3203,9 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 							CSysTagManagerChild * tag = g_lpTagManager.FindTag(player->backTagId);
 							if (tag != NULL) {
 								if (tag->stamina > 0.0f) {
-									ShowWindowMenu(camera->windowID, 8);
+									ShowWindowMenu(camera->windowID, eENDMENU_GAMEOVER);
 								} else {
-									ShowWindowMenu(camera->windowID, 0xB);
+									ShowWindowMenu(camera->windowID, eENDMENU_YOULOSE);
 								}
 							}
 						}
@@ -3231,7 +3231,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 							if (player->rank >= 0) {
 								PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 								if (camera != NULL) {
-									ShowWindowMenu(camera->windowID, 8);
+									ShowWindowMenu(camera->windowID, eENDMENU_GAMEOVER);
 								}
 								player->rank = -1;
 							}
@@ -3496,7 +3496,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 					if (player->lap == lapCount - 1) {
 						PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 						if (camera != NULL) {
-							MakeWindowCounter(camera->windowID, 2, 0, 0, 0);
+							MakeWindowCounter(camera->windowID, eWINDOWCOUNTER_FINALLAP, 0, 0, 0);
 						}
 					}
 				}
@@ -3535,7 +3535,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 						if (player->rank >= 0) {
 							PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 							if (camera != NULL) {
-								ShowWindowMenu(camera->windowID, 8);
+								ShowWindowMenu(camera->windowID, eENDMENU_GAMEOVER);
 							}
 							player->rank = -1;
 						}
@@ -3602,9 +3602,9 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 						if (camera != NULL) {
 							// both arms show the same screen
 							if (playerCount > 2) {
-								ShowWindowClearScreen(camera->windowID, 0xD);
+								ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_FINISHANDRANK);
 							} else {
-								ShowWindowClearScreen(camera->windowID, 0xD);
+								ShowWindowClearScreen(camera->windowID, eCLEARSCREEN_FINISHANDRANK);
 							}
 						}
 					}
@@ -4592,7 +4592,7 @@ UINT CMission::CountTeams() {
 					if (player->rank >= 0) {
 						PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 						if (camera != NULL) {
-							ShowWindowMenu(camera->windowID, 8);
+							ShowWindowMenu(camera->windowID, eENDMENU_GAMEOVER);
 						}
 						player->rank = -1;
 					}
@@ -6407,10 +6407,12 @@ void CCharacterSelect::PlaceSelectedPlayer(int entry) {
 				break;
 			}
 			}
-			UINT type = coord->type;
-			if (type > COORDTYPE_START && type <= COORDTYPE_STARTDEST) {
+			switch (coord->type) {
+			case COORDTYPE_DEST:
+			case COORDTYPE_STARTDEST:
 				endPos = &this->endPos[slot];
 				*endPos = coord->endPos;
+				break;
 			}
 			member->inputRecord = NULL;
 			member->path = NULL;
@@ -6474,10 +6476,12 @@ int CCharacterSelect::AssignFreeSlot(int preview) {
 				break;
 			}
 			}
-			UINT type = coord->type;
-			if (type > COORDTYPE_START && type <= COORDTYPE_STARTDEST) {
+			switch (coord->type) {
+			case COORDTYPE_DEST:
+			case COORDTYPE_STARTDEST:
 				endPosition = &endPos[slot];
 				*endPosition = coord->endPos;
+				break;
 			}
 		}
 		Route * path = playerPaths[pathIndices[preview]];
@@ -8007,9 +8011,12 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 					}
 					}
 					UINT type = coord->type;
-					if (type > COORDTYPE_START && type <= COORDTYPE_STARTDEST) {
+					switch (type) {
+					case COORDTYPE_DEST:
+					case COORDTYPE_STARTDEST:
 						endPosition = &endPositions[slot];
 						*endPosition = coord->endPos;
+						break;
 					}
 				}
 				member->movementState = MOVESTATE_UNDEF;
@@ -8073,9 +8080,12 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 							}
 							}
 							UINT type = coord->type;
-							if (type > COORDTYPE_START && type <= COORDTYPE_STARTDEST) {
+							switch (type) {
+							case COORDTYPE_DEST:
+							case COORDTYPE_STARTDEST:
 								freeEndPosition = &endPositions[freeSlot];
 								*freeEndPosition = coord->endPos;
+								break;
 							}
 						}
 						freeMember->movementState = MOVESTATE_UNDEF;
@@ -8131,9 +8141,12 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			}
 			}
 			UINT type = coord->type;
-			if (type > COORDTYPE_START && type <= COORDTYPE_STARTDEST) {
+			switch (type) {
+			case COORDTYPE_DEST:
+			case COORDTYPE_STARTDEST:
 				endPosition = &endPositions[slot];
 				*endPosition = coord->endPos;
+				break;
 			}
 		}
 		member->movementState = MOVESTATE_UNDEF;
@@ -8177,10 +8190,12 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				break;
 			}
 			}
-			UINT type = coord->type;
-			if (type > COORDTYPE_START && type <= COORDTYPE_STARTDEST) {
+			switch (coord->type) {
+			case COORDTYPE_DEST:
+			case COORDTYPE_STARTDEST:
 				endPosition = &endPositions[slot];
 				*endPosition = coord->endPos;
+				break;
 			}
 		}
 		member->movementState = MOVESTATE_UNDEF;
@@ -8219,10 +8234,12 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 					break;
 				}
 				}
-				UINT type = coord->type;
-				if (type > COORDTYPE_START && type <= COORDTYPE_STARTDEST) {
+				switch (coord->type) {
+				case COORDTYPE_DEST:
+				case COORDTYPE_STARTDEST:
 					endPosition = &endPositions[slot];
 					*endPosition = coord->endPos;
+					break;
 				}
 			}
 			member->movementState = MOVESTATE_UNDEF;
@@ -8261,10 +8278,12 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				break;
 			}
 			}
-			UINT type = coord->type;
-			if (type > COORDTYPE_START && type <= COORDTYPE_STARTDEST) {
+			switch (coord->type) {
+			case COORDTYPE_DEST:
+			case COORDTYPE_STARTDEST:
 				endPosition = &endPositions[slot];
 				*endPosition = coord->endPos;
+				break;
 			}
 		}
 		member->movementState = MOVESTATE_UNDEF;

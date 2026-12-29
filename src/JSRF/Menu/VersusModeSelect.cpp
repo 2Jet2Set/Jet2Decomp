@@ -821,7 +821,7 @@ void CVersusModeSelect::DrawPanelShades(float z) {
 
 // Address: 0x00139260
 // Status: matching
-// Draws the notice of state 10 (a pad was taken out): the frame (the same picture and place as the Roboy
+// Draws the notice that a pad was taken out: the frame (the same picture and place as the Roboy
 // menu's) and the lines of noticeLines that belong to the current language, 24 apart.
 void CVersusModeSelect::DrawPadNotice(float z) {
 	// Address: 0x0022DA28
@@ -874,7 +874,7 @@ void CVersusModeSelect::DrawPadNotice(float z) {
 // Address: 0x00139430
 // Status: matching
 // Reads which pads are connected. Returns 1 when there are fewer than the last time; when none is left the
-// page goes to state 10, a pad is missing.
+// page goes to STATE_NO_PAD.
 int CVersusModeSelect::ReadPads() {
 	int result = 0;
 	DWORD * pad = this->pads;

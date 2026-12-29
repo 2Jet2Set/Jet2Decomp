@@ -17,7 +17,7 @@ CTrickCounter::CTrickCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->shown = 0;
 	this->value = 0;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
-	this->shown = this->value = owner->GetPlayerWord(10);
+	this->shown = this->value = owner->GetPlayerWord(ePLAYERWORD_TRICKCOUNT);
 	WriteDigits(this->value, 4, this->digits, 0);
 	this->state = STATE_NEW;
 	this->alpha = 1.0f;
@@ -61,7 +61,7 @@ CTrickCounter::~CTrickCounter() {
 void CTrickCounter::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (owner != NULL) {
-		this->value = owner->GetPlayerWord(10);
+		this->value = owner->GetPlayerWord(ePLAYERWORD_TRICKCOUNT);
 		if (this->value != this->shown) {
 			this->counter = 0;
 			this->alpha = 1.0f;

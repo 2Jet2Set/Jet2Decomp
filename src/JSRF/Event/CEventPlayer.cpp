@@ -131,7 +131,7 @@ void CEventPlayer::Exec0Event() {
 	D3DVECTOR from = { 0.0f, 0.0f, 0.0f };
 	D3DVECTOR to = { 0.0f, 0.0f, -1.0f };
 	switch (this->state) {
-	case 2:
+	case STATE_PLAYS:
 		this->StepActors();
 		for (UINT i = 0; i < this->data->entityCount; i++) {
 			this->StepPlayerActor(i);
@@ -163,24 +163,24 @@ void CEventPlayer::Exec0Event() {
 			this->EndEvent();
 		}
 		break;
-	case 1:
+	case STATE_WAITS_FOR_VOICE:
 		if (GetVoiceLineState(0) == 2) {
-			this->state = 2;
+			this->state = STATE_PLAYS;
 		}
 		camera->SetFrom(&from);
 		camera->SetTo(&to);
 		camera->SetDrawChildren(0);
 		break;
-	case 0:
+	case STATE_WAITS_FOR_FILE:
 		if (FileCheck(eFILETYPE_EVENT, this->eventId)) {
 			this->LoadEvent();
 			if (this->data->soundList.count != 0) {
 				if (this->eventId < 200 || this->eventId >= 0x118) {
 					FadeStream(0, 0, 0.95f, 0x3C);
 				}
-				this->state = 1;
+				this->state = STATE_WAITS_FOR_VOICE;
 			} else {
-				this->state = 2;
+				this->state = STATE_PLAYS;
 			}
 		}
 		break;
@@ -2528,7 +2528,7 @@ void CEventPlayer::SortActors() {
 void CEventPlayer::DrawListEvent(unsigned phase) {
 	StoreMatrix(this->matrix);
 	switch (this->state) {
-	case 2:
+	case STATE_PLAYS:
 		switch (phase) {
 		case eDRAWPHASE_DEPTH2:
 		case eDRAWPHASE_DEPTH3:

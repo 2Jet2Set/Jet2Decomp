@@ -14,7 +14,7 @@ CCanCounter, the counter of the spray cans in a player's window.
 CCanCounter::CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->quad = NULL;
 	this->sprite = NULL;
 	this->texIndex = -1;
@@ -22,11 +22,11 @@ CCanCounter::CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->position[1] = 24.0f;
 	this->position[2] = 1220.0f;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
-	this->startCans = this->shown = this->value = owner->GetPlayerWord(5);
+	this->startCans = this->shown = this->value = owner->GetPlayerWord(ePLAYERWORD_CANS);
 	this->down = 0;
 	this->up = 0;
 	WriteDigits(this->value, 2, this->digits, 0);
-	this->limit = owner->GetPlayerWord(4);
+	this->limit = owner->GetPlayerWord(ePLAYERWORD_CANSMAX);
 	this->player = owner->GetViewportIndex();
 	this->pending = 0;
 	g_drawFactory->CreateQuadBatch(0x14, 0, &this->quad);
@@ -62,7 +62,7 @@ CCanCounter::~CCanCounter() {
 // The cans of AddCans come one every 30 frames, up to the limit.
 void CCanCounter::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
-	int cans = owner->GetPlayerWord(5);
+	int cans = owner->GetPlayerWord(ePLAYERWORD_CANS);
 	int shown = this->shown;
 	this->value = cans;
 	if (shown != cans) {
@@ -86,26 +86,26 @@ void CCanCounter::Exec0Default() {
 	}
 	WriteDigits(this->value, 2, this->digits, 0);
 	switch (this->state) {
-	case 2:
+	case STATE_PLAYS_ANIMATION:
 		this->frame += 1.0f;
 		if (this->frame > (float)this->animation->frames - 1.0f) {
 			this->frame = 0.0f;
-			this->state = 1;
+			this->state = STATE_WAITS;
 		}
 		return;
-	case 0:
+	case STATE_NEW:
 		this->player = owner->GetViewportIndex();
 		if (g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) > 1) {
 			this->scale = 1.4f;
 		}
 		this->counter = 0;
-		this->state = 1;
-	case 1:
+		this->state = STATE_WAITS;
+	case STATE_WAITS:
 		if (this->pending != 0 && ++this->counter >= 30) {
 			if (this->value < this->limit) {
 				this->shown++;
 				this->value++;
-				owner->SetPlayerWord(5, this->value);
+				owner->SetPlayerWord(ePLAYERWORD_CANS, this->value);
 				this->pending--;
 			} else {
 				this->pending = 0;
@@ -224,7 +224,7 @@ void CCanCounter::DrawListDefault(unsigned phase) {
 void CCanCounter::PlayCanAnimation() {
 	playSound(eSFXFILE_SYS, 5, NULL);
 	this->frame = 0.0f;
-	this->state = 2;
+	this->state = STATE_PLAYS_ANIMATION;
 }
 
 // Address: 0x0010E0A0
@@ -240,7 +240,7 @@ void CCanCounter::AddCans(int count) {
 void CCanCounter::SetCanCount(UINT cans) {
 	this->value = this->shown = cans;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
-	owner->SetPlayerWord(5, this->value);
+	owner->SetPlayerWord(ePLAYERWORD_CANS, this->value);
 }
 
 // Address: 0x0010E100

@@ -2649,12 +2649,12 @@ void CPlayer::Spray() {
 				if (this->markOverlayShown) {
 					if (overlay != this->markOverlayId) {
 						if (camera != NULL) {
-							UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, 3);
+							UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, eWINDOWSPRITE_REMOVE);
 						}
 						if (best != -1) {
 							this->markOverlayId = overlay;
 							if (camera != NULL) {
-								UpdateWindowSprite(camera->windowID, overlay, &tag->marks[best].position, 0);
+								UpdateWindowSprite(camera->windowID, overlay, &tag->marks[best].position, eWINDOWSPRITE_ADD);
 							}
 						} else {
 							this->markOverlayShown = 0;
@@ -2663,7 +2663,7 @@ void CPlayer::Spray() {
 				} else if (best != -1) {
 					this->markOverlayId = overlay;
 					if (camera != NULL) {
-						UpdateWindowSprite(camera->windowID, overlay, &tag->marks[best].position, 0);
+						UpdateWindowSprite(camera->windowID, overlay, &tag->marks[best].position, eWINDOWSPRITE_ADD);
 					}
 					this->markOverlayShown = 1;
 				}
@@ -2673,7 +2673,7 @@ void CPlayer::Spray() {
 			} else if (this->markOverlayShown) {
 				this->markOverlayShown = 0;
 				if (camera != NULL) {
-					UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, 3);
+					UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, eWINDOWSPRITE_REMOVE);
 				}
 			}
 			this->lastTagType = tag->type;
@@ -2695,7 +2695,7 @@ void CPlayer::Spray() {
 			if (this->markOverlayShown) {
 				this->markOverlayShown = 0;
 				if (camera != NULL) {
-					UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, 3);
+					UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, eWINDOWSPRITE_REMOVE);
 				}
 			}
 			this->outlineTagId = -1;
@@ -2819,7 +2819,7 @@ void CPlayer::Spray() {
 					PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 					if (camera != NULL && this->markOverlayShown) {
 						this->markOverlayShown = 0;
-						UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, 3);
+						UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, eWINDOWSPRITE_REMOVE);
 					}
 					for (i = 0; i < tag->GMarkCnt; i++) {
 						if (((tag->frontTagState >> (i * 3)) & 7) == 7) {
@@ -2831,7 +2831,7 @@ void CPlayer::Spray() {
 					} else {
 						if (camera != NULL) {
 							if (tag->tagIndex >= 3) {
-								SetWindowMissionFigures(camera->windowID, 0);
+								SetWindowMissionFigures(camera->windowID, eWINDOWFIGURES_TAGS);
 							}
 							g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, eCHALLENGESTATE_TAG, 0);
 						}
@@ -2865,7 +2865,7 @@ void CPlayer::Spray() {
 		if (this->markOverlayShown) {
 			this->markOverlayShown = 0;
 			if (camera != NULL) {
-				UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, 3);
+				UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, eWINDOWSPRITE_REMOVE);
 			}
 		}
 		this->outlineTagId = -1;

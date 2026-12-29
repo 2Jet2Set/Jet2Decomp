@@ -9,6 +9,12 @@ CCharacterPortraits, the page of the pause screen with the portraits of the char
 
 // vtable 0x001D2BB0
 struct CCharacterPortraits : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_START,   // a defect: nothing sets it, so the highlight stands still
+		STATE_RUNS = 3
+	};
+
 	int              cur;          // 0x44, the item under the cursor
 	int              prev;         // 0x48
 	CModel * frames[2];      // 0x4C

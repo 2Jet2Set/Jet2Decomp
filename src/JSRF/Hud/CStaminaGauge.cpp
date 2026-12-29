@@ -16,10 +16,10 @@ CStaminaGauge::CStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->texIndex = -1;
 	this->phase = 0;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
-	this->maximum = (float)(UINT)owner->GetPlayerWord(0);
-	this->value = this->valueAtStart = (float)(UINT)owner->GetPlayerWord(1);
+	this->maximum = (float)(UINT)owner->GetPlayerWord(ePLAYERWORD_STAMINAMAX);
+	this->value = this->valueAtStart = (float)(UINT)owner->GetPlayerWord(ePLAYERWORD_STAMINA);
 	this->player = owner->GetViewportIndex();
-	this->character = owner->GetPlayerWord(0x10);
+	this->character = owner->GetPlayerWord(ePLAYERWORD_PORTRAIT);
 	this->slot = 0;
 	this->cell = 0;
 	this->ticks = 46;

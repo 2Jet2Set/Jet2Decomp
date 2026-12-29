@@ -213,7 +213,7 @@ void CDirectionArrow::PointAtTarget() {
 
 // Address: 0x001026B0
 // Status: matching
-// Starts the fade out and tells the caption to end (state 6).
+// Starts the fade out and tells the caption to end.
 void CDirectionArrow::StartFadeOut() {
 	this->state = STATE_FADE_OUT;
 	CCaption * caption = (CCaption *)g_lpActMan->GetAction(this->captionId);

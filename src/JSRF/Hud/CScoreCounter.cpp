@@ -13,13 +13,13 @@ CScoreCounter::CScoreCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
-	this->shown = this->value = owner->GetPlayerWord(6);
+	this->shown = this->value = owner->GetPlayerWord(ePLAYERWORD_SCORE);
 	WriteDigits(this->value, 7, this->digits, 0);
 	for (int i = 0; i < 7; i++) {
 		this->next[i] = -1;
 	}
 	this->quad = NULL;
-	this->state = 0;
+	this->state = STATE_NEW;
 	if (g_drawFactory->CreateQuadBatch(0xF, 0, &this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -62,20 +62,20 @@ CScoreCounter::~CScoreCounter() {
 
 // Address: 0x0010A5E0
 // Status: matching
-// Follows the score of the owner: state 0 makes its digits, 1 waits for a new number (next has the digits
-// that differ, -1 for the others), 3 rolls them up in 20 steps.
+// Follows the score of the owner: for a new number next has the digits that differ, -1 for the others, and they
+// roll up in 20 steps.
 void CScoreCounter::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
-	case 0:
-		this->shown = this->value = owner->GetPlayerWord(6);
+	case STATE_NEW:
+		this->shown = this->value = owner->GetPlayerWord(ePLAYERWORD_SCORE);
 		WriteDigits(this->value, 7, this->digits, 0);
 		for (int i = 0; i < 7; i++) {
 			this->next[i] = -1;
 		}
-		this->state = 1;
-	case 1:
-		this->value = owner->GetPlayerWord(6);
+		this->state = STATE_WAITS;
+	case STATE_WAITS:
+		this->value = owner->GetPlayerWord(ePLAYERWORD_SCORE);
 		if (this->value != this->shown) {
 			WriteDigits(this->shown, 7, this->digits, 0);
 			WriteDigits(this->value, 7, this->next, 0);
@@ -85,17 +85,17 @@ void CScoreCounter::Exec0Default() {
 				}
 			}
 			this->shown = this->value;
-			this->state = 3;
+			this->state = STATE_ROLLS;
 			this->counter = 0;
 			this->slide = 0.0f;
 		}
 		break;
-	case 3:
+	case STATE_ROLLS:
 		this->counter++;
 		float step = (float)this->counter * 0.05f;
 		this->slide = step * 19.0f;
 		if (this->counter > 0x13) {
-			this->state = 1;
+			this->state = STATE_WAITS;
 			for (int i = 0; i < 7; i++) {
 				this->next[i] = -1;
 			}

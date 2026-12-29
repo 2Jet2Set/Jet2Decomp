@@ -21,11 +21,18 @@ struct MissionBinFlagList {
 
 // One flag
 struct Flag {
+	enum {
+		STATE_NOT_ITS_TURN,
+		STATE_WAITS,
+		STATE_TAKEN,        // shrinks
+		STATE_GONE
+	};
+
 	D3DVECTOR           position;
 	int                 controllerIndex; // 0x0C, -1 until a player takes the flag
 	int                 team;            // 0x10, -1 until taken
 	int                 regionHandle;    // 0x14, from CStageRegions::FindRegion
-	UINT                state;           // 0x18, 0 not yet its turn, 1 waiting, 2 taken (shrinks), 3 gone
+	UINT                state;           // 0x18
 	float               frame;           // 0x1C, animation frame of the model
 	BOOL                drawn;           // 0x20, set when the model was drawn
 	UINT                countdown;       // 0x24, frames the taken flag shrinks (starts at 30)

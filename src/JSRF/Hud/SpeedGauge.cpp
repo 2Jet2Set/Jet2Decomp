@@ -18,9 +18,9 @@ CSpeedGauge::CSpeedGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->texIndex = -1;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
 		// GetPlayerWord returns these two as the bits of a float
-	int maximum = owner->GetPlayerWord(2);
+	int maximum = owner->GetPlayerWord(ePLAYERWORD_SPEEDMAX);
 	this->maximum = *(float *)&maximum;
-	int value = owner->GetPlayerWord(3);
+	int value = owner->GetPlayerWord(ePLAYERWORD_SPEED);
 	this->value = *(float *)&value;
 	if (g_drawFactory->CreateQuadBatch(10, 0, &this->quad) < 0) {
 		this->SetDelete(this);
@@ -113,7 +113,7 @@ CSpeedGauge::~CSpeedGauge() {
 // Follows the speed of the owner: the fill is as long as value / maximum, its right end goes from blue to red.
 void CSpeedGauge::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
-	int raw = owner->GetPlayerWord(3);
+	int raw = owner->GetPlayerWord(ePLAYERWORD_SPEED);
 	float current = *(float *)&raw;
 	this->value = current;
 	if (current > this->maximum) {

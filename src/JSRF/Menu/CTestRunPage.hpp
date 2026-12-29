@@ -8,6 +8,12 @@ CTestRunPage, a page of the full garage menu: a background, the title and a row 
 
 
 struct CTestRunPage : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_START,
+		STATE_RUNS = 3
+	};
+
 	DWORD            unused_0x44;
 	int              selected;      // the item under the cursor
 	int              previous;      // the one that is shown

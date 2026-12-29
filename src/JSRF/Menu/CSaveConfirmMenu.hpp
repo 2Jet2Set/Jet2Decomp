@@ -7,13 +7,19 @@ CSaveConfirmMenu, the last page of the save menu (CSaveMenu::children[2]): two b
 #include "../Event/Action.hpp"
 
 struct CSaveConfirmMenu : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_START,
+		STATE_RUNS = 3
+	};
+
 	DWORD      unused_0x44;
 	int        selected;     // 0x48, the button under the cursor
 	int        previous;     // 0x4C, the button of the last frame
 	CModel * buttons[2];     // 0x50
 	BYTE       pad_0x58[0x60 - 0x58];
 	D3DVECTOR  position;     // 0x60
-	UINT       state;        // 0x6C, 0 and 1 start, 3 runs
+	UINT       state;        // 0x6C
 	DWORD      unused_0x70;         // 0x70
 	float      blend;        // 0x74, 0 to 1 and back
 	float      step;         // 0x78, of blend

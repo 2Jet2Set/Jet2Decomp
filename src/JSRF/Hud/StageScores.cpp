@@ -35,7 +35,7 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	this->position.x = -32.0f;
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0x7C = 0;
 	this->alpha = 0;
 	int selected = menu->PageSelection(this->page + eROBOYPAGE_JETGRAFFITI);
@@ -130,15 +130,15 @@ CStageScores::~CStageScores() {
 void CStageScores::Exec0Default() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (this->state) {
-	case 0:
-	case 1:
-		this->state = 3;
+	case STATE_NEW:
+	case STATE_START:
+		this->state = STATE_RUNS;
 		{
 			int selected = menu->PageSelection(this->page + eROBOYPAGE_JETGRAFFITI);
 			this->cell = selected;
 			this->previous = selected;
 		}
-	case 3:
+	case STATE_RUNS:
 		this->cell = menu->PageSelection(this->page + eROBOYPAGE_JETGRAFFITI);
 		if (this->cell != this->previous) {
 			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);

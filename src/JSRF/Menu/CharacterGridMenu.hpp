@@ -65,6 +65,11 @@ struct SpriteTexMatrix {
 #include "../Player/Motion.hpp"
 struct CGridSprite : CActBase {
 	enum {
+		ANIM_NEW,
+		ANIM_PLAYS
+	};
+
+	enum {
 		FLAG_LIT = 1 << 31 // from the front
 	};
 
@@ -84,7 +89,7 @@ struct CGridSprite : CActBase {
 	Motion * anim;
 	float            animFrame;
 	DWORD            unused_0xA4;
-	DWORD            animState;     // 0 at first, 1 while it plays
+	DWORD            animState;
 	DWORD            unused_0xAC;
 	SpriteTexMatrix texMatrix;
 	BOOL             hasTexMatrix;

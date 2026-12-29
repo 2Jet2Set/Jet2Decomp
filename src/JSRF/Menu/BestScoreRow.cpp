@@ -32,7 +32,7 @@ CBestScoreRow::CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->position.x = -32.0f;
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0xD4 = 0;
 	this->rowFrame = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, this->row + 0xE);
 	if (this->rowFrame != NULL) {
@@ -62,11 +62,11 @@ CBestScoreRow::~CBestScoreRow() {
 
 // Address: 0x0011EDB0
 // Status: matching
-// Starts the row: the state goes from 0 or 1 to 3. (The menu is looked up and not used.)
+// Starts the row. (The menu is looked up and not used.)
 void CBestScoreRow::Exec0Default() {
 	g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
-	if (this->state <= 1) {
-		this->state = 3;
+	if (this->state <= STATE_START) {
+		this->state = STATE_RUNS;
 	}
 }
 

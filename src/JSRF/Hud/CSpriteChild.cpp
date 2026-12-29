@@ -117,7 +117,7 @@ CSpriteChild::CSpriteChild(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->position.x = g_spriteOrigins[1][0].x;
 	this->position.y = g_spriteOrigins[1][0].y;
 	this->position.z = g_spriteOrigins[1][0].z;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0xAC = 0;
 	switch (kind) {
 	case 1:
@@ -157,10 +157,10 @@ CSpriteChild::~CSpriteChild() {
 // Steps the frame and wraps it after the last one of the animation.
 void CSpriteChild::Exec0Default() {
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->frame = 0.0f;
-		this->state = 1;
-	case 1:
+		this->state = STATE_PLAYS;
+	case STATE_PLAYS:
 		if (this->animation != NULL) {
 			this->frame += 1.0f;
 			if (this->frame > (float)this->animation->frames - 1.0f) {

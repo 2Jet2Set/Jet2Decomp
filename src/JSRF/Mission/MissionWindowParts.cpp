@@ -52,8 +52,11 @@ inline void ClosePart(CMissionWindow * window, int index, int how) {
 	CCaption * part = (CCaption *)g_lpActMan->GetAction(window->parts[index]);
 	if (part != NULL) {
 		part->SetState(how);
-		if ((UINT)how >= 6 && (UINT)how <= 7) {
+		switch (how) {
+		case CCaption::STATE_FADE_OUT:
+		case CCaption::STATE_DELETE:
 			window->parts[index] = eACTID_NOTINDEXED;
+			break;
 		}
 	}
 }
@@ -66,10 +69,10 @@ inline void SetPartMask(CMissionWindow * window, UINT index, UINT mask, BOOL on)
 
 // Address: 0x00108840
 // Status: matching
-// While an exit's sign is shown, the caption of part 8 fades out.
+// While an exit's sign is shown, the caption of the wrong way fades out.
 void CMissionWindow::Exec0Default() {
 	if (this->windowFlags & WINDOW_EXIT_SHOWN) {
-		CCaption * part = (CCaption *)g_lpActMan->GetAction(this->parts[8]);
+		CCaption * part = (CCaption *)g_lpActMan->GetAction(this->parts[PART_WRONGWAY]);
 		if (part != NULL) {
 			part->SetFlagBits(CCaption::DRAW_FADES_OUT, 1);
 		}
@@ -78,73 +81,73 @@ void CMissionWindow::Exec0Default() {
 
 // Address: 0x00108870
 // Status: matching
-// Makes (enabled set) or deletes the parts named by the bits of mask. The caption of part 8 is made only while
+// Makes (enabled set) or deletes the parts named by the bits of mask. The caption of the wrong way is made only while
 // its bit is also in partFlags.
 void CMissionWindow::SetParts(UINT mask, int enabled) {
 	if (enabled != 0) {
-		if ((mask & eWINDOWPART_SPEED) != 0 && this->parts[0] == eACTID_NOTINDEXED) {
-			this->parts[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CSpeedGauge(this, this->parts[0], eACTFLAG_SORTED2, this->m_ActID);
+		if ((mask & eWINDOWPART_SPEED) != 0 && this->parts[PART_SPEED] == eACTID_NOTINDEXED) {
+			this->parts[PART_SPEED] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+			new CSpeedGauge(this, this->parts[PART_SPEED], eACTFLAG_SORTED2, this->m_ActID);
 		}
-		if ((mask & eWINDOWPART_STAMINA) != 0 && this->parts[1] == eACTID_NOTINDEXED) {
-			this->parts[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CStaminaGauge(this, this->parts[1], eACTFLAG_SORTED2, this->m_ActID);
+		if ((mask & eWINDOWPART_STAMINA) != 0 && this->parts[PART_STAMINA] == eACTID_NOTINDEXED) {
+			this->parts[PART_STAMINA] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+			new CStaminaGauge(this, this->parts[PART_STAMINA], eACTFLAG_SORTED2, this->m_ActID);
 		}
-		if ((mask & eWINDOWPART_TAGSTAMINA) != 0 && this->parts[2] == eACTID_NOTINDEXED) {
-			this->parts[2] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CTagStaminaGauge(this, this->parts[2], eACTFLAG_SORTED2);
+		if ((mask & eWINDOWPART_TAGSTAMINA) != 0 && this->parts[PART_TAGSTAMINA] == eACTID_NOTINDEXED) {
+			this->parts[PART_TAGSTAMINA] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+			new CTagStaminaGauge(this, this->parts[PART_TAGSTAMINA], eACTFLAG_SORTED2);
 		}
-		if ((mask & eWINDOWPART_CANS) != 0 && this->parts[4] == eACTID_NOTINDEXED) {
-			this->parts[4] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CCanCounter(this, this->parts[4], eACTFLAG_SORTED2, this->m_ActID);
+		if ((mask & eWINDOWPART_CANS) != 0 && this->parts[PART_CANS] == eACTID_NOTINDEXED) {
+			this->parts[PART_CANS] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+			new CCanCounter(this, this->parts[PART_CANS], eACTFLAG_SORTED2, this->m_ActID);
 		}
 		if ((mask & eWINDOWPART_TAGSIZE) != 0) {
-			if (this->parts[5] == eACTID_NOTINDEXED) {
-				this->parts[5] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CPlayerBubble(this, this->parts[5], eACTFLAG_SORTED2, this->m_ActID, 0);
+			if (this->parts[PART_TAGSIZE] == eACTID_NOTINDEXED) {
+				this->parts[PART_TAGSIZE] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+				new CPlayerBubble(this, this->parts[PART_TAGSIZE], eACTFLAG_SORTED2, this->m_ActID, CPlayerBubble::KIND_TAG_SIZE);
 			}
 			this->playerBubbleFlags |= BUBBLE_TAGSIZE;
 		}
-		if ((mask & eWINDOWPART_SCORE) != 0 && this->parts[6] == eACTID_NOTINDEXED) {
-			this->parts[6] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CScoreCounter(this, this->parts[6], eACTFLAG_SORTED2, this->m_ActID);
+		if ((mask & eWINDOWPART_SCORE) != 0 && this->parts[PART_SCORE] == eACTID_NOTINDEXED) {
+			this->parts[PART_SCORE] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+			new CScoreCounter(this, this->parts[PART_SCORE], eACTFLAG_SORTED2, this->m_ActID);
 		}
-		if ((mask & eWINDOWPART_DISC) != 0 && this->parts[7] == eACTID_NOTINDEXED) {
-			this->parts[7] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CCaption(this, this->parts[7], eACTFLAG_SORTED2, eCAPTION_DISC, NULL, eCAPTIONFLAG_PULSES | eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFWINDOW, 0xFFFFFFFF);
+		if ((mask & eWINDOWPART_DISC) != 0 && this->parts[PART_DISC] == eACTID_NOTINDEXED) {
+			this->parts[PART_DISC] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+			new CCaption(this, this->parts[PART_DISC], eACTFLAG_SORTED2, eCAPTION_DISC, NULL, eCAPTIONFLAG_PULSES | eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFWINDOW, 0xFFFFFFFF);
 		}
-		if ((mask & eWINDOWPART_WRONGWAY) != 0 && (this->partFlags & eWINDOWPART_WRONGWAY) != 0 && this->parts[8] == eACTID_NOTINDEXED) {
-			this->parts[8] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CCaption(this, this->parts[8], eACTFLAG_SORTED2, eCAPTION_BAR, NULL, eCAPTIONFLAG_PULSES | eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFWINDOW, 0xFFFFFFFF);
+		if ((mask & eWINDOWPART_WRONGWAY) != 0 && (this->partFlags & eWINDOWPART_WRONGWAY) != 0 && this->parts[PART_WRONGWAY] == eACTID_NOTINDEXED) {
+			this->parts[PART_WRONGWAY] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+			new CCaption(this, this->parts[PART_WRONGWAY], eACTFLAG_SORTED2, eCAPTION_BAR, NULL, eCAPTIONFLAG_PULSES | eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFWINDOW, 0xFFFFFFFF);
 		}
-		if ((mask & eWINDOWPART_RACEPLACE) != 0 && this->parts[10] == eACTID_NOTINDEXED) {
-			this->parts[10] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CRacePlace(this, this->parts[10], eACTFLAG_SORTED2, this->m_ActID);
+		if ((mask & eWINDOWPART_RACEPLACE) != 0 && this->parts[PART_RACEPLACE] == eACTID_NOTINDEXED) {
+			this->parts[PART_RACEPLACE] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+			new CRacePlace(this, this->parts[PART_RACEPLACE], eACTFLAG_SORTED2, this->m_ActID);
 		}
-		if ((mask & eWINDOWPART_LAPS) != 0 && this->parts[11] == eACTID_NOTINDEXED) {
-			this->parts[11] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CLapCounter(this, this->parts[11], eACTFLAG_SORTED2, this->m_ActID);
+		if ((mask & eWINDOWPART_LAPS) != 0 && this->parts[PART_LAPS] == eACTID_NOTINDEXED) {
+			this->parts[PART_LAPS] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+			new CLapCounter(this, this->parts[PART_LAPS], eACTFLAG_SORTED2, this->m_ActID);
 		}
 		if ((mask & eWINDOWPART_TALK) != 0) {
-			if (this->parts[13] == eACTID_NOTINDEXED) {
-				this->parts[13] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CPlayerBubble(this, this->parts[13], eACTFLAG_SORTED2, this->m_ActID, 1);
+			if (this->parts[PART_TALK] == eACTID_NOTINDEXED) {
+				this->parts[PART_TALK] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+				new CPlayerBubble(this, this->parts[PART_TALK], eACTFLAG_SORTED2, this->m_ActID, CPlayerBubble::KIND_TALK);
 			}
 			this->playerBubbleFlags |= BUBBLE_TALK;
 		}
 		if ((mask & eWINDOWPART_STARTBUTTON) != 0) {
-			if (this->parts[14] == eACTID_NOTINDEXED) {
-				this->parts[14] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CPlayerBubble(this, this->parts[14], eACTFLAG_SORTED2, this->m_ActID, 2);
+			if (this->parts[PART_STARTBUTTON] == eACTID_NOTINDEXED) {
+				this->parts[PART_STARTBUTTON] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+				new CPlayerBubble(this, this->parts[PART_STARTBUTTON], eACTFLAG_SORTED2, this->m_ActID, CPlayerBubble::KIND_START_BUTTON);
 			}
 			this->playerBubbleFlags |= BUBBLE_START;
 		}
 		if ((mask & eWINDOWPART_FLAGMARKER) != 0) {
 			SetWindowFlagMarker(this->m_ActID, NULL, 1);
 		}
-		if ((mask & eWINDOWPART_ITEM) != 0 && this->parts[3] == eACTID_NOTINDEXED) {
-			this->parts[3] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CItemPicture(this, this->parts[3], eACTFLAG_SORTED2, this->m_ActID);
+		if ((mask & eWINDOWPART_ITEM) != 0 && this->parts[PART_ITEM] == eACTID_NOTINDEXED) {
+			this->parts[PART_ITEM] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+			new CItemPicture(this, this->parts[PART_ITEM], eACTFLAG_SORTED2, this->m_ActID);
 		}
 	} else {
 		if ((mask & eWINDOWPART_SPEED) != 0) {
@@ -166,31 +169,31 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 		if ((mask & eWINDOWPART_TAGSIZE) != 0) {
 			this->playerBubbleFlags &= ~BUBBLE_TAGSIZE;
 		}
-		if ((mask & eWINDOWPART_SCORE) != 0 && this->parts[6] != eACTID_NOTINDEXED) {
+		if ((mask & eWINDOWPART_SCORE) != 0 && this->parts[PART_SCORE] != eACTID_NOTINDEXED) {
 			// a defect: this deletes the race place, not the score counter
-			if (g_lpActMan->GetAction(this->parts[10]) != NULL) {
-				CActBase * part = g_lpActMan->GetAction(this->parts[10]);
+			if (g_lpActMan->GetAction(this->parts[PART_RACEPLACE]) != NULL) {
+				CActBase * part = g_lpActMan->GetAction(this->parts[PART_RACEPLACE]);
 				if (part != NULL) {
 					part->SetDelete(part);
 					part->SetDeleteChild(part->m_lpChild);
 				}
 			}
-			this->parts[10] = eACTID_NOTINDEXED;
+			this->parts[PART_RACEPLACE] = eACTID_NOTINDEXED;
 		}
 		if ((mask & eWINDOWPART_DISC) != 0) {
-			if (this->parts[7] != eACTID_NOTINDEXED) {
-				ClosePart(this, 7, 6);
-				this->parts[7] = eACTID_NOTINDEXED;
+			if (this->parts[PART_DISC] != eACTID_NOTINDEXED) {
+				ClosePart(this, PART_DISC, CCaption::STATE_FADE_OUT);
+				this->parts[PART_DISC] = eACTID_NOTINDEXED;
 			}
 			this->windowFlags &= ~WINDOW_EXIT_SHOWN;
-			if (this->parts[8] != eACTID_NOTINDEXED) {
-				SetPartMask(this, 8, CCaption::DRAW_FADES_OUT, FALSE);
-				SetPartMask(this, 8, CCaption::DRAW_FADES_IN, TRUE);
+			if (this->parts[PART_WRONGWAY] != eACTID_NOTINDEXED) {
+				SetPartMask(this, PART_WRONGWAY, CCaption::DRAW_FADES_OUT, FALSE);
+				SetPartMask(this, PART_WRONGWAY, CCaption::DRAW_FADES_IN, TRUE);
 			}
 		}
-		if ((mask & eWINDOWPART_WRONGWAY) != 0 && this->parts[8] != eACTID_NOTINDEXED) {
-			ClosePart(this, 8, 6);
-			this->parts[8] = eACTID_NOTINDEXED;
+		if ((mask & eWINDOWPART_WRONGWAY) != 0 && this->parts[PART_WRONGWAY] != eACTID_NOTINDEXED) {
+			ClosePart(this, PART_WRONGWAY, CCaption::STATE_FADE_OUT);
+			this->parts[PART_WRONGWAY] = eACTID_NOTINDEXED;
 		}
 		if ((mask & eWINDOWPART_RACEPLACE) != 0) {
 			DeletePart(&this->parts[10]);
@@ -207,9 +210,9 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 		if ((mask & eWINDOWPART_EXITMARKER) != 0) {
 			DeletePart(&this->parts[9]);
 			this->windowFlags &= ~WINDOW_EXIT_SHOWN;
-			if (this->parts[8] != eACTID_NOTINDEXED) {
-				SetPartMask(this, 8, CCaption::DRAW_FADES_OUT, FALSE);
-				SetPartMask(this, 8, CCaption::DRAW_FADES_IN, TRUE);
+			if (this->parts[PART_WRONGWAY] != eACTID_NOTINDEXED) {
+				SetPartMask(this, PART_WRONGWAY, CCaption::DRAW_FADES_OUT, FALSE);
+				SetPartMask(this, PART_WRONGWAY, CCaption::DRAW_FADES_IN, TRUE);
 			}
 		}
 		if ((mask & eWINDOWPART_FLAGMARKER) != 0) {
@@ -238,28 +241,31 @@ void CMissionWindow::CloseWindow() {
 
 // Address: 0x00109300
 // Status: matching
-// Shows the clear screen of the kind (1-21) and closes the old one and the menu; does nothing if it is shown
-// already. The kinds 16 and 17 belong to the overlay and close the other windows too.
+// Shows the clear screen of the kind (eCLEARSCREEN) and closes the old one and the menu; does nothing if it is shown
+// already. The counts of the tags and of the flags belong to the overlay and close the other windows too.
 void CMissionWindow::ShowClearScreen(UINT clearType) {
 	CActBase * parent = this;
 	CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
-	if (this->parts[18] != eACTID_NOTINDEXED) {
+	if (this->parts[PART_CLEARSCREEN] != eACTID_NOTINDEXED) {
 		if (this->shownKind == clearType) {
 			return;
 		}
-		CActBase * clear = g_lpActMan->GetAction(this->parts[18]);
+		CActBase * clear = g_lpActMan->GetAction(this->parts[PART_CLEARSCREEN]);
 		if (clear != NULL) {
 			((CClearScreen *)clear)->Close();
 		}
 	}
-	if (this->parts[19] != eACTID_NOTINDEXED) {
-		CMissionEndMenu * menu = (CMissionEndMenu *)g_lpActMan->GetAction(this->parts[19]);
+	if (this->parts[PART_ENDMENU] != eACTID_NOTINDEXED) {
+		CMissionEndMenu * menu = (CMissionEndMenu *)g_lpActMan->GetAction(this->parts[PART_ENDMENU]);
 		if (menu != NULL) {
 			menu->CloseFromOwner();
 		}
-		if (clearType >= 16 && clearType <= 17) {
+		switch (clearType) {
+		case eCLEARSCREEN_TAGCOUNTS:
+		case eCLEARSCREEN_FLAGCOUNTS:
 			this->windowFlags |= WINDOW_MENU_CLOSED;
-			this->parts[19] = eACTID_NOTINDEXED;
+			this->parts[PART_ENDMENU] = eACTID_NOTINDEXED;
+			break;
 		}
 	}
 	CloseWindow();
@@ -268,72 +274,72 @@ void CMissionWindow::ShowClearScreen(UINT clearType) {
 	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART18_MIN, eACTID_MISSIONWINDOWPART18_MAX);
 	UINT flags;
 	switch (clearType) {
-	case 1:
+	case eCLEARSCREEN_STAGEGRAFFITICLEARED:
 		flags = eCLEAROPTION_STAGENAME | eCLEAROPTION_GRAFFITICLEARED | eCLEAROPTION_CLOSESITSELF;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 2:
+	case eCLEARSCREEN_CLEAREDANDTOTAL:
 		flags = eCLEAROPTION_CLEARED | eCLEAROPTION_TIME | eCLEAROPTION_SCORE | eCLEAROPTION_STAMINA |
 			eCLEAROPTION_CANS | eCLEAROPTION_ITEMS | eCLEAROPTION_TOTAL | eCLEAROPTION_CLOSESITSELF;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 5:
+	case eCLEARSCREEN_YOUWINRANKANDTOTAL:
 		flags = eCLEAROPTION_YOUWIN | eCLEAROPTION_RANK | eCLEAROPTION_TIME | eCLEAROPTION_SCORE | eCLEAROPTION_STAMINA |
 			eCLEAROPTION_CANS | eCLEAROPTION_ITEMS | eCLEAROPTION_TOTAL | eCLEAROPTION_CLOSESITSELF;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
 	case 3:
 	case 4:
 	case 6:
 		flags = eCLEAROPTION_YOUWIN | eCLEAROPTION_TIME | eCLEAROPTION_SCORE | eCLEAROPTION_STAMINA | eCLEAROPTION_CANS |
 			eCLEAROPTION_ITEMS | eCLEAROPTION_TOTAL | eCLEAROPTION_CLOSESITSELF;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 8:
+	case eCLEARSCREEN_TIMEUPANDTOTAL:
 		flags = eCLEAROPTION_TOTAL | eCLEAROPTION_SCORERANK | eCLEAROPTION_CLOSESITSELF | eCLEAROPTION_TIMEUP;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
 	case 7:
 	case 9:
 		flags = eCLEAROPTION_CLEARED | eCLEAROPTION_TIME | eCLEAROPTION_TIMERANK | eCLEAROPTION_CLOSESITSELF |
 			eCLEAROPTION_LARGECLOCK;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 10:
+	case eCLEARSCREEN_YOUWINANDTIME:
 		flags = eCLEAROPTION_YOUWIN | eCLEAROPTION_TIME | eCLEAROPTION_CLOSESITSELF | eCLEAROPTION_LARGECLOCK;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 11:
+	case eCLEARSCREEN_CLEARED:
 		flags = eCLEAROPTION_CLEARED | eCLEAROPTION_CLOSESITSELF;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 12:
+	case eCLEARSCREEN_GRAFFITICLEARED:
 		flags = eCLEAROPTION_GRAFFITICLEARED | eCLEAROPTION_CLOSESITSELF;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 13:
+	case eCLEARSCREEN_FINISHANDRANK:
 		flags = eCLEAROPTION_RANK | eCLEAROPTION_TIME | eCLEAROPTION_FINISH | eCLEAROPTION_GIVESPADBACK |
 			eCLEAROPTION_CLOCKINWINDOW;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 14:
+	case eCLEARSCREEN_YOUWINANDRANK:
 		flags = eCLEAROPTION_YOUWIN | eCLEAROPTION_RANK | eCLEAROPTION_TIME | eCLEAROPTION_GIVESPADBACK |
 			eCLEAROPTION_CLOCKINWINDOW;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 20:
+	case eCLEARSCREEN_YOUWIN:
 		flags = eCLEAROPTION_YOUWIN | eCLEAROPTION_GIVESPADBACK | eCLEAROPTION_CLOCKINWINDOW;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 21:
+	case eCLEARSCREEN_FINISH:
 		flags = eCLEAROPTION_FINISH | eCLEAROPTION_GIVESPADBACK | eCLEAROPTION_CLOCKINWINDOW;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 15:
+	case eCLEARSCREEN_YOUWINCLOSES:
 		flags = eCLEAROPTION_YOUWIN | eCLEAROPTION_CLOSESITSELF;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 16:
+	case eCLEARSCREEN_TAGCOUNTS:
 		for (int i = eACTID_MISSIONWINDOW_MIN; i < eACTID_MISSIONWINDOW_MAX; i++) {
 			CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)i);
 			if (window != NULL) {
@@ -346,7 +352,7 @@ void CMissionWindow::ShowClearScreen(UINT clearType) {
 		flags = eCLEAROPTION_TAGCOUNTS | eCLEAROPTION_NOBUTTON | eCLEAROPTION_TIMEUP;
 		parent = manager;
 		break;
-	case 17:
+	case eCLEARSCREEN_FLAGCOUNTS:
 		for (int i = eACTID_MISSIONWINDOW_MIN; i < eACTID_MISSIONWINDOW_MAX; i++) {
 			CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)i);
 			if (window != NULL) {
@@ -359,13 +365,13 @@ void CMissionWindow::ShowClearScreen(UINT clearType) {
 		flags = eCLEAROPTION_FLAGCOUNTS | eCLEAROPTION_NOBUTTON | eCLEAROPTION_GAMESET;
 		parent = manager;
 		break;
-	case 18:
+	case eCLEARSCREEN_STAGEGRAFFITICOMPLETE:
 		flags = eCLEAROPTION_STAGENAME | eCLEAROPTION_GRAFFITICOMPLETE | eCLEAROPTION_CLOSESITSELF;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
-	case 19:
+	case eCLEARSCREEN_PERFECT:
 		flags = eCLEAROPTION_CLOSESITSELF | eCLEAROPTION_PERFECT;
-		this->parts[18] = id;
+		this->parts[PART_CLEARSCREEN] = id;
 		break;
 	default:
 		flags = 0;
@@ -374,62 +380,61 @@ void CMissionWindow::ShowClearScreen(UINT clearType) {
 	this->lastClearType = clearType;
 	if ((flags & eCLEAROPTION_GIVESPADBACK) != 0) {
 		manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
-		manager->SetPadAction(this->parts[18], this->pad);
+		manager->SetPadAction(this->parts[PART_CLEARSCREEN], this->pad);
 	}
 	new CClearScreen(parent, id, eACTFLAG_SORTED2, this->m_ActID, flags);
 }
 
 // Address: 0x00109690
 // Status: matching
-// Shows the menu CMissionEndMenu of the given kind (2-11; the flag word of the menu is chosen by the
-// kind), after closing the old menu and the clear screen. Does nothing when that kind is already
+// Shows the menu CMissionEndMenu of the given kind (eENDMENU), after closing the old menu and the clear screen. Does nothing when that kind is already
 // shown.
 void CMissionWindow::ShowMenu(int kind) {
-	if (this->parts[19] != eACTID_NOTINDEXED) {
+	if (this->parts[PART_ENDMENU] != eACTID_NOTINDEXED) {
 		if (this->shownKind == kind) {
 			return;
 		}
-		CMissionEndMenu * menu = (CMissionEndMenu *)g_lpActMan->GetAction(this->parts[19]);
+		CMissionEndMenu * menu = (CMissionEndMenu *)g_lpActMan->GetAction(this->parts[PART_ENDMENU]);
 		if (menu != NULL) {
 			menu->CloseFromOwner();
 		}
 	}
-	if (this->parts[18] != eACTID_NOTINDEXED) {
-		CActBase * clear = g_lpActMan->GetAction(this->parts[18]);
+	if (this->parts[PART_CLEARSCREEN] != eACTID_NOTINDEXED) {
+		CActBase * clear = g_lpActMan->GetAction(this->parts[PART_CLEARSCREEN]);
 		if (clear != NULL) {
 			((CClearScreen *)clear)->Close();
 		}
 	}
 	UINT flags;
 	switch (kind) {
-	case 2:
+	case eENDMENU_TIMEOVERCHOICE:
 		flags = eENDOPTION_TIMEOVER | eENDOPTION_LABEL;
 		break;
-	case 3:
+	case eENDMENU_YOULOSECHOICE:
 		flags = eENDOPTION_YOULOSE | eENDOPTION_LABEL;
 		break;
-	case 4:
+	case eENDMENU_DISCCHOICE:
 		flags = eENDOPTION_DISC | eENDOPTION_BARS | eENDOPTION_LABEL;
 		break;
-	case 5:
+	case eENDMENU_GAMEOVERCLOSES:
 		flags = eENDOPTION_GAMEOVER | eENDOPTION_CLOSESITSELF;
 		break;
-	case 6:
+	case eENDMENU_DISCCONTINUE:
 		flags = eENDOPTION_DISC | eENDOPTION_BARS | eENDOPTION_CHOICE;
 		break;
-	case 7:
+	case eENDMENU_YOULOSECLOSES:
 		flags = eENDOPTION_YOULOSE | eENDOPTION_CLOSESITSELF | eENDOPTION_LABEL;
 		break;
-	case 8:
+	case eENDMENU_GAMEOVER:
 		flags = eENDOPTION_GAMEOVER | eENDOPTION_GIVESPADBACK;
 		break;
-	case 9:
+	case eENDMENU_YOULOSEANDRANK:
 		flags = eENDOPTION_YOULOSE | eENDOPTION_GIVESPADBACK | eENDOPTION_RANK;
 		break;
-	case 10:
+	case eENDMENU_RANK:
 		flags = eENDOPTION_GIVESPADBACK | eENDOPTION_RANK;
 		break;
-	case 11:
+	case eENDMENU_YOULOSE:
 		flags = eENDOPTION_YOULOSE | eENDOPTION_GIVESPADBACK;
 		break;
 	default:
@@ -443,20 +448,20 @@ void CMissionWindow::ShowMenu(int kind) {
 	if (manager != NULL) {
 		manager->CloseClearScreen(0);
 	}
-	this->parts[19] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART19_MIN, eACTID_MISSIONWINDOWPART19_MAX);
+	this->parts[PART_ENDMENU] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART19_MIN, eACTID_MISSIONWINDOWPART19_MAX);
 	if ((flags & eENDOPTION_GIVESPADBACK) != 0) {
 		manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
-		manager->SetPadAction(this->parts[19], this->pad);
+		manager->SetPadAction(this->parts[PART_ENDMENU], this->pad);
 	}
-	new CMissionEndMenu(this, this->parts[19], eACTFLAG_SORTED2, this->m_ActID, flags);
+	new CMissionEndMenu(this, this->parts[PART_ENDMENU], eACTFLAG_SORTED2, this->m_ActID, flags);
 }
 
 // Address: 0x00109850
 // Status: matching
-// Sets the number of spray cans that the HUD shows: through the part with the index 4 when it
+// Sets the number of spray cans that the HUD shows: through its part when it
 // exists, otherwise in the data of the player.
 void CMissionWindow::SetSprayCans(UINT cans) {
-	CCanCounter * part = (CCanCounter *)g_lpActMan->GetAction(this->parts[4]);
+	CCanCounter * part = (CCanCounter *)g_lpActMan->GetAction(this->parts[PART_CANS]);
 	if (part != NULL) {
 		part->SetCanCount(cans);
 		return;

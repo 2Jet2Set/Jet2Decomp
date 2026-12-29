@@ -16,7 +16,7 @@ CSaveConfirmMenu::CSaveConfirmMenu(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->position.x = -32.0f;
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0x70 = 0;
 	this->message = -1;
 	this->selected = menu->GetMenuCursor(eSAVEMENU_CONFIRM);
@@ -51,14 +51,14 @@ void CSaveConfirmMenu::Exec0Default() {
 		return;
 	}
 	switch (this->state) {
-	case 0:
-	case 1:
-		this->state = 3;
+	case STATE_NEW:
+	case STATE_START:
+		this->state = STATE_RUNS;
 		this->selected = menu->GetMenuCursor(eSAVEMENU_CONFIRM);
 		this->previous = this->selected;
 		this->blend = 0.0f;
 		this->pulse = 0.5f;
-	case 3:
+	case STATE_RUNS:
 		this->selected = menu->GetMenuCursor(eSAVEMENU_CONFIRM);
 		if (this->selected != this->previous) {
 			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);

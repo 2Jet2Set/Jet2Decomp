@@ -12,7 +12,7 @@ CMarquee::CMarquee(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float un
 	this->unusedX = unusedX;
 	this->y = y;
 	this->unused_0x50 = NULL;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->speed = speed;
 	this->text = text;
 	this->unused_0x70 = 0;
@@ -27,12 +27,12 @@ CMarquee::~CMarquee() {
 // Status: matching
 void CMarquee::Exec0Default() {
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->x = 640.0f;
 		this->y2 = this->y;
 		this->width = TextStringWidth(1.0f, this->text);
-		this->state = 1;
-	case 1:
+		this->state = STATE_SCROLLS;
+	case STATE_SCROLLS:
 		this->x = this->x - this->speed;
 		if (this->x < -this->width) {
 			this->x = 640.0f;

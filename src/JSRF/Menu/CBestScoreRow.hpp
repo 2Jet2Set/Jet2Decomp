@@ -9,6 +9,12 @@ five of them, one per rank.
 #include "../Files/SaveData.hpp"
 
 struct CBestScoreRow : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_START,
+		STATE_RUNS = 3
+	};
+
 	DWORD         unused_0x44;
 	UINT          stage;        // 0x48, index in g_iStageIndexToId
 	UINT          row;          // 0x4C, the rank, from 0
@@ -27,7 +33,7 @@ struct CBestScoreRow : CActBase {
 	CModel *    portrait;       // 0x80
 	float         matrix[16];   // 0x84, the place of the portrait
 	D3DVECTOR     position;     // 0xC4
-	UINT          state;        // 0xD0, 0 and 1 start, 3 runs
+	UINT          state;        // 0xD0
 	DWORD         unused_0xD4;
 
 	CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int rank, int testRun, UINT stgIndex);

@@ -9,6 +9,12 @@ to.
 
 
 struct CSaveMediaMenu : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_START,
+		STATE_RUNS = 3
+	};
+
 	UINT             mode;         // 0x44, eSAVEMODE
 	DWORD            unused_0x48;
 	int              selected;     // 0x4C, the item under the cursor
@@ -25,7 +31,7 @@ struct CSaveMediaMenu : CActBase {
 	float            blend;        // 0xA0, 0 to 1 and back
 	float            step;         // 0xA4, of blend
 	float            pulse;        // 0xA8, counts down from 0.5 and grows the selected item
-	UINT             state;        // 0xAC, 0 and 1 start, 3 runs
+	UINT             state;        // 0xAC
 	DWORD            unused_0xB0;
 	BYTE             pad_0xB4[0xD8 - 0xB4];
 

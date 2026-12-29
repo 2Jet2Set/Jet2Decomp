@@ -7,15 +7,15 @@ CMissionMap, the map of a mission, and CCityPausePanel, the options of the pause
 
 // Address: 0x00112110
 // Status: matching
-// Two frames after the first it steps the route; state 2 closes the map.
+// Steps the route from the first frame on.
 void CMissionMap::Exec0Default() {
     switch (this->state) {
-    case 0:
-        this->state = 1;
-    case 1:
+    case STATE_NEW:
+        this->state = STATE_OPEN;
+    case STATE_OPEN:
         StepPath();
         break;
-    case 2:
+    case STATE_CLOSES:
         this->SetDelete(this);
         this->SetDeleteChild(this->m_lpChild);
         break;
@@ -107,7 +107,7 @@ void CMissionMap::DrawMapItems() {
 // Status: matching
 // Draws the map with its own camera and light, and the markers on it.
 void CMissionMap::DrawListDefault(unsigned pass) {
-    if (this->state != 2) {
+    if (this->state != STATE_CLOSES) {
         D3DVECTOR zero = {0.0f, 0.0f, 0.0f};
         D3DRECT rect = {0, 0, 640, 480};
         g_pMGameGLInterface->SetDepthBias(0.0f);

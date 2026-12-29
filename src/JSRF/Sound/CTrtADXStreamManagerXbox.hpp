@@ -10,6 +10,10 @@ CTrtADXStreamManagerXbox, which streams the music, the voices and the ambient so
 struct ADX_TALK;
 typedef ADX_TALK * ADXT;
 
+// What ADXT_GetStat gives for a stream that does not play
+#define ADXT_STAT_STOP    0
+#define ADXT_STAT_PLAYEND 5
+
 // What a stream plays. The four streams are music, music or voice, voice, and effects.
 enum AdxType {
 	ADXTYPE_MUSIC      = 1,
@@ -19,7 +23,28 @@ enum AdxType {
 	ADXTYPE_VOICELINE3    = 5
 };
 
+// What GetMusicState, GetJingleState and GetVoiceLineState give
+enum eSTREAMSTATE {
+	eSTREAMSTATE_STOPPED,
+	eSTREAMSTATE_LOADS,
+	eSTREAMSTATE_PLAYS
+};
+
+// What a stream does when its fade is over (FadeStream)
+enum eSTREAMFADEEND {
+	eSTREAMFADEEND_PLAYSON,
+	eSTREAMFADEEND_STOPS,
+	eSTREAMFADEEND_PAUSES
+};
+
 struct CTrtADXStreamManagerXbox : CActBase {
+	// streamState, of the two streams of the music
+	enum {
+		MUSIC_STOPPED,
+		MUSIC_PLAYS,
+		MUSIC_WAITS
+	};
+
 	DWORD unused_0x44;
 	char * workAreas[4];            // 0x48
 	float  volumeMusic;             // 0x58
@@ -28,7 +53,7 @@ struct CTrtADXStreamManagerXbox : CActBase {
 	DWORD  unused_0x64;
 	ADXT   handles[4];              // 0x68
 	int    musicAdxType;            // 0x78, the stream that plays the music, 0 or 1
-	UINT   streamState[4]; // 0x7C, of the music: 0 stopped, 1 plays, 2 waits
+	UINT   streamState[4]; // 0x7C, MUSIC_
 	float  streamVolumes[4]; // 0x8C, 0 to 1
 	int    currentSongId;           // 0x9C
 	int    effectId;               // 0xA0
@@ -36,7 +61,7 @@ struct CTrtADXStreamManagerXbox : CActBase {
 	DWORD  streamFades[2];          // 0xA8, by music stream: it fades when the music goes over
 	DWORD  pad_0xB0[2];
 	int    nextSongId;              // of the other music stream
-	UINT musicState;                // 0 stopped, 1 loads, 2 plays
+	UINT musicState;                // eSTREAMSTATE, as the four below
 	UINT voiceLine1State;           // of the third stream
 	UINT voiceLine2State;           // of the second stream
 	UINT effectState;               // of the fourth stream
@@ -44,7 +69,7 @@ struct CTrtADXStreamManagerXbox : CActBase {
 	float  fadeStep[4];             // 0xD0, a frame
 	float  fadeTarget[4];             // 0xE0
 	UINT   streamFading[4]; // 0xF0
-	UINT   fadeEnd;               // at the target: 0 plays on, 1 stops, 2 is paused
+	UINT   fadeEnd;               // eSTREAMFADEEND
 	int    sameSongAllowed;         // 0: setMusic does nothing for the song that plays
 	int    altSongFlag;             // the stages play their second set
 	DWORD  stageSongPicked;         // 1 once a stage's set was chosen

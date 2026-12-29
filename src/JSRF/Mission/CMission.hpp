@@ -19,7 +19,7 @@ enum CoordinateType {
 };
 
 struct Coordinates {
-	CoordinateType type;
+	UINT           type; // CoordinateType
 	UINT           unused_0x04;
 	D3DVECTOR      startPos;
 	int            startAngles[3];

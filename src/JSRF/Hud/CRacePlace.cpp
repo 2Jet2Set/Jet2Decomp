@@ -14,7 +14,7 @@ CRacePlace::CRacePlace(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACT
 	this->ownerId = ownerId;
 	this->quad = NULL;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
-	this->placeMade = this->place = owner->GetPlayerWord(8);
+	this->placeMade = this->place = owner->GetPlayerWord(ePLAYERWORD_RANK);
 	this->player = owner->GetViewportIndex();
 	this->phase = 0;
 	this->unused_0x124 = 0;
@@ -65,7 +65,7 @@ CRacePlace::~CRacePlace() {
 // constructor does; 3 deletes the action.
 void CRacePlace::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
-	this->place = owner->GetPlayerWord(8);
+	this->place = owner->GetPlayerWord(ePLAYERWORD_RANK);
 	switch (this->phase) {
 	case 0:
 		this->unused_0x124 = 0;

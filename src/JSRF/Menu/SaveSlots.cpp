@@ -18,7 +18,7 @@ CSaveSlots::CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	this->position.x = -32.0f;
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0x9C = 0;
 	int slot = menu->GetMenuCursor(eSAVEMENU_SLOTS);
 	this->selected = slot;
@@ -69,14 +69,14 @@ CSaveSlots::~CSaveSlots() {
 void CSaveSlots::Exec0Default() {
 	CSaveMenu * menu = (CSaveMenu *)g_lpActMan->GetAction(eACTID_SAVEMENU);
 	switch (this->state) {
-	case 0:
-	case 1:
-		this->state = 3;
+	case STATE_NEW:
+	case STATE_START:
+		this->state = STATE_RUNS;
 		this->selected = menu->GetMenuCursor(eSAVEMENU_SLOTS);
 		this->previous = this->selected;
 		this->headerFrame = 0.0f;
 		this->backgroundFrame = 0.0f;
-	case 3:
+	case STATE_RUNS:
 		this->selected = menu->GetMenuCursor(eSAVEMENU_SLOTS);
 		if (this->selected != this->previous) {
 			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);

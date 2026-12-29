@@ -29,7 +29,7 @@ void __cdecl SetWindowParts(UINT ActID, UINT mask, int make) {
 
 // Address: 0x00106C10
 // Status: matching
-// Shows the sign of an exit, or takes it away: a marker with the exit's name, or the caption of part 7
+// Shows the sign of an exit, or takes it away: a marker with the exit's name, or the caption of the disc
 // for an entry that has none.
 void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on) {
 	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
@@ -39,7 +39,7 @@ void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on
 				if (window == NULL) {
 					return;
 				}
-				window->SetMarkerPart(0, entry, point, on);
+				window->SetMarkerPart(CMissionWindow::MARKER_EXIT, entry, point, on);
 			} else {
 				SetWindowParts(ActID, eWINDOWPART_DISC, on);
 			}
@@ -49,7 +49,7 @@ void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on
 			}
 		} else {
 			if (window != NULL) {
-				window->SetMarkerPart(0, entry, point, 0);
+				window->SetMarkerPart(CMissionWindow::MARKER_EXIT, entry, point, 0);
 				window->windowFlags &= ~CMissionWindow::WINDOW_EXIT_SHOWN;
 				window->SetHudPartMask(8, CCaption::DRAW_FADES_OUT, FALSE);
 				window->SetHudPartMask(8, CCaption::DRAW_FADES_IN, TRUE);
@@ -65,7 +65,7 @@ void __cdecl SetWindowFlagMarker(UINT ActID, D3DVECTOR * point, int on) {
 	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
-			window->SetMarkerPart(1, 0, point, on);
+			window->SetMarkerPart(CMissionWindow::MARKER_FLAG, 0, point, on);
 		}
 	}
 }
@@ -82,8 +82,7 @@ void __cdecl MakeWindowCounter(UINT ActID, int part, int count, int total, int u
 // Address: 0x00106D90
 // Status: matching
 // Passes the figures of the mission (the block that CMission::FillMissionStats fills) to the window:
-// mode 0 (when the window shows eWINDOWPART_TAGSDONE) the first two, mode 1
-// (eWINDOWPART_OBJECTSBEATEN) the third and the sum of the fourth and the fifth.
+// the tags if the window shows eWINDOWPART_TAGSDONE, the objects if eWINDOWPART_OBJECTSBEATEN.
 void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode) {
 	MissionStats block;
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
@@ -92,14 +91,14 @@ void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX && window != NULL) {
 			switch (mode) {
-			case 0:
+			case eWINDOWFIGURES_TAGS:
 				if (window->partFlags & eWINDOWPART_TAGSDONE) {
-					window->MakeCounter(1, block.finishedTags, block.totalTags, 0);
+					window->MakeCounter(eWINDOWCOUNTER_NUMBERPAIR, block.finishedTags, block.totalTags, 0);
 				}
 				break;
-			case 1:
+			case eWINDOWFIGURES_OBJECTS:
 				if (window->partFlags & eWINDOWPART_OBJECTSBEATEN) {
-					window->MakeCounter(1, block.extraDefeated + block.objectsDefeated, block.objectsTotal, 0);
+					window->MakeCounter(eWINDOWCOUNTER_NUMBERPAIR, block.extraDefeated + block.objectsDefeated, block.objectsTotal, 0);
 				}
 				break;
 			}
@@ -109,26 +108,25 @@ void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode) {
 
 // Address: 0x00106E50
 // Status: matching
-// Stores the values of a popup by kind (0-3, each with its own words at 0x16C4-0x16E0) and
-// makes it.
+// Stores the values of a popup, which has words of its own for them, and makes it.
 void __cdecl ShowWindowPopup(UINT ActID, UINT type, int first, int second, int third) {
 	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			switch (type) {
-			case 0:
+			case eWINDOWPOPUP_TRICKNAME:
 				window->trick = first;
 				window->trickKind = second;
 				break;
-			case 1:
+			case eWINDOWPOPUP_TRICKCOUNTER:
 				window->comboCount = first;
 				break;
-			case 2:
+			case eWINDOWPOPUP_COMBOSCORE:
 				window->trickScore = first;
 				window->multiplier = second;
 				window->comboScore = third;
 				break;
-			case 3:
+			case eWINDOWPOPUP_SOULNUMBER:
 				window->numberValue = first;
 				break;
 			}
@@ -190,7 +188,7 @@ int __cdecl WindowMenuSelection(UINT windowID) {
 // Address: 0x00106FF0
 // Status: matching
 // Points the window of the player playerId (0x4C-0x4F) at the point key of g_pointRegistry:
-// operation picks the call (0 with the point, 1 and 2 with a flag, 3 without).
+// operation (eWINDOWSPRITE) picks the call.
 void __cdecl UpdatePlayerWindowSprite(UINT playerId, UINT key, UINT operation) {
 	if (playerId >= 0x4C && playerId <= 0x4F) {
 		CActBase * player = g_lpActMan->GetAction((eACTID)playerId);
@@ -200,17 +198,17 @@ void __cdecl UpdatePlayerWindowSprite(UINT playerId, UINT key, UINT operation) {
 				struct RegisteredPoint * point = g_pointRegistry.FindPoint(key);
 				if (point != NULL) {
 					switch (operation) {
-					case 0:
-						window->AddSprite(key, (D3DVECTOR *)point, 0);
+					case eWINDOWSPRITE_ADD:
+						window->AddSprite(key, (D3DVECTOR *)point, CMissionWindow::SPRITE_POINT);
 						break;
-					case 1:
-						window->SetSpriteSpeed(key, TRUE, 0);
+					case eWINDOWSPRITE_FAST:
+						window->SetSpriteSpeed(key, TRUE, CMissionWindow::SPRITE_POINT);
 						break;
-					case 2:
-						window->SetSpriteSpeed(key, FALSE, 0);
+					case eWINDOWSPRITE_SLOW:
+						window->SetSpriteSpeed(key, FALSE, CMissionWindow::SPRITE_POINT);
 						break;
-					case 3:
-						window->RemoveSprites(key, 0);
+					case eWINDOWSPRITE_REMOVE:
+						window->RemoveSprites(key, CMissionWindow::SPRITE_POINT);
 						break;
 					}
 				}
@@ -221,23 +219,23 @@ void __cdecl UpdatePlayerWindowSprite(UINT playerId, UINT key, UINT operation) {
 
 // Address: 0x001070A0
 // Status: matching
-// The same four calls as UpdatePlayerWindowSprite, with a point given by the caller and sprites of the kind 1.
+// The same four calls as UpdatePlayerWindowSprite, with a point given by the caller and sprites that stay there.
 void __cdecl UpdateWindowSprite(UINT ActID, UINT key, D3DVECTOR * point, UINT operation) {
 	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			switch (operation) {
-			case 0:
-				window->AddSprite(key, point, 1);
+			case eWINDOWSPRITE_ADD:
+				window->AddSprite(key, point, CMissionWindow::SPRITE_MARK);
 				break;
-			case 1:
-				window->SetSpriteSpeed(key, TRUE, 1);
+			case eWINDOWSPRITE_FAST:
+				window->SetSpriteSpeed(key, TRUE, CMissionWindow::SPRITE_MARK);
 				break;
-			case 2:
-				window->SetSpriteSpeed(key, FALSE, 1);
+			case eWINDOWSPRITE_SLOW:
+				window->SetSpriteSpeed(key, FALSE, CMissionWindow::SPRITE_MARK);
 				break;
-			case 3:
-				window->RemoveSprites(key, 1);
+			case eWINDOWSPRITE_REMOVE:
+				window->RemoveSprites(key, CMissionWindow::SPRITE_MARK);
 				break;
 			}
 		}
@@ -327,14 +325,14 @@ void ShowPlayerCountdown(CmdArg * args) {
 	if (player != NULL) {
 		CActBase * camera = g_lpActMan->GetAction(((CPlayerInput *)player)->cameraActID);
 		if (camera != NULL && (UINT)args[1].i <= 2) {
-			MakeWindowCounter(((PlayerCamera *)camera)->windowID, 0, args[1].i, 0, -1);
+			MakeWindowCounter(((PlayerCamera *)camera)->windowID, eWINDOWCOUNTER_COUNTDOWN, args[1].i, 0, -1);
 		}
 	}
 }
 
 // Address: 0x001072B0
 // Status: matching
-// Shows or hides the caption of part 7 in the window of a player (args[0]); only for args[1] 0.
+// Shows or hides the caption of the disc in the window of a player (args[0]); only for args[1] 0.
 void __cdecl SetPlayerOverlay0(CmdArg * args, int flag) {
 	CActBase * player = g_lpActMan->GetAction((eACTID)(args[0].i + eACTID_PLAYERINPUT_MIN));
 	if (player != NULL) {

@@ -26,7 +26,7 @@ CItemPicture::CItemPicture(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->offset.y = 24.0f;
 	this->offset.z = 1220.0f;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
-	this->shown = this->previous = this->current = owner->GetPlayerWord(12);
+	this->shown = this->previous = this->current = owner->GetPlayerWord(ePLAYERWORD_ITEM);
 	this->player = owner->GetViewportIndex();
 	this->scale = 1.0f;
 	this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x41);
@@ -301,10 +301,10 @@ BOOL CItemPicture::IsRouletteIdle() {
 
 // Address: 0x0010A050
 // Status: matching
-// Follows the item of the window (CMissionWindow::GetPlayerWord(12)): a new one fades in, none fades out.
+// Follows the item of the window (ePLAYERWORD_ITEM): a new one fades in, none fades out.
 void CItemPicture::FollowHeldItem() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
-	int entry = owner->GetPlayerWord(12);
+	int entry = owner->GetPlayerWord(ePLAYERWORD_ITEM);
 	this->current = entry;
 	if (this->previous != entry) {
 		if (entry >= 0) {

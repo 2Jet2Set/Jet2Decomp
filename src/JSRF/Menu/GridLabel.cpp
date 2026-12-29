@@ -28,7 +28,7 @@ CGridLabel::~CGridLabel() {
 
 // Address: 0x0011A030
 // Status: matching
-// Leaves when the versus menu is not in state 2.
+// Leaves when the versus menu shows another page.
 void CGridLabel::Exec0Default() {
 	CVersusMenu * versus = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (versus->ShownPage() != eVERSUSPAGE_CHARACTERS && this != NULL) {

@@ -295,7 +295,7 @@ UINT CTrtSoundXbox::FindFreeCopy(UINT id, UINT index) {
 
 // Address: 0x00118410
 // Status: matching
-// Moves the volume of each sound to its target, and stops (1) or pauses (2) it there. Nothing sets
+// Moves the volume of each sound to its target, and stops or pauses it there. Nothing sets
 // `fading`, so no sound fades.
 void CTrtSoundXbox::FadeVolumes() {
 	for (int i = 0; i < (int)this->wavInfoArrCount; i++) {
@@ -308,12 +308,12 @@ void CTrtSoundXbox::FadeVolumes() {
 						if (wav->volume[j] <= wav->target[j]) {
 							wav->volume[j] = wav->target[j];
 							switch (wav->fadeEnds[j]) {
-							case 1: {
+							case WavInfo::FADE_STOPS: {
 								int handle = wav->id << 16 | j;
 								this->StopBankSound(handle >> 16 & 0xFFFF, handle & 0xFFFF);
 								break;
 							}
-							case 2: {
+							case WavInfo::FADE_PAUSES: {
 								int handle = wav->id << 16 | j;
 								if (handle >= 0) {
 									g_soundSystem->PauseSound(handle >> 16 & 0xFFFF, handle & 0xFFFF, 1);
@@ -327,12 +327,12 @@ void CTrtSoundXbox::FadeVolumes() {
 						if (wav->volume[j] >= wav->target[j]) {
 							wav->volume[j] = wav->target[j];
 							switch (wav->fadeEnds[j]) {
-							case 1: {
+							case WavInfo::FADE_STOPS: {
 								int handle = wav->id << 16 | j;
 								this->StopBankSound(handle >> 16 & 0xFFFF, handle & 0xFFFF);
 								break;
 							}
-							case 2: {
+							case WavInfo::FADE_PAUSES: {
 								int handle = wav->id << 16 | j;
 								if (handle >= 0) {
 									g_soundSystem->PauseSound(handle >> 16 & 0xFFFF, handle & 0xFFFF, 1);

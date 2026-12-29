@@ -171,7 +171,7 @@ void CTrtADXStreamManagerXbox::SetVolumes() {
 	ADXT_SetOutVol(this->handles[0], ToOutVol(gain0 * gain0 * this->volumeMusic));
 	float gain = gains[1];
 	float v1;
-	if (this->voiceLine2State == 2) {
+	if (this->voiceLine2State == eSTREAMSTATE_PLAYS) {
 		v1 = this->volumeSfx * (gain * gain);
 	} else {
 		v1 = gain * (gain * this->volumeMusic);
@@ -193,16 +193,16 @@ void CTrtADXStreamManagerXbox::StepMusicFades() {
 					this->streamVolumes[i] = this->fadeTarget[i];
 					this->streamFading[i] = 0;
 					switch (this->fadeEnd) {
-					case 1:
+					case eSTREAMFADEEND_STOPS:
 						this->Stop(i);
-						this->streamState[i] = 0;
+						this->streamState[i] = MUSIC_STOPPED;
 						break;
-					case 2:
+					case eSTREAMFADEEND_PAUSES:
 						this->SetPause((AdxType)i, TRUE);
-						this->streamState[i] = 1;
+						this->streamState[i] = MUSIC_PLAYS;
 						break;
 					default:
-						this->streamState[i] = 1;
+						this->streamState[i] = MUSIC_PLAYS;
 						break;
 					}
 				}
@@ -212,16 +212,16 @@ void CTrtADXStreamManagerXbox::StepMusicFades() {
 					this->streamVolumes[i] = this->fadeTarget[i];
 					this->streamFading[i] = 0;
 					switch (this->fadeEnd) {
-					case 1:
+					case eSTREAMFADEEND_STOPS:
 						this->Stop(i);
-						this->streamState[i] = 0;
+						this->streamState[i] = MUSIC_STOPPED;
 						break;
-					case 2:
+					case eSTREAMFADEEND_PAUSES:
 						this->SetPause((AdxType)i, TRUE);
-						this->streamState[i] = 1;
+						this->streamState[i] = MUSIC_PLAYS;
 						break;
 					default:
-						this->streamState[i] = 1;
+						this->streamState[i] = MUSIC_PLAYS;
 						break;
 					}
 				}
@@ -313,10 +313,10 @@ void FadeOutMusic(UINT frames) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
 		mgr->currentSongId = -1;
-		mgr->musicState = 0;
+		mgr->musicState = eSTREAMSTATE_STOPPED;
 		if ((float)frames > 0.0f) {   // a defect: the fade takes a second whatever frames says
 			startStreamFade(mgr, 0, 0.0f);
-			mgr->fadeEnd = 1;
+			mgr->fadeEnd = eSTREAMFADEEND_STOPS;
 			startStreamFade(mgr, 1, 0.0f);
 		} else {
 			ADXT_Stop(mgr->handles[0]);
@@ -354,7 +354,7 @@ void SwitchMusic(int prepare) {
 		if (prepare != 0) {
 			int next = mgr->musicAdxType ^ 1;
 			mgr->SetWaitPlayStart((AdxType)next, prepare);
-			mgr->streamState[next] = 2;
+			mgr->streamState[next] = CTrtADXStreamManagerXbox::MUSIC_WAITS;
 			return;
 		}
 		mgr->musicAdxType ^= 1;   // not from `next` above: it compiles differently
@@ -362,17 +362,17 @@ void SwitchMusic(int prepare) {
 		int prev = cur ^ 1;
 		if (mgr->streamFades[cur] != 0) {
 			mgr->streamVolumes[cur] = 0.0f;
-			mgr->fadeEnd = 0;
+			mgr->fadeEnd = eSTREAMFADEEND_PLAYSON;
 			startStreamFade(mgr, mgr->musicAdxType, 1.0f);
 		} else {
 			mgr->streamVolumes[cur] = 1.0f;
-			mgr->streamState[mgr->musicAdxType] = 1;
+			mgr->streamState[mgr->musicAdxType] = CTrtADXStreamManagerXbox::MUSIC_PLAYS;
 			mgr->streamFading[mgr->musicAdxType] = 0;
 		}
 		mgr->SetWaitPlayStart((AdxType)mgr->musicAdxType, FALSE);
 		mgr->currentSongId = mgr->nextSongId;
 		if (mgr->streamFades[prev] != 0) {
-			mgr->fadeEnd = 1;
+			mgr->fadeEnd = eSTREAMFADEEND_STOPS;
 			mgr->streamFading[prev] = 1;
 			mgr->fadeTarget[prev] = 1.0f;   // a defect: 1 is the full volume it has, so the song before plays on
 			mgr->fadeStep[prev] = (1.0f / 60.0f);
@@ -397,7 +397,7 @@ UINT GetMusicState() {
 void StopVoiceLine() {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
-		mgr->voiceLine1State = 0;
+		mgr->voiceLine1State = eSTREAMSTATE_STOPPED;
 		ADXT_Stop(mgr->handles[2]);
 	}
 }
@@ -407,7 +407,7 @@ void StopVoiceLine() {
 void StopJingle() {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
-		mgr->jingleState = 0;
+		mgr->jingleState = eSTREAMSTATE_STOPPED;
 		ADXT_Stop(mgr->handles[1]);
 	}
 }
@@ -417,8 +417,8 @@ void StopJingle() {
 void StopVoiceLines() {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
-		mgr->voiceLine1State = 0;
-		mgr->voiceLine2State = 0;
+		mgr->voiceLine1State = eSTREAMSTATE_STOPPED;
+		mgr->voiceLine2State = eSTREAMSTATE_STOPPED;
 		ADXT_Stop(mgr->handles[2]);
 		ADXT_Stop(mgr->handles[1]);
 	}
@@ -449,7 +449,7 @@ UINT GetVoiceLine1State() {
 void StopEffectStream() {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
-		mgr->effectState = 0;
+		mgr->effectState = eSTREAMSTATE_STOPPED;
 		mgr->Stop(ADXTYPE_EFFECT);
 		mgr->effectId = -1;
 	}
@@ -469,7 +469,7 @@ void SetEffectVolume(float volume) {
 void ResumeVoiceStream(int slot) {
 	// Address: 0x001D7768
 	// Symbol: ?resumeStreamTypes@?1??ResumeVoiceStream@@YAXH@Z@4QBW4AdxType@@B
-	static const AdxType resumeStreamTypes[2] = { (AdxType)4, (AdxType)5 };
+	static const AdxType resumeStreamTypes[2] = { ADXTYPE_VOICELINE2, ADXTYPE_VOICELINE3 };
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
 		mgr->SetPause(resumeStreamTypes[slot], FALSE);
@@ -576,17 +576,17 @@ void CTrtADXStreamManagerXbox::Play(AdxType type, int id) {
 // Address: 0x00116C30
 // Status: matching
 // Starts each stream that has 0x2000 samples ready, and marks those that have stopped
-// (0) or played to the end (5).
+// or played to the end.
 void CTrtADXStreamManagerXbox::UpdateStreamStates() {
 	if (this->otherMusicStarting != 0) {
 		if ((UINT)ADXT_GetNumSmplObuf(this->handles[this->musicAdxType ^ 1], 0) >= 0x2000) {
 			this->otherMusicStarting = 0;
-			this->musicState = 2;
+			this->musicState = eSTREAMSTATE_PLAYS;
 			SwitchMusic(0);
 		}
-	} else if (this->musicState == 1) {
+	} else if (this->musicState == eSTREAMSTATE_LOADS) {
 		if ((UINT)ADXT_GetNumSmplObuf(this->handles[this->musicAdxType], 0) >= 0x2000) {
-			this->musicState = 2;
+			this->musicState = eSTREAMSTATE_PLAYS;
 			CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 			if (mgr != NULL) {
 				mgr->SetWaitPlayStart((AdxType)mgr->musicAdxType, FALSE);
@@ -594,13 +594,13 @@ void CTrtADXStreamManagerXbox::UpdateStreamStates() {
 		}
 	}
 	Sint32 stat = ADXT_GetStat(this->handles[this->musicAdxType]);
-	if (stat == 0 || stat == 5) {
-		this->musicState = 0;
+	if (stat == ADXT_STAT_STOP || stat == ADXT_STAT_PLAYEND) {
+		this->musicState = eSTREAMSTATE_STOPPED;
 		this->currentSongId = -1;
 	}
-	if (this->voiceLine1State == 1) {
+	if (this->voiceLine1State == eSTREAMSTATE_LOADS) {
 		if ((UINT)ADXT_GetNumSmplObuf(this->handles[2], 0) >= 0x2000) {
-			this->voiceLine1State = 2;
+			this->voiceLine1State = eSTREAMSTATE_PLAYS;
 			CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 			if (mgr != NULL) {
 				ADXT_SetWaitPlayStart(mgr->handles[2], 0);
@@ -608,12 +608,12 @@ void CTrtADXStreamManagerXbox::UpdateStreamStates() {
 		}
 	}
 	stat = ADXT_GetStat(this->handles[2]);
-	if (stat == 0 || stat == 5) {
-		this->voiceLine1State = 0;
+	if (stat == ADXT_STAT_STOP || stat == ADXT_STAT_PLAYEND) {
+		this->voiceLine1State = eSTREAMSTATE_STOPPED;
 	}
-	if (this->effectState == 1) {
+	if (this->effectState == eSTREAMSTATE_LOADS) {
 		if ((UINT)ADXT_GetNumSmplObuf(this->handles[3], 0) >= 0x2000) {
-			this->effectState = 2;
+			this->effectState = eSTREAMSTATE_PLAYS;
 			CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 			if (mgr != NULL) {
 				ADXT_SetWaitPlayStart(mgr->handles[3], 0);
@@ -621,27 +621,27 @@ void CTrtADXStreamManagerXbox::UpdateStreamStates() {
 		}
 	}
 	stat = ADXT_GetStat(this->handles[3]);
-	if (stat == 0 || stat == 5) {
-		this->effectState = 0;
+	if (stat == ADXT_STAT_STOP || stat == ADXT_STAT_PLAYEND) {
+		this->effectState = eSTREAMSTATE_STOPPED;
 	}
-	if (this->jingleState == 1) {
+	if (this->jingleState == eSTREAMSTATE_LOADS) {
 		if ((UINT)ADXT_GetNumSmplObuf(this->handles[1], 0) >= 0x2000) {
-			this->jingleState = 2;
+			this->jingleState = eSTREAMSTATE_PLAYS;
 			this->SetWaitPlayStart(ADXTYPE_MUSIC, FALSE);
 		}
 	}
 	stat = ADXT_GetStat(this->handles[1]);
-	if (stat == 0 || stat == 5) {
-		this->jingleState = 0;
+	if (stat == ADXT_STAT_STOP || stat == ADXT_STAT_PLAYEND) {
+		this->jingleState = eSTREAMSTATE_STOPPED;
 	}
-	if (this->voiceLine2State == 1) {
+	if (this->voiceLine2State == eSTREAMSTATE_LOADS) {
 		if ((UINT)ADXT_GetNumSmplObuf(this->handles[1], 0) >= 0x2000) {
-			this->voiceLine2State = 2;
+			this->voiceLine2State = eSTREAMSTATE_PLAYS;
 		}
 	}
 	stat = ADXT_GetStat(this->handles[1]);
-	if (stat == 0 || stat == 5) {
-		this->voiceLine2State = 0;
+	if (stat == ADXT_STAT_STOP || stat == ADXT_STAT_PLAYEND) {
+		this->voiceLine2State = eSTREAMSTATE_STOPPED;
 	}
 }
 
@@ -651,8 +651,8 @@ void CTrtADXStreamManagerXbox::Exec0Default() {
 	this->UpdateStreamStates();
 	this->StepMusicFades();
 	this->SetVolumes();
-	if (this->musicDucked != 0 && this->jingleState == 0) {
-		this->fadeEnd = 0;
+	if (this->musicDucked != 0 && this->jingleState == eSTREAMSTATE_STOPPED) {
+		this->fadeEnd = eSTREAMFADEEND_PLAYSON;
 		this->fadeTarget[0] = 1.0f;
 		this->fadeStep[0] = (1.0f / 30.0f);
 		this->streamFading[0] = 1;
@@ -740,7 +740,7 @@ void setMusic(int id, UINT fadeFrames) {
 			}
 			song = g_randomSongChoices[choice].songs[pick];
 		}
-		mgr->musicState = 1;
+		mgr->musicState = eSTREAMSTATE_LOADS;
 		if (mgr->currentSongId != -1 && fadeFrames > 1) {
 			SwitchMusic(1);
 			PlaySong(song, 0, 1);
@@ -748,7 +748,7 @@ void setMusic(int id, UINT fadeFrames) {
 			return;
 		}
 		mgr->currentSongId = song;
-		mgr->streamState[mgr->musicAdxType] = 1;
+		mgr->streamState[mgr->musicAdxType] = CTrtADXStreamManagerXbox::MUSIC_PLAYS;
 		mgr->streamVolumes[mgr->musicAdxType] = 1.0f;
 		mgr->streamFading[mgr->musicAdxType] = 0;
 		mgr->SetWaitPlayStart((AdxType)mgr->musicAdxType, TRUE);
@@ -758,13 +758,13 @@ void setMusic(int id, UINT fadeFrames) {
 
 // Address: 0x00116F50
 // Status: matching
-// Plays a song on the other music stream. If that one waits (state 2), the song is only loaded and SwitchMusic
+// Plays a song on the other music stream. If that one waits, the song is only loaded and SwitchMusic
 // starts it; else it starts here. fadeIn and fadeOut say whether it fades in and the one before out.
 void PlaySong(int id, int fadeIn, int fadeOut) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
 		int next = mgr->musicAdxType ^ 1;
-		if (mgr->streamState[next] == 2) {
+		if (mgr->streamState[next] == CTrtADXStreamManagerXbox::MUSIC_WAITS) {
 			mgr->Play((AdxType)next, id);
 			mgr->streamFades[next] = fadeIn;
 			mgr->streamFades[mgr->musicAdxType] = fadeOut;
@@ -775,17 +775,17 @@ void PlaySong(int id, int fadeIn, int fadeOut) {
 		mgr->musicAdxType = next;
 		if (fadeIn != 0) {
 			mgr->streamVolumes[next] = 0.0f;
-			mgr->fadeEnd = 0;
+			mgr->fadeEnd = eSTREAMFADEEND_PLAYSON;
 			startStreamFade(mgr, mgr->musicAdxType, 1.0f);
 		} else {
 			mgr->streamVolumes[next] = 1.0f;
-			mgr->streamState[mgr->musicAdxType] = 1;
+			mgr->streamState[mgr->musicAdxType] = CTrtADXStreamManagerXbox::MUSIC_PLAYS;
 			mgr->streamFading[mgr->musicAdxType] = 0;
 		}
 		mgr->Play((AdxType)mgr->musicAdxType, id);
 		mgr->currentSongId = id;
 		if (fadeOut != 0) {
-			mgr->fadeEnd = 1;
+			mgr->fadeEnd = eSTREAMFADEEND_STOPS;
 			startStreamFade(mgr, prev, 0.0f);
 		} else {
 			mgr->Stop(prev);
@@ -804,8 +804,8 @@ void StartJingle(int id, UINT frames) {
 		if (id == 0xB) {
 			mgr->altSongFlag = 0;
 		}
-		mgr->jingleState = 1;
-		mgr->streamState[1] = 1;
+		mgr->jingleState = eSTREAMSTATE_LOADS;
+		mgr->streamState[1] = CTrtADXStreamManagerXbox::MUSIC_PLAYS;
 		mgr->streamVolumes[1] = 1.0f;
 		mgr->streamFading[1] = 0;
 		mgr->SetPause(ADXTYPE_MUSIC, FALSE);
@@ -818,7 +818,7 @@ void StartJingle(int id, UINT frames) {
 		}
 		do {
 			mgr->musicDucked = 1;
-			mgr->fadeEnd = 0;
+			mgr->fadeEnd = eSTREAMFADEEND_PLAYSON;
 			mgr->fadeTarget[0] = 0.0f;
 			mgr->fadeStep[0] = 1.0f / (float)frames;
 			mgr->streamFading[0] = 1;
@@ -831,7 +831,7 @@ void StartJingle(int id, UINT frames) {
 void playVoiceLine(UINT voiceLineId) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
-		mgr->voiceLine1State = 1;
+		mgr->voiceLine1State = eSTREAMSTATE_LOADS;
 		mgr->streamVolumes[2] = 1.0f;
 		mgr->streamFading[2] = 0;
 		CTrtADXStreamManagerXbox * other = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
@@ -862,7 +862,7 @@ void playVoiceLine(UINT voiceLineId) {
 void PlayStreamEffect(int id) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL && mgr->effectId != id) {
-		mgr->effectState = 1;
+		mgr->effectState = eSTREAMSTATE_LOADS;
 		CTrtADXStreamManagerXbox * other = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 		if (other != NULL) {
 			ADXT_SetWaitPlayStart(other->handles[3], 1);
@@ -883,16 +883,16 @@ void PlayStreamEffect(int id) {
 void PrepareVoiceStream(int slot, int id) {
 	// Address: 0x001D7770
 	// Symbol: ?prepareStreamTypes@?1??PrepareVoiceStream@@YAXHH@Z@4QBW4AdxType@@B
-	static const AdxType prepareStreamTypes[2] = { (AdxType)4, (AdxType)5 };
+	static const AdxType prepareStreamTypes[2] = { ADXTYPE_VOICELINE2, ADXTYPE_VOICELINE3 };
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
 		mgr->Stop(prepareStreamTypes[slot]);
 		mgr->SetPause(prepareStreamTypes[slot], TRUE);
 		mgr->Play(prepareStreamTypes[slot], id);
 		if (slot == 0) {
-			mgr->voiceLine2State = 1;
+			mgr->voiceLine2State = eSTREAMSTATE_LOADS;
 		} else {
-			mgr->voiceLine1State = 1;
+			mgr->voiceLine1State = eSTREAMSTATE_LOADS;
 		}
 		mgr->streamVolumes[1] = 1.0f;
 		mgr->streamVolumes[2] = 1.0f;

@@ -173,8 +173,8 @@ void CMissionGeometry::UpdatePointSprite(int point) {
 			DWORD * cursor = &p->hitValues[0];
 			do {
 				if (drawing == *cursor) {
-					UpdatePlayerWindowSprite(drawing, point, 0);
-					UpdatePlayerWindowSprite(drawing, point, 1);
+					UpdatePlayerWindowSprite(drawing, point, eWINDOWSPRITE_ADD);
+					UpdatePlayerWindowSprite(drawing, point, eWINDOWSPRITE_FAST);
 					return;
 				}
 				i++;
@@ -186,15 +186,15 @@ void CMissionGeometry::UpdatePointSprite(int point) {
 			DWORD * cursor = &p->pickValues[0];
 			do {
 				if (drawing == *cursor) {
-					UpdatePlayerWindowSprite(drawing, point, 2);
-					UpdatePlayerWindowSprite(drawing, point, 0);
+					UpdatePlayerWindowSprite(drawing, point, eWINDOWSPRITE_SLOW);
+					UpdatePlayerWindowSprite(drawing, point, eWINDOWSPRITE_ADD);
 					return;
 				}
 				i++;
 				cursor++;
 			} while (i < p->pickCount);
 		}
-		UpdatePlayerWindowSprite(drawing, point, 3);
+		UpdatePlayerWindowSprite(drawing, point, eWINDOWSPRITE_REMOVE);
 	}
 }
 
@@ -202,7 +202,7 @@ void CMissionGeometry::UpdatePointSprite(int point) {
 // Status: matching
 void CMissionGeometry::ReleasePoint(int * point) {
 	if (*point != -1) {
-		UpdatePlayerWindowSprite(g_lpActMan->m_CurrentDrawActID, *point, 3);
+		UpdatePlayerWindowSprite(g_lpActMan->m_CurrentDrawActID, *point, eWINDOWSPRITE_REMOVE);
 		g_pointRegistry.RemovePoint(*point);
 		*point = -1;
 	}
@@ -436,7 +436,7 @@ void CMissionGeometry::ShowDefeatedCount() {
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(player->cameraActID);
 	if (camera != NULL) {
-		SetWindowMissionFigures(camera->windowID, 1);
+		SetWindowMissionFigures(camera->windowID, eWINDOWFIGURES_OBJECTS);
 	}
 }
 

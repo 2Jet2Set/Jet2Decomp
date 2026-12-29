@@ -216,7 +216,7 @@ void CCaption::DrawListDefault(unsigned phase) {
 
 // Address: 0x000FC4A0
 // Status: matching
-// Sets the state; state 4 also puts the alpha at 1 and the second animation in place.
+// Sets the state; STATE_TELL_DONE also puts the alpha at 1 and the second animation in place.
 int CCaption::SetState(int state) {
 	this->state = state;
 	if (state == STATE_TELL_DONE) {
@@ -319,7 +319,7 @@ void CCaption::LoadLayeredFiles() {
 // The machine of the type 0 (see the header of this file).
 void CCaption::UpdateSingle() {
 	switch ((UINT)this->state) {
-	case 0:
+	case STATE_SET_UP:
 		this->counter = 0;
 		this->alpha = 0.0f;
 		this->backAlpha = 0.0f;
@@ -331,7 +331,7 @@ void CCaption::UpdateSingle() {
 			this->counter = 0x2D;
 			this->state = STATE_WORDS_FADE_IN;
 		}
-	case 1:
+	case STATE_BACK_FADES_IN:
 		this->backAlpha += 1.0f / 30.0f;
 		if (this->backAlpha >= 1.0f) {
 			this->backAlpha = 1.0f;
@@ -343,7 +343,7 @@ void CCaption::UpdateSingle() {
 			this->state = STATE_BACK_ALONE;
 		}
 		break;
-	case 2:
+	case STATE_BACK_ALONE:
 		this->frame += 1.0f;
 		if (this->frame > (float)this->animation->frames - 1.0f) {
 			this->frame = 0.0f;
@@ -355,7 +355,7 @@ void CCaption::UpdateSingle() {
 			this->frame = 0.0f;
 		}
 		break;
-	case 3:
+	case STATE_WORDS_FADE_IN:
 		this->alpha += 0.05f;
 		if (this->animation != NULL) {
 			this->frame += 1.0f;
@@ -369,7 +369,7 @@ void CCaption::UpdateSingle() {
 			this->state = STATE_TELL_DONE;
 		}
 		break;
-	case 4:
+	case STATE_TELL_DONE:
 		if (this->animation != NULL) {
 			this->frame += 1.0f;
 			if (this->frame > (float)this->animation->frames - 1.0f) {
@@ -381,7 +381,7 @@ void CCaption::UpdateSingle() {
 		}
 		this->state = STATE_STAY;
 		break;
-	case 5:
+	case STATE_STAY:
 		if (this->animation != NULL) {
 			this->frame += 1.0f;
 			if (this->frame > (float)this->animation->frames - 1.0f) {
@@ -406,7 +406,7 @@ void CCaption::UpdateSingle() {
 			}
 		}
 		break;
-	case 6:
+	case STATE_FADE_OUT:
 		this->alpha -= 0.05f;
 		if (this->alpha <= 0.0f) {
 			this->alpha = 0.0f;
@@ -419,7 +419,7 @@ void CCaption::UpdateSingle() {
 			this->state = STATE_DELETE;
 		}
 		break;
-	case 7:
+	case STATE_DELETE:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -431,21 +431,21 @@ void CCaption::UpdateSingle() {
 // The machine of the type 1: no fade in of the second alpha, no bounce.
 void CCaption::UpdateStageName() {
 	switch ((UINT)this->state) {
-	case 0:
+	case STATE_SET_UP:
 		this->counter = 0;
 		this->alpha = 0.0f;
 		this->backAlpha = 1.0f;
 		this->pulseStep = -1.0f;
 		this->frame = 0.0f;
 		this->state = STATE_BACK_FADES_IN;
-	case 1:
+	case STATE_BACK_FADES_IN:
 		this->frame += 1.0f;
 		this->counter++;
 		if (this->counter >= 30) {
 			this->state = STATE_BACK_ALONE;
 		}
 		break;
-	case 2:
+	case STATE_BACK_ALONE:
 		this->frame += 1.0f;
 		if (this->frame > (float)this->animation->frames - 1.0f) {
 			this->frame = 0.0f;
@@ -457,7 +457,7 @@ void CCaption::UpdateStageName() {
 			this->frame = 0.0f;
 		}
 		break;
-	case 3:
+	case STATE_WORDS_FADE_IN:
 		this->alpha += 0.05f;
 		if (this->animation != NULL) {
 			this->frame += 1.0f;
@@ -471,7 +471,7 @@ void CCaption::UpdateStageName() {
 			this->state = STATE_TELL_DONE;
 		}
 		break;
-	case 4:
+	case STATE_TELL_DONE:
 		if (this->animation != NULL) {
 			this->frame += 1.0f;
 			if (this->frame > (float)this->animation->frames - 1.0f) {
@@ -483,7 +483,7 @@ void CCaption::UpdateStageName() {
 		}
 		this->state = STATE_STAY;
 		break;
-	case 5:
+	case STATE_STAY:
 		if (this->animation != NULL) {
 			this->frame += 1.0f;
 			if (this->frame > (float)this->animation->frames - 1.0f) {
@@ -497,7 +497,7 @@ void CCaption::UpdateStageName() {
 			}
 		}
 		break;
-	case 6:
+	case STATE_FADE_OUT:
 		this->alpha -= 0.05f;
 		if (this->alpha <= 0.0f) {
 			this->alpha = 0.0f;
@@ -510,7 +510,7 @@ void CCaption::UpdateStageName() {
 			this->state = STATE_DELETE;
 		}
 		break;
-	case 7:
+	case STATE_DELETE:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -522,7 +522,7 @@ void CCaption::UpdateStageName() {
 // The machine of the type 2: also runs the third animation, once.
 void CCaption::UpdateLayered() {
 	switch ((UINT)this->state) {
-	case 0:
+	case STATE_SET_UP:
 		this->counter = 0;
 		this->alpha = 0.0f;
 		this->frame3 = 0.0f;
@@ -535,7 +535,7 @@ void CCaption::UpdateLayered() {
 		} else {
 			this->state = STATE_BACK_FADES_IN;
 		}
-	case 1:
+	case STATE_BACK_FADES_IN:
 		this->backAlpha += 1.0f / 30.0f;
 		if (this->backAlpha >= 1.0f) {
 			this->backAlpha = 1.0f;
@@ -547,7 +547,7 @@ void CCaption::UpdateLayered() {
 			this->state = STATE_BACK_ALONE;
 		}
 		break;
-	case 2:
+	case STATE_BACK_ALONE:
 		this->frame += 1.0f;
 		if (this->frame > (float)this->animation->frames - 1.0f) {
 			this->frame = 0.0f;
@@ -559,7 +559,7 @@ void CCaption::UpdateLayered() {
 			this->frame = 0.0f;
 		}
 		break;
-	case 3:
+	case STATE_WORDS_FADE_IN:
 		this->alpha += 0.05f;
 		if (this->animation != NULL) {
 			this->frame += 1.0f;
@@ -580,7 +580,7 @@ void CCaption::UpdateLayered() {
 			this->state = STATE_TELL_DONE;
 		}
 		break;
-	case 4:
+	case STATE_TELL_DONE:
 		if (this->animation != NULL) {
 			this->frame += 1.0f;
 			if (this->frame > (float)this->animation->frames - 1.0f) {
@@ -592,7 +592,7 @@ void CCaption::UpdateLayered() {
 		}
 		this->state = STATE_STAY;
 		break;
-	case 5:
+	case STATE_STAY:
 		if (this->animation != NULL) {
 			this->frame += 1.0f;
 			if (this->frame > (float)this->animation->frames - 1.0f) {
@@ -606,7 +606,7 @@ void CCaption::UpdateLayered() {
 			}
 		}
 		break;
-	case 6:
+	case STATE_FADE_OUT:
 		this->alpha -= 0.05f;
 		if (this->alpha <= 0.0f) {
 			this->alpha = 0.0f;
@@ -619,7 +619,7 @@ void CCaption::UpdateLayered() {
 			this->state = STATE_DELETE;
 		}
 		break;
-	case 7:
+	case STATE_DELETE:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;

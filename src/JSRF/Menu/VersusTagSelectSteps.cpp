@@ -33,8 +33,8 @@ nextKind:;
 
 // Address: 0x00134E00
 // Status: matching
-// Whether a player in the game who is not on the confirm field has pressed B or back; the page then goes to
-// state 6.
+// Whether a player in the game who is not on the confirm field has pressed B or back; the page then goes
+// back.
 int CVersusTagSelect::IsBackPressed() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() == eVERSUSPAGE_TAGS) {

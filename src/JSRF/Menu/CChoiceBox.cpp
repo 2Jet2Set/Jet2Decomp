@@ -65,7 +65,7 @@ CChoiceBox::CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 
 // Address: 0x000FA460
 // Status: matching
-// States: 0 and 2 (once the reconnect message is gone) move to 1; state 1 runs ShowMissingPad, then
+// Asks at once, and again once the reconnect message is gone: runs ShowMissingPad, then
 // the input handler for one pad or for all four. The alpha rises by 1/60 per frame and is cleared
 // when it reaches 0.5 or when the choice changed.
 void CChoiceBox::Exec0Default() {

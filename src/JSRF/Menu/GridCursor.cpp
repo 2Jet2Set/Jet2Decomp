@@ -43,7 +43,7 @@ CGridCursor::CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 
 // Address: 0x00119EC0
 // Status: matching
-// Leaves when the versus menu is not in state 2, and while the player has a pad runs the button
+// Leaves when the versus menu shows another page, and while the player has a pad runs the button
 // handlers.
 void CGridCursor::Exec0Default() {
 	CVersusMenu * versus = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);

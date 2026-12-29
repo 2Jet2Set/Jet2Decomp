@@ -35,7 +35,7 @@ CCharacterPortraits::CCharacterPortraits(CActBase * lpParent, eACTID ActID, eACT
 	this->position.x = g_spriteOrigins[1][0].x;
 	this->position.y = g_spriteOrigins[1][0].y;
 	this->position.z = g_spriteOrigins[1][0].z;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0xCC = 0;
 	this->frames[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 4);
 	this->frames[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xD5);
@@ -73,11 +73,11 @@ void CCharacterPortraits::Exec0CoveredPause() {
 		this->SetDeleteChild(this->m_lpChild);
 	}
 	switch (this->state) {
-	case 1:
-		this->state = 3;
+	case STATE_START:
+		this->state = STATE_RUNS;
 		this->prev = this->cur = menu->GetPageSelection(ePAUSEPAGE_CHARACTERS);
 		this->blend = 0.0f;
-	case 3:
+	case STATE_RUNS:
 		this->cur = menu->GetPageSelection(ePAUSEPAGE_CHARACTERS);
 		if (this->cur != this->prev) {
 			this->prev = this->cur;

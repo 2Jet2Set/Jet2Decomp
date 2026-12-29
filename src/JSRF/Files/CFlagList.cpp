@@ -36,7 +36,7 @@ CFlagList::CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, Missio
 		this->flags[i].controllerIndex = -1;
 		this->flags[i].team = -1;
 		this->flags[i].regionHandle = g_stageRegions.FindRegion(&this->flags[i].position, -1);
-		this->flags[i].state = 0;
+		this->flags[i].state = Flag::STATE_NOT_ITS_TURN;
 		this->flags[i].frame = 0.0f;
 		this->flags[i].drawn = FALSE;
 		this->flags[i].countdown = 30;
@@ -81,15 +81,15 @@ void CFlagList::Exec0Default() {
 	for (UINT i = 0; i < this->count; i++) {
 		if (i == this->nextFlag) {
 			switch (this->flags[i].state) {
-				case 0:
+				case Flag::STATE_NOT_ITS_TURN:
 					this->flags[i].state++;
-				case 1:
+				case Flag::STATE_WAITS:
 					g_collisionManager.addColliderSphereQuery(&this->flags[i].query);
 					break;
 			}
 		} else {
 			switch (this->flags[i].state) {
-				case 2:
+				case Flag::STATE_TAKEN:
 					if (this->flags[i].countdown > 0) {
 						this->flags[i].countdown--;
 						float t = 1.0f - this->flags[i].countdown * (1.0f / 30.0f);
@@ -99,7 +99,7 @@ void CFlagList::Exec0Default() {
 						this->flags[i].scaleX = t * 5.0f + 1.0f;
 						this->flags[i].scaleY = f;
 					} else {
-						this->flags[i].state = 3;
+						this->flags[i].state = Flag::STATE_GONE;
 					}
 					break;
 			}
@@ -124,7 +124,9 @@ void CFlagList::DrawListDefault(unsigned phase) {
 	}
 	g_pMGameGLInterface->SetNormalizeNormals(TRUE);
 	for (UINT i = 0; i < this->count; i++) {
-		if (this->flags[i].state > 0 && this->flags[i].state <= 2) {
+		switch (this->flags[i].state) {
+		case Flag::STATE_WAITS:
+		case Flag::STATE_TAKEN:
 			PushMatrix();
 			TranslateCoord(&this->flags[i].position.x);
 			Scale(this->flags[i].scaleX, this->flags[i].scaleY, 1.0f);
@@ -135,6 +137,7 @@ void CFlagList::DrawListDefault(unsigned phase) {
 				this->flags[i].drawn = TRUE;
 			}
 			PopMatrix();
+			break;
 		}
 	}
 	g_pMGameGLInterface->SetNormalizeNormals(FALSE);
@@ -168,7 +171,7 @@ BOOL CFlagList::TakeFlag(int controllerIndex, int team, UINT flagIndex) {
 	if (this->nextFlag == flagIndex) {
 		this->flags[this->nextFlag].controllerIndex = controllerIndex;
 		this->flags[this->nextFlag].team = team;
-		this->flags[this->nextFlag].state = 2;
+		this->flags[this->nextFlag].state = Flag::STATE_TAKEN;
 		this->nextFlag++;
 		return TRUE;
 	}

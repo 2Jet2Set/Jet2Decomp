@@ -744,7 +744,11 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 				node->textures->ambient = 0xFFFFFF;
 				node->textures->emissive = 0;
 			}
-			if (kind > 0 && kind <= 4) {
+			switch (kind) {
+			case 1:
+			case 2:
+			case 3:
+			case 4:
 				this->models[model].model = new CModel;
 				if (kind == 3 || kind == 4) {
 					SET_MODEL_FLAG(this->models[model].model, eMODELFLAG_QUADS, TRUE);
@@ -781,6 +785,7 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 					}
 				}
 				this->models[model].refs = 1;
+				break;
 			}
 		}
 		filePos = (UINT *)((BYTE *)&record->textures[textureCount] + modelSize);

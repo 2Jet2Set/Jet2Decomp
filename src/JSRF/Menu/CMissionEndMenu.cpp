@@ -34,11 +34,11 @@ CMissionEndMenu::CMissionEndMenu(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	this->flags = flags;
 	CMissionWindow * owner = (CMissionWindow *)this->getParentAction();
 	if (owner != NULL) {
-		owner->CloseHudPart(7, 7);
-		owner->CloseHudPart(8, 7);
+		owner->CloseHudPart(CMissionWindow::PART_DISC, CCaption::STATE_DELETE);
+		owner->CloseHudPart(CMissionWindow::PART_WRONGWAY, CCaption::STATE_DELETE);
 		this->controller = owner->controller;
 		this->pad = owner->pad;
-		this->rank = owner->GetPlayerWord(8);
+		this->rank = owner->GetPlayerWord(ePLAYERWORD_RANK);
 	} else {
 		this->controller = 0;
 		this->pad = -1;
@@ -324,7 +324,7 @@ CMissionEndMenu::~CMissionEndMenu() {
 
 // Address: 0x00074460
 // Status: matching
-// Reads the pad in state 3. A and start close the menu, B and back only start the 420 frames again. With flag
+// Reads the pad. A and start close the menu, B and back only start the 420 frames again. With flag
 // 1 the d-pad and the stick move the cursor; a held direction repeats after 15 frames, one sooner each time
 // down to 10.
 void CMissionEndMenu::PollPad() {

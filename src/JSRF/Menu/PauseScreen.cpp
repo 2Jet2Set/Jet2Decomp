@@ -97,11 +97,24 @@ CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	}
 	this->hasCityMap = FALSE;
 	for (n = 0; n < 23; n++) {
-		if (n == 14 || (n > 15 && n <= 21) || !g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[n].presentFlag)) {
+		switch (n) {
+		case 14:
+		case 16:
+		case 17:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
 			this->stageOpen[n] = FALSE;
-		} else {
-			this->stageOpen[n] = TRUE;
-			this->hasCityMap = TRUE;
+			break;
+		default:
+			if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[n].presentFlag)) {
+				this->stageOpen[n] = TRUE;
+				this->hasCityMap = TRUE;
+			} else {
+				this->stageOpen[n] = FALSE;
+			}
+			break;
 		}
 	}
 	this->pages = new RoboyMenuPage[7];
@@ -197,33 +210,47 @@ void CPauseScreen::FillStageItems() {
 	memset(this->items[ePAUSEPAGE_NOTEBOOK], 0, 23 * sizeof(PauseItem));
 	for (i = 0; i < 23; i++) {
 		this->items[ePAUSEPAGE_NOTEBOOK][i].id = i;
-		if (i == 11 || (i > 13 && i <= 22)) {
+		switch (i) {
+		case 11:
+		case 14:
+		case 15:
+		case 16:
+		case 17:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
+		case 22:
 			this->items[ePAUSEPAGE_NOTEBOOK][i].enabled = FALSE;
-		} else if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].enableFlag)) {
-			this->items[ePAUSEPAGE_NOTEBOOK][i].enabled = TRUE;
-			any = TRUE;
-			this->items[ePAUSEPAGE_NOTEBOOK][i].value = 0;
-			if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].bit25Flag)) {
-				this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_MAINDONE;
+			break;
+		default:
+			if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].enableFlag)) {
+				this->items[ePAUSEPAGE_NOTEBOOK][i].enabled = TRUE;
+				any = TRUE;
+				this->items[ePAUSEPAGE_NOTEBOOK][i].value = 0;
+				if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].bit25Flag)) {
+					this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_MAINDONE;
+				}
+				if (g_stageFlagRecords[i].tapeFlag != -1 && g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].tapeFlag)) {
+					this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_SHOWFIVE;
+					if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].bit30Flag)) {
+						this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_FIRSTDONE;
+					}
+					if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].bit30Flag + 1)) {
+						this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_SECONDDONE;
+					}
+					if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].bit30Flag + 2)) {
+						this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_THIRDDONE;
+					}
+					if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].bit30Flag + 3)) {
+						this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_FOURTHDONE;
+					}
+					if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].bit30Flag + 4)) {
+						this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_FIFTHDONE;
+					}
+				}
 			}
-			if (g_stageFlagRecords[i].tapeFlag != -1 && g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].tapeFlag)) {
-				this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_SHOWFIVE;
-				if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].bit30Flag)) {
-					this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_FIRSTDONE;
-				}
-				if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].bit30Flag + 1)) {
-					this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_SECONDDONE;
-				}
-				if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].bit30Flag + 2)) {
-					this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_THIRDDONE;
-				}
-				if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].bit30Flag + 3)) {
-					this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_FOURTHDONE;
-				}
-				if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, g_stageFlagRecords[i].bit30Flag + 4)) {
-					this->items[ePAUSEPAGE_NOTEBOOK][i].value |= eGOALFLAG_FIFTHDONE;
-				}
-			}
+			break;
 		}
 	}
 	if (!any) {

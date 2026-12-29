@@ -73,20 +73,32 @@ void CPauseScreen::SelectItem() {
 			this->SetPageChildren(ePAUSEPAGE_MAIN, FALSE);
 			this->SetPageChildren(this->page, TRUE);
 			kind = StageIndex(this->stageId);
-			if (kind == 11 || (kind > 13 && kind <= 22)) {
+			switch (kind) {
+			case 11:
+			case 14:
+			case 15:
+			case 16:
+			case 17:
+			case 18:
+			case 19:
+			case 20:
+			case 21:
+			case 22:
 				for (i = 0; i < 23; i++) {
 					if (this->items[ePAUSEPAGE_NOTEBOOK][i].enabled == TRUE) {
 						this->pages[ePAUSEPAGE_NOTEBOOK].selection = i;
 						break;
 					}
 				}
-			} else {
+				break;
+			default:
 				for (i = 0; i < 23; i++) {
 					if (this->items[ePAUSEPAGE_NOTEBOOK][i].id == (int)StageIndex(this->stageId)) {
 						this->pages[ePAUSEPAGE_NOTEBOOK].selection = i;
 						break;
 					}
 				}
+				break;
 			}
 			this->ShowStageGoals(this->items[this->page][this->pages[ePAUSEPAGE_NOTEBOOK].selection].id, this->items[this->page][this->pages[ePAUSEPAGE_NOTEBOOK].selection].value, TRUE);
 			playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);

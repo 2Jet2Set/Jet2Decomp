@@ -225,7 +225,7 @@ void CPlayer::TakePickups() {
 				if (node != NULL) {
 					PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 					if (cam != NULL) {
-						ShowWindowPopup(cam->windowID, 3, node->soul.soulId, 0, 0);
+						ShowWindowPopup(cam->windowID, eWINDOWPOPUP_SOULNUMBER, node->soul.soulId, 0, 0);
 					}
 					createGraffitiSoulCollectView(this, node->soul.soulId);
 					new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_PICKUP, ePLAYERPOINT_BODY);

@@ -2640,7 +2640,7 @@ void CPlayer::ClearOverlayState() {
 	if (this->markOverlayShown != 0) {
 		this->markOverlayShown = 0;
 		if (cam != NULL) {
-			UpdateWindowSprite(cam->windowID, this->markOverlayId, NULL, 3);
+			UpdateWindowSprite(cam->windowID, this->markOverlayId, NULL, eWINDOWSPRITE_REMOVE);
 		}
 	}
 }

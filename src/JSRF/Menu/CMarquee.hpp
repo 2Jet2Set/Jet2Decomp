@@ -12,6 +12,11 @@ float TextStringWidth(float scale, char * text);
 void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 
 struct CMarquee : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_SCROLLS
+	};
+
 	char * text;     // 0x44
 	float  unusedX;
 	float  y;        // 0x4C

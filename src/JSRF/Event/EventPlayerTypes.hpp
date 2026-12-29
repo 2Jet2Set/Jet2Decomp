@@ -76,6 +76,12 @@ extern EventPartSource g_partSources[];
 // Plays an event (vtable 0x001C4BA8)
 struct CEventPlayer : CActBase {
 	enum {
+		STATE_WAITS_FOR_FILE,
+		STATE_WAITS_FOR_VOICE,
+		STATE_PLAYS
+	};
+
+	enum {
 		SCENE_FOV      = 1 <<  0,
 		SCENE_POSITION = 1 <<  1,
 		SCENE_ROLL     = 1 <<  2,
@@ -84,7 +90,7 @@ struct CEventPlayer : CActBase {
 
 	DWORD            unused_0x44;
 	float            matrix[16];   // 0x48, the view of the camera
-	int              state;        // 0x88, 0 waits for the file, 1 waits for the first voice, 2 plays
+	int              state;        // 0x88
 	UINT             eventId;      // 0x8C
 	UINT             index;        // 0x90, row of eventId in g_eventMappings
 	int              frame;        // 0x94, of the event

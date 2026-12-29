@@ -150,7 +150,7 @@ void CVersusTagSelect::StartSelection() {
 // Address: 0x00134B30
 // Status: matching
 // Draws, in pass 9 once the menu shows this page, the rows of the players in the game while they pick, or in
-// state 9 the request to reconnect the first missing pad (there is no text for it in German and Spanish).
+// STATE_NO_PAD the request to reconnect the first missing pad (there is no text for it in German and Spanish).
 void CVersusTagSelect::DrawListDefault(unsigned phase) {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() != eVERSUSPAGE_TAGS || phase != eDRAWPHASE_AFTERSORTED2) {
@@ -161,7 +161,11 @@ void CVersusTagSelect::DrawListDefault(unsigned phase) {
 	if (g_pMGameGLInterface->BeginScene() < 0) {
 		return;
 	}
-	if (this->state == STATE_PICK || (this->state > STATE_BACK && this->state <= STATE_NO_PAD)) {
+	switch (this->state) {
+	case STATE_PICK:
+	case STATE_PICKED:
+	case STATE_SAVE:
+	case STATE_NO_PAD:
 		for (int i = 0; i < 4; i++) {
 			if (this->players[i].number >= 0) {
 				this->DrawPlayerBar(i);
@@ -177,6 +181,7 @@ void CVersusTagSelect::DrawListDefault(unsigned phase) {
 				this->DrawPlayerBar(i);
 			}
 		}
+		break;
 	}
 	if (this->state == STATE_NO_PAD) {
 		this->DrawMessageBox();

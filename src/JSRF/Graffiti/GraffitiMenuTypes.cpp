@@ -1544,10 +1544,18 @@ void CGraffitiCreator::DrawSavePage() {
 		menu->listShown[0x75] = 1;
 		menu->listShown[0x76] = 1;
 	}
-	if (menu->boardState == eGRAFFITIBOARD_SAVE || (menu->boardState > eGRAFFITIBOARD_SAVE && menu->boardState <= eGRAFFITIBOARD_DISKFULL)) {
+	switch (menu->boardState) {
+	case eGRAFFITIBOARD_SAVE:
 		menu->listShown[0x79] = 1;
-	} else {
+		break;
+	case eGRAFFITIBOARD_NOTREAD:
+	case eGRAFFITIBOARD_NOTWRITTEN:
+	case eGRAFFITIBOARD_DISKFULL:
+		menu->listShown[0x79] = 1;
+		break;
+	default:
 		menu->listShown[0x7B] = 1;
+		break;
 	}
 	menu->backIconX = -24.0f;
 	menu->backIconY = 5.4f;

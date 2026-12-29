@@ -403,7 +403,7 @@ void CPlayer::ShowGrindPopup(int animation, int nameGroup) {
 		}
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			ShowWindowPopup(cam->windowID, 0, value, nameGroup, 0);
+			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, value, nameGroup, 0);
 		}
 	}
 }
@@ -431,7 +431,7 @@ void CPlayer::IncrementGrindScore(UINT trickType) {
 	}
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		ShowWindowPopup(cam->windowID, 2, trickScore, multiplier, this->comboScore);
+		ShowWindowPopup(cam->windowID, eWINDOWPOPUP_COMBOSCORE, trickScore, multiplier, this->comboScore);
 	}
 	this->score += multiplier * trickScore;
 	this->comboScore += multiplier * trickScore;
@@ -452,7 +452,7 @@ void CPlayer::ShowAirTrickPopup(int animation) {
 		}
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			ShowWindowPopup(cam->windowID, 0, value, -1, 0);
+			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, value, -1, 0);
 		}
 	}
 }
@@ -478,7 +478,7 @@ void CPlayer::airScore(int trickType) {
 	}
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		ShowWindowPopup(cam->windowID, 2, trickScore, multiplier, this->comboScore);
+		ShowWindowPopup(cam->windowID, eWINDOWPOPUP_COMBOSCORE, trickScore, multiplier, this->comboScore);
 	}
 	this->score += multiplier * trickScore;
 	this->comboScore += multiplier * trickScore;
@@ -490,7 +490,7 @@ void CPlayer::airScore(int trickType) {
 void CPlayer::ShowWallridePopup() {
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		ShowWindowPopup(cam->windowID, 0, 2, 3, 0);
+		ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, 2, 3, 0);
 	}
 }
 
@@ -509,7 +509,7 @@ void CPlayer::wallrideHandplantScore() {
 	}
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		ShowWindowPopup(cam->windowID, 2, trickScore, multiplier, this->comboScore);
+		ShowWindowPopup(cam->windowID, eWINDOWPOPUP_COMBOSCORE, trickScore, multiplier, this->comboScore);
 	}
 	this->score += multiplier * trickScore;
 	this->comboScore += multiplier * trickScore;
@@ -522,9 +522,9 @@ void CPlayer::ShowHandplantPopup() {
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
 		if (this->popupTable[0x3F][0] != 0) {
-			ShowWindowPopup(cam->windowID, 0, 1, 3, 0);
+			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, 1, 3, 0);
 		} else {
-			ShowWindowPopup(cam->windowID, 0, 0, 3, 0);
+			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, 0, 3, 0);
 		}
 	}
 }
@@ -535,7 +535,7 @@ void CPlayer::EndCombo() {
 	if (this->comboCount > 0) {
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			ShowWindowPopup(cam->windowID, 1, this->comboCount, 0, 0);
+			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKCOUNTER, this->comboCount, 0, 0);
 		}
 	}
 	this->comboLevel = 0;

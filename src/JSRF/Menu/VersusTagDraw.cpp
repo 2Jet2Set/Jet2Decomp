@@ -245,8 +245,8 @@ void CVersusTagSelect::DrawSizeMarks(int player) {
 
 // Address: 0x00136990
 // Status: matching
-// Draws the bar at what the player is choosing (states 1 and 6 the first field, 2 the second, 3 and 4 the
-// third) in the pulsing colour, cyan in state 6. The row of a player who is not in the game is darkened.
+// Draws the bar at what the player is choosing (the confirm field, the kind or the tag) in the pulsing
+// colour, cyan once the player is done. The row of a player who is not in the game is darkened.
 void CVersusTagSelect::DrawPlayerBar(int player) {
 	if (this->players[player].number < 0) {
 		float y = (float)(player * 0x66) + 36.0f;

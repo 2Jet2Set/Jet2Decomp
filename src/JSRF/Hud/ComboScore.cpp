@@ -34,9 +34,9 @@ CComboScore::CComboScore(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->slide = 0.0f;
 	this->alpha2 = 0.0f;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
-	this->shownTrickScore = this->trickScore = owner->GetPlayerWord(0xD);
-	this->shownMultiplier = this->multiplier = owner->GetPlayerWord(0xE);
-	this->shownComboScore = this->comboScore = owner->GetPlayerWord(0xF);
+	this->shownTrickScore = this->trickScore = owner->GetPlayerWord(ePLAYERWORD_TRICKSCORE);
+	this->shownMultiplier = this->multiplier = owner->GetPlayerWord(ePLAYERWORD_MULTIPLIER);
+	this->shownComboScore = this->comboScore = owner->GetPlayerWord(ePLAYERWORD_COMBOSCORE);
 	WriteDigits(this->trickScore, 4, this->trickDigits, -1);
 	WriteDigits(this->multiplier, 4, this->multiplierDigits, -1);
 	WriteDigits(this->comboScore, 8, this->comboDigits, -1);
@@ -68,9 +68,9 @@ CComboScore::~CComboScore() {
 void CComboScore::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (owner != NULL) {
-		this->trickScore = owner->GetPlayerWord(0xD);
-		this->multiplier = owner->GetPlayerWord(0xE);
-		this->comboScore = owner->GetPlayerWord(0xF);
+		this->trickScore = owner->GetPlayerWord(ePLAYERWORD_TRICKSCORE);
+		this->multiplier = owner->GetPlayerWord(ePLAYERWORD_MULTIPLIER);
+		this->comboScore = owner->GetPlayerWord(ePLAYERWORD_COMBOSCORE);
 		if (this->trickScore != this->shownTrickScore || this->multiplier != this->shownMultiplier || this->comboScore != this->shownComboScore) {
 			this->shownTrickScore = this->trickScore;
 			this->shownMultiplier = this->multiplier;

@@ -170,8 +170,8 @@ inline int CVersusTagSelect::GetKindSet() {
 
 // Address: 0x001354C0
 // Status: matching
-// The input of a player in state 2, on the kind of tag: up and down step through its ten entries, right goes
-// to the tag (state 4), left to the confirm field (state 1). A direction repeats after 26 frames.
+// The input of a player on the kind of tag: up and down step through its ten entries, right goes
+// to the tag, left to the confirm field. A direction repeats after 26 frames.
 void CVersusTagSelect::ReadKindRowInput(int player) {
 	int set = this->GetKindSet();
 	int entry = this->players[player].kindEntry;
@@ -228,8 +228,8 @@ void CVersusTagSelect::ReadKindRowInput(int player) {
 
 // Address: 0x00135640
 // Status: matching
-// The input of a player in state 1 (the confirm field): A or start moves on (state 6, sound 0);
-// left goes to state 4 and right to state 2, each with the sound 3.
+// The input of a player on the confirm field: A or start is the end of the choice;
+// left goes to the tag and right to the kind.
 void CVersusTagSelect::ReadConfirmInput(int player) {
 	UINT mask = g_inputs[g_playerControllers[player]].pressedButtonMask;
 	if ((mask & (ePAD_A | ePAD_START)) == 0) {
@@ -324,8 +324,8 @@ int CVersusTagSelect::FindFreeTag(int driveSlot, UINT kind, int from, int backwa
 
 // Address: 0x001358B0
 // Status: matching
-// The input of a player in state 4, on the tag: up and down step through the tags of the kind and the custom
-// tags of the hard disk, right goes to the confirm field (state 1), left to the kind (state 2).
+// The input of a player on the tag: up and down step through the tags of the kind and the custom
+// tags of the hard disk, right goes to the confirm field, left to the kind.
 void CVersusTagSelect::ReadTagListInput(int player) {
 	int driveSlot = this->players[player].driveSlot;
 	int tag = this->players[player].tag;

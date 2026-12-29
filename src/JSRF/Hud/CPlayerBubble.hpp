@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CPlayerBubble.hpp
-CPlayerBubble, a speech bubble on the screen at a point of the player. Kind 0 shows the size of the tag, 1 a
-talking face, 2 the START button, during which ePAUSEMENU_CITYFULL is set.
+CPlayerBubble, a speech bubble on the screen at a point of the player. It shows the size of the tag, a talking
+face, or the START button, during which ePAUSEMENU_CITYFULL is set.
 */
 
 #ifndef CPLAYERBUBBLE_HPP
@@ -10,6 +10,12 @@ talking face, 2 the START button, during which ePAUSEMENU_CITYFULL is set.
 #include "../Menu/CPauseScreen.hpp"   // SetPauseMenuFlag
 
 struct CPlayerBubble : CActBase {
+	enum {
+		KIND_TAG_SIZE,
+		KIND_TALK,
+		KIND_START_BUTTON
+	};
+
 	enum {
 		STATE_NEW,
 		STATE_HIDDEN,
@@ -23,9 +29,9 @@ struct CPlayerBubble : CActBase {
 	CModel *  sprite;         // 0x4C
 	Motion *  animation;    // 0x50, the one that runs
 	float             frame;        // 0x54
-	Motion *  openAnimation; // 0x58, kind 2
-	Motion *  loopAnimation; // 0x5C, kind 2
-	int               kind;         // 0x60, 0 the size of the tag, 1 a talking face, 2 the START button
+	Motion *  openAnimation; // 0x58, of the START button
+	Motion *  loopAnimation; // 0x5C, of the START button
+	int               kind;         // 0x60, KIND_
 	int               unused_0x64;    // -1 at first
 	int               unused_0x68;
 	float             screen[2];    // 0x6C

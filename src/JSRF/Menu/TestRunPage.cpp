@@ -20,7 +20,7 @@ CTestRunPage::CTestRunPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->position.x = -32.0f;
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0x9C = 0;
 	int page = menu->PageSelection(eROBOYPAGE_TESTRUNS);
 	this->selected = page;
@@ -142,14 +142,14 @@ CTestRunPage::~CTestRunPage() {
 void CTestRunPage::Exec0Default() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (this->state) {
-	case 0:
-	case 1:
-		this->state = 3;
+	case STATE_NEW:
+	case STATE_START:
+		this->state = STATE_RUNS;
 		this->previous = this->selected = menu->PageSelection(eROBOYPAGE_TESTRUNS);
 		this->animFrame = 0.0f;
 		this->amount = 0.0f;
 		this->flash = 0.5f;
-	case 3:
+	case STATE_RUNS:
 	this->selected = menu->PageSelection(eROBOYPAGE_TESTRUNS);
 	if (this->selected != this->previous) {
 		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);

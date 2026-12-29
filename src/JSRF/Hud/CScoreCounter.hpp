@@ -17,6 +17,12 @@ extern float  g_digitPositions[][2];
 extern D3DRECT g_playerViewports[];
 
 struct CScoreCounter : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_WAITS,    // for a new number
+		STATE_ROLLS = 3
+	};
+
 	CQuadBatch *   quad;            // 0x44
 	UINT            saved;           // 0x48, the number of quads in the batch
 	int             digits[7];       // 0x4C, of shown, -1 for none
@@ -27,7 +33,7 @@ struct CScoreCounter : CActBase {
 	MenuVertex  label[4];        // 0xA8
 	MenuVertex  vertices[4];     // 0x108, one glyph
 	int             texIndex;        // 0x168
-	UINT            state;           // 0x16C, 0 starts, 1 waits for a new number, 3 rolls
+	UINT            state;           // 0x16C
 	UINT            counter;         // 0x170
 	float           slide;           // 0x174, how far the digits have rolled, up to 19 pixels
 	eACTID          ownerId;         // 0x178

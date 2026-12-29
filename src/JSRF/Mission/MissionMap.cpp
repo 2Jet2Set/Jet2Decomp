@@ -35,7 +35,7 @@ CMissionMap::CMissionMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DW
     this->offset.x = -32.0f;
     this->offset.y = 24.0f;
     this->offset.z = 42.0f;
-    this->state = 0;
+    this->state = STATE_NEW;
     this->unused_0x160 = 0;
     this->map = (CModel *)FileGet(eFILETYPE_MAP, this->file, eMAPDATA_MODEL, stage16 + 2);
     if (this->map != NULL) {

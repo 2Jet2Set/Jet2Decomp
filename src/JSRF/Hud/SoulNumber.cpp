@@ -19,7 +19,7 @@ CSoulNumber::CSoulNumber(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->quad = NULL;
 	this->state = STATE_NEW;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
-	this->shown = this->value = owner->GetPlayerWord(11) + 1;
+	this->shown = this->value = owner->GetPlayerWord(ePLAYERWORD_SOULNUMBER) + 1;
 	WriteDigits(this->value, 3, this->digits, 0);
 	if (g_drawFactory->CreateQuadBatch(4, 0, &this->quad) < 0) {
 		this->SetDelete(this);
@@ -60,7 +60,7 @@ CSoulNumber::~CSoulNumber() {
 void CSoulNumber::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (owner != NULL) {
-		this->value = owner->GetPlayerWord(11) + 1;
+		this->value = owner->GetPlayerWord(ePLAYERWORD_SOULNUMBER) + 1;
 		if (this->value != this->shown) {
 			this->state = STATE_NEW;
 		}

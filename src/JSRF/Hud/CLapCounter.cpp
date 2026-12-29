@@ -15,7 +15,7 @@ CLapCounter::CLapCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->ownerId = ownerId;
 	this->quad = NULL;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
-	this->lapMade = this->lap = owner->GetPlayerWord(9);
+	this->lapMade = this->lap = owner->GetPlayerWord(ePLAYERWORD_LAP);
 	MissionStats block;
 	FillPauseSummary(&block);
 	this->laps = block.pauseOptions->lapCount;
@@ -113,7 +113,7 @@ CLapCounter::~CLapCounter() {
 // strips at the place of the window (as the constructor does), phase 3 deletes the action.
 void CLapCounter::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
-	this->lap = owner->GetPlayerWord(9);
+	this->lap = owner->GetPlayerWord(ePLAYERWORD_LAP);
 	if (this->lap != this->lapMade) {
 		this->phase = 2;
 	}

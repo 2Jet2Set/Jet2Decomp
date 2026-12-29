@@ -59,6 +59,27 @@ enum eWINDOWPART {
 	eWINDOWPART_STAMINA       = 1 << 31
 };
 
+// The words of the player that the parts of the window show (CMissionWindow::GetPlayerWord)
+enum ePLAYERWORD {
+	ePLAYERWORD_STAMINAMAX,
+	ePLAYERWORD_STAMINA,
+	ePLAYERWORD_SPEEDMAX,
+	ePLAYERWORD_SPEED,
+	ePLAYERWORD_CANSMAX,
+	ePLAYERWORD_CANS,
+	ePLAYERWORD_SCORE,
+	ePLAYERWORD_FINISHTIME,
+	ePLAYERWORD_RANK,
+	ePLAYERWORD_LAP,        // from 1
+	ePLAYERWORD_TRICKCOUNT,
+	ePLAYERWORD_SOULNUMBER,
+	ePLAYERWORD_ITEM,
+	ePLAYERWORD_TRICKSCORE,
+	ePLAYERWORD_MULTIPLIER,
+	ePLAYERWORD_COMBOSCORE,
+	ePLAYERWORD_PORTRAIT
+};
+
 struct CMissionWindow : CActBase {
 	// windowFlags
 	enum {
@@ -68,6 +89,46 @@ struct CMissionWindow : CActBase {
 		WINDOW_CLEAR_SCREEN_GONE = 1 << 31
 	};
 
+	// The parts, and the class of each
+	enum {
+		PART_SPEED,        // CSpeedGauge
+		PART_STAMINA,      // CStaminaGauge
+		PART_TAGSTAMINA,   // CTagStaminaGauge
+		PART_ITEM,         // CItemPicture
+		PART_CANS,         // CCanCounter
+		PART_TAGSIZE,      // CPlayerBubble
+		PART_SCORE,        // CScoreCounter
+		PART_DISC,         // CCaption
+		PART_WRONGWAY,     // CCaption
+		PART_EXITMARKER,   // CDirectionArrow
+		PART_RACEPLACE,    // CRacePlace
+		PART_LAPS,         // CLapCounter
+		PART_NUMBERPAIR,   // CNumberPair
+		PART_TALK,         // CPlayerBubble
+		PART_STARTBUTTON,  // CPlayerBubble
+		PART_FLAGMARKER,   // CDirectionArrow
+		PART_FINALLAP,     // CCaption
+		PART_COUNTDOWN,    // CCountdown
+		PART_CLEARSCREEN,  // CClearScreen
+		PART_ENDMENU,      // CMissionEndMenu
+		PART_TRICKNAME,    // CTrickName
+		PART_TRICKCOUNTER, // CTrickCounter
+		PART_COMBOSCORE,   // CComboScore
+		PART_SOULNUMBER    // CSoulNumber
+	};
+
+	// The markers of SetMarkerPart
+	enum {
+		MARKER_EXIT,
+		MARKER_FLAG
+	};
+
+	// The kinds of its sprites (CTargetMarker)
+	enum {
+		SPRITE_POINT, // of g_pointRegistry
+		SPRITE_MARK   // a place to spray, stays there
+	};
+
 	// playerBubbleFlags: which CPlayerBubble is on
 	enum {
 		BUBBLE_START   = 1 << 29,
@@ -75,12 +136,7 @@ struct CMissionWindow : CActBase {
 		BUBBLE_TAGSIZE = 1 << 31
 	};
 
-	// The actions of the parts it has made, eACTID_NOTINDEXED when absent:
-	//  0 CSpeedGauge    1 CStaminaGauge   2 CTagStaminaGauge  3 CItemPicture     4 CCanCounter     5 CPlayerBubble 0
-	//  6 CScoreCounter  7 CCaption 8      8 CCaption 9        9 CDirectionArrow  10 CRacePlace     11 CLapCounter
-	// 12 CNumberPair   13 CPlayerBubble 1 14 CPlayerBubble 2  15 CDirectionArrow 16 CCaption       17 CCountdown
-	// 18 CClearScreen  19 CMissionEndMenu 20 CTrickName       21 CTrickCounter   22 CComboScore    23 CSoulNumber
-	eACTID           parts[24];     // 0x44
+	eACTID           parts[24];     // 0x44, by PART_: the actions that it has made, eACTID_NOTINDEXED when absent
 	SpriteSlot sprites[16];   // 0xA4
 	QueuedModel  models[0x40];  // 0x1A4
 	UINT   modelCount;      // 0x16A4

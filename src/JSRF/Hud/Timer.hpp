@@ -27,6 +27,11 @@ extern Timer g_timer;
 
 // A message box made by ShowMessage (vtable 0x001CC660)
 struct CMessageBox : CDrawBase {
+	enum {
+		STATE_NEW,
+		STATE_READS_INPUT
+	};
+
 	UINT             flags;      // 0x98
 	int              controller; // 0x9C, the one that may close it, -1 for any
 	char *           message;    // 0xA0

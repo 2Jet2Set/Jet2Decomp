@@ -8,6 +8,11 @@ CScrollingText, a line of text that scrolls through the pause screen, like CMarq
 
 // vtable 0x001D3770
 struct CScrollingText : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_SCROLLS
+	};
+
 	char * text;     // 0x44
 	float  unusedX;
 	float  y;        // 0x4C

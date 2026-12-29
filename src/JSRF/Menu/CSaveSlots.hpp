@@ -8,6 +8,12 @@ CSaveSlots, the page of the save menu with the three slots (CSaveMenu::children[
 
 
 struct CSaveSlots : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_START,
+		STATE_RUNS = 3
+	};
+
 	DWORD            unused_0x44;
 	int              selected;     // 0x48, the slot under the cursor
 	int              previous;     // 0x4C, the slot of the last frame
@@ -25,7 +31,7 @@ struct CSaveSlots : CActBase {
 	Motion * backgroundAnim;
 	float            backgroundFrame;     // of backgroundAnim
 	D3DVECTOR        position;     // 0x8C
-	UINT             state;        // 0x98, 0 and 1 start, 3 runs
+	UINT             state;        // 0x98
 	DWORD            unused_0x9C;
 
 	CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode, int source);

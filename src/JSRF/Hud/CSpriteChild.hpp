@@ -12,6 +12,11 @@ its Exec0Default.
 
 struct CSpriteChild : CActBase {
 	enum {
+		STATE_NEW,
+		STATE_PLAYS
+	};
+
+	enum {
 		FLAG_LIT = 1 << 31 // from the front
 	};
 
@@ -31,7 +36,7 @@ struct CSpriteChild : CActBase {
 	Motion * animation;
 	float            frame;     // of the animation
 	DWORD            unused_0xA4;
-	DWORD            state;     // 0 new, 1 plays
+	DWORD            state;
 	DWORD            unused_0xAC;
 	SpriteTexMatrix textureTransform;
 	BOOL             hasTextureTransform;
