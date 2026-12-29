@@ -1,15 +1,11 @@
 /* JSRF Decompilation: JSRF/Actor/CRibbon.cpp
-Object 0x000F37B0-0x000F3E5D: the action CRibbon (vtable 0x001CF058, 16
-slots; 0x11F0 bytes), a ribbon that follows the points a state machine adds
-to it and fades out when it is no longer fed.
-
+CRibbon, a ribbon along the points added to it, which fades out when it gets no more.
 */
 
 #include "CRibbon.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-// The collider sphere of the bodies
 // Address: 0x0021B218
 static ColliderSpherePart g_ribbonBodyPart = { { 0.0f, 2.0f, 0.0f, 2.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, eENEMY_TRAIN };
 // Address: 0x0021B23C
@@ -51,8 +47,7 @@ CRibbon::~CRibbon() {
 
 // Address: 0x000F3920
 // Status: matching
-// Queues a sphere at every second point while the ribbon can be seen well. A frame without a new point
-// (AddPoint clears flag 1) starts the fade, and at 0 the ribbon deletes itself.
+// A sphere at every second point while the ribbon can be seen well. After a frame without AddPoint it fades out.
 void CRibbon::Exec0Default() {
 	UINT flags = this->flags;
 	if (flags & 2) {
@@ -80,8 +75,7 @@ void CRibbon::Exec0Default() {
 
 // Address: 0x000F3A20
 // Status: matching
-// Phase 0xC takes the depth at the middle; 0xD draws a piece of the model between each two points, every
-// piece half a frame of the animation further on.
+// A piece of the model half a step past each point, each half a frame further in the animation
 void CRibbon::DrawListDefault(unsigned phase) {
 	if (this->count >= 2) {
 		switch (phase) {
@@ -120,7 +114,7 @@ void CRibbon::DrawListDefault(unsigned phase) {
 
 // Address: 0x000F3BB0
 // Status: matching
-// The same as DrawListDefault, and the animation also advances.
+// As DrawListDefault, and the animation runs on
 void CRibbon::DrawListFreezeCam(unsigned phase) {
 	if (this->count >= 2) {
 		switch (phase) {

@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/FlameJetExec.cpp
-The object after CFlameJet: the order the compiler emits CFlameJet in ends there.
+The Exec functions of CFlameJet, an object of its own.
 */
 
 #include <string.h>

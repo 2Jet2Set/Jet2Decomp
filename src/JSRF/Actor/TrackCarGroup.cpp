@@ -1,18 +1,12 @@
 /* JSRF Decompilation: JSRF/Actor/TrackCarGroup.cpp
-Object 0x000ACDB0-0x000ACFAF: three state functions of
-CTrackCar (vtable 0x001CD6E8, a car that follows a track of its owner) that
-work with the owner. They are an object of their own: two of them call
-RollWheels, which lies behind them, without having waited for it, so it is
-not defined in their object. The class itself is the next object
-(CTrackCar.cpp).
+How a car of a track brakes, speeds up and changes lanes. An object of its own.
 */
 
 #include "TrackCarMethods.hpp"
 
 // Address: 0x000ACDB0
 // Status: matching
-// The car brakes: its body (partAngles[1][0]) dips while the car has speed left (speed, which deceleration eats) and unwinds
-// when it has none, clearing BRAKES once it is straight.
+// The body dips while the car slows down, and comes up again once it stands.
 void CTrackCar::Brake(CCarGroup * owner) {
 	owner->MoveAlongTrack(this);
 	this->drive.speed = this->drive.speed - this->deceleration;
@@ -34,8 +28,6 @@ void CTrackCar::Brake(CCarGroup * owner) {
 
 // Address: 0x000ACE60
 // Status: matching
-// Speeds the car up by 0.02 a frame until it reaches its speed (spec.speed),
-// then clears ACCELERATES.
 void CTrackCar::Accelerate(CCarGroup * owner) {
 	owner->MoveAlongTrack(this);
 	if (this->drive.distance == 0.0f) {
@@ -54,12 +46,10 @@ void CTrackCar::Accelerate(CCarGroup * owner) {
 
 // Address: 0x000ACEF0
 // Status: matching
-// Moves the car from its lane to the other and counts the two blend values up
-// (frontBlend always, rearBlend once the car is past blendStartDistance); CHANGES_LANE
-// is cleared when both have reached 1.
+// The front changes the lane first, the rear from blendStartDistance on.
 void CTrackCar::ChangeLane(CCarGroup * owner) {
 	owner->MoveAlongBlendedTrack(this);
-	// The comparison in a local fixes the order of the float loads.
+	// in a variable of its own: in the if it compiles differently
 	int stopped = this->drive.distance == 0.0f;
 	if (stopped) {
 		this->previous.x = this->position.x;

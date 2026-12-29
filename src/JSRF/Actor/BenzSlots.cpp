@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/BenzSlots.cpp
-Object 0x000D62C0-0x000D7CEA: the sound helper of the owner and the mission
-object CBenz (vtable 0x001CE5F0, 0x2E0 bytes) that walks a list of
-points and bounces off the stage, derived from CPointWalker.
+The functions of CBenz that call UpdateAnimations: the pose, the contacts, and the driving states.
 */
 
 #include <string.h>

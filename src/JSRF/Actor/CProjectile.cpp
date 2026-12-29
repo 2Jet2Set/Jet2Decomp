@@ -1,17 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CProjectile.cpp
-The object 0x000862B0-0x000870AD: the projectiles thrown
-or dropped by the player's items (CProjectile and its three derived
-classes) and ThrowProjectile, which makes them.
-
-Object edges. The functions up to the factory ThrowProjectile come out in the
-order they are written in; what waited follows: the scalar deleting
-destructor of CProjectile (0x00086F70, behind the constructor, ahead of the
-destructor), the derived classes' destructors and scalar deleting
-destructors, which the linker folds into one of each (0x00086F90,
-0x00087090), and between them CHomingProjectile::UpdateFlight (0x00086FA0), which is
-defined ahead of TurnTowardsTarget that it calls. The CPlayer methods from
-0x000870B0 on start the next object (PlayerCollision). The vtables are
-0x001CD120-0x001CD25F in .rdata; the CPlayer constants follow at 0x001CD260.
+The projectiles that the player's items throw or drop, and ThrowProjectile, which makes them.
 */
 
 #include <string.h>

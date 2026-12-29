@@ -1,14 +1,10 @@
 /* JSRF Decompilation: JSRF/Actor/CSpreadingFire.cpp
-Object 0x000DA1E0-0x000DA93F: the action CSpreadingFire (vtable 0x001CE658, 0x6C4
-bytes) that spreads flame by flame from the place it was made, with a sound that
-follows the newest one. The data 0x00217480-0x002174B7
-(the collider of the flames) belongs to this object.
+CSpreadingFire, a fire that spreads flame by flame from where a CFlameJet hit the stage.
 */
 
 #include <string.h>
 #include "CSpreadingFire.hpp"
 
-// The collider of a flame: one sphere of radius 10
 // Address: 0x00217480
 static ColliderSpherePart g_flameSphereParts[1] = {
 	{ { 0.0f, 10.0f, 0.0f, 10.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_FIRE, eENEMY_FIREKAIJIN }
@@ -66,8 +62,7 @@ CSpreadingFire::~CSpreadingFire() {
 
 // Address: 0x000DA3E0
 // Status: matching
-// Puts the next flame where the segment hits the stage (or at its
-// end), makes the effect there and moves the sound.
+// The next flame stands where the segment hits something, or at its end.
 void CSpreadingFire::AddFlame() {
 	void * hit;
 	D3DVECTOR point;
@@ -122,8 +117,8 @@ void CSpreadingFire::AddFlame() {
 
 // Address: 0x000DA5B0
 // Status: matching
-// Picks the flame to spread from, the one with the lowest state (the oldest wins a tie), and moves it on one
-// step: 0 goes to 1, 1 to 4. Returns its index, or -1 when there is none (the fire stops spreading then).
+// The flame to spread from: the one with the lowest state, the oldest first. When all are used up, those with
+// the state 2 start again; -1 when none is left, which ends the spreading.
 int CSpreadingFire::PickFlame() {
 	UINT index;
 	int best = -1;
@@ -181,7 +176,6 @@ int CSpreadingFire::PickFlame() {
 
 // Address: 0x000DA670
 // Status: matching
-// Makes the fire, a child of the mission.
 void __cdecl MakeSpreadingFire(D3DVECTOR * position, D3DVECTOR * direction) {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	new CSpreadingFire(mission, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction);

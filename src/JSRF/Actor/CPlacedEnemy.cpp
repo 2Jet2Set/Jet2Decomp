@@ -1,15 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CPlacedEnemy.cpp
-Object 0x000F4C80-0x000F6A2F: the class
-CPlacedEnemy (vtable 0x001CF220, 53 slots; second vtable 0x001CF214 at 0x44;
-0x200 bytes), an enemy that stands at its place and shoots at the player, with the sound callback
-that its factory 0x000F6930 stores in the owner (0xE8). It derives from
-CActBase and from CMissionMember at offset 0x44, like
-CNoiseTank, and it is the base of CPlacedKigurumi, whose
-constructor 0x000E2F60 calls 0x000F5E70 and whose vtable copies slots 1 to 34.
-
-Slot 15 is folded into 0x000B3DE0 like in the other classes.
-
-Exec0Default calls forward into the next object (0x000F6A30, PlacedEnemyAnimations), which holds the slots 36 to 52; the table g_placedEnemyTaggedAnimations (51 words) is read by slot 47.
+CPlacedEnemy, an enemy that stands at its place and shoots at the player; its animations are in
+PlacedEnemyAnimations.cpp.
 */
 
 #include <string.h>
@@ -28,8 +19,7 @@ extern PlacedEnemyConfig g_placedEnemyConfig;
 extern PlacedEnemyDelays g_placedEnemyDelays;
 // Address: 0x000F4C80
 // Status: matching
-// The sound for an event of the owner (the callback that MakePlacedEnemy stores
-// in it): the events 10 and 16 pick one of a few at random.
+// The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(3);
 	int id;
@@ -152,8 +142,7 @@ CPlacedEnemy::~CPlacedEnemy() {
 
 // Address: 0x000F61D0
 // Status: matching
-// Exec0Default: runs the state, moves the sounds, draws nothing itself but
-// sets up the colliders and shows the tag when the player is near.
+// The tag can be sprayed while the enemy lies and the player is within 100.
 void CPlacedEnemy::Exec0Default() {
 	this->distance = vDist(&this->position, &g_missionPlayer->playerPosition);
 	(this->*g_placedEnemyStateTable[this->state])();
@@ -208,9 +197,6 @@ void CPlacedEnemy::Exec1Default() {
 
 // Address: 0x000F4DD0
 // Status: matching
-// Draw of the passes 7 (the sort key) and 8 (the model), as in
-// CSquadEnemy::DrawListDefault. The call on the model is written in both
-// branches of the test for the armour, with the model in a local.
 void CPlacedEnemy::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
@@ -271,7 +257,7 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 
 // Address: 0x000F4FF0
 // Status: matching
-// The same draw without the hide flags, with an animation that runs on.
+// As DrawListDefault, with the animation 15 running on
 void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
@@ -323,8 +309,6 @@ inline void CPlacedEnemy::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000F51A0
 // Status: matching
-// Slot 16: puts the object at the place it starts and registers its tag and
-// its collider.
 void CPlacedEnemy::PlaceAtStart() {
 	if (this->owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_placedEnemyTagData, -1, -1, TRUE, 0.5f, 1, this->m_ActID, -1);
@@ -365,7 +349,7 @@ void CPlacedEnemy::PlaceAtStart() {
 
 // Address: 0x000F5310
 // Status: matching
-// Slot 17: shows the object once its place is out of view, then stands.
+// Appears once its place is out of view.
 void CPlacedEnemy::WaitUntilOutOfView() {
 	if (this->flags & eMEMBERFLAG_HIDDEN) {
 		if (!g_missionGeometry->IsSphereInView(&this->sphere, this->config->hideDistance)) {
@@ -381,7 +365,6 @@ void CPlacedEnemy::WaitUntilOutOfView() {
 
 // Address: 0x000F5380
 // Status: matching
-// Slot 18: rest; the player comes within 150.
 void CPlacedEnemy::Stand() {
 	if (DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x) <= 150.0f) {
 		this->state = STATE_RAISE_GUN;
@@ -393,8 +376,7 @@ void CPlacedEnemy::Stand() {
 
 // Address: 0x000F53E0
 // Status: matching
-// Slot 19: at the end of the animation, picks the state by the distance of
-// the player.
+// With the gun up it shoots at the player, or straight ahead, or lowers it again, by the player's distance.
 void CPlacedEnemy::RaiseGun() {
 	if ((float)this->animation->frames - 1.0f <= this->frame) {
 		this->counter = this->delays->firstShotFrames;
@@ -465,7 +447,6 @@ void CPlacedEnemy::LowerGun() {
 
 // Address: 0x000F54C0
 // Status: matching
-// Slot 23: counts the frames of the state 7.
 void CPlacedEnemy::LieForward() {
 	this->counter++;
 	if (this->counter > this->config->hitFrames) {
@@ -478,7 +459,6 @@ void CPlacedEnemy::LieForward() {
 
 // Address: 0x000F5510
 // Status: matching
-// Slot 24
 void CPlacedEnemy::GetUpForward() {
 	this->target.y = this->fall + this->target.y;
 	if (this->animState != ANIMATION_GET_UP_FORWARD) {
@@ -491,7 +471,6 @@ void CPlacedEnemy::GetUpForward() {
 
 // Address: 0x000F5550
 // Status: matching
-// Slot 25: as slot 23 for the state 9.
 void CPlacedEnemy::LieBackward() {
 	this->counter++;
 	if (this->counter > this->config->hitFrames) {
@@ -504,7 +483,6 @@ void CPlacedEnemy::LieBackward() {
 
 // Address: 0x000F55A0
 // Status: matching
-// Slot 26: as slot 24 for the animation 6.
 void CPlacedEnemy::GetUpBackward() {
 	this->target.y = this->fall + this->target.y;
 	if (this->animState != ANIMATION_GET_UP_BACKWARD) {
@@ -533,7 +511,6 @@ void CPlacedEnemy::FlyRight() {
 
 // Address: 0x000F55E0
 // Status: matching
-// Slot 28
 void CPlacedEnemy::LandRight() {
 	if (this->animPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BACKWARD;
@@ -559,7 +536,6 @@ void CPlacedEnemy::FlyLeft() {
 
 // Address: 0x000F5600
 // Status: matching
-// Slot 30
 void CPlacedEnemy::LandLeft() {
 	if (this->animPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_FORWARD;
@@ -569,7 +545,6 @@ void CPlacedEnemy::LandLeft() {
 
 // Address: 0x000F5620
 // Status: matching
-// Slot 31
 void CPlacedEnemy::Tagged() {
 	if (this->animState == ANIMATION_HOLD_LAST_FRAME) {
 		this->state = STATE_VANISH;
@@ -590,7 +565,7 @@ void CPlacedEnemy::StartFatalFall() {
 
 // Address: 0x000F6700
 // Status: matching
-// Slot 33
+// Beaten on landing, or after 200 units of the fall
 void CPlacedEnemy::FatalFall() {
 	this->AdvanceTarget();
 	if (!(this->flags & eMEMBERFLAG_INAIR) || this->fallStartY - this->position.y > 200.0f) {
@@ -605,7 +580,7 @@ void CPlacedEnemy::FatalFall() {
 
 // Address: 0x000F5640
 // Status: matching
-// Slot 34: fades the object out and deletes it after 44 steps of 4 frames.
+// Fades out, flickering, and is deleted.
 void CPlacedEnemy::Vanish() {
 	if (this->fadeLevel > 0.0f) {
 		this->fadeLevel = this->fadeLevel - 0.0055555557f;
@@ -633,7 +608,7 @@ void CPlacedEnemy::Vanish() {
 
 // Address: 0x000F6770
 // Status: matching
-// Slot 35, which the states tail-call: is thrown to a side by the first contact with the player when the player is fast enough, with the hit effect and sound; otherwise it has not bounced in this frame.
+// A fast player throws it, to the side that the push points to.
 void CPlacedEnemy::HandleContacts() {
 	for (ColliderResult * hit = this->sphereQuery.results; hit != NULL; hit = hit->next) {
 		if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
@@ -674,7 +649,6 @@ void CPlacedEnemy::HandleContacts() {
 
 // Address: 0x000F56F0
 // Status: matching
-// Turns the heading towards the player, by the step of the numbers.
 void CPlacedEnemy::TurnTowardPlayer() {
 	this->turnStartHeading = this->angles.y;
 	D3DVECTOR direction;
@@ -686,7 +660,7 @@ void CPlacedEnemy::TurnTowardPlayer() {
 
 // Address: 0x000F5760
 // Status: matching
-// Fires a shot from the muzzle, at the player or straight ahead, with its effect.
+// Fires from the muzzle the way the gun points, up or down to the player if aimAtPlayer is set.
 void CPlacedEnemy::Shoot(BOOL aimAtPlayer) {
 	D3DVECTOR direction = { 0.0f, -1.0f, 0.0f };
 	D3DVECTOR point;
@@ -739,7 +713,7 @@ void CPlacedEnemy::BounceLeft() {
 	}
 }
 
-// A step along the direction
+// Along the push, by its speed
 static inline void moveAhead(CPlacedEnemy * enemy) {
 	enemy->target.x = enemy->moveDirection.x * enemy->speed + enemy->target.x;
 	enemy->target.y = enemy->fall + enemy->target.y;
@@ -748,8 +722,7 @@ static inline void moveAhead(CPlacedEnemy * enemy) {
 
 // Address: 0x000F5930
 // Status: matching
-// Moves the end point by the step of the move (once thrown: by the other
-// vector) and the fall.
+// Along the push while it is thrown, else by its step
 void CPlacedEnemy::AdvanceTarget() {
 	if (this->flags & eMEMBERFLAG_THROWN) {
 		moveAhead(this);
@@ -762,8 +735,7 @@ void CPlacedEnemy::AdvanceTarget() {
 
 // Address: 0x000F59B0
 // Status: matching
-// Moves the object along the ground: looks for stage geometry from the
-// position to the end point and falls when there is none.
+// Sets the enemy on the floor under its move or lets it fall; a fall of more than 30 units is fatal.
 void CPlacedEnemy::MoveAlongGround() {
 	if (this->flags & (eMEMBERFLAG_DIVES | eMEMBERFLAG_HIDDEN)) {
 		return;
@@ -821,8 +793,7 @@ void CPlacedEnemy::MoveAlongGround() {
 
 // Address: 0x000F5C00
 // Status: matching
-// Sets up the collider of the object (when the player is near) and the query
-// of the ground under the move.
+// The collider only while the player is near, the query of the floor only while it moves
 void CPlacedEnemy::SetupCollision() {
 	if (this->flags & (eMEMBERFLAG_DIVES | eMEMBERFLAG_HIDDEN)) {
 		this->query.results.objectResultCnt = 0;
@@ -855,7 +826,7 @@ void CPlacedEnemy::SetupCollision() {
 
 // Address: 0x000F5D70
 // Status: matching
-// Starts (or moves) the two sounds of the object at its position, or stops them.
+// Starts the two sounds or moves them along, or stops them.
 inline void CPlacedEnemy::SetSoundsPlaying(BOOL playing) {
 	if (playing) {
 		if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
@@ -880,8 +851,6 @@ inline void CPlacedEnemy::SetSoundsPlaying(BOOL playing) {
 
 // Address: 0x000F6930
 // Status: matching
-// Makes an object for each record of the mission object and hands the owner
-// the sound callback.
 void __cdecl MakePlacedEnemy(CMissionObject * owner, PlacedEnemyRecords * record) {
 	PlacedEnemyRecord * entry = record->records;
 	CMissionMember * prev = NULL;

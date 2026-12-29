@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CHeli.cpp
-Object 0x000E03A0-0x000E1AFD: the state machine CHeli (vtable
-0x001CE804, 0x138 bytes) of a mission object that walks a list of points and
-aims at the player, derived from CPointWalker, the sound callback that its
-factory 0x000E1390 stores in the owner, and the factory.
-
-The first three entries of the state table 0x00217DFC are vcall thunks, folded with the ones at 0x000C2F30 to 0x000C2FB0.
+CHeli, a helicopter that flies a list of points and aims at the player.
 */
 
 #include <string.h>
@@ -12,7 +7,6 @@ The first three entries of the state table 0x00217DFC are vcall thunks, folded w
 #include "../Core/KeyframeAnimation.hpp"
 
 
-// The mark of the tag and the tag that the machine registers
 // Address: 0x00217BB0
 static TagMarkSource g_heliTagMark = {
 	{ {
@@ -66,7 +60,6 @@ static HeliRecord g_heliRecord = {
 	0x6B, 1, 250.0f, 10, 6, 1, 30, 0x5A, 0
 };
 
-// The sphere of the collider: three parts of radius 20 along the z axis
 // Address: 0x00217D60
 static ColliderSpherePart g_heliColliderParts[3] = {
 	{ { 0.0f, 0.0f, -30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HELI },
@@ -76,14 +69,14 @@ static ColliderSpherePart g_heliColliderParts[3] = {
 // Address: 0x00217DCC
 static ColliderSphere g_heliCollider = { g_heliColliderParts, 3, { 0.0f, 8.0f, 0.0f, 11.0f } };
 
-// The line of the muzzle (in the model's space)
+// From where to where a shot flies, on the mesh 3 of the model
 // Address: 0x00217DE4
 static D3DVECTOR g_heliMuzzleLine[2] = {
 	{ 0.0f, 2.0f, -19.6f },
 	{ 0.0f, 2.0f, -20.6f }
 };
 
-// The state functions by state number
+// By STATE_*, then by MODE_*
 // Address: 0x00217DFC
 HeliState g_heliStates[13] = {
 	&CHeli::PlaceAtStart, &CHeli::WaitForPlayer, &CHeli::Patrol, &CHeli::FlyToPoint,
@@ -92,14 +85,12 @@ HeliState g_heliStates[13] = {
 	&CHeli::Rearm
 };
 
-// The effects of the shots
 // Address: 0x00217E30
 static int g_heliEffectIds[2] = { eEFFECT_HELISHOT, eEFFECT_HELISHOT2 };
 
 // Address: 0x000E03A0
 // Status: matching
-// The sound for an event of the owner (the callback that the factory stores in
-// it).
+// The sound for an event of the owner, -1 for those it has none for
 int __cdecl PlayHeliSound(int event, D3DVECTOR * soundPosition) {
 	D3DVECTOR * position = soundPosition;
 	int group = g_missionGeometry->GetSoundGroup(6);
@@ -248,7 +239,7 @@ void CHeli::DrawFreezeCam(unsigned phase) {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
-		// kept in shown: tested in the if itself, the two arms would change places
+		// in a variable of its own: in the if it compiles differently
 		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;
 		if (shown) {
 			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
@@ -281,13 +272,12 @@ void CHeli::DrawFreezeCam(unsigned phase) {
 	}
 }
 
-// The empty state 9: folded into the identical body at 0x00011C90.
 void CHeli::HoldFire() {
 }
 
 // Address: 0x000E0A20
 // Status: matching
-// Puts the object on its first point, still, and lets it turn.
+// Starts at the end of the animation that leads to its first point; with a single point it hovers there.
 void CHeli::PlaceAtStart() {
 	this->owner->flags &= ~(eOBJECTFLAG_HIDDEN | eOBJECTFLAG_WAITS);
 	this->pointIndex = rint(this->points[0].speed);
@@ -320,7 +310,7 @@ void CHeli::PlaceAtStart() {
 
 // Address: 0x000E0B30
 // Status: matching
-// State 3: plays the animation of the point, then puts the object where it ends.
+// Flies by the point's animation, then stays where it ends.
 void CHeli::FlyToPoint() {
 	if (AdvanceMotionFrame(this->pointAnimation, &this->animationFrame, 0.5f, TRUE)) {
 		Motion * animation = this->pointAnimation;
@@ -340,7 +330,6 @@ void CHeli::FlyToPoint() {
 
 // Address: 0x000E0BF0
 // Status: matching
-// State 6: the tag is finished, the helicopter explodes.
 void CHeli::BlowUp() {
 	PushMatrix();
 	TranslateCoord(&this->owner->position.x);
@@ -360,7 +349,7 @@ void CHeli::BlowUp() {
 
 // Address: 0x000E0C80
 // Status: matching
-// State 7: waits, then hides the owner.
+// Hides the model after 5 frames, ends after 120.
 void CHeli::HideAfterBlast() {
 	this->counter++;
 	if (this->counter > 0x78) {
@@ -372,8 +361,6 @@ void CHeli::HideAfterBlast() {
 	}
 }
 
-// State 8: deletes the owner. Folded into the identical CHarrier::Remove
-// (0x000DC160).
 void CHeli::Remove() {
 	CActBase * owner = this->owner;
 	if (owner != NULL) {
@@ -385,7 +372,6 @@ void CHeli::Remove() {
 
 // Address: 0x000E0CC0
 // Status: matching
-// State 10 (mode 1).
 void CHeli::StartAttack() {
 	this->modeFrames = this->record->firstShotFrames;
 	this->mode = MODE_SHOOT;
@@ -394,7 +380,7 @@ void CHeli::StartAttack() {
 
 // Address: 0x000E0CF0
 // Status: matching
-// State 11 (mode 2): shoots while the player is in range, with the effects and the sounds.
+// Shoots while the player is in range, until the shots are used up or the tag is painted.
 void CHeli::Shoot() {
 	D3DVECTOR from;
 	D3DVECTOR to;
@@ -459,7 +445,6 @@ void CHeli::Shoot() {
 
 // Address: 0x000E0F70
 // Status: matching
-// State 3 of the mode: stops the effects and waits to start again.
 void CHeli::Rearm() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
@@ -481,8 +466,7 @@ void CHeli::Rearm() {
 
 // Address: 0x000E1000
 // Status: matching
-// Turns the object toward the direction by a limited angle; TRUE when it is
-// within the distance of the point.
+// Turns by turnSpeed, which grows to maxTurn and slows down again. TRUE within reachDistance.
 BOOL CHeli::TurnTowardPoint(int * angles, float distance, float * direction) {
 	if (distance < this->params->reachDistance) {
 		return TRUE;
@@ -514,7 +498,6 @@ BOOL CHeli::TurnTowardPoint(int * angles, float distance, float * direction) {
 
 // Address: 0x000E1110
 // Status: matching
-// Turns the gun toward the player (angles at 0x94 and 0x98).
 void CHeli::AimGunAtPlayer() {
 	D3DVECTOR place = { 0.0f, -18.0f, -18.0f };
 	D3DVECTOR direction;
@@ -531,7 +514,7 @@ void CHeli::AimGunAtPlayer() {
 	int angle = ATan(direction.y, ground);
 	this->gunPitch = g_missionGeometry->MoveAngleTowards(this->gunPitch, -angle, 0xB6);
 	if (this->gunPitch > 0x2000) {
-		// The original computes -0x2000 - angle and negates it; the local keeps it from folding.
+		// the sum in a variable, else it compiles differently
 		int lowered = -0x2000 - ATan(ground, direction.y);
 		this->gunTilt = g_missionGeometry->MoveAngleTowards(this->gunTilt, -lowered, 0xB6);
 	} else {
@@ -541,7 +524,7 @@ void CHeli::AimGunAtPlayer() {
 
 // Address: 0x000E1240
 // Status: matching
-// Whether the player is nearer to the other end of the point's animation than to the object; if so that end is the next one.
+// Whether the other end of the point's animation is nearer to the player than the owner; if so it is the next.
 BOOL CHeli::IsPlayerNearOtherEnd() {
 	int other = 1 - this->nearest;
 	Motion * animation = this->animations[5 + other + this->pointIndex * 2];
@@ -556,8 +539,7 @@ BOOL CHeli::IsPlayerNearOtherEnd() {
 
 // Address: 0x000E12C0
 // Status: matching
-// Turns the object toward the heading at the start of the animation of the
-// point by a limited angle; TRUE when it has arrived.
+// Turns to how the point's animation starts; TRUE once it is reached.
 BOOL CHeli::TurnToStartHeading() {
 	Motion * animation = this->animations[5 + this->nearest + this->pointIndex * 2];
 	AnimPose place;
@@ -571,8 +553,6 @@ BOOL CHeli::TurnToStartHeading() {
 
 // Address: 0x000E1390
 // Status: matching
-// Makes the machine for a mission object and hands the owner its sound
-// callback.
 void __cdecl MakeHeli(CMissionObject * owner, MissionRecord * record) {
 	CHeli * machine = new CHeli(owner);
 	machine->owner = owner;

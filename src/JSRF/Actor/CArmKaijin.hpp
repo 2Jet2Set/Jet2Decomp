@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CArmKaijin.hpp
-Declarations for the object at 0x000D1440 (see CArmKaijin.cpp): the
-component CArmKaijin (vtable 0x001CE450, 0x1000 bytes) of a mission object
-that stands on floors, walls and ceilings and travels along its extending arm, derived from the abstract base CMissionComponent.
+CArmKaijin (vtable 0x001CE450): the component of an enemy that stands on floors, walls and ceilings and
+travels along its extending arm.
 */
 
 #ifndef CARMKAIJIN_HPP

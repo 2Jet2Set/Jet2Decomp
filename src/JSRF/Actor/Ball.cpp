@@ -1,12 +1,7 @@
 /* JSRF Decompilation: JSRF/Actor/Ball.cpp
-Object 0x000850C0-0x000862A5: CBall, a ball-like
-action that moves under gravity, bounces off the stage collision and, in one
-mode, follows a player.
-
-State tables: the object has five states (field state). g_ballEnterStates holds the
-function run when a state is entered, g_ballMoveStates the movement run by
-Exec0Default while FLAG_POSITION_SET is clear and g_ballPlacedStates
-the one run when it is set; g_ballResolveStates is run by Exec1Default.
+CBall, the ball that the player carries, throws and loses. Its functions stand in four tables by its state:
+one runs when a state starts, two move the ball (with FLAG_POSITION_SET clear and set) and one runs in
+Exec1Default.
 */
 
 #include <string.h>
@@ -123,13 +118,12 @@ CBall::CBall(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 
 // Address: 0x00086180
 // Status: matching
-// CBall::`scalar_deleting_destructor', generated here with the vtable
-// by the constructor.
+// CBall::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x000861A0
 // Status: matching
-// One step of the ball against the stage: a hit bounces it; without one the direction and speed follow the
-// move (unless FLAG_POSITION_SET holds them).
+// Bounces the ball off what it hit; without a hit its direction follows the move, unless
+// FLAG_POSITION_SET holds it.
 void CBall::ResolveCollision() {
 	void * hit = NULL;
 	SegmentHits probe;
@@ -331,8 +325,8 @@ void CBall::Bounce(void * hitInfo, BOOL isStageHit) {
 
 // Address: 0x00085A60
 // Status: matching
-// Turns the ball toward the player by at most turnLimit a step. While FLAG_RISING is set it turns level and
-// gravity takes its climb; after that it flies straight at a point 15 above the player.
+// Turns the ball towards the player by at most turnLimit a frame: level while it still rises, then straight
+// at a point 15 above the player.
 void CBall::FollowPlayer(CPlayer * player) {
 	D3DVECTOR direction;
 	MGLROTATE rotation;
@@ -434,7 +428,6 @@ void CBall::RelaxPitch() {
 	}
 }
 
-// The spin a moving ball gets from the distance it covered, and its yaw along its heading
 inline void CBall::Spin() {
 	this->pitch += (int)(this->moveDistance * 546.0f);
 	this->yaw = ATan(this->heading.x, this->heading.z);

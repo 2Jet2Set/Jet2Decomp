@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CTrain.hpp
-Declarations for the object at 0x000F0CF0 (see CTrain.cpp): the sound
-callback of the owner and the class CTrain (vtable 0x001CF02C, 0x1AC
-bytes), the model-posing half of a mission object with two models and the
-effects, tags and sounds that go with them, derived directly from the
-abstract CMissionComponent. Its factory also makes the state machine CTrainMachine
-(CTrainMachine).
+CTrain (vtable 0x001CF02C): the models, tags, effects and sounds of a train. CTrainMachine drives it.
 */
 
 #ifndef CTRAIN_HPP

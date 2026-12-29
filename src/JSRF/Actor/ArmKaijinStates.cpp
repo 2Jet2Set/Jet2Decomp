@@ -1,12 +1,11 @@
 /* JSRF Decompilation: JSRF/Actor/ArmKaijinStates.cpp
-Object 0x000D5170-0x000D5E5F: the animation states of the component
-CArmKaijin (CArmKaijin).
+The animations of CArmKaijin, one function for each MOTION_*.
 */
 
 #include "CArmKaijin.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-// The states by number
+// By MOTION_*
 typedef void (CArmKaijin::*ArmKaijinState)();
 // Address: 0x00216DC8
 static ArmKaijinState g_motionStates[24] = {
@@ -38,8 +37,7 @@ static ArmKaijinState g_motionStates[24] = {
 
 // Address: 0x000D5170
 // Status: matching
-// Runs the state (restarting its phase when it changed) and poses the model
-// with the animation, the blend and the overlay.
+// Runs the motion's function, from its start when the motion has changed, and poses the model.
 void CArmKaijin::UpdateAnimation() {
 	if (this->motion != this->previous) {
 		this->phase = 0;
@@ -73,8 +71,7 @@ void CArmKaijin::UpdateAnimation() {
 
 // Address: 0x000D52A0
 // Status: matching
-// Blends in the extra animation while the owner does not face the way the
-// component does, and out when it does.
+// Blends in the extra animation while the owner turns, and out when it faces its way.
 void CArmKaijin::UpdateFacingBlend() {
 	if (this->surface == 0) {
 		if (this->owner->angles.y != this->angle) {
@@ -201,7 +198,7 @@ void CArmKaijin::PlayFall() {
 
 // Address: 0x000D5600
 // Status: matching
-// surface 0 (the floor) has no case and would leave index unset, but an arm on the floor ends in WalkArm.
+// The floor has no case and would leave index unset; an arm on the floor ends in WalkArm.
 void CArmKaijin::PlayLandOnSurface() {
 	int index;
 	if (this->phase == 0) {
@@ -464,9 +461,7 @@ void CArmKaijin::PlayLandThrown() {
 
 // Address: 0x000D5D30
 // Status: matching
-// Looks for the playing animation in the 55 entries of the table and starts
-// its counterpart: 0 and 1 (and 0x2E-0x31 after them) swap, the others go to
-// entry 0x2D.
+// Plays the animation 0 or 1 when the last one was of its group, else 0x2D, and then holds the last frame.
 void CArmKaijin::PlayTagged() {
 	if (this->phase == 0) {
 		Motion * * table = this->animations;
@@ -504,7 +499,6 @@ void CArmKaijin::PlayTagged() {
 
 // Address: 0x000D5E20
 // Status: matching
-// Puts the animation at its last frame.
 void CArmKaijin::HoldLastFrame() {
 	if (this->phase == 0) {
 		int frames = this->animation->frames;

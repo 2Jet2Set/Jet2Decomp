@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/HeliStates.cpp
-The object after CHeli: the order the compiler emits CHeli in ends there.
+The pose, the contacts, and three states of CHeli.
 */
 
 #include <string.h>
@@ -11,8 +11,7 @@ extern HeliState g_heliStates[13];
 
 // Address: 0x000E1450
 // Status: matching
-// Runs the state of the mode (the machine starts the attack when the player is
-// in front of it), then the animation, the collider, the tag and the sounds.
+// Attacks a player who is near and in front. While it flies the animation carries the owner.
 void CHeli::UpdatePose() {
 	if (this->state == STATE_HOVER_AT_POINT && this->mode == MODE_HOLD_FIRE) {
 		D3DVECTOR offset;
@@ -78,7 +77,6 @@ void CHeli::UpdatePose() {
 
 // Address: 0x000E16F0
 // Status: matching
-// Catches the tag once it is hit, and moves the point of the object.
 void CHeli::UpdateContacts() {
 	if (!(this->owner->flags & FLAG_PAINTED)) {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
@@ -96,7 +94,7 @@ void CHeli::UpdateContacts() {
 
 // Address: 0x000E1780
 // Status: matching
-// State 2: when the object has turned to the start of the animation of the point, it starts it (state 3).
+// Flies to the next point once it is turned to where its animation starts.
 void CHeli::Patrol() {
 	if (this->TurnToStartHeading()) {
 		this->pointAnimation = this->animations[5 + this->nearest + this->pointIndex * 2];
@@ -108,7 +106,7 @@ void CHeli::Patrol() {
 
 // Address: 0x000E17D0
 // Status: matching
-// State 4: turns toward the player; state 2 once the player is out of range and nearer to the other end of the animation of the point.
+// Watches the player, and flies on when they are out of range and nearer to the other end.
 void CHeli::HoverAtPoint() {
 	if (!(this->owner->flags & FLAG_PAINTED)) {
 		int angles[3];
@@ -133,7 +131,6 @@ void CHeli::HoverAtPoint() {
 
 // Address: 0x000E18D0
 // Status: matching
-// State 5: turns toward the player.
 void CHeli::HoverInPlace() {
 	if (!(this->owner->flags & FLAG_PAINTED)) {
 		int angles[3];

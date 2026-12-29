@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/LightBeams.cpp
-CSearchLight, CLightBeams, 0x000E4F10-0x000E5430.
+CLightBeams, the machine of a group of search lights.
 */
 
 #include "CSearchLight.hpp"
@@ -39,7 +39,7 @@ void CSearchLight::Exec1Default() {
 #include "../Hud/ScreenVertex.hpp"
 
 // Address: 0x00218B70
-// The corners of the quad that brightens the screen inside the light volumes
+// Brightens the screen inside a beam
 static ScreenVertex g_beamScreenCorners[4] = {
 	{ 0.0f, 0.0f, 0x80808060, 0, 0.0f, 0.0f },
 	{ 640.0f, 0.0f, 0x80808060, 0, 1.0f, 0.0f },
@@ -50,8 +50,8 @@ static ScreenVertex g_beamScreenCorners[4] = {
 
 // Address: 0x000E5030
 // Status: matching
-// Draw hook for the pass 10: brightens what lies in the light volumes (by stencil) of the
-// objects of the owner.
+// Marks each beam in the stencil and brightens the screen there, except in the shadow
+// of a player who is shot at.
 void CLightBeams::Draw(unsigned phase) {
 	if (phase == eDRAWPHASE_OPAQUE3) {
 		this->buffer->SetDepth(1.0f, 1.0f);
@@ -132,7 +132,6 @@ CLightBeams::~CLightBeams() {
 	this->buffer->Release();
 }
 
-// Slot 3: folded into the thunk 0x000AEE80 (a jump to slot 2)
 inline void CLightBeams::DrawFreezeCam(unsigned phase) {
 	this->Draw(phase);
 }

@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/ChainAttack.cpp
-CAttackMachine, CSquadAttack, CChainAttack, 0x000C4060-0x000C44F0.
+CAttackMachine, the base of the machines that lead a group, and two of them: CSquadAttack and CChainAttack.
 */
 
 #include "../Mission/MissionMachine.hpp"
@@ -7,11 +7,11 @@ CAttackMachine, CSquadAttack, CChainAttack, 0x000C4060-0x000C44F0.
 // Address: 0x000C4060
 // Status: matching
 // Symbol: ??1CAttackMachine@@UAE@XZ
-// The destructor of the base, called from the scalar deleting destructor 0x000C44F0.
+// CAttackMachine::~CAttackMachine
 
 // Address: 0x000C4070
 // Status: matching
-// CAttackMachine::`scalar_deleting_destructor'.
+// CAttackMachine::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x000C4090
 // Status: matching
@@ -21,9 +21,8 @@ CSquadAttack::CSquadAttack() {
 
 // Address: 0x000C40A0
 // Status: matching
-// Sends the next member that is in its place at the player, every params->frames frames. When all have been
-// sent, or the player is too far away, the squad ends its turn (state 3) and the next object of the chain
-// takes the lead.
+// Every params->frames frames the next member that is in its place attacks. When all have, or the player is
+// too far away, the squads behind go on without this one.
 void CSquadAttack::SendNextMember() {
 	CMissionObject * owner = this->owner;
 	UINT flags = owner->flags;
@@ -131,9 +130,8 @@ void CChainAttack::StartShots() {
 
 // Address: 0x000C42E0
 // Status: matching
-// The test of the top flag stands twice: in the arm without a parent, and again behind that arm for both cases. The
-// path that comes out of the arm with the flag set skips the second test, and the other path's test is why the
-// parent is asked for again under it.
+// The members attack one by one, attackCount of them; what is left of these attacks goes to
+// the next squad of the chain.
 void CChainAttack::PassTurn() {
 	CMissionObject * owner = this->owner;
 	UINT flags = owner->flags;
@@ -212,7 +210,7 @@ CChainAttack::CChainAttack() {
 // Address: 0x000C44F0
 // Status: matching
 // Symbol: ??_GCSquadAttack@@UAEPAXI@Z
-// The scalar deleting destructors of CSquadAttack and CChainAttack, folded into one.
+// CSquadAttack::`scalar_deleting_destructor', generated with the vtable; CChainAttack's is the same.
 
 // Address: 0x0021615C
 ChainAttackState g_chainAttackStates[4] = {

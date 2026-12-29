@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CPatcar.hpp
-Declarations for the object at 0x000E7EC0 (see CPatcar.cpp): the sound
-helper of the owner and the mission object CPatcar (vtable 0x001CEE44,
-0x2E0 bytes), a copy of CBenz (CBenz.hpp) with its own fields
-from 0xE8, derived from CPointWalker.
+CPatcar (vtable 0x001CEE44): the machine of a patrol car, a copy of CBenz with a few other fields.
 */
 
 #ifndef CPATCAR_HPP

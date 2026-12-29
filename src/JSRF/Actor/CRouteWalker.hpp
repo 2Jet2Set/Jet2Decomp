@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CRouteWalker.hpp
-Declarations for the object at 0x000CBCD0 (see CRouteWalker.cpp): the state
-machine CRouteWalker (vtable 0x001CE320) that walks a mission object along
-its route and over the ground, with its abstract base CMissionComponent (vtable
-0x001CE304). Classes in later objects derive from CRouteWalker and call its
-helpers.
+CRouteWalker (vtable 0x001CE320): the machine that walks a mission object along its route and over the ground.
 */
 
 #ifndef CROUTEWALKER_HPP

@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CPlacedKigurumi.hpp
-Declarations for the object at 0x000E2A20 (see CPlacedKigurumi.cpp): the class
-CPlacedKigurumi (vtable 0x001CEAC0, second vtable 0x001CEAB4 at 0x44, 0x204
-bytes), one of the objects that the factory 0x000E2F60 makes for a mission
-object. It derives from CPlacedEnemy (CPlacedEnemy) and overrides slots 16
-and 35.
+CPlacedKigurumi (vtable 0x001CEAC0, that of CMissionMember 0x001CEAB4): a CPlacedEnemy in a costume.
 */
 
 #ifndef CPLACEDKIGURUMI_HPP

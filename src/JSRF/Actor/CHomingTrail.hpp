@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CHomingTrail.hpp
-Declarations for the object at 0x000CFA90 (see CHomingTrail.cpp): the attack
- CHomingTrail (vtable 0x001CE3B8, 0x90 bytes) of eight trails that leave
-a point and turn towards the player, and the strip CHomingTrailStrip (vtable
-0x001CE3F8, 0x1DAC bytes) of one trail.
+CHomingTrail (vtable 0x001CE3B8): an attack of eight trails that leave a point and turn towards the player.
+CHomingTrailStrip (vtable 0x001CE3F8) is one trail.
 */
 
 #ifndef CHOMINGTRAIL_HPP

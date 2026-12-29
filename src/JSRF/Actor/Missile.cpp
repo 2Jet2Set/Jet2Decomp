@@ -1,19 +1,10 @@
 /* JSRF Decompilation: JSRF/Actor/Missile.cpp
-Object 0x000E69E0-0x000E765F: the action CMissile (vtable 0x001CEDA0,
-0x5B0 bytes), a missile that flies straight and then homes on the player, derived from CActBase. Constructor 0x000E69E0, destructor
-0x000E6C30, the states of g_missileStates, the helpers, the draw of the trail
-(0x000E6F70), the factory 0x000E73D0, the scalar deleting destructor 0x000E7450
-(implicit), the slots 0x000E7470, 0x000E7540, 0x000E7550 and the state
-0x000E7620 (a tail jump to 0x000E7260). The next object starts at 0x000E7670.
-The vtable (0x001CEDA0) lies in the constant pool of the object: the
-constants of the first half are before it, those of the second half (0x1CEDE0)
-after it. Data is 0x00218E04-0x00218E6F.
+CMissile, a missile that flies straight and then homes on the player.
 */
 
 #include "Missile.hpp"
 #include "../Files/Files.hpp"
 
-// The sphere of the collider: one part of radius 3
 // Address: 0x00218E04
 static ColliderSpherePart g_missileSphereParts[1] = {
 	{ { 0.0f, 0.0f, -9.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_EFFECT }
@@ -21,24 +12,23 @@ static ColliderSpherePart g_missileSphereParts[1] = {
 // Address: 0x00218E28
 static ColliderSphere g_missileSphere = { g_missileSphereParts, 1, { 0.0f, 0.0f, -9.0f, 3.0f } };
 
-// The place of the object in the frame of its direction
+// Where the trail leaves the missile
 // Address: 0x00218E40
 static D3DVECTOR g_missileTip = { 0.0f, 0.0f, 24.0f };
 
-// The table of the states
+// By STATE_*
 // Address: 0x00218E4C
 MissileState g_missileStates[6] = {
 	&CMissile::Start, &CMissile::FlyStraight, &CMissile::HomeIn,
 	&CMissile::Burst, &CMissile::FadeTrail, &CMissile::Nop0Arg
 };
 
-// The axis that the trail is measured against
+// The way that the models of the trail point
 // Address: 0x00218E64
 static D3DVECTOR g_trailAxis = { 0.0f, 0.0f, 1.0f };
 
 // Address: 0x000E69E0
 // Status: matching
-// Starts the missile at the position, with the whole trail at its tip.
 CMissile::CMissile(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction, int objectId)
 	: CActBase(lpParent, ActID, Flags) {
 	this->segmentEnd = *position;
@@ -90,8 +80,6 @@ CMissile::CMissile(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR 
 
 // Address: 0x000E7470
 // Status: matching
-// Slot 0: runs the state, then queues the segment and the sphere, follows the
-// sound and adds a point to the trail.
 void CMissile::Exec0Default() {
 	(this->*g_missileStates[this->state])();
 	if (!(this->contactFlags & 1)) {
@@ -104,6 +92,7 @@ void CMissile::Exec0Default() {
 		if (IsSoundPlaying(this->handle)) {
 			g_missionPlayer->MoveRequest(this->handle, &this->segmentEnd);
 		} else {
+			// a defect: the handle isn't kept, so another copy of the sound starts in each frame
 			g_missionPlayer->RequestSound(0x2A, 3, &this->segmentEnd);
 		}
 		TransformVertex(&this->trail[this->trailIndex].x, &g_missileTip.x);
@@ -116,7 +105,6 @@ void CMissile::Exec0Default() {
 
 // Address: 0x000E7540
 // Status: matching
-// Slot 1: moves while the sphere has touched nothing.
 void CMissile::Exec1Default() {
 	if (!(this->contactFlags & 1)) {
 		this->StopAtContact();
@@ -125,8 +113,6 @@ void CMissile::Exec1Default() {
 
 // Address: 0x000E7550
 // Status: matching
-// Slot 2: draws the model (kind 0), places the sort key (kind 7) and the
-// trail (kind 8).
 void CMissile::DrawListDefault(unsigned phase) {
 	D3DVECTOR place;
 	switch (phase) {
@@ -155,7 +141,6 @@ void CMissile::DrawListDefault(unsigned phase) {
 
 // Address: 0x000E7620
 // Status: matching
-// State 2: speeds up toward the top speed, then MoveTowardPlayer.
 void CMissile::HomeIn() {
 	if (this->speed < 1.6203704f) {
 		this->speed += 0.027777778f;
@@ -177,7 +162,6 @@ CMissile::~CMissile() {
 
 // Address: 0x000E6CA0
 // Status: matching
-// State 0: starts to move.
 void CMissile::Start() {
 	this->counter = 0;
 	this->state = STATE_FLY_STRAIGHT;
@@ -185,7 +169,6 @@ void CMissile::Start() {
 
 // Address: 0x000E6CC0
 // Status: matching
-// State 1: speeds up to the top speed and moves along the direction.
 void CMissile::FlyStraight() {
 	if (this->speed < 1.6203704f) {
 		this->speed += 0.027777778f;
@@ -205,7 +188,6 @@ void CMissile::FlyStraight() {
 
 // Address: 0x000E6D50
 // Status: matching
-// State 3: bursts (a kind 1 effect, the sound 0x2A).
 void CMissile::Burst() {
 	MakeExplosion(NULL, &this->place, eEXPLOSION_SMALL);
 	this->state = STATE_FADE_TRAIL;
@@ -213,14 +195,12 @@ void CMissile::Burst() {
 	this->counter = 0;
 }
 
-// Slot 12: a body that the linker folded into 0x000B3DE0
 inline void CMissile::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
 // Address: 0x000E6D90
 // Status: matching
-// State 4: fades and deletes the object after a second.
 void CMissile::FadeTrail() {
 	this->fade -= 0.016949153f;
 	if (this->fade < 0.0f) {
@@ -236,7 +216,6 @@ void CMissile::FadeTrail() {
 
 // Address: 0x000E6DF0
 // Status: matching
-// Queues the segment of the move and the sphere.
 void CMissile::QueueMoveQueries() {
 	D3DVECTOR segment[2];
 	segment[0] = this->segmentStart;
@@ -249,7 +228,6 @@ void CMissile::QueueMoveQueries() {
 
 // Address: 0x000E6E80
 // Status: matching
-// Stops the object at the first contact of the segment of its move.
 void CMissile::StopAtContact() {
 	SegmentHits probe;
 	void * hit;
@@ -277,11 +255,7 @@ void CMissile::StopAtContact() {
 
 // Address: 0x000E6F70
 // Status: matching
-// Draws the trail: a model (+0x538) at the newest point, then the 19 meshes
-// of the model +0x53C placed one after the other along the trail (each
-// turned from the axis g_trailAxis to the direction of its segment), five
-// times, and the end (+0x540). The test of the length of the segment can
-// never fail (the length is not negative).
+// The head, the meshes of segmentModel from point to point, five times over, and the end
 void CMissile::DrawTrail() {
 	int newest = this->trailIndex - 1;
 	if (newest < 0) {
@@ -324,6 +298,7 @@ void CMissile::DrawTrail() {
 			BOOL turn = TRUE;
 			if (drawn < 0x5E) {
 				vDiff(&direction, &this->trail[older], &this->trail[newest]);
+				// a defect: a length is never negative, so two points in the same place count as well
 				turn = vNormalizedEx(&direction, &direction) >= 0.0f;
 			}
 			if (turn) {
@@ -367,8 +342,7 @@ void CMissile::DrawTrail() {
 
 // Address: 0x000E7260
 // Status: matching
-// State 2: turns toward the player, moves along the direction and wobbles
-// (a sine of +0x524 times 20, along the direction turned by +0x528).
+// Flies at the player in swings of up to 20, each to another side of its way.
 void CMissile::MoveTowardPlayer() {
 	D3DVECTOR toPlayer;
 	D3DVECTOR vector;
@@ -403,13 +377,11 @@ inline void CMissile::Nop0Arg() {
 
 // Address: 0x000E73D0
 // Status: matching
-// Makes the object for the mission object (parent: the action 9).
 void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * direction, int id) {
 	CActBase * parent = g_lpActMan->GetAction(eACTID_MISSION);
 	new CMissile(parent, eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_OPAQUE1 | eACTFLAG_SORTED2), position, direction, id);
 }
 
-// Slot 15: a body that the linker folded into 0x000B3DE0
 inline void CMissile::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }

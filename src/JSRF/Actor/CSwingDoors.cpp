@@ -1,15 +1,11 @@
 /* JSRF Decompilation: JSRF/Actor/CSwingDoors.cpp
-Object 0x000AE6C0-0x000AF08D: the action CSwingDoors (vtable 0x001CD770).
-The original places the event slots 4 and 5 (0x000AECC0 and 0x000AEE80, the
-surviving copies of inline bodies that the linker folded for many classes)
-between the methods, and the scalar deleting destructor last.
+CSwingDoors, a pair of doors that open when something touches them.
 */
 
 #include "CSwingDoors.hpp"
 #include "../Stage/CStageRegions.hpp"
 #include "../Files/Files.hpp"
 
-// Slot 6: folded into the identical body at 0x000AE660 (CClothStageObject)
 void CSwingDoors::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 	if (action == NULL || action->drawInEvents != 0) {
@@ -17,7 +13,6 @@ void CSwingDoors::DrawListEvent(unsigned phase) {
 	}
 }
 
-// Slots 12 and 15: the folded body at 0x000B3DE0 (CActBase::callDrawDefault)
 void CSwingDoors::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
@@ -28,8 +23,7 @@ void CSwingDoors::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000AE6C0
 // Status: matching
-// Copies the placement and the record it selects, places the object by the two, and gets the two models,
-// their motions and the collision sphere. Without a placement or either model it deletes itself.
+// Without a placement or either model the action deletes itself.
 CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	this->regionVisible = 0;
@@ -110,11 +104,6 @@ CSwingDoors::~CSwingDoors() {
 
 // Address: 0x000AE9D0
 // Status: matching
-// State 0 sets the object up and goes on as state 1, which queues the
-// collision sphere once its region is visible. State 2 plays both motions
-// forwards (bits 29 and 28 of flags mark the ends; then state 3), state 4
-// plays them backwards to the start (then state 1); states 2 and 3 queue the
-// sphere every frame. State 5 deletes the action.
 void CSwingDoors::Exec0Default() {
 	switch (this->state) {
 	case STATE_SET_UP:
@@ -200,17 +189,14 @@ void CSwingDoors::Exec0Default() {
 // Address: 0x000AECC0
 // Status: matching
 // Symbol: ?Exec0Event@CSwingDoors@@UAEXXZ
-// Slot 4 (CActBase::callExec0Default): the surviving copy of the
-// identical inline bodies of many classes.
 inline void CSwingDoors::Exec0Event() {
 	this->Exec0Default();
 }
 
 // Address: 0x000AECD0
 // Status: matching
-// State 1 (once its region is visible) starts the motions when the player or an enemy pushes the sphere harder than 0.1, on the side given by the contact and the
-// object's heading. States 2 and 3 run on while touched and play the motions
-// back (state 4) once nothing touches the object.
+// The player or an enemy who runs into the doors opens them, to the side of the push. They shut
+// once nobody touches them.
 void CSwingDoors::Exec1Default() {
 	D3DVECTOR xAxis;
 	xAxis.x = 1.0f;
@@ -267,16 +253,13 @@ done:
 // Address: 0x000AEE80
 // Status: matching
 // Symbol: ?Exec1Event@CSwingDoors@@UAEXXZ
-// Slot 5: the surviving copy of the identical inline bodies of many classes.
 inline void CSwingDoors::Exec1Event() {
 	this->Exec1Default();
 }
 
 // Address: 0x000AEE90
 // Status: matching
-// Pass 2 places the object, stores its matrix and records whether it is
-// visible; pass 3 draws both models at their frames, mirrored along z (with
-// the cull mode switched) when the object was touched from the other side.
+// Opened to the other side, the doors are mirrored along z and drawn without culling.
 void CSwingDoors::DrawListDefault(unsigned phase) {
 	if (this->regionHandle == -1 || !g_stageRegions.IsVisible(this->regionHandle)) {
 		return;
@@ -296,7 +279,6 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 			if (this->touchSide <= 0.0f) {
 				ScaleZ(this->touchSide);
 			}
-			// Draw takes the motion and the frame (declared as two ints)
 			this->models[0]->Draw(this->motions[0], this->frames[0]);
 			PopMatrix();
 		}

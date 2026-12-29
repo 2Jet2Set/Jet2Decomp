@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CPointWalker.hpp
-Declarations for the object at 0x000CD1E0 (see CPointWalker.cpp): the state
-machine CPointWalker (vtable 0x001CE364) that walks a mission object along a
-list of points, derived from the abstract base CMissionComponent.
+CPointWalker (vtable 0x001CE364): the machine that moves a mission object along a list of points; the cars,
+the aircraft and the tank derive from it.
 */
 
 #ifndef CPOINTWALKER_HPP

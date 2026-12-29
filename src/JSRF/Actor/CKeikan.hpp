@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CKeikan.hpp
-Declarations for the object at 0x000E1B00 (see CKeikan.cpp): the mission
-object CKeikan (vtable 0x001CE840, 0x3CC bytes), one of a squad that the
-factory 0x000E1E40 makes for a mission object, derived from CSquadEnemy.
+CKeikan (vtable 0x001CE840): a policeman, a CSquadEnemy with parameters of its own.
 */
 
 #ifndef CKEIKAN_HPP

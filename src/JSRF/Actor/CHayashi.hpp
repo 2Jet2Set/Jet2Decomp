@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CHayashi.hpp
-Declarations for the object at 0x000DC9F0 (see CHayashi.cpp): the state
-machine CHayashi (vtable 0x001CE7B8, 0x2DC bytes) of a mission object that
-walks a list of points and bounces off the stage, derived from CRouteWalker,
-and the helper object that its factory makes with it.
+CHayashi (vtable 0x001CE7B8): a CRouteWalker that watches for the player and shoots, and CPlayerPoint, the
+sight that it lays on the player.
 */
 
 #ifndef CHAYASHI_HPP

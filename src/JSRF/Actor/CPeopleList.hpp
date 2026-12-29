@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CPeopleList.hpp
-Declarations for the action CPeopleList (vtable 0x001CDD60, 0x4C bytes),
-which holds the list of the elements that CreatePeopleList makes from a table of
-20-byte records and runs, draws and frees them. The constructor (0x000C3860)
-and destructor (0x000C3970) are in CPeopleList.cpp with the methods; the
-range assigned for this file started at 0x000C39E0.
+CPeopleList (vtable 0x001CDD60): makes the people of a stage from the records of its file, runs, draws and
+frees them.
 */
 
 #ifndef CPEOPLELIST_HPP

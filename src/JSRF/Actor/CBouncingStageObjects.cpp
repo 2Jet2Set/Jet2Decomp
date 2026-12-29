@@ -1,18 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CBouncingStageObjects.cpp
-Object 0x000BBD10-0x000BD8B0: the action CBouncingStageObjects (vtable 0x001CDAA0).
-The constructor (0x000BBD10) stores the vtable and has its own exception
-handler block (the handler at 0x00188623, shared with no earlier function). The previous
-function, 0x000BBCF0, is the scalar deleting destructor of CStageCarObject
-(CStageCarObject). The constructor is followed by the destructor (0x000BC0C0),
-Exec1Default (0x000BC160, slot 2), DrawListDefault (0x000BC7E0, slot 3) and
-three members that are reached only from code: 0x000BCC00 (called by
-Exec0Default with the index of the object), 0x000BCE60 and 0x000BCED0 (called
-by CStageParentObject in CStageParentObject, which has them as members of
-CBouncingStageObjects: that is this class, whose objects are the kind 7 stage
-objects). Then the scalar deleting destructor (0x000BCF20) and Exec0Default
-(0x000BCF40, slot 1) with its switch table (0x000BD8B4). The object ends there:
-the next function, 0x000BD8D0, is the constructor of CStageHitEffect (CStageHitEffect)
-with its own handler block (0x00188658).
+CBouncingStageObjects, a set of stage objects that bounce when they are touched.
 */
 
 #include "CBouncingStageObjects.hpp"
@@ -22,9 +9,7 @@ with its own handler block (0x00188658).
 
 // Address: 0x000BBD10
 // Status: matching
-// Makes a table of objects for the placements. An object whose model is one
-// that IsSortedModel accepts (when bit 3 of the flags is set) is instead made
-// by a nested set of one, with this set as the parent.
+// A sorted model (IsSortedModel) gets a set of one of its own, with this set as the parent.
 CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
 	BOOL ok = TRUE;
@@ -105,14 +90,8 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 
 // Address: 0x000BCF40
 // Status: matching
-// Moves the objects. State 0 sets one up at its placement and starts it
-// resting (1) or, for a record with bit 22, hidden (5); 1 registers the
-// collider for the objects touched; 3 falls and turns towards rest, and when
-// the object has stopped (it was hit) goes back to 1; 5 waits for a hit
-// (bit 27 of the flags) and starts falling. The flag for "all three axes at
-// rest" is set once before the loop and never set again after it was
-// cleared: the original lets one object that still turns stop every later
-// object from resting in the same frame.
+// Moves the objects and queues their queries. atRest is set once, ahead of the loop, a defect: one object
+// that still turns keeps all behind it from coming to rest in this frame.
 void CBouncingStageObjects::Exec0Default() {
 	int atRest = 1;
 	for (UINT i = 0; i < this->count; i++) {
@@ -286,7 +265,6 @@ CBouncingStageObjects::~CBouncingStageObjects() {
 	}
 }
 
-// Slots 4 to 6 and 12 to 15: bodies that the linker folded into other objects.
 inline void CBouncingStageObjects::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
@@ -312,9 +290,8 @@ inline void CBouncingStageObjects::DrawListEvent(unsigned phase) {
 
 // Address: 0x000BC160
 // Status: matching
-// Moves the objects that are touched. At rest (state 1) an object takes the push of the player or an enemy as its
-// speed and starts to bounce (3). Bouncing, it takes further pushes and bounces off the stage and the objects,
-// slowed by its record's friction; no speed passes 2. Once it has bounced it goes (10) when it is out of sight.
+// The player or an enemy pushes an object, no faster than 2 a frame. It falls on, bounces off the stage and
+// is slowed by its friction, and is gone once it is out of sight.
 void CBouncingStageObjects::Exec1Default() {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->objects[i].active != 0) {
@@ -450,9 +427,7 @@ void CBouncingStageObjects::Exec1Default() {
 
 // Address: 0x000BC7E0
 // Status: matching
-// Draw list: phase 1 draws every visible object at once, phase 2 places them
-// (storing the matrix) and the action takes the depth of the last, phase 3
-// draws the placed ones. State 5 only marks the object as seen (inView).
+// Draws the objects of the visible regions. One that waits hidden is only marked as seen.
 void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->objects[i].active != 0 && this->objects[i].region != -1 && g_stageRegions.IsVisible(this->objects[i].region) != 0) {
@@ -548,8 +523,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 
 // Address: 0x000BCC00
 // Status: matching
-// Sets lift, how far the model is raised so that it rests on its radius: the larger of two projections of its
-// extents on the turned axes, then the radius less that.
+// How far the model is lowered so that it lies on the floor: the radius less its extent downwards, by its angles
 void CBouncingStageObjects::SetRestLift(UINT index) {
 	float projection[2];
 	UINT flags = this->objects[index].data.flags;
@@ -593,9 +567,7 @@ void CBouncingStageObjects::SetRestLift(UINT index) {
 
 // Address: 0x000BCE60
 // Status: matching
-// Sets or clears the bits of mask in the flags of the record (which 0) or of
-// the object (which 1). Called by CStageParentObject (CStageParentObject), which knows
-// this class as CBouncingStageObjects.
+// Sets or clears bits in the flags of the object's record (which 0) or of the object (1).
 void CBouncingStageObjects::SetObjectFlags(UINT index, UINT which, UINT mask, BOOL set) {
 	if (set) {
 		switch (which) {
@@ -620,7 +592,6 @@ void CBouncingStageObjects::SetObjectFlags(UINT index, UINT which, UINT mask, BO
 
 // Address: 0x000BCED0
 // Status: matching
-// Sets the velocity of the object to the direction scaled by 0.8, 0.6, 0.8.
 void CBouncingStageObjects::ThrowObject(UINT index, UINT unused, D3DVECTOR * direction) {
 	this->objects[index].velocity.x = direction->x * 0.8f;
 	this->objects[index].velocity.y = direction->y * 0.6f;

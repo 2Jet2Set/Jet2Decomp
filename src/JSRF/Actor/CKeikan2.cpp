@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CKeikan2.cpp
-Object 0x000E3090-0x000E34EF: the mission object CKeikan2 (vtable
-0x001CEBA0, 0x3CC bytes), one of a squad that the factory 0x000E32C0 makes for
-a mission object, the sound callback that the factory stores in its owner, and
-the factory. Like CKeikan (CKeikan) it overrides no slot but the
-destructor.
+CKeikan2, the second kind of policemen: a CSquadEnemy with parameters, sounds and a tag of its own.
 */
 
 #include "CKeikan2.hpp"
@@ -18,7 +14,7 @@ static RouteWalkerParams g_keikan2WalkParams = {
 // Address: 0x0021875C
 static MissionStateParams g_keikan2StateParams = { 0xF0, 0xB4, 0x258, 200.0f, NULL };
 
-// The places of the members of a squad of 1 to 5 (one more than the members)
+// The places of 1 to 5 members, and last the one where the next squad of the chain follows
 // Address: 0x00218770
 static D3DVECTOR g_keikan2Formation1[2] = {
 	{ 0.0f, 0.0f, -10.0f },
@@ -60,7 +56,6 @@ static D3DVECTOR * g_keikan2Formations[5] = { g_keikan2Formation1, g_keikan2Form
 // Address: 0x00218874
 static int g_keikan2TypeFlags = 0x2239;
 
-// The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x00218878
 static ColliderSpherePart g_keikan2ColliderParts[2] = {
 	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eMISSIONOBJECTKIND_KEIKAN2 },
@@ -73,7 +68,6 @@ inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
-// Slots 36 and 38: copies of slots 32 and 27 that the linker folded.
 inline void CSquadEnemy::LandRight() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BACKWARD;
@@ -90,8 +84,7 @@ inline void CSquadEnemy::LandLeft() {
 
 // Address: 0x000E3090
 // Status: matching
-// The sound for an event of the owner (the callback that MakeKeikan2 stores in
-// it): the events 0 to 2 are three sounds of one kind.
+// The steps of the squad are all that it has sounds for.
 int __cdecl PlayKeikan2Sound(int event, D3DVECTOR * soundPosition) {
 	g_missionGeometry->GetSoundGroup(0x1C);
 	int id = -1;
@@ -112,7 +105,6 @@ int __cdecl PlayKeikan2Sound(int event, D3DVECTOR * soundPosition) {
 	return -1;
 }
 
-// State tables in the original data (not defined here).
 extern SquadEnemyState g_keikan2AnimationStateTable[30];
 extern SquadEnemyState g_keikan2StateTable[30];
 
@@ -154,7 +146,6 @@ CKeikan2::~CKeikan2() {
 
 // Address: 0x000E32C0
 // Status: matching
-// Makes the squad of a mission object, as MakeArmed does.
 void MakeKeikan2(CMissionObject * owner) {
 	CRouteWalker * walk = new CRouteWalker;
 	CSquadAttack * state = new CSquadAttack;

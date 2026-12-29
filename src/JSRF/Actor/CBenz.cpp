@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CBenz.cpp
-Object 0x000D62C0-0x000D7CEA: the sound helper of the owner and the mission
-object CBenz (vtable 0x001CE5F0, 0x2E0 bytes) that drives a list of points and is pushed out of the walls, derived from CPointWalker.
+CBenz, a car that drives a list of points and is pushed out of the walls.
 */
 
 #include <string.h>
@@ -15,8 +14,6 @@ extern D3DVECTOR g_benzFeet[4];
 extern CarWalkParams g_benzParams;
 // Address: 0x000D62C0
 // Status: matching
-// Plays the sound of a kind (the ids 0x1B-0x22) at a position; -1 for any
-// other id.
 int __cdecl PlayBenzSound(int id, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(9);
 	UINT kind;
@@ -119,9 +116,7 @@ CBenz::~CBenz() {
 
 // Address: 0x000D6640
 // Status: matching
-// Slot 2: draws the model (pass 3) with its tag, or takes the place of the
-// model in view space (pass 2); the passes 15 and 16 draw the extra model
-// while the model is shown.
+// The model with its tag, and its shadow
 void CBenz::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
@@ -174,7 +169,7 @@ void CBenz::Draw(unsigned phase) {
 
 // Address: 0x000D6830
 // Status: matching
-// Slot 3: as slot 2 without the tag.
+// As Draw, without the tag
 void CBenz::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
@@ -212,7 +207,6 @@ void CBenz::DrawFreezeCam(unsigned phase) {
 
 // Address: 0x000D6980
 // Status: matching
-// Puts the object on its first point, still, and clears the sounds.
 void CBenz::PlaceAtStart() {
 	CPointWalker::PlaceAtStart();
 	this->owner->angles.z = 0;
@@ -229,8 +223,7 @@ void CBenz::PlaceAtStart() {
 
 // Address: 0x000D6A00
 // Status: matching
-// Waits until its place is out of view, then appears there and sets off (state 2); with two points or fewer
-// it goes to state 5.
+// Waits until its place is out of view, then appears there and sets off.
 void CBenz::WaitForPlayer() {
 	if (!g_missionGeometry->IsSphereInView(&this->viewSphere, this->params->goneDistance)) {
 		this->owner->flags &= ~(eOBJECTFLAG_HIDDEN | eOBJECTFLAG_WAITS);
@@ -249,7 +242,6 @@ void CBenz::WaitForPlayer() {
 
 // Address: 0x000D6A70
 // Status: matching
-// State 4: slides on for a while, slower every frame.
 void CBenz::SlideAway() {
 	this->counter++;
 	if (this->counter < 0x78) {
@@ -317,7 +309,6 @@ void CBenz::BlowUp() {
 
 // Address: 0x000D6C50
 // Status: matching
-// State 9: the object is done.
 void CBenz::Remove() {
 	CMissionObject * owner = this->owner;
 	if (owner != NULL) {
@@ -328,9 +319,8 @@ void CBenz::Remove() {
 
 // Address: 0x000D6C70
 // Status: matching
-// Slot 8's collision part: queues the boxes below the object (four queries,
-// emptied while it stands still) and, unless it is a shell, the sphere and
-// the collision object.
+// The probes of the four corners, none while the car stands still, and the car's own
+// colliders unless it is a wreck
 void CBenz::QueueFootQueries() {
 	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f) {
 		for (int i = 0; i < 4; i++) {
@@ -356,10 +346,9 @@ void CBenz::QueueFootQueries() {
 
 // Address: 0x000D6D80
 // Status: matching
-// Settles the car on the floor under its four corners: a corner over ground is set down on it, any other falls at
-// a speed of its own; two corners in the air take the tilt of the other two. A corner that touches a wall gives
-// an effect and a sound and pushes the car away. The car turns to the slope of its corners. When all four have
-// fallen 50 units it counts as defeated and is deleted.
+// Sets each corner on the floor below it, or lets it fall, and turns the car to their slope. A corner
+// that scrapes a wall gets an effect and a sound and pushes the car off. Fallen 50 units with all
+// four, the car is defeated.
 void CBenz::SettleOnFloor() {
 	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f && !(this->owner->flags & FLAG_WRECK)) {
 		return;
@@ -590,9 +579,6 @@ void CBenz::SettleOnFloor() {
 	this->owner->angles.z = -ATan(axis.y, axis.x);
 }
 
-// A state of the objects that walk: keeps the object on the line to the
-// player, pushing it along that line with the speed of slot 12 of the object.
-// Folded into the identical method of CPatcar (0x000E90A0).
 void CBenz::WalkToPlayer() {
 	float distance;
 	D3DVECTOR toPlayer;
@@ -612,9 +598,8 @@ void CBenz::WalkToPlayer() {
 // Address: 0x000D7540
 // Status: matching
 // Symbol: ?IsPlayerNearRoute@CBenz@@QAEHH@Z
-// Whether the player is within routeDistance of the route, on the stretches next to the point nearest to the
-// player. If not, and updateIndex is set, index becomes that point or the one after it, by the direction the
-// object moves in.
+// Whether the player is within routeDistance of the stretches next to the route's point nearest to the
+// player. If not, and updateIndex is set, the car goes on from that point or the next, by the way it moves.
 BOOL CBenz::IsPlayerNearRoute(BOOL updateIndex) {
 	UINT nearest = 0;
 	D3DVECTOR * player = &g_missionPlayer->playerPosition;
@@ -670,8 +655,6 @@ BOOL CBenz::IsPlayerNearRoute(BOOL updateIndex) {
 
 // Address: 0x000D7720
 // Status: matching
-// Makes the object for a mission object and hands the object its sound
-// callback.
 void __cdecl MakeBenz(CMissionObject * object, MissionRecord * record) {
 	CBenz * machine = new CBenz(object);
 	machine->owner = object;

@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CTank.cpp
-Object 0x000EDB00-0x000F0689 (continues past the part written here): the
-state machine CTank (vtable 0x001CEFAC, 0x3C8 bytes) of a mission
-object, derived from CPointWalker, with the sound callback that its factory
-0x000EF890 stores in the owner and the factory.
-
-
-The object is 0x000EDB00-0x000F08D1 (padding to 0x000F08DF).
+CTank, a tank that drives a list of points, aims its turret and shoots at the player.
 */
 
 #include <string.h>
@@ -157,7 +151,6 @@ static TankRecord g_tankShootRecord = {
 	0x78, 1, 150.0f, 6, 6, 1, 0x1E, 0x5A
 };
 
-// The sphere of the body: two parts of radius 13 along the z axis
 // Address: 0x0021A798
 static ColliderSpherePart g_tankBodyParts[2] = {
 	{ { 0.0f, 10.0f, -10.0f, 13.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_TANK },
@@ -166,7 +159,7 @@ static ColliderSpherePart g_tankBodyParts[2] = {
 // Address: 0x0021A7E0
 static ColliderSphere g_tankBody = { g_tankBodyParts, 2, { 0.0f, 10.0f, 3.0f, 26.0f } };
 
-// The sphere of each of the four probes
+// One of the four along the barrel
 // Address: 0x0021A7F8
 static ColliderSpherePart g_tankProbeParts[1] = {
 	{ { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_TANK }
@@ -174,8 +167,7 @@ static ColliderSpherePart g_tankProbeParts[1] = {
 // Address: 0x0021A81C
 static ColliderSphere g_tankProbe = { g_tankProbeParts, 1, { 0.0f, 0.0f, 0.0f, 3.0f } };
 
-// The corners of the boxes of the floor probes in the space of the model: the
-// upper four and then the lower four
+// The four corners: where each is traced from, and the point that stands on the floor
 // Address: 0x0021A834
 static D3DVECTOR g_tankFloorTop[4] = {
 	{ -10.0f, 8.0f, -15.0f },
@@ -215,7 +207,7 @@ static D3DVECTOR g_tankEffectPoints[4] = {
 	{ 15.5f, 5.3f, 15.5f }
 };
 
-// The state functions by state number; the stages follow from entry 11
+// By STATE_*, and from the entry 11 on by STAGE_*
 // Address: 0x0021A900
 static TankState g_tankStates[20] = {
 	&CTank::PlaceAtStart, &CTank::WaitForPlayer, &CTank::Patrol, &CTank::WatchPlayer,
@@ -225,7 +217,6 @@ static TankState g_tankStates[20] = {
 	&CTank::SwingBarrel, &CTank::StartShooting, &CTank::ShootAtPlayer, &CTank::EndShooting
 };
 
-// The point that the rail starts from, copied into the scratch area
 // Address: 0x0021A950
 static GrindPathNode g_tankRailStart = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } };
 
@@ -248,8 +239,7 @@ static D3DVECTOR g_tankEffectPlaces[2] = {
 
 // Address: 0x000EDB00
 // Status: matching
-// The sound for an event of the owner (the callback that the factory stores
-// in it): the event 17 picks one of a few at random.
+// The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayTankSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(8);
 	int id;
@@ -558,7 +548,7 @@ void CTank::Patrol() {
 
 // Address: 0x000EE680
 // Status: matching
-// State 5: the model turns toward the player.
+// The driver sits in the turret and looks where it points.
 void CTank::ShowDriver() {
 	D3DVECTOR direction;
 	direction.x = 0.0f;
@@ -797,7 +787,7 @@ void CTank::StartShooting() {
 
 // Address: 0x000EEED0
 // Status: matching
-// Poses the probes and the collision objects of the machine for the frame.
+// The four corners while the tank moves, the model with its rail, and the barrel while it swings
 void CTank::PoseCollision() {
 	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f) {
 		for (int i = 0; i < 4; i++) {
@@ -846,9 +836,8 @@ void CTank::PoseCollision() {
 
 // Address: 0x000EF0E0
 // Status: matching
-// Settles the tank on the floor under its four corners: a corner over ground is set down on it, any other falls
-// at a speed of its own; two corners in the air take the tilt of the other two. Walls push the tank away, and it
-// turns to the slope of its corners.
+// Each corner stands on the floor or falls by itself. The tank takes its height and its tilt from the
+// four, and walls push it away.
 void CTank::FollowFloor() {
 	SegmentHits lists;
 	D3DVECTOR back;
@@ -994,7 +983,6 @@ void CTank::FollowFloor() {
 
 // Address: 0x000EF5F0
 // Status: matching
-// Turns the head toward the player and plays the sound of the turn.
 void CTank::TurnTurretToPlayer() {
 	D3DVECTOR place;
 	D3DVECTOR direction;
@@ -1041,7 +1029,7 @@ void CTank::TurnTurretToPlayer() {
 
 // Address: 0x000EF7C0
 // Status: matching
-// Starts, moves or stops the two sounds of the driver's gun.
+// TRUE starts the two sounds or moves them along.
 void CTank::SetGunSoundsPlaying(int enabled) {
 	if (enabled != 0) {
 		if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
@@ -1066,8 +1054,6 @@ void CTank::SetGunSoundsPlaying(int enabled) {
 
 // Address: 0x000EF890
 // Status: matching
-// Makes the machine for a mission object and hands the owner its sound
-// callback.
 void __cdecl MakeTank(CMissionObject * owner, MissionRecord * record) {
 	owner->flags |= eOBJECTFLAG_TAGGABLE;
 	CTank * machine = new CTank(owner);
@@ -1139,8 +1125,7 @@ CTank::~CTank() {
 
 // Address: 0x000EFB20
 // Status: matching
-// The transformed effect position uses a four-float buffer; only its first
-// three components are passed to the effect. The fourth is not initialized.
+// Starts the next attack when the player is near and in front of the turret or the driver, and runs its stage.
 void CTank::UpdatePose() {
 	if (this->stage == STAGE_NONE) {
 		D3DVECTOR direction;
@@ -1267,8 +1252,7 @@ void CTank::UpdatePose() {
 
 // Address: 0x000EFFF0
 // Status: matching
-// Slot 9. In the first part of the fight both side tags have to be finished to start the second part (the four
-// effects, a sound); in the second part the driver's tag ends it.
+// Both tags at the sides bring the driver out, and his own tag beats the tank.
 void CTank::UpdateContacts() {
 	this->FollowFloor();
 	UINT flags = this->owner->flags;
@@ -1337,9 +1321,7 @@ void CTank::UpdateContacts() {
 
 // Address: 0x000F0260
 // Status: matching
-// State 3 (table entry 3): stops, then in the first part of the fight waits
-// for the player to be out of range, in the second part for the speed to be
-// gone.
+// Stops the tank. It drives on when the player is out of range, or lets the driver out if he is to fight.
 void CTank::WatchPlayer() {
 	if (this->owner->speed > 0.0f) {
 		this->AdjustSpeed(0);
@@ -1359,7 +1341,6 @@ void CTank::WatchPlayer() {
 
 // Address: 0x000F02F0
 // Status: matching
-// State 4: turns the turret to the player while the player is in range.
 void CTank::AimTurret() {
 	if (this->owner->playerDistance < this->record->attackRange) {
 		this->TurnTurretToPlayer();
@@ -1368,10 +1349,7 @@ void CTank::AimTurret() {
 
 // Address: 0x000F0310
 // Status: matching
-// Stage 7 (table entry 18): the attack of the second part of the fight. While
-// the player is in front and in range the timer counts down; when it runs out
-// the driver shoots (a sound and two effects) and counts the repetitions of the
-// record; out of range or beaten it ends.
+// The driver shoots while the player is near and in front of him.
 void CTank::ShootAtPlayer() {
 	if (this->owner->flags & FLAG_DRIVER_SHOOTS) {
 		AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE);
@@ -1416,6 +1394,8 @@ void CTank::ShootAtPlayer() {
 					SpawnShot(NULL, &muzzle, &target, 0);
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL) {
+						// a defect: the gun's matrix is popped by now, so the flash
+						// doesn't point along the barrel
 						TransformVertex(&target.x, &g_tankMuzzlePoints[1].x);
 						vSub(&target, &muzzle);
 						effects->CreateEffect(eEFFECT_MUZZLEFLASH, &muzzle, &target);
@@ -1438,8 +1418,6 @@ void CTank::ShootAtPlayer() {
 
 // Address: 0x000F05C0
 // Status: matching
-// Stage 8 (table entry 19): ends the attack, stops the sounds and waits for
-// the timer, then goes back to stage 0 with both frames cleared.
 void CTank::EndShooting() {
 	this->owner->flags &= ~FLAG_DRIVER_SHOOTS;
 	AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE);

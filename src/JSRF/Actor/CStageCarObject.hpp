@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CStageCarObject.hpp
-Declarations for the object at 0x000BB4C0 (the action with vtable
-0x001CDA60, CStageCarObject): one placed stage object of kind 10 (an object of
-the car object file, FileGet type 7) that CStageSpawnGroup makes. A model at its
-placement with a collision file, and, when the record names one, a tag whose
-paint it draws.
+CStageCarObject (vtable 0x001CDA60): a placed object of the car file with a collision file and, when its
+record names one, a tag whose paint it draws. CStageSpawnGroup makes it.
 */
 
 #ifndef CSTAGECAROBJECT_HPP

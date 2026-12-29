@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/ThrownPickup.hpp
-Declarations for the object at 0x000C6690 (see ThrownPickup.cpp): a thrown
-pickup of the mission (vtable 0x001CE030) and the function that throws two of
-them.
+CThrownPickup (vtable 0x001CE030): a pickup that flies off from an enemy.
 */
 
 #ifndef THROWNPICKUP_HPP

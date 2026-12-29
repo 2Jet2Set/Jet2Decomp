@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CAkumu.hpp
-Declarations for the object at 0x000CD8B0 (see CAkumu.cpp): the state
-machine CAkumu (vtable 0x001CE3A0, 0x140 bytes) of a mission object that
-is drawn from a model and tested against sphere colliders, derived from the
-abstract base CMissionComponent. The offsets of the fields come from the states.
+CAkumu (vtable 0x001CE3A0): the machine of a boss, posed from a model with two cloths and tested with sphere
+colliders.
 */
 
 #ifndef CAKUMU_HPP

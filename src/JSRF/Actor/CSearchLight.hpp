@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CSearchLight.hpp
-Declarations for the object at 0x000E3720 (see CSearchLight.cpp): the mission
-object CSearchLight (vtable 0x001CED20, 0x22C bytes), a member of a group that
-the factory 0x000E4E10 makes for a mission object, and the machine that walks
-the group (CLightBeams, its methods follow 0x000E5030).
+CSearchLight (vtable 0x001CED20, that of CMissionMember 0x001CED18), a search light, and CLightBeams (vtable
+0x001CED6C), the machine that draws the group.
 */
 
 #ifndef CSEARCHLIGHT_HPP

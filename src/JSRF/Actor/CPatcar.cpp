@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CPatcar.cpp
-Object 0x000E7EC0-0x000E96DF: the sound helper of the owner and the mission
-object CPatcar (vtable 0x001CEE44, 0x2E0 bytes), derived from
-CPointWalker like CBenz (CBenz), whose code it repeats with its
-own file (FileGet type 5, entry 2), parameters and collider boxes, and with its
-own fields from 0xE8 (models, animations, pose and the frames are four bytes
-earlier than in CBenz, and 0x100 is another frame).
+CPatcar, a patrol car. It repeats the code of CBenz with a file, parameters and colliders of its own.
 */
 
 #include <string.h>
@@ -15,8 +10,6 @@ earlier than in CBenz, and 0x100 is another frame).
 
 // Address: 0x000E7EC0
 // Status: matching
-// Plays the sound of a kind (the ids 0x1B-0x22) at a position; -1 for any
-// other id.
 int __cdecl PlayPatcarSound(int id, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(2);
 	UINT kind;
@@ -51,7 +44,6 @@ int __cdecl PlayPatcarSound(int id, D3DVECTOR * position) {
 	return g_missionPlayer->RequestSound(group, kind, position);
 }
 
-// The mark of the tag and the tag of the object
 // Address: 0x00218ED0
 static TagMarkSource g_patcarMark = {
 	{ {
@@ -95,14 +87,11 @@ static TagData g_patcarTag = {
 	eTAGTYPE_SS, 0, NULL, NULL, NULL
 };
 
-// The parameters of the walk (the same values as g_benzParams of
-// CBenz)
 // Address: 0x00219030
 static CarWalkParams g_patcarParams = {
 	0.055555556f, 2.3148148f, 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, 0x222, 1.3333334f, 0x10, 100.0f, 0
 };
 
-// The three spheres of the collider and the collider itself
 // Address: 0x00219060
 static ColliderSpherePart g_patcarSphereParts[3] = {
 	{ { -8.0f, 3.0f, -15.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_PATCAR },
@@ -112,8 +101,7 @@ static ColliderSpherePart g_patcarSphereParts[3] = {
 // Address: 0x002190CC
 static ColliderSphere g_patcarSphere = { g_patcarSphereParts, 3, { 0.0f, 3.0f, -15.0f, 11.0f } };
 
-// The corners of the boxes that are tested against the stage, above (0x002190E4)
-// and below (0x00219114) the object
+// The corners of the car, above and on the floor
 // Address: 0x002190E4
 static D3DVECTOR g_patcarTopCorners[4] = {
 	{ -4.0f, 7.0f, -15.0f },
@@ -129,13 +117,10 @@ static D3DVECTOR g_patcarBottomCorners[4] = {
 	{ 4.0f, 0.0f, 15.0f }
 };
 
-// State tables, defined with the object's data.
 extern PointWalkerState g_patcarStates[];
 
 // Address: 0x000E7F50
 // Status: matching
-// The vtable it stores is checked by content (slot 6 is the inline WaitForPlayer,
-// folded into 0x000D6A00).
 CPatcar::CPatcar(CMissionObject * owner) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_PATCAR, 0, 0);
 	this->models = file->models;
@@ -175,7 +160,6 @@ CPatcar::CPatcar(CMissionObject * owner) {
 
 // Address: 0x000E8170
 // Status: matching
-// Vtable as in the constructor.
 CPatcar::~CPatcar() {
 	for (int i = 0; i < 4; i++) {
 		this->owner->StopSoundHandle(&this->cornerSounds[i]);
@@ -204,7 +188,7 @@ CPatcar::~CPatcar() {
 
 // Address: 0x000E8280
 // Status: matching
-// Pass 2 gives the depth for the sort, 3 draws the car with its tag, 13 its light, 15 and 16 its shadow.
+// The car with its tag, its lights and its shadow
 void CPatcar::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
@@ -269,9 +253,7 @@ void CPatcar::Draw(unsigned phase) {
 
 // Address: 0x000E8500
 // Status: matching
-// Case 3: see the note above.
-// Slot 3: as slot 2 without the tag (the passes 15 and 16 of slot 2 are 17
-// and 18 here).
+// As Draw, without the tag
 void CPatcar::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
@@ -323,7 +305,6 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 
 // Address: 0x000E86F0
 // Status: matching
-// Puts the object on its first point, still, and clears the sounds.
 void CPatcar::PlaceAtStart() {
 	CPointWalker::PlaceAtStart();
 	this->owner->angles.z = 0;
@@ -338,9 +319,7 @@ void CPatcar::PlaceAtStart() {
 	}
 }
 
-// Slot 6. Not in this object's code: the linker folded it into the identical
-// method of CBenz at 0x000D6A00 (the fields it reads are the same in
-// both objects), so it was a COMDAT, i.e. inline.
+// As CBenz's
 inline void CPatcar::WaitForPlayer() {
 	if (!g_missionGeometry->IsSphereInView(&this->viewSphere, this->params->goneDistance)) {
 		this->owner->flags &= ~(eOBJECTFLAG_HIDDEN | eOBJECTFLAG_WAITS);
@@ -357,8 +336,7 @@ inline void CPatcar::WaitForPlayer() {
 	}
 }
 
-// Slot 7. Not in this object's code: folded into the identical method of
-// CBenz at 0x000D7950, and inline here.
+// As CBenz's
 inline void CPatcar::Patrol() {
 	CPointWalker::Patrol();
 	if (this->owner->IsPlayerInRegion()) {
@@ -375,8 +353,6 @@ inline void CPatcar::Patrol() {
 
 // Address: 0x000E8770
 // Status: matching
-// A state of the machine: moves along its direction for 120 frames, by what is left of the owner's
-// push, which runs down by a ninth each frame; then the machine goes on to state 2.
 void CPatcar::SlideAway() {
 	if (++this->counter < 120) {
 		CMissionObject * owner = this->owner;
@@ -395,8 +371,7 @@ void CPatcar::SlideAway() {
 
 // Address: 0x000E87E0
 // Status: matching
-// A state of the table (the ninth entry): when the player is near, the object
-// is done: it blows up.
+// A player who comes near a wreck sets it off.
 void CPatcar::BlowUp() {
 	if (this->owner->playerDistance < 30.0f) {
 		MakeExplosion(NULL, &this->owner->position, eEXPLOSION_SMALL);
@@ -417,8 +392,6 @@ void CPatcar::BlowUp() {
 	}
 }
 
-// State 9: the object is done. Folded into the identical state of
-// CBenz (0x000D6C50).
 void CPatcar::Remove() {
 	CMissionObject * owner = this->owner;
 	if (owner != NULL) {
@@ -429,9 +402,8 @@ void CPatcar::Remove() {
 
 // Address: 0x000E88A0
 // Status: matching
-// Slot 8's collision part: queues the boxes below the object (four queries,
-// emptied while it stands still) and, unless it is a shell, the sphere and
-// the collision object.
+// The probes of the four corners, none while the car stands still, and the car's own
+// colliders unless it is a wreck
 void CPatcar::QueueCollision() {
 	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f && !(this->owner->flags & FLAG_WRECK)) {
 		for (int i = 0; i < 4; i++) {
@@ -455,8 +427,7 @@ void CPatcar::QueueCollision() {
 	}
 }
 
-// The copy of a corner raised by its fall speed in SettleCorners, which evaluates the speed before the copy. The
-// object keeps its 48-byte body as a COMDAT that nothing calls, and the fold of the whole image needs that entry.
+// dst is src raised by dy. Written out in SettleCorners it would leave no copy for the linker to fold.
 inline void RaisedCopy(D3DVECTOR * dst, D3DVECTOR * src, float dy) {
 	*dst = *src;
 	dst->y += dy;
@@ -464,8 +435,7 @@ inline void RaisedCopy(D3DVECTOR * dst, D3DVECTOR * src, float dy) {
 
 // Address: 0x000E89C0
 // Status: matching
-// CBenz::SettleOnFloor without the fall to its end: sets the four corners down or lets them fall, levels them,
-// gives an effect and a sound where a corner touches a wall, pushes the car off it and turns it to the slope.
+// CBenz::SettleOnFloor, without the end after a fall
 void CPatcar::SettleCorners() {
 	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f && !(this->owner->flags & FLAG_WRECK)) {
 		return;
@@ -675,8 +645,6 @@ void CPatcar::SettleCorners() {
 // Address: 0x000E90A0
 // Status: matching
 // Symbol: ?WalkToPlayer@CPatcar@@QAEXXZ
-// A state of the objects that walk: keeps the object on the line to the
-// player, pushing it along that line with the speed of slot 12 of the object.
 void CPatcar::WalkToPlayer() {
 	float distance;
 	D3DVECTOR toPlayer;
@@ -693,7 +661,7 @@ void CPatcar::WalkToPlayer() {
 	this->position.z = this->direction.z * this->owner->speed + this->position.z;
 }
 
-// CBenz::IsPlayerNearRoute for this class, folded into it (0x000D7540).
+// As CBenz's
 BOOL CPatcar::IsPlayerNearRoute(BOOL updateIndex) {
 	UINT nearest = 0;
 	D3DVECTOR * player = &g_missionPlayer->playerPosition;
@@ -749,8 +717,6 @@ BOOL CPatcar::IsPlayerNearRoute(BOOL updateIndex) {
 
 // Address: 0x000E9150
 // Status: matching
-// Makes the object for a mission object and hands the object its sound
-// callback.
 void __cdecl MakePatcar(CMissionObject * object, MissionRecord * record) {
 	CPatcar * machine = new CPatcar(object);
 	machine->owner = object;

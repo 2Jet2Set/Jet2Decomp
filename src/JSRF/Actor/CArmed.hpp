@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CArmed.hpp
-Declarations for the object at 0x000D4470 (see CArmed.cpp): the
-mission object CArmed (vtable 0x001CE478, 0x3D0 bytes), one of a squad
-that the factory 0x000D4F40 makes for a mission object, derived from
-CSquadEnemy.
+CArmed (vtable 0x001CE478): a CSquadEnemy with an armour, which a player with a boost knocks off.
 */
 
 #ifndef CARMED_HPP

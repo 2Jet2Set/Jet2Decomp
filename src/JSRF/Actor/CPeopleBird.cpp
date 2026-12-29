@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CPeopleBird.cpp
-Object 0x000C2010-0x000C23CF: the effect class CPeopleBird (vtable 0x001CDC60), which derives from CPeople
-(CPeople).
+CPeopleBird (vtable 0x001CDC60), one of the people of a stage with an effect of its own.
 */
 
 #include "CPeople.hpp"
@@ -36,7 +35,7 @@ void CPeopleBird::TryFlee() {
 
 // Address: 0x000C20D0
 // Status: matching
-// State 5: starts the animation, turns the direction by the angles and makes the effect.
+// Flies up with an effect and a sound.
 void CPeopleBird::StartFleeing() {
 	this->frame = 0.0f;
 	this->state = 6;
@@ -59,7 +58,7 @@ void CPeopleBird::StartFleeing() {
 
 // Address: 0x000C21B0
 // Status: matching
-// State 6: moves the object and keeps its effect with it.
+// Flies on, its effect with it, until nobody sees it.
 void CPeopleBird::Flee() {
 	if (!(this->flags & 1)) {
 		this->state = 0;
@@ -93,8 +92,7 @@ void CPeopleBird::Flee() {
 
 // Address: 0x000C22C0
 // Status: matching
-// Whether the nearest player is close enough, heading for the object (within 30 degrees) and
-// quick enough (a player moving within 12 always counts).
+// Whether the player moves and is within 12, or heads for the bird, within 30 degrees, and is near for the speed
 BOOL CPeopleBird::IsPlayerComing() {
 	float strength = g_peopleShared->speeds[this->nearest];
 	if (strength == 0.0f) {

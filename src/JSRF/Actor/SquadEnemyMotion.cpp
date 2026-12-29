@@ -1,14 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/SquadEnemyMotion.cpp
-Object 0x000C7240-0x000CBCCF (this file holds the first part, up to
-0x000C941F): the class CSquadEnemy (vtable 0x001CE1C8, 77 slots), an enemy
-of the mission that keeps its place in a formation, dives at the player and clings to them. It derives
-from CActBase and from CMissionMember (vtable 0x001CE1B8) at
-offset 0x44; its second vtable 0x001CE1C0 (slots 0x000C6090, 0x000C9EB0) is the member's, stored over 0x001CE1B8 by the constructor.
-
-Slots 17 (0x000D47F0), 27 and 38 (0x000C7CD0), 32 and 36 (0x000C7DB0) are
-inline functions: the linker folded copies into one body. Slot 15 is folded
-into 0x000B3DE0 like the other classes. The class has no scalar deleting
-destructor of its own in this file: 0x000C87B0 is the compiler's.
+How CSquadEnemy moves, aims, finds the floor and is pushed, and its animations.
 */
 
 #include <string.h>
@@ -17,14 +8,13 @@ destructor of its own in this file: 0x000C87B0 is the compiler's.
 #include "../Core/KeyframeAnimation.hpp"
 
 // Address: 0x002162F8
-// The animation that PlayTagged switches to, by the index of the current one in the file
+// What PlayTagged plays for each animation of the file
 static int g_squadEnemyTaggedAnimations[0x28] = { 0, 1, 32, 32, 32, 32, 32, 32, 32, 32, 0, 0, 1, 1, 32, 32, 32, 32, 32, 32, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 32, 1, 1, 1, 1, 32, 32, 32 };
 
 // Address: 0x000C9420
 // Status: matching
-// Queues the queries of the frame. The body sphere goes in unless the member lies still; one that is thrown
-// can knock others over with it. A member that dives or lies has a query at
-// each of its three feet; any other that moves has one for the floor, one at its middle and one along its step.
+// A member that is thrown can knock others over. In a dive each of the three feet looks for the floor, else
+// one query does, with one for what is around the body and one for the step.
 void CSquadEnemy::UpdateCollisionQueries() {
 	UINT flags = this->flags;
 	if (flags & eMEMBERFLAG_HIDDEN) {
@@ -216,7 +206,7 @@ void CSquadEnemy::AddSweepQuery() {
 
 // Address: 0x000C9CC0
 // Status: matching
-// Moves one frame ahead along the heading and lets the fall go on. The result is always 0.
+// Along its heading, falling. Always 0
 float CSquadEnemy::MoveForward() {
 	if (this->flags & eMEMBERFLAG_ATWALL) {
 		this->speed = 0.0f;
@@ -277,14 +267,15 @@ void CSquadEnemy::ApproachSpeed(float targetSpeed) {
 
 // Address: 0x000C9EB0
 // Status: matching
-// Leaves the squad; once the owner is beaten it also deletes the owner.
+// Once the owner is beaten, it is deleted as well.
 void CSquadEnemy::RemoveFromOwner() {
 	CSquadAttack * machine = (CSquadAttack *)this->walker->owner->attack;
 	if (machine->current == this) {
 		machine->current = this->next;
 	}
 	CMissionMember::RemoveFromOwner();
-	if ((this->owner->flags & eOBJECTFLAG_BEATEN) && this->owner != NULL) {   // the null test comes after the use
+	// a defect: the null test comes after the use
+	if ((this->owner->flags & eOBJECTFLAG_BEATEN) && this->owner != NULL) {
 		CMissionObject * owner = this->owner;
 		owner->SetDelete(owner);
 		owner->SetDeleteChild(owner->m_lpChild);
@@ -294,7 +285,6 @@ void CSquadEnemy::RemoveFromOwner() {
 
 // Address: 0x000C9F10
 // Status: matching
-// The randomized z stays on the FPU stack (a local) while x is computed.
 void CSquadEnemy::AimDive() {
 	D3DVECTOR target = this->aimPoint;
 	D3DVECTOR direction;
@@ -323,7 +313,6 @@ void CSquadEnemy::AimDive() {
 
 // Address: 0x000CA070
 // Status: matching
-// Notes that the player touches the body.
 void CSquadEnemy::MarkPlayerContact() {
 	UINT flags = this->flags;
 	if (!(flags & eMEMBERFLAG_TOUCHED)) {
@@ -338,8 +327,6 @@ void CSquadEnemy::MarkPlayerContact() {
 
 // Address: 0x000CA0A0
 // Status: matching
-// The second loop adds the first record of the objects every time: the original
-// does not advance its pointer.
 void CSquadEnemy::PushAwayFromContacts(CollisionQuery * query, D3DVECTOR4 * sphere) {
 	SegmentHits hits;
 	if (g_collisionManager.TraceSphere(&query->results, (D3DVECTOR *)sphere, sphere->w, &hits, eSURFACEMASK_ALL, -1)) {
@@ -350,7 +337,7 @@ void CSquadEnemy::PushAwayFromContacts(CollisionQuery * query, D3DVECTOR4 * sphe
 		}
 		SegmentObjectHit * object = hits.object;
 		for (UINT i = 0; i < hits.objectCnt; i++) {
-			vAdd(&sum, &object->offset);
+			vAdd(&sum, &object->offset);   // a defect: always the first, as object isn't stepped
 		}
 		vProd(&sum, &sum, 1.0f / (float)(hits.objectCnt + hits.stageCnt));
 		vAdd(&this->nextPosition, &sum);
@@ -361,7 +348,7 @@ void CSquadEnemy::PushAwayFromContacts(CollisionQuery * query, D3DVECTOR4 * sphe
 
 // Address: 0x000CA1C0
 // Status: matching
-// Stops the step at the first contact of the swept sphere, 1 off it, and keeps its normal.
+// Stops 1 off the first contact.
 void CSquadEnemy::StopAtSweepContact(CollisionQuery * query, D3DVECTOR4 * sphere) {
 	SegmentHits hits;
 	void * hit;
@@ -392,7 +379,7 @@ void CSquadEnemy::StopAtSweepContact(CollisionQuery * query, D3DVECTOR4 * sphere
 	}
 }
 
-// The horizontal difference a - b (y cleared), as WalkToPlace writes it.
+// a - b without the height
 static inline void FlatDiff(D3DVECTOR * out, const D3DVECTOR * a, const D3DVECTOR * b) {
 	out->x = a->x - b->x;
 	out->y = 0.0f;
@@ -401,12 +388,12 @@ static inline void FlatDiff(D3DVECTOR * out, const D3DVECTOR * a, const D3DVECTO
 
 // Address: 0x000CA2F0
 // Status: matching
-// Walks toward its place in the formation (origin) and, near it, turns toward the player. Returns the
-// horizontal distance less the speed.
+// Walks to its place in the formation (origin). Near it the member takes the speed of the squad and faces the
+// player. Returns the distance that is left.
 float CSquadEnemy::WalkToPlace() {
 	this->flags &= ~eMEMBERFLAG_INPLACE;
 	D3DVECTOR direction;
-	float * pace = &this->speed;   // the pointer keeps the reads below in the original's order
+	float * pace = &this->speed;   // with this->speed itself it compiles differently
 	FlatDiff(&direction, &this->origin, &this->nextPosition);
 	float distance = direction.x * direction.x + direction.z * direction.z;
 	distance = FSqrt(distance);
@@ -494,9 +481,7 @@ float CSquadEnemy::WalkToPlace() {
 
 // Address: 0x000CA6B0
 // Status: matching
-// Places the three vectors at 0x108 on the ground (queries 3 to 5) or lets each
-// fall with its own speed at 0xF0, then sets the draw position and the angles
-// from the triangle they make.
+// Each foot stands on the floor or falls by itself; the member lies on the three.
 void CSquadEnemy::PlaceFeet() {
 	void * hit;
 	D3DVECTOR axis;
@@ -529,6 +514,7 @@ void CSquadEnemy::PlaceFeet() {
 		feet[i] = *source;
 		feet[i].y = feet[i].y + this->footFall[i];
 		this->footFall[i] = this->footFall[i] - this->walker->params->fallStep;
+		// a defect: the fall is negative, so this never limits it
 		if (this->footFall[i] > this->walker->params->maxFallSpeed) {
 			this->footFall[i] = this->walker->params->maxFallSpeed;
 		}
@@ -551,9 +537,7 @@ void CSquadEnemy::PlaceFeet() {
 
 // Address: 0x000CA920
 // Status: matching
-// Moves the object to its draw position: on the three vectors (PlaceFeet) while
-// it dives or lies, otherwise on the ground found by query 0, falling when there
-// is none.
+// On its three feet in a dive, else on the floor under its step, or falling. A fall of more than 30 is fatal.
 void CSquadEnemy::MoveToNextPosition() {
 	this->lastPosition = this->position;
 	UINT flags = this->flags;
@@ -711,7 +695,7 @@ void CSquadEnemy::PlayStand() {
 
 // Address: 0x000CAED0
 // Status: matching
-// Walks, with animation 14 blended in by how far the member has moved.
+// The faster it walks, the more of animation 14 is in it.
 void CSquadEnemy::PlayWalk() {
 	float moved;
 	Motion * limit;
@@ -1175,7 +1159,3 @@ void CSquadEnemy::PlayFallBackwardLanding() {
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);
 }
-
-// 0x000C87B0 is the scalar deleting destructor of CSquadEnemy (slot 0): it
-// calls the destructor 0x000C7240 and deletes the object when bit 0 of its
-// argument is set.

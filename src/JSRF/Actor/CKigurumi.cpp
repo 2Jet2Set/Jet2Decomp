@@ -1,16 +1,10 @@
 /* JSRF Decompilation: JSRF/Actor/CKigurumi.cpp
-Object 0x000E2070-0x000E2A1F: the mission object CKigurumi (vtable
-0x001CE980, 0x3D0 bytes), one of a squad that the factory 0x000E27F0 makes for
-a mission object, the sound callback that the factory stores in its owner, and
-the factory. It is the sibling of CArmed (CArmed) and
-CKeikan (CKeikan), with the overrides of slots 16 (0x000E2490) and
-46 (0x000E24B0) like CArmed.
+CKigurumi, the members of a squad in costumes, which a player with a boost knocks off.
 */
 
 #include "CKigurumi.hpp"
 #include "../Files/Files.hpp"
 
-// The mark of the tag and the tag that the squad registers
 // Address: 0x00218170
 static TagMarkSource g_kigurumiTagMark = {
 	{ {
@@ -63,7 +57,7 @@ static RouteWalkerParams g_kigurumiWalkParams = {
 // Address: 0x0021832C
 static MissionStateParams g_kigurumiStateParams = { 0xF0, 0xB4, 0x258, 200.0f, NULL };
 
-// The places of the members of a squad of 1 to 5 (one more than the members)
+// The places of 1 to 5 members, and last the one where the next squad of the chain follows
 // Address: 0x00218340
 static D3DVECTOR g_kigurumiFormation1[2] = {
 	{ 0.0f, 0.0f, -10.0f },
@@ -105,7 +99,6 @@ static D3DVECTOR * g_kigurumiFormations[5] = { g_kigurumiFormation1, g_kigurumiF
 // Address: 0x00218444
 static int g_kigurumiTypeFlags = 0x2239;
 
-// The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x00218448
 static ColliderSpherePart g_kigurumiColliderParts[2] = {
 	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_KIGURUMI },
@@ -118,7 +111,6 @@ inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
-// Slots 36 and 38: copies of slots 32 and 27 that the linker folded.
 inline void CSquadEnemy::LandRight() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BACKWARD;
@@ -135,8 +127,7 @@ inline void CSquadEnemy::LandLeft() {
 
 // Address: 0x000E2070
 // Status: matching
-// The sound for an event of the owner (the callback that MakeKigurumi stores in
-// it): the events 10 and 16 pick one of a few at random.
+// The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayKigurumiSound(int event, D3DVECTOR * soundPosition) {
 	int group = g_missionGeometry->GetSoundGroup(5);
 	int id;
@@ -189,7 +180,6 @@ int __cdecl PlayKigurumiSound(int event, D3DVECTOR * soundPosition) {
 	return g_missionPlayer->RequestSound(group, id, soundPosition);
 }
 
-// State tables, defined with the object's data.
 extern SquadEnemyState g_kigurumiStateTable[];
 extern SquadEnemyState g_kigurumiAnimationStateTable[];
 
@@ -243,9 +233,7 @@ void CKigurumi::Reset() {
 
 // Address: 0x000E24B0
 // Status: matching
-// Same function as CArmed::HandleContacts (CArmed), written the same way, with the boost test in a BOOL and
-// the first exit as a break; the end differs: this one plays the effect at the mark (SpawnKigurumiPiece) instead of
-// resetting the model first.
+// As CArmed's: a player with a boost throws the member and knocks the costume off.
 void CKigurumi::HandleContacts() {
 	if (this->armour == 0) {
 		CSquadEnemy::HandleContacts();
@@ -268,7 +256,7 @@ void CKigurumi::HandleContacts() {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 			BOOL boosting = player != NULL && player->boostTimer > 0;
 			if (!boosting) {
-				if (this->armour == 0 && this->TryGrabPlayer()) {
+				if (this->armour == 0 && this->TryGrabPlayer()) {   // never TRUE: armour is not 0 here
 					break;
 				}
 				vProd(&this->direction, &hit->normal, -hit->depth);
@@ -328,7 +316,6 @@ void CKigurumi::HandleContacts() {
 
 // Address: 0x000E27F0
 // Status: matching
-// Makes the squad of a mission object, as MakeArmed does.
 void MakeKigurumi(CMissionObject * owner) {
 	CRouteWalker * walk = new CRouteWalker;
 	CSquadAttack * state = new CSquadAttack;

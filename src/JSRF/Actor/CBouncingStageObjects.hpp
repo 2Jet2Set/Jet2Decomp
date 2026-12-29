@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CBouncingStageObjects.hpp
-Declarations for the object at 0x000BBD10 (the action with vtable
-0x001CDAA0, CBouncingStageObjects): a set of placed stage objects of kind 8 (record
-kind 7 of the stage object file) that fall, bounce off the stage and rest, as
-CFallingStageObjects (CFallingStageObjects) does. The members SetObjectFlags and ThrowObject
-are called by CStageParentObject (CStageParentObject) as members of CBouncingStageObjects,
-which is this class.
+CBouncingStageObjects (vtable 0x001CDAA0): a set of placed stage objects that fall, bounce off the stage and
+come to rest, as CFallingStageObjects does.
 */
 
 #ifndef CBOUNCINGSTAGEOBJECTS_HPP

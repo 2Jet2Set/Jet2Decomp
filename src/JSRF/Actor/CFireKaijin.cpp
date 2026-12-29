@@ -1,14 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CFireKaijin.cpp
-Object 0x000D7CF0-0x000DA1DF: the state machine CFireKaijin (vtable 0x001CE63C, 0x1D0
-bytes) of a mission object that follows a list of points, the sound callback
-that its factory 0x000D9390 stores in the owner, and the factory.
-
-
-Order. This file is the object up to 0x000D97CF; the functions from
-0x000D97D0 on are the next one (FireKaijinAnimation.cpp): slot 0 calls forward into
-them without having waited. The scalar deleting destructor waits for the
-destructor, defined behind the constructor, and the six state functions behind
-it are defined ahead of ReactToBodyHit, which they call, so they wait too.
+CFireKaijin, an enemy that walks a list of points and sprays flames; its animations are in
+FireKaijinAnimation.cpp.
 */
 
 #include <string.h>
@@ -18,7 +10,6 @@ it are defined ahead of ReactToBodyHit, which they call, so they wait too.
 
 extern RouteState g_fireKaijinStates[12];
 
-// The mark of the tag and the tag that the machine registers
 // Address: 0x002171B8
 static TagMarkSource g_fireKaijinTagMark = {
 	{ {
@@ -62,7 +53,6 @@ static TagData g_fireKaijinTag = {
 	eTAGTYPE_SS, 0, NULL, NULL, NULL
 };
 
-// The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x00217318
 static ColliderSpherePart g_fireKaijinSphereParts[2] = {
 	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_FIREKAIJIN },
@@ -78,7 +68,7 @@ RouteState g_fireKaijinStates[12] = {
 	&CFireKaijin::LandRight, &CFireKaijin::FlyLeft, &CFireKaijin::LandLeft, &CFireKaijin::FadeOut
 };
 
-// The vectors that LocateNozzle transforms (the direction and the place of the nozzle)
+// The nozzle's direction and place on the mesh 0xF of the model
 // Address: 0x002173A8
 static D3DVECTOR g_downNormal = { 0.0f, -1.0f, 0.0f };
 // Address: 0x002173B4
@@ -86,9 +76,7 @@ static D3DVECTOR g_trailStartOffset = { 0.17f, -6.5f, -1.07f };
 
 // Address: 0x000D7CF0
 // Status: matching
-// The sound for an event of the owner (the callback that MakeFireKaijin stores in
-// it): the events 9, 10, 12, 14 and 16 pick one of a few at random. Every case sets
-// the kind and the test is `kind != -1`, as PlayHayashiSound.
+// The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayFireKaijinSound(int event, D3DVECTOR * soundPosition) {
 	D3DVECTOR * position = soundPosition;
 	int group = g_missionGeometry->GetSoundGroup(10);
@@ -248,7 +236,6 @@ void CFireKaijin::DrawFreezeCam(unsigned phase) {
 
 // Address: 0x000D8350
 // Status: matching
-// State 8.
 void CFireKaijin::LandRight() {
 	if (this->animationState != ANIMATION_LAND_RIGHT) {
 		this->state = STATE_GET_UP_RIGHT;
@@ -257,7 +244,6 @@ void CFireKaijin::LandRight() {
 
 // Address: 0x000D8370
 // Status: matching
-// State 10.
 void CFireKaijin::LandLeft() {
 	if (this->animationState != ANIMATION_LAND_LEFT) {
 		this->state = STATE_GET_UP_LEFT;
@@ -266,7 +252,7 @@ void CFireKaijin::LandLeft() {
 
 // Address: 0x000D8390
 // Status: matching
-// State 11: fades the model out and deletes the owner.
+// Fades the owner out, flickering, and deletes it.
 void CFireKaijin::FadeOut() {
 	if (this->animationState == ANIMATION_HOLD_LAST_FRAME) {
 		if (this->fadeLevel > 0.0f) {
@@ -298,8 +284,8 @@ void CFireKaijin::FadeOut() {
 
 // Address: 0x000D8440
 // Status: matching
-// Finds the point nearest to the player among those the flame is aimed from (targetCount), and goes one point
-// toward it, the shorter way along the list.
+// Finds the point nearest to the player among those with targets, and goes one point towards
+// it, the shorter way round.
 void CFireKaijin::ChooseNextPoint() {
 	float best = 10000.0f;
 	UINT nearest = 0;
@@ -348,7 +334,7 @@ void CFireKaijin::ChooseNextPoint() {
 
 // Address: 0x000D8560
 // Status: matching
-// Turns the owner towards the point; TRUE when it faces it.
+// TRUE when the owner faces its target
 BOOL CFireKaijin::TurnToPoint() {
 	this->angle = this->owner->angles.y;
 	D3DVECTOR difference;
@@ -361,7 +347,7 @@ BOOL CFireKaijin::TurnToPoint() {
 
 // Address: 0x000D85E0
 // Status: matching
-// Walks towards the point, faster up to a limit; TRUE when it is near.
+// TRUE within 15 of the target
 BOOL CFireKaijin::WalkToPoint() {
 	float distance = DistanceXZ(&this->owner->target->x, &this->position.x);
 	if (this->owner->speed < 1.8518518f) {
@@ -382,10 +368,7 @@ BOOL CFireKaijin::WalkToPoint() {
 
 // Address: 0x000D8690
 // Status: matching
-// `steps` is declared at the top of the function: declared in the branch, the copy of
-// the owner's position loads y and z ahead of the first store (as DropToGround).
-// Queues the collision queries of a frame: a box around the step of the owner
-// and a sphere around it.
+// steps at the top: declared where it is used it compiles differently
 void CFireKaijin::QueueQueries() {
 	CMissionObject * owner = this->owner;
 	D3DVECTOR steps[2];
@@ -415,10 +398,7 @@ void CFireKaijin::QueueQueries() {
 
 // Address: 0x000D87E0
 // Status: matching
-// `from` is declared at the top of the function: declared where it is first used, the
-// copy of the owner's position into the probe loads y ahead of the first store (as in
-// PlaceOnFloor of CRouteWalker)\.
-// Drops the owner onto the ground below it (or lets it fall).
+// Sets the owner on the floor below it or lets it fall. from at the top: as steps in QueueQueries
 void CFireKaijin::DropToGround() {
 	D3DVECTOR from;
 	CMissionObject * owner = this->owner;
@@ -637,7 +617,6 @@ void CFireKaijin::LateUpdate() {
 
 // Address: 0x000D9040
 // Status: matching
-// State 0: puts the owner at its start and finds the first point.
 void CFireKaijin::PlaceAtStart() {
 	this->position = this->owner->home;
 	this->owner->position = this->owner->home;
@@ -667,7 +646,6 @@ void CFireKaijin::PlaceAtStart() {
 
 // Address: 0x000D9140
 // Status: matching
-// State 7.
 void CFireKaijin::FlyRight() {
 	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
@@ -685,7 +663,6 @@ void CFireKaijin::FlyRight() {
 
 // Address: 0x000D91B0
 // Status: matching
-// State 9.
 void CFireKaijin::FlyLeft() {
 	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
@@ -703,7 +680,7 @@ void CFireKaijin::FlyLeft() {
 
 // Address: 0x000D9430
 // Status: matching
-// State 1: walks to the nearest point and stops there.
+// Walks to the nearest point with targets.
 void CFireKaijin::WalkToStop() {
 	int previous;
 	if (this->WalkToPoint()) {
@@ -727,8 +704,7 @@ void CFireKaijin::WalkToStop() {
 
 // Address: 0x000D9500
 // Status: matching
-// State 2: turns towards the place of the stop; when it faces it, makes the
-// effect (and the sounds) and goes on to state 3.
+// Faces the next target of the point and starts the flame.
 void CFireKaijin::AimFlame() {
 	this->owner->target = &this->points[this->nearest].targets[this->targetIndex];
 	if (this->TurnToPoint() && this->animationPhase == eANIMATIONPHASE_OVER) {
@@ -757,7 +733,6 @@ void CFireKaijin::AimFlame() {
 
 // Address: 0x000D9610
 // Status: matching
-// State 3.
 void CFireKaijin::SprayFlame() {
 	CFlameJet * action = (CFlameJet *)g_lpActMan->GetAction((eACTID)this->flameAction);
 	if (action != NULL) {
@@ -787,7 +762,6 @@ void CFireKaijin::SprayFlame() {
 
 // Address: 0x000D96D0
 // Status: matching
-// State 4.
 void CFireKaijin::LowerFlame() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->targetIndex++;
@@ -804,7 +778,6 @@ void CFireKaijin::LowerFlame() {
 
 // Address: 0x000D9730
 // Status: matching
-// State 5.
 void CFireKaijin::GetUpLeft() {
 	this->owner->flags &= ~FLAG_THROWN;
 	CMissionObject * owner = this->owner;
@@ -819,7 +792,6 @@ void CFireKaijin::GetUpLeft() {
 
 // Address: 0x000D9780
 // Status: matching
-// State 6.
 void CFireKaijin::GetUpRight() {
 	this->owner->flags &= ~FLAG_THROWN;
 	CMissionObject * owner = this->owner;
@@ -833,8 +805,7 @@ void CFireKaijin::GetUpRight() {
 }
 // Address: 0x000D9220
 // Status: matching
-// The side of the fall is the sign of cross.y.
-// When the player touches the body: a slow player pushes the owner aside, a fast one starts the state of a fall.
+// A slow player pushes the owner aside, a fast one throws it to the side that the push points to.
 void CFireKaijin::ReactToBodyHit() {
 	ColliderResult * contact = this->sphereQuery.results;
 	if (contact == NULL) {

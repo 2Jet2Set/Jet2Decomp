@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CFlameJet.hpp
-Declarations for the object at 0x000DAC90 (see CFlameJet.cpp): the action
-CFlameJet (vtable 0x001CE6F8, at least 0x97C bytes) that keeps a ring of
-flames, made by MakeFlameJet and fed by the machine CFireKaijin.
+CFlameJet (vtable 0x001CE6F8): a ring of flames, fed by CFireKaijin; the ones near the player have colliders.
 */
 
 #ifndef CFLAMEJET_HPP

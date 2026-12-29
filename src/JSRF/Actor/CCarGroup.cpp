@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CCarGroup.cpp
-Object 0x000B3E10-0x000B4FCA: the action CCarGroup (vtable 0x001CD8C8,
-the parent of the cars CTrackCar).
+CCarGroup, the parent of the cars on a track, and where a car is on its track.
 */
 
 #include "CCarGroup.hpp"
@@ -192,8 +191,7 @@ CCarGroup::CCarGroup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarGroup
 
 // Address: 0x000B46B0
 // Status: matching
-// CCarGroup::`scalar_deleting_destructor', generated with the vtable
-// by the constructor.
+// CCarGroup::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x000B46D0
 // Status: matching

@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CStageCarObject.cpp
-Object 0x000BB4C0-0x000BBD0D: the action CStageCarObject (vtable 0x001CDA60).
+CStageCarObject, a parked car of the stage.
 */
 
 #include "CStageCarObject.hpp"
@@ -8,11 +8,7 @@ Object 0x000BB4C0-0x000BBD0D: the action CStageCarObject (vtable 0x001CDA60).
 
 // Address: 0x000BB4C0
 // Status: matching
-// Reads the placement and the record of the car object file that it selects,
-// makes the model and, when the record's collision file exists, a sphere
-// collider and the collision object. Without a placement or a model the
-// action deletes itself. stageID is kept in stageID; the other two extra
-// arguments are unused.
+// Without a placement or a model the action deletes itself.
 CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement, int stageID, int unused, int unused2)
 	: CActBase(lpParent, ActID, Flags) {
 	this->stageID = stageID;
@@ -92,7 +88,6 @@ CStageCarObject::~CStageCarObject() {
 	}
 }
 
-// Slots 4 to 6 and 12 to 15: bodies that the linker folded into other objects.
 inline void CStageCarObject::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
@@ -118,8 +113,6 @@ inline void CStageCarObject::DrawListEvent(unsigned phase) {
 
 // Address: 0x000BB7B0
 // Status: matching
-// State 0 places the object and makes its collider; 1 registers its collision while its region is visible, 3
-// always; 4 fades it out and starts again; 10 deletes it.
 void CStageCarObject::Exec0Default() {
 	switch (this->state) {
 	case STATE_SET_UP:
@@ -192,8 +185,7 @@ void CStageCarObject::Exec0Default() {
 	}
 }
 
-// The chain search of CSysTagManager::FindTag, folded into its identical body
-// at 0x0003E720.
+// The search of CSysTagManager::FindTag
 inline CSysTagManagerChild * CSysTagManager::find(UINT id) {
 	UINT idx = id & 0xFF;
 	CSysTagManagerChild * tag = this->byID[idx];
@@ -208,10 +200,7 @@ inline CSysTagManagerChild * CSysTagManager::find(UINT id) {
 
 // Address: 0x000BBA40
 // Status: matching
-// Pass 2 places the object, stores its matrix and the depth of its model;
-// pass 3 draws the model and, for a tag of the object, either the model at
-// the tag or at each painted mark, moved towards the mark by the fade (which
-// grows when the camera is nearer than 200 and shrinks otherwise).
+// When the camera is within 200 the sign over the tag splits, one going to each of its marks.
 void CStageCarObject::DrawListDefault(unsigned phase) {
 	if (this->handle != -1 && g_stageRegions.IsVisible(this->handle)) {
 		switch (phase) {

@@ -1,15 +1,13 @@
 /* JSRF Decompilation: JSRF/Actor/CArmKaijin.cpp
-Object 0x000D1440-0x000D446F: the component CArmKaijin (vtable 0x001CE450,
-0x1000 bytes) of a mission object, derived from the abstract base CMissionComponent
-(vtable 0x001CE304), and the callback of its factory, up to the scalar deleting
-destructor 0x000D3A40 and the states 0x000D3A60 ... 0x000D4440 behind it.
+CArmKaijin, an enemy that stands on floors, walls and ceilings and travels along its extending arm; its
+animations are in ArmKaijinStates.cpp.
 */
 
 #include <string.h>
 #include "CArmKaijin.hpp"
 #include "../Files/Files.hpp"
 
-extern TagData g_armKaijinTag; // the tag of the component
+extern TagData g_armKaijinTag;
 
 extern ColliderSphere g_armKaijinBodySphere;
 extern ColliderSphere g_armKaijinFootSphere;
@@ -20,7 +18,7 @@ extern D3DVECTOR g_effectPoints[3];
 extern GrindPathNode g_railStartNode;
 // Address: 0x000D1440
 // Status: matching
-// The sound for an event of the owner, -1 for none. The events 8, 10 and 16 pick one of two at random.
+// The sound for an event of the owner, -1 for none
 int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(0xB);
 	int id;
@@ -64,7 +62,6 @@ int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position) {
 
 // Address: 0x000D15D0
 // Status: matching
-// State 0: takes the owner's place and turn and starts the walk.
 void CArmKaijin::PlaceAtStart() {
 	D3DVECTOR * start = &this->owner->home;
 	this->position = *start;
@@ -114,7 +111,6 @@ void CArmKaijin::WaitForMotionEnd() {
 
 // Address: 0x000D1720
 // Status: matching
-// Changes armBone to that of the other arm.
 void CArmKaijin::SwapArms() {
 	this->state = STATE_CHOOSE_NEXT_ARM;
 	this->armBone = (this->armBone == 0xE) ? 0x12 : 0xE;
@@ -152,9 +148,9 @@ void CArmKaijin::FadeOut() {
 
 // Address: 0x000D17F0
 // Status: matching
-// Queues the queries of the frame: a box around the last segment of the arm while it goes out, else around
-// the owner's step; the body; and, while the arm is out, its foot. The arm is also a rail:
-// its nodes lie on the points, those before walkIndex and past the last point close together at the two ends.
+// Queues the queries of the frame: a box around the end of the arm while it goes out, else around the owner's
+// step; the body; and the foot at the end of the arm. The arm is also a rail; its unused nodes lie close
+// together at the two ends.
 void CArmKaijin::QueryCollisions() {
 	int state = this->state;
 	if (state == STATE_EXTEND_ARM || state == STATE_EXTEND_ARM_TO_PLAYER) {
@@ -260,10 +256,9 @@ void CArmKaijin::QueryCollisions() {
 
 // Address: 0x000D1D30
 // Status: matching
-// Settles this frame's move against the stage. While the arm goes out its end stops 5 units off what it hits and
-// bounces on in the reflected direction, or, near what it reaches for, ends there with an effect.
-// Otherwise the owner is put on the ground or falls. Then the owner takes over the position, and while the arm
-// is out its root follows the bone of the model it grows from.
+// Settles the move against the stage. An arm that goes out bounces off what it hits, or ends there when it
+// is near what it reaches for; else the owner is put on the ground or falls. The root of the arm then
+// follows the bone it grows from.
 void CArmKaijin::ResolveCollisions() {
 	void * hit;
 	int state = this->state;
@@ -363,7 +358,7 @@ BOOL CArmKaijin::TurnTo(D3DVECTOR * target, int step) {
 
 // Address: 0x000D2190
 // Status: matching
-// Turns the owner toward the target by at most step; TRUE when it faces it within limit.
+// Turns the owner towards the target by at most step. TRUE when it faces it within limit.
 BOOL CArmKaijin::TurnToward(D3DVECTOR * target, int step, int limit) {
 	D3DVECTOR direction;
 	vDiff(&direction, target, &this->owner->position);
@@ -394,10 +389,9 @@ BOOL CArmKaijin::IsArmClosed() {
 
 // Address: 0x000D22E0
 // Status: matching
-// Draws the arm: puts the 20 bones of the arm model along the points of the arm, each turned towards the next
-// point, and draws the model as often as the length takes; the first draw begins at the bone that makes the last
-// one end on the arm's end. Then draws the end piece there (model 3 or 5 by armBone), and on the body the root
-// piece and the end piece of the other arm.
+// Draws the arm: the model's 20 bones lie along the points, and it is drawn as often as the length takes, the
+// first time from the bone that makes the last one end with the arm. Then the hand on it, and on the body the
+// root and the other hand.
 void CArmKaijin::DrawArm() {
 	CModel * arm = this->models[4];
 	UINT i = this->walkIndex + 1;
@@ -592,10 +586,6 @@ CArmKaijin::CArmKaijin(CMissionObject * owner) {
 // Status: matching
 // CArmKaijin::`scalar_deleting_destructor', generated with the vtable.
 
-// The axes that the arm is tilted by: down {0, -1, 0} (0x002168E8)
-// and {1, 0, 0} (0x002168F4), and the point of the model that the arm
-// starts from (0x00216900)
-
 // Address: 0x00216788
 static TagMarkSource g_armKaijinTagMark = {
 	{ {
@@ -646,8 +636,6 @@ D3DVECTOR g_armKaijinSide = { 1.0f, 0.0f, 0.0f };
 // Address: 0x00216900
 D3DVECTOR4 g_armKaijinOrigin = { 0.0f, -1.5478f, 0.0f, 0.0f };
 
-// The two spheres of the colliders: the body (two parts, 0x00216910) and the
-// feet (one part, 0x00216970)
 // Address: 0x00216910
 static ColliderSpherePart g_armKaijinBodyParts[2] = {
 	{ { 0.0f, 5.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ARMKAIJIN },
@@ -660,15 +648,13 @@ static ColliderSpherePart g_armKaijinFootPart = { { 0.0f, 0.0f, 0.0f, 3.0f }, { 
 // Address: 0x00216994
 ColliderSphere g_armKaijinFootSphere = { &g_armKaijinFootPart, 1, { 0.0f, 0.0f, 0.0f, 3.0f } };
 
-// Four corners {-0.9, +-0.58, +-0.58} (0x002169AC; nothing in this object
-// reads them)
+// Nothing reads them in this object.
 // Address: 0x002169AC
 D3DVECTOR g_boxCorners[4] = { { -0.9f, -0.58f, -0.58f }, { -0.9f, -0.58f, 0.58f }, { -0.9f, 0.58f, -0.58f }, { -0.9f, 0.58f, 0.58f } };
 
 typedef void (CArmKaijin::*ArmKaijinState)();
 
-// The states by their number (the field at 0x08). 0x000D4440 is listed for
-// states 22 and 26.
+// By STATE_*
 // Address: 0x002169E0
 ArmKaijinState g_armKaijinStates[28] = {
 	&CArmKaijin::PlaceAtStart, &CArmKaijin::ChooseNextArm, &CArmKaijin::WaitForTurn, &CArmKaijin::StartArm,
@@ -680,8 +666,6 @@ ArmKaijinState g_armKaijinStates[28] = {
 	&CArmKaijin::LieLeft, &CArmKaijin::ThrownUp, &CArmKaijin::LieRight, &CArmKaijin::FadeOut
 };
 
-// The points of the shoulder that the effects of the arm are put at (0x00216A50) and the
-// point that the arm of the collision object starts with (0x00216A74)
 // Address: 0x00216A50
 D3DVECTOR g_effectPoints[3] = {
 	{ -1.2f, 0.0f, 0.0f },
@@ -750,7 +734,7 @@ void CArmKaijin::ChooseNextArm() {
 
 // Address: 0x000D3B30
 // Status: matching
-// Turns to the next point (on a wall there is no turn), then starts the arm.
+// Turns to the next waypoint, unless it hangs on a wall, and then starts the arm.
 void CArmKaijin::WaitForTurn() {
 	BOOL turned;
 	if (this->surface == 1) {
@@ -850,8 +834,7 @@ void CArmKaijin::EndWaypointArm() {
 
 // Address: 0x000D3DE0
 // Status: matching
-// Walks the arm point by point up to walkEnd. When the motion there has ended (phase 2) it falls off, and
-// waypointIndex goes on to the next point, around the ends of the list.
+// Walks along the arm to its end, falls off when the motion there is over, and heads for the next waypoint.
 void CArmKaijin::WalkArm() {
 	UINT index = this->walkIndex;
 	if (index < (UINT)(this->walkEnd - 1)) {
@@ -1105,8 +1088,7 @@ void CArmKaijin::LieRight() {
 
 // Address: 0x000D2B90
 // Status: matching
-// Slot 0: runs the state, poses the model at the component's place and turn,
-// updates the arm and shows the tag while the player is near.
+// Runs the state, poses the model and queues the collisions. The tag can be sprayed while it lies.
 void CArmKaijin::Update() {
 	this->angle = this->owner->angles.y;
 	(this->*g_armKaijinStates[this->state])();
@@ -1129,8 +1111,7 @@ void CArmKaijin::Update() {
 
 // Address: 0x000D2C50
 // Status: matching
-// Slot 1: the arm, then the tag: when the player has sprayed it, the
-// component ends (state 0x1B); the point of the effect follows the model.
+// Settles the collisions. Being sprayed ends the component; the lock-on point follows the model.
 void CArmKaijin::LateUpdate() {
 	this->ResolveCollisions();
 	if (this->owner->flags & eOBJECTFLAG_BEATEN) {
@@ -1163,8 +1144,7 @@ void CArmKaijin::LateUpdate() {
 
 // Address: 0x000D2D80
 // Status: matching
-// Slot 2: draws the model (pass 8) with its shadow and the extra model, or
-// takes the position of the model in view space (pass 7).
+// Draws the model with its shadow and hands, or finds its depth in the phase DEPTH2.
 void CArmKaijin::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
@@ -1233,7 +1213,7 @@ void CArmKaijin::Draw(unsigned phase) {
 
 // Address: 0x000D3040
 // Status: matching
-// Slot 3: as slot 2 without the sounds, the tag and the pose.
+// As Draw, without the lock-on point, the tag and the pose.
 void CArmKaijin::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
@@ -1294,9 +1274,8 @@ void CArmKaijin::DrawFreezeCam(unsigned phase) {
 
 // Address: 0x000D32A0
 // Status: matching
-// State 5: walks the arm one point a frame, turned to it and tilted to the
-// slope; at the end it stands at 0xED4 and picks the next place (state 10),
-// near the end of a short arm it stops (state 8).
+// Goes along the arm by a point a frame, tilted to it. On a wall or a ceiling it lands at the end; on the
+// floor it walks the last 24 points.
 void CArmKaijin::FollowArm() {
 	UINT next = ++this->walkIndex;
 	if (next >= (UINT)this->pointCount) {
@@ -1345,7 +1324,8 @@ void CArmKaijin::FollowArm() {
 
 // Address: 0x000D34B0
 // Status: matching
-// When the player hits the body: on the floor it is thrown to one side if the player boosts (states 0x15 and 0x17); on a wall or a ceiling it falls off (state 0x19).
+// A player who touches it on the floor throws it to one side with a boost; from a wall
+// or a ceiling it falls off.
 void CArmKaijin::ReactToBodyHit() {
 	ColliderResult * hit = this->body.results;
 	if (hit == NULL) {
@@ -1407,10 +1387,8 @@ found:
 
 // Address: 0x000D36A0
 // Status: matching
-// Adds a point to the arm towards target, turning the direction of the
-// arm (endDirection) to it by at most 0x222; returns 2 when the arm is full, 3
-// when it closes on itself, 1 when target is nearer than 30, else 0.
-// unused is not read.
+// Adds a point to the arm, which turns towards the target by at most 3 degrees. Returns 1 when the target is
+// nearer than 30, 2 when the arm is full, 3 when it runs into itself or the owner, else 0.
 int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 	D3DVECTOR direction;
 	vDiff(&direction, target, &this->points[this->pointCount - 1]);
@@ -1459,9 +1437,7 @@ int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 
 // Address: 0x000D38D0
 // Status: matching
-// Takes count points off the end of the arm and turns its direction to the
-// new last segment; when the arm would get shorter than where the walk is,
-// it is reset to one point.
+// Takes count points off the end of the arm; one that would end before walkIndex is gone.
 void CArmKaijin::ShortenArm(UINT count) {
 	if ((UINT)this->pointCount > this->walkIndex + count) {
 		this->pointCount -= count;
@@ -1485,8 +1461,6 @@ void CArmKaijin::ShortenArm(UINT count) {
 
 // Address: 0x000D39C0
 // Status: matching
-// Makes the component for a mission object and hands the object its sound
-// callback.
 void __cdecl MakeArmKaijin(CMissionObject * object, MissionRecord * record) {
 	CArmKaijin * machine = new CArmKaijin(object);
 	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | eACTFLAG_SORTED2);
@@ -1496,8 +1470,4 @@ void __cdecl MakeArmKaijin(CMissionObject * object, MissionRecord * record) {
 	object->walker = machine;
 	object->callback = PlayArmKaijinSound;
 }
-
-// The states of the component (g_armKaijinStates lists them by number). Each ends
-// by running ReactToBodyHit, the part that all of them share. The word at 0x84
-// counts the arms of a cycle, the word at 0x88 is the surface that it stands on (0 floor, 1 wall, 2 ceiling).
 

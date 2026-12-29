@@ -1,19 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CSquadEnemy.cpp
-Object 0x000C7240-0x000C941F: the class CSquadEnemy (vtable 0x001CE1C8, 77 slots), an enemy of the mission that
-keeps its place in a formation, dives at the player and clings to them: its constructor, destructor, Exec and draw functions and the states
-of slots 16 to 46. It derives from CActBase and from CMissionMember (vtable 0x001CE1B8) at offset
-0x44; its second vtable 0x001CE1C0 (slots 0x000C6090, 0x000C9EB0) is the member's, stored over 0x001CE1B8 by the
-constructor. The rest of the class is the next object (SquadEnemyMotion): Airborne calls forward into it.
-
-Order. Constructor, destructor, Exec0Default, the other Exec and draw functions, the states in the order of the
-vtable (slots 36 and 38 each right behind the slot whose body it repeats), then the functions they call. The
-destructor and whatever calls nothing behind it come out first; the
-constructor waits for the node's constructor, which the compiler writes, and heads the rest with the scalar
-deleting destructor behind it; ten states wait for the functions at the end of the file, six of them only for
-the inline step along the direction; Exec0Default waits a pass more, for BounceOffBarricade.
-
-Identical bodies the linker folds: slot 17 into CArmed's override 0x000D47F0 (CArmed),
-slots 27 and 38 into 0x000C7CD0, 32 and 36 into 0x000C7DB0. Slot 15 is folded into 0x000B3DE0 like the other classes.
+CSquadEnemy, an enemy that keeps its place in a formation, dives at the player and clings to them. The
+functions that move it are in SquadEnemyMotion.cpp.
 */
 
 #include <string.h>
@@ -25,7 +12,7 @@ slots 27 and 38 into 0x000C7CD0, 32 and 36 into 0x000C7DB0. Slot 15 is folded in
 static void moveAhead(CSquadEnemy * enemy);
 
 // Address: 0x002162D0
-// The vectors that the draw of Exec0Default transforms into 0x108, 0x114 and 0x120
+// The three points that a member stands on while it dives or lies
 static D3DVECTOR g_footOffsets[3] = { { -3.0f, 0.0f, -8.0f }, { 3.0f, 0.0f, -8.0f }, { 0.0f, 0.0f, 8.0f } };
 
 // Address: 0x000C8680
@@ -175,7 +162,6 @@ void CSquadEnemy::Exec1Default() {
 
 // Address: 0x000C74B0
 // Status: matching
-// Phase 7 takes the depth; 8 draws the member with its tag, the marker and the shadow.
 void CSquadEnemy::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
@@ -335,7 +321,6 @@ void CSquadEnemy::Reset() {
 	this->light = g_lightStack.LightValue(&this->position, -1);
 }
 
-// Folded with CArmed's copy (0x000D47F0), which the linker keeps.
 void CSquadEnemy::WaitForPlayer() {
 	if (!(this->flags & eMEMBERFLAG_HIDDEN)) {
 		if (this->point != -1) {
@@ -399,7 +384,7 @@ void CSquadEnemy::StartDive() {
 
 // Address: 0x000C87D0
 // Status: matching
-// Flies on and grabs the player it touches; once it has come down it lies (state 6).
+// Grabs the player if it touches them. Once it has come down it lies.
 void CSquadEnemy::Airborne() {
 	this->owner->MoveSoundHandle(this->soundHandle, &this->position);
 	this->MoveForward();
@@ -501,7 +486,6 @@ void CSquadEnemy::LandForward() {
 	}
 }
 
-// Slot 38: the body of slot 27, written behind it; the linker keeps one copy.
 inline void CSquadEnemy::LandLeft() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_FORWARD;
@@ -575,7 +559,6 @@ void CSquadEnemy::LandBackward() {
 	}
 }
 
-// Slot 36: the body of slot 32, written behind it; the linker keeps one copy.
 inline void CSquadEnemy::LandRight() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BACKWARD;
@@ -815,7 +798,7 @@ void CSquadEnemy::FatalFall() {
 
 // Address: 0x000C8300
 // Status: matching
-// Blinks and fades out for 180 frames, then leaves the squad.
+// Flickers and fades out for 180 frames, then leaves the squad.
 void CSquadEnemy::Vanish() {
 	if (this->fadeLevel > 0.0f) {
 		this->fadeLevel -= 1.0f / 180.0f;
@@ -1079,7 +1062,6 @@ BOOL CSquadEnemy::TryGrabPlayer() {
 	return FALSE;
 }
 
-// A step along the direction
 static inline void moveAhead(CSquadEnemy * enemy) {
 	enemy->nextPosition.x = enemy->direction.x * enemy->speed + enemy->nextPosition.x;
 	enemy->nextPosition.y = enemy->fall + enemy->nextPosition.y;

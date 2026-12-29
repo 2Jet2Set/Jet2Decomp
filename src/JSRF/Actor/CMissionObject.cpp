@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CMissionObject.cpp
-Object 0x000C5830-0x000C668B: the mission object CMissionObject (vtable
-0x001CDFF0) with the class of its members, CMissionMember (vtable 0x001CE1B8)
-whose two methods lie between its members.
+CMissionObject, the action behind an enemy, and CMissionMember, the part of it that the group of a squad keeps
+in its list.
 */
 
 #include <string.h>
@@ -29,8 +28,7 @@ CMissionObject::CMissionObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 
 // Address: 0x000C58A0
 // Status: matching
-// Takes the distance to the player and runs the state machines. It is
-// beaten while all its members are.
+// The owner is beaten once all its members are.
 void CMissionObject::Exec0Default() {
 	this->playerDistance = vDist(&this->position, &g_missionPlayer->playerPosition);
 	if (this->walker != NULL) {
@@ -86,15 +84,13 @@ void CMissionObject::DrawListFreezeCam(unsigned phase) {
 	}
 }
 
-// Slot 15: the body that the linker folded into 0x000B3DE0.
 inline void CMissionObject::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
 // Address: 0x000C59A0
 // Status: matching
-// Whether the player is in the region: one that is woken says yes once; else the
-// test of the kind of region.
+// Woken, it answers TRUE once wherever the player is.
 BOOL CMissionObject::IsPlayerInRegion() {
 	if (this->flags & eOBJECTFLAG_WAKES) {
 		this->flags &= ~eOBJECTFLAG_WAKES;
@@ -105,7 +101,7 @@ BOOL CMissionObject::IsPlayerInRegion() {
 
 // Address: 0x000C59E0
 // Status: matching
-// Starts the route in the node of the graph that holds the object.
+// FALSE outside the graph
 BOOL CMissionObject::StartRoute() {
 	int node = g_graphSearch->FindContainingBox(&this->position.x);
 	this->route->node = node;
@@ -115,10 +111,7 @@ BOOL CMissionObject::StartRoute() {
 
 // Address: 0x000C5A10
 // Status: matching
-// Updates the route to the node of the graph that holds the target at
-// +0xA8: 2 when it is outside the graph, 0 when it is in the node that the
-// route starts in, else 1 (the route is made again when the target changed
-// the node).
+// 2 when the target is outside the graph, 0 when it is in the box of startNode, else 1 with a route to it
 int CMissionObject::UpdateRoute() {
 	int node = g_graphSearch->FindContainingBox(&this->target->x);
 	if (node < 0) {
@@ -143,7 +136,6 @@ int CMissionObject::UpdateRoute() {
 
 // Address: 0x000C5AD0
 // Status: matching
-// Counts a number of the members as defeated.
 void CMissionObject::CountDefeated(int count) {
 	CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 	if (manager != NULL) {
@@ -172,7 +164,6 @@ void CMissionObject::MoveSoundHandle(int sound, D3DVECTOR * position) {
 
 // Address: 0x000C5B50
 // Status: matching
-// Does not use this.
 void CMissionObject::StopSoundHandle(int * handle) {
 	if (*handle >= 0) {
 		StopSound(*handle);
@@ -182,7 +173,6 @@ void CMissionObject::StopSoundHandle(int * handle) {
 
 // Address: 0x000C5B70
 // Status: matching
-// Does not use this.
 BOOL CMissionObject::IsSoundHandlePlaying(int handle) {
 	if (handle >= 0) {
 		return IsSoundPlaying(handle);
@@ -192,10 +182,7 @@ BOOL CMissionObject::IsSoundHandlePlaying(int handle) {
 
 // Address: 0x000C5B90
 // Status: matching
-// Whether a point is inside the quadrilateral of the region (four corners of
-// three floats each, turned by the heading of the object around the object):
-// the three cross products of the corners seen from the point (the Y of the
-// product) of one of its two triangles all have one sign.
+// Whether one of the two triangles of the region's four corners, which turn with the owner, holds the point
 BOOL CMissionObject::IsInQuadRegion(D3DVECTOR * point) {
 	MissionRegion * region = this->region;
 	D3DVECTOR corners[3];
@@ -238,9 +225,7 @@ BOOL CMissionObject::IsInQuadRegion(D3DVECTOR * point) {
 
 // Address: 0x000C5DB0
 // Status: matching
-// Whether a point is in the circle of the region (its radius is the second
-// float) and no further from the heading of the object than the angle in the
-// first word.
+// Within the radius, and no more than the angle off the way the owner faces
 BOOL CMissionObject::IsInSectorRegion(D3DVECTOR * point) {
 	MissionRegion * region = this->region;
 	D3DVECTOR direction;
@@ -257,7 +242,6 @@ BOOL CMissionObject::IsInSectorRegion(D3DVECTOR * point) {
 
 // Address: 0x000C5E50
 // Status: matching
-// Whether a point is in the circle of the region around the object.
 BOOL CMissionObject::IsInCircleRegion(D3DVECTOR * point) {
 	MissionRegion * region = this->region;
 	float dx = point->x - this->position.x;
@@ -270,7 +254,7 @@ BOOL CMissionObject::IsInCircleRegion(D3DVECTOR * point) {
 
 // Address: 0x000C5EA0
 // Status: matching
-// Makes a ring of count steps of a route, all ending the route (-1).
+// A ring of steps, none of them set (-1)
 RouteStep * CMissionObject::MakeStepRing(int count) {
 	RouteStep * first = new RouteStep[count];
 	UINT remaining = count - 1;
@@ -287,7 +271,7 @@ RouteStep * CMissionObject::MakeStepRing(int count) {
 
 // Address: 0x000C5EE0
 // Status: matching
-// Where the lines through two segments cross in the XZ plane; FALSE for parallel ones. Does not use this.
+// Where the lines through a and b cross, seen from above; FALSE for parallel ones
 BOOL CMissionObject::IntersectLines(D3DVECTOR * out, float * a, float * b) {
 	float slopeB;
 	float slopeA;
@@ -340,7 +324,7 @@ BOOL CMissionObject::IntersectLines(D3DVECTOR * out, float * a, float * b) {
 
 // Address: 0x000C6090
 // Status: matching
-// Makes the member the next of prev, or the first of the owner.
+// Puts the member behind prev, or first.
 void CMissionMember::AddToOwner(CMissionMember * prev, CMissionObject * owner, DWORD index) {
 	this->memberIndex = index;
 	this->owner = owner;
@@ -355,7 +339,6 @@ void CMissionMember::AddToOwner(CMissionMember * prev, CMissionObject * owner, D
 
 // Address: 0x000C60C0
 // Status: matching
-// Takes the member out of the list of the owner and off its count.
 void CMissionMember::RemoveFromOwner() {
 	if (this->prev != NULL) {
 		this->prev->next = this->next;
@@ -381,8 +364,7 @@ void CMissionMember::RemoveFromOwner() {
 
 // Address: 0x000C6150
 // Status: matching
-// Frees the state machines and the route, gives back the count, takes the
-// object out of the chain of its kind of the list of the player-tracking state.
+// What is left of its members counts as defeated.
 CMissionObject::~CMissionObject() {
 	if (this->attack != NULL) {
 		delete this->attack;
@@ -438,9 +420,8 @@ CMissionObject::~CMissionObject() {
 
 // Address: 0x000C62B0
 // Status: matching
-// Whether the movement of the player in the last frame (from the previous
-// position to the point) crossed the segment of the region (its first two
-// points, in the XZ plane), in either direction.
+// Whether the way of the player in this frame crosses the first two points of the region.
+// a defect: the ends of that way aren't tested, so its whole line counts
 BOOL CMissionObject::HasCrossedRegion(D3DVECTOR * point) {
 	D3DVECTOR crossing;
 	D3DVECTOR movement[2];
@@ -515,8 +496,7 @@ BOOL CMissionObject::HasCrossedRegion(D3DVECTOR * point) {
 
 // Address: 0x000C6460
 // Status: matching
-// HasCrossedRegion, but only in one direction: the product of the directions of the segment and the movement
-// must not be negative.
+// The same with the ends tested, and only in one direction
 BOOL CMissionObject::HasCrossedRegionOneWay(D3DVECTOR * point) {
 	D3DVECTOR crossing;
 	D3DVECTOR movementDirection;

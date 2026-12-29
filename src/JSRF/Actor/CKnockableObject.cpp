@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CKnockableObject.cpp
-Object 0x000BF0C0-0x000BFF5D: the action CKnockableObject (vtable 0x001CDBA0).
+CKnockableObject, a stage object that is knocked away when something hits it.
 */
 
 #include "CKnockableObject.hpp"
@@ -8,9 +8,7 @@ Object 0x000BF0C0-0x000BFF5D: the action CKnockableObject (vtable 0x001CDBA0).
 
 // Address: 0x000BF0C0
 // Status: matching
-// Copies the placement and the record it selects, and makes the model, its
-// motion and the collision sphere. Without a placement or a model the action
-// deletes itself.
+// Without a placement or a model the action deletes itself.
 CKnockableObject::CKnockableObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	if (placement == NULL) {
@@ -94,13 +92,7 @@ CKnockableObject::~CKnockableObject() {
 
 // Address: 0x000BF3B0
 // Status: matching
-// The z speed of state 4 goes through a float local; previous.z takes it
-// last, after the x and y copies, which is the order the original's stores use.
-// State 0 sets the object up at its placement and goes on as state 1, which
-// blends the motion in and queues the collision sphere once its region
-// and the object are visible; the first frame it moves on to state 4. State 3
-// slides and slows the object until it rests (state 4), state 4 lets it
-// fall; state 5 starts over.
+// Its motion only plays while it moves; at rest it is blended back to the start. FLAG_DROPS lets it fall once.
 void CKnockableObject::Exec0Default() {
 	switch (this->state) {
 	case STATE_SET_UP:
@@ -251,9 +243,8 @@ void CKnockableObject::Exec0Default() {
 
 // Address: 0x000BFA20
 // Status: matching
-// In state 1 a strong enough hit sends the object off (state 3) in the direction of the hit, rotated a
-// quarter turn to the side it came from. In states 3 and 4 a contact with the stage moves the object out of
-// it (and back to state 1 when it is a floor), and a hit adds to the speed.
+// A hit sends it up and off, a quarter turn from the direction of the hit. In the air a floor stops it, and
+// further hits speed it up.
 void CKnockableObject::Exec1Default() {
 	CharacterHitInfo hit;
 	D3DVECTOR rotated;
@@ -336,8 +327,6 @@ void CKnockableObject::Exec1Default() {
 
 // Address: 0x000BFD70
 // Status: matching
-// Draws the object when it is in sight: phase 2 stores its matrix and depth,
-// phase 3 draws the model with the motion at the current frame.
 void CKnockableObject::DrawListDefault(unsigned phase) {
 	if (this->region != -1 && g_stageRegions.IsVisible(this->region) != 0) {
 		this->regionVisible = 1;
@@ -386,7 +375,6 @@ void CKnockableObject::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Slots 4 to 6 and 12 to 15: bodies that the linker folded into other objects.
 inline void CKnockableObject::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }

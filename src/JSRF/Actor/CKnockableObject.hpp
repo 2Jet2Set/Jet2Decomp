@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CKnockableObject.hpp
-Declarations for the object at 0x000BF0C0 (the action with vtable
-0x001CDBA0, CKnockableObject): one placed stage object (record kind 5, entry 0xE
-of the stage object file) with a model and one motion that is knocked away
-when something hits it, slides, falls and comes to rest. Of the shape of
-CMotionStageObject (CMotionStageObject), with one motion instead of two.
+CKnockableObject (vtable 0x001CDBA0): a placed stage object with a model and one motion that is knocked away
+when something hits it, slides, falls and comes to rest.
 */
 
 #ifndef CKNOCKABLEOBJECT_HPP

@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/HeliAnimation.cpp
-A separate object: functions of CHeli call forward into it, and a function never lies below a callee of its own object.
+CHeli::PlayAnimation, an object of its own.
 */
 
 #include <string.h>
@@ -9,8 +9,7 @@ A separate object: functions of CHeli call forward into it, and a function never
 
 // Address: 0x000E19A0
 // Status: matching
-// Plays the animation of the model: the point's animation (or the rest) blended
-// in, the shot layered over it and the gun turned by the angle at 0x98.
+// The flight along pointAnimation or the rest, with the shots and the pitch of the gun laid over it
 void CHeli::PlayAnimation() {
 	if (!(this->owner->flags & eOBJECTFLAG_HIDDEN)) {
 		float * frame = &this->restFrame;

@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CZako.hpp
-Declarations for the object at 0x000F46B0 (see CZako.cpp): the mission
-object CZako (vtable 0x001CF0E0, 0x3CC bytes), one of a squad that the
-factory 0x000F4A50 makes for a mission object, derived from CSquadEnemy.
+CZako (vtable 0x001CF0E0): a CSquadEnemy with parameters and sounds of its own.
 */
 
 #ifndef CZAKO_HPP

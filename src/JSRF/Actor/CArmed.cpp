@@ -1,14 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CArmed.cpp
-Object 0x000D4470-0x000D516D: the mission object CArmed (vtable
-0x001CE478, 0x3D0 bytes), one of a squad that the factory 0x000D4F40 makes for
-a mission object, the sound callback that the factory stores in its owner, and the factory.
-
-Order. The callback, the factory that stores it, then the class. The factory
-waits for the constructor behind it, so it comes out behind the thunks, which
-end the first pass, and ahead of the scalar deleting destructor. Its data (0x00216A90-0x00216DC7: two tag
-volumes, the parameters of the walk and of the state machine, the formations of the squad, the collider) sits between the data of CArmKaijin (up to
-0x00216A8F) and the state table of its later methods (0x00216DC8). Its
-exception handler stubs are 0x00188B38 (constructor) and 0x00188B71 (factory).
+CArmed, the armoured members of a squad, and the function that makes the squad.
 */
 
 #include "CArmed.hpp"
@@ -124,8 +115,7 @@ inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000D4470
 // Status: matching
-// The sound for an event of the owner (the callback that MakeArmed stores in
-// it): the events 8, 16 and 17 pick one of a few at random.
+// The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayArmedSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(4);
 	int id;
@@ -168,8 +158,7 @@ int __cdecl PlayArmedSound(int event, D3DVECTOR * position) {
 
 // Address: 0x000D4F40
 // Status: matching
-// Makes the squad of a mission object: one walker and one attack for all, and the members on their places in
-// the formation.
+// Makes the squad of a mission object: one walker and one attack for all, and the members in formation.
 void MakeArmed(CMissionObject * owner) {
 	CRouteWalker * walk = new CRouteWalker;
 	CSquadAttack * state = new CSquadAttack;
@@ -261,8 +250,7 @@ void CArmed::Reset() {
 // Address: 0x000D47F0
 // Status: matching
 // Symbol: ?WaitForPlayer@CArmed@@UAEXXZ
-// Slot 17, the body of CSquadEnemy's (CSquadEnemy). The linker keeps this
-// copy, so the vtables of the whole family point here.
+// As CSquadEnemy's
 void CArmed::WaitForPlayer() {
 	if (!(this->flags & eMEMBERFLAG_HIDDEN)) {
 		if (this->point != -1) {
@@ -282,7 +270,6 @@ void CArmed::WaitForPlayer() {
 	this->HandleContacts();
 }
 
-// Slots 36 and 38: copies of slots 32 and 27 that the linker folded.
 inline void CSquadEnemy::LandRight() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BACKWARD;
@@ -299,8 +286,8 @@ inline void CSquadEnemy::LandLeft() {
 
 // Address: 0x000D4860
 // Status: matching
-// The contacts while the armour is on: a player who does not boost only pushes the member aside; one who
-// boosts bounces it away and breaks the armour (the second model), after which it is an ordinary CSquadEnemy.
+// While the armour is on, a player without a boost only pushes the member aside; with one it is thrown and
+// loses the armour (the second model).
 void CArmed::HandleContacts() {
 	if (this->armour == 0) {
 		CSquadEnemy::HandleContacts();

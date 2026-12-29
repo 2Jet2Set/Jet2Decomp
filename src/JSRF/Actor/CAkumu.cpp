@@ -1,13 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CAkumu.cpp
-Object 0x000CD8B0-0x000CFA8D: the state machine CAkumu (vtable
-0x001CE3A0) of a mission object that is drawn from a model, with the callback
-that the factory 0x000CF9C0 installs in the mission object (0x000CD8B0, first
-in the object).
-
-The whole object is written. The constructor 0x000CE9D0 and the destructor
-0x000CEC70 are the first vtable-storing functions of the class; the scalar
-deleting destructor 0x000CFA70 is the compiler's. 0x000CED90 calls 0x000D0A80,
-PoseModel, which the next object defines with the animation states.
+CAkumu, a boss that slams, punches and jumps at the player; its animation states are in the next object.
 */
 
 #include "CAkumu.hpp"
@@ -15,7 +7,7 @@ PoseModel, which the next object defines with the animation states.
 
 // Address: 0x000CD8B0
 // Status: matching
-// What the mission object asks of the sounds by the kind of the request.
+// The sound for an event of the owner, -1 for those it has none for
 int __cdecl PlayAkumuSound(int kind, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(0x13);
 	int variant = -1;
@@ -69,7 +61,8 @@ int __cdecl PlayAkumuSound(int kind, D3DVECTOR * position) {
 
 // Address: 0x000CDAC0
 // Status: matching
-// Slot 1: checks the tag, plays the voice at a tenth, four tenths and seven tenths of it, and moves the point and the effect of the head.
+// Being sprayed ends the fight; on the way the voice sounds at 0.1, 0.4 and 0.7 of the tag. Then the lock-on
+// point and the effect on the head follow the model.
 void CAkumu::LateUpdate() {
 	if (this->owner->flags & FLAG_PAINTED) {
 		return;
@@ -126,8 +119,7 @@ void CAkumu::LateUpdate() {
 
 // Address: 0x000CDCF0
 // Status: matching
-// Slot 2: draws the model and its parts; the argument is the pass (0 for the
-// body, 0x11 and 0x12 for the one part that the others draw after).
+// Draws the model for the number of hits with its face, hands and cloths, and the shadow in the second layer.
 void CAkumu::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
@@ -188,7 +180,7 @@ void CAkumu::Draw(unsigned phase) {
 
 // Address: 0x000CDE90
 // Status: matching
-// Slot 3: as slot 2, for the pass that the sounds and the tag do not need.
+// As Draw, without the tag and the lock-on point.
 void CAkumu::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
@@ -232,7 +224,6 @@ void CAkumu::DrawFreezeCam(unsigned phase) {
 
 // Address: 0x000CDFC0
 // Status: matching
-// State 0: starts the state machine.
 void CAkumu::Start() {
 	this->owner->speed = 0;
 	this->owner->timer = 0;
@@ -247,7 +238,7 @@ void CAkumu::Start() {
 
 // Address: 0x000CE010
 // Status: matching
-// State 6: places the two effects on the hands, goes to state 4 when the animation has ended.
+// Keeps the effects on the hands until the animation is over.
 void CAkumu::Punch() {
 	D3DVECTOR place;
 	PushMatrix();
@@ -278,8 +269,7 @@ void CAkumu::Punch() {
 
 // Address: 0x000CE110
 // Status: matching
-// State 13: counts the frames of the effect and stops it; goes to state 14 when
-// the action named by the field at 0x128 is gone.
+// After 180 frames the hits are forgotten. The rest begins once the blast is gone.
 void CAkumu::FireBlast() {
 	if (this->hits > 0) {
 		this->counter++;
@@ -303,7 +293,6 @@ void CAkumu::FireBlast() {
 
 // Address: 0x000CE1A0
 // Status: matching
-// State 19: waits 120 frames, then goes to state 16.
 void CAkumu::LieForward() {
 	if (++this->counter > 0x78) {
 		this->state = STATE_GET_UP_FORWARD;
@@ -315,7 +304,6 @@ void CAkumu::LieForward() {
 
 // Address: 0x000CE1E0
 // Status: matching
-// State 22: waits 120 frames, then goes to state 15.
 void CAkumu::LieBackward() {
 	if (++this->counter > 0x78) {
 		this->state = STATE_GET_UP_BACKWARD;
@@ -327,7 +315,7 @@ void CAkumu::LieBackward() {
 
 // Address: 0x000CE220
 // Status: matching
-// States 21 and 24 (the table has this address twice): goes to state 19 when the animation has ended.
+// Of STATE_LAND_FORWARD and STATE_LAND_RIGHT
 void CAkumu::LandForward() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_FORWARD;
@@ -337,7 +325,7 @@ void CAkumu::LandForward() {
 
 // Address: 0x000CE240
 // Status: matching
-// States 18 and 26 (the table has this address twice): goes to state 22 when the animation has ended.
+// Of STATE_LAND_BACKWARD and STATE_LAND_LEFT
 void CAkumu::LandBackward() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BACKWARD;
@@ -347,7 +335,6 @@ void CAkumu::LandBackward() {
 
 // Address: 0x000CE260
 // Status: matching
-// State 27: stops the effect and goes to state 28.
 void CAkumu::Tagged() {
 	this->state = STATE_VANISH;
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -359,7 +346,6 @@ void CAkumu::Tagged() {
 
 // Address: 0x000CE2A0
 // Status: matching
-// State 28: after 60 frames marks the owner beaten and gone.
 void CAkumu::Vanish() {
 	if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
 		if (++this->counter > 0x3C) {
@@ -370,10 +356,8 @@ void CAkumu::Vanish() {
 
 // Address: 0x000CE2D0
 // Status: matching
-// What the object does when the player has touched it: turns the touch into
-// a direction (state 0x11, 0x14, 0x17 or 0x19 by the normal of the contact),
-// starts the effect and the sound of the hit, and returns TRUE; FALSE when
-// nothing touched it or the player has no boost.
+// A player with a boost who touches the body throws it, in the direction of the push, and the first two hits
+// leave an effect on the head. TRUE if it was thrown.
 BOOL CAkumu::ReactToBoostTouch() {
 	if (this->body.results != NULL) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
@@ -457,14 +441,13 @@ BOOL CAkumu::ReactToBoostTouch() {
 
 // Address: 0x000CE5A0
 // Status: matching
-// Sets the colliders of the body (and of the hands in states 5 and 6) from the
-// model and offers them to the collision manager; the body's mask depends on
-// whether the player has a boost.
+// Queues the body while the player is noticed, and the hands while it punches. A player with a boost meets it
+// as an enemy, any other is slammed.
 void CAkumu::UpdateColliders() {
 	UINT flags = this->owner->flags;
 	if ((flags & FLAG_NOTICED) && !(flags & FLAG_THROWN)) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
-		// The boost test in a local puts the no-boost block first, as in the original.
+		// in a variable of its own: in the if it compiles differently
 		int hasBoost = player != NULL && player->boostTimer > 0;
 		if (!hasBoost) {
 			this->body.mask1 = 1 << eCOLLIDERTYPE_SLAM;
@@ -496,7 +479,7 @@ void CAkumu::UpdateColliders() {
 
 // Address: 0x000CE6F0
 // Status: matching
-// Turns the object toward the point, by at most 0x222 per frame.
+// Turns the owner to the point by at most 3 degrees a frame.
 void CAkumu::TurnToward(D3DVECTOR * target) {
 	D3DVECTOR direction;
 	int angles[3];
@@ -508,9 +491,8 @@ void CAkumu::TurnToward(D3DVECTOR * target) {
 
 // Address: 0x000CE770
 // Status: matching
-// Moves the object toward the point, speeding up to 1.5277778, and returns
-// the distance that is left; it never leaves the player more than 200 units
-// from where it was made.
+// Moves the owner towards the point, up to 1.53 a frame and never more than 200 from its home, and
+// returns the distance left.
 float CAkumu::MoveTowardPoint(D3DVECTOR * target) {
 	D3DVECTOR forward;
 	D3DVECTOR next;
@@ -540,8 +522,7 @@ float CAkumu::MoveTowardPoint(D3DVECTOR * target) {
 
 // Address: 0x000CE8B0
 // Status: matching
-// Moves the object by its speed and its fall, never below the height at which
-// it was made, and keeps it within 200 units of that place.
+// Moves the thrown owner by its speed and its fall, never below its home nor more than 200 from it.
 void CAkumu::StepWithFall() {
 	D3DVECTOR target = this->owner->position;
 	D3DVECTOR direction;
@@ -568,8 +549,7 @@ void CAkumu::StepWithFall() {
 
 // Address: 0x000CE9D0
 // Status: matching
-// Takes the models of its file, makes the two cloths from the models 12 and 13, the two motions, the three
-// colliders, the tag and the point of the sounds.
+// The cloths are the models 12 and 13.
 CAkumu::CAkumu(CMissionObject * owner) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_AKUMU, 0, 0);
 	this->models = file->models;
@@ -701,9 +681,7 @@ extern D3DVECTOR g_beamOffset;
 // Address: 0x002165E0
 D3DVECTOR g_beamOffset = { -0.002f, 0.506f, -0.9143f };
 
-// The states by their number (the field at 0x08). The table lists the address
-// of 0x000CE220 and of 0x000CE240 twice: the linker folded the identical
-// bodies of two states each.
+// By STATE_*. The landings to the side are the ones forward and backward.
 // Address: 0x002165F0
 AkumuState g_akumuStates[29] = {
 	&CAkumu::Start, &CAkumu::WaitForPlayer, &CAkumu::ReturnHome, &CAkumu::Pause,
@@ -718,8 +696,6 @@ AkumuState g_akumuStates[29] = {
 
 // Address: 0x000CEC70
 // Status: matching
-// Stops the sound and the effect, takes the point, the tag and the colliders
-// back and deletes the models.
 CAkumu::~CAkumu() {
 	this->owner->StopSoundHandle(&this->soundHandle);
 	if (this->headEffect >= 0) {
@@ -751,7 +727,8 @@ CAkumu::~CAkumu() {
 
 // Address: 0x000CED90
 // Status: matching
-// Slot 0, once per frame: plays the voice when the player comes up to its height, runs the state, steps the cloth, sets the colliders and the tag.
+// Notices the player who comes up to its height, runs the state, and poses the model, the cloths and the
+// colliders. The tag can be sprayed after two hits.
 void CAkumu::Update() {
 	if (this->owner->position.y - 15.0f < g_missionPlayer->playerPosition.y) {
 		if (!(this->owner->flags & FLAG_NOTICED)) {
@@ -805,8 +782,7 @@ void CAkumu::Update() {
 
 // Address: 0x000CEF60
 // Status: matching
-// State 1: once the object is seen, goes to the state that the animation
-// of its kind starts with.
+// The next attack of the sequence begins when the player is noticed.
 void CAkumu::WaitForPlayer() {
 	if (this->owner->flags & FLAG_NOTICED) {
 		this->animationState = g_sequenceAnimations[this->sequenceIndex];
@@ -817,8 +793,6 @@ void CAkumu::WaitForPlayer() {
 
 // Address: 0x000CEFA0
 // Status: matching
-// State 2: as state 1; until it is seen the object goes toward its place and
-// goes to state 1 when it is within 10 units of it.
 void CAkumu::ReturnHome() {
 	if (this->owner->flags & FLAG_NOTICED) {
 		this->animationState = g_sequenceAnimations[this->sequenceIndex];
@@ -834,7 +808,6 @@ void CAkumu::ReturnHome() {
 
 // Address: 0x000CF010
 // Status: matching
-// State 3: waits 120 frames, then goes to state 1.
 void CAkumu::Pause() {
 	if (++this->counter > 0x78) {
 		this->state = STATE_WAIT_FOR_PLAYER;
@@ -844,9 +817,7 @@ void CAkumu::Pause() {
 
 // Address: 0x000CF030
 // Status: matching
-// State 4: when the timer has run out goes to state 3 with the next
-// animation; otherwise goes toward the player and attacks (state 5) when it
-// is within 10 units or faces the player within 30.
+// Walks to the player until the timer runs out, and punches within 10 units, or 30 when it faces the player.
 void CAkumu::ChasePlayer() {
 	if (this->timer <= 0) {
 		this->sequenceIndex++;
@@ -889,8 +860,6 @@ void CAkumu::ChasePlayer() {
 
 // Address: 0x000CF170
 // Status: matching
-// State 5: after 30 frames starts the attack: the effects on the hands and
-// the sound, and goes to state 6.
 void CAkumu::WindUpPunch() {
 	if (++this->counter > 30.0f) {
 		D3DVECTOR place;
@@ -923,8 +892,6 @@ void CAkumu::WindUpPunch() {
 
 // Address: 0x000CF2A0
 // Status: matching
-// State 7: when the animation has ended goes to state 8, starts its effect and
-// its sound.
 void CAkumu::StartTrail() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		D3DVECTOR place;
@@ -950,8 +917,7 @@ void CAkumu::StartTrail() {
 
 // Address: 0x000CF370
 // Status: matching
-// State 8: when the animation has ended replaces the action of the trail by a new
-// one and goes to state 9; otherwise keeps the effect on the model.
+// Once it is charged it sends out the homing trail.
 void CAkumu::ChargeTrail() {
 	D3DVECTOR place;
 	PushIdentityMatrix();
@@ -991,9 +957,7 @@ void CAkumu::ChargeTrail() {
 
 // Address: 0x000CF4E0
 // Status: matching
-// State 9: while nothing has touched the object follows the trail to the
-// player and goes to state 10 when it has ended; when something has touched
-// it takes the trail and the effect away.
+// The trail follows the player until it ends; a hit on the body stops it.
 void CAkumu::FireTrail() {
 	if (!this->ReactToBoostTouch()) {
 		D3DVECTOR place;
@@ -1035,8 +999,6 @@ void CAkumu::FireTrail() {
 
 // Address: 0x000CF640
 // Status: matching
-// State 10: when the animation has ended takes the next animation and goes to
-// state 3 (state 2 when the object is not seen).
 void CAkumu::EndTrail() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->sequenceIndex++;
@@ -1054,7 +1016,6 @@ void CAkumu::EndTrail() {
 
 // Address: 0x000CF690
 // Status: matching
-// State 11: when the animation has ended goes to state 12 and starts its sound.
 void CAkumu::StartBlast() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_CHARGE_BLAST;
@@ -1067,8 +1028,6 @@ void CAkumu::StartBlast() {
 
 // Address: 0x000CF6D0
 // Status: matching
-// State 12: when the animation has ended goes to state 13, makes the effect on
-// the model and starts its sound.
 void CAkumu::ChargeBlast() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		D3DVECTOR place;
@@ -1091,7 +1050,7 @@ void CAkumu::ChargeBlast() {
 
 // Address: 0x000CF790
 // Status: matching
-// State 14: waits 120 frames, then takes the first animation again.
+// The sequence of attacks starts over after 120 frames.
 void CAkumu::Rest() {
 	if (++this->counter > 0x78) {
 		this->sequenceIndex = 0;
@@ -1109,8 +1068,7 @@ void CAkumu::Rest() {
 
 // Address: 0x000CF7E0
 // Status: matching
-// State 15: falls; leaves the state for the one
-// of the animation of the kind when the object is seen (state 2 when not).
+// Goes on with the attack of the sequence once it stands.
 void CAkumu::GetUpBackward() {
 	this->position.y = this->owner->verticalSpeed + this->position.y;
 	if (this->animationState != ANIMATION_GET_UP_BACKWARD) {
@@ -1129,7 +1087,6 @@ void CAkumu::GetUpBackward() {
 
 // Address: 0x000CF850
 // Status: matching
-// State 16: as state 15, for the animation 0xC.
 void CAkumu::GetUpForward() {
 	this->position.y = this->owner->verticalSpeed + this->position.y;
 	if (this->animationState != ANIMATION_GET_UP_FORWARD) {
@@ -1148,7 +1105,6 @@ void CAkumu::GetUpForward() {
 
 // Address: 0x000CF8C0
 // Status: matching
-// State 17: falls; goes to state 18 when it is on the ground and the animation has ended.
 void CAkumu::FlyBackward() {
 	this->StepWithFall();
 	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
@@ -1160,7 +1116,6 @@ void CAkumu::FlyBackward() {
 
 // Address: 0x000CF900
 // Status: matching
-// State 20: as state 17, goes to state 21.
 void CAkumu::FlyForward() {
 	this->StepWithFall();
 	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
@@ -1172,7 +1127,6 @@ void CAkumu::FlyForward() {
 
 // Address: 0x000CF940
 // Status: matching
-// State 23: as state 17, goes to state 24.
 void CAkumu::FlyRight() {
 	this->StepWithFall();
 	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
@@ -1184,7 +1138,6 @@ void CAkumu::FlyRight() {
 
 // Address: 0x000CF980
 // Status: matching
-// State 25: as state 17, goes to state 26.
 void CAkumu::FlyLeft() {
 	this->StepWithFall();
 	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
@@ -1196,8 +1149,7 @@ void CAkumu::FlyLeft() {
 
 // Address: 0x000CF9C0
 // Status: matching
-// Makes the state machine for a mission object of this kind and puts the
-// place and the heading of the record into the object.
+// Makes the machine and puts the owner at the place of the record.
 void __cdecl MakeAkumu(CMissionObject * object, MissionRecord * record) {
 	CAkumu * machine = new CAkumu(object);
 	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | eACTFLAG_OPAQUE1 | eACTFLAG_SHADOW2);

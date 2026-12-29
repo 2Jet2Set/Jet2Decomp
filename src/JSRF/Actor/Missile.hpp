@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/Missile.hpp
-Declarations for the object at 0x000E69E0 (see Missile.cpp): the action
-CMissile (vtable 0x001CEDA0, 0x5B0 bytes), a missile that flies straight and then homes on the player, derived from CActBase. The object continues after
-0x000E6F6F; the members that are defined there are only declared.
+CMissile (vtable 0x001CEDA0): a missile that flies straight and then homes on the player.
 */
 
 #ifndef MISSILE_HPP

@@ -1,15 +1,11 @@
 /* JSRF Decompilation: JSRF/Actor/HarrierSlots.cpp
-Object 0x000DB840-0x000DC9EE: the state machine CHarrier (vtable
-0x001CE780, 0x15C bytes) of a mission object that walks a list of points and
-turns toward the player, derived from CPointWalker, the sound callback that
-its factory 0x000DC3D0 stores in the owner, and the factory.
+The pose, the contacts, and two states of CHarrier.
 */
 
 #include <string.h>
 #include "CHarrier.hpp"
 
 
-// The mark of the tag and the tag that the machine registers
 // Address: 0x00217508
 static TagMarkSource g_harrierTagMark = {
 	{ {
@@ -63,7 +59,6 @@ HarrierRecord g_harrierRecord = {
 	0x6B, 1, 350.0f, 6, 0x6B, 1, 0x6B, 0x5A, 0
 };
 
-// The sphere of the collider: three parts of radius 20 along the z axis
 // Address: 0x002176B8
 static ColliderSpherePart g_harrierColliderParts[3] = {
 	{ { 0.0f, 0.0f, -30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HARRIER },
@@ -73,7 +68,7 @@ static ColliderSpherePart g_harrierColliderParts[3] = {
 // Address: 0x00217724
 ColliderSphere g_harrierCollider = { g_harrierColliderParts, 3, { 0.0f, 8.0f, 0.0f, 11.0f } };
 
-// The places of the missiles, of the effects while it hovers and of the effects while it flies (in the model's space)
+// In the space of the model: the missiles, the jets while it hovers, and the jets while it flies
 // Address: 0x0021773C
 static D3DVECTOR g_harrierMissilePlaces[4] = {
 	{ -36.691f, -5.68f, 8.737f },
@@ -92,7 +87,7 @@ static D3DVECTOR g_harrierFlyEffectPlaces[2] = {
 	{ 7.6264f, -1.0618f, 19.7616f }
 };
 
-// The state functions by state number
+// By STATE_*, and from the entry 8 on by MODE_*
 // Address: 0x0021779C
 HarrierState g_harrierStates[12] = {
 	&CHarrier::PlaceAtStart, &CHarrier::WaitForPlayer, &CHarrier::Patrol, &CHarrier::WatchPlayer,
@@ -102,7 +97,7 @@ HarrierState g_harrierStates[12] = {
 
 // Address: 0x000DC490
 // Status: matching
-// Plays the states of the mode and the effects of the owner.
+// Runs the mode, and moves the tag and the effects and the sound of hovering or flying.
 void CHarrier::UpdatePose() {
 	(this->*g_harrierStates[8 + this->mode])();
 	PushIdentityMatrix();
@@ -183,7 +178,7 @@ void CHarrier::UpdatePose() {
 
 // Address: 0x000DC750
 // Status: matching
-// Puts the owner on the position, and catches the tag once it is hit.
+// Once its tag is finished the harrier blows up.
 void CHarrier::UpdateContacts() {
 	this->owner->position = this->position;
 	if (!(this->owner->flags & FLAG_PAINTED)) {
@@ -203,7 +198,6 @@ void CHarrier::UpdateContacts() {
 
 // Address: 0x000DC800
 // Status: matching
-// State 3: turns toward the player.
 void CHarrier::WatchPlayer() {
 	if (!(this->owner->flags & FLAG_RIDDEN)) {
 		Angles angles = this->owner->angles;
@@ -213,6 +207,7 @@ void CHarrier::WatchPlayer() {
 		if (this->mode == MODE_HOLD_FIRE && this->IsPlayerInAttackRange()) {
 			int turn = angles.y - this->owner->angles.y;
 			turn = max(turn, -turn);
+			// a defect: turn is an angle, not a cosine; only an exact aim is below 0.7
 			if ((float)turn > 0.7f) {
 				this->mode = MODE_START_ATTACK;
 			}
@@ -225,7 +220,6 @@ void CHarrier::WatchPlayer() {
 
 // Address: 0x000DC8E0
 // Status: matching
-// State 10 (mode 2): launches a missile from the next of four places every few frames.
 void CHarrier::LaunchMissile() {
 	if (this->IsPlayerInAttackRange()) {
 		this->countdown--;

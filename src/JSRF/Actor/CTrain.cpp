@@ -1,20 +1,10 @@
 /* JSRF Decompilation: JSRF/Actor/CTrain.cpp
-Object 0x000F0CF0-0x000F208F: the class CTrain (vtable 0x001CF02C, 0x1AC
-bytes), derived directly from the abstract CMissionComponent, with the sound
-callback that its factory 0x000F1FC0 stores in the owner and the factory. It
-poses two models (the second also with the animations in pairs), keeps four
-tags, effects on the probes, a sound point and the three sounds of the
-motion; the state machine that the factory makes with it (CTrainMachine,
-0xAC bytes, vtable 0x001CF040) is the next object (CTrainMachine).
-
-The motion of the owner (its speed at 0x5C, a float) is eased toward a
-target by 0x000F1480, which also starts, follows and stops the three sounds
-by the speed and by how far the player is.
+CTrain, the models, tags, effects and sounds of a train. CTrainMachine drives it.
 */
 
 #include <string.h>
 #include "CTrain.hpp"
-#include "CTrainMachine.hpp" // CTrainMachine
+#include "CTrainMachine.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
@@ -192,8 +182,6 @@ static TagData g_rightTag2 = {
 	(eTAGTYPE)3, 0, NULL, NULL, NULL
 };
 
-// The spheres of the two kinds of probes: the first is behind the model, the
-// second in front of it
 // Address: 0x0021AF48
 static ColliderSpherePart g_backProbePart[1] = {
 	{ { 0.0f, 20.0f, -75.0f, 25.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_TRAIN, eENEMY_TRAIN }
@@ -207,8 +195,7 @@ static ColliderSphere g_backProbe = { g_backProbePart, 1, { 0.0f, 20.0f, -75.0f,
 // Address: 0x0021AFA8
 static ColliderSphere g_frontProbe = { g_frontProbePart, 1, { 0.0f, 20.0f, 36.0f, 25.0f } };
 
-// The parts of the models (LoadMeshMatrix) that the effects and tags sit on,
-// and the places in the space of those parts
+// The bones that the tags, the spheres and the effects sit on, and the places there
 // Address: 0x0021AFC0
 static int g_tagPartsModel2[4] = { 1, 1, 2, 2 };
 // Address: 0x0021AFD0
@@ -260,8 +247,7 @@ static D3DVECTOR g_lastSparkPlace[1] = {
 
 // Address: 0x000F0CF0
 // Status: matching
-// The sound for an event of the owner (the callback that the factory stores
-// in it): the events 3 and 58 give the same sound, 3 on another bank.
+// The sound for an event of the owner
 int __cdecl PlayTrainSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(13);
 	int id;
@@ -303,8 +289,7 @@ int __cdecl PlayTrainSound(int event, D3DVECTOR * position) {
 
 // Address: 0x000F0DE0
 // Status: matching
-// Counts the tags that are painted over and updates the rest; one that has just been finished puts up an
-// effect and stops the sounds. With all four finished the train is beaten.
+// A finished tag explodes, and the train flees while one is being painted. Beaten once all four are finished.
 void CTrain::LateUpdate() {
 	CMissionObject * owner = this->owner;
 	if (!(owner->flags & eOBJECTFLAG_BEATEN)) {
@@ -352,9 +337,6 @@ void CTrain::LateUpdate() {
 
 // Address: 0x000F0F70
 // Status: matching
-// Slot 2: poses the models with the tags' fractions and offsets (the second model,
-// or the third one when the owner is beaten, with the animations 20 and
-// 21), then draws the tags and the sound point at the owner's place.
 void CTrain::Draw(unsigned phase) {
 	if (phase == eDRAWPHASE_OPAQUE1) {
 		float scale = this->tagFractions[0] + this->tagFractions[0];
@@ -399,7 +381,7 @@ void CTrain::Draw(unsigned phase) {
 
 // Address: 0x000F1170
 // Status: matching
-// Slot 3: as slot 2, without the tags and the sound point.
+// As Draw, without the markers of the tags
 void CTrain::DrawFreezeCam(unsigned phase) {
 	if (phase == eDRAWPHASE_OPAQUE1) {
 		float scale = this->tagFractions[0] + this->tagFractions[0];
@@ -431,8 +413,7 @@ void CTrain::DrawFreezeCam(unsigned phase) {
 
 // Address: 0x000F12E0
 // Status: matching
-// Poses the two models with the first two animations and then with each
-// animation that is playing on top (the frames in pairs for the second).
+// The ride, with what the four effects and the two guns play laid over it
 void CTrain::PoseModels() {
 	PoseTreeAtTime(this->model->meshes, this->pose, 0, this->animations[0], this->baseFrame);
 	PoseTreeAtTime(this->model2->meshes, this->pose2, 0, this->animations[1], this->baseFrame);
@@ -453,8 +434,6 @@ void CTrain::PoseModels() {
 
 // Address: 0x000F13D0
 // Status: matching
-// Puts the probes on the parts of the model, queues them and poses the
-// collision of the object.
 void CTrain::PlaceProbes() {
 	PushMatrix();
 	ColliderSphereQuery * query = &this->queries[0];
@@ -474,9 +453,7 @@ void CTrain::PlaceProbes() {
 
 // Address: 0x000F1480
 // Status: matching
-// Eases the speed of the owner toward the target that goes with how far the
-// player is and starts, follows or stops the sounds of the motion (0x37 when
-// it moves, 0x38 when it has just started, 0x39 when the player is far).
+// Faster while it flees, slower for an attack, and it waits for a player who is more than 300 behind.
 void CTrain::EaseSpeed() {
 	float limit;
 	float step;
@@ -544,9 +521,7 @@ void CTrain::EaseSpeed() {
 
 // Address: 0x000F16C0
 // Status: matching
-// The update when the owner is beaten: poses the first model with the
-// animation 20, finishes the effects of the tags and puts the effect 0x34 on
-// the four parts, then poses the collision with that animation.
+// The wreck stands still, with an effect where each tag was.
 void CTrain::UpdateWreck() {
 	PushMatrix();
 	this->model->Animate(this->animations[0x14], 0.0f);
@@ -668,9 +643,6 @@ CTrain::~CTrain() {
 
 // Address: 0x000F1C30
 // Status: matching
-// Slot 0: poses the models, puts the effects of the trail, of the sparks and
-// of the tags and queues the probes. When the owner is beaten it
-// only runs UpdateWreck.
 void CTrain::Update() {
 	if (this->owner->flags & eOBJECTFLAG_BEATEN) {
 		this->UpdateWreck();
@@ -762,8 +734,6 @@ void CTrain::Update() {
 
 // Address: 0x000F1FC0
 // Status: matching
-// Makes the object and its state machine for a mission object and gives the
-// owner its sound callback.
 void __cdecl MakeTrain(CMissionObject * owner) {
 	CTrain * object = new CTrain(owner);
 	CTrainMachine * machine = new CTrainMachine(owner);

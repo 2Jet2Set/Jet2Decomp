@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CFireKaijin.hpp
-Declarations for the object at 0x000D7CF0 (see CFireKaijin.cpp): the state
-machine CFireKaijin (vtable 0x001CE63C, 0x1D0 bytes) of a mission object that
-follows a list of points, derived from the abstract base CMissionComponent.
+CFireKaijin (vtable 0x001CE63C): the component of an enemy that walks a list of points and sprays flames at
+the targets of a point.
 */
 
 #ifndef CFIREKAIJIN_HPP

@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CHarrier.cpp
-Object 0x000DB840-0x000DC9EE: the state machine CHarrier (vtable
-0x001CE780, 0x15C bytes) of a mission object that walks a list of points and
-turns toward the player, derived from CPointWalker, the sound callback that
-its factory 0x000DC3D0 stores in the owner, and the factory.
+CHarrier, a jet that flies a list of points, watches the player and launches missiles.
 */
 
 #include <string.h>
@@ -17,8 +14,7 @@ extern PointWalkParams g_harrierParams;
 extern HarrierRecord g_harrierRecord;
 // Address: 0x000DB840
 // Status: matching
-// The sound for an event of the owner (the callback that MakeHarrier stores in
-// it).
+// The sound for an event of the owner, -1 for those it has none for
 int __cdecl PlayHarrierSound(int event, D3DVECTOR * point) {
 	D3DVECTOR * position = point;
 	int group = g_missionGeometry->GetSoundGroup(7);
@@ -133,7 +129,7 @@ void CHarrier::Draw(unsigned phase) {
 		g_missionGeometry->UpdatePointSprite(this->point);
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
-		// kept in shown: tested in the if itself, the two arms would change places
+		// in a variable of its own: in the if it compiles differently
 		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;
 		if (shown) {
 			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
@@ -181,7 +177,8 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 		RotateZ(this->owner->angles.z);
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
-		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;   // in a flag of its own, as in Draw
+		// as in Draw
+		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;
 		if (shown) {
 			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else if (this->visibility == eVISIBILITY_FADES) {
@@ -212,7 +209,6 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 
 // Address: 0x000DBF00
 // Status: matching
-// Puts the object on its first point, still, and lets it turn.
 void CHarrier::PlaceAtStart() {
 	CPointWalker::PlaceAtStart();
 	this->nextPlace = 0;
@@ -224,7 +220,7 @@ void CHarrier::PlaceAtStart() {
 
 // Address: 0x000DBF40
 // Status: matching
-// Walks toward the current point; stops when the point is reached.
+// Flies to the point and stops there.
 void CHarrier::Patrol() {
 	float scaled = this->points[this->index].speed * 10000.0f;
 	this->AdjustSpeed(scaled * 4.6296295e-06f);
@@ -239,7 +235,7 @@ void CHarrier::Patrol() {
 
 // Address: 0x000DBFA0
 // Status: matching
-// State 4: turns toward the point; after 180 frames, and once the turn is done, goes on to state 2.
+// Turns to the point for 180 frames at least.
 void CHarrier::TurnToPoint() {
 	Angles angles = this->owner->angles;
 	D3DVECTOR direction;
@@ -255,7 +251,6 @@ void CHarrier::TurnToPoint() {
 
 // Address: 0x000DC030
 // Status: matching
-// State 5: the tag is finished, the harrier explodes.
 void CHarrier::BlowUp() {
 	PushMatrix();
 	TranslateCoord(&this->owner->position.x);
@@ -284,7 +279,7 @@ void CHarrier::BlowUp() {
 
 // Address: 0x000DC120
 // Status: matching
-// State 6: waits, then hides the owner.
+// Hides the model after 5 frames, ends after 120.
 void CHarrier::HideAfterBlast() {
 	this->counter++;
 	if (this->counter > 0x78) {
@@ -298,7 +293,6 @@ void CHarrier::HideAfterBlast() {
 
 // Address: 0x000DC160
 // Status: matching
-// State 7: deletes the owner.
 void CHarrier::Remove() {
 	CActBase * owner = this->owner;
 	if (owner != NULL) {
@@ -310,7 +304,6 @@ void CHarrier::Remove() {
 
 // Address: 0x000DC1A0
 // Status: matching
-// State 9 (mode 1).
 void CHarrier::StartAttack() {
 	this->owner->flags |= FLAG_SHOOTS;
 	this->counter = 0;
@@ -319,7 +312,6 @@ void CHarrier::StartAttack() {
 
 // Address: 0x000DC1C0
 // Status: matching
-// State 11 (mode 3).
 void CHarrier::Rearm() {
 	this->owner->flags &= ~FLAG_SHOOTS;
 	this->countdown--;
@@ -330,8 +322,7 @@ void CHarrier::Rearm() {
 
 // Address: 0x000DC1F0
 // Status: matching
-// When the first rider is the player and there is more than one point, turns to the next point (state 4);
-// then registers the collision.
+// Ridden by the player, the jet turns to its next point.
 void CHarrier::UpdateCollision() {
 	ObjectCollisionNode * collision = this->objectCollision.collision;
 	int * actId = &collision->riders[0].actId;
@@ -357,11 +348,7 @@ void CHarrier::UpdateCollision() {
 
 // Address: 0x000DC290
 // Status: matching
-// Both turns are limited by the member, read back behind its store: the
-// first read is the stored value copied to the next scratch register, the
-// second a load behind the call.
-// Turns the object toward the direction by a limited angle; TRUE when it is
-// within the distance of the point.
+// Turns by turnSpeed, which grows to maxTurn and never passes what is left. TRUE within reachDistance.
 BOOL CHarrier::TurnTowardPoint(int * angles, float distance, float * direction) {
 	if (distance < this->params->reachDistance) {
 		return TRUE;
@@ -387,7 +374,7 @@ BOOL CHarrier::TurnTowardPoint(int * angles, float distance, float * direction) 
 
 // Address: 0x000DC360
 // Status: matching
-// TRUE when the player is within the height and the range of the attack.
+// Within 40 of its height and attackRange
 BOOL CHarrier::IsPlayerInAttackRange() {
 	D3DVECTOR offset;
 	vDiff(&offset, &g_missionPlayer->playerPosition, &this->owner->position);
@@ -402,8 +389,6 @@ BOOL CHarrier::IsPlayerInAttackRange() {
 
 // Address: 0x000DC3D0
 // Status: matching
-// Makes the machine for a mission object and hands the owner its sound
-// callback.
 void __cdecl MakeHarrier(CMissionObject * owner, MissionRecord * record) {
 	CHarrier * machine = new CHarrier(owner);
 	machine->owner = owner;

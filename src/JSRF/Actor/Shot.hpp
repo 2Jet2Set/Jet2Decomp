@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/Shot.hpp
-Declarations for the object at 0x000C4CF0 (see Shot.cpp): the base
-class CShot (vtable 0x001CDE60, 0x100 bytes) of the shots of the enemies and the four classes derived from it (vtables 0x1CDEB0, 0x1CDF00,
-0x1CDF50 and 0x1CDFA0): a position, a destination, a direction with its
-angles, and a cylinder collider.
+CShot (vtable 0x001CDE60) and the four shots derived from it (vtables 0x001CDEB0, 0x001CDF00, 0x001CDF50 and
+0x001CDFA0).
 */
 
 #ifndef SHOT_HPP

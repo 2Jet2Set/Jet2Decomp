@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CHomingTrail.cpp
-Object 0x000CFA90-0x000D067F: the effect CHomingTrail (vtable 0x001CE3B8)
-and the strip CHomingTrailStrip (vtable 0x001CE3F8) of which it owns eight.
+CHomingTrail, an attack of eight trails, and CHomingTrailStrip, one of them.
 */
 
 #include <string.h>
@@ -9,7 +8,6 @@ and the strip CHomingTrailStrip (vtable 0x001CE3F8) of which it owns eight.
 #include "../Files/Files.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-// The sphere of the colliders of the strips (radius 1 in a sphere of radius 2)
 // Address: 0x002166B8
 static ColliderSpherePart g_trailSpherePart = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_AKUMU };
 // Address: 0x002166DC
@@ -18,7 +16,6 @@ static ColliderSphere g_trailSphere = { &g_trailSpherePart, 1, { 0.0f, 0.0f, 0.0
 // Address: 0x000D01A0
 // Status: matching
 CHomingTrail::CHomingTrail(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position) : CActBase(lpParent, ActID, Flags) {
-	// The file in a local fixes which register keeps this.
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_AKUMU, 0, 0);
 	this->texture = file->textureKeys[11];
 	this->state = STATE_GROWS;
@@ -82,7 +79,6 @@ void CHomingTrail::SetEndpoints(D3DVECTOR * start, D3DVECTOR * end) {
 
 // Address: 0x000CFB40
 // Status: matching
-// Whether bit 0 of the flags is clear.
 BOOL CHomingTrail::IsNotEnded() {
 	if (!(this->flags & FLAG_ENDED)) {
 		return TRUE;
@@ -101,9 +97,7 @@ void CHomingTrail::RequestStop() {
 
 // Address: 0x000CFB70
 // Status: matching
-// The strip of the effect that leaves its start in the direction. The handle
-// stays uninitialized when the mission manager does not exist (the
-// destructor then tests garbage).
+// handle stays unset without the effect manager, and the destructor would read it.
 CHomingTrailStrip::CHomingTrailStrip(CHomingTrail * owner, D3DVECTOR * direction, int phase) {
 	this->owner = owner;
 	this->points[0] = owner->start;
@@ -131,9 +125,7 @@ CHomingTrailStrip::CHomingTrailStrip(CHomingTrail * owner, D3DVECTOR * direction
 
 // Address: 0x000D0410
 // Status: matching
-// Follows the effect: copies its start into the first point, extends the
-// trail while it is short and offers the points near the player to the
-// collision manager (at most ten).
+// Extends the trail for 600 frames. Up to ten of its points near the player get colliders.
 void CHomingTrailStrip::UpdateStrip() {
 	this->points[0] = this->owner->start;
 	if (this->owner->frames < 600) {
@@ -226,8 +218,7 @@ CHomingTrailStrip::~CHomingTrailStrip() {
 
 // Address: 0x000CFCE0
 // Status: matching
-// Draws the strip: a ribbon of two vertices per point (and a closing pair),
-// written in the scratch pad and copied into the buffer.
+// A strip of two vertices per point, which faces the camera
 void CHomingTrailStrip::DrawStrip() {
 	HomingTrailVertex * vertex = (HomingTrailVertex *)&g_scratchPad;
 	DWORD colour = ((int)(this->owner->alpha * 255.0f) << 24) | 0xFFFFFF;
@@ -295,8 +286,7 @@ void CHomingTrailStrip::DrawStrip() {
 
 // Address: 0x000CFFE0
 // Status: matching
-// Extends the trail by a point (1.62 along the direction), turning the
-// direction toward the end of the effect first.
+// Adds a point 1.62 ahead, after a turn towards the attack's end by turnRate at most.
 void CHomingTrailStrip::ExtendTrail() {
 	UINT frames = this->owner->frames;
 	D3DVECTOR toEnd;
@@ -330,7 +320,7 @@ void CHomingTrailStrip::ExtendTrail() {
 
 // Address: 0x000D0140
 // Status: matching
-// Sways the turn rate once the trail is longer than 30 points.
+// After 30 points the turn rate sways between 1 and 3 degrees.
 void CHomingTrailStrip::SwayTurnRate() {
 	if ((double)this->owner->frames > 30.0) {
 		this->turnRate = 0x16C - (int)(Cos(this->phase) * -182.0f);

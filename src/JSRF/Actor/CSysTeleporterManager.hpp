@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CSysTeleporterManager.hpp
-Teleporters and the members tested against them (global g_TeleporterManager).
+CSysTeleporterManager: the teleporters of a stage and the members tested against them.
 */
 
 #ifndef CSYSTELEPORTERMANAGER_HPP

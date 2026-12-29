@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/FireKaijinAnimation.cpp
-A separate object: functions of CFireKaijin call forward into it, and a function never lies below a callee of its own object.
+The animations of CFireKaijin, an object of its own.
 */
 
 #include <string.h>
@@ -7,7 +7,7 @@ A separate object: functions of CFireKaijin call forward into it, and a function
 #include "../Core/KeyframeAnimation.hpp"
 
 
-// The animation states by state number (0xE0)
+// By ANIMATION_*
 // Address: 0x002173C0
 static RouteState g_fireKaijinAnimationStates[13] = {
 	&CFireKaijin::PlayStand, &CFireKaijin::PlayWalk, &CFireKaijin::PlayRaise, &CFireKaijin::PlaySpray,
@@ -16,7 +16,7 @@ static RouteState g_fireKaijinAnimationStates[13] = {
 	&CFireKaijin::HoldLastFrame
 };
 
-// The animation (by its index in the file) that PlayTagged changes each one to
+// What PlayTagged plays for each animation of the file
 // Address: 0x002173F8
 static int g_fireKaijinTaggedAnimations[34] = {
 	0, 1, 17, 17, 17, 17, 17, 0, 1, 17, 0, 17, 1, 17, 17, 17, 17, 17, 17, 17,
@@ -25,9 +25,7 @@ static int g_fireKaijinTaggedAnimations[34] = {
 
 // Address: 0x000D97D0
 // Status: matching
-// Starts the animation state when it changes, runs it, and sets the poses: the
-// animation (blended with a second one and two overlays) into pose2, and pose2
-// blended into pose1.
+// Restarts when the animation has changed. A quarter of the new pose goes into the one that is drawn.
 void CFireKaijin::UpdateAnimation() {
 	int state = this->animationState;
 	if (state != this->lastAnimationState) {
@@ -57,9 +55,7 @@ void CFireKaijin::UpdateAnimation() {
 
 // Address: 0x000D9920
 // Status: matching
-// The stores follow the member order (animation, blend, then the frames).
-// Part of the walking animation: the speed of the owner blends the walk into
-// the animation, and the walk frame runs on.
+// The faster he walks, the more of animation 6 is in it.
 void CFireKaijin::UpdateWalk() {
 	float speed = this->owner->speed;
 	this->animation = this->animations[22];
@@ -85,8 +81,7 @@ void CFireKaijin::UpdateWalk() {
 
 // Address: 0x000D9A10
 // Status: matching
-// Overlay animation for turning: which way the angle to the owner's heading
-// turns (AngleDifference) picks the animation.
+// The step of a turn, laid over the animation
 void CFireKaijin::SetTurnOverlay() {
 	int turn = g_missionGeometry->AngleDifference(this->angle, this->owner->angles.y);
 	if (turn != 0) {
@@ -104,8 +99,6 @@ void CFireKaijin::SetTurnOverlay() {
 
 // Address: 0x000D9A90
 // Status: matching
-// Animation state 0: stands (animation 16) and fades the blend out; moves on
-// to state 1 when the owner has moved.
 void CFireKaijin::PlayStand() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		PoseTreeAtTime(this->models[0]->meshes, (Motion *)this->pose3, 0, (Motion *)this->pose1, 0.0f);
@@ -128,6 +121,7 @@ void CFireKaijin::PlayStand() {
 		}
 		this->weight_blend = this->blendLeft;
 	}
+	// a defect: a move along x or z alone gives 0
 	if ((this->owner->position.x - this->lastOwnerPosition.x) * (this->owner->position.z - this->lastOwnerPosition.z) != 0.0f) {
 		this->animationState = ANIMATION_WALK;
 	}
@@ -135,8 +129,6 @@ void CFireKaijin::PlayStand() {
 
 // Address: 0x000D9BA0
 // Status: matching
-// Animation state 1: the walk (animation 22), blended in from the pose that
-// the previous state left; back to state 0 when the owner stops.
 void CFireKaijin::PlayWalk() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		PoseTreeAtTime(this->models[0]->meshes, (Motion *)this->pose3, 0, (Motion *)this->pose1, 0.0f);
@@ -170,7 +162,7 @@ void CFireKaijin::PlayWalk() {
 
 // Address: 0x000D9CD0
 // Status: matching
-// Animation state 2 (animation 7, plays once and then holds); the pitch of the aim (0x54) adds an overlay (10 when it is negative, 13 when it is positive).
+// The pitch of the aim bends him down or up.
 void CFireKaijin::PlayRaise() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[7];
@@ -204,7 +196,7 @@ void CFireKaijin::PlayRaise() {
 
 // Address: 0x000D9DA0
 // Status: matching
-// Animation state 3, as state 2 with animation 8 that plays on.
+// As PlayRaise, over and over
 void CFireKaijin::PlaySpray() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[8];
@@ -236,7 +228,6 @@ void CFireKaijin::PlaySpray() {
 
 // Address: 0x000D9E60
 // Status: matching
-// Animation state 4 (animation 9, plays once).
 void CFireKaijin::PlayLower() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[9];
@@ -253,7 +244,6 @@ void CFireKaijin::PlayLower() {
 
 // Address: 0x000D9ED0
 // Status: matching
-// Animation state 5 (animation 5, plays once and returns to state 0).
 void CFireKaijin::PlayGetUpLeft() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[5];
@@ -268,7 +258,6 @@ void CFireKaijin::PlayGetUpLeft() {
 
 // Address: 0x000D9F30
 // Status: matching
-// Animation state 6 (animation 4, plays once and returns to state 0).
 void CFireKaijin::PlayGetUpRight() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[4];
@@ -283,7 +272,6 @@ void CFireKaijin::PlayGetUpRight() {
 
 // Address: 0x000D9F90
 // Status: matching
-// Animation state 7 (animation 18, plays once and holds).
 void CFireKaijin::PlayFlyRight() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[18];
@@ -298,7 +286,6 @@ void CFireKaijin::PlayFlyRight() {
 
 // Address: 0x000D9FF0
 // Status: matching
-// Animation state 8 (animation 19, plays once and goes on to state 6).
 void CFireKaijin::PlayLandRight() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[19];
@@ -313,7 +300,6 @@ void CFireKaijin::PlayLandRight() {
 
 // Address: 0x000DA050
 // Status: matching
-// Animation state 9 (animation 20, plays once and holds).
 void CFireKaijin::PlayFlyLeft() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[20];
@@ -328,7 +314,6 @@ void CFireKaijin::PlayFlyLeft() {
 
 // Address: 0x000DA0B0
 // Status: matching
-// Animation state 10 (animation 21, plays once and goes on to state 5).
 void CFireKaijin::PlayLandLeft() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		this->animation = this->animations[21];
@@ -343,8 +328,7 @@ void CFireKaijin::PlayLandLeft() {
 
 // Address: 0x000DA110
 // Status: matching
-// Animation state 11: swaps the animation for the one that g_fireKaijinTaggedAnimations gives
-// for it, plays that once and goes on to state 12.
+// Plays what g_fireKaijinTaggedAnimations gives for the current animation.
 void CFireKaijin::PlayTagged() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		for (UINT i = 0; i < 0x17; i++) {
@@ -364,7 +348,6 @@ void CFireKaijin::PlayTagged() {
 
 // Address: 0x000DA1A0
 // Status: matching
-// Animation state 12 (table only): holds the last frame.
 void CFireKaijin::HoldLastFrame() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
 		int frames = this->animation->frames;

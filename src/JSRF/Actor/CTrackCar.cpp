@@ -1,18 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CTrackCar.cpp
-Object 0x000ACFB0-0x000ADE88: CTrackCar (vtable
-0x001CD6E8, a car that follows a track of its owner): destructor, draw list,
-helpers, constructor, scalar deleting destructor, Exec0Default, the contact
-test and Exec1Default.
-
-Order. The class is written constructor, destructor, Exec0Default, the contact
-test, Exec1Default, the draw list, then the helpers. The constructor and the
-three functions behind the destructor each call something defined further
-down, so they wait and come out last in that order, the scalar deleting
-destructor behind the constructor.
-
-The object stores vtable 0x001CD6E8 in the destructor at 0x000ACFB0 and the
-constructor at 0x000AD4B0, which share the unwind entry 0x001881B8, after the
-pair 0x00188178 and 0x00188198 of CTumblingStageObjects.
+CTrackCar, a car that follows a track of its CCarGroup.
 */
 
 #include <string.h>
@@ -117,8 +104,7 @@ CTrackCar::~CTrackCar() {
 
 // Address: 0x000AD7C0
 // Status: matching
-// Keeps the last position, follows the owner's track, plays its sound every 600 frames while it is parked, then
-// queues the sphere and, while moving, the box collider.
+// Moves the car and queues its colliders, a box as well while it is fast enough.
 void CTrackCar::Exec0Default() {
 	if (this->model == NULL) {
 		return;
@@ -228,12 +214,8 @@ void CTrackCar::Exec0Default() {
 
 // Address: 0x000ADBE0
 // Status: matching
-// Looks for a contact with the player or an enemy in front of the object, between two directions
-// 20 degrees either side of its heading (0x1C71 = 40 degrees apart). Returns
-// 1 when one is on the side LaneSide expects, 2 when one is on the other
-// side (or the car has ONE_LANE), else 0.
-// side is read uninitialized when that bit is set (it is only compared on the
-// other path), as in the original.
+// Whether the player or an enemy is in front, within 20 degrees: 1 on the side of LaneSide, 2 on the other
+// side or if the car has one lane, 0 for nobody
 UINT CTrackCar::ContactSide(ColliderResult ** results) {
 	D3DVECTOR back;
 	D3DVECTOR left;
@@ -278,8 +260,7 @@ UINT CTrackCar::ContactSide(ColliderResult ** results) {
 
 // Address: 0x000ADD20
 // Status: matching
-// Reacts to the contacts of the sphere: somebody or another car (IsBlockedByCar) in front makes the car play its
-// sound and brake; once parked it drives on when the way is free, and brakes again if it is not.
+// Brakes for somebody or another car in front, and drives on when the way is free.
 void CTrackCar::Exec1Default() {
 	CCarGroup * owner = (CCarGroup *)this->getParentAction();
 	switch (this->state) {
@@ -316,10 +297,7 @@ void CTrackCar::Exec1Default() {
 
 // Address: 0x000AD040
 // Status: matching
-// Draws the car and its second model (tiltedModel). Phases 0, 3 and 8 pose the
-// model's parts (the wheels turn with the heading offsets) and draw it with
-// alpha blending; phases 0, 2, 3, 7 and 8 then store the car's matrix and
-// depth for the next frame.
+// Each phase draws with the matrix that the phase before it stored.
 void CTrackCar::DrawListDefault(unsigned phase) {
 	BOOL blend = g_alphaBlendEnabled;
 	float local[16];
@@ -394,7 +372,6 @@ void CTrackCar::DrawListDefault(unsigned phase) {
 
 // Address: 0x000AD2D0
 // Status: matching
-// Resets the car's position, heading and scale and its speed vectors.
 void CTrackCar::ResetCar() {
 	for (int i = 0; i < 3; i++) {
 		((float *)&this->position)[i] = 0.0f;
@@ -417,7 +394,6 @@ void CTrackCar::ResetCar() {
 
 // Address: 0x000AD340
 // Status: matching
-// Rolls the wheels by the distance moved since the last frame.
 void CTrackCar::RollWheels() {
 	D3DVECTOR delta;
 	delta.x = this->position.x - this->previous.x;
@@ -429,7 +405,7 @@ void CTrackCar::RollWheels() {
 
 // Address: 0x000AD3A0
 // Status: matching
-// Which side of its own lane the other lane lies on: 0 when they meet, 1 or 2 for the two sides.
+// The side on which the other lane lies: 1 or 2, or 0 where the lanes meet
 int CTrackCar::LaneSide() {
 	CCarGroup * owner = (CCarGroup *)this->getParentAction();
 	D3DVECTOR p[3];
@@ -462,8 +438,6 @@ int CTrackCar::LaneSide() {
 // CTrackCar::`scalar_deleting_destructor', generated with the vtable by the
 // constructor.
 
-// Slots 4 to 6, 12 and 15 of CTrackCar: folded with the identical bodies of
-// CFallingStageObjects (see FallingStageObjectsExec.cpp).
 inline void CTrackCar::Exec0Event() {
 	this->Exec0Default();
 }

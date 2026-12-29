@@ -1,14 +1,12 @@
 /* JSRF Decompilation: JSRF/Actor/CExpandingBlast.cpp
-Object 0x000D0680-0x000D0A7D: the attack CExpandingBlast (vtable 0x001CE400)
-and the function that makes one (0x000D09E0).
+CExpandingBlast, a blast that grows and fades.
 */
 
 #include "CExpandingBlast.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-// The sphere of the collider (the radius at 0x0C of the bounds is set by the
-// constructor and scaled by every update)
+// The radius of its bounds comes from the model.
 // Address: 0x002166F4
 static ColliderSpherePart g_blastSpherePart = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_AKUMU };
 // Address: 0x00216718
@@ -50,8 +48,7 @@ CExpandingBlast::~CExpandingBlast() {
 
 // Address: 0x000D0800
 // Status: matching
-// Plays the animation, flickers the texture of the second model and keeps the
-// collider at the radius that the scale gives while the blast is bright.
+// The sphere grows with the model and counts while the blast is bright.
 void CExpandingBlast::Exec0Default() {
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		this->SetDelete(this);
@@ -79,8 +76,7 @@ void CExpandingBlast::Exec0Default() {
 
 // Address: 0x000D08F0
 // Status: matching
-// Draw 12 stores the depth for sorting; draw 13 turns the models to the
-// current view and draws them.
+// The models face the camera.
 void CExpandingBlast::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {

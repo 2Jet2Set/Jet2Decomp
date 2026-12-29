@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CRibbon.hpp
-Declarations for the object at 0x000F37B0 (see CRibbon.cpp): the action
-CRibbon (vtable 0x001CF058, 0x11F0 bytes), a ribbon of marks drawn along
-a list of points, derived from CActBase, which the states of CTrainMachine add
-points to and which CreateRibbon makes.
+CRibbon (vtable 0x001CF058): a ribbon of marks along a list of points, which CTrainMachine adds.
 */
 
 #ifndef CRIBBON_HPP

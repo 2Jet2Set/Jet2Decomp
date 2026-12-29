@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CHeli.hpp
-Declarations for the object at 0x000E03A0 (see CHeli.cpp): the state
-machine CHeli (vtable 0x001CE804, 0x138 bytes) of a mission object that
-walks a list of points and aims at the player, derived from CPointWalker.
+CHeli (vtable 0x001CE804): the machine of a helicopter that flies a list of points and aims at the player.
 */
 
 #ifndef CHELI_HPP

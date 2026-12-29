@@ -1,17 +1,11 @@
 /* JSRF Decompilation: JSRF/Actor/CSearchLight.cpp
-Object 0x000E3720-?: the mission object CSearchLight (vtable 0x001CED20, 16
-slots, second vtable 0x001CED18 at 0x44; 0x22C bytes), a member of the group
-that the factory 0x000E4E10 makes for a mission object, the sound callback
-that the factory stores in its owner, and the machine of the group
-(CLightBeams, vtable 0x001CED6C: its methods start at 0x000E5030 and are not
-written in this file yet). It derives from CActBase and from CMissionMember, like CSquadEnemy, but overrides only the slots below.
+CSearchLight, a member of a group of search lights, and the function that makes the group.
 */
 
 #include "CSearchLight.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-// The mark of the tag and the tag that the object registers
 // Address: 0x002188E8
 static TagMarkSource g_searchLightTagMark = {
 	{ {
@@ -55,7 +49,7 @@ static TagData g_searchLightTag = {
 	(eTAGTYPE)0, 0, NULL, NULL, NULL
 };
 
-// A sphere collider that no code of this object uses
+// Nothing uses it.
 // Address: 0x00218A48
 ColliderSpherePart g_spareSphereParts[1] = {
 	{ { 0.0f, 5.0f, 0.0f, 5.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_OBJECT, eENEMY_SEARCHLIGHT }
@@ -63,7 +57,7 @@ ColliderSpherePart g_spareSphereParts[1] = {
 // Address: 0x00218A6C
 ColliderSphere g_spareSphere = { g_spareSphereParts, 1, { 0.0f, 5.0f, 0.0f, 5.0f } };
 
-// The cylinder that the members register for their collisions
+// The beam; its ends are set in each frame
 // Address: 0x00218A84
 static ColliderCylinderPart g_memberCylinderParts[1] = {
 	{ { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 10.0f, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_OBJECT, eENEMY_SEARCHLIGHT }
@@ -78,7 +72,7 @@ static D3DVECTOR g_muzzleOffset = { -6.6f, -0.84f, -13.9f };
 // Address: 0x00218AE4
 D3DVECTOR4 g_drawSphereTemplate = { 0.0f, 0.0f, 0.0f, 300.0f };
 
-// The points that the two collision objects of a member are moved to
+// The two rails of the lamp, in the space of its model
 // Address: 0x00218AF4
 static D3DVECTOR g_longRailNormals[3] = {
 	{ 0.270837f, 0.94984f, 0.156368f },
@@ -104,8 +98,7 @@ static D3DVECTOR g_shortRailPoints[2] = {
 
 // Address: 0x000E3720
 // Status: matching
-// The sound for an event of the owner (the callback that MakeSearchLight stores
-// in it).
+// The sound for an event of the owner
 int __cdecl PlaySearchLightSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(0x10);
 	int id;
@@ -394,7 +387,6 @@ void CSearchLight::EnterFinished() {
 	g_missionGeometry->ShowDefeatedCount();
 }
 
-// The empty state 5: folded into the identical body at 0x00011C90.
 void CSearchLight::StayFinished() {
 }
 
@@ -555,9 +547,7 @@ void CSearchLight::ShootAtPlayer() {
 
 // Address: 0x000E4370
 // Status: matching
-// Turns the light toward its target: the tilt and the turn follow
-// the direction (in the frame of the model) at the speed of +0x144. Returns
-// how far the turn still has to go.
+// Turns the lamp up to turnSpeed towards the target. Returns how far the turn still has to go.
 int CSearchLight::TurnToTarget() {
 	PushMatrix();
 	TranslateCoord(&this->position.x);
@@ -600,10 +590,8 @@ int CSearchLight::TurnToTarget() {
 
 // Address: 0x000E4C20
 // Status: matching
-// Aims (state 1) when the beam's cylinder touches the player and goes back to the sweep (3) when it no longer
-// does. Then takes probeTo, the end of the beam, out of the walls: traced from both ends, it goes to the
-// middle of the two contacts; with one contact only, 10 along the normal, or against it when the wall was
-// found from the far end.
+// Shoots while the beam touches the player, else sweeps. Where the beam meets a wall it ends inside it,
+// halfway between the contacts found from its two ends.
 void CSearchLight::TraceBeam() {
 	if (this->cylinderQuery.results != NULL) {
 		if (this->state != STATE_SHOOT_AT_PLAYER) {
@@ -659,8 +647,7 @@ void CSearchLight::TraceBeam() {
 
 // Address: 0x000E4540
 // Status: matching
-// Finds the contact with the greatest distance among the hits of the stage and
-// of the objects; returns 1 if it is one of the objects.
+// TRUE if it is a SegmentObjectHit.
 int CSearchLight::FindFarthestContact(SegmentHits * hits, void * * best) {
 	float farthest = 0.0f;
 	int object = 0;
@@ -687,8 +674,7 @@ int CSearchLight::FindFarthestContact(SegmentHits * hits, void * * best) {
 
 // Address: 0x000E4E10
 // Status: matching
-// Makes the machine of the group and one member for each record, hands the
-// owner the sound callback and links the members into a path.
+// A lamp for each record, in one list; CLightBeams draws their beams.
 void __cdecl MakeSearchLight(CMissionObject * owner, PathRecords * record) {
 	PathRecord * entry = record->records;
 	CMissionMember * prev = NULL;

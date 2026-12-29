@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CTank.hpp
-Declarations for the object at 0x000EDB00 (see CTank.cpp): the state
-machine CTank (vtable 0x001CEFAC, 0x3C8 bytes) of a mission object that
-fights with a model, a second tag and effects on four probes of the collision
-manager, derived from CPointWalker.
+CTank (vtable 0x001CEFAC): the machine of a tank that drives a list of points, aims its turret and shoots at
+the player.
 */
 
 #ifndef CTANK_HPP

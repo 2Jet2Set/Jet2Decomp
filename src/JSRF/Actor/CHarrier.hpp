@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CHarrier.hpp
-Declarations for the object at 0x000DB840 (see CHarrier.cpp): the state
-machine CHarrier (vtable 0x001CE780, 0x15C bytes) of a mission object that
-walks a list of points and turns toward the player, derived from CPointWalker.
+CHarrier (vtable 0x001CE780): the machine of a jet that flies a list of points, watches the player and
+launches missiles.
 */
 
 #ifndef CHARRIER_HPP

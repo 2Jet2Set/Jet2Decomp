@@ -74,21 +74,19 @@ void CPeople::Draw() {
 
 // Address: 0x000C30C0
 // Status: matching
-// State 3: steps the animation, round to the start at its end.
 void CPeople::Stand() {
 	this->StepFrame(this->animation, &this->frame);
 }
 
 // Address: 0x000C3100
 // Status: matching
-// State 4: steps the animation to its last frame.
 void CPeople::PlayToEnd() {
 	stepToEnd(this->animation, &this->frame);
 }
 
 // Address: 0x000C3140
 // Status: matching
-// State 5: the time to fly by variant, the sound, the box.
+// How long it flees depends on the variant; Flee ends variant 3 itself.
 void CPeople::StartFleeing() {
 	this->frame = 0.0f;
 	this->state = STATE_FLEE;
@@ -107,8 +105,7 @@ void CPeople::StartFleeing() {
 
 // Address: 0x000C31B0
 // Status: matching
-// State 6: flies on along its heading and lands when the animation ends, or already at frame 23 (variant 3)
-// or 17 (the kinds 0x28 to 0x2F).
+// Variant 3 ends at frame 23, the kinds 0x28 to 0x2F at frame 17.
 void CPeople::Flee() {
 	if (!(this->flags & FLAG_SEEN)) {
 		this->state = STATE_PLACE;
@@ -162,7 +159,6 @@ void CPeople::Flee() {
 
 // Address: 0x000C3350
 // Status: matching
-// State 7: plays the animation to its last frame and goes on to state 8 with another.
 void CPeople::PlayLanding() {
 	if (!(this->flags & FLAG_SEEN)) {
 		this->state = STATE_PLACE;
@@ -178,7 +174,6 @@ void CPeople::PlayLanding() {
 
 // Address: 0x000C33C0
 // Status: matching
-// State 8: plays the animation in a loop.
 void CPeople::StayLanded() {
 	if (!(this->flags & FLAG_SEEN)) {
 		this->state = STATE_PLACE;
@@ -189,8 +184,7 @@ void CPeople::StayLanded() {
 
 // Address: 0x000C3410
 // Status: matching
-// Moves the object to its target on the ground: takes the height of the floor there, turns along a wall, and
-// falls where there is no floor.
+// To the target: on the floor there, along a wall, or down where there is no floor
 void CPeople::MoveOnGround() {
 	D3DVECTOR from;
 	D3DVECTOR to;
@@ -286,9 +280,7 @@ void CPeople::MoveAlongPath() {
 
 // Address: 0x000C36F0
 // Status: matching
-// Once the object is neither starting nor flying: when the nearest player
-// comes, picks a variant that differs from the last, the animation of it and
-// the speed to fly with.
+// When the nearest player comes, takes another variant than the last, and a speed by the player's.
 void CPeople::TryFlee() {
 	int add = 0;
 	if (this->state == STATE_FLEE) {
@@ -301,6 +293,7 @@ void CPeople::TryFlee() {
 			if (this->distance < 18.0f) {
 				add = 2;
 			}
+			// a defect: the first time variant is what the heap left
 			while (this->variant == this->lastVariant) {
 				this->variant = StepRng(&g_peopleShared->random) % 3 + add;
 			}
@@ -325,7 +318,6 @@ void CPeople::TryFlee() {
 
 // Address: 0x000C3800
 // Status: matching
-// State 2: moves along the path.
 void CPeople::Walk() {
 	this->position = this->target;
 	this->MoveAlongPath();
@@ -334,8 +326,7 @@ void CPeople::Walk() {
 
 // Address: 0x000C2480
 // Status: matching
-// Finds the nearest player, keeps the heading (except while flying or
-// vanishing) and runs the function of the state.
+// Runs the state with the nearest player found. The heading stays while it flees.
 void CPeople::Update() {
 	this->distance = 1000.0f;
 	this->nearest = 0;
@@ -387,8 +378,7 @@ void CPeople::DrawOutline() {
 
 // Address: 0x000C2630
 // Status: matching
-// State 0: takes the first point of the path and the angles of the record, the
-// speed of its variant and the animation, and starts at a random frame.
+// Goes to the start of the path, at a random frame of its animation.
 void CPeople::Place() {
 	this->position = *this->record->path;
 	this->target = *this->record->path;
@@ -420,8 +410,7 @@ void CPeople::WaitUnseen() {
 
 // Address: 0x000C2730
 // Status: matching
-// Makes the box that the object sweeps between its positions and queries the
-// collisions of it; without a speed the results are cleared.
+// None while it stands still or nobody sees it
 void CPeople::QueryCollisions() {
 	if ((this->speed == 0.0f && this->vy == 0.0f) || !(this->flags & FLAG_SEEN)) {
 		this->query.results.objectResultCnt = 0;
@@ -443,8 +432,7 @@ void CPeople::QueryCollisions() {
 
 // Address: 0x000C2840
 // Status: matching
-// Takes the place and the heading from a stage triangle that was hit: the
-// object goes three times the horizontal slope on.
+// Sets the target 3 off the wall, and turns along it, the way it goes.
 void CPeople::AlignToStageHit(SegmentStageHit * hit) {
 	PaddedVector forward;
 	PaddedVector slope;
@@ -469,7 +457,7 @@ void CPeople::AlignToStageHit(SegmentStageHit * hit) {
 
 // Address: 0x000C2900
 // Status: matching
-// The same for a triangle of an object.
+// As AlignToStageHit
 void CPeople::AlignToObjectHit(SegmentObjectHit * hit) {
 	PaddedVector forward;
 	PaddedVector slope;
@@ -494,7 +482,7 @@ void CPeople::AlignToObjectHit(SegmentObjectHit * hit) {
 
 // Address: 0x000C29C0
 // Status: matching
-// How visible the object is: 0 not at all, 1 near (up to 15), 2 up to 300, 3 beyond. FLAG_SEEN says it is seen.
+// Sets FLAG_SEEN while it is in view and nearer than 400.
 int CPeople::GetVisibility(CModel * object) {
 	int result;
 	D3DVECTOR4 sphere = object->wholeMesh->sphere;
@@ -548,8 +536,7 @@ BOOL CPeople::IsPlayerComing() {
 
 // Address: 0x000C2B70
 // Status: matching
-// Turns the object to the side of the nearest player (angle + a half turn)
-// and chooses the animation for its kind and variant.
+// Faces the player and jumps aside, to the side of nearestSide. Variant 3 runs ahead of the player instead.
 void CPeople::TurnToPlayerSide(int angle) {
 	int turned = angle + 0x8000;
 	if (this->nearestSide > 0.0f) {
@@ -598,9 +585,7 @@ void CPeople::TurnToPlayerSide(int angle) {
 
 // Address: 0x000C2DE0
 // Status: matching
-// Turns towards the next point of the path; tells whether the object is
-// there (within the radius of the table). tolerance is the original's
-// float read from 0x00215E7C.
+// TRUE at the next point of the path. On the way it makes room for a player within 12.
 BOOL CPeople::TurnToPathPoint() {
 	PaddedVector toPoint;
 	D3DVECTOR cross;
@@ -638,7 +623,7 @@ void CPeople::StepFrame(Motion * animation, float * frame) {
 	}
 }
 
-// Steps a frame up to the last one of the animation; FALSE once it is there.
+// FALSE once the last frame is reached
 static inline BOOL stepToEnd(Motion * animation, float * frame) {
 	if (*frame < (float)animation->frames - 1.0f) {
 		*frame += 0.5f;

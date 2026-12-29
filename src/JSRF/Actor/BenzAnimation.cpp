@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/BenzAnimation.cpp
-Object 0x000D62C0-0x000D7CEA: the sound helper of the owner and the mission
-object CBenz (vtable 0x001CE5F0, 0x2E0 bytes) that walks a list of
-points and bounces off the stage, derived from CPointWalker.
+CBenz::UpdateAnimations, an object of its own.
 */
 
 #include <string.h>
@@ -9,7 +7,6 @@ points and bounces off the stage, derived from CPointWalker.
 #include "../Core/KeyframeAnimation.hpp"
 
 void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
-// The mark of the tag and the tag that the machine registers
 // Address: 0x00216F18
 static TagMarkSource g_benzTagMark = {
 	{ {
@@ -53,13 +50,11 @@ TagData g_benzTag = {
 	eTAGTYPE_SS, 0, NULL, NULL, NULL
 };
 
-// The parameters of the walk
 // Address: 0x00217078
 CarWalkParams g_benzParams = {
 	0.055555556f, 2.3148148f, 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, 0x222, 1.3333334f, 0x10, 100.0f, 0
 };
 
-// The three spheres of the collider and the collider itself
 // Address: 0x002170A8
 static ColliderSpherePart g_benzColliderParts[3] = {
 	{ { -10.0f, 3.0f, -20.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_BENZ },
@@ -69,8 +64,7 @@ static ColliderSpherePart g_benzColliderParts[3] = {
 // Address: 0x00217114
 ColliderSphere g_benzCollider = { g_benzColliderParts, 3, { 0.0f, 3.0f, -20.0f, 13.0f } };
 
-// The corners of the boxes that are tested against the stage, above (0x0021712C)
-// and below (0x0021715C) the object
+// The corners of the car, above and on the floor
 // Address: 0x0021712C
 D3DVECTOR g_benzBoxTops[4] = {
 	{ -6.0f, 5.0f, -18.0f },
@@ -86,12 +80,11 @@ D3DVECTOR g_benzFeet[4] = {
 	{ 6.0f, 0.0f, 18.0f }
 };
 
-// State tables in the original data (not defined here).
 extern PointWalkerState g_benzStates[];
 
 // Address: 0x000D79E0
 // Status: matching
-// Plays the walk and the turn, blended by how fast the object speeds up and turns.
+// Plays the drive by the speed, and on top how the car leans when it speeds up and turns.
 void CBenz::UpdateAnimations() {
 	if (this->owner->flags & eOBJECTFLAG_HIDDEN) {
 		return;

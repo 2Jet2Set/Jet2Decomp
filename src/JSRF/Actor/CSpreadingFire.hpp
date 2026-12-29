@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CSpreadingFire.hpp
-Declarations for the object at 0x000DA1E0 (see CSpreadingFire.cpp): the action
-CSpreadingFire (vtable 0x001CE658, 0x6C4 bytes) that burns where the flame
-jet hit the stage, spreads flame by flame and plays its sound.
+CSpreadingFire (vtable 0x001CE658): a fire that spreads flame by flame from where a CFlameJet hit the stage,
+with a sound that follows the newest flame.
 */
 
 #ifndef CSPREADINGFIRE_HPP

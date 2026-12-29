@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CSysPortalManager.hpp
-Portals and the members tested against them (global g_PortalManager, statically
-initialized; the object of CSysPortalManager.cpp).
+CSysPortalManager: the portals of a stage and the members tested against them.
 */
 
 #ifndef CSYSPORTALMANAGER_HPP

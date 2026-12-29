@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CPeopleList.cpp
-Object 0x000C3860-0x000C3B5F: the action CPeopleList (vtable 0x001CDD60).
+CPeopleList, the action that runs and draws the people of a stage.
 */
 
 #include "CPeopleList.hpp"
@@ -7,8 +7,7 @@ Object 0x000C3860-0x000C3B5F: the action CPeopleList (vtable 0x001CDD60).
 
 // Address: 0x000C3860
 // Status: matching
-// Makes an element for each record of the table, up to a kind of 0xFF or above 0x30, and links them in order.
-// A variant of 0x28 or more is skipped; the kinds 0x21 and 0x22 are birds.
+// The list ends at kind 0xFF or above 0x30. The kinds 0x21 and 0x22 are birds.
 CPeopleList::CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PeoplePathRecord * table)
 	: CActBase(lpParent, ActID, Flags) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_SORTED2);
@@ -45,7 +44,6 @@ CPeopleList::CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Peop
 
 // Address: 0x000C3970
 // Status: matching
-// Frees the elements.
 CPeopleList::~CPeopleList() {
 	PeopleElement * element = this->first;
 	while (element != NULL) {
@@ -55,14 +53,12 @@ CPeopleList::~CPeopleList() {
 	}
 }
 
-// Slot 10: folded into the identical body at 0x000AECC0.
 inline void CPeopleList::Exec0FreezeCam() {
 	this->Exec0Default();
 }
 
 // Address: 0x000C39E0
 // Status: matching
-// Runs the elements that are nearer than 400.
 void CPeopleList::Exec0Default() {
 	for (PeopleElement * element = this->first; element != NULL; element = element->next) {
 		if (element->cameraDistance < 400.0f) {
@@ -73,8 +69,7 @@ void CPeopleList::Exec0Default() {
 
 // Address: 0x000C3A20
 // Status: matching
-// Runs the second phase of the elements that are not further than 400 and
-// are active (bit 0 set, bit 1 clear).
+// Those that are seen and stand in their place
 void CPeopleList::Exec1Default() {
 	for (PeopleElement * element = this->first; element != NULL; element = element->next) {
 		if (element->cameraDistance <= 400.0f && (element->flags & 2) == 0 && (element->flags & 1) != 0) {
@@ -87,9 +82,7 @@ void CPeopleList::Exec1Default() {
 // Status: matching
 // pad is not used. The frame shows that the function names an aligned global (docs/compiler.md, "Frames with EBP");
 // the scratch pad is the one that others take a pointer to, but which it was is not certain.
-// The draw phase 7 only sets the depth. Otherwise every element is drawn,
-// then the shadows of those of visibility 2 with one blend setting, then the outlines of those
-// not further than 50 with another.
+// All of them, then the shadows, then the outlines of those within 50
 void CPeopleList::DrawListDefault(unsigned phase) {
 	ScratchPad * pad = &g_scratchPad;
 	if (phase == 7) {
@@ -121,7 +114,6 @@ void CPeopleList::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Slots 11, 12 and 15: bodies that the linker folded into other objects.
 inline void CPeopleList::Exec1FreezeCam() {
 	this->Exec1Default();
 }

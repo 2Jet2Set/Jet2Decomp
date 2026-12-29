@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/ThrownPickup.cpp
-Object 0x000C6690-0x000C6B8F: the pickup that flies off, CThrownPickup (vtable
-0x001CE030, an action that makes a CPickupList of one pickup and moves it),
-and the function that throws two of them.
+CThrownPickup, a pickup that flies off, and the function that throws two of them.
 */
 
 #include <string.h>
@@ -15,9 +13,7 @@ void __fastcall PopMatrix() throw();
 
 // Address: 0x000C6690
 // Status: matching
-// A pickup of a type at a position, flying along the velocity: its CPickupList
-// is made at once. The locals are declared ahead of the first store and the position of
-// the pickup is copied after the query mask, radius and list count, as in the original.
+// The pickup itself is a CPickupList of one, made here.
 CThrownPickup::CThrownPickup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * velocity, DWORD type)
 	: CActBase(lpParent, ActID, Flags) {
 	MissionBinPickupList list;
@@ -41,7 +37,6 @@ CThrownPickup::CThrownPickup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, 
 
 // Address: 0x000C67A0
 // Status: matching
-// Puts the box of the query around the pickup at its position.
 void CThrownPickup::PlaceQueryBox() {
 	PushMatrix();
 	TranslateCoord(&this->position.x);
@@ -57,9 +52,7 @@ void CThrownPickup::PlaceQueryBox() {
 
 // Address: 0x000C6820
 // Status: matching
-// Bounces off the contact of the query (losing 30% of the velocity) and moves
-// the pickup out of it; falls when there is none; ends after a time once it
-// has bounced twice.
+// Loses 30% of its speed at each contact, and comes to rest a second after the second one.
 void CThrownPickup::Bounce() {
 	BOOL touched = FALSE;
 	if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
@@ -115,8 +108,7 @@ void __cdecl SpawnPickupPair(D3DVECTOR * position, D3DVECTOR * direction) {
 
 // Address: 0x000C6A90
 // Status: matching
-// Gives the pickup its position while it flies, and moves it on; ends
-// after 1200 frames or when its CPickupList is gone.
+// Ends after 1200 frames, or when the pickup is taken.
 void CThrownPickup::Exec0Default() {
 	CPickupList * list = (CPickupList *)g_lpActMan->GetAction(this->pickupList);
 	if (list == NULL) {

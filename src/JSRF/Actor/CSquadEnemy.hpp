@@ -1,11 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CSquadEnemy.hpp
-Declarations for the object at 0x000C7240 (see CSquadEnemy.cpp): the
-enemy-like mission objects of the stage. CSquadEnemy (vtable 0x001CE1C8, 77
-slots) is the base of many classes in other objects (their vtables share
-slots 0x000C9280 ... 0x000CBC80); it derives from CActBase and from
-CMissionMember (the member of CMissionObject.hpp, vtable 0x001CE1B8), which
-sits at offset 0x44 and holds the fields up to 0xBB. Offsets in the comments
-of CSquadEnemy are from the start of the whole object.
+CSquadEnemy (vtable 0x001CE1C8, that of CMissionMember 0x001CE1C0): an enemy that keeps its place in a
+formation, dives at the player and clings to them. It is the base of the squads' members.
 */
 
 #ifndef CSQUADENEMY_HPP

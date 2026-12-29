@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CKigurumi.hpp
-Declarations for the object at 0x000E2070 (see CKigurumi.cpp): the mission
-object CKigurumi (vtable 0x001CE980, 0x3D0 bytes), one of a squad that the
-factory 0x000E27F0 makes for a mission object, derived from CSquadEnemy.
+CKigurumi (vtable 0x001CE980): a CSquadEnemy in a costume, which a player with a boost knocks off.
 */
 
 #ifndef CKIGURUMI_HPP

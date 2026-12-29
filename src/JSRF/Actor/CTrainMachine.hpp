@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CTrainMachine.hpp
-Declarations for the object at 0x000F2090 (see CTrainMachine.cpp): the state
-machine CTrainMachine (vtable 0x001CF040, 0xAC bytes) of the mission object, a
-sibling of CSquadAttack (MissionMachine) on the abstract base CAttackMachine. It
-runs the four effects/animations of the model of the object with the vtable
-0x001CF02C (CTrain) from a table of 32 states.
+CTrainMachine (vtable 0x001CF040): the attack of a train, 32 states that move CTrain.
 */
 
 #ifndef CTRAINMACHINE_HPP

@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/TrackCarGroup.hpp
-Declarations for the object at 0x000ACDB0 (0x000ACDB0-0x000AD79F plus the scalar
-deleting destructor at 0x000AD7A0): the constructor, destructor and helpers of
-the action with vtable 0x001CD6E8 (CTrackCar, a car that follows a track of
-its owner). Its Exec0Default, Exec1Default and the contact test follow in
-TrackCarMethods (0x000AD7C0-0x000ADE88), which belongs to the same object; the two
-files declare the class separately until they are merged.
+CTrackCar (vtable 0x001CD6E8), a car that follows a track, and CCarGroup, which makes the cars of a track.
 */
 
 #ifndef TRACKCARGROUP_HPP

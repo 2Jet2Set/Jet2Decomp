@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CExpandingBlast.hpp
-Declarations for the object at 0x000D0680 (see CExpandingBlast.cpp): the attack
- CExpandingBlast (vtable 0x001CE400, 0x98 bytes), a blast that grows
-with its animation, flickers through eight textures and fades, with a damage sphere
-of the same size.
+CExpandingBlast (vtable 0x001CE400): a blast of CAkumu that grows with its animation, flickers through eight
+textures and fades, with a sphere of its size that hurts the player.
 */
 
 #ifndef CEXPANDINGBLAST_HPP

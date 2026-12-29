@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CBenz.hpp
-Declarations for the object at 0x000D62C0 (see CBenz.cpp): the sound
-helper of the owner and the mission object CBenz (vtable 0x001CE5F0,
-0x2E0 bytes) that drives a list of points and is pushed out of the walls, derived
-from CPointWalker.
+CBenz (vtable 0x001CE5F0): the machine of a car that drives a list of points, chases the player and becomes a
+wreck when it is sprayed.
 */
 
 #ifndef CBENZ_HPP

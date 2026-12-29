@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/TankPose.cpp
-A separate object: functions of CTank call forward into it, and a function never lies below a callee of its own object.
+CTank::PoseTank, an object of its own.
 */
 
 #include <string.h>
@@ -9,11 +9,11 @@ A separate object: functions of CTank call forward into it, and a function never
 
 // Address: 0x000F0690
 // Status: matching
-// Poses the tank: the walk or the attack animation of the fight, the turn and the lean blended over it, and
-// the animation of the second tag.
+// The wheels or the shot, with the turret, the barrel and the hatch laid over it
 void CTank::PoseTank() {
 	UINT flags = this->owner->flags;
 	if (!(flags & eOBJECTFLAG_HIDDEN)) {
+		// a defect: eOBJECTFLAG_TAGGABLE is always set too, so this is never true
 		if (flags == FLAG_DRIVER_FIGHTS) {
 			PoseTreeAtTime(this->models[0]->meshes, this->pose, 0, this->animations[5], this->walkFrame);
 			AdvanceMotionFrame(this->animations[5], &this->walkFrame, 0.5f, TRUE);
@@ -24,6 +24,7 @@ void CTank::PoseTank() {
 		} else {
 			PoseTreeAtTime(this->models[0]->meshes, this->pose, 0, this->animations[2], this->frames[1]);
 		}
+		// a defect: turretYaw counts from the heading of the tank, so it isn't to be compared with it
 		if (this->turretYaw != this->owner->angles.y) {
 			float yawFrame = (float)this->turretYaw * 3.0517578e-05f + 1.0f;
 			PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->pose, 0, this->animations[3], yawFrame);

@@ -1,12 +1,7 @@
 /* JSRF Decompilation: JSRF/Actor/CPeople.hpp
-Declarations for the object at 0x000C2010 (see CPeopleBird.cpp): the effect
-classes that CPeopleList (CPeopleList) makes from the 20-byte records of a
-stage table. CPeople (vtable 0x001CDCF8) is the base: an animated
-object that follows a path of points through a state machine of nine
-virtual functions (the state at 0x34 selects one through the table at
-0x00215E50) and is drawn as one of the CModel objects of CPeopleShared.
-CPeopleBird (0xD0 bytes) adds a handle in the effect manager and CPeopleWalker
-(0xCC bytes) adds nothing.
+The people of a stage, which CPeopleList makes from the records of a stage file. CPeople (vtable 0x001CDCF8)
+follows a path of points by a table of states and is drawn with a model of CPeopleShared; CPeopleBird adds an
+effect, CPeopleWalker nothing.
 */
 
 #ifndef CPEOPLE_HPP

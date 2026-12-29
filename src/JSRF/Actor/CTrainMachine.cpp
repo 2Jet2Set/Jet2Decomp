@@ -1,13 +1,11 @@
 /* JSRF Decompilation: JSRF/Actor/CTrainMachine.cpp
-Object 0x000F2090-0x000F37AC: the state machine CTrainMachine (vtable
-0x001CF040, 0xAC bytes) of the mission object, derived from CAttackMachine
-(MissionMachine).
+CTrainMachine, the states of the train that the player fights.
 */
 
 #include "CTrainMachine.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-// The states by number
+// By STATE_*
 // Address: 0x0021B0F0
 static TrainMachineState g_trainStates[32] = {
 	&CTrainMachine::ChooseAttack,
@@ -44,8 +42,7 @@ static TrainMachineState g_trainStates[32] = {
 	&CTrainMachine::EndBothGuns
 };
 
-// The places (on the bones of the model) of the effects, the bones, and the
-// orders in which the effects run
+// The bones for the ribbons, the shots, the effects and the guns, the places there, and the order of the effects
 // Address: 0x0021B170
 static D3DVECTOR g_ribbonPlace = { 0.0f, 71.229f, 56.9943f };
 // Address: 0x0021B17C
@@ -75,8 +72,8 @@ static int g_effectOrder[5] = { 2, 0, 3, 1, -1 };
 
 // Address: 0x000F2090
 // Status: matching
-// State 0: pauses for 60 frames (state 1), then goes to the state 8 when half of the
-// tags are painted, else to the state 2.
+// Pairs of ribbons and one gun after the other in turn; once half of the tags are painted single ribbons,
+// three at a time and both guns.
 void CTrainMachine::ChooseAttack() {
 	CMissionObject * owner = this->owner;
 	this->state = STATE_WAIT;
@@ -87,7 +84,6 @@ void CTrainMachine::ChooseAttack() {
 
 // Address: 0x000F20D0
 // Status: matching
-// State 1: waits for the clock, then goes to the state chosen by the one before.
 void CTrainMachine::Wait() {
 	this->counter--;
 	if (this->counter <= 0) {
@@ -117,8 +113,6 @@ void CTrainMachine::SlowForPair() {
 
 // Address: 0x000F2140
 // Status: matching
-// State 7: when no effect runs and the owner is not done, starts again with the
-// sequence at the state 0x14, else goes back to the state 0.
 void CTrainMachine::EndPairs() {
 	BOOL idle = TRUE;
 	if (this->effectStates[0] != 0) {
@@ -163,7 +157,6 @@ void CTrainMachine::SlowForSingle() {
 
 // Address: 0x000F21F0
 // Status: matching
-// State 13: as state 7, starting again at the state 0xE.
 void CTrainMachine::EndSingles() {
 	BOOL idle = TRUE;
 	if (this->effectStates[0] != 0) {
@@ -208,7 +201,6 @@ void CTrainMachine::SlowForTriple() {
 
 // Address: 0x000F22A0
 // Status: matching
-// State 19: as state 7, starting again at the state 0x1A.
 void CTrainMachine::EndTriples() {
 	BOOL idle = TRUE;
 	if (this->effectStates[0] != 0) {
@@ -253,8 +245,6 @@ void CTrainMachine::SlowForGun() {
 
 // Address: 0x000F2350
 // Status: matching
-// State 25: when both animations are off and the owner is not done, starts again
-// at the state 2, else goes back to the state 0.
 void CTrainMachine::EndGuns() {
 	if (this->gunStates[0] == 0 && this->gunStates[1] == 0) {
 		if ((this->owner->flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0) {
@@ -289,7 +279,6 @@ void CTrainMachine::SlowForBothGuns() {
 
 // Address: 0x000F23E0
 // Status: matching
-// State 31: as state 25, starting again at the state 8.
 void CTrainMachine::EndBothGuns() {
 	if (this->gunStates[0] == 0 && this->gunStates[1] == 0) {
 		if ((this->owner->flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0) {
@@ -304,8 +293,7 @@ void CTrainMachine::EndBothGuns() {
 
 // Address: 0x000F2420
 // Status: matching
-// Lays the ribbon of a part of the model: a new one (create)
-// or a point on the one it made, and the sound that follows it.
+// Starts a new ribbon or adds a point to the last one.
 void CTrainMachine::LayRibbon(int index, BOOL create) {
 	D3DVECTOR position;
 	PushIdentityMatrix();
@@ -330,8 +318,7 @@ void CTrainMachine::LayRibbon(int index, BOOL create) {
 
 // Address: 0x000F2500
 // Status: matching
-// The shot of the state 23: the place of the effect on the bones, the direction
-// it flies in, and the sound.
+// The shot is a rail slider.
 void CTrainMachine::Shoot(int index) {
 	D3DVECTOR direction;
 	D3DVECTOR position;
@@ -355,8 +342,6 @@ void CTrainMachine::Shoot(int index) {
 
 // Address: 0x000F25E0
 // Status: matching
-// Moves the three effects of every kind that runs to their places and the sound
-// of the kind with them.
 void CTrainMachine::MoveEffects() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects == NULL) {
@@ -385,8 +370,7 @@ void CTrainMachine::MoveEffects() {
 
 // Address: 0x000F2710
 // Status: matching
-// The factory 0x000F1FC0 passes the owner and stores it (and the other half of
-// the pair) itself.
+// owner is stored by MakeTrain.
 CTrainMachine::CTrainMachine(CMissionObject * owner) {
 	this->state = STATE_CHOOSE_ATTACK;
 	memset(this->effectStates, 0, sizeof(this->effectStates));
@@ -407,10 +391,8 @@ CTrainMachine::CTrainMachine(CMissionObject * owner) {
 
 // Address: 0x000F2C10
 // Status: matching
-// Runs the state. When the train is beaten it drops its effects and
-// sounds instead; else it advances the animations of the four effects and of the
-// two others, follows them with the sounds and, after the state, brings the
-// state to a resting one when the owner is far away (more than 300) and not done.
+// Runs what the effects and the guns play, then the state. When the player is more than 300
+// away the attack is broken off.
 void CTrainMachine::Exec0() {
 	if (this->owner->flags & eOBJECTFLAG_BEATEN) {
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -723,8 +705,6 @@ CTrainMachine::~CTrainMachine() {
 	this->owner->StopSoundHandle(&this->gunSounds[1]);
 }
 
-// 0x000F2BF0 is the scalar deleting destructor, made for the virtual destructor above.
-
 // Address: 0x000F2850
 // Status: matching
 void CTrainMachine::PlacePairRibbons() {
@@ -784,9 +764,7 @@ void CTrainMachine::ShootBothGuns() {
 
 // Address: 0x000F2970
 // Status: matching
-// Starts (finish 0) or finishes the effect of the kind: the animation of the
-// model that plays while it starts or ends, three effects (the first start) and
-// the sound.
+// Starts what the effect plays, or plays it backwards and ends it if finish is set.
 inline void CTrainMachine::SetEffectState(int index, BOOL finish) {
 	if (finish == 0) {
 		if (this->effectStates[index] != 2) {

@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/CSysPortalManager.cpp
-The object after Timer: the order the compiler emits Timer in ends there.
+CSysPortalManager, which finds the members that cross a portal of the stage.
 */
 
 #include <string.h>
@@ -18,13 +18,11 @@ The object after Timer: the order the compiler emits Timer in ends there.
 CSysPortalManager g_PortalManager;
 
 // Address: 0x002537D0
-// Reference counts of the CMGameGL materials of CreateMaterial
+// How many times each material of CMGameGL::CreateMaterial is in use
 UINT g_materialRefs[0x1000];
 
 // Address: 0x0006F3A0
 // Status: matching
-// State 0 starts the box; state 1 reads the controllers and counts down the
-// timeout. The button sprite animation loops.
 void CMessageBox::Exec0Default() {
 	switch (this->state) {
 	case 0:
@@ -56,8 +54,7 @@ void CMessageBox::Exec0Default() {
 
 // Address: 0x0006F450
 // Status: matching
-// Makes the message box under the sequence, or changes the message of the
-// one shown.
+// Changes the message of the box if there is one.
 void ShowMessage(char * msg, int timeout, DWORD flags, int controller) {
 	if (g_lpActMan->GetAction(eACTID_MESSAGEBOX) == NULL) {
 		new CMessageBox(g_lpActMan->GetAction(eACTID_ACTSEQUENCE), eACTID_MESSAGEBOX, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), msg, timeout, flags, controller);
@@ -145,7 +142,7 @@ void ShowSaveLoadErr() {
 
 // Address: 0x0006F7B0
 // Status: matching
-// Adds a portal made of the two planes of a section and its destination.
+// The section's four corners are the portal, as two triangles.
 Portal * CSysPortalManager::AddPortal(RaceSectionSource * section, D3DVECTOR * destination) {
 	Portal * portal = new Portal;
 	MakeTriangle((float *)&portal->a, (float *)&section->p0, (float *)&section->p3, (float *)&section->p2);
@@ -174,7 +171,7 @@ void CSysPortalManager::freePortal(Portal * portal) {
 
 // Address: 0x0006F860
 // Status: matching
-// Adds a member (CPlayer::CPlayer keeps it).
+// CPlayer keeps the member.
 PortalMember * CSysPortalManager::AddMember() {
 	PortalMember * member = (PortalMember *)operator new(sizeof(PortalMember));
 	member->crossed = FALSE;
@@ -185,8 +182,6 @@ PortalMember * CSysPortalManager::AddMember() {
 	return member;
 }
 
-// Removes a member; folded into the identical method of CSysTeleporterManager
-// (0x0001DEF0).
 void CSysPortalManager::RemoveMember(void * memberToUnlink) {
 	PortalMember * member = (PortalMember *)memberToUnlink;
 	*member->prevNext = member->next;
@@ -200,7 +195,6 @@ void CSysPortalManager::RemoveMember(void * memberToUnlink) {
 
 // Address: 0x0006F890
 // Status: matching
-// Sets a member's line and clears its crossing.
 void CSysPortalManager::SetMemberLine(PortalMember * member, D3DVECTOR * previous, D3DVECTOR * position) {
 	MakeSegment((float *)&member->line, (float *)previous, (float *)position);
 	member->crossed = FALSE;
@@ -208,8 +202,7 @@ void CSysPortalManager::SetMemberLine(PortalMember * member, D3DVECTOR * previou
 
 // Address: 0x0006F8C0
 // Status: matching
-// Marks every member whose line crosses a portal plane from the front, with
-// the portal's destination.
+// A member whose line crosses a portal from the front gets its destination.
 void CSysPortalManager::TestMembers() {
 	for (PortalMember * member = this->members; member != NULL; member = member->next) {
 		for (Portal * portal = this->portals; portal != NULL; portal = portal->next) {

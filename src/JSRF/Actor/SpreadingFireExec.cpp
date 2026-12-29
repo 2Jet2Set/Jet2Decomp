@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/SpreadingFireExec.cpp
-The object after CSpreadingFire: the order the compiler emits CSpreadingFire in ends there.
+The Exec functions of CSpreadingFire, an object of its own.
 */
 
 #include <string.h>
@@ -15,9 +15,8 @@ void CSpreadingFire::Exec1Default() {
 
 // Address: 0x000DA710
 // Status: matching
-// Queues the colliders of the flames near the player, and while the fire
-// spreads picks a flame and tests the segment from it, turned by a random
-// angle and 40 units long, against the stage.
+// The colliders of the flames near the player and, while the fire spreads, a segment of 40 from one of the
+// flames, up to 30 degrees off its direction
 void CSpreadingFire::QueueFlameQueries() {
 	UINT used = 0;
 	if (this->tail != this->head) {

@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CSwingDoors.hpp
-Declarations for the object at 0x000AE6C0 (the action with vtable
-0x001CD770, CSwingDoors): one placed stage object made of two animated
-models that play their motions forwards when something touches it and
-backwards afterwards.
+CSwingDoors (vtable 0x001CD770): a placed stage object of two animated models that play their motions forwards
+when something touches it and backwards afterwards.
 */
 
 #ifndef CSWINGDOORS_HPP

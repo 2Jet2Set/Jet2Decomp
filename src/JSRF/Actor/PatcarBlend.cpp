@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/PatcarBlend.cpp
-The object after CPatcar: the order the compiler emits CPatcar in ends there.
+CPatcar::BlendAnimations, an object of its own.
 */
 
 #include <string.h>
@@ -10,7 +10,7 @@ The object after CPatcar: the order the compiler emits CPatcar in ends there.
 
 // Address: 0x000E93C0
 // Status: matching
-// CBenz::UpdateAnimations for this class, without the test of the state and with the animation of the lights.
+// As CBenz::UpdateAnimations, in every state, and the lights turn.
 void CPatcar::BlendAnimations() {
 	if (this->owner->flags & eOBJECTFLAG_HIDDEN) {
 		return;

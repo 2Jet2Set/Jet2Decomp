@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CProjectile.hpp
-The projectiles of the player's items (vtables 0x001CD120, 0x001CD170,
-0x001CD1C0 and 0x001CD210), the object 0x000862B0-0x000870AD.
-
-The classes are named after their vtables. The virtual
-methods the base class adds (slots 0x40, 0x44 and 0x48) are UpdateFlight,
-CheckHit and DrawGiza.
+CProjectile and its three derived classes, the projectiles of the player's items (vtables 0x001CD120,
+0x001CD170, 0x001CD1C0 and 0x001CD210).
 */
 
 #ifndef CPROJECTILE_HPP

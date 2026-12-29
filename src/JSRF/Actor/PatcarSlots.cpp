@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/PatcarSlots.cpp
-The object after CPatcar: the order the compiler emits CPatcar in ends there.
+The pose, the contacts, and the chase of CPatcar.
 */
 
 #include <string.h>

@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/Ball.hpp
-The class CBall (vtable 0x001CD0C0), an action that moves a ball-like
-object under gravity and bounces it off the stage collision. Its code is the
-object 0x000850C0-0x000862A5 (see the .cpp for the object edges).
+CBall (vtable 0x001CD0C0): a ball that falls, bounces off the stage and follows or homes on a player.
 */
 
 #ifndef BALL_HPP

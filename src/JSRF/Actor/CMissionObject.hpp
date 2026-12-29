@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CMissionObject.hpp
-Declarations for the object at 0x000C5830 (see CMissionObject.cpp): the mission
-object CMissionObject (vtable 0x001CDFF0) and its member
-(CMissionMember, vtable 0x001CE1B8). Moved here from MissionObjectManager.hpp,
-which includes this file.
+CMissionObject (vtable 0x001CDFF0), the action behind an enemy, which runs the machine of its kind, and
+CMissionMember (vtable 0x001CE1B8), a member of its list.
 */
 
 #ifndef CMISSIONOBJECT_HPP

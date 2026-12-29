@@ -1,21 +1,10 @@
 /* JSRF Decompilation: JSRF/Actor/CPlacedKigurumi.cpp
-Object 0x000E2A20-0x000E3085: the class CPlacedKigurumi (vtable 0x001CEAC0, 53
-slots; second vtable 0x001CEAB4 at 0x44; 0x204 bytes), one of the objects that
-the factory 0x000E2F60 makes for a mission object, the sound callback that the
-factory stores in its owner and the factory. It derives from CPlacedEnemy
-(CPlacedEnemy, constructor 0x000F5E70, destructor 0x000F60C0) and overrides
-the slots 16 (0x000E2BF0, the start: its own tag and collider) and 35
-(0x000E2D60: the hit, like CKigurumi::HandleContacts). Its
-constructor is expanded in the factory (a call of 0x000F5E70 and the two
-stores of the vtables); the destructor is the implicit one, 0x000E3080, a
-jump to 0x000F60C0, with the scalar deleting
-destructor 0x000E3060 (slot 0) calling it.
+CPlacedKigurumi, a CPlacedEnemy in a costume, which a player with a boost knocks off.
 */
 
 #include "CPlacedKigurumi.hpp"
 #include "../Files/Files.hpp"
 
-// The mark of the tag and the tag that the object registers
 // Address: 0x002184A8
 static TagMarkSource g_placedKigurumiTagMark = {
 	{ {
@@ -60,7 +49,7 @@ static TagData g_placedKigurumiTag = {
 };
 
 // Address: 0x00218608
-// The numbers of the base class (see g_placedEnemyConfig); not read by any code
+// Nothing reads it.
 PlacedEnemyConfig g_placedKigurumiConfig = {
 	0x12C, 0.9259259f, 1.1574074f, 0.1388889f, 0.023148147f, 0.015277779f, 40.0f, 20.0f, 20.0f, 10.0f, 3.0f,
 	5.0f, 100.0f, 300.0f, 600.0f, 0.055555556f, 1.3888888f, 80.0f, 0x30, 0x1555, 0x38E, 0, 0xB4
@@ -69,7 +58,6 @@ PlacedEnemyConfig g_placedKigurumiConfig = {
 // Address: 0x00218664
 PlacedEnemyDelays g_placedKigurumiDelays = { 120, 1, 100.0f, 6, 6, 1, 30, 90, 0 };
 
-// The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x00218688
 static ColliderSpherePart g_placedKigurumiColliderParts[2] = {
 	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eMISSIONOBJECTKIND_PLACEDKIGURUMI },
@@ -79,7 +67,7 @@ static ColliderSpherePart g_placedKigurumiColliderParts[2] = {
 static ColliderSphere g_placedKigurumiCollider = { g_placedKigurumiColliderParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
 
 // Address: 0x002186E8
-// The places of the effects (the first is the one of the base class)
+// Nothing reads it; the first is g_muzzlePlace.
 D3DVECTOR g_placedEnemyEffectPlaces[2] = {
 	{ 0.055f, -5.0f, -1.18f },
 	{ 0.055f, -6.0f, -1.18f }
@@ -91,8 +79,7 @@ inline void CPlacedEnemy::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000E2A20
 // Status: matching
-// The sound for an event of the owner (the callback that MakePlacedKigurumi stores
-// in it): the events 10 and 16 pick one of a few at random.
+// The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(5);
 	int id;
@@ -144,7 +131,7 @@ int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
 
 // Address: 0x000E2BF0
 // Status: matching
-// Slot 16: as the base class, with its own tag and collider; the tag stays inactive until the armour is knocked off.
+// As CPlacedEnemy's, with a tag and a collider of its own
 void CPlacedKigurumi::PlaceAtStart() {
 	if (this->owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_placedKigurumiTag, -1, -1, TRUE, 1.0f, 1, this->m_ActID, -1);
@@ -185,9 +172,7 @@ void CPlacedKigurumi::PlaceAtStart() {
 
 // Address: 0x000E2D60
 // Status: matching
-// Slot 35: while it has its armour, looks for the contact of the collider that comes
-// from the player (kind 0) and, when the player is boosting, throws the
-// object away from it: like CKigurumi::HandleContacts.
+// A player with a boost throws the enemy and knocks the costume off.
 void CPlacedKigurumi::HandleContacts() {
 	if (this->armour == 0) {
 		CPlacedEnemy::HandleContacts();
@@ -242,8 +227,6 @@ void CPlacedKigurumi::HandleContacts() {
 
 // Address: 0x000E2F60
 // Status: matching
-// Makes an object for each record of the mission object and hands the owner
-// the sound callback.
 void __cdecl MakePlacedKigurumi(CMissionObject * owner, PlacedEnemyRecords * record) {
 	PlacedEnemyRecord * entry = record->records;
 	CMissionMember * prev = NULL;

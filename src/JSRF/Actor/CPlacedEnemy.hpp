@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CPlacedEnemy.hpp
-Declarations for the object at 0x000F4C80 (see CPlacedEnemy.cpp): the mission
-object CPlacedEnemy (vtable 0x001CF220, second vtable 0x001CF214 at 0x44, 0x200
-bytes), the base of at least one class in another object (CPlacedKigurumi,
-CPlacedKigurumi), with the sound callback that its factory stores in the owner.
+CPlacedEnemy (vtable 0x001CF220, that of CMissionMember 0x001CF214): an enemy that stands at its place and
+shoots at the player. CPlacedKigurumi derives from it.
 */
 
 #ifndef CPLACEDENEMY_HPP

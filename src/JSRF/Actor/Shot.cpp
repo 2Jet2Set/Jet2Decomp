@@ -1,30 +1,16 @@
 /* JSRF Decompilation: JSRF/Actor/Shot.cpp
-Object 0x000C4CF0-0x000C582F: the shots of the enemies. The base class
-CShot (vtable 0x001CDE60) and the four classes derived from it (vtables
-0x001CDEB0, 0x001CDF00, 0x001CDF50 and 0x001CDFA0), which draw a model with
-blending and, on a contact or at the end of their time, ask the effect
-manager (CEffectManager) for effects.
-
-Of the slots of the derived classes that the linker folded (identical bodies
-in several vtables), the surviving copy is in the class that the address lies
-in: 0x000C5270 (slot 0x48, all four classes) after the first
-constructor, 0x000C5380 (slot 0x44 of 0x1CDEB0 and 0x1CDF00) after the second,
-0x000C55F0 (slot 0x40 of 0x1CDEB0, 0x1CDF00 and 0x1CDFA0) after the fourth.
-The derived classes declare no destructor: the implicit one (0x000C5800, a
-jump to the base destructor) and its scalar deleting destructor (0x000C5810)
-are shared by the four vtables.
+The shots of the enemies: CShot, which flies on until it hits something or its time is over, and the shots of
+a gun, the helicopter, the tank and CHayashi.
 */
 
 #include <string.h>
 #include "Shot.hpp"
 #include "../Files/Files.hpp"
-#include "../Stage/Explosion.hpp" // MakeExplosion
+#include "../Stage/Explosion.hpp"
 
 // Address: 0x000C4CF0
 // Status: matching
-// A thrown object at the position, going along the direction (normalized;
-// without direction it deletes itself). The heading of the direction is kept
-// as angles, and a cylinder collider is made.
+// Without a direction it deletes itself.
 CShot::CShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CActBase(lpParent, ActID, Flags) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_SORTED3);
@@ -58,7 +44,6 @@ CShot::~CShot() {
 	}
 }
 
-// Slots 12 and 15: bodies that the linker folded into other objects.
 inline void CShot::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
@@ -67,7 +52,6 @@ inline void CShot::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
-// Folded into 0x000C5380 (slot 0x44) and 0x000C5270 (slots 0x48).
 void CRifleShot::OnHit() {
 	if (this->hit != 0) {
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -105,9 +89,6 @@ void CHeliShot::DrawModel() {
 
 // Address: 0x000C4EB0
 // Status: matching
-// Moves (slot 0x40), counts the frames down and, while the collisions are on,
-// queries the stage and the objects along the way and the cylinder collider
-// with the cylinder from the position to the destination.
 void CShot::Exec0Default() {
 	this->Advance();
 	if (--this->framesLeft == 0) {
@@ -140,11 +121,9 @@ void CShot::Exec0Default() {
 
 // Address: 0x000C5040
 // Status: matching
-// Looks for the contact of the movement from the position to the destination
-// when the queries found something; a contact stops the object at the point
-// and keeps the normal. Then the object is where it went.
 void CShot::Exec1Default() {
 	if (this->cylinderQuery.results != NULL) {
+		// a defect: hitNormal stays unset, and OnHit gives it to the effect
 		this->hit = 1;
 	} else if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 		void * record;
@@ -168,8 +147,6 @@ void CShot::Exec1Default() {
 
 // Address: 0x000C5170
 // Status: matching
-// Draws at the position, turned to the heading of the direction and spun
-// (slot 0x48 draws the model); the Z sort value is the transformed origin.
 void CShot::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	if (phase == eDRAWPHASE_DEPTH3) {
@@ -186,7 +163,6 @@ void CShot::DrawListDefault(unsigned phase) {
 
 // Address: 0x000C51D0
 // Status: matching
-// Thrown object 0x1CDEB0: the model 3 of the enemy file 0x12, effect 0x1D.
 CRifleShot::CRifleShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CShot(lpParent, ActID, Flags, position, direction) {
 	this->model = (*(CModel ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[3];
@@ -198,8 +174,6 @@ CRifleShot::CRifleShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVEC
 
 // Address: 0x000C5270
 // Status: matching
-// Slot 0x48 of all four classes (the surviving copy of the identical bodies):
-// draws the model with the additive blend.
 inline void CRifleShot::DrawModel() {
 	g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
@@ -210,7 +184,6 @@ inline void CRifleShot::DrawModel() {
 
 // Address: 0x000C52E0
 // Status: matching
-// Thrown object 0x1CDF00: the model 1 of the enemy file 0x12, effect 0x2D.
 CHeliShot::CHeliShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CShot(lpParent, ActID, Flags, position, direction) {
 	this->model = (*(CModel ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[1];
@@ -222,7 +195,6 @@ CHeliShot::CHeliShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTO
 
 // Address: 0x000C5380
 // Status: matching
-// Slot 0x44 of 0x1CDEB0 and 0x1CDF00 (the surviving copy).
 inline void CHeliShot::OnHit() {
 	if (this->hit != 0) {
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -236,8 +208,6 @@ inline void CHeliShot::OnHit() {
 
 // Address: 0x000C53D0
 // Status: matching
-// Thrown object 0x1CDF50: the model 2 of the enemy file 0x12, 300 frames,
-// a thicker collider, effect 0x2A.
 CTankShell::CTankShell(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CShot(lpParent, ActID, Flags, position, direction) {
 	this->model = (*(CModel ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[2];
@@ -257,7 +227,6 @@ inline void CTankShell::Advance() {
 
 // Address: 0x000C54B0
 // Status: matching
-// A contact makes the effect of MakeExplosion and the sound 0x2B at the position.
 inline void CTankShell::OnHit() {
 	if (this->hit != 0) {
 		MakeExplosion(NULL, &this->position, eEXPLOSION_SMALL);
@@ -269,8 +238,6 @@ inline void CTankShell::OnHit() {
 
 // Address: 0x000C5500
 // Status: matching
-// Thrown object 0x1CDFA0: the model 1 of the enemy file 0x12, effects 0x28
-// at the position and 0x29 two lengths of the direction back.
 CHayashiShot::CHayashiShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CShot(lpParent, ActID, Flags, position, direction) {
 	this->model = (*(CModel ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[1];
@@ -288,7 +255,6 @@ CHayashiShot::CHayashiShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3
 
 // Address: 0x000C55F0
 // Status: matching
-// Slot 0x40 of 0x1CDEB0, 0x1CDF00 and 0x1CDFA0 (the surviving copy).
 inline void CHayashiShot::Advance() {
 	vAddProd(&this->destination, &this->direction, 5.5555553f);
 }
@@ -329,7 +295,6 @@ void __cdecl SpawnShot(CActBase * parent, D3DVECTOR * position, D3DVECTOR * dire
 	}
 }
 
-// Slots 0x40 folded into 0x000C55F0.
 inline void CRifleShot::Advance() {
 	vAddProd(&this->destination, &this->direction, 5.5555553f);
 }
@@ -345,17 +310,12 @@ inline void CHeliShot::Advance() {
 // Address: 0x000C5800
 // Status: matching
 // Symbol: ??1CRifleShot@@UAE@XZ
-// The implicit destructor of the four derived classes: a jump to ~CShot.
+// CRifleShot::~CRifleShot; the other three shots have the same.
 
 // Address: 0x000C5810
 // Status: matching
 // Symbol: ??_GCHayashiShot@@UAEPAXI@Z
-// The scalar deleting destructor of the four derived classes (one body for
-// their vtables). The copy
-// kept lies behind the destructor kept, so it is not the first class's:
-// each class's comes out ahead of its destructor. It calls
-// the implicit destructor 0x000C5800, which is only a jump to the destructor
-// 0x000C4E50 (the derived classes declare no destructor).
+// CHayashiShot::`scalar_deleting_destructor', generated with the vtable; the other three shots have the same.
 
 // Address: 0x002161CC
 ColliderCylinderPart g_shotCylinderParts[1] = {

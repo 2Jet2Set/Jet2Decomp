@@ -1,21 +1,17 @@
 /* JSRF Decompilation: JSRF/Actor/CSysTeleporterManager.cpp
-The object CSysTeleporterManager (vtable at the constructor of the global g_TeleporterManager,
-0x001EBABC), 0x0001DE00-0x0001E13F. It has the design of CSysExitNameRegionManager in front of it
-(ExitNameRegionManager.cpp) and of CSysCameraRegionManager (CSysCameraRegionManager.cpp): add region, remove region,
-add member, remove member, exec, scalar deleting destructor.
+CSysTeleporterManager, which finds the members that cross a teleporter of the stage.
 */
 
 #include "../Event/EventPlayerTypes.hpp"
 #include "../../MUSASHI/CollisionPlane.hpp"
-#include "../Event/CEventCamera.hpp"   // CEventCamera
+#include "../Event/CEventCamera.hpp"
 
 #include "PortalMember.hpp"
 #include "CSysTeleporterManager.hpp"
 
 // Address: 0x0001DE00
 // Status: matching
-// Adds a teleporter: two planes through the corners of the gate (MakeTriangle
-// makes a plane from three points) and the run behind it; returns it.
+// The gate is two triangles; from start to end goes the run behind it.
 Teleporter * CSysTeleporterManager::AddTeleporter(TeleporterSource * source) {
 	Teleporter * teleporter = new Teleporter;
 	MakeTriangle((float *)&teleporter->a, &source->corners[0].x, &source->corners[3].x, &source->corners[2].x);
@@ -32,7 +28,6 @@ Teleporter * CSysTeleporterManager::AddTeleporter(TeleporterSource * source) {
 
 // Address: 0x0001DEA0
 // Status: matching
-// Removes a teleporter.
 void CSysTeleporterManager::freeTeleporter(Teleporter * teleporter) {
 	*teleporter->prevNext = teleporter->next;
 	if (teleporter->next != NULL) {
@@ -45,7 +40,7 @@ void CSysTeleporterManager::freeTeleporter(Teleporter * teleporter) {
 
 // Address: 0x0001E0D0
 // Status: matching
-// Adds a member (CPlayer::CPlayer keeps it).
+// CPlayer keeps the member.
 TeleporterMember * CSysTeleporterManager::AddMember() {
 	TeleporterMember * member = new TeleporterMember;
 	D3DVECTOR zero = { 0.0f, 0.0f, 0.0f };
@@ -61,8 +56,6 @@ TeleporterMember * CSysTeleporterManager::AddMember() {
 // Address: 0x0001DEF0
 // Status: matching
 // Symbol: ?RemoveMember@CSysTeleporterManager@@QAEXPAUTeleporterMember@@@Z
-// Removes a member. The portal and death warp managers have the same method
-// (CSysPortalManager, CSysDeathWarpManager); the linker keeps this copy for all three.
 void CSysTeleporterManager::RemoveMember(TeleporterMember * member) {
 	*member->prevNext = member->next;
 	if (member->next != NULL) {
@@ -75,8 +68,7 @@ void CSysTeleporterManager::RemoveMember(TeleporterMember * member) {
 
 // Address: 0x0001DF30
 // Status: matching
-// Finds, for every member, the last teleporter with a plane whose front the
-// member's line crosses, and takes the run behind it.
+// A member whose line crosses a gate from the front gets the run behind it.
 void CSysTeleporterManager::TestMembers() {
 	for (TeleporterMember * member = this->members; member != NULL; member = member->next) {
 		for (Teleporter * teleporter = this->teleporters; teleporter != NULL; teleporter = teleporter->next) {

@@ -1,15 +1,10 @@
 /* JSRF Decompilation: JSRF/Actor/CZako.cpp
-Object 0x000F46B0-0x000F4C7D: the mission object CZako (vtable
-0x001CF0E0, 0x3CC bytes), one of a squad that the factory 0x000F4A50 makes for
-a mission object, the sound callback that the factory stores in its owner, and
-the factory. It is the sibling of CKeikan (CKeikan) with other
-parameters and other sounds.
+CZako, the small fry of a squad: a CSquadEnemy with parameters and sounds of its own.
 */
 
 #include "CZako.hpp"
 #include "../Files/Files.hpp"
 
-// The mark of the tag and the tag that the squad registers
 // Address: 0x0021B2F0
 static TagMarkSource g_zakoTagMark = {
 	{ {
@@ -62,7 +57,7 @@ static RouteWalkerParams g_zakoParams = {
 // Address: 0x0021B4AC
 static MissionStateParams g_zakoStateParams = { 0xF0, 0xB4, 0x258, 200.0f, NULL };
 
-// The places of the members of a squad of 1 to 5 (one more than the members)
+// The places of 1 to 5 members, and last the one where the next squad of the chain follows
 // Address: 0x0021B4C0
 static D3DVECTOR g_zakoFormation1[2] = {
 	{ 0.0f, 0.0f, -10.0f },
@@ -104,7 +99,6 @@ static D3DVECTOR * g_zakoFormations[5] = { g_zakoFormation1, g_zakoFormation2, g
 // Address: 0x0021B5C4
 static int g_zakoTypeFlags = 0x2239;
 
-// The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x0021B5C8
 static ColliderSpherePart g_zakoBodyParts[2] = {
 	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ZAKO },
@@ -117,7 +111,6 @@ inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
-// Slots 36 and 38: copies of slots 32 and 27 that the linker folded.
 inline void CSquadEnemy::LandRight() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BACKWARD;
@@ -134,8 +127,7 @@ inline void CSquadEnemy::LandLeft() {
 
 // Address: 0x000F46B0
 // Status: matching
-// The sound for an event of the owner (the callback that MakeZako stores in
-// it): the events 10 and 16 pick one of a few at random.
+// The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayZakoSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(3);
 	int id;
@@ -177,7 +169,6 @@ int __cdecl PlayZakoSound(int event, D3DVECTOR * position) {
 	return g_missionPlayer->RequestSound(group, id, position);
 }
 
-// State tables in the original data (not defined here).
 extern SquadEnemyState g_zakoStateTable[30];
 extern SquadEnemyState g_zakoAnimationStateTable[30];
 
@@ -226,7 +217,6 @@ CZako::~CZako() {
 
 // Address: 0x000F4A50
 // Status: matching
-// Makes the squad of a mission object, as MakeArmed does.
 void MakeZako(CMissionObject * owner) {
 	CRouteWalker * walk = new CRouteWalker;
 	CSquadAttack * state = new CSquadAttack;

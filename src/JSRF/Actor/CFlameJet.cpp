@@ -1,22 +1,10 @@
 /* JSRF Decompilation: JSRF/Actor/CFlameJet.cpp
-Object 0x000DAC90-?: the action CFlameJet (vtable 0x001CE6F8) that MakeFlameJet
-makes. 0x000DAC90 calls the base constructor and stores
-the vtable 0x001CE6F8 (exception handler 0x00188CE8), followed by its destructor
-0x000DAD60 (same handler) and the methods 0x000DADD0, 0x000DADE0 (called by the
-machine CFireKaijin in CFireKaijin), 0x000DAE30, 0x000DAED0 and 0x000DAF90.
-The collider of its spheres (0x002174CC, 0x002174F0) is data of this object. It
-continues past 0x000DB0EF: the functions 0x000DB0F0, MakeFlameJet (the factory),
-the slots 0x000DB310 (scalar deleting destructor), 0x000DB330 and 0x000DB3D0
-belong to it. The scalar deleting
-destructor 0x000DB310 is the compiler's. The function at 0x000DB260
-ends with its ret at 0x000DB305. The next
-object starts at 0x000DB3E0 (CPlacedBarricade).
+CFlameJet, the flames that CFireKaijin sprays.
 */
 
 #include <string.h>
 #include "CFlameJet.hpp"
 
-// The collider of the effects: one sphere of radius 3
 // Address: 0x002174CC
 static ColliderSpherePart g_effectSphereParts[1] = {
 	{ { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_FIRE, eENEMY_FIREKAIJIN }
@@ -56,7 +44,7 @@ CFlameJet::~CFlameJet() {
 
 // Address: 0x000DADD0
 // Status: matching
-// Stops the action (the machine calls it when it ends).
+// Makes no more flames; the action goes when the last one is over.
 void CFlameJet::Stop() {
 	if (this->state == 0) {
 		this->state = 3;
@@ -65,7 +53,6 @@ void CFlameJet::Stop() {
 
 // Address: 0x000DADE0
 // Status: matching
-// Sets the place and the movement of the effect that is made next.
 void CFlameJet::SetNextEffect(D3DVECTOR * position, D3DVECTOR * velocity) {
 	this->effects[this->head].position = *position;
 	this->effects[this->head].velocity = *velocity;
@@ -73,8 +60,7 @@ void CFlameJet::SetNextEffect(D3DVECTOR * position, D3DVECTOR * velocity) {
 
 // Address: 0x000DAE30
 // Status: matching
-// Every second frame makes the effect of the current place and moves on to the
-// next one, which starts as a copy.
+// Makes a flame every second frame. The next one starts as its copy.
 void CFlameJet::EmitEffect() {
 	if (this->toggle != 0) {
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -93,8 +79,7 @@ void CFlameJet::EmitEffect() {
 
 // Address: 0x000DAED0
 // Status: matching
-// Moves the effects that are still running on and drops the oldest ones that
-// are over; when the newest is over too the action is done.
+// Moves the flames and drops the oldest that are over; flag 1 once the newest is over too.
 void CFlameJet::UpdateEffects() {
 	UINT index = this->tail;
 	while (index != this->head) {
@@ -121,8 +106,7 @@ void CFlameJet::UpdateEffects() {
 
 // Address: 0x000DAF90
 // Status: matching
-// Registers the effects near the player as colliders, and the segment from
-// the oldest to the newest as a query.
+// The spheres of up to 16 flames near the player, and the line from the newest flame to the oldest
 void CFlameJet::QueueEffectQueries() {
 	UINT used = 0;
 	if (this->tail != this->head) {
@@ -158,9 +142,8 @@ void CFlameJet::QueueEffectQueries() {
 
 // Address: 0x000DB0F0
 // Status: matching
-// Tests the line from the next flame to the oldest against the stage; the first
-// hit is kept and starts a trail there. The two points are one array: separate locals
-// are laid out in another order.
+// Where the line hits first, a CSpreadingFire starts; every hit drops the oldest flame. As two variables, the
+// ends of the line are laid out differently.
 void CFlameJet::TestJetHit() {
 	if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 		D3DVECTOR segment[2];
@@ -194,8 +177,6 @@ void CFlameJet::TestJetHit() {
 
 // Address: 0x000DB260
 // Status: matching
-// Makes the action under the mission object and hands it the place and the velocity of the flames; -1 when
-// there is no free id.
 int __cdecl MakeFlameJet(D3DVECTOR * position, D3DVECTOR * velocity) {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	int id = g_lpActMan->GetFreeActionID(eACTID_EFFECT_MIN, eACTID_EFFECT_MAX);
