@@ -34,7 +34,7 @@ extern int g_defaultSelected[];
 // The name of the save game of the tag in a slot: "GRAFFITI" and three digits
 extern WCHAR g_vsSaveGameName[16];
 
-// The camera of CVersusTagSelect (action 0x1DE6, 0xB0 bytes): a fixed view of the tags
+// The camera of CVersusTagSelect: a fixed view of the tags
 struct CVersusTagCamera : CDrawBase {
 	float eye[3];      // 0x98, 0, 0, 0
 	float target[3];   // 0xA4, 0, 0, 3000.0

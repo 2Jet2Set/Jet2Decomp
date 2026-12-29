@@ -386,8 +386,7 @@ BOOL FileManager::readCurrentCharIcon() {
 
 // Address: 0x00034680
 // Status: matching
-// Free function of the character icons of the current players: drops the read in progress
-// as 0x34070 does, then every icon held for the current players.
+// Frees the icon being read, then every icon held for the current players.
 void FileManager::freeCurrentCharIcon(UINT id) {
 	ReleaseSpeakerWindow(g_charIconIds[id]);
 	if (this->pendingIcon != NULL) {

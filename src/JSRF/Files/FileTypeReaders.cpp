@@ -25,8 +25,8 @@ void RelocateSection(FileSection * file) {
 
 // Address: 0x00025310
 // Status: matching
-// Runs the reader of the file being read. A read that has not finished after
-// 15 million ticks of the performance counter is reported as a disc problem.
+// Runs the reader of the file being read. A read that takes more than 15 seconds is reported
+// as a problem with the disc.
 void FileManager::Exec0Default() {
 	if (this->readPending == 1 && this->currentFileType < eFILETYPE_NUM) {
 		if (FileManager::fileReaders[this->currentFileType] != NULL &&
@@ -170,9 +170,8 @@ BOOL FileQueue(eFILETYPE fileType, UINT id) {
 
 // Address: 0x000256C0
 // Status: matching
-// A single result variable (one return) gives the original's register choice.
 BOOL FileCheck(eFILETYPE fileType, UINT id) {
-	BOOL result;
+	BOOL result;   // one result: with a return in each arm it compiles differently
 	FileManager * fileManager = (FileManager *)g_lpActMan->GetAction(eACTID_FILEMANAGER);
 	if ((UINT)fileType < eFILETYPE_NUM) {
 		if (FileManager::fileCheckers[fileType] != NULL) {
@@ -464,8 +463,7 @@ FileManager::~FileManager() {
 
 // Address: 0x00026150
 // Status: matching
-// FileManager::`scalar_deleting_destructor', generated with the vtable of the
-// constructor.
+// FileManager::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x001EC068
 FileInitializer FileManager::fileInitializers[33] = {

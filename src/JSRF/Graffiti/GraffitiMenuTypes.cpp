@@ -78,8 +78,7 @@ CGraffitiCreator::~CGraffitiCreator() {
 
 // Address: 0x00127F70
 // Status: matching
-// The thread that saves the tag: to the drive in the global 0x1C6 and the slot in 0x1C7.
-// 0x1C9 says that it is done.
+// The thread that saves the tag: to the drive and the slot that eGLOBAL_TAGHARDDISK and eGLOBAL_TAGCELL name.
 void SaveThread() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	DWORD first = g_lpActMan->GetGlobal(eGLOBAL_TAGHARDDISK);
@@ -240,7 +239,7 @@ void CGraffitiCreator::Exec0Default() {
 				if (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK)) {
 					menu->PlayMenuSound(2);
 					LD_LAUNCH_DASHBOARD launch;
-					launch.dwReason = 2;
+					launch.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
 					launch.dwContext = 0;
 					launch.dwParameter1 = 0;
 					launch.dwParameter2 = 0;

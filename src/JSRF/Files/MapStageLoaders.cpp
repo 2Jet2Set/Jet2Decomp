@@ -382,7 +382,7 @@ void FileManager::freeStage2(UINT id) {
 
 // Address: 0x00036210
 // Status: matching
-// The custom-stage drive is used for major 4 and minor ids outside 0..5.
+// The path of a file of the stage. A stage of major 4 or with a minor above 5 is a custom one.
 void FileManager::makeStagePath(char * dst, char * suffix) {
 	UINT id = this->stageId;
 	UINT major = (id >> 16) % 10;
@@ -393,8 +393,8 @@ void FileManager::makeStagePath(char * dst, char * suffix) {
 
 // Address: 0x00036280
 // Status: matching
-// Each successful operation falls through into the next read step in the same
-// frame. The stage .bin stays resident; textures take ownership of t.bin.
+// Reads a stage: the .bin and the motions of the backdrop (t.bin), which are kept, the extra models (t.dat),
+// then the model sets of the first group, one file each. A step that succeeds falls through to the next.
 BOOL FileManager::readStage1() {
 	char path[260];
 	switch (this->stgBinLoadState) {
@@ -449,7 +449,7 @@ done:
 
 // Address: 0x000365C0
 // Status: matching
-// The parameter is compared as an integer key.
+// path is the id of the stage; only its value is compared.
 void FileManager::freeStage1(char * path) {
 	for (StagePtrs * p = this->stages; p != NULL; p = p->next) {
 		if (p->stageId != (UINT)path) continue;

@@ -929,14 +929,13 @@ void CVersusModeSelect::StepPulse() {
 
 // Address: 0x001395F0
 // Status: matching
-// Hands the choices to the versus game: the globals 0x1B5 to 0x1BA are the kind, the game, the row of
-// g_vsModeGames (from 1), the count, the number of players and the team set; 0x1BC to 0x1BF the player number
-// of each pad (-1: not joined; kind 1 gives the first of those 0), 0x1C0 to 0x1C3 the pads that start in the
-// game.
+// Hands the choices to the versus game in the globals eGLOBAL_VERSUSKIND to eGLOBAL_VERSUSSTARTS_PAD4.
+// The mission is the row of g_vsModeGames, from 1. A pad that has not joined has the number -1; in
+// practice the first of those has 0.
 void CVersusModeSelect::SetGameGlobals() {
 	// Address: 0x0022DAF8
 	// Symbol: ?gameGlobals@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
-	// The value for the global 0x1B6, by the game
+	// By the game picked
 	static DWORD gameGlobals[6] = {
 		eVERSUSGAME_CITYRUSH, eVERSUSGAME_BALLHOG, eVERSUSGAME_FLAG,
 		eVERSUSGAME_GRAFFITIWARS, eVERSUSGAME_TAGGERSTAG, eVERSUSGAME_BALLHOG

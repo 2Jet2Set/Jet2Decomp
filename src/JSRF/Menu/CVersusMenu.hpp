@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CVersusMenu.hpp
-CVersusMenu, the versus menu (action 0x1DEB): the page it shows and the page asked for.
+CVersusMenu, the versus menu: the page it shows and the page asked for.
 */
 #ifndef CVERSUSMENU_HPP
 #define CVERSUSMENU_HPP

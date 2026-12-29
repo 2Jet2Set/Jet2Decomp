@@ -24,7 +24,7 @@ struct EventData;
 
 // Mission files ///////////////////////////////////////////////////////////////
 
-// A mission file read by FileManager (0x10 bytes)
+// A mission file read by FileManager
 struct LoadedMissionBin {
 	UINT                id;
 	MissionBin *        buf;
@@ -32,8 +32,7 @@ struct LoadedMissionBin {
 	LoadedMissionBin *  next;
 };
 
-// The mission data read by FileManager::readMissionDat (0x18 bytes): the id,
-// the list links, and two tables with one entry per record of the file
+// The mission data read by FileManager::readMissionDat: two tables with one entry per tag of the mission
 struct LoadedMissionDat {
 	UINT                    id;               // 0x00
 	LoadedMissionDat ** ptrToNextOfPrev;  // 0x04
@@ -46,14 +45,13 @@ struct LoadedMissionDat {
 void resolveMissionBinPtrs(MissionBin * mssn);
 
 
-// Texture stage key for a draw kind (cdecl): 0x100 for 0,
-// 0x101 for 1, else -1
+// Texture stage key for a draw kind: 0x100 for 0, 0x101 for 1, else -1
 int TextureKeyForKind(int kind);
 
 // Misc files //////////////////////////////////////////////////////////////////
 
-// The Misc table (0x114 bytes, FileManager::miscFiles), built by readMisc from
-// Misc.bin (the section offsets) and Misc.dat (the contents)
+// The Misc table (FileManager::miscFiles), built by readMisc: the motions are in Misc.bin, the
+// rest is made from Misc.dat.
 struct MiscFiles {
 	FileSection * fileBuf;       // 0x00, Misc.bin, freed with the table
 	DWORD        textureKeysFirst[3]; // 0x04, texture keys
@@ -95,7 +93,7 @@ struct StageObjFile;
 struct StagePtrs;
 struct TalkEventNode;
 
-// FileManager + 0x6F8: the enemy being read
+// The enemy being read
 struct EnemyReader {
 	UINT   enemyId;       // 0x6F8
 	UINT   state;         // 0x6FC, the read state (readEnemy); starts at 2 when g_EnemySoundFileMap has no sound effects for it, else 0
@@ -108,15 +106,13 @@ struct EventState {
 	eLANGUAGE language;            // 0x74C
 };
 
-// FileManager + 0xC04: the event being read, FileManager + 0x748 its read state
-// and the language of its text
+// The event being read; EventState has the state of the read and the language of the text
 struct EventReader {
 	UINT       eventId;             // 0xC04
 	BOOL       reading;             // 0xC08, set when an event is started, cleared when it is read
 };
 
-// FileManager + 0x1598: the six font textures of the game (g_fontFileNames)
-// and the read of them
+// The six font textures of the game (g_fontFileNames) and the read of them
 struct FontReader {
 	DWORD  textures[6];     // 0x1598, texture handles
 	UINT   state;           // 0x15B0, read state of readFont
@@ -127,7 +123,7 @@ struct FontReader {
 	BOOL   soundLoaded;     // 0x15C4, the sound effects of the bank 8
 };
 
-// FileManager + 0x161C: the list of the car objects and the read of one
+// The list of the car objects and the read of one
 struct CarObjectReader {
 	CarObject *    list;     // 0x161C
 	CarObject **   tail;     // 0x1620
@@ -141,7 +137,7 @@ struct CarObjectReader {
 	BOOL            pending;  // 0x1640, set by initCarObj, cleared when the read is over
 };
 
-// FileManager + 0x1724: the list of garages and the read of one
+// The list of garages and the read of one
 struct GarageReader {
 	GarageRecord *  list;             // 0x1724
 	GarageRecord ** tail;             // 0x1728
@@ -202,7 +198,7 @@ struct FileManager : CActBase {
 	BYTE pad_0x264[0x268 - 0x264];
 	void * currentPlayerTempFileBuf; // 0x268
 	UINT currentPlayerIndex; // 0x26C
-	UINT currentPlayersReading; // 0x270, 1 while the current players are read (the check function 0x31480 tests for 0)
+	UINT currentPlayersReading; // 0x270, 1 while the current players are read
 	UINT commonSoundUsers; // 0x274
 	EnemyFile enemyRecords[24]; // 0x278, by enemy id
 	EnemyReader enemyReader; // 0x6F8
@@ -390,8 +386,7 @@ struct FileManager : CActBase {
 	void ParseEnemyBin(FileSection * file);
 	void ParseEnemyDat(FileSection * file);
 
-	// Loaders of the Mark files (called by readMark with the file; the first
-	// seven are in front of this object). They do not read this.
+	// The graffiti files; readMark hands each file to its loader
 	BOOL readMarkDefault();
 	BOOL readMarkPressOrTex();
 	BOOL initMarkPressOrTex(UINT id);
@@ -462,7 +457,6 @@ struct FileManager : CActBase {
 	BOOL readPlayer();
 
 	// The rest of the player files, Progress, CharIcon, CurrentCharIcon and SprNorm
-	// (FileManagerPlayerGet.hpp and the units after it)
 	void * getPlayer(UINT id, UINT y, UINT z);
 	void freePlayer(UINT id);
 	BOOL initEmptyFile(UINT id);
@@ -562,7 +556,7 @@ struct FileManager : CActBase {
 	BOOL checkEffect(UINT id);
 	void * getEffect(UINT id, UINT y, UINT z);
 
-	// Effect and stage object files (EffectAndStageObjFiles.cpp, from 0x370A0)
+	// Effect and stage object files (EffectAndStageObjFiles.cpp)
 	BOOL readEffect();
 	void freeEffect(UINT id);
 	BOOL initStageObj(UINT id);
@@ -572,7 +566,7 @@ struct FileManager : CActBase {
 	void freeStageObj(UINT id);
 	BOOL initTalkEvent(UINT id);
 
-	// Talk events, the Mark texture list, title and logo files (TalkEventFiles.cpp to LogoFiles.cpp, to 0x39917)
+	// Talk events, the Mark texture list, title and logo files
 	BOOL readTalkEvent();
 	BOOL checkTalkEvent(UINT id);
 	TalkEventNode * getTalkEvent(UINT id, BOOL y, DWORD z);
@@ -603,7 +597,7 @@ char * makeSoundEffectFilepath(int id);
 UINT AddWavInfo(UINT id, void * fileBuf);
 BOOL ReleaseWavInfo(UINT id);
 
-// The wrapper of VirtualFree (cdecl)
+// Frees a buffer that VirtualAlloc made
 void virtualFree(void * ptr);
 
 #endif

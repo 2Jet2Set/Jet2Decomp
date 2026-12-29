@@ -41,7 +41,7 @@ void BindEffectAnimations(ParticleParams * records, FileSectionEntry * part) {
 
 // Address: 0x00036BB0
 // Status: matching
-// Uses a shared path buffer and selects the binary or data suffix.
+// The path of effect file id, the .dat (kind 0) or the .bin, in g_effectPathBuffer.
 char * EffectFilePath(int id, int kind) {
 	strcpy(g_effectPathBuffer, g_effectPaths[id]);
 	if (kind == 0) strcat(g_effectPathBuffer, ".dat");
@@ -49,8 +49,7 @@ char * EffectFilePath(int id, int kind) {
 	return g_effectPathBuffer;
 }
 
-// One step of reading a shared record from its sections (no address: the original expands
-// these two in place).
+// Reads one section of a record: the settings (0), the textures (1) or the models (2).
 static inline void parsePart(int kind, ParticleParams * record, FileSectionEntry * part) {
 	switch (kind) {
 	case 0: CopyEffectRecords((UINT *)(part + 2), record); break;
@@ -75,8 +74,8 @@ static inline BOOL createRecord(int index, FileSectionEntry * part, ParticlePara
 
 // Address: 0x00036C20
 // Status: matching
-// Loads shared effect records and increments their reference counts. The file
-// buffer is always freed, even when this effect id was already loaded.
+// Reads the .dat of effect file id: makes the shared records that are not there yet and adds a
+// user to each. Frees the file.
 void LoadEffects(int id, FileSection ** buf) {
 	if (g_effectFileStates[id].loaded) { VirtualFree(*buf, 0, 0x8000); *buf = NULL; return; }
 	{
@@ -123,7 +122,7 @@ void LoadEffects(int id, FileSection ** buf) {
 
 // Address: 0x00036E60
 // Status: matching
-// Retains the .bin and binds its model and sprite data to the shared records.
+// Keeps the .bin of effect file id and binds its part textures and motions to the shared records.
 void RetainEffectBin(int id, FileSection ** buf) {
 	if (g_effectFileStates[id].loaded) { VirtualFree(*buf, 0, 0x8000); *buf = NULL; return; }
 	{
@@ -143,8 +142,8 @@ void RetainEffectBin(int id, FileSection ** buf) {
 
 // Address: 0x00036F10
 // Status: matching
-// Releases the shared records of effect file id once their last reference is
-// dropped, and the file's own buffers, and tells the effect manager (action 0xE8).
+// Drops the effect file's user from its shared records, frees those without one and the file's own buffer and
+// textures. The effect manager then waits for the next file.
 void ReleaseEffects(int id) {
 	if (!g_effectFileStates[id].loaded) return;
 	int index;
@@ -686,9 +685,7 @@ this->stageObjPending->pathsAndChildren = (void **)operator new(section->count <
 
 // Address: 0x00038090
 // Status: matching
-// Frees the stage object file being read (and the file buffer of the read) and
-// then the one with the id from the list: the tables in the reverse order of the
-// reader, the models by their deleting destructor, the textures by their handles.
+// Frees the stage object file being read, then the one with the id from the list.
 void FileManager::freeStageObj(UINT id) {
 	if (this->stageObjPending != NULL) {
 		if (this->stageObjPending->boxParts != NULL) { operator delete(this->stageObjPending->boxParts); this->stageObjPending->boxParts = NULL; }

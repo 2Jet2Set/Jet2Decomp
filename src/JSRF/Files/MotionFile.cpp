@@ -144,12 +144,10 @@ void __stdcall FreeAligned16(void * block) {
 	operator delete(((void **)block)[-1]);
 }
 
-// CMessageBox ///////////////////////////////////////////////////////////
-
 // Address: 0x0006F200
 // Status: matching
-// Copies the message; unless flag 0x80000 is set, takes the box sprites. The
-// screen fades to 0xAA000000 without them.
+// Copies the message and takes the sprites of the box, unless flag 0x80000 is set. A box
+// without sprites dims the screen.
 CMessageBox::CMessageBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, char * message, int timeout, UINT flags, int controller) :
 	CDrawBase(lpParent, ActID, ActFlag) {
 	this->m_dwZSort = 0xF;
@@ -194,9 +192,8 @@ CMessageBox::~CMessageBox() {
 
 // Address: 0x0006EC80
 // Status: matching
-// Phase 7 sets the sort depth; phase 0x13 draws the box, the button sprites
-// (flags 0x1000000, 0x800000) and the message, centred with flag 0x2000000;
-// flag 0x400000 then stops the game (CActMan::Fatal).
+// Draws the box, its button sprites (flags 0x1000000 and 0x800000) and the message, centred with flag
+// 0x2000000. With flag 0x400000 the game stops once the message is drawn.
 void CMessageBox::DrawListDefault(unsigned phase) {
 	D3DRECT viewport;
 	viewport.x1 = 0;
@@ -257,9 +254,8 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 
 // Address: 0x0006EE90
 // Status: matching
-// Any controller: B (flag 0x8000000) or A (0x20000000) closes the box, as
-// does any connected controller with flag 0x200000; with bit 31, X or Y go to
-// the dashboard (XLaunchNewImageA, reason 2).
+// What any pad does: A closes the box (flag 0x8000000), as do START (0x20000000) and a pad that is connected
+// (0x200000); B and BACK go to the dashboard (0x80000000).
 void CMessageBox::CheckAnyPadInput() {
 	if (((g_inputs[0].pressedButtonMask & ePAD_A) || (g_inputs[1].pressedButtonMask & ePAD_A) ||
 	     (g_inputs[2].pressedButtonMask & ePAD_A) || (g_inputs[3].pressedButtonMask & ePAD_A)) &&
@@ -289,22 +285,21 @@ void CMessageBox::CheckAnyPadInput() {
 	    (this->flags & 0x80000000)) {
 		LD_LAUNCH_DASHBOARD launch;
 		memset(&launch, 0, sizeof(launch));
-		launch.dwReason = 2;
+		launch.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
 		XLaunchNewImage(NULL, (LAUNCH_DATA *)&launch);
 	} else if (((g_inputs[0].pressedButtonMask & ePAD_BACK) || (g_inputs[1].pressedButtonMask & ePAD_BACK) ||
 	            (g_inputs[2].pressedButtonMask & ePAD_BACK) || (g_inputs[3].pressedButtonMask & ePAD_BACK)) &&
 	           (this->flags & 0x80000000)) {
 		LD_LAUNCH_DASHBOARD launch;
 		memset(&launch, 0, sizeof(launch));
-		launch.dwReason = 2;
+		launch.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
 		XLaunchNewImage(NULL, (LAUNCH_DATA *)&launch);
 	}
 }
 
 // Address: 0x0006EFF0
 // Status: matching
-// As CheckAnyPadInput for the box's controller; with flag 0x100000 a connecting
-// controller becomes the active one.
+// The same for the box's own pad. With flag 0x100000 the pad that is connected becomes the active one.
 void CMessageBox::CheckOwnerPadInput() {
 	int controller = this->controller;
 	UINT pressed = g_inputs[controller].pressedButtonMask;
@@ -329,12 +324,12 @@ void CMessageBox::CheckOwnerPadInput() {
 	if ((pressed & ePAD_B) && (this->flags & 0x80000000)) {
 		LD_LAUNCH_DASHBOARD launch;
 		memset(&launch, 0, sizeof(launch));
-		launch.dwReason = 2;
+		launch.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
 		XLaunchNewImage(NULL, (LAUNCH_DATA *)&launch);
 	} else if ((pressed & ePAD_BACK) && (this->flags & 0x80000000)) {
 		LD_LAUNCH_DASHBOARD launch;
 		memset(&launch, 0, sizeof(launch));
-		launch.dwReason = 2;
+		launch.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
 		XLaunchNewImage(NULL, (LAUNCH_DATA *)&launch);
 	}
 }
@@ -380,11 +375,8 @@ BOOL CheckSaveIntegrity() {
 
 // Address: 0x0006F380
 // Status: matching
-// CMessageBox::`scalar_deleting_destructor', generated with the vtable
-// by the constructor.
+// CMessageBox::`scalar_deleting_destructor', generated with the vtable.
 
-// Slots 4, 7, 10 and 13 are folded into 0x000AECC0, slots 6, 9, 12 and 15
-// into 0x000B3DE0 (other objects' identical bodies)
 inline void CMessageBox::Exec0Event() {
 	this->Exec0Default();
 }

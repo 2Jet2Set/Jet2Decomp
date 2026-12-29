@@ -1,5 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/TalkEventFiles.hpp
-A talk event read by FileManager (eFILETYPE 8), which CTalkEvent plays, and the files the talk events come from. */
+A talk event read by FileManager (eFILETYPE_TALKEVENT), which CTalkEvent plays, and the files the talk events come
+from. */
 
 #ifndef TALKEVENTFILES_HPP
 #define TALKEVENTFILES_HPP
@@ -8,10 +9,9 @@ A talk event read by FileManager (eFILETYPE 8), which CTalkEvent plays, and the 
 
 struct CameraAnim;
 
-// A talk event (0xDC bytes, a list node of FileManager + 0x1584): the text of
-// a talk (D:\Media\Event\TalkEvent) in the language that was current when it
-// was read, with the camera animations of TalkCam.bin. The arrays of five are
-// indexed by language (eLANGUAGE); a talk has lines, a line has pages.
+// A talk event (a node of FileManager::talkEvents): the text of a talk in the language that was current when
+// it was read, with the camera animations of TalkCam.bin. The arrays of five are indexed by eLANGUAGE; a talk
+// has lines, a line has pages.
 struct TalkEventNode {
 	int            id;                 // 0x00
 	UINT           language;           // 0x04, it also selects the row of the names

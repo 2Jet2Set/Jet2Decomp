@@ -422,9 +422,8 @@ void CChoiceBox::ReadChoiceInput() {
 
 // Address: 0x000FA390
 // Status: matching
-// Looks for a pad that is needed but not connected: the active one, or (when the mission flags a
-// multi-pad session) any with a positive global 0x1BC + n. Shows the reconnect message and moves the
-// box to state 2.
+// Looks for a pad that is needed but not connected: the active one, or in a mission for several pads that of
+// any player in the game. Shows the reconnect message and moves the box to state 2.
 BOOL CChoiceBox::ShowMissingPad() {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	if (mission != NULL) {

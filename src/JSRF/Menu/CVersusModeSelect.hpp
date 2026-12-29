@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CVersusModeSelect.hpp
-CVersusModeSelect, the page of the versus menu (action 0x1DE9) on which the players pick the kind of game, the
+CVersusModeSelect, the page of the versus menu on which the players pick the kind of game, the
 game, the stage, who plays and the teams.
 */
 #ifndef CVERSUSMODESELECT_HPP

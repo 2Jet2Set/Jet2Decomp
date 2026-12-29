@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CVersusTagSelect.hpp
-CVersusTagSelect, the page of the versus menu (action 0x1DE7) on which the four players pick the tags they
+CVersusTagSelect, the page of the versus menu on which the four players pick the tags they
 spray.
 */
 #ifndef CVERSUSTAGSELECT_HPP
@@ -28,7 +28,7 @@ struct VsPlayer {
 	int   kindEntry;     // 0x04, the entry of the kind row, 0 to 9
 	DWORD unused_0x08;        // 0x08, 8 at first
 	int   tag;        // 0x0C, the tag picked, -1 none
-	int   number;      // 0x10, the number of the player, from the global 0x1BC + player: -1 when the player is not in the game
+	int   number;      // 0x10, the number of the player (eGLOBAL_VERSUSNUMBER_PAD1 on), -1 when not in the game
 	UINT  type;        // 0x14, the kind of tag (eTAGTYPE), 0 to 4 graffiti sizes, 5 and on custom
 	UINT  pickedSize;    // 0x18
 	int   picked[5];   // 0x1C, the tag picked for each kind, -1 none

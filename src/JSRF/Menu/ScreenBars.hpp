@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/ScreenBars.hpp
-CScreenBars (action 0x1164), two bars that slide in from the top and the bottom of the screen and out again.
+CScreenBars, two bars that slide in from the top and the bottom of the screen and out again.
 */
 
 #ifndef SCREENBARS_HPP

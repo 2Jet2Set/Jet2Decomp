@@ -17,10 +17,9 @@ extern BOOL g_alphaBlendEnabled;
 
 // Address: 0x0010ABD0
 // Status: matching
-// Sets the team of each marker by the kind of game (global 0x1BA), then the kind of each marker:
-// from the characters of the players (kinds 5 and 6) or from globals 0x1BC-0x1BF.
-// Original defect: carrierTeam (+0x124) is not initialized here, although phase 2
-// of Exec0Default may read it before a change of carrier assigns it.
+// Sets the team of each marker by eGLOBAL_VERSUSTEAMS, then its kind: from the characters of the players in
+// practice, else from the numbers of the pads (eGLOBAL_VERSUSNUMBER_PAD1 on). A defect: carrierTeam is not
+// set, and Exec0Default may read it before a change of carrier sets it.
 CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;

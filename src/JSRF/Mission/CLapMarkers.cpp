@@ -1,5 +1,6 @@
-/* Object 0x0010B740-0x0010C27F: race progress markers, stored as parallel arrays.
-   The original leaves +0xA8 uninitialized. */
+/* JSRF Decompilation: JSRF/Mission/CLapMarkers.cpp
+CLapMarkers, which shows how far each player of a versus race has got.
+*/
 #include "CLapMarkers.hpp"
 #include "../Files/Files.hpp"
 #include "../Menu/CVersusMenu.hpp"
@@ -9,8 +10,8 @@ extern BOOL g_alphaBlendEnabled;
 
 // Address: 0x0010B740
 // Status: matching
-// Sets the team slot of each marker by the team setup (global 0x1BA), then the kind of each: from the
-// players' characters (setups 5 and 6) or from the globals 0x1BC to 0x1BF.
+// Sets the team of each marker by eGLOBAL_VERSUSTEAMS, then its kind: from the characters of the players in
+// practice, else from the numbers of the pads (eGLOBAL_VERSUSNUMBER_PAD1 on).
 CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	UINT players;

@@ -48,10 +48,10 @@ void RetainEffectBin(int id, FileSection ** buf);
 
 void __cdecl ReleaseEffects(int id);
 
-// A stage object file (0x60 bytes, a list node of FileManager + 0x15C8): the
-// tables built from the sections of D:\Media\StgObj\StgObj<n><m>.bin and .dat
+// A stage object file (a node of FileManager::stageObjList): the tables built from the sections of
+// D:\Media\StgObj\StgObj<n><m>.bin and .dat
 struct StageObjFile {
-	UINT          fileNumber;           // 0x00, FileManager + 0x15D4
+	UINT          fileNumber;           // 0x00, of the file on the disc; several ids share one
 	UINT          id;             // 0x04
 	DWORD *       textures1;      // 0x08, .dat section 0: texture handles
 	UINT          textures1Count; // 0x0C
@@ -59,7 +59,7 @@ struct StageObjFile {
 	UINT          textures2Count; // 0x14
 	UINT **       partTextures;   // 0x18, .bin section 0
 	UINT          partTexturesCount; // 0x1C
-	CModel **   models;           // 0x20, .dat section 2 (their +0x60 is partTextures[i])
+	CModel **   models;           // 0x20, .dat section 2, drawn with partTextures[i]
 	UINT          modelCount;     // 0x24
 	Motion **     motions;        // 0x28, .bin section 1, relocated by RelocateMotion
 	UINT          motionCount;    // 0x2C

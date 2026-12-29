@@ -80,7 +80,7 @@ struct DemoCamEntry {
 // FileManager relocates them; the record of the input of a player lies behind its start.
 struct DemoEntry {
 	UINT                 frames;      // 0x00, how long the entry plays
-	struct PlayerStart * players[4];  // 0x04, globals 0x14D-0x150
+	struct PlayerStart * players[4];  // 0x04, for eGLOBAL_KEYRECORD_BASE on
 	DemoCamEntry *       cameras;     // 0x14
 	UINT                 cameraCount; // 0x18
 };

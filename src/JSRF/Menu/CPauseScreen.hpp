@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CPauseScreen.hpp
-CPauseScreen, the pause screen of a mission (action 0x1167): a menu of seven pages, and what its pages and its
+CPauseScreen, the pause screen of a mission: a menu of seven pages, and what its pages and its
 map show of the stage, the souls, the tags and the players.
 */
 
@@ -49,7 +49,7 @@ struct CPauseScreen : CDrawBase {
 	PauseOptions *  pauseOptions; // 0x1C4
 	PausePlayer  players[32];  // 0x1C8
 	int                 playerCount;  // 0x448
-	MapObject *  mapObjects;   // 0x44C, copy of the map objects of the 0x1163 object
+	MapObject *  mapObjects;   // 0x44C, copy of the map objects of CMissionOverlay
 	int                 mapObjectCnt; // 0x450
 	int                 mode;         // 0x454, constructor argument 4 (0-2)
 	int                 page;         // 0x458

@@ -8,14 +8,13 @@ eFILETYPE_CURRENT_PLAYER). The animations file of a size class has the same sect
 
 #include "../Stage/CSysColiManager.hpp" // ColliderSphere
 
-// One of the two movement parameter blocks of PlayerStats (0x98 bytes at
-// 0xA8 and 0x140); CPlayer::invincible selects the block.
+// One of the two movement parameter blocks of PlayerStats; CPlayer::invincible selects the block.
 struct PlayerMoveStats {
-	float trickJumpThresh; // 0x00 (PlayerStats 0xA8)
-	float boostSpeed;      // 0x04
-	float flatSkateSpeed;  // 0x08
-	float skateAccel;      // 0x0C
-	float maxSkateSpeed;   // 0x10
+	float trickJumpThresh;
+	float boostSpeed;
+	float flatSkateSpeed;
+	float skateAccel;
+	float maxSkateSpeed;
 	float unused_0x14;
 	int   uphillMaxSlope;        // slope above which the speed is cut (ApproachTargetSpeed)
 	float uphillSpeedLoss;
@@ -33,7 +32,7 @@ struct PlayerMoveStats {
 	int   unused_0x4C;
 	float unused_0x50;
 	float unused_0x54;
-	int   angleLimit;        // angle limit (PlayerStats 0x100)
+	int   angleLimit;
 	float turnBase;
 	float turnSpread;
 	float boostTurnBase;
@@ -45,9 +44,9 @@ struct PlayerMoveStats {
 	int   turnDeadZone;    // angle limit in the air
 	int   cornering;       // turn per frame in the air
 	int   brakeAngle;      // angle beyond which the player brakes in the air
-	float stepDistance;    // step distance and contact radius (PlayerStats 0x130)
-	float wallProbe[2]; // two floats: the sideways probe (PlayerStats 0x134) and the wall offset (0x138)
-	float railSearchRadius; // radius of the rail and wall search (PlayerStats 0x13C)
+	float stepDistance;    // also the contact radius
+	float wallProbe[2]; // the sideways probe and the wall offset
+	float railSearchRadius; // of the rail and wall search
 };
 
 // The parameters of a character
@@ -128,7 +127,7 @@ struct GrindPathRow {
 	float values[12];
 };
 
-// A bone of a part (0x20 bytes, eight from 0x50 in the part)
+// A bone of a part
 struct PlayerPartBone {
 	float position[3];
 	float radius;
@@ -137,9 +136,8 @@ struct PlayerPartBone {
 	BYTE  pad_0x18[8];
 };
 
-// One of the ten parts in the current player file (0x250 bytes): the settings
-// LoadCharacterFiles copies into the part's CClothGrid, and
-// the bones of its collision spheres
+// One of the ten parts of a player: the settings that LoadCharacterFiles copies into the part's CClothGrid,
+// and the bones of its collision spheres
 struct PlayerPart {
 	float gravity;
 	float velocityScale;

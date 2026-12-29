@@ -38,9 +38,9 @@ struct CLapMarkers : CActBase {
 	eACTID           ownerId;        // 0x100, constructor argument 4
 	float            yOffset;        // 0x104
 	int              phase;          // 0x108, 0 counts the players, 1 makes the markers, 2 follows the progress
-	DWORD            versusMode;            // global 0x1B6
-	DWORD            versusPlayerCount;       // global 0x1B8
-	DWORD            teamSetup;           // global 0x1BA, the kind of game
+	DWORD            versusMode;            // eVERSUSGAME
+	DWORD            versusPlayerCount;
+	DWORD            teamSetup;           // eVERSUSTEAMS
 	UINT             playerCount;    // 0x118, number of markers to show
 	float            raceLength;     // 0x11C, the length of the lap times the laps
 

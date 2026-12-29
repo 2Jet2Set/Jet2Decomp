@@ -7,8 +7,8 @@ CPauseMap: the pins of the mission, the players and the drawing of the whole map
 
 // Address: 0x001145F0
 // Status: matching
-// Deletes the map when the 0x1167 object is gone; pulses the fade between 0 and 1.5; while the
-// 0x1167 object is in state 3 the right stick tilts the map (x clamps, y wraps); steps the path.
+// Deletes the map when the pause screen is gone; pulses the fade between 0 and 1.5; while the pause screen is
+// open (state 3) the right stick tilts the map (x clamps, y wraps); steps the path.
 void CPauseMap::Exec0CoveredPause() {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (owner == NULL) {

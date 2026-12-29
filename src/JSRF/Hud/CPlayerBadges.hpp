@@ -47,9 +47,9 @@ struct CPlayerBadges : CActBase {
 	DWORD           unused_0x464;
 	DWORD           unused_0x468;
 	int             phase;          // 0x46C, 0 counts the players, 1 makes the badges, 2 follows the numbers
-	DWORD           versusMode;            // global 0x1B6, where the number comes from (2 and 5: score, 3: tags)
-	DWORD           versusPlayerCount;       // global 0x1B8
-	DWORD           teamSetup;           // global 0x1BA, the kind of game
+	DWORD           versusMode;            // eVERSUSGAME: the number is the score or that of the tags
+	DWORD           versusPlayerCount;
+	DWORD           teamSetup;           // eVERSUSTEAMS
 	int             players;        // 0x47C, number of badges to show
 	float           position[3];    // 0x480
 	eACTID          ownerId;        // 0x48C, constructor argument 4

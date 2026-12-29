@@ -8,8 +8,7 @@ The files of one player (eFILETYPE_PLAYER): get and free. Init, check and read a
 
 // Address: 0x00033180
 // Status: matching
-// Getter of the player files for eFILETYPE_PLAYER: the same as 0x32610 for a player that
-// is not current (PlayerFileLoaders.cpp has the comments).
+// What the kind y asks for of a player who is not current, as getCurrentPlayer does for the current ones.
 void * FileManager::getPlayer(UINT id, UINT y, UINT z) {
 	LoadedCharacter * ch = this->characters;
 	while (ch != NULL) {

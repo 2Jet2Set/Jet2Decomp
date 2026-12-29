@@ -225,7 +225,7 @@ struct CPlayerInput : CActBase {
 	UINT   controllerIndex;       // 0x8A4
 	DWORD  team;                  // 0x8A8, from the player slot (g_CarriedBall teams)
 	int    controller;            // 0x8AC
-	DWORD  cutsceneActive;        // 0x8B0, set while a camera animation or global 436 takes the controls
+	DWORD  cutsceneActive;        // 0x8B0, set while a camera animation or eGLOBAL_COUNTDOWN takes the controls
 	UINT   state;                 // 0x8B4, PlayerState
 	UINT   dialogueAnimation;     // 0x8B8, index into the animations of the dialogue states
 	UINT   stickAngle;            // 0x8BC, an angle, see CPlayer::StickAngle

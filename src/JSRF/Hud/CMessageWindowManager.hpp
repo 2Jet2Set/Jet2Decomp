@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CMessageWindowManager.hpp
-CMessageWindowManager (action 0x1165), which keeps the message windows (0 to 5) and the transmission window
+CMessageWindowManager, which keeps the message windows (0 to 5) and the transmission window
 (6), and the functions that the missions show them with.
 */
 

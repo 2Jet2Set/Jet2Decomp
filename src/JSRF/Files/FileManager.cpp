@@ -367,9 +367,8 @@ void FormatGraffitiName(int index) {
 // Address: 0x0002D570
 // Status: matching
 // Reads the custom graffiti save U:\<GRAFFITIxxx>\save.dat of tag id, checks its size, the signatures of the
-// header and of the pixels and the letters JSRF, and copies the pixels to g_customTagPixels. Returns TRUE
-// when all is good. A failed read or seek leaves the file open, and a wrong header signature the pixel buffer
-// allocated.
+// header and of the pixels and the letters JSRF, and copies the pixels to
+// g_customTagPixels. TRUE when all is good.
 BOOL FileManager::ReadCustomTagFile(UINT id) {
 	char drive[] = "X:\\";
 	drive[0] = 'U';

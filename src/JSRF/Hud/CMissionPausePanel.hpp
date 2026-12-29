@@ -7,7 +7,7 @@ CMissionPausePanel, the options of the pause screen (CPauseScreen) in a mission.
 #include "../Event/Action.hpp"
 
 
-// Panel of the 0x1167 object: the options of the pause in a mission (vtable 0x1D2AA8, 0x1A0 bytes)
+// The panel of CPauseScreen with the options of the pause in a mission (vtable 0x1D2AA8)
 struct CMissionPausePanel : CActBase {
     CModel * noiseTop;
     CModel * noiseBottom;

@@ -7,7 +7,7 @@ CCityPausePanel, the options of the pause screen (CPauseScreen) in the city, wit
 #include "../Event/Action.hpp"
 
 
-// Panel of the 0x1167 object: the options of the pause in the city (vtable 0x1D2A00, 0x1B8 bytes)
+// The panel of CPauseScreen with the options of the pause in the city (vtable 0x1D2A00)
 struct CCityPausePanel : CActBase {
     CModel * noiseTop;
     CModel * noiseBottom;

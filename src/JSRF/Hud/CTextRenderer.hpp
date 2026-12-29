@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CTextRenderer.hpp
-CTextRenderer (action 0x1166), which draws the text of the game with a Japanese and a Latin sheet of glyphs,
+CTextRenderer, which draws the text of the game with a Japanese and a Latin sheet of glyphs,
 and the functions that hand it a string.
 */
 

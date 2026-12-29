@@ -24,7 +24,7 @@ struct MapRecord {
 	MapRecord * next;
 };
 
-// The stage list node (0x14 bytes).
+// A loaded stage
 struct StagePtrs {
 	UINT stageId;
 	StageBin * stageBin;

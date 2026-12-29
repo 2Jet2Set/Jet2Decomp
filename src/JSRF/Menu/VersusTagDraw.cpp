@@ -47,8 +47,7 @@ int CVersusTagSelect::CopyTagToSurface(int surface, int driveSlot, int slot) {
 // Address: 0x00136410
 // Status: matching
 // Puts the picked tags into the save data: for each player and size a custom tag or one of the 28 of the
-// game. When the global 0x1B5 is 1, the tags of the first player with a pad change places with those of
-// player 0.
+// game. In practice the tags of the first player with a pad change places with those of player 0.
 int CVersusTagSelect::SavePicks() {
 	g_pickBuffer = operator new(0x80000);
 	if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSKIND) == eVERSUSKIND_PRACTICE) {

@@ -14,7 +14,7 @@ struct RoboyMenuRecord;
 // The full garage menu (vtable 0x001CCCD8, 0x17C bytes)
 struct CRoboyMenuFull : CDrawBase {
 	DWORD               state;        // 0x98, 3 running, 5 waiting for a controller, 7 closing
-	DWORD               inGarage;     // global 0x1A9 (CreateFullRoboyMenu inGarage)
+	DWORD               inGarage;     // eGLOBAL_ROBOYINGARAGE
 	int                 page;         // 0xA0, current page
 	BOOL                inputEnabled;     // input enabled
 	float               musicVolume;     // music volume when the menu opened

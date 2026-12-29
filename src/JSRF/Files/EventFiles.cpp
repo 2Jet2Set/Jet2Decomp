@@ -63,8 +63,8 @@ void FileManager::freeEnemy(UINT id) {
 	ReleaseWavInfo(g_EnemySoundFileMap[id]);
 }
 
-// The flags of the models of each enemy: initializers[enemy id] (the table at 0x001EC370)
-// points modelFlags at the table of its enemy. The tables have the flags of ParseEnemyDat.
+// The flags of the models of each enemy (see ParseEnemyDat). The enemy's function in initializers points
+// modelFlags at its table.
 extern UINT g_akumuModelFlags[16];
 extern UINT g_armModelFlags[10];
 extern UINT g_armedModelFlags[3];
@@ -775,8 +775,8 @@ static void parseEventDatDialogue(EventData * info, UINT * file, eLANGUAGE lang)
 
 // Address: 0x0002A2B0
 // Status: matching
-// Only model kind 1 consumes a record from this section. Each model reserves 30
-// CModel slots; the first slot is populated here and animated copies come later.
+// Makes the models of the parts that are the event's own (partSource 1). Each part has room for 30
+// models; the file fills the first.
 static void parseEventDatModels(EventData * info, FileSectionEntry * part) {
 	if (info->kindCount != 0) {
 		info->partCount = (int *)operator new(info->kindCount * 4);
@@ -849,7 +849,7 @@ static void parseEventDatShadows(EventData * info, FileSectionEntry * part) {
 
 // Address: 0x0002A640
 // Status: matching
-// The three kinds of look models, one section each.
+// Makes the models of one of the three kinds of looks, a section each.
 static void parseEventDatLookModels(EventData * info, FileSectionEntry * part, int kind) {
 	part++;
 	info->lookModelCounts[kind] = ((FileSection *)part)->count;
@@ -881,7 +881,6 @@ static void parseEventDatLookModels(EventData * info, FileSectionEntry * part, i
 
 // Address: 0x0002A7D0
 // Status: matching
-// The second memset targets +0xA8 again in the original, leaving +0xAC uncleared.
 static void parseEventDatClothModels(EventData * info, FileSectionEntry * part) {
 	part++;
 	info->clothCount = ((FileSection *)part)->count;
@@ -889,6 +888,8 @@ static void parseEventDatClothModels(EventData * info, FileSectionEntry * part) 
 		info->clothModels = (CModel **)operator new(info->clothCount * 4);
 		memset(info->clothModels, 0, info->clothCount * 4);
 		info->clothGrids = (CClothGrid **)operator new(info->clothCount * 4);
+		// a defect: this clears clothModels again, not clothGrids; CreateClothGrids
+		// fills every one of those later
 		memset(info->clothModels, 0, info->clothCount * 4);
 		FileSectionEntry * entry = &((FileSection *)part)->first;
 		for (UINT i = 0; i < info->clothCount; i++) {
@@ -1135,6 +1136,7 @@ BOOL FileManager::readEvent() {
 		strcpy(path, "D:\\Media\\Event\\Event\\");
 		strcat(path, g_eventMappings[findInEventMappingArray(id)].filename);
 		strcat(path, ".bin");
+		// a defect: a .bin that cannot be opened counts as read
 		this->eventState.progress = this->BeginReadFromPath(path, (void **)&this->eventFiles[id]) ? 3 : 4;
 		return FALSE;
 	case 3:
@@ -1179,8 +1181,7 @@ BOOL FileManager::readEvent() {
 
 // Address: 0x0002B340
 // Status: matching
-// Release one event in the original's ownership order. Several table deletes are
-// guarded even though operator delete accepts NULL; their order follows the binary.
+// Frees an event with its scene, models, motions, textures, effects and sounds.
 void FileManager::freeEvent(UINT id) {
 	EventData * info = this->events[id];
 	UINT i;

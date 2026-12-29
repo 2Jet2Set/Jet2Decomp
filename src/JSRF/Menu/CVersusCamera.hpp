@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Menu/CVersusCamera.hpp
-CVersusCamera (action 0x1DEC), which sets the viewport and the camera of the versus menu and draws its
+CVersusCamera, which sets the viewport and the camera of the versus menu and draws its
 children.
 */
 

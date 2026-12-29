@@ -100,7 +100,7 @@ CPauseMap::~CPauseMap() {
 
 // Address: 0x00113CD0
 // Status: matching
-// Deletes the map (and its children) when the 0x1167 object is gone.
+// Deletes the map (and its children) when the pause screen is gone.
 void CPauseMap::Exec0Default() {
 	if (g_lpActMan->GetAction(eACTID_PAUSESCREEN) == NULL && this != NULL) {
 		this->SetDelete(this);

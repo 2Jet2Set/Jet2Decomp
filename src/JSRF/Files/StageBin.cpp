@@ -351,8 +351,6 @@ int CStageRegions::FindRegion(D3DVECTOR * position, int hint) {
 	return -1;
 }
 
-// Region bit test of IsVisible, also expanded in the StageBin draw code
-
 // Address: 0x0006AC10
 // Status: matching
 int CStageRegions::IsVisible(int region) {
@@ -408,8 +406,6 @@ D3DCOLOR CStageRegions::PackColour(float * colour) {
 // Address: 0x0018CAC0
 // Status: matching
 // Symbol: _$E2
-// Statically initialized in the original (vtable in .data); its destructor
-// is registered by its generated initializer (_$E1, 0x0018AF10).
 CStageRegions g_stageRegions;
 
 // Address: 0x0006BB80
@@ -580,9 +576,7 @@ D3DCOLOR CStageRegions::PackRgb(float * colour) {
 
 // Address: 0x0006AF00
 // Status: matching
-// The rail entries are indexed in place (a pointer local loads the offset
-// before forming the entry address).
-// Relocates the offsets of the stage file and allocates the model tables.
+// Turns the offsets of the stage file into pointers and allocates the model tables.
 StageBin::StageBin(void * stgBinBuf) {
 	UINT i;
 	this->collisions = NULL;

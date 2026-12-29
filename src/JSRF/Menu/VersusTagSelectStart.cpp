@@ -125,8 +125,8 @@ void CVersusTagSelect::ResetPicks() {
 
 // Address: 0x00134AB0
 // Status: matching
-// Reads the numbers of the players from the globals 0x1BC to 0x1BF (-1 for a player who is not in
-// the game), puts every player in state 0 and runs its step once, then sets up the rest.
+// Reads the numbers of the players (-1 for a player who is not in the game), puts every player in state 0 and
+// runs its step once, then sets up the rest.
 void CVersusTagSelect::StartSelection() {
 	for (int i = 0; i < 4; i++) {
 		DWORD number = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i));

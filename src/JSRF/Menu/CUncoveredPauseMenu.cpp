@@ -213,8 +213,8 @@ void CUncoveredPauseMenu::DrawListUncoveredPause(unsigned) {
 
 // Address: 0x00079FB0
 // Status: matching
-// Waits for any used controller (global 0x1BC + n positive) that is
-// disconnected: shows the reconnect message for it and makes it active.
+// Looks for a pad of a player in the game that is not connected, shows the reconnect message for it
+// and makes it the active one.
 BOOL CUncoveredPauseMenu::ShowReconnectMessage() {
 	int i;
 	for (i = 0; i < 4; i++) {
@@ -230,8 +230,8 @@ BOOL CUncoveredPauseMenu::ShowReconnectMessage() {
 
 // Address: 0x0007A010
 // Status: matching
-// Select: sets global 0x19B, 0x19D (mode 1 only) or 0x19C for selection 0, 1
-// or 2 and starts fading out.
+// Takes the selection: 0 restarts the mission, 1 goes on (back to the title in mode 1), 2 returns to the
+// versus menu. The menu then fades out.
 void CUncoveredPauseMenu::ConfirmSelection() {
 	if (this->state != 3) {
 		return;

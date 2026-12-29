@@ -120,10 +120,9 @@ void CCharacterSelectOverlay::Exec0Default() {
 
 // Address: 0x0011B680
 // Status: matching
-// State 3, waiting for the pad. Confirm (A or start) takes the character under the cursor, B
-// or back (with global 0x1B0 set) fades out. The d-pad and the left stick move the cursor with
-// an auto-repeat: repeat[n].count counts the frames held and repeat[n].delay the frames to the
-// next step, which shrinks from 15 to 10 by one every step.
+// State 3, waiting for the pad. A or START takes the character under the cursor, B or BACK fades out if
+// eGLOBAL_CHARACTERSELECTCANCEL allows it. The d-pad and the left stick move the cursor and repeat: the first
+// step after 15 frames, each next one a frame sooner, down to 10.
 void CCharacterSelectOverlay::ReadInput() {
 	if (g_activeControllerInput.pressedButtonMask & ePAD_A) {
 		this->ConfirmCharacter();
@@ -406,7 +405,8 @@ void CCharacterSelectOverlay::InitCells() {
 
 // Address: 0x0011B290
 // Status: matching
-// Confirm: keeps the character under the cursor in global 0xD and closes (state 7).
+// Confirm: player 1 gets the character under the cursor, and the overlay closes (state 7). Nothing happens
+// while the character is still loading.
 void CCharacterSelectOverlay::ConfirmCharacter() {
 	if (g_lpActMan->GetGlobal(eGLOBAL_CHARACTERLOADING) == 0) {
 		g_lpActMan->SetGlobal(eGLOBAL_CHARID_P1, g_portraitCharIds[this->cells[this->cursor].id]);

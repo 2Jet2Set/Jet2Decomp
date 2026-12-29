@@ -8,12 +8,12 @@ and ask for it.
 
 #include "../Event/Action.hpp"
 
-// The action with the id 0x1DF3: queues the files of g_fileLoaderTypes and g_fileLoaderIds one after the
-// other and deletes itself after the last, or when CancelFileLoader has been called.
+// Queues the files of g_fileLoaderTypes and g_fileLoaderIds one after the other and deletes itself after the
+// last, or when CancelFileLoader has been called.
 struct CFileLoader : CActBase {
-	UINT loadState; // state: 0 start the file, 1 wait for it, 2 next file
-	UINT cancelRequested; // set to 1 by CancelFileLoader to stop
-	UINT fileIndex; // index of the file
+	UINT loadState; // 0 start the file, 1 wait for it, 2 next file
+	UINT cancelRequested; // set by CancelFileLoader
+	UINT fileIndex;
 
 	CFileLoader(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
 		this->loadState = 0;
@@ -28,11 +28,9 @@ struct CFileLoader : CActBase {
 	virtual void Exec0UncoveredPause() { this->Exec0Default(); }
 };
 
-// Sets cancelRequested of the action 0x1DF3 when it exists
+// Stops the loader, if there is one, before its next file
 void CancelFileLoader();
-// TRUE when the action 0x1DF3 does not exist
 BOOL IsFileLoaderNotAllocated();
-// Makes the action 0x1DF3
 void AllocFileLoader(CActBase * parent);
 
 #endif

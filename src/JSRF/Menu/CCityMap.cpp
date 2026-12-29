@@ -60,7 +60,7 @@ CCityMap::~CCityMap() {
 
 // Address: 0x00113710
 // Status: matching
-// Runs the fade (0 to 1.5 and back) and closes itself when the 0x1167 object is gone.
+// Runs the fade (0 to 1.5 and back) and closes itself when the pause screen is gone.
 void CCityMap::Exec0CoveredPause() {
     if (g_lpActMan->GetAction(eACTID_PAUSESCREEN) == NULL && this != NULL) {
         this->SetDelete(this);

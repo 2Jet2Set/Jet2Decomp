@@ -22,7 +22,7 @@ inline void CCharacterPortraits::Exec0Default() {
 
 // Address: 0x00115770
 // Status: matching
-// Looks up the 0x1167 object (the page deletes itself without it), loads the sprites of the page and
+// Looks up the pause screen (the page deletes itself without it), loads the sprites of the page and
 // one for every character item that is enabled or set (the id of the item picks the file).
 CCharacterPortraits::CCharacterPortraits(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {

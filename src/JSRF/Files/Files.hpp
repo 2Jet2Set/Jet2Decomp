@@ -7,8 +7,7 @@ The file manager's kinds of file and the calls that queue, load, fetch and free 
 
 #include <xtl.h>
 
-// Identifiers for different kinds of files, used by file manager class to
-// implement filetype-generic methods
+// The kinds of files. FileManager has five tables with a function for each: init, read, check, get and free.
 enum eFILETYPE {
 	eFILETYPE_MISSIONBIN,
 	eFILETYPE_CURRENT_PLAYER,
@@ -37,9 +36,9 @@ enum eFILETYPE {
 	eFILETYPE_MARKTEX,
 	eFILETYPE_MARKPRESSORTEX,
 	eFILETYPE_MARKDEFAULT,
-	eFILETYPE_UNUSED_27,       // the five FileManager tables have 33 entries
+	eFILETYPE_UNUSED_27,       // nothing to read, never queued
 	eFILETYPE_UNUSED_28,
-	eFILETYPE_MISSIONDAT,      // 29
+	eFILETYPE_MISSIONDAT,
 	eFILETYPE_CACHETABLEENTRY,
 	eFILETYPE_CACHE,
 	eFILETYPE_DMCACHE,

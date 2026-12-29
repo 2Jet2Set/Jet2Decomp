@@ -13,9 +13,8 @@ struct CollisionTreeNode;
 #include "../Stage/CSysTagManager.hpp" // TagData, RelocateTagRecord
 #include "../Mission/CPaintModel.hpp" // CPaintModel, CLayeredModel
 
-// A car object (D:\Media\StgObj\CarObj<id>.bin and .dat; 0x70 bytes, a list
-// node of the car objects loaded). Each array is built from a section of the
-// files: a table of one pointer per entry and its count.
+// A car object (D:\Media\StgObj\CarObj<id>.bin and .dat), a node of the list of those loaded. Each array is
+// built from a section of the files, with a pointer for each entry.
 struct CarObject {
 	UINT          id;               // 0x00
 	void **       tracks;           // 0x04, section 0 of the .bin
@@ -75,8 +74,7 @@ extern int g_eventDrawModesWithoutSecondMesh[5];
 
 // Garage files ///////////////////////////////////////////////////////////////
 
-// A garage (0x40 bytes, a list node): the textures, models and tables of
-// D:\Media\Garage\Garage<language><id>.bin and .dat
+// A garage, a list node: the textures, models and tables of D:\Media\Garage\Garage<language><id>.bin and .dat
 struct GarageRecord {
 	UINT                id;               // 0x00
 	DWORD *             textures1;        // 0x04, .dat section 0

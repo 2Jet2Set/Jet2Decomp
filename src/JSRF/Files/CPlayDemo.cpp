@@ -12,9 +12,8 @@ CUncoveredPauseMenu.
 
 // Address: 0x0007AB40
 // Status: matching
-// Slot 13: opens (frame 0 to 30), fades the strings in, runs the input and
-// the highlight pulse, cross-fades on a selection change, fades out and
-// closes.
+// Opens (30 frames), fades the strings in, reads the input and pulses the highlight, fades from one selection
+// to the next, fades out and closes.
 void CUncoveredPauseMenu::Exec0UncoveredPause() {
 	switch (this->state) {
 	case 0:
@@ -110,8 +109,7 @@ CPlayDemo::CPlayDemo(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD 
 
 // Address: 0x0007B830
 // Status: matching
-// CPlayDemo::`scalar_deleting_destructor', generated here with the
-// vtable by the constructor.
+// CPlayDemo::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0007B850
 // Status: matching
@@ -126,14 +124,13 @@ CDemoCamera::CDemoCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, De
 
 // Address: 0x0007B8B0
 // Status: matching
-// CDemoCamera::`scalar_deleting_destructor', generated here with the
-// vtable by the constructor.
+// CDemoCamera::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0007B8D0
 // Status: matching
-// Waits for the mission to load and the music to start, then runs the entries of the demo file: each sets the
-// globals 0x14D to 0x150, sets up the mission and creates a camera for its frames; the first also creates the
-// title overlay. Fades out near the end of the last entry and deletes itself after it.
+// Waits for the mission to load and the music to start, then runs the entries of the demo file. Each gives
+// the four players their recordings, sets up the mission and puts a camera over it for its frames; the first
+// also makes the title, or the pictures of the ending. The screen fades to black in the last second.
 void CPlayDemo::Exec0Default() {
 	UINT i;
 	CActBase * act;
@@ -215,10 +212,9 @@ CDemoCamera::~CDemoCamera() {
 
 // Address: 0x0007AF90
 // Status: matching
-// Puts the camera at the current entry of the path: at the entry's own eye and target, or where the camera
-// animation of the entry (keys) has it. Mode 0 to 3 names a player slot, and flags 1 and 4 place the entry at
-// that player's position and heading. Flags 0x10 to 0x80 each select a player: the camera looks 12 units
-// above the middle of those.
+// Puts the camera at the current entry of the path: its own eye and target, or what the animation in keys
+// gives. Modes 0 to 3 name a player: the entry is relative to that player's position (flag 1) and heading
+// (flag 4). Flags 0x10 to 0x80 pick players: the camera looks 12 units above their middle.
 #define ENTRY (this->entries[this->entry])
 #define PLAYER_ID(manager, slot) (((CPlayerSlots *)(manager))->stateIDs[slot])
 #define PLAYER_POS(act) (&((CPlayer *)(act))->position.x)
@@ -400,7 +396,7 @@ void CDemoCamera::Exec0Default() {
 
 // Address: 0x0007B750
 // Status: matching
-// Slot 3: draws the scene from the camera in pass 0x13 once it is ready.
+// Draws the scene from this camera, unless it has no place this frame.
 void CDemoCamera::DrawListDefault(unsigned phase) {
 	D3DRECT viewport = { 0, 0, 640, 480 };
 	this->getParentAction();

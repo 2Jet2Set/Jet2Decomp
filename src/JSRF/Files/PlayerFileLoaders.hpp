@@ -45,8 +45,7 @@ enum eREADCURRENTPLAYERPROGRESS {
 	eREADCURRENTPLAYERPROGRESS_FINISHED = 13         // the read is over
 };
 
-// A player's animations (0x550 bytes),
-// shared by the players of one size class; counted in references.
+// The animations that the players of one size class share
 struct LoadedSharedAnims {
 	UINT                id;                // 0x00, SharedAnimsId
 	int                 refCount;          // 0x04
@@ -59,8 +58,7 @@ struct LoadedSharedAnims {
 	LoadedSharedAnims *  next;             // 0x54C
 };
 
-// A loaded player (0x660 bytes): the
-// contents of the player's .bin and .dat
+// A loaded player: what is in the player's .bin and .dat
 struct LoadedCharacter {
 	UINT                 current;          // 0x00, set for the players of the slots (freed when not requested)
 	UINT                 requested;        // 0x04, set by the initializer of a player

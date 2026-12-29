@@ -46,8 +46,6 @@ CFileLoader::~CFileLoader() {
 
 // Address: 0x0007E180
 // Status: matching
-// The tests of this against NULL are folded away; the break keeps the last copy of the delete after the switch
-// apart from the copy in case 2.
 void CFileLoader::Exec0Default() {
 	switch (this->loadState) {
 	case 0:
@@ -70,7 +68,7 @@ void CFileLoader::Exec0Default() {
 		if (++this->fileIndex < 12) {
 			return;
 		}
-		if (this != NULL) {
+		if (this != NULL) {   // always true; without the test the function compiles differently
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 			return;
@@ -93,5 +91,4 @@ void AllocFileLoader(CActBase * parent) {
 
 // Address: 0x0007E2D0
 // Status: matching
-// CFileLoader::`scalar_deleting_destructor', generated here with the
-// vtable by the constructor inlined in AllocFileLoader.
+// CFileLoader::`scalar_deleting_destructor', generated with the vtable.

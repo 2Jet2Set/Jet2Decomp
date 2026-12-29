@@ -48,8 +48,8 @@ CVersusMenu::CVersusMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 
 // Address: 0x00137950
 // Status: matching
-// Moves to the page asked for: 4 sets the mission and ends the menu with the flag 0x1BB cleared, 5 ends it with
-// the flag set; any other page becomes the shown one. Page 0 asks for page 1.
+// Moves to the page asked for: 4 sets the mission and ends the menu, 5 ends it without a mission
+// (eGLOBAL_VERSUSLEFT); any other page becomes the shown one. Page 0 asks for page 1.
 void CVersusMenu::Exec0Default() {
 	UINT request = this->requestedPage;
 	if (request > 0) {
@@ -77,8 +77,8 @@ void CVersusMenu::Exec0Default() {
 
 // Address: 0x001377C0
 // Status: matching
-// With the team settings 5 and 6 (global 0x1BA), puts the characters of the players that picked
-// one (non-negative) in the first places of the character globals 13-16 and clears the others.
+// For practice, puts the characters of the players that picked one in the first places from
+// eGLOBAL_CHARID_P1 on and clears the others.
 CVersusMenu::~CVersusMenu() {
 	DWORD teams = g_lpActMan->GetGlobal(eGLOBAL_VERSUSTEAMS);
 	if (teams >= eVERSUSTEAMS_PRACTICE1 && teams <= eVERSUSTEAMS_PRACTICE2) {
@@ -105,7 +105,7 @@ CVersusMenu::~CVersusMenu() {
 
 // Address: 0x00137890
 // Status: matching
-// Sets the chapter and the mission of the selection of the menu (global 0x1B7, 1 to 111; 0 on a bad one).
+// Sets the chapter and the mission that eGLOBAL_VERSUSMISSION names (1 to 111; the first on a bad one).
 void CVersusMenu::SetVsMission() {
 	UINT index = g_lpActMan->GetGlobal(eGLOBAL_VERSUSMISSION) - 1;
 	if (index >= 0x6F) {

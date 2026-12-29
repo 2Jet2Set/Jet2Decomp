@@ -161,7 +161,7 @@ void CPickupList::Exec0Default() {
 
 // Address: 0x000433C0
 // Status: matching
-// Animates the pickups that show and hides those that were touched: cans for the seconds of global 0x19F (two
+// Animates the pickups that show and hides those that were touched: cans for eGLOBAL_PICKUPRESPAWNSECONDS (two
 // minutes when it is 0), the items of versus games (type 5) for two seconds, the others for two minutes. A
 // pickup comes back at a scale of 0.05 and grows to 1.
 void CPickupList::Exec1Default() {

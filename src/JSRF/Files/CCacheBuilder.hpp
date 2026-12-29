@@ -23,11 +23,9 @@ enum eCACHESTATE {
 	eCACHESTATE_READTABLE   = 7
 };
 
-// The cache builder (id 0x1DF1, vtable 0x001C4D58, 0x180 bytes). It works on one
-// cache table at a time (currentTable, -1 for none; 9 is the last, the one
-// whose marker file has no number): for each path of the table whose bit in
-// the done bitmap is clear it queues the file, which makes the file manager
-// copy it, and when all bits are set it writes the marker file.
+// The cache builder (vtable 0x001C4D58). It works on one cache table at a time (currentTable; -1 for none, 9
+// for the last, whose marker file has no number). It queues each file whose done bit is clear, which makes
+// the file manager copy it, and writes the marker file when all bits are set.
 struct CCacheBuilder : CActBase {
 	BOOL         active;         // 0x44, set by activateCacheBuilder
 	int          currentTable;   // 0x48, the table being worked on
@@ -50,7 +48,7 @@ struct CCacheBuilder : CActBase {
 	BOOL IsTableDone();
 	BOOL cacheTablePathExists(UINT index);
 	BOOL writeCacheCheckpoint();
-	BOOL checkCacheCheckpoint(UINT checkpointId);  // does not use this
+	BOOL checkCacheCheckpoint(UINT checkpointId);
 };
 
 void StartBuildCacheIfNeeded(struct CActSequence * lpSeq);

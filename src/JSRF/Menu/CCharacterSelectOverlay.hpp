@@ -28,7 +28,7 @@ struct CCharacterSelectOverlay : CActBase {
 	UINT                  state;          // 0x44
 	DWORD                 unused_0x48;
 	D3DVECTOR             position;       // 0x4C, g_spriteOrigins[1][0]
-	int                   portrait;       // 0x58, g_charPortraitIds[global 0xD]
+	int                   portrait;       // 0x58, of the character of player 1
 	int                   cursor;         // 0x5C, the cell that is picked
 	CModel * portraits[24];   // 0x60, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xD6 + i)
 	CModel * stats[7];        // 0xC0, FileGet(eFILETYPE_MAP, 0, 1, 0x18 + i)
@@ -56,7 +56,7 @@ struct CCharacterSelectOverlay : CActBase {
 	void ReadInput();
 };
 
-// Sets global 0x1B0 (called by the mission manager child)
+// Says whether the selection may be cancelled
 void SetCancelAllowed(int allowed);
 
 #endif

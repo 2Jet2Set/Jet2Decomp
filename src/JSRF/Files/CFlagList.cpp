@@ -142,9 +142,8 @@ void CFlagList::DrawListDefault(unsigned phase) {
 
 // Address: 0x0003BCD0
 // Status: matching
-// Same test as CActBase::GetFadeInView (0x000435B0), with other distances: the
-// current matrix origin (radius 5) is visible and within 400 units; writes a
-// fade that falls from 1 at 300 to 0 at 400. Does not use this.
+// The fade of a flag drawn at the current matrix: 1 up to 300 units away, down to 0 at 400. FALSE when it is
+// further off or out of view.
 int CFlagList::GetFlagFade(float * out) {
 	D3DVECTOR4 v = { 0.0f, 0.0f, 0.0f, 5.0f };
 
@@ -178,8 +177,7 @@ BOOL CFlagList::TakeFlag(int controllerIndex, int team, UINT flagIndex) {
 
 // Address: 0x0003BDD0
 // Status: matching
-// Deletes the running flag list, if any, and spawns a new one under the
-// mission. The first parameter is only passed on as the parent.
+// Makes a new flag list under the mission; a running one goes first.
 void SpawnFlags(CActBase * mssn, OffCnt * lpFlagList) {
 	CActBase * old = g_lpActMan->GetAction(eACTID_FLAGLIST);
 	if (old != NULL) {
@@ -301,5 +299,4 @@ int FlagTaker(UINT index) {
 
 // Address: 0x0003C040
 // Status: matching
-// CFlagList::`scalar_deleting_destructor', generated with the vtable
-// of the constructor 0x0003B940; the destructor body is at 0x0003BB10.
+// CFlagList::`scalar_deleting_destructor', generated with the vtable.

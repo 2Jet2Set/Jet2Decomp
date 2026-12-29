@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/CFlagList.hpp
-CFlagList, the action (id 0x19B5) with the flags of a flag-collecting mission, and the functions that reach
-it.
+CFlagList, the action with the flags of a flag-collecting mission, and the functions that reach it.
 */
 
 #ifndef CFLAGLIST_HPP
@@ -10,19 +9,18 @@ it.
 #include "../Player/CPlayer.hpp" // ColliderSphereQuery, CModel
 #include <xtl.h>
 
-// Mission bin record of a flag (0x10 bytes); only the position is used here
+// A flag of the mission file
 struct MissionBinFlag {
 	D3DVECTOR position;
 	DWORD     unused_0x0C;
 };
 
-// One flag (0x5C bytes). The position comes from the mission bin (16 bytes
-// apart there, 12 are copied).
+// One flag
 struct Flag {
 	D3DVECTOR           position;
 	int                 controllerIndex; // 0x0C, -1 until a player takes the flag
 	int                 team;            // 0x10, -1 until taken
-	int                 regionHandle;    // 0x14, handle from CStageRegions::FindRegion
+	int                 regionHandle;    // 0x14, from CStageRegions::FindRegion
 	UINT                state;           // 0x18, 0 not yet its turn, 1 waiting, 2 taken (shrinks), 3 gone
 	float               frame;           // 0x1C, animation frame of the model
 	BOOL                drawn;           // 0x20, set when the model was drawn
@@ -30,12 +28,11 @@ struct Flag {
 	float               scaleX;          // 0x28
 	float               scaleY;          // 0x2C
 	float               fade;            // 0x30
-	float               light;           // 0x34, light value from LightStack::LightValue
+	float               light;           // 0x34, from LightStack::LightValue
 	ColliderSphereQuery query;           // 0x38
 };
 
-// Spawned by SpawnFlags. The flags are taken in order: only the one at
-// nextFlag is live (state 1, its collider is queried).
+// The flags are taken in order: only the one at nextFlag waits to be touched.
 struct CFlagList : CActBase {
 	UINT            nextFlag;   // 0x44, number of flags taken so far
 	UINT            count;      // 0x48
@@ -51,9 +48,7 @@ struct CFlagList : CActBase {
 	virtual void Exec1Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Same test as CActBase::GetFadeInView with other distances
 	int  GetFlagFade(float * out);
-	// Hands the next flag to the player (controllerIndex, team)
 	BOOL TakeFlag(int controllerIndex, int team, UINT flagIndex);
 };
 

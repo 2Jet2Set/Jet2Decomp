@@ -376,8 +376,8 @@ void CPauseScreen::ShowStageGoals(int stage, DWORD stageFlags, BOOL create) {
 
 // Address: 0x00077F70
 // Status: matching
-// Sets or clears one bit of global 0x1B3: kind 0 bit 31, 1 bit 0, 2 bit 30,
-// 3 bit 29.
+// Allows a kind of pause menu or takes it back, in eGLOBAL_PAUSEMENUFLAGS: 0 the full menu, 1 its characters
+// and saving, 2 the short menu, 3 the choice of three (CUncoveredPauseMenu).
 void SetPauseMenuFlag(int kind, BOOL set) {
 	DWORD flags = g_lpActMan->GetGlobal(eGLOBAL_PAUSEMENUFLAGS);
 	switch (kind) {

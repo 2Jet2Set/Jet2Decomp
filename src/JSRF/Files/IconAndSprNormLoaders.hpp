@@ -14,8 +14,7 @@ void RelocateSection(FileSection * file);
 // Updates the first message window of a speaker icon (CMessageWindowManager.cpp)
 void ReleaseSpeakerWindow(int iconCharacter);
 
-// A loaded character icon (0x30 bytes, a list node of FileManager::icons): the
-// three models and their part textures, and the two textures
+// A loaded character icon, a node of FileManager::icons
 struct CharIconRecord {
 	UINT                  id;               // 0x00, the number of the file charNN.dat
 	BOOL                  current;          // 0x04, loaded for the current players (freed with them)
@@ -26,9 +25,7 @@ struct CharIconRecord {
 	CharIconRecord *  next;             // 0x2C
 };
 
-// The sprite files loaded by readSprNorm (0x28 bytes, FileManager + 0x15FC): the
-// textures, the part textures, the models and the motions of the language's
-// SprNorm file
+// The sprites of the language's SprNorm files, loaded by readSprNorm
 struct SprNormFiles {
 	DWORD *        textures;      // 0x00, texture handles
 	UINT           textureCount;  // 0x04

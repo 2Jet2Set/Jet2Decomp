@@ -1202,7 +1202,7 @@ int CGraffitiMenu::ScanHardDisk(int slot) {
 
 // Address: 0x0012F220
 // Status: matching
-// The thread that checks all slots of the hard disk. The global 0x1C8 says that it is done.
+// The thread that checks all slots of the hard disk
 DWORD __stdcall ScanThread(void * unused) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	char root[] = "X:\\";
