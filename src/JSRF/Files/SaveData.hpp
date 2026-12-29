@@ -95,6 +95,19 @@ struct sdData {
 	DWORD m_dwEventsSeen[16];
 };
 
+// Chapters, the first two digits of a mission, that are not one of the story
+enum eCHAPTER {
+	eCHAPTER_AFTERENDING = 9,
+	eCHAPTER_TUTORIAL    = 0x22
+};
+
+// Missions that every chapter of the story has, by the last two digits
+enum eMISSIONNO {
+	eMISSIONNO_CHARACTERS   = 95, // the character select, from Roboy's menu
+	eMISSIONNO_CHAPTERSTART,
+	eMISSIONNO_CONTINUE           // the character select, from the title menu
+};
+
 // Numeric IDs for selecting different listss of state flags
 enum eFLAGLIST {
 	eFLAGLIST_MISSION,

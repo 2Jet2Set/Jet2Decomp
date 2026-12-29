@@ -8,22 +8,31 @@ FileManager's cache table reader and the car and ending file readers.
 #include "../Core/CTextureSlots.hpp"
 #include "../Musashi.hpp"
 
+// The steps of readCacheTableEntry, in cacheTableEntryReadState
+enum eREADCACHETABLEENTRYPROGRESS {
+	eREADCACHETABLEENTRYPROGRESS_READ,
+	eREADCACHETABLEENTRYPROGRESS_WAIT,
+	eREADCACHETABLEENTRYPROGRESS_DONE,
+	eREADCACHETABLEENTRYPROGRESS_FAILED
+};
+
 // Address: 0x00026170
 // Status: matching
 BOOL FileManager::readCacheTableEntry() {
 	switch (this->cacheTableEntryReadState) {
-	case 0:
-		this->cacheTableEntryReadState = this->BeginReadFromPath((char *)this->currentFileId, &this->cacheTableEntryBuf) ? 1 : 3;
-	case 1:
+	case eREADCACHETABLEENTRYPROGRESS_READ:
+		this->cacheTableEntryReadState = this->BeginReadFromPath((char *)this->currentFileId, &this->cacheTableEntryBuf)
+			? eREADCACHETABLEENTRYPROGRESS_WAIT : eREADCACHETABLEENTRYPROGRESS_FAILED;
+	case eREADCACHETABLEENTRYPROGRESS_WAIT:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->cacheTableEntryReadDone = TRUE;
-		this->cacheTableEntryReadState = 2;
+		this->cacheTableEntryReadState = eREADCACHETABLEENTRYPROGRESS_DONE;
 		return TRUE;
-	case 2:
+	case eREADCACHETABLEENTRYPROGRESS_DONE:
 		return TRUE;
-	case 3:
+	case eREADCACHETABLEENTRYPROGRESS_FAILED:
 		freeCurrentFile();
 		this->cacheTableEntryReadDone = TRUE;
 		return TRUE;
@@ -51,7 +60,7 @@ void * FileManager::getCacheTableEntry(char * id, UINT y, UINT z) {
 // Status: matching
 BOOL FileManager::initCacheTableEntry(char * path) {
 	this->cacheTableEntryReadDone = 0;
-	this->cacheTableEntryReadState = 0;
+	this->cacheTableEntryReadState = eREADCACHETABLEENTRYPROGRESS_READ;
 	if (this->cacheTableEntryBuf != NULL) {
 		VirtualFree(this->cacheTableEntryBuf, 0, MEM_RELEASE);
 		this->cacheTableEntryBuf = NULL;
@@ -68,25 +77,32 @@ void FileManager::freeCacheTableEntry(UINT id) {
 	}
 }
 
+// The steps of readCacheTable and readDmCacheTable, in cacheTableReadState and dmCacheTableReadState
+enum eREADCACHETABLEPROGRESS {
+	eREADCACHETABLEPROGRESS_READ,
+	eREADCACHETABLEPROGRESS_PARSE,
+	eREADCACHETABLEPROGRESS_FAILED
+};
+
 // Address: 0x000262B0
 // Status: matching
 // Reads Cache<id>.tbl and turns its offsets into pointers.
 BOOL FileManager::readCacheTable() {
 	char pathBuf[260];
 	switch (this->cacheTableReadState) {
-	case 2:
+	case eREADCACHETABLEPROGRESS_FAILED:
 		freeCurrentFile();
 		this->cacheTableRead = TRUE;
 		return FALSE;
-	case 0:
+	case eREADCACHETABLEPROGRESS_READ:
 		wsprintf(pathBuf, "D:\\Media\\Cache\\Cache%02d.tbl", this->cacheTableId);
 		if (this->BeginReadFromPath(pathBuf, (void **)&this->cacheTableFileBuf)) {
-			this->cacheTableReadState = 1;
+			this->cacheTableReadState = eREADCACHETABLEPROGRESS_PARSE;
 		} else {
-			this->cacheTableReadState = 2;
+			this->cacheTableReadState = eREADCACHETABLEPROGRESS_FAILED;
 			return FALSE;
 		}
-	case 1:
+	case eREADCACHETABLEPROGRESS_PARSE:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
@@ -123,19 +139,19 @@ SCacheTable * FileManager::getCacheTable(int id, UINT y, UINT z) {
 BOOL FileManager::readDmCacheTable() {
 	char pathBuf[260];
 	switch (this->dmCacheTableReadState) {
-	case 2:
+	case eREADCACHETABLEPROGRESS_FAILED:
 		freeCurrentFile();
 		this->dmCacheTableRead = TRUE;
 		return FALSE;
-	case 0:
+	case eREADCACHETABLEPROGRESS_READ:
 		wsprintf(pathBuf, "D:\\Media\\Cache\\DmCache%02d.tbl", this->dmCacheTableId);
 		if (this->BeginReadFromPath(pathBuf, (void **)&this->dmCacheTableBuffer)) {
-			this->dmCacheTableReadState = 1;
+			this->dmCacheTableReadState = eREADCACHETABLEPROGRESS_PARSE;
 		} else {
-			this->dmCacheTableReadState = 2;
+			this->dmCacheTableReadState = eREADCACHETABLEPROGRESS_FAILED;
 			return FALSE;
 		}
-	case 1:
+	case eREADCACHETABLEPROGRESS_PARSE:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
@@ -174,7 +190,7 @@ BOOL FileManager::initCacheTable(int id) {
 		this->cacheTableFileBuf = NULL;
 	}
 	this->cacheTableId = id;
-	this->cacheTableReadState = 0;
+	this->cacheTableReadState = eREADCACHETABLEPROGRESS_READ;
 	this->cacheTableRead = FALSE;
 	return TRUE;
 }
@@ -196,7 +212,7 @@ BOOL FileManager::initDmCacheTable(int id) {
 		this->dmCacheTableBuffer = NULL;
 	}
 	this->dmCacheTableId = id;
-	this->dmCacheTableReadState = 0;
+	this->dmCacheTableReadState = eREADCACHETABLEPROGRESS_READ;
 	this->dmCacheTableRead = FALSE;
 	return TRUE;
 }
@@ -210,11 +226,57 @@ void FileManager::freeDmCacheTable(int id) {
 	}
 }
 
+// The steps of readCarObj, in CarObjectReader::state. A section of the file takes three:
+// START goes on to OPEN, which makes the table that FILL fills.
+enum eREADCAROBJPROGRESS {
+	eREADCAROBJPROGRESS_CHECKLOADED,
+	eREADCAROBJPROGRESS_READBIN,
+	eREADCAROBJPROGRESS_WAITBIN,
+	eREADCAROBJPROGRESS_KEEPBIN,
+	eREADCAROBJPROGRESS_STARTTRACKS,
+	eREADCAROBJPROGRESS_OPENTRACKS,
+	eREADCAROBJPROGRESS_FILLTRACKS,
+	eREADCAROBJPROGRESS_STARTPARTTEXTURES1,
+	eREADCAROBJPROGRESS_OPENPARTTEXTURES1,
+	eREADCAROBJPROGRESS_FILLPARTTEXTURES1,
+	eREADCAROBJPROGRESS_STARTPARTTEXTURES2,
+	eREADCAROBJPROGRESS_OPENPARTTEXTURES2,
+	eREADCAROBJPROGRESS_FILLPARTTEXTURES2,
+	eREADCAROBJPROGRESS_STARTCOLLIDERS     = 0x10,
+	eREADCAROBJPROGRESS_OPENCOLLIDERS,
+	eREADCAROBJPROGRESS_FILLCOLLIDERS,
+	eREADCAROBJPROGRESS_STARTTAGS,
+	eREADCAROBJPROGRESS_OPENTAGS,
+	eREADCAROBJPROGRESS_FILLTAGS,
+	eREADCAROBJPROGRESS_STARTRECORDTABLES,
+	eREADCAROBJPROGRESS_OPENRECORDTABLES,
+	eREADCAROBJPROGRESS_FILLRECORDTABLES,
+	eREADCAROBJPROGRESS_STARTBOXPARTS,
+	eREADCAROBJPROGRESS_OPENBOXPARTS,
+	eREADCAROBJPROGRESS_FILLBOXPARTS,
+	eREADCAROBJPROGRESS_READDAT,
+	eREADCAROBJPROGRESS_WAITDAT,
+	eREADCAROBJPROGRESS_STARTTEXTURES1     = 0x1F,
+	eREADCAROBJPROGRESS_OPENTEXTURES1,
+	eREADCAROBJPROGRESS_FILLTEXTURES1,
+	eREADCAROBJPROGRESS_STARTTEXTURES2,
+	eREADCAROBJPROGRESS_OPENTEXTURES2,
+	eREADCAROBJPROGRESS_FILLTEXTURES2,
+	eREADCAROBJPROGRESS_STARTMODELS1,
+	eREADCAROBJPROGRESS_OPENMODELS1,
+	eREADCAROBJPROGRESS_FILLMODELS1,
+	eREADCAROBJPROGRESS_STARTMODELS2,
+	eREADCAROBJPROGRESS_OPENMODELS2,
+	eREADCAROBJPROGRESS_FILLMODELS2,
+	eREADCAROBJPROGRESS_ADDTOLINKEDLIST,
+	eREADCAROBJPROGRESS_DONE
+};
+
 // Address: 0x000265D0
 // Status: matching
 BOOL FileManager::initCarObj(UINT id) {
 	CarObjectReader * reader = &this->carObjects;
-	reader->state = 0;
+	reader->state = eREADCAROBJPROGRESS_CHECKLOADED;
 	reader->pending = TRUE;
 	reader->id = id;
 	return TRUE;
@@ -305,43 +367,43 @@ BOOL FileManager::readCarObj() {
 	UINT i;
 	CarObject * obj;
 	switch (reader.state) {
-	case 0:
+	case eREADCAROBJPROGRESS_CHECKLOADED:
 		for (obj = reader.list; obj != NULL; obj = obj->next) {
 			if (obj->id == reader.id) {
-				reader.state = 0x2C;
+				reader.state = eREADCAROBJPROGRESS_DONE;
 				return FALSE;
 			}
 		}
 		reader.cur = new CarObject;
 		memset(reader.cur, 0, sizeof(CarObject));
 		reader.cur->id = reader.id;
-		reader.state = 1;
+		reader.state = eREADCAROBJPROGRESS_READBIN;
 		break;
-	case 1:
+	case eREADCAROBJPROGRESS_READBIN:
 		wsprintf(binPath, "D:\\Media\\StgObj\\CarObj%02d.bin", reader.cur->id);
 		if (this->BeginReadFromPath(binPath, (void **)&reader.file)) {
-			reader.state = 2;
+			reader.state = eREADCAROBJPROGRESS_WAITBIN;
 			goto binHeld;
 		}
 		break;
-	case 2:
+	case eREADCAROBJPROGRESS_WAITBIN:
 	binHeld:
 		if (this->FinishRead()) {
 			RelocateSection(reader.file);
 			reader.entry = &reader.file->first;
-			reader.state = 4;
+			reader.state = eREADCAROBJPROGRESS_STARTTRACKS;
 		}
 		break;
-	case 4:
-		reader.state = 5;
-	case 5:
+	case eREADCAROBJPROGRESS_STARTTRACKS:
+		reader.state = eREADCAROBJPROGRESS_OPENTRACKS;
+	case eREADCAROBJPROGRESS_OPENTRACKS:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		entry = &(section = reader.section)->first;
 		reader.cur->tracks = new void *[section->count];
-		reader.state = 6;
-	case 6:
+		reader.state = eREADCAROBJPROGRESS_FILLTRACKS;
+	case eREADCAROBJPROGRESS_FILLTRACKS:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->tracks[i] = (void *)entry->offset;
@@ -351,18 +413,18 @@ BOOL FileManager::readCarObj() {
 			reader.cur->trackCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 7;
+		reader.state = eREADCAROBJPROGRESS_STARTPARTTEXTURES1;
 		break;
-	case 7:
-		reader.state = 8;
-	case 8:
+	case eREADCAROBJPROGRESS_STARTPARTTEXTURES1:
+		reader.state = eREADCAROBJPROGRESS_OPENPARTTEXTURES1;
+	case eREADCAROBJPROGRESS_OPENPARTTEXTURES1:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		entry = &(section = reader.section)->first;
 		reader.cur->partTextures1 = new UINT *[section->count];
-		reader.state = 9;
-	case 9:
+		reader.state = eREADCAROBJPROGRESS_FILLPARTTEXTURES1;
+	case eREADCAROBJPROGRESS_FILLPARTTEXTURES1:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->partTextures1[i] = (UINT *)entry->offset;
@@ -372,18 +434,18 @@ BOOL FileManager::readCarObj() {
 			reader.cur->partTextures1Count++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 0xA;
+		reader.state = eREADCAROBJPROGRESS_STARTPARTTEXTURES2;
 		break;
-	case 0xA:
-		reader.state = 0xB;
-	case 0xB:
+	case eREADCAROBJPROGRESS_STARTPARTTEXTURES2:
+		reader.state = eREADCAROBJPROGRESS_OPENPARTTEXTURES2;
+	case eREADCAROBJPROGRESS_OPENPARTTEXTURES2:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		entry = &(section = reader.section)->first;
 		reader.cur->partTextures2 = new UINT *[section->count];
-		reader.state = 0xC;
-	case 0xC:
+		reader.state = eREADCAROBJPROGRESS_FILLPARTTEXTURES2;
+	case eREADCAROBJPROGRESS_FILLPARTTEXTURES2:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->partTextures2[i] = (UINT *)entry->offset;
@@ -393,19 +455,19 @@ BOOL FileManager::readCarObj() {
 			reader.cur->partTextures2Count++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 0x10;
+		reader.state = eREADCAROBJPROGRESS_STARTCOLLIDERS;
 		break;
-	case 0x10:
-		reader.state = 0x11;
-	case 0x11:
+	case eREADCAROBJPROGRESS_STARTCOLLIDERS:
+		reader.state = eREADCAROBJPROGRESS_OPENCOLLIDERS;
+	case eREADCAROBJPROGRESS_OPENCOLLIDERS:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		section = reader.section;
 		entry = &section->first;
 		reader.cur->colliders = new CollisionTreeNode *[section->count];
-		reader.state = 0x12;
-	case 0x12:
+		reader.state = eREADCAROBJPROGRESS_FILLCOLLIDERS;
+	case eREADCAROBJPROGRESS_FILLCOLLIDERS:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->colliders[i] = (CollisionTreeNode *)entry->offset;
@@ -416,18 +478,18 @@ BOOL FileManager::readCarObj() {
 			reader.cur->colliderCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 0x13;
+		reader.state = eREADCAROBJPROGRESS_STARTTAGS;
 		break;
-	case 0x13:
-		reader.state = 0x14;
-	case 0x14:
+	case eREADCAROBJPROGRESS_STARTTAGS:
+		reader.state = eREADCAROBJPROGRESS_OPENTAGS;
+	case eREADCAROBJPROGRESS_OPENTAGS:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		entry = &(section = reader.section)->first;
 		reader.cur->tags = new TagData *[section->count];
-		reader.state = 0x15;
-	case 0x15:
+		reader.state = eREADCAROBJPROGRESS_FILLTAGS;
+	case eREADCAROBJPROGRESS_FILLTAGS:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->tags[i] = (TagData *)entry->offset;
@@ -438,18 +500,18 @@ BOOL FileManager::readCarObj() {
 			reader.cur->tagCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 0x16;
+		reader.state = eREADCAROBJPROGRESS_STARTRECORDTABLES;
 		break;
-	case 0x16:
-		reader.state = 0x17;
-	case 0x17:
+	case eREADCAROBJPROGRESS_STARTRECORDTABLES:
+		reader.state = eREADCAROBJPROGRESS_OPENRECORDTABLES;
+	case eREADCAROBJPROGRESS_OPENRECORDTABLES:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		entry = &(section = reader.section)->first;
 		reader.cur->recordTables = new void *[section->count];
-		reader.state = 0x18;
-	case 0x18:
+		reader.state = eREADCAROBJPROGRESS_FILLRECORDTABLES;
+	case eREADCAROBJPROGRESS_FILLRECORDTABLES:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->recordTables[i] = (void *)entry->offset;
@@ -459,18 +521,18 @@ BOOL FileManager::readCarObj() {
 			reader.cur->recordTableCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 0x19;
+		reader.state = eREADCAROBJPROGRESS_STARTBOXPARTS;
 		break;
-	case 0x19:
-		reader.state = 0x1A;
-	case 0x1A:
+	case eREADCAROBJPROGRESS_STARTBOXPARTS:
+		reader.state = eREADCAROBJPROGRESS_OPENBOXPARTS;
+	case eREADCAROBJPROGRESS_OPENBOXPARTS:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		entry = &(section = reader.section)->first;
 		reader.cur->boxParts = new void *[section->count];
-		reader.state = 0x1B;
-	case 0x1B:
+		reader.state = eREADCAROBJPROGRESS_FILLBOXPARTS;
+	case eREADCAROBJPROGRESS_FILLBOXPARTS:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->boxParts[i] = (void *)entry->offset;
@@ -480,38 +542,38 @@ BOOL FileManager::readCarObj() {
 			reader.cur->boxPartCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 3;
+		reader.state = eREADCAROBJPROGRESS_KEEPBIN;
 		break;
-	case 3:
+	case eREADCAROBJPROGRESS_KEEPBIN:
 		reader.cur->bin = reader.file;
 		reader.file = NULL;
-		reader.state = 0x1C;
-	case 0x1C:
+		reader.state = eREADCAROBJPROGRESS_READDAT;
+	case eREADCAROBJPROGRESS_READDAT:
 		wsprintf(datPath, "D:\\Media\\StgObj\\CarObj%02d.dat", reader.cur->id);
 		if (this->BeginReadFromPath(datPath, (void **)&reader.file)) {
-			reader.state = 0x1D;
+			reader.state = eREADCAROBJPROGRESS_WAITDAT;
 			goto datHeld;
 		}
 		break;
-	case 0x1D:
+	case eREADCAROBJPROGRESS_WAITDAT:
 	datHeld:
 		if (this->FinishRead()) {
 			RelocateSection(reader.file);
 			reader.entry = &reader.file->first;
-			reader.state = 0x1F;
+			reader.state = eREADCAROBJPROGRESS_STARTTEXTURES1;
 		}
 		break;
-	case 0x1F:
-		reader.state = 0x20;
-	case 0x20:
+	case eREADCAROBJPROGRESS_STARTTEXTURES1:
+		reader.state = eREADCAROBJPROGRESS_OPENTEXTURES1;
+	case eREADCAROBJPROGRESS_OPENTEXTURES1:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		section = reader.section;
 		entry = &section->first;
 		reader.cur->textures1 = new DWORD[section->count];
-		reader.state = 0x21;
-	case 0x21:
+		reader.state = eREADCAROBJPROGRESS_FILLTEXTURES1;
+	case eREADCAROBJPROGRESS_FILLTEXTURES1:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->textures1[i] = g_textureSlots.ParseTexture((void *)entry->offset);
@@ -521,19 +583,19 @@ BOOL FileManager::readCarObj() {
 			reader.cur->textures1Count++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 0x22;
+		reader.state = eREADCAROBJPROGRESS_STARTTEXTURES2;
 		break;
-	case 0x22:
-		reader.state = 0x23;
-	case 0x23:
+	case eREADCAROBJPROGRESS_STARTTEXTURES2:
+		reader.state = eREADCAROBJPROGRESS_OPENTEXTURES2;
+	case eREADCAROBJPROGRESS_OPENTEXTURES2:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		section = reader.section;
 		entry = &section->first;
 		reader.cur->textures2 = new DWORD[section->count];
-		reader.state = 0x24;
-	case 0x24:
+		reader.state = eREADCAROBJPROGRESS_FILLTEXTURES2;
+	case eREADCAROBJPROGRESS_FILLTEXTURES2:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->textures2[i] = g_textureSlots.ParseTexture((void *)entry->offset);
@@ -543,19 +605,19 @@ BOOL FileManager::readCarObj() {
 			reader.cur->textures2Count++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 0x25;
+		reader.state = eREADCAROBJPROGRESS_STARTMODELS1;
 		break;
-	case 0x25:
-		reader.state = 0x26;
-	case 0x26:
+	case eREADCAROBJPROGRESS_STARTMODELS1:
+		reader.state = eREADCAROBJPROGRESS_OPENMODELS1;
+	case eREADCAROBJPROGRESS_OPENMODELS1:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		section = reader.section;
 		entry = &section->first;
 		reader.cur->models1 = new CModel *[section->count];
-		reader.state = 0x27;
-	case 0x27:
+		reader.state = eREADCAROBJPROGRESS_FILLMODELS1;
+	case eREADCAROBJPROGRESS_FILLMODELS1:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				data = (ModelNode *)(entry->offset + 0x10);
@@ -573,19 +635,19 @@ BOOL FileManager::readCarObj() {
 			reader.cur->models1Count++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 0x28;
+		reader.state = eREADCAROBJPROGRESS_STARTMODELS2;
 		break;
-	case 0x28:
-		reader.state = 0x29;
-	case 0x29:
+	case eREADCAROBJPROGRESS_STARTMODELS2:
+		reader.state = eREADCAROBJPROGRESS_OPENMODELS2;
+	case eREADCAROBJPROGRESS_OPENMODELS2:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		section = reader.section;
 		entry = &section->first;
 		reader.cur->models2 = new CModel *[section->count];
-		reader.state = 0x2A;
-	case 0x2A:
+		reader.state = eREADCAROBJPROGRESS_FILLMODELS2;
+	case eREADCAROBJPROGRESS_FILLMODELS2:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				data = (ModelNode *)(entry->offset + 0x10);
@@ -600,18 +662,18 @@ BOOL FileManager::readCarObj() {
 			reader.cur->models2Count++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 0x2B;
+		reader.state = eREADCAROBJPROGRESS_ADDTOLINKEDLIST;
 		break;
-	case 0x2B:
+	case eREADCAROBJPROGRESS_ADDTOLINKEDLIST:
 		reader.cur->ptrToNextOfPrev = reader.tail;
 		*reader.tail = reader.cur;
 		reader.tail = &reader.cur->next;
 		reader.cur = NULL;
 		virtualFree(reader.file);
 		reader.file = NULL;
-		reader.state = 0x2C;
+		reader.state = eREADCAROBJPROGRESS_DONE;
 		break;
-	case 0x2C:
+	case eREADCAROBJPROGRESS_DONE:
 		reader.pending = FALSE;
 		return TRUE;
 	}
@@ -785,10 +847,19 @@ void FileManager::freeCarObj(UINT id) {
 }
 
 
+// The steps of readEnding, in endingState
+enum eREADENDINGPROGRESS {
+	eREADENDINGPROGRESS_READPLAYDEMO,
+	eREADENDINGPROGRESS_PARSEPLAYDEMO,
+	eREADENDINGPROGRESS_READTEXTURES,
+	eREADENDINGPROGRESS_PARSETEXTURES,
+	eREADENDINGPROGRESS_DONE
+};
+
 // Address: 0x00027860
 // Status: matching
 BOOL FileManager::initEnding(UINT id) {
-	this->endingState = 0;
+	this->endingState = eREADENDINGPROGRESS_READPLAYDEMO;
 	for (UINT i = 0; i < 5; i++) {
 		this->ending.textures[i] = 0;
 	}
@@ -878,19 +949,19 @@ void FileManager::KeepEndingPlayDemo(DemoFile * file) {
 BOOL FileManager::readEnding() {
 	char path[256];
 	switch (this->endingState) {
-	case 0:
+	case eREADENDINGPROGRESS_READPLAYDEMO:
 		wsprintf(path, "A:\\Media\\Ending\\playdemo01.dat");
 		if (!this->BeginReadFromPath(path, (void **)&this->endingDemo.file)) {
 			return FALSE;
 		}
-		this->endingState = 1;
-	case 1:
+		this->endingState = eREADENDINGPROGRESS_PARSEPLAYDEMO;
+	case eREADENDINGPROGRESS_PARSEPLAYDEMO:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->KeepEndingPlayDemo(this->endingDemo.file);
-		this->endingState = 2;
-	case 2:
+		this->endingState = eREADENDINGPROGRESS_READTEXTURES;
+	case eREADENDINGPROGRESS_READTEXTURES:
 		switch (g_Language.Get()) {
 		case eLANGUAGE_JA:
 			wsprintf(path, "A:\\Media\\Ending\\tex_Jpn.dat");
@@ -911,15 +982,15 @@ BOOL FileManager::readEnding() {
 		if (!this->BeginReadFromPath(path, (void **)&this->ending.texFile)) {
 			return FALSE;
 		}
-		this->endingState = 3;
-	case 3:
+		this->endingState = eREADENDINGPROGRESS_PARSETEXTURES;
+	case eREADENDINGPROGRESS_PARSETEXTURES:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->MakeEndingTextures(this->ending.texFile);
 		VirtualFree(this->ending.texFile, 0, MEM_RELEASE);
-		this->endingState = 4;
-	case 4:
+		this->endingState = eREADENDINGPROGRESS_DONE;
+	case eREADENDINGPROGRESS_DONE:
 		this->ending.read = TRUE;
 		return TRUE;
 	default:

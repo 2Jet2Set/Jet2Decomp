@@ -21,6 +21,13 @@ struct MenuCell {
 };
 
 struct CCharacterGrid : CDrawBase {
+	// The entries of the confirm menu
+	enum {
+		CHOICE_YES,
+		CHOICE_NO,
+		CHOICE_GRAFFITI // changes the graffiti to use
+	};
+
 	// How the next cell is looked for
 	enum {
 		SEARCH_LOOK    = 1 << 30, // moves nothing
@@ -58,7 +65,7 @@ struct CCharacterGrid : CDrawBase {
 	BYTE           colourR;       // 0x4DD
 	BYTE           colourG;       // 0x4DE
 	BYTE           colourB;       // 0x4DF
-	UINT           choice;        // 0x4E0, the entry of the confirm menu, 0 to 2
+	UINT           choice;        // 0x4E0, CHOICE_, the entry of the confirm menu
 	eACTID         cursorIds[4];  // 0x4E4, CGridCursor, by player
 	DWORD          unlockedCount; // 0x4F4
 	DWORD          pad_0x4F8[2];

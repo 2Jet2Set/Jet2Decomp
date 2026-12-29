@@ -349,7 +349,7 @@ void CRoboyMenuFull::FillStageItems() {
 	BOOL complete[14];
 	int i;
 	CRoboyMenuFull * self = this;
-	if (self->items[6] != NULL && g_SaveData.GetReturnChapterNo() == 9) {
+	if (self->items[6] != NULL && g_SaveData.GetReturnChapterNo() == eCHAPTER_AFTERENDING) {
 		for (i = 0; i < 14; i++) {
 			DWORD total = g_SaveData.GetTotalSoulsInStage(g_iStageIndexToId[i]);
 			complete[i] = total == g_SaveData.GetHeldSoulsInStage(g_iStageIndexToId[i]);

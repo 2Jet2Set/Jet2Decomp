@@ -134,7 +134,7 @@ void CTextBoxTransmission::RequestRow(int index, int character, UINT flagsLeft) 
 	this->nextFlagsLeft = flagsLeft;
 	this->nextPriority = g_transmissionRows[index].priority;
 	this->state = STATE_LEAVES;
-	StopSoundOfBank(0xB, 1);
+	StopSoundOfBank(eSFXFILE_PV_BEAT, 1);
 	playVoiceLine(0x39);
 	PauseVoiceLine(0);
 }

@@ -11,12 +11,19 @@ and ask for it.
 // Queues the files of g_fileLoaderTypes and g_fileLoaderIds one after the other and deletes itself after the
 // last, or when CancelFileLoader has been called.
 struct CFileLoader : CActBase {
-	UINT loadState; // 0 start the file, 1 wait for it, 2 next file
+	// What it does with the file of fileIndex
+	enum {
+		STATE_QUEUES,
+		STATE_WAITS,
+		STATE_NEXT
+	};
+
+	UINT loadState; // STATE_
 	UINT cancelRequested; // set by CancelFileLoader
 	UINT fileIndex;
 
 	CFileLoader(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
-		this->loadState = 0;
+		this->loadState = STATE_QUEUES;
 		this->cancelRequested = 0;
 		this->fileIndex = 0;
 	}

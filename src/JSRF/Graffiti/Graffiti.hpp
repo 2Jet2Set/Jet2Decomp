@@ -34,9 +34,34 @@ struct GraffitiTags {
 #include "../Player/Motion.hpp"
 #include "../../MUSASHI/CDrawFactory.hpp"
 // One part of a tag being edited
+// The glyphs that a tag can have
+enum eGLYPH {
+	eGLYPH_KANA     = 0x24, // those before are digits and letters
+	eGLYPH_KA       = 0x29, // to KO, then SA to SO and TA to TO: these take the voicing mark
+	eGLYPH_KO       = 0x2D,
+	eGLYPH_SA,
+	eGLYPH_SO       = 0x32,
+	eGLYPH_TA,
+	eGLYPH_TO       = 0x37,
+	eGLYPH_HA       = 0x3D, // these five take the half voicing mark too
+	eGLYPH_HI,
+	eGLYPH_FU,
+	eGLYPH_HE,
+	eGLYPH_HO,
+	eGLYPH_PICTURES = 0x5E,
+	eGLYPH_COUNT    = 0x84
+};
+
+// GraffitiPart::voicingMark
+enum eVOICINGMARK {
+	eVOICINGMARK_NONE,
+	eVOICINGMARK_VOICED,
+	eVOICINGMARK_HALFVOICED
+};
+
 struct GraffitiPart {
 	int   id;        // 0x00, the glyph, of three kinds (GraffitiPartKind); -1 for none
-	BYTE  voicingMark; // 0x04, of a kana: 0 none, 1 or 2
+	BYTE  voicingMark; // 0x04, eVOICINGMARK, of a kana
 	BYTE  unused_0x05;
 	WORD  font;    // 0x06, for the first two kinds
 	WORD  textureIndex; // 0x08, in textures1 and textures2 of the menu

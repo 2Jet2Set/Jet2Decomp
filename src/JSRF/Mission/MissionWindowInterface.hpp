@@ -17,6 +17,21 @@ enum eWINDOWPOPUP {
 	eWINDOWPOPUP_SOULNUMBER
 };
 
+// eWINDOWPOPUP_TRICKNAME: the tables of names, and the names of the last one
+enum eTRICKNAME {
+	eTRICKNAME_AIR          = -1,
+	eTRICKNAME_FARSIDEGRIND,
+	eTRICKNAME_GRIND,             // on the near side of the rail
+	eTRICKNAME_GRINDTRICK,        // done on the rail
+	eTRICKNAME_INVERT             // a trick on a halfpipe or a wall
+};
+
+enum eINVERTNAME {
+	eINVERTNAME_INVERT,
+	eINVERTNAME_ROCKNROLL,
+	eINVERTNAME_WALLRIDE
+};
+
 enum eWINDOWCOUNTER {
 	eWINDOWCOUNTER_COUNTDOWN,
 	eWINDOWCOUNTER_NUMBERPAIR,

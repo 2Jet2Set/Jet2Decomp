@@ -113,13 +113,13 @@ enum eENEMYMODEL {
 // The enemy being read
 struct EnemyReader {
 	UINT   enemyId;       // 0x6F8
-	UINT   state;         // 0x6FC, of readEnemy; starts at 2 for an enemy with no sounds in g_EnemySoundFileMap
+	UINT   state;         // 0x6FC, of readEnemy; starts with the effects for an enemy with no sounds in g_EnemySoundFileMap
 	void * file;          // 0x700, the file being read
 	UINT * modelFlags;    // 0x704, eENEMYMODEL of each model
 };
 
 struct EventState {
-	UINT       progress;            // 0x748, the step of readEvent; 4 when nothing is left to read
+	UINT       progress;            // 0x748, the step of readEvent
 	eLANGUAGE language;            // 0x74C
 };
 

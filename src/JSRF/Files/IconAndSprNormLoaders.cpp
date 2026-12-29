@@ -10,11 +10,29 @@ character, 16 those of the current players) and the SprNorm sprite files (eFILET
 #include "../SharedTables.hpp"
 
 
+// The steps of readCharIcon, in iconReadState; it starts with READ. A section of the file takes three:
+// START goes on to OPEN, which makes the table that FILL fills.
+enum eREADCHARICONPROGRESS {
+	eREADCHARICONPROGRESS_STARTTEXTURES,
+	eREADCHARICONPROGRESS_OPENTEXTURES,
+	eREADCHARICONPROGRESS_FILLTEXTURES,
+	eREADCHARICONPROGRESS_STARTPARTTEXTURES,
+	eREADCHARICONPROGRESS_OPENPARTTEXTURES,
+	eREADCHARICONPROGRESS_FILLPARTTEXTURES,
+	eREADCHARICONPROGRESS_STARTMODELS,
+	eREADCHARICONPROGRESS_OPENMODELS,
+	eREADCHARICONPROGRESS_FILLMODELS,
+	eREADCHARICONPROGRESS_ADDTOLINKEDLIST,
+	eREADCHARICONPROGRESS_READ,
+	eREADCHARICONPROGRESS_WAIT,
+	eREADCHARICONPROGRESS_DONE
+};
+
 // Address: 0x00033B40
 // Status: matching
 // Init of the character icon of one character: queues the read of the icon with this id.
 BOOL FileManager::initCharIcon(UINT id) {
-	this->iconReadState = 10;
+	this->iconReadState = eREADCHARICONPROGRESS_READ;
 	this->iconReadPending = TRUE;
 	this->iconId = id;
 	return TRUE;
@@ -48,11 +66,28 @@ void * FileManager::getCharIcon(UINT id, UINT y, UINT z) {
 	return NULL;
 }
 
+// The steps of readCurrentCharIcon, in iconReadState
+enum eREADCURRENTCHARICONPROGRESS {
+	eREADCURRENTCHARICONPROGRESS_STARTTEXTURES,
+	eREADCURRENTCHARICONPROGRESS_OPENTEXTURES,
+	eREADCURRENTCHARICONPROGRESS_FILLTEXTURES,
+	eREADCURRENTCHARICONPROGRESS_STARTPARTTEXTURES,
+	eREADCURRENTCHARICONPROGRESS_OPENPARTTEXTURES,
+	eREADCURRENTCHARICONPROGRESS_FILLPARTTEXTURES,
+	eREADCURRENTCHARICONPROGRESS_STARTMODELS,
+	eREADCURRENTCHARICONPROGRESS_OPENMODELS,
+	eREADCURRENTCHARICONPROGRESS_FILLMODELS,
+	eREADCURRENTCHARICONPROGRESS_ADDTOLINKEDLIST,
+	eREADCURRENTCHARICONPROGRESS_READNEXT,                // the next icon that is not loaded
+	eREADCURRENTCHARICONPROGRESS_WAIT              = 0xC,
+	eREADCURRENTCHARICONPROGRESS_DONE
+};
+
 // Address: 0x00033BD0
 // Status: matching
 // Init of the character icons of the current players: starts with the first player.
 BOOL FileManager::initCurrentCharIcon(UINT id) {
-	this->iconReadState = 10;
+	this->iconReadState = eREADCURRENTCHARICONPROGRESS_READNEXT;
 	this->iconReadPending = TRUE;
 	this->iconId = 0;
 	return TRUE;
@@ -91,17 +126,17 @@ BOOL FileManager::readCharIcon() {
 	FileSection * section;
 	FileSectionEntry * entry;
 	switch (this->iconReadState) {
-	case 0:
-		this->iconReadState = 1;
-	case 1:
+	case eREADCHARICONPROGRESS_STARTTEXTURES:
+		this->iconReadState = eREADCHARICONPROGRESS_OPENTEXTURES;
+	case eREADCHARICONPROGRESS_OPENTEXTURES:
 		entry = this->iconNextSection;
 		this->iconSection = (FileSection *)entry->offset;
 		this->iconNextSection = (FileSectionEntry *)entry->next;
 		RelocateSection(this->iconSection);
 		section = this->iconSection;
 		entry = &section->first;
-		this->iconReadState = 2;
-	case 2:
+		this->iconReadState = eREADCHARICONPROGRESS_FILLTEXTURES;
+	case eREADCHARICONPROGRESS_FILLTEXTURES:
 		for (UINT j = 0; j < 2; j++) {
 			if (entry->size != 0) {
 				this->pendingIcon->textureKeys[j] = g_textureSlots.ParseTexture((void *)entry->offset);
@@ -110,19 +145,19 @@ BOOL FileManager::readCharIcon() {
 			}
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->iconReadState = 3;
+		this->iconReadState = eREADCHARICONPROGRESS_STARTPARTTEXTURES;
 		break;
-	case 3:
-		this->iconReadState = 4;
-	case 4:
+	case eREADCHARICONPROGRESS_STARTPARTTEXTURES:
+		this->iconReadState = eREADCHARICONPROGRESS_OPENPARTTEXTURES;
+	case eREADCHARICONPROGRESS_OPENPARTTEXTURES:
 		entry = this->iconNextSection;
 		this->iconSection = (FileSection *)entry->offset;
 		this->iconNextSection = (FileSectionEntry *)entry->next;
 		RelocateSection(this->iconSection);
 		section = this->iconSection;
 		entry = &section->first;
-		this->iconReadState = 5;
-	case 5:
+		this->iconReadState = eREADCHARICONPROGRESS_FILLPARTTEXTURES;
+	case eREADCHARICONPROGRESS_FILLPARTTEXTURES:
 		for (UINT j = 0; j < 3; j++) {
 			// a defect: four times the size that is copied
 			if (entry->size != 0) {
@@ -133,19 +168,19 @@ BOOL FileManager::readCharIcon() {
 			}
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->iconReadState = 6;
+		this->iconReadState = eREADCHARICONPROGRESS_STARTMODELS;
 		break;
-	case 6:
-		this->iconReadState = 7;
-	case 7:
+	case eREADCHARICONPROGRESS_STARTMODELS:
+		this->iconReadState = eREADCHARICONPROGRESS_OPENMODELS;
+	case eREADCHARICONPROGRESS_OPENMODELS:
 		entry = this->iconNextSection;
 		this->iconSection = (FileSection *)entry->offset;
 		this->iconNextSection = (FileSectionEntry *)entry->next;
 		RelocateSection(this->iconSection);
 		section = this->iconSection;
 		entry = &section->first;
-		this->iconReadState = 8;
-	case 8:
+		this->iconReadState = eREADCHARICONPROGRESS_FILLMODELS;
+	case eREADCHARICONPROGRESS_FILLMODELS:
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
 				ModelNode * node = (ModelNode *)(entry->offset + 0x10);
@@ -159,22 +194,22 @@ BOOL FileManager::readCharIcon() {
 			}
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->iconReadState = 9;
+		this->iconReadState = eREADCHARICONPROGRESS_ADDTOLINKEDLIST;
 		break;
-	case 9:
+	case eREADCHARICONPROGRESS_ADDTOLINKEDLIST:
 		this->pendingIcon->ptrToNextOfPrev = this->ptrToNextOfLastIcon;
 		*this->ptrToNextOfLastIcon = this->pendingIcon;
 		this->ptrToNextOfLastIcon = &this->pendingIcon->next;
 		this->pendingIcon = NULL;
 		VirtualFree(this->iconFileBuf, 0, MEM_RELEASE);
 		this->iconFileBuf = NULL;
-		this->iconReadState = 0xC;
+		this->iconReadState = eREADCHARICONPROGRESS_DONE;
 		break;
-	case 10: {
+	case eREADCHARICONPROGRESS_READ: {
 		CharIconRecord * icon = this->icons;
 		while (icon != NULL) {
 			if (icon->id == this->iconId) {
-				this->iconReadState = 0xC;
+				this->iconReadState = eREADCHARICONPROGRESS_DONE;
 				return FALSE;
 			}
 			icon = icon->next;
@@ -185,18 +220,18 @@ BOOL FileManager::readCharIcon() {
 		this->pendingIcon->current = FALSE;
 		wsprintf(path, "D:\\Media\\Disp\\charicon\\char%02d.dat", this->pendingIcon->id);
 		if (this->BeginReadFromPath(path, (void **)&this->iconFileBuf)) {
-			this->iconReadState = 0xB;
+			this->iconReadState = eREADCHARICONPROGRESS_WAIT;
 		}
 		break;
 	}
-	case 0xB:
+	case eREADCHARICONPROGRESS_WAIT:
 		if (this->FinishRead()) {
 			RelocateSection(this->iconFileBuf);
 			this->iconNextSection = &(this->iconFileBuf)->first;
-			this->iconReadState = 0;
+			this->iconReadState = eREADCHARICONPROGRESS_STARTTEXTURES;
 		}
 		break;
-	case 0xC:
+	case eREADCHARICONPROGRESS_DONE:
 		this->iconReadPending = FALSE;
 		return TRUE;
 	}
@@ -261,24 +296,23 @@ void FileManager::freeCharIcon(UINT id) {
 
 // Address: 0x00034200
 // Status: matching
-// Reads the icons of the current players: the states 0 to 9 are those of readCharIcon, state 10 goes through
-// the players and starts the read of the first icon that is not loaded (0xC waits for it, 0xD is the end).
+// Reads the icons of the current players, each in the steps of readCharIcon.
 BOOL FileManager::readCurrentCharIcon() {
 	char path[256];
 	FileSection * section;
 	FileSectionEntry * entry;
 	switch (this->iconReadState) {
-	case 0:
-		this->iconReadState = 1;
-	case 1:
+	case eREADCURRENTCHARICONPROGRESS_STARTTEXTURES:
+		this->iconReadState = eREADCURRENTCHARICONPROGRESS_OPENTEXTURES;
+	case eREADCURRENTCHARICONPROGRESS_OPENTEXTURES:
 		entry = this->iconNextSection;
 		this->iconSection = (FileSection *)entry->offset;
 		this->iconNextSection = (FileSectionEntry *)entry->next;
 		RelocateSection(this->iconSection);
 		section = this->iconSection;
 		entry = &section->first;
-		this->iconReadState = 2;
-	case 2:
+		this->iconReadState = eREADCURRENTCHARICONPROGRESS_FILLTEXTURES;
+	case eREADCURRENTCHARICONPROGRESS_FILLTEXTURES:
 		for (UINT j = 0; j < 2; j++) {
 			if (entry->size != 0) {
 				this->pendingIcon->textureKeys[j] = g_textureSlots.ParseTexture((void *)entry->offset);
@@ -287,19 +321,19 @@ BOOL FileManager::readCurrentCharIcon() {
 			}
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->iconReadState = 3;
+		this->iconReadState = eREADCURRENTCHARICONPROGRESS_STARTPARTTEXTURES;
 		break;
-	case 3:
-		this->iconReadState = 4;
-	case 4:
+	case eREADCURRENTCHARICONPROGRESS_STARTPARTTEXTURES:
+		this->iconReadState = eREADCURRENTCHARICONPROGRESS_OPENPARTTEXTURES;
+	case eREADCURRENTCHARICONPROGRESS_OPENPARTTEXTURES:
 		entry = this->iconNextSection;
 		this->iconSection = (FileSection *)entry->offset;
 		this->iconNextSection = (FileSectionEntry *)entry->next;
 		RelocateSection(this->iconSection);
 		section = this->iconSection;
 		entry = &section->first;
-		this->iconReadState = 5;
-	case 5:
+		this->iconReadState = eREADCURRENTCHARICONPROGRESS_FILLPARTTEXTURES;
+	case eREADCURRENTCHARICONPROGRESS_FILLPARTTEXTURES:
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
 				this->pendingIcon->partTextures[j] = new UINT[entry->size];
@@ -309,19 +343,19 @@ BOOL FileManager::readCurrentCharIcon() {
 			}
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->iconReadState = 6;
+		this->iconReadState = eREADCURRENTCHARICONPROGRESS_STARTMODELS;
 		break;
-	case 6:
-		this->iconReadState = 7;
-	case 7:
+	case eREADCURRENTCHARICONPROGRESS_STARTMODELS:
+		this->iconReadState = eREADCURRENTCHARICONPROGRESS_OPENMODELS;
+	case eREADCURRENTCHARICONPROGRESS_OPENMODELS:
 		entry = this->iconNextSection;
 		this->iconSection = (FileSection *)entry->offset;
 		this->iconNextSection = (FileSectionEntry *)entry->next;
 		RelocateSection(this->iconSection);
 		section = this->iconSection;
 		entry = &section->first;
-		this->iconReadState = 8;
-	case 8:
+		this->iconReadState = eREADCURRENTCHARICONPROGRESS_FILLMODELS;
+	case eREADCURRENTCHARICONPROGRESS_FILLMODELS:
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
 				ModelNode * node = (ModelNode *)(entry->offset + 0x10);
@@ -335,25 +369,25 @@ BOOL FileManager::readCurrentCharIcon() {
 			}
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->iconReadState = 9;
+		this->iconReadState = eREADCURRENTCHARICONPROGRESS_ADDTOLINKEDLIST;
 		break;
-	case 9:
+	case eREADCURRENTCHARICONPROGRESS_ADDTOLINKEDLIST:
 		this->pendingIcon->ptrToNextOfPrev = this->ptrToNextOfLastIcon;
 		*this->ptrToNextOfLastIcon = this->pendingIcon;
 		this->ptrToNextOfLastIcon = &this->pendingIcon->next;
 		this->pendingIcon = NULL;
 		VirtualFree(this->iconFileBuf, 0, MEM_RELEASE);
 		this->iconFileBuf = NULL;
-		this->iconReadState = 10;
+		this->iconReadState = eREADCURRENTCHARICONPROGRESS_READNEXT;
 		break;
-	case 0xC:
+	case eREADCURRENTCHARICONPROGRESS_WAIT:
 		if (this->FinishRead()) {
 			RelocateSection(this->iconFileBuf);
 			this->iconNextSection = &(this->iconFileBuf)->first;
-			this->iconReadState = 0;
+			this->iconReadState = eREADCURRENTCHARICONPROGRESS_STARTTEXTURES;
 		}
 		break;
-	case 10:
+	case eREADCURRENTCHARICONPROGRESS_READNEXT:
 		while (this->iconId < 0x20) {
 			UINT charId = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CHARID_P1 + this->iconId));
 			if (charId != 0xFFFFFFFF) {
@@ -365,7 +399,7 @@ BOOL FileManager::readCurrentCharIcon() {
 					this->pendingIcon->current = TRUE;
 					wsprintf(path, "D:\\Media\\Disp\\charicon\\char%02d.dat", this->pendingIcon->id);
 					if (this->BeginReadFromPath(path, (void **)&this->iconFileBuf)) {
-						this->iconReadState = 0xC;
+						this->iconReadState = eREADCURRENTCHARICONPROGRESS_WAIT;
 					}
 					break;
 				}
@@ -373,11 +407,12 @@ BOOL FileManager::readCurrentCharIcon() {
 			this->iconId++;
 		}
 		if (this->iconId < 0x20) {
-			this->iconReadState = 0xC;   // a defect: also after a refused read, which leaves no buffer to relocate
+			// a defect: also after a refused read, which leaves no buffer to relocate
+			this->iconReadState = eREADCURRENTCHARICONPROGRESS_WAIT;
 			break;
 		}
-		this->iconReadState = 0xD;
-	case 0xD:
+		this->iconReadState = eREADCURRENTCHARICONPROGRESS_DONE;
+	case eREADCURRENTCHARICONPROGRESS_DONE:
 		this->iconReadPending = FALSE;
 		return TRUE;
 	}

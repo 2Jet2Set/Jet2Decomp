@@ -370,28 +370,28 @@ void __cdecl SetScreenElement(CmdArg * args, int flag) {
 		SetFadeEndColour(0, (1.0f / 60.0f));
 		return;
 	case 2:
-		SetOverlayObjects(0x4000000, 0, flag);
+		SetOverlayObjects(eOVERLAYOBJECT_BADGES4, 0, flag);
 		return;
 	case 3:
-		SetOverlayObjects(0x2000000, 0, flag);
+		SetOverlayObjects(eOVERLAYOBJECT_BADGES3, 0, flag);
 		return;
 	case 4:
-		SetOverlayObjects(0x1000000, 0, flag);
+		SetOverlayObjects(eOVERLAYOBJECT_LAPMARKERS2, 0, flag);
 		return;
 	case 5:
-		SetOverlayObjects(0x800000, 0, flag);
+		SetOverlayObjects(eOVERLAYOBJECT_RACEMARKERS2, 0, flag);
 		return;
 	case 6:
-		SetOverlayObjects(0x400000, 0, flag);
+		SetOverlayObjects(eOVERLAYOBJECT_BADGES2, 0, flag);
 		return;
 	case 7:
-		SetOverlayObjects(0x200000, 0, flag);
+		SetOverlayObjects(eOVERLAYOBJECT_BADGES1, 0, flag);
 		return;
 	case 8:
-		SetOverlayObjects(0x100000, 0, flag);
+		SetOverlayObjects(eOVERLAYOBJECT_LAPMARKERS1, 0, flag);
 		return;
 	case 9:
-		SetOverlayObjects(0x80000, 0, flag);
+		SetOverlayObjects(eOVERLAYOBJECT_RACEMARKERS1, 0, flag);
 		return;
 	case 10:
 		SetOverlayObjects(eOVERLAYOBJECT_BALLMARKER, 0, flag);

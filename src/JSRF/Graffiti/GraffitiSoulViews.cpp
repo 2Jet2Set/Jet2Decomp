@@ -127,7 +127,7 @@ CGraffitiSoulCollectView::CGraffitiSoulCollectView(CActBase * lpParent, eACTID A
 // deletes itself at its end.
 inline void CGraffitiSoulCollectView::Exec0FreezeCam() {
 	if (this->soundPlayed == FALSE) {
-		playSound(eSFXFILE_P_CMN, 0x17, NULL);
+		playSound(eSFXFILE_P_CMN, ePLAYERSOUND_COLLECT, NULL);
 		this->soundPlayed = TRUE;
 	}
 	this->SaveLastCamera();

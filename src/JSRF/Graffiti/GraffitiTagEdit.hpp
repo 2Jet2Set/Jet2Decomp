@@ -28,22 +28,41 @@ extern float g_perspectiveDepths[];
 
 float Hypot(float a, float b);
 
+// What a key writes (g_keyCodes): a glyph, or one of these
+enum eKEYCODE {
+	eKEYCODE_NONE          = 800,   // the codes below are glyphs
+	eKEYCODE_LETTERS,               // the three pages
+	eKEYCODE_KANA,
+	eKEYCODE_PICTURES,
+	eKEYCODE_END,
+	eKEYCODE_DELETE,
+	eKEYCODE_NEXT          = 0x328, // the letter to write
+	eKEYCODE_PREVIOUS,
+	eKEYCODE_SPACE,
+	eKEYCODE_VOICED        = 0x334, // the voicing marks
+	eKEYCODE_HALFVOICED,
+	eKEYCODE_GAPLEFTOFKEY  = 0x384, // the cursor goes on to the key
+	eKEYCODE_GAPRIGHTOFKEY,         // and back to it
+	eKEYCODE_GAP
+};
+
 // The key under the cursor by keyboardPage, keyboardRow and keyboardColumn, and for each key its model and
 // what it writes on each of the three pages
 extern int g_keyboardLayout[][4][18];
 extern int g_keyCodes[][4];
 
-// Whether a kana takes the voicing mark: the glyphs 0x29 to 0x37 take 1, 0x3D to 0x41 both
+// Whether a kana takes the voicing mark
 inline BOOL GraffitiPartTakesVoicingMark(int id, int voicingMark) {
-	return (voicingMark == 1 && ((id >= 0x29 && id <= 0x2D) || (id >= 0x2E && id <= 0x32) || (id >= 0x33 && id <= 0x37))) ||
-		(id >= 0x3D && id <= 0x41);
+	return (voicingMark == eVOICINGMARK_VOICED &&
+		((id >= eGLYPH_KA && id <= eGLYPH_KO) || (id >= eGLYPH_SA && id <= eGLYPH_SO) || (id >= eGLYPH_TA && id <= eGLYPH_TO))) ||
+		(id >= eGLYPH_HA && id <= eGLYPH_HO);
 }
 
 // The blink of the cursor: the level goes from 0x60 to 0xFF and back, the frame from 0 to 0x3F
 extern UINT g_cursorBlinkLevel;
 extern int  g_cursorBlinkRising;
 extern BYTE g_cursorBlinkFrame;
-// By tag size: the model shown when all the parts of the second kind are selected
+// By tag size: the model shown when all the kana are selected
 extern int  g_allPartsModels[];
 
 // The buffers of the page that picks a graffiti
@@ -53,13 +72,13 @@ extern WORD * g_tagBufferM;
 extern WORD * g_tagBufferL;
 extern WORD * g_tagBufferXL;
 
-// The kind of a glyph, -1 for none. The first two kinds take a font.
+// The kind of a glyph, an eKEYBOARDPAGE, or -1 for none. The pictures have no fonts.
 inline int GraffitiPartKind(int id) {
-	if (id < 0x84 && id >= 0) {
-		if (id >= 0x5E) {
-			return 2;
+	if (id < eGLYPH_COUNT && id >= 0) {
+		if (id >= eGLYPH_PICTURES) {
+			return eKEYBOARDPAGE_PICTURES;
 		}
-		return id >= 0x24;
+		return id >= eGLYPH_KANA;
 	}
 	return -1;
 }

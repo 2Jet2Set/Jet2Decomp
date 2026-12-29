@@ -28,6 +28,7 @@ The order of the definitions, and which helpers are inline, decide the order of 
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Sound/CStageSoundQueue.hpp"
 #include "../Sound/CTrtADXStreamManagerXbox.hpp"
+#include "../Menu/MissionStartWindow.hpp"
 #include "../Menu/CharacterGridMenu.hpp"  // MenuVertex
 #include "CGizaModel.hpp"
 #include "../Event/CFadeManager.hpp"
@@ -1687,7 +1688,7 @@ void CMission::OpenMissionStartWindow() {
 		nextState = STATE_WAIT_MISSION_START_WINDOW;
 		break;
 	case eMISSIONTYPE_STREETCHALLENGE:
-		MakeMissionStartWindow(0x80000000);
+		MakeMissionStartWindow(CMissionStartWindow::CONFIRM_ASKS);
 		g_lpActMan->setUncoveredPauseNextFrame(1);
 		nextState = STATE_WAIT_MISSION_START_WINDOW;
 		break;
@@ -2144,12 +2145,12 @@ void CMission::EndQuitExit() {
 
 // Address: 0x00053B40
 // Status: matching
-// Goes on to the first mission of the next chapter (0x60). After chapter 9 the ending follows.
+// Goes on to the first mission of the next chapter. After the last chapter the ending follows.
 void CMission::exitNextChapter() {
 	g_SaveData.IncreaseChapter();
 	g_SaveData.ClearStateFlags(1);
 	g_SaveData.ResetTimer(eTIMER_CHAPTER);
-	if (g_SaveData.GetReturnChapterNo() == 9) {
+	if (g_SaveData.GetReturnChapterNo() == eCHAPTER_AFTERENDING) {
 		SetFadeEndColour(0xFF000000, 1.0f / 60.0f);
 		g_lpActMan->SetGlobal(eGLOBAL_NEXTMISSIONDIGITS34, 0xFFFFFFFF);
 		g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareEnding);
@@ -2157,7 +2158,7 @@ void CMission::exitNextChapter() {
 		return;
 	}
 	g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, g_SaveData.GetReturnChapterNo());
-	g_lpActMan->SetGlobal(eGLOBAL_NEXTMISSIONDIGITS34, 0x60);
+	g_lpActMan->SetGlobal(eGLOBAL_NEXTMISSIONDIGITS34, eMISSIONNO_CHAPTERSTART);
 	if (this != NULL) {
 		SetDelete(this);
 		SetDeleteChild(m_lpChild);
@@ -3242,7 +3243,7 @@ int CMission::startBlockingCall() {
 				DWORD answer = g_lpActMan->GetGlobal(eGLOBAL_CHARACTERSELECTRESULT);
 				if (answer != 0) {
 					if (answer == 2) {
-						if (idDigits34 == 0x61) {
+						if (idDigits34 == eMISSIONNO_CONTINUE) {
 							g_lpActMan->setCoveredPauseNextFrame(FALSE);
 							g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareHandleTitleMenuSelection);
 							nextState = STATE_START_QUIT_EXIT;

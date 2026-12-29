@@ -204,7 +204,7 @@ void CVersusModeSelect::ReadJoinInput() {
 		} else if (((this->buttons >> shift) & eMENUBUTTON_CONFIRM) && this->players[index] == 0) {
 			if (this->kind != eVERSUSKIND_BATTLE || this->stage >= eVERSUSSTAGE_CHUOSTREET) { // for two players at most
 				if (this->playerCount == 2) {
-					PLAY_MENU_SOUND(5);
+					PLAY_MENU_SOUND(eSYSSOUND_FAIL);
 					continue;
 				}
 				if (this->firstPlayer == -1) {
@@ -219,7 +219,7 @@ void CVersusModeSelect::ReadJoinInput() {
 				(this->kind == eVERSUSKIND_PRACTICE && this->game == eVERSUSGAME_BALLHOG)) {
 				this->step = STEP_TEAMS;
 			}
-			PLAY_MENU_SOUND(4);
+			PLAY_MENU_SOUND(eSYSSOUND_SUCCESS);
 		}
 	}
 }

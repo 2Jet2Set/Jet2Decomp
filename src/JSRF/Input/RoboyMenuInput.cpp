@@ -183,7 +183,7 @@ void CRoboyMenuFull::SelectItem() {
 	case eROBOYPAGE_TUTORIAL:
 		g_lpActMan->SetGlobal(eGLOBAL_ROBOYPAGE, eROBOYPAGE_TUTORIAL);
 		g_lpActMan->SetGlobal(eGLOBAL_ROBOYSELECTION, this->pages[this->page].selection);
-		g_lpActMan->SetGlobal(eGLOBAL_MENUSELECTEDCHAPTER, 0x22);
+		g_lpActMan->SetGlobal(eGLOBAL_MENUSELECTEDCHAPTER, eCHAPTER_TUTORIAL);
 		g_lpActMan->SetGlobal(eGLOBAL_MENUSELECTEDMISSIONDIGITS34, this->pages[this->page].selection);
 		g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, eROBOYEXIT_TUTORIAL);
 		this->state = STATE_CLOSES;

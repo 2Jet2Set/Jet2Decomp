@@ -451,7 +451,7 @@ void CPlayer::ShowAirTrickPopup(int animation) {
 		}
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, value, -1, 0);
+			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, value, eTRICKNAME_AIR, 0);
 		}
 	}
 }
@@ -489,7 +489,7 @@ void CPlayer::airScore(int trickType) {
 void CPlayer::ShowWallridePopup() {
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, 2, 3, 0);
+		ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, eINVERTNAME_WALLRIDE, eTRICKNAME_INVERT, 0);
 	}
 }
 
@@ -521,9 +521,9 @@ void CPlayer::ShowHandplantPopup() {
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
 		if (this->popupTable[0x3F][0] != 0) {
-			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, 1, 3, 0);
+			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, eINVERTNAME_ROCKNROLL, eTRICKNAME_INVERT, 0);
 		} else {
-			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, 0, 3, 0);
+			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, eINVERTNAME_INVERT, eTRICKNAME_INVERT, 0);
 		}
 	}
 }

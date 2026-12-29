@@ -347,7 +347,7 @@ void CMissionWindow::ShowClearScreen(UINT clearType) {
 				window->CloseClearAndMenu();
 			}
 		}
-		manager->SetObjects(0xFFF80001, 0, 0);
+		manager->SetObjects(eOVERLAYOBJECT_ALLBUTBALL, 0, 0);
 		manager->children[2] = id;
 		flags = eCLEAROPTION_TAGCOUNTS | eCLEAROPTION_NOBUTTON | eCLEAROPTION_TIMEUP;
 		parent = manager;
@@ -360,7 +360,7 @@ void CMissionWindow::ShowClearScreen(UINT clearType) {
 				window->CloseClearAndMenu();
 			}
 		}
-		manager->SetObjects(0xFFF80001, 0, 0);
+		manager->SetObjects(eOVERLAYOBJECT_ALLBUTBALL, 0, 0);
 		manager->children[2] = id;
 		flags = eCLEAROPTION_FLAGCOUNTS | eCLEAROPTION_NOBUTTON | eCLEAROPTION_GAMESET;
 		parent = manager;

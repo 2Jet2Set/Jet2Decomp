@@ -129,7 +129,27 @@ enum eGRAFFITIDRIVE {
 	eGRAFFITIDRIVE_HARDDISK = 8
 };
 
+// CGraffitiMenu::keyboardPage, and the kind of a glyph
+enum eKEYBOARDPAGE {
+	eKEYBOARDPAGE_LETTERS, // and digits
+	eKEYBOARDPAGE_KANA,
+	eKEYBOARDPAGE_PICTURES
+};
+
 struct CGraffitiMenu : CActBase {
+	// The pages to pick from (cursor): CGraffitiPicker, CGraffitiCreator, CGraffitiTagBoard
+	enum {
+		PAGE_PICKER,
+		PAGE_CREATOR,
+		PAGE_BOARD
+	};
+
+	// selectedPart, when it is no single part
+	enum {
+		PART_ALL_LETTERS = -2,
+		PART_ALL_KANA
+	};
+
 	enum {
 		STATE_START,
 		STATE_WAIT_FOR_SEQUENCE,
@@ -157,7 +177,7 @@ struct CGraffitiMenu : CActBase {
 	char                  driveLetter;              // 0x1B4
 	BYTE                  pad_0x1B5[0x1C0 - 0x1B5];
 	int                   state;                    // 0x1C0, STATE_*
-	WORD                  cursor;                   // 0x1C4, the page picked on the menu, 0 to 2
+	WORD                  cursor;                   // 0x1C4, PAGE_, the page picked on the menu
 	BYTE                  pad_0x1C6[0x1C8 - 0x1C6];
 	int                   mode;                     // 0x1C8, eGRAFFITIMODE
 	int                   screen;                // 0x1CC, eGRAFFITISCREEN
@@ -264,7 +284,7 @@ struct CGraffitiMenu : CActBase {
 	UINT                  blink;                    // 0xBDC
 	GraffitiGrain     grains[16];               // 0xBE0
 	BYTE                  pad_0xDA0[0xDA4 - 0xDA0];
-	int                   selectedPart;                // 0xDA4, or all of a kind: -2 the first, -1 the second
+	int                   selectedPart;                // 0xDA4, or PART_
 	GraffitiPart      parts[15];                // 0xDA8
 	GraffitiView       view;                    // 0x1078
 	GraffitiView       layerViews[5];           // 0x1088
@@ -273,7 +293,7 @@ struct CGraffitiMenu : CActBase {
 	float                 layerX;               // 0x10E0
 	float                 layerY;               // 0x10E4
 	float                 layerZ;               // 0x10E8
-	int                   keyboardPage;               // 0x10EC, 0 to 2, also the kind of keyGlyph
+	int                   keyboardPage;               // 0x10EC, eKEYBOARDPAGE, also the kind of keyGlyph
 	int                   keyboardColumn;               // 0x10F0, its cursor, 0 to 17
 	int                   keyboardRow;               // 0x10F4, 0 to 3
 	UINT                  keyboardHoldUp;               // 0x10F8, frames that the direction is held
@@ -286,8 +306,8 @@ struct CGraffitiMenu : CActBase {
 	int                   keyGlyph;               // 0x1114, a glyph, or -1
 	BYTE                  showKeyGlyph;               // 0x1118, keyGlyph is drawn over the selection, once
 	BYTE                  unused_0x1119;               // 0x1119
-	WORD                  firstKindFont;                 // 0x111A, the font of the parts of the first kind (selectedPart -2)
-	WORD                  secondKindFont;                 // 0x111C, the font of the parts of the second kind (selectedPart -1)
+	WORD                  firstKindFont;                 // 0x111A, the font of the letters
+	WORD                  secondKindFont;                 // 0x111C, the font of the kana
 	WORD                  defaultTextureIndex;               // 0x111E
 	UINT                  repeatYUp;                // 0x1120
 	UINT                  repeatYDown;              // 0x1124

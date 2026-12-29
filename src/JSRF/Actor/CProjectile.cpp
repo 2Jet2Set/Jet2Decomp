@@ -90,7 +90,7 @@ void CProjectile::Exec0Default() {
 				child->CreateEffect(eEFFECT_BLAST, &this->prevPosition, NULL);
 			}
 		}
-		playSound(eSFXFILE_P_CMN, 0x15, &this->prevPosition);
+		playSound(eSFXFILE_P_CMN, ePLAYERSOUND_BLAST, &this->prevPosition);
 		// fall through
 	case STATE_BLAST:
 		g_collisionManager.addColliderSphereQuery(&this->blastQuery);

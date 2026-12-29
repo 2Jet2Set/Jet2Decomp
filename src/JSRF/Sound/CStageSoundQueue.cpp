@@ -52,9 +52,9 @@ void __cdecl QueueStageSound(UINT sound, D3DVECTOR * position) {
 
 // Address: 0x002227A8
 BankSound g_stageSounds[5] = {
-	{ 0x34, 0x20 },
-	{ 0x34, 0x21 },
-	{ 0x34, 0x22 },
-	{ 0x34, 0x23 },
+	{ eSFXFILE_SE_STG01_2, 0x20 },
+	{ eSFXFILE_SE_STG01_2, 0x21 },
+	{ eSFXFILE_SE_STG01_2, 0x22 },
+	{ eSFXFILE_SE_STG01_2, 0x23 },
 	{ 0xffffffff, 0xffffffff }
 };

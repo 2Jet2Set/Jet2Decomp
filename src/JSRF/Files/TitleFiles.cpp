@@ -16,10 +16,21 @@ char * g_titleFileNames[6] = {
 	"TitleE"
 };
 
+// The steps of readTitle, in titleState
+enum eREADTITLEPROGRESS {
+	eREADTITLEPROGRESS_READDAT,
+	eREADTITLEPROGRESS_PARSEDAT,
+	eREADTITLEPROGRESS_READBIN,
+	eREADTITLEPROGRESS_PARSEBIN,
+	eREADTITLEPROGRESS_READPLAYDEMO,
+	eREADTITLEPROGRESS_PARSEPLAYDEMO,
+	eREADTITLEPROGRESS_SETPARTTEXTURES
+};
+
 // Address: 0x00038EB0
 // Status: matching
 BOOL FileManager::initTitle(DWORD id) {
-	this->titleState = 0;
+	this->titleState = eREADTITLEPROGRESS_READDAT;
 	return TRUE;
 }
 
@@ -185,7 +196,7 @@ void FileManager::KeepTitlePlayDemo(DemoFile * file) {
 BOOL FileManager::readTitle() {
 	char path[256];
 	switch (this->titleState) {
-	case 0:
+	case eREADTITLEPROGRESS_READDAT:
 		if (this->title.loaded != 0) {
 			return TRUE;
 		}
@@ -193,40 +204,40 @@ BOOL FileManager::readTitle() {
 		if (!this->BeginReadFromPath(path, (void **)&this->titleDat)) {
 			return FALSE;
 		}
-		this->titleState = 1;
-	case 1:
+		this->titleState = eREADTITLEPROGRESS_PARSEDAT;
+	case eREADTITLEPROGRESS_PARSEDAT:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->MakeTitleDatTables(this->titleDat);
 		VirtualFree(this->titleDat, 0, MEM_RELEASE);
 		this->titleDat = NULL;
-		this->titleState = 2;
-	case 2:
+		this->titleState = eREADTITLEPROGRESS_READBIN;
+	case eREADTITLEPROGRESS_READBIN:
 		wsprintf(path, "A:\\Media\\Title\\%s.bin", g_titleFileNames[g_Language.Get()]);
 		if (!this->BeginReadFromPath(path, (void **)&this->title.bin)) {
 			return FALSE;
 		}
-		this->titleState = 3;
-	case 3:
+		this->titleState = eREADTITLEPROGRESS_PARSEBIN;
+	case eREADTITLEPROGRESS_PARSEBIN:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->MakeTitleBinTables(this->title.bin);
-		this->titleState = 4;
-	case 4:
+		this->titleState = eREADTITLEPROGRESS_READPLAYDEMO;
+	case eREADTITLEPROGRESS_READPLAYDEMO:
 		wsprintf(path, "A:\\Media\\Title\\playdemo%02d.dat", g_lpActMan->GetGlobal(eGLOBAL_DEMO));
 		if (!this->BeginReadFromPath(path, (void **)&this->playdemo.file)) {
 			return FALSE;
 		}
-		this->titleState = 5;
-	case 5:
+		this->titleState = eREADTITLEPROGRESS_PARSEPLAYDEMO;
+	case eREADTITLEPROGRESS_PARSEPLAYDEMO:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->KeepTitlePlayDemo(this->playdemo.file);
-		this->titleState = 6;
-	case 6:
+		this->titleState = eREADTITLEPROGRESS_SETPARTTEXTURES;
+	case eREADTITLEPROGRESS_SETPARTTEXTURES:
 		for (UINT i = 0; i < this->title.modelCount; i++) {
 			if (this->title.models[i] != NULL) {
 				this->title.models[i]->partTextures = this->title.partTextures[i];

@@ -38,7 +38,7 @@ BOOL IsFileLoaderNotAllocated() {
 // Address: 0x0007E120
 // Status: matching
 CFileLoader::~CFileLoader() {
-	if (this->loadState == 1) {
+	if (this->loadState == STATE_WAITS) {
 		freeCurrentFile();
 	}
 }
@@ -47,23 +47,23 @@ CFileLoader::~CFileLoader() {
 // Status: matching
 void CFileLoader::Exec0Default() {
 	switch (this->loadState) {
-	case 0:
+	case STATE_QUEUES:
 		if (this->cancelRequested == 1) break;
 		if (!FileCheck(g_fileLoaderTypes[this->fileIndex], g_fileLoaderIds[this->fileIndex])) {
 			if (!FileQueue(g_fileLoaderTypes[this->fileIndex], g_fileLoaderIds[this->fileIndex])) {
 				return;
 			}
-			this->loadState = 1;
+			this->loadState = STATE_WAITS;
 		} else {
-			this->loadState = 2;
+			this->loadState = STATE_NEXT;
 		}
-	case 1:
+	case STATE_WAITS:
 		if (!FileCheck(g_fileLoaderTypes[this->fileIndex], g_fileLoaderIds[this->fileIndex])) {
 			return;
 		}
-		this->loadState = 2;
-	case 2:
-		this->loadState = 0;
+		this->loadState = STATE_NEXT;
+	case STATE_NEXT:
+		this->loadState = STATE_QUEUES;
 		if (++this->fileIndex < 12) {
 			return;
 		}

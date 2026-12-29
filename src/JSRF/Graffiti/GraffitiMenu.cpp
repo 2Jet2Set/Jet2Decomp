@@ -16,7 +16,7 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 {
 	int i;
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
-	this->cursor = 0;
+	this->cursor = PAGE_PICKER;
 	this->childId = eACTID_NOTINDEXED;
 	this->state = STATE_START;
 	this->counter = 0;
@@ -351,7 +351,7 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 				continue;
 			}
 			PushMatrix();
-			if ((this->cursor == 0 && i == 9) || (this->cursor == 1 && i == 10) || (this->cursor == 2 && i == 11)) {
+			if ((this->cursor == PAGE_PICKER && i == 9) || (this->cursor == PAGE_CREATOR && i == 10) || (this->cursor == PAGE_BOARD && i == 11)) {
 				SET_MODEL_FLAG(this->wallModels[i], eMODELFLAG_LIT, FALSE);
 				this->wallModels[i]->drawMode = eMODELDRAW_PLAIN;
 				Translate(-32.0f, 24.0f, 949.0f);
@@ -504,9 +504,9 @@ void CGraffitiMenu::Exec0Default() {
 				}
 			}
 			if (cursor < 0) {
-				cursor = 2;
-			} else if (cursor > 2) {
-				cursor = 0;
+				cursor = PAGE_BOARD;
+			} else if (cursor > PAGE_BOARD) {
+				cursor = PAGE_PICKER;
 			}
 		} else {
 			if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
@@ -541,9 +541,9 @@ void CGraffitiMenu::Exec0Default() {
 				}
 			}
 			if (cursor < 0) {
-				cursor = 2;
-			} else if (cursor > 2) {
-				cursor = 0;
+				cursor = PAGE_BOARD;
+			} else if (cursor > PAGE_BOARD) {
+				cursor = PAGE_PICKER;
 			}
 		}
 		this->cursor = cursor;
@@ -572,17 +572,17 @@ void CGraffitiMenu::Exec0Default() {
 		if (this->counter >= 15 && IsFadeOver()) {
 			this->state = STATE_PAGE_OPEN;
 			switch (this->cursor) {
-			case 0:
+			case PAGE_PICKER:
 				new CGraffitiPicker(this, eACTID_GRAFFITIPICKER, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2));
 				this->childId = eACTID_GRAFFITIPICKER;
 				this->wallShown[9] = 1;
 				return;
-			case 1:
+			case PAGE_CREATOR:
 				new CGraffitiCreator(this, eACTID_GRAFFITICREATOR, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2));
 				this->wallShown[10] = 1;
 				this->childId = eACTID_GRAFFITICREATOR;
 				return;
-			case 2:
+			case PAGE_BOARD:
 				new CGraffitiTagBoard(this, eACTID_GRAFFITITAGBOARD, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2));
 				this->childId = eACTID_GRAFFITITAGBOARD;
 				this->wallShown[11] = 1;
@@ -591,13 +591,13 @@ void CGraffitiMenu::Exec0Default() {
 			break;
 		}
 		switch (this->cursor) {
-		case 0:
+		case PAGE_PICKER:
 			this->wallShown[9] = 1;
 			return;
-		case 1:
+		case PAGE_CREATOR:
 			this->wallShown[10] = 1;
 			return;
-		case 2:
+		case PAGE_BOARD:
 			this->wallShown[11] = 1;
 			return;
 		}

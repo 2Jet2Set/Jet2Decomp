@@ -273,7 +273,7 @@ void CGridCursor::ConfirmCell() {
 			}
 			playSound(eSFXFILE_SE_GRG, menu->GetCellSound(this->cell), NULL);
 		} else {
-			playSound(eSFXFILE_SYS, 5, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_FAIL, NULL);
 		}
 	}
 }
@@ -291,7 +291,7 @@ void CGridCursor::CancelSelection() {
 		return;
 	}
 	if (this->lender == -1) {
-		menu->SetState(9);
+		menu->SetState(CCharacterGrid::STATE_BACK);
 		playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		return;
 	}

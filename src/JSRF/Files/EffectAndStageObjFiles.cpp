@@ -187,60 +187,65 @@ void ReleaseEffects(int id) {
 // for the id 5), then the file of the id, then the common sound effect file.
 BOOL FileManager::readEffect() {
 	switch (this->effectState) {
-	case 0:
+	case eREADEFFECTPROGRESS_READCOMMONDAT:
 		if (g_effectFileStates[6].loaded) goto loaded6;
 		{
 			int file = this->effectId == 5 ? 25 : 6;
-			if (this->BeginReadFromPath(EffectFilePath(file, 0), (void **)&this->effectFileBuf)) this->effectState = 1;
+			if (this->BeginReadFromPath(EffectFilePath(file, 0), (void **)&this->effectFileBuf))
+				this->effectState = eREADEFFECTPROGRESS_PARSECOMMONDAT;
 		}
 		break;
-	case 1:
-		if (this->FinishRead()) { LoadEffects(6, &this->effectFileBuf); this->effectState = 2; }
+	case eREADEFFECTPROGRESS_PARSECOMMONDAT:
+		if (this->FinishRead()) { LoadEffects(6, &this->effectFileBuf); this->effectState = eREADEFFECTPROGRESS_READCOMMONBIN; }
 		break;
-	case 2:
+	case eREADEFFECTPROGRESS_READCOMMONBIN:
 		if (g_effectPaths[6][1] != 0) {
 			int file = this->effectId == 5 ? 25 : 6;
-			if (this->BeginReadFromPath(EffectFilePath(file, 1), (void **)&this->effectFileBuf)) this->effectState = 3;
+			if (this->BeginReadFromPath(EffectFilePath(file, 1), (void **)&this->effectFileBuf))
+				this->effectState = eREADEFFECTPROGRESS_PARSECOMMONBIN;
 		}
 		break;
-	case 3:
+	case eREADEFFECTPROGRESS_PARSECOMMONBIN:
 		if (this->FinishRead()) {
 			RetainEffectBin(6, &this->effectFileBuf);
 		loaded6:
-			this->effectState = 4;
+			this->effectState = eREADEFFECTPROGRESS_READDAT;
 		}
 		break;
-	case 4:
+	case eREADEFFECTPROGRESS_READDAT:
 		if (g_effectFileStates[this->effectId].loaded) goto loaded;
-		if (this->BeginReadFromPath(EffectFilePath(this->effectId, 0), (void **)&this->effectFileBuf)) this->effectState = 5;
+		if (this->BeginReadFromPath(EffectFilePath(this->effectId, 0), (void **)&this->effectFileBuf))
+			this->effectState = eREADEFFECTPROGRESS_PARSEDAT;
 		break;
-	case 5:
-		if (this->FinishRead()) { LoadEffects(this->effectId, &this->effectFileBuf); this->effectState = 6; }
+	case eREADEFFECTPROGRESS_PARSEDAT:
+		if (this->FinishRead()) { LoadEffects(this->effectId, &this->effectFileBuf); this->effectState = eREADEFFECTPROGRESS_READBIN; }
 		break;
-	case 6:
+	case eREADEFFECTPROGRESS_READBIN:
 		if (g_effectPaths[this->effectId][1] != 0) {
-			if (this->BeginReadFromPath(EffectFilePath(this->effectId, 1), (void **)&this->effectFileBuf)) this->effectState = 7;
+			if (this->BeginReadFromPath(EffectFilePath(this->effectId, 1), (void **)&this->effectFileBuf))
+				this->effectState = eREADEFFECTPROGRESS_PARSEBIN;
 		}
 		break;
-	case 7:
+	case eREADEFFECTPROGRESS_PARSEBIN:
 		if (this->FinishRead()) {
 			RetainEffectBin(this->effectId, &this->effectFileBuf);
 		loaded:
-			this->effectState = 8;
+			this->effectState = eREADEFFECTPROGRESS_READSOUND;
 		}
 		break;
-	case 8:
-		if (this->BeginReadFromPath(makeSoundEffectFilepath(0x34), (void **)&this->effectFileBuf)) this->effectState = 9;
+	case eREADEFFECTPROGRESS_READSOUND:
+		if (this->BeginReadFromPath(makeSoundEffectFilepath(eSFXFILE_SE_STG01_2), (void **)&this->effectFileBuf))
+			this->effectState = eREADEFFECTPROGRESS_PARSESOUND;
 		break;
-	case 9:
+	case eREADEFFECTPROGRESS_PARSESOUND:
 		if (this->FinishRead()) {
-			AddWavInfo(0x34, this->effectFileBuf);
+			AddWavInfo(eSFXFILE_SE_STG01_2, this->effectFileBuf);
 			virtualFree(this->effectFileBuf);
 			this->effectFileBuf = NULL;
-			this->effectState = 0xE;
+			this->effectState = eREADEFFECTPROGRESS_DONE;
 		}
 		break;
-	case 0xE:
+	case eREADEFFECTPROGRESS_DONE:
 		this->effectQueued[this->effectId] = 0;
 		return TRUE;
 	}
@@ -260,12 +265,52 @@ void FileManager::freeEffect(UINT id) {
 	}
 }
 
+// The steps of readStageObj, in stageObjState. A section of the file takes three:
+// START goes on to OPEN, which makes the table that FILL fills.
+enum eREADSTAGEOBJPROGRESS {
+	eREADSTAGEOBJPROGRESS_CHECKLOADED,
+	eREADSTAGEOBJPROGRESS_READBIN,
+	eREADSTAGEOBJPROGRESS_WAITBIN,
+	eREADSTAGEOBJPROGRESS_KEEPBIN,
+	eREADSTAGEOBJPROGRESS_STARTPARTTEXTURES,
+	eREADSTAGEOBJPROGRESS_OPENPARTTEXTURES,
+	eREADSTAGEOBJPROGRESS_FILLPARTTEXTURES,
+	eREADSTAGEOBJPROGRESS_STARTMOTIONS,
+	eREADSTAGEOBJPROGRESS_OPENMOTIONS,
+	eREADSTAGEOBJPROGRESS_FILLMOTIONS,
+	eREADSTAGEOBJPROGRESS_STARTCOLLISIONTREES,
+	eREADSTAGEOBJPROGRESS_OPENCOLLISIONTREES,
+	eREADSTAGEOBJPROGRESS_FILLCOLLISIONTREES,
+	eREADSTAGEOBJPROGRESS_STARTRECORDTABLES,
+	eREADSTAGEOBJPROGRESS_OPENRECORDTABLES,
+	eREADSTAGEOBJPROGRESS_FILLRECORDTABLES,
+	eREADSTAGEOBJPROGRESS_STARTPATHSANDCHILDREN,
+	eREADSTAGEOBJPROGRESS_OPENPATHSANDCHILDREN,
+	eREADSTAGEOBJPROGRESS_FILLPATHSANDCHILDREN,
+	eREADSTAGEOBJPROGRESS_STARTBOXPARTS,
+	eREADSTAGEOBJPROGRESS_OPENBOXPARTS,
+	eREADSTAGEOBJPROGRESS_FILLBOXPARTS,
+	eREADSTAGEOBJPROGRESS_READDAT,
+	eREADSTAGEOBJPROGRESS_WAITDAT,
+	eREADSTAGEOBJPROGRESS_STARTTEXTURES1        = 0x19,
+	eREADSTAGEOBJPROGRESS_OPENTEXTURES1,
+	eREADSTAGEOBJPROGRESS_FILLTEXTURES1,
+	eREADSTAGEOBJPROGRESS_STARTTEXTURES2,
+	eREADSTAGEOBJPROGRESS_OPENTEXTURES2,
+	eREADSTAGEOBJPROGRESS_FILLTEXTURES2,
+	eREADSTAGEOBJPROGRESS_STARTMODELS,
+	eREADSTAGEOBJPROGRESS_OPENMODELS,
+	eREADSTAGEOBJPROGRESS_FILLMODELS,
+	eREADSTAGEOBJPROGRESS_ADDTOLINKEDLIST,
+	eREADSTAGEOBJPROGRESS_DONE
+};
+
 // Address: 0x000373C0
 // Status: matching
 // Starts the read of the stage object file of the id: 0 to 4 have their own, 5 to 8 share file 3, 9 to 11
 // file 1 and 12 to 15 file 2.
 BOOL FileManager::initStageObj(UINT id) {
-	this->stageObjState = 0;
+	this->stageObjState = eREADSTAGEOBJPROGRESS_CHECKLOADED;
 	this->stageObjPendingRead = TRUE;
 	this->stageObjId = id;
 	switch (id) {
@@ -326,10 +371,10 @@ BOOL FileManager::readStageObj() {
 	int major;
 	StageObjFile * file;
 	switch (this->stageObjState) {
-	case 0:
+	case eREADSTAGEOBJPROGRESS_CHECKLOADED:
 		for (file = this->stageObjList; file != NULL; file = file->next) {
 			if (file->id == this->stageObjId) {
-				this->stageObjState = 0x23;
+				this->stageObjState = eREADSTAGEOBJPROGRESS_DONE;
 				return FALSE;
 			}
 		}
@@ -337,9 +382,9 @@ BOOL FileManager::readStageObj() {
 		memset(this->stageObjPending, 0, sizeof(StageObjFile));
 		this->stageObjPending->fileNumber = this->stageObjFileNumber;
 		this->stageObjPending->id = this->stageObjId;
-		this->stageObjState = 1;
+		this->stageObjState = eREADSTAGEOBJPROGRESS_READBIN;
 		break;
-	case 1:
+	case eREADSTAGEOBJPROGRESS_READBIN:
 		switch (this->stageObjId) {
 		case 1: case 2: case 3:
 			major = 1;
@@ -358,22 +403,22 @@ BOOL FileManager::readStageObj() {
 		}
 		wsprintf(binPath, "D:\\Media\\StgObj\\StgObj%1d%1d.bin", major, this->stageObjPending->fileNumber);
 		if (this->BeginReadFromPath(binPath, (void **)&this->stageObjFileBuf)) {
-			this->stageObjState = 2;
+			this->stageObjState = eREADSTAGEOBJPROGRESS_WAITBIN;
 		}
 		break;
-	case 2:
+	case eREADSTAGEOBJPROGRESS_WAITBIN:
 		if (this->FinishRead()) {
 			RelocateSection(this->stageObjFileBuf);
 			this->stageObjEntry = &this->stageObjFileBuf->first;
-			this->stageObjState = 4;
+			this->stageObjState = eREADSTAGEOBJPROGRESS_STARTPARTTEXTURES;
 		}
 		break;
-	case 3:
+	case eREADSTAGEOBJPROGRESS_KEEPBIN:
 		goto binDone;
-	case 4:
+	case eREADSTAGEOBJPROGRESS_STARTPARTTEXTURES:
 		this->unused_0x15E0 = 0;
-		this->stageObjState = 5;
-	case 5:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_OPENPARTTEXTURES;
+	case eREADSTAGEOBJPROGRESS_OPENPARTTEXTURES:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;
 		this->stageObjEntry = (FileSectionEntry *)this->stageObjEntry->next;
 		RelocateSection(this->stageObjSection);
@@ -381,8 +426,8 @@ BOOL FileManager::readStageObj() {
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
 		this->stageObjPending->partTextures = new UINT *[section->count];
-		this->stageObjState = 6;
-	case 6:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_FILLPARTTEXTURES;
+	case eREADSTAGEOBJPROGRESS_FILLPARTTEXTURES:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				this->stageObjPending->partTextures[i] = (UINT *)entry->offset;
@@ -392,11 +437,11 @@ BOOL FileManager::readStageObj() {
 			this->stageObjPending->partTexturesCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->stageObjState = 7;
+		this->stageObjState = eREADSTAGEOBJPROGRESS_STARTMOTIONS;
 		break;
-	case 7:
-		this->stageObjState = 8;
-	case 8:
+	case eREADSTAGEOBJPROGRESS_STARTMOTIONS:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_OPENMOTIONS;
+	case eREADSTAGEOBJPROGRESS_OPENMOTIONS:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;
 		this->stageObjEntry = (FileSectionEntry *)this->stageObjEntry->next;
 		RelocateSection(this->stageObjSection);
@@ -404,8 +449,8 @@ BOOL FileManager::readStageObj() {
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
 		this->stageObjPending->motions = new Motion *[section->count];
-		this->stageObjState = 9;
-	case 9:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_FILLMOTIONS;
+	case eREADSTAGEOBJPROGRESS_FILLMOTIONS:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				this->stageObjPending->motions[i] = (Motion *)entry->offset;
@@ -416,11 +461,11 @@ BOOL FileManager::readStageObj() {
 			this->stageObjPending->motionCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->stageObjState = 0xA;
+		this->stageObjState = eREADSTAGEOBJPROGRESS_STARTCOLLISIONTREES;
 		break;
-	case 0xA:
-		this->stageObjState = 0xB;
-	case 0xB:
+	case eREADSTAGEOBJPROGRESS_STARTCOLLISIONTREES:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_OPENCOLLISIONTREES;
+	case eREADSTAGEOBJPROGRESS_OPENCOLLISIONTREES:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;
 		this->stageObjEntry = (FileSectionEntry *)this->stageObjEntry->next;
 		RelocateSection(this->stageObjSection);
@@ -428,8 +473,8 @@ BOOL FileManager::readStageObj() {
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
 		this->stageObjPending->collisionTrees = new void *[section->count];
-		this->stageObjState = 0xC;
-	case 0xC:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_FILLCOLLISIONTREES;
+	case eREADSTAGEOBJPROGRESS_FILLCOLLISIONTREES:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				this->stageObjPending->collisionTrees[i] = (void *)entry->offset;
@@ -440,11 +485,11 @@ BOOL FileManager::readStageObj() {
 			this->stageObjPending->collisionTreeCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->stageObjState = 0xD;
+		this->stageObjState = eREADSTAGEOBJPROGRESS_STARTRECORDTABLES;
 		break;
-	case 0xD:
-		this->stageObjState = 0xE;
-	case 0xE:
+	case eREADSTAGEOBJPROGRESS_STARTRECORDTABLES:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_OPENRECORDTABLES;
+	case eREADSTAGEOBJPROGRESS_OPENRECORDTABLES:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;
 		this->stageObjEntry = (FileSectionEntry *)this->stageObjEntry->next;
 		RelocateSection(this->stageObjSection);
@@ -452,8 +497,8 @@ BOOL FileManager::readStageObj() {
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
 		this->stageObjPending->recordTables = new void *[section->count];
-		this->stageObjState = 0xF;
-	case 0xF:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_FILLRECORDTABLES;
+	case eREADSTAGEOBJPROGRESS_FILLRECORDTABLES:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				this->stageObjPending->recordTables[i] = (void *)entry->offset;
@@ -463,10 +508,10 @@ BOOL FileManager::readStageObj() {
 			this->stageObjPending->recordTableCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->stageObjState = 0x10;
-	case 0x10:
-		this->stageObjState = 0x11;
-	case 0x11:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_STARTPATHSANDCHILDREN;
+	case eREADSTAGEOBJPROGRESS_STARTPATHSANDCHILDREN:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_OPENPATHSANDCHILDREN;
+	case eREADSTAGEOBJPROGRESS_OPENPATHSANDCHILDREN:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;
 		this->stageObjEntry = (FileSectionEntry *)this->stageObjEntry->next;
 		RelocateSection(this->stageObjSection);
@@ -474,8 +519,8 @@ BOOL FileManager::readStageObj() {
 		section = this->stageObjSection;
 		entry = &section->first;
 this->stageObjPending->pathsAndChildren = new void *[section->count];
-		this->stageObjState = 0x12;
-	case 0x12:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_FILLPATHSANDCHILDREN;
+	case eREADSTAGEOBJPROGRESS_FILLPATHSANDCHILDREN:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				switch (this->stageObjPending->fileNumber) {
@@ -492,10 +537,10 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 			this->stageObjPending->pathsAndChildrenCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->stageObjState = 0x13;
-	case 0x13:
-		this->stageObjState = 0x14;
-	case 0x14:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_STARTBOXPARTS;
+	case eREADSTAGEOBJPROGRESS_STARTBOXPARTS:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_OPENBOXPARTS;
+	case eREADSTAGEOBJPROGRESS_OPENBOXPARTS:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;
 		this->stageObjEntry = (FileSectionEntry *)this->stageObjEntry->next;
 		RelocateSection(this->stageObjSection);
@@ -503,8 +548,8 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
 		this->stageObjPending->boxParts = new void *[section->count];
-		this->stageObjState = 0x15;
-	case 0x15:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_FILLBOXPARTS;
+	case eREADSTAGEOBJPROGRESS_FILLBOXPARTS:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				this->stageObjPending->boxParts[i] = (void *)entry->offset;
@@ -514,12 +559,12 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 			this->stageObjPending->boxPartCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->stageObjState = 3;
+		this->stageObjState = eREADSTAGEOBJPROGRESS_KEEPBIN;
 	binDone:
 		this->stageObjPending->bin = this->stageObjFileBuf;
 		this->stageObjFileBuf = NULL;
-		this->stageObjState = 0x16;
-	case 0x16:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_READDAT;
+	case eREADSTAGEOBJPROGRESS_READDAT:
 		switch (this->stageObjId) {
 		case 1: case 2: case 3:
 			major = 1;
@@ -538,20 +583,20 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 		}
 		wsprintf(datPath, "D:\\Media\\StgObj\\StgObj%1d%1d.dat", major, this->stageObjPending->fileNumber);
 		if (this->BeginReadFromPath(datPath, (void **)&this->stageObjFileBuf)) {
-			this->stageObjState = 0x17;
+			this->stageObjState = eREADSTAGEOBJPROGRESS_WAITDAT;
 		}
 		break;
-	case 0x17:
+	case eREADSTAGEOBJPROGRESS_WAITDAT:
 		if (this->FinishRead()) {
 			RelocateSection(this->stageObjFileBuf);
 			this->stageObjEntry = &this->stageObjFileBuf->first;
-			this->stageObjState = 0x19;
+			this->stageObjState = eREADSTAGEOBJPROGRESS_STARTTEXTURES1;
 		}
 		break;
-	case 0x19:
+	case eREADSTAGEOBJPROGRESS_STARTTEXTURES1:
 		this->unused_0x15E0 = 0;
-		this->stageObjState = 0x1A;
-	case 0x1A:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_OPENTEXTURES1;
+	case eREADSTAGEOBJPROGRESS_OPENTEXTURES1:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;
 		this->stageObjEntry = (FileSectionEntry *)this->stageObjEntry->next;
 		RelocateSection(this->stageObjSection);
@@ -559,8 +604,9 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
 		this->stageObjPending->textures1 = new DWORD[section->count];
-		this->stageObjState = 0x1E;   // 0x1B was meant; nothing reads it before the next case sets it again
-	case 0x1B:
+		// FILLTEXTURES1 was meant; nothing reads it before the next case sets it again
+		this->stageObjState = eREADSTAGEOBJPROGRESS_FILLTEXTURES2;
+	case eREADSTAGEOBJPROGRESS_FILLTEXTURES1:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				this->stageObjPending->textures1[i] = g_textureSlots.ParseTexture((void *)entry->offset);
@@ -570,12 +616,12 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 			this->stageObjPending->textures1Count++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->stageObjState = 0x1C;
+		this->stageObjState = eREADSTAGEOBJPROGRESS_STARTTEXTURES2;
 		break;
-	case 0x1C:
+	case eREADSTAGEOBJPROGRESS_STARTTEXTURES2:
 		this->unused_0x15E0 = 0;
-		this->stageObjState = 0x1D;
-	case 0x1D:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_OPENTEXTURES2;
+	case eREADSTAGEOBJPROGRESS_OPENTEXTURES2:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;
 		this->stageObjEntry = (FileSectionEntry *)this->stageObjEntry->next;
 		RelocateSection(this->stageObjSection);
@@ -583,8 +629,8 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
 		this->stageObjPending->textures2 = new DWORD[section->count];
-		this->stageObjState = 0x1E;
-	case 0x1E:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_FILLTEXTURES2;
+	case eREADSTAGEOBJPROGRESS_FILLTEXTURES2:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				this->stageObjPending->textures2[i] = g_textureSlots.ParseTexture((void *)entry->offset);
@@ -594,12 +640,12 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 			this->stageObjPending->textures2Count++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->stageObjState = 0x1F;
+		this->stageObjState = eREADSTAGEOBJPROGRESS_STARTMODELS;
 		break;
-	case 0x1F:
+	case eREADSTAGEOBJPROGRESS_STARTMODELS:
 		this->unused_0x15E0 = 0;
-		this->stageObjState = 0x20;
-	case 0x20:
+		this->stageObjState = eREADSTAGEOBJPROGRESS_OPENMODELS;
+	case eREADSTAGEOBJPROGRESS_OPENMODELS:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;
 		this->stageObjEntry = (FileSectionEntry *)this->stageObjEntry->next;
 		RelocateSection(this->stageObjSection);
@@ -607,8 +653,8 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 		this->stageObjCurrentSection = section;
 		entry = &section->first;
 		this->stageObjPending->models = new CModel *[section->count];
-		this->stageObjState = 0x21;
-	case 0x21: {
+		this->stageObjState = eREADSTAGEOBJPROGRESS_FILLMODELS;
+	case eREADSTAGEOBJPROGRESS_FILLMODELS: {
 		UINT total = 0;
 		FileSectionEntry * sized = entry;
 		for (UINT n = section->count; n > 0; n--) {
@@ -631,19 +677,19 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 			this->stageObjPending->modelCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->stageObjState = 0x22;
+		this->stageObjState = eREADSTAGEOBJPROGRESS_ADDTOLINKEDLIST;
 		break;
 	}
-	case 0x22:
+	case eREADSTAGEOBJPROGRESS_ADDTOLINKEDLIST:
 		this->stageObjPending->ptrToNextOfPrev = this->stageObjTail;
 		*this->stageObjTail = this->stageObjPending;
 		this->stageObjTail = &this->stageObjPending->next;
 		this->stageObjPending = NULL;
 		virtualFree(this->stageObjFileBuf);
 		this->stageObjFileBuf = NULL;
-		this->stageObjState = 0x23;
+		this->stageObjState = eREADSTAGEOBJPROGRESS_DONE;
 		break;
-	case 0x23:
+	case eREADSTAGEOBJPROGRESS_DONE:
 		this->stageObjPendingRead = FALSE;
 		return TRUE;
 	}

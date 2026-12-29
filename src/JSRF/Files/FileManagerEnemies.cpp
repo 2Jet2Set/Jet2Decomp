@@ -6,6 +6,7 @@ EventFiles.cpp.
 #include "../Event/ActSequence.hpp"
 #include "../Core/CTextureSlots.hpp"
 #include "../Musashi.hpp"
+#include "../Sound/CTrtSoundXbox.hpp" // eSFXFILE
 
 
 // Address: 0x00027CD0
@@ -47,6 +48,21 @@ static UINT ChooseDrawMode(UINT flags, CModel * model) {
 	return result;
 }
 
+// The steps of readEnemy, in EnemyReader::state
+enum eREADENEMYPROGRESS {
+	eREADENEMYPROGRESS_READSOUND,
+	eREADENEMYPROGRESS_PARSESOUND,
+	eREADENEMYPROGRESS_READEFFECTDAT,
+	eREADENEMYPROGRESS_PARSEEFFECTDAT,
+	eREADENEMYPROGRESS_READEFFECTBIN,
+	eREADENEMYPROGRESS_PARSEEFFECTBIN,
+	eREADENEMYPROGRESS_READDAT,
+	eREADENEMYPROGRESS_PARSEDAT,
+	eREADENEMYPROGRESS_READBIN,
+	eREADENEMYPROGRESS_PARSEBIN,
+	eREADENEMYPROGRESS_SETPARTTEXTURES
+};
+
 // Address: 0x00027D40
 // Status: matching
 // Starts the read of an enemy: the table of initializers prepares it (its
@@ -55,9 +71,9 @@ BOOL FileManager::initEnemy(UINT id) {
 	EnemyReader & reader = this->enemyReader;
 	reader.enemyId = id;
 	if (g_EnemySoundFileMap[id] == -1) {
-		reader.state = 2;
+		reader.state = eREADENEMYPROGRESS_READEFFECTDAT;
 	} else {
-		reader.state = 0;
+		reader.state = eREADENEMYPROGRESS_READSOUND;
 	}
 	(this->*enemyInitializers[id])();
 	return TRUE;
@@ -266,80 +282,80 @@ BOOL FileManager::readEnemy() {
 	UINT id = this->enemyReader.enemyId;
 	EnemyFile * record = &this->enemyRecords[id];
 	switch (this->enemyReader.state) {
-	case 0:
+	case eREADENEMYPROGRESS_READSOUND:
 		if (this->BeginReadFromPath(makeSoundEffectFilepath(g_EnemySoundFileMap[id]), &this->enemyReader.file)) {
-			this->enemyReader.state = 1;
+			this->enemyReader.state = eREADENEMYPROGRESS_PARSESOUND;
 		}
 		break;
-	case 1:
+	case eREADENEMYPROGRESS_PARSESOUND:
 		if (this->FinishRead()) {
 			AddWavInfo(g_EnemySoundFileMap[this->enemyReader.enemyId], this->enemyReader.file);
 			virtualFree(this->enemyReader.file);
-			this->enemyReader.state = 2;
+			this->enemyReader.state = eREADENEMYPROGRESS_READEFFECTDAT;
 			return FALSE;
 		}
 		break;
-	case 2:
+	case eREADENEMYPROGRESS_READEFFECTDAT:
 		if (g_enemyEffectFiles[id] == -1) {
-			this->enemyReader.state = 6;
+			this->enemyReader.state = eREADENEMYPROGRESS_READDAT;
 			return FALSE;
 		}
 		if (this->BeginReadFromPath(EffectFilePath(g_enemyEffectFiles[id], 0), &this->enemyReader.file)) {
-			this->enemyReader.state = 3;
+			this->enemyReader.state = eREADENEMYPROGRESS_PARSEEFFECTDAT;
 			return FALSE;
 		}
 		break;
-	case 3:
+	case eREADENEMYPROGRESS_PARSEEFFECTDAT:
 		if (this->FinishRead()) {
 			LoadEffects(g_enemyEffectFiles[this->enemyReader.enemyId], (FileSection **)&this->enemyReader.file);
-			this->enemyReader.state = 4;
+			this->enemyReader.state = eREADENEMYPROGRESS_READEFFECTBIN;
 			return FALSE;
 		}
 		break;
-	case 4:
+	case eREADENEMYPROGRESS_READEFFECTBIN:
 		if (this->BeginReadFromPath(EffectFilePath(g_enemyEffectFiles[id], 1), &this->enemyReader.file)) {
-			this->enemyReader.state = 5;
+			this->enemyReader.state = eREADENEMYPROGRESS_PARSEEFFECTBIN;
 			return FALSE;
 		}
 		break;
-	case 5:
+	case eREADENEMYPROGRESS_PARSEEFFECTBIN:
 		if (this->FinishRead()) {
 			RetainEffectBin(g_enemyEffectFiles[this->enemyReader.enemyId], (FileSection **)&this->enemyReader.file);
-			this->enemyReader.state = 6;
+			this->enemyReader.state = eREADENEMYPROGRESS_READDAT;
 			return FALSE;
 		}
 		break;
-	case 6:
+	case eREADENEMYPROGRESS_READDAT:
 		if (this->enemyRecords[id].present == 0) {
 			wsprintf(path, "D:\\Media\\Enemy\\%s.dat", enemyFilenames[id]);
 			if (!this->BeginReadFromPath(path, &this->enemyReader.file)) {
 				break;
 			}
-			this->enemyReader.state = 7;
+			this->enemyReader.state = eREADENEMYPROGRESS_PARSEDAT;
 		} else {
 			return TRUE;
 		}
-	case 7:
+	case eREADENEMYPROGRESS_PARSEDAT:
 		if (!this->FinishRead()) {
 			break;
 		}
 		this->ParseEnemyDat((FileSection *)this->enemyReader.file);
 		virtualFree(this->enemyReader.file);
 		this->enemyReader.file = NULL;
-		this->enemyReader.state = 8;
-	case 8:
+		this->enemyReader.state = eREADENEMYPROGRESS_READBIN;
+	case eREADENEMYPROGRESS_READBIN:
 		wsprintf(path, "D:\\Media\\Enemy\\%s.bin", enemyFilenames[this->enemyReader.enemyId]);
 		if (!this->BeginReadFromPath(path, (void **)&record->file)) {
 			break;
 		}
-		this->enemyReader.state = 9;
-	case 9:
+		this->enemyReader.state = eREADENEMYPROGRESS_PARSEBIN;
+	case eREADENEMYPROGRESS_PARSEBIN:
 		if (!this->FinishRead()) {
 			break;
 		}
 		this->ParseEnemyBin(record->file);
-		this->enemyReader.state = 10;
-	case 10:
+		this->enemyReader.state = eREADENEMYPROGRESS_SETPARTTEXTURES;
+	case eREADENEMYPROGRESS_SETPARTTEXTURES:
 		for (UINT i = 0; i < record->modelCount; i++) {
 			if (i < record->partTexturesCount) {
 				record->models[i]->partTextures = record->partTextures[i];
@@ -415,9 +431,12 @@ EnemyInitializer enemyInitializers[24] = {
 
 // Address: 0x001EC3D0
 int g_EnemySoundFileMap[24] = {
-	0x23, 0x25, 0x28, 0x27, 0x23, 0x27, 0x29, 0x2a,
-	0x2b, 0x28, 0x2e, 0x2f, 0x2c, 0x30, -1, 0x2d,
-	0x24, 0x22, 0x22, 0x31, -1, -1, -1, -1
+	eSFXFILE_E_POLICE, eSFXFILE_E_HAYA_G, eSFXFILE_E_CAR, eSFXFILE_E_ARMY,
+	eSFXFILE_E_POLICE, eSFXFILE_E_ARMY, eSFXFILE_E_HELI, eSFXFILE_E_HARRI,
+	eSFXFILE_E_TANK, eSFXFILE_E_CAR, eSFXFILE_E_FIRE_K, eSFXFILE_E_ARM_K,
+	eSFXFILE_E_ROBO, eSFXFILE_E_TRAIN, eSFXFILE_NON, eSFXFILE_E_NOISE,
+	eSFXFILE_E_SEARCH, eSFXFILE_E_CMN, eSFXFILE_E_CMN, eSFXFILE_E_BOSS,
+	eSFXFILE_NON, eSFXFILE_NON, eSFXFILE_NON, eSFXFILE_NON
 };
 
 

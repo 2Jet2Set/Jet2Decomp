@@ -37,7 +37,7 @@ void CGraffitiMenu::ResetLayer() {
 	this->layerX = 0;
 	this->layerY = 0;
 	this->layerZ = 0;
-	this->keyboardPage = 0;
+	this->keyboardPage = eKEYBOARDPAGE_LETTERS;
 	this->keyboardColumn = 0;
 	this->keyboardRow = 0;
 	this->keyboardPart = 0;
@@ -160,29 +160,28 @@ void CGraffitiMenu::RestoreLayer(int layer) {
 
 // Address: 0x001226B0
 // Status: matching
-// Steps the font of the selected letter with the stick, or of all letters of a kind: -2 those of the first
-// keyboard page (six fonts), -1 of the second (two).
+// Steps the font of the selected part with the stick, or of all letters (six fonts) or all kana (two).
 void CGraffitiMenu::StepPartFont() {
 	int id = this->parts[this->selectedPart].id;
 	if (id >= 0 || this->selectedPart < 0) {
 		int count;
 		if (this->selectedPart >= 0) {
 			switch (GraffitiPartKind(id)) {
-			case 0:
+			case eKEYBOARDPAGE_LETTERS:
 				count = 6;
 				break;
-			case 1:
+			case eKEYBOARDPAGE_KANA:
 				count = 2;
 				break;
 			default:
 				return;
 			}
 		} else {
-			count = this->selectedPart == -2 ? 6 : 2;
+			count = this->selectedPart == PART_ALL_LETTERS ? 6 : 2;
 		}
 		int font;
 		if (this->selectedPart < 0) {
-			if (this->selectedPart == -2) {
+			if (this->selectedPart == PART_ALL_LETTERS) {
 				font = this->firstKindFont;
 			} else {
 				font = this->secondKindFont;
@@ -213,13 +212,13 @@ void CGraffitiMenu::StepPartFont() {
 			}
 			for (int i = 0; i < 15; i++) {
 				id = this->parts[i].id;
-				if (id < 0x84 && id >= 0 && id < 0x5E) {
-					if ((id < 0x24 && this->selectedPart == -2) || (id >= 0x24 && this->selectedPart == -1)) {
+				if (id < eGLYPH_COUNT && id >= 0 && id < eGLYPH_PICTURES) {
+					if ((id < eGLYPH_KANA && this->selectedPart == PART_ALL_LETTERS) || (id >= eGLYPH_KANA && this->selectedPart == PART_ALL_KANA)) {
 						this->parts[i].font = font;
 					}
 				}
 			}
-			if (this->selectedPart == -2) {
+			if (this->selectedPart == PART_ALL_LETTERS) {
 				this->firstKindFont = font;
 			} else {
 				this->secondKindFont = font;
@@ -227,8 +226,8 @@ void CGraffitiMenu::StepPartFont() {
 		} else {
 			this->parts[this->selectedPart].font = font;
 			id = this->parts[this->selectedPart].id;
-			if (id < 0x84 && id >= 0 && id < 0x5E) {
-				if (id < 0x24) {
+			if (id < eGLYPH_COUNT && id >= 0 && id < eGLYPH_PICTURES) {
+				if (id < eGLYPH_KANA) {
 					this->firstKindFont = font;
 				} else {
 					this->secondKindFont = font;
@@ -564,23 +563,23 @@ void CGraffitiMenu::DrawGlyphs() {
 			PushMatrix();
 			if (this->parts[i].id >= 0) {
 				UINT glyph = this->parts[i].id;
-				if (glyph < 0x5E) {
-					if (this->parts[i].voicingMark == 1) {
+				if (glyph < eGLYPH_PICTURES) {
+					if (this->parts[i].voicingMark == eVOICINGMARK_VOICED) {
 						glyph += 0x38;
-					} else if (this->parts[i].voicingMark == 2) {
-						if (this->parts[i].id == 0x3D) {
+					} else if (this->parts[i].voicingMark == eVOICINGMARK_HALFVOICED) {
+						if (this->parts[i].id == eGLYPH_HA) {
 							glyph = 0x94;
 						}
-						if (this->parts[i].id == 0x3E) {
+						if (this->parts[i].id == eGLYPH_HI) {
 							glyph = 0x95;
 						}
-						if (this->parts[i].id == 0x3F) {
+						if (this->parts[i].id == eGLYPH_FU) {
 							glyph = 0x96;
 						}
-						if (this->parts[i].id == 0x40) {
+						if (this->parts[i].id == eGLYPH_HE) {
 							glyph = 0x97;
 						}
-						if (this->parts[i].id == 0x41) {
+						if (this->parts[i].id == eGLYPH_HO) {
 							glyph = 0x98;
 						}
 					} else if (glyph == 0x5D) {
@@ -615,10 +614,10 @@ int CGraffitiMenu::GlyphModel() {
 	if (this->keyGlyph < 0) {
 		return -1;
 	}
-	if (this->keyboardPage == 0) {
+	if (this->keyboardPage == eKEYBOARDPAGE_LETTERS) {
 		return this->keyGlyph + this->firstKindFont * 36;
 	}
-	if (this->keyboardPage == 1) {
+	if (this->keyboardPage == eKEYBOARDPAGE_KANA) {
 		return this->keyGlyph + this->secondKindFont * 0x3A + 0xB4;
 	}
 	return this->keyGlyph + 0xEE;
@@ -660,10 +659,10 @@ void CGraffitiMenu::DrawPart(GraffitiPart * part, GraffitiView * view) {
 	if (0 <= part->id) {
 		int glyph;
 		switch (GraffitiPartKind(part->id)) {
-		case 0:
+		case eKEYBOARDPAGE_LETTERS:
 			glyph = part->font * 36;
 			break;
-		case 1:
+		case eKEYBOARDPAGE_KANA:
 			glyph = part->font * 0x3A + 0xB4;
 			break;
 		default:
@@ -678,12 +677,12 @@ void CGraffitiMenu::DrawPart(GraffitiPart * part, GraffitiView * view) {
 		this->font1Models[glyph]->partTextures = keys;
 		this->font1Models[glyph]->Draw(0, 0);
 		this->font1Models[glyph]->entryList->ResetTextureTransform(0);
-		if (part->voicingMark == 1) {
+		if (part->voicingMark == eVOICINGMARK_VOICED) {
 			this->font1Models[base + 0x5B]->entryList->SetTextureTransformKind(0, 0);
 			this->font1Models[base + 0x5B]->partTextures = keys;
 			this->font1Models[base + 0x5B]->Draw(0, 0);
 			this->font1Models[base + 0x5B]->entryList->ResetTextureTransform(0);
-		} else if (part->voicingMark == 2) {
+		} else if (part->voicingMark == eVOICINGMARK_HALFVOICED) {
 			this->font1Models[base + 0x5C]->entryList->SetTextureTransformKind(0, 0);
 			this->font1Models[base + 0x5C]->partTextures = keys;
 			this->font1Models[base + 0x5C]->Draw(0, 0);
@@ -768,7 +767,7 @@ void CGraffitiMenu::DrawLayer() {
 	PushMatrix();
 	RotateZ((int)(this->view.angleZ * 182.04445f));
 	for (int i = 0; i < 15; i++) {
-		if ((this->parts[i].id >= 0 || i == sel) && this->parts[i].id < 0x84) {
+		if ((this->parts[i].id >= 0 || i == sel) && this->parts[i].id < eGLYPH_COUNT) {
 			PushMatrix();
 			this->DrawPart(&this->parts[i], &this->view);
 			if (i == sel) {
@@ -839,8 +838,8 @@ void CGraffitiMenu::SetVoicingMark(int voicingMark) {
 	}
 }
 
-// The code of the key under the cursor: a letter below 800, or a key with a function (InputKeyboard). 0x384
-// to 0x386 are gaps that the cursor skips.
+// The code of the key under the cursor: a glyph, or an eKEYCODE of a key with a function (InputKeyboard)
+// or of a gap that the cursor skips.
 #define KEYBOARD_CODE() g_keyCodes[g_keyboardLayout[this->keyboardPage][this->keyboardRow][this->keyboardColumn]][this->keyboardPage + 1]
 
 // Address: 0x00123C80
@@ -863,15 +862,15 @@ int CGraffitiMenu::InputKeyboard() {
 	if (this->showKeyGlyph && this->keyGlyph != -1) {
 		int font;
 		int count;
-		if (this->keyboardPage == 0) {
+		if (this->keyboardPage == eKEYBOARDPAGE_LETTERS) {
 			font = this->firstKindFont;
 			count = 6;
 		}
-		if (this->keyboardPage == 1) {
+		if (this->keyboardPage == eKEYBOARDPAGE_KANA) {
 			font = this->secondKindFont;
 			count = 2;
 		}
-		if (this->keyboardPage != 2) {
+		if (this->keyboardPage != eKEYBOARDPAGE_PICTURES) {
 			if (this->GetStickY() > 0) {
 				font++;
 			}
@@ -884,7 +883,7 @@ int CGraffitiMenu::InputKeyboard() {
 			if (font >= count) {
 				font = 0;
 			}
-			if (this->keyboardPage == 0) {
+			if (this->keyboardPage == eKEYBOARDPAGE_LETTERS) {
 				this->firstKindFont = font;
 			} else {
 				this->secondKindFont = font;
@@ -920,10 +919,10 @@ int CGraffitiMenu::InputKeyboard() {
 		if (this->keyboardColumn > 17) {
 			this->keyboardColumn = 0;
 		}
-		if (KEYBOARD_CODE() == 0x385) {
+		if (KEYBOARD_CODE() == eKEYCODE_GAPRIGHTOFKEY) {
 			this->keyboardColumn++;
 		}
-		while (KEYBOARD_CODE() == 0x386) {
+		while (KEYBOARD_CODE() == eKEYCODE_GAP) {
 			this->keyboardColumn++;
 		}
 	} else if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || this->keyboardHoldLeft > 25) {
@@ -935,10 +934,10 @@ int CGraffitiMenu::InputKeyboard() {
 		if (this->keyboardColumn < 0) {
 			this->keyboardColumn = 17;
 		}
-		if (KEYBOARD_CODE() == 0x384) {
+		if (KEYBOARD_CODE() == eKEYCODE_GAPLEFTOFKEY) {
 			this->keyboardColumn--;
 		}
-		while (KEYBOARD_CODE() == 0x386) {
+		while (KEYBOARD_CODE() == eKEYCODE_GAP) {
 			this->keyboardColumn--;
 		}
 	} else if ((g_activeControllerInput.pressedButtonMask & ePAD_DOWN) || this->keyboardHoldDown > 25) {
@@ -950,10 +949,10 @@ int CGraffitiMenu::InputKeyboard() {
 		if (this->keyboardRow > 3) {
 			this->keyboardRow = 0;
 		}
-		if (KEYBOARD_CODE() == 0x385) {
+		if (KEYBOARD_CODE() == eKEYCODE_GAPRIGHTOFKEY) {
 			this->keyboardRow = 0;
 		}
-		while (KEYBOARD_CODE() == 0x386) {
+		while (KEYBOARD_CODE() == eKEYCODE_GAP) {
 			if (++this->keyboardRow > 3) {
 				this->keyboardRow = 0;
 			}
@@ -967,26 +966,26 @@ int CGraffitiMenu::InputKeyboard() {
 		if (this->keyboardRow < 0) {
 			this->keyboardRow = 3;
 		}
-		if (KEYBOARD_CODE() == 0x385) {
+		if (KEYBOARD_CODE() == eKEYCODE_GAPRIGHTOFKEY) {
 			this->keyboardRow--;
 		}
-		while (KEYBOARD_CODE() == 0x386) {
+		while (KEYBOARD_CODE() == eKEYCODE_GAP) {
 			if (--this->keyboardRow < 0) {
 				this->keyboardRow = 3;
 			}
 		}
 	}
-	if (KEYBOARD_CODE() == 0x384) {
+	if (KEYBOARD_CODE() == eKEYCODE_GAPLEFTOFKEY) {
 		this->keyboardColumn++;
 	}
-	if (KEYBOARD_CODE() == 0x385) {
+	if (KEYBOARD_CODE() == eKEYCODE_GAPRIGHTOFKEY) {
 		if (--this->keyboardColumn < 0) {
 			this->keyboardColumn = 17;
 		}
 	}
 	if (!(g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK))) {
 		int code = KEYBOARD_CODE();
-		if (code >= 800) {
+		if (code >= eKEYCODE_NONE) {
 			code = -1;
 		}
 		this->keyGlyph = code;
@@ -997,53 +996,53 @@ int CGraffitiMenu::InputKeyboard() {
 		code = KEYBOARD_CODE();
 		switch (code) {
 		case -1:
-		case 800:
+		case eKEYCODE_NONE:
 			return 0;
-		case 0x321:   // the three pages
-			this->keyboardPage = 0;
+		case eKEYCODE_LETTERS:
+			this->keyboardPage = eKEYBOARDPAGE_LETTERS;
 			return 0;
-		case 0x322:
-			this->keyboardPage = 1;
+		case eKEYCODE_KANA:
+			this->keyboardPage = eKEYBOARDPAGE_KANA;
 			return 0;
-		case 0x323:
-			this->keyboardPage = 2;
+		case eKEYCODE_PICTURES:
+			this->keyboardPage = eKEYBOARDPAGE_PICTURES;
 			return 0;
-		case 0x324:   // the end key
+		case eKEYCODE_END:
 			return 1;
-		case 0x325:   // delete
+		case eKEYCODE_DELETE:
 			this->parts[this->keyboardPart].id = -1;
 			return 0;
-		case 0x328:   // the next letter
+		case eKEYCODE_NEXT:
 			if (++this->keyboardPart > 14) {
 				this->keyboardPart = 0;
 			}
 			return 0;
-		case 0x329:   // the letter before
+		case eKEYCODE_PREVIOUS:
 			if (--this->keyboardPart < 0) {
 				this->keyboardPart = 14;
 			}
 			return 0;
-		case 0x32A:   // space
+		case eKEYCODE_SPACE:
 			this->parts[this->keyboardPart].id = -1;
 			break;
-		case 0x334:   // the voicing marks
-			this->SetVoicingMark(1);
+		case eKEYCODE_VOICED:
+			this->SetVoicingMark(eVOICINGMARK_VOICED);
 			return 0;
-		case 0x335:
-			if (this->parts[this->keyboardPart].id >= 0 && this->parts[this->keyboardPart].id >= 0x3D && this->parts[this->keyboardPart].id <= 0x41) {
-				this->parts[this->keyboardPart].voicingMark = 2;
+		case eKEYCODE_HALFVOICED:
+			if (this->parts[this->keyboardPart].id >= 0 && this->parts[this->keyboardPart].id >= eGLYPH_HA && this->parts[this->keyboardPart].id <= eGLYPH_HO) {
+				this->parts[this->keyboardPart].voicingMark = eVOICINGMARK_HALFVOICED;
 				return 0;
 			}
-			if (this->keyboardPart != 0 && this->parts[this->keyboardPart - 1].id >= 0x3D && this->parts[this->keyboardPart - 1].id <= 0x41) {
-				this->parts[this->keyboardPart - 1].voicingMark = 2;
+			if (this->keyboardPart != 0 && this->parts[this->keyboardPart - 1].id >= eGLYPH_HA && this->parts[this->keyboardPart - 1].id <= eGLYPH_HO) {
+				this->parts[this->keyboardPart - 1].voicingMark = eVOICINGMARK_HALFVOICED;
 			}
 			return 0;
 		default:
 			this->SetGlyph(this->keyboardPart, code);
-			if (this->keyboardPage == 0) {
+			if (this->keyboardPage == eKEYBOARDPAGE_LETTERS) {
 				this->parts[this->keyboardPart].font = this->firstKindFont;
 			}
-			if (this->keyboardPage == 1) {
+			if (this->keyboardPage == eKEYBOARDPAGE_KANA) {
 				this->parts[this->keyboardPart].font = this->secondKindFont;
 			}
 			break;
@@ -1087,7 +1086,7 @@ UINT g_cursorBlinkLevel = 0xff;
 int g_keyboardLayout[3][4][18] = { { { 0x3d, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0x48, 0x48, 0x48, 0x48, 0x48, 0x40, 0x41 }, { 0x3e, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x48, 0x48, 0x48, 0x48, 0x48, 0x46, 0x42 }, { 0x3f, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x48, 0x48, 0x48, 0x48, 0x48, 0x46, 0x43 }, { 0x47, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x33, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x46, 0x44 } }, { { 0x3d, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf, 0x40, 0x41 }, { 0x3e, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x48, 0x48, 0x46, 0x42 }, { 0x3f, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b, 0x2c, 0x2d, 0x46, 0x43 }, { 0x47, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a, 0x3b, 0x3c, 0x46, 0x44 } }, { { 0x3d, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf, 0x40, 0x41 }, { 0x3e, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x46, 0x42 }, { 0x3f, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x46, 0x43 }, { 0x47, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x46, 0x44 } } };
 
 // Address: 0x00226AB0
-int g_keyCodes[73][4] = { { -1, -1, -1, -1 }, { 1, 1, 0x24, 0x5e }, { 2, 2, 0x25, 0x5f }, { 3, 3, 0x26, 0x60 }, { 4, 4, 0x27, 0x61 }, { 5, 5, 0x28, 0x62 }, { 6, 6, 0x38, 0x63 }, { 7, 7, 0x39, 0x64 }, { 8, 8, 0x3a, 0x65 }, { 9, 9, 0x3b, 0x66 }, { 0xa, 0, 0x3c, 0x67 }, { 0xb, -1, 0x4a, 0x68 }, { 0xc, -1, 0x4b, 0x69 }, { 0xd, -1, 0x4c, 0x6a }, { 0xe, -1, 0x4d, 0x6b }, { 0xf, -1, 0x4e, 0x6c }, { 0x10, 0xa, 0x29, 0x6d }, { 0x11, 0xb, 0x2a, 0x6e }, { 0x12, 0xc, 0x2b, 0x6f }, { 0x13, 0xd, 0x2c, 0x70 }, { 0x14, 0xe, 0x2d, 0x71 }, { 0x15, 0xf, 0x3d, 0x72 }, { 0x16, 0x10, 0x3e, 0x73 }, { 0x17, 0x11, 0x3f, 0x74 }, { 0x18, 0x12, 0x40, 0x75 }, { 0x19, 0x13, 0x41, 0x76 }, { 0x1a, -1, 0x4f, 0x77 }, { 0x1b, -1, 0x50, 0x78 }, { 0x1c, -1, 0x51, 0x79 }, { 0x1d, -1, -1, 0x7a }, { 0x1e, -1, -1, 0x7b }, { 0x1f, 0x14, 0x2e, 0x7c }, { 0x20, 0x15, 0x2f, 0x7d }, { 0x21, 0x16, 0x30, 0x7e }, { 0x22, 0x17, 0x31, 0x7f }, { 0x23, 0x18, 0x32, 0x80 }, { 0x24, 0x19, 0x42, 0x81 }, { 0x25, 0x1a, 0x43, 0x82 }, { 0x26, 0x1b, 0x44, 0x83 }, { 0x27, 0x1c, 0x45, -1 }, { 0x28, 0x1d, 0x46, -1 }, { 0x29, -1, 0x52, -1 }, { 0x2a, -1, 0x53, -1 }, { 0x2b, -1, 0x54, -1 }, { 0x2c, -1, 0x55, -1 }, { 0x2d, -1, 0x56, -1 }, { 0x2e, 0x1e, 0x33, -1 }, { 0x2f, 0x1f, 0x34, -1 }, { 0x30, 0x20, 0x35, -1 }, { 0x31, 0x21, 0x36, -1 }, { 0x32, 0x22, 0x37, -1 }, { 0x33, 0x23, 0x47, -1 }, { 0x34, -1, 0x48, -1 }, { 0x35, -1, 0x49, -1 }, { 0x36, -1, 0x334, -1 }, { 0x37, -1, 0x335, -1 }, { 0x38, -1, 0x57, -1 }, { 0x39, -1, 0x58, -1 }, { 0x3a, -1, 0x59, -1 }, { 0x3b, -1, 0x5a, -1 }, { 0x3c, -1, 0x5d, -1 }, { 0x40, 0x322, 0x322, 0x322 }, { 0x3d, 0x321, 0x321, 0x321 }, { 0x3e, 0x323, 0x323, 0x323 }, { 0x3f, 0x329, 0x329, 0x329 }, { 0x42, 0x328, 0x328, 0x328 }, { 0x44, 0x325, 0x325, 0x325 }, { 0x41, 0x32a, 0x32a, 0x32a }, { 0x43, 0x324, 0x324, 0x324 }, { -1, -1, -1, -1 }, { -1, 0x384, 0x384, 0x384 }, { -1, 0x385, 0x385, 0x385 }, { -1, 0x386, 0x386, 0x386 } };
+int g_keyCodes[73][4] = { { -1, -1, -1, -1 }, { 1, 1, 0x24, 0x5e }, { 2, 2, 0x25, 0x5f }, { 3, 3, 0x26, 0x60 }, { 4, 4, 0x27, 0x61 }, { 5, 5, 0x28, 0x62 }, { 6, 6, 0x38, 0x63 }, { 7, 7, 0x39, 0x64 }, { 8, 8, 0x3a, 0x65 }, { 9, 9, 0x3b, 0x66 }, { 0xa, 0, 0x3c, 0x67 }, { 0xb, -1, 0x4a, 0x68 }, { 0xc, -1, 0x4b, 0x69 }, { 0xd, -1, 0x4c, 0x6a }, { 0xe, -1, 0x4d, 0x6b }, { 0xf, -1, 0x4e, 0x6c }, { 0x10, 0xa, 0x29, 0x6d }, { 0x11, 0xb, 0x2a, 0x6e }, { 0x12, 0xc, 0x2b, 0x6f }, { 0x13, 0xd, 0x2c, 0x70 }, { 0x14, 0xe, 0x2d, 0x71 }, { 0x15, 0xf, 0x3d, 0x72 }, { 0x16, 0x10, 0x3e, 0x73 }, { 0x17, 0x11, 0x3f, 0x74 }, { 0x18, 0x12, 0x40, 0x75 }, { 0x19, 0x13, 0x41, 0x76 }, { 0x1a, -1, 0x4f, 0x77 }, { 0x1b, -1, 0x50, 0x78 }, { 0x1c, -1, 0x51, 0x79 }, { 0x1d, -1, -1, 0x7a }, { 0x1e, -1, -1, 0x7b }, { 0x1f, 0x14, 0x2e, 0x7c }, { 0x20, 0x15, 0x2f, 0x7d }, { 0x21, 0x16, 0x30, 0x7e }, { 0x22, 0x17, 0x31, 0x7f }, { 0x23, 0x18, 0x32, 0x80 }, { 0x24, 0x19, 0x42, 0x81 }, { 0x25, 0x1a, 0x43, 0x82 }, { 0x26, 0x1b, 0x44, 0x83 }, { 0x27, 0x1c, 0x45, -1 }, { 0x28, 0x1d, 0x46, -1 }, { 0x29, -1, 0x52, -1 }, { 0x2a, -1, 0x53, -1 }, { 0x2b, -1, 0x54, -1 }, { 0x2c, -1, 0x55, -1 }, { 0x2d, -1, 0x56, -1 }, { 0x2e, 0x1e, 0x33, -1 }, { 0x2f, 0x1f, 0x34, -1 }, { 0x30, 0x20, 0x35, -1 }, { 0x31, 0x21, 0x36, -1 }, { 0x32, 0x22, 0x37, -1 }, { 0x33, 0x23, 0x47, -1 }, { 0x34, -1, 0x48, -1 }, { 0x35, -1, 0x49, -1 }, { 0x36, -1, eKEYCODE_VOICED, -1 }, { 0x37, -1, eKEYCODE_HALFVOICED, -1 }, { 0x38, -1, 0x57, -1 }, { 0x39, -1, 0x58, -1 }, { 0x3a, -1, 0x59, -1 }, { 0x3b, -1, 0x5a, -1 }, { 0x3c, -1, 0x5d, -1 }, { 0x40, eKEYCODE_KANA, eKEYCODE_KANA, eKEYCODE_KANA }, { 0x3d, eKEYCODE_LETTERS, eKEYCODE_LETTERS, eKEYCODE_LETTERS }, { 0x3e, eKEYCODE_PICTURES, eKEYCODE_PICTURES, eKEYCODE_PICTURES }, { 0x3f, eKEYCODE_PREVIOUS, eKEYCODE_PREVIOUS, eKEYCODE_PREVIOUS }, { 0x42, eKEYCODE_NEXT, eKEYCODE_NEXT, eKEYCODE_NEXT }, { 0x44, eKEYCODE_DELETE, eKEYCODE_DELETE, eKEYCODE_DELETE }, { 0x41, eKEYCODE_SPACE, eKEYCODE_SPACE, eKEYCODE_SPACE }, { 0x43, eKEYCODE_END, eKEYCODE_END, eKEYCODE_END }, { -1, -1, -1, -1 }, { -1, eKEYCODE_GAPLEFTOFKEY, eKEYCODE_GAPLEFTOFKEY, eKEYCODE_GAPLEFTOFKEY }, { -1, eKEYCODE_GAPRIGHTOFKEY, eKEYCODE_GAPRIGHTOFKEY, eKEYCODE_GAPRIGHTOFKEY }, { -1, eKEYCODE_GAP, eKEYCODE_GAP, eKEYCODE_GAP } };
 
 // Address: 0x00258C88
 GraffitiPart g_savedParts[15] = { 0 };

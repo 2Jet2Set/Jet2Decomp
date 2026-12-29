@@ -18,14 +18,14 @@ void CPlayer::RumbleHit() {
 // Address: 0x000A1C50
 // Status: matching
 int CPlayer::StartTiredLoop() {
-	return playSound((UINT)this->playerSfxFileID, 15, &this->position);
+	return playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_TIREDLOOP, &this->position);
 }
 
 // Address: 0x000A1C70
 // Status: matching
 void CPlayer::StartFallVoice() {
 	if (this->fallVoice < 0) {
-		this->fallVoice = playSound((UINT)this->playerSfxFileID, 0x17, &this->position);
+		this->fallVoice = playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_FALL, &this->position);
 	}
 }
 

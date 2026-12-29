@@ -202,8 +202,8 @@ void CPlayerBubble::StepTagSize() {
 			CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 			if (parent != NULL) {
 				int pick = ((CPlayer *)parent)->lastTagType;
-				if (pick == 5) {
-					pick = 2;
+				if (pick == eTAGTYPE_GRAFFITISTOP) {
+					pick = eTAGTYPE_M;
 				}
 				this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, pick);
 			}
@@ -224,8 +224,8 @@ void CPlayerBubble::StepTagSize() {
 		CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 		if (parent != NULL) {
 			int pick = ((CPlayer *)parent)->lastTagType;
-			if (pick == 5) {
-				pick = 2;
+			if (pick == eTAGTYPE_GRAFFITISTOP) {
+				pick = eTAGTYPE_M;
 			}
 			this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, pick);
 		}
@@ -235,8 +235,8 @@ void CPlayerBubble::StepTagSize() {
 		CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 		if (parent != NULL) {
 			int pick = ((CPlayer *)parent)->lastTagType;
-			if (pick == 5) {
-				pick = 2;
+			if (pick == eTAGTYPE_GRAFFITISTOP) {
+				pick = eTAGTYPE_M;
 			}
 			this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, pick);
 		}
@@ -256,8 +256,8 @@ void CPlayerBubble::StepTagSize() {
 			CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 			if (parent != NULL) {
 				int pick = ((CPlayer *)parent)->lastTagType;
-				if (pick == 5) {
-					pick = 2;
+				if (pick == eTAGTYPE_GRAFFITISTOP) {
+					pick = eTAGTYPE_M;
 				}
 				this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, pick);
 			}

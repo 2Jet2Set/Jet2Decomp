@@ -44,10 +44,17 @@ IndexedFile * FileManager::GetFile28(UINT id, UINT y, UINT z) {
 	return NULL;
 }
 
+// The steps of readProgress, in progressReadStatus
+enum eREADPROGRESSPROGRESS {
+	eREADPROGRESSPROGRESS_READ,
+	eREADPROGRESSPROGRESS_PARSE,
+	eREADPROGRESSPROGRESS_DONE
+};
+
 // Address: 0x00033870
 // Status: matching
 BOOL FileManager::initProgress(UINT id) {
-	this->progressReadStatus = 0;
+	this->progressReadStatus = eREADPROGRESSPROGRESS_READ;
 	return TRUE;
 }
 
@@ -128,7 +135,7 @@ void FileManager::BuildProgressModels(FileSection * file) {
 BOOL FileManager::readProgress() {
 	char path[256];
 	switch (this->progressReadStatus) {
-	case 0:
+	case eREADPROGRESSPROGRESS_READ:
 		if (this->progress.read != 0) {
 			return TRUE;
 		}
@@ -136,16 +143,16 @@ BOOL FileManager::readProgress() {
 		if (!this->BeginReadFromPath(path, (void **)&this->progressBuf)) {
 			return FALSE;
 		}
-		this->progressReadStatus = 1;
-	case 1:
+		this->progressReadStatus = eREADPROGRESSPROGRESS_PARSE;
+	case eREADPROGRESSPROGRESS_PARSE:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->BuildProgressModels(this->progressBuf);
 		VirtualFree(this->progressBuf, 0, MEM_RELEASE);
 		this->progressBuf = NULL;
-		this->progressReadStatus = 2;
-	case 2:
+		this->progressReadStatus = eREADPROGRESSPROGRESS_DONE;
+	case eREADPROGRESSPROGRESS_DONE:
 		this->progress.read = 1;
 		return TRUE;
 	}

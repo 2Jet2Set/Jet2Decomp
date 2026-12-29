@@ -12,14 +12,25 @@ char * g_fontFileNames[1] = {
 	"D:\\Media\\Font\\jetfont.dat"
 };
 
+// The steps of readFont, in FontReader::state
+enum eREADFONTPROGRESS {
+	eREADFONTPROGRESS_STARTTEXTURES,
+	eREADFONTPROGRESS_READTEXTURES,
+	eREADFONTPROGRESS_PARSETEXTURES,
+	eREADFONTPROGRESS_STARTSOUND,
+	eREADFONTPROGRESS_READSOUND,
+	eREADFONTPROGRESS_PARSESOUND,
+	eREADFONTPROGRESS_DONE
+};
+
 // Address: 0x0002BFB0
 // Status: matching
 BOOL FileManager::initFont(UINT id) {
 	if (this->fonts.loaded != FALSE) {
 		this->fonts.freshLoad = 0;
-		this->fonts.state = 6;
+		this->fonts.state = eREADFONTPROGRESS_DONE;
 	} else {
-		this->fonts.state = 0;
+		this->fonts.state = eREADFONTPROGRESS_STARTTEXTURES;
 		this->fonts.soundLoaded = FALSE;
 		this->fonts.freshLoad = 1;
 	}
@@ -51,13 +62,13 @@ DWORD FileManager::getFont(UINT id, UINT y, UINT z) {
 // Reads the six font textures, then the sound bank 8.
 BOOL FileManager::readFont() {
 	switch (this->fonts.state) {
-	case 0:
+	case eREADFONTPROGRESS_STARTTEXTURES:
 		this->fonts.index = 0;
-		this->fonts.state = 1;
-	case 1:
+		this->fonts.state = eREADFONTPROGRESS_READTEXTURES;
+	case eREADFONTPROGRESS_READTEXTURES:
 		if (!this->BeginReadFromPath(g_fontFileNames[this->fonts.index], &this->fonts.file)) break;
-		this->fonts.state = 2;
-	case 2:
+		this->fonts.state = eREADFONTPROGRESS_PARSETEXTURES;
+	case eREADFONTPROGRESS_PARSETEXTURES:
 		if (this->FinishRead()) {
 			RelocateSection((FileSection *)this->fonts.file);
 			FileSectionEntry * entry = &((FileSection *)this->fonts.file)->first;
@@ -70,28 +81,28 @@ BOOL FileManager::readFont() {
 			VirtualFree(this->fonts.file, 0, MEM_RELEASE);
 			this->fonts.file = NULL;
 			this->fonts.index++;
-			this->fonts.state = 3;
+			this->fonts.state = eREADFONTPROGRESS_STARTSOUND;
 		}
 		break;
-	case 3:
-		this->fonts.state = 4;
-	case 4:
-		if (this->BeginReadFromPath(makeSoundEffectFilepath(8), &this->fonts.file)) {
-			this->fonts.state = 5;
+	case eREADFONTPROGRESS_STARTSOUND:
+		this->fonts.state = eREADFONTPROGRESS_READSOUND;
+	case eREADFONTPROGRESS_READSOUND:
+		if (this->BeginReadFromPath(makeSoundEffectFilepath(eSFXFILE_SYS), &this->fonts.file)) {
+			this->fonts.state = eREADFONTPROGRESS_PARSESOUND;
 			return FALSE;
 		}
 		break;
-	case 5:
+	case eREADFONTPROGRESS_PARSESOUND:
 		if (this->FinishRead()) {
-			AddWavInfo(8, this->fonts.file);
+			AddWavInfo(eSFXFILE_SYS, this->fonts.file);
 			virtualFree(this->fonts.file);
-			this->fonts.state = 6;
+			this->fonts.state = eREADFONTPROGRESS_DONE;
 			this->fonts.file = NULL;
 			this->fonts.soundLoaded = TRUE;
 			return FALSE;
 		}
 		break;
-	case 6:
+	case eREADFONTPROGRESS_DONE:
 		this->fonts.loaded = TRUE;
 		return TRUE;
 	}
@@ -121,10 +132,44 @@ void FileManager::freeFont(UINT id) {
 	}
 }
 
+// The steps of readGarage, in GarageReader::state. A section of the file takes three:
+// START goes on to OPEN, which makes the table that FILL fills.
+enum eREADGARAGEPROGRESS {
+	eREADGARAGEPROGRESS_CHECKLOADED,
+	eREADGARAGEPROGRESS_READBIN,
+	eREADGARAGEPROGRESS_WAITBIN,
+	eREADGARAGEPROGRESS_KEEPBIN,
+	eREADGARAGEPROGRESS_STARTPARTTEXTURES,
+	eREADGARAGEPROGRESS_OPENPARTTEXTURES,
+	eREADGARAGEPROGRESS_FILLPARTTEXTURES,
+	eREADGARAGEPROGRESS_STARTANIMATIONS,
+	eREADGARAGEPROGRESS_OPENANIMATIONS,
+	eREADGARAGEPROGRESS_FILLANIMATIONS,
+	eREADGARAGEPROGRESS_STARTTABLES,
+	eREADGARAGEPROGRESS_OPENTABLES,
+	eREADGARAGEPROGRESS_FILLTABLES,
+	eREADGARAGEPROGRESS_READDAT,
+	eREADGARAGEPROGRESS_WAITDAT,
+	eREADGARAGEPROGRESS_STARTTEXTURES1    = 0x10,
+	eREADGARAGEPROGRESS_OPENTEXTURES1,
+	eREADGARAGEPROGRESS_FILLTEXTURES1,
+	eREADGARAGEPROGRESS_STARTTEXTURES2,
+	eREADGARAGEPROGRESS_OPENTEXTURES2,
+	eREADGARAGEPROGRESS_FILLTEXTURES2,
+	eREADGARAGEPROGRESS_STARTMODELS,
+	eREADGARAGEPROGRESS_OPENMODELS,
+	eREADGARAGEPROGRESS_FILLMODELS,
+	eREADGARAGEPROGRESS_STARTSOUND,
+	eREADGARAGEPROGRESS_READSOUND,
+	eREADGARAGEPROGRESS_PARSESOUND,
+	eREADGARAGEPROGRESS_ADDTOLINKEDLIST   = 0x1E,
+	eREADGARAGEPROGRESS_DONE
+};
+
 // Address: 0x0002C270
 // Status: matching
 BOOL FileManager::initGarage(UINT id) {
-	this->garages.state = 0;
+	this->garages.state = eREADGARAGEPROGRESS_CHECKLOADED;
 	this->garages.pending = TRUE;
 	this->garages.id = id;
 	return TRUE;
@@ -174,40 +219,40 @@ BOOL FileManager::readGarage() {
 	eLANGUAGE language;
 	GarageRecord * obj;
 	switch (reader.state) {
-	case 0:
+	case eREADGARAGEPROGRESS_CHECKLOADED:
 		for (obj = reader.list; obj != NULL; obj = obj->next) {
 			if (obj->id == reader.id) {
-				reader.state = 0x1F;
+				reader.state = eREADGARAGEPROGRESS_DONE;
 				return FALSE;
 			}
 		}
 		reader.cur = new GarageRecord;
 		memset(reader.cur, 0, sizeof(GarageRecord));
 		reader.cur->id = reader.id;
-		reader.state = 1;
+		reader.state = eREADGARAGEPROGRESS_READBIN;
 		break;
-	case 1:
+	case eREADGARAGEPROGRESS_READBIN:
 		language = g_Language.Get();
 		wsprintf(binPath, "D:\\Media\\Garage\\Garage%1d%1d.bin", language, reader.cur->id);
-		if (this->BeginReadFromPath(binPath, (void **)&reader.file)) reader.state = 2;
+		if (this->BeginReadFromPath(binPath, (void **)&reader.file)) reader.state = eREADGARAGEPROGRESS_WAITBIN;
 		break;
-	case 2:
+	case eREADGARAGEPROGRESS_WAITBIN:
 		if (this->FinishRead()) {
 			RelocateSection(reader.file);
 			reader.entry = &reader.file->first;
-			reader.state = 4;
+			reader.state = eREADGARAGEPROGRESS_STARTPARTTEXTURES;
 		}
 		break;
-	case 4:
-		reader.state = 5;
-	case 5:
+	case eREADGARAGEPROGRESS_STARTPARTTEXTURES:
+		reader.state = eREADGARAGEPROGRESS_OPENPARTTEXTURES;
+	case eREADGARAGEPROGRESS_OPENPARTTEXTURES:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		entry = &(section = reader.section)->first;
 		reader.cur->partTextures = new UINT *[section->count];
-		reader.state = 6;
-	case 6:
+		reader.state = eREADGARAGEPROGRESS_FILLPARTTEXTURES;
+	case eREADGARAGEPROGRESS_FILLPARTTEXTURES:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->partTextures[i] = (UINT *)entry->offset;
@@ -217,18 +262,18 @@ BOOL FileManager::readGarage() {
 			reader.cur->partTexturesCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 7;
+		reader.state = eREADGARAGEPROGRESS_STARTANIMATIONS;
 		break;
-	case 7:
-		reader.state = 8;
-	case 8:
+	case eREADGARAGEPROGRESS_STARTANIMATIONS:
+		reader.state = eREADGARAGEPROGRESS_OPENANIMATIONS;
+	case eREADGARAGEPROGRESS_OPENANIMATIONS:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		entry = &(section = reader.section)->first;
 		reader.cur->animations = new Motion *[section->count];
-		reader.state = 9;
-	case 9:
+		reader.state = eREADGARAGEPROGRESS_FILLANIMATIONS;
+	case eREADGARAGEPROGRESS_FILLANIMATIONS:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->animations[i] = (Motion *)entry->offset;
@@ -239,18 +284,18 @@ BOOL FileManager::readGarage() {
 			reader.cur->animationCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 10;
+		reader.state = eREADGARAGEPROGRESS_STARTTABLES;
 		break;
-	case 10:
-		reader.state = 11;
-	case 11:
+	case eREADGARAGEPROGRESS_STARTTABLES:
+		reader.state = eREADGARAGEPROGRESS_OPENTABLES;
+	case eREADGARAGEPROGRESS_OPENTABLES:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		entry = &(section = reader.section)->first;
 		reader.cur->tables = new void *[section->count];
-		reader.state = 12;
-	case 12:
+		reader.state = eREADGARAGEPROGRESS_FILLTABLES;
+	case eREADGARAGEPROGRESS_FILLTABLES:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->tables[i] = (void *)entry->offset;
@@ -260,53 +305,53 @@ BOOL FileManager::readGarage() {
 			reader.cur->tableCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 3;
+		reader.state = eREADGARAGEPROGRESS_KEEPBIN;
 		break;
-	case 3:
+	case eREADGARAGEPROGRESS_KEEPBIN:
 		reader.cur->file = reader.file;
 		reader.file = NULL;
-		reader.state = 0xD;
+		reader.state = eREADGARAGEPROGRESS_READDAT;
 		break;
-	case 0xD:
+	case eREADGARAGEPROGRESS_READDAT:
 		language = g_Language.Get();
 		wsprintf(datPath, "D:\\Media\\Garage\\Garage%1d%1d.dat", language, reader.cur->id);
-		if (this->BeginReadFromPath(datPath, (void **)&reader.file)) reader.state = 0xE;
+		if (this->BeginReadFromPath(datPath, (void **)&reader.file)) reader.state = eREADGARAGEPROGRESS_WAITDAT;
 		break;
-	case 0xE:
+	case eREADGARAGEPROGRESS_WAITDAT:
 		if (this->FinishRead()) {
 			RelocateSection(reader.file);
 			reader.entry = &reader.file->first;
-			reader.state = 0x10;
+			reader.state = eREADGARAGEPROGRESS_STARTTEXTURES1;
 		}
 		break;
-	case 16:
-		reader.state = 17;
-	case 17:
+	case eREADGARAGEPROGRESS_STARTTEXTURES1:
+		reader.state = eREADGARAGEPROGRESS_OPENTEXTURES1;
+	case eREADGARAGEPROGRESS_OPENTEXTURES1:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		entry = &(section = reader.section)->first;
 		reader.cur->textures1 = new DWORD[section->count];
-		reader.state = 18;
-	case 18:
+		reader.state = eREADGARAGEPROGRESS_FILLTEXTURES1;
+	case eREADGARAGEPROGRESS_FILLTEXTURES1:
 		for (i = 0; i < section->count; i++) {
 			reader.cur->textures1[i] = g_textureSlots.ParseTexture((void *)entry->offset);
 			reader.cur->textures1Count++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 19;
+		reader.state = eREADGARAGEPROGRESS_STARTTEXTURES2;
 		break;
-	case 19:
-		reader.state = 20;
-	case 20:
+	case eREADGARAGEPROGRESS_STARTTEXTURES2:
+		reader.state = eREADGARAGEPROGRESS_OPENTEXTURES2;
+	case eREADGARAGEPROGRESS_OPENTEXTURES2:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		section = reader.section;
 		entry = &section->first;
 		reader.cur->textures2 = new DWORD[section->count];
-		reader.state = 21;
-	case 21:
+		reader.state = eREADGARAGEPROGRESS_FILLTEXTURES2;
+	case eREADGARAGEPROGRESS_FILLTEXTURES2:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				reader.cur->textures2[i] = g_textureSlots.ParseTexture((void *)entry->offset);
@@ -316,19 +361,19 @@ BOOL FileManager::readGarage() {
 			reader.cur->textures2Count++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 22;
+		reader.state = eREADGARAGEPROGRESS_STARTMODELS;
 		break;
-	case 0x16:
-		reader.state = 0x17;
-	case 0x17:
+	case eREADGARAGEPROGRESS_STARTMODELS:
+		reader.state = eREADGARAGEPROGRESS_OPENMODELS;
+	case eREADGARAGEPROGRESS_OPENMODELS:
 		reader.section = (FileSection *)reader.entry->offset;
 		reader.entry = (FileSectionEntry *)reader.entry->next;
 		RelocateSection(reader.section);
 		section = reader.section;
 		entry = &section->first;
 		reader.cur->models = new CModel *[section->count];
-		reader.state = 0x18;
-	case 0x18:
+		reader.state = eREADGARAGEPROGRESS_FILLMODELS;
+	case eREADGARAGEPROGRESS_FILLMODELS:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				data = (ModelNode *)(entry->offset + 0x10);
@@ -368,10 +413,10 @@ BOOL FileManager::readGarage() {
 			reader.cur->modelCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		reader.state = 0x1E;
+		reader.state = eREADGARAGEPROGRESS_ADDTOLINKEDLIST;
 		break;
-	case 0x1E:
-		reader.state = reader.cur->id != 0 ? 0x19 : 0x1F;
+	case eREADGARAGEPROGRESS_ADDTOLINKEDLIST:
+		reader.state = reader.cur->id != 0 ? eREADGARAGEPROGRESS_STARTSOUND : eREADGARAGEPROGRESS_DONE;
 		reader.cur->ptrToNextOfPrev = reader.tail;
 		*reader.tail = reader.cur;
 		reader.tail = &reader.cur->next;
@@ -379,20 +424,21 @@ BOOL FileManager::readGarage() {
 		virtualFree(reader.file);
 		reader.file = NULL;
 		break;
-	case 0x19:
-		reader.state = 0x1A;
-	case 0x1A:
-		if (this->BeginReadFromPath(makeSoundEffectFilepath(0x38), (void **)&reader.file)) reader.state = 0x1B;
+	case eREADGARAGEPROGRESS_STARTSOUND:
+		reader.state = eREADGARAGEPROGRESS_READSOUND;
+	case eREADGARAGEPROGRESS_READSOUND:
+		if (this->BeginReadFromPath(makeSoundEffectFilepath(eSFXFILE_SE_GRG), (void **)&reader.file))
+			reader.state = eREADGARAGEPROGRESS_PARSESOUND;
 		break;
-	case 0x1B:
+	case eREADGARAGEPROGRESS_PARSESOUND:
 		if (this->FinishRead()) {
-			AddWavInfo(0x38, reader.file);
+			AddWavInfo(eSFXFILE_SE_GRG, reader.file);
 			virtualFree(reader.file);
 			this->fonts.soundLoaded = TRUE;
-			reader.state = 0x1F;
+			reader.state = eREADGARAGEPROGRESS_DONE;
 		}
 		break;
-	case 0x1F:
+	case eREADGARAGEPROGRESS_DONE:
 		reader.pending = FALSE;
 		return TRUE;
 	}

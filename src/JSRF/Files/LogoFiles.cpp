@@ -15,11 +15,18 @@ char * logoFilenames[6] = {
 	"LogoE.dat"
 };
 
+// The steps of readLogo, in logoState
+enum eREADLOGOPROGRESS {
+	eREADLOGOPROGRESS_READ,
+	eREADLOGOPROGRESS_PARSE,
+	eREADLOGOPROGRESS_DONE
+};
+
 // Address: 0x00039740
 // Status: matching
-// Whether the logo textures are made (state 2) or have to be read (state 0).
+// Whether the logo textures are made or have to be read.
 BOOL FileManager::initLogo(DWORD id) {
-	this->logoState = (this->logoTexCount < 2) ? 0 : 2;
+	this->logoState = (this->logoTexCount < 2) ? eREADLOGOPROGRESS_READ : eREADLOGOPROGRESS_DONE;
 	return TRUE;
 }
 
@@ -70,22 +77,22 @@ void FileManager::MakeLogoTextures(FileSection * file) {
 BOOL FileManager::readLogo() {
 	char path[260];
 	switch (this->logoState) {
-	case 0:
+	case eREADLOGOPROGRESS_READ:
 		wsprintf(path, "A:\\Media\\Title\\%s", logoFilenames[g_Language.Get()]);
 		if (!this->BeginReadFromPath(path, (void **)&this->logoFile)) {
 			return FALSE;
 		}
-		this->logoState = 1;
-	case 1:
+		this->logoState = eREADLOGOPROGRESS_PARSE;
+	case eREADLOGOPROGRESS_PARSE:
 		if (this->FinishRead()) {
 			this->MakeLogoTextures(this->logoFile);
 			VirtualFree(this->logoFile, 0, MEM_RELEASE);
 			this->logoFile = NULL;
-			this->logoState = 2;
+			this->logoState = eREADLOGOPROGRESS_DONE;
 			return TRUE;
 		}
 		break;
-	case 2:
+	case eREADLOGOPROGRESS_DONE:
 		return TRUE;
 	}
 	return FALSE;

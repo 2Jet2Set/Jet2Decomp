@@ -854,7 +854,7 @@ void CGraffitiCreator::ReadEntryInput() {
 			menu->eraseAllBoxEntry = 1;
 			break;
 		case eGRAFFITISCREEN_KEYBOARD:
-			menu->keyboardPage = 0;
+			menu->keyboardPage = eKEYBOARDPAGE_LETTERS;
 			menu->keyboardColumn = 0;
 			menu->keyboardRow = 0;
 			menu->keyboardPart = 0;
@@ -1504,8 +1504,8 @@ void CGraffitiCreator::DrawKeyboardModels(float alpha) {
 			g_lightStack.SetPart(&light);
 			g_lightStack.ApplyPartLights(FALSE);
 			menu->keyboard[i]->entryList->SetTextureTransformKind(0, 7);
-			if (i >= 1 && i <= 0x3C && menu->keyboardPage != 0) {
-				if (menu->keyboardPage == 1) {
+			if (i >= 1 && i <= 0x3C && menu->keyboardPage != eKEYBOARDPAGE_LETTERS) {
+				if (menu->keyboardPage == eKEYBOARDPAGE_KANA) {
 					menu->keyboard[i]->entryList->SetTextureTransform(0, g_keyboardPage1Transform);
 				} else {
 					menu->keyboard[i]->entryList->SetTextureTransform(0, g_keyboardPage2Transform);

@@ -64,13 +64,58 @@ enum eSFXFILE {
 	eSFXFILE_NON = -1
 };
 
-// Sounds of eSFXFILE_SYS that the menus play
+// Sounds of eSFXFILE_SYS
 enum eSYSSOUND {
 	eSYSSOUND_OK,
 	eSYSSOUND_SET,        // a choice, a letter or a value is taken
 	eSYSSOUND_BACK,
 	eSYSSOUND_CURSOR,
+	eSYSSOUND_SUCCESS,    // a tag is finished, a player has joined
+	eSYSSOUND_FAIL,       // a trick has failed, a cell cannot be picked, no can is left
 	eSYSSOUND_CURSOR2 = 8 // mostly sideways, and for a value that changes
+};
+
+// Sounds of eSFXFILE_P_CMN, the ones that all players share
+enum ePLAYERSOUND {
+	ePLAYERSOUND_SKATE         = 1,
+	ePLAYERSOUND_SLIDE,
+	ePLAYERSOUND_GRINDLOOP,
+	ePLAYERSOUND_SLIDELOOP,          // also of the grinds of kind 1
+	ePLAYERSOUND_BOOSTLOOP     = 6,
+	ePLAYERSOUND_SLOPE         = 8,
+	ePLAYERSOUND_SPRAY,
+	ePLAYERSOUND_GRINDTRICK,
+	ePLAYERSOUND_CANPICKUP,
+	ePLAYERSOUND_LANDING       = 14,
+	ePLAYERSOUND_HEAVYLANDING,
+	ePLAYERSOUND_LOCKON,
+	ePLAYERSOUND_BUMP,
+	ePLAYERSOUND_VSITEMPICKUP,
+	ePLAYERSOUND_INVISIBLE,
+	ePLAYERSOUND_INVINCIBLE,
+	ePLAYERSOUND_BLAST,              // of a projectile
+	ePLAYERSOUND_STAMINAPICKUP,
+	ePLAYERSOUND_COLLECT,            // a flag, a graffiti soul or a mystery tape
+	ePLAYERSOUND_GRINDLOOP2,
+	ePLAYERSOUND_SKATEINWATER  = 26,
+	ePLAYERSOUND_DROWN         = 29
+};
+
+// Sounds of a player's own file
+enum ePLAYERVOICE {
+	ePLAYERVOICE_SHORT1    = 1,
+	ePLAYERVOICE_SHORT2,
+	ePLAYERVOICE_SHORT3,
+	ePLAYERVOICE_LONG1,
+	ePLAYERVOICE_LONG2,
+	ePLAYERVOICE_LONG3,
+	ePLAYERVOICE_SHOUT,
+	ePLAYERVOICE_ANIMATION,
+	ePLAYERVOICE_SELECT,
+	ePLAYERVOICE_DEFEAT    = 11,
+	ePLAYERVOICE_THROW,
+	ePLAYERVOICE_TIREDLOOP = 15,
+	ePLAYERVOICE_FALL      = 23
 };
 
 // The record of a sound file. An array has one element for each sound.

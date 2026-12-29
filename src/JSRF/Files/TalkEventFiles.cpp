@@ -311,6 +311,16 @@ TalkEventMapping talkEventMapping[301] = {
 	{ -1, 0, 0 }
 };
 
+// The steps of readTalkEvent, in talkEventState
+enum eREADTALKEVENTPROGRESS {
+	eREADTALKEVENTPROGRESS_READ,
+	eREADTALKEVENTPROGRESS_PARSE,
+	eREADTALKEVENTPROGRESS_STARTCAMERA,
+	eREADTALKEVENTPROGRESS_READCAMERA,
+	eREADTALKEVENTPROGRESS_PARSECAMERA,
+	eREADTALKEVENTPROGRESS_DONE        = 9
+};
+
 // Address: 0x00038460
 // Status: matching
 // Finds or creates the talk event with the id in the list; a new one is
@@ -339,10 +349,10 @@ found:
 		this->talkEventId = id;
 		this->eventState.language = g_Language.Get();
 		this->unused_0x157C = 0;
-		this->talkEventState = 0;
+		this->talkEventState = eREADTALKEVENTPROGRESS_READ;
 		return TRUE;
 	}
-	this->talkEventState = 9;
+	this->talkEventState = eREADTALKEVENTPROGRESS_DONE;
 	return TRUE;
 }
 
@@ -472,17 +482,17 @@ BOOL FileManager::readTalkEvent() {
 		event = *link;
 	}
 	switch (this->talkEventState) {
-	case 0: {
+	case eREADTALKEVENTPROGRESS_READ: {
 		char * filename = talkEventMapping[getTalkEventMappingIndex(this->talkEventId)].filename;
 		if (filename == NULL) goto done;
 		strcpy(path, "D:\\Media\\Event\\TalkEvent\\");
 		strcat(path, filename);
 		if (this->BeginReadFromPath(path, (void **)&this->eventFileBuf)) {
-			this->talkEventState = 1;
+			this->talkEventState = eREADTALKEVENTPROGRESS_PARSE;
 		}
 		break;
 	}
-	case 1:
+	case eREADTALKEVENTPROGRESS_PARSE:
 		if (this->FinishRead()) {
 			parseTalkEvent((UINT *)this->eventFileBuf, *link, (eLANGUAGE)this->eventState.language);
 			VirtualFree(this->eventFileBuf, 0, MEM_RELEASE);
@@ -490,18 +500,18 @@ BOOL FileManager::readTalkEvent() {
 			goto done;
 		}
 		break;
-	case 2:
+	case eREADTALKEVENTPROGRESS_STARTCAMERA:
 		this->unused_0x1580 = 0;
 		this->unused_0x157C = 2;
-		this->talkEventState = 3;
+		this->talkEventState = eREADTALKEVENTPROGRESS_READCAMERA;
 		return FALSE;
-	case 3:
+	case eREADTALKEVENTPROGRESS_READCAMERA:
 		if (this->BeginReadFromPath("D:\\Media\\Event\\TalkEvent\\TalkCam.bin", (void **)&(*link)->camFile)) {
-			this->talkEventState = 4;
+			this->talkEventState = eREADTALKEVENTPROGRESS_PARSECAMERA;
 			return FALSE;
 		}
 		break;
-	case 4:
+	case eREADTALKEVENTPROGRESS_PARSECAMERA:
 		if (this->FinishRead()) {
 			FileSectionEntry * entry = &(*link)->camFile->first;
 			for (int i = 0; i < 4; i++) {
@@ -513,18 +523,18 @@ BOOL FileManager::readTalkEvent() {
 				(*link)->animInputs[i] = &((CameraBlockFile *)(input + 1))->camera;
 				entry = NEXT_ENTRY(SECTION_DATA(FileSection, (*link)->camFile, cur), input);
 			}
-			this->talkEventState = 9;
+			this->talkEventState = eREADTALKEVENTPROGRESS_DONE;
 			return FALSE;
 		}
 		break;
-	case 9:
+	case eREADTALKEVENTPROGRESS_DONE:
 		(*link)->roll = talkEventMapping[getTalkEventMappingIndex(this->talkEventId)].roll;
 		(*link)->readPending = 0;
 		return TRUE;
 	}
 	return FALSE;
 done:
-	this->talkEventState = 2;
+	this->talkEventState = eREADTALKEVENTPROGRESS_STARTCAMERA;
 	return FALSE;
 }
 

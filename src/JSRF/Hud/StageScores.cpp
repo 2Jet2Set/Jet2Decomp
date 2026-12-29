@@ -83,12 +83,12 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 		new CBestScoreRow(this, this->children[i], eACTFLAG_SORTED2, i + 1, menu->PageSelection(eROBOYPAGE_TESTRUNS),
 			menu->ItemId(menu->PageSelection(eROBOYPAGE_TESTRUNS) + eROBOYPAGE_JETGRAFFITI, this->cell));
 	}
-	if (g_SaveData.GetReturnChapterNo() == 9 && this->IsStageComplete()) {
+	if (g_SaveData.GetReturnChapterNo() == eCHAPTER_AFTERENDING && this->IsStageComplete()) {
 		int stage = menu->ItemId(this->page + eROBOYPAGE_JETGRAFFITI, this->cell);
 		if (!g_SaveData.IsCharacterUnlocked(g_portraitCharIds[g_iStageToCharIdArrayIndex[stage]])) {
 			g_SaveData.UnlockCharacter(g_portraitCharIds[g_iStageToCharIdArrayIndex[stage]]);
 			showCharacterJoinMessage(g_portraitCharIds[g_iStageToCharIdArrayIndex[stage]], g_activeController);
-			menu->SetState(5);
+			menu->SetState(CRoboyMenuFull::STATE_MESSAGE);
 			switch (g_iStageToCharIdArrayIndex[stage]) {
 			case ePLAYERCHARID_POISONJAM:
 				for (int tag = 0; tag < 5; tag++) {

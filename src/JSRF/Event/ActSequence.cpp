@@ -343,7 +343,7 @@ void CActSequence::PrepareHandleTitleMenuSelection() {
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_CHARID_P1 + i), 0xffffffff);
 			}
 
-			g_lpActMan->SetGlobal(eGLOBAL_CHARID_P1, 6);
+			g_lpActMan->SetGlobal(eGLOBAL_CHARID_P1, ePLAYERCHARID_YOYO);
 			m_NextMethod = eSEQUENCE_LoadMarks;
 			break;
 
@@ -433,7 +433,7 @@ void CActSequence::StartHandleTitleMenuSelection() {
 			ResetPlayerGlobals();
 			g_lpActMan->SetGlobal(eGLOBAL_MENUSELECTEDMISSIONDIGITS34, g_SaveData.GetReturnMissionNo());
 			g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, g_SaveData.GetReturnChapterNo());
-			g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 97); // the character select
+			g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, eMISSIONNO_CONTINUE); // the character select
 			g_lpActMan->SetGlobal(eGLOBAL_SPAWNPOSINDEX_BASE, g_SaveData.GetSpawnPosIndex());
 			m_NextMethod = eSEQUENCE_PrepareStoryOrVsMission;
 			break;
@@ -525,7 +525,7 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 							// the characters
 							ResetPlayerGlobals();
 							g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareStoryOrVsMission);
-							g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 95);
+							g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, eMISSIONNO_CHARACTERS);
 							g_lpActMan->SetGlobal(eGLOBAL_ROBOYSELECTION, 0);
 
 							m_NextMethod = eSEQUENCE_PrepareStoryOrVsMission;
@@ -567,7 +567,7 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 					// has no way out in CRoboyMenuFull::SelectItem
 					ResetPlayerGlobals();
 					g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareStoryOrVsMission);
-					g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 95);
+					g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, eMISSIONNO_CHARACTERS);
 					m_NextMethod = eSEQUENCE_PrepareStoryOrVsMission;
 					return;
 
@@ -990,8 +990,8 @@ void CActSequence::NopStinger() {
 // Status: matching
 void CActSequence::PrepareStinger() {
 	m_NextMethod = eSEQUENCE_WaitEndStinger;
-	g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, 9);
-	g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 96);
+	g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, eCHAPTER_AFTERENDING);
+	g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, eMISSIONNO_CHAPTERSTART);
 	g_lpActMan->SetGlobal(eGLOBAL_MISSIONMODE, eMISSIONMODE_GAME);
 	g_lpActMan->SetGlobal(eGLOBAL_FREEMARK, 1);
 

@@ -23,9 +23,9 @@ void FileManager::SetupEffectDirectories() {
 // Status: matching
 BOOL FileManager::initEffect(UINT id) {
 	this->effectId = id;
-	if (g_effectFileStates[id].loaded) { this->effectState = 0xE; return TRUE; }
+	if (g_effectFileStates[id].loaded) { this->effectState = eREADEFFECTPROGRESS_DONE; return TRUE; }
 	this->effectQueued[id] = 1;
-	this->unused_0x16BC = 0; this->effectState = 0;
+	this->unused_0x16BC = 0; this->effectState = eREADEFFECTPROGRESS_READCOMMONDAT;
 	g_effectReadState = 7; return TRUE;
 }
 

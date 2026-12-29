@@ -107,14 +107,14 @@ void CMissionStartWindow::Exec0Default() {
         if (!CheckReconnect()) WaitForAPress();
         break;
     case STATE_ASKS:
-        if (this->closed != 0) this->state = this->choice != 0 ? 1 : 4;
+        if (this->closed != 0) this->state = this->choice != 0 ? STATE_WAITS_FOR_A : STATE_LEAVES;
         break;
     case STATE_PAD_MISSING:
         if (IsMessageBoxAbsent()) this->state = this->previousState;
         break;
     case STATE_LEAVES: {
         CMissionMap * child = (CMissionMap *)g_lpActMan->GetAction(this->childId);
-        if (child != NULL) child->SetState(2);
+        if (child != NULL) child->SetState(CMissionMap::STATE_CLOSES);
         CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
         if (manager != NULL) manager->missionStartWindowClosed = 1;
         this->SetDelete(this);

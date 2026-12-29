@@ -24,7 +24,7 @@ struct CTrickName : CActBase {
 
 	int     trick;          // 0x44, CMissionWindow::trick
 	DWORD   unused_0x48;
-	int     kind;           // 0x4C, CMissionWindow::trickKind: 3 an invert, below 0 in the air, else a grind
+	int     kind;           // 0x4C, eTRICKNAME, CMissionWindow::trickKind
 	DWORD   unused_0x50;
 	int     row;            // 0x54, the row of g_textRowPositions
 	UINT    state;          // 0x58

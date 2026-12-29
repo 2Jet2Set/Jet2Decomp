@@ -12,15 +12,24 @@ char * g_markDefaultFileNames[4] = {
 	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXM1.JTX"
 };
 
+// The steps of readMarkDefault, in markDefaultState: two textures
+enum eREADMARKDEFAULTPROGRESS {
+	eREADMARKDEFAULTPROGRESS_READFIRST,
+	eREADMARKDEFAULTPROGRESS_PARSEFIRST,
+	eREADMARKDEFAULTPROGRESS_READSECOND,
+	eREADMARKDEFAULTPROGRESS_PARSESECOND,
+	eREADMARKDEFAULTPROGRESS_DONE
+};
+
 // Address: 0x0002CFC0
 // Status: matching
 BOOL FileManager::initMarkDefault(UINT id) {
-	this->markDefaultState = 0;
+	this->markDefaultState = eREADMARKDEFAULTPROGRESS_READFIRST;
 	this->markDefault.done = FALSE;
 	this->markDefault.index = id;
 	if (g_lpActMan->GetGlobal(eGLOBAL_MARKDEFAULTLOADED) != 0) {
 		this->markDefault.done = TRUE;
-		this->markDefaultState = 4;
+		this->markDefaultState = eREADMARKDEFAULTPROGRESS_DONE;
 	}
 	return TRUE;
 }
@@ -53,7 +62,7 @@ void FileManager::freeMarkDefault(UINT id) {
 BOOL FileManager::readMarkDefault() {
 	char path[256];
 	switch (this->markDefaultState) {
-	case 0: {
+	case eREADMARKDEFAULTPROGRESS_READFIRST: {
 		if (this->markDefault.index == 0) {
 			wsprintf(path, g_markDefaultFileNames[0]);
 		} else {
@@ -64,40 +73,40 @@ BOOL FileManager::readMarkDefault() {
 			this->markDefault.done = TRUE;
 			return TRUE;
 		}
-		this->markDefaultState = 1;
+		this->markDefaultState = eREADMARKDEFAULTPROGRESS_PARSEFIRST;
 	}
-	case 1:
+	case eREADMARKDEFAULTPROGRESS_PARSEFIRST:
 		if (this->FinishRead()) {
 			g_textureSlots.LoadFixedKeyTexture(0, (int)this->markDefault.file);
 			VirtualFree(this->markDefault.file, 0, MEM_RELEASE);
 			this->markDefault.file = NULL;
-			this->markDefaultState = 2;
+			this->markDefaultState = eREADMARKDEFAULTPROGRESS_READSECOND;
 		}
 		break;
-	case 2: {
+	case eREADMARKDEFAULTPROGRESS_READSECOND: {
 		if (this->markDefault.index == 0) {
 			wsprintf(path, g_markDefaultFileNames[1]);
 		} else {
 			wsprintf(path, g_markDefaultFileNames[3]);
 		}
 		if (this->BeginReadFromPath(path, &this->markDefault.file)) {
-			this->markDefaultState = 3;
+			this->markDefaultState = eREADMARKDEFAULTPROGRESS_PARSESECOND;
 		} else {
 			this->AbandonRead();
 			this->markDefault.done = TRUE;
 			return TRUE;
 		}
 	}
-	case 3:
+	case eREADMARKDEFAULTPROGRESS_PARSESECOND:
 		if (this->FinishRead()) {
 			g_textureSlots.LoadFixedKeyTexture(1, (int)this->markDefault.file);
 			VirtualFree(this->markDefault.file, 0, MEM_RELEASE);
 			this->markDefault.file = NULL;
-			this->markDefaultState = 4;
+			this->markDefaultState = eREADMARKDEFAULTPROGRESS_DONE;
 			return FALSE;
 		}
 		break;
-	case 4:
+	case eREADMARKDEFAULTPROGRESS_DONE:
 		g_lpActMan->SetGlobal(eGLOBAL_MARKDEFAULTLOADED, 1);
 		this->markDefault.done = TRUE;
 		return TRUE;

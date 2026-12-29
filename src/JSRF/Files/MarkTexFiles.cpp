@@ -182,11 +182,18 @@ char * g_grfFileNames[175] = {
 	"Z:\\Media\\Mark\\DEFAULT\\GRF_M_XL.4P"
 };
 
+// The steps of readMarkTex, in markTexState
+enum eREADMARKTEXPROGRESS {
+	eREADMARKTEXPROGRESS_READ,
+	eREADMARKTEXPROGRESS_WAIT,
+	eREADMARKTEXPROGRESS_DONE
+};
+
 // Address: 0x00038DA0
 // Status: matching
 // Starts the read of the Mark texture file with the index.
 BOOL FileManager::initMarkTex(UINT index) {
-	this->markTexState = 0;
+	this->markTexState = eREADMARKTEXPROGRESS_READ;
 	this->markTex.index = index;
 	this->markTex.done = 0;
 	return TRUE;
@@ -217,18 +224,18 @@ BOOL FileManager::readMarkTex() {
 	char path[256];
 	if (this->markTex.index < 0xAF) {
 		switch (this->markTexState) {
-		case 0:
+		case eREADMARKTEXPROGRESS_READ:
 			wsprintf(path, g_grfFileNames[this->markTex.index]);
 			if (!this->BeginReadFromPath(path, &this->markTex.file)) {
 				return FALSE;
 			}
-			this->markTexState = 1;
-		case 1:
+			this->markTexState = eREADMARKTEXPROGRESS_WAIT;
+		case eREADMARKTEXPROGRESS_WAIT:
 			if (!this->FinishRead()) {
 				return FALSE;
 			}
-			this->markTexState = 2;
-		case 2:
+			this->markTexState = eREADMARKTEXPROGRESS_DONE;
+		case eREADMARKTEXPROGRESS_DONE:
 			break;
 		default:
 			return FALSE;

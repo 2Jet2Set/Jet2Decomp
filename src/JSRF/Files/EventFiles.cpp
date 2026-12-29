@@ -254,13 +254,22 @@ void FileManager::SetZakoModelFlags() {
 	this->enemyReader.modelFlags = g_zakoModelFlags;
 }
 
+// The steps of readEvent, in EventState::progress
+enum eREADEVENTPROGRESS {
+	eREADEVENTPROGRESS_READDAT,
+	eREADEVENTPROGRESS_PARSEDAT,
+	eREADEVENTPROGRESS_READBIN,
+	eREADEVENTPROGRESS_PARSEBIN,
+	eREADEVENTPROGRESS_DONE
+};
+
 // Address: 0x00028B80
 // Status: matching
 // Starts the read of an event: makes its scene (EventData), unless it is loaded.
 BOOL FileManager::initEvent(UINT id) {
 	this->eventReader.eventId = id;
 	if (this->events[id] != NULL) {
-		this->eventState.progress = 4;
+		this->eventState.progress = eREADEVENTPROGRESS_DONE;
 		return TRUE;
 	}
 	EventData * info = new EventData;
@@ -271,7 +280,7 @@ BOOL FileManager::initEvent(UINT id) {
 		this->events[id]->eventId = id;
 		this->eventReader.reading = TRUE;
 		this->eventState.language = g_Language.Get();
-		this->eventState.progress = 0;
+		this->eventState.progress = eREADEVENTPROGRESS_READDAT;
 		ok = TRUE;
 	}
 	return ok;
@@ -1071,17 +1080,18 @@ BOOL FileManager::readEvent() {
 	EventData * info = this->events[id];
 	FileSectionEntry * part;
 	switch (this->eventState.progress) {
-	case 0:
+	case eREADEVENTPROGRESS_READDAT:
 		if (this->eventLoaded[id] != 0) {
-			this->eventState.progress = 4;
+			this->eventState.progress = eREADEVENTPROGRESS_DONE;
 			return FALSE;
 		}
 		strcpy(path, "D:\\Media\\Event\\Event\\");
 		strcat(path, g_eventMappings[findInEventMappingArray(id)].filename);
 		strcat(path, ".dat");
-		if (this->BeginReadFromPath(path, (void **)&this->eventFileBuf)) this->eventState.progress = 1;
+		if (this->BeginReadFromPath(path, (void **)&this->eventFileBuf))
+			this->eventState.progress = eREADEVENTPROGRESS_PARSEDAT;
 		break;
-	case 1:
+	case eREADEVENTPROGRESS_PARSEDAT:
 		if (this->FinishRead()) {
 			part = &this->eventFileBuf->first;
 			if (this->eventState.language != eLANGUAGE_JA) parseEventDatScene(part, info, this->eventState.language);
@@ -1114,11 +1124,11 @@ BOOL FileManager::readEvent() {
 			if (((FileSection *)part)->count > 0) AddWavInfo(info->eventId + 100, part);
 			VirtualFree(this->eventFileBuf, 0, MEM_RELEASE);
 			this->eventFileBuf = 0;
-			this->eventState.progress = 2;
+			this->eventState.progress = eREADEVENTPROGRESS_READBIN;
 			return FALSE;
 		}
 		break;
-	case 2:
+	case eREADEVENTPROGRESS_READBIN:
 		if (info->kindCount != 0) info->partTextures = new UINT *[info->kindCount];
 		if (info->motionFileCount != 0) info->motions = new Motion *[info->motionFileCount + info->extraMotionCount];
 		if (info->sceneAnimationCount != 0) info->sceneAnimations = new CameraAnim *[info->sceneAnimationCount];
@@ -1130,9 +1140,10 @@ BOOL FileManager::readEvent() {
 		strcat(path, g_eventMappings[findInEventMappingArray(id)].filename);
 		strcat(path, ".bin");
 		// a defect: a .bin that cannot be opened counts as read
-		this->eventState.progress = this->BeginReadFromPath(path, (void **)&this->eventFiles[id]) ? 3 : 4;
+		this->eventState.progress = this->BeginReadFromPath(path, (void **)&this->eventFiles[id])
+			? eREADEVENTPROGRESS_PARSEBIN : eREADEVENTPROGRESS_DONE;
 		return FALSE;
-	case 3:
+	case eREADEVENTPROGRESS_PARSEBIN:
 		if (this->FinishRead()) {
 			part = &this->eventFiles[this->eventReader.eventId]->first;
 			info->binData = (EventBinData *)(part + 3);
@@ -1160,11 +1171,11 @@ BOOL FileManager::readEvent() {
 			}
 			BindEventEffects(info, NEXT_ENTRY(this->eventFiles[this->eventReader.eventId], section));
 			CreateClothGrids(info);
-			this->eventState.progress = 4;
+			this->eventState.progress = eREADEVENTPROGRESS_DONE;
 			return FALSE;
 		}
 		break;
-	case 4:
+	case eREADEVENTPROGRESS_DONE:
 		this->eventReader.reading = FALSE;
 		this->eventLoaded[id] = TRUE;
 		return TRUE;

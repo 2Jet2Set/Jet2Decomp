@@ -43,11 +43,39 @@ void FileManager::freeSprNorm(UINT id) {
 	}
 }
 
+// The steps of readMap, in mapState. A section of the file takes three:
+// START goes on to OPEN, which makes the table that FILL fills.
+enum eREADMAPPROGRESS {
+	eREADMAPPROGRESS_CHECKLOADED,
+	eREADMAPPROGRESS_READBIN,
+	eREADMAPPROGRESS_WAITBIN,
+	eREADMAPPROGRESS_KEEPBIN,
+	eREADMAPPROGRESS_STARTPARTTEXTURES,
+	eREADMAPPROGRESS_OPENPARTTEXTURES,
+	eREADMAPPROGRESS_FILLPARTTEXTURES,
+	eREADMAPPROGRESS_STARTMOTIONS,
+	eREADMAPPROGRESS_OPENMOTIONS,
+	eREADMAPPROGRESS_FILLMOTIONS,
+	eREADMAPPROGRESS_STARTTABLES,
+	eREADMAPPROGRESS_OPENTABLES,
+	eREADMAPPROGRESS_FILLTABLES,
+	eREADMAPPROGRESS_READDAT,
+	eREADMAPPROGRESS_WAITDAT,
+	eREADMAPPROGRESS_STARTTEXTURES     = 0x10,
+	eREADMAPPROGRESS_OPENTEXTURES,
+	eREADMAPPROGRESS_FILLTEXTURES,
+	eREADMAPPROGRESS_STARTMODELS,
+	eREADMAPPROGRESS_OPENMODELS,
+	eREADMAPPROGRESS_FILLMODELS,
+	eREADMAPPROGRESS_ADDTOLINKEDLIST,
+	eREADMAPPROGRESS_DONE
+};
+
 // Address: 0x00035560
 // Status: matching
 // Queues the map for an id.
 BOOL FileManager::initMap(UINT id) {
-	this->mapState = 0; this->mapReadPending = TRUE; this->mapId = id;
+	this->mapState = eREADMAPPROGRESS_CHECKLOADED; this->mapReadPending = TRUE; this->mapId = id;
 	return TRUE;
 }
 
@@ -83,35 +111,35 @@ BOOL FileManager::readMap() {
 	FileSection * section;
 	FileSectionEntry * entry;
 	switch (this->mapState) {
-	case 0:
+	case eREADMAPPROGRESS_CHECKLOADED:
 		for (MapRecord * p = this->mapList; p != NULL; p = p->next) {
 			if (p->id == this->mapId) {
-				this->mapState = 0x17;
+				this->mapState = eREADMAPPROGRESS_DONE;
 				return FALSE;
 			}
 		}
 		this->mapPending = new MapRecord;
 		memset(this->mapPending, 0, sizeof(MapRecord));
 		this->mapPending->id = this->mapId;
-		this->mapState = 1;
+		this->mapState = eREADMAPPROGRESS_READBIN;
 		break;
-	case 1:
+	case eREADMAPPROGRESS_READBIN:
 		wsprintf(binPath, "D:\\Media\\Disp\\map\\stage%02d.bin", this->mapPending->id);
 		if (BeginReadFromPath(binPath, (void **)&this->mapFile)) {
-			this->mapState = 2;
+			this->mapState = eREADMAPPROGRESS_WAITBIN;
 		}
 		break;
-	case 2:
+	case eREADMAPPROGRESS_WAITBIN:
 		if (FinishRead()) {
 			RelocateSection(this->mapFile);
 			this->mapNextSection = &this->mapFile->first;
-			this->mapState = 4;
+			this->mapState = eREADMAPPROGRESS_STARTPARTTEXTURES;
 		}
 		break;
-	case 4:
+	case eREADMAPPROGRESS_STARTPARTTEXTURES:
 		this->unused_0x1694 = 0;
-		this->mapState = 5;
-	case 5:
+		this->mapState = eREADMAPPROGRESS_OPENPARTTEXTURES;
+	case eREADMAPPROGRESS_OPENPARTTEXTURES:
 		this->mapSection = (FileSection *)this->mapNextSection->offset;
 		this->mapNextSection = (FileSectionEntry *)this->mapNextSection->next;
 		RelocateSection(this->mapSection);
@@ -119,8 +147,8 @@ BOOL FileManager::readMap() {
 		section = this->mapSection;
 		this->mapCurrentSection = section;
 		this->mapPending->partTextures = new UINT *[section->count];
-		this->mapState = 6;
-	case 6:
+		this->mapState = eREADMAPPROGRESS_FILLPARTTEXTURES;
+	case eREADMAPPROGRESS_FILLPARTTEXTURES:
 		for (UINT i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				this->mapPending->partTextures[i] = (UINT *)entry->offset;
@@ -130,11 +158,11 @@ BOOL FileManager::readMap() {
 			this->mapPending->partTexturesCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->mapState = 7;
+		this->mapState = eREADMAPPROGRESS_STARTMOTIONS;
 		break;
-	case 7:
-		this->mapState = 8;
-	case 8:
+	case eREADMAPPROGRESS_STARTMOTIONS:
+		this->mapState = eREADMAPPROGRESS_OPENMOTIONS;
+	case eREADMAPPROGRESS_OPENMOTIONS:
 		this->mapSection = (FileSection *)this->mapNextSection->offset;
 		this->mapNextSection = (FileSectionEntry *)this->mapNextSection->next;
 		RelocateSection(this->mapSection);
@@ -142,8 +170,8 @@ BOOL FileManager::readMap() {
 		section = this->mapSection;
 		this->mapCurrentSection = section;
 		this->mapPending->motions = new Motion *[section->count];
-		this->mapState = 9;
-	case 9:
+		this->mapState = eREADMAPPROGRESS_FILLMOTIONS;
+	case eREADMAPPROGRESS_FILLMOTIONS:
 		for (UINT i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				this->mapPending->motions[i] = (Motion *)entry->offset;
@@ -154,11 +182,11 @@ BOOL FileManager::readMap() {
 			this->mapPending->motionCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->mapState = 0xA;
+		this->mapState = eREADMAPPROGRESS_STARTTABLES;
 		break;
-	case 0xA:
-		this->mapState = 0xB;
-	case 0xB:
+	case eREADMAPPROGRESS_STARTTABLES:
+		this->mapState = eREADMAPPROGRESS_OPENTABLES;
+	case eREADMAPPROGRESS_OPENTABLES:
 		this->mapSection = (FileSection *)this->mapNextSection->offset;
 		this->mapNextSection = (FileSectionEntry *)this->mapNextSection->next;
 		RelocateSection(this->mapSection);
@@ -166,8 +194,8 @@ BOOL FileManager::readMap() {
 		section = this->mapSection;
 		this->mapCurrentSection = section;
 		this->mapPending->tables = new void *[section->count];
-		this->mapState = 0xC;
-	case 0xC:
+		this->mapState = eREADMAPPROGRESS_FILLTABLES;
+	case eREADMAPPROGRESS_FILLTABLES:
 		for (UINT i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				this->mapPending->tables[i] = (void *)entry->offset;
@@ -177,29 +205,29 @@ BOOL FileManager::readMap() {
 			this->mapPending->tableCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->mapState = 3;
+		this->mapState = eREADMAPPROGRESS_KEEPBIN;
 		break;
-	case 3:
+	case eREADMAPPROGRESS_KEEPBIN:
 		this->mapPending->file = this->mapFile;
 		this->mapFile = NULL;
-		this->mapState = 0xD;
-	case 0xD:
+		this->mapState = eREADMAPPROGRESS_READDAT;
+	case eREADMAPPROGRESS_READDAT:
 		wsprintf(datPath, "D:\\Media\\Disp\\map\\stage%02d.dat", this->mapPending->id);
 		if (BeginReadFromPath(datPath, (void **)&this->mapFile)) {
-			this->mapState = 0xE;
+			this->mapState = eREADMAPPROGRESS_WAITDAT;
 		}
 		break;
-	case 0xE:
+	case eREADMAPPROGRESS_WAITDAT:
 		if (FinishRead()) {
 			RelocateSection(this->mapFile);
 			this->mapNextSection = &this->mapFile->first;
-			this->mapState = 0x10;
+			this->mapState = eREADMAPPROGRESS_STARTTEXTURES;
 		}
 		break;
-	case 0x10:
+	case eREADMAPPROGRESS_STARTTEXTURES:
 		this->unused_0x1694 = 0;
-		this->mapState = 0x11;
-	case 0x11:
+		this->mapState = eREADMAPPROGRESS_OPENTEXTURES;
+	case eREADMAPPROGRESS_OPENTEXTURES:
 		this->mapSection = (FileSection *)this->mapNextSection->offset;
 		this->mapNextSection = (FileSectionEntry *)this->mapNextSection->next;
 		RelocateSection(this->mapSection);
@@ -207,8 +235,8 @@ BOOL FileManager::readMap() {
 		section = this->mapSection;
 		this->mapCurrentSection = section;
 		this->mapPending->textures = new DWORD[section->count];
-		this->mapState = 0x12;
-	case 0x12:
+		this->mapState = eREADMAPPROGRESS_FILLTEXTURES;
+	case eREADMAPPROGRESS_FILLTEXTURES:
 		for (UINT i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				this->mapPending->textures[i] = g_textureSlots.ParseTexture((void *)entry->offset);
@@ -218,12 +246,12 @@ BOOL FileManager::readMap() {
 			this->mapPending->textureCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->mapState = 0x13;
+		this->mapState = eREADMAPPROGRESS_STARTMODELS;
 		break;
-	case 0x13:
+	case eREADMAPPROGRESS_STARTMODELS:
 		this->unused_0x1694 = 0;
-		this->mapState = 0x14;
-	case 0x14:
+		this->mapState = eREADMAPPROGRESS_OPENMODELS;
+	case eREADMAPPROGRESS_OPENMODELS:
 		this->mapSection = (FileSection *)this->mapNextSection->offset;
 		this->mapNextSection = (FileSectionEntry *)this->mapNextSection->next;
 		RelocateSection(this->mapSection);
@@ -231,8 +259,8 @@ BOOL FileManager::readMap() {
 		section = this->mapSection;
 		entry = &section->first;
 		this->mapPending->models = new CModel *[section->count];
-		this->mapState = 0x15;
-	case 0x15:
+		this->mapState = eREADMAPPROGRESS_FILLMODELS;
+	case eREADMAPPROGRESS_FILLMODELS:
 		for (UINT i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				ModelNode * nodes = (ModelNode *)(entry->offset + 0x10);
@@ -258,18 +286,18 @@ BOOL FileManager::readMap() {
 			this->mapPending->modelCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->mapState = 0x16;
+		this->mapState = eREADMAPPROGRESS_ADDTOLINKEDLIST;
 		break;
-	case 0x16:
+	case eREADMAPPROGRESS_ADDTOLINKEDLIST:
 		this->mapPending->prevNext = this->mapTail;
 		*this->mapTail = this->mapPending;
 		this->mapTail = &this->mapPending->next;
 		this->mapPending = NULL;
 		virtualFree(this->mapFile);
 		this->mapFile = NULL;
-		this->mapState = 0x17;
+		this->mapState = eREADMAPPROGRESS_DONE;
 		break;
-	case 0x17:
+	case eREADMAPPROGRESS_DONE:
 		this->mapReadPending = FALSE;
 		return TRUE;
 	}
@@ -317,12 +345,25 @@ void FileManager::freeMap(UINT id) {
 	}
 }
 
+// The steps of readStage1, in stgBinLoadState
+enum eREADSTAGE1PROGRESS {
+	eREADSTAGE1PROGRESS_READBIN,
+	eREADSTAGE1PROGRESS_PARSEBIN,
+	eREADSTAGE1PROGRESS_READMOTIONS,
+	eREADSTAGE1PROGRESS_PARSEMOTIONS,
+	eREADSTAGE1PROGRESS_READEXTRAMODELS,
+	eREADSTAGE1PROGRESS_PARSEEXTRAMODELS,
+	eREADSTAGE1PROGRESS_READMODELSET,
+	eREADSTAGE1PROGRESS_PARSEMODELSET,
+	eREADSTAGE1PROGRESS_DONE
+};
+
 // Address: 0x00036050
 // Status: matching
 // Starts a new stage, rejecting an id already on the resident list.
 BOOL FileManager::initStage1(UINT stageId) {
 	for (StagePtrs * p = this->stages; p; p = p->next) if (p->stageId == stageId) return FALSE;
-	this->stgBinLoadState = 0; this->stageId = stageId;
+	this->stgBinLoadState = eREADSTAGE1PROGRESS_READBIN; this->stageId = stageId;
 	StagePtrs * entry = new StagePtrs;
 	this->stagePending = entry;
 	memset(entry, 0, sizeof(StagePtrs));
@@ -343,6 +384,13 @@ StageBin * FileManager::getStage1(UINT stageId, UINT y, UINT z) {
 	return NULL;
 }
 
+// The steps of readStage2, in stgBinLoadState
+enum eREADSTAGE2PROGRESS {
+	eREADSTAGE2PROGRESS_READMODELSET,
+	eREADSTAGE2PROGRESS_PARSEMODELSET,
+	eREADSTAGE2PROGRESS_DONE
+};
+
 // Address: 0x00036110
 // Status: matching
 // Begins the remaining groups of an already resident stage.
@@ -350,7 +398,7 @@ BOOL FileManager::initStage2(UINT stageId) {
 	for (StagePtrs * p = this->stages; p != NULL; p = p->next) {
 		if (p->stageId == stageId) {
 			if (p->stageBin->IsGroupLoaded(1)) return FALSE;
-			this->stgBinLoadState = 0; this->stageId = stageId;
+			this->stgBinLoadState = eREADSTAGE2PROGRESS_READMODELSET; this->stageId = stageId;
 			this->stageNextModelSet = p->stageBin->fileBuf->modelSetStarts[1];
 			this->stageModelSetEnd = p->stageBin->fileBuf->modelSetStarts[2]; this->stagePending = p;
 			return TRUE;
@@ -397,53 +445,53 @@ void FileManager::makeStagePath(char * dst, char * suffix) {
 BOOL FileManager::readStage1() {
 	char path[260];
 	switch (this->stgBinLoadState) {
-	case 0:
+	case eREADSTAGE1PROGRESS_READBIN:
 		makeStagePath(path, ".bin");
 		if (!BeginReadFromPath(path, &this->stagePending->stageBinFileBuf)) break;
-		this->stgBinLoadState = 1;
-	case 1:
+		this->stgBinLoadState = eREADSTAGE1PROGRESS_PARSEBIN;
+	case eREADSTAGE1PROGRESS_PARSEBIN:
 		if (!FinishRead()) break;
 		this->stagePending->stageBin = new StageBin(this->stagePending->stageBinFileBuf);
-		this->stgBinLoadState = 2;
-	case 2:
+		this->stgBinLoadState = eREADSTAGE1PROGRESS_READMOTIONS;
+	case eREADSTAGE1PROGRESS_READMOTIONS:
 		makeStagePath(path, "t.bin");
 		if (!BeginReadFromPath(path, (void **)&this->stageFileBuf)) break;
-		this->stgBinLoadState = 3;
-	case 3:
+		this->stgBinLoadState = eREADSTAGE1PROGRESS_PARSEMOTIONS;
+	case eREADSTAGE1PROGRESS_PARSEMOTIONS:
 		if (!FinishRead()) break;
 		this->stagePending->stageBin->KeepBackdropMotions(this->stageFileBuf);
-		this->stageFileBuf = NULL; this->stgBinLoadState = 4;
-	case 4:
+		this->stageFileBuf = NULL; this->stgBinLoadState = eREADSTAGE1PROGRESS_READEXTRAMODELS;
+	case eREADSTAGE1PROGRESS_READEXTRAMODELS:
 		makeStagePath(path, "t.dat");
 		if (!BeginReadFromPath(path, (void **)&this->stageFileBuf)) break;
-		this->stgBinLoadState = 5;
-	case 5:
+		this->stgBinLoadState = eREADSTAGE1PROGRESS_PARSEEXTRAMODELS;
+	case eREADSTAGE1PROGRESS_PARSEEXTRAMODELS:
 		if (!FinishRead()) break;
 		this->stagePending->stageBin->LoadExtraModels(this->stageFileBuf);
 		VirtualFree(this->stageFileBuf, 0, 0x8000); this->stageFileBuf = NULL;
-		this->stgBinLoadState = 6;
+		this->stgBinLoadState = eREADSTAGE1PROGRESS_READMODELSET;
 		this->stageNextModelSet = this->stagePending->stageBin->fileBuf->modelSetStarts[0];
 		this->stageModelSetEnd = this->stagePending->stageBin->fileBuf->modelSetStarts[1];
-	case 6:
+	case eREADSTAGE1PROGRESS_READMODELSET:
 		if (this->stageNextModelSet < this->stageModelSetEnd) {
 			makeStagePath(path, ""); wsprintf(path, "%s%02d.dat", path, this->stageNextModelSet);
 			if (!BeginReadFromPath(path, (void **)&this->stageFileBuf)) break;
-			this->stgBinLoadState = 7;
+			this->stgBinLoadState = eREADSTAGE1PROGRESS_PARSEMODELSET;
 		} else goto done;
-	case 7:
+	case eREADSTAGE1PROGRESS_PARSEMODELSET:
 		if (FinishRead()) {
 			this->stagePending->stageBin->LoadModelSet(this->stageNextModelSet, (UINT *)this->stageFileBuf);
 			VirtualFree(this->stageFileBuf, 0, 0x8000); this->stageFileBuf = NULL;
-			this->stageNextModelSet++; this->stgBinLoadState = 6;
+			this->stageNextModelSet++; this->stgBinLoadState = eREADSTAGE1PROGRESS_READMODELSET;
 		}
 		break;
-	case 8: return TRUE;
+	case eREADSTAGE1PROGRESS_DONE: return TRUE;
 	}
 	return FALSE;
 done:
 	this->stagePending->prevNext = this->stagesTail; *this->stagesTail = this->stagePending;
 	this->stagesTail = &this->stagePending->next; this->stagePending->stageId = this->stageId;
-	this->stagePending = NULL; this->stgBinLoadState = 8; return TRUE;
+	this->stagePending = NULL; this->stgBinLoadState = eREADSTAGE1PROGRESS_DONE; return TRUE;
 }
 
 // Address: 0x000365C0
@@ -467,22 +515,22 @@ void FileManager::freeStage1(char * path) {
 BOOL FileManager::readStage2() {
 	char path[260];
 	switch (this->stgBinLoadState) {
-	case 0:
+	case eREADSTAGE2PROGRESS_READMODELSET:
 		if (this->stageNextModelSet < this->stageModelSetEnd) {
 			makeStagePath(path, ""); wsprintf(path, "%s%02d.dat", path, this->stageNextModelSet);
 			if (!BeginReadFromPath(path, (void **)&this->stageFileBuf)) return FALSE;
-			this->stgBinLoadState = 1;
+			this->stgBinLoadState = eREADSTAGE2PROGRESS_PARSEMODELSET;
 		} else goto done;
-	case 1:
+	case eREADSTAGE2PROGRESS_PARSEMODELSET:
 		if (FinishRead()) {
 			this->stagePending->stageBin->LoadModelSet(this->stageNextModelSet, (UINT *)this->stageFileBuf);
 			VirtualFree(this->stageFileBuf, 0, 0x8000); this->stageFileBuf = NULL;
-			this->stageNextModelSet++; this->stgBinLoadState = 0;
+			this->stageNextModelSet++; this->stgBinLoadState = eREADSTAGE2PROGRESS_READMODELSET;
 		}
 		break;
-	case 2: return TRUE;
+	case eREADSTAGE2PROGRESS_DONE: return TRUE;
 	}
 	return FALSE;
 done:
-	this->stagePending = NULL; this->stgBinLoadState = 2; return TRUE;
+	this->stagePending = NULL; this->stgBinLoadState = eREADSTAGE2PROGRESS_DONE; return TRUE;
 }

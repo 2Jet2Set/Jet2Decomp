@@ -9,11 +9,22 @@ The People files of FileManager (D:\Media\People): init, check, get, read and fr
 
 extern char * g_peopleFileNames[2]; // the People file names, indexed by id
 
+// The steps of readPeople, in peopleState
+enum eREADPEOPLEPROGRESS {
+	eREADPEOPLEPROGRESS_READDAT,
+	eREADPEOPLEPROGRESS_PARSEDAT,
+	eREADPEOPLEPROGRESS_READBIN,
+	eREADPEOPLEPROGRESS_PARSEBIN,
+	eREADPEOPLEPROGRESS_READSOUND,
+	eREADPEOPLEPROGRESS_PARSESOUND,
+	eREADPEOPLEPROGRESS_SETPARTTEXTURES
+};
+
 // Address: 0x00030D00
 // Status: matching
 BOOL FileManager::initPeople(UINT id) {
 	this->peopleId = 0;
-	this->peopleState = 0;
+	this->peopleState = eREADPEOPLEPROGRESS_READDAT;
 	return TRUE;
 }
 
@@ -170,51 +181,51 @@ BOOL FileManager::readPeople() {
 	PeopleFile * rec = &this->peopleRecords[this->peopleId];
 	char path[256];
 	switch (this->peopleState) {
-	case 0:
+	case eREADPEOPLEPROGRESS_READDAT:
 		if (this->peopleRecords[0].present == 0) {   // by number; initPeople always sets peopleId to 0
 			wsprintf(path, "D:\\Media\\People\\%s.dat", g_peopleFileNames[this->peopleId]);
 			if (!this->BeginReadFromPath(path, (void **)&this->peopleFile)) {
 				return FALSE;
 			}
-			this->peopleState = 1;
+			this->peopleState = eREADPEOPLEPROGRESS_PARSEDAT;
 		} else {
 			return TRUE;
 		}
-	case 1:
+	case eREADPEOPLEPROGRESS_PARSEDAT:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->ParsePeopleDat(this->peopleFile);
 		VirtualFree(this->peopleFile, 0, MEM_RELEASE);
 		this->peopleFile = NULL;
-		this->peopleState = 2;
-	case 2:
+		this->peopleState = eREADPEOPLEPROGRESS_READBIN;
+	case eREADPEOPLEPROGRESS_READBIN:
 		wsprintf(path, "D:\\Media\\People\\%s.bin", g_peopleFileNames[this->peopleId]);
 		if (!this->BeginReadFromPath(path, (void **)&rec->file)) {
 			return FALSE;
 		}
-		this->peopleState = 3;
-	case 3:
+		this->peopleState = eREADPEOPLEPROGRESS_PARSEBIN;
+	case eREADPEOPLEPROGRESS_PARSEBIN:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->ParsePeopleBin(rec->file);
-		this->peopleState = 4;
-	case 4:
+		this->peopleState = eREADPEOPLEPROGRESS_READSOUND;
+	case eREADPEOPLEPROGRESS_READSOUND:
 		if (!this->BeginReadFromPath(makeSoundEffectFilepath(eSFXFILE_SE_PPLE), &this->peopleSound)) {
 			return FALSE;
 		}
-		this->peopleState = 5;
+		this->peopleState = eREADPEOPLEPROGRESS_PARSESOUND;
 		return FALSE;
-	case 5:
+	case eREADPEOPLEPROGRESS_PARSESOUND:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		AddWavInfo(eSFXFILE_SE_PPLE, this->peopleSound);
 		virtualFree(this->peopleSound);
-		this->peopleState = 6;
+		this->peopleState = eREADPEOPLEPROGRESS_SETPARTTEXTURES;
 		return FALSE;
-	case 6:
+	case eREADPEOPLEPROGRESS_SETPARTTEXTURES:
 		for (UINT i = 0; i < rec->modelCount; i++) {
 			if (i < rec->partTexturesCount) {
 				rec->models[i]->partTextures = rec->partTextures[i];

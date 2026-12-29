@@ -222,7 +222,7 @@ void CCanCounter::DrawListDefault(unsigned phase) {
 // Status: matching
 // Plays the sound of a can and starts the animation of the sprite.
 void CCanCounter::PlayCanAnimation() {
-	playSound(eSFXFILE_SYS, 5, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_FAIL, NULL);
 	this->frame = 0.0f;
 	this->state = STATE_PLAYS_ANIMATION;
 }

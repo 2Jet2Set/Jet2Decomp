@@ -202,9 +202,9 @@ void CPlayer::grind(int unused) {
 		this->movementState = MOVESTATE_GRIND;
 		ResetComboLevel();
 		if (this->railSide != 0) {
-			ShowGrindPopup(node, 1);
+			ShowGrindPopup(node, eTRICKNAME_GRIND);
 		} else {
-			ShowGrindPopup(node, 0);
+			ShowGrindPopup(node, eTRICKNAME_FARSIDEGRIND);
 		}
 		IncrementGrindScore(eTRICK_START);
 		StopFallVoice();
@@ -315,7 +315,7 @@ int CPlayer::UpdateGrind() {
 			if ((timer >= this->trickWindowStart && timer <= this->trickWindowEnd) || timer > this->trickWindowTimeout) {
 				int node = TurnAroundAnimation();
 				this->requestedAnimation = node;
-				ShowGrindPopup(node, 2);
+				ShowGrindPopup(node, eTRICKNAME_GRINDTRICK);
 				IncrementGrindScore(eTRICK_Y);
 				this->trickBoostFrames += 30;
 				this->trickWindowStart = 0x1A;
@@ -339,7 +339,7 @@ int CPlayer::UpdateGrind() {
 			if ((timer >= this->trickWindowStart && timer <= this->trickWindowEnd) || timer > this->trickWindowTimeout) {
 				int node = AdvanceComboAnimation();
 				this->requestedAnimation = node;
-				ShowGrindPopup(node, 2);
+				ShowGrindPopup(node, eTRICKNAME_GRINDTRICK);
 				IncrementGrindScore(eTRICK_X);
 				this->trickBoostFrames += 30;
 				this->trickWindowStart = 0x14;

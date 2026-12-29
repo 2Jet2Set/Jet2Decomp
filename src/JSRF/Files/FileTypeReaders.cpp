@@ -75,7 +75,7 @@ BOOL FileManager::QueueFile(eFILETYPE FileType, UINT dwFileId) {
 BOOL FileManager::FinishRead() {
 	char pathBuf[260];
 	if (this->pathFilePending != 0) {
-		if (this->pathFileOverlapped.Internal != 0x103) {
+		if (HasOverlappedIoCompleted(&this->pathFileOverlapped)) {
 			CloseHandle(this->file);
 			if (this->tempFileExists == 0) {
 				if (this->pathFileShouldBeCached != 0) {
@@ -94,7 +94,7 @@ BOOL FileManager::FinishRead() {
 							DWORD writeSize = (this->fileSize + sectorMask) & ~sectorMask;
 							BOOL writeOk = WriteFile(this->file, *this->pathFileBuf, writeSize, NULL, &this->pathFileOverlapped);
 							DWORD status = GetLastError();
-							if (writeOk != 0 || status == 0x3E5) {
+							if (writeOk != 0 || status == ERROR_IO_PENDING) {
 								this->tempFileExists = 1;
 								return FALSE;
 							}
@@ -404,7 +404,7 @@ opened:
 				memset(&this->pathFileOverlapped, 0, sizeof(this->pathFileOverlapped));
 				BOOL readOk = ReadFile(this->file, *this->pathFileBuf, readSize, NULL, &this->pathFileOverlapped);
 				DWORD lastError = GetLastError();
-				if (readOk != 0 || lastError == 0x3E5) {
+				if (readOk != 0 || lastError == ERROR_IO_PENDING) {
 					this->pathFilePending = 1;
 					this->readAttempts = 0;
 					QueryPerformanceCounter(&this->pathFilePerfCount);

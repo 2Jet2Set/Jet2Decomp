@@ -46,7 +46,7 @@ void CPeopleBird::StartFleeing() {
 		PaddedVector inverse;
 		vNegate(&inverse, &this->direction);
 		this->handle = manager->CreateEffect(effect, &this->position, &inverse);
-		if (!IsSoundOfBankPlaying(0x34, g_peopleSounds[this->kind].soundID)) {
+		if (!IsSoundOfBankPlaying(eSFXFILE_SE_STG01_2, g_peopleSounds[this->kind].soundID)) {
 			playSound(eSFXFILE_SE_STG01_2, g_peopleSounds[this->kind].soundID, &this->position);
 		}
 	} else {

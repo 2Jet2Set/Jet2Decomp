@@ -5,6 +5,7 @@ CTrickName, the name of a trick in a player's window.
 #include "TrickName.hpp"
 #include "../Files/Language.hpp"
 #include "../Mission/CMissionWindow.hpp"
+#include "../Mission/MissionWindowInterface.hpp" // eTRICKNAME
 
 // Address: 0x00104490
 // Status: matching
@@ -79,7 +80,7 @@ void CTrickName::DrawListDefault(unsigned phase) {
 		if (g_Language.Get() == eLANGUAGE_JA) {
 			scale = 0.8f;
 		}
-		if (this->kind == 3) {
+		if (this->kind == eTRICKNAME_INVERT) {
 			float width = TextStringWidth(scale, invertTrickNames[g_Language.Get()][this->trick]);
 			drawText(g_textRowPositions[this->row][0] - (1.0f - this->slide) * width, g_textRowPositions[this->row][1], 1.1f,
 			         rint(this->alpha * 255.0f) << 24 | 0xFFFFFF, scale, scale, invertTrickNames[g_Language.Get()][this->trick]);

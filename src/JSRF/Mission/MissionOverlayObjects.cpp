@@ -120,9 +120,9 @@ void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 // player confirmed.
 void CMissionOverlay::ClearObjectsIfReady() {
 	if (g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) <= 1) {
-		this->SetObjects(0xFFF80001, 0, 0);
+		this->SetObjects(eOVERLAYOBJECT_ALLBUTBALL, 0, 0);
 	} else if (this->allConfirmed != 0) {
-		this->SetObjects(0xFFF80001, 0, 0);
+		this->SetObjects(eOVERLAYOBJECT_ALLBUTBALL, 0, 0);
 	}
 }
 
@@ -133,7 +133,7 @@ void CMissionOverlay::ClearObjectsIfReady() {
 void CMissionOverlay::SetObjectFlags(UINT kinds, int on) {
 	if (on != 0) {
 		this->flags |= kinds;
-		this->SetObjects(kinds & 0xF8000000, 0, 1);
+		this->SetObjects(kinds & (eOVERLAYOBJECT_PAUSEMENUS | eOVERLAYOBJECT_CLOCKS), 0, 1);
 		if (kinds & eOVERLAYOBJECT_CANCEL) {
 			SetCancelAllowed(1);
 		} else {
@@ -141,6 +141,6 @@ void CMissionOverlay::SetObjectFlags(UINT kinds, int on) {
 		}
 	} else {
 		this->flags &= ~kinds;
-		this->SetObjects(kinds & 0xFFF80001, 0, 0);
+		this->SetObjects(kinds & eOVERLAYOBJECT_ALLBUTBALL, 0, 0);
 	}
 }

@@ -540,7 +540,7 @@ BOOL FileManager::readCurrentPlayer() {
 			this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READPV;
 			return FALSE;
 		}
-		if (!this->BeginReadFromPath(makeSoundEffectFilepath(10), &this->currentPlayerTempFileBuf)) {
+		if (!this->BeginReadFromPath(makeSoundEffectFilepath(eSFXFILE_P_CMN), &this->currentPlayerTempFileBuf)) {
 			return FALSE;
 		}
 		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_PARSEPCMN;
@@ -548,7 +548,7 @@ BOOL FileManager::readCurrentPlayer() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		AddWavInfo(10, this->currentPlayerTempFileBuf);
+		AddWavInfo(eSFXFILE_P_CMN, this->currentPlayerTempFileBuf);
 		virtualFree(this->currentPlayerTempFileBuf);
 		this->currentPlayerTempFileBuf = NULL;
 		this->commonSoundUsers++;
@@ -969,7 +969,7 @@ BOOL FileManager::readPlayer() {
 			this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_READPV;
 			return FALSE;
 		}
-		if (!this->BeginReadFromPath(makeSoundEffectFilepath(10), &this->currentPlayerTempFileBuf)) {
+		if (!this->BeginReadFromPath(makeSoundEffectFilepath(eSFXFILE_P_CMN), &this->currentPlayerTempFileBuf)) {
 			return FALSE;
 		}
 		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSEPCMN;
@@ -977,7 +977,7 @@ BOOL FileManager::readPlayer() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		AddWavInfo(10, this->currentPlayerTempFileBuf);
+		AddWavInfo(eSFXFILE_P_CMN, this->currentPlayerTempFileBuf);
 		virtualFree(this->currentPlayerTempFileBuf);
 		this->commonSoundUsers++;
 		this->currentPlayerTempFileBuf = NULL;
@@ -1055,7 +1055,12 @@ char * g_pczPlayerFileNameMap[24] = {
 UINT g_PlayerSharedAnimsMap[24] = { 1, 0, 3, 2, 3, 2, 0, 0, 1, 3, 3, 3, 2, 1, 1, 1, 3, 5, 4, 1, 1, 3, 2, 1 };
 
 // Address: 0x001EE6B8
-UINT g_PlayerSoundFileMap[24] = { 0xb, 0xd, 0xc, 0xe, 0x11, 0x14, 0x13, 0x13, 0x10, 0xf, 0x12, 0x1b, 0x17, 0x1a, 0x19, 0x1c, 0x18, 0x1f, 0x20, 0x1e, 0x15, 0x16, 0x21, 0x1d };
+UINT g_PlayerSoundFileMap[24] = {
+	eSFXFILE_PV_BEAT, eSFXFILE_PV_CORN, eSFXFILE_PV_GUM, eSFXFILE_PV_COMBO, eSFXFILE_PV_RHYTH, eSFXFILE_PV_SODA,
+	eSFXFILE_PV_YOYO, eSFXFILE_PV_YOYO, eSFXFILE_PV_GARAM, eSFXFILE_PV_BOOG, eSFXFILE_PV_CUBE, eSFXFILE_PV_SHOCK,
+	eSFXFILE_PV_P_JAM, eSFXFILE_PV_NOISE, eSFXFILE_PV_IMMO, eSFXFILE_PV_DOOM, eSFXFILE_PV_RAPID, eSFXFILE_PV_POTS,
+	eSFXFILE_PV_GOUJI, eSFXFILE_PV_ROBOY, eSFXFILE_PV_CLUT, eSFXFILE_PV_JAZZ, eSFXFILE_PV_AKUMU, eSFXFILE_PV_ZBEAT
+};
 
 // Address: 0x001EE718
 char * animationsNames[6] = {

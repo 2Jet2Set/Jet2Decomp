@@ -87,7 +87,7 @@ void CCharacterGrid::Exec0Default() {
 					cursor->SetCellPicked(TRUE);
 				}
 			}
-			this->choice = 0;
+			this->choice = CHOICE_YES;
 		}
 		break;
 	case STATE_CONFIRM: {
@@ -96,13 +96,13 @@ void CCharacterGrid::Exec0Default() {
 		BYTE buttons = this->ReadMenuButtons();
 		if (buttons & eMENUBUTTON_CONFIRM) {
 			switch (this->choice) {
-			case 0:
+			case CHOICE_YES:
 				this->SetCharIdGlobals();
 				this->state = STATE_FINISH;
 				SetFadeEndColour(0xFF000000, 0.05f);
 				this->PlayMenuSound(eSYSSOUND_SET);
 				return;
-			case 1:
+			case CHOICE_NO:
 				this->state = STATE_PICK;
 				for (int i = 0; i < 4; i++) {
 					CGridCursor * cursor = (CGridCursor *)g_lpActMan->GetAction(this->cursorIds[i]);
@@ -110,12 +110,12 @@ void CCharacterGrid::Exec0Default() {
 						if (cursor->padLent == 0) {
 							cursor->SetCellPicked(FALSE);
 						}
-						cursor->SetState(4);
+						cursor->SetState(CGridCursor::STATE_TAKEN_OVER);
 					}
 				}
 				this->PlayMenuSound(eSYSSOUND_BACK);
 				return;
-			case 2:
+			case CHOICE_GRAFFITI:
 				this->state = STATE_WAIT_MENU;
 				this->ReleaseQuads();
 				menu->RequestPage(eVERSUSPAGE_TAGS);
@@ -138,7 +138,7 @@ void CCharacterGrid::Exec0Default() {
 					if (cursor->padLent == 0) {
 						cursor->SetCellPicked(FALSE);
 					}
-					cursor->SetState(4);
+					cursor->SetState(CGridCursor::STATE_TAKEN_OVER);
 				}
 			}
 			CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
@@ -149,14 +149,14 @@ void CCharacterGrid::Exec0Default() {
 			if (this->choice > 0) {
 				this->choice--;
 			} else {
-				this->choice = 2;
+				this->choice = CHOICE_GRAFFITI;
 			}
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		} else if (buttons & eMENUBUTTON_RIGHT) {
-			if (this->choice < 2) {
+			if (this->choice < CHOICE_GRAFFITI) {
 				this->choice++;
 			} else {
-				this->choice = 0;
+				this->choice = CHOICE_YES;
 			}
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
@@ -184,7 +184,7 @@ void CCharacterGrid::Exec0Default() {
 			this->state = this->stateBeforePadWait;
 			for (int i = 0; i < 4; i++) {
 				CGridCursor * child = (CGridCursor *)g_lpActMan->GetAction(this->cursorIds[i]);
-				child->SetState(4);
+				child->SetState(CGridCursor::STATE_TAKEN_OVER);
 			}
 		}
 		break;
@@ -629,7 +629,7 @@ void CCharacterGrid::EnterPadWait(int player) {
 	this->state = STATE_PAD_WAIT;
 	for (int i = 0; i < 4; i++) {
 		CGridCursor * child = (CGridCursor *)g_lpActMan->GetAction(this->cursorIds[i]);
-		child->SetState(2);
+		child->SetState(CGridCursor::STATE_PICKED);
 	}
 }
 

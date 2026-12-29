@@ -257,10 +257,26 @@ UINT g_tagDwordCounts[5] = { 0x4000, 0x4000, 0x18000, 0x20000, 0x40000 };
 UINT g_tagRects[5][4] = { { 7, 0, 1, 1 }, { 7, 1, 1, 1 }, { 4, 0, 3, 2 }, { 0, 0, 4, 2 }, { 0, 0, 8, 2 } };
 void FormatGraffitiName(int index);
 
+// The steps of readMarkPressOrTex, in tagReadState: the finished images of a chapter, or those of the selected tags,
+// which are put together. The XL tag has an image of its own.
+enum eREADMARKPRESSORTEXPROGRESS {
+	eREADMARKPRESSORTEXPROGRESS_READCHAPTER,
+	eREADMARKPRESSORTEXPROGRESS_WRITECHAPTER,
+	eREADMARKPRESSORTEXPROGRESS_READCHAPTERXL,
+	eREADMARKPRESSORTEXPROGRESS_WRITECHAPTERXL,
+	eREADMARKPRESSORTEXPROGRESS_READTAG,
+	eREADMARKPRESSORTEXPROGRESS_COPYTAG,
+	eREADMARKPRESSORTEXPROGRESS_WRITECOMBINED,
+	eREADMARKPRESSORTEXPROGRESS_READTAGXL,
+	eREADMARKPRESSORTEXPROGRESS_COPYTAGXL,
+	eREADMARKPRESSORTEXPROGRESS_WRITECOMBINEDXL,
+	eREADMARKPRESSORTEXPROGRESS_DONE
+};
+
 // Address: 0x0002D240
 // Status: matching
 BOOL FileManager::initMarkPressOrTex(UINT id) {
-	this->tagReadState = 4;
+	this->tagReadState = eREADMARKPRESSORTEXPROGRESS_READTAG;
 	this->tagGangOrPlayer = 0;
 	this->tagSize = eTAGTYPE_SS;
 	this->tagGangCount = 4;
@@ -272,7 +288,7 @@ BOOL FileManager::initMarkPressOrTex(UINT id) {
 	case 6:
 		this->returnChapterNo = 10;
 		this->tagImage.multiplayer = TRUE;
-		this->tagReadState = 0;
+		this->tagReadState = eREADMARKPRESSORTEXPROGRESS_READCHAPTER;
 		for (UINT gang = 0; gang < this->tagGangCount; gang++) {
 			for (UINT tag = 0; tag < 5; tag++) {
 				g_SaveData.SetSelectedTag(gang, (eTAGTYPE)tag, playerTagIDsPerChapter[this->returnChapterNo][gang][tag], TRUE);
@@ -284,7 +300,7 @@ BOOL FileManager::initMarkPressOrTex(UINT id) {
 	case 2:
 	case 4:
 		this->tagImage.multiplayer = FALSE;
-		this->tagReadState = 4;
+		this->tagReadState = eREADMARKPRESSORTEXPROGRESS_READTAG;
 		g_customTagPixels = new DWORD[1024 * 256];
 		for (UINT gang = 1; gang < this->tagGangCount; gang++) {
 			for (UINT tag = 0; tag < 5; tag++) {
@@ -295,13 +311,13 @@ BOOL FileManager::initMarkPressOrTex(UINT id) {
 		break;
 	case 7:
 		this->tagImage.multiplayer = TRUE;
-		this->tagReadState = 4;
+		this->tagReadState = eREADMARKPRESSORTEXPROGRESS_READTAG;
 		this->tagGangCount = 4;
 		g_customTagPixels = new DWORD[1024 * 256];
 		break;
 	default:
 		this->tagImage.multiplayer = FALSE;
-		this->tagReadState = 0;
+		this->tagReadState = eREADMARKPRESSORTEXPROGRESS_READCHAPTER;
 		for (UINT gang = 0; gang < this->tagGangCount; gang++) {
 			for (UINT tag = 0; tag < 5; tag++) {
 				g_SaveData.SetSelectedTag(gang, (eTAGTYPE)tag, playerTagIDsPerChapter[this->returnChapterNo][gang][tag], FALSE);
@@ -599,32 +615,32 @@ static __forceinline void copyTagStepGang(FileManager * self) {
 BOOL FileManager::readMarkPressOrTex() {
 	char path[256];
 	switch (this->tagReadState) {
-	case 0:
+	case eREADMARKPRESSORTEXPROGRESS_READCHAPTER:
 		wsprintf(path, g_chapterPressFileNames[this->returnChapterNo]);
 		if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
 			goto fail;
 		}
-		this->tagReadState = 1;
-	case 1:
+		this->tagReadState = eREADMARKPRESSORTEXPROGRESS_WRITECHAPTER;
+	case eREADMARKPRESSORTEXPROGRESS_WRITECHAPTER:
 		if (this->FinishRead()) {
 			this->WriteTagTexture(this->tagImage.multiplayer << 1);
-			this->tagReadState = 2;
+			this->tagReadState = eREADMARKPRESSORTEXPROGRESS_READCHAPTERXL;
 		}
 		break;
-	case 2:
+	case eREADMARKPRESSORTEXPROGRESS_READCHAPTERXL:
 		wsprintf(path, g_chapterPressXlFileNames[this->returnChapterNo]);
 		if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
 			goto fail;
 		}
-		this->tagReadState = 3;
-	case 3:
+		this->tagReadState = eREADMARKPRESSORTEXPROGRESS_WRITECHAPTERXL;
+	case eREADMARKPRESSORTEXPROGRESS_WRITECHAPTERXL:
 		if (this->FinishRead()) {
 			this->WriteTagTexture(this->tagImage.multiplayer * 2 + 1);
-			this->tagReadState = 10;
+			this->tagReadState = eREADMARKPRESSORTEXPROGRESS_DONE;
 			return FALSE;
 		}
 		break;
-	case 4: {
+	case eREADMARKPRESSORTEXPROGRESS_READTAG: {
 		DWORD tag = g_SaveData.GetSelectedTag(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer);
 		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer)) {
 			wsprintf(path, g_MarkPressTextFilenames[tag]);
@@ -643,9 +659,9 @@ BOOL FileManager::readMarkPressOrTex() {
 				return TRUE;
 			}
 		}
-		this->tagReadState = 5;
+		this->tagReadState = eREADMARKPRESSORTEXPROGRESS_COPYTAG;
 	}
-	case 5:
+	case eREADMARKPRESSORTEXPROGRESS_COPYTAG:
 		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer)) {
 			if (!this->FinishRead()) {
 				return FALSE;
@@ -655,11 +671,11 @@ BOOL FileManager::readMarkPressOrTex() {
 			copyTagStepSize(this);
 		}
 		break;
-	case 6:
+	case eREADMARKPRESSORTEXPROGRESS_WRITECOMBINED:
 		this->WriteCombinedImage();
-		this->tagReadState = 7;
+		this->tagReadState = eREADMARKPRESSORTEXPROGRESS_READTAGXL;
 		return FALSE;
-	case 7: {
+	case eREADMARKPRESSORTEXPROGRESS_READTAGXL: {
 		DWORD tag = g_SaveData.GetSelectedTag(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer);
 		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer)) {
 			wsprintf(path, g_MarkPressTextFilenames[tag]);
@@ -678,9 +694,9 @@ BOOL FileManager::readMarkPressOrTex() {
 				return TRUE;
 			}
 		}
-		this->tagReadState = 8;
+		this->tagReadState = eREADMARKPRESSORTEXPROGRESS_COPYTAGXL;
 	}
-	case 8:
+	case eREADMARKPRESSORTEXPROGRESS_COPYTAGXL:
 		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer)) {
 			if (!this->FinishRead()) {
 				return FALSE;
@@ -690,10 +706,10 @@ BOOL FileManager::readMarkPressOrTex() {
 			copyTagStepGang(this);
 		}
 		break;
-	case 9:
+	case eREADMARKPRESSORTEXPROGRESS_WRITECOMBINEDXL:
 		this->WriteCombinedXlImage();
-		this->tagReadState = 10;
-	case 10:
+		this->tagReadState = eREADMARKPRESSORTEXPROGRESS_DONE;
+	case eREADMARKPRESSORTEXPROGRESS_DONE:
 		g_lpActMan->SetGlobal(eGLOBAL_MARKDEFAULTLOADED, 0);
 		if (g_combinedImage != NULL) {
 			delete[] g_combinedImage;
@@ -718,10 +734,43 @@ fail:
 	return TRUE;
 }
 
+// The steps of readMark, in markReadState
+enum eREADMARKPROGRESS {
+	eREADMARKPROGRESS_READLISTBIN,
+	eREADMARKPROGRESS_PARSELISTBIN,
+	eREADMARKPROGRESS_READLISTDAT,
+	eREADMARKPROGRESS_PARSELISTDAT,
+	eREADMARKPROGRESS_READMODELBIN,
+	eREADMARKPROGRESS_PARSEMODELBIN,
+	eREADMARKPROGRESS_READMODELDAT,
+	eREADMARKPROGRESS_PARSEMODELDAT,
+	eREADMARKPROGRESS_READWALLBIN,
+	eREADMARKPROGRESS_PARSEWALLBIN,
+	eREADMARKPROGRESS_READWALLDAT,
+	eREADMARKPROGRESS_PARSEWALLDAT,
+	eREADMARKPROGRESS_READKEYBOARD1BIN,
+	eREADMARKPROGRESS_PARSEKEYBOARD1BIN,
+	eREADMARKPROGRESS_READKEYBOARD2BIN,
+	eREADMARKPROGRESS_PARSEKEYBOARD2BIN,
+	eREADMARKPROGRESS_READKEYBOARD1DAT,
+	eREADMARKPROGRESS_PARSEKEYBOARD1DAT,
+	eREADMARKPROGRESS_READFONT1BIN,
+	eREADMARKPROGRESS_PARSEFONT1BIN,
+	eREADMARKPROGRESS_READFONT1DAT,
+	eREADMARKPROGRESS_PARSEFONT1DAT,
+	eREADMARKPROGRESS_READTEXTURES,
+	eREADMARKPROGRESS_PARSETEXTURES,
+	eREADMARKPROGRESS_READMOTIONS,
+	eREADMARKPROGRESS_PARSEMOTIONS,
+	eREADMARKPROGRESS_READCAMERAS,
+	eREADMARKPROGRESS_PARSECAMERAS,
+	eREADMARKPROGRESS_DONE
+};
+
 // Address: 0x0002E170
 // Status: matching
 BOOL FileManager::initMark(UINT id) {
-	this->markReadState = 0;
+	this->markReadState = eREADMARKPROGRESS_READLISTBIN;
 	this->mark.read = FALSE;
 	return TRUE;
 }
@@ -1130,7 +1179,7 @@ void FileManager::SetCameraDat(FileSection * file) {
 BOOL FileManager::readMark() {
 	char path[256];
 	switch (this->markReadState) {
-	case 0:
+	case eREADMARKPROGRESS_READLISTBIN:
 		switch (g_Language.Get()) {
 		case eLANGUAGE_JA:
 			wsprintf(path, "A:\\Media\\Mark\\List_jpn.bin");
@@ -1151,14 +1200,14 @@ BOOL FileManager::readMark() {
 		if (!this->BeginReadFromPath(path, (void **)&this->mark.listBin)) {
 			return FALSE;
 		}
-		this->markReadState = 1;
-	case 1:
+		this->markReadState = eREADMARKPROGRESS_PARSELISTBIN;
+	case eREADMARKPROGRESS_PARSELISTBIN:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetListBins(this->mark.listBin);
-		this->markReadState = 2;
-	case 2:
+		this->markReadState = eREADMARKPROGRESS_READLISTDAT;
+	case eREADMARKPROGRESS_READLISTDAT:
 		switch (g_Language.Get()) {
 		case eLANGUAGE_JA:
 			wsprintf(path, "A:\\Media\\Mark\\List_jpn.dat");
@@ -1179,122 +1228,122 @@ BOOL FileManager::readMark() {
 		if (!this->BeginReadFromPath(path, (void **)&this->listDat)) {
 			return FALSE;
 		}
-		this->markReadState = 3;
-	case 3:
+		this->markReadState = eREADMARKPROGRESS_PARSELISTDAT;
+	case eREADMARKPROGRESS_PARSELISTDAT:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->BuildListModels(this->listDat);
-		this->markReadState = 4;
-	case 4:
+		this->markReadState = eREADMARKPROGRESS_READMODELBIN;
+	case eREADMARKPROGRESS_READMODELBIN:
 		wsprintf(path, "A:\\Media\\Mark\\model.bin");
 		if (!this->BeginReadFromPath(path, (void **)&this->mark.modelBin)) {
 			return FALSE;
 		}
-		this->markReadState = 5;
-	case 5:
+		this->markReadState = eREADMARKPROGRESS_PARSEMODELBIN;
+	case eREADMARKPROGRESS_PARSEMODELBIN:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetModelBins(this->mark.modelBin);
-		this->markReadState = 6;
-	case 6:
+		this->markReadState = eREADMARKPROGRESS_READMODELDAT;
+	case eREADMARKPROGRESS_READMODELDAT:
 		wsprintf(path, "A:\\Media\\Mark\\model.dat");
 		if (!this->BeginReadFromPath(path, (void **)&this->modelDat)) {
 			return FALSE;
 		}
-		this->markReadState = 7;
-	case 7:
+		this->markReadState = eREADMARKPROGRESS_PARSEMODELDAT;
+	case eREADMARKPROGRESS_PARSEMODELDAT:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->BuildModels(this->modelDat);
-		this->markReadState = 8;
-	case 8:
+		this->markReadState = eREADMARKPROGRESS_READWALLBIN;
+	case eREADMARKPROGRESS_READWALLBIN:
 		wsprintf(path, "A:\\Media\\Mark\\Wall.bin");
 		if (!this->BeginReadFromPath(path, (void **)&this->mark.wallBin)) {
 			return FALSE;
 		}
-		this->markReadState = 9;
-	case 9:
+		this->markReadState = eREADMARKPROGRESS_PARSEWALLBIN;
+	case eREADMARKPROGRESS_PARSEWALLBIN:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetWallBins(this->mark.wallBin);
-		this->markReadState = 10;
-	case 10:
+		this->markReadState = eREADMARKPROGRESS_READWALLDAT;
+	case eREADMARKPROGRESS_READWALLDAT:
 		wsprintf(path, "A:\\Media\\Mark\\Wall.dat");
 		if (!this->BeginReadFromPath(path, (void **)&this->wallDat)) {
 			return FALSE;
 		}
-		this->markReadState = 11;
-	case 11:
+		this->markReadState = eREADMARKPROGRESS_PARSEWALLDAT;
+	case eREADMARKPROGRESS_PARSEWALLDAT:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->BuildWallModels(this->wallDat);
-		this->markReadState = 12;
-	case 12:
+		this->markReadState = eREADMARKPROGRESS_READKEYBOARD1BIN;
+	case eREADMARKPROGRESS_READKEYBOARD1BIN:
 		wsprintf(path, "A:\\Media\\Mark\\keyboard1.bin");
 		if (!this->BeginReadFromPath(path, (void **)&this->mark.keyboard1Bin)) {
 			return FALSE;
 		}
-		this->markReadState = 13;
-	case 13:
+		this->markReadState = eREADMARKPROGRESS_PARSEKEYBOARD1BIN;
+	case eREADMARKPROGRESS_PARSEKEYBOARD1BIN:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetKeyboard1Bins(this->mark.keyboard1Bin);
-		this->markReadState = 14;
-	case 14:
+		this->markReadState = eREADMARKPROGRESS_READKEYBOARD2BIN;
+	case eREADMARKPROGRESS_READKEYBOARD2BIN:
 		wsprintf(path, "A:\\Media\\Mark\\keyboard2.bin");
 		if (!this->BeginReadFromPath(path, (void **)&this->mark.keyboard2Bin)) {
 			return FALSE;
 		}
-		this->markReadState = 15;
-	case 15:
+		this->markReadState = eREADMARKPROGRESS_PARSEKEYBOARD2BIN;
+	case eREADMARKPROGRESS_PARSEKEYBOARD2BIN:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetKeyboard2Bins(this->mark.keyboard2Bin);
-		this->markReadState = 16;
-	case 16:
+		this->markReadState = eREADMARKPROGRESS_READKEYBOARD1DAT;
+	case eREADMARKPROGRESS_READKEYBOARD1DAT:
 		wsprintf(path, "A:\\Media\\Mark\\keyboard1.dat");
 		if (!this->BeginReadFromPath(path, (void **)&this->keyboard1Dat)) {
 			return FALSE;
 		}
-		this->markReadState = 17;
-	case 17:
+		this->markReadState = eREADMARKPROGRESS_PARSEKEYBOARD1DAT;
+	case eREADMARKPROGRESS_PARSEKEYBOARD1DAT:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->BuildKeyboard1Models(this->keyboard1Dat);
-		this->markReadState = 18;
-	case 18:
+		this->markReadState = eREADMARKPROGRESS_READFONT1BIN;
+	case eREADMARKPROGRESS_READFONT1BIN:
 		wsprintf(path, "A:\\Media\\Mark\\font1.bin");
 		if (!this->BeginReadFromPath(path, (void **)&this->mark.font1Bin)) {
 			return FALSE;
 		}
-		this->markReadState = 19;
-	case 19:
+		this->markReadState = eREADMARKPROGRESS_PARSEFONT1BIN;
+	case eREADMARKPROGRESS_PARSEFONT1BIN:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetFont1Bins(this->mark.font1Bin);
-		this->markReadState = 20;
-	case 20:
+		this->markReadState = eREADMARKPROGRESS_READFONT1DAT;
+	case eREADMARKPROGRESS_READFONT1DAT:
 		wsprintf(path, "A:\\Media\\Mark\\font1.dat");
 		if (!this->BeginReadFromPath(path, (void **)&this->font1Dat)) {
 			return FALSE;
 		}
-		this->markReadState = 21;
-	case 21:
+		this->markReadState = eREADMARKPROGRESS_PARSEFONT1DAT;
+	case eREADMARKPROGRESS_PARSEFONT1DAT:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->BuildFont1Models(this->font1Dat);
-		this->markReadState = 22;
-	case 22:
+		this->markReadState = eREADMARKPROGRESS_READTEXTURES;
+	case eREADMARKPROGRESS_READTEXTURES:
 		switch (g_Language.Get()) {
 		case eLANGUAGE_JA:
 			wsprintf(path, "A:\\Media\\Mark\\tex_jpn.dat");
@@ -1315,8 +1364,8 @@ BOOL FileManager::readMark() {
 		if (!this->BeginReadFromPath(path, (void **)&this->texDat)) {
 			return FALSE;
 		}
-		this->markReadState = 23;
-	case 23:
+		this->markReadState = eREADMARKPROGRESS_PARSETEXTURES;
+	case eREADMARKPROGRESS_PARSETEXTURES:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
@@ -1325,32 +1374,32 @@ BOOL FileManager::readMark() {
 			virtualFree(this->texDat);
 			this->texDat = NULL;
 		}
-		this->markReadState = 24;
-	case 24:
+		this->markReadState = eREADMARKPROGRESS_READMOTIONS;
+	case eREADMARKPROGRESS_READMOTIONS:
 		wsprintf(path, "A:\\Media\\Mark\\motion.dat");
 		if (!this->BeginReadFromPath(path, (void **)&this->motionDat)) {
 			return FALSE;
 		}
-		this->markReadState = 25;
-	case 25:
+		this->markReadState = eREADMARKPROGRESS_PARSEMOTIONS;
+	case eREADMARKPROGRESS_PARSEMOTIONS:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetMotionDat(this->motionDat);
-		this->markReadState = 26;
-	case 26:
+		this->markReadState = eREADMARKPROGRESS_READCAMERAS;
+	case eREADMARKPROGRESS_READCAMERAS:
 		wsprintf(path, "A:\\Media\\Mark\\camera.dat");
 		if (!this->BeginReadFromPath(path, (void **)&this->cameraDat)) {
 			return FALSE;
 		}
-		this->markReadState = 27;
-	case 27:
+		this->markReadState = eREADMARKPROGRESS_PARSECAMERAS;
+	case eREADMARKPROGRESS_PARSECAMERAS:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetCameraDat(this->cameraDat);
-		this->markReadState = 28;
-	case 28:
+		this->markReadState = eREADMARKPROGRESS_DONE;
+	case eREADMARKPROGRESS_DONE:
 		this->mark.read = TRUE;
 		return TRUE;
 	default:
@@ -1418,16 +1467,25 @@ void FileManager::freeMark(UINT id) {
 	}
 }
 
+// The steps of readMisc, in miscReadState
+enum eREADMISCPROGRESS {
+	eREADMISCPROGRESS_READBIN,
+	eREADMISCPROGRESS_PARSEBIN,
+	eREADMISCPROGRESS_READDAT,
+	eREADMISCPROGRESS_PARSEDAT,
+	eREADMISCPROGRESS_DONE
+};
+
 // Address: 0x0002F5A0
 // Status: matching
 BOOL FileManager::initMisc(UINT id) {
 	if (this->miscFiles != NULL) {
-		this->miscReadState = 4;
+		this->miscReadState = eREADMISCPROGRESS_DONE;
 		return TRUE;
 	}
 	this->miscFilesLoading = new MiscFiles;
 	memset(this->miscFilesLoading, 0, sizeof(MiscFiles));
-	this->miscReadState = 0;
+	this->miscReadState = eREADMISCPROGRESS_READBIN;
 	return TRUE;
 }
 
@@ -1753,23 +1811,23 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 // reads Misc.dat, fills the table from it and makes it the table in use.
 BOOL FileManager::readMisc() {
 	switch (this->miscReadState) {
-	case 0:
+	case eREADMISCPROGRESS_READBIN:
 		if (!this->BeginReadFromPath("D:\\Media\\Misc\\Misc.bin", (void **)&this->miscFilesLoading->fileBuf)) {
 			return FALSE;
 		}
-		this->miscReadState = 1;
-	case 1:
+		this->miscReadState = eREADMISCPROGRESS_PARSEBIN;
+	case eREADMISCPROGRESS_PARSEBIN:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->ParseMiscBin(this->miscFilesLoading->fileBuf, this->miscFilesLoading);
-		this->miscReadState = 2;
-	case 2:
+		this->miscReadState = eREADMISCPROGRESS_READDAT;
+	case eREADMISCPROGRESS_READDAT:
 		if (!this->BeginReadFromPath("D:\\Media\\Misc\\Misc.dat", (void **)&this->miscDat)) {
 			return FALSE;
 		}
-		this->miscReadState = 3;
-	case 3:
+		this->miscReadState = eREADMISCPROGRESS_PARSEDAT;
+	case eREADMISCPROGRESS_PARSEDAT:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
@@ -1778,8 +1836,8 @@ BOOL FileManager::readMisc() {
 		this->miscDat = NULL;
 		this->miscFiles = this->miscFilesLoading;
 		this->miscFilesLoading = NULL;
-		this->miscReadState = 4;
-	case 4:
+		this->miscReadState = eREADMISCPROGRESS_DONE;
+	case eREADMISCPROGRESS_DONE:
 		return TRUE;
 	default:
 		return FALSE;
@@ -1868,6 +1926,14 @@ void FileManager::freeMisc(UINT id) {
 	}
 }
 
+// The steps of readMissionBin, in nextMissionBinReadSwitch, and of readMissionDat, in missionDatState
+enum eREADMISSIONPROGRESS {
+	eREADMISSIONPROGRESS_READ,
+	eREADMISSIONPROGRESS_PARSE,
+	eREADMISSIONPROGRESS_ADDTOLINKEDLIST,
+	eREADMISSIONPROGRESS_DONE
+};
+
 // Address: 0x00030490
 // Status: matching
 BOOL FileManager::initMissionBin(UINT id) {
@@ -1878,7 +1944,7 @@ BOOL FileManager::initMissionBin(UINT id) {
 		}
 		mission = mission->next;
 	}
-	this->nextMissionBinReadSwitch = 0;
+	this->nextMissionBinReadSwitch = eREADMISSIONPROGRESS_READ;
 	this->missionId = id;
 	mission = new LoadedMissionBin;
 	this->pendingMissionBin = mission;
@@ -1894,28 +1960,28 @@ BOOL FileManager::readMissionBin() {
 	BOOL readOk;
 	char missionBinPath[260];
 	switch (this->nextMissionBinReadSwitch) {
-	case 0:
+	case eREADMISSIONPROGRESS_READ:
 		wsprintf(missionBinPath, "D:\\Media\\Mission\\mssn%1d%1d%1d%1d.bin", ((this->missionId >> 16) / 10) % 10, (this->missionId >> 16) % 10, ((this->missionId & 0xFFFF) / 10) % 10, (this->missionId & 0xFFFF) % 10);
 		readOk = this->BeginReadFromPath(missionBinPath, (void **)&this->pendingMissionBin->buf);
 		if (!readOk) {
 			return FALSE;
 		}
-		this->nextMissionBinReadSwitch = 1;
-	case 1:
+		this->nextMissionBinReadSwitch = eREADMISSIONPROGRESS_PARSE;
+	case eREADMISSIONPROGRESS_PARSE:
 		readOk = this->FinishRead();
 		if (!readOk) {
 			return FALSE;
 		}
 		resolveMissionBinPtrs(this->pendingMissionBin->buf);
-		this->nextMissionBinReadSwitch = 2;
-	case 2:
+		this->nextMissionBinReadSwitch = eREADMISSIONPROGRESS_ADDTOLINKEDLIST;
+	case eREADMISSIONPROGRESS_ADDTOLINKEDLIST:
 		this->pendingMissionBin->ptrToNextOfPrev = this->ptrToNextOfLastMissionBin;
 		*this->ptrToNextOfLastMissionBin = this->pendingMissionBin;
 		this->ptrToNextOfLastMissionBin = &this->pendingMissionBin->next;
 		this->pendingMissionBin->id = this->missionId;
 		this->pendingMissionBin = NULL;
-		this->nextMissionBinReadSwitch = 3;
-	case 3:
+		this->nextMissionBinReadSwitch = eREADMISSIONPROGRESS_DONE;
+	case eREADMISSIONPROGRESS_DONE:
 		return TRUE;
 	default:
 		return FALSE;
@@ -1952,7 +2018,7 @@ BOOL FileManager::initMissionDat(UINT id) {
 			return FALSE;
 		}
 	}
-	this->missionDatState = 0;
+	this->missionDatState = eREADMISSIONPROGRESS_READ;
 	this->missionDatId = id;
 	this->missionDatFile = NULL;
 	this->missionDatReading = new LoadedMissionDat;
@@ -2029,14 +2095,14 @@ BOOL FileManager::readMissionDat() {
 	BOOL readOk;
 	char path[260];
 	switch (this->missionDatState) {
-	case 0:
+	case eREADMISSIONPROGRESS_READ:
 		wsprintf(path, "D:\\Media\\Mission\\mssn%1d%1d%1d%1d.dat", ((this->missionDatId >> 16) / 10) % 10, (this->missionDatId >> 16) % 10, ((this->missionDatId & 0xFFFF) / 10) % 10, (this->missionDatId & 0xFFFF) % 10);
 		readOk = this->BeginReadFromPath(path, (void **)&this->missionDatFile);
 		if (!readOk) {
 			return FALSE;
 		}
-		this->missionDatState = 1;
-	case 1:
+		this->missionDatState = eREADMISSIONPROGRESS_PARSE;
+	case eREADMISSIONPROGRESS_PARSE:
 		readOk = this->FinishRead();
 		if (!readOk) {
 			return FALSE;
@@ -2068,15 +2134,15 @@ BOOL FileManager::readMissionDat() {
 		}
 		VirtualFree(this->missionDatFile, 0, MEM_RELEASE);
 		this->missionDatFile = NULL;
-		this->missionDatState = 2;
-	case 2:
+		this->missionDatState = eREADMISSIONPROGRESS_ADDTOLINKEDLIST;
+	case eREADMISSIONPROGRESS_ADDTOLINKEDLIST:
 		this->missionDatReading->ptrToNextOfPrev = this->missionDatsTail;
 		*this->missionDatsTail = this->missionDatReading;
 		this->missionDatsTail = &this->missionDatReading->next;
 		this->missionDatReading->id = this->missionId;
 		this->missionDatReading = NULL;
-		this->missionDatState = 3;
-	case 3:
+		this->missionDatState = eREADMISSIONPROGRESS_DONE;
+	case eREADMISSIONPROGRESS_DONE:
 		return TRUE;
 	}
 	return FALSE;
