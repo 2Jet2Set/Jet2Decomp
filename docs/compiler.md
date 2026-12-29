@@ -1469,7 +1469,8 @@ use where the original keeps `step * size` in a callee-saved register.
   a C++ declaration of `std::_Uninit_fill_n` (0x17ABC0). XAPI functions declared in a C++ namespace count as throwing
   where the C functions don't: after a local with a destructor, `XAPILIB::SetEvent` forces the store of -1 unless it is
   `__declspec(nothrow)` (0x17A3E0).
-- A callee declared `throw()` takes away the state store before an inlined member destructor (0x1743B0). A member
+- A callee declared `throw()` takes away the state store before an inlined member destructor (0x1743B0) and the store
+  of -1 behind a `new` (0xC6950, whose last call is PopMatrix; no other function shows how that one is declared). A member
   destructor whose calls are proved not to throw sets no state, but a call through a member pointer always does
   (0x16E7E0). The store of -1 before a base destructor is left out when the callee is in the same file and visibly
   doesn't throw, so a missing one means the class hierarchy spans two objects (0xC2030). The scalar deleting destructor

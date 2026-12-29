@@ -62,7 +62,7 @@ void        __fastcall StoreMatrix(float * out);
 float *                GetCurrentMatrixPointer();
 void        __fastcall PushMatrix();
 void                   PushIdentityMatrix();
-void        __fastcall PopMatrix();
+void        __fastcall PopMatrix() throw();
 void                   Translate(float x, float y, float z);
 void        __fastcall TranslateCoord(float * v);
 void        __fastcall TranslateNegativeCoord(float * v);
