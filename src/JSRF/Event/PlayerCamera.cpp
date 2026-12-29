@@ -28,13 +28,13 @@ void PlayerCamera::Exec0Default() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	UINT mode = player->cameraMode;
 	if (player->lookingAround != 0) {
-		mode = 14;
+		mode = CAMMODE_FIRSTPERSON;
 	}
 	if (player->cameraRegionActive != 0) {
-		mode = 10;
+		mode = CAMMODE_CAMERAREGION;
 	}
 	if (player->sprayPlaying != 0 && player->sprayingTag != 0) {
-		mode = 13;
+		mode = CAMMODE_GRAFFITI;
 	}
 	if (mode != this->mode) {
 		if (g_modeEnterFunctions[mode] != NULL) {
@@ -245,18 +245,18 @@ void PlayerCamera::EnterGameOver() {
 void PlayerCamera::EnterChase() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	switch (this->mode) {
-	case 0:
-	case 4:
-	case 5:
-	case 6:
-	case 7:
-	case 15:
+	case CAMMODE_CUTSCENE:
+	case CAMMODE_WALLRIDE:
+	case CAMMODE_GRIND:
+	case CAMMODE_HALFPIPEAIR:
+	case CAMMODE_HANDPLANT:
+	case CAMMODE_NONE:
 		break;
-	case 9:
-	case 10:
+	case CAMMODE_LOCKON:
+	case CAMMODE_CAMERAREGION:
 		this->KeepViewYaw();
 		break;
-	case 14:
+	case CAMMODE_FIRSTPERSON:
 		if (player->placeCameraBehind != 0) {
 			this->PlaceBehindPlayer(&this->pos, &this->target);
 		}
@@ -334,16 +334,16 @@ void PlayerCamera::UpdateMoving() {
 	D3DVECTOR eye;
 	D3DVECTOR target;
 	switch (this->mode) {
-	case 5:
+	case CAMMODE_GRIND:
 		this->GrindCamera(&eye, &target);
 		break;
-	case 4:
+	case CAMMODE_WALLRIDE:
 		this->WallrideCamera(&eye, &target);
 		break;
-	case 9:
+	case CAMMODE_LOCKON:
 		this->LockOnCamera(&eye, &target);
 		break;
-	case 13:
+	case CAMMODE_GRAFFITI:
 		this->GraffitiCamera(&eye, &target);
 		break;
 	default:
@@ -351,7 +351,7 @@ void PlayerCamera::UpdateMoving() {
 		break;
 	}
 	SegmentHits hit;
-	if (player->position.y == player->groundY && this->mode == 3) {
+	if (player->position.y == player->groundY && this->mode == CAMMODE_DEFAULT) {
 		D3DVECTOR dir;
 		dir.x = this->target.x - this->pos.x;
 		dir.y = 0.0f;
@@ -362,7 +362,7 @@ void PlayerCamera::UpdateMoving() {
 		ahead.y = player->position.y - 5.0f;
 		ahead.z = dir.z * 30.0f + player->position.z;
 		if (player->speedForwards >= 0.92592591f) {
-			this->framesWithoutWall = 0;
+			this->framesAtEdge = 0;
 		}
 		if (g_collisionManager.TraceSegment(&this->stageQuery.results, &this->target, &ahead, &hit, 0x33B7, -1)) {
 			if (player->groundY > player->position.y) {   // never here
@@ -376,8 +376,8 @@ void PlayerCamera::UpdateMoving() {
 					this->cameraHeight = 0.0f;
 				}
 			}
-			this->framesWithoutWall = 0;
-		} else if (++this->framesWithoutWall > 60) {
+			this->framesAtEdge = 0;
+		} else if (++this->framesAtEdge > 60) {
 			this->cameraHeight += 0.5f;
 			if (this->cameraHeight > 30.0f) {
 				this->cameraHeight = 30.0f;
@@ -394,7 +394,7 @@ void PlayerCamera::UpdateMoving() {
 			this->cameraHeight = 0.0f;
 		}
 	}
-	if (player->placeCameraBehind != 0 && this->mode != 13) {
+	if (player->placeCameraBehind != 0 && this->mode != CAMMODE_GRAFFITI) {
 		this->PlaceBehindPlayer(&this->pos, &this->target);
 		this->finalEye = this->pos;
 		this->finalTarget = this->target;

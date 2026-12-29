@@ -354,7 +354,7 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 			actor->motionStart = (UINT *)operator new(actor->motionCount * 4);
 			actor->motionEnd = (UINT *)operator new(actor->motionCount * 4);
 			actor->motionLoop = (int *)operator new(actor->motionCount * 4);
-			actor->motionLength = (UINT *)operator new(actor->motionCount * 4);
+			actor->motionOffset = (UINT *)operator new(actor->motionCount * 4);
 			actor->motionRandom = (int *)operator new(actor->motionCount * 4);
 			actor->unused_0x50 = (UINT *)operator new(actor->motionCount * 4);
 			actor->motionSpeed = (float *)operator new(actor->motionCount * 4);
@@ -364,7 +364,7 @@ static void parseEventDatScene(FileSectionEntry * part, EventData * eventInfo, e
 			actor->motionStart[j] = *filePos++;
 			actor->motionEnd[j] = *filePos++;
 			actor->motionLoop[j] = *filePos++;
-			actor->motionLength[j] = *filePos++;
+			actor->motionOffset[j] = *filePos++;
 			actor->motionRandom[j] = *filePos++;
 			actor->unused_0x50[j] = *filePos++;
 			actor->motionSpeed[j] = *(float *)filePos++;
@@ -1397,7 +1397,7 @@ void FileManager::freeEvent(UINT id) {
 				if (actor->motionSpeed != NULL) operator delete(actor->motionSpeed);
 				if (actor->unused_0x50 != NULL) operator delete(actor->unused_0x50);
 				if (actor->motionRandom != NULL) operator delete(actor->motionRandom);
-				if (actor->motionLength != NULL) operator delete(actor->motionLength);
+				if (actor->motionOffset != NULL) operator delete(actor->motionOffset);
 				if (actor->motionLoop != NULL) operator delete(actor->motionLoop);
 				if (actor->motionEnd != NULL) operator delete(actor->motionEnd);
 				if (actor->motionStart != NULL) operator delete(actor->motionStart);

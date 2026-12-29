@@ -43,7 +43,7 @@ struct ParticleParams {
 	float     bounce;                   // 0x234
 	float     windFactor;               // 0x238
 	int       frameColumns;             // 0x23C, columns of the frames in the texture
-	int       frameRows;                // 0x240, how many frames there are
+	int       frameCount;               // 0x240
 	int       frameLength;              // 0x244, blended
 	int       randomFrame;              // 0x248
 	int       count;                    // 0x24C, number of particles

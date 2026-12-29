@@ -59,11 +59,11 @@ CPlayerBubble::CPlayerBubble(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 
 // Address: 0x00100D80
 // Status: matching
-// Draws the sprite at the player's point when it is in front of the camera and the camera is not in mode 0xE.
+// Draws the sprite at the player's point when it is in front of the camera, but not in the first-person view.
 void CPlayerBubble::DrawListDefault(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(owner->cameraId);
-	if ((camera == NULL || camera->mode != 0xE) && (this->kind != 0 || (UINT)owner->GetPlayerWord(5) > 0)) {
+	if ((camera == NULL || camera->mode != CAMMODE_FIRSTPERSON) && (this->kind != 0 || (UINT)owner->GetPlayerWord(5) > 0)) {
 		switch (phase) {
 		case eDRAWPHASE_OPAQUE1:
 		case eDRAWPHASE_SORTED1:

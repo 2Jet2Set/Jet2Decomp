@@ -320,7 +320,8 @@ enum CameraMode {
 	CAMMODE_STAGEFALL          = 11,
 	CAMMODE_TALK               = 12,
 	CAMMODE_GRAFFITI           = 13,
-	CAMMODE_FIRSTPERSON        = 14
+	CAMMODE_FIRSTPERSON        = 14,
+	CAMMODE_NONE               = 15   // of a new PlayerCamera
 };
 
 enum ItemId {

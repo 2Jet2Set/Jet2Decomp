@@ -64,8 +64,8 @@ struct EventEntityRecord {
 	UINT *   motionStart;     // 0x3C, first frame
 	UINT *   motionEnd;       // 0x40, last frame
 	int *    motionLoop;      // 0x44, 1: over and over
-	UINT *   motionLength;    // 0x48, frame of the motion that it starts with, not its length
-	int *    motionRandom;    // 0x4C, 1: motionLength is chosen at random
+	UINT *   motionOffset;    // 0x48, how far into the motion it starts, in frames of the event
+	int *    motionRandom;    // 0x4C, 1: motionOffset is chosen at random
 	UINT *   unused_0x50;
 	float *  motionSpeed;     // 0x54, frames of the motion in two frames of the event
 	UINT     sceneCount;      // 0x58, the segments in which a camera animation moves it

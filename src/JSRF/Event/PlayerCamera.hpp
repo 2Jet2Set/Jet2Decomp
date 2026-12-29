@@ -45,7 +45,7 @@ struct PlayerCamera : CDrawBase {
 	int       fpYawInput; // 0x154
 	D3DVECTOR regionEyeFrom; // 0x158, for cameraRegionMode 3
 	float     regionBlend; // 0x164, 0 to 1
-	UINT      framesWithoutWall; // 0x168, that the player stands with no ground ahead
+	UINT      framesAtEdge; // 0x168, that the player stands with no ground ahead
 	DWORD     boostTexture0; // 0x16C, the two that the scene is drawn into in turns
 	DWORD     boostTexture1; // 0x170
 	void *    miscFile;          // 0x174, the texture that distorts it

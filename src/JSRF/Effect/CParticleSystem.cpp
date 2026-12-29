@@ -451,8 +451,7 @@ void CParticleSystem::SetParams(ParticleParams params) {
 // Address: 0x0005FAF0
 // Status: matching
 // Sets the corners of the quad `quad`, with the texture coordinates of the frame that the particle
-// `index` shows; the frame moves on with its age if it has a frame length. frameRows is used as the
-// number of frames, not of rows.
+// `index` shows; the frame moves on with its age if it has a frame length.
 void CParticleSystem::SetQuad(int quad, int index) {
 	Particle * particle = this->particles[index];
 	UINT frameLength = particle->frameLength;
@@ -463,9 +462,9 @@ void CParticleSystem::SetQuad(int quad, int index) {
 	if (columns == 0) {
 		columns = 1;
 	}
-	int rows = this->params.frameRows;
-	if (rows == 0) {
-		rows = 1;
+	int frames = this->params.frameCount;
+	if (frames == 0) {
+		frames = 1;
 	}
 	float step = 1.0f / columns;
 	BYTE frame;
@@ -474,9 +473,9 @@ void CParticleSystem::SetQuad(int quad, int index) {
 	} else {
 		frame = particle->age / (int)frameLength + this->baseFrames[index];
 		if (this->params.loopFrames != 0) {
-			frame = frame % rows;
-		} else if (frame >= rows) {
-			frame = rows - 1;
+			frame = frame % frames;
+		} else if (frame >= frames) {
+			frame = frames - 1;
 		}
 	}
 	float u = (frame % columns) * step;
@@ -512,9 +511,9 @@ void CParticleSystem::SetTriangleUVs(int quad, int index) {
 	if (columns == 0) {
 		columns = 1;
 	}
-	int rows = this->params.frameRows;
-	if (rows == 0) {
-		rows = 1;
+	int frames = this->params.frameCount;
+	if (frames == 0) {
+		frames = 1;
 	}
 	float step = 1.0f / columns;
 	BYTE frame;
@@ -523,9 +522,9 @@ void CParticleSystem::SetTriangleUVs(int quad, int index) {
 	} else {
 		frame = particle->age / (int)frameLength + this->baseFrames[index];
 		if (this->params.loopFrames != 0) {
-			frame = frame % rows;
-		} else if (frame >= rows) {
-			frame = rows - 1;
+			frame = frame % frames;
+		} else if (frame >= frames) {
+			frame = frames - 1;
 		}
 	}
 	float u = (frame % columns) * step;
@@ -1430,10 +1429,10 @@ int CParticleSystem::EmitParticle() {
 	this->aliveCount++;
 	if (this->params.kind == 2 || this->params.kind == 1) {
 		if (this->params.randomFrame != 0) {
-			USHORT rows = (USHORT)this->params.frameRows;
-			g_particleRandom = (USHORT)(int)(g_fRng.get() * (float)rows);
-			if (g_particleRandom >= rows) {
-				g_particleRandom = rows - 1;
+			USHORT frames = (USHORT)this->params.frameCount;
+			g_particleRandom = (USHORT)(int)(g_fRng.get() * (float)frames);
+			if (g_particleRandom >= frames) {
+				g_particleRandom = frames - 1;
 			}
 			this->baseFrames[index] = (BYTE)g_particleRandom;
 		} else {

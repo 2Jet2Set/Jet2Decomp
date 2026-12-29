@@ -598,10 +598,10 @@ int CEventPlayer::MotionFrames(int entity, int frame, int * indices, float * fra
 			if (animation == NULL) {
 				return 0;
 			}
-			int ticks = record->motionLength[index] - record->motionStart[index] + frame;
+			int ticks = record->motionOffset[index] - record->motionStart[index] + frame;
 			if (record->motionLoop[index] != 0) {
 				if (record->motionStart[index] == record->motionEnd[index]) {
-					frames[i] = (float)record->motionLength[index];
+					frames[i] = (float)record->motionOffset[index];
 				} else {
 					int period = (int)((float)(animation->frames * 2) / speed);
 					frames[i] = (float)(ticks % period) * speed * 0.5f;
@@ -2497,7 +2497,7 @@ void CEventPlayer::LoadEventData(void * unused) {
 		EventEntity * actor = this->entities[i];
 		for (UINT j = 0; j < actor->record->motionCount; j++) {
 			if (this->data->motions[actor->record->motions[j]] != NULL && actor->record->motionRandom[j] != 0) {
-				actor->record->motionLength[j] = (UINT)(g_fRng.get() * (float)(this->data->motions[actor->record->motions[j]])->frames);
+				actor->record->motionOffset[j] = (UINT)(g_fRng.get() * (float)(this->data->motions[actor->record->motions[j]])->frames);
 			}
 		}
 	}

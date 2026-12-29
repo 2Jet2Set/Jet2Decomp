@@ -42,7 +42,7 @@ extern CQuadBatch * g_quadBatch;
 PlayerCamera::PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldValue, PlayerSetup * setup) :
 	CDrawBase(parent, index, bitfieldValue) {
 	this->viewportIndex = setup->screenIndex;
-	this->mode = 15;
+	this->mode = CAMMODE_NONE;
 	new CSunFlareSpawner(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0);
 	this->windowID = MakeWindow(this);
 	SetWindowPartFlags(this->windowID, ~g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), FALSE);
@@ -51,7 +51,7 @@ PlayerCamera::PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldVal
 	this->eyePushedIn = 0;
 	this->cameraHeight = 0.0f;
 	this->eyeDistanceXZ = 1.0f;
-	this->framesWithoutWall = 0;
+	this->framesAtEdge = 0;
 	this->lockOnYaw = 0;
 	this->boostTexture0 = g_lpActMan->m_renderTargetKey0;
 	this->boostTexture1 = g_lpActMan->m_renderTargetKey1;
