@@ -19,6 +19,7 @@ fills silence and a list of ranges that are silent.
 
 #include "ClassFactory.hpp"
 #include "Controller.hpp"
+#include "StreamParams.hpp"
 #include <list>
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
@@ -37,20 +38,6 @@ extern const IID IID_IMemoryBuffer;     // the interface id of the second interf
 #define XMO_REWIND  0x08           // read from the start
 #define XMO_FILL    0x10           // fill what is not delivered with silence (read), or fill instead of copy (write)
 #define XMO_STREAM  0x20           // the other side is a stream object, not a pointer
-
-// The parameters block of SetParams and GetParams (0x28 bytes); flags select the members.
-struct StreamParams {
-	DWORD size;            // 0x00 0x28
-	DWORD flags;           // 0x04 1 windowStart, 2 limit, 4 loopCount, 8 loopStart, 0x10 loopEnd, 0x20 silence, 0x40 loopIndex, 0x80 blockAlign
-	DWORD windowStart;       // 0x08 stream +0x50
-	DWORD limit;           // 0x0C stream +0x58 (the end of the readable data; zero means the length)
-	DWORD loopCount;       // 0x10 stream +0x38 (-1 loops forever)
-	DWORD loopStart;       // 0x14 stream +0x40
-	DWORD loopEnd;         // 0x18 stream +0x48 (zero means the length)
-	DWORD loopIndex;       // 0x1C stream +0x3C
-	BYTE  silence;         // 0x20 stream +0x60
-	DWORD blockAlign;      // 0x24 stream +0x64
-};
 
 // ---- the range list ----
 
@@ -142,7 +129,7 @@ struct CMemStream : public CMemStreamBase {
 	ULONGLONG     loopStart;        // 0x40
 	ULONGLONG     loopEnd;          // 0x48 zero means the length
 	ULONGLONG     windowStart;      // 0x50
-	ULONGLONG     limit;            // 0x58 the end of the readable data, zero means the length
+	ULONGLONG     windowEnd;        // 0x58 the end of the readable data, zero means the length
 	BYTE          silence;          // 0x60 the byte that fills silence
 	DWORD         blockAlign;       // 0x64
 	SilentRangeList ranges;           // 0x68 the silent ranges

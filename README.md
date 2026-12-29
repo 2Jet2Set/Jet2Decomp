@@ -18,8 +18,8 @@ Shoutout KeybadeBlox and co, for their JSRF research and getting the decomp star
 | --- | ---: |
 | Objects finished | 818 of 818 (100.0%) |
 | Functions matched | 7,734 of 7,734 (100.0%) |
-| AI slop functions | 155 |
-| Other fake layout | 163 |
+| AI slop functions | 151 |
+| Other fake layout | 156 |
 | Linked XBE bytes matched | 1,750,261 of 1,750,261 (100.0%) |
 <!-- /progress -->
 

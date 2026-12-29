@@ -21,46 +21,10 @@ one group).
 #include <string.h>
 #include "ClassFactory.hpp"
 #include <xtl.h>
+#include "ISoundObject.hpp"
 
 struct CSoundManager;
-struct SoundCreationRecord;
-struct SoundObject;
-struct SoundParameters;
 struct SoundSetup;
-
-// The interface of the sound objects, CSoundBuffer and CStreamSound (only the slots called here are typed).
-// Layout: stand-in (CSoundBuffer and CStreamSound are cast to it where they would derive from it)
-struct SoundObject {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
-	virtual ULONG __stdcall AddRef() = 0;                 // 0x04
-	virtual ULONG __stdcall Release() = 0;                // 0x08
-	virtual HRESULT __stdcall InitFromDesc(SoundCreationRecord * record) = 0;   // 0x0C initializes from a creation record
-	virtual void __stdcall GetBufferInfo() = 0;
-	virtual HRESULT __stdcall MakeCopy(DWORD a) = 0;
-	virtual HRESULT __stdcall FillParams(DWORD a) = 0;
-	virtual HRESULT __stdcall ApplyParams(SoundParameters * params) = 0;
-	virtual HRESULT __stdcall UpdatePlayback() = 0;
-	virtual HRESULT __stdcall GetStateFlags(DWORD * a) = 0;
-	virtual HRESULT __stdcall StartPlaying(DWORD a) = 0;
-	virtual HRESULT __stdcall StopPlayback(DWORD a) = 0;
-	virtual HRESULT __stdcall SetPlayPosition(DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall SetVolumeRange(DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall CreateNotifiedBuffer() = 0;
-	virtual HRESULT __stdcall Reset() = 0;
-	virtual HRESULT __stdcall SetFormat(DWORD a) = 0;
-	virtual HRESULT __stdcall GetFormat(DWORD a) = 0;
-	virtual HRESULT __stdcall NotImplemented(DWORD a) = 0;         // 0x48 the stub of the sound objects (E_NOTIMPL, CSoundBuffer slot 18)
-	virtual HRESULT __stdcall SetPaused(DWORD a) = 0;
-	virtual HRESULT __stdcall GetPlayPosition(DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall AddBlock(SoundCreationRecord * record) = 0;
-	virtual HRESULT __stdcall AddQueueEntry(DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall StartQueueEntry(DWORD flags) = 0;
-	virtual HRESULT __stdcall GetNextBlockIndex(DWORD a) = 0;
-	virtual HRESULT __stdcall SetNextBlock(DWORD a) = 0;
-	virtual HRESULT __stdcall SetNotifyDescription(DWORD a) = 0;
-	virtual HRESULT __stdcall GetNotifyDescription(DWORD a) = 0;
-	virtual HRESULT __stdcall GetLength(DWORD a, DWORD b) = 0;
-};
 
 // The description of a sound object handed to the manager's slot 5
 #include "SoundCreationEntry.hpp"
@@ -86,40 +50,8 @@ struct SoundSetup {
 // uninitialized copy of the previous object's vectors.
 DWORD * __cdecl CopyPointers(DWORD * from, DWORD * to, DWORD * dest);
 
-// The image names the vector's instantiations CSoundBuffer, so the element type is that class.
-struct CSoundBuffer;
-typedef std::vector<CSoundBuffer *> SoundObjectVector;
+typedef std::vector<ISoundObject *> SoundObjectVector;
 typedef std::vector<SoundObjectVector> SoundGroupList;
-
-// The creation record the manager builds from it for the sound object's slot 3 (0x23C bytes):
-// SoundDesc of CSoundBuffer.hpp (which the sound objects keep), written out here with the
-// fields this object fills.
-// It is 8 byte aligned on the stack (and esp, -8).
-struct SoundCreationRecord {
-	DWORD size;             // 0x00 0x23C
-	DWORD flags;            // 0x04
-	LPDIRECTSOUND directSound; // 0x08
-	DWORD bufferFlags;         // 0x0C
-	union {
-		struct {
-			union {
-				DWORD moduleOrData;           // 0x10
-				SoundObject * object;         // 0x10 the object it is made from (flag 0x8000)
-			};
-			DWORD typeOrSize;            // 0x14
-			DWORD nameOrData;            // 0x18
-			WORD  language;           // 0x1C
-		};
-		char directory[0x104];  // 0x10
-	};
-	char fileName[0x104];   // 0x114
-	DWORD regionLength;        // 0x218
-	DWORD algorithmGuid[4]; // 0x21C
-	DWORD format;                    // 0x22C
-	DWORD unused_0x230;        // 0x230
-	DWORD startFlags;      // 0x234
-	DWORD copyCount;              // 0x238
-};
 
 struct CSoundManager {
 	// IUnknown
@@ -129,35 +61,35 @@ struct CSoundManager {
 	virtual HRESULT __stdcall InitSounds(LPDIRECTSOUND directSound, SoundSetup * setup);   // slot 3
 	virtual HRESULT __stdcall UpdatePlayback();                                         // slot 4
 	virtual HRESULT __stdcall CreateSound(SoundCreationEntry * desc);                     // slot 5
-	virtual HRESULT __stdcall EnterSound(UINT index, IUnknown * sound);             // slot 6: enters a sound object
-	virtual HRESULT __stdcall GetSound(UINT index, SoundObject * * out);        // slot 7
-	virtual HRESULT __stdcall RemoveSound(SoundObject * item);                     // slot 8
-	virtual HRESULT __stdcall MakeCopy(SoundObject * item, DWORD out);      // slot 9
-	virtual HRESULT __stdcall AddSoundToGroup(UINT group, IUnknown * sound);             // slot 10: enters a sound object into a group
-	virtual HRESULT __stdcall RemoveSoundFromGroups(IUnknown * sound);                         // slot 11: removes it from the groups
-	virtual HRESULT __stdcall FillParams(DWORD index, DWORD params);               // slot 12
-	virtual HRESULT __stdcall ApplyParams(int index, SoundParameters * params);                 // slot 13
+	virtual HRESULT __stdcall EnterSound(UINT index, ISoundObject * sound);            // slot 6: enters a sound object
+	virtual HRESULT __stdcall GetSound(UINT index, ISoundObject * * out);        // slot 7
+	virtual HRESULT __stdcall RemoveSound(ISoundObject * item);                     // slot 8
+	virtual HRESULT __stdcall MakeCopy(ISoundObject * item, ISoundObject * * out);      // slot 9
+	virtual HRESULT __stdcall AddSoundToGroup(UINT group, ISoundObject * sound);            // slot 10: enters a sound object into a group
+	virtual HRESULT __stdcall RemoveSoundFromGroups(ISoundObject * sound);                        // slot 11: removes it from the groups
+	virtual HRESULT __stdcall FillParams(DWORD index, SoundParameters * params);               // slot 12
+	virtual HRESULT __stdcall ApplyParams(int index, const SoundParameters * params);                 // slot 13
 	virtual HRESULT __stdcall GetStateFlags(DWORD index, DWORD * flags);               // slot 14
 	virtual HRESULT __stdcall StartPlaying(int index, DWORD flags);                 // slot 15
 	virtual HRESULT __stdcall StopPlayback(int index, DWORD flags);                 // slot 16
-	virtual HRESULT __stdcall SetPlayPosition(int index, DWORD ms, DWORD origin); // slot 17
-	virtual HRESULT __stdcall SetVolumeRange(int index, DWORD minVolume, DWORD maxVolume);  // slot 18
+	virtual HRESULT __stdcall SetPlayPosition(int index, int ms, int origin); // slot 17
+	virtual HRESULT __stdcall SetVolumeRange(int index, int minVolume, int maxVolume);  // slot 18
 	virtual HRESULT __stdcall CreateNotifiedBuffer(int index);                       // slot 19
 	virtual HRESULT __stdcall Reset(int index);                                // slot 20
-	virtual HRESULT __stdcall SetFormat(int index, DWORD format);                 // slot 21
-	virtual HRESULT __stdcall GetFormat(DWORD index, DWORD format);               // slot 22
+	virtual HRESULT __stdcall SetFormat(int index, const WAVEFORMATEX * format);                 // slot 21
+	virtual HRESULT __stdcall GetFormat(DWORD index, WAVEFORMATEX * * format);               // slot 22
 	virtual HRESULT __stdcall CallNotImplemented(int index, DWORD value);                       // slot 23
 	virtual HRESULT __stdcall SetPaused(int index, DWORD paused);                 // slot 24
-	virtual HRESULT __stdcall GetPlayPosition(DWORD index, DWORD position, DWORD flags); // slot 25
-	virtual HRESULT __stdcall ApplyParamsToGroup(UINT group, SoundParameters * params);                // slot 26
-	virtual HRESULT __stdcall AddBlock(DWORD index, SoundCreationRecord * record);   // slot 27
-	virtual HRESULT __stdcall AddQueueEntry(DWORD index, DWORD offset, DWORD flags);   // slot 28
+	virtual HRESULT __stdcall GetPlayPosition(DWORD index, LONGLONG * position, DWORD flags); // slot 25
+	virtual HRESULT __stdcall ApplyParamsToGroup(UINT group, const SoundParameters * params);                // slot 26
+	virtual HRESULT __stdcall AddBlock(DWORD index, const SoundDesc * desc);   // slot 27
+	virtual HRESULT __stdcall AddQueueEntry(DWORD index, int offset, DWORD flags);   // slot 28
 	virtual HRESULT __stdcall StartQueueEntry(DWORD index, DWORD flags);               // slot 29
-	virtual HRESULT __stdcall GetNextBlockIndex(DWORD index, DWORD block);             // slot 30
-	virtual HRESULT __stdcall SetNextBlock(DWORD index, DWORD block);                  // slot 31
-	virtual HRESULT __stdcall SetNotifyDescription(DWORD index, DWORD description);               // slot 32
-	virtual HRESULT __stdcall GetNotifyDescription(DWORD index, DWORD description);               // slot 33
-	virtual HRESULT __stdcall GetLength(DWORD index, DWORD length, DWORD flags);   // slot 34
+	virtual HRESULT __stdcall GetNextBlockIndex(DWORD index, UINT * block);             // slot 30
+	virtual HRESULT __stdcall SetNextBlock(DWORD index, UINT block);                  // slot 31
+	virtual HRESULT __stdcall SetNotifyDescription(DWORD index, const NotifyDescription * description);               // slot 32
+	virtual HRESULT __stdcall GetNotifyDescription(DWORD index, NotifyDescription * description);               // slot 33
+	virtual HRESULT __stdcall GetLength(DWORD index, LONGLONG * length, DWORD flags);   // slot 34
 	virtual ~CSoundManager();                                                          // slot 35: 0x0016B180 with the scalar deleting destructor 0x0016B5C0
 
 	CSoundManager(IUnknown * outer);                                                   // 0x0016B100
@@ -217,9 +149,6 @@ struct CMGameSound8Factory {
 // allocator at +0); this instance has its own _Xlen, _Insert_n and resize in this object.
 typedef std::vector<CSoundManager *> SoundManagerVector;
 
-// The file object OpenStream opens (IFileStream of CWave.hpp).
-struct IFileStream;
-extern "C" HRESULT __stdcall OpenStream(DWORD a, DWORD b, const char * path, DWORD d, DWORD e, IFileStream * * file, DWORD g);
 int __stdcall LoadEffectsImage(DWORD * soundSystem, char * fpath, UINT * location);
 
 // The sound system is a COM style class with two bases, both pure interfaces without data: the
@@ -258,29 +187,29 @@ struct CMGameSound8 : public CMGameSound8Base {
 	virtual HRESULT __stdcall GetSpeakerConfig(DWORD * config);                         // 0x001684E0 slot 9
 	// slot 10: E_NOTIMPL, the body 0x001504B0 of MGameGL.cpp (folded), written here as the same code
 	virtual HRESULT __stdcall NotImplemented(DWORD value) { return 0x80004001; }
-	virtual HRESULT __stdcall FillSoundParams(UINT index, DWORD a, DWORD b);   // 0x001685B0 forwards to slot 0x30
-	virtual HRESULT __stdcall ApplySoundParams(UINT index, DWORD a, SoundParameters * b);   // 0x00168610 forwards to slot 0x34
-	virtual HRESULT __stdcall GetSoundState(UINT index, DWORD a, DWORD * b);   // 0x00168670 forwards to slot 0x38
-	virtual HRESULT __stdcall StartSound(UINT index, DWORD a, DWORD b);   // 0x001686D0 forwards to slot 0x3C
-	virtual HRESULT __stdcall StopSoundItem(UINT index, DWORD a, DWORD b);   // 0x00168730 forwards to slot 0x40
-	virtual HRESULT __stdcall SetSoundPlayPosition(UINT index, DWORD a, DWORD b, DWORD c); // 0x00168790 forwards to slot 0x44
-	virtual HRESULT __stdcall SetSoundVolumeRange(UINT index, DWORD a, DWORD b, DWORD c);   // 0x00168850 forwards to slot 0x48
-	virtual HRESULT __stdcall CreateNotifiedSoundBuffer(UINT index, DWORD a); // 0x001688B0 forwards to slot 0x4C
-	virtual HRESULT __stdcall ResetSound(UINT index, DWORD a);   // 0x00168910 forwards to slot 0x50
-	virtual HRESULT __stdcall SetSoundFormat(UINT index, DWORD a, DWORD b);   // 0x00168970 forwards to slot 0x54
-	virtual HRESULT __stdcall GetSoundFormat(UINT index, DWORD a, DWORD b);   // 0x001689D0 forwards to slot 0x58
-	virtual HRESULT __stdcall ForwardNotImplemented(UINT index, DWORD a, DWORD b);         // 0x00168A30 forwards to slot 0x5C
-	virtual HRESULT __stdcall PauseSound(UINT index, DWORD a, DWORD b);   // 0x00168A90 forwards to slot 0x60
-	virtual HRESULT __stdcall GetSoundPlayPosition(UINT index, DWORD a, DWORD b, DWORD c); // 0x001687F0 slot 24, forwards to slot 0x64
-	virtual HRESULT __stdcall ApplyGroupParams(UINT index, DWORD a, SoundParameters * b);   // 0x00168B60 forwards to slot 0x68
-	virtual HRESULT __stdcall AddSoundBlock(UINT index, DWORD a, SoundCreationRecord * b);   // 0x00168BC0 forwards to slot 0x6C
-	virtual HRESULT __stdcall AddSoundQueueEntry(UINT index, DWORD a, DWORD b, DWORD c);   // 0x00168C20 forwards to slot 0x70
-	virtual HRESULT __stdcall StartSoundQueueEntry(UINT index, DWORD a, DWORD b);   // 0x00168C80 forwards to slot 0x74
-	virtual HRESULT __stdcall GetSoundNextBlockIndex(UINT index, DWORD a, DWORD b); // 0x00168CE0 forwards to slot 0x78
-	virtual HRESULT __stdcall SetSoundNextBlock(UINT index, DWORD a, DWORD b);      // 0x00168D40 forwards to slot 0x7C
-	virtual HRESULT __stdcall SetSoundNotifyDescription(UINT index, DWORD a, DWORD b);   // 0x00168DA0 forwards to slot 0x80
-	virtual HRESULT __stdcall GetSoundNotifyDescription(UINT index, DWORD a, DWORD b);   // 0x00168E00 forwards to slot 0x84
-	virtual HRESULT __stdcall GetSoundLength(UINT index, DWORD a, DWORD b, DWORD c);   // 0x00168E60 forwards to slot 0x88
+	virtual HRESULT __stdcall FillSoundParams(UINT index, UINT sound, SoundParameters * params);   // 0x001685B0 forwards to slot 0x30
+	virtual HRESULT __stdcall ApplySoundParams(UINT index, UINT sound, const SoundParameters * params);   // 0x00168610 forwards to slot 0x34
+	virtual HRESULT __stdcall GetSoundState(UINT index, UINT sound, DWORD * flags);   // 0x00168670 forwards to slot 0x38
+	virtual HRESULT __stdcall StartSound(UINT index, UINT sound, DWORD flags);   // 0x001686D0 forwards to slot 0x3C
+	virtual HRESULT __stdcall StopSoundItem(UINT index, UINT sound, DWORD flags);   // 0x00168730 forwards to slot 0x40
+	virtual HRESULT __stdcall SetSoundPlayPosition(UINT index, UINT sound, int ms, int origin); // 0x00168790 forwards to slot 0x44
+	virtual HRESULT __stdcall SetSoundVolumeRange(UINT index, UINT sound, int minVolume, int maxVolume);   // 0x00168850 forwards to slot 0x48
+	virtual HRESULT __stdcall CreateNotifiedSoundBuffer(UINT index, UINT sound); // 0x001688B0 forwards to slot 0x4C
+	virtual HRESULT __stdcall ResetSound(UINT index, UINT sound);   // 0x00168910 forwards to slot 0x50
+	virtual HRESULT __stdcall SetSoundFormat(UINT index, UINT sound, const WAVEFORMATEX * format);   // 0x00168970 forwards to slot 0x54
+	virtual HRESULT __stdcall GetSoundFormat(UINT index, UINT sound, WAVEFORMATEX * * format);   // 0x001689D0 forwards to slot 0x58
+	virtual HRESULT __stdcall ForwardNotImplemented(UINT index, UINT sound, DWORD value);         // 0x00168A30 forwards to slot 0x5C
+	virtual HRESULT __stdcall PauseSound(UINT index, UINT sound, DWORD paused);   // 0x00168A90 forwards to slot 0x60
+	virtual HRESULT __stdcall GetSoundPlayPosition(UINT index, UINT sound, LONGLONG * position, DWORD flags); // 0x001687F0 slot 24, forwards to slot 0x64
+	virtual HRESULT __stdcall ApplyGroupParams(UINT index, UINT group, const SoundParameters * params);   // 0x00168B60 forwards to slot 0x68
+	virtual HRESULT __stdcall AddSoundBlock(UINT index, UINT sound, const SoundDesc * desc);   // 0x00168BC0 forwards to slot 0x6C
+	virtual HRESULT __stdcall AddSoundQueueEntry(UINT index, UINT sound, int offset, DWORD flags);   // 0x00168C20 forwards to slot 0x70
+	virtual HRESULT __stdcall StartSoundQueueEntry(UINT index, UINT sound, DWORD flags);   // 0x00168C80 forwards to slot 0x74
+	virtual HRESULT __stdcall GetSoundNextBlockIndex(UINT index, UINT sound, UINT * block); // 0x00168CE0 forwards to slot 0x78
+	virtual HRESULT __stdcall SetSoundNextBlock(UINT index, UINT sound, UINT block);      // 0x00168D40 forwards to slot 0x7C
+	virtual HRESULT __stdcall SetSoundNotifyDescription(UINT index, UINT sound, const NotifyDescription * description);   // 0x00168DA0 forwards to slot 0x80
+	virtual HRESULT __stdcall GetSoundNotifyDescription(UINT index, UINT sound, NotifyDescription * description);   // 0x00168E00 forwards to slot 0x84
+	virtual HRESULT __stdcall GetSoundLength(UINT index, UINT sound, LONGLONG * length, DWORD flags);   // 0x00168E60 forwards to slot 0x88
 	virtual HRESULT __stdcall CopySoundItem(UINT managerIndex, UINT itemIndex, UINT targetIndex);   // 0x00168260 slot 34
 	virtual HRESULT __stdcall QueryDirectSound(const IID * riid, void * * out);     // 0x00168400, ISoundDirectSound's slot 3
 	virtual ~CMGameSound8();                                                // 0x00168F60, slot 35: scalar deleting destructor 0x001690A0

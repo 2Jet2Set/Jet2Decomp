@@ -6,6 +6,7 @@ MUSASHI, 0x00176150-0x0017669D: the class factory of the stream objects of the s
 
 #include "fold_StreamFactoryEntries.h"
 #include "StreamFactory.hpp"
+#include "CWave.hpp"
 
 // The factory's constructor, defined where the factory is made (StreamFactory.cpp has why).
 inline CMFile2Factory::CMFile2Factory() : outer(NULL), refCnt(1) {
@@ -132,12 +133,12 @@ HRESULT __stdcall CreateStreamInstance(const IID * clsid, IUnknown * outer, DWOR
 // The entry point that makes the object of the interface 0x001E3F44 (the class CFileStream)
 // and initializes it with the five arguments (slot 3); the object is released again when that
 // fails. A copy of OpenWave.
-extern "C" HRESULT __stdcall OpenStream(DWORD a, const char * directory, const char * name, DWORD size, DWORD flags, IUnknown * * out, IUnknown * outer) {
+extern "C" HRESULT __stdcall OpenStream(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IFileStream * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
 		hr = CreateStreamInstance(&CLSID_MFile2, outer, 1, &IID_IFileStream, (void * *)out);
 		if (hr >= 0) {
-			hr = ((CFileStream *)*out)->Open(a, directory, name, size, flags);
+			hr = (*out)->Open(module, directory, name, size, flags);
 			if (hr < 0) {
 				if (*out != NULL) {
 					(*out)->Release();

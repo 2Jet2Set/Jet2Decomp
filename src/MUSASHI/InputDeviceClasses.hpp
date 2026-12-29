@@ -41,7 +41,7 @@ struct CInputTracker {
 	int doublePress[256];                  // 0x514 frames since the press, 0 past the double press time, negative on a double press
 	DWORD dataSize;                        // 0x914 the size of the state of the device
 	DWORD countersSize;                       // 0x918
-	DIDeviceCaps caps;                    // 0x91C
+	DIDEVCAPS caps;                    // 0x91C
 	DWORD idleFrames;                      // 0x948 frames since anything changed
 	int doublePressTime;                   // 0x94C the frames a double press may take (default 0x14)
 };

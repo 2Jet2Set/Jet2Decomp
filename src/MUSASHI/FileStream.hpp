@@ -4,16 +4,13 @@ library, vtable 0x001E4020 (19 slots), the class the class factory CMFile2Factor
 interface 0x001E3F44 and the file reader of CWave (CMRIFFFile) reads its data through.
 OpenStream (StreamFactory.cpp) makes it.
 
-The slots are those of IFileStream (CWave.hpp, not included: it declares a second
-CMemStream): open (slot 3), read, seek, position,
+The slots are those of IFileStream (CWave.hpp): open (slot 3), read, seek, position,
 length, name, and so on. The object passes every call on to one of two inner streams: a memory
 stream (IMemoryStream of CMemStream, +0x0C, made by CreateMemStreamFromBuffer from a buffer) or a file stream
 (CLoopingStream, +0x10, opened with a path). A read that carries the flag 0x20
 is asynchronous: it records the request (+0x24 to +0x34) and resumes a thread (+0x14) whose
 callback (0x00178280) calls ReadNextChunk, which reads one chunk (+0x38 bytes) per tick and signals
-the event objects +0x18 and +0x1C when it is done. The objects at +0x14, +0x18, +0x1C and +0x20
-are made by StartAlertableThread and MakeEventGroup and are only used through a few
-slots, typed here by the slots the code calls.
+the event objects +0x18 and +0x1C when it is done.
 */
 
 #ifndef FILESTREAM_HPP
@@ -21,53 +18,14 @@ slots, typed here by the slots the code calls.
 
 #include "ClassFactory.hpp"
 #include "CMemStream.hpp"
+#include "CAlertableThread.hpp"
 
 #define HRESULT_BUSY 0x800700AAL
 
 extern LONG g_streamObjectCount;          // [.data] the number of stream objects alive (all classes of the factory)
 extern const IID IID_IFileStream;     // the interface id of the stream
 
-struct ExtStreamParams;                 // the 0x28 or 0x30 byte description of slots 10 and 11 (CWave.hpp)
 struct CFileStream;
-
-// The objects at +0x14 (the thread that reads), +0x18, +0x1C and +0x20 (events), as far as the
-// object uses them: the slot numbers are those of the calls.
-// Layout: stand-in (one made-up interface cast over both the event groups and the thread, where their classes belong)
-struct __declspec(novtable) ISyncObject {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
-	virtual ULONG __stdcall AddRef() = 0;
-	virtual ULONG __stdcall Release() = 0;
-	virtual HRESULT __stdcall MakeEvent() = 0;
-	virtual HRESULT __stdcall GetEvent() = 0;
-	virtual HRESULT __stdcall Wait(DWORD timeout, DWORD b) = 0;     // 0x14 wait
-	virtual HRESULT __stdcall SetEventTree(DWORD a) = 0;                    // 0x18
-	virtual HRESULT __stdcall ResetEventTree(DWORD a) = 0;                    // 0x1C
-	virtual HRESULT __stdcall AddChild() = 0;
-	virtual HRESULT __stdcall GetChild() = 0;
-	virtual HRESULT __stdcall Resume() = 0;                           // 0x28
-	virtual HRESULT __stdcall Suspend() = 0;                           // 0x2C
-};
-
-// The file stream (CLoopingStream, vtable 0x001E3FE4, 15 slots with the scalar deleting destructor):
-// the slots of IFileStream, except that the slot 3 opens a path and the slots 12 and 13 add
-// and remove silent ranges (as the memory stream's slots 14 and 15 do).
-// Layout: stand-in (a second declaration of CLoopingStream's slots, cast over it where the class belongs)
-struct __declspec(novtable) ILoopingStream {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
-	virtual ULONG __stdcall AddRef() = 0;
-	virtual ULONG __stdcall Release() = 0;
-	virtual HRESULT __stdcall Open(const char * path) = 0;                                      // 0x0C
-	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags) = 0;   // 0x10 read
-	virtual HRESULT __stdcall Seek(int offset, DWORD origin) = 0;                              // 0x14 seek
-	virtual HRESULT __stdcall GetPosition(ULONGLONG * position) = 0;                                   // 0x18
-	virtual HRESULT __stdcall GetLength(ULONGLONG * length) = 0;                                     // 0x1C
-	virtual HRESULT __stdcall GetName(char * name, DWORD size) = 0;                                // 0x20
-	virtual HRESULT __stdcall SetLength(DWORD a) = 0;                                                // 0x24
-	virtual HRESULT __stdcall SetDescription(ExtStreamParams * desc) = 0;                                      // 0x28
-	virtual HRESULT __stdcall GetDescription(ExtStreamParams * desc) = 0;                                      // 0x2C
-	virtual HRESULT __stdcall AddRange(SilentRange * range) = 0;                                  // 0x30
-	virtual HRESULT __stdcall RemoveRange(SilentRange * range) = 0;                                  // 0x34
-};
 
 // The looping stream the factories of this library make
 #include "LoopingStream.hpp"
@@ -86,8 +44,6 @@ struct OpenDesc {
 	};
 };
 
-extern "C" HRESULT __stdcall StartAlertableThread(ISyncObject * sync, int (__stdcall * callback)(DWORD, DWORD, CFileStream *), CFileStream * param, DWORD zero, ISyncObject * * out, DWORD zero2);
-extern "C" HRESULT __stdcall MakeEventGroup(DWORD attributes, DWORD manualReset, DWORD initialState, DWORD eventName, ISyncObject * * out, DWORD e);
 HRESULT __stdcall CreateMemStreamFromBuffer(void * buffer, DWORD length, IMemoryStream * * out, IUnknown * outer);
 
 // The stream object. Members are __stdcall (the object is the first stack argument).
@@ -103,20 +59,20 @@ struct CFileStream {
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall Open(DWORD a, const char * directory, const char * name, DWORD size, DWORD flags);   // slot 3: open
+	virtual HRESULT __stdcall Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags);   // slot 3: open
 	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags);   // slot 4: read
 	virtual HRESULT __stdcall Seek(int offset, DWORD origin);           // slot 5
 	virtual HRESULT __stdcall GetPosition(ULONGLONG * position);               // slot 6
 	virtual HRESULT __stdcall GetLength(ULONGLONG * length);                 // slot 7
 	virtual HRESULT __stdcall GetName(char * name, DWORD size);            // slot 8
-	virtual HRESULT __stdcall SetLength(DWORD a);                            // slot 9
-	virtual HRESULT __stdcall SetParameters(ExtStreamParams * desc);                  // slot 10
-	virtual HRESULT __stdcall GetParameters(ExtStreamParams * desc);                  // slot 11
+	virtual HRESULT __stdcall SetLength(ULONGLONG * length);                 // slot 9
+	virtual HRESULT __stdcall SetParams(ExtStreamParams * desc);                  // slot 10
+	virtual HRESULT __stdcall GetParams(ExtStreamParams * desc);                  // slot 11
 	virtual HRESULT __stdcall AddRange(SilentRange * range);                  // slot 12
 	virtual HRESULT __stdcall RemoveRange(SilentRange * range);              // slot 13
 	virtual HRESULT __stdcall GetStatus(DWORD * status);                     // slot 14
-	virtual HRESULT __stdcall PollRequest(DWORD timeout);                      // slot 15
-	virtual HRESULT __stdcall FinishRequest();                                   // slot 16
+	virtual HRESULT __stdcall Poll(DWORD timeout);                      // slot 15
+	virtual HRESULT __stdcall Finish();                                   // slot 16
 	virtual HRESULT __stdcall SetRunning(DWORD start);                        // slot 17
 	virtual ~CFileStream();                                                    // slot 18: 0x00178BF0 scalar deleting destructor
 
@@ -129,11 +85,11 @@ struct CFileStream {
 	IUnknown * outer;          // 0x04
 	ULONG refCnt;              // 0x08
 	IMemoryStream * memStream;   // 0x0C
-	ILoopingStream * fileStream;      // 0x10
-	ISyncObject * readThread;    // 0x14
-	ISyncObject * doneEvent;      // 0x18
-	ISyncObject * busyEvent;       // 0x1C
-	ISyncObject * finishEvent;       // 0x20
+	CLoopingStream * fileStream; // 0x10
+	CAlertableThread * readThread; // 0x14 reads the chunks of an asynchronous request
+	CEventGroup * doneEvent;   // 0x18 set when a request is done
+	CEventGroup * busyEvent;   // 0x1C set while one runs
+	CEventGroup * finishEvent; // 0x20
 	BYTE * requestBuffer;      // 0x24 the destination of the asynchronous read
 	DWORD requestSize;         // 0x28
 	DWORD * requestDone;       // 0x2C

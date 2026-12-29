@@ -453,35 +453,32 @@ inline HRESULT __stdcall MCreateIndexBuffer(UINT Length, DWORD Usage, D3DFORMAT 
 
 // Address: 0x0014D4C0
 // Status: matching
-// Quality: stand-in (the usage is built in one variable and copied to a second only for the registers)
 // The guard on the counts wraps the body with the failure return last: the original jumps to
-// that return at the end after the pushes. The usage is built in one variable (flagsUsage, eax)
-// and copied into the one the buffers use (usage, ebx), which gives the original's mov ebx, eax
-// and puts the result in edi. The buffers are created through inline wrappers, as d3d8.h's
+// that return at the end after the pushes. The buffers are created through inline wrappers, as d3d8.h's
 // device methods are; calling D3DDevice_CreateVertexBuffer directly rotates the scratch registers after the call
 // by one (vertexBuffer in edx instead of eax).
 // Creates the vertex buffer (vertexCount vertices of the format) and the index buffer
 // (indexCount 16-bit indices) on the device and registers the object. Bit 0 of flags asks for
-// write-only buffers (0x200), bit 3 for 0x40; a format with its low bits 4 clears the usage.
+// dynamic buffers, bit 3 for point sprites; transformed vertices (XYZRHW) take no usage at all.
 HRESULT CVertexBuffer::CreateBuffers(DWORD format, UINT vertexCount, UINT indexCount, DWORD flags) {
 	if ((vertexCount | indexCount) != 0) {
-		DWORD flagsUsage = indexCount != 0 ? 8 : 0;
+		DWORD usage = indexCount != 0 ? D3DUSAGE_WRITEONLY : 0;
 		if ((flags & 1) != 0) {
-			flagsUsage |= 0x200;
+			usage |= D3DUSAGE_DYNAMIC;
 		}
 		if ((flags & 8) != 0) {
-			flagsUsage |= 0x40;
+			usage |= D3DUSAGE_POINTS;
 		}
-		DWORD usage = flagsUsage;
+		flags = usage;
 		HRESULT res = 0x80004005;
 		if (vertexCount != 0) {
 			this->vertexFormat = format;
 			this->vertexSize = this->GetVertexSize(format);
-			if ((format & 0xE) == 4) {
-				usage = 0;
+			if ((format & D3DFVF_POSITION_MASK) == D3DFVF_XYZRHW) {
+				flags = 0;
 			}
 			D3DVertexBuffer * vertexBuffer = 0;
-			res = MCreateVertexBuffer(this->vertexSize * vertexCount, usage, this->vertexFormat, D3DPOOL_DEFAULT, &vertexBuffer);
+			res = MCreateVertexBuffer(this->vertexSize * vertexCount, flags, this->vertexFormat, D3DPOOL_DEFAULT, &vertexBuffer);
 			if (res >= 0) {
 				this->vertexBuffer = vertexBuffer;
 				this->vertexCount = vertexCount;
@@ -489,7 +486,7 @@ HRESULT CVertexBuffer::CreateBuffers(DWORD format, UINT vertexCount, UINT indexC
 		}
 		if (indexCount != 0) {
 			D3DIndexBuffer * indexBuffer = 0;
-			res |= MCreateIndexBuffer((indexCount * 2 + 0x1F) & 0xFFFFFFE0, usage, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &indexBuffer);
+			res |= MCreateIndexBuffer((indexCount * 2 + 0x1F) & 0xFFFFFFE0, flags, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &indexBuffer);
 			if (res >= 0) {
 				this->indexBuffer = indexBuffer;
 				this->indexCount = indexCount;
@@ -515,14 +512,13 @@ HRESULT CVertexBuffer::CreateBuffers(DWORD format, UINT vertexCount, UINT indexC
 
 // Address: 0x0014D5F0
 // Status: matching
-// Quality: stand-in (the buffer is copied to a local only to fix the register of the argument)
+// Quality: stand-in (a local where d3d8.h's inline Release has its parameter; the header's function moves the fold)
 // Releases both buffers (until the device has dropped the last reference) and unregisters the
 // object.
 void CBufferBase::ReleaseBuffers() {
 	ULONG refs;
 	if (this->vertexBuffer != 0) {
 		do {
-			// The local copy fixes the register the argument is loaded into.
 			void * buffer = this->vertexBuffer;
 			refs = D3DResource_Release((D3DResource *)buffer);
 		} while (refs != 0);
@@ -811,7 +807,6 @@ static void TransformDirection(D3DVECTOR * out, D3DVECTOR * v, float * m) {
 
 // Address: 0x0014DB70
 // Status: matching
-// Quality: stand-in (the material is read as floats 0x11 and 0x12 through a cast, past its last member)
 // The data path is the `else` of `if (pConstantData == NULL)`: written after the if instead,
 // the compiler merges the E_INVALIDARG returns at the end of the function, while the original
 // keeps the shared one right after the case blocks of the first switch.
@@ -900,14 +895,15 @@ HRESULT __stdcall CVertexShader::SetShaderConstant(INT Register, const void * pC
 		} else if (mode & 0xF00) {
 			switch (mode) {
 			case 0x200: {
-				D3DMATERIAL8 * u = g_material;
-				ElementMulAdd(g_shaderConstants, (float *)&g_sceneLighting.ambient, (float *)&u->Ambient, (float *)&u->Emissive);
-				elementMul((D3DVECTOR *)&g_shaderConstants[4], (D3DVECTOR *)u, (D3DVECTOR *)&g_sceneLighting.light.Diffuse);
-				g_shaderConstants[7] = u->Diffuse.a;
-				elementMul((D3DVECTOR *)&g_shaderConstants[8], (D3DVECTOR *)&u->Specular, (D3DVECTOR *)&g_sceneLighting.light.Specular);
-				g_shaderConstants[12] = u->Power;
-				g_shaderConstants[13] = ((float *)u)[0x11];
-				g_shaderConstants[14] = ((float *)u)[0x12];
+				// The slot is five rows of four floats, as mode 0x100 hands it over.
+				D3DVECTOR4 * row = (D3DVECTOR4 *)g_material;
+				ElementMulAdd(g_shaderConstants, (float *)&g_sceneLighting.ambient, (float *)&row[1], (float *)&row[3]);
+				elementMul((D3DVECTOR *)&g_shaderConstants[4], (D3DVECTOR *)&row[0], (D3DVECTOR *)&g_sceneLighting.light.Diffuse);
+				g_shaderConstants[7] = row[0].w;
+				elementMul((D3DVECTOR *)&g_shaderConstants[8], (D3DVECTOR *)&row[2], (D3DVECTOR *)&g_sceneLighting.light.Specular);
+				g_shaderConstants[12] = row[4].x;
+				g_shaderConstants[13] = row[4].y;
+				g_shaderConstants[14] = row[4].z;
 				g_shaderConstants[15] = 0.0f;
 				D3DDevice_SetVertexShaderConstant(Register, g_shaderConstants, 4);
 				return 0;
@@ -1445,9 +1441,9 @@ HRESULT CMGameGL::ChooseTextureFormats(DWORD slot, TextureDesc * desc, int * mem
 // Address: 0x0014EA40
 // Status: matching
 // Symbol: ??0SwizzleCursor@@QAE@III@Z
-// The constructor: it moves this into eax at entry and keeps it there to the ret. The struct is
-// the XDK's Swizzler (XGraphics.h: the same nine DWORDs, and Swizzler(width, height, depth) with
-// Init inlined is this body; i, j, k are axisBit, bit, next here), emitted out of line.
+// The struct has the nine DWORDs of the XDK's Swizzler (XGraphics.h) and this is the body of its Init, but it is a class
+// of the unit's own: Swizzler's constructor calls Init, which is too long to expand, and a system header's functions
+// stand at the head of the object.
 // Sets up the masks of the swizzled layout: the bits of the address are dealt out to the axes in
 // turn, one per axis while the axis still has a bit left.
 SwizzleCursor::SwizzleCursor(UINT width, UINT height, UINT depth) {
@@ -1762,12 +1758,12 @@ static HRESULT LoadTextureLevel(TextureDesc * desc, void * target, DWORD format,
 
 // Address: 0x0014F1E0
 // Status: matching
-// Quality: stand-in (the level is read through a pointer to it only to keep it in its stack slot)
+// Quality: stand-in (the level is read through a pointer to it: without its address taken, the count that ReadFile
+// stores and the aligned pointer go into its slot)
 // A static function of CMGameGL::LoadTexture (the description in eax, the texture in edx; the
 // format argument is not used). Loads one level of a volume texture: read from the file (bit
 // 0x2000000; through a 32 byte aligned buffer and swizzled when the format is not one of
-// 0x1F0300), copied, or swizzled from memory. The sizes shift by the level through a pointer to
-// it, which keeps the level in its own slot for the whole function.
+// 0x1F0300), copied, or swizzled from memory.
 static HRESULT LoadVolumeLevel(TextureDesc * desc, void * texture, DWORD format, int level, BYTE * * source) {
 	int * mip = &level;
 	DWORD kind = desc->flags & 0xF000000;
@@ -1826,7 +1822,9 @@ static inline DWORD findFreeTile(D3DTILE * tile) {
 
 // Address: 0x0014F340
 // Status: matching
-// Quality: stand-in (the back buffer's description is reused as a tile through a cast)
+// Quality: stand-in (the back buffer's description is reused as a tile through a cast; with a tile of its own in a
+// __forceinline findFreeTile and each local in its block the function is the same, but the helper's copy is 32 bytes
+// longer, which moves the fold)
 // A static function of CMGameGL::LoadTexture (registers for the sizes). Creates a depth buffer
 // surface of the given size and format in tiled memory (or finds one in the table of the
 // device, counting a user), registering a tile of the video memory after the highest tile in
@@ -2807,27 +2805,31 @@ HRESULT __stdcall CMGameGL::SetFogTable(DWORD start, DWORD end, float density) {
 	return 0;
 }
 
+// Are two floats the same bit for bit?
+#define SAME_BITS(a, b) (*(DWORD *)&(a) == *(DWORD *)&(b))
+
 // Address: 0x001509D0
 // Status: matching
-// A static function of IsSameMaterial (registers: ecx and eax): are the three values equal?
-static BOOL IsSameVector3(DWORD * a, DWORD * b) {
-	return a[0] == b[0] && a[1] == b[1] && a[2] == b[2];
+// A static function of IsSameMaterial (registers: ecx and eax): are two colours equal, the alpha left out?
+static BOOL IsSameColour(D3DCOLORVALUE * a, D3DCOLORVALUE * b) {
+	return SAME_BITS(a->r, b->r) && SAME_BITS(a->g, b->g) && SAME_BITS(a->b, b->b);
 }
 
 // Address: 0x001509F0
 // Status: matching
-// Quality: stand-in (the materials are compared as DWORD arrays by word index where their members belong)
 // A static function of StoreMaterial (registers: edi and esi, the flags on the stack): are two
 // materials equal? With bit 0 of the flags the ambient and emissive colours and the power are
-// compared too. The values are compared as raw dwords, the power as a float.
-static BOOL IsSameMaterial(DWORD * a, DWORD * b, UINT flags) {
-	if (a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3] &&
-	    a[8] == b[8] && a[9] == b[9] && a[10] == b[10]) {
+// compared too.
+static BOOL IsSameMaterial(D3DMATERIAL8 * a, D3DMATERIAL8 * b, UINT flags) {
+	if (SAME_BITS(a->Diffuse.r, b->Diffuse.r) && SAME_BITS(a->Diffuse.g, b->Diffuse.g) &&
+	    SAME_BITS(a->Diffuse.b, b->Diffuse.b) && SAME_BITS(a->Diffuse.a, b->Diffuse.a) &&
+	    SAME_BITS(a->Specular.r, b->Specular.r) && SAME_BITS(a->Specular.g, b->Specular.g) &&
+	    SAME_BITS(a->Specular.b, b->Specular.b)) {
 		if (!(flags & 1)) {
 			return TRUE;
 		}
-		if (a[4] == b[4] && a[5] == b[5] && a[6] == b[6] &&
-		    IsSameVector3(&a[12], &b[12]) && *(float *)&a[16] == *(float *)&b[16]) {
+		if (SAME_BITS(a->Ambient.r, b->Ambient.r) && SAME_BITS(a->Ambient.g, b->Ambient.g) &&
+		    SAME_BITS(a->Ambient.b, b->Ambient.b) && IsSameColour(&a->Emissive, &b->Emissive) && a->Power == b->Power) {
 			return TRUE;
 		}
 	}
@@ -2860,7 +2862,7 @@ UINT __stdcall CMGameGL::StoreMaterial(UINT index, float * data, UINT flags) {
 		}
 		if (flags & 3) {
 			for (i = 0; i < g_materialSlotCount; i++) {
-				if (g_materialSlots[i].inUse != 0 && IsSameMaterial((DWORD *)&material, (DWORD *)&g_materialSlots[i], flags)) {
+				if (g_materialSlots[i].inUse != 0 && IsSameMaterial(&material, &g_materialSlots[i].material, flags)) {
 					this->setMaterial(i);
 					return i;
 				}

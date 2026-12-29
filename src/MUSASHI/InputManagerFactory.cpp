@@ -4,15 +4,8 @@ The object after Curves: the order the compiler emits Curves in ends there.
 */
 
 #include "fold_InputManagerFactory.h"
-#include "Curves.hpp"
-#include "CEventGroup.hpp"
-
-#pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
-
-// The device whose vertical blank callback setVBlankCallback sets
-#include <xtl.h>
-
-extern UINT g_vblankCount;
+#include "CMGameInput8.hpp"
+#include "ClassFactory.hpp"
 
 // Address: 0x0015FA60
 // Status: matching

@@ -9,7 +9,6 @@ with the Dinkumware helpers of its vector.
 #include "Event.hpp"
 #include "CEventGroup.hpp"
 
-extern "C" HRESULT __stdcall MakeEvent(DWORD manualReset, DWORD initialState, CMEvent * * out, IUnknown * outer);
 
 // Slot 8: reads the wait-for-all flag; folded into the second thread object's copy 0x0017B6D0.
 HRESULT __stdcall CMThread::GetWaitAll(ThreadParameters * parameters) {
@@ -291,11 +290,11 @@ HRESULT __stdcall CMThread::StartThread(CMEvent * extra, EventCallback callback,
 		if (callback != NULL) {
 			CMEvent * stop;
 			CMEvent * update;
-			hr = MakeEvent(1, 1, &this->doneEvent, NULL);
+			hr = MakeEvent(TRUE, TRUE, &this->doneEvent, NULL);
 			if (hr >= 0) {
-				hr = MakeEvent(1, 0, &stop, NULL);
+				hr = MakeEvent(TRUE, FALSE, &stop, NULL);
 				if (hr >= 0) {
-					hr = MakeEvent(0, 0, &update, NULL);
+					hr = MakeEvent(FALSE, FALSE, &update, NULL);
 					if (hr >= 0) {
 						stop->AddRef();
 						this->events.push_back(stop);

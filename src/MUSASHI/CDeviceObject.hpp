@@ -15,11 +15,11 @@ struct CDeviceObject {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00165450
 	virtual ULONG __stdcall AddRef();
 	virtual ULONG __stdcall Release();                                               // folded into the next class's 0x00165570
-	virtual HRESULT __stdcall SetDescription(const DIDeviceObjectInstance * description);
+	virtual HRESULT __stdcall SetDescription(const DIDEVICEOBJECTINSTANCE * description);
 	virtual HRESULT __stdcall GetState(DWORD * first, DWORD * second);
 	virtual HRESULT __stdcall CopyName(char * name, UINT size);
 	virtual HRESULT __stdcall SetState(DWORD first, DWORD second);
-	virtual HRESULT __stdcall GetDescription(DIDeviceObjectInstance * description);
+	virtual HRESULT __stdcall GetDescription(DIDEVICEOBJECTINSTANCE * description);
 	virtual ~CDeviceObject();                                                         // 0x00165530 scalar deleting destructor
 
 	CDeviceObject(IUnknown * owner);                                                  // 0x001654E0
@@ -28,7 +28,7 @@ struct CDeviceObject {
 	ULONG refCnt;                          // 0x08
 	DWORD state;                           // 0x0C, the first word of GetState and SetState
 	DWORD held;                            // 0x10
-	DIDeviceObjectInstance object;     // 0x14 the description (0x13C bytes)
+	DIDEVICEOBJECTINSTANCE instance;       // 0x14 the description (0x13C bytes)
 };
 
 #endif

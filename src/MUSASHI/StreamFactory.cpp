@@ -20,12 +20,9 @@ CMFile2Factory::~CMFile2Factory() {
 
 // Address: 0x00176170
 // Status: matching
-// Quality: stand-in (the last comparison's BOOL is cast to BYTE only for the test of its low byte)
 // IClassFactory::CreateInstance: the interface ids IUnknown and 0x001E3F64 give the file object,
 // 0x001E3F34 and 0x001E3F54 the next two classes, and 0x001E3F44 (a different comparison
 // function) the fourth; nothing else.
-// The last comparison consumes only the return's low byte (test al, al).
-// IsSameIID returns exactly 0 or 1, so narrowing its BOOL preserves the result.
 HRESULT __stdcall CMFile2Factory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
 	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IBufferedFile)) {
 		return CreateMFile2(outer, (IUnknown * *)out);
@@ -36,7 +33,7 @@ HRESULT __stdcall CMFile2Factory::CreateInstance(IUnknown * outer, const IID * r
 	if (SameIID(riid, &IID_CLoopingStream)) {
 		return CreateLoopingStream(outer, (IUnknown * *)out);
 	}
-	if ((BYTE)IsSameIID(riid, &IID_IFileStream)) {
+	if (IsSameIID(riid, &IID_IFileStream)) {
 		return CreateFileStream(outer, (IUnknown * *)out);
 	}
 	*out = NULL;

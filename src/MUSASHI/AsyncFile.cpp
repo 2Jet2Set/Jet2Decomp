@@ -55,7 +55,7 @@ HRESULT __stdcall CAsyncFile::Open(const char * path) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		hr = CO_E_ALREADYINITIALIZED;
 	} else if (path != NULL) {
-		hr = MakeEventGroup(0, 1, 0, 0, &this->event, 0);
+		hr = MakeEventGroup(NULL, TRUE, FALSE, NULL, &this->event, NULL);
 		if (hr >= 0) {
 			this->file = CreateFile(path, 0x80000000, 1, NULL, 3, 0x40000080, NULL);
 			if (this->file != INVALID_HANDLE_VALUE) {

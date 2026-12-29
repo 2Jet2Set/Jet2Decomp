@@ -5,18 +5,13 @@ twice; the code folds and each second exception table stays in the image, ahead 
 */
 
 #include "fold_CMGameInput8.h"
-#include "Curves.hpp"
+#include <xtl.h>
+#include "CMGameInput8.hpp"
 #include "ControllerItemTypes.hpp"
+#include "Controller.hpp"
 
 // SameIID: the pointers, then 16 bytes (the compiler expands the comparison to repe cmpsd)
 static inline bool SameIID(const IID * a, const IID * b);
-
-#pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
-
-// The device whose vertical blank callback setVBlankCallback sets
-#include <xtl.h>
-
-extern UINT g_vblankCount;
 
 // Address: 0x001616F0
 // Status: matching
@@ -51,7 +46,7 @@ HRESULT __stdcall CreateInputDevice(CMGameInput8 * con, const IID * instance, CI
 	if (con->directInput) {
 		IDirectInputDevice8 * lower;
 		*device = NULL;
-		HRESULT hr = con->directInput->vtbl->CreateDevice(con->directInput, instance, &lower, outer);
+		HRESULT hr = con->directInput->CreateDevice(instance, &lower, outer);
 		if (hr < 0) {
 			result = hr;
 		} else {
@@ -68,7 +63,7 @@ HRESULT __stdcall CreateInputDevice(CMGameInput8 * con, const IID * instance, CI
 			}
 			result = hr;
 			if (lower) {
-				lower->vtbl->Release(lower);
+				lower->Release();
 			}
 		}
 	} else {
@@ -112,7 +107,7 @@ HRESULT __stdcall CMGameInput8::Initialize(DWORD instance, DWORD window, DWORD u
 	if (this->directInput != NULL) {
 		return CO_E_ALREADYINITIALIZED;
 	}
-	HRESULT hr = DirectInput8Create(instance, 0x800, &IID_IDirectInput8, (void * *)&this->directInput, NULL);
+	HRESULT hr = DirectInput8Create(instance, DIRECTINPUT_VERSION, &IID_IDirectInput8, (void * *)&this->directInput, NULL);
 	if (hr >= 0) {
 		this->instance = instance;
 		this->window = window;
@@ -134,7 +129,7 @@ HRESULT __stdcall CMGameInput8::SetEnumInterval(UINT interval) {
 // Slot 12 of the manager: shows the control panel of the lower library.
 HRESULT __stdcall CMGameInput8::ShowControlPanel() {
 	if (this->directInput != NULL) {
-		return this->directInput->vtbl->RunControlPanel(this->directInput, this->window, 0);
+		return this->directInput->RunControlPanel(this->window, 0);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -152,13 +147,13 @@ inline HRESULT __stdcall CMGameInput8::Shutdown() {
 // Address: 0x0015FFE0
 // Status: matching
 // Slot 17 of the manager: asks the controller with the index for the states of its items (slot 14).
-HRESULT __stdcall CMGameInput8::GetTrackerInfo(DWORD index, TrackerInfo * info) {
-	CInputDevice * device;
-	HRESULT hr = this->GetController(index, (IUnknown * *)&device);
+HRESULT __stdcall CMGameInput8::GetControllerStates(DWORD index, ControllerRequest * request) {
+	CController * controller;
+	HRESULT hr = this->GetController(index, &controller);
 	if (hr >= 0) {
-		hr = device->GetTrackerInfo(info);
-		if (device != NULL) {
-			device->Release();
+		hr = controller->GetControllerStates(request);
+		if (controller != NULL) {
+			controller->Release();
 		}
 	}
 	return hr;
@@ -166,11 +161,11 @@ HRESULT __stdcall CMGameInput8::GetTrackerInfo(DWORD index, TrackerInfo * info) 
 
 // Address: 0x00160020
 // Status: matching
-// Symbol: ?size@?$vector@UDIDeviceInstance@@V?$allocator@UDIDeviceInstance@@@std@@@std@@QBEIXZ
+// Symbol: ?size@?$vector@UDIDEVICEINSTANCE@@V?$allocator@UDIDEVICEINSTANCE@@@std@@@std@@QBEIXZ
 
 // Address: 0x00160050
 // Status: matching
-// Symbol: ?empty@?$vector@UDIDeviceInstance@@V?$allocator@UDIDeviceInstance@@@std@@@std@@QBE_NXZ
+// Symbol: ?empty@?$vector@UDIDEVICEINSTANCE@@V?$allocator@UDIDEVICEINSTANCE@@@std@@@std@@QBE_NXZ
 
 // Address: 0x00160080
 // Status: matching
@@ -192,11 +187,11 @@ HRESULT __stdcall CMGameInput8::QueryInterface(const IID * riid, void * * ppvObj
 
 // Address: 0x00160110
 // Status: matching
-// Symbol: ?fill@std@@YAXV?$_Ptrit@UDIDeviceInstance@@HPAU1@AAU1@PAU1@AAU1@@1@0ABUDIDeviceInstance@@@Z
+// Symbol: ?fill@std@@YAXV?$_Ptrit@UDIDEVICEINSTANCE@@HPAU1@AAU1@PAU1@AAU1@@1@0ABUDIDEVICEINSTANCE@@@Z
 
 // Address: 0x00160140
 // Status: matching
-// Symbol: ?_Copy_backward_opt@std@@YA?AV?$_Ptrit@UDIDeviceInstance@@HPAU1@AAU1@PAU1@AAU1@@1@V21@00U_Nonscalar_ptr_iterator_tag@1@@Z
+// Symbol: ?_Copy_backward_opt@std@@YA?AV?$_Ptrit@UDIDEVICEINSTANCE@@HPAU1@AAU1@PAU1@AAU1@@1@V21@00U_Nonscalar_ptr_iterator_tag@1@@Z
 
 // Address: 0x00160190
 // Status: matching
@@ -330,10 +325,10 @@ HRESULT __stdcall CMGameInput8::FindDevice(void * key, UINT kindAndIndex, IInput
 // Status: matching
 // Slot 10 of the manager: the object of the second list at the index. The bounds test is size()
 // alone (its null test included).
-HRESULT __stdcall CMGameInput8::GetController(UINT index, IUnknown * * out) {
+HRESULT __stdcall CMGameInput8::GetController(UINT index, CController * * out) {
 	if (this->directInput != NULL) {
 		if (out != NULL && index < this->controllers.size()) {
-			IUnknown * object = (IUnknown *)this->controllers[index];
+			CController * object = this->controllers[index];
 			if (object != NULL) {
 				object->AddRef();
 				*out = object;
@@ -356,9 +351,9 @@ HRESULT __stdcall UpdateControllers(CMGameInput8 * con, UINT * count) {
 		std::vector<CController *>::iterator item = con->controllers.begin();
 		hr = S_OK;
 		for (; item != con->controllers.end(); ++item) {
-			ControllerView * object = (ControllerView *)*item;
+			CController * object = *item;
 			if (object != NULL) {
-				hr = object->vtbl->UpdateItems(object);
+				hr = object->UpdateItems();
 				if (hr < 0) {
 					break;
 				}
@@ -418,11 +413,11 @@ HRESULT __stdcall CMGameInput8::SetDevicesDoublePressTime(DWORD doublePressTime)
 
 // Address: 0x00160660
 // Status: matching
-// Symbol: ?copy_backward@std@@YA?AV?$_Ptrit@UDIDeviceInstance@@HPAU1@AAU1@PAU1@AAU1@@1@V21@00@Z
+// Symbol: ?copy_backward@std@@YA?AV?$_Ptrit@UDIDEVICEINSTANCE@@HPAU1@AAU1@PAU1@AAU1@@1@V21@00@Z
 
 // Address: 0x001606A0
 // Status: matching
-// Symbol: ?_Uninit_copy@std@@YAPAUDIDeviceInstance@@V?$_Ptrit@UDIDeviceInstance@@HPAU1@AAU1@PAU1@AAU1@@1@0PAU2@AAV?$allocator@UDIDeviceInstance@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
+// Symbol: ?_Uninit_copy@std@@YAPAUDIDEVICEINSTANCE@@V?$_Ptrit@UDIDEVICEINSTANCE@@HPAU1@AAU1@PAU1@AAU1@@1@0PAU2@AAV?$allocator@UDIDEVICEINSTANCE@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
 
 // Address: 0x001606E0
 // Status: matching
@@ -434,7 +429,7 @@ HRESULT __stdcall CMGameInput8::SetDevicesDoublePressTime(DWORD doublePressTime)
 
 // Address: 0x00160830
 // Status: matching
-// Symbol: ?_Uninit_fill_n@std@@YAXPAUDIDeviceInstance@@IABU2@AAV?$allocator@UDIDeviceInstance@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
+// Symbol: ?_Uninit_fill_n@std@@YAXPAUDIDEVICEINSTANCE@@IABU2@AAV?$allocator@UDIDEVICEINSTANCE@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
 
 // Address: 0x00160860
 // Status: matching
@@ -451,11 +446,11 @@ HRESULT __stdcall CMGameInput8::SetDevicesDoublePressTime(DWORD doublePressTime)
 
 // Address: 0x00160980
 // Status: matching
-// Symbol: ?_Ucopy@?$vector@UDIDeviceInstance@@V?$allocator@UDIDeviceInstance@@@std@@@std@@IAEPAUDIDeviceInstance@@V?$_Ptrit@UDIDeviceInstance@@HPAU1@AAU1@PAU1@AAU1@@2@0PAU3@@Z
+// Symbol: ?_Ucopy@?$vector@UDIDEVICEINSTANCE@@V?$allocator@UDIDEVICEINSTANCE@@@std@@@std@@IAEPAUDIDEVICEINSTANCE@@V?$_Ptrit@UDIDEVICEINSTANCE@@HPAU1@AAU1@PAU1@AAU1@@2@0PAU3@@Z
 
 // Address: 0x001609B0
 // Status: matching
-// Symbol: ?_Ufill@?$vector@UDIDeviceInstance@@V?$allocator@UDIDeviceInstance@@@std@@@std@@IAEPAUDIDeviceInstance@@PAU3@IABU3@@Z
+// Symbol: ?_Ufill@?$vector@UDIDEVICEINSTANCE@@V?$allocator@UDIDEVICEINSTANCE@@@std@@@std@@IAEPAUDIDEVICEINSTANCE@@PAU3@IABU3@@Z
 
 // Address: 0x001609E0
 // Status: matching
@@ -597,7 +592,7 @@ HRESULT __stdcall CMGameInput8::RemoveController(IUnknown * object) {
 
 // Address: 0x001612B0
 // Status: matching
-// Symbol: ?_Insert_n@?$vector@UDIDeviceInstance@@V?$allocator@UDIDeviceInstance@@@std@@@std@@IAEXV?$_Ptrit@UDIDeviceInstance@@HPAU1@AAU1@PAU1@AAU1@@2@IABUDIDeviceInstance@@@Z
+// Symbol: ?_Insert_n@?$vector@UDIDEVICEINSTANCE@@V?$allocator@UDIDEVICEINSTANCE@@@std@@@std@@IAEXV?$_Ptrit@UDIDEVICEINSTANCE@@HPAU1@AAU1@PAU1@AAU1@@2@IABUDIDEVICEINSTANCE@@@Z
 
 // Address: 0x001615F0
 // Status: matching
@@ -605,7 +600,7 @@ HRESULT __stdcall CMGameInput8::RemoveController(IUnknown * object) {
 
 // Address: 0x00161670
 // Status: matching
-// Symbol: ?insert@?$vector@UDIDeviceInstance@@V?$allocator@UDIDeviceInstance@@@std@@@std@@QAE?AV?$_Ptrit@UDIDeviceInstance@@HPAU1@AAU1@PAU1@AAU1@@2@V32@ABUDIDeviceInstance@@@Z
+// Symbol: ?insert@?$vector@UDIDEVICEINSTANCE@@V?$allocator@UDIDEVICEINSTANCE@@@std@@@std@@QAE?AV?$_Ptrit@UDIDEVICEINSTANCE@@HPAU1@AAU1@PAU1@AAU1@@2@V32@ABUDIDEVICEINSTANCE@@@Z
 
 // The library's shared AddRef body: the image keeps CFileStream's copy (0x00177FE0, FileStream.cpp)
 // and folds this one into it.
@@ -613,46 +608,17 @@ inline ULONG __stdcall CMGameInput8::AddRef() {
 	return _InterlockedIncrement((long *)&refCnt);
 }
 
-extern const IID IID_IControllerItem;
-
-extern const IID IID_CController;
-
-extern const IID IID_CInputTracker;
-
-extern const IID IID_IInputDevice;
-
-extern const IID IID_IInputManager;
-
-extern const IID IID_IDirectInput8;
-
-extern int g_linearCurveCount;
-
-extern int g_cubicCurveCount;
-
-extern float g_weightScratch;
-
-extern LONG g_inputManagerLockCount;
-
-extern LONG g_inputObjectCount;
-
-extern const IID IID_CDeviceObject;
-
-extern const IID CLSID_MGameInput8;
-
-extern float * g_cubicWeights;
-
-extern const IID g_rumbleProperty;
 // Address: 0x001E1874
-const IID g_rumbleProperty = { 0x5784b952, 0xf4bc, 0x11d1, { 0xa4, 0x96, 0x00, 0x00, 0xc0, 0x2d, 0xb0, 0xf3 } };
+extern const IID g_rumbleProperty = { 0x5784b952, 0xf4bc, 0x11d1, { 0xa4, 0x96, 0x00, 0x00, 0xc0, 0x2d, 0xb0, 0xf3 } };
 
 // Address: 0x001E1884
-const IID IID_IControllerItem = { 0x588211e6, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
+extern const IID IID_IControllerItem = { 0x588211e6, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
 // Address: 0x001E1894
 const IID IID_CController = { 0x588211e5, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
 // Address: 0x001E18A4
-const IID IID_CInputTracker = { 0x588211e4, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
+extern const IID IID_CInputTracker = { 0x588211e4, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
 // Address: 0x001E18B4
 const IID IID_IInputDevice = { 0x588211e3, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
@@ -661,7 +627,7 @@ const IID IID_IInputDevice = { 0x588211e3, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x
 const IID IID_IInputManager = { 0x588211e2, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
 // Address: 0x001E18D4
-const IID IID_CDeviceObject = { 0x588211e1, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
+extern const IID IID_CDeviceObject = { 0x588211e1, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
 // Address: 0x001E18E4
 const IID CLSID_MGameInput8 = { 0x588211e0, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
@@ -679,7 +645,7 @@ LONG g_inputServerLocks = 0;
 
 // Address: 0x001617F0
 // Status: matching
-// Symbol: ?push_back@?$vector@UDIDeviceInstance@@V?$allocator@UDIDeviceInstance@@@std@@@std@@QAEXABUDIDeviceInstance@@@Z
+// Symbol: ?push_back@?$vector@UDIDEVICEINSTANCE@@V?$allocator@UDIDEVICEINSTANCE@@@std@@@std@@QAEXABUDIDEVICEINSTANCE@@@Z
 
 // Address: 0x00161890
 // Status: matching
@@ -699,9 +665,9 @@ HRESULT __stdcall CMGameInput8::AddController(CController * controller) {
 // Address: 0x001618D0
 // Status: matching
 // The callback of the device enumeration: appends a copy of the instance to the vector.
-BOOL __stdcall AppendDeviceInstance(DIDeviceInstance * instance, std::vector<DIDeviceInstance> * list) {
+BOOL __stdcall AppendDeviceInstance(DIDEVICEINSTANCE * instance, std::vector<DIDEVICEINSTANCE> * list) {
 	if (list != NULL) {
-		DIDeviceInstance copy;
+		DIDEVICEINSTANCE copy;
 		if (instance != NULL) {
 			copy = *instance;
 		} else {
@@ -719,12 +685,12 @@ BOOL __stdcall AppendDeviceInstance(DIDeviceInstance * instance, std::vector<DID
 // checks that the number of devices is unchanged. Returns S_FALSE after creating them.
 HRESULT __stdcall CMGameInput8::EnumerateDevices() {
 	if (this->directInput != NULL) {
-		std::vector<DIDeviceInstance> list;
+		std::vector<DIDEVICEINSTANCE> list;
 		this->framesSinceEnum = 0;
-		HRESULT hr = this->directInput->vtbl->EnumDevices(this->directInput, 0, (LPDIENUMDEVICESCALLBACK)AppendDeviceInstance, &list, 1);
+		HRESULT hr = this->directInput->EnumDevices(0, (LPDIENUMDEVICESCALLBACK)AppendDeviceInstance, &list, DIEDFL_ATTACHEDONLY);
 		if (hr >= 0) {
 			if (this->devices.empty() && !list.empty()) {
-				for (std::vector<DIDeviceInstance>::iterator instance = list.begin(); instance != list.end(); ++instance) {
+				for (std::vector<DIDEVICEINSTANCE>::iterator instance = list.begin(); instance != list.end(); ++instance) {
 					CInputDevice * device = NULL;
 					if (memcmp(&instance->guidInstance, &GUID_NULL, sizeof(IID)) != 0) {
 						CreateInputDevice(this, &instance->guidInstance, &device, NULL);

@@ -46,6 +46,5 @@ struct CMThreadFactory {
 
 HRESULT __stdcall GetThreadClassObject(const IID * clsid, const IID * riid, void * * out);
 HRESULT __stdcall CreateThreadInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out);
-extern "C" HRESULT __stdcall StartAlertableThread(void * extra, AlertCallback callback, DWORD param, DWORD flags, IUnknown * * out, IUnknown * outer);
 
 #endif

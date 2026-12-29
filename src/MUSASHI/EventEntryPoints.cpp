@@ -46,8 +46,6 @@ extern LONG g_eventLockCount;          // the number of locks of the class facto
 
 HRESULT __stdcall GetEventClassObject(const IID * clsid, const IID * riid, void * * out);
 HRESULT __stdcall CreateEventInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out);
-extern "C" HRESULT __stdcall MakeEvent(DWORD manualReset, DWORD initialState, IUnknown * * out, IUnknown * outer);
-extern "C" HRESULT __stdcall MakeEventGroup(DWORD attributes, DWORD manualReset, DWORD initialState, DWORD eventName, IUnknown * * out, IUnknown * outer);
 
 // Address: 0x001795E0
 // Status: matching
@@ -105,12 +103,12 @@ HRESULT __stdcall CreateEventInstance(const IID * clsid, IUnknown * outer, DWORD
 // Status: matching
 // The entry point that makes the object of the interface 0x001E40EC (vtable 0x001E410C) and
 // initializes it with two arguments (slot 3); the object is released again when that fails.
-extern "C" HRESULT __stdcall MakeEvent(DWORD manualReset, DWORD initialState, IUnknown * * out, IUnknown * outer) {
+extern "C" HRESULT __stdcall MakeEvent(BOOL manualReset, BOOL initialState, CMEvent * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
 		hr = CreateEventInstance(&CLSID_MEvent, outer, 1, &IID_CMEvent, (void * *)out);
 		if (hr >= 0) {
-			hr = ((CMEvent *)*out)->attachNewEvent(manualReset, initialState);
+			hr = (*out)->attachNewEvent(manualReset, initialState);
 			if (hr < 0) {
 				if (*out != NULL) {
 					(*out)->Release();
@@ -127,12 +125,12 @@ extern "C" HRESULT __stdcall MakeEvent(DWORD manualReset, DWORD initialState, IU
 // Address: 0x00179770
 // Status: matching
 // The same for the interface 0x001E40DC (vtable 0x001E4130), initialized with four arguments.
-extern "C" HRESULT __stdcall MakeEventGroup(DWORD attributes, DWORD manualReset, DWORD initialState, DWORD eventName, IUnknown * * out, IUnknown * outer) {
+extern "C" HRESULT __stdcall MakeEventGroup(void * attributes, BOOL manualReset, BOOL initialState, const char * eventName, CEventGroup * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
 		hr = CreateEventInstance(&CLSID_MEvent, outer, 1, &IID_CEventGroup, (void * *)out);
 		if (hr >= 0) {
-			hr = ((CEventGroup *)*out)->MakeEvent((void *)attributes, manualReset, initialState, (const char *)eventName);
+			hr = (*out)->MakeEvent(attributes, manualReset, initialState, eventName);
 			if (hr < 0) {
 				if (*out != NULL) {
 					(*out)->Release();

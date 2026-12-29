@@ -96,15 +96,15 @@ HRESULT __stdcall CreateRiffInstance(const IID * clsid, IUnknown * outer, DWORD 
 // Status: matching
 // The entry point that makes an object of the library (a copy of CreateInputManager): the object
 // is released again when its initialization fails.
-extern "C" HRESULT __stdcall OpenWave(DWORD a, void * b, void * c, DWORD d, DWORD e, WaveStream * * out, IUnknown * outer) {
+extern "C" HRESULT __stdcall OpenWave(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IWaveStream * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
 		hr = CreateRiffInstance(&CLSID_MRIFFFile, outer, 1, &IID_CWave, (void * *)out);
 		if (hr >= 0) {
-			hr = ((CWave *)*out)->OpenWave(a, (DWORD)b, (DWORD)c, d, e);
+			hr = (*out)->Open(module, directory, name, size, flags);
 			if (hr < 0) {
 				if (*out != NULL) {
-					(*out)->vtbl->Release(*out);
+					(*out)->Release();
 					*out = NULL;
 				}
 			}

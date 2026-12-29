@@ -11,36 +11,12 @@ this class in turn.
 #define CWINDOWEDSTREAM_HPP
 
 #include "CMFile2.hpp"
+#include "StreamParams.hpp"
 
 extern const IID IID_CWindowedStream;     // the interface id of the windowed stream (the second class of the factory CMFile2Factory)
 
 // The object that holds the stream a windowed stream wraps
 #include "CAsyncFile.hpp"
-
-// The description handed to slots 10 and 11 of the windowed and the looping stream. Slots 10
-// and 11 of the windowed stream accept the first 0x10 bytes only; the looping stream accepts
-// both sizes. The flags say which members are valid.
-struct StreamDesc {
-	DWORD size;          // 0x00 0x10 or 0x28
-	DWORD flags;         // 0x04 1 window start, 2 window end, 4 max loops, 8 loop start, 0x10 loop end, 0x20 silence, 0x40 loop count, 0x80 align
-	DWORD windowStart;   // 0x08
-	DWORD windowEnd;     // 0x0C
-	DWORD maxLoops;      // 0x10
-	DWORD loopStart;     // 0x14
-	DWORD loopEnd;       // 0x18
-	DWORD loopCount;     // 0x1C
-	BYTE  silence;       // 0x20
-	BYTE  pad_0x21[3];
-	DWORD align;         // 0x24
-};
-
-// The first 0x10 bytes of the description, as the windowed stream takes them.
-struct WindowDesc {
-	DWORD size;          // 0x00 0x10
-	DWORD flags;         // 0x04
-	DWORD windowStart;   // 0x08
-	DWORD windowEnd;     // 0x0C
-};
 
 // The windowed stream. QueryInterface answers IUnknown and its own interface id (0x001E3F34) and
 // hands everything else to the outer object. The slots 7 and 8 are bodies shared with the
@@ -62,8 +38,8 @@ struct CWindowedStream {
 	virtual HRESULT __stdcall GetLength(ULONGLONG * length) { if (inner != NULL) return inner->GetLength(length); return CO_E_NOTINITIALIZED; }   // 0x001773E0
 	virtual HRESULT __stdcall GetName(char * name, DWORD size) { if (inner != NULL) return inner->GetName(name, size); return CO_E_NOTINITIALIZED; }   // 0x00177400
 	virtual HRESULT __stdcall SetLength(ULONGLONG * length);                 // slot 9
-	virtual HRESULT __stdcall SetWindow(StreamDesc * desc);              // slot 10: sets the window
-	virtual HRESULT __stdcall GetWindow(StreamDesc * desc);              // slot 11: gets the window
+	virtual HRESULT __stdcall SetWindow(WindowParams * params);            // slot 10: sets the window
+	virtual HRESULT __stdcall GetWindow(WindowParams * params);            // slot 11: gets the window
 	virtual ~CWindowedStream();                                                    // slot 12: 0x00177220 scalar deleting destructor
 
 	CWindowedStream(IUnknown * outer);                                             // 0x00177280

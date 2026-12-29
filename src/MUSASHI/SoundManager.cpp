@@ -34,7 +34,7 @@ ULONG __stdcall CSoundManager::Release() {
 
 // Address: 0x00169580
 // Status: matching
-HRESULT __stdcall CSoundManager::MakeCopy(SoundObject * item, DWORD out) {
+HRESULT __stdcall CSoundManager::MakeCopy(ISoundObject * item, ISoundObject * * out) {
 	if (item != NULL) {
 		return item->MakeCopy(out);
 	}
@@ -56,7 +56,7 @@ HRESULT __stdcall CSoundManager::MakeCopy(SoundObject * item, DWORD out) {
 // compiler homes it in the slot of the interface pointer).
 HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 	HRESULT hr;
-	SoundCreationRecord record;
+	SoundDesc record;
 	if (this->directSound != NULL) {
 		if (desc != NULL && desc->size == 0x38 && (desc->flags & 0x2)) {
 			DWORD flags = desc->flags;
@@ -70,14 +70,14 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 			}
 			if (flags & 0x8) {
 				record.flags |= 0x20;
-				record.moduleOrData = desc->moduleOrFormat;
+				record.module = desc->moduleOrFormat;
 			} else if ((flags & 0x2000) && desc->moduleOrFormat != 0) {
 				record.flags |= 0x800;
-				record.format = desc->moduleOrFormat;
+				record.format = (WAVEFORMATEX *)desc->moduleOrFormat;
 			}
 			if (flags & 0x20) {
 				record.flags |= 0x40;
-				record.typeOrSize = desc->typeOrDir;
+				record.type = desc->typeOrDir;
 			} else if ((flags & 0x10) && desc->typeOrDir != 0) {
 				record.flags |= 0x4;
 				strncpy(record.directory, (const char *)desc->typeOrDir, sizeof(record.directory));
@@ -86,10 +86,10 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 			flags = desc->flags;
 			if (flags & 0x80) {
 				record.flags |= 0x80;
-				record.nameOrData = desc->nameOrData;
+				record.name = desc->nameOrData;
 			} else if ((flags & 0x100) && desc->nameOrData != 0) {
 				record.flags |= 0x200;
-				record.moduleOrData = desc->nameOrData;
+				record.data = (void *)desc->nameOrData;
 			} else if ((flags & 0x40) && desc->nameOrData != 0) {
 				record.flags |= 0x8;
 				strncpy(record.fileName, (const char *)desc->nameOrData, sizeof(record.fileName));
@@ -101,7 +101,7 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 				record.language = (WORD)desc->sizeOrLanguage;
 			} else if ((flags & 0x400) && desc->sizeOrLanguage != 0) {
 				record.flags |= 0x400;
-				record.typeOrSize = desc->sizeOrLanguage;
+				record.dataSize = desc->sizeOrLanguage;
 			} else if ((flags & 0x200) && desc->sizeOrLanguage != 0) {
 				record.flags |= 0x10;
 				record.regionLength = desc->sizeOrLanguage;
@@ -114,13 +114,13 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 				record.algorithmGuid[3] = desc->algorithmGuid[3];
 			}
 			if (flags & 0x8000) {
-				record.startFlags = desc->startFlags;
+				record.defaultStartFlags = desc->startFlags;
 			}
 			if ((flags & 0x8000) && (desc->startFlags & 0x10)) {
 				record.copyCount = desc->copyCount;
 			}
 			if (flags & 0x4) {
-				SoundObject * item;
+				ISoundObject * item;
 				if (this->GetSound(desc->source, &item) >= 0) {
 					item->AddRef();
 					record.flags |= 0x8000;
@@ -131,7 +131,7 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 				}
 			}
 			if (desc->flags & 0x20000) {
-				SoundObject * existing;
+				ISoundObject * existing;
 				hr = this->GetSound(desc->index, &existing);
 				if (hr >= 0) {
 					hr = existing->AddBlock(&record);
@@ -143,11 +143,11 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 					}
 				}
 			} else {
-				SoundObject * object;
+				ISoundObject * object;
 				if (record.flags & 0x10) {
-					object = (SoundObject *)new CStreamSound(NULL);
+					object = (ISoundObject *)new CStreamSound(NULL);
 				} else {
-					object = (SoundObject *)new CSoundBuffer(NULL);
+					object = (ISoundObject *)new CSoundBuffer(NULL);
 				}
 				if (object == NULL) {
 					hr = E_OUTOFMEMORY;
@@ -158,9 +158,9 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 							hr = object->CreateNotifiedBuffer();
 						}
 						if (hr >= 0) {
-							hr = this->EnterSound(desc->index, (IUnknown *)object);
+							hr = this->EnterSound(desc->index, object);
 							if (hr >= 0 && (desc->flags & 0x10000)) {
-								this->AddSoundToGroup(desc->group, (IUnknown *)object);
+								this->AddSoundToGroup(desc->group, object);
 							}
 						}
 					}
@@ -176,10 +176,10 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 
 // Address: 0x00169960
 // Status: matching
-HRESULT __stdcall CSoundManager::FillParams(DWORD index, DWORD params) {
+HRESULT __stdcall CSoundManager::FillParams(DWORD index, SoundParameters * params) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
 			hr = item->FillParams(params);
@@ -202,7 +202,7 @@ HRESULT __stdcall CSoundManager::FillParams(DWORD index, DWORD params) {
 HRESULT __stdcall CSoundManager::GetStateFlags(DWORD index, DWORD * flags) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
 			hr = item->GetStateFlags(flags);
@@ -218,10 +218,10 @@ HRESULT __stdcall CSoundManager::GetStateFlags(DWORD index, DWORD * flags) {
 
 // Address: 0x00169A00
 // Status: matching
-HRESULT __stdcall CSoundManager::GetPlayPosition(DWORD index, DWORD position, DWORD flags) {
+HRESULT __stdcall CSoundManager::GetPlayPosition(DWORD index, LONGLONG * position, DWORD flags) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
 			hr = item->GetPlayPosition(position, flags);
@@ -237,10 +237,10 @@ HRESULT __stdcall CSoundManager::GetPlayPosition(DWORD index, DWORD position, DW
 
 // Address: 0x00169A60
 // Status: matching
-HRESULT __stdcall CSoundManager::GetFormat(DWORD index, DWORD format) {
+HRESULT __stdcall CSoundManager::GetFormat(DWORD index, WAVEFORMATEX * * format) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
 			hr = item->GetFormat(format);
@@ -256,13 +256,13 @@ HRESULT __stdcall CSoundManager::GetFormat(DWORD index, DWORD format) {
 
 // Address: 0x00169AB0
 // Status: matching
-HRESULT __stdcall CSoundManager::AddBlock(DWORD index, SoundCreationRecord * record) {
+HRESULT __stdcall CSoundManager::AddBlock(DWORD index, const SoundDesc * desc) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
-			hr = item->AddBlock(record);
+			hr = item->AddBlock(desc);
 			if (item != NULL) {
 				item->Release();
 			}
@@ -275,10 +275,10 @@ HRESULT __stdcall CSoundManager::AddBlock(DWORD index, SoundCreationRecord * rec
 
 // Address: 0x00169B00
 // Status: matching
-HRESULT __stdcall CSoundManager::AddQueueEntry(DWORD index, DWORD offset, DWORD flags) {
+HRESULT __stdcall CSoundManager::AddQueueEntry(DWORD index, int offset, DWORD flags) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
 			hr = item->AddQueueEntry(offset, flags);
@@ -297,7 +297,7 @@ HRESULT __stdcall CSoundManager::AddQueueEntry(DWORD index, DWORD offset, DWORD 
 HRESULT __stdcall CSoundManager::StartQueueEntry(DWORD index, DWORD flags) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
 			hr = item->StartQueueEntry(flags);
@@ -313,10 +313,10 @@ HRESULT __stdcall CSoundManager::StartQueueEntry(DWORD index, DWORD flags) {
 
 // Address: 0x00169BB0
 // Status: matching
-HRESULT __stdcall CSoundManager::GetNextBlockIndex(DWORD index, DWORD block) {
+HRESULT __stdcall CSoundManager::GetNextBlockIndex(DWORD index, UINT * block) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
 			hr = item->GetNextBlockIndex(block);
@@ -332,10 +332,10 @@ HRESULT __stdcall CSoundManager::GetNextBlockIndex(DWORD index, DWORD block) {
 
 // Address: 0x00169C00
 // Status: matching
-HRESULT __stdcall CSoundManager::SetNextBlock(DWORD index, DWORD block) {
+HRESULT __stdcall CSoundManager::SetNextBlock(DWORD index, UINT block) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
 			hr = item->SetNextBlock(block);
@@ -351,10 +351,10 @@ HRESULT __stdcall CSoundManager::SetNextBlock(DWORD index, DWORD block) {
 
 // Address: 0x00169C50
 // Status: matching
-HRESULT __stdcall CSoundManager::SetNotifyDescription(DWORD index, DWORD description) {
+HRESULT __stdcall CSoundManager::SetNotifyDescription(DWORD index, const NotifyDescription * description) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
 			hr = item->SetNotifyDescription(description);
@@ -370,10 +370,10 @@ HRESULT __stdcall CSoundManager::SetNotifyDescription(DWORD index, DWORD descrip
 
 // Address: 0x00169CA0
 // Status: matching
-HRESULT __stdcall CSoundManager::GetNotifyDescription(DWORD index, DWORD description) {
+HRESULT __stdcall CSoundManager::GetNotifyDescription(DWORD index, NotifyDescription * description) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
 			hr = item->GetNotifyDescription(description);
@@ -389,10 +389,10 @@ HRESULT __stdcall CSoundManager::GetNotifyDescription(DWORD index, DWORD descrip
 
 // Address: 0x00169CF0
 // Status: matching
-HRESULT __stdcall CSoundManager::GetLength(DWORD index, DWORD length, DWORD flags) {
+HRESULT __stdcall CSoundManager::GetLength(DWORD index, LONGLONG * length, DWORD flags) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
 			hr = item->GetLength(length, flags);
@@ -470,12 +470,12 @@ HRESULT __stdcall CSoundManager::InitSounds(LPDIRECTSOUND directSound, SoundSetu
 // begin() + index, as the class's loops start at begin() + 1: through operator[] the function waits a pass for that
 // instance and comes out behind the next two.
 // Slot 7: hands out the sound object of an index, with a reference.
-HRESULT __stdcall CSoundManager::GetSound(UINT index, SoundObject * * out) {
+HRESULT __stdcall CSoundManager::GetSound(UINT index, ISoundObject * * out) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		if (out != NULL) {
 			if (index < this->sounds.size()) {
-				SoundObject * item = (SoundObject *)*(this->sounds.begin() + index);
+				ISoundObject * item = *(this->sounds.begin() + index);
 				if (item != NULL) {
 					item->AddRef();
 					*out = item;
@@ -497,12 +497,12 @@ HRESULT __stdcall CSoundManager::GetSound(UINT index, SoundObject * * out) {
 // original's [edx + ebx + 8] for the reload: without it VC7 writes [ebx + edx + 8] (the
 // base/index rule of docs/compiler.md). The bounds test is size() alone.
 // Calls slot 7 of every sound object of a group.
-HRESULT __stdcall CSoundManager::ApplyParamsToGroup(UINT group, SoundParameters * params) {
+HRESULT __stdcall CSoundManager::ApplyParamsToGroup(UINT group, const SoundParameters * params) {
 	HRESULT hr;
 	if (group < this->groups.size()) {
 		SoundObjectVector * sounds = &this->groups[group];
 		for (SoundObjectVector::iterator it = sounds->begin(); it != this->groups[group].end(); ++it) {
-			SoundObject * item = (SoundObject *)*it;
+			ISoundObject * item = *it;
 			item->ApplyParams(params);
 		}
 		hr = S_OK;
@@ -520,7 +520,7 @@ HRESULT __stdcall CSoundManager::UpdatePlayback() {
 	if (this->directSound != NULL) {
 		hr = S_OK;
 		for (SoundObjectVector::iterator it = this->sounds.begin(); it != this->sounds.end(); ++it) {
-			SoundObject * item = (SoundObject *)*it;
+			ISoundObject * item = *it;
 			if (item != NULL) {
 				hr = item->UpdatePlayback();
 			}
@@ -533,19 +533,19 @@ HRESULT __stdcall CSoundManager::UpdatePlayback() {
 
 // Address: 0x00169FA0
 // Status: matching
-HRESULT __stdcall CSoundManager::ApplyParams(int index, SoundParameters * params) {
+HRESULT __stdcall CSoundManager::ApplyParams(int index, const SoundParameters * params) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
-				SoundObject * sound = (SoundObject *)*it++;
+				ISoundObject * sound = *it++;
 				if (sound != NULL) {
 					sound->ApplyParams(params);
 				}
 			}
 			hr = S_OK;
 		} else {
-			SoundObject * item;
+			ISoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
 				hr = item->ApplyParams(params);
@@ -567,14 +567,14 @@ HRESULT __stdcall CSoundManager::StartPlaying(int index, DWORD flags) {
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
-				SoundObject * sound = (SoundObject *)*it++;
+				ISoundObject * sound = *it++;
 				if (sound != NULL) {
 					sound->StartPlaying(flags);
 				}
 			}
 			hr = S_OK;
 		} else {
-			SoundObject * item;
+			ISoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
 				hr = item->StartPlaying(flags);
@@ -596,14 +596,14 @@ HRESULT __stdcall CSoundManager::StopPlayback(int index, DWORD flags) {
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
-				SoundObject * sound = (SoundObject *)*it++;
+				ISoundObject * sound = *it++;
 				if (sound != NULL) {
 					sound->StopPlayback(flags);
 				}
 			}
 			hr = S_OK;
 		} else {
-			SoundObject * item;
+			ISoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
 				hr = item->StopPlayback(flags);
@@ -620,19 +620,19 @@ HRESULT __stdcall CSoundManager::StopPlayback(int index, DWORD flags) {
 
 // Address: 0x0016A150
 // Status: matching
-HRESULT __stdcall CSoundManager::SetPlayPosition(int index, DWORD ms, DWORD origin) {
+HRESULT __stdcall CSoundManager::SetPlayPosition(int index, int ms, int origin) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
-				SoundObject * sound = (SoundObject *)*it++;
+				ISoundObject * sound = *it++;
 				if (sound != NULL) {
 					sound->SetPlayPosition(ms, origin);
 				}
 			}
 			hr = S_OK;
 		} else {
-			SoundObject * item;
+			ISoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
 				hr = item->SetPlayPosition(ms, origin);
@@ -649,19 +649,19 @@ HRESULT __stdcall CSoundManager::SetPlayPosition(int index, DWORD ms, DWORD orig
 
 // Address: 0x0016A1F0
 // Status: matching
-HRESULT __stdcall CSoundManager::SetVolumeRange(int index, DWORD minVolume, DWORD maxVolume) {
+HRESULT __stdcall CSoundManager::SetVolumeRange(int index, int minVolume, int maxVolume) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
-				SoundObject * sound = (SoundObject *)*it++;
+				ISoundObject * sound = *it++;
 				if (sound != NULL) {
 					sound->SetVolumeRange(minVolume, maxVolume);
 				}
 			}
 			hr = S_OK;
 		} else {
-			SoundObject * item;
+			ISoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
 				hr = item->SetVolumeRange(minVolume, maxVolume);
@@ -683,14 +683,14 @@ HRESULT __stdcall CSoundManager::CreateNotifiedBuffer(int index) {
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
-				SoundObject * sound = (SoundObject *)*it++;
+				ISoundObject * sound = *it++;
 				if (sound != NULL) {
 					sound->CreateNotifiedBuffer();
 				}
 			}
 			hr = S_OK;
 		} else {
-			SoundObject * item;
+			ISoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
 				hr = item->CreateNotifiedBuffer();
@@ -712,14 +712,14 @@ HRESULT __stdcall CSoundManager::Reset(int index) {
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
-				SoundObject * sound = (SoundObject *)*it++;
+				ISoundObject * sound = *it++;
 				if (sound != NULL) {
 					sound->Reset();
 				}
 			}
 			hr = S_OK;
 		} else {
-			SoundObject * item;
+			ISoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
 				hr = item->Reset();
@@ -736,19 +736,19 @@ HRESULT __stdcall CSoundManager::Reset(int index) {
 
 // Address: 0x0016A390
 // Status: matching
-HRESULT __stdcall CSoundManager::SetFormat(int index, DWORD format) {
+HRESULT __stdcall CSoundManager::SetFormat(int index, const WAVEFORMATEX * format) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
-				SoundObject * sound = (SoundObject *)*it++;
+				ISoundObject * sound = *it++;
 				if (sound != NULL) {
 					sound->SetFormat(format);
 				}
 			}
 			hr = S_OK;
 		} else {
-			SoundObject * item;
+			ISoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
 				hr = item->SetFormat(format);
@@ -771,14 +771,14 @@ HRESULT __stdcall CSoundManager::CallNotImplemented(int index, DWORD value) {
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
-				SoundObject * sound = (SoundObject *)*it++;
+				ISoundObject * sound = *it++;
 				if (sound != NULL) {
 					sound->NotImplemented(value);
 				}
 			}
 			hr = S_OK;
 		} else {
-			SoundObject * item;
+			ISoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
 				hr = item->NotImplemented(value);
@@ -800,14 +800,14 @@ HRESULT __stdcall CSoundManager::SetPaused(int index, DWORD paused) {
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
-				SoundObject * sound = (SoundObject *)*it++;
+				ISoundObject * sound = *it++;
 				if (sound != NULL) {
 					sound->SetPaused(paused);
 				}
 			}
 			hr = S_OK;
 		} else {
-			SoundObject * item;
+			ISoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
 				hr = item->SetPaused(paused);
@@ -824,33 +824,33 @@ HRESULT __stdcall CSoundManager::SetPaused(int index, DWORD paused) {
 
 // Address: 0x0016A540
 // Status: matching
-// Symbol: ?copy@std@@YAPAPAUCSoundBuffer@@V?$_Ptrit@PAUCSoundBuffer@@HPBQAU1@ABQAU1@PAPAU1@AAPAU1@@1@0PAPAU2@@Z
+// Symbol: ?copy@std@@YAPAPAUISoundObject@@V?$_Ptrit@PAUISoundObject@@HPBQAU1@ABQAU1@PAPAU1@AAPAU1@@1@0PAPAU2@@Z
 
 // Address: 0x0016A570
 // Status: matching
-// Symbol: ?_Ucopy@?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@IAEPAPAUCSoundBuffer@@V?$_Ptrit@PAUCSoundBuffer@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@2@0PAPAU3@@Z
+// Symbol: ?_Ucopy@?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@IAEPAPAUISoundObject@@V?$_Ptrit@PAUISoundObject@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@2@0PAPAU3@@Z
 
 // Address: 0x0016A5A0
 // Status: matching
-// Symbol: ?_Ucopy@?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@IAEPAPAUCSoundBuffer@@V?$_Ptrit@PAUCSoundBuffer@@HPBQAU1@ABQAU1@PAPAU1@AAPAU1@@2@0PAPAU3@@Z
+// Symbol: ?_Ucopy@?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@IAEPAPAUISoundObject@@V?$_Ptrit@PAUISoundObject@@HPBQAU1@ABQAU1@PAPAU1@AAPAU1@@2@0PAPAU3@@Z
 
 // Address: 0x0016A5C0
 // Status: matching
 // The iterator is a local of each branch (one shared iterator swaps esi and edi).
 // Slot 8: tells the manager (slot 0x2C) and releases a sound object, clearing its entry, or all
 // of them for a null argument.
-HRESULT __stdcall CSoundManager::RemoveSound(SoundObject * item) {
+HRESULT __stdcall CSoundManager::RemoveSound(ISoundObject * item) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
-		this->RemoveSoundFromGroups((IUnknown *)item);
+		this->RemoveSoundFromGroups(item);
 		if (item != NULL) {
 			SoundObjectVector::iterator it = this->sounds.begin();
 			SoundObjectVector::iterator last = this->sounds.end();
 			hr = DIERR_OBJECTNOTFOUND;
 			for (; it != last; ++it) {
-				if ((SoundObject *)*it == item) {
+				if (*it == item) {
 					if (*it != NULL) {
-						((IUnknown *)*it)->Release();
+						(*it)->Release();
 						*it = NULL;
 					}
 					hr = S_OK;
@@ -861,7 +861,7 @@ HRESULT __stdcall CSoundManager::RemoveSound(SoundObject * item) {
 			SoundObjectVector::iterator it = this->sounds.begin();
 			for (; it != this->sounds.end(); ++it) {
 				if (*it != NULL) {
-					((IUnknown *)*it)->Release();
+					(*it)->Release();
 					*it = NULL;
 				}
 			}
@@ -876,61 +876,61 @@ HRESULT __stdcall CSoundManager::RemoveSound(SoundObject * item) {
 
 // Address: 0x0016A680
 // Status: matching
-// Symbol: ?_Xlen@?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@IBEXXZ
+// Symbol: ?_Xlen@?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@IBEXXZ
 
 // Address: 0x0016A700
 // Status: matching
-// Symbol: ?destroy@?$allocator@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@@std@@QAEXPAV?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@2@@Z
+// Symbol: ?destroy@?$allocator@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@@std@@QAEXPAV?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@2@@Z
 
 // Address: 0x0016A730
 // Status: matching
-// Symbol: ?_Buy@?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@IAE_NI@Z
+// Symbol: ?_Buy@?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@IAE_NI@Z
 
 // Address: 0x0016A790
 // Status: matching
-// Symbol: ?_Insert_n@?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@IAEXV?$_Ptrit@PAUCSoundBuffer@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@2@IABQAUCSoundBuffer@@@Z
+// Symbol: ?_Insert_n@?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@IAEXV?$_Ptrit@PAUISoundObject@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@2@IABQAUISoundObject@@@Z
 
 // Address: 0x0016AA30
 // Status: matching
-// Symbol: ??0?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@QAE@ABV01@@Z
+// Symbol: ??0?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@QAE@ABV01@@Z
 
 // Address: 0x0016AAD0
 // Status: matching
-// Symbol: ??4?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@QAEAAV01@ABV01@@Z
+// Symbol: ??4?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@QAEAAV01@ABV01@@Z
 
 // Address: 0x0016AC10
 // Status: matching
-// Symbol: ?_Copy_opt@std@@YAPAV?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@1@V?$_Ptrit@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@1@0PAV21@U_Nonscalar_ptr_iterator_tag@1@@Z
+// Symbol: ?_Copy_opt@std@@YAPAV?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@1@V?$_Ptrit@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@1@0PAV21@U_Nonscalar_ptr_iterator_tag@1@@Z
 
 // Address: 0x0016AC50
 // Status: matching
-// Symbol: ?_Destroy_range@std@@YAXPAV?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@1@0AAV?$allocator@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
+// Symbol: ?_Destroy_range@std@@YAXPAV?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@1@0AAV?$allocator@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
 
 // Address: 0x0016AC90
 // Status: matching
-// Symbol: ?_Copy_backward_opt@std@@YA?AV?$_Ptrit@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@1@V21@00U_Nonscalar_ptr_iterator_tag@1@@Z
+// Symbol: ?_Copy_backward_opt@std@@YA?AV?$_Ptrit@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@1@V21@00U_Nonscalar_ptr_iterator_tag@1@@Z
 
 // Address: 0x0016ACD0
 // Status: matching
-// Symbol: ?resize@?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@QAEXIPAUCSoundBuffer@@@Z
+// Symbol: ?resize@?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@QAEXIPAUISoundObject@@@Z
 
 // Address: 0x0016AD50
 // Status: matching
-// Symbol: ?fill@std@@YAXV?$_Ptrit@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@1@0ABV?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@1@@Z
+// Symbol: ?fill@std@@YAXV?$_Ptrit@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@1@0ABV?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@1@@Z
 
 // Address: 0x0016AD80
 // Status: matching
-// Symbol: ?copy_backward@std@@YA?AV?$_Ptrit@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@1@V21@00@Z
+// Symbol: ?copy_backward@std@@YA?AV?$_Ptrit@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@1@V21@00@Z
 
 // Address: 0x0016ADC0
 // Status: matching
-// Symbol: ?_Uninit_copy@std@@YAPAV?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@1@V?$_Ptrit@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@1@0PAV21@AAV?$allocator@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
+// Symbol: ?_Uninit_copy@std@@YAPAV?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@1@V?$_Ptrit@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@1@0PAV21@AAV?$allocator@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
 
 // Address: 0x0016AE50
 // Status: matching
 // Slot 6: enters a sound object at an index of the vector (grown as needed); fails if the place
 // is taken, and keeps a reference.
-HRESULT __stdcall CSoundManager::EnterSound(UINT index, IUnknown * sound) {
+HRESULT __stdcall CSoundManager::EnterSound(UINT index, ISoundObject * sound) {
 	if (this->directSound != NULL) {
 		if (index >= this->sounds.size()) {
 			UINT grow = index - this->sounds.size() + 1;
@@ -942,7 +942,7 @@ HRESULT __stdcall CSoundManager::EnterSound(UINT index, IUnknown * sound) {
 		if (sound != NULL) {
 			sound->AddRef();
 		}
-		this->sounds[index] = (CSoundBuffer *)sound;
+		this->sounds[index] = sound;
 		return S_OK;
 	}
 	return CO_E_NOTINITIALIZED;
@@ -950,27 +950,27 @@ HRESULT __stdcall CSoundManager::EnterSound(UINT index, IUnknown * sound) {
 
 // Address: 0x0016AEF0
 // Status: matching
-// Symbol: ?push_back@?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@QAEXABQAUCSoundBuffer@@@Z
+// Symbol: ?push_back@?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@QAEXABQAUISoundObject@@@Z
 
 // Address: 0x0016AF60
 // Status: matching
-// Symbol: ?_Destroy@?$vector@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@V?$allocator@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@@2@@std@@IAEXPAV?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@2@0@Z
+// Symbol: ?_Destroy@?$vector@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@V?$allocator@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@@2@@std@@IAEXPAV?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@2@0@Z
 
 // Address: 0x0016AF80
 // Status: matching
-// Symbol: ?_Uninit_fill_n@std@@YAXPAV?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@1@IABV21@AAV?$allocator@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
+// Symbol: ?_Uninit_fill_n@std@@YAXPAV?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@1@IABV21@AAV?$allocator@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
 
 // Address: 0x0016B010
 // Status: matching
-// Symbol: ?erase@?$vector@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@V?$allocator@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@@2@@std@@QAE?AV?$_Ptrit@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@2@V32@0@Z
+// Symbol: ?erase@?$vector@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@V?$allocator@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@@2@@std@@QAE?AV?$_Ptrit@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@2@V32@0@Z
 
 // Address: 0x0016B060
 // Status: matching
-// Symbol: ?_Ucopy@?$vector@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@V?$allocator@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@@2@@std@@IAEPAV?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@2@V?$_Ptrit@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@2@0PAV32@@Z
+// Symbol: ?_Ucopy@?$vector@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@V?$allocator@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@@2@@std@@IAEPAV?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@2@V?$_Ptrit@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@2@0PAV32@@Z
 
 // Address: 0x0016B0D0
 // Status: matching
-// Symbol: ?_Ufill@?$vector@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@V?$allocator@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@@2@@std@@IAEPAV?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@2@PAV32@IABV32@@Z
+// Symbol: ?_Ufill@?$vector@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@V?$allocator@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@@2@@std@@IAEPAV?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@2@PAV32@IABV32@@Z
 
 // Address: 0x0016B5C0
 // Status: matching
@@ -978,20 +978,20 @@ HRESULT __stdcall CSoundManager::EnterSound(UINT index, IUnknown * sound) {
 
 // Address: 0x0016B5E0
 // Status: matching
-// Symbol: ?resize@?$vector@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@V?$allocator@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@@2@@std@@QAEXIV?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@2@@Z
+// Symbol: ?resize@?$vector@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@V?$allocator@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@@2@@std@@QAEXIV?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@2@@Z
 
 // Address: 0x0016B6A0
 // Status: matching
-// Symbol: ?resize@?$vector@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@V?$allocator@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@@2@@std@@QAEXI@Z
+// Symbol: ?resize@?$vector@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@V?$allocator@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@@2@@std@@QAEXI@Z
 
 // Address: 0x0016B6D0
 // Status: matching
 // Slot 10: enters a sound object into a group (the vector of groups grows as needed).
-HRESULT __stdcall CSoundManager::AddSoundToGroup(UINT group, IUnknown * sound) {
+HRESULT __stdcall CSoundManager::AddSoundToGroup(UINT group, ISoundObject * sound) {
 	if (group >= this->groups.size()) {
 		this->groups.resize(group + 1);
 	}
-	this->groups[group].push_back((CSoundBuffer * &)sound);
+	this->groups[group].push_back(sound);
 	return S_OK;
 }
 
@@ -1015,11 +1015,11 @@ CSoundManager::~CSoundManager() {
 // Status: matching
 // Slot 11: takes a sound object out of its group (clearing the entry), or empties all groups
 // for a null argument.
-HRESULT __stdcall CSoundManager::RemoveSoundFromGroups(IUnknown * sound) {
+HRESULT __stdcall CSoundManager::RemoveSoundFromGroups(ISoundObject * sound) {
 	if (sound != NULL) {
 		for (SoundGroupList::iterator group = this->groups.begin(); group != this->groups.end(); ++group) {
 			for (SoundObjectVector::iterator it = group->begin(); it != group->end(); ++it) {
-				if ((IUnknown *)*it == sound) {
+				if (*it == sound) {
 					*it = NULL;
 					return S_OK;
 				}
@@ -1033,5 +1033,5 @@ HRESULT __stdcall CSoundManager::RemoveSoundFromGroups(IUnknown * sound) {
 
 // Address: 0x0016B2D0
 // Status: matching
-// Symbol: ?_Insert_n@?$vector@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@V?$allocator@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@@2@@std@@IAEXV?$_Ptrit@V?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@2@IABV?$vector@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@2@@Z
+// Symbol: ?_Insert_n@?$vector@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@V?$allocator@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@@2@@std@@IAEXV?$_Ptrit@V?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@HPAV12@AAV12@PAV12@AAV12@@2@IABV?$vector@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@2@@Z
 

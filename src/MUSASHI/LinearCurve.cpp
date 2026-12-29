@@ -442,11 +442,8 @@ __asm {
 
 // Address: 0x0015FA30
 // Status: matching
-BOOL __cdecl IsSameIID(const IID * a, const IID * b) {
-	if (a == b) {
-		return TRUE;
-	}
-	return memcmp(a, b, sizeof(IID)) == 0;
+bool __cdecl IsSameIID(const IID * a, const IID * b) {
+	return a == b ? true : !memcmp(a, b, sizeof(IID));
 }
 
 // The interface ids of the two curves, behind their vtables.

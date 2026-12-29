@@ -170,7 +170,8 @@ writes, or a function the link drops.
 - Constants of a function the link throws away, held by an unreferenced select-any pointer: lsc.c's E0004, mw_rna.c's
   E1205, "%s %d", and 0.1f, 3.0f with a third ([Data inside an object](layout.md#data-inside-an-object)).
 - `fill N` in two assembly units where the original's assembler had `ALIGN 16`. ML 6.15 fills with `05 00 00 00 00`
-  and `lea` chains, and the image has `jmp short` fills, which a later MASM writes.
+  and `lea` chains, and the image has `jmp short` fills. The XDK compiler's inline assembler writes these same fills
+  for `align 16`, so the original's MASM was of that release (7.0).
 - One constant of `.rdata` is aligned to 32, and the image doesn't show which
   ([Data inside an object](layout.md#data-inside-an-object)).
 

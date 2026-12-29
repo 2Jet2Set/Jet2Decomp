@@ -163,8 +163,8 @@ same length in every checkout. Units of another tree (`match.py --src`) are comp
 The declarations a unit reads move the heap too, right down to the lengths of names: renaming one member in the input
 manager's header is enough to flip the thunks. The TMP name is the one free setting. Good lengths come in runs, with
 about sixteen bad ones between two of them, and a rename shifts the runs. It's currently
-`'temporary-files-in-order-of-source' + '-' * 39`, 73 characters, in the middle of the run from 50 to 97 (the
-longest tried) that the headers give as they stand. After a rename in a header that the two units read, set
+`'temporary-files-in-order-of-source' + '-' * 79`, 113 characters, in the middle of the run from 98 to 129 that
+the headers give as they stand. After a rename in a header that the two units read, set
 `match.DRIVE_TMP` to n characters for a range of n and run `match.py MUSASHI/CMGameSound8.cpp
 MUSASHI/CMemStream.cpp` for each. A length is good when that reports `"nonmatch": 0` and `"units_disordered": 0`;
 take one from the middle of a run. The object cache is keyed on the name, so a new length rebuilds every unit, and the

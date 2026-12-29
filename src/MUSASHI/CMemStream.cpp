@@ -293,7 +293,7 @@ HRESULT __stdcall CMemStream::SetStreamParams(StreamParams * params) {
 				this->windowStart = params->windowStart;
 			}
 			if (params->flags & 0x02) {
-				this->limit = params->limit;
+				this->windowEnd = params->windowEnd;
 			}
 			if (params->flags & 0x04) {
 				this->loopCount = params->loopCount;
@@ -325,7 +325,7 @@ HRESULT __stdcall CMemStream::SetStreamParams(StreamParams * params) {
 
 // Address: 0x00175300
 // Status: matching
-// Slot 13: fills the members of the parameters block that its flags select (a limit or loop end
+// Slot 13: fills the members of the parameters block that its flags select (a window end or loop end
 // of zero reads as the length).
 HRESULT __stdcall CMemStream::GetStreamParams(StreamParams * params) {
 	if (this->state != 0) {
@@ -335,8 +335,8 @@ HRESULT __stdcall CMemStream::GetStreamParams(StreamParams * params) {
 				params->windowStart = (DWORD)this->windowStart;
 			}
 			if (flags & 0x02) {
-				ULONGLONG value = this->limit ? this->limit : this->length;
-				params->limit = (DWORD)value;
+				ULONGLONG value = this->windowEnd ? this->windowEnd : this->length;
+				params->windowEnd = (DWORD)value;
 			}
 			if (flags & 0x04) {
 				params->loopCount = this->loopCount;
@@ -403,7 +403,7 @@ HRESULT __stdcall CMemStream::ReadToMemory(void * dest, DWORD size, DWORD * done
 		if (done != NULL) {
 			base = *done;
 		}
-		ULONGLONG end = this->limit != 0 ? this->limit : this->length;
+		ULONGLONG end = this->windowEnd != 0 ? this->windowEnd : this->length;
 		if (limit >= end - this->position) {
 			limit = (DWORD)end - (DWORD)this->position;
 		}
@@ -411,7 +411,7 @@ HRESULT __stdcall CMemStream::ReadToMemory(void * dest, DWORD size, DWORD * done
 		ULONGLONG start = this->position;
 		ULONGLONG stop = limit + this->position;
 		for (SilentRangeIt it = this->ranges.begin(); it != this->ranges.end(); ++it) {
-			ULONGLONG streamEnd = this->limit != 0 ? this->limit : this->length;
+			ULONGLONG streamEnd = this->windowEnd != 0 ? this->windowEnd : this->length;
 			ULONGLONG rangeEnd = it->end.QuadPart != 0 ? it->end.QuadPart : streamEnd;
 			if (start < rangeEnd && stop >= it->start.QuadPart) {
 				ULONGLONG from = start < it->start.QuadPart ? it->start.QuadPart : start;
@@ -567,7 +567,7 @@ HRESULT __stdcall CMemStream::ReadData(void * dest, DWORD size, DWORD * done, DW
 // Status: matching
 CMemStream::CMemStream(IUnknown * outer)
  : outer(outer), refCnt(1), data(NULL), capacity(0), length(0), position(0), flags(0), state(0),
-   loopCount((DWORD)-1), loopIndex(0), loopStart(0), loopEnd(0), windowStart(0), limit(0), silence(0), blockAlign(0) {
+   loopCount((DWORD)-1), loopIndex(0), loopStart(0), loopEnd(0), windowStart(0), windowEnd(0), silence(0), blockAlign(0) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
 	}

@@ -85,11 +85,11 @@ HRESULT __stdcall CStreamSound::GetStateFlags(DWORD * flags) {
 // Address: 0x0016FDF0
 // Status: matching
 // Slot 4: fills a 0x10 byte record with the size of the buffer.
-HRESULT __stdcall CStreamSound::GetBufferInfo(SoundCaps * caps) {
-	if (caps != NULL && caps->size == sizeof(SoundCaps)) {
-		caps->reserved1 = 0;
-		caps->bufferMemoryBytes = this->bufferDesc.dwBufferBytes;
-		caps->reserved = 0;
+HRESULT __stdcall CStreamSound::GetBufferInfo(BufferInfo * info) {
+	if (info != NULL && info->size == sizeof(BufferInfo)) {
+		info->reserved1 = 0;
+		info->bufferBytes = this->bufferDesc.dwBufferBytes;
+		info->reserved2 = 0;
 		return S_OK;
 	}
 	return E_INVALIDARG;
@@ -172,9 +172,9 @@ HRESULT __stdcall CStreamSound::SetPlayPosition(int ms, int origin) {
 		DWORD start;
 		unsigned __int64 current;
 		DWORD length;
-		this->stream->vtbl->GetFormat(this->stream, NULL, &start, &length);
+		this->stream->GetFormat(NULL, &start, &length);
 		if (origin == 1) {
-			this->stream->vtbl->GetPosition(this->stream, &current);
+			this->stream->GetPosition(&current);
 			bytes += (DWORD)current - start;
 		} else if (origin == 2) {
 			bytes += length;
@@ -187,7 +187,7 @@ HRESULT __stdcall CStreamSound::SetPlayPosition(int ms, int origin) {
 		if (bytes >= length) {
 			bytes = length;
 		}
-		hr = this->stream->vtbl->Seek(this->stream, start + bytes, 0);
+		hr = this->stream->Seek(start + bytes, 0);
 		this->state &= ~0x10;
 	} else {
 		hr = CO_E_NOTINITIALIZED;
@@ -255,13 +255,13 @@ HRESULT __stdcall CStreamSound::GetNotifyDescription(NotifyDescription * descrip
 // Address: 0x001700D0
 // Status: matching
 // Slot 28: the length of the source in bytes (flag 1) or milliseconds.
-HRESULT __stdcall CStreamSound::GetLength(LONGLONG * length, BYTE flags) {
+HRESULT __stdcall CStreamSound::GetLength(LONGLONG * length, DWORD flags) {
 	HRESULT hr;
 	if (this->stream != NULL) {
 		if (length != NULL) {
 			*length = 0;
 			DWORD bytes;
-			hr = this->stream->vtbl->GetFormat(this->stream, NULL, NULL, &bytes);
+			hr = this->stream->GetFormat(NULL, NULL, &bytes);
 			if (hr >= 0) {
 				if ((flags & 1) != 0) {
 					*length = bytes;
@@ -369,14 +369,14 @@ HRESULT __stdcall CStreamSound::FillParams(SoundParameters * params) {
 				memset(&request, 0, sizeof(request));
 				request.size = sizeof(request);
 				request.flags = 4;
-				this->stream->vtbl->GetParams(this->stream, &request);
+				this->stream->GetParams(&request);
 				params->loopCount = request.loopCount;
 			}
 			if ((params->flags & 0x4000) != 0) {
 				memset(&request, 0, sizeof(request));
 				request.size = sizeof(request);
 				request.flags = 8;
-				this->stream->vtbl->GetParams(this->stream, &request);
+				this->stream->GetParams(&request);
 				DWORD value = request.loopStart;
 				if ((params->flags & 0x2000000) == 0) {
 					value = value * 1000 / this->format->nAvgBytesPerSec;
@@ -387,7 +387,7 @@ HRESULT __stdcall CStreamSound::FillParams(SoundParameters * params) {
 				memset(&request, 0, sizeof(request));
 				request.size = sizeof(request);
 				request.flags = 0x10;
-				this->stream->vtbl->GetParams(this->stream, &request);
+				this->stream->GetParams(&request);
 				if ((params->flags & 0x2000000) != 0) {
 					params->loopEnd = request.loopEnd;
 				} else {
@@ -399,7 +399,7 @@ HRESULT __stdcall CStreamSound::FillParams(SoundParameters * params) {
 			}
 			if ((params->flags & 0x800000) != 0) {
 				DWORD end;
-				this->stream->vtbl->GetFormat(this->stream, NULL, NULL, &end);
+				this->stream->GetFormat(NULL, NULL, &end);
 				if ((params->flags & 0x2000000) != 0) {
 					params->endPosition = end;
 				} else {
@@ -614,11 +614,11 @@ HRESULT __stdcall CStreamSound::GetPlayPosition(LONGLONG * position, DWORD flags
 // Finishes the region being filled (state 4): reads the rest of it from the stream (flag 0x22,
 // or 0x12/0x36 when slot 23 moved to another block: the stream changed, so the bytes up to the
 // next sample boundary are padded with the silence value the stream reports), then unlocks it
-// and marks it filled. A read that ends with 0x8000000A leaves the region locked for later.
+// and marks it filled. A read that is still pending leaves the region locked for later.
 HRESULT __stdcall CStreamSound::FinishRegion() {
 	if (this->directSoundBuffer != NULL) {
 		if ((this->state & 4) != 0) {
-			HRESULT hr = this->stream->vtbl->Poll(this->stream, 0);
+			HRESULT hr = this->stream->Poll(0);
 			if (hr >= 0) {
 				if (this->bytesRead < this->bytesToRead) {
 					DWORD flags = 0x22;
@@ -643,7 +643,7 @@ HRESULT __stdcall CStreamSound::FinishRegion() {
 						memset(&info, 0, sizeof(info));
 						info.size = sizeof(info);
 						info.flags = 0x20;
-						this->stream->vtbl->GetParams(this->stream, &info);
+						this->stream->GetParams(&info);
 						while (done < this->lockedSize && done % this->format->nBlockAlign != 0) {
 							*dest = info.silence;
 							dest++;
@@ -652,10 +652,10 @@ HRESULT __stdcall CStreamSound::FinishRegion() {
 						}
 					}
 					if (this->bytesToRead != 0) {
-						hr = this->stream->vtbl->Read(this->stream, dest, this->bytesToRead, &this->bytesRead, flags);
-						if (hr == 0x8000000A) {
+						hr = this->stream->Read(dest, this->bytesToRead, &this->bytesRead, flags);
+						if (hr == E_PENDING) {
 							// Quality: stand-in (the read's result is returned through a conditional, which folds to S_OK; a plain return S_OK loads the rest into another register)
-							return hr == 0x8000000A ? S_OK : hr;
+							return hr == E_PENDING ? S_OK : hr;
 						}
 					}
 				}
@@ -720,7 +720,7 @@ HRESULT __stdcall CStreamSound::SetNextBlock(UINT index) {
 // The region size reads the format through this->format although the local holds it: through
 // the local the operands of the 32x32 multiply load the other way round.
 // Makes the buffer: opens the stream of every block (OpenWave by the kind of the block:
-// 0xC memory, 0x1E0 a file region, else a file by name) and moves it to its start, takes the
+// 0xC a file, 0x1E0 a resource, else a wave in memory) and moves it to its start, takes the
 // stream of the first block as the current one, sizes a region from the length in
 // milliseconds of the description (+0x218; whole blocks of the format for format 0x69, else
 // multiples of 0x800 bytes) and makes a buffer of two regions. On failure the streams are
@@ -730,11 +730,11 @@ HRESULT __stdcall CStreamSound::CreateBuffer() {
 	SoundBlockVector::iterator block;
 	for (block = this->blocks.begin(); block != this->blocks.end(); ++block) {
 		if ((block->flags & 0xC) != 0) {
-			hr = OpenWave(0, &block->source, &block->fileName, 0, 0xC, &block->stream, 0);
+			hr = OpenWave(0, block->directory, block->fileName, 0, 0xC, &block->stream, 0);
 		} else if ((block->flags & 0x1E0) != 0) {
-			hr = OpenWave(block->source, (void *)block->typeOrSize, (void *)block->resourceName, block->language, 1, &block->stream, 0);
+			hr = OpenWave(block->module, (const char *)block->type, (const char *)block->name, block->language, 1, &block->stream, 0);
 		} else {
-			hr = OpenWave(0, NULL, (void *)block->source, block->typeOrSize, 2, &block->stream, 0);
+			hr = OpenWave(0, NULL, (const char *)block->data, block->dataSize, 2, &block->stream, 0);
 		}
 		if (hr < 0) {
 			break;
@@ -744,17 +744,17 @@ HRESULT __stdcall CStreamSound::CreateBuffer() {
 		info.chunkSize = 0;
 		info.size = sizeof(info);
 		info.flags = 0x100;
-		block->stream->vtbl->SetParams(block->stream, &info);
+		block->stream->SetParams(&info);
 		DWORD start;
-		block->stream->vtbl->GetFormat(block->stream, NULL, &start, NULL);
-		block->stream->vtbl->Seek(block->stream, start, 0);
+		block->stream->GetFormat(NULL, &start, NULL);
+		block->stream->Seek(start, 0);
 	}
 	if (hr >= 0) {
 		this->queuePosition = 0;
 		this->stream = this->blocks.begin()->stream;
-		this->stream->vtbl->AddRef(this->stream);
+		this->stream->AddRef();
 		DWORD start;
-		this->stream->vtbl->GetFormat(this->stream, &this->format, &start, NULL);
+		this->stream->GetFormat(&this->format, &start, NULL);
 		WAVEFORMATEX * format = this->format;
 		this->regionSize = (DWORD)((ULONGLONG)this->format->nAvgBytesPerSec * this->description.regionLength / 1000);
 		if (format->wFormatTag == 0x69) {
@@ -763,19 +763,19 @@ HRESULT __stdcall CStreamSound::CreateBuffer() {
 			memset(&info, 0, sizeof(info));
 			info.size = sizeof(info);
 			info.flags = 8;
-			this->stream->vtbl->GetParams(this->stream, &info);
+			this->stream->GetParams(&info);
 			if (info.loopStart == 0) {
 				info.loopStart = start;
 				info.flags = 8;
-				this->stream->vtbl->SetParams(this->stream, &info);
+				this->stream->SetParams(&info);
 			}
-			this->stream->vtbl->Seek(this->stream, start, 0);
+			this->stream->Seek(start, 0);
 		} else {
 			this->regionSize = this->regionSize / 0x800 * 0x800;
 		}
 		memset(&this->bufferDesc, 0, sizeof(this->bufferDesc));
 		this->bufferDesc.dwSize = sizeof(DSBUFFERDESC);
-		this->bufferDesc.dwFlags = this->description.bufferOrFlags;
+		this->bufferDesc.dwFlags = this->description.bufferFlags;
 		this->bufferDesc.dwBufferBytes = this->regionSize * 2;
 		this->bufferDesc.lpwfxFormat = this->format;
 		if ((this->mixBinFlags & 0x10000) != 0 && (this->bufferDesc.dwFlags & 0x10) == 0) {
@@ -795,14 +795,14 @@ HRESULT __stdcall CStreamSound::CreateBuffer() {
 			}
 		}
 		if (this->stream != NULL) {
-			this->stream->vtbl->Release(this->stream);
+			this->stream->Release();
 			this->stream = NULL;
 		}
 	}
 	if (hr < 0) {
 		for (block = this->blocks.begin(); block != this->blocks.end(); ++block) {
 			if (block->stream != NULL) {
-				block->stream->vtbl->Release(block->stream);
+				block->stream->Release();
 				block->stream = NULL;
 			}
 		}
@@ -819,7 +819,7 @@ HRESULT __stdcall CStreamSound::CreateNotifiedBuffer() {
 		return E_FAIL;
 	}
 	this->notifier = new CPositionNotifier(NULL);
-	this->notifier->SetWatchedObject(this);
+	this->notifier->SetWatchedObject((ISoundObject *)this);
 	HRESULT hr = this->CreateBuffer();
 	if (hr < 0) {
 		return hr;

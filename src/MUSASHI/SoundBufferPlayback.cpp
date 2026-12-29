@@ -122,9 +122,9 @@ CSoundBuffer::CSoundBuffer(IUnknown * owner)
 // the queue, the vector of blocks, the vector of copies and the list of extra copies.
 CSoundBuffer::~CSoundBuffer() {
 	this->CSoundBuffer::Reset();
-	if ((this->creation.flags & 0x2000) != 0 && this->creation.bufferOrFlags != 0) {
-		IDirectSoundBuffer_Release((LPDIRECTSOUNDBUFFER)this->creation.bufferOrFlags);
-		this->creation.bufferOrFlags = 0;
+	if ((this->creation.flags & 0x2000) != 0 && this->creation.buffer != NULL) {
+		IDirectSoundBuffer_Release(this->creation.buffer);
+		this->creation.buffer = NULL;
 	}
 	if ((this->creation.flags & 0x8000) != 0 && this->creation.object != NULL) {
 		this->creation.object->Release();
@@ -517,7 +517,7 @@ HRESULT __stdcall CSoundBuffer::SetPlayPosition(int ms, int origin) {
 // Status: matching
 // Slot 20: the play position relative to the start of the data, in bytes (flag 1) or
 // milliseconds.
-HRESULT __stdcall CSoundBuffer::GetPlayPosition(LONGLONG * position, BYTE flags) {
+HRESULT __stdcall CSoundBuffer::GetPlayPosition(LONGLONG * position, DWORD flags) {
 	HRESULT hr;
 	if (this->directSoundBuffer != NULL) {
 		if (position != NULL) {
@@ -624,14 +624,14 @@ HRESULT __stdcall CSoundBuffer::SetNextBlock(UINT index) {
 HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 	HRESULT hr;
 	if ((this->creation.flags & 0x2000) != 0) {
-		((IDirectSoundBuffer *)this->creation.bufferOrFlags)->AddRef();
-		this->directSoundBuffer = (LPDIRECTSOUNDBUFFER)this->creation.bufferOrFlags;
+		this->creation.buffer->AddRef();
+		this->directSoundBuffer = this->creation.buffer;
 		hr = S_OK;
 	} else if ((this->creation.flags & 0x8000) != 0) {
 		WAVEFORMATEX * format;
 		hr = this->creation.object->GetFormat(&format);
 		if (hr >= 0) {
-			CSoundBuffer * source = this->creation.object;
+			CSoundBuffer * source = (CSoundBuffer *)this->creation.object;
 			if ((this->creation.flags & 0x40000000) != 0) {
 				this->bufferData = source->bufferData;
 				this->bufferBytes = source->bufferBytes;
@@ -640,7 +640,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 				this->bufferDesc.dwBufferBytes = 0;
 				this->bufferDesc.lpwfxFormat = format;
 				if ((this->creation.flags & 2) != 0) {
-					this->bufferDesc.dwFlags = this->creation.bufferOrFlags;
+					this->bufferDesc.dwFlags = this->creation.bufferFlags;
 				}
 				if ((this->mixBinFlags & 0x10000) != 0 && (this->bufferDesc.dwFlags & 0x10) == 0) {
 					this->descMixBins.dwMixBinCount = 2;
@@ -653,12 +653,12 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 					hr = this->directSoundBuffer->SetBufferData(this->bufferData, this->bufferBytes);
 					if (hr >= 0) {
 						if ((this->creation.flags & 0x10000) != 0) {
-							this->startPosition = this->creation.startOrSize;
+							this->startPosition = this->creation.objectStart;
 						} else {
 							this->startPosition = 0;
 						}
 						if ((this->creation.flags & 0x20000) != 0) {
-							this->endPosition = this->creation.endPosition;
+							this->endPosition = this->creation.objectEnd;
 						} else {
 							this->endPosition = this->bufferBytes;
 						}
@@ -677,7 +677,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 					}
 				}
 			} else {
-				LPDIRECTSOUNDBUFFER sourceBuffer = this->creation.object->directSoundBuffer;
+				LPDIRECTSOUNDBUFFER sourceBuffer = ((CSoundBuffer *)this->creation.object)->directSoundBuffer;
 				void * sourceData;
 				DWORD sourceBytes;
 				hr = sourceBuffer->Lock(0, 0, &sourceData, &sourceBytes, NULL, NULL, 2);
@@ -687,7 +687,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 					this->bufferDesc.dwBufferBytes = sourceBytes;
 					this->bufferDesc.lpwfxFormat = format;
 					if ((this->creation.flags & 2) != 0) {
-						this->bufferDesc.dwFlags = this->creation.bufferOrFlags;
+						this->bufferDesc.dwFlags = this->creation.bufferFlags;
 					}
 					if ((this->mixBinFlags & 0x10000) != 0 && (this->bufferDesc.dwFlags & 0x10) == 0) {
 						this->descMixBins.dwMixBinCount = 2;
@@ -705,12 +705,12 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 							result = this->directSoundBuffer->Unlock(destData, destBytes, NULL, 0);
 							if (result >= 0) {
 								if ((this->creation.flags & 0x10000) != 0) {
-									this->startPosition = this->creation.startOrSize;
+									this->startPosition = this->creation.objectStart;
 								} else {
 									this->startPosition = 0;
 								}
 								if ((this->creation.flags & 0x20000) != 0) {
-									this->endPosition = this->creation.endPosition;
+									this->endPosition = this->creation.objectEnd;
 								} else {
 									this->endPosition = sourceBytes;
 								}
@@ -738,11 +738,11 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 		SoundBlockVector::iterator block;
 		for (block = this->blocks.begin(); block != this->blocks.end(); ++block) {
 			if ((block->flags & 0xC) != 0) {
-				hr = OpenWave(0, &block->source, &block->fileName, 0, 4, &block->stream, 0);
+				hr = OpenWave(0, block->directory, block->fileName, 0, 4, &block->stream, 0);
 			} else if ((block->flags & 0x1E0) != 0) {
-				hr = OpenWave(block->source, (void *)block->typeOrSize, (void *)block->resourceName, block->language, 1, &block->stream, 0);
+				hr = OpenWave(block->module, (const char *)block->type, (const char *)block->name, block->language, 1, &block->stream, 0);
 			} else {
-				hr = OpenWave(0, NULL, (void *)block->source, block->typeOrSize, 2, &block->stream, 0);
+				hr = OpenWave(0, NULL, (const char *)block->data, block->dataSize, 2, &block->stream, 0);
 			}
 			if (hr < 0) {
 				break;
@@ -750,7 +750,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 			WAVEFORMATEX * blockFormat;
 			DWORD start;
 			DWORD length;
-			hr = block->stream->vtbl->GetFormat(block->stream, &blockFormat, &start, &length);
+			hr = block->stream->GetFormat(&blockFormat, &start, &length);
 			if (hr < 0) {
 				break;
 			}
@@ -760,7 +760,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 			block->startPosition = total;
 			block->loopStart = total;
 			unsigned __int64 size;
-			hr = block->stream->vtbl->GetLength(block->stream, &size);
+			hr = block->stream->GetLength(&size);
 			if (hr < 0) {
 				break;
 			}
@@ -768,7 +768,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 			memset(&request, 0, sizeof(request));
 			request.size = sizeof(request);
 			request.flags = 0x18;
-			if (block->stream->vtbl->GetParams(block->stream, &request) >= 0) {
+			if (block->stream->GetParams(&request) >= 0) {
 				if (request.loopStart != 0 || request.loopEnd != (DWORD)size) {
 					block->loopStart = request.loopStart - start;
 					if (request.loopEnd != (DWORD)size) {
@@ -776,7 +776,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 					}
 				}
 			}
-			hr = block->stream->vtbl->Seek(block->stream, start, 0);
+			hr = block->stream->Seek(start, 0);
 			if (hr < 0) {
 				break;
 			}
@@ -791,7 +791,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 			BYTE * dest = (BYTE *)this->bufferData;
 			for (block = this->blocks.begin(); block != this->blocks.end(); ++block) {
 				DWORD done;
-				block->stream->vtbl->Read(block->stream, dest, block->endPosition - block->startPosition + chunk, &done, 0x12);
+				block->stream->Read(dest, block->endPosition - block->startPosition + chunk, &done, 0x12);
 				dest += done;
 			}
 			memset(&this->bufferDesc, 0, sizeof(DSBUFFERDESC));
@@ -799,7 +799,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 			this->bufferDesc.dwSize = sizeof(DSBUFFERDESC);
 			this->bufferDesc.lpwfxFormat = first->format;
 			if ((this->creation.flags & 2) != 0) {
-				this->bufferDesc.dwFlags = this->creation.bufferOrFlags;
+				this->bufferDesc.dwFlags = this->creation.bufferFlags;
 			}
 			if ((this->mixBinFlags & 0x10000) != 0 && (this->bufferDesc.dwFlags & 0x10) == 0) {
 				this->descMixBins.dwMixBinCount = 2;
@@ -829,13 +829,13 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 		}
 		for (block = this->blocks.begin(); block != this->blocks.end(); ++block) {
 			if (block->stream != NULL) {
-				block->stream->vtbl->Release(block->stream);
+				block->stream->Release();
 				block->stream = NULL;
 			}
 		}
-	} else if ((this->creation.flags & 2) != 0 && (this->creation.bufferOrFlags & 1) != 0) {
+	} else if ((this->creation.flags & 2) != 0 && (this->creation.bufferFlags & 1) != 0) {
 		hr = S_OK;
-		this->bufferDesc.dwFlags = this->creation.bufferOrFlags;
+		this->bufferDesc.dwFlags = this->creation.bufferFlags;
 		if ((this->creation.flags & 0x800) != 0) {
 			hr = this->SetFormat(this->creation.format);
 		}
@@ -843,10 +843,10 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 		memset(&this->bufferDesc, 0, sizeof(DSBUFFERDESC));
 		this->bufferDesc.dwSize = sizeof(DSBUFFERDESC);
 		if ((this->creation.flags & 2) != 0) {
-			this->bufferDesc.dwFlags = this->creation.bufferOrFlags;
+			this->bufferDesc.dwFlags = this->creation.bufferFlags;
 		}
 		if ((this->creation.flags & 0x400) != 0) {
-			this->bufferDesc.dwBufferBytes = this->creation.startOrSize;
+			this->bufferDesc.dwBufferBytes = this->creation.dataSize;
 		}
 		if ((this->creation.flags & 0x800) != 0) {
 			this->bufferDesc.lpwfxFormat = this->creation.format;
@@ -965,7 +965,7 @@ HRESULT __stdcall CSoundBuffer::UpdatePlayback() {
 	if (this->extraCopies.size() != 0) {
 		CopyIterator it = this->extraCopies.begin();
 		while (it != this->extraCopies.end()) {
-			CSoundBuffer * object = *it;
+			ISoundObject * object = *it;
 			if (object != NULL) {
 				object->UpdatePlayback();
 				DWORD status;
@@ -983,7 +983,7 @@ HRESULT __stdcall CSoundBuffer::UpdatePlayback() {
 			}
 		}
 	}
-	for (std::vector<CSoundBuffer *>::iterator it = this->copies.begin(); it != this->copies.end(); ++it) {
+	for (SoundObjectVector::iterator it = this->copies.begin(); it != this->copies.end(); ++it) {
 		(*it)->UpdatePlayback();
 	}
 	return hr;
@@ -1024,7 +1024,7 @@ HRESULT __stdcall CSoundBuffer::UpdatePlayback() {
 // temporaries; the I3DL2 listener flags carry the mask bit 0x40000000; the two-DWORD effect
 // parameters are memcpy'd (a DWORD * view keeps the DirectSound load after the stores); the
 // stream walk uses the list's inline begin() (the first test reloads the head).
-HRESULT __stdcall CSoundBuffer::ApplyParams(SoundParameters * params) {
+HRESULT __stdcall CSoundBuffer::ApplyParams(const SoundParameters * params) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		if (params != NULL && params->size == sizeof(SoundParameters)) {
@@ -1385,7 +1385,7 @@ HRESULT __stdcall CSoundBuffer::ApplyParams(SoundParameters * params) {
 					(*it)->ApplyParams(params);
 				}
 			}
-			for (std::vector<CSoundBuffer *>::iterator it = this->copies.begin(); it != this->copies.end(); ++it) {
+			for (SoundObjectVector::iterator it = this->copies.begin(); it != this->copies.end(); ++it) {
 				if (*it != NULL) {
 					(*it)->ApplyParams(params);
 				}
@@ -1426,7 +1426,7 @@ HRESULT __stdcall CSoundBuffer::SetPaused(DWORD a) {
 				(*it)->SetPaused(a);
 			}
 		}
-		for (std::vector<CSoundBuffer *>::iterator mo = this->copies.begin(); mo != this->copies.end(); ++mo) {
+		for (SoundObjectVector::iterator mo = this->copies.begin(); mo != this->copies.end(); ++mo) {
 			if (*mo != NULL) {
 				(*mo)->SetPaused(a);
 			}
@@ -1518,7 +1518,7 @@ HRESULT __stdcall CSoundBuffer::StartQueueEntry(DWORD flags) {
 
 // Address: 0x0016E330
 // Status: matching
-// Symbol: ?_Buynode@?$list@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@2@PAU342@0ABQAUCSoundBuffer@@@Z
+// Symbol: ?_Buynode@?$list@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@2@PAU342@0ABQAUISoundObject@@@Z
 
 // Address: 0x0016E360
 // Status: matching
@@ -1556,7 +1556,7 @@ HRESULT __stdcall CSoundBuffer::StopPlayback(DWORD a) {
 				for (CopyIterator it = this->extraCopies.begin(); it != this->extraCopies.end(); ++it) {
 					(*it)->StopPlayback(a & ~2);
 				}
-				for (std::vector<CSoundBuffer *>::iterator mo = this->copies.begin(); mo != this->copies.end(); ++mo) {
+				for (SoundObjectVector::iterator mo = this->copies.begin(); mo != this->copies.end(); ++mo) {
 					(*mo)->StopPlayback(a & ~2);
 				}
 			}
@@ -1595,7 +1595,7 @@ HRESULT __stdcall CSoundBuffer::StopPlayback(DWORD a) {
 
 // Address: 0x0016E990
 // Status: matching
-// Symbol: ?_Incsize@?$list@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@IAEXI@Z
+// Symbol: ?_Incsize@?$list@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@IAEXI@Z
 
 // Address: 0x0016EA40
 // Status: matching
@@ -1622,7 +1622,7 @@ HRESULT __stdcall CSoundBuffer::Reset() {
 			}
 		}
 		this->extraCopies.clear();
-		for (std::vector<CSoundBuffer *>::iterator mo = this->copies.begin(); mo != this->copies.end(); ++mo) {
+		for (SoundObjectVector::iterator mo = this->copies.begin(); mo != this->copies.end(); ++mo) {
 			if (*mo != NULL) {
 				(*mo)->Release();
 				*mo = NULL;
@@ -1692,7 +1692,7 @@ HRESULT __stdcall CSoundBuffer::Reset() {
 
 // Address: 0x0016EEB0
 // Status: matching
-// Symbol: ?push_back@?$list@PAUCSoundBuffer@@V?$allocator@PAUCSoundBuffer@@@std@@@std@@QAEXABQAUCSoundBuffer@@@Z
+// Symbol: ?push_back@?$list@PAUISoundObject@@V?$allocator@PAUISoundObject@@@std@@@std@@QAEXABQAUISoundObject@@@Z
 
 // Address: 0x0016EEF0
 // Status: matching
@@ -1712,7 +1712,7 @@ HRESULT __stdcall CSoundBuffer::Reset() {
 // object as the source, the start and end +0x278 and +0x27C and the flags +0x4C0) through slot 3,
 // slot 14 makes its buffer and the caller gets it with a reference. The reference made by the
 // constructor is dropped at the end, also when nothing was made.
-HRESULT __stdcall CSoundBuffer::MakeCopy(CSoundBuffer * * out) {
+HRESULT __stdcall CSoundBuffer::MakeCopy(ISoundObject * * out) {
 	if (out != NULL) {
 		CSoundBuffer * object = new CSoundBuffer(NULL);
 		SoundDesc desc;
@@ -1720,16 +1720,16 @@ HRESULT __stdcall CSoundBuffer::MakeCopy(CSoundBuffer * * out) {
 		desc.size = sizeof desc;
 		desc.flags = 0xC0038003;
 		desc.directSound = this->directSound;
-		desc.bufferOrFlags = this->creation.bufferOrFlags;
+		desc.bufferFlags = this->creation.bufferFlags;
 		desc.defaultStartFlags = this->creation.defaultStartFlags;
-		desc.startOrSize = this->startPosition;
-		desc.object = this;
-		desc.endPosition = this->endPosition;
+		desc.objectStart = this->startPosition;
+		desc.object = (ISoundObject *)this;
+		desc.objectEnd = this->endPosition;
 		HRESULT hr = object->InitFromDesc(&desc);
 		if (hr >= 0) {
 			hr = object->CreateNotifiedBuffer();
 			object->AddRef();
-			*out = object;
+			*out = (ISoundObject *)object;
 		}
 		object->Release();
 		return hr;
@@ -1791,8 +1791,8 @@ HRESULT __stdcall CSoundBuffer::StartPlaying(DWORD a) {
 				}
 			}
 		} else {
-			CSoundBuffer * object = NULL;
-			std::vector<CSoundBuffer *>::iterator it = this->copies.begin();
+			ISoundObject * object = NULL;
+			SoundObjectVector::iterator it = this->copies.begin();
 			while (it != this->copies.end()) {
 				DWORD status;
 				if ((*it)->GetStateFlags(&status) >= 0 && (status & 1) == 0) {
@@ -1807,7 +1807,7 @@ HRESULT __stdcall CSoundBuffer::StartPlaying(DWORD a) {
 				LONGLONG latest;
 				hr = this->GetPlayPosition(&latest, 1);
 				if (hr >= 0) {
-					object = this;
+					object = (ISoundObject *)this;
 					for (it = this->copies.begin(); it != this->copies.end(); ++it) {
 						LONGLONG position;
 						if ((*it)->GetPlayPosition(&position, 1) >= 0 && (ULONGLONG)position >= (ULONGLONG)latest) {
@@ -1887,7 +1887,7 @@ HRESULT __stdcall CSoundBuffer::CreateNotifiedBuffer() {
 	}
 	CPositionNotifier * notifier = new CPositionNotifier(NULL);
 	this->notifier = notifier;
-	notifier->SetWatchedObject((CStreamSound *)this);
+	notifier->SetWatchedObject((ISoundObject *)this);
 	HRESULT hr = this->CreateBuffer();
 	if (hr >= 0) {
 		HRESULT made = this->Take3DInterface();
@@ -1938,7 +1938,7 @@ HRESULT __stdcall CSoundBuffer::CreateNotifiedBuffer() {
 // Slot 3: makes the object from a description: keeps a block for it and a copy, takes a
 // reference on the IDirectSound (and the buffer or the object it is made from) and makes the
 // buffer through slot 14.
-HRESULT __stdcall CSoundBuffer::InitFromDesc(SoundDesc * desc) {
+HRESULT __stdcall CSoundBuffer::InitFromDesc(const SoundDesc * desc) {
 	HRESULT hr;
 	if (desc != NULL && desc->size == sizeof(SoundDesc) && (desc->flags & 1) != 0 && desc->directSound != NULL) {
 		SoundBlock block;
@@ -1954,8 +1954,8 @@ HRESULT __stdcall CSoundBuffer::InitFromDesc(SoundDesc * desc) {
 			hr = this->CreateNotifiedBuffer();
 		}
 		if (hr >= 0) {
-			if ((this->creation.flags & 0x2000) != 0 && this->creation.bufferOrFlags != 0) {
-				IDirectSoundBuffer_AddRef((LPDIRECTSOUNDBUFFER)this->creation.bufferOrFlags);
+			if ((this->creation.flags & 0x2000) != 0 && this->creation.buffer != NULL) {
+				IDirectSoundBuffer_AddRef(this->creation.buffer);
 			}
 			if ((this->creation.flags & 0x8000) != 0) {
 				if (this->creation.object != NULL) {
@@ -1978,7 +1978,7 @@ HRESULT __stdcall CSoundBuffer::InitFromDesc(SoundDesc * desc) {
 // description has flags to play it with (+0x234), queues an entry for it (the number of blocks
 // now in the vector and the flags). Without a description the vector is resized to one block
 // from the local block, which was never set (an original defect: the stack's content).
-HRESULT __stdcall CSoundBuffer::AddBlock(SoundDesc * desc) {
+HRESULT __stdcall CSoundBuffer::AddBlock(const SoundDesc * desc) {
 	SoundBlock block;
 	if (desc != NULL) {
 		memset(&block, 0, sizeof(block));

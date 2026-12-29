@@ -18,7 +18,6 @@ folds) and the destructor are its own.
 #include "CMFile2.hpp"
 #include "CEventGroup.hpp"
 
-extern "C" HRESULT __stdcall MakeEventGroup(DWORD attributes, DWORD manualReset, DWORD initialState, DWORD eventName, CEventGroup * * out, DWORD e);
 extern char g_failedFileName[];        // [.data] the name of the file that could not be opened
 
 #include "CAsyncFile.hpp"

@@ -112,7 +112,7 @@ HRESULT __stdcall CStreamSound::ApplyParams(const SoundParameters * params) {
 				request.loopCount = params->loopCount;
 				request.size = sizeof(request);
 				request.flags = 4;
-				hr = this->stream->vtbl->SetParams(this->stream, &request);
+				hr = this->stream->SetParams(&request);
 			}
 			if ((params->flags & 0x4000) != 0) {
 				ExtStreamParams request;
@@ -124,7 +124,7 @@ HRESULT __stdcall CStreamSound::ApplyParams(const SoundParameters * params) {
 				} else {
 					request.loopStart = this->format->nAvgBytesPerSec * params->loopStart / 1000;
 				}
-				hr = this->stream->vtbl->SetParams(this->stream, &request);
+				hr = this->stream->SetParams(&request);
 			}
 			if ((params->flags & 0x8000) != 0) {
 				ExtStreamParams request;
@@ -136,7 +136,7 @@ HRESULT __stdcall CStreamSound::ApplyParams(const SoundParameters * params) {
 				} else {
 					request.loopEnd = this->format->nAvgBytesPerSec * params->loopEnd / 1000;
 				}
-				hr = this->stream->vtbl->SetParams(this->stream, &request);
+				hr = this->stream->SetParams(&request);
 			}
 			if ((params->flags & 0x10000) != 0 && params->blockKind == 3 && params->blockMask != 0 && params->block != NULL && (this->bufferDesc.dwFlags & 0x10) != 0) {
 				this->pendingParams.blockMask |= params->blockMask;
@@ -290,7 +290,7 @@ HRESULT __stdcall CStreamSound::FillRegion(DWORD index) {
 		hr = E_FAIL;
 	} else {
 		unsigned __int64 position;
-		hr = this->stream->vtbl->GetPosition(this->stream, &position);
+		hr = this->stream->GetPosition(&position);
 		if (hr >= 0) {
 			DWORD offset = this->regionSize * index;
 			this->region = index;
@@ -307,7 +307,7 @@ HRESULT __stdcall CStreamSound::FillRegion(DWORD index) {
 				if ((this->state & 0x10) != 0) {
 					flags = 2;
 				}
-				hr = this->stream->vtbl->Read(this->stream, this->lockedData, locked, &this->bytesRead, flags);
+				hr = this->stream->Read(this->lockedData, locked, &this->bytesRead, flags);
 				this->state |= 4;
 				if (hr >= 0) {
 					this->FinishRegion();
@@ -368,7 +368,7 @@ HRESULT __stdcall CStreamSound::UpdatePlayback() {
 				}
 			}
 		}
-		hr = this->stream->vtbl->Finish(this->stream);
+		hr = this->stream->Finish();
 		if (hr == 0) {
 			hr = this->FinishRegion();
 			if (hr >= 0) {
@@ -405,7 +405,7 @@ HRESULT __stdcall CStreamSound::UpdatePlayback() {
 					this->StopPlayback(wait);
 				} else {
 					DWORD flags;
-					this->stream->vtbl->GetStatus(this->stream, &flags);
+					this->stream->GetStatus(&flags);
 					if ((flags & 1) != 0) {
 						this->state |= 0x10;
 					}
@@ -497,14 +497,14 @@ HRESULT __stdcall CStreamSound::StartQueueEntry(DWORD flags) {
 		if ((this->state & 1) == 0 || (flags & 0x10) == 0) {
 			this->queueFlags = 0;
 			SoundBlock * block = &this->blocks[entry->index];
-			this->stream->vtbl->GetFormat(this->stream, NULL, &flags, NULL);
-			this->stream->vtbl->Seek(this->stream, flags, 0);
+			this->stream->GetFormat(NULL, &flags, NULL);
+			this->stream->Seek(flags, 0);
 			if (this->stream != NULL) {
-				this->stream->vtbl->Release(this->stream);
+				this->stream->Release();
 				this->stream = NULL;
 			}
 			this->stream = block->stream;
-			this->stream->vtbl->AddRef(this->stream);
+			this->stream->AddRef();
 			hr = S_OK;
 		} else {
 			this->queueFlags = flags;
@@ -532,7 +532,7 @@ HRESULT __stdcall CStreamSound::Reset() {
 			IDirectSoundBuffer_Stop(this->directSoundBuffer);
 		}
 		if (this->stream != NULL) {
-			this->stream->vtbl->Release(this->stream);
+			this->stream->Release();
 			this->stream = NULL;
 		}
 		if (this->notifier != NULL) {
@@ -567,7 +567,7 @@ HRESULT __stdcall CStreamSound::Reset() {
 		this->unused_0x374 = 0;
 		for (SoundBlockVector::iterator block = this->blocks.begin(); block != this->blocks.end(); ++block) {
 			if (block->stream != NULL) {
-				block->stream->vtbl->Release(block->stream);
+				block->stream->Release();
 				block->stream = NULL;
 			}
 		}

@@ -25,7 +25,6 @@ needs them to come out (docs/layout.md, "The fold").
 #include "CWave.hpp"
 
 HRESULT __stdcall BuildChunkTree(CMRIFFFile * reader);
-extern "C" HRESULT __stdcall OpenStream(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e, IFileStream * * out, DWORD f);
 
 // Address: 0x001730E0
 // Status: matching
@@ -34,12 +33,12 @@ extern "C" HRESULT __stdcall OpenStream(DWORD a, DWORD b, DWORD c, DWORD d, DWOR
 // esi instead of returning it in eax.
 // Opens the file (OpenStream makes the file object), takes its name and builds the chunk
 // tree (BuildChunkTree); a failure drops the file object again.
-HRESULT __stdcall CMRIFFFile::Open(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e) {
+HRESULT __stdcall CMRIFFFile::Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags) {
 	HRESULT hr;
 	if (this->stream != NULL) {
 		return CO_E_ALREADYINITIALIZED;
 	}
-	hr = OpenStream(a, b, c, d, e, &this->stream, 0);
+	hr = OpenStream(module, directory, name, size, flags, &this->stream, NULL);
 	if (hr < 0) {
 		return hr;
 	} else {
@@ -129,9 +128,9 @@ HRESULT __stdcall CMRIFFFile::GetParams(ExtStreamParams * desc) {
 // Address: 0x00173250
 // Status: matching
 // Slot 12: forwards to slot 12 of the file object.
-HRESULT __stdcall CMRIFFFile::AddRange(FileRangeDesc * desc) {
+HRESULT __stdcall CMRIFFFile::AddRange(SilentRange * range) {
 	if (this->stream != NULL) {
-		return this->stream->AddRange(desc);
+		return this->stream->AddRange(range);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -139,9 +138,9 @@ HRESULT __stdcall CMRIFFFile::AddRange(FileRangeDesc * desc) {
 // Address: 0x00173270
 // Status: matching
 // Slot 13: forwards to slot 13 of the file object.
-HRESULT __stdcall CMRIFFFile::RemoveRange(DWORD a) {
+HRESULT __stdcall CMRIFFFile::RemoveRange(SilentRange * range) {
 	if (this->stream != NULL) {
-		return this->stream->RemoveRange(a);
+		return this->stream->RemoveRange(range);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -149,9 +148,9 @@ HRESULT __stdcall CMRIFFFile::RemoveRange(DWORD a) {
 // Address: 0x00173290
 // Status: matching
 // Slot 14: forwards to slot 14 of the file object.
-HRESULT __stdcall CMRIFFFile::GetStatus(DWORD a) {
+HRESULT __stdcall CMRIFFFile::GetStatus(DWORD * status) {
 	if (this->stream != NULL) {
-		return this->stream->GetStatus(a);
+		return this->stream->GetStatus(status);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -159,9 +158,9 @@ HRESULT __stdcall CMRIFFFile::GetStatus(DWORD a) {
 // Address: 0x001732B0
 // Status: matching
 // Slot 15: forwards to slot 15 of the file object.
-HRESULT __stdcall CMRIFFFile::Poll(DWORD a) {
+HRESULT __stdcall CMRIFFFile::Poll(DWORD timeout) {
 	if (this->stream != NULL) {
-		return this->stream->Poll(a);
+		return this->stream->Poll(timeout);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -179,9 +178,9 @@ HRESULT __stdcall CMRIFFFile::Finish() {
 // Address: 0x001732F0
 // Status: matching
 // Slot 17: forwards to slot 17 of the file object.
-HRESULT __stdcall CMRIFFFile::SetRunning(DWORD a) {
+HRESULT __stdcall CMRIFFFile::SetRunning(DWORD start) {
 	if (this->stream != NULL) {
-		return this->stream->SetRunning(a);
+		return this->stream->SetRunning(start);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -314,15 +313,15 @@ struct SamplerChunk {
 
 // Address: 0x001734B0
 // Status: matching
-// Quality: stand-in (the loop points and the regions share a union local only to size the frame)
+// Quality: stand-in (a union local where the loop points and the ranges are block locals: those share their place only
+// with the allocation in an inline function)
 // Opens the file reader on the file, finds the RIFF chunk, checks that it is a WAVE and reads
 // the format chunk (kept in a heap block of at least 0x12 bytes), the position and length of the
 // data chunk and the loop points of the sampler chunk when there is one (turned into byte
 // offsets aligned to the block size), and hands the file object the regions of the data and the
-// silence byte. The loop points and the two regions of slot 12 share one stack block in the
-// original (a union here), and the sampler block reads the format through the member again:
-// both keep the frame at 0xC4 bytes and the format pointer out of the registers.
-HRESULT __stdcall CWave::OpenWave(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e) {
+// silence byte. The sampler block reads the format through the member again, which keeps the
+// format pointer out of the registers.
+HRESULT __stdcall CWave::Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags) {
 	HRESULT hr;
 	CRiffChunk * riff;
 	CRiffChunk * fmt;
@@ -332,8 +331,8 @@ HRESULT __stdcall CWave::OpenWave(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e) {
 	WAVEFORMATEX * format;
 	union {
 		ExtStreamParams loop;
-		FileRangeDesc range;
-	} desc;
+		SilentRange range;
+	};
 	if (this->reader != NULL) {
 		return CO_E_ALREADYINITIALIZED;
 	}
@@ -341,7 +340,7 @@ HRESULT __stdcall CWave::OpenWave(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e) {
 	if (this->reader == NULL) {
 		return E_OUTOFMEMORY;
 	}
-	hr = this->reader->Open(a, b, c, d, e);
+	hr = this->reader->Open(module, directory, name, size, flags);
 	if (hr >= 0) {
 		hr = this->reader->FindChunk(FOURCC_RIFF, 0, &riff);
 		if (hr >= 0) {
@@ -376,12 +375,12 @@ HRESULT __stdcall CWave::OpenWave(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e) {
 														start = start / this->format->nBlockAlign * this->format->nBlockAlign;
 														DWORD end = sampler.loopEnd * bits >> 3;
 														end = end / this->format->nBlockAlign * this->format->nBlockAlign;
-														memset(&desc.loop, 0, sizeof(desc.loop));
-														desc.loop.loopStart = this->dataOffset + start;
-														desc.loop.loopEnd = this->dataOffset + end;
-														desc.loop.size = sizeof(desc.loop);
-														desc.loop.flags = 0x18;
-														this->reader->SetParams(&desc.loop);
+														memset(&loop, 0, sizeof(loop));
+														loop.loopStart = this->dataOffset + start;
+														loop.loopEnd = this->dataOffset + end;
+														loop.size = sizeof(loop);
+														loop.flags = 0x18;
+														this->reader->SetParams(&loop);
 													}
 												}
 												if (smpl != NULL) {
@@ -390,18 +389,14 @@ HRESULT __stdcall CWave::OpenWave(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e) {
 												}
 											}
 											this->reader->Seek(0, 0);
-											desc.range.start = 0;
-											desc.range.startHigh = 0;
-											desc.range.end = this->dataOffset;
-											desc.range.endHigh = 0;
-											desc.range.silence = this->silence;
-											this->reader->AddRange(&desc.range);
-											desc.range.start = this->dataOffset + this->dataLength;
-											desc.range.startHigh = 0;
-											desc.range.end = 0;
-											desc.range.endHigh = 0;
-											desc.range.silence = this->silence;
-											this->reader->AddRange(&desc.range);
+											range.start.QuadPart = 0;
+											range.end.QuadPart = this->dataOffset;
+											range.fill = this->silence;
+											this->reader->AddRange(&range);
+											range.start.QuadPart = this->dataOffset + this->dataLength;
+											range.end.QuadPart = 0;
+											range.fill = this->silence;
+											this->reader->AddRange(&range);
 											ExtStreamParams region;
 											memset(&region, 0, sizeof(region));
 											region.silence = this->silence;
@@ -509,7 +504,7 @@ HRESULT __stdcall CWave::Read(void * buffer, DWORD size, DWORD * done, DWORD fla
 // Address: 0x001739C0
 // Status: matching
 // Slot 20: forwards to slot 20 of the file reader.
-HRESULT __stdcall CWave::ForwardNotImplemented(DWORD a) {
+HRESULT __stdcall CWave::NotImplemented(DWORD a) {
 	if (this->reader != NULL) {
 		return this->reader->NotImplemented(a);
 	}
@@ -833,9 +828,9 @@ HRESULT __stdcall CRiffChunk::GetParent(CRiffChunk * * out) {
 
 // The wave's slot 17: forwards to slot 17 of the file reader. Folded into CMRIFFFile::SetRunning
 // (0x001732F0).
-HRESULT __stdcall CWave::SetRunning(DWORD a) {
+HRESULT __stdcall CWave::SetRunning(DWORD start) {
 	if (this->reader != NULL) {
-		return this->reader->SetRunning(a);
+		return this->reader->SetRunning(start);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -866,9 +861,9 @@ HRESULT __stdcall CWave::Finish() {
 	return CO_E_NOTINITIALIZED;
 }
 
-HRESULT __stdcall CWave::Poll(DWORD a) {
+HRESULT __stdcall CWave::Poll(DWORD timeout) {
 	if (this->reader != NULL) {
-		return this->reader->Poll(a);
+		return this->reader->Poll(timeout);
 	}
 	return CO_E_NOTINITIALIZED;
 }

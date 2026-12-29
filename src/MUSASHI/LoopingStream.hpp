@@ -51,8 +51,8 @@ struct CLoopingStream {
 	virtual HRESULT __stdcall GetLength(ULONGLONG * length);                 // slot 7
 	virtual HRESULT __stdcall GetName(char * name, DWORD size);            // slot 8
 	virtual HRESULT __stdcall SetLength(ULONGLONG * length);                 // slot 9
-	virtual HRESULT __stdcall SetDescription(StreamDesc * desc);              // slot 10: sets the loop description
-	virtual HRESULT __stdcall GetDescription(StreamDesc * desc);              // slot 11: gets it
+	virtual HRESULT __stdcall SetParams(StreamParams * params);              // slot 10: sets the window and the loop
+	virtual HRESULT __stdcall GetParams(StreamParams * params);              // slot 11: gets them
 	virtual HRESULT __stdcall AddRange(FillRange * range);              // slot 12: adds a range
 	virtual HRESULT __stdcall RemoveRange(FillRange * range);              // slot 13: removes a range
 	virtual ~CLoopingStream();                                                    // slot 14: 0x00177CE0 scalar deleting destructor
@@ -64,11 +64,11 @@ struct CLoopingStream {
 	IUnknown * outer;        // 0x04
 	ULONG refCnt;            // 0x08
 	CWindowedStream * inner;    // 0x0C the wrapped stream
-	DWORD maxLoops;          // 0x10 -1 loops for ever
+	DWORD loopCount;         // 0x10 -1 loops for ever
 	DWORD loopStart;         // 0x14
 	DWORD loopEnd;           // 0x18 0 means the end of the window
-	DWORD loopCount;         // 0x1C the loops done
-	DWORD align;             // 0x20 the block alignment
+	DWORD loopIndex;         // 0x1C the loops done
+	DWORD blockAlign;        // 0x20 the block alignment
 	BYTE silence;            // 0x24 the byte that fills
 	FillRangeList ranges;    // 0x28 the ranges that are read as `value`
 };

@@ -27,7 +27,7 @@ HRESULT __stdcall CDirectInput8::Initialize(DWORD instance, DWORD version) {
 	HRESULT hr;
 	if (this->version != 0) {
 		hr = CO_E_ALREADYINITIALIZED;
-	} else if (version == 0x800) {
+	} else if (version == DIRECTINPUT_VERSION) {
 		if (!g_initDevicesDone) {
 			XInitDevices(0, NULL);
 			g_initDevicesDone = TRUE;
@@ -46,7 +46,7 @@ HRESULT __stdcall CDirectInput8::Initialize(DWORD instance, DWORD version) {
 		}
 		if (hr >= 0) {
 			this->instance = instance;
-			this->version = 0x800;
+			this->version = DIRECTINPUT_VERSION;
 		} else {
 			for (int i = 0; i < 4; i++) {
 				if (this->gamepads[i] != NULL) {
@@ -56,7 +56,7 @@ HRESULT __stdcall CDirectInput8::Initialize(DWORD instance, DWORD version) {
 			}
 		}
 	} else {
-		hr = (0x800 < version) ? DIERR_OLDDIRECTINPUTVERSION : E_FAIL;
+		hr = (DIRECTINPUT_VERSION < version) ? DIERR_OLDDIRECTINPUTVERSION : E_FAIL;
 	}
 	return hr;
 }
@@ -67,14 +67,15 @@ HRESULT __stdcall CDirectInput8::Initialize(DWORD instance, DWORD version) {
 // index minus one), with a reference. The third argument (the outer object of DirectInput's
 // CreateDevice) is not used; `ret 0x10` shows it. The port local is kept in a register across
 // the AddRef call as in the original.
-HRESULT __stdcall CDirectInput8::CreateDevice(const GamepadId * id, CGamepad * * out, IUnknown * outer) {
+HRESULT __stdcall CDirectInput8::CreateDevice(const GUID * rguid, IDirectInputDevice8 * * out, IUnknown * outer) {
+	const GamepadId * id = (const GamepadId *)rguid;
 	if (this->version != 0) {
 		if (out != NULL && id->manager == this && id->index != 0) {
 			UINT port = id->index - 1;
 			CGamepad * controller = this->gamepads[port];
 			if (controller != NULL) {
 				controller->AddRef();
-				*out = this->gamepads[port];
+				*out = (IDirectInputDevice8 *)this->gamepads[port];
 				return S_OK;
 			}
 		}
@@ -90,7 +91,7 @@ HRESULT __stdcall CDirectInput8::CreateDevice(const GamepadId * id, CGamepad * *
 // cannot be initialized because it is gone is skipped. The argument checks nest (their failures
 // are laid out at the end), the id is cleared with memset, and the gamepads are indexed by port.
 HRESULT __stdcall CDirectInput8::EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK callback, void * ref, DWORD flags) {
-	DIDeviceInstance instance;
+	DIDEVICEINSTANCE instance;
 	DWORD insertions;
 	DWORD removals;
 	if (this->version != 0) {
@@ -103,7 +104,7 @@ HRESULT __stdcall CDirectInput8::EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK
 				HRESULT hr = S_OK;
 				BOOL more = TRUE;
 				for (UINT port = 0; port < 4; port++) {
-					if ((flags & 1) != 0 && (devices & (1 << port)) == 0) {
+					if ((flags & DIEDFL_ATTACHEDONLY) != 0 && (devices & (1 << port)) == 0) {
 						continue;
 					}
 					memset(&instance, 0, sizeof(instance));
@@ -114,7 +115,7 @@ HRESULT __stdcall CDirectInput8::EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK
 						memset(&id, 0, sizeof(id));
 						id.manager = this;
 						id.index = (WORD)(port + 1);
-						hr = this->gamepads[port]->Initialize(this->instance, this->version, &id);
+						hr = this->gamepads[port]->Initialize(this->instance, this->version, (const GUID *)&id);
 						if (hr >= 0) {
 							hr = this->gamepads[port]->GetDeviceInfo(&instance);
 						}
@@ -140,7 +141,7 @@ HRESULT __stdcall CDirectInput8::EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK
 // Address: 0x00166B40
 // Status: matching
 // Not implemented (five arguments).
-HRESULT __stdcall CDirectInput8::EnumDevicesBySemantics(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e) {
+HRESULT __stdcall CDirectInput8::EnumDevicesBySemantics(const char * userName, DIACTIONFORMAT * format, void * callback, void * ref, DWORD flags) {
 	return E_NOTIMPL;
 }
 

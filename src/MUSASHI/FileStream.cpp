@@ -94,10 +94,10 @@ HRESULT __stdcall CFileStream::GetLength(ULONGLONG * length) {
 
 // The wait on one of the sync objects. Expanded at each use; its own result variable is why a missing object is
 // not threaded past the test that follows (two copies stand ahead of it).
-static inline HRESULT waitSync(ISyncObject * sync, DWORD timeout) {
+static inline HRESULT waitSync(CEventGroup * sync, DWORD timeout) {
 	HRESULT hr;
 	if (sync != NULL) {
-		hr = sync->Wait(timeout, 0);
+		hr = sync->Wait(timeout, NULL);
 	} else {
 		hr = CO_E_NOTINITIALIZED;
 	}
@@ -108,7 +108,7 @@ static inline HRESULT waitSync(ISyncObject * sync, DWORD timeout) {
 // Status: matching
 // Slot 15, poll: waits for the event of the asynchronous request (timeout in the argument);
 // when that times out (1) and the other event is not set either, the request is still pending.
-HRESULT __stdcall CFileStream::PollRequest(DWORD timeout) {
+HRESULT __stdcall CFileStream::Poll(DWORD timeout) {
 	HRESULT hr;
 	if (this->fileStream == NULL && this->memStream == NULL) {
 		hr = CO_E_NOTINITIALIZED;
@@ -179,9 +179,9 @@ HRESULT __stdcall CFileStream::ReadNextChunk() {
 // Address: 0x00178280
 // Status: matching
 // The callback of the thread: one step of the asynchronous read.
-int __stdcall ReadStep(DWORD a, DWORD b, CFileStream * self) {
-	self->ReadNextChunk();
-	return 1;
+BOOL __stdcall ReadStep(CAlertableThread * thread, DWORD index, void * param) {
+	((CFileStream *)param)->ReadNextChunk();
+	return TRUE;
 }
 
 // Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
@@ -189,12 +189,12 @@ static __forceinline HRESULT readInner(CFileStream * self, void * buffer, DWORD 
 	if (flags & XMO_STREAM) {
 		HRESULT hr;
 		if (self->readThread == NULL) {
-			hr = StartAlertableThread(self->busyEvent, ReadStep, self, 0, &self->readThread, 0);
+			hr = StartAlertableThread(self->busyEvent, ReadStep, self, 0, &self->readThread, NULL);
 			if (hr < 0) {
 				return hr;
 			}
 		}
-		if (self->busyEvent != NULL && self->busyEvent->Wait(0, 0) >= 0) {
+		if (self->busyEvent != NULL && self->busyEvent->Wait(0, NULL) >= 0) {
 			if (self->readThread != NULL) {
 				self->readThread->Suspend();
 			}
@@ -266,19 +266,19 @@ HRESULT __stdcall CFileStream::GetName(char * name, DWORD size) {
 // Slot 10, set parameters: a 0x28 byte description goes straight to the inner stream; a 0x30 byte
 // one (the sound library's extended form) keeps its two extra members (+0x28: the chunk size,
 // +0x2C: the period) and passes the 0x28 byte part on.
-HRESULT __stdcall CFileStream::SetParameters(ExtStreamParams * desc) {
+HRESULT __stdcall CFileStream::SetParams(ExtStreamParams * desc) {
 	if (this->fileStream == NULL && this->memStream == NULL) {
 		return CO_E_NOTINITIALIZED;
 	}
 	if (desc != NULL) {
-		StreamParams * params = (StreamParams *)desc;
-		if (params->size == 0x28) {
+		StreamParams * params = desc;
+		if (params->size == sizeof(StreamParams)) {
 			if (this->memStream != NULL) {
 				return this->memStream->SetStreamParams(params);
 			}
-			return this->fileStream->SetDescription(desc);
+			return this->fileStream->SetParams(desc);
 		}
-		if (params->size == 0x30) {
+		if (params->size == sizeof(ExtStreamParams)) {
 			StreamParams copy;
 			if (params->flags & 0x100) {
 				this->chunkSize = desc->chunkSize;
@@ -288,7 +288,7 @@ HRESULT __stdcall CFileStream::SetParameters(ExtStreamParams * desc) {
 			}
 			copy.flags = params->flags;
 			copy.windowStart = params->windowStart;
-			copy.limit = params->limit;
+			copy.windowEnd = params->windowEnd;
 			copy.loopCount = params->loopCount;
 			copy.loopStart = params->loopStart;
 			copy.loopEnd = params->loopEnd;
@@ -301,7 +301,7 @@ HRESULT __stdcall CFileStream::SetParameters(ExtStreamParams * desc) {
 			if (stream != NULL) {
 				hr = stream->SetStreamParams(&copy);
 			} else {
-				hr = this->fileStream->SetDescription((ExtStreamParams *)&copy);
+				hr = this->fileStream->SetParams(&copy);
 			}
 			return hr;
 		}
@@ -315,13 +315,13 @@ HRESULT __stdcall CFileStream::SetParameters(ExtStreamParams * desc) {
 // returns, the scheduler orders the copy back of the members differently.
 // Slot 11, get parameters: asks the inner stream for the 0x28 byte form and hands the members
 // back (the chunk size and the period too when asked for with the flags 0x100 and 0x200).
-HRESULT __stdcall CFileStream::GetParameters(ExtStreamParams * desc) {
+HRESULT __stdcall CFileStream::GetParams(ExtStreamParams * desc) {
 	HRESULT result;
 	if (this->fileStream == NULL && this->memStream == NULL) {
 		result = CO_E_NOTINITIALIZED;
 	} else {
-		StreamParams * params = (StreamParams *)desc;
-		if (params == NULL || (params->size != 0x10 && params->size != 0x28 && params->size != 0x30)) {
+		StreamParams * params = desc;
+		if (params == NULL || (params->size != sizeof(WindowParams) && params->size != sizeof(StreamParams) && params->size != sizeof(ExtStreamParams))) {
 			result = E_INVALIDARG;
 		} else {
 			StreamParams local;
@@ -329,10 +329,10 @@ HRESULT __stdcall CFileStream::GetParameters(ExtStreamParams * desc) {
 			local.flags = params->flags;
 			local.size = sizeof(StreamParams);
 			result = this->memStream != NULL ? this->memStream->GetStreamParams(&local)
-				: this->fileStream->GetDescription((ExtStreamParams *)&local);
+				: this->fileStream->GetParams(&local);
 			if (result >= 0) {
 				params->windowStart = local.windowStart;
-				params->limit = local.limit;
+				params->windowEnd = local.windowEnd;
 				params->loopCount = local.loopCount;
 				params->loopStart = local.loopStart;
 				params->loopEnd = local.loopEnd;
@@ -359,7 +359,7 @@ HRESULT __stdcall CFileStream::AddRange(SilentRange * range) {
 		return this->memStream->AddRange(range);
 	}
 	if (this->fileStream != NULL) {
-		return this->fileStream->AddRange(range);
+		return this->fileStream->AddRange((FillRange *)range);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -372,7 +372,7 @@ HRESULT __stdcall CFileStream::RemoveRange(SilentRange * range) {
 		return this->memStream->RemoveRange(range);
 	}
 	if (this->fileStream != NULL) {
-		return this->fileStream->RemoveRange(range);
+		return this->fileStream->RemoveRange((FillRange *)range);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -380,12 +380,12 @@ HRESULT __stdcall CFileStream::RemoveRange(SilentRange * range) {
 // Address: 0x00178670
 // Status: matching
 // Slot 9: handed to both inner streams (the result is the file stream's).
-HRESULT __stdcall CFileStream::SetLength(DWORD a) {
+HRESULT __stdcall CFileStream::SetLength(ULONGLONG * length) {
 	if (this->memStream != NULL) {
-		this->memStream->SetLength((ULONGLONG *)a);
+		this->memStream->SetLength(length);
 	}
 	if (this->fileStream != NULL) {
-		return this->fileStream->SetLength(a);
+		return this->fileStream->SetLength(length);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -394,18 +394,18 @@ HRESULT __stdcall CFileStream::SetLength(DWORD a) {
 // Status: matching
 // Slot 16, finish: waits for the end of the asynchronous request (and completes it by hand when
 // it is still pending).
-HRESULT __stdcall CFileStream::FinishRequest() {
+HRESULT __stdcall CFileStream::Finish() {
 	HRESULT hr;
 	if (this->finishEvent != NULL) {
 		if ((this->requestFlags & 0x80) != 0) {
-			hr = this->PollRequest(0);
+			hr = this->Poll(0);
 			if (hr == E_PENDING) {
 				this->ReadNextChunk();
-				return this->PollRequest(0);
+				return this->Poll(0);
 			}
 		} else {
 			this->finishEvent->SetEventTree(0);
-			return this->PollRequest(0);
+			return this->Poll(0);
 		}
 	} else {
 		hr = CO_E_NOTINITIALIZED;
@@ -424,7 +424,7 @@ HRESULT __stdcall CFileStream::GetStatus(DWORD * status) {
 	}
 	if (status != NULL) {
 		*status = 0;
-		hr = this->PollRequest(0);
+		hr = this->Poll(0);
 		if (hr == E_PENDING) {
 			*status |= 2;
 		} else if (hr < 0) {
@@ -482,7 +482,7 @@ HRESULT __stdcall CFileStream::CreateInner() {
 		if (this->fileStream != NULL || this->memStream != NULL) {
 			hr = CO_E_ALREADYINITIALIZED;
 		} else {
-			this->fileStream = (ILoopingStream *)new CLoopingStream(NULL);
+			this->fileStream = new CLoopingStream(NULL);
 			if (this->fileStream == NULL) {
 				hr = E_OUTOFMEMORY;
 			} else {
@@ -497,14 +497,14 @@ HRESULT __stdcall CFileStream::CreateInner() {
 		}
 	}
 	if (hr >= 0) {
-		hr = MakeEventGroup(0, 0, 0, 0, &this->doneEvent, 0);
+		hr = MakeEventGroup(NULL, FALSE, FALSE, NULL, &this->doneEvent, NULL);
 		if (hr >= 0) {
-			hr = MakeEventGroup(0, 1, 0, 0, &this->busyEvent, 0);
+			hr = MakeEventGroup(NULL, TRUE, FALSE, NULL, &this->busyEvent, NULL);
 			if (hr >= 0) {
-				hr = MakeEventGroup(0, 0, 0, 0, &this->finishEvent, 0);
+				hr = MakeEventGroup(NULL, FALSE, FALSE, NULL, &this->finishEvent, NULL);
 				if (hr >= 0) {
 					if (this->desc.mode & 8) {
-						hr = StartAlertableThread(this->busyEvent, ReadStep, this, 0, &this->readThread, 0);
+						hr = StartAlertableThread(this->busyEvent, ReadStep, this, 0, &this->readThread, NULL);
 					}
 					if (hr >= 0) {
 						return hr;
@@ -547,11 +547,11 @@ HRESULT __stdcall CFileStream::CreateInner() {
 // Slot 3, open. The mode (bit 1 memory, bit 4 file) is the flags argument, or it is guessed from
 // the arguments when the low three bits are clear: a buffer and its size give a memory stream, a
 // name a file stream (the directory is put in front of a relative name).
-HRESULT __stdcall CFileStream::Open(DWORD a, const char * directory, const char * name, DWORD size, DWORD flags) {
+HRESULT __stdcall CFileStream::Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags) {
 	HRESULT hr;
 	if (this->fileStream == NULL && this->memStream == NULL) {
 		if ((flags & 7) == 0) {
-			if (a == 0 || directory == NULL) {
+			if (module == 0 || directory == NULL) {
 				if (name != NULL) {
 					if (size != 0) {
 						flags = 2;
@@ -610,7 +610,7 @@ HRESULT __stdcall CFileStream::SetRunning(DWORD start) {
 	if (start != 0) {
 		hr = this->CreateInner();
 	} else {
-		hr = this->PollRequest(0);
+		hr = this->Poll(0);
 		if (hr >= 0) {
 			this->ReleaseInnerObjects();
 		}

@@ -47,7 +47,7 @@ HRESULT __stdcall CInputTracker::AttachDevice(CInputDevice * device) {
 	if (device != NULL) {
 		hr = device->GetDeviceCaps(&this->devType, &this->caps);
 		if (hr >= 0) {
-			DIDataFormat format;
+			DIDATAFORMAT format;
 			hr = device->GetDataFormat(&format);
 			if (hr >= 0) {
 				this->dataSize = format.dwDataSize;
@@ -144,7 +144,7 @@ HRESULT __stdcall CInputTracker::TrackJoystick() {
 	UINT i;
 	// the 32 buttons (held[12..43])
 	for (i = 0; i < this->caps.dwButtons; i++) {
-		TRACK_HELD(held[12 + i], state->joystick.buttons[i] != 0);
+		TRACK_HELD(held[12 + i], state->joystick.rgbButtons[i] != 0);
 	}
 	for (; i < 32; i++) {
 		held[12 + i] = 0;
@@ -154,7 +154,7 @@ HRESULT __stdcall CInputTracker::TrackJoystick() {
 	}
 	// the axes (held[0..5])
 	for (i = 0; i < this->caps.dwAxes; i++) {
-		TRACK_HELD(held[i], state->joystick.axes[i] != 0);
+		TRACK_HELD(held[i], (&state->joystick.lX)[i] != 0);
 	}
 	for (; i < 6; i++) {
 		held[i] = 0;
@@ -164,14 +164,14 @@ HRESULT __stdcall CInputTracker::TrackJoystick() {
 	}
 	// the two sliders (held[6..7]), whatever the capabilities say
 	for (UINT j = 0; j < 2; j++) {
-		TRACK_HELD(held[6 + j], state->joystick.sliders[j] != 0);
+		TRACK_HELD(held[6 + j], state->joystick.rglSlider[j] != 0);
 	}
 	for (UINT j = 0; j < 2; j++) {
 		TRACK_DOUBLE_PRESS(doublePress[6 + j], held[6 + j], this->doublePressTime);
 	}
 	// the hats (held[8..11]): down unless the value is the centered 0xFFFF
 	for (i = 0; i < this->caps.dwPOVs; i++) {
-		TRACK_HELD(held[8 + i], (WORD)state->joystick.pov[i] != 0xFFFF);
+		TRACK_HELD(held[8 + i], (WORD)state->joystick.rgdwPOV[i] != 0xFFFF);
 	}
 	for (; i < 4; i++) {
 		held[8 + i] = 0;
@@ -224,7 +224,7 @@ HRESULT __stdcall CInputTracker::TrackMouse() {
 	bool idle = true;
 	UINT i;
 	for (i = 0; i < this->caps.dwButtons; i++) {
-		TRACK_HELD(held[3 + i], state->mouse.buttons[i] != 0);
+		TRACK_HELD(held[3 + i], state->mouse.rgbButtons[i] != 0);
 	}
 	for (; i < 4; i++) {
 		held[3 + i] = 0;
@@ -233,7 +233,7 @@ HRESULT __stdcall CInputTracker::TrackMouse() {
 		TRACK_DOUBLE_PRESS(doublePress[3 + j], held[3 + j], this->doublePressTime);
 	}
 	for (i = 0; i < this->caps.dwAxes; i++) {
-		TRACK_HELD(held[i], state->mouse.axes[i] != 0);
+		TRACK_HELD(held[i], (&state->mouse.lX)[i] != 0);
 	}
 	for (; i < 3; i++) {
 		held[i] = 0;

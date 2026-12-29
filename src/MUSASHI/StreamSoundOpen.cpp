@@ -53,7 +53,7 @@ HRESULT __stdcall CStreamSound::AddBlock(const SoundDesc * description) {
 	} else {
 		for (SoundBlockVector::iterator p = this->blocks.begin() + 1; p != this->blocks.end(); ++p) {
 			if (p->stream != NULL) {
-				p->stream->vtbl->Release(p->stream);
+				p->stream->Release();
 				p->stream = NULL;
 			}
 		}

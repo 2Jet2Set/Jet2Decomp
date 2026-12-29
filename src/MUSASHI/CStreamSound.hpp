@@ -22,19 +22,6 @@ extern const IID IID_CMRIFFFile;    // the interface id of CMRIFFFile
 
 // ---- the position notifier CPositionNotifier (the inner object of CStreamSound) ----
 
-struct CStreamSound;
-// What the notifier watches for (0x18 bytes): the flags (0x10 the end, 0x20 the loop end,
-// 0x40 and 0x80 the same a little before, 1 the time at +0x08; 2 signals the event, 4 calls
-// the callback with the object, the flags that fired and the context).
-struct NotifyDescription {
-	DWORD  size;        // 0x00 0x18
-	DWORD  flags;       // 0x04
-	DWORD  time;        // 0x08 milliseconds, or bytes with the sign bit of the flags
-	HANDLE event;       // 0x0C
-	void (__stdcall * callback)(CStreamSound * object, DWORD fired, void * context);   // 0x10
-	void * context;     // 0x14
-};
-
 #pragma pack(push, 4)
 struct CPositionNotifier {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00172B50
@@ -46,7 +33,7 @@ struct CPositionNotifier {
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall SetWatchedObject(CStreamSound * object);            // 0x00172820
+	virtual HRESULT __stdcall SetWatchedObject(ISoundObject * object);            // 0x00172820
 	virtual HRESULT __stdcall CheckPoints();                                 // 0x00172870
 	virtual HRESULT __stdcall ClearLastPosition();                                 // 0x00172850
 	virtual HRESULT __stdcall SetDescription(const NotifyDescription * description);   // 0x00172AD0
@@ -57,21 +44,13 @@ struct CPositionNotifier {
 
 	IUnknown *   owner;             // 0x04
 	ULONG        refCnt;            // 0x08
-	CStreamSound * object;          // 0x0C the stream object it watches
+	ISoundObject * object;          // 0x0C the sound object it watches
 	NotifyDescription description;     // 0x10
 	unsigned __int64 last;          // 0x28 the position in bytes at the last check
 };
 #pragma pack(pop)
 
 // ---- the stream sound object CStreamSound ----
-
-// The record slot 4 fills (0x10 bytes).
-struct SoundCaps {
-	DWORD size;     // 0x00 0x10
-	DWORD reserved1;
-	DWORD bufferMemoryBytes; // the size of the buffer
-	DWORD reserved;
-};
 
 // One of the two regions of the buffer (0x18 bytes): the stream position range it holds
 // (64 bit positions on 4 byte boundaries: the object is 4 byte aligned).
@@ -80,7 +59,7 @@ struct LockRegion {
 	unsigned __int64 start;
 	unsigned __int64 end;
 	DWORD filled;
-	WaveStream * stream;
+	IWaveStream * stream;
 };
 #pragma pack(pop)
 
@@ -89,8 +68,8 @@ struct CStreamSound {
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // slot 1, the shared body 0x00177FE0
 	virtual ULONG __stdcall Release();                                   // slot 2: 0x0016FCE0, CSoundBuffer's folds into it
 	virtual HRESULT __stdcall InitFromDesc(const SoundDesc * desc); // slot 3
-	virtual HRESULT __stdcall GetBufferInfo(SoundCaps * caps); // slot 4
-	virtual HRESULT __stdcall MakeCopy(DWORD a) { return E_NOTIMPL; }   // slot 5, shared body 0x001504B0
+	virtual HRESULT __stdcall GetBufferInfo(BufferInfo * info); // slot 4
+	virtual HRESULT __stdcall MakeCopy(ISoundObject * * out) { return E_NOTIMPL; }   // slot 5, shared body 0x001504B0
 	virtual HRESULT __stdcall FillParams(SoundParameters * params);     // slot 6
 	virtual HRESULT __stdcall ApplyParams(const SoundParameters * params);     // slot 7
 	virtual HRESULT __stdcall UpdatePlayback();                  // slot 8
@@ -101,7 +80,7 @@ struct CStreamSound {
 	virtual HRESULT __stdcall SetVolumeRange(int minVolume, int maxVolume);   // slot 13
 	virtual HRESULT __stdcall CreateNotifiedBuffer();                          // slot 14
 	virtual HRESULT __stdcall Reset();                          // slot 15
-	virtual HRESULT __stdcall SetFormat(DWORD a) { return E_NOTIMPL; }  // slot 16, shared body 0x001504B0
+	virtual HRESULT __stdcall SetFormat(const WAVEFORMATEX * format) { return E_NOTIMPL; }  // slot 16, shared body 0x001504B0
 	virtual HRESULT __stdcall GetFormat(WAVEFORMATEX * * format);   // slot 17
 	virtual HRESULT __stdcall NotImplemented(DWORD a) { return E_NOTIMPL; }    // slot 18, shared body 0x001504B0
 	virtual HRESULT __stdcall SetPaused(DWORD a);                    // slot 19
@@ -113,7 +92,7 @@ struct CStreamSound {
 	virtual HRESULT __stdcall SetNextBlock(UINT index);                // slot 25
 	virtual HRESULT __stdcall SetNotifyDescription(const NotifyDescription * description);   // slot 26 forwards to the notifier
 	virtual HRESULT __stdcall GetNotifyDescription(NotifyDescription * description);   // slot 27 forwards to the notifier
-	virtual HRESULT __stdcall GetLength(LONGLONG * length, BYTE flags);   // slot 28
+	virtual HRESULT __stdcall GetLength(LONGLONG * length, DWORD flags);   // slot 28
 	virtual ~CStreamSound();                                           // slot 29: 0x001722D0 scalar deleting destructor
 
 	CStreamSound(IUnknown * owner);                                    // 0x001722F0
@@ -153,7 +132,7 @@ struct CStreamSound {
 	DWORD            regionSize;         // the size of a region
 	BYTE *           lockedData;         // the locked pointer
 	DWORD            lockedSize;         // the locked size
-	WaveStream * stream;           // 0x12C the stream played
+	IWaveStream * stream;           // 0x12C the stream played
 	DWORD            unused_0x130;
 	SoundDesc    description;       // 0x134 (0x23C bytes)
 	DWORD            lastCursor;

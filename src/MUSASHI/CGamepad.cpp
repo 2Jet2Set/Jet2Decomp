@@ -20,32 +20,32 @@ HRESULT __stdcall CGamepad::Unacquire() {
 }
 
 // Not implemented; folded into 0x00167CC0.
-HRESULT __stdcall CGamepad::CreateEffect(DWORD a, DWORD b, DWORD c, DWORD d) {
+HRESULT __stdcall CGamepad::CreateEffect(const GUID * rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer) {
 	return E_NOTIMPL;
 }
 
 // Not implemented; folded into 0x00167CB0.
-HRESULT __stdcall CGamepad::GetEffectInfo(DWORD a, DWORD b) {
+HRESULT __stdcall CGamepad::GetEffectInfo(DIEFFECTINFO * info, const GUID * rguid) {
 	return E_NOTIMPL;
 }
 
 // Not implemented; folded into 0x001504B0.
-HRESULT __stdcall CGamepad::SendForceFeedbackCommand(DWORD a) {
+HRESULT __stdcall CGamepad::SendForceFeedbackCommand(DWORD flags) {
 	return E_NOTIMPL;
 }
 
 // Not implemented; folded into 0x00167CC0.
-HRESULT __stdcall CGamepad::SendDeviceData(DWORD a, DWORD b, DWORD c, DWORD d) {
+HRESULT __stdcall CGamepad::SendDeviceData(DWORD size, const DIDEVICEOBJECTDATA * data, DWORD * count, DWORD flags) {
 	return E_NOTIMPL;
 }
 
 // Not implemented; folded into 0x001526D0.
-HRESULT __stdcall CGamepad::SetActionMap(DWORD a, DWORD b, DWORD c) {
+HRESULT __stdcall CGamepad::SetActionMap(DIACTIONFORMAT * format, const char * userName, DWORD flags) {
 	return E_NOTIMPL;
 }
 
 // Not implemented; folded into 0x001504B0.
-HRESULT __stdcall CGamepad::GetImageInfo(DWORD a) {
+HRESULT __stdcall CGamepad::GetImageInfo(DIDEVICEIMAGEINFOHEADER * header) {
 	return E_NOTIMPL;
 }
 
@@ -84,7 +84,7 @@ HRESULT __stdcall CGamepad::OpenDevice() {
 				UINT type = (WORD)((BYTE)subtype << 8) | 0x80;
 				memset(&this->instance, 0, sizeof(this->instance));
 				this->instance.guidInstance.Data1 = (DWORD)this->manager;
-				this->instance.dwSize = sizeof(DIDeviceInstance);
+				this->instance.dwSize = sizeof(DIDEVICEINSTANCE);
 				this->instance.dwDevType = type;
 				this->instance.guidInstance.Data2 = (WORD)(this->port + 1);
 				this->instance.guidProduct.Data1 = subtype;
@@ -129,7 +129,7 @@ HRESULT __stdcall CGamepad::OpenDevice() {
 	
 				memset(&this->caps, 0, sizeof(this->caps));
 				WORD buttons = this->capabilities.In.Gamepad.wButtons;
-				this->caps.dwSize = sizeof(DIDeviceCaps);
+				this->caps.dwSize = sizeof(DIDEVCAPS);
 				this->caps.dwFlags = 0;
 				this->caps.dwDevType = type;
 				this->caps.dwAxes = 0;
@@ -175,7 +175,7 @@ HRESULT __stdcall CGamepad::OpenDevice() {
 				this->objectCount = 0x11;
 				this->objects = g_gamepadObjects;
 				for (UINT n = 0; n < this->objectCount; n++) {
-					const DIDeviceObjectInstance * object = &this->objects[n];
+					const DIDEVICEOBJECTINSTANCE * object = &this->objects[n];
 					if ((BYTE)object->dwType == 3) {
 						this->axes[(WORD)(object->dwType >> 8)].object = object;
 					}
@@ -205,16 +205,17 @@ HRESULT __stdcall CGamepad::OpenDevice() {
 // under the version test the second compare is repeated or becomes an sbb select.
 // Initialize: takes the manager and the port from the id the manager made for it, then opens
 // the device. Only the DirectInput version 0x800 is served.
-HRESULT __stdcall CGamepad::Initialize(DWORD hinst, DWORD version, const GamepadId * ident) {
+HRESULT __stdcall CGamepad::Initialize(DWORD hinst, DWORD version, const GUID * rguid) {
+	const GamepadId * ident = (const GamepadId *)rguid;
 	HRESULT hr;
 	if (this->handle != NULL) {
 		return CO_E_ALREADYINITIALIZED;
 	}
-	if (version == 0x800 && ident->manager != NULL && ident->index != 0) {
+	if (version == DIRECTINPUT_VERSION && ident->manager != NULL && ident->index != 0) {
 		this->manager = ident->manager;
 		this->port = ident->index - 1;
 		hr = OpenDevice();
-	} else if (version > 0x800) {
+	} else if (version > DIRECTINPUT_VERSION) {
 		hr = DIERR_OLDDIRECTINPUTVERSION;
 	} else {
 		hr = E_FAIL;
@@ -279,48 +280,48 @@ HRESULT __stdcall CGamepad::Poll() {
 				this->state.lY = -xstate.Gamepad.sThumbLY;
 			}
 			if (xstate.Gamepad.sThumbRX != 0) {
-				this->state.lRx = xstate.Gamepad.sThumbRX;
+				this->state.rglSlider[0] = xstate.Gamepad.sThumbRX;
 			}
 			if (xstate.Gamepad.sThumbRY != 0) {
-				this->state.lRy = -xstate.Gamepad.sThumbRY;
+				this->state.rglSlider[1] = -xstate.Gamepad.sThumbRY;
 			}
 			for (int i = 0; i < 8; i++) {
 				if (xstate.Gamepad.bAnalogButtons[i] > 0x1e) {
-					this->state.buttons[i] = ((xstate.Gamepad.bAnalogButtons[i] - 0x1e) * 0xff) / 0xe1;
+					this->state.rgbButtons[i] = ((xstate.Gamepad.bAnalogButtons[i] - 0x1e) * 0xff) / 0xe1;
 				}
 			}
 			if ((xstate.Gamepad.wButtons & 0x10) != 0) {
-				this->state.buttons[8] = 0x80;
+				this->state.rgbButtons[8] = 0x80;
 			}
 			if ((xstate.Gamepad.wButtons & 0x20) != 0) {
-				this->state.buttons[9] = 0x80;
+				this->state.rgbButtons[9] = 0x80;
 			}
 			if ((xstate.Gamepad.wButtons & 0x40) != 0) {
-				this->state.buttons[10] = 0x80;
+				this->state.rgbButtons[10] = 0x80;
 			}
 			if ((xstate.Gamepad.wButtons & 0x80) != 0) {
-				this->state.buttons[11] = 0x80;
+				this->state.rgbButtons[11] = 0x80;
 			}
 			if ((xstate.Gamepad.wButtons & 0xf) == 1) {
-				this->state.pov = 0;
+				this->state.rgdwPOV[0] = 0;
 			} else if ((xstate.Gamepad.wButtons & 0xf) == 2) {
-				this->state.pov = 18000;
+				this->state.rgdwPOV[0] = 18000;
 			} else if ((xstate.Gamepad.wButtons & 0xf) == 8) {
-				this->state.pov = 9000;
+				this->state.rgdwPOV[0] = 9000;
 			} else if ((xstate.Gamepad.wButtons & 0xf) == 4) {
-				this->state.pov = 27000;
+				this->state.rgdwPOV[0] = 27000;
 			} else if ((xstate.Gamepad.wButtons & 0xf) == 9) {
-				this->state.pov = 4500;
+				this->state.rgdwPOV[0] = 4500;
 			} else if ((xstate.Gamepad.wButtons & 0xf) == 10) {
-				this->state.pov = 13500;
+				this->state.rgdwPOV[0] = 13500;
 			} else if ((xstate.Gamepad.wButtons & 0xf) == 5) {
-				this->state.pov = 31500;
+				this->state.rgdwPOV[0] = 31500;
 			} else {
-				this->state.pov = (xstate.Gamepad.wButtons & 0xf) == 6 ? 22500 : -1;
+				this->state.rgdwPOV[0] = (xstate.Gamepad.wButtons & 0xf) == 6 ? 22500 : -1;
 			}
-			this->state.povUnused[0] = -1;
-			this->state.povUnused[1] = -1;
-			this->state.povUnused[2] = -1;
+			this->state.rgdwPOV[1] = -1;
+			this->state.rgdwPOV[2] = -1;
+			this->state.rgdwPOV[3] = -1;
 			for (int i = 0; i < 8; i++) {
 				AxisInfo * axis = &this->axes[i];
 				if (axis->object != NULL) {
@@ -347,12 +348,12 @@ HRESULT __stdcall CGamepad::Poll() {
 }
 
 // Not implemented; folded into 0x00167CC0.
-HRESULT __stdcall CGamepad::WriteEffectToFile(DWORD a, DWORD b, DWORD c, DWORD d) {
+HRESULT __stdcall CGamepad::WriteEffectToFile(const char * fileName, DWORD count, DIFILEEFFECT * effects, DWORD flags) {
 	return E_NOTIMPL;
 }
 
 // Not implemented; folded into 0x00167CC0.
-HRESULT __stdcall CGamepad::EnumEffectsInFile(DWORD a, DWORD b, DWORD c, DWORD d) {
+HRESULT __stdcall CGamepad::EnumEffectsInFile(const char * fileName, void * callback, void * ref, DWORD flags) {
 	return E_NOTIMPL;
 }
 
@@ -374,9 +375,9 @@ HRESULT __stdcall CGamepad::GetDeviceState(DWORD size, void * data) {
 // Address: 0x001675F0
 // Status: matching
 // GetCapabilities.
-HRESULT __stdcall CGamepad::GetCapabilities(DIDeviceCaps * caps) {
+HRESULT __stdcall CGamepad::GetCapabilities(DIDEVCAPS * caps) {
 	if (this->handle != NULL) {
-		if (caps != NULL && caps->dwSize == sizeof(DIDeviceCaps)) {
+		if (caps != NULL && caps->dwSize == sizeof(DIDEVCAPS)) {
 			*caps = this->caps;
 			return S_OK;
 		}
@@ -388,9 +389,9 @@ HRESULT __stdcall CGamepad::GetCapabilities(DIDeviceCaps * caps) {
 // Address: 0x00167630
 // Status: matching
 // GetDeviceInfo.
-HRESULT __stdcall CGamepad::GetDeviceInfo(DIDeviceInstance * instance) {
+HRESULT __stdcall CGamepad::GetDeviceInfo(DIDEVICEINSTANCE * instance) {
 	if (this->handle != NULL) {
-		if (instance != NULL && instance->dwSize == sizeof(DIDeviceInstance)) {
+		if (instance != NULL && instance->dwSize == sizeof(DIDEVICEINSTANCE)) {
 			*instance = this->instance;
 			return S_OK;
 		}
@@ -400,16 +401,16 @@ HRESULT __stdcall CGamepad::GetDeviceInfo(DIDeviceInstance * instance) {
 }
 
 // Not implemented; folded into 0x001526D0.
-HRESULT __stdcall CGamepad::EnumCreatedEffectObjects(DWORD a, DWORD b, DWORD c) {
+HRESULT __stdcall CGamepad::EnumCreatedEffectObjects(void * callback, void * ref, DWORD flags) {
 	return E_NOTIMPL;
 }
 
 // Address: 0x00167670
 // Status: matching
 // SetDataFormat.
-HRESULT __stdcall CGamepad::SetDataFormat(const DIDataFormat * format) {
+HRESULT __stdcall CGamepad::SetDataFormat(const DIDATAFORMAT * format) {
 	if (this->handle != NULL) {
-		if (format != NULL && format->dwSize == sizeof(DIDataFormat)) {
+		if (format != NULL && format->dwSize == sizeof(DIDATAFORMAT)) {
 			this->dataFormat = *format;
 			return S_OK;
 		}
@@ -425,16 +426,16 @@ HRESULT __stdcall CGamepad::SetDataFormat(const DIDataFormat * format) {
 // One result variable and nested tests (the failures are laid out at the end); the object
 // search breaks out with the pointer (its NULL test stays), the axis search walks a pointer.
 // The motor speeds are scaled with a signed division (int promotion of the WORD).
-HRESULT __stdcall CGamepad::GetProperty(const void * rguidProp, DIPropHeader * header) {
+HRESULT __stdcall CGamepad::GetProperty(const GUID * rguidProp, DIPROPHEADER * header) {
 	HRESULT hr;
 	if (this->handle != NULL) {
-		if (header->dwHeaderSize == sizeof(DIPropHeader)) {
-			if (rguidProp == (const void *)4 && header->dwSize == sizeof(DIPropRange)) {
-				DIPropRange * range = (DIPropRange *)header;
-				if (header->dwHow == 0) {
+		if (header->dwHeaderSize == sizeof(DIPROPHEADER)) {
+			if (rguidProp == DIPROP_RANGE && header->dwSize == sizeof(DIPROPRANGE)) {
+				DIPROPRANGE * range = (DIPROPRANGE *)header;
+				if (header->dwHow == DIPH_DEVICE) {
 					hr = E_INVALIDARG;
-				} else if (header->dwHow == 2) {
-					const DIDeviceObjectInstance * object = NULL;
+				} else if (header->dwHow == DIPH_BYID) {
+					const DIDEVICEOBJECTINSTANCE * object = NULL;
 					for (UINT i = 0; i < this->objectCount; i++) {
 						if (this->objects[i].dwOfs == header->dwObj) {
 							object = &this->objects[i];
@@ -449,7 +450,7 @@ HRESULT __stdcall CGamepad::GetProperty(const void * rguidProp, DIPropHeader * h
 					} else {
 						hr = DIERR_NOTFOUND;
 					}
-				} else if (header->dwHow == 1) {
+				} else if (header->dwHow == DIPH_BYOFFSET) {
 					DWORD obj = header->dwObj;
 					hr = DIERR_NOTFOUND;
 					const AxisInfo * axis;
@@ -465,12 +466,12 @@ HRESULT __stdcall CGamepad::GetProperty(const void * rguidProp, DIPropHeader * h
 				} else {
 					hr = E_INVALIDARG;
 				}
-			} else if (rguidProp == (const void *)5 && header->dwSize == sizeof(DIPropDword)) {
-				DIPropDword * prop = (DIPropDword *)header;
-				if (header->dwHow == 0) {
+			} else if (rguidProp == DIPROP_DEADZONE && header->dwSize == sizeof(DIPROPDWORD)) {
+				DIPROPDWORD * prop = (DIPROPDWORD *)header;
+				if (header->dwHow == DIPH_DEVICE) {
 					hr = E_INVALIDARG;
-				} else if (header->dwHow == 2) {
-					const DIDeviceObjectInstance * object = NULL;
+				} else if (header->dwHow == DIPH_BYID) {
+					const DIDEVICEOBJECTINSTANCE * object = NULL;
 					for (UINT i = 0; i < this->objectCount; i++) {
 						if (this->objects[i].dwOfs == header->dwObj) {
 							object = &this->objects[i];
@@ -483,7 +484,7 @@ HRESULT __stdcall CGamepad::GetProperty(const void * rguidProp, DIPropHeader * h
 					} else {
 						hr = DIERR_NOTFOUND;
 					}
-				} else if (header->dwHow == 1) {
+				} else if (header->dwHow == DIPH_BYOFFSET) {
 					DWORD obj = header->dwObj;
 					hr = DIERR_NOTFOUND;
 					const AxisInfo * axis;
@@ -498,8 +499,8 @@ HRESULT __stdcall CGamepad::GetProperty(const void * rguidProp, DIPropHeader * h
 				} else {
 					hr = E_INVALIDARG;
 				}
-			} else if (rguidProp == &g_rumbleProperty && header->dwSize == sizeof(DIPropRange)) {
-				DIPropRange * range = (DIPropRange *)header;
+			} else if (rguidProp == &g_rumbleProperty && header->dwSize == sizeof(DIPROPRANGE)) {
+				DIPROPRANGE * range = (DIPROPRANGE *)header;
 				range->lMin = this->feedback[1].Rumble.wLeftMotorSpeed * 10000 / 0xffff;
 				range->lMax = this->feedback[1].Rumble.wRightMotorSpeed * 10000 / 0xffff;
 				hr = S_OK;
@@ -516,7 +517,7 @@ HRESULT __stdcall CGamepad::GetProperty(const void * rguidProp, DIPropHeader * h
 }
 
 // Not implemented; folded into 0x001526D0.
-HRESULT __stdcall CGamepad::BuildActionMap(DWORD a, DWORD b, DWORD c) {
+HRESULT __stdcall CGamepad::BuildActionMap(DIACTIONFORMAT * format, const char * userName, DWORD flags) {
 	return E_NOTIMPL;
 }
 
@@ -524,15 +525,15 @@ HRESULT __stdcall CGamepad::BuildActionMap(DWORD a, DWORD b, DWORD c) {
 // Status: matching
 // SetProperty: the counterpart of GetProperty; how 0 (the whole device) sets all eight axes.
 // Written in the same shape as GetProperty (one result variable, nested tests).
-HRESULT __stdcall CGamepad::SetProperty(const void * rguidProp, const DIPropHeader * header) {
+HRESULT __stdcall CGamepad::SetProperty(const GUID * rguidProp, const DIPROPHEADER * header) {
 	HRESULT hr;
 	if (this->handle != NULL) {
-		if (header->dwHeaderSize == sizeof(DIPropHeader)) {
-			if (rguidProp == (const void *)4 && header->dwSize == sizeof(DIPropRange)) {
-				const DIPropRange * range = (const DIPropRange *)header;
+		if (header->dwHeaderSize == sizeof(DIPROPHEADER)) {
+			if (rguidProp == DIPROP_RANGE && header->dwSize == sizeof(DIPROPRANGE)) {
+				const DIPROPRANGE * range = (const DIPROPRANGE *)header;
 				if (range->lMax < range->lMin) {
 					hr = E_INVALIDARG;
-				} else if (header->dwHow == 0) {
+				} else if (header->dwHow == DIPH_DEVICE) {
 					if (header->dwObj != 0) {
 						hr = E_INVALIDARG;
 					} else {
@@ -542,8 +543,8 @@ HRESULT __stdcall CGamepad::SetProperty(const void * rguidProp, const DIPropHead
 						}
 						hr = S_OK;
 					}
-				} else if (header->dwHow == 2) {
-					const DIDeviceObjectInstance * object = NULL;
+				} else if (header->dwHow == DIPH_BYID) {
+					const DIDEVICEOBJECTINSTANCE * object = NULL;
 					for (UINT i = 0; i < this->objectCount; i++) {
 						if (this->objects[i].dwOfs == header->dwObj) {
 							object = &this->objects[i];
@@ -558,7 +559,7 @@ HRESULT __stdcall CGamepad::SetProperty(const void * rguidProp, const DIPropHead
 					} else {
 						hr = DIERR_NOTFOUND;
 					}
-				} else if (header->dwHow == 1) {
+				} else if (header->dwHow == DIPH_BYOFFSET) {
 					DWORD obj = header->dwObj;
 					hr = DIERR_NOTFOUND;
 					AxisInfo * axis;
@@ -574,9 +575,9 @@ HRESULT __stdcall CGamepad::SetProperty(const void * rguidProp, const DIPropHead
 				} else {
 					hr = E_INVALIDARG;
 				}
-			} else if (rguidProp == (const void *)5 && header->dwSize == sizeof(DIPropDword)) {
-				const DIPropDword * prop = (const DIPropDword *)header;
-				if (header->dwHow == 0) {
+			} else if (rguidProp == DIPROP_DEADZONE && header->dwSize == sizeof(DIPROPDWORD)) {
+				const DIPROPDWORD * prop = (const DIPROPDWORD *)header;
+				if (header->dwHow == DIPH_DEVICE) {
 					if (header->dwObj != 0) {
 						hr = E_INVALIDARG;
 					} else {
@@ -585,8 +586,8 @@ HRESULT __stdcall CGamepad::SetProperty(const void * rguidProp, const DIPropHead
 						}
 						hr = S_OK;
 					}
-				} else if (header->dwHow == 2) {
-					const DIDeviceObjectInstance * object = NULL;
+				} else if (header->dwHow == DIPH_BYID) {
+					const DIDEVICEOBJECTINSTANCE * object = NULL;
 					for (UINT i = 0; i < this->objectCount; i++) {
 						if (this->objects[i].dwOfs == header->dwObj) {
 							object = &this->objects[i];
@@ -599,7 +600,7 @@ HRESULT __stdcall CGamepad::SetProperty(const void * rguidProp, const DIPropHead
 					} else {
 						hr = DIERR_NOTFOUND;
 					}
-				} else if (header->dwHow == 1) {
+				} else if (header->dwHow == DIPH_BYOFFSET) {
 					DWORD obj = header->dwObj;
 					hr = DIERR_NOTFOUND;
 					AxisInfo * axis;
@@ -614,8 +615,8 @@ HRESULT __stdcall CGamepad::SetProperty(const void * rguidProp, const DIPropHead
 				} else {
 					hr = E_INVALIDARG;
 				}
-			} else if (rguidProp == &g_rumbleProperty && header->dwSize == sizeof(DIPropRange)) {
-				const DIPropRange * range = (const DIPropRange *)header;
+			} else if (rguidProp == &g_rumbleProperty && header->dwSize == sizeof(DIPROPRANGE)) {
+				const DIPROPRANGE * range = (const DIPROPRANGE *)header;
 				this->feedback[1].Rumble.wLeftMotorSpeed = (WORD)((range->lMin * 0xffff) / 10000);
 				this->feedback[1].Rumble.wRightMotorSpeed = (WORD)((range->lMax * 0xffff) / 10000);
 				hr = S_OK;
@@ -645,14 +646,14 @@ HRESULT __stdcall CGamepad::SetEventNotification(HANDLE event) {
 // Address: 0x00167C50
 // Status: matching
 // Needs the device to be open and does nothing else.
-HRESULT __stdcall CGamepad::SetCooperativeLevel(DWORD a, DWORD b) {
+HRESULT __stdcall CGamepad::SetCooperativeLevel(DWORD hwnd, DWORD flags) {
 	return this->handle != NULL ? S_OK : DIERR_NOTINITIALIZED;
 }
 
 // Address: 0x00167C70
 // Status: matching
 // Needs the device to be open and does nothing else.
-HRESULT __stdcall CGamepad::GetObjectInfo(DWORD a, DWORD b, DWORD c) {
+HRESULT __stdcall CGamepad::GetObjectInfo(DIDEVICEOBJECTINSTANCE * instance, DWORD object, DWORD how) {
 	return this->handle != NULL ? S_OK : DIERR_NOTINITIALIZED;
 }
 
@@ -668,29 +669,29 @@ HRESULT __stdcall CGamepad::Acquire() {
 // Symbol: ?RunControlPanel@CGamepad@@UAGJKK@Z
 // Not implemented (two arguments). The linker keeps this copy for every class of MUSASHI that has
 // the same stub, CMGameGL among them (DeviceSetup).
-HRESULT __stdcall CGamepad::RunControlPanel(DWORD a, DWORD b) {
+HRESULT __stdcall CGamepad::RunControlPanel(DWORD hwndOwner, DWORD flags) {
 	return E_NOTIMPL;
 }
 
 // Address: 0x00167CC0
 // Status: matching
 // Not implemented (four arguments; the slots 0x28 and 0x48).
-HRESULT __stdcall CGamepad::GetDeviceData(DWORD a, DWORD b, DWORD c, DWORD d) {
+HRESULT __stdcall CGamepad::GetDeviceData(DWORD size, DIDEVICEOBJECTDATA * data, DWORD * count, DWORD flags) {
 	return E_NOTIMPL;
 }
 
 // Not implemented; folded into 0x001504B0.
-HRESULT __stdcall CGamepad::GetForceFeedbackState(DWORD a) {
+HRESULT __stdcall CGamepad::GetForceFeedbackState(DWORD * state) {
 	return E_NOTIMPL;
 }
 
 // Not implemented; folded into 0x001504B0.
-HRESULT __stdcall CGamepad::Escape(DWORD a) {
+HRESULT __stdcall CGamepad::Escape(DIEFFESCAPE * escape) {
 	return E_NOTIMPL;
 }
 
 // Not implemented; folded into 0x001526D0.
-HRESULT __stdcall CGamepad::EnumEffects(DWORD a, DWORD b, DWORD c) {
+HRESULT __stdcall CGamepad::EnumEffects(void * callback, void * ref, DWORD type) {
 	return E_NOTIMPL;
 }
 
@@ -757,10 +758,10 @@ extern const IID IID_IDirectInput8;
 
 extern const IID CLSID_DirectInput8;
 
-extern const DIDataFormat g_joystickDataFormat;
+extern const DIDATAFORMAT g_joystickDataFormat;
 
 // Address: 0x001E21D0
-const DIDeviceObjectInstance g_gamepadObjects[17] = {
+const DIDEVICEOBJECTINSTANCE g_gamepadObjects[17] = {
 	{ 0x13C, { 0xa36d02e0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x0, 0x3, 0x0, "ThumbLX", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
 	{ 0x13C, { 0xa36d02e1, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x4, 0x103, 0x0, "ThumbLY", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
 	{ 0x13C, { 0xa36d02e4, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x18, 0x203, 0x0, "ThumbRX", 0, 0, 0, 0, 0, 0, 0, 0, 0 },

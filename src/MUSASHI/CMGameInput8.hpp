@@ -3,7 +3,8 @@ The manager of the input wrapper (vtable 0x001E1900, 0x4C bytes, CMGameInput8 an
 enumerates the devices through IDirectInput8, makes a device object (CInputDevice) for each and a controller object
 (CController) for each description it is given. The virtual functions are in slot order. Slots 5, 9 and 15 are
 defined in the device's object; AddRef is the shared library body 0x00177FE0, here inline; the virtual destructor
-(0x00160C30) gives the scalar deleting destructor 0x00160EA0 in slot 18. */
+(0x00160C30) gives the scalar deleting destructor 0x00160EA0 in slot 18. Below it are its class factory and the entry
+points that hand it out. */
 
 #ifndef CMGAMEINPUT8_HPP
 #define CMGAMEINPUT8_HPP
@@ -11,7 +12,7 @@ defined in the device's object; AddRef is the shared library body 0x00177FE0, he
 #include "DirectInputWrapper.hpp"
 #include "InputInterfaces.hpp"
 
-#pragma intrinsic(_InterlockedIncrement)
+#pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
 struct CController;
 struct TrackerInfo;
@@ -27,14 +28,14 @@ struct CMGameInput8 : IInputManager {
 	virtual HRESULT __stdcall RemoveDevice(IUnknown * device);                                      // slot 7
 	virtual HRESULT __stdcall CreateController(void * entry, DWORD * out);                              // slot 8
 	virtual HRESULT __stdcall AddController(CController * controller);                               // slot 9
-	virtual HRESULT __stdcall GetController(UINT index, IUnknown * * out);                         // slot 10
+	virtual HRESULT __stdcall GetController(UINT index, CController * * out);                      // slot 10
 	virtual HRESULT __stdcall RemoveController(IUnknown * object);                                      // slot 11
 	virtual HRESULT __stdcall ShowControlPanel();                                                       // slot 12
 	virtual HRESULT __stdcall CountDevicesOfType(UINT type, UINT * count);                                // slot 13
 	virtual HRESULT __stdcall SetDevicesDoublePressTime(DWORD doublePressTime);                                    // slot 14
 	virtual HRESULT __stdcall CreateControllers(ControllerSetup * setup);                            // slot 15
 	virtual HRESULT __stdcall Shutdown();                                                       // slot 16
-	virtual HRESULT __stdcall GetTrackerInfo(DWORD index, TrackerInfo * info);                           // slot 17
+	virtual HRESULT __stdcall GetControllerStates(DWORD index, ControllerRequest * request);       // slot 17
 	virtual ~CMGameInput8();                                                                  // slot 18
 
 	CMGameInput8(IUnknown * owner);                                                           // 0x001616F0
@@ -57,5 +58,41 @@ struct CMGameInput8 : IInputManager {
 	std::vector<CController *> controllers;   // 0x38
 	ControllerSetup * setup;   // 0x48
 };
+
+// ---- the class factory (vtable 0x001E185C) ----
+
+extern const IID IID_IInputManager;     // the interface id of the manager
+extern const IID CLSID_MGameInput8;       // the class id of the manager
+extern LONG g_inputManagerLockCount;     // locks of the server (LockServer)
+
+// The class has virtual functions in slot order, so the compiler emits the vtable 0x001E185C as
+// data with its relocations. QueryInterface (0x00179350) and AddRef (0x00177FE0) are shared
+// library bodies (QueryInterface is only declared);
+// Release is the one body of every class factory (0x001664D0, claimed in CDirectInput8Factory.cpp),
+// defined here inline as the same code. The scalar deleting destructor 0x0015FA60 is generated
+// with the vtable (the destructor has nothing to do).
+struct CMGameInput8Factory {
+	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);           // 0x00179350, not defined here
+	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
+	virtual ULONG __stdcall Release() {
+		if (_InterlockedDecrement((long *)&refCnt) == 0) {
+			delete this;
+			return 0;
+		}
+		return refCnt;
+	}
+	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, const IID * riid, void * * ppv);  // 0x0015FA80 slot 3
+	virtual HRESULT __stdcall LockServer(BOOL lock);                                         // 0x0015FB90 slot 4
+	virtual ~CMGameInput8Factory();                                                        // slot 5: 0x0015FA60
+
+	CMGameInput8Factory();
+
+	DWORD outer;          // 0x04, as in the other class factories
+	ULONG refCnt;       // 0x08
+};
+
+HRESULT __stdcall NewInputManager(IUnknown * outer, CMGameInput8 * * out);                   // 0x0015FAF0
+HRESULT __stdcall GetInputManagerClassObject(const IID * clsid, const IID * riid, void * * ppv);      // 0x0015FBC0
+HRESULT __stdcall CreateInputManagerInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * ppv); // 0x0015FC40
 
 #endif

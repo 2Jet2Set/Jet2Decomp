@@ -8,8 +8,9 @@ g_soundSystem; SoundSystemFactory's CMGameSound8 implements it. Slots 11 to 34 f
 #include <xtl.h>
 
 struct CSoundManager;
-struct SoundCreationRecord;
+struct SoundDesc;
 struct SoundParameters;
+struct NotifyDescription;
 
 struct __declspec(novtable) ISoundSystem {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * out) = 0;   // QueryInterface
@@ -23,29 +24,29 @@ struct __declspec(novtable) ISoundSystem {
 	virtual HRESULT __stdcall GetCaps(DSCAPS * caps) = 0;
 	virtual HRESULT __stdcall GetSpeakerConfig(DWORD * config) = 0;
 	virtual HRESULT __stdcall NotImplemented(DWORD value) = 0;
-	virtual HRESULT __stdcall FillSoundParams(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall ApplySoundParams(UINT index, DWORD a, SoundParameters * b) = 0;
-	virtual HRESULT __stdcall GetSoundState(UINT index, DWORD a, DWORD * b) = 0;
-	virtual HRESULT __stdcall StartSound(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall StopSoundItem(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall SetSoundPlayPosition(UINT index, DWORD a, DWORD b, DWORD c) = 0;
-	virtual HRESULT __stdcall SetSoundVolumeRange(UINT index, DWORD a, DWORD b, DWORD c) = 0;
-	virtual HRESULT __stdcall CreateNotifiedSoundBuffer(UINT index, DWORD a) = 0;
-	virtual HRESULT __stdcall ResetSound(UINT index, DWORD a) = 0;
-	virtual HRESULT __stdcall SetSoundFormat(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall GetSoundFormat(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall ForwardNotImplemented(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall PauseSound(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall GetSoundPlayPosition(UINT index, DWORD a, DWORD b, DWORD c) = 0;
-	virtual HRESULT __stdcall ApplyGroupParams(UINT index, DWORD a, SoundParameters * b) = 0;
-	virtual HRESULT __stdcall AddSoundBlock(UINT index, DWORD a, SoundCreationRecord * b) = 0;
-	virtual HRESULT __stdcall AddSoundQueueEntry(UINT index, DWORD a, DWORD b, DWORD c) = 0;
-	virtual HRESULT __stdcall StartSoundQueueEntry(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall GetSoundNextBlockIndex(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall SetSoundNextBlock(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall SetSoundNotifyDescription(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall GetSoundNotifyDescription(UINT index, DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall GetSoundLength(UINT index, DWORD a, DWORD b, DWORD c) = 0;
+	virtual HRESULT __stdcall FillSoundParams(UINT index, UINT sound, SoundParameters * params) = 0;
+	virtual HRESULT __stdcall ApplySoundParams(UINT index, UINT sound, const SoundParameters * params) = 0;
+	virtual HRESULT __stdcall GetSoundState(UINT index, UINT sound, DWORD * flags) = 0;
+	virtual HRESULT __stdcall StartSound(UINT index, UINT sound, DWORD flags) = 0;
+	virtual HRESULT __stdcall StopSoundItem(UINT index, UINT sound, DWORD flags) = 0;
+	virtual HRESULT __stdcall SetSoundPlayPosition(UINT index, UINT sound, int ms, int origin) = 0;
+	virtual HRESULT __stdcall SetSoundVolumeRange(UINT index, UINT sound, int minVolume, int maxVolume) = 0;
+	virtual HRESULT __stdcall CreateNotifiedSoundBuffer(UINT index, UINT sound) = 0;
+	virtual HRESULT __stdcall ResetSound(UINT index, UINT sound) = 0;
+	virtual HRESULT __stdcall SetSoundFormat(UINT index, UINT sound, const WAVEFORMATEX * format) = 0;
+	virtual HRESULT __stdcall GetSoundFormat(UINT index, UINT sound, WAVEFORMATEX * * format) = 0;
+	virtual HRESULT __stdcall ForwardNotImplemented(UINT index, UINT sound, DWORD value) = 0;
+	virtual HRESULT __stdcall PauseSound(UINT index, UINT sound, DWORD paused) = 0;
+	virtual HRESULT __stdcall GetSoundPlayPosition(UINT index, UINT sound, LONGLONG * position, DWORD flags) = 0;
+	virtual HRESULT __stdcall ApplyGroupParams(UINT index, UINT group, const SoundParameters * params) = 0;
+	virtual HRESULT __stdcall AddSoundBlock(UINT index, UINT sound, const SoundDesc * desc) = 0;
+	virtual HRESULT __stdcall AddSoundQueueEntry(UINT index, UINT sound, int offset, DWORD flags) = 0;
+	virtual HRESULT __stdcall StartSoundQueueEntry(UINT index, UINT sound, DWORD flags) = 0;
+	virtual HRESULT __stdcall GetSoundNextBlockIndex(UINT index, UINT sound, UINT * block) = 0;
+	virtual HRESULT __stdcall SetSoundNextBlock(UINT index, UINT sound, UINT block) = 0;
+	virtual HRESULT __stdcall SetSoundNotifyDescription(UINT index, UINT sound, const NotifyDescription * description) = 0;
+	virtual HRESULT __stdcall GetSoundNotifyDescription(UINT index, UINT sound, NotifyDescription * description) = 0;
+	virtual HRESULT __stdcall GetSoundLength(UINT index, UINT sound, LONGLONG * length, DWORD flags) = 0;
 	virtual HRESULT __stdcall CopySoundItem(UINT managerIndex, UINT itemIndex, UINT targetIndex) = 0;
 };
 

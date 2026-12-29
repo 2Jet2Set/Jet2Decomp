@@ -90,7 +90,7 @@ HRESULT __stdcall DirectInput8Create(DWORD instance, DWORD version, const IID * 
 		IUnknown * object;
 		hr = CreateDirectInputInstance(&CLSID_DirectInput8, outer, 1, riid, (void * *)&object);
 		if (hr >= 0) {
-			hr = ((IDirectInput8Base *)object)->Initialize(instance, version);
+			hr = ((IDirectInput8 *)object)->Initialize(instance, version);
 			if (hr >= 0) {
 				object->AddRef();
 				*out = object;
@@ -171,35 +171,28 @@ extern const IID GUID_Button;
 extern const IID GUID_Slider;
 extern const IID GUID_YAxis;
 extern const IID GUID_XAxis;
-// DIOBJECTDATAFORMAT: 0x10 bytes.
-struct DIObjectDataFormat {
-	const GUID * pguid;
-	DWORD dwOfs;
-	DWORD dwType;
-	DWORD dwFlags;
-};
 // Address: 0x0022EAA8
-DIObjectDataFormat g_joystickObjectFormats[17] = {
-	{ &GUID_XAxis, 0, 3, 0 },
-	{ &GUID_YAxis, 4, 0x103, 0 },
-	{ &GUID_Slider, 0x18, 0x203, 0 },
-	{ &GUID_Slider, 0x1c, 0x303, 0 },
-	{ &GUID_Button, 0x30, 0xc, 0 },
-	{ &GUID_Button, 0x31, 0x10c, 0 },
-	{ &GUID_Button, 0x32, 0x20c, 0 },
-	{ &GUID_Button, 0x33, 0x30c, 0 },
-	{ &GUID_Button, 0x34, 0x40c, 0 },
-	{ &GUID_Button, 0x35, 0x50c, 0 },
-	{ &GUID_Button, 0x36, 0x60c, 0 },
-	{ &GUID_Button, 0x37, 0x70c, 0 },
-	{ &GUID_Button, 0x38, 0x80c, 0 },
-	{ &GUID_Button, 0x39, 0x90c, 0 },
-	{ &GUID_Button, 0x3a, 0xa0c, 0 },
-	{ &GUID_Button, 0x3b, 0xb0c, 0 },
-	{ &GUID_Button, 0x20, 0x10, 0 }
+DIOBJECTDATAFORMAT g_joystickObjectFormats[17] = {
+	{ &GUID_XAxis, DIJOFS_X, DIDFT_AXIS | DIDFT_MAKEINSTANCE(0), 0 },
+	{ &GUID_YAxis, DIJOFS_Y, DIDFT_AXIS | DIDFT_MAKEINSTANCE(1), 0 },
+	{ &GUID_Slider, DIJOFS_SLIDER(0), DIDFT_AXIS | DIDFT_MAKEINSTANCE(2), 0 },
+	{ &GUID_Slider, DIJOFS_SLIDER(1), DIDFT_AXIS | DIDFT_MAKEINSTANCE(3), 0 },
+	{ &GUID_Button, DIJOFS_BUTTON(0), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(0), 0 },
+	{ &GUID_Button, DIJOFS_BUTTON(1), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(1), 0 },
+	{ &GUID_Button, DIJOFS_BUTTON(2), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(2), 0 },
+	{ &GUID_Button, DIJOFS_BUTTON(3), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(3), 0 },
+	{ &GUID_Button, DIJOFS_BUTTON(4), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(4), 0 },
+	{ &GUID_Button, DIJOFS_BUTTON(5), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(5), 0 },
+	{ &GUID_Button, DIJOFS_BUTTON(6), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(6), 0 },
+	{ &GUID_Button, DIJOFS_BUTTON(7), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(7), 0 },
+	{ &GUID_Button, DIJOFS_BUTTON(8), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(8), 0 },
+	{ &GUID_Button, DIJOFS_BUTTON(9), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(9), 0 },
+	{ &GUID_Button, DIJOFS_BUTTON(10), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(10), 0 },
+	{ &GUID_Button, DIJOFS_BUTTON(11), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(11), 0 },
+	{ &GUID_Button, DIJOFS_POV(0), DIDFT_POV | DIDFT_MAKEINSTANCE(0), 0 }
 };
 
-extern const DIDataFormat g_joystickDataFormat;
+extern const DIDATAFORMAT g_joystickDataFormat;
 // Address: 0x001E2188
-const DIDataFormat g_joystickDataFormat = { 0x18, 0x10, 1, 0x50, 0x11, g_joystickObjectFormats };
+const DIDATAFORMAT g_joystickDataFormat = { sizeof(DIDATAFORMAT), sizeof(DIOBJECTDATAFORMAT), DIDF_ABSAXIS, sizeof(DIJOYSTATE), 17, g_joystickObjectFormats };
 

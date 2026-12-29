@@ -22,7 +22,7 @@ extern const IID IID_IFileStream;     // the interface id of the fourth class (0
 // (LoopingStream.hpp) and the fourth class (vtable 0x001E4020, FileStream.hpp).
 #include "FileStream.hpp"
 
-BOOL __cdecl IsSameIID(const IID * a, const IID * b);     // 0x0015FA30, compares two interface ids
+bool __cdecl IsSameIID(const IID * a, const IID * b);     // 0x0015FA30, compares two interface ids
 
 // The factory (vtable 0x001E3F1C: QueryInterface 0x00179350, AddRef 0x00177FE0, Release
 // 0x001664D0, CreateInstance 0x00176170, LockServer 0x00176500, scalar deleting destructor
@@ -57,6 +57,5 @@ HRESULT __stdcall CreateFileStream(IUnknown * outer, IUnknown * * out);       //
 
 HRESULT __stdcall GetStreamClassObject(const IID * clsid, const IID * riid, void * * out);
 HRESULT __stdcall CreateStreamInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out);
-extern "C" HRESULT __stdcall OpenStream(DWORD a, const char * directory, const char * name, DWORD size, DWORD flags, IUnknown * * out, IUnknown * outer);
 
 #endif

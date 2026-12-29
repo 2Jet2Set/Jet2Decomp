@@ -64,7 +64,7 @@ int __stdcall LoadEffectsImage(DWORD * soundSystem, char * fpath, UINT * locatio
 		hr = second->QueryDirectSound(&g_directSound8, (void * *)&directSound);
 		if (hr >= 0) {
 			IFileStream * file;
-			hr = OpenStream(0, 0, fpath, 0, 4, &file, 0);
+			hr = OpenStream(0, NULL, fpath, 0, 4, &file, NULL);
 			if (hr >= 0) {
 				ULONGLONG size;
 				hr = file->GetLength(&size);
@@ -156,11 +156,11 @@ HRESULT __stdcall CMGameSound8::CopySoundItem(UINT managerIndex, UINT itemIndex,
 	CSoundManager * manager;
 	HRESULT hr = this->GetManager(managerIndex, &manager);
 	if (hr >= 0) {
-		SoundObject * item;
+		ISoundObject * item;
 		hr = manager->GetSound(itemIndex, &item);
 		if (hr >= 0) {
-			IUnknown * copy;
-			hr = manager->MakeCopy(item, (DWORD)&copy);
+			ISoundObject * copy;
+			hr = manager->MakeCopy(item, &copy);
 			if (hr >= 0) {
 				hr = manager->EnterSound(targetIndex, copy);
 				if (copy != NULL) {
@@ -293,12 +293,12 @@ HRESULT __stdcall CMGameSound8::UpdateManagers() {
 // Address: 0x001685B0
 // Status: matching
 // Forwards slot 0x30 to the manager of an index.
-HRESULT __stdcall CMGameSound8::FillSoundParams(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CMGameSound8::FillSoundParams(UINT index, UINT sound, SoundParameters * params) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->FillParams(a, b);
+				return manager->FillParams(sound, params);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -309,12 +309,12 @@ HRESULT __stdcall CMGameSound8::FillSoundParams(UINT index, DWORD a, DWORD b) {
 // Address: 0x00168610
 // Status: matching
 // Forwards slot 0x34 to the manager of an index.
-HRESULT __stdcall CMGameSound8::ApplySoundParams(UINT index, DWORD a, SoundParameters * b) {
+HRESULT __stdcall CMGameSound8::ApplySoundParams(UINT index, UINT sound, const SoundParameters * params) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->ApplyParams(a, b);
+				return manager->ApplyParams(sound, params);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -325,12 +325,12 @@ HRESULT __stdcall CMGameSound8::ApplySoundParams(UINT index, DWORD a, SoundParam
 // Address: 0x00168670
 // Status: matching
 // Forwards slot 0x38 to the manager of an index.
-HRESULT __stdcall CMGameSound8::GetSoundState(UINT index, DWORD a, DWORD * b) {
+HRESULT __stdcall CMGameSound8::GetSoundState(UINT index, UINT sound, DWORD * flags) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->GetStateFlags(a, b);
+				return manager->GetStateFlags(sound, flags);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -341,12 +341,12 @@ HRESULT __stdcall CMGameSound8::GetSoundState(UINT index, DWORD a, DWORD * b) {
 // Address: 0x001686D0
 // Status: matching
 // Forwards slot 0x3C to the manager of an index.
-HRESULT __stdcall CMGameSound8::StartSound(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CMGameSound8::StartSound(UINT index, UINT sound, DWORD flags) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->StartPlaying(a, b);
+				return manager->StartPlaying(sound, flags);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -357,12 +357,12 @@ HRESULT __stdcall CMGameSound8::StartSound(UINT index, DWORD a, DWORD b) {
 // Address: 0x00168730
 // Status: matching
 // Forwards slot 0x40 to the manager of an index.
-HRESULT __stdcall CMGameSound8::StopSoundItem(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CMGameSound8::StopSoundItem(UINT index, UINT sound, DWORD flags) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->StopPlayback(a, b);
+				return manager->StopPlayback(sound, flags);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -373,12 +373,12 @@ HRESULT __stdcall CMGameSound8::StopSoundItem(UINT index, DWORD a, DWORD b) {
 // Address: 0x00168790
 // Status: matching
 // Forwards slot 0x44 to the manager of an index.
-HRESULT __stdcall CMGameSound8::SetSoundPlayPosition(UINT index, DWORD a, DWORD b, DWORD c) {
+HRESULT __stdcall CMGameSound8::SetSoundPlayPosition(UINT index, UINT sound, int ms, int origin) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->SetPlayPosition(a, b, c);
+				return manager->SetPlayPosition(sound, ms, origin);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -389,12 +389,12 @@ HRESULT __stdcall CMGameSound8::SetSoundPlayPosition(UINT index, DWORD a, DWORD 
 // Address: 0x001687F0
 // Status: matching
 // Forwards slot 0x64 to the manager of an index.
-HRESULT __stdcall CMGameSound8::GetSoundPlayPosition(UINT index, DWORD a, DWORD b, DWORD c) {
+HRESULT __stdcall CMGameSound8::GetSoundPlayPosition(UINT index, UINT sound, LONGLONG * position, DWORD flags) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->GetPlayPosition(a, b, c);
+				return manager->GetPlayPosition(sound, position, flags);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -405,12 +405,12 @@ HRESULT __stdcall CMGameSound8::GetSoundPlayPosition(UINT index, DWORD a, DWORD 
 // Address: 0x00168850
 // Status: matching
 // Forwards slot 0x48 to the manager of an index.
-HRESULT __stdcall CMGameSound8::SetSoundVolumeRange(UINT index, DWORD a, DWORD b, DWORD c) {
+HRESULT __stdcall CMGameSound8::SetSoundVolumeRange(UINT index, UINT sound, int minVolume, int maxVolume) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->SetVolumeRange(a, b, c);
+				return manager->SetVolumeRange(sound, minVolume, maxVolume);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -421,12 +421,12 @@ HRESULT __stdcall CMGameSound8::SetSoundVolumeRange(UINT index, DWORD a, DWORD b
 // Address: 0x001688B0
 // Status: matching
 // Forwards slot 0x4C to the manager of an index.
-HRESULT __stdcall CMGameSound8::CreateNotifiedSoundBuffer(UINT index, DWORD a) {
+HRESULT __stdcall CMGameSound8::CreateNotifiedSoundBuffer(UINT index, UINT sound) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->CreateNotifiedBuffer(a);
+				return manager->CreateNotifiedBuffer(sound);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -437,12 +437,12 @@ HRESULT __stdcall CMGameSound8::CreateNotifiedSoundBuffer(UINT index, DWORD a) {
 // Address: 0x00168910
 // Status: matching
 // Forwards slot 0x50 to the manager of an index.
-HRESULT __stdcall CMGameSound8::ResetSound(UINT index, DWORD a) {
+HRESULT __stdcall CMGameSound8::ResetSound(UINT index, UINT sound) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->Reset(a);
+				return manager->Reset(sound);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -453,12 +453,12 @@ HRESULT __stdcall CMGameSound8::ResetSound(UINT index, DWORD a) {
 // Address: 0x00168970
 // Status: matching
 // Forwards slot 0x54 to the manager of an index.
-HRESULT __stdcall CMGameSound8::SetSoundFormat(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CMGameSound8::SetSoundFormat(UINT index, UINT sound, const WAVEFORMATEX * format) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->SetFormat(a, b);
+				return manager->SetFormat(sound, format);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -469,12 +469,12 @@ HRESULT __stdcall CMGameSound8::SetSoundFormat(UINT index, DWORD a, DWORD b) {
 // Address: 0x001689D0
 // Status: matching
 // Forwards slot 0x58 to the manager of an index.
-HRESULT __stdcall CMGameSound8::GetSoundFormat(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CMGameSound8::GetSoundFormat(UINT index, UINT sound, WAVEFORMATEX * * format) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->GetFormat(a, b);
+				return manager->GetFormat(sound, format);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -485,12 +485,12 @@ HRESULT __stdcall CMGameSound8::GetSoundFormat(UINT index, DWORD a, DWORD b) {
 // Address: 0x00168A30
 // Status: matching
 // Forwards slot 0x5C to the manager of an index.
-HRESULT __stdcall CMGameSound8::ForwardNotImplemented(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CMGameSound8::ForwardNotImplemented(UINT index, UINT sound, DWORD value) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->CallNotImplemented(a, b);
+				return manager->CallNotImplemented(sound, value);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -501,12 +501,12 @@ HRESULT __stdcall CMGameSound8::ForwardNotImplemented(UINT index, DWORD a, DWORD
 // Address: 0x00168A90
 // Status: matching
 // Forwards slot 0x60 to the manager of an index.
-HRESULT __stdcall CMGameSound8::PauseSound(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CMGameSound8::PauseSound(UINT index, UINT sound, DWORD paused) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->SetPaused(a, b);
+				return manager->SetPaused(sound, paused);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -538,12 +538,12 @@ HRESULT __stdcall CMGameSound8::GetManager(UINT index, CSoundManager * * out) {
 // Address: 0x00168B60
 // Status: matching
 // Forwards slot 0x68 to the manager of an index.
-HRESULT __stdcall CMGameSound8::ApplyGroupParams(UINT index, DWORD a, SoundParameters * b) {
+HRESULT __stdcall CMGameSound8::ApplyGroupParams(UINT index, UINT group, const SoundParameters * params) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->ApplyParamsToGroup(a, b);
+				return manager->ApplyParamsToGroup(group, params);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -554,12 +554,12 @@ HRESULT __stdcall CMGameSound8::ApplyGroupParams(UINT index, DWORD a, SoundParam
 // Address: 0x00168BC0
 // Status: matching
 // Forwards slot 0x6C to the manager of an index.
-HRESULT __stdcall CMGameSound8::AddSoundBlock(UINT index, DWORD a, SoundCreationRecord * b) {
+HRESULT __stdcall CMGameSound8::AddSoundBlock(UINT index, UINT sound, const SoundDesc * desc) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->AddBlock(a, b);
+				return manager->AddBlock(sound, desc);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -570,12 +570,12 @@ HRESULT __stdcall CMGameSound8::AddSoundBlock(UINT index, DWORD a, SoundCreation
 // Address: 0x00168C20
 // Status: matching
 // Forwards slot 0x70 to the manager of an index.
-HRESULT __stdcall CMGameSound8::AddSoundQueueEntry(UINT index, DWORD a, DWORD b, DWORD c) {
+HRESULT __stdcall CMGameSound8::AddSoundQueueEntry(UINT index, UINT sound, int offset, DWORD flags) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->AddQueueEntry(a, b, c);
+				return manager->AddQueueEntry(sound, offset, flags);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -586,12 +586,12 @@ HRESULT __stdcall CMGameSound8::AddSoundQueueEntry(UINT index, DWORD a, DWORD b,
 // Address: 0x00168C80
 // Status: matching
 // Forwards slot 0x74 to the manager of an index.
-HRESULT __stdcall CMGameSound8::StartSoundQueueEntry(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CMGameSound8::StartSoundQueueEntry(UINT index, UINT sound, DWORD flags) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->StartQueueEntry(a, b);
+				return manager->StartQueueEntry(sound, flags);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -602,12 +602,12 @@ HRESULT __stdcall CMGameSound8::StartSoundQueueEntry(UINT index, DWORD a, DWORD 
 // Address: 0x00168CE0
 // Status: matching
 // Forwards slot 0x78 to the manager of an index.
-HRESULT __stdcall CMGameSound8::GetSoundNextBlockIndex(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CMGameSound8::GetSoundNextBlockIndex(UINT index, UINT sound, UINT * block) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->GetNextBlockIndex(a, b);
+				return manager->GetNextBlockIndex(sound, block);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -618,12 +618,12 @@ HRESULT __stdcall CMGameSound8::GetSoundNextBlockIndex(UINT index, DWORD a, DWOR
 // Address: 0x00168D40
 // Status: matching
 // Forwards slot 0x7C to the manager of an index.
-HRESULT __stdcall CMGameSound8::SetSoundNextBlock(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CMGameSound8::SetSoundNextBlock(UINT index, UINT sound, UINT block) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->SetNextBlock(a, b);
+				return manager->SetNextBlock(sound, block);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -634,12 +634,12 @@ HRESULT __stdcall CMGameSound8::SetSoundNextBlock(UINT index, DWORD a, DWORD b) 
 // Address: 0x00168DA0
 // Status: matching
 // Forwards slot 0x80 to the manager of an index.
-HRESULT __stdcall CMGameSound8::SetSoundNotifyDescription(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CMGameSound8::SetSoundNotifyDescription(UINT index, UINT sound, const NotifyDescription * description) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->SetNotifyDescription(a, b);
+				return manager->SetNotifyDescription(sound, description);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -650,12 +650,12 @@ HRESULT __stdcall CMGameSound8::SetSoundNotifyDescription(UINT index, DWORD a, D
 // Address: 0x00168E00
 // Status: matching
 // Forwards slot 0x84 to the manager of an index.
-HRESULT __stdcall CMGameSound8::GetSoundNotifyDescription(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CMGameSound8::GetSoundNotifyDescription(UINT index, UINT sound, NotifyDescription * description) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->GetNotifyDescription(a, b);
+				return manager->GetNotifyDescription(sound, description);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;
@@ -666,12 +666,12 @@ HRESULT __stdcall CMGameSound8::GetSoundNotifyDescription(UINT index, DWORD a, D
 // Address: 0x00168E60
 // Status: matching
 // Forwards slot 0x88 to the manager of an index.
-HRESULT __stdcall CMGameSound8::GetSoundLength(UINT index, DWORD a, DWORD b, DWORD c) {
+HRESULT __stdcall CMGameSound8::GetSoundLength(UINT index, UINT sound, LONGLONG * length, DWORD flags) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
 			if (manager != NULL) {
-				return manager->GetLength(a, b, c);
+				return manager->GetLength(sound, length, flags);
 			}
 		}
 		return DIERR_OBJECTNOTFOUND;

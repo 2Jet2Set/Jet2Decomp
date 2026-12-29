@@ -85,37 +85,37 @@ HRESULT __stdcall CLoopingStream::GetName(char * name, DWORD size) {
 // Slot 10: sets the description. A description of size 0x10 (the window) goes to the windowed
 // stream as it is; one of size 0x28 sets the loop members of this stream for the flags that
 // are set and hands the window part on.
-HRESULT __stdcall CLoopingStream::SetDescription(StreamDesc * desc) {
+HRESULT __stdcall CLoopingStream::SetParams(StreamParams * params) {
 	if (this->inner != NULL) {
-		if (desc != NULL) {
-			if (desc->size == sizeof(WindowDesc)) {
-				return this->inner->SetWindow(desc);
+		if (params != NULL) {
+			if (params->size == sizeof(WindowParams)) {
+				return this->inner->SetWindow(params);
 			}
-			if (desc->size == sizeof(StreamDesc)) {
-				if (desc->flags & 4) {
-					this->maxLoops = desc->maxLoops;
+			if (params->size == sizeof(StreamParams)) {
+				if (params->flags & 4) {
+					this->loopCount = params->loopCount;
 				}
-				if (desc->flags & 8) {
-					this->loopStart = desc->loopStart;
+				if (params->flags & 8) {
+					this->loopStart = params->loopStart;
 				}
-				if (desc->flags & 0x10) {
-					this->loopEnd = desc->loopEnd;
+				if (params->flags & 0x10) {
+					this->loopEnd = params->loopEnd;
 				}
-				if (desc->flags & 0x40) {
-					this->loopCount = desc->loopCount;
+				if (params->flags & 0x40) {
+					this->loopIndex = params->loopIndex;
 				}
-				if (desc->flags & 0x20) {
-					this->silence = desc->silence;
+				if (params->flags & 0x20) {
+					this->silence = params->silence;
 				}
-				if (desc->flags & 0x80) {
-					this->align = desc->align;
+				if (params->flags & 0x80) {
+					this->blockAlign = params->blockAlign;
 				}
-				WindowDesc window;
-				window.size = sizeof(WindowDesc);
-				window.flags = desc->flags;
-				window.windowStart = desc->windowStart;
-				window.windowEnd = desc->windowEnd;
-				return this->inner->SetWindow((StreamDesc *)&window);
+				WindowParams window;
+				window.size = sizeof(WindowParams);
+				window.flags = params->flags;
+				window.windowStart = params->windowStart;
+				window.windowEnd = params->windowEnd;
+				return this->inner->SetWindow(&window);
 			}
 		}
 		return E_INVALIDARG;
@@ -127,43 +127,43 @@ HRESULT __stdcall CLoopingStream::SetDescription(StreamDesc * desc) {
 // Status: matching
 // Slot 11: gets the description (see slot 10). The window comes from the windowed stream; a
 // loop end of 0 is reported as the window end.
-HRESULT __stdcall CLoopingStream::GetDescription(StreamDesc * desc) {
+HRESULT __stdcall CLoopingStream::GetParams(StreamParams * params) {
 	HRESULT hr;
 	if (this->inner != NULL) {
-		if (desc != NULL && (desc->size == sizeof(WindowDesc) || desc->size == sizeof(StreamDesc))) {
-			WindowDesc window;
+		if (params != NULL && (params->size == sizeof(WindowParams) || params->size == sizeof(StreamParams))) {
+			WindowParams window;
 			memset(&window, 0, sizeof(window));
-			window.size = sizeof(WindowDesc);
+			window.size = sizeof(WindowParams);
 			window.flags = 3;
-			hr = this->inner->GetWindow((StreamDesc *)&window);
+			hr = this->inner->GetWindow(&window);
 			if (hr >= 0) {
-				if (desc->flags & 1) {
-					desc->windowStart = window.windowStart;
+				if (params->flags & 1) {
+					params->windowStart = window.windowStart;
 				}
-				if (desc->flags & 2) {
-					desc->windowEnd = window.windowEnd;
+				if (params->flags & 2) {
+					params->windowEnd = window.windowEnd;
 				}
-				if (desc->flags & 4) {
-					desc->maxLoops = this->maxLoops;
+				if (params->flags & 4) {
+					params->loopCount = this->loopCount;
 				}
-				if (desc->flags & 8) {
-					desc->loopStart = this->loopStart;
+				if (params->flags & 8) {
+					params->loopStart = this->loopStart;
 				}
-				if (desc->flags & 0x10) {
+				if (params->flags & 0x10) {
 					DWORD loopEnd = this->loopEnd;
 					if (loopEnd == 0) {
 						loopEnd = window.windowEnd;
 					}
-					desc->loopEnd = loopEnd;
+					params->loopEnd = loopEnd;
 				}
-				if (desc->flags & 0x40) {
-					desc->loopCount = this->loopCount;
+				if (params->flags & 0x40) {
+					params->loopIndex = this->loopIndex;
 				}
-				if (desc->flags & 0x20) {
-					desc->silence = this->silence;
+				if (params->flags & 0x20) {
+					params->silence = this->silence;
 				}
-				if (desc->flags & 0x80) {
-					desc->align = this->align;
+				if (params->flags & 0x80) {
+					params->blockAlign = this->blockAlign;
 				}
 			}
 		} else {
@@ -216,11 +216,11 @@ HRESULT __stdcall CLoopingStream::QueryInterface(const IID * riid, void * * ppvO
 HRESULT __stdcall CLoopingStream::ReadWithoutLoop(void * buffer, DWORD size, DWORD * done, DWORD flags) {
 	HRESULT hr;
 	if (this->inner != NULL) {
-		WindowDesc window;
+		WindowParams window;
 		memset(&window, 0, sizeof(window));
-		window.size = sizeof(WindowDesc);
+		window.size = sizeof(WindowParams);
 		window.flags = 2;
-		hr = this->inner->GetWindow((StreamDesc *)&window);
+		hr = this->inner->GetWindow(&window);
 		if (hr >= 0) {
 			ULONGLONG position;
 			hr = this->inner->GetPosition(&position);
@@ -281,11 +281,11 @@ HRESULT __stdcall CLoopingStream::Read(void * buffer, DWORD size, DWORD * done, 
 		}
 		if (hr >= 0) {
 			if (flags & 4) {
-				WindowDesc window;
+				WindowParams window;
 				memset(&window, 0, sizeof(window));
-				window.size = sizeof(WindowDesc);
+				window.size = sizeof(WindowParams);
 				window.flags = 2;
-				hr = this->inner->GetWindow((StreamDesc *)&window);
+				hr = this->inner->GetWindow(&window);
 				if (hr >= 0) {
 					BOOL more = TRUE;
 					DWORD offset = 0;
@@ -297,7 +297,7 @@ HRESULT __stdcall CLoopingStream::Read(void * buffer, DWORD size, DWORD * done, 
 							DWORD got = 0;
 							BOOL again = FALSE;
 							DWORD chunk = 0;
-							if (this->maxLoops == (DWORD)-1 || this->loopCount < this->maxLoops) {
+							if (this->loopCount == (DWORD)-1 || this->loopIndex < this->loopCount) {
 								DWORD loopEnd = this->loopEnd != 0 ? this->loopEnd : window.windowEnd;
 								ULONGLONG readEnd = (ULONGLONG)size - offset + position;
 								if (readEnd >= loopEnd) {
@@ -322,10 +322,10 @@ HRESULT __stdcall CLoopingStream::Read(void * buffer, DWORD size, DWORD * done, 
 							}
 							if (hr >= 0) {
 								offset += got;
-								if (this->align != 0 && offset < size) {
-									DWORD rest = offset % this->align;
+								if (this->blockAlign != 0 && offset < size) {
+									DWORD rest = offset % this->blockAlign;
 									if (rest != 0) {
-										DWORD pad = this->align - rest;
+										DWORD pad = this->blockAlign - rest;
 										if (offset + pad <= size) {
 											memset((BYTE *)buffer + offset, this->silence, pad);
 											offset += pad;
@@ -335,7 +335,7 @@ HRESULT __stdcall CLoopingStream::Read(void * buffer, DWORD size, DWORD * done, 
 									}
 								}
 								if (hr >= 0 && again) {
-									this->loopCount++;
+									this->loopIndex++;
 									hr = this->inner->Seek(this->loopStart, 0);
 									if (flags & 0x40) {
 										if (offset < size) {
@@ -374,7 +374,7 @@ HRESULT __stdcall CLoopingStream::Read(void * buffer, DWORD size, DWORD * done, 
 // Address: 0x00177C40
 // Status: matching
 CLoopingStream::CLoopingStream(IUnknown * outer)
- : outer(outer), refCnt(1), inner(NULL), maxLoops(-1), loopStart(0), loopEnd(0), loopCount(0), align(0), silence(0) {
+ : outer(outer), refCnt(1), inner(NULL), loopCount(-1), loopStart(0), loopEnd(0), loopIndex(0), blockAlign(0), silence(0) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
 	}

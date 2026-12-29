@@ -235,7 +235,7 @@ HRESULT __stdcall CSoundBuffer::GetNotifyDescription(NotifyDescription * descrip
 // Address: 0x0016B9F0
 // Status: matching
 // Slot 28: the length of the data in bytes (flag 1) or milliseconds.
-HRESULT __stdcall CSoundBuffer::GetLength(LONGLONG * length, BYTE flags) {
+HRESULT __stdcall CSoundBuffer::GetLength(LONGLONG * length, DWORD flags) {
 	HRESULT hr;
 	if (this->directSoundBuffer != NULL) {
 		if (length != NULL) {

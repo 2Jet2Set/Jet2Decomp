@@ -40,6 +40,5 @@ HRESULT __stdcall NewDirectInput8(IUnknown * outer, IUnknown * * out);
 
 HRESULT __stdcall GetDirectInputClassObject(const IID * clsid, const IID * riid, void * * out);
 HRESULT __stdcall CreateDirectInputInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out);
-HRESULT __stdcall DirectInput8Create(DWORD instance, DWORD version, const IID * riid, void * * out, IUnknown * outer);
 
 #endif

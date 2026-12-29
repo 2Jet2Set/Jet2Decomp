@@ -99,12 +99,12 @@ HRESULT __stdcall CreateThreadInstance(const IID * clsid, IUnknown * outer, DWOR
 // The entry point that makes the object of the interface 0x001E41A8 (the class CAlertableThread) and
 // initializes it with the four arguments (slot 3); the object is released again when that fails.
 // A copy of OpenStream.
-extern "C" HRESULT __stdcall StartAlertableThread(void * extra, AlertCallback callback, DWORD param, DWORD flags, IUnknown * * out, IUnknown * outer) {
+extern "C" HRESULT __stdcall StartAlertableThread(CEventGroup * extra, AlertCallback callback, void * param, DWORD flags, CAlertableThread * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
 		hr = CreateThreadInstance(&CLSID_MThread, outer, 1, &IID_CAlertableThread, (void * *)out);
 		if (hr >= 0) {
-			hr = ((CAlertableThread *)*out)->StartThread(extra, callback, param, flags);
+			hr = (*out)->StartThread(extra, callback, param, flags);
 			if (hr < 0) {
 				if (*out != NULL) {
 					(*out)->Release();

@@ -9,8 +9,8 @@ CPositionNotifier, 0x00172820-0x00172C30.
 
 // Address: 0x00172820
 // Status: matching
-// Sets the stream object to watch, once.
-HRESULT __stdcall CPositionNotifier::SetWatchedObject(CStreamSound * object) {
+// Sets the sound object to watch, once.
+HRESULT __stdcall CPositionNotifier::SetWatchedObject(ISoundObject * object) {
 	if (this->object != NULL) {
 		return CO_E_ALREADYINITIALIZED;
 	}

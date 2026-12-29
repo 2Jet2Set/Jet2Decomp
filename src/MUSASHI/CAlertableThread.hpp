@@ -23,16 +23,14 @@ copies.
 
 extern const IID IID_CAlertableThread;     // the interface id of the thread object (besides IUnknown)
 
-extern "C" HRESULT __stdcall MakeEventGroup(DWORD attributes, DWORD manualReset, DWORD initialState, DWORD eventName, void * * out, IUnknown * outer);
-
 struct CAlertableThread;
-typedef BOOL (__stdcall * AlertCallback)(CAlertableThread * self, DWORD index, DWORD param);
+typedef BOOL (__stdcall * AlertCallback)(CAlertableThread * self, DWORD index, void * param);
 
 struct CAlertableThread {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0017B7D0
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
 	virtual ULONG __stdcall Release();                                          // shared body 0x0017B6A0
-	virtual HRESULT __stdcall StartThread(void * extra, AlertCallback callback, DWORD param, DWORD flags);   // slot 3: starts the thread
+	virtual HRESULT __stdcall StartThread(void * extra, AlertCallback callback, void * param, DWORD flags);   // slot 3: starts the thread
 	virtual HRESULT __stdcall AddEvent(void * event);                       // slot 4: adds an event
 	virtual HRESULT __stdcall GetEvent(DWORD index, CEventGroup * * out);     // slot 5: gets an event
 	virtual HRESULT __stdcall RemoveEvent(CEventGroup * event);               // slot 6: removes an event, or all
@@ -78,7 +76,7 @@ struct CAlertableThread {
 	DWORD threadId;                    // 0x10
 	BOOL waitAll;                      // 0x14
 	AlertCallback callback;        // 0x18
-	DWORD param;                       // 0x1C
+	void * param;                      // 0x1C
 	CRITICAL_SECTION criticalSection;  // 0x20
 	CEventGroup * doneEvent;          // 0x3C
 	std::vector<void *> events;        // 0x40 (CEventGroup *)
@@ -86,5 +84,6 @@ struct CAlertableThread {
 
 HRESULT __stdcall WaitForAlertableEvents(CAlertableThread * self, DWORD * signaled);
 DWORD __stdcall AlertableEventThreadProc(void * param);
+extern "C" HRESULT __stdcall StartAlertableThread(CEventGroup * extra, AlertCallback callback, void * param, DWORD flags, CAlertableThread * * out, IUnknown * outer);
 
 #endif

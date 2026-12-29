@@ -52,4 +52,7 @@ struct CMEvent {
 	HANDLE event;          // 0x0C
 };
 
+// Makes an object and its event; `outer` is the object that holds it, or NULL.
+extern "C" HRESULT __stdcall MakeEvent(BOOL manualReset, BOOL initialState, CMEvent * * out, IUnknown * outer);
+
 #endif

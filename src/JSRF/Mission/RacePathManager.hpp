@@ -112,15 +112,6 @@ struct RumblePattern {
 // Built-in patterns at 0x001FB93C, indexed by the pattern number Start takes
 extern RumblePattern * g_rumblePatterns[];
 
-// Request handed to the controller device (its slot 20 sets it as a property)
-struct RumbleRequest {
-	DWORD size;
-	DWORD headerSize;
-	DWORD object;
-	DWORD how;
-	DWORD left;     // 0x10
-	DWORD right;    // 0x14
-};
 // The controller device
 #include "../../MUSASHI/InputInterfaces.hpp"
 // The property the rumble request sets (the device's slot 20)

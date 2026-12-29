@@ -28,9 +28,9 @@ ULONG __stdcall CDeviceObject::Release() {
 // Address: 0x00165350
 // Status: matching
 // Sets the description (0x13C bytes) of the object.
-HRESULT __stdcall CDeviceObject::SetDescription(const DIDeviceObjectInstance * description) {
+HRESULT __stdcall CDeviceObject::SetDescription(const DIDEVICEOBJECTINSTANCE * description) {
 	if (description != NULL) {
-		this->object = *description;
+		this->instance = *description;
 		return S_OK;
 	}
 	return E_INVALIDARG;
@@ -55,7 +55,7 @@ HRESULT __stdcall CDeviceObject::GetState(DWORD * first, DWORD * second) {
 HRESULT __stdcall CDeviceObject::CopyName(char * name, UINT size) {
 	if (name != NULL && size != 0) {
 		if (size > 1) {
-			strncpy(name, this->object.tszName, size - 1);
+			strncpy(name, this->instance.tszName, size - 1);
 		}
 		name[size - 1] = '\0';
 		return S_OK;
@@ -74,9 +74,9 @@ HRESULT __stdcall CDeviceObject::SetState(DWORD first, DWORD second) {
 // Address: 0x00165420
 // Status: matching
 // Hands out the description; the caller's dwSize must be 0x13C.
-HRESULT __stdcall CDeviceObject::GetDescription(DIDeviceObjectInstance * description) {
-	if (description != NULL && description->dwSize == sizeof(DIDeviceObjectInstance)) {
-		*description = this->object;
+HRESULT __stdcall CDeviceObject::GetDescription(DIDEVICEOBJECTINSTANCE * description) {
+	if (description != NULL && description->dwSize == sizeof(DIDEVICEOBJECTINSTANCE)) {
+		*description = this->instance;
 		return S_OK;
 	}
 	return E_INVALIDARG;
@@ -109,7 +109,7 @@ CDeviceObject::CDeviceObject(IUnknown * owner)
 	if (owner != NULL) {
 		owner->AddRef();
 	}
-	memset(&this->object, 0, sizeof(this->object));
+	memset(&this->instance, 0, sizeof(this->instance));
 	_InterlockedIncrement(&g_inputObjectCount);
 }
 

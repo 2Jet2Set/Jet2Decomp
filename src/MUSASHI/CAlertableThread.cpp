@@ -7,9 +7,9 @@ MUSASHI, 0x0017B6A0-0x0017BF3A: the second thread object of the sound library, C
 #include "CAlertableThread.hpp"
 
 // Releases the event group a pointer points at and clears the pointer.
-static inline void SafeRelease(void * * pointer) {
+static inline void SafeRelease(CEventGroup * * pointer) {
 	if (*pointer != NULL) {
-		((CEventGroup *)*pointer)->Release();
+		(*pointer)->Release();
 		*pointer = NULL;
 	}
 }
@@ -73,12 +73,12 @@ HRESULT __stdcall CAlertableThread::SetEventState(DWORD index, BOOL set, DWORD a
 		hr = this->GetEvent(index, &event);
 		if (hr == 0) {
 			if (set) {
-				hr = event->SetEventTree(a);
+				hr = ((CEventGroup *)event)->SetEventTree(a);
 			} else {
-				hr = event->ResetEventTree(a);
+				hr = ((CEventGroup *)event)->ResetEventTree(a);
 			}
 			if (event != NULL) {
-				event->Release();
+				((CEventGroup *)event)->Release();
 			}
 		}
 	} else {
@@ -114,7 +114,7 @@ HRESULT __stdcall CAlertableThread::GetEvent(DWORD index, CEventGroup * * out) {
 			if (index < this->events.size()) {
 				CEventGroup * event = (CEventGroup *)this->events[index];
 				if (event != NULL) {
-					event->AddRef();
+					((CEventGroup *)event)->AddRef();
 					*out = event;
 					return S_OK;
 				}
@@ -181,7 +181,7 @@ CAlertableThread::~CAlertableThread() {
 // Address: 0x0017BA20
 // Status: matching
 CAlertableThread::CAlertableThread(IUnknown * outer)
- : outer(outer), refCnt(1), thread(NULL), threadId(0), waitAll(FALSE), callback(NULL), param(0), doneEvent(NULL) {
+ : outer(outer), refCnt(1), thread(NULL), threadId(0), waitAll(FALSE), callback(NULL), param(NULL), doneEvent(NULL) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
 	}
@@ -266,7 +266,7 @@ DWORD __stdcall AlertableEventThreadProc(void * param) {
 // Slot 3: starts the thread. The events are the one that ends it (0), the one that wakes it up (1)
 // and `extra` as the first of the user (2). The event +0x3C is made first. A failure releases
 // what was made.
-HRESULT __stdcall CAlertableThread::StartThread(void * extra, AlertCallback callback, DWORD param, DWORD flags) {
+HRESULT __stdcall CAlertableThread::StartThread(void * extra, AlertCallback callback, void * param, DWORD flags) {
 	HRESULT hr;
 	if (this->thread != NULL) {
 		hr = CO_E_ALREADYINITIALIZED;
@@ -274,11 +274,11 @@ HRESULT __stdcall CAlertableThread::StartThread(void * extra, AlertCallback call
 		if (callback != NULL) {
 			void * stop;
 			void * update;
-			hr = MakeEventGroup(0, 1, 1, 0, (void * *)&this->doneEvent, NULL);
+			hr = MakeEventGroup(NULL, TRUE, TRUE, NULL, &this->doneEvent, NULL);
 			if (hr >= 0) {
-				hr = MakeEventGroup(0, 1, 0, 0, &stop, NULL);
+				hr = MakeEventGroup(NULL, TRUE, FALSE, NULL, (CEventGroup * *)&stop, NULL);
 				if (hr >= 0) {
-					hr = MakeEventGroup(0, 0, 0, 0, &update, NULL);
+					hr = MakeEventGroup(NULL, FALSE, FALSE, NULL, (CEventGroup * *)&update, NULL);
 					if (hr >= 0) {
 						((CEventGroup *)stop)->AddRef();
 						this->events.push_back(stop);
@@ -296,7 +296,7 @@ HRESULT __stdcall CAlertableThread::StartThread(void * extra, AlertCallback call
 						} else {
 							hr = HRESULT_FROM_WIN32(GetLastError());
 						}
-						SafeRelease(&update);
+						SafeRelease((CEventGroup * *)&update);
 					}
 					if (hr < 0) {
 						for (std::vector<void *>::iterator p = this->events.begin(); p != this->events.end(); ++p) {
@@ -307,10 +307,10 @@ HRESULT __stdcall CAlertableThread::StartThread(void * extra, AlertCallback call
 						}
 						this->events.clear();
 					}
-					SafeRelease(&stop);
+					SafeRelease((CEventGroup * *)&stop);
 				}
 				if (hr < 0) {
-					SafeRelease((void * *)&this->doneEvent);
+					SafeRelease(&this->doneEvent);
 				}
 			}
 		} else {

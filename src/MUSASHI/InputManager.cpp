@@ -4,15 +4,8 @@ The object after Curves: the manager of the input wrapper, CMGameInput8, up to
 twice; the code folds and each second exception table stays in the image, ahead of the first.
 */
 
-#include "Curves.hpp"
-#include "CEventGroup.hpp"
-
-#pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
-
-// The device whose vertical blank callback setVBlankCallback sets
-#include <xtl.h>
-
-extern UINT g_vblankCount;
+#include "CMGameInput8.hpp"
+#include "ClassFactory.hpp"
 
 // The factory's constructor, defined where the factory is made (InputManagerFactory.cpp has why).
 inline CMGameInput8Factory::CMGameInput8Factory() : outer(0), refCnt(1) {

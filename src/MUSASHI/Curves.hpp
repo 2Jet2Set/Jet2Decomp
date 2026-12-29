@@ -1,7 +1,5 @@
 /* JSRF Decompilation: MUSASHI/Curves.hpp
-Declarations for Curves.cpp (MUSASHI, 0x0015F190-0x0016007F): the curve objects, the class
-factory and the entry point of the input wrapper, and the first methods of the
-manager CMGameInput8.
+Declarations for Curves.cpp, CurveFactory.cpp and LinearCurve.cpp (MUSASHI): the curve objects.
 
 The curve objects (made by MakeLinearCurve and MakeCubicCurve)
 interpolate a table of 16 byte keys. Both kinds keep, at +0x44, a descriptor of the
@@ -85,55 +83,11 @@ void __fastcall InterpolateCubic(CurveKeys * keys, float * out, float t);       
 // Truncation of a float (MMath)
 int __cdecl tint(float x);                                                     // 0x0014C6A0
 
-
-
 extern int   g_cubicCurveCount;     // the number of cubic curve objects (they share the weights)
 extern float * g_cubicWeights;   // the weights of the cubic curves
 extern float g_weightScratch;     // scratch float of the weight computation
-extern LONG  g_inputManagerLockCount; // locks of the server (LockServer)
 extern const IID g_iidLinearCurve; // the interface id of CLinearCurve
 extern const IID g_iidCubicCurve; // the interface id of CCubicCurve
-
-// The creation of the lower input interface (the XDK's DirectInput8Create shaped function).
-HRESULT __stdcall DirectInput8Create(DWORD instance, DWORD version, const IID * riid, void * * out, IUnknown * outer);          // 0x00166760
-
-// ---- the class factory (vtable 0x001E185C) ----
-
-extern const IID IID_IInputManager;     // the interface id of the manager
-extern const IID CLSID_MGameInput8;       // the class id of the manager
-extern const IID IID_IDirectInput8;     // the interface id that the lower input library creates
-
-#pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
-
-// The class has virtual functions in slot order, so the compiler emits the vtable 0x001E185C as
-// data with its relocations. QueryInterface (0x00179350) and AddRef (0x00177FE0) are shared
-// library bodies (QueryInterface is only declared);
-// Release is the one body of every class factory (0x001664D0, claimed in CDirectInput8Factory.cpp),
-// defined here inline as the same code. The scalar deleting destructor 0x0015FA60 is generated
-// with the vtable (the destructor has nothing to do).
-struct CMGameInput8Factory {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);           // 0x00179350, not defined here
-	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
-	virtual ULONG __stdcall Release() {
-		if (_InterlockedDecrement((long *)&refCnt) == 0) {
-			delete this;
-			return 0;
-		}
-		return refCnt;
-	}
-	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, const IID * riid, void * * ppv);  // 0x0015FA80 slot 3
-	virtual HRESULT __stdcall LockServer(BOOL lock);                                         // 0x0015FB90 slot 4
-	virtual ~CMGameInput8Factory();                                                        // slot 5: 0x0015FA60
-
-	CMGameInput8Factory();
-
-	DWORD outer;          // 0x04, as in the other class factories
-	ULONG refCnt;       // 0x08
-};
-
-HRESULT __stdcall NewInputManager(IUnknown * outer, CMGameInput8 * * out);                   // 0x0015FAF0
-HRESULT __stdcall GetInputManagerClassObject(const IID * clsid, const IID * riid, void * * ppv);      // 0x0015FBC0
-HRESULT __stdcall CreateInputManagerInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * ppv); // 0x0015FC40
 
 // 0 selects the counting callback, -1 removes the callback (LinearCurve)
 void __stdcall setVBlankCallback(D3DVBLANKCALLBACK callback);
