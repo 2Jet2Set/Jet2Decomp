@@ -18,7 +18,7 @@ CEventCamera::CEventCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	CDrawBase(lpParent, ActID, ActFlag) {
 	memset(&this->unused_0x98, 0, sizeof(CEventCamera) - sizeof(CDrawBase));
 	this->fov = 0x3555;
-	new CSunFlareSpawner(this, eACTID_NOTINDEXED, (eACTFLAG)0, 0x64);
+	new CSunFlareSpawner(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x64);
 	PauseAllSounds(1);
 	memset(&this->from, 0, sizeof(D3DVECTOR));
 	memset(&this->to, 0, sizeof(D3DVECTOR));
@@ -160,7 +160,7 @@ void CEventCamera::Exec1Event() {
 void CEventCamera::DrawListEvent(unsigned phase) {
 	D3DVECTOR farAway = { 100000.0f, 100000.0f, 100000.0f };
 	switch (phase) {
-	case 0x14:
+	case eDRAWPHASE_AFTERCAMERA:
 		if (this->packed & 0xFF000000) {
 			BOOL blend = g_alphaBlendEnabled;
 			if (g_alphaBlendEnabled != TRUE) {
@@ -186,7 +186,7 @@ void CEventCamera::DrawListEvent(unsigned phase) {
 			}
 		}
 		break;
-	case 0x13: {
+	case eDRAWPHASE_CAMERA: {
 		if (this->to.x == this->from.x && this->to.y == this->from.y && this->to.z == this->from.z) {
 			this->to.x += 1.0f;
 		}

@@ -148,7 +148,7 @@ void __cdecl MakePlacedRobo(CMissionObject * owner, PlacedRoboRecords * record) 
 	DWORD * entry = record->entries;
 	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < record->count; i++, entry++) {
-		CPlacedRobo * member = new CPlacedRobo(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0x9004, entry);
+		CPlacedRobo * member = new CPlacedRobo(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)(eACTFLAG_OPAQUE1 | eACTFLAG_SORTED3 | eACTFLAG_SHADOW2), entry);
 		member->AddToOwner(prev, owner, i);
 		owner->callback = PlayRoboSound;
 		prev = member;
@@ -198,7 +198,7 @@ CPlacedRobo::~CPlacedRobo() {
 // Status: matching
 void CPlacedRobo::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0: {
+	case eDRAWPHASE_OPAQUE1: {
 		CModel * model = this->model;
 		model->Animate(this->pose, 0.0f);
 		model->LoadMeshMatrix(0);
@@ -226,7 +226,7 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 		this->DrawTags(this->model);
 		break;
 	}
-	case 0xD:
+	case eDRAWPHASE_SORTED3:
 		if (!(this->owner->flags & 0x4000000)) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			this->model->SetShaderConstants();
@@ -238,11 +238,11 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
-	case 0xC:
+	case eDRAWPHASE_DEPTH3:
 		this->m_fZ = this->sphere.z;
 		break;
-	case 0x11:
-	case 0x12:
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
 		this->models[1]->DrawAt(this->model);
 		break;
 	}
@@ -252,7 +252,7 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 // Status: matching
 void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 	switch (phase) {
-	case 0: {
+	case eDRAWPHASE_OPAQUE1: {
 		CModel * model = this->model;
 		model->Animate(this->pose, 0.0f);
 		model->LoadMeshMatrix(0);
@@ -272,7 +272,7 @@ void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 		}
 		break;
 	}
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		if (!(this->owner->flags & 0x4000000)) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			this->model->SetShaderConstants();
@@ -284,11 +284,11 @@ void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = this->sphere.z;
 		break;
-	case 0x11:
-	case 0x12:
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
 		this->models[1]->DrawAt(this->model);
 		break;
 	}

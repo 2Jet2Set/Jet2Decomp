@@ -223,7 +223,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 		return;
 	}
 	switch (phase) {
-	case 3:
+	case eDRAWPHASE_SORTED1:
 		if (!(this->data.flags & 0x20000000) && (this->visibility == 2 || this->visibility == 3)) {
 			break;
 		}
@@ -274,7 +274,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->setAlphaBlendEnabled(blend);
 		}
 		break;
-	case 2: {
+	case eDRAWPHASE_DEPTH1: {
 		PushMatrix();
 		TranslateCoord(&this->position.x);
 		if (!(this->data.flags & 0x4000000)) {

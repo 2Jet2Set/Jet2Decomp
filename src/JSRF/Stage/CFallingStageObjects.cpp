@@ -17,7 +17,7 @@ CPlayerSlots::CPlayerSlots(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags)
 		memset(&this->perPlayer[i], 0, sizeof(PlayerStart));
 		memset(&this->perPlayer[i + 32], 0, sizeof(PlayerStart));
 		this->arr[i].member = &this->perPlayer[i];
-		this->stateIDs[i] = (eACTID)-1;
+		this->stateIDs[i] = eACTID_NOTINDEXED;
 	}
 }
 

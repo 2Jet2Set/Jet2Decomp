@@ -14,11 +14,7 @@ ecx = the sound manager or a bank record and are members.
 #include "../Event/Action.hpp"
 #include "../Files/SaveData.hpp"
 #include <xtl.h>
-
-// MUSASHI vector helpers
-void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
-float __fastcall vNormalizedEx(D3DVECTOR * out, D3DVECTOR * v);
-float __fastcall vDistSquared(D3DVECTOR * u, D3DVECTOR * v);
+#include "../../MUSASHI/MMath.hpp"
 
 // One record of the sound tables: 0x14 bytes per sound of a bank (the tables are
 // g_bankRecordTables[id] for the banks below 100 and g_highBankRecords for the others)

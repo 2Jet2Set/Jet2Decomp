@@ -209,10 +209,10 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 	g_lpActMan->DrawChildren();
 	D3DCOLOR colour = 0xFF000000;
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
-	case 0x13: {
+	case eDRAWPHASE_CAMERA: {
 		g_pMGameGLInterface->SetDepthBias(-28.5f);
 		PushIdentityMatrix();
 		TranslateCoord((float *)&this->position);

@@ -94,7 +94,7 @@ void CMissionEndMenu::Exec0Default() {
 		this->stateFrames = 0;
 		if ((this->flags & 0x8000000) && g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) == 1) {
 			if (g_lpActMan->GetAction(eACTID_SCREENBARS) == NULL) {
-				new CScreenBars(this, eACTID_SCREENBARS, (eACTFLAG)0x100, 0, 4.0f, 0);
+				new CScreenBars(this, eACTID_SCREENBARS, eACTFLAG_SORTED2, 0, 4.0f, 0);
 			}
 			SetBarsTarget(2);
 			SetBarsFrames(1.0f);
@@ -113,14 +113,14 @@ void CMissionEndMenu::Exec0Default() {
 			type = 0;
 		}
 		if (type != 0) {
-			new CCaption(this, (eACTID)-1, (eACTFLAG)0x100, type, &this->childDone, 0x12000000, -1);
+			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, type, &this->childDone, 0x12000000, -1);
 			this->state = 1;
 		} else if (this->flags & 0x2000000) {
 			this->childDone = 0;
-			new CCaption(this, (eACTID)-1, (eACTFLAG)0x100, this->rank + 0x27, &this->childDone, 0x12000000, -1);
+			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->rank + 0x27, &this->childDone, 0x12000000, -1);
 			this->state = 2;
 		} else if (this->flags & 1) {
-			new CMissionEndLabel(this, (eACTID)-1, (eACTFLAG)0x100);
+			new CMissionEndLabel(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2);
 			if (!(this->flags & 0x4000000)) {
 				this->state = 3;
 			} else {
@@ -130,7 +130,7 @@ void CMissionEndMenu::Exec0Default() {
 		} else if (this->flags & 4) {
 			this->state = 4;
 			this->childDone = 0;
-			new CChoiceBox(this, (eACTID)-1, (eACTFLAG)0x100, (int *)&this->childDone, (int *)&this->cursor, 0, g_continueTexts[1 + g_Language.Get()], 0);
+			new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, (int *)&this->childDone, (int *)&this->cursor, 0, g_continueTexts[1 + g_Language.Get()], 0);
 		} else if (!(this->flags & 0x4000000)) {
 			this->state = 3;
 		} else {
@@ -144,12 +144,12 @@ void CMissionEndMenu::Exec0Default() {
 		}
 		if (this->flags & 0x2000000) {
 			this->childDone = 0;
-			new CCaption(this, (eACTID)-1, (eACTFLAG)0x100, this->rank + 0x27, &this->childDone, 0x12000000, -1);
+			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->rank + 0x27, &this->childDone, 0x12000000, -1);
 			this->state = 2;
 			return;
 		}
 		if (this->flags & 1) {
-			new CMissionEndLabel(this, (eACTID)-1, (eACTFLAG)0x100);
+			new CMissionEndLabel(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2);
 			if (!(this->flags & 0x4000000)) {
 				this->state = 3;
 			} else {
@@ -159,7 +159,7 @@ void CMissionEndMenu::Exec0Default() {
 		} else if (this->flags & 4) {
 			this->state = 4;
 			this->childDone = 0;
-			new CChoiceBox(this, (eACTID)-1, (eACTFLAG)0x100, (int *)&this->childDone, (int *)&this->cursor, 0, g_continueTexts[1 + g_Language.Get()], 0);
+			new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, (int *)&this->childDone, (int *)&this->cursor, 0, g_continueTexts[1 + g_Language.Get()], 0);
 		} else if (!(this->flags & 0x4000000)) {
 			this->state = 3;
 		} else {
@@ -172,7 +172,7 @@ void CMissionEndMenu::Exec0Default() {
 			break;
 		}
 		if (this->flags & 1) {
-			new CMissionEndLabel(this, (eACTID)-1, (eACTFLAG)0x100);
+			new CMissionEndLabel(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2);
 			if (!(this->flags & 0x4000000)) {
 				this->state = 3;
 			} else {
@@ -182,7 +182,7 @@ void CMissionEndMenu::Exec0Default() {
 		} else if (this->flags & 4) {
 			this->state = 4;
 			this->childDone = 0;
-			new CChoiceBox(this, (eACTID)-1, (eACTFLAG)0x100, (int *)&this->childDone, (int *)&this->cursor, 0, g_continueTexts[1 + g_Language.Get()], 0);
+			new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, (int *)&this->childDone, (int *)&this->cursor, 0, g_continueTexts[1 + g_Language.Get()], 0);
 		} else if (!(this->flags & 0x4000000)) {
 			this->state = 3;
 		} else {

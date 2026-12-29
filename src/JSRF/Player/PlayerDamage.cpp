@@ -41,22 +41,22 @@ void CPlayer::DealDamage(UINT damage, int reaction, UINT effectKind, int dropsBa
 		}
 		switch (effectKind) {
 		case 1:
-			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0xE, 0xB);
+			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0xE, 0xB);
 			break;
 		case 2:
-			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0xF, 0xB);
+			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0xF, 0xB);
 			break;
 		case 3:
-			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x10, 0xB);
+			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x10, 0xB);
 			break;
 		case 4:
-			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x11, 0xB);
+			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x11, 0xB);
 			break;
 		case 5:
-			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x12, 0xB);
+			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x12, 0xB);
 			break;
 		case 6:
-			new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x11, 0xB);
+			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x11, 0xB);
 			break;
 		}
 		if (this->willPlayVictoryDance == 0 && this->team != this->contactTeam) {

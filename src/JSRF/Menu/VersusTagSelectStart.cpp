@@ -11,9 +11,9 @@ language.
 // Status: matching
 CVersusTagSelect::CVersusTagSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x200);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
 	this->state = 0;
-	new CVersusTagCamera(this, eACTID_GRAFFITICAMERA, (eACTFLAG)1);
+	new CVersusTagCamera(this, eACTID_GRAFFITICAMERA, eACTFLAG_CAMERA);
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
 	part.fogEnable = 0;
@@ -153,7 +153,7 @@ void CVersusTagSelect::StartSelection() {
 // state 9 the request to reconnect the first missing pad (there is no text for it in German and Spanish).
 void CVersusTagSelect::DrawListDefault(unsigned phase) {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
-	if (menu->ShownPage() != 3 || phase != 9) {
+	if (menu->ShownPage() != 3 || phase != eDRAWPHASE_AFTERSORTED2) {
 		return;
 	}
 	g_pMGameGLInterface->setClearColour(0);

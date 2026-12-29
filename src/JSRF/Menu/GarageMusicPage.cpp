@@ -61,8 +61,8 @@ CGarageMusicPage::CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG A
 void CGarageMusicPage::DrawListDefault(unsigned phase) {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (phase) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		LightSettings light = *g_lightStack.currentPart;
 		char credit[64];
 		char title[64];
@@ -101,7 +101,7 @@ void CGarageMusicPage::DrawListDefault(unsigned phase) {
 		this->StripLineBreaks(g_songCredits[this->playing], credit);
 		drawText(90.0f, 93.0f, 1.1f, 0xFFFFFFFF, 0.9f, 0.9f, credit);
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

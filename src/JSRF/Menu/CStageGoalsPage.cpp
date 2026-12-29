@@ -51,7 +51,7 @@ CStageGoalsPage::CStageGoalsPage(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	this->unused_0xD4 = 0;
 	this->unused_0xD8 = 1.0f;
 	this->unused_0xDC = 0.5f;
-	new CCaption(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, this->stage + 0xF, NULL, 0x80000000, -1);
+	new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->stage + 0xF, NULL, 0x80000000, -1);
 }
 
 // Address: 0x00114FD0
@@ -77,8 +77,8 @@ void CStageGoalsPage::Exec0CoveredPause() {
 void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 	g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	switch (phase) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
 		LightSettings light = *g_lightStack.currentPart;
@@ -164,7 +164,7 @@ void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 		drawText(576.0f - width, 410.0f, 1.1f, 0xFFFFFFFF, 0.7f, 0.7f, g_backLineTexts[g_Language.Get()]);
 		break;
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

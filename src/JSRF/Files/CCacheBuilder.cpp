@@ -256,7 +256,7 @@ BOOL CCacheBuilder::checkCacheCheckpoint(UINT checkpointId) {
 void StartBuildCacheIfNeeded(CActSequence * lpSeq) {
 	if (!FileExists("Z:\\Media\\Cache\\JSRF_CACHE_COMPLETE.CMP")) {
 		if (g_lpActMan->GetAction(eACTID_CACHEBUILDER) == NULL) {
-			new CCacheBuilder(lpSeq, eACTID_CACHEBUILDER, (eACTFLAG)0);
+			new CCacheBuilder(lpSeq, eACTID_CACHEBUILDER, eACTFLAG_NONE);
 		}
 	}
 }

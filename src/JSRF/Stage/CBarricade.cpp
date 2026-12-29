@@ -96,7 +96,7 @@ void CBarricade::Exec1Default() {
 // Status: matching
 void CBarricade::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
-	if (phase == 7) {
+	if (phase == eDRAWPHASE_DEPTH2) {
 		float vertex[4];
 		TransformVertex(vertex, NULL);
 		this->m_fZ = vertex[2];
@@ -111,7 +111,7 @@ void CBarricade::DrawListDefault(unsigned phase) {
 // Status: matching
 void CBarricade::DrawListFreezeCam(unsigned phase) {
 	TranslateCoord(&this->position.x);
-	if (phase == 7) {
+	if (phase == eDRAWPHASE_DEPTH2) {
 		float vertex[4];
 		TransformVertex(vertex, NULL);
 		this->m_fZ = vertex[2];
@@ -129,7 +129,7 @@ void __cdecl MakeBarricade(CActBase * parent, PlacementList * list) {
 	UINT i;
 	PlacementRecord * placement = list->placements;
 	for (i = 0; i < list->count; i++, placement++) {
-		new CBarricade(parent, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0x100, placement);
+		new CBarricade(parent, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), eACTFLAG_SORTED2, placement);
 	}
 }
 

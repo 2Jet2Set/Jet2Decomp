@@ -125,8 +125,8 @@ void CSaveMediaMenu::DrawListDefault(unsigned phase) {
 		return;
 	}
 	switch (phase) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
@@ -251,7 +251,7 @@ void CSaveMediaMenu::DrawListDefault(unsigned phase) {
 			}
 		}
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

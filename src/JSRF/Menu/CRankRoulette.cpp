@@ -96,8 +96,8 @@ void CRankRoulette::Exec0Default() {
 void CRankRoulette::DrawListDefault(unsigned phase) {
 	LightSettings light;
 	switch (phase) {
-	case 0:
-	case 8:
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2:
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
@@ -146,7 +146,7 @@ void CRankRoulette::DrawListDefault(unsigned phase) {
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		break;
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.1f;
 		break;
 	}

@@ -123,7 +123,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 		PopMatrix();
 		if (this->hasReflection != 0) {
 			this->reflectionTexture = g_textureSlots.CreateRenderTargetKey(0x100);
-			new CReflectionCamera(this, (eACTID)-1, (eACTFLAG)0x400001);
+			new CReflectionCamera(this, eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_DRAWFIRST));
 			ReflectionVertex vertices[4] = {
 				{ -25.0f, 0.0f, -25.0f, 0x80FFFFFF, 0.0f, 0.0f },
 				{ -25.0f, 0.0f, 25.0f, 0x80FFFFFF, 0.0f, 256.0f },
@@ -273,7 +273,7 @@ void CWaterStageObject::Exec1Default() {
 // unlit and, while a player touches one of the boxes, the reflection.
 void CWaterStageObject::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		PushMatrix();
 		TranslateCoord(&this->position.x);
 		RotateCoord(this->angles, 0);
@@ -282,7 +282,7 @@ void CWaterStageObject::DrawListDefault(unsigned phase) {
 		PopMatrix();
 		this->m_fZ = 10.0f;
 		break;
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		if (this->model != NULL) {
 			BOOL blend = g_alphaBlendEnabled;
 			BOOL lighting = g_lighting;
@@ -393,7 +393,7 @@ void CReflectionCamera::Exec1Default() {
 // In phase 0x13 renders the scene into the texture of the parent's reflection: looks straight up from 200 units under the surface, which is the near plane, and draws the children.
 void CReflectionCamera::DrawListDefault(unsigned phase) {
 	CWaterStageObject * owner = (CWaterStageObject *)this->getParentAction();
-	if (phase == 0x13) {
+	if (phase == eDRAWPHASE_CAMERA) {
 		if (g_texIndex != g_textureSlots.getTexIndex(owner->reflectionTexture)) {
 			g_texIndex = g_textureSlots.getTexIndex(owner->reflectionTexture);
 			g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(owner->reflectionTexture));

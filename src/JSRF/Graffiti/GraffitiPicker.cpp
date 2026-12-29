@@ -14,7 +14,7 @@ object's (CGraffitiPicker).
 // first player from the save data into the menu and keeps a copy of those of all four.
 CGraffitiPicker::CGraffitiPicker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x20);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED1);
 	this->state = 0;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	g_tagBufferSS = (WORD *)operator new(0x8000);

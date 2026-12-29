@@ -358,7 +358,7 @@ void CMotionStageObject::DrawListDefault(unsigned phase) {
 	if (this->regionHandle != -1 && g_stageRegions.IsVisible(this->regionHandle) != 0) {
 		this->regionVisible = 1;
 		switch (phase) {
-		case 3:
+		case eDRAWPHASE_SORTED1:
 			if (this->visibility != 2 && this->visibility != 3 && this->model != NULL) {
 				if (this->visibility == 1) {
 					if (g_alphaBlendEnabled != TRUE) {
@@ -381,7 +381,7 @@ void CMotionStageObject::DrawListDefault(unsigned phase) {
 				}
 			}
 			break;
-		case 2:
+		case eDRAWPHASE_DEPTH1:
 			PushMatrix();
 			TranslateCoord(&this->position.x);
 			RotateCoord(this->angles, 0);

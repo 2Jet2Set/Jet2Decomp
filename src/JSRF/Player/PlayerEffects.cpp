@@ -409,7 +409,7 @@ void CWindEffect::Exec1Default() {
 // Address: 0x000963E0
 // Status: matching
 CSkateRibbon::CSkateRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x20);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED1);
 	this->counts[0] = 0;
 	this->counts[1] = 0;
 	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[0]);
@@ -528,7 +528,7 @@ void CSkateRibbon::Exec1Default() {
 				this->handles[i][1] = -1;
 			}
 			if (this->counts[i] > 1) {
-				new CFadingRibbon(this, (eACTID)-1, (eACTFLAG)0, this, i);
+				new CFadingRibbon(this, eACTID_NOTINDEXED, eACTFLAG_NONE, this, i);
 			}
 			this->counts[i] = 0;
 		}
@@ -563,7 +563,7 @@ CSkateRibbon::~CSkateRibbon() {
 // Address: 0x00096560
 // Status: matching
 void CSkateRibbon::DrawListDefault(unsigned phase) {
-	if (phase == 4) {
+	if (phase == eDRAWPHASE_AFTERSORTED1) {
 		void * data;
 		for (UINT i = 0; i < 2; i++) {
 			if (this->counts[i] > 1) {
@@ -631,7 +631,7 @@ inline void CSkateRibbon::DrawListEvent(unsigned phase) {
 // Address: 0x000967E0
 // Status: matching
 CFadingRibbon::CFadingRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CSkateRibbon * source, int side) : CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x20);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED1);
 	this->count = source->counts[side];
 	for (UINT i = 0; i < this->count; i++) {
 		this->segments[i].a = source->segments[side][i].a;
@@ -677,7 +677,7 @@ inline void CFadingRibbon::Exec1Default() {
 // Address: 0x000969E0
 // Status: matching
 CWallrideRibbon::CWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x20);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED1);
 	this->counts[0] = 0;
 	this->counts[1] = 0;
 	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[0]);
@@ -774,7 +774,7 @@ void CWallrideRibbon::Exec1Default() {
 				this->handles[i][1] = -1;
 			}
 			if (this->counts[i] > 1) {
-				new CFadingWallrideRibbon(this, (eACTID)-1, (eACTFLAG)0, this, i);
+				new CFadingWallrideRibbon(this, eACTID_NOTINDEXED, eACTFLAG_NONE, this, i);
 			}
 			this->counts[i] = 0;
 		}
@@ -809,7 +809,7 @@ CWallrideRibbon::~CWallrideRibbon() {
 // Address: 0x00096B60
 // Status: matching
 void CWallrideRibbon::DrawListDefault(unsigned phase) {
-	if (phase == 4) {
+	if (phase == eDRAWPHASE_AFTERSORTED1) {
 		void * data;
 		for (UINT i = 0; i < 2; i++) {
 			if (this->counts[i] > 1) {
@@ -865,7 +865,7 @@ void CWallrideRibbon::DrawListDefault(unsigned phase) {
 // Address: 0x00096DC0
 // Status: matching
 CFadingWallrideRibbon::CFadingWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CWallrideRibbon * source, int side) : CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x20);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED1);
 	this->count = source->counts[side];
 	for (UINT i = 0; i < this->count; i++) {
 		this->segments[i].a = source->segments[side][i].a;
@@ -926,7 +926,7 @@ inline void CFadingRibbon::DrawListEvent(unsigned phase) {
 // Status: matching
 // Symbol: ?DrawListDefault@CFadingRibbon@@UAEXI@Z
 inline void CFadingRibbon::DrawListDefault(unsigned phase) {
-	if (phase == 4) {
+	if (phase == eDRAWPHASE_AFTERSORTED1) {
 		void * data;
 		if (this->count > 1) {
 			this->buffer->LockVertices((BYTE * *)&data, 0);
@@ -999,7 +999,7 @@ inline void CWallrideRibbon::DrawListEvent(unsigned phase) {
 }
 
 inline void CFadingWallrideRibbon::DrawListDefault(unsigned phase) {
-	if (phase == 4) {
+	if (phase == eDRAWPHASE_AFTERSORTED1) {
 		void * data;
 		if (this->count > 1) {
 			this->buffer->LockVertices((BYTE * *)&data, 0);

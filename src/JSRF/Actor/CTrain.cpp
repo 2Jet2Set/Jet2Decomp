@@ -356,7 +356,7 @@ void CTrain::LateUpdate() {
 // or the third one when the owner is beaten, with the animations 20 and
 // 21), then draws the tags and the sound point at the owner's place.
 void CTrain::Draw(unsigned phase) {
-	if (phase == 0) {
+	if (phase == eDRAWPHASE_OPAQUE1) {
 		float scale = this->tagFractions[0] + this->tagFractions[0];
 		if (!(this->owner->flags & 0x2000)) {
 			this->model2->paintAmount[0] = scale;
@@ -401,7 +401,7 @@ void CTrain::Draw(unsigned phase) {
 // Status: matching
 // Slot 3: as slot 2, without the tags and the sound point.
 void CTrain::DrawFreezeCam(unsigned phase) {
-	if (phase == 0) {
+	if (phase == eDRAWPHASE_OPAQUE1) {
 		float scale = this->tagFractions[0] + this->tagFractions[0];
 		if (!(this->owner->flags & 0x2000)) {
 			this->model2->paintAmount[0] = scale;
@@ -767,7 +767,7 @@ void CTrain::Update() {
 void __cdecl MakeTrain(CMissionObject * owner) {
 	CTrain * object = new CTrain(owner);
 	CTrainMachine * machine = new CTrainMachine(owner);
-	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | 4);
+	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | eACTFLAG_OPAQUE1);
 	object->owner = owner;
 	machine->owner = owner;
 	machine->body = object;

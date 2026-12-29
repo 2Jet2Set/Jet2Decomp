@@ -61,16 +61,16 @@ CMissionStartWindow::CMissionStartWindow(CActBase * parent, eACTID id, eACTFLAG 
     this->cornersFrame = 0.0f;
     this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
     this->childId = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-    new CMissionMap(g_lpActMan->GetAction(eACTID_MISSION), this->childId, (eACTFLAG)0x10003, stage);
+    new CMissionMap(g_lpActMan->GetAction(eACTID_MISSION), this->childId, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), stage);
     // a defect: tested only below; without a mission settings is not even set
     if (this->settings->pauseMarquee != NULL) {
-        new CMarquee(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 5.0f, 48.0f, 2.0f, this->settings->pauseMarquee);
+        new CMarquee(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 5.0f, 48.0f, 2.0f, this->settings->pauseMarquee);
     }
     if (this->settings != NULL) {
         if (g_Language.Get() == eLANGUAGE_JA) {
-            new CSpriteChild(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 0, -1, this->settings->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
+            new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, this->settings->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
         } else {
-            new CSpriteChild(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 0, -1, this->settings->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0x80000000);
+            new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, this->settings->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0x80000000);
         }
         if (this->settings->missionKind == 4 || this->settings->missionKind == 12) {
             this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0x10);
@@ -78,7 +78,7 @@ CMissionStartWindow::CMissionStartWindow(CActBase * parent, eACTID id, eACTFLAG 
         }
     }
     DWORD number = StageIndex(stage);
-    new CCaption(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, number + 15, NULL, 0x80000000, -1);
+    new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, number + 15, NULL, 0x80000000, -1);
     g_lpActMan->SetFallbackBgColor(0x469696, TRUE);
     LightSettings light;
     memset(&light, 0, sizeof(light));
@@ -144,8 +144,8 @@ CMissionStartWindow::~CMissionStartWindow() {
 // Draws the frame and the animated sprites in passes 0 and 8; pass 7 sets the order.
 void CMissionStartWindow::DrawListDefault(unsigned pass) {
     switch (pass) {
-    case 0:
-    case 8: {
+    case eDRAWPHASE_OPAQUE1:
+    case eDRAWPHASE_SORTED2: {
         PushIdentityMatrix();
         TranslateCoord(&this->position.x);
         LightSettings light = *g_lightStack.currentPart;
@@ -194,7 +194,7 @@ void CMissionStartWindow::DrawListDefault(unsigned pass) {
         }
         break;
     }
-    case 7: this->m_fZ = 1.0f; break;
+    case eDRAWPHASE_DEPTH2: this->m_fZ = 1.0f; break;
     }
 }
 
@@ -219,7 +219,7 @@ void CMissionStartWindow::WaitForAPress() {
                 }
                 this->state = 2;
                 this->closed = 0;
-                new CChoiceBox(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, &this->closed, &this->choice, 0, g_readyTexts[g_Language.Get()], 0);
+                new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, &this->closed, &this->choice, 0, g_readyTexts[g_Language.Get()], 0);
             }
         }
     }

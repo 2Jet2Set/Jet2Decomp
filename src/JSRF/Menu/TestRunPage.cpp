@@ -68,8 +68,8 @@ CTestRunPage::CTestRunPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 void CTestRunPage::DrawListDefault(unsigned pass) {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (pass) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
@@ -127,7 +127,7 @@ void CTestRunPage::DrawListDefault(unsigned pass) {
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		drawText(90.0f, 290.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_testRunNames[g_Language.Get()][this->selected]);
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

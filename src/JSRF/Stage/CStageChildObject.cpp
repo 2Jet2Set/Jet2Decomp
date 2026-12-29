@@ -380,7 +380,7 @@ CStageChildObject::~CStageChildObject() {
 void CStageChildObject::DrawListDefault(unsigned phase) {
 	if (this->state != 7) {
 		switch (phase) {
-		case 3:
+		case eDRAWPHASE_SORTED1:
 			if ((this->flags & 0x80000000) && this->model != NULL) {
 				if (this->alpha < 0xFF) {
 					if (g_alphaBlendEnabled != TRUE) {
@@ -399,7 +399,7 @@ void CStageChildObject::DrawListDefault(unsigned phase) {
 				}
 			}
 			break;
-		case 2:
+		case eDRAWPHASE_DEPTH1:
 			if (this->flags & 0x80000000) {
 				D3DVECTOR here;
 				here.x = 0.0f;

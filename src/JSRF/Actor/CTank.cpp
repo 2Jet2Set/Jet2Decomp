@@ -357,11 +357,11 @@ CTank::CTank(CMissionObject * owner) {
 void CTank::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 2:
+	case eDRAWPHASE_DEPTH1:
 		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->viewSphere.z;
 		return;
-	case 3: {
+	case eDRAWPHASE_SORTED1: {
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
@@ -417,9 +417,9 @@ void CTank::Draw(unsigned phase) {
 		}
 		break;
 	}
-	case 0x11:
-	case 0x12:
-		if ((this->visibility == 1 || this->visibility == 2) && (phase == 0x11 || phase == 0x12)) {
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
+		if ((this->visibility == 1 || this->visibility == 2) && (phase == eDRAWPHASE_SHADOWINCR2 || phase == eDRAWPHASE_SHADOWDECR2)) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -434,11 +434,11 @@ void CTank::Draw(unsigned phase) {
 void CTank::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 2:
+	case eDRAWPHASE_DEPTH1:
 		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->viewSphere.z;
 		return;
-	case 3: {
+	case eDRAWPHASE_SORTED1: {
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
@@ -488,9 +488,9 @@ void CTank::DrawFreezeCam(unsigned phase) {
 		}
 		break;
 	}
-	case 0x11:
-	case 0x12:
-		if ((this->visibility == 1 || this->visibility == 2) && (phase == 0x11 || phase == 0x12)) {
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
+		if ((this->visibility == 1 || this->visibility == 2) && (phase == eDRAWPHASE_SHADOWINCR2 || phase == eDRAWPHASE_SHADOWDECR2)) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -1078,7 +1078,7 @@ void __cdecl MakeTank(CMissionObject * owner, MissionRecord * record) {
 	machine->points = (WalkPoint *)record->data;
 	owner->walker = machine;
 	owner->firstMember = NULL;
-	owner->m_ActFlag = (eACTFLAG)0x8010;
+	owner->m_ActFlag = (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_SHADOW2);
 	owner->callback = PlayTankSound;
 }
 

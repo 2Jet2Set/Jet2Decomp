@@ -45,10 +45,10 @@ void CGridLabel::DrawListDefault(unsigned phase) {
 	CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
 	CGridCursor * cursor = (CGridCursor *)g_lpActMan->GetAction(this->cursor);
 	switch (phase) {
-	case 0:
-	case 3:
-	case 5:
-	case 8:
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED1:
+	case eDRAWPHASE_OPAQUE2:
+	case eDRAWPHASE_SORTED2:
 		g_pMGameGLInterface->SetDepthBias(-26.0f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
@@ -72,7 +72,7 @@ void CGridLabel::DrawListDefault(unsigned phase) {
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		break;
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 0.9f;
 		break;
 	}

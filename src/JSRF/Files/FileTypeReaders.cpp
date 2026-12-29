@@ -433,7 +433,7 @@ opened:
 // Status: matching
 void initFileManager(CActRoot * parent) {
 	if (g_lpActMan->GetAction(eACTID_FILEMANAGER) == NULL) {
-		new FileManager(parent, eACTID_FILEMANAGER, (eACTFLAG)0);
+		new FileManager(parent, eACTID_FILEMANAGER, eACTFLAG_NONE);
 	}
 }
 

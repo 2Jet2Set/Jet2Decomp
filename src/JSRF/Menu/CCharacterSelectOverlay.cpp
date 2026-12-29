@@ -287,10 +287,10 @@ void CCharacterSelectOverlay::ReadInput() {
 // each, and for the current one the seven stat bars with their names.
 void CCharacterSelectOverlay::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0:
-	case 8:
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2:
 		break;
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		return;
 	default:

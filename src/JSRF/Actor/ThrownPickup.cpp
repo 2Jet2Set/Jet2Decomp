@@ -105,11 +105,11 @@ void __cdecl SpawnPickupPair(D3DVECTOR * position, D3DVECTOR * direction) {
 	D3DVECTOR velocity;
 	TransformNormal(&velocity.x, &g_pickupRightDirection.x);
 	vAddProd(&spawn, &velocity, 10.0f);
-	new CThrownPickup(mission, (eACTID)-1, (eACTFLAG)0, &spawn, &velocity, 1);
+	new CThrownPickup(mission, eACTID_NOTINDEXED, eACTFLAG_NONE, &spawn, &velocity, 1);
 	spawn = *position;
 	TransformNormal(&velocity.x, &g_pickupLeftDirection.x);
 	vAddProd(&spawn, &velocity, 10.0f);
-	new CThrownPickup(mission, (eACTID)-1, (eACTFLAG)0, &spawn, &velocity, 1);
+	new CThrownPickup(mission, eACTID_NOTINDEXED, eACTFLAG_NONE, &spawn, &velocity, 1);
 	PopMatrix();
 }
 

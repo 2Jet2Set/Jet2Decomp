@@ -197,10 +197,10 @@ void CNoiseTank::DeleteMember() {
 // members of the path.
 void CNoiseTankDrawer::Draw(unsigned phase) {
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->owner->m_fZ = 20.0f;
 		break;
-	case 8: {
+	case eDRAWPHASE_SORTED2: {
 		CMissionMember * first = this->owner->firstMember;
 		if (first != NULL) {
 			CNoiseTank * member = (CNoiseTank *)first;

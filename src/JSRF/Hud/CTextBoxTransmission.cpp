@@ -59,7 +59,7 @@ CTextBoxTransmission::CTextBoxTransmission(CActBase * lpParent, eACTID ActID, eA
 		this->sprite->flags |= 1;
 		this->sprite->flags &= ~8;
 	}
-	this->messageBox = (eACTID)-1;
+	this->messageBox = eACTID_NOTINDEXED;
 }
 
 // Address: 0x000FB300
@@ -82,10 +82,10 @@ void CTextBoxTransmission::DrawListDefault(unsigned phase) {
 		return;
 	}
 	switch (phase) {
-	case 0:
-	case 3:
-	case 5:
-	case 8:
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED1:
+	case eDRAWPHASE_OPAQUE2:
+	case eDRAWPHASE_SORTED2:
 		if (this->sprite != NULL && this->text != NULL && g_lpActMan->GetAction(this->messageBox) != NULL) {
 			g_pMGameGLInterface->SetDepthBias(-25.0f);
 			BOOL blend = g_alphaBlendEnabled;
@@ -117,8 +117,8 @@ void CTextBoxTransmission::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->SetDepthBias(0.0f);
 		}
 		break;
-	case 2:
-	case 7:
+	case eDRAWPHASE_DEPTH1:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 0.5f;
 		break;
 	}
@@ -247,8 +247,8 @@ void CTextBoxTransmission::Exec0Default() {
 		if (this->text != NULL) {
 			this->flags |= 0x20000000;
 			this->messageBox = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CTextBox(this, this->messageBox, (eACTFLAG)4, g_transmissionBoxPosition[0], g_transmissionBoxPosition[1], 0xFFFFFF, this->text, 2, 0, 0, 0x20000000);
-			new CCharacterIcon(this, (eACTID)-1, (eACTFLAG)0x100, 0x13);
+			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_transmissionBoxPosition[0], g_transmissionBoxPosition[1], 0xFFFFFF, this->text, 2, 0, 0, 0x20000000);
+			new CCharacterIcon(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0x13);
 		}
 		break;
 	}

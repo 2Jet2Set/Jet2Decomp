@@ -160,9 +160,9 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 		return;
 	}
 	switch (phase) {
-	case 0:
-	case 8:
-	case 0x13: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2:
+	case eDRAWPHASE_CAMERA: {
 		PushIdentityMatrix();
 		LookAt(&this->target.x, zero, 0);
 		TranslateCoord(&this->position.x);
@@ -251,7 +251,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		break;
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 5.0f;
 		break;
 	}

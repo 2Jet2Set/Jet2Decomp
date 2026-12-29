@@ -12,15 +12,61 @@ CActMan and CActBase classes that form the foundation of the JSRF game code.
 #define ACTID_CNT 7668
 #define GLOBAL_CNT 461
 
+// OPAQUE1 to SHADOW2 are the passes over the draw list the object is drawn in, for each camera (drawFuncArgs). There are
+// three layers: the first shadows fall on what is drawn before them, layer 1, the second on layers 1 and 2.
 enum eACTFLAG {
-	eACTFLAG_NONE                 = 0,
-	eACTFLAG_CAMERA               = 1 <<  0,
-	eACTFLAG_NODRAWLIST = 1 <<  1,
+	eACTFLAG_NONE             = 0,
+	eACTFLAG_CAMERA           = 1 <<  0,
+	eACTFLAG_NODRAWLIST       = 1 <<  1, // a camera that draws only its children
+	eACTFLAG_OPAQUE1          = 1 <<  2,
+	eACTFLAG_BLENDED1         = 1 <<  3,
+	eACTFLAG_SORTED1          = 1 <<  4, // blended, the farthest first
+	eACTFLAG_AFTERSORTED1     = 1 <<  5, // blended
+	eACTFLAG_OPAQUE2          = 1 <<  6,
+	eACTFLAG_BLENDED2         = 1 <<  7,
+	eACTFLAG_SORTED2          = 1 <<  8,
+	eACTFLAG_AFTERSORTED2     = 1 <<  9,
+	eACTFLAG_OPAQUE3          = 1 << 10,
+	eACTFLAG_BLENDED3         = 1 << 11,
+	eACTFLAG_SORTED3          = 1 << 12,
+	eACTFLAG_AFTERSORTED3     = 1 << 13,
+	eACTFLAG_SHADOW1          = 1 << 14, // casts a shadow on layer 1
+	eACTFLAG_SHADOW2          = 1 << 15, // casts one on layers 1 and 2
 	eACTFLAG_DRAWLAST         = 1 << 16,
-	eACTFLAG_DRAWEARLY            = 1 << 18,
-	eACTFLAG_DRAWFIRST            = 1 << 22,
-	eACTFLAG_CAMERACHILD          = 1 << 30,
-	eACTFLAG_DELETE               = 1 << 31
+	eACTFLAG_DRAWAFTERCAMERAS = 1 << 17, // drawn once, when all the cameras are done
+	eACTFLAG_DRAWEARLY        = 1 << 18,
+	eACTFLAG_PORTALCOPY       = 1 << 19, // drawn a second time, moved by its m_vPortalOffset
+	eACTFLAG_CAMERAPORTALCOPY = 1 << 20, // a camera that draws the list a second time, moved by its m_vPortalOffset
+	eACTFLAG_NOPORTALCOPY     = 1 << 21, // left out that second time
+	eACTFLAG_DRAWFIRST        = 1 << 22,
+	eACTFLAG_REFLECTED        = 1 << 23, // drawn by the cameras with DRAWFIRST too
+	eACTFLAG_CAMERACHILD      = 1 << 30,
+	eACTFLAG_DELETE           = 1 << 31
+};
+
+// The argument of the DrawList methods. The trees of a camera and the objects with DRAWAFTERCAMERAS are drawn with 0.
+enum eDRAWPHASE {
+	eDRAWPHASE_OPAQUE1,
+	eDRAWPHASE_BLENDED1,
+	eDRAWPHASE_DEPTH1,       // sets m_fZ for the sort
+	eDRAWPHASE_SORTED1,
+	eDRAWPHASE_AFTERSORTED1,
+	eDRAWPHASE_OPAQUE2,
+	eDRAWPHASE_BLENDED2,
+	eDRAWPHASE_DEPTH2,
+	eDRAWPHASE_SORTED2,
+	eDRAWPHASE_AFTERSORTED2,
+	eDRAWPHASE_OPAQUE3,
+	eDRAWPHASE_BLENDED3,
+	eDRAWPHASE_DEPTH3,
+	eDRAWPHASE_SORTED3,
+	eDRAWPHASE_AFTERSORTED3,
+	eDRAWPHASE_SHADOWINCR1,  // the shadow's volume, counted into the stencil
+	eDRAWPHASE_SHADOWDECR1,  // and its other side, counted out of it
+	eDRAWPHASE_SHADOWINCR2,
+	eDRAWPHASE_SHADOWDECR2,
+	eDRAWPHASE_CAMERA,       // a camera, before what it shows
+	eDRAWPHASE_AFTERCAMERA   // and after it
 };
 
 // Position in g_lpActMan->objects array
@@ -291,14 +337,6 @@ struct CActBase {
 
 	CActBase(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 };
-
-// There's a big array of possible arguments for draw methods with these
-struct SDrawFuncArgs {
-	eACTFLAG flagFilterAny;
-	int      arg1;
-	int      arg2;
-};
-extern SDrawFuncArgs drawFuncArgs[14]; // the draw passes CActMan::drawAllPasses runs per camera
 
 // Base class of objects serving as the head of a tree of objects to draw
 // recursively

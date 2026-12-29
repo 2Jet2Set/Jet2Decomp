@@ -353,9 +353,9 @@ CTextRenderer::~CTextRenderer() {
 void CTextRenderer::DrawListDefault(unsigned drawPass) {
 	BOOL alphaBlend = g_alphaBlendEnabled;
 	switch (drawPass) {
-	case 0:
-	case 3:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED1:
+	case eDRAWPHASE_SORTED2: {
 		if (g_alphaBlendEnabled != 1) {
 			g_alphaBlendEnabled = 1;
 			g_pMGameGLInterface->setAlphaBlendEnabled(1);
@@ -429,8 +429,8 @@ void CTextRenderer::DrawListDefault(unsigned drawPass) {
 		}
 		break;
 	}
-	case 2:
-	case 7:
+	case eDRAWPHASE_DEPTH1:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 0.0f;
 	}
 }

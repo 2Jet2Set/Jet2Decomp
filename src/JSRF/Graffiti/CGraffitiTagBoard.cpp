@@ -188,7 +188,7 @@ void CGraffitiTagBoard::Exec0Default() {
 // interface: the picked tag (state 8) or the one being shown (6, 7), the camera of the first
 // screen (2), the hints, and the message of a missing pad.
 void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
-	if (phase != 9) {
+	if (phase != eDRAWPHASE_AFTERSORTED2) {
 		return;
 	}
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);

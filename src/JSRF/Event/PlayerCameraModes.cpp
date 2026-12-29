@@ -52,7 +52,7 @@ PlayerCamera::PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldVal
 	CDrawBase(parent, index, bitfieldValue) {
 	this->viewportIndex = setup->screenIndex;
 	this->mode = 15;
-	new CSunFlareSpawner(this, eACTID_NOTINDEXED, (eACTFLAG)0, 0);
+	new CSunFlareSpawner(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0);
 	this->windowID = MakeWindow(this);
 	SetWindowPartFlags(this->windowID, ~g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), FALSE);
 	SetWindowPartFlags(this->windowID, g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), TRUE);
@@ -143,7 +143,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	D3DRECT * viewport;
 	switch (phase) {
-	case 0x13:
+	case eDRAWPHASE_CAMERA:
 		if (player->boostTimer <= 0 || (getMissionFlags5Inverted() & 0x80) == 0 || !player->IsInPlay()) {
 			this->boostFrame = 0;
 			this->boostTextureInset = 0.0f;
@@ -178,7 +178,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 		g_lightStack.ApplyPartLights(0);
 		g_lpActMan->DrawChildren();
 		break;
-	case 0x14:
+	case eDRAWPHASE_AFTERCAMERA:
 		viewport = &this->m_Viewport;
 		g_pMGameGLInterface->setViewport(viewport);
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 1.0f, 5000.0f);

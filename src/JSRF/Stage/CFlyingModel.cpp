@@ -293,10 +293,10 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 		origin[1] = 0.0f;
 		origin[2] = 0.0f;
 		switch (phase) {
-		case 0:
-		case 3:
-		case 5:
-		case 8:
+		case eDRAWPHASE_OPAQUE1:
+		case eDRAWPHASE_SORTED1:
+		case eDRAWPHASE_OPAQUE2:
+		case eDRAWPHASE_SORTED2:
 			switch (this->state) {
 			case 0: {
 				CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
@@ -359,8 +359,8 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 				}
 			}
 			break;
-		case 2:
-		case 7:
+		case eDRAWPHASE_DEPTH1:
+		case eDRAWPHASE_DEPTH2:
 			this->m_fZ = 0.9f;
 			break;
 		}
@@ -375,10 +375,10 @@ void CFlyingModel::DrawLaunch(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (owner->partFlags & 0x200000) {
 		switch (phase) {
-		case 0:
-		case 3:
-		case 5:
-		case 8:
+		case eDRAWPHASE_OPAQUE1:
+		case eDRAWPHASE_SORTED1:
+		case eDRAWPHASE_OPAQUE2:
+		case eDRAWPHASE_SORTED2:
 			if ((this->flags & 0x80000000) && this->alpha > 0.0f && this->model != NULL) {
 				PushMatrix();
 				LoadMatrix(this->matrix);
@@ -392,8 +392,8 @@ void CFlyingModel::DrawLaunch(unsigned phase) {
 				PopMatrix();
 			}
 			break;
-		case 2:
-		case 7:
+		case eDRAWPHASE_DEPTH1:
+		case eDRAWPHASE_DEPTH2:
 			PushMatrix();
 			TranslateCoord(&this->position.x);
 			RotateCoord(this->rotation, 0);

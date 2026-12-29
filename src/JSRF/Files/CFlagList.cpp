@@ -25,7 +25,7 @@ static ColliderSphere g_flagCollider = { &g_flagColliderPart, 1, { 5.0f, 2.5f, 0
 // Status: matching
 CFlagList::CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, OffCnt * lpBinFlagList) :
 	CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 4);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_OPAQUE1);
 	this->nextFlag = 0;
 	this->count = lpBinFlagList->count;
 	this->flags = new Flag[this->count];
@@ -119,7 +119,7 @@ void CFlagList::Exec1Default() {
 // Address: 0x0003C060
 // Status: matching
 void CFlagList::DrawListDefault(unsigned phase) {
-	if (phase != 0) {
+	if (phase != eDRAWPHASE_OPAQUE1) {
 		return;
 	}
 	g_pMGameGLInterface->SetNormalizeNormals(TRUE);

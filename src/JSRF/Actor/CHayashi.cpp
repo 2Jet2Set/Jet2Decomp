@@ -169,7 +169,7 @@ int __cdecl PlayHayashiSound(int event, D3DVECTOR * origin) {
 void __cdecl MakeHayashi(CMissionObject * owner, MissionRecord * record) {
 	CHayashi * machine = new CHayashi(owner);
 	CChainAttack * helper = new CChainAttack;
-	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | 0x100);
+	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | eACTFLAG_SORTED2);
 	machine->owner = owner;
 	machine->params = &g_hayashiParams;
 	machine->points = (D3DVECTOR4 *)record->data;
@@ -332,11 +332,11 @@ void CHayashi::LateUpdate() {
 void CHayashi::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->viewSphere.z;
 		break;
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		if (this->releasePoint != 0) {
 			g_missionGeometry->ReleasePoint(&this->point);
 			this->releasePoint = 0;
@@ -408,11 +408,11 @@ void CHayashi::Draw(unsigned phase) {
 void CHayashi::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->viewSphere.z;
 		break;
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		PushMatrix();
 		RotateY(this->owner->angles.y + 0x8000);

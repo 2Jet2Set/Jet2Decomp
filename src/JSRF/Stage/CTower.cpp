@@ -69,7 +69,7 @@ void CTower::Exec0Default() {
 void CTower::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
-	case 3:
+	case eDRAWPHASE_SORTED1:
 		RotateCoord(&this->angles.x, 0);
 		this->models[0]->stage1VOffset = this->light;
 		this->models[0]->Draw(this->animations[0], this->frames[0]);
@@ -83,14 +83,14 @@ void CTower::DrawListDefault(unsigned phase) {
 		this->models[5]->stage1VOffset = this->light;
 		this->models[5]->DrawAt(this->models[1]);
 		break;
-	case 2: {
+	case eDRAWPHASE_DEPTH1: {
 		D3DVECTOR4 vertex;
 		TransformVertex(&vertex.x, NULL);
 		this->m_fZ = vertex.z;
 		break;
 	}
-	case 17:
-	case 18:
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
 		this->models[3]->DrawAt(this->models[1]);
 		break;
 	}
@@ -111,7 +111,7 @@ inline void CTower::DrawListUncoveredPause(unsigned phase) {
 void __cdecl MakeTower(CActBase * lpParent, PlacementList * record) {
 	PlacementRecord * entry = record->placements;
 	for (UINT i = 0; i < record->count; i++, entry++) {
-		new CTower(lpParent, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0x8010, entry);
+		new CTower(lpParent, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_SHADOW2), entry);
 	}
 }
 

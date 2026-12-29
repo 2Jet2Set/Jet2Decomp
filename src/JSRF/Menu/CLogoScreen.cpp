@@ -184,7 +184,7 @@ inline void CLogoScreen::DrawListFreezeCam(unsigned) {
 // Address: 0x0007E7D0
 // Status: matching
 void StartLogos(CActSequence * director) {
-	new CLogoScreen(director, eACTID_LOGOS, (eACTFLAG)9);
+	new CLogoScreen(director, eACTID_LOGOS, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_BLENDED1));
 }
 
 // Address: 0x0020D498

@@ -72,10 +72,10 @@ void CPlayerBubble::DrawListDefault(unsigned phase) {
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(owner->cameraId);
 	if ((camera == NULL || camera->mode != 0xE) && (this->kind != 0 || (UINT)owner->GetPlayerWord(5) > 0)) {
 		switch (phase) {
-		case 0:
-		case 3:
-		case 5:
-		case 8:
+		case eDRAWPHASE_OPAQUE1:
+		case eDRAWPHASE_SORTED1:
+		case eDRAWPHASE_OPAQUE2:
+		case eDRAWPHASE_SORTED2:
 			if (this->shown != 0 && this->sprite != NULL) {
 				CActBase * parent = camera->m_lpParent;
 				BOOL front = FALSE;
@@ -105,8 +105,8 @@ void CPlayerBubble::DrawListDefault(unsigned phase) {
 				}
 			}
 			break;
-		case 2:
-		case 7:
+		case eDRAWPHASE_DEPTH1:
+		case eDRAWPHASE_DEPTH2:
 			this->m_fZ = 0.9f;
 			break;
 		}

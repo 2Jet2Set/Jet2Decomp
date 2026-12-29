@@ -192,7 +192,7 @@ void CActSequence::Init() {
 	if (FileCheck(eFILETYPE_FONT, 0)) {
 		// create the text renderer
 		if (!g_lpActMan->GetAction(eACTID_TEXTRENDERER)) {
-			new CTextRenderer(g_lpActMan->GetAction(eACTID_FULLSCREENVIEW), eACTID_TEXTRENDERER, (eACTFLAG)0x100);
+			new CTextRenderer(g_lpActMan->GetAction(eACTID_FULLSCREENVIEW), eACTID_TEXTRENDERER, eACTFLAG_SORTED2);
 		}
 
 		// check save integrity
@@ -805,7 +805,7 @@ void CActSequence::ReturnFromVsMission() {
 // Status: matching
 void CActSequence::PrepareGraffitiMenu() {
 	if (!FileCheck(eFILETYPE_MARK, 0) && !IsReadPending()) {
-		new CGraffitiMenu(this, eACTID_GRAFFITIMENU, (eACTFLAG)0x300);
+		new CGraffitiMenu(this, eACTID_GRAFFITIMENU, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2));
 
 		FileQueue(eFILETYPE_MARK, 0);
 		m_NextMethod = eSEQUENCE_WaitLoadGraffitiMenu;
@@ -864,7 +864,7 @@ void CActSequence::WaitLoadVsMenu() {
 	if (FileCheck(eFILETYPE_GARAGE, 1)) {
 		m_NextMethod = eSEQUENCE_WaitEndVsMenu;
 
-		new CVersusMenu(this, eACTID_VERSUSMENU, (eACTFLAG)0x200);
+		new CVersusMenu(this, eACTID_VERSUSMENU, eACTFLAG_AFTERSORTED2);
 		g_lpProgress->Hide();
 	}
 }

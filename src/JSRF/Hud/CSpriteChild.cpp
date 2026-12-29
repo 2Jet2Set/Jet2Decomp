@@ -23,7 +23,7 @@ constructor), whose Exec0Default has no versus menu test.
 // frames. The original looks the action up again for each store.
 void __cdecl OpenBars(float frames) {
 	if (BARS() == NULL) {
-		new CScreenBars(g_lpActMan->GetAction(eACTID_MISSIONOVERLAY), eACTID_SCREENBARS, (eACTFLAG)0x100, 0, 1.5f, 0);
+		new CScreenBars(g_lpActMan->GetAction(eACTID_MISSIONOVERLAY), eACTID_SCREENBARS, eACTFLAG_SORTED2, 0, 1.5f, 0);
 	}
 	CScreenBars * bars = BARS();
 	if (bars != NULL) {
@@ -186,7 +186,7 @@ void CSpriteChild::Exec0Default() {
 // Status: matching
 void CSpriteChild::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0: case 3: case 5: case 8:
+	case eDRAWPHASE_OPAQUE1: case eDRAWPHASE_SORTED1: case eDRAWPHASE_OPAQUE2: case eDRAWPHASE_SORTED2:
 		g_pMGameGLInterface->SetDepthBias(this->depth - 25.0f);
 		PushIdentityMatrix();
 		if (this->flags & 0x80000000) {
@@ -221,7 +221,7 @@ void CSpriteChild::DrawListDefault(unsigned phase) {
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		break;
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 0.9f;
 		break;
 	}

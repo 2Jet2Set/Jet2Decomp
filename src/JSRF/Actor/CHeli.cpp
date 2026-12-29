@@ -204,7 +204,7 @@ void CHeli::Draw(unsigned phase) {
 	}
 	this->models[0]->Animate(this->blend, 0.0f);
 	switch (phase) {
-	case 3: {
+	case eDRAWPHASE_SORTED1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		this->owner->flags &= ~0x400000;
 		model->LoadMeshMatrix(0);
@@ -223,13 +223,13 @@ void CHeli::Draw(unsigned phase) {
 		this->models[1]->DrawAt(model);
 		break;
 	}
-	case 2:
+	case eDRAWPHASE_DEPTH1:
 		this->models[0]->LoadMeshMatrix(1);
 		TransformVertex(&this->viewSphere.x, NULL);
 		this->owner->m_fZ = this->viewSphere.z;
 		break;
-	case 0x11:
-	case 0x12:
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
 		this->models[2]->DrawAt(this->models[0]);
 		break;
 	}
@@ -244,7 +244,7 @@ void CHeli::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	RotateCoord(&this->owner->angles.x, 0);
 	switch (phase) {
-	case 0: {
+	case eDRAWPHASE_OPAQUE1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
@@ -265,7 +265,7 @@ void CHeli::DrawFreezeCam(unsigned phase) {
 		this->models[1]->DrawAt(model);
 		break;
 	}
-	case 2:
+	case eDRAWPHASE_DEPTH1:
 		this->models[0]->Animate(this->blend, 0.0f);
 		PushMatrix();
 		this->models[0]->LoadMeshMatrix(1);
@@ -273,8 +273,8 @@ void CHeli::DrawFreezeCam(unsigned phase) {
 		PopMatrix();
 		this->owner->m_fZ = this->viewSphere.z;
 		break;
-	case 0x11:
-	case 0x12:
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
 		this->models[0]->Animate(this->blend, 0.0f);
 		this->models[2]->DrawAt(this->models[0]);
 		break;
@@ -582,7 +582,7 @@ void __cdecl MakeHeli(CMissionObject * owner, MissionRecord * record) {
 	machine->points = (WalkPoint *)record->data;
 	owner->walker = machine;
 	owner->firstMember = NULL;
-	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | 0x8010);
+	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | eACTFLAG_SORTED1 | eACTFLAG_SHADOW2);
 	owner->callback = PlayHeliSound;
 }
 

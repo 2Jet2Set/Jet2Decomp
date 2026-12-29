@@ -269,8 +269,8 @@ void CStageHitEffect::DrawListDefault(unsigned phase) {
 		this->regionVisible = 1;
 		BOOL blend = g_alphaBlendEnabled;
 		switch (phase) {
-		case 3:
-		case 8:
+		case eDRAWPHASE_SORTED1:
+		case eDRAWPHASE_SORTED2:
 			if (this->visibility != 2 && this->visibility != 3 && this->model != NULL) {
 				if (g_alphaBlendEnabled != TRUE) {
 					g_alphaBlendEnabled = TRUE;
@@ -293,8 +293,8 @@ void CStageHitEffect::DrawListDefault(unsigned phase) {
 				}
 			}
 			break;
-		case 2:
-		case 7:
+		case eDRAWPHASE_DEPTH1:
+		case eDRAWPHASE_DEPTH2:
 			if (this->model != NULL) {
 				PushMatrix();
 				TranslateCoord(&this->position.x);

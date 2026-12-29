@@ -119,8 +119,8 @@ void CScreenBars::Exec0Default() {
 // Status: matching
 void CScreenBars::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0:
-	case 8:
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2:
 		if (g_texIndexPerStage[1] != -1) {
 			g_texIndexPerStage[1] = -1;
 			g_pMGameGLInterface->setTextureByIndex(1, -1);
@@ -137,7 +137,7 @@ void CScreenBars::DrawListDefault(unsigned phase) {
 			this->quads->DrawQuads(2);
 		}
 		break;
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = this->depth;
 		break;
 	}

@@ -69,8 +69,8 @@ inline void CMissionEndLabel::Exec0Event() {
 void CMissionEndLabel::DrawListDefault(unsigned phase) {
 	CMissionEndMenu * owner = (CMissionEndMenu *)this->getParentAction();
 	switch (phase) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		int alpha = rint(this->timer * 255.0f);
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
@@ -112,7 +112,7 @@ void CMissionEndLabel::DrawListDefault(unsigned phase) {
 		}
 		break;
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.1f;
 		break;
 	}

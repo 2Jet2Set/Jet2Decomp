@@ -58,7 +58,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 			this->objects[i].data = table[entry];
 			if ((Flags & 8) && IsSortedModel(this->objects[i].data.modelKey)) {
 				this->objects[i].active = 0;
-				new CBouncingStageObjects(this, (eACTID)-1, (eACTFLAG)0x200100, &placements[i], 1);
+				new CBouncingStageObjects(this, eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i], 1);
 			} else {
 				this->objects[i].active = 1;
 				this->objects[i].regionVisible = 0;
@@ -458,7 +458,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 		if (this->objects[i].active != 0 && this->objects[i].region != -1 && g_stageRegions.IsVisible(this->objects[i].region) != 0) {
 			this->objects[i].regionVisible = 1;
 			switch (phase) {
-			case 1:
+			case eDRAWPHASE_BLENDED1:
 				if (this->objects[i].state != 5) {
 					if (this->objects[i].state != 10) {
 						PushMatrix();
@@ -494,8 +494,8 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 					this->objects[i].inView = 1;
 				}
 				break;
-			case 3:
-			case 8:
+			case eDRAWPHASE_SORTED1:
+			case eDRAWPHASE_SORTED2:
 				if (this->objects[i].state != 5 && this->objects[i].state != 10
 					&& this->objects[i].visibility != 2 && this->objects[i].visibility != 3
 					&& this->objects[i].model != NULL) {
@@ -512,8 +512,8 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 					}
 				}
 				break;
-			case 2:
-			case 7:
+			case eDRAWPHASE_DEPTH1:
+			case eDRAWPHASE_DEPTH2:
 				if (this->objects[i].state != 5) {
 					if (this->objects[i].state != 10) {
 						PushMatrix();

@@ -79,8 +79,8 @@ extern char ** g_mainPageHints[5];
 void CMainPage::DrawListDefault(unsigned pass) {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (pass) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
@@ -133,7 +133,7 @@ void CMainPage::DrawListDefault(unsigned pass) {
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		drawText(66.0f, 290.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_mainPageHints[g_Language.Get()][this->selected]);
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

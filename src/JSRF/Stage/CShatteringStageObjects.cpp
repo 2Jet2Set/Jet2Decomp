@@ -322,7 +322,7 @@ void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 		if (this->objects[i].state != 4 && this->objects[i].regionHandle != -1 && g_stageRegions.IsVisible(this->objects[i].regionHandle) != 0) {
 			this->objects[i].regionVisible = 1;
 			switch (phase) {
-			case 3:
+			case eDRAWPHASE_SORTED1:
 				if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3 && this->objects[i].model != NULL) {
 					this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 					if (this->objects[i].visibility == 1) {
@@ -339,7 +339,7 @@ void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 					}
 				}
 				break;
-			case 2:
+			case eDRAWPHASE_DEPTH1:
 				PushMatrix();
 				TranslateCoord(&this->objects[i].position.x);
 				RotateCoord(this->objects[i].angles, 0);
@@ -352,7 +352,7 @@ void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 				PopMatrix();
 				this->m_fZ = this->objects[i].depth;
 				break;
-			case 1:
+			case eDRAWPHASE_BLENDED1:
 				PushMatrix();
 				TranslateCoord(&this->objects[i].position.x);
 				RotateCoord(this->objects[i].angles, 0);

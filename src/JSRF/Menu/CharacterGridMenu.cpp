@@ -246,20 +246,20 @@ void CCharacterGrid::InitMenu() {
 			source.values[3] = 0.0f;
 			source.values[4] = 1.0f;
 			source.values[5] = (float)(id / 11) * 0.087890625f;
-			new CGridSprite(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 3, 1, 2, -1, &((D3DVECTOR *)this->positionFiles[0])[i], NULL, &scale, &source, 0.0f, 0);
+			new CGridSprite(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 3, 1, 2, -1, &((D3DVECTOR *)this->positionFiles[0])[i], NULL, &scale, &source, 0.0f, 0);
 		}
 	}
 	for (UINT i = 0; i < 4; i++) {
 		this->cursorIds[i] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
 		if (this->hasPad[i] != 0) {
-			new CGridCursor(this, this->cursorIds[i], (eACTFLAG)0x100, i, this->cursorCell[i], TRUE);
+			new CGridCursor(this, this->cursorIds[i], eACTFLAG_SORTED2, i, this->cursorCell[i], TRUE);
 		} else {
-			new CGridCursor(this, this->cursorIds[i], (eACTFLAG)0x100, i, this->cursorCell[i], FALSE);
+			new CGridCursor(this, this->cursorIds[i], eACTFLAG_SORTED2, i, this->cursorCell[i], FALSE);
 		}
 	}
-	new CGridSprite(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 3, 1, 0, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
+	new CGridSprite(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 3, 1, 0, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
 	for (UINT i = 0; i < 4; i++) {
-		new CGridLabel(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, i, this->cursorIds[i]);
+		new CGridLabel(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, i, this->cursorIds[i]);
 	}
 	if (this->quadsCreated == 0) {
 		for (int i = 0; i < 5; i++) {
@@ -1184,7 +1184,7 @@ void CGridSprite::Exec0Default() {
 // Status: matching
 void CGridSprite::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0: case 3: case 5: case 8:
+	case eDRAWPHASE_OPAQUE1: case eDRAWPHASE_SORTED1: case eDRAWPHASE_OPAQUE2: case eDRAWPHASE_SORTED2:
 		g_pMGameGLInterface->SetDepthBias(this->depth - 25.0f);
 		PushIdentityMatrix();
 		if (this->flags & 0x80000000) {
@@ -1219,7 +1219,7 @@ void CGridSprite::DrawListDefault(unsigned phase) {
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		break;
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 0.9f;
 		break;
 	}

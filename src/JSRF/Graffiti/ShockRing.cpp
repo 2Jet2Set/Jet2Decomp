@@ -91,7 +91,7 @@ CShockRing::~CShockRing() {
 // Slot 3: in the pass 11 draws the model, with the vertex shader of CMusashi
 // that the context 0x548 holds, at the place of the action.
 void CShockRing::DrawListDefault(unsigned phase) {
-	if (phase == 0xB) {
+	if (phase == eDRAWPHASE_BLENDED3) {
 		CVertexShader * shader = g_lpMusashi->shockRingShader;
 		if (g_lighting != FALSE) {
 			g_lighting = FALSE;
@@ -173,6 +173,6 @@ void CShockRing::PlaceColliderSpheres() {
 void __cdecl MakeShockRing(CMissionObject * object, D3DVECTOR * position) {
 	int id = g_lpActMan->GetFreeActionID(eACTID_EFFECT_MIN, eACTID_EFFECT_MAX);
 	if (id >= 0) {
-		new CShockRing(object, (eACTID)id, (eACTFLAG)0x800, position);
+		new CShockRing(object, (eACTID)id, eACTFLAG_BLENDED3, position);
 	}
 }

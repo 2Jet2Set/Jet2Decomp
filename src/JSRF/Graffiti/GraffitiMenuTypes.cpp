@@ -19,7 +19,7 @@ and GraffitiMenuPages.cpp.
 // screen 0x11, takes its tag size and loads the tag.
 CGraffitiCreator::CGraffitiCreator(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x200);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
 	this->state = 0;
 	this->tagSize = 0;
 	this->cursor = 0;
@@ -1003,7 +1003,7 @@ inline void CGraffitiCreator::ShowList() {
 // hints of the two buttons and the message for a missing controller, inside a begin and end of
 // the graphics interface.
 void CGraffitiCreator::DrawListDefault(unsigned phase) {
-	if (phase == 9) {
+	if (phase == eDRAWPHASE_AFTERSORTED2) {
 		CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 		this->showOkHint = 0;
 		this->showBackHint = 0;

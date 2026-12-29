@@ -8,7 +8,7 @@ CEndingPicturesParent, which makes the ending pictures.
 // Status: matching
 CEndingPicturesParent::CEndingPicturesParent(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CDrawBase(lpParent, ActID, ActFlag) {
-	new CEndingPictures(this, eACTID_ENDINGPICTURES, (eACTFLAG)0x80);
+	new CEndingPictures(this, eACTID_ENDINGPICTURES, eACTFLAG_BLENDED2);
 }
 
 // Address: 0x000728C0

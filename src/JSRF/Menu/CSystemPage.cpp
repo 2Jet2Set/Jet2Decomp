@@ -67,8 +67,8 @@ CSystemPage::CSystemPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 // of the menu on, and the hint text of the selected page; pass 7 only resets the depth offset.
 void CSystemPage::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		BOOL lighting = g_lighting;
 		if (g_lighting != 1) {
 			g_lighting = 1;
@@ -132,7 +132,7 @@ void CSystemPage::DrawListDefault(unsigned phase) {
 		}
 		drawText(66.0f, 290.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveSettingsNames[g_Language.Get()][this->selected]);
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

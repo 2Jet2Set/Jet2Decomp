@@ -68,7 +68,7 @@ static ColliderSphere g_manikinSphere = { g_manikinSphereParts, 2, { 0.0f, 9.0f,
 // Slot 2: poses the model at the place and turn of the mission object, runs
 // the animation and puts the tag where the player can see it.
 void CManikin::Draw(unsigned phase) {
-	if (phase == 0) {
+	if (phase == eDRAWPHASE_OPAQUE1) {
 		TranslateCoord(&this->owner->position.x);
 		RotateY(this->heading + 0x8000);
 		this->model->layerAlpha[0] = this->tagFraction;
@@ -502,7 +502,7 @@ BOOL CManikin::PushOutOfContacts(CollisionQuery * query, D3DVECTOR * position) {
 // object, with the angles of the record.
 void __cdecl MakeManikin(CMissionObject * object, MissionRecord * record) {
 	CManikin * machine = new CManikin(object);
-	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | 4);
+	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | eACTFLAG_OPAQUE1);
 	machine->owner = object;
 	object->walker = machine;
 	object->firstMember = NULL;

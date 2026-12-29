@@ -305,10 +305,10 @@ void CLapMarkers::Exec0Default() {
 void CLapMarkers::DrawListDefault(unsigned phase) {
 	if (this->phase == 2) {
 	switch (phase) {
-	case 0:
-	case 3:
-	case 5:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED1:
+	case eDRAWPHASE_OPAQUE2:
+	case eDRAWPHASE_SORTED2: {
 		BOOL blend = g_alphaBlendEnabled;
 		if (g_alphaBlendEnabled != TRUE) {
 			g_alphaBlendEnabled = TRUE;
@@ -366,8 +366,8 @@ void CLapMarkers::DrawListDefault(unsigned phase) {
 		}
 		break;
 	}
-	case 2:
-	case 7:
+	case eDRAWPHASE_DEPTH1:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 0.9f;
 		break;
 	}	}

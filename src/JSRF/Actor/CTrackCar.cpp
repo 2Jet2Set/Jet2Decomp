@@ -329,9 +329,9 @@ void CTrackCar::DrawListDefault(unsigned phase) {
 	float local[16];
 	if (this->regionHandle != -1 && g_stageRegions.IsVisible(this->regionHandle) != 0) {
 		switch (phase) {
-		case 0:
-		case 3:
-		case 8:
+		case eDRAWPHASE_OPAQUE1:
+		case eDRAWPHASE_SORTED1:
+		case eDRAWPHASE_SORTED2:
 			if (this->model != NULL) {
 				if (g_alphaBlendEnabled != TRUE) {
 					g_alphaBlendEnabled = TRUE;
@@ -381,8 +381,8 @@ void CTrackCar::DrawListDefault(unsigned phase) {
 				}
 			}
 			// fall through
-		case 2:
-		case 7:
+		case eDRAWPHASE_DEPTH1:
+		case eDRAWPHASE_DEPTH2:
 			PushMatrix();
 			TranslateCoord(&this->previous.x);
 			RotateCoord(this->prevAngles, 0);

@@ -81,7 +81,7 @@ void CEventPlayer::LoadEvent() {
 	CActBase * display = g_lpActMan->GetAction(eACTID_SCREENBARS);
 	if (this->data->lineCounts[this->data->language] != NULL) {
 		if (this->data->showBars != 0 && display == NULL) {
-			new CScreenBars(g_lpActMan->GetAction(eACTID_MISSION), eACTID_SCREENBARS, (eACTFLAG)4, 0, 1.5f, 0);
+			new CScreenBars(g_lpActMan->GetAction(eACTID_MISSION), eACTID_SCREENBARS, eACTFLAG_OPAQUE1, 0, 1.5f, 0);
 			SetBarsFrames(30.0f);
 			SetBarsTarget(1);
 		}
@@ -90,7 +90,7 @@ void CEventPlayer::LoadEvent() {
 			this->lineWait = 0;
 		}
 	} else if (display == NULL) {
-		new CScreenBars(g_lpActMan->GetAction(eACTID_MISSION), eACTID_SCREENBARS, (eACTFLAG)4, 0, 1.5f, 0);
+		new CScreenBars(g_lpActMan->GetAction(eACTID_MISSION), eACTID_SCREENBARS, eACTFLAG_OPAQUE1, 0, 1.5f, 0);
 		SetBarsFrames(30.0f);
 		SetBarsTarget(1);
 	}
@@ -1209,7 +1209,7 @@ void CEventPlayer::DrawRobo(int entity, int phase, Motion * animation, float fra
 	UINT kind = actor->record->kind;
 	CPaintModel * object = (CPaintModel *)data->parts[kind][0];
 	switch (phase) {
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		if (animation != 0) {
 			object->Draw(animation, frame);
 		} else {
@@ -1224,7 +1224,7 @@ void CEventPlayer::DrawRobo(int entity, int phase, Motion * animation, float fra
 			}
 		}
 		break;
-	case 13:
+	case eDRAWPHASE_SORTED3:
 		object->SetShaderConstants();
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 		data->parts[kind][2]->DrawAt(object);
@@ -1235,8 +1235,8 @@ void CEventPlayer::DrawRobo(int entity, int phase, Motion * animation, float fra
 		g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		break;
-	case 15:
-	case 16:
+	case eDRAWPHASE_SHADOWINCR1:
+	case eDRAWPHASE_SHADOWDECR1:
 		if (data->hasShadowModel[kind] != 0) {
 			CShadowModel * extra = data->shadowModels[kind];
 			if (extra != NULL) {
@@ -1427,14 +1427,14 @@ void CEventPlayer::DrawPatcar(int entity, int phase, Motion * animation, float f
 	CModel * object = data->parts[kind][0];
 	object->flags &= ~0x10;
 	switch (phase) {
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		if (animation != 0) {
 			object->Draw(animation, frame);
 		} else {
 			object->Draw(0, 0);
 		}
 		break;
-	case 13: {
+	case eDRAWPHASE_SORTED3: {
 		EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_PATCAR, 0, 0);
 		if (file != NULL) {
 			CModel * effect = file->models[2];
@@ -1448,8 +1448,8 @@ void CEventPlayer::DrawPatcar(int entity, int phase, Motion * animation, float f
 		}
 		break;
 	}
-	case 15:
-	case 16: {
+	case eDRAWPHASE_SHADOWINCR1:
+	case eDRAWPHASE_SHADOWDECR1: {
 		float offset[3] = { 0.0f, 6.0f, 0.0f };
 		TranslateCoord(offset);
 		data->parts[kind][1]->flags &= ~0x10;
@@ -1477,7 +1477,7 @@ void CEventPlayer::DrawGosousha(int entity, int phase, Motion * animation, float
 			object->Draw(0, 0);
 		}
 	}
-	if (phase == 13) {
+	if (phase == eDRAWPHASE_SORTED3) {
 		EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_BARRICADE, 0, 0);
 		if (file != NULL) {
 			CModel * effect = file->models[3];
@@ -1506,7 +1506,7 @@ void CEventPlayer::DrawSearchLight(int entity, int phase, Motion * animation, fl
 			object->Draw(0, 0);
 		}
 	}
-	if (phase == 13) {
+	if (phase == eDRAWPHASE_SORTED3) {
 		EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_SEARCHLIGHT, 0, 0);
 		if (file != NULL) {
 			CModel * effect = file->models[4];
@@ -1632,7 +1632,7 @@ void CEventPlayer::DrawActor(int entity, int phase) {
 	}
 	UINT kind = actor->record->kind;
 	if (data->isLoaded[kind] != 0) {
-		if (phase == 8 || phase == 0xD) {
+		if (phase == eDRAWPHASE_SORTED2 || phase == eDRAWPHASE_SORTED3) {
 			if (data->drawMode[kind] == 3) {
 				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			} else {
@@ -1640,7 +1640,7 @@ void CEventPlayer::DrawActor(int entity, int phase) {
 			}
 		}
 		(this->*g_drawMovers[actor->mover])(entity, phase, animation, actor->motionFrame);
-		if (phase == 8 || phase == 0xD) {
+		if (phase == eDRAWPHASE_SORTED2 || phase == eDRAWPHASE_SORTED3) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 	}
@@ -2626,20 +2626,20 @@ void CEventPlayer::DrawListEvent(unsigned phase) {
 	switch (this->state) {
 	case 2:
 		switch (phase) {
-		case 7:
-		case 0xC:
+		case eDRAWPHASE_DEPTH2:
+		case eDRAWPHASE_DEPTH3:
 			this->SortActors();
 			this->SetDrawStates();
 			this->m_fZ = -10.0f;
 			return;
-		case 8:
-		case 0xD:
+		case eDRAWPHASE_SORTED2:
+		case eDRAWPHASE_SORTED3:
 			for (int i = 0; i < this->visibleCount; i++) {
 				this->DrawPlacedActor(this->order[i], phase);
 			}
 			break;
-		case 0xF:
-		case 0x10:
+		case eDRAWPHASE_SHADOWINCR1:
+		case eDRAWPHASE_SHADOWDECR1:
 			this->SortActors();
 			for (int i = 0; i < this->visibleCount; i++) {
 				this->DrawPlacedActor(this->order[i], phase);

@@ -150,5 +150,5 @@ inline CBlastPoint::~CBlastPoint() {
 // Address: 0x000DAC20
 // Status: matching
 void __cdecl MakeBlastPointList(CActBase * parent, MissionRecord * record) {
-	new CBlastPointList(parent, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0, record);
+	new CBlastPointList(parent, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), eACTFLAG_NONE, record);
 }

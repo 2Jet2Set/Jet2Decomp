@@ -59,7 +59,7 @@ typedef char CPlayerSizeCheck[sizeof(CPlayer) == 0x1178 ? 1 : -1];
 CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup * slot)
 	: CPlayerBase(lpParent, ActID, Flags) {
 	this->m_dwDrawChildMask = 4;
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x805040);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_OPAQUE2 | eACTFLAG_SORTED3 | eACTFLAG_SHADOW1 | eACTFLAG_REFLECTED);
 	this->controllerIndex = slot->controllerIndex;
 	this->team = slot->team;
 	this->charID = slot->charId;
@@ -418,7 +418,7 @@ void CPlayer::Exec0Default() {
 			this->airTop += this->portalMember->destination.y;
 			this->airStartY += this->portalMember->destination.y;
 			this->takeoffY += this->portalMember->destination.y;
-			this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x80000);
+			this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_PORTALCOPY);
 			this->m_vPortalOffset[0] = -this->portalMember->destination.x;
 			this->m_vPortalOffset[1] = -this->portalMember->destination.y;
 			this->m_vPortalOffset[2] = -this->portalMember->destination.z;
@@ -432,16 +432,16 @@ void CPlayer::Exec0Default() {
 				vAdd(&cam->target, &this->portalMember->destination);
 				vAdd(&cam->finalEye, &this->portalMember->destination);
 				vAdd(&cam->finalTarget, &this->portalMember->destination);
-				cam->m_ActFlag = (eACTFLAG)(cam->m_ActFlag | 0x100000);
+				cam->m_ActFlag = (eACTFLAG)(cam->m_ActFlag | eACTFLAG_CAMERAPORTALCOPY);
 				cam->m_vPortalOffset[0] = this->portalMember->destination.x;
 				cam->m_vPortalOffset[1] = this->portalMember->destination.y;
 				cam->m_vPortalOffset[2] = this->portalMember->destination.z;
 			}
 		} else {
-			this->m_ActFlag = (eACTFLAG)(this->m_ActFlag & ~0x80000);
+			this->m_ActFlag = (eACTFLAG)(this->m_ActFlag & ~eACTFLAG_PORTALCOPY);
 			cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 			if (cam != NULL) {
-				cam->m_ActFlag = (eACTFLAG)(cam->m_ActFlag & ~0x100000);
+				cam->m_ActFlag = (eACTFLAG)(cam->m_ActFlag & ~eACTFLAG_CAMERAPORTALCOPY);
 			}
 		}
 	}
@@ -756,7 +756,7 @@ void CPlayer::Exec1Default() {
 			this->talkCharacter = this->talkTrigger.character;
 			CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 			if (mission != NULL) {
-				new CTalkEvent(this, eACTID_TALKEVENT, (eACTFLAG)0x10, talk->event, -1,
+				new CTalkEvent(this, eACTID_TALKEVENT, eACTFLAG_SORTED1, talk->event, -1,
 					(float *)((TalkCharacter *)mission->bin->talkCharacters.offset.p)[talk->index].matrix, NULL);
 				TalkCharLive * live = (TalkCharLive *)g_lpActMan->GetAction(mission->talkCharactersAllocated[talk->index]);
 				if (live != NULL) {
@@ -998,7 +998,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 	}
 	if (fade > 0.0f) {
 		switch (phase) {
-		case 5: {
+		case eDRAWPHASE_OPAQUE2: {
 			D3DVECTOR d[2];
 			PushMatrix();
 			TranslateCoord((float *)&this->position);
@@ -1171,7 +1171,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 			}
 			break;
 		}
-		case 13:
+		case eDRAWPHASE_SORTED3:
 			if (this->modelVisible) {
 				CRibbonTrail * effect;
 				if (this->ballRibbonOn) {
@@ -1221,8 +1221,8 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				}
 			}
 			break;
-		case 15:
-		case 16:
+		case eDRAWPHASE_SHADOWINCR1:
+		case eDRAWPHASE_SHADOWDECR1:
 			if (this->modelVisible && this->shadowModel != NULL) {
 				this->shadowModel->DrawAt(this->model(0));
 			}

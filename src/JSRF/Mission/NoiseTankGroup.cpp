@@ -45,14 +45,14 @@ void __cdecl MakeNoiseTank(CMissionObject * owner, NoiseTankRecords * record) {
 	DWORD index = entry->flags / 10;
 	for (UINT i = 0; i < record->count; i++, entry++, index++) {
 		if (!g_SaveData.GetNoiseTankDone(index)) {
-			CNoiseTank * member = new CNoiseTank(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0, entry, index);
+			CNoiseTank * member = new CNoiseTank(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), eACTFLAG_NONE, entry, index);
 			// The original does not test the new member for NULL before it takes the path node.
 			member->AddToOwner(prev, owner, i);
 			prev = member;
 		}
 	}
 	owner->callback = PlayNoiseTankSound;
-	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | 0x100);
+	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | eACTFLAG_SORTED2);
 	CNoiseTankDrawer * machine = new CNoiseTankDrawer;
 	owner->walker = machine;
 	machine->owner = owner;

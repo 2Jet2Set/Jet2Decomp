@@ -367,7 +367,7 @@ void CMissionObjectManager::SetEmpty(CMissionObject * object, MissionRecord * re
 // Status: matching
 CMissionObjectManager::CMissionObjectManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag)
 	: CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 4);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_OPAQUE1);
 	this->unused_0x4C = 0;
 }
 

@@ -14,7 +14,7 @@ whose two methods lie between its members.
 // Status: matching
 CMissionObject::CMissionObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CActBase(lpParent, ActID, Flags) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 4);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_OPAQUE1);
 	this->formation = 0;
 	this->region = 0;
 	this->firstMember = NULL;

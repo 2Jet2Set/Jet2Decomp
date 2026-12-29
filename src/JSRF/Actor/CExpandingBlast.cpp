@@ -84,7 +84,7 @@ void CExpandingBlast::Exec0Default() {
 void CExpandingBlast::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
-	case 0xD: {
+	case eDRAWPHASE_SORTED3: {
 		CDrawBase * view = (CDrawBase *)g_lpActMan->GetAction(g_lpActMan->m_CurrentDrawActID);
 		int angles[3] = { 0 };
 		if (view != NULL) {
@@ -102,7 +102,7 @@ void CExpandingBlast::DrawListDefault(unsigned phase) {
 		this->model2->Draw(0, 0);
 		break;
 	}
-	case 0xC: {
+	case eDRAWPHASE_DEPTH3: {
 		D3DVECTOR vertex;
 		TransformVertex(&vertex.x, NULL);
 		this->m_fZ = vertex.z;
@@ -116,7 +116,7 @@ void CExpandingBlast::DrawListDefault(unsigned phase) {
 int MakeExpandingBlast(CActBase * parent, D3DVECTOR * position) {
 	int ActID = g_lpActMan->GetFreeActionID(eACTID_EFFECT_MIN, eACTID_EFFECT_MAX);
 	if (ActID >= 0) {
-		new CExpandingBlast(parent, (eACTID)ActID, (eACTFLAG)0x1000, position);
+		new CExpandingBlast(parent, (eACTID)ActID, eACTFLAG_SORTED3, position);
 	}
 	return ActID;
 }

@@ -78,10 +78,10 @@ void CScrollingText::Exec0Default() {
 // Status: matching
 void CScrollingText::DrawListCoveredPause(unsigned pass) {
 	switch (pass) {
-	case 0:
-	case 3:
-	case 5:
-	case 8:
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED1:
+	case eDRAWPHASE_OPAQUE2:
+	case eDRAWPHASE_SORTED2:
 		drawText(this->x, this->y2, 1.1f, 0xFFFFFFFF, 1.0f, 1.0f, this->text);
 	}
 }

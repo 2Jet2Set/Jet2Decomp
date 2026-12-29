@@ -208,7 +208,7 @@ CPatcar::~CPatcar() {
 void CPatcar::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 3: {
+	case eDRAWPHASE_SORTED1: {
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
@@ -241,11 +241,11 @@ void CPatcar::Draw(unsigned phase) {
 		model->Draw(this->pose, 0.0f);
 		return;
 	}
-	case 2:
+	case eDRAWPHASE_DEPTH1:
 		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->viewSphere.z;
 		return;
-	case 0xD:
+	case eDRAWPHASE_SORTED3:
 		if (this->visibility != 0 && !(this->owner->flags & 0x1000000)) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
@@ -255,8 +255,8 @@ void CPatcar::Draw(unsigned phase) {
 			this->models[2]->Draw(this->animations[4], this->lightFrame);
 		}
 		return;
-	case 0xF:
-	case 0x10:
+	case eDRAWPHASE_SHADOWINCR1:
+	case eDRAWPHASE_SHADOWDECR1:
 		if (this->visibility == 1 || this->visibility == 2) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
@@ -275,7 +275,7 @@ void CPatcar::Draw(unsigned phase) {
 void CPatcar::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 3: {
+	case eDRAWPHASE_SORTED1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
@@ -295,11 +295,11 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 		model->Draw(0, 0);
 		return;
 	}
-	case 2:
+	case eDRAWPHASE_DEPTH1:
 		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->viewSphere.z;
 		return;
-	case 0xD:
+	case eDRAWPHASE_SORTED3:
 		if (this->visibility != 0) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
@@ -309,8 +309,8 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 			this->models[2]->Draw(this->animations[4], this->lightFrame);
 		}
 		return;
-	case 0x11:
-	case 0x12:
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
 		if (this->visibility == 1 || this->visibility == 2) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
@@ -759,7 +759,7 @@ void __cdecl MakePatcar(CMissionObject * object, MissionRecord * record) {
 	machine->points = (WalkPoint *)record->data;
 	object->walker = machine;
 	object->firstMember = NULL;
-	object->m_ActFlag = (eACTFLAG)0x5010;
+	object->m_ActFlag = (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_SORTED3 | eACTFLAG_SHADOW1);
 	object->callback = PlayPatcarSound;
 }
 

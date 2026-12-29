@@ -99,8 +99,8 @@ void CSaveConfirmMenu::DrawListDefault(unsigned phase) {
 	}
 	int i = 0;
 	switch (phase) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
@@ -152,7 +152,7 @@ void CSaveConfirmMenu::DrawListDefault(unsigned phase) {
 			drawText(232.0f, 374.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, saveScreenMessages[g_Language.Get()][this->message]);
 		}
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

@@ -214,11 +214,11 @@ void CPlacedEnemy::Exec1Default() {
 void CPlacedEnemy::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
 		this->m_fZ = this->sphere.z;
 		break;
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		if (this->releasePoint != 0) {
 			g_missionGeometry->ReleasePoint(&this->point);
 			this->releasePoint = 0;
@@ -277,11 +277,11 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
 		this->m_fZ = this->sphere.z;
 		break;
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		PushMatrix();
 		RotateY(this->angles.y + 0x8000);
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
@@ -891,7 +891,7 @@ void __cdecl MakePlacedEnemy(CMissionObject * owner, PlacedEnemyRecords * record
 	PlacedEnemyRecord * entry = record->records;
 	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < record->count; i++, entry++) {
-		CPlacedEnemy * member = new CPlacedEnemy(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0x100, entry);
+		CPlacedEnemy * member = new CPlacedEnemy(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), eACTFLAG_SORTED2, entry);
 		member->AddToOwner(prev, owner, i);
 		prev = member;
 	}

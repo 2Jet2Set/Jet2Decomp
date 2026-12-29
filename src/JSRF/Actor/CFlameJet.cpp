@@ -202,7 +202,7 @@ int __cdecl MakeFlameJet(D3DVECTOR * position, D3DVECTOR * velocity) {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	int id = g_lpActMan->GetFreeActionID(eACTID_EFFECT_MIN, eACTID_EFFECT_MAX);
 	if (id >= 0) {
-		CFlameJet * action = new CFlameJet(mission, (eACTID)id, (eACTFLAG)0);
+		CFlameJet * action = new CFlameJet(mission, (eACTID)id, eACTFLAG_NONE);
 		if (action != NULL) {
 			action->SetNextEffect(position, velocity);
 		}

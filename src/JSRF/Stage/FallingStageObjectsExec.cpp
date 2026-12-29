@@ -449,7 +449,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 		if (this->objects[i].regionHandle != -1 && g_stageRegions.IsVisible(this->objects[i].regionHandle) != 0) {
 			this->objects[i].regionVisible = 1;
 			switch (phase) {
-			case 3:
+			case eDRAWPHASE_SORTED1:
 				if (this->objects[i].state != 5 && this->objects[i].state != 10 && this->objects[i].visibility != 2 && this->objects[i].visibility != 3 && this->objects[i].model != NULL) {
 					this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 					if (this->objects[i].visibility == 1) {
@@ -466,7 +466,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 					}
 				}
 				break;
-			case 2:
+			case eDRAWPHASE_DEPTH1:
 				switch (this->objects[i].state) {
 				case 5:
 					this->objects[i].drawn = 1;
@@ -494,7 +494,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 				}
 
 				break;
-			case 1:
+			case eDRAWPHASE_BLENDED1:
 				switch (this->objects[i].state) {
 				case 5:
 					this->objects[i].drawn = 1;

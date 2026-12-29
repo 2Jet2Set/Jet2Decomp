@@ -120,7 +120,7 @@ void __cdecl SpawnRoboBombs(D3DVECTOR * position, int column, int row) {
 		RotateX(g_bombRises[i]);
 		TransformNormal(&direction.x, &g_bombStartDirection.x);
 		PopMatrix();
-		piece = new CRoboBomb(mission, (eACTID)-1, (eACTFLAG)4, position, &direction);
+		piece = new CRoboBomb(mission, eACTID_NOTINDEXED, eACTFLAG_OPAQUE1, position, &direction);
 		piece->speed = g_bombSpeeds[column + row * 3];
 		angle += 0x444;
 	}

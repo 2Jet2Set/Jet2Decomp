@@ -133,7 +133,7 @@ void CActBase::drawManyDefault(
 ) {
 	CActBase * lpAct;
 
-	if (flagFilterAny1 & 0x1110) {
+	if (flagFilterAny1 & (eACTFLAG_SORTED1 | eACTFLAG_SORTED2 | eACTFLAG_SORTED3)) {
 		g_lpActMan->initSortDrawList();
 		if (this != NULL) {
 			lpAct = this;
@@ -293,7 +293,7 @@ void CActBase::drawManyEvent(
 ) {
 	CActBase * lpAct;
 
-	if (flagFilterAny1 & 0x1110) {
+	if (flagFilterAny1 & (eACTFLAG_SORTED1 | eACTFLAG_SORTED2 | eACTFLAG_SORTED3)) {
 		g_lpActMan->initSortDrawList();
 		if (this != NULL) {
 			lpAct = this;
@@ -453,7 +453,7 @@ void CActBase::drawManyCoveredPause(
 ) {
 	CActBase * lpAct;
 
-	if (flagFilterAny1 & 0x1110) {
+	if (flagFilterAny1 & (eACTFLAG_SORTED1 | eACTFLAG_SORTED2 | eACTFLAG_SORTED3)) {
 		g_lpActMan->initSortDrawList();
 		if (this != NULL) {
 			lpAct = this;
@@ -613,7 +613,7 @@ void CActBase::drawManyFreezeCam(
 ) {
 	CActBase * lpAct;
 
-	if (flagFilterAny1 & 0x1110) {
+	if (flagFilterAny1 & (eACTFLAG_SORTED1 | eACTFLAG_SORTED2 | eACTFLAG_SORTED3)) {
 		g_lpActMan->initSortDrawList();
 		if (this != NULL) {
 			lpAct = this;
@@ -773,7 +773,7 @@ void CActBase::drawManyUncoveredPause(
 ) {
 	CActBase * lpAct;
 
-	if (flagFilterAny1 & 0x1110) {
+	if (flagFilterAny1 & (eACTFLAG_SORTED1 | eACTFLAG_SORTED2 | eACTFLAG_SORTED3)) {
 		g_lpActMan->initSortDrawList();
 		if (this != NULL) {
 			lpAct = this;

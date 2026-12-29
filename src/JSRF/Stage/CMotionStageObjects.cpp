@@ -47,7 +47,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 				this->objects[i].data = table[entry];
 				if ((Flags & 8) && IsSortedModel(this->objects[i].data.modelKey)) {
 					this->objects[i].active = 0;
-					new CMotionStageObjects(this, (eACTID)-1, (eACTFLAG)0x200010, &placements[i], 1);
+					new CMotionStageObjects(this, eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i], 1);
 				} else {
 					this->objects[i].active = 1;
 					this->objects[i].kind = 0;
@@ -208,14 +208,14 @@ void CMotionStageObjects::DrawListDefault(unsigned phase) {
 			this->objects[i].regionVisible = 1;
 			if (this->objects[i].state != 10) {
 				switch (phase) {
-				case 3:
+				case eDRAWPHASE_SORTED1:
 					if (this->objects[i].turnAngle == 0) {
 						this->DrawEntry(i);
 					} else {
 						this->DrawTurnedEntry(i);
 					}
 					break;
-				case 2:
+				case eDRAWPHASE_DEPTH1:
 					if (this->objects[i].turnAngle == 0) {
 						this->PlaceEntry(i);
 					} else {
@@ -223,7 +223,7 @@ void CMotionStageObjects::DrawListDefault(unsigned phase) {
 					}
 					this->m_fZ = this->objects[i].depth;
 					break;
-				case 1:
+				case eDRAWPHASE_BLENDED1:
 					PushMatrix();
 					TranslateCoord(&this->objects[i].position.x);
 					RotateCoord(this->objects[i].angles, 0);

@@ -116,8 +116,8 @@ void CCharacterPortraits::Exec0CoveredPause() {
 void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 	CPauseScreen * menu = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	switch (pass) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
 		LightSettings light = *g_lightStack.currentPart;
@@ -179,7 +179,7 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 		drawText(576.0f - width, 410.0f, 1.1f, 0xFFFFFFFF, 0.7f, 0.7f, g_backLineTexts[g_Language.Get()]);
 		break;
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

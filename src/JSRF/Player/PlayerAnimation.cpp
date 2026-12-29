@@ -17,7 +17,7 @@ void __stdcall UpdatePointSprite(int point);
 // Status: matching
 void CPointSprite::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 7: {
+	case eDRAWPHASE_DEPTH2: {
 		PushMatrix();
 		D3DVECTOR4 position;
 		TranslateCoord(&g_pointRegistry.FindPoint(this->point)->position.x);
@@ -26,7 +26,7 @@ void CPointSprite::DrawListDefault(unsigned phase) {
 		PopMatrix();
 		break;
 	}
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		UpdatePointSprite(this->point);
 		break;
 	}

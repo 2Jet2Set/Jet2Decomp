@@ -234,31 +234,31 @@ eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID
 	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECT_MIN, eACTID_STAGEOBJECT_MAX);
 	switch (spawn->kind) {
 	case 0xD:
-		new CMotionStageObject(parent, id, (eACTFLAG)0x200010, &spawn->placement);
+		new CMotionStageObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
 	case 6:
-		new CStageHitObject(parent, id, (eACTFLAG)0x200010, &spawn->placement);
+		new CStageHitObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
 	case 8:
-		new CStageHitEffect(parent, id, (eACTFLAG)0x200100, &spawn->placement);
+		new CStageHitEffect(parent, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
 	case 0xE:
-		new CKnockableObject(parent, id, (eACTFLAG)0x200100, &spawn->placement);
+		new CKnockableObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
 	case 9:
-		new CAnimatedStageObject(parent, id, (eACTFLAG)0x200100, &spawn->placement);
+		new CAnimatedStageObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
 	case 0x17:
-		new CStageChildObject(parent, id, (eACTFLAG)0x200010, &spawn->placement);
+		new CStageChildObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
 	case 10:
-		new CStageCarObject(parent, id, (eACTFLAG)0x200010, &spawn->placement, stageID, -1, -1);
+		new CStageCarObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement, stageID, -1, -1);
 		break;
 	case 0xB:
-		new CSwingDoors(parent, id, (eACTFLAG)0x200010, &spawn->placement);
+		new CSwingDoors(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
 	case 0xC:
-		new CStageParentObject(parent, id, (eACTFLAG)0x200100, &spawn->placement);
+		new CStageParentObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
 	case 0xF:
 		MakeEffectOn(id, spawn->placement.id, (D3DVECTOR *)&spawn->placement, spawn->placement.angles);
@@ -267,10 +267,10 @@ eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID
 		MakeUnusedObject(spawn->placement.id, (D3DVECTOR *)&spawn->placement);
 		break;
 	case 0x11:
-		new CClothStageObject(parent, id, (eACTFLAG)0x200010, &spawn->placement);
+		new CClothStageObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
 	case 0x12:
-		new CWaterStageObject(parent, id, (eACTFLAG)0x200100, &spawn->placement);
+		new CWaterStageObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
 	case 0x13:
 		AddSoundSource(spawn->placement.id, (D3DVECTOR *)&spawn->placement, spawn->placement.scale[0], spawn->placement.scale[1]);
@@ -288,22 +288,22 @@ eACTID MakeStageObjects(CActBase * lpParent, UINT kind, void * placements, UINT 
 	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECT_MIN, eACTID_STAGEOBJECT_MAX);
 	switch (kind) {
 	case 0:
-		new CFallingStageObjects(lpParent, id, (eACTFLAG)0x200008, (StageObjectPlacement *)placements, count);
+		new CFallingStageObjects(lpParent, id, (eACTFLAG)(eACTFLAG_BLENDED1 | eACTFLAG_NOPORTALCOPY), (StageObjectPlacement *)placements, count);
 		break;
 	case 1:
-		new CShatteringStageObjects(lpParent, id, (eACTFLAG)0x200008, (StageObjectPlacement *)placements, count);
+		new CShatteringStageObjects(lpParent, id, (eACTFLAG)(eACTFLAG_BLENDED1 | eACTFLAG_NOPORTALCOPY), (StageObjectPlacement *)placements, count);
 		break;
 	case 2:
-		new CTumblingStageObjects(lpParent, id, (eACTFLAG)0x200008, (StageObjectPlacement *)placements, count);
+		new CTumblingStageObjects(lpParent, id, (eACTFLAG)(eACTFLAG_BLENDED1 | eACTFLAG_NOPORTALCOPY), (StageObjectPlacement *)placements, count);
 		break;
 	case 4:
-		new CMotionStageObjects(lpParent, id, (eACTFLAG)0x200008, (StageObjectPlacement *)placements, count);
+		new CMotionStageObjects(lpParent, id, (eACTFLAG)(eACTFLAG_BLENDED1 | eACTFLAG_NOPORTALCOPY), (StageObjectPlacement *)placements, count);
 		break;
 	case 5:
-		new CStageObjectSet(lpParent, id, (eACTFLAG)0x200008, (StageObjectPlacement *)placements, count);
+		new CStageObjectSet(lpParent, id, (eACTFLAG)(eACTFLAG_BLENDED1 | eACTFLAG_NOPORTALCOPY), (StageObjectPlacement *)placements, count);
 		break;
 	case 7:
-		new CBouncingStageObjects(lpParent, id, (eACTFLAG)0x200008, (StageObjectPlacement *)placements, count);
+		new CBouncingStageObjects(lpParent, id, (eACTFLAG)(eACTFLAG_BLENDED1 | eACTFLAG_NOPORTALCOPY), (StageObjectPlacement *)placements, count);
 		break;
 	}
 	return id;

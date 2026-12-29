@@ -351,7 +351,7 @@ void MakeKigurumi(CMissionObject * owner) {
 	RotateX(angles[0]);
 	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < (UINT)owner->memberCount; i++) {
-		CKigurumi * member = new CKigurumi(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0);
+		CKigurumi * member = new CKigurumi(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), eACTFLAG_NONE);
 		member->walker = walk;
 		member->AddToOwner(prev, owner, i);
 		prev = member;

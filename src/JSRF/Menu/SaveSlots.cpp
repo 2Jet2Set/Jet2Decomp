@@ -115,8 +115,8 @@ void CSaveSlots::DrawListDefault(unsigned phase) {
 		return;
 	}
 	switch (phase) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		SaveSlot * saved = menu->GetSlots();
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
@@ -185,7 +185,7 @@ void CSaveSlots::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		drawText(86.0f, 90.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, saveScreenMessages[g_Language.Get()][4]);
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

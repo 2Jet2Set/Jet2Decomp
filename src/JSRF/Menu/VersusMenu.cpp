@@ -9,12 +9,12 @@ CVersusMenu, the versus menu: its pages (the game, the characters, the tags) and
 // Status: matching
 CVersusMenu::CVersusMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x200);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
 	g_lpActMan->SetGlobal((eGLOBAL)0x1BB, 1);
-	new CVersusCamera(this, eACTID_VERSUSCAMERA, (eACTFLAG)1);
-	new CVersusModeSelect(this, eACTID_VERSUSMODESELECT, (eACTFLAG)0x200);
-	new CCharacterGrid(this, eACTID_ROBOYMENUFULL, (eACTFLAG)0x200, 1);
-	new CVersusTagSelect(this, eACTID_VERSUSTAGSELECT, (eACTFLAG)0x200);
+	new CVersusCamera(this, eACTID_VERSUSCAMERA, eACTFLAG_CAMERA);
+	new CVersusModeSelect(this, eACTID_VERSUSMODESELECT, eACTFLAG_AFTERSORTED2);
+	new CCharacterGrid(this, eACTID_ROBOYMENUFULL, eACTFLAG_AFTERSORTED2, 1);
+	new CVersusTagSelect(this, eACTID_VERSUSTAGSELECT, eACTFLAG_AFTERSORTED2);
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
 	part.shadowColour2 = 0xFFFFFF;

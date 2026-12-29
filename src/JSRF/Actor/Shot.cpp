@@ -29,7 +29,7 @@ void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind);
 // as angles, and a cylinder collider is made.
 CShot::CShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CActBase(lpParent, ActID, Flags) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x1000);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_SORTED3);
 	this->destination = *position;
 	this->position = *position;
 	this->direction = *direction;
@@ -174,7 +174,7 @@ void CShot::Exec1Default() {
 // (slot 0x48 draws the model); the Z sort value is the transformed origin.
 void CShot::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
-	if (phase == 12) {
+	if (phase == eDRAWPHASE_DEPTH3) {
 		D3DVECTOR transformed;
 		TransformVertex(&transformed.x, NULL);
 		this->m_fZ = transformed.z;
@@ -317,16 +317,16 @@ void __cdecl SpawnShot(CActBase * parent, D3DVECTOR * position, D3DVECTOR * dire
 	}
 	switch (kind) {
 	case 0:
-		new CRifleShot(parent, (eACTID)-1, (eACTFLAG)0, position, direction);
+		new CRifleShot(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction);
 		break;
 	case 1:
-		new CHeliShot(parent, (eACTID)-1, (eACTFLAG)0, position, direction);
+		new CHeliShot(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction);
 		break;
 	case 2:
-		new CTankShell(parent, (eACTID)-1, (eACTFLAG)0, position, direction);
+		new CTankShell(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction);
 		break;
 	case 3:
-		new CHayashiShot(parent, (eACTID)-1, (eACTFLAG)0, position, direction);
+		new CHayashiShot(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction);
 		break;
 	}
 }

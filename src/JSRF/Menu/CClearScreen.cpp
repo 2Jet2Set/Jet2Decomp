@@ -78,7 +78,7 @@ UINT CClearScreen::NextState(UINT current) {
 		} else if (this->options & 0x20) {
 			kind = 5;
 		}
-		new CCaption(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, kind, &this->childReady, 0x14000000, extra);
+		new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, kind, &this->childReady, 0x14000000, extra);
 		state = 2;
 		break;
 	case 1:
@@ -98,16 +98,16 @@ UINT CClearScreen::NextState(UINT current) {
 		} else if (this->options & 0x20) {
 			kind = 5;
 		}
-		new CCaption(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, kind, &this->childReady, 0x14000000, extra);
+		new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, kind, &this->childReady, 0x14000000, extra);
 		state = 2;
 		break;
 	case 2:
 		if (this->options & 0x8000000) {
-			new CCaption(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, this->stageIndex + 0xF, &this->childReady, 0x14000000, -1);
+			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->stageIndex + 0xF, &this->childReady, 0x14000000, -1);
 			state = 3;
 		} else if (this->options & 0x2000000) {
 			this->childReady = 0;
-			new CCaption(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, this->rank + 0x27, &this->childReady, 0x14000000, -1);
+			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->rank + 0x27, &this->childReady, 0x14000000, -1);
 			state = 4;
 		} else if (this->options & 0x1000000) {
 			this->revealFlags |= 0x10000000;
@@ -137,7 +137,7 @@ UINT CClearScreen::NextState(UINT current) {
 				}
 			}
 			this->childIds[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CResultCounters(this, this->childIds[1], (eACTFLAG)0x300, 1, 0);
+			new CResultCounters(this, this->childIds[1], (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), 1, 0);
 			state = 0xD;
 		} else if (this->options & 0x200) {
 			if (this->childIds[1] != 0) {
@@ -148,7 +148,7 @@ UINT CClearScreen::NextState(UINT current) {
 				}
 			}
 			this->childIds[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CResultCounters(this, this->childIds[1], (eACTFLAG)0x300, 0, 0);
+			new CResultCounters(this, this->childIds[1], (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), 0, 0);
 			state = 0xE;
 		} else {
 			if (!(this->options & 0x8000)) {
@@ -215,7 +215,7 @@ UINT CClearScreen::NextState(UINT current) {
 				}
 			}
 			this->childIds[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CRankRoulette(this, this->childIds[0], (eACTFLAG)0x300, this->timeRank, 1);
+			new CRankRoulette(this, this->childIds[0], (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->timeRank, 1);
 			state = 0xB;
 		} else {
 			if (!(this->options & 0x8000)) {
@@ -311,7 +311,7 @@ UINT CClearScreen::NextState(UINT current) {
 				}
 			}
 			this->childIds[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CRankRoulette(this, this->childIds[0], (eACTFLAG)0x300, this->scoreRank, 1);
+			new CRankRoulette(this, this->childIds[0], (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->scoreRank, 1);
 			state = 0xC;
 		} else {
 			if (!(this->options & 0x8000)) {
@@ -598,10 +598,10 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 	if ((this->options & 0x40000000)
 		&& g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) == 1
 		&& g_lpActMan->GetAction(eACTID_SCREENBARS) == NULL) {
-		new CScreenBars(this, eACTID_SCREENBARS, (eACTFLAG)0x100, 0, 4.0f, 0);
+		new CScreenBars(this, eACTID_SCREENBARS, eACTFLAG_SORTED2, 0, 4.0f, 0);
 	}
 	if (this->options & 0x40000) {
-		new CTotalCounter(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 2, this->totalScore, 1, &this->childReady);
+		new CTotalCounter(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 2, this->totalScore, 1, &this->childReady);
 	}
 	this->clockId = g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 	if (!(this->options & 0x1000)) {
@@ -609,9 +609,9 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		if (this->options & 0x800) {
 			flag = 0x80000000;
 		}
-		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)0x300, this->finishTime, 4, this->finishTime / 100, this->ownerId, flag);
+		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->finishTime, 4, this->finishTime / 100, this->ownerId, flag);
 	} else {
-		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)0x300, this->finishTime, 6, this->finishTime / 100, this->ownerId, 0);
+		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->finishTime, 6, this->finishTime / 100, this->ownerId, 0);
 	}
 	SetClockHidden((CMissionClock *)(g_lpActMan->GetAction((eACTID)this->clockId)), TRUE);
 	SetMenuOpen(1);

@@ -31,7 +31,7 @@ void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 // Status: matching
 CProjectile::CProjectile(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3DVECTOR * position, D3DVECTOR * direction)
 	: CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)0x8100;
+	this->m_ActFlag = (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_SHADOW2);
 	this->position = *position;
 	this->prevPosition = *position;
 	this->flightDirection = *direction;
@@ -135,13 +135,13 @@ void CProjectile::DrawListDefault(unsigned phase) {
 	if (this->state <= 1) {
 		TranslateCoord(&this->prevPosition.x);
 		switch (phase) {
-		case 7: {
+		case eDRAWPHASE_DEPTH2: {
 			D3DVECTOR v;
 			TransformVertex(&v.x, NULL);
 			this->m_fZ = v.z;
 			return;
 		}
-		case 8:
+		case eDRAWPHASE_SORTED2:
 			PushMatrix();
 			RotateY(this->rotationY);
 			RotateX(this->rotationX);
@@ -150,8 +150,8 @@ void CProjectile::DrawListDefault(unsigned phase) {
 			PopMatrix();
 			this->DrawGiza(phase);
 			return;
-		case 0x11:
-		case 0x12:
+		case eDRAWPHASE_SHADOWINCR2:
+		case eDRAWPHASE_SHADOWDECR2:
 			RotateY(this->rotationY);
 			RotateX(this->rotationX);
 			RotateZ(this->rotationZ);

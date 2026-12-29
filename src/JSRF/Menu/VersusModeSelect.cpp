@@ -13,7 +13,7 @@ CVersusModeSelect, the first page of the versus menu. Its input is in Input/Vers
 // Sets up the page: the lighting and the blend of the 2D pass, the buttons and the animated background.
 CVersusModeSelect::CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x200);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
 	this->state = 0;
 	this->step = 0;
 	LightSettings part;

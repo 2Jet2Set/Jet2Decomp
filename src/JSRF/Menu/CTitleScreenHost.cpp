@@ -8,7 +8,7 @@ CTitleScreenHost, the action that makes and draws the title screen.
 // Status: matching
 CTitleScreenHost::CTitleScreenHost(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CDrawBase(lpParent, ActID, ActFlag) {
-	new CTitleScreen(this, eACTID_TITLESCREEN, (eACTFLAG)0x80);
+	new CTitleScreen(this, eACTID_TITLESCREEN, eACTFLAG_BLENDED2);
 }
 
 // Address: 0x0007E010

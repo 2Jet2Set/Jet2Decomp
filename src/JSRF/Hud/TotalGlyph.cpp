@@ -24,8 +24,8 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 	if (this->state < 2) return;
 	camera->SetViewportRect(&g_totalViewports[camera->GetViewportIndex()]);
 	switch (phase) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		if (g_texIndexPerStage[0] != this->texIndex) {
 			g_texIndexPerStage[0] = this->texIndex;
 			g_pMGameGLInterface->setTextureByIndex(0,this->texIndex);
@@ -117,7 +117,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 		drawText(this->xOffset+280.0f,203.0f,1.1f,0xFFFFFFFF,1.0f,1.0f,"PTS");
 		camera->SetScreenViewport();
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

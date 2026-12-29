@@ -1232,9 +1232,9 @@ int CEffectManager::MakeSystem(int kind, CActBase * parent, ParticleParams * set
 	}
 	CParticleSystem * system;
 	if (parent) {
-		system = new CParticleSystem(parent, (eACTID)-1, (eACTFLAG)0x1000, settings, endSettings, size);
+		system = new CParticleSystem(parent, eACTID_NOTINDEXED, eACTFLAG_SORTED3, settings, endSettings, size);
 	} else {
-		system = new CParticleSystem(this, (eACTID)-1, (eACTFLAG)0x1000, settings, endSettings, size);
+		system = new CParticleSystem(this, eACTID_NOTINDEXED, eACTFLAG_SORTED3, settings, endSettings, size);
 	}
 	system->effectKind = kind;
 	if (position) {
@@ -1278,7 +1278,7 @@ int CEffectManager::MakeSystem(int kind, CActBase * parent, ParticleParams * set
 // The same for the kind 0x84 and without a parent, an end or a size check.
 int CEffectManager::MakeEventSystem(ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * direction) {
 	int size = SystemSize(settings);
-	CParticleSystem * system = new CParticleSystem(this, (eACTID)-1, (eACTFLAG)0x1000, settings, NULL, size);
+	CParticleSystem * system = new CParticleSystem(this, eACTID_NOTINDEXED, eACTFLAG_SORTED3, settings, NULL, size);
 	system->effectKind = 0x84;
 	if (position) {
 		system->params.position.x = position->x;
@@ -2313,7 +2313,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 	this->inverseRotation[13] = 0.0f;
 	this->inverseRotation[12] = 0.0f;
 	PopMatrix();
-	if (phase == 2 || phase == 7 || phase == 0xC) {
+	if (phase == eDRAWPHASE_DEPTH1 || phase == eDRAWPHASE_DEPTH2 || phase == eDRAWPHASE_DEPTH3) {
 		this->m_fZ = 0.0f;
 		SetMeshLight();
 		return;
@@ -2430,7 +2430,7 @@ int CEffectManager::CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * dir
 	if (kind == 7) {
 		kind = 9;
 	}
-	CParticleSystem * system = new CParticleSystem(this, (eACTID)-1, (eACTFLAG)0x1000, settings, endSettings, size);
+	CParticleSystem * system = new CParticleSystem(this, eACTID_NOTINDEXED, eACTFLAG_SORTED3, settings, endSettings, size);
 	system->effectKind = kind;
 	if (position) {
 		system->params.position = *position;
@@ -2483,7 +2483,7 @@ int CEffectManager::CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3
 	if ((UINT)(s_systemsSize + size) > 0x200000) {
 		return -1;
 	}
-	CParticleSystem * system = new CParticleSystem(this, id, (eACTFLAG)0x1000, settings, endSettings, size);
+	CParticleSystem * system = new CParticleSystem(this, id, eACTFLAG_SORTED3, settings, endSettings, size);
 	CActBase * parent = g_lpActMan->GetAction(id);
 	system->effectKind = kind;
 	system->madeOnAction = 1;
@@ -2541,7 +2541,7 @@ int __cdecl MakeEffect(int kind, D3DVECTOR * position, int * angles) {
 	if (!effects) {
 		return 0;
 	}
-	return effects->CreateEffectTurned((eACTID)-1, kind, position, angles);
+	return effects->CreateEffectTurned(eACTID_NOTINDEXED, kind, position, angles);
 }
 
 // Address: 0x00065670

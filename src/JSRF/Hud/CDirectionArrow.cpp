@@ -55,11 +55,11 @@ CDirectionArrow::CDirectionArrow(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	switch (this->mode) {
 	case 0:
 		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x78);
-		new CCaption(this, this->captionId, (eACTFLAG)0x100, this->captionKind, &this->captionDone, 0, -1);
+		new CCaption(this, this->captionId, eACTFLAG_SORTED2, this->captionKind, &this->captionDone, 0, -1);
 		break;
 	case 1:
 		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x79);
-		new CCaption(this, this->captionId, (eACTFLAG)0x100, 0x27, &this->captionDone, 0, -1);
+		new CCaption(this, this->captionId, eACTFLAG_SORTED2, 0x27, &this->captionDone, 0, -1);
 		break;
 	}
 }
@@ -157,10 +157,10 @@ CDirectionArrow::~CDirectionArrow() {
 // while it is below 1; pass 7 sorts the action in front.
 void CDirectionArrow::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0:
-	case 3:
-	case 5:
-	case 8:
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED1:
+	case eDRAWPHASE_OPAQUE2:
+	case eDRAWPHASE_SORTED2:
 		if (this->alpha > 0.0f) {
 			g_pMGameGLInterface->SetDepthBias(-24.9f);
 			PushIdentityMatrix();
@@ -184,7 +184,7 @@ void CDirectionArrow::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->SetDepthBias(0.0f);
 		}
 		break;
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 0.9f;
 		break;
 	}

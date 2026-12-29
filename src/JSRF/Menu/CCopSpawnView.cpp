@@ -96,12 +96,12 @@ inline void CCopSpawnView::PlaceCamera() {
 // only.
 void CCopSpawnView::DrawListFreezeCam(unsigned phase) {
 	switch (phase) {
-	case 0x14:
+	case eDRAWPHASE_AFTERCAMERA:
 		g_pMGameGLInterface->setViewport(&this->m_Viewport);
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 1.0f, 5000.0f);
 		g_lpActMan->DrawChildren();
 		break;
-	case 0x13:
+	case eDRAWPHASE_CAMERA:
 		if (g_texIndex != -1) {
 			g_texIndex = -1;
 			g_pMGameGLInterface->setRenderTargetFromArray(-1);

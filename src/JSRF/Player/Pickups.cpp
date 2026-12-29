@@ -67,7 +67,7 @@ inline void Appear(CActBase * act, BOOL * seen, float * fade);
 // Status: matching
 CPickupList::CPickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, OffCnt * pickupList) :
 	CActBase(lpParent, ActID, Flags) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0xC);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_OPAQUE1 | eACTFLAG_BLENDED1);
 	this->count = pickupList->count;
 	this->allocatedPickups = new Pickup[this->count];
 
@@ -233,7 +233,7 @@ void CPickupList::DrawListDefault(unsigned phase) {
 	UINT i;
 
 	switch (phase) {
-		case 0:
+		case eDRAWPHASE_OPAQUE1:
 			g_pMGameGLInterface->SetNormalizeNormals(TRUE);
 			g_pMGameGLInterface->SetAlphaTestEnable(FALSE);
 			for (i = 0; i < this->count; i++) {
@@ -294,7 +294,7 @@ void CPickupList::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->SetAlphaTestEnable(TRUE);
 			break;
 
-		case 1:
+		case eDRAWPHASE_BLENDED1:
 			g_pMGameGLInterface->SetNormalizeNormals(TRUE);
 			for (i = 0; i < this->count; i++) {
 				if (this->allocatedPickups[i].visible == FALSE ||
@@ -348,7 +348,7 @@ int CActBase::GetFadeInView(float * out) {
 // node id.
 CSpawnedGraffitiSoul::CSpawnedGraffitiSoul(CActBase * parent, eACTID index, eACTFLAG bitfieldValue, GraffitiSoul * soul) :
 	CActBase(parent, index, bitfieldValue) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x1004);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_OPAQUE1 | eACTFLAG_SORTED3);
 	this->soul = *soul;
 	this->regionHandle = g_stageRegions.FindRegion(&soul->position, -1);
 	this->animFrame = 0.0f;
@@ -405,7 +405,7 @@ void CSpawnedGraffitiSoul::DrawListDefault(unsigned phase) {
 	if (this->uncollected == FALSE) {
 		return;
 	}
-	if (phase == 0) {
+	if (phase == eDRAWPHASE_OPAQUE1) {
 		if (!g_stageRegions.IsVisible(this->regionHandle)) {
 			return;
 		}
@@ -415,7 +415,7 @@ void CSpawnedGraffitiSoul::DrawListDefault(unsigned phase) {
 		PopMatrix();
 	} else if (this->inView != FALSE) {
 		switch (phase) {
-			case 13:
+			case eDRAWPHASE_SORTED3:
 				PushMatrix();
 				TranslateCoord(&this->soul.position.x);
 				this->model->stage1VOffset = this->light;
@@ -426,7 +426,7 @@ void CSpawnedGraffitiSoul::DrawListDefault(unsigned phase) {
 				this->secondModel->Draw((Motion *)this->animation, this->animFrame);
 				PopMatrix();
 				break;
-			case 12: {
+			case eDRAWPHASE_DEPTH3: {
 				D3DVECTOR v;
 				TransformVertex(&v.x, &this->soul.position.x);
 				this->m_fZ = v.z;
@@ -503,7 +503,7 @@ eLANGUAGE Language::Get() {
 // Status: matching
 CMysteryTape::CMysteryTape(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, MysteryTapePlacement * param) :
 	CActBase(lpParent, ActID, Flags) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x1004);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_OPAQUE1 | eACTFLAG_SORTED3);
 	this->position = param->position;
 	this->flagIndex = param->flagIndex;
 	this->regionHandle = g_stageRegions.FindRegion(&this->position, -1);
@@ -566,7 +566,7 @@ void CMysteryTape::DrawListDefault(unsigned phase) {
 	if (this->notCollected == FALSE) {
 		return;
 	}
-	if (phase == 0) {
+	if (phase == eDRAWPHASE_OPAQUE1) {
 		if (!g_stageRegions.IsVisible(this->regionHandle)) {
 			return;
 		}
@@ -576,14 +576,14 @@ void CMysteryTape::DrawListDefault(unsigned phase) {
 		PopMatrix();
 	} else if (this->inView != FALSE) {
 		switch (phase) {
-			case 13:
+			case eDRAWPHASE_SORTED3:
 				PushMatrix();
 				TranslateCoord(&this->position.x);
 				this->model->stage1VOffset = this->light;
 				this->model->Draw((Motion *)this->animation, this->animFrame);
 				PopMatrix();
 				break;
-			case 12: {
+			case eDRAWPHASE_DEPTH3: {
 				D3DVECTOR v;
 				TransformVertex(&v.x, &this->position.x);
 				this->m_fZ = v.z;
@@ -689,12 +689,12 @@ void CMysteryTapeCollectView::Exec0FreezeCam() {
 // Slot 12 of the vtable: CCopSpawnView's method, folded into it at 0x0001E1A0.
 void CMysteryTapeCollectView::DrawListFreezeCam(unsigned phase) {
 	switch (phase) {
-	case 0x14:
+	case eDRAWPHASE_AFTERCAMERA:
 		g_pMGameGLInterface->setViewport(&this->m_Viewport);
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 1.0f, 5000.0f);
 		g_lpActMan->DrawChildren();
 		break;
-	case 0x13:
+	case eDRAWPHASE_CAMERA:
 		if (g_texIndex != -1) {
 			g_texIndex = -1;
 			g_pMGameGLInterface->setRenderTargetFromArray(-1);

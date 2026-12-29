@@ -130,18 +130,18 @@ void CMissile::Exec1Default() {
 void CMissile::DrawListDefault(unsigned phase) {
 	D3DVECTOR place;
 	switch (phase) {
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		this->headModel->alphaOverride = this->fade;
 		this->segmentModel->alphaOverride = this->fade;
 		this->endModel->alphaOverride = this->fade;
 		this->DrawTrail();
 		break;
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TranslateCoord(&this->segmentEnd.x);
 		TransformVertex(&place.x, NULL);
 		this->m_fZ = place.z;
 		break;
-	case 0:
+	case eDRAWPHASE_OPAQUE1:
 		if (!(this->contactFlags & 1)) {
 			TranslateCoord(&this->segmentEnd.x);
 			RotateY(this->segmentAngles[1] + 0x8000);
@@ -406,7 +406,7 @@ inline void CMissile::Nop0Arg() {
 // Makes the object for the mission object (parent: the action 9).
 void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * direction, int id) {
 	CActBase * parent = g_lpActMan->GetAction(eACTID_MISSION);
-	new CMissile(parent, (eACTID)-1, (eACTFLAG)0x104, position, direction, id);
+	new CMissile(parent, eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_OPAQUE1 | eACTFLAG_SORTED2), position, direction, id);
 }
 
 // Slot 15: a body that the linker folded into 0x000B3DE0

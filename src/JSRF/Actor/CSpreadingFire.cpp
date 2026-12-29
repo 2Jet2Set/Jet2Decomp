@@ -184,7 +184,7 @@ int CSpreadingFire::PickFlame() {
 // Makes the fire, a child of the mission.
 void __cdecl MakeSpreadingFire(D3DVECTOR * position, D3DVECTOR * direction) {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
-	new CSpreadingFire(mission, (eACTID)-1, (eACTFLAG)0, position, direction);
+	new CSpreadingFire(mission, eACTID_NOTINDEXED, eACTFLAG_NONE, position, direction);
 }
 
 // Address: 0x000DA6E0

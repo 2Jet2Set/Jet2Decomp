@@ -44,10 +44,10 @@ void CMarquee::Exec0Default() {
 // Inline: the body of 0x00115F40 (slot 3)
 inline void CMarquee::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0:
-	case 3:
-	case 5:
-	case 8:
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED1:
+	case eDRAWPHASE_OPAQUE2:
+	case eDRAWPHASE_SORTED2:
 		drawText(this->x, this->y2, 1.1f, 0xFFFFFFFF, 1.0f, 1.0f, this->text);
 	}
 }

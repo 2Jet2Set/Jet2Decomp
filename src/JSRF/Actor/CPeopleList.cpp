@@ -11,7 +11,7 @@ Object 0x000C3860-0x000C3B5F: the action CPeopleList (vtable 0x001CDD60).
 // A variant of 0x28 or more is skipped; the kinds 0x21 and 0x22 are birds.
 CPeopleList::CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BYTE * table)
 	: CActBase(lpParent, ActID, Flags) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x100);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_SORTED2);
 	PeopleElement * last;
 	g_lpActMan->GetAction(eACTID_PLAYER_MIN);   // the result is not used
 	this->first = NULL;

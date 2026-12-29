@@ -17,7 +17,7 @@ UINT getMissionFlags5Inverted();
 // g_stageRegions.
 CStage::CStage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, StageBin * stageBin) :
 	CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x20810C);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_OPAQUE1 | eACTFLAG_BLENDED1 | eACTFLAG_SORTED2 | eACTFLAG_SHADOW2 | eACTFLAG_NOPORTALCOPY);
 	this->stageFile = stageBin;
 	g_lpActMan->GetAction(eACTID_FILEMANAGER);
 	g_stageRegions.SetVisuals(this->stageFile->GetVisuals());
@@ -58,20 +58,20 @@ inline void CStage::DrawListFreezeCam(unsigned phase) {
 // Other values do nothing.
 void CStage::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0:
+	case eDRAWPHASE_OPAQUE1:
 		this->stageFile->DrawStatic();
 		break;
-	case 1:
+	case eDRAWPHASE_BLENDED1:
 		this->stageFile->DrawTransparent();
 		break;
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = this->stageFile->ListSorted();
 		break;
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		this->stageFile->DrawSorted();
 		break;
-	case 17:
-	case 18:
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
 		if (getMissionFlags5Inverted() & 0x100) {
 			this->stageFile->DrawOwnMatrix();
 		}

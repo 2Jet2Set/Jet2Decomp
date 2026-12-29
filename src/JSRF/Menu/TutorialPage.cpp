@@ -73,8 +73,8 @@ CTutorialPage::CTutorialPage(CActBase * parent, eACTID index, UINT bitfieldValue
 void CTutorialPage::DrawListDefault(unsigned pass) {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (pass) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
@@ -136,7 +136,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 		drawText(90.0f, 88.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_tutorialLabels[g_Language.Get()][this->selected]);
 		drawText(290.0f, 256.0f, 1.1f, 0xFF000000, 0.8f, 0.8f, tutorialNames[g_Language.Get()][this->selected]);
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

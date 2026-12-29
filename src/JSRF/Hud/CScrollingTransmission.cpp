@@ -86,10 +86,10 @@ CScrollingTransmission::~CScrollingTransmission() {
 // by the viewport, under a sprite; passes 2 and 7 sort it in front.
 void CScrollingTransmission::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0:
-	case 3:
-	case 5:
-	case 8:
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED1:
+	case eDRAWPHASE_OPAQUE2:
+	case eDRAWPHASE_SORTED2:
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		if (this->sprite != NULL && this->text != NULL) {
 			BOOL blend = g_alphaBlendEnabled;
@@ -132,8 +132,8 @@ void CScrollingTransmission::DrawListDefault(unsigned phase) {
 		}
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		break;
-	case 2:
-	case 7:
+	case eDRAWPHASE_DEPTH1:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 0.5f;
 		break;
 	}

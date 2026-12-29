@@ -149,11 +149,11 @@ int __cdecl PlayFireKaijinSound(int event, D3DVECTOR * soundPosition) {
 void CFireKaijin::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->viewSphere.z;
 		break;
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		if (this->releasePoint != 0) {
 			g_missionGeometry->ReleasePoint(&this->point);
 			this->releasePoint = 0;
@@ -206,11 +206,11 @@ void CFireKaijin::Draw(unsigned phase) {
 void CFireKaijin::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->viewSphere.z;
 		break;
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		PushMatrix();
 		RotateY(this->owner->angles.y + 0x8000);
@@ -893,7 +893,7 @@ found:
 // Status: matching
 void __cdecl MakeFireKaijin(CMissionObject * owner, MissionRecord * record) {
 	CFireKaijin * machine = new CFireKaijin(owner);
-	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | 0x100);
+	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | eACTFLAG_SORTED2);
 	machine->owner = owner;
 	machine->points = (RoutePoint *)record->data;
 	machine->count = record->count;

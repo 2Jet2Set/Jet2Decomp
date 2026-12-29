@@ -404,7 +404,7 @@ void CSysTagManager::TransformTag(CSysTagManagerChild * tag) {
 // Status: matching
 Tag::Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT stageID, UINT tagIndex, TagData * binData) :
 	CActBase(lpParent, ActID, (eACTFLAG)Flags) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x84);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_OPAQUE1 | eACTFLAG_BLENDED2);
 	this->mssnID = mssnID;
 	this->stageID = stageID;
 	this->tagIndex = tagIndex;
@@ -575,7 +575,7 @@ void Tag::Exec0Default() {
 // Status: matching
 void Tag::DrawListDefault(unsigned phase) {
 	if (g_stageRegions.IsVisible(this->regionHandle) != 0) {
-		if (phase == 0) {
+		if (phase == eDRAWPHASE_OPAQUE1) {
 			this->RegisterView();
 		}
 		this->DrawPaint(phase);
@@ -679,7 +679,7 @@ void Tag::UpdateViews() {
 // Pass 6: writes the state of every mark into the tag's paint and draws it, then the marks as the current camera
 // sees them.
 void Tag::DrawPaint(UINT phase) {
-	if (phase != 6) {
+	if (phase != eDRAWPHASE_BLENDED2) {
 		return;
 	}
 	CSysTagManagerChild * tag = g_lpTagManager.FindTag(this->managerTagId);

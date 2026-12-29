@@ -45,7 +45,7 @@ CMessageWindow::CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	switch (this->row) {
 	case 0:
 		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0);
-		new CCharacterIcon(this, (eACTID)-1, (eACTFLAG)0x100, this->iconCharacter);
+		new CCharacterIcon(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->iconCharacter);
 		break;
 	case 1:
 		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 1);
@@ -78,22 +78,22 @@ void CMessageWindow::Exec0Default() {
 		this->messageBox = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 		switch (this->row) {
 		case 0:
-			new CTextBox(this, this->messageBox, (eACTFLAG)4, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0);
+			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0);
 			break;
 		case 1:
-			new CTextBox(this, this->messageBox, (eACTFLAG)4, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0, this->text, this->charDelay, this->canSkip, this->choices, 0);
+			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0, this->text, this->charDelay, this->canSkip, this->choices, 0);
 			break;
 		case 2:
-			new CTextBox(this, this->messageBox, (eACTFLAG)4, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0xC0000000);
+			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0xC0000000);
 			break;
 		case 3:
-			new CTextBox(this, this->messageBox, (eACTFLAG)4, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0);
+			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0);
 			break;
 		case 4:
-			new CTextBox(this, this->messageBox, (eACTFLAG)4, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0);
+			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0);
 			break;
 		case 5:
-			new CTextBox(this, this->messageBox, (eACTFLAG)4, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0x80000000);
+			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0x80000000);
 			break;
 		}
 		break;
@@ -130,10 +130,10 @@ void CMessageWindow::Exec0Default() {
 // 0); passes 2 and 7 sort it in front.
 void CMessageWindow::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0:
-	case 3:
-	case 5:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED1:
+	case eDRAWPHASE_OPAQUE2:
+	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		if (this->sprite != NULL) {
 			BOOL blend = g_alphaBlendEnabled;
@@ -157,8 +157,8 @@ void CMessageWindow::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		break;
 	}
-	case 2:
-	case 7:
+	case eDRAWPHASE_DEPTH1:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 0.5f;
 		break;
 	}
@@ -192,7 +192,7 @@ void CMessageWindow::SetButtonPrompt(int enabled) {
 		place.z = 0.0f;
 		if (this->buttonPrompt == 0) {
 			this->buttonPrompt = g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CSpriteChild(this, (eACTID)this->buttonPrompt, (eACTFLAG)0x100, 0, -1, 0x69, 0x11, &place, NULL, NULL, NULL, 0.0f, 0);
+			new CSpriteChild(this, (eACTID)this->buttonPrompt, eACTFLAG_SORTED2, 0, -1, 0x69, 0x11, &place, NULL, NULL, NULL, 0.0f, 0);
 		}
 	} else {
 		if (this->buttonPrompt != eACTID_ACTSEQUENCE) {

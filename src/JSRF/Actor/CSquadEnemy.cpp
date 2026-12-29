@@ -32,7 +32,7 @@ static D3DVECTOR g_footOffsets[3] = { { -3.0f, 0.0f, -8.0f }, { 3.0f, 0.0f, -8.0
 // Status: matching
 CSquadEnemy::CSquadEnemy(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CActBase(lpParent, ActID, Flags) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x100);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_SORTED2);
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0);
 	if (file != NULL) {
 		this->shadowModel = file->models[0];
@@ -179,11 +179,11 @@ void CSquadEnemy::Exec1Default() {
 void CSquadEnemy::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
 		this->m_fZ = this->sphere.z;
 		break;
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		if (this->releasePoint != 0) {
 			g_missionGeometry->ReleasePoint(&this->point);
 			this->releasePoint = 0;
@@ -249,11 +249,11 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 void CSquadEnemy::DrawListFreezeCam(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
 		this->m_fZ = this->sphere.z;
 		break;
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		PushMatrix();
 		RotateY(this->angles.y + 0x8000);
 		if ((this->flags & 0x2000000) || this->state == 0x17) {

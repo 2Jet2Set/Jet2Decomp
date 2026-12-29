@@ -70,10 +70,10 @@ void CCharacterIcon::Exec0Default() {
 // Passes 0, 3, 5 and 8 draw the icon and the sprite; passes 7 sorts it in front.
 void CCharacterIcon::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0:
-	case 3:
-	case 5:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED1:
+	case eDRAWPHASE_OPAQUE2:
+	case eDRAWPHASE_SORTED2: {
 		BOOL blend = g_alphaBlendEnabled;
 		if (g_alphaBlendEnabled != TRUE) {
 			g_alphaBlendEnabled = TRUE;
@@ -97,7 +97,7 @@ void CCharacterIcon::DrawListDefault(unsigned phase) {
 		}
 		break;
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

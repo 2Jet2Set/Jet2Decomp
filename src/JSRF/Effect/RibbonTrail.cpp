@@ -289,7 +289,7 @@ void CRibbonTrail::RemoveDying(UINT index) {
 // Status: matching
 // Makes the ribbon action.
 void MakeRibbon(CActBase * lpParent, eACTID ActID, TrailParam * param) {
-	new CRibbonTrail(lpParent, ActID, (eACTFLAG)0x2000, param);
+	new CRibbonTrail(lpParent, ActID, eACTFLAG_AFTERSORTED3, param);
 }
 
 // Address: 0x000146E0

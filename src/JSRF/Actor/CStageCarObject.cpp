@@ -215,7 +215,7 @@ inline CSysTagManagerChild * CSysTagManager::find(UINT id) {
 void CStageCarObject::DrawListDefault(unsigned phase) {
 	if (this->handle != -1 && g_stageRegions.IsVisible(this->handle)) {
 		switch (phase) {
-		case 3: {
+		case eDRAWPHASE_SORTED1: {
 			PushMatrix();
 			LoadMatrix(this->matrix);
 			UINT j = 0;
@@ -263,7 +263,7 @@ void CStageCarObject::DrawListDefault(unsigned phase) {
 			}
 			break;
 		}
-		case 2:
+		case eDRAWPHASE_DEPTH1:
 			PushMatrix();
 			TranslateCoord(&this->position.x);
 			RotateCoord(this->angles, 0);

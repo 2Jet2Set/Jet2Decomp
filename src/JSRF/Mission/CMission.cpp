@@ -1376,7 +1376,7 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 		g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 0);
 		((StageBin *)stageFile)->SetKeyHandles();
 		g_CarriedBall.Reset();
-		new CStageObjectManager(this, eACTID_STAGEOBJECTMANAGER, (eACTFLAG)0, -1);
+		new CStageObjectManager(this, eACTID_STAGEOBJECTMANAGER, eACTFLAG_NONE, -1);
 		UINT * dst = profKModeSettings;
 		dst[0] = g_profKModeSettings[bin->professorKMode][0];
 		dst[1] = g_profKModeSettings[bin->professorKMode][1];
@@ -1581,7 +1581,7 @@ void CMission::WaitStage1() {
 // Status: matching
 // Plays the event of the blocking command (id 0x1DDB) and waits for it (state 0x13).
 void CMission::StartEvent() {
-	new Event(this, eACTID_EVENT, (eACTFLAG)0x20, currentBlockingCmd->args[0].i);
+	new Event(this, eACTID_EVENT, eACTFLAG_AFTERSORTED1, currentBlockingCmd->args[0].i);
 	SkipPlayerInputs();
 	nextSwitcherFunction = 0x13;
 }
@@ -1687,7 +1687,7 @@ void CMission::StartTalkEvent() {
 		PopMatrix();
 		state->TurnTowards(&translation, 7, 0);
 	}
-	new CTalkEvent(this, eACTID_TALKEVENT, (eACTFLAG)0x10, currentBlockingCmd->args[0].i,
+	new CTalkEvent(this, eACTID_TALKEVENT, eACTFLAG_SORTED1, currentBlockingCmd->args[0].i,
 		((TalkCharacter *)bin->talkCharacters.offset.p)[currentBlockingCmd->args[1].i].event,
 		(float *)((TalkCharacter *)bin->talkCharacters.offset.p)[currentBlockingCmd->args[1].i].matrix,
 		yesNoResponses);
@@ -4256,7 +4256,7 @@ void CMission::CreateStage() {
 	if (child != NULL) {
 		child->InitSingletons();
 	}
-	CStage * stage = new CStage(this, (eACTID)-1, (eACTFLAG)0, (StageBin *)stageFile);
+	CStage * stage = new CStage(this, eACTID_NOTINDEXED, eACTFLAG_NONE, (StageBin *)stageFile);
 	g_SaveData.ResetTimer(eTIMER_MISSION);
 	if (resources != NULL) {
 		delete resources;
@@ -5644,7 +5644,7 @@ void resolveMissionBinPtrs(MissionBin * mssn) {
 void __cdecl MissionCreate(UINT chapter, UINT idDigits34, BOOL loadOnly) {
 	CMissionManager * mgr = (CMissionManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGER);
 	if (mgr != NULL) {
-		new CMission(mgr, eACTID_MISSION, (eACTFLAG)0, chapter, idDigits34, loadOnly);
+		new CMission(mgr, eACTID_MISSION, eACTFLAG_NONE, chapter, idDigits34, loadOnly);
 		mgr->missionActID = eACTID_MISSION;
 	}
 }
@@ -5655,7 +5655,7 @@ void __cdecl MissionCreate(UINT chapter, UINT idDigits34, BOOL loadOnly) {
 void __cdecl createNextMission(UINT chapter, UINT mssnDigits34, BOOL loadOnly) {
 	CMissionManager * mgr = (CMissionManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGER);
 	if (mgr != NULL) {
-		new CMission(mgr, eACTID_NEXTMISSION, (eACTFLAG)0, chapter, mssnDigits34, loadOnly);
+		new CMission(mgr, eACTID_NEXTMISSION, eACTFLAG_NONE, chapter, mssnDigits34, loadOnly);
 		mgr->missionActID = eACTID_NEXTMISSION;
 	}
 }
@@ -5900,18 +5900,18 @@ static inline void DeleteManager(CMissionManager * self) {
 // key recorder) and clears the per-player allocations and their globals.
 CMissionManager::CMissionManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag)
 	: CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x20000);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_DRAWAFTERCAMERAS);
 	this->resetPlayerGlobals = 0;
 	new CPlayerSlots(this, eACTID_PLAYERSLOTS, eFLAGLIST_MISSION);
-	new CLightingAction(this, eACTID_LIGHTINGACTION, (eACTFLAG)0);
-	new CEffectManager(this, eACTID_EFFECTMANAGER, (eACTFLAG)0x20, 1);
+	new CLightingAction(this, eACTID_LIGHTINGACTION, eACTFLAG_NONE);
+	new CEffectManager(this, eACTID_EFFECTMANAGER, eACTFLAG_AFTERSORTED1, 1);
 	new CMessageWindowManager(this, eACTID_MESSAGEWINDOWMANAGER,
 		(eACTFLAG)(eACTFLAG_DRAWLAST | eACTFLAG_NODRAWLIST | eACTFLAG_CAMERA));
 	new CMissionOverlay(this, eACTID_MISSIONOVERLAY,
 		(eACTFLAG)(eACTFLAG_DRAWLAST | eACTFLAG_NODRAWLIST | eACTFLAG_CAMERA));
-	new CMissionObjectManager(this, eACTID_MISSIONOBJECTMANAGER, (eACTFLAG)0);
-	new CStageSoundQueue(this, eACTID_STAGESOUNDQUEUE, (eACTFLAG)0);
-	new CSoundSources(this, eACTID_SOUNDSOURCES, (eACTFLAG)0);
+	new CMissionObjectManager(this, eACTID_MISSIONOBJECTMANAGER, eACTFLAG_NONE);
+	new CStageSoundQueue(this, eACTID_STAGESOUNDQUEUE, eACTFLAG_NONE);
+	new CSoundSources(this, eACTID_SOUNDSOURCES, eACTFLAG_NONE);
 	this->missionActID = 9;
 	switch (g_lpActMan->GetGlobal((eGLOBAL)0xB)) {
 	case 0:
@@ -6336,7 +6336,7 @@ void __fastcall missionSteps::startTitleDemo(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	if (FileCheck(eFILETYPE_TITLE, 0)) {
 		mgr->titleFileLoaded = 1;
-		new CPlayDemo(manager, eACTID_PLAYDEMO, (eACTFLAG)0, 0);
+		new CPlayDemo(manager, eACTID_PLAYDEMO, eACTFLAG_NONE, 0);
 		mgr->execSwitchValue = 0x14;
 	}
 }
@@ -6907,7 +6907,7 @@ CharPreviewTexture::~CharPreviewTexture() {
 // Pass 0x13 of the shown preview: selects the render target of the texture
 // fromActMan names, clears it and draws the children from the camera.
 void CharPreviewTexture::DrawListDefault(unsigned phase) {
-	if (cameraActive != 0 && phase == 0x13) {
+	if (cameraActive != 0 && phase == eDRAWPHASE_CAMERA) {
 		if (g_texIndex != g_textureSlots.getTexIndex(fromActMan)) {
 			g_texIndex = g_textureSlots.getTexIndex(fromActMan);
 			g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(fromActMan));
@@ -7138,7 +7138,7 @@ void CharPreviewView::DrawListDefault(unsigned phase) {
 		return;
 	}
 	switch (phase) {
-	case 0x14: {
+	case eDRAWPHASE_AFTERCAMERA: {
 		g_pMGameGLInterface->setViewport(NULL);
 		CharPreviewTexture * preview = (CharPreviewTexture *)g_lpActMan->GetAction(eACTID_CHARPREVIEWTEXTURE);
 		if (preview != NULL) {
@@ -7160,7 +7160,7 @@ void CharPreviewView::DrawListDefault(unsigned phase) {
 		}
 		break;
 	}
-	case 0x13:
+	case eDRAWPHASE_CAMERA:
 		if (g_texIndex != -1) {
 			g_texIndex = -1;
 			g_pMGameGLInterface->setRenderTargetFromArray(-1);
@@ -7251,7 +7251,7 @@ void CSelectedCharCamera::Exec0Default() {
 // Address: 0x00050A30
 // Status: matching
 void CSelectedCharCamera::DrawListDefault(unsigned phase) {
-	if (cameraActive != 0 && phase == 0x13) {
+	if (cameraActive != 0 && phase == eDRAWPHASE_CAMERA) {
 		g_pMGameGLInterface->SetProjection(cameraFov, 1.0f, 5000.0f);
 		LookAt(cameraPosition, cameraTarget, cameraRoll);
 		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)cameraPosition);
@@ -7268,7 +7268,7 @@ CCanThrow::CCanThrow(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, D3DVECT
 	state = 0;
 	this->pos = pos;
 	this->rotation = rotation;
-	childActID = (eACTID)-1;
+	childActID = eACTID_NOTINDEXED;
 	standIn = new CPlayerStandIn(g_lpActMan->GetGlobal((eGLOBAL)0xD), this->pos, this->rotation, 0);
 }
 
@@ -7365,7 +7365,7 @@ void CThrownCan::Exec0Event() {
 // Address: 0x00050CC0
 // Status: matching
 void CThrownCan::DrawListEvent(unsigned phase) {
-	if (phase == 0) {
+	if (phase == eDRAWPHASE_OPAQUE1) {
 		PushMatrix();
 		TranslateCoord((float *)&position);
 		RotateX(angles[0]);
@@ -7421,7 +7421,7 @@ void CCanThrowCamera::DrawListEvent(unsigned phase) {
 			cameraActive = 1;
 		}
 	}
-	if (cameraActive != 0 && phase == 0x13) {
+	if (cameraActive != 0 && phase == eDRAWPHASE_CAMERA) {
 		g_pMGameGLInterface->setViewport(NULL);
 		g_pMGameGLInterface->SetProjection(cameraFov, 1.0f, 5000.0f);
 		LookAt(cameraPosition, cameraTarget, cameraRoll);
@@ -7477,7 +7477,7 @@ void CCanFlight::Exec0Event() {
 // Address: 0x00050F00
 // Status: matching
 void CCanFlight::DrawListEvent(unsigned phase) {
-	if (phase == 0) {
+	if (phase == eDRAWPHASE_OPAQUE1) {
 		PushMatrix();
 		TranslateCoord((float *)&position);
 		RotateCoord(angles, 0);
@@ -7550,7 +7550,7 @@ void CCanFlightCamera::Exec1Event() {
 // Address: 0x00051130
 // Status: matching
 void CCanFlightCamera::DrawListEvent(unsigned phase) {
-	if (phase == 0x13) {
+	if (phase == eDRAWPHASE_CAMERA) {
 		g_pMGameGLInterface->setViewport(NULL);
 		g_pMGameGLInterface->SetProjection(cameraFov, 1.0f, 5000.0f);
 		LookAt(cameraPosition, cameraTarget, cameraRoll);
@@ -7570,7 +7570,7 @@ CCanCatch::CCanCatch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTO
 	state = 0;
 	this->pos = pos;
 	this->rotation = rotation;
-	childActID = (eACTID)-1;
+	childActID = eACTID_NOTINDEXED;
 	standIn = new CPlayerStandIn(g_lpActMan->GetGlobal((eGLOBAL)0xD), this->pos, this->rotation, 0);
 	childActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONCHILD_MIN, eACTID_MISSIONCHILD_MAX);
 	float flightStart[3] = { 0.0f, 52.77778f, 0.0f };
@@ -7680,7 +7680,7 @@ void CFallingCan::Exec0Event() {
 // Address: 0x00051420
 // Status: matching
 void CFallingCan::DrawListEvent(unsigned phase) {
-	if (phase == 0) {
+	if (phase == eDRAWPHASE_OPAQUE1) {
 		PushMatrix();
 		TranslateCoord((float *)&position);
 		RotateCoord(angles, 0);
@@ -7739,7 +7739,7 @@ void CCanCatchCamera::Exec1Event() {
 // Address: 0x000515B0
 // Status: matching
 void CCanCatchCamera::DrawListEvent(unsigned phase) {
-	if (cameraActive != 0 && phase == 0x13) {
+	if (cameraActive != 0 && phase == eDRAWPHASE_CAMERA) {
 		g_pMGameGLInterface->setViewport(NULL);
 		g_pMGameGLInterface->SetProjection(cameraFov, 1.0f, 5000.0f);
 		LookAt(cameraPosition, cameraTarget, cameraRoll);
@@ -8633,7 +8633,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		break;
 	}
 	case CMD_SHOWCHARSELECT: {
-		new CCharacterSelect(this, eACTID_CHARACTERSELECT, (eACTFLAG)0,
+		new CCharacterSelect(this, eACTID_CHARACTERSELECT, eACTFLAG_NONE,
 			&((OffCnt *)bin->characterPreviewLists.offset.p)[cmd->args[0].i],
 			(Coordinates *)bin->coordinates.offset.p,
 			&((BinPlayerPath *)bin->playerPaths.offset.p)[cmd->args[1].i], &((BinPlayerPath *)bin->playerPaths.offset.p)[cmd->args[2].i], &((BinPlayerPath *)bin->playerPaths.offset.p)[cmd->args[3].i]);

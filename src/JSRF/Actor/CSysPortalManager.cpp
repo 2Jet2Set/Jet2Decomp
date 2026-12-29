@@ -60,7 +60,7 @@ void CMessageBox::Exec0Default() {
 // one shown.
 void ShowMessage(char * msg, int timeout, DWORD flags, int controller) {
 	if (g_lpActMan->GetAction(eACTID_MESSAGEBOX) == NULL) {
-		new CMessageBox(g_lpActMan->GetAction(eACTID_ACTSEQUENCE), eACTID_MESSAGEBOX, (eACTFLAG)0x10003, msg, timeout, flags, controller);
+		new CMessageBox(g_lpActMan->GetAction(eACTID_ACTSEQUENCE), eACTID_MESSAGEBOX, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), msg, timeout, flags, controller);
 	} else {
 		CMessageBox * box = (CMessageBox *)g_lpActMan->GetAction(eACTID_MESSAGEBOX);
 		if (box != NULL) {

@@ -294,8 +294,8 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 	this->regionVisible = 1;
 	BOOL blend = g_alphaBlendEnabled;
 	switch (phase) {
-	case 0:
-	case 5:
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_OPAQUE2:
 		if (this->models[this->anim] != NULL) {
 			this->models[this->anim]->stage1VOffset = this->lightValue;
 			if ((this->data.flags & 0x80000000) && g_alphaBlendEnabled != TRUE) {
@@ -314,8 +314,8 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 			}
 		}
 		break;
-	case 3:
-	case 8:
+	case eDRAWPHASE_SORTED1:
+	case eDRAWPHASE_SORTED2:
 		if (!(this->data.flags & 0x40000000)) {
 			if (this->visibility != 2 && this->visibility != 3 && this->models[this->anim] != NULL) {
 				if ((this->data.flags & 0x80000000) && g_alphaBlendEnabled != TRUE) {
@@ -362,8 +362,8 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 			}
 		}
 		break;
-	case 2:
-	case 7:
+	case eDRAWPHASE_DEPTH1:
+	case eDRAWPHASE_DEPTH2:
 		PushMatrix();
 		TranslateCoord(&this->position.x);
 		RotateCoord(this->angles, 0);

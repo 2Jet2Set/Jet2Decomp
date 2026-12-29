@@ -21,9 +21,9 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	CActBase(lpParent, ActID, ActFlag)
 {
 	int i;
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x200);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
 	this->cursor = 0;
-	this->childId = (eACTID)-1;
+	this->childId = eACTID_NOTINDEXED;
 	this->state = 0;
 	this->counter = 0;
 	this->tagSize = 0;
@@ -74,7 +74,7 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 			this->layers[i][j].id = -1;
 		}
 	}
-	new CGraffitiCamera(this, eACTID_GRAFFITICAMERA, (eACTFLAG)1);
+	new CGraffitiCamera(this, eACTID_GRAFFITICAMERA, eACTFLAG_CAMERA);
 	if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
 		g_textureOps[0] = eTEXTUREOP_MODULATE;
 		g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
@@ -352,7 +352,7 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 	DWORD material;
 	g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
 	g_lpActMan->GetAction(eACTID_GRAFFITICAMERA);
-	if (phase != 9) {
+	if (phase != eDRAWPHASE_AFTERSORTED2) {
 		return;
 	}
 	switch (this->state) {
@@ -591,17 +591,17 @@ void CGraffitiMenu::Exec0Default() {
 			this->state = 5;
 			switch (this->cursor) {
 			case 0:
-				new CGraffitiPicker(this, eACTID_GRAFFITIPICKER, (eACTFLAG)0x300);
+				new CGraffitiPicker(this, eACTID_GRAFFITIPICKER, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2));
 				this->childId = eACTID_GRAFFITIPICKER;
 				this->wallShown[9] = 1;
 				return;
 			case 1:
-				new CGraffitiCreator(this, eACTID_GRAFFITICREATOR, (eACTFLAG)0x300);
+				new CGraffitiCreator(this, eACTID_GRAFFITICREATOR, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2));
 				this->wallShown[10] = 1;
 				this->childId = eACTID_GRAFFITICREATOR;
 				return;
 			case 2:
-				new CGraffitiTagBoard(this, eACTID_GRAFFITITAGBOARD, (eACTFLAG)0x300);
+				new CGraffitiTagBoard(this, eACTID_GRAFFITITAGBOARD, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2));
 				this->childId = eACTID_GRAFFITITAGBOARD;
 				this->wallShown[11] = 1;
 				return;
@@ -631,7 +631,7 @@ void CGraffitiMenu::Exec0Default() {
 		}
 		break;
 	case 6:
-		new CGraffitiCreator(this, eACTID_GRAFFITICREATOR, (eACTFLAG)0x300);
+		new CGraffitiCreator(this, eACTID_GRAFFITICREATOR, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2));
 		this->childId = eACTID_GRAFFITICREATOR;
 		this->state = 7;
 		return;

@@ -75,9 +75,9 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 			StageObjectPlacement * placements0 = NULL;
 			StageObjectPlacement * placements2 = NULL;
 			StageObjectPlacement * placements7 = NULL;
-			this->actIDs0 = (eACTID)-1;
-			this->actIDs2 = (eACTID)-1;
-			this->actIDs7 = (eACTID)-1;
+			this->actIDs0 = eACTID_NOTINDEXED;
+			this->actIDs2 = eACTID_NOTINDEXED;
+			this->actIDs7 = eACTID_NOTINDEXED;
 			this->count0 = 0;
 			this->count2 = 0;
 			this->count7 = 0;
@@ -403,8 +403,8 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 	this->regionVisible = 1;
 	if (this->state != 10) {
 		switch (phase) {
-		case 3:
-		case 8:
+		case eDRAWPHASE_SORTED1:
+		case eDRAWPHASE_SORTED2:
 			if (this->visibility != 2 && this->visibility != 3 && this->model != NULL) {
 				this->model->stage1VOffset = this->lightValue;
 				if (this->visibility == 1) {
@@ -421,8 +421,8 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 				}
 			}
 			break;
-		case 2:
-		case 7:
+		case eDRAWPHASE_DEPTH1:
+		case eDRAWPHASE_DEPTH2:
 			PushMatrix();
 			TranslateCoord(&this->position.x);
 			RotateCoord(this->angles, 0);

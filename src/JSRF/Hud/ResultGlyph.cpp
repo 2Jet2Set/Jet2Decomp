@@ -71,8 +71,8 @@ void CResultCounters::DrawListDefault(unsigned phase) {
 	TextGlyph glyph;
 	char text[3];
 	switch (phase) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		if (g_texIndexPerStage[0] != this->texIndex) {
 			g_texIndexPerStage[0] = this->texIndex;
 			g_pMGameGLInterface->setTextureByIndex(0,this->texIndex);
@@ -173,7 +173,7 @@ void CResultCounters::DrawListDefault(unsigned phase) {
 		}
 		break;
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

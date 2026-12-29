@@ -131,16 +131,16 @@ void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind) {
 	}
 	switch (kind) {
 	case 0:
-		new CLargeExplosion(parent, (eACTID)-1, (eACTFLAG)0, position);
+		new CLargeExplosion(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position);
 		break;
 	case 1:
-		new CSmallExplosion(parent, (eACTID)-1, (eACTFLAG)0, position);
+		new CSmallExplosion(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position);
 		break;
 	case 2:
-		new CLargeExplosion2(parent, (eACTID)-1, (eACTFLAG)0, position);
+		new CLargeExplosion2(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position);
 		break;
 	case 3:
-		new CSmallExplosion2(parent, (eACTID)-1, (eACTFLAG)0, position);
+		new CSmallExplosion2(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position);
 		break;
 	}
 }

@@ -51,7 +51,7 @@ inline void CRailSlider::DrawListUncoveredPause(unsigned phase) {
 // Address: 0x000F3FE0
 // Status: matching
 void CRailSlider::DrawListDefault(unsigned phase) {
-	if (phase == 8) {
+	if (phase == eDRAWPHASE_SORTED2) {
 		if (this->state > 0) {
 			TranslateCoord(&this->position.x);
 			RotateY(this->angle + 0x8000);
@@ -68,7 +68,7 @@ void CRailSlider::DrawListDefault(unsigned phase) {
 // Address: 0x000F4050
 // Status: matching
 void CRailSlider::DrawListFreezeCam(unsigned phase) {
-	if (phase == 8) {
+	if (phase == eDRAWPHASE_SORTED2) {
 		if (this->state > 0) {
 			TranslateCoord(&this->position.x);
 			RotateY(this->angle + 0x8000);
@@ -185,7 +185,7 @@ void __cdecl MakeRailSlider(D3DVECTOR * position, D3DVECTOR * direction) {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	int id = g_lpActMan->GetFreeActionID(eACTID_EFFECT_MIN, eACTID_EFFECT_MAX);
 	if (id >= 0) {
-		new CRailSlider(mission, (eACTID)id, (eACTFLAG)0x100, position, direction);
+		new CRailSlider(mission, (eACTID)id, eACTFLAG_SORTED2, position, direction);
 	}
 }
 

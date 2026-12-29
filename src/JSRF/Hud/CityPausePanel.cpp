@@ -116,9 +116,9 @@ void CMissionMap::DrawListDefault(unsigned pass) {
         g_pMGameGLInterface->SetProjection(0x3555, 1.0f, 4000.0f);
         g_lpActMan->DrawChildren();
         switch (pass) {
-        case 0:
-        case 8:
-        case 0x13: {
+        case eDRAWPHASE_OPAQUE1:
+        case eDRAWPHASE_SORTED2:
+        case eDRAWPHASE_CAMERA: {
             g_pMGameGLInterface->SetDepthBias(0.0f);
             PushIdentityMatrix();
             TranslateCoord(&this->position.x);
@@ -150,7 +150,7 @@ void CMissionMap::DrawListDefault(unsigned pass) {
             g_pMGameGLInterface->SetDepthBias(0.0f);
             break;
         }
-        case 7:
+        case eDRAWPHASE_DEPTH2:
             this->m_fZ = 5.0f;
             break;
         }
@@ -243,8 +243,8 @@ void CCityPausePanel::Exec0CoveredPause() {
 void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     switch (pass) {
-    case 0:
-    case 8: {
+    case eDRAWPHASE_OPAQUE1:
+    case eDRAWPHASE_SORTED2: {
         int alpha = rint(this->timer * 255.0f);
         PushIdentityMatrix();
         TranslateCoord(&this->position.x);
@@ -335,7 +335,7 @@ void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
         drawText(576.0f - width, 410.0f, 1.1f, -1, 0.8f, 0.8f, g_pausePanelTexts[g_Language.Get()][owner->GetPageSelection(0)]);
         break;
     }
-    case 7:
+    case eDRAWPHASE_DEPTH2:
         this->m_fZ = 1.0f;
         break;
     }

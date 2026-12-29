@@ -305,13 +305,13 @@ void CPauseScreen::ShowMap(int kind, BOOL create) {
 		case 0:
 			if (this->children[1] == 0) {
 				this->children[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CPauseMap(g_lpActMan->GetAction(eACTID_MISSION), this->children[1], (eACTFLAG)0x10003);
+				new CPauseMap(g_lpActMan->GetAction(eACTID_MISSION), this->children[1], (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST));
 			}
 			break;
 		case 1:
 			if (this->children[2] == 0) {
 				this->children[2] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CCityMap(g_lpActMan->GetAction(eACTID_MISSION), this->children[2], (eACTFLAG)0x10003);
+				new CCityMap(g_lpActMan->GetAction(eACTID_MISSION), this->children[2], (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST));
 			}
 			break;
 		}
@@ -361,7 +361,7 @@ void CPauseScreen::ShowStageGoals(int stage, DWORD stageFlags, BOOL create) {
 			}
 		}
 		this->children[4] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-		new CStageGoalsPage(this, this->children[4], (eACTFLAG)0x10003, stage, stageFlags);
+		new CStageGoalsPage(this, this->children[4], (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), stage, stageFlags);
 	} else {
 		if (g_lpActMan->GetAction(this->children[4]) != NULL) {
 			child = g_lpActMan->GetAction(this->children[4]);
@@ -416,7 +416,7 @@ void SetPauseMenuFlag(int kind, BOOL set) {
 // Address: 0x00078080
 // Status: matching
 void CreateUncoveredPause(CActBase * lpParent) {
-	new CUncoveredPauseMenu(lpParent, eACTID_PAUSESCREEN, (eACTFLAG)0x10003, 1);
+	new CUncoveredPauseMenu(lpParent, eACTID_PAUSESCREEN, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), 1);
 	g_lpActMan->setUncoveredPauseNextFrame(TRUE);
 }
 
@@ -514,14 +514,14 @@ void CPauseScreen::SetPageChildren(int kind, BOOL create) {
 			if (this->children[0] == 0) {
 				this->children[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 				if (this->mode != 2) {
-					new CCityPausePanel(this, this->children[0], (eACTFLAG)0x100);
+					new CCityPausePanel(this, this->children[0], eACTFLAG_SORTED2);
 				} else {
-					new CMissionPausePanel(this, this->children[0], (eACTFLAG)0x100);
+					new CMissionPausePanel(this, this->children[0], eACTFLAG_SORTED2);
 				}
 			}
 			if (this->children[3] == 0 && this->pauseOptions != NULL && this->pauseOptions->pauseMarquee != NULL) {
 				this->children[3] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CScrollingText(this, this->children[3], (eACTFLAG)0x100, 5.0f, 50.0f, 2.0f, this->pauseOptions->pauseMarquee);
+				new CScrollingText(this, this->children[3], eACTFLAG_SORTED2, 5.0f, 50.0f, 2.0f, this->pauseOptions->pauseMarquee);
 			}
 		} else {
 			this->ShowMap(this->shownMap, FALSE);
@@ -551,7 +551,7 @@ void CPauseScreen::SetPageChildren(int kind, BOOL create) {
 		if (create) {
 			if (this->children[5] == 0) {
 				this->children[5] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CCharacterPortraits(this, this->children[5], (eACTFLAG)0x100);
+				new CCharacterPortraits(this, this->children[5], eACTFLAG_SORTED2);
 			}
 		} else {
 			if (this->children[5] != 0) {

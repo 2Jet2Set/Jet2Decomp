@@ -722,7 +722,7 @@ void CLensFlare::Exec1Event() {
 // depth.
 void CLensFlare::DrawListDefault(unsigned drawPass) {
 	PlayerCamera * camera = (PlayerCamera *)this->getParentAction();
-	if (drawPass == 2 || drawPass == 7 || drawPass == 12) {
+	if (drawPass == eDRAWPHASE_DEPTH1 || drawPass == eDRAWPHASE_DEPTH2 || drawPass == eDRAWPHASE_DEPTH3) {
 		this->m_fZ = 9.0f;
 		return;
 	}
@@ -784,7 +784,7 @@ void CLensFlare::DrawListDefault(unsigned drawPass) {
 // when the camera is live.
 void CLensFlare::DrawListEvent(unsigned drawPass) {
 	CEventCamera * camera = (CEventCamera *)this->getParentAction();
-	if (drawPass == 2 || drawPass == 7 || drawPass == 12) {
+	if (drawPass == eDRAWPHASE_DEPTH1 || drawPass == eDRAWPHASE_DEPTH2 || drawPass == eDRAWPHASE_DEPTH3) {
 		this->m_fZ = 9.0f;
 		return;
 	}
@@ -866,13 +866,13 @@ CSunFlareSpawner::CSunFlareSpawner(CActBase * lpParent, eACTID ActID, eACTFLAG A
 		switch (stageIdMajor) {
 			case 0:
 			case 1:
-				new CLensFlare(this->getParentAction(), eACTID_NOTINDEXED, (eACTFLAG)0x110, stageIdMajor, 0, NULL, 3, FALSE);
+				new CLensFlare(this->getParentAction(), eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_SORTED2), stageIdMajor, 0, NULL, 3, FALSE);
 				break;
 			case 2:
 				if (stageIdMinor == 1 || stageIdMinor == 3) {
 					break;
 				}
-				new CLensFlare(this->getParentAction(), eACTID_NOTINDEXED, (eACTFLAG)0x110, 2, 0, NULL, 3, FALSE);
+				new CLensFlare(this->getParentAction(), eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_SORTED2), 2, 0, NULL, 3, FALSE);
 				break;
 			case 3:
 				break;
@@ -880,7 +880,7 @@ CSunFlareSpawner::CSunFlareSpawner(CActBase * lpParent, eACTID ActID, eACTFLAG A
 				if (stageIdMinor != 2) {
 					break;
 				}
-				new CLensFlare(this->getParentAction(), eACTID_NOTINDEXED, (eACTFLAG)0x110, 4, 1, &g_sunPositions[4], 3, TRUE);
+				new CLensFlare(this->getParentAction(), eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_SORTED2), 4, 1, &g_sunPositions[4], 3, TRUE);
 				break;
 		}
 	}

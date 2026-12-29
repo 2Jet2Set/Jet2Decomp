@@ -23,7 +23,7 @@ void CreateFullRoboyMenu(void * unused, DWORD inGarage) {
 	}
 	if (g_lpActMan->GetAction(eACTID_ROBOYMENUFULL) == NULL) {
 		g_lpActMan->SetGlobal((eGLOBAL)0x1A9, inGarage);
-		new CRoboyMenuFull(g_lpActMan->GetAction(eACTID_ACTSEQUENCE), eACTID_ROBOYMENUFULL, (eACTFLAG)0x10003);
+		new CRoboyMenuFull(g_lpActMan->GetAction(eACTID_ACTSEQUENCE), eACTID_ROBOYMENUFULL, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST));
 	}
 }
 

@@ -44,7 +44,7 @@ void CLastStage::Exec0Default() {
 // Address: 0x000E3640
 // Status: matching
 void CLastStage::DrawListDefault(unsigned phase) {
-	if (phase == 1) {
+	if (phase == eDRAWPHASE_BLENDED1) {
 		TranslateCoord(&g_lastStagePlace.x);
 		for (UINT i = 0; i < 4; i++) {
 			this->models[i]->Draw(this->animations[i], this->frames[i]);
@@ -65,7 +65,7 @@ inline void CLastStage::DrawListUncoveredPause(unsigned phase) {
 // Address: 0x000E3690
 // Status: matching
 void MakeLastStage(CActBase * lpParent) {
-	new CLastStage(lpParent, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)8);
+	new CLastStage(lpParent, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), eACTFLAG_BLENDED1);
 }
 
 // Address: 0x000E3700

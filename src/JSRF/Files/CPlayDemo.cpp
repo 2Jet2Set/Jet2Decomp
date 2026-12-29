@@ -182,12 +182,12 @@ void CPlayDemo::Exec0Default() {
 			MissionCreate(g_lpActMan->GetGlobal(eGLOBAL_CHAPTER), g_lpActMan->GetGlobal(eGLOBAL_MISSIONDIGITS34), FALSE);
 			setupMssnFromBin(TRUE);
 		}
-		new CDemoCamera(this, eACTID_DEMOCAMERA, (eACTFLAG)1, this->file->entries[this->index].cameras, this->file->entries[this->index].cameraCount);
+		new CDemoCamera(this, eACTID_DEMOCAMERA, eACTFLAG_CAMERA, this->file->entries[this->index].cameras, this->file->entries[this->index].cameraCount);
 		if (this->first) {
 			if (g_lpActMan->GetGlobal(eGLOBAL_ISENDING)) {
-				new CEndingPicturesParent(this, eACTID_ENDINGPICTURESPARENT, (eACTFLAG)0x10003);
+				new CEndingPicturesParent(this, eACTID_ENDINGPICTURESPARENT, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST));
 			} else if (g_lpActMan->GetGlobal((eGLOBAL)9) == 0) {
-				new CTitleScreenHost(this, eACTID_TITLESCREENHOST, (eACTFLAG)0x10003);
+				new CTitleScreenHost(this, eACTID_TITLESCREENHOST, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST));
 			}
 			this->first = FALSE;
 		}
@@ -404,7 +404,7 @@ void CDemoCamera::Exec0Default() {
 void CDemoCamera::DrawListDefault(unsigned phase) {
 	D3DRECT viewport = { 0, 0, 640, 480 };
 	this->getParentAction();
-	if (phase == 0x13 && this->ready) {
+	if (phase == eDRAWPHASE_CAMERA && this->ready) {
 		if (g_texIndex != -1) {
 			g_texIndex = -1;
 			g_pMGameGLInterface->setRenderTargetFromArray(-1);

@@ -54,7 +54,7 @@ CHomingTrail::~CHomingTrail() {
 // Address: 0x000D02F0
 // Status: matching
 void CHomingTrail::DrawListDefault(unsigned phase) {
-	if (phase == 0xB && this->frames > 1) {
+	if (phase == eDRAWPHASE_BLENDED3 && this->frames > 1) {
 		if (g_lighting) {
 			g_lighting = FALSE;
 			g_pMGameGLInterface->setLighting(FALSE);
@@ -164,7 +164,7 @@ void CHomingTrailStrip::UpdateStrip() {
 int MakeHomingTrail(CActBase * parent, D3DVECTOR * position) {
 	int ActID = g_lpActMan->GetFreeActionID(eACTID_EFFECT_MIN, eACTID_EFFECT_MAX);
 	if (ActID >= 0) {
-		new CHomingTrail(parent, (eACTID)ActID, (eACTFLAG)0x800, position);
+		new CHomingTrail(parent, (eACTID)ActID, eACTFLAG_BLENDED3, position);
 		return ActID;
 	}
 	return -1;

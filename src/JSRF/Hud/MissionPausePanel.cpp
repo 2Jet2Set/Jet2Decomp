@@ -41,9 +41,9 @@ CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFL
         this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
         if (owner->pauseOptions != NULL) {
             if (g_Language.Get() == eLANGUAGE_JA) {
-                new CSpriteChild(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
+                new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
             } else {
-                new CSpriteChild(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0x80000000);
+                new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0x80000000);
             }
             if (owner->pauseOptions->missionKind == 4 || owner->pauseOptions->missionKind == 0xC) {
                 this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0x10);
@@ -90,8 +90,8 @@ void CMissionPausePanel::Exec0CoveredPause() {
 void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     switch (pass) {
-    case 0:
-    case 8: {
+    case eDRAWPHASE_OPAQUE1:
+    case eDRAWPHASE_SORTED2: {
         int alpha = rint(this->timer * 255.0f);
         PushIdentityMatrix();
         TranslateCoord(&this->position.x);
@@ -138,7 +138,7 @@ void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
         drawText(580.0f - width, 410.0f, 1.1f, -1, 0.8f, 0.8f, g_stagePanelTexts[g_Language.Get()][owner->GetPageSelection(0)]);
         break;
     }
-    case 7:
+    case eDRAWPHASE_DEPTH2:
         this->m_fZ = 1.0f;
         break;
     }

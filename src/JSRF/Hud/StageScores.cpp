@@ -88,7 +88,7 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	memset(this->children, 0, sizeof(this->children));
 	for (i = 0; i < 5; i++) {
 		this->children[i] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
-		new CBestScoreRow(this, this->children[i], (eACTFLAG)0x100, i + 1, menu->PageSelection(6),
+		new CBestScoreRow(this, this->children[i], eACTFLAG_SORTED2, i + 1, menu->PageSelection(6),
 			menu->ItemId(menu->PageSelection(6) + 8, this->cell));
 	}
 	if (g_SaveData.GetReturnChapterNo() == 9 && this->IsStageComplete()) {
@@ -161,7 +161,7 @@ void CStageScores::Exec0Default() {
 					}
 				}
 				this->children[i] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
-				new CBestScoreRow(this, this->children[i], (eACTFLAG)0x100, i + 1, menu->PageSelection(6),
+				new CBestScoreRow(this, this->children[i], eACTFLAG_SORTED2, i + 1, menu->PageSelection(6),
 					menu->ItemId(menu->PageSelection(6) + 8, this->cell));
 			}
 		}
@@ -187,8 +187,8 @@ void CStageScores::Exec0Default() {
 void CStageScores::DrawListDefault(unsigned phase) {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (phase) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
@@ -231,7 +231,7 @@ void CStageScores::DrawListDefault(unsigned phase) {
 		drawText(580.0f - width, 56.0f, 1.0f, 0xFFFFFFFF, 0.75f, 0.75f, stageNames[g_Language.Get()][stage]);
 		drawText(300.0f, 404.0f, 1.0f, (this->alpha << 24) | 0xFFFFFF, 0.75f, 0.75f, *g_pressStart[g_Language.Get()]);
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

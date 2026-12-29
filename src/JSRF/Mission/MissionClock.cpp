@@ -96,10 +96,10 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 	float origin[2] = { 0.0f, 0.0f };
 	if (!(this->hidden & 0x80000000)) {
 		switch (phase) {
-		case 0:
-		case 3:
-		case 5:
-		case 8:
+		case eDRAWPHASE_OPAQUE1:
+		case eDRAWPHASE_SORTED1:
+		case eDRAWPHASE_OPAQUE2:
+		case eDRAWPHASE_SORTED2:
 			if (g_texIndexPerStage[0] != this->texIndex) {
 				g_texIndexPerStage[0] = this->texIndex;
 				g_pMGameGLInterface->setTextureByIndex(0, this->texIndex);
@@ -256,8 +256,8 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				}
 			}
 			break;
-		case 2:
-		case 7:
+		case eDRAWPHASE_DEPTH1:
+		case eDRAWPHASE_DEPTH2:
 			this->m_fZ = 1.0f;
 			break;
 		}

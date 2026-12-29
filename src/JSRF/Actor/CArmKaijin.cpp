@@ -1130,7 +1130,7 @@ void CArmKaijin::LateUpdate() {
 void CArmKaijin::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 8: {
+	case eDRAWPHASE_SORTED2: {
 		if (this->releasePoint != 0) {
 			g_missionGeometry->ReleasePoint(&this->pointId);
 			this->releasePoint = 0;
@@ -1188,7 +1188,7 @@ void CArmKaijin::Draw(unsigned phase) {
 		}
 		break;
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TransformVertex(&this->boundSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->boundSphere.z;
 		break;
@@ -1201,7 +1201,7 @@ void CArmKaijin::Draw(unsigned phase) {
 void CArmKaijin::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 8: {
+	case eDRAWPHASE_SORTED2: {
 		CModel * model;
 		if (this->owner->flags & 0x8000000) {
 			model = this->models[1];
@@ -1251,7 +1251,7 @@ void CArmKaijin::DrawFreezeCam(unsigned phase) {
 		}
 		break;
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TransformVertex(&this->boundSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->boundSphere.z;
 		break;
@@ -1455,7 +1455,7 @@ void CArmKaijin::ShortenArm(UINT count) {
 // callback.
 void __cdecl MakeArmKaijin(CMissionObject * object, MissionRecord * record) {
 	CArmKaijin * machine = new CArmKaijin(object);
-	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | 0x100);
+	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | eACTFLAG_SORTED2);
 	machine->owner = object;
 	machine->waypoints = (WalkPoint *)record->data;
 	machine->waypointCount = record->count;

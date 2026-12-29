@@ -54,7 +54,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 				}
 				if ((Flags & 8) && IsSortedModel(this->items[i].record.modelKey)) {
 					this->items[i].active = 0;
-					new CStageObjectSet(this, (eACTID)-1, (eACTFLAG)0x200010, &placements[i], 1);
+					new CStageObjectSet(this, eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i], 1);
 					continue;
 				}
 				this->items[i].active = 1;
@@ -249,7 +249,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 						} else {
 							for (UINT k = 0; k < made; k++) {
 								this->items[i].childActions[k] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECT_MIN, eACTID_STAGEOBJECT_MAX);
-								new CStageHitObject(this, this->items[i].childActions[k], (eACTFLAG)0x200010, &spawns[k]);
+								new CStageHitObject(this, this->items[i].childActions[k], (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawns[k]);
 							}
 						}
 						operator delete(spawns);
@@ -319,7 +319,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->items[i].active != 0 && this->items[i].regionHandle != -1 && g_stageRegions.IsVisible(this->items[i].regionHandle) != 0) {
 			switch (phase) {
-			case 0:
+			case eDRAWPHASE_OPAQUE1:
 				if (this->items[i].model != NULL) {
 					PushMatrix();
 					TranslateCoord(&this->items[i].translation.x);
@@ -329,7 +329,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 					PopMatrix();
 				}
 				break;
-			case 1:
+			case eDRAWPHASE_BLENDED1:
 				if (this->items[i].model != NULL) {
 					if (this->items[i].kind == 0) {
 						PushMatrix();
@@ -407,8 +407,8 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 					}
 				}
 				break;
-			case 3:
-			case 8:
+			case eDRAWPHASE_SORTED1:
+			case eDRAWPHASE_SORTED2:
 				if ((this->items[i].record.flags & 0x1000000) || (this->items[i].visibility != 2 && this->items[i].visibility != 3)) {
 					if (this->items[i].model != NULL) {
 						if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == 1) {
@@ -453,8 +453,8 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 					}
 				}
 				break;
-			case 2:
-			case 7:
+			case eDRAWPHASE_DEPTH1:
+			case eDRAWPHASE_DEPTH2:
 				if (this->items[i].model != NULL) {
 					if (this->items[i].kind == 0) {
 						PushMatrix();

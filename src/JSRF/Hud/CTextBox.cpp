@@ -116,7 +116,7 @@ void CTextBox::Exec0Default() {
 			this->counter = 0;
 			this->state = 4;
 		} else {
-			new CChoiceBox(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, &this->done, &this->choice, 0, NULL, 0);
+			new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, &this->done, &this->choice, 0, NULL, 0);
 			this->state = 6;
 		}
 		break;
@@ -184,7 +184,7 @@ void CTextBox::Exec0Default() {
 				this->state = 1;
 				break;
 			case 1:
-				new CChoiceBox(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, &this->done, &this->choice, 0, NULL, 0);
+				new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, &this->done, &this->choice, 0, NULL, 0);
 				this->state = 6;
 				break;
 			case 4:
@@ -717,7 +717,7 @@ void CTextBox::AdvanceLine() {
 			this->state = 1;
 			break;
 		case 1:
-			new CChoiceBox(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, &this->done, &this->choice, 0, NULL, 0);
+			new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, &this->done, &this->choice, 0, NULL, 0);
 			this->state = 6;
 			break;
 		}

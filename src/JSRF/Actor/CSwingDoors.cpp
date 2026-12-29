@@ -283,7 +283,7 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 	}
 	this->regionVisible = 1;
 	switch (phase) {
-	case 3:
+	case eDRAWPHASE_SORTED1:
 		PushMatrix();
 		LoadMatrix(this->matrix);
 		if (this->touchSide <= 0.0f) {
@@ -315,7 +315,7 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 		}
 		PopMatrix();
 		break;
-	case 2:
+	case eDRAWPHASE_DEPTH1:
 		PushMatrix();
 		TranslateCoord(&this->position.x);
 		RotateCoord(this->angles, 0);

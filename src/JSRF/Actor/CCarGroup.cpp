@@ -118,7 +118,7 @@ int CCarGroup::AddCar(UINT flags, UINT id, float startDistance, float speed) {
 	carSpec.flags |= flags;
 	carSpec.speed = speed;
 	int actId = g_lpActMan->GetFreeActionID(eACTID_CARGROUP_MIN, eACTID_CARGROUP_MAX);
-	new CTrackCar(this, (eACTID)actId, (eACTFLAG)0x200100, &carSpec, startDistance);
+	new CTrackCar(this, (eACTID)actId, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &carSpec, startDistance);
 	this->cars[slot] = (eACTID)actId;
 	this->carCount++;
 	return actId;

@@ -93,8 +93,8 @@ COptionsPage::COptionsPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 // Status: matching
 void COptionsPage::DrawListDefault(unsigned pass) {
 	switch (pass) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
@@ -165,7 +165,7 @@ void COptionsPage::DrawListDefault(unsigned pass) {
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		drawText(90.0f, 88.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_optionsPageNames[g_Language.Get()][this->selected]);
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

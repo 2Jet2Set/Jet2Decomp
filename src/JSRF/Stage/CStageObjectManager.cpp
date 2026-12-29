@@ -88,7 +88,7 @@ int CStageObjectManager::AddCarSet(UINT id, int makeCars) {
 			spec.scale[1] = 1.0f;
 			spec.scale[2] = 1.0f;
 			spec.id = id;
-			new CCarGroup(this, (eACTID)result, (eACTFLAG)4, &spec, makeCars);
+			new CCarGroup(this, (eACTID)result, eACTFLAG_OPAQUE1, &spec, makeCars);
 			break;
 		}
 	}
@@ -209,34 +209,34 @@ void CStageSpawnGroup::MakeObjectsOfKind(UINT kind, StageObjectPlacement * place
 		id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECT_MIN, eACTID_STAGEOBJECT_MAX);
 		switch (kind) {
 		case 0xD:
-			new CMotionStageObject(this, id, (eACTFLAG)0x200010, &placements[i]);
+			new CMotionStageObject(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
 		case 6:
-			new CStageHitObject(this, id, (eACTFLAG)0x200010, &placements[i]);
+			new CStageHitObject(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
 		case 8:
-			new CStageHitEffect(this, id, (eACTFLAG)0x200100, &placements[i]);
+			new CStageHitEffect(this, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
 		case 0xE:
-			new CKnockableObject(this, id, (eACTFLAG)0x200100, &placements[i]);
+			new CKnockableObject(this, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
 		case 9:
-			new CAnimatedStageObject(this, id, (eACTFLAG)0x200100, &placements[i]);
+			new CAnimatedStageObject(this, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
 		case 0x17:
-			new CStageChildObject(this, id, (eACTFLAG)0x200010, &placements[i]);
+			new CStageChildObject(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
 		case 10:
-			new CStageCarObject(this, id, (eACTFLAG)0x200010, &placements[i], 0, -1, -1);
+			new CStageCarObject(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i], 0, -1, -1);
 			break;
 		case 0xB:
-			new CSwingDoors(this, id, (eACTFLAG)0x200010, &placements[i]);
+			new CSwingDoors(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
 		case 0xC:
-			new CStageParentObject(this, id, (eACTFLAG)0x200100, &placements[i]);
+			new CStageParentObject(this, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
 		case 0x11:
-			new CClothStageObject(this, id, (eACTFLAG)0x200010, &placements[i]);
+			new CClothStageObject(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
 		case 0xF:
 			MakeEffect(placements[i].id, (D3DVECTOR *)&placements[i], placements[i].angles);
@@ -245,7 +245,7 @@ void CStageSpawnGroup::MakeObjectsOfKind(UINT kind, StageObjectPlacement * place
 			MakeUnusedObject(placements[i].id, (D3DVECTOR *)&placements[i]);
 			break;
 		case 0x12:
-			new CWaterStageObject(this, id, (eACTFLAG)0x200100, &placements[i]);
+			new CWaterStageObject(this, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
 		case 0x13:
 			AddSoundSource(placements[i].id, (D3DVECTOR *)&placements[i], placements[i].scale[0], placements[i].scale[1]);
@@ -263,6 +263,6 @@ void CStageSpawnGroup::MakeObjectsOfKind(UINT kind, StageObjectPlacement * place
 // objects for a list of spawn records. The caller is CMission::runNonblockingCmd.
 eACTID CStageObjectManager::MakeSpawnAction(StageObjectSpawn * spawns, UINT count) {
 	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECT_MIN, eACTID_STAGEOBJECT_MAX);
-	new CStageSpawnGroup(this, id, (eACTFLAG)0, spawns, count);
+	new CStageSpawnGroup(this, id, eACTFLAG_NONE, spawns, count);
 	return id;
 }

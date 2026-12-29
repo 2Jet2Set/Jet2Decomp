@@ -24,7 +24,7 @@ Event::Event(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int eventId) :
 	this->eventId = eventId;
 	if (eventId >= 0) {
 		g_ownsEventFile = 0;
-		new CEventPlayer(this, eACTID_EVENTPLAYER, (eACTFLAG)0x5100, this->eventId);
+		new CEventPlayer(this, eACTID_EVENTPLAYER, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_SORTED3 | eACTFLAG_SHADOW1), this->eventId);
 	}
 }
 

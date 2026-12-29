@@ -91,7 +91,7 @@ void CBall::PickUp(int carrier, D3DVECTOR * position) {
 // Status: matching
 CBall::CBall(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)0x4100;
+	this->m_ActFlag = (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_SHADOW1);
 	this->state = STATE_REST;
 	memset(&this->prevPosition, 0, sizeof(this->prevPosition));
 	memset(&this->position, 0, sizeof(this->position));
@@ -199,13 +199,13 @@ void CBall::DrawListDefault(unsigned phase) {
 	if (this->flags & FLAG_VISIBLE) {
 		TranslateCoord(&this->prevPosition.x);
 		switch (phase) {
-		case 7: {
+		case eDRAWPHASE_DEPTH2: {
 			float out[3];
 			TransformVertex(out, NULL);
 			this->m_fZ = out[2];
 			return;
 		}
-		case 8:
+		case eDRAWPHASE_SORTED2:
 			PushMatrix();
 			RotateY(this->yaw);
 			RotateX(this->pitch);
@@ -213,8 +213,8 @@ void CBall::DrawListDefault(unsigned phase) {
 			AddRibbonPoint((eACTID)this->ribbonId);
 			PopMatrix();
 			return;
-		case 0xF:
-		case 0x10:
+		case eDRAWPHASE_SHADOWINCR1:
+		case eDRAWPHASE_SHADOWDECR1:
 			RotateY(this->yaw);
 			RotateX(this->pitch);
 			this->model->Animate(0, 0);

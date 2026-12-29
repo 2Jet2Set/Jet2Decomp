@@ -116,8 +116,8 @@ void CChoiceBox::DrawListDefault(unsigned phase) {
 	int a;
 	int * choice;
 	switch (phase) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		a = rint(this->alpha * 255.0f);
 		g_pMGameGLInterface->SetDepthBias(-27.0f);
 		PushIdentityMatrix();
@@ -154,7 +154,7 @@ void CChoiceBox::DrawListDefault(unsigned phase) {
 		}
 		break;
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}

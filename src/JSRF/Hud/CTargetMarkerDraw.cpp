@@ -23,10 +23,10 @@ void CTargetMarker::DrawListDefault(unsigned phase) {
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(owner->cameraId);
 	if (this->state != 6) {
 		switch (phase) {
-		case 0:
-		case 3:
-		case 5:
-		case 8:
+		case eDRAWPHASE_OPAQUE1:
+		case eDRAWPHASE_SORTED1:
+		case eDRAWPHASE_OPAQUE2:
+		case eDRAWPHASE_SORTED2:
 			if (!(this->flags & 0x80000000) && owner->IsSpriteOn(this->m_ActID) == 0) {
 				this->state = 6;
 				return;
@@ -76,8 +76,8 @@ void CTargetMarker::DrawListDefault(unsigned phase) {
 				}
 			}
 			break;
-		case 2:
-		case 7:
+		case eDRAWPHASE_DEPTH1:
+		case eDRAWPHASE_DEPTH2:
 			this->m_fZ = 0.9f;
 			break;
 		}

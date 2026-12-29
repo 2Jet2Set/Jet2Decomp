@@ -121,7 +121,7 @@ void CHarrier::Draw(unsigned phase) {
 	}
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 0: {
+	case eDRAWPHASE_OPAQUE1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
@@ -151,12 +151,12 @@ void CHarrier::Draw(unsigned phase) {
 		model->Draw(0, 0);
 		break;
 	}
-	case 2:
+	case eDRAWPHASE_DEPTH1:
 		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->viewSphere.z;
 		break;
-	case 0x11:
-	case 0x12:
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
@@ -174,7 +174,7 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 	}
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 0: {
+	case eDRAWPHASE_OPAQUE1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
@@ -195,12 +195,12 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 		model->Draw(0, 0);
 		break;
 	}
-	case 2:
+	case eDRAWPHASE_DEPTH1:
 		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->viewSphere.z;
 		break;
-	case 0x11:
-	case 0x12:
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
@@ -413,7 +413,7 @@ void __cdecl MakeHarrier(CMissionObject * owner, MissionRecord * record) {
 	machine->points = (WalkPoint *)record->data;
 	owner->walker = machine;
 	owner->firstMember = NULL;
-	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | 0x8010);
+	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | eACTFLAG_SORTED1 | eACTFLAG_SHADOW2);
 	owner->callback = PlayHarrierSound;
 }
 

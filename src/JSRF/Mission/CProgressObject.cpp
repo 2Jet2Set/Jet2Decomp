@@ -118,7 +118,7 @@ void CProgress::DrawListUncoveredPause(UINT phase) {
 // noDraw draws no animation and starts the fade from black.
 void CProgress::Show(BOOL noDraw, BOOL pauseMusic) {
 	if (this->active == 0) {
-		this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 4);
+		this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_OPAQUE1);
 		this->active = 1;
 		this->fiveFrameTimer = 0;
 		this->frame = 0.0f;
@@ -148,7 +148,7 @@ void CProgress::Show(BOOL noDraw, BOOL pauseMusic) {
 void CProgress::Hide() {
 	if (this->active != 0) {
 		UINT flags = this->flags;
-		this->m_ActFlag = (eACTFLAG)(this->m_ActFlag & ~4);
+		this->m_ActFlag = (eACTFLAG)(this->m_ActFlag & ~eACTFLAG_OPAQUE1);
 		this->active = 0;
 		if ((flags & PROGRESS_PAUSED) != 0) {
 			pauseMusicVoiceStreams(FALSE);

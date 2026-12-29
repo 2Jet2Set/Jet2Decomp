@@ -174,7 +174,7 @@ void CSwitch::Exec1Default() {
 // Status: matching
 void CSwitch::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
-	if (phase == 8) {
+	if (phase == eDRAWPHASE_SORTED2) {
 		RotateCoord(&this->angles.x, 0);
 		if (this->flags & 0x2000) {
 			CLayeredModel * lit = this->painted;
@@ -198,7 +198,7 @@ void CSwitch::DrawListDefault(unsigned phase) {
 // Status: matching
 void CSwitch::DrawListFreezeCam(unsigned phase) {
 	TranslateCoord(&this->position.x);
-	if (phase == 8) {
+	if (phase == eDRAWPHASE_SORTED2) {
 		RotateCoord(&this->angles.x, 0);
 		if (this->flags & 0x2000) {
 			CLayeredModel * lit = this->painted;
@@ -233,7 +233,7 @@ void __cdecl MakeSwitch(CMissionObject * owner, SwitchRecords * record) {
 	SwitchRecord * entry = record->entries;
 	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < record->count; i++, entry++) {
-		CSwitch * member = new CSwitch(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0x100, entry, i);
+		CSwitch * member = new CSwitch(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), eACTFLAG_SORTED2, entry, i);
 		member->AddToOwner(prev, owner, i);
 		prev = member;
 	}

@@ -42,7 +42,7 @@ void CGraffitiPicker::ShowListEntries() {
 // Draws the page in pass 4: the off-screen layers of the tag (state 4), the list models
 // (DrawListModels, with the opening camera in state 0x14), the parts and the texts.
 void CGraffitiPicker::DrawListDefault(unsigned phase) {
-	if (phase != 4) {
+	if (phase != eDRAWPHASE_AFTERSORTED1) {
 		return;
 	}
 	if (this->state == 0x18 || this->state == 0x19 || this->state == 0x1A || this->state == 0x16) {

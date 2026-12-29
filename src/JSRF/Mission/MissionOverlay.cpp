@@ -113,10 +113,10 @@ void CMissionOverlay::DrawListDefault(unsigned pass) {
 void CMissionOverlay::ShowOverlay(eOVERLAY Type, UINT unused1, UINT unused2, int unused3) {
 	switch (Type) {
 	case eOVERLAY_COUNTDOWN:
-		new CCountdown(this, (eACTID)-1, (eACTFLAG)0x100, 0, 0);
+		new CCountdown(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, 0);
 		break;
 	case eOVERLAY_CHARACTERSELECT:
-		new CCharacterSelectOverlay(this, (eACTID)-1, (eACTFLAG)0x100);
+		new CCharacterSelectOverlay(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2);
 		break;
 	case eOVERLAY_ROBOYMENU:
 		CreateFullRoboyMenu(NULL, 0);

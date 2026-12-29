@@ -84,58 +84,58 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 	if (enabled != 0) {
 		if ((mask & 0x2000000) != 0 && this->parts[0] == eACTID_NOTINDEXED) {
 			this->parts[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CSpeedGauge(this, this->parts[0], (eACTFLAG)0x100, this->m_ActID);
+			new CSpeedGauge(this, this->parts[0], eACTFLAG_SORTED2, this->m_ActID);
 		}
 		if ((mask & 0x80000000) != 0 && this->parts[1] == eACTID_NOTINDEXED) {
 			this->parts[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CStaminaGauge(this, this->parts[1], (eACTFLAG)0x100, this->m_ActID);
+			new CStaminaGauge(this, this->parts[1], eACTFLAG_SORTED2, this->m_ActID);
 		}
 		if ((mask & 0x200) != 0 && this->parts[2] == eACTID_NOTINDEXED) {
 			this->parts[2] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CTagStaminaGauge(this, this->parts[2], (eACTFLAG)0x100);
+			new CTagStaminaGauge(this, this->parts[2], eACTFLAG_SORTED2);
 		}
 		if ((mask & 0x4000000) != 0 && this->parts[4] == eACTID_NOTINDEXED) {
 			this->parts[4] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CCanCounter(this, this->parts[4], (eACTFLAG)0x100, this->m_ActID);
+			new CCanCounter(this, this->parts[4], eACTFLAG_SORTED2, this->m_ActID);
 		}
 		if ((mask & 0x1000000) != 0) {
 			if (this->parts[5] == eACTID_NOTINDEXED) {
 				this->parts[5] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CPlayerBubble(this, this->parts[5], (eACTFLAG)0x100, this->m_ActID, 0);
+				new CPlayerBubble(this, this->parts[5], eACTFLAG_SORTED2, this->m_ActID, 0);
 			}
 			this->playerBubbleFlags |= 0x80000000;
 		}
 		if ((mask & 0x40000000) != 0 && this->parts[6] == eACTID_NOTINDEXED) {
 			this->parts[6] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CScoreCounter(this, this->parts[6], (eACTFLAG)0x100, this->m_ActID);
+			new CScoreCounter(this, this->parts[6], eACTFLAG_SORTED2, this->m_ActID);
 		}
 		if ((mask & 0x80000) != 0 && this->parts[7] == eACTID_NOTINDEXED) {
 			this->parts[7] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CCaption(this, this->parts[7], (eACTFLAG)0x100, 8, NULL, 0x58000000, 0xFFFFFFFF);
+			new CCaption(this, this->parts[7], eACTFLAG_SORTED2, 8, NULL, 0x58000000, 0xFFFFFFFF);
 		}
 		if ((mask & 0x20000) != 0 && (this->partFlags & 0x20000) != 0 && this->parts[8] == eACTID_NOTINDEXED) {
 			this->parts[8] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CCaption(this, this->parts[8], (eACTFLAG)0x100, 9, NULL, 0x58000000, 0xFFFFFFFF);
+			new CCaption(this, this->parts[8], eACTFLAG_SORTED2, 9, NULL, 0x58000000, 0xFFFFFFFF);
 		}
 		if ((mask & 0x800000) != 0 && this->parts[10] == eACTID_NOTINDEXED) {
 			this->parts[10] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CRacePlace(this, this->parts[10], (eACTFLAG)0x100, this->m_ActID);
+			new CRacePlace(this, this->parts[10], eACTFLAG_SORTED2, this->m_ActID);
 		}
 		if ((mask & 0x10000) != 0 && this->parts[11] == eACTID_NOTINDEXED) {
 			this->parts[11] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CLapCounter(this, this->parts[11], (eACTFLAG)0x100, this->m_ActID);
+			new CLapCounter(this, this->parts[11], eACTFLAG_SORTED2, this->m_ActID);
 		}
 		if ((mask & 0x2000) != 0) {
 			if (this->parts[13] == eACTID_NOTINDEXED) {
 				this->parts[13] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CPlayerBubble(this, this->parts[13], (eACTFLAG)0x100, this->m_ActID, 1);
+				new CPlayerBubble(this, this->parts[13], eACTFLAG_SORTED2, this->m_ActID, 1);
 			}
 			this->playerBubbleFlags |= 0x40000000;
 		}
 		if ((mask & 0x1000) != 0) {
 			if (this->parts[14] == eACTID_NOTINDEXED) {
 				this->parts[14] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CPlayerBubble(this, this->parts[14], (eACTFLAG)0x100, this->m_ActID, 2);
+				new CPlayerBubble(this, this->parts[14], eACTFLAG_SORTED2, this->m_ActID, 2);
 			}
 			this->playerBubbleFlags |= 0x20000000;
 		}
@@ -144,7 +144,7 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 		}
 		if ((mask & 0x8000000) != 0 && this->parts[3] == eACTID_NOTINDEXED) {
 			this->parts[3] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CItemPicture(this, this->parts[3], (eACTFLAG)0x100, this->m_ActID);
+			new CItemPicture(this, this->parts[3], eACTFLAG_SORTED2, this->m_ActID);
 		}
 	} else {
 		if ((mask & 0x2000000) != 0) {
@@ -372,7 +372,7 @@ void CMissionWindow::ShowClearScreen(UINT clearType) {
 		manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 		manager->SetPadAction(this->parts[18], this->pad);
 	}
-	new CClearScreen(parent, id, (eACTFLAG)0x100, this->m_ActID, flags);
+	new CClearScreen(parent, id, eACTFLAG_SORTED2, this->m_ActID, flags);
 }
 
 // Address: 0x00109690
@@ -444,7 +444,7 @@ void CMissionWindow::ShowMenu(int kind) {
 		manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 		manager->SetPadAction(this->parts[19], this->pad);
 	}
-	new CMissionEndMenu(this, this->parts[19], (eACTFLAG)0x100, this->m_ActID, flags);
+	new CMissionEndMenu(this, this->parts[19], eACTFLAG_SORTED2, this->m_ActID, flags);
 }
 
 // Address: 0x00109850

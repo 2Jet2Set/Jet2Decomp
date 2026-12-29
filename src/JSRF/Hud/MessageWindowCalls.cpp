@@ -60,7 +60,7 @@ void MakeMissionStartWindow(int confirmFlags) {
 	CActBase * manager = g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (manager != NULL) {
 		g_lpActMan->setCoveredPauseNextFrame(TRUE);
-		new CMissionStartWindow(manager, eACTID_MISSIONSTARTWINDOW, (eACTFLAG)0x100, confirmFlags, 0);
+		new CMissionStartWindow(manager, eACTID_MISSIONSTARTWINDOW, eACTFLAG_SORTED2, confirmFlags, 0);
 	}
 }
 

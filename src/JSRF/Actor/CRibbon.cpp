@@ -85,14 +85,14 @@ void CRibbon::Exec0Default() {
 void CRibbon::DrawListDefault(unsigned phase) {
 	if (this->count >= 2) {
 		switch (phase) {
-		case 0xC: {
+		case eDRAWPHASE_DEPTH3: {
 			D3DVECTOR place;
 			vLerp(&place, &this->points[0], &this->points[this->count - 1], 0.5f);
 			TransformVertex(&place.x, &place.x);
 			this->m_fZ = place.z;
 			break;
 		}
-		case 0xD: {
+		case eDRAWPHASE_SORTED3: {
 			float frame = this->frame;
 			this->model->alphaOverride = this->alpha;
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
@@ -124,14 +124,14 @@ void CRibbon::DrawListDefault(unsigned phase) {
 void CRibbon::DrawListFreezeCam(unsigned phase) {
 	if (this->count >= 2) {
 		switch (phase) {
-		case 0xC: {
+		case eDRAWPHASE_DEPTH3: {
 			D3DVECTOR place;
 			vLerp(&place, &this->points[0], &this->points[this->count - 1], 0.5f);
 			TransformVertex(&place.x, &place.x);
 			this->m_fZ = place.z;
 			break;
 		}
-		case 0xD: {
+		case eDRAWPHASE_SORTED3: {
 			float frame = this->frame;
 			this->model->alphaOverride = this->alpha;
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
@@ -179,7 +179,7 @@ int __cdecl CreateRibbon(D3DVECTOR * point) {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	int id = g_lpActMan->GetFreeActionID(eACTID_EFFECT_MIN, eACTID_EFFECT_MAX);
 	if (id >= 0) {
-		new CRibbon(mission, (eACTID)id, (eACTFLAG)0x1000, point);
+		new CRibbon(mission, (eACTID)id, eACTFLAG_SORTED3, point);
 		return id;
 	}
 	return -1;

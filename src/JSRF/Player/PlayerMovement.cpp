@@ -229,14 +229,14 @@ void CPlayer::TakePickups() {
 						ShowWindowPopup(cam->windowID, 3, node->soul.soulId, 0, 0);
 					}
 					createGraffitiSoulCollectView(this, node->soul.soulId);
-					new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
+					new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x16, 0xB);
 					this->PlayProfKGotGraffitiSoul();
 				}
 				break;
 			}
 			case 0x18:
 				createMysteryTapeCollectView(contact->otherSubtype);
-				new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
+				new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x16, 0xB);
 				break;
 			default:
 				switch (contact->otherSubtype & 0xFF) {
@@ -261,7 +261,7 @@ void CPlayer::TakePickups() {
 						if (this->stamina > this->staminaMax) {
 							this->stamina = this->staminaMax;
 						}
-						new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x13, 0xB);
+						new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x13, 0xB);
 						this->PlayStaminaPickup();
 					}
 					break;
@@ -279,7 +279,7 @@ void CPlayer::TakePickups() {
 						this->heldItem = this->rollVsItem();
 						this->itemDelay = 0x78;
 						this->PlayVsItemPickup();
-						new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
+						new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x16, 0xB);
 					}
 					break;
 				}
@@ -290,7 +290,7 @@ void CPlayer::TakePickups() {
 		case 0x16:
 			if (GiveActiveFlag(this->controllerIndex, this->team, contact->otherSubtype)) {
 				this->PlayFlagGet();
-				new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
+				new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x16, 0xB);
 			}
 			break;
 		case 0xC:

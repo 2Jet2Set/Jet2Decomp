@@ -50,7 +50,7 @@ void CBallMarker::Exec0Default() {
 // Draws the sprite at the point that g_CarriedBall gives (pass 0 only), lit
 // from the front.
 void CBallMarker::DrawListDefault(unsigned phase) {
-	if (g_CarriedBall.IsActive() != 0 && phase == 0) {
+	if (g_CarriedBall.IsActive() != 0 && phase == eDRAWPHASE_OPAQUE1) {
 		if (g_CarriedBall.GetPosition(&this->position) && this->sprite != NULL) {
 			LightSettings light = *g_lightStack.currentPart;
 			light.lightDirection1.x = 0.0f;

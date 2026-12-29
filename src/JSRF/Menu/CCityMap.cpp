@@ -102,9 +102,9 @@ void CCityMap::DrawListCoveredPause(unsigned pass) {
     g_lpActMan->DrawChildren();
     if (g_lpActMan->GetAction(eACTID_PAUSESCREEN) != NULL) {
         switch (pass) {
-        case 0:
-        case 8:
-        case 0x13: {
+        case eDRAWPHASE_OPAQUE1:
+        case eDRAWPHASE_SORTED2:
+        case eDRAWPHASE_CAMERA: {
             PushIdentityMatrix();
             TranslateCoord(&this->eye.x);
             RotateCoord(this->angles, 0);
@@ -139,7 +139,7 @@ void CCityMap::DrawListCoveredPause(unsigned pass) {
             g_pMGameGLInterface->SetDepthBias(0.0f);
             break;
         }
-        case 7:
+        case eDRAWPHASE_DEPTH2:
             this->m_fZ = 5.0f;
             break;
         }

@@ -16,7 +16,7 @@ void __stdcall UpdatePointSprite(int point);
 // Address: 0x0009C3C0
 // Status: matching
 CPointSprite::CPointSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int point) : CActBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x100);
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_SORTED2);
 	this->point = point;
 }
 
@@ -219,7 +219,7 @@ int CPlayer::useItem(int fromButton) {
 					this->heldItem = ITEM_NONE;
 					break;
 				case ITEM_INVINCIBILITY:
-					new CAttachedEffect(this, (eACTID)-1, (eACTFLAG)0, 0x15, 0xB);
+					new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x15, 0xB);
 					this->powerupTimer = 600;
 					this->invincible = 1;
 					this->invisible = 0;

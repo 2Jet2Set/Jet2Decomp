@@ -224,7 +224,7 @@ void CClothStageObject::DrawListDefault(unsigned phase) {
 	}
 	this->regionVisible = 1;
 	switch (phase) {
-	case 3:
+	case eDRAWPHASE_SORTED1:
 		if (this->visibility != 2 && this->visibility != 3 && this->cloth != NULL) {
 			if (this->model != NULL) {
 				this->model->stage1VOffset = this->lightValue;
@@ -234,7 +234,7 @@ void CClothStageObject::DrawListDefault(unsigned phase) {
 			PopMatrix();
 		}
 		break;
-	case 2:
+	case eDRAWPHASE_DEPTH1:
 		PushMatrix();
 		TranslateCoord(&this->position.x);
 		RotateCoord(this->angles, 0);

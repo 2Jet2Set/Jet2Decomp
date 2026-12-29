@@ -107,7 +107,7 @@ void CRobo::Draw(unsigned phase) {
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	switch (phase) {
-	case 0: {
+	case eDRAWPHASE_OPAQUE1: {
 		CModel * model = this->model;
 		TransformVertex(&this->viewSphere.x, &model->wholeMesh->sphere.x);
 		if (this->viewSphere.z < 600.0f) {
@@ -133,7 +133,7 @@ void CRobo::Draw(unsigned phase) {
 		this->DrawTags(this->model);
 		break;
 	}
-	case 0xD:
+	case eDRAWPHASE_SORTED3:
 		if (!(this->owner->flags & 0x2000000)) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			this->model->SetShaderConstants();
@@ -145,11 +145,11 @@ void CRobo::Draw(unsigned phase) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
-	case 0xC:
+	case eDRAWPHASE_DEPTH3:
 		this->owner->m_fZ = this->viewSphere.z;
 		break;
-	case 0x11:
-	case 0x12:
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
 		this->models[1]->DrawAt(this->model);
 		break;
 	}
@@ -165,7 +165,7 @@ void CRobo::DrawFreezeCam(unsigned phase) {
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	switch (phase) {
-	case 0: {
+	case eDRAWPHASE_OPAQUE1: {
 		CModel * model = this->model;
 		TransformVertex(&this->viewSphere.x, &model->wholeMesh->sphere.x);
 		if (this->viewSphere.z < 600.0f) {
@@ -183,7 +183,7 @@ void CRobo::DrawFreezeCam(unsigned phase) {
 		}
 		break;
 	}
-	case 0xD:
+	case eDRAWPHASE_SORTED3:
 		if (!(this->owner->flags & 0x2000000)) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			this->model->SetShaderConstants();
@@ -195,11 +195,11 @@ void CRobo::DrawFreezeCam(unsigned phase) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
-	case 0xC:
+	case eDRAWPHASE_DEPTH3:
 		this->owner->m_fZ = this->viewSphere.z;
 		break;
-	case 0x11:
-	case 0x12:
+	case eDRAWPHASE_SHADOWINCR2:
+	case eDRAWPHASE_SHADOWDECR2:
 		this->models[1]->DrawAt(this->model);
 		break;
 	}
@@ -421,7 +421,7 @@ void CRobo::FollowFeet() {
 // record.
 void __cdecl MakeRobo(CMissionObject * object, MissionRecord * record) {
 	CRobo * machine = new CRobo(object);
-	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | 0x9004);
+	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | eACTFLAG_OPAQUE1 | eACTFLAG_SORTED3 | eACTFLAG_SHADOW2);
 	machine->owner = object;
 	machine->points = (D3DVECTOR *)record->data;
 	machine->count = record->count;

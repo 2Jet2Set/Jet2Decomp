@@ -249,7 +249,7 @@ void __cdecl MakePlacedKigurumi(CMissionObject * owner, PlacedEnemyRecords * rec
 	PlacedEnemyRecord * entry = record->records;
 	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < record->count; i++, entry++) {
-		CPlacedKigurumi * member = new CPlacedKigurumi(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0x100, entry);
+		CPlacedKigurumi * member = new CPlacedKigurumi(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), eACTFLAG_SORTED2, entry);
 		member->AddToOwner(prev, owner, i);
 		prev = member;
 	}

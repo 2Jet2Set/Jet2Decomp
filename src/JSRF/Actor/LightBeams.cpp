@@ -53,7 +53,7 @@ static ScreenVertex g_beamScreenCorners[4] = {
 // Draw hook for the pass 10: brightens what lies in the light volumes (by stencil) of the
 // objects of the owner.
 void CLightBeams::Draw(unsigned phase) {
-	if (phase == 10) {
+	if (phase == eDRAWPHASE_OPAQUE3) {
 		this->buffer->SetDepth(1.0f, 1.0f);
 		this->buffer->AppendQuads(g_beamScreenCorners, 1, 0);
 		CMissionMember * first = this->owner->firstMember;

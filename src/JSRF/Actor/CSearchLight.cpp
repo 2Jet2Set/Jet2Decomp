@@ -228,11 +228,11 @@ CSearchLight::~CSearchLight() {
 void CSearchLight::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->m_fZ = this->sphere.z;
 		break;
-	case 8: {
+	case eDRAWPHASE_SORTED2: {
 		if (this->releasePoint != 0) {
 			g_missionGeometry->ReleasePoint(&this->point);
 			this->releasePoint = 0;
@@ -280,7 +280,7 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 		g_missionGeometry->DrawTagMarker(this->tag);
 		break;
 	}
-	case 13:
+	case eDRAWPHASE_SORTED3:
 		if (this->flags & 0x2000) {
 			return;
 		}
@@ -301,11 +301,11 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 void CSearchLight::DrawListFreezeCam(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->m_fZ = this->sphere.z;
 		break;
-	case 8: {
+	case eDRAWPHASE_SORTED2: {
 		RotateY(this->angles.y + 0x8000);
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
@@ -345,7 +345,7 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 		model->Draw(0, 0);
 		break;
 	}
-	case 13:
+	case eDRAWPHASE_SORTED3:
 		if (this->flags & 0x2000) {
 			return;
 		}
@@ -700,10 +700,10 @@ void __cdecl MakeSearchLight(CMissionObject * owner, PathRecords * record) {
 	CLightBeams * machine = new CLightBeams;
 	owner->walker = machine;
 	machine->owner = owner;
-	owner->m_ActFlag = (eACTFLAG)0x400;
+	owner->m_ActFlag = eACTFLAG_OPAQUE3;
 	owner->callback = PlaySearchLightSound;
 	for (UINT i = 0; i < record->count; i++, entry++) {
-		CSearchLight * member = new CSearchLight(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0x1100, entry);
+		CSearchLight * member = new CSearchLight(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_SORTED3), entry);
 		member->AddToOwner(prev, owner, i);
 		prev = member;
 	}

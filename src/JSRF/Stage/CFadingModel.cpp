@@ -108,11 +108,11 @@ void CFadingModel::Exec0Default() {
 void CFadingModel::DrawListDefault(unsigned phase) {
 	MultiMatrix(this->matrix);
 	switch (phase) {
-	case 8:
+	case eDRAWPHASE_SORTED2:
 		this->model->alphaOverride = this->fade;
 		this->model->Draw(this->animation, this->frame);
 		break;
-	case 7: {
+	case eDRAWPHASE_DEPTH2: {
 		D3DVECTOR position;
 		TransformVertex(&position.x, NULL);
 		this->m_fZ = position.z;
@@ -191,11 +191,11 @@ void CKigurumiPiece::DrawListDefault(unsigned phase) {
 		RotateY(this->spin);
 		RotateY(this->tilt);
 		switch (phase) {
-		case 8:
+		case eDRAWPHASE_SORTED2:
 			this->model->alphaOverride = this->life;
 			this->model->Draw(0, 0);
 			break;
-		case 7: {
+		case eDRAWPHASE_DEPTH2: {
 			D3DVECTOR transformed;
 			TransformVertex(&transformed.x, NULL);
 			this->m_fZ = transformed.z;
@@ -246,7 +246,7 @@ void CKigurumiPiece::BounceOff(void * hit, BOOL stage) {
 // Status: matching
 void SpawnFadingModel(UINT kind) {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
-	new CFadingModel(mission, (eACTID)-1, (eACTFLAG)0x100, kind);
+	new CFadingModel(mission, eACTID_NOTINDEXED, eACTFLAG_SORTED2, kind);
 }
 
 // Address: 0x000C4BE0
@@ -254,7 +254,7 @@ void SpawnFadingModel(UINT kind) {
 void SpawnKigurumiPiece(int kind, D3DVECTOR * position, D3DVECTOR * direction, int heading) {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	if (kind == 0) {
-		new CKigurumiPiece(mission, (eACTID)-1, (eACTFLAG)0x100, position, direction, heading);
+		new CKigurumiPiece(mission, eACTID_NOTINDEXED, eACTFLAG_SORTED2, position, direction, heading);
 	}
 }
 

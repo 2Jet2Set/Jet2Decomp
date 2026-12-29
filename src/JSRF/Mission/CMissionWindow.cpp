@@ -171,7 +171,7 @@ void CMissionWindow::MakePopupPart(UINT kind) {
 	case 1:
 		if ((this->partFlags & 0x20000000) != 0 && g_lpActMan->GetAction(this->parts[21]) == NULL) {
 			this->parts[21] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART21_MIN, eACTID_MISSIONWINDOWPART21_MAX);
-			new CTrickCounter(this, this->parts[21], (eACTFLAG)0x100, 1, this->m_ActID);
+			new CTrickCounter(this, this->parts[21], eACTFLAG_SORTED2, 1, this->m_ActID);
 		}
 		break;
 	case 3:
@@ -184,7 +184,7 @@ void CMissionWindow::MakePopupPart(UINT kind) {
 				}
 			}
 			this->parts[23] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART23_MIN, eACTID_MISSIONWINDOWPART23_MAX);
-			new CSoulNumber(g_lpActMan->GetAction(eACTID_MISSIONOVERLAY), this->parts[23], (eACTFLAG)0x100, 3, this->m_ActID);
+			new CSoulNumber(g_lpActMan->GetAction(eACTID_MISSIONOVERLAY), this->parts[23], eACTFLAG_SORTED2, 3, this->m_ActID);
 		}
 		break;
 	case 0:
@@ -197,13 +197,13 @@ void CMissionWindow::MakePopupPart(UINT kind) {
 				}
 			}
 			this->parts[20] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART20_MIN, eACTID_MISSIONWINDOWPART20_MAX);
-			new CTrickName(this, this->parts[20], (eACTFLAG)0x100, 0);
+			new CTrickName(this, this->parts[20], eACTFLAG_SORTED2, 0);
 		}
 		break;
 	case 2:
 		if ((this->partFlags & 0x100) != 0 && g_lpActMan->GetAction(this->parts[22]) == NULL) {
 			this->parts[22] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART22_MIN, eACTID_MISSIONWINDOWPART22_MAX);
-			new CComboScore(this, this->parts[22], (eACTFLAG)0x100, 2, this->m_ActID);
+			new CComboScore(this, this->parts[22], eACTFLAG_SORTED2, 2, this->m_ActID);
 		}
 		break;
 	}
@@ -317,7 +317,7 @@ void CMissionWindow::AddSprite(UINT key, D3DVECTOR * point, int kind) {
 	if (!found && free != -1) {
 		this->sprites[free].kind = kind;
 		this->sprites[free].id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWSPRITE_MIN, eACTID_MISSIONWINDOWSPRITE_MAX);
-		new CTargetMarker(this, this->sprites[free].id, (eACTFLAG)0x100, this->m_ActID, point, markerFlags);
+		new CTargetMarker(this, this->sprites[free].id, eACTFLAG_SORTED2, this->m_ActID, point, markerFlags);
 		this->sprites[free].key = key;
 	}
 }
@@ -396,10 +396,10 @@ void CMissionWindow::StartCanPowerUp(int count) {
 void CMissionWindow::MakeThrowOrFall(int kind, int modelKind, float throwAngle) {
 	switch (kind) {
 	case 0:
-		new CFlyingModel(this, eACTID_NOTINDEXED, (eACTFLAG)0x200100, this->m_ActID, 0, modelKind, throwAngle);
+		new CFlyingModel(this, eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), this->m_ActID, 0, modelKind, throwAngle);
 		break;
 	case 1:
-		new CFlyingModel(g_lpActMan->GetAction(eACTID_MISSION), eACTID_NOTINDEXED, (eACTFLAG)0x200100, this->m_ActID, 1, modelKind, throwAngle);
+		new CFlyingModel(g_lpActMan->GetAction(eACTID_MISSION), eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), this->m_ActID, 1, modelKind, throwAngle);
 		break;
 	}
 }
@@ -485,7 +485,7 @@ void CMissionWindow::SetMarkerPart(int kind, UINT entry, D3DVECTOR * point, int 
 				ClosePart(this, 9, 6);
 			}
 			this->parts[9] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CDirectionArrow(this, this->parts[9], (eACTFLAG)0x100, this->m_ActID, 0, entry + 15, point);
+			new CDirectionArrow(this, this->parts[9], eACTFLAG_SORTED2, this->m_ActID, 0, entry + 15, point);
 			this->exitName = entry;
 			break;
 		case 1:
@@ -496,7 +496,7 @@ void CMissionWindow::SetMarkerPart(int kind, UINT entry, D3DVECTOR * point, int 
 				}
 			}
 			this->parts[15] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CDirectionArrow(this, this->parts[15], (eACTFLAG)0x100, this->m_ActID, 1, entry, point);
+			new CDirectionArrow(this, this->parts[15], eACTFLAG_SORTED2, this->m_ActID, 1, entry, point);
 			break;
 		}
 	} else {
@@ -533,18 +533,18 @@ void CMissionWindow::MakeCounter(int kind, int count, int total, int unused) {
 	case 0:
 		SetDeletePart(&this->parts[17]);
 		this->parts[17] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART17_MIN, eACTID_MISSIONWINDOWPART17_MAX);
-		new CCountdown(this, this->parts[17], (eACTFLAG)0x100, count, 0x80000000);
+		new CCountdown(this, this->parts[17], eACTFLAG_SORTED2, count, 0x80000000);
 		break;
 	case 1:
 		SetDeletePart(&this->parts[12]);
 		this->parts[12] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART12_MIN, eACTID_MISSIONWINDOWPART12_MAX);
-		new CNumberPair(this, this->parts[12], (eACTFLAG)0x100, this->m_ActID, count, total);
+		new CNumberPair(this, this->parts[12], eACTFLAG_SORTED2, this->m_ActID, count, total);
 		break;
 	case 2:
 		if ((this->partFlags & 0x10000) != 0) {
 			SetDeletePart(&this->parts[16]);
 			this->parts[16] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART16_MIN, eACTID_MISSIONWINDOWPART16_MAX);
-			new CCaption(this, this->parts[16], (eACTFLAG)0x100, 0x2C, NULL, 0x19000000, 0x78);
+			new CCaption(this, this->parts[16], eACTFLAG_SORTED2, 0x2C, NULL, 0x19000000, 0x78);
 		}
 		break;
 	}

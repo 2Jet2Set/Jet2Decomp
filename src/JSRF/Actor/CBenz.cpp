@@ -125,7 +125,7 @@ CBenz::~CBenz() {
 void CBenz::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 3: {
+	case eDRAWPHASE_SORTED1: {
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
@@ -154,12 +154,12 @@ void CBenz::Draw(unsigned phase) {
 		model->Draw(this->pose, 0.0f);
 		return;
 	}
-	case 2:
+	case eDRAWPHASE_DEPTH1:
 		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->viewSphere.z;
 		return;
-	case 0xF:
-	case 0x10:
+	case eDRAWPHASE_SHADOWINCR1:
+	case eDRAWPHASE_SHADOWDECR1:
 		if (this->visibility != 1 && this->visibility != 2) {
 			return;
 		}
@@ -178,7 +178,7 @@ void CBenz::Draw(unsigned phase) {
 void CBenz::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
-	case 3: {
+	case eDRAWPHASE_SORTED1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
@@ -194,12 +194,12 @@ void CBenz::DrawFreezeCam(unsigned phase) {
 		}
 		break;
 	}
-	case 2:
+	case eDRAWPHASE_DEPTH1:
 		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->viewSphere.z;
 		break;
-	case 0xF:
-	case 0x10:
+	case eDRAWPHASE_SHADOWINCR1:
+	case eDRAWPHASE_SHADOWDECR1:
 		if (this->visibility == 1 || this->visibility == 2) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
@@ -680,7 +680,7 @@ void __cdecl MakeBenz(CMissionObject * object, MissionRecord * record) {
 	machine->points = (WalkPoint *)record->data;
 	object->walker = machine;
 	object->firstMember = NULL;
-	object->m_ActFlag = (eACTFLAG)0x4010;
+	object->m_ActFlag = (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_SHADOW1);
 	object->callback = PlayBenzSound;
 }
 

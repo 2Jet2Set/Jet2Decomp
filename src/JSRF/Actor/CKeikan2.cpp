@@ -177,7 +177,7 @@ void MakeKeikan2(CMissionObject * owner) {
 	RotateX(angles[0]);
 	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < (UINT)owner->memberCount; i++) {
-		CKeikan2 * member = new CKeikan2(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0);
+		CKeikan2 * member = new CKeikan2(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), eACTFLAG_NONE);
 		member->walker = walk;
 		member->AddToOwner(prev, owner, i);
 		prev = member;

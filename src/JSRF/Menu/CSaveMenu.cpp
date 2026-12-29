@@ -110,7 +110,7 @@ void CSaveMenu::Exec0Default() {
 // Status: matching
 void CreateSaveMenu(int mode, void * headers) {
 	if (g_lpActMan->GetAction(eACTID_SAVEMENU) == NULL) {
-		new CSaveMenu(g_lpActMan->GetAction(eACTID_ACTSEQUENCE), eACTID_SAVEMENU, (eACTFLAG)0x10003, mode,
+		new CSaveMenu(g_lpActMan->GetAction(eACTID_ACTSEQUENCE), eACTID_SAVEMENU, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), mode,
 			(SXboxSaveInfoHeader *)headers);
 	}
 }

@@ -132,8 +132,8 @@ void CAkumu::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
 	ProportionalScale(2.0f);
-	if (phase != 0) {
-		if (phase > 0x10 && phase <= 0x12) {
+	if (phase != eDRAWPHASE_OPAQUE1) {
+		if (phase > eDRAWPHASE_SHADOWDECR1 && phase <= eDRAWPHASE_SHADOWDECR2) {
 			CModel * model;
 			if (this->hits == 0) {
 				model = this->models[0];
@@ -193,8 +193,8 @@ void CAkumu::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
 	ProportionalScale(2.0f);
-	if (phase != 0) {
-		if (phase > 0x10 && phase <= 0x12) {
+	if (phase != eDRAWPHASE_OPAQUE1) {
+		if (phase > eDRAWPHASE_SHADOWDECR1 && phase <= eDRAWPHASE_SHADOWDECR2) {
 			this->models[3]->DrawAt(this->models[0]);
 		}
 	} else {
@@ -1162,7 +1162,7 @@ void CAkumu::FlyLeft() {
 // place and the heading of the record into the object.
 void __cdecl MakeAkumu(CMissionObject * object, MissionRecord * record) {
 	CAkumu * machine = new CAkumu(object);
-	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | 0x8004);
+	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | eACTFLAG_OPAQUE1 | eACTFLAG_SHADOW2);
 	machine->owner = object;
 	MissionRecordData * data = record->data;
 	object->home = data->position;

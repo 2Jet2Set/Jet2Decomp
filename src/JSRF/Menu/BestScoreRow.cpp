@@ -76,8 +76,8 @@ void CBestScoreRow::Exec0Default() {
 // Jet Tech, a clock time for the other runs) and its grade.
 void CBestScoreRow::DrawListDefault(unsigned phase) {
 	switch (phase) {
-	case 0:
-	case 8: {
+	case eDRAWPHASE_OPAQUE1:
+	case eDRAWPHASE_SORTED2: {
 		char text[256];
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
@@ -112,7 +112,7 @@ void CBestScoreRow::DrawListDefault(unsigned phase) {
 			drawText(576.0f - width, (float)this->row * 55.2f + 124.0f, 1.1f, 0xFF000000, 0.65f, 0.65f, g_lpszTestRunRankNames[g_Language.Get()][this->scoreRank]);
 		}
 	}
-	case 7:
+	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
 		break;
 	}
