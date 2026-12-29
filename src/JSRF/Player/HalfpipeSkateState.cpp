@@ -39,7 +39,6 @@ void CPlayer::UpdateHalfpipeSkateFrame() {
 
 // Address: 0x00099B80
 // Status: matching
-// Quality: stand-in (a goto into another case that only shapes the code)
 void CPlayer::UpdateHalfpipeSkateState() {
 	int side;
 	float hitSpeed;
@@ -59,7 +58,8 @@ void CPlayer::UpdateHalfpipeSkateState() {
 	case 1:
 		if (GetButtons() & 0x10000) {
 			if (IsOnHalfpipe() && this->angleFromUp > 0x2AAA && this->slopeAngle > 0x238E) {
-				goto halfpipe;
+				halfpipeAir();
+				break;
 			}
 			Jump(0);
 		} else if (IsOnHalfpipe()) {
@@ -71,11 +71,10 @@ void CPlayer::UpdateHalfpipeSkateState() {
 		break;
 	case 0:
 		if (IsOnHalfpipe() && this->angleFromUp > 0x2AAA && this->slopeAngle > 0x238E) {
-		halfpipe:
 			halfpipeAir();
-		} else {
-			Jump(5);
+			break;
 		}
+		Jump(5);
 		break;
 	}
 }

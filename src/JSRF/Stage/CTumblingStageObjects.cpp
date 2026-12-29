@@ -32,89 +32,88 @@ inline void CTumblingStageObjects::DrawListFreezeCam(unsigned phase) {
 
 // Address: 0x000AB2A0
 // Status: matching
-// Quality: stand-in (every member reached through a local copy of this, and the arguments copied to locals, only to order the stores)
-// Local copies of this and of the arguments the body uses set the [induction + array] order of the
-// zero-angle stores: the copies change the numbering the optimizer orders those operands by, and emit
-// no code of their own.
+// Makes an object at each placement and deletes itself if there are none or no memory.
 // The placement block handed to the factory MakeStageObjects is followed by the kind
 // and one more dword; the original frame has room for both.
 CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
-	CTumblingStageObjects * self = this;
-	StageObjectPlacement * list = placements;
-	UINT total = count;
-	if (list == NULL) {
-		self->SetDelete(self);
-		self->SetDeleteChild(self->m_lpChild);
-	} else {
-		self->count = total;
-		self->objects = NULL;
-		self->objects = (TumblingObject *)operator new(total * sizeof(TumblingObject));
-		if (self->objects == NULL) {
-			self->SetDelete(self);
-			self->SetDeleteChild(self->m_lpChild);
-		} else {
-			memset(self->objects, 0, total * sizeof(TumblingObject));
-			for (UINT i = 0; i < total; i++) {
-				self->objects[i].placement = list[i];
-				UINT file = list[i].id >> 10;
-				if (file < 5) {
-					self->objects[i].fileIndex = file + 1;
-				} else {
-					self->objects[i].fileIndex = 0;
-				}
-				UINT entry = list[i].id - (file << 10);
-				TumblingObjectRecord * table = (TumblingObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, self->objects[i].fileIndex, 5, 2);
-				self->objects[i].data = table[entry];
-				self->objects[i].regionVisible = 0;
-				self->objects[i].inView = 1;
-				self->objects[i].drawn = 1;
-				self->objects[i].model = NULL;
-				self->objects[i].collider.parts = NULL;
-				self->objects[i].regionHandle = -1;
-				self->objects[i].lightValue = 0;
-				self->objects[i].trailEffectHandle = -1;
-				for (int j = 0; j < 3; j++) {
-					self->objects[i].angles[j] = 0;
-					self->objects[i].scale[j] = 1.0f;
-				}
-				self->objects[i].position.x = 0.0f;
-				self->objects[i].position.y = 0.0f;
-				self->objects[i].position.z = 0.0f;
-				self->objects[i].spinAngle = 0;
-				self->objects[i].velocity.x = 0.0f;
-				self->objects[i].velocity.y = 0.0f;
-				self->objects[i].velocity.z = 0.0f;
-				self->objects[i].state = 0;
-				self->objects[i].fallFrames = 0;
-				self->objects[i].flags = 0;
-				self->objects[i].alpha = 0xFF;
-				self->objects[i].radius = 0.0f;
-				self->objects[i].soundHandle = -1;
-				self->objects[i].childActID = (eACTID)0;
-				self->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, self->objects[i].fileIndex, 2, self->objects[i].data.modelKey);
-				if (self->objects[i].model != NULL) {
-					self->objects[i].radius = self->objects[i].model->meshes->sphere.w;
-				}
-				self->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-				self->objects[i].collider.parts->type = 3;
-				self->objects[i].collider.parts->subtype = 0;
-				if (self->objects[i].data.flags & 0x80000000) {
-					self->objects[i].collider.parts->sphere.w = self->objects[i].radius * 1.5f;
-				} else {
-					self->objects[i].collider.parts->sphere.w = self->objects[i].data.colliderRadius;
-				}
-				self->objects[i].collider.partCnt = 1;
-				CActBase * mission = g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-				if (self->objects[i].data.modelKey == 0x43E || self->objects[i].data.modelKey == 0xC71) {
-					StageObjectSpawn spawn;
-					spawn.placement = self->objects[i].placement;
-					spawn.placement.position.y = spawn.placement.position.y + 5.5656f;
-					spawn.placement.id = self->objects[i].data.modelKey == 0x43E ? 0x12 : 0x822;
-					spawn.kind = 7;
-					if (mission != NULL) {
-						self->objects[i].childActID = MakeStageObjects(self, 7, &spawn, 1);
-					}
+	BOOL ok = TRUE;
+	if (placements == NULL) {
+		this->SetDelete(this);
+		this->SetDeleteChild(this->m_lpChild);
+		ok = FALSE;
+	}
+	if (ok) {
+		this->count = count;
+		this->objects = NULL;
+		this->objects = (TumblingObject *)operator new(count * sizeof(TumblingObject));
+		if (this->objects == NULL) {
+			this->SetDelete(this);
+			this->SetDeleteChild(this->m_lpChild);
+			ok = FALSE;
+		}
+	}
+	if (ok) {
+		memset(this->objects, 0, count * sizeof(TumblingObject));
+		for (UINT i = 0; i < count; i++) {
+			this->objects[i].placement = placements[i];
+			UINT file = placements[i].id >> 10;
+			if (file < 5) {
+				this->objects[i].fileIndex = file + 1;
+			} else {
+				this->objects[i].fileIndex = 0;
+			}
+			UINT entry = placements[i].id - (file << 10);
+			TumblingObjectRecord * table = (TumblingObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 5, 2);
+			this->objects[i].data = table[entry];
+			this->objects[i].regionVisible = 0;
+			this->objects[i].inView = 1;
+			this->objects[i].drawn = 1;
+			this->objects[i].model = NULL;
+			this->objects[i].collider.parts = NULL;
+			this->objects[i].regionHandle = -1;
+			this->objects[i].lightValue = 0;
+			this->objects[i].trailEffectHandle = -1;
+			for (int j = 0; j < 3; j++) {
+				this->objects[i].angles[j] = 0;
+				this->objects[i].scale[j] = 1.0f;
+			}
+			this->objects[i].position.x = 0.0f;
+			this->objects[i].position.y = 0.0f;
+			this->objects[i].position.z = 0.0f;
+			this->objects[i].spinAngle = 0;
+			this->objects[i].velocity.x = 0.0f;
+			this->objects[i].velocity.y = 0.0f;
+			this->objects[i].velocity.z = 0.0f;
+			this->objects[i].state = 0;
+			this->objects[i].fallFrames = 0;
+			this->objects[i].flags = 0;
+			this->objects[i].alpha = 0xFF;
+			this->objects[i].radius = 0.0f;
+			this->objects[i].soundHandle = -1;
+			this->objects[i].childActID = (eACTID)0;
+			this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 2, this->objects[i].data.modelKey);
+			if (this->objects[i].model != NULL) {
+				this->objects[i].radius = this->objects[i].model->meshes->sphere.w;
+			}
+			this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+			this->objects[i].collider.parts->type = 3;
+			this->objects[i].collider.parts->subtype = 0;
+			if (this->objects[i].data.flags & 0x80000000) {
+				this->objects[i].collider.parts->sphere.w = this->objects[i].radius * 1.5f;
+			} else {
+				this->objects[i].collider.parts->sphere.w = this->objects[i].data.colliderRadius;
+			}
+			this->objects[i].collider.partCnt = 1;
+			CActBase * mission = g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
+			if (this->objects[i].data.modelKey == 0x43E || this->objects[i].data.modelKey == 0xC71) {
+				StageObjectSpawn spawn;
+				spawn.placement = this->objects[i].placement;
+				spawn.placement.position.y = spawn.placement.position.y + 5.5656f;
+				spawn.placement.id = this->objects[i].data.modelKey == 0x43E ? 0x12 : 0x822;
+				spawn.kind = 7;
+				if (mission != NULL) {
+					this->objects[i].childActID = MakeStageObjects(this, 7, &spawn, 1);
 				}
 			}
 		}
@@ -333,6 +332,7 @@ void CTumblingStageObjects::Exec0Default() {
 // hit and sets it flying; in flight the stage triangles it hit push it out
 // and bounce it.
 void CTumblingStageObjects::Exec1Default() {
+	ColliderResult * hit;
 	void * found;
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->objects[i].data.flags & 0x10000000) {
@@ -345,19 +345,18 @@ void CTumblingStageObjects::Exec1Default() {
 			switch (this->objects[i].state) {
 			case 3:
 			case 8: {
-				ColliderResult * hit = this->objects[i].sphereQuery.results;
+				hit = this->objects[i].sphereQuery.results;
 				while (hit != NULL) {
 					if (hit->otherType == 0 || hit->otherType == 1) {
 						float n = vNorm(&hit->otherVelocity);
-						D3DVECTOR * normal = &hit->normal;
 						if (n > 0.01f) {
-							if (*(int *)&normal->x != 0xFFC00000) {
-								this->objects[i].velocity.x = n * normal->x * -2.0f;
+							if (*(int *)&hit->normal.x != 0xFFC00000) {
+								this->objects[i].velocity.x = n * hit->normal.x * -2.0f;
 								if (this->objects[i].velocity.x >= 1.7f) {
 									this->objects[i].velocity.x = 1.7f;
 								}
 							}
-							if (*(int *)&normal->y != 0xFFC00000) {
+							if (*(int *)&hit->normal.y != 0xFFC00000) {
 								if (!(this->objects[i].data.flags & 0xC0000000)) {
 									this->objects[i].velocity.y = n * 0.5f;
 									this->objects[i].tiltsLeft = 2;
@@ -369,8 +368,8 @@ void CTumblingStageObjects::Exec1Default() {
 									this->objects[i].velocity.y = 1.5f;
 								}
 							}
-							if (*(int *)&normal->z != 0xFFC00000) {
-								this->objects[i].velocity.z = n * normal->z * -2.0f;
+							if (*(int *)&hit->normal.z != 0xFFC00000) {
+								this->objects[i].velocity.z = n * hit->normal.z * -2.0f;
 								if (this->objects[i].velocity.z >= 1.7f) {
 									this->objects[i].velocity.z = 1.7f;
 								}
@@ -378,7 +377,7 @@ void CTumblingStageObjects::Exec1Default() {
 							this->objects[i].flags &= 0xBFFFFFFF;
 							this->objects[i].hitSpeed = n * 0.7f;
 							if (!(this->objects[i].data.flags & 0x20000000)) {
-								this->objects[i].angles[1] = ATan(-normal->x, -normal->z);
+								this->objects[i].angles[1] = ATan(-hit->normal.x, -hit->normal.z);
 							}
 							this->objects[i].spinAngle = 0;
 							this->objects[i].state = 3;
@@ -449,19 +448,18 @@ void CTumblingStageObjects::Exec1Default() {
 			}
 			case 1: {
 				if (this->objects[i].regionVisible != 0 && this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
-					ColliderResult * hit = this->objects[i].sphereQuery.results;
+					hit = this->objects[i].sphereQuery.results;
 					while (hit != NULL) {
 						if (hit->otherType == 0 || hit->otherType == 1) {
 							float n = vNorm(&hit->otherVelocity);
-							D3DVECTOR * normal = &hit->normal;
 							if (n > 0.01f) {
-								if (*(int *)&normal->x != 0xFFC00000) {
-									this->objects[i].velocity.x = n * normal->x * -2.0f;
+								if (*(int *)&hit->normal.x != 0xFFC00000) {
+									this->objects[i].velocity.x = n * hit->normal.x * -2.0f;
 									if (this->objects[i].velocity.x >= 1.7f) {
 										this->objects[i].velocity.x = 1.7f;
 									}
 								}
-								if (*(int *)&normal->y != 0xFFC00000) {
+								if (*(int *)&hit->normal.y != 0xFFC00000) {
 									if (!(this->objects[i].data.flags & 0xC0000000)) {
 										this->objects[i].velocity.y = n * 0.5f;
 										this->objects[i].tiltsLeft = 1;
@@ -473,15 +471,15 @@ void CTumblingStageObjects::Exec1Default() {
 										this->objects[i].velocity.y = 1.5f;
 									}
 								}
-								if (*(int *)&normal->z != 0xFFC00000) {
-									this->objects[i].velocity.z = n * normal->z * -2.0f;
+								if (*(int *)&hit->normal.z != 0xFFC00000) {
+									this->objects[i].velocity.z = n * hit->normal.z * -2.0f;
 									if (this->objects[i].velocity.z >= 1.7f) {
 										this->objects[i].velocity.z = 1.7f;
 									}
 								}
 								this->objects[i].hitSpeed = n * 0.7f;
 								if (!(this->objects[i].data.flags & 0x20000000)) {
-									this->objects[i].angles[1] = ATan(-normal->x, -normal->z);
+									this->objects[i].angles[1] = ATan(-hit->normal.x, -hit->normal.z);
 								}
 								this->objects[i].spinAngle = 0;
 								this->objects[i].flags &= 0xBFFFFFFF;

@@ -374,10 +374,8 @@ point. So the register in `mov r, [m]; or r, c; mov [m], r` depends on what foll
 - **Inline copies.** A value kept across an inline copy is one of the two best webs for ebx and ebp, and the other webs
   are reloaded after the copy.
 - **Copies at the top.** `Sint16 *d = dst;` or `T * self = this;` at the start of a function emit no code but renumber
-  the webs. They show up as an argument loaded at entry (0x141980, 0x1419C0), the base and index of the stage-object
-  constructors (0xA87E0, 0xAA180, 0xAB2A0), and in 0x13FBC0. Which of them a function needs differs even between
-  siblings. An extra local copy of a parameter, `UINT rest = value;`, keeps it in the register it is loaded into at
-  entry (WriteDigits).
+  the webs. They show up as an argument loaded at entry (0x141980, 0x1419C0), and in 0x13FBC0. An extra local copy of a
+  parameter, `UINT rest = value;`, keeps it in the register it is loaded into at entry (WriteDigits).
 - **Declaration order of initialized locals.** CheckFlagCondition and WriteStateFlag compute three locals from one
   parameter. Declaring `bCondition` first puts `this` in edi and uses one more register; declaring it after `dwIndex`
   and `dwList` puts `this` in esi and the flag in edi behind `push edi`. Both also need `dwIndex & 0x1f` for the shift
@@ -820,6 +818,16 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
 - mwRnaAdjustBuf (0x13F0D0) loads the ring length ahead of the flush position because the position is moved back
   through a helper that takes its address. With the write position one line down, written out, it keeps the offset
   order and a store the compiler can sink behind later loads.
+- **A status variable between checks.** `BOOL ok = TRUE; if (placements == NULL) { ...; ok = FALSE; } if (ok) { ... }`
+  leaves no code of its own, as the compiler takes each failed check straight to the end, but it turns the `[a+b]` of
+  the stores in the loop behind it. The three constructors of the stage objects (0xA87E0, 0xAA180, 0xAB2A0) have it, and
+  with it plain members and arguments. Nested `else`s, early returns, `goto` and a flag set by the last check alone don't
+  do it. Suspect it where siblings each need another set of copies of `this` and the arguments.
+- **One pointer for two loops.** Two walks of a list with one `ColliderResult * hit;` declared for the whole function,
+  against a `hit` in each block, turn every `objects[i]` of the function round (0xAC0B0). Member names and the shape of
+  the union they lie in do so as well, so sweep the scopes of the declarations before a type gets a second view.
+- **A negated factor.** `left.z * -normal.x - left.x * -normal.z` is `fchs` after each product and `fsubp`; the front end
+  moves the sign out of the product. `(-normal.x)` in parentheses keeps the sign with the factor (0xB99E0).
 - A walk that keeps the link reads the first node, then takes the link: `Node * event = this->events; Node * * link =
   &this->events; while (event != NULL && event->id != id) { link = &event->next; event = *link; }` (0x38890). With the
   link declared first, a sum far below turns round.
@@ -828,7 +836,7 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
 - **A pointer to a member renumbers every sum of the function**, the reads of other members included, wherever it
   stands. `int * page = &this->page; *page = this->pages[*page].parent;` (0x75D00) turns the parent's address round, and
   `CModel * * sprites = this->sprites; D3DVECTOR * offset = &this->offset;` turns the pins' (0x114790), whose reads are
-  plain `settings->mapObjects[i]`. `D3DVECTOR * normal = &hit->normal;` turns the objects' of 0xAC0B0. It is a habit of
+  plain `settings->mapObjects[i]`. It is a habit of
   the game (`float * frame = &this->animationFrame;`), so try it on each member the function uses when every `[a+b]` of
   one array is reversed. The count is the whole function's: 38 operations that fold away anywhere in 0x114790 do the
   same, copies and unused locals do nothing.
@@ -837,7 +845,7 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
 - `a->b.c` and the flat `a->c` give the same code but not the same weights. When a type change moves `[a+b]` in one
   function, the type can be right and that function's text wrong: with the hit on an object's triangle as one flat
   record, 0x8B3E0 wants a pointer of the right type in each arm (`SegmentStageHit * triangle = (SegmentStageHit *)hit;`)
-  where it had a cast at each read, and 0xAC0B0 wants `D3DVECTOR * normal = &hit->normal;`. A member spelled twice in an
+  where it had a cast at each read, and 0xAC0B0 wants one pointer declared for both of its walks. A member spelled twice in an
   anonymous union is a sign of the same.
 - **A pointer to an element and one read by its index.** `lea edi, [ecx + esi]` at the top, with `ecx` the index times
   the size, `esi` this, and the array's own offset in every displacement (`[edi + 0x278 + field]`), is

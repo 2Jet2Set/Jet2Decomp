@@ -31,11 +31,10 @@ int AddTurn(int angle, int delta) {
 
 // Address: 0x000B99E0
 // Status: matching
-// Quality: stand-in (the two sides are an array, negated twice, for the order of the x87 loads)
-// Looks in the contacts of a sphere query for the first one with the type 0 or 1 (the player or an enemy) and makes the hit record from it: the normal
-// as the direction (its length, which must be above 0.5, is the strength), the
-// angle of that around the vertical axis, the contact's second vector and in
-// 0x2C the side the hit came from. Both side tests must be positive. Returns 1
+// Looks in the contacts of a sphere query for the first one with the type 0 or 1 (the player or an enemy) and makes
+// the hit record from it: the normal as the direction (its length, which must be above 0.5, is the strength), the
+// angle of that around the vertical axis, the contact's second vector and in 0x2C the side the hit came from. The
+// normal turned round must lie between the left and the right of the velocity. Returns 1
 // for a hit; the record is cleared first.
 // One result and one return: the return of the empty list is copied ahead of the loop and takes its 0 from the
 // zero that clears forward (mov eax, edx), as in the original. The two sides are an array whose first element stays
@@ -63,8 +62,8 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 				TransformVertex(&right.x, forward);
 				PopMatrix();
 				float side[2];
-				side[0] = -(left.z * contact->normal.x) - -(left.x * contact->normal.z);
-				side[1] = -(right.x * contact->normal.z) - -(right.z * contact->normal.x);
+				side[0] = left.z * -contact->normal.x - left.x * -contact->normal.z;
+				side[1] = right.x * -contact->normal.z - right.z * -contact->normal.x;
 				if (side[0] > 0.0f && side[1] > 0.0f) {
 					out->normal.x = contact->normal.x;
 					out->normal.y = contact->normal.y;

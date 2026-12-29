@@ -18,75 +18,75 @@ void CShatteringStageObjects::Exec0Event() {
 
 // Address: 0x000AA180
 // Status: matching
-// Quality: stand-in (every member reached through a local copy of this that only orders the stores)
-// Local copies of this and of the arguments the body uses set the [induction + array] order of the
-// zero-angle stores: the copies change the numbering the optimizer orders those operands by, and emit
-// no code of their own.
-// which arguments need a copy differs between the three sibling constructors.
+// Makes an object at each placement and deletes itself if there are none or no memory.
 CShatteringStageObjects::CShatteringStageObjects(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
-	CShatteringStageObjects * self = this;
+	BOOL ok = TRUE;
 	if (placements == NULL) {
-		self->SetDelete(self);
-		self->SetDeleteChild(self->m_lpChild);
-	} else {
-		self->count = count;
-		self->objects = NULL;
-		self->objects = (ShatteringObject *)operator new(count * sizeof(ShatteringObject));
-		if (self->objects == NULL) {
-			self->SetDelete(self);
-			self->SetDeleteChild(self->m_lpChild);
-		} else {
-			memset(self->objects, 0, count * sizeof(ShatteringObject));
-			for (UINT i = 0; i < count; i++) {
-				self->objects[i].placement = placements[i];
-				UINT file = placements[i].id >> 10;
-				if (file < 5) {
-					self->objects[i].fileIndex = file + 1;
-				} else {
-					self->objects[i].fileIndex = 0;
-				}
-				UINT entry = placements[i].id - (file << 10);
-				ShatteringObjectRecord * table = (ShatteringObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, self->objects[i].fileIndex, 5, 1);
-				self->objects[i].data = table[entry];
-				self->objects[i].regionVisible = 0;
-				self->objects[i].inView = 1;
-				self->objects[i].model = NULL;
-				self->objects[i].collider.parts = NULL;
-				self->objects[i].regionHandle = -1;
-				self->objects[i].lightValue = 0.0f;
-				for (int j = 0; j < 3; j++) {
-					self->objects[i].angles[j] = 0;
-					self->objects[i].scale[j] = 1.0f;
-				}
-				self->objects[i].position.x = 0.0f;
-				self->objects[i].position.y = 0.0f;
-				self->objects[i].position.z = 0.0f;
-				self->objects[i].velocity.x = 0.0f;
-				self->objects[i].velocity.y = 0.0f;
-				self->objects[i].velocity.z = 0.0f;
-				self->objects[i].state = 0;
-				self->objects[i].fallFrames = 0;
-				self->objects[i].flags = 0;
-				self->objects[i].alpha = 0xFF;
-				self->objects[i].radius = 0.0f;
-				self->objects[i].soundHandle = -1;
-				self->objects[i].impactEffectHandle = -1;
-				self->objects[i].trailEffectHandle = -1;
-				self->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, self->objects[i].fileIndex, 2, self->objects[i].data.modelKey);
-				if (self->objects[i].model != NULL) {
-					if (self->objects[i].data.radius <= 0.0f) {
-						self->objects[i].radius = self->objects[i].model->meshes->sphere.w;
-					} else {
-						self->objects[i].radius = self->objects[i].data.radius;
-					}
-				}
-				self->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-				self->objects[i].collider.parts->type = 3;
-				self->objects[i].collider.parts->subtype = 0;
-				self->objects[i].collider.parts->sphere.w = self->objects[i].radius;
-				self->objects[i].collider.partCnt = 1;
+		this->SetDelete(this);
+		this->SetDeleteChild(this->m_lpChild);
+		ok = FALSE;
+	}
+	if (ok) {
+		this->count = count;
+		this->objects = NULL;
+		this->objects = (ShatteringObject *)operator new(count * sizeof(ShatteringObject));
+		if (this->objects == NULL) {
+			this->SetDelete(this);
+			this->SetDeleteChild(this->m_lpChild);
+			ok = FALSE;
+		}
+	}
+	if (ok) {
+		memset(this->objects, 0, count * sizeof(ShatteringObject));
+		for (UINT i = 0; i < count; i++) {
+			this->objects[i].placement = placements[i];
+			UINT file = placements[i].id >> 10;
+			if (file < 5) {
+				this->objects[i].fileIndex = file + 1;
+			} else {
+				this->objects[i].fileIndex = 0;
 			}
+			UINT entry = placements[i].id - (file << 10);
+			ShatteringObjectRecord * table = (ShatteringObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 5, 1);
+			this->objects[i].data = table[entry];
+			this->objects[i].regionVisible = 0;
+			this->objects[i].inView = 1;
+			this->objects[i].model = NULL;
+			this->objects[i].collider.parts = NULL;
+			this->objects[i].regionHandle = -1;
+			this->objects[i].lightValue = 0.0f;
+			for (int j = 0; j < 3; j++) {
+				this->objects[i].angles[j] = 0;
+				this->objects[i].scale[j] = 1.0f;
+			}
+			this->objects[i].position.x = 0.0f;
+			this->objects[i].position.y = 0.0f;
+			this->objects[i].position.z = 0.0f;
+			this->objects[i].velocity.x = 0.0f;
+			this->objects[i].velocity.y = 0.0f;
+			this->objects[i].velocity.z = 0.0f;
+			this->objects[i].state = 0;
+			this->objects[i].fallFrames = 0;
+			this->objects[i].flags = 0;
+			this->objects[i].alpha = 0xFF;
+			this->objects[i].radius = 0.0f;
+			this->objects[i].soundHandle = -1;
+			this->objects[i].impactEffectHandle = -1;
+			this->objects[i].trailEffectHandle = -1;
+			this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 2, this->objects[i].data.modelKey);
+			if (this->objects[i].model != NULL) {
+				if (this->objects[i].data.radius <= 0.0f) {
+					this->objects[i].radius = this->objects[i].model->meshes->sphere.w;
+				} else {
+					this->objects[i].radius = this->objects[i].data.radius;
+				}
+			}
+			this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+			this->objects[i].collider.parts->type = 3;
+			this->objects[i].collider.parts->subtype = 0;
+			this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
+			this->objects[i].collider.partCnt = 1;
 		}
 	}
 }
