@@ -827,16 +827,23 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   later loop (0x6AF00), and one `offset` local for the whole function fixes an unrolled copy (0x12C010).
 - **A pointer to a member renumbers every sum of the function**, the reads of other members included, wherever it
   stands. `int * page = &this->page; *page = this->pages[*page].parent;` (0x75D00) turns the parent's address round, and
-  `CModel * * sprites = this->sprites; D3DVECTOR * offset = &this->offset;` turns the pins' (0x114790), whose reads
-  are plain `settings->mapObjects[i]`. It is a habit of the game (`float * frame = &this->animationFrame;`), so try it on
-  each member the function uses when every `[a+b]` of one array is reversed. The count is the whole function's: 38
-  operations that fold away anywhere in 0x114790 do the same, copies and unused locals do nothing.
+  `CModel * * sprites = this->sprites; D3DVECTOR * offset = &this->offset;` turns the pins' (0x114790), whose reads are
+  plain `settings->mapObjects[i]`. `D3DVECTOR * normal = &hit->normal;` turns the objects' of 0xAC0B0. It is a habit of
+  the game (`float * frame = &this->animationFrame;`), so try it on each member the function uses when every `[a+b]` of
+  one array is reversed. The count is the whole function's: 38 operations that fold away anywhere in 0x114790 do the
+  same, copies and unused locals do nothing.
 - In 0x585E0, whether a case's local is its own or shared decides `[a+b]` at its use. 0x9E910's loops flip at different
   thresholds of one counter, and a named offset local fixes them one at a time.
-- `a->b.c` and the flat `a->c` give the same code but not the same weights. 0xAC0B0 needs about 30 flat reads (a
-  stand-in), and 0x8B3E0 flips the other way. When a type change moves `[a+b]`, bisect the old type against the new one
-  read by read, testing casts and members apart. An anonymous union lets one definition serve both spellings of a
-  nested member.
+- `a->b.c` and the flat `a->c` give the same code but not the same weights. When a type change moves `[a+b]` in one
+  function, the type can be right and that function's text wrong: with the hit on an object's triangle as one flat
+  record, 0x8B3E0 wants a pointer of the right type in each arm (`SegmentStageHit * triangle = (SegmentStageHit *)hit;`)
+  where it had a cast at each read, and 0xAC0B0 wants `D3DVECTOR * normal = &hit->normal;`. A member spelled twice in an
+  anonymous union is a sign of the same.
+- **A pointer to an element and one read by its index.** `lea edi, [ecx + esi]` at the top, with `ecx` the index times
+  the size, `esi` this, and the array's own offset in every displacement (`[edi + 0x278 + field]`), is
+  `EnemyFile * record = &this->enemyRecords[id];` with one `this->enemyRecords[id].present` further down (0x28500). The
+  two share `this + id * size`. With the pointer alone the array's offset goes into the `lea`, and with the index alone
+  the sum is formed at its first use.
 - An array walked by a byte offset through a cast, `(T *)((BYTE *)p->array + offset)` with `offset += sizeof(T)`,
   is a `for` loop over an index read as `p->array[i]`: VC7 reduces the index to the same byte offset and loads the base
   first (0x9CC40). The same body in a `do`/`while` over the index loads the offset first in every spelling of the

@@ -251,14 +251,7 @@ struct ColliderResult {
 	};
 	D3DVECTOR        selfVelocity;   // 0x1C
 	float            depth;        // 0x28
-	union {
-		D3DVECTOR    normal;       // 0x2C
-		struct {
-			float    normalX;
-			float    normalY;
-			float    normalZ;
-		};
-	};
+	D3DVECTOR        normal;       // 0x2C
 	ColliderResult * next;         // 0x38
 };
 

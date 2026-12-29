@@ -35,7 +35,8 @@ inline void CTumblingStageObjects::DrawListFreezeCam(unsigned phase) {
 // Quality: stand-in (every member reached through a local copy of this, and the arguments copied to locals, only to order the stores)
 // Local copies of this and of the arguments the body uses set the [induction + array] order of the
 // zero-angle stores: the copies change the numbering the optimizer orders those operands by, and emit
-// no code of their own. // The placement block handed to the factory MakeStageObjects is followed by the kind
+// no code of their own.
+// The placement block handed to the factory MakeStageObjects is followed by the kind
 // and one more dword; the original frame has room for both.
 CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
@@ -327,12 +328,10 @@ void CTumblingStageObjects::Exec0Default() {
 
 // Address: 0x000AC0B0
 // Status: matching
-// Quality: stand-in (flat views of the object hit and the normal)
 // Lets the objects react to what they touched. The first contact of an object
 // that rests (state 1) or flies (states 3 and 8) gives it its speed from the
 // hit and sets it flying; in flight the stage triangles it hit push it out
-// and bounce it. Reads through contact->tri and hit->normal.x instead of the
-// flat names give the same code with base and index swapped at every objects[i].
+// and bounce it.
 void CTumblingStageObjects::Exec1Default() {
 	void * found;
 	for (UINT i = 0; i < this->count; i++) {
@@ -350,14 +349,15 @@ void CTumblingStageObjects::Exec1Default() {
 				while (hit != NULL) {
 					if (hit->otherType == 0 || hit->otherType == 1) {
 						float n = vNorm(&hit->otherVelocity);
+						D3DVECTOR * normal = &hit->normal;
 						if (n > 0.01f) {
-							if (*(int *)&hit->normalX != 0xFFC00000) {
-								this->objects[i].velocity.x = n * hit->normalX * -2.0f;
+							if (*(int *)&normal->x != 0xFFC00000) {
+								this->objects[i].velocity.x = n * normal->x * -2.0f;
 								if (this->objects[i].velocity.x >= 1.7f) {
 									this->objects[i].velocity.x = 1.7f;
 								}
 							}
-							if (*(int *)&hit->normalY != 0xFFC00000) {
+							if (*(int *)&normal->y != 0xFFC00000) {
 								if (!(this->objects[i].data.flags & 0xC0000000)) {
 									this->objects[i].velocity.y = n * 0.5f;
 									this->objects[i].tiltsLeft = 2;
@@ -369,8 +369,8 @@ void CTumblingStageObjects::Exec1Default() {
 									this->objects[i].velocity.y = 1.5f;
 								}
 							}
-							if (*(int *)&hit->normalZ != 0xFFC00000) {
-								this->objects[i].velocity.z = n * hit->normalZ * -2.0f;
+							if (*(int *)&normal->z != 0xFFC00000) {
+								this->objects[i].velocity.z = n * normal->z * -2.0f;
 								if (this->objects[i].velocity.z >= 1.7f) {
 									this->objects[i].velocity.z = 1.7f;
 								}
@@ -378,7 +378,7 @@ void CTumblingStageObjects::Exec1Default() {
 							this->objects[i].flags &= 0xBFFFFFFF;
 							this->objects[i].hitSpeed = n * 0.7f;
 							if (!(this->objects[i].data.flags & 0x20000000)) {
-								this->objects[i].angles[1] = ATan(-hit->normalX, -hit->normalZ);
+								this->objects[i].angles[1] = ATan(-normal->x, -normal->z);
 							}
 							this->objects[i].spinAngle = 0;
 							this->objects[i].state = 3;
@@ -453,14 +453,15 @@ void CTumblingStageObjects::Exec1Default() {
 					while (hit != NULL) {
 						if (hit->otherType == 0 || hit->otherType == 1) {
 							float n = vNorm(&hit->otherVelocity);
+							D3DVECTOR * normal = &hit->normal;
 							if (n > 0.01f) {
-								if (*(int *)&hit->normalX != 0xFFC00000) {
-									this->objects[i].velocity.x = n * hit->normalX * -2.0f;
+								if (*(int *)&normal->x != 0xFFC00000) {
+									this->objects[i].velocity.x = n * normal->x * -2.0f;
 									if (this->objects[i].velocity.x >= 1.7f) {
 										this->objects[i].velocity.x = 1.7f;
 									}
 								}
-								if (*(int *)&hit->normalY != 0xFFC00000) {
+								if (*(int *)&normal->y != 0xFFC00000) {
 									if (!(this->objects[i].data.flags & 0xC0000000)) {
 										this->objects[i].velocity.y = n * 0.5f;
 										this->objects[i].tiltsLeft = 1;
@@ -472,15 +473,15 @@ void CTumblingStageObjects::Exec1Default() {
 										this->objects[i].velocity.y = 1.5f;
 									}
 								}
-								if (*(int *)&hit->normalZ != 0xFFC00000) {
-									this->objects[i].velocity.z = n * hit->normalZ * -2.0f;
+								if (*(int *)&normal->z != 0xFFC00000) {
+									this->objects[i].velocity.z = n * normal->z * -2.0f;
 									if (this->objects[i].velocity.z >= 1.7f) {
 										this->objects[i].velocity.z = 1.7f;
 									}
 								}
 								this->objects[i].hitSpeed = n * 0.7f;
 								if (!(this->objects[i].data.flags & 0x20000000)) {
-									this->objects[i].angles[1] = ATan(-hit->normalX, -hit->normalZ);
+									this->objects[i].angles[1] = ATan(-normal->x, -normal->z);
 								}
 								this->objects[i].spinAngle = 0;
 								this->objects[i].flags &= 0xBFFFFFFF;
