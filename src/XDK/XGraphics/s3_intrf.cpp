@@ -4,40 +4,10 @@
    4134 XBE. The size-optimized settings and /Gz reproduce the XBE bodies;
    /Gz gives the quantizer calls their original callee stack cleanup. */
 #include "segments.h"
-#include "../Win32.h"
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-extern "C" void * __cdecl memset(void *, int, unsigned int);
-extern "C" double __cdecl floor(double);
-void __cdecl operator delete[](void *);
-#pragma intrinsic(memset)
-#define _ASSERTE(x) ((void)0)
-#define NULL 0
-#define WINAPI __stdcall
-#define FAILED(x) ((HRESULT)(x) < 0)
-#define E_INVALIDARG ((HRESULT)0x80070057L)
-#define min(a,b) (((a)<(b))?(a):(b))
-#define XGCOMPRESS_PREMULTIPLY 1
-#define XGCOMPRESS_NEEDALPHA0 2
-#define XGCOMPRESS_NEEDALPHA1 4
-#define XGCOMPRESS_PROTECTNONZERO 8
-
-enum D3DFORMAT {
-    D3DFMT_DXT1 = 0x0c,
-    D3DFMT_DXT2 = 0x0e,
-    D3DFMT_DXT4 = 0x0f,
-    D3DFMT_LIN_A1R5G5B5 = 0x10,
-    D3DFMT_LIN_R5G6B5 = 0x11,
-    D3DFMT_LIN_A8R8G8B8 = 0x12,
-    D3DFMT_LIN_X1R5G5B5 = 0x1c,
-    D3DFMT_LIN_A4R4G4B4 = 0x1d,
-    D3DFMT_LIN_X8R8G8B8 = 0x1e,
-    D3DFMT_LIN_R6G5B5 = 0x37,
-    D3DFMT_LIN_R5G5B5A1 = 0x3d,
-    D3DFMT_LIN_R4G4B4A4 = 0x3e,
-    D3DFMT_LIN_A8B8G8R8 = 0x3f,
-    D3DFMT_LIN_B8G8R8A8 = 0x40,
-    D3DFMT_LIN_R8G8B8A8 = 0x41
-};
+#include <xtl.h>
+#include <xgraphics.h>
+#include <math.h>
+#include <crtdbg.h>
 // RGB encoding types
 #define S3TC_ENCODE_RGB_FULL            0x0
 #define S3TC_ENCODE_RGB_COLOR_KEY       0x1

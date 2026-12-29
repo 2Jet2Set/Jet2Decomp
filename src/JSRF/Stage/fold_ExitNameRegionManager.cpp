@@ -3,6 +3,7 @@
 // Layout: stand-in (unused functions the linker's sort of identical functions counts ahead of ExitNameRegionManager.cpp; docs/layout.md, "The fold")
 #include "../../fold.h"
 
+UNUSED(97) NOP2 END
 UNUSED(30) NOP4 NOP2 END
 UNUSED(31) NOP8 END
 UNUSED(32) END

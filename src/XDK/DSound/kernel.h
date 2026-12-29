@@ -174,7 +174,7 @@ NTSYSAPI PVOID NTAPI ExAllocatePoolWithTag(SIZE_T NumberOfBytes, ULONG Tag);
 NTSYSAPI VOID NTAPI ExFreePool(PVOID P);
 NTSYSAPI SIZE_T NTAPI ExQueryPoolBlockSize(PVOID PoolBlock);
 
-__inline LONG NTAPI InterlockedExchange(PLONG Target, LONG Value)
+static __forceinline LONG FASTCALL InterlockedExchange(PLONG Target, LONG Value)
 {
     __asm
     {
@@ -188,7 +188,7 @@ __inline LONG NTAPI InterlockedExchange(PLONG Target, LONG Value)
 }
 
 // The current level, from the control region.
-__inline KIRQL NTAPI KeGetCurrentIrql(VOID)
+static __inline KIRQL NTAPI KeGetCurrentIrql(VOID)
 {
     __asm movzx eax, byte ptr fs:[24h]
 }

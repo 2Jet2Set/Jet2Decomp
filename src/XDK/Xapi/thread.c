@@ -5,159 +5,7 @@
 #include "fold_thread.h"
 #include "xapip.h"
 
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-extern void *__cdecl memset(void *, int, unsigned int);
-extern void *__cdecl memcpy(void *, const void *, unsigned int);
-#pragma intrinsic(memset, memcpy)
-#define RtlZeroMemory(p, n) memset((p), 0, (n))
-#define RtlCopyMemory(d, s, n) memcpy((d), (s), (n))
-
-typedef struct _LIST_ENTRY { struct _LIST_ENTRY *Flink; struct _LIST_ENTRY *Blink; } LIST_ENTRY, *PLIST_ENTRY;
-#define CONTAINING_RECORD(address, type, field) ((type *)((char *)(address) - (ULONG)(&((type *)0)->field)))
-#define InsertTailList(ListHead, Entry) { \
-    PLIST_ENTRY _EX_Blink; PLIST_ENTRY _EX_ListHead; \
-    _EX_ListHead = (ListHead); _EX_Blink = _EX_ListHead->Blink; \
-    (Entry)->Flink = _EX_ListHead; (Entry)->Blink = _EX_Blink; \
-    _EX_Blink->Flink = (Entry); _EX_ListHead->Blink = (Entry); }
-#define RemoveEntryList(Entry) { \
-    PLIST_ENTRY _EX_Blink; PLIST_ENTRY _EX_Flink; \
-    _EX_Flink = (Entry)->Flink; _EX_Blink = (Entry)->Blink; \
-    _EX_Blink->Flink = _EX_Flink; _EX_Flink->Blink = _EX_Blink; }
-
-typedef unsigned long *PULONG_X;
-typedef VOID (NTAPI *PXTHREAD_NOTIFY_ROUTINE)(BOOL fCreate);
-typedef struct _XTHREAD_NOTIFICATION {
-    LIST_ENTRY ListEntry;
-    PXTHREAD_NOTIFY_ROUTINE pfnNotifyRoutine;
-} XTHREAD_NOTIFICATION, *PXTHREAD_NOTIFICATION;
-
-typedef struct _RTL_CRITICAL_SECTION {
-    union {
-        struct {
-            UCHAR Type;
-            UCHAR Absolute;
-            UCHAR Size;
-            UCHAR Inserted;
-            LONG SignalState;
-            LIST_ENTRY WaitListHead;
-        } Event;
-        ULONG RawEvent[4];
-    } Synchronization;
-    LONG LockCount;
-    LONG RecursionCount;
-    HANDLE OwningThread;
-} RTL_CRITICAL_SECTION, *PRTL_CRITICAL_SECTION;
-#define SynchronizationEvent 1
-#define FIELD_OFFSET(type, field) ((LONG)&(((type *)0)->field))
-#define INITIALIZED_CRITICAL_SECTION(CriticalSection)                   \
-    RTL_CRITICAL_SECTION CriticalSection = {                            \
-        SynchronizationEvent,                                           \
-        FALSE,                                                          \
-        FIELD_OFFSET(RTL_CRITICAL_SECTION, LockCount) / sizeof(LONG),   \
-        FALSE,                                                          \
-        FALSE,                                                          \
-        &CriticalSection.Synchronization.Event.WaitListHead,            \
-        &CriticalSection.Synchronization.Event.WaitListHead,            \
-        -1,                                                             \
-        0,                                                              \
-        NULL                                                            \
-    }
-typedef struct _EXCEPTION_RECORD {
-    NTSTATUS ExceptionCode;
-    DWORD ExceptionFlags;
-    struct _EXCEPTION_RECORD *ExceptionRecord;
-    PVOID ExceptionAddress;
-    DWORD NumberParameters;
-    ULONG_PTR ExceptionInformation[15];
-} EXCEPTION_RECORD, *PEXCEPTION_RECORD;
-#define EXCEPTION_NONCONTINUABLE 1
-#define EXCEPTION_MAXIMUM_PARAMETERS 15
-#define HIGH_PRIORITY 31
-#define THREAD_PRIORITY_TIME_CRITICAL 15
-#define THREAD_PRIORITY_IDLE (-15)
-#define THREAD_PRIORITY_ERROR_RETURN 0x7fffffff
-#define CREATE_SUSPENDED 4
-
-typedef unsigned char *PBYTE;
-typedef HANDLE *PHANDLE;
-typedef DWORD (WINAPI *LPTHREAD_START_ROUTINE)(LPVOID);
-typedef VOID (NTAPI *PKSTART_ROUTINE)(PVOID);
-typedef VOID (NTAPI *PKSYSTEM_ROUTINE)(PKSTART_ROUTINE, PVOID);
-/* ETHREAD fields read through the PCR: TlsData in the KTHREAD, UniqueThread */
-typedef struct _KTHREAD_TLS {
-    char pad_0x00[0x28];
-    PVOID TlsData;
-    char pad_0x2c[0x12c - 0x2c];
-    DWORD UniqueThread;
-} KTHREAD_TLS;
-typedef struct _IMAGE_TLS_DIRECTORY_X {
-    ULONG StartAddressOfRawData;
-    ULONG EndAddressOfRawData;
-    PULONG AddressOfIndex;
-    PVOID AddressOfCallBacks;
-    ULONG SizeOfZeroFill;
-    ULONG Characteristics;
-} IMAGE_TLS_DIRECTORY_X;
-extern const IMAGE_TLS_DIRECTORY_X _tls_used;
-extern void *__cdecl _exception_info(void);
-#define GetExceptionInformation() ((PVOID)_exception_info())
-__declspec(dllimport) NTSTATUS NTAPI PsCreateSystemThreadEx(PHANDLE, ULONG, ULONG, ULONG, PHANDLE, PKSTART_ROUTINE, PVOID, BOOLEAN, BOOLEAN, PKSYSTEM_ROUTINE);
-typedef struct _XBE_HDR_STACK {
-    char pad_0x00[0x130];
-    DWORD SizeOfStackCommit;
-} XBE_HDR_STACK;
-#define XeImageHeader() ((XBE_HDR_STACK *)0x10000)
-typedef LONG (WINAPI *LPTOP_LEVEL_EXCEPTION_FILTER)(PVOID);
-
-extern DWORD XapiTlsSize;
 extern LPTOP_LEVEL_EXCEPTION_FILTER XapiCurrentTopLevelFilter;
-
-__declspec(dllimport) void __stdcall RtlEnterCriticalSection(PRTL_CRITICAL_SECTION);
-__declspec(dllimport) void __stdcall RtlLeaveCriticalSection(PRTL_CRITICAL_SECTION);
-#define XapiAcquireProcessLock() RtlEnterCriticalSection(&XapiProcessLock)
-#define XapiReleaseProcessLock() RtlLeaveCriticalSection(&XapiProcessLock)
-extern PVOID PsThreadObjectType;
-__declspec(dllimport) NTSTATUS NTAPI ObReferenceObjectByHandle(HANDLE, PVOID, PVOID *);
-__declspec(dllimport) VOID __fastcall ObfDereferenceObject(PVOID);
-#define ObDereferenceObject ObfDereferenceObject
-__declspec(dllimport) LONG NTAPI KeSetBasePriorityThread(PVOID, LONG);
-__declspec(dllimport) LONG NTAPI KeQueryBasePriorityThread(PVOID);
-__declspec(dllimport) ULONG NTAPI KeSetDisableBoostThread(PVOID, ULONG);
-__declspec(dllimport) NTSTATUS NTAPI NtSuspendThread(HANDLE, PULONG);
-__declspec(dllimport) NTSTATUS NTAPI NtResumeThread(HANDLE, PULONG);
-__declspec(dllimport) VOID NTAPI RtlRaiseException(PEXCEPTION_RECORD);
-__declspec(dllimport) __declspec(noreturn) VOID NTAPI PsTerminateSystemThread(NTSTATUS);
-
-/* For the functions of thread.obj that are not in the image: the ETHREAD fields they read
-   (KTHREAD and ETHREAD) and more kernel imports. */
-typedef struct _KPROCESS_X {
-    char pad_0x00[0x14];
-    LONG ThreadQuantum;
-} KPROCESS_X;
-typedef struct _ETHREAD_X {
-    char pad_0x00[0x04];
-    LONG SignalState;                       /* Tcb.Header.SignalState */
-    char pad_0x08[0x18 - 0x08];
-    ULONG KernelTime;                       /* Tcb.KernelTime */
-    char pad_0x1c[0x44 - 0x1c];
-    KPROCESS_X *Process;                    /* Tcb.ApcState.Process */
-    char pad_0x48[0x73 - 0x48];
-    UCHAR DisableBoost;                     /* Tcb.DisableBoost */
-    char pad_0x74[0x110 - 0x74];
-    LARGE_INTEGER CreateTime;
-    LARGE_INTEGER ExitTime;
-    NTSTATUS ExitStatus;
-} ETHREAD_X, *PETHREAD_X;
-typedef VOID (APIENTRY *PAPCFUNC)(ULONG_PTR);
-typedef VOID (NTAPI *PPS_APC_ROUTINE)(PVOID, PVOID, PVOID);
-#define KeReadStateThread(Thread) ((BOOLEAN)(Thread)->SignalState)
-#define UInt32x32To64(a, b) ((ULONGLONG)((ULONG)(a)) * (ULONGLONG)((ULONG)(b)))
-#define STATUS_NO_YIELD_PERFORMED ((NTSTATUS)0x40000024L)
-#define STATUS_PENDING ((NTSTATUS)0x00000103L)
-#define CLOCK_QUANTUM_DECREMENT 3
-extern const ULONG *KeTimeIncrement;
-__declspec(dllimport) NTSTATUS NTAPI NtQueueApcThread(HANDLE, PPS_APC_ROUTINE, PVOID, PVOID, PVOID);
-__declspec(dllimport) NTSTATUS NTAPI NtYieldExecution(VOID);
 
 // Address: 0x0022DFB0
 // Symbol: _XapiProcessLock
@@ -190,7 +38,7 @@ VOID XapiCallThreadNotifyRoutines(BOOL Create)
 
 // Address: 0x00147CA3
 // Status: matching
-LONG WINAPI UnhandledExceptionFilter(IN PVOID ExceptionPointers)
+LONG WINAPI UnhandledExceptionFilter(IN PEXCEPTION_POINTERS ExceptionPointers)
 {
     if ( XapiCurrentTopLevelFilter )
     {
@@ -305,7 +153,7 @@ BOOL WINAPI GetThreadPriorityBoost(
     LPBOOL pDisablePriorityBoost)
 {
     NTSTATUS Status;
-    PETHREAD_X Thread;
+    PKTHREAD Thread;
 
     Status = ObReferenceObjectByHandle(hThread,
                                        PsThreadObjectType,
@@ -457,14 +305,14 @@ BOOL APIENTRY GetExitCodeThread(
     )
 {
     NTSTATUS Status;
-    PETHREAD_X Thread;
+    PETHREAD Thread;
 
     Status = ObReferenceObjectByHandle(hThread,
                                        PsThreadObjectType,
                                        (PVOID *)&Thread);
 
     if (NT_SUCCESS(Status)) {
-        *lpExitCode = KeReadStateThread(Thread) ? Thread->ExitStatus : STATUS_PENDING;
+        *lpExitCode = KeReadStateThread(&Thread->Tcb) ? Thread->ExitStatus : STATUS_PENDING;
         ObDereferenceObject(Thread);
         return TRUE;
     } else {
@@ -497,7 +345,7 @@ BOOL WINAPI GetThreadTimes(
     )
 {
     NTSTATUS Status;
-    PETHREAD_X Thread;
+    PETHREAD Thread;
 
     Status = ObReferenceObjectByHandle(hThread,
                                        PsThreadObjectType,
@@ -506,13 +354,13 @@ BOOL WINAPI GetThreadTimes(
     if (NT_SUCCESS(Status)) {
         *((PLARGE_INTEGER)lpCreationTime) = Thread->CreateTime;
 
-        if (KeReadStateThread(Thread)) {
+        if (KeReadStateThread(&Thread->Tcb)) {
             *((PLARGE_INTEGER)lpExitTime) = Thread->ExitTime;
         } else {
             ((PLARGE_INTEGER)lpExitTime)->QuadPart = 0;
         }
 
-        ((PLARGE_INTEGER)lpKernelTime)->QuadPart = UInt32x32To64(Thread->KernelTime,
+        ((PLARGE_INTEGER)lpKernelTime)->QuadPart = UInt32x32To64(Thread->Tcb.KernelTime,
             *KeTimeIncrement);
         ((PLARGE_INTEGER)lpUserTime)->QuadPart = 0;
 
@@ -544,31 +392,6 @@ VOID WINAPI XRegisterThreadNotifyRoutine(
     XapiReleaseProcessLock();
 }
 
-/* The kernel's inline accessors (ntos.h) and xapip.h's XapiIsXapiThread read the PCR (fs:[24h]
-   IRQL, fs:[28h] current thread). They are statics of the object; their out-of-line copies sit
-   here, ahead of XapiThreadStartup, in xapilib's thread.obj. */
-#define DISPATCH_LEVEL 2
-
-// Layout: stand-in (the kernel header's PCR readers written here and forced inline, over padded views of KTHREAD, KPROCESS and ETHREAD)
-static __forceinline UCHAR __stdcall KeGetCurrentIrql(void)
-{
-    __asm movzx eax, byte ptr fs:[24h]
-}
-
-static __forceinline KTHREAD_TLS * __stdcall KeGetCurrentThread(void)
-{
-    __asm mov eax, fs:[28h]
-}
-
-static __forceinline BOOL __stdcall XapiIsXapiThread(void)
-{
-    return (KeGetCurrentIrql() < DISPATCH_LEVEL &&
-        KeGetCurrentThread()->TlsData != NULL);
-}
-
-// Address: 0x00147EBB
-// Status: matching
-// Thread entry stub: sets up the TLS data block of the new thread, calls the notify
 // routines around the user start routine and terminates the thread. Wrapped in
 // __try/__except(UnhandledExceptionFilter(...)).
 VOID WINAPI XapiThreadStartup(
@@ -648,7 +471,7 @@ HANDLE APIENTRY CreateThread(
 // Status: matching
 DWORD APIENTRY GetCurrentThreadId(VOID)
 {
-    return KeGetCurrentThread()->UniqueThread;
+    return (DWORD)PsGetCurrentThread()->UniqueThread;
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in xapilib's thread.obj).
@@ -661,7 +484,7 @@ VOID WINAPI XSetProcessQuantumLength(
 
     ThreadQuantum = dwMilliseconds * CLOCK_QUANTUM_DECREMENT;
 
-    ((PETHREAD_X)KeGetCurrentThread())->Process->ThreadQuantum = ThreadQuantum;
+    KeGetCurrentThread()->ApcState.Process->ThreadQuantum = ThreadQuantum;
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in xapilib's thread.obj).
@@ -669,12 +492,7 @@ DWORD WINAPI XGetProcessQuantumLength(VOID)
 {
     LONG ThreadQuantum;
 
-    ThreadQuantum = ((PETHREAD_X)KeGetCurrentThread())->Process->ThreadQuantum;
+    ThreadQuantum = KeGetCurrentThread()->ApcState.Process->ThreadQuantum;
 
     return ThreadQuantum / CLOCK_QUANTUM_DECREMENT;
 }
-
-extern LPTOP_LEVEL_EXCEPTION_FILTER XapiCurrentTopLevelFilter;
-
-extern DWORD XapiTlsSize;
-

@@ -4,96 +4,8 @@
    fatx/fat.h. The XDK 4134 build has only XapiFormatFATVolume, with the
    16384-byte cluster size built in (no XapiFormatFATVolumeEx), and one
    reserved FAT entry. */
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef unsigned char UCHAR, BOOLEAN;
-typedef unsigned short USHORT, WCHAR;
-typedef unsigned long ULONG, DWORD;
-typedef long NTSTATUS;
-typedef int BOOL;
-typedef void *HANDLE, *PVOID;
-typedef unsigned __int64 ULONGLONG;
-typedef __int64 LONGLONG;
-typedef UCHAR *PUCHAR;
-#define NULL 0
-#define TRUE 1
-#define FALSE 0
-#define NTAPI __stdcall
-#define NT_SUCCESS(Status) ((NTSTATUS)(Status) >= 0)
-
-typedef struct _OBJECT_STRING { USHORT Length; USHORT MaximumLength; char *Buffer; } OBJECT_STRING, *POBJECT_STRING;
-typedef struct _OBJECT_ATTRIBUTES { HANDLE RootDirectory; POBJECT_STRING ObjectName; ULONG Attributes; } OBJECT_ATTRIBUTES;
-typedef struct _IO_STATUS_BLOCK { NTSTATUS Status; ULONG Information; } IO_STATUS_BLOCK;
-typedef union _LARGE_INTEGER { struct { ULONG LowPart; long HighPart; } u; LONGLONG QuadPart; } LARGE_INTEGER;
-typedef struct _DISK_GEOMETRY {
-    LARGE_INTEGER Cylinders;
-    ULONG MediaType, TracksPerCylinder, SectorsPerTrack, BytesPerSector;
-} DISK_GEOMETRY;
-typedef struct _PARTITION_INFORMATION {
-    LARGE_INTEGER StartingOffset;
-    LARGE_INTEGER PartitionLength;
-    ULONG HiddenSectors;
-    ULONG PartitionNumber;
-    UCHAR PartitionType;
-    BOOLEAN BootIndicator;
-    BOOLEAN RecognizedPartition;
-    BOOLEAN RewritePartition;
-} PARTITION_INFORMATION;
-
-// fatx/fat.h
-typedef struct _FAT_VOLUME_METADATA {
-    ULONG Signature;
-    ULONG SerialNumber;
-    ULONG SectorsPerCluster;
-    ULONG RootDirFirstCluster;
-    WCHAR VolumeName[32];
-} FAT_VOLUME_METADATA, *PFAT_VOLUME_METADATA;
-#define FAT_VOLUME_SIGNATURE 0x58544146
-#define FAT_RESERVED_FAT_ENTRIES 1
-#define FAT_CLUSTER16_RESERVED 0xfff0
-#define FAT_CLUSTER16_MEDIA 0xfff8
-#define FAT_CLUSTER16_LAST 0xffff
-#define FAT_CLUSTER_MEDIA 0xfffffff8
-#define FAT_CLUSTER_LAST 0xffffffff
-#define FAT_DIRENT_NEVER_USED2 0xff
-
-#define OBJ_CASE_INSENSITIVE 0x40
-#define SYNCHRONIZE 0x100000
-#define FILE_READ_DATA 1
-#define FILE_WRITE_DATA 2
-#define FILE_SYNCHRONOUS_IO_ALERT 0x10
-#define FILE_NO_INTERMEDIATE_BUFFERING 8
-#define IOCTL_DISK_GET_DRIVE_GEOMETRY 0x70000
-#define IOCTL_DISK_GET_PARTITION_INFO 0x74004
-#define FSCTL_DISMOUNT_VOLUME 0x90020
-#define ERROR_DISK_FULL 112
-#define STATUS_INSUFFICIENT_RESOURCES ((NTSTATUS)0xC000009A)
-#define PAGE_SIZE 0x1000
-#define ROUND_TO_PAGES(Size) (((ULONG)(Size) + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1))
-#define InitializeObjectAttributes(p, n, a, r, s) { \
-    (p)->RootDirectory = r; (p)->Attributes = a; (p)->ObjectName = n; }
-
-__declspec(dllimport) NTSTATUS NTAPI NtOpenFile(HANDLE *, ULONG, OBJECT_ATTRIBUTES *, IO_STATUS_BLOCK *, ULONG, ULONG);
-__declspec(dllimport) NTSTATUS NTAPI NtClose(HANDLE);
-__declspec(dllimport) NTSTATUS NTAPI NtDeviceIoControlFile(HANDLE, HANDLE, PVOID, PVOID, IO_STATUS_BLOCK *, ULONG, PVOID, ULONG, PVOID, ULONG);
-__declspec(dllimport) NTSTATUS NTAPI NtFsControlFile(HANDLE, HANDLE, PVOID, PVOID, IO_STATUS_BLOCK *, ULONG, PVOID, ULONG, PVOID, ULONG);
-__declspec(dllimport) NTSTATUS NTAPI NtWriteFile(HANDLE, HANDLE, PVOID, PVOID, IO_STATUS_BLOCK *, PVOID, ULONG, LARGE_INTEGER *);
-__declspec(dllimport) void NTAPI KeQuerySystemTime(LARGE_INTEGER *);
-UCHAR __fastcall RtlFindFirstSetRightMember(ULONG);
-void NTAPI XapiSetLastNTError(NTSTATUS);
-void NTAPI SetLastError(DWORD);
-PVOID NTAPI GlobalAlloc(ULONG, ULONG);
-PVOID NTAPI LocalFree(PVOID);
-#define LocalAlloc GlobalAlloc
-#define LMEM_FIXED 0
-
-void *__cdecl memset(void *, int, unsigned int);
-#pragma intrinsic(memset)
-#define RtlFillMemory(p, n, f) memset((p), (f), (n))
-#define RtlZeroMemory(p, n) memset((p), 0, (n))
-
-typedef unsigned short *PUSHORT;
-typedef unsigned long *PULONG;
-
+#include "xapip.h"
+#include "fat.h"
 
 // Address: 0x0014AF17
 // Status: matching
@@ -142,7 +54,7 @@ BOOL NTAPI XapiFormatFATVolume(POBJECT_STRING VolumePath)
         return FALSE;
     }
 
-    SectorShift = RtlFindFirstSetRightMember(DiskGeometry.BytesPerSector);
+    SectorShift = (UCHAR)RtlFindFirstSetRightMember(DiskGeometry.BytesPerSector);
 
     status = NtDeviceIoControlFile(VolumeHandle, NULL, NULL, NULL, &IoStatusBlock,
         IOCTL_DISK_GET_PARTITION_INFO, NULL, 0, &PartitionInformation,

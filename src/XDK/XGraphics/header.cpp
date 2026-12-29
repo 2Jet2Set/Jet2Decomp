@@ -6,87 +6,14 @@
    stay out of line here (unlike the D3D unit) and the debug validation is
    absent. */
 #include "segments.h"
-#include "../Win32.h"
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef enum _D3DFORMAT {
-    D3DFMT_A8R8G8B8 = 6,
-    D3DFMT_X8R8G8B8 = 7,
-    D3DFMT_R5G6B5 = 5,
-    D3DFMT_X1R5G5B5 = 3,
-    D3DFMT_A1R5G5B5 = 2,
-    D3DFMT_D16 = 0x2c,
-    D3DFMT_D24S8 = 0x2a,
-    D3DFMT_F16 = 0x2d,
-    D3DFMT_F24S8 = 0x2b,
-    D3DFMT_DXT1 = 0x0c,
-    D3DFMT_DXT2 = 0x0e,
-    D3DFMT_DXT4 = 0x0f,
-    D3DFMT_LIN_A8R8G8B8 = 0x12,
-    D3DFMT_LIN_X8R8G8B8 = 0x1e,
-    D3DFMT_LIN_R5G6B5 = 0x11,
-    D3DFMT_LIN_X1R5G5B5 = 0x1c,
-    D3DFMT_LIN_A1R5G5B5 = 0x10,
-    D3DFMT_LIN_D16 = 0x30,
-    D3DFMT_LIN_D24S8 = 0x2e,
-    D3DFMT_LIN_F16 = 0x31,
-    D3DFMT_LIN_F24S8 = 0x2f,
-    D3DFMT_LIN_L8 = 0x13,
-    D3DFMT_LIN_G8B8 = 0x17
-} D3DFORMAT;
-typedef enum _D3DCUBEMAP_FACES {
-    D3DCUBEMAP_FACE_POSITIVE_X = 0,
-    D3DCUBEMAP_FACE_NEGATIVE_X = 1,
-    D3DCUBEMAP_FACE_POSITIVE_Y = 2,
-    D3DCUBEMAP_FACE_NEGATIVE_Y = 3,
-    D3DCUBEMAP_FACE_POSITIVE_Z = 4,
-    D3DCUBEMAP_FACE_NEGATIVE_Z = 5
-} D3DCUBEMAP_FACES;
-#include "../D3D/d3d8.h"
-#define D3DFORMAT_FORMAT_MASK 0xff00
-#define D3DFORMAT_FORMAT_SHIFT 8
-#define D3DFORMAT_MIPMAP_MASK 0xf0000
-#define D3DFORMAT_MIPMAP_SHIFT 16
-#define D3DFORMAT_USIZE_MASK 0xf00000
-#define D3DFORMAT_USIZE_SHIFT 20
-#define D3DFORMAT_VSIZE_MASK 0xf000000
-#define D3DFORMAT_VSIZE_SHIFT 24
-#define D3DFORMAT_PSIZE_MASK 0xf0000000
-#define D3DFORMAT_PSIZE_SHIFT 28
-#define D3DFORMAT_DIMENSION_SHIFT 4
-#define D3DFORMAT_DMACHANNEL_A 1
-#define D3DFORMAT_DMACHANNEL_B 2
-#define D3DFORMAT_BORDERSOURCE_COLOR 8
-#define D3DSIZE_WIDTH_MASK 0xfff
-#define D3DSIZE_HEIGHT_MASK 0xfff000
-#define D3DSIZE_HEIGHT_SHIFT 12
-#define D3DSIZE_PITCH_MASK 0xff000000
-#define D3DSIZE_PITCH_SHIFT 24
-#define D3DTEXTURE_PITCH_ALIGNMENT 64
-#define D3DTEXTURE_CUBEFACE_ALIGNMENT 128
+#include <xtl.h>
+#include <xgraphics.h>
+
 #define DBG_CHECK(x) 0
 #define DXGRIP(x) ((void)0)
 #define ASSERT(x) ((void)0)
 #define NODEFAULT(x) __assume(0)
 
-// NV097 surface format field values.
-enum {
-    SURFACE_COLOR_X1R5G5B5 = 1,
-    SURFACE_COLOR_R5G6B5 = 3,
-    SURFACE_COLOR_X8R8G8B8 = 4,
-    SURFACE_COLOR_A8R8G8B8 = 8,
-    SURFACE_COLOR_B8 = 9,
-    SURFACE_COLOR_G8B8 = 10,
-    SURFACE_ZETA_16 = 0x10,
-    SURFACE_ZETA_24S8 = 0x20,
-    SURFACE_TYPE_PITCH = 0x100,
-    SURFACE_TYPE_SWIZZLE = 0x200
-};
-#define D3DZ_MAX_D16 65535.0
-#define D3DZ_MAX_D24S8 16777215.0
-#define D3DZ_MAX_F16 511.9375
-#define D3DZ_MAX_F24S8 1.0e30
-#define ARRAYSIZE(x) (sizeof(x)/sizeof((x)[0]))
-#define max(a,b) (((a) > (b)) ? (a) : (b))
 #define FMT_RENDERTARGET 0x80
 #define FMT_DEPTHBUFFER 0x40
 #define FMT_BITSPERPIXEL 0x3c
@@ -96,7 +23,7 @@ enum {
 #define FMT_16BPP 0x10
 #define FMT_8BPP 0x08
 #define FMT_4BPP 0x04
-#define WINAPI __stdcall
+
 namespace XGRAPHICS {
 // Address: 0x001BC778
 extern const __declspec(selectany) BYTE g_TextureFormat[] =
@@ -181,7 +108,7 @@ inline BOOL IsValidDepthBufferD3DFORMAT(DWORD Format)
 {
     return g_TextureFormat[Format] & FMT_DEPTHBUFFER;
 }
-inline BOOL IsSwizzledD3DFORMAT(D3DFORMAT Format)
+inline bool IsSwizzledD3DFORMAT(D3DFORMAT Format)
 {
     return g_TextureFormat[Format] & FMT_SWIZZLED;
 }
@@ -436,7 +363,7 @@ DWORD __stdcall EncodeFormat(
         }
 
         // Build the format.
-        *pFormat =    (isCubeMap ? 0x00000004 : 0)
+        *pFormat =    (isCubeMap ? D3DFORMAT_CUBEMAP : 0)
                     | (isVolume ? 3 : 2) << D3DFORMAT_DIMENSION_SHIFT /* UNDONE: verify */
                     | D3DFormat << D3DFORMAT_FORMAT_SHIFT
                     | Levels << D3DFORMAT_MIPMAP_SHIFT
@@ -464,24 +391,16 @@ DWORD __stdcall EncodeFormat(
         return Size;
     }
 
-struct IDirect3DSurface8 : D3DPixelContainer
-{
-    DWORD Parent;
-};
-struct IDirect3DResource8 : D3DResource {};
-
 }
-
-#define D3DCOMMON_TYPE_SURFACE 0x00050000
 
 // Address: 0x001BBCA5
 // Status: matching
 extern "C"
-void WINAPI XGSetSurfaceHeader(
+VOID WINAPI XGSetSurfaceHeader(
     UINT Width,
     UINT Height,
     D3DFORMAT Format,
-    XGRAPHICS::IDirect3DSurface8* pSurface,
+    IDirect3DSurface8* pSurface,
     UINT Data,
     UINT Pitch
     )
@@ -501,39 +420,39 @@ void WINAPI XGSetSurfaceHeader(
     pSurface->Common  = /* initial refcount */ 1 | D3DCOMMON_TYPE_SURFACE;
     pSurface->Lock    = 0;
     pSurface->Data    = Data;
-    pSurface->Parent  = 0;
+    pSurface->Parent  = NULL;
 }
 
 // Address: 0x001BBCE8
 // Status: matching
 extern "C"
-void WINAPI XGSetVertexBufferHeader(
+VOID WINAPI XGSetVertexBufferHeader(
     UINT Length,
     DWORD Usage,
     DWORD FVF,
-    DWORD Pool,
-    XGRAPHICS::IDirect3DResource8 *pBuffer,
+    D3DPOOL Pool,
+    IDirect3DVertexBuffer8 *pBuffer,
     UINT Data
     )
 {
-    pBuffer->Common = /* initial refcount */ 1 | 0;
+    pBuffer->Common = /* initial refcount */ 1 | D3DCOMMON_TYPE_VERTEXBUFFER;
     pBuffer->Data = Data;
-    pBuffer->Lock = 0;
+    pBuffer->D3DResource::Lock = 0;
 }
 
 // Address: 0x001BBD00
 // Status: matching
 extern "C"
-void WINAPI XGSetIndexBufferHeader(
+VOID WINAPI XGSetIndexBufferHeader(
     UINT Length,
     DWORD Usage,
-    DWORD Format,
-    DWORD Pool,
-    XGRAPHICS::IDirect3DResource8 *pBuffer,
+    D3DFORMAT Format,
+    D3DPOOL Pool,
+    IDirect3DIndexBuffer8 *pBuffer,
     UINT Data
     )
 {
-    pBuffer->Common = /* initial refcount */ 1 | 0x00010000;
+    pBuffer->Common = /* initial refcount */ 1 | D3DCOMMON_TYPE_INDEXBUFFER;
     pBuffer->Data = Data;
-    pBuffer->Lock = 0;
+    pBuffer->D3DResource::Lock = 0;
 }

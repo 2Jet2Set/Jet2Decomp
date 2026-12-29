@@ -3,10 +3,9 @@
    Copyright (c) 1997-8 S3 Inc. All rights reserved.
    xgraphics/dxtc/s3_quant.cpp.
    Size optimization reproduces this library object, checked against the 4134 XBE. */
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-extern "C" double __cdecl fabs(double);
-extern "C" double __cdecl floor(double);
-#define NULL 0
+#include <stdlib.h>
+#include <math.h>
+
 #define MAX_PIXEL_PER_BLOCK 16
 #define MAX_ALPHA_LEVELS 8
 #define ALPHA_ITERATION_LIMIT 64
@@ -21,8 +20,6 @@ typedef struct _AlphaBlock {
     int outLevel, endPoint[2], index[16];
 } AlphaBlock;
 
-extern "C" double __cdecl sqrt(double);
-extern "C" int __cdecl abs(int);
 #define ALL_SAME_THRESHOLD (1/256./4./2.)
 #define UNCLIPPED_ITERATION_LIMIT 16
 #define CLIPPED_ITERATION_LIMIT 8

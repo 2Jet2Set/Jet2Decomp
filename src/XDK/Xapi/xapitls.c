@@ -9,17 +9,7 @@
 /* The image builder keeps the block's size and drops the section. */
 #pragma comment(linker, "/SECTION:.tls,D")
 
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef unsigned long ULONG;
-
-typedef struct {
-    ULONG StartAddressOfRawData;
-    ULONG EndAddressOfRawData;
-    ULONG AddressOfIndex;
-    ULONG AddressOfCallBacks;
-    ULONG SizeOfZeroFill;
-    ULONG Characteristics;
-} IMAGE_TLS_DIRECTORY_X;
+#include "xapip.h"
 
 // Address: 0x00264850
 ULONG _tls_index = 0;
@@ -37,4 +27,4 @@ char _tls_end = 0;
 #pragma data_seg()
 
 // Address: 0x001E0C2C
-const IMAGE_TLS_DIRECTORY_X _tls_used = { 0, 0, (ULONG)&_tls_index, 0, 0xC, 0 };
+const IMAGE_TLS_DIRECTORY _tls_used = { 0, 0, (ULONG)&_tls_index, 0, 0xC, 0 };

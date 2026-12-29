@@ -5,85 +5,25 @@
    In this build HexDigitToChar is an out-of-line function. */
 #include "fold_xsaveapi.h"
 #include "xapip.h"
+#include "xmeta.h"
+#include <stdio.h>
+#include <wchar.h>
 
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef unsigned short WCHAR_T;
-typedef unsigned __int64 DWORDLONG;
-typedef WCHAR_T *PWSTR;
-typedef const WCHAR_T *PCWSTR, *LPCWSTR;
-typedef WCHAR_T *LPWSTR;
-typedef unsigned char *PBYTE;
-typedef char *PSTR;
-typedef char OCHAR;
-typedef char *POSTR;
-#define UNICODE_NULL ((WCHAR_T)0)
-#define OBJECT_NULL ((char)0)
-#define OTEXT(s) s
-#define ARRAYSIZE(a) (sizeof(a) / sizeof(a[0]))
-#define min(a, b) (((a) < (b)) ? (a) : (b))
-
-#define ERROR_SUCCESS 0
-#define ERROR_CANNOT_MAKE 82
-#define ERROR_NO_MATCH 1169
-#define XSAVEGAME_NOCOPY 1
-#define MAX_GAMENAME 128
-#define MAX_METADATA_LINE 141
-#define FILE_ATTRIBUTE_SYSTEM 4
 #define SAVE_DIR_HASH_M 0xFFFFFFFFFFC5
 #define HASHED_SAVE_GAME_CHARACTERS 12
-#define g_cchCRLF 2
-#define g_cchNoCopyTrue 10
 
-int __cdecl _snwprintf(WCHAR_T *, unsigned int, const WCHAR_T *, ...);
-unsigned int __cdecl wcslen(const WCHAR_T *);
-WCHAR_T *__cdecl wcsstr(const WCHAR_T *, const WCHAR_T *);
-WCHAR_T *__cdecl wcsncpy(WCHAR_T *, const WCHAR_T *, unsigned int);
-int __cdecl wcscmp(const WCHAR_T *, const WCHAR_T *);
-void *__cdecl memmove(void *, const void *, unsigned int);
-void *__cdecl memset(void *, int, unsigned int);
-char *__cdecl strcpy(char *, const char *);
-unsigned int __cdecl strlen(const char *);
-#pragma intrinsic(memset, strcpy, strlen)
-#define ocscpy strcpy
-#define ocslen strlen
-#define RtlZeroMemory(p, n) memset((p), 0, (n))
-
-__declspec(dllimport) void NTAPI KeQuerySystemTime(LARGE_INTEGER *);
-char * NTAPI lstrcpynA(char *, const char *, int);
-#define lstrcpynO lstrcpynA
-NTSTATUS NTAPI XapiNukeDirectory(char *);
-HANDLE WINAPI CreateFile(PCOSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
-BOOL WINAPI CloseHandle(HANDLE);
-BOOL WINAPI ReadFile(HANDLE, LPVOID, DWORD, LPDWORD, LPOVERLAPPED);
-BOOL WINAPI WriteFile(HANDLE, LPCVOID, DWORD, LPDWORD, LPOVERLAPPED);
-DWORD WINAPI SetFilePointer(HANDLE, LONG, PLONG, DWORD);
-#define CreateDirectory CreateDirectoryA
-#define RemoveDirectory RemoveDirectoryA
-#define CreateFile CreateFileA
-BOOL APIENTRY CreateDirectory(PCOSTR, LPSECURITY_ATTRIBUTES);
-BOOL APIENTRY RemoveDirectory(PCOSTR);
-
-/* For the functions of xapilib's xsaveapi.obj that are not in the image. */
-#define ERROR_NO_MORE_FILES 18
-#define MAX_GAMENAME_FIND 128
-#define LMEM_FIXED 0
 #define FH_SIG_SAVEGAME 0x53425645
 #define FH_SIG_NICKNAME 0x4E49434B
 #define FH_SIG_CONTENT 0x434F4E54
 #define FH_SIG_SOUNDTRACK 0xBE4BEA00
-#define LocalAlloc GlobalAlloc
-#define PWIN32_FIND_DATA LPWIN32_FIND_DATA
-typedef struct _XGAME_FIND_DATA {
-    WIN32_FIND_DATA wfd;
-    OCHAR szSaveGameDirectory[MAX_PATH];
-    WCHAR_T szSaveGameName[MAX_GAMENAME];
-} XGAME_FIND_DATA, *PXGAME_FIND_DATA;
+
 typedef struct _FINDGAME_HANDLE {
     DWORD dwSignature;
     HANDLE hFindFile;
     int cchRootDir;
     OCHAR szRootDir[MAX_PATH];
 } FINDGAME_HANDLE, *PFINDGAME_HANDLE;
+
 typedef struct _FINDCONTENT_HANDLE {
     DWORD dwSignature;
     HANDLE hFindFile;
@@ -91,41 +31,13 @@ typedef struct _FINDCONTENT_HANDLE {
     int cchRootDir;
     CHAR szRootDir[MAX_PATH];
 } FINDCONTENT_HANDLE, *PFINDCONTENT_HANDLE;
+
 typedef struct _SNDTRK_ENUMSTATE {
     DWORD Signature;
     UINT Index;
     UINT MaxIndex;
     HANDLE DbHandle;
 } SNDTRK_ENUMSTATE, *PSNDTRK_ENUMSTATE;
-HANDLE WINAPI GlobalAlloc(UINT, SIZE_T);
-HANDLE WINAPI LocalFree(HANDLE);
-HANDLE APIENTRY FindFirstFileA(PCOSTR, LPWIN32_FIND_DATA);
-BOOL APIENTRY FindNextFileA(HANDLE, LPWIN32_FIND_DATA);
-#define FindClose CloseHandle
-#define FindFirstFile FindFirstFileA
-#define FindNextFile FindNextFileA
-
-
-
-
-// xmeta.h as included by this unit. The compiler keeps every static, so they
-// occupy .rdata in this order (see the original layout at 0x001E0A48).
-static const OCHAR g_cszSaveMetaFileName[] = "\\SaveMeta.xbx";
-static const int   g_cchSaveMetaFileName   = ARRAYSIZE(g_cszSaveMetaFileName) - 1;
-static const OCHAR g_cszTitleMetaFileName[] = "\\TitleMeta.xbx";
-static const int   g_cchTitleMetaFileName   = ARRAYSIZE(g_cszTitleMetaFileName) - 1;
-static const OCHAR g_cszTitleImageFileName[] = "\\TitleImage.xbx";
-static const int   g_cchTitleImageFileName   = ARRAYSIZE(g_cszTitleImageFileName) - 1;
-static const OCHAR g_cszSaveImageFileName[] = "\\SaveImage.xbx";
-static const int   g_cchSaveImageFileName   = ARRAYSIZE(g_cszSaveImageFileName) - 1;
-static const WCHAR_T g_cszNameTag[] = L"Name";
-static const WCHAR_T g_cszTitleNameTag[] = L"TitleName";
-static const OCHAR g_cszStar[] = "*";
-static const int   g_cchStar   = ARRAYSIZE(g_cszStar) - 1;
-static const WCHAR_T g_cszCRLF[] = L"\r\n";
-static const WCHAR_T g_cszNoCopyTrue[] = L"NoCopy=1\r\n";
-static const WCHAR_T g_chEqual = L'=';
-static const WCHAR_T g_chUnicodeSignature = 0xfeff;
 
 // Address: 0x00146C58
 // Status: matching
@@ -164,7 +76,7 @@ VOID XapiSaveGameHashEncode(
 // Status: matching
 BOOL XapiValidateAndSkipUnicodeSignature(HANDLE hMetaFile)
 {
-    WCHAR_T wchSig;
+    WCHAR wchSig;
     DWORD dwRead;
 
     SetFilePointer(hMetaFile, 0, NULL, FILE_BEGIN);
@@ -184,7 +96,7 @@ BOOL XapiFindValueInMetaFile(
 {
     BOOL  fRet = FALSE;
     DWORD dwBytesRead;
-    WCHAR_T szBuffer[MAX_METADATA_LINE];
+    WCHAR szBuffer[MAX_METADATA_LINE];
     PWSTR pszNextRead = szBuffer;
     UINT  cchRead = ARRAYSIZE(szBuffer) - 1;
     BOOL  fSkipThroughNextCRLF = FALSE;
@@ -196,12 +108,12 @@ BOOL XapiFindValueInMetaFile(
     while (fReuseBuffer ||
            (ReadFile(hMetaFile,
                      pszNextRead,
-                     cchRead * sizeof(WCHAR_T),
+                     cchRead * sizeof(WCHAR),
                      &dwBytesRead,
                      NULL) &&
             (0 != dwBytesRead)))
     {
-        DWORD dwBytesValid = dwBytesRead + ((pszNextRead - szBuffer) * sizeof(WCHAR_T));
+        DWORD dwBytesValid = dwBytesRead + ((pszNextRead - szBuffer) * sizeof(WCHAR));
 
         fReuseBuffer = FALSE;
 
@@ -381,7 +293,7 @@ DWORD XapiVerifyGameName(
 
     if (INVALID_HANDLE_VALUE != hMetaFile)
     {
-        WCHAR_T szName[MAX_GAMENAME];
+        WCHAR szName[MAX_GAMENAME];
 
         if (XapiValidateAndSkipUnicodeSignature(hMetaFile) &&
             XapiFindValueInMetaFile(hMetaFile, g_cszNameTag, szName, ARRAYSIZE(szName)) &&
@@ -563,7 +475,7 @@ DWORD WINAPI XCreateSaveGame(
             DWORD dwBytesWritten = 0;
             DWORD dwSize;
 
-            WCHAR_T szBuffer[1 + MAX_METADATA_LINE + g_cchNoCopyTrue];
+            WCHAR szBuffer[1 + MAX_METADATA_LINE + g_cchNoCopyTrue];
 
             _snwprintf(szBuffer,
                        ARRAYSIZE(szBuffer),
@@ -577,7 +489,7 @@ DWORD WINAPI XCreateSaveGame(
                        g_cszCRLF,
                        g_cszNoCopyTrue);
 
-            dwSize = sizeof(WCHAR_T) * wcslen(szBuffer);
+            dwSize = sizeof(WCHAR) * wcslen(szBuffer);
 
             while (dwSize)
             {

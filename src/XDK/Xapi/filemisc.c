@@ -3,56 +3,9 @@
    filemisc.c. */
 #include "fold_filemisc.h"
 #include "xapip.h"
+#include "fat.h"
 
-extern void *__cdecl memset(void *, int, unsigned int);
-
-/* for the functions of the member that are not in the image */
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef char OCHAR;
-typedef ULONG PFN_COUNT;
-typedef enum _GET_FILEEX_INFO_LEVELS { GetFileExInfoStandard, GetFileExMaxInfoLevel } GET_FILEEX_INFO_LEVELS;
-typedef struct _WIN32_FILE_ATTRIBUTE_DATA {
-    DWORD dwFileAttributes;
-    FILETIME ftCreationTime;
-    FILETIME ftLastAccessTime;
-    FILETIME ftLastWriteTime;
-    DWORD nFileSizeHigh;
-    DWORD nFileSizeLow;
-} WIN32_FILE_ATTRIBUTE_DATA, *LPWIN32_FILE_ATTRIBUTE_DATA;
-typedef struct _FILE_RENAME_INFORMATION {
-    BOOLEAN ReplaceIfExists;
-    HANDLE RootDirectory;
-    OBJECT_STRING FileName;
-} FILE_RENAME_INFORMATION;
-typedef struct _DIRENT {            /* fatx/fat.h: a FATX directory entry */
-    UCHAR FileNameLength;
-    UCHAR FileAttributes;
-    UCHAR FileName[42];
-    ULONG FirstCluster;
-    ULONG FileSize;
-    ULONG CreationTime;
-    ULONG LastWriteTime;
-    ULONG LastAccessTime;
-} DIRENT;
-#define OBJECT_NULL 0
-#define FileRenameInformation 10
-#define MOVEFILE_REPLACE_EXISTING 1
-#define MOVEFILE_COPY_ALLOWED 2
-#define COPY_FILE_OPEN_SOURCE_FOR_WRITE 4
-#define STATUS_SUCCESS ((NTSTATUS)0x00000000L)
-#define STATUS_NO_MORE_FILES ((NTSTATUS)0x80000006L)
-#define STATUS_NO_SUCH_FILE ((NTSTATUS)0xC000000FL)
-#define STATUS_NOT_SAME_DEVICE ((NTSTATUS)0xC00000D4L)
-#define PAGE_SIZE 4096
-#define BYTE_OFFSET(Va) ((ULONG)((ULONG)(Va) & (PAGE_SIZE - 1)))
 #define MAX_DISPLAY_BLOCKS 50001
-#define RIP_ON_NOT_TRUE(ApiName, Expression)
-NTKERNELAPI NTSTATUS NTAPI NtQueryFullAttributesFile(POBJECT_ATTRIBUTES, FILE_NETWORK_OPEN_INFORMATION *);
-NTKERNELAPI NTSTATUS NTAPI FscSetCacheSize(PFN_COUNT);
-NTKERNELAPI PFN_COUNT NTAPI FscGetCacheSize(VOID);
-BOOL APIENTRY CopyFileExA(PCOSTR, PCOSTR, LPPROGRESS_ROUTINE, LPVOID, LPBOOL, DWORD);
-BOOL APIENTRY DeleteFileA(PCOSTR);
-BOOL APIENTRY SetFileAttributesA(PCOSTR, DWORD);
 
 // Address: 0x00145CDE
 // Status: matching

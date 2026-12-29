@@ -7,32 +7,6 @@
 #include "fold_error.h"
 #include "xapip.h"
 
-extern ULONG _tls_index;
-
-// Layout: stand-in (the kernel header's PCR readers written here and forced inline, with a padded stand-in for KTHREAD)
-/* ntos.h: current IRQL and thread are read through the PCR (fs:[24h], fs:[28h]). */
-__forceinline UCHAR KeGetCurrentIrql(void)
-{
-    __asm movzx eax, byte ptr fs:[24h]
-}
-
-typedef struct _KTHREAD_TLS { char pad_0x00[0x28]; PVOID TlsData; } KTHREAD_TLS, *PKTHREAD_TLS;
-
-__forceinline PKTHREAD_TLS KeGetCurrentThread(void)
-{
-    __asm mov eax, fs:[28h]
-}
-
-#define DISPATCH_LEVEL 2
-
-__forceinline BOOL XapiIsXapiThread()
-{
-    return (KeGetCurrentIrql() < DISPATCH_LEVEL &&
-        KeGetCurrentThread()->TlsData != NULL);
-}
-
-NTKERNELAPI ULONG NTAPI RtlNtStatusToDosError(NTSTATUS);
-
 __declspec(thread) DWORD XapiLastErrorCode = 0;
 
 // Address: 0x00146401
@@ -68,21 +42,6 @@ ULONG XapiSetLastNTError(IN NTSTATUS Status)
 
 /* The unused completion-port and overlapped APIs below are in xapilib's error.obj
    but not in the image.  The kernel calls they use are xboxkrnl imports. */
-// Layout: stand-in (the file's own typedefs, constants and prototypes stand for the SDK headers it included)
-typedef struct _FILE_COMPLETION_INFORMATION { HANDLE Port; PVOID Key; } FILE_COMPLETION_INFORMATION;
-#define IO_COMPLETION_ALL_ACCESS 0x001F0003
-#define FileCompletionInformation 30
-#define STATUS_SUCCESS ((NTSTATUS)0x00000000L)
-#define STATUS_TIMEOUT ((NTSTATUS)0x00000102L)
-#define WAIT_TIMEOUT 258
-#define ERROR_IO_INCOMPLETE 996
-#define INFINITE 0xFFFFFFFF
-typedef ULONG_PTR *PULONG_PTR;
-NTKERNELAPI NTSTATUS NTAPI NtCreateIoCompletion(HANDLE *, ACCESS_MASK, POBJECT_ATTRIBUTES, ULONG);
-NTKERNELAPI NTSTATUS NTAPI NtSetIoCompletion(HANDLE, PVOID, PVOID, NTSTATUS, ULONG);
-NTKERNELAPI NTSTATUS NTAPI NtRemoveIoCompletion(HANDLE, PVOID *, PVOID *, IO_STATUS_BLOCK *, PLARGE_INTEGER);
-NTKERNELAPI NTSTATUS NTAPI NtSetInformationFile(HANDLE, IO_STATUS_BLOCK *, PVOID, ULONG, ULONG);
-DWORD APIENTRY WaitForSingleObject(HANDLE hHandle, DWORD dwMilliseconds);
 
 // Not in the image: unused, dropped by /OPT:REF (in xapilib's error.obj).
 HANDLE

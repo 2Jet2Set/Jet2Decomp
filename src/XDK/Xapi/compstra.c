@@ -3,21 +3,7 @@
    compstr.c. The character-class table g_rgdwLoc is the 256-entry
    ASCII/Latin-1 table of compstra.c (including its duplicated entries 45, 145
    and 245). */
-// Layout: stand-in (the file's own typedefs, constants and prototypes stand for the SDK headers it included)
-typedef unsigned long DWORD;
-typedef unsigned short WORD;
-typedef unsigned char BYTE;
-typedef int BOOL;
-typedef const char *LPCSTR;
-#define NULL 0
-#define ERROR_INVALID_PARAMETER 87
-#define CSTR_LESS_THAN 1
-#define CSTR_EQUAL 2
-#define CSTR_GREATER_THAN 3
-#define NORM_IGNORECASE 1
-#define NORM_IGNORESYMBOLS 4
-#define SORT_STRINGSORT 0x1000
-void __stdcall SetLastError(DWORD);
+#include "xapip.h"
 
 #define COMP_INVALID    0x80000000
 #define COMP_KANJI      0x00800000

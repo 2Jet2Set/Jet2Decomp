@@ -214,6 +214,13 @@ bodies are one problem.
   DSound's precompiled header doesn't order its code: the same file compiled with or without `/Yc` or `/Yu` gives the
   image's order only in the library file's own order. XDK 4361's own objects show the emission order and what the link
   drops, for example `??0DS3DLISTENERPARAMS` as `mov eax, ecx; ret` in its dsapi.obj.
+- A `static __forceinline` function of a header leaves a copy in each object that calls it. The copy stands at the
+  function's definition, ahead of the file's own code, when the header is compiled with the file. When the header is a
+  precompiled one (`// Pch:`) it waits for its first caller, but only so long: once enough code has gone by, the
+  compiler writes the waiting copies out there. XAPI's own thread.obj and launch.obj have KeGetCurrentThread and DmTell
+  right ahead of their first callers, so XAPI was built with a precompiled header. The tree's copies stand ahead of
+  the code: with `xapip.h` precompiled, thread.c's KeGetCurrentThread comes out ahead of RaiseException, which
+  doesn't call it.
 - A copy that several units carry is claimed in the unit whose functions lie around the kept address (hrtf's
   FloatToLong). The other units keep copies without an address, where their callers need them to wait. Claimed in the
   wrong unit, a helper leaves that unit a function short.
@@ -464,6 +471,13 @@ set.
   waited for, and a static with a folded body still competes, unseen in the map.
 - Twins with one name never reach the sort, because the first object to define a public name keeps it. A twin defined
   right behind the other in one object lands in place whichever the sort keeps (CSquadEnemy's slots 36 and 38).
+- A public inline function in one library's object keeps the same function of every later object out of the array, and a
+  static one doesn't. The XDK's libraries have the kernel header's inline functions static (KeGetCurrentIrql in seven
+  of dsound's objects), so each object that calls one has a slot for it.
+- `/verbose` names some twins by an alias, a `??_E` or a bare section name, so a model that looks a set's members up by
+  name alone leaves ten of the 149 `.text` sets out. The twins are found by the object and the section's bytes.
+- `DSOUND` is sorted as an array of its own, which has no stand-ins. Two functions of dsound.lib that the image has no
+  use for, IDirectSound_QueryInterface and CMemoryManager::DumpMemoryUsage, stand in it and count.
 - The `??_G` and destructor pairs of classes made in turn are two sets of twins, picked apart. The kept destructor can
   be another class's than the kept `??_G`: Shot keeps CTankShell's (0xC5800 and 0xC5820), and the original's
   bytes need the destructor of the first or second class with that `??_G`, or the fourth class's `??_G` with that

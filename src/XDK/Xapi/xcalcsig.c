@@ -9,23 +9,7 @@
 #include "fold_xcalcsig.h"
 #include "xapip.h"
 
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-extern void *__cdecl memset(void *, int, unsigned int);
-extern void *__cdecl memcpy(void *, const void *, unsigned int);
-#pragma intrinsic(memset, memcpy)
-
-typedef unsigned char *PBYTE, *LPBYTE;
 typedef BYTE XSHAHMAC_CONTEXT[0x74];
-typedef struct { BYTE Signature[20]; } XCALCSIG_SIGNATURE, *PXCALCSIG_SIGNATURE;
-// Layout: stand-in (the certificate is a padded view read at its raw offsets, and its address is the number 0x10118, where the XBE header's types belong)
-typedef struct _XBE_CERT_SIG {
-    DWORD SizeOfCertificate;
-    DWORD TimeDateStamp;
-    DWORD TitleID;
-    char pad_0x0c[0x50];
-    DWORD AlternateTitleIDs[16];
-} XBE_CERT_SIG;
-#define XeCertificate() (*(XBE_CERT_SIG **)0x10118)
 
 typedef struct
 {
@@ -34,28 +18,10 @@ typedef struct
     XSHAHMAC_CONTEXT     shactx;
 } XCALCSIG_CONTEXT, *PXCALCSIG_CONTEXT;
 
-#define ARRAYSIZE(a) (sizeof(a) / sizeof(a[0]))
-#define XCALCSIG_FLAG_NON_ROAMABLE 1
-#define XBOX_KEY_LENGTH 16
-#define XC_SYMMETRIC_KEY_SIZE 16
-#define XCALCSIG_SIGNATURE_SIZE 20
-#define A_SHA_DIGEST_LEN 20
+#define A_SHA_DIGEST_LEN            20
 #define HMAC_K_PADSIZE              64
 #define HMAC_KI_XOR_FACTOR          ((DWORD)0x36363636)
 #define HMAC_KO_XOR_FACTOR          ((DWORD)0x5C5C5C5C)
-
-/* kernel call thunks (0x14b77c..0x14b788) */
-VOID NTAPI XcSHAInit(PBYTE);
-VOID NTAPI XcSHAUpdate(PBYTE, PBYTE, ULONG);
-VOID NTAPI XcSHAFinal(PBYTE, PBYTE);
-
-extern PBYTE XboxHDKey;
-extern PBYTE XboxSignatureKey;
-extern PBYTE XboxAlternateSignatureKeys[16];
-
-HANDLE WINAPI GlobalAlloc(UINT, SIZE_T);
-HANDLE WINAPI LocalFree(HANDLE);
-HANDLE WINAPI XCalculateSignatureBeginEx(IN DWORD dwFlags, IN DWORD dwAltTitleId);
 
 // Address: 0x00146A43
 // Status: matching
@@ -153,9 +119,9 @@ HANDLE WINAPI XCalculateSignatureBeginEx(
             IN DWORD dwAltTitleId)
 {
     PXCALCSIG_CONTEXT pCalcSig;
-    XBE_CERT_SIG *Certificate = XeCertificate();
+    PXBEIMAGE_CERTIFICATE Certificate = XeCertificate();
 
-    pCalcSig = (PXCALCSIG_CONTEXT)GlobalAlloc(0, sizeof(XCALCSIG_CONTEXT));
+    pCalcSig = (PXCALCSIG_CONTEXT)LocalAlloc(LMEM_FIXED, sizeof(XCALCSIG_CONTEXT));
     if (!pCalcSig)
     {
         SetLastError(ERROR_NOT_ENOUGH_MEMORY);
@@ -196,7 +162,7 @@ HANDLE WINAPI XCalculateSignatureBeginEx(
     }
 
     XShaHmacInitialize(pCalcSig->pbTitleKey,
-                       XC_SYMMETRIC_KEY_SIZE,
+                       XBOX_KEY_LENGTH,
                        pCalcSig->shactx);
 
     return((HANDLE)pCalcSig);
@@ -236,7 +202,7 @@ DWORD WINAPI XCalculateSignatureEnd(
     {
         XShaHmacComputeFinal(pCalcSig->shactx,
                     pCalcSig->pbTitleKey,
-                    XC_SYMMETRIC_KEY_SIZE,
+                    XBOX_KEY_LENGTH,
                     (fNonRoamable)?xcsSignature.Signature:pSignature->Signature);
 
         if (fNonRoamable)

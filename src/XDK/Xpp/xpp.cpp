@@ -3,30 +3,17 @@
    xpp.c, checked
    against the 4134 XBE. Release build: the XInitDevices-called RIP checks are gone. */
 #include "../Usb/segments.h"
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef unsigned long ULONG, DWORD, *PDWORD;
-typedef int BOOL;
-typedef unsigned char BOOLEAN, UCHAR, KIRQL;
-#define VOID void
-#define FALSE 0
-#define TRUE 1
+#include "../Xapi/xapip.h"
 
-typedef struct _XPP_DEVICE_TYPE XPP_DEVICE_TYPE, *PXPP_DEVICE_TYPE;
 typedef struct _XPP_DEVICE_TYPE_INTERNAL {
     ULONG CurrentConnected;
     ULONG ChangeConnected;
     ULONG PreviousConnected;
 } XPP_DEVICE_TYPE_INTERNAL, *PXPP_DEVICE_TYPE_INTERNAL;
 
-extern "C" {
-__declspec(dllimport) KIRQL __stdcall KeRaiseIrqlToDpcLevel(void);
-__declspec(dllimport) VOID __fastcall KfLowerIrql(KIRQL NewIrql);
-}
-#define KeLowerIrql(x) KfLowerIrql(x)
-
 // Address: 0x001BD5D8
 // Status: matching
-extern "C" VOID __stdcall XdReportDeviceInsertionRemoval(PXPP_DEVICE_TYPE XppDeviceType, ULONG PortBit, BOOLEAN fInserted)
+extern "C" VOID WINAPI XdReportDeviceInsertionRemoval(PXPP_DEVICE_TYPE XppDeviceType, ULONG PortBit, BOOLEAN fInserted)
 {
     DWORD dwPortMask = 1 << PortBit;
     PXPP_DEVICE_TYPE_INTERNAL pXppTypeInternal = (PXPP_DEVICE_TYPE_INTERNAL)XppDeviceType;
@@ -39,12 +26,9 @@ extern "C" VOID __stdcall XdReportDeviceInsertionRemoval(PXPP_DEVICE_TYPE XppDev
     }
 }
 
-struct _XDEVICE_PREALLOC_TYPE;
-extern "C" VOID __stdcall USBD_Init(ULONG dwPreallocTypeCount, struct _XDEVICE_PREALLOC_TYPE *PreallocTypes);
-
 // Address: 0x001BD5FA
 // Status: matching
-extern "C" VOID __stdcall XInitDevices(ULONG NumDeviceTypes, struct _XDEVICE_PREALLOC_TYPE *DeviceTypes)
+extern "C" VOID WINAPI XInitDevices(DWORD NumDeviceTypes, PXDEVICE_PREALLOC_TYPE DeviceTypes)
 {
     USBD_Init(NumDeviceTypes, DeviceTypes);
 }
@@ -52,7 +36,7 @@ extern "C" VOID __stdcall XInitDevices(ULONG NumDeviceTypes, struct _XDEVICE_PRE
 
 // Address: 0x001BD5FF
 // Status: matching
-extern "C" DWORD __stdcall XGetDevices(PXPP_DEVICE_TYPE DeviceType)
+extern "C" DWORD WINAPI XGetDevices(PXPP_DEVICE_TYPE DeviceType)
 {
     KIRQL oldIrql;
     DWORD dwRetVal;
@@ -68,7 +52,7 @@ extern "C" DWORD __stdcall XGetDevices(PXPP_DEVICE_TYPE DeviceType)
 
 // Address: 0x001BD621
 // Status: matching
-extern "C" BOOL __stdcall XGetDeviceChanges(PXPP_DEVICE_TYPE DeviceType, PDWORD pInsertions, PDWORD pRemovals)
+extern "C" BOOL WINAPI XGetDeviceChanges(PXPP_DEVICE_TYPE DeviceType, PDWORD pInsertions, PDWORD pRemovals)
 {
     KIRQL oldIrql;
     PXPP_DEVICE_TYPE_INTERNAL pXppTypeInternal = (PXPP_DEVICE_TYPE_INTERNAL)DeviceType;

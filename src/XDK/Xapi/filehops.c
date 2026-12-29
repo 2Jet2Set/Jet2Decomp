@@ -6,50 +6,6 @@
 #include "fold_filehops.h"
 #include "xapip.h"
 
-// Layout: stand-in (the file's own types, constants and kernel prototypes stand for the headers it included)
-extern void *__cdecl memset(void *, int, unsigned int);
-
-/* for the functions of the member that are not in the image */
-typedef struct _FILE_ALLOCATION_INFORMATION { LARGE_INTEGER AllocationSize; } FILE_ALLOCATION_INFORMATION;
-typedef struct _FILE_INTERNAL_INFORMATION { LARGE_INTEGER IndexNumber; } FILE_INTERNAL_INFORMATION;
-typedef struct _FILE_FS_VOLUME_INFORMATION {
-    LARGE_INTEGER VolumeCreationTime;
-    ULONG VolumeSerialNumber;
-    ULONG VolumeLabelLength;
-    BOOLEAN SupportsObjects;
-    WCHAR VolumeLabel[1];
-} FILE_FS_VOLUME_INFORMATION;
-typedef struct _BY_HANDLE_FILE_INFORMATION {
-    DWORD dwFileAttributes;
-    FILETIME ftCreationTime;
-    FILETIME ftLastAccessTime;
-    FILETIME ftLastWriteTime;
-    DWORD dwVolumeSerialNumber;
-    DWORD nFileSizeHigh;
-    DWORD nFileSizeLow;
-    DWORD nNumberOfLinks;
-    DWORD nFileIndexHigh;
-    DWORD nFileIndexLow;
-} BY_HANDLE_FILE_INFORMATION, *LPBY_HANDLE_FILE_INFORMATION;
-typedef union _FILE_SEGMENT_ELEMENT {
-    PVOID Buffer;
-    ULONGLONG Alignment;
-} FILE_SEGMENT_ELEMENT, *PFILE_SEGMENT_ELEMENT;
-#define FileFsVolumeInformation 1
-#define FileInternalInformation 6
-#define FileAllocationInformation 19
-#define FILE_DEVICE_FILE_SYSTEM 9
-NTKERNELAPI NTSTATUS NTAPI NtDeviceIoControlFile(HANDLE, HANDLE, PVOID, PVOID, IO_STATUS_BLOCK *, ULONG, PVOID, ULONG, PVOID, ULONG);
-NTKERNELAPI NTSTATUS NTAPI NtFsControlFile(HANDLE, HANDLE, PVOID, PVOID, IO_STATUS_BLOCK *, ULONG, PVOID, ULONG, PVOID, ULONG);
-NTKERNELAPI NTSTATUS NTAPI NtReadFileScatter(HANDLE, HANDLE, PVOID, PVOID, IO_STATUS_BLOCK *, PFILE_SEGMENT_ELEMENT, ULONG, LARGE_INTEGER *);
-NTKERNELAPI NTSTATUS NTAPI NtWriteFileGather(HANDLE, HANDLE, PVOID, PVOID, IO_STATUS_BLOCK *, PFILE_SEGMENT_ELEMENT, ULONG, LARGE_INTEGER *);
-
-/* ntrtl.h: RIP is empty in the free build; the `default: RIP(...);` it leaves behind
-   is still a statement of its own and decides the switch dispatch below. */
-#define RIP(msg)
-
-typedef void (*LPOVERLAPPED_COMPLETION_ROUTINE)(DWORD, DWORD, LPOVERLAPPED);
-
 // Address: 0x00145F8B
 // Symbol: _ReadFile@20
 // Status: matching

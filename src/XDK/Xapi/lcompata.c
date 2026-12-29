@@ -2,22 +2,8 @@
    lcompat.c.
    lstrcmpiA is at 0x001480E1. */
 #include "fold_lcompata.h"
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef unsigned int size_t;
-typedef char *LPSTR;
-typedef const char *LPCSTR;
-#define APIENTRY __stdcall
-#define NULL 0
-#define EXCEPTION_EXECUTE_HANDLER 1
-
-extern int __stdcall xCompareStringA(unsigned long dwCmpFlags, LPCSTR psz1, int cch1, LPCSTR psz2, int cch2);
-int __cdecl strcmp(const char *, const char *);
-int __cdecl _stricmp(const char *, const char *);
-char * __cdecl strcpy(char *, const char *);
-char * __cdecl strcat(char *, const char *);
-size_t __cdecl strlen(const char *);
-#pragma intrinsic(strcmp, strcpy, strlen)
-#define NORM_IGNORECASE 1
+#include "xapip.h"
+#include <string.h>
 
 // Address: 0x0014807D
 // Status: matching

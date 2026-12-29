@@ -6,24 +6,7 @@
    needs a wrapper (rather than a forwarder to the kernel) because the calling convention differs from
    vsprintf. */
 #include "xapip.h"
-
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef char *va_list;
-#define _INTSIZEOF(n) ((sizeof(n) + sizeof(int) - 1) & ~(sizeof(int) - 1))
-#define va_start(ap, v) (ap = (va_list)&v + _INTSIZEOF(v))
-#define va_end(ap) (ap = (va_list)0)
-extern int __cdecl vsprintf(char *, const char *, va_list);
-extern int __cdecl vswprintf(WCHAR *, const WCHAR *, va_list);
-extern int __cdecl _vsnprintf(char *, unsigned int, const char *, va_list);
-
-typedef WCHAR *LPWSTR;
-typedef const WCHAR *LPCWSTR;
-VOID NTAPI DbgBreakPoint(VOID);
-NTKERNELAPI VOID NTAPI KeQuerySystemTime(PLARGE_INTEGER);
-VOID APIENTRY OutputDebugStringA(LPCSTR);
-
-int WINAPI wvsprintfW(LPWSTR lpOut, LPCWSTR lpFmt, va_list arglist);
-int WINAPI wvsprintfA(LPSTR lpOut, LPCSTR lpFmt, va_list arglist);
+#include <stdio.h>
 
 // Not in the image: unused, dropped by /OPT:REF (in xapilib's kthunks.obj).
 VOID WINAPI DebugBreak()

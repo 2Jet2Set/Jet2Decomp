@@ -4,60 +4,11 @@
    Retail: RIP_ON_NOT_TRUE compiles to nothing. XLoadSectionA and XFreeSectionA
    are not linked into the title. */
 #include "fold_xemodule.h"
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef unsigned char UCHAR, BOOLEAN;
-typedef unsigned short USHORT;
-typedef unsigned long ULONG, DWORD;
-typedef long NTSTATUS;
-typedef int BOOL;
-typedef void *HANDLE, *PVOID, *LPVOID;
-typedef const char *LPCSTR;
-#define NULL 0
-#define TRUE 1
-#define FALSE 0
-#define NTAPI __stdcall
-#define WINAPI __stdcall
-#define NT_SUCCESS(Status) ((NTSTATUS)(Status) >= 0)
-#define INVALID_HANDLE_VALUE ((HANDLE)(long)-1)
-#define ERROR_NOT_FOUND 1168
-/* The ANSI names of the XDK headers (xapilib exports XLoadSectionA and XFreeSectionA; the image
-   has XGetSectionHandle without the A, so the source keeps XGetSectionHandle). */
-#define XLoadSection XLoadSectionA
-#define XFreeSection XFreeSectionA
-
-typedef struct _STRING { USHORT Length; USHORT MaximumLength; char *Buffer; } STRING;
-typedef struct _XBEIMAGE_SECTION {
-    ULONG Flags;
-    ULONG VirtualAddress;
-    ULONG VirtualSize;
-    ULONG FileAddress;
-    ULONG FileSize;
-    const char *SectionName;
-    long *SectionReferenceCount;
-    UCHAR *HeadSharedPageReferenceCount;
-    UCHAR *TailSharedPageReferenceCount;
-    UCHAR SectionDigest[20];
-} XBEIMAGE_SECTION, *PXBEIMAGE_SECTION;
-typedef struct _XBEIMAGE_HEADER {
-    ULONG Magic;
-    UCHAR Signature[256];
-    ULONG BaseAddress, SizeOfHeaders, SizeOfImage, SizeOfImageHeader, TimeDateStamp;
-    void *Certificate;
-    ULONG NumberOfSections;
-    PXBEIMAGE_SECTION SectionHeaders;
-} XBEIMAGE_HEADER;
-#define XeImageHeader() ((XBEIMAGE_HEADER *)0x10000)
-
-__declspec(dllimport) void NTAPI RtlInitAnsiString(STRING *, const char *);
-__declspec(dllimport) BOOLEAN NTAPI RtlEqualString(STRING *, STRING *, BOOLEAN);
-__declspec(dllimport) NTSTATUS NTAPI XeLoadSection(PXBEIMAGE_SECTION);
-__declspec(dllimport) NTSTATUS NTAPI XeUnloadSection(PXBEIMAGE_SECTION);
-void NTAPI SetLastError(DWORD);
-void NTAPI XapiSetLastNTError(NTSTATUS);
+#include "xapip.h"
 
 // Address: 0x0014B6C4
 // Status: matching
-HANDLE WINAPI XGetSectionHandle(LPCSTR lpSectionName)
+HANDLE WINAPI XGetSectionHandleA(LPCSTR lpSectionName)
 {
     STRING SearchString;
     PXBEIMAGE_SECTION Section;

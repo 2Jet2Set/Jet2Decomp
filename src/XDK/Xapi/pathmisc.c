@@ -8,15 +8,11 @@
    that the image does not are marked as such. */
 #include "fold_pathmisc.h"
 #include "xapip.h"
+#include "fat.h"
+#include "xmeta.h"
+#include <stdio.h>
 
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-extern int __cdecl _snprintf(char *, unsigned int, const char *, ...);
-extern int __cdecl sprintf(char *, const char *, ...);
-extern void *__cdecl memset(void *, int, unsigned int);
-extern void *__cdecl memmove(void *, const void *, unsigned int);
-
-#define CONSTANT_OBJECT_STRING(s)   { sizeof( s ) - sizeof( char ), sizeof( s ), s }
-#define ARRAYSIZE(a) (sizeof(a) / sizeof(a[0]))
+#define CCHMAX_HEX_DWORD 9
 
 /* cache partition database (hard disk sector 4) */
 typedef struct _X_CACHE_DB_ENTRY {
@@ -38,93 +34,6 @@ typedef struct _XBOX_CACHE_DB_SECTOR {
 #define XBOX_CACHE_DB_CUR_VERSION 2
 #define XBOX_CACHE_DB_MAX_ENTRY_COUNT 41
 #define XDISK_FIRST_CACHE_PARTITION 3
-#define HD_ALT_UDATA_DRIVE 'X'
-
-/* XeImageHeader()->Certificate->TitleID (certificate pointer at 0x10118) */
-typedef struct _XBE_CERT_HEAD { DWORD SizeOfCertificate; DWORD TimeDateStamp; DWORD TitleID; WCHAR TitleName[40]; DWORD AlternateTitleIDs[16]; } XBE_CERT_HEAD;
-#define XeCertificate() (*(XBE_CERT_HEAD **)0x10118)
-
-extern const OBJECT_STRING XapiHardDisk;
-extern PULONG HalDiskCachePartitionCount;
-
-/* Declarations for the functions of xapilib's pathmisc.obj that are not in the image. */
-#define FileFsVolumeInformation 1
-#define FileFsAttributeInformation 5
-#define STATUS_NO_MEMORY ((NTSTATUS)0xC0000017L)
-#define STATUS_ACCESS_VIOLATION ((NTSTATUS)0xC0000005L)
-#define EXCEPTION_EXECUTE_HANDLER 1
-#define ERROR_BAD_LENGTH 24
-#define ERROR_INVALID_DRIVE 15
-#define OBJECT_NULL '\0'
-#define CCHMAX_HEX_DWORD 9
-#define HD_TDATA_DRIVE 'T'
-#define HD_ALT_TDATA_DRIVE 'W'
-#define MU_FIRST_DRIVE 'F'
-#define MU_IS_MOUNTED(d) (g_XapiMountedMUs & (1 << ((d) - MU_FIRST_DRIVE)))
-#define FAT_VOLUME_NAME_LENGTH 32
-#define FSCTL_READ_VOLUME_METADATA 0x9411c
-#define FIELD_OFFSET(type, field) ((LONG)(LONG_PTR)&(((type *)0)->field))
-#define min(a, b) (((a) < (b)) ? (a) : (b))
-#define RtlMoveMemory memmove
-typedef long LONG_PTR;
-typedef WCHAR *LPWSTR;
-typedef const WCHAR *LPCWSTR;
-typedef OBJECT_STRING COBJECT_STRING, *PCOBJECT_STRING;
-typedef char OCHAR, *POCHAR, *POSTR;
-typedef struct _FILE_FS_VOLUME_INFORMATION {
-    LARGE_INTEGER VolumeCreationTime;
-    ULONG VolumeSerialNumber;
-    ULONG VolumeLabelLength;
-    BOOLEAN SupportsObjects;
-    OCHAR VolumeLabel[1];
-} FILE_FS_VOLUME_INFORMATION, *PFILE_FS_VOLUME_INFORMATION;
-typedef struct _FILE_FS_ATTRIBUTE_INFORMATION {
-    ULONG FileSystemAttributes;
-    LONG MaximumComponentNameLength;
-    ULONG FileSystemNameLength;
-    OCHAR FileSystemName[1];
-} FILE_FS_ATTRIBUTE_INFORMATION, *PFILE_FS_ATTRIBUTE_INFORMATION;
-typedef struct _FSCTL_VOLUME_METADATA {
-    ULONG ByteOffset;
-    ULONG TransferLength;
-    PVOID TransferBuffer;
-} FSCTL_VOLUME_METADATA, *PFSCTL_VOLUME_METADATA;
-typedef struct _FAT_VOLUME_METADATA {
-    ULONG Signature;
-    ULONG SerialNumber;
-    ULONG SectorsPerCluster;
-    ULONG RootDirFirstCluster;
-    WCHAR VolumeName[FAT_VOLUME_NAME_LENGTH];
-} FAT_VOLUME_METADATA;
-extern HANDLE XapiProcessHeap;
-PVOID NTAPI RtlAllocateHeap(PVOID, ULONG, ULONG);
-BOOLEAN NTAPI RtlFreeHeap(PVOID, ULONG, PVOID);
-NTKERNELAPI NTSTATUS NTAPI NtOpenSymbolicLinkObject(HANDLE *, POBJECT_ATTRIBUTES);
-NTKERNELAPI NTSTATUS NTAPI NtQuerySymbolicLinkObject(HANDLE, POBJECT_STRING, PULONG);
-NTKERNELAPI NTSTATUS NTAPI NtFsControlFile(HANDLE, HANDLE, PVOID, PVOID, IO_STATUS_BLOCK *, ULONG, PVOID, ULONG, PVOID, ULONG);
-NTSTATUS NTAPI XapiMapLetterToDirectory(PCOBJECT_STRING, PCOBJECT_STRING, PCOSTR, BOOL, LPCWSTR, BOOL);
-LPWSTR APIENTRY lstrcpynW(LPWSTR, LPCWSTR, int);
-
-// xmeta.h. The compiler keeps every static, as in the other units that include it.
-#ifndef WCHAR_T
-#define WCHAR_T unsigned short
-#endif
-static const char g_cszSaveMetaFileName[] = "\\SaveMeta.xbx";
-static const int   g_cchSaveMetaFileName   = ARRAYSIZE(g_cszSaveMetaFileName) - 1;
-static const char g_cszTitleMetaFileName[] = "\\TitleMeta.xbx";
-static const int   g_cchTitleMetaFileName   = ARRAYSIZE(g_cszTitleMetaFileName) - 1;
-static const char g_cszTitleImageFileName[] = "\\TitleImage.xbx";
-static const int   g_cchTitleImageFileName   = ARRAYSIZE(g_cszTitleImageFileName) - 1;
-static const char g_cszSaveImageFileName[] = "\\SaveImage.xbx";
-static const int   g_cchSaveImageFileName   = ARRAYSIZE(g_cszSaveImageFileName) - 1;
-static const WCHAR_T g_cszNameTag[] = L"Name";
-static const WCHAR_T g_cszTitleNameTag[] = L"TitleName";
-static const char g_cszStar[] = "*";
-static const int   g_cchStar   = ARRAYSIZE(g_cszStar) - 1;
-static const WCHAR_T g_cszCRLF[] = L"\r\n";
-static const WCHAR_T g_cszNoCopyTrue[] = L"NoCopy=1\r\n";
-static const WCHAR_T g_chEqual = L'=';
-static const WCHAR_T g_chUnicodeSignature = 0xfeff;
 
 static const OBJECT_STRING ZDrive      = CONSTANT_OBJECT_STRING( "\\??\\Z:" );
 static const char CacheDriveFormat[]   = "\\Device\\Harddisk0\\Partition%d\\";
@@ -689,7 +598,7 @@ XMountAlternateTitleA(
     HANDLE Handle;
     OCHAR chDrive;
     BOOL fTData;
-    XBE_CERT_HEAD *Certificate = XeCertificate();
+    PXBEIMAGE_CERTIFICATE Certificate = XeCertificate();
     int i;
 
     //

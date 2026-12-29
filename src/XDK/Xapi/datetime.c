@@ -1,68 +1,8 @@
 // CompileFlags: /O1giy /Gz /Gy
 /* XAPI datetime.c: time zone and local time services.
-   datetime.c.
-   XBOX_USER_SETTINGS (EEPROM user area) is not in the available headers; the
-   fields used are placed at the offsets the XBE reads. */
+   datetime.c. */
 #include "fold_datetime.h"
 #include "xapip.h"
-
-// Layout: stand-in (the file's own types, constants, kernel prototypes and intrinsic pragma stand for the headers it included; XBOX_USER_SETTINGS is padded to the offsets read)
-extern void *__cdecl memset(void *, int, unsigned int);
-#pragma intrinsic(memset)
-#define RtlZeroMemory(p, n) memset((p), 0, (n))
-
-typedef short CSHORT;
-typedef WORD *PWSTR_T;
-typedef struct _SYSTEMTIME {
-    WORD wYear, wMonth, wDayOfWeek, wDay, wHour, wMinute, wSecond, wMilliseconds;
-} SYSTEMTIME, *LPSYSTEMTIME, *PSYSTEMTIME;
-typedef struct _TIME_FIELDS {
-    CSHORT Year, Month, Day, Hour, Minute, Second, Milliseconds, Weekday;
-} TIME_FIELDS, *PTIME_FIELDS;
-typedef struct _TIME_ZONE_INFORMATION {
-    LONG Bias;
-    WORD StandardName[32];
-    SYSTEMTIME StandardDate;
-    LONG StandardBias;
-    WORD DaylightName[32];
-    SYSTEMTIME DaylightDate;
-    LONG DaylightBias;
-} TIME_ZONE_INFORMATION, *PTIME_ZONE_INFORMATION, *LPTIME_ZONE_INFORMATION;
-
-typedef struct _XBOX_TIMEZONE_DATE { BYTE Month, Day, DayOfWeek, Hour; } XBOX_TIMEZONE_DATE;
-typedef struct _XBOX_USER_SETTINGS {
-    char pad_0x00[4];
-    LONG TimeZoneBias;
-    char TimeZoneStdName[4];
-    char TimeZoneDltName[4];
-    char pad_0x10[8];
-    XBOX_TIMEZONE_DATE TimeZoneStdDate;
-    XBOX_TIMEZONE_DATE TimeZoneDltDate;
-    char pad_0x20[8];
-    LONG TimeZoneStdBias;
-    LONG TimeZoneDltBias;
-    char pad_0x30[0x28];
-    DWORD MiscFlags;
-} XBOX_USER_SETTINGS;
-#define XC_MAX_OS 0xff
-#define XC_MISC_FLAGS 0x11
-#define XC_TZNAMELEN 4
-#define EEPROM_TOTAL_MEMORY_SIZE 256
-#define XC_MISC_FLAG_DONT_USE_DST 2
-#define TIME_ZONE_ID_UNKNOWN 0
-#define TIME_ZONE_ID_STANDARD 1
-#define TIME_ZONE_ID_DAYLIGHT 2
-#define Int32x32To64(a, b) ((LONGLONG)(LONG)(a) * (LONG)(b))
-
-__declspec(dllimport) void NTAPI KeQuerySystemTime(LARGE_INTEGER *);
-__declspec(dllimport) void NTAPI RtlTimeToTimeFields(PLARGE_INTEGER, PTIME_FIELDS);
-__declspec(dllimport) BOOLEAN NTAPI RtlTimeFieldsToTime(PTIME_FIELDS, PLARGE_INTEGER);
-extern volatile ULONG *KeTickCount;
-DWORD WINAPI XQueryValue(ULONG, PULONG, PVOID, ULONG, PULONG);
-BOOL APIENTRY FileTimeToSystemTime(const FILETIME *, LPSYSTEMTIME);
-BOOL APIENTRY SystemTimeToFileTime(const SYSTEMTIME *, LPFILETIME);
-VOID XapipGetTimeZoneBias(LARGE_INTEGER* bias);
-DWORD WINAPI GetTimeZoneInformation(LPTIME_ZONE_INFORMATION lpTimeZoneInformation);
 
 // Address: 0x00147645
 // Status: matching

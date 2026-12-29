@@ -4,10 +4,6 @@
 #include "fold_debug.h"
 #include "xapip.h"
 
-// Layout: stand-in (a hand declaration and an intrinsic pragma stand for string.h under the compiler's intrinsics option)
-extern unsigned int __cdecl strlen(const char *);
-#pragma intrinsic(strlen)
-
 #define BREAKPOINT_PRINT 1
 
 // Address: 0x001473E1
@@ -28,12 +24,6 @@ VOID APIENTRY OutputDebugStringA(IN LPCSTR lpOutputString)
     }
 }
 
-// Layout: stand-in (the file's own typedefs, constants and prototypes stand for the SDK headers it included)
-typedef struct _UNICODE_STRING { USHORT Length; USHORT MaximumLength; WCHAR *Buffer; } UNICODE_STRING, *PUNICODE_STRING;
-typedef const WCHAR *LPCWSTR;
-NTKERNELAPI VOID NTAPI RtlInitUnicodeString(PUNICODE_STRING, LPCWSTR);
-NTKERNELAPI NTSTATUS NTAPI RtlUnicodeStringToAnsiString(PSTRING, PUNICODE_STRING, BOOLEAN);
-NTKERNELAPI VOID NTAPI RtlFreeAnsiString(PSTRING);
 
 // Not in the image: unused, dropped by /OPT:REF (in xapilib's debug.obj).
 VOID

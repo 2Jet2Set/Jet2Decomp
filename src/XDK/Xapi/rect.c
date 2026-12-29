@@ -7,31 +7,6 @@
 #include "fold_rect.h"
 #include "xapip.h"
 
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef struct tagRECT
-{
-    LONG left;
-    LONG top;
-    LONG right;
-    LONG bottom;
-} RECT, *LPRECT;
-
-typedef struct tagPOINT
-{
-    LONG x;
-    LONG y;
-} POINT, *LPPOINT;
-
-#define min(a, b) (((a) < (b)) ? (a) : (b))
-#define max(a, b) (((a) > (b)) ? (a) : (b))
-extern int __cdecl memcmp(const void *, const void *, unsigned int);
-extern void *__cdecl memset(void *, int, unsigned int);
-#pragma intrinsic(memcmp, memset)
-#define RtlEqualMemory(a, b, n) (memcmp((a), (b), (n)) == 0)
-#define RtlZeroMemory(p, n) memset((p), 0, (n))
-
-BOOL APIENTRY SetRectEmpty(LPRECT prc);
-
 // Address: 0x00182B81
 // Symbol: _SetRect@20
 // Status: matching

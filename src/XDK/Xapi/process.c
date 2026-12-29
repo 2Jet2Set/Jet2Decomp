@@ -5,14 +5,6 @@
 ; the whole object of xapilib is defined here. */
 #include "xapip.h"
 
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef unsigned long UINT_PTR;
-typedef const WCHAR *LPCWSTR;
-typedef int (__stdcall *FARPROC)();
-#define PAGE_SIZE 0x1000
-#define EXCEPTION_EXECUTE_HANDLER 1
-#define WINAPI __stdcall
-
 // Address: 0x00182BBB
 // Status: matching
 BOOL WINAPI IsBadReadPtr(

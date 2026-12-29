@@ -1,319 +1,168 @@
-/* XAPI private declarations: the subset of the base DLL declarations,
-   ntos types and kernel imports that the recovered xapi objects use. */
+/* JSRF Decompilation: XDK/Xapi/xapip.h
+What XAPI's own files share: the kernel's header, the public ones, and the library's internal functions and data.
+*/
+
 #ifndef XAPIP_H
 #define XAPIP_H
 
-// Layout: stand-in (one hand-made header of types, constants and kernel prototypes stands for the SDK and kernel headers the library's files included)
-typedef unsigned char BYTE, UCHAR, BOOLEAN;
-typedef char CHAR;
-typedef unsigned short WORD, USHORT, WCHAR;
-typedef unsigned long DWORD, ULONG, UINT, SIZE_T, ULONG_PTR, ACCESS_MASK;
-typedef long LONG, NTSTATUS;
-typedef int BOOL, INT;
-typedef void VOID, *PVOID, *LPVOID, *HANDLE;
-typedef const void *LPCVOID;
-typedef const char *PCOSTR, *LPCSTR, *PCSTR;
-typedef char *LPSTR, *PCHAR, *PSTR;
-typedef DWORD *PDWORD, *LPDWORD;
-typedef LONG *PLONG;
-typedef BOOL *LPBOOL;
-typedef unsigned __int64 ULONGLONG;
-typedef __int64 LONGLONG;
-#define NULL 0
-#define TRUE 1
-#define FALSE 0
-#define IN
-#define OUT
-#define OPTIONAL
-#define CONST const
-#define WINAPI __stdcall
-#define NTAPI __stdcall
-#define APIENTRY __stdcall
-#define WINAPIV __cdecl
-#define NTKERNELAPI __declspec(dllimport)
-#define INVALID_HANDLE_VALUE ((HANDLE)-1)
-#define NT_SUCCESS(Status) ((NTSTATUS)(Status) >= 0)
-#define ARGUMENT_PRESENT(x) ((x) != 0)
+#include "../ntos.h"
+#include <winbase.h>
+#include <winerror.h>
+#include <xbox.h>
 
-typedef union _LARGE_INTEGER {
-    struct { ULONG LowPart; LONG HighPart; };
-    LONGLONG QuadPart;
-} LARGE_INTEGER, *PLARGE_INTEGER;
+// FILE_DISPOSITION_INFORMATION has a member of the name
+#undef DeleteFile
 
-typedef struct _OBJECT_STRING { USHORT Length; USHORT MaximumLength; char *Buffer; } OBJECT_STRING, *POBJECT_STRING, STRING, ANSI_STRING;
-typedef struct _OBJECT_ATTRIBUTES { HANDLE RootDirectory; POBJECT_STRING ObjectName; ULONG Attributes; } OBJECT_ATTRIBUTES, *POBJECT_ATTRIBUTES;
-typedef struct _IO_STATUS_BLOCK { union { NTSTATUS Status; PVOID Pointer; }; ULONG_PTR Information; } IO_STATUS_BLOCK, *PIO_STATUS_BLOCK;
-typedef struct _SECURITY_ATTRIBUTES { DWORD nLength; LPVOID lpSecurityDescriptor; BOOL bInheritHandle; } SECURITY_ATTRIBUTES, *LPSECURITY_ATTRIBUTES;
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-typedef struct _FILE_BASIC_INFORMATION {
-    LARGE_INTEGER CreationTime, LastAccessTime, LastWriteTime, ChangeTime;
-    ULONG FileAttributes;
-} FILE_BASIC_INFORMATION;
-typedef struct _FILE_NETWORK_OPEN_INFORMATION {
-    LARGE_INTEGER CreationTime, LastAccessTime, LastWriteTime, ChangeTime;
-    LARGE_INTEGER AllocationSize, EndOfFile;
-    ULONG FileAttributes;
-} FILE_NETWORK_OPEN_INFORMATION;
-typedef struct _FILE_END_OF_FILE_INFORMATION { LARGE_INTEGER EndOfFile; } FILE_END_OF_FILE_INFORMATION;
-typedef struct _FILE_DISPOSITION_INFORMATION { BOOLEAN DeleteFile; } FILE_DISPOSITION_INFORMATION;
+#define ARRAYSIZE(a) (sizeof(a) / sizeof((a)[0]))
 
-typedef DWORD (WINAPI *LPPROGRESS_ROUTINE)(LARGE_INTEGER, LARGE_INTEGER, LARGE_INTEGER, LARGE_INTEGER,
-    DWORD, DWORD, HANDLE, HANDLE, LPVOID);
+// The functions for an object's name, which is ANSI
+#define ocslen    strlen
+#define ocscpy    strcpy
+#define lstrcpynO lstrcpynA
 
-#define OBJ_CASE_INSENSITIVE 0x40
-#define OBJ_OPENIF 0x80
-#define InitializeObjectAttributes(p, n, a, r, s) { \
-    (p)->RootDirectory = r; (p)->Attributes = a; (p)->ObjectName = n; }
-#define ObDosDevicesDirectory() ((HANDLE)-3)
-#define ObWin32NamedObjectsDirectory() ((HANDLE)-4)
+// The checks and reports of the debug library
+#define RIP(msg)
+#define RIP_ON_NOT_TRUE(ApiName, Expression)
 
-#define STATUS_INVALID_PARAMETER ((NTSTATUS)0xC000000DL)
-#define STATUS_OBJECT_NAME_EXISTS ((NTSTATUS)0x40000000L)
-#define STATUS_OBJECT_NAME_COLLISION ((NTSTATUS)0xC0000035L)
-#define STATUS_FILE_IS_A_DIRECTORY ((NTSTATUS)0xC00000BAL)
-#define STATUS_REQUEST_ABORTED ((NTSTATUS)0xC0000240L)
-#define STATUS_ALERTED ((NTSTATUS)0x00000101L)
-#define STATUS_USER_APC ((NTSTATUS)0x000000C0L)
-#define WAIT_IO_COMPLETION 0xC0
-#define MAXIMUM_WAIT_OBJECTS 64
+//
+// The Rtl heap, which the library holds itself
+//
+typedef NTSTATUS (NTAPI *PRTL_HEAP_COMMIT_ROUTINE)(PVOID Base, PVOID *CommitAddress, PSIZE_T CommitSize);
 
-#define ERROR_FILE_EXISTS 80
-#define ERROR_PATH_NOT_FOUND 3
-#define ERROR_ACCESS_DENIED 5
-#define ERROR_INVALID_HANDLE 6
-#define ERROR_NOT_ENOUGH_MEMORY 8
-#define ERROR_ALREADY_EXISTS 183
-
-#define GENERIC_READ 0x80000000L
-#define GENERIC_WRITE 0x40000000L
-#define DELETE 0x00010000L
-#define SYNCHRONIZE 0x00100000L
-#define FILE_READ_ATTRIBUTES 0x0080
-#define FILE_SHARE_READ 1
-#define FILE_SHARE_WRITE 2
-
-#define CREATE_NEW 1
-#define CREATE_ALWAYS 2
-#define OPEN_EXISTING 3
-#define OPEN_ALWAYS 4
-#define TRUNCATE_EXISTING 5
-
-#define FILE_SUPERSEDE 0
-#define FILE_OPEN 1
-#define FILE_CREATE 2
-#define FILE_OPEN_IF 3
-#define FILE_OVERWRITE 4
-#define FILE_OVERWRITE_IF 5
-#define FILE_OPENED 1
-#define FILE_OVERWRITTEN 3
-
-#define FILE_DIRECTORY_FILE 0x00000001
-#define FILE_WRITE_THROUGH 0x00000002
-#define FILE_SEQUENTIAL_ONLY 0x00000004
-#define FILE_NO_INTERMEDIATE_BUFFERING 0x00000008
-#define FILE_SYNCHRONOUS_IO_NONALERT 0x00000020
-#define FILE_NON_DIRECTORY_FILE 0x00000040
-#define FILE_RANDOM_ACCESS 0x00000800
-#define FILE_DELETE_ON_CLOSE 0x00001000
-#define FILE_OPEN_FOR_BACKUP_INTENT 0x00004000
-
-#define FILE_ATTRIBUTE_DIRECTORY 0x10
-#define FILE_ATTRIBUTE_NORMAL 0x80
-#define FILE_ATTRIBUTE_VALID_FLAGS 0x00007fa7
-#define FILE_FLAG_WRITE_THROUGH 0x80000000
-#define FILE_FLAG_OVERLAPPED 0x40000000
-#define FILE_FLAG_NO_BUFFERING 0x20000000
-#define FILE_FLAG_RANDOM_ACCESS 0x10000000
-#define FILE_FLAG_SEQUENTIAL_SCAN 0x08000000
-#define FILE_FLAG_DELETE_ON_CLOSE 0x04000000
-#define FILE_FLAG_BACKUP_SEMANTICS 0x02000000
-
-#define COPY_FILE_FAIL_IF_EXISTS 1
-#define PROGRESS_CONTINUE 0
-#define PROGRESS_CANCEL 1
-#define PROGRESS_STOP 2
-#define PROGRESS_QUIET 3
-#define CALLBACK_CHUNK_FINISHED 0
-#define CALLBACK_STREAM_SWITCH 1
-
-/* FILE_INFORMATION_CLASS */
-#define FileBasicInformation 4
-#define FileDispositionInformation 13
-#define FileEndOfFileInformation 20
-#define FileNetworkOpenInformation 34
-
-#define PAGE_READWRITE 4
-#define MEM_RELEASE 0x8000
-
-typedef enum _EVENT_TYPE { NotificationEvent, SynchronizationEvent } EVENT_TYPE;
-typedef enum _WAIT_TYPE { WaitAll, WaitAny } WAIT_TYPE;
-typedef enum _KPROCESSOR_MODE { KernelMode, UserMode } KPROCESSOR_MODE;
-
-/* kernel imports (import thunks are _imp__Name) */
-NTKERNELAPI NTSTATUS NTAPI NtClose(HANDLE);
-NTKERNELAPI NTSTATUS NTAPI NtCreateFile(HANDLE *, ACCESS_MASK, OBJECT_ATTRIBUTES *, IO_STATUS_BLOCK *, LARGE_INTEGER *, ULONG, ULONG, ULONG, ULONG);
-NTKERNELAPI NTSTATUS NTAPI NtOpenFile(HANDLE *, ACCESS_MASK, OBJECT_ATTRIBUTES *, IO_STATUS_BLOCK *, ULONG, ULONG);
-NTKERNELAPI NTSTATUS NTAPI NtReadFile(HANDLE, HANDLE, PVOID, PVOID, IO_STATUS_BLOCK *, PVOID, ULONG, LARGE_INTEGER *);
-NTKERNELAPI NTSTATUS NTAPI NtWriteFile(HANDLE, HANDLE, PVOID, PVOID, IO_STATUS_BLOCK *, PVOID, ULONG, LARGE_INTEGER *);
-NTKERNELAPI NTSTATUS NTAPI NtQueryInformationFile(HANDLE, IO_STATUS_BLOCK *, PVOID, ULONG, ULONG);
-NTKERNELAPI NTSTATUS NTAPI NtSetInformationFile(HANDLE, IO_STATUS_BLOCK *, PVOID, ULONG, ULONG);
-NTKERNELAPI void NTAPI RtlInitAnsiString(POBJECT_STRING, PCOSTR);
-#define RtlInitObjectString RtlInitAnsiString
-NTKERNELAPI PVOID NTAPI MmAllocateSystemMemory(ULONG, ULONG);
-NTKERNELAPI ULONG NTAPI MmFreeSystemMemory(PVOID, ULONG);
-NTKERNELAPI NTSTATUS NTAPI NtAllocateVirtualMemory(PVOID *, ULONG, SIZE_T *, ULONG, ULONG);
-NTKERNELAPI NTSTATUS NTAPI NtFreeVirtualMemory(PVOID *, SIZE_T *, ULONG);
-NTKERNELAPI NTSTATUS NTAPI NtProtectVirtualMemory(PVOID *, SIZE_T *, ULONG, PDWORD);
-NTKERNELAPI NTSTATUS NTAPI NtCreateEvent(HANDLE *, POBJECT_ATTRIBUTES, EVENT_TYPE, BOOLEAN);
-NTKERNELAPI NTSTATUS NTAPI NtSetEvent(HANDLE, PVOID);
-NTKERNELAPI NTSTATUS NTAPI NtClearEvent(HANDLE);
-NTKERNELAPI NTSTATUS NTAPI NtWaitForSingleObjectEx(HANDLE, KPROCESSOR_MODE, BOOLEAN, PLARGE_INTEGER);
-NTKERNELAPI NTSTATUS NTAPI NtWaitForMultipleObjectsEx(ULONG, HANDLE *, WAIT_TYPE, KPROCESSOR_MODE, BOOLEAN, PLARGE_INTEGER);
-NTKERNELAPI NTSTATUS NTAPI KeDelayExecutionThread(KPROCESSOR_MODE, BOOLEAN, PLARGE_INTEGER);
-
-/* xapi internals */
-ULONG WINAPI XapiSetLastNTError(NTSTATUS);
-void WINAPI SetLastError(DWORD);
-DWORD WINAPI GetLastError(void);
-POBJECT_ATTRIBUTES NTAPI XapiFormatObjectAttributes(POBJECT_ATTRIBUTES, POBJECT_STRING, PCOSTR);
-PLARGE_INTEGER NTAPI XapiFormatTimeOut(PLARGE_INTEGER, DWORD);
-
-/* ---- files: find, read/write, seek ---- */
-typedef struct _FILETIME { DWORD dwLowDateTime; DWORD dwHighDateTime; } FILETIME, *LPFILETIME, *PFILETIME;
-typedef struct _WIN32_FIND_DATA {
-    DWORD dwFileAttributes;
-    FILETIME ftCreationTime, ftLastAccessTime, ftLastWriteTime;
-    DWORD nFileSizeHigh, nFileSizeLow;
-    DWORD dwReserved0, dwReserved1;
-    char cFileName[260];
-    char cAlternateFileName[14];
-} WIN32_FIND_DATA, *LPWIN32_FIND_DATA;
-typedef struct _FILE_DIRECTORY_INFORMATION {
-    ULONG NextEntryOffset;
-    ULONG FileIndex;
-    LARGE_INTEGER CreationTime, LastAccessTime, LastWriteTime, ChangeTime;
-    LARGE_INTEGER EndOfFile, AllocationSize;
-    ULONG FileAttributes;
-    ULONG FileNameLength;
-    char FileName[1];
-} FILE_DIRECTORY_INFORMATION, *PFILE_DIRECTORY_INFORMATION;
-typedef struct _FILE_POSITION_INFORMATION { LARGE_INTEGER CurrentByteOffset; } FILE_POSITION_INFORMATION;
-typedef struct _OVERLAPPED {
-    DWORD Internal;
-    DWORD InternalHigh;
-    DWORD Offset;
-    DWORD OffsetHigh;
-    HANDLE hEvent;
-} OVERLAPPED, *LPOVERLAPPED;
-
-#define FileDirectoryInformation 1
-#define FilePositionInformation 14
-#define FILE_LIST_DIRECTORY 1
-#define FILE_WRITE_ATTRIBUTES 0x0100
-#define FILE_SHARE_DELETE 4
-#define FILE_ATTRIBUTE_VALID_SET_FLAGS 0x00003127
-#define STATUS_PENDING ((NTSTATUS)0x00000103L)
-#define STATUS_END_OF_FILE ((NTSTATUS)0xC0000011L)
-#define NT_WARNING(Status) ((ULONG)(Status) >> 30 == 2)
-#define NT_ERROR(Status) ((ULONG)(Status) >> 30 == 3)
-#define ERROR_INVALID_PARAMETER 87
-#define ERROR_NEGATIVE_SEEK 131
-#define FILE_BEGIN 0
-#define FILE_CURRENT 1
-#define FILE_END 2
-#define MAXLONG 0x7fffffff
-
-NTKERNELAPI NTSTATUS NTAPI NtWaitForSingleObject(HANDLE, BOOLEAN, PLARGE_INTEGER);
-NTKERNELAPI NTSTATUS NTAPI NtFlushBuffersFile(HANDLE, IO_STATUS_BLOCK *);
-NTKERNELAPI NTSTATUS NTAPI NtQueryDirectoryFile(HANDLE, HANDLE, PVOID, PVOID, IO_STATUS_BLOCK *, PVOID, ULONG, ULONG, POBJECT_STRING, BOOLEAN);
-NTKERNELAPI void NTAPI NtUserIoApcDispatcher(PVOID, IO_STATUS_BLOCK *, ULONG);
-
-
-/* ---- volumes ---- */
-typedef union _ULARGE_INTEGER {
-    struct { ULONG LowPart; ULONG HighPart; };
-    ULONGLONG QuadPart;
-} ULARGE_INTEGER, *PULARGE_INTEGER;
-typedef struct _FILE_FS_SIZE_INFORMATION {
-    LARGE_INTEGER TotalAllocationUnits;
-    LARGE_INTEGER AvailableAllocationUnits;
-    ULONG SectorsPerAllocationUnit;
-    ULONG BytesPerSector;
-} FILE_FS_SIZE_INFORMATION;
-#define FileFsSizeInformation 3
-#define FILE_OPEN_FOR_FREE_SPACE_QUERY 0x00800000
-#define FILE_SYNCHRONOUS_IO_ALERT 0x00000010
-#define ERROR_FILE_NOT_FOUND 2
-#define MAX_PATH 260
-typedef ULONG *PULONG;
-typedef BOOL *PBOOL;
-NTKERNELAPI NTSTATUS NTAPI NtQueryVolumeInformationFile(HANDLE, IO_STATUS_BLOCK *, PVOID, ULONG, ULONG);
-NTKERNELAPI NTSTATUS NTAPI IoCreateSymbolicLink(POBJECT_STRING, POBJECT_STRING);
-NTKERNELAPI NTSTATUS NTAPI IoDeleteSymbolicLink(POBJECT_STRING);
-NTKERNELAPI ULONG NTAPI RtlNtStatusToDosError(NTSTATUS);
-BOOL WINAPI XapiFormatFATVolume(POBJECT_STRING);
-NTSTATUS NTAPI XapiValidateDiskPartition(POBJECT_STRING);
-
-/* ---- for the unused functions of the library members (not in the image) ---- */
-typedef HANDLE *LPHANDLE;
-typedef struct _MEMORY_BASIC_INFORMATION {
-    PVOID BaseAddress;
-    PVOID AllocationBase;
-    DWORD AllocationProtect;
-    SIZE_T RegionSize;
-    DWORD State;
-    DWORD Protect;
-    DWORD Type;
-} MEMORY_BASIC_INFORMATION, *PMEMORY_BASIC_INFORMATION;
-typedef struct _MEMORYSTATUS {
-    DWORD dwLength;
-    DWORD dwMemoryLoad;
-    SIZE_T dwTotalPhys;
-    SIZE_T dwAvailPhys;
-    SIZE_T dwTotalPageFile;
-    SIZE_T dwAvailPageFile;
-    SIZE_T dwTotalVirtual;
-    SIZE_T dwAvailVirtual;
-} MEMORYSTATUS, *LPMEMORYSTATUS;
-typedef struct _MM_STATISTICS {
+typedef struct _RTL_HEAP_PARAMETERS {
     ULONG Length;
-    ULONG TotalPhysicalPages;
-    ULONG AvailablePages;
-    ULONG VirtualMemoryBytesCommitted;
-    ULONG VirtualMemoryBytesReserved;
-    ULONG CachePagesCommitted;
-    ULONG PoolPagesCommitted;
-    ULONG StackPagesCommitted;
-    ULONG ImagePagesCommitted;
-} MM_STATISTICS, *PMM_STATISTICS;
-#define PAGE_SHIFT 12L
-#define MM_HIGHEST_USER_ADDRESS ((PVOID)0x7FFEFFFF)
-#define MM_LOWEST_USER_ADDRESS ((PVOID)0x10000)
-NTKERNELAPI NTSTATUS NTAPI NtDuplicateObject(HANDLE, HANDLE *, ULONG);
-NTKERNELAPI NTSTATUS NTAPI NtQueryVirtualMemory(PVOID, PMEMORY_BASIC_INFORMATION);
-NTKERNELAPI NTSTATUS NTAPI MmQueryStatistics(PMM_STATISTICS);
+    SIZE_T SegmentReserve;
+    SIZE_T SegmentCommit;
+    SIZE_T DeCommitFreeBlockThreshold;
+    SIZE_T DeCommitTotalFreeThreshold;
+    SIZE_T MaximumAllocationSize;
+    SIZE_T VirtualMemoryThreshold;
+    SIZE_T InitialCommit;
+    SIZE_T InitialReserve;
+    PRTL_HEAP_COMMIT_ROUTINE CommitRoutine;
+    ULONG Reserved[2];
+} RTL_HEAP_PARAMETERS, *PRTL_HEAP_PARAMETERS;
 
-/* synch.c: the other object types */
-typedef struct _OBJECT_TYPE *POBJECT_TYPE;
-typedef LONG *LPLONG;
-typedef enum _TIMER_TYPE { NotificationTimer, SynchronizationTimer } TIMER_TYPE;
-typedef VOID (NTAPI *PTIMER_APC_ROUTINE)(PVOID, ULONG, LONG);
-typedef VOID (APIENTRY *PTIMERAPCROUTINE)(LPVOID, DWORD, DWORD);
-#define STATUS_TIMER_RESUME_IGNORED ((NTSTATUS)0x40000025L)
-#define ERROR_NOT_SUPPORTED 50
-extern POBJECT_TYPE ExEventObjectType;
-extern POBJECT_TYPE ExMutantObjectType;
-extern POBJECT_TYPE ExSemaphoreObjectType;
-extern POBJECT_TYPE ExTimerObjectType;
-NTKERNELAPI NTSTATUS NTAPI ObOpenObjectByName(POBJECT_ATTRIBUTES, POBJECT_TYPE, PVOID, HANDLE *);
-NTKERNELAPI NTSTATUS NTAPI NtPulseEvent(HANDLE, PLONG);
-NTKERNELAPI NTSTATUS NTAPI NtCreateSemaphore(HANDLE *, POBJECT_ATTRIBUTES, LONG, LONG);
-NTKERNELAPI NTSTATUS NTAPI NtReleaseSemaphore(HANDLE, LONG, PLONG);
-NTKERNELAPI NTSTATUS NTAPI NtCreateMutant(HANDLE *, POBJECT_ATTRIBUTES, BOOLEAN);
-NTKERNELAPI NTSTATUS NTAPI NtReleaseMutant(HANDLE, PLONG);
-NTKERNELAPI NTSTATUS NTAPI NtSignalAndWaitForSingleObjectEx(HANDLE, HANDLE, KPROCESSOR_MODE, BOOLEAN, PLARGE_INTEGER);
-NTKERNELAPI NTSTATUS NTAPI NtCreateTimer(HANDLE *, POBJECT_ATTRIBUTES, TIMER_TYPE);
-NTKERNELAPI NTSTATUS NTAPI NtSetTimerEx(HANDLE, PLARGE_INTEGER, PTIMER_APC_ROUTINE, KPROCESSOR_MODE, PVOID, BOOLEAN, LONG, BOOLEAN *);
-NTKERNELAPI NTSTATUS NTAPI NtCancelTimer(HANDLE, BOOLEAN *);
+#define HEAP_CLASS_1 0x00001000
+
+PVOID NTAPI RtlCreateHeap(ULONG Flags, PVOID HeapBase, SIZE_T ReserveSize, SIZE_T CommitSize, PVOID Lock, PRTL_HEAP_PARAMETERS Parameters);
+PVOID NTAPI RtlDestroyHeap(PVOID HeapHandle);
+BOOLEAN NTAPI RtlFreeHeap(PVOID HeapHandle, ULONG Flags, PVOID BaseAddress);
+
+extern HANDLE XapiProcessHeap;
+
+CCHAR FASTCALL RtlFindFirstSetRightMember(ULONG Set);
+
+//
+// Threads
+//
+extern ULONG _tls_index;
+extern const IMAGE_TLS_DIRECTORY _tls_used;
+extern DWORD XapiTlsSize;
+extern RTL_CRITICAL_SECTION XapiProcessLock;
+
+#define XapiAcquireProcessLock() RtlEnterCriticalSection(&XapiProcessLock)
+#define XapiReleaseProcessLock() RtlLeaveCriticalSection(&XapiProcessLock)
+
+static __forceinline BOOL WINAPI XapiIsXapiThread(VOID)
+{
+    return (KeGetCurrentIrql() < DISPATCH_LEVEL &&
+        KeGetCurrentThread()->TlsData != NULL);
+}
+
+//
+// Errors, names and times
+//
+ULONG NTAPI XapiSetLastNTError(NTSTATUS Status);
+POBJECT_ATTRIBUTES NTAPI XapiFormatObjectAttributes(POBJECT_ATTRIBUTES ObjectAttributes, POBJECT_STRING ObjectName, PCOSTR Name);
+PLARGE_INTEGER NTAPI XapiFormatTimeOut(PLARGE_INTEGER TimeOut, DWORD Milliseconds);
+
+//
+// Drives
+//
+#define HD_TDATA_DRIVE      'T'
+#define HD_ALT_TDATA_DRIVE  'W'
+#define HD_ALT_UDATA_DRIVE  'X'
+#define MU_FIRST_DRIVE      'F'
+
+#define MU_DRIVE_FROM_PORT_SLOT(p, s) ((OCHAR)(MU_FIRST_DRIVE + (p) * 2 + (s)))
+#define MU_IS_MOUNTED(d)    (g_XapiMountedMUs & (1 << ((d) - MU_FIRST_DRIVE)))
+#define MU_SET_MOUNTED(d)   (g_XapiMountedMUs |= (1 << ((d) - MU_FIRST_DRIVE)))
+#define MU_CLEAR_MOUNTED(d) (g_XapiMountedMUs &= ~(1 << ((d) - MU_FIRST_DRIVE)))
+
+extern ULONG g_XapiMountedMUs;
+extern OCHAR g_XapiAltLett_MU;
+extern const OBJECT_STRING XapiHardDisk;
+
+BOOL WINAPI XapiFormatFATVolume(POBJECT_STRING VolumePath);
+NTSTATUS NTAPI XapiValidateDiskPartition(POBJECT_STRING PartitionName);
+NTSTATUS NTAPI XapiMapLetterToDirectory(PCOBJECT_STRING DriveString, PCOBJECT_STRING PathString, PCOSTR pcszDirectory, BOOL fCreateDirectory, LPCWSTR pcszTitleName, BOOL fUpdateTimeStamp);
+NTSTATUS NTAPI XapiNukeDirectory(POSTR pszPath);
+
+//
+// The USB stack behind the peripheral ports
+//
+VOID WINAPI USBD_Init(DWORD NumDeviceTypes, PXDEVICE_PREALLOC_TYPE DeviceTypes);
+NTSTATUS NTAPI MU_CreateDeviceObject(ULONG Port, ULONG Slot, POBJECT_STRING DeviceName);
+VOID NTAPI MU_CloseDeviceObject(ULONG Port, ULONG Slot);
+
+//
+// Start and end of a title
+//
+#define XINIT_NO_SETUP_HARD_DISK 0x00000008
+
+// The dashboard's launch data: no title's
+#define LDT_LAUNCH_DASHBOARD 1
+#define LDT_NONE             0xFFFFFFFF
+
+#define DASHBOARD_TITLE_ID   0xFFFE0000
+
+// Between a launch path's directory for D: and the image in it
+#define TITLE_PATH_DELIMITER ';'
+
+#define MAX_LAUNCH_PATH      520
+
+typedef struct _LAUNCH_DATA_HEADER {
+    DWORD dwLaunchDataType;
+    DWORD dwTitleId;
+    CHAR szLaunchPath[MAX_LAUNCH_PATH];
+    DWORD dwFlags;
+} LAUNCH_DATA_HEADER, *PLAUNCH_DATA_HEADER;
+
+// The page that stays in memory from one title to the next. The kernel's variable holds its address.
+typedef struct _LAUNCH_DATA_PAGE {
+    LAUNCH_DATA_HEADER Header;
+    BYTE Pad[PAGE_SIZE - sizeof(LAUNCH_DATA_HEADER) - sizeof(LAUNCH_DATA)];
+    LAUNCH_DATA LaunchData;
+} LAUNCH_DATA_PAGE, *PLAUNCH_DATA_PAGE;
+
+extern PLAUNCH_DATA_PAGE *LaunchDataPage;
+
+VOID WINAPI XapiInitProcess(VOID);
+VOID WINAPI XapiBootToDash(DWORD dwReason, DWORD dwParameter1, DWORD dwParameter2);
+VOID WINAPI XapiInitAutoPowerDown(VOID);
+DWORD WINAPI XQueryValue(ULONG ulValueIndex, PULONG pulType, PVOID pValue, ULONG cbValueLength, PULONG pcbResultLength);
+
+//
+// CompareString, which the console has only inside lstrcmp
+//
+#define NORM_IGNORECASE    0x00000001
+#define NORM_IGNORESYMBOLS 0x00000004
+#define SORT_STRINGSORT    0x00001000
+
+#define CSTR_LESS_THAN     1
+#define CSTR_EQUAL         2
+#define CSTR_GREATER_THAN  3
+
+int WINAPI xCompareStringA(DWORD dwCmpFlags, LPCSTR psz1, int cch1, LPCSTR psz2, int cch2);
+int WINAPI xCompareStringW(DWORD dwCmpFlags, LPCWSTR psz1, int cch1, LPCWSTR psz2, int cch2);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

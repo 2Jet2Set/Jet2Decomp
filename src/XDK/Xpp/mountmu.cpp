@@ -6,62 +6,12 @@
    bitmap is indexed from 'F'. The already-mounted path writes *pchDrive without a
    NULL check (original defect, reproduced). */
 #include "../Usb/segments.h"
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef unsigned long ULONG, DWORD;
-typedef unsigned short USHORT;
-typedef long NTSTATUS;
-typedef void *PVOID, *HANDLE;
-typedef char CHAR, *PCHAR, OCHAR, *POCHAR;
-typedef unsigned short WCHAR;
-typedef unsigned char BOOLEAN;
-typedef int BOOL;
-#define NULL 0
-#define TRUE 1
-#define FALSE 0
-#define NT_SUCCESS(s) ((NTSTATUS)(s) >= 0)
-
-typedef struct _STRING { USHORT Length; USHORT MaximumLength; PCHAR Buffer; } STRING, ANSI_STRING, OBJECT_STRING, *PANSI_STRING, *POBJECT_STRING;
-typedef struct _OBJECT_ATTRIBUTES { HANDLE RootDirectory; POBJECT_STRING ObjectName; ULONG Attributes; } OBJECT_ATTRIBUTES;
-typedef struct _IO_STATUS_BLOCK { long Status; ULONG Information; } IO_STATUS_BLOCK;
-typedef struct _XBEIMAGE_CERTIFICATE { ULONG SizeOfCertificate; ULONG TimeDateStamp; ULONG TitleID; WCHAR TitleName[40]; } XBEIMAGE_CERTIFICATE;
-#define XeCertificate (*(XBEIMAGE_CERTIFICATE **)0x10118)
-
-#define OBJ_CASE_INSENSITIVE 0x40
-#define SYNCHRONIZE 0x100000
-#define FILE_ATTRIBUTE_NORMAL 0x80
-#define FILE_OPEN 1
-#define FILE_SYNCHRONOUS_IO_NONALERT 0x20
-#define FSCTL_DISMOUNT_VOLUME 0x90020
-#define ERROR_ALREADY_ASSIGNED 85
-#define ERROR_INVALID_DRIVE 15
-#define HD_ALT_UDATA_DRIVE 'X'
-#define MU_DRIVE_LETTER_FROM_PORT_SLOT(p, s) ((OCHAR)('F' + (p) * 2 + (s)))
-#define MU_IS_MOUNTED(c) (g_XapiMountedMUs & (1 << ((c) - 'F')))
-#define MU_SET_MOUNTED(c) (g_XapiMountedMUs |= (1 << ((c) - 'F')))
-#define MU_CLEAR_MOUNTED(c) (g_XapiMountedMUs &= ~(1 << ((c) - 'F')))
-
-extern "C" {
-__declspec(dllimport) NTSTATUS __stdcall NtCreateFile(HANDLE *, ULONG, OBJECT_ATTRIBUTES *, IO_STATUS_BLOCK *, void *, ULONG, ULONG, ULONG, ULONG);
-__declspec(dllimport) NTSTATUS __stdcall NtFsControlFile(HANDLE, HANDLE, void *, void *, IO_STATUS_BLOCK *, ULONG, void *, ULONG, void *, ULONG);
-__declspec(dllimport) NTSTATUS __stdcall NtClose(HANDLE);
-__declspec(dllimport) void __stdcall RtlInitAnsiString(PANSI_STRING, const char *);
-__declspec(dllimport) ULONG __stdcall RtlNtStatusToDosError(NTSTATUS);
-__declspec(dllimport) NTSTATUS __stdcall IoDeleteSymbolicLink(POBJECT_STRING);
-__declspec(dllimport) NTSTATUS __stdcall IoDismountVolumeByName(POBJECT_STRING);
-int __cdecl sprintf(char *, const char *, ...);
-NTSTATUS __stdcall XapiMapLetterToDirectory(POBJECT_STRING Letter, PANSI_STRING Directory, char *, BOOL, WCHAR *titleName, BOOL);
-NTSTATUS __stdcall MU_CreateDeviceObject(ULONG port, ULONG slot, PANSI_STRING name);
-void __stdcall MU_CloseDeviceObject(ULONG port, ULONG slot);
-}
-
-extern "C" ULONG g_XapiMountedMUs;
-extern "C" OCHAR g_XapiAltLett_MU;
-
-extern "C" DWORD __stdcall XUnmountAlternateTitleA(CHAR chDrive);
+#include "../Xapi/xapip.h"
+#include <stdio.h>
 
 // Address: 0x001BE7DE
 // Status: matching
-extern "C" DWORD __stdcall XMountMUA(DWORD dwPort, DWORD dwSlot, PCHAR pchDrive)
+extern "C" DWORD WINAPI XMountMUA(DWORD dwPort, DWORD dwSlot, PCHAR pchDrive)
 {
     NTSTATUS Status;
     OCHAR szTitleId[12];
@@ -74,7 +24,7 @@ extern "C" DWORD __stdcall XMountMUA(DWORD dwPort, DWORD dwSlot, PCHAR pchDrive)
         *pchDrive = 0;
     }
 
-    chDrive = MU_DRIVE_LETTER_FROM_PORT_SLOT(dwPort, dwSlot);
+    chDrive = MU_DRIVE_FROM_PORT_SLOT(dwPort, dwSlot);
     if (MU_IS_MOUNTED(chDrive)) {
         *pchDrive = chDrive;
         return ERROR_ALREADY_ASSIGNED;
@@ -88,11 +38,11 @@ extern "C" DWORD __stdcall XMountMUA(DWORD dwPort, DWORD dwSlot, PCHAR pchDrive)
     if (NT_SUCCESS(Status)) {
         sprintf(szDosDevice, "\\??\\%c:", chDrive);
         RtlInitAnsiString(&DosDevice, szDosDevice);
-        sprintf(szTitleId, "%08lx", XeCertificate->TitleID);
+        sprintf(szTitleId, "%08lx", XeCertificate()->TitleID);
 
         DeviceName.Buffer[DeviceName.Length++] = '\\';
 
-        Status = XapiMapLetterToDirectory(&DosDevice, &DeviceName, szTitleId, TRUE, XeCertificate->TitleName, FALSE);
+        Status = XapiMapLetterToDirectory(&DosDevice, &DeviceName, szTitleId, TRUE, XeCertificate()->TitleName, FALSE);
         if (NT_SUCCESS(Status)) {
             if (NULL != pchDrive) {
                 *pchDrive = chDrive;
@@ -108,7 +58,7 @@ extern "C" DWORD __stdcall XMountMUA(DWORD dwPort, DWORD dwSlot, PCHAR pchDrive)
 
 // Address: 0x001BE8ED
 // Status: matching
-extern "C" DWORD __stdcall XUnmountMU(DWORD dwPort, DWORD dwSlot)
+extern "C" DWORD WINAPI XUnmountMU(DWORD dwPort, DWORD dwSlot)
 {
     NTSTATUS Status;
     OCHAR szDosDevice[64];
@@ -116,7 +66,7 @@ extern "C" DWORD __stdcall XUnmountMU(DWORD dwPort, DWORD dwSlot)
     OBJECT_ATTRIBUTES Obja;
     HANDLE VolHandle;
     IO_STATUS_BLOCK IoStatusBlock;
-    OCHAR chDrive = MU_DRIVE_LETTER_FROM_PORT_SLOT(dwPort, dwSlot);
+    OCHAR chDrive = MU_DRIVE_FROM_PORT_SLOT(dwPort, dwSlot);
 
     if (!MU_IS_MOUNTED(chDrive)) {
         return ERROR_INVALID_DRIVE;
@@ -129,9 +79,7 @@ extern "C" DWORD __stdcall XUnmountMU(DWORD dwPort, DWORD dwSlot)
     sprintf(szDosDevice, "\\??\\%c:", chDrive);
     RtlInitAnsiString(&DosDevice, szDosDevice);
 
-    Obja.RootDirectory = NULL;
-    Obja.ObjectName = &DosDevice;
-    Obja.Attributes = OBJ_CASE_INSENSITIVE;
+    InitializeObjectAttributes(&Obja, &DosDevice, OBJ_CASE_INSENSITIVE, NULL, NULL);
 
     Status = NtCreateFile(&VolHandle, SYNCHRONIZE, &Obja, &IoStatusBlock, NULL, FILE_ATTRIBUTE_NORMAL, 0, FILE_OPEN, FILE_SYNCHRONOUS_IO_NONALERT);
     if (NT_SUCCESS(Status)) {

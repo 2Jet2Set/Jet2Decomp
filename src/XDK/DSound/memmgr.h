@@ -35,6 +35,7 @@ namespace DirectSound
         static void PhysicalFree(LPVOID pvBuffer);
         static LPVOID MemAlloc(DSOUND_POOL_TAG nPoolTag, DWORD cbBuffer, BOOL fZeroInit);
         static void MemFree(LPVOID pvBuffer);
+        static void DumpMemoryUsage(BOOL fAssertNone);
     };
 }
 

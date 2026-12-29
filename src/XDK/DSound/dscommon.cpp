@@ -127,3 +127,8 @@ void CMemoryManager::MemFree(PVOID pvBuffer)
         }
     }
 }
+
+// Not in the image: unused, dropped by /OPT:REF (in dsound's dscommon.obj, empty there too).
+void CMemoryManager::DumpMemoryUsage(BOOL fAssertNone)
+{
+}

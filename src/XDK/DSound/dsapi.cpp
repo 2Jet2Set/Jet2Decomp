@@ -128,6 +128,16 @@ extern "C" HRESULT __stdcall IDirectSound_Compact(LPDIRECTSOUND pDirectSound)
     return DS_OK;
 }
 
+// Not in the image: unused, dropped by /OPT:REF (in dsound's dsapi.obj).
+extern "C" HRESULT __stdcall IDirectSound_QueryInterface(LPDIRECTSOUND pDirectSound, REFIID iid, LPVOID *ppvInterface)
+{
+    IDirectSound_AddRef(pDirectSound);
+
+    *ppvInterface = pDirectSound;
+
+    return S_OK;
+}
+
 // Address: 0x0019E4C6
 // Status: matching
 extern "C" ULONG __stdcall IDirectSound_AddRef(LPDIRECTSOUND pDirectSound)

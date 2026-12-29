@@ -8,12 +8,6 @@
 #include "fold_heap.h"
 #include "xapip.h"
 
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef struct _LIST_ENTRY {
-    struct _LIST_ENTRY *Flink;
-    struct _LIST_ENTRY *Blink;
-} LIST_ENTRY, *PLIST_ENTRY;
-
 typedef struct _HEAP_ENTRY {
     USHORT Size;
     USHORT PreviousSize;
@@ -24,11 +18,9 @@ typedef struct _HEAP_ENTRY {
     ULONGLONG Reserved1;
 } HEAP_ENTRY, *PHEAP_ENTRY;
 
-#define ROUND_UP_TO_POWER2(x, n) (((ULONG_PTR)(x) + ((n) - 1)) & ~((ULONG_PTR)(n) - 1))
-
 typedef double QUAD;
 
-typedef SIZE_T *PSIZE_T;
+#define ROUND_UP_TO_POWER2(x, n) (((ULONG_PTR)(x) + ((n) - 1)) & ~((ULONG_PTR)(n) - 1))
 
 typedef struct _HEAP_UNCOMMMTTED_RANGE {
     struct _HEAP_UNCOMMMTTED_RANGE *Next;
@@ -62,8 +54,6 @@ typedef struct _HEAP_SEGMENT {
     USHORT Reserved;
     PHEAP_ENTRY LastEntryInSegment;
 } HEAP_SEGMENT, *PHEAP_SEGMENT;
-
-typedef NTSTATUS (NTAPI *PRTL_HEAP_COMMIT_ROUTINE)(PVOID Base, PVOID *CommitAddress, PULONG CommitSize);
 
 #define HEAP_MAXIMUM_FREELISTS 128
 #define HEAP_MAXIMUM_SEGMENTS 64
@@ -125,8 +115,6 @@ typedef struct _HEAP_FREE_ENTRY {
     ULONGLONG Reserved1;
 } HEAP_FREE_ENTRY, *PHEAP_FREE_ENTRY;
 
-NTKERNELAPI ULONG NTAPI RtlCompareMemoryUlong(PVOID Source, ULONG Length, ULONG Pattern);
-
 #define HEAP_ENTRY_BUSY 0x01
 #define HEAP_ENTRY_EXTRA_PRESENT 0x02
 #define HEAP_ENTRY_FILL_PATTERN 0x04
@@ -168,23 +156,6 @@ typedef struct _HEAP_VIRTUAL_ALLOC_ENTRY {
     HEAP_ENTRY BusyBlock;
 } HEAP_VIRTUAL_ALLOC_ENTRY, *PHEAP_VIRTUAL_ALLOC_ENTRY;
 
-#define HEAP_GROWABLE 0x00000002
-#define HEAP_ZERO_MEMORY 0x00000008
-#define STATUS_NO_MEMORY ((NTSTATUS)0xC0000017L)
-#define MEM_DECOMMIT 0x4000
-void *memset(void *, int, unsigned int);
-#pragma intrinsic(memset)
-
-#define CONTAINING_RECORD(address, type, field) ((type *)((PCHAR)(address) - (ULONG_PTR)(&((type *)0)->field)))
-
-#define IsListEmpty(ListHead) ((ListHead)->Flink == (ListHead))
-
-/* ntrtl.h's list head initializer (Blink is stored first). */
-#define InitializeListHead(ListHead) ((ListHead)->Flink = (ListHead)->Blink = (ListHead))
-
-/* ntrtl.h's list insertion: the list head's Blink is read once. */
-#define InsertTailList(ListHead, Entry) {     PLIST_ENTRY _EX_Blink;     PLIST_ENTRY _EX_ListHead;     _EX_ListHead = (ListHead);     _EX_Blink = _EX_ListHead->Blink;     (Entry)->Flink = _EX_ListHead;     (Entry)->Blink = _EX_Blink;     _EX_Blink->Flink = (Entry);     _EX_ListHead->Blink = (Entry); }
-
 /* Sets and clears a dedicated list's bit in the vector of lists in use. */
 #define SET_FREELIST_BIT(H, FB) \
 { \
@@ -202,16 +173,6 @@ void *memset(void *, int, unsigned int);
     _Index_ = (FB)->Size >> 3; \
     _Bit_ = (1 << ((FB)->Size & 7)); \
     (H)->u.FreeListsInUseBytes[_Index_] ^= _Bit_; \
-}
-
-#define RemoveEntryList(Entry) \
-{ \
-    PLIST_ENTRY _EX_Blink; \
-    PLIST_ENTRY _EX_Flink; \
-    _EX_Flink = (Entry)->Flink; \
-    _EX_Blink = (Entry)->Blink; \
-    _EX_Blink->Flink = _EX_Flink; \
-    _EX_Flink->Blink = _EX_Blink; \
 }
 
 /* Puts a block of SIZE granules on its free list: a dedicated list below 128, otherwise
@@ -331,19 +292,7 @@ void *memset(void *, int, unsigned int);
         } \
     } \
 }
-#define PAGE_SIZE 0x1000
-#define MEM_COMMIT 0x1000
-#define MEM_RESERVE 0x2000
-#define MEM_RELEASE 0x8000
-#define MEM_FREE 0x10000
 
-#define HEAP_NO_SERIALIZE 0x00000001
-#define HEAP_GENERATE_EXCEPTIONS 0x00000004
-#define HEAP_REALLOC_IN_PLACE_ONLY 0x00000010
-#define HEAP_TAIL_CHECKING_ENABLED 0x00000020
-#define HEAP_FREE_CHECKING_ENABLED 0x00000040
-#define HEAP_DISABLE_COALESCE_ON_FREE 0x00000080
-#define HEAP_CREATE_ALIGN_16 0x00010000
 #define HEAP_VALIDATE_ALL_ENABLED 0x20000000
 #define HEAP_VALIDATE_PARAMETERS_ENABLED 0x40000000
 #define HEAP_LOCK_USER_ALLOCATED 0x80000000
@@ -351,37 +300,6 @@ void *memset(void *, int, unsigned int);
 #define HEAP_GRANULARITY 16
 #define FLG_HEAP_ENABLE_TAGGING 0x00000800
 #define FLG_HEAP_DISABLE_COALESCING 0x00200000
-#define EXCEPTION_EXECUTE_HANDLER 1
-
-typedef struct _RTL_HEAP_PARAMETERS {
-    ULONG Length;
-    ULONG SegmentReserve;
-    ULONG SegmentCommit;
-    ULONG DeCommitFreeBlockThreshold;
-    ULONG DeCommitTotalFreeThreshold;
-    ULONG MaximumAllocationSize;
-    ULONG VirtualMemoryThreshold;
-    ULONG InitialCommit;
-    ULONG InitialReserve;
-    PRTL_HEAP_COMMIT_ROUTINE CommitRoutine;
-    ULONG Reserved[2];
-} RTL_HEAP_PARAMETERS, *PRTL_HEAP_PARAMETERS;
-
-typedef struct _RTL_CRITICAL_SECTION {
-    ULONG RawEvent[4];
-    LONG LockCount;
-    LONG RecursionCount;
-    PVOID OwningThread;
-} RTL_CRITICAL_SECTION, *PRTL_CRITICAL_SECTION;
-
-NTKERNELAPI NTSTATUS NTAPI NtQueryVirtualMemory(PVOID BaseAddress, PMEMORY_BASIC_INFORMATION Information);
-extern void (NTAPI *RtlInitializeCriticalSection)(PVOID CriticalSection);
-extern void (NTAPI *RtlEnterCriticalSection)(PVOID CriticalSection);
-extern void (NTAPI *RtlLeaveCriticalSection)(PVOID CriticalSection);
-#define STATUS_SUCCESS ((NTSTATUS)0x00000000L)
-void *__cdecl memmove(void *, const void *, unsigned int);
-unsigned long __cdecl _exception_code(void);
-#define GetExceptionCode _exception_code
 
 // Address: 0x0022DFD4
 ULONG MmHeapSegmentReserve = 0x100000;
@@ -392,9 +310,6 @@ ULONG MmHeapDeCommitTotalFreeThreshold = 0x10000;
 // Address: 0x0022DFE0
 ULONG MmHeapDeCommitFreeBlockThreshold = 0x1000;
 extern ULONG NtGlobalFlag;
-#define PAGE_READWRITE 4
-
-NTKERNELAPI VOID NTAPI RtlFillMemoryUlong(PVOID Destination, ULONG Length, ULONG Pattern);
 
 // Not in the image: unused, dropped by /OPT:REF (in xapilib's heap.obj). Zeroes the free blocks
 // of every segment; the free-checking fill is a debug build's.
@@ -1549,21 +1464,6 @@ PVOID NTAPI RtlCreateHeap(ULONG Flags, PVOID HeapBase, SIZE_T ReserveSize, SIZE_
     return (PVOID)Heap;
 }
 
-typedef struct _EXCEPTION_RECORD {
-    ULONG ExceptionCode;
-    ULONG ExceptionFlags;
-    struct _EXCEPTION_RECORD *ExceptionRecord;
-    PVOID ExceptionAddress;
-    ULONG NumberParameters;
-    ULONG ExceptionInformation[15];
-} EXCEPTION_RECORD;
-
-signed char __fastcall RtlFindFirstSetRightMember(ULONG Set);
-NTKERNELAPI VOID NTAPI RtlRaiseException(EXCEPTION_RECORD *ExceptionRecord);
-#define STATUS_BUFFER_TOO_SMALL ((NTSTATUS)0xC0000023L)
-
-#define FIELD_OFFSET(type, field) ((long)(long *)&(((type *)0)->field))
-
 // Address: 0x001497DC
 // Symbol: _RtlAllocateHeap@12
 // Status: matching
@@ -1597,10 +1497,7 @@ PVOID NTAPI RtlAllocateHeap(PVOID HeapHandle, ULONG Flags, ULONG Size)
 
     Flags |= Heap->ForceFlags;
 
-    AllocationSize = Size;
-    if (AllocationSize == 0) {
-        AllocationSize = 1;
-    }
+    AllocationSize = Size ? Size : 1;
     AllocationSize = (AllocationSize + sizeof(HEAP_ENTRY) + HEAP_GRANULARITY - 1) & ~(HEAP_GRANULARITY - 1);
     AllocationIndex = AllocationSize >> HEAP_GRANULARITY_SHIFT;
 
@@ -1634,19 +1531,19 @@ PVOID NTAPI RtlAllocateHeap(PVOID HeapHandle, ULONG Flags, ULONG Size)
                     FreeListHead = &Heap->FreeLists[0];
                     break;
                 }
-                FreeListsInUseUlong = *FreeListsInUse; FreeListsInUse += 1;
+                FreeListsInUseUlong = *FreeListsInUse++;
             case 1:
                 if (FreeListsInUseUlong) {
                     FreeListHead = &Heap->FreeLists[32];
                     break;
                 }
-                FreeListsInUseUlong = *FreeListsInUse; FreeListsInUse += 1;
+                FreeListsInUseUlong = *FreeListsInUse++;
             case 2:
                 if (FreeListsInUseUlong) {
                     FreeListHead = &Heap->FreeLists[64];
                     break;
                 }
-                FreeListsInUseUlong = *FreeListsInUse; FreeListsInUse += 1;
+                FreeListsInUseUlong = *FreeListsInUse++;
             case 3:
                 if (FreeListsInUseUlong) {
                     FreeListHead = &Heap->FreeLists[96];
@@ -1769,14 +1666,7 @@ HaveBlock:
             VirtualAllocBlock->BusyBlock.Flags = HEAP_ENTRY_VIRTUAL_ALLOC | HEAP_ENTRY_EXTRA_PRESENT | HEAP_ENTRY_BUSY;
             VirtualAllocBlock->CommitSize = AllocationSize;
             VirtualAllocBlock->ReserveSize = AllocationSize;
-            {
-                PLIST_ENTRY _EX_ListHead = &Heap->VirtualAllocdBlocks;
-                PLIST_ENTRY _EX_Blink = _EX_ListHead->Blink;
-                VirtualAllocBlock->Entry.Flink = _EX_ListHead;
-                VirtualAllocBlock->Entry.Blink = _EX_Blink;
-                _EX_Blink->Flink = &VirtualAllocBlock->Entry;
-                _EX_ListHead->Blink = &VirtualAllocBlock->Entry;
-            }
+            InsertTailList(&Heap->VirtualAllocdBlocks, (PLIST_ENTRY)VirtualAllocBlock);
             ReturnValue = (PVOID)(VirtualAllocBlock + 1);
         } else {
             Status = STATUS_BUFFER_TOO_SMALL;
@@ -1805,7 +1695,6 @@ Failed:
 #define HEAP_SETTABLE_USER_VALUE 0x00000100
 #define HEAP_PSEUDO_TAG_FLAG 0x8000
 #define HEAP_NEED_EXTRA_FLAGS 0x3C000100
-#define EXCEPTION_CONTINUE_SEARCH 0
 
 // Not in the image: unused, dropped by /OPT:REF (in xapilib's heap.obj). The do-everything
 // version of RtlAllocateHeap that the fast one punts to for the debug and extra-stuff flags
@@ -2506,5 +2395,3 @@ PVOID NTAPI RtlReAllocateHeap(PVOID HeapHandle, ULONG Flags, PVOID BaseAddress, 
 
     return BaseAddress;
 }
-
-extern ULONG NtGlobalFlag;

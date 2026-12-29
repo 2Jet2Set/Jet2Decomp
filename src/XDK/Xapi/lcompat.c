@@ -4,23 +4,8 @@
    lcompat.c. The image keeps none of it: unused,
    dropped by /OPT:REF. The ANSI build is lcompata.c. */
 #include "fold_lcompat.h"
-// Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)
-typedef unsigned short wchar_t;
-typedef wchar_t WCHAR;
-typedef WCHAR *LPWSTR;
-typedef const WCHAR *LPCWSTR;
-typedef unsigned long DWORD;
-#define APIENTRY __stdcall
-#define NULL 0
-#define EXCEPTION_EXECUTE_HANDLER 1
-#define NORM_IGNORECASE 1
-
-extern int __stdcall xCompareStringW(DWORD dwCmpFlags, LPCWSTR psz1, int cch1, LPCWSTR psz2, int cch2);
-int __cdecl wcscmp(const wchar_t *, const wchar_t *);
-int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
-wchar_t * __cdecl wcscpy(wchar_t *, const wchar_t *);
-wchar_t * __cdecl wcscat(wchar_t *, const wchar_t *);
-unsigned int __cdecl wcslen(const wchar_t *);
+#include "xapip.h"
+#include <string.h>
 
 // Not in the image: unused, dropped by /OPT:REF (in xapilib's lcompat.obj).
 int APIENTRY lstrcmpW(LPCWSTR lpString1, LPCWSTR lpString2)
