@@ -651,7 +651,6 @@ void CPlayer::SetLayerAnimation(int clip, int frameCount) {
 // points of the body, the trail and the parts are placed.
 // Address: 0x0009E910
 // Status: matching
-// Quality: stand-in (the attach points reached by raw byte offsets, the carry frame set to 0 as an int, a factor of 1.0f and a declspec-aligned local that only schedule the code, and a goto into a case)
 void CPlayer::UpdatePose() {
 	float oldFrame = this->animationFrame;
 	this->animationFlags = 0;
@@ -685,8 +684,8 @@ void CPlayer::UpdatePose() {
 				this->drawAngles[1] = angle;
 				bone[1] = 0;
 			}
-			this->speedForwards = this->speedForwards * -1.0f;
-			this->deceleration = this->deceleration * -1.0f;
+			this->speedForwards *= -1.0f;
+			this->deceleration *= -1.0f;
 		}
 		this->blendWeight = STATE_AT(this, this->requestedAnimation)->blendStep;
 		int previous = this->currentAnimation;
@@ -741,12 +740,12 @@ void CPlayer::UpdatePose() {
 	case 3:
 	case 4:
 		if (((this->dashTimer > 0 || this->boostTimer > 0) && this->ramTimer == 0 && this->tiredTimer == 0)) {
-			this->boostPoseWeight = this->boostPoseWeight + 0.083333336f;
+			this->boostPoseWeight += 0.083333336f;
 			if (this->boostPoseWeight > 1.0f) {
 				this->boostPoseWeight = 1.0f;
 			}
 		} else {
-			this->boostPoseWeight = this->boostPoseWeight - 0.083333336f;
+			this->boostPoseWeight -= 0.083333336f;
 			if (this->boostPoseWeight < 0.0f) {
 				this->boostPoseWeight = 0.0f;
 			}
@@ -755,26 +754,29 @@ void CPlayer::UpdatePose() {
 		this->PoseSkatingFast();
 		PoseTreeBlend(this->models[0]->meshes, this->currentPose, 0, this->slowSkatePose, 0.0f, this->fastSkatePose, 0.0f, this->fastSkateBlend);
 		if (this->boostPoseWeight > 0.0f && this->facingBackwards == 0) {
-			this->animationFlags = this->animationFlags | 0x4000;
+			this->animationFlags |= 0x4000;
 		}
 		if (this->speedForwards < 0.9259259f) {
-			this->fastSkateBlend = this->fastSkateBlend - 0.083333336f;
+			this->fastSkateBlend -= 0.083333336f;
 			if (this->fastSkateBlend < 0.0f) {
 				this->fastSkateBlend = 0.0f;
 			}
 			PlayerStateEntry * entry = STATE_AT(this, this->currentAnimation);
-			blend = ((this->animationSpeed * 1.0f) * entry->firstStep);
+			float speed = this->animationSpeed;
+			blend = (speed * entry->firstStep);
 		} else {
-			this->fastSkateBlend = this->fastSkateBlend + 0.083333336f;
+			this->fastSkateBlend += 0.083333336f;
 			if (this->fastSkateBlend > 1.0f) {
 				this->fastSkateBlend = 1.0f;
 			}
 			if (ABS(this->stickLean) < 0.1f) {
 				PlayerStateEntry * entry = STATE_AT(this, this->currentAnimation);
-				blend = ((this->animationSpeed * 1.0f) * entry->firstStep);
+				float speed = this->animationSpeed;
+				blend = (speed * entry->firstStep);
 			} else {
-				float lean = ABS(this->stickLean);
-				blend = ((lean + 1.0f) * STATE_AT(this, this->currentAnimation)->firstStep);
+				float speed = ABS(this->stickLean) + 1.0f;
+				PlayerStateEntry * entry = STATE_AT(this, this->currentAnimation);
+				blend = (speed * entry->firstStep);
 			}
 		}
 		if (this->boostTimer > 0) {
@@ -787,7 +789,14 @@ void CPlayer::UpdatePose() {
 		keyA = g_skateSoundFramesA[(int)this->animationFrame];
 		keyB = g_skateSoundFramesB[(int)this->animationFrame];
 		AdvanceMotionFrame(EntryAnimation(0, 0), &this->animationFrame, blend, FALSE);
-		goto checkKeys;
+		{
+			int frame = (int)this->animationFrame;
+			BYTE nextB = g_skateSoundFramesB[frame];
+			if ((keyA == 0 && g_skateSoundFramesA[frame] == 1) || (keyB == 0 && nextB == 1)) {
+				this->PlaySkateSound(0);
+			}
+		}
+		break;
 	case 2:
 		this->PoseFirstFrame();
 		break;
@@ -829,7 +838,6 @@ void CPlayer::UpdatePose() {
 		keyA = g_skateSoundFramesA[(int)this->animationFrame];
 		keyB = g_skateSoundFramesB[(int)this->animationFrame];
 		this->PoseFirstThenFollow();
-	checkKeys:
 		{
 			int frame = (int)this->animationFrame;
 			BYTE nextB = g_skateSoundFramesB[frame];
@@ -876,7 +884,7 @@ void CPlayer::UpdatePose() {
 		this->partModels[0] = frameFlags->models[0];
 		this->partModels[1] = frameFlags->models[1];
 		this->partModels[2] = frameFlags->models[2];
-		this->animationFlags = this->animationFlags | frameFlags->flags;
+		this->animationFlags |= frameFlags->flags;
 	} else {
 		this->partModels[0] = 1;
 		this->partModels[1] = 5;
@@ -891,7 +899,7 @@ void CPlayer::UpdatePose() {
 				this->partModels[0] = list->flags[frame * 4];
 				this->partModels[1] = list->flags[frame * 4 + 1];
 				this->partModels[2] = list->flags[frame * 4 + 2];
-				this->animationFlags = this->animationFlags | list->flags[frame * 4 + 3];
+				this->animationFlags |= list->flags[frame * 4 + 3];
 			}
 		}
 	}
@@ -917,13 +925,13 @@ void CPlayer::UpdatePose() {
 		int modelC = 9;
 		UINT flags = 0;
 		if (this->actionFramesLeft > 0) {
-			this->actionWeight = this->actionWeight + 1.0f;
+			this->actionWeight += 1.0f;
 			if (this->actionWeight > 1.0f) {
 				this->actionWeight = 1.0f;
 			}
-			this->actionFramesLeft = this->actionFramesLeft - 1;
+			this->actionFramesLeft -= 1;
 		} else if (this->actionWeight > 0.0f) {
-			this->actionWeight = this->actionWeight - 1.0f;
+			this->actionWeight -= 1.0f;
 			if (this->actionWeight < 0.0f) {
 				this->actionWeight = 0.0f;
 			}
@@ -961,13 +969,13 @@ void CPlayer::UpdatePose() {
 				if (frameFlags->models[2] != 9) {
 					modelC = frameFlags->models[2];
 				}
-				flags = flags | frameFlags->flags;
+				flags |= frameFlags->flags;
 				if (this->sprayingTag != 0) {
-					this->animationFlags = this->animationFlags | 0x40;
+					this->animationFlags |= 0x40;
 				} else {
-					this->animationFlags = this->animationFlags | 0x20;
+					this->animationFlags |= 0x20;
 				}
-				this->sprayWeight = this->sprayWeight + 0.083333336f;
+				this->sprayWeight += 0.083333336f;
 				if (this->sprayWeight > 1.0f) {
 					this->sprayWeight = 1.0f;
 				}
@@ -977,7 +985,7 @@ void CPlayer::UpdatePose() {
 					this->tagOutline = 0;
 				}
 			} else {
-				this->sprayWeight = this->sprayWeight - 0.083333336f;
+				this->sprayWeight -= 0.083333336f;
 				if (this->sprayWeight < 0.0f) {
 					this->sprayWeight = 0.0f;
 				}
@@ -987,13 +995,13 @@ void CPlayer::UpdatePose() {
 			PoseTreeBlend(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->scratchPoseA, 0.0f, this->sprayWeight);
 		}
 		if (this->layerFramesLeft > 0) {
-			this->layerWeight = this->layerWeight + 0.083333336f;
+			this->layerWeight += 0.083333336f;
 			if (this->layerWeight > 1.0f) {
 				this->layerWeight = 1.0f;
 			}
-			this->layerFramesLeft = this->layerFramesLeft - 1;
+			this->layerFramesLeft -= 1;
 		} else if (this->layerWeight > 0.0f) {
-			this->layerWeight = this->layerWeight - 0.083333336f;
+			this->layerWeight -= 0.083333336f;
 			if (this->layerWeight < 0.0f) {
 				this->layerWeight = 0.0f;
 			}
@@ -1009,7 +1017,7 @@ void CPlayer::UpdatePose() {
 			if (frameFlags->models[2] != 9) {
 				modelC = frameFlags->models[2];
 			}
-			flags = flags | frameFlags->flags;
+			flags |= frameFlags->flags;
 			if (IsAnimationOnce(this->layerAnimation) == 0) {
 				AdvanceMotionFrame(EntryAnimation(this->layerAnimation, 0), &this->layerFrame, 0.5f, FALSE);
 			} else {
@@ -1020,12 +1028,12 @@ void CPlayer::UpdatePose() {
 			PoseTreeBlend(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->scratchPoseA, 0.0f, this->layerWeight);
 		}
 		if (this->CountHolders() != 0) {
-			this->holdLayerWeight = this->holdLayerWeight + 0.083333336f;
+			this->holdLayerWeight += 0.083333336f;
 			if (this->holdLayerWeight > 1.0f) {
 				this->holdLayerWeight = 1.0f;
 			}
 		} else {
-			this->holdLayerWeight = this->holdLayerWeight - 0.083333336f;
+			this->holdLayerWeight -= 0.083333336f;
 			if (this->holdLayerWeight < 0.0f) {
 				this->holdLayerWeight = 0.0f;
 			}
@@ -1040,7 +1048,7 @@ void CPlayer::UpdatePose() {
 			if (this->animationParts[0xEF].models[2] != 9) {
 				modelC = this->animationParts[0xEF].models[2];
 			}
-			flags = flags | this->animationParts[0xEF].flags;
+			flags |= this->animationParts[0xEF].flags;
 			AdvanceMotionFrame(EntryAnimation(0xEF, 0), &this->holdLayerFrame, 0.5f, FALSE);
 			PoseTreeAtTime(this->models[0]->meshes, this->scratchPoseA, 0, this->pose, 0.0f);
 			PoseTreeOverlaid(this->models[0]->meshes, this->scratchPoseA, 0, this->scratchPoseA, 0, EntryAnimation(0xEF, 0), this->holdLayerFrame);
@@ -1065,12 +1073,12 @@ void CPlayer::UpdatePose() {
 				if (frameFlags->models[2] != 9) {
 					modelC = frameFlags->models[2];
 				}
-				flags = flags | frameFlags->flags;
+				flags |= frameFlags->flags;
 				if (IsAnimationOnce(this->carryAnimation) == 0) {
 					AdvanceMotionFrame(EntryAnimation(this->carryAnimation, 0), &this->carryFrame, 0.5f, FALSE);
 				} else if (AdvanceMotionFrame(EntryAnimation(this->carryAnimation, 0), &this->carryFrame, 0.5f, TRUE)) {
 					this->carryAnimation = 0x10F;
-					*(int *)&this->carryFrame = 0;
+					this->carryFrame = 0.0f;
 				}
 				PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->pose, 0, EntryAnimation(this->carryAnimation, 0), this->carryFrame);
 				break;
@@ -1086,7 +1094,7 @@ void CPlayer::UpdatePose() {
 		if (modelC != 9) {
 			this->partModels[2] = modelC;
 		}
-		this->animationFlags = this->animationFlags | flags;
+		this->animationFlags |= flags;
 	}
 
 	// The angles follow their targets
@@ -1141,22 +1149,20 @@ void CPlayer::UpdatePose() {
 	RotateY(this->drawAngles[1] + 0x8000);
 	this->models[0]->Animate(this->pose, 0.0f);
 	PopMatrix();
-	UINT point = 0;
-	do {
+	for (UINT i = 0; i < 0x15; i++) {
 		PushIdentityMatrix();
-		UINT offset = point * 16;
-		this->models[0]->LoadMeshMatrix(*(UINT *)((BYTE *)this->attachPoints + offset + 0xC));
-		TransformVertex((float *)&this->attachPointsWorld[point], (float *)((BYTE *)this->attachPoints + point * 16));
-		if (point == 0xB) {
-			float up[3];
-			up[0] = 0.0f;
-			up[1] = 1.0f;
-			up[2] = 0.0f;
-			TransformNormal(&this->upDirection.x, up);
+		UINT mesh = this->attachPoints[i].mesh;
+		this->models[0]->LoadMeshMatrix(mesh);
+		TransformVertex(&this->attachPointsWorld[i].x, &this->attachPoints[i].position.x);
+		if (i == 0xB) {
+			D3DVECTOR up;
+			up.x = 0.0f;
+			up.y = 1.0f;
+			up.z = 0.0f;
+			TransformNormal(&this->upDirection.x, &up.x);
 		}
 		PopMatrix();
-		point++;
-	} while (point < 0x15);
+	}
 
 	// The trail: its direction and length from the last position, and the shape that follows the speed
 	float giza = 0.0f;
@@ -1206,7 +1212,7 @@ void CPlayer::UpdatePose() {
 		break;
 	}
 	if (this->streakIntensity > giza) {
-		this->streakIntensity = this->streakIntensity - shrink;
+		this->streakIntensity -= shrink;
 		if (this->streakIntensity < giza) {
 			this->streakIntensity = giza;
 		}
@@ -1224,11 +1230,11 @@ void CPlayer::UpdatePose() {
 		if (this->partObjects[part] != 0 && this->parts[part].shown != 0) {
 			for (UINT bone = 0; bone < 8; bone++) {
 				if (this->parts[part].bones[bone].enabled != 0) {
-					float vertex[4];
+					D3DVECTOR4 vertex;
 					this->models[this->modelIndex]->LoadMeshMatrix(this->parts[part].bones[bone].node);
-					TransformVertex(vertex, this->parts[part].bones[bone].position);
-					vertex[3] = this->parts[part].bones[bone].radius;
-					this->partObjects[part]->AddSphere(vertex);
+					TransformVertex(&vertex.x, this->parts[part].bones[bone].position);
+					vertex.w = this->parts[part].bones[bone].radius;
+					this->partObjects[part]->AddSphere(&vertex.x);
 				}
 			}
 			this->models[this->modelIndex]->LoadMeshMatrix(this->parts[part].node);

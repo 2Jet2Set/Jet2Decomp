@@ -1264,9 +1264,10 @@ pushes, an early `lea`, or two neighbours swapped far down a run of straight cod
   immediate. After the loop, it makes eax first and shares the zero (0x14CAA0). There's no general order: of 219 such
   `rep stos` sites, 35 load the count first and 184 the zero.
 - A split compare that isn't folded back (`fmul; mov eax, [x]; cmp eax, ebx; fstp` where the original has
-  `fmul; cmp [x], ebx; fstp`) shared a cycle with another instruction. `(x * 1.0f) * k` leaves a conversion entry (op
-  0x267) to take the slot, and so do `(x + 0.0f) * k` and `(1.0f * x) * k`, so the spelling is no evidence of the
-  wording; `x * 1.0f * k` doesn't match. The unfolded shape occurs nowhere in the XBE.
+  `fmul; cmp [x], ebx; fstp`) shared a cycle with another instruction. A conversion entry (op 0x267) takes that slot,
+  and a float local for the factor leaves one: `float speed = this->animationSpeed; blend = speed * entry->firstStep;`
+  (0x9E910). `(x * 1.0f) * k` and `(x + 0.0f) * k` leave one too, so a factor that does nothing stands for such a
+  local. The unfolded shape occurs nowhere in the XBE.
 
 ## Loops: unrolling and rotation
 
@@ -1393,7 +1394,9 @@ use where the original keeps `step * size` in a callee-saved register.
   test, while the union assigned whole is a block copy, low half then high half through one register, sharing nothing. A
   parameter that an inline function takes by value is read where the call stands (both halves loaded at the top of the
   arm and stored at its end), since the body's stores might change its source. A compare of a 64-bit value against a
-  32-bit one uses a zero register and `jb`, and `test ecx, ecx; ja` is a 32-bit test of the high word (0x46B60).
+  32-bit one uses a zero register and `jb`, and `test ecx, ecx; ja` is a 32-bit test of the high word (0x46B60). The
+  high word stored back unchanged behind that test is `avail.u.HighPart = (DWORD)(avail.QuadPart >> 32);`: the compiler
+  drops `avail.u.HighPart = avail.u.HighPart` but doesn't see that the shift gives the same word.
 
 ## Inline expansion
 
@@ -1401,6 +1404,17 @@ use where the original keeps `step * size` in a callee-saved register.
   cvFsOpen, five and not six in cvFsGetFileSize. A call that the compiler later finds unreachable still counts: cvFsOpen
   expands its report at calls 1 and 3 and calls it at 4 to 6, because of a never-true test at call 2. The decision is
   made per call site, and `__declspec(noinline)` fits where real calls follow code that looks inlined (0x13E1A0).
+- **How long a plain `inline` may be.** Under `/Ob1` a helper is expanded only when its body is short: up to eleven
+  stores of a constant to a member, nine copies of a word, nine calls with a constant or seven with a member, eight
+  `if (p->a) p->a = 0;`. A struct copy counts as several statements, and the inlines that a helper calls count with it.
+  `static`, `__inline`, a template, the number of calls and the size of the caller change nothing, and a member of a
+  class gets one statement more. The body is weighed with the constants that the call passes: a test that a constant
+  decides leaves its dead arm out and raises the limit (nine copies become eleven behind `if (on)` and sixteen behind a
+  range test of a constant index), and behind a `switch` over a constant any length is expanded. So a long helper that
+  the original expands everywhere takes a constant that it tests, or else it was a macro, was written out, or stands
+  for a piece of control flow: PoseTreeBlend (0x5EC20) matches without its helper as a `while (TRUE)` whose `if` and
+  `else if` go round again for the weights 0 and 1 and whose `else` blends the poses. The forms of the helpers marked
+  as forced that take one out of the object wait for the fold.
 - Under `/GX`, a function that needs an unwind state isn't expanded, even when it's inline: a base constructor called
   from a derived one, or a base destructor called from `Release` (0x158C80 calls 0x158A70). Without `/GX`, both are
   expanded.
