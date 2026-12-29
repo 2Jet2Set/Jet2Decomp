@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerHalfpipe.cpp
-The object after PlayerGrind: the order the compiler emits PlayerGrind in ends there.
+The halfpipe: speed and steering in it, the handplant on its lip and the air tricks over it.
 */
 
 #include "PlayerGrind.hpp"
@@ -89,8 +89,8 @@ void CPlayer::SetPipeTurnLimit() {
 	}
 }
 
-// Steers the halfpipe skating towards the heading of the slope by a turn that
-// falls with the speed, and keeps the angle within 0x4000 of the pipe's.
+// Turns towards the stick, or along the tag being sprayed, slower the faster the player is, and at most
+// to 0x4000 from downHeading.
 // Address: 0x000989D0
 // Status: matching
 void CPlayer::SteerHalfpipe() {
@@ -226,10 +226,8 @@ int CPlayer::StartGrindAtVerticalSpeed() {
 	return 1;
 }
 
-// Air tricks of the halfpipe jump: the buttons come from the player or, for
-// the computer player, from the scripted list in comboList. Two tricks may be
-// chained in the window of airTrickFirst..airTrickLast frames; leaving the
-// window ends the chance. The stage of the fall (airState) follows the
+// The air tricks over the halfpipe: the buttons come from the pad or, for the computer, from comboList. The
+// next trick counts from minAirComboTime to maxAirComboTime frames after the last. airState follows the
 // height lost since airStartY.
 // Address: 0x00098DF0
 // Status: matching

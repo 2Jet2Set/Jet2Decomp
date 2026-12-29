@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerSkateFrame.cpp
-The object after PlayerSkate: the order the compiler emits PlayerSkate in ends there.
+The frame of the skating state.
 */
 
 #include "PlayerStateTables.hpp"

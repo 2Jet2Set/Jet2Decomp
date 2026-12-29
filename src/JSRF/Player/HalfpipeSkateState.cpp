@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/HalfpipeSkateState.cpp
-CPlayer methods 0x00099AA0-0x0009B4C5: the air movement. Jump starts a
-jump (SetUpJump sets up the hop, the air trick, the wall jump and the
-rest from a mask of flags), UpdateAir runs it every frame, and the
-handlers around them react to the landing, to the contacts and to the
+The movement state of skating in a halfpipe, and the landing back in it.
 */
 
 #include "AirborneState.hpp"

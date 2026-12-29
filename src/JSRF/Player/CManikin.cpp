@@ -1,9 +1,7 @@
 /* JSRF Decompilation: JSRF/Player/CManikin.cpp
-Object 0x000E5450-0x000E69DF: the component CManikin (vtable 0x001CED80,
-0x184 bytes) of a mission object, derived from CMissionComponent, with its
-factory. It is a state machine (g_manikinStateList) and a table of animations
-(g_manikinAnimationStates) with a model, three probes of the collision manager, a sphere
-collider and a tag.
+CManikin (vtable 0x001CED80), the component of a manikin: a state machine (g_manikinStateList) with a model
+and its animations (g_manikinAnimationStates), three probes of the stage, a sphere collider and a tag. Players
+push it aside or knock it over.
 */
 
 #include "CManikin.hpp"
@@ -54,7 +52,7 @@ static TagData g_manikinTag = {
 	(eTAGTYPE)0, 0, NULL, NULL, NULL
 };
 
-// The sphere of the collider: two parts of radius 4 and a bound of 9
+// The parts of the collider: two spheres of radius 4 within one of 9
 // Address: 0x00218D30
 static ColliderSpherePart g_manikinSphereParts[2] = {
 	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_MANIKIN, eENEMY_MANIKIN },
@@ -65,8 +63,7 @@ static ColliderSphere g_manikinSphere = { g_manikinSphereParts, 2, { 0.0f, 9.0f,
 
 // Address: 0x000E5450
 // Status: matching
-// Slot 2: poses the model at the place and turn of the mission object, runs
-// the animation and puts the tag where the player can see it.
+// Draws the model where the manikin is, steps its animation and puts the tag where the player can see it.
 void CManikin::Draw(unsigned phase) {
 	if (phase == eDRAWPHASE_OPAQUE1) {
 		TranslateCoord(&this->owner->position.x);
@@ -84,8 +81,7 @@ void CManikin::Draw(unsigned phase) {
 
 // Address: 0x000E54F0
 // Status: matching
-// State 0: puts the mission object at its place with the heading of its
-// angles and measures the light there.
+// STATE_STAND: turns to the heading of its record and measures the light there.
 void CManikin::Place() {
 	D3DVECTOR direction;
 	this->owner->flags = 0;
@@ -155,7 +151,7 @@ void CManikin::LandAhead() {
 
 // Address: 0x000E5690
 // Status: matching
-// Animation 0: plays the clip at 0.5 a frame and loops.
+// Loops the animation at half speed.
 void CManikin::PlayStand() {
 	if (this->phase == 0) {
 		this->clip = this->animations[0];
@@ -168,7 +164,7 @@ void CManikin::PlayStand() {
 
 // Address: 0x000E56D0
 // Status: matching
-// Animations 1 to 12: play a clip of the table once at 0.5 a frame.
+// Plays the animation once, at half speed.
 void CManikin::PlayKnockAheadSlow() {
 	if (this->phase == 0) {
 		this->clip = this->animations[6];
@@ -337,9 +333,7 @@ void CManikin::PlayLandSideAhead() {
 
 // Address: 0x000E5A90
 // Status: matching
-// The knock ahead: the speed and the rise by the rates of the hit (state 2
-// below 1.1574074f, state 3 above it) and the heading toward the velocity. Only
-// the second can happen: the caller picks this path for speeds above 1.3888888f.
+// Only the else comes: the caller goes here for speeds above 1.3888888.
 void CManikin::StartKnockAhead(ColliderResult * hit) {
 	int angles[3];
 	if (this->owner->speed < 1.1574074f) {
@@ -420,8 +414,8 @@ void CManikin::StartKnockSideAhead(ColliderResult * hit) {
 
 // Address: 0x000E5CD0
 // Status: matching
-// Queues the three probes (at the model's nodes 0 and 1 and above the head)
-// and the sphere of the collider while the mission object moves or is hit.
+// Queues the three probes (at the model's nodes 0 and 1 and above the head) and the collider while
+// the manikin moves or was hit.
 void CManikin::QueueQueries() {
 	UINT flags = this->owner->flags;
 	if (!(flags & FLAG_STILL) && (this->owner->speed != 0.0f || this->owner->verticalSpeed != 0.0f || this->distance != 0.0f || (flags & eOBJECTFLAG_INAIR))) {
@@ -458,9 +452,7 @@ void CManikin::QueueQueries() {
 
 // Address: 0x000E5EA0
 // Status: matching
-// Pushes the object out of the contacts that a probe found: the mean of
-// their normals is added to the position. The original never steps the
-// pointer of the object contacts, so it counts the first one for all.
+// Moves the manikin by the mean of the normals of the contacts. Returns whether one of them is ground.
 BOOL CManikin::PushOutOfContacts(CollisionQuery * query, D3DVECTOR * position) {
 	BOOL result = FALSE;
 	SegmentHits contacts;
@@ -481,7 +473,7 @@ BOOL CManikin::PushOutOfContacts(CollisionQuery * query, D3DVECTOR * position) {
 			}
 		}
 		SegmentObjectHit * object = contacts.object;
-		for (i = 0; i < contacts.objectCnt; i++) {
+		for (i = 0; i < contacts.objectCnt; i++) {   // a defect: object is never stepped, so the first counts for all
 			vAdd(&sum, &object->offset);
 			if (object->flags & 0x2413) {
 				result = TRUE;
@@ -545,7 +537,7 @@ CManikin::CManikin(CMissionObject * owner) {
 
 // Address: 0x000E6900
 // Status: matching
-// Slot 1: moves the object out of the stage and finds its tag again.
+// Moves the manikin out of the stage and finds its tag again.
 void CManikin::LateUpdate() {
 	D3DVECTOR offset;
 	this->ResolveProbes();
@@ -609,8 +601,7 @@ CManikin::~CManikin() {
 
 // Address: 0x000E6180
 // Status: matching
-// Slot 0: runs the state and the animation, draws the model at the place and
-// turn of the mission object and shows the tag while the player is near.
+// Runs the state, draws the manikin and shows its tag while the player is near.
 void CManikin::Update() {
 	D3DVECTOR place;
 	this->owner->position = this->position;
@@ -735,9 +726,8 @@ void CManikin::KnockSideAhead() {
 
 // Address: 0x000E6590
 // Status: matching
-// The contact of the sphere (the first of the list that touches a player):
-// the velocity is the slide along it, and the state is picked from the turn
-// it makes with the heading of the object.
+// Reacts to a player's touch: a slow one pushes the manikin aside, one above 1.3888888 knocks it over, the
+// way by the turn between its heading and the push.
 void CManikin::ReactToContact() {
 	ColliderResult * hit = this->body.results;
 	while (hit != NULL) {
@@ -793,7 +783,7 @@ void CManikin::ReactToContact() {
 
 // Address: 0x000E6720
 // Status: matching
-// Pushes the object out of what the three probes touch, or lets it fall.
+// Moves the manikin out of what the three probes touch, or lets it fall.
 void CManikin::ResolveProbes() {
 	BOOL hit = FALSE;
 	if (this->queries[0].results.stageResultCnt > 0 || this->queries[0].results.objectResultCnt > 0) {

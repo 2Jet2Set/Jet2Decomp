@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/PlayerStateTables.cpp
-CPlayer methods 0x000A0120-0x000A27C0: the movement state table, the
-animation table and the sequence counters of the combo and air animations
-(0x000A0120-0x000A05FF), the state change EnterSkate, the contact dispatch
-UpdateSkateState, and the skate state: UpdateSkateActions, the speed update ApproachTargetSpeed,
-the braking ApplyDeceleration and StartBraking, the step UpdateSkate and its two
-wrappers.
+The tables of the player's animations and what reads them: the entry and the animation for an id, the next
+animation of a combo or a trick, and EnterSkate.
 */
 
 #include "PlayerStateTables.hpp"
@@ -28,7 +24,7 @@ PlayerStateEntry * CPlayer::GetStateEntry(int animationId) {
 	return &g_playerStateEntries[animationId].normal;
 }
 
-// The animation of the table entry, for the tired player if there is one (not with ignoreTired).
+// The animation of the entry, the tired one when the player is tired and there is one (not with ignoreTired).
 // Address: 0x000A0150
 // Status: matching
 Motion * CPlayer::EntryAnimation(int animationId, int ignoreTired) {
@@ -41,8 +37,7 @@ Motion * CPlayer::EntryAnimation(int animationId, int ignoreTired) {
 	return this->animationFiles[g_playerAnimEntries[animationId].fileIndex];
 }
 
-// Index of that animation (-1 for a negative id). The non-negative test is the outer if
-// (else last) so the original's block order is reproduced.
+// The index of that animation in the player's file, -1 for a negative id.
 // Address: 0x000A01A0
 // Status: matching
 int CPlayer::EntryAnimationIndex(int animationId) {
@@ -230,8 +225,8 @@ void CPlayer::LoadGrindPathStep() {
 	this->pathLookahead = 4.0f;
 }
 
-// Enters the skate state (landingKind: 2, 3, 4 and 8 pick the animation of the landing, 9 is the
-// heavy fall that costs stamina, 10 hands over to CrashLand).
+// Starts to skate. landingKind picks the landing's animation (2, 3, 4 and 8), 9 is the heavy fall that costs
+// stamina, 10 hands over to CrashLand.
 // Address: 0x000A0610
 // Status: matching
 void CPlayer::EnterSkate(int landingKind) {

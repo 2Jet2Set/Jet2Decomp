@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerCollision.hpp
-Declarations for the second object of CPlayer methods (0x000870B0-0x0008E124).
-The class itself is in JSRF/Player/CPlayer.hpp; the helpers shared with the
-first object (PlayerHelpers) are declared in JSRF/PlayerHelpers.hpp.
+What PlayerCollision.cpp needs; the methods are in CPlayer.hpp.
 */
 
 #ifndef PLAYERCOLLISION_HPP

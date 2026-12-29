@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerCombo.hpp
-Declarations for the CPlayer methods 0x0009B4D0-0x0009C3B1: the throw of an
-item, the combo counter with the ProfK clips it triggers, and the score
-popups of the tricks.
-
+What PlayerCombo.cpp needs; the methods are in CPlayer.hpp.
 */
 
 #ifndef PLAYERCOMBO_HPP

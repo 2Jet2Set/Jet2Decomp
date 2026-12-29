@@ -1,5 +1,7 @@
 /* JSRF Decompilation: JSRF/Player/PlayerHits.cpp
-CPlayer methods 0x00090640-0x000947E0.
+Contacts and hits: which contact counts first, the light and the heavy hit and the ways to fall from them,
+drowning and falling out of the stage, and the meeting of two players. Also the steps of the wall ride and of
+the air of a halfpipe.
 */
 
 #include "PlayerHits.hpp"
@@ -141,9 +143,8 @@ int CPlayer::MoveWallRide(int * out) {
 
 // Address: 0x00090CA0
 // Status: matching
-// MoveWallRide for the air of a halfpipe: over the lip it keeps to the point MoveAlongLip gives, and tests
+// As MoveWallRide, for the air of a halfpipe: over the lip it keeps to the point MoveAlongLip gives, and tests
 // the move against lips, rails and the stage. Returns 2 when it catches a rail, 1 when it hits the stage.
-// ground also holds the push out of the contacts.
 int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 	D3DVECTOR pos;
 	int result = ePLAYERMOVE_AIR;
@@ -279,8 +280,8 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 	return result;
 }
 
-// Check contacts in priority order. The contact-state switches preserve the
-// original byte promotion and its separate handling of states 0, 1 and 2.
+// The contact that counts first, in the order of g_contactTypeOrder: returns its ePLAYERCONTACT with the
+// side and the speed of the hit.
 
 // Address: 0x00091380
 // Status: matching
@@ -545,9 +546,7 @@ void CPlayer::EnterLightHit() {
 	this->requestedAnimation = IsFallingBackward() ? 0x98 : 0x9B;
 }
 
-// The fall and the rise of the jump are triangular (see AirborneState:
-// SetJumpCurve is the same body): the speed changes by a step each frame and
-// the steps add up to the distance over n frames (1 + 2 + ... + n).
+// The same as SetJumpCurve.
 // Address: 0x00091980
 // Status: matching
 void CPlayer::SetJumpSteps(float distance, UINT riseFrames, UINT fallFrames) {

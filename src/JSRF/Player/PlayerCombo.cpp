@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/PlayerCombo.cpp
-CPlayer methods 0x0009B4D0-0x0009C3B1: the throw of an item (ThrowBombOrBall,
-PlaceMine), the combo counter, the ProfK clips the player triggers, and the
-score popups of the tricks.
+The throw of a bomb or the ball, the mine, the combo counter, Professor K's remarks on the player and the
+popups of the tricks.
 */
 
 #include "PlayerCombo.hpp"
@@ -17,7 +16,7 @@ void CPlayer::UpdateClearOverlay() {
 }
 
 // Starts to throw a bomb, or the ball when isBall is set, at the player targetId, at the one locked on, or
-// straight ahead when there is neither. Returns 0 while an earlier throw is still under way.
+// straight ahead when there is neither. Returns 0 while an earlier throw is under way.
 // Address: 0x0009B4E0
 // Status: matching
 int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
@@ -198,7 +197,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 	return 1;
 }
 
-// Places a mine: like ThrowBombOrBall, but the player drops it behind.
+// Drops a mine behind the player. Returns 0 while an earlier throw is under way.
 // Address: 0x0009B9B0
 // Status: matching
 int CPlayer::PlaceMine() {
@@ -265,8 +264,7 @@ void CPlayer::ResetComboCount() {
 	this->comboCount = 0;
 }
 
-// Plays the ProfK clips at certain combo lengths: "Sweet" (30), "Crazy"
-// (50), "Tight" (100) and "Crazy" again (200).
+// Professor K remarks on certain combos: "Sweet" (30), "Crazy" (50), "Tight" (100) and "Crazy" again (200).
 // Address: 0x0009BB40
 // Status: matching
 void CPlayer::incrementCombo() {
@@ -348,14 +346,12 @@ void CPlayer::PlayProfKDamageClip() {
 	}
 }
 
-// Both branches play the same clip (0x47): the original draws a random
-// number and ignores it.
 // Address: 0x0009BE50
 // Status: matching
 void CPlayer::PlayProfKDrown() {
 	if (this->controllerIndex == 0) {
 		if (testProfKMode(1, 0x40)) {
-			if (this->playerRNG(100) < 50) {
+			if (this->playerRNG(100) < 50) {   // a defect: both arms are the same
 				playProfKClip(0x47, this->charID, 0);
 			} else {
 				playProfKClip(0x47, this->charID, 0);
@@ -378,14 +374,13 @@ void CPlayer::PlayProfKPit() {
 	}
 }
 
-// Both branches play the same clip (0x42), as in PlayProfKDrown.
 // Address: 0x0009BF10
 // Status: matching
 void CPlayer::PlayProfKGotGraffitiSoul() {
 	if (this->controllerIndex == 0) {
 		BOOL profKEnabled = testProfKMode(1, 0x100);
 		if (profKEnabled) {
-			if (this->playerRNG(100) < 50) {
+			if (this->playerRNG(100) < 50) {   // as in PlayProfKDrown
 				playProfKClip(0x42, this->charID, 0);
 			} else {
 				playProfKClip(0x42, this->charID, 0);
@@ -443,7 +438,7 @@ void CPlayer::IncrementGrindScore(UINT trickType) {
 	this->incrementCombo();
 }
 
-// ShowGrindPopup with -1 as the popup's fourth argument (same spelling).
+// As ShowGrindPopup, for a trick in the air.
 // Address: 0x0009C0C0
 // Status: matching
 void CPlayer::ShowAirTrickPopup(int animation) {

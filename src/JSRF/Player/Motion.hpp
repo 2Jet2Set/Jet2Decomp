@@ -1,5 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/Motion.hpp
-An animation of a model (a motion: FileGet kind 3); KeyframeAnimation poses and draws the mesh trees of CModel with it. */
+An animation of a model (a motion); KeyframeAnimation.cpp poses and draws the mesh trees of CModel with it.
+*/
 
 #ifndef MOTION_HPP
 #define MOTION_HPP

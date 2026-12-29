@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerEffects.hpp
-Declarations for the actions CPlayer::CPlayer makes with the vtables
-0x001CD290, 0x001CD2E0, 0x001CD320 and 0x001CD3A0, and the two classes the
-last two make (0x001CD360 and 0x001CD3E0). PlayerHelpers.hpp includes this
-file, because CPlayer::CPlayer creates them; their code lives in
-PlayerEffects.cpp (0x000947F0 to 0x000973AF; the Exec1Default of CSkateRibbon
-and CWallrideRibbon and the scalar deleting destructors from 0x000973B0 on lie in
-the following units).
+The actions that follow the player; their functions are in PlayerEffects.cpp.
 */
 
 #ifndef PLAYEREFFECTS_HPP

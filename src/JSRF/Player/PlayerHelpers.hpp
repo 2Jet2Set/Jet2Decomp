@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerHelpers.hpp
-Declarations for the object that holds the methods of CPlayer
-(0x0007E830-0x000850BC). The class itself is in JSRF/CPlayer.hpp.
-
-The class CPlayerStandIn is declared in CPlayerStandIn.hpp.
+What PlayerHelpers.cpp needs; the methods are in CPlayer.hpp.
 */
 
 #ifndef PLAYERHELPERS_HPP

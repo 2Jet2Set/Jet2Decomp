@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/CPeopleShared.hpp
-Declarations for the object at 0x000C3B60 (see CPeopleShared.cpp): the class
-CPeopleShared (vtable 0x001CDDA0, 0xCC bytes), which holds where the players
-are and the directions they face. A single instance (the pointer at
-0x00257CEC) exists.
+CPeopleShared (vtable 0x001CDDA0), the class of g_peopleShared: where the players are and which way they face.
 */
 
 #ifndef CPEOPLESHARED_HPP

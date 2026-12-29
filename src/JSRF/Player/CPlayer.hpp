@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/CPlayer.hpp
-Classes used by the object at 0x000432E0: CPickupList spawns collectible pickups from a
-mission bin, CMysteryTapeCollectView is a draw-tree view, and
-CSpawnedGraffitiSoul and CMysteryTape (vtables 0x001CA6C8 and 0x001CA748) draw
-misc-file models the same way CPickupList does.
-
+CPlayer, the player, with its input (CPlayerInput), the states, contacts and items it knows, and the classes
+of Pickups.cpp.
 */
 
 #ifndef CPLAYER_HPP

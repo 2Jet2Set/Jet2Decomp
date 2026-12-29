@@ -1,13 +1,13 @@
 /* JSRF Decompilation: JSRF/Player/PlayerDamage.cpp
-A separate object: functions of PlayerHits call forward into it, and a function never lies below a callee of its own object.
+Damage and what follows it: the drop, the crawl and the rise, and the handlers of the contacts with enemies,
+slams, barricades, fire and explosions.
 */
 
 #include "PlayerHits.hpp"
 #include "PlayerStateTables.hpp" // PlayerStateEntry
 #include "../../MUSASHI/MMath.hpp"
 
-// The cases of the first switch pick the hit reaction (PlayReactionVoice0 and
-// relatives) and the second the effect action created for it (CAttachedEffect).
+// reaction picks the voice and the rumble, effectKind the effect on the player.
 // Address: 0x00092FF0
 // Status: matching
 void CPlayer::DealDamage(UINT damage, int reaction, UINT effectKind, int dropsBall) {
@@ -99,8 +99,8 @@ void CPlayer::UpdateDrop() {
 	ApplyDeceleration();
 }
 
-// Steers the crawl: with the stick held the player creeps at 0.23148148 and turns towards it. dropFrames
-// counts down by dropRate * 60, or dropRateHeld * 60 with the button 0x10000 held; at 0 the player rises.
+// Crawls slowly while the stick is held. dropFrames falls each frame, faster in a frame in which jump is
+// pressed; at 0 the player rises.
 // Address: 0x000932E0
 // Status: matching
 void CPlayer::UpdateCrawl() {
@@ -790,7 +790,6 @@ int CPlayer::LoseSpeedDamage
 	return 0;
 }
 
-// Pushes the player off on the ground with a ram, tired; ramSpeed keeps the speed it starts with.
 // Address: 0x00094660
 // Status: matching
 int CPlayer::GroundTiredRamPush() {
@@ -806,7 +805,6 @@ int CPlayer::GroundTiredRamPush() {
 	return 0;
 }
 
-// Same shape as GroundTiredRamPush.
 // Address: 0x000946F0
 // Status: matching
 int CPlayer::AirTiredRamPush() {
@@ -822,7 +820,6 @@ int CPlayer::AirTiredRamPush() {
 	return 0;
 }
 
-// Same copy of the speed as GroundTiredRamPush, here between the two timers.
 // Address: 0x00094780
 // Status: matching
 int CPlayer::GrindTiredRamPush() {

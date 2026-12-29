@@ -1,5 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/AirborneState.cpp
-A separate object: functions of HalfpipeSkateState call forward into it, and a function never lies below a callee of its own object.
+The player in the air: the jumps and falls with their curves, the air tricks, the steering and the landing,
+and the states in which the player idles, talks and waits. Also the start of the wall ride.
 */
 
 #include "AirborneState.hpp"
@@ -64,9 +65,8 @@ int CPlayer::StartWallride() {
 	return 1;
 }
 
-// The fall and the rise of the jump are triangular: the speed changes by a
-// step each frame, and the steps add up to the distance over n frames
-// (1 + 2 + ... + n). SetJumpCurve sets both, SetFallCurve the fall only.
+// The speed of the jump changes by a step each frame, and the steps add up to the distance over n frames (1 +
+// 2 + ... + n). SetJumpCurve sets the rise and the fall.
 // Address: 0x00099D80
 // Status: matching
 void CPlayer::SetJumpCurve(float distance, UINT riseFrames, UINT fallFrames) {
@@ -141,7 +141,7 @@ void CPlayer::StartLanding() {
 }
 
 // The pitch at the take-off: the slope's angle when the player moves up it, forwards or backwards, 0 when it
-// moves down. A surface with the flag 0x2000 throws the player up downhill too.
+// moves down. A surface with eSURFACE_THROWSUP throws the player up downhill too.
 // Address: 0x00099FC0
 // Status: matching
 void CPlayer::SetTakeoffPitch() {
@@ -744,8 +744,7 @@ void CPlayer::UpdateTalkWaitFrame() {
 	SetupSphereQuery();
 }
 
-// What the tables hold for a state that always passes; folded into the
-// identical body at 0x001434B0.
+// What the tables hold where nothing is to be done.
 inline BOOL CPlayer::methodReturn1() {
 	return TRUE;
 }

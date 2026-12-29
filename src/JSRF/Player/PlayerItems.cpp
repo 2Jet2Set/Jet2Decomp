@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/PlayerItems.cpp
-Object 0x0009C3C0-0x000A00BA (the switch tables at 0x000A00BC-0x000A011F belong to it): the class CPointSprite
-(vtable 0x001CD4A8) that CPlayer::CPlayer makes, then CPlayer methods: the
-victory, death and defeat states, the use of an item, the loading of the
-current player's files, the animations of the skating states and the animation
-states of the movement table (PoseFirstThenFollow, PoseFirstThenFollowSlope, PoseFirstThenFollowLean), and
-UpdatePose, the per-frame pose update that dispatches on that table.
+The player's victory, death and defeat, the use of an item, and the constructor of CPointSprite (vtable
+0x001CD4A8).
 */
 
 #include "PlayerItems.hpp"
@@ -131,8 +127,8 @@ void CPlayer::lose() {
 	((CPlayerInput *)getParentAction())->state = 12;
 }
 
-// The button without an item: spends cans on a boost and turns towards the point locked on. With one: uses the
-// item or throws it. With fromButton clear no boost starts. Returns whether one did.
+// Without a weapon or the ball in hand, spends cans on a boost and turns towards the point locked on; else
+// throws it or uses the item. No boost starts with fromButton clear. Returns whether one did.
 // Address: 0x0009C690
 // Status: matching
 int CPlayer::useItem(int fromButton) {

@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/CManikin.hpp
-Declarations for the object at 0x000E5450 (see CManikin.cpp): the
-component CManikin (vtable 0x001CED80, 0x184 bytes) of a mission object, a
-state machine with a model, three collision probes and a tag, derived from
-CMissionComponent. The factory 0x000E6820 makes it and stores it in the mission
-object (0xD4).
+CManikin, the component of a manikin; its functions are in CManikin.cpp.
 */
 
 #ifndef CMANIKIN_HPP

@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerGrind.hpp
-Declarations for the CPlayer methods 0x00097CB0-0x00099A4F: the state handler
-that picks the movement of the ground state by contact and by angle, its
-dispatchers, the change of the forward speed, the grind and the halfpipe air
-and skating handlers.
-
-The methods are declared in CPlayer (JSRF/Player/CPlayer.hpp).
+What PlayerGrind.cpp needs; the methods are in CPlayer.hpp.
 */
 
 #ifndef PLAYERGRIND_HPP

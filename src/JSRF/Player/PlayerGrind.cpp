@@ -1,21 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerGrind.cpp
-CPlayer methods 0x00097CB0-0x00099A97: the state handler of the grind
-UpdateGrindState (movement state 3) and its dispatchers, two small handlers
-that leave the rail, the change of the forward speed (UpdateGrindSpeed) and the
-lean by the slope SlopeFactor, then grind, UpdateGrind, and the halfpipe: the
-state handler UpdateHalfpipeAirState with its dispatchers, the air tricks
-UpdateHalfpipeAir, the start of the halfpipe skating StartHalfpipeSkate, its
-handlers (UpdateHalfpipeSkate, ContinueHalfpipeSkate, UpdateHandplant) and
-halfpipeAir, the jump into the halfpipe air state.
-Object edge: 0x97C90, the scalar deleting destructor of CAttachedEffect, closes
-the object of the helper actions (PlayerEffects); the next function is a method
-of CPlayer, whose floats (0x1CD460-0x1CD468) follow the last vtable (0x1CD420)
-of the previous object. The object ends with halfpipeAir (0x996A0-0x99A45): the
-next function, ResolveHalfpipeLanding, is the start of HalfpipeSkateState, and the floats
-0x1CD470-0x1CD49C that these functions read continue those of 0x97CB0 in the
-data order. UpdateHalfpipeAir calls the constructor 0x97190 of CAttachedEffect (a lower
-address, so it is in the previous object) and StartHalfpipeSkate calls SaveHandplantAngles
-and SetPipeTurnLimit of this object.
+Grinding: the movement state, the start, the speed on the rail and the tricks.
 */
 
 #include "PlayerGrind.hpp"
@@ -185,11 +169,8 @@ float CPlayer::SlopeFactor() {
 }
 
 
-// Starts the grind. The player dies (die(0x16)) when it is dead and not
-// dancing, or when the tag it is bound to (hasBackTag, id backTagId) has no
-// time left. The speed is scaled by grindWallrideStartSpeedMultiplier of the
-// stats (the start speed multiplier of the grind) and kept at least 0.9259259 away from 0. The
-// parameter is pushed by the callers and not used.
+// Starts the grind, or kills the player when it is dead or the tag on its back has no stamina left (not while
+// the victory dance is due). It starts at grindWallrideStartSpeedMultiplier of the speed, at least 0.9259259.
 // Address: 0x00098100
 // Status: matching
 void CPlayer::grind(int unused) {
@@ -241,8 +222,6 @@ void CPlayer::grind(int unused) {
 	die(0x16);
 }
 
-// The frame function of the grind (movement state 3); folded into the
-// identical UpdateWallrideFrame (0x000A26D0).
 void CPlayer::UpdateGrindFrame() {
 	AddGroundStageQuery();
 	UpdateTalkTrigger(0);

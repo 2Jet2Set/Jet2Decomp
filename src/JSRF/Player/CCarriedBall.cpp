@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/CCarriedBall.cpp
-Object part 0x00014960-0x00014EC6: the class of the global
-at 0x001EB938 (vtable 0x001C4540), see CarriedBall.hpp. Functions are in
-original address order; the scalar deleting destructor 0x00014E80 is
-generated with the global.
+g_CarriedBall: who carries the ball of the versus games, and how far.
 */
 
 #include "CPlayer.hpp" // CPlayerInput, CPlayer
@@ -18,8 +15,7 @@ int g_ballThrowKinds[4] = {
 
 // Address: 0x00014960
 // Status: matching
-// Resets the object: not carried, no point (the action with id 0x50 moves to
-// the zero point).
+// Nobody carries the ball, and it goes back to the zero point.
 void CCarriedBall::Reset() {
 	this->active = 0;
 	this->state = 0;
@@ -39,7 +35,7 @@ void CCarriedBall::Reset() {
 
 // Address: 0x000149B0
 // Status: matching
-// Turns the object on and makes the action with id 0x50.
+// Makes the ball.
 void CCarriedBall::Activate() {
 	this->active = 1;
 	CreateBall(NULL, eACTID_BALL);
@@ -48,8 +44,6 @@ void CCarriedBall::Activate() {
 // Address: 0x000149D0
 // Status: matching
 // Symbol: ?IsActive@CCarriedBall@@QAEKXZ
-// The surviving copy of the getter that the linker folded with the identical
-// getters of other classes.
 DWORD CCarriedBall::IsActive() {
 	return this->active;
 }
@@ -57,14 +51,13 @@ DWORD CCarriedBall::IsActive() {
 // Address: 0x000149E0
 // Status: matching
 // Symbol: ?GetState@CCarriedBall@@QAEKXZ
-// The surviving copy of the folded getter of the second dword.
 DWORD CCarriedBall::GetState() {
 	return this->state;
 }
 
 // Address: 0x000149F0
 // Status: matching
-// Sets the state (the carrier is forgotten when it is set to 0).
+// 0: nobody carries it, and the carrier is forgotten; 1: on its way to a team mate; 2: carried
 void CCarriedBall::SetState(int newState) {
 	this->state = newState;
 	if (newState == 0) {
@@ -74,7 +67,7 @@ void CCarriedBall::SetState(int newState) {
 
 // Address: 0x00014A10
 // Status: matching
-// The point of the object, unless it is carried.
+// Where the ball is, unless it is carried.
 BOOL CCarriedBall::GetPosition(D3DVECTOR * out) {
 	if (this->state == 2) {
 		return FALSE;
@@ -85,7 +78,7 @@ BOOL CCarriedBall::GetPosition(D3DVECTOR * out) {
 
 // Address: 0x00014A40
 // Status: matching
-// Moves the object to a point and tells the action with id 0x50.
+// Moves the ball to a point.
 void CCarriedBall::SetPosition(D3DVECTOR * position) {
 	this->position = *position;
 	CBall * action = (CBall *)g_lpActMan->GetAction(eACTID_BALL);
@@ -102,10 +95,8 @@ void CCarriedBall::SetPositionOnly(D3DVECTOR * point) {
 
 // Address: 0x00014AA0
 // Status: matching
-// Picks up the object for the player with the controller index, on a team:
-// the team mates are noted (the carrier among them) with the lap and section
-// the carrier is on, and the action with id 0x50 is told which player carries
-// it. Does nothing if it is carried already.
+// Gives the ball to the player with the controller index. A new team's players are noted, the carrier's with
+// the lap and section it is on. FALSE when it is carried already.
 BOOL CCarriedBall::PickUp(int controllerIndex, int team) {
 	if (this->state == 2) {
 		return FALSE;
@@ -158,7 +149,7 @@ BOOL CCarriedBall::PickUp(int controllerIndex, int team) {
 
 // Address: 0x00014C30
 // Status: matching
-// The carrier's controller index and team, if the object is carried.
+// The carrier's controller index and team, if the ball is carried.
 BOOL CCarriedBall::GetCarrier(int * controllerIndex, int * team) {
 	if (this->state == 2) {
 		*controllerIndex = this->controllerIndex;
@@ -170,7 +161,7 @@ BOOL CCarriedBall::GetCarrier(int * controllerIndex, int * team) {
 
 // Address: 0x00014C60
 // Status: matching
-// Whether the player with the controller index carries the object.
+// Whether the player with the controller index carries the ball.
 BOOL CCarriedBall::IsCarriedBy(int controllerIndex) {
 	if (this->state == 2 && controllerIndex == this->controllerIndex) {
 		return TRUE;
@@ -180,7 +171,7 @@ BOOL CCarriedBall::IsCarriedBy(int controllerIndex) {
 
 // Address: 0x00014C80
 // Status: matching
-// Whether the team carries the object.
+// Whether the team carries the ball.
 BOOL CCarriedBall::IsCarriedByTeam(int team) {
 	if (this->state == 2 && team == this->team) {
 		return TRUE;
@@ -257,7 +248,7 @@ void CCarriedBall::MoveToSection(int section) {
 	}
 }
 
-// Ends the action with id 0x50.
+// Deletes the ball.
 inline CCarriedBall::~CCarriedBall() {
 	CActBase * action = g_lpActMan->GetAction(eACTID_BALL);
 	if (action != NULL) {

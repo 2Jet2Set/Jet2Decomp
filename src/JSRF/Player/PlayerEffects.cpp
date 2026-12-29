@@ -1,24 +1,7 @@
 /* JSRF Decompilation: JSRF/Player/PlayerEffects.cpp
-Actions of the player (made by CPlayer::CPlayer or by each other), 0x000947F0-0x000973AF:
-CPlayerEffects (the effects that follow the player) and CWindEffect (the wind
-effect), then the skate ribbons CSkateRibbon and CWallrideRibbon with the classes
-that fade a copy of one side out, CFadingRibbon and CFadingWallrideRibbon.
-Object edge: 0x94780 is the last CPlayer method (PlayerHits); this object
-starts at a constructor that stores a new vtable and calls CActBase::CActBase,
-and nothing between the two calls across the edge. The object goes on past
-0x973AF: the scalar deleting destructors (0x97370-0x973B0 and on), the
-Exec1Default of CSkateRibbon (0x973D0, which calls the constructor 0x967E0
-below it) and CWallrideRibbon (0x97870) follow the other methods, up to at least
-the scalar deleting destructor 0x97C90 of CAttachedEffect, whose methods
-0x97190-0x9736A are written here too (its class is declared in
-PlayerEffects.hpp; PlayerMovement.hpp includes it). Its
-float constants sit just before the vtable 0x1CD2E0 (0x1CD2D0-0x1CD2DC).
-Folded bodies. The bodies shared by several vtables are written in each
-class: Exec1Event (0x96F60, six classes), DrawListEvent (0x967B0, four
-classes), and Exec1Default (0x96980) and DrawListDefault (0x96F80) of
-CFadingRibbon and CFadingWallrideRibbon. Each is given its address on one copy; the
-other copies carry none, and the vtables that point at
-the surviving body are identical-code folds.
+The actions that follow the player: CPlayerEffects (sparks, paint, boost), CWindEffect, the ribbons of
+boosting and of wall riding (CSkateRibbon, CWallrideRibbon) with the copies that fade out behind them, and
+CAttachedEffect.
 */
 
 #include "PlayerEffects.hpp"
@@ -77,7 +60,6 @@ extern int g_texIndexPerStage[4];
 	} \
 }
 
-// Constructor: no effects yet (handles -1, nothing shown).
 // Address: 0x000947F0
 // Status: matching
 CPlayerEffects::CPlayerEffects(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
@@ -303,7 +285,6 @@ void CPlayerEffects::Exec1Default() {
 #undef speedEffectStrength
 #undef grindSetting
 
-// Constructor: nothing playing yet.
 // Address: 0x00095FC0
 // Status: matching
 CWindEffect::CWindEffect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
@@ -338,9 +319,7 @@ CWindEffect::~CWindEffect() {
 		} \
 		break;
 
-// The wind that whirls round the player when it turns round on a rail (12 animations, effect 4 facing
-// backwards and 5 otherwise). It follows the player's attach point 11, points along the player's up vector,
-// and stops when the animation has none or the player leaves the rail.
+// The wind that whirls round the player when it turns round on a rail, for as long as the animation lasts.
 // Address: 0x00096070
 // Status: matching
 void CWindEffect::Exec1Default() {
@@ -393,7 +372,7 @@ void CWindEffect::Exec1Default() {
 				this->playing = 1;
 			}
 			this->kind = id;
-		} else if (this->playing != 0) {
+		} else if (this->playing != 0) {   // a defect: kind stays, so the same turn twice in a row makes the wind once
 			effects->StopEmission(this->handle);
 			this->playing = 0;
 		}
@@ -427,8 +406,6 @@ CSkateRibbon::CSkateRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 // Address: 0x000973B0
 // Status: matching
 
-// A copy of CFadingRibbon::Exec1Default (0x00096980) that the linker folded
-// away (it has no address of its own): the vtable points at the surviving body.
 void CFadingWallrideRibbon::Exec1Default() {
 	int framesLeft = this->framesLeft;
 	if (framesLeft < 0x3C) {
@@ -443,17 +420,14 @@ void CFadingWallrideRibbon::Exec1Default() {
 	}
 }
 
-// The two points of the player that each side of the ribbon follows (indices of
-// the player's +0xCE0 for point a and point b), and whether a side leaves a
-// ribbon for each of the 0x1C values of the player's +0xE80
+// The two points of the player (ePLAYERPOINT) that each side of a ribbon follows, and the frames of the boost
+// animation in which a side leaves one
 extern int  g_ribbonAttachIndices[2][2];
 extern BYTE g_ribbonFrameFlags[2][0x1C];
 
-// Per side: while the player skates in the state that leaves a ribbon, puts the
-// two points of the player (projected onto the plane at +0xE84 and lifted by
-// half its normal) in front of the samples, which move up by one, and keeps the
-// two effects at the head of the ribbon in step with it; a side that stops
-// leaves its samples to a new CFadingRibbon, which fades them out.
+// While the player boosts on the ground, puts two of its points for each side, moved onto the ground, in
+// front of the samples of the ribbon, and moves the two effects at its head. When a side stops, a
+// CFadingRibbon takes its samples over and fades them out.
 // Address: 0x000973D0
 // Status: matching
 void CSkateRibbon::Exec1Default() {
@@ -535,8 +509,6 @@ void CSkateRibbon::Exec1Default() {
 	}
 }
 
-// Releases both vertex buffers (until nothing holds them), then the effects
-// that are still running, then ~CActBase.
 // Address: 0x000964B0
 // Status: matching
 CSkateRibbon::~CSkateRibbon() {
@@ -556,10 +528,7 @@ CSkateRibbon::~CSkateRibbon() {
 	}
 }
 
-// Fills the vertex buffer of each side that has two samples or more with a
-// strip (the two points of a sample, alpha from the table and the sample's
-// index as texture coordinate), then draws the strips without texture and
-// lighting.
+// Draws each side as a strip of its samples, without texture and lighting.
 // Address: 0x00096560
 // Status: matching
 void CSkateRibbon::DrawListDefault(unsigned phase) {
@@ -613,9 +582,7 @@ void CSkateRibbon::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Draws like DrawListDefault while the player is in movement state 0x1B. One
-// body for CSkateRibbon, CFadingRibbon, CWallrideRibbon and CFadingWallrideRibbon (the
-// linker folded the copies); only the first has an address.
+// Drawn in an event only while the player is in it.
 // Address: 0x000967B0
 // Status: matching
 // Symbol: ?DrawListEvent@CSkateRibbon@@UAEXI@Z
@@ -626,8 +593,7 @@ inline void CSkateRibbon::DrawListEvent(unsigned phase) {
 	}
 }
 
-// Copies the samples of one side of the ribbon and starts to fade them out
-// over 0x168 frames.
+// Copies the samples of one side of the ribbon.
 // Address: 0x000967E0
 // Status: matching
 CFadingRibbon::CFadingRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CSkateRibbon * source, int side) : CActBase(lpParent, ActID, ActFlag) {
@@ -655,8 +621,7 @@ CFadingRibbon::~CFadingRibbon() {
 	}
 }
 
-// Fades with the frames left: full strength (0x100) until 60 are left, then
-// down to 0; deletes the action when they have run out.
+// Fades out over the last 60 frames, then goes.
 // Address: 0x00096980
 // Status: matching
 // Symbol: ?Exec1Default@CFadingRibbon@@UAEXXZ
@@ -695,12 +660,7 @@ CWallrideRibbon::CWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 // Address: 0x00097850
 // Status: matching
 
-// Like the one of CSkateRibbon, but for movement state 4 alone, with the plane
-// at +0xEA4 and effect type 9: per side, while the player is in that state,
-// puts the two points of the player (projected onto the plane and lifted by
-// half its normal) in front of the samples, which move up by one, and keeps
-// the two effects at the head of the ribbon in step with it; a side that stops
-// leaves its samples to a new CFadingWallrideRibbon, which fades them out.
+// As CSkateRibbon's, but on the wall the player rides, with a CFadingWallrideRibbon.
 // Address: 0x00097870
 // Status: matching
 void CWallrideRibbon::Exec1Default() {
@@ -781,8 +741,6 @@ void CWallrideRibbon::Exec1Default() {
 	}
 }
 
-// Releases both vertex buffers (until nothing holds them), then the effects
-// that are still running, then ~CActBase.
 // Address: 0x00096AB0
 // Status: matching
 CWallrideRibbon::~CWallrideRibbon() {
@@ -802,10 +760,7 @@ CWallrideRibbon::~CWallrideRibbon() {
 	}
 }
 
-// Fills the vertex buffer of each side that has two samples or more with a
-// strip (the two points of a sample, alpha from the table and the sample's
-// index as texture coordinate), then draws the strips without texture and
-// lighting.
+// As CSkateRibbon's.
 // Address: 0x00096B60
 // Status: matching
 void CWallrideRibbon::DrawListDefault(unsigned phase) {
@@ -860,8 +815,7 @@ void CWallrideRibbon::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Copies the samples of one side of the ribbon and starts to fade them out
-// over 0x168 frames.
+// Copies the samples of one side of the ribbon.
 // Address: 0x00096DC0
 // Status: matching
 CFadingWallrideRibbon::CFadingWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CWallrideRibbon * source, int side) : CActBase(lpParent, ActID, ActFlag) {
@@ -892,9 +846,7 @@ CFadingWallrideRibbon::~CFadingWallrideRibbon() {
 // Address: 0x00096F60
 // Status: matching
 // Symbol: ?Exec1Event@CPlayerEffects@@UAEXXZ
-// Slot 5, one body for CPlayerEffects, CWindEffect, CSkateRibbon, CFadingRibbon,
-// CWallrideRibbon and CFadingWallrideRibbon (the linker folded the copies, so this is the
-// only one): runs Exec1Default while the player is in movement state 0x1B.
+// Runs in an event only while the player is in it.
 inline void CPlayerEffects::Exec1Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	if (player->movementState == MOVESTATE_EVENT) {
@@ -902,10 +854,6 @@ inline void CPlayerEffects::Exec1Event() {
 	}
 }
 
-// Copies of CPlayerEffects::Exec1Event (0x00096F60), CSkateRibbon::DrawListEvent
-// (0x000967B0) and CFadingRibbon::DrawListDefault (0x00096F80) that the linker
-// folded away (they have no address of their own): the vtables point at the
-// surviving bodies.
 void CFadingRibbon::Exec1Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	if (player->movementState == MOVESTATE_EVENT) {
@@ -920,8 +868,7 @@ inline void CFadingRibbon::DrawListEvent(unsigned phase) {
 	}
 }
 
-// Fills the vertex buffer with a strip like CSkateRibbon::DrawListDefault,
-// but the alpha of each point is scaled by the fade, and draws it.
+// As CSkateRibbon's, with the alpha of each point scaled by the fade.
 // Address: 0x00096F80
 // Status: matching
 // Symbol: ?DrawListDefault@CFadingRibbon@@UAEXI@Z
@@ -1097,8 +1044,6 @@ void CAttachedEffect::Exec0Default() {
 	}
 }
 
-// CWindEffect's copy of CPlayerEffects::Exec1Event (0x00096F60), folded away as
-// the others are.
 void CWindEffect::Exec1Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	if (player->movementState == MOVESTATE_EVENT) {

@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/AirborneState.hpp
-Declarations for the CPlayer methods 0x00099AA0-0x0009B4C5: the state
-handlers of the air movement (jump, hop, air trick, the fall) and the
-handlers of the dialogue and respawn states.
-
+What AirborneState.cpp needs; the methods are in CPlayer.hpp.
 */
 
 #ifndef AIRBORNESTATE_HPP

@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerHits.hpp
-Declarations for the CPlayer methods 0x00090640-0x00092A79: the contact
-classification (FindPriorityContact), the state handlers dispatched through the
-tables below, and the landing/damage handlers.
-
-The methods are declared in CPlayer (JSRF/Player/CPlayer.hpp).
+What PlayerHits.cpp needs; the methods are in CPlayer.hpp.
 */
 
 #ifndef PLAYERHITS_HPP

@@ -1,5 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/PlayerAnimation.cpp
-The object after PlayerItems: the order the compiler emits PlayerItems in ends there.
+The poses of the player: loading the character's models and animations, a pose function for each poseKind of
+an animation, and UpdatePose, which blends them every frame. Also the sorting of CPointSprite.
 */
 
 #include "PlayerItems.hpp"
@@ -11,8 +12,6 @@ The object after PlayerItems: the order the compiler emits PlayerItems in ends t
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 void __stdcall UpdatePointSprite(int point);
 
-// Draw phase 7 gets the distance (z) of the point for the sort, phase 8 marks
-// the point as drawn.
 // Address: 0x0009CBE0
 // Status: matching
 void CPointSprite::DrawListDefault(unsigned phase) {
@@ -32,17 +31,10 @@ void CPointSprite::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Gets the files of the character from the current player file: the 13 models
-// (0), the giza model (2), the shadow model (1), the ten models of the parts (3,
-// each made a CClothGrid and given the settings of its part), the 329 files
-// of type 4 and the four of type 8; then makes the poses of the animation
-// 0xD8 (0xDA when the character has none) that the skating states play
-// (pose, currentPose, previousPose and the scratch poses up to 0x9BC) and puts the first of
-// them on the model.
+// Takes the character's models, animations and camera animations from its file, makes a CClothGrid of each of
+// its parts and the poses, which start as the first frame of the animation 0xD8, or 0xDA without one.
 // Address: 0x0009CC40
 // Status: matching
-// Each field reads the part through this->parts again: the stores into the grid can alias
-// the player's part pointer, so parts is reloaded after each store.
 void CPlayer::LoadCharacterFiles(UINT charId) {
 	UINT i = 0;
 	CLayeredModel ** file = this->models;
@@ -59,6 +51,7 @@ void CPlayer::LoadCharacterFiles(UINT charId) {
 			this->partObjects[part] = new CClothGrid(model);
 			if (this->partObjects[part] != NULL) {
 				this->partObjects[part]->MakeGrid();
+				// with a pointer to the part it compiles differently
 				if (this->parts[part].shown != 0) {
 					this->partObjects[part]->gravity = this->parts[part].gravity;
 					this->partObjects[part]->velocityScale = this->parts[part].velocityScale;
@@ -131,8 +124,7 @@ void CPlayer::FreePoses() {
 	FreeAnimation(this->scratchPoseD);
 }
 
-// Every 60 frames of frameCounter the first of the three values at 0xF8C falls
-// back from 1 to 2 for the frames 0-5 and 21-25 of the second (a blink).
+// Blinks: every 60 frames model 2 takes the place of model 1 for the frames 0-5 and 21-25.
 // Address: 0x0009CFF0
 // Status: matching
 void CPlayer::Blink() {
@@ -566,8 +558,7 @@ void CPlayer::PoseFirstThenFollowSlope() {
 	}
 }
 
-// The same with the lean of the slide: skateLean is blended into the pose of the following
-// animation (state 1) or into scratchPoseB (state 0), then both poses into currentPose.
+// The same with the lean of the slide: skateLean blends the follow-up with its variant for the side.
 // Address: 0x0009E5A0
 // Status: matching
 void CPlayer::PoseFirstThenFollowLean() {
@@ -637,11 +628,10 @@ void CPlayer::SetLayerAnimation(int clip, int frameCount) {
 // Graphics settings of the trail of the player (GST_GIZA_*, eGRAPHICSSETTINGTYPE)
 #define GIZA(x) g_graphicsSettings.getGraphicsSetting((eGRAPHICSSETTINGTYPE)(x))
 
-// Makes the player's pose for this frame: takes over a newly requested animation (heading, turn-round and the
-// blend from the old pose), poses it by its poseKind, blends the two, then lays the action, spray, layer, hold
-// and carry animations over it with weights that rise and fall. 1, 5 and 9 are the models of the three parts that
-// no animation changes. Then the drawn angles follow the real ones, the looping sounds start and stop, and the
-// points of the body, the trail and the parts are placed.
+// Makes the player's pose for this frame: takes over a newly requested animation, poses it by its poseKind
+// and blends it with the old pose, then lays the action, spray, layer, hold and carry animations over it
+// with weights that rise and fall. The drawn angles, the looping sounds and the points of the body, the
+// trail and the parts follow.
 // Address: 0x0009E910
 // Status: matching
 void CPlayer::UpdatePose() {
@@ -841,7 +831,6 @@ void CPlayer::UpdatePose() {
 		break;
 	}
 
-	// The pose from the blend of the state
 	if (this->currentAnimation == 0xC3) {
 		if (this->transitionWeight < 1.0f) {
 			PoseTreeBlend(this->models[0]->meshes, this->pose, 0, this->previousPose, 0.0f, this->currentPose, 0.0f, this->transitionWeight);

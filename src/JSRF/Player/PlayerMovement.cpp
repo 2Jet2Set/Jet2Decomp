@@ -1,5 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/PlayerMovement.cpp
-CPlayer methods 0x0008E130-0x0009063F.
+The steps of the player on the ground, in the air and along a rail, the search for each kind of contact, and
+the taking of pickups.
 */
 
 #include "PlayerMovement.hpp"
@@ -194,10 +195,8 @@ int CPlayer::FindGunContact(int * side, float * hitSpeed) {
 
 // Address: 0x0008E5A0
 // Status: matching
-// Takes what the sphere query met: pickups (each id once per frame, at most
-// 20), souls, tapes, the ball and the objects of GiveActiveFlag.
-// The stores of the carry animation through a pointer keep their place in each arm: written to the member,
-// the two of 0x10F are one ahead of the test.
+// Takes what the sphere query met: pickups (each once a frame, at most 20), souls, tapes, the ball and the
+// objects of GiveActiveFlag.
 void CPlayer::TakePickups() {
 	UINT count = 0;
 	UINT ids[20];
@@ -295,7 +294,7 @@ void CPlayer::TakePickups() {
 			break;
 		case eCOLLIDERTYPE_BALL:
 			if (g_CarriedBall.PickUp(this->controllerIndex, this->team)) {
-				int * carry = &this->carryAnimation;
+				int * carry = &this->carryAnimation;   // without the pointer it compiles differently
 				this->heldItem = ITEM_BALL;
 				if (this->vsItemPicture != 0) {
 					PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
@@ -358,11 +357,9 @@ void CPlayer::TakePickups() {
 
 // Address: 0x0008EAA0
 // Status: matching
-// Moves the player one step (speedForwards along its heading, plus the push
-// out of the stage) and resolves the contacts of the five body points; on a
-// contact *angle gets the heading to take (from from, or from the new
-// position). Returns 2 when FindRailOrGround takes a rail, 1 on
-// the ground, else 0.
+// Moves the player one step (speedForwards along its heading, plus the push out of the stage) and resolves
+// the contacts of the five body points; on a contact *angle gets the heading to take. Returns 2 when
+// FindRailOrGround takes a rail, 1 on the ground, else 0.
 int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 	int result = ePLAYERMOVE_AIR;
 	D3DVECTOR pos;
@@ -582,6 +579,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 				UINT count = this->DropSteepContacts(ceiling, count4);
 				if (count > 0) {
 					this->PushOut(&offset, ceiling, count, NULL);
+					// a flat ceiling one step above the last point; behind the array when there are 20 contacts
 					ceiling[count].plane.point.x = dropped[4].x;
 					ceiling[count].madeBySphere = 0;
 					ceiling[count].plane.point.y = dropped[4].y + this->stats->move[this->invincible].stepDistance;
@@ -627,13 +625,13 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 			return movedResult;
 		}
 	}
-	// contacts[0] is read ahead of the test that there is one
+	// contacts[0] is read before the test that there is one
 	if ((contacts[0].flags & eSURFACE_WALLRIDE) && contactCount > 0 && this->skipRailSearch == 0) {
 		int heading = this->HeadingOnPlane(&contacts[0].plane);
 		int difference = AngleDiff(this->angles[1], heading);
 		int limit = this->params->railHeadingLimit;
 		if (difference < limit && difference > -limit) {
-			// The original computes and discards this angle.
+			// worked out and not used
 			ATan(contacts[0].plane.point.x, contacts[0].plane.point.z);
 			PushIdentityMatrix();
 			TranslateCoord(&pos.x);
@@ -641,7 +639,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 			RotateX(-this->pitch);
 			TranslateCoord(&this->probePoints[22].x);
 			TransformVertex(&points[0].x, NULL);
-			probeOffset.x = this->stats->move[this->invincible].wallProbe[0]; // +0x134
+			probeOffset.x = this->stats->move[this->invincible].wallProbe[0];
 			probeOffset.y = 0.0f;
 			probeOffset.z = 0.0f;
 			TransformVertex(&points[1].x, &probeOffset.x);
@@ -675,7 +673,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 				}
 				vertical.y = 0.0f;
 				vNormalized(&vertical, &vertical);
-				wallPos.x = vertical.x * this->stats->move[this->invincible].wallProbe[1] + offset.x; // +0x138
+				wallPos.x = vertical.x * this->stats->move[this->invincible].wallProbe[1] + offset.x;
 				wallPos.y = vertical.y * this->stats->move[this->invincible].wallProbe[1] + offset.y;
 				wallPos.z = vertical.z * this->stats->move[this->invincible].wallProbe[1] + offset.z;
 				BOOL take = TRUE;
@@ -723,8 +721,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 
 // Address: 0x0008FE10
 // Status: matching
-// Advances along a grind rail, updating its tangent, normal and body points.
-// PlaceOnPath gets the interpolated point rail.next as its base.
+// Moves on along the rail, with its tangent, its normal and the body points.
 int CPlayer::AdvanceGrind(int * angle) {
 	float length;
 	float pos;
@@ -762,8 +759,7 @@ int CPlayer::AdvanceGrind(int * angle) {
 			points = object->nodes[object->nodeSet];
 			count = object->nodeCnt;
 		} else {
-			// count is left uninitialized here (the original's register holds
-			// the caller's angle pointer); it is not read when points is NULL.
+			// count stays unset; it is not read when points is NULL
 			points = NULL;
 			result = ePLAYERMOVE_AIR;
 		}

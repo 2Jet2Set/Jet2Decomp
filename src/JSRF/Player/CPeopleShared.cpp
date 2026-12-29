@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/CPeopleShared.cpp
-Object 0x000C3B60-0x000C3D8F: the class CPeopleShared, whose only virtual
-function is the destructor (vtable 0x001CDDA0, one slot). The two methods are called by name from
-CMissionObjectManager (MissionObjectManager) with the object of g_peopleShared in ecx.
+CPeopleShared: what the people of the stage share, taken over once a frame by CMissionObjectManager.
 */
 
 #include <string.h>
@@ -26,8 +24,7 @@ CPeopleShared::CPeopleShared() {
 
 // Address: 0x000C3BE0
 // Status: matching
-// Takes the position, speed and angles of the first four players found, and
-// the direction (0, 0, 1) turned by the angles.
+// Takes the position, speed and angles of the first four players, and the direction each faces.
 void CPeopleShared::CopyPlayers() {
 	this->count = 0;
 	eACTID ActID = eACTID_PLAYER_MIN;
@@ -49,13 +46,13 @@ void CPeopleShared::CopyPlayers() {
 			TransformNormal(this->directions[this->count], forward);
 			PopMatrix();
 		}
-		this->count++;
+		this->count++;   // a defect: a missing player counts too, as one that stands at the origin or where it was last
 	} while ((UINT)this->count < 4 && (ActID = (eACTID)(ActID + 1)) <= eACTID_PLAYER_MAX);
 }
 
 // Address: 0x000C3CF0
 // Status: matching
-// The heading of the direction that g_lightStack.currentPart holds, in 16-bit angles.
+// The heading the sun's shadows fall in, from the part of g_lightStack in use.
 void CPeopleShared::SetShadowAngle() {
 	if (g_lightStack.currentPart->rotationDirection.z != 0.0f) {
 		this->shadowAngle = ATan(g_lightStack.currentPart->rotationDirection.x, g_lightStack.currentPart->rotationDirection.z) + 0x8000;
@@ -73,5 +70,4 @@ inline CPeopleShared::~CPeopleShared() {
 
 // Address: 0x000C3D70
 // Status: matching
-// CPeopleShared::`scalar_deleting_destructor', generated with the vtable (the
-// destructor is inline).
+// CPeopleShared::`scalar_deleting_destructor', generated with the vtable.

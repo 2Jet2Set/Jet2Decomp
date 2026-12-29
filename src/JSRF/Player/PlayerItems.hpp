@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerItems.hpp
-Declarations for the object at 0x0009C3C0: the class CPointSprite (declared in
-PlayerHelpers.hpp, which CPlayer::CPlayer needs), the player's victory, death,
-defeat and item functions, loading of the current player's files, and the
-animation set-up of the skating states and of the movement states (up to 0x0009E90F here).
-
+What PlayerItems.cpp needs; the methods are in CPlayer.hpp.
 */
 
 #ifndef PLAYERITEMS_HPP

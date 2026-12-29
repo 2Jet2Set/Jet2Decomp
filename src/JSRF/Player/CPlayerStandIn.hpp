@@ -1,8 +1,8 @@
 /* JSRF Decompilation: JSRF/Player/CPlayerStandIn.hpp
-Holder of a player state (vtable 0x001CD088, made by CCanThrow,
-CCanCatch and LoadEventData): it allocates the 0x34-byte record of a
-free player slot (4 to 31) and forwards calls to the player of the state
-with id +0x08. Its destructor is defined in PlayerHelpers.cpp. */
+CPlayerStandIn (vtable 0x001CD088), the holder of a player that the program moves, made by CCanThrow,
+CCanCatch and LoadEventData: it takes the PlayerStart of a free slot (4 to 31) and passes its calls on to the
+player of that slot. Its functions are in PlayerHelpers.cpp.
+*/
 
 #ifndef CPLAYERSTANDIN_HPP
 #define CPLAYERSTANDIN_HPP

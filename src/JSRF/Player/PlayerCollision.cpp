@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/PlayerCollision.cpp
-The object 0x000870B0-0x0008E124: the second object of
-CPlayer methods (rails, walls, items, spraying).
-
+What the player touches: the searches for the ground, for rails and for lips, the sweeps of the body, the
+queries for enemies, players, tags, talk characters and lock-on points, and the spraying.
 */
 
 #include <string.h>
@@ -16,8 +15,8 @@ void  __fastcall vSub(D3DVECTOR * u, D3DVECTOR * v);
 
 // Address: 0x000870B0
 // Status: matching
-// Finds the ground below a point (from 5 above to 1 below it, in the frame
-// of the angles) and keeps the point and the surface kind.
+// Finds the ground below a point (from 5 above to 1 below it, in the frame of the angles) and keeps the point
+// and the attribute of the surface.
 void CPlayer::FindGround(D3DVECTOR * position, int * angles) {
 	float up[3];
 	float down[3];
@@ -146,7 +145,7 @@ void CPlayer::TakeRailSide() {
 
 // Address: 0x00087530
 // Status: matching
-// TakeRailSide for a rail of an object.
+// As TakeRailSide, for a rail of an object.
 void CPlayer::TakeObjectRailSide() {
 	D3DVECTOR from;
 	D3DVECTOR to;
@@ -185,9 +184,8 @@ void CPlayer::AddStageQueries() {
 
 // Address: 0x000876C0
 // Status: matching
-// Looks for a rail near the segment from from to point (on failure the
-// second search uses segment, which is never set: a defect of the original).
-// Takes the nearest hit: point, rail, segment and direction.
+// Looks for a rail near the segment from `from` to point and takes the nearest: its point, rail and
+// segment, and the way along it.
 BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL wantsHandplant) {
 	float forward[3];
 	D3DVECTOR dir;
@@ -207,7 +205,7 @@ BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL wantsHandplant)
 	UINT mask = wantsHandplant ? eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_RAILBACKS | eFINDRAILS_LIPS
 	                           : eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_RAILBACKS;
 	if ((vDist(from, point) > 0.0f &&
-	     g_collisionManager.FindRails(&this->stageQuery.results, from, point, this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0, mask, -1)) ||
+	     g_collisionManager.FindRails(&this->stageQuery.results, from, point, this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0, mask, -1)) ||   // a defect: segment is never set
 	    (vDist(&segment[0], &segment[1]) > 0.0f &&
 	     g_collisionManager.FindRails(&this->stageQuery.results, &segment[0], &segment[1], this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0, mask, -1))) {
 		BOOL found = FALSE;
@@ -259,7 +257,7 @@ BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL wantsHandplant)
 
 // Address: 0x000879D0
 // Status: matching
-// FindRail for the lips of halfpipes: takes the nearest lip near the segment.
+// As FindRail for the lips of halfpipes.
 BOOL CPlayer::FindLip(D3DVECTOR * point, D3DVECTOR * from) {
 	float forward[3];
 	D3DVECTOR dir;
@@ -278,7 +276,7 @@ BOOL CPlayer::FindLip(D3DVECTOR * point, D3DVECTOR * from) {
 	PopMatrix();
 	if ((vDist(from, point) > 0.0f &&
 	     g_collisionManager.FindRails(&this->stageQuery.results, from, point, this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0,
-		eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_LIPS | eFINDRAILS_LIPBACKS, -1)) ||
+		eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_LIPS | eFINDRAILS_LIPBACKS, -1)) ||   // as in FindRail, segment is never set
 	    (vDist(&segment[0], &segment[1]) > 0.0f &&
 	     g_collisionManager.FindRails(&this->stageQuery.results, &segment[0], &segment[1], this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0,
 		eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_LIPS | eFINDRAILS_LIPBACKS, -1))) {
@@ -329,9 +327,8 @@ BOOL CPlayer::FindLip(D3DVECTOR * point, D3DVECTOR * from) {
 
 // Address: 0x00087C70
 // Status: matching
-// Looks for the lip of a halfpipe along the player's side: first on the segment from from
-// to the first of three points of the player file, then on the segment
-// between the other two (in the direction of the first).
+// Looks for the lip of a halfpipe at the player's side: on the segment from `from` to probePoints[14], then on
+// the one between probePoints[15] and [16].
 BOOL CPlayer::FindSideLip(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 	D3DVECTOR dir;
 	GrindPathHits hits;
@@ -422,7 +419,7 @@ BOOL CPlayer::FindSideLip(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 
 // Address: 0x00087FE0
 // Status: matching
-// HitStage with the mask fixed to 0x3293.
+// As HitStage, with a mask of its own.
 BOOL CPlayer::HitStageDefault(D3DVECTOR * position, int * angles, D3DVECTOR * from) {
 	BOOL result = FALSE;
 	SegmentHits probe;
@@ -470,11 +467,8 @@ BOOL CPlayer::HitStageDefault(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 
 // Address: 0x000881C0
 // Status: matching
-// Maps p from triangle a to triangle b (by its coordinates along the edges
-// from the first corner, solved in the plane that keeps them apart best)
-// and returns the move from p to the mapped point. When the triangle is
-// degenerate in all three planes u and v are used uninitialized (a defect
-// of the original).
+// Maps p from triangle a to triangle b by its coordinates along the edges, and returns the way
+// from p to the mapped point.
 void CPlayer::MapBetweenTriangles(D3DVECTOR * out, D3DVECTOR * a, D3DVECTOR * b, D3DVECTOR * p) {
 	D3DVECTOR d;
 	D3DVECTOR e1;
@@ -512,7 +506,7 @@ void CPlayer::MapBetweenTriangles(D3DVECTOR * out, D3DVECTOR * a, D3DVECTOR * b,
 				inv = 1.0f / det;
 				u = (d.y * e2.z - d.z * e2.y) * inv;
 				v = (d.z * e1.y - d.y * e1.z) * inv;
-			}
+			}   // a defect: u and v stay unset when the triangle has no area
 		}
 	}
 	f1.x = b[1].x - b[0].x;
@@ -562,10 +556,7 @@ int CPlayer::TriangleTurn(D3DVECTOR * a, D3DVECTOR * b, int * angles) {
 
 // Address: 0x00088550
 // Status: matching
-// Removes the contacts whose normal is too short or too steep (more than 80
-// degrees from up) and returns the new count. The copy moves one record
-// past the end, and the record moved into place is skipped (defects of the
-// original).
+// Drops the contacts whose normal is too short or more than 80 degrees from up. Returns the new count.
 UINT CPlayer::DropSteepContacts(CollisionContact * contacts, UINT count) {
 	D3DVECTOR up;
 	up.x = 0.0f;
@@ -582,6 +573,7 @@ UINT CPlayer::DropSteepContacts(CollisionContact * contacts, UINT count) {
 				continue;
 			}
 		}
+		// a defect: it reads one contact past the end, and the one moved to i is not looked at
 		for (UINT j = i; j < count; j++) {
 			contacts[j] = contacts[j + 1];
 		}
@@ -594,8 +586,8 @@ UINT CPlayer::DropSteepContacts(CollisionContact * contacts, UINT count) {
 // Status: matching
 // Sweeps a sphere from `from` to `to` and gathers what it touches in contacts, at most 20. A triangle joins the
 // contact whose plane it shares, or makes a new one; objects are skipped while skating to a target. A contact
-// wholly behind another goes. Of two behind each other the one with surface flag 0x100 stays, else the one that
-// faces the sweep more (the shallower one when there is hardly any sweep). Returns the new count.
+// wholly behind another goes. Of two behind each other the one with eSURFACE_YIELDS goes, else the one that
+// faces the sweep less (the deeper one when there is hardly any sweep). Returns the new count.
 UINT CPlayer::SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, CollisionContact * contacts, UINT count, UINT mask, float radius) {
 	SegmentHits hits;
 	UINT j;
@@ -998,16 +990,15 @@ void CPlayer::QueueCylinder() {
 
 // Address: 0x00089AD0
 // Status: matching
-// The kind of the last enemy contact of the sphere query (types 1 and 10), by
-// the part of the player it touches: left gives 4, right 5, any other 1; no
-// contact gives 0. The tests for two parts never hold, as the mask keeps one.
+// The kind of the last contact with an enemy or a manikin, by the part of the player it touches: left gives
+// 4, right 5, any other 1; no contact gives 0.
 UINT CPlayer::EnemyContactKind() {
 	UINT mask = 0;
 	ColliderResult * contact = this->sphereQuery.results;
 	if (contact != NULL) {
 		do {
 			if ((contact->otherType == eCOLLIDERTYPE_ENEMY || contact->otherType == eCOLLIDERTYPE_MANIKIN) && contact->otherCondition != 2) {
-				mask = 1 << contact->selfPart;
+				mask = 1 << contact->selfPart;   // a defect: set, not added, so the tests for two parts never hold
 			}
 			contact = contact->next;
 		} while (contact != NULL);
@@ -1035,7 +1026,7 @@ UINT CPlayer::EnemyContactKind() {
 
 // Address: 0x00089B50
 // Status: matching
-// Whether the cylinder query has an enemy contact (types 1 and 10).
+// Whether the cylinder touches an enemy or a manikin.
 BOOL CPlayer::CylinderTouchesEnemy() {
 	ColliderResult * contact;
 	for (contact = this->cylinderQuery.results; contact != NULL; contact = contact->next) {
@@ -1048,14 +1039,14 @@ BOOL CPlayer::CylinderTouchesEnemy() {
 
 // Address: 0x00089B90
 // Status: matching
-// EnemyContactKind for the contacts of type 0.
+// As EnemyContactKind, for the contacts with players.
 UINT CPlayer::PlayerContactKind() {
 	UINT mask = 0;
 	ColliderResult * contact = this->sphereQuery.results;
 	if (contact != NULL) {
 		do {
 			if (contact->otherType == eCOLLIDERTYPE_PLAYER) {
-				mask = 1 << contact->selfPart;
+				mask = 1 << contact->selfPart;   // as in EnemyContactKind
 			}
 			contact = contact->next;
 		} while (contact != NULL);
@@ -1083,8 +1074,7 @@ UINT CPlayer::PlayerContactKind() {
 
 // Address: 0x00089C10
 // Status: matching
-// Queues the player's position for the tag lookup (0x2B4-0x2CF is an
-// TagQuery: the position, the tag found, and the id of the player).
+// Asks which tag the player stands in.
 void CPlayer::QueueTagLookup() {
 	this->tagQuery.position.x = this->position.x;
 	this->tagQuery.position.y = this->position.y;
@@ -1095,8 +1085,8 @@ void CPlayer::QueueTagLookup() {
 
 // Address: 0x00089C50
 // Status: matching
-// The mark of the tag the player stands in that is not his yet (a tag
-// excluded from the progress has one), or -1.
+// The mark of the tag the player stands in that is not the player's yet (a tag excluded from
+// the progress has one), or -1.
 int CPlayer::TagUnderPlayer(CSysTagManagerChild * tag) {
 	if (tag->excludeFromTagProgress) {
 		if (tag->stamina > 0.0f && IsInVolume(&this->position, tag->marks[0].volume.points)) {
@@ -1162,9 +1152,8 @@ void CPlayer::FollowTagStamina() {
 
 // Address: 0x00089EB0
 // Status: matching
-// The spray animation for a target point: by its height and distance in the
-// player's frame (low and near, high and near, or else by its side) and by
-// its angle; 0xF0 is the default. facingBackwards selects the second table.
+// The spray animation for a target point, by its height and distance in the player's frame, else by its side
+// and angle; 0xF0 when none fits. facingBackwards selects the second table.
 int CPlayer::SprayAnimation(D3DVECTOR * target) {
 	D3DVECTOR local;
 	PushMatrix();
@@ -1319,9 +1308,7 @@ int CPlayer::FollowTagOutline(int yaw) {
 
 // Address: 0x0008A4A0
 // Status: matching
-// Updates the talk trigger at the player (0x2E8, an TalkTrigger whose
-// bounds start with the position) and tests it against the talk
-// characters; cleared when the player cannot talk.
+// Looks for a talk character at the player while it is in play.
 void CPlayer::UpdateTalkTrigger(int canStart) {
 	if (this->IsInPlay()) {
 		this->talkTrigger.position.x = this->position.x;
@@ -1523,9 +1510,8 @@ done:
 
 // Address: 0x0008ABE0
 // Status: matching
-// PlayerContactSide for any other contact: by the way the player faces, whether the two move against each
-// other, and the part of the player hit (1 front, 2 rear, 3 left, 4 right). result is unset for any other
-// part.
+// As PlayerContactSide for any other contact: by the way the player faces, whether the two move against each
+// other, and the part of the player hit.
 int CPlayer::ContactSide(ColliderResult * contact) {
 	float forward[3];
 	D3DVECTOR dir;
@@ -1632,11 +1618,8 @@ int CPlayer::rollVsItem() {
 
 // Address: 0x0008AEB0
 // Status: matching
-// Registers the lock-on query (0x328-0x393, a PointQuery of
-// g_pointRegistry): from the camera along its view, or from above the
-// player along his heading when he has no camera. The statement order of the
-// branch without a camera sets both the order of the hoisted loads and of
-// the stores.
+// Queues the search for a point to lock on to: from the camera along its view, or from above the player along
+// its heading when it has no camera.
 void CPlayer::QueueLockOn() {
 	D3DVECTOR dir;
 	CPlayerInput * state = (CPlayerInput *)this->getParentAction();
@@ -1705,6 +1688,7 @@ void CPlayer::QueueLockOn() {
 			this->lockOnQuery.value = this->cameraActID;
 			this->lockOnQuery.excludeOwner = this->m_ActID;
 			this->lockOnQuery.queryTeam = this->team;
+			// the mask is set in both arms, in this order: written once it compiles differently
 			if (this->heldItem == ITEM_BALL) {
 				this->lockOnQuery.typeMask |= 1;
 				this->lockOnQuery.ownTeamOnly = 1;
@@ -1719,10 +1703,9 @@ void CPlayer::QueueLockOn() {
 
 // Address: 0x0008B200
 // Status: matching
-// Takes the result of the lock-on query: the lock-on point and camera mode
-// (locked on while the point is held, toggled by the lock button), or for a
-// player without a camera how long he has targeted the same other player.
-// Also whether the point the player owns (ownLockOnPoint) is targeted.
+// Takes the point the search found: the lock-on point and camera mode (locked on while the point is held,
+// toggled by the lock button), or for a player without a camera how long it has targeted the same other
+// player. Also whether the player's own point (ownLockOnPoint) is targeted.
 void CPlayer::TakeLockOn() {
 	RegisteredPoint * point;
 	CPlayerInput * state = (CPlayerInput *)this->getParentAction();
@@ -2057,10 +2040,8 @@ void CPlayer::FindFreePlace(D3DVECTOR * position, int * angles) {
 
 // Address: 0x0008BF30
 // Status: matching
-// FindRail for a rail ahead of the player: the segment from from to
-// point, both ends moved one step (move[].stepDistance) along the heading in the
-// player's pitch; searches up or down by the player's height against
-// takeoffY. The second argument is not used.
+// As FindRail, but the second search is one step (move[].stepDistance) further along the heading, in the
+// player's pitch, and the player's height against takeoffY says whether to search up or down.
 BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 	D3DVECTOR up;
 	float forward[3];
@@ -2158,8 +2139,7 @@ BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 
 // Address: 0x0008C360
 // Status: matching
-// FindSideLip for rails, in the frame of the angles (the rail search of
-// FindRail along the player's side).
+// As FindSideLip, for rails.
 BOOL CPlayer::FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 	D3DVECTOR dir;
 	GrindPathHits hits;
@@ -2929,10 +2909,9 @@ void CPlayer::Spray() {
 
 // Address: 0x0008DF80
 // Status: matching
-// Takes the deepest contact with another player: pushes the player out of it
-// (contactPush, never down), and gives its side (PlayerContactSide), the speed of the
-// hit and the other's contactController and contactTeam. Returns 0 for no contact, 9 when
-// the player boosts into the other, 10 when the other boosts into the player, else 1.
+// Pushes the player out of the deepest contact with another player and gives its side, the speed of the hit
+// and the other's controller and team. The result is ePLAYERCONTACT_RAMS when the player boosts into the
+// other, _RAMMED when the other boosts into the player, _NONE when the hit does not count, else _PLAYER.
 int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 	D3DVECTOR dir;
 	float depth = 0.0f;

@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Player/CCarriedBall.hpp
-The class of the global at 0x001EB938 (vtable 0x001C4540, one slot, 0x5C bytes, CarriedBall): the point and the
-player of a carried object (the ball of ThrowBall) for the race and tag modes. The players, the stage objects,
-the mission commands and the race windows call it. */
+CCarriedBall (vtable 0x001C4540), the class of g_CarriedBall: where the ball of the versus games is, who
+carries it and how far.
+*/
 
 #ifndef CCARRIEDBALL_HPP
 #define CCARRIEDBALL_HPP

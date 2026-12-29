@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerMovement.hpp
-Declarations for the CPlayer methods 0x0008E130-0x0009063F.
+What PlayerMovement.cpp needs; the methods are in CPlayer.hpp.
 */
 
 #ifndef PLAYERMOVEMENT_HPP

@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerStateTables.hpp
-Declarations for the CPlayer methods at 0x000A0120-0x000A1C46: the movement
-state table, the animation table, the next animation of the combo and air
-sequences, and the skate state step (UpdateSkateActions to RumbleHit).
-
+What PlayerStateTables.cpp needs; the methods are in CPlayer.hpp.
 */
 
 #ifndef PLAYERSTATETABLES_HPP

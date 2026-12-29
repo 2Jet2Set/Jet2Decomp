@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerSkate.cpp
-The object after PlayerStateTables: the order the compiler emits PlayerStateTables in ends there.
+Skating on the ground: the movement state, the speed, the braking and the turning.
 */
 
 #include "PlayerStateTables.hpp"
@@ -133,9 +133,6 @@ int CPlayer::SkateOffEdge() {
 	return 1;
 }
 
-// Accelerates or brakes speedForwards towards the speed the stick asks for (the table of the
-// movement block selected by invincible), scaled by the slope (slopeAngle), and keeps it
-// within the limit; animationSpeed is the animation speed that follows.
 // Address: 0x000A0B30
 // Status: matching
 // Moves the speed towards the one the stick, the slope, the boost and the players that hold on allow, and
@@ -588,7 +585,7 @@ void CPlayer::UpdateSkate() {
 	}
 }
 
-// The methods for the result of the move and what each does for the eight directions.
+// By the kind of the first contact (ePLAYERCONTACT)
 
 // Address: 0x00215200
 PlayerContactMethod g_skateContactMethods[12] = {

@@ -1,5 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/HalfpipeSkate.cpp
-A separate object: functions of PlayerGrind call forward into it, and a function never lies below a callee of its own object.
+Skating in a halfpipe: the start, the steering up and down the pipe, the handplant and the jump into the air
+of the pipe.
 */
 
 #include "PlayerGrind.hpp"
@@ -44,9 +45,9 @@ void CPlayer::StartHalfpipeSkate(int takeSpeed, int createEffect, int playLandin
 	this->movementState = MOVESTATE_PIPESKATE;
 }
 
-// Skates in the halfpipe by the angle to the ground (angleFromUp): steeper than sharpAngle the player turns
-// down the pipe by sharpTurnRate / 60 a frame, steeper than steerAngle SteerDownhill turns it, else
-// SteerHalfpipe. With enough speed and the stick held it is SteerHalfpipe everywhere.
+// Skates by the angle to the ground (angleFromUp): steeper than sharpAngle the player turns down the pipe by
+// sharpTurnRate / 60 a frame, steeper than steerAngle SteerDownhill turns it, else SteerHalfpipe. With enough
+// speed and the stick held it is SteerHalfpipe everywhere.
 // Address: 0x000993D0
 // Status: matching
 void CPlayer::UpdateHalfpipeSkate() {
@@ -220,8 +221,6 @@ void CPlayer::halfpipeAir() {
 
 // Address: 0x00099A50
 // Status: matching
-// Refreshes the jump button flag, then the
-// air state handler and the shared per frame updates (no direct caller).
 void CPlayer::UpdateHalfpipeAirFrame() {
 	if (this->jumpHeld != 0) {
 		this->jumpHeld = this->GetButtons() & ePLAYERBUTTON_JUMP;

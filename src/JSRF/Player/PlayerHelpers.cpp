@@ -249,8 +249,7 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	}
 	this->gStaminaFalling = 1;
 
-	// Three effects: at a point of the character file, and at the middle of
-	// two pairs of points of it (scaled by half their distance)
+	// Three ribbons: the ball's, and two at the middle of two pairs of points, as wide as the pair
 	PlayerRibbonParam param;
 	AttachPoint * points = this->attachPoints;
 	memset(&param, 0, sizeof(param));
@@ -354,8 +353,6 @@ CPlayer::~CPlayer() {
 	}
 }
 
-// Slots 12 and 15: not in this object's code; folded into the identical body
-// at 0x000B3DE0 (a virtual call of slot 3)
 inline void CPlayer::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
@@ -366,11 +363,8 @@ inline void CPlayer::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x00080340
 // Status: matching
-// Counts down the boost, follows portals (moving every stored position by the
-// portal's offset), updates the region members, the histories stickMagnitudeHistory and
-// stickAngleHistory, and the timers, and runs the exec function of the movement state.
-// The getParentAction tests are the bodies of StickMagnitude, StickAngle and
-// GetButtons, expanded here.
+// Counts down the boost, follows portals (moving every stored position by the portal's offset), updates the
+// region members, the stick's history and the timers, and runs the first method of the movement state.
 void CPlayer::Exec0Default() {
 	CPlayerInput * state;
 	PlayerCamera * cam;
@@ -567,10 +561,9 @@ void CPlayer::Exec0Default() {
 
 // Address: 0x00080BD0
 // Status: matching
-// Runs the second exec function of the movement state, then the per-frame
-// bookkeeping: overlay flags, the three bone positions, region and race
-// path state, the talk event with a talk character, the cop hold damage,
-// the ball, the action counters, the timers and the ball and item effects.
+// Runs the second method of the movement state and poses the player, then brings all that follows from them
+// up to date: the windows' overlay, the regions and the race path, the talk event, the damage of a cop's
+// hold, the ball, the action counters, the timers and the ribbons.
 void CPlayer::Exec1Default() {
 	PlayerCamera * cam;
 	CRibbonTrail * effect;
@@ -838,7 +831,7 @@ void CPlayer::Exec1Default() {
 		this->throwCooldown--;
 	}
 
-	// The ball thrown or passed: released when its timer runs out
+	// The bomb or the ball leaves the hand when its time is up
 	if (this->throwPending != 0) {
 		if (this->throwTimer > 0) {
 			this->throwTimer--;
@@ -934,9 +927,9 @@ void CPlayer::Exec1Default() {
 
 // Address: 0x00081860
 // Status: matching
-// Draws the player. Pass 5: the model, its parts, the ball in the hand, and the giza model, whose strength
-// follows the camera's distance, depth and turn (graphics settings). Pass 13 feeds the ribbons, 15 and 16 the
-// shadow.
+// Draws the player in eDRAWPHASE_OPAQUE2: the model, its parts, the ball in the hand and the giza model,
+// whose strength follows the camera's distance, depth and turn. eDRAWPHASE_SORTED3 feeds the ribbons,
+// eDRAWPHASE_SHADOWINCR1 and _SHADOWDECR1 draw the shadow.
 void CPlayer::DrawPlayer(unsigned phase) {
 	if (this->invisible && (g_lpActMan->m_CurrentDrawActID != this->cameraActID
 		|| ((CPlayerInput *)this->getParentAction())->state == 4)) {
@@ -1514,6 +1507,7 @@ void CPlayer::PushOut3(D3DVECTOR * out, CollisionContact * contacts) {
 	}
 	PlaneLine line01;
 	PlaneLine line;
+	// a defect in this and the next: the third contact is lost, and contacts[0] counts twice
 	if (IntersectPlanes((float *)&line01, (float *)&contacts[0].plane, (float *)&contacts[1].plane) > 0.0f) {
 		if (contacts[0].depth > contacts[1].depth) {
 			d = contacts[0].depth - contacts[1].depth;
@@ -1624,6 +1618,7 @@ void CPlayer::PushOut3(D3DVECTOR * out, CollisionContact * contacts) {
 		return;
 	}
 	moved0 = contacts[0].plane;
+	// without the brackets here and in PushOut2 it compiles differently
 	moved0.point.x -= (moved0.normal.x * contacts[0].depth);
 	moved0.point.y -= (moved0.normal.y * contacts[0].depth);
 	moved0.point.z -= (moved0.normal.z * contacts[0].depth);
@@ -1639,8 +1634,6 @@ void CPlayer::PushOut3(D3DVECTOR * out, CollisionContact * contacts) {
 	moved2.point.y -= (moved2.normal.y * contacts[2].depth);
 	moved2.point.z -= (moved2.normal.z * contacts[2].depth);
 	moved2.distance = vDot(&moved2.point, &moved2.normal);
-	// IntersectLinePlane reads the start and direction of the line and the
-	// plane's first 0x20 bytes, which these types share.
 	if (!IntersectLinePlane((float *)&p1, (float *)&line01, (float *)&contacts[2].plane)
 		|| !IntersectLinePlane((float *)&p2, (float *)&movedLine, (float *)&moved2)) {
 		DistanceBetweenLines((float *)&p1, (float *)&p2, (float *)&line01, (float *)&movedLine);
@@ -2028,9 +2021,7 @@ void CPlayer::Exec1Event() {
 
 // Address: 0x0007EA80
 // Status: matching
-// Sets the colour of every material of a model tree: the low 24 bits from
-// colour, the top byte kept from each material. this is passed on but not
-// used.
+// Sets the colour of every material of a model tree, but keeps the top byte of each.
 void CPlayer::SetModelColour(ModelMesh * mesh, DWORD colour) {
 	for (; mesh != NULL; mesh = mesh->sibling) {
 		ModelMeshPart * part = mesh->parts;
@@ -2205,8 +2196,7 @@ inline int CPlayer::Elevation(D3DVECTOR * v) {
 
 // Address: 0x0007EFC0
 // Status: matching
-// Heading from the point of the plane to its projection of the point one unit
-// ahead of the origin along the player's heading.
+// The heading on a plane of the player's own heading.
 int CPlayer::HeadingOnPlane(CollisionPlane * plane) {
 	D3DVECTOR p;
 	D3DVECTOR out;
@@ -2258,8 +2248,7 @@ void CPlayer::ContactPush(D3DVECTOR * out, CollisionContact * contact) {
 // Address: 0x0007F140
 // Status: matching
 // The push out of two contacts: half the sum of their pushes when their normals are within 30 degrees, else
-// from the line where the two planes, moved by their depths, meet. The parentheses round the products order
-// the code.
+// from the line where the two planes, moved by their depths, meet.
 void CPlayer::PushOut2(D3DVECTOR * out, CollisionContact * contacts) {
 	if (FAbs(vDot(&contacts[0].plane.normal, &contacts[1].plane.normal)) > 0.866f
 		&& contacts[0].depth != 0.0f && contacts[1].depth != 0.0f) {
@@ -2366,9 +2355,8 @@ BOOL CPlayer::IsSkatingToTarget() {
 
 // Address: 0x0007F5B0
 // Status: matching
-// Direction class of target as seen from the player at from: 3 or 7 (behind
-// or ahead) when moving faster than 1.3888888, else 4 or 5 (side) or 6 or 2
-// (front or back) by the larger component in the player's frame.
+// Where the target is, seen from the player at from: 3 behind or 7 ahead when faster than 1.3888888, else 4
+// or 5 to the sides, 6 in front, 2 behind.
 int CPlayer::DirectionClass(D3DVECTOR * from, D3DVECTOR * target) {
 	D3DVECTOR local;
 	float forward[3];
@@ -2406,7 +2394,7 @@ int CPlayer::DirectionClass(D3DVECTOR * from, D3DVECTOR * target) {
 
 // Address: 0x0007F6F0
 // Status: matching
-// DirectionClass with the player's heading and the pitch angleX.
+// As DirectionClass, with the player's heading and the pitch angleX.
 int CPlayer::TargetDirectionClass(D3DVECTOR * from, D3DVECTOR * target, int angleX) {
 	D3DVECTOR local;
 	float forward[3];
@@ -2473,8 +2461,8 @@ inline UINT CPlayer::GetButtons() {
 
 // Address: 0x0007F8B0
 // Status: matching
-// Moves stickLean by 0.10040161 per call toward the stick direction (limit
-// at most 1), or back toward 0 when the stick is within 455 of the centre.
+// Moves stickLean by 0.1 a call to the side of the turn, at most to limit, or back to 0 when the
+// turn is under 2.5 degrees.
 void CPlayer::SmoothStick(int stick, float limit) {
 	if (limit > 1.0f) {
 		limit = 1.0f;
@@ -2832,8 +2820,6 @@ CPlayerStandIn::CPlayerStandIn(UINT charId, D3DVECTOR * position, int * angles, 
 	}
 }
 
-// The scalar deleting destructor below expands this one. It is the first function compiled that stores the class's vtable,
-// which is why the vtable lies ahead of the constants of CPlayer::Exec1Default.
 CPlayerStandIn::~CPlayerStandIn() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->stateID);
 	if (state != NULL) {
@@ -2845,7 +2831,7 @@ CPlayerStandIn::~CPlayerStandIn() {
 
 // Address: 0x00084160
 // Status: matching
-// CPlayerStandIn::`scalar deleting destructor'.
+// CPlayerStandIn::`scalar deleting destructor', generated with the vtable.
 
 // Address: 0x000841C0
 // Status: matching
