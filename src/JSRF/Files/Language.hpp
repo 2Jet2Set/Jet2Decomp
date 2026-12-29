@@ -26,7 +26,7 @@ struct Language {
 			this->videoMode = 0;
 		}
 	}
-	~Language();
+	~Language() { }
 	eLANGUAGE Get();
 	UINT GetId();
 };

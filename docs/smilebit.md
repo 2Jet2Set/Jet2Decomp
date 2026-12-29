@@ -617,7 +617,7 @@ The original has bugs and oddities, and the bytes prove each of these. They stay
 - Data built on first use and never marked as built (`planeMade` stays 0, 0x18260), and a dead `&plane->normal`.
 - A failed read that leaves its file open (0x12D120), a normalized copy nobody uses (PlayerEffects), and buffers
   declared twice the size that's used (0x7AF90).
-- A `new` the compiler finds dead, which leaves an unwind entry with no action (0x119590).
+- A branch that is never taken and holds a `new`, of which only an unwind entry with no action is left (0x119590).
 - A sum computed in the loop condition and again in the body, and a member read twice where it could have been kept.
 
 ## The library authors

@@ -49,23 +49,22 @@ CTrtSoundXbox::CTrtSoundXbox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 
 // Address: 0x00119590
 // Status: matching
-// Quality: stand-in (a dead new keeps the unwind state the original has)
-// The original's unwind map has two entries: state 0 with no action and state 1 deleting the
-// record, which it stores. A `new` the compiler removes as dead keeps its state number and loses
-// its cleanup, which gives that map; `if (0)`, `while (0)` and code after a return all do, so the
-// spelling of the dead code is not known. A local with an empty destructor gets no state at all.
-// Adds the bank record of a sound file read by the file manager (at most 256 banks, one per id).
+// Adds the bank record of a sound file read by the file manager (at most 256 banks, one per id). The unwind map shows a
+// second `new`, ahead of the one that runs, in a branch that is never taken; which test led to it, and what it did with
+// the record, is not certain.
 UINT CTrtSoundXbox::AddWavInfo(UINT id, void * fileBuf) {
 	if (this->wavInfoArrCount >= 0x100) {
 		return 0;
 	}
-	if (this->FindWavInfo(id) >= 0) {
+	int bank = this->FindWavInfo(id);
+	if (bank >= 0) {
 		return 0;
 	}
-	if (0) {
-		new WavInfo(id, fileBuf, 0);
+	if (bank >= 0) {
+		this->wavInfoArrs[bank] = new WavInfo(id, fileBuf, 1);
+	} else {
+		this->wavInfoArrs[this->wavInfoArrCount] = new WavInfo(id, fileBuf, 1);
 	}
-	this->wavInfoArrs[this->wavInfoArrCount] = new WavInfo(id, fileBuf, 1);
 	this->CreateBankSounds(this->wavInfoArrCount);
 	this->wavInfoArrCount++;
 	return 1;

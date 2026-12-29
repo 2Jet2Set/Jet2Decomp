@@ -1478,8 +1478,9 @@ use where the original keeps `step * size` in a callee-saved register.
   nor a visible constructor, the object was built without `/GX` (CurveFactory). Two `new`s in an if/else keep their own
   states and share one hoisted `operator new` (0x62030).
 - An entry in the unwind map with no action is a `new` the compiler finds dead: it keeps its state number but loses its
-  cleanup, and the live `new` stores the next state (0x119590). `if (0)`, `while (0)` and code after a return all give
-  it. A local with an empty destructor gets no state at all.
+  cleanup, and the live `new` stores the next state (0x119590). It stands in a branch the compiler knows is never taken,
+  ahead of the live one in the source, such as a second test of what has just returned. A local with an empty
+  destructor gets no state at all.
 - Helpers that end in `catch (...) { throw; }` keep the caller's `try` (0x164C20). `_Insert_n` has two `try` blocks,
   with `_Ucopy` expanded at the first calls and called at later ones (0x161010, 0x163430). A C++ operator definition
   changes what the unit infers about exceptions: 0x4A8F0 and 0x4A900 are `operator new` and `operator delete`.
