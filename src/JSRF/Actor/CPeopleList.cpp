@@ -84,7 +84,7 @@ void CPeopleList::Exec1Default() {
 // the scratch pad is the one that others take a pointer to, but which it was is not certain.
 // All of them, then the shadows, then the outlines of those within 50
 void CPeopleList::DrawListDefault(unsigned phase) {
-	ScratchPad * pad = &g_scratchPad;
+	BYTE * pad = g_scratchPad;
 	if (phase == eDRAWPHASE_DEPTH2) {
 		this->m_fZ = 20.0f;
 		return;

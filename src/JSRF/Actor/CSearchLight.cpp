@@ -156,7 +156,7 @@ CSearchLight::CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Pa
 	this->pose = NewAnimation(this->animations[0], 1);
 	this->startPose = NewAnimation(this->animations[0], 1);
 	this->entry.collision = g_collisionManager.MakeObject(file->collisions[0], this->m_ActID);
-	ObjectGrindPathFile rail = { (GrindPathNode *)&g_scratchPad, 2, 0 };
+	ObjectGrindPathFile rail = { (GrindPathNode *)g_scratchPad, 2, 0 };
 	this->shortRail = g_collisionManager.MakeRail(&rail, -1);
 	rail.nodeCnt = 3;
 	this->longRail = g_collisionManager.MakeRail(&rail, -1);

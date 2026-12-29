@@ -220,7 +220,7 @@ CHomingTrailStrip::~CHomingTrailStrip() {
 // Status: matching
 // A strip of two vertices per point, which faces the camera
 void CHomingTrailStrip::DrawStrip() {
-	HomingTrailVertex * vertex = (HomingTrailVertex *)&g_scratchPad;
+	HomingTrailVertex * vertex = (HomingTrailVertex *)g_scratchPad;
 	DWORD colour = ((int)(this->owner->alpha * 255.0f) << 24) | 0xFFFFFF;
 	D3DVECTOR previous;
 	PushMatrix();
@@ -273,7 +273,7 @@ void CHomingTrailStrip::DrawStrip() {
 		}
 	}
 	if (this->buffer->LockVertices((BYTE * *)&vertex, 0) >= 0) {
-		memcpy(vertex, &g_scratchPad, this->owner->frames * sizeof(HomingTrailVertex) * 2);
+		memcpy(vertex, g_scratchPad, this->owner->frames * sizeof(HomingTrailVertex) * 2);
 		this->buffer->UnlockVertices();
 	}
 	PushIdentityMatrix();

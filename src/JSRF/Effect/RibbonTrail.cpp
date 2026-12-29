@@ -199,7 +199,7 @@ CRibbonTrail::~CRibbonTrail() {
 void CRibbonTrail::DrawEntry(TrailEntry * entry) {
 	if (entry->first != entry->last) {
 		float range = this->param.alongEnd - this->param.alongStart;
-		TrailVertex * out = (TrailVertex *)&g_scratchPad;
+		TrailVertex * out = (TrailVertex *)g_scratchPad;
 		UINT cur = entry->first;
 		UINT next = cur + 1;
 		int segments = entry->last - entry->first;
@@ -246,7 +246,7 @@ void CRibbonTrail::DrawEntry(TrailEntry * entry) {
 			}
 		}
 		if (this->buffer->LockVertices((BYTE * *)&out, 0) >= 0) {
-			memcpy(out, &g_scratchPad, i * 2 * sizeof(TrailVertex));
+			memcpy(out, g_scratchPad, i * 2 * sizeof(TrailVertex));
 			this->buffer->UnlockVertices();
 		}
 		if (g_lighting) {
@@ -294,5 +294,3 @@ void AddRibbonPoint(eACTID index) {
 		trail->AddPointInView();
 	}
 }
-
-extern ScratchPad g_scratchPad;

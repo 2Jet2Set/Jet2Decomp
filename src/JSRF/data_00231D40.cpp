@@ -20,7 +20,7 @@ struct CMusashi;
 struct CQuadBuffer;
 
 // Address: 0x00231D40
-__declspec(align(32)) ScratchPad g_scratchPad = { 0 };
+__declspec(align(32)) BYTE g_scratchPad[0x20000] = { 0 };
 
 // Address: 0x00251D40
 UINT g_objectCount = 0;

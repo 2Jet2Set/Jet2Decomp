@@ -60,10 +60,10 @@ CSysColiManager::CSysColiManager() {
 	this->objectGrindPathsEnd = &this->objectGrindPaths;
 	this->objectGrindPaths = NULL;
 	this->nextRailId = 1;
-	this->stageCollisionVertices = (D3DVECTOR4 *)&g_scratchPad;
+	this->stageCollisionVertices = (D3DVECTOR4 *)g_scratchPad;
 	this->transform.m_lpfSrcStrideBytes = (float *)0x10;
 	this->transform.m_lpfDstStrideBytes = (float *)0x10;
-	this->transform.m_lpfDst = (float *)&g_scratchPad;
+	this->transform.m_lpfDst = (float *)g_scratchPad;
 }
 
 // Address: 0x00016160

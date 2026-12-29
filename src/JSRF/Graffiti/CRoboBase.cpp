@@ -64,7 +64,7 @@ CRoboBase::CRoboBase(DWORD kind) {
 void CRoboBase::MakeRails() {
 	UINT i = 0;
 	ObjectGrindPathFile source;
-	source.nodes = (GrindPathNode *)&g_scratchPad;
+	source.nodes = (GrindPathNode *)g_scratchPad;
 	source.flags = 0;
 	if (this->roboKind == 0) {
 		UINT types[5] = { 0xC, 0xB, 6, 6, 0xB };

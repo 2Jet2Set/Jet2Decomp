@@ -124,7 +124,7 @@ void CPointRegistry::RunQueries() {
 		D3DVECTOR b;
 		float     bw;
 	} segments;
-	ScratchPad * pad = &g_scratchPad;
+	BYTE * pad = g_scratchPad;
 	for (PointQuery * query = this->queries; query != NULL; query = query->next) {
 		float bestDist = 1000.0f;
 		float bestScore = 1000.0f;

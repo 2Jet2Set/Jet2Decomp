@@ -149,7 +149,7 @@ BOOL CPlayerInput::FindPath(RouteTarget * target, D3DVECTOR * from, D3DVECTOR * 
 	this->pathNodeCount = 0;
 	this->bestPathLength = 100000.0f;
 	this->pathGraph = -1;
-	this->remainingLengths = (float *)&g_scratchPad;
+	this->remainingLengths = (float *)g_scratchPad;
 	BOOL found = FALSE;
 	for (UINT g = 0; g < target->graphCount; g++) {
 		PathGraph * graph = &target->graphs[g];

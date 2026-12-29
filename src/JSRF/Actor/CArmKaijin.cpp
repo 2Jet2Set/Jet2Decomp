@@ -556,7 +556,7 @@ CArmKaijin::CArmKaijin(CMissionObject * owner) {
 	this->feet.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->feet.results = NULL;
 	this->feet.mask1 = 1 << eCOLLIDERTYPE_TRAIN;
-	GrindPathNode * points = (GrindPathNode *)&g_scratchPad;
+	GrindPathNode * points = (GrindPathNode *)g_scratchPad;
 	points[0] = g_railStartNode;
 	memcpy(&points[1], &points[0], 299 * sizeof(GrindPathNode));
 	ObjectGrindPathFile rail = { points, 300, 0 };

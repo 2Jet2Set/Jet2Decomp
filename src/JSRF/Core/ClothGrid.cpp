@@ -42,7 +42,7 @@ void CClothGrid::MakeGrid() {
 	}
 	this->rows = (this->model->matrixCount - 1) / this->columns;
 	ClothGridNode * node = this->nodes + 1;
-	D3DVECTOR * down = (D3DVECTOR *)&g_scratchPad; // the direction down the column, for every node
+	D3DVECTOR * down = (D3DVECTOR *)g_scratchPad; // the direction down the column, for every node
 	for (UINT row = 0; row < this->rows; row++) {
 		vDiff(&this->nodes->alongDir, &node->anchor, &this->nodes->anchor);
 		node->alongLength = vNormalizedEx(&this->nodes->alongDir, &this->nodes->alongDir);

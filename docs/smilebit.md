@@ -533,7 +533,7 @@ function returns after it.
   a loop keeps the compiler from moving the sum below a test (0x12DF40).
 - Float literals are written plainly. The first object to use one defines it as its own `__real@` COMDAT, and
   functions that share an object's constant pool are compiled in one unit with all their users (CBenz).
-- Globals are used directly or through a local pointer to a part: `sdData * lpSaved = &g_scratchPad.saveData`
+- Globals are used directly or through a local pointer to a part: `sdData * lpSaved = (sdData *)g_scratchPad`
   (SaveDataResetTestRun, SaveDataRestoreTestRun). The scratch pad and six tables are `__declspec(align(32))`, which gives
   every function that names them a frame pointer ([Frames with EBP](compiler.md#frames-with-ebp)).
 - Function statics occur, such as the screen quad of 0x50690 and the Professor K table of 0x51780. Tables of 16-byte

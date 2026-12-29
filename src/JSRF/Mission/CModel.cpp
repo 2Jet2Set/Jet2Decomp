@@ -443,12 +443,12 @@ void CModel::CollectTextures(ModelNode * nodes, UINT count) {
 		for (UINT j = 0; j < textureCount; j++) {
 			UINT k;
 			for (k = 0; k < keyCount; k++) {
-				if (texture == ((ModelTextureKey *)&g_scratchPad)[k].texture) {
+				if (texture == ((ModelTextureKey *)g_scratchPad)[k].texture) {
 					goto found;
 				}
 			}
-			((ModelTextureKey *)&g_scratchPad)[keyCount].texture = texture;
-			((ModelTextureKey *)&g_scratchPad)[keyCount].key = CreateMaterial(texture);
+			((ModelTextureKey *)g_scratchPad)[keyCount].texture = texture;
+			((ModelTextureKey *)g_scratchPad)[keyCount].key = CreateMaterial(texture);
 			keyCount++;
 		found:
 			texture++;
@@ -457,7 +457,7 @@ void CModel::CollectTextures(ModelNode * nodes, UINT count) {
 	if (keyCount > 0) {
 		this->textureKeys = new DWORD[keyCount];
 		this->textureKeyCount = keyCount;
-		ModelTextureKey * key = (ModelTextureKey *)&g_scratchPad;
+		ModelTextureKey * key = (ModelTextureKey *)g_scratchPad;
 		for (UINT i = 0; i < keyCount; i++, key++) {
 			this->textureKeys[i] = key->key;
 		}
@@ -475,8 +475,8 @@ void CModel::CopyParts(ModelNode * node, ModelMesh * mesh) {
 		mesh->parts->texture = -1;
 		if (node->textures != NULL) {
 			for (UINT i = 0; i < this->textureKeyCount; i++) {
-				if (node->textures == ((ModelTextureKey *)&g_scratchPad)[i].texture) {
-					mesh->parts->texture = ((ModelTextureKey *)&g_scratchPad)[i].key;
+				if (node->textures == ((ModelTextureKey *)g_scratchPad)[i].texture) {
+					mesh->parts->texture = ((ModelTextureKey *)g_scratchPad)[i].key;
 				}
 			}
 		}
@@ -508,8 +508,8 @@ void CModel::CopyParts(ModelNode * node, ModelMesh * mesh) {
 			if (node->textures != NULL) {
 				PackedMaterial * texture = &node->textures[part->texture];
 				for (UINT j = 0; j < this->textureKeyCount; j++) {
-					if (texture == ((ModelTextureKey *)&g_scratchPad)[j].texture) {
-						mesh->parts[i].texture = ((ModelTextureKey *)&g_scratchPad)[j].key;
+					if (texture == ((ModelTextureKey *)g_scratchPad)[j].texture) {
+						mesh->parts[i].texture = ((ModelTextureKey *)g_scratchPad)[j].key;
 					}
 				}
 			}

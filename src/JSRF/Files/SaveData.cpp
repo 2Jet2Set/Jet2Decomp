@@ -24,6 +24,9 @@ struct SSaveKey {
 };
 extern unsigned g_stageIdToStageIndex[60];
 
+// The save data in the scratch pad
+#define SCRATCH_SAVE_DATA ((sdData *)g_scratchPad)
+
 // Address: 0x001EFC88
 // Stage index by the last decimal digit of each half of a stage ID:
 // (low word % 10) + (high word % 10) * 10. Unused entries are zero.
@@ -772,7 +775,7 @@ BOOL CSaveData::Decode(void * lpvSaveData) {
 			dwOut = (dwOut << 1) | (dwRotated >> key.m_ucBit[7 - k] & 1);
 		}
 		if (dwDest < sizeof(sdData) + 8) {
-			g_scratchPad.whole[dwDest] = (BYTE)dwOut;
+			g_scratchPad[dwDest] = (BYTE)dwOut;
 		}
 		i++;
 	} while (i < sizeof(sdData) + 8);
@@ -785,7 +788,7 @@ BOOL CSaveData::Decode(void * lpvSaveData) {
 	}
 
 	// Load in from scratch space
-	m_SaveData = g_scratchPad.saveData;
+	m_SaveData = *SCRATCH_SAVE_DATA;
 
 	// Unpack selected tags
 	for (i = 0; i < 5; i++) {
@@ -1058,30 +1061,30 @@ void CSaveData::ResetSelectedTags() {
 // Status: matching
 void CSaveData::SaveDataResetTutorial() {
 	// Copy into scratch
-	g_scratchPad.saveData = m_SaveData;
+	*SCRATCH_SAVE_DATA = m_SaveData;
 
 	// Re-initialize active save data
 	Reset();
 
 	// Persist Potts unlock state so he (dis)appears correctly in Garage
-	m_SaveData.m_dwUnlockedChars = g_scratchPad.saveData.m_dwUnlockedChars & 0x20000;
+	m_SaveData.m_dwUnlockedChars = SCRATCH_SAVE_DATA->m_dwUnlockedChars & 0x20000;
 
 	// Persist riddle tape flags
-	sdData * lpSaved = &g_scratchPad.saveData;
+	sdData * lpSaved = SCRATCH_SAVE_DATA;
 	for (UINT i = 0; i < 16; i++) {
 		m_SaveData.m_dwRiddleTapeFlags[i] = lpSaved->m_dwRiddleTapeFlags[i];
 	}
 
 	// Persist graffiti souls
 	for (int i = 0; i < 8; i++) {
-		m_SaveData.m_dwSpawnedSouls[i] = g_scratchPad.saveData.m_dwSpawnedSouls[i];
-		m_SaveData.m_dwCollectedSouls[i] = g_scratchPad.saveData.m_dwCollectedSouls[i];
-		m_SaveData.m_dwHeldSouls[i] = g_scratchPad.saveData.m_dwHeldSouls[i];
+		m_SaveData.m_dwSpawnedSouls[i] = SCRATCH_SAVE_DATA->m_dwSpawnedSouls[i];
+		m_SaveData.m_dwCollectedSouls[i] = SCRATCH_SAVE_DATA->m_dwCollectedSouls[i];
+		m_SaveData.m_dwHeldSouls[i] = SCRATCH_SAVE_DATA->m_dwHeldSouls[i];
 	}
-	m_SaveData.m_dwPlaytimeFrames = g_scratchPad.saveData.m_dwPlaytimeFrames;
+	m_SaveData.m_dwPlaytimeFrames = SCRATCH_SAVE_DATA->m_dwPlaytimeFrames;
 
 	// Persist settings
-	m_SaveData.m_Settings = g_scratchPad.saveData.m_Settings;
+	m_SaveData.m_Settings = SCRATCH_SAVE_DATA->m_Settings;
 }
 
 // Address: 0x0003B5A0
@@ -1090,13 +1093,13 @@ void CSaveData::SaveDataResetTutorial() {
 // g_scratchPad directly makes the compiler address the source relative to `this`.
 void CSaveData::SaveDataResetTestRun() {
 	// Back up to scratch
-	g_scratchPad.saveData = m_SaveData;
+	*SCRATCH_SAVE_DATA = m_SaveData;
 
 	// Reinitialize
 	Reset();
 
 	// Restore high scores
-	sdData * lpSaved = &g_scratchPad.saveData;
+	sdData * lpSaved = SCRATCH_SAVE_DATA;
 	for (UINT i = 0; i < 16; i++) {
 		for (UINT j = 0; j < 4; j++) {
 			for (UINT k = 0; k < 5; k++) {
@@ -1104,23 +1107,23 @@ void CSaveData::SaveDataResetTestRun() {
 			}
 		}
 	}
-	m_SaveData.m_dwPlaytimeFrames = g_scratchPad.saveData.m_dwPlaytimeFrames;
+	m_SaveData.m_dwPlaytimeFrames = SCRATCH_SAVE_DATA->m_dwPlaytimeFrames;
 
 	// Restore settings
-	m_SaveData.m_Settings = g_scratchPad.saveData.m_Settings;
+	m_SaveData.m_Settings = SCRATCH_SAVE_DATA->m_Settings;
 }
 
 // Address: 0x0003B640
 // Status: matching
 void CSaveData::SaveDataResetVsMission() {
 	// Back up to scratch
-	g_scratchPad.saveData = m_SaveData;
+	*SCRATCH_SAVE_DATA = m_SaveData;
 
 	// Reinitialize save
 	Reset();
 
 	// Restore some things from backup
-	m_SaveData.m_Settings = g_scratchPad.saveData.m_Settings;
+	m_SaveData.m_Settings = SCRATCH_SAVE_DATA->m_Settings;
 }
 
 // Address: 0x0003B680
@@ -1133,19 +1136,19 @@ void CSaveData::SaveDataBackup() {
 // Status: matching
 void CSaveData::SaveDataRestoreTutorial() {
 	// Back up to scratch
-	g_scratchPad.saveData = m_SaveData;
+	*SCRATCH_SAVE_DATA = m_SaveData;
 
 	// Restore from stashed
 	m_SaveData = m_SaveBack;
 
 	// Restore riddle tape flags from backup
-	sdData * lpSaved = &g_scratchPad.saveData;
+	sdData * lpSaved = SCRATCH_SAVE_DATA;
 	for (UINT i = 0; i < 16; i++) {
 		m_SaveData.m_dwRiddleTapeFlags[i] = lpSaved->m_dwRiddleTapeFlags[i];
 	}
 
 	// Restore playtime from backup
-	m_SaveData.m_dwPlaytimeFrames = g_scratchPad.saveData.m_dwPlaytimeFrames;
+	m_SaveData.m_dwPlaytimeFrames = SCRATCH_SAVE_DATA->m_dwPlaytimeFrames;
 }
 
 // Address: 0x0003B6F0
@@ -1154,13 +1157,13 @@ void CSaveData::SaveDataRestoreTutorial() {
 // g_scratchPad directly makes the compiler address the source relative to `this`.
 void CSaveData::SaveDataRestoreTestRun() {
 	// Back up to scratch
-	g_scratchPad.saveData = m_SaveData;
+	*SCRATCH_SAVE_DATA = m_SaveData;
 
 	// Restore from stashed
 	m_SaveData = m_SaveBack;
 
 	// Restore high scores
-	sdData * lpSaved = &g_scratchPad.saveData;
+	sdData * lpSaved = SCRATCH_SAVE_DATA;
 	for (UINT i = 0; i < 16; i++) {
 		for (UINT j = 0; j < 4; j++) {
 			for (UINT k = 0; k < 5; k++) {
@@ -1170,14 +1173,14 @@ void CSaveData::SaveDataRestoreTestRun() {
 	}
 
 	// Restore playtime from backup
-	m_SaveData.m_dwPlaytimeFrames = g_scratchPad.saveData.m_dwPlaytimeFrames;
+	m_SaveData.m_dwPlaytimeFrames = SCRATCH_SAVE_DATA->m_dwPlaytimeFrames;
 }
 
 // Address: 0x0003B790
 // Status: matching
 void CSaveData::SaveDataRestoreVsMission() {
 	// Back up to scratch
-	g_scratchPad.saveData = m_SaveData;
+	*SCRATCH_SAVE_DATA = m_SaveData;
 
 	// Restore from stashed
 	m_SaveData = m_SaveBack;

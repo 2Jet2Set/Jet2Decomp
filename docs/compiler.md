@@ -749,7 +749,7 @@ is never read at all is dropped before the compiler looks.
   storage is still aligned when the class is, by an aligned member. Direct3D_CreateDevice (0x18E460) names g_Device, whose
   matrices are `align(16)`, and reads its parameters from esp. So a user without a frame rules a symbol out only where its
   unit sees the aligned type first.
-- **An unused pointer to the aligned global**, `ScratchPad * pad = &g_scratchPad;`, is such a reference: it gives the
+- **An unused pointer to the aligned global**, `BYTE * pad = g_scratchPad;`, is such a reference: it gives the
   frame and no code (0xC3A60), and leaves the `??_G` behind the function as it is. `#pragma optimize("y", off)`
   gives the plain frame too, but it also catches what the compiler writes right behind the function, so a `??_G` behind
   a constructor under the pragma gets the frame too (0xEDB00, 0xE3720). `if (0) _alloca(0);` gives the biased frame and adds `lea esp, [ebp-0x1c]` before the pops. SEH

@@ -308,7 +308,7 @@ CTank::CTank(CMissionObject * owner) {
 	this->sphereQueries[0].mask2 = 1 << eCOLLIDERTYPE_ENEMY;
 	this->sphereQueries[0].collider = this->collider;
 	this->entry.collision = this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
-	GrindPathNode * points = (GrindPathNode *)&g_scratchPad;
+	GrindPathNode * points = (GrindPathNode *)g_scratchPad;
 	points[0] = g_tankRailStart;
 	points[1] = g_tankRailStart;
 	ObjectGrindPathFile rail = { points, 2, 0 };
