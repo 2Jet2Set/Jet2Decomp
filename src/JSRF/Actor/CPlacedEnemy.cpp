@@ -74,13 +74,13 @@ int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position) {
 CPlacedEnemy::CPlacedEnemy(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record)
 	: CActBase(lpParent, ActID, Flags) {
 	switch (lpParent->kind) {
-	case eMISSIONKIND_PLACEDZAKO: {
+	case eMISSIONOBJECTKIND_PLACEDZAKO: {
 		EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ZAKO, 0, 0);
 		this->model = (CLayeredModel *)file->models[1];
 		this->animations = file->animations;
 		break;
 	}
-	case eMISSIONKIND_PLACEDKIGURUMI: {
+	case eMISSIONOBJECTKIND_PLACEDKIGURUMI: {
 		EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
 		this->model = (CLayeredModel *)file->models[2];
 		this->animations = file->animations;

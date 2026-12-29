@@ -314,16 +314,16 @@ int CMissionObjectManager::SpawnMissionObject(CActBase * lpParent, MissionRecord
 	case eENEMY_EFFECT:
 	case eENEMY_AKUMU:
 	case eENEMY_SWITCH:
-	case eMISSIONKIND_PLACEDZAKO:
-	case eMISSIONKIND_PLACEDKIGURUMI:
-	case eMISSIONKIND_PLACEDROBO:
+	case eMISSIONOBJECTKIND_PLACEDZAKO:
+	case eMISSIONOBJECTKIND_PLACEDKIGURUMI:
+	case eMISSIONOBJECTKIND_PLACEDROBO:
 		this->SetCountFromRecord(object, record);
 		break;
 	case eENEMY_BARRICADE:
 	case eENEMY_LASTSTAGE:
 	case eENEMY_TOWER:
 	case eENEMY_MANIKIN:
-	case eMISSIONKIND_PLACEDBARRICADE:
+	case eMISSIONOBJECTKIND_PLACEDBARRICADE:
 		this->SetEmpty(object, record);
 		break;
 	default:
@@ -331,7 +331,7 @@ int CMissionObjectManager::SpawnMissionObject(CActBase * lpParent, MissionRecord
 		break;
 	}
 	this->totalCount += object->memberCount;
-	if (object->kind < eMISSIONKIND_PLACEDZAKO) {
+	if (object->kind < eMISSIONOBJECTKIND_PLACEDZAKO) {
 		MissionObjectNode * head = g_missionPlayer->lists[object->kind];
 		if (head == NULL) {
 			MissionObjectNode * node = new MissionObjectNode;

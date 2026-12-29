@@ -780,7 +780,7 @@ void __cdecl MakeTrain(CMissionObject * owner);
 // The makers of the mission objects by kind; the ones that take other records are cast to the common type
 // Layout: stand-in (the mission's table, defined in this file)
 // Address: 0x00215D68
-MissionSpawnFunc g_missionSpawnFuncs[eMISSIONKIND_NUM] = {
+MissionSpawnFunc g_missionSpawnFuncs[eMISSIONOBJECTKIND_NUM] = {
 	(MissionSpawnFunc)MakeKeikan,
 	MakeHayashi,
 	MakePatcar,

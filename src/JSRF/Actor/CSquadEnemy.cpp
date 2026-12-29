@@ -208,7 +208,7 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 			return;
 		}
 		this->flags &= ~0x40000;
-		if (this->owner->kind != eMISSIONKIND_KEIKAN2) {
+		if (this->owner->kind != eMISSIONOBJECTKIND_KEIKAN2) {
 			if (this->visibility == 1) {
 				this->model->flags &= ~0x10;
 				this->model->flags |= 0x10;

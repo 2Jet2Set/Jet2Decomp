@@ -39,17 +39,17 @@ struct MissionRecord {
 typedef void (__cdecl * MissionSpawnFunc)(CMissionObject * object, MissionRecord * record);
 
 // The kinds of mission objects: an enemy by the id of its file (eENEMY), and behind those the ones that a record places
-enum eMISSIONKIND {
-	eMISSIONKIND_PLACEDZAKO = 0x18,
-	eMISSIONKIND_PLACEDKIGURUMI,
-	eMISSIONKIND_PLACEDBARRICADE,
-	eMISSIONKIND_PLACEDROBO,
-	eMISSIONKIND_KEIKAN2,
-	eMISSIONKIND_NUM
+enum eMISSIONOBJECTKIND {
+	eMISSIONOBJECTKIND_PLACEDZAKO = 0x18,
+	eMISSIONOBJECTKIND_PLACEDKIGURUMI,
+	eMISSIONOBJECTKIND_PLACEDBARRICADE,
+	eMISSIONOBJECTKIND_PLACEDROBO,
+	eMISSIONOBJECTKIND_KEIKAN2,
+	eMISSIONOBJECTKIND_NUM
 };
 
 // Functions called when an object of the kind is made, indexed by kind (0 for none)
-extern MissionSpawnFunc g_missionSpawnFuncs[eMISSIONKIND_NUM];
+extern MissionSpawnFunc g_missionSpawnFuncs[eMISSIONOBJECTKIND_NUM];
 
 // The singletons the action makes (g_stageObjectRng + 0x60 ...)
 extern GraphSearch *  g_graphSearch;
