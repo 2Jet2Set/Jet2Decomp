@@ -44,8 +44,7 @@ UINT Random();
 
 #include "../Sound/CSoundSources.hpp"
 
-// Library and neighbour-unit functions the code below calls. Declared here
-// (not through their units' headers, which disagree on some prototypes).
+// Declared here, as the headers of their files disagree on some of the prototypes
 void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
 float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 void  __fastcall TransformVertex(float * out, float * v);
@@ -98,7 +97,7 @@ void  EndWindow(int kind);
 void  playVoiceLine(UINT voiceLineId);
 void  playProfKClip(UINT clipID, UINT character, UINT flagsLeft);
 extern ePLAYERCHARID charIds[32];
-// Writes the flags the command sets when its condition holds.
+// Writes the flags of a command once its condition holds.
 #define WriteListenerFlags(cmd) g_SaveData.WriteStateFlags((DWORD *)(cmd)->header.writes.offset.p, (cmd)->header.writes.count)
 BOOL __cdecl FindUnpluggedController(UINT * out);
 BOOL FindPressedController(UINT * out);
@@ -113,9 +112,7 @@ float Approach(float a, float b, float step);
 
 // Address: 0x0004A910
 // Status: matching
-// Starts a mission: stores the chapter and mission digits (and the id they
-// make), clears the per-player globals and the allocation bookkeeping, and
-// clears the mission's state flags.
+// Clears what the mission keeps for the players and its lists, and starts to load its files.
 CMission::CMission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT chapter, UINT idDigits34, BOOL loadOnly)
 	: CActBase(lpParent, ActID, ActFlag) {
 	this->loadOnly = loadOnly;
@@ -203,7 +200,6 @@ CMission::CMission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT cha
 
 // Address: 0x0004ABA0
 // Status: matching
-// Queues the mission bin read, then waits for the stage files (state 1).
 void CMission::QueueMssnBin() {
 	if (!IsReadPending() && FileQueue(eFILETYPE_MISSIONBIN, missionId)) {
 		nextSwitcherFunction = STATE_WAIT_MISSION_BIN;
@@ -212,7 +208,6 @@ void CMission::QueueMssnBin() {
 
 // Address: 0x0004ABD0
 // Status: matching
-// Queues the mission data read (state 4).
 void CMission::QueueMssnDat() {
 	if (!IsReadPending() && FileQueue(eFILETYPE_MISSIONDAT, missionId)) {
 		nextSwitcherFunction = STATE_WAIT_MISSION_DAT;
@@ -221,7 +216,7 @@ void CMission::QueueMssnDat() {
 
 // Address: 0x0004AC00
 // Status: matching
-// Queues the mark file of the mission bin, or goes on when it is loaded.
+// Reads the marks of a game for one or for several controllers, unless they are loaded.
 void CMission::QueueMark() {
 	if (FileCheck(eFILETYPE_MARKDEFAULT, bin->multipleControllers)) {
 		nextSwitcherFunction = STATE_READ_RESOURCE_LIST;
@@ -267,8 +262,7 @@ void CMission::WaitStage2() {
 
 // Address: 0x0004AD10
 // Status: matching
-// Blocking command 0xE2, first part: the command's player shows the menu
-// overlay of its camera and the game is paused uncovered.
+// Asks a player something in the window menu; the game stands still meanwhile.
 void CMission::OpenWindowMenu() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(
 		(eACTID)(currentBlockingCmd->args[0].i + eACTID_PLAYERINPUT_MIN));
@@ -284,8 +278,7 @@ void CMission::OpenWindowMenu() {
 
 // Address: 0x0004AD70
 // Status: matching
-// Blocking command 0xE2, second part: stores the player's menu choice in the
-// command's response slot, writes the command's flags and resumes.
+// Keeps the player's choice for CMD_LISTENYES and CMD_LISTENNO, writes the command's flags and goes on.
 void CMission::WaitWindowMenuChoice() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(
 		(eACTID)(currentBlockingCmd->args[0].i + eACTID_PLAYERINPUT_MIN));
@@ -306,8 +299,7 @@ void CMission::WaitWindowMenuChoice() {
 
 // Address: 0x0004AE00
 // Status: matching
-// Game over when the player is dead or lost (movement state 0x15 or 0x16):
-// starts the game over music.
+// Starts the game over music once the player is dead or has lost.
 void CMission::StartGameOverMusic() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(
 		(eACTID)(currentBlockingCmd->args[0].i + eACTID_PLAYERINPUT_MIN));
@@ -332,7 +324,7 @@ void CMission::WaitGameOverMusic() {
 
 // Address: 0x0004AE90
 // Status: matching
-// Reads the game over menu choice: 0 quits (state 0x63), 1 retries (0x6B).
+// Quits to the title or starts the mission again, as the player chooses.
 void CMission::WaitGameOverChoice() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(
 		(eACTID)(currentBlockingCmd->args[0].i + eACTID_PLAYERINPUT_MIN));
@@ -360,8 +352,7 @@ void CMission::WaitGameOverChoice() {
 
 // Address: 0x0004AF30
 // Status: matching
-// Victory dance, part 1: sends the player to the end position of the command's coordinates entry, if it has
-// one, and asks for the victory animation on the way.
+// Sends the player to the end position of the coordinates, if they have one; the victory dance follows there.
 void CMission::SendToVictoryPlace() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(
 		(eACTID)(currentBlockingCmd->args[0].i + eACTID_PLAYERINPUT_MIN));
@@ -399,8 +390,7 @@ void CMission::WaitVictoryPlace() {
 
 // Address: 0x0004B010
 // Status: matching
-// Starts the victory music; musicIs10 records whether it is the stream with
-// id 10 (read back from the second ADX stream manager field).
+// Starts the victory music. Music 10 is a jingle, which WaitVictoryMusic asks for elsewhere.
 void CMission::StartVictoryMusic() {
 	Cmd * cmd = currentBlockingCmd;
 	musicIs10 = (cmd->args[4].i == 10);
@@ -441,7 +431,7 @@ void CMission::EndReconnectPause() {
 
 // Address: 0x0004B0E0
 // Status: matching
-// Shows the command's text in the current language (text slot 1).
+// Shows the command's text in the current language in window 1.
 void CMission::ShowTextWindow1() {
 	Cmd * cmd = currentBlockingCmd;
 	ShowTextMessage(1, cmd->args[7].i, cmd->args[8].i, cmd->args[g_Language.Get()].s, 0);
@@ -663,8 +653,7 @@ void CMission::WaitRaceResultsMusic() {
 
 // Address: 0x0004B5B0
 // Status: matching
-// Creates the cop spawn view for the command's entry of the bin's cop spawn
-// cameras (0x40 bytes each).
+// Makes the view of the place where the cops appear.
 void CMission::MakeCopSpawnView() {
 	copSpawnViewActID = createCopSpawnView(this,
 		&((CopSpawnData *)bin->copSpawnCameras.offset.p)[currentBlockingCmd->args[0].i]);
@@ -703,8 +692,8 @@ void CMission::ShowRoboyMenu() {
 
 // Address: 0x0004B6A0
 // Status: matching
-// Ranks the players by their team's PlayerFlagCount total (RankByTags is its twin for the tags), when each
-// is on a team of their own. Then sends those still playing along the command's path and shows a clear screen.
+// Ranks the players by the flags of their teams, when each is on a team of their own. Then sends those still
+// playing along the command's path and, with the on-screen timer at 0, shows a clear screen.
 void CMission::RankByFlags() {
 	UINT scores[4];
 	UINT playerCount = 0;
@@ -907,13 +896,7 @@ void CMission::WaitBackTagResultsMusic() {
 
 // Address: 0x0004BB40
 // Status: matching
-// Ranks the players of the mission by their tag count per team (twin of
-// RankByFlags, which ranks by a score from PlayerFlagCount): when every present player
-// is on a different team, the best score gets rank 1 and the following ones
-// the next ranks (+0xFC4 of the player's object). Then the players in state
-// 0 get the command's player path and, unless the onscreen timer runs, the
-// first camera shows overlay 0x10.
-// Clears the scores by a loop, as in RankByFlags.
+// As RankByFlags, by the tags of the teams.
 void CMission::RankByTags() {
 	UINT scores[4];
 	UINT playerCount = 0;
@@ -931,7 +914,7 @@ void CMission::RankByTags() {
 					}
 				}
 				if (j >= teamCount) {
-					scores[teamCount] = j;
+					scores[teamCount] = j;   // as in RankByFlags: the index, not the team
 					teamCount++;
 				}
 			}
@@ -1087,9 +1070,7 @@ void CMission::WaitTestRunMusic() {
 
 // Address: 0x0004BF70
 // Status: matching
-// End of a test run: puts player 0's start block, with the start of the command's coordinates entry, into
-// victoryStarts and hands it out as the player's start; gives the player the time of the onscreen timer and
-// shows the clear screen.
+// End of a test run: puts player 0 at the command's coordinates, takes the time and shows the clear screen.
 void CMission::ShowTestRunClear() {
 	int coordIndex = currentBlockingCmd->args[0].i;
 	CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
@@ -1166,9 +1147,7 @@ void CMission::WaitUncoveredPauseClosed() {
 
 // Address: 0x00051630
 // Status: matching
-// Tears the mission down: frees the pending load, the mission's own state and
-// the objects that hang off it, then frees the stage and mission resources
-// unless the next mission (when there is one) needs them.
+// Frees what the mission made. The files of the stage and the mission stay if the next mission needs them.
 CMission::~CMission() {
 	if (hasPendingLoaderCmd != 0) {
 		freeCurrentFile();
@@ -1206,9 +1185,8 @@ CMission::~CMission() {
 
 // Address: 0x00051780
 // Status: matching
-// Finishes the setup from the mission's bin. With loadBin set it first loads the bin and the stage and lists
-// the resources the mission needs; the character id -1 stands for every character in play. Then it makes the
-// tables of live actions, one entry for each list of the bin, and the stage objects' manager.
+// Finishes the setup from the mission's bin. With loadBin set it first takes the bin and the stage and lists
+// the resources the mission needs. Returns setupProgress.
 UINT CMission::setupFromBin(BOOL loadBin) {
 	// Address: 0x001FA0E0
 	// Symbol: ?g_profKModeSettings@?1??setupFromBin@CMission@@QAEIH@Z@4PAY03IA
@@ -1369,8 +1347,7 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 
 // Address: 0x00051FC0
 // Status: matching
-// The default mode of the state machine: runs the state's member, then
-// draws the texts.
+// Runs the state and the texts of the script.
 void CMission::Exec0Default() {
 	inputsSkipped = 0;
 	if (inputSkipFrames > 0) {
@@ -1388,7 +1365,6 @@ void CMission::Exec0Default() {
 
 // Address: 0x00052010
 // Status: matching
-// The event mode: runs the state's member (no text drawing).
 void CMission::Exec0Event() {
 	inputsSkipped = 0;
 	if (inputSkipFrames > 0) {
@@ -1405,7 +1381,6 @@ void CMission::Exec0Event() {
 
 // Address: 0x00052050
 // Status: matching
-// The covered pause mode: runs the state's member.
 void CMission::Exec0CoveredPause() {
 	inputsSkipped = 0;
 	if (inputSkipFrames > 0) {
@@ -1422,7 +1397,6 @@ void CMission::Exec0CoveredPause() {
 
 // Address: 0x00052090
 // Status: matching
-// The uncovered pause mode: runs the state's member.
 void CMission::Exec0UncoveredPause() {
 	inputsSkipped = 0;
 	if (inputSkipFrames > 0) {
@@ -1439,8 +1413,7 @@ void CMission::Exec0UncoveredPause() {
 
 // Address: 0x000520D0
 // Status: matching
-// State 1: when the mission bin is loaded, registers it as a resource and
-// takes it (state 3, or 2 when the constructor argument is set).
+// Takes the bin. A mission that is only being loaded waits for the one before it to end.
 void CMission::WaitMssnBin() {
 	if (FileCheck(eFILETYPE_MISSIONBIN, missionId)) {
 		g_ResourceManager.RegisterResource(eFILETYPE_MISSIONBIN, missionId);
@@ -1453,7 +1426,6 @@ void CMission::WaitMssnBin() {
 
 // Address: 0x00052150
 // Status: matching
-// State 4: when the mission data is loaded, registers it as a resource.
 void CMission::WaitMssnDat() {
 	if (FileCheck(eFILETYPE_MISSIONDAT, missionId)) {
 		g_ResourceManager.RegisterResource(eFILETYPE_MISSIONDAT, missionId);
@@ -1463,9 +1435,8 @@ void CMission::WaitMssnDat() {
 
 // Address: 0x000521B0
 // Status: matching
-// State 7: lists the resources of the bin whose conditions hold and hands the list to the resource manager. A
-// character whose id has the top bit set counts only when it is unlocked; the id 0xFFFFFFFF stands for the
-// characters nearby.
+// Lists the resources whose conditions hold. An unlockable character (top bit of the id) counts only once it
+// is unlocked; the id 0xFFFFFFFF stands for the characters nearby.
 void CMission::ReadResourceList() {
 	resources = (Resource *)operator new((bin->resources.count + 9) * sizeof(Resource));
 	resourceCnt = 0;
@@ -1504,7 +1475,7 @@ void CMission::ReadResourceList() {
 
 // Address: 0x00052350
 // Status: matching
-// State 8: loads the listed resources one at a time, skipping those g_ResourceManager holds already.
+// Loads the resources one after the other, but not those that g_ResourceManager has.
 void CMission::LoadResources() {
 	if (resourceLoading != 0) {
 		if (FileCheck(resources[resourcePendingIndex].resType, resources[resourcePendingIndex].dwResId)) {
@@ -1545,7 +1516,6 @@ void CMission::LoadResources() {
 
 // Address: 0x00052460
 // Status: matching
-// State 10: when the stage file is loaded, registers it as a resource and takes it.
 void CMission::WaitStage1() {
 	if (FileCheck(eFILETYPE_STAGE1, bin->stageId)) {
 		g_ResourceManager.RegisterResource(eFILETYPE_STAGE1, bin->stageId);
@@ -1556,7 +1526,7 @@ void CMission::WaitStage1() {
 
 // Address: 0x000524E0
 // Status: matching
-// Plays the event of the blocking command (id 0x1DDB) and waits for it (state 0x13).
+// Plays the event of the command.
 void CMission::StartEvent() {
 	new Event(this, eACTID_EVENT, eACTFLAG_AFTERSORTED1, currentBlockingCmd->args[0].i);
 	SkipPlayerInputs();
@@ -1565,8 +1535,7 @@ void CMission::StartEvent() {
 
 // Address: 0x00052560
 // Status: matching
-// The event is over: writes the command's flags, frees the event file and
-// returns to the state saved by the command.
+// Once the event is over, writes the command's flags and frees its file.
 void CMission::EndEvent() {
 	g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p, currentBlockingCmd->header.writes.count);
 	g_ResourceManager.FreeResource(eFILETYPE_EVENT, currentBlockingCmd->args[0].i);
@@ -1576,8 +1545,7 @@ void CMission::EndEvent() {
 
 // Address: 0x000525B0
 // Status: matching
-// Game over screen, first step: hands the timer to the player, shows the
-// camera's overlay and drops the mission's actions (state 0x17).
+// Shows the game over menu, takes the player's time and drops everything the mission has placed.
 void CMission::ShowGameOverMenu() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(
 		(eACTID)(currentBlockingCmd->args[0].i + eACTID_PLAYERINPUT_MIN));
@@ -1599,9 +1567,7 @@ void CMission::ShowGameOverMenu() {
 
 // Address: 0x00052640
 // Status: matching
-// Victory dance, last step: gives the command's player the destination of the
-// coordinates entry in argument 1 as its block, hands it the onscreen timer
-// and shows the camera's overlay.
+// Puts the player at the command's coordinates, takes the time and shows the clear screen.
 void CMission::StartVictoryDance() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(
 		(eACTID)(currentBlockingCmd->args[0].i + eACTID_PLAYERINPUT_MIN));
@@ -1635,10 +1601,7 @@ void CMission::StartVictoryDance() {
 
 // Address: 0x00052780
 // Status: matching
-// Talk event, first step: clears the talk globals 0x193-0x197, stands the
-// first player at the talk character (the character's live action learns the
-// player's position, the player faces the character's matrix) and starts the
-// talk event object (id 0x1DDE); waits in state 0x1F.
+// Turns the player and the talk character to each other and starts the talk event.
 void CMission::StartTalkEvent() {
 	ClearGameFlags();
 	SetOverlayObjectFlags(0xFFFFFFFF, 0);
@@ -1676,8 +1639,7 @@ void CMission::StartTalkEvent() {
 
 // Address: 0x00052950
 // Status: matching
-// Talk event, second step: a player whose pad is gone sends the mission to
-// state 0x20; otherwise, once the talk event object is gone, ends the talk.
+// Waits until the talk event is over; if the player's pad is gone, asks for it first.
 void CMission::WaitTalkEvent() {
 	UINT controller;
 	if (FindUnpluggedController(&controller) && inputsSkipped == 0) {
@@ -1708,9 +1670,8 @@ void CMission::WaitTalkEvent() {
 
 // Address: 0x00052A50
 // Status: matching
-// Results, step 1: a player whose team is among the winning ones gets
-// the destination of the coordinates entry in argument 0 and the win overlay;
-// the others are put in state 0xC and have their overlay answered.
+// Puts the players of the winning teams at the command's coordinates and shows them the clear screen; the
+// others get the menu of the losers.
 void CMission::ShowRaceResults() {
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
@@ -1760,7 +1721,6 @@ void CMission::ShowRaceResults() {
 
 // Address: 0x00052C50
 // Status: matching
-// Waits for the action in copSpawnViewActID to be gone, then ends the command.
 void CMission::WaitCopSpawnView() {
 	if (g_lpActMan->GetAction((eACTID)copSpawnViewActID) == NULL) {
 		SkipPlayerInputs();
@@ -1771,8 +1731,7 @@ void CMission::WaitCopSpawnView() {
 
 // Address: 0x00052CA0
 // Status: matching
-// Opens the mission start window: with the kind 1 (argument 8 of the command) it asks
-// "Are you ready?"; kinds other than 0 to 0xC leave the mission as it is.
+// Opens the mission start window; for the kind 1 it asks "Are you ready?".
 void CMission::OpenMissionStartWindow() {
 	switch (currentBlockingCmd->args[8].i) {
 	case 0:
@@ -1802,9 +1761,7 @@ void CMission::OpenMissionStartWindow() {
 
 // Address: 0x00052D10
 // Status: matching
-// Results, step 2: counts the players with a character and the distinct teams among them (the list stores the position, not the team: an original defect), then as ShowRaceResults, except that the coordinates entry
-// is the next one of argument 1 for each player and the overlay depends on
-// whether every player has one.
+// As ShowRaceResults, with a place of its own for each winner. The screens differ when players share a team.
 void CMission::ShowFlagResults() {
 	UINT withChild = 0;
 	UINT distinct = 0;
@@ -1828,7 +1785,7 @@ void CMission::ShowFlagResults() {
 		if (k < distinct) {
 			continue;
 		}
-		list[distinct] = k;
+		list[distinct] = k;   // as in RankByFlags: the index, not the team
 		distinct++;
 	}
 	int next = 0;
@@ -1889,8 +1846,7 @@ void CMission::ShowFlagResults() {
 
 // Address: 0x00052FC0
 // Status: matching
-// Results, wait: when a player has answered the overlay (a menu choice, or for the winning team the clear
-// screen gone), writes the command's flags and goes on to state 0x69.
+// Goes on once a winner's clear screen is gone or a loser has made a choice.
 void CMission::WaitForOverlayAnswer() {
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
@@ -1925,9 +1881,7 @@ void CMission::WaitForOverlayAnswer() {
 
 // Address: 0x000530A0
 // Status: matching
-// Sends each player in state 0 along the command's path (argument 2) and,
-// for the winning teams, shows the overlay (the same one whatever the
-// number of players: both branches of the original read the same field).
+// Sends the players still playing along the command's path and shows the winners a clear screen.
 void CMission::SendPlayersAlongPath() {
 	UINT playerCount = 0;
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
@@ -1961,7 +1915,7 @@ void CMission::SendPlayersAlongPath() {
 		PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 		if (camera != NULL) {
 			if (IsWinningTeam((UINT)player->team)) {
-				if (playerCount > 2) {
+				if (playerCount > 2) {   // both arms show the same screen
 					ShowWindowClearScreen(camera->windowID, 0x15);
 				} else {
 					ShowWindowClearScreen(camera->windowID, 0x15);
@@ -1975,7 +1929,7 @@ void CMission::SendPlayersAlongPath() {
 
 // Address: 0x00053270
 // Status: matching
-// As ShowFlagResults without the counts: the overlay of a player of a winning team is 0x14, of the others it is answered with 0xB.
+// As ShowFlagResults, but always with the screens for teams.
 void CMission::ShowBallResults() {
 	int next = 0;
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
@@ -2027,9 +1981,9 @@ void CMission::ShowBallResults() {
 
 // Address: 0x00053480
 // Status: matching
-// Results, step 3: as ShowBallResults after a first pass that looks up each
-// player's character and discards it.
+// As ShowBallResults.
 void CMission::ShowBackTagResults() {
+	// this loop looks up each character and does nothing with it
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
 		if (state != NULL) {
@@ -2092,7 +2046,7 @@ void CMission::ShowBackTagResults() {
 
 // Address: 0x00053700
 // Status: matching
-// Results, step 4: as ShowFlagResults (the counts decide the overlay), then state 0x57.
+// As ShowFlagResults.
 void CMission::ShowTagResults() {
 	UINT withChild = 0;
 	UINT distinct = 0;
@@ -2116,7 +2070,7 @@ void CMission::ShowTagResults() {
 		if (k < distinct) {
 			continue;
 		}
-		list[distinct] = k;
+		list[distinct] = k;   // as in RankByFlags: the index, not the team
 		distinct++;
 	}
 	int next = 0;
@@ -2177,7 +2131,7 @@ void CMission::ShowTagResults() {
 
 // Address: 0x000539B0
 // Status: matching
-// Exit, instant, step 1: starts the next mission and fades from black.
+// Makes the next mission at once and fades in from black.
 void CMission::StartInstantExit() {
 	createNextMission(chapter, nextIdDigits34, TRUE);
 	SetFadeStartColour(0xFF000000);
@@ -2186,8 +2140,7 @@ void CMission::StartInstantExit() {
 
 // Address: 0x000539E0
 // Status: matching
-// Exit, instant, step 2: when the next mission has begun loading, tells the
-// manager and ends this mission.
+// Ends this mission once the next one has its bin.
 void CMission::EndInstantExit() {
 	SkipPlayerInputs();
 	CMission * next = nextMission();
@@ -2202,7 +2155,7 @@ void CMission::EndInstantExit() {
 
 // Address: 0x00053A30
 // Status: matching
-// Exit, fade to load, step 1: starts the fade to black and the next mission.
+// Fades to black and makes the next mission.
 void CMission::StartFadeExit() {
 	SetFadeEndColour(0xFF000000, 1.0f / 60.0f);
 	createNextMission(chapter, nextIdDigits34, TRUE);
@@ -2211,8 +2164,7 @@ void CMission::StartFadeExit() {
 
 // Address: 0x00053A60
 // Status: matching
-// Exit, cut to load, step 1: covers the screen with the pause and starts the
-// next mission.
+// Covers the screen and makes the next mission.
 void CMission::StartCutExit() {
 	g_lpActMan->setCoveredPauseNextFrame(TRUE);
 	createNextMission(chapter, nextIdDigits34, TRUE);
@@ -2222,8 +2174,7 @@ void CMission::StartCutExit() {
 
 // Address: 0x00053AA0
 // Status: matching
-// Exit, cut to load, step 2: when the next mission has begun loading, ends
-// this mission.
+// Ends this mission once the next one has its bin.
 void CMission::EndCutExit() {
 	CMission * next = nextMission();
 	if (next != NULL && next->setupProgress >= 1) {
@@ -2238,7 +2189,7 @@ void CMission::EndCutExit() {
 
 // Address: 0x00053AF0
 // Status: matching
-// Exit, no new mission, step 1.
+// Leaves without a next mission; the director goes on.
 void CMission::StartQuitExit() {
 	SkipPlayerInputs();
 	nextSwitcherFunction = STATE_END_QUIT_EXIT;
@@ -2246,7 +2197,6 @@ void CMission::StartQuitExit() {
 
 // Address: 0x00053B10
 // Status: matching
-// Exit, no new mission, step 2: no next mission, and this one ends.
 void CMission::EndQuitExit() {
 	SkipPlayerInputs();
 	g_lpActMan->SetGlobal(eGLOBAL_NEXTMISSIONDIGITS34, 0xFFFFFFFF);
@@ -2258,10 +2208,7 @@ void CMission::EndQuitExit() {
 
 // Address: 0x00053B40
 // Status: matching
-// Exit, next chapter: advances the chapter and clears the state flags
-// and the timer of the chapter. After chapter 9 it fades out and hands over to
-// director function 0x34 (state 0x66); otherwise the next mission is the
-// first of the new chapter (0x60) and this one ends.
+// Goes on to the first mission of the next chapter (0x60). After chapter 9 the ending follows.
 void CMission::exitNextChapter() {
 	g_SaveData.IncreaseChapter();
 	g_SaveData.ClearStateFlags(1);
@@ -2284,8 +2231,7 @@ void CMission::exitNextChapter() {
 
 // Address: 0x00053C00
 // Status: matching
-// Exit to the menu's selected mission: fades out and starts the mission the
-// menu chose.
+// Fades to black and makes the mission that was chosen in the menu.
 void CMission::StartMenuMissionExit() {
 	SetFadeEndColour(0xFF000000, 1.0f / 60.0f);
 	createNextMission(chapter, g_lpActMan->GetGlobal(eGLOBAL_MENUSELECTEDMISSIONDIGITS34), TRUE);
@@ -2294,7 +2240,7 @@ void CMission::StartMenuMissionExit() {
 
 // Address: 0x00053C40
 // Status: matching
-// Exit, fade to load, step 2: ends this mission when the fade is over and the bin of the next mission is there.
+// Ends this mission once the screen is black and the next one has its bin.
 void CMission::EndFadeExit() {
 	if (IsFadeOver()) {
 		CMission * next = nextMission();
@@ -2310,8 +2256,7 @@ void CMission::EndFadeExit() {
 
 // Address: 0x00053C90
 // Status: matching
-// Covers the screen and starts the mission of this one's own chapter named
-// by idDigits34.
+// Covers the screen and makes this mission anew.
 void CMission::RestartMission() {
 	g_lpActMan->setCoveredPauseNextFrame(TRUE);
 	createNextMission(chapter, idDigits34, FALSE);
@@ -2321,8 +2266,7 @@ void CMission::RestartMission() {
 
 // Address: 0x00053CD0
 // Status: matching
-// Waits until the next mission has finished loading (setupProgress 2), lets
-// the manager reset the globals and ends this mission.
+// Ends this mission once the new one has loaded its stage.
 void CMission::WaitRestart() {
 	CMission * next = nextMission();
 	if (next != NULL && next->setupProgress >= 2) {
@@ -2339,8 +2283,7 @@ void CMission::WaitRestart() {
 
 // Address: 0x00053D40
 // Status: matching
-// Makes the child that stands the player at the spawn position (the coordinates
-// entry of the spawn position index) and goes on to state 0x70.
+// The change of the character: the player throws the can where they last sprayed.
 void CMission::StartCanThrow() {
 	g_lpActMan->setCoveredPauseNextFrame(FALSE);
 	g_lpActMan->setEventNextFrame(TRUE);
@@ -2353,9 +2296,7 @@ void CMission::StartCanThrow() {
 
 // Address: 0x00053E20
 // Status: matching
-// Waits for the child to be gone; a button press (bits 1 or 4) ends it. When
-// it is gone, frees the player resource and gives player 1 the character the
-// global names.
+// When the throw is over or cut short by a button, frees the old character and names the new one.
 void CMission::WaitCanThrow() {
 	BOOL pressed = FALSE;
 	if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
@@ -2376,8 +2317,7 @@ void CMission::WaitCanThrow() {
 
 // Address: 0x00053EA0
 // Status: matching
-// When the current player file is loaded, registers it as a resource, ends
-// the child and goes on to state 0x73.
+// Ends the flight of the can once the new character is loaded.
 void CMission::RegisterPlayerFile() {
 	if (FileCheck(eFILETYPE_CURRENT_PLAYER, 0)) {
 		g_ResourceManager.RegisterResource(eFILETYPE_CURRENT_PLAYER, 0);
@@ -2392,8 +2332,7 @@ void CMission::RegisterPlayerFile() {
 
 // Address: 0x00053F20
 // Status: matching
-// Covers the screen with the pause, leaves the event state and starts the
-// mission of this one's chapter named by idDigits34.
+// Covers the screen and makes this mission anew, with the new character.
 void CMission::RestartWithNewPlayer() {
 	g_lpActMan->setCoveredPauseNextFrame(TRUE);
 	g_lpActMan->setEventNextFrame(FALSE);
@@ -2403,8 +2342,7 @@ void CMission::RestartWithNewPlayer() {
 
 // Address: 0x00053F60
 // Status: matching
-// Waits until the next mission has finished loading (setupProgress 2), then
-// uncovers the pause and ends this mission.
+// Ends this mission once the new one has loaded its stage.
 void CMission::DeleteWhenNextMssnReady() {
 	CMission * next = nextMission();
 	if (next != NULL && next->setupProgress >= 2) {
@@ -2419,8 +2357,7 @@ void CMission::DeleteWhenNextMssnReady() {
 
 // Address: 0x000564C0
 // Status: matching
-// Victory dance, exit: once the player's camera has finished its overlay,
-// writes the command's flags and leaves through the exit in argument 3.
+// Leaves through the exit in argument 3 once the clear screen is gone.
 void CMission::EndVictoryDance() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(
 		(eACTID)(currentBlockingCmd->args[0].i + eACTID_PLAYERINPUT_MIN));
@@ -2438,7 +2375,7 @@ void CMission::EndVictoryDance() {
 
 // Address: 0x00056540
 // Status: matching
-// Leaves through the exit in argument 0 once the fade is over.
+// Leaves through the exit in argument 0.
 void CMission::LeaveAfterFade() {
 	if (IsFadeOver()) {
 		g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p,
@@ -2449,8 +2386,7 @@ void CMission::LeaveAfterFade() {
 
 // Address: 0x00056580
 // Status: matching
-// Ends the character select: deletes the two preview children (0x12AD, 0x12AE),
-// tells the selection (0x12AC) which character the command names and resumes.
+// Ends the character select and puts the selected character in its place.
 void CMission::EndCharacterSelect() {
 	CActBase * child = g_lpActMan->GetAction(eACTID_CHARPREVIEWTEXTURE);
 	if (child != NULL) {
@@ -2474,8 +2410,8 @@ void CMission::EndCharacterSelect() {
 
 // Address: 0x00056620
 // Status: matching
-// Leaves the character select: a button press (bits 1 or 4) or a finished
-// selection starts the fade out (selectFadeStarted), and when the fade is over the mission leaves through the exit in argument 1.
+// Fades out when the character's animation is over or a button is pressed, then leaves
+// through the exit in argument 1.
 void CMission::LeaveCharacterSelect() {
 	if (selectButtonPressed == 0 && (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 		selectButtonPressed = 1;
@@ -2497,7 +2433,7 @@ void CMission::LeaveCharacterSelect() {
 
 // Address: 0x000566D0
 // Status: matching
-// Leaves the mission as the Roboy menu's exit type says (global 0x1AA): 1, 2 and 3 (tutorial) leave through the exits in the arguments 0, 1 and 2; any other type writes the command's flags and goes to state 0xF.
+// Leaves through the exit that was chosen in the Roboy menu, or goes on if none was.
 void CMission::LeaveByRoboyExit() {
 	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYMENUCLOSED) != 0) {
 		switch (g_lpActMan->GetGlobal(eGLOBAL_ROBOYEXITTYPE)) {
@@ -2529,7 +2465,7 @@ void CMission::LeaveByRoboyExit() {
 
 // Address: 0x000567C0
 // Status: matching
-// End of the test run: as EndVictoryDance, for player 0.
+// As EndVictoryDance, for player 0.
 void CMission::EndTestRun() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(eACTID_PLAYERINPUT_MIN);
 	if (state != NULL) {
@@ -2546,9 +2482,7 @@ void CMission::EndTestRun() {
 
 // Address: 0x00056830
 // Status: matching
-// When no read is pending and the current player file is queued, makes the
-// child that stands the player at the spawn position (CCanFlight) and
-// goes on to state 0x72.
+// Shows the can in flight while the file of the new character is read.
 void CMission::StartCanFlight() {
 	if (!IsReadPending() && FileQueue(eFILETYPE_CURRENT_PLAYER, 0)) {
 		childActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONCHILD_MIN, eACTID_MISSIONCHILD_MAX);
@@ -2562,8 +2496,7 @@ void CMission::StartCanFlight() {
 
 // Address: 0x000568F0
 // Status: matching
-// Makes the child that stands the player at the spawn position (CCanCatch)
-// and goes on to state 0x74.
+// The new character catches the can.
 void CMission::StartCanCatch() {
 	childActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONCHILD_MIN, eACTID_MISSIONCHILD_MAX);
 	DWORD spawn = g_lpActMan->GetGlobal(eGLOBAL_TAGSPAWNPOSINDEX);
@@ -3124,7 +3057,8 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 			}
 			break;
 		case 42:
-			// who has won, by the game: 0 flags, 1 ball, 2 tags, 3 the last team left, 4 ball, also over when the first player dies
+			// who has won, by the game: 0 flags, 1 ball, 2 tags, 3 the last team left, 4 ball, which also
+			// ends when the first player dies
 			switch (cmd->args[0].i) {
 			case 0:
 				if (AllFlagsTaken()) {
@@ -3353,7 +3287,7 @@ int CMission::startBlockingCall() {
 			case 0xF2: case 0xF3: case 0xF4: case 0xF5: case 0xF7: case 0xF8:
 				currentBlockingCmd = calls + i;
 				return calls[i].header.opcode;
-			// waits for the answer in global 0x1AF; 2 leaves for state 0x63
+			// once the character select is closed; 2 leaves it without a choice
 			case 0xF6: {
 				DWORD answer = g_lpActMan->GetGlobal(eGLOBAL_CHARACTERSELECTRESULT);
 				if (answer != 0) {
@@ -3394,10 +3328,7 @@ int CMission::startBlockingCall() {
 
 // Address: 0x00057F90
 // Status: matching
-// Sets the state that runs a blocking command, by its opcode. Some commands
-// first mark the players (SkipPlayerInputs), the victory dance
-// tells player 0's character to dance and picks its state by the music (10),
-// and opcode 0xE6 ends the mission at once through the exit in argument 0.
+// Sets the state that runs a blocking command.
 void CMission::setNextSwitchFuncFromCmdID(int opcode) {
 	switch (opcode) {
 	case 0xE2:
@@ -3486,10 +3417,8 @@ void CMission::setNextSwitchFuncFromCmdID(int opcode) {
 
 // Address: 0x00053FB0
 // Status: matching
-// Carries out the bin's exit with the given index: instant (0x5D), fade to
-// load (0x5F), cut to load (0x61), no new mission (0x63), next chapter (0x65)
-// or menu selection (0x67, exit type 257: 256 has no case). The first three
-// also take the next mission and the spawn position from the exit.
+// Leaves the mission through an exit of its bin. The first three kinds name the next mission and its spawn
+// position. There is no kind 256.
 void CMission::handleMssnExit(UINT exitIndex) {
 	MissionExit * exit = &((MissionExit *)bin->missionExits.offset.p)[exitIndex];
 	switch (exit->opcode) {
@@ -3548,8 +3477,8 @@ void CMission::AddCarToSet(int key, UINT flags, UINT carId, float startDistance,
 
 // Address: 0x00054150
 // Status: matching
-// Counts each player's laps and puts the race order into their ranks. A player who has done lapCount laps gets
-// a finish time and goes on along the path dwPathIndex. Returns whether the race is decided.
+// Counts each player's laps and ranks them. A player who has done lapCount laps gets a finish time and goes
+// on along the path dwPathIndex. Returns whether the race is decided.
 BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 	UINT playerCount = 0;
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
@@ -3723,8 +3652,7 @@ int FlagsLeft();
 int  FlagsTaken();
 int FlagTaker(UINT index);
 
-// The player of slot 0-3: the state in the actor slot 0xC + slot and the
-// player it controls (NULL when either is missing).
+// The character of the player slot, or NULL.
 static __inline CPlayer * SlotPlayer(UINT slot) {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(slot + eACTID_PLAYERINPUT_MIN));
 	if (state == NULL) {
@@ -3733,7 +3661,7 @@ static __inline CPlayer * SlotPlayer(UINT slot) {
 	return (CPlayer *)g_lpActMan->GetAction(state->childActID);
 }
 
-// Race position of a player: laps times the lap length plus the section.
+// The sections of the course a player has done.
 static __inline int RaceProgress(CPlayer * player) {
 	CSysRacePathManagerMember * progress = player->racePathMember;
 	return g_RacePathManager.getLapLength() * progress->lap + progress->section;
@@ -3741,9 +3669,8 @@ static __inline int RaceProgress(CPlayer * player) {
 
 // Address: 0x00054750
 // Status: matching
-// Professor K's comments on the game, one pass a frame. The bits of profKModeSettings[0] (clips about the first
-// player's side) and [3] (clips about whoever leads or trails) say which are on for this mission;
-// profKClipsPlayed holds those that are not to be played again.
+// Professor K's comments on the game. The bits of profKModeSettings[0] (about the first player's side) and
+// [3] (about whoever leads or trails) allow them; profKClipsPlayed holds those not to be played again.
 void CMission::UpdateProfKCommentary() {
 	int ballTeam;
 	UINT flagsLeft = FlagsLeft();
@@ -3854,7 +3781,7 @@ void CMission::UpdateProfKCommentary() {
 		deadCount = dead;
 	}
 
-	// Tag counts (TeamFlagCount) of the first track
+	// How the first player's side stands, by flags and in the race
 	if (transmissionActive == 0) {
 		if ((profKModeSettings[0] & 0x20) && !(profKClipsPlayed[0] & 0x20)) {
 			UINT first = TeamFlagCount(0);
@@ -3926,7 +3853,7 @@ void CMission::UpdateProfKCommentary() {
 		if (player != NULL) {
 			first = RaceProgress(player);
 		}
-		int best = 10000;
+		int best = 10000;   // a defect: no progress is above it, so this clip never plays
 		i1 = 1;
 		do {
 			player = SlotPlayer(i1);
@@ -3947,7 +3874,7 @@ void CMission::UpdateProfKCommentary() {
 		}
 	}
 
-	// The second track: graffiti wars scores, tag counts and race positions
+	// Who leads and who trails, by tags, by flags and in the race
 	if (transmissionActive == 0) {
 		if ((profKModeSettings[3] & 0x40) && !(profKClipsPlayed[3] & 0x40)) {
 			UINT best = 0;
@@ -3976,7 +3903,7 @@ void CMission::UpdateProfKCommentary() {
 				UINT lowest = 1000;
 				int lowestPlayer = -1;
 				for (UINT i = 0; i < 4; i++) {
-					g_lpTagManager.getGraffitiWarsScore(i);   // the original drops the score and compares flagsLeft
+					g_lpTagManager.getGraffitiWarsScore(i);   // a defect: the score is dropped, flagsLeft is compared
 					if (lowest > flagsLeft) {
 						lowest = flagsLeft;
 						lowestPlayer = i;
@@ -4164,10 +4091,7 @@ void CMission::UpdateProfKCommentary() {
 
 // Address: 0x00055530
 // Status: matching
-// Finishes the setup of the running mission from its bin (the demo
-// initializer calls it with FALSE and TRUE); with FALSE only once the mission
-// has loaded its bin (setupProgress 2). Returns whether there was a mission
-// to set up.
+// Finishes the setup of the mission; without loadBin only once its stage is loaded. Returns whether it did.
 BOOL setupMssnFromBin(BOOL loadBin) {
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 	if (mission != NULL) {
@@ -4188,7 +4112,7 @@ inline CMission * nextMission() {
 	return (CMission *)g_lpActMan->GetAction(eACTID_NEXTMISSION);
 }
 
-// Whether a team is among the ones CollectTeams collected.
+// Whether the team is one that CollectTeams found.
 inline BOOL CMission::IsWinningTeam(UINT team) {
 	UINT n = winningTeamCount;
 	UINT k;
@@ -4200,15 +4124,14 @@ inline BOOL CMission::IsWinningTeam(UINT team) {
 	return k < n;
 }
 
-// The manager that makes the car sets.
+// The manager of the stage's objects, which makes the car sets.
 inline CStageObjectManager * stageObjectManager() {
 	return (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 }
 
 // Address: 0x0004C1A0
 // Status: matching
-// Waits for a button press (bits 1 or 4 of the pressed buttons), then deletes
-// the child action; goes on when the child is gone.
+// Goes on once the can is caught; a button ends the catch at once.
 void CMission::WaitCanCatch() {
 	BOOL pressed = FALSE;
 	if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
@@ -4227,7 +4150,7 @@ void CMission::WaitCanCatch() {
 
 // Address: 0x0004C200
 // Status: matching
-// Sets up the mission object manager, makes the stage of the stage file, resets the timer and frees the resource list.
+// Makes the stage from its file and sets the mission's timer to 0.
 void CMission::CreateStage() {
 	CMissionObjectManager * child = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 	if (child != NULL) {
@@ -4243,8 +4166,7 @@ void CMission::CreateStage() {
 
 // Address: 0x0004C2A0
 // Status: matching
-// Removes the car set with the given key: asks the
-// stage object manager to drop its cars, deletes the action and unlinks the node.
+// Deletes a car set with its cars.
 void CMission::RemoveCarSet(eACTID key) {
 	CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 	if (manager != NULL) {
@@ -4271,9 +4193,7 @@ void CMission::RemoveCarSet(eACTID key) {
 
 // Address: 0x0004C350
 // Status: matching
-// Drops every car set: asks the stage object manager to
-// drop its cars, deletes the action and frees the node. 0x4CEB0 ends with a tail jump
-// to this.
+// Deletes every car set with its cars.
 void CMission::RemoveAllCarSets() {
 	CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 	MissionCarSet * node = carSets;
@@ -4301,9 +4221,9 @@ void CMission::RemoveAllCarSets() {
 
 // Address: 0x0004C400
 // Status: matching
-// Steps the script's three texts (1 the blocking command's, 0 the transmission, 2 the show text) each frame.
-// When a text has ended, its command's sequencing says what follows: 0 stop, 1 the next command, 2 write the
-// flags and then the next, 3 write the flags and stop. A next command whose sequencing is 4 ends the list.
+// Goes on with the script's three texts: 1 a blocking command's, 0 the transmission, 2 the show text. The
+// sequencing of a command says what follows its text: 0 nothing, 1 the next command, 2 its flags and then the
+// next command, 3 its flags. A next command with the sequencing 4 ends the list.
 void CMission::UpdateScriptTexts() {
 	if (showText1Ended != 0) {
 		if (showText1Delay > 0) {
@@ -4514,7 +4434,7 @@ void CMission::HideScreenElement(Cmd * cmd) {
 
 // Address: 0x0004C960
 // Status: matching
-// Sets the mission's flags on the game and has every player camera refresh.
+// Sets the mission's flags; every player's camera shows what they ask for.
 void CMission::SetGameFlags() {
 	g_lpActMan->SetGlobal(eGLOBAL_MISSIONFLAGS1, bin->missionFlags[0]);
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
@@ -4530,7 +4450,7 @@ void CMission::SetGameFlags() {
 
 // Address: 0x0004C9C0
 // Status: matching
-// Same as SetGameFlags with the mission flags cleared.
+// Clears what SetGameFlags has set.
 void __cdecl ClearGameFlags() {
 	g_lpActMan->SetGlobal(eGLOBAL_MISSIONFLAGS1, 0);
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
@@ -4546,8 +4466,7 @@ void __cdecl ClearGameFlags() {
 
 // Address: 0x0004CA20
 // Status: matching
-// Takes the pause screen options (intro flag, marquee text in the current
-// language, game type) from the command, and the map objects from the bin.
+// Takes what the pause screen shows from the command and the bin.
 void CMission::setPauseOptions(Cmd * args) {
 	pauseOptions.missionKind = args->args[8].i;
 	pauseOptions.pauseMarquee = args->args[g_Language.Get()].s;
@@ -4562,9 +4481,8 @@ void CMission::setPauseOptions(Cmd * args) {
 
 // Address: 0x0004CA90
 // Status: matching
-// Ranks the players of a race: every living player gets its place in
-// CPlayer::+0xFC4 (1 for the first), ordered by laps, then section
-// (higher first) then distance (lower first) of its progress record; a dead player gets the last place, the number of players.
+// Ranks the players of a race from 1, by laps, then section, then the distance to it. The dead share the
+// rank of the last who lives.
 void CMission::RankRace() {
 	UINT count = 0;
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
@@ -4640,8 +4558,7 @@ void CMission::RankRace() {
 
 // Address: 0x0004CC80
 // Status: matching
-// TRUE when every player present has lost or is dead (the check also stamps
-// the living-time reading into each player on the way).
+// Whether all players are dead or have lost. Also stores the time in each player it passes.
 UINT CMission::EveryoneLostOrDead() {
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
@@ -4660,9 +4577,8 @@ UINT CMission::EveryoneLostOrDead() {
 
 // Address: 0x0004CCF0
 // Status: matching
-// Counts the distinct teams among the living players of the four
-// controllers; a dead player that had a place loses it and its camera shows
-// the menu overlay.
+// Counts the teams of the four players who are alive. A player found dead loses their rank and
+// gets the menu of the losers.
 UINT CMission::CountTeams() {
 	int seen[4];
 	UINT count = 0;
@@ -4699,8 +4615,7 @@ UINT CMission::CountTeams() {
 
 // Address: 0x0004CDC0
 // Status: matching
-// Collects the distinct teams among the living players of the four
-// controllers into winningTeams.
+// Lists the teams of the four players who are alive in winningTeams.
 void CMission::CollectTeams() {
 	winningTeamCount = 0;
 	for (UINT i = 0; i < 4; i++) {
@@ -4726,7 +4641,7 @@ void CMission::CollectTeams() {
 
 // Address: 0x0004CE60
 // Status: matching
-// Has every living player of the four controllers play its victory dance.
+// Has those of the four players who are alive dance.
 void CMission::PlayVictoryDances() {
 	for (UINT i = 0; i < 4; i++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
@@ -4741,10 +4656,7 @@ void CMission::PlayVictoryDances() {
 
 // Address: 0x0004CEB0
 // Status: matching
-// Frees everything the mission allocated from its bin: the portals, regions,
-// warps and teleporters it registered with their managers, the actions of its
-// object and stationary car lists, the show text slots, and the list of
-// actions.
+// Frees everything the mission has made from its bin.
 void CMission::FreeBinData() {
 	if (portalsAllocated != NULL) {
 		for (UINT i = 0; i < bin->portals.count; i++) {
@@ -4908,8 +4820,7 @@ void CMission::FreeBinData() {
 
 // Address: 0x0004D460
 // Status: matching
-// Fills the summary the pause screen shows: tag counts, the player item
-// weights of the bin (as words) and the pause intro flag.
+// Fills in what the pause screen shows of the mission.
 void CMission::FillMissionStats(MissionStats * out) {
 	if (out != NULL) {
 		out->totalTags = g_lpTagManager.getTotalTagCount();
@@ -4931,9 +4842,8 @@ void CMission::FillMissionStats(MissionStats * out) {
 
 // Address: 0x0004D5F0
 // Status: matching
-// Fills buf with the characters unlocked, in the order of the character table
-// charIds: the five after the first player's character going up, then the four
-// before it going down. Returns how many distinct characters were written.
+// Lists the unlocked characters around player 1's in the order of charIds: five upwards, beginning with it,
+// and four downwards, each once. Returns their number.
 UINT CMission::CollectNearbyCharacters(ePLAYERCHARID * buf) {
 	UINT count = 0;
 	ePLAYERCHARID current = (ePLAYERCHARID)g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1);
@@ -4980,7 +4890,7 @@ UINT CMission::CollectNearbyCharacters(ePLAYERCHARID * buf) {
 
 // Address: 0x0004D740
 // Status: matching
-// Deletes the player states of controllers 2 to 4 (and their children).
+// Deletes the players 2 to 4.
 void CMission::DeleteOtherPlayers() {
 	for (UINT i = 1; i < 4; i++) {
 		CActBase * state = g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
@@ -4993,7 +4903,7 @@ void CMission::DeleteOtherPlayers() {
 
 // Address: 0x0004D790
 // Status: matching
-// Whether no transmission is showing and the mask hits a word of profKModeSettings.
+// Whether Professor K may speak about this; never during a transmission.
 int CMission::IsProfKSettingOn(int index, UINT mask) {
 	if (transmissionActive == 0 && (profKModeSettings[index] & mask) != 0) {
 		return 1;
@@ -5003,7 +4913,7 @@ int CMission::IsProfKSettingOn(int index, UINT mask) {
 
 // Address: 0x0004D7C0
 // Status: matching
-// Plays a ProfK clip as the character of the controller's player.
+// Plays a clip about the character of a player.
 void CMission::playProfKClipForPlayer(UINT clipID, UINT playerID, UINT flagsLeft) {
 	if (playerID != 0xFFFFFFFF) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(playerID + eACTID_PLAYERINPUT_MIN));
@@ -5018,7 +4928,7 @@ void CMission::playProfKClipForPlayer(UINT clipID, UINT playerID, UINT flagsLeft
 
 // Address: 0x0004D810
 // Status: matching
-// Plays a ProfK clip as the character of the first player of the team.
+// Plays a clip about the character of the team's first player.
 void CMission::playProfKClipForTeam(UINT clipID, int team, UINT flagsLeft) {
 	for (UINT i = 0; i < 4; i++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
@@ -5056,17 +4966,16 @@ inline CResourceManager::~CResourceManager() {
 
 // Address: 0x00058210
 // Status: matching
-// CResourceManager::`scalar_deleting_destructor'. It stands behind the constructor
-// and waits for the destructor, which waits for FreeAllResources.
+// CResourceManager::`scalar_deleting_destructor'
 
 // Address: 0x0004D8C0
 // Status: matching
-// Appends a node for the resource to the list.
+// Notes a loaded file.
 inline void CResourceManager::RegisterResource(eFILETYPE resType, DWORD dwResId) {
 	ResourceNode * node = new ResourceNode;
 	node->resType = resType;
 	node->dwResId = dwResId;
-	// m_lpBack and lpPrevious hold the address of the link to patch
+	// m_lpBack and lpPrevious point at the link that leads to the node
 	*m_lpBack = node;
 	node->lpPrevious = m_lpBack;
 	m_lpBack = &node->lpNext;
@@ -5075,7 +4984,7 @@ inline void CResourceManager::RegisterResource(eFILETYPE resType, DWORD dwResId)
 
 // Address: 0x0004D900
 // Status: matching
-// Frees a resource and unlinks its node.
+// Frees a file and forgets it.
 void CResourceManager::FreeResource(eFILETYPE resType, DWORD dwResId) {
 	ResourceNode * node = m_lpFront;
 	if (node != NULL) {
@@ -5099,9 +5008,8 @@ void CResourceManager::FreeResource(eFILETYPE resType, DWORD dwResId) {
 
 // Address: 0x0004D970
 // Status: matching
-// Frees the loaded resources that the given list does not ask for. Types 0, 3,
-// 4 and 0x1D are always kept; a character is kept when listed or when the
-// list asks for the current players and it is one of the four players'.
+// Frees the files that the list does not name. The files of the mission and the stage are kept, and so are
+// the characters of the four players if the list asks for the current player.
 void CResourceManager::FreeUnusedResources(Resource * lpResources, UINT count) {
 	ResourceNode * node = m_lpFront;
 	while (node != NULL) {
@@ -5164,7 +5072,6 @@ void CResourceManager::FreeUnusedResources(Resource * lpResources, UINT count) {
 
 // Address: 0x0004DAA0
 // Status: matching
-// Frees every resource and empties the list.
 void CResourceManager::FreeAllResources() {
 	ResourceNode * node = m_lpFront;
 	while (node != NULL) {
@@ -5179,7 +5086,7 @@ void CResourceManager::FreeAllResources() {
 
 // Address: 0x0004DAE0
 // Status: matching
-// Frees the loaded characters that are not among the idCount ids at keepIds.
+// Frees the characters that are not among the ids.
 void CResourceManager::FreeOtherCharacters(UINT * keepIds, UINT idCount) {
 	ResourceNode * node = m_lpFront;
 	while (node != NULL) {
@@ -5616,8 +5523,7 @@ void resolveMissionBinPtrs(MissionBin * mssn) {
 
 // Address: 0x0004E930
 // Status: matching
-// Creates the mission (action 9) under the mission manager and records the id
-// in the manager's field 0x50.
+// Makes the mission of the game.
 void __cdecl MissionCreate(UINT chapter, UINT idDigits34, BOOL loadOnly) {
 	CMissionManager * mgr = (CMissionManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGER);
 	if (mgr != NULL) {
@@ -5628,7 +5534,7 @@ void __cdecl MissionCreate(UINT chapter, UINT idDigits34, BOOL loadOnly) {
 
 // Address: 0x0004E9B0
 // Status: matching
-// MissionCreate for the next mission (action 0xA).
+// Makes the mission that follows, beside the one that runs.
 void __cdecl createNextMission(UINT chapter, UINT mssnDigits34, BOOL loadOnly) {
 	CMissionManager * mgr = (CMissionManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGER);
 	if (mgr != NULL) {
@@ -5639,7 +5545,7 @@ void __cdecl createNextMission(UINT chapter, UINT mssnDigits34, BOOL loadOnly) {
 
 // Address: 0x0004EA30
 // Status: matching
-// Whether the mission has finished the first two steps of its setup.
+// Whether the mission has loaded its files.
 BOOL IsMissionLoaded() {
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 	if (mission != NULL && mission->setupProgress >= 2) {
@@ -5650,7 +5556,7 @@ BOOL IsMissionLoaded() {
 
 // Address: 0x0004EA50
 // Status: matching
-// Fills the pause screen summary from the mission.
+// Fills in what the pause screen shows of the mission.
 void FillPauseSummary(MissionStats * out) {
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 	if (mission != NULL) {
@@ -5660,7 +5566,7 @@ void FillPauseSummary(MissionStats * out) {
 
 // Address: 0x0004EA70
 // Status: matching
-// The mission's fifth flag word, inverted; all ones without a mission.
+// The effects that the mission does not switch off, as bits; all of them without a mission.
 UINT getMissionFlags5Inverted() {
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 	UINT flags = 0xFFFFFFFF;
@@ -5672,7 +5578,7 @@ UINT getMissionFlags5Inverted() {
 
 // Address: 0x0004EAA0
 // Status: matching
-// Texture stage key for a draw kind: 0x100 for 0, 0x101 for 1, else -1.
+// The key of the texture for the second stage of a model of the kind, -1 for none.
 int TextureKeyForKind(int kind) {
 	switch (kind) {
 	case 0:
@@ -5694,9 +5600,7 @@ void SetStageAnimGroup(int animGroup) {
 
 // Address: 0x0004EAF0
 // Status: matching
-// Clears the per-controller and per-player globals: spawn index, controller
-// and the two other per-player globals of the 32 slots, then the stamina
-// globals and the saved can count.
+// Sets the globals of the 32 player slots, the stamina and the saved cans back.
 void __cdecl ResetPlayerGlobals() {
 	for (UINT i = 0; i < 0x20; i++) {
 		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_SPAWNPOSINDEX_BASE + i), i);
@@ -5712,8 +5616,7 @@ void __cdecl ResetPlayerGlobals() {
 
 // Address: 0x0004EB80
 // Status: matching
-// Tests a bit mask of the Professor K mode settings (index is that of a dword of CMission::profKModeSettings); false while a text is showing.
-// The function returns with a plain ret.
+// Whether Professor K may speak about this (CMission::profKModeSettings); never during a transmission.
 BOOL testProfKMode(UINT index, UINT mask) {
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 	if (mission != NULL && mission->transmissionActive == 0 && (mission->profKModeSettings[index] & mask)) {
@@ -5724,9 +5627,7 @@ BOOL testProfKMode(UINT index, UINT mask) {
 
 // Address: 0x0004EBC0
 // Status: matching
-// Finds the first of the four players that has a controller, is in the
-// default state and has pressed button 1 on a connected pad, and stores its
-// controller index.
+// Finds a player who has pressed START and gives the number of their pad.
 BOOL FindPressedController(UINT * out) {
 	for (UINT i = 0; i < 4; i++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
@@ -5744,9 +5645,7 @@ BOOL FindPressedController(UINT * out) {
 
 // Address: 0x0004EC30
 // Status: matching
-// Finds the first of the four players whose pad is not connected and who is
-// in a state the mission can wait in (default, 7, or 0xB when the bin allows
-// several controllers) and stores its controller index.
+// Finds a player in play whose pad is gone and gives its number.
 BOOL __cdecl FindUnpluggedController(UINT * out) {
 	for (UINT i = 0; i < 4; i++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
@@ -5784,9 +5683,8 @@ struct MissionKeyRecorderFields {
 	float * keyDataEnd[4];
 };
 
-// The pad in the key recorder's menu (steps 0xB and 0x11): up and down pick the player. EditKeyNumber steps
-// that player's key number with left and right, from 0 to 99: on the press, and on every frame once held for
-// 16.
+// The menus of the key recorder: up and down pick the player. EditKeyNumber changes that player's file number
+// with left and right, from 0 to 99: once per press, and every frame when held for 16.
 static inline void MoveKeyHighlight(CMissionManager * mgr) {
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_UP) != 0 && mgr->highlightedPlayer > 0) {
 		mgr->decrementHeldFrames = 0;
@@ -5861,7 +5759,7 @@ static __forceinline void EditKeyNumber(MissionKeyRecorderFields * mgr, UINT pla
 	}
 }
 
-// Ends the mission manager together with its children (a null manager is left alone).
+// Ends the manager with its children.
 static inline void DeleteManager(CMissionManager * self) {
 	if (self != NULL) {
 		self->SetDelete(self);
@@ -5871,10 +5769,8 @@ static inline void DeleteManager(CMissionManager * self) {
 
 // Address: 0x0004ECD0
 // Status: matching
-// Makes the manager's eight children (the per-player state block, lighting,
-// effects, the two drawing children, the mission record and two more), then
-// picks the first step from global 0xB (0 loading, 1 title demo, 2 debug
-// key recorder) and clears the per-player allocations and their globals.
+// Makes what every mission needs and starts the first step for the mode: the game, the
+// title's demo or the key recorder.
 CMissionManager::CMissionManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag)
 	: CActBase(lpParent, ActID, ActFlag) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_DRAWAFTERCAMERAS);
@@ -5910,7 +5806,7 @@ CMissionManager::CMissionManager(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 
 // Address: 0x0004EF00
 // Status: matching
-// Frees the per-player allocations and the title file.
+// Frees the key records and the title file.
 CMissionManager::~CMissionManager() {
 	for (UINT i = 0; i < 4; i++) {
 		if (this->playerBlocks[i] != NULL) {
@@ -5922,13 +5818,11 @@ CMissionManager::~CMissionManager() {
 	}
 }
 
-// The 21 steps of the manager's state machine (step), defined behind the steps
+// The steps of the manager, defined behind their functions
 extern void (__fastcall * stepTable[CMissionManager::STEP_NUM])(CMissionManager *);
 
 // Address: 0x0004EF90
 // Status: matching
-// Runs the step the manager is in: a jump table of 21 steps. The linker
-// folded the identical steps 1 and 3 (and the table holds the one body twice).
 void CMissionManager::Exec0Default() {
 	UINT index = step;
 	if (index < STEP_NUM) {
@@ -5938,7 +5832,6 @@ void CMissionManager::Exec0Default() {
 
 // Address: 0x0004EFA0
 // Status: matching
-// Step 0: starts loading the first mission.
 void __fastcall missionSteps::loadFirstMission(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	MissionCreate(g_lpActMan->GetGlobal(eGLOBAL_CHAPTER), g_lpActMan->GetGlobal(eGLOBAL_MISSIONDIGITS34), FALSE);
@@ -5953,8 +5846,7 @@ void __fastcall missionSteps::loadFirstMission(CMissionManager * manager) {
 
 // Address: 0x00055590
 // Status: matching
-// Mission manager switch case 1: waits until the mission has finished its
-// loading phase, finishes setup and retires the loading screen.
+// Sets the mission up once its files are loaded, and hides the progress display.
 void __fastcall missionSteps::finishMissionLoad(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
@@ -5976,7 +5868,7 @@ void __fastcall missionSteps::finishMissionLoad(CMissionManager * manager) {
 
 // Address: 0x0004F010
 // Status: matching
-// Step 2: loads the next mission (the existing one has been destroyed).
+// Makes the next mission once the old one is gone.
 void __fastcall missionSteps::loadNextMission(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	MissionCreate(g_lpActMan->GetGlobal(eGLOBAL_CHAPTER), g_lpActMan->GetGlobal(eGLOBAL_NEXTMISSIONDIGITS34), FALSE);
@@ -5986,7 +5878,7 @@ void __fastcall missionSteps::loadNextMission(CMissionManager * manager) {
 
 // Address: 0x0004F060
 // Status: matching
-// Step 4: once the old mission is gone, shows the loading screen.
+// The next mission is made already: shows the progress display once the old one is gone.
 void __fastcall missionSteps::waitOldMissionGone(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	if (g_lpActMan->GetAction(eACTID_MISSION) == NULL) {
@@ -6002,7 +5894,6 @@ void __fastcall missionSteps::waitOldMissionGone(CMissionManager * manager) {
 
 // Address: 0x0004F0B0
 // Status: matching
-// Step 5: waits for the new mission to finish loading.
 void __fastcall missionSteps::waitNextMissionLoad(CMissionManager * manager) {
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_NEXTMISSION);
 	if (mission != NULL && mission->setupProgress >= 2) {
@@ -6012,7 +5903,7 @@ void __fastcall missionSteps::waitNextMissionLoad(CMissionManager * manager) {
 
 // Address: 0x00055600
 // Status: matching
-// Mission manager switch case 6: replaces the old mission with the next one.
+// The next mission takes the place of the old one and is set up.
 void __fastcall missionSteps::swapInNextMission(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	g_lpActMan->SwapActID(eACTID_MISSION, eACTID_NEXTMISSION);
@@ -6032,10 +5923,8 @@ void __fastcall missionSteps::swapInNextMission(CMissionManager * manager) {
 
 // Address: 0x0004F0E0
 // Status: matching
-// Step 7: the mission runs. Once it is gone, either ends the manager (no
-// next mission), reloads the shared textures first (next mission 0x60, the
-// chapter intro) or goes on to load the next mission; while a replacement
-// exists, waits for the old one to go.
+// Waits for the mission to end. Then the next one follows, or the manager ends if there is none. Ahead of the
+// first mission of a chapter (0x60) all files are freed.
 void __fastcall missionSteps::runMission(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
@@ -6066,7 +5955,6 @@ void __fastcall missionSteps::runMission(CMissionManager * manager) {
 
 // Address: 0x0004F180
 // Status: matching
-// Step 8: queues the pressor texture file once the file reads are idle.
 void __fastcall missionSteps::queuePressorTexture(CMissionManager * manager) {
 	if (!IsReadPending()) {
 		if (FileQueue(eFILETYPE_MARKPRESSORTEX, 2)) {
@@ -6078,7 +5966,6 @@ void __fastcall missionSteps::queuePressorTexture(CMissionManager * manager) {
 
 // Address: 0x0004F1C0
 // Status: matching
-// Step 9: waits for the pressor texture file.
 void __fastcall missionSteps::waitPressorTexture(CMissionManager * manager) {
 	if (FileCheck(eFILETYPE_MARKPRESSORTEX, 2)) {
 		manager->step = CMissionManager::STEP_LOAD_NEXT_MISSION;
@@ -6087,8 +5974,7 @@ void __fastcall missionSteps::waitPressorTexture(CMissionManager * manager) {
 
 // Address: 0x0004F1E0
 // Status: matching
-// Step 0xA (debug key recorder, apparently unused): starts the recorder on the
-// four players' characters.
+// Starts the key recorder, a tool for the developers: it records the pads of a mission to files.
 void __fastcall missionSteps::startKeyRecorder(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	mgr->keyStringIndices[0] = g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1) + 1;
@@ -6107,9 +5993,8 @@ void __fastcall missionSteps::startKeyRecorder(CMissionManager * manager) {
 
 // Address: 0x0004F250
 // Status: matching
-// Step 0xB, the menu of the debug key recorder: A reads the key files D:\KeyNN.dat of the numbers chosen for
-// the four players, hands them to the globals and goes on to make the mission (step 0xC). When a file is
-// missing, everything is freed again and the menu stays.
+// The menu ahead of the mission: a player with a file number replays D:\KeyNN.dat, one with 0 is recorded. If
+// a file is missing, the menu stays.
 void __fastcall missionSteps::runKeyRecorderMenu(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	MoveKeyHighlight(mgr);
@@ -6158,7 +6043,6 @@ void __fastcall missionSteps::runKeyRecorderMenu(CMissionManager * manager) {
 
 // Address: 0x0004F570
 // Status: matching
-// Step 0xC: creates the mission once the key files are in.
 void __fastcall missionSteps::createKeyRecorderMission(CMissionManager * manager) {
 	MissionCreate(g_lpActMan->GetGlobal(eGLOBAL_CHAPTER), g_lpActMan->GetGlobal(eGLOBAL_MISSIONDIGITS34), FALSE);
 	manager->step = CMissionManager::STEP_FINISH_KEY_RECORDER_MISSION;
@@ -6166,7 +6050,6 @@ void __fastcall missionSteps::createKeyRecorderMission(CMissionManager * manager
 
 // Address: 0x00055670
 // Status: matching
-// Mission manager switch case 0xD.
 void __fastcall missionSteps::finishKeyRecorderMission(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
@@ -6186,9 +6069,8 @@ void __fastcall missionSteps::finishKeyRecorderMission(CMissionManager * manager
 
 // Address: 0x000556D0
 // Status: matching
-// Mission manager switch case 0xE: when no mission exists, hands each active
-// player's block to a fresh allocation, stores them as globals and creates the
-// mission from the chapter and mission digits.
+// Once that mission is gone, makes it again for the recording. For a player to be recorded there is room for
+// the pad's record behind the start block.
 void __fastcall missionSteps::startKeyRecorderMission(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	if (g_lpActMan->GetAction(eACTID_MISSION) == NULL) {
@@ -6213,7 +6095,6 @@ void __fastcall missionSteps::startKeyRecorderMission(CMissionManager * manager)
 			}
 		}
 		g_lpActMan->SetGlobal(eGLOBAL_MISSIONMODE, eMISSIONMODE_KEYRECORDERMISSION);
-		// Arguments are evaluated right to left: loadOnly, digits 3 and 4, chapter.
 		MissionCreate(g_lpActMan->GetGlobal(eGLOBAL_CHAPTER), g_lpActMan->GetGlobal(eGLOBAL_MISSIONDIGITS34), FALSE);
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 		if (mission != NULL) {
@@ -6225,7 +6106,6 @@ void __fastcall missionSteps::startKeyRecorderMission(CMissionManager * manager)
 
 // Address: 0x0004F5B0
 // Status: matching
-// Step 0xF: waits for the mission to end.
 void __fastcall missionSteps::waitKeyRecorderMissionEnd(CMissionManager * manager) {
 	if (g_lpActMan->GetAction(eACTID_MISSION) == NULL) {
 		manager->step = CMissionManager::STEP_PREPARE_KEY_SAVE;
@@ -6234,10 +6114,7 @@ void __fastcall missionSteps::waitKeyRecorderMissionEnd(CMissionManager * manage
 
 // Address: 0x0004F5D0
 // Status: matching
-// Step 0x10: once the mission is gone, marks which players the recorder can save (a character set and no key file loaded for it), points each marked
-// player's saved range at the block of the mission manager's child 0xB,
-// restarts the block (state 1, offset 0x34) and removes the manager's first
-// child.
+// Marks the players that were recorded, makes a replay of each record and deletes the manager's children.
 void __fastcall missionSteps::prepareKeySave(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	for (UINT i = 0; i < 4; i++) {
@@ -6269,8 +6146,8 @@ void __fastcall missionSteps::prepareKeySave(CMissionManager * manager) {
 
 // Address: 0x0004F670
 // Status: matching
-// Step 0x11: the same menu after the mission, for the players marked by step 0x10. A writes the record of
-// each marked player that has a number to D:\KeyNN.dat and ends the manager.
+// The menu after the mission: writes the records to D:\KeyNN.dat, except those with the
+// number 0, and ends the manager.
 void __fastcall missionSteps::runKeySave(CMissionManager * manager) {
 	// a view of the fields alone: through the manager itself, DeleteManager's test for NULL would go
 	MissionKeyRecorderFields * mgr = (MissionKeyRecorderFields *)((BYTE *)manager + sizeof(CActBase));
@@ -6298,7 +6175,6 @@ void __fastcall missionSteps::runKeySave(CMissionManager * manager) {
 
 // Address: 0x0004F8E0
 // Status: matching
-// Step 0x12 (title demo): queues the title file once the file reads are idle.
 void __fastcall missionSteps::queueTitleFile(CMissionManager * manager) {
 	if (!IsReadPending()) {
 		FileQueue(eFILETYPE_TITLE, 0);
@@ -6308,7 +6184,7 @@ void __fastcall missionSteps::queueTitleFile(CMissionManager * manager) {
 
 // Address: 0x0004F900
 // Status: matching
-// Step 0x13: when the title file has loaded, starts the demo.
+// Starts the title's demo once its file is loaded.
 void __fastcall missionSteps::startTitleDemo(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	if (FileCheck(eFILETYPE_TITLE, 0)) {
@@ -6320,7 +6196,7 @@ void __fastcall missionSteps::startTitleDemo(CMissionManager * manager) {
 
 // Address: 0x0004F970
 // Status: matching
-// Step 0x14: ends the manager when the demo is over.
+// Ends the manager with the demo.
 void __fastcall missionSteps::endTitleDemo(CMissionManager * manager) {
 	if (g_lpActMan->GetAction(eACTID_PLAYDEMO) == NULL && manager != NULL) {
 		manager->SetDelete(manager);
@@ -6330,8 +6206,7 @@ void __fastcall missionSteps::endTitleDemo(CMissionManager * manager) {
 
 // Address: 0x0004F9A0
 // Status: matching
-// Debug display of the key recorder (steps 0xB and 0x11): one line per player
-// with the character's key data and the key number being picked.
+// Draws the menus of the key recorder.
 void CMissionManager::DrawListDefault(unsigned phase) {
 	CMissionManager * mgr = this;
 	char buf[1024];
@@ -6397,11 +6272,7 @@ void CMissionManager::DrawListDefault(unsigned phase) {
 
 // Address: 0x00058240
 // Status: matching
-// Counts the unlocked characters of the list, makes the tables for them
-// (the character index of each, and three that start at -1), and selects the
-// slot of the character in global 0xD (player 1's), or slot 0. Inline: it is
-// compiled when runNonblockingCmd needs it, and the scalar deleting destructor
-// behind it waits for the destructor.
+// Lists the unlocked characters among the previews and starts at player 1's.
 inline CCharacterSelect::CCharacterSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, OffCnt * charPreviewList, Coordinates * coords, void * playerPaths1, void * playerPaths2, void * playerPaths3)
 	: CActBase(lpParent, ActID, ActFlag) {
 	charPreviews = charPreviewList;
@@ -6449,7 +6320,6 @@ inline CCharacterSelect::CCharacterSelect(CActBase * lpParent, eACTID ActID, eAC
 
 // Address: 0x0004FBC0
 // Status: matching
-// Frees the selection tables.
 CCharacterSelect::~CCharacterSelect() {
 	delete previewIndices;
 	delete playerSlots;
@@ -6459,9 +6329,8 @@ CCharacterSelect::~CCharacterSelect() {
 
 // Address: 0x00058480
 // Status: matching
-// Steps 0 to 3: follows the highlighted character (global 0x1AD is 1 while
-// the previews of the new one are loading), lists the character files not yet
-// loaded and queues and creates them one at a time.
+// Follows the highlighted character: loads the characters around it, one after the other, and frees the
+// others. eGLOBAL_CHARACTERLOADING keeps the cursor still meanwhile.
 void CCharacterSelect::Exec0Default() {
 	switch (loadStep) {
 	case 0: {
@@ -6504,8 +6373,8 @@ void CCharacterSelect::Exec0Default() {
 
 // Address: 0x00055820
 // Status: matching
-// Works out the slots around one slot anew: the slot and its two neighbours (wrapping) get a path and a
-// player slot if they have none, and the players of all other slots are deleted.
+// Gives the character of the slot and its two neighbours a player and a path, and deletes
+// the players of the others.
 void CCharacterSelect::RebuildSlotTables(int slot) {
 	UINT i;
 	int value;
@@ -6580,8 +6449,8 @@ void CCharacterSelect::RebuildSlotTables(int slot) {
 
 // Address: 0x00055A80
 // Status: matching
-// Puts the player of the selected character at the start of the coordinates entry (with its end, for a kind
-// that has one), plays its voice, deletes the players of the other slots and makes the camera of the choice.
+// Puts the chosen character at the coordinates for its victory dance, plays its voice and
+// deletes the other players.
 void CCharacterSelect::PlaceSelectedPlayer(int entry) {
 	UINT i;
 	UINT selected = FindSelectedSlot();
@@ -6635,9 +6504,7 @@ void CCharacterSelect::PlaceSelectedPlayer(int entry) {
 
 // Address: 0x0004FC40
 // Status: matching
-// Index of the character in the selection list that matches the global
-// SOMECHARID, or 0 when it is not in the list. Inline: PlaceSelectedPlayer and
-// IsSelectedAnimationDone take its body.
+// The slot of the highlighted character, or 0.
 inline UINT CCharacterSelect::FindSelectedSlot() {
 	DWORD charId = g_lpActMan->GetGlobal(eGLOBAL_SELECTEDCHARID);
 	for (UINT i = 0; i < charCount; i++) {
@@ -6650,11 +6517,8 @@ inline UINT CCharacterSelect::FindSelectedSlot() {
 
 // Address: 0x0004FC80
 // Status: matching
-// Gives the first free player slot (4 to 31) the preview `preview` of the
-// selection: copies the child 0xB's block for the slot into the character
-// select's own, fills in the start (and end) coordinates of the preview's mission
-// bin entry and its path, publishes the block back to the child and sets the
-// slot's globals. Returns the slot, or 0 when none is free.
+// Gives the preview's character the first free player slot from 4 on, a place and a path to follow. Returns
+// the slot, or 0 if none is free.
 int CCharacterSelect::AssignFreeSlot(int preview) {
 	for (int slot = 4; slot < 0x20; slot++) {
 		if (!g_lpActMan->ActionIDAvail((eACTID)(slot + eACTID_PLAYERINPUT_MIN))) {
@@ -6708,8 +6572,7 @@ int CCharacterSelect::AssignFreeSlot(int preview) {
 
 // Address: 0x0004FE50
 // Status: matching
-// TRUE when the characters of the slot, of the four slots after it and of the four before it (wrapping) are
-// loaded.
+// Whether the characters from four before the slot to four behind it are loaded; the list goes round.
 BOOL CCharacterSelect::IsCharResourcesLoaded(int slot) {
 	UINT i;
 	for (i = 0; i < 5; i++) {
@@ -6741,9 +6604,8 @@ BOOL CCharacterSelect::IsCharResourcesLoaded(int slot) {
 
 // Address: 0x0004FF00
 // Status: matching
-// Collects, without duplicates, the character resources of the selection slot
-// slot, the four slots after it and the four before it (all wrapping) that
-// are not loaded yet into pendingChars. Returns how many there are.
+// Lists those of the characters from four before the slot to four behind it that are not loaded, each
+// once. Returns their number.
 UINT CCharacterSelect::CollectPendingChars(int slot) {
 	UINT n = 0;
 	UINT i = 0;
@@ -6801,9 +6663,7 @@ UINT CCharacterSelect::CollectPendingChars(int slot) {
 
 // Address: 0x00050010
 // Status: matching
-// Lists, without duplicates, the character resources of the selection slot
-// slot, the four slots after it and the four before it (all wrapping) in
-// pendingChars and frees the loaded characters that are not among them.
+// Frees the characters outside the range from four before the slot to four behind it.
 void CCharacterSelect::FreeCharsOutsideWindow(int slot) {
 	UINT n = 0;
 	UINT i = 0;
@@ -6843,9 +6703,7 @@ void CCharacterSelect::FreeCharsOutsideWindow(int slot) {
 
 // Address: 0x000500F0
 // Status: matching
-// Whether the player that the selected character's player action links to (through its
-// +0x8D4 action id) has finished its animation (CPlayer::HasAnimationFinished returns
-// animationDone); 0 when there is none.
+// Whether the animation of the chosen character is over.
 int CCharacterSelect::IsSelectedAnimationDone() {
 	UINT selected = FindSelectedSlot();
 	if (playerSlots[selected] >= 0) {
@@ -6881,8 +6739,7 @@ CharPreviewTexture::~CharPreviewTexture() {
 
 // Address: 0x00050180
 // Status: matching
-// Pass 0x13 of the shown preview: selects the render target of the texture
-// fromActMan names, clears it and draws the children from the camera.
+// Draws the scene of the preview into its texture.
 void CharPreviewTexture::DrawListDefault(unsigned phase) {
 	if (cameraActive != 0 && phase == eDRAWPHASE_CAMERA) {
 		if (g_texIndex != g_textureSlots.getTexIndex(fromActMan)) {
@@ -6920,10 +6777,7 @@ CharPreviewView::~CharPreviewView() {
 
 // Address: 0x00050330
 // Status: matching
-// Finds the selected character's player in the character select, and if it has
-// a linked object places the preview camera relative to it: the camera path
-// from the misc file when there is one (advanced by 1.0 each frame), otherwise
-// the default view down +Z with the 0x3555 value.
+// Moves the camera on the path of the misc file, from the highlighted character.
 void CharPreviewTexture::Exec0Default() {
 	CCharacterSelect * select = (CCharacterSelect *)g_lpActMan->GetAction(eACTID_CHARACTERSELECT);
 	DWORD charId = g_lpActMan->GetGlobal(eGLOBAL_SELECTEDCHARID);
@@ -6975,9 +6829,7 @@ void CharPreviewTexture::Exec0Default() {
 	}
 }
 
-// Unclaimed: slot 1 of CharPreviewView's vtable points at the same code as
-// CharPreviewTexture::Exec0Default (the linker folded the two identical bodies
-// into 0x50330), so this copy is verified through the vtable by content.
+// The same as CharPreviewTexture's.
 void CharPreviewView::Exec0Default() {
 	CCharacterSelect * select = (CCharacterSelect *)g_lpActMan->GetAction(eACTID_CHARACTERSELECT);
 	DWORD charId = g_lpActMan->GetGlobal(eGLOBAL_SELECTEDCHARID);
@@ -7070,8 +6922,7 @@ __forceinline void PosePreviewCamera(CPlayer * subject, float * eyeOut, float * 
 
 // Address: 0x000504E0
 // Status: matching
-// Finds the selected character's player in the character select and, if the
-// linked object has a pose, places the preview camera relative to it.
+// Places the camera as the region that the highlighted character is in asks for.
 void CharPreviewView::Exec1Default() {
 	CCharacterSelect * select = (CCharacterSelect *)g_lpActMan->GetAction(eACTID_CHARACTERSELECT);
 	DWORD charId = g_lpActMan->GetGlobal(eGLOBAL_SELECTEDCHARID);
@@ -7099,12 +6950,11 @@ void CharPreviewView::Exec1Default() {
 
 // Address: 0x00050690
 // Status: matching
-// Pass 0x14 draws the preview texture of CharPreviewTexture in the upper right of the screen; pass 0x13 draws the children from the camera.
+// Draws the scene of the large view, and CharPreviewTexture's picture on top.
 void CharPreviewView::DrawListDefault(unsigned phase) {
 	// Address: 0x001FA080
 	// Symbol: ?previewQuad@?1??DrawListDefault@CharPreviewView@@UAEXI@Z@4PAUMenuVertex@@A
-	// A screen quad, aligned to a cache line (32 bytes, as its address shows); the alignment
-	// also gives the function a frame pointer.
+	// starts on a cache line
 	static __declspec(align(32)) MenuVertex previewQuad[4] = {
 		{ 350.0f, 40.0f, 0xFFFFFFFF, 0, 0.0f, 0.0f },
 		{ 585.0f, 40.0f, 0xFFFFFFFF, 0, 256.0f, 0.0f },
@@ -7167,9 +7017,7 @@ CSelectedCharCamera::~CSelectedCharCamera() {
 
 // Address: 0x00050860
 // Status: matching
-// The preview camera of the character select's own child: as
-// CharPreviewTexture::Exec0Default, but the camera path is the one of the
-// linked object (+0xE28) and is advanced by 1.0 with the clamp set.
+// Moves the camera on the path that goes with the animation of the chosen character.
 void CSelectedCharCamera::Exec0Default() {
 	CCharacterSelect * select = (CCharacterSelect *)g_lpActMan->GetAction(eACTID_CHARACTERSELECT);
 	DWORD charId = g_lpActMan->GetGlobal(eGLOBAL_SELECTEDCHARID);
@@ -7257,9 +7105,7 @@ CCanThrow::~CCanThrow() {
 
 // Address: 0x00055DD0
 // Status: matching
-// The throw of the can: state 0 starts the animation and makes the camera, 1 waits for its end and makes the
-// can (CThrownCan) at the player's attach point 3, 2 waits for the end of the second animation and deletes
-// itself.
+// The player throws the can: the wind-up, the throw, the end.
 void CCanThrow::Exec0Event() {
 	switch (state) {
 	case 0:
@@ -7367,8 +7213,7 @@ CCanThrowCamera::~CCanThrowCamera() {
 
 // Address: 0x00050D30
 // Status: matching
-// The camera of the throw: placed 18.0 above and 40.0 in front of the
-// linked object, looking at the projectile when one exists, else at the object.
+// Draws the scene from in front of the player, looking at the hand and then at the can.
 void CCanThrowCamera::DrawListEvent(unsigned phase) {
 	cameraActive = 0;
 	CCanThrow * parent = (CCanThrow *)getParentAction();
@@ -7411,8 +7256,7 @@ void CCanThrowCamera::DrawListEvent(unsigned phase) {
 
 // Address: 0x00056080
 // Status: matching
-// Places the can 50.0 above the object at pos, rotated by angles, and
-// starts its camera (CCanFlightCamera).
+// Puts the can 50 units above pos and makes its camera.
 CCanFlight::CCanFlight(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, D3DVECTOR * pos, int * angles)
 	: CActBase(lpParent, ActID, (eACTFLAG)Flags) {
 	m_ActFlag = (eACTFLAG)(m_ActFlag | 4);
@@ -7443,8 +7287,7 @@ CCanFlight::~CCanFlight() {
 
 // Address: 0x00050ED0
 // Status: matching
-// The can rises by height, which grows by the vertical speed; the speed
-// falls by a constant each frame and the can spins.
+// The can rises, slows down and spins.
 void CCanFlight::Exec0Event() {
 	spin[0] += 0xE38;
 	height += speed;
@@ -7481,9 +7324,7 @@ CCanFlightCamera::~CCanFlightCamera() {
 
 // Address: 0x00050FF0
 // Status: matching
-// The camera follows the can of the parent: the camera path of the misc
-// file at the current frame, looking at where the parent's transform puts the
-// origin (the camera is left at the path's own direction when there is no file).
+// Moves on the path of the misc file and looks at the can.
 void CCanFlightCamera::Exec1Event() {
 	CCanFlight * parent = (CCanFlight *)getParentAction();
 	PushIdentityMatrix();
@@ -7540,8 +7381,7 @@ void CCanFlightCamera::DrawListEvent(unsigned phase) {
 
 // Address: 0x000561C0
 // Status: matching
-// Creates the stand-in player and the can (CFallingCan) that
-// flies from 52.7778 above pos, in the frame of pos and rotation, to the object.
+// Makes the new character at pos and a can that comes down from 52.8 units above.
 CCanCatch::CCanCatch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * pos, int * rotation)
 	: CActBase(lpParent, ActID, Flags) {
 	state = 0;
@@ -7570,8 +7410,7 @@ CCanCatch::~CCanCatch() {
 
 // Address: 0x00056340
 // Status: matching
-// The catch of the can: state 0 starts the animation and makes the camera, 1 waits until the can
-// (CFallingCan) has come down, 2 waits for the end of the second animation and deletes itself.
+// The player waits for the can, catches it and ends.
 void CCanCatch::Exec0Event() {
 	switch (state) {
 	case 0:
@@ -7625,8 +7464,7 @@ CFallingCan::~CFallingCan() {
 
 // Address: 0x000512F0
 // Status: matching
-// Moves the can from its start to the goal in duration frames and deletes itself then. The goal is 0.5 to the
-// side of the player and 17 above, or the stored target without a player.
+// Moves the can in a straight line to the player's hand in duration frames.
 void CFallingCan::Exec0Event() {
 	CCanCatch * parent = (CCanCatch *)getParentAction();
 	D3DVECTOR goal = target;
@@ -7680,8 +7518,7 @@ CCanCatchCamera::~CCanCatchCamera() {
 
 // Address: 0x00051490
 // Status: matching
-// As CCanThrowCamera::DrawListEvent, but the camera is placed in the
-// execute pass and looks at the falling can's current position.
+// Looks from in front of the player at the hand, or at the can while it falls.
 void CCanCatchCamera::Exec1Event() {
 	cameraActive = 0;
 	CCanCatch * parent = (CCanCatch *)getParentAction();
@@ -7733,8 +7570,7 @@ void CCanCatchCamera::DrawListEvent(unsigned phase) {
 
 // Address: 0x00055800
 // Status: matching
-// CCharacterSelect::`scalar_deleting_destructor', generated with the vtable
-// (the constructor is at 0x58240).
+// CCharacterSelect::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00055D50
 // Status: matching
@@ -7778,8 +7614,7 @@ void CCanCatchCamera::DrawListEvent(unsigned phase) {
 
 // Address: 0x00056480
 // Status: matching
-// CCanCatchCamera::`scalar_deleting_destructor', generated with the
-// vtable.
+// CCanCatchCamera::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x000564A0
 // Status: matching
@@ -8006,8 +7841,7 @@ CMission::SwitcherMethod CMission::fMissionEventMethods[STATE_NUM] = {
 };
 
 // Address: 0x001FA008
-// The 21 steps of the mission manager's state machine (step); step 3 is
-// step 1 (the linker folded the identical bodies).
+// The functions of CMissionManager's steps
 void (__fastcall * stepTable[CMissionManager::STEP_NUM])(CMissionManager *) = {
 	missionSteps::loadFirstMission, missionSteps::finishMissionLoad, missionSteps::loadNextMission, missionSteps::finishMissionLoad,
 	missionSteps::waitOldMissionGone, missionSteps::waitNextMissionLoad, missionSteps::swapInNextMission, missionSteps::runMission,
@@ -8017,7 +7851,7 @@ void (__fastcall * stepTable[CMissionManager::STEP_NUM])(CMissionManager *) = {
 	missionSteps::endTitleDemo
 };
 
-// Functions of neighbouring objects that runNonblockingCmd calls.
+// What the commands call; the headers disagree on some prototypes
 eACTID spawnPickupList(CActBase * parent, OffCnt * pickupList);
 int  newTalkCharLive(CMission * mssn, TalkCharacter * talkChar, UINT talkCharIndex, UINT talkEvent);
 int  SpawnMysteryTape(CActBase * parent, MysteryTapePlacement * param);
@@ -8030,10 +7864,9 @@ void ScriptShowOverlay(CmdArg * args);
 
 // Address: 0x000585E0
 // Status: matching
-// Runs one nonblocking command, or an immediate one that does not block, when its flag conditions hold. A
-// loader command (0x2C to 0x39) only queues its file here; runNonblockingCmds makes the resource when it is in.
-// What a spawn makes is kept in a list by the command's first argument, and a second spawn frees the first.
-// Nearly every command ends by writing its flags; those that return early write none.
+// Runs a command that does not block, if its conditions hold, and writes its flags. A command that loads a
+// file only asks for the file here; runNonblockingCmds writes its flags when the file is in. A spawn is kept
+// under the number in its first argument, and a second one with that number frees the first.
 void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 	Cmd * cmd = calls + index;
 	int slot;
@@ -8559,7 +8392,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		break;
 	}
 	case 77: {
-		// Removes the state action of a player; the original writes the flags twice
+		// deletes the player; the flags are written twice
 		CActBase * stateAct = g_lpActMan->GetAction((eACTID)(cmd->args[0].i + eACTID_PLAYERINPUT_MIN));
 		if (stateAct != NULL) {
 			stateAct->SetDelete(stateAct);
@@ -8636,7 +8469,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_WAIT:
-		// Starts the wait; its flags are written when pendingWaitFrames has run out
+		// a wait writes its flags when it is over, in runNonblockingCmdsWithWait
 		if (pendingWaitCmd == NULL) {
 			pendingWaitCmd = cmd;
 			pendingWaitFrames = cmd->args[0].i * 60;
@@ -9040,7 +8873,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_SPAWNGRAFFITISOUL:
-		// Spawns the soul once; writes its flags before the spawn and none otherwise
+		// each soul appears once
 		if (!g_SaveData.GetSoulSpawned(((GraffitiSoul *)bin->graffitiSouls.offset.p)[cmd->args[0].i].soulId)) {
 			g_SaveData.SetSoulSpawned(((GraffitiSoul *)bin->graffitiSouls.offset.p)[cmd->args[0].i].soulId);
 			WriteListenerFlags(cmd);
@@ -9318,11 +9151,8 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 
 // Address: 0x0005B3F0
 // Status: matching
-// Walks the immediate commands from nextImmediateCmdIndex whose conditions
-// hold. A command that blocks (opcodes 0x7E, 0x7F, 0xE2, 0xE3, 0xE8, 0xE9, 0xEA
-// and 0xED, and the pause options, 0xEF, when argument 7 is set) becomes the
-// current one and its opcode is returned with the index moved past it; all
-// others run at once. Returns -1 when the list is done.
+// Runs the immediate commands one after the other, up to one that blocks: that one becomes the current one and
+// its opcode is returned. Returns -1 at the end of the list. CMD_SETPAUSEOPTS blocks only if it opens a window.
 int CMission::RunUntilBlockingCmd() {
 	Cmd * calls = (Cmd *)bin->immediateCmds.offset.p;
 	while (nextImmediateCmdIndex < bin->immediateCmds.count) {
@@ -9353,8 +9183,7 @@ int CMission::RunUntilBlockingCmd() {
 
 // Address: 0x0005B570
 // Status: matching
-// First finishes the loader command that is still pending (opcodes 0x2C to 0x39): once its file is read,
-// writes its flags and registers the resource. Then runs the first count commands.
+// Ends a load that is under way when its file is in, then runs the commands.
 void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 	if (hasPendingLoaderCmd != 0) {
 		switch (calls[pendingNonblockingCmdIndex].header.opcode) {
@@ -9479,9 +9308,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 
 // Address: 0x0005BA00
 // Status: matching
-// Runs the immediate commands: a blocking one starts its state with the
-// return state 0xE; when the list is done the state goes on to 0xF, after
-// marking the players if the last command was 0xE3.
+// Runs the immediate commands, then goes on to STATE_RUN_CMDS.
 void CMission::RunImmediateCmds() {
 	UINT index = nextImmediateCmdIndex;
 	int opcode = RunUntilBlockingCmd();
@@ -9498,8 +9325,7 @@ void CMission::RunImmediateCmds() {
 
 // Address: 0x0005BA60
 // Status: matching
-// Counts down the wait of a pending command (pendingWaitCmd) and writes its
-// flags when it is over, then runs the nonblocking commands.
+// Runs the commands that do not block. A CMD_WAIT that is over writes its flags first.
 void CMission::runNonblockingCmdsWithWait() {
 	Cmd * wait = pendingWaitCmd;
 	if (wait != NULL) {
@@ -9516,10 +9342,8 @@ void CMission::runNonblockingCmdsWithWait() {
 
 // Address: 0x0005BAD0
 // Status: matching
-// The default state: leaves when global 0x19B (restart) is set; otherwise runs
-// the listener and nonblocking commands, starts the next blocking command
-// (return state 0xF), and while a pad is missing (and the bin asks for the
-// pause-on-disconnect flags) goes to state 0x6D.
+// The mission in play. Runs the commands, starts one that blocks, and opens the pause menu on START or when a
+// pad is gone, if the mission has one.
 void CMission::RunCmds() {
 	if (g_lpActMan->GetGlobal(eGLOBAL_RESTARTMISSION) != 0) {
 		nextSwitcherFunction = STATE_RESTART_MISSION;
@@ -9545,9 +9369,7 @@ void CMission::RunCmds() {
 
 // Address: 0x0005BB90
 // Status: matching
-// Runs the listener and nonblocking commands without blocking ones: when
-// the spawn action (SpawnMenuFromFlags) is made, saves the return mission and spawn
-// position and goes to state 0x6E; otherwise to 0xF.
+// Runs the commands that do not block while the pause menu opens, and notes where a saved game starts.
 void CMission::OpenPauseMenu() {
 	runListenerCmds((Cmd *)bin->listenerCmds.offset.p, bin->listenerCmds.count);
 	runNonblockingCmdsWithWait();
@@ -9564,8 +9386,8 @@ void CMission::OpenPauseMenu() {
 
 // Address: 0x0005BC20
 // Status: matching
-// Runs the listener and nonblocking commands while the pause menu is open (global 0x1A1): 0x1AE set goes to state 0x6F; 0x19C set starts the
-// next director function 0x38 through state 0x63; otherwise, once it is closed, goes to state 0x6B when global 0x19B (restart) is set, or 0xF.
+// Runs the commands that do not block until the pause menu is closed, then does what was chosen there:
+// another character, the versus menu, a new start or the game.
 void CMission::WaitPauseMenu() {
 	runListenerCmds((Cmd *)bin->listenerCmds.offset.p, bin->listenerCmds.count);
 	runNonblockingCmdsWithWait();
