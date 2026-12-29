@@ -25,12 +25,42 @@ LINK_BEFORE = re.compile(r'^// LinkBefore: (\S+)', re.M)
 GENERATED_TAIL = (0x186BA0, 0x18CB30)   # .text$x up to the end of .text$yd in the original
 # The libraries in the order the original's command line named them. The linker walks its list of undefined names once
 # per library, loading the member that defines each, and goes round the libraries again while a round loads anything.
-SEARCH = ('cri', 'xapilib', 'd3d8', 'dsound', 'xgraphics', 'xboxkrnl', 'sse', 'musashi', 'libcmt', 'libcpmt', 'uuid')
+SEARCH = ('cri', 'xapilib', 'd3d8', 'dsound', 'xgraphics', 'xboxkrnl', 'sse', 'math', 'graphics', 'drawing', 'curves', 'input',
+          'dinput', 'sound', 'riff', 'memstream', 'stream', 'event', 'thread', 'libcmt', 'libcpmt', 'uuid')
+# MUSASHI is a library for each component: the image has the objects of each in one run, which one library's search, that
+# loads what the game names before what those members name, does not give. A file that no line names is the graphics
+# library's
+COMPONENTS = {
+    'math': 'CollisionPlane MMath MMatrix MatrixAngles MatrixQuaternions MatrixStack',
+    'drawing': 'DrawObjects MeshLists QuadDrawing ShadowVolumes Tangents',
+    'curves': 'CurveFactory Curves LinearCurve',
+    'input': """CControllerItem CInputDevice CInputTracker CMGameInput8 Controller DeviceObject InputManager InputManagerFactory
+        InputStateTables""",
+    'dinput': 'CDirectInput8 CDirectInput8Factory CGamepad InputEntryPoints',
+    'sound': """CMGameSound8 CPositionNotifier CSoundBuffer CStreamSound SoundBufferPlayback SoundFactoryFunctions SoundManager
+        SoundSystemFactory StreamSoundControl StreamSoundOpen StreamSoundRelease""",
+    'riff': 'CWave RiffEntryPoints RiffFileFactory RiffReader',
+    'memstream': 'CMemStream MemStreamEntryPoints MemStreamFactory',
+    'stream': 'AsyncFile CMFile2 CWindowedStream FileStream LoopingStream StreamFactory StreamFactoryEntries',
+    'event': 'CEventGroup Event EventEntryPoints EventFactory EventFactoryCreate',
+    'thread': 'AlertableThreadEvents CAlertableThread Thread ThreadEntryPoints ThreadFactory',
+}
 # SseHelpers lies behind the runtime, so the search met it a round after MUSASHI's members that call it: a library of
 # its own, named ahead of MUSASHI's. xstring is the C++ library's one member.
 FOLDERS = (('CRI/', 'cri'), ('XDK/Xapi/', 'xapilib'), ('XDK/Usb/', 'xapilib'), ('XDK/Xpp/', 'xapilib'), ('XDK/D3D/', 'd3d8'),
            ('XDK/DSound/', 'dsound'), ('XDK/XGraphics/', 'xgraphics'), ('MUSASHI/SseHelpers.cpp', 'sse'),
-           ('MUSASHI/', 'musashi'), ('XDK/CRT/xstring.cpp', 'libcpmt'), ('XDK/CRT/', 'libcmt'), ('XDK/Uuid/', 'uuid'))
+           *((f'MUSASHI/{name}.', library) for library, names in COMPONENTS.items() for name in names.split()),
+           ('MUSASHI/', 'graphics'), ('XDK/CRT/xstring.cpp', 'libcpmt'), ('XDK/CRT/', 'libcmt'), ('XDK/Uuid/', 'uuid'))
+# Data-only objects that the data around them misplaces, each behind the object whose constants their strings follow in
+# .rdata (a constant claimed at its literal's address, or an object whose own data is only .bss, misleads the rule).
+# nlsdata2 follows _stricmp and heapinit follows strchr: the empty paragraph-aligned .data of each pads the words ahead of
+# __lc_clike and _amblksiz. constpow follows tenpow, the user of its tables: ulldvrm's empty paragraph-aligned .data then
+# comes ahead of the tables, which start on a paragraph, and not between them and xstring's type descriptor
+BEHIND = (('XDK/DSound/globals.c', 'XDK/DSound/hrtf.cpp'),
+          ('JSRF/data_001CC118.cpp', 'JSRF/Menu/CSaveMenu.cpp'), ('JSRF/data_0021D5D0.cpp', 'JSRF/Hud/CScrollingTransmission.cpp'),
+          ('JSRF/SharedTables.cpp', 'JSRF/Menu/ScreenBars.cpp'), ('JSRF/data_0021C9E0.cpp', 'JSRF/SharedTables.cpp'),
+          ('XDK/CRT/nlsdata2.c', 'XDK/CRT/_stricmp.asm'), ('XDK/CRT/heapinit.c', 'XDK/CRT/strchr.asm'),
+          ('XDK/CRT/constpow.c', 'XDK/CRT/tenpow.c'))
 # the units that hold a library's commons in one object
 COMMONS = ('CRI/data_00269A40.asm', 'XDK/Usb/data_0027DBC0.asm')
 
@@ -117,19 +147,7 @@ def order(functions, data, every):
         middle['JSRF/data_00231D40.cpp'] = middle['JSRF/Player/Pickups.cpp'] + 0.5
     if 'JSRF/data_0022FCE0.cpp' in middle and 'JSRF/Stage/CSysColiManager.cpp' in middle:
         middle['JSRF/data_0022FCE0.cpp'] = middle['JSRF/Stage/CSysColiManager.cpp'] - 0.1
-    # the libraries' addresses were scaled above, so half a byte is not a small step for this one
-    if 'XDK/DSound/globals.c' in middle and 'XDK/DSound/hrtf.cpp' in middle:
-        middle['XDK/DSound/globals.c'] = middle['XDK/DSound/hrtf.cpp'] + 1e-7
-    # data-only objects the rule above misplaces: after the object whose constants their strings follow in .rdata (a
-    # constant claimed at its literal's address, or an object whose own data is only .bss, misleads it)
-    # nlsdata2 follows _stricmp and heapinit follows strchr: the empty paragraph-aligned .data of each pads the words ahead
-    # of __lc_clike and _amblksiz. constpow follows tenpow, the user of its tables: ulldvrm's empty paragraph-aligned .data
-    # then comes ahead of the tables, which start on a paragraph, and not between them and xstring's type descriptor
-    for u, after in (('JSRF/data_001CC118.cpp', 'JSRF/Menu/CSaveMenu.cpp'), ('JSRF/data_0021D5D0.cpp', 'JSRF/Hud/CScrollingTransmission.cpp'),
-                     ('JSRF/SharedTables.cpp', 'JSRF/Menu/ScreenBars.cpp'), ('JSRF/data_0021C9E0.cpp', 'JSRF/SharedTables.cpp'),
-                     ('XDK/CRT/nlsdata2.c', 'XDK/CRT/_stricmp.asm'),
-                     ('XDK/CRT/heapinit.c', 'XDK/CRT/strchr.asm'),
-                     ('XDK/CRT/constpow.c', 'XDK/CRT/tenpow.c')):
+    for u, after in BEHIND:
         if u in middle and after in middle:
             middle[u] = middle[after] + 1e-9
     # xapiatls (only __tls_array, with an empty .text aligned to 2) is pulled in right ahead of xapiinit
@@ -277,8 +295,36 @@ def import_jumps(image=None):
 
 def externals(path):
     """[(name, defined)] of an object's external symbols, in the order of its symbol table. A tentative definition
-    does not count as one: the librarian does not list it, so no search finds its member by it."""
-    return [(x.name, x.section > 0 or x.section == -1) for x in coff.Coff(Path(path).read_bytes()).symbols if x.storage == 2]
+    counts as one."""
+    return [(x.name, x.section > 0 or x.section == -1 or (x.section == 0 and x.value > 0))
+            for x in coff.Coff(Path(path).read_bytes()).symbols if x.storage == 2]
+
+
+def turn(names, members, tables):
+    """One turn of the linker's search: the members of a library in the order it loads them. The linker walks the list
+    of the external names it has met, in the order it first met them, and loads the member that defines each name still
+    undefined; what that member names goes to the end of the list. names: that list, a dict of name to defined, which
+    grows."""
+    index = {}
+    for u in members:
+        for n, d in tables[u]:
+            if d:
+                index.setdefault(n, u)
+    loaded, queue = [], collections.deque(names)
+    while queue:
+        n = queue.popleft()
+        if not names[n] and n in index:
+            loaded.append(index[n])
+            meet(names, tables[index[n]], queue)
+    return loaded
+
+
+def meet(names, table, queue=None):
+    """Adds an object's external names to the linker's list."""
+    for n, d in table:
+        if n not in names and queue is not None:
+            queue.append(n)
+        names[n] = names.get(n, False) or d
 
 
 def libraries(units):
@@ -303,14 +349,33 @@ def libraries(units):
     return out
 
 
-def pull_object(units):
+def fits(unit, units, data):
+    """Whether a unit stands in units between the owners of the labelled data next to each of its own.
+    data: unit to its labelled addresses."""
+    place = {u: i for i, u in enumerate(units)}
+    for s in Image().sections:
+        low, high = s['virtual_address'], s['virtual_address'] + s['virtual_size']
+        labels = sorted((a, u) for u in units for a in data[u] if low <= a < high)
+        for i, (_, u) in enumerate(labels):
+            if u == unit:
+                before = next((v for _, v in reversed(labels[:i]) if v != unit), unit)
+                after = next((v for _, v in labels[i + 1:] if v != unit), unit)
+                if not place[before] <= place[unit] <= place[after]:
+                    return False
+    return True
+
+
+def pull_object(units, functions, data):
     """The object that stands first on the command line and only names things.
 
     The original's link met every name in an order that came from its own objects: the linker keeps one list of the
     names it has seen, each library's turn loads the members that define the undefined ones in the list's order, and
-    the image lies in the order the members were loaded. Our objects name things in another order, so this object
-    names, ahead of them all, one symbol of every member in the order the image has the members: each library then
-    loads its members in that order. It has no section, so it keeps nothing alive.
+    the image lies in the order the members were loaded. Where our objects name things in another order, this object
+    names, ahead of them all, one symbol of a library's members in the order the image has them, up to the last member
+    that the search would not load in its place. It has no section, so it keeps nothing alive.
+
+    order() places a member without code by the labelled data around it, which can miss (the vtables carry no label).
+    Such a member goes where the search loads it, if its data fits there and members in their place come behind it.
 
     A member the image has behind a library searched later was loaded a round later, by a name some member of that
     later library was the first to use: it is left to the search, which finds it the same way. The kernel's imports
@@ -322,23 +387,57 @@ def pull_object(units):
     names = imports[:min((imports.index(name) for _, name in jumps[gap:]), default=len(imports))]
     defined = collections.Counter()
     tables = {}
+    met = {}
     for u in units:
         tables[u] = externals(object_path(u))
         defined.update(n for n, d in tables[u] if d)
+        if library(u) is None:
+            meet(met, tables[u])
+    met.setdefault('_mainCRTStartup', False)
+    labelled = collections.defaultdict(list)
+    for u, a in data:
+        labelled[u].append(a)
+    guesses = set(labelled) - {u for u, _ in functions} - {u for u, _ in BEHIND}
+    members, wanted = collections.defaultdict(list), collections.defaultdict(list)
     high = 0
     for u in units:
         lib = library(u)
         if lib is None:
             continue
+        members[lib].append(u)
         rank = SEARCH.index(lib)
         if rank < high and u not in COMMONS:
             continue
-        high = max(high, rank)
+        if u not in guesses:
+            high = max(high, rank)
+        wanted[lib].append(u)
+
+    def own_name(u):
         # a name this member alone defines, its own before a stand-in's; a string or a constant of the compiler's is
         # not the linker's to look up
         own = [n for n, d in tables[u] if d and defined[n] == 1 and len(n) < 240 and not n.startswith(('??_C@', '__real@'))]
-        if own:
-            names.append(next((n for n in own if not n.startswith('_fold_')), own[0]))
+        return next((n for n in own if not n.startswith('_fold_')), own[0]) if own else None
+
+    def searched(lib, us):
+        # the names of the members us, the list they and the search leave behind, and the members the search loads
+        first = [n for n in map(own_name, us) if n]
+        after = {**dict.fromkeys(first, False), **met}
+        return first, after, turn(after, members[lib], tables)
+    for lib in SEARCH:
+        sure = set(wanted[lib]) - guesses
+        while True:
+            given = [u for u in wanted[lib] if u in sure]
+            for count in range(len(given) + 1):
+                first, after, loaded = searched(lib, given[:count])
+                if [u for u in loaded if u in sure] == given and set(loaded) <= set(wanted[lib]):
+                    break
+            last = max((loaded.index(u) for u in given[count:]), default=-1)
+            astray = {u for u in wanted[lib] if u not in sure and not (u in loaded[:last + 1] and fits(u, loaded, labelled))}
+            if not astray:
+                break
+            sure |= astray
+        names += first
+        met = after
     src = OUT / 'pull.asm'
     src.write_text('\n'.join(['.586', *[f'EXTERN {n}:BYTE' for n in names], 'end']) + '\n')
     env = dict(os.environ)
@@ -376,7 +475,7 @@ def build(functions, data, every):
     OUT.mkdir(parents=True, exist_ok=True)
     units = order(functions, data, every)
     libs = libraries(units)
-    objs = [str(pull_object(units))] + [str(object_path(u)) for u in units if library(u) is None]
+    objs = [str(pull_object(units, functions, data))] + [str(object_path(u)) for u in units if library(u) is None]
     # no function is forced into the image: what stays is what something references, as in the original
     first = link(objs, libs)
     undefined = set()

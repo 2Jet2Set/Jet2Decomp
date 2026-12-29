@@ -711,8 +711,8 @@ it does:
   symbol table, where the compiler writes them in an order of its own that depends on the names. This was measured with
   four objects of two commons each, linked as objects and from two libraries. A common is aligned on the smallest power
   of two that holds it, 32 at most. `/OPT:REF` drops one that no live code names (crt0dat's `__env_initialized`), and
-  a name that another object defines with a value is no common (crt0dat's `_FPinit`). The librarian doesn't list
-  commons, so a member is loaded for its other names. A C++ unit can't make a common.
+  a name that another object defines with a value is no common (crt0dat's `_FPinit`). The librarian lists
+  a common as it lists any definition, so a member can be loaded for one. A C++ unit can't make a common.
 - The image's runs follow the rule: CRI's in the reverse of its members' load order (adx_xpnd.obj's adxpd_obj first,
   adx_tlk.obj's last), xapilib's from pool.obj to thread.obj, and libcmt's from `__piob` to `__ptd_glob`. The runtime's
   are written where the 4361 library's members have them: `__ptd_glob` in tidtable, `__mbctype_initialized`,

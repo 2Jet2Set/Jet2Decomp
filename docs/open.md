@@ -10,14 +10,15 @@ The tree links the way the original did: the game's objects against one library 
 `/include` or `/entry` ([The link](building.md#the-link)). Five things in that link are still ours.
 
 1. **The pull object.** It hands the linker the order in which the original's objects named things, which the image
-   shows only as the order of the loaded members. Without it, 218 of the 355 library objects load in the image's
-   order. The rest wait on things the tree doesn't yet say the way the original did:
+   shows only as the order of the loaded members. It names 288 of the 355 library objects: in each library, those up to
+   the last one that the search wouldn't load in its place by itself. These wait on things the tree doesn't yet say the
+   way the original did:
    - Functions credited to the object that keeps a folded twin. ADXT_GetStat
      ([Two CRI functions under the wrong name](#two-cri-functions-under-the-wrong-name)) is defined in adx_stmc.c, so
      the game's calls of it pull adx_stmc in ahead of its place.
-   - The order of MUSASHI's members inside each component. MUSASHI looks like one library per component of its own
-     (math, graphics, curves, input, sound, streams, events, threads), each with its factory first. Only SseHelpers is
-     split off so far.
+   - The order of MUSASHI's members inside each component. MUSASHI is one library per component (math, graphics,
+     drawing, curves, input, DirectInput, sound, RIFF, memory stream, streams, events, threads), each with its factory
+     first, and SseHelpers one of its own.
    - Members that nothing references: `src/CRI/lsc_held.c` and `src/XDK/Xapi/compstr.c`, and the members that hold
      only unused functions (XAPI's lcompat, and the runtime's vswprint, vsnprint, wcsicmp, wcscat, towlower and
      iswctype). These stand by `// LinkBefore:` at places inside their library's run that were chosen for the fold.

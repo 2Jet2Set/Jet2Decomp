@@ -225,15 +225,17 @@ objects and links the game's objects against them, the way the original was link
 /nologo /machine:i386 /subsystem:xbox /nodefaultlib /incremental:no /opt:ref /filealign:32 /merge:.CRT=.data
 /stub:<sized DOS stub> /out:t.exe /map:t.map
 pull.obj  <the game's objects in order>
-cri.lib xapilib.lib d3d8.lib dsound.lib xgraphics.lib xboxkrnl.lib sse.lib musashi.lib libcmt.lib libcpmt.lib uuid.lib
+cri.lib xapilib.lib d3d8.lib dsound.lib xgraphics.lib xboxkrnl.lib sse.lib math.lib graphics.lib drawing.lib curves.lib
+input.lib dinput.lib sound.lib riff.lib memstream.lib stream.lib event.lib thread.lib libcmt.lib libcpmt.lib uuid.lib
 ```
 
 ### The libraries and the search
 
 The libraries follow the source folders. `src/CRI` is cri.lib. `src/XDK/Xapi`, `Usb` and `Xpp` are xapilib, `D3D` is
-d3d8, `DSound` dsound, `XGraphics` xgraphics, `src/MUSASHI` musashi, `Uuid` uuid, and `src/XDK/CRT` is libcmt, except
-for xstring, which is the one member of libcpmt. `xboxkrnl.lib` is the XDK's own. `link.libraries` builds the rest
-with Lib.Exe.
+d3d8, `DSound` dsound, `XGraphics` xgraphics, `Uuid` uuid, and `src/XDK/CRT` is libcmt, except for xstring, which is
+the one member of libcpmt. `src/MUSASHI` is a library for each component (`link.COMPONENTS`): the image has the
+objects of each in one run, and one library's search, which loads everything the game names before what those members
+name, wouldn't give that. `xboxkrnl.lib` is the XDK's own. `link.libraries` builds the rest with Lib.Exe.
 
 Link.Exe searches libraries like this:
 
@@ -260,13 +262,16 @@ MUSASHI's, and RtlUnwind's ahead of SseHelpers, as in the image.
 ### The pull object
 
 Which member a library loads first depends on the order the objects named things, and the order the original's objects
-named things isn't the tree's. `link.pull_object` writes an object with no sections and one `EXTERN` line per name, and
-puts it first on the command line. It names the kernel imports in the order of `config/kernel_imports.txt` (the order
-of the import table), then one name of every library member in the order the image has the members (`link.order`).
-Each library's turn then loads its members in that order, and the object keeps nothing alive. A member that the image
-has behind a library searched later belongs to the second round and is left to the search, which finds it as the
-original's did; so are the imports from RtlUnwind on. The pull object stands for the list of names the original's
-objects gave the linker, which is open ([The release link](open.md#the-release-link)).
+named things isn't the tree's. `link.pull_object` writes an object with no sections and one `EXTERN` line per name,
+and puts it first on the command line. It names the kernel imports in the order of `config/kernel_imports.txt` (the
+order of the import table), then for each library one name of its members in the order the image has them
+(`link.order`), up to the last member that the search wouldn't load in its place without its name; `link.turn` works
+the search out from the objects' symbol tables. Each library's turn then loads its members in the image's order, and
+the object keeps nothing alive. A member without code goes where the search loads it, if its labelled data fits there,
+because `link.order` only guesses its place from the data around it. A member that the image has behind a library
+searched later belongs to the second round and is left to the search, which finds it as the original's did; so are the
+imports from RtlUnwind on. The pull object stands for the list of names the original's objects gave the linker, which
+is open ([The release link](open.md#the-release-link)).
 
 ### Order and placement
 
