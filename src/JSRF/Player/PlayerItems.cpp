@@ -78,7 +78,7 @@ void CPlayer::victory() {
 	this->cameraMode = CAMMODE_VICTORY;
 	this->requestedAnimation = 0x17;
 	ClearOverlayState();
-	((CPlayerInput *)getParentAction())->state = 10;
+	((CPlayerInput *)getParentAction())->state = ePLAYERINPUT_VICTORY;
 }
 
 // Address: 0x0009C550
@@ -96,7 +96,7 @@ void CPlayer::die(int animation) {
 	this->invisible = 0;
 	this->invincible = 0;
 	StopLoopSounds();
-	((CPlayerInput *)getParentAction())->state = 11;
+	((CPlayerInput *)getParentAction())->state = ePLAYERINPUT_DEAD;
 	this->cameraMode = CAMMODE_GAMEOVER;
 	this->requestedAnimation = animation;
 	dropBall();
@@ -124,7 +124,7 @@ void CPlayer::lose() {
 	this->cameraMode = CAMMODE_GAMEOVER;
 	this->requestedAnimation = 0x15;
 	ClearOverlayState();
-	((CPlayerInput *)getParentAction())->state = 12;
+	((CPlayerInput *)getParentAction())->state = ePLAYERINPUT_LOST;
 }
 
 // Without a weapon or the ball in hand, spends cans on a boost and turns towards the point locked on; else
@@ -182,7 +182,7 @@ int CPlayer::useItem(int fromButton) {
 		target = -1;
 		if (this->heldItem == ITEM_BALL && IsComputerPlayer() && this->targeted != 0 && (ParentNodeFlags() & 8) && (UINT)this->ballHoldFrames > 0xB4) {
 			for (int i = 0; i < 4; i++) {
-				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + 0xC));
+				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
 				if (state != NULL) {
 					CPlayer * other = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 					if (other != NULL && other->team == this->team && other->controllerIndex != this->controllerIndex && other->movementState != MOVESTATE_DEAD) {

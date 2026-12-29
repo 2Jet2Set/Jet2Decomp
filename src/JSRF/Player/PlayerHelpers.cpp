@@ -511,7 +511,7 @@ void CPlayer::Exec0Default() {
 	if (this->autoBoostDelay > 0) {
 		this->autoBoostDelay--;
 	}
-	if (this->onExcludedTag != 0 && ((CPlayerInput *)this->getParentAction())->state == 4
+	if (this->onExcludedTag != 0 && ((CPlayerInput *)this->getParentAction())->state == ePLAYERINPUT_ROUTE
 		&& (((CPlayerInput *)this->getParentAction())->nodeFlags & 4)) {
 		this->sprayHoldFrames++;
 		if (this->sprayHeldLong == 0 && this->sprayHoldFrames > 120) {
@@ -521,7 +521,7 @@ void CPlayer::Exec0Default() {
 		this->sprayHoldFrames = 0;
 		this->sprayHeldLong = 0;
 	}
-	if (this->tagOverlayShown != 0 && ((CPlayerInput *)this->getParentAction())->state == 4
+	if (this->tagOverlayShown != 0 && ((CPlayerInput *)this->getParentAction())->state == ePLAYERINPUT_ROUTE
 		&& (((CPlayerInput *)this->getParentAction())->nodeFlags & 0x10)) {
 		this->autoskateSpraying = 1;
 	} else {
@@ -932,7 +932,7 @@ void CPlayer::Exec1Default() {
 // eDRAWPHASE_SHADOWINCR1 and _SHADOWDECR1 draw the shadow.
 void CPlayer::DrawPlayer(unsigned phase) {
 	if (this->invisible && (g_lpActMan->m_CurrentDrawActID != this->cameraActID
-		|| ((CPlayerInput *)this->getParentAction())->state == 4)) {
+		|| ((CPlayerInput *)this->getParentAction())->state == ePLAYERINPUT_ROUTE)) {
 		return;
 	}
 	float fade;
@@ -2344,13 +2344,13 @@ BOOL CPlayer::IsPadPlayerAutoskating() {
 // Address: 0x0007F570
 // Status: matching
 BOOL CPlayer::IsComputerPlayer() {
-	return ((CPlayerInput *)this->getParentAction())->state == 4;
+	return ((CPlayerInput *)this->getParentAction())->state == ePLAYERINPUT_ROUTE;
 }
 
 // Address: 0x0007F590
 // Status: matching
 BOOL CPlayer::IsSkatingToTarget() {
-	return ((CPlayerInput *)this->getParentAction())->state == 3;
+	return ((CPlayerInput *)this->getParentAction())->state == ePLAYERINPUT_AUTOSKATE;
 }
 
 // Address: 0x0007F5B0
@@ -2594,7 +2594,7 @@ void CPlayer::subtractCans(UINT count) {
 // Address: 0x0007FC90
 // Status: matching
 BOOL CPlayer::cansGreaterOrEqual(int n) {
-	if (((CPlayerInput *)this->getParentAction())->state == 4) {
+	if (((CPlayerInput *)this->getParentAction())->state == ePLAYERINPUT_ROUTE) {
 		return TRUE;
 	}
 	return this->cans >= n;
@@ -2791,7 +2791,7 @@ void CSprayTagTimer::Exec0Default() {
 CPlayerStandIn::CPlayerStandIn(UINT charId, D3DVECTOR * position, int * angles, int unused) {
 	this->stateID = eACTID_NOTINDEXED;
 	this->record = (TalkCharRecord *)operator new(sizeof(TalkCharRecord));
-	this->record->state = 0xD;
+	this->record->state = ePLAYERINPUT_EVENT;
 	this->record->startFlags = 0;
 	this->record->speedAtStart = 0;
 	PushIdentityMatrix();

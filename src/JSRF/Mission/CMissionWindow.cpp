@@ -578,7 +578,7 @@ int CMissionWindow::GetPlayerWord(int selector) {
 			case 11:
 				return this->numberValue;
 			case 12:
-				if (player->heldItem == -1 && player->cans >= 10) {
+				if (player->heldItem == ITEM_NONE && player->cans >= 10) {
 					return 0;
 				}
 				return player->heldItem;

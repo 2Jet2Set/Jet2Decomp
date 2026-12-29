@@ -506,7 +506,7 @@ void CPlayer::MapBetweenTriangles(D3DVECTOR * out, D3DVECTOR * a, D3DVECTOR * b,
 				inv = 1.0f / det;
 				u = (d.y * e2.z - d.z * e2.y) * inv;
 				v = (d.z * e1.y - d.y * e1.z) * inv;
-			}   // a defect: u and v stay unset when the triangle has no area
+			}   // a defect: u and v stay unset for a triangle too small in all three
 		}
 	}
 	f1.x = b[1].x - b[0].x;
@@ -1528,28 +1528,28 @@ int CPlayer::ContactSide(ColliderResult * contact) {
 	if (vDot(&contact->normal, &dir) >= 0.0f) {
 		if (vDot(&contact->selfVelocity, &contact->otherVelocity) <= 0.0f) {
 			switch (contact->selfPart) {
-			case 1:
-			case 2:
+			case ePLAYERPART_FRONT:
+			case ePLAYERPART_REAR:
 				result = 0;
 				break;
-			case 3:
+			case ePLAYERPART_LEFT:
 				result = 1;
 				break;
-			case 4:
+			case ePLAYERPART_RIGHT:
 				result = 2;
 				break;
 			}
 			this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
 		} else {
 			switch (contact->selfPart) {
-			case 1:
-			case 2:
+			case ePLAYERPART_FRONT:
+			case ePLAYERPART_REAR:
 				result = 3;
 				break;
-			case 3:
+			case ePLAYERPART_LEFT:
 				result = 4;
 				break;
-			case 4:
+			case ePLAYERPART_RIGHT:
 				result = 5;
 				break;
 			}
@@ -1558,27 +1558,27 @@ int CPlayer::ContactSide(ColliderResult * contact) {
 	} else {
 		if (vDot(&contact->selfVelocity, &contact->otherVelocity) <= 0.0f) {
 			switch (contact->selfPart) {
-			case 1:
-			case 2:
+			case ePLAYERPART_FRONT:
+			case ePLAYERPART_REAR:
 				result = 6;
 				break;
-			case 3:
+			case ePLAYERPART_LEFT:
 				result = 7;
 				break;
-			case 4:
+			case ePLAYERPART_RIGHT:
 				result = 8;
 				break;
 			}
 		} else {
 			switch (contact->selfPart) {
-			case 1:
-			case 2:
+			case ePLAYERPART_FRONT:
+			case ePLAYERPART_REAR:
 				result = 9;
 				break;
-			case 3:
+			case ePLAYERPART_LEFT:
 				result = 10;
 				break;
-			case 4:
+			case ePLAYERPART_RIGHT:
 				result = 11;
 				break;
 			}

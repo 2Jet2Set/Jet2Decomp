@@ -66,7 +66,8 @@ enum ePICKUP {
 	ePICKUP_BLUECAN,    // five cans
 	ePICKUP_REDCAN,     // stamina
 	ePICKUP_REDCAN2,    // the same
-	ePICKUP_VSITEM = 5
+	ePICKUP_UNUSED,     // gives nothing, and no mission has one
+	ePICKUP_VSITEM
 };
 
 // The part of the player's sphere collider that a contact names: the low byte of its subtype
@@ -301,6 +302,32 @@ enum MovementState {
 	MOVESTATE_TALKTURN  = 25,
 	MOVESTATE_CUTSCENE   = 26,
 	MOVESTATE_EVENT     = 27
+};
+
+// The kinds of jump, by g_jumpFlags; the kinds 4, 7 and 8 are not used
+enum eJUMP {
+	eJUMP_GROUND,
+	eJUMP_WALL,
+	eJUMP_RAIL,
+	eJUMP_BACKFLIP,        // off a vertical rail
+	eJUMP_FALL     = 5,
+	eJUMP_FALLOFFWALL,
+	eJUMP_DROPOFFRAIL = 9  // bumped into something, or stopped
+};
+
+// What CPlayer::SetUpJump sets up, the bits of g_jumpFlags. Nothing reads the others.
+enum eJUMPFLAG {
+	eJUMPFLAG_HOP            = 1 << 0,
+	eJUMPFLAG_FALL           = 1 << 1,
+	eJUMPFLAG_DROP           = 1 << 2,
+	eJUMPFLAG_BACKFLIP       = 1 << 4,
+	eJUMPFLAG_TRICK          = 1 << 5,  // the hop becomes an air trick with enough speed
+	eJUMPFLAG_ACCELERATE     = 1 << 6,  // AccelerateWhileHeld
+	eJUMPFLAG_TAKEOFFPITCH   = 1 << 11, // SetTakeoffPitch
+	eJUMPFLAG_STEER          = 1 << 13,
+	eJUMPFLAG_SAVEDPITCH     = 1 << 14,
+	eJUMPFLAG_RAILFRONTONLY  = 1 << 16,
+	eJUMPFLAG_IGNOREHALFPIPE = 1 << 17
 };
 
 enum CameraMode {

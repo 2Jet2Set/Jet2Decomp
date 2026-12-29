@@ -471,7 +471,7 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		this->playerScore = player->score;
 		this->staminaBonus = player->stamina;
 		this->cansBonus = player->cans;
-		this->itemBonus = (player->heldItem == -1) ? 0 : 300;
+		this->itemBonus = (player->heldItem == ITEM_NONE) ? 0 : 300;
 		this->controllerId = owner->controller;
 		this->padId = owner->pad;
 		this->rank = player->rank;

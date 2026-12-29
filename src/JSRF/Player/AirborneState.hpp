@@ -11,7 +11,7 @@ What AirborneState.cpp needs; the methods are in CPlayer.hpp.
 #include "../../MUSASHI/CurveBase.hpp"
 
 // Tables beside the throw tables of the items (PlayerCombo)
-extern UINT          g_jumpFlags[10];  // flags of SetUpJump by kind of jump
+extern UINT          g_jumpFlags[10];  // eJUMPFLAG, by eJUMP
 extern PlayerContactMethod g_airborneContactMethods[12]; // by the first contact kind of FindPriorityContact
 extern PlayerAngleMethod   g_airborneMoveResultMethods[4]; // by the result of MoveAirborne
 extern PlayerMethod  g_airItemMethods[8];

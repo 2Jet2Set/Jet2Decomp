@@ -449,7 +449,7 @@ enum eGLOBAL {
 	eGLOBAL_ROBOYINGARAGE                  = 425,
 	eGLOBAL_ROBOYEXITTYPE                  = 426,
 
-	eGLOBAL_SELECTEDCHARID                 = 428,
+	eGLOBAL_SELECTEDCHARID                 = 428, // in the pause menu; in the character select the cursor's cell
 	eGLOBAL_CHARACTERLOADING               = 429,
 	eGLOBAL_CHANGECHARACTER                = 430,
 	eGLOBAL_CHARACTERSELECTRESULT          = 431, // 1 confirmed, 2 cancelled

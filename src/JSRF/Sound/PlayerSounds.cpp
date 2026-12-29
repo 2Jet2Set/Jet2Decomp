@@ -421,7 +421,7 @@ int CPlayer::LandOnGround() {
 // Address: 0x000A2660
 // Status: matching
 int CPlayer::LeaveWallride() {
-	Jump(6);
+	Jump(eJUMP_FALLOFFWALL);
 	return 1;
 }
 
@@ -470,11 +470,11 @@ int CPlayer::UpdateWallride() {
 		}
 	} else {
 		if (GetButtons() & ePLAYERBUTTON_JUMPPRESSED) {
-			Jump(1);
+			Jump(eJUMP_WALL);
 			return 1;
 		}
 		if ((int)this->wallrideTimer <= 0) {
-			Jump(6);
+			Jump(eJUMP_FALLOFFWALL);
 		} else {
 			useItem(1);
 			ClampSpeed();
@@ -489,11 +489,11 @@ int CPlayer::UpdateWallride() {
 // Status: matching
 int CPlayer::TickWallride() {
 	if (GetButtons() & ePLAYERBUTTON_JUMPPRESSED) {
-		Jump(1);
+		Jump(eJUMP_WALL);
 		return 1;
 	}
 	if ((int)this->wallrideTimer <= 0) {
-		Jump(6);
+		Jump(eJUMP_FALLOFFWALL);
 		return 1;
 	}
 	useItem(1);

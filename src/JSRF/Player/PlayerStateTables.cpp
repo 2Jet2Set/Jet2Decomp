@@ -41,15 +41,16 @@ Motion * CPlayer::EntryAnimation(int animationId, int ignoreTired) {
 // Address: 0x000A01A0
 // Status: matching
 int CPlayer::EntryAnimationIndex(int animationId) {
-	int index;
 	if (animationId >= 0) {
-		if ((this->stamina >= this->stats->tiredStamina && this->tiredTimer <= 0) || (index = g_playerAnimEntries[animationId].tiredFileIndex) < 0) {
-			return g_playerAnimEntries[animationId].fileIndex;
+		if (this->stamina < this->stats->tiredStamina || this->tiredTimer > 0) {
+			int index = g_playerAnimEntries[animationId].tiredFileIndex;
+			if (index >= 0) {
+				return index;
+			}
 		}
-	} else {
-		index = -1;
+		return g_playerAnimEntries[animationId].fileIndex;
 	}
-	return index;
+	return -1;
 }
 
 // Address: 0x000A01F0

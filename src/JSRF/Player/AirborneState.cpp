@@ -466,9 +466,7 @@ void CPlayer::UpdateAir() {
 	}
 }
 
-// Starts a jump. flags says what it sets up: 1 a hop, or with 0x20 and enough speed an air trick; 2 the fall,
-// 4 the jump off a wall, 0x10 the backflip off a vertical grind, 0x2000 the steering, 0x800 SetTakeoffPitch,
-// 0x40 AccelerateWhileHeld, 0x4000 the saved pitch, 0x10000 railFrontOnly, 0x20000 ignoreHalfpipe.
+// Starts a jump; flags are eJUMPFLAG.
 // Address: 0x0009AA70
 // Status: matching
 void CPlayer::SetUpJump(UINT flags) {
@@ -490,10 +488,10 @@ void CPlayer::SetUpJump(UINT flags) {
 	this->airComboTimer = 0;
 	this->minAirComboTime = 0;
 	this->maxAirComboTime = 0;
-	if (flags & 1) {
+	if (flags & eJUMPFLAG_HOP) {
 		g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, 6, 0);
 		float speed = this->speedForwards < 0.0f ? -this->speedForwards : this->speedForwards;
-		if (speed > this->stats->move[0].trickJumpThresh && (flags & 0x20)) {
+		if (speed > this->stats->move[0].trickJumpThresh && (flags & eJUMPFLAG_TRICK)) {
 			this->airComboOpen = 1;
 			this->airAnim = NextJumpTrickAnimation();
 			this->minAirComboTime = 0x2D;
@@ -580,7 +578,7 @@ void CPlayer::SetUpJump(UINT flags) {
 		this->airPhase = 0;
 		this->airState = 0;
 	}
-	if (flags & 2) {
+	if (flags & eJUMPFLAG_FALL) {
 		PlayerStats * s = this->stats;
 		SetFallCurve(s->jumpHeight, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
 		this->airPhase = 1;
@@ -589,14 +587,14 @@ void CPlayer::SetUpJump(UINT flags) {
 		this->airAnim = 0x7E;
 		this->requestedAnimation = 0x7E;
 	}
-	if (flags & 4) {
+	if (flags & eJUMPFLAG_DROP) {
 		this->airState = 1;
 		PlayerStats * s = this->stats;
 		this->airPhase = 2;
 		SetFallCurve(s->jumpHeight, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
 		this->requestedAnimation = 0xA0;
 	}
-	if (flags & 0x10) {
+	if (flags & eJUMPFLAG_BACKFLIP) {
 		vAdd(&this->position, &this->railNormal);
 		this->flipPlaying = 1;
 		PlayerStats * s = this->stats;
@@ -618,7 +616,7 @@ void CPlayer::SetUpJump(UINT flags) {
 		this->requestedAnimation = this->airAnim;
 		playShortVoice();
 	}
-	if (flags & 0x2000) {
+	if (flags & eJUMPFLAG_STEER) {
 		if (this->speedForwards < 0.0f) {
 			if (this->slopeAngle < -this->params->slopeLimit) {
 				this->steepTakeoff = 1;
@@ -634,22 +632,22 @@ void CPlayer::SetUpJump(UINT flags) {
 			this->airPhase = 2;
 		}
 	}
-	if (flags & 0x10000) {
+	if (flags & eJUMPFLAG_RAILFRONTONLY) {
 		this->railFrontOnly = 1;
 	}
-	if (flags & 0x20000) {
+	if (flags & eJUMPFLAG_IGNOREHALFPIPE) {
 		this->ignoreHalfpipe = 1;
 	}
-	if (flags & 0x800) {
+	if (flags & eJUMPFLAG_TAKEOFFPITCH) {
 		SetTakeoffPitch();
 	}
-	if (flags & 0x40) {
+	if (flags & eJUMPFLAG_ACCELERATE) {
 		AccelerateWhileHeld();
 	}
-	if (flags & 0x2000) {
+	if (flags & eJUMPFLAG_STEER) {
 		TurnToStick();
 	}
-	if (flags & 0x4000) {
+	if (flags & eJUMPFLAG_SAVEDPITCH) {
 		this->pitch = this->savedPitch;
 	}
 	this->bodyPoint5 = this->position;
@@ -701,7 +699,7 @@ void CPlayer::UpdateAirFrame() {
 // Status: matching
 void CPlayer::UpdateIdleFrame() {
 	this->requestedAnimation = 3;
-	((CPlayerInput *)getParentAction())->state = 0;
+	((CPlayerInput *)getParentAction())->state = ePLAYERINPUT_PAD;
 }
 
 // Address: 0x0009B2B0

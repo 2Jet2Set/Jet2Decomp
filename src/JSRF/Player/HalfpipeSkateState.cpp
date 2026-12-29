@@ -58,7 +58,7 @@ void CPlayer::UpdateHalfpipeSkateState() {
 				halfpipeAir();
 				break;
 			}
-			Jump(0);
+			Jump(eJUMP_GROUND);
 		} else if (IsOnHalfpipe()) {
 			ContinueHalfpipeSkate();
 			this->leavingHandplant = 0;
@@ -71,7 +71,7 @@ void CPlayer::UpdateHalfpipeSkateState() {
 			halfpipeAir();
 			break;
 		}
-		Jump(5);
+		Jump(eJUMP_FALL);
 		break;
 	}
 }

@@ -17,8 +17,14 @@ struct CarryEntry {
 };
 
 struct CCarriedBall {
+	enum {
+		STATE_FREE,
+		STATE_PASSED,  // on its way to a team mate
+		STATE_CARRIED
+	};
+
 	DWORD          active;          // 0x04, set by Activate, read by IsActive
-	int            state;           // 0x08, 2: carried by a player; read by GetState
+	int            state;           // 0x08
 	D3DVECTOR      position;        // 0x0C, where the object is
 	int            unused_0x18;       // 0x18, -1 after the reset, never read
 	UINT           controllerIndex; // 0x1C, of the carrier
@@ -33,7 +39,7 @@ struct CCarriedBall {
 
 	CCarriedBall() {
 		this->active = 0;
-		this->state = 0;
+		this->state = STATE_FREE;
 		this->position.x = 0.0f;
 		this->position.y = 0.0f;
 		this->position.z = 0.0f;

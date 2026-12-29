@@ -165,7 +165,7 @@ void CRaceMarkers::Exec0Default() {
 					}
 				}
 			}
-		} else if (g_CarriedBall.GetState() == 0) {
+		} else if (g_CarriedBall.GetState() == CCarriedBall::STATE_FREE) {
 			this->carrierProgress = -1.0f;
 			this->carrierPlayer = -1;
 			this->carrierTeam = -1;

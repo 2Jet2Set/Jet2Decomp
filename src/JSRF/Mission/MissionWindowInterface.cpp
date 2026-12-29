@@ -323,7 +323,7 @@ void __cdecl OpenBars(float frames);
 // Status: matching
 // Shows a countdown in the window of a player: args[0] is the player (0-3), args[1] the mode (0-2).
 void ShowPlayerCountdown(CmdArg * args) {
-	CActBase * player = g_lpActMan->GetAction((eACTID)(args[0].i + 0xC));
+	CActBase * player = g_lpActMan->GetAction((eACTID)(args[0].i + eACTID_PLAYERINPUT_MIN));
 	if (player != NULL) {
 		CActBase * camera = g_lpActMan->GetAction(((CPlayerInput *)player)->cameraActID);
 		if (camera != NULL && (UINT)args[1].i <= 2) {
@@ -336,7 +336,7 @@ void ShowPlayerCountdown(CmdArg * args) {
 // Status: matching
 // Shows or hides the caption of part 7 in the window of a player (args[0]); only for args[1] 0.
 void __cdecl SetPlayerOverlay0(CmdArg * args, int flag) {
-	CActBase * player = g_lpActMan->GetAction((eACTID)(args[0].i + 0xC));
+	CActBase * player = g_lpActMan->GetAction((eACTID)(args[0].i + eACTID_PLAYERINPUT_MIN));
 	if (player != NULL) {
 		CActBase * camera = g_lpActMan->GetAction(((CPlayerInput *)player)->cameraActID);
 		if (camera != NULL && args[1].i == 0) {

@@ -3719,7 +3719,7 @@ void CMission::UpdateProfKCommentary() {
 		}
 		if (lastBallTeam != newTeam) {
 			if (newTeam == -1) {
-				if (g_CarriedBall.GetState() == 0
+				if (g_CarriedBall.GetState() == CCarriedBall::STATE_FREE
 					&& (IsProfKSettingOn(0, 4) || IsProfKSettingOn(3, 4))) {
 					playProfKClipForPlayer(0xAC, 0, 0);
 				}
@@ -3733,7 +3733,7 @@ void CMission::UpdateProfKCommentary() {
 			}
 		}
 		ballState = g_CarriedBall.GetState();
-		if (ballState != 1) {
+		if (ballState != CCarriedBall::STATE_PASSED) {
 			lastBallTeam = newTeam;
 		}
 	}

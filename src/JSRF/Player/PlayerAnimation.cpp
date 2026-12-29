@@ -106,7 +106,6 @@ void CPlayer::LoadCharacterFiles(UINT charId) {
 	this->scratchPoseD = NewAnimation(animation, 1);
 	PoseTreeAtTime(this->models[0]->meshes, this->scratchPoseD, 0, animation, 0.0f);
 }
-#undef PART_AT
 
 // Frees the poses that LoadCharacterFiles made.
 

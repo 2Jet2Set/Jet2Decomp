@@ -996,9 +996,9 @@ void CPlayer::dropBall() {
 	direction.x = 0.0f;
 	direction.y = 1.0f;
 	direction.z = 0.0f;
-	if (this->heldItem == 10) {
+	if (this->heldItem == ITEM_BALL) {
 		g_CarriedBall.ThrowBall(this->controllerIndex, -1, &this->attachPointsWorld[ePLAYERPOINT_THROW], &direction, this->bodyPoints, 2);
-		this->heldItem = -1;
+		this->heldItem = ITEM_NONE;
 	}
 }
 
@@ -1010,7 +1010,7 @@ void CPlayer::ThrowHeldBall() {
 	forward.x = 0.0f;
 	forward.y = 0.0f;
 	forward.z = 1.0f;
-	if (this->heldItem == 10) {
+	if (this->heldItem == ITEM_BALL) {
 		PushIdentityMatrix();
 		RotateX(this->angles[0]);
 		RotateZ(this->angles[2]);
@@ -1018,21 +1018,21 @@ void CPlayer::ThrowHeldBall() {
 		TransformNormal(&direction.x, &forward.x);
 		PopMatrix();
 		g_CarriedBall.ThrowBall(this->controllerIndex, -1, &this->attachPointsWorld[ePLAYERPOINT_THROW], &direction, this->bodyPoints, 3);
-		this->heldItem = -1;
+		this->heldItem = ITEM_NONE;
 	}
 }
 
 // Address: 0x00092910
 // Status: matching
 void CPlayer::PassBall(int controllerIndex, int team) {
-	if (controllerIndex != -1 && this->heldItem == 10) {
-		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(controllerIndex + 0xC));
+	if (controllerIndex != -1 && this->heldItem == ITEM_BALL) {
+		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(controllerIndex + eACTID_PLAYERINPUT_MIN));
 		if (state != NULL) {
 			CPlayer * other = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 			if (other != NULL && other->movementState != MOVESTATE_DEAD) {
-				other->heldItem = 10;
-				this->heldItem = -1;
-				g_CarriedBall.SetState(1);
+				other->heldItem = ITEM_BALL;
+				this->heldItem = ITEM_NONE;
+				g_CarriedBall.SetState(CCarriedBall::STATE_PASSED);
 				g_CarriedBall.PickUp(controllerIndex, team);
 				return;
 			}

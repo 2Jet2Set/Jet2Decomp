@@ -74,7 +74,7 @@ int CPlayer::UpdateSkateActions(int afterContact) {
 		}
 	}
 	if (GetButtons() & ePLAYERBUTTON_JUMPPRESSED) {
-		Jump(0);
+		Jump(eJUMP_GROUND);
 		return 0;
 	}
 	if (IsOnHalfpipe()) {
@@ -129,7 +129,7 @@ int CPlayer::UpdateSkateActions(int afterContact) {
 // Address: 0x000A0B20
 // Status: matching
 int CPlayer::SkateOffEdge() {
-	Jump(5);
+	Jump(eJUMP_FALL);
 	return 1;
 }
 

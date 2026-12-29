@@ -149,7 +149,7 @@ void CBall::ResolveCollision() {
 		this->Bounce(hit, isStageHit);
 		if (this->flags & FLAG_HOMING) {
 			this->flags &= ~FLAG_HOMING;
-			g_CarriedBall.SetState(0);
+			g_CarriedBall.SetState(CCarriedBall::STATE_FREE);
 		}
 	}
 	this->prevPosition = this->position;

@@ -86,7 +86,7 @@ CPickupList::CPickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, OffC
 				this->allocatedPickups[i].query.mask2 = 1 << eCOLLIDERTYPE_TAKESSTAMINACANS;
 				this->allocatedPickups[i].query.collider->parts->type = eCOLLIDERTYPE_STAMINACAN;
 				break;
-			case 4:
+			case ePICKUP_UNUSED:
 				this->allocatedPickups[i].query.mask1 = 1 << eCOLLIDERTYPE_VSITEM;
 				this->allocatedPickups[i].query.mask2 = 1 << eCOLLIDERTYPE_TAKESVSITEMS;
 				this->allocatedPickups[i].query.collider->parts->type = eCOLLIDERTYPE_VSITEM;
@@ -165,7 +165,7 @@ void CPickupList::Exec1Default() {
 				case ePICKUP_REDCAN2:
 					AdvanceMotionFrame(g_miscFile4Pointers[2], &this->allocatedPickups[i].model0Frame, 0.5f, FALSE);
 					break;
-				case 4:
+				case ePICKUP_UNUSED:
 					AdvanceMotionFrame(g_miscFile4Pointers[1], &this->allocatedPickups[i].model0Frame, 0.5f, FALSE);
 					break;
 				case ePICKUP_VSITEM:
@@ -256,7 +256,7 @@ void CPickupList::DrawListDefault(unsigned phase) {
 							this->allocatedPickups[i].drawn = TRUE;
 						}
 						break;
-					case 4:
+					case ePICKUP_UNUSED:
 						if (GetFadeInView(&g_miscFile1Pointers[2]->alphaOverride)) {
 							g_miscFile1Pointers[2]->stage1VOffset = this->allocatedPickups[i].light;
 							g_miscFile1Pointers[2]->Draw(g_miscFile4Pointers[1], this->allocatedPickups[i].model0Frame);
@@ -307,15 +307,16 @@ int CActBase::GetFadeInView(float * out) {
 	D3DVECTOR4 v = { 0.0f, 0.0f, 0.0f, 5.0f };
 
 	TransformVertex(&v.x, NULL);
-	if (!(v.z > 500.0f)) {
-		if (g_pMGameGLInterface->SphereVisibility(&v)) {
-			if (v.z < 450.0f) {
-				*out = 1.0f;
-				return TRUE;
-			}
-			*out = (500.0f - v.z) * 0.02f;
+	if (v.z > 500.0f) {
+		return FALSE;
+	}
+	if (g_pMGameGLInterface->SphereVisibility(&v)) {
+		if (v.z < 450.0f) {
+			*out = 1.0f;
 			return TRUE;
 		}
+		*out = (500.0f - v.z) * 0.02f;
+		return TRUE;
 	}
 	return FALSE;
 }

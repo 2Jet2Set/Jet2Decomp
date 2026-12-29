@@ -18,7 +18,7 @@ int g_ballThrowKinds[4] = {
 // Nobody carries the ball, and it goes back to the zero point.
 void CCarriedBall::Reset() {
 	this->active = 0;
-	this->state = 0;
+	this->state = STATE_FREE;
 	this->position.x = 0.0f;
 	this->position.y = 0.0f;
 	this->position.z = 0.0f;
@@ -57,10 +57,10 @@ DWORD CCarriedBall::GetState() {
 
 // Address: 0x000149F0
 // Status: matching
-// 0: nobody carries it, and the carrier is forgotten; 1: on its way to a team mate; 2: carried
+// STATE_FREE forgets the carrier too.
 void CCarriedBall::SetState(int newState) {
 	this->state = newState;
-	if (newState == 0) {
+	if (newState == STATE_FREE) {
 		this->team = -1;
 	}
 }
@@ -69,7 +69,7 @@ void CCarriedBall::SetState(int newState) {
 // Status: matching
 // Where the ball is, unless it is carried.
 BOOL CCarriedBall::GetPosition(D3DVECTOR * out) {
-	if (this->state == 2) {
+	if (this->state == STATE_CARRIED) {
 		return FALSE;
 	}
 	*out = this->position;
@@ -98,10 +98,10 @@ void CCarriedBall::SetPositionOnly(D3DVECTOR * point) {
 // Gives the ball to the player with the controller index. A new team's players are noted, the carrier's with
 // the lap and section it is on. FALSE when it is carried already.
 BOOL CCarriedBall::PickUp(int controllerIndex, int team) {
-	if (this->state == 2) {
+	if (this->state == STATE_CARRIED) {
 		return FALSE;
 	}
-	this->state = 2;
+	this->state = STATE_CARRIED;
 	this->controllerIndex = controllerIndex;
 	if (this->team == team) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(controllerIndex + eACTID_PLAYERINPUT_MIN));
@@ -151,7 +151,7 @@ BOOL CCarriedBall::PickUp(int controllerIndex, int team) {
 // Status: matching
 // The carrier's controller index and team, if the ball is carried.
 BOOL CCarriedBall::GetCarrier(int * controllerIndex, int * team) {
-	if (this->state == 2) {
+	if (this->state == STATE_CARRIED) {
 		*controllerIndex = this->controllerIndex;
 		*team = this->team;
 		return TRUE;
@@ -163,7 +163,7 @@ BOOL CCarriedBall::GetCarrier(int * controllerIndex, int * team) {
 // Status: matching
 // Whether the player with the controller index carries the ball.
 BOOL CCarriedBall::IsCarriedBy(int controllerIndex) {
-	if (this->state == 2 && controllerIndex == this->controllerIndex) {
+	if (this->state == STATE_CARRIED && controllerIndex == this->controllerIndex) {
 		return TRUE;
 	}
 	return FALSE;
@@ -173,7 +173,7 @@ BOOL CCarriedBall::IsCarriedBy(int controllerIndex) {
 // Status: matching
 // Whether the team carries the ball.
 BOOL CCarriedBall::IsCarriedByTeam(int team) {
-	if (this->state == 2 && team == this->team) {
+	if (this->state == STATE_CARRIED && team == this->team) {
 		return TRUE;
 	}
 	return FALSE;
@@ -183,7 +183,7 @@ BOOL CCarriedBall::IsCarriedByTeam(int team) {
 // Status: matching
 // As GetCarrier, once the carrier has moved a whole lap length.
 BOOL CCarriedBall::GetCarrierAfterLap(int * controllerIndex, int * team) {
-	if (this->state == 2 && this->progress >= g_RacePathManager.getLapLength()) {
+	if (this->state == STATE_CARRIED && this->progress >= g_RacePathManager.getLapLength()) {
 		*controllerIndex = this->controllerIndex;
 		*team = this->team;
 		return TRUE;
@@ -197,7 +197,7 @@ BOOL CCarriedBall::GetCarrierAfterLap(int * controllerIndex, int * team) {
 // otherwise it is let go.
 int CCarriedBall::ThrowBall(UINT controllerIndex, int receiverIndex, D3DVECTOR * position, D3DVECTOR * direction, D3DVECTOR * previousPosition, int mode) {
 	CBall * action = (CBall *)g_lpActMan->GetAction(eACTID_BALL);
-	if (this->state != 2 || action == NULL || controllerIndex != this->controllerIndex) {
+	if (this->state != STATE_CARRIED || action == NULL || controllerIndex != this->controllerIndex) {
 		return 0;
 	}
 	CPlayerInput * carrierState = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(controllerIndex + eACTID_PLAYERINPUT_MIN));
@@ -214,15 +214,15 @@ int CCarriedBall::ThrowBall(UINT controllerIndex, int receiverIndex, D3DVECTOR *
 			CPlayer * receiver = (CPlayer *)g_lpActMan->GetAction(receiverState->childActID);
 			if (receiver != NULL && carrier->team == receiver->team) {
 				action->Throw(g_ballThrowKinds[0], position, direction, previousPosition, receiver->m_ActID);
-				this->state = 1;
+				this->state = STATE_PASSED;
 				return 1;
 			}
 		}
 		action->Throw(g_ballThrowKinds[1], position, direction, previousPosition, eACTID_NOTINDEXED);
-		this->state = 0;
+		this->state = STATE_FREE;
 	} else {
 		action->Throw(g_ballThrowKinds[mode], position, direction, previousPosition, eACTID_NOTINDEXED);
-		this->state = 0;
+		this->state = STATE_FREE;
 	}
 	this->team = -1;
 	return 1;
@@ -233,7 +233,7 @@ int CCarriedBall::ThrowBall(UINT controllerIndex, int receiverIndex, D3DVECTOR *
 // Moves the carrier on to a section of the race path and adds the way there, the shorter one round the lap,
 // to its progress.
 void CCarriedBall::MoveToSection(int section) {
-	if (this->state == 2) {
+	if (this->state == STATE_CARRIED) {
 		if (section != this->section) {
 			int delta = section - this->section;
 			int lap = g_RacePathManager.getLapLength();

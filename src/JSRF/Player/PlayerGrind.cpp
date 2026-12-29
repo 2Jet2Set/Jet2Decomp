@@ -53,10 +53,10 @@ void CPlayer::DispatchGrindOnWall(int index) {
 // Status: matching
 int CPlayer::FallOffRail() {
 	if (this->verticalGrind != 0) {
-		Jump(3);
+		Jump(eJUMP_BACKFLIP);
 		return 1;
 	}
-	Jump(5);
+	Jump(eJUMP_FALL);
 	return 1;
 }
 
@@ -64,7 +64,7 @@ int CPlayer::FallOffRail() {
 // Status: matching
 int CPlayer::BumpOffRail() {
 	this->slopeAngle = 0;
-	Jump(9);
+	Jump(eJUMP_DROPOFFRAIL);
 	return 1;
 }
 
@@ -238,14 +238,14 @@ void CPlayer::UpdateGrindFrame() {
 int CPlayer::UpdateGrind() {
 	if (this->dead != 0) {
 		this->skipRailSearch = 1;
-		Jump(5);
+		Jump(eJUMP_FALL);
 		return 1;
 	}
 	if (this->hasBackTag != 0) {
 		CSysTagManagerChild * tag = g_lpTagManager.FindTag(this->backTagId);
 		if (tag != NULL && tag->stamina <= 0.0f) {
 			this->skipRailSearch = 1;
-			Jump(5);
+			Jump(eJUMP_FALL);
 			return 1;
 		}
 	}
@@ -272,10 +272,10 @@ int CPlayer::UpdateGrind() {
 	}
 	if (GetButtons() & ePLAYERBUTTON_JUMPPRESSED) {
 		if (this->verticalGrind != 0) {
-			Jump(3);
+			Jump(eJUMP_BACKFLIP);
 			return 1;
 		}
-		Jump(2);
+		Jump(eJUMP_RAIL);
 		return 1;
 	}
 	if ((GetButtons() & ePLAYERBUTTON_SLIDEPRESSED) && (this->railFlags & eGRINDPATH_LIP) && this->speedForwards > 0.0f && LandOnGrindSurface()) {
@@ -375,7 +375,7 @@ done:
 		if (this->grindStopFrames < 0) {
 			this->slopeAngle = 0;
 			this->skipRailSearch = 1;
-			Jump(9);
+			Jump(eJUMP_DROPOFFRAIL);
 		}
 	} else {
 		this->grindStopFrames = 12;
