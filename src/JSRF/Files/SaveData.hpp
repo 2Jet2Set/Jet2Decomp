@@ -66,8 +66,8 @@ struct sdData {
 	DWORD m_dwTagState[16][80][2];
 
 	struct sdSettings {
-		float    m_fVolumeMusic;
-		float    m_fVolumeSfx;
+		DWORD    m_dwVolumeMusic; // the bits of a float
+		DWORD    m_dwVolumeSfx;
 		BOOL     m_bRumbleEnabled;
 		unsigned unused_0x0C[29];
 	} m_Settings;

@@ -507,16 +507,15 @@ void CSaveData::SetTagCovered(DWORD dwStageId, DWORD dwTagIndex, BOOL bRivalTag,
 // Address: 0x0003A4A0
 // Status: matching
 void CSaveData::SetVolumeSettings(float fVolMusic, float fVolSfx) {
-	this->m_SaveData.m_Settings.m_fVolumeMusic = fVolMusic;
-	this->m_SaveData.m_Settings.m_fVolumeSfx = fVolSfx;
-
+	this->m_SaveData.m_Settings.m_dwVolumeMusic = *(DWORD *)&fVolMusic;
+	this->m_SaveData.m_Settings.m_dwVolumeSfx = *(DWORD *)&fVolSfx;
 }
 
 // Address: 0x0003A4C0
 // Status: matching
 void CSaveData::GetVolumeSettings(float * lpfOutMusic, float * lpfOutSfx) {
-	*lpfOutMusic = m_SaveData.m_Settings.m_fVolumeMusic;
-	*lpfOutSfx = m_SaveData.m_Settings.m_fVolumeSfx;
+	*lpfOutMusic = *(float *)&m_SaveData.m_Settings.m_dwVolumeMusic;
+	*lpfOutSfx = *(float *)&m_SaveData.m_Settings.m_dwVolumeSfx;
 }
 
 // Address: 0x0003A4E0
@@ -942,11 +941,8 @@ void CSaveData::ResetTimer(eTIMER Timer) {
 
 // Address: 0x0003AED0
 // Status: matching
-// Quality: stand-in (the default volumes stored as the bits of a float local through DWORD casts)
-// The default volumes go through one float local whose bits are copied (the
-// original stores 0.85f, loads it, then reuses the same stack slot for 1.0f).
-// A call to SetVolumeSettings, an inline copy of it or plain float stores all
-// give different code: a call, or immediate stores. The soul loops are plain
+// The default volumes go through one float: the settings hold the bits, and the
+// second value reuses the stack slot of the first. The soul loops are plain
 // loops (VC7 unrolls them by ten) with the word index and bit computed first;
 // the spawned/collected/held statement order decides which array is kept in a
 // register. The tech high score is indexed with j (known to be 1 in that case),
@@ -1006,9 +1002,9 @@ void CSaveData::Reset() {
 
 	// Default settings
 	float fVolume = 0.85f;
-	*(DWORD *)&m_SaveData.m_Settings.m_fVolumeMusic = *(DWORD *)&fVolume;
+	m_SaveData.m_Settings.m_dwVolumeMusic = *(DWORD *)&fVolume;
 	fVolume = 1.0f;
-	*(DWORD *)&m_SaveData.m_Settings.m_fVolumeSfx = *(DWORD *)&fVolume;
+	m_SaveData.m_Settings.m_dwVolumeSfx = *(DWORD *)&fVolume;
 	m_SaveData.m_Settings.m_bRumbleEnabled = TRUE;
 	m_SaveData.m_dwGarageMusic = 0x1e;
 
