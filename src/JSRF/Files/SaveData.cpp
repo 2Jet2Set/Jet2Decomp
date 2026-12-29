@@ -11,12 +11,9 @@ Save data and closely-related runtime data.
 #include "../Sound/CTrtADXStreamManagerXbox.hpp" // eSONG
 #include "../../MUSASHI/MMath.hpp" // Random
 
-// The 0x50-byte key in front of the scrambled save data. The checksum counts
-// the set bits of the scrambled bytes in each of the eight lanes. The rotate
-// bytes (sign is the direction, the low three bits of the magnitude the
-// amount) are indexed by destination offset. The lane and bit tables are
-// permutations of 0..7 that move bytes within each aligned group of eight and
-// bits within each byte.
+// The key in front of the scrambled save data. In every group of eight bytes m_ucLane says where each byte goes, and
+// m_ucBit in what order its bits are; m_ucRotate says by how many bits it is turned, to the left if negative.
+// m_dwChecksum counts the set bits of the scrambled bytes, one count for each of the eight places in a group.
 struct SSaveKey {
 	DWORD         m_dwChecksum[8];
 	unsigned char m_ucRotate[32];
@@ -145,11 +142,8 @@ UINT CSaveData::GetReturnMissionNo() {
 
 // Address: 0x00039B50
 // Status: matching
-// The original has no default case: the unreachable default path loads the
-// uninitialized lpFlags from its stack home, so this source must not give the
-// switch a default (compiler warning C4701, as in the original). bCondition
-// must be declared after dwIndex and dwList, and the shift must use dwIndex,
-// or the registers differ (docs/smilebit.md).
+// Whether a flag has the state asked for. dwCond holds the list, the flag's number and the state. The switch has no
+// default, as in the original (warning C4701).
 BOOL CSaveData::CheckFlagCondition(DWORD dwCond) {
 	UINT dwIndex = (dwCond >> 3) & 0xffff;
 	DWORD dwList = dwCond & 7;
@@ -180,10 +174,7 @@ BOOL CSaveData::CheckFlagCondition(DWORD dwCond) {
 
 // Address: 0x00039BE0
 // Status: matching
-// As in CheckFlagCondition the original has no default case (a second
-// `cmp esi, 3` range check and an unreachable load of the uninitialized
-// lpFlags, warning C4701). bCondition is declared last for the original
-// registers.
+// Sets or clears a flag. dwFlagVal is made up as in CheckFlagCondition.
 void CSaveData::WriteStateFlag(DWORD dwFlagVal) {
 	UINT dwIndex = (dwFlagVal >> 3) & 0xffff;
 	DWORD dwList = dwFlagVal & 7;
@@ -416,9 +407,6 @@ DWORD CSaveData::GetTotalSoulsInStage(DWORD dwStageId) {
 
 // Address: 0x0003A130
 // Status: matching
-// The soul index is written i * 32 + bit with i counting words; a running
-// soul-id loop variable (i += 32) lets the compiler strength-reduce the table
-// address, which the original does not.
 DWORD CSaveData::GetHeldSoulsInStage(DWORD dwStageId) {
 	DWORD dwStageIndex = g_stageIdToStageIndex[
 		(dwStageId & 0xffff) % 10 + ((dwStageId >> 0x10) % 10) * 10
@@ -490,14 +478,12 @@ void CSaveData::SetTagState(DWORD dwStageId, DWORD dwTagIndex, BOOL bRivalTag, D
 
 // Address: 0x0003A400
 // Status: matching
-// The ten-field replication is a loop (fully unrolled by the compiler). The
-// equivalent single OR expression compiles to the same instructions but with
-// dwTagIndex in edi and the tag state in ebx instead of ebx and esi.
+// Marks all of a tag as painted by one gang or player.
 void CSaveData::SetTagCovered(DWORD dwStageId, DWORD dwTagIndex, BOOL bRivalTag, DWORD dwGangOrPlayer) {
 	if (dwTagIndex != 0xffffffff) {
 		DWORD dwGangBits = dwGangOrPlayer & 7;
 
-		// copy dwGangBits into each of the ten 3-bit fields of the tag state
+		// Each of a tag's ten parts has three bits
 		DWORD dwTagState = 0;
 		for (int i = 0; i < 10; i++) dwTagState = (dwTagState << 3) | dwGangBits;
 
@@ -600,9 +586,7 @@ DWORD CSaveData::CountNoiseTanksDone() {
 
 // Address: 0x0003A690
 // Status: matching
-// The two switch arms are identical but separate in the original (one per
-// comparison direction, as in AddHighScore). The score pointer is formed before
-// the output is cleared, or the clear moves ahead of the index computation.
+// Reads one of the five best scores. TRUE if it is the one that was added last.
 BOOL CSaveData::GetHighScore(DWORD dwStageId, eTESTRUN Type, DWORD dwRank, STestRunScoreUnpacked * lpOut) {
 	DWORD dwStageIndex = g_stageIdToStageIndex[
 		(dwStageId & 0xffff) % 10 + ((dwStageId >> 0x10) % 10) * 10
@@ -729,15 +713,13 @@ void CSaveData::IncreasePlaytime() {
 // Address: 0x0003A910
 // Status: matching
 DWORD CSaveData::GetSaveDataSize() {
-	// The key, the save data, and 8 more bytes (why extra?)
+	// The key, the save data and the 8 bytes behind it that are scrambled with it
 	return sizeof(SSaveKey) + sizeof this->m_SaveData + 0x8;
 }
 
 // Address: 0x0003A920
 // Status: matching
-// The bit permutation is a loop (unrolled by VC7, computed in 32 bits before the bounds
-// check, with key.m_ucBit[7..4] hoisted to stack temporaries); written as one expression
-// it is sunk into the if and narrowed to byte operations.
+// Unscrambles a save into the scratch pad and takes it over if its checksums are right. TRUE if they are not.
 BOOL CSaveData::Decode(void * lpvSaveData) {
 	SSaveKey key = *(SSaveKey *)lpvSaveData;
 	BYTE * lpbData = (BYTE *)lpvSaveData + sizeof(SSaveKey);
@@ -901,10 +883,8 @@ void CSaveData::GetSaveDescription(SSaveDescription * lpOutDesc) {
 
 // Address: 0x0003AE20
 // Status: matching
-// As in CheckFlagCondition the switch has no default: on an unknown list lpFlags
-// is uninitialized (C4701, as in the original) and the compiler gives it the
-// argument's stack slot as its home, so the default path clears 16 dwords at
-// the address passed in. The parameter is a list-or-pointer union.
+// Clears a list of flags. The switch has no default, as in the original (warning C4701): lpFlags then has FlagList's
+// place on the stack, and the 16 words at that address are cleared.
 void CSaveData::ClearStateFlags(DWORD FlagList) {
 	DWORD * lpFlags;
 	switch (FlagList) {
@@ -945,13 +925,7 @@ void CSaveData::ResetTimer(eTIMER Timer) {
 
 // Address: 0x0003AED0
 // Status: matching
-// The default volumes go through one float: the settings hold the bits, and the
-// second value reuses the stack slot of the first. The soul loops are plain
-// loops (VC7 unrolls them by ten) with the word index and bit computed first;
-// the spawned/collected/held statement order decides which array is kept in a
-// register. The tech high score is indexed with j (known to be 1 in that case),
-// which keeps the (4i + 1) * 5 + k row computation separate from the pointer
-// the other stores use.
+// The state of a new game
 void CSaveData::Reset() {
 	memset(&m_SaveData, 0, sizeof m_SaveData);
 	m_SaveData.m_dwReturnChapterNo = 0;
@@ -1090,8 +1064,6 @@ void CSaveData::SaveDataResetTutorial() {
 
 // Address: 0x0003B5A0
 // Status: matching
-// The high scores are read through a pointer to the scratch save data; indexing
-// g_scratchPad directly makes the compiler address the source relative to `this`.
 void CSaveData::SaveDataResetTestRun() {
 	// Back up to scratch
 	*SCRATCH_SAVE_DATA = m_SaveData;
@@ -1154,8 +1126,6 @@ void CSaveData::SaveDataRestoreTutorial() {
 
 // Address: 0x0003B6F0
 // Status: matching
-// The high scores are read through a pointer to the scratch save data; indexing
-// g_scratchPad directly makes the compiler address the source relative to `this`.
 void CSaveData::SaveDataRestoreTestRun() {
 	// Back up to scratch
 	*SCRATCH_SAVE_DATA = m_SaveData;
@@ -1187,12 +1157,7 @@ void CSaveData::SaveDataRestoreVsMission() {
 	m_SaveData = m_SaveBack;
 }
 
-// The destructor and the constructor of the one object, g_SaveData. Both are
-// expanded where the global is made and unmade, so they are inline, and they
-// stand outside the class: in it, the scalar deleting destructor would be the
-// first function of the object. It follows the first of the two and lies in
-// front of AddHighScore, which puts them here, unless AddHighScore itself
-// waited for something behind it.
+// Outside the class, as the deleting destructor lies here and not at the head of the object
 inline CSaveData::~CSaveData() {
 }
 
