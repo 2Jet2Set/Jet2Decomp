@@ -61,7 +61,7 @@ char * EffectFilePath(int id, int kind) {
 // these two in place).
 static inline void parsePart(int kind, ParticleParams * record, FileSectionEntry * part) {
 	switch (kind) {
-	case 0: CopyEffectRecords((EffectRecordFile *)(part + 2), record); break;
+	case 0: CopyEffectRecords((UINT *)(part + 2), record); break;
 	case 1: AssignEffectTextures(record, part); break;
 	case 2: CreateEffectModels(record, part); break;
 	}

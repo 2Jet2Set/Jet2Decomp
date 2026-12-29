@@ -50,13 +50,6 @@ struct CarObject {
 	CarObject *  next;             // 0x6C
 };
 
-// The start of an enemy model file (the header ParseEnemyDat reads)
-struct EnemyModelFile {
-	DWORD pad_0x00[4];
-	UINT  texturesOffset;      // 0x10, a section of texture entries
-	UINT  modelsOffsetOffset;  // 0x14, the offset of the offset of the models section
-};
-
 // Events //////////////////////////////////////////////////////////////////////
 
 #include "../Event/EventData.hpp"

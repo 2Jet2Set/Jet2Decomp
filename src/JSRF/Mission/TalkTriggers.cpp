@@ -33,8 +33,8 @@ float StageBin::ListSorted() {
 	float nearest = 10000.0f;
 	for (; i < this->fileVisuals->count; i++) {
 		if (IsRegionVisible(&g_stageRegions, i)) {
-			for (UINT k = 0; k < ((StageObjectGroup *)this->fileVisuals->groups.p)[i].count; k++) {
-				StageObject * object = &((StageObject *)((StageObjectGroup *)this->fileVisuals->groups.p)[i].objects.p)[k];
+			for (UINT k = 0; k < this->fileVisuals->groups[i].count; k++) {
+				StageObject * object = &this->fileVisuals->groups[i].objects[k];
 				if (object->type == 1 && this->models[object->model].model != NULL) {
 					PushMatrix();
 					MultiMatrix(object->matrix);

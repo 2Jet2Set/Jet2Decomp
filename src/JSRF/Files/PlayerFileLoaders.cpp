@@ -100,7 +100,7 @@ void FileManager::ParseSharedAnims(FileSection * file, LoadedSharedAnims * anims
 			if (entry->size != 0) {
 				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				if (section->first.size != 0) {
-					anims->stats = (PlayerStatsBlock *)((BYTE *)section + section->first.offset);
+					anims->stats = SECTION_DATA(PlayerStatsBlock, section, &section->first);
 					PlayerStatsBlock * stats = anims->stats;
 					if (stats->collider.parts != NULL) {
 						stats->collider.parts = (ColliderSpherePart *)((BYTE *)stats->collider.parts + (UINT)stats);
@@ -146,7 +146,7 @@ void FileManager::ParseSharedAnims(FileSection * file, LoadedSharedAnims * anims
 			if (entry->size != 0) {
 				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				if (section->first.size != 0) {
-					anims->tables = (PlayerTables *)((BYTE *)section + section->first.offset);
+					anims->tables = SECTION_DATA(PlayerTables, section, &section->first);
 					PlayerTables * tables = anims->tables;
 					if (tables->frameFlagLists.count != 0) {
 						for (UINT k = 0; k < tables->frameFlagLists.count; k++) {
@@ -176,7 +176,7 @@ void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character
 			if (entry->size != 0) {
 				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				if (section->first.size != 0) {
-					character->binStats = (PlayerStatsBlock *)((BYTE *)section + section->first.offset);
+					character->binStats = SECTION_DATA(PlayerStatsBlock, section, &section->first);
 					PlayerStatsBlock * stats = character->binStats;
 					if (stats->collider.parts != NULL) {
 						stats->collider.parts = (ColliderSpherePart *)((BYTE *)stats->collider.parts + (UINT)stats);
@@ -222,7 +222,7 @@ void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character
 			if (entry->size != 0) {
 				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				if (section->first.size != 0) {
-					character->binTables = (PlayerTables *)((BYTE *)section + section->first.offset);
+					character->binTables = SECTION_DATA(PlayerTables, section, &section->first);
 					PlayerTables * tables = character->binTables;
 					if (tables->frameFlagLists.count != 0) {
 						for (UINT k = 0; k < tables->frameFlagLists.count; k++) {

@@ -29,7 +29,7 @@ BOOL FileManager::CheckFile27(UINT id) {
 // Address: 0x00033820
 // Status: matching
 // Getter of the file type 27: the address of its members, once it is set.
-void * FileManager::GetFile27(UINT id, UINT y, UINT z) {
+IndexedFile * FileManager::GetFile27(UINT id, UINT y, UINT z) {
 	if (this->file27.done) {
 		return &this->file27;
 	}
@@ -46,7 +46,7 @@ BOOL FileManager::CheckFile28(UINT id) {
 // Address: 0x00033850
 // Status: matching
 // Getter of the file type 28: the address of its members, once it is set.
-void * FileManager::GetFile28(UINT id, UINT y, UINT z) {
+IndexedFile * FileManager::GetFile28(UINT id, UINT y, UINT z) {
 	if (this->file28.done) {
 		return &this->file28;
 	}
@@ -71,7 +71,7 @@ BOOL FileManager::checkProgress(UINT id) {
 // Address: 0x000338A0
 // Status: matching
 // Getter of the Progress file: the three models and the motion, once read.
-void * FileManager::getProgress(UINT id, UINT y, UINT z) {
+ProgressFile * FileManager::getProgress(UINT id, UINT y, UINT z) {
 	if (this->progress.read != 0) {
 		return &this->progress;
 	}

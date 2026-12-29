@@ -370,34 +370,10 @@ extern float g_skinShaderConstants[4];
 // Stage data //////////////////////////////////////////////////////////////////
 
 // Pointers in the stage files are stored as offsets and relocated in place
-// by StageBin::StageBin (OffPtr: CResourceManager.hpp).
+// by StageBin::StageBin.
 
-// Collision data (StageBin::collisions)
-struct CollisionGroup {
-	BYTE   pad_0x00[0x58];
-	OffPtr vertices; // 0x58
-	DWORD  unused_0x5C;
-	OffPtr edges;    // 0x60
-	BYTE   pad_0x64[0x0C];
-};
-struct CollisionSet {
-	BYTE   pad_0x00[0x18];
-	OffPtr groups;     // 0x18, CollisionGroup[]
-	UINT   groupCount; // 0x1C
-};
-struct StageCollisions {
-	OffPtr sets;  // CollisionSet[]
-	UINT   count;
-};
-
-// Rails (StageBin::fileRails): 0x400 lists of offsets to items
-struct RailList {
-	OffPtr items; // OffPtr[]
-	UINT   count;
-};
-struct StageRails {
-	OffPtr lists; // RailList[0x400]
-};
+struct Collisions;     // CSysColiManager.hpp
+struct GrindPathGroup;
 
 // An object of the stage (0x50 bytes)
 struct StageObject {
@@ -408,8 +384,8 @@ struct StageObject {
 	float stage1VOffset;      // given to the model as CModel::+0x5C
 };
 struct StageObjectGroup {
-	OffPtr objects; // StageObject[]
-	UINT   count;
+	StageObject * objects;
+	UINT          count;
 };
 // Zones of a visual region: values near a point, blended out to a radius
 struct ColourZone {   // 0x40 bytes
@@ -450,9 +426,9 @@ struct StageSubRegion {
 // A visual region of the stage (0x154 bytes)
 struct StageVisual {
 	D3DVECTOR bounds[12];     // 0x00, tested with IsInVolume
-	OffPtr    subs;           // 0x90, 0x90 bytes each
+	StageSubRegion * subs;    // 0x90
 	UINT      subCount;       // 0x94
-	OffPtr    visible;        // 0x98, UINT[]: regions visible from here
+	UINT *    visible;        // 0x98, the regions visible from here
 	UINT      visibleCount;   // 0x9C
 	D3DVECTOR direction;      // 0xA0
 	D3DCOLOR  colour;         // 0xAC
@@ -468,21 +444,21 @@ struct StageVisual {
 	float     fogDensity;     // 0xE4
 	DWORD     key100Index;
 	DWORD     key101Index;
-	OffPtr    directionZones; // 0xF0, DirectionZone[]
+	DirectionZone * directionZones; // 0xF0
 	UINT      directionZoneCount;
-	OffPtr    colourZones;    // 0xF8, ColourZone[]
+	ColourZone * colourZones; // 0xF8
 	UINT      colourZoneCount;
-	OffPtr    colourZones2;   // 0x100, ColourZone[]
+	ColourZone * colourZones2; // 0x100
 	UINT      colourZoneCount2;
-	OffPtr    lightZones;     // 0x108, LightZone[]
+	LightZone * lightZones;   // 0x108
 	UINT      lightZoneCount;
 	DWORD     animGroup;
 	BYTE      pad_0x114[0x40];
 };
 struct StageVisuals {
-	OffPtr groups;  // StageObjectGroup[count]
-	OffPtr regions; // StageVisual[count]
-	UINT   count;
+	StageObjectGroup * groups;  // [count]
+	StageVisual *      regions; // [count]
+	UINT               count;
 };
 
 // Header of the stage file
@@ -504,6 +480,16 @@ struct StageModel {
 	BOOL       lighting; // 0x08
 	CModel * model;      // 0x0C
 	int        refs;     // 0x10
+};
+// A model in the file of a model set: this, its textures and the model as a section. A kind of 0 ends the records;
+// the set's own textures follow it (CTextureSlots::ParseTextureList).
+struct StageModelRecord {
+	UINT kind;          // 0x00
+	UINT model;         // 0x04, index into StageBin::models
+	UINT modelSize;     // 0x08, bytes of the section
+	UINT mode;          // 0x0C
+	UINT textureCount;  // 0x10
+	UINT textures[1];   // 0x14
 };
 struct StageModelList {
 	UINT count;
@@ -540,8 +526,8 @@ extern LightSettings g_defaultLightSettings;
 // StageBin (vtable 0x001CC154, 0xC4C bytes)
 struct StageBin {
 	UINT                  modelCnt;     // 0x04
-	StageCollisions * collisions;   // 0x08
-	StageRails *      fileRails;    // 0x0C
+	Collisions *      collisions;   // 0x08
+	GrindPathGroup ** fileRails;    // 0x0C, to 0x400 groups
 	StageVisuals *    fileVisuals;  // 0x10
 	StageModel *      models;       // 0x14
 	StageModelSet *   modelSets;    // 0x18
@@ -563,8 +549,8 @@ struct StageBin {
 	int                   animGroup;
 	StageBinFile *    fileBuf;           // 0xC48
 
-	StageCollisions * GetCollisions();   // the body is CCarriedBall::GetState's, folded with it
-	StageRails * GetRails();             // the body is CSaveData::GetSpawnPosIndex's, folded with it
+	Collisions * GetCollisions();   // the body is CCarriedBall::GetState's, folded with it
+	GrindPathGroup ** GetRails();   // the body is CSaveData::GetSpawnPosIndex's, folded with it
 
 	StageBin(void * stgBinBuf);
 	virtual ~StageBin();
@@ -579,7 +565,7 @@ struct StageBin {
 	void AdvanceBackdropMotions();
 	void DrawSorted();
 	void RadixPass(UINT shift);
-	void LoadModelSet(UINT modelSet, UINT * record);
+	void LoadModelSet(UINT modelSet, StageModelRecord * record);
 	void DrawStatic();
 	void DrawTransparent();
 	void DrawOwnMatrix();

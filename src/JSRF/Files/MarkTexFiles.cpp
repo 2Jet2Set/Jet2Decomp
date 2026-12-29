@@ -205,7 +205,7 @@ DWORD FileManager::checkMarkTex(DWORD id) {
 // Address: 0x00038DD0
 // Status: matching
 // The Mark texture file once it is read.
-void * FileManager::getMarkTex(DWORD id, DWORD y, DWORD z) {
+IndexedFile * FileManager::getMarkTex(DWORD id, DWORD y, DWORD z) {
 	if (this->markTex.done != 0) {
 		return &this->markTex;
 	}

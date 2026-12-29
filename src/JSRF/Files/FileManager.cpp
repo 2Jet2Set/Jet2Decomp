@@ -344,7 +344,7 @@ UINT FileManager::checkMarkPressOrTex(UINT id) {
 
 // Address: 0x0002D470
 // Status: matching
-void * FileManager::getMarkPressOrTex(UINT id, UINT y, UINT z) {
+TagImageFile * FileManager::getMarkPressOrTex(UINT id, UINT y, UINT z) {
 	return &this->tagImage;
 }
 
@@ -421,13 +421,13 @@ BOOL FileManager::ReadCustomTagFile(UINT id) {
 		CloseHandle(hFile);
 		return FALSE;
 	}
-	DWORD header[4];
+	BYTE header[16];
 	memset(header, ' ', sizeof header);
 	DWORD read;
-	if (!ReadFile(hFile, header, 0x10, &read, NULL)) {
+	if (!ReadFile(hFile, header, sizeof header, &read, NULL)) {
 		return FALSE;
 	}
-	UINT kind = *(BYTE *)header;
+	UINT kind = header[0];
 	if (size != g_tagFileLayouts[kind][1] + g_tagFileLayouts[kind][3] + g_tagFileLayouts[kind][2] + 0x37C + g_tagFileLayouts[kind][0]) {
 		CloseHandle(hFile);
 		return FALSE;
@@ -467,7 +467,7 @@ BOOL FileManager::ReadCustomTagFile(UINT id) {
 		return FALSE;
 	}
 	DWORD computed[5];
-	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)header, 0x10) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, header, sizeof header) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		CloseHandle(hFile);
 		return FALSE;
@@ -494,7 +494,7 @@ BOOL FileManager::ReadCustomTagFile(UINT id) {
 		return FALSE;
 	}
 	CloseHandle(hFile);
-	if (((char *)header)[4] == 'J' && ((char *)header)[5] == 'S' && ((char *)header)[6] == 'R' && ((char *)header)[7] == 'F') {
+	if (header[4] == 'J' && header[5] == 'S' && header[6] == 'R' && header[7] == 'F') {
 		for (UINT i = 0; i < g_tagDwordCounts[kind]; i++) {
 			g_customTagPixels[i] = ((DWORD *)g_customTagFileBuf)[i];
 		}
@@ -769,7 +769,7 @@ BOOL FileManager::checkMark(UINT id) {
 
 // Address: 0x0002E1A0
 // Status: matching
-void * FileManager::getMark(UINT id, UINT y, UINT z) {
+MarkFile * FileManager::getMark(UINT id, UINT y, UINT z) {
 	if (this->mark.read != 0) {
 		return &this->mark;
 	}

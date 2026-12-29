@@ -15,6 +15,7 @@ struct CShadowModel;
 struct CClothGrid;
 struct CameraAnim;
 struct EffectRecordList;
+struct EventBinData;
 struct Motion;
 
 // The sound cues of an actor (0x24 bytes)
@@ -184,7 +185,7 @@ struct EventData {
 	DWORD *   textures;
 	DWORD     unused_0xDC;
 	UINT **   partTextures;     // 0xE0, by kind
-	void *    binData;
+	EventBinData * binData;
 	UINT      lineCounts[5];    // 0xE8, by language: the number of lines of the subtitles
 	int *     lineCharacters[5]; // the character of each line (StepSubtitles reads the first of the five)
 	int *     lineStyles[5];    // by language: style of each line (index in g_subtitleBoxes)

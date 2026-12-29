@@ -10,6 +10,12 @@ FileManager's enemy free function and the event file readers.
 #include "../Core/CTextureSlots.hpp"
 #include "../Core/KeyframeAnimation.hpp" // CameraAnimFile
 
+// The first section of an event's .bin: only the settings of the cloths are read
+struct EventBinData {
+	BYTE       unused_0x00[0x1648];
+	PlayerPart cloths[1];           // 0x1648
+};
+
 void freeCurrentFile();
 void RelocateSection(FileSection * file);
 
@@ -970,14 +976,13 @@ static void BindEventMotions(EventData * info, FileSectionEntry * part) {
 // The wind vectors are copied by a three-step loop that VC7 unrolls (the
 // interleaved order of the copies and the zero stores after the last one come
 // from it; written-out stores schedule the zeros earlier).
-// The .bin's 0x250-byte records configure the cloth grids.
 static void CreateClothGrids(EventData * info) {
 	if (info->clothCount > 0) {
 		for (UINT i = 0; i < info->clothCount; i++) {
 			CClothGrid * owned = new CClothGrid((CModel *)info->clothModels[i]);
 			info->clothGrids[i] = owned;
 			owned->MakeGrid();
-			PlayerPart * record = (PlayerPart *)((BYTE *)info->binData + 0x1648 + i * sizeof(PlayerPart));
+			PlayerPart * record = &info->binData->cloths[i];
 			if (record->shown != 0) {
 				owned->gravity = record->gravity;
 				owned->velocityScale = record->velocityScale;
@@ -1024,7 +1029,7 @@ static void parseEventDatEffects(EventData * info, FileSectionEntry * part) {
 			info->effectFiles[i].records = (ParticleParams *)operator new(sizeof(ParticleParams));
 			ParticleParams * effect = info->effectFiles[i].records;
 			memset(effect, 0, sizeof(ParticleParams));
-			CopyEffectRecords((EffectRecordFile *)(entry + 4), effect);
+			CopyEffectRecords((UINT *)(entry + 4), effect);
 			FileSectionEntry * sub = NEXT_ENTRY(entry, entry + 1);
 			AssignEffectTextures(effect, sub);
 			CreateEffectModels(effect, NEXT_ENTRY(entry, sub));
@@ -1150,7 +1155,7 @@ BOOL FileManager::readEvent() {
 	case 3:
 		if (this->FinishRead()) {
 			part = &this->eventFiles[this->eventReader.eventId]->first;
-			info->binData = part + 3;
+			info->binData = (EventBinData *)(part + 3);
 			part = NEXT_ENTRY(this->eventFiles[this->eventReader.eventId], part);
 			BindPartModelTextures(info, part);
 			part = NEXT_ENTRY(this->eventFiles[this->eventReader.eventId], part);

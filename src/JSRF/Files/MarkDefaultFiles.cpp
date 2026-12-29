@@ -35,7 +35,7 @@ BOOL FileManager::checkMarkDefault(UINT id) {
 
 // Address: 0x0002D020
 // Status: matching
-void * FileManager::getMarkDefault(UINT id, UINT y, UINT z) {
+IndexedFile * FileManager::getMarkDefault(UINT id, UINT y, UINT z) {
 	if (this->markDefault.done != FALSE) return &this->markDefault;
 	return NULL;
 }

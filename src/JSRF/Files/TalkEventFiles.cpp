@@ -545,7 +545,7 @@ BOOL FileManager::checkTalkEvent(UINT id) {
 // Address: 0x00038B50
 // Status: matching
 // The talk event with the id (NULL when y is set).
-void * FileManager::getTalkEvent(UINT id, BOOL y, DWORD z) {
+TalkEventNode * FileManager::getTalkEvent(UINT id, BOOL y, DWORD z) {
 	TalkEventNode ** link = &this->talkEvents;
 	for (TalkEventNode * event = *link; event != NULL && event->id != (int)id; event = *link) {
 		link = &event->next;

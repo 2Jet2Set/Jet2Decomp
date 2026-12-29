@@ -9,16 +9,6 @@ struct EffectFileState {
 	FileSection * file; // the .bin
 	BOOL loaded;
 };
-// The settings of an effect as its .dat holds them, one behind the other
-struct EffectRecord {
-	DWORD          unused_0x00;
-	ParticleParams params;
-};
-struct EffectRecordFile {
-	DWORD        unused_0x00;
-	UINT         count;
-	EffectRecord records[1];  // 0x08
-};
 // The records of an effect, linked by ParticleParams::next
 struct EffectRecordList {
 	ParticleParams * records;
@@ -45,7 +35,7 @@ extern char g_effectPathBuffer[260];
 extern int g_effectReadState;
 extern EffectKind g_effectKinds[133];
 
-UINT * CopyEffectRecords(EffectRecordFile * file, ParticleParams * record);
+UINT * CopyEffectRecords(UINT * filePos, ParticleParams * record);
 void AssignEffectTextures(ParticleParams * records, FileSectionEntry * part);
 void CreateEffectModels(ParticleParams * records, FileSectionEntry * part);
 void BindEffectModels(ParticleParams * records, FileSectionEntry * part);

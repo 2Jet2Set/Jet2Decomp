@@ -25,7 +25,6 @@ and by offset otherwise.
 #include "../Mission/CGizaModel.hpp"
 #include "../Mission/CMission.hpp" // MissionBin
 
-struct EnemyModelFile;
 struct EventData;
 
 // Mission files ///////////////////////////////////////////////////////////////
@@ -395,7 +394,7 @@ struct FileManager : CActBase {
 	BOOL checkEnemy(UINT id);
 	void * getEnemy(UINT id, UINT y, UINT z);
 	void ParseEnemyBin(FileSection * file);
-	void ParseEnemyDat(EnemyModelFile * file);
+	void ParseEnemyDat(FileSection * file);
 
 	// Loaders of the Mark files (called by readMark with the file; the first
 	// seven are in front of this object). They do not read this.
@@ -408,10 +407,10 @@ struct FileManager : CActBase {
 	BOOL WriteTagTexture(UINT index);
 	void CopyTagToImage(UINT size, UINT gang);
 	UINT checkMarkPressOrTex(UINT id);
-	void * getMarkPressOrTex(UINT id, UINT y, UINT z);
+	TagImageFile * getMarkPressOrTex(UINT id, UINT y, UINT z);
 	BOOL initMark(UINT id);
 	BOOL checkMark(UINT id);
-	void * getMark(UINT id, UINT y, UINT z);
+	MarkFile * getMark(UINT id, UINT y, UINT z);
 	void BuildListModels(FileSection * file);
 	void SetListBins(FileSection * file);
 	void BuildModels(FileSection * file);
@@ -474,12 +473,12 @@ struct FileManager : CActBase {
 	void freePlayer(UINT id);
 	BOOL initEmptyFile(UINT id);
 	BOOL CheckFile27(UINT id);
-	void * GetFile27(UINT id, UINT y, UINT z);
+	IndexedFile * GetFile27(UINT id, UINT y, UINT z);
 	BOOL CheckFile28(UINT id);
-	void * GetFile28(UINT id, UINT y, UINT z);
+	IndexedFile * GetFile28(UINT id, UINT y, UINT z);
 	BOOL initProgress(UINT id);
 	BOOL checkProgress(UINT id);
-	void * getProgress(UINT id, UINT y, UINT z);
+	ProgressFile * getProgress(UINT id, UINT y, UINT z);
 	void freeProgress(UINT id);
 	void BuildProgressModels(FileSection * file);
 	BOOL readProgress();
@@ -488,7 +487,7 @@ struct FileManager : CActBase {
 	void * getCharIcon(UINT id, UINT y, UINT z);
 	BOOL initCurrentCharIcon(UINT id);
 	BOOL checkCurrentCharIcon(UINT id);
-	void * getCurrentCharIcon(UINT id, UINT y, UINT z);
+	CModel * getCurrentCharIcon(UINT id, UINT y, UINT z);
 	BOOL readCharIcon();
 	void freeCharIcon(UINT id);
 	BOOL readCurrentCharIcon();
@@ -544,7 +543,7 @@ struct FileManager : CActBase {
 	void freeGarage(UINT id);
 	BOOL initMarkDefault(UINT id);
 	BOOL checkMarkDefault(UINT id);
-	void * getMarkDefault(UINT id, UINT y, UINT z);
+	IndexedFile * getMarkDefault(UINT id, UINT y, UINT z);
 	void freeMarkDefault(UINT id);
 
 	// Map, stage and effect file readers (MapStageLoaders.cpp).
@@ -582,11 +581,11 @@ struct FileManager : CActBase {
 	// Talk events, the Mark texture list, title and logo files (TalkEventFiles.cpp to LogoFiles.cpp, to 0x39917)
 	BOOL readTalkEvent();
 	BOOL checkTalkEvent(UINT id);
-	void * getTalkEvent(UINT id, BOOL y, DWORD z);
+	TalkEventNode * getTalkEvent(UINT id, BOOL y, DWORD z);
 	void freeTalkEvent(UINT id);
 	BOOL initMarkTex(UINT index);
 	DWORD checkMarkTex(DWORD id);
-	void * getMarkTex(DWORD id, DWORD y, DWORD z);
+	IndexedFile * getMarkTex(DWORD id, DWORD y, DWORD z);
 	BOOL readMarkTex();
 	void freeMarkTex(DWORD id);
 	BOOL initTitle(DWORD id);

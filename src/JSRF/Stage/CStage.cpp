@@ -33,9 +33,9 @@ CStage::~CStage() {
 // Registers the stage file's collisions and grind paths with the collision
 // manager, then calls AdvanceBackdropMotions on the file.
 void CStage::Exec0Default() {
-	this->collisions.header = (Collisions *)this->stageFile->GetCollisions();
+	this->collisions.header = this->stageFile->GetCollisions();
 	g_collisionManager.registerStageCollisions(&this->collisions);
-	this->grindPaths.header = (GrindPathGroup * *)this->stageFile->GetRails();
+	this->grindPaths.header = this->stageFile->GetRails();
 	g_collisionManager.registerStageGrindPath(&this->grindPaths);
 	this->stageFile->AdvanceBackdropMotions();
 }

@@ -71,7 +71,7 @@ BOOL FileManager::checkCurrentCharIcon(UINT id) {
 // Status: matching
 // Getter of the character icons of the current players: the model z (0 to 2) of the icon
 // of the portrait with this id.
-void * FileManager::getCurrentCharIcon(UINT id, UINT y, UINT z) {
+CModel * FileManager::getCurrentCharIcon(UINT id, UINT y, UINT z) {
 	UINT icon_id = g_charIconIds[id];
 	CharIconRecord * icon = this->icons;
 	while (icon != NULL) {

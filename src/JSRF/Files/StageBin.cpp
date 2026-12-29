@@ -299,16 +299,16 @@ void CStageRegions::UpdateVisibleRegions(D3DVECTOR * position) {
 		return;
 	}
 	for (UINT i = 0; i < this->visuals->count; i++) {
-		if (IsInVolume(position, ((StageVisual *)this->visuals->regions.p)[i].bounds)) {
+		if (IsInVolume(position, this->visuals->regions[i].bounds)) {
 			UINT j;
-			for (j = 0; j < ((StageVisual *)this->visuals->regions.p)[i].subCount; j++) {
-				if (IsInVolume(position, ((StageSubRegion *)((StageVisual *)this->visuals->regions.p)[i].subs.p)[j].bounds)) {
+			for (j = 0; j < this->visuals->regions[i].subCount; j++) {
+				if (IsInVolume(position, this->visuals->regions[i].subs[j].bounds)) {
 					break;
 				}
 			}
-			if (j < ((StageVisual *)this->visuals->regions.p)[i].subCount) {
-				for (UINT k = 0; k < ((StageVisual *)this->visuals->regions.p)[i].visibleCount; k++) {
-					UINT id = ((UINT *)((StageVisual *)this->visuals->regions.p)[i].visible.p)[k];
+			if (j < this->visuals->regions[i].subCount) {
+				for (UINT k = 0; k < this->visuals->regions[i].visibleCount; k++) {
+					UINT id = this->visuals->regions[i].visible[k];
 					this->visible[id >> 5] |= 1 << (id & 0x1F);
 				}
 				return;
@@ -317,9 +317,8 @@ void CStageRegions::UpdateVisibleRegions(D3DVECTOR * position) {
 	}
 }
 
-#define REGIONS(visuals) ((StageVisual *)(visuals)->regions.p)
 // Turns an offset from base into a pointer
-#define RELOCATE(field, base) ((field)->p = (BYTE *)(base) + (field)->o)
+#define RELOCATE(type, field, base) ((field) = (type *)((BYTE *)(field) + (UINT)(base)))
 
 // Address: 0x0006AAA0
 // Status: matching
@@ -328,24 +327,24 @@ int CStageRegions::FindRegion(D3DVECTOR * position, int hint) {
 	if (this->visuals != NULL) {
 		UINT j;
 		if (hint >= 0 && hint < (int)this->visuals->count &&
-		    IsInVolume(position, REGIONS(this->visuals)[hint].bounds)) {
-			for (j = 0; j < REGIONS(this->visuals)[hint].subCount; j++) {
-				if (IsInVolume(position, ((StageSubRegion *)REGIONS(this->visuals)[hint].subs.p)[j].bounds)) {
+		    IsInVolume(position, this->visuals->regions[hint].bounds)) {
+			for (j = 0; j < this->visuals->regions[hint].subCount; j++) {
+				if (IsInVolume(position, this->visuals->regions[hint].subs[j].bounds)) {
 					break;
 				}
 			}
-			if (j < REGIONS(this->visuals)[hint].subCount) {
+			if (j < this->visuals->regions[hint].subCount) {
 				return hint;
 			}
 		}
 		for (UINT i = 0; i < this->visuals->count; i++) {
-			if (IsInVolume(position, REGIONS(this->visuals)[i].bounds)) {
-				for (j = 0; j < REGIONS(this->visuals)[i].subCount; j++) {
-					if (IsInVolume(position, ((StageSubRegion *)REGIONS(this->visuals)[i].subs.p)[j].bounds)) {
+			if (IsInVolume(position, this->visuals->regions[i].bounds)) {
+				for (j = 0; j < this->visuals->regions[i].subCount; j++) {
+					if (IsInVolume(position, this->visuals->regions[i].subs[j].bounds)) {
 						break;
 					}
 				}
-				if (j < REGIONS(this->visuals)[i].subCount) {
+				if (j < this->visuals->regions[i].subCount) {
 					return i;
 				}
 			}
@@ -370,9 +369,9 @@ float CStageRegions::GetLightValue(D3DVECTOR * position, int hint) {
 	if (region < 0) {
 		return 0.0f;
 	}
-	float value = REGIONS(this->visuals)[region].value;
-	for (UINT i = 0; i < REGIONS(this->visuals)[region].lightZoneCount; i++) {
-		LightZone * zone = &((LightZone *)REGIONS(this->visuals)[region].lightZones.p)[i];
+	float value = this->visuals->regions[region].value;
+	for (UINT i = 0; i < this->visuals->regions[region].lightZoneCount; i++) {
+		LightZone * zone = &this->visuals->regions[region].lightZones[i];
 		float d = vDist(position, (D3DVECTOR *)zone);
 		if (d < zone->inner) {
 			value = zone->value;
@@ -435,14 +434,14 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	}
 	UINT i;
 	float colour[4];
-	out->shadowSpecular1 = REGIONS(this->visuals)[region].shadowSpecular1;
-	out->shadowSpecular2 = REGIONS(this->visuals)[region].shadowSpecular2;
-	colour[0] = ((REGIONS(this->visuals)[region].colour >> 24) & 0xFF) * (1.0f / 255.0f);
-	colour[1] = ((REGIONS(this->visuals)[region].colour >> 16) & 0xFF) * (1.0f / 255.0f);
-	colour[2] = ((REGIONS(this->visuals)[region].colour >> 8) & 0xFF) * (1.0f / 255.0f);
-	colour[3] = (REGIONS(this->visuals)[region].colour & 0xFF) * (1.0f / 255.0f);
-	for (i = 0; i < REGIONS(this->visuals)[region].colourZoneCount; i++) {
-		ColourZone * zone = &((ColourZone *)REGIONS(this->visuals)[region].colourZones.p)[i];
+	out->shadowSpecular1 = this->visuals->regions[region].shadowSpecular1;
+	out->shadowSpecular2 = this->visuals->regions[region].shadowSpecular2;
+	colour[0] = ((this->visuals->regions[region].colour >> 24) & 0xFF) * (1.0f / 255.0f);
+	colour[1] = ((this->visuals->regions[region].colour >> 16) & 0xFF) * (1.0f / 255.0f);
+	colour[2] = ((this->visuals->regions[region].colour >> 8) & 0xFF) * (1.0f / 255.0f);
+	colour[3] = (this->visuals->regions[region].colour & 0xFF) * (1.0f / 255.0f);
+	for (i = 0; i < this->visuals->regions[region].colourZoneCount; i++) {
+		ColourZone * zone = &this->visuals->regions[region].colourZones[i];
 		float d = vDist(position, (D3DVECTOR *)zone);
 		if (d < zone->inner) {
 			colour[0] = zone->inside[0];
@@ -461,12 +460,12 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 		}
 	}
 	out->shadowColour1 = PackColour(colour);
-	colour[0] = ((REGIONS(this->visuals)[region].colour2 >> 24) & 0xFF) * (1.0f / 255.0f);
-	colour[1] = ((REGIONS(this->visuals)[region].colour2 >> 16) & 0xFF) * (1.0f / 255.0f);
-	colour[2] = ((REGIONS(this->visuals)[region].colour2 >> 8) & 0xFF) * (1.0f / 255.0f);
-	colour[3] = (REGIONS(this->visuals)[region].colour2 & 0xFF) * (1.0f / 255.0f);
-	for (i = 0; i < REGIONS(this->visuals)[region].colourZoneCount2; i++) {
-		ColourZone * zone = &((ColourZone *)REGIONS(this->visuals)[region].colourZones2.p)[i];
+	colour[0] = ((this->visuals->regions[region].colour2 >> 24) & 0xFF) * (1.0f / 255.0f);
+	colour[1] = ((this->visuals->regions[region].colour2 >> 16) & 0xFF) * (1.0f / 255.0f);
+	colour[2] = ((this->visuals->regions[region].colour2 >> 8) & 0xFF) * (1.0f / 255.0f);
+	colour[3] = (this->visuals->regions[region].colour2 & 0xFF) * (1.0f / 255.0f);
+	for (i = 0; i < this->visuals->regions[region].colourZoneCount2; i++) {
+		ColourZone * zone = &this->visuals->regions[region].colourZones2[i];
 		float d = vDist(position, (D3DVECTOR *)zone);
 		if (d < zone->inner) {
 			colour[0] = zone->inside[0];
@@ -485,11 +484,11 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 		}
 	}
 	out->shadowColour2 = PackColour(colour);
-	out->lightDirection2.x = REGIONS(this->visuals)[region].direction.x;
-	out->lightDirection2.y = REGIONS(this->visuals)[region].direction.y;
-	out->lightDirection2.z = REGIONS(this->visuals)[region].direction.z;
-	for (i = 0; i < REGIONS(this->visuals)[region].directionZoneCount; i++) {
-		DirectionZone * zone = &((DirectionZone *)REGIONS(this->visuals)[region].directionZones.p)[i];
+	out->lightDirection2.x = this->visuals->regions[region].direction.x;
+	out->lightDirection2.y = this->visuals->regions[region].direction.y;
+	out->lightDirection2.z = this->visuals->regions[region].direction.z;
+	for (i = 0; i < this->visuals->regions[region].directionZoneCount; i++) {
+		DirectionZone * zone = &this->visuals->regions[region].directionZones[i];
 		float d = vDist(position, (D3DVECTOR *)zone);
 		if (d < zone->inner) {
 			out->lightDirection2.x = zone->inside.x;
@@ -506,20 +505,20 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 		}
 	}
 	TransformNormal(&out->lightDirection2.x, &out->lightDirection2.x);
-	out->lightDirection1.x = REGIONS(this->visuals)[region].direction2.x;
-	out->lightDirection1.y = REGIONS(this->visuals)[region].direction2.y;
-	out->lightDirection1.z = REGIONS(this->visuals)[region].direction2.z;
-	out->lightValue = REGIONS(this->visuals)[region].value;
+	out->lightDirection1.x = this->visuals->regions[region].direction2.x;
+	out->lightDirection1.y = this->visuals->regions[region].direction2.y;
+	out->lightDirection1.z = this->visuals->regions[region].direction2.z;
+	out->lightValue = this->visuals->regions[region].value;
 	float light[3];
 	float ambient[3];
-	light[0] = ((REGIONS(this->visuals)[region].lightColour >> 16) & 0xFF) * (1.0f / 255.0f);
-	light[1] = ((REGIONS(this->visuals)[region].lightColour >> 8) & 0xFF) * (1.0f / 255.0f);
-	light[2] = (REGIONS(this->visuals)[region].lightColour & 0xFF) * (1.0f / 255.0f);
-	ambient[0] = ((REGIONS(this->visuals)[region].ambient >> 16) & 0xFF) * (1.0f / 255.0f);
-	ambient[1] = ((REGIONS(this->visuals)[region].ambient >> 8) & 0xFF) * (1.0f / 255.0f);
-	ambient[2] = (REGIONS(this->visuals)[region].ambient & 0xFF) * (1.0f / 255.0f);
-	for (i = 0; i < REGIONS(this->visuals)[region].lightZoneCount; i++) {
-		LightZone * zone = &((LightZone *)REGIONS(this->visuals)[region].lightZones.p)[i];
+	light[0] = ((this->visuals->regions[region].lightColour >> 16) & 0xFF) * (1.0f / 255.0f);
+	light[1] = ((this->visuals->regions[region].lightColour >> 8) & 0xFF) * (1.0f / 255.0f);
+	light[2] = (this->visuals->regions[region].lightColour & 0xFF) * (1.0f / 255.0f);
+	ambient[0] = ((this->visuals->regions[region].ambient >> 16) & 0xFF) * (1.0f / 255.0f);
+	ambient[1] = ((this->visuals->regions[region].ambient >> 8) & 0xFF) * (1.0f / 255.0f);
+	ambient[2] = (this->visuals->regions[region].ambient & 0xFF) * (1.0f / 255.0f);
+	for (i = 0; i < this->visuals->regions[region].lightZoneCount; i++) {
+		LightZone * zone = &this->visuals->regions[region].lightZones[i];
 		float d = vDist(position, (D3DVECTOR *)zone);
 		if (d < zone->inner) {
 			out->lightDirection1.x = zone->direction.x;
@@ -554,16 +553,16 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	TransformNormal(&out->lightDirection1.x, &out->lightDirection1.x);
 	out->lightColour = PackRgb(light);
 	out->ambient = PackRgb(ambient);
-	out->fogEnable = REGIONS(this->visuals)[region].fogEnable;
-	out->fog[0] = REGIONS(this->visuals)[region].fog[0];
-	out->fog[1] = REGIONS(this->visuals)[region].fog[1];
-	out->fog[2] = REGIONS(this->visuals)[region].fog[2];
-	out->fogDensity = REGIONS(this->visuals)[region].fogDensity;
+	out->fogEnable = this->visuals->regions[region].fogEnable;
+	out->fog[0] = this->visuals->regions[region].fog[0];
+	out->fog[1] = this->visuals->regions[region].fog[1];
+	out->fog[2] = this->visuals->regions[region].fog[2];
+	out->fogDensity = this->visuals->regions[region].fogDensity;
 	g_pMGameGLInterface->SetFogColour(out->fog[0]);
 	g_pMGameGLInterface->SetFogTable(out->fog[1], out->fog[2], out->fogDensity);
-	out->key100Index = REGIONS(this->visuals)[region].key100Index;
-	out->key101Index = REGIONS(this->visuals)[region].key101Index;
-	out->animGroup = REGIONS(this->visuals)[region].animGroup;
+	out->key100Index = this->visuals->regions[region].key100Index;
+	out->key101Index = this->visuals->regions[region].key101Index;
+	out->animGroup = this->visuals->regions[region].animGroup;
 }
 
 // Address: 0x0006AE30
@@ -594,54 +593,54 @@ StageBin::StageBin(void * stgBinBuf) {
 	this->fileVisuals = NULL;
 	this->draws = NULL;
 	this->fileBuf = (StageBinFile *)stgBinBuf;
-	this->collisions = (StageCollisions *)((BYTE *)stgBinBuf + this->fileBuf->collisions);
-	if (this->collisions->sets.o != 0) {
-		this->collisions->sets.o += (UINT)this->collisions;
-		for (i = 0; i < this->collisions->count; i++) {
-			UINT groups = ((CollisionSet *)this->collisions->sets.p)[i].groups.o;
-			if (groups != 0) {
-				((CollisionSet *)this->collisions->sets.p)[i].groups.p = (BYTE *)this->collisions + groups;
-				for (UINT j = 0; j < ((CollisionSet *)this->collisions->sets.p)[i].groupCount; j++) {
-					UINT offset = ((CollisionGroup *)((CollisionSet *)this->collisions->sets.p)[i].groups.p)[j].vertices.o;
+	this->collisions = (Collisions *)((BYTE *)stgBinBuf + this->fileBuf->collisions);
+	if (this->collisions->groups != NULL) {
+		RELOCATE(CollisionModelGroup, this->collisions->groups, this->collisions);
+		for (i = 0; i < this->collisions->groupCnt; i++) {
+			UINT offset = (UINT)this->collisions->groups[i].models;
+			if (offset != 0) {
+				this->collisions->groups[i].models = (CollisionModel *)((BYTE *)this->collisions + offset);
+				for (UINT j = 0; j < this->collisions->groups[i].modelCnt; j++) {
+					UINT offset = (UINT)this->collisions->groups[i].models[j].vertices;
 					if (offset != 0) {
-						CollisionGroup * groupList = (CollisionGroup *)((CollisionSet *)this->collisions->sets.p)[i].groups.p;
-						groupList[j].vertices.p = (BYTE *)this->collisions + offset;
+						CollisionModel * models = this->collisions->groups[i].models;
+						models[j].vertices = (D3DVECTOR *)((BYTE *)this->collisions + offset);
 					}
-					offset = ((CollisionGroup *)((CollisionSet *)this->collisions->sets.p)[i].groups.p)[j].edges.o;
+					offset = (UINT)this->collisions->groups[i].models[j].triangles;
 					if (offset != 0) {
-						((CollisionGroup *)((CollisionSet *)this->collisions->sets.p)[i].groups.p)[j].edges.p = (BYTE *)this->collisions + offset;
+						this->collisions->groups[i].models[j].triangles = (CollisionTriangle *)((BYTE *)this->collisions + offset);
 					}
 				}
 			}
 		}
 	}
-	this->fileRails = (StageRails *)((BYTE *)stgBinBuf + this->fileBuf->rails);
-	this->fileRails->lists.o += (UINT)this->fileRails;
+	this->fileRails = (GrindPathGroup **)((BYTE *)stgBinBuf + this->fileBuf->rails);
+	RELOCATE(GrindPathGroup, *this->fileRails, this->fileRails);
 	for (i = 0; i < 0x400; i++) {
-		UINT offset = ((RailList *)this->fileRails->lists.p)[i].items.o;
+		UINT offset = (UINT)(*this->fileRails)[i].grindPaths;
 		if (offset != 0) {
-			((RailList *)this->fileRails->lists.p)[i].items.p = (BYTE *)this->fileRails + offset;
-			OffPtr * items = (OffPtr *)((RailList *)this->fileRails->lists.p)[i].items.p;
-			for (UINT j = 0; j < ((RailList *)this->fileRails->lists.p)[i].count; j++) {
-				items[j].o += (UINT)this->fileRails;
-				OffPtr * item = (OffPtr *)items[j].p;
-				if (item->o < this->fileBuf->railOffsetLimit) {
-					RELOCATE(item, this->fileRails);
+			(*this->fileRails)[i].grindPaths = (GrindPath **)((BYTE *)this->fileRails + offset);
+			GrindPath ** paths = (*this->fileRails)[i].grindPaths;
+			for (UINT j = 0; j < (*this->fileRails)[i].cnt; j++) {
+				RELOCATE(GrindPath, paths[j], this->fileRails);
+				GrindPath * path = paths[j];
+				if ((UINT)path->nodes < this->fileBuf->railOffsetLimit) {
+					RELOCATE(GrindPathNode, path->nodes, this->fileRails);
 				}
 			}
 		}
 	}
 	this->fileVisuals = (StageVisuals *)((BYTE *)stgBinBuf + this->fileBuf->visuals);
-	this->fileVisuals->groups.o += (UINT)this->fileVisuals;
-	this->fileVisuals->regions.o += (UINT)this->fileVisuals;
+	RELOCATE(StageObjectGroup, this->fileVisuals->groups, this->fileVisuals);
+	RELOCATE(StageVisual, this->fileVisuals->regions, this->fileVisuals);
 	for (i = 0; i < this->fileVisuals->count; i++) {
-		((StageObjectGroup *)this->fileVisuals->groups.p)[i].objects.o += (UINT)this->fileVisuals;
-		REGIONS(this->fileVisuals)[i].subs.o += (UINT)this->fileVisuals;
-		REGIONS(this->fileVisuals)[i].visible.o += (UINT)this->fileVisuals;
-		REGIONS(this->fileVisuals)[i].directionZones.o += (UINT)this->fileVisuals;
-		REGIONS(this->fileVisuals)[i].colourZones.o += (UINT)this->fileVisuals;
-		REGIONS(this->fileVisuals)[i].colourZones2.o += (UINT)this->fileVisuals;
-		REGIONS(this->fileVisuals)[i].lightZones.o += (UINT)this->fileVisuals;
+		RELOCATE(StageObject, this->fileVisuals->groups[i].objects, this->fileVisuals);
+		RELOCATE(StageSubRegion, this->fileVisuals->regions[i].subs, this->fileVisuals);
+		RELOCATE(UINT, this->fileVisuals->regions[i].visible, this->fileVisuals);
+		RELOCATE(DirectionZone, this->fileVisuals->regions[i].directionZones, this->fileVisuals);
+		RELOCATE(ColourZone, this->fileVisuals->regions[i].colourZones, this->fileVisuals);
+		RELOCATE(ColourZone, this->fileVisuals->regions[i].colourZones2, this->fileVisuals);
+		RELOCATE(LightZone, this->fileVisuals->regions[i].lightZones, this->fileVisuals);
 	}
 	this->modelCnt = this->fileBuf->modelCount;
 	this->models = (StageModel *)operator new(this->modelCnt * sizeof(StageModel));
@@ -657,7 +656,7 @@ StageBin::StageBin(void * stgBinBuf) {
 	}
 	UINT objects = 0;
 	for (i = 0; i < this->fileVisuals->count; i++) {
-		objects += ((StageObjectGroup *)this->fileVisuals->groups.p)[i].count;
+		objects += this->fileVisuals->groups[i].count;
 	}
 	this->draws = (StageDraw *)VirtualAlloc(NULL, objects * sizeof(StageDraw), 0x3000, 4);
 	this->stageTBinBuf = NULL;
@@ -733,28 +732,28 @@ StageBin::~StageBin() {
 // Status: matching
 // The test of mode is kept with the same Create call in both arms: VC7 merges
 // identical arms and drops the test otherwise. The record fields are read in
-// the order model, extra, textureCount, mode, which gives the original's
+// the order model, modelSize, textureCount, mode, which gives the original's
 // registers and stack slots.
 // Loads model set modelSet from its records: each creates (or adds a
 // reference to) a model; the set keeps the list of its models.
-void StageBin::LoadModelSet(UINT modelSet, UINT * record) {
+void StageBin::LoadModelSet(UINT modelSet, StageModelRecord * record) {
 	UINT * ids = (UINT *)operator new(this->modelCnt * sizeof(UINT));
 	UINT count = 0;
-	UINT kind = record[0];
+	UINT kind = record->kind;
 	while (kind != 0) {
-		UINT model = record[1];
-		UINT extra = record[2];
-		UINT textureCount = record[4];
-		UINT mode = record[3];
+		UINT model = record->model;
+		UINT modelSize = record->modelSize;
+		UINT textureCount = record->textureCount;
+		UINT mode = record->mode;
 		if (this->models[model].model != NULL) {
 			this->models[model].refs++;
 		} else {
 			this->models[model].kind = kind;
 			this->models[model].partTextures = (UINT *)operator new(textureCount * 4 + 4);
-			memcpy(this->models[model].partTextures, &record[4], record[4] * 4 + 4);
-			UINT * header = &record[textureCount + 5];
-			ModelNode * node = (ModelNode *)&record[textureCount + 9];
-			RelocateModel((FileSection *)header, node);
+			memcpy(this->models[model].partTextures, &record->textureCount, record->textureCount * 4 + 4);
+			FileSection * section = (FileSection *)&record->textures[textureCount];
+			ModelNode * node = (ModelNode *)&((FileSection *)&record->textures[textureCount])->first;
+			RelocateModel(section, node);
 			if (node->textures != NULL) {
 				node->textures->ambient = 0xFFFFFF;
 				node->textures->emissive = 0;
@@ -800,19 +799,19 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * record) {
 				this->models[model].refs = 1;
 			}
 		}
-		record = (UINT *)((BYTE *)record + extra + textureCount * 4 + 0x14);
+		record = (StageModelRecord *)((BYTE *)&record->textures[textureCount] + modelSize);
 		ids[count] = model;
 		count++;
-		kind = record[0];
+		kind = record->kind;
 	}
-	record++;
+	record = (StageModelRecord *)((UINT *)record + 1); // the textures of the set, behind the 0
 	this->modelSets[modelSet].list = (StageModelList *)operator new(count * 4 + 4);
 	this->modelSets[modelSet].list->count = count;
 	memcpy(this->modelSets[modelSet].list->models, ids, count * 4);
 	if (ids != NULL) {
 		operator delete(ids);
 	}
-	this->modelSets[modelSet].handle = g_textureSlots.ParseTextureList(record);
+	this->modelSets[modelSet].handle = g_textureSlots.ParseTextureList((UINT *)record);
 }
 
 // Address: 0x0006B6A0
@@ -861,8 +860,8 @@ void StageBin::DrawStatic() {
 	}
 	for (UINT i = 0; i < this->fileVisuals->count; i++) {
 		if (IsRegionVisible(&g_stageRegions, i)) {
-			for (k = 0; k < ((StageObjectGroup *)this->fileVisuals->groups.p)[i].count; k++) {
-				StageObject * object = &((StageObject *)((StageObjectGroup *)this->fileVisuals->groups.p)[i].objects.p)[k];
+			for (k = 0; k < this->fileVisuals->groups[i].count; k++) {
+				StageObject * object = &this->fileVisuals->groups[i].objects[k];
 				if (object->type == 0) {
 					PushMatrix();
 					if (this->models[object->model].model != NULL) {
@@ -901,8 +900,8 @@ void StageBin::DrawTransparent() {
 	}
 	for (UINT i = 0; i < this->fileVisuals->count; i++) {
 		if (IsRegionVisible(&g_stageRegions, i)) {
-			for (UINT k = 0; k < ((StageObjectGroup *)this->fileVisuals->groups.p)[i].count; k++) {
-				StageObject * object = &((StageObject *)((StageObjectGroup *)this->fileVisuals->groups.p)[i].objects.p)[k];
+			for (UINT k = 0; k < this->fileVisuals->groups[i].count; k++) {
+				StageObject * object = &this->fileVisuals->groups[i].objects[k];
 				if (object->type == 3) {
 					PushMatrix();
 					if (this->models[object->model].model != NULL) {
@@ -937,8 +936,8 @@ void StageBin::DrawOwnMatrix() {
 	}
 	for (UINT i = 0; i < this->fileVisuals->count; i++) {
 		if (IsRegionVisible(&g_stageRegions, i)) {
-			for (UINT k = 0; k < ((StageObjectGroup *)this->fileVisuals->groups.p)[i].count; k++) {
-				StageObject * object = &((StageObject *)((StageObjectGroup *)this->fileVisuals->groups.p)[i].objects.p)[k];
+			for (UINT k = 0; k < this->fileVisuals->groups[i].count; k++) {
+				StageObject * object = &this->fileVisuals->groups[i].objects[k];
 				if (object->type == 2) {
 					PushMatrix();
 					MultiMatrix(object->matrix);

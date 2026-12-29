@@ -163,31 +163,31 @@ void FileManager::ParseEnemyBin(FileSection * file) {
 // Loads the textures and the models of an enemy's .dat file into its record. modelFlags picks the class of
 // each model (8 CShadowModel, 0x10 CGizaModel, 0x40 CLayeredModel, 0x2000 CPaintModel, else CModel) and how
 // it is drawn.
-void FileManager::ParseEnemyDat(EnemyModelFile * file) {
-	FileSectionEntry * item = (FileSectionEntry *)((BYTE *)file + file->texturesOffset);
+void FileManager::ParseEnemyDat(FileSection * file) {
+	FileSectionEntry * item = SECTION_DATA(FileSectionEntry, file, &file->first);
 	EnemyFile * record = &this->enemyRecords[this->enemyReader.enemyId];
 	UINT i;
-	BYTE * section = (BYTE *)item++;
+	FileSection * section = (FileSection *)item++;
 	UINT f;
-	UINT count = ((FileSection *)section)->count;
-	UINT * modelsOffset = (UINT *)((BYTE *)file + file->modelsOffsetOffset);
+	UINT count = section->count;
+	FileSectionEntry * entry = NEXT_ENTRY(file, &file->first);
 	record->textureCount = count;
 	if (count > 0) {
 		record->textureKeys = new DWORD[count];
 		for (i = 0; i < record->textureCount; i++) {
 			if (item->size > 0) {
-				record->textureKeys[i] = g_textureSlots.ParseTexture(section + item->offset);
+				record->textureKeys[i] = g_textureSlots.ParseTexture(SECTION_DATA(void, section, item));
 			} else {
 				record->textureKeys[i] = (DWORD)-1;
 			}
-			item = (FileSectionEntry *)(section + item->next);
+			item = NEXT_ENTRY(section, item);
 		}
 	} else {
 		record->textureKeys = NULL;
 	}
-	item = (FileSectionEntry *)((BYTE *)file + *modelsOffset);
-	section = (BYTE *)item++;
-	count = ((FileSection *)section)->count;
+	item = SECTION_DATA(FileSectionEntry, file, entry);
+	section = (FileSection *)item++;
+	count = section->count;
 	record->modelCount = count;
 	if (count > 0) {
 		record->models = (CModel **)operator new(count << 2);
@@ -195,8 +195,8 @@ void FileManager::ParseEnemyDat(EnemyModelFile * file) {
 		if (record->modelCount > 0) {
 			do {
 				if (item->size > 0) {
-					ModelNode * data = (ModelNode *)(section + item->offset + 0x10);
-					RelocateModel((FileSection *)(section + item->offset), data);
+					ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, section, item)->first;
+					RelocateModel(SECTION_DATA(FileSection, section, item), data);
 					if ((this->enemyReader.modelFlags[i] & 8) != 0) {
 						CShadowModel * skin = new CShadowModel;
 						skin->flags &= ~2;
@@ -273,7 +273,7 @@ void FileManager::ParseEnemyDat(EnemyModelFile * file) {
 				} else {
 					record->models[i] = NULL;
 				}
-				item = (FileSectionEntry *)(section + item->next);
+				item = NEXT_ENTRY(section, item);
 				i++;
 			} while (i < record->modelCount);
 		}
@@ -351,7 +351,7 @@ BOOL FileManager::readEnemy() {
 		if (!this->FinishRead()) {
 			break;
 		}
-		this->ParseEnemyDat((EnemyModelFile *)this->enemyReader.file);
+		this->ParseEnemyDat((FileSection *)this->enemyReader.file);
 		virtualFree(this->enemyReader.file);
 		this->enemyReader.file = NULL;
 		this->enemyReader.state = 8;

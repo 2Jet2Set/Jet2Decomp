@@ -8,20 +8,22 @@ EH block is distinct from the following object's EH block at 0x1870D6.
 
 // Address: 0x00036880
 // Status: matching
-// Copies each fixed-size record, allocating the linked successors.
-UINT * CopyEffectRecords(EffectRecordFile * file, ParticleParams * record) {
-	DWORD * p = (DWORD *)file + 1;
-	UINT count = *p++;
+// Copies the settings of an effect from its part of the .dat: the count is the second value, and a value that
+// is not used stands before each ParticleParams. The first goes to record, the others to new ones linked
+// behind it.
+UINT * CopyEffectRecords(UINT * filePos, ParticleParams * record) {
+	filePos++;
+	UINT count = *filePos++;
 	for (UINT i = 0; i < count; i++) {
-		p++;
-		memcpy(record, p, sizeof(ParticleParams));
-		p = (DWORD *)((BYTE *)p + sizeof(ParticleParams));
+		filePos++;
+		memcpy(record, filePos, sizeof(ParticleParams));
+		filePos += sizeof(ParticleParams) / sizeof(UINT);
 		if (i < count - 1) {
 			record->next = new ParticleParams;
 			record = record->next;
 		}
 	}
-	return (UINT *)p;
+	return filePos;
 }
 
 // Address: 0x00036900
