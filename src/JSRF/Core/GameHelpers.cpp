@@ -21,7 +21,7 @@ float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 // Status: matching
 // Tests a point against a convex volume of six planes: the volume holds the
 // six plane points followed by the six plane normals (0x90 bytes), and the
-// point is inside when it lies on the positive side of every plane.
+// point is inside when it lies behind every plane (the normals point out of the volume).
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume) {
 	D3DVECTOR diff;
 	for (UINT i = 0; i < 6; i++) {

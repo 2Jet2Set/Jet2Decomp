@@ -139,19 +139,19 @@ inline void CSquadEnemy::LandLeft() {
 // The sound for an event of the owner (the callback that MakeKeikan stores in
 // it): the events 8, 16 and 17 pick one of a few at random.
 int __cdecl PlayKeikanSound(int event, D3DVECTOR * soundPosition) {
-	int sound = g_missionGeometry->GetSoundGroup(0);
+	int group = g_missionGeometry->GetSoundGroup(0);
 	int id;
 	switch (event) {
 	case 0:
-		sound = 0x22;
+		group = 0x22;
 		id = 0;
 		break;
 	case 1:
-		sound = 0x22;
+		group = 0x22;
 		id = 1;
 		break;
 	case 2:
-		sound = 0x22;
+		group = 0x22;
 		id = 2;
 		break;
 	case 8:
@@ -172,7 +172,7 @@ int __cdecl PlayKeikanSound(int event, D3DVECTOR * soundPosition) {
 	if (id == -1) {
 		return -1;
 	}
-	return g_missionPlayer->RequestSound(sound, id, soundPosition);
+	return g_missionPlayer->RequestSound(group, id, soundPosition);
 }
 
 // State tables in the original data (not defined here).

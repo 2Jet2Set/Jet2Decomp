@@ -15,7 +15,7 @@ model.
 // The sound callback of the component: the event picks the kind of the effect
 // (the sound is the one of the owner table, 0x22 for the first event).
 int __cdecl PlayRoboSound(int id, D3DVECTOR * position) {
-	int sound = g_missionGeometry->GetSoundGroup(0xC);
+	int group = g_missionGeometry->GetSoundGroup(0xC);
 	UINT kind;
 	switch (id) {
 	case 0x2E:
@@ -43,14 +43,14 @@ int __cdecl PlayRoboSound(int id, D3DVECTOR * position) {
 		kind = 8;
 		break;
 	case 3:
-		sound = 0x22;
+		group = 0x22;
 	case 0x31:
 		kind = 3;
 		break;
 	default:
 		return -1;
 	}
-	return g_missionPlayer->RequestSound(sound, kind, position);
+	return g_missionPlayer->RequestSound(group, kind, position);
 }
 
 // Address: 0x000EB830

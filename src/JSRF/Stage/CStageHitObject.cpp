@@ -31,7 +31,7 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		StageHitRecord * table = (StageHitRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 5, 6);
 		this->data = table[entry];
 		this->inView = 1;
-		this->drawn = 0;
+		this->regionVisible = 0;
 		this->visible = 1;
 		this->model = NULL;
 		this->model2 = NULL;
@@ -155,7 +155,7 @@ void CStageHitObject::Exec1Default() {
 	} else {
 		this->BreakOnContact();
 	}
-	this->drawn = 0;
+	this->regionVisible = 0;
 	this->inView = 0;
 	this->visible = 0;
 }
@@ -218,7 +218,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 	if (this->region == -1 || !g_stageRegions.IsVisible(this->region)) {
 		return;
 	}
-	this->drawn = 1;
+	this->regionVisible = 1;
 	if (this->state == 7) {
 		return;
 	}
@@ -301,7 +301,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 			TransformVertex(&corner[0].x, &corner[0].x);
 			depth = corner[0].z;
 		}
-		this->visibility = TestModelVisible(this->shown, &this->depth);
+		this->visibility = GetModelVisibility(this->shown, &this->depth);
 		if ((this->data.flags & 0x400000) && (this->state != 3 || this->visibility == 0 || this->visibility == 1)) {
 			this->inView = 1;
 		}
@@ -327,7 +327,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 // original's 8-byte frame with its second slot never referenced.
 // The states of an object that is knocked away and turns to rest (the record's bit 31
 // is clear). State 0 sets the object up at its placement and goes on as
-// state 1, which queues the collider once the object was drawn and is
+// state 1, which queues the collider once its region and the object are
 // visible. State 3 (after a hit) lets it fall, moves it and turns it towards
 // rest; when it has rested it blends to its second motion (4) and plays it
 // (5), then fades (6) and goes (7).
@@ -383,7 +383,7 @@ void CStageHitObject::UpdateKnocked() {
 	}
 		// fall through
 	case 1:
-		if (this->drawn != 0 && this->visible != 0) {
+		if (this->regionVisible != 0 && this->visible != 0) {
 			if (this->data.boxKey == -1) {
 				g_collisionManager.SphereColliderBounds(&this->collider);
 				g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
@@ -582,7 +582,7 @@ void CStageHitObject::UpdateFixed() {
 	}
 		// fall through
 	case 1:
-		if (this->drawn != 0 && this->visible != 0) {
+		if (this->regionVisible != 0 && this->visible != 0) {
 			if (this->data.boxKey == -1) {
 				g_collisionManager.SphereColliderBounds(&this->collider);
 				g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
@@ -607,7 +607,7 @@ void CStageHitObject::ResolveContact() {
 	case 3: {
 		if (this->data.flags & 0x400000) {
 			this->inView = 0;
-			this->drawn = 0;
+			this->regionVisible = 0;
 			return;
 		}
 		if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
@@ -641,7 +641,7 @@ void CStageHitObject::ResolveContact() {
 		break;
 	}
 	case 1:
-		if (this->drawn != 0 && this->visible != 0) {
+		if (this->regionVisible != 0 && this->visible != 0) {
 			ColliderResult * hit;
 			if (this->data.boxKey == -1) {
 				hit = this->sphereQuery.results;
@@ -689,7 +689,7 @@ void CStageHitObject::ResolveContact() {
 void CStageHitObject::BreakOnContact() {
 	switch (this->state) {
 	case 1:
-		if (this->drawn != 0 && this->visible != 0) {
+		if (this->regionVisible != 0 && this->visible != 0) {
 			ColliderResult * hit;
 			if (this->data.boxKey == -1) {
 				hit = this->sphereQuery.results;

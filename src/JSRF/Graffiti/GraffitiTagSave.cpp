@@ -1332,7 +1332,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 	if (menu->phase == 4) {
 		SampleCameraAnim(menu->cameraDat0, menu->cameraDat1, menu->cameraFrame, &camera);
 		g_pMGameGLInterface->SetProjection(camera.fov, camera.nearZ, camera.farZ);
-		LookAt(&camera.position.x, &camera.direction.x, camera.roll);
+		LookAt(&camera.position.x, &camera.target.x, camera.roll);
 	}
 	menu->listShown[0xA] = 1;
 	menu->listShown[0] = 1;

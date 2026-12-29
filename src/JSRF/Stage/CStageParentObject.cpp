@@ -24,7 +24,7 @@ destructor, generated with the vtable.
 // deletes itself.
 CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
-	this->drawn = 0;
+	this->regionVisible = 0;
 	this->visible = 1;
 	this->model = NULL;
 	this->boxCollider.parts = NULL;
@@ -253,8 +253,8 @@ inline void CStageParentObject::DrawListUncoveredPause(unsigned phase) {
 // Status: matching
 // State 0 sets the object up at its position (the collider follows the
 // position, or the box follows the placement's matrix) and goes on as state
-// 1, which queues the box or the sphere once the object was drawn and is
-// visible (drawn, visible).
+// 1, which queues the box or the sphere once its region and the object are
+// visible (regionVisible, visible).
 void CStageParentObject::Exec0Default() {
 	switch (this->state) {
 	case 0:
@@ -302,7 +302,7 @@ void CStageParentObject::Exec0Default() {
 		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->regionHandle);
 		// fall through
 	case 1:
-		if (this->drawn != 0 && this->visible != 0) {
+		if (this->regionVisible != 0 && this->visible != 0) {
 			if (this->data.boxKey != -1) {
 				g_collisionManager.BoxColliderBounds(&this->boxCollider);
 				g_collisionManager.addColliderBoxQuery(&this->boxQuery);
@@ -334,7 +334,7 @@ inline void CStageParentObject::Exec0Event() {
 void CStageParentObject::Exec1Default() {
 	switch (this->state) {
 	case 1:
-	if (this->drawn != 0 && this->visible != 0) {
+	if (this->regionVisible != 0 && this->visible != 0) {
 		ColliderResult * result;
 		if (this->data.boxKey != -1) {
 			result = this->boxQuery.results;
@@ -404,7 +404,7 @@ void CStageParentObject::Exec1Default() {
 	}
 	break;
 	}
-	this->drawn = 0;
+	this->regionVisible = 0;
 	this->visible = 0;
 }
 
@@ -416,7 +416,7 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 	if (this->regionHandle == -1 || !g_stageRegions.IsVisible(this->regionHandle)) {
 		return;
 	}
-	this->drawn = 1;
+	this->regionVisible = 1;
 	if (this->state != 10) {
 		switch (phase) {
 		case 3:
@@ -444,7 +444,7 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
 			StoreMatrix(this->matrix);
-			this->visibility = TestModelVisible(this->model, &this->depth);
+			this->visibility = GetModelVisibility(this->model, &this->depth);
 			if (this->visibility != 2 && this->visibility != 3) {
 				this->visible = 1;
 			}

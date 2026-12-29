@@ -21,7 +21,7 @@ void CAnimatedStageObject::Exec0Event() {
 // Without a placement or a model the action deletes itself.
 CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
-	this->drawn = 0;
+	this->regionVisible = 0;
 	this->visible = 1;
 	this->model = NULL;
 	this->motion = NULL;
@@ -168,7 +168,7 @@ void CAnimatedStageObject::Exec0Default() {
 		}
 		// fall through
 	case 1:
-		if (this->drawn != 0) {
+		if (this->regionVisible != 0) {
 			if (!(this->data.flags & 0x20000000)) {
 				g_collisionManager.SphereColliderBounds(&this->collider);
 				g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
@@ -231,14 +231,14 @@ void CAnimatedStageObject::Exec0Default() {
 // Unless bit 29 of the flags is set: when something touched the sphere in
 // state 1 with some strength, moves on to the next animation (state 3, or 8
 // for the last one) and plays the sound of the record. Then forgets that
-// the object was drawn. The search for the first contact of the player or an enemy never goes on
+// its region was visible. The search for the first contact of the player or an enemy never goes on
 // to the next result (the original loops forever on a result of another
 // type).
 void CAnimatedStageObject::Exec1Default() {
 	if (!(this->data.flags & 0x20000000)) {
 		switch (this->state) {
 		case 1:
-			if (this->drawn != 0 && this->sphereQuery.results != NULL) {
+			if (this->regionVisible != 0 && this->sphereQuery.results != NULL) {
 				ColliderResult * result = this->sphereQuery.results;
 				while (result->otherType != 0 && result->otherType != 1) {
 				}
@@ -256,7 +256,7 @@ void CAnimatedStageObject::Exec1Default() {
 			}
 			break;
 		}
-		this->drawn = 0;
+		this->regionVisible = 0;
 		this->visible = 0;
 	}
 }
@@ -295,7 +295,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 	if (this->regionHandle == -1 || !g_stageRegions.IsVisible(this->regionHandle)) {
 		return;
 	}
-	this->drawn = 1;
+	this->regionVisible = 1;
 	BOOL blend = g_alphaBlendEnabled;
 	switch (phase) {
 	case 0:
@@ -373,7 +373,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 		RotateCoord(this->angles, 0);
 		ScaleCoord(this->scale);
 		StoreMatrix(this->matrix);
-		this->visibility = TestModelVisible(this->model, &this->depth);
+		this->visibility = GetModelVisibility(this->model, &this->depth);
 		if (this->visibility != 2 && this->visibility != 3) {
 			this->visible = 1;
 		}

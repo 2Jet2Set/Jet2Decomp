@@ -116,7 +116,7 @@ HayashiState g_hayashiStates[38] = {
 // the test is `kind != -1` so that the -1 return goes last (as PlayArmKaijinSound).
 int __cdecl PlayHayashiSound(int event, D3DVECTOR * origin) {
 	D3DVECTOR * position = origin;
-	int sound = g_missionGeometry->GetSoundGroup(1);
+	int group = g_missionGeometry->GetSoundGroup(1);
 	int kind;
 	switch (event) {
 	case 8:
@@ -160,7 +160,7 @@ int __cdecl PlayHayashiSound(int event, D3DVECTOR * origin) {
 		break;
 	}
 	if (kind != -1) {
-		return g_missionPlayer->RequestSound(sound, kind, position);
+		return g_missionPlayer->RequestSound(group, kind, position);
 	}
 	return -1;
 }
@@ -201,7 +201,7 @@ CHayashi::CHayashi(CMissionObject * owner) {
 	this->animPhase = 0;
 	this->walkFrame = 0.0f;
 	this->frame = 0.0f;
-	this->weightOverlay = 0.0f;
+	this->frameOverlay = 0.0f;
 	this->frameBlend = 0.0f;
 	this->animation = this->file->entries[0x13];
 	this->pose1 = NewAnimation(this->file->entries[0], 1);
@@ -349,7 +349,7 @@ void CHayashi::Draw(unsigned phase) {
 		PushMatrix();
 		RotateY(this->owner->angles.y + 0x8000);
 		RouteWalkerParams * params = this->params;
-		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->showDistance, params->fadeDistance, params->goneDistance);
+		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		if (this->visibility == 0) {
 			this->owner->flags |= 0x40000;
 			PopMatrix();
@@ -420,7 +420,7 @@ void CHayashi::DrawFreezeCam(unsigned phase) {
 		PushMatrix();
 		RotateY(this->owner->angles.y + 0x8000);
 		RouteWalkerParams * params = this->params;
-		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->showDistance, params->fadeDistance, params->goneDistance);
+		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		if (this->visibility == 0) {
 			PopMatrix();
 			return;

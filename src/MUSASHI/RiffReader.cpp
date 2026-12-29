@@ -392,13 +392,13 @@ HRESULT __stdcall CWave::OpenWave(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e) {
 											this->reader->Seek(0, 0);
 											desc.range.start = 0;
 											desc.range.startHigh = 0;
-											desc.range.offset = this->dataOffset;
+											desc.range.end = this->dataOffset;
 											desc.range.endHigh = 0;
 											desc.range.silence = this->silence;
 											this->reader->AddRange(&desc.range);
 											desc.range.start = this->dataOffset + this->dataLength;
 											desc.range.startHigh = 0;
-											desc.range.offset = 0;
+											desc.range.end = 0;
 											desc.range.endHigh = 0;
 											desc.range.silence = this->silence;
 											this->reader->AddRange(&desc.range);

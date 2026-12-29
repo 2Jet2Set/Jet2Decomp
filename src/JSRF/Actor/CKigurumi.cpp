@@ -140,7 +140,7 @@ inline void CSquadEnemy::LandLeft() {
 // The sound for an event of the owner (the callback that MakeKigurumi stores in
 // it): the events 10 and 16 pick one of a few at random.
 int __cdecl PlayKigurumiSound(int event, D3DVECTOR * soundPosition) {
-	int sound = g_missionGeometry->GetSoundGroup(5);
+	int group = g_missionGeometry->GetSoundGroup(5);
 	int id;
 	switch (event) {
 	case 8:
@@ -188,7 +188,7 @@ int __cdecl PlayKigurumiSound(int event, D3DVECTOR * soundPosition) {
 	if (id == -1) {
 		return -1;
 	}
-	return g_missionPlayer->RequestSound(sound, id, soundPosition);
+	return g_missionPlayer->RequestSound(group, id, soundPosition);
 }
 
 // State tables, defined with the object's data.

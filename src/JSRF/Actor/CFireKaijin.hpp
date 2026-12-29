@@ -79,14 +79,14 @@ struct CFireKaijin : CMissionComponent {
 	void *              pose3;       // 0xC8
 	float               frame_animation; // 0xCC
 	float               frame_blend; // 0xD0
-	float               weight_overlay1;// 0xD4
+	float               frame_overlay1;// 0xD4
 	float               weight_blend; // 0xD8
 	float               blendLeft;    // 0xDC
 	int                 animationState;    // 0xE0
 	int                 lastAnimationState;    // 0xE4
 	int                 animationPhase;    // 0xE8
 	Motion *             overlay2;    // 0xEC, NULL for none
-	float               weight_overlay2; // 0xF0
+	float               frame_overlay2;  // 0xF0
 	float               frame_walk;  // 0xF4
 	float               walkBlend;    // 0xF8
 	CollisionQuery      floor;       // 0xFC

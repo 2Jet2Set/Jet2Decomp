@@ -18,7 +18,7 @@ extern CarWalkParams g_benzParams;
 // Plays the sound of a kind (the ids 0x1B-0x22) at a position; -1 for any
 // other id.
 int __cdecl PlayBenzSound(int id, D3DVECTOR * position) {
-	int sound = g_missionGeometry->GetSoundGroup(9);
+	int group = g_missionGeometry->GetSoundGroup(9);
 	UINT kind;
 	switch (id) {
 	case 0x1B:
@@ -48,7 +48,7 @@ int __cdecl PlayBenzSound(int id, D3DVECTOR * position) {
 	default:
 		return -1;
 	}
-	return g_missionPlayer->RequestSound(sound, kind, position);
+	return g_missionPlayer->RequestSound(group, kind, position);
 }
 
 // Address: 0x000D6350
@@ -141,7 +141,7 @@ void CBenz::Draw(unsigned phase) {
 		}
 		g_missionGeometry->UpdatePointSprite(this->point);
 		PointWalkParams * params = this->params;
-		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->showDistance, params->fadeDistance, params->goneDistance);
+		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		this->owner->flags &= ~0x400000;
 		if (this->visibility == 0) {
 			this->owner->flags |= 0x400000;
@@ -184,7 +184,7 @@ void CBenz::DrawFreezeCam(unsigned phase) {
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		PointWalkParams * params = this->params;
-		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->showDistance, params->fadeDistance, params->goneDistance);
+		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		if (this->visibility != 0) {
 			model->tagFraction = this->tagFraction;
 			model->tagOffset = this->tagOffset;
@@ -218,7 +218,7 @@ void CBenz::PlaceAtStart() {
 	this->owner->angles.z = 0;
 	this->owner->angles.x = 0;
 	this->footFallSpeed[0] = this->footFallSpeed[1] = this->footFallSpeed[2] = this->footFallSpeed[3] = this->owner->verticalSpeed = -0.01f;
-	this->moveBlend = this->turnBlend = 1.0f;
+	this->accelFrame = this->turnFrame = 1.0f;
 	this->lastYaw = 0;
 	this->handle = -1;
 	for (int i = 0; i < 4; i++) {

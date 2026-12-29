@@ -263,7 +263,7 @@ static D3DVECTOR g_lastSparkPlace[1] = {
 // The sound for an event of the owner (the callback that the factory stores
 // in it): the events 3 and 58 give the same sound, 3 on another bank.
 int __cdecl PlayTrainSound(int event, D3DVECTOR * position) {
-	int sound = g_missionGeometry->GetSoundGroup(13);
+	int group = g_missionGeometry->GetSoundGroup(13);
 	int id;
 	switch (event) {
 	case 55:
@@ -291,14 +291,14 @@ int __cdecl PlayTrainSound(int event, D3DVECTOR * position) {
 		id = 8;
 		break;
 	case 3:
-		sound = 0x22;
+		group = 0x22;
 	case 58:
 		id = 3;
 		break;
 	default:
 		return -1;
 	}
-	return g_missionPlayer->RequestSound(sound, id, position);
+	return g_missionPlayer->RequestSound(group, id, position);
 }
 
 // Address: 0x000F0DE0

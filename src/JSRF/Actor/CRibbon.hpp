@@ -23,7 +23,7 @@ struct CRibbon : CActBase {
 	D3DVECTOR           points[150];   // 0x44
 	UINT                count;         // 0x74C
 	UINT                flags;         // 0x750, bit 0 set after the first Exec0Default, bit 1 once it fades
-	float               scale;         // 0x754, 1 and falling once it fades
+	float               alpha;         // 0x754, 1 and falling once it fades
 	CModel *          model;           // 0x758
 	Motion *             animation;     // 0x75C
 	float               frame;         // 0x760

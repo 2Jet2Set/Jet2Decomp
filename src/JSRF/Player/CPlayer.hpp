@@ -105,7 +105,7 @@ struct CPlayerInput : CActBase {
 	SectionRegion * sectionRegion; // 0x78, handle of g_routeSectionManager (the sections of the route)
 	DWORD  willPlayVictoryDance;  // 0x7C, from the player slot, handed to CPlayer::ResetAtStart
 	int    pathGraph;             // 0x80, graph of the path searched, -1 for none
-	int    pathFirstNode;         // 0x84, first node of the path
+	int    pathGoalNode;          // 0x84, the node of the path that holds the goal
 	int    followedPlayer;        // 0x88, index of the player followed, -1 for none
 	D3DVECTOR pathGoal;           // 0x8C, goal of the path
 	UINT   pathNodes[0x200];      // 0x98, nodes of the path
@@ -1375,11 +1375,10 @@ struct CMysteryTapeCollectView : CDrawBase {
 	virtual void DrawListFreezeCam(unsigned phase); // folded into 0x0001E1A0
 };
 
-// Camera block filled by SampleCameraAnim in CMysteryTapeCollectView's
-// Exec0FreezeCam; only the first eight values are set or read there.
+// A camera: what SampleCameraAnim starts from and what it fills
 struct CameraBlock {
 	D3DVECTOR position;  // copied to CDrawBase::cameraPosition
-	D3DVECTOR direction; // a direction in the cameras of the files; SampleCameraAnim leaves the target here, copied to CDrawBase::cameraTarget
+	D3DVECTOR target;    // the point looked at, copied to CDrawBase::cameraTarget; CPlayDemo starts from the difference to position
 	DWORD     roll;  // copied to CDrawBase::cameraRoll
 	DWORD     fov;  // copied to CDrawBase::cameraFov; the default blocks set 0x3555 in roll and 0 here, which the animation replaces
 	float     nearZ; // 0x20, SetProjection's near plane

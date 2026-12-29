@@ -707,13 +707,13 @@ HRESULT StartADX() {
 // Address: 0x00117350
 // Status: matching
 // Starts the music with this number. 10 to 19 are jingles. From 100 up the number is a stage
-// (the song depends on the flag at 0x108), 0x50 to 0x5F pick a song at random. A second
-// argument above 1 starts the song on the other stream and leaves the playing one.
-void setMusic(int id, UINT mode) {
+// (the song depends on the flag at 0x108), 0x50 to 0x5F pick a song at random. fadeFrames
+// is how long the music fades for a jingle; above 1 a song starts on the other stream and leaves the playing one.
+void setMusic(int id, UINT fadeFrames) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
 		if (id >= 10 && id <= 0x13) {
-			StartJingle(id, mode);
+			StartJingle(id, fadeFrames);
 			return;
 		}
 		if (id < 100) {
@@ -748,7 +748,7 @@ void setMusic(int id, UINT mode) {
 			song = g_randomSongChoices[choice].songs[pick];
 		}
 		mgr->musicState = 1;
-		if (mgr->currentSongId != -1 && mode > 1) {
+		if (mgr->currentSongId != -1 && fadeFrames > 1) {
 			SwitchMusic(1);
 			PlaySong(song, 0, 1);
 			mgr->otherMusicStarting = 1;

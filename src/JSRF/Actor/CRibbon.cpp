@@ -37,7 +37,7 @@ CRibbon::CRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * 
 		this->count = 0;
 	}
 	this->flags = 0;
-	this->scale = 1.0f;
+	this->alpha = 1.0f;
 	for (int i = 0; i < 75; i++) {
 		this->bodies[i].collider = g_collisionManager.createColliderSphere(&g_ribbonBody);
 		this->bodies[i].mask1 = 0x200;
@@ -63,16 +63,16 @@ CRibbon::~CRibbon() {
 void CRibbon::Exec0Default() {
 	UINT flags = this->flags;
 	if (flags & 2) {
-		this->scale = this->scale - 0.008333334f;
-		if (this->scale < 0.0f) {
-			this->scale = 0.0f;
+		this->alpha = this->alpha - 0.008333334f;
+		if (this->alpha < 0.0f) {
+			this->alpha = 0.0f;
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		}
 	} else if (flags & 1) {
 		this->flags = flags | 2;
 	}
-	if (this->scale > 0.5f) {
+	if (this->alpha > 0.5f) {
 		UINT j = 0;
 		for (UINT i = 0; i < this->count; i += 2) {
 			*(D3DVECTOR *)&this->bodies[j].collider->parts->sphere = this->points[i];
@@ -101,7 +101,7 @@ void CRibbon::DrawListDefault(unsigned phase) {
 		}
 		case 0xD: {
 			float frame = this->frame;
-			this->model->alphaOverride = this->scale;
+			this->model->alphaOverride = this->alpha;
 			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
 			for (UINT i = 1; i < this->count; i++) {
 				D3DVECTOR mid = this->points[i];
@@ -140,7 +140,7 @@ void CRibbon::DrawListFreezeCam(unsigned phase) {
 		}
 		case 0xD: {
 			float frame = this->frame;
-			this->model->alphaOverride = this->scale;
+			this->model->alphaOverride = this->alpha;
 			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
 			for (UINT i = 1; i < this->count; i++) {
 				D3DVECTOR mid = this->points[i];

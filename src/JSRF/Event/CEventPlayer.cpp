@@ -460,9 +460,9 @@ void CEventPlayer::SampleScene(int entity, int index, int frame, D3DVECTOR * out
 	} else if (this->SampleActor(entity, frame, out, &pathId, &parentDirection, &value, 0) == 0) {
 		*out = record->scenePosition[index];
 	}
-	this->sceneTarget.x = result.direction.x;
-	this->sceneTarget.y = result.direction.y;
-	this->sceneTarget.z = result.direction.z;
+	this->sceneTarget.x = result.target.x;
+	this->sceneTarget.y = result.target.y;
+	this->sceneTarget.z = result.target.z;
 	this->sceneRoll = result.roll;
 	this->sceneFov = result.fov;
 }

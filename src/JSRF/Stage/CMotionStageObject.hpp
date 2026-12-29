@@ -55,7 +55,7 @@ struct CMotionStageObject : CActBase {
 	UINT                  flags;       // 0x44, 0x40000000 no motion, 0x20000000 blending, 0x80000000 retired, 0x10000000 has collider
 	int                   stateFrames;    // frames in state 3
 	int                   state;       // 0x4C
-	int                   drawn;    // set when drawn
+	int                   regionVisible; // set by the draw list when its region is visible
 	int                   visible;    // set when visible
 	StageObjectPlacement placement;   // 0x58
 	MotionStageRecord      data;        // 0x80
@@ -80,8 +80,8 @@ struct CMotionStageObject : CActBase {
 	float                 radius;      // 0x13C
 	int                   alpha;       // 0x140
 	float                 matrix[16];  // 0x144
-	int                   visibility;   // result of TestModelVisible
-	float                 depth;   // depth from TestModelVisible, becomes m_fZ
+	int                   visibility;   // result of GetModelVisibility
+	float                 depth;   // depth from GetModelVisibility, becomes m_fZ
 	CollisionQuery        query;       // 0x18C
 	SegmentHits                  traceHits;
 	ColliderSphereQuery   sphereQuery; // 0x1E0

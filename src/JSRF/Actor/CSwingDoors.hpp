@@ -37,7 +37,7 @@ struct CSwingDoors : CActBase {
 	SwingDoorRecord      data;       // 0x70
 	int                   regionHandle;    // handle from CStageRegions::FindRegion
 	float                 lightValue;
-	int                   drawn;    // set when drawn
+	int                   regionVisible; // set by the draw list when its region is visible
 	int                   visible;
 	UINT                  fileIndex;   // 0xC0
 	CModel *   models[2];     // 0xC4
@@ -53,8 +53,8 @@ struct CSwingDoors : CActBase {
 	float                 touchSide;   // 1 or -1: the side the object was touched from
 	int                   alpha;       // 0x11C
 	float                 matrix[16];  // 0x120
-	int                   visibility;   // result of TestModelVisible
-	float                 depth;   // depth from TestModelVisible, becomes m_fZ
+	int                   visibility;   // result of GetModelVisibility
+	float                 depth;   // depth from GetModelVisibility, becomes m_fZ
 	int                   counter;
 	UINT                  state;       // 0x16C
 	float                 radius;      // 0x170

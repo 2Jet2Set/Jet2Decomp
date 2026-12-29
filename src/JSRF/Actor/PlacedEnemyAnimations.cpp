@@ -95,8 +95,8 @@ static int g_placedEnemyTaggedAnimations[0x33] = {
 // Status: matching
 // Runs the function of the animation (restarting it when the animation
 // changed) and poses the model: the animation alone or blended with the one
-// it comes from, then the second animation and, while it blends from the
-// second pose, that pose into the first.
+// it comes from, then the second animation and, while the second pose is in use,
+// moves the first a third of the way to it.
 void CPlacedEnemy::UpdateAnimation() {
 	if (this->flags & 0x100) {
 		return;
@@ -107,11 +107,11 @@ void CPlacedEnemy::UpdateAnimation() {
 		this->lastAnimState = animation;
 		this->blendFrom = NULL;
 		this->turnAnim = NULL;
-		this->blendingFromSecond = 1;
+		this->useSecondPose = 1;
 	}
 	(this->*g_placedEnemyAnimationTable[animation])();
 	Motion * pose;
-	if (this->blendingFromSecond) {
+	if (this->useSecondPose) {
 		pose = this->secondPose;
 	} else {
 		pose = this->currentPose;
@@ -125,7 +125,7 @@ void CPlacedEnemy::UpdateAnimation() {
 	if (this->turnAnim != NULL) {
 		PoseTreeOverlaid(this->model->meshes, pose, 0, pose, 0, this->turnAnim, this->turnPoseTime);
 	}
-	if (this->blendingFromSecond) {
+	if (this->useSecondPose) {
 		PoseTreeBlend(this->model->meshes, this->currentPose, 0, this->currentPose, 0.0f, this->secondPose, 0.0f, 0.33f);
 	}
 }

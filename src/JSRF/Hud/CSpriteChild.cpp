@@ -184,8 +184,8 @@ void CSpriteChild::Exec0Default() {
 
 // Address: 0x000F7F00
 // Status: matching
-void CSpriteChild::DrawListDefault(unsigned state) {
-	switch (state) {
+void CSpriteChild::DrawListDefault(unsigned phase) {
+	switch (phase) {
 	case 0: case 3: case 5: case 8:
 		g_pMGameGLInterface->SetDepthBias(this->depth - 25.0f);
 		PushIdentityMatrix();

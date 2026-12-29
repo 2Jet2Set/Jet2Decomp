@@ -47,7 +47,7 @@ inline BOOL GraffitiPartTakesVoicingMark(int id, int voicingMark) {
 
 // The blink of the cursor: its level (0x60 to 0xFF), the direction, a frame counter (0 to 0x3F)
 extern UINT g_cursorBlinkLevel;
-extern int  g_cursorBlinkFalling;
+extern int  g_cursorBlinkRising;
 extern BYTE g_cursorBlinkFrame;
 // Per tag size: the model shown when all parts of the second kind are selected
 extern int  g_allPartsModels[];

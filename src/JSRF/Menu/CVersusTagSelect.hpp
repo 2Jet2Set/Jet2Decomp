@@ -5,11 +5,11 @@ VersusTagSelectStart, CVersusTagCamera and VersusTagDraw), spelled out by offset
 
 #include "../Event/Action.hpp"
 
-// The tags of a player (0x30 bytes, four of them at 0x62C): for each size the number of the custom tag
-// (negative: none, -1 for a tag of the game; the kind marker pickKind for a custom one) and the number of the
+// The tags of a player (0x30 bytes, four of them at 0x62C): for each size the drive slot of the tag
+// (-1 for a tag of the game, 8, the hard disk, for a custom one) and the number of the
 // tag that is selected
 struct PlayerTags {
-	int custom[6];     // 0x00
+	int driveSlot[6];  // 0x00
 	int selected[6];   // 0x18
 };
 // How long a player holds each direction (four per player)
@@ -32,7 +32,7 @@ struct VsPlayer {
 	int   picked[5];   // 0x1C, the tag picked for each kind, -1 none
 	DWORD unused_0x30;    // 0x30
 	// (0x34 below)
-	int   pickKind;    // 0x34, 8 at first: what tags[].custom receives for a custom tag
+	int   driveSlot;   // 0x34, the drive that the custom tags are read from: 8, the hard disk
 };
 
 struct CVersusTagSelect : CActBase {
@@ -78,18 +78,18 @@ struct CVersusTagSelect : CActBase {
 	int  GetKindSet();
 	void ReadKindRowInput(int player);
 	void ReadConfirmInput(int player);
-	int  IsTagFree(int custom, int number, int player);
+	int  IsTagFree(int driveSlot, int number, int player);
 	void DrawPlayerRow(int player);
-	int  FindFreeTag(int custom, UINT kind, int from, int backwards, int player);
+	int  FindFreeTag(int driveSlot, UINT kind, int from, int backwards, int player);
 	void ReadTagListInput(int player);
 	void StepPlayer(int player);
-	void WriteSaveName(BOOL large, int slot);
+	void WriteSaveName(BOOL fromHardDisk, int slot);
 
-	int  ReadTagFile(char drive, int index, int slot);
-	int  ReadTagHeader(char drive, int index, int slot);
-	BOOL ReadTag(int index, int slot);
+	int  ReadTagFile(char drive, int driveSlot, int slot);
+	int  ReadTagHeader(char drive, int driveSlot, int slot);
+	BOOL ReadTag(int driveSlot, int slot);
 	int  ReadHardDiskTags(int unit);
-	int  CopyTagToSurface(int surface, int index, int slot);
+	int  CopyTagToSurface(int surface, int driveSlot, int slot);
 	int  SavePicks();
 	void UnmountMemoryUnit();
 	int  MountMemoryUnit(DWORD port, DWORD slot, DWORD * result);

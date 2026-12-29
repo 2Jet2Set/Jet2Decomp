@@ -108,7 +108,7 @@ static D3DVECTOR g_shortRailPoints[2] = {
 // The sound for an event of the owner (the callback that MakeSearchLight stores
 // in it).
 int __cdecl PlaySearchLightSound(int event, D3DVECTOR * position) {
-	int sound = g_missionGeometry->GetSoundGroup(0x10);
+	int group = g_missionGeometry->GetSoundGroup(0x10);
 	int id;
 	switch (event) {
 	case 12:
@@ -121,11 +121,11 @@ int __cdecl PlaySearchLightSound(int event, D3DVECTOR * position) {
 		id = 0xB;
 		break;
 	case 37:
-		sound = 0x22;
+		group = 0x22;
 		id = 4;
 		break;
 	case 39:
-		sound = 0x22;
+		group = 0x22;
 		id = 5;
 		break;
 	default:
@@ -134,7 +134,7 @@ int __cdecl PlaySearchLightSound(int event, D3DVECTOR * position) {
 	if (id == -1) {
 		return -1;
 	}
-	return g_missionPlayer->RequestSound(sound, id, position);
+	return g_missionPlayer->RequestSound(group, id, position);
 }
 
 // Address: 0x000E45D0
@@ -493,11 +493,11 @@ void CSearchLight::Exec0Default() {
 // Status: matching
 void CSearchLight::UpdatePose() {
 	if (!(this->flags & 0x2000)) {
-		float blend = (float)this->turn * 3.0517578e-05f + 1.0f;
-		float weight = 1.0f - (float)this->tilt * 0.00012207031f;
-		weight = fmax(weight, 0.0f);
-		weight = fmin(weight, 2.0f);
-		PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->file->entries[0], blend, this->file->entries[1], weight);
+		float turnFrame = (float)this->turn * 3.0517578e-05f + 1.0f;
+		float tiltFrame = 1.0f - (float)this->tilt * 0.00012207031f;
+		tiltFrame = fmax(tiltFrame, 0.0f);
+		tiltFrame = fmin(tiltFrame, 2.0f);
+		PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->file->entries[0], turnFrame, this->file->entries[1], tiltFrame);
 		AdvanceMotionFrame(this->file->entries[2], &this->glowFrame, 0.5f, FALSE);
 	} else if (this->finishBlend < 1.0f) {
 		this->finishBlend = this->finishBlend + (1.0f / 60.0f);

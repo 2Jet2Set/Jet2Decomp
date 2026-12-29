@@ -17,7 +17,7 @@ PoseModel, which the next object defines with the animation states.
 // Status: matching
 // What the mission object asks of the sounds by the kind of the request.
 int __cdecl PlayAkumuSound(int kind, D3DVECTOR * position) {
-	int sound = g_missionGeometry->GetSoundGroup(0x13);
+	int group = g_missionGeometry->GetSoundGroup(0x13);
 	int variant = -1;
 	switch (kind) {
 	case 8:
@@ -62,7 +62,7 @@ int __cdecl PlayAkumuSound(int kind, D3DVECTOR * position) {
 		break;
 	}
 	if (variant != -1) {
-		return g_missionPlayer->RequestSound(sound, variant, position);
+		return g_missionPlayer->RequestSound(group, variant, position);
 	}
 	return -1;
 }

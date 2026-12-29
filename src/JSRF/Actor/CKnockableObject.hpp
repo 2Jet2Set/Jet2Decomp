@@ -38,7 +38,7 @@ struct CKnockableObject : CActBase {
 	UINT                  flags;       // 0x44, 0x40000000 no motion, 0x20000000 blending, 0x80000000 retired, 0x10000000 has collider
 	int                   slideFrames;    // frames in state 3
 	int                   state;       // 0x4C
-	int                   drawn;    // set when drawn
+	int                   regionVisible; // set by the draw list when its region is visible
 	int                   visible;    // set when visible
 	UINT                  fileIndex;   // 0x58
 	StageObjectPlacement placement;   // 0x5C
@@ -62,8 +62,8 @@ struct CKnockableObject : CActBase {
 	float                 radius;      // 0x128
 	int                   alpha;       // 0x12C
 	float                 matrix[16];  // 0x130
-	int                   visibility;   // result of TestModelVisible
-	float                 depth;   // depth from TestModelVisible, becomes m_fZ
+	int                   visibility;   // result of GetModelVisibility
+	float                 depth;   // depth from GetModelVisibility, becomes m_fZ
 	CollisionQuery        query;       // 0x178
 	SegmentHits                  hits;
 	ColliderSphereQuery   sphereQuery; // 0x1CC

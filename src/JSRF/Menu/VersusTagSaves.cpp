@@ -152,13 +152,13 @@ void CVersusTagSelect::ReadConfirmInput(int player) {
 
 // Address: 0x00135710
 // Status: matching
-// Whether the tag (`custom` is -1 for a tag of the game of the player's kind, else the marker of a custom tag) with
+// Whether the tag (`driveSlot` is -1 for a tag of the game of the player's kind, else the drive of a custom tag) with
 // this number is free: 0 when another player has taken it, else 1.
-int CVersusTagSelect::IsTagFree(int custom, int number, int player) {
+int CVersusTagSelect::IsTagFree(int driveSlot, int number, int player) {
 	for (int other = 0; other < 4; other++) {
 		for (int j = 0; j < 5; j++) {
-			if (this->tags[other].custom[j] == custom &&
-				(custom >= 0 || j == this->players[player].type) &&
+			if (this->tags[other].driveSlot[j] == driveSlot &&
+				(driveSlot >= 0 || j == this->players[player].type) &&
 				this->tags[other].selected[j] == number &&
 				other != player) {
 				return 0;
@@ -184,7 +184,7 @@ void CVersusTagSelect::DrawPlayerRow(int player) {
 // Searches the table of the tags that were read, from the entry after `from` (before it, if `backwards`),
 // round the 0x118 entries, for one that is free (IsTagFree) and has the size `kind` (-1: any);
 // returns its number, or -1.
-int CVersusTagSelect::FindFreeTag(int custom, UINT kind, int from, int backwards, int player) {
+int CVersusTagSelect::FindFreeTag(int driveSlot, UINT kind, int from, int backwards, int player) {
 	int position = from;
 	if (backwards == 0) {
 		position++;
@@ -199,7 +199,7 @@ int CVersusTagSelect::FindFreeTag(int custom, UINT kind, int from, int backwards
 	}
 	for (int n = 0; n < 0x118; n++) {
 		if (this->loaded[position]) {
-			if (this->IsTagFree(custom, position, player) == 1 && (kind == 0xFFFFFFFF || this->kind[position] == kind)) {
+			if (this->IsTagFree(driveSlot, position, player) == 1 && (kind == 0xFFFFFFFF || this->kind[position] == kind)) {
 				return position;
 			}
 		}
@@ -221,11 +221,11 @@ int CVersusTagSelect::FindFreeTag(int custom, UINT kind, int from, int backwards
 // Address: 0x001358B0
 // Status: matching
 // The input of a player in state 4 (the lists of tags): up and down move through the tags of the
-// kind (the graffiti tags 0 to 4 and the custom tags of the memory units), right goes to state 1 and
-// left to state 2, each with the sound 3. A pick is stored in tags, with the kind marker pickKind
+// kind (the graffiti tags 0 to 4 and the custom tags of the hard disk), right goes to state 1 and
+// left to state 2, each with the sound 3. A pick is stored in tags, with the drive slot
 // for a custom tag and -1 for a graffiti tag.
 void CVersusTagSelect::ReadTagListInput(int player) {
-	int pickKind = this->players[player].pickKind;
+	int driveSlot = this->players[player].driveSlot;
 	int tag = this->players[player].tag;
 	VsPlayer * p = &this->players[player];
 	UINT mask = g_inputs[g_playerControllers[player]].pressedButtonMask;
@@ -254,9 +254,9 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 			}
 			int position;
 			if (direction == 1) {
-				position = this->FindFreeTag(pickKind, kind, tag, 1, player);
+				position = this->FindFreeTag(driveSlot, kind, tag, 1, player);
 			} else {
-				position = this->FindFreeTag(pickKind, kind, tag, 0, player);
+				position = this->FindFreeTag(driveSlot, kind, tag, 0, player);
 			}
 			if (position < 0) {
 				return;
@@ -265,9 +265,9 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 			p->pickedSize = positionKind;
 			this->players[player].picked[positionKind] = position;
 			p->tag = position;
-			this->CopyTagToSurface(player, pickKind, position);
+			this->CopyTagToSurface(player, driveSlot, position);
 			this->tags[player].selected[positionKind] = position;
-			this->tags[player].custom[positionKind] = pickKind;
+			this->tags[player].driveSlot[positionKind] = driveSlot;
 		} else {
 			DWORD number = this->tags[player].selected[type];
 			for (int tries = 0; tries < 0x1C; tries++) {
@@ -286,7 +286,7 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 					this->players[player].picked[type] = number;
 					p->tag = number;
 					this->tags[player].selected[type] = number;
-					this->tags[player].custom[type] = -1;
+					this->tags[player].driveSlot[type] = -1;
 					return;
 				}
 			}
@@ -346,7 +346,7 @@ void CVersusTagSelect::StepPlayer(int player) {
 		this->players[player].state = number < 0 ? 5 : 2;
 		this->players[player].unused_0x08 = 8;
 		this->players[player].picked[4] = -1;
-		this->players[player].pickKind = 8;
+		this->players[player].driveSlot = 8;
 		this->players[player].type = 0;
 		this->players[player].pickedSize = 0;
 		this->players[player].kindEntry = 0;
@@ -356,7 +356,7 @@ void CVersusTagSelect::StepPlayer(int player) {
 		this->players[player].picked[2] = -1;
 		this->players[player].picked[3] = -1;
 		for (int j = 0; j < 5; j++) {
-			this->tags[player].custom[j] = -1;
+			this->tags[player].driveSlot[j] = -1;
 			this->tags[player].selected[j] = g_defaultSelected[player * 5 + j];
 			if (this->players[player].number <= 0) {
 				this->tags[player].selected[j] = -1;
@@ -379,7 +379,7 @@ void CVersusTagSelect::StepPlayer(int player) {
 // Names the save game of the tag in `slot`: GRAFFITI and the number slot + 1 in three digits (the WCHAR name
 // g_vsSaveGameName that XCreateSaveGame takes). The same text as FormatGraffitiName (FileManager) and
 // CGraffitiMenu::MakeSaveName (GraffitiTagSave). The first argument is not used.
-void CVersusTagSelect::WriteSaveName(BOOL large, int slot) {
+void CVersusTagSelect::WriteSaveName(BOOL fromHardDisk, int slot) {
 	int number = slot + 1;
 	unsigned short hundreds;
 	unsigned short tens;
@@ -422,11 +422,11 @@ void CVersusTagSelect::WriteSaveName(BOOL large, int slot) {
 // header, seven signatures and the pixels, checking the signature of the header and of the pixels and the
 // magic 'JSRF'. On success the slot is marked loaded and takes the size of the tag. The signatures
 // 2-6 are read and not checked.
-int CVersusTagSelect::ReadTagFile(char drive, int index, int slot) {
+int CVersusTagSelect::ReadTagFile(char drive, int driveSlot, int slot) {
 	this->loaded[slot] = 0;
 	char root[] = "X:\\";
 	root[0] = drive;
-	if (index < 8) {
+	if (driveSlot < 8) {
 		this->WriteSaveName(0, slot);
 	} else {
 		this->WriteSaveName(1, slot);
@@ -514,11 +514,11 @@ close:
 // The file name is appended in a one-iteration loop, as in ReadTagFile.
 // Reads only the header and the first signature of the tag in `slot` (no pixels), as ReadTagFile does
 // for the hard disk. On success the slot is marked loaded and takes the size of the tag.
-int CVersusTagSelect::ReadTagHeader(char drive, int index, int slot) {
+int CVersusTagSelect::ReadTagHeader(char drive, int driveSlot, int slot) {
 	this->loaded[slot] = 0;
 	char root[] = "X:\\";
 	root[0] = drive;
-	if (index < 8) {
+	if (driveSlot < 8) {
 		this->WriteSaveName(0, slot);
 	} else {
 		this->WriteSaveName(1, slot);
@@ -586,23 +586,23 @@ close:
 
 // Address: 0x00136270
 // Status: matching
-// Reads the tag in `slot` from the memory unit `index` (0-7, mounted for the call, drive letter in mountedDrive)
+// Reads the tag in `slot` from the memory unit `driveSlot` (0-7, mounted for the call, drive letter in mountedDrive)
 // or, for the numbers from 8 on, from the hard disk U:. Returns whether it was read.
-BOOL CVersusTagSelect::ReadTag(int index, int slot) {
+BOOL CVersusTagSelect::ReadTag(int driveSlot, int slot) {
 	int read;
-	if (index < 8) {
+	if (driveSlot < 8) {
 		this->WriteSaveName(0, slot);
 		DWORD result;
-		int port = g_memoryUnitPorts[index].port;
-		int unitSlot = g_memoryUnitPorts[index].slot;
+		int port = g_memoryUnitPorts[driveSlot].port;
+		int unitSlot = g_memoryUnitPorts[driveSlot].slot;
 		if (this->MountMemoryUnit(port, unitSlot, &result) != 1) {
 			return FALSE;
 		}
-		read = this->ReadTagFile(this->mountedDrive, index, slot);
+		read = this->ReadTagFile(this->mountedDrive, driveSlot, slot);
 		this->UnmountMemoryUnit();
 	} else {
 		this->WriteSaveName(1, slot);
-		read = this->ReadTagFile('U', index, slot);
+		read = this->ReadTagFile('U', driveSlot, slot);
 	}
 	return read != 0;
 }

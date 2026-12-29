@@ -69,7 +69,7 @@ struct StageItem {
 	DWORD                 unused_0x164;
 	float                 speeds[2];       // speed of each motion
 	float                 poseMatrix[16];   // 0x170, the pose when drawing
-	int                   visibility;       // result of TestModelVisible
+	int                   visibility;       // result of GetModelVisibility
 	float                 depth;       // its depth, becomes m_fZ
 	float                 matrix[16];      // 0x1B8
 	eACTID                childActions[16]; // 0x1F8, the actions made for the children

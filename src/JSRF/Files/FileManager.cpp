@@ -967,7 +967,7 @@ void FileManager::SetCameraDat(FileSection * file) {
 				if (cur->size > 0) {
 					menu->cameraDat0 = (CameraBlock *)((BYTE *)file + cur->offset + 8);
 					menu->cameraDat0->position.z *= -1.0f;
-					menu->cameraDat0->direction.z *= -1.0f;
+					menu->cameraDat0->target.z *= -1.0f;
 					menu->cameraDat0->nearZ *= -1.0f;
 					menu->cameraDat0->farZ *= -1.0f;
 				} else {

@@ -13,7 +13,7 @@ sphere.
 #define CSTAGEHITOBJECT_HPP
 
 #include "CMotionStageObject.hpp" // NewAnimation, PoseTreeBlend, CharacterHitFromContacts, Motion, StageObjectPlacement
-#include "CShatteringStageObjects.hpp" // CModel, CollisionPlane, TestModelVisible, DepthFade, PickContact
+#include "CShatteringStageObjects.hpp" // CModel, CollisionPlane, GetModelVisibility, DepthFade, PickContact
 #include "../Actor/TrackCarGroup.hpp" // ColliderBox, ColliderBoxPart
 #include "CSysTagManager.hpp" // CStageObjectManager
 #include "../../MUSASHI/MMatrix.hpp"
@@ -43,7 +43,7 @@ struct StageHitRecord {
 struct CStageHitObject : CActBase {
 	int                   stateFrames;
 	int                   state;         // 0x48, 7 is gone
-	int                   drawn;         // 0x4C, set when drawn
+	int                   regionVisible; // 0x4C, set by the draw list when its region is visible
 	int                   inView;      // set when drawn in view this frame
 	int                   visible;       // 0x54, set when visible
 	int                   region;         // 0x58, handle from CStageRegions::FindRegion
@@ -66,8 +66,8 @@ struct CStageHitObject : CActBase {
 	float                 radius;        // 0xDC
 	int                   alpha;         // 0xE0
 	float                 matrix[16];    // 0xE4
-	int                   visibility;    // 0x124, result of TestModelVisible
-	float                 depth;         // 0x128, depth from TestModelVisible, becomes m_fZ
+	int                   visibility;    // 0x124, result of GetModelVisibility
+	float                 depth;         // 0x128, depth from GetModelVisibility, becomes m_fZ
 	DWORD                 unused_0x12C;
 	CollisionQuery        query;         // 0x130
 	SegmentHits                  contacts;

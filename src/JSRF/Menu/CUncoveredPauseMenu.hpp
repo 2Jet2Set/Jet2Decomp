@@ -142,7 +142,7 @@ struct CPlayDemo : CActBase {
 void MissionCreate(UINT chapter, UINT idDigits34, BOOL loadOnly);
 BOOL IsMissionLoaded();
 BOOL setupMssnFromBin(BOOL loadBin);
-void setMusic(int id, UINT mode);
+void setMusic(int id, UINT fadeFrames);
 UINT GetMusicState();
 
 #endif

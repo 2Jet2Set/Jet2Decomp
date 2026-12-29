@@ -323,10 +323,10 @@ void CStageObjectSet::Exec0Default() {
 // Draw list of the items whose handle in CStageRegions is live, by phase:
 //  0     poses the model at its motion
 //  1     poses the model (kind 0 stores the matrix before the pose, kind 1
-//        after), stores its matrix and asks TestModelVisible for the depth and
+//        after), stores its matrix and asks GetModelVisibility for the depth and
 //        visibility; draws it when record flag bit 24 is set or it is visible
 //  2, 7  as 1, then the depth (or 1.5 with record flag bit 30) becomes m_fZ
-//  3, 8  draws the model unless TestModelVisible hid it (bit 24 draws it anyway)
+//  3, 8  draws the model unless GetModelVisibility hid it (bit 24 draws it anyway)
 // The draw code appears twice in the original, once behind phase 1 and once
 // behind phases 3 and 8; the other phases do nothing.
 void CStageObjectSet::DrawListDefault(unsigned phase) {
@@ -355,7 +355,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 						PopMatrix();
 						PushMatrix();
 						LoadMatrix(this->items[i].model->matrices->m);
-						this->items[i].visibility = TestModelVisible((this->items[i].model), &this->items[i].depth);
+						this->items[i].visibility = GetModelVisibility((this->items[i].model), &this->items[i].depth);
 						if (this->items[i].visibility != 2 && this->items[i].visibility != 3) {
 							this->items[i].visible = 1;
 						}
@@ -370,7 +370,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 						PushMatrix();
 						LoadMatrix(this->items[i].model->matrices->m);
 						StoreMatrix(this->items[i].poseMatrix);
-						this->items[i].visibility = TestModelVisible((this->items[i].model), &this->items[i].depth);
+						this->items[i].visibility = GetModelVisibility((this->items[i].model), &this->items[i].depth);
 						if (this->items[i].visibility != 2 && this->items[i].visibility != 3) {
 							this->items[i].visible = 1;
 						}
@@ -480,7 +480,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 						PopMatrix();
 						PushMatrix();
 						LoadMatrix(this->items[i].model->matrices->m);
-						this->items[i].visibility = TestModelVisible((this->items[i].model), &this->items[i].depth);
+						this->items[i].visibility = GetModelVisibility((this->items[i].model), &this->items[i].depth);
 						if (this->items[i].visibility != 2 && this->items[i].visibility != 3) {
 							this->items[i].visible = 1;
 						}
@@ -495,7 +495,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 						PushMatrix();
 						LoadMatrix(this->items[i].model->matrices->m);
 						StoreMatrix(this->items[i].poseMatrix);
-						this->items[i].visibility = TestModelVisible((this->items[i].model), &this->items[i].depth);
+						this->items[i].visibility = GetModelVisibility((this->items[i].model), &this->items[i].depth);
 						if (this->items[i].visibility != 2 && this->items[i].visibility != 3) {
 							this->items[i].visible = 1;
 						}

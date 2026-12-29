@@ -9,7 +9,7 @@ paint it draws.
 #ifndef CSTAGECAROBJECT_HPP
 #define CSTAGECAROBJECT_HPP
 
-#include "../Stage/CShatteringStageObjects.hpp" // CModel, TestModelVisible, PlayObjectSound, RotateCoord
+#include "../Stage/CShatteringStageObjects.hpp" // CModel, GetModelVisibility, PlayObjectSound, RotateCoord
 #include "../Stage/CMotionStageObjects.hpp" // ObjectCollisionNode
 #include "../Stage/CSysTagManager.hpp" // g_lpTagManager, CSysTagManagerChild
 #include "../../MUSASHI/MMatrix.hpp"
@@ -52,8 +52,8 @@ struct CStageCarObject : CActBase {
 	D3DVECTOR                velocity;     // 0x108
 	int                      alpha;        // 0x114
 	float                    matrix[16];   // 0x118
-	int                      visibility;    // result of TestModelVisible
-	float                    depth;    // depth from TestModelVisible, becomes m_fZ
+	int                      visibility;    // result of GetModelVisibility
+	float                    depth;    // depth from GetModelVisibility, becomes m_fZ
 	int                      counter;
 	int                      state;        // 0x164
 	float                    radius;       // 0x168

@@ -43,7 +43,7 @@ struct BouncingStageObject {
 	int                   state;         // 0x08, 1 rests, 3 moves, 10 is gone
 	int                   region;
 	float                 lightValue;       // copied to the model before it is drawn
-	int                   drawn;      // set when drawn, with its region marked
+	int                   regionVisible; // set by the draw list when its region is visible
 	int                   inView;      // set when drawn in view this frame
 	int                   visible;
 	StageObjectPlacement placement;     // 0x20
@@ -63,8 +63,8 @@ struct BouncingStageObject {
 	float                 radius;        // 0xF0
 	int                   alpha;         // 0xF4
 	float                 matrix[16];    // 0xF8
-	int                   visibility;     // result of TestModelVisible
-	float                 depth;     // depth from TestModelVisible, becomes m_fZ
+	int                   visibility;     // result of GetModelVisibility
+	float                 depth;     // depth from GetModelVisibility, becomes m_fZ
 	CollisionQuery        query;         // 0x140
 	SegmentHits                  contacts;
 	ColliderSphereQuery   sphereQuery;   // 0x194

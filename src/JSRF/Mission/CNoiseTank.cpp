@@ -67,7 +67,7 @@ CNoiseTank::CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, NoiseT
 // The sound for an event of the owner (the callback that MakeNoiseTank stores
 // in it).
 int __cdecl PlayNoiseTankSound(int eventId, D3DVECTOR * position) {
-	int sound = g_missionGeometry->GetSoundGroup(0xF);
+	int group = g_missionGeometry->GetSoundGroup(0xF);
 	int id;
 	switch (eventId) {
 	case 3:
@@ -83,7 +83,7 @@ int __cdecl PlayNoiseTankSound(int eventId, D3DVECTOR * position) {
 		return -1;
 	}
 	if (id != -1) {
-		return g_missionPlayer->RequestSound(sound, id, position);
+		return g_missionPlayer->RequestSound(group, id, position);
 	}
 	return -1;
 }

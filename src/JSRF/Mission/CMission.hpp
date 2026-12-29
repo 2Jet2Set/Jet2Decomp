@@ -793,13 +793,13 @@ struct CharPreviewView : CDrawBase {
 
 // A projectile of the mission child: moves by direction each frame and spins.
 struct CThrownCan : CActBase {
-	float                    direction[3]; // 0x44, added to the position each frame
+	float                    velocity[3]; // 0x44, added to the position each frame
 	int                      spin[3];      // 0x50, RotateCoord angles
 	int                      angles[3];    // 0x5C, rotation about X, Y, Z
 	CModel * can;           // 0x68
 	D3DVECTOR                position;     // 0x6C
 	CThrownCan(CActBase * lpParent, eACTID ActID, eACTFLAG Flags,
-	                     D3DVECTOR * startPos, float * startDir, int * startAngles);
+	                     D3DVECTOR * startPos, float * startVelocity, int * startAngles);
 	virtual ~CThrownCan();
 	void Exec0Event();
 	void DrawListEvent(unsigned phase);

@@ -83,7 +83,7 @@ struct CHayashi : CRouteWalker {
 	Motion *               pose3;         // 0x1A8
 	float                frame;         // 0x1AC, in the animation
 	float                frameBlend;    // 0x1B0, in the blend
-	float                weightOverlay; // 0x1B4
+	float                frameOverlay;  // 0x1B4
 	float                weightBlend;   // 0x1B8
 	float                blendLeft;     // 0x1BC, how long the blend lasts
 	int                  animationState;      // 0x1C0, the animation that the state plays

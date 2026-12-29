@@ -1227,8 +1227,8 @@ void CGridSprite::Exec0Default() {
 
 // Address: 0x00070C90
 // Status: matching
-void CGridSprite::DrawListDefault(unsigned state) {
-	switch (state) {
+void CGridSprite::DrawListDefault(unsigned phase) {
+	switch (phase) {
 	case 0: case 3: case 5: case 8:
 		g_pMGameGLInterface->SetDepthBias(this->depth - 25.0f);
 		PushIdentityMatrix();

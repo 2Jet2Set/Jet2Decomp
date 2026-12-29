@@ -55,7 +55,7 @@ struct PlayerCamera : CDrawBase {
 	DWORD                unused_0x1A8;
 	UINT      boostFrame; // 0x1AC, frames of the boost effect, 0 while the player does not boost
 	DWORD     boostAlpha; // 0x1B0, alpha of the blend quad, 0x80 to 0xFF
-	float     boostFade; // 0x1B4, texture offset of the boost effect, grows while the alpha is high
+	float     boostTextureInset; // 0x1B4, texture offset of the boost effect, grows while the alpha is high
 	float     fadeColour[4]; // 0x1B8, fade colour (alpha, red, green, blue)
 	float     fadeTarget[4]; // 0x1C8, its target, set by SetFade
 	float     fadeStep; // 0x1D8, fade step per frame

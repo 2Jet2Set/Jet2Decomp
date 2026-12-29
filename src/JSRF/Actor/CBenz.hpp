@@ -51,8 +51,8 @@ struct CBenz : CPointWalker {
 	Motion * *               animations;     // 0xF0
 	Motion *                  pose;           // 0xF4
 	float                   walkFrame;       // 0xF8
-	float                   moveBlend;              // 0xFC
-	float                   turnBlend;            // 0x100
+	float                   accelFrame;             // 0xFC
+	float                   turnFrame;            // 0x100
 	ColliderSphere *        collider;       // 0x104
 	ColliderSphere *        shape;          // 0x108
 	ObjectCollisionNode *                  collision;      // 0x10C

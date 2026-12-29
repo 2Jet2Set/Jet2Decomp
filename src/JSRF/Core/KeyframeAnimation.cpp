@@ -393,7 +393,7 @@ void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, Ca
 			vLerp(&blend, &keys->value, &keys[1].value, frame - (float)(keys->time - first));
 			v = &blend;
 		}
-		TransformVertex(&out->direction.x, &v->x);
+		TransformVertex(&out->target.x, &v->x);
 	}
 	CameraKeyValue * values = path->roll;
 	if (values != NULL) {

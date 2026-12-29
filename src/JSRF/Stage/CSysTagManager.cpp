@@ -763,13 +763,13 @@ void Tag::DrawPaint(UINT phase) {
 						}
 					}
 				} else {
-					UINT painted = 0;
+					UINT unpainted = 0;
 					for (UINT j = 0; j < tag->GMarkCnt; j++) {
 						if (view->marks[j] == 1.0f) {
-							painted++;
+							unpainted++;
 						}
 					}
-					if (painted > 0) {
+					if (unpainted > 0) {
 						PushMatrix();
 						TranslateCoord(&this->binData->position.x);
 						IdentityRotate();

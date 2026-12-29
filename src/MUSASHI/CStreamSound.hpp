@@ -165,7 +165,7 @@ struct CStreamSound {
 	LockRegion   regions[2];        // 0x388
 	DWORD            region;            // 0x3B8
 	SoundBlockVector    blocks;            // 0x3BC
-	int              queuePosition;     // 0x3CC the entry of the list being played, -1 for none
+	int              queuePosition;     // 0x3CC the entry of the list that starts next, -1 for none
 	QueueList     queue;             // 0x3D0 the entries to play (the block index, flags)
 	DWORD            bytesToRead;
 	DWORD            bytesRead;

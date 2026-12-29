@@ -728,15 +728,15 @@ void CGraffitiMenu::DrawLayer() {
 	keys[2] = 0;
 	float matrix[16];
 	g_lpActMan->GetAction(eACTID_GRAFFITICAMERA);
-	if (g_cursorBlinkFalling == 0) {
+	if (g_cursorBlinkRising == 0) {
 		g_cursorBlinkLevel -= 8;
 		if (g_cursorBlinkLevel <= 0x60) {
-			g_cursorBlinkFalling = 1;
+			g_cursorBlinkRising = 1;
 		}
 	} else {
 		g_cursorBlinkLevel += 8;
 		if (g_cursorBlinkLevel >= 0xFF) {
-			g_cursorBlinkFalling = 0;
+			g_cursorBlinkRising = 0;
 		}
 	}
 	g_cursorBlinkFrame = (g_cursorBlinkFrame + 1) & 0x3F;
@@ -1117,7 +1117,7 @@ GraffitiView g_savedView = { 0 };
 BYTE g_cursorBlinkFrame = 0;
 
 // Address: 0x00258F6C
-int g_cursorBlinkFalling = 0;
+int g_cursorBlinkRising = 0;
 
 // Address: 0x00258F70
 // Layout: stand-in (four bytes of the original's .bss that no code reads, between the two words of its neighbours)

@@ -736,9 +736,9 @@ void CLensFlare::DrawListDefault(unsigned drawPass) {
 		}
 		PushMatrix();
 		LoadMatrix(this->viewMatrix);
-		TransformVertex(&this->sunInView.x, &this->sunPosition.x);
+		TransformVertex(&this->sunViewPosition.x, &this->sunPosition.x);
 		PopMatrix();
-		g_pMGameGLInterface->ProjectToScreen(this->projected, &this->sunInView);
+		g_pMGameGLInterface->ProjectToScreen(this->projected, &this->sunViewPosition);
 		this->screenOffsetX = this->projected[0] - 320.0f;
 		this->screenOffsetY = this->projected[1] - 240.0f;
 	}
@@ -798,9 +798,9 @@ void CLensFlare::DrawListEvent(unsigned drawPass) {
 		}
 		PushMatrix();
 		LoadMatrix(this->viewMatrix);
-		TransformVertex(&this->sunInView.x, &this->sunPosition.x);
+		TransformVertex(&this->sunViewPosition.x, &this->sunPosition.x);
 		PopMatrix();
-		g_pMGameGLInterface->ProjectToScreen(this->projected, &this->sunInView);
+		g_pMGameGLInterface->ProjectToScreen(this->projected, &this->sunViewPosition);
 		this->screenOffsetX = this->projected[0] - 320.0f;
 		this->screenOffsetY = this->projected[1] - 240.0f;
 		if (g_alphaBlendEnabled != TRUE) {

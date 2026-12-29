@@ -7,7 +7,7 @@ CClothGrid made for that model and a collision sphere.
 #ifndef CCLOTHSTAGEOBJECT_HPP
 #define CCLOTHSTAGEOBJECT_HPP
 
-#include "CShatteringStageObjects.hpp" // CModel, RotateCoord, TestModelVisible
+#include "CShatteringStageObjects.hpp" // CModel, RotateCoord, GetModelVisibility
 #include "CFallingStageObjects.hpp" // StageObjectPlacement, ColliderResult, CStageObjectManager
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery, CClothGrid
 #include "../../MUSASHI/MMatrix.hpp"
@@ -52,7 +52,7 @@ struct CClothStageObject : CActBase {
 	OneModelRecord      data;        // 0x70
 	int                   regionHandle;    // handle from CStageRegions::FindRegion
 	float                 lightValue;
-	int                   drawn;    // set when drawn
+	int                   regionVisible; // set by the draw list when its region is visible
 	int                   visible;
 	UINT                  fileIndex;   // 0xE8
 	int                   unused_0xEC;
@@ -66,8 +66,8 @@ struct CClothStageObject : CActBase {
 	D3DVECTOR             velocity;    // 0x134
 	int                   alpha;       // 0x140
 	BYTE                  pad_0x144[0x184 - 0x144];
-	int                   visibility;   // result of TestModelVisible
-	float                 depth;   // depth from TestModelVisible, becomes m_fZ
+	int                   visibility;   // result of GetModelVisibility
+	float                 depth;   // depth from GetModelVisibility, becomes m_fZ
 	int                   stateFrames;
 	int                   state;       // 0x190
 	float                 radius;      // 0x194

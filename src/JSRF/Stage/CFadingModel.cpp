@@ -164,7 +164,7 @@ CKigurumiPiece::CKigurumiPiece(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	}
 	PushIdentityMatrix();
 	Rotate(&rotation);
-	TransformNormal(&this->velocity.x, &direction->x);
+	TransformNormal(&this->direction.x, &direction->x);
 	PopMatrix();
 	memset(&this->query, 0, sizeof(this->query));
 	this->query.mask = 0xFFFF;
@@ -182,8 +182,8 @@ void CKigurumiPiece::Exec0Default() {
 			this->life = 0.0f;
 		}
 	}
-	this->position.x = this->velocity.x * this->speed + this->position.x;
-	this->position.z = this->velocity.z * this->speed + this->position.z;
+	this->position.x = this->direction.x * this->speed + this->position.x;
+	this->position.z = this->direction.z * this->speed + this->position.z;
 	this->position.y = this->position.y + this->verticalSpeed;
 	this->verticalSpeed = this->verticalSpeed - 1.0f / 36.0f;
 	g_collisionManager.makeAABB(&this->query.bounds, &this->position, 1, 4.0f);
@@ -237,7 +237,7 @@ void CKigurumiPiece::BounceOff(void * hit, BOOL stage) {
 		vAdd(&this->position, &objectHit->offset);
 		normal = &objectHit->normal;
 	}
-	D3DVECTOR direction = this->velocity;
+	D3DVECTOR direction = this->direction;
 	direction.x = direction.x * this->speed;
 	direction.y = this->verticalSpeed;
 	direction.z = direction.z * this->speed;
@@ -247,7 +247,7 @@ void CKigurumiPiece::BounceOff(void * hit, BOOL stage) {
 	vMultNorm(&direction, &direction, length * 0.7f);
 	this->verticalSpeed = direction.y;
 	direction.y = 0.0f;
-	this->speed = vNormalizedEx(&this->velocity, &direction);
+	this->speed = vNormalizedEx(&this->direction, &direction);
 }
 
 // Address: 0x000C4B70

@@ -40,7 +40,7 @@ struct CHomingTrail : CActBase {
 	CHomingTrailStrip *  strips[8];    // 0x48
 	UINT            frames;       // 0x68, the number of points of the strips
 	float           alpha;        // 0x6C
-	DWORD           flags;        // 0x70, bit 0 ends it, bit 1 deletes it when it ends
+	DWORD           flags;        // 0x70, bit 0 set once it has ended, bit 1 deletes it when it ends
 	D3DVECTOR       start;        // 0x74, the point that the strips leave
 	D3DVECTOR       end;          // 0x80, the point that they turn to
 	DWORD           texture;      // 0x8C

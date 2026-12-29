@@ -64,7 +64,7 @@ struct CGraffitiMenu : CActBase {
 	int                   boardState;                // 0x214, the board of saved tags (mode 4): 0 choosing a cell, 1 the box that asks, 2 leaving, 5 and 6 loading, 7 to 9 messages, 10 and 11 fades
 	int                   fromHardDisk;                // 0x218, 0 a memory unit, 1 the hard disk: where the chosen tag lives
 	int                   cellIndex;                // 0x21C, the number of the chosen cell of the board
-	int                   tagCustom;                // 0x220
+	int                   tagFromHardDisk;          // 0x220, the tag used is on the hard disk (0 a memory unit)
 	int                   tagIndex;                // 0x224
 	int                   stickX;                   // 0x228, ReadStick: -1, 0 or 1 once per push (and repeated while held)
 	int                   stickXHeld;               // 0x22C

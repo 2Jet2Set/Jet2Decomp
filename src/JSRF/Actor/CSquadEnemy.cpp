@@ -204,7 +204,7 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 			RotateZ(this->angles.z);
 		}
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
-			this->walker->params->showDistance, this->walker->params->fadeDistance, this->walker->params->goneDistance);
+			this->walker->params->nearLimit, this->walker->params->fadeDistance, this->walker->params->goneDistance);
 		if (this->visibility == 0) {
 			this->flags |= 0x40000;
 			PopMatrix();
@@ -265,7 +265,7 @@ void CSquadEnemy::DrawListFreezeCam(unsigned phase) {
 			RotateZ(this->angles.z);
 		}
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
-			this->walker->params->showDistance, this->walker->params->fadeDistance, this->walker->params->goneDistance);
+			this->walker->params->nearLimit, this->walker->params->fadeDistance, this->walker->params->goneDistance);
 		if (this->visibility == 0) {
 			PopMatrix();
 			return;

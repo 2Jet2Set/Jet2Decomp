@@ -36,7 +36,7 @@ void CSwingDoors::DrawListUncoveredPause(unsigned phase) {
 // deletes itself.
 CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
-	this->drawn = 0;
+	this->regionVisible = 0;
 	this->visible = 1;
 	this->models[0] = NULL;
 	this->models[1] = NULL;
@@ -115,7 +115,7 @@ CSwingDoors::~CSwingDoors() {
 // Address: 0x000AE9D0
 // Status: matching
 // State 0 sets the object up and goes on as state 1, which queues the
-// collision sphere once drawn and visible. State 2 plays both motions
+// collision sphere once its region is visible. State 2 plays both motions
 // forwards (bits 29 and 28 of flags mark the ends; then state 3), state 4
 // plays them backwards to the start (then state 1); states 2 and 3 queue the
 // sphere every frame. State 5 deletes the action.
@@ -148,7 +148,7 @@ void CSwingDoors::Exec0Default() {
 		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->regionHandle);
 		// fall through
 	case 1:
-		if (this->drawn != 0 && this->collider.parts != NULL) {
+		if (this->regionVisible != 0 && this->collider.parts != NULL) {
 			g_collisionManager.SphereColliderBounds(&this->collider);
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		}
@@ -212,26 +212,26 @@ inline void CSwingDoors::Exec0Event() {
 
 // Address: 0x000AECD0
 // Status: matching
-// State 1 (once drawn and visible) starts the motions when the player or an enemy pushes the sphere harder than 0.1, on the side given by the contact and the
+// State 1 (once its region is visible) starts the motions when the player or an enemy pushes the sphere harder than 0.1, on the side given by the contact and the
 // object's heading. States 2 and 3 run on while touched and play the motions
 // back (state 4) once nothing touches the object.
 void CSwingDoors::Exec1Default() {
-	D3DVECTOR forward;
-	forward.x = 1.0f;
-	forward.y = 0.0f;
-	forward.z = 0.0f;
+	D3DVECTOR xAxis;
+	xAxis.x = 1.0f;
+	xAxis.y = 0.0f;
+	xAxis.z = 0.0f;
 	ColliderResult * result;
 	switch (this->state) {
 	case 1:
-		if (this->drawn == 0) {
+		if (this->regionVisible == 0) {
 			break;
 		}
 		for (result = this->sphereQuery.results; result != NULL; result = result->next) {
 			if ((result->otherType == 0 || result->otherType == 1) && vNorm(&result->otherOffset) > 0.1f) {
 				PushIdentityMatrix();
 				RotateY(this->angles[1]);
-				TransformVertex(&forward.x, &forward.x);
-				if (forward.z * result->normal.x - forward.x * result->normal.z < 0.0f) {
+				TransformVertex(&xAxis.x, &xAxis.x);
+				if (xAxis.z * result->normal.x - xAxis.x * result->normal.z < 0.0f) {
 					this->touchSide = -1.0f;
 				} else {
 					this->touchSide = 1.0f;
@@ -264,7 +264,7 @@ void CSwingDoors::Exec1Default() {
 		break;
 	}
 done:
-	this->drawn = 0;
+	this->regionVisible = 0;
 	this->visible = 0;
 }
 
@@ -285,7 +285,7 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 	if (this->regionHandle == -1 || !g_stageRegions.IsVisible(this->regionHandle)) {
 		return;
 	}
-	this->drawn = 1;
+	this->regionVisible = 1;
 	switch (phase) {
 	case 3:
 		PushMatrix();
@@ -325,7 +325,7 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 		RotateCoord(this->angles, 0);
 		ScaleCoord(this->scale);
 		StoreMatrix(this->matrix);
-		this->visibility = TestModelVisible(this->models[0], &this->depth);
+		this->visibility = GetModelVisibility(this->models[0], &this->depth);
 		if (this->visibility != 2 && this->visibility != 3) {
 			this->visible = 1;
 		}

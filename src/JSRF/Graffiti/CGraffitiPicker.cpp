@@ -111,7 +111,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		CameraBlock camera;
 		SampleCameraAnim(menu->cameraDat0, menu->cameraDat1, menu->cameraFrame, &camera);
 		g_pMGameGLInterface->SetProjection(camera.fov, camera.nearZ, camera.farZ);
-		LookAt(&camera.position.x, &camera.direction.x, camera.roll);
+		LookAt(&camera.position.x, &camera.target.x, camera.roll);
 	}
 	if (g_pMGameGLInterface->BeginScene() < 0) {
 		return;
@@ -463,14 +463,14 @@ void CGraffitiPicker::Exec0Default() {
 				break;
 			}
 			menu->tagIndex = column + (menu->row + menu->page * 4) * 7;
-			menu->tagCustom = 1;
+			menu->tagFromHardDisk = 1;
 			if (menu->slotGood[menu->tagIndex] == 0) {
 				this->ShowListEntries();
 				return;
 			}
 		} else {
 			menu->tagIndex = menu->row * 7 + menu->column;
-			menu->tagCustom = 1;
+			menu->tagFromHardDisk = 1;
 			if (!g_SaveData.GetSoulCollectedByType((eTAGTYPE)menu->tagType, menu->tagIndex)) {
 				break;
 			}
@@ -515,7 +515,7 @@ void CGraffitiPicker::Exec0Default() {
 		break;
 	case 0xC:
 		if (menu->tagType == 5) {
-			if (menu->LoadCustomTag(menu->tagCustom, menu->tagIndex) == 0) {
+			if (menu->LoadCustomTag(menu->tagFromHardDisk, menu->tagIndex) == 0) {
 				this->state = 0x12;
 				return;
 			}

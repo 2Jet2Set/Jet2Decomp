@@ -125,8 +125,8 @@ BOOL CSysRouteSectionManager::AreSectionsClosed(SectionRegion * region, int * se
 		for (UINT k = 0; k < 32; k++) {
 			touched[k] = 0;
 		}
-		BOOL insideSeen = FALSE;
-		BOOL outsideSeen = FALSE;
+		BOOL hasOwnTeamSection = FALSE;
+		BOOL hasOtherTeamSection = FALSE;
 		{
 			for (UINT i = 0; i < count; i++) {
 				RegionSection * section = &region->sections[sectionIndices[i]];
@@ -147,7 +147,7 @@ BOOL CSysRouteSectionManager::AreSectionsClosed(SectionRegion * region, int * se
 								touched[k] = 1;
 							}
 						}
-						insideSeen = TRUE;
+						hasOwnTeamSection = TRUE;
 					}
 				} else if (section->kind > 1) {
 					if (section->kind == 2) {
@@ -164,24 +164,24 @@ BOOL CSysRouteSectionManager::AreSectionsClosed(SectionRegion * region, int * se
 							touched[k] = 1;
 						}
 					}
-					outsideSeen = TRUE;
+					hasOtherTeamSection = TRUE;
 				}
 			}
 		}
 		for (UINT k = 0; k < 32; k++) {
-			BOOL outsideTouched = FALSE;
-			BOOL outsideChecked = FALSE;
-			if (outsideSeen && this->memberTeam[k] >= 0 && this->memberTeam[k] != region->team) {
+			BOOL otherTeamTouched = FALSE;
+			BOOL otherTeamChecked = FALSE;
+			if (hasOtherTeamSection && this->memberTeam[k] >= 0 && this->memberTeam[k] != region->team) {
 				if (touched[k] != 0) {
-					outsideTouched = TRUE;
+					otherTeamTouched = TRUE;
 				}
-				outsideChecked = TRUE;
+				otherTeamChecked = TRUE;
 			}
-			if (insideSeen && this->memberTeam[k] >= 0 && this->memberTeam[k] == region->team && k != region->id) {
-				if (touched[k] == 0 && !outsideTouched) {
+			if (hasOwnTeamSection && this->memberTeam[k] >= 0 && this->memberTeam[k] == region->team && k != region->id) {
+				if (touched[k] == 0 && !otherTeamTouched) {
 					return FALSE;
 				}
-			} else if (outsideChecked && !outsideTouched) {
+			} else if (otherTeamChecked && !otherTeamTouched) {
 				return FALSE;
 			}
 		}

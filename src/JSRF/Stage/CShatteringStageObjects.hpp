@@ -19,7 +19,7 @@ the stage.
 
 
 // Helpers of the stage object actions (cdecl unless noted)
-int TestModelVisible(struct CModel * model, float * out);
+int GetModelVisibility(struct CModel * model, float * out);
 float DepthFade(float value);
 int   PickContact(SegmentHits * query, void * * out);
 int   AddTurn(int angle, int delta);

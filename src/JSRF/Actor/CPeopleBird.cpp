@@ -93,7 +93,7 @@ void CPeopleBird::Flee() {
 
 // Address: 0x000C22C0
 // Status: matching
-// Whether the nearest player is close enough, in front of the object and
+// Whether the nearest player is close enough, heading for the object (within 30 degrees) and
 // quick enough (a player moving within 12 always counts).
 BOOL CPeopleBird::IsPlayerComing() {
 	float strength = g_peopleShared->speeds[this->nearest];

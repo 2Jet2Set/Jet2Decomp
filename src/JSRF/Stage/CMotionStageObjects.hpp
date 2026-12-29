@@ -38,7 +38,7 @@ struct MotionStageEntry {
 	MotionSetRecord         data;           // 0x34
 	int                      regionHandle;
 	float                    lightValue;
-	int                      drawn;
+	int                      regionVisible;
 	int                      visible;
 	int                      inView;
 	UINT                     fileIndex;      // 0x80
@@ -60,8 +60,8 @@ struct MotionStageEntry {
 	int                      turnAngle;
 	int                      alpha;          // 0xF4
 	float                    matrix[16];     // 0xF8
-	int                      visibility;      // result of TestModelVisible
-	float                    depth;      // depth from TestModelVisible, becomes m_fZ
+	int                      visibility;      // result of GetModelVisibility
+	float                    depth;      // depth from GetModelVisibility, becomes m_fZ
 	int                      stateFrames;
 	int                      state;          // 0x144, 10 when there is no model
 	float                    radius;         // 0x148

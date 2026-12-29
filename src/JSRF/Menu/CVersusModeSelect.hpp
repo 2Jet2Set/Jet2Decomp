@@ -48,7 +48,7 @@ struct CVersusModeSelect : CActBase {
 	int              firstPlayer;            // 0x3C8
 	int              secondPlayer;            // 0x3CC
 	int              lastStage;            // 0x3D0
-	int              fadeFromStage;            // 0x3D4
+	int              drawnStage;               // 0x3D4
 	UINT             fadeAlpha;            // 0x3D8
 	int              fadingOut;            // 0x3DC
 

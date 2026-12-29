@@ -38,7 +38,7 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 		UINT entry = placement->id - (file << 10);
 		MotionStageRecord * table = (MotionStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 5, 0xD);
 		this->data = table[entry];
-		this->drawn = 0;
+		this->regionVisible = 0;
 		this->visible = 1;
 		this->model = NULL;
 		this->motion = NULL;
@@ -115,8 +115,8 @@ CMotionStageObject::~CMotionStageObject() {
 // that slot as a dword); float locals for the three speeds store both z values
 // from the FPU instead.
 // State 0 sets the object up at its placement and goes on as state 1, which
-// blends the motion in and queues the collision sphere once the object was
-// drawn and is visible. State 3 slides and slows the object until it rests
+// blends the motion in and queues the collision sphere once its region
+// and the object are visible. State 3 slides and slows the object until it rests
 // (state 4), state 5 lets it fall; state 6 starts over.
 void CMotionStageObject::Exec0Default() {
 	switch (this->state) {
@@ -157,7 +157,7 @@ void CMotionStageObject::Exec0Default() {
 		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->regionHandle);
 		// fall through
 	case 1:
-		if (this->drawn != 0 && this->visible != 0) {
+		if (this->regionVisible != 0 && this->visible != 0) {
 			if (!(this->flags & 0x40000000) && !(this->data.flags & 0x80000000)) {
 				if (!(this->flags & 0x20000000) && this->frame != 0.0f) {
 					this->flags |= 0x20000000;
@@ -281,7 +281,7 @@ void CMotionStageObject::Exec0Default() {
 
 // Address: 0x000B3970
 // Status: matching
-// States 3 and 5 break to the shared reset of drawn/visible (VC7 copies
+// States 3 and 5 break to the shared reset of regionVisible/visible (VC7 copies
 // it into both paths); a return with its own copy splits the zero register
 // and loads the first result count. The two rotation calls and the two FAbs
 // calls are written per branch: VC7 merges each pair and keeps the constant
@@ -328,7 +328,7 @@ void CMotionStageObject::Exec1Default() {
 		this->lastPosition = this->previous;
 		break;
 	case 1:
-		if (this->drawn != 0 && this->visible != 0) {
+		if (this->regionVisible != 0 && this->visible != 0) {
 			CharacterHitInfo hit;
 			D3DVECTOR rotated;
 			if (CharacterHitFromContacts(&this->sphereQuery.results, &hit) == 1 && hit.strength > 0.4f) {
@@ -357,7 +357,7 @@ void CMotionStageObject::Exec1Default() {
 		}
 		break;
 	}
-	this->drawn = 0;
+	this->regionVisible = 0;
 	this->visible = 0;
 }
 
@@ -367,7 +367,7 @@ void CMotionStageObject::Exec1Default() {
 // phase 3 draws the model with the motion at the current frame.
 void CMotionStageObject::DrawListDefault(unsigned phase) {
 	if (this->regionHandle != -1 && g_stageRegions.IsVisible(this->regionHandle) != 0) {
-		this->drawn = 1;
+		this->regionVisible = 1;
 		switch (phase) {
 		case 3:
 			if (this->visibility != 2 && this->visibility != 3 && this->model != NULL) {
@@ -398,7 +398,7 @@ void CMotionStageObject::DrawListDefault(unsigned phase) {
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
 			StoreMatrix(this->matrix);
-			this->visibility = TestModelVisible(this->model, &this->depth);
+			this->visibility = GetModelVisibility(this->model, &this->depth);
 			if (this->visibility != 2 && this->visibility != 3) {
 				this->visible = 1;
 			}

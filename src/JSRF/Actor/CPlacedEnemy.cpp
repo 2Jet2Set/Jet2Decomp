@@ -31,7 +31,7 @@ extern PlacedEnemyDelays g_placedEnemyDelays;
 // The sound for an event of the owner (the callback that MakePlacedEnemy stores
 // in it): the events 10 and 16 pick one of a few at random.
 int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position) {
-	int sound = g_missionGeometry->GetSoundGroup(3);
+	int group = g_missionGeometry->GetSoundGroup(3);
 	int id;
 	switch (event) {
 	case 8:
@@ -53,11 +53,11 @@ int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position) {
 		id = 0x19;
 		break;
 	case 4:
-		sound = 0x22;
+		group = 0x22;
 		id = 4;
 		break;
 	case 5:
-		sound = 0x22;
+		group = 0x22;
 		id = 5;
 		break;
 	default:
@@ -66,7 +66,7 @@ int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position) {
 	if (id == -1) {
 		return -1;
 	}
-	return g_missionPlayer->RequestSound(sound, id, position);
+	return g_missionPlayer->RequestSound(group, id, position);
 }
 
 // Address: 0x000F5E70
@@ -231,7 +231,7 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 		PushMatrix();
 		RotateY(this->angles.y + 0x8000);
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
-			this->config->fadeStart, this->config->fadeEnd, this->config->hideDistance);
+			this->config->nearLimit, this->config->fadeDistance, this->config->hideDistance);
 		if (this->visibility == 0) {
 			this->flags |= 0x40000;
 			PopMatrix();
@@ -285,7 +285,7 @@ void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
 		PushMatrix();
 		RotateY(this->angles.y + 0x8000);
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
-			this->config->fadeStart, this->config->fadeEnd, this->config->hideDistance);
+			this->config->nearLimit, this->config->fadeDistance, this->config->hideDistance);
 		if (this->visibility == 0) {
 			PopMatrix();
 			return;

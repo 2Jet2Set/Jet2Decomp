@@ -17,7 +17,7 @@ void CVersusTagSelect::AssignFreeTags() {
 			for (int j = 0; j < 5; j++) {
 				for (int tag = 0; tag < 0x1C; tag++) {
 					int k = 0;
-					while (k == i || this->tags[k].custom[j] >= 0 || tag != this->tags[k].selected[j]) {
+					while (k == i || this->tags[k].driveSlot[j] >= 0 || tag != this->tags[k].selected[j]) {
 						k++;
 						if (k >= 4) {
 							this->tags[i].selected[j] = tag;

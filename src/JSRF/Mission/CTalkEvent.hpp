@@ -72,8 +72,8 @@ void __cdecl SetBarsTarget(int target);
 void EndWindow(int window);
 void TurnPage(int window);
 int  GetWindowState(int window);
-void ShowTextMessage(int window, int textId, UINT charDelay, char * str, int canSkip);
-void ShowMessageWithResponses(int window, int textId, UINT charDelay, char * str, BOOL canSkip, int * responses);
+void ShowTextMessage(int window, int iconCharacter, UINT charDelay, char * str, int canSkip);
+void ShowMessageWithResponses(int window, int iconCharacter, UINT charDelay, char * str, BOOL canSkip, int * responses);
 void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 
 #endif

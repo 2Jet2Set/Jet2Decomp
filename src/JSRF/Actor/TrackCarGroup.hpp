@@ -189,7 +189,7 @@ struct CTrackCar : CActBase {
 
 
 // Draws a CModel model's frame depth for the cull test
-int TestModelVisible(struct CModel * model, float * out);
+int GetModelVisibility(struct CModel * model, float * out);
 
 ModelMesh * FindNthMesh(ModelMesh * meshes, int index);
 

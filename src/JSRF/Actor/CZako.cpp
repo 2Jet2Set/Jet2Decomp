@@ -139,7 +139,7 @@ inline void CSquadEnemy::LandLeft() {
 // The sound for an event of the owner (the callback that MakeZako stores in
 // it): the events 10 and 16 pick one of a few at random.
 int __cdecl PlayZakoSound(int event, D3DVECTOR * position) {
-	int sound = g_missionGeometry->GetSoundGroup(3);
+	int group = g_missionGeometry->GetSoundGroup(3);
 	int id;
 	switch (event) {
 	case 10:
@@ -158,16 +158,16 @@ int __cdecl PlayZakoSound(int event, D3DVECTOR * position) {
 		id = 0x19;
 		break;
 	case 0:
-		sound = 0x22;
+		group = 0x22;
 	case 8:
 		id = 0;
 		break;
 	case 1:
-		sound = 0x22;
+		group = 0x22;
 		id = 1;
 		break;
 	case 2:
-		sound = 0x22;
+		group = 0x22;
 		id = 2;
 		break;
 	default:
@@ -176,7 +176,7 @@ int __cdecl PlayZakoSound(int event, D3DVECTOR * position) {
 	if (id == -1) {
 		return -1;
 	}
-	return g_missionPlayer->RequestSound(sound, id, position);
+	return g_missionPlayer->RequestSound(group, id, position);
 }
 
 // State tables in the original data (not defined here).

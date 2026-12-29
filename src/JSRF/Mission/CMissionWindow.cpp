@@ -292,11 +292,11 @@ void CMissionWindow::CloseClearAndMenu() {
 // Makes a sprite (a CTargetMarker) of the given kind for the given key that follows the point
 // (a D3DVECTOR, or 0 for the camera target of the player), unless the list has one for that
 // kind and key already. The list is searched from the end for that sprite and for a free place; the
-// last free place found (the lowest) is taken. The kind 1 is tinted.
+// last free place found (the lowest) is taken. The marker of the kind 1 stays where the point was and is always shown.
 void CMissionWindow::AddSprite(UINT key, D3DVECTOR * point, BOOL kind) {
 	int free = -1;
 	BOOL found = FALSE;
-	DWORD colour = 0;
+	DWORD markerFlags = 0;
 	for (int i = 15; i >= 0; i--) {
 		if (this->sprites[i].kind == kind && this->sprites[i].key == key) {
 			if (this->sprites[i].id != eACTID_NOTINDEXED) {
@@ -310,13 +310,13 @@ void CMissionWindow::AddSprite(UINT key, D3DVECTOR * point, BOOL kind) {
 	}
 	switch (kind) {
 	case 1:
-		colour = 0xC0000000;
+		markerFlags = 0xC0000000;
 		break;
 	}
 	if (!found && free != -1) {
 		this->sprites[free].kind = kind;
 		this->sprites[free].id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWSPRITE_MIN, eACTID_MISSIONWINDOWSPRITE_MAX);
-		new CTargetMarker(this, this->sprites[free].id, (eACTFLAG)0x100, this->m_ActID, point, colour);
+		new CTargetMarker(this, this->sprites[free].id, (eACTFLAG)0x100, this->m_ActID, point, markerFlags);
 		this->sprites[free].key = key;
 	}
 }
@@ -341,12 +341,12 @@ void CMissionWindow::RemoveSprites(UINT key, BOOL kind) {
 // Address: 0x00107D70
 // Status: matching
 // Sets the speed of the animation of the sprites with the given key and kind.
-void CMissionWindow::SetSpriteSpeed(UINT key, BOOL pace, BOOL kind) {
+void CMissionWindow::SetSpriteSpeed(UINT key, BOOL fast, BOOL kind) {
 	for (int i = 0; i < 16; i++) {
 		if (this->sprites[i].kind == kind && this->sprites[i].key == key && this->sprites[i].id != eACTID_NOTINDEXED) {
 			CActBase * sprite = g_lpActMan->GetAction(this->sprites[i].id);
 			if (sprite != NULL) {
-				((CTargetMarker *)sprite)->SetPace(pace);
+				((CTargetMarker *)sprite)->SetPace(fast);
 			}
 		}
 	}
@@ -528,8 +528,8 @@ void CMissionWindow::SetMarkerPart(int kind, UINT entry, D3DVECTOR * point, int 
 
 // Address: 0x00108280
 // Status: matching
-// Makes the counter part of the given kind (the old one is deleted first): 0 the CCountdown with the value
-// count, 1 the CNumberPair with the values count and total (as its constructor takes them), 2 a
+// Makes the counter part of the given kind (the old one is deleted first): 0 the CCountdown with count as its
+// mode, 1 the CNumberPair with the values count and total (as its constructor takes them), 2 a
 // CCaption of the type 0x2C, only while the flag 0x10000 of the word at 0x16AC is set.
 void CMissionWindow::MakeCounter(int kind, int count, int total, int unused) {
 	switch (kind) {

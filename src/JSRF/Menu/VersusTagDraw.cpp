@@ -26,11 +26,11 @@ int CVersusTagSelect::ReadHardDiskTags(int unit) {
 
 // Address: 0x00136350
 // Status: matching
-// Reads the tag in `slot` from the unit `index` and copies its pixels (16 bits, the width and height of the
+// Reads the tag in `slot` from the drive `driveSlot` and copies its pixels (16 bits, the width and height of the
 // size of the tag) into the surface `surface` of the slot and size, locked for the copy. Returns 1 when read.
 // The locked pointer is copied to a local that is not address-taken, so that the loops keep it in a register.
-int CVersusTagSelect::CopyTagToSurface(int surface, int index, int slot) {
-	if (this->ReadTag(index, slot) == 1) {
+int CVersusTagSelect::CopyTagToSurface(int surface, int driveSlot, int slot) {
+	if (this->ReadTag(driveSlot, slot) == 1) {
 		UINT kind = g_vsTagHeader[0];
 		void * locked;
 		g_tagSurfaces[surface * 5 + kind]->Lock(&locked, 0, 0);
@@ -63,11 +63,11 @@ int CVersusTagSelect::SavePicks() {
 					PlayerTags temp;
 					UINT size = 0;
 					do {
-						temp.custom[size] = this->tags[player].custom[size];
+						temp.driveSlot[size] = this->tags[player].driveSlot[size];
 						temp.selected[size] = this->tags[player].selected[size];
-						this->tags[player].custom[size] = this->tags[0].custom[size];
+						this->tags[player].driveSlot[size] = this->tags[0].driveSlot[size];
 						this->tags[player].selected[size] = this->tags[0].selected[size];
-						this->tags[0].custom[size] = temp.custom[size];
+						this->tags[0].driveSlot[size] = temp.driveSlot[size];
 						this->tags[0].selected[size] = temp.selected[size];
 						size++;
 					} while (size < 5);
@@ -79,7 +79,7 @@ int CVersusTagSelect::SavePicks() {
 	for (DWORD player = 0; player < 4; player++) {
 		eTAGTYPE type = eTAGTYPE_SS;
 		for (UINT size = 0; size < 5; size++) {
-			if (this->tags[player].custom[size] >= 0) {
+			if (this->tags[player].driveSlot[size] >= 0) {
 				g_SaveData.SetSelectedTag(player, type, this->tags[player].selected[size], 1);
 				g_SaveData.SetCustomTagSelected(player, type, 1, 1);
 			} else {
@@ -409,7 +409,7 @@ void CVersusTagSelect::DrawMessageBox() {
 // registers and the frame), x and y are declared once for both branches (they share the slots), the row is
 // added to y in a statement of its own (fld, fiadd), and the products in u and v are parenthesized (VC7 keeps
 // the grouping, which schedules the store of x before player * 0x66; without them the two swap).
-// Draws the tags of the player: one size when GetKindSet returns -1, else the five. A tag of the game (custom is
+// Draws the tags of the player: one size when GetKindSet returns -1, else the five. A tag of the game (driveSlot is
 // negative) is cut out of the picture of the tags, from the position that its selected number gives;
 // a custom tag is the texture that MakeTagSurfaces made, drawn across the whole rectangle.
 void CVersusTagSelect::DrawTags(int player) {
@@ -417,7 +417,7 @@ void CVersusTagSelect::DrawTags(int player) {
 	for (int i = 0; i < count; i++) {
 		float x;
 		float y;
-		if (this->tags[player].custom[i] < 0) {
+		if (this->tags[player].driveSlot[i] < 0) {
 			if (g_tagQuads[player * 5 + i]->BeginBatch() >= 0) {
 				x = g_tagPagePositions[i].x;
 				y = g_tagPagePositions[i].y;

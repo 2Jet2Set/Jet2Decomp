@@ -691,17 +691,17 @@ int CParticleSystem::UpdateDistanceFade() {
 // Status: matching
 void CParticleSystem::SetMeshLight() {
 	if (this->mesh) {
-		D3DVECTOR direction;
+		D3DVECTOR cameraPosition;
 		PushMatrix();
 		LoadMatrix(this->cameraMatrix);
-		GetTranslate(&direction.x);
+		GetTranslate(&cameraPosition.x);
 		LoadMatrix(this->inverseRotation);
-		TransformNormal(&direction.x, &direction.x);
-		vProd(&direction, &direction, -1.0f);
+		TransformNormal(&cameraPosition.x, &cameraPosition.x);
+		vProd(&cameraPosition, &cameraPosition, -1.0f);
 		PopMatrix();
 		this->mesh->stage1Key = TextureKeyForKind(g_effectKinds[this->effectKind].kind);
-		this->regionHandle = g_stageRegions.FindRegion(&direction, this->regionHandle);
-		this->mesh->stage1VOffset = g_stageRegions.GetLightValue(&direction, this->regionHandle);
+		this->regionHandle = g_stageRegions.FindRegion(&cameraPosition, this->regionHandle);
+		this->mesh->stage1VOffset = g_stageRegions.GetLightValue(&cameraPosition, this->regionHandle);
 	}
 }
 
@@ -818,23 +818,24 @@ Quat CParticleSystem::AxisAngle(D3DVECTOR axis, float angle) {
 // Indexed entries in plain for loops: a walking float pointer turns the copy
 // into *out into integer moves, and do/while loops swap the counter and the
 // entry pointer between esi and edx.
-// Looks for a wall across the axis `axis` whose
-// value lies in one of the two ranges [lo - radiusLo, hi - radiusHi]
-// (returns -1) and [hi + radiusHi, lo + radiusLo] (returns 1), and stores the
+// Looks for a wall across the axis `axis` that the particle has met between
+// `previous` and `current`: with its low side (the wall lies in [current - radius,
+// previous - previousRadius], returns -1) or its high side ([previous +
+// previousRadius, current + radius], returns 1), and stores the
 // value in *out (relative to the center when localSpace is 1).
-int CParticleSystem::FindWallHit(int axis, float lo, float hi, float * out, float radiusLo, float radiusHi) {
+int CParticleSystem::FindWallHit(int axis, float current, float previous, float * out, float radius, float previousRadius) {
 	int i;
 	if (this->params.localSpace == 1) {
-		lo = lo + (&this->params.position.x)[axis];
-		hi = hi + (&this->params.position.x)[axis];
+		current = current + (&this->params.position.x)[axis];
+		previous = previous + (&this->params.position.x)[axis];
 		for (i = 0; i < this->wallCount; i++) {
 			if (axis == this->walls[i].id) {
 				*out = this->walls[i].value;
-				if (lo - radiusLo <= *out && *out <= hi - radiusHi) {
+				if (current - radius <= *out && *out <= previous - previousRadius) {
 					*out = *out - (&this->params.position.x)[axis];
 					return -1;
 				}
-				if (hi + radiusHi <= *out && *out <= lo + radiusLo) {
+				if (previous + previousRadius <= *out && *out <= current + radius) {
 					*out = *out - (&this->params.position.x)[axis];
 					return 1;
 				}
@@ -844,10 +845,10 @@ int CParticleSystem::FindWallHit(int axis, float lo, float hi, float * out, floa
 		for (i = 0; i < this->wallCount; i++) {
 			if (axis == this->walls[i].id) {
 				*out = this->walls[i].value;
-				if (lo - radiusLo <= *out && *out <= hi - radiusHi) {
+				if (current - radius <= *out && *out <= previous - previousRadius) {
 					return -1;
 				}
-				if (hi + radiusHi <= *out && *out <= lo + radiusLo) {
+				if (previous + previousRadius <= *out && *out <= current + radius) {
 					return 1;
 				}
 			}

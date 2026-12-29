@@ -29,8 +29,8 @@ struct CPatcar : CPointWalker {
 	Motion * *               animations;     // 0xEC
 	Motion *                  pose;           // 0xF0
 	float                   frame;          // 0xF4
-	float                   moveBlend;       // 0xF8, the weight of animation 1 (the speed)
-	float                   turnBlend;       // 0xFC, the weight of animation 2 (the turn)
+	float                   accelFrame;      // 0xF8, the frame of animation 1 (the change of the speed), 0 to 2, 1 at rest
+	float                   turnFrame;       // 0xFC, the frame of animation 2 (the turn), 0 to 2, 1 at rest
 	float                   lightFrame;           // 0x100
 	ColliderSphere *        collider;       // 0x104
 	ColliderSphere *        shape;          // 0x108

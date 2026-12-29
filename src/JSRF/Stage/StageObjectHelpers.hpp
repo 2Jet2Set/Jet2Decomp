@@ -9,7 +9,7 @@ the factory SpawnStageObject for the stage objects of kinds 6 to 0x17.
 #define STAGEOBJECTHELPERS_HPP
 
 #include "CMotionStageObject.hpp" // CharacterHitFromContacts, CharacterHitInfo, ColliderResult
-#include "../Actor/TrackCarGroup.hpp" // TestModelVisible (CModel), CModel, ModelMesh
+#include "../Actor/TrackCarGroup.hpp" // GetModelVisibility (CModel), CModel, ModelMesh
 #include "CShatteringStageObjects.hpp" // AddTurn, DepthFade, PickContact, PlayObjectSound
 #include "CMotionStageObjects.hpp" // IsSortedModel, CMotionStageObjects
 #include "CStageObjectSet.hpp" // CStageObjectSet

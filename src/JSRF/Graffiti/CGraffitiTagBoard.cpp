@@ -113,10 +113,10 @@ void CGraffitiTagBoard::Exec0Default() {
 		if (menu->column >= 0 && menu->column <= 6) {
 			if (menu->driveSlot < 8) {
 				menu->tagIndex = menu->row * 7 + menu->column;
-				menu->tagCustom = 0;
+				menu->tagFromHardDisk = 0;
 			} else {
 				menu->tagIndex = (menu->row + menu->page * 4) * 7 + menu->column;
-				menu->tagCustom = 1;
+				menu->tagFromHardDisk = 1;
 			}
 			if (menu->slotGood[menu->tagIndex]) {
 				this->state = 5;
@@ -134,7 +134,7 @@ void CGraffitiTagBoard::Exec0Default() {
 	}
 	case 5:
 		menu->tagSize = menu->slotTagSize[menu->tagIndex];
-		if (!menu->LoadTagPicture(menu->tagCustom, menu->tagIndex)) {
+		if (!menu->LoadTagPicture(menu->tagFromHardDisk, menu->tagIndex)) {
 			this->state = 12;
 			break;
 		}
@@ -235,7 +235,7 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 			// The frame is passed as the bits of the float counter.
 			SampleCameraAnim(menu->cameraDat0, menu->cameraDat1, menu->cameraFrame, &camera);
 			g_pMGameGLInterface->SetProjection(camera.fov, camera.nearZ, camera.farZ);
-			LookAt(&camera.position.x, &camera.direction.x, camera.roll);
+			LookAt(&camera.position.x, &camera.target.x, camera.roll);
 		}
 		if (this->state == 2) {
 			picker->DrawListModels(TRUE);

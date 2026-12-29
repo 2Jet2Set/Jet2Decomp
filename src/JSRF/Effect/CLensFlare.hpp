@@ -85,7 +85,7 @@ struct CLensFlare : CActBase {
 	BOOL               sunGiven;     // sun position given by the constructor
 	D3DVECTOR          sunPosition;  // 0x84
 	D3DVECTOR          modelPosition;
-	D3DVECTOR          sunInView;     // sun position in view space
+	D3DVECTOR          sunViewPosition; // sun position in view space
 	float              projected[2];  // projected sun position
 	float              screenOffsetX;     // projected position relative to the screen centre
 	float              screenOffsetY;

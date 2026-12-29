@@ -745,8 +745,8 @@ void CVersusModeSelect::DrawButtonShades(float z) {
 // Address: 0x00138F00
 // Status: matching
 // Draws the picture of the stage picked in the third row on the right, from the strip of the
-// garage file (1, 1, 2): a fade between the entry that was selected (fadeFromStage) and the new one
-// (stage) is kept in fadeAlpha (alpha, 8 a frame, up to 0xF8) and fadingOut (1 while fading out).
+// garage file (1, 1, 2): the stage drawn (drawnStage) is the old one while it fades out and the new one (stage)
+// while it fades in; the fade is in fadeAlpha (alpha, 8 a frame, up to 0xF8) and fadingOut (1 while fading out).
 // Before the third row is reached (step below 2) the state is reset. The pictures are in a grid of three
 // columns; the picture is 14 higher outside Japanese.
 void CVersusModeSelect::DrawStagePicture(float z) {
@@ -756,18 +756,18 @@ void CVersusModeSelect::DrawStagePicture(float z) {
 				this->fadeAlpha -= 8;
 			} else {
 				this->fadingOut = 0;
-				this->fadeFromStage = this->stage;
+				this->drawnStage = this->stage;
 			}
 		} else if (this->fadeAlpha < 0xF8) {
 			this->fadeAlpha += 8;
 		} else {
-			this->fadeFromStage = this->stage;
+			this->drawnStage = this->stage;
 		}
 		if (this->lastStage == -1) {
-			this->fadeFromStage = this->stage;
+			this->drawnStage = this->stage;
 		} else if (this->fadingOut == 0 && this->stage != this->lastStage) {
 			this->fadingOut = 1;
-			this->fadeFromStage = this->lastStage;
+			this->drawnStage = this->lastStage;
 		}
 		this->lastStage = this->stage;
 		if (this->quads[2]->BeginBatch() >= 0) {
@@ -785,7 +785,7 @@ void CVersusModeSelect::DrawStagePicture(float z) {
 			v[0].y = v[1].y = 70.0f + shift;
 			v[1].x = v[3].x = 558.0f;
 			v[2].y = v[3].y = shift + 222.0f;
-			ldiv_t cell = ldiv(this->fadeFromStage, 3);
+			ldiv_t cell = ldiv(this->drawnStage, 3);
 			v[0].u = v[2].u = (float)cell.rem * 0.259765625f;
 			v[0].colour = v[1].colour = v[2].colour = v[3].colour = (this->fadeAlpha << 24) | 0xFFFFFF;
 			v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
@@ -799,7 +799,7 @@ void CVersusModeSelect::DrawStagePicture(float z) {
 		this->quads[2]->DrawQuads(1);
 	} else {
 		this->lastStage = -1;
-		this->fadeFromStage = -1;
+		this->drawnStage = -1;
 		this->fadeAlpha = 7;
 		this->fadingOut = 0;
 	}

@@ -26,7 +26,7 @@ DrawMenuItems.
 extern BOOL g_fogEnable;
 extern UINT g_activeController;
 int IsFadeOver();
-void setMusic(int id, UINT mode);
+void setMusic(int id, UINT fadeFrames);
 
 // Exec and draw methods of CTitleScreen by state (the tables are in .data in
 // front of the vectors below; entry 8 is a method with no code, folded into

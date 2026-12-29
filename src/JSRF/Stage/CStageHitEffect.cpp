@@ -16,7 +16,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	this->effect = -1;
 	this->effect2 = -1;
 	this->region = -1;
-	this->drawn = 0;
+	this->regionVisible = 0;
 	this->visible = 1;
 	this->model = NULL;
 	this->unused_0xA4 = 0;
@@ -108,8 +108,8 @@ CStageHitEffect::~CStageHitEffect() {
 // Address: 0x000BDBA0
 // Status: matching
 // State 0 sets the object up at its placement (retired at once for a record
-// with bit 29) and goes on as state 1, which queues the sphere once the
-// object was drawn and is visible. State 3 (hit) queues it every frame.
+// with bit 29) and goes on as state 1, which queues the sphere once its
+// region and the object are visible. State 3 (hit) queues it every frame.
 void CStageHitEffect::Exec0Default() {
 	switch (this->state) {
 	case 3:
@@ -173,7 +173,7 @@ void CStageHitEffect::Exec0Default() {
 		this->region = g_stageRegions.FindRegion(&this->position, this->region);
 		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->region);
 	case 1:
-		if (this->drawn != 0 && this->visible != 0) {
+		if (this->regionVisible != 0 && this->visible != 0) {
 			g_collisionManager.SphereColliderBounds(&this->collider);
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 			if (this->data.collisionKey != -1) {
@@ -208,7 +208,7 @@ void CStageHitEffect::Exec1Default() {
 	CEffectManager * effectManager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	switch (this->state) {
 	case 1:
-		if (this->drawn != 0 && this->visible != 0) {
+		if (this->regionVisible != 0 && this->visible != 0) {
 			ColliderResult * hit = this->sphereQuery.results;
 			while (hit != NULL) {
 				if (hit->otherType == 0 || hit->otherType == 1) {
@@ -256,7 +256,7 @@ void CStageHitEffect::Exec1Default() {
 		break;
 	}
 	}
-	this->drawn = 0;
+	this->regionVisible = 0;
 	this->visible = 0;
 }
 
@@ -266,7 +266,7 @@ void CStageHitEffect::Exec1Default() {
 // phase 3 draws it with alpha blending on.
 void CStageHitEffect::DrawListDefault(unsigned phase) {
 	if (this->region != -1 && g_stageRegions.IsVisible(this->region)) {
-		this->drawn = 1;
+		this->regionVisible = 1;
 		BOOL blend = g_alphaBlendEnabled;
 		switch (phase) {
 		case 3:
@@ -301,7 +301,7 @@ void CStageHitEffect::DrawListDefault(unsigned phase) {
 				RotateCoord(this->angles, 0);
 				ScaleCoord(this->scale);
 				StoreMatrix(this->matrix);
-				this->visibility = TestModelVisible(this->model, &this->depth);
+				this->visibility = GetModelVisibility(this->model, &this->depth);
 				if (this->visibility != 2 && this->visibility != 3) {
 					this->visible = 1;
 				}

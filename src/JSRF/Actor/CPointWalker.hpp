@@ -28,7 +28,7 @@ struct PointWalkParams {
 	float accel;           // 0x00, the step up of the speed
 	float decel;           // 0x04, the step down
 	float fallStep;        // 0x08, the fall of one frame
-	float showDistance;    // 0x0C, the distance at which the model shows
+	float nearLimit;       // 0x0C, up to this distance the model shows fully
 	float fadeDistance;    // 0x10, the distance at which it fades
 	float goneDistance;    // 0x14, the distance at which it is gone
 	float reachDistance;   // 0x18, the distance at which a point is reached
@@ -61,7 +61,7 @@ struct CPointWalker : CMissionComponent {
 	DWORD               nextHeading;   // 0x54, the heading of the point that is walked to
 	BYTE                pad_0x58[0xC];
 	int                 turnSpeed;   // 0x64
-	DWORD               releasePoint; // 0x68, the point sprite is held (released by the subclasses)
+	DWORD               releasePoint; // 0x68, 1 asks the draw to release the point
 	UINT                count;      // 0x6C
 	WalkPoint *     points;     // 0x70
 	PointWalkerState * states;     // 0x74

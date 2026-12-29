@@ -330,7 +330,7 @@ struct CParticleSystem : CActBase {
 	void DrawQuads();
 	void DrawTriangles();
 	void DrawMeshes();
-	int  FindWallHit(int axis, float lo, float hi, float * out, float radiusLo, float radiusHi);
+	int  FindWallHit(int axis, float current, float previous, float * out, float radius, float previousRadius);
 	void Sort(int descending, int low, int high);
 	void BlendSettings();
 	void AgeParticles();

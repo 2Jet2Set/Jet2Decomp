@@ -37,7 +37,7 @@ struct CStageHitEffect : CActBase {
 	StageHitEffectRecord         data;          // 0x70
 	int                      region;      // handle from CStageRegions::FindRegion, -1 for none
 	float                    lightValue;       // from CStageRegions::GetLightValue, passed to the model
-	int                      drawn;      // set when drawn
+	int                      regionVisible; // set by the draw list when its region is visible
 	int                      visible;      // set when visible
 	CModel *      model;           // 0xA0, FileGet kind 2
 	DWORD                    unused_0xA4;
@@ -52,8 +52,8 @@ struct CStageHitEffect : CActBase {
 	D3DVECTOR                colliderOffset;
 	int                      alpha;         // 0xFC
 	float                    matrix[16];    // 0x100
-	int                      visibility;     // result of TestModelVisible
-	float                    depth;     // depth from TestModelVisible, becomes m_fZ
+	int                      visibility;     // result of GetModelVisibility
+	float                    depth;     // depth from GetModelVisibility, becomes m_fZ
 	int                      stateFrames;
 	int                      state;         // 0x14C, 10 is gone
 	float                    radius;        // 0x150

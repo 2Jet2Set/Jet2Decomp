@@ -288,9 +288,9 @@ void CDemoCamera::Exec0Default() {
 		in.position.x = ENTRY.pose.eye.x;
 		in.position.y = ENTRY.pose.eye.y;
 		in.position.z = ENTRY.pose.eye.z;
-		in.direction.x = ENTRY.pose.target.x - ENTRY.pose.eye.x;
-		in.direction.y = ENTRY.pose.target.y - ENTRY.pose.eye.y;
-		in.direction.z = ENTRY.pose.target.z - ENTRY.pose.eye.z;
+		in.target.x = ENTRY.pose.target.x - ENTRY.pose.eye.x;
+		in.target.y = ENTRY.pose.target.y - ENTRY.pose.eye.y;
+		in.target.z = ENTRY.pose.target.z - ENTRY.pose.eye.z;
 		in.roll = ENTRY.pose.roll;
 		in.fov = ENTRY.pose.fov;
 		CameraBlock out;
@@ -298,9 +298,9 @@ void CDemoCamera::Exec0Default() {
 		camera.eye.x    = out.position.x;
 		camera.eye.y    = out.position.y;
 		camera.eye.z    = out.position.z;
-		camera.target.x = out.direction.x;
-		camera.target.y = out.direction.y;
-		camera.target.z = out.direction.z;
+		camera.target.x = out.target.x;
+		camera.target.y = out.target.y;
+		camera.target.z = out.target.z;
 		camera.fov = out.fov;
 		camera.roll = out.roll;
 		this->keyTime += 0.5f;

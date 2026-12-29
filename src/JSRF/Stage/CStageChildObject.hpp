@@ -9,7 +9,7 @@ CStageHitObject and CMotionStageObject (CMotionStageObject), plays a motion and 
 #ifndef CSTAGECHILDOBJECT_HPP
 #define CSTAGECHILDOBJECT_HPP
 
-#include "CStageHitObject.hpp" // CStageHitObject (the parent), Motion, StageObjectPlacement, TestModelVisible, PickContact
+#include "CStageHitObject.hpp" // CStageHitObject (the parent), Motion, StageObjectPlacement, GetModelVisibility, PickContact
 #include "CMotionStageObject.hpp" // NewAnimation, PoseTreeBlend
 #include "../Effect/CLensFlare.hpp" // CModel, CollisionQuery
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
@@ -60,8 +60,8 @@ struct CStageChildObject : CActBase {
 	int                   baseAngles[3]; // 0x13C
 	int                   alpha;        // 0x148
 	float                 matrix[16];   // 0x14C
-	int                   visibility;    // result of TestModelVisible
-	float                 depth;    // depth from TestModelVisible
+	int                   visibility;    // result of GetModelVisibility
+	float                 depth;    // depth from GetModelVisibility
 	CollisionQuery        query;        // 0x194
 	SegmentHits                  contacts;
 	ColliderSphere        collider;     // 0x1E8

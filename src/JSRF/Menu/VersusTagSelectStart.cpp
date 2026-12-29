@@ -124,7 +124,7 @@ void CVersusTagSelect::ResetPicks() {
 	}
 	for (int player = 0; player < 4; player++) {
 		for (int j = 0; j < 5; j++) {
-			this->tags[player].custom[j] = -1;
+			this->tags[player].driveSlot[j] = -1;
 			if (this->players[player].number < 0) {
 				this->tags[player].selected[j] = -1;
 			} else {

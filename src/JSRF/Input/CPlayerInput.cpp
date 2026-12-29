@@ -49,7 +49,7 @@ CPlayerInput::CPlayerInput(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, P
 	this->routeEntry = NULL;
 	this->sectionRegion = NULL;
 	this->pathGraph = -1;
-	this->pathFirstNode = -1;
+	this->pathGoalNode = -1;
 	this->followedPlayer = -1;
 	this->willPlayVictoryDance = slot->willPlayVictoryDance;
 	this->StartMemberState(slot->member);
@@ -94,7 +94,7 @@ void CPlayerInput::RestartFromSlot(PlayerSetup * slot) {
 // Address: 0x000A6B70
 // Status: matching
 // Whether the current path still leads to the target: its goal is still in
-// the last node and the player is on the path. Otherwise the path is
+// the node pathGoalNode and the player is on the path. Otherwise the path is
 // dropped.
 BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 	if (this->pathGraph >= 0) {
@@ -106,7 +106,7 @@ BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 					CPlayer * player = (CPlayer *)g_lpActMan->GetAction(other->childActID);
 					if (player != NULL && this->pathGraph >= 0) {
 						PathGraph * graph = &target->graphs[this->pathGraph];
-						if (IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[this->pathFirstNode]) && this->IsOnPath(graph)) {
+						if (IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[this->pathGoalNode]) && this->IsOnPath(graph)) {
 							this->pathGoal = player->position;
 							return TRUE;
 						}
@@ -123,7 +123,7 @@ BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 					CPlayer * player = (CPlayer *)g_lpActMan->GetAction(other->childActID);
 					if (player != NULL) {
 						PathGraph * graph = &target->graphs[this->pathGraph];
-						if (IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[this->pathFirstNode]) && this->IsOnPath(graph)) {
+						if (IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[this->pathGoalNode]) && this->IsOnPath(graph)) {
 							this->pathGoal = player->position;
 							return TRUE;
 						}
@@ -136,7 +136,7 @@ BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 			D3DVECTOR goal;
 			if (g_CarriedBall.GetPosition(&goal) && this->pathGraph < target->graphCount) {
 				PathGraph * graph = &target->graphs[this->pathGraph];
-				if (IsInVolume(&goal, (D3DVECTOR *)&graph->nodes[this->pathFirstNode]) && this->IsOnPath(graph)) {
+				if (IsInVolume(&goal, (D3DVECTOR *)&graph->nodes[this->pathGoalNode]) && this->IsOnPath(graph)) {
 					this->pathGoal = goal;
 					return TRUE;
 				}
@@ -146,7 +146,7 @@ BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 		}
 	}
 	this->pathGraph = -1;
-	this->pathFirstNode = -1;
+	this->pathGoalNode = -1;
 	this->followedPlayer = -1;
 	return FALSE;
 }
@@ -317,7 +317,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 		for (int k = 0; k < this->pathNodeCount; k++) {
 			PathNode * node = &graph->nodes[this->pathNodes[k]];
 			if (IsInVolume(&player->position, (D3DVECTOR *)node)) {
-				if (this->pathFirstNode == this->pathNodes[k] && node->kind == 0) {
+				if (this->pathGoalNode == this->pathNodes[k] && node->kind == 0) {
 					input->stickAngle = xyToAngle(this->pathGoal.x - player->position.x, this->pathGoal.z - player->position.z);
 					input->stickMagnitude = (int)(node->stickMagnitude * 65535.0f);
 					this->nodeFlags = node->flags;
@@ -925,7 +925,7 @@ BOOL CPlayerInput::IsOnPath(PathGraph * graph) {
 // searched, 0: no way). *best receives the shortest remaining length.
 // Each recursive call takes a child pointer local (it puts the node in ecx,
 // so the two calls of the cached branch stay two blocks that share the push
-// of the node and the call, as in the original); the store of pathFirstNode comes
+// of the node and the call, as in the original); the store of pathGoalNode comes
 // first so path[0] is read before the stores.
 // One `return found` at the end (VC7 duplicates the tail into two exits): with
 // a second one inside `if (found)` found has one reference more than shortest
@@ -944,7 +944,7 @@ BOOL CPlayerInput::SearchGraph(PathGraph * graph, PathNode * node, D3DVECTOR * f
 				for (UINT i = 0; i < depth; i++) {
 					this->pathNodes[i] = path[i];
 				}
-				this->pathFirstNode = path[0];
+				this->pathGoalNode = path[0];
 				this->bestPathLength = dist;
 				this->pathNodeCount = depth;
 				this->pathGraph = graphIndex;
@@ -1003,7 +1003,7 @@ BOOL CPlayerInput::SearchGraph(PathGraph * graph, PathNode * node, D3DVECTOR * f
 								for (UINT m2 = 0; m2 < this->pathNodeCount; m2++) {
 									this->pathNodes[m2] = path[m2];
 								}
-								this->pathFirstNode = path[0];
+								this->pathGoalNode = path[0];
 								this->bestPathLength = total;
 								found = TRUE;
 								continue;

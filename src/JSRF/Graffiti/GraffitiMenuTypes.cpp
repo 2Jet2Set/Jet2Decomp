@@ -47,7 +47,7 @@ CGraffitiCreator::CGraffitiCreator(CActBase * lpParent, eACTID ActID, eACTFLAG A
 		menu->sceneX = g_scenePositions[this->tagSize].x;
 		menu->sceneY = g_scenePositions[this->tagSize].y;
 		menu->sceneDepth = g_scenePositions[this->tagSize].depth;
-		menu->LoadTag(menu->tagCustom, menu->tagIndex);
+		menu->LoadTag(menu->tagFromHardDisk, menu->tagIndex);
 	}
 }
 

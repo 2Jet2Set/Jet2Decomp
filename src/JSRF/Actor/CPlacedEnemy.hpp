@@ -46,8 +46,8 @@ struct PlacedEnemyConfig {
 	float unused_0x24;
 	float unused_0x28;
 	float unused_0x2C;
-	float fadeStart;   // the distances of the fade
-	float fadeEnd;
+	float nearLimit;   // up to this distance the model shows fully; it fades from the next one to hideDistance
+	float fadeDistance;
 	float hideDistance;
 	float fallAccel;   // the fall acceleration
 	float fallLimit;   // and its limit
@@ -118,7 +118,7 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 	int                  animState;      // 0x168
 	int                  lastAnimState;      // 0x16C
 	int                  animPhase;      // 0x170
-	int                  blendingFromSecond;      // 0x174, 1 while it blends from the second pose
+	int                  useSecondPose;           // 0x174, 1 while the animation is posed in secondPose and currentPose follows it
 	float                turnFrame;      // 0x178
 	ColliderSphere *     collider;       // 0x17C
 	ColliderSphere *     colliderTemplate;      // 0x180, the template of the collider

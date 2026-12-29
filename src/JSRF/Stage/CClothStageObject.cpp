@@ -25,7 +25,7 @@ void CClothStageObject::Exec0Event() {
 // the action deletes itself.
 CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
-	this->drawn = 0;
+	this->regionVisible = 0;
 	this->visible = 1;
 	this->model = NULL;
 	this->cloth = NULL;
@@ -117,8 +117,8 @@ CClothStageObject::~CClothStageObject() {
 // Address: 0x000AE290
 // Status: matching
 // State 0 sets the object up at its position and goes on as state 1, which
-// queues the collision sphere once the object was drawn and is visible
-// (drawn, visible); state 10 deletes the action.
+// queues the collision sphere once its region and the object are visible
+// (regionVisible, visible); state 10 deletes the action.
 void CClothStageObject::Exec0Default() {
 	switch (this->state) {
 	case 0:
@@ -151,7 +151,7 @@ void CClothStageObject::Exec0Default() {
 		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->regionHandle);
 		// fall through
 	case 1:
-		if (this->drawn != 0 && this->visible != 0) {
+		if (this->regionVisible != 0 && this->visible != 0) {
 			g_collisionManager.SphereColliderBounds(&this->collider);
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		}
@@ -165,14 +165,14 @@ void CClothStageObject::Exec0Default() {
 
 // Address: 0x000AE430
 // Status: matching
-// In state 8, or in state 1 once drawn and visible, hands the first
+// In state 8, or in state 1 once its region and the object are visible, hands the first
 // contact of the sphere with the player (its point scaled by the radius, in model space) to
 // the CClothGrid; then updates the CClothGrid at the object's
 // position.
 void CClothStageObject::Exec1Default() {
 	switch (this->state) {
 	case 1:
-		if (this->drawn == 0 || this->visible == 0) {
+		if (this->regionVisible == 0 || this->visible == 0) {
 			break;
 		}
 		// fall through
@@ -214,7 +214,7 @@ void CClothStageObject::Exec1Default() {
 		this->cloth->StepNodes();
 		PopMatrix();
 	}
-	this->drawn = 0;
+	this->regionVisible = 0;
 	this->visible = 0;
 }
 
@@ -226,7 +226,7 @@ void CClothStageObject::DrawListDefault(unsigned phase) {
 	if (this->regionHandle == -1 || !g_stageRegions.IsVisible(this->regionHandle)) {
 		return;
 	}
-	this->drawn = 1;
+	this->regionVisible = 1;
 	switch (phase) {
 	case 3:
 		if (this->visibility != 2 && this->visibility != 3 && this->cloth != NULL) {
@@ -243,7 +243,7 @@ void CClothStageObject::DrawListDefault(unsigned phase) {
 		TranslateCoord(&this->position.x);
 		RotateCoord(this->angles, 0);
 		ScaleCoord(this->scale);
-		this->visibility = TestModelVisible(this->model, &this->depth);
+		this->visibility = GetModelVisibility(this->model, &this->depth);
 		if (this->visibility != 2 && this->visibility != 3) {
 			this->visible = 1;
 		}

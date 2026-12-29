@@ -18,7 +18,7 @@ float g_tagTextureOffsets[5][2] = { { 0.0f, 0.0f }, { 0.5f, 0.0f }, { 0.0f, 0.25
 static UINT g_cursorPulseLevel = 0xFF;
 // Address: 0x00258F88
 // The direction of the pulse g_cursorPulseLevel (DrawListModels)
-static BOOL g_cursorPulseFalling = 0;
+static BOOL g_cursorPulseRising = 0;
 // Address: 0x00258F8C
 // The frames of the motions 2 of the list (DrawListModels, DrawHintIcon)
 static float g_listMotion2Frame = 0.0f;
@@ -61,15 +61,15 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 		g_pMGameGLInterface->setTextureOps(1, 0);
 	}
 	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
-	if (g_cursorPulseFalling == FALSE) {
+	if (g_cursorPulseRising == FALSE) {
 		g_cursorPulseLevel -= 8;
 		if (g_cursorPulseLevel <= 0x60) {
-			g_cursorPulseFalling = TRUE;
+			g_cursorPulseRising = TRUE;
 		}
 	} else {
 		g_cursorPulseLevel += 8;
 		if (g_cursorPulseLevel >= 0xFF) {
-			g_cursorPulseFalling = FALSE;
+			g_cursorPulseRising = FALSE;
 		}
 	}
 	for (int i = 0; i < 137; i++) {

@@ -96,7 +96,7 @@ inline void CPlacedEnemy::DrawListUncoveredPause(unsigned phase) {
 // The sound for an event of the owner (the callback that MakePlacedKigurumi stores
 // in it): the events 10 and 16 pick one of a few at random.
 int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
-	int sound = g_missionGeometry->GetSoundGroup(5);
+	int group = g_missionGeometry->GetSoundGroup(5);
 	int id;
 	switch (event) {
 	case 8:
@@ -127,11 +127,11 @@ int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
 		id = 0x18;
 		break;
 	case 4:
-		sound = 0x22;
+		group = 0x22;
 		id = 4;
 		break;
 	case 5:
-		sound = 0x22;
+		group = 0x22;
 	case 43:
 		id = 5;
 		break;
@@ -141,7 +141,7 @@ int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
 	if (id == -1) {
 		return -1;
 	}
-	return g_missionPlayer->RequestSound(sound, id, position);
+	return g_missionPlayer->RequestSound(group, id, position);
 }
 
 // Address: 0x000E2BF0

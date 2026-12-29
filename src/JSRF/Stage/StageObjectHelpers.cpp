@@ -93,7 +93,7 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 // sphere is in view. In view it returns 0 up to 400 units, 1 up to 500 and 2
 // beyond (a depth of exactly 500 falls through to 3 with |depth| stored); 3
 // when it is not in view.
-int TestModelVisible(CModel * model, float * out) {
+int GetModelVisibility(CModel * model, float * out) {
 	ModelMesh * mesh = model->wholeMesh;
 	D3DVECTOR4 sphere;
 	if (mesh != NULL || (mesh = model->meshes) != NULL) {

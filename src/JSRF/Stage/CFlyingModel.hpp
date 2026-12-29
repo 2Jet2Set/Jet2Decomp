@@ -22,7 +22,7 @@ int   rint(float x);
 #include "../../MUSASHI/CurveBase.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
-int TestModelVisible(struct CModel * model, float * out);
+int GetModelVisibility(struct CModel * model, float * out);
 
 // One control point of the curve (16 bytes)
 struct CurvePoint {
@@ -64,7 +64,7 @@ struct CFlyingModel : CActBase {
 	float            radius;        // 0x11C, of the model's bounding sphere
 	float            alpha;         // 0x120
 	int              unused_0x124;
-	float            depth;         // 0x128, TestModelVisible: becomes m_fZ
+	float            depth;         // 0x128, GetModelVisibility: becomes m_fZ
 	int              unused_0x12C;
 	int              player;        // 0x130, CMissionWindow::GetViewportIndex of the owner
 	eACTID           ownerId;       // 0x134, constructor argument 4

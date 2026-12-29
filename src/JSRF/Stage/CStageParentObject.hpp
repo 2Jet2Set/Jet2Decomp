@@ -49,7 +49,7 @@ struct CStageParentObject : CActBase {
 	ParentRecord      data;         // 0x78
 	int                   regionHandle;
 	float                 lightValue;
-	int                   drawn;      // set when drawn
+	int                   regionVisible; // set by the draw list when its region is visible
 	int                   visible;      // set when visible
 	UINT                  fileIndex;    // 0xC8
 	int                   soundHandle;
@@ -71,8 +71,8 @@ struct CStageParentObject : CActBase {
 	float                 radius;       // 0x13C
 	int                   alpha;        // 0x140
 	float                 matrix[16];   // 0x144
-	int                   visibility;    // result of TestModelVisible
-	float                 depth;    // depth from TestModelVisible, becomes m_fZ
+	int                   visibility;    // result of GetModelVisibility
+	float                 depth;    // depth from GetModelVisibility, becomes m_fZ
 	int                   unused_0x18C;
 	ColliderBoxPart * boxTemplate;   // FileGet kind 7, the box the collider follows
 	ColliderBoxQuery      boxQuery;     // 0x194

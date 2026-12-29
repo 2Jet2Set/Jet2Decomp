@@ -68,7 +68,7 @@ struct CChainAttack : CAttackMachine {
 	int                      counter;  // 0x0C
 	CMissionMember *    current; // 0x10
 	HayashiAttackParams * params;  // 0x14
-	int                      index;    // 0x18
+	int                      turnCounter; // 0x18
 
 	CChainAttack();                                                   // 0x000C44D0
 	virtual void Exec0();                                     // 0x000C41B0

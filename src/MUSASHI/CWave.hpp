@@ -72,7 +72,7 @@ struct ExtStreamParams {
 struct FileRangeDesc {
 	DWORD start;
 	DWORD startHigh;
-	DWORD offset;        // 0x08
+	DWORD end;        // 0x08
 	DWORD endHigh;
 	BYTE  silence;       // 0x10
 };

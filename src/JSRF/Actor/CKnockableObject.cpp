@@ -27,7 +27,7 @@ CKnockableObject::CKnockableObject(CActBase * lpParent, eACTID ActID, eACTFLAG F
 		UINT entry = placement->id - (file << 10);
 		KnockableRecord * table = (KnockableRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 5, 0xE);
 		this->data = table[entry];
-		this->drawn = 0;
+		this->regionVisible = 0;
 		this->visible = 1;
 		this->model = NULL;
 		this->motion = NULL;
@@ -97,8 +97,8 @@ CKnockableObject::~CKnockableObject() {
 // The z speed of state 4 goes through a float local; previous.z takes it
 // last, after the x and y copies, which is the order the original's stores use.
 // State 0 sets the object up at its placement and goes on as state 1, which
-// blends the motion in and queues the collision sphere once the object was
-// drawn and is visible; the first frame it moves on to state 4. State 3
+// blends the motion in and queues the collision sphere once its region
+// and the object are visible; the first frame it moves on to state 4. State 3
 // slides and slows the object until it rests (state 4), state 4 lets it
 // fall; state 5 starts over.
 void CKnockableObject::Exec0Default() {
@@ -141,7 +141,7 @@ void CKnockableObject::Exec0Default() {
 		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->region);
 		// fall through
 	case 1:
-		if (this->drawn != 0 && this->visible != 0) {
+		if (this->regionVisible != 0 && this->visible != 0) {
 			if (!(this->flags & 0x40000000) && !(this->data.flags & 0x80000000)) {
 				if (!(this->flags & 0x20000000) && this->frame != 0.0f) {
 					this->flags |= 0x20000000;
@@ -300,12 +300,12 @@ void CKnockableObject::Exec1Default() {
 			}
 		}
 		this->lastPosition = this->previous;
-		this->drawn = 0;
+		this->regionVisible = 0;
 		this->visible = 0;
 		return;
 	}
 	case 1:
-		if (this->drawn != 0 && this->visible != 0) {
+		if (this->regionVisible != 0 && this->visible != 0) {
 			if (CharacterHitFromContacts(&this->sphereQuery.results, &hit) == 1 && hit.strength > 0.5f) {
 				if (hit.offCentre < 0.0f) {
 					RotateVectorY(&rotated.x, &hit.direction.x, 0x4000);
@@ -334,7 +334,7 @@ void CKnockableObject::Exec1Default() {
 		}
 		break;
 	}
-	this->drawn = 0;
+	this->regionVisible = 0;
 	this->visible = 0;
 }
 
@@ -344,7 +344,7 @@ void CKnockableObject::Exec1Default() {
 // phase 3 draws the model with the motion at the current frame.
 void CKnockableObject::DrawListDefault(unsigned phase) {
 	if (this->region != -1 && g_stageRegions.IsVisible(this->region) != 0) {
-		this->drawn = 1;
+		this->regionVisible = 1;
 		BOOL blend = g_alphaBlendEnabled;
 		switch (phase) {
 		case 3:
@@ -379,7 +379,7 @@ void CKnockableObject::DrawListDefault(unsigned phase) {
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
 			StoreMatrix(this->matrix);
-			this->visibility = TestModelVisible(this->model, &this->depth);
+			this->visibility = GetModelVisibility(this->model, &this->depth);
 			if (this->visibility != 2 && this->visibility != 3) {
 				this->visible = 1;
 			}

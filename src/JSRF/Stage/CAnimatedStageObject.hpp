@@ -39,7 +39,7 @@ struct CAnimatedStageObject : CActBase {
 	AnimationSequence         data;          // 0x70
 	int                      regionHandle;     // handle from CStageRegions::FindRegion
 	float                    lightValue;
-	int                      drawn;     // set when drawn
+	int                      regionVisible; // set by the draw list when its region is visible
 	int                      visible;     // set when visible
 	CModel *      model;           // 0x138, models[0]
 	CModel *      models[10];      // 0x13C
@@ -58,8 +58,8 @@ struct CAnimatedStageObject : CActBase {
 	D3DVECTOR                velocity;      // 0x1E0
 	int                      alpha;         // 0x1EC
 	float                    matrix[16];    // 0x1F0
-	int                      visibility;     // result of TestModelVisible
-	float                    depth;     // depth from TestModelVisible, becomes m_fZ
+	int                      visibility;     // result of GetModelVisibility
+	float                    depth;     // depth from GetModelVisibility, becomes m_fZ
 	int                      counter;       // 0x238, frames in the animation
 	UINT                     state;         // 0x23C
 	float                    radius;        // 0x240

@@ -399,7 +399,7 @@ void CFlyingModel::DrawLaunch(unsigned phase) {
 			RotateCoord(this->rotation, 0);
 			ScaleCoord(this->scale);
 			StoreMatrix(this->matrix);
-			if ((UINT)TestModelVisible(this->model, &this->depth) <= 1) {
+			if ((UINT)GetModelVisibility(this->model, &this->depth) <= 1) {
 				this->inView = 1;
 			}
 			PopMatrix();

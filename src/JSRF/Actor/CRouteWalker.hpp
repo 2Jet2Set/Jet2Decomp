@@ -31,7 +31,7 @@ struct RouteWalkerParams {
 	float nearDistance;         // 0x24
 	float arriveDistance;         // 0x28
 	float leaveDistance;              // 0x2C
-	float showDistance;   // 0x30, the distance at which the model shows
+	float nearLimit;      // 0x30, up to this distance the model shows fully
 	float fadeDistance;   // 0x34, the distance at which it fades
 	float goneDistance;   // 0x38, the distance at which it is gone
 	float fallStep;   // 0x3C

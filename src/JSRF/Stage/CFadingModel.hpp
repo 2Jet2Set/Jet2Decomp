@@ -43,7 +43,7 @@ struct CFadingModel : CActBase {
 // The action with vtable 0x001CDE20 (0xC0 bytes)
 struct CKigurumiPiece : CActBase {
 	D3DVECTOR      position;   // 0x44
-	D3DVECTOR      velocity;   // 0x50
+	D3DVECTOR      direction;   // 0x50
 	int            spin;         // 0x5C, angles for the draw
 	int            heading;         // 0x60
 	int            tilt;         // 0x64
