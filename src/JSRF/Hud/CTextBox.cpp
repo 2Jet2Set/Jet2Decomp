@@ -602,11 +602,9 @@ int CTextBox::WriteNumber(int index, char * out) {
 			count = 1;
 		}
 	}
-	if (value != 0) {
-		do {
-			digits[digitCount++] = value % 10;
-			value = value / 10;
-		} while (value != 0);
+	while (value != 0) {
+		digits[digitCount++] = value % 10;
+		value = value / 10;
 	}
 	if (digitCount == 0) {
 		digits[0] = 0;

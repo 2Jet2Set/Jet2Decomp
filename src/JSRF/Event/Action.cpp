@@ -136,20 +136,16 @@ void CActBase::drawManyDefault(
 			} while (lpAct != NULL);
 		}
 		g_lpActMan->sortDrawList();
-		lpAct = g_lpActMan->getSortList();
-		if (lpAct != NULL) {
-			do {
+		for (lpAct = g_lpActMan->getSortList(); lpAct != NULL; lpAct = lpAct->m_lpZSort) {
+			PushMatrix();
+			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
-					PushMatrix();
-					TranslateCoord(lpAct->m_vPortalOffset);
-					lpAct->DrawListDefault(drawArg2);
-					PopMatrix();
-				}
+				TranslateCoord(lpAct->m_vPortalOffset);
 				lpAct->DrawListDefault(drawArg2);
 				PopMatrix();
-				lpAct = lpAct->m_lpZSort;
-			} while (lpAct != NULL);
+			}
+			lpAct->DrawListDefault(drawArg2);
+			PopMatrix();
 		}
 	} else {
 		for (lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpDrawNext) {
@@ -292,20 +288,16 @@ void CActBase::drawManyEvent(
 			} while (lpAct != NULL);
 		}
 		g_lpActMan->sortDrawList();
-		lpAct = g_lpActMan->getSortList();
-		if (lpAct != NULL) {
-			do {
+		for (lpAct = g_lpActMan->getSortList(); lpAct != NULL; lpAct = lpAct->m_lpZSort) {
+			PushMatrix();
+			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
-					PushMatrix();
-					TranslateCoord(lpAct->m_vPortalOffset);
-					lpAct->DrawListEvent(drawArg2);
-					PopMatrix();
-				}
+				TranslateCoord(lpAct->m_vPortalOffset);
 				lpAct->DrawListEvent(drawArg2);
 				PopMatrix();
-				lpAct = lpAct->m_lpZSort;
-			} while (lpAct != NULL);
+			}
+			lpAct->DrawListEvent(drawArg2);
+			PopMatrix();
 		}
 	} else {
 		for (lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpDrawNext) {
@@ -446,20 +438,16 @@ void CActBase::drawManyCoveredPause(
 			} while (lpAct != NULL);
 		}
 		g_lpActMan->sortDrawList();
-		lpAct = g_lpActMan->getSortList();
-		if (lpAct != NULL) {
-			do {
+		for (lpAct = g_lpActMan->getSortList(); lpAct != NULL; lpAct = lpAct->m_lpZSort) {
+			PushMatrix();
+			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
-					PushMatrix();
-					TranslateCoord(lpAct->m_vPortalOffset);
-					lpAct->DrawListCoveredPause(drawArg2);
-					PopMatrix();
-				}
+				TranslateCoord(lpAct->m_vPortalOffset);
 				lpAct->DrawListCoveredPause(drawArg2);
 				PopMatrix();
-				lpAct = lpAct->m_lpZSort;
-			} while (lpAct != NULL);
+			}
+			lpAct->DrawListCoveredPause(drawArg2);
+			PopMatrix();
 		}
 	} else {
 		for (lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpDrawNext) {
@@ -600,20 +588,16 @@ void CActBase::drawManyFreezeCam(
 			} while (lpAct != NULL);
 		}
 		g_lpActMan->sortDrawList();
-		lpAct = g_lpActMan->getSortList();
-		if (lpAct != NULL) {
-			do {
+		for (lpAct = g_lpActMan->getSortList(); lpAct != NULL; lpAct = lpAct->m_lpZSort) {
+			PushMatrix();
+			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
-					PushMatrix();
-					TranslateCoord(lpAct->m_vPortalOffset);
-					lpAct->DrawListFreezeCam(drawArg2);
-					PopMatrix();
-				}
+				TranslateCoord(lpAct->m_vPortalOffset);
 				lpAct->DrawListFreezeCam(drawArg2);
 				PopMatrix();
-				lpAct = lpAct->m_lpZSort;
-			} while (lpAct != NULL);
+			}
+			lpAct->DrawListFreezeCam(drawArg2);
+			PopMatrix();
 		}
 	} else {
 		for (lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpDrawNext) {
@@ -754,20 +738,16 @@ void CActBase::drawManyUncoveredPause(
 			} while (lpAct != NULL);
 		}
 		g_lpActMan->sortDrawList();
-		lpAct = g_lpActMan->getSortList();
-		if (lpAct != NULL) {
-			do {
+		for (lpAct = g_lpActMan->getSortList(); lpAct != NULL; lpAct = lpAct->m_lpZSort) {
+			PushMatrix();
+			if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 				PushMatrix();
-				if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
-					PushMatrix();
-					TranslateCoord(lpAct->m_vPortalOffset);
-					lpAct->DrawListUncoveredPause(drawArg2);
-					PopMatrix();
-				}
+				TranslateCoord(lpAct->m_vPortalOffset);
 				lpAct->DrawListUncoveredPause(drawArg2);
 				PopMatrix();
-				lpAct = lpAct->m_lpZSort;
-			} while (lpAct != NULL);
+			}
+			lpAct->DrawListUncoveredPause(drawArg2);
+			PopMatrix();
 		}
 	} else {
 		for (lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpDrawNext) {

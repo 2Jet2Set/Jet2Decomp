@@ -58,13 +58,11 @@ void CSquadAttack::RecallMembers() {
 	CMissionObject * owner = this->owner;
 	CMissionMember * element = owner->firstMember;
 	if (owner->flags & eOBJECTFLAG_LEAVES) {
-		if (element != NULL) {
-			do {
-				if (element->flags & eMEMBERFLAG_ATTACKS) {
-					element->flags = (element->flags & ~eMEMBERFLAG_ATTACKS) | eMEMBERFLAG_CALLEDBACK;
-				}
-				element = element->next;
-			} while (element != NULL);
+		while (element != NULL) {
+			if (element->flags & eMEMBERFLAG_ATTACKS) {
+				element->flags = (element->flags & ~eMEMBERFLAG_ATTACKS) | eMEMBERFLAG_CALLEDBACK;
+			}
+			element = element->next;
 		}
 		this->state = STATE_WAIT_FOR_RETURN;
 		return;
@@ -81,15 +79,11 @@ void CSquadAttack::RecallMembers() {
 	}
 	this->counter++;
 	if (this->counter > this->params->turnFrames) {
-		element = this->owner->firstMember;
-		if (element != NULL) {
-			do {
-				if (element->flags & eMEMBERFLAG_ATTACKS) {
-					element->flags = (element->flags & ~eMEMBERFLAG_ATTACKS) | eMEMBERFLAG_CALLEDBACK;
-				}
-				element->flags &= ~eMEMBERFLAG_TOUCHED;
-				element = element->next;
-			} while (element != NULL);
+		for (element = this->owner->firstMember; element != NULL; element = element->next) {
+			if (element->flags & eMEMBERFLAG_ATTACKS) {
+				element->flags = (element->flags & ~eMEMBERFLAG_ATTACKS) | eMEMBERFLAG_CALLEDBACK;
+			}
+			element->flags &= ~eMEMBERFLAG_TOUCHED;
 		}
 		this->counter = 0;
 		this->state = STATE_WAIT_FOR_RETURN;

@@ -171,16 +171,14 @@ void CGarageMusicPage::Exec0Default() {
 void CGarageMusicPage::StripLineBreaks(char * source, char * dest) {
 	int out = 0;
 	int in = 0;
-	if (*source != '\0') {
-		do {
-			if (source[in] == '$' && source[in + 1] == 'n') {
-				in += 2;
-			} else {
-				dest[out] = source[in];
-				out++;
-				source++;
-			}
-		} while (*source != '\0');
+	while (*source != '\0') {
+		if (source[in] == '$' && source[in + 1] == 'n') {
+			in += 2;
+		} else {
+			dest[out] = source[in];
+			out++;
+			source++;
+		}
 	}
 	dest[out] = '\0';
 }

@@ -104,24 +104,22 @@ void FileManager::freePlayer(UINT id) {
 		LoadedCharacter * pending = this->pendingCharacter;
 		if (pending->hasAnims != 0) {
 			LoadedSharedAnims * anims = this->sharedAnims;
-			if (anims != NULL) {
-				do {
-					if (anims->id == pending->animsId) {
-						anims->refCount--;
-						if (anims->refCount <= 0) {
-							VirtualFree(anims->buf, 0, MEM_RELEASE);
-							*anims->ptrToNextOfPrev = anims->next;
-							if (anims->next != NULL) {
-								anims->next->ptrToNextOfPrev = anims->ptrToNextOfPrev;
-							} else {
-								this->ptrToNextOfLastSharedAnims = anims->ptrToNextOfPrev;
-							}
-							delete anims;
+			while (anims != NULL) {
+				if (anims->id == pending->animsId) {
+					anims->refCount--;
+					if (anims->refCount <= 0) {
+						VirtualFree(anims->buf, 0, MEM_RELEASE);
+						*anims->ptrToNextOfPrev = anims->next;
+						if (anims->next != NULL) {
+							anims->next->ptrToNextOfPrev = anims->ptrToNextOfPrev;
+						} else {
+							this->ptrToNextOfLastSharedAnims = anims->ptrToNextOfPrev;
 						}
-						break;
+						delete anims;
 					}
-					anims = anims->next;
-				} while (anims != NULL);
+					break;
+				}
+				anims = anims->next;
 			}
 		}
 		if (this->pendingCharacter->binBuf != NULL) {
@@ -203,25 +201,21 @@ void FileManager::freePlayer(UINT id) {
 			return;
 		}
 		if (ptr->hasAnims != 0) {
-			LoadedSharedAnims * anims = this->sharedAnims;
-			if (anims != NULL) {
-				do {
-					if (anims->id == ptr->animsId) {
-						anims->refCount--;
-						if (anims->refCount <= 0) {
-							VirtualFree(anims->buf, 0, MEM_RELEASE);
-							*anims->ptrToNextOfPrev = anims->next;
-							if (anims->next != NULL) {
-								anims->next->ptrToNextOfPrev = anims->ptrToNextOfPrev;
-							} else {
-								this->ptrToNextOfLastSharedAnims = anims->ptrToNextOfPrev;
-							}
-							delete anims;
+			for (LoadedSharedAnims * anims = this->sharedAnims; anims != NULL; anims = anims->next) {
+				if (anims->id == ptr->animsId) {
+					anims->refCount--;
+					if (anims->refCount <= 0) {
+						VirtualFree(anims->buf, 0, MEM_RELEASE);
+						*anims->ptrToNextOfPrev = anims->next;
+						if (anims->next != NULL) {
+							anims->next->ptrToNextOfPrev = anims->ptrToNextOfPrev;
+						} else {
+							this->ptrToNextOfLastSharedAnims = anims->ptrToNextOfPrev;
 						}
-						break;
+						delete anims;
 					}
-					anims = anims->next;
-				} while (anims != NULL);
+					break;
+				}
 			}
 		}
 		if (ptr->binBuf != NULL) {
@@ -230,14 +224,10 @@ void FileManager::freePlayer(UINT id) {
 		if (ptr->ribbonTextureKeys[0] != 0) {
 			g_textureSlots.ReleaseTexture(ptr->ribbonTextureKeys[0]);
 		}
-		UINT n = 0;
-		if (ptr->textureCount > 0) {
-			do {
-				if (ptr->textureKeys[n] != 0) {
-					g_textureSlots.ReleaseTexture(ptr->textureKeys[n]);
-				}
-				n++;
-			} while (n < ptr->textureCount);
+		for (UINT n = 0; n < ptr->textureCount; n++) {
+			if (ptr->textureKeys[n] != 0) {
+				g_textureSlots.ReleaseTexture(ptr->textureKeys[n]);
+			}
 		}
 		for (UINT k = 0; k < 13; k++) {
 			if (ptr->partTextures[k] != NULL) {

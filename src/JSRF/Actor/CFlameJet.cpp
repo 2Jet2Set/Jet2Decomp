@@ -97,23 +97,21 @@ void CFlameJet::EmitEffect() {
 // are over; when the newest is over too the action is done.
 void CFlameJet::UpdateEffects() {
 	UINT index = this->tail;
-	if (index != this->head) {
-		do {
-			CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
-			if (manager != NULL && manager->IsOver(this->effects[index].handle) == 0) {
-				vAddProd(&this->effects[index].position, &this->effects[index].velocity, 2.0f);
-				index++;
-				if (index >= 0x3C) {
-					index = 0;
-				}
-			} else {
-				index++;
-				if (index >= 0x3C) {
-					index = 0;
-				}
-				this->tail = index;
+	while (index != this->head) {
+		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
+		if (manager != NULL && manager->IsOver(this->effects[index].handle) == 0) {
+			vAddProd(&this->effects[index].position, &this->effects[index].velocity, 2.0f);
+			index++;
+			if (index >= 0x3C) {
+				index = 0;
 			}
-		} while (index != this->head);
+		} else {
+			index++;
+			if (index >= 0x3C) {
+				index = 0;
+			}
+			this->tail = index;
+		}
 	}
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager == NULL || manager->IsOver(this->effects[this->head].handle) != 0) {

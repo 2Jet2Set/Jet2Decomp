@@ -85,70 +85,66 @@ void * FileManager::getEnemy(UINT id, UINT y, UINT z) {
 void FileManager::ParseEnemyBin(FileSection * file) {
 	EnemyFile * record = &this->enemyRecords[this->enemyReader.enemyId];
 	FileSectionEntry * entry = &file->first;
-	UINT n = 0;
 	UINT count;
-	if (file->count > 0) {
-		do {
-			FileSectionEntry * item = SECTION_DATA(FileSectionEntry, file, entry);
-			entry = NEXT_ENTRY(file, entry);
-			FileSection * section = (FileSection *)item++;
-			switch (n) {
-			case 2:
-				count = section->count;
-				record->collisionCount = count;
-				if (count > 0) {
-					record->collisions = new CollisionTreeNode *[count];
-					for (UINT i = 0; i < record->collisionCount; i++) {
-						if (item->size > 0) {
-							record->collisions[i] = SECTION_DATA(CollisionTreeNode, section, item);
-							g_collisionManager.RelocateTree(record->collisions[i], (int)record->collisions[i]);
-						} else {
-							record->collisions[i] = NULL;
-						}
-						item = NEXT_ENTRY(section, item);
+	for (UINT n = 0; n < file->count; n++) {
+		FileSectionEntry * item = SECTION_DATA(FileSectionEntry, file, entry);
+		entry = NEXT_ENTRY(file, entry);
+		FileSection * section = (FileSection *)item++;
+		switch (n) {
+		case 2:
+			count = section->count;
+			record->collisionCount = count;
+			if (count > 0) {
+				record->collisions = new CollisionTreeNode *[count];
+				for (UINT i = 0; i < record->collisionCount; i++) {
+					if (item->size > 0) {
+						record->collisions[i] = SECTION_DATA(CollisionTreeNode, section, item);
+						g_collisionManager.RelocateTree(record->collisions[i], (int)record->collisions[i]);
+					} else {
+						record->collisions[i] = NULL;
 					}
-				} else {
-					record->collisions = NULL;
+					item = NEXT_ENTRY(section, item);
 				}
-				break;
-			case 0:
-				count = section->count;
-				record->partTexturesCount = count;
-				if (count > 0) {
-					record->partTextures = new UINT *[count];
-					for (UINT j = 0; j < record->partTexturesCount; j++) {
-						if (item->size > 0) {
-							record->partTextures[j] = SECTION_DATA(UINT, section, item);
-						} else {
-							record->partTextures[j] = NULL;
-						}
-						item = NEXT_ENTRY(section, item);
-					}
-				} else {
-					record->partTextures = NULL;
-				}
-				break;
-			case 1:
-				count = section->count;
-				record->animationCount = count;
-				if (count > 0) {
-					record->animations = new Motion *[count];
-					for (UINT k = 0; k < record->animationCount; k++) {
-						if (item->size > 0) {
-							record->animations[k] = SECTION_DATA(Motion, section, item);
-							RelocateMotion(record->animations[k]);
-						} else {
-							record->animations[k] = NULL;
-						}
-						item = NEXT_ENTRY(section, item);
-					}
-				} else {
-					record->animations = NULL;
-				}
-				break;
+			} else {
+				record->collisions = NULL;
 			}
-			n++;
-		} while (n < file->count);
+			break;
+		case 0:
+			count = section->count;
+			record->partTexturesCount = count;
+			if (count > 0) {
+				record->partTextures = new UINT *[count];
+				for (UINT j = 0; j < record->partTexturesCount; j++) {
+					if (item->size > 0) {
+						record->partTextures[j] = SECTION_DATA(UINT, section, item);
+					} else {
+						record->partTextures[j] = NULL;
+					}
+					item = NEXT_ENTRY(section, item);
+				}
+			} else {
+				record->partTextures = NULL;
+			}
+			break;
+		case 1:
+			count = section->count;
+			record->animationCount = count;
+			if (count > 0) {
+				record->animations = new Motion *[count];
+				for (UINT k = 0; k < record->animationCount; k++) {
+					if (item->size > 0) {
+						record->animations[k] = SECTION_DATA(Motion, section, item);
+						RelocateMotion(record->animations[k]);
+					} else {
+						record->animations[k] = NULL;
+					}
+					item = NEXT_ENTRY(section, item);
+				}
+			} else {
+				record->animations = NULL;
+			}
+			break;
+		}
 	}
 }
 
@@ -184,80 +180,76 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 	record->modelCount = count;
 	if (count > 0) {
 		record->models = new CModel *[count];
-		i = 0;
-		if (record->modelCount > 0) {
-			do {
-				if (item->size > 0) {
-					ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, section, item)->first;
-					RelocateModel(SECTION_DATA(FileSection, section, item), data);
-					if ((this->enemyReader.modelFlags[i] & eENEMYMODEL_SHADOW) != 0) {
-						CShadowModel * skin = new CShadowModel;
-						SET_MODEL_FLAG(skin, eMODELFLAG_SKINNED, this->enemyReader.modelFlags[i] & eENEMYMODEL_SKINNED);
-						skin->Create(g_pMGameGLInterface, g_drawFactory, data);
-						record->models[i] = skin;
-					} else if ((this->enemyReader.modelFlags[i] & eENEMYMODEL_GIZA) != 0) {
-						CGizaModel * big = new CGizaModel;
-						big->Create(g_pMGameGLInterface, g_drawFactory, data);
-						record->models[i] = big;
-					} else if ((this->enemyReader.modelFlags[i] & eENEMYMODEL_LAYERED) != 0) {
-						CLayeredModel * shaded = new CLayeredModel;
-						SET_MODEL_FLAG(shaded, eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & eENEMYMODEL_WHOLEONLY);
-						f = this->enemyReader.modelFlags[i];
-						if ((f & eENEMYMODEL_ONEMATRIX) == 0) {
-							f = f >> 8 & 1;
-						} else {
-							f = f >> 8 & 1 | 2;
-						}
-						shaded->shaderIndex = f;
-						shaded->Create(g_pMGameGLInterface, g_drawFactory, data);
-						shaded->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], shaded);
-						shaded->stage23Key = eTEXTUREKEY_MARK1;
-						record->models[i] = shaded;
-					} else if ((this->enemyReader.modelFlags[i] & eENEMYMODEL_PAINT) != 0) {
-						CPaintModel * shaded = new CPaintModel;
-						SET_MODEL_FLAG(shaded, eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & eENEMYMODEL_WHOLEONLY);
-						f = this->enemyReader.modelFlags[i];
-						if ((f & eENEMYMODEL_ONEMATRIX) == 0) {
-							f = f >> 8 & 1;
-						} else {
-							f = f >> 8 & 1 | 2;
-						}
-						shaded->shaderIndex = f;
-						shaded->Create(g_pMGameGLInterface, g_drawFactory, data);
-						shaded->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], shaded);
-						shaded->stage2Key = eTEXTUREKEY_MARK1;
-						record->models[i] = shaded;
+		for (i = 0; i < record->modelCount; i++) {
+			if (item->size > 0) {
+				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, section, item)->first;
+				RelocateModel(SECTION_DATA(FileSection, section, item), data);
+				if ((this->enemyReader.modelFlags[i] & eENEMYMODEL_SHADOW) != 0) {
+					CShadowModel * skin = new CShadowModel;
+					SET_MODEL_FLAG(skin, eMODELFLAG_SKINNED, this->enemyReader.modelFlags[i] & eENEMYMODEL_SKINNED);
+					skin->Create(g_pMGameGLInterface, g_drawFactory, data);
+					record->models[i] = skin;
+				} else if ((this->enemyReader.modelFlags[i] & eENEMYMODEL_GIZA) != 0) {
+					CGizaModel * big = new CGizaModel;
+					big->Create(g_pMGameGLInterface, g_drawFactory, data);
+					record->models[i] = big;
+				} else if ((this->enemyReader.modelFlags[i] & eENEMYMODEL_LAYERED) != 0) {
+					CLayeredModel * shaded = new CLayeredModel;
+					SET_MODEL_FLAG(shaded, eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & eENEMYMODEL_WHOLEONLY);
+					f = this->enemyReader.modelFlags[i];
+					if ((f & eENEMYMODEL_ONEMATRIX) == 0) {
+						f = f >> 8 & 1;
 					} else {
-						record->models[i] = new CModel;
-						SET_MODEL_FLAG(record->models[i], eMODELFLAG_SKINNED, this->enemyReader.modelFlags[i] & eENEMYMODEL_SKINNED);
-						SET_MODEL_FLAG(record->models[i], eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & eENEMYMODEL_WHOLEONLY);
-						f = this->enemyReader.modelFlags[i];
-						if ((f & eENEMYMODEL_ONEMATRIX) == 0) {
-							f = f >> 8 & 1;
-						} else {
-							f = f >> 8 & 1 | 2;
-						}
-						record->models[i]->shaderIndex = f;
-						SET_MODEL_FLAG(record->models[i], eMODELFLAG_PLAINSHADERS, this->enemyReader.modelFlags[i] & eENEMYMODEL_PLAINSHADERS);
-						SET_MODEL_FLAG(record->models[i], eMODELFLAG_OUTLINED, this->enemyReader.modelFlags[i] & eENEMYMODEL_OUTLINED);
-						record->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
-						record->models[i]->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], record->models[i]);
+						f = f >> 8 & 1 | 2;
 					}
-					SET_MODEL_FLAG(record->models[i], eMODELFLAG_SCALED, this->enemyReader.modelFlags[i] & eENEMYMODEL_SCALED);
-					SET_MODEL_FLAG(record->models[i], eMODELFLAG_CULLED, this->enemyReader.modelFlags[i] & eENEMYMODEL_CULLED);
-					SET_MODEL_FLAG(record->models[i], eMODELFLAG_OUTLINED, this->enemyReader.modelFlags[i] & eENEMYMODEL_OUTLINED);
-					if ((this->enemyReader.modelFlags[i] >> 16 & 1) == 0) {
-						record->models[i]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
+					shaded->shaderIndex = f;
+					shaded->Create(g_pMGameGLInterface, g_drawFactory, data);
+					shaded->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], shaded);
+					shaded->stage23Key = eTEXTUREKEY_MARK1;
+					record->models[i] = shaded;
+				} else if ((this->enemyReader.modelFlags[i] & eENEMYMODEL_PAINT) != 0) {
+					CPaintModel * shaded = new CPaintModel;
+					SET_MODEL_FLAG(shaded, eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & eENEMYMODEL_WHOLEONLY);
+					f = this->enemyReader.modelFlags[i];
+					if ((f & eENEMYMODEL_ONEMATRIX) == 0) {
+						f = f >> 8 & 1;
 					} else {
-						record->models[i]->stage1Key = TextureKeyForKind(eTEXTUREKIND_STAGE);
+						f = f >> 8 & 1 | 2;
 					}
-					SET_MODEL_FLAG(record->models[i], eMODELFLAG_LIT, this->enemyReader.modelFlags[i] & eENEMYMODEL_LIT);
+					shaded->shaderIndex = f;
+					shaded->Create(g_pMGameGLInterface, g_drawFactory, data);
+					shaded->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], shaded);
+					shaded->stage2Key = eTEXTUREKEY_MARK1;
+					record->models[i] = shaded;
 				} else {
-					record->models[i] = NULL;
+					record->models[i] = new CModel;
+					SET_MODEL_FLAG(record->models[i], eMODELFLAG_SKINNED, this->enemyReader.modelFlags[i] & eENEMYMODEL_SKINNED);
+					SET_MODEL_FLAG(record->models[i], eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & eENEMYMODEL_WHOLEONLY);
+					f = this->enemyReader.modelFlags[i];
+					if ((f & eENEMYMODEL_ONEMATRIX) == 0) {
+						f = f >> 8 & 1;
+					} else {
+						f = f >> 8 & 1 | 2;
+					}
+					record->models[i]->shaderIndex = f;
+					SET_MODEL_FLAG(record->models[i], eMODELFLAG_PLAINSHADERS, this->enemyReader.modelFlags[i] & eENEMYMODEL_PLAINSHADERS);
+					SET_MODEL_FLAG(record->models[i], eMODELFLAG_OUTLINED, this->enemyReader.modelFlags[i] & eENEMYMODEL_OUTLINED);
+					record->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
+					record->models[i]->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], record->models[i]);
 				}
-				item = NEXT_ENTRY(section, item);
-				i++;
-			} while (i < record->modelCount);
+				SET_MODEL_FLAG(record->models[i], eMODELFLAG_SCALED, this->enemyReader.modelFlags[i] & eENEMYMODEL_SCALED);
+				SET_MODEL_FLAG(record->models[i], eMODELFLAG_CULLED, this->enemyReader.modelFlags[i] & eENEMYMODEL_CULLED);
+				SET_MODEL_FLAG(record->models[i], eMODELFLAG_OUTLINED, this->enemyReader.modelFlags[i] & eENEMYMODEL_OUTLINED);
+				if ((this->enemyReader.modelFlags[i] >> 16 & 1) == 0) {
+					record->models[i]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
+				} else {
+					record->models[i]->stage1Key = TextureKeyForKind(eTEXTUREKIND_STAGE);
+				}
+				SET_MODEL_FLAG(record->models[i], eMODELFLAG_LIT, this->enemyReader.modelFlags[i] & eENEMYMODEL_LIT);
+			} else {
+				record->models[i] = NULL;
+			}
+			item = NEXT_ENTRY(section, item);
 		}
 	} else {
 		record->models = NULL;

@@ -745,28 +745,24 @@ MarkFile * FileManager::getMark(UINT id, UINT y, UINT z) {
 // Status: matching
 void FileManager::BuildListModels(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	UINT i = 0;
 	FileSectionEntry * entry = &file->first;
-	if (file->count > 0) {
-		do {
-			FileSectionEntry * cur = entry;
-			entry = NEXT_ENTRY(file, cur);
-			if (cur->size > 0) {
-				FileSection * sub = SECTION_DATA(FileSection, file, cur);
-				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
-				RelocateModel(sub, data);
-				menu->listModels[i] = new CModel;
-				if (i != 0 && i != 2 && i != 3 && i != 4 && i != 5 && i != 6 && (i < 0x19 || i > 0x34)) {
-					SET_MODEL_FLAG(menu->listModels[i], eMODELFLAG_PLAINSHADERS, TRUE);
-					menu->listModels[i]->alphaOverride = 1.0f;
-				}
-				menu->listModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
-				menu->listModels[i]->partTextures = menu->listKeys[i];
-			} else {
-				menu->listModels[i] = NULL;
+	for (UINT i = 0; i < file->count; i++) {
+		FileSectionEntry * cur = entry;
+		entry = NEXT_ENTRY(file, cur);
+		if (cur->size > 0) {
+			FileSection * sub = SECTION_DATA(FileSection, file, cur);
+			ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
+			RelocateModel(sub, data);
+			menu->listModels[i] = new CModel;
+			if (i != 0 && i != 2 && i != 3 && i != 4 && i != 5 && i != 6 && (i < 0x19 || i > 0x34)) {
+				SET_MODEL_FLAG(menu->listModels[i], eMODELFLAG_PLAINSHADERS, TRUE);
+				menu->listModels[i]->alphaOverride = 1.0f;
 			}
-			i++;
-		} while (i < file->count);
+			menu->listModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
+			menu->listModels[i]->partTextures = menu->listKeys[i];
+		} else {
+			menu->listModels[i] = NULL;
+		}
 	}
 }
 
@@ -797,27 +793,23 @@ void FileManager::SetListBins(FileSection * file) {
 void FileManager::BuildModels(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	FileSectionEntry * entry = &file->first;
-	UINT i = 0;
-	if (file->count > 0) {
-		do {
-			FileSectionEntry * cur = entry;
-			entry = NEXT_ENTRY(file, cur);
-			if (cur->size > 0) {
-				FileSection * sub = SECTION_DATA(FileSection, file, cur);
-				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
-				RelocateModel(sub, data);
-				menu->models[i] = new CModel;
-				if (i < 0x5E && i != 0x30) {
-					SET_MODEL_FLAG(menu->models[i], eMODELFLAG_PLAINSHADERS, TRUE);
-					menu->models[i]->alphaOverride = 1.0f;
-				}
-				menu->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
-				menu->models[i]->partTextures = menu->modelKeys[i];
-			} else {
-				menu->models[i] = NULL;
+	for (UINT i = 0; i < file->count; i++) {
+		FileSectionEntry * cur = entry;
+		entry = NEXT_ENTRY(file, cur);
+		if (cur->size > 0) {
+			FileSection * sub = SECTION_DATA(FileSection, file, cur);
+			ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
+			RelocateModel(sub, data);
+			menu->models[i] = new CModel;
+			if (i < 0x5E && i != 0x30) {
+				SET_MODEL_FLAG(menu->models[i], eMODELFLAG_PLAINSHADERS, TRUE);
+				menu->models[i]->alphaOverride = 1.0f;
 			}
-			i++;
-		} while (i < file->count);
+			menu->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
+			menu->models[i]->partTextures = menu->modelKeys[i];
+		} else {
+			menu->models[i] = NULL;
+		}
 	}
 }
 
@@ -848,27 +840,23 @@ void FileManager::SetModelBins(FileSection * file) {
 void FileManager::BuildWallModels(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	FileSectionEntry * entry = &file->first;
-	UINT i = 0;
-	if (file->count > 0) {
-		do {
-			FileSectionEntry * cur = entry;
-			entry = NEXT_ENTRY(file, cur);
-			if (cur->size > 0) {
-				FileSection * sub = SECTION_DATA(FileSection, file, cur);
-				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
-				RelocateModel(sub, data);
-				menu->wallModels[i] = new CModel;
-				if (i == 9 || i == 10 || i == 11) {
-					SET_MODEL_FLAG(menu->wallModels[i], eMODELFLAG_PLAINSHADERS, TRUE);
-					menu->wallModels[i]->alphaOverride = 1.0f;
-				}
-				menu->wallModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
-				menu->wallModels[i]->partTextures = menu->wallKeys[i];
-			} else {
-				menu->wallModels[i] = NULL;
+	for (UINT i = 0; i < file->count; i++) {
+		FileSectionEntry * cur = entry;
+		entry = NEXT_ENTRY(file, cur);
+		if (cur->size > 0) {
+			FileSection * sub = SECTION_DATA(FileSection, file, cur);
+			ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
+			RelocateModel(sub, data);
+			menu->wallModels[i] = new CModel;
+			if (i == 9 || i == 10 || i == 11) {
+				SET_MODEL_FLAG(menu->wallModels[i], eMODELFLAG_PLAINSHADERS, TRUE);
+				menu->wallModels[i]->alphaOverride = 1.0f;
 			}
-			i++;
-		} while (i < file->count);
+			menu->wallModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
+			menu->wallModels[i]->partTextures = menu->wallKeys[i];
+		} else {
+			menu->wallModels[i] = NULL;
+		}
 	}
 }
 
@@ -899,25 +887,21 @@ void FileManager::SetWallBins(FileSection * file) {
 void FileManager::BuildKeyboard1Models(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	FileSectionEntry * entry = &file->first;
-	UINT i = 0;
-	if (file->count > 0) {
-		do {
-			FileSectionEntry * cur = entry;
-			entry = NEXT_ENTRY(file, cur);
-			if (cur->size > 0) {
-				FileSection * sub = SECTION_DATA(FileSection, file, cur);
-				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
-				RelocateModel(sub, data);
-				menu->keyboard[i] = new CModel;
-				SET_MODEL_FLAG(menu->keyboard[i], eMODELFLAG_PLAINSHADERS, TRUE);
-				menu->keyboard[i]->alphaOverride = 1.0f;
-				menu->keyboard[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
-				menu->keyboard[i]->partTextures = menu->keyboardKeysA[i];
-			} else {
-				menu->keyboard[i] = NULL;
-			}
-			i++;
-		} while (i < file->count);
+	for (UINT i = 0; i < file->count; i++) {
+		FileSectionEntry * cur = entry;
+		entry = NEXT_ENTRY(file, cur);
+		if (cur->size > 0) {
+			FileSection * sub = SECTION_DATA(FileSection, file, cur);
+			ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
+			RelocateModel(sub, data);
+			menu->keyboard[i] = new CModel;
+			SET_MODEL_FLAG(menu->keyboard[i], eMODELFLAG_PLAINSHADERS, TRUE);
+			menu->keyboard[i]->alphaOverride = 1.0f;
+			menu->keyboard[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
+			menu->keyboard[i]->partTextures = menu->keyboardKeysA[i];
+		} else {
+			menu->keyboard[i] = NULL;
+		}
 	}
 }
 
@@ -970,30 +954,26 @@ void FileManager::SetKeyboard2Bins(FileSection * file) {
 void FileManager::BuildFont1Models(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	FileSectionEntry * entry = &file->first;
-	UINT i = 0;
-	if (file->count > 0) {
-		do {
-			FileSectionEntry * cur = entry;
-			entry = NEXT_ENTRY(file, cur);
-			if (cur->size > 0) {
-				FileSection * section = SECTION_DATA(FileSection, file, cur);
-				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
-				RelocateModel(section, data);
-				menu->font1Models[i] = new CModel;
-				SET_MODEL_FLAG(menu->font1Models[i], eMODELFLAG_OUTLINED, TRUE);
-				menu->font1Models[i]->outlineWidth = 0.04f;
-				menu->font1Models[i]->outlineDepth = 0.08f;
-				menu->font1Models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
-				menu->font1Models2[i] = new CModel;
-				SET_MODEL_FLAG(menu->font1Models2[i], eMODELFLAG_PLAINSHADERS, TRUE);
-				menu->font1Models2[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
-				menu->font1Models[i]->partTextures = menu->font1Keys[i];
-				SET_MODEL_FLAG(menu->font1Models[i], eMODELFLAG_LIT, FALSE);
-			} else {
-				menu->font1Models[i] = NULL;
-			}
-			i++;
-		} while (i < file->count);
+	for (UINT i = 0; i < file->count; i++) {
+		FileSectionEntry * cur = entry;
+		entry = NEXT_ENTRY(file, cur);
+		if (cur->size > 0) {
+			FileSection * section = SECTION_DATA(FileSection, file, cur);
+			ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
+			RelocateModel(section, data);
+			menu->font1Models[i] = new CModel;
+			SET_MODEL_FLAG(menu->font1Models[i], eMODELFLAG_OUTLINED, TRUE);
+			menu->font1Models[i]->outlineWidth = 0.04f;
+			menu->font1Models[i]->outlineDepth = 0.08f;
+			menu->font1Models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
+			menu->font1Models2[i] = new CModel;
+			SET_MODEL_FLAG(menu->font1Models2[i], eMODELFLAG_PLAINSHADERS, TRUE);
+			menu->font1Models2[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
+			menu->font1Models[i]->partTextures = menu->font1Keys[i];
+			SET_MODEL_FLAG(menu->font1Models[i], eMODELFLAG_LIT, FALSE);
+		} else {
+			menu->font1Models[i] = NULL;
+		}
 	}
 }
 
@@ -1116,34 +1096,30 @@ void FileManager::SetMotionDat(FileSection * file) {
 // Status: matching
 void FileManager::SetCameraDat(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	UINT i = 0;
 	FileSectionEntry * entry = &file->first;
-	if (file->count > 0) {
-		do {
-			FileSectionEntry * cur = entry;
-			entry = NEXT_ENTRY(file, cur);
-			switch (i) {
-			case 0:
-				if (cur->size > 0) {
-					menu->cameraDat0 = &SECTION_DATA(CameraBlockFile, file, cur)->camera;
-					menu->cameraDat0->position.z *= -1.0f;
-					menu->cameraDat0->target.z *= -1.0f;
-					menu->cameraDat0->nearZ *= -1.0f;
-					menu->cameraDat0->farZ *= -1.0f;
-				} else {
-					menu->cameraDat0 = NULL;
-				}
-				break;
-			case 1:
-				if (cur->size > 0) {
-					menu->cameraDat1 = &SECTION_DATA(CameraAnimFile, file, cur)->anim;
-					RelocateCameraMotion(menu->cameraDat1);
-				} else {
-					menu->cameraDat1 = NULL;
-				}
+	for (UINT i = 0; i < file->count; i++) {
+		FileSectionEntry * cur = entry;
+		entry = NEXT_ENTRY(file, cur);
+		switch (i) {
+		case 0:
+			if (cur->size > 0) {
+				menu->cameraDat0 = &SECTION_DATA(CameraBlockFile, file, cur)->camera;
+				menu->cameraDat0->position.z *= -1.0f;
+				menu->cameraDat0->target.z *= -1.0f;
+				menu->cameraDat0->nearZ *= -1.0f;
+				menu->cameraDat0->farZ *= -1.0f;
+			} else {
+				menu->cameraDat0 = NULL;
 			}
-			i++;
-		} while (i < file->count);
+			break;
+		case 1:
+			if (cur->size > 0) {
+				menu->cameraDat1 = &SECTION_DATA(CameraAnimFile, file, cur)->anim;
+				RelocateCameraMotion(menu->cameraDat1);
+			} else {
+				menu->cameraDat1 = NULL;
+			}
+		}
 	}
 }
 
@@ -1494,59 +1470,55 @@ void * FileManager::getMisc(UINT id, UINT y, UINT z) {
 // Status: matching
 void FileManager::ParseMiscBin(FileSection * file, MiscFiles * misc) {
 	FileSectionEntry * entry = &file->first;
-	UINT i = 0;
-	if (file->count > 0) {
-		do {
-			switch (i) {
-			case 0:
-				if (entry->size != 0) {
-					FileSection * section = SECTION_DATA(FileSection, file, entry);
-					FileSectionEntry * e = &section->first;
-					UINT j = 0;
-					if (section->count > 0) {
-						Motion ** out = misc->motions;
-						do {
-							if (j >= 9) {
-								break;
-							}
-							if (e->size != 0) {
-								Motion * data = SECTION_DATA(Motion, section, e);
-								RelocateMotion(data);
-								*out = data;
-							}
-							e = NEXT_ENTRY(section, e);
-							j++;
-							out++;
-						} while (j < section->count);
-					}
-				}
-				break;
-			case 1:
-				if (entry->size != 0) {
-					FileSection * section = SECTION_DATA(FileSection, file, entry);
-					FileSectionEntry * e = &section->first;
-					UINT j = 0;
-					if (section->count > 0) {
-						CameraAnim ** out = misc->cameraMotions;
-						do {
-							if (j >= 5) {
-								break;
-							}
-							if (e->size != 0) {
-								CameraAnim * data = &SECTION_DATA(CameraAnimFile, section, e)->anim;
-								RelocateCameraMotion(data);
-								*out = data;
-							}
-							e = NEXT_ENTRY(section, e);
-							j++;
-							out++;
-						} while (j < section->count);
-					}
+	for (UINT i = 0; i < file->count; i++) {
+		switch (i) {
+		case 0:
+			if (entry->size != 0) {
+				FileSection * section = SECTION_DATA(FileSection, file, entry);
+				FileSectionEntry * e = &section->first;
+				UINT j = 0;
+				if (section->count > 0) {
+					Motion ** out = misc->motions;
+					do {
+						if (j >= 9) {
+							break;
+						}
+						if (e->size != 0) {
+							Motion * data = SECTION_DATA(Motion, section, e);
+							RelocateMotion(data);
+							*out = data;
+						}
+						e = NEXT_ENTRY(section, e);
+						j++;
+						out++;
+					} while (j < section->count);
 				}
 			}
-			entry = NEXT_ENTRY(file, entry);
-			i++;
-		} while (i < file->count);
+			break;
+		case 1:
+			if (entry->size != 0) {
+				FileSection * section = SECTION_DATA(FileSection, file, entry);
+				FileSectionEntry * e = &section->first;
+				UINT j = 0;
+				if (section->count > 0) {
+					CameraAnim ** out = misc->cameraMotions;
+					do {
+						if (j >= 5) {
+							break;
+						}
+						if (e->size != 0) {
+							CameraAnim * data = &SECTION_DATA(CameraAnimFile, section, e)->anim;
+							RelocateCameraMotion(data);
+							*out = data;
+						}
+						e = NEXT_ENTRY(section, e);
+						j++;
+						out++;
+					} while (j < section->count);
+				}
+			}
+		}
+		entry = NEXT_ENTRY(file, entry);
 	}
 }
 

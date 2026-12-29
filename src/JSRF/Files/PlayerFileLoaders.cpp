@@ -248,258 +248,234 @@ void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character
 // volatile; it also gives the ~8 clear ecx.
 void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character) {
 	FileSectionEntry * entry = &file->first;
-	UINT i = 0;
 	UINT j;
-	if (file->count > 0) {
-		do {
-			switch (i) {
-			case 0:
-				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
-					FileSectionEntry * e = &section->first;
-					j = 0;
-					UINT ** out;
-					if (section->count > 0) {
-						out = character->partTextures;
-						do {
-							if (j >= 13) {
-								break;
-							}
-							if (e->size != 0) {
-								*out = (UINT *)operator new(e->size);
-								memcpy(*out, (BYTE *)section + e->offset, e->size);
-							}
-							e = (FileSectionEntry *)((BYTE *)section + e->next);
-							j++;
-							out++;
-						} while (j < section->count);
-					}
-				}
-				break;
-			case 1:
-				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
-					FileSectionEntry * e = &section->first;
-					j = 0;
-					if (section->count > 0) {
-						do {
-							if (j >= 13) {
-								break;
-							}
-							if (e->size != 0) {
-								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
-								ModelNode * data = (ModelNode *)&sub->first;
-								RelocateModel(sub, data);
-								character->models[j] = new CLayeredModel;
-								SET_MODEL_FLAG(character->models[j], eMODELFLAG_SKINNED, TRUE);
-								SET_MODEL_FLAG(character->models[j], eMODELFLAG_CULLED, FALSE);
-								if (j != 0) {
-									SET_MODEL_FLAG(character->models[j], eMODELFLAG_WHOLEONLY, TRUE);
-								}
-								character->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
-								character->models[j]->partTextures = character->partTextures[j];
-								character->models[j]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
-								character->models[j]->stage23Key = eTEXTUREKEY_MARK1;
-								character->models[j]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
-							}
-							e = (FileSectionEntry *)((BYTE *)section + e->next);
-							j++;
-						} while (j < section->count);
-					}
-				}
-				break;
-			case 2:
-				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
-					FileSectionEntry * e = &section->first;
-					j = 0;
-					UINT ** out;
-					if (section->count > 0) {
-						out = character->gizaPartTextures;
-						do {
-							if (j >= 1) {
-								break;
-							}
-							if (e->size != 0) {
-								*out = (UINT *)operator new(e->size);
-								memcpy(*out, (BYTE *)section + e->offset, e->size);
-							}
-							e = (FileSectionEntry *)((BYTE *)section + e->next);
-							j++;
-							out++;
-						} while (j < section->count);
-					}
-				}
-				break;
-			case 3:
-				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
-					FileSectionEntry * e = &section->first;
-					j = 0;
-					if (section->count > 0) {
-						do {
-							if (j >= 1) {
-								break;
-							}
-							if (e->size != 0) {
-								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
-								ModelNode * data = (ModelNode *)&sub->first;
-								RelocateModel(sub, data);
-								character->gizaModels[j] = new CGizaModel;
-								SET_MODEL_FLAG(character->gizaModels[j], eMODELFLAG_WHOLEONLY, TRUE);
-								character->gizaModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-								character->gizaModels[j]->partTextures = character->gizaPartTextures[j];
-								character->gizaModels[j]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
-							}
-							e = (FileSectionEntry *)((BYTE *)section + e->next);
-							j++;
-						} while (j < section->count);
-					}
-				}
-				break;
-			case 4:
-				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
-					FileSectionEntry * e = &section->first;
-					j = 0;
-					UINT ** out;
-					if (section->count > 0) {
-						out = character->shadowPartTextures;
-						do {
-							if (j >= 1) {
-								break;
-							}
-							if (e->size != 0) {
-								*out = (UINT *)operator new(e->size);
-								memcpy(*out, (BYTE *)section + e->offset, e->size);
-							}
-							e = (FileSectionEntry *)((BYTE *)section + e->next);
-							j++;
-							out++;
-						} while (j < section->count);
-					}
-				}
-				break;
-			case 5:
-				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
-					FileSectionEntry * e = &section->first;
-					j = 0;
-					if (section->count > 0) {
-						do {
-							if (j >= 1) {
-								break;
-							}
-							if (e->size != 0) {
-								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
-								ModelNode * data = (ModelNode *)&sub->first;
-								RelocateModel(sub, data);
-								character->shadowModels[j] = new CShadowModel;
-								SET_MODEL_FLAG(character->shadowModels[j], eMODELFLAG_SKINNED, TRUE);
-								character->shadowModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-								character->shadowModels[j]->partTextures = character->shadowPartTextures[j];
-							}
-							e = (FileSectionEntry *)((BYTE *)section + e->next);
-							j++;
-						} while (j < section->count);
-					}
-				}
-				break;
-			case 6:
-				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
-					FileSectionEntry * e = &section->first;
-					j = 0;
-					UINT ** out;
-					if (section->count > 0) {
-						out = character->clothPartTextures;
-						do {
-							if (j >= 10) {
-								break;
-							}
-							if (e->size != 0) {
-								*out = (UINT *)operator new(e->size);
-								memcpy(*out, (BYTE *)section + e->offset, e->size);
-							}
-							e = (FileSectionEntry *)((BYTE *)section + e->next);
-							j++;
-							out++;
-						} while (j < section->count);
-					}
-				}
-				break;
-			case 7:
-				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
-					FileSectionEntry * e = &section->first;
-					j = 0;
-					if (section->count > 0) {
-						do {
-							if (j >= 10) {
-								break;
-							}
-							if (e->size != 0) {
-								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
-								ModelNode * data = (ModelNode *)&sub->first;
-								RelocateModel(sub, data);
-								character->clothModels[j] = new CLayeredModel;
-								SET_MODEL_FLAG(character->clothModels[j], eMODELFLAG_SKINNED, TRUE);
-								character->clothModels[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
-								character->clothModels[j]->partTextures = this->pendingCharacter->clothPartTextures[j];
-								character->clothModels[j]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
-								character->clothModels[j]->stage23Key = eTEXTUREKEY_MARK1;
-								character->clothModels[j]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
-								SET_MODEL_FLAG(character->clothModels[j], eMODELFLAG_CULLED, FALSE);
-							}
-							e = (FileSectionEntry *)((BYTE *)section + e->next);
-							j++;
-						} while (j < section->count);
-					}
-				}
-				break;
-			case 8:
-				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
-					FileSectionEntry * e = &section->first;
-					j = 0;
-					if (section->count > 0) {
-						do {
-							if (e->size != 0) {
-								void * data = (BYTE *)section + e->offset;
-								character->textureKeys[character->textureCount++] = g_textureSlots.ParseTexture(data);
-							}
-							e = (FileSectionEntry *)((BYTE *)section + e->next);
-							j++;
-						} while (j < section->count);
-					}
-				}
-				break;
-			case 9:
-				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
-					FileSectionEntry * e = &section->first;
-					j = 0;
-					DWORD * out;
-					if (section->count > 0) {
-						out = character->ribbonTextureKeys;
-						do {
-							if (j >= 1) {
-								break;
-							}
-							if (e->size != 0) {
-								void * data = (BYTE *)section + e->offset;
-								*out = g_textureSlots.ParseTexture(data);
-							}
-							e = (FileSectionEntry *)((BYTE *)section + e->next);
-							j++;
-							out++;
-						} while (j < section->count);
-					}
+	for (UINT i = 0; i < file->count; i++) {
+		switch (i) {
+		case 0:
+			if (entry->size != 0) {
+				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSectionEntry * e = &section->first;
+				j = 0;
+				UINT ** out;
+				if (section->count > 0) {
+					out = character->partTextures;
+					do {
+						if (j >= 13) {
+							break;
+						}
+						if (e->size != 0) {
+							*out = (UINT *)operator new(e->size);
+							memcpy(*out, (BYTE *)section + e->offset, e->size);
+						}
+						e = (FileSectionEntry *)((BYTE *)section + e->next);
+						j++;
+						out++;
+					} while (j < section->count);
 				}
 			}
-			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
-			i++;
-		} while (i < file->count);
+			break;
+		case 1:
+			if (entry->size != 0) {
+				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSectionEntry * e = &section->first;
+				for (j = 0; j < section->count; j++) {
+					if (j >= 13) {
+						break;
+					}
+					if (e->size != 0) {
+						FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
+						ModelNode * data = (ModelNode *)&sub->first;
+						RelocateModel(sub, data);
+						character->models[j] = new CLayeredModel;
+						SET_MODEL_FLAG(character->models[j], eMODELFLAG_SKINNED, TRUE);
+						SET_MODEL_FLAG(character->models[j], eMODELFLAG_CULLED, FALSE);
+						if (j != 0) {
+							SET_MODEL_FLAG(character->models[j], eMODELFLAG_WHOLEONLY, TRUE);
+						}
+						character->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
+						character->models[j]->partTextures = character->partTextures[j];
+						character->models[j]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
+						character->models[j]->stage23Key = eTEXTUREKEY_MARK1;
+						character->models[j]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
+					}
+					e = (FileSectionEntry *)((BYTE *)section + e->next);
+				}
+			}
+			break;
+		case 2:
+			if (entry->size != 0) {
+				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSectionEntry * e = &section->first;
+				j = 0;
+				UINT ** out;
+				if (section->count > 0) {
+					out = character->gizaPartTextures;
+					do {
+						if (j >= 1) {
+							break;
+						}
+						if (e->size != 0) {
+							*out = (UINT *)operator new(e->size);
+							memcpy(*out, (BYTE *)section + e->offset, e->size);
+						}
+						e = (FileSectionEntry *)((BYTE *)section + e->next);
+						j++;
+						out++;
+					} while (j < section->count);
+				}
+			}
+			break;
+		case 3:
+			if (entry->size != 0) {
+				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSectionEntry * e = &section->first;
+				for (j = 0; j < section->count; j++) {
+					if (j >= 1) {
+						break;
+					}
+					if (e->size != 0) {
+						FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
+						ModelNode * data = (ModelNode *)&sub->first;
+						RelocateModel(sub, data);
+						character->gizaModels[j] = new CGizaModel;
+						SET_MODEL_FLAG(character->gizaModels[j], eMODELFLAG_WHOLEONLY, TRUE);
+						character->gizaModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
+						character->gizaModels[j]->partTextures = character->gizaPartTextures[j];
+						character->gizaModels[j]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
+					}
+					e = (FileSectionEntry *)((BYTE *)section + e->next);
+				}
+			}
+			break;
+		case 4:
+			if (entry->size != 0) {
+				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSectionEntry * e = &section->first;
+				j = 0;
+				UINT ** out;
+				if (section->count > 0) {
+					out = character->shadowPartTextures;
+					do {
+						if (j >= 1) {
+							break;
+						}
+						if (e->size != 0) {
+							*out = (UINT *)operator new(e->size);
+							memcpy(*out, (BYTE *)section + e->offset, e->size);
+						}
+						e = (FileSectionEntry *)((BYTE *)section + e->next);
+						j++;
+						out++;
+					} while (j < section->count);
+				}
+			}
+			break;
+		case 5:
+			if (entry->size != 0) {
+				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSectionEntry * e = &section->first;
+				for (j = 0; j < section->count; j++) {
+					if (j >= 1) {
+						break;
+					}
+					if (e->size != 0) {
+						FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
+						ModelNode * data = (ModelNode *)&sub->first;
+						RelocateModel(sub, data);
+						character->shadowModels[j] = new CShadowModel;
+						SET_MODEL_FLAG(character->shadowModels[j], eMODELFLAG_SKINNED, TRUE);
+						character->shadowModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
+						character->shadowModels[j]->partTextures = character->shadowPartTextures[j];
+					}
+					e = (FileSectionEntry *)((BYTE *)section + e->next);
+				}
+			}
+			break;
+		case 6:
+			if (entry->size != 0) {
+				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSectionEntry * e = &section->first;
+				j = 0;
+				UINT ** out;
+				if (section->count > 0) {
+					out = character->clothPartTextures;
+					do {
+						if (j >= 10) {
+							break;
+						}
+						if (e->size != 0) {
+							*out = (UINT *)operator new(e->size);
+							memcpy(*out, (BYTE *)section + e->offset, e->size);
+						}
+						e = (FileSectionEntry *)((BYTE *)section + e->next);
+						j++;
+						out++;
+					} while (j < section->count);
+				}
+			}
+			break;
+		case 7:
+			if (entry->size != 0) {
+				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSectionEntry * e = &section->first;
+				for (j = 0; j < section->count; j++) {
+					if (j >= 10) {
+						break;
+					}
+					if (e->size != 0) {
+						FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
+						ModelNode * data = (ModelNode *)&sub->first;
+						RelocateModel(sub, data);
+						character->clothModels[j] = new CLayeredModel;
+						SET_MODEL_FLAG(character->clothModels[j], eMODELFLAG_SKINNED, TRUE);
+						character->clothModels[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
+						character->clothModels[j]->partTextures = this->pendingCharacter->clothPartTextures[j];
+						character->clothModels[j]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
+						character->clothModels[j]->stage23Key = eTEXTUREKEY_MARK1;
+						character->clothModels[j]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
+						SET_MODEL_FLAG(character->clothModels[j], eMODELFLAG_CULLED, FALSE);
+					}
+					e = (FileSectionEntry *)((BYTE *)section + e->next);
+				}
+			}
+			break;
+		case 8:
+			if (entry->size != 0) {
+				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSectionEntry * e = &section->first;
+				for (j = 0; j < section->count; j++) {
+					if (e->size != 0) {
+						void * data = (BYTE *)section + e->offset;
+						character->textureKeys[character->textureCount++] = g_textureSlots.ParseTexture(data);
+					}
+					e = (FileSectionEntry *)((BYTE *)section + e->next);
+				}
+			}
+			break;
+		case 9:
+			if (entry->size != 0) {
+				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
+				FileSectionEntry * e = &section->first;
+				j = 0;
+				DWORD * out;
+				if (section->count > 0) {
+					out = character->ribbonTextureKeys;
+					do {
+						if (j >= 1) {
+							break;
+						}
+						if (e->size != 0) {
+							void * data = (BYTE *)section + e->offset;
+							*out = g_textureSlots.ParseTexture(data);
+						}
+						e = (FileSectionEntry *)((BYTE *)section + e->next);
+						j++;
+						out++;
+					} while (j < section->count);
+				}
+			}
+		}
+		entry = (FileSectionEntry *)((BYTE *)file + entry->next);
 	}
 }
 
@@ -759,24 +735,22 @@ void FileManager::freeCurrentPlayer(UINT id) {
 		LoadedCharacter * pending = this->pendingCharacter;
 		if (pending->hasAnims != 0) {
 			LoadedSharedAnims * anims = this->sharedAnims;
-			if (anims != NULL) {
-				do {
-					if (anims->id == pending->animsId) {
-						anims->refCount--;
-						if (anims->refCount <= 0) {
-							VirtualFree(anims->buf, 0, MEM_RELEASE);
-							*anims->ptrToNextOfPrev = anims->next;
-							if (anims->next != NULL) {
-								anims->next->ptrToNextOfPrev = anims->ptrToNextOfPrev;
-							} else {
-								this->ptrToNextOfLastSharedAnims = anims->ptrToNextOfPrev;
-							}
-							delete anims;
+			while (anims != NULL) {
+				if (anims->id == pending->animsId) {
+					anims->refCount--;
+					if (anims->refCount <= 0) {
+						VirtualFree(anims->buf, 0, MEM_RELEASE);
+						*anims->ptrToNextOfPrev = anims->next;
+						if (anims->next != NULL) {
+							anims->next->ptrToNextOfPrev = anims->ptrToNextOfPrev;
+						} else {
+							this->ptrToNextOfLastSharedAnims = anims->ptrToNextOfPrev;
 						}
-						break;
+						delete anims;
 					}
-					anims = anims->next;
-				} while (anims != NULL);
+					break;
+				}
+				anims = anims->next;
 			}
 		}
 		if (this->pendingCharacter->binBuf != NULL) {
@@ -848,25 +822,21 @@ void FileManager::freeCurrentPlayer(UINT id) {
 				ptr->current = 0;
 			} else {
 			if (ptr->hasAnims != 0) {
-				LoadedSharedAnims * anims = this->sharedAnims;
-				if (anims != NULL) {
-					do {
-						if (anims->id == ptr->animsId) {
-							anims->refCount--;
-							if (anims->refCount <= 0) {
-								VirtualFree(anims->buf, 0, MEM_RELEASE);
-								*anims->ptrToNextOfPrev = anims->next;
-								if (anims->next != NULL) {
-									anims->next->ptrToNextOfPrev = anims->ptrToNextOfPrev;
-								} else {
-									this->ptrToNextOfLastSharedAnims = anims->ptrToNextOfPrev;
-								}
-								delete anims;
+				for (LoadedSharedAnims * anims = this->sharedAnims; anims != NULL; anims = anims->next) {
+					if (anims->id == ptr->animsId) {
+						anims->refCount--;
+						if (anims->refCount <= 0) {
+							VirtualFree(anims->buf, 0, MEM_RELEASE);
+							*anims->ptrToNextOfPrev = anims->next;
+							if (anims->next != NULL) {
+								anims->next->ptrToNextOfPrev = anims->ptrToNextOfPrev;
+							} else {
+								this->ptrToNextOfLastSharedAnims = anims->ptrToNextOfPrev;
 							}
-							break;
+							delete anims;
 						}
-						anims = anims->next;
-					} while (anims != NULL);
+						break;
+					}
 				}
 			}
 			if (ptr->binBuf != NULL) {
@@ -875,14 +845,10 @@ void FileManager::freeCurrentPlayer(UINT id) {
 			if (ptr->ribbonTextureKeys[0] != 0) {
 				g_textureSlots.ReleaseTexture(ptr->ribbonTextureKeys[0]);
 			}
-			UINT n = 0;
-			if (ptr->textureCount > 0) {
-				do {
-					if (ptr->textureKeys[n] != 0) {
-						g_textureSlots.ReleaseTexture(ptr->textureKeys[n]);
-					}
-					n++;
-				} while (n < ptr->textureCount);
+			for (UINT n = 0; n < ptr->textureCount; n++) {
+				if (ptr->textureKeys[n] != 0) {
+					g_textureSlots.ReleaseTexture(ptr->textureKeys[n]);
+				}
 			}
 			for (UINT k = 0; k < 13; k++) {
 				if (ptr->partTextures[k] != NULL) {

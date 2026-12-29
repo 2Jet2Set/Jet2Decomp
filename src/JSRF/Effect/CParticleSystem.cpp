@@ -1981,55 +1981,47 @@ void CParticleSystem::DrawTriangles() {
 			if (p->trailLength != 0) {
 				int j;
 				if (this->params.trailMode == 0) {
-					j = 0;
 					float stepX = ((p->position.x - this->previousPositions[index].x) * p->trailScale) / (float)this->params.trailLength;
 					float stepY = ((p->position.y - this->previousPositions[index].y) * p->trailScale) / (float)this->params.trailLength;
 					float stepZ = ((p->position.z - this->previousPositions[index].z) * p->trailScale) / (float)this->params.trailLength;
-					if (p->trailLength > 0) {
-						do {
-							point.x = p->position.x - stepX * (float)(j + 1);
-							point.y = p->position.y - stepY * (float)(j + 1);
-							point.z = p->position.z - stepZ * (float)(j + 1);
-							DWORD faded = ((int)((1.0f - (1.0f - (float)this->params.trailFade * 0.01f) * (float)(j + 1) / p->trailLength) * (float)alpha) << 24) | (colour & 0xFFFFFF);
-							if (p->angles[2] != 0.0f) {
-								MakeQuadFromAxes(this->triangleVertices + n * 6, &point, corners, faded);
-							} else {
-								MakeQuad(this->triangleVertices + n * 6, &point, t, size[0], size[1], faded);
-							}
-							if (this->params.frameColumns) {
-								SetTriangleUVs(n, index);
-							}
-							n++;
-							if (n >= this->params.count) {
-								break;
-							}
-							j++;
-						} while (j < p->trailLength);
+					for (j = 0; j < p->trailLength; j++) {
+						point.x = p->position.x - stepX * (float)(j + 1);
+						point.y = p->position.y - stepY * (float)(j + 1);
+						point.z = p->position.z - stepZ * (float)(j + 1);
+						DWORD faded = ((int)((1.0f - (1.0f - (float)this->params.trailFade * 0.01f) * (float)(j + 1) / p->trailLength) * (float)alpha) << 24) | (colour & 0xFFFFFF);
+						if (p->angles[2] != 0.0f) {
+							MakeQuadFromAxes(this->triangleVertices + n * 6, &point, corners, faded);
+						} else {
+							MakeQuad(this->triangleVertices + n * 6, &point, t, size[0], size[1], faded);
+						}
+						if (this->params.frameColumns) {
+							SetTriangleUVs(n, index);
+						}
+						n++;
+						if (n >= this->params.count) {
+							break;
+						}
 					}
 					if (j < p->trailLength) {
 						break;
 					}
 				} else {
-					j = 0;
-					if (p->trailLength > 0) {
-						do {
-							int slot = j + p->trailNext >= p->trailLength ? p->trailNext - p->trailLength + j : j + p->trailNext;
-							point = p->trail[slot];
-							DWORD faded = ((int)((1.0f - (1.0f - (float)this->params.trailFade * 0.01f) * (j + 1) / p->trailLength) * (float)alpha) << 24) | (colour & 0xFFFFFF);
-							if (p->angles[2] != 0.0f) {
-								MakeQuadFromAxes(this->triangleVertices + n * 6, &point, corners, faded);
-							} else {
-								MakeQuad(this->triangleVertices + n * 6, &point, t, size[0], size[1], faded);
-							}
-							if (this->params.frameColumns) {
-								SetTriangleUVs(n, index);
-							}
-							n++;
-							if (n >= this->params.count) {
-								break;
-							}
-							j++;
-						} while (j < p->trailLength);
+					for (j = 0; j < p->trailLength; j++) {
+						int slot = j + p->trailNext >= p->trailLength ? p->trailNext - p->trailLength + j : j + p->trailNext;
+						point = p->trail[slot];
+						DWORD faded = ((int)((1.0f - (1.0f - (float)this->params.trailFade * 0.01f) * (j + 1) / p->trailLength) * (float)alpha) << 24) | (colour & 0xFFFFFF);
+						if (p->angles[2] != 0.0f) {
+							MakeQuadFromAxes(this->triangleVertices + n * 6, &point, corners, faded);
+						} else {
+							MakeQuad(this->triangleVertices + n * 6, &point, t, size[0], size[1], faded);
+						}
+						if (this->params.frameColumns) {
+							SetTriangleUVs(n, index);
+						}
+						n++;
+						if (n >= this->params.count) {
+							break;
+						}
 					}
 					if (j < p->trailLength) {
 						break;
@@ -2136,59 +2128,55 @@ void CParticleSystem::DrawMeshes() {
 				float stepX = ((p->position.x - this->previousPositions[index].x) * p->trailScale) / (float)this->params.trailLength;
 				float stepY = ((p->position.y - this->previousPositions[index].y) * p->trailScale) / (float)this->params.trailLength;
 				float stepZ = ((p->position.z - this->previousPositions[index].z) * p->trailScale) / (float)this->params.trailLength;
-				i = 0;
-				if (p->trailLength > 0) {
+				for (i = 0; i < p->trailLength; i++) {
+					i++;
+					D3DVECTOR point;
+					point.x = p->position.x - stepX * (float)i;
+					point.y = p->position.y - stepY * (float)i;
+					point.z = p->position.z - stepZ * (float)i;
+					PushMatrix();
+					TranslateCoord(&point.x);
+					if (this->params.facing == ePARTICLEFACING_CAMERA && this->params.alignToCamera == 0) {
+						MultiMatrix(this->inverseRotation);
+					}
+					if (this->params.facing == ePARTICLEFACING_DIRECTION) {
+						D3DVECTOR * direction = &p->direction;
+						p->yaw = DirectionYaw(direction);
+						flat.x = direction->x;
+						flat.y = direction->y;
+						flat.z = direction->z;
+						vNormalized(&flat, &flat);
+						p->pitch = ASin(flat.y);
+						RotateY(p->yaw);
+						RotateX(p->pitch);
+					}
+					angles[0] = (int)(p->baseAngles[0] * 182.04445f);
+					angles[1] = (int)(p->baseAngles[1] * 182.04445f);
+					angles[2] = (int)(p->baseAngles[2] * 182.04445f);
+					RotateCoord(angles, 0);
+					angles[0] = (int)(p->angles[0] * 182.04445f);
+					angles[1] = (int)(p->angles[1] * 182.04445f);
+					angles[2] = (int)(p->angles[2] * 182.04445f);
+					RotateCoord(angles, 0);
+					// a defect: this is the counter of the trail too, 4 afterwards. A trail of more
+					// than 4 draws its fifth copy over and over until params.count is reached, and the
+					// other particles are not drawn.
+					i = 0;
 					do {
+						size[i] = ParticleSize(index, i);
 						i++;
-						D3DVECTOR point;
-						point.x = p->position.x - stepX * (float)i;
-						point.y = p->position.y - stepY * (float)i;
-						point.z = p->position.z - stepZ * (float)i;
-						PushMatrix();
-						TranslateCoord(&point.x);
-						if (this->params.facing == ePARTICLEFACING_CAMERA && this->params.alignToCamera == 0) {
-							MultiMatrix(this->inverseRotation);
-						}
-						if (this->params.facing == ePARTICLEFACING_DIRECTION) {
-							D3DVECTOR * direction = &p->direction;
-							p->yaw = DirectionYaw(direction);
-							flat.x = direction->x;
-							flat.y = direction->y;
-							flat.z = direction->z;
-							vNormalized(&flat, &flat);
-							p->pitch = ASin(flat.y);
-							RotateY(p->yaw);
-							RotateX(p->pitch);
-						}
-						angles[0] = (int)(p->baseAngles[0] * 182.04445f);
-						angles[1] = (int)(p->baseAngles[1] * 182.04445f);
-						angles[2] = (int)(p->baseAngles[2] * 182.04445f);
-						RotateCoord(angles, 0);
-						angles[0] = (int)(p->angles[0] * 182.04445f);
-						angles[1] = (int)(p->angles[1] * 182.04445f);
-						angles[2] = (int)(p->angles[2] * 182.04445f);
-						RotateCoord(angles, 0);
-						// a defect: this is the counter of the trail too, 4 afterwards. A trail of more
-						// than 4 draws its fifth copy over and over until params.count is reached, and the
-						// other particles are not drawn.
-						i = 0;
-						do {
-							size[i] = ParticleSize(index, i);
-							i++;
-						} while (i <= 2);
-						ScaleCoord(size);
-						if (this->meshFrames == NULL) {
-							this->mesh->Draw(NULL, 0.0f);
-						} else {
-							this->mesh->Draw(this->meshFrames, p->frame);
-						}
-						PopMatrix();
-						n++;
-						if (n >= this->params.count) {
-							break;
-						}
-						i++;
-					} while (i < p->trailLength);
+					} while (i <= 2);
+					ScaleCoord(size);
+					if (this->meshFrames == NULL) {
+						this->mesh->Draw(NULL, 0.0f);
+					} else {
+						this->mesh->Draw(this->meshFrames, p->frame);
+					}
+					PopMatrix();
+					n++;
+					if (n >= this->params.count) {
+						break;
+					}
 				}
 				if (i < p->trailLength) {
 					return;

@@ -57,17 +57,13 @@ void MissionPlayerState::SetLightAngle() {
 // not playing yet through playSound) and empties the list.
 void MissionPlayerState::PlayRequests() {
 	SoundRequest * entry = this->entries;
-	UINT i = 0;
-	if (this->entryCount > 0) {
-		do {
-			if (entry->handle == 0) {
-				SetSoundPosition3D(entry->sound, &entry->position);
-			} else {
-				playSound(entry->halves[1], entry->handle & 0xFFFF, &entry->position);
-			}
-			entry++;
-			i++;
-		} while (i < this->entryCount);
+	for (UINT i = 0; i < this->entryCount; i++) {
+		if (entry->handle == 0) {
+			SetSoundPosition3D(entry->sound, &entry->position);
+		} else {
+			playSound(entry->halves[1], entry->handle & 0xFFFF, &entry->position);
+		}
+		entry++;
 	}
 	this->entryCount = 0;
 }

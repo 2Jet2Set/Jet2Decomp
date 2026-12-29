@@ -890,36 +890,28 @@ int CGraffitiMenu::CompressPicture(UINT size) {
 		rgba[k + 1] = (c >> 3) & 0xFC;
 		rgba[k] = c << 3;
 	}
-	UINT row = 0;
-	if (g_tileGrids[size].rows > 0) {
-		do {
-			UINT col = 0;
-			if (g_tileGrids[size].columns > 0) {
-				do {
-					int k = 0;
-					for (UINT y = row * 0x80; y < row * 0x80 + 0x80; y++) {
-						for (UINT x = col * 0x80; x < col * 0x80 + 0x80; x++) {
-							tile[k++] = ((DWORD *)rgba)[g_pictureWidths[size] * y + x];
-						}
-					}
-					TextureDesc desc;
-					desc.data = tile;
-					desc.dimensions = 0x80;
-					desc.flags = 0x3000106;
-					desc.levels = 0;
-					g_pMGameGLInterface->LoadTexture((UINT)out, &desc);
-					k = 0;
-					DWORD * tiles = (DWORD *)g_compressedTiles;
-					for (UINT y = row * 0x20; y < row * 0x20 + 0x20; y++) {
-						for (UINT x = col * 0x80; x < col * 0x80 + 0x80; x++) {
-							tiles[g_pictureWidths[size] * y + x] = out[k++];
-						}
-					}
-					col++;
-				} while (col < g_tileGrids[size].columns);
+	for (UINT row = 0; row < g_tileGrids[size].rows; row++) {
+		for (UINT col = 0; col < g_tileGrids[size].columns; col++) {
+			int k = 0;
+			for (UINT y = row * 0x80; y < row * 0x80 + 0x80; y++) {
+				for (UINT x = col * 0x80; x < col * 0x80 + 0x80; x++) {
+					tile[k++] = ((DWORD *)rgba)[g_pictureWidths[size] * y + x];
+				}
 			}
-			row++;
-		} while (row < g_tileGrids[size].rows);
+			TextureDesc desc;
+			desc.data = tile;
+			desc.dimensions = 0x80;
+			desc.flags = 0x3000106;
+			desc.levels = 0;
+			g_pMGameGLInterface->LoadTexture((UINT)out, &desc);
+			k = 0;
+			DWORD * tiles = (DWORD *)g_compressedTiles;
+			for (UINT y = row * 0x20; y < row * 0x20 + 0x20; y++) {
+				for (UINT x = col * 0x80; x < col * 0x80 + 0x80; x++) {
+					tiles[g_pictureWidths[size] * y + x] = out[k++];
+				}
+			}
+		}
 	}
 	delete[] tile;
 	delete[] out;

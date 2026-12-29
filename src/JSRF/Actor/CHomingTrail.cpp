@@ -236,54 +236,50 @@ void CHomingTrailStrip::DrawStrip() {
 	TranslateCoord(&this->points[0].x);
 	TransformVertex(&previous.x, NULL);
 	PopMatrix();
-	UINT i = 1;
-	if (this->owner->frames > i) {
-		do {
-			D3DVECTOR current;
-			PushMatrix();
-			TranslateCoord(&this->points[i].x);
-			TransformVertex(&current.x, NULL);
-			PopMatrix();
-			D3DVECTOR side;
-			vDiff(&side, &current, &previous);
-			if (vNormalizedEx(&side, &side) > 0.0f) {
-				D3DVECTOR normal;
-				vNormalized(&normal, &previous);
-				vVecProd(&side, &side, &normal);
-				vNormalized(&side, &side);
-			} else {
-				side.x = 1.0f;
-				side.y = 0.0f;
-				side.z = 0.0f;
-			}
-			vProd(&side, &side, 2.0f);
-			vSum(&vertex->position, &previous, &side);
-			float u = (float)i;
+	for (UINT i = 1; i < this->owner->frames; i++) {
+		D3DVECTOR current;
+		PushMatrix();
+		TranslateCoord(&this->points[i].x);
+		TransformVertex(&current.x, NULL);
+		PopMatrix();
+		D3DVECTOR side;
+		vDiff(&side, &current, &previous);
+		if (vNormalizedEx(&side, &side) > 0.0f) {
+			D3DVECTOR normal;
+			vNormalized(&normal, &previous);
+			vVecProd(&side, &side, &normal);
+			vNormalized(&side, &side);
+		} else {
+			side.x = 1.0f;
+			side.y = 0.0f;
+			side.z = 0.0f;
+		}
+		vProd(&side, &side, 2.0f);
+		vSum(&vertex->position, &previous, &side);
+		float u = (float)i;
+		vertex->u = u;
+		vertex->v = 0.0f;
+		vertex->colour = colour;
+		vertex++;
+		vDiff(&vertex->position, &previous, &side);
+		vertex->u = u;
+		vertex->v = 1.0f;
+		vertex->colour = colour;
+		vertex++;
+		if (i < this->owner->frames - 1) {
+			previous = current;
+		} else {
+			vCopy(&vertex->position, &current);
 			vertex->u = u;
 			vertex->v = 0.0f;
 			vertex->colour = colour;
 			vertex++;
-			vDiff(&vertex->position, &previous, &side);
+			vCopy(&vertex->position, &current);
 			vertex->u = u;
 			vertex->v = 1.0f;
 			vertex->colour = colour;
 			vertex++;
-			if (i < this->owner->frames - 1) {
-				previous = current;
-			} else {
-				vCopy(&vertex->position, &current);
-				vertex->u = u;
-				vertex->v = 0.0f;
-				vertex->colour = colour;
-				vertex++;
-				vCopy(&vertex->position, &current);
-				vertex->u = u;
-				vertex->v = 1.0f;
-				vertex->colour = colour;
-				vertex++;
-			}
-			i++;
-		} while (i < this->owner->frames);
+		}
 	}
 	if (this->buffer->LockVertices((BYTE * *)&vertex, 0) >= 0) {
 		memcpy(vertex, &g_scratchPad, this->owner->frames * sizeof(HomingTrailVertex) * 2);

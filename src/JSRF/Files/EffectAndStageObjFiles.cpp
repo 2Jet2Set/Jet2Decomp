@@ -384,18 +384,14 @@ BOOL FileManager::readStageObj() {
 		this->stageObjPending->partTextures = new UINT *[section->count];
 		this->stageObjState = 6;
 	case 6:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					this->stageObjPending->partTextures[i] = (UINT *)entry->offset;
-				} else {
-					this->stageObjPending->partTextures[i] = NULL;
-				}
-				this->stageObjPending->partTexturesCount++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				this->stageObjPending->partTextures[i] = (UINT *)entry->offset;
+			} else {
+				this->stageObjPending->partTextures[i] = NULL;
+			}
+			this->stageObjPending->partTexturesCount++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		this->stageObjState = 7;
 		break;
@@ -411,19 +407,15 @@ BOOL FileManager::readStageObj() {
 		this->stageObjPending->motions = new Motion *[section->count];
 		this->stageObjState = 9;
 	case 9:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					this->stageObjPending->motions[i] = (Motion *)entry->offset;
-					RelocateMotion(this->stageObjPending->motions[i]);
-				} else {
-					this->stageObjPending->motions[i] = NULL;
-				}
-				this->stageObjPending->motionCount++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				this->stageObjPending->motions[i] = (Motion *)entry->offset;
+				RelocateMotion(this->stageObjPending->motions[i]);
+			} else {
+				this->stageObjPending->motions[i] = NULL;
+			}
+			this->stageObjPending->motionCount++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		this->stageObjState = 0xA;
 		break;
@@ -439,19 +431,15 @@ BOOL FileManager::readStageObj() {
 		this->stageObjPending->collisionTrees = new void *[section->count];
 		this->stageObjState = 0xC;
 	case 0xC:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					this->stageObjPending->collisionTrees[i] = (void *)entry->offset;
-					g_collisionManager.RelocateTree((CollisionTreeNode *)this->stageObjPending->collisionTrees[i], (int)this->stageObjPending->collisionTrees[i]);
-				} else {
-					this->stageObjPending->collisionTrees[i] = NULL;
-				}
-				this->stageObjPending->collisionTreeCount++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				this->stageObjPending->collisionTrees[i] = (void *)entry->offset;
+				g_collisionManager.RelocateTree((CollisionTreeNode *)this->stageObjPending->collisionTrees[i], (int)this->stageObjPending->collisionTrees[i]);
+			} else {
+				this->stageObjPending->collisionTrees[i] = NULL;
+			}
+			this->stageObjPending->collisionTreeCount++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		this->stageObjState = 0xD;
 		break;
@@ -467,18 +455,14 @@ BOOL FileManager::readStageObj() {
 		this->stageObjPending->recordTables = new void *[section->count];
 		this->stageObjState = 0xF;
 	case 0xF:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					this->stageObjPending->recordTables[i] = (void *)entry->offset;
-				} else {
-					this->stageObjPending->recordTables[i] = NULL;
-				}
-				this->stageObjPending->recordTableCount++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				this->stageObjPending->recordTables[i] = (void *)entry->offset;
+			} else {
+				this->stageObjPending->recordTables[i] = NULL;
+			}
+			this->stageObjPending->recordTableCount++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		this->stageObjState = 0x10;
 	case 0x10:
@@ -493,25 +477,21 @@ BOOL FileManager::readStageObj() {
 this->stageObjPending->pathsAndChildren = new void *[section->count];
 		this->stageObjState = 0x12;
 	case 0x12:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					switch (this->stageObjPending->fileNumber) {
-					case 2:
-						if (i <= 4) g_collisionManager.AddIfNonZero((int *)entry->offset, entry->offset);
-						break;
-					case 3:
-						if (i >= 7 && i <= 0x12) g_collisionManager.AddIfNonZero((int *)entry->offset, entry->offset);
-					}
-					this->stageObjPending->pathsAndChildren[i] = (void *)entry->offset;
-				} else {
-					this->stageObjPending->pathsAndChildren[i] = NULL;
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				switch (this->stageObjPending->fileNumber) {
+				case 2:
+					if (i <= 4) g_collisionManager.AddIfNonZero((int *)entry->offset, entry->offset);
+					break;
+				case 3:
+					if (i >= 7 && i <= 0x12) g_collisionManager.AddIfNonZero((int *)entry->offset, entry->offset);
 				}
-				this->stageObjPending->pathsAndChildrenCount++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+				this->stageObjPending->pathsAndChildren[i] = (void *)entry->offset;
+			} else {
+				this->stageObjPending->pathsAndChildren[i] = NULL;
+			}
+			this->stageObjPending->pathsAndChildrenCount++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		this->stageObjState = 0x13;
 	case 0x13:
@@ -526,18 +506,14 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 		this->stageObjPending->boxParts = new void *[section->count];
 		this->stageObjState = 0x15;
 	case 0x15:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					this->stageObjPending->boxParts[i] = (void *)entry->offset;
-				} else {
-					this->stageObjPending->boxParts[i] = NULL;
-				}
-				this->stageObjPending->boxPartCount++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				this->stageObjPending->boxParts[i] = (void *)entry->offset;
+			} else {
+				this->stageObjPending->boxParts[i] = NULL;
+			}
+			this->stageObjPending->boxPartCount++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		this->stageObjState = 3;
 	binDone:
@@ -586,18 +562,14 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 		this->stageObjPending->textures1 = new DWORD[section->count];
 		this->stageObjState = 0x1E;   // 0x1B was meant; nothing reads it before the next case sets it again
 	case 0x1B:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					this->stageObjPending->textures1[i] = g_textureSlots.ParseTexture((void *)entry->offset);
-				} else {
-					this->stageObjPending->textures1[i] = 0;
-				}
-				this->stageObjPending->textures1Count++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				this->stageObjPending->textures1[i] = g_textureSlots.ParseTexture((void *)entry->offset);
+			} else {
+				this->stageObjPending->textures1[i] = 0;
+			}
+			this->stageObjPending->textures1Count++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		this->stageObjState = 0x1C;
 		break;
@@ -614,18 +586,14 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 		this->stageObjPending->textures2 = new DWORD[section->count];
 		this->stageObjState = 0x1E;
 	case 0x1E:
-		i = 0;
-		if (section->count > 0) {
-			do {
-				if (entry->size != 0) {
-					this->stageObjPending->textures2[i] = g_textureSlots.ParseTexture((void *)entry->offset);
-				} else {
-					this->stageObjPending->textures2[i] = 0;
-				}
-				this->stageObjPending->textures2Count++;
-				entry = (FileSectionEntry *)entry->next;
-				i++;
-			} while (i < section->count);
+		for (i = 0; i < section->count; i++) {
+			if (entry->size != 0) {
+				this->stageObjPending->textures2[i] = g_textureSlots.ParseTexture((void *)entry->offset);
+			} else {
+				this->stageObjPending->textures2[i] = 0;
+			}
+			this->stageObjPending->textures2Count++;
+			entry = (FileSectionEntry *)entry->next;
 		}
 		this->stageObjState = 0x1F;
 		break;
