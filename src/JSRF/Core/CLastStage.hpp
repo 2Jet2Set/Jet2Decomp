@@ -7,7 +7,7 @@ CLastStage (vtable 0x001CECD8, 0x60 bytes) that plays four animations.
 #define CLASTSTAGE_HPP
 
 #include "../Actor/CSquadEnemy.hpp" // CModel, CEffectManager, g_lpActMan
-#include "../Actor/CHomingTrail.hpp" // EnemyFile
+#include "../Files/EnemyFile.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 

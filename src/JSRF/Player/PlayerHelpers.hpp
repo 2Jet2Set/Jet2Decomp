@@ -13,6 +13,8 @@ The class CPlayerStandIn is declared in CPlayerStandIn.hpp.
 #include "../Mission/TalkCharLive.hpp" // TalkCharLive, TalkCharRecord, MatrixAngles
 #include "../Mission/CTalkEvent.hpp" // CTalkEvent, PlayerCamera
 #include "../Mission/CMission.hpp" // PlayerStart
+#include "../Mission/CPaintModel.hpp" // CLayeredModel
+#include "../Mission/CGizaModel.hpp"
 #include "../Stage/CSysTagManager.hpp" // CSysTagManager, TagData, CEffectManager
 #include "../Hud/Timer.hpp" // PortalMember
 #include "PlayerEffects.hpp" // CPlayerEffects, CWindEffect, CSkateRibbon, CWallrideRibbon
@@ -156,13 +158,6 @@ void ThrowProjectile(D3DVECTOR * position, D3DVECTOR * direction, int target, in
 // The object at 0x001EB938 that spawns the ball
 #include "CCarriedBall.hpp"
 #include "../Actor/CSysTeleporterManager.hpp"
-
-// A model of the current player file: a CModel with four colour values and
-// a direction (0x90 bytes at least)
-struct PlayerModel : CModel {
-	float     shaderValues[4]; // 0x74, shader values of the parts (DrawPlayer)
-	D3DVECTOR gizaDirection;   // 0x84, direction of the giza model
-};
 
 // A bone of a part (0x20 bytes, eight from 0x50 in the part)
 struct PlayerPartBone {

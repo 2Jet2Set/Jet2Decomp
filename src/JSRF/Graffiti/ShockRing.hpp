@@ -9,7 +9,7 @@ CMusashi in the pass 11, derived from CActBase.
 
 #include "../Mission/CPaintModel.hpp" // CModel, g_lighting, g_texIndexPerStage
 #include "../Player/CPlayer.hpp" // ColliderSphereQuery
-#include "../Actor/CHomingTrail.hpp" // EnemyFile
+#include "../Files/EnemyFile.hpp"
 #include "CRobo.hpp" // CMissionObject, MakeShockRing, vDiff, vNormalized
 #include "../Stage/CFadingModel.hpp" // vMultNorm
 #include "../Actor/CHeli.hpp" // ATan

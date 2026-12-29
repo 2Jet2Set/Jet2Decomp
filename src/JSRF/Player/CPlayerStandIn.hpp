@@ -10,7 +10,7 @@ with id +0x08. Its destructor is defined in PlayerHelpers.cpp. */
 #include "../Event/Action.hpp"
 
 struct TalkCharRecord;
-struct PlayerModel;
+struct CModel;
 struct Motion;
 
 struct CPlayerStandIn {
@@ -24,7 +24,7 @@ struct CPlayerStandIn {
 	void     PlayAnimation(int animation);
 	void     SetPose(Motion * pose, float blendSeconds, float frame);
 	void     SetPartModels(int model0, int model1, int model2);
-	void     SetReplacementModels(PlayerModel * model0, PlayerModel * model1, PlayerModel * model2);
+	void     SetReplacementModels(CModel * model0, CModel * model1, CModel * model2);
 	int      IsAnimationDone();
 	void     PlacePlayerAt(D3DVECTOR * position, int * angles, float speed, float stickLean);
 };

@@ -487,10 +487,10 @@ void CPaintModel::DrawAt(CModel * other) {
 CLayeredModel::CLayeredModel() {
 	this->flags |= 0x400;
 	this->useStage3 = 0;
-	this->stage3Alpha = 0;
-	this->stage2Alpha = 0;
-	this->stage3V = 0;
-	this->stage2V = 0;
+	this->layerAlpha[1] = 0;
+	this->layerAlpha[0] = 0;
+	this->layerV[1] = 0;
+	this->layerV[0] = 0;
 	this->stage23Key = 0;
 	this->drawMode = 5;
 }
@@ -535,8 +535,8 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 	if (vertex->SelectShader() >= 0) {
 		if (pixel->SelectPixelShader() >= 0) {
 			D3DVECTOR4 extra;
-			extra.y = this->stage2V;
-			extra.w = this->stage3V;
+			extra.y = this->layerV[0];
+			extra.w = this->layerV[1];
 			extra.x = 0.0f;
 			extra.z = 0.0f;
 			D3DVECTOR4 transform = this->stage1Transform;
@@ -547,14 +547,14 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 			vertex->SetShaderConstant(6, NULL, 0x30);
 			vertex->SetShaderConstant(7, NULL, 3);
 			float values[8];
-			values[3] = this->stage2Alpha;
+			values[3] = this->layerAlpha[0];
 			values[0] = 0.0f;
 			values[1] = 0.0f;
 			values[2] = 0.0f;
 			values[4] = 0.0f;
 			values[5] = 0.0f;
 			values[6] = 0.0f;
-			values[7] = this->stage3Alpha;
+			values[7] = this->layerAlpha[1];
 			pixel->SetPixelShaderConstant(0, values, 2);
 			PushMatrix();
 			for (UINT i = 0; i < this->matrixCount; i++) {
@@ -757,9 +757,9 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 			if (!constantsSet) {
 				D3DVECTOR4 extra;
 				extra.x = 0.0f;
-				extra.y = this->stage2V;
+				extra.y = this->layerV[0];
 				extra.z = 0.0f;
-				extra.w = this->stage3V;
+				extra.w = this->layerV[1];
 				vertex->SetShaderConstant(0, &g_layeredMaterialConstants, 1);
 				vertex->SetShaderConstant(4, &extra, 1);
 				vertex->SetShaderConstant(6, NULL, 0x30);
@@ -776,14 +776,14 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 			vertex->SetShaderConstant(2, uv, 2);
 			if (pixel->SelectPixelShader() >= 0) {
 				float values[8];
-				values[3] = this->stage2Alpha;
+				values[3] = this->layerAlpha[0];
 				values[0] = 0.0f;
 				values[1] = 0.0f;
 				values[2] = 0.0f;
 				values[4] = 0.0f;
 				values[5] = 0.0f;
 				values[6] = 0.0f;
-				values[7] = this->stage3Alpha;
+				values[7] = this->layerAlpha[1];
 				pixel->SetPixelShaderConstant(0, values, 2);
 				this->entryList->DrawEntryRange(this->wholeMesh->entry, part->triangles, part->firstIndex);
 				g_objectCount++;

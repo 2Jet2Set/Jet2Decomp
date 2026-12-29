@@ -10,7 +10,7 @@ that stands on floors, walls and ceilings and travels along its extending arm, d
 #include "CRouteWalker.hpp" // CMissionComponent, CMissionObject, CMissionGeometry, vAddProd
 #include "CPointWalker.hpp" // WalkPoint
 #include "CSquadEnemy.hpp" // CModel, PoseTreeAtTime, PoseTreeBlend, g_missionPlayer, g_missionGeometry
-#include "CHomingTrail.hpp" // EnemyFile, vNegate
+#include "../Files/EnemyFile.hpp"
 #include "../Player/CPlayer.hpp" // CPlayer
 #include "../Stage/CFallingStageObjects.hpp" // ColliderResult
 #include "../Event/Action.hpp"         // g_lpActMan

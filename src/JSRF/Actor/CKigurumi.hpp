@@ -9,7 +9,7 @@ factory 0x000E27F0 makes for a mission object, derived from CSquadEnemy.
 
 #include "CSquadEnemy.hpp" // CSquadEnemy, EnemyModel, AnimationTable
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams
-#include "CHomingTrail.hpp" // EnemyFile
+#include "../Files/EnemyFile.hpp"
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
 #include "../../MUSASHI/MMatrix.hpp"
 

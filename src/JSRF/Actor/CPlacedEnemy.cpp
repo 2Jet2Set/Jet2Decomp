@@ -77,13 +77,13 @@ CPlacedEnemy::CPlacedEnemy(CMissionObject * lpParent, eACTID ActID, eACTFLAG Fla
 	case eMISSIONKIND_PLACEDZAKO: {
 		EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ZAKO, 0, 0);
 		this->model = (EnemyModel *)file->models[1];
-		this->file = (PlacedEnemyAnims *)file->animation;
+		this->file = (PlacedEnemyAnims *)file->animations;
 		break;
 	}
 	case eMISSIONKIND_PLACEDKIGURUMI: {
 		EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
 		this->model = (EnemyModel *)file->models[2];
-		this->file = (PlacedEnemyAnims *)file->animation;
+		this->file = (PlacedEnemyAnims *)file->animations;
 		break;
 	}
 	}

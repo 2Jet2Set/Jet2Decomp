@@ -19,7 +19,7 @@ struct CGizaModel : CModel {
 	float fogFade;         // 0.6
 	float scale;      // 0x7C, 20.0, multiplied by the flicker
 	float meshScale;         // 1.0
-	D3DVECTOR tint; // 0x84, (0, 0, -1), vertex shader constant 5
+	D3DVECTOR direction; // 0x84, (0, 0, -1), vertex shader constant 5
 	DWORD unused_0x90;   // not set by the constructor
 	float meshBlend;         // 1.0
 	float flicker;    // 0x98, from g_fRng every third draw

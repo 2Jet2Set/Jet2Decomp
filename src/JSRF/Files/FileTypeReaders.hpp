@@ -54,7 +54,7 @@ struct CarObject {
 // Layout: stand-in (a pad of 0x278 bytes over FileManager, so that a record is reached from the reader's address)
 struct EnemyRecordFrame {
 	BYTE                  pad_0x00[0x278];
-	PeopleRecord record;     // 0x278
+	EnemyFile             record;     // 0x278
 };
 
 // The start of an enemy model file (the header ParseEnemyDat reads)
@@ -66,18 +66,7 @@ struct EnemyModelFile {
 
 // Events //////////////////////////////////////////////////////////////////////
 
-struct EventEffect {
-	BYTE pad_0x00[0x658];
-	DWORD textureKey; // 0x658
-	CModel * mesh;    // 0x65C
-	DWORD unused_0x660;
-	EventEffect ** ptrToNextOfPrev; // 0x664
-	EventEffect * next; // 0x668
-};
-struct EventEffectList {
-	EventEffect * head;
-	EventEffect ** tail;
-};
+#include "../Event/EventData.hpp"
 #include "../Event/EventMapping.hpp"
 #include "Language.hpp"
 struct FileSection * CopyEffectRecords(struct FileSection * file, struct EffectRecord * record);
@@ -85,170 +74,6 @@ void AssignEffectTextures(struct EffectRecord * records, struct FileSection * fi
 void CreateEffectModels(struct EffectRecord * records, struct FileSection * file);
 void BindEffectModels(struct EffectRecord * records, struct FileSection * file);
 void BindEffectSprites(struct EffectRecord * records, struct FileSection * file);
-
-// One actor of an event scene (0x12C bytes). Each group is a count followed by the arrays that parseEventDatScene
-// allocates for it: one entry per count in every array. The same bytes are the
-// EventEntityRecord of EventPlayerTypes.hpp, which the event player reads; the names agree.
-// An unused_0xNN is stored from the file and read by nothing.
-struct Actor {
-	UINT       type;                // 0x00, ActorType
-	UINT       kind;          // 0x04
-	BOOL       hasPlayerModel;       // 0x08
-	DWORD      unused_0x0C;
-	DWORD      unused_0x10;
-	UINT       pathCnt;             // 0x14
-	UINT *     pathIndices;         // 0x18
-	UINT *     pathStartFrames;     // 0x1C
-	UINT *     pathEndFrames;       // 0x20
-	UINT       spanCnt;                  // count
-	UINT *     spanValueIndices;
-	UINT *     spanStartFrames;
-	UINT *     spanEndFrames;
-	UINT       animationCnt;        // 0x34
-	UINT *     animationIds;  // 0x38
-	UINT *     animationStartFrames; // 0x3C
-	UINT *     animationEndFrames;  // 0x40
-	UINT *     animationLoops;
-	UINT *     animationLengths;    // 0x48
-	UINT *     animationRandomStarts; // 0x4C
-	UINT *     unused_0x50;
-	float *    animationSpeeds;     // 0x54
-	UINT       sceneCnt;         // 0x58
-	UINT *     sceneAnimationIds;
-	UINT *     sceneStartFrames;
-	UINT *     sceneEndFrames;
-	UINT *     sceneFlags;
-	UINT *     sceneFrames;
-	UINT *     sceneParents;
-	D3DVECTOR * scenePositions;            // 3 entries each
-	D3DVECTOR * sceneAngles;            // 3 entries each
-	UINT *     sceneSpeeds;
-	UINT       followCnt;           // 0x80
-	UINT *     followStartFrames;   // 0x84
-	UINT *     followEndFrames;     // 0x88
-	UINT *     followActorIndices;  // 0x8C
-	D3DVECTOR * followOffsets;      // 0x90
-	UINT       turnCnt;            // count
-	UINT *     turnValues;
-	UINT *     turnKeys;
-	UINT *     turnEased;
-	UINT       angleCnt;            // count
-	UINT *     angleValues;
-	UINT *     angleKeys;
-	UINT *     angleEased;
-	UINT       fovCnt;            // count
-	UINT *     fovValues;
-	UINT *     fovKeys;
-	UINT *     fovEased;
-	UINT       cueCnt;            // count
-	UINT *     cueStartFrames;
-	UINT *     cueStopFrames;
-	UINT *     cueSounds;
-	UINT *     cueVolumes;
-	UINT *     unused_0xD8;
-	D3DVECTOR * cuePositions;            // 3 entries each
-	UINT *     cueModels;
-	UINT *     cueParts;
-	UINT       lookCnt;            // count
-	UINT *     lookFrames;
-	UINT *     lookSlots;
-	UINT *     lookValues;
-	UINT       effectCnt;            // count
-	UINT *     effectStartFrames;
-	UINT *     effectStopFrames;
-	UINT *     effectKinds;
-	UINT *     effectModels;
-	UINT *     effectParts;
-	D3DVECTOR * effectPositions;           // 3 entries each
-	D3DVECTOR * effectDirections;           // 3 entries each
-	UINT *     unused_0x118;
-	UINT       voiceCnt;           // count
-	UINT *     voiceStartFrames;
-	UINT *     voiceStopFrames;
-	UINT *     voiceAnimations;
-};
-
-// The scene of an event (0x1B0 bytes), built by parseEventDatScene from the event's .dat file. The event player
-// reads the same bytes as EventData (EventPlayerTypes.hpp); the names agree.
-struct EventInfo {
-	UINT       id;                  // 0x00
-	UINT       duration;            // 0x04
-	eLANGUAGE language;            // 0x08
-	BOOL       regionsFollowEye; // 0x0C
-	DWORD      unused_0x10;
-	DWORD      drawStageObjects;
-	UINT       actorCnt;            // 0x18
-	Actor *    actors;              // 0x1C
-	UINT       pathCnt;            // count
-	UINT *     pathPointCounts;
-	UINT *     pathEased;
-	UINT *     pathTilts;
-	void **    pathPoints;            // one 12-byte array per entry
-	void **    pathValues;            // one 4-byte array per entry
-	void **    curves;            // 0x4B0 bytes for the entries that have data
-	UINT       spanValueCnt;           // count
-	UINT *     spanValues;
-	UINT       motionFileCnt;              // count
-	UINT       extraMotionCnt;
-	char **    motionNames;              // names
-	UINT *     motionFromEnemy;
-	UINT *     unused_0x54;
-	UINT *     motionEnemyIndex;
-	void **    motionHeaders;              // 0x18 bytes each
-	Motion **  motions;
-	UINT       kindCnt;            // count
-	void *     isLoaded;
-	UINT *     hasOutline;
-	UINT *     drawMode;
-	UINT *     textureKeyKind;
-	UINT *     isLayered;
-	UINT *     playerSlot;
-	UINT *     hasShadowModel;
-	UINT *     unused_0x84;
-	UINT *     partSource;
-	UINT *     characterIds;
-	UINT *     unused_0x90;
-	char **    kindNames;            // names
-	UINT *     partCount;
-	CModel *** parts;
-	CShadowModel ** shadowModels;
-	UINT       clothCnt;
-	CModel ** clothModels;
-	CClothGrid ** clothGrids;
-	UINT       lookModelCnts[3];
-	CModel ** lookModels[3];
-	UINT       sceneAnimationCnt;            // count
-	char **    sceneAnimationNames;            // names
-	CameraAnim ** sceneAnimations;
-	UINT       textureCnt;
-	DWORD *    textures;
-	DWORD      unused_0xDC;
-	UINT **    partTextures;
-	void *     binData;
-	UINT       lineCounts[5];
-	UINT *     lineCharacters[5];
-	UINT *     lineStyles[5];
-	UINT *     secondBoxFlags[5];
-	UINT *     lineWaits[5];
-	UINT **    pageFrames[5];
-	UINT *     pageCounts[5];
-	UINT       charDelay;
-	DWORD      showBars;
-	DWORD      unused_0x17C;
-	DWORD      unused_0x180;
-	char **    texts;
-	UINT       fadeCnt;           // count
-	UINT *     fadeFrames;
-	UINT *     fadeDurations;
-	UINT *     fadeToBlack;
-	UINT *     fadeWhite;
-	UINT       soundCnt;           // count
-	UINT *     soundFrames;
-	UINT *     soundList;
-	UINT       effectFileCnt;
-	EventEffectList * effectFiles;
-
-};
 
 // The initializers of the enemies (the table at 0x001EC370) set modelFlags to a flags table (one per enemy: the
 // flags of each of its models, see ParseEnemyDat)

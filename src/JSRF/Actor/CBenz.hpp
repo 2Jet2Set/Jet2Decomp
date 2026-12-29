@@ -9,7 +9,7 @@ from CPointWalker.
 #define CBENZ_HPP
 
 #include "CPointWalker.hpp" // CPointWalker, WalkPoint, SegmentHits, FindHitWithFlags
-#include "CArmKaijin.hpp" // EnemyFile, vNormalized, NewAnimation, CPlayer, ColliderSphere
+#include "CArmKaijin.hpp" // vNormalized, NewAnimation, CPlayer, ColliderSphere
 #include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, g_missionPlayer
 #include "../Mission/MissionObjectManager.hpp" // g_missionGeometry, MissionRecord
 #include "../Mission/CMissionGeometry.hpp" // CMissionGeometry

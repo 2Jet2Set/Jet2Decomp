@@ -50,8 +50,8 @@ struct CProjectile : CActBase {
 	UINT        aliveFrames;       // frames alive
 	FlightParams * flightParams;    // flight parameters
 	CModel *  model;         // FileGet(eFILETYPE_MISC, 0, 1, 0xE)
-	struct PlayerModel * gizaModel;   // FileGet(eFILETYPE_MISC, 0, 2, 0)
-	CModel *  shadowModel;             // FileGet(eFILETYPE_MISC, 0, 3, 0)
+	struct CGizaModel * gizaModel;   // FileGet(eFILETYPE_MISC, 0, 2, 0)
+	struct CShadowModel * shadowModel;             // FileGet(eFILETYPE_MISC, 0, 3, 0)
 	D3DVECTOR   worldPosition;       // position in world space
 	float       radius;       // radius
 	CollisionQuery      stageQuery;  // stage query around the position

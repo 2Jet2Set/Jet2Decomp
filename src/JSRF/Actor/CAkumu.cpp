@@ -594,7 +594,7 @@ CAkumu::CAkumu(CMissionObject * owner) {
 	this->cloth2->anchorPull = 0.04f;
 	this->cloth2->windStrength = 0;
 	this->cloth2->wobbleStrength = 0;
-	this->animation = (AnimationTable *)file->animation;
+	this->animation = (AnimationTable *)file->animations;
 	this->state = 0;
 	this->previousAnimationState = 0;
 	this->animationState = 0;

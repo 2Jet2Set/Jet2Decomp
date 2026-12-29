@@ -490,7 +490,7 @@ BOOL FileManager::readTalkEvent() {
 		if (filename == NULL) goto done;
 		strcpy(path, "D:\\Media\\Event\\TalkEvent\\");
 		strcat(path, filename);
-		if (this->BeginReadFromPath(path, &this->eventFileBuf)) {
+		if (this->BeginReadFromPath(path, (void **)&this->eventFileBuf)) {
 			this->talkEventState = 1;
 		}
 		break;

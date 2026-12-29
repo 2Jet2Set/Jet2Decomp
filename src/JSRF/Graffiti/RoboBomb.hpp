@@ -9,7 +9,7 @@ derived from CActBase.
 
 #include "../Effect/CLensFlare.hpp" // CollisionQuery, CModel
 #include "../Actor/CSquadEnemy.hpp" // SegmentHits, SegmentStageHit
-#include "../Actor/CHomingTrail.hpp" // EnemyFile
+#include "../Files/EnemyFile.hpp"
 #include "../Stage/Explosion.hpp" // MakeExplosion
 #include "../Player/PlayerHelpers.hpp" // vDiff, vSum, vAdd
 #include "../Stage/CFadingModel.hpp" // vMultNorm

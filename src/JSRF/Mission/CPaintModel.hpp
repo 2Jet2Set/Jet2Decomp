@@ -38,10 +38,8 @@ struct CPaintModel : CModel {
 // A CModel with a second texture and two constants (vtable 0x001CA5CC, 0x8C
 // bytes)
 struct CLayeredModel : CModel {
-	float stage2Alpha;      // w of pixel constant 0
-	float stage3Alpha;      // w of pixel constant 1
-	float stage2V;
-	float stage3V;
+	float layerAlpha[2];    // of the textures of stage 2 and 3: w of pixel constants 0 and 1
+	float layerV[2];        // their v offsets
 	DWORD stage23Key;    // texture key of stage 2 and 3
 	DWORD useStage3;        // 1 uses stage 3
 

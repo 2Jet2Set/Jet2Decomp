@@ -9,7 +9,7 @@ mission object, and the machine of the group (CNoiseTankDrawer).
 #define CNOISETANK_HPP
 
 #include "../Actor/CSquadEnemy.hpp" // EnemyModel, CModel, AddMapObject
-#include "../Actor/CHomingTrail.hpp" // EnemyFile
+#include "../Files/EnemyFile.hpp"
 #include "../Actor/CRouteWalker.hpp" // CMissionComponent
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery

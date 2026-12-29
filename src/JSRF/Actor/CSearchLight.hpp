@@ -10,7 +10,7 @@ the group (CLightBeams, its methods follow 0x000E5030).
 
 #include "CSquadEnemy.hpp" // AnimationTable, EnemyModel, g_missionPlayer, g_missionGeometry
 #include "Shot.hpp" // ColliderCylinderQuery
-#include "CHomingTrail.hpp" // EnemyFile
+#include "../Files/EnemyFile.hpp"
 #include "CRouteWalker.hpp" // CMissionComponent
 #include "../Effect/CLensFlare.hpp" // CQuadBatch, CModel
 #include "../Mission/RacePathManager.hpp" // g_lighting, g_alphaBlendEnabled

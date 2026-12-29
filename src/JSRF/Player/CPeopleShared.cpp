@@ -7,13 +7,14 @@ CMissionObjectManager (MissionObjectManager) with the object of g_peopleShared i
 #include <string.h>
 #include "CPeopleShared.hpp"
 #include "../Files/Files.hpp"
+#include "../Files/EnemyFile.hpp" // PeopleFile
 #include "../../MUSASHI/MMath.hpp"
 
 // Address: 0x000C3B60
 // Status: matching
 CPeopleShared::CPeopleShared() {
-	PeopleFileHeader * file = (PeopleFileHeader *)FileGet(eFILETYPE_PEOPLE, 0, 0, 0);
-	this->sharedObjects = file->objects;
+	PeopleFile * file = (PeopleFile *)FileGet(eFILETYPE_PEOPLE, 0, 0, 0);
+	this->models = file->models;
 	this->variantAnimations = file->variantAnimations;
 	this->sharedAnimations = file->sharedAnimations;
 	this->count = 0;

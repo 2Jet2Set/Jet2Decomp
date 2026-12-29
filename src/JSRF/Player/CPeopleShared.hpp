@@ -14,6 +14,7 @@ are and the directions they face. A single instance (the pointer at
 #include "../Effect/LightStack.hpp"
 
 struct CModel;
+struct Motion;
 
 // Three angles of a player (CPlayer::angleX, angleY, angleZ)
 struct PlayerAngles {
@@ -23,15 +24,6 @@ struct PlayerAngles {
 };
 
 // The destructor is the only virtual function: the vtable has one slot
-// The header of the people file (FileGet(eFILETYPE_PEOPLE, 0, 0, 0))
-struct PeopleFileHeader {
-	CModel ** objects;               // 0x00
-	BYTE        pad_0x04[0x18 - 0x04];
-	short **    variantAnimations;   // 0x18
-	DWORD       unused_0x1C;
-	short **    sharedAnimations;    // 0x20
-};
-
 struct CPeopleShared {
 	virtual ~CPeopleShared();                           // 0x000C3D70
 	UINT             count;         // 0x04, players found
@@ -41,9 +33,9 @@ struct CPeopleShared {
 	float            directions[4][4]; // 0x78, (0, 0, 1) turned by the angles
 	int              shadowAngle;   // 0xB8, heading the shadows of the people fall in
 	FRNG             random;        // 0xBC, seeded with 0x7B
-	CModel * *     sharedObjects;        // 0xC0, FileGet type 0xC, entry 0 words 0, 6 and 8
-	short * *        variantAnimations;      // 0xC4
-	short * *        sharedAnimations;      // 0xC8
+	CModel **        models;        // 0xC0, of the people file (PeopleFile)
+	Motion **        variantAnimations; // 0xC4
+	Motion **        sharedAnimations;  // 0xC8
 
 	CPeopleShared();                                      // 0x000C3B60
 	void CopyPlayers();                               // the positions, angles and speeds of the players

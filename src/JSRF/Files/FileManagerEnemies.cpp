@@ -98,7 +98,7 @@ void * FileManager::getEnemy(UINT id, UINT y, UINT z) {
 // its record: the first section's entries are kept as they are, those of the second are
 // relocated by RelocateMotion, the third's by the collision manager.
 void FileManager::ParseEnemyBin(FileSection * file) {
-	PeopleRecord * record = &this->enemyRecords[this->enemyReader.enemyId];
+	EnemyFile * record = &this->enemyRecords[this->enemyReader.enemyId];
 	FileSectionEntry * entry = &file->first;
 	UINT n = 0;
 	UINT count;
@@ -112,11 +112,11 @@ void FileManager::ParseEnemyBin(FileSection * file) {
 				count = section->count;
 				record->collisionCount = count;
 				if (count > 0) {
-					record->collisions = (void **)operator new(count * 4);
+					record->collisions = (CollisionTreeNode **)operator new(count * 4);
 					for (UINT i = 0; i < record->collisionCount; i++) {
 						if (item->size > 0) {
-							record->collisions[i] = (BYTE *)section + item->offset;
-							g_collisionManager.RelocateTree((CollisionTreeNode *)record->collisions[i], (int)record->collisions[i]);
+							record->collisions[i] = (CollisionTreeNode *)((BYTE *)section + item->offset);
+							g_collisionManager.RelocateTree(record->collisions[i], (int)record->collisions[i]);
 						} else {
 							record->collisions[i] = NULL;
 						}
@@ -182,7 +182,7 @@ void FileManager::ParseEnemyBin(FileSection * file) {
 // CModel, and the flags set what they draw.
 void FileManager::ParseEnemyDat(EnemyModelFile * file) {
 	FileSectionEntry * item = (FileSectionEntry *)((BYTE *)file + file->texturesOffset);
-	PeopleRecord * record = &this->enemyRecords[this->enemyReader.enemyId];
+	EnemyFile * record = &this->enemyRecords[this->enemyReader.enemyId];
 	UINT i;
 	BYTE * section = (BYTE *)item++;
 	UINT f;
@@ -381,7 +381,7 @@ BOOL FileManager::readEnemy() {
 		reader.state = 8;
 	case 8:
 		wsprintf(path, "D:\\Media\\Enemy\\%s.bin", enemyFilenames[reader.enemyId]);
-		if (!this->BeginReadFromPath(path, &record->record.file)) {
+		if (!this->BeginReadFromPath(path, (void **)&record->record.file)) {
 			break;
 		}
 		reader.state = 9;
@@ -389,7 +389,7 @@ BOOL FileManager::readEnemy() {
 		if (!this->FinishRead()) {
 			break;
 		}
-		this->ParseEnemyBin((FileSection *)record->record.file);
+		this->ParseEnemyBin(record->record.file);
 		reader.state = 10;
 	case 10:
 		for (UINT i = 0; i < record->record.modelCount; i++) {

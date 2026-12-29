@@ -99,7 +99,7 @@ struct CPeople {
 	int              lastVariant;   // 0x70
 	float            duration;      // 0x74
 	PeoplePathRecord * record;      // 0x78
-	short *          animation;     // 0x7C, the frame count is the word at +2
+	Motion *         animation;     // 0x7C
 	float            frame;         // 0x80
 	CollisionQuery   query;         // 0x84
 	CPeople *   next;                       // 0xC8, the list of CPeopleList
@@ -111,7 +111,7 @@ struct CPeople {
 	int  GetVisibility(CModel * object);
 	void TurnToPlayerSide(int angle);
 	BOOL TurnToPathPoint();
-	void StepFrame(short * animation, float * frame);
+	void StepFrame(Motion * animation, float * frame);
 	void MoveOnGround();
 	void MoveAlongPath();
 };

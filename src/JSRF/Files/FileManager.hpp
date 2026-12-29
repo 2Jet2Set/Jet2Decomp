@@ -14,6 +14,7 @@ and by offset otherwise.
 #include "../Event/Action.hpp"
 #include "../Hud/Timer.hpp" // CModel
 #include "MotionFile.hpp"
+#include "EnemyFile.hpp"
 #include "CCacheBuilder.hpp" // SCacheTable
 #include "../Core/CBatchBuffer.hpp" // CBatchBuffer, BatchDrawRecord (after CLensFlare.hpp, see the note there)
 #include <xtl.h>
@@ -23,6 +24,7 @@ and by offset otherwise.
 #include "../Mission/CMission.hpp" // MissionBin
 
 struct EnemyModelFile;
+struct EventData;
 
 // Mission files ///////////////////////////////////////////////////////////////
 
@@ -85,25 +87,6 @@ struct MiscFiles {
 };
 
 // FileManager /////////////////////////////////////////////////////////////////
-
-// A People record (0x30 bytes, the table at FileManager + 0x708): the models and
-// the other tables of one people file (D:\Media\People\<name>.dat and .bin)
-struct PeopleRecord {
-	CModel **   models;          // 0x00, the .dat sections, one CModel each
-	UINT          modelCount;    // 0x04
-	UINT **       partTextures;  // 0x08, from the first section of the .bin, the +0x60 of each model
-	UINT          partTexturesCount; // 0x0C
-	DWORD *       textureKeys;   // 0x10, keys of the textures, -1 for none
-	UINT          textureCount;  // 0x14
-	Motion **     animations;    // 0x18, second section of the .bin, relocated
-	UINT          animationCount; // 0x1C
-	void **       collisions;      // 0x20, third section of the .bin: collision trees of an enemy, motions of the people
-	UINT          collisionCount;   // 0x24
-	void *        file;          // 0x28, the .bin
-	BOOL          present;       // 0x2C
-};
-
-
 
 struct FileManager;
 struct LoadedCharacter;
@@ -250,18 +233,18 @@ struct FileManager : CActBase {
 	UINT currentPlayerIndex; // 0x26C
 	UINT currentPlayersReading; // 0x270, 1 while the current players are read (the check function 0x31480 tests for 0)
 	UINT commonSoundUsers; // 0x274
-	PeopleRecord enemyRecords[24]; // 0x278, by enemy id
+	EnemyFile enemyRecords[24]; // 0x278, by enemy id
 	EnemyReader enemyReader; // 0x6F8
-	PeopleRecord    peopleRecords[1];                 // 0x708, indexed by the people id
+	PeopleFile      peopleRecords[1];                 // 0x708, indexed by the people id
 	UINT                     peopleId;                     // 0x738
 	UINT                     peopleState;                  // 0x73C, read state
 	FileSection *            peopleFile;                   // 0x740, the .dat
 	void *                   peopleSound;                  // 0x744, the sound effect file
 	EventState eventState; // 0x748
-	void * eventFileBuf; // 0x750
-	DWORD eventFiles[300]; // 0x754
+	FileSection * eventFileBuf; // 0x750
+	FileSection * eventFiles[300]; // 0x754
 	EventReader eventReader; // 0xC04
-	DWORD events[300]; // 0xC0C
+	EventData * events[300]; // 0xC0C
 	DWORD eventLoaded[300]; // 0x10BC
 	UINT talkEventState; // 0x156C
 	BYTE pad_0x1570[0x1574 - 0x1570];

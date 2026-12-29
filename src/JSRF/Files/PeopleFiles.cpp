@@ -43,7 +43,7 @@ void * FileManager::getPeople(UINT id, UINT y, UINT z) {
 // are relocated with RelocateMotion). The cases are in descending order in the
 // original code.
 void FileManager::ParsePeopleBin(FileSection * file) {
-	PeopleRecord * rec = &this->peopleRecords[this->peopleId];
+	PeopleFile * rec = &this->peopleRecords[this->peopleId];
 	FileSectionEntry * entry = &file->first;
 	UINT i = 0;
 	FileSection * section;
@@ -56,37 +56,37 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 			e++;
 			switch (i) {
 			case 2:
-				rec->collisionCount = section->count;
-				if (rec->collisionCount > 0) {
-					rec->collisions = (void **)operator new(rec->collisionCount * 4);
-					for (UINT j = 0; j < rec->collisionCount; j++) {
+				rec->sharedAnimationCount = section->count;
+				if (rec->sharedAnimationCount > 0) {
+					rec->sharedAnimations = (Motion **)operator new(rec->sharedAnimationCount * 4);
+					for (UINT j = 0; j < rec->sharedAnimationCount; j++) {
 						if (e->size > 0) {
-							rec->collisions[j] = (BYTE *)section + e->offset;
-							RelocateMotion((Motion *)rec->collisions[j]);
+							rec->sharedAnimations[j] = (Motion *)((BYTE *)section + e->offset);
+							RelocateMotion(rec->sharedAnimations[j]);
 						} else {
-							rec->collisions[j] = NULL;
+							rec->sharedAnimations[j] = NULL;
 						}
 						e = (FileSectionEntry *)((BYTE *)section + e->next);
 					}
 				} else {
-					rec->collisions = NULL;
+					rec->sharedAnimations = NULL;
 				}
 				break;
 			case 1:
-				rec->animationCount = section->count;
-				if (rec->animationCount > 0) {
-					rec->animations = (Motion **)operator new(rec->animationCount * 4);
-					for (UINT j = 0; j < rec->animationCount; j++) {
+				rec->variantAnimationCount = section->count;
+				if (rec->variantAnimationCount > 0) {
+					rec->variantAnimations = (Motion **)operator new(rec->variantAnimationCount * 4);
+					for (UINT j = 0; j < rec->variantAnimationCount; j++) {
 						if (e->size > 0) {
-							rec->animations[j] = (Motion *)((BYTE *)section + e->offset);
-							RelocateMotion(rec->animations[j]);
+							rec->variantAnimations[j] = (Motion *)((BYTE *)section + e->offset);
+							RelocateMotion(rec->variantAnimations[j]);
 						} else {
-							rec->animations[j] = NULL;
+							rec->variantAnimations[j] = NULL;
 						}
 						e = (FileSectionEntry *)((BYTE *)section + e->next);
 					}
 				} else {
-					rec->animations = NULL;
+					rec->variantAnimations = NULL;
 				}
 				break;
 			case 0:
@@ -133,7 +133,7 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 // ParsePlayerDat.
 void FileManager::ParsePeopleDat(FileSection * file) {
 	UINT id = this->peopleId;
-	PeopleRecord * rec = &this->peopleRecords[id];
+	PeopleFile * rec = &this->peopleRecords[id];
 	FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)file + file->first.next);
 	{
 		FileSectionEntry * e = (FileSectionEntry *)((BYTE *)file + file->first.offset);
@@ -203,7 +203,7 @@ void FileManager::ParsePeopleDat(FileSection * file) {
 // Reads the .dat, the .bin and the sound effect file of the People record
 // being loaded (peopleId) and sets the model texture keys.
 BOOL FileManager::readPeople() {
-	PeopleRecord * rec = &this->peopleRecords[this->peopleId];
+	PeopleFile * rec = &this->peopleRecords[this->peopleId];
 	char path[256];
 	switch (this->peopleState) {
 	case 0:
@@ -226,7 +226,7 @@ BOOL FileManager::readPeople() {
 		this->peopleState = 2;
 	case 2:
 		wsprintf(path, "D:\\Media\\People\\%s.bin", g_peopleFileNames[this->peopleId]);
-		if (!this->BeginReadFromPath(path, &rec->file)) {
+		if (!this->BeginReadFromPath(path, (void **)&rec->file)) {
 			return FALSE;
 		}
 		this->peopleState = 3;
@@ -234,7 +234,7 @@ BOOL FileManager::readPeople() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->ParsePeopleBin((FileSection *)rec->file);
+		this->ParsePeopleBin(rec->file);
 		this->peopleState = 4;
 	case 4:
 		if (!this->BeginReadFromPath(makeSoundEffectFilepath(eSFXFILE_SE_PPLE), &this->peopleSound)) {
@@ -271,16 +271,16 @@ BOOL FileManager::readPeople() {
 // 18 and 40 times over the same member (the original source indexed a
 // pointer it did not step).
 void FileManager::freePeople(UINT id) {
-	PeopleRecord * rec = &this->peopleRecords[id];
+	PeopleFile * rec = &this->peopleRecords[id];
 	rec->present = FALSE;
 	ReleaseWavInfo(eSFXFILE_SE_PPLE);
 	for (UINT i = 0; i < 0x12; i++) {
-		operator delete(rec->collisions);
-		rec->collisions = NULL;
+		operator delete(rec->sharedAnimations);
+		rec->sharedAnimations = NULL;
 	}
 	for (UINT i = 0; i < 0x28; i++) {
-		operator delete(rec->animations);
-		rec->animations = NULL;
+		operator delete(rec->variantAnimations);
+		rec->variantAnimations = NULL;
 	}
 	if (rec->models != NULL) {
 		for (UINT i = 0; i < rec->modelCount; i++) {

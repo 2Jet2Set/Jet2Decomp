@@ -9,7 +9,7 @@ factory 0x000E1E40 makes for a mission object, derived from CSquadEnemy.
 
 #include "CSquadEnemy.hpp" // CSquadEnemy, EnemyModel, AnimationTable
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams
-#include "CHomingTrail.hpp" // EnemyFile
+#include "../Files/EnemyFile.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct Motion;

@@ -8,8 +8,8 @@ CPlacedKigurumi), with the sound callback that its factory stores in the owner.
 #ifndef CPLACEDENEMY_HPP
 #define CPLACEDENEMY_HPP
 
-#include "CSquadEnemy.hpp" // EnemyModel, AnimationTable, EnemyFile, g_missionPlayer, g_missionGeometry
-#include "CHomingTrail.hpp" // EnemyFile
+#include "CSquadEnemy.hpp" // EnemyModel, AnimationTable, g_missionPlayer, g_missionGeometry
+#include "../Files/EnemyFile.hpp"
 #include "Shot.hpp" // SpawnShot
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CSysTagManager.hpp" // TagData, g_lpTagManager

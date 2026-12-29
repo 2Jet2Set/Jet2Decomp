@@ -10,7 +10,7 @@ CSquadEnemy.
 
 #include "CSquadEnemy.hpp" // CSquadEnemy, EnemyModel, AnimationTable
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams
-#include "CHomingTrail.hpp" // EnemyFile
+#include "../Files/EnemyFile.hpp"
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
 #include "../../MUSASHI/MMatrix.hpp"
 

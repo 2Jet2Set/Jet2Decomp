@@ -15,7 +15,7 @@ abstract base CMissionComponent. The offsets of the fields come from the states.
 #include "../Stage/CFallingStageObjects.hpp"  // ColliderResult
 #include "CSquadEnemy.hpp"  // EnemyModel, AddMapObject, PoseTreeAtTime, FreeAnimation
 #include "../Player/Motion.hpp"
-#include "CExpandingBlast.hpp"  // EnemyFile, MakeExpandingBlast, vNormalized, MakeHomingTrail through CHomingTrail.hpp
+#include "CExpandingBlast.hpp"  // MakeExpandingBlast, vNormalized, MakeHomingTrail through CHomingTrail.hpp
 #include "../Stage/CPointRegistry.hpp"  // DistanceXZ
 #include "../Event/Action.hpp"         // g_lpActMan
 #include "../../MUSASHI/MMatrix.hpp"

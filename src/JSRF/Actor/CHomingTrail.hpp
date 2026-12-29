@@ -8,6 +8,7 @@ a point and turn towards the player, and the strip CHomingTrailStrip (vtable
 #ifndef CHOMINGTRAIL_HPP
 #define CHOMINGTRAIL_HPP
 
+#include "../Files/EnemyFile.hpp"
 #include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, CPlayer, vDistSquared
 #include "../Mission/MissionObjectManager.hpp" // g_missionPlayer, g_missionGeometry
 #include "../Mission/CMissionGeometry.hpp" // CMissionGeometry, vAddProd, vNegate
@@ -16,30 +17,6 @@ a point and turn towards the player, and the strip CHomingTrailStrip (vtable
 #include "../../MUSASHI/MMatrix.hpp"
 
 void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-
-// What the effect reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_AKUMU, 0, 0)
-// returns: the keys of the textures of eight frames (0x0C) and, after them,
-// the texture of the strip (0x2C)
-struct EnemyFileData {
-	BYTE  pad_0x00[0x0C];
-	DWORD keys[8];    // 0x0C
-	DWORD texture;    // 0x2C
-};
-
-// What the effect reads of the animation file at 0x18 of that file
-struct EnemyFileAnimation {
-	BYTE   pad_0x00[0x64];
-	short * animation;
-};
-
-// The file FileGet(eFILETYPE_ENEMY, eENEMY_AKUMU, 0, 0) returns
-struct EnemyFile {
-	CModel **         models;     // 0x00, the models are at 0x38 and 0x3C of the table
-	BYTE                pad_0x04[0x0C];
-	EnemyFileData *     data;     // 0x10
-	BYTE                pad_0x14[4];
-	EnemyFileAnimation * animation; // 0x18
-};
 
 extern int g_texIndexPerStage[4];
 

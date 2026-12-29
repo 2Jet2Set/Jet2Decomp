@@ -45,14 +45,14 @@ void CPointSprite::DrawListDefault(unsigned phase) {
 // the player's part pointer, so parts is reloaded after each store.
 void CPlayer::LoadCharacterFiles(UINT charId) {
 	UINT i = 0;
-	PlayerModel ** file = this->models;
+	CLayeredModel ** file = this->models;
 	do {
-		*file = (PlayerModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 0, i);
+		*file = (CLayeredModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 0, i);
 		i++;
 		file++;
 	} while (i < 13);
-	this->gizaModel = (PlayerModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 2, 0);
-	this->shadowModel = (PlayerModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 1, 0);
+	this->gizaModel = (CGizaModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 2, 0);
+	this->shadowModel = (CShadowModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 1, 0);
 	for (UINT part = 0; part < 10; part++) {
 		CModel * model = (CModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 3, part);
 		if (model != NULL) {

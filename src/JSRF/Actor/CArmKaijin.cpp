@@ -563,7 +563,7 @@ void CArmKaijin::DeleteEffects() {
 CArmKaijin::CArmKaijin(CMissionObject * owner) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ARMKAIJIN, 0, 0);
 	this->models = file->models;
-	this->animations = (Motion * *)file->animation;
+	this->animations = file->animations;
 	this->layerIndex = 6;
 	this->boundSphere = this->models[0]->wholeMesh->sphere;
 	this->state = STATE_PLACE_AT_START;

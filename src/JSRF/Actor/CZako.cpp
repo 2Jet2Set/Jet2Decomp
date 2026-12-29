@@ -189,7 +189,7 @@ CZako::CZako(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CSquadEnemy(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ZAKO, 0, 0);
 	this->model = (EnemyModel *)file->models[0];
-	this->file = (AnimationTable *)file->animation;
+	this->file = (AnimationTable *)file->animations;
 	this->animationPhase = 0;
 	this->animation_state = this->lastAnimationState = 6;
 	this->animation = this->file->entries[15];

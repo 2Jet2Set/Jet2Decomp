@@ -19,8 +19,8 @@ static ColliderSphere g_trailSphere = { &g_trailSpherePart, 1, { 0.0f, 0.0f, 0.0
 // Status: matching
 CHomingTrail::CHomingTrail(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position) : CActBase(lpParent, ActID, Flags) {
 	// The file in a local fixes which register keeps this.
-	void * file = FileGet(eFILETYPE_ENEMY, eENEMY_AKUMU, 0, 0);
-	this->texture = ((EnemyFile *)file)->data->texture;
+	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_AKUMU, 0, 0);
+	this->texture = file->textureKeys[11];
 	this->state = 0;
 	this->start = *position;
 	this->frames = 1;

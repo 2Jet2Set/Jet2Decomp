@@ -769,9 +769,9 @@ struct CPlayer : CPlayerBase {
 	BOOL      willPlayVictoryDance; // 0xF14
 	int       lookingAround;        // 0xF18
 	int       standingIdle;       // 0xF1C
-	struct PlayerModel * models[13];             // 0xF20
-	struct PlayerModel * gizaModel;   // 0xF54
-	struct PlayerModel * shadowModel;        // 0xF58
+	struct CLayeredModel * models[13];             // 0xF20
+	struct CGizaModel * gizaModel;   // 0xF54
+	struct CShadowModel * shadowModel;        // 0xF58
 	CClothGrid * partObjects[10];       // 0xF5C
 	float     lightValue;  // 0xF84
 	int       modelIndex; // 0xF88
@@ -853,7 +853,7 @@ struct CPlayer : CPlayerBase {
 	int       eventModel0; // 0x1108
 	int       eventModel1; // 0x110C
 	int       eventModel2; // 0x1110
-	struct PlayerModel * replacementModels[3]; // 0x1114, replace the models of partModels
+	struct CModel * replacementModels[3]; // 0x1114, replace the models of partModels
 	int      slopeAngle; // 0x1120
 	UINT      dashTimer; // 0x1124
 	int       downHeading; // 0x1128
@@ -938,7 +938,7 @@ struct CPlayer : CPlayerBase {
 	void  SetEventPose(Motion * pose, float blendSeconds, float frame);
 	int   HasAnimationFinished();
 	void  DrawPlayer(unsigned phase);
-	struct PlayerModel * model(UINT index) { return this->models[index]; }
+	struct CLayeredModel * model(UINT index) { return this->models[index]; }
 	BOOL  IsOnHalfpipe();
 	void  ResetAtStart(struct PlayerStart * member, BOOL victoryDance);
 	void  PlaceAt(D3DVECTOR * position, int * angles, float speed, float stickLean);

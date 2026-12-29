@@ -34,9 +34,9 @@ CGizaModel::CGizaModel() {
 	this->fogFade = 0.6f;
 	this->scale = 20.0f;
 	this->meshScale = 1.0f;
-	this->tint.y = 0.0f;
-	this->tint.x = 0.0f;
-	this->tint.z = -1.0f;
+	this->direction.y = 0.0f;
+	this->direction.x = 0.0f;
+	this->direction.z = -1.0f;
 	this->meshBlend = 1.0f;
 	this->flicker = g_fRng.get();
 	this->frame = 0;
@@ -124,10 +124,10 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 		g_lighting = FALSE;
 		g_pMGameGLInterface->setLighting(FALSE);
 	}
-	float tint[4] = { 0.0f };
-	tint[0] = this->tint.x;
-	tint[1] = this->tint.y;
-	tint[2] = this->tint.z;
+	float direction[4] = { 0.0f };
+	direction[0] = this->direction.x;
+	direction[1] = this->direction.y;
+	direction[2] = this->direction.z;
 	BOOL constantsSet = FALSE;
 	ModelMeshPart * part = this->wholeMesh->parts;
 	CVertexShader ** contexts;
@@ -295,7 +295,7 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 				values[3] = meshBA;
 				context->SetShaderConstant(0, constants, 1);
 				context->SetShaderConstant(4, values, 1);
-				context->SetShaderConstant(5, tint, 1);
+				context->SetShaderConstant(5, direction, 1);
 				context->SetShaderConstant(6, NULL, 0x30);
 				context->SetShaderConstant(7, NULL, 3);
 				PushMatrix();

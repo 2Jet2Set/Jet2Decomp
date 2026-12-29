@@ -8,7 +8,7 @@ of the same size.
 #ifndef CEXPANDINGBLAST_HPP
 #define CEXPANDINGBLAST_HPP
 
-#include "CHomingTrail.hpp" // EnemyFile, EnemyFileData, CModel, vDiff, vNormalized
+#include "CHomingTrail.hpp" // CModel, vDiff, vNormalized
 #include "../Mission/CMissionGeometry.hpp" // CMissionGeometry
 #include "../Mission/MissionObjectManager.hpp" // g_missionGeometry
 #include "../../MUSASHI/MMatrix.hpp"
@@ -24,7 +24,7 @@ struct CExpandingBlast : CActBase {
 	int                  angle;       // 0x5C
 	CModel *           model1;        // 0x60
 	CModel *           model2;        // 0x64
-	EnemyFileData *      data;        // 0x68
+	DWORD *              textureKeys; // 0x68, of the file; the second model flickers through 3 to 10
 	Motion *              animation;   // 0x6C
 	float                frame;       // 0x70
 	ColliderSphereQuery  query;       // 0x74, the collider is at 0x7C
