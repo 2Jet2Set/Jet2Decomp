@@ -155,7 +155,9 @@ g_boostBlendVertices or g_fadeOverlayVertices can carry it.
 
 The placement `new` templates (the Controller and CSoundBuffer records, and the global one in DirectInputWrapper.hpp)
 make `_Construct`'s users wait a pass. CRouteWalkerBase, an empty class, sends the constructor 0xCC620 one pass
-late. CSoundBuffer has one more for `size()`: `size()` at 0x16BA70 lies behind 0x16B9F0 like the template tail of an object that ends there, and only `_Insert_n` at 0x16EB90 calls it, but the image
+late; a member at 0xF8 of a sphere type (a centre whose vector class has an empty constructor, and a radius) sends it
+just as late and keeps the order of every other function, but leaves the two constructors' copies for the fold where
+the empty class leaves three functions. CSoundBuffer has one more for `size()`: `size()` at 0x16BA70 lies behind 0x16B9F0 like the template tail of an object that ends there, and only `_Insert_n` at 0x16EB90 calls it, but the image
 holds nothing of an object there. MUSASHI's graphics classes have a `DeleteThis` member that nothing calls, which
 places the deleting destructor ([The front end's list](layout.md#the-front-ends-list)). Each stands for a declaration
 that leaves no code: an arrangement of `<new>` in the headers, a base or member whose constructor only the compiler
