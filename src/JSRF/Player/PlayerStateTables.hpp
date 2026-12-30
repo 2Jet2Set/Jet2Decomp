@@ -10,64 +10,63 @@ What PlayerStateTables.cpp needs; the methods are in CPlayer.hpp.
 #include "../Mission/RacePathManager.hpp" // CRumble (rumble player)
 #include "PlayerGrind.hpp" // GRIND
 
+// How the pose of an animation is made, for UpdatePose
+enum ePOSE {
+	ePOSE_TABLE,
+	ePOSE_SLOPEBLEND,
+	ePOSE_FIRSTFRAME,
+	ePOSE_SKATE,
+	ePOSE_SKATEFAST,
+	ePOSE_BYSLOPE,
+	ePOSE_FIRSTTHENFOLLOW,
+	ePOSE_FIRSTTHENFOLLOWSLOPE,
+	ePOSE_SLIDESLOPEUP = 9,
+	ePOSE_SLIDESLOPEDOWN,
+	ePOSE_EVENT,
+	ePOSE_FIRSTTHENFOLLOWLEAN,
+	ePOSE_SKATETHENFOLLOW        // with the sound of the skates
+};
+
+enum eBLEND {
+	eBLEND_LINEAR,
+	eBLEND_CURVE = 2
+};
+
+// The graphics settings that shape the trail (GIZA_NO to GIZA_SDASH)
+enum eTRAIL {
+	eTRAIL_NO,
+	eTRAIL_SPEED,
+	eTRAIL_GRIND,
+	eTRAIL_NORMAL,
+	eTRAIL_SDASH
+};
+
+// What an animation does to the way that the player faces
+enum eSTATEFLAG {
+	eSTATEFLAG_KEEPSFRAME     = 1 << 0, // when ePLAYERANIMATION_TURNROUND follows
+	eSTATEFLAG_TURNSAFTER     = 1 << 1, // the turn of its last pose becomes the heading
+	eSTATEFLAG_BACKWARDS      = 1 << 2,
+	eSTATEFLAG_BACKWARDSAFTER = 1 << 3,
+	eSTATEFLAG_FORWARDS       = 1 << 4,
+	eSTATEFLAG_FORWARDSAFTER  = 1 << 5,
+	eSTATEFLAG_TURNSROUND     = 1 << 6, // with the turn of the last pose; the speed changes its sign
+	eSTATEFLAG_FALLSBACKWARD  = 1 << 8
+};
+
 // How an animation of the player is played (g_playerStateEntries)
 struct PlayerStateEntry {
-	// poseKind
-	enum {
-		POSE_TABLE,
-		POSE_SLOPE_BLEND,
-		POSE_FIRST_FRAME,
-		POSE_SKATE,
-		POSE_SKATE_FAST,
-		POSE_BY_SLOPE,
-		POSE_FIRST_THEN_FOLLOW,
-		POSE_FIRST_THEN_FOLLOW_SLOPE,
-		POSE_SLIDE_SLOPE_UP = 9,
-		POSE_SLIDE_SLOPE_DOWN,
-		POSE_EVENT,
-		POSE_FIRST_THEN_FOLLOW_LEAN,
-		POSE_SKATE_THEN_FOLLOW        // with the sound of the skates
-	};
-
-	// blendKind and followBlendKind
-	enum {
-		BLEND_LINEAR,
-		BLEND_CURVE = 2
-	};
-
-	// trailKind: the graphics settings that shape the trail (GIZA_NO to GIZA_SDASH)
-	enum {
-		TRAIL_NO,
-		TRAIL_SPEED,
-		TRAIL_GRIND,
-		TRAIL_NORMAL,
-		TRAIL_SDASH
-	};
-
-	// flags
-	enum {
-		KEEPS_FRAME     = 1 <<  0, // when animation 0x11 follows
-		TURNS_AFTER     = 1 <<  1, // the turn of its last pose becomes the heading
-		BACKWARDS       = 1 <<  2,
-		BACKWARDS_AFTER = 1 <<  3,
-		FORWARDS        = 1 <<  4,
-		FORWARDS_AFTER  = 1 <<  5,
-		TURNS_ROUND     = 1 <<  6, // with the turn of the last pose; the speed changes its sign
-		FALLS_BACKWARD  = 1 <<  8
-	};
-
-	int   poseKind;  // POSE_*, for UpdatePose
+	int   poseKind;  // ePOSE
 	float firstStep;  // frames a step of the first animation
 	float followStep;  // and of the one that follows
 	int   firstAnimation;
 	int   followAnimation;
-	UINT  blendKind;  // BLEND_*, how it blends into the state
+	UINT  blendKind;  // eBLEND, how it blends into the state
 	float blendStep;  // a frame
 	UINT  followBlendKind;  // the same for the animation that follows
 	float followBlendStep;  // a frame
-	int   trailKind;  // the set of graphics settings that shapes the trail
+	int   trailKind;  // eTRAIL
 	int   popupRow;   // the row of popupTable that is shown, -1 for none
-	UINT  flags;     // 0x2C
+	UINT  flags;     // eSTATEFLAG
 };
 
 // The stats of movement that hold for the player now
