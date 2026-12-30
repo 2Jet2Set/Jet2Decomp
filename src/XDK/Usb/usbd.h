@@ -1,26 +1,90 @@
-/* Xbox USB stack (xapilib usbd, usbdev, tree, usbinit, hub, roothub, ohcd).
-   Layouts are taken from the CodeView type records of the debug build of
-   xapilibd.lib in the XDK (4361) and checked against the 4134 XBE code; member
-   names are the XDK's. The status codes, URB function codes, URB build macros and
-   request-type values are those of usb.h and usb100.h. */
+/* The USB bus driver, as its class drivers and the host controller's driver see it: the
+   descriptors that a device tells, the requests, the tree of the devices and the enumeration.
+   The names of the structures and their members are those of the XDK 4361's debug library; the
+   status codes, functions, macros and request types are those of usb.h and usb100.h. */
 #ifndef JSRF_USBD_H
 #define JSRF_USBD_H
 
 #include "../ntos.h"
 #include <xtl.h>
 
-typedef struct _USB_DEVICE_DESCRIPTOR8 { UCHAR bLength; UCHAR bDescriptorType; USHORT bcdUSB; UCHAR bDeviceClass; UCHAR bDeviceSubClass; UCHAR bDeviceProtocol; UCHAR bMaxPacketSize0; } USB_DEVICE_DESCRIPTOR8;
-typedef struct _USB_DEVICE_DESCRIPTOR { UCHAR bLength; UCHAR bDescriptorType; USHORT bcdUSB; UCHAR bDeviceClass; UCHAR bDeviceSubClass; UCHAR bDeviceProtocol; UCHAR bMaxPacketSize0; USHORT idVendor; USHORT idProduct; USHORT bcdDevice; UCHAR iManufacturer; UCHAR iProduct; UCHAR iSerialNumber; UCHAR bNumConfigurations; } USB_DEVICE_DESCRIPTOR;
-typedef struct _USB_CONFIGURATION_DESCRIPTOR { UCHAR bLength; UCHAR bDescriptorType; USHORT wTotalLength; UCHAR bNumInterfaces; UCHAR bConfigurationValue; UCHAR iConfiguration; UCHAR bmAttributes; UCHAR MaxPower; } USB_CONFIGURATION_DESCRIPTOR;
-typedef struct _USB_INTERFACE_DESCRIPTOR { UCHAR bLength; UCHAR bDescriptorType; UCHAR bInterfaceNumber; UCHAR bAlternateSetting; UCHAR bNumEndpoints; UCHAR bInterfaceClass; UCHAR bInterfaceSubClass; UCHAR bInterfaceProtocol; UCHAR iInterface; } USB_INTERFACE_DESCRIPTOR;
+typedef struct _USB_DEVICE_DESCRIPTOR8 {
+    UCHAR bLength;
+    UCHAR bDescriptorType;
+    USHORT bcdUSB;
+    UCHAR bDeviceClass;
+    UCHAR bDeviceSubClass;
+    UCHAR bDeviceProtocol;
+    UCHAR bMaxPacketSize0;
+} USB_DEVICE_DESCRIPTOR8;
+
+typedef struct _USB_DEVICE_DESCRIPTOR {
+    UCHAR bLength;
+    UCHAR bDescriptorType;
+    USHORT bcdUSB;
+    UCHAR bDeviceClass;
+    UCHAR bDeviceSubClass;
+    UCHAR bDeviceProtocol;
+    UCHAR bMaxPacketSize0;
+    USHORT idVendor;
+    USHORT idProduct;
+    USHORT bcdDevice;
+    UCHAR iManufacturer;
+    UCHAR iProduct;
+    UCHAR iSerialNumber;
+    UCHAR bNumConfigurations;
+} USB_DEVICE_DESCRIPTOR;
+
+typedef struct _USB_CONFIGURATION_DESCRIPTOR {
+    UCHAR bLength;
+    UCHAR bDescriptorType;
+    USHORT wTotalLength;
+    UCHAR bNumInterfaces;
+    UCHAR bConfigurationValue;
+    UCHAR iConfiguration;
+    UCHAR bmAttributes;
+    UCHAR MaxPower;
+} USB_CONFIGURATION_DESCRIPTOR;
+
+typedef struct _USB_INTERFACE_DESCRIPTOR {
+    UCHAR bLength;
+    UCHAR bDescriptorType;
+    UCHAR bInterfaceNumber;
+    UCHAR bAlternateSetting;
+    UCHAR bNumEndpoints;
+    UCHAR bInterfaceClass;
+    UCHAR bInterfaceSubClass;
+    UCHAR bInterfaceProtocol;
+    UCHAR iInterface;
+} USB_INTERFACE_DESCRIPTOR;
+
 #pragma pack(push, 1)
-typedef struct _USB_ENDPOINT_DESCRIPTOR { UCHAR bLength; UCHAR bDescriptorType; UCHAR bEndpointAddress; UCHAR bmAttributes; USHORT wMaxPacketSize; UCHAR bInterval; } USB_ENDPOINT_DESCRIPTOR;
-typedef struct _USB_CONTROL_SETUP_PACKET { UCHAR bmRequestType; UCHAR bRequest; USHORT wValue; USHORT wIndex; USHORT wLength; } USB_CONTROL_SETUP_PACKET;
+typedef struct _USB_ENDPOINT_DESCRIPTOR {
+    UCHAR bLength;
+    UCHAR bDescriptorType;
+    UCHAR bEndpointAddress;
+    UCHAR bmAttributes;
+    USHORT wMaxPacketSize;
+    UCHAR bInterval;
+} USB_ENDPOINT_DESCRIPTOR;
+
+typedef struct _USB_CONTROL_SETUP_PACKET {
+    UCHAR bmRequestType;
+    UCHAR bRequest;
+    USHORT wValue;
+    USHORT wIndex;
+    USHORT wLength;
+} USB_CONTROL_SETUP_PACKET;
 #pragma pack(pop)
 
 typedef union _PNP_CLASS_ID {
     LONG AsLong;
-    struct { UCHAR bClassSpecificType; UCHAR bClass; UCHAR bSubClass; UCHAR bProtocol; } USB;
+    struct {
+        UCHAR bClassSpecificType;
+        UCHAR bClass;
+        UCHAR bSubClass;
+        UCHAR bProtocol;
+    } USB;
 } PNP_CLASS_ID;
 
 /* usb100.h */
@@ -123,45 +187,142 @@ typedef LONG USBD_STATUS;
 
 typedef union _URB URB, *PURB;
 typedef VOID (__stdcall *PURB_COMPLETE_PROC)(PURB Urb, PVOID Context);
+
 typedef struct _URB_HEADER {
-    UCHAR Length; UCHAR Function; LONG Status;
+    UCHAR Length;
+    UCHAR Function;
+    LONG Status;
     void (__stdcall *CompleteProc)(URB *, PVOID);
     PVOID CompleteContext;
 } URB_HEADER;
+
 typedef struct _URB_HCD_AREA {
-    union { USHORT HcdTDCount; USHORT HcdOriginalLength; };
+    union {
+        USHORT HcdTDCount;
+        USHORT HcdOriginalLength;
+    };
     USHORT HcdUrbFlags;
     URB *HcdUrbLink;
 } URB_HCD_AREA;
+
 typedef struct _URB_CONTROL_TRANSFER {
-    URB_HEADER Hdr; PVOID EndpointHandle; ULONG TransferBufferLength; PVOID TransferBuffer;
-    UCHAR TransferDirection; UCHAR ShortTransferOK; UCHAR InterruptDelay; UCHAR Padding;
-    URB_HCD_AREA Hca; USB_CONTROL_SETUP_PACKET SetupPacket;
+    URB_HEADER Hdr;
+    PVOID EndpointHandle;
+    ULONG TransferBufferLength;
+    PVOID TransferBuffer;
+    UCHAR TransferDirection;
+    UCHAR ShortTransferOK;
+    UCHAR InterruptDelay;
+    UCHAR Padding;
+    URB_HCD_AREA Hca;
+    USB_CONTROL_SETUP_PACKET SetupPacket;
 } URB_CONTROL_TRANSFER, *PURB_CONTROL_TRANSFER;
+
 typedef struct _URB_BULK_OR_INTERRUPT_TRANSFER {
-    URB_HEADER Hdr; PVOID EndpointHandle; ULONG TransferBufferLength; PVOID TransferBuffer;
-    UCHAR TransferDirection; UCHAR ShortTransferOK; UCHAR InterruptDelay; UCHAR Padding;
+    URB_HEADER Hdr;
+    PVOID EndpointHandle;
+    ULONG TransferBufferLength;
+    PVOID TransferBuffer;
+    UCHAR TransferDirection;
+    UCHAR ShortTransferOK;
+    UCHAR InterruptDelay;
+    UCHAR Padding;
     URB_HCD_AREA Hca;
 } URB_BULK_OR_INTERRUPT_TRANSFER, *PURB_BULK_OR_INTERRUPT_TRANSFER;
+
 typedef struct _URB_OPEN_ENDPOINT {
-    URB_HEADER Hdr; PVOID EndpointHandle; UCHAR FunctionAddress; UCHAR EndpointAddress;
-    UCHAR EndpointType; UCHAR Interval; ULONG *DataToggleBits; USHORT MaxPacketSize; UCHAR LowSpeed;
+    URB_HEADER Hdr;
+    PVOID EndpointHandle;
+    UCHAR FunctionAddress;
+    UCHAR EndpointAddress;
+    UCHAR EndpointType;
+    UCHAR Interval;
+    ULONG *DataToggleBits;
+    USHORT MaxPacketSize;
+    UCHAR LowSpeed;
 } URB_OPEN_ENDPOINT, *PURB_OPEN_ENDPOINT;
-typedef struct _URB_CLOSE_ENDPOINT { URB_HEADER Hdr; PVOID EndpointHandle; URB *HcdNextClose; ULONG *DataToggleBits; } URB_CLOSE_ENDPOINT, *PURB_CLOSE_ENDPOINT;
-typedef struct _URB_GET_SET_ENDPOINT_STATE { URB_HEADER Hdr; PVOID EndpointHandle; ULONG EndpointState; } URB_GET_SET_ENDPOINT_STATE, *PURB_GET_SET_ENDPOINT_STATE;
-typedef struct _URB_ABORT_ENDPOINT { URB_HEADER Hdr; PVOID EndpointHandle; URB *HcdNextAbort; } URB_ABORT_ENDPOINT, *PURB_ABORT_ENDPOINT;
-typedef struct _URB_RESET_PORT { URB_HEADER Hdr; UCHAR DeviceNode; UCHAR PortNumber; } URB_RESET_PORT, *PURB_RESET_PORT;
-typedef struct _URB_GET_FRAME_NUMBER { URB_HEADER Hdr; UCHAR DeviceNode; ULONG FrameNumber; } URB_GET_FRAME_NUMBER, *PURB_GET_FRAME_NUMBER;
-typedef struct _URB_ISOCH_OPEN_ENDPOINT { URB_HEADER Hdr; PVOID EndpointHandle; UCHAR FunctionAddress; UCHAR EndpointAddress; USHORT MaxPacketSize; USHORT Flags; USHORT Pad; } URB_ISOCH_OPEN_ENDPOINT, *PURB_ISOCH_OPEN_ENDPOINT;
-typedef struct _URB_ISOCH_START_TRANSFER { URB_HEADER Hdr; PVOID EndpointHandle; ULONG FrameNumber; ULONG Flags; } URB_ISOCH_START_TRANSFER, *PURB_ISOCH_START_TRANSFER;
-typedef struct _URB_ISOCH_STOP_TRANSFER { URB_HEADER Hdr; PVOID EndpointHandle; } URB_ISOCH_STOP_TRANSFER, *PURB_ISOCH_STOP_TRANSFER;
-typedef struct _USBD_ISOCH_PACKET_STATUS_WORD { USHORT BytesRead : 12; USHORT ConditionCode : 4; } USBD_ISOCH_PACKET_STATUS_WORD, *PUSBD_ISOCH_PACKET_STATUS_WORD;
+
+typedef struct _URB_CLOSE_ENDPOINT {
+    URB_HEADER Hdr;
+    PVOID EndpointHandle;
+    URB *HcdNextClose;
+    ULONG *DataToggleBits;
+} URB_CLOSE_ENDPOINT, *PURB_CLOSE_ENDPOINT;
+
+typedef struct _URB_GET_SET_ENDPOINT_STATE {
+    URB_HEADER Hdr;
+    PVOID EndpointHandle;
+    ULONG EndpointState;
+} URB_GET_SET_ENDPOINT_STATE, *PURB_GET_SET_ENDPOINT_STATE;
+
+typedef struct _URB_ABORT_ENDPOINT {
+    URB_HEADER Hdr;
+    PVOID EndpointHandle;
+    URB *HcdNextAbort;
+} URB_ABORT_ENDPOINT, *PURB_ABORT_ENDPOINT;
+
+typedef struct _URB_RESET_PORT {
+    URB_HEADER Hdr;
+    UCHAR DeviceNode;
+    UCHAR PortNumber;
+} URB_RESET_PORT, *PURB_RESET_PORT;
+
+typedef struct _URB_GET_FRAME_NUMBER {
+    URB_HEADER Hdr;
+    UCHAR DeviceNode;
+    ULONG FrameNumber;
+} URB_GET_FRAME_NUMBER, *PURB_GET_FRAME_NUMBER;
+
+typedef struct _URB_ISOCH_OPEN_ENDPOINT {
+    URB_HEADER Hdr;
+    PVOID EndpointHandle;
+    UCHAR FunctionAddress;
+    UCHAR EndpointAddress;
+    USHORT MaxPacketSize;
+    USHORT Flags;
+    USHORT Pad;
+} URB_ISOCH_OPEN_ENDPOINT, *PURB_ISOCH_OPEN_ENDPOINT;
+
+typedef struct _URB_ISOCH_START_TRANSFER {
+    URB_HEADER Hdr;
+    PVOID EndpointHandle;
+    ULONG FrameNumber;
+    ULONG Flags;
+} URB_ISOCH_START_TRANSFER, *PURB_ISOCH_START_TRANSFER;
+
+typedef struct _URB_ISOCH_STOP_TRANSFER {
+    URB_HEADER Hdr;
+    PVOID EndpointHandle;
+} URB_ISOCH_STOP_TRANSFER, *PURB_ISOCH_STOP_TRANSFER;
+
+typedef struct _USBD_ISOCH_PACKET_STATUS_WORD {
+    USHORT BytesRead : 12;
+    USHORT ConditionCode : 4;
+} USBD_ISOCH_PACKET_STATUS_WORD, *PUSBD_ISOCH_PACKET_STATUS_WORD;
+
 typedef struct _USBD_ISOCH_TRANSFER_STATUS {
-    USBD_STATUS Status; ULONG FrameCount; USBD_ISOCH_PACKET_STATUS_WORD PacketStatus[8];
+    USBD_STATUS Status;
+    ULONG FrameCount;
+    USBD_ISOCH_PACKET_STATUS_WORD PacketStatus[8];
 } USBD_ISOCH_TRANSFER_STATUS, *PUSBD_ISOCH_TRANSFER_STATUS;
+
 typedef VOID (__stdcall *PFNUSBD_ISOCH_TRANSFER_COMPLETE)(PUSBD_ISOCH_TRANSFER_STATUS Status, PVOID Context);
-typedef struct _USBD_ISOCH_BUFFER_DESCRIPTOR { ULONG FrameCount; PVOID TransferBuffer; USHORT Pattern[8]; PFNUSBD_ISOCH_TRANSFER_COMPLETE TransferComplete; PVOID Context; } USBD_ISOCH_BUFFER_DESCRIPTOR, *PUSBD_ISOCH_BUFFER_DESCRIPTOR;
-typedef struct _URB_ISOCH_ATTACH_BUFFER { URB_HEADER Hdr; PVOID EndpointHandle; UCHAR InterruptDelay; USBD_ISOCH_BUFFER_DESCRIPTOR *BufferDescriptor; } URB_ISOCH_ATTACH_BUFFER, *PURB_ISOCH_ATTACH_BUFFER;
+
+typedef struct _USBD_ISOCH_BUFFER_DESCRIPTOR {
+    ULONG FrameCount;
+    PVOID TransferBuffer;
+    USHORT Pattern[8];
+    PFNUSBD_ISOCH_TRANSFER_COMPLETE TransferComplete;
+    PVOID Context;
+} USBD_ISOCH_BUFFER_DESCRIPTOR, *PUSBD_ISOCH_BUFFER_DESCRIPTOR;
+
+typedef struct _URB_ISOCH_ATTACH_BUFFER {
+    URB_HEADER Hdr;
+    PVOID EndpointHandle;
+    UCHAR InterruptDelay;
+    USBD_ISOCH_BUFFER_DESCRIPTOR *BufferDescriptor;
+} URB_ISOCH_ATTACH_BUFFER, *PURB_ISOCH_ATTACH_BUFFER;
+
 union _URB {
     URB_HEADER Header;
     URB_CONTROL_TRANSFER ControlTransfer;
@@ -179,6 +340,7 @@ union _URB {
     URB_ISOCH_OPEN_ENDPOINT IsochOpenEndpoint;
     URB_CLOSE_ENDPOINT IsochCloseEndpoint;
 };
+
 typedef struct _URB_CLOSE_ENDPOINT URB_ISOCH_CLOSE_ENDPOINT, *PURB_ISOCH_CLOSE_ENDPOINT;
 
 #define USB_BUILD_CONTROL_TRANSFER(\
@@ -265,13 +427,25 @@ typedef struct _URB_CLOSE_ENDPOINT URB_ISOCH_CLOSE_ENDPOINT, *PURB_ISOCH_CLOSE_E
 #define USB_COMMAND_TO_OTHER            0x03
 
 typedef struct _USB_RESOURCE_REQUIREMENTS {
-    UCHAR ConnectorType; UCHAR MaxDevices; UCHAR MaxCompositeInterfaces; UCHAR MaxControlEndpoints;
-    UCHAR MaxBulkEndpoints; UCHAR MaxInterruptEndpoints; UCHAR MaxControlTDperTransfer;
-    UCHAR MaxBulkTDperTransfer; UCHAR MaxIsochEndpoints; UCHAR MaxIsochMaxBuffers;
+    UCHAR ConnectorType;
+    UCHAR MaxDevices;
+    UCHAR MaxCompositeInterfaces;
+    UCHAR MaxControlEndpoints;
+    UCHAR MaxBulkEndpoints;
+    UCHAR MaxInterruptEndpoints;
+    UCHAR MaxControlTDperTransfer;
+    UCHAR MaxBulkTDperTransfer;
+    UCHAR MaxIsochEndpoints;
+    UCHAR MaxIsochMaxBuffers;
 } USB_RESOURCE_REQUIREMENTS;
+
 typedef struct _HCD_RESOURCE_REQUIREMENTS {
-    ULONG EndpointCount; ULONG IsochEndpointCount; ULONG TDCount;
-    UCHAR ControlTDQuota; UCHAR BulkTDQuota; UCHAR IsochMaxBuffers;
+    ULONG EndpointCount;
+    ULONG IsochEndpointCount;
+    ULONG TDCount;
+    UCHAR ControlTDQuota;
+    UCHAR BulkTDQuota;
+    UCHAR IsochMaxBuffers;
 } HCD_RESOURCE_REQUIREMENTS, *PHCD_RESOURCE_REQUIREMENTS;
 
 class IUsbDevice;
@@ -287,8 +461,12 @@ typedef struct _USB_CLASS_DRIVER_DESCRIPTION {
     ULONG DeviceTypeCount;
     PXPP_DEVICE_TYPE *DeviceTypes;
 } USB_CLASS_DRIVER_DESCRIPTION, *PUSB_CLASS_DRIVER_DESCRIPTION;
+
 typedef struct _USBD_HOST_CONTROLLER {
-    ULONG ControllerNumber; IUsbDevice *RootHub; ULONG AddressList[4]; ULONG HcdExtension[1];
+    ULONG ControllerNumber;
+    IUsbDevice *RootHub;
+    ULONG AddressList[4];
+    ULONG HcdExtension[1];
 } USBD_HOST_CONTROLLER, *PUSBD_HOST_CONTROLLER;
 #define USBD_HostControllerFromHCDExtension(_HcdExtension_) \
     CONTAINING_RECORD(_HcdExtension_, USBD_HOST_CONTROLLER, HcdExtension)
@@ -410,20 +588,35 @@ private:
 
 public:
     UCHAR m_Type;
-    union { UCHAR m_Parent; UCHAR m_NextFree; };
-    union { UCHAR m_FirstChild; UCHAR m_bInterfaceNumber; };
+    union {
+        UCHAR m_Parent;
+        UCHAR m_NextFree;
+    };
+    union {
+        UCHAR m_FirstChild;
+        UCHAR m_bInterfaceNumber;
+    };
     UCHAR m_Sibling;
     UCHAR m_PortNumber;
-    union { UCHAR m_Address; UCHAR m_RetryCount; };
+    union {
+        UCHAR m_Address;
+        UCHAR m_RetryCount;
+    };
     UCHAR m_MaxPacket0;
     UCHAR m_ClassSpecificType;
     PVOID m_DefaultEndpoint;
     USBD_HOST_CONTROLLER *m_HostController;
-    union { USB_CLASS_DRIVER_DESCRIPTION *m_ClassDriver; IUsbDevice *m_NextPending; };
+    union {
+        USB_CLASS_DRIVER_DESCRIPTION *m_ClassDriver;
+        IUsbDevice *m_NextPending;
+    };
     LONG m_ExternalPort;
     union {
         LARGE_INTEGER m_EarliestEnumTime;
-        struct { ULONG m_DataToggleBits; PVOID m_ClassDriverExtension; };
+        struct {
+            ULONG m_DataToggleBits;
+            PVOID m_ClassDriverExtension;
+        };
     };
 };
 
