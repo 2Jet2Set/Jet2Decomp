@@ -24,35 +24,35 @@ CSaveSlots::CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	this->selected = slot;
 	this->previous = slot;
 	if (this->source == 0) {
-		this->headerSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x94);
+		this->headerSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 148);
 		if (this->headerSprite != NULL) {
 			SET_MODEL_FLAG(this->headerSprite, eMODELFLAG_LIT, TRUE);
 		}
-		this->headerAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x26);
+		this->headerAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 38);
 	} else {
-		this->headerSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x95);
+		this->headerSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 149);
 		if (this->headerSprite != NULL) {
 			SET_MODEL_FLAG(this->headerSprite, eMODELFLAG_LIT, TRUE);
 		}
-		this->headerAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x27);
+		this->headerAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 39);
 	}
 	this->headerFrame = 0.0f;
 	for (int i = 0; i < 3; i++) {
-		this->slots[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x97 + i);
+		this->slots[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 151 + i);
 		if (this->slots[i] != NULL) {
 			SET_MODEL_FLAG(this->slots[i], eMODELFLAG_LIT, TRUE);
 		}
 	}
-	this->modeTitle = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, this->mode + 0x91);
+	this->modeTitle = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, this->mode + 145);
 	if (this->modeTitle != NULL) {
 		SET_MODEL_FLAG(this->modeTitle, eMODELFLAG_LIT, TRUE);
 		SET_MODEL_FLAG(this->modeTitle, eMODELFLAG_CULLED, FALSE);
 	}
-	this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x96);
+	this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 150);
 	if (this->background != NULL) {
 		SET_MODEL_FLAG(this->background, eMODELFLAG_LIT, TRUE);
 	}
-	this->backgroundAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x15);
+	this->backgroundAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 21);
 	this->backgroundFrame = 0.0f;
 }
 

@@ -182,7 +182,7 @@ UINT CMessageWindowManager::WindowState(int kind) {
 // Status: matching
 // Shows a clip of the transmission table; three clip numbers are redirected.
 void playProfKClip(UINT clipID, UINT character, UINT flagsLeft) {
-	BOOL notInStory = g_lpActMan->GetGlobal(eGLOBAL_CHAPTER) >= 0x14;
+	BOOL notInStory = g_lpActMan->GetGlobal(eGLOBAL_CHAPTER) >= 20;
 	if (clipID == ePROFKCLIP_GOTFLAG) {
 		clipID = 0x5E;
 	} else if (clipID == ePROFKCLIP_GOTBALL) {

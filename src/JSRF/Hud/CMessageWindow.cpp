@@ -176,7 +176,7 @@ void CMessageWindow::SetButtonPrompt(int enabled) {
 		place.z = 0.0f;
 		if (this->buttonPrompt == 0) {
 			this->buttonPrompt = g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CSpriteChild(this, (eACTID)this->buttonPrompt, eACTFLAG_SORTED2, eSPRITEFILE_SPRNORM, -1, 0x69, 0x11, &place, NULL, NULL, NULL, 0.0f, 0);
+			new CSpriteChild(this, (eACTID)this->buttonPrompt, eACTFLAG_SORTED2, eSPRITEFILE_SPRNORM, -1, 105, 17, &place, NULL, NULL, NULL, 0.0f, 0);
 		}
 	} else {
 		if (this->buttonPrompt != eACTID_ACTSEQUENCE) {

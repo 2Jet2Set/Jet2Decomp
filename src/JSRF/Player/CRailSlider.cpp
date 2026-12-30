@@ -42,7 +42,7 @@ CRailSlider::CRailSlider(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DV
 	vNormalized(&this->direction, direction);
 	this->counter = 0;
 	this->model = file->models[3];
-	this->animation = file->animations[0x13];
+	this->animation = file->animations[19];
 	this->frame = 0.0f;
 	memset(&this->railQuery, 0, sizeof(this->railQuery));
 	this->railQuery.mask = eSURFACE_RAILS;

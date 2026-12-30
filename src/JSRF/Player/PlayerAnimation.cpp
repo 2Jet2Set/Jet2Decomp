@@ -77,7 +77,7 @@ void CPlayer::LoadCharacterFiles(UINT charId) {
 		*many = (Motion *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, ePLAYERDATA_MOTION, i);
 		i++;
 		many++;
-	} while (i < 0x149);
+	} while (i < 329);
 	i = 0;
 	CameraAnim ** also = this->cameraAnimations;
 	do {
@@ -125,11 +125,11 @@ void CPlayer::FreePoses() {
 // Status: matching
 void CPlayer::Blink() {
 	if (this->partModels[0] == ePLAYERMODEL_FACE) {
-		UINT phase = this->frameCounter % 0x3C;
+		UINT phase = this->frameCounter % 60;
 		if (phase <= 5) {
 			this->partModels[0] = ePLAYERMODEL_FACESHUTEYES;
 		}
-		if (phase >= 0x15 && phase <= 0x19) {
+		if (phase >= 21 && phase <= 25) {
 			this->partModels[0] = ePLAYERMODEL_FACESHUTEYES;
 		}
 	}
@@ -285,13 +285,13 @@ void CPlayer::PoseSkatingFast() {
 // Status: matching
 void CPlayer::PoseFirstFrame() {
 	if (this->facingBackwards != 0) {
-		PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(0x4D, 0), 0.0f);
-		this->poseAnimation = 0x4D;
+		PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(77, 0), 0.0f);
+		this->poseAnimation = 77;
 		this->animationFlags = 0;
 		return;
 	}
-	PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(0x12, 0), 0.0f);
-	this->poseAnimation = 0x12;
+	PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(18, 0), 0.0f);
+	this->poseAnimation = 18;
 	this->animationFlags = 0;
 }
 
@@ -1124,12 +1124,12 @@ void CPlayer::UpdatePose() {
 	RotateY(this->drawAngles[1] + DEG(180));
 	this->models[0]->Animate(this->pose, 0.0f);
 	PopMatrix();
-	for (UINT i = 0; i < 0x15; i++) {
+	for (UINT i = 0; i < 21; i++) {
 		PushIdentityMatrix();
 		UINT mesh = this->attachPoints[i].mesh;
 		this->models[0]->LoadMeshMatrix(mesh);
 		TransformVertex(&this->attachPointsWorld[i], &this->attachPoints[i].position);
-		if (i == 0xB) {
+		if (i == 11) {
 			D3DVECTOR up;
 			up.x = 0.0f;
 			up.y = 1.0f;
@@ -1235,19 +1235,19 @@ void CPlayer::UpdatePose() {
 }
 
 // Address: 0x0020E740
-BYTE g_skateSoundFramesA[0x1C] = { 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+BYTE g_skateSoundFramesA[28] = { 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 // Address: 0x0020E75C
-BYTE g_skateSoundFramesB[0x1C] = { 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+BYTE g_skateSoundFramesB[28] = { 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 
 // Address: 0x0020E778
-BYTE g_slideSlopeUpSoundFramesA[0x1C] = { 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+BYTE g_slideSlopeUpSoundFramesA[28] = { 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 // Address: 0x0020E794
-BYTE g_slideSlopeUpSoundFramesB[0x1C] = { 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+BYTE g_slideSlopeUpSoundFramesB[28] = { 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 
 // Address: 0x0020E7B0
-BYTE g_slideSlopeDownSoundFrames[0x1C] = { 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+BYTE g_slideSlopeDownSoundFrames[28] = { 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 // The points of two curves from 0 to 1, one that slows down and one that speeds up; nothing reads them
 // Address: 0x0020E7D0

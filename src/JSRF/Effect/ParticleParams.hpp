@@ -43,7 +43,7 @@ struct ParticleParams {
 		MESH_BOTH_SIDES = 1 << 1 // drawn without culling
 	};
 
-	char      settingsPath[0x100];      // 0x00, a .txt
+	char      settingsPath[256];      // 0x00, a .txt
 	D3DVECTOR position;                 // 0x100
 	D3DVECTOR direction;                // 0x10C, normalized by the copy
 	D3DVECTOR wind;                     // 0x118, blended
@@ -94,9 +94,9 @@ struct ParticleParams {
 	float     windFactorRange;          // 0x2D4
 	float     sizeScale;                // 0x2D8, blended
 	int       startDelay;               // 0x2DC
-	char      texturePath[0x100];       // 0x2E0, a .jtx
-	char      modelPath[0x100];         // 0x3E0, a .mdb, for kind 3
-	char      motionPath[0x100];        // 0x4E0, a .jbm, if there is one
+	char      texturePath[256];       // 0x2E0, a .jtx
+	char      modelPath[256];         // 0x3E0, a .mdb, for kind 3
+	char      motionPath[256];        // 0x4E0, a .jbm, if there is one
 	int       loopFrames;               // 0x5E0
 	int       spreadByDistance;         // 0x5E4
 	int       radialSpawn;              // 0x5E8

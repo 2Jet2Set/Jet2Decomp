@@ -117,7 +117,7 @@ void CTextBoxTransmission::RequestRow(int index, int character, UINT flagsLeft) 
 	this->nextPriority = g_transmissionRows[index].priority;
 	this->state = STATE_LEAVES;
 	StopSoundOfBank(eSFXFILE_PV_BEAT, 1);
-	playVoiceLine(0x39);
+	playVoiceLine(57);
 	PauseVoiceLine(0);
 }
 
@@ -132,7 +132,7 @@ UINT CTextBoxTransmission::GetPriority() {
 // Where the player's name ("$p") stands in the text of a row that has one. The same as
 // CScrollingTransmission::NamePosition.
 int CTextBoxTransmission::NamePosition(int index) {
-	char buffer[0x100];
+	char buffer[256];
 	int result = NAME_NONE;
 	int name = -1;
 	DJKTransmissionInfo * row = &g_transmissionRows[index];
@@ -279,7 +279,7 @@ void CTextBoxTransmission::Exec0Default() {
 		} else if (type == eTRANSMISSION_FLAGSLEFT) {
 			if (GetVoiceLine1State() == eSTREAMSTATE_STOPPED) {
 				playVoiceLine(FlagsLeftLine(this->flagsLeft));
-				this->counter = 0x48;
+				this->counter = 72;
 				this->state = STATE_WAITS;
 			}
 		}
@@ -298,14 +298,14 @@ void CTextBoxTransmission::Exec0Default() {
 		}
 		UINT r = ((CMessageWindowManager *)parent)->WindowState(eMESSAGEWINDOW_TRANSMISSION);
 		if (r == eWINDOWSTATE_WAITSLAST) {
-			if (this->counter > 0x78 && GetVoiceLine1State() == eSTREAMSTATE_STOPPED) {
+			if (this->counter > 120 && GetVoiceLine1State() == eSTREAMSTATE_STOPPED) {
 				this->counter = 0;
 				this->state = STATE_ENDS;
 			}
 		} else if (r == eWINDOWSTATE_WAITS) {
 			this->counter = 0;
 			this->flags |= FLAG_WRITE;
-		} else if (this->counter > 0xB4) {
+		} else if (this->counter > 180) {
 			if (this->flags & FLAG_NEW_LINE) {
 				this->flags |= FLAG_WRITE;   // the flag first: the other way round, the end of state 3 is shared
 				this->counter = 0;
@@ -350,7 +350,7 @@ void CTextBoxTransmission::Exec0Default() {
 // Status: matching
 // Makes the text to show: "$p" replaced by the character's name, the flags left added for type 3.
 void CTextBoxTransmission::CopyRowText(int characterIndex) {
-	char buffer[0x100];
+	char buffer[256];
 	if (g_transmissionRows[this->row].text != NULL) {
 		memset(buffer, 0, sizeof(buffer));
 		char * dst = buffer;
@@ -396,7 +396,7 @@ void CTextBoxTransmission::CopyRowText(int characterIndex) {
 			strcpy(dst, g_transmissionRows[FlagsLeftLine(this->flagsLeft)].text);
 		}
 		int length = strlen(buffer);
-		if ((UINT)length < 0x100 && this->text == NULL) {
+		if ((UINT)length < 256 && this->text == NULL) {
 			this->text = new char[length + 1];
 			strcpy(this->text, buffer);
 		}

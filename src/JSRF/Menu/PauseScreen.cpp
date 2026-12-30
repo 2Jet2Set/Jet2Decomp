@@ -591,9 +591,9 @@ void CPauseScreen::SetPageChildren(int kind, BOOL create) {
 // Address: 0x0020D140
 RoboyMenuPage g_pauseMenuPages[6] = {
 	{ 0, 4, 0, -1 },
-	{ 1, 0x18, 0, -1 },
+	{ 1, 24, 0, -1 },
 	{ 2, 0, 0, -1 },
-	{ 3, 0x17, 0, -1 },
+	{ 3, 23, 0, -1 },
 	{ 4, 0, 0, -1 },
 	{ 5, 0, 0, -1 }
 };

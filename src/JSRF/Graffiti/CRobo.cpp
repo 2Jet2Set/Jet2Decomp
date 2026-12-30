@@ -8,7 +8,7 @@ painted.
 #include "../Files/Files.hpp"
 
 // Address: 0x0021916C
-static ColliderSpherePart g_roboFootPart = { { { 0.0f, 0.0f, 0.0f }, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, 0x13 };
+static ColliderSpherePart g_roboFootPart = { { { 0.0f, 0.0f, 0.0f }, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, 19 };
 // Address: 0x00219190
 static ColliderSphere g_roboFootSphere = { &g_roboFootPart, 1, { { 0.0f, 0.0f, 0.0f }, 1.5f } };
 
@@ -21,7 +21,7 @@ static D3DVECTOR g_roboFootOffsets[4] = {
 	{ 0.846f, -12.0f, 0.4178f }
 };
 // Address: 0x002191D8
-static UINT g_roboFootNodes[4] = { 5, 9, 0xD, 0x11 };
+static UINT g_roboFootNodes[4] = { 5, 9, 13, 17 };
 
 // Where the wreck stands, and the places of its three effects in the frame of the model
 // Address: 0x002191E8
@@ -119,7 +119,7 @@ void CRobo::Draw(unsigned phase) {
 			this->models[2]->DrawAt(this->model);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 			LoadMatrix(this->model->matrices);
-			this->models[4]->Draw(this->animations[0x13], this->glowFrame);
+			this->models[4]->Draw(this->animations[19], this->glowFrame);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
@@ -168,7 +168,7 @@ void CRobo::DrawFreezeCam(unsigned phase) {
 			this->models[2]->DrawAt(this->model);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 			LoadMatrix(this->model->matrices);
-			this->models[4]->Draw(this->animations[0x13], this->glowFrame);
+			this->models[4]->Draw(this->animations[19], this->glowFrame);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
@@ -190,7 +190,7 @@ void CRobo::PlaceAtStart() {
 	this->phase = PHASE_WALK;
 	this->counter = 0;
 	this->state = STATE_WALK;
-	this->motion = this->animations[0x12];
+	this->motion = this->animations[18];
 	this->blendMotion = NULL;
 	this->overlayMotion = NULL;
 	this->glowFrame = 0.0f;
@@ -239,7 +239,7 @@ void CRobo::DropRings() {
 // Status: matching
 // State 8: after a second becomes the wreck and moves to its place.
 void CRobo::BecomeWreck() {
-	if (++this->counter > 0x3C) {
+	if (++this->counter > 60) {
 		this->owner->flags |= eOBJECTFLAG_BEATEN | eOBJECTFLAG_OVER;
 		this->owner->position = g_roboWreckPlace;
 		this->model = this->models[6];
@@ -415,7 +415,7 @@ CRobo::CRobo(CMissionObject * owner) : CRoboBase(0) {
 	this->phase = PHASE_WALK;
 	this->counter = 0;
 	this->viewSphere = this->model->wholeMesh->sphere;
-	this->motion = this->animations[0x12];
+	this->motion = this->animations[18];
 	this->overlayMotion = NULL;
 	this->blendMotion = NULL;
 	this->glowFrame = 0.0f;
@@ -608,7 +608,7 @@ void CRobo::Charge() {
 	if (effects != NULL) {
 		effects->SetPosition(this->chargeEffects[4], &marks[4]);
 	}
-	if (++this->counter > 0xF0) {
+	if (++this->counter > 240) {
 		if (this->round < 5) {
 			this->state = STATE_DROP_FIRST_RING;
 			this->counter = 0;
@@ -631,7 +631,7 @@ void CRobo::Charge() {
 // Status: matching
 // State 5: drops the first ring of the round after thirteen frames.
 void CRobo::DropFirstRing() {
-	if (++this->counter >= 0xD) {
+	if (++this->counter >= 13) {
 		D3DVECTOR place = this->owner->position;
 		place.y += 5.0f;
 		MakeShockRing(this->owner, &place);

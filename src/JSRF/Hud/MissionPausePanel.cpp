@@ -35,10 +35,10 @@ CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFL
         this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 4);
         this->returnIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 5);
         this->restartIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 7);
-        this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x6B);
-        this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x12);
+        this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 107);
+        this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 18);
         this->cornersFrame = 0.0f;
-        this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x80);
+        this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 128);
         if (owner->pauseOptions != NULL) {
             if (g_Language.Get() == eLANGUAGE_JA) {
                 new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, eSPRITEFILE_SPRNORM, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
@@ -46,12 +46,12 @@ CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFL
                 new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, eSPRITEFILE_SPRNORM, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, CSpriteChild::FLAG_LIT);
             }
             if (owner->pauseOptions->missionKind == eMISSIONTYPE_FLAG || owner->pauseOptions->missionKind == eMISSIONTYPE_JETFLAG) {
-                this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0x10);
+                this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 16);
                 this->introAnim = (Motion *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MOTION, 7);
             }
         }
-        this->stick = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x100);
-        this->stickAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x2F);
+        this->stick = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 256);
+        this->stickAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 47);
         this->stickFrame = 0.0f;
     }
 }

@@ -177,7 +177,7 @@ int CPlayer::useItem(int fromButton) {
 	} else {
 		found = FALSE;
 		target = -1;
-		if (this->heldItem == ITEM_BALL && IsComputerPlayer() && this->targeted != 0 && (ParentNodeFlags() & ePATHNODEFLAG_THROWBALL) && (UINT)this->ballHoldFrames > 0xB4) {
+		if (this->heldItem == ITEM_BALL && IsComputerPlayer() && this->targeted != 0 && (ParentNodeFlags() & ePATHNODEFLAG_THROWBALL) && (UINT)this->ballHoldFrames > 180) {
 			for (int i = 0; i < 4; i++) {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
 				if (state != NULL) {
@@ -193,7 +193,7 @@ int CPlayer::useItem(int fromButton) {
 				}
 			}
 		}
-		if (this->heldItem == ITEM_BALL && IsComputerPlayer() && (ParentNodeFlags() & ePATHNODEFLAG_THROWBALL) && (UINT)this->ballHoldFrames > 0xB4 && this->lockOnPointId != -1) {
+		if (this->heldItem == ITEM_BALL && IsComputerPlayer() && (ParentNodeFlags() & ePATHNODEFLAG_THROWBALL) && (UINT)this->ballHoldFrames > 180 && this->lockOnPointId != -1) {
 			point = g_pointRegistry.FindPoint(this->lockOnPointId);
 			if (point != NULL && this->team == point->team) {
 				target = point->owner;
@@ -233,7 +233,7 @@ int CPlayer::useItem(int fromButton) {
 					if (ThrowBombOrBall(0, -1)) {
 						this->heldItem = ITEM_BOMB1;
 						if (IsComputerPlayer()) {
-							this->itemDelay = 0x78;
+							this->itemDelay = 120;
 						}
 					}
 					break;
@@ -241,7 +241,7 @@ int CPlayer::useItem(int fromButton) {
 					if (ThrowBombOrBall(0, -1)) {
 						this->heldItem = ITEM_BOMB2;
 						if (IsComputerPlayer()) {
-							this->itemDelay = 0x78;
+							this->itemDelay = 120;
 						}
 					}
 					break;
@@ -263,7 +263,7 @@ int CPlayer::useItem(int fromButton) {
 				case ITEM_CAN20: {
 					cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 					if (cam != NULL) {
-						AddWindowCans(cam->windowID, 0x14);
+						AddWindowCans(cam->windowID, 20);
 					}
 					this->heldItem = ITEM_NONE;
 					break;

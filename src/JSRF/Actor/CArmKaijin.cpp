@@ -134,7 +134,7 @@ void CArmKaijin::FadeOut() {
 				this->blink = 0.0f;
 			}
 			this->blinkCount++;
-			if (this->blinkCount >= 0x2D) {
+			if (this->blinkCount >= 45) {
 				CActBase * owner = this->owner;
 				if (owner != NULL) {
 					owner->SetDelete(owner);
@@ -452,13 +452,13 @@ void CArmKaijin::DrawArm() {
 		arm->SetShaderConstants();
 		arm->DrawAt(arm);
 		PushMatrix();
-		arm->LoadMeshMatrix(0x13);
+		arm->LoadMeshMatrix(19);
 		StoreMatrix(&arm->matrices[0]);
 		PopMatrix();
 		k = 1;
 	}
 	PushMatrix();
-	arm->LoadMeshMatrix(0x13);
+	arm->LoadMeshMatrix(19);
 	if (this->armBone == eBONE_LEFTFOREARM) {
 		this->models[3]->stage1VOffset = this->light;
 		this->models[3]->Draw(0, 0);
@@ -538,7 +538,7 @@ CArmKaijin::CArmKaijin(CMissionObject * owner) {
 	this->frame = 0;
 	this->overlayFrame = 0;
 	this->blendFrame = 0;
-	this->animation = this->animations[0x2C];
+	this->animation = this->animations[44];
 	this->overlay = 0;
 	this->blend = 0;
 	this->usePose2 = 1;
@@ -704,12 +704,12 @@ CArmKaijin::~CArmKaijin() {
 // Status: matching
 void CArmKaijin::ChooseNextArm() {
 	this->counter++;
-	if (this->counter >= 0x3C) {
+	if (this->counter >= 60) {
 		UINT stage = this->stage;
 		if (stage != 0) {
 			if (this->owner->playerDistance < 400.0f) {
 				this->state = STATE_WAIT_FOR_FACING;
-				this->holdFrames = 0x168;
+				this->holdFrames = 360;
 				if (stage < 3) {
 					this->stage = stage + 1;
 				} else {
@@ -720,7 +720,7 @@ void CArmKaijin::ChooseNextArm() {
 					this->owner->flags |= FLAG_NOTICED;
 					this->owner->PlayEventSound(eENEMYSOUND_NOTICE, &this->owner->position);
 				}
-			} else if (this->counter >= 0x258) {
+			} else if (this->counter >= 600) {
 				this->stage = 0;
 			}
 		} else {
@@ -827,7 +827,7 @@ void CArmKaijin::EndWaypointArm() {
 	if (this->phase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_CHOOSE_NEXT_ARM;
 		this->stage = 0;
-		this->counter = 0x3C;
+		this->counter = 60;
 	}
 	this->ReactToBodyHit();
 }
@@ -989,7 +989,7 @@ void CArmKaijin::GetUpLeft() {
 	if (this->motion != MOTION_GET_UP_LEFT) {
 		this->state = STATE_CHOOSE_NEXT_ARM;
 		this->stage = 0;
-		this->counter = 0x3C;
+		this->counter = 60;
 		this->owner->flags &= ~FLAG_LIES;
 	}
 	this->ReactToBodyHit();
@@ -1003,7 +1003,7 @@ void CArmKaijin::GetUpRight() {
 	if (this->motion != MOTION_GET_UP_RIGHT) {
 		this->state = STATE_CHOOSE_NEXT_ARM;
 		this->stage = 0;
-		this->counter = 0x3C;
+		this->counter = 60;
 		this->owner->flags &= ~FLAG_LIES;
 	}
 	this->ReactToBodyHit();
@@ -1050,7 +1050,7 @@ void CArmKaijin::FlyLeft() {
 void CArmKaijin::LieLeft() {
 	this->ShortenArm(3);
 	this->counter++;
-	if (this->counter > 0x78) {
+	if (this->counter > 120) {
 		this->state = STATE_GET_UP_LEFT;
 		this->motion = MOTION_GET_UP_LEFT;
 	}
@@ -1080,7 +1080,7 @@ void CArmKaijin::ThrownUp() {
 void CArmKaijin::LieRight() {
 	this->ShortenArm(3);
 	this->counter++;
-	if (this->counter > 0x78) {
+	if (this->counter > 120) {
 		this->state = STATE_GET_UP_RIGHT;
 		this->motion = MOTION_GET_UP_RIGHT;
 	}
@@ -1292,7 +1292,7 @@ void CArmKaijin::FollowArm() {
 		this->owner->flags &= ~FLAG_ARM_OUT;
 		return;
 	}
-	if (this->surface == SURFACE_FLOOR && (int)(this->pointCount - next) <= 0x18) {
+	if (this->surface == SURFACE_FLOOR && (int)(this->pointCount - next) <= 24) {
 		this->position = this->points[next];
 		this->TurnTo(&this->position, DEG(3));
 		this->rotation.angle = 0;
@@ -1419,8 +1419,8 @@ int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 	} else {
 		this->handle = this->owner->PlayEventSound(eENEMYSOUND_ARMMOVES, &this->points[this->pointCount]);
 	}
-	if ((UINT)++this->pointCount >= 0x12B) {
-		this->pointCount = 0x12B;
+	if ((UINT)++this->pointCount >= 299) {
+		this->pointCount = 299;
 		this->DeleteEffects();
 		return ARM_FULL;
 	}

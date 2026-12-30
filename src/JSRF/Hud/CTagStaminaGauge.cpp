@@ -21,13 +21,13 @@ CTagStaminaGauge::CTagStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->offset.y = 24.0f;
 	this->offset.z = 1220.0f;
 	for (int i = 0; i < 3; i++) {
-		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xFB + i);
+		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 251 + i);
 		if (this->sprites[i] != NULL) {
 			SET_MODEL_FLAG(this->sprites[i], eMODELFLAG_LIT, FALSE);
 			this->sprites[i]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 		}
 	}
-	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x2C);
+	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 44);
 	this->unused_0x44 = 0;
 	this->player = 0;
 }

@@ -247,11 +247,11 @@ void FileManager::freePeople(UINT id) {
 	PeopleFile * rec = &this->peopleRecords[id];
 	rec->present = FALSE;
 	ReleaseWavInfo(eSFXFILE_SE_PPLE);
-	for (UINT i = 0; i < 0x12; i++) {
+	for (UINT i = 0; i < 18; i++) {
 		delete[] rec->sharedAnimations;
 		rec->sharedAnimations = NULL;
 	}
-	for (UINT i = 0; i < 0x28; i++) {
+	for (UINT i = 0; i < 40; i++) {
 		delete[] rec->variantAnimations;
 		rec->variantAnimations = NULL;
 	}

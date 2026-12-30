@@ -252,7 +252,7 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	this->sharedAnims = NULL;
 	this->ptrToNextOfLastSharedAnims = &this->sharedAnims;
 	this->commonSoundUsers = 0;
-	for (int i = 0; i < 0x18; i++) {
+	for (int i = 0; i < 24; i++) {
 		this->playerSoundUsers[i] = 0;
 	}
 	makeCacheDirectory("D:\\Media\\Player\\");

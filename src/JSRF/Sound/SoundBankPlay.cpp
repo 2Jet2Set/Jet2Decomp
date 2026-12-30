@@ -53,7 +53,7 @@ CTrtSoundXbox::CTrtSoundXbox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 // second `new`, ahead of the one that runs, in a branch that is never taken; which test led to it, and what it did with
 // the record, is not certain.
 UINT CTrtSoundXbox::AddWavInfo(UINT id, void * fileBuf) {
-	if (this->wavInfoArrCount >= 0x100) {
+	if (this->wavInfoArrCount >= 256) {
 		return 0;
 	}
 	int bank = this->FindWavInfo(id);
@@ -177,7 +177,7 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 		DWORD size;
 		UINT count;
 		SoundCreationEntry * descs;
-	} list = { 0xC, total + 1, descs };
+	} list = { 12, total + 1, descs };
 	g_soundSystem->CreateManager(wav->id, &list, (CSoundManager * *)&this->managers[wav->id]);
 	SoundParameters settings;
 	memset(&settings, 0, sizeof(settings));

@@ -71,11 +71,11 @@ CFlyingModel::CFlyingModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 3);
 		break;
 	case 3:
-		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xB);
+		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 11);
 		break;
 	case 4:
-		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xC);
-		this->model2 = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xD);
+		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 12);
+		this->model2 = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 13);
 		break;
 	default:
 		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0);
@@ -311,7 +311,7 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 				this->points[3].x = dir[0] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][6];
 				this->points[3].y = dir[1] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][7];
 				this->points[3].z = 0.0f;
-				if (MakeCubicCurve(this->points, 0x10, 4, &this->curve) < 0) {
+				if (MakeCubicCurve(this->points, 16, 4, &this->curve) < 0) {
 					this->state = STATE_FINISH;
 					return;
 				}

@@ -132,14 +132,14 @@ void CRoboBomb::Exec0Default() {
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	case STATE_LIES:
-		if (++this->counter > 0xB4) {
+		if (++this->counter > 180) {
 			MakeExplosion(NULL, &this->position, eEXPLOSION_SMALL);
 			g_missionPlayer->RequestSound(eSFXFILE_E_ROBO, 6, &this->position);
 			this->state = STATE_ENDS;
 		}
 		break;
 	case STATE_FLIES:
-		if (++this->timer < 0x258) {
+		if (++this->timer < 600) {
 			this->direction.y = 0.0f;
 			vMultNorm(&this->direction, &this->direction, this->speed);
 			this->direction.y = this->fall;
@@ -151,9 +151,9 @@ void CRoboBomb::Exec0Default() {
 				this->speed *= 0.98f;
 			}
 			this->PutQueryBox();
-			this->angles[0] += 0x258;
-			this->angles[1] += 0x4B0;
-			this->angles[2] += 0x708;
+			this->angles[0] += 600;
+			this->angles[1] += 1200;
+			this->angles[2] += 1800;
 		} else {
 			this->state = STATE_ENDS;
 		}

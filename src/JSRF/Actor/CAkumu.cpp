@@ -281,7 +281,7 @@ void CAkumu::Punch() {
 void CAkumu::FireBlast() {
 	if (this->hits > 0) {
 		this->counter++;
-		if (this->counter > 0xB4) {
+		if (this->counter > 180) {
 			this->hits = 0;
 			if (this->headEffect >= 0) {
 				CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -302,7 +302,7 @@ void CAkumu::FireBlast() {
 // Address: 0x000CE1A0
 // Status: matching
 void CAkumu::LieForward() {
-	if (++this->counter > 0x78) {
+	if (++this->counter > 120) {
 		this->state = STATE_GET_UP_FORWARD;
 		this->animationState = ANIMATION_GET_UP_FORWARD;
 		this->owner->flags &= ~FLAG_THROWN;
@@ -313,7 +313,7 @@ void CAkumu::LieForward() {
 // Address: 0x000CE1E0
 // Status: matching
 void CAkumu::LieBackward() {
-	if (++this->counter > 0x78) {
+	if (++this->counter > 120) {
 		this->state = STATE_GET_UP_BACKWARD;
 		this->animationState = ANIMATION_GET_UP_BACKWARD;
 		this->owner->flags &= ~FLAG_THROWN;
@@ -356,7 +356,7 @@ void CAkumu::Tagged() {
 // Status: matching
 void CAkumu::Vanish() {
 	if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
-		if (++this->counter > 0x3C) {
+		if (++this->counter > 60) {
 			this->owner->flags |= eOBJECTFLAG_BEATEN | eOBJECTFLAG_OVER;
 		}
 	}
@@ -814,7 +814,7 @@ void CAkumu::ReturnHome() {
 // Address: 0x000CF010
 // Status: matching
 void CAkumu::Pause() {
-	if (++this->counter > 0x78) {
+	if (++this->counter > 120) {
 		this->state = STATE_WAIT_FOR_PLAYER;
 	}
 	this->ReactToBoostTouch();
@@ -1057,7 +1057,7 @@ void CAkumu::ChargeBlast() {
 // Status: matching
 // The sequence of attacks starts over after 120 frames.
 void CAkumu::Rest() {
-	if (++this->counter > 0x78) {
+	if (++this->counter > 120) {
 		this->sequenceIndex = 0;
 		this->counter = 0;
 		if (this->owner->flags & FLAG_NOTICED) {
@@ -1181,7 +1181,7 @@ int g_sequenceStates[5] = {
 };
 
 // Address: 0x00216678
-int g_sequenceTimers[5] = { 0x4b0, 0, 0, 0x12c, 0 };
+int g_sequenceTimers[5] = { 1200, 0, 0, 300, 0 };
 
 // Address: 0x0021668C
 int g_sequenceAnimations[5] = {

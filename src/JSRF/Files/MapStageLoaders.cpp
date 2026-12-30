@@ -263,7 +263,7 @@ BOOL FileManager::readMap() {
 	case eREADMAPPROGRESS_FILLMODELS:
 		for (UINT i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
-				ModelNode * nodes = (ModelNode *)(entry->offset + 0x10);
+				ModelNode * nodes = (ModelNode *)(entry->offset + 16);
 				RelocateModel((FileSection *)entry->offset, nodes);
 				this->mapPending->models[i] = new CModel;
 				if (this->mapPending->id != 0) {

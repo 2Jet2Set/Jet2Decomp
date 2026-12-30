@@ -402,10 +402,10 @@ void CMissionWindow::MakeThrowOrFall(int kind, int modelKind, float throwAngle) 
 
 // Address: 0x00107F40
 // Status: matching
-// Adds a model that the next draw shows with the matrix and the depth bias, at most 0x40 a
+// Adds a model that the next draw shows with the matrix and the depth bias, at most 64 a
 // frame. The colour is not read.
 void CMissionWindow::AddModel(CModel * model, D3DMATRIX * matrix, int layer, float depthBias, DWORD colour) {
-	if (this->modelCount < 0x40) {
+	if (this->modelCount < 64) {
 		this->models[this->modelCount].model = model;
 		this->models[this->modelCount].matrix = *matrix;
 		this->models[this->modelCount].layer = layer;
@@ -534,7 +534,7 @@ void CMissionWindow::MakeCounter(int kind, int count, int total, int unused) {
 	case eWINDOWCOUNTER_FINALLAP:
 		if ((this->partFlags & eWINDOWPART_LAPS) != 0) {
 			RENEW_PART(PART_FINALLAP, eACTID_MISSIONWINDOWPART16_MIN, eACTID_MISSIONWINDOWPART16_MAX);
-			new CCaption(this, this->parts[PART_FINALLAP], eACTFLAG_SORTED2, eCAPTION_FINALLAP, NULL, eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFWINDOW | eCAPTIONFLAG_ISWINDOWPART, 0x78);
+			new CCaption(this, this->parts[PART_FINALLAP], eACTFLAG_SORTED2, eCAPTION_FINALLAP, NULL, eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFWINDOW | eCAPTIONFLAG_ISWINDOWPART, 120);
 		}
 		break;
 	}

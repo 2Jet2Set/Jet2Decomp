@@ -125,4 +125,4 @@ int createCopSpawnView(CActBase * mssn, CopSpawnData * mssnData) {
 }
 
 // Address: 0x001EBAD0
-D3DRECT g_fullScreenViewport = { 0, 0, 0x280, 0x1E0 };
+D3DRECT g_fullScreenViewport = { 0, 0, 640, 480 };

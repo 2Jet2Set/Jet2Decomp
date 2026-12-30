@@ -372,8 +372,8 @@ void CTrain::Draw(unsigned phase) {
 		this->wreckModel->paintOffset[2] = this->tagOffsets[2];
 		this->wreckModel->paintAmount[3] = this->tagFractions[3] + this->tagFractions[3];
 		this->wreckModel->paintOffset[3] = this->tagOffsets[3];
-		this->model->Draw(this->animations[0x14], 0.0f);
-		this->wreckModel->Draw(this->animations[0x15], 0.0f);
+		this->model->Draw(this->animations[20], 0.0f);
+		this->wreckModel->Draw(this->animations[21], 0.0f);
 	}
 }
 
@@ -404,8 +404,8 @@ void CTrain::DrawFreezeCam(unsigned phase) {
 		this->wreckModel->paintOffset[2] = this->tagOffsets[2];
 		this->wreckModel->paintAmount[3] = this->tagFractions[3] + this->tagFractions[3];
 		this->wreckModel->paintOffset[3] = this->tagOffsets[3];
-		this->model->Draw(this->animations[0x14], 0.0f);
-		this->wreckModel->Draw(this->animations[0x15], 0.0f);
+		this->model->Draw(this->animations[20], 0.0f);
+		this->wreckModel->Draw(this->animations[21], 0.0f);
 	}
 }
 
@@ -522,7 +522,7 @@ void CTrain::EaseSpeed() {
 // The wreck stands still, with an effect where each tag was.
 void CTrain::UpdateWreck() {
 	PushMatrix();
-	this->model->Animate(this->animations[0x14], 0.0f);
+	this->model->Animate(this->animations[20], 0.0f);
 	this->model->LoadMeshMatrix(0);
 	PushMatrix();
 	TranslateZ(-250.0f);
@@ -554,7 +554,7 @@ void CTrain::UpdateWreck() {
 		}
 	}
 	PopMatrix();
-	g_collisionManager.MoveObjectCollision(this->entry.collision, this->animations[0x14], 0.0f);
+	g_collisionManager.MoveObjectCollision(this->entry.collision, this->animations[20], 0.0f);
 	g_collisionManager.registerObjectCollisions(&this->entry);
 }
 
@@ -654,7 +654,7 @@ void CTrain::Update() {
 	this->model2->Animate(this->pose2, 0.0f);
 	this->model->LoadMeshMatrix(8);
 	TransformVertex(&ends[0], &ends[0]);
-	this->model->LoadMeshMatrix(0x15);
+	this->model->LoadMeshMatrix(21);
 	TransformVertex(&ends[1], &ends[1]);
 	vLerp(&this->owner->position, &ends[0], &ends[1], 0.5f);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);

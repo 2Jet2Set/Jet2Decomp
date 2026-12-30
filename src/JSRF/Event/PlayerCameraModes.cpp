@@ -195,7 +195,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 			PushIdentityMatrix();
 			SET_LIGHTING(FALSE);
 			SET_SPECULAR(FALSE);
-			if (this->boostFrame < 0x8C) {
+			if (this->boostFrame < 140) {
 				this->boostAlpha = this->boostAlpha - 4;
 			} else {
 				this->boostAlpha = this->boostAlpha + 4;

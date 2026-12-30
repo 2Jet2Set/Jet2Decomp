@@ -240,7 +240,7 @@ void CHarrier::TurnToPoint() {
 	D3DVECTOR direction;
 	vDiff(&direction, &this->points[this->index].position, &this->owner->position);
 	this->TurnTowardPoint(&angles.x, this->params->reachDistance, &direction);
-	if (++this->counter > 0xB4) {
+	if (++this->counter > 180) {
 		if (angles.y - this->owner->angles.y == 0) {
 			this->state = STATE_PATROL;
 		}
@@ -281,7 +281,7 @@ void CHarrier::BlowUp() {
 // Hides the model after 5 frames, ends after 120.
 void CHarrier::HideAfterBlast() {
 	this->counter++;
-	if (this->counter > 0x78) {
+	if (this->counter > 120) {
 		this->state = STATE_REMOVE;
 		return;
 	}

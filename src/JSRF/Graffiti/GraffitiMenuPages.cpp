@@ -55,40 +55,40 @@ int CGraffitiMenu::InputTagSizePage() {
 			this->tagType = eGRAFFITITAGTYPE_CUSTOM;
 		}
 	}
-	this->listShown[0x14] = 1;
-	this->listShown[0x13] = 1;
-	this->listShown[0x11] = 1;
-	this->listShown[0x0F] = 1;
-	this->listShown[0x17] = 1;
-	this->listShown[0x0B] = 1;
+	this->listShown[20] = 1;
+	this->listShown[19] = 1;
+	this->listShown[17] = 1;
+	this->listShown[15] = 1;
+	this->listShown[23] = 1;
+	this->listShown[11] = 1;
 	if (this->padState == 0 && (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK))) {
 		this->PlayMenuSound(eSYSSOUND_BACK);
 		return -1;
 	}
 	switch (this->tagType) {
 	case eTAGTYPE_SS:
-		this->listShown[0x15] = 1;
-		this->listShown[0x14] = 0;
+		this->listShown[21] = 1;
+		this->listShown[20] = 0;
 		break;
 	case eTAGTYPE_S:
-		this->listShown[0x16] = 1;
-		this->listShown[0x13] = 0;
+		this->listShown[22] = 1;
+		this->listShown[19] = 0;
 		break;
 	case eTAGTYPE_M:
-		this->listShown[0x12] = 1;
-		this->listShown[0x11] = 0;
+		this->listShown[18] = 1;
+		this->listShown[17] = 0;
 		break;
 	case eTAGTYPE_L:
-		this->listShown[0x10] = 1;
-		this->listShown[0x0F] = 0;
+		this->listShown[16] = 1;
+		this->listShown[15] = 0;
 		break;
 	case eTAGTYPE_XL:
-		this->listShown[0x18] = 1;
-		this->listShown[0x17] = 0;
+		this->listShown[24] = 1;
+		this->listShown[23] = 0;
 		break;
 	case eGRAFFITITAGTYPE_CUSTOM:
-		this->listShown[0x0C] = 1;
-		this->listShown[0x0B] = 0;
+		this->listShown[12] = 1;
+		this->listShown[11] = 0;
 		break;
 	}
 	if (this->padState == 0 && (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
@@ -216,10 +216,10 @@ int CGraffitiMenu::InputBoardCell() {
 		}
 	}
 	if (this->column != skipColumn && this->column < 0) {
-		this->listShown[0x74] = 1;
+		this->listShown[116] = 1;
 	}
 	if (this->column == 7) {
-		this->listShown[0x74] = 1;
+		this->listShown[116] = 1;
 	}
 	if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 		if (this->column >= 0 || (this->column == -1 && skipFlag == -1)) {
@@ -265,14 +265,14 @@ int CGraffitiMenu::InputEraseAllBox() {
 			this->PlayMenuSound(eSYSSOUND_BACK);
 		}
 	}
-	this->modelShown[0x19] = 1;
-	this->modelShown[0x1D] = 1;
+	this->modelShown[25] = 1;
+	this->modelShown[29] = 1;
 	if (this->eraseAllBoxEntry == ANSWER_YES) {
-		this->modelShown[0x1C] = 1;
-		this->modelShown[0x17] = 1;
+		this->modelShown[28] = 1;
+		this->modelShown[23] = 1;
 	} else {
-		this->modelShown[0x1B] = 1;
-		this->modelShown[0x18] = 1;
+		this->modelShown[27] = 1;
+		this->modelShown[24] = 1;
 	}
 	return result;
 }
@@ -281,21 +281,21 @@ int CGraffitiMenu::InputEraseAllBox() {
 // Status: matching
 // Hides the box with yes and no. A loop: with memset it compiles differently.
 void CGraffitiMenu::HideYesNoModels() {
-	for (int i = 0x1E; i <= 0x24; i++) {
+	for (int i = 30; i <= 36; i++) {
 		this->modelShown[i] = 0;
 	}
 }
 
 // Address: 0x00133370
 // Status: matching
-// Draws the box with yes and no; the lit ones, 0x1F and 0x23, are blended.
+// Draws the box with yes and no; the lit ones, 31 and 35, are blended.
 void CGraffitiMenu::DrawYesNoModels() {
-	for (int i = 0x1E; i <= 0x24; i++) {
+	for (int i = 30; i <= 36; i++) {
 		if (this->modelShown[i]) {
 			PushMatrix();
 			Translate(2.0f, 3.0f, 102.0f);
 			g_pMGameGLInterface->SetDepthBias(-10.0f);
-			if (i == 0x1F || i == 0x23) {
+			if (i == 31 || i == 35) {
 				this->models[i]->drawMode = eMODELDRAW_BYMATERIAL;
 				SET_MODEL_FLAG(this->models[i], eMODELFLAG_LIT, TRUE);
 				this->models[i]->Draw(0, 0);
@@ -627,14 +627,14 @@ int CGraffitiMenu::InputLeaveBox(int unused) {
 			this->PlayMenuSound(eSYSSOUND_BACK);
 		}
 	}
-	this->modelShown[0x20] = 1;
-	this->modelShown[0x24] = 1;
+	this->modelShown[32] = 1;
+	this->modelShown[36] = 1;
 	if (this->leaveBoxEntry == ANSWER_YES) {
-		this->modelShown[0x23] = 1;
-		this->modelShown[0x1E] = 1;
+		this->modelShown[35] = 1;
+		this->modelShown[30] = 1;
 	} else {
-		this->modelShown[0x22] = 1;
-		this->modelShown[0x1F] = 1;
+		this->modelShown[34] = 1;
+		this->modelShown[31] = 1;
 	}
 	return result;
 }

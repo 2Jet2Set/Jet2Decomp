@@ -109,7 +109,7 @@ void CGraffitiPicker::ShowCollectedTags() {
 	if (menu->tagType != eGRAFFITITAGTYPE_CUSTOM) {
 		for (int i = 0; i < 28; i++) {
 			if (g_SaveData.GetSoulCollectedByType((eTAGTYPE)menu->tagType, i) == TRUE) {
-				menu->listShown[0x19 + i] = TRUE;
+				menu->listShown[25 + i] = TRUE;
 			}
 		}
 	}
@@ -123,7 +123,7 @@ void CGraffitiPicker::ShowSavedTags() {
 	int row = menu->page * 28;
 	for (int i = 0; i < 28; i++) {
 		if (menu->slotGood[row + i] != 0) {
-			menu->listShown[0x37 + i] = TRUE;
+			menu->listShown[55 + i] = TRUE;
 		}
 	}
 }
@@ -481,16 +481,16 @@ char * tagNames_en[140] = {
 
 // Address: 0x002273A0
 DWORD g_tagTextureWidths[6] = {
-	0x80, 0x80, 0x200, 0x200, 0x400, 0
+	128, 128, 512, 512, 1024, 0
 };
 
 // The default tag of each size, by player
 // Address: 0x002273B8
 int g_defaultTags[4][5] = {
-	{ 0, 0x1c, 0x38, 0x54, 0x70 },
-	{ 1, 0x1d, 0x39, 0x55, 0x71 },
-	{ 2, 0x1e, 0x3a, 0x56, 0x72 },
-	{ 3, 0x1f, 0x3b, 0x57, 0x73 }
+	{ 0, 28, 56, 84, 112 },
+	{ 1, 29, 57, 85, 113 },
+	{ 2, 30, 58, 86, 114 },
+	{ 3, 31, 59, 87, 115 }
 };
 
 // Address: 0x00227408

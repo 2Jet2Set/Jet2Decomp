@@ -29,7 +29,7 @@ CTargetMarker::CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->offset.y = 24.0f;
 	this->offset.z = 1220.0f;
 	this->scale = 10.0f;
-	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x3A);
+	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 58);
 	if (this->sprite != NULL) {
 		SET_MODEL_FLAG(this->sprite, eMODELFLAG_LIT, TRUE);
 	}
@@ -65,7 +65,7 @@ void CTargetMarker::Exec0Default() {
 		this->alpha += this->alphaStep;
 		if (this->scale <= 1.0f) {
 			this->alpha = this->scale = 1.0f;
-			this->counter = 0xF;
+			this->counter = 15;
 			this->state = STATE_SHOWN;
 		}
 		break;

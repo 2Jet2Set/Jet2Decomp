@@ -22,7 +22,7 @@ DWORD g_pictureCopyBytes[5] = {
 };
 
 // Address: 0x002284E0
-UINT g_thumbnailCounts[5] = { 0x400, 0x400, 0x600, 0x800, 0x1000 };
+UINT g_thumbnailCounts[5] = { 1024, 1024, 1536, 2048, 4096 };
 
 // Address: 0x002284F4
 UINT g_compressedDwords[5] = {
@@ -34,11 +34,11 @@ char * g_testImagePath = "D:\\Media\\TEST.TGA";
 
 // Address: 0x0022850C
 TagExtent g_unusedPictureExtents[5] = {
-	{ 0x80, 0x80, 0x80 },
-	{ 0x80, 0x80, 0x80 },
-	{ 0x180, 0x100, 0x200 },
-	{ 0x200, 0x100, 0x200 },
-	{ 0x400, 0x100, 0x400 }
+	{ 128, 128, 128 },
+	{ 128, 128, 128 },
+	{ 384, 256, 512 },
+	{ 512, 256, 512 },
+	{ 1024, 256, 1024 }
 };
 
 // Address: 0x00228548
@@ -46,11 +46,11 @@ UINT g_pixelBufferBytes[5] = { 0x10000, 0x10000, 0x60000, 0x80000, 0x100000 };
 
 // Address: 0x0022855C
 TagExtent g_pictureExtents[5] = {
-	{ 0x80, 0x80, 0x80 },
-	{ 0x80, 0x80, 0x80 },
-	{ 0x180, 0x100, 0x200 },
-	{ 0x200, 0x100, 0x200 },
-	{ 0x400, 0x100, 0x400 }
+	{ 128, 128, 128 },
+	{ 128, 128, 128 },
+	{ 384, 256, 512 },
+	{ 512, 256, 512 },
+	{ 1024, 256, 1024 }
 };
 
 // Address: 0x00228598
@@ -87,7 +87,7 @@ TagTiles g_tileGrids[5] = {
 };
 
 // Address: 0x00228658
-UINT g_pictureWidths[5] = { 0x80, 0x80, 0x180, 0x200, 0x400 };
+UINT g_pictureWidths[5] = { 128, 128, 384, 512, 1024 };
 
 // Three of these are static: as globals the functions that use them compile differently.
 // Address: 0x002590D8
@@ -140,14 +140,14 @@ int CGraffitiMenu::InputSaveBox() {
 			this->PlayMenuSound(eSYSSOUND_BACK);
 		}
 	}
-	this->modelShown[0x27] = 1;
-	this->modelShown[0x2B] = 1;
+	this->modelShown[39] = 1;
+	this->modelShown[43] = 1;
 	if (this->pageBoxEntry == ANSWER_YES) {
-		this->modelShown[0x2A] = 1;
-		this->modelShown[0x25] = 1;
+		this->modelShown[42] = 1;
+		this->modelShown[37] = 1;
 	} else {
-		this->modelShown[0x29] = 1;
-		this->modelShown[0x26] = 1;
+		this->modelShown[41] = 1;
+		this->modelShown[38] = 1;
 	}
 	return result;
 }
@@ -265,7 +265,7 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 		return 0;
 	}
 	DWORD written;
-	WriteFile(hFile, g_tagHeader, 0x10, &written, NULL);
+	WriteFile(hFile, g_tagHeader, 16, &written, NULL);
 	DWORD signature[5];
 	for (int i = 0; i < 5; i++) {
 		signature[i] = 0;
@@ -274,12 +274,12 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 	if (hCalcSig == INVALID_HANDLE_VALUE) {
 		return 0;
 	}
-	if (XCalculateSignatureUpdate(hCalcSig, g_tagHeader, 0x10) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, g_tagHeader, 16) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		return 0;
 	}
 	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)signature);
-	if (!WriteFile(hFile, signature, 0x14, &written, NULL)) {
+	if (!WriteFile(hFile, signature, 20, &written, NULL)) {
 		CloseHandle(hFile);
 		return 0;
 	}
@@ -292,7 +292,7 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 		return 0;
 	}
 	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)signature);
-	if (!WriteFile(hFile, signature, 0x14, &written, NULL)) {
+	if (!WriteFile(hFile, signature, 20, &written, NULL)) {
 		CloseHandle(hFile);
 		return 0;
 	}
@@ -305,7 +305,7 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 		return 0;
 	}
 	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)signature);
-	if (!WriteFile(hFile, signature, 0x14, &written, NULL)) {
+	if (!WriteFile(hFile, signature, 20, &written, NULL)) {
 		CloseHandle(hFile);
 		return 0;
 	}
@@ -318,7 +318,7 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 		return 0;
 	}
 	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)signature);
-	if (!WriteFile(hFile, signature, 0x14, &written, NULL)) {
+	if (!WriteFile(hFile, signature, 20, &written, NULL)) {
 		CloseHandle(hFile);
 		return 0;
 	}
@@ -331,7 +331,7 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 		return 0;
 	}
 	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)signature);
-	if (!WriteFile(hFile, signature, 0x14, &written, NULL)) {
+	if (!WriteFile(hFile, signature, 20, &written, NULL)) {
 		CloseHandle(hFile);
 		return 0;
 	}
@@ -340,12 +340,12 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 		return 0;
 	}
 	BYTE * layer = (BYTE *)this->layers[tagSize];
-	if (XCalculateSignatureUpdate(hCalcSig, layer, 0x2D0) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, layer, 720) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		return 0;
 	}
 	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)signature);
-	if (!WriteFile(hFile, signature, 0x14, &written, NULL)) {
+	if (!WriteFile(hFile, signature, 20, &written, NULL)) {
 		CloseHandle(hFile);
 		return 0;
 	}
@@ -353,12 +353,12 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 	if (hCalcSig == INVALID_HANDLE_VALUE) {
 		return 0;
 	}
-	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)&this->view, 0x10) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)&this->view, 16) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		return 0;
 	}
 	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)signature);
-	if (!WriteFile(hFile, signature, 0x14, &written, NULL)) {
+	if (!WriteFile(hFile, signature, 20, &written, NULL)) {
 		CloseHandle(hFile);
 		return 0;
 	}
@@ -372,10 +372,10 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 	if (!WriteFile(hFile, g_compressedTiles, g_bufferSizes[tagSize][3], &written, NULL)) {
 		return 0;
 	}
-	if (!WriteFile(hFile, layer, 0x2D0, &written, NULL)) {
+	if (!WriteFile(hFile, layer, 720, &written, NULL)) {
 		return 0;
 	}
-	if (!WriteFile(hFile, &this->view, 0x10, &written, NULL)) {
+	if (!WriteFile(hFile, &this->view, 16, &written, NULL)) {
 		return 0;
 	}
 	CloseHandle(hFile);
@@ -412,12 +412,12 @@ int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 		CloseHandle(hFile);
 		return 0;
 	}
-	if (size < 0x10) {
+	if (size < 16) {
 		CloseHandle(hFile);
 		return 0;
 	}
 	DWORD read;
-	ReadFile(hFile, g_tagHeader, 0x10, &read, NULL);
+	ReadFile(hFile, g_tagHeader, 16, &read, NULL);
 	UINT kind = g_tagHeader[0];
 	if (size != g_bufferSizes[kind][1] + g_bufferSizes[kind][2] + g_bufferSizes[kind][3] + 0x37C + g_bufferSizes[kind][0] || kind != this->tagSize) {
 		CloseHandle(hFile);
@@ -426,7 +426,7 @@ int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 	DWORD signatures[7][5];
 	memset(signatures, 0, sizeof signatures);
 	for (UINT i = 0; i < 7; i++) {
-		if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
+		if (!ReadFile(hFile, signatures[i], 20, &read, NULL)) {
 			CloseHandle(hFile);
 			return 0;
 		}
@@ -445,10 +445,10 @@ int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 		delete[] g_tileCheckBuffer;
 		return 0;
 	}
-	if (!ReadFile(hFile, this->layers[kind], 0x2D0, &read, NULL)) {
+	if (!ReadFile(hFile, this->layers[kind], 720, &read, NULL)) {
 		return 0;
 	}
-	if (!ReadFile(hFile, &this->layerViews[kind], 0x10, &read, NULL)) {
+	if (!ReadFile(hFile, &this->layerViews[kind], 16, &read, NULL)) {
 		return 0;
 	}
 	DWORD computed[5];
@@ -456,7 +456,7 @@ int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 	if (hCalcSig == INVALID_HANDLE_VALUE) {
 		return 0;
 	}
-	if (XCalculateSignatureUpdate(hCalcSig, g_tagHeader, 0x10) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, g_tagHeader, 16) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		CloseHandle(hFile);
 		return 0;
@@ -529,7 +529,7 @@ int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 	if (hCalcSig == INVALID_HANDLE_VALUE) {
 		return 0;
 	}
-	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)this->layers[kind], 0x2D0) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)this->layers[kind], 720) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		CloseHandle(hFile);
 		return 0;
@@ -543,7 +543,7 @@ int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 	if (hCalcSig == INVALID_HANDLE_VALUE) {
 		return 0;
 	}
-	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)&this->layerViews[kind], 0x10) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)&this->layerViews[kind], 16) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		CloseHandle(hFile);
 		return 0;
@@ -587,12 +587,12 @@ int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 		CloseHandle(hFile);
 		return 0;
 	}
-	if (size < 0x10) {
+	if (size < 16) {
 		CloseHandle(hFile);
 		return 0;
 	}
 	DWORD read;
-	ReadFile(hFile, g_tagHeader, 0x10, &read, NULL);
+	ReadFile(hFile, g_tagHeader, 16, &read, NULL);
 	UINT kind = g_tagHeader[0];
 	if (size != g_bufferSizes[kind][1] + g_bufferSizes[kind][2] + g_bufferSizes[kind][3] + 0x37C + g_bufferSizes[kind][0]) {
 		CloseHandle(hFile);
@@ -601,7 +601,7 @@ int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 	DWORD signatures[7][5];
 	memset(signatures, 0, sizeof signatures);
 	for (UINT i = 0; i < 7; i++) {
-		if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
+		if (!ReadFile(hFile, signatures[i], 20, &read, NULL)) {
 			CloseHandle(hFile);
 			return 0;
 		}
@@ -620,10 +620,10 @@ int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 		delete[] g_tileCheckBuffer;
 		return 0;
 	}
-	if (!ReadFile(hFile, this->layers[kind], 0x2D0, &read, NULL)) {
+	if (!ReadFile(hFile, this->layers[kind], 720, &read, NULL)) {
 		return 0;
 	}
-	if (!ReadFile(hFile, &this->layerViews[kind], 0x10, &read, NULL)) {
+	if (!ReadFile(hFile, &this->layerViews[kind], 16, &read, NULL)) {
 		return 0;
 	}
 	DWORD computed[5];
@@ -631,7 +631,7 @@ int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 	if (hCalcSig == INVALID_HANDLE_VALUE) {
 		return 0;
 	}
-	if (XCalculateSignatureUpdate(hCalcSig, g_tagHeader, 0x10) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, g_tagHeader, 16) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		CloseHandle(hFile);
 		return 0;
@@ -704,7 +704,7 @@ int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 	if (hCalcSig == INVALID_HANDLE_VALUE) {
 		return 0;
 	}
-	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)this->layers[kind], 0x2D0) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)this->layers[kind], 720) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		CloseHandle(hFile);
 		return 0;
@@ -718,7 +718,7 @@ int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 	if (hCalcSig == INVALID_HANDLE_VALUE) {
 		return 0;
 	}
-	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)&this->layerViews[kind], 0x10) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)&this->layerViews[kind], 16) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		CloseHandle(hFile);
 		return 0;
@@ -761,20 +761,20 @@ int CGraffitiMenu::CheckTagSave(char drive, DWORD fromHardDisk, int slot) {
 		CloseHandle(hFile);
 		return 0;
 	}
-	if (size < 0x10) {
+	if (size < 16) {
 		CloseHandle(hFile);
 		return 0;
 	}
 	BYTE header[16];
 	DWORD read;
 	memset(header, ' ', sizeof header);
-	if (!ReadFile(hFile, header, 0x10, &read, NULL)) {
+	if (!ReadFile(hFile, header, 16, &read, NULL)) {
 		return 0;   // a defect: the file stays open
 	}
 	DWORD signatures[7][5];
 	memset(signatures, 0, sizeof signatures);
 	for (UINT i = 0; i < 1; i++) {
-		if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
+		if (!ReadFile(hFile, signatures[i], 20, &read, NULL)) {
 			CloseHandle(hFile);
 			return 0;
 		}
@@ -783,7 +783,7 @@ int CGraffitiMenu::CheckTagSave(char drive, DWORD fromHardDisk, int slot) {
 	if (hCalcSig == INVALID_HANDLE_VALUE) {
 		return 0;
 	}
-	if (XCalculateSignatureUpdate(hCalcSig, header, 0x10) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, header, 16) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		CloseHandle(hFile);
 		return 0;
@@ -886,8 +886,8 @@ int CGraffitiMenu::CompressPicture(UINT size) {
 	for (UINT row = 0; row < g_tileGrids[size].rows; row++) {
 		for (UINT col = 0; col < g_tileGrids[size].columns; col++) {
 			int k = 0;
-			for (UINT y = row * 0x80; y < row * 0x80 + 0x80; y++) {
-				for (UINT x = col * 0x80; x < col * 0x80 + 0x80; x++) {
+			for (UINT y = row * 128; y < row * 128 + 128; y++) {
+				for (UINT x = col * 128; x < col * 128 + 128; x++) {
 					tile[k++] = ((DWORD *)rgba)[g_pictureWidths[size] * y + x];
 				}
 			}
@@ -899,8 +899,8 @@ int CGraffitiMenu::CompressPicture(UINT size) {
 			g_pMGameGLInterface->LoadTexture((UINT)out, &desc);
 			k = 0;
 			DWORD * tiles = (DWORD *)g_compressedTiles;
-			for (UINT y = row * 0x20; y < row * 0x20 + 0x20; y++) {
-				for (UINT x = col * 0x80; x < col * 0x80 + 0x80; x++) {
+			for (UINT y = row * 32; y < row * 32 + 32; y++) {
+				for (UINT x = col * 128; x < col * 128 + 128; x++) {
 					tiles[g_pictureWidths[size] * y + x] = out[k++];
 				}
 			}
@@ -961,16 +961,16 @@ int CGraffitiMenu::SaveTag(DWORD fromHardDisk, DWORD slot) {
 	g_tagHeader[5] = 'S';
 	g_tagHeader[6] = 'R';
 	g_tagHeader[7] = 'F';
-	g_tagHeader[0xB] = 0;
-	g_tagHeader[0xA] = 0;
+	g_tagHeader[11] = 0;
+	g_tagHeader[10] = 0;
 	g_tagHeader[9] = 0;
 	g_tagHeader[8] = 0;
-	g_tagHeader[0xF] = 0;
-	g_tagHeader[0xE] = 0;
-	g_tagHeader[0xD] = 0;
-	g_tagHeader[0xC] = 0;
+	g_tagHeader[15] = 0;
+	g_tagHeader[14] = 0;
+	g_tagHeader[13] = 0;
+	g_tagHeader[12] = 0;
 	MakeSaveName(1, slot);
-	int result = WriteTagSave(0x55, g_saveGameName, this->tagSize, fromHardDisk, slot + 0x1c);
+	int result = WriteTagSave(85, g_saveGameName, this->tagSize, fromHardDisk, slot + 28);
 	if (result == 1) {
 		this->slotGood[slot] = result;
 		this->slotTagSize[slot] = g_tagHeader[0];
@@ -989,7 +989,7 @@ int CGraffitiMenu::SaveTag(DWORD fromHardDisk, DWORD slot) {
 // ranges. Returns 1 when read.
 int CGraffitiMenu::LoadTag(DWORD fromHardDisk, DWORD slot) {
 	MakeSaveName(fromHardDisk, slot);
-	if (ReadTagSave(0x55, fromHardDisk, slot) == 0) {
+	if (ReadTagSave(85, fromHardDisk, slot) == 0) {
 		return 0;
 	}
 	DWORD * pixels;
@@ -1034,7 +1034,7 @@ int CGraffitiMenu::LoadTag(DWORD fromHardDisk, DWORD slot) {
 		if (this->parts[n].scaleY > 5.0f) {
 			this->parts[n].scaleY = 5.0f;
 		}
-		if (this->parts[n].textureIndex >= 0x50) {
+		if (this->parts[n].textureIndex >= 80) {
 			this->parts[n].textureIndex = 0;
 		}
 	}
@@ -1045,13 +1045,13 @@ int CGraffitiMenu::LoadTag(DWORD fromHardDisk, DWORD slot) {
 	if (this->view.perspective <= 0 || this->view.perspective > 7) {
 		this->view.perspective = 3;
 	}
-	if (this->view.angleX < 0 || this->view.angleX > 0x167) {
+	if (this->view.angleX < 0 || this->view.angleX > 359) {
 		this->view.angleX = 0;
 	}
-	if (this->view.angleY < 0 || this->view.angleY > 0x167) {
+	if (this->view.angleY < 0 || this->view.angleY > 359) {
 		this->view.angleY = 0;
 	}
-	if (this->view.angleZ < 0 || this->view.angleZ > 0x167) {
+	if (this->view.angleZ < 0 || this->view.angleZ > 359) {
 		this->view.angleZ = 0;
 	}
 	return 1;
@@ -1062,7 +1062,7 @@ int CGraffitiMenu::LoadTag(DWORD fromHardDisk, DWORD slot) {
 // Loads the picture of the tag of a slot into the texture of the tags. Returns 1 when read.
 int CGraffitiMenu::LoadTagPicture(int fromHardDisk, int cell) {
 	MakeSaveName(fromHardDisk, cell);
-	if (ReadTagSave(0x55, fromHardDisk, cell) == 0) {
+	if (ReadTagSave(85, fromHardDisk, cell) == 0) {
 		return 0;
 	}
 	DWORD * pixels;
@@ -1085,7 +1085,7 @@ int CGraffitiMenu::LoadTagPicture(int fromHardDisk, int cell) {
 // that WriteTagFile writes. Returns 1 when read; a tag that is missing empties the letters.
 int CGraffitiMenu::LoadCustomTag(BOOL fromHardDisk, DWORD tag) {
 	MakeSaveName(fromHardDisk, tag);
-	if (ReadTagSaveOfSize(0x55, fromHardDisk, tag) == 0) {
+	if (ReadTagSaveOfSize(85, fromHardDisk, tag) == 0) {
 		for (int n = 0; n < 15; n++) {
 			this->layers[0][n].id = -1;
 			this->layers[1][n].id = -1;
@@ -1177,10 +1177,10 @@ int CGraffitiMenu::ScanHardDisk(int slot) {
 		return 0;
 	}
 	ReadFreeSpace(8);
-	for (int i = 0; i < 0x118; i++) {
+	for (int i = 0; i < 280; i++) {
 		this->slotGood[i] = 0;
 		this->slotTagSize[i] = 0xFF;
-		CheckTagSave(0x55, 1, i);
+		CheckTagSave(85, 1, i);
 	}
 	return 1;
 }
@@ -1193,10 +1193,10 @@ DWORD __stdcall ScanThread(void * unused) {
 	char root[] = "X:\\";
 	root[0] = 'U';
 	GetDiskFreeSpaceEx(root, &menu->freeBytesAvailable, &menu->totalBytes, &menu->totalFreeBytes);
-	for (int i = 0; i < 0x118; i++) {
+	for (int i = 0; i < 280; i++) {
 		menu->slotGood[i] = 0;
 		menu->slotTagSize[i] = 0xFF;
-		menu->CheckTagSave(0x55, 1, i);
+		menu->CheckTagSave(85, 1, i);
 	}
 	g_lpActMan->SetGlobal(eGLOBAL_TAGSCANDONE, 1);
 	ExitThread(0);
@@ -1239,16 +1239,16 @@ int CGraffitiCreator::InputTagSize() {
 		} else {
 			menu->holdRight = 0;
 		}
-		if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || menu->holdLeft > 0x19) {
-			if (menu->holdLeft > 0x19) {
-				menu->holdLeft = 0x14;
+		if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || menu->holdLeft > 25) {
+			if (menu->holdLeft > 25) {
+				menu->holdLeft = 20;
 			}
 			selected--;
 			menu->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
-		if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || menu->holdRight > 0x19) {
-			if (menu->holdRight > 0x19) {
-				menu->holdRight = 0x14;
+		if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || menu->holdRight > 25) {
+			if (menu->holdRight > 25) {
+				menu->holdRight = 20;
 			}
 			selected++;
 			menu->PlayMenuSound(eSYSSOUND_CURSOR);
@@ -1260,31 +1260,31 @@ int CGraffitiCreator::InputTagSize() {
 		}
 	}
 	this->tagSize = selected;
-	menu->listShown[0x14] = 1;
-	menu->listShown[0x13] = 1;
-	menu->listShown[0x11] = 1;
-	menu->listShown[0xF] = 1;
-	menu->listShown[0x17] = 1;
+	menu->listShown[20] = 1;
+	menu->listShown[19] = 1;
+	menu->listShown[17] = 1;
+	menu->listShown[15] = 1;
+	menu->listShown[23] = 1;
 	switch (this->tagSize) {
 	case eTAGTYPE_SS:
-		menu->listShown[0x15] = 1;
-		menu->listShown[0x14] = 0;
+		menu->listShown[21] = 1;
+		menu->listShown[20] = 0;
 		break;
 	case eTAGTYPE_S:
-		menu->listShown[0x16] = 1;
-		menu->listShown[0x13] = 0;
+		menu->listShown[22] = 1;
+		menu->listShown[19] = 0;
 		break;
 	case eTAGTYPE_M:
-		menu->listShown[0x12] = 1;
-		menu->listShown[0x11] = 0;
+		menu->listShown[18] = 1;
+		menu->listShown[17] = 0;
 		break;
 	case eTAGTYPE_L:
-		menu->listShown[0x10] = 1;
-		menu->listShown[0xF] = 0;
+		menu->listShown[16] = 1;
+		menu->listShown[15] = 0;
 		break;
 	case eTAGTYPE_XL:
-		menu->listShown[0x18] = 1;
-		menu->listShown[0x17] = 0;
+		menu->listShown[24] = 1;
+		menu->listShown[23] = 0;
 		break;
 	}
 	if (menu->padState == 0) {
@@ -1360,7 +1360,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 	// Address: 0x00228694
 	// Symbol: ?blocksNeeded@?1??DrawTagSizePage@CGraffitiCreator@@QAEXXZ@4PAIA
 	// The blocks of 16 KB that a tag of each size needs
-	static UINT blocksNeeded[5] = { 0xb, 0xb, 0x3c, 0x3c, 0x74 };
+	static UINT blocksNeeded[5] = { 11, 11, 60, 60, 116 };
 	CameraBlock camera;
 	LightSettings light;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
@@ -1369,23 +1369,23 @@ void CGraffitiCreator::DrawTagSizePage() {
 		g_pMGameGLInterface->SetProjection(camera.fov, camera.nearZ, camera.farZ);
 		LookAt(&camera.position, &camera.target, camera.roll);
 	}
-	menu->listShown[0xA] = 1;
+	menu->listShown[10] = 1;
 	menu->listShown[0] = 1;
 	menu->listShown[1] = 1;
-	menu->listShown[0x7C] = 1;
-	menu->listShown[0x7D] = 1;
-	menu->listShown[0x7E] = 1;
-	menu->listShown[0x7F] = 1;
-	menu->listShown[0x80] = 1;
+	menu->listShown[124] = 1;
+	menu->listShown[125] = 1;
+	menu->listShown[126] = 1;
+	menu->listShown[127] = 1;
+	menu->listShown[128] = 1;
 	if (menu->phase == eGRAFFITIPHASE_FADEIN) {
-		menu->listShown[0x14] = 1;
-		menu->listShown[0x13] = 1;
-		menu->listShown[0x11] = 1;
-		menu->listShown[0xF] = 1;
-		menu->listShown[0x17] = 1;
+		menu->listShown[20] = 1;
+		menu->listShown[19] = 1;
+		menu->listShown[17] = 1;
+		menu->listShown[15] = 1;
+		menu->listShown[23] = 1;
 	}
-	if (menu->listShown[0x79] == 0) {
-		menu->listShown[0x7B] = 1;
+	if (menu->listShown[121] == 0) {
+		menu->listShown[123] = 1;
 		menu->backIconX = -24.0f;
 		menu->backIconY = 5.4f;
 		menu->backIconZ = 100.0f;
@@ -1402,19 +1402,19 @@ void CGraffitiCreator::DrawTagSizePage() {
 	SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 	SET_TEXTURE_OP(1, eTEXTUREOP_DISABLE);
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
-	for (int i = 0; i < 0x89; i++) {
+	for (int i = 0; i < 137; i++) {
 		if (menu->listShown[i] == 0) {
 			continue;
 		}
 		PushMatrix();
 		switch (i) {
-		case 0x7C:
-		case 0x7D:
-		case 0x7E:
-		case 0x7F:
-		case 0x80:
-			if ((this->tagSize == eTAGTYPE_SS && i == 0x7C) || (this->tagSize == eTAGTYPE_S && i == 0x7D) || (this->tagSize == eTAGTYPE_M && i == 0x7E)
-				|| (this->tagSize == eTAGTYPE_L && i == 0x7F) || (this->tagSize == eTAGTYPE_XL && i == 0x80)) {
+		case 124:
+		case 125:
+		case 126:
+		case 127:
+		case 128:
+			if ((this->tagSize == eTAGTYPE_SS && i == 124) || (this->tagSize == eTAGTYPE_S && i == 125) || (this->tagSize == eTAGTYPE_M && i == 126)
+				|| (this->tagSize == eTAGTYPE_L && i == 127) || (this->tagSize == eTAGTYPE_XL && i == 128)) {
 				g_lightStack.CopyDefaultPart(&light);
 				light.fogEnable = FALSE;
 				light.lightDirection1.x = 0.0f;
@@ -1441,8 +1441,8 @@ void CGraffitiCreator::DrawTagSizePage() {
 			TranslateZ(menu->listDepth);
 			menu->listModels[i]->Draw(0, 0);
 			break;
-		case 0x7A:
-		case 0x7B:
+		case 122:
+		case 123:
 			if (menu->phase != eGRAFFITIPHASE_CAMERA) {
 				if (menu->alpha >= 1.0f) {
 					menu->listModels[i]->drawMode = eMODELDRAW_BYMATERIAL;
@@ -1458,13 +1458,13 @@ void CGraffitiCreator::DrawTagSizePage() {
 			}
 			menu->listModels[i]->Draw(0, 0);   // drawn a second time, without its animation
 			break;
-		case 0x79:
+		case 121:
 			if (menu->phase != eGRAFFITIPHASE_CAMERA) {
-				menu->listModels[0x79]->drawMode = eMODELDRAW_PLAIN;
-				SET_MODEL_FLAG(menu->listModels[0x79], eMODELFLAG_LIT, FALSE);
+				menu->listModels[121]->drawMode = eMODELDRAW_PLAIN;
+				SET_MODEL_FLAG(menu->listModels[121], eMODELFLAG_LIT, FALSE);
 				TranslateZ(100.0f);
 			}
-			menu->listModels[0x79]->Draw(0, 0);
+			menu->listModels[121]->Draw(0, 0);
 			break;
 		default:
 			if (menu->phase != eGRAFFITIPHASE_CAMERA) {
@@ -1489,7 +1489,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 		} else {
 			colour = ((int)(menu->alpha * 255.0f) << 24) | 0xFFFFFF;
 		}
-		if (menu->listShown[0x79] == 1 && menu->padState == 0) {
+		if (menu->listShown[121] == 1 && menu->padState == 0) {
 			menu->ReadFreeSpace(8);
 			int blocks = blocksNeeded[this->tagSize] - (menu->freeBytesAvailable.u.LowPart >> 14);
 			switch (g_Language.Get()) {

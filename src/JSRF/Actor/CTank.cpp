@@ -139,16 +139,16 @@ static TagData g_tankBodyTag = {
 
 // Address: 0x0021A728
 static PointWalkParams g_tankParams = {
-	0.055555556f, KMH(50), 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, 0x88, 1.3333334f, 5, 300.0f
+	0.055555556f, KMH(50), 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, 136, 1.3333334f, 5, 300.0f
 };
 
 // Address: 0x0021A754
 static TankRecord g_tankCannonRecord = {
-	0x6B, 1, 250.0f, 6, 0x6B, 1, 0x6B, 0x5A
+	107, 1, 250.0f, 6, 107, 1, 107, 90
 };
 // Address: 0x0021A774
 static TankRecord g_tankShootRecord = {
-	0x78, 1, 150.0f, 6, 6, 1, 0x1E, 0x5A
+	120, 1, 150.0f, 6, 6, 1, 30, 90
 };
 
 // Address: 0x0021A798
@@ -542,8 +542,8 @@ void CTank::Patrol() {
 		this->AdjustSpeed(0.0f);
 		this->WalkTowardPointXZ();
 	}
-	this->turretYaw = g_missionGeometry->MoveAngleTowards(this->turretYaw, 0, 0x3C);
-	this->turretPitch = g_missionGeometry->MoveAngleTowards(this->turretPitch, 0, 0x3C);
+	this->turretYaw = g_missionGeometry->MoveAngleTowards(this->turretYaw, 0, 60);
+	this->turretPitch = g_missionGeometry->MoveAngleTowards(this->turretPitch, 0, 60);
 }
 
 // Address: 0x000EE680
@@ -756,7 +756,7 @@ void CTank::SwingBarrel() {
 		vDiff(&direction, &g_missionPlayer->playerPosition, &this->owner->position);
 		float distance = vNormalizedEx(&direction, &direction);
 		if (distance < 60.0f) {
-			if (this->timer > 0x78) {
+			if (this->timer > 120) {
 				this->swayAngle += this->swayStep;
 				this->turretYaw += this->swayStep;
 				if (this->swayAngle > DEG(60)) {
@@ -1001,7 +1001,7 @@ void CTank::TurnTurretToPlayer() {
 	PopMatrix();
 	int turn = (short)(ATan(direction.x, direction.z) - DEG(180));
 	if (turn != this->turretYaw) {
-		this->turretYaw = (short)g_missionGeometry->MoveAngleTowards(this->turretYaw, turn, 0x3C);
+		this->turretYaw = (short)g_missionGeometry->MoveAngleTowards(this->turretYaw, turn, 60);
 		if (this->owner->IsSoundHandlePlaying(this->handles[2])) {
 			this->owner->MoveSoundHandle(this->handles[2], &this->owner->position);
 		} else {
@@ -1024,7 +1024,7 @@ void CTank::TurnTurretToPlayer() {
 	} else {
 		tilt = 0;
 	}
-	this->turretPitch = g_missionGeometry->MoveAngleTowards(this->turretPitch, tilt, 0x3C);
+	this->turretPitch = g_missionGeometry->MoveAngleTowards(this->turretPitch, tilt, 60);
 }
 
 // Address: 0x000EF7C0

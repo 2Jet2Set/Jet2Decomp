@@ -51,7 +51,7 @@ DWORD __cdecl StageIndex(DWORD dwStageId) {
 			base = 0xE;
 			break;
 		}
-		return 0x10;
+		return 16;
 	case 5:
 		base = 0x11;
 		break;

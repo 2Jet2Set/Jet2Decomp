@@ -89,7 +89,7 @@ static TagData g_patcarTag = {
 
 // Address: 0x00219030
 static CarWalkParams g_patcarParams = {
-	0.055555556f, KMH(50), 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, DEG(3), 1.3333334f, 0x10, 100.0f, 0
+	0.055555556f, KMH(50), 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, DEG(3), 1.3333334f, 16, 100.0f, 0
 };
 
 // Address: 0x00219060

@@ -25,28 +25,28 @@ CTestRunPage::CTestRunPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	int page = menu->PageSelection(eROBOYPAGE_TESTRUNS);
 	this->selected = page;
 	this->previous = page;
-	this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x15);
+	this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 21);
 	if (this->sprites[0] != NULL) {
 		SET_MODEL_FLAG(this->sprites[0], eMODELFLAG_LIT, FALSE);
 	}
-	this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x19);
+	this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 25);
 	if (this->sprites[1] != NULL) {
 		SET_MODEL_FLAG(this->sprites[1], eMODELFLAG_LIT, FALSE);
 	}
-	this->sprites[2] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x17);
+	this->sprites[2] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 23);
 	if (this->sprites[2] != NULL) {
 		SET_MODEL_FLAG(this->sprites[2], eMODELFLAG_LIT, FALSE);
 	}
-	this->sprites[3] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x13);
+	this->sprites[3] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 19);
 	if (this->sprites[3] != NULL) {
 		SET_MODEL_FLAG(this->sprites[3], eMODELFLAG_LIT, FALSE);
 	}
-	this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x1C);
+	this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 28);
 	if (this->pageTitle != NULL) {
 		SET_MODEL_FLAG(this->pageTitle, eMODELFLAG_LIT, TRUE);
 		SET_MODEL_FLAG(this->pageTitle, eMODELFLAG_CULLED, FALSE);
 	}
-	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x1B);
+	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 27);
 	if (this->background != NULL) {
 		SET_MODEL_FLAG(this->background, eMODELFLAG_LIT, TRUE);
 	}

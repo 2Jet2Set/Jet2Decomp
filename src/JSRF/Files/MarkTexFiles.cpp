@@ -219,10 +219,10 @@ IndexedFile * FileManager::getMarkTex(DWORD id, DWORD y, DWORD z) {
 // Address: 0x00038DF0
 // Status: matching
 // Reads the file of the Mark texture list entry with the index (the entries
-// above 0xAF have none).
+// above 175 have none).
 BOOL FileManager::readMarkTex() {
 	char path[256];
-	if (this->markTex.index < 0xAF) {
+	if (this->markTex.index < 175) {
 		switch (this->markTexState) {
 		case eREADMARKTEXPROGRESS_READ:
 			wsprintf(path, g_grfFileNames[this->markTex.index]);

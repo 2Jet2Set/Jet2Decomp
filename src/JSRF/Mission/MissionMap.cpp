@@ -42,11 +42,11 @@ CMissionMap::CMissionMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DW
         SET_MODEL_FLAG(this->map, eMODELFLAG_LIT, TRUE);
     }
     for (int i = 0; i < 12; i++) {
-        this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, i + 0x6C);
+        this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, i + 108);
         SET_MODEL_FLAG(this->sprites[i], eMODELFLAG_LIT, TRUE);
     }
     for (int i = 12; i < 35; i++) {
-        this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, i + 0xB2);
+        this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, i + 178);
         if (this->sprites[i] != NULL) {
             SET_MODEL_FLAG(this->sprites[i], eMODELFLAG_LIT, TRUE);
         }

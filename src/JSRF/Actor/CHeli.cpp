@@ -57,7 +57,7 @@ static PointWalkParams g_heliParams = {
 
 // Address: 0x00217D3C
 static HeliRecord g_heliRecord = {
-	0x6B, 1, 250.0f, 10, 6, 1, 30, 0x5A, 0
+	107, 1, 250.0f, 10, 6, 1, 30, 90, 0
 };
 
 // Address: 0x00217D60
@@ -352,7 +352,7 @@ void CHeli::BlowUp() {
 // Hides the model after 5 frames, ends after 120.
 void CHeli::HideAfterBlast() {
 	this->counter++;
-	if (this->counter > 0x78) {
+	if (this->counter > 120) {
 		this->state = STATE_REMOVE;
 		return;
 	}

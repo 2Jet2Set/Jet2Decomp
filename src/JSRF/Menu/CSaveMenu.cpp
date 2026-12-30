@@ -48,7 +48,7 @@ void CSaveMenu::Exec0Default() {
 		break;
 	case STATE_LOADS:
 		if (!LoadSlot(this->menus[eSAVEMENU_SLOTS].cursor)) {
-			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_LOADED], 0x78, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
+			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_LOADED], 120, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 			g_lpActMan->SetGlobal(eGLOBAL_GAMELOADED, 1);
 			for (int i = 0; i < 4; i++) {
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_CHARID_P1 + i), -1);
@@ -117,8 +117,8 @@ void CreateSaveMenu(int mode, void * headers) {
 // Status: matching
 // Confirms the item under the cursor of the current menu.
 void CSaveMenu::ConfirmItem() {
-	char text[0x100];
-	char name[0x40];
+	char text[256];
+	char name[64];
 	CActBase * child;
 	switch (this->current) {
 	case eSAVEMENU_CONFIRM:

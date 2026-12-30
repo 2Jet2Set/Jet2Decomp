@@ -44,19 +44,19 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	switch (this->page) {
 	case eTESTRUN_GRAFFITI:
 		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 10);
-		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x15);
+		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 21);
 		break;
 	case eTESTRUN_TECH:
 		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 10);
-		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x19);
+		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 25);
 		break;
 	case eTESTRUN_DASH:
 		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 12);
-		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x17);
+		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 23);
 		break;
 	case eTESTRUN_FLAG:
 		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 11);
-		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x13);
+		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 19);
 		break;
 	}
 	if (this->pageTitle != NULL) {
@@ -71,7 +71,7 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 		SET_MODEL_FLAG(this->cellMarker, eMODELFLAG_LIT, FALSE);
 		SET_MODEL_FLAG(this->cellMarker, eMODELFLAG_CULLED, FALSE);
 	}
-	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x42);
+	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 66);
 	if (this->background != NULL) {
 		SET_MODEL_FLAG(this->background, eMODELFLAG_LIT, TRUE);
 	}

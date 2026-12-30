@@ -62,7 +62,7 @@ void CVersusTagCamera::InitView() {
 // CVersusTagCamera::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0022C6F4
-D3DRECT g_versusViewport = { 0, 0, 0x280, 0x1e0 };
+D3DRECT g_versusViewport = { 0, 0, 640, 480 };
 
 // Address: 0x0022C704
-D3DRECT g_screenRect = { 0, 0, 0x280, 0x1e0 };
+D3DRECT g_screenRect = { 0, 0, 640, 480 };

@@ -286,7 +286,7 @@ void CSysColiManager::QueryStage() {
 		if ((query->mask & eSURFACE_RAILS) != 0) {
 			for (int z = floorZ >> 7; z <= cellZ1; z++) {
 				for (int x = cellX0; x <= cellX1; x++) {
-					UINT cell = (z & 0x1F) * 0x20 + (x & 0x1F);
+					UINT cell = (z & 0x1F) * 32 + (x & 0x1F);
 					for (GrindPathEntry * entry = this->grindPathEntries; entry != NULL; entry = entry->next) {
 						GrindPathGroup * group = &(*entry->header)[cell];
 						if (group->grindPaths != NULL) {

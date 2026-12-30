@@ -17,7 +17,7 @@ CRibbon::CRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * 
 	: CActBase(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_TRAIN, 0, 0);
 	this->model = file->models[2];
-	this->animation = file->animations[0x12];
+	this->animation = file->animations[18];
 	this->frame = 0.0f;
 	if (firstPoint != NULL) {
 		this->points[0] = *firstPoint;

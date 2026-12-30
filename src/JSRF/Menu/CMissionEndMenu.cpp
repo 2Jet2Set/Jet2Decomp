@@ -186,7 +186,7 @@ void CMissionEndMenu::Exec0Default() {
 	case STATE_READ_PAD:
 		this->stateFrames++;
 		this->PollPad();
-		if ((this->flags & eENDOPTION_CLOSESITSELF) && this->stateFrames >= 0x1a4) {
+		if ((this->flags & eENDOPTION_CLOSESITSELF) && this->stateFrames >= 420) {
 			this->cursor = 0;
 			this->CloseMenu();
 		}

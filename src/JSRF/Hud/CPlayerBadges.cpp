@@ -162,24 +162,24 @@ void CPlayerBadges::Exec0Default() {
 				PlayerBadge * badge = &this->badges[i];
 				switch (badge->type) {
 				case eBADGE_PLAYER1:
-					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x81);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 129);
 					badge->colour = 0xFFFA9C37;
 					break;
 				case eBADGE_PLAYER2:
-					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x82);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 130);
 					badge->colour = 0xFFB4D400;
 					break;
 				case eBADGE_PLAYER3:
-					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x83);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 131);
 					badge->colour = 0xFF007DB8;
 					break;
 				case eBADGE_PLAYER4:
-					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x84);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 132);
 					badge->colour = 0xFF00AB4A;
 					break;
 				case eBADGE_COMPUTER1:
 				case eBADGE_RIVAL:
-					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x85);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 133);
 					badge->colour = 0xFFFF6400;
 					break;
 				}

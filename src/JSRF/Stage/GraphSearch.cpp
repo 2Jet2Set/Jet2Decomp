@@ -9,8 +9,8 @@ GraphSearch: finds a way through a graph of boxes, for the enemies.
 GraphSearch::GraphSearch() {
 	this->graph = NULL;
 	this->lists[0] = (int *)g_scratchPad;
-	this->lists[1] = (int *)(g_scratchPad + 0x100);
-	this->costs = (GraphCost *)(g_scratchPad + 0x200);
+	this->lists[1] = (int *)(g_scratchPad + 256);
+	this->costs = (GraphCost *)(g_scratchPad + 512);
 }
 
 // Address: 0x000BFF80
@@ -88,7 +88,7 @@ BOOL GraphSearch::RunSearch() {
 				count++;
 			}
 			i++;
-			if (count >= 0x3E) break;
+			if (count >= 62) break;
 		}
 		this->lists[this->reached][count] = -1;
 		if (best >= 0.0f) {

@@ -51,11 +51,11 @@ CPauseMap::CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 		SET_MODEL_FLAG(this->map, eMODELFLAG_LIT, TRUE);
 	}
 	for (int i = 0; i < 12; i++) {
-		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x6C + i);
+		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 108 + i);
 		SET_MODEL_FLAG(this->sprites[i], eMODELFLAG_LIT, TRUE);
 	}
 	for (int i = 12; i < 35; i++) {
-		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xB2 + i);
+		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 178 + i);
 		if (this->sprites[i] != NULL) {
 			SET_MODEL_FLAG(this->sprites[i], eMODELFLAG_LIT, TRUE);
 		}

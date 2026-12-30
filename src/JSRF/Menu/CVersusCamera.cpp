@@ -62,10 +62,10 @@ void CVersusCamera::ResetView() {
 // CVersusCamera::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0022CAF8
-D3DRECT g_menuViewport = { 0, 0, 0x280, 0x1e0 };
+D3DRECT g_menuViewport = { 0, 0, 640, 480 };
 
 
 // Address: 0x0022CB08
 D3DRECT g_menuViewportCopy = {
-	0, 0, 0x280, 0x1e0
+	0, 0, 640, 480
 };

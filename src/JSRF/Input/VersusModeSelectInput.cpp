@@ -149,7 +149,7 @@ void CVersusModeSelect::ReadStageInput() {
 					}
 					shift += 8;
 					player++;
-				} while (shift < 0x20);
+				} while (shift < 32);
 				PLAY_MENU_SOUND(eSYSSOUND_SET);
 			}
 		}
@@ -170,7 +170,7 @@ void CVersusModeSelect::ReadStageInput() {
 void CVersusModeSelect::ReadJoinInput() {
 	int index;
 	UINT shift;
-	for (index = 0, shift = 0; shift < 0x20; index++, shift += 8) {
+	for (index = 0, shift = 0; shift < 32; index++, shift += 8) {
 		if (this->players[index] != 0 && this->pads[index] == 0) {
 			this->players[index] = 0; // a defect: firstPlayer and secondPlayer keep the player
 			this->playerCount--;
@@ -278,7 +278,7 @@ int CVersusModeSelect::ReadTeamsInput() {
 		}
 		shift += 8;
 		player++;
-	} while (shift < 0x20);
+	} while (shift < 32);
 	return 0;
 moved:
 	{

@@ -264,7 +264,7 @@ float g_blendCurvePoints[11][4] = {
 
 // Address: 0x00215CC0
 ColliderCylinderPart g_playerCylinderParts[1] = {
-	{ { 0.0f, 10.0f, -60.0f }, { 0.0f, 10.0f, 10.0f }, 10.0f, { 0.0f, 0.0f, 0.0f }, 0xb, 0 }
+	{ { 0.0f, 10.0f, -60.0f }, { 0.0f, 10.0f, 10.0f }, 10.0f, { 0.0f, 0.0f, 0.0f }, 11, 0 }
 };
 
 // Address: 0x00215CF0

@@ -35,13 +35,13 @@ struct CFlameJet : CActBase {
 	int                 state;       // 0x44
 	DWORD               flags;       // 0x48
 	int                 emitFrames;       // 0x4C
-	RingEffect  effects[0x3C]; // 0x50
+	RingEffect  effects[60]; // 0x50
 	UINT                head;        // 0x6E0, where the next effect goes
 	UINT                tail;        // 0x6E4, the oldest one
 	int                 toggle;      // 0x6E8, every second frame an effect is made
 	D3DVECTOR           hit;         // 0x6EC, where it touched the stage last
 	CollisionQuery      query;       // 0x6F8
-	ColliderSphereQuery spheres[0x10]; // 0x73C, for the flames near the player
+	ColliderSphereQuery spheres[16]; // 0x73C, for the flames near the player
 
 	CFlameJet(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
 	virtual ~CFlameJet();

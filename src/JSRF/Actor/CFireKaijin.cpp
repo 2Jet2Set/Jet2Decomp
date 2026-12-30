@@ -65,7 +65,7 @@ RouteState g_fireKaijinStates[12] = {
 	&CFireKaijin::LandRight, &CFireKaijin::FlyLeft, &CFireKaijin::LandLeft, &CFireKaijin::FadeOut
 };
 
-// The nozzle's direction and place on the mesh 0xF of the model
+// The nozzle's direction and place on the mesh 15 of the model
 // Address: 0x002173A8
 static D3DVECTOR g_downNormal = { 0.0f, -1.0f, 0.0f };
 // Address: 0x002173B4
@@ -267,7 +267,7 @@ void CFireKaijin::FadeOut() {
 				this->blink = 0.0f;
 			}
 			this->blinkCount++;
-			if (this->blinkCount >= 0x2D) {
+			if (this->blinkCount >= 45) {
 				CActBase * owner = this->owner;
 				if (owner != NULL) {
 					owner->SetDelete(owner);
@@ -469,7 +469,7 @@ CFireKaijin::CFireKaijin(CMissionObject * owner) {
 	this->frame_animation = 0;
 	this->frame_overlay1 = 0;
 	this->frame_blend = 0;
-	this->animation = this->animations[0x10];
+	this->animation = this->animations[16];
 	this->overlay1 = 0;
 	this->blend = 0;
 	this->overlay2 = 0;

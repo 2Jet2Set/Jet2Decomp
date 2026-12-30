@@ -273,7 +273,7 @@ void CKigurumiPiece::Exec1Default() {
 int g_fadingModelEffects[6] = { eEFFECT_SMALLWRECK, eEFFECT_WRECK, eEFFECT_WRECK, eEFFECT_WRECK, eEFFECT_SMALLWRECK, eEFFECT_WRECK };
 
 // Address: 0x00216184
-int g_fadingModelAnimations[6] = { 0x28, 4, 0, 4, 2, 5 };
+int g_fadingModelAnimations[6] = { 40, 4, 0, 4, 2, 5 };
 
 // Address: 0x0021619C
 int g_fadingModelModels[6] = { 2, 3, 3, 4, 1, 4 };

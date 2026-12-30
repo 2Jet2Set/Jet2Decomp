@@ -8,13 +8,13 @@ CVersusTagSelect: the save data of the picked tags, the memory units, and the qu
 
 // Address: 0x00136300
 // Status: matching
-// Clears the table of the 0x118 hard disk slots (loaded and kind) and reads each of them back from the hard
+// Clears the table of the 280 hard disk slots (loaded and kind) and reads each of them back from the hard
 // disk (U:); only called with 8, the number of the hard disk.
 int CVersusTagSelect::ReadHardDiskTags(int unit) {
 	if (unit != 8) {
 		return 0;
 	}
-	for (int i = 0; i < 0x118; i++) {
+	for (int i = 0; i < 280; i++) {
 		this->loaded[i] = 0;
 		this->kind[i] = 0;
 		this->ReadTagHeader('U', 8, i);
@@ -77,7 +77,7 @@ int CVersusTagSelect::SavePicks() {
 				g_SaveData.SetSelectedTag(player, type, this->tags[player].selected[size], 1);
 				g_SaveData.SetCustomTagSelected(player, type, 1, 1);
 			} else {
-				g_SaveData.SetSelectedTag(player, type, this->tags[player].selected[size] + size * 0x1C, 1);
+				g_SaveData.SetSelectedTag(player, type, this->tags[player].selected[size] + size * 28, 1);
 				g_SaveData.SetCustomTagSelected(player, type, 0, 1);
 			}
 			type = (eTAGTYPE)(type + eTAGTYPE_S);
@@ -204,13 +204,13 @@ void CVersusTagSelect::DrawSizeMarks(int player) {
 		if (g_sizeMarkQuads[player * 5 + i]->BeginBatch() >= 0) {
 			SET_TEXTURE(0, -1);
 			g_sizeMarkVertices[0].x = g_sizeMarkRects[i].x0;
-			g_sizeMarkVertices[0].y = (float)(player * 0x66) + g_sizeMarkRects[i].y0;
+			g_sizeMarkVertices[0].y = (float)(player * 102) + g_sizeMarkRects[i].y0;
 			g_sizeMarkVertices[0].colour = colour;
 			g_sizeMarkVertices[0].specular = 0;
 			g_sizeMarkVertices[0].u = 0;
 			g_sizeMarkVertices[0].v = 0;
 			g_sizeMarkVertices[1].x = g_sizeMarkRects[i].x1;
-			g_sizeMarkVertices[1].y = (float)(player * 0x66) + g_sizeMarkRects[i].y1;
+			g_sizeMarkVertices[1].y = (float)(player * 102) + g_sizeMarkRects[i].y1;
 			g_sizeMarkVertices[1].colour = colour;
 			g_sizeMarkVertices[1].specular = 0;
 			g_sizeMarkVertices[1].u = 0;
@@ -229,7 +229,7 @@ void CVersusTagSelect::DrawSizeMarks(int player) {
 // colour, cyan once the player is done. The row of a player who is not in the game is darkened.
 void CVersusTagSelect::DrawPlayerBar(int player) {
 	if (this->players[player].number < 0) {
-		float y = (float)(player * 0x66) + 36.0f;
+		float y = (float)(player * 102) + 36.0f;
 		if (g_playerBarQuads[player]->BeginBatch() >= 0) {
 			SET_TEXTURE(0, -1);
 			g_playerBarVertices[0].y = y;
@@ -271,7 +271,7 @@ void CVersusTagSelect::DrawPlayerBar(int player) {
 	if (g_playerBarQuads[player]->BeginBatch() >= 0) {
 		SET_TEXTURE(0, -1);
 		g_playerBarVertices[0].x = g_playerBarRects[row].x0;
-		float y = (float)(player * 0x66);
+		float y = (float)(player * 102);
 		g_playerBarVertices[0].y = y + g_playerBarRects[row].y0;
 		g_playerBarVertices[0].colour = colour;
 		g_playerBarVertices[0].specular = 0;
@@ -369,7 +369,7 @@ void CVersusTagSelect::DrawTags(int player) {
 			if (g_tagQuads[player * 5 + i]->BeginBatch() >= 0) {
 				x = g_tagPagePositions[i].x;
 				y = g_tagPagePositions[i].y;
-				y += player * 0x66;
+				y += player * 102;
 				float selected = (float)this->tags[player].selected[i];
 				// the brackets count: without them the stores below come in another order
 				float u = (selected * g_tagPictureSteps[i].x) + g_tagPictureStarts[i].x;
@@ -411,7 +411,7 @@ void CVersusTagSelect::DrawTags(int player) {
 			if (g_tagQuads[player * 5 + i]->BeginBatch() >= 0) {
 				x = g_tagPagePositions[i].x;
 				y = g_tagPagePositions[i].y;
-				y += player * 0x66;
+				y += player * 102;
 				SET_TEXTURE(0, g_textureSlots.getTexIndex(g_tagTextureKeys[player * 5 + i]));
 				g_tagVertices[player][i][0].x = x;
 				g_tagVertices[player][i][0].y = y;

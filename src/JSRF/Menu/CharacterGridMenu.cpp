@@ -414,12 +414,12 @@ int CCharacterGrid::SearchNextColumn(int player, int group, BOOL forward) {
 		int cell;
 		switch (g) {
 		case 0: cell = 9; break;
-		case 1: cell = 0xF; break;
-		case 2: cell = 0x14; break;
-		case 3: cell = 0x17; break;
-		case 4: cell = 0x16; break;
-		case 5: cell = 0x13; break;
-		case 6: cell = 0xE; break;
+		case 1: cell = 15; break;
+		case 2: cell = 20; break;
+		case 3: cell = 23; break;
+		case 4: cell = 22; break;
+		case 5: cell = 19; break;
+		case 6: cell = 14; break;
 		default: cell = -1; break;
 		}
 		int found;
@@ -460,10 +460,10 @@ int CCharacterGrid::SearchNextRow(int player, int group, BOOL forward) {
 		case 0: cell = 0; break;
 		case 1: cell = 3; break;
 		case 2: cell = 8; break;
-		case 3: cell = 0xE; break;
-		case 4: cell = 0x13; break;
-		case 5: cell = 0x16; break;
-		case 6: cell = 0x17; break;
+		case 3: cell = 14; break;
+		case 4: cell = 19; break;
+		case 5: cell = 22; break;
+		case 6: cell = 23; break;
 		default: cell = -1; break;
 		}
 		int found;
@@ -501,10 +501,10 @@ int CCharacterGrid::ClaimStartCell(int rank, int slot) {
 		case 0: cell = 0; break;
 		case 1: cell = 3; break;
 		case 2: cell = 8; break;
-		case 3: cell = 0xE; break;
-		case 4: cell = 0x13; break;
-		case 5: cell = 0x16; break;
-		case 6: cell = 0x17; break;
+		case 3: cell = 14; break;
+		case 4: cell = 19; break;
+		case 5: cell = 22; break;
+		case 6: cell = 23; break;
 		default: cell = -1; break;
 		}
 		int found = this->SearchCellRight(rank, cell, SEARCH_LOOK | SEARCH_IN_LINE);
@@ -717,7 +717,7 @@ void CCharacterGrid::DrawPadPrompt(float depth) {
 				drawTextNow(170.0f, (float)row + 170.0f, depth, 0xFF000000, 0.7f, 0.8f, g_padPromptLabels[i].text);
 				break;
 			}
-			row += 0x18;
+			row += 24;
 		}
 	}
 }

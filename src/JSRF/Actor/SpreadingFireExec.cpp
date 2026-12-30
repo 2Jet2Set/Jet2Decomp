@@ -29,12 +29,12 @@ void CSpreadingFire::QueueFlameQueries() {
 				this->spheres[used].collider->parts->sphere.centre = *point;
 				g_collisionManager.addColliderSphereQuery(&this->spheres[used]);
 				used++;
-				if (used >= 0x10) {
+				if (used >= 16) {
 					break;
 				}
 			}
 			index++;
-			if (index >= 0x3C) {
+			if (index >= 60) {
 				index = 0;
 			}
 		} while (index != this->head);
@@ -76,7 +76,7 @@ void CSpreadingFire::Exec0Default() {
 		return;
 	case STATE_BURNS:
 		this->counter++;
-		if (this->counter >= 0x78) {
+		if (this->counter >= 120) {
 			this->state = STATE_ENDS;
 			this->QueueFlameQueries();
 			return;
@@ -84,7 +84,7 @@ void CSpreadingFire::Exec0Default() {
 		break;
 	case STATE_SPREADS:
 		this->counter++;
-		if (this->counter >= 0x78) {
+		if (this->counter >= 120) {
 			this->state = STATE_BURNS;
 			this->counter = 0;
 		}

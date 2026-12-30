@@ -13,11 +13,11 @@ CBallMarker, the marker of the ball.
 // Status: matching
 CBallMarker::CBallMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
-	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x103);
+	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 259);
 	if (this->sprite != NULL) {
 		SET_MODEL_FLAG(this->sprite, eMODELFLAG_LIT, TRUE);
 	}
-	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x30);
+	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 48);
 	this->frame = 0.0f;
 }
 

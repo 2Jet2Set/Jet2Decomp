@@ -135,7 +135,7 @@ void CBouncingStageObjects::Exec0Default() {
 				this->objects[i].sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 				this->objects[i].sphereQuery.mask1 = 0x800;
 				this->objects[i].sphereQuery.collider = &this->objects[i].collider;
-				this->objects[i].state = (this->objects[i].data.flags & RECORD_PART | 0x100000) >> 0x14;
+				this->objects[i].state = (this->objects[i].data.flags & RECORD_PART | 0x100000) >> 20;
 				this->objects[i].region = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].region);
 				this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].region);
 			case STATE_REST:

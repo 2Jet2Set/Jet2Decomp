@@ -38,21 +38,21 @@ CCharacterPortraits::CCharacterPortraits(CActBase * lpParent, eACTID ActID, eACT
 	this->state = STATE_NEW;
 	this->unused_0xCC = 0;
 	this->frames[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 4);
-	this->frames[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xD5);
+	this->frames[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 213);
 	for (int i = 0; i < 24; i++) {
 		if (!owner->IsItemEnabled(ePAUSEPAGE_CHARACTERS, i) && !owner->GetItemValue(ePAUSEPAGE_CHARACTERS, i)) {
 			this->portraits[i] = NULL;
 		} else {
-			this->portraits[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, owner->GetItemId(ePAUSEPAGE_CHARACTERS, i) + 0xD6);
+			this->portraits[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, owner->GetItemId(ePAUSEPAGE_CHARACTERS, i) + 214);
 			if (this->portraits[i] != NULL) {
 				SET_MODEL_FLAG(this->portraits[i], eMODELFLAG_LIT, TRUE);
 			}
 		}
 	}
-	this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x6B);
-	this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x12);
+	this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 107);
+	this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 18);
 	this->cornersFrame = 0.0f;
-	this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x80);
+	this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 128);
 	this->blend = 0.0f;
 	this->blendStep = 1.0f;
 }

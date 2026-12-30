@@ -528,7 +528,7 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 					if (i <= 4) g_collisionManager.AddIfNonZero((int *)entry->offset, entry->offset);
 					break;
 				case 3:
-					if (i >= 7 && i <= 0x12) g_collisionManager.AddIfNonZero((int *)entry->offset, entry->offset);
+					if (i >= 7 && i <= 18) g_collisionManager.AddIfNonZero((int *)entry->offset, entry->offset);
 				}
 				this->stageObjPending->pathsAndChildren[i] = (void *)entry->offset;
 			} else {
@@ -666,7 +666,7 @@ this->stageObjPending->pathsAndChildren = new void *[section->count];
 		g_drawFactory->CreateEntryList(total, 0, &this->stageObjPending->device);
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
-				ModelNode * nodes = (ModelNode *)(entry->offset + 0x10);
+				ModelNode * nodes = (ModelNode *)(entry->offset + 16);
 				RelocateModel((FileSection *)entry->offset, nodes);
 				this->stageObjPending->models[i] = new CModel;
 				SetupStageObjectModel(this->stageObjPending, i, nodes);

@@ -1283,7 +1283,7 @@ SoundBankRecord * g_bankRecordTables[57] = {
 SoundBankRecord * g_highBankRecords = g_fallbackBankRecords;
 
 // Address: 0x00224FC0
-UINT g_bank10AltSoundIds[2][4] = { { 3, 0x1e, 0x1f, 0x20 }, { 4, 0x21, 0x22, 0x23 } };
+UINT g_bank10AltSoundIds[2][4] = { { 3, 30, 31, 32 }, { 4, 33, 34, 35 } };
 
 // Address: 0x00224FE0
 char * g_soundEffectDir = "D:\\Media\\Sounds\\SE\\";

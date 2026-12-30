@@ -602,7 +602,7 @@ BOOL FileManager::readCarObj() {
 	case eREADCAROBJPROGRESS_FILLMODELS1:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
-				data = (ModelNode *)(entry->offset + 0x10);
+				data = (ModelNode *)(entry->offset + 16);
 				RelocateModel((FileSection *)entry->offset, data);
 				reader.cur->models1[i] = new CModel;
 				SET_MODEL_FLAG(reader.cur->models1[i], eMODELFLAG_SKINNED, TRUE);
@@ -632,7 +632,7 @@ BOOL FileManager::readCarObj() {
 	case eREADCAROBJPROGRESS_FILLMODELS2:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
-				data = (ModelNode *)(entry->offset + 0x10);
+				data = (ModelNode *)(entry->offset + 16);
 				RelocateModel((FileSection *)entry->offset, data);
 				reader.cur->models2[i] = new CModel;
 				reader.cur->models2[i]->Create(g_pMGameGLInterface, g_drawFactory, data);

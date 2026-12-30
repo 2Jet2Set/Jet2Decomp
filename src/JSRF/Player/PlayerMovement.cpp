@@ -276,7 +276,7 @@ void CPlayer::TakePickups() {
 							this->vsItemPicture = 0;
 						}
 						this->heldItem = this->rollVsItem();
-						this->itemDelay = 0x78;
+						this->itemDelay = 120;
 						this->PlayVsItemPickup();
 						new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_PICKUP, ePLAYERPOINT_BODY);
 					}

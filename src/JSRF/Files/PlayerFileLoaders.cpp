@@ -106,7 +106,7 @@ void FileManager::ParseSharedAnims(FileSection * file, LoadedSharedAnims * anims
 				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				FileSectionEntry * e = &section->first;
 				for (UINT j = 0; j < section->count; j++) {
-					if (j >= 0x149) {
+					if (j >= 329) {
 						break;
 					}
 					if (e->size != 0) {
@@ -179,7 +179,7 @@ void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character
 				FileSection * section = SECTION_DATA(FileSection, file, entry);
 				FileSectionEntry * e = &section->first;
 				for (UINT j = 0; j < section->count; j++) {
-					if (j >= 0x149) {
+					if (j >= 329) {
 						break;
 					}
 					if (e->size != 0) {

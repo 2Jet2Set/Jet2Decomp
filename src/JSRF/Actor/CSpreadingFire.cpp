@@ -26,7 +26,7 @@ CSpreadingFire::CSpreadingFire(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	this->direction.y = 0.0f;
 	vNormalized(&this->direction, &this->direction);
 	memset(this->flames, 0, sizeof(this->flames));
-	for (int i = 0; i < 0x3C; i++) {
+	for (int i = 0; i < 60; i++) {
 		this->flames[i].state = Flame::STATE_NEW;
 	}
 	this->flames[this->head].position = *position;
@@ -41,20 +41,20 @@ CSpreadingFire::CSpreadingFire(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	this->head++;
 	memset(&this->query, 0, sizeof(this->query));
 	this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP | eSURFACE_SLIDE | eSURFACE_WALLRIDE;
-	for (int i = 0; i < 0x10; i++) {
+	for (int i = 0; i < 16; i++) {
 		this->spheres[i].collider = g_collisionManager.createColliderSphere(&g_flameSphere);
 		this->spheres[i].mask1 = 7;
 		this->spheres[i].mask2 = 1 << eCOLLIDERTYPE_MANIKIN;
 		this->spheres[i].results = NULL;
 	}
-	this->handle = g_missionPlayer->RequestSound(eSFXFILE_E_FIRE_K, 0xE, position);
+	this->handle = g_missionPlayer->RequestSound(eSFXFILE_E_FIRE_K, 14, position);
 }
 
 // Address: 0x000DA360
 // Status: matching
 CSpreadingFire::~CSpreadingFire() {
 	StopSound(this->handle);
-	for (int i = 0; i < 0x10; i++) {
+	for (int i = 0; i < 16; i++) {
 		if (this->spheres[i].collider != NULL) {
 			g_collisionManager.freeCollider(this->spheres[i].collider);
 		}
@@ -101,16 +101,16 @@ void CSpreadingFire::AddFlame() {
 	if (IsSoundPlaying(this->handle)) {
 		g_missionPlayer->MoveRequest(this->handle, where);
 	} else {
-		this->handle = g_missionPlayer->RequestSound(eSFXFILE_E_FIRE_K, 0xE, where);
+		this->handle = g_missionPlayer->RequestSound(eSFXFILE_E_FIRE_K, 14, where);
 	}
 	this->head++;
-	if (this->head >= 0x3C) {
+	if (this->head >= 60) {
 		this->head = 0;
 	}
 	if (this->head == this->tail) {
 		this->flames[this->tail].state = Flame::STATE_NEW;
 		this->tail++;
-		if (this->tail >= 0x3C) {
+		if (this->tail >= 60) {
 			this->tail = 0;
 		}
 	}
@@ -130,12 +130,12 @@ int CSpreadingFire::PickFlame() {
 			best = index;
 			lowest = state;
 			index++;
-			if (index >= 0x3C) {
+			if (index >= 60) {
 				index = 0;
 			}
 		} else {
 			index++;
-			if (index >= 0x3C) {
+			if (index >= 60) {
 				index = 0;
 			}
 		}
@@ -151,12 +151,12 @@ int CSpreadingFire::PickFlame() {
 				best = index;
 				lowest = state;
 				index++;
-				if (index >= 0x3C) {
+				if (index >= 60) {
 					index = 0;
 				}
 			} else {
 				index++;
-				if (index >= 0x3C) {
+				if (index >= 60) {
 					index = 0;
 				}
 			}

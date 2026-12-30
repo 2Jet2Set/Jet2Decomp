@@ -449,6 +449,9 @@ function returns after it.
   multiplies by 10000.0f and by 1 / 216000 (0x94AB0, 0xDBF40). A factor such as 2.16f is a division by a speed:
   `(speed - KMH(10)) / (KMH(20) - KMH(10))` blends between the two limits of the `if` around it.
   A fraction in the player's table is a double: `KMH(0.07)` gives the original's bits, `KMH(0.07f)` one more.
+- Whole numbers are written as what they count: frames, places on the screen, places in a list, sizes in pixels, states
+  and shifts are decimal (180 frames, `640, 480`, 280 saves), as the values themselves are round only there. Masks, flags,
+  colours, character codes, keys and ids of files and stage objects, and sizes of buffers are hex.
 - Angles are integers with 0x10000 to the full turn: `int angle = ACos(c) & 0xFFFF;`. They were typed in degrees through
   a macro, `DEG(x)` in MMatrix.hpp, `((int)((x) * (65536.0f / 360.0f)))`: every angle of the game is a whole number of
   degrees, or one with a simple fraction, cut to an integer (0x38E is 5, 0x1555 is 30, 0x2AAA is 60, 0x3555 is 75), and

@@ -9,13 +9,13 @@ CVersusTagSelect: the steps of the page.
 // Address: 0x00134D70
 // Status: matching
 // Gives every player who is not in the game (number not above 0) a pick for each of the five kinds: the
-// first tag number (0 to 0x1B) that no other player has taken for a tag of the game of that kind.
+// first tag number (0 to 27) that no other player has taken for a tag of the game of that kind.
 // Tail-called by Exec0Default.
 void CVersusTagSelect::AssignFreeTags() {
 	for (int i = 0; i < 4; i++) {
 		if (this->players[i].number <= 0) {
 			for (int j = 0; j < 5; j++) {
-				for (int tag = 0; tag < 0x1C; tag++) {
+				for (int tag = 0; tag < 28; tag++) {
 					int k = 0;
 					while (k == i || this->tags[k].driveSlot[j] >= 0 || tag != this->tags[k].selected[j]) {
 						k++;

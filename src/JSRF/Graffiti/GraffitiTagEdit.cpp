@@ -247,7 +247,7 @@ void CGraffitiMenu::InputTurn() {
 				this->view.angleZ = 0x167;
 			}
 		} else if (g_activeControllerInput.heldButtonMask & ePAD_LTRIGGER) {
-			if (++this->view.angleZ > 0x167) {
+			if (++this->view.angleZ > 359) {
 				this->view.angleZ = 0;
 			}
 		}
@@ -265,13 +265,13 @@ void CGraffitiMenu::InputTurn() {
 		if (this->view.angleX < 0) {
 			this->view.angleX = 0x167;
 		}
-		if (this->view.angleX > 0x167) {
+		if (this->view.angleX > 359) {
 			this->view.angleX = 0;
 		}
 		if (this->view.angleY < 0) {
 			this->view.angleY = 0x167;
 		}
-		if (this->view.angleY > 0x167) {
+		if (this->view.angleY > 359) {
 			this->view.angleY = 0;
 		}
 		return;
@@ -480,7 +480,7 @@ void CGraffitiMenu::StepPartDesign() {
 		design--;
 		this->PlayMenuSound(eSYSSOUND_SET);
 	}
-	if (design >= 0x50) {
+	if (design >= 80) {
 		design = 0;
 	} else if (design < 0) {
 		design = 0x4F;
@@ -534,12 +534,12 @@ void CGraffitiMenu::SelectPart() {
 	}
 	if (this->selectedPart < 0) {
 		if (this->screen == eGRAFFITISCREEN_FONT) {
-			this->modelShown[0x55] = 1;
+			this->modelShown[85] = 1;
 		} else {
-			this->modelShown[0x7C] = 1;
+			this->modelShown[124] = 1;
 		}
 	} else {
-		this->modelShown[0x54] = 1;
+		this->modelShown[84] = 1;
 	}
 }
 
@@ -565,28 +565,28 @@ void CGraffitiMenu::DrawGlyphs() {
 				UINT glyph = this->parts[i].id;
 				if (glyph < eGLYPH_PICTURES) {
 					if (this->parts[i].voicingMark == eVOICINGMARK_VOICED) {
-						glyph += 0x38;
+						glyph += 56;
 					} else if (this->parts[i].voicingMark == eVOICINGMARK_HALFVOICED) {
 						if (this->parts[i].id == eGLYPH_HA) {
-							glyph = 0x94;
+							glyph = 148;
 						}
 						if (this->parts[i].id == eGLYPH_HI) {
-							glyph = 0x95;
+							glyph = 149;
 						}
 						if (this->parts[i].id == eGLYPH_FU) {
-							glyph = 0x96;
+							glyph = 150;
 						}
 						if (this->parts[i].id == eGLYPH_HE) {
-							glyph = 0x97;
+							glyph = 151;
 						}
 						if (this->parts[i].id == eGLYPH_HO) {
-							glyph = 0x98;
+							glyph = 152;
 						}
 					} else if (glyph == 0x5D) {
-						glyph = 0x5B;
+						glyph = 91;
 					}
 				} else {
-					glyph += 0x3B;
+					glyph += 59;
 				}
 				g_pMGameGLInterface->SetDepthBias(-11.0f);
 				g_glyphTextureMatrix[2] = g_glyphCells[glyph][0];
@@ -663,10 +663,10 @@ void CGraffitiMenu::DrawPart(GraffitiPart * part, GraffitiView * view) {
 			glyph = part->font * 36;
 			break;
 		case eKEYBOARDPAGE_KANA:
-			glyph = part->font * 0x3A + 0xB4;
+			glyph = part->font * 58 + 180;
 			break;
 		default:
-			glyph = 0xEE;
+			glyph = 238;
 			break;
 		}
 		int base = glyph;
@@ -678,15 +678,15 @@ void CGraffitiMenu::DrawPart(GraffitiPart * part, GraffitiView * view) {
 		this->font1Models[glyph]->Draw(0, 0);
 		this->font1Models[glyph]->entryList->ResetTextureTransform(0);
 		if (part->voicingMark == eVOICINGMARK_VOICED) {
-			this->font1Models[base + 0x5B]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
-			this->font1Models[base + 0x5B]->partTextures = keys;
-			this->font1Models[base + 0x5B]->Draw(0, 0);
-			this->font1Models[base + 0x5B]->entryList->ResetTextureTransform(0);
+			this->font1Models[base + 91]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
+			this->font1Models[base + 91]->partTextures = keys;
+			this->font1Models[base + 91]->Draw(0, 0);
+			this->font1Models[base + 91]->entryList->ResetTextureTransform(0);
 		} else if (part->voicingMark == eVOICINGMARK_HALFVOICED) {
-			this->font1Models[base + 0x5C]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
-			this->font1Models[base + 0x5C]->partTextures = keys;
-			this->font1Models[base + 0x5C]->Draw(0, 0);
-			this->font1Models[base + 0x5C]->entryList->ResetTextureTransform(0);
+			this->font1Models[base + 92]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
+			this->font1Models[base + 92]->partTextures = keys;
+			this->font1Models[base + 92]->Draw(0, 0);
+			this->font1Models[base + 92]->entryList->ResetTextureTransform(0);
 		}
 	}
 }
@@ -717,7 +717,7 @@ void CGraffitiMenu::DrawLayer() {
 	g_lpActMan->GetAction(eACTID_GRAFFITICAMERA);
 	if (g_cursorBlinkRising == 0) {
 		g_cursorBlinkLevel -= 8;
-		if (g_cursorBlinkLevel <= 0x60) {
+		if (g_cursorBlinkLevel <= 96) {
 			g_cursorBlinkRising = 1;
 		}
 	} else {
@@ -729,17 +729,17 @@ void CGraffitiMenu::DrawLayer() {
 	g_cursorBlinkFrame = (g_cursorBlinkFrame + 1) & 0x3F;
 	int sel = -1;
 	this->selectionModel = -1;
-	int model = 0x3E;
-	if (this->mode == eGRAFFITIMODE_LETTERS && g_cursorBlinkFrame < 0x30) {
+	int model = 62;
+	if (this->mode == eGRAFFITIMODE_LETTERS && g_cursorBlinkFrame < 48) {
 		switch (this->screen) {
 		case eGRAFFITISCREEN_KEYBOARD:
 			sel = this->keyboardPart;
-			model = 0x3E;
+			model = 62;
 			break;
 		case eGRAFFITISCREEN_FONT:
 		case eGRAFFITISCREEN_DESIGN:
 			sel = this->selectedPart;
-			model = 0x3F;
+			model = 63;
 			if (sel < 0) {
 				this->selectionModel = 0x5C;
 			}
@@ -749,7 +749,7 @@ void CGraffitiMenu::DrawLayer() {
 		case eGRAFFITISCREEN_TURN:
 		case eGRAFFITISCREEN_CLEAR:
 			sel = this->selectedPart;
-			model = 0x3E;
+			model = 62;
 			if (sel < 0) {
 				this->selectionModel = g_allPartsModels[this->tagSize];
 			}
@@ -772,7 +772,7 @@ void CGraffitiMenu::DrawLayer() {
 			this->DrawPart(&this->parts[i], &this->view);
 			if (i == sel) {
 				if (this->showKeyGlyph && this->keyGlyph != -1) {
-					if (g_cursorBlinkFrame < 0x30) {
+					if (g_cursorBlinkFrame < 48) {
 						PushMatrix();
 						g_pMGameGLInterface->SetDepthBias(-0.5f);
 						keys[1] = this->textures2[this->defaultTextureIndex];
@@ -814,8 +814,8 @@ void CGraffitiMenu::DrawLayer() {
 // Shows the keyboard with the key under the cursor lit.
 void CGraffitiMenu::ShowKeyboard() {
 	this->keyboardShown[0] = 1;
-	this->keyboardShown[0x45] = 1;
-	for (int i = 1; i <= 0x44; i++) {
+	this->keyboardShown[69] = 1;
+	for (int i = 1; i <= 68; i++) {
 		this->keyboard[i]->partTextures = this->keyboardKeysA[i];
 		this->keyboardShown[i] = 1;
 	}
@@ -1077,16 +1077,16 @@ DWORD g_perspectiveAngles[8] = { DEG(5), DEG(20), DEG(35), DEG(50), DEG(65), DEG
 float g_perspectiveDepths[8] = { 86.6f, 14.63f, 4.27f, 0.0f, -2.34f, -3.89f, -5.32f, -6.84f };
 
 // Address: 0x00226738
-int g_allPartsModels[5] = { 0x58, 0x58, 0x59, 0x5a, 0x5b };
+int g_allPartsModels[5] = { 88, 88, 89, 90, 91 };
 
 // Address: 0x0022674C
 UINT g_cursorBlinkLevel = 0xff;
 
 // Address: 0x00226750
-int g_keyboardLayout[3][4][18] = { { { 0x3d, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0x48, 0x48, 0x48, 0x48, 0x48, 0x40, 0x41 }, { 0x3e, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x48, 0x48, 0x48, 0x48, 0x48, 0x46, 0x42 }, { 0x3f, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x48, 0x48, 0x48, 0x48, 0x48, 0x46, 0x43 }, { 0x47, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x33, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x46, 0x44 } }, { { 0x3d, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf, 0x40, 0x41 }, { 0x3e, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x48, 0x48, 0x46, 0x42 }, { 0x3f, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b, 0x2c, 0x2d, 0x46, 0x43 }, { 0x47, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a, 0x3b, 0x3c, 0x46, 0x44 } }, { { 0x3d, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf, 0x40, 0x41 }, { 0x3e, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x46, 0x42 }, { 0x3f, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x46, 0x43 }, { 0x47, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x48, 0x46, 0x44 } } };
+int g_keyboardLayout[3][4][18] = { { { 61, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 72, 72, 72, 72, 72, 64, 65 }, { 62, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 72, 72, 72, 72, 72, 70, 66 }, { 63, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 72, 72, 72, 72, 72, 70, 67 }, { 71, 46, 47, 48, 49, 50, 51, 72, 72, 72, 72, 72, 72, 72, 72, 72, 70, 68 } }, { { 61, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 64, 65 }, { 62, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 72, 72, 70, 66 }, { 63, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 70, 67 }, { 71, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 70, 68 } }, { { 61, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 64, 65 }, { 62, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 70, 66 }, { 63, 31, 32, 33, 34, 35, 36, 37, 38, 72, 72, 72, 72, 72, 72, 72, 70, 67 }, { 71, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 70, 68 } } };
 
 // Address: 0x00226AB0
-int g_keyCodes[73][4] = { { -1, -1, -1, -1 }, { 1, 1, 0x24, 0x5e }, { 2, 2, 0x25, 0x5f }, { 3, 3, 0x26, 0x60 }, { 4, 4, 0x27, 0x61 }, { 5, 5, 0x28, 0x62 }, { 6, 6, 0x38, 0x63 }, { 7, 7, 0x39, 0x64 }, { 8, 8, 0x3a, 0x65 }, { 9, 9, 0x3b, 0x66 }, { 0xa, 0, 0x3c, 0x67 }, { 0xb, -1, 0x4a, 0x68 }, { 0xc, -1, 0x4b, 0x69 }, { 0xd, -1, 0x4c, 0x6a }, { 0xe, -1, 0x4d, 0x6b }, { 0xf, -1, 0x4e, 0x6c }, { 0x10, 0xa, 0x29, 0x6d }, { 0x11, 0xb, 0x2a, 0x6e }, { 0x12, 0xc, 0x2b, 0x6f }, { 0x13, 0xd, 0x2c, 0x70 }, { 0x14, 0xe, 0x2d, 0x71 }, { 0x15, 0xf, 0x3d, 0x72 }, { 0x16, 0x10, 0x3e, 0x73 }, { 0x17, 0x11, 0x3f, 0x74 }, { 0x18, 0x12, 0x40, 0x75 }, { 0x19, 0x13, 0x41, 0x76 }, { 0x1a, -1, 0x4f, 0x77 }, { 0x1b, -1, 0x50, 0x78 }, { 0x1c, -1, 0x51, 0x79 }, { 0x1d, -1, -1, 0x7a }, { 0x1e, -1, -1, 0x7b }, { 0x1f, 0x14, 0x2e, 0x7c }, { 0x20, 0x15, 0x2f, 0x7d }, { 0x21, 0x16, 0x30, 0x7e }, { 0x22, 0x17, 0x31, 0x7f }, { 0x23, 0x18, 0x32, 0x80 }, { 0x24, 0x19, 0x42, 0x81 }, { 0x25, 0x1a, 0x43, 0x82 }, { 0x26, 0x1b, 0x44, 0x83 }, { 0x27, 0x1c, 0x45, -1 }, { 0x28, 0x1d, 0x46, -1 }, { 0x29, -1, 0x52, -1 }, { 0x2a, -1, 0x53, -1 }, { 0x2b, -1, 0x54, -1 }, { 0x2c, -1, 0x55, -1 }, { 0x2d, -1, 0x56, -1 }, { 0x2e, 0x1e, 0x33, -1 }, { 0x2f, 0x1f, 0x34, -1 }, { 0x30, 0x20, 0x35, -1 }, { 0x31, 0x21, 0x36, -1 }, { 0x32, 0x22, 0x37, -1 }, { 0x33, 0x23, 0x47, -1 }, { 0x34, -1, 0x48, -1 }, { 0x35, -1, 0x49, -1 }, { 0x36, -1, eKEYCODE_VOICED, -1 }, { 0x37, -1, eKEYCODE_HALFVOICED, -1 }, { 0x38, -1, 0x57, -1 }, { 0x39, -1, 0x58, -1 }, { 0x3a, -1, 0x59, -1 }, { 0x3b, -1, 0x5a, -1 }, { 0x3c, -1, 0x5d, -1 }, { 0x40, eKEYCODE_KANA, eKEYCODE_KANA, eKEYCODE_KANA }, { 0x3d, eKEYCODE_LETTERS, eKEYCODE_LETTERS, eKEYCODE_LETTERS }, { 0x3e, eKEYCODE_PICTURES, eKEYCODE_PICTURES, eKEYCODE_PICTURES }, { 0x3f, eKEYCODE_PREVIOUS, eKEYCODE_PREVIOUS, eKEYCODE_PREVIOUS }, { 0x42, eKEYCODE_NEXT, eKEYCODE_NEXT, eKEYCODE_NEXT }, { 0x44, eKEYCODE_DELETE, eKEYCODE_DELETE, eKEYCODE_DELETE }, { 0x41, eKEYCODE_SPACE, eKEYCODE_SPACE, eKEYCODE_SPACE }, { 0x43, eKEYCODE_END, eKEYCODE_END, eKEYCODE_END }, { -1, -1, -1, -1 }, { -1, eKEYCODE_GAPLEFTOFKEY, eKEYCODE_GAPLEFTOFKEY, eKEYCODE_GAPLEFTOFKEY }, { -1, eKEYCODE_GAPRIGHTOFKEY, eKEYCODE_GAPRIGHTOFKEY, eKEYCODE_GAPRIGHTOFKEY }, { -1, eKEYCODE_GAP, eKEYCODE_GAP, eKEYCODE_GAP } };
+int g_keyCodes[73][4] = { { -1, -1, -1, -1 }, { 1, 1, 36, 94 }, { 2, 2, 37, 95 }, { 3, 3, 38, 96 }, { 4, 4, 39, 97 }, { 5, 5, 40, 98 }, { 6, 6, 56, 99 }, { 7, 7, 57, 100 }, { 8, 8, 58, 101 }, { 9, 9, 59, 102 }, { 10, 0, 60, 103 }, { 11, -1, 74, 104 }, { 12, -1, 75, 105 }, { 13, -1, 76, 106 }, { 14, -1, 77, 107 }, { 15, -1, 78, 108 }, { 16, 10, 41, 109 }, { 17, 11, 42, 110 }, { 18, 12, 43, 111 }, { 19, 13, 44, 112 }, { 20, 14, 45, 113 }, { 21, 15, 61, 114 }, { 22, 16, 62, 115 }, { 23, 17, 63, 116 }, { 24, 18, 64, 117 }, { 25, 19, 65, 118 }, { 26, -1, 79, 119 }, { 27, -1, 80, 120 }, { 28, -1, 81, 121 }, { 29, -1, -1, 122 }, { 30, -1, -1, 123 }, { 31, 20, 46, 124 }, { 32, 21, 47, 125 }, { 33, 22, 48, 126 }, { 34, 23, 49, 127 }, { 35, 24, 50, 128 }, { 36, 25, 66, 129 }, { 37, 26, 67, 130 }, { 38, 27, 68, 131 }, { 39, 28, 69, -1 }, { 40, 29, 70, -1 }, { 41, -1, 82, -1 }, { 42, -1, 83, -1 }, { 43, -1, 84, -1 }, { 44, -1, 85, -1 }, { 45, -1, 86, -1 }, { 46, 30, 51, -1 }, { 47, 31, 52, -1 }, { 48, 32, 53, -1 }, { 49, 33, 54, -1 }, { 50, 34, 55, -1 }, { 51, 35, 71, -1 }, { 52, -1, 72, -1 }, { 53, -1, 73, -1 }, { 54, -1, eKEYCODE_VOICED, -1 }, { 55, -1, eKEYCODE_HALFVOICED, -1 }, { 56, -1, 87, -1 }, { 57, -1, 88, -1 }, { 58, -1, 89, -1 }, { 59, -1, 90, -1 }, { 60, -1, 93, -1 }, { 64, eKEYCODE_KANA, eKEYCODE_KANA, eKEYCODE_KANA }, { 61, eKEYCODE_LETTERS, eKEYCODE_LETTERS, eKEYCODE_LETTERS }, { 62, eKEYCODE_PICTURES, eKEYCODE_PICTURES, eKEYCODE_PICTURES }, { 63, eKEYCODE_PREVIOUS, eKEYCODE_PREVIOUS, eKEYCODE_PREVIOUS }, { 66, eKEYCODE_NEXT, eKEYCODE_NEXT, eKEYCODE_NEXT }, { 68, eKEYCODE_DELETE, eKEYCODE_DELETE, eKEYCODE_DELETE }, { 65, eKEYCODE_SPACE, eKEYCODE_SPACE, eKEYCODE_SPACE }, { 67, eKEYCODE_END, eKEYCODE_END, eKEYCODE_END }, { -1, -1, -1, -1 }, { -1, eKEYCODE_GAPLEFTOFKEY, eKEYCODE_GAPLEFTOFKEY, eKEYCODE_GAPLEFTOFKEY }, { -1, eKEYCODE_GAPRIGHTOFKEY, eKEYCODE_GAPRIGHTOFKEY, eKEYCODE_GAPRIGHTOFKEY }, { -1, eKEYCODE_GAP, eKEYCODE_GAP, eKEYCODE_GAP } };
 
 // Address: 0x00258C88
 GraffitiPart g_savedParts[15] = { 0 };

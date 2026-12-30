@@ -413,7 +413,7 @@ void CHayashi::PlayKnockedBack() {
 // Plays what g_hayashiTaggedAnimations gives for the current animation.
 void CHayashi::PlayTagged() {
 	if (this->animPhase == eANIMATIONPHASE_START) {
-		for (UINT i = 0; i < 0x21; i++) {
+		for (UINT i = 0; i < 33; i++) {
 			if (this->animation == this->animations[i]) {
 				this->animation = this->animations[g_hayashiTaggedAnimations[i]];
 				break;

@@ -60,15 +60,15 @@ DWORD g_tagLevelBytesCopy[20] = {
 };
 
 // Address: 0x0022C898
-UINT g_tagSurfaceWidths[5] = { 0x20, 0x20, 0x40, 0x40, 0x80 };
+UINT g_tagSurfaceWidths[5] = { 32, 32, 64, 64, 128 };
 
 // Address: 0x0022C8AC
 TagDimensions g_tagDimensions[5] = {
-	{ 0x20, 0x20 },
-	{ 0x20, 0x20 },
-	{ 0x30, 0x20 },
-	{ 0x40, 0x20 },
-	{ 0x80, 0x20 }
+	{ 32, 32 },
+	{ 32, 32 },
+	{ 48, 32 },
+	{ 64, 32 },
+	{ 128, 32 }
 };
 
 // Address: 0x0022C8D4
@@ -90,7 +90,7 @@ UINT g_tagLevelBytes[5][4] = {
 TagSaveFile g_tagSaveFile = { "\\save.dat", 0, INVALID_HANDLE_VALUE };
 
 // Address: 0x0022C94C
-UINT g_tagTextureSizes[5] = { 0x20, 0x20, 0x40, 0x40, 0x80 };
+UINT g_tagTextureSizes[5] = { 32, 32, 64, 64, 128 };
 
 // Address: 0x0022C960
 VsRect g_sizeMarkRects[5] = {
@@ -177,27 +177,27 @@ void CVersusTagSelect::ReadKindRowInput(int player) {
 	VsPlayer * p = &this->players[player];
 	int row;
 	UINT mask = g_inputs[g_playerControllers[player]].pressedButtonMask;
-	if ((mask & ePAD_DOWN) == 0 && this->repeat[player].down <= 0x19) {
-		if ((mask & ePAD_UP) == 0 && this->repeat[player].up <= 0x19) {
-			if (!(mask & ePAD_RIGHT) && this->repeat[player].right <= 0x19) {
-				if ((mask & ePAD_LEFT) == 0 && this->repeat[player].left <= 0x19) {
+	if ((mask & ePAD_DOWN) == 0 && this->repeat[player].down <= 25) {
+		if ((mask & ePAD_UP) == 0 && this->repeat[player].up <= 25) {
+			if (!(mask & ePAD_RIGHT) && this->repeat[player].right <= 25) {
+				if ((mask & ePAD_LEFT) == 0 && this->repeat[player].left <= 25) {
 					return;
 				}
-				if (this->repeat[player].left > 0x19) {
-					this->repeat[player].left = 0x14;
+				if (this->repeat[player].left > 25) {
+					this->repeat[player].left = 20;
 				}
 				p->state = PLAYER_CONFIRM;
 				this->PlayMenuSound(eSYSSOUND_CURSOR);
 				return;
 			}
-			if (this->repeat[player].right > 0x19) {
-				this->repeat[player].right = 0x14;
+			if (this->repeat[player].right > 25) {
+				this->repeat[player].right = 20;
 			}
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
 			p->state = PLAYER_TAG;
 			return;
 		}
-		if (this->repeat[player].up > 0x19) {
+		if (this->repeat[player].up > 25) {
 			this->repeat[player].up = 0x14;
 		}
 		this->PlayMenuSound(eSYSSOUND_CURSOR);
@@ -210,7 +210,7 @@ void CVersusTagSelect::ReadKindRowInput(int player) {
 		p->type = g_kindRowTypes[entry + row * 10];
 		p->tag = -1;
 	} else {
-		if (this->repeat[player].down > 0x19) {
+		if (this->repeat[player].down > 25) {
 			this->repeat[player].down = 0x14;
 		}
 		this->PlayMenuSound(eSYSSOUND_CURSOR);
@@ -232,18 +232,18 @@ void CVersusTagSelect::ReadKindRowInput(int player) {
 void CVersusTagSelect::ReadConfirmInput(int player) {
 	UINT mask = g_inputs[g_playerControllers[player]].pressedButtonMask;
 	if ((mask & (ePAD_A | ePAD_START)) == 0) {
-		if (!(mask & ePAD_RIGHT) && this->repeat[player].right <= 0x19) {
-			if ((mask & ePAD_LEFT) == 0 && this->repeat[player].left <= 0x19) {
+		if (!(mask & ePAD_RIGHT) && this->repeat[player].right <= 25) {
+			if ((mask & ePAD_LEFT) == 0 && this->repeat[player].left <= 25) {
 				return;
 			}
-			if (this->repeat[player].left > 0x19) {
-				this->repeat[player].left = 0x14;
+			if (this->repeat[player].left > 25) {
+				this->repeat[player].left = 20;
 			}
 			this->players[player].state = PLAYER_TAG;
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		} else {
-			if (this->repeat[player].right > 0x19) {
-				this->repeat[player].right = 0x14;
+			if (this->repeat[player].right > 25) {
+				this->repeat[player].right = 20;
 			}
 			this->players[player].state = PLAYER_KIND;
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
@@ -285,22 +285,22 @@ void CVersusTagSelect::DrawPlayerRow(int player) {
 // Address: 0x00135800
 // Status: matching
 // Searches the table of the tags that were read, from the entry after `from` (before it, if `backwards`),
-// round the 0x118 entries, for one that is free (IsTagFree) and has the size `kind` (-1: any);
+// round the 280 entries, for one that is free (IsTagFree) and has the size `kind` (-1: any);
 // returns its number, or -1.
 int CVersusTagSelect::FindFreeTag(int driveSlot, UINT kind, int from, int backwards, int player) {
 	int position = from;
 	if (backwards == 0) {
 		position++;
-		if (position >= 0x118) {
+		if (position >= 280) {
 			position = 0;
 		}
 	} else {
 		position--;
 		if (position < 0) {
-			position = 0x117;
+			position = 279;
 		}
 	}
-	for (int n = 0; n < 0x118; n++) {
+	for (int n = 0; n < 280; n++) {
 		if (this->loaded[position]) {
 			if (this->IsTagFree(driveSlot, position, player) == 1 && (kind == 0xFFFFFFFF || this->kind[position] == kind)) {
 				return position;
@@ -308,13 +308,13 @@ int CVersusTagSelect::FindFreeTag(int driveSlot, UINT kind, int from, int backwa
 		}
 		if (backwards == 0) {
 			position++;
-			if (position >= 0x118) {
+			if (position >= 280) {
 				position = 0;
 			}
 		} else {
 			position--;
 			if (position < 0) {
-				position = 0x117;
+				position = 279;
 			}
 		}
 	}
@@ -331,14 +331,14 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 	VsPlayer * p = &this->players[player];
 	UINT mask = g_inputs[g_playerControllers[player]].pressedButtonMask;
 	int direction = 0;
-	if ((mask & ePAD_DOWN) || this->repeat[player].down > 0x19) {
-		if (this->repeat[player].down > 0x19) {
+	if ((mask & ePAD_DOWN) || this->repeat[player].down > 25) {
+		if (this->repeat[player].down > 25) {
 			this->repeat[player].down = 0x14;
 		}
 		direction = 1;
 		this->PlayMenuSound(eSYSSOUND_CURSOR);
-	} else if ((mask & ePAD_UP) || this->repeat[player].up > 0x19) {
-		if (this->repeat[player].up > 0x19) {
+	} else if ((mask & ePAD_UP) || this->repeat[player].up > 25) {
+		if (this->repeat[player].up > 25) {
 			this->repeat[player].up = 0x14;
 		}
 		direction = 2;
@@ -371,15 +371,15 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 			this->tags[player].driveSlot[positionKind] = driveSlot;
 		} else {
 			DWORD number = this->tags[player].selected[type];
-			for (int tries = 0; tries < 0x1C; tries++) {
+			for (int tries = 0; tries < 28; tries++) {
 				if (direction == 1) {
 					number--;
 					if ((int)number < 0) {
-						number = 0x1B;
+						number = 27;
 					}
 				} else {
 					number++;
-					if ((int)number > 0x1B) {
+					if ((int)number > 27) {
 						number = 0;
 					}
 				}
@@ -393,19 +393,19 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 			}
 		}
 	} else {
-		if (!(mask & ePAD_RIGHT) && this->repeat[player].right <= 0x19) {
-			if ((mask & ePAD_LEFT) == 0 && this->repeat[player].left <= 0x19) {
+		if (!(mask & ePAD_RIGHT) && this->repeat[player].right <= 25) {
+			if ((mask & ePAD_LEFT) == 0 && this->repeat[player].left <= 25) {
 				return;
 			}
-			if (this->repeat[player].left > 0x19) {
-				this->repeat[player].left = 0x14;
+			if (this->repeat[player].left > 25) {
+				this->repeat[player].left = 20;
 			}
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
 			p->state = PLAYER_KIND;
 			return;
 		}
-		if (this->repeat[player].right > 0x19) {
-			this->repeat[player].right = 0x14;
+		if (this->repeat[player].right > 25) {
+			this->repeat[player].right = 20;
 		}
 		p->state = PLAYER_CONFIRM;
 		this->PlayMenuSound(eSYSSOUND_CURSOR);
@@ -541,19 +541,19 @@ int CVersusTagSelect::ReadTagFile(char drive, int driveSlot, int slot) {
 		CloseHandle(hFile);
 		return 0;
 	}
-	if (size < 0x10) {
+	if (size < 16) {
 		CloseHandle(hFile);
 		return 0;
 	}
 	DWORD read;
-	memset(g_vsTagHeader, 0x20, 0x10);
-	if (!ReadFile(hFile, g_vsTagHeader, 0x10, &read, NULL)) {
+	memset(g_vsTagHeader, 32, 16);
+	if (!ReadFile(hFile, g_vsTagHeader, 16, &read, NULL)) {
 		return 0;
 	}
 	DWORD signatures[7][5];
 	memset(signatures, 0, sizeof signatures);
 	for (UINT i = 0; i < 7; i++) {
-		if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
+		if (!ReadFile(hFile, signatures[i], 20, &read, NULL)) {
 			CloseHandle(hFile);
 			return 0;
 		}
@@ -566,7 +566,7 @@ int CVersusTagSelect::ReadTagFile(char drive, int driveSlot, int slot) {
 		return 0;
 	}
 	DWORD computed[5];
-	if (XCalculateSignatureUpdate(hCalcSig, g_vsTagHeader, 0x10) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, g_vsTagHeader, 16) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		CloseHandle(hFile);
 		return 0;
@@ -629,19 +629,19 @@ int CVersusTagSelect::ReadTagHeader(char drive, int driveSlot, int slot) {
 		CloseHandle(hFile);
 		return 0;
 	}
-	if (size < 0x10) {
+	if (size < 16) {
 		CloseHandle(hFile);
 		return 0;
 	}
 	DWORD read;
-	memset(g_vsTagHeader, 0x20, 0x10);
-	if (!ReadFile(hFile, g_vsTagHeader, 0x10, &read, NULL)) {
+	memset(g_vsTagHeader, 32, 16);
+	if (!ReadFile(hFile, g_vsTagHeader, 16, &read, NULL)) {
 		return 0;
 	}
 	DWORD signatures[7][5];
 	memset(signatures, 0, sizeof signatures);
 	for (UINT i = 0; i < 1; i++) {
-		if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
+		if (!ReadFile(hFile, signatures[i], 20, &read, NULL)) {
 			CloseHandle(hFile);
 			return 0;
 		}
@@ -651,7 +651,7 @@ int CVersusTagSelect::ReadTagHeader(char drive, int driveSlot, int slot) {
 		return 0;
 	}
 	DWORD computed[5];
-	if (XCalculateSignatureUpdate(hCalcSig, g_vsTagHeader, 0x10) != ERROR_SUCCESS) {
+	if (XCalculateSignatureUpdate(hCalcSig, g_vsTagHeader, 16) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
 		CloseHandle(hFile);
 		return 0;

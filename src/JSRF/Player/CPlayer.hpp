@@ -313,7 +313,7 @@ struct CPlayerInput : CActBase {
 	int    pathGoalNode;          // 0x84, the node of the path that holds the goal
 	int    followedPlayer;        // 0x88, -1 for none
 	D3DVECTOR pathGoal;           // 0x8C
-	UINT   pathNodes[0x200];      // 0x98
+	UINT   pathNodes[512];      // 0x98
 	UINT   pathNodeCount;         // 0x898
 	float * remainingLengths; // 0x89C, by node, during the search
 	float  bestPathLength;        // 0x8A0

@@ -50,12 +50,12 @@ static TagData g_keikanTag = {
 
 // Address: 0x00217F98
 static RouteWalkerParams g_keikanWalkParams = {
-	0x12C, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 4.0f,
-	7.0f, 100.0f, 300.0f, 600.0f, 0.05f, KMH(30), 80.0f, 0x30, DEG(30), DEG(5), 0, 0x12C
+	300, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 4.0f,
+	7.0f, 100.0f, 300.0f, 600.0f, 0.05f, KMH(30), 80.0f, 48, DEG(30), DEG(5), 0, 300
 };
 
 // Address: 0x00217FF4
-static MissionStateParams g_keikanStateParams = { 0xF0, 0xB4, 0x258, 200.0f, NULL };
+static MissionStateParams g_keikanStateParams = { 240, 180, 600, 200.0f, NULL };
 
 // The places of 1 to 5 members, and last the one where the next squad of the chain follows
 // Address: 0x00218008

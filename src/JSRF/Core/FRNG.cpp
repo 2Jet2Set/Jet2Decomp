@@ -15,7 +15,7 @@ inline FRNG::FRNG() {
 // Status: matching
 UINT __fastcall StepRng(void * random) {
 	FRNG * rng = (FRNG *)random;
-	rng->state = (rng->state * 0x8D + 0x3CB) & 0x7FFF;
+	rng->state = (rng->state * 141 + 971) & 0x7FFF;
 	return rng->state;
 }
 
@@ -23,7 +23,7 @@ UINT __fastcall StepRng(void * random) {
 // Status: matching
 // Steps the generator and returns a value from 0.0 up to, but not including, 1.0.
 float FRNG::get() {
-	UINT next = (this->state * 0x8D + 0x3CB) & 0x7FFF;
+	UINT next = (this->state * 141 + 971) & 0x7FFF;
 	this->state = next;
 	return (float)next * (1.0f / 32768.0f);
 }

@@ -1084,7 +1084,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				PushMatrix();
 				this->model(0)->LoadMeshMatrix(this->attachPoints[ePLAYERPOINT_BALL].mesh);
 				TranslateCoord(&this->attachPoints[ePLAYERPOINT_BALL].position);
-				((CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xF))->Draw(NULL, 0.0f);
+				((CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 15))->Draw(NULL, 0.0f);
 				PopMatrix();
 			}
 			BOOL blend = g_alphaBlendEnabled;
@@ -1919,7 +1919,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->animationFlags = 0;
 	this->animationLocked = 0;
 	this->stageQueryRadius = 20.0f;
-	memset(&this->stageQuery, 0, 0x44);
+	memset(&this->stageQuery, 0, 68);
 	this->exitNameShown = 0;
 	this->unused_0x39C = 0;
 	this->wrongWayFrames = 0;
@@ -2973,4 +2973,4 @@ MovementStateFunc g_movementStateMethods[28] = {
 };
 
 // Address: 0x0020D918
-UINT g_holdBoneIndices[3] = { 0xc, 7, 0x10 };
+UINT g_holdBoneIndices[3] = { 12, 7, 16 };

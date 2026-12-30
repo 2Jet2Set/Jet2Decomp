@@ -35,8 +35,8 @@ void CClearScreen::ConfirmPad() {
 // Address: 0x00072C00
 // Status: matching
 // Starts what follows state current and returns its state: 1 the bars, 2 and 3 the captions, 4 the rank, 5 to
-// 10 the lines of the result (time, score, stamina, cans, items, total), 0xB and 0xC the rank roulette, 0xD
-// and 0xE the counters. After the last comes 0x10, which waits for A, or with option 0x8000 0x11, which gives
+// 10 the lines of the result (time, score, stamina, cans, items, total), 11 and 12 the rank roulette, 13
+// and 14 the counters. After the last comes 16, which waits for A, or with option 0x8000 17, which gives
 // the pad back.
 UINT CClearScreen::NextState(UINT current) {
 	UINT state = eCLEARSTATE_START;
@@ -470,8 +470,8 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		param = player->charID;
 	} else {
 		this->finishTime = 0;
-		this->playerScore = 0xA28;
-		this->staminaBonus = 0x4D8;
+		this->playerScore = 2600;
+		this->staminaBonus = 1240;
 		this->cansBonus = 0x514;
 		this->itemBonus = 300;
 		this->controllerId = 0;
@@ -675,7 +675,7 @@ void CClearScreen::Exec0Default() {
 		case eCLEARSTATE_BARS:
 			this->frameCount++;
 			if (!(this->options & eCLEAROPTION_BARSATONCE)) {
-				if (this->frameCount > 0x3C) {
+				if (this->frameCount > 60) {
 					this->frameCount = 0;
 					this->revealFlags |= eCLEARREVEAL_BARSDONE;
 					this->state = this->NextState(this->state);
@@ -866,4 +866,4 @@ inline void CClearScreen::DrawListCoveredPause(unsigned phase) {
 }
 
 // Address: 0x0020CE40
-DWORD g_dwTestRunStageIndices[4][14] = { { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0, 0xb, 0xc }, { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0, 0xb, 0xc }, { 0, 0, 1, 0, 0, 0, 2, 3, 0, 0, 4, 0, 5, 0 }, { 0, 0, 0, 1, 2, 3, 0, 0, 4, 5, 0, 0, 0, 6 } };
+DWORD g_dwTestRunStageIndices[4][14] = { { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 11, 12 }, { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 11, 12 }, { 0, 0, 1, 0, 0, 0, 2, 3, 0, 0, 4, 0, 5, 0 }, { 0, 0, 0, 1, 2, 3, 0, 0, 4, 5, 0, 0, 0, 6 } };

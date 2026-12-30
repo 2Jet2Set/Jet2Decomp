@@ -355,7 +355,7 @@ void CSquadEnemy::WaitForAnimEnd() {
 void CSquadEnemy::KeepFormation() {
 	this->WalkToPlace();
 	if (this->speed == 0.0f && this->fall == 0.0f) {
-		if (++this->stillFrames > 0x3C) {
+		if (++this->stillFrames > 60) {
 			this->flags |= eMEMBERFLAG_INAIR;
 			this->stillFrames = 0;
 		}
@@ -814,7 +814,7 @@ void CSquadEnemy::Vanish() {
 			this->blink = 0.0f;
 		}
 		this->blinkCount++;
-		if ((UINT)this->blinkCount >= 0x2D) {
+		if ((UINT)this->blinkCount >= 45) {
 			this->RemoveFromOwner();
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);

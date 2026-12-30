@@ -183,7 +183,7 @@ BOOL FileManager::readCharIcon() {
 	case eREADCHARICONPROGRESS_FILLMODELS:
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
-				ModelNode * node = (ModelNode *)(entry->offset + 0x10);
+				ModelNode * node = (ModelNode *)(entry->offset + 16);
 				RelocateModel((FileSection *)entry->offset, node);
 				this->pendingIcon->models[j] = new CModel;
 				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, node);
@@ -355,7 +355,7 @@ BOOL FileManager::readCurrentCharIcon() {
 	case eREADCURRENTCHARICONPROGRESS_FILLMODELS:
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
-				ModelNode * node = (ModelNode *)(entry->offset + 0x10);
+				ModelNode * node = (ModelNode *)(entry->offset + 16);
 				RelocateModel((FileSection *)entry->offset, node);
 				this->pendingIcon->models[j] = new CModel;
 				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, node);
@@ -512,12 +512,12 @@ void * FileManager::getSprNorm(UINT id, UINT y, UINT z) {
 // Address: 0x000348A0
 // Status: matching
 // Quality: stand-in (a dead test of the state with a goto into its block)
-// The original sets the zero that state 0x14 stores in that state; without the dead test it is set at the head of the
+// The original sets the zero that state 20 stores in that state; without the dead test it is set at the head of the
 // switch, for all states.
 // Reads the SprNorm files, those of the language or the plain ones, in steps like the character icons. The .bin has the
 // part textures, one entry per sprite, and the motions; the .dat the textures and the models. The models of the .dat's
 // second section take their part textures from the .bin, and flags, a texture and the draw mode by their index, which is
-// the game's sprite number. States 5, 8 and 0xE set the entry ahead of the section, which the original's registers show.
+// the game's sprite number. States 5, 8 and 14 set the entry ahead of the section, which the original's registers show.
 BOOL FileManager::readSprNorm() {
 	char binPath[256];
 	char datPath[256];
@@ -526,7 +526,7 @@ BOOL FileManager::readSprNorm() {
 	switch (this->sprNormReadState) {
 	case 0:
 		if (this->sprNormLoaded != NULL) {
-			this->sprNormReadState = 0x14;
+			this->sprNormReadState = 20;
 		} else {
 			this->sprNormPending = (SprNormFiles *)operator new(sizeof(SprNormFiles));
 			memset(this->sprNormPending, 0, sizeof(SprNormFiles));
@@ -628,18 +628,18 @@ BOOL FileManager::readSprNorm() {
 			strcpy(datPath, "D:\\Media\\Disp\\SprNorm.dat");
 		}
 		if (this->BeginReadFromPath(datPath, (void **)&this->sprNormFileBuf)) {
-			this->sprNormReadState = 0xB;
+			this->sprNormReadState = 11;
 		}
 		break;
 	case 0xB:
 		if (this->FinishRead()) {
 			RelocateSection(this->sprNormFileBuf);
 			this->sprNormNextSection = &(this->sprNormFileBuf)->first;
-			this->sprNormReadState = 0xD;
+			this->sprNormReadState = 13;
 		}
 		break;
 	case 0xD:
-		this->sprNormReadState = 0xE;
+		this->sprNormReadState = 14;
 	case 0xE:
 		this->sprNormSection = (FileSection *)this->sprNormNextSection->offset;
 		this->sprNormNextSection = (FileSectionEntry *)this->sprNormNextSection->next;
@@ -647,7 +647,7 @@ BOOL FileManager::readSprNorm() {
 		entry = &this->sprNormSection->first;
 		section = this->sprNormSection;
 		this->sprNormPending->textures = (DWORD *)operator new(section->count << 2);
-		this->sprNormReadState = 0xF;
+		this->sprNormReadState = 15;
 	case 0xF:
 		for (UINT j = 0; j < section->count; j++) {
 			if (entry->size != 0) {
@@ -656,10 +656,10 @@ BOOL FileManager::readSprNorm() {
 			this->sprNormPending->textureCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->sprNormReadState = 0x10;
+		this->sprNormReadState = 16;
 		break;
 	case 0x10:
-		this->sprNormReadState = 0x11;
+		this->sprNormReadState = 17;
 	case 0x11:
 		this->sprNormSection = (FileSection *)this->sprNormNextSection->offset;
 		this->sprNormNextSection = (FileSectionEntry *)this->sprNormNextSection->next;
@@ -667,7 +667,7 @@ BOOL FileManager::readSprNorm() {
 		section = this->sprNormSection;
 		entry = &section->first;
 		this->sprNormPending->models = (CModel **)operator new(section->count << 2);
-		this->sprNormReadState = 0x12;
+		this->sprNormReadState = 18;
 	case 0x12: {
 		UINT total = 0;
 		FileSectionEntry * sized = entry;
@@ -681,44 +681,44 @@ BOOL FileManager::readSprNorm() {
 		g_drawFactory->CreateEntryList(total, 0, (CBufferEntryList **)&this->sprNormPending->entryList);
 		for (UINT i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
-				ModelNode * nodes = (ModelNode *)(entry->offset + 0x10);
+				ModelNode * nodes = (ModelNode *)(entry->offset + 16);
 				RelocateModel((FileSection *)entry->offset, nodes);
 				this->sprNormPending->models[i] = new CModel;
 				switch (i) {
-				case 5: case 6: case 7: case 8: case 9: case 0xB:
-				case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22: case 0x23:
-				case 0x24: case 0x25: case 0x26: case 0x27: case 0x28: case 0x29: case 0x2A: case 0x2B:
-				case 0x2C: case 0x2D: case 0x2E: case 0x2F: case 0x30: case 0x31: case 0x32: case 0x33:
-				case 0x34: case 0x35: case 0x36: case 0x37: case 0x38:
-				case 0x3A: case 0x3B: case 0x3C: case 0x3D: case 0x3E: case 0x3F: case 0x40: case 0x41:
-				case 0x42: case 0x43: case 0x44: case 0x45: case 0x46: case 0x47: case 0x48: case 0x49:
-				case 0x4B: case 0x4C: case 0x4D: case 0x4E: case 0x4F: case 0x50: case 0x51: case 0x52:
-				case 0x53: case 0x54: case 0x55: case 0x56: case 0x57: case 0x58: case 0x59: case 0x5A:
-				case 0x5B: case 0x5C: case 0x5D: case 0x5E: case 0x5F: case 0x60: case 0x61: case 0x62:
-				case 0x63: case 0x64: case 0x65: case 0x66: case 0x67: case 0x68:
-				case 0x6C: case 0x6D: case 0x6E: case 0x6F: case 0x70: case 0x71: case 0x72: case 0x73:
-				case 0x74: case 0x75: case 0x76: case 0x77: case 0x78: case 0x79: case 0x7A:
-				case 0x7C: case 0x7D: case 0x7E: case 0x7F: case 0x80:
-				case 0x94: case 0x95: case 0x97: case 0x98: case 0x99: case 0x9A: case 0x9B:
-				case 0x9E:
-				case 0xA1: case 0xA2: case 0xA3: case 0xA4: case 0xA5: case 0xA6:
-				case 0xF4: case 0xF5: case 0xF6: case 0xF7: case 0xF8: case 0xF9:
-				case 0xFB: case 0xFC: case 0xFD: case 0x103:
+				case 5: case 6: case 7: case 8: case 9: case 11:
+				case 28: case 29: case 30: case 31: case 32: case 33: case 34: case 35:
+				case 36: case 37: case 38: case 39: case 40: case 41: case 42: case 43:
+				case 44: case 45: case 46: case 47: case 48: case 49: case 50: case 51:
+				case 52: case 53: case 54: case 55: case 56:
+				case 58: case 59: case 60: case 61: case 62: case 63: case 64: case 65:
+				case 66: case 67: case 68: case 69: case 70: case 71: case 72: case 73:
+				case 75: case 76: case 77: case 78: case 79: case 80: case 81: case 82:
+				case 83: case 84: case 85: case 86: case 87: case 88: case 89: case 90:
+				case 91: case 92: case 93: case 94: case 95: case 96: case 97: case 98:
+				case 99: case 100: case 101: case 102: case 103: case 104:
+				case 108: case 109: case 110: case 111: case 112: case 113: case 114: case 115:
+				case 116: case 117: case 118: case 119: case 120: case 121: case 122:
+				case 124: case 125: case 126: case 127: case 128:
+				case 148: case 149: case 151: case 152: case 153: case 154: case 155:
+				case 158:
+				case 161: case 162: case 163: case 164: case 165: case 166:
+				case 244: case 245: case 246: case 247: case 248: case 249:
+				case 251: case 252: case 253: case 259:
 					SET_MODEL_FLAG(this->sprNormPending->models[i], eMODELFLAG_PLAINSHADERS, TRUE);
 				}
 				switch (i) {
-				case 0x3A: case 0x90: case 0x96: case 0xFB: case 0xFC: case 0xFD: case 0x103:
+				case 58: case 144: case 150: case 251: case 252: case 253: case 259:
 					SET_MODEL_FLAG(this->sprNormPending->models[i], eMODELFLAG_SKINNED, TRUE);
 					this->sprNormPending->models[i]->shaderIndex = 3;
 				}
 				this->sprNormPending->models[i]->CreateShared(g_pMGameGLInterface, (CBufferEntryList *)this->sprNormPending->entryList, nodes);
 				this->sprNormPending->models[i]->partTextures = this->sprNormPending->partTextures[i];
 				switch (i) {
-				case 0: case 2: case 3: case 4: case 0xEE: case 0xF0:
+				case 0: case 2: case 3: case 4: case 238: case 240:
 					this->sprNormPending->models[i]->stage1Key = this->sprNormPending->textures[1];
 					this->sprNormPending->models[i]->drawMode = eMODELDRAW_BYMATERIAL;
 					break;
-				case 0x3A: case 0xFB: case 0xFC: case 0xFD: case 0x103:
+				case 58: case 251: case 252: case 253: case 259:
 					this->sprNormPending->models[i]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 				}
 				SET_MODEL_FLAG(this->sprNormPending->models[i], eMODELFLAG_CULLED, FALSE);
@@ -729,17 +729,17 @@ BOOL FileManager::readSprNorm() {
 			this->sprNormPending->modelCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
-		this->sprNormReadState = 0x13;
+		this->sprNormReadState = 19;
 		break;
 	}
-	case 0x13:
+	case 19:
 		this->sprNormLoaded = this->sprNormPending;
 		this->sprNormPending = NULL;
-		this->sprNormReadState = 0x14;
+		this->sprNormReadState = 20;
 		virtualFree(this->sprNormFileBuf);
 		this->sprNormFileBuf = NULL;
 		goto done;
-	case 0x14:
+	case 20:
 		if ((WORD)this->sprNormReadState != 0) {
 			this->sprNormReadPending = FALSE;
 			return TRUE;

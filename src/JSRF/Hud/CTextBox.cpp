@@ -131,7 +131,7 @@ void CTextBox::Exec0Default() {
 		}
 		if (this->lines[this->line].kind == TextLine::KIND_TIMED) {
 			this->counter++;
-			if (this->counter > 0x3C) {
+			if (this->counter > 60) {
 				this->AdvanceLine();
 			}
 		}
@@ -232,7 +232,7 @@ void CTextBox::LayOutLines() {
 	int lineNumber = 0;          // letters counted for the vertical position
 	int centred = 0;             // letters of the line in `centre`
 	int fieldPos;                // where the digits of the centring code go
-	char centre[0x100];
+	char centre[256];
 	while (remaining != 0) {
 		if ((this->style & STYLE_CENTRED) && pos == 0) {
 			this->lines[this->layoutLine].text[0] = '$';

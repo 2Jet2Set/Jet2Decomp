@@ -183,9 +183,9 @@ void CMissionOverlay::SetChoicesOpen(int open) {
 
 // Address: 0x000FF090
 // Status: matching
-// Adds an object of the pause map for this frame (at most 0xBF).
+// Adds an object of the pause map for this frame (at most 191).
 void CMissionOverlay::AddMapObject(UINT kind, D3DVECTOR * position) {
-	if (this->mapObjectCnt < 0xBF) {
+	if (this->mapObjectCnt < 191) {
 		this->mapObjects[this->mapObjectCnt].kind = kind;
 		this->mapObjects[this->mapObjectCnt].position.x = position->x;
 		this->mapObjects[this->mapObjectCnt].position.y = position->y;

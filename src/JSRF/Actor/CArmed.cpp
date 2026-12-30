@@ -51,12 +51,12 @@ static TagData g_armedTag = {
 
 // Address: 0x00216BF0
 static RouteWalkerParams g_armedWalkParams = {
-	0x12C, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 3.0f,
-	5.0f, 100.0f, 300.0f, 600.0f, 0.06388889f, KMH(30), 80.0f, 0x30, DEG(30), DEG(5), 0, 0xB4
+	300, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 3.0f,
+	5.0f, 100.0f, 300.0f, 600.0f, 0.06388889f, KMH(30), 80.0f, 48, DEG(30), DEG(5), 0, 180
 };
 
 // Address: 0x00216C4C
-static MissionStateParams g_armedStateParams = { 0xF0, 0xB4, 0x258, 200.0f, NULL };
+static MissionStateParams g_armedStateParams = { 240, 180, 600, 200.0f, NULL };
 
 // The places of the members of a squad of 1 to 5 (one more than the members)
 // Address: 0x00216C60

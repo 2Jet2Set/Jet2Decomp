@@ -139,7 +139,7 @@ void CPlayer::SteerHalfpipe() {
 			}
 		}
 	}
-	this->halfpipePushFrame = (UINT)(this->halfpipePushFrame + 1) % 0x78;
+	this->halfpipePushFrame = (UINT)(this->halfpipePushFrame + 1) % 120;
 }
 
 // Address: 0x00098C20
@@ -262,8 +262,8 @@ void CPlayer::UpdateHalfpipeAir() {
 			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_AIRTRICK, ePLAYERPOINT_BODY);
 			playLongVoice();
 			this->airComboTimer = 0;
-			this->minAirComboTime = 0x2D;
-			this->maxAirComboTime = 0x44;
+			this->minAirComboTime = 45;
+			this->maxAirComboTime = 68;
 			this->airAnim = ePLAYERANIMATION_JUMPFAST;
 			this->airXTricks++;
 			this->airTricks++;
@@ -282,8 +282,8 @@ void CPlayer::UpdateHalfpipeAir() {
 			airScore(eTRICK_Y);
 			playLongVoice();
 			this->airComboTimer = 0;
-			this->minAirComboTime = 0x3E;
-			this->maxAirComboTime = 0x57;
+			this->minAirComboTime = 62;
+			this->maxAirComboTime = 87;
 			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_AIRTRICK, ePLAYERPOINT_BODY);
 			this->airAnim = ePLAYERANIMATION_JUMPFAST;
 			this->airYTricks++;

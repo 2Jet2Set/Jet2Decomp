@@ -71,8 +71,8 @@ struct CVersusTagSelect : CActBase {
 	DWORD        unused_0x6C[8];                // 0x6C
 	int          hasLoadedTags;                      // 0x8C, the result of reading the hard disk tags, 0 when none is loaded
 	DWORD        unused_0x90[35];
-	BYTE         loaded[0x118];           // 0x11C, set when the tag in the slot was read
-	BYTE         kind[0x118];             // 0x234, the size of the tag in the slot
+	BYTE         loaded[280];           // 0x11C, set when the tag in the slot was read
+	BYTE         kind[280];             // 0x234, the size of the tag in the slot
 	DWORD        unused_0x34C[128];
 	VsPlayer players[4];              // 0x54C
 	PlayerTags tags[4];               // 0x62C

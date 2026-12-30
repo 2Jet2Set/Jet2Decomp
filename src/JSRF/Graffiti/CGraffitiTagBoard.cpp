@@ -21,19 +21,19 @@ void CGraffitiTagBoard::Exec0Default() {
 	menu->backIconY = 5.4f;
 	menu->backIconZ = 100.0f;
 	memset(menu->listShown, 0, sizeof(menu->listShown));
-	menu->listShown[0x0A] = 1;
-	menu->listShown[0x00] = 1;
-	menu->listShown[0x01] = 1;
-	menu->listShown[0x71] = 1;
-	menu->listShown[0x86] = 1;
-	menu->listShown[0x87] = 1;
+	menu->listShown[10] = 1;
+	menu->listShown[0] = 1;
+	menu->listShown[1] = 1;
+	menu->listShown[113] = 1;
+	menu->listShown[134] = 1;
+	menu->listShown[135] = 1;
 	picker->ShowSavedTags();
-	menu->listShown[0x72] = 1;
-	menu->listShown[0x07] = 1;
-	menu->listShown[0x6F] = 1;
-	menu->listShown[0x08] = 1;
-	menu->listShown[0x75] = 1;
-	menu->listShown[0x76] = 1;
+	menu->listShown[114] = 1;
+	menu->listShown[7] = 1;
+	menu->listShown[111] = 1;
+	menu->listShown[8] = 1;
+	menu->listShown[117] = 1;
+	menu->listShown[118] = 1;
 	switch (this->state) {
 	case STATE_START:
 		this->state = STATE_WAIT_FOR_SCAN;
@@ -198,9 +198,9 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 		colour = ((int)(menu->alpha * 255.0f) << 24) | 0xFFFFFF;
 	}
 	if (this->state != STATE_NOT_READ) {
-		menu->listShown[0x7B] = 1;
+		menu->listShown[123] = 1;
 	} else {
-		menu->listShown[0x79] = 1;
+		menu->listShown[121] = 1;
 	}
 	if (g_pMGameGLInterface->BeginScene() >= 0) {
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
@@ -208,14 +208,14 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 		if (this->state == STATE_ASK) {
 			menu->HideYesNoModels();
 			if (menu->padState == 0) {
-				menu->modelShown[0x20] = 1;
-				menu->modelShown[0x24] = 1;
+				menu->modelShown[32] = 1;
+				menu->modelShown[36] = 1;
 				if (menu->pageBoxEntry == CGraffitiMenu::ANSWER_YES) {
-					menu->modelShown[0x23] = 1;
-					menu->modelShown[0x1E] = 1;
+					menu->modelShown[35] = 1;
+					menu->modelShown[30] = 1;
 				} else {
-					menu->modelShown[0x22] = 1;
-					menu->modelShown[0x1F] = 1;
+					menu->modelShown[34] = 1;
+					menu->modelShown[31] = 1;
 				}
 				menu->RenderPictureUnlit(menu->tagSize);
 				menu->DrawPreviewQuadWithMenuAlpha(menu->tagSize);

@@ -257,7 +257,7 @@ void CPointWalker::WaitForPlayer() {
 void CPointWalker::Patrol() {
 	int count = this->counter;
 	this->counter = count + 1;
-	if (count > 0x3C) {
+	if (count > 60) {
 		this->ChooseWalkDirection();
 		this->counter = 0;
 	}

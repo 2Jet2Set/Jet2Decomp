@@ -9,7 +9,7 @@ painted.
 #include "../Core/KeyframeAnimation.hpp"
 
 // Address: 0x0021A0EC
-static ColliderSpherePart g_bodySpherePart = { { { 0.0f, 0.0f, 0.0f }, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, 0x13 };
+static ColliderSpherePart g_bodySpherePart = { { { 0.0f, 0.0f, 0.0f }, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, 19 };
 // Address: 0x0021A110
 static ColliderSphere g_placedRoboFootSphere = { &g_bodySpherePart, 1, { { 0.0f, 0.0f, 0.0f }, 1.5f } };
 
@@ -22,7 +22,7 @@ static D3DVECTOR g_placedRoboFootOffsets[4] = {
 	{ 0.846f, -12.0f, 0.4178f }
 };
 // Address: 0x0021A158
-static UINT g_placedRoboFootNodes[4] = { 5, 9, 0xD, 0x11 };
+static UINT g_placedRoboFootNodes[4] = { 5, 9, 13, 17 };
 
 // Where the bombs start, in the frame of the model
 // Address: 0x0021A168
@@ -223,7 +223,7 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 			this->models[2]->DrawAt(this->model);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 			LoadMatrix(this->model->matrices);
-			this->models[4]->Draw(this->animations[0x13], this->glowFrame);
+			this->models[4]->Draw(this->animations[19], this->glowFrame);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
@@ -269,7 +269,7 @@ void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 			this->models[2]->DrawAt(this->model);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 			LoadMatrix(this->model->matrices);
-			this->models[4]->Draw(this->animations[0x13], this->glowFrame);
+			this->models[4]->Draw(this->animations[19], this->glowFrame);
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
@@ -377,7 +377,7 @@ void CPlacedRobo::EndLaunch() {
 // State 4: launches again after 480 frames, or turns to the next side at once when a tag is being painted.
 void CPlacedRobo::WaitToLaunch() {
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
-	if (++this->counter > 0x1E0) {
+	if (++this->counter > 480) {
 		if ((float)this->animation->frames - 1.0f <= this->frame) {
 			this->state = STATE_LAUNCH_BOMBS;
 			this->animation2 = this->animations[2];
@@ -396,7 +396,7 @@ void CPlacedRobo::WaitToLaunch() {
 // Status: matching
 // State 5: after a second becomes the wreck, without effects and sounds.
 void CPlacedRobo::BecomeWreck() {
-	if (++this->counter > 0x3C) {
+	if (++this->counter > 60) {
 		this->state = 6;
 		this->flags |= eMEMBERFLAG_BEATEN;
 		this->RemoveFromOwner();
@@ -425,7 +425,7 @@ void CPlacedRobo::PoseAnimations() {
 	}
 	if (!(this->flags & FLAG_PAINTED)) {
 		AdvanceMotionFrame(this->animations[6], &this->idleFrame, 0.5f, FALSE);
-		AdvanceMotionFrame(this->animations[0x13], &this->glowFrame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->animations[19], &this->glowFrame, 0.5f, FALSE);
 	}
 }
 

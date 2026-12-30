@@ -29,19 +29,19 @@ CTutorialPage::CTutorialPage(CActBase * parent, eACTID index, UINT bitfieldValue
 	this->selected = page;
 	this->previous = page;
 	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE) == 0) {
-		this->sprites[0] = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 0x14);
-		this->sprites[1] = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 0x15);
-		this->pageTitle = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 0x13);
-		this->background = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 0x12);
-		this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x15);
-		this->overlay = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 0x16);
+		this->sprites[0] = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 20);
+		this->sprites[1] = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 21);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 19);
+		this->background = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 18);
+		this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 21);
+		this->overlay = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 22);
 	} else {
-		this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x50);
-		this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x51);
-		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x4F);
-		this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x4E);
+		this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 80);
+		this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 81);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 79);
+		this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 78);
 		this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MOTION, 5);
-		this->overlay = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x52);
+		this->overlay = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 82);
 	}
 	if (this->sprites[1] != NULL) {
 		SET_MODEL_FLAG(this->sprites[1], eMODELFLAG_LIT, FALSE);

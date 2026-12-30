@@ -34,9 +34,9 @@ CMainPage::CMainPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 		this->anim = (Motion *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MOTION, 0);
 	} else {
 		for (int i = 0; i < 6; i++) {
-			this->sprites[i] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x44 + i);
+			this->sprites[i] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 68 + i);
 		}
-		this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x43);
+		this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 67);
 		if (this->background != NULL) {
 			SET_MODEL_FLAG(this->background, eMODELFLAG_LIT, TRUE);
 		}

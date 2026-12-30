@@ -459,7 +459,7 @@ const DWORD g_materialBlendFactors[7][2] = {
 };
 
 // Address: 0x001CAF30
-const DWORD g_materialAnimPeriods[16] = { 1, 2, 4, 8, 0xf, 0x1e, 0x3c, 0x5a, 0x78, 0xb4, 0xd2, 0xf0, 0x258, 0xe10, 0x8ca0, 0x34bc0 };
+const DWORD g_materialAnimPeriods[16] = { 1, 2, 4, 8, 15, 30, 60, 90, 120, 180, 210, 240, 600, 3600, 36000, 216000 };
 
 // Address: 0x001FA1B0
 // The mesh functions by drawing kind, called by CModel::DrawMeshes and DrawMeshesAt

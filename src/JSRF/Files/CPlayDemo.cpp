@@ -41,7 +41,7 @@ void CUncoveredPauseMenu::Exec0UncoveredPause() {
 				this->ReadAllControllers();
 			}
 			this->angle += DegreesToAngle(90.0f) / 20;
-			this->highlight[this->selection] = 0x3F - (int)((Cos(this->angle) + 1.0f) * -96.0f);
+			this->highlight[this->selection] = 63 - (int)((Cos(this->angle) + 1.0f) * -96.0f);
 			this->highlight[this->selection] = ClampUnsigned(this->highlight[this->selection], 0, 0xFF);
 		}
 		break;

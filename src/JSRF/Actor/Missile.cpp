@@ -96,7 +96,7 @@ void CMissile::Exec0Default() {
 			g_missionPlayer->RequestSound(eSFXFILE_E_HARRI, 3, &this->segmentEnd);
 		}
 		TransformVertex(&this->trail[this->trailIndex], &g_missileTip);
-		if ((UINT)++this->trailIndex >= 0x5F) {
+		if ((UINT)++this->trailIndex >= 95) {
 			this->trailIndex = 0;
 		}
 		PopMatrix();
@@ -180,7 +180,7 @@ void CMissile::FlyStraight() {
 	this->segmentEnd.x = this->movedPlace.x;
 	this->segmentEnd.y = this->movedPlace.y;
 	this->segmentEnd.z = this->movedPlace.z;
-	if (++this->counter > 0x3C) {
+	if (++this->counter > 60) {
 		this->counter = 0;
 		this->state = STATE_HOME_IN;
 	}
@@ -207,7 +207,7 @@ void CMissile::FadeTrail() {
 		this->fade = 0.0f;
 	}
 	this->counter++;
-	if (this->counter > 0x3C) {
+	if (this->counter > 60) {
 		this->state = STATE_DONE;
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -291,12 +291,12 @@ void CMissile::DrawTrail() {
 	PopMatrix();
 	do {
 		PushMatrix();
-		model->LoadMeshMatrix(0x13);
+		model->LoadMeshMatrix(19);
 		StoreMatrix(&model->matrices[0]);
 		PopMatrix();
 		for (UINT mesh = 1; mesh < 20; mesh++) {
 			BOOL turn = TRUE;
-			if (drawn < 0x5E) {
+			if (drawn < 94) {
 				vDiff(&direction, &this->trail[older], &this->trail[newest]);
 				// a defect: a length is never negative, so two points in the same place count as well
 				turn = vNormalizedEx(&direction, &direction) >= 0.0f;
@@ -333,9 +333,9 @@ void CMissile::DrawTrail() {
 		}
 		model->SetShaderConstants();
 		model->DrawAt(model);
-	} while (drawn < 0x5F);
+	} while (drawn < 95);
 	PushMatrix();
-	model->LoadMeshMatrix(0x13);
+	model->LoadMeshMatrix(19);
 	this->endModel->Draw(0, 0);
 	PopMatrix();
 }
@@ -361,7 +361,7 @@ void CMissile::MoveTowardPlayer() {
 	PopMatrix();
 	vProd(&vector, &vector, this->wobble);
 	vSum(&this->segmentEnd, &this->movedPlace, &vector);
-	this->wobbleAngle += 0x36;
+	this->wobbleAngle += 54;
 	if (this->wobbleAngle >= DEG(180)) {
 		this->wobbleAngle = 0;
 		this->wobbleRoll += DEG(135) - (int)(g_fRng.get() * -DEG(90));

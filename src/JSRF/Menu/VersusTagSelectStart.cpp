@@ -39,7 +39,7 @@ CVersusTagSelect::CVersusTagSelect(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->pulse = 0.0f;
 	this->highlightFading = 0;
 	this->pulseRate = 1.0f;
-	for (int i = 0; i < 0x118; i++) {
+	for (int i = 0; i < 280; i++) {
 		this->loaded[i] = 0;
 	}
 }
@@ -97,15 +97,15 @@ void CVersusTagSelect::ResetPicks() {
 	for (int j = 0; j < 8; j++) {
 		this->unused_0x6C[j] = 0;
 	}
-	for (int k = 0; k < 0x118; k++) {
+	for (int k = 0; k < 280; k++) {
 		this->loaded[k] = 0;
 	}
 	this->hasLoadedTags = this->ReadHardDiskTags(8);
 	int i = 0;
-	while (i < 0x118 && !this->loaded[i]) {
+	while (i < 280 && !this->loaded[i]) {
 		i++;
 	}
-	if (i == 0x118) {
+	if (i == 280) {
 		this->hasLoadedTags = 0;
 	}
 	for (int player = 0; player < 4; player++) {

@@ -21,7 +21,7 @@ struct VsModeGame {
 	int count;      // 0x0C, playerCount
 	int unused_0x10;
 };
-extern VsModeGame g_vsModeGames[0x6F];
+extern VsModeGame g_vsModeGames[111];
 
 // A line of the notice that a pad is missing, by language
 struct VsModeLabel {

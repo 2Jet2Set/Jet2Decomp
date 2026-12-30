@@ -244,7 +244,7 @@ void CBenz::WaitForPlayer() {
 // Status: matching
 void CBenz::SlideAway() {
 	this->counter++;
-	if (this->counter < 0x78) {
+	if (this->counter < 120) {
 		if (this->owner->speed > 0.0f) {
 			this->position.x += this->direction.x * this->owner->speed;
 			this->position.z += this->direction.z * this->owner->speed;

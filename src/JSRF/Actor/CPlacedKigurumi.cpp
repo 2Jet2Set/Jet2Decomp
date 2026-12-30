@@ -51,8 +51,8 @@ static TagData g_placedKigurumiTag = {
 // Address: 0x00218608
 // Nothing reads it.
 PlacedEnemyConfig g_placedKigurumiConfig = {
-	0x12C, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 3.0f,
-	5.0f, 100.0f, 300.0f, 600.0f, 0.055555556f, KMH(30), 80.0f, 0x30, DEG(30), DEG(5), 0, 0xB4
+	300, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 3.0f,
+	5.0f, 100.0f, 300.0f, 600.0f, 0.055555556f, KMH(30), 80.0f, 48, DEG(30), DEG(5), 0, 180
 };
 
 // Address: 0x00218664

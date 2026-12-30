@@ -85,7 +85,7 @@ void CBlastPoint::UpdateState() {
 // State 0: waits for the player to come near, or for another place.
 void CBlastPoint::WaitForPlayer() {
 	if (this->triggered == 1) {
-		this->counter = 0xF;
+		this->counter = 15;
 		this->state = STATE_COUNT_DOWN;
 		return;
 	}
@@ -100,7 +100,7 @@ void CBlastPoint::WaitForPlayer() {
 // State 1: counts 60 frames.
 void CBlastPoint::CountDown() {
 	UINT counter = this->counter;
-	if (counter > 0x3C) {
+	if (counter > 60) {
 		this->state = STATE_EXPLODE;
 		return;
 	}

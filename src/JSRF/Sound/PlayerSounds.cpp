@@ -56,11 +56,11 @@ void CPlayer::StopLoopSounds() {
 // Status: matching
 void CPlayer::playShortVoice() {
 	UINT roll = playerRNG(100);
-	if (roll < 0x21) {
+	if (roll < 33) {
 		playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_SHORT1, &this->position);
 		return;
 	}
-	if (roll < 0x42) {
+	if (roll < 66) {
 		playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_SHORT2, &this->position);
 		return;
 	}
@@ -72,19 +72,19 @@ void CPlayer::playShortVoice() {
 // Status: matching
 void CPlayer::playShortOrLongVoice() {
 	UINT roll = playerRNG(100);
-	if (roll < 0x14) {
+	if (roll < 20) {
 		playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_SHORT1, &this->position);
 		return;
 	}
-	if (roll < 0x28) {
+	if (roll < 40) {
 		playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_SHORT2, &this->position);
 		return;
 	}
-	if (roll < 0x3C) {
+	if (roll < 60) {
 		playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_SHORT3, &this->position);
 		return;
 	}
-	if (roll < 0x50) {
+	if (roll < 80) {
 		playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_LONG1, &this->position);
 		return;
 	}
@@ -102,11 +102,11 @@ void CPlayer::PlayLargeTagVoice() {
 // Status: matching
 void CPlayer::playLongVoice() {
 	UINT roll = playerRNG(100);
-	if (roll < 0x21) {
+	if (roll < 33) {
 		playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_LONG1, &this->position);
 		return;
 	}
-	if (roll < 0x42) {
+	if (roll < 66) {
 		playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_LONG2, &this->position);
 		return;
 	}
@@ -158,7 +158,7 @@ void CPlayer::PlayHurtVoice() {
 // Address: 0x000A20A0
 // Status: matching
 void CPlayer::PlaySlamVoice() {
-	if (playerRNG(100) < 0x32) {
+	if (playerRNG(100) < 50) {
 		playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_SLAM1, &this->position);
 		return;
 	}
@@ -237,10 +237,10 @@ void CPlayer::PlaySkateSound(int kind) {
 			}
 			switch (this->stageAttribute) {
 			case 2:
-				playSound((UINT)this->commonSfxFileID, 0x1B, &this->position);
+				playSound((UINT)this->commonSfxFileID, 27, &this->position);
 				return;
 			case 6:
-				playSound((UINT)this->commonSfxFileID, 0x1C, &this->position);
+				playSound((UINT)this->commonSfxFileID, 28, &this->position);
 				return;
 			default:
 				playSound((UINT)this->commonSfxFileID, ePLAYERSOUND_SKATE, &this->position);
@@ -458,7 +458,7 @@ void CPlayer::UpdateWallrideFrame() {
 // Status: matching
 int CPlayer::UpdateWallride() {
 	if (this->ramTimer > 0) {
-		if (this->ramTimer > 0x12) {
+		if (this->ramTimer > 18) {
 			this->speedForwards += 1.0f / 90.72f;
 		} else {
 			this->speedForwards -= 1.0f / 38.88f;

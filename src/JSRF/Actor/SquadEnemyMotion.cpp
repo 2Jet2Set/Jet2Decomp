@@ -9,7 +9,7 @@ How CSquadEnemy moves, aims, finds the floor and is pushed, and its animations.
 
 // Address: 0x002162F8
 // What PlayTagged plays for each animation of the file
-static int g_squadEnemyTaggedAnimations[0x28] = { 0, 1, 32, 32, 32, 32, 32, 32, 32, 32, 0, 0, 1, 1, 32, 32, 32, 32, 32, 32, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 32, 1, 1, 1, 1, 32, 32, 32 };
+static int g_squadEnemyTaggedAnimations[40] = { 0, 1, 32, 32, 32, 32, 32, 32, 32, 32, 0, 0, 1, 1, 32, 32, 32, 32, 32, 32, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 32, 1, 1, 1, 1, 32, 32, 32 };
 
 // Address: 0x000C9420
 // Status: matching
@@ -1086,7 +1086,7 @@ void CSquadEnemy::PlayTagged() {
 			}
 			i++;
 			entry++;
-		} while (i < 0x28);
+		} while (i < 40);
 		this->frame = 0.0f;
 		this->animationPhase = eANIMATIONPHASE_PLAYS;
 		return;

@@ -227,7 +227,7 @@ UINT g_playerPadGlobalIds[4] = { 0x1bc, 0x1bd, 0x1be, 0x1bf };
 
 // Address: 0x0020CE20
 D3DRECT g_screenRects[2] = {
-	{ 0, 0, 0x280, 0x1e0 }, { 0, 0, 0x280, 0x1e0 }
+	{ 0, 0, 640, 480 }, { 0, 0, 640, 480 }
 };
 
 // Address: 0x002577D8

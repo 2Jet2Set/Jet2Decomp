@@ -92,7 +92,7 @@ CBall::CBall(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->params = &g_ballParams;
 	this->hitCount = 0;
 	this->lastPlayerId = -1;
-	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xF);
+	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 15);
 	this->shadowModel = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_SHADOWMODEL, 0);
 	memset(&this->movementQuery, 0, sizeof(this->movementQuery));
 	this->movementQuery.mask = eSURFACEMASK_ALL;

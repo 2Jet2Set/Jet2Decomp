@@ -113,7 +113,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 		this->regionHandle = g_stageRegions.FindRegion(&origin, this->regionHandle);
 		PopMatrix();
 		if (this->hasReflection != 0) {
-			this->reflectionTexture = g_textureSlots.CreateRenderTargetKey(0x100);
+			this->reflectionTexture = g_textureSlots.CreateRenderTargetKey(256);
 			new CReflectionCamera(this, eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_DRAWFIRST));
 			ReflectionVertex vertices[4] = {
 				{ -25.0f, 0.0f, -25.0f, 0x80FFFFFF, 0.0f, 0.0f },

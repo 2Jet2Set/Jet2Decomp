@@ -27,7 +27,7 @@ void CRobo::RunPhase() {
 			PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->pose, 0, this->overlayMotion, this->overlayFrame);
 		}
 		AdvanceMotionFrame(this->animations[6], &this->idleFrame, 0.5f, FALSE);
-		AdvanceMotionFrame(this->animations[0x13], &this->glowFrame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->animations[19], &this->glowFrame, 0.5f, FALSE);
 	}
 }
 
@@ -36,7 +36,7 @@ void CRobo::RunPhase() {
 // Phase 0: walks, from the start of the animation.
 void CRobo::PlayWalk() {
 	if (this->phaseStep == 0) {
-		this->motion = this->animations[0x12];
+		this->motion = this->animations[18];
 		this->motionFrame = 0.0f;
 		this->phaseStep = 1;
 	} else {
@@ -49,7 +49,7 @@ void CRobo::PlayWalk() {
 // Phase 1: walks on.
 void CRobo::KeepWalking() {
 	if (this->phaseStep == 0) {
-		this->motion = this->animations[0x12];
+		this->motion = this->animations[18];
 		this->phaseStep = 1;
 	} else {
 		AdvanceMotionFrame(this->motion, &this->motionFrame, 0.5f, FALSE);
@@ -61,8 +61,8 @@ void CRobo::KeepWalking() {
 // Phase 2: blends from the walk to the attack in a second.
 void CRobo::BlendToAttack() {
 	if (this->phaseStep == 0) {
-		this->motion = this->animations[0x12];
-		this->blendMotion = this->animations[0x11];
+		this->motion = this->animations[18];
+		this->blendMotion = this->animations[17];
 		this->blendFrame = 0.0f;
 		this->blendWeight = 0.0f;
 		this->phaseStep = 1;
@@ -79,7 +79,7 @@ void CRobo::BlendToAttack() {
 // Phase 3: attacks.
 void CRobo::PlayAttack() {
 	if (this->phaseStep == 0) {
-		this->motion = this->animations[0x11];
+		this->motion = this->animations[17];
 		this->motionFrame = 0.0f;
 		this->phaseStep = 1;
 	} else {
@@ -92,8 +92,8 @@ void CRobo::PlayAttack() {
 // Phase 4: blends from the attack to the walk in a second.
 void CRobo::BlendToWalk() {
 	if (this->phaseStep == 0) {
-		this->motion = this->animations[0x11];
-		this->blendMotion = this->animations[0x12];
+		this->motion = this->animations[17];
+		this->blendMotion = this->animations[18];
 		this->blendFrame = 0.0f;
 		this->blendWeight = 0.0f;
 		this->phaseStep = 1;

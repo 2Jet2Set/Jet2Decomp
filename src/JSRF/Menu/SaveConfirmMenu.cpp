@@ -21,11 +21,11 @@ CSaveConfirmMenu::CSaveConfirmMenu(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->message = -1;
 	this->selected = menu->GetMenuCursor(eSAVEMENU_CONFIRM);
 	this->previous = this->selected;
-	this->buttons[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x9A);
+	this->buttons[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 154);
 	if (this->buttons[0] != NULL) {
 		SET_MODEL_FLAG(this->buttons[0], eMODELFLAG_LIT, FALSE);
 	}
-	this->buttons[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x9B);
+	this->buttons[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 155);
 	if (this->buttons[1] != NULL) {
 		SET_MODEL_FLAG(this->buttons[1], eMODELFLAG_LIT, FALSE);
 	}

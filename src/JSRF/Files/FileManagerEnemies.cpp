@@ -441,5 +441,5 @@ int g_EnemySoundFileMap[24] = {
 
 
 // Address: 0x001EC430
-int g_enemyEffectFiles[24] = { 7, 0xd, 0xc, 7, 8, 8, 9, 0x12, 0xa, 0x13, 0x14, 0x15, 0xe, 0x16, -1, 0x10, 0xb, 0xf, 0x11, 0x17, -1, -1, 0x18, 0 };
+int g_enemyEffectFiles[24] = { 7, 13, 12, 7, 8, 8, 9, 18, 10, 19, 20, 21, 14, 22, -1, 16, 11, 15, 17, 23, -1, -1, 24, 0 };
 

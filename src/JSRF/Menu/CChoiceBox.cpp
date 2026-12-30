@@ -42,16 +42,16 @@ CChoiceBox::CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	*this->choice = CHOICE_NO;
 	for (int i = 0; i < 10; i++) {
 		this->repeats[i].count = 0;
-		this->repeats[i].delay = 0xF;
+		this->repeats[i].delay = 15;
 	}
 	this->repeats[eREPEAT_STICKUP].count = -1;
 	this->repeats[eREPEAT_STICKDOWN].count = -1;
 	this->repeats[eREPEAT_STICKRIGHT].count = -1;
 	this->repeats[eREPEAT_STICKLEFT].count = -1;
 	if (inGarage == 0) {
-		this->firstChoice = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x48);
-		this->secondChoice = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x49);
-		this->frame = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x4A);
+		this->firstChoice = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 72);
+		this->secondChoice = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 73);
+		this->frame = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 74);
 	} else {
 		this->firstChoice = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 8);
 		this->secondChoice = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 9);

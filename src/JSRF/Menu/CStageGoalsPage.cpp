@@ -28,13 +28,13 @@ CStageGoalsPage::CStageGoalsPage(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	this->unused_0xF8 = 0;
 	this->unused_0xFC = 0;
 	this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 4);
-	this->graffitiBand = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x9F);
-	this->linesBand = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xA0);
-	this->title = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xA1);
+	this->graffitiBand = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 159);
+	this->linesBand = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 160);
+	this->title = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 161);
 	for (int i = 0; i < 5; i++) {
-		this->lines[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xA2 + i);
+		this->lines[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 162 + i);
 	}
-	this->arrows = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x9E);
+	this->arrows = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 158);
 	if (this->arrows != NULL) {
 		SET_MODEL_FLAG(this->arrows, eMODELFLAG_LIT, TRUE);
 	}
@@ -42,10 +42,10 @@ CStageGoalsPage::CStageGoalsPage(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	if (this->clearedStamp != NULL) {
 		SET_MODEL_FLAG(this->clearedStamp, eMODELFLAG_LIT, TRUE);
 	}
-	this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x6B);
-	this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x12);
+	this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 107);
+	this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 18);
 	this->frame = 0.0f;
-	this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x80);
+	this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 128);
 	this->unused_0xD4 = 0;
 	this->unused_0xD8 = 1.0f;
 	this->unused_0xDC = 0.5f;

@@ -14,7 +14,7 @@ CEventCamera::CEventCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	CDrawBase(lpParent, ActID, ActFlag) {
 	memset(&this->unused_0x98, 0, sizeof(CEventCamera) - sizeof(CDrawBase));
 	this->fov = DEG(75);
-	new CSunFlareSpawner(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x64);
+	new CSunFlareSpawner(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 100);
 	PauseAllSounds(1);
 	memset(&this->from, 0, sizeof(D3DVECTOR));
 	memset(&this->to, 0, sizeof(D3DVECTOR));

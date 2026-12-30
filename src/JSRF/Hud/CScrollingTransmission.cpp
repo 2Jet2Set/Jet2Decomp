@@ -42,20 +42,20 @@ CScrollingTransmission::CScrollingTransmission(CActBase * lpParent, eACTID ActID
 	g_lpActMan->GetGlobal(eGLOBAL_VERSUSPLAYERS);
 	int cameras = g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED);
 	this->view.x2 = 0x246;
-	this->view.x1 = 0x6B;
+	this->view.x1 = 107;
 	this->x = 582.0f;
 	if (cameras > 2) {
 		this->y = 225.0f;
 		this->offsetY = -24.0f;
-		this->view.y1 = 0xE1;
+		this->view.y1 = 225;
 		this->view.y2 = 0x100;
 	} else {
 		this->y = 408.0f;
 		this->offsetY = -42.1f;
-		this->view.y1 = 0x198;
+		this->view.y1 = 408;
 		this->view.y2 = 0x1B7;
 	}
-	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xEE);
+	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 238);
 	if (this->sprite != NULL) {
 		SET_MODEL_FLAG(this->sprite, eMODELFLAG_LIT, TRUE);
 		SET_MODEL_FLAG(this->sprite, eMODELFLAG_CULLED, FALSE);
@@ -122,7 +122,7 @@ void CScrollingTransmission::RequestRow(int index, int character, UINT flagsLeft
 	this->nextFlagsLeft = flagsLeft;
 	this->nextPriority = g_transmissionTable[index].priority;
 	this->state = STATE_LEAVES;
-	playVoiceLine(0x39);
+	playVoiceLine(57);
 	PauseVoiceLine(0);
 }
 
@@ -136,7 +136,7 @@ UINT CScrollingTransmission::GetPriority() {
 // Status: matching
 // Where the player's name ("$p") stands in the text of a row that has one.
 int CScrollingTransmission::NamePosition(int index) {
-	char buffer[0x100];
+	char buffer[256];
 	int result = NAME_NONE;
 	int name = -1;
 	DJKTransmissionInfo * row = &g_transmissionTable[index];
@@ -343,7 +343,7 @@ float CScrollingTransmission::CopyRowText(int characterIndex) {
 	if (g_transmissionTable[this->row].text == NULL) {
 		return 0.0f;
 	}
-	char buffer[0x100];
+	char buffer[256];
 	memset(buffer, 0, sizeof(buffer));
 	char * src = g_transmissionTable[this->row].text;
 	char c = *src;
@@ -365,7 +365,7 @@ float CScrollingTransmission::CopyRowText(int characterIndex) {
 				float nameWidth = 0.0f;
 				while (*p != 0) {
 					UINT u = *p & 0xFF;
-					if (u < 0x80) {
+					if (u < 128) {
 						nameWidth += 21.0f;
 						p++;
 					} else {
@@ -402,7 +402,7 @@ float CScrollingTransmission::CopyRowText(int characterIndex) {
 		dst[strlen(g_transmissionTable[FlagsLeftLine(this->flagsLeft)].text) - 6] = 0;
 	}
 	int length = strlen(buffer);
-	if ((UINT)length < 0x100 && this->text == NULL) {
+	if ((UINT)length < 256 && this->text == NULL) {
 		this->text = new char[length + 1];
 		strcpy(this->text, buffer);
 	}

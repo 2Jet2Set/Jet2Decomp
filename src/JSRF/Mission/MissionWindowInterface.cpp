@@ -37,7 +37,7 @@ void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on
 	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (on != 0) {
-			if (entry < 0x17) {
+			if (entry < 23) {
 				if (window == NULL) {
 					return;
 				}

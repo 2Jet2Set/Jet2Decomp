@@ -75,7 +75,7 @@ struct CVersusModeSelect : CActBase {
 	Motion * motion;               // 0x2C0
 	CModel * model;                  // 0x2C4, moved by motion
 	float            frame;                // 0x2C8
-	CQuadBatch *   quads[0x3A];          // 0x2CC
+	CQuadBatch *   quads[58];          // 0x2CC
 	DWORD            created;              // 0x3B4, the quads are made
 	DWORD            players[4];           // 0x3B8
 	int              firstPlayer;            // 0x3C8

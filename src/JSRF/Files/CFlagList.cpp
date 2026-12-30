@@ -56,7 +56,7 @@ CFlagList::CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, Missio
 		PopMatrix();
 	}
 
-	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0x10);
+	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 16);
 	this->modelMotion = FileGet(eFILETYPE_MISC, 0, eMISCDATA_MOTION, 7);
 }
 

@@ -46,16 +46,16 @@ void __stdcall readInput(void) {
 			BIT(a, 31)) << 1 | BIT(a, 23)) << 1 | BIT(b, 7)) << 1 | BIT(a, 15)) << 1 | BIT(a, 7)) << 1 | BIT(c, 15)) << 1 | BIT(c, 7));
 		int hat = pad->hat; // in hundredths of a degree
 		if (hat != -1) {
-			if (hat <= 0x1194 || hat >= 0x7B0C) {
+			if (hat <= 4500 || hat >= 31500) {
 				down |= ePAD_UP;
 			}
-			if (hat >= 0x34BC && hat <= 0x57E4) {
+			if (hat >= 13500 && hat <= 22500) {
 				down |= ePAD_DOWN;
 			}
-			if (hat >= 0x57E4 && hat <= 0x7B0C) {
+			if (hat >= 22500 && hat <= 31500) {
 				down |= ePAD_LEFT;
 			}
-			if (hat >= 0x1194 && hat <= 0x34BC) {
+			if (hat >= 4500 && hat <= 13500) {
 				down |= ePAD_RIGHT;
 			}
 		}

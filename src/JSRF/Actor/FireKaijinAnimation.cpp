@@ -331,7 +331,7 @@ void CFireKaijin::PlayLandLeft() {
 // Plays what g_fireKaijinTaggedAnimations gives for the current animation.
 void CFireKaijin::PlayTagged() {
 	if (this->animationPhase == eANIMATIONPHASE_START) {
-		for (UINT i = 0; i < 0x17; i++) {
+		for (UINT i = 0; i < 23; i++) {
 			if (this->animation == this->animations[i]) {
 				this->animation = this->animations[g_fireKaijinTaggedAnimations[i]];
 				break;

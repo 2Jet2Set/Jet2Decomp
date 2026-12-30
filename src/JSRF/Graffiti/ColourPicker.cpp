@@ -40,7 +40,7 @@ void CGraffitiMenu::CreateColourPicker() {
 		g_pickerQuads = NULL;
 	}
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
-	this->pickerKey = g_textureSlots.CreateBlankTextureKey(0x100);
+	this->pickerKey = g_textureSlots.CreateBlankTextureKey(256);
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->pickerKey), eSURFACETYPE_TEXTURE,
 			(CSurface **)&g_pickerSurface);
@@ -52,7 +52,7 @@ void CGraffitiMenu::CreateColourPicker() {
 		for (UINT column = 0; column < 16; column++) {
 			for (UINT y = 0; y < 10; y++) {
 				for (UINT x = 0; x < 10; x++) {
-					UINT offset = row * 0x2800 + y * 0x400 + column * 0x28 + x * 4;
+					UINT offset = row * 10240 + y * 1024 + column * 40 + x * 4;
 					this->pixels[offset + 2] = g_pickerColours[colour];
 					this->pixels[offset + 1] = g_pickerColours[colour + 1];
 					this->pixels[offset + 0] = g_pickerColours[colour + 2];
@@ -64,7 +64,7 @@ void CGraffitiMenu::CreateColourPicker() {
 	}
 	for (UINT y = 0; y < 10; y++) {
 		for (UINT x = 0; x < 10; x++) {
-			UINT offset = y * 0x400 + x * 4 + 0x320;
+			UINT offset = y * 1024 + x * 4 + 800;
 			if (g_pickerCursorMask[y * 10 + x] != 0) {
 				this->pixels[offset + 2] = 0xFF;
 				this->pixels[offset + 1] = 0xFF;
@@ -80,10 +80,10 @@ void CGraffitiMenu::CreateColourPicker() {
 	}
 	UINT left = 0;
 	for (UINT glyph = 0; glyph < 5; glyph++) {
-		for (UINT y = 0; y < 0x18; y++) {
-			for (UINT x = left; x < left + 0x18; x++) {
-				UINT offset = 0x32000 + y * 0x400 + x * 4;
-				if (g_brushShapes[glyph * 0x18 + y][x - left] != 0) {
+		for (UINT y = 0; y < 24; y++) {
+			for (UINT x = left; x < left + 24; x++) {
+				UINT offset = 204800 + y * 1024 + x * 4;
+				if (g_brushShapes[glyph * 24 + y][x - left] != 0) {
 					this->pixels[offset + 2] = 0xFF;
 					this->pixels[offset + 1] = 0xFF;
 					this->pixels[offset + 0] = 0xFF;
@@ -96,11 +96,11 @@ void CGraffitiMenu::CreateColourPicker() {
 				}
 			}
 		}
-		left += 0x18;
+		left += 24;
 	}
 	for (UINT y = 0; y < 20; y++) {
 		for (UINT x = 0; x < 20; x++) {
-			UINT offset = y * 0x400 + x * 4 + 0xCB20;
+			UINT offset = y * 1024 + x * 4 + 52000;
 			if (g_pickerFrameMask[y * 20 + x] == 0) {
 				this->pixels[offset + 2] = this->colourR;
 				this->pixels[offset + 1] = this->colourG;
@@ -219,7 +219,7 @@ void CGraffitiMenu::DrawColourPickerCursor() {
 	this->pixels = locked;
 	for (UINT y = 0; y < 10; y++) {
 		for (UINT x = 0; x < 10; x++) {
-			offset = y * 0x400 + x * 4 + 0x320;
+			offset = y * 1024 + x * 4 + 800;
 			if (g_pickerCursorMask[y * 10 + x] != 0) {
 				this->pixels[offset + 2] = this->blinkR;
 				this->pixels[offset + 1] = this->blinkG;
@@ -235,7 +235,7 @@ void CGraffitiMenu::DrawColourPickerCursor() {
 	}
 	for (UINT y = 0; y < 20; y++) {
 		for (UINT x = 0; x < 20; x++) {
-			offset = y * 0x400 + x * 4 + 0xCB20;
+			offset = y * 1024 + x * 4 + 52000;
 			if (g_pickerFrameMask[y * 20 + x] == 0) {
 				this->pixels[offset + 2] = this->colourR;
 				this->pixels[offset + 1] = this->colourG;
@@ -250,7 +250,7 @@ void CGraffitiMenu::DrawColourPickerCursor() {
 		}
 	}
 	g_pickerSurface->Unlock();
-	if (++this->pickerBlink > 0x24) {
+	if (++this->pickerBlink > 36) {
 		this->pickerBlink = 0;
 	}
 }

@@ -109,7 +109,7 @@ void CManikin::Place() {
 // Status: matching
 void CManikin::LieAhead() {
 	this->counter++;
-	if (this->counter > 0xF0) {
+	if (this->counter > 240) {
 		this->phase = eANIMATIONPHASE_START;
 		this->counter = 0;
 		this->state = STATE_GET_UP_AHEAD;
@@ -122,7 +122,7 @@ void CManikin::LieAhead() {
 // Status: matching
 void CManikin::LieBehind() {
 	this->counter++;
-	if (this->counter > 0xF0) {
+	if (this->counter > 240) {
 		this->phase = eANIMATIONPHASE_START;
 		this->counter = 0;
 		this->state = STATE_GET_UP_BEHIND;

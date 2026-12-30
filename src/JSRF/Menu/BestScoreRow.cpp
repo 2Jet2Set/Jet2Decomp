@@ -34,12 +34,12 @@ CBestScoreRow::CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->position.z = 1220.0f;
 	this->state = STATE_NEW;
 	this->unused_0xD4 = 0;
-	this->rowFrame = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, this->row + 0xE);
+	this->rowFrame = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, this->row + 14);
 	if (this->rowFrame != NULL) {
 		SET_MODEL_FLAG(this->rowFrame, eMODELFLAG_LIT, FALSE);
 		SET_MODEL_FLAG(this->rowFrame, eMODELFLAG_CULLED, FALSE);
 	}
-	this->portrait = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, g_charPortraitIds[this->character] + 0x1D);
+	this->portrait = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, g_charPortraitIds[this->character] + 29);
 	if (this->portrait != NULL) {
 		SET_MODEL_FLAG(this->portrait, eMODELFLAG_LIT, FALSE);
 		SET_MODEL_FLAG(this->portrait, eMODELFLAG_CULLED, FALSE);

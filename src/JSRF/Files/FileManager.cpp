@@ -28,7 +28,7 @@ static DWORD * g_customTagPixels = 0;
 DWORD * g_customTagFileBuf = 0;
 
 // Address: 0x001EDE50
-DWORD playerTagIDsPerChapter[11][4][5] = { { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x91, 0x92, 0x93, 0x94, 0x95 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x91, 0x92, 0x93, 0x94, 0x95 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x13, 0x2f, 0x4a, 0x59, 0x77 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x91, 0x92, 0x93, 0x94, 0x95 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } } };
+DWORD playerTagIDsPerChapter[11][4][5] = { { { 0, 28, 56, 84, 112 }, { 1, 29, 57, 85, 113 }, { 2, 30, 58, 86, 114 }, { 3, 31, 59, 87, 115 } }, { { 0, 28, 56, 84, 112 }, { 140, 141, 142, 143, 144 }, { 24, 52, 77, 90, 124 }, { 3, 31, 59, 87, 115 } }, { { 0, 28, 56, 84, 112 }, { 140, 141, 142, 143, 144 }, { 24, 52, 77, 90, 124 }, { 3, 31, 59, 87, 115 } }, { { 0, 28, 56, 84, 112 }, { 140, 141, 142, 143, 144 }, { 24, 52, 77, 90, 124 }, { 3, 31, 59, 87, 115 } }, { { 0, 28, 56, 84, 112 }, { 140, 141, 142, 143, 144 }, { 24, 52, 77, 90, 124 }, { 13, 32, 65, 88, 117 } }, { { 0, 28, 56, 84, 112 }, { 1, 29, 57, 85, 113 }, { 2, 30, 58, 86, 114 }, { 3, 31, 59, 87, 115 } }, { { 0, 28, 56, 84, 112 }, { 145, 146, 147, 148, 149 }, { 24, 52, 77, 90, 124 }, { 13, 32, 65, 88, 117 } }, { { 0, 28, 56, 84, 112 }, { 145, 146, 147, 148, 149 }, { 24, 52, 77, 90, 124 }, { 13, 32, 65, 88, 117 } }, { { 0, 28, 56, 84, 112 }, { 19, 47, 74, 89, 119 }, { 24, 52, 77, 90, 124 }, { 13, 32, 65, 88, 117 } }, { { 0, 28, 56, 84, 112 }, { 145, 146, 147, 148, 149 }, { 24, 52, 77, 90, 124 }, { 13, 32, 65, 88, 117 } }, { { 0, 28, 56, 84, 112 }, { 1, 29, 57, 85, 113 }, { 2, 30, 58, 86, 114 }, { 3, 31, 59, 87, 115 } } };
 
 // Address: 0x001EE1C0
 char * g_chapterPressFileNames[11] = {
@@ -215,7 +215,7 @@ char * g_MarkPressTextFilenames[150] = {
 };
 
 // Address: 0x001EE470
-UINT g_defaultTagIds[4][5] = { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } };
+UINT g_defaultTagIds[4][5] = { { 0, 28, 56, 84, 112 }, { 1, 29, 57, 85, 113 }, { 2, 30, 58, 86, 114 }, { 3, 31, 59, 87, 115 } };
 
 // The width and height of each tag size, then a position (x, y) for each; no code reads it
 struct TagLayout {
@@ -224,7 +224,7 @@ struct TagLayout {
 };
 // Address: 0x001EE4C0
 TagLayout g_tagLayout = {
-	{ { 0x80, 0x80 }, { 0x80, 0x80 }, { 0x180, 0x100 }, { 0x200, 0x100 }, { 0x400, 0x100 } },
+	{ { 128, 128 }, { 128, 128 }, { 384, 256 }, { 512, 256 }, { 1024, 256 } },
 	{ { 896.0f, 0.0f }, { 896.0f, 128.0f }, { 512.0f, 0.0f } }
 };
 
@@ -406,7 +406,7 @@ BOOL FileManager::ReadCustomTagFile(UINT id) {
 		CloseHandle(hFile);
 		return FALSE;
 	}
-	if (size < 0x10) {
+	if (size < 16) {
 		CloseHandle(hFile);
 		return FALSE;
 	}
@@ -429,7 +429,7 @@ BOOL FileManager::ReadCustomTagFile(UINT id) {
 	DWORD signatures[7][5];
 	memset(signatures, 0, sizeof signatures);
 	for (UINT i = 0; i < 7; i++) {
-		if (!ReadFile(hFile, signatures[i], 0x14, &read, NULL)) {
+		if (!ReadFile(hFile, signatures[i], 20, &read, NULL)) {
 			CloseHandle(hFile);
 			return FALSE;
 		}
@@ -801,7 +801,7 @@ void FileManager::BuildListModels(FileSection * file) {
 			ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
 			RelocateModel(sub, data);
 			menu->listModels[i] = new CModel;
-			if (i != 0 && i != 2 && i != 3 && i != 4 && i != 5 && i != 6 && (i < 0x19 || i > 0x34)) {
+			if (i != 0 && i != 2 && i != 3 && i != 4 && i != 5 && i != 6 && (i < 25 || i > 52)) {
 				SET_MODEL_FLAG(menu->listModels[i], eMODELFLAG_PLAINSHADERS, TRUE);
 				menu->listModels[i]->alphaOverride = 1.0f;
 			}
@@ -848,7 +848,7 @@ void FileManager::BuildModels(FileSection * file) {
 			ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
 			RelocateModel(sub, data);
 			menu->models[i] = new CModel;
-			if (i < 0x5E && i != 0x30) {
+			if (i < 94 && i != 48) {
 				SET_MODEL_FLAG(menu->models[i], eMODELFLAG_PLAINSHADERS, TRUE);
 				menu->models[i]->alphaOverride = 1.0f;
 			}
@@ -1048,7 +1048,7 @@ void FileManager::SetFont1Bins(FileSection * file) {
 
 // Address: 0x0002E9D0
 // Status: matching
-// Takes the textures of the menu from their file: four single ones, then the entries 0x27 to 0x76, 0x77 to
+// Takes the textures of the menu from their file: four single ones, then the entries 39 to 118, 119 to
 // 0xC6 and the rest as arrays.
 void FileManager::ParseMarkTextures(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
@@ -1081,27 +1081,27 @@ void FileManager::ParseMarkTextures(FileSection * file) {
 					menu->backgroundTextures[3] = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 				}
 				break;
-			case 0x1A:
+			case 26:
 				if (cur->size > 0) {
 					menu->backgroundTextures[0] = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 				}
 				break;
-			case 0xD:
+			case 13:
 				if (cur->size > 0) {
 					menu->backgroundTextures[1] = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 				}
 				break;
-			case 0x25:
+			case 37:
 				if (cur->size > 0) {
 					menu->backgroundTextures[2] = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 				}
 				break;
 			default:
 				if (cur->size > 0) {
-					if (i >= 0x27 && i <= 0x76) {
+					if (i >= 39 && i <= 118) {
 						*out5DC = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 						out5DC++;
-					} else if (i >= 0x77 && i <= 0xC6) {
+					} else if (i >= 119 && i <= 198) {
 						*out49C = g_textureSlots.ParseTexture(SECTION_DATA(void, file, cur));
 						out49C++;
 					} else {

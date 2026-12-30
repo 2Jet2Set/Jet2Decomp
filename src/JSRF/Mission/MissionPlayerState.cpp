@@ -13,7 +13,7 @@ MissionPlayerState: where the player is and was, and the sounds that the mission
 // Status: matching
 MissionPlayerState::MissionPlayerState() {
 	this->playerBox = -1;
-	for (int i = 0; i < 0x1d; i++) {
+	for (int i = 0; i < 29; i++) {
 		this->lists[i] = NULL;
 	}
 	this->random = new FRNG;
@@ -28,7 +28,7 @@ MissionPlayerState::MissionPlayerState() {
 // Status: matching
 // Of each list only the first node is freed: a mission object frees its own when it is deleted.
 MissionPlayerState::~MissionPlayerState() {
-	for (int i = 0; i < 0x1d; i++) {
+	for (int i = 0; i < 29; i++) {
 		SAFE_DELETE_ARRAY(this->lists[i]);
 	}
 	delete this->random;
@@ -68,7 +68,7 @@ void MissionPlayerState::PlayRequests() {
 
 // Address: 0x000C0FE0
 // Status: matching
-// The entry of a sound, made when there is none (at most 0x40): -1 when full.
+// The entry of a sound, made when there is none (at most 64): -1 when full.
 UINT MissionPlayerState::FindOrAddSoundRequest(int sound) {
 	SoundRequest * entry = this->entries;
 	UINT i;
@@ -78,7 +78,7 @@ UINT MissionPlayerState::FindOrAddSoundRequest(int sound) {
 		}
 	}
 	UINT count = this->entryCount;
-	if (count < 0x40) {
+	if (count < 64) {
 		this->entryCount = count + 1;
 		entry = &this->entries[count];
 		entry->sound = sound;

@@ -53,15 +53,15 @@ static TagData g_hayashiTag = {
 
 // Address: 0x00217930
 static RouteWalkerParams g_hayashiParams = {
-	0x12C, KMH(30), KMH(35), KMH(5), KMH(0.5f), KMH(2), 250.0f, 100.0f, 100.0f, 100.0f, 10.0f, 10.0f,
-	100.0f, 300.0f, 600.0f, 0.05f, KMH(30), 100.0f, 60, DEG(30), DEG(10), 0x4650, 0x5A
+	300, KMH(30), KMH(35), KMH(5), KMH(0.5f), KMH(2), 250.0f, 100.0f, 100.0f, 100.0f, 10.0f, 10.0f,
+	100.0f, 300.0f, 600.0f, 0.05f, KMH(30), 100.0f, 60, DEG(30), DEG(10), 18000, 90
 };
 
 // How CChainAttack leads him
 
 // Address: 0x0021798C
 static HayashiAttackParams g_hayashiAttackParams = {
-	0x6B, 1, 250.0f, 6, 0x30, 1, 0x30, 0x5A, 0
+	107, 1, 250.0f, 6, 48, 1, 48, 90, 0
 };
 
 // Address: 0x002179B0
@@ -73,7 +73,7 @@ static ColliderSpherePart g_hayashiColliderParts[2] = {
 // Address: 0x002179F8
 static ColliderSphere g_hayashiCollider = { g_hayashiColliderParts, 2, { { 0.0f, 9.0f, 0.0f }, 9.0f } };
 
-// The gun's muzzle on the mesh 0xF of the model
+// The gun's muzzle on the mesh 15 of the model
 
 // Address: 0x00217A10
 D3DVECTOR g_shotOffset = { 0.14f, -5.32f, -1.1f };
@@ -174,7 +174,7 @@ CHayashi::CHayashi(CMissionObject * owner) {
 	this->animations = file->animations;
 	this->index1 = 4;
 	this->index2 = 6;
-	this->index3 = 0xB;
+	this->index3 = 11;
 	this->viewSphere = this->models[0]->wholeMesh->sphere;
 	this->state = STATE_PLACE_AT_START;
 	this->lastAnimation = ANIMATION_STAND;
@@ -184,7 +184,7 @@ CHayashi::CHayashi(CMissionObject * owner) {
 	this->frame = 0.0f;
 	this->frameOverlay = 0.0f;
 	this->frameBlend = 0.0f;
-	this->animation = this->animations[0x13];
+	this->animation = this->animations[19];
 	this->pose1 = NewAnimation(this->animations[0], 1);
 	this->pose2 = NewAnimation(this->animations[0], 1);
 	this->pose3 = NewAnimation(this->animations[0], 1);
@@ -715,7 +715,7 @@ void CHayashi::EndChase() {
 		this->ReactToBodyHit();
 		return;
 	}
-	if ((int)this->owner->timer >= 0xB4) {
+	if ((int)this->owner->timer >= 180) {
 		this->owner->flags &= ~eOBJECTFLAG_INCHASE;
 		this->state = STATE_LOCATE_IN_GRAPH;
 		this->owner->flags &= ~eOBJECTFLAG_CHASES;
@@ -977,7 +977,7 @@ void CHayashi::StartFatalFall() {
 	this->MoveAtSpeed();
 	UINT animation = this->animationState;
 	this->state = STATE_FATAL_FALL;
-	if (animation >= 0xD && animation <= 0x12) {
+	if (animation >= 13 && animation <= 18) {
 		this->animationState = ANIMATION_FALL_BACKWARD;
 	} else {
 		this->animationState = ANIMATION_FALL_FORWARD;
@@ -1036,7 +1036,7 @@ void CHayashi::Vanish() {
 			this->blink = 0.0f;
 		}
 		this->blinkCount++;
-		if (this->blinkCount >= 0x2D) {
+		if (this->blinkCount >= 45) {
 			CActBase * owner = this->owner;
 			if (owner != NULL) {
 				owner->SetDelete(owner);

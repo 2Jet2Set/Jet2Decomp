@@ -128,7 +128,7 @@ void __stdcall RelocateCameraMotion(CameraAnim * anim) {
 // Allocates size bytes aligned to 16; the pointer to the block is kept in front of them.
 void * __stdcall AllocAligned16(UINT size) {
 	void * result = NULL;
-	void * block = operator new(size + 0x14);
+	void * block = operator new(size + 20);
 	if (block != NULL) {
 		void * aligned = (void *)(((DWORD)block + 0x13) & ~0xF);
 		((void **)aligned)[-1] = block;
@@ -167,10 +167,10 @@ CMessageBox::CMessageBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, ch
 	this->state = 0;
 	this->timer = 0;
 	if (!(flags & eMESSAGEFLAG_NOBOX)) {
-		this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xFA);
-		this->sprites[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x69);
-		this->sprites[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x6A);
-		this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x11);
+		this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 250);
+		this->sprites[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 105);
+		this->sprites[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 106);
+		this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 17);
 		this->frame = 0.0f;
 	}
 	if (this->sprites[0] == NULL) {

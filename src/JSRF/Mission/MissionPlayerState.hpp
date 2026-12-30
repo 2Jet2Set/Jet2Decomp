@@ -34,7 +34,7 @@ struct MissionObjectNode {
 
 struct MissionPlayerState {
 	int            playerBox;       // 0x00, the box of the graph that the player is in, -1 for none
-	MissionObjectNode * lists[0x1d]; // 0x04, by eMISSIONOBJECTKIND
+	MissionObjectNode * lists[29]; // 0x04, by eMISSIONOBJECTKIND
 	FRNG *         random;         // 0x78
 	D3DVECTOR      playerPosition;       // 0x7C
 	D3DVECTOR      prevPosition;       // 0x88, a frame before
@@ -49,7 +49,7 @@ struct MissionPlayerState {
 	void *         tagModel;       // 0xCC, a CModel, the mark on what can be tagged
 	Motion *        tagMotion;
 	float          tagFrame;
-	SoundRequest entries[0x40];  // 0xD8
+	SoundRequest entries[64];  // 0xD8
 	UINT           entryCount;      // 0x6D8
 
 	MissionPlayerState();

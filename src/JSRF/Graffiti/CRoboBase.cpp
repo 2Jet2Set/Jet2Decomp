@@ -67,14 +67,14 @@ void CRoboBase::MakeRails() {
 	source.nodes = (GrindPathNode *)g_scratchPad;
 	source.flags = 0;
 	if (this->roboKind == 0) {
-		UINT types[5] = { 0xC, 0xB, 6, 6, 0xB };
+		UINT types[5] = { 12, 11, 6, 6, 11 };
 		do {
 			source.nodeCnt = types[i];
 			this->rails[i] = g_collisionManager.MakeRail(&source, -1);
 			i++;
 		} while (i < 5);
 	} else {
-		UINT types[2] = { 0xB, 0x15 };
+		UINT types[2] = { 11, 21 };
 		do {
 			source.nodeCnt = types[i];
 			this->rails[i] = g_collisionManager.MakeRail(&source, -1);
@@ -156,7 +156,7 @@ void CRoboBase::RemoveTags() {
 void CRoboBase::RefreshTags(CModel * model) {
 	PushMatrix();
 	if (this->tags[0] != -1) {
-		model->LoadMeshMatrix(0x12);
+		model->LoadMeshMatrix(18);
 		g_missionGeometry->RefreshTagPosition(this->tags[0]);
 	}
 	model->LoadMeshMatrix(0);
@@ -204,7 +204,7 @@ void CRoboBase::SetModelPaint(CModel * model) {
 void CRoboBase::DrawTags(CModel * model) {
 	PushMatrix();
 	if (this->tags[0] != -1) {
-		model->LoadMeshMatrix(0x12);
+		model->LoadMeshMatrix(18);
 		g_missionGeometry->DrawTagMarker(this->tags[0]);
 	}
 	model->LoadMeshMatrix(0);
@@ -599,23 +599,23 @@ int g_roboRailMeshes0[12] = {
 
 // Address: 0x00219FDC
 int g_roboRailMeshes1[11] = {
-	0xb, 0xb, 0xa, 0xa, 0, 0, 0, 2,
+	11, 11, 10, 10, 0, 0, 0, 2,
 	2, 3, 3
 };
 
 // Address: 0x0021A008
 int g_roboRailMeshes2[6] = {
-	0xb, 0xb, 0xa, 0xa, 0, 0
+	11, 11, 10, 10, 0, 0
 };
 
 // Address: 0x0021A020
 int g_roboRailMeshes3[6] = {
-	0xf, 0xf, 0xe, 0xe, 0, 0
+	15, 15, 14, 14, 0, 0
 };
 
 // Address: 0x0021A038
 int g_roboRailMeshes4[12] = {
-	0xf, 0xf, 0xe, 0xe, 0, 0, 0, 6,
+	15, 15, 14, 14, 0, 0, 0, 6,
 	6, 7, 7, 0
 };
 
@@ -623,7 +623,7 @@ int g_roboRailMeshes4[12] = {
 int g_roboRailMeshes5[21] = {
 	7, 7, 6, 6, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0,
-	0, 0xe, 0xe, 0xf, 0xf
+	0, 14, 14, 15, 15
 };
 
 // Address: 0x0021A0BC

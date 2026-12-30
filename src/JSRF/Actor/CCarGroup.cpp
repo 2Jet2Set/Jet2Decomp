@@ -71,7 +71,7 @@ void CCarGroup::MakeTrackCurves() {
 				copy[j].y = source[j].position.y;
 				copy[j].z = source[j].position.z;
 			}
-			MakeLinearCurve(copy, 0x10, this->tracks[i]->entryCount, &this->curves[i]);
+			MakeLinearCurve(copy, 16, this->tracks[i]->entryCount, &this->curves[i]);
 		}
 	}
 }

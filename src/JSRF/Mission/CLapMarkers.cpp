@@ -118,7 +118,7 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		}
 		break;
 	}
-	this->frame = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8F);
+	this->frame = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 143);
 	if (this->frame != NULL) {
 		SET_MODEL_FLAG(this->frame, eMODELFLAG_LIT, TRUE);
 		SET_MODEL_FLAG(this->frame, eMODELFLAG_CULLED, FALSE);
@@ -163,27 +163,27 @@ void CLapMarkers::Exec0Default() {
 		for (int i = 0; i < 4; i++) {
 			switch (this->kinds[i]) {
 			case eBADGE_PLAYER1:
-				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x88);
+				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 136);
 				this->colours[i] = 0xFFFA9C37;
 				break;
 			case eBADGE_PLAYER2:
-				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x89);
+				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 137);
 				this->colours[i] = 0xFFB4D400;
 				break;
 			case eBADGE_PLAYER3:
-				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8A);
+				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 138);
 				this->colours[i] = 0xFF007DB8;
 				break;
 			case eBADGE_PLAYER4:
-				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8B);
+				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 139);
 				this->colours[i] = 0xFF00AB4A;
 				break;
 			case eBADGE_COMPUTER1:
-				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8C);
+				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 140);
 				this->colours[i] = 0xFFFF6400;
 				break;
 			case eBADGE_COMPUTER2:
-				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8D);
+				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 141);
 				this->colours[i] = 0xFF00FFFF;
 				break;
 			}
@@ -242,24 +242,24 @@ void CLapMarkers::Exec0Default() {
 			}
 			if (this->layout == 0) {
 				this->yOffset = -18.7013f;
-				this->animations[0] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x22);
-				this->iconAnims[0] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x1A);
-				this->animations[1] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x23);
-				this->iconAnims[1] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x1B);
-				this->animations[2] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x24);
-				this->iconAnims[2] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x1C);
-				this->animations[3] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x25);
-				this->iconAnims[3] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x1D);
+				this->animations[0] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 34);
+				this->iconAnims[0] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 26);
+				this->animations[1] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 35);
+				this->iconAnims[1] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 27);
+				this->animations[2] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 36);
+				this->iconAnims[2] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 28);
+				this->animations[3] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 37);
+				this->iconAnims[3] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 29);
 			} else if (this->layout == 1) {
 				this->yOffset = 0.0f;
-				this->animations[0] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x1E);
-				this->iconAnims[0] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x16);
-				this->animations[1] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x1F);
-				this->iconAnims[1] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x17);
-				this->animations[2] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x20);
-				this->iconAnims[2] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x18);
-				this->animations[3] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x21);
-				this->iconAnims[3] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x19);
+				this->animations[0] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 30);
+				this->iconAnims[0] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 22);
+				this->animations[1] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 31);
+				this->iconAnims[1] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 23);
+				this->animations[2] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 32);
+				this->iconAnims[2] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 24);
+				this->animations[3] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 33);
+				this->iconAnims[3] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 25);
 			}
 			for (int i = 0; i < 4; i++) {
 				if (this->kinds[i] != eBADGE_NONE) {

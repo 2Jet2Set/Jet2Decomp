@@ -277,10 +277,10 @@ void CRoboyMenuFull::FillTutorialItems() {
 			this->items[eROBOYPAGE_TUTORIAL][i].value = -1;
 		}
 		for (i = 0; i < 13; i++) {
-			if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, 0x1A0 + i - 0x20)) {
+			if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, 416 + i - 32)) {
 				this->items[eROBOYPAGE_MAIN][eROBOYITEM_TUTORIAL].enabled = TRUE;
 				this->items[eROBOYPAGE_TUTORIAL][i].enabled = TRUE;
-				if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, 0x1A0 + i)) {
+				if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, 416 + i)) {
 					this->items[eROBOYPAGE_TUTORIAL][i].value = 1;
 				} else {
 					this->items[eROBOYPAGE_TUTORIAL][i].value = 0;

@@ -47,7 +47,7 @@ CVersusModeSelect::CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG
 	}
 	this->secondPlayer = this->firstPlayer = -1;
 	this->motion = (Motion *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MOTION, 0);
-	this->model = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 0xD);
+	this->model = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 13);
 	this->frame = 0.0f;
 }
 
@@ -110,10 +110,10 @@ void CVersusModeSelect::MergePadButtons() {
 
 // Address: 0x00138070
 // Status: matching
-// Makes the 0x3A quad objects, once.
+// Makes the 58 quad objects, once.
 void CVersusModeSelect::MakeQuads() {
 	if (this->created == 0) {
-		for (int i = 0; i < 0x3A; i++) {
+		for (int i = 0; i < 58; i++) {
 			g_drawFactory->CreateQuadBatch(1, 0, (CQuadBatch * *)&this->quads[i]);
 		}
 		this->created = 1;
@@ -124,7 +124,7 @@ void CVersusModeSelect::MakeQuads() {
 // Status: matching
 // Releases them.
 void CVersusModeSelect::ReleaseQuads() {
-	for (int i = 0; i < 0x3A; i++) {
+	for (int i = 0; i < 58; i++) {
 		SAFE_RELEASE(this->quads[i]);
 	}
 	this->created = 0;
@@ -133,57 +133,57 @@ void CVersusModeSelect::ReleaseQuads() {
 // Address: 0x00138100
 // Status: matching
 // Lays out the rectangles of the 28 buttons of the page: 2 and 5 across the top, 3 and 3 and 3 on the
-// right, 4 and 4 below and 4 along the bottom, each as wide as a step less 0x25 (0x29 and 0x5E steps).
+// right, 4 and 4 below and 4 along the bottom, each as wide as a step less 37 (41 and 94 steps).
 void CVersusModeSelect::LayoutButtons() {
 	UINT x;
 	int i;
-	for (x = 0x68, i = 0; x < 0xB2; x += 0x25, i++) {
-		this->rects[i].x0 = x - 0x25;
-		this->rects[i].y0 = 0x4A;
+	for (x = 104, i = 0; x < 178; x += 37, i++) {
+		this->rects[i].x0 = x - 37;
+		this->rects[i].y0 = 74;
 		this->rects[i].x1 = x;
-		this->rects[i].y1 = 0x6F;
+		this->rects[i].y1 = 111;
 	}
-	for (x = 0x68, i = 2; x < 0x121; x += 0x25, i++) {
-		this->rects[i].x0 = x - 0x25;
-		this->rects[i].y0 = 0xAF;
+	for (x = 104, i = 2; x < 289; x += 37, i++) {
+		this->rects[i].x0 = x - 37;
+		this->rects[i].y0 = 175;
 		this->rects[i].x1 = x;
-		this->rects[i].y1 = 0xD4;
+		this->rects[i].y1 = 212;
 	}
-	for (x = 0x135, i = 7; x < 0x1B0; x += 0x29, i++) {
-		this->rects[i].x0 = x - 0x25;
-		this->rects[i].y0 = 0x108;
+	for (x = 309, i = 7; x < 432; x += 41, i++) {
+		this->rects[i].x0 = x - 37;
+		this->rects[i].y0 = 264;
 		this->rects[i].x1 = x;
-		this->rects[i].y1 = 0x12D;
+		this->rects[i].y1 = 301;
 	}
-	for (x = 0x135, i = 10; x < 0x1B0; x += 0x29, i++) {
-		this->rects[i].x0 = x - 0x25;
-		this->rects[i].y0 = 0x130;
+	for (x = 309, i = 10; x < 432; x += 41, i++) {
+		this->rects[i].x0 = x - 37;
+		this->rects[i].y0 = 304;
 		this->rects[i].x1 = x;
-		this->rects[i].y1 = 0x155;
+		this->rects[i].y1 = 341;
 	}
-	for (x = 0x1AF, i = 13; x < 0x22A; x += 0x29, i++) {
-		this->rects[i].x0 = x - 0x25;
-		this->rects[i].y0 = 0x130;
+	for (x = 431, i = 13; x < 554; x += 41, i++) {
+		this->rects[i].x0 = x - 37;
+		this->rects[i].y0 = 304;
 		this->rects[i].x1 = x;
-		this->rects[i].y1 = 0x155;
+		this->rects[i].y1 = 341;
 	}
-	for (x = 0x68, i = 16; x < 0xFC; x += 0x25, i++) {
-		this->rects[i].x0 = x - 0x25;
-		this->rects[i].y0 = 0x115;
+	for (x = 104, i = 16; x < 252; x += 37, i++) {
+		this->rects[i].x0 = x - 37;
+		this->rects[i].y0 = 277;
 		this->rects[i].x1 = x;
-		this->rects[i].y1 = 0x13A;
+		this->rects[i].y1 = 314;
 	}
-	for (x = 0x68, i = 20; x < 0xFC; x += 0x25, i++) {
-		this->rects[i].x0 = x - 0x25;
-		this->rects[i].y0 = 0x115;
+	for (x = 104, i = 20; x < 252; x += 37, i++) {
+		this->rects[i].x0 = x - 37;
+		this->rects[i].y0 = 277;
 		this->rects[i].x1 = x;
-		this->rects[i].y1 = 0x13A;
+		this->rects[i].y1 = 314;
 	}
-	for (x = 0x99, i = 24; x < 0x211; x += 0x5E, i++) {
-		this->rects[i].x0 = x - 0x55;
-		this->rects[i].y0 = 0x160;
+	for (x = 153, i = 24; x < 529; x += 94, i++) {
+		this->rects[i].x0 = x - 85;
+		this->rects[i].y0 = 352;
 		this->rects[i].x1 = x;
-		this->rects[i].y1 = 0x1B2;
+		this->rects[i].y1 = 434;
 	}
 }
 
@@ -623,7 +623,7 @@ void CVersusModeSelect::DrawBackdrop(float z) {
 void CVersusModeSelect::DrawButtonHighlights(float z) {
 	CQuadBatch ** quad = &this->quads[30];
 	VsModeButton * rect = this->rects;
-	for (int i = 0x1C; i != 0; i--, quad++, rect++) {
+	for (int i = 28; i != 0; i--, quad++, rect++) {
 		D3DCOLOR colour;
 		switch (rect->look) {
 		case LOOK_TEAL:
@@ -664,7 +664,7 @@ void CVersusModeSelect::DrawButtonHighlights(float z) {
 void CVersusModeSelect::DrawButtonShades(float z) {
 	CQuadBatch ** quad = &this->quads[30];
 	VsModeButton * rect = this->rects;
-	for (int i = 0x1C; i != 0; i--, quad++, rect++) {
+	for (int i = 28; i != 0; i--, quad++, rect++) {
 		D3DCOLOR colour;
 		float inset;
 		switch (rect->look) {
@@ -841,7 +841,7 @@ void CVersusModeSelect::DrawPadNotice(float z) {
 		for (int i = 0; noticeLines[i].language != -1; i++) {
 			if (noticeLines[i].language == g_Language.Get()) {
 				drawTextNow(160.0f, (float)row + 155.0f, z, 0xFF000000, 0.7f, 0.8f, noticeLines[i].text);
-				row += 0x18;
+				row += 24;
 			}
 		}
 	}
@@ -944,8 +944,8 @@ void CVersusModeSelect::SetGameGlobals() {
 	while (g_vsModeGames[row].game != this->game || g_vsModeGames[row].kind != this->kind ||
 		g_vsModeGames[row].stage != this->stage || g_vsModeGames[row].count != this->playerCount) {
 		row++;
-		if (row == 0x6F) {
-			row = 0xD;
+		if (row == 111) {
+			row = 13;
 		}
 	}
 	g_lpActMan->SetGlobal(eGLOBAL_VERSUSMISSION, row + 1);
@@ -979,7 +979,7 @@ void CVersusModeSelect::SetGameGlobals() {
 	g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD2, slots[1]);
 	g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD3, slots[2]);
 	g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD4, slots[3]);
-	for (int i = 0, base = 0; base < 0x24; i++) {
+	for (int i = 0, base = 0; base < 36; i++) {
 		for (int j = 0; j < 4; j++) {
 			g_SaveData.WriteStateFlagUnpacked(eFLAGLIST_CHAPTER, j + i * 8, 0);
 			g_SaveData.WriteStateFlagUnpacked(eFLAGLIST_CHAPTER, j + 4 + i * 8, 0);
@@ -1065,7 +1065,7 @@ void CVersusModeSelect::SetGameGlobals() {
 // CVersusModeSelect::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0022CEE0
-VsModeGame g_vsModeGames[0x6F] = {
+VsModeGame g_vsModeGames[111] = {
 	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, eVERSUSSTAGE_EXPOSTADIUM, 2, 0 },
 	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, eVERSUSSTAGE_EXPOSTADIUM, 3, 0 },
 	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, eVERSUSSTAGE_EXPOSTADIUM, 4, 0 },

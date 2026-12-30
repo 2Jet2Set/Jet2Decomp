@@ -376,7 +376,7 @@ BOOL FileManager::readGarage() {
 	case eREADGARAGEPROGRESS_FILLMODELS:
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
-				data = (ModelNode *)(entry->offset + 0x10);
+				data = (ModelNode *)(entry->offset + 16);
 				RelocateModel((FileSection *)entry->offset, data);
 				reader.cur->models[i] = new CModel;
 				switch (reader.cur->id) {
@@ -388,10 +388,10 @@ BOOL FileManager::readGarage() {
 					break;
 				case 0:
 					switch (i) {
-					case 0x13: case 0x15: case 0x17: case 0x19:
-					case 0x38: case 0x39: case 0x3A: case 0x3B: case 0x3C:
-					case 0x44: case 0x45: case 0x46: case 0x47: case 0x48: case 0x49:
-					case 0x4C: case 0x4D: case 0x50: case 0x51:
+					case 19: case 21: case 23: case 25:
+					case 56: case 57: case 58: case 59: case 60:
+					case 68: case 69: case 70: case 71: case 72: case 73:
+					case 76: case 77: case 80: case 81:
 						SET_MODEL_FLAG(reader.cur->models[i], eMODELFLAG_PLAINSHADERS, TRUE);
 					}
 					break;
@@ -400,7 +400,7 @@ BOOL FileManager::readGarage() {
 				reader.cur->models[i]->partTextures = reader.cur->partTextures[i];
 				if (reader.cur->id == 0) {
 					switch (i) {
-					case 0xD:
+					case 13:
 						reader.cur->models[i]->stage1Key = reader.cur->textures2[0];
 						reader.cur->models[i]->drawMode = eMODELDRAW_BYMATERIAL;
 					}

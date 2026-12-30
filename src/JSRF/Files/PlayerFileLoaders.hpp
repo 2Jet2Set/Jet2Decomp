@@ -50,7 +50,7 @@ struct LoadedSharedAnims {
 	UINT                id;                // 0x00, the size class: an index in animationsNames
 	int                 refCount;          // 0x04
 	FileSection *       buf;               // 0x08, D:\Media\Player\<size>.bin
-	Motion *            motions[0x149];   // 0x0C, relocated entries of the second section
+	Motion *            motions[329];   // 0x0C, relocated entries of the second section
 	PlayerStatsBlock *  stats;             // 0x530, first section
 	PlayerTables *      tables;            // 0x534, fourth section
 	CameraAnim *        cameraMotions[4]; // 0x538, third section
@@ -80,7 +80,7 @@ struct LoadedCharacter {
 	UINT *               clothPartTextures[10];  // 0xC8
 	CLayeredModel *       clothModels[10];                 // 0xF0
 	FileSection *        binBuf;           // 0x118, D:\Media\Player\<name>.bin
-	Motion *             binMotions[0x149]; // 0x11C, relocated entries of the second .bin section
+	Motion *             binMotions[329]; // 0x11C, relocated entries of the second .bin section
 	PlayerStatsBlock *   binStats;        // 0x640
 	PlayerTables *       binTables;       // 0x644
 	CameraAnim *         binCameraMotions[4]; // 0x648

@@ -46,13 +46,13 @@ static TrainMachineState g_trainStates[32] = {
 // Address: 0x0021B170
 static D3DVECTOR g_ribbonPlace = { 0.0f, 71.229f, 56.9943f };
 // Address: 0x0021B17C
-static int g_ribbonParts[4] = { 0x12, 0x14, 5, 7 };
+static int g_ribbonParts[4] = { 18, 20, 5, 7 };
 // Address: 0x0021B18C
 static D3DVECTOR g_shotEffectPlace = { 0.0f, 22.3439f, -82.3802f };
 // Address: 0x0021B198
 static D3DVECTOR g_shotOrigin = { -9.0f, 0.0f, -80.0f };
 // Address: 0x0021B1A4
-static int g_shotParts[2] = { 0x15, 8 };
+static int g_shotParts[2] = { 21, 8 };
 // Address: 0x0021B1AC
 static D3DVECTOR g_effectPlaceFirst = { 0.0f, 40.6981f, 70.4582f };
 // Address: 0x0021B1B8
@@ -60,11 +60,11 @@ static D3DVECTOR g_effectPlaceSecond = { 0.0f, 48.7832f, 61.8721f };
 // Address: 0x0021B1C4
 static D3DVECTOR g_effectPlaceThird = { 0.0f, 71.229f, 56.9943f };
 // Address: 0x0021B1D0
-static int g_effectParts[4] = { 0x12, 0x14, 5, 7 };
+static int g_effectParts[4] = { 18, 20, 5, 7 };
 // Address: 0x0021B1E0
 static D3DVECTOR g_gunSoundPlace = { 0.0f, 0.0f, -80.0f };
 // Address: 0x0021B1EC
-static int g_gunParts[2] = { 0x15, 8 };
+static int g_gunParts[2] = { 21, 8 };
 // Address: 0x0021B1F4
 static int g_pairNextEffect[4] = { 1, 0, 3, 2 };
 // Address: 0x0021B204
@@ -78,7 +78,7 @@ void CTrainMachine::ChooseAttack() {
 	CMissionObject * owner = this->owner;
 	this->state = STATE_WAIT;
 	this->next = (owner->flags & eTRAINFLAG_HALFPAINTED) ? STATE_START_SINGLES : STATE_START_PAIRS;
-	this->counter = 0x3C;
+	this->counter = 60;
 	owner->flags &= ~eTRAINFLAG_FAR;
 }
 
@@ -96,7 +96,7 @@ void CTrainMachine::Wait() {
 void CTrainMachine::WaitForPair() {
 	if (this->effectStates[this->firstEffect] == PART_RUNS) {
 		this->state = STATE_SLOW_FOR_PAIR;
-		this->counter = 0x78;
+		this->counter = 120;
 		this->owner->flags |= eTRAINFLAG_SLOW;
 	}
 }
@@ -128,7 +128,7 @@ void CTrainMachine::EndPairs() {
 		if ((this->owner->flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0) {
 			this->state = STATE_WAIT;
 			this->next = STATE_START_GUNS;
-			this->counter = 0x78;
+			this->counter = 120;
 		} else {
 			this->state = STATE_CHOOSE_ATTACK;
 		}
@@ -140,7 +140,7 @@ void CTrainMachine::EndPairs() {
 void CTrainMachine::WaitForSingle() {
 	if (this->effectStates[this->effectIndex] == PART_RUNS) {
 		this->state = STATE_SLOW_FOR_SINGLE;
-		this->counter = 0x3C;
+		this->counter = 60;
 		this->owner->flags |= eTRAINFLAG_SLOW;
 	}
 }
@@ -172,7 +172,7 @@ void CTrainMachine::EndSingles() {
 		if ((this->owner->flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0) {
 			this->state = STATE_WAIT;
 			this->next = STATE_START_TRIPLES;
-			this->counter = 0x78;
+			this->counter = 120;
 		} else {
 			this->state = STATE_CHOOSE_ATTACK;
 		}
@@ -184,7 +184,7 @@ void CTrainMachine::EndSingles() {
 void CTrainMachine::WaitForTriple() {
 	if (this->effectStates[this->effectIndex] == PART_RUNS) {
 		this->state = STATE_SLOW_FOR_TRIPLE;
-		this->counter = 0x78;
+		this->counter = 120;
 		this->owner->flags |= eTRAINFLAG_SLOW;
 	}
 }
@@ -216,7 +216,7 @@ void CTrainMachine::EndTriples() {
 		if ((this->owner->flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0) {
 			this->state = STATE_WAIT;
 			this->next = STATE_START_BOTH_GUNS;
-			this->counter = 0x78;
+			this->counter = 120;
 		} else {
 			this->state = STATE_CHOOSE_ATTACK;
 		}
@@ -228,7 +228,7 @@ void CTrainMachine::EndTriples() {
 void CTrainMachine::WaitForGun() {
 	if (this->gunStates[this->step] == PART_RUNS) {
 		this->state = STATE_SLOW_FOR_GUN;
-		this->counter = 0x3C;
+		this->counter = 60;
 		this->owner->flags |= eTRAINFLAG_SLOW;
 	}
 }
@@ -250,7 +250,7 @@ void CTrainMachine::EndGuns() {
 		if ((this->owner->flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0) {
 			this->state = STATE_WAIT;
 			this->next = STATE_START_PAIRS;
-			this->counter = 0xF0;
+			this->counter = 240;
 		} else {
 			this->state = STATE_CHOOSE_ATTACK;
 		}
@@ -262,7 +262,7 @@ void CTrainMachine::EndGuns() {
 void CTrainMachine::WaitForBothGuns() {
 	if (this->gunStates[0] == PART_RUNS) {
 		this->state = STATE_SLOW_FOR_BOTH_GUNS;
-		this->counter = 0x3C;
+		this->counter = 60;
 		this->owner->flags |= eTRAINFLAG_SLOW;
 	}
 }
@@ -284,7 +284,7 @@ void CTrainMachine::EndBothGuns() {
 		if ((this->owner->flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0) {
 			this->state = STATE_WAIT;
 			this->next = STATE_START_SINGLES;
-			this->counter = 0xF0;
+			this->counter = 240;
 		} else {
 			this->state = STATE_CHOOSE_ATTACK;
 		}
@@ -566,7 +566,7 @@ void CTrainMachine::FeedPairRibbons() {
 		} else {
 			this->state = STATE_END_PAIRS;
 		}
-	} else if (this->counter >= 0x5A) {
+	} else if (this->counter >= 90) {
 		this->LayRibbon(this->firstEffect, 0);
 		this->LayRibbon(this->secondEffect, 0);
 	}
@@ -595,7 +595,7 @@ void CTrainMachine::FeedSingleRibbon() {
 		} else {
 			this->state = STATE_END_SINGLES;
 		}
-	} else if (this->counter >= 0x1E) {
+	} else if (this->counter >= 30) {
 		this->LayRibbon(this->effectIndex, 0);
 	}
 }
@@ -711,7 +711,7 @@ void CTrainMachine::PlacePairRibbons() {
 	this->LayRibbon(this->firstEffect, 1);
 	this->LayRibbon(this->secondEffect, 1);
 	this->state = STATE_FEED_PAIR_RIBBONS;
-	this->counter = 0x10E;
+	this->counter = 270;
 }
 
 // Address: 0x000F2880
@@ -719,7 +719,7 @@ void CTrainMachine::PlacePairRibbons() {
 void CTrainMachine::PlaceSingleRibbon() {
 	this->LayRibbon(this->effectIndex, 1);
 	this->state = STATE_FEED_SINGLE_RIBBON;
-	this->counter = 0x96;
+	this->counter = 150;
 }
 
 // Address: 0x000F28A0
@@ -735,7 +735,7 @@ void CTrainMachine::PlaceTripleRibbons() {
 		this->LayRibbon(3, 1);
 	}
 	this->state = STATE_FEED_TRIPLE_RIBBONS;
-	this->counter = 0x78;
+	this->counter = 120;
 }
 
 // Address: 0x000F2900
@@ -743,7 +743,7 @@ void CTrainMachine::PlaceTripleRibbons() {
 void CTrainMachine::ShootGun() {
 	this->Shoot(this->step);
 	this->state = STATE_CLOSE_GUN;
-	this->counter = 0x78;
+	this->counter = 120;
 }
 
 // Address: 0x000F2920
@@ -755,10 +755,10 @@ void CTrainMachine::ShootBothGuns() {
 	if (this->step < 3) {
 		this->state = STATE_SLOW_FOR_BOTH_GUNS;
 		this->owner->flags |= eTRAINFLAG_SLOW;
-		this->counter = 0x78;
+		this->counter = 120;
 	} else {
 		this->state = STATE_CLOSE_BOTH_GUNS;
-		this->counter = 0x78;
+		this->counter = 120;
 	}
 }
 

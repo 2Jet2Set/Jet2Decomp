@@ -287,7 +287,7 @@ void CActSequence::PrepareTitle() {
 
 	g_SaveData.Reset();
 	g_SaveData.ResetSelectedTags();
-	FadeOutMusic(0x3c);
+	FadeOutMusic(60);
 }
 
 // Address: 0x0007C230

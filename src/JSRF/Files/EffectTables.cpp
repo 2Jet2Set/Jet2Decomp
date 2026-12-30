@@ -9,7 +9,7 @@ of the records by id and the records themselves.
 // Address: 0x00036760
 // Status: matching
 // Makes the directories of the effect files on the Z: drive and clears the tables. Of the shared records only
-// the first 25 are cleared, one for each effect file, though they are indexed by record id (to 0x87).
+// the first 25 are cleared, one for each effect file, though they are indexed by record id (to 135).
 void FileManager::SetupEffectDirectories() {
 	this->effectFileBuf = 0;
 	for (int i = 0; i < 25; i++) this->effectQueued[i] = 0;

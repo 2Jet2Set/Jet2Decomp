@@ -192,7 +192,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 		this->actionWeight = 0.0f;
 	}
 	this->throwPending = 1;
-	this->throwCooldown = 0x1E;
+	this->throwCooldown = 30;
 	return 1;
 }
 
@@ -520,7 +520,7 @@ void CPlayer::wallrideHandplantScore() {
 void CPlayer::ShowHandplantPopup() {
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		if (this->popupTable[0x3F][0] != 0) {
+		if (this->popupTable[63][0] != 0) {
 			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, eINVERTNAME_ROCKNROLL, eTRICKNAME_INVERT, 0);
 		} else {
 			ShowWindowPopup(cam->windowID, eWINDOWPOPUP_TRICKNAME, eINVERTNAME_INVERT, eTRICKNAME_INVERT, 0);
@@ -545,4 +545,4 @@ void CPlayer::EndCombo() {
 }
 
 // Address: 0x0020E6F8
-int comboMultipliers[9][2] = { { 1, 1 }, { 2, 2 }, { 4, 4 }, { 8, 8 }, { 8, 0x10 }, { 8, 0x10 }, { 8, 0x10 }, { 8, 0x10 }, { 8, 0x10 } };
+int comboMultipliers[9][2] = { { 1, 1 }, { 2, 2 }, { 4, 4 }, { 8, 8 }, { 8, 16 }, { 8, 16 }, { 8, 16 }, { 8, 16 }, { 8, 16 } };

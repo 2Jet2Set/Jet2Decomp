@@ -44,7 +44,7 @@ CLargeExplosion::CLargeExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	if (manager != NULL) {
 		this->handle = manager->CreateEffect(eEFFECT_LARGEEXPLOSION, position, NULL);
 	}
-	this->counter = 0x78;
+	this->counter = 120;
 	ColliderSphere sphere = { &g_largeExplosionSphere, 1, { { g_largeExplosionSphere.sphere.centre.x, g_largeExplosionSphere.sphere.centre.y, g_largeExplosionSphere.sphere.centre.z }, g_largeExplosionSphere.sphere.radius } };
 	this->query.collider = g_collisionManager.createColliderSphere(&sphere);
 	this->query.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
@@ -64,7 +64,7 @@ CSmallExplosion::CSmallExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	if (manager != NULL) {
 		this->handle = manager->CreateEffect(eEFFECT_SMALLEXPLOSION, position, NULL);
 	}
-	this->counter = 0x3C;
+	this->counter = 60;
 	ColliderSphere sphere = { &g_smallExplosionSphere, 1, { { g_smallExplosionSphere.sphere.centre.x, g_smallExplosionSphere.sphere.centre.y, g_smallExplosionSphere.sphere.centre.z }, g_smallExplosionSphere.sphere.radius } };
 	this->query.collider = g_collisionManager.createColliderSphere(&sphere);
 	this->query.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
@@ -83,7 +83,7 @@ CLargeExplosion2::CLargeExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG F
 	if (manager != NULL) {
 		this->handle = manager->CreateEffect(eEFFECT_LARGEEXPLOSION2, position, NULL);
 	}
-	this->counter = 0x78;
+	this->counter = 120;
 	ColliderSphere sphere = { &g_largeExplosion2Sphere, 1, { { g_largeExplosion2Sphere.sphere.centre.x, g_largeExplosion2Sphere.sphere.centre.y, g_largeExplosion2Sphere.sphere.centre.z }, g_largeExplosion2Sphere.sphere.radius } };
 	this->query.collider = g_collisionManager.createColliderSphere(&sphere);
 	this->query.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
@@ -103,7 +103,7 @@ CSmallExplosion2::CSmallExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG F
 	if (manager != NULL) {
 		this->handle = manager->CreateEffect(eEFFECT_SMALLEXPLOSION2, position, NULL);
 	}
-	this->counter = 0x3C;
+	this->counter = 60;
 	ColliderSphere sphere = { &g_smallExplosion2Sphere, 1, { { g_smallExplosion2Sphere.sphere.centre.x, g_smallExplosion2Sphere.sphere.centre.y, g_smallExplosion2Sphere.sphere.centre.z }, g_smallExplosion2Sphere.sphere.radius } };
 	this->query.collider = g_collisionManager.createColliderSphere(&sphere);
 	this->query.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;

@@ -29,7 +29,7 @@ extern D3DVECTOR g_squareCorners[4];
 
 // 0x10 bytes that no code reads; the empty destructor is still registered at the start
 struct UnusedObject {
-	BYTE bytes[0x10];
+	BYTE bytes[16];
 
 	~UnusedObject() { }
 };

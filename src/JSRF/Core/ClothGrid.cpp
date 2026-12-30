@@ -162,7 +162,7 @@ void CClothGrid::StepNodes() {
 		node->position.y = node->anchor.y;
 		node->position.z = node->anchor.z;
 		node++;
-		this->wobblePhase += 0x800;
+		this->wobblePhase += 2048;
 		phase = this->wobblePhase;
 		for (row = 0; row < this->rows; row++) {
 			node->position.x = node->anchor.x;

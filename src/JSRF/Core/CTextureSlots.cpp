@@ -11,15 +11,15 @@ CTextureSlots finds, loads and frees textures by key.
 // Address: 0x0006E000
 // Status: matching
 CTextureSlots::CTextureSlots() {
-	TextureSlot * pool = new TextureSlot[0x400];
+	TextureSlot * pool = new TextureSlot[1024];
 	this->pool = pool;
-	for (int i = 0; i < 0x400; i++) {
+	for (int i = 0; i < 1024; i++) {
 		pool[i].freeNext = &pool[i + 1];
 	}
 	this->freeHead = pool;
 	this->freeTail = &pool[0x3FF];
 	this->freeTail->freeNext = NULL;
-	this->freeCount = 0x400;
+	this->freeCount = 1024;
 	for (int j = 0; j < 256; j++) {
 		this->buckets[j] = NULL;
 		this->bucketTails[j] = &this->buckets[j];

@@ -420,7 +420,7 @@ struct MissionBin {
 	CmdList                blockingCmds;              // 0x18C
 	MissionExit *          missionExits;              // 0x194
 	UINT                   missionExitCount;
-	BYTE                   playerItemWeights[0x21C - 0x19C];
+	BYTE                   playerItemWeights[540 - 412];
 	UINT                   totalTags;                 // 0x21C
 };
 

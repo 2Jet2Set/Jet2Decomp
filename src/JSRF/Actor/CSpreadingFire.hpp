@@ -39,9 +39,9 @@ struct CSpreadingFire : CActBase {
 	D3DVECTOR           direction;   // 0x50, along the ground, unit length
 	UINT                head;        // 0x5C, where the next flame goes
 	UINT                tail;        // 0x60, the oldest flame
-	Flame   flames[0x3C];      // 0x64
+	Flame   flames[60];      // 0x64
 	CollisionQuery      query;       // 0x424
-	ColliderSphereQuery spheres[0x10]; // 0x468, for the flames near the player
+	ColliderSphereQuery spheres[16]; // 0x468, for the flames near the player
 	D3DVECTOR           segmentFrom;   // 0x6A8, the line that is tested against the stage
 	D3DVECTOR           segmentTo;   // 0x6B4
 	int                 handle;      // 0x6C0, the sound

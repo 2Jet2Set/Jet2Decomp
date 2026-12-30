@@ -8,8 +8,8 @@ CDirectionArrow, the arrow that shows a player the way.
 #include "../Player/CPlayer.hpp"
 // Address: 0x001022C0
 // Status: matching
-// Makes the arrow and the CCaption that tells the end in captionDone: in mode 0 the model 0x78 with the caption of
-// the kind captionKind, in mode 1 the model 0x79 with the kind 0x27.
+// Makes the arrow and the CCaption that tells the end in captionDone: in mode 0 the model 120 with the caption of
+// the kind captionKind, in mode 1 the model 121 with the kind 39.
 CDirectionArrow::CDirectionArrow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int mode, UINT captionKind, D3DVECTOR * target) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
@@ -52,11 +52,11 @@ CDirectionArrow::CDirectionArrow(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	this->captionId = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 	switch (this->mode) {
 	case MODE_EXIT:
-		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x78);
+		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 120);
 		new CCaption(this, this->captionId, eACTFLAG_SORTED2, this->captionKind, &this->captionDone, 0, -1);
 		break;
 	case MODE_FLAG:
-		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x79);
+		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 121);
 		new CCaption(this, this->captionId, eACTFLAG_SORTED2, eCAPTION_FLAG, &this->captionDone, 0, -1);
 		break;
 	}

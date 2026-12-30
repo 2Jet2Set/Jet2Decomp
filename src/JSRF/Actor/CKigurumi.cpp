@@ -50,12 +50,12 @@ static TagData g_kigurumiTag = {
 
 // Address: 0x002182D0
 static RouteWalkerParams g_kigurumiWalkParams = {
-	0x12C, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 3.0f,
-	5.0f, 100.0f, 300.0f, 600.0f, 0.055555556f, KMH(30), 80.0f, 0x30, DEG(30), DEG(5), 0, 0xB4
+	300, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 3.0f,
+	5.0f, 100.0f, 300.0f, 600.0f, 0.055555556f, KMH(30), 80.0f, 48, DEG(30), DEG(5), 0, 180
 };
 
 // Address: 0x0021832C
-static MissionStateParams g_kigurumiStateParams = { 0xF0, 0xB4, 0x258, 200.0f, NULL };
+static MissionStateParams g_kigurumiStateParams = { 240, 180, 600, 200.0f, NULL };
 
 // The places of 1 to 5 members, and last the one where the next squad of the chain follows
 // Address: 0x00218340

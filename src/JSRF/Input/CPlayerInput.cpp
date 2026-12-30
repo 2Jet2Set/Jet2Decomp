@@ -145,7 +145,7 @@ BOOL CPlayerInput::IsPathStillValid(RouteTarget * target) {
 // Status: matching
 // Searches those graphs of the target that the player is on for the shortest way to the node that holds to.
 BOOL CPlayerInput::FindPath(RouteTarget * target, D3DVECTOR * from, D3DVECTOR * to) {
-	UINT path[0x200];
+	UINT path[512];
 	float best;
 	this->pathNodeCount = 0;
 	this->bestPathLength = 100000.0f;
@@ -904,7 +904,7 @@ BOOL CPlayerInput::SearchGraph(PathGraph * graph, PathNode * node, D3DVECTOR * f
 	BOOL found = FALSE;
 	float shortest = 0.0f;
 	g_searchNodeCount++;
-	if (depth < 0x200) {
+	if (depth < 512) {
 		if (IsInVolume(from, &node->volume)) {
 			float dist = vDist(from, to);
 			*best = dist;

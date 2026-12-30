@@ -27,7 +27,7 @@ CShot::CShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * posi
 	this->spin = 0;
 	this->hit = 0;
 	this->collisionsOn = 1;
-	this->framesLeft = 0xB4;
+	this->framesLeft = 180;
 	memset(&this->query, 0, sizeof(this->query));
 	this->query.mask = eSURFACEMASK_ALL & ~(eSURFACE_ENEMYFLOOR | eSURFACE_ENEMYWALL);
 	this->cylinderQuery.collider = this->cylinder = g_collisionManager.createColliderCylinder(&g_shotCylinder);
@@ -267,7 +267,7 @@ inline void CHayashiShot::OnHit() {
 		if (effects != NULL) {
 			effects->CreateEffect(eEFFECT_SHOTHIT, &this->position, &this->hitNormal);
 		}
-		g_missionPlayer->RequestSound(eSFXFILE_E_HAYA_G, 0x10, &this->position);
+		g_missionPlayer->RequestSound(eSFXFILE_E_HAYA_G, 16, &this->position);
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}

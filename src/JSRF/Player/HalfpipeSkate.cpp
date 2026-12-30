@@ -60,14 +60,14 @@ void CPlayer::UpdateHalfpipeSkate() {
 			int target = this->downHeading;
 			this->angles[1] = TurnAngle(this->angles[1], target, this->stats->move[this->invincible].sharpTurnRate / 60);
 		}
-		this->halfpipePushFrame = 0x77;
+		this->halfpipePushFrame = 119;
 	} else if (this->angleFromUp > this->stats->move[this->invincible].steerAngle) {
 		if (!(this->speedForwards < this->stats->move[this->invincible].steerMinSpeed) && StickMagnitude() != 0.0f) {
 			SteerHalfpipe();
 		} else {
 			SteerDownhill(this->stats->move[this->invincible].steerRate);
 		}
-		this->halfpipePushFrame = 0x77;
+		this->halfpipePushFrame = 119;
 	} else {
 		SteerHalfpipe();
 	}
@@ -166,8 +166,8 @@ void CPlayer::halfpipeAir() {
 	} else {
 		this->airTrickPlaying = 1;
 		this->airAnim = NextJumpTrickAnimation();
-		this->minAirComboTime = 0x2D;
-		this->maxAirComboTime = 0x44;
+		this->minAirComboTime = 45;
+		this->maxAirComboTime = 68;
 		ShowAirTrickPopup(this->airAnim);
 		airScore(eTRICK_START);
 		this->halfpipeAirCount++;
@@ -214,7 +214,7 @@ void CPlayer::halfpipeAir() {
 	this->airXTricks = 0;
 	this->airYTricks = 0;
 	this->airTricks = 0;
-	this->jumpCountDelay = 0x1E;
+	this->jumpCountDelay = 30;
 }
 
 // Address: 0x00099A50

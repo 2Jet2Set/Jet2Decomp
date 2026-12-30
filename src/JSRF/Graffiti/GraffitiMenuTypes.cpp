@@ -109,8 +109,8 @@ void CGraffitiCreator::Exec0Default() {
 		}
 	} else {
 		menu->cursorPulse--;
-		if (menu->cursorPulse <= 0x32) {
-			menu->cursorPulse = 0x32;
+		if (menu->cursorPulse <= 50) {
+			menu->cursorPulse = 50;
 			menu->cursorPulseFalling = 0;
 		}
 	}
@@ -122,21 +122,21 @@ void CGraffitiCreator::Exec0Default() {
 	for (int key = 0; key < 70; key++) {
 		menu->keyboardShown[key] = 0;
 	}
-	memset(&menu->wallShown[0x00], 0, 12);
-	memset(&menu->listShown[0x00], 0, 137);
-	menu->wallShown[0x00] = 1;
-	menu->modelShown[0x00] = 0;
-	menu->wallShown[0x01] = 1;
+	memset(&menu->wallShown[0], 0, 12);
+	memset(&menu->listShown[0], 0, 137);
+	menu->wallShown[0] = 1;
+	menu->modelShown[0] = 0;
+	menu->wallShown[1] = 1;
 	menu->wallShown[g_wallByTagSize[menu->tagSize]] = 1;
 	switch (menu->cursorMode) {
 	case eGRAFFITICURSOR_STAMP:
-		menu->modelShown[0x15] = 1;
+		menu->modelShown[21] = 1;
 		break;
 	case eGRAFFITICURSOR_ERASER:
-		menu->modelShown[0x13] = 1;
+		menu->modelShown[19] = 1;
 		break;
 	case eGRAFFITICURSOR_BRUSH:
-		menu->modelShown[0x14] = 1;
+		menu->modelShown[20] = 1;
 		break;
 	}
 	if (menu->screen != eGRAFFITISCREEN_ZOOM || menu->zoomAnimation == eGRAFFITIZOOM_REST) {
@@ -281,23 +281,23 @@ void CGraffitiCreator::Exec0Default() {
 		menu->cursorMode = eGRAFFITICURSOR_NONE;
 		switch (menu->mode) {
 		case eGRAFFITIMODE_SAVE:
-			menu->listShown[0x0A] = 1;
-			menu->listShown[0x00] = 1;
-			menu->listShown[0x01] = 1;
+			menu->listShown[10] = 1;
+			menu->listShown[0] = 1;
+			menu->listShown[1] = 1;
 			break;
 		case eGRAFFITIMODE_LETTERS:
-			menu->modelShown[0x52] = 1;
-			menu->modelShown[0x53] = 1;
-			menu->modelShown[0x7F] = 1;
-			menu->modelShown[0x3D] = 1;
+			menu->modelShown[82] = 1;
+			menu->modelShown[83] = 1;
+			menu->modelShown[127] = 1;
+			menu->modelShown[61] = 1;
 			menu->sceneDepth = g_partsSceneDepths[this->tagSize];
 			break;
 		case eGRAFFITIMODE_BRUSH:
 			if (menu->padState == 0) {
 				menu->StepEditor();
 			}
-			menu->modelShown[0x11] = 1;
-			menu->modelShown[0x12] = 1;
+			menu->modelShown[17] = 1;
+			menu->modelShown[18] = 1;
 			break;
 		}
 		menu->screen = eGRAFFITISCREEN_LIST;
@@ -314,9 +314,9 @@ void CGraffitiCreator::Exec0Default() {
 		menu->cursorMode = eGRAFFITICURSOR_NONE;
 		switch (menu->mode) {
 		case eGRAFFITIMODE_SAVE:
-			menu->listShown[0x0A] = 1;
-			menu->listShown[0x00] = 1;
-			menu->listShown[0x01] = 1;
+			menu->listShown[10] = 1;
+			menu->listShown[0] = 1;
+			menu->listShown[1] = 1;
 			menu->tagType = eGRAFFITITAGTYPE_CUSTOM;
 			switch (menu->boardState) {
 			case eGRAFFITIBOARD_START:
@@ -504,21 +504,21 @@ void CGraffitiCreator::Exec0Default() {
 			}
 			break;
 		case eGRAFFITIMODE_LETTERS:
-			menu->modelShown[0x52] = 1;
-			menu->modelShown[0x53] = 1;
+			menu->modelShown[82] = 1;
+			menu->modelShown[83] = 1;
 			if (menu->screen == eGRAFFITISCREEN_FONT) {
-				menu->modelShown[0x7E] = 1;
+				menu->modelShown[126] = 1;
 			} else if (menu->screen == eGRAFFITISCREEN_PERSPECTIVE) {
-				menu->modelShown[0x7F] = 1;
+				menu->modelShown[127] = 1;
 			} else if (menu->screen != eGRAFFITISCREEN_KEYBOARD) {
-				menu->modelShown[0x7D] = 1;
+				menu->modelShown[125] = 1;
 			}
-			menu->modelShown[0x3D] = 1;
+			menu->modelShown[61] = 1;
 			menu->sceneDepth = g_partsSceneDepths[this->tagSize];
 			break;
 		case eGRAFFITIMODE_BRUSH:
-			menu->modelShown[0x11] = 1;
-			menu->modelShown[0x12] = 1;
+			menu->modelShown[17] = 1;
+			menu->modelShown[18] = 1;
 			break;
 		}
 		if (menu->padState == 0) {
@@ -580,10 +580,10 @@ screen:
 		break;
 	case eGRAFFITISCREEN_LEAVE:
 		if (menu->phase == eGRAFFITIPHASE_FADEOUT) {
-			menu->modelShown[0x20] = 1;
-			menu->modelShown[0x24] = 1;
-			menu->modelShown[0x23] = 1;
-			menu->modelShown[0x1E] = 1;
+			menu->modelShown[32] = 1;
+			menu->modelShown[36] = 1;
+			menu->modelShown[35] = 1;
+			menu->modelShown[30] = 1;
 			if (IsFadeOver()) {
 				this->SetDelete(this);
 				this->SetDeleteChild(this->m_lpChild);
@@ -685,7 +685,7 @@ screen:
 			menu->InputColourPicker();
 			menu->cursorMode = eGRAFFITICURSOR_BRUSH;
 		}
-		menu->modelShown[0x16] = 1;
+		menu->modelShown[22] = 1;
 		return;
 	case eGRAFFITISCREEN_ERASER:
 		if (menu->padState == 0) {
@@ -694,11 +694,11 @@ screen:
 		}
 		return;
 	case eGRAFFITISCREEN_ZOOM:
-		menu->modelShown[0x39] = 1;
-		menu->modelShown[0x3B] = 1;
-		menu->modelShown[0x3C] = 1;
-		menu->motion[0x3C] = 0;
-		menu->frame[0x3C] = (float)menu->zoom;
+		menu->modelShown[57] = 1;
+		menu->modelShown[59] = 1;
+		menu->modelShown[60] = 1;
+		menu->motion[60] = 0;
+		menu->frame[60] = (float)menu->zoom;
 		if (menu->zoomAnimation != eGRAFFITIZOOM_REST) {
 			if (menu->zoomAnimation == eGRAFFITIZOOM_IN) {
 				menu->sceneDepth -= 16.0f;
@@ -792,19 +792,19 @@ void CGraffitiCreator::ReadEntryInput() {
 	} else {
 		menu->holdRight = 0;
 	}
-	if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || menu->holdLeft > 0x19) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || menu->holdLeft > 25) {
 		menu->PlayMenuSound(eSYSSOUND_CURSOR);
-		if (menu->holdLeft > 0x19) {
-			menu->holdLeft = 0x14;
+		if (menu->holdLeft > 25) {
+			menu->holdLeft = 20;
 		}
 		if (--this->cursor < 0) {
 			this->cursor = last;
 		}
 	}
-	if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || menu->holdRight > 0x19) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || menu->holdRight > 25) {
 		menu->PlayMenuSound(eSYSSOUND_CURSOR);
-		if (menu->holdRight > 0x19) {
-			menu->holdRight = 0x14;
+		if (menu->holdRight > 25) {
+			menu->holdRight = 20;
 		}
 		if (++this->cursor > last) {
 			this->cursor = 0;
@@ -897,83 +897,83 @@ void CGraffitiCreator::ShowEntries() {
 	switch (menu->mode) {
 	case eGRAFFITIMODE_LETTERS: {
 		int entry = g_mainEntryScreens[8 + this->cursor];
-		menu->modelShown[0x52] = 1;
-		menu->modelShown[0x53] = 1;
-		menu->modelShown[0x3D] = 1;
-		menu->modelShown[0x40] = 1;
-		menu->modelShown[0x42] = 1;
-		menu->modelShown[0x44] = 1;
-		menu->modelShown[0x46] = 1;
-		menu->modelShown[0x4A] = 1;
-		menu->modelShown[0x4C] = 1;
-		menu->modelShown[0x50] = 1;
-		menu->modelShown[0x4E] = 1;
+		menu->modelShown[82] = 1;
+		menu->modelShown[83] = 1;
+		menu->modelShown[61] = 1;
+		menu->modelShown[64] = 1;
+		menu->modelShown[66] = 1;
+		menu->modelShown[68] = 1;
+		menu->modelShown[70] = 1;
+		menu->modelShown[74] = 1;
+		menu->modelShown[76] = 1;
+		menu->modelShown[80] = 1;
+		menu->modelShown[78] = 1;
 		if (entry == eGRAFFITISCREEN_KEYBOARD) {
-			menu->modelShown[0x47] = 1;
-			menu->modelShown[0x46] = 0;
+			menu->modelShown[71] = 1;
+			menu->modelShown[70] = 0;
 		} else if (entry == eGRAFFITISCREEN_FONT) {
-			menu->modelShown[0x41] = 1;
-			menu->modelShown[0x40] = 0;
+			menu->modelShown[65] = 1;
+			menu->modelShown[64] = 0;
 		} else if (entry == eGRAFFITISCREEN_PERSPECTIVE) {
-			menu->modelShown[0x43] = 1;
-			menu->modelShown[0x42] = 0;
+			menu->modelShown[67] = 1;
+			menu->modelShown[66] = 0;
 		} else if (entry == eGRAFFITISCREEN_DESIGN) {
-			menu->modelShown[0x45] = 1;
-			menu->modelShown[0x44] = 0;
+			menu->modelShown[69] = 1;
+			menu->modelShown[68] = 0;
 		} else if (entry == eGRAFFITISCREEN_TURN) {
-			menu->modelShown[0x4B] = 1;
-			menu->modelShown[0x4A] = 0;
+			menu->modelShown[75] = 1;
+			menu->modelShown[74] = 0;
 		} else if (entry == eGRAFFITISCREEN_SCALE) {
-			menu->modelShown[0x4D] = 1;
-			menu->modelShown[0x4C] = 0;
+			menu->modelShown[77] = 1;
+			menu->modelShown[76] = 0;
 		} else if (entry == eGRAFFITISCREEN_MOVE) {
-			menu->modelShown[0x51] = 1;
-			menu->modelShown[0x50] = 0;
+			menu->modelShown[81] = 1;
+			menu->modelShown[80] = 0;
 		} else if (entry == eGRAFFITISCREEN_CLEAR) {
-			menu->modelShown[0x4F] = 1;
-			menu->modelShown[0x4E] = 0;
+			menu->modelShown[79] = 1;
+			menu->modelShown[78] = 0;
 		}
-		menu->modelShown[0x01] = 1;
-		menu->modelShown[0x03] = 1;
-		menu->modelShown[0x05] = 1;
-		menu->modelShown[0x07] = 1;
-		menu->modelShown[0x09] = 1;
-		menu->modelShown[0x0B] = 1;
-		menu->modelShown[0x0D] = 1;
-		menu->modelShown[0x10] = 1;
+		menu->modelShown[1] = 1;
+		menu->modelShown[3] = 1;
+		menu->modelShown[5] = 1;
+		menu->modelShown[7] = 1;
+		menu->modelShown[9] = 1;
+		menu->modelShown[11] = 1;
+		menu->modelShown[13] = 1;
+		menu->modelShown[16] = 1;
 		break;
 	}
 	case eGRAFFITIMODE_BRUSH: {
 		int entry = g_mainEntryScreens[this->cursor];
-		menu->modelShown[0x03] = 1;
-		menu->modelShown[0x05] = 1;
-		menu->modelShown[0x07] = 1;
-		menu->modelShown[0x09] = 1;
-		menu->modelShown[0x0B] = 1;
-		menu->modelShown[0x0D] = 1;
-		menu->modelShown[0x0F] = 1;
+		menu->modelShown[3] = 1;
+		menu->modelShown[5] = 1;
+		menu->modelShown[7] = 1;
+		menu->modelShown[9] = 1;
+		menu->modelShown[11] = 1;
+		menu->modelShown[13] = 1;
+		menu->modelShown[15] = 1;
 		if (this->state != STATE_TOOL || menu->screen != eGRAFFITISCREEN_LEAVE) {
 			if (entry == eGRAFFITISCREEN_SPRAY) {
-				menu->modelShown[0x03] = 0;
-				menu->modelShown[0x04] = 1;
+				menu->modelShown[3] = 0;
+				menu->modelShown[4] = 1;
 			} else if (entry == eGRAFFITISCREEN_STAMP) {
-				menu->modelShown[0x0D] = 0;
-				menu->modelShown[0x0E] = 1;
+				menu->modelShown[13] = 0;
+				menu->modelShown[14] = 1;
 			} else if (entry == eGRAFFITISCREEN_ERASER) {
-				menu->modelShown[0x07] = 0;
-				menu->modelShown[0x08] = 1;
+				menu->modelShown[7] = 0;
+				menu->modelShown[8] = 1;
 			} else if (entry == eGRAFFITISCREEN_ZOOM) {
-				menu->modelShown[0x09] = 0;
-				menu->modelShown[0x0A] = 1;
+				menu->modelShown[9] = 0;
+				menu->modelShown[10] = 1;
 			} else if (entry == eGRAFFITISCREEN_ERASEALL) {
-				menu->modelShown[0x05] = 0;
-				menu->modelShown[0x06] = 1;
+				menu->modelShown[5] = 0;
+				menu->modelShown[6] = 1;
 			} else if (entry == eGRAFFITISCREEN_LETTERS) {
-				menu->modelShown[0x0F] = 0;
-				menu->modelShown[0x10] = 1;
+				menu->modelShown[15] = 0;
+				menu->modelShown[16] = 1;
 			} else if (entry == eGRAFFITISCREEN_SAVE) {
-				menu->modelShown[0x0C] = 1;
-				menu->modelShown[0x0B] = 0;
+				menu->modelShown[12] = 1;
+				menu->modelShown[11] = 0;
 			}
 		}
 		break;
@@ -1001,7 +1001,7 @@ void CGraffitiCreator::DrawListDefault(unsigned phase) {
 			case STATE_TAG_SIZE:
 			case STATE_FADE_TO_LIST:
 				if (menu->phase == eGRAFFITIPHASE_DISKFULL) {
-					menu->listShown[0x79] = 1;
+					menu->listShown[121] = 1;
 				}
 				this->DrawTagSizePage();
 				break;
@@ -1019,7 +1019,7 @@ void CGraffitiCreator::DrawListDefault(unsigned phase) {
 			case STATE_TOOL:
 				this->showBackHint = 1;
 				if (menu->screen == eGRAFFITISCREEN_LEAVE) {
-					menu->listShown[0x79] = 1;
+					menu->listShown[121] = 1;
 					CGraffitiPicker * picker = (CGraffitiPicker *)g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
 					g_pMGameGLInterface->SetDepthBias(-9.0f);
 					picker->DrawListModels(0);
@@ -1027,7 +1027,7 @@ void CGraffitiCreator::DrawListDefault(unsigned phase) {
 				}
 				if (menu->screen == eGRAFFITISCREEN_KEYBOARD) {
 					if (menu->padState == 0 && menu->keyboardPhase == eGRAFFITIKEYBOARD_INPUT) {
-						menu->modelShown[0x5D] = 1;
+						menu->modelShown[93] = 1;
 					}
 					this->showBackHint = 0;
 				}
@@ -1194,7 +1194,7 @@ void CGraffitiCreator::DrawScene() {
 		}
 		camera->SetFarViewCamera();
 		PopMatrix();
-		for (int i = 0; i < 0x80; i++) {
+		for (int i = 0; i < 128; i++) {
 			if (menu->modelShown[i] == 0) {
 				continue;
 			}
@@ -1203,9 +1203,9 @@ void CGraffitiCreator::DrawScene() {
 			menu->models[i]->SetPartColour(0xFFFFFFFF);
 			SET_MODEL_FLAG(menu->models[i], eMODELFLAG_LIT, FALSE);
 			switch (i) {
-			case 0x13:
-			case 0x14:
-			case 0x15: {
+			case 19:
+			case 20:
+			case 21: {
 				PushIdentityMatrix();
 				Translate(menu->cursorX - x, menu->cursorY - y, menu->sceneDepth);
 				LightSettings light;
@@ -1222,21 +1222,21 @@ void CGraffitiCreator::DrawScene() {
 				SET_MODEL_FLAG(menu->models[i], eMODELFLAG_LIT, FALSE);
 				CModel * model = menu->models[i];
 				// the second test never decides, but without it the function compiles differently
-				if (i != 0x13 || i == 0x14) {
+				if (i != 19 || i == 20) {
 					model->SetPartColour((((menu->colourR | 0xFFFFFF00) << 8 | menu->colourG) << 8) | menu->colourB);
 				}
 				menu->models[i]->drawMode = eMODELDRAW_PLAIN;
-				if (i == 0x14) {
+				if (i == 20) {
 					if (menu->still == 0x4BF) {
 						menu->PlayMenuSound(7);
 					}
-					if (menu->still >= 0x4B0 && menu->sprayDelay == 0) {
-						menu->models[0x14]->Draw(menu->motionDat[1], g_cursorMotionFrame);
-						if (menu->still >= 0x4EC) {
+					if (menu->still >= 1200 && menu->sprayDelay == 0) {
+						menu->models[20]->Draw(menu->motionDat[1], g_cursorMotionFrame);
+						if (menu->still >= 1260) {
 							menu->still = 0;
 						}
 					} else {
-						menu->models[0x14]->Draw(0, 0);
+						menu->models[20]->Draw(0, 0);
 					}
 				} else {
 					menu->models[i]->Draw(0, 0);
@@ -1245,7 +1245,7 @@ void CGraffitiCreator::DrawScene() {
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 				break;
 			}
-			case 0x30:
+			case 48:
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
 				g_stampU = g_stampOffsets[menu->stamp].u;
@@ -1258,9 +1258,9 @@ void CGraffitiCreator::DrawScene() {
 				menu->models[i]->entryList->ResetTextureTransform(0);
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 				break;
-			case 0x54:
-			case 0x55:
-			case 0x5D: {
+			case 84:
+			case 85:
+			case 93: {
 				PushMatrix();
 				float f;
 				if (menu->screen == eGRAFFITISCREEN_KEYBOARD) {
@@ -1288,9 +1288,9 @@ void CGraffitiCreator::DrawScene() {
 			case 5:
 			case 7:
 			case 9:
-			case 0xB:
-			case 0xD:
-			case 0xF: {
+			case 11:
+			case 13:
+			case 15: {
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
 				Translate(menu->partsX, menu->partsY, menu->partsZ);
@@ -1306,14 +1306,14 @@ void CGraffitiCreator::DrawScene() {
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 				break;
 			}
-			case 0x40:
-			case 0x42:
-			case 0x44:
-			case 0x46:
-			case 0x4A:
-			case 0x4C:
-			case 0x4E:
-			case 0x50: {
+			case 64:
+			case 66:
+			case 68:
+			case 70:
+			case 74:
+			case 76:
+			case 78:
+			case 80: {
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
 				Translate(menu->partsX, menu->partsY, menu->partsZ);
@@ -1321,7 +1321,7 @@ void CGraffitiCreator::DrawScene() {
 				SET_MODEL_FLAG(menu->models[i], eMODELFLAG_LIT, FALSE);
 				CModel * model = menu->models[i];
 				if (menu->mode == eGRAFFITIMODE_LETTERS) {
-					if (this->partCount == 0 && i != 0x46) {
+					if (this->partCount == 0 && i != 70) {
 						model->SetPartColour(0xFF606060);
 					}
 				} else {
@@ -1334,28 +1334,28 @@ void CGraffitiCreator::DrawScene() {
 			case 4:
 			case 6:
 			case 8:
-			case 0xA:
-			case 0xC:
-			case 0xE:
-			case 0x10:
-			case 0x11:
-			case 0x12:
-			case 0x18:
-			case 0x1C:
-			case 0x1F:
-			case 0x23:
-			case 0x26:
-			case 0x2A:
-			case 0x41:
-			case 0x43:
-			case 0x45:
-			case 0x47:
-			case 0x4B:
-			case 0x4D:
-			case 0x4F:
-			case 0x51:
-			case 0x52:
-			case 0x53:
+			case 10:
+			case 12:
+			case 14:
+			case 16:
+			case 17:
+			case 18:
+			case 24:
+			case 28:
+			case 31:
+			case 35:
+			case 38:
+			case 42:
+			case 65:
+			case 67:
+			case 69:
+			case 71:
+			case 75:
+			case 77:
+			case 79:
+			case 81:
+			case 82:
+			case 83:
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
 				Translate(menu->partsX, menu->partsY, menu->partsZ);
@@ -1364,12 +1364,12 @@ void CGraffitiCreator::DrawScene() {
 				menu->models[i]->Draw(0, 0);
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 				break;
-			case 0x17:
-			case 0x1B:
-			case 0x1E:
-			case 0x22:
-			case 0x25:
-			case 0x29:
+			case 23:
+			case 27:
+			case 30:
+			case 34:
+			case 37:
+			case 41:
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
 				Translate(menu->partsX, menu->partsY, menu->partsZ);
@@ -1391,7 +1391,7 @@ void CGraffitiCreator::DrawScene() {
 			PopMatrix();
 			menu->models[i]->entryList->ResetTextureTransform(0);
 		}
-		if (menu->selectionModel >= 0x58 && menu->selectionModel <= 0x5C) {
+		if (menu->selectionModel >= 88 && menu->selectionModel <= 92) {
 			PushMatrix();
 			TranslateZ(menu->sceneDepth);
 			menu->models[menu->selectionModel]->drawMode = eMODELDRAW_PLAIN;
@@ -1442,10 +1442,10 @@ void CGraffitiCreator::DrawPage() {
 void CGraffitiCreator::DrawScrollingText(int index) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	if (this->state == STATE_LIST) {
-		index = 0x11;
+		index = 17;
 	}
 	if (g_screenHasText[index] != 0 && menu->mode != eGRAFFITIMODE_SAVE) {
-		D3DRECT strip = {0x50, 0x26, 0x230, 0x44};
+		D3DRECT strip = {80, 38, 560, 68};
 		g_pMGameGLInterface->setViewport(&strip);
 		float textWidth = TextStringWidth(1.0f, g_screenDescriptions[g_Language.Get()][index]);
 		int width = strip.x2 - strip.x1;
@@ -1483,7 +1483,7 @@ void CGraffitiCreator::DrawKeyboardModels(float alpha) {
 			g_lightStack.SetPart(&light);
 			g_lightStack.ApplyPartLights(FALSE);
 			menu->keyboard[i]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_TEXCOORDS);
-			if (i >= 1 && i <= 0x3C && menu->keyboardPage != eKEYBOARDPAGE_LETTERS) {
+			if (i >= 1 && i <= 60 && menu->keyboardPage != eKEYBOARDPAGE_LETTERS) {
 				if (menu->keyboardPage == eKEYBOARDPAGE_KANA) {
 					menu->keyboard[i]->entryList->SetTextureTransform(0, g_keyboardPage1Transform);
 				} else {
@@ -1512,28 +1512,28 @@ void CGraffitiCreator::DrawSavePage() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	CGraffitiPicker * picker = (CGraffitiPicker *)g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
 	picker->ShowSavedTags();
-	menu->listShown[0x71] = 1;
-	menu->listShown[0x86] = 1;
-	menu->listShown[0x87] = 1;
+	menu->listShown[113] = 1;
+	menu->listShown[134] = 1;
+	menu->listShown[135] = 1;
 	if (menu->driveSlot >= eGRAFFITIDRIVE_HARDDISK) {
-		menu->listShown[0x72] = 1;
-		menu->listShown[0x07] = 1;
-		menu->listShown[0x6F] = 1;
-		menu->listShown[0x08] = 1;
-		menu->listShown[0x75] = 1;
-		menu->listShown[0x76] = 1;
+		menu->listShown[114] = 1;
+		menu->listShown[7] = 1;
+		menu->listShown[111] = 1;
+		menu->listShown[8] = 1;
+		menu->listShown[117] = 1;
+		menu->listShown[118] = 1;
 	}
 	switch (menu->boardState) {
 	case eGRAFFITIBOARD_SAVE:
-		menu->listShown[0x79] = 1;
+		menu->listShown[121] = 1;
 		break;
 	case eGRAFFITIBOARD_NOTREAD:
 	case eGRAFFITIBOARD_NOTWRITTEN:
 	case eGRAFFITIBOARD_DISKFULL:
-		menu->listShown[0x79] = 1;
+		menu->listShown[121] = 1;
 		break;
 	default:
-		menu->listShown[0x7B] = 1;
+		menu->listShown[123] = 1;
 		break;
 	}
 	menu->backIconX = -24.0f;
@@ -1591,14 +1591,14 @@ void CGraffitiCreator::DrawSavePage() {
 		}
 	case eGRAFFITIBOARD_ASK:
 		menu->HideYesNoModels();
-		menu->modelShown[0x20] = 1;
-		menu->modelShown[0x24] = 1;
+		menu->modelShown[32] = 1;
+		menu->modelShown[36] = 1;
 		if (menu->pageBoxEntry == CGraffitiMenu::ANSWER_YES) {
-			menu->modelShown[0x23] = 1;
-			menu->modelShown[0x1E] = 1;
+			menu->modelShown[35] = 1;
+			menu->modelShown[30] = 1;
 		} else {
-			menu->modelShown[0x22] = 1;
-			menu->modelShown[0x1F] = 1;
+			menu->modelShown[34] = 1;
+			menu->modelShown[31] = 1;
 		}
 		menu->DrawYesNoModels();
 		if (menu->slotGood[menu->cellIndex] != 0) {
@@ -1686,7 +1686,7 @@ void CGraffitiCreator::RenderLetteringPage() {
 	switch (menu->screen) {
 	case eGRAFFITISCREEN_KEYBOARD:
 		for (int i = 0; i < 15; i++) {
-			menu->modelShown[0x6D + i] = 1;
+			menu->modelShown[109 + i] = 1;
 		}
 		break;
 	case eGRAFFITISCREEN_FONT:
@@ -1696,7 +1696,7 @@ void CGraffitiCreator::RenderLetteringPage() {
 	case eGRAFFITISCREEN_DESIGN:
 	case eGRAFFITISCREEN_CLEAR:
 		for (int k = 0; k < 15; k++) {
-			menu->modelShown[0x5E + k] = 1;
+			menu->modelShown[94 + k] = 1;
 		}
 		break;
 	}

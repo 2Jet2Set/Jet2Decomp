@@ -177,7 +177,7 @@ void CEventPlayer::Exec0Event() {
 			this->LoadEvent();
 			if (this->data->soundList.count != 0) {
 				if (this->eventId < 200 || this->eventId >= 0x118) {
-					FadeStream(0, eSTREAMFADEEND_PLAYSON, 0.95f, 0x3C);
+					FadeStream(0, eSTREAMFADEEND_PLAYSON, 0.95f, 60);
 				}
 				this->state = STATE_WAITS_FOR_VOICE;
 			} else {
@@ -246,7 +246,7 @@ void CEventPlayer::PatchActors() {
 // Ends the event: marks it as seen, ends its effects, takes the bars away and deletes the event's actions.
 void CEventPlayer::EndEvent() {
 	g_SaveData.SetEventSeen(this->data->eventId);
-	FadeStream(0, eSTREAMFADEEND_PLAYSON, 1.0f, 0x3C);
+	FadeStream(0, eSTREAMFADEEND_PLAYSON, 1.0f, 60);
 	for (UINT i = 0; i < this->data->entityCount; i++) {
 		for (UINT j = 0; j < this->entities[i]->record->effects.count; j++) {
 			// a defect: a handle is only set when its effect starts, which it may not have done yet
@@ -1717,7 +1717,7 @@ void CEventPlayer::PlaceEventCamera() {
 // Steps the subtitles; returns 1 when the last is over or there are none. The next line is shown when the window
 // is free, with the speaker's name in window 5 if the event has it, and its pages are turned after pageFrames.
 int CEventPlayer::StepSubtitles() {
-	char buffer[0x100];
+	char buffer[256];
 	EventData * data = this->data;
 	UINT lines = data->lineCounts[data->language];
 	if (lines <= 0) {
@@ -2089,7 +2089,7 @@ void CEventPlayer::StepModelState(UINT entityIndex) {
 		if (--actor->stateFrames <= 0) {
 			actor->player->PlayAnimation(ePLAYERANIMATION_JUMPFASTFALL);
 			actor->modelState = EventEntity::MODEL_JUMPFALL;
-			actor->stateFrames = 0x3C;
+			actor->stateFrames = 60;
 			return;
 		}
 		if (next == EventEntity::MODEL_STARTSKATE) {
@@ -2141,7 +2141,7 @@ void CEventPlayer::StepModelState(UINT entityIndex) {
 	case EventEntity::MODEL_STARTFALL:
 		actor->player->PlayAnimation(ePLAYERANIMATION_FALL);
 		actor->modelState = EventEntity::MODEL_FALL;
-		actor->stateFrames = 0xB4;
+		actor->stateFrames = 180;
 		return;
 	case EventEntity::MODEL_FALL:
 		if (--actor->stateFrames <= 0) {
@@ -2684,7 +2684,7 @@ DrawMoverFn g_drawMovers[27] = {
 int g_lookParts[3][4] = {
 	{ 1, 2, 3, 4 },
 	{ 5, 6, 7, 8 },
-	{ 9, 0xa, 0xb, 0xc }
+	{ 9, 10, 11, 12 }
 };
 
 // Address: 0x001EBE00

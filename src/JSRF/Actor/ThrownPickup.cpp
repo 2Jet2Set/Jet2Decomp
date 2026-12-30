@@ -76,7 +76,7 @@ void CThrownPickup::Bounce() {
 	}
 	if (this->bounces >= 2) {
 		this->settleFrames++;
-		if (this->settleFrames > 0x3C) {
+		if (this->settleFrames > 60) {
 			this->state = STATE_LIES;
 		}
 	}
@@ -112,7 +112,7 @@ void CThrownPickup::Exec0Default() {
 	switch (this->state) {
 	case STATE_FLIES:
 		this->flightFrames++;
-		if (this->flightFrames < 0x4B0) {
+		if (this->flightFrames < 1200) {
 			list->allocatedPickups->position = this->previous;
 			PushMatrix();
 			TranslateCoord(&this->previous);

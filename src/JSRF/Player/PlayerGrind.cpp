@@ -258,7 +258,7 @@ int CPlayer::UpdateGrind() {
 		}
 	}
 	if (this->ramTimer > 0) {
-		if (this->ramTimer > 0x12) {
+		if (this->ramTimer > 18) {
 			this->speedForwards = this->speedForwards + 0.011022927f;
 		} else {
 			this->speedForwards = this->speedForwards - 0.025720164f;

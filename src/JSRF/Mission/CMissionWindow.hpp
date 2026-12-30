@@ -134,7 +134,7 @@ struct CMissionWindow : CActBase {
 
 	eACTID           parts[24];     // 0x44, by PART_: the actions that it has made, eACTID_NOTINDEXED when absent
 	SpriteSlot sprites[16];   // 0xA4
-	QueuedModel  models[0x40];  // 0x1A4
+	QueuedModel  models[64];  // 0x1A4
 	UINT   modelCount;      // 0x16A4
 	int    exitName;         // the exit whose name is shown, -1 for none
 	DWORD  partFlags;      // eWINDOWPART, the parts that are on

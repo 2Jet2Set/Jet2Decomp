@@ -386,8 +386,8 @@ CSkateRibbon::CSkateRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED1);
 	this->counts[0] = 0;
 	this->counts[1] = 0;
-	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[0]);
-	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[1]);
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 240, 0, 0, (CVertexBuffer **)&this->buffers[0]);
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 240, 0, 0, (CVertexBuffer **)&this->buffers[1]);
 	for (int i = 0; i < 2; i++) {
 		for (int j = 0; j < 2; j++) {
 			this->handles[i][j] = -1;
@@ -403,8 +403,8 @@ CSkateRibbon::CSkateRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 
 void CFadingWallrideRibbon::Exec1Default() {
 	int framesLeft = this->framesLeft;
-	if (framesLeft < 0x3C) {
-		this->fade = framesLeft * 256 / 0x3C;
+	if (framesLeft < 60) {
+		this->fade = framesLeft * 256 / 60;
 	} else {
 		this->fade = 0x100;
 	}
@@ -418,7 +418,7 @@ void CFadingWallrideRibbon::Exec1Default() {
 // The two points of the player (ePLAYERPOINT) that each side of a ribbon follows, and the frames of the boost
 // animation in which a side leaves one
 extern int  g_ribbonAttachIndices[2][2];
-extern BYTE g_ribbonFrameFlags[2][0x1C];
+extern BYTE g_ribbonFrameFlags[2][28];
 
 // While the player boosts on the ground, puts two of its points for each side, moved onto the ground, in
 // front of the samples of the ribbon, and moves the two effects at its head. When a side stops, a
@@ -437,7 +437,7 @@ void CSkateRibbon::Exec1Default() {
 	}
 	for (UINT i = 0; i < 2; i++) {
 		UINT frame = (UINT)player->animationFrame;
-		if (player->movementState == MOVESTATE_SKATE && player->currentAnimation == ePLAYERANIMATION_SKATEFAST && player->boostTimer > 0 && frame < 0x1C && g_ribbonFrameFlags[i][frame] != 0 && this->counts[i] < 0x78) {
+		if (player->movementState == MOVESTATE_SKATE && player->currentAnimation == ePLAYERANIMATION_SKATEFAST && player->boostTimer > 0 && frame < 28 && g_ribbonFrameFlags[i][frame] != 0 && this->counts[i] < 120) {
 			CollisionPlane * plane = &player->groundPlane;
 			for (UINT k = this->counts[i]; k > 0; k--) {
 				this->segments[i][k].a = this->segments[i][k - 1].a;
@@ -588,8 +588,8 @@ CFadingRibbon::CFadingRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->alphas[i][0] = source->alphas[side][i][0];
 		this->alphas[i][1] = source->alphas[side][i][1];
 	}
-	this->framesLeft = 0x168;
-	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffer);
+	this->framesLeft = 360;
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 240, 0, 0, (CVertexBuffer **)&this->buffer);
 }
 
 // CFadingRibbon::`scalar_deleting_destructor', generated with the vtable.
@@ -610,8 +610,8 @@ CFadingRibbon::~CFadingRibbon() {
 // Symbol: ?Exec1Default@CFadingRibbon@@UAEXXZ
 inline void CFadingRibbon::Exec1Default() {
 	int framesLeft = this->framesLeft;
-	if (framesLeft < 0x3C) {
-		this->fade = framesLeft * 256 / 0x3C;
+	if (framesLeft < 60) {
+		this->fade = framesLeft * 256 / 60;
 	} else {
 		this->fade = 0x100;
 	}
@@ -628,8 +628,8 @@ CWallrideRibbon::CWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED1);
 	this->counts[0] = 0;
 	this->counts[1] = 0;
-	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[0]);
-	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[1]);
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 240, 0, 0, (CVertexBuffer **)&this->buffers[0]);
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 240, 0, 0, (CVertexBuffer **)&this->buffers[1]);
 	for (int i = 0; i < 2; i++) {
 		for (int j = 0; j < 2; j++) {
 			this->handles[i][j] = -1;
@@ -657,7 +657,7 @@ void CWallrideRibbon::Exec1Default() {
 		}
 	}
 	for (UINT i = 0; i < 2; i++) {
-		if (player->movementState == MOVESTATE_WALLRIDE && this->counts[i] < 0x78) {
+		if (player->movementState == MOVESTATE_WALLRIDE && this->counts[i] < 120) {
 			CollisionPlane * plane = &player->surfacePlane;
 			for (UINT k = this->counts[i]; k > 0; k--) {
 				this->segments[i][k].a = this->segments[i][k - 1].a;
@@ -798,8 +798,8 @@ CFadingWallrideRibbon::CFadingWallrideRibbon(CActBase * lpParent, eACTID ActID, 
 		this->alphas[i][0] = source->alphas[side][i][0];
 		this->alphas[i][1] = source->alphas[side][i][1];
 	}
-	this->framesLeft = 0x168;
-	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffer);
+	this->framesLeft = 360;
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 240, 0, 0, (CVertexBuffer **)&this->buffer);
 }
 
 // CFadingWallrideRibbon::`scalar_deleting_destructor', generated with the vtable.
@@ -1009,7 +1009,7 @@ inline void CAttachedEffect::Exec0Event() {
 }
 
 // Address: 0x0020E41C
-int g_ribbonAttachIndices[2][2] = { { 8, 7 }, { 9, 0xa } };
+int g_ribbonAttachIndices[2][2] = { { 8, 7 }, { 9, 10 } };
 
 // Address: 0x0020E42C
-BYTE g_ribbonFrameFlags[2][0x1C] = { { 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 } };
+BYTE g_ribbonFrameFlags[2][28] = { { 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 } };

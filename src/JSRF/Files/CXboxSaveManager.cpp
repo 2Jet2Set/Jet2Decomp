@@ -59,7 +59,7 @@ int g_memoryUnitSlots[8][2] = { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 }, { 2, 0 }
 // Reads the save file of the drive into lpvFileBuffer, skipping its
 // signature. The third argument is not used.
 BOOL CXboxSaveManager::LoadGame(char cDriveLetter, void * lpvFileBuffer, DWORD unused) {
-	DWORD cbData = g_SaveData.GetSaveDataSize() * 3 + 0x4C;
+	DWORD cbData = g_SaveData.GetSaveDataSize() * 3 + 76;
 	char  szDrive[] = "X:\\";
 	char  szSaveDir[304];
 	char  szPath[304];
@@ -140,14 +140,14 @@ int CXboxSaveManager::CheckFileSignature(char cDriveLetter, char * unused) {
 	wsprintf(szPath, "%s%s", szSaveDir, g_saveFileName);
 	HANDLE hFile = CreateFile(szPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hFile != NULL) {
-		DWORD cbData = g_SaveData.GetSaveDataSize() * 3 + 0x4C;
+		DWORD cbData = g_SaveData.GetSaveDataSize() * 3 + 76;
 		DWORD dwSizeHigh;
 		DWORD dwSize = GetFileSize(hFile, &dwSizeHigh);
 		if (dwSizeHigh > 0) {
 			CloseHandle(hFile);
 			return -1;
 		}
-		if (dwSize != cbData + 0x14) {
+		if (dwSize != cbData + 20) {
 			CloseHandle(hFile);
 			return -1;
 		}
@@ -205,7 +205,7 @@ int CXboxSaveManager::CheckSaveSignature() {
 // signature, and the last test as two ifs (each jumps into a different earlier
 // copy of the DeleteFile exit).
 BOOL CXboxSaveManager::SaveGame(char cDriveLetter, void * lpvSaveData, DWORD unused) {
-	DWORD cbData = g_SaveData.GetSaveDataSize() * 3 + 0x4C;
+	DWORD cbData = g_SaveData.GetSaveDataSize() * 3 + 76;
 	char  szDrive[] = "X:\\";
 	char  saveFilepath[304];
 	char  saveDir[304];

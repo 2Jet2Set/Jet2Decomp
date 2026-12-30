@@ -24,7 +24,7 @@ struct TextLine {
 		KIND_END
 	};
 
-	char  text[0x100];
+	char  text[256];
 	int   kind;          // 0x100
 	int   next;          // 0x104, lines to the next line
 	int   nextOther;     // 0x108, lines to the line of the other choice
@@ -87,7 +87,7 @@ struct CTextBox : CActBase {
 	UINT               style;          // 0x48
 	char *             text;           // 0x4C, a copy
 	TextLine * lines;          // 0x50, one per '$r'
-	char               buffer[0x100];  // 0x54, the letters shown
+	char               buffer[256];  // 0x54, the letters shown
 	UINT               layoutLine;      // the one that LayOutLines fills
 	UINT               lineCount;      // 0x158
 	UINT               line;           // 0x15C, the line shown

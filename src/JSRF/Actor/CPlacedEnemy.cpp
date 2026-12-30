@@ -597,7 +597,7 @@ void CPlacedEnemy::Vanish() {
 			this->blink = 0.0f;
 		}
 		this->blinkCount++;
-		if (this->blinkCount >= 0x2D) {
+		if (this->blinkCount >= 45) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 			this->flags |= eMEMBERFLAG_OVER;

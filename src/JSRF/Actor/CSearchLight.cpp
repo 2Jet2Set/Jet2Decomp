@@ -145,7 +145,7 @@ CSearchLight::CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Pa
 	this->probeTo = this->position;
 	this->index = 0;
 	this->probeFrom = this->position;
-	this->turnSpeed = 0xF;
+	this->turnSpeed = 15;
 	this->cooldown = 0;
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_SEARCHLIGHT, 0, 0);
 	this->models = file->models;
@@ -357,7 +357,7 @@ void CSearchLight::EnterAimAtPlayer() {
 	this->target.y += 10.0f;
 	this->cylinderQuery.collider->parts->radius = 15.0f;
 	this->cylinderQuery.collider->parts->radius = 15.0f;
-	this->counter = 0xC;
+	this->counter = 12;
 	this->state = STATE_SHOOT_AT_PLAYER;
 	this->owner->PlayEventSound(eENEMYSOUND_ATTACK, &this->position);
 }
@@ -368,8 +368,8 @@ void CSearchLight::EnterSweep() {
 	this->target = this->points[this->index];
 	this->cylinderQuery.collider->parts->radius = 10.0f;
 	this->cylinderQuery.collider->parts->radius = 10.0f;
-	this->turnSpeed = 0xF;
-	this->cooldown = 0x3C;
+	this->turnSpeed = 15;
+	this->cooldown = 60;
 	this->state = STATE_SWEEP;
 	this->owner->StopSoundHandle(&this->gunSound);
 }
@@ -502,10 +502,10 @@ void CSearchLight::Sweep() {
 	} else {
 		if (max(turn, -turn) < DEG(12)) {
 			this->turnSpeed--;
-			if (this->turnSpeed < 0xF) {
-				this->turnSpeed = 0xF;
+			if (this->turnSpeed < 15) {
+				this->turnSpeed = 15;
 			}
-		} else if (this->turnSpeed < 0x3C) {
+		} else if (this->turnSpeed < 60) {
 			this->turnSpeed++;
 		}
 	}
@@ -523,7 +523,7 @@ void CSearchLight::ShootAtPlayer() {
 	this->TurnToTarget();
 	this->counter--;
 	if (this->counter <= 0) {
-		this->counter = 0xC;
+		this->counter = 12;
 		D3DVECTOR direction = g_missionPlayer->olderPositionCopy;
 		PushMatrix();
 		TranslateCoord(&this->position);

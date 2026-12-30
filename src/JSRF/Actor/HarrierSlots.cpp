@@ -51,12 +51,12 @@ TagData g_harrierTag = {
 
 // Address: 0x00217668
 PointWalkParams g_harrierParams = {
-	0.055555556f, KMH(60), 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, DEG(15), 1.3333334f, 0x10, 350.0f
+	0.055555556f, KMH(60), 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, DEG(15), 1.3333334f, 16, 350.0f
 };
 
 // Address: 0x00217694
 HarrierRecord g_harrierRecord = {
-	0x6B, 1, 350.0f, 6, 0x6B, 1, 0x6B, 0x5A, 0
+	107, 1, 350.0f, 6, 107, 1, 107, 90, 0
 };
 
 // Address: 0x002176B8

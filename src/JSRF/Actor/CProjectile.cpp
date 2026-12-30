@@ -34,7 +34,7 @@ CProjectile::CProjectile(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3
 	this->stateFrames = 0;
 	this->stageFrames = 0;
 	this->aliveFrames = 0;
-	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xE);
+	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 14);
 	this->gizaModel = (CGizaModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_GIZAMODEL, 0);
 	this->shadowModel = (CShadowModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_SHADOWMODEL, 0);
 	this->radius = 10.0f;
