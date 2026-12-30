@@ -75,7 +75,9 @@ void CMessageWindow::Exec0Default() {
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0, this->text, this->charDelay, this->canSkip, this->choices, 0);
 			break;
 		case eMESSAGEWINDOW_CENTRE:
-			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, CTextBox::STYLE_FROM_BOTTOM | CTextBox::STYLE_CENTRED);
+			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0],
+					g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip,
+					this->choices, CTextBox::STYLE_FROM_BOTTOM | CTextBox::STYLE_CENTRED);
 			break;
 		case eMESSAGEWINDOW_TOP:
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0);

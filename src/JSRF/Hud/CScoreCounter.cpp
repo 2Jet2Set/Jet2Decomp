@@ -166,7 +166,15 @@ void CScoreCounter::DrawListDefault(unsigned phase) {
 // CScoreCounter::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00220C80
-float g_digitPositions[7][2] = { { 51.0f, 42.0f }, { 67.0f, 42.0f }, { 83.0f, 42.0f }, { 99.0f, 42.0f }, { 115.0f, 42.0f }, { 131.0f, 42.0f }, { 147.0f, 42.0f } };
+float g_digitPositions[7][2] = {
+	{ 51.0f, 42.0f },
+	{ 67.0f, 42.0f },
+	{ 83.0f, 42.0f },
+	{ 99.0f, 42.0f },
+	{ 115.0f, 42.0f },
+	{ 131.0f, 42.0f },
+	{ 147.0f, 42.0f }
+};
 
 // Address: 0x00220CB8
 D3DRECT g_playerViewports[11] = {

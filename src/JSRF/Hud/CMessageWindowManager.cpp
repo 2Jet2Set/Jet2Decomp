@@ -140,7 +140,10 @@ void CMessageWindowManager::CloseSpeakerWindow(int iconCharacter) {
 			return;
 		}
 		this->windows[eMESSAGEWINDOW_BALLOON] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-		new CMessageWindow(this, this->windows[eMESSAGEWINDOW_BALLOON], eACTFLAG_SORTED2, eMESSAGEWINDOW_BALLOON, this->entries[eMESSAGEWINDOW_BALLOON].iconCharacter, this->entries[eMESSAGEWINDOW_BALLOON].charDelay, this->entries[eMESSAGEWINDOW_BALLOON].text, this->entries[eMESSAGEWINDOW_BALLOON].canSkip, this->entries[eMESSAGEWINDOW_BALLOON].choices);
+		new CMessageWindow(this, this->windows[eMESSAGEWINDOW_BALLOON], eACTFLAG_SORTED2, eMESSAGEWINDOW_BALLOON,
+				this->entries[eMESSAGEWINDOW_BALLOON].iconCharacter, this->entries[eMESSAGEWINDOW_BALLOON].charDelay,
+				this->entries[eMESSAGEWINDOW_BALLOON].text, this->entries[eMESSAGEWINDOW_BALLOON].canSkip,
+				this->entries[eMESSAGEWINDOW_BALLOON].choices);
 		this->pending[eMESSAGEWINDOW_BALLOON] = -1;
 		SAFE_DELETE_ARRAY(this->entries[eMESSAGEWINDOW_BALLOON].text);
 	}

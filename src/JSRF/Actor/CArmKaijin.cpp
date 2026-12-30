@@ -650,7 +650,12 @@ ColliderSphere g_armKaijinFootSphere = { &g_armKaijinFootPart, 1, { { 0.0f, 0.0f
 
 // Nothing reads them in this object.
 // Address: 0x002169AC
-D3DVECTOR g_boxCorners[4] = { { -0.9f, -0.58f, -0.58f }, { -0.9f, -0.58f, 0.58f }, { -0.9f, 0.58f, -0.58f }, { -0.9f, 0.58f, 0.58f } };
+D3DVECTOR g_boxCorners[4] = {
+	{ -0.9f, -0.58f, -0.58f },
+	{ -0.9f, -0.58f, 0.58f },
+	{ -0.9f, 0.58f, -0.58f },
+	{ -0.9f, 0.58f, 0.58f }
+};
 
 typedef void (CArmKaijin::*ArmKaijinState)();
 

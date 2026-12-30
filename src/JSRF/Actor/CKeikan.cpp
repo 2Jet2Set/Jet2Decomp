@@ -94,7 +94,9 @@ static D3DVECTOR g_keikanFormation5[6] = {
 	{ 0.0f, 0.0f, 33.0f }
 };
 // Address: 0x002180F8
-static D3DVECTOR * g_keikanFormations[5] = { g_keikanFormation1, g_keikanFormation2, g_keikanFormation3, g_keikanFormation4, g_keikanFormation5 };
+static D3DVECTOR * g_keikanFormations[5] = {
+	g_keikanFormation1, g_keikanFormation2, g_keikanFormation3, g_keikanFormation4, g_keikanFormation5
+};
 
 // Address: 0x0021810C
 static int g_keikanTypeFlags = 0x2239;

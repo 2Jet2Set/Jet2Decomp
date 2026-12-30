@@ -75,81 +75,81 @@ inline void SetPartMask(CMissionWindow * window, UINT index, UINT mask, BOOL on)
 // Status: matching
 // Finds the controller of the player that the camera belongs to; the window has no parts yet.
 CMissionWindow::CMissionWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID cameraId) :
-    CActBase(lpParent, ActID, ActFlag) {
-    this->cameraId = cameraId;
-    this->m_dwZSort = 0x15;
-    this->partFlags = 0;
-    this->playerBubbleFlags = 0;
-    this->unused_0x16B4 = 0;
-    this->windowFlags = 0;
-    this->menuEntry = 0;
-    this->lastClearType = -1;
-    this->shownKind = -1;
-    this->exitName = -1;
-    this->modelCount = 0;
-    this->unused_0x16F8 = 0;
-    this->unused_0x16FC = 0;
-    // written with memset it compiles differently
-    for (int i = 0; i < 24; i++) this->parts[i] = eACTID_NOTINDEXED;
-    for (int i = 0; i < 16; i++) {
-        this->sprites[i].id = eACTID_NOTINDEXED;
-        this->sprites[i].key = -1;
-    }
-    this->controller = g_activeController;
-    CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
-    if (mission != NULL && ((CMission *)mission)->bin->multipleControllers == 1) {
-        CActBase * players = g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
-        if (players != NULL) {
-            for (int i = 0; i < 32; i++) {
-                if (((CPlayerSlots *)players)->arr[i].cameraActID == this->cameraId) {
-                    this->controller = ((CPlayerSlots *)players)->arr[i].controller;
-                    break;
-                }
-            }
-        }
-    }
-    this->pad = -1;
-    CActBase * camera = g_lpActMan->GetAction(this->cameraId);
-    if (camera != NULL && camera->m_lpParent != NULL) {
-        this->pad = ((CPlayer *)camera->m_lpParent)->controllerIndex;
-    }
+	CActBase(lpParent, ActID, ActFlag) {
+	this->cameraId = cameraId;
+	this->m_dwZSort = 0x15;
+	this->partFlags = 0;
+	this->playerBubbleFlags = 0;
+	this->unused_0x16B4 = 0;
+	this->windowFlags = 0;
+	this->menuEntry = 0;
+	this->lastClearType = -1;
+	this->shownKind = -1;
+	this->exitName = -1;
+	this->modelCount = 0;
+	this->unused_0x16F8 = 0;
+	this->unused_0x16FC = 0;
+	// written with memset it compiles differently
+	for (int i = 0; i < 24; i++) this->parts[i] = eACTID_NOTINDEXED;
+	for (int i = 0; i < 16; i++) {
+		this->sprites[i].id = eACTID_NOTINDEXED;
+		this->sprites[i].key = -1;
+	}
+	this->controller = g_activeController;
+	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
+	if (mission != NULL && ((CMission *)mission)->bin->multipleControllers == 1) {
+		CActBase * players = g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
+		if (players != NULL) {
+			for (int i = 0; i < 32; i++) {
+				if (((CPlayerSlots *)players)->arr[i].cameraActID == this->cameraId) {
+					this->controller = ((CPlayerSlots *)players)->arr[i].controller;
+					break;
+				}
+			}
+		}
+	}
+	this->pad = -1;
+	CActBase * camera = g_lpActMan->GetAction(this->cameraId);
+	if (camera != NULL && camera->m_lpParent != NULL) {
+		this->pad = ((CPlayer *)camera->m_lpParent)->controllerIndex;
+	}
 }
 
 // Address: 0x00107620
 // Status: matching
 CMissionWindow::~CMissionWindow() {
-    this->SetDelete(this);
-    this->SetDeleteChild(this->m_lpChild);
+	this->SetDelete(this);
+	this->SetDeleteChild(this->m_lpChild);
 }
 
 // Address: 0x00107680
 // Status: matching
 // Drains the models queued by AddModel, drawing layer zero.
 void CMissionWindow::DrawListDefault(unsigned phase) {
-    g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
-    LightSettings light = *g_lightStack.currentPart;
-    light.lightDirection1.x = 0.0f;
-    light.lightDirection1.y = 0.0f;
-    light.lightDirection1.z = 1.0f;
-    light.fogEnable = FALSE;
-    light.lightColour = 0xFFFFFF;
-    light.ambient = 0;
-    g_lightStack.SetBasePart(&light);
-    g_lightStack.SetPart(&light);
-    g_lightStack.ApplyPartLights(FALSE);
-    for (UINT i = 0; i < this->modelCount; i++) {
-        if (this->models[i].layer == 0) {
-            g_pMGameGLInterface->SetProjection(DEG(60), 1.0f, 4000.0f);
-            g_pMGameGLInterface->SetDepthBias(this->models[i].depthBias);
-            PushIdentityMatrix();
-            LoadMatrix(&this->models[i].matrix);
-            this->models[i].model->Draw(0, 0);
-            PopMatrix();
-            g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
-        }
-    }
-    this->modelCount = 0;
-    g_pMGameGLInterface->SetDepthBias(0.0f);
+	g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
+	LightSettings light = *g_lightStack.currentPart;
+	light.lightDirection1.x = 0.0f;
+	light.lightDirection1.y = 0.0f;
+	light.lightDirection1.z = 1.0f;
+	light.fogEnable = FALSE;
+	light.lightColour = 0xFFFFFF;
+	light.ambient = 0;
+	g_lightStack.SetBasePart(&light);
+	g_lightStack.SetPart(&light);
+	g_lightStack.ApplyPartLights(FALSE);
+	for (UINT i = 0; i < this->modelCount; i++) {
+		if (this->models[i].layer == 0) {
+			g_pMGameGLInterface->SetProjection(DEG(60), 1.0f, 4000.0f);
+			g_pMGameGLInterface->SetDepthBias(this->models[i].depthBias);
+			PushIdentityMatrix();
+			LoadMatrix(&this->models[i].matrix);
+			this->models[i].model->Draw(0, 0);
+			PopMatrix();
+			g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
+		}
+	}
+	this->modelCount = 0;
+	g_pMGameGLInterface->SetDepthBias(0.0f);
 }
 
 // Address: 0x001077C0

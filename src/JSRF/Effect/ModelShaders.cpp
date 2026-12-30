@@ -2905,37 +2905,224 @@ DWORD g_shockRingProgram[70] = {
 };
 
 // Address: 0x0020B8F8
-BYTE g_pixelProgram0[248] = { 0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd1, 0, 0, 0, 0, 0x10, 0x10, 0xdb, 0xd1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4, 0, 0, 0xca, 0xc1, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0xcb, 0xc1, 0x3d, 0xcc, 0xcb, 0x1d, 0, 0, 0xc9, 0xcc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0x11, 1, 0, 0x21, 0x84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xf, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1, 0, 0, 0, 0, 0, 0 };
+BYTE g_pixelProgram0[248] = {
+	0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd1, 0, 0, 0, 0,
+	0x10, 0x10, 0xdb, 0xd1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0,
+	0xd0, 0, 0, 0, 0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4,
+	0, 0, 0xca, 0xc1, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0xcb, 0xc1, 0x3d, 0xcc, 0xcb, 0x1d,
+	0, 0, 0xc9, 0xcc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0,
+	0, 0xc, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0xc0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 6, 0x11, 1, 0, 0x21, 0x84, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xf, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 1, 0, 0, 0, 0, 0, 0
+};
 
 // Address: 0x0020B9F0
-BYTE g_pixelProgram1[248] = { 0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd1, 0, 0, 0, 0, 0x10, 0x10, 0xdb, 0xd1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4, 0, 0, 0xca, 0xc1, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0xcb, 0xc1, 0x3d, 0xcc, 0xcb, 0x1d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0x11, 1, 0, 1, 0x84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xf, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1, 0, 0, 0, 0, 0, 0 };
+BYTE g_pixelProgram1[248] = {
+	0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd1, 0, 0, 0, 0,
+	0x10, 0x10, 0xdb, 0xd1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0,
+	0xd0, 0, 0, 0, 0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4,
+	0, 0, 0xca, 0xc1, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0xcb, 0xc1, 0x3d, 0xcc, 0xcb, 0x1d,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0,
+	0, 0xc, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 5, 0x11, 1, 0, 1, 0x84, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xf, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 1, 0, 0, 0, 0, 0, 0
+};
 
 // Address: 0x0020BAE8
-BYTE g_pixelProgram2[248] = { 0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd1, 0, 0, 0, 0, 0x10, 0x10, 0xdb, 0xd1, 0, 0, 0, 0, 0x10, 0x10, 0xd9, 0xdc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4, 0, 0, 0xca, 0xc1, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0xcb, 0xc1, 0x3d, 0xcc, 0xcb, 0x1d, 0, 0, 0xc9, 0xcc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0x11, 1, 0, 0x21, 0x84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xf, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1, 0, 0, 0, 0, 0, 0 };
+BYTE g_pixelProgram2[248] = {
+	0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd1, 0, 0, 0, 0,
+	0x10, 0x10, 0xdb, 0xd1, 0, 0, 0, 0, 0x10, 0x10, 0xd9, 0xdc, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0,
+	0xd0, 0, 0, 0, 0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0,
+	0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4,
+	0, 0, 0xca, 0xc1, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0xcb, 0xc1, 0x3d, 0xcc, 0xcb, 0x1d,
+	0, 0, 0xc9, 0xcc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0,
+	0, 0xc, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0xc0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 6, 0x11, 1, 0, 0x21, 0x84, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xf, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 1, 0, 0, 0, 0, 0, 0
+};
 
 // Address: 0x0020BBE0
-BYTE g_pixelProgram3[248] = { 0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd1, 0, 0, 0, 0, 0x10, 0x10, 0xdb, 0xd1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4, 0, 0, 0xca, 0xc1, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0xcb, 0xc1, 0x3d, 0xcc, 0xcb, 0x1d, 0x39, 0xcc, 0xc9, 0x19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0, 0xc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0x11, 1, 0, 0x21, 0x84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xf, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1, 0, 0, 0, 0, 0, 0 };
+BYTE g_pixelProgram3[248] = {
+	0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd1, 0, 0, 0, 0,
+	0x10, 0x10, 0xdb, 0xd1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0,
+	0xd0, 0, 0, 0, 0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4,
+	0, 0, 0xca, 0xc1, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0xcb, 0xc1, 0x3d, 0xcc, 0xcb, 0x1d,
+	0x39, 0xcc, 0xc9, 0x19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0,
+	0, 0xc, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0, 0xc, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 6, 0x11, 1, 0, 0x21, 0x84, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xf, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 1, 0, 0, 0, 0, 0, 0
+};
 
 // Address: 0x0020BCD8
-BYTE g_pixelProgram4[248] = { 0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4, 0, 0, 0xca, 0xc5, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0xc9, 0xcc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0x11, 1, 0, 0x21, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1, 0, 0, 0, 0, 0, 0 };
+BYTE g_pixelProgram4[248] = {
+	0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd5, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0,
+	0xd0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4,
+	0, 0, 0xca, 0xc5, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0xc9, 0xcc, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0,
+	0, 0xc, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 4, 0x11, 1, 0, 0x21, 4, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 1, 0, 0, 0, 0, 0, 0
+};
 
 // Address: 0x0020BDD0
-BYTE g_pixelProgram5[248] = { 0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4, 0, 0, 0xca, 0xc5, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0x11, 1, 0, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1, 0, 0, 0, 0, 0, 0 };
+BYTE g_pixelProgram5[248] = {
+	0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd5, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0,
+	0xd0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4,
+	0, 0, 0xca, 0xc5, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0,
+	0, 0xc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 3, 0x11, 1, 0, 1, 4, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 1, 0, 0, 0, 0, 0, 0
+};
 
 // Address: 0x0020BEC8
-BYTE g_pixelProgram6[248] = { 0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd5, 0, 0, 0, 0, 0x10, 0x10, 0xd9, 0xdc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4, 0, 0, 0xca, 0xc5, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0xc9, 0xcc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0x11, 1, 0, 0x21, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1, 0, 0, 0, 0, 0, 0 };
+BYTE g_pixelProgram6[248] = {
+	0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd5, 0, 0, 0, 0,
+	0x10, 0x10, 0xd9, 0xdc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0,
+	0xd0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4,
+	0, 0, 0xca, 0xc5, 0x3d, 0xcc, 0xca, 0x1d, 0, 0, 0xc9, 0xcc, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0,
+	0, 0xc, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 4, 0x11, 1, 0, 0x21, 4, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 1, 0, 0, 0, 0, 0, 0
+};
 
 // Address: 0x0020BFC0
-BYTE g_pixelProgram7[248] = { 0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4, 0, 0, 0xca, 0xc5, 0x3d, 0xcc, 0xca, 0x1d, 0x39, 0xcc, 0xc9, 0x19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0, 0, 0xc, 0, 0, 0, 0xc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0x11, 1, 0, 0x21, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1, 0, 0, 0, 0, 0, 0 };
+BYTE g_pixelProgram7[248] = {
+	0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0xd8, 0xd4, 0x10, 0x10, 0xda, 0xd5, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0,
+	0xd0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc8, 0xc4,
+	0, 0, 0xca, 0xc5, 0x3d, 0xcc, 0xca, 0x1d, 0x39, 0xcc, 0xc9, 0x19, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0xd0, 0, 0, 0,
+	0, 0xc, 0, 0, 0, 0xc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 4, 0x11, 1, 0, 0x21, 4, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 1, 0, 0, 0, 0, 0, 0
+};
 
 // Address: 0x0020C0B8
-BYTE g_pixelProgram8[248] = { 0x50, 0x53, 0x42, 0x30, 0, 0, 0, 0, 0x10, 0x10, 0xdd, 0xda, 0, 0, 0, 0, 0xda, 0x30, 0xdd, 0xdb, 0x10, 0x10, 0xd4, 0xd8, 0, 0, 0, 0, 0xd8, 0x30, 0xdd, 0xd9, 0x30, 0xdc, 0x30, 0xda, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xa0, 0, 0, 0, 0, 0, 0, 0, 0, 0xa, 0, 0, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0xc, 0, 0, 0, 0xc, 0, 0, 0, 0, 0xc4, 0xc1, 0, 0, 0xdd, 0xca, 0, 0, 0xc4, 0xc1, 0xca, 0x20, 0xdd, 0xcb, 0, 0, 0xd4, 0xc8, 0, 0, 0xc4, 0xc1, 0xc8, 0x20, 0xdd, 0xc9, 0x3a, 0xcc, 0xca, 0x1a, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xd0, 0x20, 8, 0, 0xa0, 0, 0, 0, 0xd0, 0x20, 8, 0, 0, 0xa, 0, 0, 0x80, 0, 0, 0, 0xd0, 0x20, 8, 0, 0, 0xc, 0, 0, 0, 0xc, 0, 0, 8, 0x11, 1, 0, 0x21, 0x84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xf1, 0xf2, 0xf, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1, 0, 0, 0, 0, 0, 0 };
+BYTE g_pixelProgram8[248] = {
+	0x50, 0x53, 0x42, 0x30, 0, 0, 0, 0, 0x10, 0x10, 0xdd, 0xda, 0, 0, 0, 0,
+	0xda, 0x30, 0xdd, 0xdb, 0x10, 0x10, 0xd4, 0xd8, 0, 0, 0, 0, 0xd8, 0x30, 0xdd, 0xd9,
+	0x30, 0xdc, 0x30, 0xda, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0, 0,
+	0, 0, 0, 0, 0, 0, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0xa0, 0, 0, 0, 0, 0, 0, 0, 0, 0xa, 0, 0, 0x80, 0, 0, 0,
+	0, 0, 0, 0, 0, 0xc, 0, 0, 0, 0xc, 0, 0, 0, 0, 0xc4, 0xc1,
+	0, 0, 0xdd, 0xca, 0, 0, 0xc4, 0xc1, 0xca, 0x20, 0xdd, 0xcb, 0, 0, 0xd4, 0xc8,
+	0, 0, 0xc4, 0xc1, 0xc8, 0x20, 0xdd, 0xc9, 0x3a, 0xcc, 0xca, 0x1a, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xd0, 0x20, 8, 0, 0xa0, 0, 0, 0,
+	0xd0, 0x20, 8, 0, 0, 0xa, 0, 0, 0x80, 0, 0, 0, 0xd0, 0x20, 8, 0,
+	0, 0xc, 0, 0, 0, 0xc, 0, 0, 8, 0x11, 1, 0, 0x21, 0x84, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xf1, 0xf2, 0xf, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 1, 0, 0, 0, 0, 0, 0
+};
 
 // Address: 0x0020C1B0
-BYTE g_pixelProgram9[248] = { 0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0x30, 0xd9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x20, 0xc9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0x11, 1, 0, 0xc1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1, 0, 0, 0, 0, 0, 0 };
+BYTE g_pixelProgram9[248] = {
+	0x50, 0x53, 0x42, 0x30, 0x10, 0x10, 0x30, 0xd9, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x20, 0xc9,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 1, 0x11, 1, 0, 0xc1, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 1, 0, 0, 0, 0, 0, 0
+};
 
 // Address: 0x0020C2A8
-BYTE g_pixelProgram10[244] = { 0x50, 0x53, 0x42, 0x30, 0, 0, 0, 0, 0x10, 0x10, 0x30, 0xd4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc9, 0xc4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0x11, 1, 0, 0xc1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 1, 0, 0 };
+BYTE g_pixelProgram10[244] = {
+	0x50, 0x53, 0x42, 0x30, 0, 0, 0, 0, 0x10, 0x10, 0x30, 0xd4, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0xc0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xc9, 0xc4,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 2, 0x11, 1, 0, 0xc1, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 1, 0, 0
+};
 
 // Address: 0x0020C39C
 DWORD g_modelLayouts[4] = {
@@ -2987,7 +3174,16 @@ void * g_plainPrograms[9] = {
 };
 
 // Address: 0x0020C400
-void * g_gizaPrograms[2][9] = { { &g_gizaProgram00, &g_gizaProgram01, &g_gizaProgram02, &g_gizaProgram03, &g_gizaProgram04, &g_gizaProgram05, &g_gizaProgram06, &g_gizaProgram07, &g_gizaProgram08 }, { &g_gizaProgram10, &g_gizaProgram11, &g_gizaProgram12, &g_gizaProgram13, &g_gizaProgram14, &g_gizaProgram15, &g_gizaProgram16, &g_gizaProgram17, &g_gizaProgram18 } };
+void * g_gizaPrograms[2][9] = {
+	{
+		&g_gizaProgram00, &g_gizaProgram01, &g_gizaProgram02, &g_gizaProgram03, &g_gizaProgram04, &g_gizaProgram05,
+		&g_gizaProgram06, &g_gizaProgram07, &g_gizaProgram08
+	},
+	{
+		&g_gizaProgram10, &g_gizaProgram11, &g_gizaProgram12, &g_gizaProgram13, &g_gizaProgram14, &g_gizaProgram15,
+		&g_gizaProgram16, &g_gizaProgram17, &g_gizaProgram18
+	}
+};
 
 // Address: 0x0020C448
 void * g_shadowPrograms[4] = {
@@ -3014,13 +3210,64 @@ void * g_modelOutlinePrograms[4] = {
 };
 
 // Address: 0x0020C478
-void * g_paintPrograms[4][9] = { { &g_paintProgram00, &g_paintProgram01, &g_paintProgram02, &g_paintProgram03, &g_paintProgram04, &g_paintProgram05, &g_paintProgram06, &g_paintProgram07, &g_paintProgram08 }, { &g_paintProgram00, &g_paintProgram11, &g_paintProgram02, &g_paintProgram03, &g_paintProgram14, &g_paintProgram15, &g_paintProgram16, &g_paintProgram07, &g_paintProgram18 }, { &g_paintProgram20, &g_paintProgram21, &g_paintProgram22, &g_paintProgram23, &g_paintProgram24, &g_paintProgram25, &g_paintProgram26, &g_paintProgram27, &g_paintProgram28 }, { &g_paintProgram20, &g_paintProgram31, &g_paintProgram22, &g_paintProgram23, &g_paintProgram34, &g_paintProgram35, &g_paintProgram36, &g_paintProgram27, &g_paintProgram38 } };
+void * g_paintPrograms[4][9] = {
+	{
+		&g_paintProgram00, &g_paintProgram01, &g_paintProgram02, &g_paintProgram03, &g_paintProgram04,
+		&g_paintProgram05, &g_paintProgram06, &g_paintProgram07, &g_paintProgram08
+	},
+	{
+		&g_paintProgram00, &g_paintProgram11, &g_paintProgram02, &g_paintProgram03, &g_paintProgram14,
+		&g_paintProgram15, &g_paintProgram16, &g_paintProgram07, &g_paintProgram18
+	},
+	{
+		&g_paintProgram20, &g_paintProgram21, &g_paintProgram22, &g_paintProgram23, &g_paintProgram24,
+		&g_paintProgram25, &g_paintProgram26, &g_paintProgram27, &g_paintProgram28
+	},
+	{
+		&g_paintProgram20, &g_paintProgram31, &g_paintProgram22, &g_paintProgram23, &g_paintProgram34,
+		&g_paintProgram35, &g_paintProgram36, &g_paintProgram27, &g_paintProgram38
+	}
+};
 
 // Address: 0x0020C508
-void * g_layeredPrograms[4][9] = { { &g_layeredProgram00, &g_layeredProgram01, &g_layeredProgram02, &g_layeredProgram03, &g_layeredProgram04, &g_layeredProgram05, &g_layeredProgram06, &g_layeredProgram07, &g_layeredProgram08 }, { &g_layeredProgram00, &g_layeredProgram11, &g_layeredProgram02, &g_layeredProgram03, &g_layeredProgram14, &g_layeredProgram15, &g_layeredProgram16, &g_layeredProgram07, &g_layeredProgram18 }, { &g_layeredProgram20, &g_layeredProgram21, &g_layeredProgram22, &g_layeredProgram23, &g_layeredProgram24, &g_layeredProgram25, &g_layeredProgram26, &g_layeredProgram27, &g_layeredProgram28 }, { &g_layeredProgram20, &g_layeredProgram31, &g_layeredProgram22, &g_layeredProgram23, &g_layeredProgram34, &g_layeredProgram35, &g_layeredProgram36, &g_layeredProgram27, &g_layeredProgram38 } };
+void * g_layeredPrograms[4][9] = {
+	{
+		&g_layeredProgram00, &g_layeredProgram01, &g_layeredProgram02, &g_layeredProgram03, &g_layeredProgram04,
+		&g_layeredProgram05, &g_layeredProgram06, &g_layeredProgram07, &g_layeredProgram08
+	},
+	{
+		&g_layeredProgram00, &g_layeredProgram11, &g_layeredProgram02, &g_layeredProgram03, &g_layeredProgram14,
+		&g_layeredProgram15, &g_layeredProgram16, &g_layeredProgram07, &g_layeredProgram18
+	},
+	{
+		&g_layeredProgram20, &g_layeredProgram21, &g_layeredProgram22, &g_layeredProgram23, &g_layeredProgram24,
+		&g_layeredProgram25, &g_layeredProgram26, &g_layeredProgram27, &g_layeredProgram28
+	},
+	{
+		&g_layeredProgram20, &g_layeredProgram31, &g_layeredProgram22, &g_layeredProgram23, &g_layeredProgram34,
+		&g_layeredProgram35, &g_layeredProgram36, &g_layeredProgram27, &g_layeredProgram38
+	}
+};
 
 // Address: 0x0020C598
-void * g_modelPrograms[4][9] = { { &g_modelProgram00, &g_modelProgram01, &g_modelProgram02, &g_modelProgram03, &g_modelProgram04, &g_modelProgram05, &g_modelProgram06, &g_modelProgram07, &g_modelProgram08 }, { &g_modelProgram00, &g_modelProgram11, &g_modelProgram02, &g_modelProgram03, &g_modelProgram14, &g_modelProgram15, &g_modelProgram16, &g_modelProgram07, &g_modelProgram18 }, { &g_modelProgram20, &g_modelProgram21, &g_modelProgram22, &g_modelProgram23, &g_modelProgram24, &g_modelProgram25, &g_modelProgram26, &g_modelProgram27, &g_modelProgram28 }, { &g_modelProgram20, &g_modelProgram31, &g_modelProgram22, &g_modelProgram23, &g_modelProgram34, &g_modelProgram35, &g_modelProgram36, &g_modelProgram27, &g_modelProgram38 } };
+void * g_modelPrograms[4][9] = {
+	{
+		&g_modelProgram00, &g_modelProgram01, &g_modelProgram02, &g_modelProgram03, &g_modelProgram04,
+		&g_modelProgram05, &g_modelProgram06, &g_modelProgram07, &g_modelProgram08
+	},
+	{
+		&g_modelProgram00, &g_modelProgram11, &g_modelProgram02, &g_modelProgram03, &g_modelProgram14,
+		&g_modelProgram15, &g_modelProgram16, &g_modelProgram07, &g_modelProgram18
+	},
+	{
+		&g_modelProgram20, &g_modelProgram21, &g_modelProgram22, &g_modelProgram23, &g_modelProgram24,
+		&g_modelProgram25, &g_modelProgram26, &g_modelProgram27, &g_modelProgram28
+	},
+	{
+		&g_modelProgram20, &g_modelProgram31, &g_modelProgram22, &g_modelProgram23, &g_modelProgram34,
+		&g_modelProgram35, &g_modelProgram36, &g_modelProgram27, &g_modelProgram38
+	}
+};
 
 // Address: 0x0020C628
 float g_skinShaderConstants[4] = { 1024.0f, 1.0f, 0.0f, 0.5f };

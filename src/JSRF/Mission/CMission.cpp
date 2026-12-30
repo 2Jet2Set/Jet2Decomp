@@ -1154,7 +1154,21 @@ CMission::~CMission() {
 UINT CMission::setupFromBin(BOOL loadBin) {
 	// Address: 0x001FA0E0
 	// Symbol: ?g_profKModeSettings@?1??setupFromBin@CMission@@QAEIH@Z@4PAY03IA
-	static UINT g_profKModeSettings[13][4] = { { 0, 0, 0, 0 }, { 0x200, 0x3ff, 0, 0 }, { 0, 0xe0, 0, 0 }, { 0xa9, 0xe0, 0, 0 }, { 0x148, 0xe0, 0, 0 }, { 0xe, 0xe0, 0, 0 }, { 0x10, 0xe0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0x3908 }, { 0, 0, 0, 0x489 }, { 0, 0, 0, 0x268 }, { 0, 0, 0, 0x18 }, { 0, 0, 0, 0xe } };
+	static UINT g_profKModeSettings[13][4] = {
+		{ 0, 0, 0, 0 },
+		{ 0x200, 0x3ff, 0, 0 },
+		{ 0, 0xe0, 0, 0 },
+		{ 0xa9, 0xe0, 0, 0 },
+		{ 0x148, 0xe0, 0, 0 },
+		{ 0xe, 0xe0, 0, 0 },
+		{ 0x10, 0xe0, 0, 0 },
+		{ 0, 0, 0, 0 },
+		{ 0, 0, 0, 0x3908 },
+		{ 0, 0, 0, 0x489 },
+		{ 0, 0, 0, 0x268 },
+		{ 0, 0, 0, 0x18 },
+		{ 0, 0, 0, 0xe }
+	};
 	if (loadBin != 0) {
 		bin = (MissionBin *)FileGet(eFILETYPE_MISSIONBIN, missionId, 0, 0);
 		stageId = bin->stageId;

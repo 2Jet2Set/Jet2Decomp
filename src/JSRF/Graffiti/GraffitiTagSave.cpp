@@ -69,7 +69,13 @@ char * g_saveImageName = "SaveImage.xbx";
 static char * g_graffitiSaveFileName[1] = { "\\save.dat" };
 
 // Address: 0x002285B8
-UINT g_bufferSizes[5][4] = { { 0x800, 0x10000, 0x8000, 0x4000 }, { 0x800, 0x10000, 0x8000, 0x4000 }, { 0xc00, 0x80000, 0x40000, 0x20000 }, { 0x1000, 0x80000, 0x40000, 0x20000 }, { 0x2000, 0x100000, 0x80000, 0x40000 } };
+UINT g_bufferSizes[5][4] = {
+	{ 0x800, 0x10000, 0x8000, 0x4000 },
+	{ 0x800, 0x10000, 0x8000, 0x4000 },
+	{ 0xc00, 0x80000, 0x40000, 0x20000 },
+	{ 0x1000, 0x80000, 0x40000, 0x20000 },
+	{ 0x2000, 0x100000, 0x80000, 0x40000 }
+};
 
 // Address: 0x00228608
 UINT g_picturePixels[5] = { 0x4000, 0x4000, 0x18000, 0x20000, 0x40000 };
@@ -913,7 +919,20 @@ int CGraffitiMenu::CompressPicture(UINT size) {
 }
 
 // Copies letter k to those of the tag size
-#define COPY_PART(k) 	this->layers[this->tagSize][k].id = this->parts[k].id; 	this->layers[this->tagSize][k].x = this->parts[k].x; 	this->layers[this->tagSize][k].y = this->parts[k].y; 	this->layers[this->tagSize][k].depth = this->parts[k].depth; 	this->layers[this->tagSize][k].angleX = this->parts[k].angleX; 	this->layers[this->tagSize][k].angleY = this->parts[k].angleY; 	this->layers[this->tagSize][k].angleZ = this->parts[k].angleZ; 	this->layers[this->tagSize][k].scaleX = this->parts[k].scaleX; 	this->layers[this->tagSize][k].scaleY = this->parts[k].scaleY; 	this->layers[this->tagSize][k].scaleZ = this->parts[k].scaleZ; 	this->layers[this->tagSize][k].font = this->parts[k].font; 	this->layers[this->tagSize][k].textureIndex = this->parts[k].textureIndex; 	this->layers[this->tagSize][k].voicingMark = this->parts[k].voicingMark
+#define COPY_PART(k) \
+	this->layers[this->tagSize][k].id = this->parts[k].id; \
+	this->layers[this->tagSize][k].x = this->parts[k].x; \
+	this->layers[this->tagSize][k].y = this->parts[k].y; \
+	this->layers[this->tagSize][k].depth = this->parts[k].depth; \
+	this->layers[this->tagSize][k].angleX = this->parts[k].angleX; \
+	this->layers[this->tagSize][k].angleY = this->parts[k].angleY; \
+	this->layers[this->tagSize][k].angleZ = this->parts[k].angleZ; \
+	this->layers[this->tagSize][k].scaleX = this->parts[k].scaleX; \
+	this->layers[this->tagSize][k].scaleY = this->parts[k].scaleY; \
+	this->layers[this->tagSize][k].scaleZ = this->parts[k].scaleZ; \
+	this->layers[this->tagSize][k].font = this->parts[k].font; \
+	this->layers[this->tagSize][k].textureIndex = this->parts[k].textureIndex; \
+	this->layers[this->tagSize][k].voicingMark = this->parts[k].voicingMark
 
 // Address: 0x0012E240
 // Status: matching

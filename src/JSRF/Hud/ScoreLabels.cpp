@@ -6,7 +6,10 @@ The labels of the score screen by language (score, HP, spray can, item). No code
 
 // Address: 0x0022178C
 char * g_scoreLabelsJapanese[4] = {
-	"\203X\203R\203A", "\203^\203C\203\212\203\207\203N", "\203X\203v\203\214\201[\203J\203\223", "\203A\203C\203e\203\200"
+	"\203X\203R\203A",
+	"\203^\203C\203\212\203\207\203N",
+	"\203X\203v\203\214\201[\203J\203\223",
+	"\203A\203C\203e\203\200"
 };
 
 // Address: 0x0022179C

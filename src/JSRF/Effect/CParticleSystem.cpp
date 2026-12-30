@@ -2618,4 +2618,9 @@ UnusedEffectPlacement * g_unusedEffectPlacementLists[2] = { g_unusedEffectPlacem
 int g_systemCounter = 1;
 
 // Address: 0x001FB7D4
-D3DVECTOR g_unitQuadOffsets[4] = { { -0.5f, 0.5f, 0.0f }, { 0.5f, 0.5f, 0.0f }, { -0.5f, -0.5f, 0.0f }, { 0.5f, -0.5f, 0.0f } };
+D3DVECTOR g_unitQuadOffsets[4] = {
+	{ -0.5f, 0.5f, 0.0f },
+	{ 0.5f, 0.5f, 0.0f },
+	{ -0.5f, -0.5f, 0.0f },
+	{ 0.5f, -0.5f, 0.0f }
+};

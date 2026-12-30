@@ -368,7 +368,9 @@ BOOL CSysColiManager::SphereTouchesCapsule(Sphere * sphere, ColliderCylinderPart
 
 // Address: 0x001EB9B8
 // The 12 triangles and 12 edges of a box, as numbers of its 8 corners
-UINT g_boxTriangleCorners[36] = { 0, 1, 2, 0, 2, 3, 0, 3, 7, 0, 7, 4, 0, 4, 5, 0, 5, 1, 1, 5, 6, 1, 6, 2, 2, 7, 3, 2, 6, 7, 4, 7, 6, 4, 6, 5 };
+UINT g_boxTriangleCorners[36] = {
+	0, 1, 2, 0, 2, 3, 0, 3, 7, 0, 7, 4, 0, 4, 5, 0, 5, 1, 1, 5, 6, 1, 6, 2, 2, 7, 3, 2, 6, 7, 4, 7, 6, 4, 6, 5
+};
 
 // Address: 0x001EBA48
 UINT g_boxEdgeCorners[24] = { 0, 1, 1, 2, 2, 3, 3, 0, 0, 4, 1, 5, 2, 6, 3, 7, 4, 5, 5, 6, 6, 7, 7, 4 };

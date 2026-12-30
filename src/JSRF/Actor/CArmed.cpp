@@ -95,7 +95,9 @@ static D3DVECTOR g_armedFormation5[6] = {
 	{ 0.0f, 0.0f, 33.0f }
 };
 // Address: 0x00216D50
-static D3DVECTOR * g_armedFormations[5] = { g_armedFormation1, g_armedFormation2, g_armedFormation3, g_armedFormation4, g_armedFormation5 };
+static D3DVECTOR * g_armedFormations[5] = {
+	g_armedFormation1, g_armedFormation2, g_armedFormation3, g_armedFormation4, g_armedFormation5
+};
 
 // Address: 0x00216D64
 static int g_armedTypeFlags = 0x2239;

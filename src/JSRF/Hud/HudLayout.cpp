@@ -79,7 +79,13 @@ D3DVECTOR g_spriteOrigins[5][4] = {
 };
 
 // Address: 0x00220B18
-float g_textRowPositions[5][2] = { { 46.0f, 78.0f }, { 46.0f, 106.0f }, { 46.0f, 134.0f }, { 210.0f, 260.0f }, { 17.0f, 406.0f } };
+float g_textRowPositions[5][2] = {
+	{ 46.0f, 78.0f },
+	{ 46.0f, 106.0f },
+	{ 46.0f, 134.0f },
+	{ 210.0f, 260.0f },
+	{ 17.0f, 406.0f }
+};
 
 // Address: 0x00220B40
 HudGlyph g_unusedHudGlyphs[5] = {

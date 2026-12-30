@@ -158,7 +158,13 @@ void CNumberPair::DrawListDefault(unsigned phase) {
 // CNumberPair::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00220450
-float g_numberPairPlaces[5][2] = { { 500.0f, 114.0f }, { 525.0f, 114.0f }, { 573.0f, 122.0f }, { 588.0f, 122.0f }, { 550.0f, 118.0f } };
+float g_numberPairPlaces[5][2] = {
+	{ 500.0f, 114.0f },
+	{ 525.0f, 114.0f },
+	{ 573.0f, 122.0f },
+	{ 588.0f, 122.0f },
+	{ 550.0f, 118.0f }
+};
 
 // Address: 0x00220478
 char * g_fullTalkLabel = "\x83t\x83\x8b\x83g\x81[\x83N";

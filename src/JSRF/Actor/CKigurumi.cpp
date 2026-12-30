@@ -94,7 +94,9 @@ static D3DVECTOR g_kigurumiFormation5[6] = {
 	{ 0.0f, 0.0f, 33.0f }
 };
 // Address: 0x00218430
-static D3DVECTOR * g_kigurumiFormations[5] = { g_kigurumiFormation1, g_kigurumiFormation2, g_kigurumiFormation3, g_kigurumiFormation4, g_kigurumiFormation5 };
+static D3DVECTOR * g_kigurumiFormations[5] = {
+	g_kigurumiFormation1, g_kigurumiFormation2, g_kigurumiFormation3, g_kigurumiFormation4, g_kigurumiFormation5
+};
 
 // Address: 0x00218444
 static int g_kigurumiTypeFlags = 0x2239;

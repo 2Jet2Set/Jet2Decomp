@@ -1290,7 +1290,11 @@ char * g_soundEffectDir = "D:\\Media\\Sounds\\SE\\";
 
 // Address: 0x00224FE4
 char * g_soundEffectDirTable[5] = {
-	"D:\\Media\\Sounds\\SE\\", "D:\\Media\\Sounds\\SE\\", "D:\\Media\\Sounds\\SE\\", "D:\\Media\\Sounds\\SE\\", "D:\\Media\\Sounds\\SE\\"
+	"D:\\Media\\Sounds\\SE\\",
+	"D:\\Media\\Sounds\\SE\\",
+	"D:\\Media\\Sounds\\SE\\",
+	"D:\\Media\\Sounds\\SE\\",
+	"D:\\Media\\Sounds\\SE\\"
 };
 
 // Address: 0x002589F8

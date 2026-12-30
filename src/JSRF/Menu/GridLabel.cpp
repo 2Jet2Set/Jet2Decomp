@@ -83,4 +83,9 @@ void CGridLabel::DrawListDefault(unsigned phase) {
 // CGridLabel::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00224FF8
-D3DVECTOR g_playerTagPositions[4] = { { 13.10336f, -17.61742f, 0.95919f }, { 50.57252f, -17.61742f, 0.95919f }, { 13.10336f, -30.372612f, 0.95919f }, { 50.57252f, -30.372612f, 0.95919f } };
+D3DVECTOR g_playerTagPositions[4] = {
+	{ 13.10336f, -17.61742f, 0.95919f },
+	{ 50.57252f, -17.61742f, 0.95919f },
+	{ 13.10336f, -30.372612f, 0.95919f },
+	{ 50.57252f, -30.372612f, 0.95919f }
+};

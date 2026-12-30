@@ -20,39 +20,39 @@ struct CMissionStartWindow : CActBase {
 		STATE_LEAVES
 	};
 
-    int confirmFlags;
-    CModel * noiseTop;
-    CModel * noiseBottom;
-    CModel * unusedSprite;
-    CModel * corners;
-    Motion * cornersAnim;
-    float cornersFrame;
-    CModel * background;
-    CModel * introSprite;
-    Motion * introAnim;
-    float introFrame;
-    D3DVECTOR position;
-    UINT state;                       // 0x7C
-    UINT previousState;               // 0x80
-    DWORD unused_0x84;
-    int closed;                       // 0x88, set by the box that asks
-    int choice;                       // 0x8C
-    eACTID childId;                    // 0x90
-    UINT file;
-    UINT variant;
-    int unusedArgument;
-    PauseOptions * settings;   // 0xA0, of the mission
+	int confirmFlags;
+	CModel * noiseTop;
+	CModel * noiseBottom;
+	CModel * unusedSprite;
+	CModel * corners;
+	Motion * cornersAnim;
+	float cornersFrame;
+	CModel * background;
+	CModel * introSprite;
+	Motion * introAnim;
+	float introFrame;
+	D3DVECTOR position;
+	UINT state;                       // 0x7C
+	UINT previousState;               // 0x80
+	DWORD unused_0x84;
+	int closed;                       // 0x88, set by the box that asks
+	int choice;                       // 0x8C
+	eACTID childId;                    // 0x90
+	UINT file;
+	UINT variant;
+	int unusedArgument;
+	PauseOptions * settings;   // 0xA0, of the mission
 
-    CMissionStartWindow(CActBase *, eACTID, eACTFLAG, int, int);
-    virtual ~CMissionStartWindow();
-    virtual void Exec0Default();
-    virtual void DrawListDefault(unsigned pass);
-    void Exec0Event() { Exec0Default(); }
-    void Exec0CoveredPause() { Exec0Default(); }
-    void DrawListEvent(unsigned pass) { DrawListDefault(pass); }
-    void DrawListCoveredPause(unsigned pass) { DrawListDefault(pass); }
-    void WaitForAPress();
-    BOOL CheckReconnect();
+	CMissionStartWindow(CActBase *, eACTID, eACTFLAG, int, int);
+	virtual ~CMissionStartWindow();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned pass);
+	void Exec0Event() { Exec0Default(); }
+	void Exec0CoveredPause() { Exec0Default(); }
+	void DrawListEvent(unsigned pass) { DrawListDefault(pass); }
+	void DrawListCoveredPause(unsigned pass) { DrawListDefault(pass); }
+	void WaitForAPress();
+	BOOL CheckReconnect();
 };
 
 #include "../Mission/CMissionMap.hpp"

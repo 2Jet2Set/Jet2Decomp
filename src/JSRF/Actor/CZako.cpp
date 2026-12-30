@@ -94,7 +94,9 @@ static D3DVECTOR g_zakoFormation5[6] = {
 	{ 0.0f, 0.0f, 33.0f }
 };
 // Address: 0x0021B5B0
-static D3DVECTOR * g_zakoFormations[5] = { g_zakoFormation1, g_zakoFormation2, g_zakoFormation3, g_zakoFormation4, g_zakoFormation5 };
+static D3DVECTOR * g_zakoFormations[5] = {
+	g_zakoFormation1, g_zakoFormation2, g_zakoFormation3, g_zakoFormation4, g_zakoFormation5
+};
 
 // Address: 0x0021B5C4
 static int g_zakoTypeFlags = 0x2239;
