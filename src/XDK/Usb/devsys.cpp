@@ -26,7 +26,7 @@ extern "C" void __stdcall OHCD_DevSysTakeControl(OHCD_DEVICE_EXTENSION *DeviceEx
     control.ul = registers->HcControl.ul;
     if (control.InterruptRouting) {
         commandStatus.ul = registers->HcCommandStatus.ul;
-        commandStatus.OwnershipChangeRequest = 1;
+        commandStatus.OwnerShipChangeRequest = 1;
         registers->HcCommandStatus.ul = commandStatus.ul;
         registers = DeviceExtension->OperationalRegisters;
         while (registers->HcControl.InterruptRouting) {

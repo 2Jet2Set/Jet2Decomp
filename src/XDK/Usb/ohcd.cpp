@@ -61,7 +61,7 @@ extern "C" LONG __stdcall HCD_NewHostController(PVOID HcdExtension, UCHAR HostCo
     registers->HcControl.ul = 0xBE;
     interval.ul = registers->HcFmInterval.ul;
     interval.FrameInterval = 0x2EDF;
-    interval.FSLargestDataPacket = 0x2778;
+    interval.FullSpeedMaximumPacketSize = 0x2778;
     interval.FrameIntervalToggle ^= 1;
     registers->HcFmInterval.ul = interval.ul;
     KeLowerIrql(oldIrql);

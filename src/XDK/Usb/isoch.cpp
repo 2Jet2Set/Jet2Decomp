@@ -6,29 +6,29 @@
 #include "ohcd.h"
 
 /* OHCI's isochronous transfer descriptor */
-typedef struct _OHCI_ISOCH_TRANSFER_DESCRIPTOR {
+typedef struct _OHCI_ISOCHRONOUS_TRANSFER_DESCRIPTOR {
 	ULONG StartingFrame : 16;
 	ULONG Format : 1;
-	ULONG Reserved : 4;
+	ULONG FutureSoftwareUse : 4;
 	ULONG DelayInterrupt : 3;
 	ULONG FrameCount : 3;           /* one less than the number of frames */
-	ULONG Reserved2 : 1;
+	ULONG FutureSoftwareUse2 : 1;
 	ULONG ConditionCode : 4;
 	ULONG BufferPage0;
 	ULONG NextTD;
 	ULONG BufferEnd;
-	USHORT Offset[8];               /* a packet's status once it is done */
-} OHCI_ISOCH_TRANSFER_DESCRIPTOR;
+	USHORT Offset_PSW[8];           /* a packet's status once it is done */
+} OHCI_ISOCHRONOUS_TRANSFER_DESCRIPTOR;
 
 typedef struct _OHCD_ISOCH_TRANSFER_DESCRIPTOR {
-	OHCI_ISOCH_TRANSFER_DESCRIPTOR HcTransferDescriptor;
+	OHCI_ISOCHRONOUS_TRANSFER_DESCRIPTOR IsochTransferDescriptor;
 	struct _OHCD_ISOCH_ENDPOINT *Endpoint;
 	PFNUSBD_ISOCH_TRANSFER_COMPLETE TransferComplete;
 	PVOID Context;
-	UCHAR Index;
-	UCHAR Previous;
-	UCHAR Padding[2];
-	USHORT Offset[8];               /* what a circular buffer is sent with again */
+	UCHAR TdIndex;
+	UCHAR TdIndexPrev;
+	USHORT Pad;
+	USHORT Offsets[8];              /* what a circular buffer is sent with again */
 } OHCD_ISOCH_TRANSFER_DESCRIPTOR, *POHCD_ISOCH_TRANSFER_DESCRIPTOR;
 
 /* Begins as OHCD_ENDPOINT does, for the schedule. */
@@ -44,11 +44,11 @@ typedef struct _OHCD_ISOCH_ENDPOINT {
 	UCHAR PendingPauseCount;
 	UCHAR Padding;
 	USHORT Bandwidth;
-	UCHAR MaxBuffers;
+	UCHAR MaxAttachedBuffers;
 	UCHAR AttachedBuffers;
-	UCHAR NextBuffer;
-	UCHAR Padding2;
-	ULONG NextFrame;
+	UCHAR NextFreeTD;
+	UCHAR Alignment;
+	ULONG NextUnusedFrame;
 	OHCD_ISOCH_TRANSFER_DESCRIPTOR *TransferDescriptors;
 } OHCD_ISOCH_ENDPOINT, *POHCD_ISOCH_ENDPOINT;
 
@@ -97,7 +97,7 @@ extern "C" LONG __fastcall OHCD_fIsochOpenEndpoint(OHCD_DEVICE_EXTENSION *Device
 		endpoint->EndpointType = ENDPOINT_TYPE_ISOCHRONOUS;
 		endpoint->PollingInterval = 1;
 		endpoint->Bandwidth = USBD_CalculateUsbBandwidth(Urb->IsochOpenEndpoint.MaxPacketSize, ENDPOINT_TYPE_ISOCHRONOUS, FALSE);
-		endpoint->MaxBuffers = (UCHAR)maxBuffers;
+		endpoint->MaxAttachedBuffers = (UCHAR)maxBuffers;
 		endpoint->Flags = Urb->IsochOpenEndpoint.Flags & OHCD_ISOCH_FLAG_CIRCULAR;
 
 		endpoint->HcEndpointDescriptor.Control.FunctionAddress = Urb->IsochOpenEndpoint.FunctionAddress;
@@ -114,17 +114,17 @@ extern "C" LONG __fastcall OHCD_fIsochOpenEndpoint(OHCD_DEVICE_EXTENSION *Device
 
 		for (i = 0; i < maxBuffers; i++) {
 			physicalAddress = OHCD_PoolGetPhysicalAddress(&endpoint->TransferDescriptors[i + 1]);
-			endpoint->TransferDescriptors[i].Previous = i - 1;
-			endpoint->TransferDescriptors[i].Index = i;
+			endpoint->TransferDescriptors[i].TdIndexPrev = i - 1;
+			endpoint->TransferDescriptors[i].TdIndex = i;
 			endpoint->TransferDescriptors[i].Endpoint = endpoint;
 			endpoint->TransferDescriptors[i].Context = NULL;
 			endpoint->TransferDescriptors[i].TransferComplete = NULL;
-			endpoint->TransferDescriptors[i].HcTransferDescriptor.Format = 1;
-			endpoint->TransferDescriptors[i].HcTransferDescriptor.NextTD = physicalAddress;
+			endpoint->TransferDescriptors[i].IsochTransferDescriptor.Format = 1;
+			endpoint->TransferDescriptors[i].IsochTransferDescriptor.NextTD = physicalAddress;
 		}
 		/* close the ring at the last one */
-		endpoint->TransferDescriptors[i - 1].HcTransferDescriptor.NextTD = 0;
-		endpoint->TransferDescriptors[0].Previous = i - 1;
+		endpoint->TransferDescriptors[i - 1].IsochTransferDescriptor.NextTD = 0;
+		endpoint->TransferDescriptors[0].TdIndexPrev = i - 1;
 
 		oldIrql = KeRaiseIrqlToDpcLevel();
 		status = OHCD_ScheduleAddEndpointPeriodic(DeviceExtension, (POHCD_ENDPOINT)endpoint);
@@ -165,17 +165,17 @@ extern "C" void __fastcall OHCD_fIsochCompleteCloseEndpoint(POHCD_DEVICE_EXTENSI
 	ULONG index;
 
 	/* unlock the buffers still attached, the oldest first */
-	index = endpoint->NextBuffer - endpoint->AttachedBuffers + endpoint->MaxBuffers;
+	index = endpoint->NextFreeTD - endpoint->AttachedBuffers + endpoint->MaxAttachedBuffers;
 	while (endpoint->AttachedBuffers--) {
-		index %= endpoint->MaxBuffers;
+		index %= endpoint->MaxAttachedBuffers;
 		transferDescriptor = &endpoint->TransferDescriptors[index];
 		index++;
-		MmLockUnlockPhysicalPage(transferDescriptor->HcTransferDescriptor.BufferPage0, TRUE);
-		if ((transferDescriptor->HcTransferDescriptor.BufferPage0 ^ transferDescriptor->HcTransferDescriptor.BufferEnd) & OHCI_PAGE_MASK) {
-			MmLockUnlockPhysicalPage(transferDescriptor->HcTransferDescriptor.BufferEnd, TRUE);
+		MmLockUnlockPhysicalPage(transferDescriptor->IsochTransferDescriptor.BufferPage0, TRUE);
+		if ((transferDescriptor->IsochTransferDescriptor.BufferPage0 ^ transferDescriptor->IsochTransferDescriptor.BufferEnd) & OHCI_PAGE_MASK) {
+			MmLockUnlockPhysicalPage(transferDescriptor->IsochTransferDescriptor.BufferEnd, TRUE);
 		}
 	}
-	OHCD_IsochPoolFreeEndpoint((ULONG_PTR)((POHCD_ISOCH_TRANSFER_DESCRIPTOR)endpoint - endpoint->MaxBuffers));
+	OHCD_IsochPoolFreeEndpoint((ULONG_PTR)((POHCD_ISOCH_TRANSFER_DESCRIPTOR)endpoint - endpoint->MaxAttachedBuffers));
 	Urb->Hdr.Status = USBD_STATUS_SUCCESS;
 	USBD_CompleteRequest((PURB)Urb);
 }
@@ -188,47 +188,47 @@ extern "C" USBD_STATUS __fastcall OHCD_fIsochAttachBuffer(POHCD_DEVICE_EXTENSION
 	POHCD_ISOCH_ENDPOINT endpoint = (POHCD_ISOCH_ENDPOINT)Urb->IsochAttachBuffer.EndpointHandle;
 	KIRQL oldIrql = KeRaiseIrqlToDpcLevel();
 
-	if (endpoint->MaxBuffers == endpoint->AttachedBuffers) {
+	if (endpoint->MaxAttachedBuffers == endpoint->AttachedBuffers) {
 		status = USBD_STATUS_ISOCH_TOO_MANY_BUFFERS;
 	} else {
-		POHCD_ISOCH_TRANSFER_DESCRIPTOR transferDescriptor = &endpoint->TransferDescriptors[endpoint->NextBuffer];
+		POHCD_ISOCH_TRANSFER_DESCRIPTOR transferDescriptor = &endpoint->TransferDescriptors[endpoint->NextFreeTD];
 		PUSBD_ISOCH_BUFFER_DESCRIPTOR buffer;
 		ULONG offset, start, length, i;
 
 		buffer = Urb->IsochAttachBuffer.BufferDescriptor;
-		endpoint->NextBuffer = (endpoint->NextBuffer + 1) % endpoint->MaxBuffers;
+		endpoint->NextFreeTD = (endpoint->NextFreeTD + 1) % endpoint->MaxAttachedBuffers;
 		transferDescriptor->TransferComplete = buffer->TransferComplete;
 		transferDescriptor->Context = buffer->Context;
 		transferDescriptor->Endpoint = endpoint;
-		transferDescriptor->HcTransferDescriptor.DelayInterrupt = Urb->IsochAttachBuffer.InterruptDelay;
-		transferDescriptor->HcTransferDescriptor.FrameCount = buffer->FrameCount - 1;
+		transferDescriptor->IsochTransferDescriptor.DelayInterrupt = Urb->IsochAttachBuffer.InterruptDelay;
+		transferDescriptor->IsochTransferDescriptor.FrameCount = buffer->FrameCount - 1;
 
 		start = offset = (ULONG)buffer->TransferBuffer & 0xFFF;
 		for (i = 0; i < buffer->FrameCount; i++) {
-			transferDescriptor->HcTransferDescriptor.Offset[i] = (USHORT)(offset | OHCI_PSW_NOT_ACCESSED);
+			transferDescriptor->IsochTransferDescriptor.Offset_PSW[i] = (USHORT)(offset | OHCI_PSW_NOT_ACCESSED);
 			offset += buffer->Pattern[i];
 		}
 		length = offset - start;
 
 		MmLockUnlockBufferPages(buffer->TransferBuffer, length, FALSE);
-		transferDescriptor->HcTransferDescriptor.BufferPage0 = MmGetPhysicalAddress(buffer->TransferBuffer);
-		transferDescriptor->HcTransferDescriptor.BufferEnd = MmGetPhysicalAddress((PUCHAR)buffer->TransferBuffer + length - 1);
+		transferDescriptor->IsochTransferDescriptor.BufferPage0 = MmGetPhysicalAddress(buffer->TransferBuffer);
+		transferDescriptor->IsochTransferDescriptor.BufferEnd = MmGetPhysicalAddress((PUCHAR)buffer->TransferBuffer + length - 1);
 
 		if (endpoint->Flags & OHCD_ISOCH_FLAG_CIRCULAR) {
-			memcpy(transferDescriptor->Offset, transferDescriptor->HcTransferDescriptor.Offset, sizeof(transferDescriptor->Offset));
+			memcpy(transferDescriptor->Offsets, transferDescriptor->IsochTransferDescriptor.Offset_PSW, sizeof(transferDescriptor->Offsets));
 		}
 		if (endpoint->Flags & OHCD_ISOCH_FLAG_STARTED) {
 			ULONG frame = OHCD_Get32BitFrameNumber(DeviceExtension) + 1;
 
-			if ((LONG)(endpoint->NextFrame - frame) > 0) {
-				frame = endpoint->NextFrame;
+			if ((LONG)(endpoint->NextUnusedFrame - frame) > 0) {
+				frame = endpoint->NextUnusedFrame;
 			}
-			transferDescriptor->HcTransferDescriptor.StartingFrame = frame;
-			endpoint->NextFrame = frame + buffer->FrameCount;
+			transferDescriptor->IsochTransferDescriptor.StartingFrame = frame;
+			endpoint->NextUnusedFrame = frame + buffer->FrameCount;
 		}
 		endpoint->AttachedBuffers++;
-		if (endpoint->AttachedBuffers != endpoint->MaxBuffers) {
-			endpoint->HcEndpointDescriptor.TailP = transferDescriptor->HcTransferDescriptor.NextTD;
+		if (endpoint->AttachedBuffers != endpoint->MaxAttachedBuffers) {
+			endpoint->HcEndpointDescriptor.TailP = transferDescriptor->IsochTransferDescriptor.NextTD;
 		}
 	}
 	KeLowerIrql(oldIrql);
@@ -263,7 +263,7 @@ extern "C" LONG __fastcall OHCD_fIsochStartTransfer(OHCD_DEVICE_EXTENSION *Devic
 			}
 			frame = OHCD_Get32BitFrameNumber(DeviceExtension);
 		}
-		if ((endpoint->Flags & OHCD_ISOCH_FLAG_CIRCULAR) && endpoint->MaxBuffers != endpoint->AttachedBuffers) {
+		if ((endpoint->Flags & OHCD_ISOCH_FLAG_CIRCULAR) && endpoint->MaxAttachedBuffers != endpoint->AttachedBuffers) {
 			status = USBD_STATUS_ISOCH_ATTACH_MORE_BUFFERS;
 		} else {
 			ULONG startFrame = frame + 1;
@@ -280,16 +280,16 @@ extern "C" LONG __fastcall OHCD_fIsochStartTransfer(OHCD_DEVICE_EXTENSION *Devic
 			}
 			if (USBD_SUCCESS(status)) {
 				/* give the attached buffers their frames, the oldest first */
-				i = (UCHAR)(endpoint->MaxBuffers - endpoint->AttachedBuffers + endpoint->NextBuffer) % endpoint->MaxBuffers;
+				i = (UCHAR)(endpoint->MaxAttachedBuffers - endpoint->AttachedBuffers + endpoint->NextFreeTD) % endpoint->MaxAttachedBuffers;
 				do {
-					endpoint->TransferDescriptors[i].HcTransferDescriptor.StartingFrame = startFrame;
-					startFrame += endpoint->TransferDescriptors[i].HcTransferDescriptor.FrameCount + 1;
-					i = (i + 1) % endpoint->MaxBuffers;
-				} while (i != endpoint->NextBuffer);
+					endpoint->TransferDescriptors[i].IsochTransferDescriptor.StartingFrame = startFrame;
+					startFrame += endpoint->TransferDescriptors[i].IsochTransferDescriptor.FrameCount + 1;
+					i = (i + 1) % endpoint->MaxAttachedBuffers;
+				} while (i != endpoint->NextFreeTD);
 
 				endpoint->HcEndpointDescriptor.Control.Skip = 0;
 				endpoint->Flags |= OHCD_ISOCH_FLAG_STARTED;
-				endpoint->NextFrame = startFrame;
+				endpoint->NextUnusedFrame = startFrame;
 			}
 		}
 	}
@@ -332,35 +332,35 @@ extern "C" void __fastcall OHCD_fIsochProcessTD(POHCD_DEVICE_EXTENSION DeviceExt
 	ULONG physicalAddress;
 	BOOLEAN full;
 
-	status.Status = td->HcTransferDescriptor.ConditionCode;
-	status.FrameCount = td->HcTransferDescriptor.FrameCount + 1;
-	td->HcTransferDescriptor.NextTD = 0;
-	memcpy(status.PacketStatus, td->HcTransferDescriptor.Offset, sizeof(status.PacketStatus));
+	status.Status = td->IsochTransferDescriptor.ConditionCode;
+	status.FrameCount = td->IsochTransferDescriptor.FrameCount + 1;
+	td->IsochTransferDescriptor.NextTD = 0;
+	memcpy(status.PacketStatus, td->IsochTransferDescriptor.Offset_PSW, sizeof(status.PacketStatus));
 	context = td->Context;
 	transferComplete = td->TransferComplete;
 
 	/* it is the end of the ring now */
 	physicalAddress = OHCD_PoolGetPhysicalAddress(td);
-	endpoint->TransferDescriptors[td->Previous].HcTransferDescriptor.NextTD = physicalAddress;
+	endpoint->TransferDescriptors[td->TdIndexPrev].IsochTransferDescriptor.NextTD = physicalAddress;
 
 	if (endpoint->Flags & OHCD_ISOCH_FLAG_CIRCULAR) {
 		/* send it again, after what is queued */
 		ULONG frame = OHCD_Get32BitFrameNumber(DeviceExtension) + 1;
 
-		if ((LONG)(endpoint->NextFrame - frame) >= 0) {
-			frame = endpoint->NextFrame;
+		if ((LONG)(endpoint->NextUnusedFrame - frame) >= 0) {
+			frame = endpoint->NextUnusedFrame;
 		}
-		td->HcTransferDescriptor.StartingFrame = frame;
-		endpoint->NextFrame = frame + td->HcTransferDescriptor.FrameCount + 1;
-		memcpy(td->HcTransferDescriptor.Offset, td->Offset, sizeof(td->Offset));
-		endpoint->NextBuffer = (endpoint->NextBuffer + 1) % endpoint->MaxBuffers;
+		td->IsochTransferDescriptor.StartingFrame = frame;
+		endpoint->NextUnusedFrame = frame + td->IsochTransferDescriptor.FrameCount + 1;
+		memcpy(td->IsochTransferDescriptor.Offset_PSW, td->Offsets, sizeof(td->Offsets));
+		endpoint->NextFreeTD = (endpoint->NextFreeTD + 1) % endpoint->MaxAttachedBuffers;
 		full = TRUE;
 	} else {
-		MmLockUnlockPhysicalPage(td->HcTransferDescriptor.BufferPage0, TRUE);
-		if ((td->HcTransferDescriptor.BufferPage0 ^ td->HcTransferDescriptor.BufferEnd) & OHCI_PAGE_MASK) {
-			MmLockUnlockPhysicalPage(td->HcTransferDescriptor.BufferEnd, TRUE);
+		MmLockUnlockPhysicalPage(td->IsochTransferDescriptor.BufferPage0, TRUE);
+		if ((td->IsochTransferDescriptor.BufferPage0 ^ td->IsochTransferDescriptor.BufferEnd) & OHCI_PAGE_MASK) {
+			MmLockUnlockPhysicalPage(td->IsochTransferDescriptor.BufferEnd, TRUE);
 		}
-		full = endpoint->AttachedBuffers == endpoint->MaxBuffers;
+		full = endpoint->AttachedBuffers == endpoint->MaxAttachedBuffers;
 		endpoint->AttachedBuffers--;
 	}
 	/* the controller stops at it */

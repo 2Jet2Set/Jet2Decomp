@@ -12,7 +12,7 @@ typedef struct _XID_REPORT_TYPE_INFO { UCHAR bCurrentSize; PVOID pDefaultValues;
 #pragma pack(pop)
 typedef struct _XID_OPEN_DEVICE XID_OPEN_DEVICE, *PXID_OPEN_DEVICE;
 typedef struct _XID_TYPE_INFORMATION {
-    UCHAR bRemainingHandles; UCHAR pad_0x01; UCHAR pad_0x02; UCHAR pad_0x03;
+    UCHAR bRemainingHandles; UCHAR unused_0x01; UCHAR unused_0x02; UCHAR unused_0x03;
     XID_REPORT_TYPE_INFO *pInputReportInfoList;
     XID_REPORT_TYPE_INFO *pOutputReportInfoList;
     XINPUT_POLLING_PARAMETERS *DefaultPollingParameters;
@@ -53,9 +53,21 @@ typedef struct _XID_KEYBOARD_SERVICES {
     void (__stdcall *pfnNewData)(PVOID, PVOID);
 } XID_KEYBOARD_SERVICES;
 extern XID_KEYBOARD_SERVICES *XID_pKeyboardServices;
+/* What a device answers to the request for its XID descriptor */
+typedef struct _XID_DESCRIPTOR {
+    UCHAR bLength;
+    UCHAR bDescriptorType;
+    USHORT bcdXid;
+    UCHAR bType;
+    UCHAR bSubType;
+    UCHAR bMaxInputReportSize;
+    UCHAR bMaxOutputReportSize;
+    USHORT wAlternateProductIds[4];
+} XID_DESCRIPTOR;
+
 typedef struct _XID_GLOBALS {
     USHORT DeviceNodeCount; USHORT DeviceNodeInUseCount; XID_DEVICE_NODE *DeviceNodes; XID_OPEN_DEVICE *DeviceHandles;
-    union { UCHAR EnumXidDescriptor[16]; UCHAR EnumDeviceDescriptor[18]; };
+    union { XID_DESCRIPTOR EnumXidDescriptor; USB_DEVICE_DESCRIPTOR EnumDeviceDescriptor; };
     URB EnumUrb; UCHAR EnumNode; KTIMER EnumWatchdogTimer; KDPC EnumWatchdogTimerDpc;
 } XID_GLOBALS;
 extern XID_GLOBALS XID_Globals;

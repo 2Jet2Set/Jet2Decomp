@@ -22,7 +22,6 @@
 /* The XID descriptor, which a vendor request reads */
 #define USB_VENDOR_COMMAND                  0x40
 #define XID_DESCRIPTOR_TYPE                 0x42
-#define XID_DESCRIPTOR_SIZE                 16
 #define XID_MINIMUM_INPUT_REPORT_SIZE       2
 #define XID_MAXIMUM_INPUT_REPORT_SIZE       32
 
@@ -38,20 +37,6 @@
 
 /* in units of 100 ns, relative */
 #define XID_ENUMERATION_TIMEOUT             (-50000000)
-
-/* The XID descriptor */
-typedef struct _XID_DESCRIPTOR {
-	UCHAR bLength;
-	UCHAR bDescriptorType;
-	USHORT bcdXid;
-	UCHAR bType;
-	UCHAR bSubType;
-	UCHAR bMaxInputReportSize;
-	UCHAR bMaxOutputReportSize;
-} XID_DESCRIPTOR;
-
-/* the descriptor of the device that is being enumerated */
-#define XID_ENUM_DESCRIPTOR                 ((XID_DESCRIPTOR *)XID_Globals.EnumXidDescriptor)
 
 extern "C" void __stdcall XID_Init(IUsbInit *UsbInit);
 __inline void XID_SetEnumWatchdog(void);
@@ -221,11 +206,11 @@ extern "C" void __stdcall XID_AddDevice(IUsbDevice *Device)
 			node->MaxPacketOut = 0;
 		}
 
-		USB_BUILD_CONTROL_TRANSFER(&XID_Globals.EnumUrb.ControlTransfer, NULL, XID_Globals.EnumXidDescriptor,
-			XID_DESCRIPTOR_SIZE, USB_TRANSFER_DIRECTION_IN,
+		USB_BUILD_CONTROL_TRANSFER(&XID_Globals.EnumUrb.ControlTransfer, NULL, &XID_Globals.EnumXidDescriptor,
+			sizeof(XID_DESCRIPTOR), USB_TRANSFER_DIRECTION_IN,
 			(PURB_COMPLETE_PROC)XID_EnumStage1, node, TRUE,
 			USB_DEVICE_TO_HOST | USB_VENDOR_COMMAND | USB_COMMAND_TO_INTERFACE,
-			USB_REQUEST_GET_DESCRIPTOR, XID_DESCRIPTOR_TYPE << 8, node->InterfaceNumber, XID_DESCRIPTOR_SIZE);
+			USB_REQUEST_GET_DESCRIPTOR, XID_DESCRIPTOR_TYPE << 8, node->InterfaceNumber, sizeof(XID_DESCRIPTOR));
 		KeInitializeDpc(&XID_Globals.EnumWatchdogTimerDpc, XID_WatchdogTimerProc, Device);
 		XID_SetEnumWatchdog();
 		Device->SubmitRequest(&XID_Globals.EnumUrb);
@@ -244,14 +229,14 @@ void __stdcall XID_EnumStage1(URB *Urb, XID_DEVICE_NODE *XidNode)
 		return;
 	}
 
-	XidNode->TypeIndex = XID_ENUM_DESCRIPTOR->bType - 1;
-	XidNode->SubType = XID_ENUM_DESCRIPTOR->bSubType;
-	XidNode->bMaxInputReportSize = XID_ENUM_DESCRIPTOR->bMaxInputReportSize;
-	XidNode->bMaxOutputReportSize = XID_ENUM_DESCRIPTOR->bMaxOutputReportSize;
+	XidNode->TypeIndex = XID_Globals.EnumXidDescriptor.bType - 1;
+	XidNode->SubType = XID_Globals.EnumXidDescriptor.bSubType;
+	XidNode->bMaxInputReportSize = XID_Globals.EnumXidDescriptor.bMaxInputReportSize;
+	XidNode->bMaxOutputReportSize = XID_Globals.EnumXidDescriptor.bMaxOutputReportSize;
 
 	if (XidNode->TypeIndex < sizeof(XID_TypeTable) / sizeof(XID_TypeTable[0]) &&
-		XID_ENUM_DESCRIPTOR->bMaxInputReportSize >= XID_MINIMUM_INPUT_REPORT_SIZE &&
-		XID_ENUM_DESCRIPTOR->bMaxInputReportSize <= XID_MAXIMUM_INPUT_REPORT_SIZE &&
+		XID_Globals.EnumXidDescriptor.bMaxInputReportSize >= XID_MINIMUM_INPUT_REPORT_SIZE &&
+		XID_Globals.EnumXidDescriptor.bMaxInputReportSize <= XID_MAXIMUM_INPUT_REPORT_SIZE &&
 		XidNode->bMaxInputReportSize <= XidNode->MaxPacketIn &&
 		(!XidNode->EndpointAddressOut || XidNode->bMaxOutputReportSize <= XidNode->MaxPacketOut)) {
 		XidNode->Device->SetClassSpecificType(XidNode->TypeIndex);

@@ -191,7 +191,7 @@ typedef union _HC_CONTROL_REGISTER {
         ULONG HostControllerFunctionalState : 2;
         ULONG InterruptRouting : 1;
         ULONG RemoteWakeupConnected : 1;
-        ULONG RemoteWakeupEnable : 1;
+        ULONG RemoteWakeupEnabled : 1;
         ULONG Reserved : 21;
     };
 } HC_CONTROL_REGISTER;
@@ -205,7 +205,7 @@ typedef union _HC_COMMAND_STATUS {
         ULONG HostControllerReset : 1;
         ULONG ControlListFilled : 1;
         ULONG BulkListFilled : 1;
-        ULONG OwnershipChangeRequest : 1;
+        ULONG OwnerShipChangeRequest : 1;
         ULONG Reserved : 12;
         ULONG SchedulingOverrunCount : 2;
         ULONG Reserved2 : 14;
@@ -213,10 +213,23 @@ typedef union _HC_COMMAND_STATUS {
 } HC_COMMAND_STATUS;
 typedef union _HC_FRAME_INTERVAL {
     ULONG ul;
-    struct { ULONG FrameInterval : 14; ULONG Reserved : 2; ULONG FSLargestDataPacket : 15; ULONG FrameIntervalToggle : 1; };
+    struct { ULONG FrameInterval : 14; ULONG Reserved : 2; ULONG FullSpeedMaximumPacketSize : 15; ULONG FrameIntervalToggle : 1; };
 } HC_FRAME_INTERVAL;
 extern KINTERRUPT OHCD_InterruptObject[1];
-typedef union _HC_RH_DESCRIPTOR_A { ULONG ul; struct { UCHAR NumberDownstreamPorts; UCHAR Flags; UCHAR Reserved; UCHAR PowerOnToPowerGoodTime; }; } HC_RH_DESCRIPTOR_A;
+typedef union _HC_RH_DESCRIPTOR_A {
+    ULONG ul;
+    struct {
+        UCHAR NumberDownstreamPorts;
+        UCHAR PowerSwitchingMode : 1;
+        UCHAR NoPowerSwitch : 1;
+        UCHAR DeviceType : 1;
+        UCHAR OverCurrentProtectionMode : 1;
+        UCHAR NoOverCurrentProtection : 1;
+        UCHAR ReservedBits : 3;
+        UCHAR Reserved;
+        UCHAR PowerOnToPowerGoodTime;
+    };
+} HC_RH_DESCRIPTOR_A;
 typedef union _HC_RH_DESCRIPTOR_B { ULONG ul; struct { USHORT DeviceRemovable; USHORT PortPowerControlMask; }; } HC_RH_DESCRIPTOR_B;
 typedef union _HC_RH_STATUS { ULONG ul; struct { USHORT HubStatus; USHORT HubStatusChange; }; } HC_RH_STATUS;
 typedef union _HC_RH_PORT_STATUS { ULONG ul; struct { USHORT PortStatus; USHORT PortStatusChange; }; } HC_RH_PORT_STATUS;
