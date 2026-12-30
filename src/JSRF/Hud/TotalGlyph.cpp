@@ -39,14 +39,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 					this->vertices[2].y = glyph.height + this->vertices[0].y;
 					this->vertices[3].x = glyph.width + this->vertices[0].x;
 					this->vertices[3].y = glyph.height + this->vertices[0].y;
-					this->vertices[0].u = glyph.u0;
-					this->vertices[0].v = glyph.v0;
-					this->vertices[1].u = glyph.u1;
-					this->vertices[1].v = glyph.v0;
-					this->vertices[2].u = glyph.u0;
-					this->vertices[2].v = glyph.v1;
-					this->vertices[3].u = glyph.u1;
-					this->vertices[3].v = glyph.v1;
+					SET_QUAD_GLYPH(this->vertices, glyph);
 					this->quad->WriteQuad(this->vertices,eQUADSOURCE_FOURCORNERS);
 				} else {
 					short code = (char)this->shown[n] - 0x7DB1;
@@ -62,14 +55,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 					this->vertices[2].y = glyph.height + this->vertices[0].y;
 					this->vertices[3].x = glyph.width + this->vertices[0].x;
 					this->vertices[3].y = glyph.height + this->vertices[0].y;
-					this->vertices[0].u = glyph.u0;
-					this->vertices[0].v = glyph.v0;
-					this->vertices[1].u = glyph.u1;
-					this->vertices[1].v = glyph.v0;
-					this->vertices[2].u = glyph.u0;
-					this->vertices[2].v = glyph.v1;
-					this->vertices[3].u = glyph.u1;
-					this->vertices[3].v = glyph.v1;
+					SET_QUAD_GLYPH(this->vertices, glyph);
 					this->quad->WriteQuad(this->vertices,eQUADSOURCE_FOURCORNERS);
 					// a local for both reads: with next[n] in the test and below it compiles differently
 					int next = this->next[n];
@@ -87,14 +73,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 						this->vertices[2].y = glyph.height + this->vertices[0].y;
 						this->vertices[3].x = glyph.width + this->vertices[0].x;
 						this->vertices[3].y = glyph.height + this->vertices[0].y;
-						this->vertices[0].u = glyph.u0;
-						this->vertices[0].v = glyph.v0;
-						this->vertices[1].u = glyph.u1;
-						this->vertices[1].v = glyph.v0;
-						this->vertices[2].u = glyph.u0;
-						this->vertices[2].v = glyph.v1;
-						this->vertices[3].u = glyph.u1;
-						this->vertices[3].v = glyph.v1;
+						SET_QUAD_GLYPH(this->vertices, glyph);
 						this->quad->WriteQuad(this->vertices,eQUADSOURCE_FOURCORNERS);
 					}
 				}

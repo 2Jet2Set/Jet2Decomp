@@ -34,14 +34,7 @@ CMissionClock::CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	} else {
 		this->colour = this->type != KIND_BLUE ? 0xFFFFFFFF : 0xFF6496FF;
 		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_TEXTURE, 0));
-		this->separator[0].u = g_hudGlyphs[eHUDGLYPH_COLON].u0;
-		this->separator[0].v = g_hudGlyphs[eHUDGLYPH_COLON].v0;
-		this->separator[1].u = g_hudGlyphs[eHUDGLYPH_COLON].u1;
-		this->separator[1].v = g_hudGlyphs[eHUDGLYPH_COLON].v0;
-		this->separator[2].u = g_hudGlyphs[eHUDGLYPH_COLON].u0;
-		this->separator[2].v = g_hudGlyphs[eHUDGLYPH_COLON].v1;
-		this->separator[3].u = g_hudGlyphs[eHUDGLYPH_COLON].u1;
-		this->separator[3].v = g_hudGlyphs[eHUDGLYPH_COLON].v1;
+		SET_QUAD_GLYPH(this->separator, g_hudGlyphs[eHUDGLYPH_COLON]);
 		WriteDigits(0, 2, this->digits[0], 0);
 		WriteDigits(0, 2, this->digits[1], 0);
 		WriteDigits(0, 2, this->digits[2], 0);
@@ -99,8 +92,8 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				int * digit;
 				MenuVertex * vertex;
 				if (this->flags & IN_WINDOW) {
-					origin[0] = g_clockOrigins[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x;
-					origin[1] = g_clockOrigins[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y;
+					origin[0] = g_clockOrigins[VIEW_INDEX(this->player)].x;
+					origin[1] = g_clockOrigins[VIEW_INDEX(this->player)].y;
 				}
 				origin[1] = origin[1] + this->yOffset;
 				BOOL blend = g_alphaBlendEnabled;
@@ -122,26 +115,12 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 					case KIND_RESULT:
 						this->glyph[1].x = this->glyph[0].x + 16.0f;
 						this->glyph[2].y = this->glyph[0].y + 19.0f;
-						this->glyph[0].u = g_hudDigitGlyphs[*digit].u0;
-						this->glyph[0].v = g_hudDigitGlyphs[*digit].v0;
-						this->glyph[1].u = g_hudDigitGlyphs[*digit].u1;
-						this->glyph[1].v = g_hudDigitGlyphs[*digit].v0;
-						this->glyph[2].u = g_hudDigitGlyphs[*digit].u0;
-						this->glyph[2].v = g_hudDigitGlyphs[*digit].v1;
-						this->glyph[3].u = g_hudDigitGlyphs[*digit].u1;
-						this->glyph[3].v = g_hudDigitGlyphs[*digit].v1;
+						SET_QUAD_GLYPH(this->glyph, g_hudDigitGlyphs[*digit]);
 						break;
 					default:
 						this->glyph[1].x = this->glyph[0].x + 25.0f;
 						this->glyph[2].y = this->glyph[0].y + 27.0f;
-						this->glyph[0].u = g_hudLargeDigitGlyphs[*digit].u0;
-						this->glyph[0].v = g_hudLargeDigitGlyphs[*digit].v0;
-						this->glyph[1].u = g_hudLargeDigitGlyphs[*digit].u1;
-						this->glyph[1].v = g_hudLargeDigitGlyphs[*digit].v0;
-						this->glyph[2].u = g_hudLargeDigitGlyphs[*digit].u0;
-						this->glyph[2].v = g_hudLargeDigitGlyphs[*digit].v1;
-						this->glyph[3].u = g_hudLargeDigitGlyphs[*digit].u1;
-						this->glyph[3].v = g_hudLargeDigitGlyphs[*digit].v1;
+						SET_QUAD_GLYPH(this->glyph, g_hudLargeDigitGlyphs[*digit]);
 					}
 					this->glyph[1].y = this->glyph[0].y;
 					this->glyph[2].x = this->glyph[0].x;
@@ -161,26 +140,12 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 					case KIND_RESULT:
 						this->glyph[1].x = this->glyph[0].x + 16.0f;
 						this->glyph[2].y = this->glyph[0].y + 19.0f;
-						this->glyph[0].u = g_hudDigitGlyphs[*digit].u0;
-						this->glyph[0].v = g_hudDigitGlyphs[*digit].v0;
-						this->glyph[1].u = g_hudDigitGlyphs[*digit].u1;
-						this->glyph[1].v = g_hudDigitGlyphs[*digit].v0;
-						this->glyph[2].u = g_hudDigitGlyphs[*digit].u0;
-						this->glyph[2].v = g_hudDigitGlyphs[*digit].v1;
-						this->glyph[3].u = g_hudDigitGlyphs[*digit].u1;
-						this->glyph[3].v = g_hudDigitGlyphs[*digit].v1;
+						SET_QUAD_GLYPH(this->glyph, g_hudDigitGlyphs[*digit]);
 						break;
 					default:
 						this->glyph[1].x = this->glyph[0].x + 25.0f;
 						this->glyph[2].y = this->glyph[0].y + 27.0f;
-						this->glyph[0].u = g_hudLargeDigitGlyphs[*digit].u0;
-						this->glyph[0].v = g_hudLargeDigitGlyphs[*digit].v0;
-						this->glyph[1].u = g_hudLargeDigitGlyphs[*digit].u1;
-						this->glyph[1].v = g_hudLargeDigitGlyphs[*digit].v0;
-						this->glyph[2].u = g_hudLargeDigitGlyphs[*digit].u0;
-						this->glyph[2].v = g_hudLargeDigitGlyphs[*digit].v1;
-						this->glyph[3].u = g_hudLargeDigitGlyphs[*digit].u1;
-						this->glyph[3].v = g_hudLargeDigitGlyphs[*digit].v1;
+						SET_QUAD_GLYPH(this->glyph, g_hudLargeDigitGlyphs[*digit]);
 					}
 					this->glyph[1].y = this->glyph[0].y;
 					this->glyph[2].x = this->glyph[0].x;
@@ -203,14 +168,7 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 					this->glyph[2].x = this->glyph[0].x;
 					this->glyph[3].x = right;
 					this->glyph[3].y = bottom;
-					this->glyph[0].u = g_hudDigitGlyphs[*digit].u0;
-					this->glyph[0].v = g_hudDigitGlyphs[*digit].v0;
-					this->glyph[1].u = g_hudDigitGlyphs[*digit].u1;
-					this->glyph[1].v = g_hudDigitGlyphs[*digit].v0;
-					this->glyph[2].u = g_hudDigitGlyphs[*digit].u0;
-					this->glyph[2].v = g_hudDigitGlyphs[*digit].v1;
-					this->glyph[3].u = g_hudDigitGlyphs[*digit].u1;
-					this->glyph[3].v = g_hudDigitGlyphs[*digit].v1;
+					SET_QUAD_GLYPH(this->glyph, g_hudDigitGlyphs[*digit]);
 					this->quad->WriteQuad(vertex, eQUADSOURCE_FOURCORNERS);
 					i++;
 					digit++;

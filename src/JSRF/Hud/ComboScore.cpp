@@ -170,14 +170,7 @@ void CComboScore::DrawListDefault(unsigned phase) {
 								this->vertices[2].y = this->vertices[0].y + 19.0f;
 								this->vertices[3].x = this->vertices[0].x + 16.0f;
 								this->vertices[3].y = this->vertices[0].y + 19.0f;
-								this->vertices[0].u = g_hudDigitGlyphs[this->trickDigits[i]].u0;
-								this->vertices[0].v = g_hudDigitGlyphs[this->trickDigits[i]].v0;
-								this->vertices[1].u = g_hudDigitGlyphs[this->trickDigits[i]].u1;
-								this->vertices[1].v = g_hudDigitGlyphs[this->trickDigits[i]].v0;
-								this->vertices[2].u = g_hudDigitGlyphs[this->trickDigits[i]].u0;
-								this->vertices[2].v = g_hudDigitGlyphs[this->trickDigits[i]].v1;
-								this->vertices[3].u = g_hudDigitGlyphs[this->trickDigits[i]].u1;
-								this->vertices[3].v = g_hudDigitGlyphs[this->trickDigits[i]].v1;
+								SET_QUAD_GLYPH(this->vertices, g_hudDigitGlyphs[this->trickDigits[i]]);
 								this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 							}
 							if (this->multiplierDigits[i] != -1) {
@@ -193,14 +186,7 @@ void CComboScore::DrawListDefault(unsigned phase) {
 								this->vertices[2].y = this->vertices[0].y + 19.0f;
 								this->vertices[3].x = this->vertices[0].x + 16.0f;
 								this->vertices[3].y = this->vertices[0].y + 19.0f;
-								this->vertices[0].u = g_hudDigitGlyphs[this->multiplierDigits[i]].u0;
-								this->vertices[0].v = g_hudDigitGlyphs[this->multiplierDigits[i]].v0;
-								this->vertices[1].u = g_hudDigitGlyphs[this->multiplierDigits[i]].u1;
-								this->vertices[1].v = g_hudDigitGlyphs[this->multiplierDigits[i]].v0;
-								this->vertices[2].u = g_hudDigitGlyphs[this->multiplierDigits[i]].u0;
-								this->vertices[2].v = g_hudDigitGlyphs[this->multiplierDigits[i]].v1;
-								this->vertices[3].u = g_hudDigitGlyphs[this->multiplierDigits[i]].u1;
-								this->vertices[3].v = g_hudDigitGlyphs[this->multiplierDigits[i]].v1;
+								SET_QUAD_GLYPH(this->vertices, g_hudDigitGlyphs[this->multiplierDigits[i]]);
 								this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 							}
 						}
@@ -219,14 +205,7 @@ void CComboScore::DrawListDefault(unsigned phase) {
 									this->vertices[2].y = this->vertices[0].y + 19.0f;
 									this->vertices[3].x = this->vertices[0].x + 16.0f;
 									this->vertices[3].y = this->vertices[0].y + 19.0f;
-									this->vertices[0].u = g_hudDigitGlyphs[this->comboDigits[i]].u0;
-									this->vertices[0].v = g_hudDigitGlyphs[this->comboDigits[i]].v0;
-									this->vertices[1].u = g_hudDigitGlyphs[this->comboDigits[i]].u1;
-									this->vertices[1].v = g_hudDigitGlyphs[this->comboDigits[i]].v0;
-									this->vertices[2].u = g_hudDigitGlyphs[this->comboDigits[i]].u0;
-									this->vertices[2].v = g_hudDigitGlyphs[this->comboDigits[i]].v1;
-									this->vertices[3].u = g_hudDigitGlyphs[this->comboDigits[i]].u1;
-									this->vertices[3].v = g_hudDigitGlyphs[this->comboDigits[i]].v1;
+									SET_QUAD_GLYPH(this->vertices, g_hudDigitGlyphs[this->comboDigits[i]]);
 									this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 								}
 							}

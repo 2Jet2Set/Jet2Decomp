@@ -33,14 +33,7 @@ CSoulNumber::CSoulNumber(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 			this->label[i].colour = -1;
 			this->label[i].specular = 0xFFFFFF;
 		}
-		this->label[0].u = g_hudGlyphs[eHUDGLYPH_SOULS].u0;
-		this->label[0].v = g_hudGlyphs[eHUDGLYPH_SOULS].v0;
-		this->label[1].u = g_hudGlyphs[eHUDGLYPH_SOULS].u1;
-		this->label[1].v = g_hudGlyphs[eHUDGLYPH_SOULS].v0;
-		this->label[2].u = g_hudGlyphs[eHUDGLYPH_SOULS].u0;
-		this->label[2].v = g_hudGlyphs[eHUDGLYPH_SOULS].v1;
-		this->label[3].u = g_hudGlyphs[eHUDGLYPH_SOULS].u1;
-		this->label[3].v = g_hudGlyphs[eHUDGLYPH_SOULS].v1;
+		SET_QUAD_GLYPH(this->label, g_hudGlyphs[eHUDGLYPH_SOULS]);
 	}
 }
 
@@ -126,14 +119,7 @@ void CSoulNumber::DrawListDefault(unsigned phase) {
 						this->vertices[2].y = this->vertices[0].y + 19.0f;
 						this->vertices[3].x = this->vertices[0].x + 16.0f;
 						this->vertices[3].y = this->vertices[0].y + 19.0f;
-						this->vertices[0].u = g_hudDigitGlyphs[this->digits[i]].u0;
-						this->vertices[0].v = g_hudDigitGlyphs[this->digits[i]].v0;
-						this->vertices[1].u = g_hudDigitGlyphs[this->digits[i]].u1;
-						this->vertices[1].v = g_hudDigitGlyphs[this->digits[i]].v0;
-						this->vertices[2].u = g_hudDigitGlyphs[this->digits[i]].u0;
-						this->vertices[2].v = g_hudDigitGlyphs[this->digits[i]].v1;
-						this->vertices[3].u = g_hudDigitGlyphs[this->digits[i]].u1;
-						this->vertices[3].v = g_hudDigitGlyphs[this->digits[i]].v1;
+						SET_QUAD_GLYPH(this->vertices, g_hudDigitGlyphs[this->digits[i]]);
 						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 					}
 					this->label[0].colour = colour;
@@ -142,12 +128,7 @@ void CSoulNumber::DrawListDefault(unsigned phase) {
 					this->label[3].colour = colour;
 					this->label[0].x = g_hudGlyphPositions[eHUDGLYPH_SOULS][0] + g_textRowPositions[this->row][0];
 					this->label[0].y = g_textRowPositions[this->row][1];
-					this->label[1].x = g_hudGlyphSizes[eHUDGLYPH_SOULS][0] + this->label[0].x;
-					this->label[1].y = this->label[0].y;
-					this->label[2].x = this->label[0].x;
-					this->label[2].y = g_hudGlyphSizes[eHUDGLYPH_SOULS][1] + this->label[0].y;
-					this->label[3].x = this->label[1].x;
-					this->label[3].y = this->label[2].y;
+					SET_QUAD_SIZE(this->label, g_hudGlyphSizes[eHUDGLYPH_SOULS][0], g_hudGlyphSizes[eHUDGLYPH_SOULS][1]);
 					this->quad->WriteQuad(this->label, eQUADSOURCE_FOURCORNERS);
 					this->saved = this->quad->EndBatch();
 					this->quad->SetDepth(1.4f, 0.0f);

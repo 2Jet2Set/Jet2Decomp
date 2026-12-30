@@ -132,22 +132,15 @@ void CCanCounter::DrawListDefault(unsigned phase) {
 				SET_TEXTURE(0, this->texIndex);
 				if (this->quad->BeginBatch() >= 0) {
 					for (int i = 0; i < 2; i++) {
-						this->vertices[0].x = (float)i * 16.0f + g_canCounterPlaces[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x + g_canCounterX;
-						this->vertices[0].y = g_canCounterY + g_canCounterPlaces[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y;
+						this->vertices[0].x = (float)i * 16.0f + g_canCounterPlaces[VIEW_INDEX(this->player)].x + g_canCounterX;
+						this->vertices[0].y = g_canCounterY + g_canCounterPlaces[VIEW_INDEX(this->player)].y;
 						this->vertices[1].x = this->vertices[0].x + 16.0f;
 						this->vertices[1].y = this->vertices[0].y;
 						this->vertices[2].x = this->vertices[0].x;
 						this->vertices[2].y = this->vertices[0].y + 19.0f;
 						this->vertices[3].x = this->vertices[0].x + 16.0f;
 						this->vertices[3].y = this->vertices[2].y;
-						this->vertices[0].u = g_hudDigitGlyphs[this->digits[i]].u0;
-						this->vertices[0].v = g_hudDigitGlyphs[this->digits[i]].v0;
-						this->vertices[1].u = g_hudDigitGlyphs[this->digits[i]].u1;
-						this->vertices[1].v = g_hudDigitGlyphs[this->digits[i]].v0;
-						this->vertices[2].u = g_hudDigitGlyphs[this->digits[i]].u0;
-						this->vertices[2].v = g_hudDigitGlyphs[this->digits[i]].v1;
-						this->vertices[3].u = g_hudDigitGlyphs[this->digits[i]].u1;
-						this->vertices[3].v = g_hudDigitGlyphs[this->digits[i]].v1;
+						SET_QUAD_GLYPH(this->vertices, g_hudDigitGlyphs[this->digits[i]]);
 						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 					}
 					this->quad->SetDepth(1.4f, 0.0f);
@@ -170,7 +163,7 @@ void CCanCounter::DrawListDefault(unsigned phase) {
 				}
 				PushMatrix();
 				if (this->scale > 1.0f) {
-					TranslateCoord(&g_canSpriteOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4]);
+					TranslateCoord(&g_canSpriteOffsets[VIEW_INDEX(this->player)]);
 					TranslateCoord(&this->sprite->meshes->placement.position);
 					Scale(this->scale, this->scale, this->scale);
 					TranslateNegativeCoord(&this->sprite->meshes->placement.position);

@@ -34,20 +34,8 @@ CNumberPair::CNumberPair(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		}
 		this->slash[0].x = g_numberPairPlaces[4][0];
 		this->slash[0].y = g_numberPairPlaces[4][1];
-		this->slash[1].x = g_hudGlyphSizes[eHUDGLYPH_SLASH][0] + this->slash[0].x;
-		this->slash[1].y = this->slash[0].y;
-		this->slash[2].x = this->slash[0].x;
-		this->slash[2].y = g_hudGlyphSizes[eHUDGLYPH_SLASH][1] + this->slash[0].y;
-		this->slash[3].x = this->slash[1].x;
-		this->slash[3].y = this->slash[2].y;
-		this->slash[0].u = g_hudGlyphs[eHUDGLYPH_SLASH].u0;
-		this->slash[0].v = g_hudGlyphs[eHUDGLYPH_SLASH].v0;
-		this->slash[1].u = g_hudGlyphs[eHUDGLYPH_SLASH].u1;
-		this->slash[1].v = g_hudGlyphs[eHUDGLYPH_SLASH].v0;
-		this->slash[2].u = g_hudGlyphs[eHUDGLYPH_SLASH].u0;
-		this->slash[2].v = g_hudGlyphs[eHUDGLYPH_SLASH].v1;
-		this->slash[3].u = g_hudGlyphs[eHUDGLYPH_SLASH].u1;
-		this->slash[3].v = g_hudGlyphs[eHUDGLYPH_SLASH].v1;
+		SET_QUAD_SIZE(this->slash, g_hudGlyphSizes[eHUDGLYPH_SLASH][0], g_hudGlyphSizes[eHUDGLYPH_SLASH][1]);
+		SET_QUAD_GLYPH(this->slash, g_hudGlyphs[eHUDGLYPH_SLASH]);
 	}
 }
 
@@ -124,14 +112,7 @@ void CNumberPair::DrawListDefault(unsigned phase) {
 						this->vertices[2].y = this->vertices[0].y + 27.0f;
 						this->vertices[3].x = this->vertices[0].x + 25.0f;
 						this->vertices[3].y = this->vertices[0].y + 27.0f;
-						this->vertices[0].u = g_hudLargeDigitGlyphs[this->countDigits[i]].u0;
-						this->vertices[0].v = g_hudLargeDigitGlyphs[this->countDigits[i]].v0;
-						this->vertices[1].u = g_hudLargeDigitGlyphs[this->countDigits[i]].u1;
-						this->vertices[1].v = g_hudLargeDigitGlyphs[this->countDigits[i]].v0;
-						this->vertices[2].u = g_hudLargeDigitGlyphs[this->countDigits[i]].u0;
-						this->vertices[2].v = g_hudLargeDigitGlyphs[this->countDigits[i]].v1;
-						this->vertices[3].u = g_hudLargeDigitGlyphs[this->countDigits[i]].u1;
-						this->vertices[3].v = g_hudLargeDigitGlyphs[this->countDigits[i]].v1;
+						SET_QUAD_GLYPH(this->vertices, g_hudLargeDigitGlyphs[this->countDigits[i]]);
 						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 					}
 				}
@@ -149,14 +130,7 @@ void CNumberPair::DrawListDefault(unsigned phase) {
 						this->vertices[2].y = this->vertices[0].y + 19.0f;
 						this->vertices[3].x = this->vertices[0].x + 16.0f;
 						this->vertices[3].y = this->vertices[0].y + 19.0f;
-						this->vertices[0].u = g_hudDigitGlyphs[this->totalDigits[i]].u0;
-						this->vertices[0].v = g_hudDigitGlyphs[this->totalDigits[i]].v0;
-						this->vertices[1].u = g_hudDigitGlyphs[this->totalDigits[i]].u1;
-						this->vertices[1].v = g_hudDigitGlyphs[this->totalDigits[i]].v0;
-						this->vertices[2].u = g_hudDigitGlyphs[this->totalDigits[i]].u0;
-						this->vertices[2].v = g_hudDigitGlyphs[this->totalDigits[i]].v1;
-						this->vertices[3].u = g_hudDigitGlyphs[this->totalDigits[i]].u1;
-						this->vertices[3].v = g_hudDigitGlyphs[this->totalDigits[i]].v1;
+						SET_QUAD_GLYPH(this->vertices, g_hudDigitGlyphs[this->totalDigits[i]]);
 						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 					}
 				}

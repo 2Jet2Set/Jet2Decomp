@@ -42,4 +42,28 @@ extern D3DVECTOR g_spriteOrigins[5][4];
 // Where the rows of text sit
 extern float g_textRowPositions[5][2];
 
+// The index of a player's view in a layout table: four views for each number of cameras
+#define VIEW_INDEX(player) ((player) + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4)
+
+// The other three corners of a quad from its first. A product given as a size shows that they have no brackets
+// (CStaminaGauge).
+#define SET_QUAD_SIZE(quad, width, height) \
+	(quad)[1].x = width + (quad)[0].x; \
+	(quad)[1].y = (quad)[0].y; \
+	(quad)[2].x = (quad)[0].x; \
+	(quad)[2].y = height + (quad)[0].y; \
+	(quad)[3].x = (quad)[1].x; \
+	(quad)[3].y = (quad)[2].y
+
+// The part of the texture that a quad shows
+#define SET_QUAD_GLYPH(quad, glyph) \
+	(quad)[0].u = (glyph).u0; \
+	(quad)[0].v = (glyph).v0; \
+	(quad)[1].u = (glyph).u1; \
+	(quad)[1].v = (glyph).v0; \
+	(quad)[2].u = (glyph).u0; \
+	(quad)[2].v = (glyph).v1; \
+	(quad)[3].u = (glyph).u1; \
+	(quad)[3].v = (glyph).v1
+
 #endif

@@ -34,20 +34,8 @@ CScoreCounter::CScoreCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		}
 		this->label[0].x = g_hudGlyphPositions[eHUDGLYPH_SCORE][0];
 		this->label[0].y = g_hudGlyphPositions[eHUDGLYPH_SCORE][1];
-		this->label[1].x = g_hudGlyphSizes[eHUDGLYPH_SCORE][0] + this->label[0].x;
-		this->label[1].y = this->label[0].y;
-		this->label[2].x = this->label[0].x;
-		this->label[2].y = g_hudGlyphSizes[eHUDGLYPH_SCORE][1] + this->label[0].y;
-		this->label[3].x = this->label[1].x;
-		this->label[3].y = this->label[2].y;
-		this->label[0].u = g_hudGlyphs[eHUDGLYPH_SCORE].u0;
-		this->label[0].v = g_hudGlyphs[eHUDGLYPH_SCORE].v0;
-		this->label[1].u = g_hudGlyphs[eHUDGLYPH_SCORE].u1;
-		this->label[1].v = g_hudGlyphs[eHUDGLYPH_SCORE].v0;
-		this->label[2].u = g_hudGlyphs[eHUDGLYPH_SCORE].u0;
-		this->label[2].v = g_hudGlyphs[eHUDGLYPH_SCORE].v1;
-		this->label[3].u = g_hudGlyphs[eHUDGLYPH_SCORE].u1;
-		this->label[3].v = g_hudGlyphs[eHUDGLYPH_SCORE].v1;
+		SET_QUAD_SIZE(this->label, g_hudGlyphSizes[eHUDGLYPH_SCORE][0], g_hudGlyphSizes[eHUDGLYPH_SCORE][1]);
+		SET_QUAD_GLYPH(this->label, g_hudGlyphs[eHUDGLYPH_SCORE]);
 	}
 }
 
@@ -132,14 +120,7 @@ void CScoreCounter::DrawListDefault(unsigned phase) {
 						this->vertices[2].y = this->vertices[0].y + 19.0f;
 						this->vertices[3].x = this->vertices[0].x + 16.0f;
 						this->vertices[3].y = this->vertices[0].y + 19.0f;
-						this->vertices[0].u = g_hudDigitGlyphs[this->digits[i]].u0;
-						this->vertices[0].v = g_hudDigitGlyphs[this->digits[i]].v0;
-						this->vertices[1].u = g_hudDigitGlyphs[this->digits[i]].u1;
-						this->vertices[1].v = g_hudDigitGlyphs[this->digits[i]].v0;
-						this->vertices[2].u = g_hudDigitGlyphs[this->digits[i]].u0;
-						this->vertices[2].v = g_hudDigitGlyphs[this->digits[i]].v1;
-						this->vertices[3].u = g_hudDigitGlyphs[this->digits[i]].u1;
-						this->vertices[3].v = g_hudDigitGlyphs[this->digits[i]].v1;
+						SET_QUAD_GLYPH(this->vertices, g_hudDigitGlyphs[this->digits[i]]);
 						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 					} else {
 						this->vertices[0].x = g_digitPositions[i][0];
@@ -150,14 +131,7 @@ void CScoreCounter::DrawListDefault(unsigned phase) {
 						this->vertices[2].y = this->vertices[0].y + 19.0f;
 						this->vertices[3].x = this->vertices[0].x + 16.0f;
 						this->vertices[3].y = this->vertices[0].y + 19.0f;
-						this->vertices[0].u = g_hudDigitGlyphs[this->digits[i]].u0;
-						this->vertices[0].v = g_hudDigitGlyphs[this->digits[i]].v0;
-						this->vertices[1].u = g_hudDigitGlyphs[this->digits[i]].u1;
-						this->vertices[1].v = g_hudDigitGlyphs[this->digits[i]].v0;
-						this->vertices[2].u = g_hudDigitGlyphs[this->digits[i]].u0;
-						this->vertices[2].v = g_hudDigitGlyphs[this->digits[i]].v1;
-						this->vertices[3].u = g_hudDigitGlyphs[this->digits[i]].u1;
-						this->vertices[3].v = g_hudDigitGlyphs[this->digits[i]].v1;
+						SET_QUAD_GLYPH(this->vertices, g_hudDigitGlyphs[this->digits[i]]);
 						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 						this->vertices[0].x = g_digitPositions[i][0];
 						this->vertices[0].y = (g_digitPositions[i][1] + 19.0f) - this->slide;
@@ -167,14 +141,7 @@ void CScoreCounter::DrawListDefault(unsigned phase) {
 						this->vertices[2].y = this->vertices[0].y + 19.0f;
 						this->vertices[3].x = this->vertices[0].x + 16.0f;
 						this->vertices[3].y = this->vertices[0].y + 19.0f;
-						this->vertices[0].u = g_hudDigitGlyphs[this->next[i]].u0;
-						this->vertices[0].v = g_hudDigitGlyphs[this->next[i]].v0;
-						this->vertices[1].u = g_hudDigitGlyphs[this->next[i]].u1;
-						this->vertices[1].v = g_hudDigitGlyphs[this->next[i]].v0;
-						this->vertices[2].u = g_hudDigitGlyphs[this->next[i]].u0;
-						this->vertices[2].v = g_hudDigitGlyphs[this->next[i]].v1;
-						this->vertices[3].u = g_hudDigitGlyphs[this->next[i]].u1;
-						this->vertices[3].v = g_hudDigitGlyphs[this->next[i]].v1;
+						SET_QUAD_GLYPH(this->vertices, g_hudDigitGlyphs[this->next[i]]);
 						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 					}
 				}
