@@ -86,9 +86,9 @@ A game project is built with one set of flags, so each JSRF unit built with `/Ob
 
 ### `volatile` that is no hardware
 
-Each one forces a reread, a stack home or an early load: `readFloat` (CCarGroup), SamplePath, PauseAllSounds,
-`EnumerateDisplayModes` (DeviceCaps) and svm.c's counters. Matched code gets the same effects in natural ways, which
-point at the real forms:
+Each one forces a reread, a stack home or an early load: SamplePath and `EnumerateDisplayModes` (DeviceCaps). A flag
+that one thread sets for another is no such case: CRI's libraries declare those `volatile` (svm.c, adx_mwin.c, sj_crs.c).
+Matched code gets the same effects in natural ways, which point at the real forms:
 
 - a struct inside the object reached through a pointer (CRI's `ADXB_DEC`, 0x142A40 and 0x142BA0: a field read through
   the pointer and again through the parent counts as two values);
@@ -147,9 +147,12 @@ g_fadeOverlayQuad can carry it.
 - CGraffitiMenu::DrawBrushCursor (0x131720): with x a double and y a float the quad is the original's, but the factors
   of x become doubles.
 - CGraffitiMenu::WatchControllers (0x1274D0): two plain stores of 0 and 1 become a `setne`. Behind a second test
-  (`else if (missing > 0)`) they stay apart, but the test stays too.
+  (`else if (missing > 0)`) they stay apart, but the test stays too. A `switch` over the count, an early `return` or
+  `break` and a value kept in a local become a `setne` as well.
 - CStaminaGauge::Exec0Default (0x105A60): the fill's last corner is stored behind the `fstp` of its x. Pointers or
-  references to the corners, used alike for x and y, leave one store too early in every combination.
+  references to the corners, used alike for x and y, leave one store too early in every combination. So do inline
+  functions that set a corner or one coordinate. The order of the four statements is the original's: every other order
+  is further off.
 - PoseFromCursor (0x5DAB0): the two frames in an array decide a stack slot; about 2,000 forms without it leave a
   branch turned round at best.
 - CStreamSound's FinishRegion (0x170A50): a read's result is used again on the way out and folds to `S_OK`. It matches

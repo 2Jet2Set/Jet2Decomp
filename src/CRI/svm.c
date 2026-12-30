@@ -27,6 +27,9 @@ typedef struct {
 	void *obj;
 } SVM_SVR;
 
+// Set while a function of the server runs. Volatile, as the counters below and adx_mwin.c's flags are, for the other
+// threads: in SVM_ExecSvrFunc the flag goes up ahead of the push of the argument, and in SVM_Init the counters' loop
+// stays a loop.
 // Address: 0x002727A0
 volatile Sint32 svm_svr_exec_flag[7];
 
@@ -203,8 +206,6 @@ void SVM_SetCbUnlock(void (*func)(void *obj), void *obj)
 
 // Address: 0x00141DF0
 // Status: matching
-// Quality: stand-in (svm_svr_exec_flag is volatile for the order of one store alone: the flag goes up ahead of the
-// push of the argument. That svm_exec_cnt is volatile shows in SVM_Init, whose loop stays a loop)
 Sint32 SVM_ExecSvrFunc(Sint32 id)
 {
 	Sint32 i;
