@@ -103,10 +103,10 @@ The compiler's front end hands the back end the function bodies in one order:
 Placement `operator new(size_t, void *)` (`??2@YAPAXIPAX@Z`, which every `_Construct` calls) decides the order of the
 vector helpers in the objects that hold a vector. In MUSASHI's sound, thread and input libraries a precompiled header
 with the vector and the string in it gives the order ([Under a precompiled header](#under-a-precompiled-header)). In
-CMGameInput8 it doesn't: placement new stands there at the end of the front end's list, behind every `_Construct`, and
-PlacementNew.h stands in for what put it there. Its place isn't moved by defining it at the end, `__forceinline`,
-`static`, `throw()`, `/Ob2`, `/Zi`, `/Gm` or the 9210 and 9466 compilers. The headers are Dinkumware 3.10; the older
-3.09 set breaks matching functions.
+CMGameInput8 it does too, but turns the string's functions round, so PlacementNew.h stands in for what puts placement
+new at the end of the front end's list there, behind every `_Construct`. Its place isn't moved by defining it at the
+end, `__forceinline`, `static`, `throw()`, `/Ob2`, `/Zi`, `/Gm` or the 9210 and 9466 compilers. The headers are
+Dinkumware 3.10; the older 3.09 set breaks matching functions.
 
 ## The back end's walk
 
@@ -751,9 +751,13 @@ it does:
   of the three classes with a vector (0x160080, 0x162A20, 0x163DB0) waits for IsSameIID, so SameIID.h is in the header
   (stdafx_input.h): Controller 4 and 0, CInputDevice 1 and 0. In the sound library QueryInterface doesn't wait, and with
   SameIID.h in the header the class factories of all libraries are out of order.
-- `<string>` in the header brings the functions of the string a pass sooner. CMGameInput8 (7 out of order without a
-  header, 8 with it, 3 with PlacementNew.h) and CEventGroup (1 and 2) have them a pass later, so what their headers hold
-  is open.
+- A header that holds the string's class, which every container's header does through `<stdexcept>`, brings the functions
+  of the string a pass sooner. CMGameInput8 and CEventGroup (1 out of order without a header, 2 with it) have them a pass
+  later. Of CMGameInput8 five functions are out of order either way, and not the same ones: without a header
+  QueryInterface and the vector's helpers that reach placement new, under stdafx_input.h the string's and `_Ucopy`. Of
+  the standard headers `<vector>`, `<ostream>` and `<string>` put the helpers right, with or without `vector<bool>`; a
+  function of the header that uses placement new or `_Construct` doesn't. So its header has what those three do to
+  placement new, and not the string.
 - An object under the header keeps its order while the unused functions in it are few: with stand-in lines
   ([The fold](#the-fold)) of 8,000 bytes in all CStreamSound and Controller are in order, with 9,500 they aren't, and
   CSoundBuffer and SoundManager bear less than 5,000.

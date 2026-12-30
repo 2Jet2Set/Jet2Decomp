@@ -140,6 +140,8 @@ g_fadeOverlayQuad can carry it.
   other place merge the calls differently. The result set after the angle in that arm keeps it apart without a jump, but
   clears ebx after the call. The arms of 6 and 1 in the same switch may not have a jump, so no habit of the whole switch
   gives it; a return in the arm loses its result to a constant, and a second copy of cases 3 and 4 is no nearer.
+- EnumerateDisplayModes (0x1559D0): the context is loaded at entry. A local, a call for each format, `...` read by
+  `va_arg`, `static` and the parameter's qualifiers leave the load ahead of the loop.
 - PauseAllSounds (0x118780): the bank is loaded again for its id. Two paths to it give the load, and a value of two words
   for the id and the index the registers; no inline tried gives both.
 - CGraffitiMenu::DrawBrushCursor (0x131720): with x a double and y a float the quad is the original's, but the factors
@@ -156,7 +158,9 @@ g_fadeOverlayQuad can carry it.
 
 ### Order without code
 
-PlacementNew.h makes `_Construct`'s users wait a pass in CMGameInput8; the MUSASHI objects under stdafx.h need none of it.
+PlacementNew.h makes `_Construct`'s users wait a pass in CMGameInput8. The input library's header does the same, and lets
+QueryInterface wait for IsSameIID, but brings the string's functions a pass too soon ([Under a precompiled
+header](layout.md#under-a-precompiled-header)).
 It stands for a declaration that leaves no code: an arrangement of `<new>` in the headers, or a base or member whose
 constructor only the compiler writes. No object of the image shows itself as the one that made that header (`/Yc`):
 MUSASHI's `.bss` has no word of `/Yl`, so the order of the objects is all that speaks for the header.
