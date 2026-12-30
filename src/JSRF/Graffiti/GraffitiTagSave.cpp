@@ -9,8 +9,6 @@ them. And CGraffitiCreator's page of tag sizes.
 #include "../Files/Language.hpp"
 #include "../Input/PadHost.hpp"
 
-extern char ** g_tagSizeHintTexts[6];  // the hints of the page, by language
-
 // Address: 0x002284B8
 UINT g_pictureCounts[5] = {
 	0x4000, 0x4000, 0x20000, 0x20000, 0x40000

@@ -7,8 +7,6 @@ CGraffitiCamera, the camera and the lights of the graffiti menu's scene.
 #include "../Effect/LightStack.hpp"
 #include "../../MUSASHI/CMGameGL.hpp"
 
-extern D3DRECT g_graffitiViewport;
-
 // Address: 0x00120370
 // Status: matching
 CGraffitiCamera::CGraffitiCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
@@ -87,4 +85,3 @@ void CGraffitiCamera::SetFarViewCamera() {
 // Status: matching
 // CGraffitiCamera::`scalar_deleting_destructor', generated with the vtable.
 
-extern D3DRECT g_graffitiViewport;

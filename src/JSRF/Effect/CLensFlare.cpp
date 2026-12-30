@@ -17,16 +17,6 @@ CLensFlare, the sun and its lens flare, and CSunFlareSpawner, which makes it for
 #include "../Event/PlayerCamera.hpp"
 #include "../Event/CEventCamera.hpp"
 
-extern FlareElement g_flareElements[10];
-
-extern FlareSettings g_flareSettings[2];
-
-extern D3DVECTOR g_sunPositions[5];
-
-extern float g_lensFlareQuad[4][5];
-
-extern D3DVECTOR g_squareCorners[4];
-
 // 0x10 bytes that no code reads; the empty destructor is still registered at the start
 struct UnusedObject {
 	BYTE bytes[16];

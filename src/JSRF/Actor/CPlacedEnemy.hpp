@@ -228,4 +228,11 @@ int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position);
 // Makes the objects of a mission object
 void __cdecl MakePlacedEnemy(CMissionObject * owner, PlacedEnemyRecords * record);
 
+// Its body, tag and times
+extern TagData g_placedEnemyTagData;
+extern ColliderSphere g_placedEnemyCollider;
+extern D3DVECTOR g_muzzlePlace;
+extern PlacedEnemyConfig g_placedEnemyConfig;
+extern PlacedEnemyDelays g_placedEnemyDelays;
+
 #endif

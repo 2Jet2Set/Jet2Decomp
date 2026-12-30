@@ -18,10 +18,6 @@ LightStack, the stack of light settings, and ahead of it the tables of CLensFlar
 
 extern LightSettings g_defaultLightPart;
 
-extern D3DVECTOR4 g_partLightAxisX;
-
-extern D3DVECTOR4 g_partLightAxisDown;
-
 // Address: 0x00046670
 // Status: matching
 void LightStack::LoadLightSettings(D3DVECTOR * position) {

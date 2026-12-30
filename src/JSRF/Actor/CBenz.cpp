@@ -6,12 +6,6 @@ CBenz, a car that drives a list of points and is pushed out of the walls.
 #include "CBenz.hpp"
 #include "../Files/Files.hpp"
 
-extern PointWalkerState g_benzStates[];
-extern ColliderSphere g_benzCollider;
-extern TagData g_benzTag;
-extern D3DVECTOR g_benzBoxTops[4];
-extern D3DVECTOR g_benzFeet[4];
-extern CarWalkParams g_benzParams;
 // Address: 0x000D62C0
 // Status: matching
 int __cdecl PlayBenzSound(int id, D3DVECTOR * position) {
@@ -666,7 +660,6 @@ void __cdecl MakeBenz(CMissionObject * object, MissionRecord * record) {
 	object->m_ActFlag = (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_SHADOW1);
 	object->playEventSound = PlayBenzSound;
 }
-
 
 // Address: 0x000D77B0
 // Status: matching

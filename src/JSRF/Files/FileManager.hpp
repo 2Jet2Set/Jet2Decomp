@@ -609,4 +609,6 @@ struct FileManager : CActBase {
 	BOOL readLogo();
 };
 
+extern char * g_peopleFileNames[2]; // the People file names, indexed by id
+
 #endif

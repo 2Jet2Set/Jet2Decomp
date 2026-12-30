@@ -43,4 +43,9 @@ struct CTotalCounter : CActBase {
 	void Exec0Event() { Exec0Default(); }
 	void DrawListEvent(unsigned arg) { DrawListDefault(arg); }
 };
+
+extern D3DRECT g_totalViewports[4];
+extern float g_totalDigitX[7];
+extern float g_totalDigitY[11];
+
 #endif

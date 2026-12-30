@@ -34,17 +34,13 @@ const float g_degreesToAngle = 182.04445f;
 // Address: 0x001E0EC8
 extern const float g_angleScaleAndHalf[2] = { 182.04445f, 0.5f };
 
-extern unsigned int g_dwRandom;
-
 extern __declspec(align(16)) D3DVECTOR4 g_zeroAndOneVectors[2];
 #define g_oneVector (g_zeroAndOneVectors + 1)
 // Address: 0x0022E590
 __declspec(align(16)) D3DVECTOR4 g_zeroAndOneVectors[2] = { { 0.0f, 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f, 1.0f } };
 
-extern D3DVECTOR4* g_lpMMatrix1Vector;
 // Address: 0x0022E5B0
 D3DVECTOR4* g_lpMMatrix1Vector = g_oneVector;
-
 
 // Address: 0x0022E5C0
 __declspec(align(16)) float g_identityFloats[16] = {

@@ -7,8 +7,6 @@ The People files of FileManager (D:\Media\People): init, check, get, read and fr
 #include "../Core/CTextureSlots.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 
-extern char * g_peopleFileNames[2]; // the People file names, indexed by id
-
 // The steps of readPeople, in peopleState
 enum eREADPEOPLEPROGRESS {
 	eREADPEOPLEPROGRESS_READDAT,

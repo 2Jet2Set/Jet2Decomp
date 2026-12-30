@@ -12,11 +12,6 @@ PlacedEnemyAnimations.cpp.
 
 static void moveAhead(CPlacedEnemy * enemy);
 
-extern TagData g_placedEnemyTagData;
-extern ColliderSphere g_placedEnemyCollider;
-extern D3DVECTOR g_muzzlePlace;
-extern PlacedEnemyConfig g_placedEnemyConfig;
-extern PlacedEnemyDelays g_placedEnemyDelays;
 // Address: 0x000F4C80
 // Status: matching
 // The sound for an event of the owner; some pick one of a few at random.

@@ -129,4 +129,6 @@ int __cdecl PlayHeliSound(int event, D3DVECTOR * soundPosition);
 // Makes the machine of a mission object
 void __cdecl MakeHeli(CMissionObject * owner, MissionRecord * record);
 
+extern HeliState g_heliStates[13];
+
 #endif

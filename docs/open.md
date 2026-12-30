@@ -224,7 +224,9 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   written by hand in the game and MUSASHI:
   - DirectSound's 3D listener and buffer (`Listener3DBlock`, `Buffer3DBlock`). `DS3DLISTENER` and `DS3DBUFFER` hold
     `D3DXVECTOR3`, whose constructors add copies to the unit and change its code.
-  - Many `extern` declarations in `.cpp` files that belong in headers.
+- **Ids declared in the factories.** EventFactory, RiffFileFactory, StreamFactory and ThreadFactory each declare the
+  class id they compare with. With the declaration in the class's header the fold keeps 94 of its 161 copies elsewhere:
+  the id's name then stands at another place in the object's symbol table, which the search follows.
 - **Types the image doesn't show.** The sound items' classes differ in five slots, so a shared interface would need
   types the image doesn't show. MUSASHI's DirectInput views can't include the lower library's headers. g_soundSystem is
   three game views of MUSASHI's sound system whose slots are DWORD forwarders.

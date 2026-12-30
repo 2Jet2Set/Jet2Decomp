@@ -707,8 +707,6 @@ ULONG __stdcall CGamepad::AddRef() {
 	return _InterlockedIncrement((long *)&refCnt);
 }
 
-extern const DIDATAFORMAT g_joystickDataFormat;
-
 // The GUIDs of DirectInput's kinds of objects differ in their first number: 0xa36d02e0 is GUID_XAxis, e1 GUID_YAxis,
 // e4 GUID_Slider and f0 GUID_Button.
 #define GAMEPAD_OBJECT(guid, offset, type, name) \

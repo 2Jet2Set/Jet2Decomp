@@ -100,4 +100,12 @@ struct CBenz : CPointWalker {
 // Makes the machine of a mission object and gives it its sound callback
 void __cdecl MakeBenz(CMissionObject * object, MissionRecord * record);
 
+// Its states, body and tag
+extern PointWalkerState g_benzStates[];
+extern ColliderSphere g_benzCollider;
+extern TagData g_benzTag;
+extern D3DVECTOR g_benzBoxTops[4];
+extern D3DVECTOR g_benzFeet[4];
+extern CarWalkParams g_benzParams;
+
 #endif

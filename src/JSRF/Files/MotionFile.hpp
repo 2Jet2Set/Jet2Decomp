@@ -15,6 +15,8 @@ void __stdcall RelocateModel(FileSection * section, ModelNode * nodes);
 void __stdcall RelocateMotion(Motion * motion);
 void __stdcall RelocateCameraMotion(CameraAnim * anim);
 
+extern UINT g_materialRefs[0x1000];
+
 int __stdcall CreateMaterial(void * material);
 void __stdcall ReleaseMaterial(UINT handle);
 

@@ -6,9 +6,6 @@ CTotalCounter: the drawing.
 #include "ComboScore.hpp"
 #include "CTextRenderer.hpp"
 #include "../Mission/CTalkEvent.hpp"
-extern D3DRECT g_totalViewports[4];
-extern float g_totalDigitX[7];
-extern float g_totalDigitY[11];
 
 // Address: 0x00110B40
 // Status: matching
@@ -91,7 +88,6 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 		break;
 	}
 }
-
 
 // Address: 0x002218D0
 DWORD g_unusedTotalRects[28] = {

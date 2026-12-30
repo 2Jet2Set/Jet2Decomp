@@ -214,4 +214,11 @@ struct ModelTextureKey {
 #include "../../MUSASHI/CPixelShader.hpp"
 #include "../Mission/CModel.hpp"
 
+// The tables of the flare, which LightStack holds
+extern FlareElement g_flareElements[10];
+extern FlareSettings g_flareSettings[2];
+extern D3DVECTOR g_sunPositions[5];
+extern float g_lensFlareQuad[4][5];
+extern D3DVECTOR g_squareCorners[4];
+
 #endif

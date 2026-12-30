@@ -11,4 +11,6 @@ What GraffitiCamera.cpp needs.
 
 #include "CGraffitiCamera.hpp"
 
+extern D3DRECT g_graffitiViewport;
+
 #endif

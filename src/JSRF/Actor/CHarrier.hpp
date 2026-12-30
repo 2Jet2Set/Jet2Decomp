@@ -117,4 +117,11 @@ int __cdecl PlayHarrierSound(int event, D3DVECTOR * point);
 // Makes the machine of a mission object
 void __cdecl MakeHarrier(CMissionObject * owner, MissionRecord * record);
 
+// Its states, body and tag
+extern HarrierState g_harrierStates[12];
+extern ColliderSphere g_harrierCollider;
+extern TagData g_harrierTag;
+extern PointWalkParams g_harrierParams;
+extern HarrierRecord g_harrierRecord;
+
 #endif

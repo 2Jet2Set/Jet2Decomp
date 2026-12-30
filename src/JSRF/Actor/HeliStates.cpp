@@ -6,9 +6,6 @@ The pose, the contacts, and three states of CHeli.
 #include "CHeli.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-
-extern HeliState g_heliStates[13];
-
 // Address: 0x000E1450
 // Status: matching
 // Attacks a player who is near and in front. While it flies the animation carries the owner.

@@ -10,8 +10,6 @@ CResultCounters: its states and the drawing.
 #include "../Files/Language.hpp"
 #include "../SharedTables.hpp"
 extern D3DRECT g_resultViewports[];
-extern float g_resultDigitX[2];
-extern float g_resultRowY[4];
 
 // Address: 0x001101E0
 // Status: matching

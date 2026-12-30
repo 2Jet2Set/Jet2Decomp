@@ -67,4 +67,7 @@ extern LightStack g_lightStack;
 
 #define g_lightBasePtr (g_lightStack.basePart)
 
+extern D3DVECTOR4 g_partLightAxisX;
+extern D3DVECTOR4 g_partLightAxisDown;
+
 #endif

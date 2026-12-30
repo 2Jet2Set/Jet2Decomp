@@ -31,6 +31,8 @@ extern CQuadBatch * g_brushCursorQuads;
 extern CQuadBatch * g_canvasBackgroundQuads;
 
 // The texts by language
+
+extern char ** g_tagSizeHintTexts[6];
 extern char ** g_okHintTexts[6];
 extern char ** g_saveHintTexts[];
 extern char ** g_entryHintTexts[6];

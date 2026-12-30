@@ -65,7 +65,6 @@ UINT __stdcall CMGameGL::setTransform(UINT type, D3DMATRIX * matrix) {
 	return 0;
 }
 
-
 // Address: 0x00154520
 // Status: matching
 UINT __stdcall CMGameGL::setWorldTransform(UINT index, D3DMATRIX * matrix) {
@@ -638,8 +637,6 @@ DWORD g_linearFormats[16] = {
 	D3DFMT_LIN_A8R8G8B8, D3DFMT_VERTEXDATA, D3DFMT_VERTEXDATA, D3DFMT_VERTEXDATA, D3DFMT_VERTEXDATA, D3DFMT_VERTEXDATA,
 	D3DFMT_VERTEXDATA, D3DFMT_VERTEXDATA, D3DFMT_VERTEXDATA, D3DFMT_LIN_L8
 };
-
-extern BYTE g_volumeFormatSupported[22];
 
 // Address: 0x00265000
 D3DCAPS8 g_caps = { (D3DDEVTYPE)0 };

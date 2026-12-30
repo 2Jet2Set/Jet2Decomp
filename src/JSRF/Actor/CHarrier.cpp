@@ -6,12 +6,6 @@ CHarrier, a jet that flies a list of points, watches the player and launches mis
 #include "CHarrier.hpp"
 #include "../Files/Files.hpp"
 
-
-extern HarrierState g_harrierStates[12];
-extern ColliderSphere g_harrierCollider;
-extern TagData g_harrierTag;
-extern PointWalkParams g_harrierParams;
-extern HarrierRecord g_harrierRecord;
 // Address: 0x000DB840
 // Status: matching
 // The sound for an event of the owner, -1 for those it has none for

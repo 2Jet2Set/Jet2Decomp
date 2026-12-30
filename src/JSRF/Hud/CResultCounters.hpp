@@ -59,4 +59,8 @@ struct CResultCounters : CActBase {
 	void Exec0Event() { Exec0Default(); }
 	void DrawListEvent(unsigned arg) { DrawListDefault(arg); }
 };
+
+extern float g_resultDigitX[2];
+extern float g_resultRowY[4];
+
 #endif

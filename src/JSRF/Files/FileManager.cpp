@@ -13,7 +13,6 @@ differently for a global.
 #include "../Core/CTextureSlots.hpp"
 #include "Language.hpp"
 
-extern char * g_peopleFileNames[2]; // the People file names, indexed by id
 // Address: 0x00230D98
 // Layout: stand-in (a variable that nothing reads; it may be of any object linked from
 // CEventPlayer to here)

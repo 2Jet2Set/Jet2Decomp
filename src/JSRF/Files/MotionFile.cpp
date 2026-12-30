@@ -11,8 +11,6 @@ CMessageBox.
 #include "../Core/KeyframeAnimation.hpp" // CameraAnim
 #include "../Input/PadHost.hpp"
 
-extern UINT g_materialRefs[0x1000];
-
 // Address: 0x0006E970
 // Status: matching
 // Turns the offsets of the nodes of a model (section->count of them) into pointers; the
