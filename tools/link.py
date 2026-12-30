@@ -25,20 +25,23 @@ LINK_BEFORE = re.compile(r'^// LinkBefore: (\S+)', re.M)
 GENERATED_TAIL = (0x186BA0, 0x18CB30)   # .text$x up to the end of .text$yd in the original
 # The libraries in the order the original's command line named them. The linker walks its list of undefined names once
 # per library, loading the member that defines each, and goes round the libraries again while a round loads anything.
-SEARCH = ('cri', 'xapilib', 'd3d8', 'dsound', 'xgraphics', 'xboxkrnl', 'sse', 'math', 'graphics', 'drawing', 'curves', 'input',
-          'dinput', 'sound', 'riff', 'memstream', 'stream', 'event', 'thread', 'libcmt', 'libcpmt', 'uuid')
+SEARCH = ('cri', 'xapilib', 'd3d8', 'dsound', 'xgraphics', 'xboxkrnl', 'sse', 'collision', 'math', 'graphics', 'drawing',
+          'curves', 'vblank', 'input', 'dinput', 'sound', 'riff', 'memstream', 'stream', 'event', 'thread', 'libcmt',
+          'libcpmt', 'uuid')
 # MUSASHI is a library for each component: the image has the objects of each in one run, which one library's search, that
 # loads what the game names before what those members name, does not give.
 COMPONENTS = {
     'graphics': """CDeviceLights CGammaRamp CMGameGL CMGameGLFont CPixelShader CSurface CVertexBuffer CVertexShader
         DeviceCaps DeviceSetup DeviceView FrameDrawing GraphicsInitialize Materials PointSprites RenderStates
         SceneLights StencilShadows TextureStages Textures ViewVolume""",
-    'math': 'CollisionPlane MMath MMatrix MatrixStack',
+    'collision': 'CollisionPlane',
+    'math': 'MMath MMatrix MatrixStack',
     'drawing': """CBufferEntryList CBufferEntryListMesh CDrawFactory CDrawFactorySetup CLineBuffer CPlainPointBuffer
         CPointBuffer CPointSpriteBuffer CQuadBatch CQuadBatchDraw CQuadBuffer CQuadBufferDraw CShaderShadowList CShadowList
         CShadowVolumeList CTextQuad CTextQuadDraw CThinLineBuffer CWideLineBuffer CWideSegmentBuffer DrawObjectIds
         Tangents""",
-    'curves': 'CurveFactory Curves LinearCurve',
+    'curves': 'CurveFactory LinearCurve',
+    'vblank': 'VBlank',
     'input': """CControllerItem CInputDevice CInputTracker CMGameInput8 Controller DeviceObject
         InputManagerFactory InputStateTables""",
     'dinput': 'CDirectInput8 CDirectInput8Factory CGamepad',
@@ -115,7 +118,7 @@ def order(functions, data, every):
             middle[u] = before - 0.5 + (middle[u] - 0x1BC000) / 0x1000000
         # the matrix library follows MMath, whose .rdata, .data and .bss come right behind the first object's
         base = middle.get('MUSASHI/MMath.cpp', middle[first])
-        for offset, u in ((0.2, 'MUSASHI/MatrixStack.cpp'), (0.3, 'MUSASHI/MMatrix.cpp')):
+        for offset, u in ((-0.2, 'MUSASHI/MatrixStack.cpp'), (0.3, 'MUSASHI/MMatrix.cpp')):
             if u in middle:
                 middle[u] = base + offset
     # a data-only object goes right after the object whose data comes just before its own (a step smaller than any

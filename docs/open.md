@@ -10,14 +10,14 @@ The tree links the way the original did: the game's objects against one library 
 `/include` or `/entry` ([The link](building.md#the-link)). Five things in that link are still ours.
 
 1. **The pull object.** It hands the linker the order in which the original's objects named things, which the image
-   shows only as the order of the loaded members. It names most of the library objects, about 280 of 350: in each
+   shows only as the order of the loaded members. It names most of the library objects, about 250 of 360: in each
    library, those up to the last one that the search wouldn't load in its place by itself. These wait on things the tree
    doesn't yet say the way the original did:
-   - The order of MUSASHI's members inside each component. MUSASHI is one library per component (math, graphics,
-     drawing, curves, input, DirectInput, sound, RIFF, memory stream, streams, events, threads), each with its factory
-     first, and SseHelpers one of its own. The graphics objects (0x14CDB0 to 0x1564A0) load in the image's order from
-     MGameGLCreate alone and the drawing objects (0x156D60 to 0x15EB70) from CreateDrawFactory, being an object for each
-     class or subject ([Object boundaries](layout.md#object-boundaries)).
+   - The order of MUSASHI's members inside each component. MUSASHI is one library per component (collision, math,
+     graphics, drawing, curves, vertical blank, input, DirectInput, sound, RIFF, memory stream, streams, events,
+     threads), each with its factory first, and SseHelpers one of its own. The graphics objects (0x14CDB0 to 0x1564A0)
+     load in the image's order from MGameGLCreate alone and the drawing objects (0x156D60 to 0x15EB70) from
+     CreateDrawFactory, being an object for each class or subject ([Object boundaries](layout.md#object-boundaries)).
    - Members that nothing references: `src/CRI/adx_lsc.c` and `src/XDK/Xapi/compstr.c`, and the members that hold
      only unused functions (XAPI's lcompat, and the runtime's vswprint, vsnprint, wcsicmp, wcscat, towlower and
      iswctype). These stand by `// LinkBefore:` at places inside their library's run that were chosen for the fold.
@@ -234,12 +234,9 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
 - **Aliases.** `src/JSRF/aliases.asm` gives second names to bodies the linker folded, which the units declare
   separately, each for a reason: the folded getters (IsActive and GetState), the empty and one-instruction bodies that
   each caller's class declares as its own member (the managers' SetMember* functions, CDrawFactory's empty parts,
-  CMGameGL::ClearDefaultViewport, CSquadEnemy::MustStayDown, IsInRange), CGridCursor::SetState, and the `std::string` and
-  `logic_error` names of xstring.cpp. With the library's own template, `basic_string<char, char_traits<char>,
-  allocator<char> >`, that file has the same bytes and needs no alias, but two of its functions (the string's constructor
-  from a literal and length_error's) are then copies of MUSASHI's and leave the fold, which moves 90 of its sets.
-  `Language::Get` is the name of 0x43700, which lies in the graffiti soul list's object and is called with that list by
-  0x113E90: the list's `GetHead`, kept by the fold.
+  CMGameGL::ClearDefaultViewport, CSquadEnemy::MustStayDown, IsInRange) and CGridCursor::SetState. `Language::Get` is the
+  name of 0x43700, which lies in the graffiti soul list's object and is called with that list by 0x113E90: the list's
+  `GetHead`, kept by the fold.
 
 ## Evidence from outside the image
 

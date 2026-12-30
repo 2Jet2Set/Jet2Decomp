@@ -29,7 +29,7 @@ struct CInputDevice : IInputDevice {
 	virtual HRESULT __stdcall ReadDeviceState();
 	virtual HRESULT __stdcall SetAxisRange(int axis, int min, int max);
 	virtual HRESULT __stdcall ReacquireDevice();
-	virtual HRESULT __stdcall NotImplemented(DWORD unused) { return E_NOTIMPL; }
+	virtual HRESULT __stdcall NotImplemented(DWORD unused);
 	virtual HRESULT __stdcall GetTrackerInfo(TrackerInfo * info);
 	virtual HRESULT __stdcall FindObject(UINT id, DWORD how, IUnknown * * out);
 	virtual HRESULT __stdcall RemoveObject(CDeviceObject * object);

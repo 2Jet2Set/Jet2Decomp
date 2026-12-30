@@ -154,6 +154,10 @@ BOOL CMissionGeometry::IsPlayerReachable() {
 	return 2 >= g_missionPlayer->prevMovement;
 }
 
+BOOL CMissionGeometry::IsSphereInView(Sphere * sphere, float distance) {
+	return FALSE;
+}
+
 // Address: 0x000C1670
 // Status: matching
 BOOL CMissionGeometry::IsWallFlags(UINT flags) {

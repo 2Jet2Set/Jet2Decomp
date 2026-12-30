@@ -6,9 +6,6 @@
 .386
 .model flat
 
-EXTERNDEF ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z:NEAR
-EXTERNDEF ??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z:NEAR
-EXTERNDEF ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ:NEAR
 EXTERNDEF ?SetRegionsFollowEye@CEventCamera@@QAEXH@Z:NEAR
 EXTERNDEF ?DrawListDefault@CActBase@@UAEXI@Z:NEAR
 EXTERNDEF ?Exec0Default@CActBase@@UAEXXZ:NEAR
@@ -22,15 +19,10 @@ EXTERNDEF ?GetSpawnPosIndex@CSaveData@@QAEKXZ:NEAR
 EXTERNDEF ?IgnoreHit@CPlayer@@QAEHXZ:NEAR
 EXTERNDEF ?initEmptyFile@FileManager@@QAEHI@Z:NEAR
 EXTERNDEF ?BeginScene@CMGameGL@@UAGJXZ:NEAR
-EXTERNDEF ?MakeEntry@CShadowVolumeList@@UAGPAUMeshEntry@@PBUMeshDescription@@@Z:NEAR
-EXTERNDEF ?DrawShadowVolume@CShadowVolumeList@@UAGXPAUMeshEntry@@M@Z:NEAR
 EXTERNDEF ?SetMemberLine@CSysPortalManager@@QAEXPAUPortalMember@@PAU_D3DVECTOR@@1@Z:NEAR
 EXTERNDEF ?SetMemberPosition@CSysBoxRegionManager@@QAEXPAXPAU_D3DVECTOR@@@Z:NEAR
 EXTERNDEF ?SetMemberSegment@CSysPlaneRegionManager@@QAEXPAXPAU_D3DVECTOR@@1@Z:NEAR
 
-; Layout: stand-in (std::string declared as a struct of our own beside the library template)
-ALIAS <??0logic_error@std@@QAE@ABUstring@1@@Z> = <??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z>
-ALIAS <??1string@std@@QAE@XZ> = <??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ>
 ALIAS <??1BatchDrawRecord@@QAE@XZ> = <?Exec0Default@CActBase@@UAEXXZ>
 ALIAS <?Nop0Arg@CGraffitiMenu@@QAEXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
 ALIAS <?PlayMenuSound@CGraffitiMenu@@QAEXI@Z> = <?PlayMenuSound@CCharacterGrid@@QAEXI@Z>
@@ -44,8 +36,6 @@ ALIAS <?SetMemberSegment@CSysRacePathManager@@QAEXPAUCSysRacePathManagerMember@@
 ALIAS <?Get@Language@@QAE?AW4eLANGUAGE@@XZ> = <?GetHead@GraffitiSoulList@@QAEPAUGraffitiSoulNode@@XZ>
 ALIAS <?SetState@CGridCursor@@QAEXI@Z> = <?setColour@CLightingAction@@QAEXK@Z>
 ALIAS <?SetDrawInEvents@CStageObjectManager@@QAEXH@Z> = <?SetRegionsFollowEye@CEventCamera@@QAEXH@Z>
-; Layout: stand-in (assign named on the constructor from a C string, for a string type of our own)
-ALIAS <?assign@string@std@@QAEPAU12@PBD@Z> = <??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z>
 ALIAS <?GetCharacters@CTalkRegistry@@QAEPAUTalkCharacterNode@@XZ> = <?IsActive@CCarriedBall@@QAEKXZ>
 ALIAS <?GetId@Language@@QAEIXZ> = <?IsActive@CCarriedBall@@QAEKXZ>
 ALIAS <?GetCollisions@StageBin@@QAEPAUCollisions@@XZ> = <?GetState@CCarriedBall@@QAEKXZ>
@@ -68,8 +58,6 @@ ALIAS <?ReleaseDrawPart5@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@
 ALIAS <?ReleaseDrawPart6@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@UAEXI@Z>
 ALIAS <?ReleaseDrawPart7@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@UAEXI@Z>
 ALIAS <?ReleaseDrawPart8@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@UAEXI@Z>
-ALIAS <?Nop3Arg@CXboxSaveManager@@QAEXHHPAD@Z> = <?DrawShadowVolume@CShadowVolumeList@@UAGXPAUMeshEntry@@M@Z>
-ALIAS <?IsSphereInView@CMissionGeometry@@QAEHPAUSphere@@M@Z> = <?MakeEntry@CShadowVolumeList@@UAGPAUMeshEntry@@PBUMeshDescription@@@Z>
 ALIAS <?MustStayDown@CSquadEnemy@@QAEHXZ> = <?IgnoreHit@CPlayer@@QAEHXZ>
 ALIAS <?IsInRange@CMissionObject@@QAEHM@Z> = <?initEmptyFile@FileManager@@QAEHI@Z>
 

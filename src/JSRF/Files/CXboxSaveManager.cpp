@@ -328,6 +328,9 @@ BOOL CXboxSaveManager::SaveDataExists(SXboxSaveInfoHeader * buffer) {
 	return FALSE;
 }
 
+void CXboxSaveManager::Nop3Arg(int header, int wideName, char * name) {
+}
+
 // Address: 0x0018AE00
 // Status: matching
 // Symbol: _$E1

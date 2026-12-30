@@ -1,10 +1,11 @@
 /* JSRF Decompilation: MUSASHI/Tangents.cpp
-The tangents of a mesh, and the keys of the curves.
+The tangents of a mesh, the keys of the curves, and the constructors of the linear curve and of the cubic one's base.
 */
 
+#include "fold_Tangents.h"
 #include "DrawObjects.hpp"
 
-#include "CurveBase.hpp"
+#include "Curves.hpp"
 #include "PaddedVector.hpp"
 
 // Address: 0x0015EB70
@@ -194,6 +195,23 @@ HRESULT __stdcall CurveBase::InitKeys(void * points, UINT stride, UINT count) {
 	}
 	return E_INVALIDARG;
 }
+
+// Address: 0x0015F190
+// Status: matching
+CLinearCurve::CLinearCurve() {
+}
+
+// Address: 0x0015F1B0
+// Status: matching
+// Symbol: ?AddRef@CLinearCurve@@UAGKXZ
+
+// Address: 0x0015F1C0
+// Status: matching
+CCubicCurveBase::CCubicCurveBase() {
+}
+
+// Address: 0x0015F1E0
+// Status: matching
 
 // Address: 0x00265150
 UINT g_mxcsr = 0;

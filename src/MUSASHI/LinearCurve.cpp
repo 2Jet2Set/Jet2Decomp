@@ -1,17 +1,12 @@
 /* JSRF Decompilation: MUSASHI/LinearCurve.cpp
-The members of the curves (Curves.hpp), the count of vertical blanks and the time stamp counter.
+The members of the curves (Curves.hpp).
 */
 
 #include "Curves.hpp"
-#include "CEventGroup.hpp"
 #include "MMatrix.hpp" // D3DVECTOR4
 #include "Memory.hpp"
 
-#pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
-
 #include <xtl.h>
-
-extern UINT g_vblankCount;
 
 // Address: 0x0015F390
 // Status: matching
@@ -376,41 +371,6 @@ void __stdcall CCubicCurve::ReleaseWeights() {
 	}
 }
 
-// Address: 0x0015F9D0
-// Status: matching
-void __stdcall IncrementVblankCount() {
-	g_vblankCount++;
-}
-
-// Address: 0x0015F9E0
-// Status: matching
-// NULL counts the blanks, -1 takes the callback away.
-void __stdcall setVBlankCallback(D3DVBLANKCALLBACK callback) {
-	if (callback == NULL) {
-		callback = (D3DVBLANKCALLBACK)IncrementVblankCount;
-	} else if (callback == (D3DVBLANKCALLBACK)-1) {
-		callback = NULL;
-	}
-	D3DDevice_SetVerticalBlankCallback(callback);
-}
-
-// Address: 0x0015FA10
-// Status: matching
-UINT __cdecl getVblankCount() {
-	return g_vblankCount;
-}
-
-// Address: 0x0015FA20
-// Status: matching
-// Assembly: the fill behind its ret is the assembler's (a jmp over a lea).
-__declspec(naked) ULONGLONG __cdecl rdtsc() {
-__asm {
-	rdtsc
-	ret
-	ALIGN 16
-}
-}
-
 // Address: 0x001E1804
 const IID IID_CCubicCurve = { 0xc0399bc9, 0x594e, 0x4d5d, { 0xa8, 0x31, 0xf8, 0x9f, 0x9d, 0xee, 0x3a, 0x95 } };
 
@@ -432,5 +392,3 @@ float * g_cubicWeights = 0;
 // Address: 0x00265170
 float g_weightScratch = 0.0f;
 
-// Address: 0x00265174
-UINT g_vblankCount = 0;

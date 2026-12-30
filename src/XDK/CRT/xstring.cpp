@@ -20,19 +20,24 @@ struct _String_base {
     void _Xlen() const;
     void _Xran() const;
 };
-// Layout: stand-in (a made-up string struct and exception classes standing for <stdexcept>, whose own classes give libcpmt's string.obj member for member; the gate compares their /O1 copies with the ones kept from other objects)
-struct string : _String_base {
-    unsigned long alloc;
+// Layout: stand-in (basic_string and the exception classes declared by hand, standing for <stdexcept>, whose own classes give libcpmt's string.obj member for member; the gate compares their /O1 copies with the ones kept from other objects)
+template <class _Elem> struct char_traits;
+template <class _Ty> class allocator;
+template <class _Elem, class _Traits, class _Ax> class basic_string : public _String_base {
+public:
+    basic_string(const _Elem *text);
+    ~basic_string();
+
+private:
+    unsigned long _Alval; // the allocator, which has no members, and its padding
     union {
-        char buf[16];
-        char *ptr;
-    } data;
-    UINT size;
-    UINT capacity;
-    string(const char *text) { assign(text); }
-    ~string();
-    string *assign(const char *text);
+        _Elem _Buf[16];
+        _Elem *_Ptr;
+    } _Bx;
+    UINT _Mysize;
+    UINT _Myres;
 };
+typedef basic_string<char, char_traits<char>, allocator<char> > string;
 class logic_error : public exception {
 public:
     logic_error(const string &text);
@@ -70,10 +75,8 @@ public:
 // Address: 0x00182ae9
 // Status: matching
 // Throws out_of_range("invalid string position").
-// The unwind calls the string destructor and _EH_prolog under their recovered names.
 void std::_String_base::_Xran() const {
-    std::string text("invalid string position");
-    throw std::out_of_range(text);
+    throw std::out_of_range("invalid string position");
 }
 
 // Address: 0x00182B29
@@ -87,6 +90,5 @@ void std::_String_base::_Xran() const {
 // Throws length_error("string too long").
 // Its unwind destructor shares the logic_error body through linker identical-code folding.
 void std::_String_base::_Xlen() const {
-    std::string text("string too long");
-    throw std::length_error(text);
+    throw std::length_error("string too long");
 }

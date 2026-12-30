@@ -158,12 +158,14 @@ same length in every checkout. Units of another tree (`match.py --src`) are comp
 The declarations a unit reads move the heap too, right down to the lengths of names: renaming one member in the input
 manager's header is enough to flip the thunks. The TMP name is the one free setting. Good lengths come in runs, with
 about sixteen bad ones between two of them, and a rename shifts the runs. It's currently
-`'temporary-files-in-order-of-source' + '-' * 90`, 124 characters, in the middle of the run from 98 to 150 that
-the headers give as they stand. After a rename in a header that the two units read, set
+`'temporary-files-in-order-of-source' + '-' * 90`, 124 characters, well inside the run from 82 to 193 that the
+headers give as they stand. After a rename in a header that the two units read, set
 `match.DRIVE_TMP` to n characters for a range of n and run `match.py MUSASHI/CMGameSound8.cpp
 MUSASHI/CMemStream.cpp` for each. A length is good when that reports `"nonmatch": 0` and `"units_disordered": 0`;
 take one from the middle of a run. The object cache is keyed on the name, so a new length rebuilds every unit, and the
-next whole-tree run shows whether any other unit cares.
+next whole-tree run shows whether any other unit cares. When a unit has the wrong order at every length, one of its own
+lines turns it, and that can be a line of its fold file: exchange the line's size and relocations with those of a line
+elsewhere that leaves every set of the fold as it is.
 
 The 2002 executables are 32-bit and have no manifest, so Windows runs them under UAC file virtualization. Its driver
 (`luafv.sys`, pool tag `Luaf`) keeps what it allocates for each compile, about 2 GB of paged pool over a day of builds.
@@ -220,8 +222,9 @@ objects and links the game's objects against them, the way the original was link
 /nologo /machine:i386 /subsystem:xbox /nodefaultlib /incremental:no /opt:ref /filealign:32 /merge:.CRT=.data
 /stub:<sized DOS stub> /out:t.exe /map:t.map
 pull.obj  <the game's objects in order>
-cri.lib xapilib.lib d3d8.lib dsound.lib xgraphics.lib xboxkrnl.lib sse.lib math.lib graphics.lib drawing.lib curves.lib
-input.lib dinput.lib sound.lib riff.lib memstream.lib stream.lib event.lib thread.lib libcmt.lib libcpmt.lib uuid.lib
+cri.lib xapilib.lib d3d8.lib dsound.lib xgraphics.lib xboxkrnl.lib sse.lib collision.lib math.lib graphics.lib
+drawing.lib curves.lib vblank.lib input.lib dinput.lib sound.lib riff.lib memstream.lib stream.lib event.lib thread.lib
+libcmt.lib libcpmt.lib uuid.lib
 ```
 
 ### The libraries and the search

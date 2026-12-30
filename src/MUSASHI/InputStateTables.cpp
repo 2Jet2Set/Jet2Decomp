@@ -26,6 +26,10 @@ HRESULT __stdcall CController::AddDevice(CInputDevice * device) {
 	return CO_E_NOTINITIALIZED;
 }
 
+HRESULT __stdcall CInputDevice::NotImplemented(DWORD unused) {
+	return E_NOTIMPL;
+}
+
 // Where the tracker counts each place of a state (CInputDevice::PassStateToObjects), as offsets into its counters.
 // .rdata opens at 0x1C4160, a multiple of 32, with tables aligned to 8: one of its constants is aligned to 32.
 // Layout: stand-in (the alignment stands on this table, the first of its object's and on a multiple of 32; the image does not show which constant has it)

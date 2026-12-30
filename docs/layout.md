@@ -157,8 +157,8 @@ Padding a unit with unused declarations after its includes moves no function.
   d3dbase.obj). Repeating the declaration inside the namespace would make them wait. Any library that defines `extern
   "C"` entry points inside a namespace behaves this way.
 - **A backward call proves an edge** when the caller neither expands a small callee nor knows its registers, because it
-  hasn't seen it compiled. The curves are three objects for this reason: the cubic curve's constructor calls its base's
-  constructor 0x15F1C0 as a function it hasn't seen, so objects start at 0x15F1F0 and 0x15F390.
+  hasn't seen it compiled. The curves lie in three objects for this reason: the cubic curve's constructor calls its
+  base's constructor 0x15F1C0 as a function it hasn't seen, so objects start at 0x15F1F0 and 0x15F390.
 - Users of a template instance, of a `??_9` thunk or of `new T` with a compiler-written constructor wait until the end
   of the unit. An original that has such users in place didn't use the template there.
 - The `??_9` thunks of a table of member pointers stand at the end of the first pass. In the middle of one class's run
