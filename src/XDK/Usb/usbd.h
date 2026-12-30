@@ -28,11 +28,15 @@ typedef union _PNP_CLASS_ID {
 #define USB_INTERFACE_DESCRIPTOR_TYPE             0x04
 #define USB_DEVICE_CLASS_HUB                      0x09
 #define USB_ENDPOINT_TYPE_CONTROL                 0x00
+#define USB_ENDPOINT_TYPE_BULK                    0x02
 #define USB_ENDPOINT_TYPE_INTERRUPT               0x03
 #define USB_REQUEST_GET_STATUS                    0x00
+#define USB_REQUEST_CLEAR_FEATURE                 0x01
+#define USB_REQUEST_SET_FEATURE                   0x03
 #define USB_REQUEST_SET_ADDRESS                   0x05
 #define USB_REQUEST_GET_DESCRIPTOR                0x06
 #define USB_REQUEST_SET_CONFIGURATION             0x09
+#define USB_FEATURE_ENDPOINT_STALL                0x0000
 
 typedef LONG USBD_STATUS;
 
@@ -103,6 +107,9 @@ typedef LONG USBD_STATUS;
 #define USB_TRANSFER_DIRECTION_SETUP            0x00
 #define USB_TRANSFER_DIRECTION_OUT              0x01
 #define USB_TRANSFER_DIRECTION_IN               0x02
+
+/* a bit of the state that URB_FUNCTION_SET_ENDPOINT_STATE sets */
+#define USBD_ENDPOINT_RESET_DATA_TOGGLE         0x00000004
 
 #define USBD_DELAY_INTERRUPT_0_MS        0
 
@@ -246,6 +253,7 @@ typedef struct _URB_CLOSE_ENDPOINT URB_ISOCH_CLOSE_ENDPOINT, *PURB_ISOCH_CLOSE_E
 
 #define USB_COMMAND_TO_DEVICE           0x00
 #define USB_COMMAND_TO_INTERFACE        0x01
+#define USB_COMMAND_TO_ENDPOINT         0x02
 #define USB_COMMAND_TO_OTHER            0x03
 
 typedef struct _USB_RESOURCE_REQUIREMENTS {
@@ -365,7 +373,7 @@ public:
     const USB_CONFIGURATION_DESCRIPTOR *GetConfigurationDescriptor() const;
     const USB_INTERFACE_DESCRIPTOR *GetInterfaceDescriptor() const;
     const USB_ENDPOINT_DESCRIPTOR *GetEndpointDescriptor(UCHAR EndpointType, UCHAR InDirection, UCHAR Index) const;
-    void DeviceConnected(UCHAR PortNumber, UCHAR LowSpeed);
+    void DeviceConnected(UCHAR PortNumber, UCHAR RetryCount);
     void DeviceDisconnected(UCHAR PortNumber);
     void ResetComplete(LONG status, PVOID Context);
     void DisableComplete(LONG status, PVOID Context);

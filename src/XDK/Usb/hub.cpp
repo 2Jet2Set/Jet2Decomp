@@ -10,10 +10,6 @@
 #define USB_ENDPOINT_DESCRIPTOR_TYPE        0x05
 #define USB_HUB_DESCRIPTOR_TYPE             0x29
 #define USB_ENDPOINT_TYPE_MASK              0x03
-#define USB_REQUEST_CLEAR_FEATURE           0x01
-#define USB_REQUEST_SET_FEATURE             0x03
-#define USB_COMMAND_TO_ENDPOINT             0x02
-#define USB_FEATURE_ENDPOINT_STALL          0x0000
 
 #define C_HUB_LOCAL_POWER                   0
 #define C_HUB_OVER_CURRENT                  1
@@ -40,8 +36,6 @@
 #define PORT_CHANGE_SUSPEND                 0x0004
 #define PORT_CHANGE_OVER_CURRENT            0x0008
 #define PORT_CHANGE_RESET                   0x0010
-
-#define USBD_ENDPOINT_RESET_DATA_TOGGLE     0x00000004
 
 #define USBHUB_MAXIMUM_HUBS                 6
 /* the ports of a hub that are used */

@@ -12,13 +12,6 @@
 #define CSW_STATUS_PHASE_ERROR              0x02
 #define BULK_ONLY_MASS_STORAGE_RESET        0xFF
 
-/* usb100.h */
-#define USB_REQUEST_CLEAR_FEATURE           0x01
-#define USB_FEATURE_ENDPOINT_STALL          0x0000
-#define USB_COMMAND_TO_ENDPOINT             0x02
-
-#define USBD_ENDPOINT_RESET_DATA_TOGGLE     0x00000004
-
 /* A bulk transfer carries no more than this. */
 #define MU_MAXIMUM_TRANSFER                 0x400
 

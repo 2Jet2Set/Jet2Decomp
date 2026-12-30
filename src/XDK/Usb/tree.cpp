@@ -91,7 +91,7 @@ void IUsbDevice::DeviceConnected(UCHAR PortNumber, UCHAR RetryCount)
         device->m_HostController = m_HostController;
         InsertChild(device);
         if (g_DeviceTree.m_InProgress) {
-            device->m_Address = RetryCount;
+            device->m_RetryCount = RetryCount;
             device->m_EarliestEnumTime.QuadPart = KeQueryInterruptTime();
             device->m_NextPending = NULL;
             device->m_EarliestEnumTime.QuadPart += 100000;

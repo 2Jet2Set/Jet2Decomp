@@ -27,7 +27,6 @@
 
 #define OHCI_DIRECTION_IN               2
 #define OHCI_PAGE_SIZE                  0x1000
-#define USB_ENDPOINT_TYPE_BULK          2
 
 /* OHCD_TRANSFER_DESCRIPTOR's Type and Flags */
 #define OHCD_TD_TYPE_SETUP              1
