@@ -1159,7 +1159,9 @@ a repeated test or a duplicated arm. Smilebit writes both often ([Control flow](
   jne`, and the fall-through arm keeps edx (0x10A750). A store hoisted between the compare and the jump is a store
   written once after the if/else (0x109FA0, 0x10A050). The hoist needs both arms to give the store's `lea` the same
   register, which depends on where the store sits in the second arm (0x118170). Loads between a test and its branch are
-  reads written in each arm (0x86730).
+  reads written in each arm (0x86730). RtlpGrowBlockInPlace (0x148A3C) stores a block's size and unused bytes in both
+  arms, and RtlReAllocateHeap (0x14A12E) the unused bytes; written once, a parameter loses its register for the whole
+  function, or a flag test goes to a stack byte.
 - **Shared tails.** When two values are swapped between registers in a function whose switch or if/else arms share a
   tail, write the tail out in every arm (0xF77F0, where 640.0f wins edx from the switch value; 0x1247F0, where the
   handle wins esi). The merge shows as one arm jumping into another's tail. `mov ecx, ebx; push ebx` in a block with
