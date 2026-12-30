@@ -382,7 +382,7 @@ void PlayerCamera::GrindCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 	PopMatrix();
 	DistanceXZ(&this->pos, target);
 	float dist = DistanceXZ(&behind, target);
-	dist = Approach(this->eyeDistanceXZ, dist, 0.462962955f);
+	dist = Approach(this->eyeDistanceXZ, dist, KMH(10));
 	if (dist < 33.0f) {
 		dist = 33.0f;
 	} else if (dist > 38.0f) {
@@ -416,7 +416,7 @@ void PlayerCamera::WallrideCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 	angle = TurnAngle(angle, to, DEG(1.5));
 	DistanceXZ(&this->pos, target);
 	float dist = DistanceXZ(&behind, target);
-	dist = Approach(this->eyeDistanceXZ, dist, 0.462962955f);
+	dist = Approach(this->eyeDistanceXZ, dist, KMH(10));
 	if (dist < 33.0f) {
 		dist = 33.0f;
 	} else if (dist > 38.0f) {

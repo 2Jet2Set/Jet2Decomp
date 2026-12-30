@@ -45,7 +45,7 @@ CShockRing::CShockRing(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVEC
 // Status: matching
 // Grows the ring to 300 units and fades it out from 200 on. It hits until it is half faded.
 void CShockRing::Exec0Default() {
-	float radius = this->radius + 1.1574074f;
+	float radius = this->radius + KMH(25);
 	this->radius = radius;
 	if (radius > 300.0f) {
 		this->SetDelete(this);

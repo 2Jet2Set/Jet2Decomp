@@ -6925,7 +6925,7 @@ void CCanThrow::Exec0Event() {
 			D3DVECTOR position;
 			position = *pos;
 			D3DVECTOR velocity = { 0.0f, 1.0f, 1.0f };
-			D3DVECTOR up       = { 0.0f, 1.3888888f, 0.0f };
+			D3DVECTOR up       = { 0.0f, KMH(30), 0.0f };
 			CActBase * owner = g_lpActMan->GetAction(standIn->stateID);
 			if (owner != NULL) {
 				CPlayer * subject = (CPlayer *)g_lpActMan->GetAction(((CPlayerInput *)owner)->childActID);
@@ -7075,7 +7075,7 @@ CCanFlight::CCanFlight(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, D3DVE
 	TransformVertex(&position, NULL);
 	PopMatrix();
 	height = 0.0f;
-	speed = 0.23148148f;
+	speed = KMH(5);
 	this->angles[0] = angles[0];
 	this->angles[1] = angles[1];
 	this->angles[2] = angles[2];

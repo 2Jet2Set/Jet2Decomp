@@ -305,8 +305,8 @@ void CSquadEnemy::AimDive() {
 		this->speed = this->walker->params->hopDistance / (float)this->walker->params->hopFrames;
 		g_missionGeometry->TurnTowards(&this->angles.x, &direction, DEG(60));
 	}
-	if (this->speed > 1.8518518f) {
-		this->speed = 1.85185182f;
+	if (this->speed > KMH(40)) {
+		this->speed = KMH(40);
 	}
 	this->verticalSpeed = (float)this->walker->params->hopFrames * this->walker->params->fallStep * 0.5f + this->fall;
 }
@@ -734,7 +734,7 @@ void CSquadEnemy::PlayWalk() {
 		this->animation = this->animations[39];
 		this->blendAnimation = this->animations[14];
 		this->blendFrame = this->frame = this->secondFrame;
-		moved = moved * 1.44f;
+		moved = moved / KMH(15);
 		if (moved > 1.0f) {
 			moved = 1.0f;
 		}

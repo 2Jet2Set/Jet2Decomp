@@ -2463,7 +2463,7 @@ int CPlayer::MoveAlongLip(D3DVECTOR * out) {
 // while a reaction runs, and locks it; a cylinder that only touches an enemy gives a voice, once per touch.
 void CPlayer::Bump() {
 	BOOL contact = FALSE;
-	if (this->speedForwards > 1.3888888f) {
+	if (this->speedForwards > KMH(30)) {
 		UINT kind = this->EnemyContactKind();
 		if (kind != ePLAYERBUMP_NONE) {
 			switch (this->currentAnimation) {
@@ -2943,7 +2943,7 @@ int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 			result = ePLAYERCONTACT_NONE;
 			break;
 		case ePLAYERCONDITION_INVINCIBLE:
-			*hitSpeed = 1.6203704f;
+			*hitSpeed = KMH(35);
 			break;
 		case ePLAYERCONDITION_BOOSTING:
 			switch (best->selfCondition) {
@@ -2954,7 +2954,7 @@ int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 				result = ePLAYERCONTACT_NONE;
 				break;
 			case ePLAYERCONDITION_BOOSTING:
-				*hitSpeed = 1.6203704f;
+				*hitSpeed = KMH(35);
 				break;
 			}
 			break;

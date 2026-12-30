@@ -191,11 +191,11 @@ void CPlayer::PoseSkating() {
 		this->poseAnimation = ePLAYERMOTION_SKATEBACKWARDS;
 		return;
 	}
-	if (this->speedForwards < 0.46296296f) {
+	if (this->speedForwards < KMH(10)) {
 		PoseTreeAtTime(this->models[0]->meshes, this->scratchPoseA, 0, EntryAnimation(ePLAYERMOTION_LEANRIGHTSLOW, 0), this->animationFrame);
 		PoseTreeAtTime(this->models[0]->meshes, this->scratchPoseB, 0, EntryAnimation(ePLAYERMOTION_LEANLEFTSLOW, 0), this->animationFrame);
-	} else if (this->speedForwards < 0.9259259f) {
-		float blend = (this->speedForwards - 0.46296296f) * 2.16f;
+	} else if (this->speedForwards < KMH(20)) {
+		float blend = (this->speedForwards - KMH(10)) / (KMH(20) - KMH(10));
 		PoseTreeBlend(this->models[0]->meshes, this->scratchPoseA, 0, EntryAnimation(ePLAYERMOTION_LEANRIGHTSLOW, 0), this->animationFrame, EntryAnimation(ePLAYERMOTION_LEANRIGHT, 0), this->animationFrame, blend);
 		PoseTreeBlend(this->models[0]->meshes, this->scratchPoseB, 0, EntryAnimation(ePLAYERMOTION_LEANLEFTSLOW, 0), this->animationFrame, EntryAnimation(ePLAYERMOTION_LEANLEFT, 0), this->animationFrame, blend);
 	} else {
@@ -206,22 +206,22 @@ void CPlayer::PoseSkating() {
 	int lower;
 	int upper;
 	float blend;
-	if (this->speedForwards < 0.23148148f) {
+	if (this->speedForwards < KMH(5)) {
 		lower = ePLAYERMOTION_SKATE1;
 		upper = ePLAYERMOTION_SKATE1;
 		this->poseAnimation = ePLAYERMOTION_SKATE1;
 		blend = 0.0f;
-	} else if (this->speedForwards < 0.46296296f) {
-		blend = (this->speedForwards - 0.23148148f) * 4.32f;
+	} else if (this->speedForwards < KMH(10)) {
+		blend = (this->speedForwards - KMH(5)) / (KMH(10) - KMH(5));
 		lower = ePLAYERMOTION_SKATE1;
 		upper = ePLAYERMOTION_SKATE2;
 		this->poseAnimation = ePLAYERMOTION_SKATE1;
-	} else if (this->speedForwards < 0.9259259f) {
-		blend = (this->speedForwards - 0.46296296f) * 2.16f;
+	} else if (this->speedForwards < KMH(20)) {
+		blend = (this->speedForwards - KMH(10)) / (KMH(20) - KMH(10));
 		lower = ePLAYERMOTION_SKATE2;
 		upper = ePLAYERMOTION_SKATE3;
-	} else if (this->speedForwards < 1.1574074f) {
-		blend = (this->speedForwards - 0.9259259f) * 4.32f;
+	} else if (this->speedForwards < KMH(25)) {
+		blend = (this->speedForwards - KMH(20)) / (KMH(25) - KMH(20));
 		lower = ePLAYERMOTION_SKATE3;
 		upper = ePLAYERMOTION_SKATE4;
 	} else {
@@ -255,12 +255,12 @@ void CPlayer::PoseSkatingFast() {
 		int lower;
 		int upper;
 		float blend;
-		if (this->speedForwards < 0.46296296f) {
+		if (this->speedForwards < KMH(10)) {
 			lower = ePLAYERMOTION_SKATE3;
 			upper = ePLAYERMOTION_SKATE3;
 			blend = 0.0f;
-		} else if (this->speedForwards < 1.1574074f) {
-			blend = (this->speedForwards - 0.46296296f) * 1.44f;
+		} else if (this->speedForwards < KMH(25)) {
+			blend = (this->speedForwards - KMH(10)) / (KMH(25) - KMH(10));
 			lower = ePLAYERMOTION_SKATE3;
 			upper = ePLAYERMOTION_SKATE4;
 		} else {
@@ -326,10 +326,10 @@ void CPlayer::PoseBySlope() {
 void CPlayer::PoseSlideSlopeUp() {
 	int turn = ABS(AngleDiff(this->angles[1], this->downHeading));
 	float rate;
-	if (this->speedForwards < 0.23148148f) {
+	if (this->speedForwards < KMH(5)) {
 		rate = 0.5f;
 	} else {
-		rate = this->speedForwards * 2.16f;
+		rate = this->speedForwards / KMH(10);
 	}
 	if (turn < DEG(90)) {
 		PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(ePLAYERMOTION_SKATE1, 0), this->animationFrame);
@@ -349,10 +349,10 @@ void CPlayer::PoseSlideSlopeUp() {
 // Status: matching
 void CPlayer::PoseSlideSlopeDown() {
 	float rate;
-	if (this->speedForwards < 0.23148148f) {
+	if (this->speedForwards < KMH(5)) {
 		rate = 0.5f;
 	} else {
-		rate = this->speedForwards * 2.16f;
+		rate = this->speedForwards / KMH(10);
 	}
 	PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(ePLAYERMOTION_SLIPDOWN, 0), this->animationFrame);
 	AdvanceMotionFrame(EntryAnimation(ePLAYERMOTION_SLIPDOWN, 0), &this->animationFrame, rate, FALSE);
@@ -732,7 +732,7 @@ void CPlayer::UpdatePose() {
 		if (this->boostPoseWeight > 0.0f && this->facingBackwards == 0) {
 			this->animationFlags |= eANIMFLAG_HEADWIND;
 		}
-		if (this->speedForwards < 0.9259259f) {
+		if (this->speedForwards < KMH(20)) {
 			this->fastSkateBlend -= 0.083333336f;
 			if (this->fastSkateBlend < 0.0f) {
 				this->fastSkateBlend = 0.0f;

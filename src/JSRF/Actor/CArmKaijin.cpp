@@ -325,8 +325,8 @@ void CArmKaijin::ResolveCollisions() {
 			}
 		}
 		this->owner->verticalSpeed = this->owner->verticalSpeed - 0.055555556f;
-		if (this->owner->verticalSpeed < -1.388888836f) {
-			this->owner->verticalSpeed = -1.388888836f;
+		if (this->owner->verticalSpeed < -KMH(30)) {
+			this->owner->verticalSpeed = -KMH(30);
 		}
 		this->owner->flags |= eOBJECTFLAG_INAIR;
 	}
@@ -1371,11 +1371,11 @@ found:
 	D3DVECTOR side;
 	vVecProd(&side, &this->owner->movement, &this->hitDirection);
 	if (side.y >= 0.0f) {
-		this->owner->verticalSpeed = 0.92592591f;
+		this->owner->verticalSpeed = KMH(20);
 		this->state = STATE_FLY_RIGHT;
 		this->motion = MOTION_FLY_RIGHT;
 	} else {
-		this->owner->verticalSpeed = 0.92592591f;
+		this->owner->verticalSpeed = KMH(20);
 		this->state = STATE_FLY_LEFT;
 		this->motion = MOTION_FLY_LEFT;
 	}
@@ -1410,10 +1410,10 @@ int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 	}
 	this->points[this->pointCount] = this->points[this->pointCount - 1];
 	this->extendSpeed += 0.027777778f;
-	if (this->extendSpeed > 2.7777777f) {
-		this->extendSpeed = 2.7777777f;
+	if (this->extendSpeed > KMH(60)) {
+		this->extendSpeed = KMH(60);
 	}
-	vAddProd(&this->points[this->pointCount], &this->endDirection, 2.7777777f);
+	vAddProd(&this->points[this->pointCount], &this->endDirection, KMH(60));
 	if (this->owner->IsSoundHandlePlaying(this->handle)) {
 		this->owner->MoveSoundHandle(this->handle, &this->points[this->pointCount]);
 	} else {

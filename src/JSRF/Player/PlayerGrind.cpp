@@ -132,14 +132,14 @@ void CPlayer::UpdateGrindSpeed() {
 	} else if (speed < -limit) {
 		this->speedForwards = -limit;
 	}
-	if (this->autoskateSpraying != 0 && this->speedForwards > 1.3888888f) {
-		this->speedForwards = 1.3888888f;
+	if (this->autoskateSpraying != 0 && this->speedForwards > KMH(30)) {
+		this->speedForwards = KMH(30);
 	}
 	if (IsComputerPlayer()) {
-		if (this->speedForwards < 1.1574074f) {
+		if (this->speedForwards < KMH(25)) {
 			this->autoGrindTricks = 1;
 		}
-		if (this->speedForwards > 1.8518518f) {
+		if (this->speedForwards > KMH(40)) {
 			this->autoGrindTricks = 0;
 		}
 	}
@@ -182,11 +182,11 @@ void CPlayer::grind(int unused) {
 		this->lastWallPlane = 0;
 		this->grindStopFrames = 12;
 		this->speedForwards = this->stats->grindWallrideStartSpeedMultiplier * this->speedForwards;
-		if (this->speedForwards < 0.9259259f && this->speedForwards >= 0.0f) {
-			this->speedForwards = 0.9259259f;
+		if (this->speedForwards < KMH(20) && this->speedForwards >= 0.0f) {
+			this->speedForwards = KMH(20);
 		}
-		if (this->speedForwards > -0.9259259f && this->speedForwards < 0.0f) {
-			this->speedForwards = -0.9259259f;
+		if (this->speedForwards > -KMH(20) && this->speedForwards < 0.0f) {
+			this->speedForwards = -KMH(20);
 		}
 		int node = PickComboAnimation();
 		this->requestedAnimation = node;
@@ -284,7 +284,7 @@ int CPlayer::UpdateGrind() {
 	if (turn < 0) {
 		turn = -turn;
 	}
-	if (turn > this->params->turnBrakeAngle && StickMagnitude() > 0.5f && this->speedForwards > 0.9259259f && IsAutoskating() == 0) {
+	if (turn > this->params->turnBrakeAngle && StickMagnitude() > 0.5f && this->speedForwards > KMH(20) && IsAutoskating() == 0) {
 		this->speedForwards -= this->params->turnBrakeStep;
 		this->grindBraking = 1;
 		this->grindBraked = 1;
@@ -365,7 +365,7 @@ int CPlayer::UpdateGrind() {
 done:
 	useItem(1);
 	UpdateGrindSpeed();
-	if (this->speedForwards < 1.3888888f) {
+	if (this->speedForwards < KMH(30)) {
 		ResetComboLevel();
 	}
 	if (this->speedForwards == 0.0f) {

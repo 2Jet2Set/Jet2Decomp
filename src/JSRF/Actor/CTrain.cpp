@@ -458,11 +458,11 @@ void CTrain::EaseSpeed() {
 	BOOL distant = FALSE;
 	if (this->owner->flags & eTRAINFLAG_FLEES) {
 		if (this->owner->playerDistance < 250.0f) {
-			limit = 3.2407408f;
+			limit = KMH(70);
 			step = 0.008333334f;
 		} else {
 			this->owner->flags &= ~eTRAINFLAG_FLEES;
-			limit = 2.2685184f;
+			limit = KMH(49);
 			step = 0.013888889f;
 		}
 	} else if (this->owner->playerDistance > 300.0f) {
@@ -471,15 +471,15 @@ void CTrain::EaseSpeed() {
 		distant = TRUE;
 	} else {
 		if (this->owner->flags & eTRAINFLAG_SLOW) {
-			limit = 1.8518518f;
+			limit = KMH(40);
 		} else {
-			limit = 2.2685184f;
+			limit = KMH(49);
 		}
 		step = 0.013888889f;
 	}
 	if (!distant) {
 		this->owner->StopSoundHandle(&this->sounds[2]);
-		if (this->owner->speed > 0.46296296f) {
+		if (this->owner->speed > KMH(10)) {
 			this->owner->StopSoundHandle(&this->sounds[1]);
 			if (this->owner->IsSoundHandlePlaying(this->sounds[0])) {
 				this->owner->MoveSoundHandle(this->sounds[0], &this->owner->position);
@@ -514,7 +514,7 @@ void CTrain::EaseSpeed() {
 			this->owner->speed = limit;
 		}
 	}
-	AdvanceMotionFrame(this->animations[0], &this->baseFrame, this->owner->speed * 0.36f, FALSE);
+	AdvanceMotionFrame(this->animations[0], &this->baseFrame, this->owner->speed / KMH(60), FALSE);
 }
 
 // Address: 0x000F16C0

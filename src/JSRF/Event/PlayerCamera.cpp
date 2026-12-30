@@ -359,7 +359,7 @@ void PlayerCamera::UpdateMoving() {
 		ahead.x = dir.x * 30.0f + player->position.x;
 		ahead.y = player->position.y - 5.0f;
 		ahead.z = dir.z * 30.0f + player->position.z;
-		if (player->speedForwards >= 0.92592591f) {
+		if (player->speedForwards >= KMH(20)) {
 			this->framesAtEdge = 0;
 		}
 		if (g_collisionManager.TraceSegment(&this->stageQuery.results, &this->target, &ahead, &hit, eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS, -1)) {

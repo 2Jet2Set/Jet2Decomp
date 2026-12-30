@@ -347,10 +347,10 @@ BOOL CFireKaijin::TurnToPoint() {
 // TRUE within 15 of the target
 BOOL CFireKaijin::WalkToPoint() {
 	float distance = DistanceXZ(this->owner->target, &this->position);
-	if (this->owner->speed < 1.8518518f) {
+	if (this->owner->speed < KMH(40)) {
 		this->owner->speed = this->owner->speed + 0.013888889f;
-		if (this->owner->speed > 1.8518518f) {
-			this->owner->speed = 1.8518518f;
+		if (this->owner->speed > KMH(40)) {
+			this->owner->speed = KMH(40);
 		}
 	}
 	this->TurnToPoint();
@@ -432,8 +432,8 @@ void CFireKaijin::DropToGround() {
 			this->owner->verticalSpeed = 0.0f;
 		}
 		this->owner->verticalSpeed -= 0.055555556f;
-		if (this->owner->verticalSpeed < -1.3888888f) {
-			this->owner->verticalSpeed = -1.3888888f;
+		if (this->owner->verticalSpeed < -KMH(30)) {
+			this->owner->verticalSpeed = -KMH(30);
 		}
 		this->owner->flags |= eOBJECTFLAG_INAIR;
 	}
@@ -821,7 +821,7 @@ found:
 	if (!(this->direction.x == 0.0f && this->direction.z == 0.0f)) {
 		this->direction.y = 0.0f;
 		vNormalized(&this->direction, &this->direction);
-		push = !(g_missionPlayer->playerSpeed > 1.3888888f);
+		push = !(g_missionPlayer->playerSpeed > KMH(30));
 	}
 	if (push) {
 		vProd(&this->direction, &contact->normal, -contact->depth);
@@ -835,10 +835,10 @@ found:
 	vVecProd(&cross, &this->owner->movement, &this->direction);
 	int state;
 	if (cross.y >= 0.0f) {
-		this->owner->verticalSpeed = 0.9259259f;
+		this->owner->verticalSpeed = KMH(20);
 		state = STATE_FLY_RIGHT;
 	} else {
-		this->owner->verticalSpeed = 0.9259259f;
+		this->owner->verticalSpeed = KMH(20);
 		state = STATE_FLY_LEFT;
 	}
 	this->state = state;

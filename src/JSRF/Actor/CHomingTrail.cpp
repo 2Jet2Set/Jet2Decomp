@@ -301,7 +301,7 @@ void CHomingTrailStrip::ExtendTrail() {
 	}
 	this->points[frames] = this->points[frames - 1];
 	D3DVECTOR * next = &this->points[frames];
-	vAddProd(next, &this->direction, 1.6203704f);
+	vAddProd(next, &this->direction, KMH(35));
 	vNegate(&toEnd, &this->direction);
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager != NULL) {

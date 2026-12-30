@@ -239,8 +239,8 @@ void CPeople::MoveOnGround() {
 		this->vy = 0.0f;
 	}
 	this->vy = this->vy - 0.027777778f;
-	if (this->vy < -0.2777778f) {
-		this->vy = -0.2777778f;
+	if (this->vy < -KMH(6)) {
+		this->vy = -KMH(6);
 	}
 	goto done;
 moved:
@@ -304,11 +304,11 @@ void CPeople::TryFlee() {
 			} else {
 				this->speed = g_peopleShared->speeds[this->nearest] * 1.1f;
 			}
-			if (this->speed < 0.23148148f) {
-				this->speed = 0.23148148f;
+			if (this->speed < KMH(5)) {
+				this->speed = KMH(5);
 			}
-			if (this->speed > 0.6944444f) {
-				this->speed = 0.6944444f;
+			if (this->speed > KMH(15)) {
+				this->speed = KMH(15);
 			}
 		}
 	}
@@ -645,7 +645,7 @@ PeopleState g_peopleStates[9] = {
 
 // Address: 0x00215E74
 float g_unusedPeopleSpeeds[2] = {
-	0.0f, 1.3888888f
+	0.0f, KMH(30)
 };
 
 // Address: 0x00215E7C
@@ -710,12 +710,12 @@ PeopleSound g_peopleSounds[47] = {
 
 // Address: 0x00216008
 PeopleSpeed g_peopleSpeeds[40] = {
-	{ 0.1388889f, 0 },
-	{ 0.1388889f, 0 },
-	{ 0.09259259f, 0 },
-	{ 0.1388889f, 0 },
-	{ 0.23148148f, 0 },
-	{ 0.18518518f, 0 },
+	{ KMH(3), 0 },
+	{ KMH(3), 0 },
+	{ KMH(2), 0 },
+	{ KMH(3), 0 },
+	{ KMH(5), 0 },
+	{ KMH(4), 0 },
 	{ 0.0f, 0 },
 	{ 0.0f, 0 },
 	{ 0.0f, 0 },
@@ -736,16 +736,16 @@ PeopleSpeed g_peopleSpeeds[40] = {
 	{ 0.0f, 0 },
 	{ 0.0f, 0 },
 	{ 0.0f, 0 },
-	{ 0.46296296f, 0 },
-	{ 0.46296296f, 0 },
-	{ 0.46296296f, 0 },
-	{ 0.46296296f, 0 },
+	{ KMH(10), 0 },
+	{ KMH(10), 0 },
+	{ KMH(10), 0 },
+	{ KMH(10), 0 },
 	{ 0.0f, 0 },
 	{ 0.0f, 0 },
-	{ 0.7407407f, 0 },
-	{ 0.7407407f, 0 },
-	{ 0.7407407f, 0 },
-	{ 0.7407407f, 0 },
+	{ KMH(16), 0 },
+	{ KMH(16), 0 },
+	{ KMH(16), 0 },
+	{ KMH(16), 0 },
 	{ 0.0f, 0 },
 	{ 0.0f, 0 },
 	{ 0.0f, 0 },

@@ -136,8 +136,8 @@ CKigurumiPiece::CKigurumiPiece(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	this->tilt = 0;
 	this->spin = 0;
 	this->heading = heading;
-	this->speed = 0.46296296f;
-	this->verticalSpeed = 0.8333333f;
+	this->speed = KMH(10);
+	this->verticalSpeed = KMH(18);
 	this->life = 1.0f;
 	this->bounced = 0;
 	MGLROTATE rotation;

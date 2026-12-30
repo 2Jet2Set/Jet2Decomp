@@ -441,8 +441,14 @@ function returns after it.
 
 ## Floats
 
-- Literals have enough digits to round to the original's bits: 182.04444885f (0x43360B60, which is 65536 / 360),
-  1.388888836f, 2.7777777f.
+- Literals have enough digits to round to the original's bits. One with a long tail is usually a round number in another
+  unit: look for the unit first (182.04444885f is 65536 / 360, 1.3888888f is 30 km/h).
+- Speeds were typed in km/h through a macro, `KMH(x)` in GameHelpers.hpp, `(((x) * 10000.0f) / (60.0f * 60.0f * 60.0f))`:
+  10 units are a metre and a frame is a 60th of a second. The speeds and limits of the player, the enemies, the cars
+  and the trains are whole or simple numbers of km/h to the last bit, and where the macro has a variable the code
+  multiplies by 10000.0f and by 1 / 216000 (0x94AB0, 0xDBF40). A factor such as 2.16f is a division by a speed:
+  `(speed - KMH(10)) / (KMH(20) - KMH(10))` blends between the two limits of the `if` around it.
+  A fraction in the player's table is a double: `KMH(0.07)` gives the original's bits, `KMH(0.07f)` one more.
 - Angles are integers with 0x10000 to the full turn: `int angle = ACos(c) & 0xFFFF;`. They were typed in degrees through
   a macro, `DEG(x)` in MMatrix.hpp, `((int)((x) * (65536.0f / 360.0f)))`: every angle of the game is a whole number of
   degrees, or one with a simple fraction, cut to an integer (0x38E is 5, 0x1555 is 30, 0x2AAA is 60, 0x3555 is 75), and
@@ -451,9 +457,7 @@ function returns after it.
 - Float locals hold intermediate values freely: `float s = rng.get(); v = s * v;`, `float length = vNorm(n);`. Each one
   fixes an evaluation order ([x87 operand order](compiler.md#x87-operand-order-and-evaluation)).
 - Parentheses in float expressions are respected, and they often come from a macro: `((after * point[0].y) + ...)`,
-  `c.t = (time - (float)rint(x));`. A `(float)` cast on a float product emits no code but stops `(x * c1) * c2` from
-  folding into one constant, as in
-  `#define grindSetting(s) ((float)(...getGraphicsSetting(s) * 10000.0f) * 4.6296295e-06f)` (PlayerEffects).
+  `c.t = (time - (float)rint(x));`. They keep the two constants of `KMH(x)` apart when x is a variable.
 - A divisor is written out at each use (`/ (second - first)`), and sums go in their natural order. A `double` holds a
   value that is stored twice (0x131720), `float offset[2][2]` holds the differences of a cross product, assigned p[1]
   before p[0] and x before z (0xAD3A0), and `D3DVECTOR x[2]` is a from-and-to pair for a collision call.

@@ -427,8 +427,8 @@ void CBenz::SettleOnFloor() {
 			feet[i] = this->bounds[4 + i];
 			feet[i].y = feet[i].y + this->footFallSpeed[i];
 			this->footFallSpeed[i] = this->footFallSpeed[i] - this->params->fallStep;
-			if (this->footFallSpeed[i] < -2.3148148f) {
-				this->footFallSpeed[i] = -2.3148148f;
+			if (this->footFallSpeed[i] < -KMH(50)) {
+				this->footFallSpeed[i] = -KMH(50);
 			}
 			if (this->cornerEffects[i] >= 0) {
 				CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -564,8 +564,8 @@ void CBenz::SettleOnFloor() {
 	if (this->owner->verticalSpeed > 0.0f) {
 		this->owner->verticalSpeed = 0.0f;
 	}
-	if (this->owner->verticalSpeed < -2.3148148f) {
-		this->owner->verticalSpeed = -2.3148148f;
+	if (this->owner->verticalSpeed < -KMH(50)) {
+		this->owner->verticalSpeed = -KMH(50);
 	}
 	this->owner->position = this->position;
 	g_missionGeometry->TurnTowards(&this->owner->angles.x, &front, this->params->maxTurn);
@@ -587,7 +587,7 @@ void CBenz::WalkToPlayer() {
 	toPlayer.z = g_missionPlayer->playerPosition.z - this->position.z;
 	distance = FSqrt(toPlayer.x * toPlayer.x + toPlayer.z * toPlayer.z);
 	if (!(this->owner->flags & eOBJECTFLAG_INAIR)) {
-		this->AdjustSpeed(1.7592592f);
+		this->AdjustSpeed(KMH(38));
 	}
 	this->TurnTowardPoint(&this->owner->angles.x, distance, &toPlayer);
 	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->direction);

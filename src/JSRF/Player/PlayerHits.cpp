@@ -783,7 +783,7 @@ int CPlayer::ReverseHalfHeavyHit() {
 // Status: matching
 int CPlayer::KnockBackward() {
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->speedForwards = -0.92592591f;
+	this->speedForwards = -KMH(20);
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
 	SetJumpSteps(this->stats->knockHeight, this->stats->knockFrames >> 1, this->stats->knockFrames >> 1);
@@ -826,7 +826,7 @@ int CPlayer::ReverseFromSideHit() {
 // Status: matching
 int CPlayer::KnockForward() {
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->speedForwards = 0.92592591f;
+	this->speedForwards = KMH(20);
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
 	SetJumpSteps(this->stats->knockHeight, this->stats->knockFrames >> 1, this->stats->knockFrames >> 1);
@@ -867,7 +867,7 @@ int CPlayer::BrakeFromRearSideHit() {
 // Status: matching
 int CPlayer::KnockBackwardInAir() {
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->speedForwards = -0.92592591f;
+	this->speedForwards = -KMH(20);
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
 	SetJumpSteps(this->stats->knockHeight, this->stats->knockFrames >> 1, this->stats->knockFrames >> 1);
@@ -897,7 +897,7 @@ int CPlayer::FallFromFrontHit() {
 // Status: matching
 int CPlayer::KnockForwardInAir() {
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->speedForwards = 0.92592591f;
+	this->speedForwards = KMH(20);
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
 	SetJumpSteps(this->stats->knockHeight, this->stats->knockFrames >> 1, this->stats->knockFrames >> 1);
@@ -1070,26 +1070,26 @@ int CPlayer::CrashLand() {
 // Address: 0x00092A80
 // Status: matching
 void CPlayer::GroundPlayerContact(int side, float hitSpeed) {
-	if (this->speedForwards > 1.3888888f) {
-		if (hitSpeed > 1.3888888f) {
+	if (this->speedForwards > KMH(30)) {
+		if (hitSpeed > KMH(30)) {
 			(this->*g_groundPlayerFastHardHandlers[side])();
-		} else if (hitSpeed > 0.6944444f) {
+		} else if (hitSpeed > KMH(15)) {
 			(this->*g_groundPlayerFastMidHandlers[side])();
 		} else {
 			(this->*g_groundPlayerFastSoftHandlers[side])();
 		}
-	} else if (this->speedForwards > 0.6944444f) {
-		if (hitSpeed > 1.3888888f) {
+	} else if (this->speedForwards > KMH(15)) {
+		if (hitSpeed > KMH(30)) {
 			(this->*g_groundPlayerMidHardHandlers[side])();
-		} else if (hitSpeed > 0.6944444f) {
+		} else if (hitSpeed > KMH(15)) {
 			(this->*g_groundPlayerMidMidHandlers[side])();
 		} else {
 			(this->*g_groundPlayerMidSoftHandlers[side])();
 		}
 	} else {
-		if (hitSpeed > 1.3888888f) {
+		if (hitSpeed > KMH(30)) {
 			(this->*g_groundPlayerSlowHardHandlers[side])();
-		} else if (hitSpeed > 0.6944444f) {
+		} else if (hitSpeed > KMH(15)) {
 			(this->*g_groundPlayerSlowMidHandlers[side])();
 		} else {
 			(this->*g_groundPlayerSlowSoftHandlers[side])();
@@ -1101,26 +1101,26 @@ void CPlayer::GroundPlayerContact(int side, float hitSpeed) {
 // Address: 0x00092C10
 // Status: matching
 void CPlayer::AirPlayerContact(int side, float hitSpeed) {
-	if (this->speedForwards > 1.3888888f) {
-		if (hitSpeed > 1.3888888f) {
+	if (this->speedForwards > KMH(30)) {
+		if (hitSpeed > KMH(30)) {
 			(this->*g_airPlayerFastHardHandlers[side])();
-		} else if (hitSpeed > 0.6944444f) {
+		} else if (hitSpeed > KMH(15)) {
 			(this->*g_airPlayerFastMidHandlers[side])();
 		} else {
 			(this->*g_airPlayerFastSoftHandlers[side])();
 		}
-	} else if (this->speedForwards > 0.6944444f) {
-		if (hitSpeed > 1.3888888f) {
+	} else if (this->speedForwards > KMH(15)) {
+		if (hitSpeed > KMH(30)) {
 			(this->*g_airPlayerMidHardHandlers[side])();
-		} else if (hitSpeed > 0.6944444f) {
+		} else if (hitSpeed > KMH(15)) {
 			(this->*g_airPlayerMidMidHandlers[side])();
 		} else {
 			(this->*g_airPlayerMidSoftHandlers[side])();
 		}
 	} else {
-		if (hitSpeed > 1.3888888f) {
+		if (hitSpeed > KMH(30)) {
 			(this->*g_airPlayerSlowHardHandlers[side])();
-		} else if (hitSpeed > 0.6944444f) {
+		} else if (hitSpeed > KMH(15)) {
 			(this->*g_airPlayerSlowMidHandlers[side])();
 		} else {
 			(this->*g_airPlayerSlowSoftHandlers[side])();
@@ -1135,14 +1135,14 @@ void CPlayer::AirPlayerContact(int side, float hitSpeed) {
 // Status: matching
 int CPlayer::GrindPlayerContact(int side, float hitSpeed) {
 	int result;
-	if (this->speedForwards > 1.3888888f) {
-		if (hitSpeed > 1.3888888f) {
+	if (this->speedForwards > KMH(30)) {
+		if (hitSpeed > KMH(30)) {
 			result = (this->*g_grindPlayerFastHardHandlers[side])();
 		} else {
 			result = (this->*g_grindPlayerFastSoftHandlers[side])();
 		}
 	} else {
-		if (hitSpeed > 1.3888888f) {
+		if (hitSpeed > KMH(30)) {
 			result = (this->*g_grindPlayerNotFastHardHandlers[side])();
 		} else {
 			result = (this->*g_grindPlayerNotFastSoftHandlers[side])();

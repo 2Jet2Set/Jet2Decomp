@@ -222,7 +222,7 @@ CTankShell::CTankShell(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVEC
 // Address: 0x000C5490
 // Status: matching
 inline void CTankShell::Advance() {
-	vAddProd(&this->destination, &this->direction, 3.7037036f);
+	vAddProd(&this->destination, &this->direction, KMH(80));
 }
 
 // Address: 0x000C54B0
@@ -256,7 +256,7 @@ CHayashiShot::CHayashiShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3
 // Address: 0x000C55F0
 // Status: matching
 inline void CHayashiShot::Advance() {
-	vAddProd(&this->destination, &this->direction, 5.5555553f);
+	vAddProd(&this->destination, &this->direction, KMH(120));
 }
 
 // Address: 0x000C5610
@@ -296,11 +296,11 @@ void __cdecl SpawnShot(CActBase * parent, D3DVECTOR * position, D3DVECTOR * dire
 }
 
 inline void CRifleShot::Advance() {
-	vAddProd(&this->destination, &this->direction, 5.5555553f);
+	vAddProd(&this->destination, &this->direction, KMH(120));
 }
 
 inline void CHeliShot::Advance() {
-	vAddProd(&this->destination, &this->direction, 5.5555553f);
+	vAddProd(&this->destination, &this->direction, KMH(120));
 }
 
 // Address: 0x000C57E0

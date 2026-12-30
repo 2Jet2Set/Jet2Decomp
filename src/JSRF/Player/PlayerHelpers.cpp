@@ -1620,7 +1620,7 @@ BOOL CPlayer::IsOnHalfpipe() {
 		if (this->angleFromUp < DEG(30) && this->IsTurnOverLimit()) {
 			return FALSE;
 		}
-		if (this->speedForwards > 1.1574074f || this->angleFromUp > DEG(30)) {
+		if (this->speedForwards > KMH(25) || this->angleFromUp > DEG(30)) {
 			return TRUE;
 		}
 	}
@@ -2343,7 +2343,7 @@ int CPlayer::PushDirection(D3DVECTOR * from, D3DVECTOR * to) {
 	InverseMatrix();
 	TransformVertex(&local, &d);
 	PopMatrix();
-	if (FAbs(this->speedForwards) > 1.3888888f) {
+	if (FAbs(this->speedForwards) > KMH(30)) {
 		if (vDot(&dir, &d) < 0.0f) {
 			return ePLAYERPUSH_BACK_FAST;
 		}
@@ -2380,7 +2380,7 @@ int CPlayer::PushDirectionAtPitch(D3DVECTOR * from, D3DVECTOR * to, int angleX) 
 	InverseMatrix();
 	TransformVertex(&local, &d);
 	PopMatrix();
-	if (FAbs(this->speedForwards) > 1.3888888f) {
+	if (FAbs(this->speedForwards) > KMH(30)) {
 		if (vDot(&dir, &d) < 0.0f) {
 			return ePLAYERPUSH_BACK_FAST;
 		}

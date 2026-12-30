@@ -9,8 +9,8 @@ CRoboBomb, one of the ten bombs that CPlacedRobo launches.
 // Address: 0x00219308
 // The speed of the bombs of a launch, by column + row * 3
 static float g_bombSpeeds[12] = {
-	2.08333325f, 4.39814806f, 4.16666651f, 2.31481481f, 4.62962961f, 4.62962961f,
-	2.08333325f, 4.39814806f, 4.39814806f, 1.85185182f, 4.39814806f, 4.62962961f
+	KMH(45), KMH(95), KMH(90), KMH(50), KMH(100), KMH(100),
+	KMH(45), KMH(95), KMH(95), KMH(40), KMH(95), KMH(100)
 };
 
 // Address: 0x00219338
@@ -34,7 +34,7 @@ CRoboBomb::CRoboBomb(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTO
 	this->target = *position;
 	this->position = *position;
 	this->direction = *direction;
-	this->fall = direction->y * 2.7777777f;
+	this->fall = direction->y * KMH(60);
 	this->state = STATE_FLIES;
 	this->counter = 0;
 	this->timer = 0;
@@ -144,10 +144,10 @@ void CRoboBomb::Exec0Default() {
 			vMultNorm(&this->direction, &this->direction, this->speed);
 			this->direction.y = this->fall;
 			vSum(&this->target, &this->position, &this->direction);
-			if (this->fall > -2.3148148f) {
+			if (this->fall > -KMH(50)) {
 				this->fall -= 0.055555556f;
 			}
-			if (this->speed > 0.9259259f) {
+			if (this->speed > KMH(20)) {
 				this->speed *= 0.98f;
 			}
 			this->PutQueryBox();

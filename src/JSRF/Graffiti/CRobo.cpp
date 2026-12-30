@@ -661,10 +661,10 @@ void CRobo::DropFirstRing() {
 // Speeds the mission object up and walks it to the next point. TRUE within twenty units of it, and
 // the point after it is next.
 BOOL CRobo::WalkToNextPoint() {
-	if (this->owner->speed < 0.9259259f) {
+	if (this->owner->speed < KMH(20)) {
 		this->owner->speed += 0.013888889f;
-		if (this->owner->speed > 0.9259259f) {
-			this->owner->speed = 0.9259259f;
+		if (this->owner->speed > KMH(20)) {
+			this->owner->speed = KMH(20);
 		}
 	}
 	this->TurnToNextPoint();

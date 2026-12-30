@@ -849,7 +849,7 @@ found:
 	}
 	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward);
 	float dot = vDot(direction, &forward);
-	this->speed = 1.3888888f;
+	this->speed = KMH(30);
 	if (dot > 0.7f) {
 		this->BounceForward();
 	} else if (dot < -0.7f) {
@@ -862,7 +862,7 @@ found:
 			this->BounceLeft();
 		}
 	}
-	this->speed = 1.3888888f;
+	this->speed = KMH(30);
 	if (hit->depth < 0.0f || hit->depth > this->bodyQuery.collider->parts->sphere.radius) {
 		hit->depth = this->bodyQuery.collider->parts->sphere.radius;
 	}
@@ -945,8 +945,8 @@ void CSquadEnemy::ReactToContacts() {
 				this->BounceLeft();
 			}
 		}
-		if (this->speed > 2.3148148f) {
-			this->speed = 2.3148148f;
+		if (this->speed > KMH(50)) {
+			this->speed = KMH(50);
 		}
 		g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->direction);
 		this->flags = (this->flags & ~(eMEMBERFLAG_CLINGS | eMEMBERFLAG_GETSUP | eMEMBERFLAG_LIES | eMEMBERFLAG_INPLACE)) |
@@ -974,12 +974,12 @@ void CSquadEnemy::ReactToContacts() {
 // Status: matching
 void CSquadEnemy::BounceForward() {
 	if (this->speed < 25.0f / 18.0f) {
-		this->fall = 0.46296296f;
+		this->fall = KMH(10);
 		this->state = STATE_FLY_FORWARD_SOFT;
 		this->animation_state = ANIMATION_FLY_FORWARD_SOFT;
 		this->speed = this->speed * 1.5f;
 	} else {
-		this->fall = 0.9259259f;
+		this->fall = KMH(20);
 		this->state = STATE_FLY_FORWARD_HARD;
 		this->animation_state = ANIMATION_FLY_FORWARD_HARD;
 		this->speed = this->speed + this->speed;
@@ -990,12 +990,12 @@ void CSquadEnemy::BounceForward() {
 // Status: matching
 void CSquadEnemy::BounceBackward() {
 	if (this->speed < 25.0f / 18.0f) {
-		this->fall = 0.46296296f;
+		this->fall = KMH(10);
 		this->state = STATE_FLY_BACKWARD_SOFT;
 		this->animation_state = ANIMATION_FLY_BACKWARD_SOFT;
 		this->speed = this->speed * 1.5f;
 	} else {
-		this->fall = 0.9259259f;
+		this->fall = KMH(20);
 		this->state = STATE_FLY_BACKWARD_HARD;
 		this->animation_state = ANIMATION_FLY_BACKWARD_HARD;
 		this->speed = this->speed + this->speed;
@@ -1012,10 +1012,10 @@ void CSquadEnemy::BounceRight() {
 	this->animation_state = ANIMATION_FLY_RIGHT;
 	this->state = STATE_FLY_RIGHT;
 	if (this->speed < 25.0f / 18.0f) {
-		this->fall = 0.46296296f;
+		this->fall = KMH(10);
 		this->speed = this->speed * 1.5f;
 	} else {
-		this->fall = 0.9259259f;
+		this->fall = KMH(20);
 		this->speed = this->speed + this->speed;
 	}
 }
@@ -1026,10 +1026,10 @@ void CSquadEnemy::BounceLeft() {
 	this->animation_state = ANIMATION_FLY_LEFT;
 	this->state = STATE_FLY_LEFT;
 	if (this->speed < 25.0f / 18.0f) {
-		this->fall = 0.46296296f;
+		this->fall = KMH(10);
 		this->speed = this->speed * 1.5f;
 	} else {
-		this->fall = 0.9259259f;
+		this->fall = KMH(20);
 		this->speed = this->speed + this->speed;
 	}
 }

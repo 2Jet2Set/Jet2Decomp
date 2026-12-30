@@ -460,8 +460,8 @@ void CPlayer::UpdateAir() {
 				}
 			}
 		}
-		if (this->autoskateSpraying && this->speedForwards > 1.3888888f) {
-			this->speedForwards = 1.3888888f;
+		if (this->autoskateSpraying && this->speedForwards > KMH(30)) {
+			this->speedForwards = KMH(30);
 		}
 	}
 }
@@ -553,11 +553,11 @@ void CPlayer::SetUpJump(UINT flags) {
 				break;
 			default:
 				speed = this->speedForwards < 0.0f ? -this->speedForwards : this->speedForwards;
-				if (speed > 0.6944444f) {
+				if (speed > KMH(15)) {
 					this->airAnim = ePLAYERANIMATION_JUMPFAST;
 				} else {
 					speed = this->speedForwards < 0.0f ? -this->speedForwards : this->speedForwards;
-					if (speed > 0.46296296f) {
+					if (speed > KMH(10)) {
 						this->airAnim = ePLAYERANIMATION_JUMPMIDDLE;
 					} else {
 						speed = this->speedForwards < 0.0f ? -this->speedForwards : this->speedForwards;

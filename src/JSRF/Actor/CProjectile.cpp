@@ -454,4 +454,4 @@ ColliderSpherePart g_blastColliderParts[1] = {
 ColliderSphere g_blastCollider = { g_blastColliderParts, 1, { { 0.0f, 0.0f, 0.0f }, 12.5f } };
 
 // Address: 0x0020DA90
-FlightParams g_flightParams = { 4.1666665f, 0.54444444f, 0.027222224f, DEG(6) };
+FlightParams g_flightParams = { KMH(90), 0.54444444f, 0.027222224f, DEG(6) };

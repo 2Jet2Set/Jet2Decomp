@@ -139,7 +139,7 @@ static TagData g_tankBodyTag = {
 
 // Address: 0x0021A728
 static PointWalkParams g_tankParams = {
-	0.055555556f, 2.3148148f, 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, 0x88, 1.3333334f, 5, 300.0f
+	0.055555556f, KMH(50), 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, 0x88, 1.3333334f, 5, 300.0f
 };
 
 // Address: 0x0021A754
@@ -891,8 +891,8 @@ void CTank::FollowFloor() {
 			feet[i] = this->corners[i + 4];
 			feet[i].y += this->footFall[i];
 			this->footFall[i] = this->footFall[i] - this->params->fallStep;
-			if (this->footFall[i] < -2.3148148f) {
-				this->footFall[i] = -2.3148148f;
+			if (this->footFall[i] < -KMH(50)) {
+				this->footFall[i] = -KMH(50);
 			}
 		}
 	}
@@ -957,8 +957,8 @@ void CTank::FollowFloor() {
 	vSub(&front, &back);
 	if (count > 0) {
 		vProd(&sum, &sum, 1.0f / (float)count);
-		if (vNorm(&sum) > 2.7777777f) {
-			vMultNorm(&sum, &sum, 2.7777777f);
+		if (vNorm(&sum) > KMH(60)) {
+			vMultNorm(&sum, &sum, KMH(60));
 		}
 		vAdd(&this->position, &sum);
 	}
@@ -967,8 +967,8 @@ void CTank::FollowFloor() {
 	if (this->owner->verticalSpeed > 0.0f) {
 		this->owner->verticalSpeed = 0.0f;
 	}
-	if (this->owner->verticalSpeed < -2.3148148f) {
-		this->owner->verticalSpeed = -2.3148148f;
+	if (this->owner->verticalSpeed < -KMH(50)) {
+		this->owner->verticalSpeed = -KMH(50);
 	}
 	this->owner->position = this->position;
 	g_missionGeometry->TurnTowards(&this->owner->angles.x, &front, this->params->maxTurn);

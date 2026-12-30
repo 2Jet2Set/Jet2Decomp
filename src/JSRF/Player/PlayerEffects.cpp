@@ -10,8 +10,8 @@ CAttachedEffect.
 #include "../../MUSASHI/MMath.hpp"
 
 // A speed setting of the grind effects: GRIND_NS where they start, GRIND_XS where they are at full strength
-// (GRIND_NR and GRIND_XR are the strengths there). The parentheses keep the two factors apart.
-#define grindSetting(setting) ((GS(setting) * 10000.0f) * 4.6296295e-06f)
+// (GRIND_NR and GRIND_XR are the strengths there)
+#define grindSetting(setting) KMH(GS(setting))
 
 // The strength of the speed effects: GRIND_NR below the speed GRIND_NS, GRIND_XR above GRIND_XS, in
 // proportion between the two, then limited to 0 to 1.
@@ -195,7 +195,7 @@ void CPlayerEffects::Exec1Default() {
 		D3DVECTOR dir2 = velocity;
 		if (FSqrt(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z) > 1.0f) {
 			vNormalized(&dir2, &dir2);   // not used
-			strength = player->speedForwards * 0.432f;
+			strength = player->speedForwards / KMH(50);
 			strength = fmin(strength, 1.0f);
 			strength = fmax(strength, 0.2f);
 			keepEffect(effects, &this->handles[14], &this->active[14], (player->animationFlags & eANIMFLAG_SLIDEDUST0) != 0, eEFFECT_FEET, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, NULL, TRUE, strength);
@@ -205,7 +205,7 @@ void CPlayerEffects::Exec1Default() {
 	if (GetMissionEffects() & eMISSIONEFFECT_DUST) {
 		D3DVECTOR dir2 = velocity;
 		if (FSqrt(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z) > 1.0f) {
-			strength = player->speedForwards * 0.432f;
+			strength = player->speedForwards / KMH(50);
 			strength = fmin(strength, 1.0f);
 			strength = fmax(strength, 0.2f);
 			vNormalized(&dir2, &dir2);   // not used
@@ -242,7 +242,7 @@ void CPlayerEffects::Exec1Default() {
 	}
 	if (GetMissionEffects() & eMISSIONEFFECT_WATERTRAIL) {
 		if (FSqrt(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z) > 0.1f) {
-			strength = player->speedForwards * 0.61714286f;
+			strength = player->speedForwards / KMH(35);
 			strength = fmin(strength, 1.0f);
 			strength = fmax(strength, 0.1f);
 			keepEffect(effects, &this->handles[18], &this->active[18], player->inWater != 0 && player->waterAttribute == 1, eEFFECT_WATERTRAIL2, &player->waterPoint, NULL, NULL, TRUE, strength);

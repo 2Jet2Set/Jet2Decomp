@@ -61,7 +61,7 @@ void CFireKaijin::UpdateWalk() {
 	this->animation = this->animations[22];
 	this->blend = this->animations[6];
 	this->frame_blend = this->frame_animation = this->frame_walk;
-	speed = speed * 1.44f;
+	speed = speed / KMH(15);
 	if (speed > 1.0f) {
 		speed = 1.0f;
 	}

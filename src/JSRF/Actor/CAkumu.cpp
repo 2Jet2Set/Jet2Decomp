@@ -401,8 +401,8 @@ BOOL CAkumu::ReactToBoostTouch() {
 					this->animationState = ANIMATION_FLY_LEFT;
 				}
 			}
-			this->owner->speed = 2.3148148f;
-			this->owner->verticalSpeed = 0.9259259f;
+			this->owner->speed = KMH(50);
+			this->owner->verticalSpeed = KMH(20);
 			PushMatrix();
 			TranslateCoord(&this->owner->position);
 			ProportionalScale(2.0f);
@@ -509,8 +509,8 @@ float CAkumu::MoveTowardPoint(D3DVECTOR * target) {
 	forward.z = 1.0f;
 	next = this->owner->position;
 	this->owner->speed += 0.027777778f;
-	if (this->owner->speed > 1.5277778f) {
-		this->owner->speed = 1.5277778f;
+	if (this->owner->speed > KMH(33)) {
+		this->owner->speed = KMH(33);
 	}
 	this->TurnToward(target);
 	PushIdentityMatrix();

@@ -261,7 +261,7 @@ void CPointWalker::Patrol() {
 		this->ChooseWalkDirection();
 		this->counter = 0;
 	}
-	this->AdjustSpeed(1.388888836f);
+	this->AdjustSpeed(KMH(30));
 	this->stepDistance = this->WalkTowardPointXZ();
 }
 

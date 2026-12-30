@@ -51,7 +51,7 @@ TagData g_harrierTag = {
 
 // Address: 0x00217668
 PointWalkParams g_harrierParams = {
-	0.055555556f, 2.7777777f, 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, DEG(15), 1.3333334f, 0x10, 350.0f
+	0.055555556f, KMH(60), 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, DEG(15), 1.3333334f, 0x10, 350.0f
 };
 
 // Address: 0x00217694

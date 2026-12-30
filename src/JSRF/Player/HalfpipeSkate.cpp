@@ -32,8 +32,8 @@ void CPlayer::StartHalfpipeSkate(int takeSpeed, int createEffect, int playLandin
 		PlayLanding();
 	}
 	this->halfpipeBaseSpeed = speed;
-	if (speed > 1.3888888f) {
-		this->halfpipeBaseSpeed = 1.3888888f;
+	if (speed > KMH(30)) {
+		this->halfpipeBaseSpeed = KMH(30);
 	}
 	this->lastAngleFromUp = this->angleFromUp;
 	SetPipeTurnLimit();
@@ -121,7 +121,7 @@ void CPlayer::UpdateHandplant() {
 		if (this->animationDone != 0) {
 			this->angles[1] = this->handplantAngleY;
 			this->leavingHandplant = 1;
-			StartHalfpipeSkate(0, 0, 0, this->halfpipeBaseSpeed + 0.9259259f);
+			StartHalfpipeSkate(0, 0, 0, this->halfpipeBaseSpeed + KMH(20));
 			this->handplantCount++;
 		}
 		break;
@@ -150,8 +150,8 @@ void CPlayer::halfpipeAir() {
 	TransformNormal(&velocity, &forward);
 	PopMatrix();
 	this->verticalSpeed = velocity.y * 1.2f;
-	if (this->verticalSpeed > 3.0092592f) {
-		this->verticalSpeed = 3.0092592f;
+	if (this->verticalSpeed > KMH(65)) {
+		this->verticalSpeed = KMH(65);
 	}
 	this->airTrickPlaying = 0;
 	this->airComboOpen = 0;

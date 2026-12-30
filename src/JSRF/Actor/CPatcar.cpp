@@ -89,7 +89,7 @@ static TagData g_patcarTag = {
 
 // Address: 0x00219030
 static CarWalkParams g_patcarParams = {
-	0.055555556f, 2.3148148f, 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, DEG(3), 1.3333334f, 0x10, 100.0f, 0
+	0.055555556f, KMH(50), 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, DEG(3), 1.3333334f, 0x10, 100.0f, 0
 };
 
 // Address: 0x00219060
@@ -514,8 +514,8 @@ void CPatcar::SettleCorners() {
 			D3DVECTOR * corner = &this->bounds[4 + i];
 			RaisedCopy(&feet[i], corner, this->cornerFalls[i]);
 			this->cornerFalls[i] = this->cornerFalls[i] - this->params->fallStep;
-			if (this->cornerFalls[i] < -2.3148148f) {
-				this->cornerFalls[i] = -2.3148148f;
+			if (this->cornerFalls[i] < -KMH(50)) {
+				this->cornerFalls[i] = -KMH(50);
 			}
 			if (this->cornerEffects[i] >= 0) {
 				CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -627,8 +627,8 @@ void CPatcar::SettleCorners() {
 	if (this->owner->verticalSpeed > 0.0f) {
 		this->owner->verticalSpeed = 0.0f;
 	}
-	if (this->owner->verticalSpeed < -2.3148148f) {
-		this->owner->verticalSpeed = -2.3148148f;
+	if (this->owner->verticalSpeed < -KMH(50)) {
+		this->owner->verticalSpeed = -KMH(50);
 	}
 	this->owner->position = this->position;
 	g_missionGeometry->TurnTowards(&this->owner->angles.x, &front, this->params->maxTurn);
@@ -653,7 +653,7 @@ void CPatcar::WalkToPlayer() {
 	toPlayer.z = g_missionPlayer->playerPosition.z - this->position.z;
 	distance = FSqrt(toPlayer.x * toPlayer.x + toPlayer.z * toPlayer.z);
 	if (!(this->owner->flags & eOBJECTFLAG_INAIR)) {
-		this->AdjustSpeed(1.7592592f);
+		this->AdjustSpeed(KMH(38));
 	}
 	this->TurnTowardPoint(&this->owner->angles.x, distance, &toPlayer);
 	g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->direction);

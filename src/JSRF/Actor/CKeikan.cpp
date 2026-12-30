@@ -50,8 +50,8 @@ static TagData g_keikanTag = {
 
 // Address: 0x00217F98
 static RouteWalkerParams g_keikanWalkParams = {
-	0x12C, 0.9259259f, 1.1574074f, 0.1388889f, 0.023148147f, 0.015277779f, 40.0f, 20.0f, 20.0f, 10.0f, 4.0f,
-	7.0f, 100.0f, 300.0f, 600.0f, 0.05f, 1.3888888f, 80.0f, 0x30, DEG(30), DEG(5), 0, 0x12C
+	0x12C, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 4.0f,
+	7.0f, 100.0f, 300.0f, 600.0f, 0.05f, KMH(30), 80.0f, 0x30, DEG(30), DEG(5), 0, 0x12C
 };
 
 // Address: 0x00217FF4

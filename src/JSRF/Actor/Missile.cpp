@@ -142,10 +142,10 @@ void CMissile::DrawListDefault(unsigned phase) {
 // Address: 0x000E7620
 // Status: matching
 void CMissile::HomeIn() {
-	if (this->speed < 1.6203704f) {
+	if (this->speed < KMH(35)) {
 		this->speed += 0.027777778f;
-		if (this->speed > 1.6203704f) {
-			this->speed = 1.6203704f;
+		if (this->speed > KMH(35)) {
+			this->speed = KMH(35);
 		}
 	}
 	this->MoveTowardPlayer();
@@ -170,10 +170,10 @@ void CMissile::Start() {
 // Address: 0x000E6CC0
 // Status: matching
 void CMissile::FlyStraight() {
-	if (this->speed < 1.6203704f) {
+	if (this->speed < KMH(35)) {
 		this->speed += 0.027777778f;
-		if (this->speed > 1.6203704f) {
-			this->speed = 1.6203704f;
+		if (this->speed > KMH(35)) {
+			this->speed = KMH(35);
 		}
 	}
 	vAddProd(&this->movedPlace, &this->direction, this->speed);

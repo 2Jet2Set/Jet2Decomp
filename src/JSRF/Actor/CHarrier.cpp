@@ -222,8 +222,7 @@ void CHarrier::PlaceAtStart() {
 // Status: matching
 // Flies to the point and stops there.
 void CHarrier::Patrol() {
-	float scaled = this->points[this->index].speed * 10000.0f;
-	this->AdjustSpeed(scaled * 4.6296295e-06f);
+	this->AdjustSpeed(KMH(this->points[this->index].speed));
 	if (this->WalkTowardPoint() < this->params->reachDistance) {
 		this->state = STATE_WATCH_PLAYER;
 		this->owner->speed = 0.0f;

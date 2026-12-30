@@ -50,8 +50,8 @@ TagData g_placedEnemyTagData = {
 
 // Address: 0x0021B788
 PlacedEnemyConfig g_placedEnemyConfig = {
-	0x12C, 0.9259259f, 1.1574074f, 0.1388889f, 0.023148147f, 0.015277779f, 40.0f, 20.0f, 20.0f, 10.0f, 3.0f,
-	5.0f, 100.0f, 300.0f, 600.0f, 0.05f, 1.3888888f, 80.0f, 0x30, DEG(30), 0x111, 0, 0xB4
+	0x12C, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 3.0f,
+	5.0f, 100.0f, 300.0f, 600.0f, 0.05f, KMH(30), 80.0f, 0x30, DEG(30), 0x111, 0, 0xB4
 };
 // Address: 0x0021B7E4
 PlacedEnemyDelays g_placedEnemyDelays = { 120, 1, 100.0f, 6, 6, 1, 30, 90, 0 };

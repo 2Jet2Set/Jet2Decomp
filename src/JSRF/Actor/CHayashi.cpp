@@ -53,8 +53,8 @@ static TagData g_hayashiTag = {
 
 // Address: 0x00217930
 static RouteWalkerParams g_hayashiParams = {
-	0x12C, 1.388888836f, 1.62037039f, 0.23148148f, 0.023148147f, 0.09259259f, 250.0f, 100.0f, 100.0f, 100.0f, 10.0f, 10.0f,
-	100.0f, 300.0f, 600.0f, 0.05f, 1.388888836f, 100.0f, 60, DEG(30), DEG(10), 0x4650, 0x5A
+	0x12C, KMH(30), KMH(35), KMH(5), KMH(0.5f), KMH(2), 250.0f, 100.0f, 100.0f, 100.0f, 10.0f, 10.0f,
+	100.0f, 300.0f, 600.0f, 0.05f, KMH(30), 100.0f, 60, DEG(30), DEG(10), 0x4650, 0x5A
 };
 
 // How CChainAttack leads him
@@ -1072,7 +1072,7 @@ void CHayashi::BounceOffBarricade() {
 		D3DVECTOR forward;
 		g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &forward);
 		float dot = vDot(&this->push, &forward);
-		this->owner->speed = 1.388888836f;
+		this->owner->speed = KMH(30);
 		if (dot > 0.7f) {
 			this->BounceForward();
 		} else if (dot < -0.7f) {
@@ -1086,7 +1086,7 @@ void CHayashi::BounceOffBarricade() {
 				this->BounceLeft();
 			}
 		}
-		this->owner->speed = 1.388888836f;
+		this->owner->speed = KMH(30);
 		float * depth = &hit->depth;
 		if (*depth < 0.0f || *depth > this->sphereQuery.collider->parts[0].sphere.radius) {
 			*depth = this->sphereQuery.collider->parts[0].sphere.radius;
@@ -1129,7 +1129,7 @@ found:
 		vNormalized(&this->push, &this->push);
 		speed = g_missionPlayer->playerSpeed;
 	}
-	if (!(speed > 1.388888836f)) {
+	if (!(speed > KMH(30))) {
 		vProd(&this->push, &contact->normal, -hit->depth);
 		this->position.x = this->position.x + this->push.x;
 		this->position.z = this->push.z + this->position.z;
@@ -1153,8 +1153,8 @@ found:
 			this->BounceLeft();
 		}
 	}
-	if (this->owner->speed > 2.7777777f) {
-		this->owner->speed = 2.777777791f;
+	if (this->owner->speed > KMH(60)) {
+		this->owner->speed = KMH(60);
 	}
 	g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->push);
 	this->owner->flags &= ~FLAG_LIES;
@@ -1166,15 +1166,15 @@ found:
 // Status: matching
 // Slow, it goes on at 1.5 times the speed; fast, at twice.
 void CHayashi::BounceForward() {
-	if (this->owner->speed < 1.388888836f) {
+	if (this->owner->speed < KMH(30)) {
 		this->owner->speed = this->owner->speed * 1.5f;
-		this->owner->verticalSpeed = 0.46296296f;
+		this->owner->verticalSpeed = KMH(10);
 		this->state = STATE_FLY_FORWARD_SOFT;
 		this->animationState = ANIMATION_FLY_FORWARD_SOFT;
 		return;
 	}
 	this->owner->speed = this->owner->speed + this->owner->speed;
-	this->owner->verticalSpeed = 0.9259259f;
+	this->owner->verticalSpeed = KMH(20);
 	this->state = STATE_FLY_FORWARD_HARD;
 	this->animationState = ANIMATION_FLY_FORWARD_HARD;
 }
@@ -1182,15 +1182,15 @@ void CHayashi::BounceForward() {
 // Address: 0x000DDB90
 // Status: matching
 void CHayashi::BounceBackward() {
-	if (this->owner->speed < 1.388888836f) {
+	if (this->owner->speed < KMH(30)) {
 		this->owner->speed = this->owner->speed * 1.5f;
-		this->owner->verticalSpeed = 0.46296296f;
+		this->owner->verticalSpeed = KMH(10);
 		this->state = STATE_FLY_BACKWARD_SOFT;
 		this->animationState = ANIMATION_FLY_BACKWARD_SOFT;
 		return;
 	}
 	this->owner->speed = this->owner->speed + this->owner->speed;
-	this->owner->verticalSpeed = 0.9259259f;
+	this->owner->verticalSpeed = KMH(20);
 	this->state = STATE_FLY_BACKWARD_HARD;
 	this->animationState = ANIMATION_FLY_BACKWARD_HARD;
 }
@@ -1198,15 +1198,15 @@ void CHayashi::BounceBackward() {
 // Address: 0x000DDBF0
 // Status: matching
 void CHayashi::BounceRight() {
-	if (this->owner->speed < 1.388888836f) {
+	if (this->owner->speed < KMH(30)) {
 		this->owner->speed = this->owner->speed * 1.5f;
-		this->owner->verticalSpeed = 0.46296296f;
+		this->owner->verticalSpeed = KMH(10);
 		this->state = STATE_FLY_RIGHT;
 		this->animationState = ANIMATION_FLY_RIGHT;
 		return;
 	}
 	this->owner->speed = this->owner->speed + this->owner->speed;
-	this->owner->verticalSpeed = 0.9259259f;
+	this->owner->verticalSpeed = KMH(20);
 	this->state = STATE_FLY_RIGHT;
 	this->animationState = ANIMATION_FLY_RIGHT;
 }
@@ -1214,15 +1214,15 @@ void CHayashi::BounceRight() {
 // Address: 0x000DDC50
 // Status: matching
 void CHayashi::BounceLeft() {
-	if (this->owner->speed < 1.388888836f) {
+	if (this->owner->speed < KMH(30)) {
 		this->owner->speed = this->owner->speed * 1.5f;
-		this->owner->verticalSpeed = 0.46296296f;
+		this->owner->verticalSpeed = KMH(10);
 		this->state = STATE_FLY_LEFT;
 		this->animationState = ANIMATION_FLY_LEFT;
 		return;
 	}
 	this->owner->speed = this->owner->speed + this->owner->speed;
-	this->owner->verticalSpeed = 0.9259259f;
+	this->owner->verticalSpeed = KMH(20);
 	this->state = STATE_FLY_LEFT;
 	this->animationState = ANIMATION_FLY_LEFT;
 }

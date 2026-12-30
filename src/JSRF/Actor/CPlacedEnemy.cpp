@@ -616,7 +616,7 @@ void CPlacedEnemy::ReactToContacts() {
 			if (this->moveDirection.x != 0.0f || this->moveDirection.z != 0.0f) {
 				this->moveDirection.y = 0.0f;
 				vNormalized(&this->moveDirection, &this->moveDirection);
-				if (g_missionPlayer->playerSpeed > 1.3888888f) {
+				if (g_missionPlayer->playerSpeed > KMH(30)) {
 					this->owner->speed = 0;
 					D3DVECTOR vertex;
 					vVecProd(&vertex, &this->step, &this->moveDirection);
@@ -690,11 +690,11 @@ void CPlacedEnemy::Shoot(BOOL aimAtPlayer) {
 void CPlacedEnemy::BounceRight() {
 	this->animState = ANIMATION_FLY_RIGHT;
 	this->state = STATE_FLY_RIGHT;
-	if (this->speed < 1.3888888f) {
-		this->fall = 0.46296296f;
+	if (this->speed < KMH(30)) {
+		this->fall = KMH(10);
 		this->speed = this->speed * 1.5f;
 	} else {
-		this->fall = 0.9259259f;
+		this->fall = KMH(20);
 		this->speed = this->speed + this->speed;
 	}
 }
@@ -704,11 +704,11 @@ void CPlacedEnemy::BounceRight() {
 void CPlacedEnemy::BounceLeft() {
 	this->animState = ANIMATION_FLY_LEFT;
 	this->state = STATE_FLY_LEFT;
-	if (this->speed < 1.3888888f) {
-		this->fall = 0.46296296f;
+	if (this->speed < KMH(30)) {
+		this->fall = KMH(10);
 		this->speed = this->speed * 1.5f;
 	} else {
-		this->fall = 0.9259259f;
+		this->fall = KMH(20);
 		this->speed = this->speed + this->speed;
 	}
 }

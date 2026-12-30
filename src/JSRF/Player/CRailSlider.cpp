@@ -200,9 +200,9 @@ void CRailSlider::UpdateCollider() {
 // Address: 0x000F41C0
 // Status: matching
 void CRailSlider::SearchRail() {
-	float speed = 2.7777777f - g_missionPlayer->playerSpeed;
-	if (speed < 0.46296296f) {
-		speed = 0.46296296f;
+	float speed = KMH(60) - g_missionPlayer->playerSpeed;
+	if (speed < KMH(10)) {
+		speed = KMH(10);
 	}
 	vAddProd(&this->target, &this->direction, speed);
 	D3DVECTOR segment[2];
@@ -245,9 +245,9 @@ BOOL CRailSlider::FindRail() {
 // Address: 0x000F4280
 // Status: matching
 void CRailSlider::FollowRail() {
-	float speed = 2.7777777f - g_missionPlayer->playerSpeed;
-	if (speed < 0.46296296f) {
-		speed = 0.46296296f;
+	float speed = KMH(60) - g_missionPlayer->playerSpeed;
+	if (speed < KMH(10)) {
+		speed = KMH(10);
 	}
 	this->position = this->target;
 	if (g_missionGeometry->WalkPath(&this->rail, speed, &this->direction)) {

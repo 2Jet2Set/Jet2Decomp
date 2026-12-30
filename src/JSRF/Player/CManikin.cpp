@@ -336,14 +336,14 @@ void CManikin::PlayLandSideAhead() {
 // Only the else comes: the caller goes here for speeds above 1.3888888.
 void CManikin::StartKnockAhead(ColliderResult * hit) {
 	int angles[3];
-	if (this->owner->speed < 1.1574074f) {
+	if (this->owner->speed < KMH(25)) {
 		this->owner->speed = this->owner->speed * 0.7f;
-		this->owner->verticalSpeed = 0.9259259f;
+		this->owner->verticalSpeed = KMH(20);
 		this->state = STATE_KNOCK_AHEAD_SLOW;
 		this->animation = ANIMATION_KNOCK_AHEAD_SLOW;
 	} else {
 		this->owner->speed = this->owner->speed * 0.8f;
-		this->owner->verticalSpeed = 1.3888888f;
+		this->owner->verticalSpeed = KMH(30);
 		this->state = STATE_KNOCK_AHEAD_FAST;
 		this->animation = ANIMATION_KNOCK_AHEAD_FAST;
 	}
@@ -357,14 +357,14 @@ void CManikin::StartKnockAhead(ColliderResult * hit) {
 void CManikin::StartKnockBehind(ColliderResult * hit) {
 	int angles[3];
 	D3DVECTOR inverse;
-	if (this->owner->speed < 1.1574074f) {
+	if (this->owner->speed < KMH(25)) {
 		this->owner->speed = this->owner->speed * 0.7f;
-		this->owner->verticalSpeed = 0.9259259f;
+		this->owner->verticalSpeed = KMH(20);
 		this->state = STATE_KNOCK_BEHIND_SLOW;
 		this->animation = ANIMATION_KNOCK_BEHIND_SLOW;
 	} else {
 		this->owner->speed = this->owner->speed * 0.8f;
-		this->owner->verticalSpeed = 1.3888888f;
+		this->owner->verticalSpeed = KMH(30);
 		this->state = STATE_KNOCK_BEHIND_FAST;
 		this->animation = ANIMATION_KNOCK_BEHIND_FAST;
 	}
@@ -379,12 +379,12 @@ void CManikin::StartKnockBehind(ColliderResult * hit) {
 void CManikin::StartKnockSideBehind(ColliderResult * hit) {
 	int angles[3];
 	D3DVECTOR inverse;
-	if (this->owner->speed < 1.1574074f) {
+	if (this->owner->speed < KMH(25)) {
 		this->owner->speed = this->owner->speed * 0.7f;
-		this->owner->verticalSpeed = 0.9259259f;
+		this->owner->verticalSpeed = KMH(20);
 	} else {
 		this->owner->speed = this->owner->speed * 0.8f;
-		this->owner->verticalSpeed = 1.3888888f;
+		this->owner->verticalSpeed = KMH(30);
 	}
 	this->state = STATE_KNOCK_SIDE_BEHIND;
 	this->animation = ANIMATION_KNOCK_SIDE_BEHIND;
@@ -398,12 +398,12 @@ void CManikin::StartKnockSideBehind(ColliderResult * hit) {
 // Status: matching
 void CManikin::StartKnockSideAhead(ColliderResult * hit) {
 	int angles[3];
-	if (this->owner->speed < 1.1574074f) {
+	if (this->owner->speed < KMH(25)) {
 		this->owner->speed = this->owner->speed * 0.7f;
-		this->owner->verticalSpeed = 0.9259259f;
+		this->owner->verticalSpeed = KMH(20);
 	} else {
 		this->owner->speed = this->owner->speed * 0.8f;
-		this->owner->verticalSpeed = 1.3888888f;
+		this->owner->verticalSpeed = KMH(30);
 	}
 	this->state = STATE_KNOCK_SIDE_AHEAD;
 	this->animation = ANIMATION_KNOCK_SIDE_AHEAD;
@@ -748,7 +748,7 @@ void CManikin::ReactToContact() {
 		this->velocity.y = 0.0f;
 		vNormalized(&this->velocity, &this->velocity);
 		speed = g_missionPlayer->playerSpeed;
-		if (speed > 1.3888888f) {
+		if (speed > KMH(30)) {
 			slide = FALSE;
 		}
 	}
@@ -772,8 +772,8 @@ void CManikin::ReactToContact() {
 				this->StartKnockSideAhead(hit);
 			}
 		}
-		if (this->owner->speed > 1.6203704f) {
-			this->owner->speed = 1.6203704f;
+		if (this->owner->speed > KMH(35)) {
+			this->owner->speed = KMH(35);
 		}
 		g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->velocity);
 		this->owner->flags |= FLAG_KNOCKED;
@@ -802,8 +802,8 @@ void CManikin::ResolveProbes() {
 		this->owner->flags &= ~eOBJECTFLAG_INAIR;
 	} else {
 		this->owner->verticalSpeed -= 0.05f;
-		if (this->owner->verticalSpeed < -1.3888888f) {
-			this->owner->verticalSpeed = -1.3888888f;
+		if (this->owner->verticalSpeed < -KMH(30)) {
+			this->owner->verticalSpeed = -KMH(30);
 		}
 		this->owner->flags |= eOBJECTFLAG_INAIR;
 	}

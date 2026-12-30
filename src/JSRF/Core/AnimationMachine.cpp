@@ -117,8 +117,8 @@ void CAkumu::PlayWalk() {
 	}
 	AdvanceMotionFrame(this->currentAnimation, &this->approachFrame, 0.5f, FALSE);
 	this->frame = this->blendFrame = this->approachFrame;
-	if (dist < 0.9259259f) {
-		this->blendWeight = 1.0f - dist * 1.08f;
+	if (dist < KMH(20)) {
+		this->blendWeight = 1.0f - dist / KMH(20);
 	} else {
 		this->blend = NULL;
 	}

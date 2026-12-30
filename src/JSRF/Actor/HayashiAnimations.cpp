@@ -44,8 +44,8 @@ void CPlayerPoint::MoveToPlayer() {
 	target.y = target.y + 13.0f;
 	D3DVECTOR step;
 	vDiff(&step, &target, &this->position);
-	if (vNormalizedEx(&step, &step) > 1.388888836f) {
-		vAddProd(&this->position, &step, 1.388888836f);
+	if (vNormalizedEx(&step, &step) > KMH(30)) {
+		vAddProd(&this->position, &step, KMH(30));
 	} else {
 		this->position = target;
 		this->state = STATE_STAY_AT_PLAYER;
@@ -161,7 +161,7 @@ void CHayashi::PlayWalk() {
 	this->animation = this->animations[32];
 	this->blend = this->animations[12];
 	this->frameBlend = this->frame = this->walkFrame;
-	speed = speed * 1.44f;
+	speed = speed / KMH(15);
 	if (speed > 1.0f) {
 		speed = 1.0f;
 	}
@@ -501,7 +501,7 @@ void CHayashi::UpdateWalk() {
 	this->animation = this->animations[32];
 	this->blend = this->animations[12];
 	this->frameBlend = this->frame = this->walkFrame;
-	speed = speed * 1.44f;
+	speed = speed / KMH(15);
 	if (speed > 1.0f) {
 		speed = 1.0f;
 	}

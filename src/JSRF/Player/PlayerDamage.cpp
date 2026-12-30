@@ -113,7 +113,7 @@ void CPlayer::UpdateCrawl() {
 	HideTagSizeAndTarget();
 	if (StickMagnitude() > 0.5f && this->animationLocked == 0) {
 		float step = (1.0f - FAbs(this->speedForwards) / this->stats->move[this->invincible].maxSkateSpeed) * this->stats->move[this->invincible].turnSpread + this->stats->move[this->invincible].turnBase;
-		this->speedForwards = 0.23148148f;
+		this->speedForwards = KMH(5);
 		int turn = AngleDiff(StickAngle(), this->angles[1]);
 		int size = turn < 0 ? -turn : turn;
 		SmoothStick(turn, (float)size / this->stats->move[this->invincible].angleLimit);
@@ -609,7 +609,7 @@ int CPlayer::AirExplosionContact(int side, float hitSpeed) {
 // Status: matching
 int CPlayer::GroundEnemyContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	if (this->speedForwards > 1.3888888f) {
+	if (this->speedForwards > KMH(30)) {
 		return 0;
 	}
 	if (CountHolders() != 0) {
@@ -617,7 +617,7 @@ int CPlayer::GroundEnemyContact(int side, float hitSpeed) {
 	} else {
 		DealDamage(this->stats->damageRam, eHITVOICE_HURT, eHITEFFECT_RAM, 1);
 	}
-	if (hitSpeed > 0.6944444f) {
+	if (hitSpeed > KMH(15)) {
 		int result = (this->*g_groundEnemyMidHandlers[side])();
 		this->invulnerableTimer = this->params->invulnerableTime;
 		return result;
@@ -641,10 +641,10 @@ int CPlayer::AirEnemyContact(int side, float hitSpeed) {
 	} else {
 		DealDamage(this->stats->damageRam, eHITVOICE_HURT, eHITEFFECT_RAM, 1);
 	}
-	if (this->speedForwards > 1.3888888f) {
+	if (this->speedForwards > KMH(30)) {
 		return 0;
 	}
-	if (hitSpeed > 0.23148148f) {
+	if (hitSpeed > KMH(5)) {
 		int result = (this->*g_airEnemyMidHandlers[side])();
 		this->invulnerableTimer = this->params->invulnerableTime;
 		return result;

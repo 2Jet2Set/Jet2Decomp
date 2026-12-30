@@ -23,6 +23,9 @@ int xyToAngle(float x, float y);
 int AngleDiff(int a, int b);
 int TurnAngle(int a, int b, int step);
 
+// A speed in km/h as the way of a frame: 10 units are a metre, and 60 frames a second
+#define KMH(x) (((x) * 10000.0f) / (60.0f * 60.0f * 60.0f))
+
 float Approach(float a, float b, float step);
 
 #endif
