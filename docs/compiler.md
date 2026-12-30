@@ -987,6 +987,10 @@ computes in. A later pass narrows the operation without deciding again.
   stays one and its load loses the `movzx`. It follows the compiler's temporaries only; a value passed through a named
   local is widened. A byte of a 32-bit member taken by shift and mask, `(pad->buttonsB >> 16) & 0xFF`, becomes a byte
   load and a mask, `mov cl, [eax+2]; and ecx, 0xff`, where a `BYTE` member gives `movzx` (0x659C0).
+- **The constant first in a masked test.** With `x` a local in a register, `CONST == (x & MASK)` keeps the mask at 32 bits
+  and narrows the compare alone, `mov eax, ebx; and eax, 6; cmp al, 2`; `(x & MASK) == CONST` narrows both, `mov al, bl;
+  and al, 6; cmp al, 2` (0x1BEEA9). mu.h's TEST_ALL_FLAGS has its constant first as well. A value read from memory gives
+  the first form with the constant last too (0x1A21ED).
 - **Shifts by 8.** A 16-bit `<< 8` into an unsigned destination is `xor r, r; mov rh, rl`, and into a signed one it is a
   multiply by 0x100 that needs sixteen bits, `movzx r16, byte ptr; sub r32, 0x80; shl r32, 8`. So
   `Uint16 *dst; dst[i] = (Uint16)((src[i] - 0x80) << 8);` is `mov dl, [src]; sub dl, 0x80; xor ebx, ebx; mov bh, dl;
