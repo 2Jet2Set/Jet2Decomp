@@ -426,8 +426,6 @@ void CGraffitiMenu::EraseAll() {
 
 // Address: 0x00131720
 // Status: matching
-// Quality: stand-in (the left and top of the quad go through double locals: the original stores the corners in an order
-// that float locals don't give)
 // Draws the cursor of the editor: the colours of its outline blink every 16 frames; the bitmap of the brush size (or,
 // with the stamp picker, the stamp) is painted into the 32 by 32 texture with the blinking colour, and a quad of
 // that texture is placed at the brush.
@@ -517,9 +515,10 @@ void CGraffitiMenu::DrawBrushCursor() {
 			x = x * 0.25f;
 			y = this->brushY * 0.25f;
 		}
-		float side = 24.0f;
+		float start = 0.0f;
+		float end = 24.0f;
 		if (this->cursorMode == 3) {
-			side = 32.0f;
+			end = 32.0f;
 		}
 		this->cursorX = -(g_pictureFrames[tagSize].width * 0.5f);
 		this->cursorY = g_pictureFrames[tagSize].height * 0.5f;
@@ -529,32 +528,30 @@ void CGraffitiMenu::DrawBrushCursor() {
 		this->cursorY = cy;
 		this->cursorX = cx * g_pictureScales[tagSize].x;
 		this->cursorY = cy * g_pictureScales[tagSize].y;
-		double left = x;
-		this->brushCursorVertices[0].x = left;
-		double top = y;
-		this->brushCursorVertices[0].y = top;
+		this->brushCursorVertices[0].x = x + start;
+		this->brushCursorVertices[0].y = y + start;
 		this->brushCursorVertices[0].colour = 0xFFFFFFFF;
 		this->brushCursorVertices[0].specular = 0;
-		this->brushCursorVertices[0].u = 0;
-		this->brushCursorVertices[0].v = 0;
-		this->brushCursorVertices[1].x = side + x;
-		this->brushCursorVertices[1].y = top;
+		this->brushCursorVertices[0].u = start;
+		this->brushCursorVertices[0].v = start;
+		this->brushCursorVertices[1].x = x + end;
+		this->brushCursorVertices[1].y = y + start;
 		this->brushCursorVertices[1].colour = 0xFFFFFFFF;
 		this->brushCursorVertices[1].specular = 0;
-		this->brushCursorVertices[1].u = side;
-		this->brushCursorVertices[1].v = 0;
-		this->brushCursorVertices[2].x = left;
-		this->brushCursorVertices[2].y = side + y;
+		this->brushCursorVertices[1].u = end;
+		this->brushCursorVertices[1].v = start;
+		this->brushCursorVertices[2].x = x + start;
+		this->brushCursorVertices[2].y = y + end;
 		this->brushCursorVertices[2].colour = 0xFFFFFFFF;
 		this->brushCursorVertices[2].specular = 0;
-		this->brushCursorVertices[2].u = 0;
-		this->brushCursorVertices[2].v = side;
-		this->brushCursorVertices[3].x = side + x;
-		this->brushCursorVertices[3].y = side + y;
+		this->brushCursorVertices[2].u = start;
+		this->brushCursorVertices[2].v = end;
+		this->brushCursorVertices[3].x = x + end;
+		this->brushCursorVertices[3].y = y + end;
 		this->brushCursorVertices[3].colour = 0xFFFFFFFF;
 		this->brushCursorVertices[3].specular = 0;
-		this->brushCursorVertices[3].u = side;
-		this->brushCursorVertices[3].v = side;
+		this->brushCursorVertices[3].u = end;
+		this->brushCursorVertices[3].v = end;
 		g_brushCursorQuads->SetDepth(5.0f, -0.1f);
 		g_brushCursorQuads->WriteQuad(this->brushCursorVertices, eQUADSOURCE_FOURCORNERS);
 		g_brushCursorQuads->EndBatch();

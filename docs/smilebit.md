@@ -468,8 +468,9 @@ function returns after it.
   fixes an evaluation order ([x87 operand order](compiler.md#x87-operand-order-and-evaluation)).
 - Parentheses in float expressions are respected, and they often come from a macro: `((after * point[0].y) + ...)`,
   `c.t = (time - (float)rint(x));`. They keep the two constants of `KMH(x)` apart when x is a variable.
-- A divisor is written out at each use (`/ (second - first)`), and sums go in their natural order. A `double` holds a
-  value that is stored twice (0x131720), `float offset[2][2]` holds the differences of a cross product, assigned p[1]
+- A divisor is written out at each use (`/ (second - first)`), and sums go in their natural order. A square is
+  drawn from two offsets, `float start = 0.0f; float end = 24.0f;`, each corner being the place plus an offset and its
+  texture coordinate the offset itself (0x131720). `float offset[2][2]` holds the differences of a cross product, assigned p[1]
   before p[0] and x before z (0xAD3A0), and `D3DVECTOR x[2]` is a from-and-to pair for a collision call.
 - Float compares are written in the order the original loads them, since `a > b` loads `a` first. `if (f >= 0.0f) A
   else B` gives `test ah, 1; jne`, and `if (f < 0.0f) B else A` gives `test ah, 5; jp` with the blocks swapped.

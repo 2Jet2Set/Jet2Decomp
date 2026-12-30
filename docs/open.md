@@ -144,15 +144,15 @@ g_fadeOverlayQuad can carry it.
   `va_arg`, `static` and the parameter's qualifiers leave the load ahead of the loop.
 - PauseAllSounds (0x118780): the bank is loaded again for its id. Two paths to it give the load, and a value of two words
   for the id and the index the registers; no inline tried gives both.
-- CGraffitiMenu::DrawBrushCursor (0x131720): with x a double and y a float the quad is the original's, but the factors
-  of x become doubles.
 - CGraffitiMenu::WatchControllers (0x1274D0): two plain stores of 0 and 1 become a `setne`. Behind a second test
   (`else if (missing > 0)`) they stay apart, but the test stays too. A `switch` over the count, an early `return` or
   `break` and a value kept in a local become a `setne` as well.
 - CStaminaGauge::Exec0Default (0x105A60): the fill's last corner is stored behind the `fstp` of its x. Pointers or
   references to the corners, used alike for x and y, leave one store too early in every combination. So do inline
   functions that set a corner or one coordinate. The order of the four statements is the original's: every other order
-  is further off.
+  is further off. It matches when either that store or the load of the second corner's x goes through an index that the
+  compiler knows late (`vertices[2][side + 2].y`); with the index in every statement, or in a loop over the two right
+  corners, it doesn't.
 - PoseFromCursor (0x5DAB0): the two frames in an array decide a stack slot; about 2,000 forms without it leave a
   branch turned round at best.
 - CStreamSound's FinishRegion (0x170A50): a read's result is used again on the way out and folds to `S_OK`. It matches

@@ -955,12 +955,12 @@ after the pushes of a call.
   `fdiv`s (0x1EFC0). In a product with an element of a local array, a factor written out as a difference loads ahead of
   the element and one kept in a local behind it, whatever the order in the source. A numerator in a local loads first,
   where a memory operand gives `fdivr`. A float argument pushed with `fld` and `fstp` comes from a float local.
-- **Doubles.** One float stored to two vertices (`fld st(1); fst [v0.x]`, later `fstp [v2.x]`) is
-  `double left = x;` declared just before its first store (0x131720), so each store narrows the double and the narrowed
-  copy stays on the x87 stack for the second vertex. The far-edge values can be float locals or written out with the
-  same code. Declaring both doubles ahead of the stores, or making `x` the double, gives the copies in the wrong order,
-  spilled, or turns the constants into qwords. A float copy is propagated away, and a double passed through an inline
-  helper's parameters folds back to float.
+- **Sums with a zero in a variable.** One float stored to two vertices (`fld st(1); fst [v0.x]`, later `fstp [v2.x]`)
+  is a sum with a local that is 0: `v[0].x = x + start;` and `v[2].x = x + start;` with `float start = 0.0f;` (0x131720).
+  The compiler shares the two sums first and drops the zero later, so the shared value keeps a copy of its own on the
+  x87 stack. `x + 0.0f`, `x * 1.0f`, a cast, a float copy and an inline's parameter all fold too early to leave one.
+  Only arithmetic does it: a 0 or 1 from a variable that is just stored, returned or compared is compiled as the
+  literal.
 - **Quad corners.** Plain float copies between corners (`v[1].y = v[0].y`) become integer `mov`s or x87 `fst`s
   depending on which corner the statement order finishes first, so a copy that comes out on the wrong side is fixed by
   ordering the corners, not by casting. Corner by corner, x then y (`v[1].x`, `v[1].y`, `v[2].x`, `v[2].y`, `v[3].x`,
