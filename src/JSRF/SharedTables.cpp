@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/SharedTables.cpp
 The tables that the whole game shares: the names of the stages and the characters, the ranks and the scores.
-They are an object of their own, apart from data_0021C9E0.cpp, by the order of the strings.
+They are an object of their own, apart from TrickNames.cpp, by the order of the strings.
 */
 
 #include "SharedTables.hpp"
@@ -96,7 +96,7 @@ char * g_stageNamesSpanish[14] = {
 };
 
 // Address: 0x0021BA68
-char ** stageNames[5] = {
+char ** g_stageNames[5] = {
 	g_stageNamesJapanese,
 	g_stageNamesEnglish,
 	g_stageNamesFrench,
@@ -245,7 +245,7 @@ char * g_charNamesSpanish[24] = {
 };
 
 // Address: 0x0021BC60
-char ** charNames[5] = {
+char ** g_charNames[5] = {
 	g_charNamesJapanese,
 	g_charNamesEnglish,
 	g_charNamesFrench,
@@ -313,13 +313,13 @@ DWORD g_unusedStageCharIds[13] = {
 int g_iStageToCharIdArrayIndex[14] = { 0x13, 0x14, 0x10, 0x11, 0x16, 0xc, 0x12, 0xc, 0x17, 0xd, 0x15, -1, 0xf, 0xe };
 
 // Address: 0x0021C234
-UINT tagIdsPoisonJam[5] = { 0x18, 0x34, 0x4d, 0x5a, 0x7c };
+UINT g_tagIdsPoisonJam[5] = { 0x18, 0x34, 0x4d, 0x5a, 0x7c };
 
 // Address: 0x0021C248
-UINT tagIdsImmortals[5] = { 0xd, 0x20, 0x41, 0x58, 0x75 };
+UINT g_tagIdsImmortals[5] = { 0xd, 0x20, 0x41, 0x58, 0x75 };
 
 // Address: 0x0021C25C
-UINT tagIdsZeroBeat[5] = { 0x13, 0x2f, 0x4a, 0x59, 0x77 };
+UINT g_tagIdsZeroBeat[5] = { 0x13, 0x2f, 0x4a, 0x59, 0x77 };
 
 // Address: 0x0021C270
 StageFlagRecord g_stageFlagRecords[23] = {
@@ -388,7 +388,7 @@ UINT g_charIconIds[24] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0xb, 0xc, 0xd, 0xe
 int g_charPortraitIds[24] = { 0, 2, 1, 3, 6, 9, 8, 21, 5, 4, 7, 17, 12, 15, 14, 16, 13, 18, 22, 20, 10, 11, 23, 19 };
 
 // Address: 0x0021C570
-char * hasJoinedYou[5] = {
+char * g_hasJoinedYou[5] = {
 	"\201u%s\201v\203Q\203b\203g\201I",
 	"\"%s\" has joined you!",
 	"\"%s\" has joined you!",

@@ -17,7 +17,7 @@ integers of its creator.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Hud/HudLayout.hpp"
 
-extern char * whichIsChosen[5];
+extern char * g_whichIsChosen[5];
 
 struct CChoiceBox : CActBase {
 	enum {

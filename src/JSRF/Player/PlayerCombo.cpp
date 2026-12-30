@@ -424,9 +424,9 @@ void CPlayer::IncrementGrindScore(UINT trickType) {
 	int trickScore = this->hasPointRailBonus ? 500 : 10;
 	int multiplier;
 	if (this->trickType == eTRICK_Y) {
-		multiplier = comboMultipliers[this->comboLevel][1];
+		multiplier = g_comboMultipliers[this->comboLevel][1];
 	} else {
-		multiplier = comboMultipliers[this->comboLevel][0];
+		multiplier = g_comboMultipliers[this->comboLevel][0];
 	}
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
@@ -471,9 +471,9 @@ void CPlayer::airScore(int trickType) {
 	int trickScore = this->hasPointRailBonus ? 1000 : 20;
 	int multiplier;
 	if (this->trickType == eTRICK_Y) {
-		multiplier = comboMultipliers[this->comboLevel][1];
+		multiplier = g_comboMultipliers[this->comboLevel][1];
 	} else {
-		multiplier = comboMultipliers[this->comboLevel][0];
+		multiplier = g_comboMultipliers[this->comboLevel][0];
 	}
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
@@ -502,9 +502,9 @@ void CPlayer::wallrideHandplantScore() {
 	int trickScore = this->hasPointRailBonus ? 1500 : 30;
 	int multiplier;
 	if (this->trickType == eTRICK_Y) {
-		multiplier = comboMultipliers[this->comboLevel][1];
+		multiplier = g_comboMultipliers[this->comboLevel][1];
 	} else {
-		multiplier = comboMultipliers[this->comboLevel][0];
+		multiplier = g_comboMultipliers[this->comboLevel][0];
 	}
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
@@ -545,4 +545,4 @@ void CPlayer::EndCombo() {
 }
 
 // Address: 0x0020E6F8
-int comboMultipliers[9][2] = { { 1, 1 }, { 2, 2 }, { 4, 4 }, { 8, 8 }, { 8, 16 }, { 8, 16 }, { 8, 16 }, { 8, 16 }, { 8, 16 } };
+int g_comboMultipliers[9][2] = { { 1, 1 }, { 2, 2 }, { 4, 4 }, { 8, 8 }, { 8, 16 }, { 8, 16 }, { 8, 16 }, { 8, 16 }, { 8, 16 } };

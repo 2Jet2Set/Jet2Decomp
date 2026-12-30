@@ -45,7 +45,7 @@ enum eFILETYPE {
 	eFILETYPE_NUM
 };
 
-// The files of eFILETYPE_ENEMY, in the order of their names (enemyFilenames)
+// The files of eFILETYPE_ENEMY, in the order of their names (g_enemyFilenames)
 enum eENEMY {
 	eENEMY_KEIKAN,            // a policeman
 	eENEMY_HAYASHI,           // Captain Hayashi

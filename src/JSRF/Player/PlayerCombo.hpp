@@ -9,7 +9,7 @@ What PlayerCombo.cpp needs; the methods are in CPlayer.hpp.
 #include "PlayerMovement.hpp"
 
 // By the length of the combo, up to 8; the second is for eTRICK_Y
-extern int comboMultipliers[9][2];
+extern int g_comboMultipliers[9][2];
 
 // The names that ShowWindowPopup takes, by the values of CPlayer::popupTable
 extern UINT g_trickNameIds[98];

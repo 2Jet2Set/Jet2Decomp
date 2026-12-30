@@ -660,27 +660,27 @@ void CGraffitiMenu::showReconnectControllerMessage() {
 	UINT controller = g_activeController;
 	switch (g_Language.Get()) {
 	case eLANGUAGE_JA:
-		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_reconnectControllerTexts[g_Language.Get()][controller]);
 		break;
 	case eLANGUAGE_EN:
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
-		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_reconnectControllerTexts[g_Language.Get()][controller]);
 		break;
 	case eLANGUAGE_FR:
-		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_reconnectControllerTexts[g_Language.Get()][controller]);
 		break;
 	case eLANGUAGE_DE:
 		// a defect, also in the two languages below: both lines are drawn at the same height
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
-		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_reconnectControllerTexts[g_Language.Get()][controller]);
 		break;
 	case eLANGUAGE_ES:
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
-		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_reconnectControllerTexts[g_Language.Get()][controller]);
 		break;
 	case 5:
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
-		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_reconnectControllerTexts[g_Language.Get()][controller]);
 		break;
 	}
 }

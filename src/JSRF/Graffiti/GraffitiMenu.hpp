@@ -18,7 +18,7 @@ What GraffitiMenu.cpp and the pages of the graffiti menu need.
 
 
 // The texts of the menu by language
-extern char ** graffitiMenuStrings[6];
+extern char ** g_graffitiMenuTexts[6];
 
 // The other pages of the menu
 #include "CGraffitiTagBoard.hpp"

@@ -157,9 +157,9 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 				(*portrait)->SetPartColour(0xFF94FFDB);
 			}
 			PopMatrix();
-			float width = TextStringWidth(0.6f, charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(ePAUSEPAGE_CHARACTERS, i)]]);
+			float width = TextStringWidth(0.6f, g_charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(ePAUSEPAGE_CHARACTERS, i)]]);
 			float half = width * 0.5f;
-			drawText(place->x * 10.0f - half, (float)(place->y * -10.0f) + 18.0f, 1.1f, 0xFFFFFFFF, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(ePAUSEPAGE_CHARACTERS, i)]]);
+			drawText(place->x * 10.0f - half, (float)(place->y * -10.0f) + 18.0f, 1.1f, 0xFFFFFFFF, 0.6f, 0.6f, g_charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(ePAUSEPAGE_CHARACTERS, i)]]);
 		}
 		g_lightStack.PopPart();
 		PopMatrix();

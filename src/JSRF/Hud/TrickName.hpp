@@ -9,9 +9,9 @@ fades out.
 #include "CNumberPair.hpp"   // the quad object, drawText, the tables of glyphs
 
 // By language, then by trick; those of the grinds are three groups of 23
-extern char ** airTrickNames[5];
-extern char ** grindTrickNames[5];
-extern char ** invertTrickNames[5];
+extern char ** g_airTrickNames[5];
+extern char ** g_grindTrickNames[5];
+extern char ** g_invertTrickNames[5];
 
 struct CTrickName : CActBase {
 	enum {

@@ -401,7 +401,7 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 			PopMatrix();
 		}
 		if (this->padState == 0) {
-			drawTextNow(100.0f, 290.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, graffitiMenuStrings[g_Language.Get()][this->cursor]);
+			drawTextNow(100.0f, 290.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_graffitiMenuTexts[g_Language.Get()][this->cursor]);
 		}
 		if (this->padState != 0) {
 			this->showReconnectControllerMessage();

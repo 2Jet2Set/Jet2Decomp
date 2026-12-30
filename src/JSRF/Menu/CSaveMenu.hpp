@@ -25,7 +25,7 @@ enum eSAVEMODE {
 	eSAVEMODE_LOAD
 };
 
-// The index in saveScreenMessages of a language
+// The index in g_saveScreenMessages of a language
 enum eSAVETEXT {
 	eSAVETEXT_NEWDATA,
 	eSAVETEXT_DATA1,         // this and the next two: the slots
@@ -111,6 +111,6 @@ struct CSaveMenu : CDrawBase {
 
 void CreateSaveMenu(int mode, void* headers);
 
-extern char ** saveScreenMessages[5];   // by language
+extern char ** g_saveScreenMessages[5];   // by language
 
 #endif

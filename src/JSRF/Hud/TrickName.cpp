@@ -81,17 +81,17 @@ void CTrickName::DrawListDefault(unsigned phase) {
 			scale = 0.8f;
 		}
 		if (this->kind == eTRICKNAME_INVERT) {
-			float width = TextStringWidth(scale, invertTrickNames[g_Language.Get()][this->trick]);
+			float width = TextStringWidth(scale, g_invertTrickNames[g_Language.Get()][this->trick]);
 			drawText(g_textRowPositions[this->row][0] - (1.0f - this->slide) * width, g_textRowPositions[this->row][1], 1.1f,
-			         rint(this->alpha * 255.0f) << 24 | 0xFFFFFF, scale, scale, invertTrickNames[g_Language.Get()][this->trick]);
+			         rint(this->alpha * 255.0f) << 24 | 0xFFFFFF, scale, scale, g_invertTrickNames[g_Language.Get()][this->trick]);
 		} else if (this->kind < 0) {
-			float width = TextStringWidth(scale, airTrickNames[g_Language.Get()][this->trick]);
+			float width = TextStringWidth(scale, g_airTrickNames[g_Language.Get()][this->trick]);
 			drawText(g_textRowPositions[this->row][0] - (1.0f - this->slide) * width, g_textRowPositions[this->row][1], 1.1f,
-			         rint(this->alpha * 255.0f) << 24 | 0xFFFFFF, scale, scale, airTrickNames[g_Language.Get()][this->trick]);
+			         rint(this->alpha * 255.0f) << 24 | 0xFFFFFF, scale, scale, g_airTrickNames[g_Language.Get()][this->trick]);
 		} else {
-			float width = TextStringWidth(scale, grindTrickNames[g_Language.Get()][this->kind * 23 + this->trick]);
+			float width = TextStringWidth(scale, g_grindTrickNames[g_Language.Get()][this->kind * 23 + this->trick]);
 			drawText(g_textRowPositions[this->row][0] - (1.0f - this->slide) * width, g_textRowPositions[this->row][1], 1.1f,
-			         rint(this->alpha * 255.0f) << 24 | 0xFFFFFF, scale, scale, grindTrickNames[g_Language.Get()][this->kind * 23 + this->trick]);
+			         rint(this->alpha * 255.0f) << 24 | 0xFFFFFF, scale, scale, g_grindTrickNames[g_Language.Get()][this->kind * 23 + this->trick]);
 		}
 	}
 }

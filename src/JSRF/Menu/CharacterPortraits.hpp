@@ -45,14 +45,14 @@ typedef short Sint16;
 	extern "C" void ADXT_SetOutVol(ADXT adxt, Sint32 vol);
 	extern "C" void ADXT_StartFname(ADXT adxt, char * fname);
 
-// A file of the ADX tables musicMapping, voiceLineMapping and soundEffectMapping, ended by id -1
+// A file of the ADX tables g_musicMapping, g_voiceLineMapping and g_soundEffectMapping, ended by id -1
 struct FileMapping {
 	int    id;
 	char * path;
 };
-extern const FileMapping musicMapping[56];
-extern const FileMapping voiceLineMapping[623];
-extern const FileMapping soundEffectMapping[17];
+extern const FileMapping g_musicMapping[56];
+extern const FileMapping g_voiceLineMapping[623];
+extern const FileMapping g_soundEffectMapping[17];
 extern char g_voiceLinePathBuf[260];
 extern "C" void ADXT_Finish();
 extern "C" void ADXXB_ShutdownDvdFs();

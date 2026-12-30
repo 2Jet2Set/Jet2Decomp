@@ -92,17 +92,17 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 			switch (g_iStageToCharIdArrayIndex[stage]) {
 			case ePLAYERCHARID_POISONJAM:
 				for (int tag = 0; tag < 5; tag++) {
-					g_SaveData.SetSoulCollected(tagIdsPoisonJam[tag]);
+					g_SaveData.SetSoulCollected(g_tagIdsPoisonJam[tag]);
 				}
 				break;
 			case ePLAYERCHARID_IMMORTALS:
 				for (int tag = 0; tag < 5; tag++) {
-					g_SaveData.SetSoulCollected(tagIdsImmortals[tag]);
+					g_SaveData.SetSoulCollected(g_tagIdsImmortals[tag]);
 				}
 				break;
 			case ePLAYERCHARID_ROBOY:
 				for (int tag = 0; tag < 5; tag++) {
-					g_SaveData.SetSoulCollected(tagIdsZeroBeat[tag]);
+					g_SaveData.SetSoulCollected(g_tagIdsZeroBeat[tag]);
 				}
 				break;
 			}
@@ -208,9 +208,9 @@ void CStageScores::DrawListDefault(unsigned phase) {
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		UINT stage = menu->ItemId(this->page + eROBOYPAGE_JETGRAFFITI, this->cell);
-		float width = TextStringWidth(0.75f, stageNames[g_Language.Get()][stage]);
+		float width = TextStringWidth(0.75f, g_stageNames[g_Language.Get()][stage]);
 		stage = menu->ItemId(this->page + eROBOYPAGE_JETGRAFFITI, this->cell);
-		drawText(580.0f - width, 56.0f, 1.0f, 0xFFFFFFFF, 0.75f, 0.75f, stageNames[g_Language.Get()][stage]);
+		drawText(580.0f - width, 56.0f, 1.0f, 0xFFFFFFFF, 0.75f, 0.75f, g_stageNames[g_Language.Get()][stage]);
 		drawText(300.0f, 404.0f, 1.0f, (this->alpha << 24) | 0xFFFFFF, 0.75f, 0.75f, *g_pressStart[g_Language.Get()]);
 	}
 	case eDRAWPHASE_DEPTH2:

@@ -140,7 +140,7 @@ void CSaveConfirmMenu::DrawListDefault(unsigned phase) {
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		if (this->message != -1) {
-			drawText(232.0f, 374.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, saveScreenMessages[g_Language.Get()][this->message]);
+			drawText(232.0f, 374.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveScreenMessages[g_Language.Get()][this->message]);
 		}
 	}
 	case eDRAWPHASE_DEPTH2:
@@ -151,7 +151,7 @@ void CSaveConfirmMenu::DrawListDefault(unsigned phase) {
 
 // Address: 0x0011ED70
 // Status: matching
-// Sets the message that the page shows (an index into saveScreenMessages, or -1 for none).
+// Sets the message that the page shows (an index into g_saveScreenMessages, or -1 for none).
 void CSaveConfirmMenu::SetMessage(int messageIndex) {
 	this->message = messageIndex;
 }

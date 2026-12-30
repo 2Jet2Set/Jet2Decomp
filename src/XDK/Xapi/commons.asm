@@ -1,5 +1,5 @@
 ; Layout: stand-in (XAPI's commons, defined in one object; each is a tentative definition of the member that owns it)
-; XDK/Usb/data_0027DBC0
+; XDK/Xapi/commons
 ; The commons of the USB stack's pool.obj and ohcd.obj and of XAPI's powerdwn.obj, xapiheap.obj, heap.obj and
 ; thread.obj, last address first, each with the room up to the next (docs/layout.md, "`.bss` and commons").
 ; _xapi_commons is the name the link loads this object by.

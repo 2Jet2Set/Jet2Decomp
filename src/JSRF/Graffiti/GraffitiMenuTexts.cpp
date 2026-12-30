@@ -1,4 +1,4 @@
-/* JSRF Decompilation: JSRF/data_00227AD0.cpp
+/* JSRF Decompilation: JSRF/Graffiti/GraffitiMenuTexts.cpp
 Data only: the texts of the graffiti menu in each language (the entries of the menu, the lines and hints of its
 pages, the help of the keyboard, the captions of the tag sizes), read by the menu, its pages, the tag board and
 the editor (GraffitiMenuPictures to GraffitiTagSave). Their strings lie in the image behind all of CGraffitiCreator's
@@ -9,135 +9,135 @@ that object's own in .data.
 #include <xtl.h>
 
 // Address: 0x00227AD0
-char * graffitiMenu_ja[3] = {
+char * g_graffitiMenuTextsJapanese[3] = {
 	"\203Q\201[\203\200\202\305\216g\202\244\203O\203\211\203t\203B\203e\203B\202\360\221I\202\324",
 	"\201@\201@\201@\203O\203\211\203t\203B\203e\203B\202\360\215\354\202\351\201@\201@\201@",
 	"\201@\201@ \203O\203\211\203t\203B\203e\203B\202\360\202\310\202\250\202\267 \201@\201@"
 };
 
 // Address: 0x00227ADC
-char * graffitiMenu_en[3] = {
+char * g_graffitiMenuTextsEnglish[3] = {
 	"Pick graffiti to use.",
 	"Create your own graffiti.",
 	"Graffiti Edit"
 };
 
 // Address: 0x00227AE8
-char * graffitiMenu_fr[3] = {
+char * g_graffitiMenuTextsFrench[3] = {
 	"Choisis le graf \340 utiliser.",
 	"Dessine ton graf perso",
 	"Editer le graf"
 };
 
 // Address: 0x00227AF4
-char * graffitiMenu_de[3] = {
+char * g_graffitiMenuTextsGerman[3] = {
 	"Such dir 'n Graffiti aus.",
 	"Entwirf dein eigenes Graffiti!",
 	"Graffiti editieren"
 };
 
 // Address: 0x00227B00
-char * graffitiMenu_es[3] = {
+char * g_graffitiMenuTextsSpanish[3] = {
 	"Escoge un graffiti.",
 	"Crea tu propio graffiti.",
 	"Editar Graffiti"
 };
 
 // Address: 0x00227B0C
-char * graffitiMenu_it[3] = {
+char * g_graffitiMenuTextsItalian[3] = {
 	"Scegli il graffito da usare.",
 	"Crea il tuo graffito.",
 	"Modifica graffito"
 };
 
 // Address: 0x00227B18
-char ** graffitiMenuStrings[6] = {
-	graffitiMenu_ja,
-	graffitiMenu_en,
-	graffitiMenu_fr,
-	graffitiMenu_de,
-	graffitiMenu_es,
-	graffitiMenu_it
+char ** g_graffitiMenuTexts[6] = {
+	g_graffitiMenuTextsJapanese,
+	g_graffitiMenuTextsEnglish,
+	g_graffitiMenuTextsFrench,
+	g_graffitiMenuTextsGerman,
+	g_graffitiMenuTextsSpanish,
+	g_graffitiMenuTextsItalian
 };
 
 // Address: 0x00227B30
-char * tagSizeHint_ja[1] = {
+char * g_tagSizeHintJapanese[1] = {
 	"\203T\203C\203Y\202\360\221I\221\360\202\265\202\353"
 };
 
 // Address: 0x00227B34
-char * tagSizeHint_en[1] = {
+char * g_tagSizeHintEnglish[1] = {
 	"Pick a tag size, will ya?"
 };
 
 // Address: 0x00227B38
-char * tagSizeHint_fr[1] = {
+char * g_tagSizeHintFrench[1] = {
 	"Choisis une taille de graf !"
 };
 
 // Address: 0x00227B3C
-char * tagSizeHint_de[1] = {
+char * g_tagSizeHintGerman[1] = {
 	"Such dir 'ne Gr\366\337e aus."
 };
 
 // Address: 0x00227B40
-char * tagSizeHint_es[1] = {
+char * g_tagSizeHintSpanish[1] = {
 	"\277Qu\351 tama\361o quieres?"
 };
 
 // Address: 0x00227B44
-char * tagSizeHint_it[1] = {
+char * g_tagSizeHintItalian[1] = {
 	"Quanto \350 grosso il graffito?"
 };
 
 // Address: 0x00227B48
 char ** g_tagSizeHintTexts[6] = {
-	tagSizeHint_ja,
-	tagSizeHint_en,
-	tagSizeHint_fr,
-	tagSizeHint_de,
-	tagSizeHint_es,
-	tagSizeHint_it
+	g_tagSizeHintJapanese,
+	g_tagSizeHintEnglish,
+	g_tagSizeHintFrench,
+	g_tagSizeHintGerman,
+	g_tagSizeHintSpanish,
+	g_tagSizeHintItalian
 };
 
 // Address: 0x00227B60
-char * okHint_ja[1] = {
+char * g_okHintJapanese[1] = {
 	"\203P\203b\203e\203C"
 };
 
 // Address: 0x00227B64
-char * okHint_en[1] = {
+char * g_okHintEnglish[1] = {
 	"OK"
 };
 
 // Address: 0x00227B68
-char * okHint_fr[1] = {
+char * g_okHintFrench[1] = {
 	"OK"
 };
 
 // Address: 0x00227B6C
-char * okHint_de[1] = {
+char * g_okHintGerman[1] = {
 	"OK"
 };
 
 // Address: 0x00227B70
-char * okHint_es[1] = {
+char * g_okHintSpanish[1] = {
 	"OK"
 };
 
 // Address: 0x00227B74
-char * okHint_it[1] = {
+char * g_okHintItalian[1] = {
 	"OK"
 };
 
 // Address: 0x00227B78
 char ** g_okHintTexts[6] = {
-	(char * *)okHint_ja,
-	(char * *)okHint_en,
-	(char * *)okHint_fr,
-	(char * *)okHint_de,
-	(char * *)okHint_es,
-	(char * *)okHint_it
+	(char * *)g_okHintJapanese,
+	(char * *)g_okHintEnglish,
+	(char * *)g_okHintFrench,
+	(char * *)g_okHintGerman,
+	(char * *)g_okHintSpanish,
+	(char * *)g_okHintItalian
 };
 
 // Address: 0x00227B90
@@ -227,42 +227,42 @@ char ** g_tagBoardHints[6] = {
 };
 
 // Address: 0x00227C08
-char * saveHint_ja[3] = {
+char * g_saveHintsJapanese[3] = {
 	"\225\333\221\266\202\267\202\351\217\352\217\212\202\360\221I\221\360\202\265\202\353",
 	"\217\343\217\221\202\253\202\267\202\351\202\272",
 	"\202\261\202\261\202\305\202\242\202\242\202\251\201H"
 };
 
 // Address: 0x00227C14
-char * saveHint_en[3] = {
+char * g_saveHintsEnglish[3] = {
 	"Pick a place to save.",
 	"Overwrite? ",
 	"Is this what ya want?"
 };
 
 // Address: 0x00227C20
-char * saveHint_fr[3] = {
+char * g_saveHintsFrench[3] = {
 	"Place ta sauvegarde",
 	"Tu veux \351craser ce fichier ?",
 	"Tu veux vraiment ?"
 };
 
 // Address: 0x00227C2C
-char * saveHint_de[3] = {
+char * g_saveHintsGerman[3] = {
 	"W\344hle einen Speicherplatz.",
 	"\334berschreiben?",
 	"Willste das?"
 };
 
 // Address: 0x00227C38
-char * saveHint_es[3] = {
+char * g_saveHintsSpanish[3] = {
 	"Escoge un lugar para guardar.",
 	"\277Sobrescribir?",
 	"\277Es \351ste el que quieres?"
 };
 
 // Address: 0x00227C44
-char * saveHint_it[3] = {
+char * g_saveHintsItalian[3] = {
 	"Scegli dove vuoi salvare.",
 	"Vuoi sovrascrivere?",
 	"\310 questo che vuoi?"
@@ -270,16 +270,16 @@ char * saveHint_it[3] = {
 
 // Address: 0x00227C50
 char ** g_saveHintTexts[6] = {
-	(char * *)saveHint_ja,
-	(char * *)saveHint_en,
-	(char * *)saveHint_fr,
-	(char * *)saveHint_de,
-	(char * *)saveHint_es,
-	(char * *)saveHint_it
+	(char * *)g_saveHintsJapanese,
+	(char * *)g_saveHintsEnglish,
+	(char * *)g_saveHintsFrench,
+	(char * *)g_saveHintsGerman,
+	(char * *)g_saveHintsSpanish,
+	(char * *)g_saveHintsItalian
 };
 
 // Address: 0x00227C68
-char * entryHint_ja[16] = {
+char * g_entryHintsJapanese[16] = {
 	"\203X\203v\203\214\201[",
 	"\217\301\202\265\203S\203\200",
 	"\203Y\201[\203\200",
@@ -299,7 +299,7 @@ char * entryHint_ja[16] = {
 };
 
 // Address: 0x00227CA8
-char * entryHint_en[16] = {
+char * g_entryHintsEnglish[16] = {
 	"Spray",
 	"Eraser",
 	"Zoom In",
@@ -319,7 +319,7 @@ char * entryHint_en[16] = {
 };
 
 // Address: 0x00227CE8
-char * entryHint_fr[16] = {
+char * g_entryHintsFrench[16] = {
 	"Bombe",
 	"Gomme",
 	"Loupe",
@@ -339,7 +339,7 @@ char * entryHint_fr[16] = {
 };
 
 // Address: 0x00227D28
-char * entryHint_de[16] = {
+char * g_entryHintsGerman[16] = {
 	"Spr\374hdose",
 	"Farb-Entferner",
 	"Hineinzoomen",
@@ -359,7 +359,7 @@ char * entryHint_de[16] = {
 };
 
 // Address: 0x00227D68
-char * entryHint_es[16] = {
+char * g_entryHintsSpanish[16] = {
 	"Spray",
 	"Goma de borrar",
 	"Acercarse",
@@ -379,7 +379,7 @@ char * entryHint_es[16] = {
 };
 
 // Address: 0x00227DA8
-char * entryHint_it[16] = {
+char * g_entryHintsItalian[16] = {
 	"Spray",
 	"Cancellatore",
 	"Zoom",
@@ -400,56 +400,56 @@ char * entryHint_it[16] = {
 
 // Address: 0x00227DE8
 char ** g_entryHintTexts[6] = {
-	entryHint_ja,
-	entryHint_en,
-	entryHint_fr,
-	entryHint_de,
-	entryHint_es,
-	entryHint_it
+	g_entryHintsJapanese,
+	g_entryHintsEnglish,
+	g_entryHintsFrench,
+	g_entryHintsGerman,
+	g_entryHintsSpanish,
+	g_entryHintsItalian
 };
 
 // Address: 0x00227E00
-char * eraseWarning_ja[1] = {
+char * g_eraseWarningJapanese[1] = {
 	"\221S\225\224\217\301\202\246\202\277\202\334\202\244\202\257\202\307\202\242\202\242\202\314\202\251\202\242\201H"
 };
 
 // Address: 0x00227E04
-char * eraseWarning_en[1] = {
+char * g_eraseWarningEnglish[1] = {
 	"It'll all get erased, yo..."
 };
 
 // Address: 0x00227E08
-char * eraseWarning_fr[1] = {
+char * g_eraseWarningFrench[1] = {
 	"Ca va tout effacer, mec\033$B!D\033(B"
 };
 
 // Address: 0x00227E0C
-char * eraseWarning_de[1] = {
+char * g_eraseWarningGerman[1] = {
 	"Hey, jetzt wird's gel\366scht\033$B!D\033(B"
 };
 
 // Address: 0x00227E10
-char * eraseWarning_es[1] = {
+char * g_eraseWarningSpanish[1] = {
 	"Pues a borrarlo..."
 };
 
 // Address: 0x00227E14
-char * eraseWarning_it[1] = {
+char * g_eraseWarningItalian[1] = {
 	"Verr\340 cancellato tutto!"
 };
 
 // Address: 0x00227E18
 char ** g_eraseWarningTexts[6] = {
-	eraseWarning_ja,
-	eraseWarning_en,
-	eraseWarning_fr,
-	eraseWarning_de,
-	eraseWarning_es,
-	eraseWarning_it
+	g_eraseWarningJapanese,
+	g_eraseWarningEnglish,
+	g_eraseWarningFrench,
+	g_eraseWarningGerman,
+	g_eraseWarningSpanish,
+	g_eraseWarningItalian
 };
 
 // Address: 0x00227E30
-char * screenDescription_ja[18] = {
+char * g_screenDescriptionsJapanese[18] = {
 	"\225\373\214\374\203p\203b\203h\202\314\217\343\211\272\215\266\211E\202\305\220F\202\360\221I\221\360\201@\201@\215\266\203T\203\200\203X\203e\203B\203b\203N\202\305\203X\203v\203\214\201[\212\312\210\332\223\256\201@\201@\215\266\203g\203\212\203K\202\305\203X\203v\203\214\201[\202\314\221\276\202\263\220\330\202\350\202\251\202\246\201@\201@\211E\203g\203\212\203K\202\305\203X\203v\203\214\201[\202\267\202\351\201@\201@\201@\201@",
 	"\215\266\203T\203\200\203X\203e\203B\203b\203N\202\305\203X\203^\203\223\203v\210\332\223\256\201@\201@\211E\203g\203\212\203K\202\305\203X\203^\203\223\203v\202\360\211\237\202\267\201@\201@\201@\201@\201@\201@\201@",
 	"\215\266\203T\203\200\203X\203e\203B\203b\203N\202\305\217\301\202\265\203S\203\200\210\332\223\256\201@\201@\215\266\203g\203\212\203K\202\305\217\301\202\265\203S\203\200\202\314\221\345\202\253\202\263\220\330\202\350\202\251\202\246\201@\201@\211E\203g\203\212\203K\202\305\217\301\202\267\201@\201@\201@\201@",
@@ -471,7 +471,7 @@ char * screenDescription_ja[18] = {
 };
 
 // Address: 0x00227E78
-char * screenDescription_en[18] = {
+char * g_screenDescriptionsEnglish[18] = {
 	"Use the D-pad to change the color. You can also move the spray can around by using the left thumbstick. Pull the left trigger to adjust the thickness of the spray, and finally, use the right trigger to spray.\201@\201@\201@\201@\201@\201@\201@",
 	"Using the D-pad, press right or lef to change the stamp. Move the stamp with the left thumbstick, and use the stamp by pulling the Right Trigger.\201@\201@\201@\201@\201@\201@\201@",
 	"Move the eraser with the left thumbstick. Pulling the left trigger will change the size of the area you wish to erase, and pulling the right trigger will erase the area selected.\201@\201@\201@\201@\201@\201@",
@@ -493,7 +493,7 @@ char * screenDescription_en[18] = {
 };
 
 // Address: 0x00227EC0
-char * screenDescription_fr[18] = {
+char * g_screenDescriptionsFrench[18] = {
 	"Appuie \340 droite ou \340 gauche sur le bouton multidirectionnel pour changer la couleur. Tu peux aussi d\351placer la bombe avec le stick analogique gauche. Appuie sur la g\342chette gauche pour ajuster la taille du spray, et sur la g\342chette droite pour bomber.\201@\201@\201@",
 	"D\351place le tampon avec le stick analogique gauche, et utilise le tampon  en appuyant sur la g\342chette droite.\201@\201@\201@\201@\201@\201@\201@\201@",
 	"D\351place la gomme avec le stick analogique gauche. Appuie sur la g\342chette gauche pour ajuster la taille de la gomme, et sur la g\342chette droite pour effacer la zone s\351lectionn\351e.\201@\201@\201@\201@\201@",
@@ -515,7 +515,7 @@ char * screenDescription_fr[18] = {
 };
 
 // Address: 0x00227F08
-char * screenDescription_de[18] = {
+char * g_screenDescriptionsGerman[18] = {
 	"Dr\374cke Links oder Rechts auf dem Steuerkreuz, um die Farbe zu wechseln. Du kannst die Spr\374hdose mit dem linken Ministick bewegen. Dr\374cke den Schalter links, um die Spr\374hmenge einzustellen, und benutze den Schalter rechts, um zu spr\374hen.\201@\201@\201@\201@\201@\201@\201@\201@",
 	"Bewege den Stempel mit dem linken Ministick, und benutze ihn, indem du den Schalter rechts dr\374ckst.\201@\201@\201@\201@\201@\201@\201@\201@",
 	"Bewege den Farb-Entferner mit dem rechten Ministick. Durch Dr\374cken des Schalters links kannst du die Gr\366\337e des Bereichs einstellen, der gel\366scht werden soll, und mit dem Schalter rechts kannst du den ausgew\344hlten Bereich l\366schen.\201@\201@\201@\201@\201@\201@\201@\201@",
@@ -537,7 +537,7 @@ char * screenDescription_de[18] = {
 };
 
 // Address: 0x00227F50
-char * screenDescription_es[18] = {
+char * g_screenDescriptionsSpanish[18] = {
 	"Para cambiar el color, presiona el mando de direcci\363n a la derecha o a la izquierda. Mueve el spray con el stick anal\363gico izquierdo. Con el disparador izquierdo podr\341s regular la cantidad de pintura. Y, para terminar, usa el spray con el disparador derecho.\201@\201@\201@\201@\201@\201@\201@\201@",
 	"Mueve el sello con el stick anal\363gico izquierdo y tira del disparador derecho para utilizarlo.\201@\201@\201@\201@\201@\201@\201@\201@",
 	"Mueve la goma de borrar con el stick anal\363gico izquierdo. Utiliza el disparador izquierdo para modificar el tama\361o de la zona que quieres eliminar y b\363rrala con el disparador derecho.\201@\201@\201@\201@\201@\201@\201@\201@",
@@ -559,7 +559,7 @@ char * screenDescription_es[18] = {
 };
 
 // Address: 0x00227F98
-char * screenDescription_it[18] = {
+char * g_screenDescriptionsItalian[18] = {
 	"Premi destra o sinistra sul tasto direzionale per cambiare il colore. Per spostare la bomboletta spray, usa la levetta sinistra. Premi il grilletto sinistro per regolare le dimensioni del getto di spray, e usa il grilletto destro per spruzzare.\201@\201@\201@\201@\201@\201@\201@\201@",
 	"Sposta il timbro con la levetta sinistra e usalo premendo il grilletto destro.\201@\201@\201@\201@\201@\201@\201@\201@",
 	"Sposta il cancellatore con la levetta sinistra: Premendo il grilletto sinistro puoi scegliere le dimensioni dell'area cancellata, mentre premendo il grilletto destro cancelli sul punto selezionato.\201@\201@\201@\201@\201@\201@\201@\201@",
@@ -582,18 +582,18 @@ char * screenDescription_it[18] = {
 
 // Address: 0x00227FE0
 char ** g_screenDescriptions[6] = {
-	screenDescription_ja,
-	screenDescription_en,
-	screenDescription_fr,
-	screenDescription_de,
-	screenDescription_es,
-	screenDescription_it
+	g_screenDescriptionsJapanese,
+	g_screenDescriptionsEnglish,
+	g_screenDescriptionsFrench,
+	g_screenDescriptionsGerman,
+	g_screenDescriptionsSpanish,
+	g_screenDescriptionsItalian
 };
 
 // The captions of the graffiti pages in each language (the sizes, the prompts), the last data of the object: their strings
 // come out first, ahead of the keyboard help texts.
 // Address: 0x00227FF8
-char * pageCaptions_ja[9] = {
+char * g_pageCaptionsJapanese[9] = {
 	"\202r\202r\203T\203C\203Y",
 	"\202r\203T\203C\203Y",
 	"\202l\203T\203C\203Y",
@@ -606,7 +606,7 @@ char * pageCaptions_ja[9] = {
 };
 
 // Address: 0x0022801C
-char * pageCaptions_en[9] = {
+char * g_pageCaptionsEnglish[9] = {
 	"SS sized graffiti",
 	"S sized graffiti",
 	"M sized graffiti",
@@ -619,7 +619,7 @@ char * pageCaptions_en[9] = {
 };
 
 // Address: 0x00228040
-char * pageCaptions_fr[9] = {
+char * g_pageCaptionsFrench[9] = {
 	"Graf de taille XS",
 	"Graf de taille S",
 	"Graf de taille M",
@@ -632,7 +632,7 @@ char * pageCaptions_fr[9] = {
 };
 
 // Address: 0x00228064
-char * pageCaptions_de[9] = {
+char * g_pageCaptionsGerman[9] = {
 	"Graffiti in Gr\366\337e XS",
 	"Graffiti in Gr\366\337e S",
 	"Graffiti in Gr\366\337e M",
@@ -645,7 +645,7 @@ char * pageCaptions_de[9] = {
 };
 
 // Address: 0x00228088
-char * pageCaptions_es[9] = {
+char * g_pageCaptionsSpanish[9] = {
 	"Graffiti tama\361o XS",
 	"Graffiti tama\361o S",
 	"Graffiti tama\361o M",
@@ -658,7 +658,7 @@ char * pageCaptions_es[9] = {
 };
 
 // Address: 0x002280AC
-char * pageCaptions_it[9] = {
+char * g_pageCaptionsItalian[9] = {
 	"Graffito minuscolo",
 	"Graffito piccolo",
 	"Graffito medio",
@@ -672,10 +672,10 @@ char * pageCaptions_it[9] = {
 
 // Address: 0x002280D0
 char ** g_pageCaptionRows[6] = {
-	pageCaptions_ja,
-	pageCaptions_en,
-	pageCaptions_fr,
-	pageCaptions_de,
-	pageCaptions_es,
-	pageCaptions_it
+	g_pageCaptionsJapanese,
+	g_pageCaptionsEnglish,
+	g_pageCaptionsFrench,
+	g_pageCaptionsGerman,
+	g_pageCaptionsSpanish,
+	g_pageCaptionsItalian
 };

@@ -6,7 +6,7 @@ The logo files of FileManager, with their names by language.
 #include "Language.hpp"
 
 // Address: 0x001EFC5C
-char * logoFilenames[6] = {
+char * g_logoFilenames[6] = {
 	"LogoJ.dat",
 	"LogoE.dat",
 	"LogoF.dat",
@@ -78,7 +78,7 @@ BOOL FileManager::readLogo() {
 	char path[260];
 	switch (this->logoState) {
 	case eREADLOGOPROGRESS_READ:
-		wsprintf(path, "A:\\Media\\Title\\%s", logoFilenames[g_Language.Get()]);
+		wsprintf(path, "A:\\Media\\Title\\%s", g_logoFilenames[g_Language.Get()]);
 		if (!this->BeginReadFromPath(path, (void **)&this->logoFile)) {
 			return FALSE;
 		}

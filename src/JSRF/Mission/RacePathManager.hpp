@@ -161,7 +161,7 @@ struct SaveFile {
 	SaveSlot slots[3];  // 0x1C
 };
 
-// The index in ioMessages of a language
+// The index in g_ioMessages of a language
 enum eIOMESSAGE {
 	eIOMESSAGE_LOADING,
 	eIOMESSAGE_CANTLOAD,
@@ -180,7 +180,7 @@ enum eIOMESSAGE {
 };
 
 // By language, then eIOMESSAGE
-extern char ** ioMessages[5];
+extern char ** g_ioMessages[5];
 
 // CMessageBox::flags
 enum eMESSAGEFLAG {

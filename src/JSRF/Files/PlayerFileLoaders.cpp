@@ -11,8 +11,8 @@ common sounds and of its own.
 #include "../Core/KeyframeAnimation.hpp" // CameraAnimFile
 #include "../Sound/TrtSoundXbox.hpp"
 
-extern UINT g_PlayerSharedAnimsMap[24];             // of each player, an index in animationsNames
-extern char * animationsNames[6];          // file names of the shared animations
+extern UINT g_PlayerSharedAnimsMap[24];             // of each player, an index in g_animationsNames
+extern char * g_animationsNames[6];          // file names of the shared animations
 extern char * g_pczPlayerFileNameMap[24];
 extern UINT g_PlayerSoundFileMap[24];  // the sound effect file of each player
 
@@ -488,7 +488,7 @@ BOOL FileManager::readCurrentPlayer() {
 		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READSHAREDANIMS;
 	}
 	case eREADCURRENTPLAYERPROGRESS_READSHAREDANIMS:
-		wsprintf(pathBuf, "D:\\Media\\Player\\%s.bin", animationsNames[g_PlayerSharedAnimsMap[this->characterId]]);
+		wsprintf(pathBuf, "D:\\Media\\Player\\%s.bin", g_animationsNames[g_PlayerSharedAnimsMap[this->characterId]]);
 		if (!this->BeginReadFromPath(pathBuf, (void **)&this->pendingSharedAnims->buf)) {
 			return FALSE;
 		}
@@ -915,7 +915,7 @@ BOOL FileManager::readPlayer() {
 		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_READSHAREDANIMS;
 	}
 	case eREADPLAYERPROGRESS_READSHAREDANIMS:
-		wsprintf(pathBuf, "D:\\Media\\Player\\%s.bin", animationsNames[g_PlayerSharedAnimsMap[this->characterId & 0xFF]]);
+		wsprintf(pathBuf, "D:\\Media\\Player\\%s.bin", g_animationsNames[g_PlayerSharedAnimsMap[this->characterId & 0xFF]]);
 		if (!this->BeginReadFromPath(pathBuf, (void **)&this->pendingSharedAnims->buf)) {
 			return FALSE;
 		}
@@ -1060,7 +1060,7 @@ UINT g_PlayerSoundFileMap[24] = {
 };
 
 // Address: 0x001EE718
-char * animationsNames[6] = {
+char * g_animationsNames[6] = {
 	"SSizeCom",
 	"NSizeCom",
 	"LSizeCom",

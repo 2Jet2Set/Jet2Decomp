@@ -64,12 +64,12 @@ FOLDERS = (('CRI/', 'cri'), ('XDK/Xapi/', 'xapilib'), ('XDK/Usb/', 'xapilib'), (
 # __lc_clike and _amblksiz. constpow follows tenpow, the user of its tables: ulldvrm's empty paragraph-aligned .data then
 # comes ahead of the tables, which start on a paragraph, and not between them and xstring's type descriptor
 BEHIND = (('XDK/DSound/globals.c', 'XDK/DSound/hrtf.cpp'), ('CRI/adx_qtbl.c', 'CRI/mw_sddmy.c'),
-          ('JSRF/data_001CC118.cpp', 'JSRF/Menu/CSaveMenu.cpp'), ('JSRF/data_0021D5D0.cpp', 'JSRF/Hud/CScrollingTransmission.cpp'),
-          ('JSRF/SharedTables.cpp', 'JSRF/Menu/ScreenBars.cpp'), ('JSRF/data_0021C9E0.cpp', 'JSRF/SharedTables.cpp'),
+          ('JSRF/Core/Settings.cpp', 'JSRF/Menu/CSaveMenu.cpp'), ('JSRF/Hud/DJTransmissions.cpp', 'JSRF/Hud/CScrollingTransmission.cpp'),
+          ('JSRF/SharedTables.cpp', 'JSRF/Menu/ScreenBars.cpp'), ('JSRF/Hud/TrickNames.cpp', 'JSRF/SharedTables.cpp'),
           ('XDK/CRT/nlsdata2.c', 'XDK/CRT/_stricmp.asm'), ('XDK/CRT/heapinit.c', 'XDK/CRT/strchr.asm'),
           ('XDK/CRT/constpow.c', 'XDK/CRT/tenpow.c'))
 # the unit that holds XAPI's commons in one object
-COMMONS = ('XDK/Usb/data_0027DBC0.asm',)
+COMMONS = ('XDK/Xapi/commons.asm',)
 
 
 def object_path(unit):

@@ -12,7 +12,7 @@ struct SoundSource {
 	D3DVECTOR position;
 	float     nearDistance; // 0x0C, full volume up to here
 	float     farDistance;  // 0x10, silent from here
-	int       soundId;      // 0x14, id in soundEffectMapping
+	int       soundId;      // 0x14, id in g_soundEffectMapping
 };
 
 // Plays the nearest source (vtable 0x1D7778)

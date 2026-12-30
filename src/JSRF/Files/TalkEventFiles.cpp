@@ -7,7 +7,7 @@ The talk event files of FileManager (init, check, get, read and free), with the 
 #include "Language.hpp"
 
 // Address: 0x001EEB68
-TalkEventMapping talkEventMapping[301] = {
+TalkEventMapping g_talkEventMapping[301] = {
 	{ 0, "TE000.bin", 0 },
 	{ 1, "TE001.bin", 0 },
 	{ 2, "TE002.bin", 0 },
@@ -462,8 +462,8 @@ static void parseTalkEvent(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE 
 // Status: matching
 UINT getTalkEventMappingIndex(UINT id) {
 	UINT index = 0;
-	while (talkEventMapping[index].id != -1) {
-		if (id == (UINT)talkEventMapping[index].id) return index;
+	while (g_talkEventMapping[index].id != -1) {
+		if (id == (UINT)g_talkEventMapping[index].id) return index;
 		index++;
 	}
 	return 0;
@@ -483,7 +483,7 @@ BOOL FileManager::readTalkEvent() {
 	}
 	switch (this->talkEventState) {
 	case eREADTALKEVENTPROGRESS_READ: {
-		char * filename = talkEventMapping[getTalkEventMappingIndex(this->talkEventId)].filename;
+		char * filename = g_talkEventMapping[getTalkEventMappingIndex(this->talkEventId)].filename;
 		if (filename == NULL) goto done;
 		strcpy(path, "D:\\Media\\Event\\TalkEvent\\");
 		strcat(path, filename);
@@ -528,7 +528,7 @@ BOOL FileManager::readTalkEvent() {
 		}
 		break;
 	case eREADTALKEVENTPROGRESS_DONE:
-		(*link)->roll = talkEventMapping[getTalkEventMappingIndex(this->talkEventId)].roll;
+		(*link)->roll = g_talkEventMapping[getTalkEventMappingIndex(this->talkEventId)].roll;
 		(*link)->readPending = 0;
 		return TRUE;
 	}

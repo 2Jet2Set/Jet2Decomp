@@ -150,26 +150,26 @@ void CSaveSlots::DrawListDefault(unsigned phase) {
 			char text[32];
 			if (saved && saved[i].used) {
 				float top = (float)i * 76.0f;
-				drawText(290.0f, top + 132.0f, 1.1f, 0xFF000000, 0.7f, 0.7f, saveScreenMessages[g_Language.Get()][i + eSAVETEXT_DATA1]);
-				wsprintf(text, "%s %d", saveScreenMessages[g_Language.Get()][eSAVETEXT_CHAPTER], saved[i].chapter);
+				drawText(290.0f, top + 132.0f, 1.1f, 0xFF000000, 0.7f, 0.7f, g_saveScreenMessages[g_Language.Get()][i + eSAVETEXT_DATA1]);
+				wsprintf(text, "%s %d", g_saveScreenMessages[g_Language.Get()][eSAVETEXT_CHAPTER], saved[i].chapter);
 				drawText(290.0f, top + 150.0f, 1.1f, 0xFF000000, 0.75f, 0.75f, text);
 				UINT minutes = saved[i].playtime / 60 % 60;
 				UINT hours = saved[i].playtime / 60 / 60;
 				if (hours > 99) {
 					hours = 99;
 				}
-				wsprintf(text, "%s %02d:%02d", saveScreenMessages[g_Language.Get()][eSAVETEXT_PLAYTIME], hours, minutes);
+				wsprintf(text, "%s %02d:%02d", g_saveScreenMessages[g_Language.Get()][eSAVETEXT_PLAYTIME], hours, minutes);
 				drawText(290.0f, top + 168.0f, 1.1f, 0xFF000000, 0.75f, 0.75f, text);
 			} else if (this->mode == eSAVEMODE_SAVE) {
-				drawText(290.0f, (float)i * 76.0f + 132.0f, 1.1f, 0xFF000000, 0.8f, 0.8f, saveScreenMessages[g_Language.Get()][eSAVETEXT_NEWDATA]);
+				drawText(290.0f, (float)i * 76.0f + 132.0f, 1.1f, 0xFF000000, 0.8f, 0.8f, g_saveScreenMessages[g_Language.Get()][eSAVETEXT_NEWDATA]);
 			} else {
-				drawText(290.0f, (float)i * 76.0f + 132.0f, 1.1f, 0xFF000000, 0.8f, 0.8f, saveScreenMessages[g_Language.Get()][eSAVETEXT_NEWDATA]);
+				drawText(290.0f, (float)i * 76.0f + 132.0f, 1.1f, 0xFF000000, 0.8f, 0.8f, g_saveScreenMessages[g_Language.Get()][eSAVETEXT_NEWDATA]);
 			}
 		}
 		g_lightStack.PopPart();
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
-		drawText(86.0f, 90.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, saveScreenMessages[g_Language.Get()][eSAVETEXT_PICK]);
+		drawText(86.0f, 90.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveScreenMessages[g_Language.Get()][eSAVETEXT_PICK]);
 	}
 	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;

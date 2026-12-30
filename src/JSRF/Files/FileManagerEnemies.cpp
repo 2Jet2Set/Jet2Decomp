@@ -75,7 +75,7 @@ BOOL FileManager::initEnemy(UINT id) {
 	} else {
 		reader.state = eREADENEMYPROGRESS_READSOUND;
 	}
-	(this->*enemyInitializers[id])();
+	(this->*g_enemyInitializers[id])();
 	return TRUE;
 }
 
@@ -327,7 +327,7 @@ BOOL FileManager::readEnemy() {
 		break;
 	case eREADENEMYPROGRESS_READDAT:
 		if (this->enemyRecords[id].present == 0) {
-			wsprintf(path, "D:\\Media\\Enemy\\%s.dat", enemyFilenames[id]);
+			wsprintf(path, "D:\\Media\\Enemy\\%s.dat", g_enemyFilenames[id]);
 			if (!this->BeginReadFromPath(path, &this->enemyReader.file)) {
 				break;
 			}
@@ -344,7 +344,7 @@ BOOL FileManager::readEnemy() {
 		this->enemyReader.file = NULL;
 		this->enemyReader.state = eREADENEMYPROGRESS_READBIN;
 	case eREADENEMYPROGRESS_READBIN:
-		wsprintf(path, "D:\\Media\\Enemy\\%s.bin", enemyFilenames[this->enemyReader.enemyId]);
+		wsprintf(path, "D:\\Media\\Enemy\\%s.bin", g_enemyFilenames[this->enemyReader.enemyId]);
 		if (!this->BeginReadFromPath(path, (void **)&record->file)) {
 			break;
 		}
@@ -373,7 +373,7 @@ BOOL FileManager::readEnemy() {
 }
 
 // Address: 0x001EC310
-char * enemyFilenames[24] = {
+char * g_enemyFilenames[24] = {
 	"Keikan",
 	"Hayashi",
 	"Patcar",
@@ -402,7 +402,7 @@ char * enemyFilenames[24] = {
 
 
 // Address: 0x001EC370
-EnemyInitializer enemyInitializers[24] = {
+EnemyInitializer g_enemyInitializers[24] = {
 	&FileManager::SetKeikanModelFlags,
 	&FileManager::SetHayashiModelFlags,
 	&FileManager::SetPatcarModelFlags,

@@ -29,8 +29,8 @@ CChoiceBox::CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 		this->message = new char[strlen(message) + 1];
 		strcpy(this->message, message);
 	} else {
-		this->message = new char[strlen(whichIsChosen[g_Language.Get()]) + 1];
-		strcpy(this->message, whichIsChosen[g_Language.Get()]);
+		this->message = new char[strlen(g_whichIsChosen[g_Language.Get()]) + 1];
+		strcpy(this->message, g_whichIsChosen[g_Language.Get()]);
 	}
 	this->alpha = 0.0f;
 	this->position.x = g_spriteOrigins[1][0].x;
@@ -447,7 +447,7 @@ BOOL CChoiceBox::ShowMissingPad() {
 }
 
 // Address: 0x0021D5B8
-char * whichIsChosen[5] = {
+char * g_whichIsChosen[5] = {
 	"\202\307\202\244\202\267\202\351\201H",
 	"Which is chosen?",
 	"Which is chosen?(Fr)",

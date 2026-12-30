@@ -651,7 +651,7 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   more entry in the code array and 0x20 more `.text`.
 - `.CRT$XCU` is a list of objects. Pair the original's initializers with ours by what their finalizers touch to learn
   which object a global belongs to. Where no function of an entry's object is known, the count of initializers still
-  pins the order: the start of `.data` (`drawFuncArgs` at 0x1EB880) lies at the original's address only with the
+  pins the order: the start of `.data` (`g_drawFuncArgs` at 0x1EB880) lies at the original's address only with the
   original's 50 initializers. Initializer 12 (0x18ADC0, between CPlayer's and LightStack's) is CLensFlare's
   `g_unusedObject`, in `.bss`. Initializer 14 (0x18AE00, between LightStack's and CMission's) is `g_XboxSaveManager` at
   0x1F97A8: members {0, -1, 0} from an inline constructor folded into `.data`, plus an empty destructor. Both register a
@@ -723,7 +723,7 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   XDK 4361's objects settle the rest: `_tls_index` is xapitls', the memory unit words pathmisc's, `_newmode` and
   `__lc_handle`/`__lc_codepage` nlsdata2's, all of crt0dat's `.bss` its own, and `_amblksiz` heapinit's. USBHUB_INFO
   ends with EndpointMemory (hub.obj's `.bss` is 0x238), and `_getbuf` counts in file.c's `_cflush`. The 0x14 zero bytes
-  ahead of `drawFuncArgs` are the runtime's `.CRT$XTZ` and its padding.
+  ahead of `g_drawFuncArgs` are the runtime's `.CRT$XTZ` and its padding.
 - Two constant tables nothing reads sit between MMath's and MMatrix's constants: 0x1E0EC8 holds 182.04445f and 0.5f, and
   0x1E0ED0 holds the 16 zero bytes that open MMatrix's section, which is aligned to 16.
 - A vertex shader's header word 0xNNNN2078 gives its length, 8 + NNNN * 16.

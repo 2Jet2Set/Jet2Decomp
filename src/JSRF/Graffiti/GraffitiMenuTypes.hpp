@@ -37,7 +37,7 @@ extern char ** g_entryHintTexts[6];
 extern char ** g_eraseWarningTexts[6];
 extern char ** g_screenDescriptions[];    // then by eGRAFFITISCREEN
 // By language, then by port
-extern char ** reconnectController[6];
+extern char ** g_reconnectControllerTexts[6];
 
 extern char * g_digitStrings[10];
 extern char * g_tagSizeNames[];
@@ -156,7 +156,7 @@ struct TagTiles {
 extern TagTiles g_tileGrids[5];
 extern UINT g_pictureWidths[5];
 extern UINT g_bufferSizes[5][4]; // of the four buffers of a save
-extern char * tagSaveImagePaths[5];
+extern char * g_tagSaveImagePaths[5];
 extern char * g_saveImageName;   // of the image that is copied beside the save
 
 // The buffers of a tag: the pixels, the thumbnail and the picture in 16 bits (565, 0xC618 is clear), and the

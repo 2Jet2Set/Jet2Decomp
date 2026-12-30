@@ -281,7 +281,7 @@ char * g_reconnectTextIt[4] = {
 };
 
 // Address: 0x0022C6CC
-char ** reconnectController[6] = {
+char ** g_reconnectControllerTexts[6] = {
 	g_reconnectTextJa,
 	g_reconnectTextEn,
 	g_reconnectTextFr,

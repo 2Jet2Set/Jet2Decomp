@@ -19,7 +19,7 @@ have.
 #define ACTID_CNT 7668
 #define GLOBAL_CNT 461
 
-// OPAQUE1 to SHADOW2 are the passes over the draw list the object is drawn in, for each camera (drawFuncArgs). There are
+// OPAQUE1 to SHADOW2 are the passes over the draw list the object is drawn in, for each camera (g_drawFuncArgs). There are
 // three layers: the first shadows fall on what is drawn before them, layer 1, the second on layers 1 and 2.
 enum eACTFLAG {
 	eACTFLAG_NONE             = 0,

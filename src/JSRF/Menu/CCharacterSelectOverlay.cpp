@@ -330,8 +330,8 @@ void CCharacterSelectOverlay::DrawListDefault(unsigned phase) {
 		this->portraits[cell->id]->SetPartColour(0xFF94FFDB);
 		PopMatrix();
 	}
-	float width = TextStringWidth(0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]) * 0.5f;
-	drawText(130.0f - width, 416.0f, 1.1f, 0xFF000064, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]);
+	float width = TextStringWidth(0.6f, g_charNames[g_Language.Get()][g_portraitCharIds[cell->id]]) * 0.5f;
+	drawText(130.0f - width, 416.0f, 1.1f, 0xFF000064, 0.6f, 0.6f, g_charNames[g_Language.Get()][g_portraitCharIds[cell->id]]);
 	if (this->portraits[this->cells[this->cursor].id] != NULL) {
 		PushMatrix();
 		TranslateNegativeCoord(&this->portraits[this->cells[this->cursor].id]->meshes->placement.position);
@@ -351,10 +351,10 @@ void CCharacterSelectOverlay::DrawListDefault(unsigned phase) {
 			PopMatrix();
 		}
 		float offset = (float)i * 16.0f;
-		drawText(340.0f, offset + 230.0f, 1.1f, 0xFF000064, 0.53f, 0.53f, statNames[g_Language.Get()][i]);
+		drawText(340.0f, offset + 230.0f, 1.1f, 0xFF000064, 0.53f, 0.53f, g_statNames[g_Language.Get()][i]);
 	}
-	width = TextStringWidth(0.8f, charNames[g_Language.Get()][g_portraitCharIds[this->cells[this->cursor].id]]) * 0.5f;
-	drawText(320.0f - width, 416.0f, 1.1f, 0xFF000064, 0.8f, 0.8f, charNames[g_Language.Get()][g_portraitCharIds[this->cells[this->cursor].id]]);
+	width = TextStringWidth(0.8f, g_charNames[g_Language.Get()][g_portraitCharIds[this->cells[this->cursor].id]]) * 0.5f;
+	drawText(320.0f - width, 416.0f, 1.1f, 0xFF000064, 0.8f, 0.8f, g_charNames[g_Language.Get()][g_portraitCharIds[this->cells[this->cursor].id]]);
 	int next = this->cursor + 1;
 	if (next >= 24) {
 		next = 0;
@@ -378,8 +378,8 @@ void CCharacterSelectOverlay::DrawListDefault(unsigned phase) {
 		this->portraits[cell->id]->SetPartColour(0xFF94FFDB);
 		PopMatrix();
 	}
-	width = TextStringWidth(0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]) * 0.5f;
-	drawText(510.0f - width, 416.0f, 1.1f, 0xFF000064, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]);
+	width = TextStringWidth(0.6f, g_charNames[g_Language.Get()][g_portraitCharIds[cell->id]]) * 0.5f;
+	drawText(510.0f - width, 416.0f, 1.1f, 0xFF000064, 0.6f, 0.6f, g_charNames[g_Language.Get()][g_portraitCharIds[cell->id]]);
 	g_lightStack.PopPart();
 	PopMatrix();
 	g_pMGameGLInterface->SetDepthBias(0.0f);
@@ -551,7 +551,7 @@ char * g_statNamesSpanish[7] = {
 };
 
 // Address: 0x0022549C
-char ** statNames[5] = {
+char ** g_statNames[5] = {
 	g_statNamesJapanese,
 	g_statNamesEnglish,
 	g_statNamesFrench,

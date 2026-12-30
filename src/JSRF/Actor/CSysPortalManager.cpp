@@ -70,21 +70,21 @@ void ShowMessage(char * msg, int timeout, DWORD flags, int controller) {
 // Status: matching
 void showInsufficientMemory(int controller) {
 	char buffer[300];
-	wsprintf(buffer, ioMessages[g_Language.Get()][eIOMESSAGE_NOSPACE], g_XboxSaveManager.GetBlocksNeeded(8));
+	wsprintf(buffer, g_ioMessages[g_Language.Get()][eIOMESSAGE_NOSPACE], g_XboxSaveManager.GetBlocksNeeded(8));
 	ShowMessage(buffer, -1, eMESSAGEFLAG_DASHBOARD | eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, controller);
 }
 
 // Address: 0x0006F580
 // Status: matching
 void showUnableToLoadGraffiti(int controller) {
-	ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_NOGRAFFITI], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES | eMESSAGEFLAG_NOBOX, controller);
+	ShowMessage(g_ioMessages[g_Language.Get()][eIOMESSAGE_NOGRAFFITI], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES | eMESSAGEFLAG_NOBOX, controller);
 }
 
 // Address: 0x0006F5B0
 // Status: matching
 void showReconnectNMessage(UINT controllerId) {
 	char buffer[256];
-	wsprintf(buffer, ioMessages[g_Language.Get()][eIOMESSAGE_RECONNECTPORT], controllerId + 1);
+	wsprintf(buffer, g_ioMessages[g_Language.Get()][eIOMESSAGE_RECONNECTPORT], controllerId + 1);
 	ShowMessage(buffer, -1, eMESSAGEFLAG_PADCLOSES, controllerId);
 }
 
@@ -92,7 +92,7 @@ void showReconnectNMessage(UINT controllerId) {
 // Status: matching
 void showReconnectNAndStartMessage(UINT controllerId) {
 	char buffer[256];
-	wsprintf(buffer, ioMessages[g_Language.Get()][eIOMESSAGE_RECONNECTANDSTART], controllerId + 1);
+	wsprintf(buffer, g_ioMessages[g_Language.Get()][eIOMESSAGE_RECONNECTANDSTART], controllerId + 1);
 	ShowMessage(buffer, -1, eMESSAGEFLAG_PADCLOSES, controllerId);
 }
 
@@ -101,28 +101,28 @@ void showReconnectNAndStartMessage(UINT controllerId) {
 // As showReconnectNAndStartMessage, and the controller becomes the active one.
 void showReconnectNAndStartAsActiveMessage(UINT controllerId) {
 	char buffer[256];
-	wsprintf(buffer, ioMessages[g_Language.Get()][eIOMESSAGE_RECONNECTANDSTART], controllerId + 1);
+	wsprintf(buffer, g_ioMessages[g_Language.Get()][eIOMESSAGE_RECONNECTANDSTART], controllerId + 1);
 	ShowMessage(buffer, -1, eMESSAGEFLAG_PADCLOSES | eMESSAGEFLAG_ACTIVATESPAD, controllerId);
 }
 
 // Address: 0x0006F6A0
 // Status: matching
 void showReconnectControllerMessage() {
-	ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_RECONNECT], -1, eMESSAGEFLAG_PADCLOSES, -1);
+	ShowMessage(g_ioMessages[g_Language.Get()][eIOMESSAGE_RECONNECT], -1, eMESSAGEFLAG_PADCLOSES, -1);
 }
 
 // Address: 0x0006F6D0
 // Status: matching
 void showCharacterJoinMessage(int character, int controller) {
 	char buffer[256];
-	wsprintf(buffer, hasJoinedYou[g_Language.Get()], charNames[g_Language.Get()][character]);
+	wsprintf(buffer, g_hasJoinedYou[g_Language.Get()], g_charNames[g_Language.Get()][character]);
 	ShowMessage(buffer, -1, eMESSAGEFLAG_ACLOSES | eMESSAGEFLAG_CENTRED | eMESSAGEFLAG_SHOWSA, controller);
 }
 
 // Address: 0x0006F730
 // Status: matching
 void ShowProblemWithDisc() {
-	ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_BADDISC], -1, eMESSAGEFLAG_STOPSGAME, 0);
+	ShowMessage(g_ioMessages[g_Language.Get()][eIOMESSAGE_BADDISC], -1, eMESSAGEFLAG_STOPSGAME, 0);
 }
 
 // Address: 0x0006F760
@@ -133,7 +133,7 @@ void ShowSaveLoadErr() {
 		showInsufficientMemory(-1);
 		break;
 	case eSAVELOADERR_DAMAGED:
-		ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_CANTLOAD], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
+		ShowMessage(g_ioMessages[g_Language.Get()][eIOMESSAGE_CANTLOAD], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 		break;
 	}
 }

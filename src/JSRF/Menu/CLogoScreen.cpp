@@ -12,12 +12,12 @@ CLogoScreen, the logos at the start of the game, and StartLogos, which makes it.
 #include "../Files/CCacheBuilder.hpp"
 
 extern D3DCOLOR g_logoBgColours[6];
-extern MenuVertex segaLogoBuf_ja[];
-extern MenuVertex segaLogoBuf_en[];
-extern MenuVertex smilebitLogoBuf[][4];
-extern MenuVertex dolbyLogoBuf[][4];
-extern MenuVertex * adxLogoBufs[];
-extern MenuVertex * legalLogoBufs[];
+extern MenuVertex g_segaLogoVerticesJapanese[];
+extern MenuVertex g_segaLogoVerticesEnglish[];
+extern MenuVertex g_smilebitLogoVertices[][4];
+extern MenuVertex g_dolbyLogoVertices[][4];
+extern MenuVertex * g_adxLogoVertices[];
+extern MenuVertex * g_legalLogoVertices[];
 
 // Address: 0x0007E6A0
 // Status: matching
@@ -137,22 +137,22 @@ void CLogoScreen::DrawListDefault(unsigned phase) {
 	switch (logoIndex) {
 	case LOGO_SEGA:
 		if (this->language == eLANGUAGE_JA) {
-			logoBuf = segaLogoBuf_ja;
+			logoBuf = g_segaLogoVerticesJapanese;
 		} else {
-			logoBuf = segaLogoBuf_en;
+			logoBuf = g_segaLogoVerticesEnglish;
 		}
 		break;
 	case LOGO_SMILEBIT:
-		logoBuf = smilebitLogoBuf;
+		logoBuf = g_smilebitLogoVertices;
 		break;
 	case LOGO_ADX:
-		logoBuf = adxLogoBufs[this->adxLogoBufIndex];
+		logoBuf = g_adxLogoVertices[this->adxLogoBufIndex];
 		break;
 	case LOGO_DOLBY:
-		logoBuf = dolbyLogoBuf;
+		logoBuf = g_dolbyLogoVertices;
 		break;
 	case LOGO_LEGAL:
-		logoBuf = legalLogoBufs[this->language];
+		logoBuf = g_legalLogoVertices[this->language];
 		texKey = this->legalTexKey;
 	}
 	g_pMGameGLInterface->setClearColour(g_logoBgColours[logoIndex]);
@@ -183,7 +183,7 @@ D3DCOLOR g_logoBgColours[6] = {
 };
 
 // Address: 0x0020D4B0
-MenuVertex segaLogoBuf_ja[4] = {
+MenuVertex g_segaLogoVerticesJapanese[4] = {
 	{ 160.0f, 163.0f, 0xFFFFFFFF, 0, 0.007827789f, 0.30332682f },
 	{ 476.0f, 163.0f, 0xFFFFFFFF, 0, 0.62035227f, 0.30332682f },
 	{ 160.0f, 318.0f, 0xFFFFFFFF, 0, 0.007827789f, 0.60665363f },
@@ -191,7 +191,7 @@ MenuVertex segaLogoBuf_ja[4] = {
 };
 
 // Address: 0x0020D510
-MenuVertex segaLogoBuf_en[4] = {
+MenuVertex g_segaLogoVerticesEnglish[4] = {
 	{ 160.0f, 165.0f, 0xFFFFFFFF, 0, 0.007827789f, 0.0058708414f },
 	{ 478.0f, 165.0f, 0xFFFFFFFF, 0, 0.63013697f, 0.0058708414f },
 	{ 160.0f, 311.0f, 0xFFFFFFFF, 0, 0.007827789f, 0.2935421f },
@@ -199,7 +199,7 @@ MenuVertex segaLogoBuf_en[4] = {
 };
 
 // Address: 0x0020D570
-MenuVertex smilebitLogoBuf[4][4] = {
+MenuVertex g_smilebitLogoVertices[4][4] = {
 	{
 		{ 211.0f, 187.0f, 0xFFFFFFFF, 0, 0.8375734f, 0.0039138943f },
 		{ 434.0f, 187.0f, 0xFFFFFFFF, 0, 0.8375734f, 0.43639922f },
@@ -227,7 +227,7 @@ MenuVertex smilebitLogoBuf[4][4] = {
 };
 
 // Address: 0x0020D6F0
-MenuVertex dolbyLogoBuf[3][4] = {
+MenuVertex g_dolbyLogoVertices[3][4] = {
 	{
 		{ 213.0f, 201.0f, 0xFFFFFFFF, 0, 0.99804306f, 0.0039138943f },
 		{ 425.0f, 201.0f, 0xFFFFFFFF, 0, 0.99804306f, 0.4187867f },
@@ -250,19 +250,19 @@ MenuVertex dolbyLogoBuf[3][4] = {
 
 
 // Address: 0x0020D810
-MenuVertex * adxLogoBufs[3] = {
-	smilebitLogoBuf[1],
-	smilebitLogoBuf[2],
-	smilebitLogoBuf[3]
+MenuVertex * g_adxLogoVertices[3] = {
+	g_smilebitLogoVertices[1],
+	g_smilebitLogoVertices[2],
+	g_smilebitLogoVertices[3]
 };
 
 // Address: 0x0020D81C
-MenuVertex * legalLogoBufs[7] = {
-	dolbyLogoBuf[1],
-	dolbyLogoBuf[2],
-	dolbyLogoBuf[2],
-	dolbyLogoBuf[2],
-	dolbyLogoBuf[2],
-	dolbyLogoBuf[2],
+MenuVertex * g_legalLogoVertices[7] = {
+	g_dolbyLogoVertices[1],
+	g_dolbyLogoVertices[2],
+	g_dolbyLogoVertices[2],
+	g_dolbyLogoVertices[2],
+	g_dolbyLogoVertices[2],
+	g_dolbyLogoVertices[2],
 	0
 };

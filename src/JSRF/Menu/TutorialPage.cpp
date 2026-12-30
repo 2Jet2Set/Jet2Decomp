@@ -10,7 +10,7 @@ CTutorialPage, the page of the full garage menu with the tutorial entries.
 #include "../Sound/TrtSoundXbox.hpp"
 
 extern char ** g_tutorialLabels[5];
-extern char ** tutorialNames[5];
+extern char ** g_tutorialNames[5];
 // Positions (x, y, z) of the 13 entries
 extern D3DVECTOR g_tutorialPlaces[13];
 
@@ -123,7 +123,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		drawText(90.0f, 88.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_tutorialLabels[g_Language.Get()][this->selected]);
-		drawText(290.0f, 256.0f, 1.1f, 0xFF000000, 0.8f, 0.8f, tutorialNames[g_Language.Get()][this->selected]);
+		drawText(290.0f, 256.0f, 1.1f, 0xFF000000, 0.8f, 0.8f, g_tutorialNames[g_Language.Get()][this->selected]);
 	}
 	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;
@@ -391,7 +391,7 @@ char * g_tutorialNamesSpanish[13] = {
 };
 
 // Address: 0x002258FC
-char ** tutorialNames[5] = {
+char ** g_tutorialNames[5] = {
 	g_tutorialNamesJapanese,
 	g_tutorialNamesEnglish,
 	g_tutorialNamesFrench,

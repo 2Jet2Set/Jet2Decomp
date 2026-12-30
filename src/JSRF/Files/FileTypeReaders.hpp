@@ -56,9 +56,9 @@ struct CarObject {
 // The initializers of the enemies set modelFlags to a table with the flags of each of the models of that enemy
 // (see ParseEnemyDat)
 typedef void (FileManager::*EnemyInitializer)();
-extern EnemyInitializer enemyInitializers[24];
+extern EnemyInitializer g_enemyInitializers[24];
 extern int g_EnemySoundFileMap[24];
-extern char * enemyFilenames[24];
+extern char * g_enemyFilenames[24];
 extern int g_enemyEffectFiles[24];
 
 UINT GetReadAttempts();

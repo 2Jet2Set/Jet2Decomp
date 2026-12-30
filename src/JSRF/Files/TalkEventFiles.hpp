@@ -46,7 +46,7 @@ struct TalkEventMapping {
 	char * filename;
 	DWORD  roll;
 };
-extern TalkEventMapping talkEventMapping[301];
+extern TalkEventMapping g_talkEventMapping[301];
 UINT getTalkEventMappingIndex(UINT id);
 
 #endif

@@ -22,7 +22,7 @@ struct CharSelectCell {
 };
 
 extern CharSelectCell g_charSelectCells[24];
-extern char ** statNames[5];
+extern char ** g_statNames[5];
 
 // eGLOBAL_CHARACTERSELECTRESULT, 0 as long as the overlay is open
 enum eCHARACTERSELECTRESULT {

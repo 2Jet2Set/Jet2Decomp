@@ -1,13 +1,9 @@
-/* JSRF Decompilation: JSRF/data_0021C9E0.cpp
+/* JSRF Decompilation: JSRF/Hud/TrickNames.cpp
 Data only: the trick name tables (air, grind, invert) and what lies among them, in one object behind SharedTables: its strings
 follow that object's in .rdata.
 */
 
-#include "Menu/PauseScreen.hpp"
-
-
-
-#include <xtl.h>
+#include "TrickName.hpp"
 
 // Address: 0x0021C9E0
 char * g_airTrickNamesJapanese[76] = {
@@ -409,7 +405,7 @@ char * g_airTrickNamesSpanish[75] = {
 };
 
 // Address: 0x0021CFCC
-char ** airTrickNames[5] = {
+char ** g_airTrickNames[5] = {
 	g_airTrickNamesJapanese,
 	g_airTrickNamesEnglish,
 	g_airTrickNamesFrench,
@@ -787,7 +783,7 @@ char * g_grindTrickNamesSpanish[69] = {
 };
 
 // Address: 0x0021D554
-char ** grindTrickNames[5] = {
+char ** g_grindTrickNames[5] = {
 	g_grindTrickNamesJapanese,
 	g_grindTrickNamesEnglish,
 	g_grindTrickNamesFrench,
@@ -831,7 +827,7 @@ char * g_invertTrickNamesSpanish[3] = {
 };
 
 // Address: 0x0021D5A4
-char ** invertTrickNames[5] = {
+char ** g_invertTrickNames[5] = {
 	g_invertTrickNamesJapanese,
 	g_invertTrickNamesEnglish,
 	g_invertTrickNamesFrench,

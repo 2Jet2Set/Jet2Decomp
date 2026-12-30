@@ -37,8 +37,8 @@ enum eSTAGE {
 };
 
 // By language, then by stage number and by character
-extern char ** stageNames[5];
-extern char ** charNames[5];
+extern char ** g_stageNames[5];
+extern char ** g_charNames[5];
 
 // The camera of a stage's map: what it looks at, where it sits and its angles in degrees; the city map has its own
 extern D3DVECTOR g_stageCameraTargets[23];
@@ -59,9 +59,9 @@ extern int g_iJetFlagStageIds[13];
 
 // The portrait of the character that a stage unlocks, and the tags that come with some characters
 extern int g_iStageToCharIdArrayIndex[14];
-extern UINT tagIdsPoisonJam[5];
-extern UINT tagIdsImmortals[5];
-extern UINT tagIdsZeroBeat[5];
+extern UINT g_tagIdsPoisonJam[5];
+extern UINT g_tagIdsImmortals[5];
+extern UINT g_tagIdsZeroBeat[5];
 
 extern StageFlagRecord g_stageFlagRecords[23];
 
@@ -72,7 +72,7 @@ extern UINT g_charIconIds[24];
 extern int g_charPortraitIds[24];
 
 // By language: "has joined you" with the character's name, and the names of the ranks
-extern char * hasJoinedYou[5];
+extern char * g_hasJoinedYou[5];
 extern char ** g_lpszTestRunRankNames[5];
 
 // The scores of the ranks by rank, then by stage of the test run

@@ -85,8 +85,8 @@ inline int GraffitiPartKind(int id) {
 
 #include "../Mission/CProgress.hpp"
 
-extern char * tagNames_ja[140];
-extern char * tagNames_en[140];
+extern char * g_tagNamesJapanese[140];
+extern char * g_tagNamesEnglish[140];
 // By language, then by kind of tag; [7] and [8] are shown while it saves
 extern char ** g_pageCaptionRows[6];
 // By player and size

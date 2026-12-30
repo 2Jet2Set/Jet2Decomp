@@ -141,14 +141,14 @@ void CGraffitiPicker::DrawTagName(float alpha) {
 	}
 	switch ((UINT)g_Language.Get()) {
 	case eLANGUAGE_JA:
-		drawTextNow(240.0f, 172.0f, 1.0f, colour, 0.8f, 0.8f, tagNames_ja[menu->tagIndex]);
+		drawTextNow(240.0f, 172.0f, 1.0f, colour, 0.8f, 0.8f, g_tagNamesJapanese[menu->tagIndex]);
 		break;
 	case eLANGUAGE_EN:
 	case eLANGUAGE_FR:
 	case eLANGUAGE_DE:
 	case eLANGUAGE_ES:
 	case 5:
-		drawTextNow(240.0f, 172.0f, 1.0f, colour, 0.9f, 0.8f, tagNames_en[menu->tagIndex]);
+		drawTextNow(240.0f, 172.0f, 1.0f, colour, 0.9f, 0.8f, g_tagNamesEnglish[menu->tagIndex]);
 		break;
 	}
 }
@@ -192,7 +192,7 @@ void CGraffitiPicker::DrawPageCaption() {
 // CGraffitiPicker::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00226F40
-char * tagNames_ja[140] = {
+char * g_tagNamesJapanese[140] = {
 	"\203J\203C\203e\203\223\203K\203g\203}\203b\203^\203g\203L",
 	"\203V\203\203\203J\203V\203\203\203J\203u\203V\203\205\201[",
 	"\203w\203C\203Y",
@@ -336,7 +336,7 @@ char * tagNames_ja[140] = {
 };
 
 // Address: 0x00227170
-char * tagNames_en[140] = {
+char * g_tagNamesEnglish[140] = {
 	"When spinning stops...",
 	"Shake Shake",
 	"Haze",

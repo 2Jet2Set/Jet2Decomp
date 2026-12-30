@@ -61,7 +61,7 @@ inline CStageObjectManager * stageObjectManager();
 #include "../Core/KeyframeAnimation.hpp"
 #include "../Files/Language.hpp"
 #include "../Input/PadHost.hpp"
-extern ePLAYERCHARID charIds[32];
+extern ePLAYERCHARID g_charIds[32];
 
 // Resource::dwResId of a player's file, beside the number of the character
 enum {
@@ -4776,14 +4776,14 @@ void CMission::FillMissionStats(MissionStats * out) {
 
 // Address: 0x0004D5F0
 // Status: matching
-// Lists the unlocked characters around player 1's in the order of charIds: five upwards, beginning with it,
+// Lists the unlocked characters around player 1's in the order of g_charIds: five upwards, beginning with it,
 // and four downwards, each once. Returns their number.
 UINT CMission::CollectNearbyCharacters(ePLAYERCHARID * buf) {
 	UINT count = 0;
 	ePLAYERCHARID current = (ePLAYERCHARID)g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1);
 	UINT start;
 	for (start = 0; start < 32; start++) {
-		if (charIds[start] == current) {
+		if (g_charIds[start] == current) {
 			break;
 		}
 	}
@@ -4791,15 +4791,15 @@ UINT CMission::CollectNearbyCharacters(ePLAYERCHARID * buf) {
 	for (UINT n = 0; n < 5; n++) {
 		do {
 			up = (up + 1) & 0x1F;
-		} while (!g_SaveData.IsCharacterUnlocked(charIds[up]));
+		} while (!g_SaveData.IsCharacterUnlocked(g_charIds[up]));
 		UINT k;
 		for (k = 0; k < count; k++) {
-			if (buf[k] == charIds[up]) {
+			if (buf[k] == g_charIds[up]) {
 				break;
 			}
 		}
 		if (k == count) {
-			buf[count] = charIds[up];
+			buf[count] = g_charIds[up];
 			count++;
 		}
 	}
@@ -4807,15 +4807,15 @@ UINT CMission::CollectNearbyCharacters(ePLAYERCHARID * buf) {
 	for (UINT n = 0; n < 4; n++) {
 		do {
 			down = (down - 1) & 0x1F;
-		} while (!g_SaveData.IsCharacterUnlocked(charIds[down]));
+		} while (!g_SaveData.IsCharacterUnlocked(g_charIds[down]));
 		UINT k;
 		for (k = 0; k < count; k++) {
-			if (buf[k] == charIds[down]) {
+			if (buf[k] == g_charIds[down]) {
 				break;
 			}
 		}
 		if (k == count) {
-			buf[count] = charIds[down];
+			buf[count] = g_charIds[down];
 			count++;
 		}
 	}
@@ -6087,9 +6087,9 @@ void CMissionManager::DrawListDefault(unsigned phase) {
 			}
 			if (mgr->keyStringIndices[player] > 0) {
 				if (mgr->keyNumbers[player] != 0) {
-					wsprintf(buf, "Key Data(%s) %d", keyStrings[mgr->keyStringIndices[player]], mgr->keyNumbers[player]);
+					wsprintf(buf, "Key Data(%s) %d", g_keyStrings[mgr->keyStringIndices[player]], mgr->keyNumbers[player]);
 				} else {
-					wsprintf(buf, "Get Key Data(%s)", keyStrings[mgr->keyStringIndices[player]]);
+					wsprintf(buf, "Get Key Data(%s)", g_keyStrings[mgr->keyStringIndices[player]]);
 				}
 			} else {
 				wsprintf(buf, "Nothing");
@@ -7435,7 +7435,7 @@ void CCanCatchCamera::DrawListEvent(unsigned phase) {
 CResourceManager g_ResourceManager;
 
 // Address: 0x001F9808
-ePLAYERCHARID charIds[32] = {
+ePLAYERCHARID g_charIds[32] = {
 	ePLAYERCHARID_YOYO,
 	ePLAYERCHARID_GUM,
 	ePLAYERCHARID_CORN,

@@ -21,7 +21,7 @@ The tree links the way the original did: the game's objects against one library 
    - Members that nothing references: `src/CRI/adx_lsc.c` and `src/XDK/Xapi/compstr.c`, and the members that hold
      only unused functions (XAPI's lcompat, and the runtime's vswprint, vsnprint, wcsicmp, wcscat, towlower and
      iswctype). These stand by `// LinkBefore:` at places inside their library's run that were chosen for the fold.
-2. **XAPI's commons,** in one object (`src/XDK/Usb/data_0027DBC0.asm`). They should be tentative definitions in the
+2. **XAPI's commons,** in one object (`src/XDK/Xapi/commons.asm`). They should be tentative definitions in the
    members that own them, the way the runtime's and CRI's are written ([`.bss` and
    commons](layout.md#bss-and-commons)). The USB stack's two belong to pool and ohcd, which are C in the library and
    C++ here, as are the other six files of the OHCI driver. Two words of the run (0x27DCD0 and 0x27DCE4) have no known
@@ -173,8 +173,8 @@ MUSASHI's `.bss` has no word of `/Yl`, so the order of the objects is all that s
 - Variables of 4 to 16 bytes in `.bss` that no code reads, each defined in the object ahead of or behind it. An unused
   `static int x = 0;` keeps its slot where `static int x;` is dropped, so these were most likely statics declared and
   never used. The unread word behind each MUSASHI COM object count is one of these.
-- Data in a file named by its address, because the object that defines it isn't known: XAPI's commons of
-  [The release link](#the-release-link), `data_002653C4.c`, and the game's `data_XXXXXXXX` files ([Files](#files)).
+- Data whose object isn't known: XAPI's commons of [The release link](#the-release-link) and `data_002653C4.c`, the one
+  file that is named by its address.
 - Constants of a function the link throws away, held by an unreferenced select-any pointer: "%s %d", and 0.1f, 3.0f
   with a third ([Data inside an object](layout.md#data-inside-an-object)).
 - One constant of `.rdata` is aligned to 32, and the image doesn't show which
@@ -230,9 +230,9 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   three game views of MUSASHI's sound system whose slots are DWORD forwarders.
 - **Data kept as words:** ModelShaders.cpp's words, which may be real shader constants.
 - **Data-only files.** Some objects of the game hold tables and no code, and their files are named by what they hold
-  (the song titles, the pause screen's goals, the key names, the trick names in `data_0021C9E0.cpp`). A `data_XXXXXXXX`
-  file is one whose object isn't known. Whether CharacterGridMenu's move tables (`data_0020CC6C.cpp`) have code is open.
-  Nothing reads g_effectQuads' padding and g_unusedBuffer (0x20 bytes), and they have no known owner.
+  (the song titles, the pause screen's goals, the key names, the trick names in `Hud/TrickNames.cpp`). Which folder they
+  belong in is our choice, by who reads them. Whether CharacterGridMenu's move tables (`CharacterGridMoves.cpp`) have
+  code is open. Nothing reads g_effectQuads' padding and g_unusedBuffer (0x20 bytes), and they have no known owner.
 - **Object cuts that aren't proven.** Some files are split from the one ahead where the emitted order seems to end. A
   cut is proven only by a call forward across it, a shared exception handler block, or an order one file can't give
   ([Object boundaries](layout.md#object-boundaries)). From the lowest address: CacheCarEndingFiles and EventFiles,

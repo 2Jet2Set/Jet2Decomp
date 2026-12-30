@@ -136,7 +136,7 @@ void CResultCounters::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->setViewport(&viewport);
 		for (int i=0;i<this->count;i++) {
 			if (this->rows[i].state >= CounterRow::STATE_SHOWN) {
-				drawText(170.0f,g_resultRowY[i],1.1f,0xFFFFFFFF,1.0f,1.0f,charNames[g_Language.Get()][this->rows[i].character]);
+				drawText(170.0f,g_resultRowY[i],1.1f,0xFFFFFFFF,1.0f,1.0f,g_charNames[g_Language.Get()][this->rows[i].character]);
 			}
 		}
 		break;

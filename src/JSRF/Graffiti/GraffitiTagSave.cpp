@@ -54,7 +54,7 @@ TagExtent g_pictureExtents[5] = {
 };
 
 // Address: 0x00228598
-char * tagSaveImagePaths[5] = {
+char * g_tagSaveImagePaths[5] = {
 	"D:\\Media\\Mark\\SaveImageSS.xbx",
 	"D:\\Media\\Mark\\SaveImage_S.xbx",
 	"D:\\Media\\Mark\\SaveImage_M.xbx",
@@ -382,7 +382,7 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 	strcpy(end, g_saveImageName);
 	SetFileAttributes(path, FILE_ATTRIBUTE_NORMAL);
 	DeleteFile(path);
-	CopyFile(tagSaveImagePaths[tagSize], path, FALSE);
+	CopyFile(g_tagSaveImagePaths[tagSize], path, FALSE);
 	return 1;
 }
 

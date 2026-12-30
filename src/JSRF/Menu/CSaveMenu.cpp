@@ -39,16 +39,16 @@ void CSaveMenu::Exec0Default() {
 		if (Save()) {
 			this->noSaveFile = 0;
 			SetSlotsUsed(SOURCE_FILE);
-			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_SAVED], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
+			ShowMessage(g_ioMessages[g_Language.Get()][eIOMESSAGE_SAVED], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 		} else {
-			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_SAVEFAILED], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
+			ShowMessage(g_ioMessages[g_Language.Get()][eIOMESSAGE_SAVEFAILED], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 		}
 		this->state = STATE_MESSAGE;
 		this->counter++;
 		break;
 	case STATE_LOADS:
 		if (!LoadSlot(this->menus[eSAVEMENU_SLOTS].cursor)) {
-			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_LOADED], 120, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
+			ShowMessage(g_ioMessages[g_Language.Get()][eIOMESSAGE_LOADED], 120, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 			g_lpActMan->SetGlobal(eGLOBAL_GAMELOADED, 1);
 			for (int i = 0; i < 4; i++) {
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_CHARID_P1 + i), -1);
@@ -56,7 +56,7 @@ void CSaveMenu::Exec0Default() {
 			this->state = STATE_LOADED;
 			this->counter++;
 		} else {
-			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_CANTLOAD], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
+			ShowMessage(g_ioMessages[g_Language.Get()][eIOMESSAGE_CANTLOAD], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 			this->state = STATE_MESSAGE;
 			this->counter++;
 		}
@@ -130,19 +130,19 @@ void CSaveMenu::ConfirmItem() {
 			if (this->mode == eSAVEMODE_SAVE) {
 				int item = this->menus[eSAVEMENU_MEDIA].cursor;
 				if (item == 0) {
-					ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_SAVING], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
+					ShowMessage(g_ioMessages[g_Language.Get()][eIOMESSAGE_SAVING], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 					this->state = STATE_SAVES;
 				} else {
 					int header = item - 1;
 					// not reached, as only the hard disk can be chosen: Nop3Arg does nothing and leaves name unset
 					g_XboxSaveManager.Nop3Arg(header, (int)this->headers[header].saveName, name);
-					wsprintf(text, ioMessages[g_Language.Get()][eIOMESSAGE_SAVINGTOUNIT], name);
+					wsprintf(text, g_ioMessages[g_Language.Get()][eIOMESSAGE_SAVINGTOUNIT], name);
 					ShowMessage(text, -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 					this->state = STATE_SAVES;
 				}
 				this->counter = 0;
 			} else {
-				ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_LOADING], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
+				ShowMessage(g_ioMessages[g_Language.Get()][eIOMESSAGE_LOADING], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 				this->state = STATE_LOADS;
 				this->counter = 0;   // set in each arm: once behind them it compiles differently
 			}
@@ -859,7 +859,7 @@ char * saveScreenMessagesEs[11] = {
 };
 
 // Address: 0x001FBB68
-char ** saveScreenMessages[5] = {
+char ** g_saveScreenMessages[5] = {
 	saveScreenMessagesJa,
 	saveScreenMessagesEn,
 	saveScreenMessagesFr,
@@ -963,7 +963,7 @@ char * ioMessagesEs[15] = {
 };
 
 // Address: 0x001FBCA8
-char ** ioMessages[5] = {
+char ** g_ioMessages[5] = {
 	ioMessagesJa,
 	ioMessagesEn,
 	ioMessagesFr,

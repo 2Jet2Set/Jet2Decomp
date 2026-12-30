@@ -366,8 +366,8 @@ void CTextBoxTransmission::CopyRowText(int characterIndex) {
 				switch (src[1]) {
 				case 'P':
 				case 'p': {
-					int length = strlen(charNames[g_Language.Get()][g_portraitCharIds[characterIndex]]);
-					memcpy(dst, charNames[g_Language.Get()][g_portraitCharIds[characterIndex]], length);
+					int length = strlen(g_charNames[g_Language.Get()][g_portraitCharIds[characterIndex]]);
+					memcpy(dst, g_charNames[g_Language.Get()][g_portraitCharIds[characterIndex]], length);
 					dst += length;
 					src += 2;
 					break;

@@ -97,7 +97,7 @@ void CBestScoreRow::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		float labelWidth = TextStringWidth(0.65f, g_bestScoreRankLabels[this->row]);
 		drawText(320.0f - labelWidth, (float)this->row * 55.2f + 128.5f, 1.1f, 0xFFFFFFFF, 0.65f, 0.65f, g_bestScoreRankLabels[this->row]);
-		drawText(340.0f, (float)this->row * 55.2f + 102.0f, 1.1f, 0xFF000000, 0.65f, 0.65f, charNames[g_Language.Get()][this->character]);
+		drawText(340.0f, (float)this->row * 55.2f + 102.0f, 1.1f, 0xFF000000, 0.65f, 0.65f, g_charNames[g_Language.Get()][this->character]);
 		if (this->kind != eTESTRUN_TECH) {
 			wsprintf(text, "%02d:%02d:%02d", this->minutes, this->seconds, this->hundredths);
 			float scoreWidth = TextStringWidth(0.65f, text);

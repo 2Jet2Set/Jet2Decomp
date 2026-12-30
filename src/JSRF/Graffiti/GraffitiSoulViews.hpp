@@ -10,7 +10,7 @@ The cameras that show a graffiti soul which appears and one that is taken.
 #include <xtl.h>
 
 // The full screen, the viewport of each view
-extern D3DRECT fullscreenViewport;
+extern D3DRECT g_fullscreenViewport;
 
 // The view of a graffiti soul that appears (vtable 0x001CA5F0): the camera flies from cameraPos1 to
 // cameraPos2, looking at the soul, and stays there for a moment.

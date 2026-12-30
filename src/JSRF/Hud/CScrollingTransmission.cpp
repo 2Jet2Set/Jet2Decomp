@@ -360,8 +360,8 @@ float CScrollingTransmission::CopyRowText(int characterIndex) {
 			switch (src[1]) {
 			case 'P':
 			case 'p': {
-				int length = strlen(charNames[g_Language.Get()][g_portraitCharIds[characterIndex]]);
-				char * p = charNames[g_Language.Get()][g_portraitCharIds[characterIndex]];
+				int length = strlen(g_charNames[g_Language.Get()][g_portraitCharIds[characterIndex]]);
+				char * p = g_charNames[g_Language.Get()][g_portraitCharIds[characterIndex]];
 				float nameWidth = 0.0f;
 				while (*p != 0) {
 					UINT u = *p & 0xFF;
@@ -373,7 +373,7 @@ float CScrollingTransmission::CopyRowText(int characterIndex) {
 						p += 2;
 					}
 				}
-				memcpy(dst, charNames[g_Language.Get()][g_portraitCharIds[characterIndex]], length);
+				memcpy(dst, g_charNames[g_Language.Get()][g_portraitCharIds[characterIndex]], length);
 				width = nameWidth + width;
 				dst += length;
 				src += 2;

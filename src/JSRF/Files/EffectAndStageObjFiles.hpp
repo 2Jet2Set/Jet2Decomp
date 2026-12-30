@@ -103,6 +103,6 @@ struct StageObjFile {
 #include "TalkEventFiles.hpp"
 extern char * g_grfFileNames[175];
 extern char * g_titleFileNames[6];
-extern char * logoFilenames[6];
+extern char * g_logoFilenames[6];
 
 #endif

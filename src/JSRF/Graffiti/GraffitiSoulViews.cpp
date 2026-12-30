@@ -31,7 +31,7 @@ CGraffitiSoulSpawnView::CGraffitiSoulSpawnView(CActBase * lpParent, eACTID ActID
 	this->rollStart = DEG(13.7);
 	this->rollEnd = -DEG(17.6);
 
-	this->m_Viewport = fullscreenViewport;
+	this->m_Viewport = g_fullscreenViewport;
 
 	this->progress = 0.0f;
 	this->progressStep = 1.0f / 90.0f;
@@ -112,7 +112,7 @@ void CGraffitiSoulSpawnView::DrawListFreezeCam(unsigned phase) {
 // Status: matching
 CGraffitiSoulCollectView::CGraffitiSoulCollectView(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWORD dwSoulID) :
 	CDrawBase(lpParent, ActID, Flags) {
-	this->m_Viewport    = fullscreenViewport;
+	this->m_Viewport    = g_fullscreenViewport;
 	this->m_lpvMiscFile = FileGet(eFILETYPE_MISC, 0, eMISCDATA_CAMERAMOTION, 0);
 	this->animFrame      = 0;
 	this->soundPlayed      = 0;
@@ -222,7 +222,7 @@ int g_soulIdToStageIndex[286] = {
 };
 
 // Address: 0x001F90B0
-D3DRECT fullscreenViewport = { 0, 0, 640, 480 };
+D3DRECT g_fullscreenViewport = { 0, 0, 640, 480 };
 
 // Address: 0x00042A30
 // Status: matching

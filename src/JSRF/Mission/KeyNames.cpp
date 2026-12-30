@@ -18,7 +18,7 @@ char * g_modeNames[8] = {
 };
 
 // Address: 0x0020CF40
-char * keyStrings[26] = {
+char * g_keyStrings[26] = {
 	"Non",
 	"Beat",
 	"Corn",
