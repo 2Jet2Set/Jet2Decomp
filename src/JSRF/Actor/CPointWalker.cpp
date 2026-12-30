@@ -37,7 +37,7 @@ void CPointWalker::PlaceAtStart() {
 	toNext.x = next.x - this->position.x;
 	toNext.y = next.y - this->position.y;
 	toNext.z = next.z - this->position.z;
-	g_missionGeometry->TurnTowards(&this->owner->angles.x, &toNext, 0x8000);
+	g_missionGeometry->TurnTowards(&this->owner->angles.x, &toNext, DEG(180));
 	this->turnSpeed = 0;
 	this->state = STATE_WAIT_FOR_PLAYER;
 	this->light = g_lightStack.LightValue(&this->owner->position, -1);

@@ -1111,7 +1111,7 @@ static int DirectionYaw(D3DVECTOR * direction) {
 	float dot = vDot(&flat, &forward);
 	int angle = ACos(dot);
 	if (flat.x > 0.0f) {
-		return 0x10000 - angle;
+		return DEG(360) - angle;
 	}
 	return angle;
 }

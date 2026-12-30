@@ -33,9 +33,9 @@ CPauseMap::CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->target.x = g_stageCameraTargets[this->stageNumber].x;
 	this->target.y = g_stageCameraTargets[this->stageNumber].y;
 	this->target.z = g_stageCameraTargets[this->stageNumber].z;
-	this->angles[0] = (int)(g_stageCameraAngles[this->stageNumber].x * (65536.0f / 360.0f));
-	this->angles[1] = (int)(g_stageCameraAngles[this->stageNumber].y * (65536.0f / 360.0f));
-	this->angles[2] = (int)(g_stageCameraAngles[this->stageNumber].z * (65536.0f / 360.0f));
+	this->angles[0] = DEG(g_stageCameraAngles[this->stageNumber].x);
+	this->angles[1] = DEG(g_stageCameraAngles[this->stageNumber].y);
+	this->angles[2] = DEG(g_stageCameraAngles[this->stageNumber].z);
 	this->offset.x = -32.0f;
 	this->offset.y = 24.0f;
 	this->offset.z = 42.0f;
@@ -263,7 +263,7 @@ void CPauseMap::DrawPath() {
 		if (this->sprites[eMAPSPRITE_ARROW] != NULL) {
 			PushMatrix();
 			TranslateCoord(&this->path[this->pathIndex]);
-			RotateY(angle + 0x8000);
+			RotateY(angle + DEG(180));
 			float s = this->scale * 0.7f;
 			Scale(s, s, s);
 			this->sprites[eMAPSPRITE_ARROW]->Draw(NULL, 0.0f);

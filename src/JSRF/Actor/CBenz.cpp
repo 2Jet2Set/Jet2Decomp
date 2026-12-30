@@ -121,7 +121,7 @@ void CBenz::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position);
 	switch (phase) {
 	case eDRAWPHASE_SORTED1: {
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		CLayeredModel * model;
@@ -158,7 +158,7 @@ void CBenz::Draw(unsigned phase) {
 		if (this->visibility != eVISIBILITY_NEAR && this->visibility != eVISIBILITY_MIDDLE) {
 			return;
 		}
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		TranslateY(-2.0f);
@@ -175,7 +175,7 @@ void CBenz::DrawFreezeCam(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_SORTED1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		PointWalkParams * params = this->params;
@@ -196,7 +196,7 @@ void CBenz::DrawFreezeCam(unsigned phase) {
 	case eDRAWPHASE_SHADOWINCR1:
 	case eDRAWPHASE_SHADOWDECR1:
 		if (this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE) {
-			RotateY(this->owner->angles.y + 0x8000);
+			RotateY(this->owner->angles.y + DEG(180));
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
 			this->models[1]->Draw(0, 0);
@@ -298,7 +298,7 @@ void CBenz::BlowUp() {
 		this->state = STATE_REMOVE;
 		PushMatrix();
 		TranslateCoord(&this->owner->position);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		SpawnFadingModel(eFADINGMODEL_BENZ);

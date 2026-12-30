@@ -23,7 +23,7 @@ CVersusTagCamera::~CVersusTagCamera() {
 // Draws the children with the camera fixed on the tags, under a light from the right and a grey ambient.
 void CVersusTagCamera::DrawListDefault(unsigned phase) {
 	g_pMGameGLInterface->setViewport(&g_versusViewport);
-	g_pMGameGLInterface->SetProjection(0x18E3, 1.0f, 20000.0f);
+	g_pMGameGLInterface->SetProjection(DEG(35), 1.0f, 20000.0f);
 	LookAt(&this->eye, &this->target, 0);
 	g_lightStack.LoadLightSettings(&this->target);
 	LightSettings part;
@@ -53,7 +53,7 @@ void CVersusTagCamera::InitView() {
 	this->target.y = 0.0f;
 	this->target.z = 3000.0f;
 	g_pMGameGLInterface->setViewport(&g_versusViewport);
-	g_pMGameGLInterface->SetProjection(0x18E3, 1.0f, 20000.0f);
+	g_pMGameGLInterface->SetProjection(DEG(35), 1.0f, 20000.0f);
 	LookAt(&this->eye, &this->target, 0);
 }
 

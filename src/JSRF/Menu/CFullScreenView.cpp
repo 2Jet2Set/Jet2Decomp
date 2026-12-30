@@ -59,7 +59,7 @@ CFullScreenView::~CFullScreenView() {
 // The viewport of the object, the projection, the camera, then the children.
 void CFullScreenView::DrawListDefault(unsigned phase) {
 	g_pMGameGLInterface->setViewport(&this->m_Viewport);
-	g_pMGameGLInterface->SetProjection(0x3555, 1.0f, 4000.0f);
+	g_pMGameGLInterface->SetProjection(DEG(75), 1.0f, 4000.0f);
 	LookAt(&this->cameraPosition, &this->cameraTarget, 0);
 	g_lpActMan->DrawChildren();
 }

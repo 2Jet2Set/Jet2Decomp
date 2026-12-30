@@ -6644,7 +6644,7 @@ void CharPreviewTexture::Exec0Default() {
 		in.target.x = 0.0f;
 		in.target.y = 0.0f;
 		in.target.z = 1.0f;
-		in.roll    = 0x3555;
+		in.roll    = DEG(75);
 		in.fov    = 0;
 		if (lpMiscFile != NULL) {
 			SampleCameraAnim(&in, (CameraAnim *)lpMiscFile, cameraFrame, &out);
@@ -6696,7 +6696,7 @@ void CharPreviewView::Exec0Default() {
 		in.target.x = 0.0f;
 		in.target.y = 0.0f;
 		in.target.z = 1.0f;
-		in.roll    = 0x3555;
+		in.roll    = DEG(75);
 		in.fov    = 0;
 		if (lpMiscFile != NULL) {
 			SampleCameraAnim(&in, (CameraAnim *)lpMiscFile, cameraFrame, &out);
@@ -6759,7 +6759,7 @@ void CharPreviewView::Exec1Default() {
 				cameraTarget.x = target.x;
 				cameraTarget.y = target.y;
 				cameraTarget.z = target.z;
-				cameraFov    = 0x3555;
+				cameraFov    = DEG(75);
 				cameraRoll    = 0;
 			}
 		}
@@ -6851,7 +6851,7 @@ void CSelectedCharCamera::Exec0Default() {
 		TranslateCoord(&subject->position);
 		RotateX(subject->drawAngles[0]);
 		RotateZ(subject->drawAngles[2]);
-		RotateY(subject->drawAngles[1] + 0x8000);
+		RotateY(subject->drawAngles[1] + DEG(180));
 		CameraAnim * path = subject->cameraAnimations[0];
 		in.position.x  = 0.0f;
 		in.position.y  = 0.0f;
@@ -6859,7 +6859,7 @@ void CSelectedCharCamera::Exec0Default() {
 		in.target.x = 0.0f;
 		in.target.y = 0.0f;
 		in.target.z = 1.0f;
-		in.roll    = 0x3555;
+		in.roll    = DEG(75);
 		in.fov    = 0;
 		if (path != NULL) {
 			SampleCameraAnim(&in, path, cameraFrame, &out);
@@ -6937,7 +6937,7 @@ void CCanThrow::Exec0Event() {
 					TranslateCoord(&subject->position);
 					RotateX(subject->drawAngles[0]);
 					RotateZ(subject->drawAngles[2]);
-					RotateY(subject->drawAngles[1] + 0x8000);
+					RotateY(subject->drawAngles[1] + DEG(180));
 					TransformNormal(&velocity, &up);
 					PopMatrix();
 					new CThrownCan(this, childActID, eACTFLAG_NONE, &position, &velocity, subject->drawAngles);
@@ -6988,7 +6988,7 @@ CThrownCan::~CThrownCan() {
 // Status: matching
 void CThrownCan::Exec0Event() {
 	vAdd(&position, &velocity);
-	spin[0] += 0xE38;
+	spin[0] += DEG(20);
 }
 
 // Address: 0x00050CC0
@@ -7031,14 +7031,14 @@ void CCanThrowCamera::DrawListEvent(unsigned phase) {
 			TranslateCoord(&subject->position);
 			RotateX(subject->drawAngles[0]);
 			RotateZ(subject->drawAngles[2]);
-			RotateY(subject->drawAngles[1] + 0x8000);
+			RotateY(subject->drawAngles[1] + DEG(180));
 			D3DVECTOR offset = { 0.0f, 18.0f, 40.0f };
 			TransformVertex(&cameraPosition, &offset);
 			cameraTarget.x = subject->attachPointsWorld[3].x;
 			cameraTarget.y = subject->attachPointsWorld[3].y;
 			cameraTarget.z = subject->attachPointsWorld[3].z;
-			cameraFov = 0x2000;
-			cameraRoll = 0xAAA;
+			cameraFov = DEG(45);
+			cameraRoll = DEG(15);
 			PopMatrix();
 			CThrownCan * projectile = (CThrownCan *)g_lpActMan->GetAction(parent->childActID);
 			if (projectile != NULL) {
@@ -7095,7 +7095,7 @@ CCanFlight::~CCanFlight() {
 // Status: matching
 // The can rises, slows down and spins.
 void CCanFlight::Exec0Event() {
-	spin[0] += 0xE38;
+	spin[0] += DEG(20);
 	height += speed;
 	speed -= 0.0038580247f;
 }
@@ -7149,7 +7149,7 @@ void CCanFlightCamera::Exec1Event() {
 	in.target.x = 0.0f;
 	in.target.y = 0.0f;
 	in.target.z = 1.0f;
-	in.roll    = 0x3555;
+	in.roll    = DEG(75);
 	in.fov    = 0;
 	if (miscFile != NULL) {
 		SampleCameraAnim(&in, (CameraAnim *)miscFile, frame, &out);
@@ -7281,13 +7281,13 @@ void CFallingCan::Exec0Event() {
 			TranslateCoord(&subject->position);
 			RotateX(subject->drawAngles[0]);
 			RotateZ(subject->drawAngles[2]);
-			RotateY(subject->drawAngles[1] + 0x8000);
+			RotateY(subject->drawAngles[1] + DEG(180));
 			D3DVECTOR offset = { 0.5f, 17.0f, 0.0f };
 			TransformVertex(&goal, &offset);
 		}
 	}
 	float inverse = 1.0f / duration;
-	spin[0] += 0xE38;
+	spin[0] += DEG(20);
 	position.x = t * ((goal.x - start.x) * inverse) + start.x;
 	position.y = t * ((goal.y - start.y) * inverse) + start.y;
 	position.z = t * ((goal.z - start.z) * inverse) + start.z;
@@ -7337,14 +7337,14 @@ void CCanCatchCamera::Exec1Event() {
 			TranslateCoord(&subject->position);
 			RotateX(subject->drawAngles[0]);
 			RotateZ(subject->drawAngles[2]);
-			RotateY(subject->drawAngles[1] + 0x8000);
+			RotateY(subject->drawAngles[1] + DEG(180));
 			D3DVECTOR offset = { 0.0f, 18.0f, 40.0f };
 			TransformVertex(&cameraPosition, &offset);
 			cameraTarget.x = subject->attachPointsWorld[3].x;
 			cameraTarget.y = subject->attachPointsWorld[3].y;
 			cameraTarget.z = subject->attachPointsWorld[3].z;
-			cameraFov = 0x2000;
-			cameraRoll = 0xAAA;
+			cameraFov = DEG(45);
+			cameraRoll = DEG(15);
 			PopMatrix();
 			CFallingCan * projectile = (CFallingCan *)g_lpActMan->GetAction(parent->childActID);
 			if (projectile != NULL) {

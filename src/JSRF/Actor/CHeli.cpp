@@ -52,7 +52,7 @@ static TagData g_heliTag = {
 
 // Address: 0x00217D10
 static PointWalkParams g_heliParams = {
-	0.027777778f, 0.027777778f, 0.027777778f, 300.0f, 700.0f, 1000.0f, 30.0f, 0x16C, 1.3333334f, 5, 250.0f
+	0.027777778f, 0.027777778f, 0.027777778f, 300.0f, 700.0f, 1000.0f, 30.0f, DEG(2), 1.3333334f, 5, 250.0f
 };
 
 // Address: 0x00217D3C
@@ -472,7 +472,7 @@ BOOL CHeli::TurnTowardPoint(int * angles, float distance, D3DVECTOR * direction)
 		return TRUE;
 	}
 	int target[3];
-	g_missionGeometry->TurnTowards(target, direction, 0x8000);
+	g_missionGeometry->TurnTowards(target, direction, DEG(180));
 	int turnA = g_missionGeometry->AngleDifference(angles[0], target[0]);
 	int turnB = g_missionGeometry->AngleDifference(angles[1], target[1]);
 	turnA = max(turnA, -turnA);
@@ -512,13 +512,13 @@ void CHeli::AimGunAtPlayer() {
 	PopMatrix();
 	float ground = FSqrt(direction.x * direction.x + direction.z * direction.z);
 	int angle = ATan(direction.y, ground);
-	this->gunPitch = g_missionGeometry->MoveAngleTowards(this->gunPitch, -angle, 0xB6);
-	if (this->gunPitch > 0x2000) {
+	this->gunPitch = g_missionGeometry->MoveAngleTowards(this->gunPitch, -angle, DEG(1));
+	if (this->gunPitch > DEG(45)) {
 		// the sum in a variable, else it compiles differently
 		int lowered = -0x2000 - ATan(ground, direction.y);
-		this->gunTilt = g_missionGeometry->MoveAngleTowards(this->gunTilt, -lowered, 0xB6);
+		this->gunTilt = g_missionGeometry->MoveAngleTowards(this->gunTilt, -lowered, DEG(1));
 	} else {
-		this->gunTilt = g_missionGeometry->MoveAngleTowards(this->gunTilt, 0, 0xB6);
+		this->gunTilt = g_missionGeometry->MoveAngleTowards(this->gunTilt, 0, DEG(1));
 	}
 }
 

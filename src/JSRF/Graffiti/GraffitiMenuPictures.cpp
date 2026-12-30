@@ -168,7 +168,7 @@ void CGraffitiMenu::DrawSavedLayer(int index) {
 		if (entry->id >= 0) {
 			PushMatrix();
 			this->DrawPart(entry, &this->layerViews[index]);
-			g_pMGameGLInterface->SetProjection(0x18E3, 1.0f, 20000.0f);
+			g_pMGameGLInterface->SetProjection(DEG(35), 1.0f, 20000.0f);
 			PopMatrix();
 		}
 		entry++;

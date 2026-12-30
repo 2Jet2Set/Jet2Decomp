@@ -169,7 +169,7 @@ CSearchLight::CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Pa
 	if (((CMissionObject *)this->m_lpParent)->flags & eOBJECTFLAG_TAGGABLE) {
 		PushMatrix();
 		TranslateCoord(&this->position);
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->tag = g_lpTagManager.AddTag(&g_searchLightTag, -1, -1, TRUE, 0.1f, eTAGTARGET_ENEMY, this->m_ActID, -1);
@@ -231,7 +231,7 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 			this->releasePoint = 0;
 		}
 		g_missionGeometry->UpdatePointSprite(this->point);
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		CLayeredModel * model;
@@ -275,7 +275,7 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 		if (this->flags & eMEMBERFLAG_BEATEN) {
 			return;
 		}
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->models[4]->Draw(this->animations[2], this->glowFrame);
@@ -297,7 +297,7 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 		this->m_fZ = this->sphere.centre.z;
 		break;
 	case eDRAWPHASE_SORTED2: {
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		CLayeredModel * model;
@@ -456,7 +456,7 @@ void CSearchLight::Exec0Default() {
 	this->distance = vDist(&this->position, &g_missionPlayer->playerPosition);
 	PushIdentityMatrix();
 	TranslateCoord(&this->position);
-	RotateY(this->angles.y + 0x8000);
+	RotateY(this->angles.y + DEG(180));
 	RotateX(this->angles.x);
 	RotateZ(this->angles.z);
 	this->models[0]->Animate(this->pose, 0.0f);
@@ -500,7 +500,7 @@ void CSearchLight::Sweep() {
 		}
 		this->target = this->points[this->index];
 	} else {
-		if (max(turn, -turn) < 0x888) {
+		if (max(turn, -turn) < DEG(12)) {
 			this->turnSpeed--;
 			if (this->turnSpeed < 0xF) {
 				this->turnSpeed = 0xF;
@@ -527,7 +527,7 @@ void CSearchLight::ShootAtPlayer() {
 		D3DVECTOR direction = g_missionPlayer->olderPositionCopy;
 		PushMatrix();
 		TranslateCoord(&this->position);
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->models[0]->Animate(this->pose, 0.0f);
@@ -551,7 +551,7 @@ void CSearchLight::ShootAtPlayer() {
 int CSearchLight::TurnToTarget() {
 	PushMatrix();
 	TranslateCoord(&this->position);
-	RotateY(this->angles.y + 0x8000);
+	RotateY(this->angles.y + DEG(180));
 	RotateX(this->angles.x);
 	RotateZ(this->angles.z);
 	this->models[0]->Animate(0, 0);
@@ -571,19 +571,19 @@ int CSearchLight::TurnToTarget() {
 	int tilt;
 	if (direction.y > 0.0f) {
 		tilt = ATan(direction.y, FSqrt(direction.x * direction.x + direction.z * direction.z));
-		if (tilt > 0x2000) {
-			tilt = 0x2000;
+		if (tilt > DEG(45)) {
+			tilt = DEG(45);
 		}
 	} else if (direction.y < 0.0f) {
 		tilt = ATan(direction.y, FSqrt(direction.x * direction.x + direction.z * direction.z));
-		if (tilt < -0x2000) {
-			tilt = -0x2000;
+		if (tilt < -DEG(45)) {
+			tilt = -DEG(45);
 		}
 	} else {
 		tilt = 0;
 	}
 	this->tilt = g_missionGeometry->MoveAngleTowards(this->tilt, tilt, this->turnSpeed);
-	int turn = (short)(ATan(direction.x, direction.z) - 0x8000);
+	int turn = (short)(ATan(direction.x, direction.z) - DEG(180));
 	this->turn = (short)g_missionGeometry->MoveAngleTowards(this->turn, turn, this->turnSpeed);
 	return turn - this->turn;
 }

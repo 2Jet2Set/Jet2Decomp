@@ -614,7 +614,7 @@ void CMysteryTapeCollectView::Exec0FreezeCam() {
 	TranslateCoord(&player->position);
 	RotateX(player->drawAngles[0]);
 	RotateZ(player->drawAngles[2]);
-	RotateY(player->drawAngles[1] + 0x8000);
+	RotateY(player->drawAngles[1] + DEG(180));
 
 	void * file = this->m_lpvMiscFile;
 	in.position.x  = 0.0f;
@@ -623,7 +623,7 @@ void CMysteryTapeCollectView::Exec0FreezeCam() {
 	in.target.x = 0.0f;
 	in.target.y = 0.0f;
 	in.target.z = 1.0f;
-	in.roll    = 0x3555;   // a defect: swapped with fov, seen only without a file
+	in.roll    = DEG(75);   // a defect: swapped with fov, seen only without a file
 	in.fov    = 0;
 	if (file != NULL) {
 		SampleCameraAnim(&in, (CameraAnim *)file, this->animFrame, &out);

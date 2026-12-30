@@ -62,7 +62,7 @@ CFlyingModel::CFlyingModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->alpha = 1.0f;
 	this->counter = 0;
 	this->flags = 0;
-	this->speed = 0x1555;
+	this->speed = DEG(30);
 	switch (modelKind) {
 	case 1:
 		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 1);
@@ -198,7 +198,7 @@ void CFlyingModel::MoveAlongCurve() {
 		this->scale[2] = this->t + 1.0f;
 		break;
 	case STATE_START:
-		this->speed = 0x1555;
+		this->speed = DEG(30);
 		break;
 	}
 }
@@ -295,7 +295,7 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 				TransformVertex(&this->position, &origin);
 				g_pMGameGLInterface->ProjectToScreen(screen, &this->position);
 				PopMatrix();
-				g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
+				g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
 				float dir[2];
 				dir[0] = Cos((int)(this->throwAngle * 182.04444885f)) * 50.0f;
 				dir[1] = Sin((int)(this->throwAngle * 182.04444885f)) * 50.0f;
@@ -322,7 +322,7 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 					__declspec(align(16)) D3DVECTOR4 point;
 					D3DMATRIX matrix;
 					this->curve->GetPoint(&point, this->t);
-					g_pMGameGLInterface->SetProjection(0x2AAA, 1.0f, 4000.0f);
+					g_pMGameGLInterface->SetProjection(DEG(60), 1.0f, 4000.0f);
 					PushIdentityMatrix();
 					TranslateCoord(&this->offset);
 					origin.x = point.x * 0.1f;
@@ -338,7 +338,7 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 					if (this->model2 != NULL) {
 						owner->AddModel(this->model2, &matrix, 0, -23.0f, -1);
 					}
-					g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
+					g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
 					PopMatrix();
 				}
 			}

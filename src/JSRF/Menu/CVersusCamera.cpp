@@ -24,7 +24,7 @@ CVersusCamera::~CVersusCamera() {
 // Sets the viewport and the projection and the camera of the menu, resets the light, then draws the children.
 void CVersusCamera::DrawListDefault(unsigned drawPass) {
 	g_pMGameGLInterface->setViewport(&g_menuViewport);
-	g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
+	g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
 	LookAt(&this->from, &this->to, 0);
 	g_lightStack.LoadLightSettings(&this->to);
 	LightSettings part;
@@ -53,7 +53,7 @@ void CVersusCamera::ResetView() {
 	this->to.y = 0.0f;
 	this->to.z = 3000.0f;
 	g_pMGameGLInterface->setViewport(&g_menuViewport);
-	g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
+	g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
 	LookAt(&this->from, &this->to, 0);
 }
 

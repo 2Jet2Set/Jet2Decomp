@@ -39,11 +39,11 @@ MissionPlayerState::~MissionPlayerState() {
 // The heading of the light at g_lightStack.currentPart, a half turn on.
 void MissionPlayerState::SetLightAngle() {
 	if (g_lightStack.currentPart->rotationDirection.z != 0.0f) {
-		this->lightAngle = ATan(g_lightStack.currentPart->rotationDirection.x, g_lightStack.currentPart->rotationDirection.z) + 0x8000;
+		this->lightAngle = ATan(g_lightStack.currentPart->rotationDirection.x, g_lightStack.currentPart->rotationDirection.z) + DEG(180);
 	} else if (g_lightStack.currentPart->rotationDirection.x > 0.0f) {
-		this->lightAngle = -0x4000;
+		this->lightAngle = -DEG(90);
 	} else if (g_lightStack.currentPart->rotationDirection.x < 0.0f) {
-		this->lightAngle = 0x4000;
+		this->lightAngle = DEG(90);
 	} else {
 		this->lightAngle = 0;
 	}

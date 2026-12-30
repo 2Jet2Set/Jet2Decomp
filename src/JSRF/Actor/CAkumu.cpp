@@ -89,7 +89,7 @@ void CAkumu::LateUpdate() {
 	if (this->point != -1) {
 		PushMatrix();
 		TranslateCoord(&this->owner->position);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		ProportionalScale(2.0f);
 		this->models[0]->Animate(this->pose1, 0.0f);
 		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
@@ -122,7 +122,7 @@ void CAkumu::LateUpdate() {
 // Draws the model for the number of hits with its face, hands and cloths, and the shadow in the second layer.
 void CAkumu::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	ProportionalScale(2.0f);
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1: {
@@ -187,7 +187,7 @@ void CAkumu::Draw(unsigned phase) {
 // As Draw, without the tag and the lock-on point.
 void CAkumu::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	ProportionalScale(2.0f);
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1: {
@@ -251,7 +251,7 @@ void CAkumu::Punch() {
 	D3DVECTOR place;
 	PushMatrix();
 	TranslateCoord(&this->owner->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	ProportionalScale(2.0f);
 	this->models[0]->Animate(this->pose1, 0.0f);
 	this->models[0]->LoadMeshMatrix(eBONE_RIGHTHAND);
@@ -492,8 +492,8 @@ void CAkumu::TurnToward(D3DVECTOR * target) {
 	D3DVECTOR direction;
 	int angles[3];
 	vDiff(&direction, target, &this->owner->position);
-	g_missionGeometry->TurnTowards(angles, &direction, 0x8000);
-	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, angles[1], 0x222);
+	g_missionGeometry->TurnTowards(angles, &direction, DEG(180));
+	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, angles[1], DEG(3));
 	g_missionGeometry->AngleDifference(angles[1], this->angle);
 }
 
@@ -750,7 +750,7 @@ void CAkumu::Update() {
 	this->PoseModel();
 	PushIdentityMatrix();
 	TranslateCoord(&this->owner->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	ProportionalScale(2.0f);
 	CModel * model = this->models[0];
 	model->Animate(this->pose1, 0.0f);
@@ -872,7 +872,7 @@ void CAkumu::WindUpPunch() {
 		this->animationState = ANIMATION_PUNCH;
 		PushMatrix();
 		TranslateCoord(&this->owner->position);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		ProportionalScale(2.0f);
 		this->models[0]->Animate(this->pose1, 0.0f);
 		this->models[0]->LoadMeshMatrix(eBONE_RIGHTHAND);
@@ -905,7 +905,7 @@ void CAkumu::StartTrail() {
 		this->counter = 0;
 		PushIdentityMatrix();
 		TranslateCoord(&this->owner->position);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		ProportionalScale(2.0f);
 		this->models[0]->Animate(this->pose1, 0.0f);
 		this->models[0]->LoadMeshMatrix(eBONE_HEAD);
@@ -927,7 +927,7 @@ void CAkumu::ChargeTrail() {
 	D3DVECTOR place;
 	PushIdentityMatrix();
 	TranslateCoord(&this->owner->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	ProportionalScale(2.0f);
 	this->models[0]->Animate(this->pose1, 0.0f);
 	this->models[0]->LoadMeshMatrix(eBONE_HEAD);
@@ -968,7 +968,7 @@ void CAkumu::FireTrail() {
 		D3DVECTOR place;
 		PushIdentityMatrix();
 		TranslateCoord(&this->owner->position);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		ProportionalScale(2.0f);
 		this->models[0]->Animate(this->pose1, 0.0f);
 		this->models[0]->LoadMeshMatrix(eBONE_HEAD);
@@ -1040,7 +1040,7 @@ void CAkumu::ChargeBlast() {
 		this->animationState = ANIMATION_FIRE_BLAST;
 		PushIdentityMatrix();
 		TranslateCoord(&this->owner->position);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		ProportionalScale(2.0f);
 		this->models[0]->Animate(this->pose1, 0.0f);
 		this->models[0]->LoadMeshMatrix(eBONE_WAIST);

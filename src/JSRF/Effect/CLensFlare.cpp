@@ -72,8 +72,8 @@ CLensFlare::CLensFlare(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWOR
 	this->elements[2] = g_flareElements[2];
 	this->vertices = new FlareVertex[3];
 	memset(this->vertices, 0, sizeof(FlareVertex) * 3);
-	this->cosFadeStart = Cos(0x271C);
-	this->cosFadeEnd = Cos(0x38E3);
+	this->cosFadeStart = Cos(DEG(55));
+	this->cosFadeEnd = Cos(DEG(80));
 	this->filesPending = TRUE;
 }
 

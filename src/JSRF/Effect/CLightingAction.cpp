@@ -69,9 +69,9 @@ void CLightingAction::SetLightVectors() {
 	if (this->lightDirectionRaw.y != 0.0f) {
 		angleXY = -ATan(lightDirectionRaw->x, this->lightDirectionRaw.y);
 	} else if (lightDirectionRaw->x > 0.0f) {
-		angleXY = -0x4000;
+		angleXY = -DEG(90);
 	} else if (lightDirectionRaw->x < 0.0f) {
-		angleXY = 0x4000;
+		angleXY = DEG(90);
 	} else {
 		angleXY = 0;
 	}
@@ -80,9 +80,9 @@ void CLightingAction::SetLightVectors() {
 	if (lightDirectionTransformed.z != 0.0f) {
 		angleXZ = ATan(lightDirectionTransformed.x, lightDirectionTransformed.z);
 	} else if (lightDirectionTransformed.x > 0.0f) {
-		angleXZ = 0x4000;
+		angleXZ = DEG(90);
 	} else if (lightDirectionTransformed.x < 0.0f) {
-		angleXZ = -0x4000;
+		angleXZ = -DEG(90);
 	} else {
 		angleXZ = 0;
 	}
@@ -91,9 +91,9 @@ void CLightingAction::SetLightVectors() {
 	if (lightDirectionTransformed.z != 0.0f) {
 		angleYZ = ATan(lightDirectionTransformed.y, FAbs(lightDirectionTransformed.z));
 	} else if (lightDirectionTransformed.y > 0.0f) {
-		angleYZ = 0x4000;
+		angleYZ = DEG(90);
 	} else if (lightDirectionTransformed.y < 0.0f) {
-		angleYZ = -0x4000;
+		angleYZ = -DEG(90);
 	} else {
 		angleYZ = 0;
 	}

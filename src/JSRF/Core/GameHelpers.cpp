@@ -45,9 +45,9 @@ int xyToAngle(float x, float y) {
 	int angle = ATan(x, FAbs(y));
 	if (y < 0.0f) {
 		if (angle < 0) {
-			return -0x8000 - angle;
+			return -DEG(180) - angle;
 		}
-		return 0x8000 - angle;
+		return DEG(180) - angle;
 	}
 	return angle;
 }

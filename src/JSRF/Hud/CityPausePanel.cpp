@@ -121,7 +121,7 @@ void CMissionMap::DrawListDefault(unsigned pass) {
         D3DRECT rect = {0, 0, 640, 480};
         g_pMGameGLInterface->SetDepthBias(0.0f);
         g_pMGameGLInterface->setViewport(&rect);
-        g_pMGameGLInterface->SetProjection(0x3555, 1.0f, 4000.0f);
+        g_pMGameGLInterface->SetProjection(DEG(75), 1.0f, 4000.0f);
         g_lpActMan->DrawChildren();
         switch (pass) {
         case eDRAWPHASE_OPAQUE1:

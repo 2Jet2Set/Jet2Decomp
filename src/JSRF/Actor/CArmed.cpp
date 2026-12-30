@@ -52,7 +52,7 @@ static TagData g_armedTag = {
 // Address: 0x00216BF0
 static RouteWalkerParams g_armedWalkParams = {
 	0x12C, 0.9259259f, 1.1574074f, 0.1388889f, 0.023148147f, 0.015277779f, 40.0f, 20.0f, 20.0f, 10.0f, 3.0f,
-	5.0f, 100.0f, 300.0f, 600.0f, 0.06388889f, 1.3888888f, 80.0f, 0x30, 0x1555, 0x38E, 0, 0xB4
+	5.0f, 100.0f, 300.0f, 600.0f, 0.06388889f, 1.3888888f, 80.0f, 0x30, DEG(30), DEG(5), 0, 0xB4
 };
 
 // Address: 0x00216C4C
@@ -176,7 +176,7 @@ void MakeArmed(CMissionObject * owner) {
 	PushIdentityMatrix();
 	TranslateCoord(&owner->position);
 	RotateZ(angles[2]);
-	RotateY(angles[1] + 0x8000);
+	RotateY(angles[1] + DEG(180));
 	RotateX(angles[0]);
 	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < (UINT)owner->memberCount; i++) {

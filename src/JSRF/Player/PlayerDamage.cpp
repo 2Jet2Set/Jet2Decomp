@@ -117,7 +117,7 @@ void CPlayer::UpdateCrawl() {
 		int turn = AngleDiff(StickAngle(), this->angles[1]);
 		int size = turn < 0 ? -turn : turn;
 		SmoothStick(turn, (float)size / this->stats->move[this->invincible].angleLimit);
-		this->angles[1] = TurnAngle(this->angles[1], StickAngle(), (int)(step * 1820.0f));
+		this->angles[1] = TurnAngle(this->angles[1], StickAngle(), (int)(step * DEG(10)));
 		this->requestedAnimation = ePLAYERANIMATION_CRAWL;
 	} else {
 		this->speedForwards = 0.0f;

@@ -126,7 +126,7 @@ CMissionWindow::~CMissionWindow() {
 // Status: matching
 // Drains the models queued by AddModel, drawing layer zero.
 void CMissionWindow::DrawListDefault(unsigned phase) {
-    g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
+    g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
     LightSettings light = *g_lightStack.currentPart;
     light.lightDirection1.x = 0.0f;
     light.lightDirection1.y = 0.0f;
@@ -139,13 +139,13 @@ void CMissionWindow::DrawListDefault(unsigned phase) {
     g_lightStack.ApplyPartLights(FALSE);
     for (UINT i = 0; i < this->modelCount; i++) {
         if (this->models[i].layer == 0) {
-            g_pMGameGLInterface->SetProjection(0x2AAA, 1.0f, 4000.0f);
+            g_pMGameGLInterface->SetProjection(DEG(60), 1.0f, 4000.0f);
             g_pMGameGLInterface->SetDepthBias(this->models[i].depthBias);
             PushIdentityMatrix();
             LoadMatrix(&this->models[i].matrix);
             this->models[i].model->Draw(0, 0);
             PopMatrix();
-            g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
+            g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
         }
     }
     this->modelCount = 0;

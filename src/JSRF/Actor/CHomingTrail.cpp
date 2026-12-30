@@ -25,10 +25,10 @@ CHomingTrail::CHomingTrail(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3
 	this->flags = 0;
 	UINT angle = 0;
 	CHomingTrailStrip * * slot = this->strips;
-	for (; angle < 0x10000; angle += 0x2000) {
+	for (; angle < DEG(360); angle += DEG(45)) {
 		D3DVECTOR direction = { 0.0f, 0.707f, -0.707f };
 		PushMatrix();
-		RotateZ(angle + 0x1000);
+		RotateZ(angle + DEG(22.5));
 		TransformNormal(&direction, &direction);
 		PopMatrix();
 		*slot = new CHomingTrailStrip(this, &direction, angle);
@@ -317,7 +317,7 @@ void CHomingTrailStrip::ExtendTrail() {
 // After 30 points the turn rate sways between 1 and 3 degrees.
 void CHomingTrailStrip::SwayTurnRate() {
 	if ((double)this->owner->frames > 30.0) {
-		this->turnRate = 0x16C - (int)(Cos(this->phase) * -182.0f);
-		this->phase += 0x111;
+		this->turnRate = DEG(2) - (int)(Cos(this->phase) * -DEG(1));
+		this->phase += DEG(1.5);
 	}
 }

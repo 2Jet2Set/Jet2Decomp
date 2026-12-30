@@ -54,7 +54,7 @@ static TagData g_hayashiTag = {
 // Address: 0x00217930
 static RouteWalkerParams g_hayashiParams = {
 	0x12C, 1.388888836f, 1.62037039f, 0.23148148f, 0.023148147f, 0.09259259f, 250.0f, 100.0f, 100.0f, 100.0f, 10.0f, 10.0f,
-	100.0f, 300.0f, 600.0f, 0.05f, 1.388888836f, 100.0f, 60, 0x1555, 0x71C, 0x4650, 0x5A
+	100.0f, 300.0f, 600.0f, 0.05f, 1.388888836f, 100.0f, 60, DEG(30), DEG(10), 0x4650, 0x5A
 };
 
 // How CChainAttack leads him
@@ -245,7 +245,7 @@ void CHayashi::Update() {
 		this->BounceOffBarricade();
 		PushIdentityMatrix();
 		TranslateCoord(&this->position);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		this->QueueCollisionQueries();
 		this->QueueSphereQuery();
 		if (this->tag != -1) {
@@ -325,7 +325,7 @@ void CHayashi::Draw(unsigned phase) {
 		g_missionGeometry->UpdatePointSprite(this->point);
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		PushMatrix();
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RouteWalkerParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		if (this->visibility == eVISIBILITY_HIDDEN) {
@@ -390,7 +390,7 @@ void CHayashi::DrawFreezeCam(unsigned phase) {
 	case eDRAWPHASE_SORTED2:
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		PushMatrix();
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RouteWalkerParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		if (this->visibility == eVISIBILITY_HIDDEN) {
@@ -667,7 +667,7 @@ void CHayashi::ChasePlayer() {
 				D3DVECTOR target = g_missionPlayer->playerPosition;
 				PushIdentityMatrix();
 				TranslateCoord(&this->owner->position);
-				RotateY(this->owner->angles.y + 0x8000);
+				RotateY(this->owner->angles.y + DEG(180));
 				this->models[0]->Animate(this->pose1, 0.0f);
 				this->models[0]->LoadMeshMatrix(eBONE_RIGHTHAND);
 				TransformVertex(&vertex, &g_shotOffset);
@@ -956,7 +956,7 @@ void CHayashi::Tagged() {
 		this->state = STATE_VANISH;
 		PushMatrix();
 		TranslateCoord(&this->owner->position);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		this->models[0]->Animate(this->pose1, 0.0f);
@@ -998,7 +998,7 @@ void CHayashi::FatalFall() {
 		this->owner->verticalSpeed = 0.0f;
 		PushMatrix();
 		TranslateCoord(&this->owner->position);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		this->models[0]->Animate(this->pose1, 0.0f);

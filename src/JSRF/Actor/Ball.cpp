@@ -407,10 +407,10 @@ void CBall::RelaxPitch() {
 		int angle = this->pitch;
 		if (angle != 0) {
 			int step;
-			if ((short)angle > 0x222) {
-				step = 0x222;
+			if ((short)angle > DEG(3)) {
+				step = DEG(3);
 			} else {
-				step = (short)angle < -0x222 ? -0x222 : angle;
+				step = (short)angle < -DEG(3) ? -DEG(3) : angle;
 			}
 			this->pitch = angle - step;
 		}
@@ -418,7 +418,7 @@ void CBall::RelaxPitch() {
 }
 
 inline void CBall::Spin() {
-	this->pitch += (int)(this->moveDistance * 546.0f);
+	this->pitch += (int)(this->moveDistance * DEG(3));
 	this->yaw = ATan(this->heading.x, this->heading.z);
 }
 
@@ -558,13 +558,13 @@ ColliderSpherePart g_ballColliderParts[1] = {
 ColliderSphere g_ballCollider = { g_ballColliderParts, 1, { { 0.0f, 0.0f, 0.0f }, 3.5f } };
 
 // Address: 0x0020D960
-BallParams g_ballParams = { 3.2407408f, 0.8333333f, 0.027777778f, 0x222, 0.7f };
+BallParams g_ballParams = { 3.2407408f, 0.8333333f, 0.027777778f, DEG(3), 0.7f };
 
 // Address: 0x0020D974
-BallParams g_ballRiseParams = { 3.2407408f, 1.6666666f, 0.027777778f, 0x444, 0.7f };
+BallParams g_ballRiseParams = { 3.2407408f, 1.6666666f, 0.027777778f, DEG(6), 0.7f };
 
 // Address: 0x0020D988
-BallParams g_ballHighLaunchParams = { 1.8518518f, 3.3333333f, 0.027777778f, 0x444, 0.7f };
+BallParams g_ballHighLaunchParams = { 1.8518518f, 3.3333333f, 0.027777778f, DEG(6), 0.7f };
 
 // Address: 0x0020D99C
 TrailParam g_ballRibbonParam = { { 0, 0, 0 }, 1.0f, 30, 0xFFFFFFFF, 0xFFFFFFFF, 0.0f, 0.0f, 0.98f, 1.0f };

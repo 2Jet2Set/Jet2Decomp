@@ -44,9 +44,9 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 				int angle = ATan(-(contact->otherVelocity.x), -(contact->otherVelocity.z));
 				PushMatrix();
 				IdentityMatrix();
-				RotateY(angle - 0x4000);
+				RotateY(angle - DEG(90));
 				TransformVertex(&left, &forward);
-				RotateY(0x8000);
+				RotateY(DEG(180));
 				TransformVertex(&right, &forward);
 				PopMatrix();
 				float side[2];
@@ -536,7 +536,7 @@ int IsSortedModel(UINT modelKey) {
 	case 0x42A:
 	case 0x42B:
 	case 0x43B:
-	case 0x444:
+	case DEG(6):
 	case 0x45C:
 	case 0x45D:
 	case 0x45E:
@@ -584,7 +584,7 @@ int IsSortedModel(UINT modelKey) {
 	case 0x87E:
 	case 0x886:
 	case 0x887:
-	case 0x888:
+	case DEG(12):
 	case 0xC1D:
 	case 0xC1E:
 	case 0xC1F:

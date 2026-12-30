@@ -173,7 +173,7 @@ void CClothGrid::StepNodes() {
 				node->velocity.y -= this->gravity;
 				vAddProd(&node->position, &node->velocity, this->velocityScale);
 				float speed = vNorm(&node->velocity);
-				phase += rint(FRandom() * 16384.0f);
+				phase += rint(FRandom() * DEG(90));
 				float wobble = Sin(phase);
 				float swing = (float)column * wobble;
 				float amount = (float)(swing * this->wobbleStrength) * speed * speed;
@@ -199,7 +199,7 @@ void CClothGrid::StepNodes() {
 					rotation.axis.x = up.x;
 					rotation.axis.y = up.y;
 					rotation.axis.z = up.z;
-					rotation.angle = rint(FRandom() * 32768.0f);
+					rotation.angle = rint(FRandom() * DEG(180));
 					PushIdentityMatrix();
 					Rotate(&rotation);
 					TransformNormal((D3DVECTOR *)&side, (D3DVECTOR *)&side);

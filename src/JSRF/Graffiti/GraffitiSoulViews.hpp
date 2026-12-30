@@ -25,7 +25,7 @@ struct CGraffitiSoulSpawnView : CDrawBase {
 	D3DVECTOR cameraPos2;       // 0xB0
 	int       rollStart;        // 0xBC, of the camera
 	int       rollEnd;          // 0xC0
-	int       fieldOfView;      // 0xC4, 0x471C, 100 degrees
+	int       fieldOfView;      // 0xC4, 100 degrees
 	float     progress;         // 0xC8, 0 to 1
 	float     progressStep;     // 0xCC, a frame
 	unsigned  stage;            // 0xD0, STAGE_

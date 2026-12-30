@@ -27,11 +27,11 @@ CMissionMap::CMissionMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DW
     this->target.z = g_stageCameraTargets[n].z;
     // each angle is read into a local of its own; without them the code further down is ordered differently
     float x = g_stageCameraAngles[n].x;
-    this->angles[0] = (int)(x * (65536.0f / 360.0f));
+    this->angles[0] = DEG(x);
     float y = g_stageCameraAngles[n].y;
-    this->angles[1] = (int)(y * (65536.0f / 360.0f));
+    this->angles[1] = DEG(y);
     float z = g_stageCameraAngles[n].z;
-    this->angles[2] = (int)(z * (65536.0f / 360.0f));
+    this->angles[2] = DEG(z);
     this->offset.x = -32.0f;
     this->offset.y = 24.0f;
     this->offset.z = 42.0f;
@@ -215,7 +215,7 @@ void CMissionMap::DrawPath() {
         if (this->sprites[eMAPSPRITE_ARROW] != NULL) {
             PushMatrix();
             TranslateCoord(&this->path[this->pathIndex]);
-            RotateY(angle + 0x8000);
+            RotateY(angle + DEG(180));
             float s = this->scale * 0.7f;
             Scale(s, s, s);
             this->sprites[eMAPSPRITE_ARROW]->Draw(NULL, 0.0f);

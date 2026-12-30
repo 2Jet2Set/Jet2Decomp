@@ -158,7 +158,7 @@ void CPlayer::PoseSlopeBlend() {
 	}
 	int speed = this->slopeAngle < 0 ? -this->slopeAngle : this->slopeAngle;
 	float target;
-	if (speed < 0x18E3) {
+	if (speed < DEG(35)) {
 		target = (float)speed * 0.00015696124f;
 	} else {
 		target = 1.0f;
@@ -331,12 +331,12 @@ void CPlayer::PoseSlideSlopeUp() {
 	} else {
 		rate = this->speedForwards * 2.16f;
 	}
-	if (turn < 0x4000) {
+	if (turn < DEG(90)) {
 		PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(ePLAYERMOTION_SKATE1, 0), this->animationFrame);
 		this->poseAnimation = ePLAYERMOTION_SKATE1;
-	} else if (turn < 0x6AAA) {
-		PoseTreeBlend(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(ePLAYERMOTION_SKATE1, 0), this->animationFrame, EntryAnimation(ePLAYERMOTION_SLIPUP, 0), this->animationFrame, (float)(turn - 0x4000) * 9.155832e-05f);
-		this->poseAnimation = turn < 0x5555 ? ePLAYERMOTION_SKATE1 : ePLAYERMOTION_SLIPUP;
+	} else if (turn < DEG(150)) {
+		PoseTreeBlend(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(ePLAYERMOTION_SKATE1, 0), this->animationFrame, EntryAnimation(ePLAYERMOTION_SLIPUP, 0), this->animationFrame, (float)(turn - DEG(90)) * 9.155832e-05f);
+		this->poseAnimation = turn < DEG(120) ? ePLAYERMOTION_SKATE1 : ePLAYERMOTION_SLIPUP;
 	} else {
 		PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(ePLAYERMOTION_SLIPUP, 0), this->animationFrame);
 		this->poseAnimation = ePLAYERMOTION_SLIPUP;
@@ -637,7 +637,7 @@ void CPlayer::UpdatePose() {
 			if (this->facingBackwards != 0) {
 				short * bone = (short *)this->previousPose->keys->arrays.rotation;
 				if (bone != 0) {
-					UINT angle = bone[1] + 0x8000 + this->angles[1];
+					UINT angle = bone[1] + DEG(180) + this->angles[1];
 					this->angles[1] = angle;
 					this->drawAngles[1] = angle;
 					bone[1] = (short)0x8000;
@@ -681,7 +681,7 @@ void CPlayer::UpdatePose() {
 		this->blendPhase = BLENDPHASE_FIRST;
 		if (this->requestedAnimation == ePLAYERANIMATION_ROLL) {
 			int speed = ABS(this->slopeAngle);
-			if (speed < 0x18E3) {
+			if (speed < DEG(35)) {
 				this->slopeBlend = (float)speed * 0.00015696124f;
 			} else {
 				this->slopeBlend = 1.0f;
@@ -1074,7 +1074,7 @@ void CPlayer::UpdatePose() {
 
 	// The angles follow their targets
 	this->drawAngles[0] = TurnAngle(this->drawAngles[0], this->angles[0], ABS(AngleDiff(this->drawAngles[0], this->angles[0])) / 5);
-	this->drawAngles[1] = TurnAngle(this->drawAngles[1], this->angles[1], 0x71C);
+	this->drawAngles[1] = TurnAngle(this->drawAngles[1], this->angles[1], DEG(10));
 	this->drawAngles[2] = TurnAngle(this->drawAngles[2], this->angles[2], ABS(AngleDiff(this->drawAngles[2], this->angles[2])) / 5);
 
 	// The sounds of the movement flags
@@ -1121,7 +1121,7 @@ void CPlayer::UpdatePose() {
 	TranslateCoord(&this->position);
 	RotateX(this->drawAngles[0]);
 	RotateZ(this->drawAngles[2]);
-	RotateY(this->drawAngles[1] + 0x8000);
+	RotateY(this->drawAngles[1] + DEG(180));
 	this->models[0]->Animate(this->pose, 0.0f);
 	PopMatrix();
 	for (UINT i = 0; i < 0x15; i++) {

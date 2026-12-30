@@ -54,7 +54,7 @@ void CPlayer::UpdateHalfpipeSkateState() {
 		break;
 	case ePLAYERMOVE_GROUND:
 		if (GetButtons() & ePLAYERBUTTON_JUMPPRESSED) {
-			if (IsOnHalfpipe() && this->angleFromUp > 0x2AAA && this->slopeAngle > 0x238E) {
+			if (IsOnHalfpipe() && this->angleFromUp > DEG(60) && this->slopeAngle > DEG(50)) {
 				halfpipeAir();
 				break;
 			}
@@ -67,7 +67,7 @@ void CPlayer::UpdateHalfpipeSkateState() {
 		}
 		break;
 	case ePLAYERMOVE_AIR:
-		if (IsOnHalfpipe() && this->angleFromUp > 0x2AAA && this->slopeAngle > 0x238E) {
+		if (IsOnHalfpipe() && this->angleFromUp > DEG(60) && this->slopeAngle > DEG(50)) {
 			halfpipeAir();
 			break;
 		}

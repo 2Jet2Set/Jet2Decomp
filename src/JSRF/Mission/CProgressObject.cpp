@@ -72,7 +72,7 @@ void CProgress::DrawListDefault(unsigned phase) {
 	if (this->active == 1 && (this->flags & PROGRESS_NO_DRAW) == 0) {
 		g_pMGameGLInterface->SetDepthBias(-22.5f);
 		IdentityMatrix();
-		g_pMGameGLInterface->SetProjection(0x222, 1000.0f, 1300.0f);
+		g_pMGameGLInterface->SetProjection(DEG(3), 1000.0f, 1300.0f);
 		TranslateCoord(&g_progressOffset);
 		this->file->models[0]->Draw(this->frames, this->frame);
 		this->file->models[1]->Draw(NULL, 0.0f);
@@ -101,7 +101,7 @@ void CProgress::DrawListUncoveredPause(UINT phase) {
 	if ((this->flags & PROGRESS_UNCOVERED) != 0 && (this->flags & PROGRESS_NO_DRAW) == 0) {
 		g_pMGameGLInterface->SetDepthBias(-22.5f);
 		IdentityMatrix();
-		g_pMGameGLInterface->SetProjection(0x222, 1000.0f, 1300.0f);
+		g_pMGameGLInterface->SetProjection(DEG(3), 1000.0f, 1300.0f);
 		TranslateCoord(&g_progressOffsetUncovered);
 		this->file->models[0]->Draw(this->frames, this->frame);
 		this->file->models[1]->Draw(NULL, 0.0f);

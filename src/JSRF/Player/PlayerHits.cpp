@@ -441,9 +441,9 @@ void CPlayer::GroundCoast() {
 		}
 	} else if (IsOnHalfpipe()) {
 		if (this->speedForwards >= 0.0f) {
-			this->angles[1] = TurnAngle(this->angles[1], this->downHeading, 0x38E);
+			this->angles[1] = TurnAngle(this->angles[1], this->downHeading, DEG(5));
 		} else {
-			this->angles[1] = TurnAngle(this->angles[1], this->downHeading + 0x8000, 0x38E);
+			this->angles[1] = TurnAngle(this->angles[1], this->downHeading + DEG(180), DEG(5));
 		}
 	} else {
 		ApplyDeceleration();
@@ -468,9 +468,9 @@ void CPlayer::GroundStop() {
 		}
 	} else if (IsOnHalfpipe()) {
 		if (this->speedForwards >= 0.0f) {
-			this->angles[1] = TurnAngle(this->angles[1], this->downHeading, 0x38E);
+			this->angles[1] = TurnAngle(this->angles[1], this->downHeading, DEG(5));
 		} else {
-			this->angles[1] = TurnAngle(this->angles[1], this->downHeading + 0x8000, 0x38E);
+			this->angles[1] = TurnAngle(this->angles[1], this->downHeading + DEG(180), DEG(5));
 		}
 	} else {
 		this->speedForwards = 0.0f;

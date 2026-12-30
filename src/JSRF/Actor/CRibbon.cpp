@@ -98,7 +98,7 @@ void CRibbon::DrawListDefault(unsigned phase) {
 				vAddProd(&mid, &diff, 0.5f);
 				PushMatrix();
 				TranslateCoord(&mid);
-				RotateY(angle + 0x4000);
+				RotateY(angle + DEG(90));
 				TranslateX(-1.0f);
 				TranslateY(2.0f);
 				this->model->Draw(this->animation, frame);
@@ -137,7 +137,7 @@ void CRibbon::DrawListFreezeCam(unsigned phase) {
 				vAddProd(&mid, &diff, 0.5f);
 				PushMatrix();
 				TranslateCoord(&mid);
-				RotateY(angle + 0x4000);
+				RotateY(angle + DEG(90));
 				TranslateX(-1.0f);
 				TranslateY(2.0f);
 				this->model->Draw(this->animation, frame);

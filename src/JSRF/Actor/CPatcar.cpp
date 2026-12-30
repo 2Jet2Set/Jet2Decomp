@@ -89,7 +89,7 @@ static TagData g_patcarTag = {
 
 // Address: 0x00219030
 static CarWalkParams g_patcarParams = {
-	0.055555556f, 2.3148148f, 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, 0x222, 1.3333334f, 0x10, 100.0f, 0
+	0.055555556f, 2.3148148f, 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, DEG(3), 1.3333334f, 0x10, 100.0f, 0
 };
 
 // Address: 0x00219060
@@ -193,7 +193,7 @@ void CPatcar::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position);
 	switch (phase) {
 	case eDRAWPHASE_SORTED1: {
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		CLayeredModel * model;
@@ -231,7 +231,7 @@ void CPatcar::Draw(unsigned phase) {
 		return;
 	case eDRAWPHASE_SORTED3:
 		if (this->visibility != eVISIBILITY_HIDDEN && !(this->owner->flags & FLAG_WRECK)) {
-			RotateY(this->owner->angles.y + 0x8000);
+			RotateY(this->owner->angles.y + DEG(180));
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
 			this->models[0]->Animate(this->pose, 0.0f);
@@ -242,7 +242,7 @@ void CPatcar::Draw(unsigned phase) {
 	case eDRAWPHASE_SHADOWINCR1:
 	case eDRAWPHASE_SHADOWDECR1:
 		if (this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE) {
-			RotateY(this->owner->angles.y + 0x8000);
+			RotateY(this->owner->angles.y + DEG(180));
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
 			this->models[1]->Draw(0, 0);
@@ -259,7 +259,7 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_SORTED1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		PointWalkParams * params = this->params;
@@ -283,7 +283,7 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 		return;
 	case eDRAWPHASE_SORTED3:
 		if (this->visibility != eVISIBILITY_HIDDEN) {
-			RotateY(this->owner->angles.y + 0x8000);
+			RotateY(this->owner->angles.y + DEG(180));
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
 			this->models[0]->Animate(0, 0);
@@ -294,7 +294,7 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
 		if (this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE) {
-			RotateY(this->owner->angles.y + 0x8000);
+			RotateY(this->owner->angles.y + DEG(180));
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
 			this->models[1]->Draw(0, 0);
@@ -383,7 +383,7 @@ void CPatcar::BlowUp() {
 		this->state = STATE_REMOVE;
 		PushMatrix();
 		TranslateCoord(&this->owner->position);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		SpawnFadingModel(eFADINGMODEL_PATCAR);

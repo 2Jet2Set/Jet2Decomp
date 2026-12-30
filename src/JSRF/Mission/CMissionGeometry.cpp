@@ -111,7 +111,7 @@ void CMissionGeometry::ReflectContact(D3DVECTOR * out, ColliderResult * contact,
 // turned by a quarter.
 void CMissionGeometry::TurnToSide(D3DVECTOR * direction, int * angles, int halfTurn) {
 	BOOL straight = FALSE;
-	int offset = halfTurn != 0 ? 0x4000 : -0x4000;
+	int offset = halfTurn != 0 ? DEG(90) : -DEG(90);
 	D3DVECTOR forward;
 	PushIdentityMatrix();
 	RotateY(angles[1]);

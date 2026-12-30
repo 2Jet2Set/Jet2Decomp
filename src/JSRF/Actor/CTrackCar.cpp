@@ -229,9 +229,9 @@ UINT CTrackCar::ContactSide(ColliderResult ** results) {
 	}
 	PushMatrix();
 	IdentityMatrix();
-	RotateY(this->angles[1] - 0xE38);
+	RotateY(this->angles[1] - DEG(20));
 	TransformVertex(&left, &back);
-	RotateY(0x1C71);
+	RotateY(DEG(40));
 	TransformVertex(&right, &back);
 	PopMatrix();
 	for (ColliderResult * result = *results; result != NULL; result = result->next) {

@@ -12,8 +12,8 @@ void CTrackCar::Brake(CCarGroup * owner) {
 	this->drive.speed = this->drive.speed - this->deceleration;
 	if (this->drive.speed > 0.0f && this->deceleration > 0.0f) {
 		this->partAngles[1][0] += -0x5B;
-		if (this->partAngles[1][0] <= -0x222) {
-			this->partAngles[1][0] = -0x222;
+		if (this->partAngles[1][0] <= -DEG(3)) {
+			this->partAngles[1][0] = -DEG(3);
 		}
 	} else {
 		this->drive.speed = 0.0f;

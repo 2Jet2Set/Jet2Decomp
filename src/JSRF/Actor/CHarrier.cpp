@@ -119,7 +119,7 @@ void CHarrier::Draw(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		if (this->releasePoint != 0) {
@@ -153,7 +153,7 @@ void CHarrier::Draw(unsigned phase) {
 		break;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		this->models[0]->Animate(0, 0);
@@ -172,7 +172,7 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		PointWalkParams * params = this->params;
@@ -198,7 +198,7 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 		break;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		this->models[0]->Animate(0, 0);
@@ -254,7 +254,7 @@ void CHarrier::TurnToPoint() {
 void CHarrier::BlowUp() {
 	PushMatrix();
 	TranslateCoord(&this->owner->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	SpawnFadingModel(eFADINGMODEL_HARRIER);
@@ -354,7 +354,7 @@ BOOL CHarrier::TurnTowardPoint(int * angles, float distance, D3DVECTOR * directi
 		return TRUE;
 	}
 	int target[3];
-	g_missionGeometry->TurnTowards(target, direction, 0x8000);
+	g_missionGeometry->TurnTowards(target, direction, DEG(180));
 	int turn = g_missionGeometry->AngleDifference(angles[1], target[1]);
 	turn = max(turn, -turn);
 	if (this->turnSpeed < turn) {

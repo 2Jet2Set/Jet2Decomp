@@ -62,7 +62,7 @@ void CTagStaminaGauge::DrawListDefault(unsigned phase) {
 					front = TRUE;
 				}
 				g_pMGameGLInterface->ProjectToScreen(this->screen, &position);
-				g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
+				g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
 				PopMatrix();
 				if (front) {
 					g_pMGameGLInterface->SetDepthBias(-25.0f);

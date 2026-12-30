@@ -267,9 +267,9 @@ void CKnockableObject::Exec1Default() {
 		} else {
 			if (CharacterHitFromContacts(&this->sphereQuery.results, &hit) == 1) {
 				if (hit.offCentre < 0.0f) {
-					RotateVectorY(&rotated, &hit.direction, 0x4000);
+					RotateVectorY(&rotated, &hit.direction, DEG(90));
 				} else {
-					RotateVectorY(&rotated, &hit.direction, -0x4000);
+					RotateVectorY(&rotated, &hit.direction, -DEG(90));
 				}
 				float vx = rotated.x * this->data.speedScale;
 				this->velocity.x += vx * hit.strength * 0.2f;
@@ -292,9 +292,9 @@ void CKnockableObject::Exec1Default() {
 		if (this->regionVisible != 0 && this->visible != 0) {
 			if (CharacterHitFromContacts(&this->sphereQuery.results, &hit) == 1 && hit.strength > 0.5f) {
 				if (hit.offCentre < 0.0f) {
-					RotateVectorY(&rotated, &hit.direction, 0x4000);
+					RotateVectorY(&rotated, &hit.direction, DEG(90));
 				} else {
-					RotateVectorY(&rotated, &hit.direction, -0x4000);
+					RotateVectorY(&rotated, &hit.direction, -DEG(90));
 				}
 				float vx = rotated.x * this->data.speedScale;
 				this->velocity.x = vx * hit.strength;

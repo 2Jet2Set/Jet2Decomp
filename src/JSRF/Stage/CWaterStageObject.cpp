@@ -205,7 +205,7 @@ void CWaterStageObject::Exec0Default() {
 		this->playerCount++;
 	} while ((UINT)this->playerCount < 4 && (id = (eACTID)(id + 1)) <= 0x4B);
 	this->position.y = this->placementPtr->position.y;
-	g_bobAngle += 0xB6;
+	g_bobAngle += DEG(1);
 	g_bobOffset = Sin(g_bobAngle) * this->bobAmplitude;
 	this->position.y = g_bobOffset + this->position.y;
 	float phase = this->phaseStep + this->phase;
@@ -340,7 +340,7 @@ void CReflectionCamera::Exec1Default() {
 	this->cameraPosition.x = owner->reflectionPosition.x;
 	this->cameraPosition.y = owner->reflectionPosition.y;
 	this->cameraPosition.z = owner->reflectionPosition.z;
-	this->cameraFov = 0x71C;
+	this->cameraFov = DEG(10);
 }
 
 // Address: 0x000BE930
@@ -353,7 +353,7 @@ void CReflectionCamera::DrawListDefault(unsigned phase) {
 		g_lpActMan->ClearScreen();
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 200.0f, 5000.0f);
 		IdentityMatrix();
-		RotateX(0x4000);
+		RotateX(DEG(90));
 		Translate(-this->cameraPosition.x, -this->cameraPosition.y, -this->cameraPosition.z);
 		TranslateY(200.0f);
 		g_stageRegions.UpdateVisibleRegions(&this->cameraPosition);

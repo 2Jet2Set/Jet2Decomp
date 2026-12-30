@@ -557,7 +557,7 @@ void CHayashi::PlayShoot() {
 		this->UpdateWalk();
 	} else {
 		// a defect: a turn to the other side is negative and counts as none
-		if (g_missionGeometry->AngleDifference(this->owner->angles.y, this->angle) < 0xB6) {
+		if (g_missionGeometry->AngleDifference(this->owner->angles.y, this->angle) < DEG(1)) {
 			this->animation = this->animations[19];
 		} else {
 			this->animation = this->animations[32];

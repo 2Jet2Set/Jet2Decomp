@@ -88,7 +88,7 @@ void CSquadEnemy::Exec0Default() {
 		this->BounceOffBarricade();
 		PushMatrix();
 		TranslateCoord(&this->nextPosition);
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		if (this->state != STATE_CLING_TO_PLAYER) {
 			if (this->flags & eMEMBERFLAG_DIVES) {
 				RotateX(this->angles.x);
@@ -181,7 +181,7 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 			return;
 		}
 		PushMatrix();
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		if ((this->flags & eMEMBERFLAG_DIVES) || this->state == STATE_CLING_TO_PLAYER) {
 			RotateX(this->angles.x);
 			RotateZ(this->angles.z);
@@ -239,7 +239,7 @@ void CSquadEnemy::DrawListFreezeCam(unsigned phase) {
 		break;
 	case eDRAWPHASE_SORTED2:
 		PushMatrix();
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		if ((this->flags & eMEMBERFLAG_DIVES) || this->state == STATE_CLING_TO_PLAYER) {
 			RotateX(this->angles.x);
 			RotateZ(this->angles.z);
@@ -644,11 +644,11 @@ void CSquadEnemy::ClingToPlayer() {
 	this->draggedDistance = g_missionPlayer->moveLength + this->draggedDistance;
 	if (g_missionPlayer->moveLength > 0.0f) {
 		Angles angles = this->angles;
-		g_missionGeometry->TurnTowards(&angles.x, &g_missionPlayer->moveVector, 0x38E);
+		g_missionGeometry->TurnTowards(&angles.x, &g_missionPlayer->moveVector, DEG(5));
 		this->angles.x = angles.x;
 		this->angles.y = angles.y;
 	} else {
-		this->angles.x = g_missionGeometry->MoveAngleTowards(this->angles.x, 0, 0x38E);
+		this->angles.x = g_missionGeometry->MoveAngleTowards(this->angles.x, 0, DEG(5));
 	}
 	if (g_missionPlayer->prevMovement != MOVESTATE_AIR && g_missionPlayer->playerMovement == MOVESTATE_AIR) {
 		this->jumpsLeft--;
@@ -660,7 +660,7 @@ void CSquadEnemy::ClingToPlayer() {
 		D3DVECTOR vertex = { 0.0f };
 		PushMatrix();
 		TranslateCoord(&this->nextPosition);
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->model->Animate(this->pose1, 0.0f);
@@ -737,7 +737,7 @@ void CSquadEnemy::Tagged() {
 		D3DVECTOR vertex;
 		PushMatrix();
 		TranslateCoord(&this->position);
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->model->Animate(this->pose1, 0.0f);
@@ -778,7 +778,7 @@ void CSquadEnemy::FatalFall() {
 		D3DVECTOR vertex;
 		PushMatrix();
 		TranslateCoord(&this->position);
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		this->model->Animate(this->pose1, 0.0f);

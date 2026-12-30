@@ -336,7 +336,7 @@ placed:
 		PushIdentityMatrix();
 		TranslateCoord(&this->owner->position);
 		Rotate(&this->rotation);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		this->models[1]->Animate(this->pose1, 0.0f);
 		this->models[1]->LoadMeshMatrix(this->armBone);
 		TransformVertex(&this->points[0], (D3DVECTOR *)&g_armKaijinOrigin);
@@ -363,7 +363,7 @@ BOOL CArmKaijin::TurnToward(D3DVECTOR * target, int step, int limit) {
 	D3DVECTOR direction;
 	vDiff(&direction, target, &this->owner->position);
 	Angles angles;
-	g_missionGeometry->TurnTowards(&angles.x, &direction, 0x8000);
+	g_missionGeometry->TurnTowards(&angles.x, &direction, DEG(180));
 	angles.x = angles.y;   // an odd copy: x is not read again
 	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, angles.y, step);
 	int difference = g_missionGeometry->AngleDifference(angles.y, this->angle);
@@ -408,7 +408,7 @@ void CArmKaijin::DrawArm() {
 		Rotate(&rotation);
 	} else if (dot < 0.0f) {
 		rotation.axis = g_armKaijinSide;
-		rotation.angle = 0x8000;
+		rotation.angle = DEG(180);
 		Rotate(&rotation);
 	}
 	int k = 0;
@@ -442,7 +442,7 @@ void CArmKaijin::DrawArm() {
 			} else if (dot < 0.0f) {
 				MGLROTATE flip;
 				flip.axis = g_armKaijinSide;
-				flip.angle = 0x8000;
+				flip.angle = DEG(180);
 				Rotate(&flip);
 			}
 			TranslateNegativeCoord(&arm->meshes[k].placement.position);
@@ -489,7 +489,7 @@ void CArmKaijin::CreateEffects() {
 		this->models[1]->LoadMeshMatrix(eBONE_RIGHTUPPERARM);
 	} else {
 		this->models[1]->LoadMeshMatrix(eBONE_LEFTUPPERARM);
-		RotateY(0x8000);
+		RotateY(DEG(180));
 	}
 	D3DVECTOR vertex;
 	TransformVertex(&vertex, &g_effectPoints[0]);
@@ -741,7 +741,7 @@ void CArmKaijin::WaitForTurn() {
 		turned = TRUE;
 	} else {
 		WalkPoint * point = &this->waypoints[this->waypointIndex];
-		turned = this->TurnTo(&point->position, 0x222);
+		turned = this->TurnTo(&point->position, DEG(3));
 	}
 	if (turned) {
 		this->state = STATE_START_ARM;
@@ -756,7 +756,7 @@ void CArmKaijin::StartArm() {
 	if (this->phase == eANIMATIONPHASE_OVER) {
 		PushIdentityMatrix();
 		TranslateCoord(&this->owner->position);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		this->models[1]->Animate(this->pose1, 0.0f);
 		this->models[1]->LoadMeshMatrix(this->armBone);
 		TransformVertex(&this->points[0], (D3DVECTOR *)&g_armKaijinOrigin);
@@ -840,7 +840,7 @@ void CArmKaijin::WalkArm() {
 	if (index < (UINT)(this->walkEnd - 1)) {
 		this->walkIndex = ++index;
 		this->position = this->points[index];
-		this->TurnTo(&this->position, 0x222);
+		this->TurnTo(&this->position, DEG(3));
 	} else if (this->phase == eANIMATIONPHASE_OVER) {
 		this->position = this->hitPoint;
 		this->state = STATE_FALL;
@@ -861,7 +861,7 @@ void CArmKaijin::WalkArm() {
 // Address: 0x000D3EB0
 // Status: matching
 void CArmKaijin::WaitForFacing() {
-	if (this->surface == SURFACE_WALL || this->TurnToward(&g_missionPlayer->playerPosition, 0x222, 0x1555)) {
+	if (this->surface == SURFACE_WALL || this->TurnToward(&g_missionPlayer->playerPosition, DEG(3), DEG(30))) {
 		this->pointCount = 1;
 		this->walkIndex = 0;
 		this->extendSpeed = 0.0f;
@@ -878,7 +878,7 @@ void CArmKaijin::StartArmAtPlayer() {
 	if (this->phase == eANIMATIONPHASE_OVER) {
 		PushIdentityMatrix();
 		TranslateCoord(&this->owner->position);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		this->models[1]->Animate(this->pose1, 0.0f);
 		this->models[1]->LoadMeshMatrix(this->armBone);
 		TransformVertex(&this->points[0], (D3DVECTOR *)&g_armKaijinOrigin);
@@ -1096,7 +1096,7 @@ void CArmKaijin::Update() {
 	PushIdentityMatrix();
 	TranslateCoord(&this->position);
 	Rotate(&this->rotation);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	this->QueryCollisions();
 	if (this->tag != -1 && !(this->owner->flags & eOBJECTFLAG_WAITS)) {
 		if ((this->owner->flags & FLAG_LIES) && this->owner->playerDistance < 100.0f) {
@@ -1132,7 +1132,7 @@ void CArmKaijin::LateUpdate() {
 		PushMatrix();
 		TranslateCoord(&this->owner->position);
 		Rotate(&this->rotation);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		this->models[0]->Animate(this->pose1, 0.0f);
 		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 		D3DVECTOR place;
@@ -1162,7 +1162,7 @@ void CArmKaijin::Draw(unsigned phase) {
 		}
 		PushMatrix();
 		Rotate(&this->rotation);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->boundSphere, 100.0f, 500.0f, 700.0f);
 		if (this->visibility == eVISIBILITY_HIDDEN) {
 			PopMatrix();
@@ -1226,7 +1226,7 @@ void CArmKaijin::DrawFreezeCam(unsigned phase) {
 		}
 		PushMatrix();
 		Rotate(&this->rotation);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->boundSphere, 100.0f, 500.0f, 700.0f);
 		if (this->visibility == eVISIBILITY_HIDDEN) {
 			PopMatrix();
@@ -1294,7 +1294,7 @@ void CArmKaijin::FollowArm() {
 	}
 	if (this->surface == SURFACE_FLOOR && (int)(this->pointCount - next) <= 0x18) {
 		this->position = this->points[next];
-		this->TurnTo(&this->position, 0x222);
+		this->TurnTo(&this->position, DEG(3));
 		this->rotation.angle = 0;
 		this->state = STATE_WALK_ARM;
 		this->motion = MOTION_ARM_END;
@@ -1302,9 +1302,9 @@ void CArmKaijin::FollowArm() {
 		return;
 	}
 	this->position = this->points[next];
-	this->TurnTo(&this->position, 0x222);
+	this->TurnTo(&this->position, DEG(3));
 	PushIdentityMatrix();
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	this->models[1]->Animate(this->pose1, 0.0f);
 	this->models[1]->LoadMeshMatrix(this->armBone);
 	D3DVECTOR armDirection;
@@ -1354,7 +1354,7 @@ found:
 		PushIdentityMatrix();
 		TranslateCoord(&this->owner->position);
 		Rotate(&this->rotation);
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		this->models[0]->Animate(this->pose1, 0.0f);
 		this->models[0]->LoadMeshMatrix(eBONE_CHEST);
 		TransformVertex(&this->position, NULL);
@@ -1399,7 +1399,7 @@ int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 			vVecProd(&turn.axis, &this->endDirection, &direction);
 			vNormalized(&turn.axis, &turn.axis);
 			int angle = ACos(cosine) & 0xFFFF;
-			turn.angle = g_missionGeometry->MoveAngleTowards(0, angle, 0x222);
+			turn.angle = g_missionGeometry->MoveAngleTowards(0, angle, DEG(3));
 			PushMatrix();
 			Rotate(&turn);
 			TransformNormal(&this->endDirection, &this->endDirection);

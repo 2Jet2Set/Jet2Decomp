@@ -536,7 +536,7 @@ int CPlayer::TriangleTurn(D3DVECTOR * a, D3DVECTOR * b, int * angles) {
 	PushIdentityMatrix();
 	RotateX(angles[0]);
 	RotateZ(angles[2]);
-	RotateY(0x8000);
+	RotateY(DEG(180));
 	TransposeMatrix();
 	TransformNormal(&ra, &da);
 	TransformNormal(&rb, &db);
@@ -977,7 +977,7 @@ void CPlayer::QueueCylinder() {
 	TranslateCoord(&this->position);
 	RotateX(this->drawAngles[0]);
 	RotateZ(this->drawAngles[2]);
-	RotateY(this->drawAngles[1] + 0x8000);
+	RotateY(this->drawAngles[1] + DEG(180));
 	g_collisionManager.TransformCylinderCollider(this->colliderCylinder1, this->colliderCylinderTemplate);
 	g_collisionManager.addColliderCylinderQuery(&this->cylinderQuery);
 	PopMatrix();
@@ -1115,7 +1115,7 @@ void CPlayer::PlaceBackTag() {
 		TranslateCoord(&this->position);
 		RotateX(this->angles[0]);
 		RotateZ(this->angles[2]);
-		RotateY(this->angles[1] + 0x8000);
+		RotateY(this->angles[1] + DEG(180));
 		g_lpTagManager.RefreshTag(this->backTagId);
 		TransformVertex(&point, &offset);
 		PopMatrix();
@@ -1155,7 +1155,7 @@ int CPlayer::SprayAnimation(D3DVECTOR * target) {
 	TranslateCoord(&this->position);
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
-	RotateY(this->angles[1] + 0x8000);
+	RotateY(this->angles[1] + DEG(180));
 	InverseMatrix();
 	TransformVertex(&local, target);
 	PopMatrix();
@@ -1163,60 +1163,60 @@ int CPlayer::SprayAnimation(D3DVECTOR * target) {
 	float distance = FSqrt(local.z * local.z + local.x * local.x);
 	if (this->facingBackwards) {
 		if (local.y < 5.0f && distance < 20.0f) {
-			if (angle > 0x4000 && distance > 5.0f) {
+			if (angle > DEG(90) && distance > 5.0f) {
 				return ePLAYERMOTION_SPRAY;
 			}
-			if (angle < -0x4000 && distance > 5.0f) {
+			if (angle < -DEG(90) && distance > 5.0f) {
 				return ePLAYERMOTION_SPRAY;
 			}
 			return ePLAYERMOTION_SPRAYLOW;
 		}
 		if (local.y > 20.0f && distance < 20.0f) {
-			if (angle > 0x4000 && distance > 5.0f) {
+			if (angle > DEG(90) && distance > 5.0f) {
 				return ePLAYERMOTION_SPRAY;
 			}
-			if (angle < -0x4000 && distance > 5.0f) {
+			if (angle < -DEG(90) && distance > 5.0f) {
 				return ePLAYERMOTION_SPRAY;
 			}
 			return ePLAYERMOTION_SPRAYHIGH;
 		}
-		if (angle > 0x5555) {
+		if (angle > DEG(120)) {
 			return ePLAYERMOTION_SPRAY;
 		}
-		if (angle < -0x5555) {
+		if (angle < -DEG(120)) {
 			return ePLAYERMOTION_SPRAY;
 		}
-		if (angle > 0x2AAA) {
+		if (angle > DEG(60)) {
 			return ePLAYERMOTION_SPRAYLEFT;
 		}
-		if (angle < -0x2AAA) {
+		if (angle < -DEG(60)) {
 			return ePLAYERMOTION_SPRAYRIGHT;
 		}
 		return angle < 0 ? ePLAYERMOTION_SPRAYBEHINDRIGHT : ePLAYERMOTION_SPRAYBEHINDLEFT;
 	}
 	if (local.y < 5.0f && distance < 20.0f) {
-		if (angle > 0x4000 && distance > 5.0f) {
+		if (angle > DEG(90) && distance > 5.0f) {
 			return ePLAYERMOTION_SPRAYBEHINDRIGHT;
 		}
-		if (angle < -0x4000 && distance > 5.0f) {
+		if (angle < -DEG(90) && distance > 5.0f) {
 			return ePLAYERMOTION_SPRAYBEHINDLEFT;
 		}
 		return ePLAYERMOTION_SPRAYLOW;
 	}
 	if (local.y > 20.0f && distance < 20.0f) {
-		if (angle > 0x4000 && distance > 5.0f) {
+		if (angle > DEG(90) && distance > 5.0f) {
 			return ePLAYERMOTION_SPRAYBEHINDRIGHT;
 		}
-		if (angle < -0x4000 && distance > 5.0f) {
+		if (angle < -DEG(90) && distance > 5.0f) {
 			return ePLAYERMOTION_SPRAYBEHINDLEFT;
 		}
 		return ePLAYERMOTION_SPRAYHIGH;
 	}
-	if (angle > 0x2AAA) {
-		return angle > 0x5555 ? ePLAYERMOTION_SPRAYBEHINDRIGHT : ePLAYERMOTION_SPRAYRIGHT;
+	if (angle > DEG(60)) {
+		return angle > DEG(120) ? ePLAYERMOTION_SPRAYBEHINDRIGHT : ePLAYERMOTION_SPRAYRIGHT;
 	}
-	if (angle < -0x2AAA) {
-		return angle < -0x5555 ? ePLAYERMOTION_SPRAYBEHINDLEFT : ePLAYERMOTION_SPRAYLEFT;
+	if (angle < -DEG(60)) {
+		return angle < -DEG(120) ? ePLAYERMOTION_SPRAYBEHINDLEFT : ePLAYERMOTION_SPRAYLEFT;
 	}
 	return ePLAYERMOTION_SPRAY;
 }
@@ -1291,8 +1291,8 @@ int CPlayer::FollowTagOutline(int yaw) {
 			}
 		}
 		if (found) {
-			if (ABS(AngleDiff(yaw, angle)) >= 0x4000) {
-				angle += 0x8000;
+			if (ABS(AngleDiff(yaw, angle)) >= DEG(90)) {
+				angle += DEG(180);
 			}
 			((CPlayerInput *)this->getParentAction())->latestStickAngle = angle;
 			return angle;
@@ -1673,7 +1673,7 @@ void CPlayer::QueueLockOn() {
 			this->lockOnQuery.maxDistance[ePOINTTYPE_ENEMY] = this->lockOnQuery.maxDistance[ePOINTTYPE_PLAYER] = 350.0f;
 			this->lockOnQuery.heightBelow = this->lockOnQuery.heightAbove = 80.0f;
 			this->lockOnQuery.keepResult = this->lockedOn;
-			this->lockOnQuery.angle = 0x3555;
+			this->lockOnQuery.angle = DEG(75);
 			this->lockOnQuery.minDistance = 0;
 			this->lockOnQuery.value = this->cameraActID;
 			this->lockOnQuery.excludeOwner = this->m_ActID;

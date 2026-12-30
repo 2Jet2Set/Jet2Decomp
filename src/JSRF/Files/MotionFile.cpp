@@ -200,7 +200,7 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 	viewport.y2 = 480;
 	g_pMGameGLInterface->SetDepthBias(0.0f);
 	g_pMGameGLInterface->setViewport(&viewport);
-	g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
+	g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
 	g_lpActMan->DrawChildren();
 	D3DCOLOR colour = 0xFF000000;
 	switch (phase) {

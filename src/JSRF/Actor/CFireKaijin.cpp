@@ -146,7 +146,7 @@ void CFireKaijin::Draw(unsigned phase) {
 		g_missionGeometry->UpdatePointSprite(this->point);
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		PushMatrix();
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, 100.0f, 500.0f, 700.0f);
 		if (this->visibility == eVISIBILITY_HIDDEN) {
 			PopMatrix();
@@ -196,7 +196,7 @@ void CFireKaijin::DrawFreezeCam(unsigned phase) {
 	case eDRAWPHASE_SORTED2:
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		PushMatrix();
-		RotateY(this->owner->angles.y + 0x8000);
+		RotateY(this->owner->angles.y + DEG(180));
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, 100.0f, 500.0f, 700.0f);
 		if (this->visibility == eVISIBILITY_HIDDEN) {
 			PopMatrix();
@@ -337,7 +337,7 @@ BOOL CFireKaijin::TurnToPoint() {
 	D3DVECTOR difference;
 	vDiff(&difference, this->owner->target, &this->owner->position);
 	Angles angles = this->owner->angles;
-	g_missionGeometry->TurnTowards(&angles.x, &difference, 0x222);
+	g_missionGeometry->TurnTowards(&angles.x, &difference, DEG(3));
 	this->owner->angles.y = angles.y;
 	return this->angle == angles.y;
 }
@@ -445,7 +445,7 @@ void CFireKaijin::DropToGround() {
 void CFireKaijin::LocateNozzle(D3DVECTOR * out1, D3DVECTOR * out2) {
 	PushIdentityMatrix();
 	TranslateCoord(&this->owner->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	this->models[0]->Animate(this->pose1, 0.0f);
 	this->models[0]->LoadMeshMatrix(eBONE_RIGHTHAND);
 	TransformVertex(out1, &g_trailStartOffset);
@@ -539,7 +539,7 @@ void CFireKaijin::Update() {
 	this->angle = this->owner->angles.y;
 	PushIdentityMatrix();
 	TranslateCoord(&this->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	this->QueueQueries();
 	if (this->tag != -1) {
 		UINT flags = this->owner->flags;

@@ -387,11 +387,11 @@ void CStageHitObject::UpdateKnocked() {
 				int turn = this->angles[0];
 				int target = (int)(this->data.rest[0] * -182.04445f);
 				int diff = -turn - target;
-				if (diff > 0x38E) {
-					this->angles[0] = AddTurn(turn, 0x38E);
+				if (diff > DEG(5)) {
+					this->angles[0] = AddTurn(turn, DEG(5));
 					ok = FALSE;
-				} else if (diff < -0x38E) {
-					this->angles[0] = AddTurn(turn, -0x38E);
+				} else if (diff < -DEG(5)) {
+					this->angles[0] = AddTurn(turn, -DEG(5));
 					ok = FALSE;
 				} else {
 					this->angles[0] = (int)(this->data.rest[0] * 182.04445f);
@@ -405,11 +405,11 @@ void CStageHitObject::UpdateKnocked() {
 				int turn = this->angles[2];
 				int target = (int)(this->data.rest[2] * -182.04445f);
 				int diff = -turn - target;
-				if (diff > 0x38E) {
-					this->angles[2] = AddTurn(turn, 0x38E);
+				if (diff > DEG(5)) {
+					this->angles[2] = AddTurn(turn, DEG(5));
 					ok = FALSE;
-				} else if (diff < -0x38E) {
-					this->angles[2] = AddTurn(turn, -0x38E);
+				} else if (diff < -DEG(5)) {
+					this->angles[2] = AddTurn(turn, -DEG(5));
 					ok = FALSE;
 				} else {
 					this->angles[2] = (int)(this->data.rest[2] * 182.04445f);
@@ -418,11 +418,11 @@ void CStageHitObject::UpdateKnocked() {
 			int turn = this->angles[1];
 			int target = (int)(this->data.rest[1] * -182.04445f);
 			int diff = -turn - target;
-			if (diff > 0x38E) {
-				this->angles[1] = turn + 0x38E;
+			if (diff > DEG(5)) {
+				this->angles[1] = turn + DEG(5);
 				ok = FALSE;
-			} else if (diff < -0x38E) {
-				this->angles[1] = turn - 0x38E;
+			} else if (diff < -DEG(5)) {
+				this->angles[1] = turn - DEG(5);
 				ok = FALSE;
 			} else {
 				this->angles[1] = (int)(this->data.rest[1] * 182.04445f);

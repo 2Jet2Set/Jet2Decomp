@@ -56,13 +56,13 @@ void CPeople::Draw() {
 	if (this->visibility != VISIBILITY_HIDDEN && !(this->flags & FLAG_HIDDEN)) {
 		if (this->visibility == VISIBILITY_FADES) {
 			CModel * object = g_peopleShared->models[this->kind];
-			RotateY(this->heading + 0x8000);
+			RotateY(this->heading + DEG(180));
 			object->stage1VOffset = this->light;
 			object->alphaOverride = (400.0f - this->cameraDistance) * 0.01f;
 			object->Draw(this->animation, this->frame);
 		} else if (this->visibility != VISIBILITY_TOO_NEAR) {
 			CModel * object = g_peopleShared->models[this->kind];
-			RotateY(this->heading + 0x8000);
+			RotateY(this->heading + DEG(180));
 			object->stage1VOffset = this->light;
 			object->alphaOverride = 1.0f;
 			object->Draw(this->animation, this->frame);
@@ -249,7 +249,7 @@ moved:
 		direction.x = this->target.x - this->position.x;
 		direction.y = 0.0f;
 		direction.z = this->target.z - this->position.z;
-		g_missionGeometry->TurnTowards(&this->angles.x, &direction, 0x38E);
+		g_missionGeometry->TurnTowards(&this->angles.x, &direction, DEG(5));
 		this->vy = this->target.y - this->position.y;
 	}
 done:
@@ -346,7 +346,7 @@ void CPeople::Update() {
 // Status: matching
 void CPeople::DrawFaded() {
 	TranslateCoord(&this->position);
-	RotateY(this->heading + 0x8000);
+	RotateY(this->heading + DEG(180));
 	g_peopleShared->models[this->kind]->alphaOverride = this->cameraDistance * 0.06666667f;
 	g_peopleShared->models[this->kind]->Draw(this->animation, this->frame);
 }
@@ -369,7 +369,7 @@ void CPeople::DrawShadow() {
 // Status: matching
 void CPeople::DrawOutline() {
 	TranslateCoord(&this->position);
-	RotateY(this->heading + 0x8000);
+	RotateY(this->heading + DEG(180));
 	g_peopleShared->models[this->kind]->Animate(this->animation, this->frame);
 	g_peopleShared->models[this->kind]->DrawOutline();
 }
@@ -446,9 +446,9 @@ void CPeople::AlignToStageHit(SegmentStageHit * hit) {
 	vVecProd(&side, &slope, &forward);
 	int angle = ATan(slope.x, slope.z);
 	if (side.y > 0.0f) {
-		angle -= 0x4000;
+		angle -= DEG(90);
 	} else {
-		angle += 0x4000;
+		angle += DEG(90);
 	}
 	this->angles.y = angle;
 }
@@ -471,9 +471,9 @@ void CPeople::AlignToObjectHit(SegmentObjectHit * hit) {
 	vVecProd(&side, &slope, &forward);
 	int angle = ATan(slope.x, slope.z);
 	if (side.y > 0.0f) {
-		angle -= 0x4000;
+		angle -= DEG(90);
 	} else {
-		angle += 0x4000;
+		angle += DEG(90);
 	}
 	this->angles.y = angle;
 }
@@ -536,9 +536,9 @@ BOOL CPeople::IsPlayerComing() {
 // Status: matching
 // Faces the player and jumps aside, to the side of nearestSide. Variant 3 runs ahead of the player instead.
 void CPeople::TurnToPlayerSide(int angle) {
-	int turned = angle + 0x8000;
+	int turned = angle + DEG(180);
 	if (this->nearestSide > 0.0f) {
-		this->angles.y = turned + 0x4000;
+		this->angles.y = turned + DEG(90);
 		if (this->kind == ePEOPLE_CAT1 || this->kind == ePEOPLE_CAT2 || this->kind == ePEOPLE_CAT3 || this->kind == ePEOPLE_CAT4) {
 			this->animation = g_peopleShared->sharedAnimations[17];
 		} else if (this->kind == ePEOPLE_DOG1 || this->kind == ePEOPLE_DOG2 || this->kind == ePEOPLE_DOG3 || this->kind == ePEOPLE_DOG4) {
@@ -551,14 +551,14 @@ void CPeople::TurnToPlayerSide(int angle) {
 			this->animation = g_peopleShared->sharedAnimations[9];
 		} else if (this->variant == 3) {
 			int side = g_peopleShared->angles[this->nearest].y;
-			turned = side + 0x8000;
-			this->angles.y = side - 0x1555;
+			turned = side + DEG(180);
+			this->angles.y = side - DEG(30);
 			this->animation = g_peopleShared->sharedAnimations[10];
 		} else if (this->variant == 2) {
 			this->animation = g_peopleShared->sharedAnimations[13];
 		}
 	} else {
-		this->angles.y = turned - 0x4000;
+		this->angles.y = turned - DEG(90);
 		if (this->kind == ePEOPLE_CAT1 || this->kind == ePEOPLE_CAT2 || this->kind == ePEOPLE_CAT3 || this->kind == ePEOPLE_CAT4) {
 			this->animation = g_peopleShared->sharedAnimations[16];
 		} else if (this->kind == ePEOPLE_DOG1 || this->kind == ePEOPLE_DOG2 || this->kind == ePEOPLE_DOG3 || this->kind == ePEOPLE_DOG4) {
@@ -571,8 +571,8 @@ void CPeople::TurnToPlayerSide(int angle) {
 			this->animation = g_peopleShared->sharedAnimations[8];
 		} else if (this->variant == 3) {
 			int side = g_peopleShared->angles[this->nearest].y;
-			turned = side + 0x8000;
-			this->angles.y = side + 0x1555;
+			turned = side + DEG(180);
+			this->angles.y = side + DEG(30);
 			this->animation = g_peopleShared->sharedAnimations[10];
 		} else if (this->variant == 2) {
 			this->animation = g_peopleShared->sharedAnimations[12];
@@ -590,7 +590,7 @@ BOOL CPeople::TurnToPathPoint() {
 	D3DVECTOR toPlayer;
 	float limit = g_pathTolerance;
 	vDiff(&toPoint, &this->record->path[this->pathIndex], &this->position);
-	g_missionGeometry->TurnTowards(&this->angles.x, &toPoint, 0x38E);
+	g_missionGeometry->TurnTowards(&this->angles.x, &toPoint, DEG(5));
 	toPoint.y = 0.0f;
 	if (this->distance < 12.0f) {
 		toPlayer.x = g_peopleShared->positions[this->nearest].x - this->position.x;
@@ -599,9 +599,9 @@ BOOL CPeople::TurnToPathPoint() {
 		if (vDot(&toPlayer, &toPoint) > 0.0f) {
 			vVecProd(&cross, &toPoint, &toPlayer);
 			if (cross.y < 0.0f) {
-				this->angles.y += 0x500;
+				this->angles.y += 1280;
 			} else {
-				this->angles.y -= 0x500;
+				this->angles.y -= 1280;
 			}
 		}
 	}

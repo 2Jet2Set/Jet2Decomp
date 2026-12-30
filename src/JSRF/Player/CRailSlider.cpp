@@ -94,7 +94,7 @@ void CRailSlider::DrawListDefault(unsigned phase) {
 	if (phase == eDRAWPHASE_SORTED2) {
 		if (this->state > 0) {
 			TranslateCoord(&this->position);
-			RotateY(this->angle + 0x8000);
+			RotateY(this->angle + DEG(180));
 			this->model->Draw(this->animation, this->frame);
 		}
 	} else {
@@ -111,7 +111,7 @@ void CRailSlider::DrawListFreezeCam(unsigned phase) {
 	if (phase == eDRAWPHASE_SORTED2) {
 		if (this->state > 0) {
 			TranslateCoord(&this->position);
-			RotateY(this->angle + 0x8000);
+			RotateY(this->angle + DEG(180));
 			this->model->Draw(this->animation, this->frame);
 		}
 		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
@@ -189,7 +189,7 @@ void CRailSlider::WaitForDelete() {
 void CRailSlider::UpdateCollider() {
 	PushMatrix();
 	TranslateCoord(&this->position);
-	RotateY(this->angle + 0x8000);
+	RotateY(this->angle + DEG(180));
 	g_collisionManager.TransformSphereCollider(this->body.collider, &g_railSliderBody);
 	g_collisionManager.addColliderSphereQuery(&this->body);
 	PopMatrix();

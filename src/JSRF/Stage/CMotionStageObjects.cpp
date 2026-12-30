@@ -670,7 +670,7 @@ void CMotionStageObjects::StartOnTouch(UINT index) {
 						this->objects[index].soundHandle = PlayObjectSound(this->objects[index].fileIndex, 0, this->objects[index].data.soundCue, &this->objects[index].position, this->objects[index].soundHandle);
 					}
 					if (this->objects[index].data.flags & RECORD_STAYS_TURNED) {
-						this->objects[index].turnAngle = ATan(normal->x, hit->otherVelocity.z) + 0x4000;
+						this->objects[index].turnAngle = ATan(normal->x, hit->otherVelocity.z) + DEG(90);
 					}
 				}
 				break;

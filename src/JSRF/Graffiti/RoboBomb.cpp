@@ -19,11 +19,11 @@ static D3DVECTOR g_bombStartDirection = { 0.0f, 0.0f, 1.0f };
 
 // Address: 0x00219344
 // How far each of the ten bombs is turned up
-static int g_bombRises[10] = { -8192, -5825, -10012, -12743, -7281, -10922, -3640, -5461, -10558, -11832 };
+static int g_bombRises[10] = { -DEG(45), -DEG(32), -DEG(55), -DEG(70), -DEG(40), -DEG(60), -DEG(20), -DEG(30), -DEG(58), -DEG(65) };
 
 // Address: 0x0021936C
 // The turn of the whole fan, by column + row * 3
-static int g_bombFanTurns[12] = { 0x4000, -30947, -1820, 0x8000, -14563, 0x38E3, -0x4000, 0x71C, 0x78E3, 0, 0x471C, -18204 };
+static int g_bombFanTurns[12] = { DEG(90), -DEG(170), -DEG(10), DEG(180), -DEG(80), DEG(80), -DEG(90), DEG(10), DEG(170), 0, DEG(100), -DEG(100) };
 
 // Address: 0x000EB290
 // Status: matching
@@ -106,7 +106,7 @@ void CRoboBomb::MoveOutOfContact() {
 void __cdecl SpawnRoboBombs(D3DVECTOR * position, int column, int row) {
 	CRoboBomb * piece;
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
-	int angle = -0x1555;
+	int angle = -DEG(30);
 	for (UINT i = 0; i < 10; i++) {
 		D3DVECTOR direction;
 		PushIdentityMatrix();
@@ -117,7 +117,7 @@ void __cdecl SpawnRoboBombs(D3DVECTOR * position, int column, int row) {
 		PopMatrix();
 		piece = new CRoboBomb(mission, eACTID_NOTINDEXED, eACTFLAG_OPAQUE1, position, &direction);
 		piece->speed = g_bombSpeeds[column + row * 3];
-		angle += 0x444;
+		angle += DEG(6);
 	}
 }
 

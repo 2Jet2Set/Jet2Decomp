@@ -181,10 +181,10 @@ void CPlayer::halfpipeAir() {
 	this->halfpipeAirVelocity.x = velocity.x;
 	this->halfpipeAirVelocity.y = 0;
 	this->halfpipeAirVelocity.z = velocity.z;
-	this->halfpipeAirYaws[1] = this->downHeading - AngleDiff(this->downHeading, this->angles[1] + 0x8000);
+	this->halfpipeAirYaws[1] = this->downHeading - AngleDiff(this->downHeading, this->angles[1] + DEG(180));
 	this->speedForwards = FSqrt(this->halfpipeAirVelocity.z * this->halfpipeAirVelocity.z + this->halfpipeAirVelocity.x * this->halfpipeAirVelocity.x);
 	int heading = ATan(this->groundPlane.normal.x, this->groundPlane.normal.z);
-	int side = heading + 0x4000;
+	int side = heading + DEG(90);
 	D3DVECTOR across;
 	across.x = Sin(side);
 	across.y = 0;
@@ -192,7 +192,7 @@ void CPlayer::halfpipeAir() {
 	if (vDot(&across, &this->halfpipeAirVelocity) > 0.0f) {
 		this->lipHeading = side;
 	} else {
-		this->lipHeading = heading - 0x4000;
+		this->lipHeading = heading - DEG(90);
 	}
 	this->takeoffY = this->position.y;
 	this->triangleOffset = this->triangleMove;

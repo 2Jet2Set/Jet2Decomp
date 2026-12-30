@@ -13,9 +13,9 @@ CCopSpawnView::CCopSpawnView(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->cameraPos1 = mssnData->cameraPos1;
 	this->cameraPos2 = mssnData->cameraPos2;
 
-	this->fieldOfView = 0x471C;
-	this->rollStart = 0x9BE;
-	this->rollEnd = -0xC83;
+	this->fieldOfView = DEG(100);
+	this->rollStart = DEG(13.7);
+	this->rollEnd = -DEG(17.6);
 
 	this->m_Viewport = g_fullScreenViewport;
 

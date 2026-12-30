@@ -72,40 +72,40 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 		PopMatrix();
 		int angle = ATan(vectors[1].x, vectors[1].z);
 		if (this->IsFacingBackwards() != 0) {
-			if (ABS(angle) <= 0x1555) {
+			if (ABS(angle) <= DEG(30)) {
 				direction = eTHROW_BEHIND;
-			} else if (ABS(angle) >= 0x6AAA) {
+			} else if (ABS(angle) >= DEG(150)) {
 				direction = eTHROW_AHEAD;
-			} else if (angle >= 0x5555) {
+			} else if (angle >= DEG(120)) {
 				direction = eTHROW_AHEADRIGHT;
-			} else if (angle >= 0x2AAA) {
+			} else if (angle >= DEG(60)) {
 				direction = eTHROW_RIGHT;
-			} else if (angle >= 0x1555) {
+			} else if (angle >= DEG(30)) {
 				direction = eTHROW_BEHINDRIGHT;
-			} else if (angle <= -0x6AAA) {
+			} else if (angle <= -DEG(150)) {
 				direction = eTHROW_AHEADLEFT;
-			} else if (angle <= -0x2AAA) {
+			} else if (angle <= -DEG(60)) {
 				direction = eTHROW_LEFT;
 			} else {
-				direction = angle > -0xE38 ? eTHROW_BEHIND : eTHROW_BEHINDLEFT;
+				direction = angle > -DEG(20) ? eTHROW_BEHIND : eTHROW_BEHINDLEFT;
 			}
 		} else {
-			if (ABS(angle) <= 0x1555) {
+			if (ABS(angle) <= DEG(30)) {
 				direction = eTHROW_AHEAD;
-			} else if (ABS(angle) >= 0x6AAA) {
+			} else if (ABS(angle) >= DEG(150)) {
 				direction = eTHROW_BEHIND;
-			} else if (angle >= 0x5555) {
+			} else if (angle >= DEG(120)) {
 				direction = eTHROW_BEHINDRIGHT;
-			} else if (angle >= 0x2AAA) {
+			} else if (angle >= DEG(60)) {
 				direction = eTHROW_RIGHT;
-			} else if (angle >= 0x1555) {
+			} else if (angle >= DEG(30)) {
 				direction = eTHROW_AHEADRIGHT;
-			} else if (angle <= -0x6AAA) {
+			} else if (angle <= -DEG(150)) {
 				direction = eTHROW_BEHINDLEFT;
-			} else if (angle <= -0x2AAA) {
+			} else if (angle <= -DEG(60)) {
 				direction = eTHROW_LEFT;
 			} else {
-				direction = angle <= -0xE38;
+				direction = angle <= -DEG(20);
 			}
 		}
 	}

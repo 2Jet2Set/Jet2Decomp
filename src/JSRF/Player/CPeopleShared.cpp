@@ -55,11 +55,11 @@ void CPeopleShared::CopyPlayers() {
 // The heading the sun's shadows fall in, from the part of g_lightStack in use.
 void CPeopleShared::SetShadowAngle() {
 	if (g_lightStack.currentPart->rotationDirection.z != 0.0f) {
-		this->shadowAngle = ATan(g_lightStack.currentPart->rotationDirection.x, g_lightStack.currentPart->rotationDirection.z) + 0x8000;
+		this->shadowAngle = ATan(g_lightStack.currentPart->rotationDirection.x, g_lightStack.currentPart->rotationDirection.z) + DEG(180);
 	} else if (g_lightStack.currentPart->rotationDirection.x > 0.0f) {
-		this->shadowAngle = -0x4000;
+		this->shadowAngle = -DEG(90);
 	} else if (g_lightStack.currentPart->rotationDirection.x < 0.0f) {
-		this->shadowAngle = 0x4000;
+		this->shadowAngle = DEG(90);
 	} else {
 		this->shadowAngle = 0;
 	}

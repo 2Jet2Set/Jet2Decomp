@@ -13,7 +13,7 @@ The constructor comes first in the file but is compiled last: it needs the vtabl
 CEventCamera::CEventCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD unused) :
 	CDrawBase(lpParent, ActID, ActFlag) {
 	memset(&this->unused_0x98, 0, sizeof(CEventCamera) - sizeof(CDrawBase));
-	this->fov = 0x3555;
+	this->fov = DEG(75);
 	new CSunFlareSpawner(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x64);
 	PauseAllSounds(1);
 	memset(&this->from, 0, sizeof(D3DVECTOR));

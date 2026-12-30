@@ -356,7 +356,7 @@ struct CGraffitiMenu : CActBase {
 	DWORD                 offsetX;                  // 0x4164
 	DWORD                 offsetY;                  // 0x4168
 	float                 scale;                    // 0x416C
-	DWORD                 fieldOfView;              // 0x4170, 0x3555, 75 degrees
+	DWORD                 fieldOfView;              // 0x4170, 75 degrees
 	float                 posX;                     // 0x4174
 	float                 posY;                     // 0x4178
 	float                 posScale;                 // 0x417C

@@ -53,7 +53,7 @@ CMessageWindowManager::~CMessageWindowManager() {
 void CMessageWindowManager::DrawListDefault(unsigned phase) {
 	D3DRECT viewport = { 0, 0, 640, 480 };
 	g_pMGameGLInterface->setViewport(&viewport);
-	g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
+	g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
 	g_lpActMan->DrawChildren();
 }
 

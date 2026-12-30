@@ -297,13 +297,13 @@ void CSquadEnemy::AimDive() {
 		float squares = direction.x * direction.x + direction.z * direction.z;
 		float length = FSqrt(squares);
 		this->speed = length / (float)this->walker->params->hopFrames;
-		g_missionGeometry->TurnTowards(&this->angles.x, &direction, 0x71C);
+		g_missionGeometry->TurnTowards(&this->angles.x, &direction, DEG(10));
 	} else {
 		direction.y = 0.0f;
 		direction.x = target.x - this->nextPosition.x;
 		direction.z = target.z - this->nextPosition.z;
 		this->speed = this->walker->params->hopDistance / (float)this->walker->params->hopFrames;
-		g_missionGeometry->TurnTowards(&this->angles.x, &direction, 0x2AAA);
+		g_missionGeometry->TurnTowards(&this->angles.x, &direction, DEG(60));
 	}
 	if (this->speed > 1.8518518f) {
 		this->speed = 1.85185182f;
@@ -443,7 +443,7 @@ float CSquadEnemy::WalkToPlace() {
 	Angles angles;
 	if (this->turnTimer <= 0) {
 	if (this->flags & eMEMBERFLAG_ATWALL) {
-		g_missionGeometry->TurnTowards(&angles.x, &this->motion, 0x8000);
+		g_missionGeometry->TurnTowards(&angles.x, &this->motion, DEG(180));
 		if (vDist(&this->position, &this->turnStart) > 2.0f) {
 			g_missionGeometry->TurnToSide(&this->contactNormal, &angles.x, 1);
 		} else {
@@ -525,7 +525,7 @@ void CSquadEnemy::PlaceFeet() {
 		this->PushAwayFromContacts(&this->queries[1], &this->sweepFrom);
 	}
 	vDiff(&axis, &middle, &feet[2]);
-	g_missionGeometry->TurnTowards(&this->angles.x, &axis, 0x8000);
+	g_missionGeometry->TurnTowards(&this->angles.x, &axis, DEG(180));
 	vDiff(&axis, &feet[0], &feet[1]);
 	PushIdentityMatrix();
 	RotateX(-this->angles.x);

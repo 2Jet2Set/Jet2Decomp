@@ -162,11 +162,11 @@ void CBouncingStageObjects::Exec0Default() {
 					int turn = this->objects[i].angles[0];
 					int target = (int)(this->objects[i].data.rest[0] * -182.04445f);
 					int diff = -turn - target;
-					if (diff > 0x38E) {
-						this->objects[i].angles[0] = AddTurn(turn, 0x38E);
+					if (diff > DEG(5)) {
+						this->objects[i].angles[0] = AddTurn(turn, DEG(5));
 						atRest = 0;
-					} else if (diff < -0x38E) {
-						this->objects[i].angles[0] = AddTurn(turn, -0x38E);
+					} else if (diff < -DEG(5)) {
+						this->objects[i].angles[0] = AddTurn(turn, -DEG(5));
 						atRest = 0;
 					} else {
 						this->objects[i].angles[0] = (int)(this->objects[i].data.rest[0] * 182.04445f);
@@ -180,11 +180,11 @@ void CBouncingStageObjects::Exec0Default() {
 					int turn = this->objects[i].angles[2];
 					int target = (int)(this->objects[i].data.rest[2] * -182.04445f);
 					int diff = -turn - target;
-					if (diff > 0x38E) {
-						this->objects[i].angles[2] = AddTurn(turn, 0x38E);
+					if (diff > DEG(5)) {
+						this->objects[i].angles[2] = AddTurn(turn, DEG(5));
 						atRest = 0;
-					} else if (diff < -0x38E) {
-						this->objects[i].angles[2] = AddTurn(turn, -0x38E);
+					} else if (diff < -DEG(5)) {
+						this->objects[i].angles[2] = AddTurn(turn, -DEG(5));
 						atRest = 0;
 					} else {
 						this->objects[i].angles[2] = (int)(this->objects[i].data.rest[2] * 182.04445f);
@@ -194,11 +194,11 @@ void CBouncingStageObjects::Exec0Default() {
 					int turn = this->objects[i].angles[1];
 					int target = (int)(this->objects[i].data.rest[1] * -182.04445f);
 					int diff = -turn - target;
-					if (diff > 0x38E) {
-						this->objects[i].angles[1] = turn + 0x38E;
+					if (diff > DEG(5)) {
+						this->objects[i].angles[1] = turn + DEG(5);
 						atRest = 0;
-					} else if (diff < -0x38E) {
-						this->objects[i].angles[1] = turn - 0x38E;
+					} else if (diff < -DEG(5)) {
+						this->objects[i].angles[1] = turn - DEG(5);
 						atRest = 0;
 					} else {
 						this->objects[i].angles[1] = (int)(this->objects[i].data.rest[1] * 182.04445f);

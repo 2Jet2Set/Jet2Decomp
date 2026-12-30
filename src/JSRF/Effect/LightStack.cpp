@@ -73,9 +73,9 @@ void LightStack::RotateLightVectors() {
 	if (v->y != 0.0f) {
 		angleXY = -ATan(v->x, v->y);
 	} else if (v->x > 0.0f) {
-		angleXY = -0x4000;
+		angleXY = -DEG(90);
 	} else if (v->x < 0.0f) {
-		angleXY = 0x4000;
+		angleXY = DEG(90);
 	} else {
 		angleXY = 0;
 	}
@@ -84,9 +84,9 @@ void LightStack::RotateLightVectors() {
 	if (r.z != 0.0f) {
 		angleXZ = ATan(r.x, r.z);
 	} else if (r.x > 0.0f) {
-		angleXZ = 0x4000;
+		angleXZ = DEG(90);
 	} else if (r.x < 0.0f) {
-		angleXZ = -0x4000;
+		angleXZ = -DEG(90);
 	} else {
 		angleXZ = 0;
 	}
@@ -95,9 +95,9 @@ void LightStack::RotateLightVectors() {
 	if (r.z != 0.0f) {
 		angleYZ = ATan(r.y, FAbs(r.z));
 	} else if (r.y > 0.0f) {
-		angleYZ = 0x4000;
+		angleYZ = DEG(90);
 	} else if (r.y < 0.0f) {
-		angleYZ = -0x4000;
+		angleYZ = -DEG(90);
 	} else {
 		angleYZ = 0;
 	}

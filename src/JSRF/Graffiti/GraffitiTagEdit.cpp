@@ -277,9 +277,9 @@ void CGraffitiMenu::InputTurn() {
 		return;
 	}
 	if (g_activeControllerInput.heldButtonMask & ePAD_RTRIGGER) {
-		this->parts[this->selectedPart].angleZ -= 0x16C;
+		this->parts[this->selectedPart].angleZ -= DEG(2);
 	} else if (g_activeControllerInput.heldButtonMask & ePAD_LTRIGGER) {
-		this->parts[this->selectedPart].angleZ += 0x16C;
+		this->parts[this->selectedPart].angleZ += DEG(2);
 	}
 	if (g_activeControllerInput.lStickMagnitude < 0.2) {
 		return;
@@ -790,7 +790,7 @@ void CGraffitiMenu::DrawLayer() {
 				}
 				StoreMatrix(&matrix);
 			}
-			g_pMGameGLInterface->SetProjection(0x18E3, 1.0f, 20000.0f);
+			g_pMGameGLInterface->SetProjection(DEG(35), 1.0f, 20000.0f);
 			PopMatrix();
 		}
 	}
@@ -804,7 +804,7 @@ void CGraffitiMenu::DrawLayer() {
 		this->models[model]->SetPartColour((g_cursorBlinkLevel | 0xFFFFFF00) << 16);
 		this->models[model]->Draw(0, 0);
 		g_pMGameGLInterface->SetDepthBias(0.0f);
-		g_pMGameGLInterface->SetProjection(0x18E3, 1.0f, 20000.0f);
+		g_pMGameGLInterface->SetProjection(DEG(35), 1.0f, 20000.0f);
 	}
 	PopMatrix();
 }
@@ -1071,7 +1071,7 @@ float g_glyphCells[209][2] = { { 0.0f, 0.0f }, { 0.05078125f, 0.0f }, { 0.101562
 float g_glyphTextureMatrix[6] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f };
 
 // Address: 0x002266F8
-DWORD g_perspectiveAngles[8] = { 0x38e, 0xe38, 0x18e3, 0x238e, 0x2e38, 0x38e3, 0x471c, 0x5c71 };
+DWORD g_perspectiveAngles[8] = { DEG(5), DEG(20), DEG(35), DEG(50), DEG(65), DEG(80), DEG(100), DEG(130) };
 
 // Address: 0x00226718
 float g_perspectiveDepths[8] = { 86.6f, 14.63f, 4.27f, 0.0f, -2.34f, -3.89f, -5.32f, -6.84f };

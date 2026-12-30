@@ -82,7 +82,7 @@ void CRobo::LateUpdate() {
 // Draws the robo at the mission object; its glow and its shadow have phases of their own.
 void CRobo::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	switch (phase) {
@@ -139,7 +139,7 @@ void CRobo::Draw(unsigned phase) {
 // As Draw, without the point sprite and the tags.
 void CRobo::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	switch (phase) {
@@ -258,7 +258,7 @@ void CRobo::StartWreckEffects() {
 		if (effects != NULL) {
 			PushMatrix();
 			TranslateCoord(&this->owner->position);
-			RotateY(this->owner->angles.y + 0x8000);
+			RotateY(this->owner->angles.y + DEG(180));
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
 			this->model->Animate(this->pose, 0.0f);
@@ -283,7 +283,7 @@ BOOL CRobo::TurnToNextPoint() {
 	D3DVECTOR direction;
 	vDiff(&direction, this->owner->target, &this->owner->position);
 	Angles angles = this->owner->angles;
-	g_missionGeometry->TurnTowards(&angles.x, &direction, 0x111);
+	g_missionGeometry->TurnTowards(&angles.x, &direction, DEG(1.5));
 	if (angles.y != this->owner->angles.y) {
 		this->owner->angles.y = angles.y;
 		return FALSE;
@@ -311,7 +311,7 @@ void CRobo::QueueFootColliders() {
 void CRobo::GetChargeCentre(D3DVECTOR * out) {
 	PushIdentityMatrix();
 	TranslateCoord(&this->owner->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	this->model->Animate(this->pose, 0.0f);
@@ -325,7 +325,7 @@ void CRobo::GetChargeCentre(D3DVECTOR * out) {
 void CRobo::GetChargePlaces(D3DVECTOR out[5]) {
 	PushIdentityMatrix();
 	TranslateCoord(&this->owner->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	this->model->Animate(this->pose, 0.0f);
@@ -520,7 +520,7 @@ void CRobo::Update() {
 	(this->*g_roboStates[this->state])();
 	this->RunPhase();
 	TranslateCoord(&this->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	this->model->Animate(this->pose, 0.0f);

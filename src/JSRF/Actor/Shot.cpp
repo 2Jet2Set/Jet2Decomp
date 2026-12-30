@@ -18,7 +18,7 @@ CShot::CShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * posi
 	this->position = *position;
 	this->direction = *direction;
 	if (vNormalizedEx(&this->direction, &this->direction) != 0.0f) {
-		g_missionGeometry->TurnTowards(this->angles, &this->direction, 0x8000);
+		g_missionGeometry->TurnTowards(this->angles, &this->direction, DEG(180));
 	} else {
 		memset(&this->direction, 0, sizeof(D3DVECTOR));
 		this->SetDelete(this);
@@ -116,7 +116,7 @@ void CShot::Exec0Default() {
 		this->query.results.objectResultCnt = 0;
 		this->cylinderQuery.results = NULL;
 	}
-	this->spin += 0xCCC;
+	this->spin += DEG(18);
 }
 
 // Address: 0x000C5040
@@ -155,7 +155,7 @@ void CShot::DrawListDefault(unsigned phase) {
 		this->m_fZ = transformed.z;
 		return;
 	}
-	RotateY(this->angles[1] + 0x8000);
+	RotateY(this->angles[1] + DEG(180));
 	RotateX(this->angles[0]);
 	RotateZ(this->spin);
 	this->DrawModel();

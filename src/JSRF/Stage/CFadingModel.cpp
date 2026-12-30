@@ -144,9 +144,9 @@ CKigurumiPiece::CKigurumiPiece(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	rotation.axis.x = 0.0f;
 	rotation.axis.y = 1.0f;
 	rotation.axis.z = 0.0f;
-	rotation.angle = 0x4000;
+	rotation.angle = DEG(90);
 	if ((int)this->position.x & 1) {
-		rotation.angle = -0x4000;
+		rotation.angle = -DEG(90);
 	}
 	PushIdentityMatrix();
 	Rotate(&rotation);

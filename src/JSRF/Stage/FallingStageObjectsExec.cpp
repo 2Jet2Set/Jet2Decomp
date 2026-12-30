@@ -212,9 +212,9 @@ void CFallingStageObjects::Exec0Default() {
 						this->objects[i].flags &= ~FLAG_FLAT;
 					} else if (!(this->objects[i].flags & FLAG_FLAT)) {
 						if (this->objects[i].velocity.z > 0.0f) {
-							this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], 0x38E);
+							this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], DEG(5));
 						} else {
-							this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], -0x38E);
+							this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], -DEG(5));
 						}
 					}
 					if (FAbs(this->objects[i].velocity.x) >= this->objects[i].data.rollThresholdX) {
@@ -223,9 +223,9 @@ void CFallingStageObjects::Exec0Default() {
 						this->objects[i].flags &= ~FLAG_FLAT;
 					} else if (!(this->objects[i].flags & FLAG_FLAT)) {
 						if (this->objects[i].velocity.x > 0.0f) {
-							this->objects[i].angles[2] = AddTurn(this->objects[i].angles[2], -0x38E);
+							this->objects[i].angles[2] = AddTurn(this->objects[i].angles[2], -DEG(5));
 						} else {
-							this->objects[i].angles[2] = AddTurn(this->objects[i].angles[2], 0x38E);
+							this->objects[i].angles[2] = AddTurn(this->objects[i].angles[2], DEG(5));
 						}
 					}
 				}

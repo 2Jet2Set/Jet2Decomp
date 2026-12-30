@@ -187,10 +187,10 @@ void CStageChildObject::Exec0Default() {
 						int turn = this->angles[0];
 						int target = (int)(this->data.rest[0] * -182.04445f);
 						int diff = -turn - target;
-						if (diff > 0x222) {
-							this->angles[0] = turn + 0x38E;
-						} else if (diff < -0x222) {
-							this->angles[0] = turn - 0x38E;
+						if (diff > DEG(3)) {
+							this->angles[0] = turn + DEG(5);
+						} else if (diff < -DEG(3)) {
+							this->angles[0] = turn - DEG(5);
 						}
 					}
 					if (FAbs(this->velocity.x) >= this->data.spinSpeedX) {
@@ -201,19 +201,19 @@ void CStageChildObject::Exec0Default() {
 						int turn = this->angles[2];
 						int target = (int)(this->data.rest[2] * -182.04445f);
 						int diff = -turn - target;
-						if (diff > 0x222) {
-							this->angles[2] = turn + 0x38E;
-						} else if (diff < -0x222) {
-							this->angles[2] = turn - 0x38E;
+						if (diff > DEG(3)) {
+							this->angles[2] = turn + DEG(5);
+						} else if (diff < -DEG(3)) {
+							this->angles[2] = turn - DEG(5);
 						}
 					}
 					int turn = this->angles[1];
 					int target = (int)(this->data.rest[1] * -182.04445f);
 					int diff = -turn - target;
-					if (diff > 0x222) {
-						this->angles[1] = turn + 0x38E;
-					} else if (diff < -0x222) {
-						this->angles[1] = turn - 0x38E;
+					if (diff > DEG(3)) {
+						this->angles[1] = turn + DEG(5);
+					} else if (diff < -DEG(3)) {
+						this->angles[1] = turn - DEG(5);
 					}
 				} else {
 					int spin = rint(this->velocity.z);

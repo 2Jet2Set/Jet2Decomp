@@ -256,9 +256,9 @@ void CTumblingStageObjects::Exec0Default() {
 				}
 			}
 			if (this->objects[i].tiltsLeft > 1) {
-				this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], 0x1C71);
+				this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], DEG(40));
 			} else {
-				this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], 0xE38);
+				this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], DEG(20));
 			}
 			if (this->objects[i].angles[0] >= (int)(this->objects[i].data.tiltAngle * 182.04445f)) {
 				this->objects[i].tiltsLeft--;

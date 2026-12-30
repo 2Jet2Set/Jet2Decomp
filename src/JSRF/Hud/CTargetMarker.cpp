@@ -134,7 +134,7 @@ void CTargetMarker::DrawListDefault(unsigned phase) {
 					}
 					g_pMGameGLInterface->ProjectToScreen(this->screen, &position);
 					PopMatrix();
-					g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
+					g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
 					if (front) {
 						g_pMGameGLInterface->SetDepthBias(-25.0f);
 						PUSH_FRONT_LIGHT(0xFFFFFF);

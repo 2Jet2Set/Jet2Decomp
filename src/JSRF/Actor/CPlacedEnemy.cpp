@@ -149,7 +149,7 @@ void CPlacedEnemy::Exec0Default() {
 	this->UpdateAnimation();
 	PushMatrix();
 	TranslateCoord(&this->target);
-	RotateY(this->angles.y + 0x8000);
+	RotateY(this->angles.y + DEG(180));
 	this->model->Animate(this->currentPose, 0.0f);
 	this->SetupCollision();
 	if (this->tag != -1 && !(this->flags & (eMEMBERFLAG_ARMOURED | eMEMBERFLAG_WAITS))) {
@@ -215,7 +215,7 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 			return;
 		}
 		PushMatrix();
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
 			this->config->nearLimit, this->config->fadeDistance, this->config->hideDistance);
 		if (this->visibility == eVISIBILITY_HIDDEN) {
@@ -267,7 +267,7 @@ void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
 		break;
 	case eDRAWPHASE_SORTED2:
 		PushMatrix();
-		RotateY(this->angles.y + 0x8000);
+		RotateY(this->angles.y + DEG(180));
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
 			this->config->nearLimit, this->config->fadeDistance, this->config->hideDistance);
 		if (this->visibility == eVISIBILITY_HIDDEN) {
@@ -666,7 +666,7 @@ void CPlacedEnemy::Shoot(BOOL aimAtPlayer) {
 	D3DVECTOR point;
 	PushMatrix();
 	TranslateCoord(&this->position);
-	RotateY(this->angles.y + 0x8000);
+	RotateY(this->angles.y + DEG(180));
 	this->model->Animate(this->currentPose, 0.0f);
 	this->model->LoadMeshMatrix(eBONE_RIGHTHAND);
 	TransformVertex(&point, &g_muzzlePlace);

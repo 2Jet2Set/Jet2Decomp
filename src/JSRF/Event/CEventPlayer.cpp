@@ -434,7 +434,7 @@ void CEventPlayer::SampleScene(int entity, int index, int frame, D3DVECTOR * out
 	}
 	TranslateCoord(origin);
 	memset(&in, 0, sizeof(in));
-	RotateY((int)(record->sceneAngle[index].y * (65536.0f / 360.0f)));
+	RotateY(DEG(record->sceneAngle[index].y));
 	SampleCameraAnim(&in, this->data->sceneAnimations[index],
 	             (float)record->sceneFrame[index] + ((float)frame - (float)record->sceneStart[index]) * record->sceneSpeed[index] * 0.5f,
 	             &result);
@@ -661,7 +661,7 @@ int CEventPlayer::ActorHeading(int entity) {
 	float cosine = vDot(&heading, &forward);
 	int angle = ACos(cosine);
 	if (heading.x > 0.0f) {
-		return 0x10000 - angle;
+		return DEG(360) - angle;
 	}
 	return angle;
 }
@@ -967,11 +967,11 @@ void CEventPlayer::DrawShadow() {
 	}
 	int angle;
 	if (source->rotationDirection.z != 0.0f) {
-		angle = ATan(source->rotationDirection.x, source->rotationDirection.z) + 0x8000;
+		angle = ATan(source->rotationDirection.x, source->rotationDirection.z) + DEG(180);
 	} else if (source->rotationDirection.x > 0.0f) {
-		angle = -0x4000;
+		angle = -DEG(90);
 	} else if (source->rotationDirection.x < 0.0f) {
-		angle = 0x4000;
+		angle = DEG(90);
 	} else {
 		angle = 0;
 	}
@@ -1654,13 +1654,13 @@ void CEventPlayer::PlaceEventCamera() {
 				beforeKey = record->angleKeys[k - 1];
 			}
 			if (k >= record->angleCount) {
-				angle = (int)(value[0] * (65536.0f / 360.0f));
+				angle = DEG(value[0]);
 			} else if (record->angleEased[k] == 0) {
-				angle = (int)(value[0] * (65536.0f / 360.0f));
+				angle = DEG(value[0]);
 			} else {
 				value[1] = (float)record->angleValues[k];
 				UINT span = record->angleKeys[k] - beforeKey;
-				angle = (int)(((float)span != 0.0f ? Lerp(value[0], value[1], (frame - (float)beforeKey) / (float)span) : value[1]) * (65536.0f / 360.0f));
+				angle = DEG((float)span != 0.0f ? Lerp(value[0], value[1], (frame - (float)beforeKey) / (float)span) : value[1]);
 			}
 		}
 		camera->SetRoll(angle);
@@ -1682,7 +1682,7 @@ void CEventPlayer::PlaceEventCamera() {
 	float frame = (float)this->frame;
 	int fov;
 	if (record->fovCount <= 0) {
-		fov = 0x3555;   // 75 degrees
+		fov = DEG(75);
 	} else {
 		UINT k;
 		for (k = 0; k < record->fovCount; k++) {
@@ -1700,13 +1700,13 @@ void CEventPlayer::PlaceEventCamera() {
 			beforeKey = record->fovKeys[k - 1];
 		}
 		if (k >= record->fovCount) {
-			fov = (int)(value[0] * (65536.0f / 360.0f));
+			fov = DEG(value[0]);
 		} else if (record->fovEased[k] == 0) {
-			fov = (int)(value[0] * (65536.0f / 360.0f));
+			fov = DEG(value[0]);
 		} else {
 			value[1] = (float)record->fovValues[k];
 			UINT span = record->fovKeys[k] - beforeKey;
-			fov = (int)(((float)span != 0.0f ? Lerp(value[0], value[1], (frame - (float)beforeKey) / (float)span) : value[1]) * (65536.0f / 360.0f));
+			fov = DEG((float)span != 0.0f ? Lerp(value[0], value[1], (frame - (float)beforeKey) / (float)span) : value[1]);
 		}
 	}
 	camera->SetFov(fov);
@@ -2181,7 +2181,7 @@ void CEventPlayer::StepPlayerActor(UINT entityIndex) {
 	EventEntityRecord * record = actor->record;
 	if (this->data->kindCount > 0 && this->data->isLoaded[record->kind] != 0 && record->hasPlayerModel != 0 && actor->player != NULL) {
 		angles[0] = actor->pitch;
-		angles[1] = actor->heading + actor->turn + 0x8000;
+		angles[1] = actor->heading + actor->turn + DEG(180);
 		actor->speed = vDist(&actor->position, &actor->prevPosition);
 		if (actor->speed > 0.0f) {
 			actor->speed = 100.0f;
@@ -2385,13 +2385,13 @@ void CEventPlayer::StepActors() {
 				beforeKey = record->turnKeys[k - 1];
 			}
 			if (k >= record->turnCount) {
-				turn = (int)(value[0] * (65536.0f / 360.0f));
+				turn = DEG(value[0]);
 			} else if (record->turnEased[k] == 0) {
-				turn = (int)(value[0] * (65536.0f / 360.0f));
+				turn = DEG(value[0]);
 			} else {
 				value[1] = (float)record->turnValues[k];
 				UINT span = record->turnKeys[k] - beforeKey;
-				turn = (int)(((float)span != 0.0f ? Lerp(value[0], value[1], (frame - (float)beforeKey) / (float)span) : value[1]) * (65536.0f / 360.0f));
+				turn = DEG((float)span != 0.0f ? Lerp(value[0], value[1], (frame - (float)beforeKey) / (float)span) : value[1]);
 			}
 		}
 		actor->turn = turn;
@@ -2417,13 +2417,13 @@ void CEventPlayer::StepActors() {
 				beforeKey = record->angleKeys[k - 1];
 			}
 			if (k >= record->angleCount) {
-				roll = (int)(value[0] * (65536.0f / 360.0f));
+				roll = DEG(value[0]);
 			} else if (record->angleEased[k] == 0) {
-				roll = (int)(value[0] * (65536.0f / 360.0f));
+				roll = DEG(value[0]);
 			} else {
 				value[1] = (float)record->angleValues[k];
 				UINT span = record->angleKeys[k] - beforeKey;
-				roll = (int)(((float)span != 0.0f ? Lerp(value[0], value[1], (frame - (float)beforeKey) / (float)span) : value[1]) * (65536.0f / 360.0f));
+				roll = DEG((float)span != 0.0f ? Lerp(value[0], value[1], (frame - (float)beforeKey) / (float)span) : value[1]);
 			}
 		}
 		actor->roll = roll;

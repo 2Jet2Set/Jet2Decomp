@@ -342,7 +342,7 @@ void CWindEffect::Exec1Default() {
 	PushIdentityMatrix();
 	RotateX(player->drawAngles[0]);
 	RotateZ(player->drawAngles[2]);
-	RotateY(player->drawAngles[1] + 0x8000);
+	RotateY(player->drawAngles[1] + DEG(180));
 	TransformNormal(&direction, &up);
 	PopMatrix();
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);

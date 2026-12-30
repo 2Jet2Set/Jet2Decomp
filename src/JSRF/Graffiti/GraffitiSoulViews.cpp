@@ -27,9 +27,9 @@ CGraffitiSoulSpawnView::CGraffitiSoulSpawnView(CActBase * lpParent, eACTID ActID
 	this->cameraPos2.y = soul->appearCameraPos2.y;
 	this->cameraPos2.z = soul->appearCameraPos2.z;
 
-	this->fieldOfView = 0x471C;
-	this->rollStart = 0x9BE;
-	this->rollEnd = -0xC83;
+	this->fieldOfView = DEG(100);
+	this->rollStart = DEG(13.7);
+	this->rollEnd = -DEG(17.6);
 
 	this->m_Viewport = fullscreenViewport;
 
@@ -145,7 +145,7 @@ inline void CGraffitiSoulCollectView::Exec0FreezeCam() {
 	TranslateCoord(&player->position);
 	RotateX(player->drawAngles[0]);
 	RotateZ(player->drawAngles[2]);
-	RotateY(player->drawAngles[1] + 0x8000);
+	RotateY(player->drawAngles[1] + DEG(180));
 
 	void * file = this->m_lpvMiscFile;
 	in.position.x  = 0.0f;
@@ -154,7 +154,7 @@ inline void CGraffitiSoulCollectView::Exec0FreezeCam() {
 	in.target.x = 0.0f;
 	in.target.y = 0.0f;
 	in.target.z = 1.0f;
-	in.roll    = 0x3555;
+	in.roll    = DEG(75);
 	in.fov    = 0;
 	if (file != NULL) {
 		SampleCameraAnim(&in, (CameraAnim *)file, this->animFrame, &out);

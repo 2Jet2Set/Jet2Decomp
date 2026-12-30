@@ -457,11 +457,11 @@ void CPlayerInput::Exec0Default() {
 								}
 							} else {
 								int angle = g_inputs[pad].lStickAngle + camera->keptYaw;
-								if (ABS(AngleDiff(angle, this->freeStickAngle)) > 0xE38) {
+								if (ABS(AngleDiff(angle, this->freeStickAngle)) > DEG(20)) {
 									this->keepYawFrames = 6;
 								}
 							}
-							if (ABS(AngleDiff(camera->keptYaw, camera->viewYaw)) < 0xE38) {
+							if (ABS(AngleDiff(camera->keptYaw, camera->viewYaw)) < DEG(20)) {
 								camera->hasKeptYaw = 0;
 							}
 							if (g_inputs[pad].lStickMagnitude == 0.0f) {
@@ -471,10 +471,10 @@ void CPlayerInput::Exec0Default() {
 						} else {
 							int angle = g_inputs[pad].lStickAngle + camera->viewYaw;
 							int turn = AngleDiff(camera->viewYaw, angle);
-							if (ABS(turn) < 0x2AAA) { // up to 60 degrees off the view it turns by the square
-								float t = turn * (1.0f / 10922.0f);
+							if (ABS(turn) < DEG(60)) { // up to 60 degrees off the view it turns by the square
+								float t = turn * (1.0f / DEG(60));
 								t = t < 0.0f ? -(t * t) : t * t;
-								input.stickAngle = (WORD)camera->viewYaw - (WORD)(int)(t * -10922.0f);
+								input.stickAngle = (WORD)camera->viewYaw - (WORD)(int)(t * -DEG(60));
 							} else {
 								input.stickAngle = (WORD)angle;
 							}

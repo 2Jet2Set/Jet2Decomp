@@ -151,17 +151,17 @@ void CPlayer::UpdateGrindSpeed() {
 // Status: matching
 float CPlayer::SlopeFactor() {
 	int slope = this->slopeAngle;
-	if (slope < -0x38E) {
-		if (slope < -0x4000) {
+	if (slope < -DEG(5)) {
+		if (slope < -DEG(90)) {
 			return -1.0f;
 		}
-		return (float)(slope + 0x38E) * 6.462871e-05f;
+		return (float)(slope + DEG(5)) * 6.462871e-05f;
 	}
-	if (slope > 0x38E) {
-		if (slope > 0x4000) {
+	if (slope > DEG(5)) {
+		if (slope > DEG(90)) {
 			return 1.0f;
 		}
-		return (float)(slope - 0x38E) * 6.462871e-05f;
+		return (float)(slope - DEG(5)) * 6.462871e-05f;
 	}
 	return 0.0f;
 }

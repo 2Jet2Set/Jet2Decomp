@@ -65,7 +65,7 @@ void CExpandingBlast::Exec0Default() {
 	if (this->index >= 8) {
 		this->index = 0;
 	}
-	this->angle += 0x111;
+	this->angle += DEG(1.5);
 	if (this->fade > 0.3f) {
 		float radius = g_blastSphere.bounds.radius * this->scale;
 		this->query.collider->bounds.radius = radius;
@@ -86,9 +86,9 @@ void CExpandingBlast::DrawListDefault(unsigned phase) {
 		if (view != NULL) {
 			D3DVECTOR direction;
 			vDiff(&direction, &view->cameraPosition, &this->position);
-			g_missionGeometry->TurnTowards(angles, &direction, 0x8000);
+			g_missionGeometry->TurnTowards(angles, &direction, DEG(180));
 		}
-		RotateY(angles[1] + 0x8000);
+		RotateY(angles[1] + DEG(180));
 		RotateX(angles[0]);
 		RotateZ(this->angle);
 		ProportionalScale(this->scale);

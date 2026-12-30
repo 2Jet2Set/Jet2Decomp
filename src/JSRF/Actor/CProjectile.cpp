@@ -275,9 +275,9 @@ CHomingProjectile::CHomingProjectile(CActBase * lpParent, eACTID ActID, eACTFLAG
 // Address: 0x00086FA0
 // Status: matching
 void CHomingProjectile::UpdateFlight() {
-	this->rotationX -= 0x222;
-	this->rotationY += 0x111;
-	this->rotationZ -= 0x111;
+	this->rotationX -= DEG(3);
+	this->rotationY += DEG(1.5);
+	this->rotationZ -= DEG(1.5);
 	if (this->homing) {
 		CPlayer * target = (CPlayer *)g_lpActMan->GetAction(this->targetID);
 		if (target != NULL && !target->invisible) {
@@ -400,9 +400,9 @@ CFallingProjectile::CFallingProjectile(CActBase * lpParent, eACTID ActID, eACTFL
 // Address: 0x00086D90
 // Status: matching
 void CFallingProjectile::UpdateFlight() {
-	this->rotationX -= 0x222;
-	this->rotationY += 0x111;
-	this->rotationZ -= 0x111;
+	this->rotationX -= DEG(3);
+	this->rotationY += DEG(1.5);
+	this->rotationZ -= DEG(1.5);
 	this->FlyOneFrame();
 	PushMatrix();
 	TranslateCoord(&this->position);
@@ -454,4 +454,4 @@ ColliderSpherePart g_blastColliderParts[1] = {
 ColliderSphere g_blastCollider = { g_blastColliderParts, 1, { { 0.0f, 0.0f, 0.0f }, 12.5f } };
 
 // Address: 0x0020DA90
-FlightParams g_flightParams = { 4.1666665f, 0.54444444f, 0.027222224f, 0x444 };
+FlightParams g_flightParams = { 4.1666665f, 0.54444444f, 0.027222224f, DEG(6) };

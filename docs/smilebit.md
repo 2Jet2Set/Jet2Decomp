@@ -442,7 +442,12 @@ function returns after it.
 ## Floats
 
 - Literals have enough digits to round to the original's bits: 182.04444885f (0x43360B60, which is 65536 / 360),
-  1.388888836f, 2.7777777f. Angles are integers with 0x10000 to the full turn: `int angle = ACos(c) & 0xFFFF;`.
+  1.388888836f, 2.7777777f.
+- Angles are integers with 0x10000 to the full turn: `int angle = ACos(c) & 0xFFFF;`. They were typed in degrees through
+  a macro, `DEG(x)` in MMatrix.hpp, `((int)((x) * (65536.0f / 360.0f)))`: every angle of the game is a whole number of
+  degrees, or one with a simple fraction, cut to an integer (0x38E is 5, 0x1555 is 30, 0x2AAA is 60, 0x3555 is 75), and
+  CEventPlayer has the same expression around a value. The cut comes first where a float is multiplied by one:
+  `(int)(turn * DEG(10))` multiplies by 1820.0f.
 - Float locals hold intermediate values freely: `float s = rng.get(); v = s * v;`, `float length = vNorm(n);`. Each one
   fixes an evaluation order ([x87 operand order](compiler.md#x87-operand-order-and-evaluation)).
 - Parentheses in float expressions are respected, and they often come from a macro: `((after * point[0].y) + ...)`,

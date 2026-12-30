@@ -65,7 +65,7 @@ void CPlayer::SaveHandplantAngles() {
 	this->handplantAngleX = this->angles[0];
 	this->handplantAngleZ = this->angles[2];
 	this->handplantDownHeading = this->downHeading;
-	this->handplantFacing = this->downHeading + 0x8000;
+	this->handplantFacing = this->downHeading + DEG(180);
 	this->handplantAngleY = this->downHeading - AngleDiff(this->downHeading, this->angles[1]);
 }
 
@@ -73,15 +73,15 @@ void CPlayer::SaveHandplantAngles() {
 // Status: matching
 void CPlayer::SetPipeTurnLimit() {
 	this->pipeTurnSide = 0;
-	if (this->angleFromUp > 0x1555) {
-		int back = this->downHeading + 0x8000;
+	if (this->angleFromUp > DEG(30)) {
+		int back = this->downHeading + DEG(180);
 		this->pipeBackHeading = back;
 		int diff = AngleDiff(this->angles[1], back);
-		if (diff < -0x222) {
+		if (diff < -DEG(3)) {
 			this->pipeTurnSide = 1;
 			return;
 		}
-		if (diff > 0x222) {
+		if (diff > DEG(3)) {
 			this->pipeTurnSide = 2;
 		}
 	}
@@ -116,7 +116,7 @@ void CPlayer::SteerHalfpipe() {
 		PopMatrix();
 		if (vNorm(&heading) > 0.1f) {
 			int target = ATan(heading.x, heading.z);
-			this->angles[1] = TurnAngle(this->angles[1], target, (int)(turn * 1820.0f));
+			this->angles[1] = TurnAngle(this->angles[1], target, (int)(turn * DEG(10)));
 		}
 		int diff = AngleDiff(this->angles[1], this->downHeading);
 		if (diff < 0) {
@@ -128,12 +128,12 @@ void CPlayer::SteerHalfpipe() {
 			switch (this->pipeTurnSide) {
 			case 1:
 				if (AngleDiff(this->angles[1], this->pipeBackHeading) > 0) {
-					this->angles[1] = this->pipeBackHeading + 0x222;
+					this->angles[1] = this->pipeBackHeading + DEG(3);
 				}
 				break;
 			case 2:
 				if (AngleDiff(this->angles[1], this->pipeBackHeading) < 0) {
-					this->angles[1] = this->pipeBackHeading - 0x222;
+					this->angles[1] = this->pipeBackHeading - DEG(3);
 				}
 				break;
 			}

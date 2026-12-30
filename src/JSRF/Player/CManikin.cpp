@@ -67,7 +67,7 @@ static ColliderSphere g_manikinSphere = { g_manikinSphereParts, 2, { { 0.0f, 9.0
 void CManikin::Draw(unsigned phase) {
 	if (phase == eDRAWPHASE_OPAQUE1) {
 		TranslateCoord(&this->owner->position);
-		RotateY(this->heading + 0x8000);
+		RotateY(this->heading + DEG(180));
 		this->model->layerAlpha[0] = this->tagFraction;
 		this->model->layerV[0] = this->tagOffset;
 		this->model->stage1VOffset = this->light;
@@ -98,7 +98,7 @@ void CManikin::Place() {
 	RotateCoord(&this->owner->angles.x, 0);
 	TransformNormal(&direction, &direction);
 	PopMatrix();
-	g_missionGeometry->TurnTowards(&this->owner->angles.x, &direction, 0x8000);
+	g_missionGeometry->TurnTowards(&this->owner->angles.x, &direction, DEG(180));
 	this->owner->angles.z = 0;
 	this->owner->angles.x = 0;
 	this->heading = this->owner->angles.y;
@@ -348,7 +348,7 @@ void CManikin::StartKnockAhead(ColliderResult * hit) {
 		this->animation = ANIMATION_KNOCK_AHEAD_FAST;
 	}
 	this->phase = eANIMATIONPHASE_START;
-	g_missionGeometry->TurnTowards(angles, &this->velocity, 0x8000);
+	g_missionGeometry->TurnTowards(angles, &this->velocity, DEG(180));
 	this->angle = angles[1];
 }
 
@@ -370,7 +370,7 @@ void CManikin::StartKnockBehind(ColliderResult * hit) {
 	}
 	this->phase = eANIMATIONPHASE_START;
 	vNegate(&inverse, &this->velocity);
-	g_missionGeometry->TurnTowards(angles, &inverse, 0x8000);
+	g_missionGeometry->TurnTowards(angles, &inverse, DEG(180));
 	this->angle = angles[1];
 }
 
@@ -390,7 +390,7 @@ void CManikin::StartKnockSideBehind(ColliderResult * hit) {
 	this->animation = ANIMATION_KNOCK_SIDE_BEHIND;
 	this->phase = eANIMATIONPHASE_START;
 	vNegate(&inverse, &this->velocity);
-	g_missionGeometry->TurnTowards(angles, &inverse, 0x8000);
+	g_missionGeometry->TurnTowards(angles, &inverse, DEG(180));
 	this->angle = angles[1];
 }
 
@@ -408,7 +408,7 @@ void CManikin::StartKnockSideAhead(ColliderResult * hit) {
 	this->state = STATE_KNOCK_SIDE_AHEAD;
 	this->animation = ANIMATION_KNOCK_SIDE_AHEAD;
 	this->phase = eANIMATIONPHASE_START;
-	g_missionGeometry->TurnTowards(angles, &this->velocity, 0x8000);
+	g_missionGeometry->TurnTowards(angles, &this->velocity, DEG(180));
 	this->angle = angles[1];
 }
 
@@ -610,13 +610,13 @@ void CManikin::Update() {
 	(this->*g_manikinAnimationStates[this->animation])();
 	PushIdentityMatrix();
 	TranslateCoord(&this->position);
-	RotateY(this->owner->angles.y + 0x8000);
+	RotateY(this->owner->angles.y + DEG(180));
 	this->model->Animate(this->clip, this->frame);
 	this->QueueQueries();
 	PopMatrix();
 	PushMatrix();
 	TranslateCoord(&this->owner->position);
-	RotateY(this->heading + 0x8000);
+	RotateY(this->heading + DEG(180));
 	this->model->Animate(this->clip, this->frame);
 	if ((this->owner->flags & FLAG_LIES) && this->tag != -1) {
 		g_lpTagManager.SetTagActive(this->tag, TRUE);
@@ -636,7 +636,7 @@ void CManikin::KnockAheadSlow() {
 	this->position.x += this->velocity.x * this->owner->speed;
 	this->position.y += this->owner->verticalSpeed;
 	this->position.z += this->velocity.z * this->owner->speed;
-	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, 0x444);
+	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, DEG(6));
 	if (this->phase == eANIMATIONPHASE_OVER) {
 		this->counter = 0;
 		this->state = STATE_LIE_AHEAD;
@@ -651,7 +651,7 @@ void CManikin::KnockAheadFast() {
 	this->position.x += this->velocity.x * this->owner->speed;
 	this->position.y += this->owner->verticalSpeed;
 	this->position.z += this->velocity.z * this->owner->speed;
-	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, 0x444);
+	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, DEG(6));
 	if (this->phase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_AHEAD;
 		this->animation = ANIMATION_LAND_AHEAD;
@@ -667,7 +667,7 @@ void CManikin::KnockBehindSlow() {
 	this->position.x += this->velocity.x * this->owner->speed;
 	this->position.y += this->owner->verticalSpeed;
 	this->position.z += this->velocity.z * this->owner->speed;
-	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, 0x444);
+	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, DEG(6));
 	if (this->phase == eANIMATIONPHASE_OVER) {
 		this->counter = 0;
 		this->state = STATE_LIE_BEHIND;
@@ -682,7 +682,7 @@ void CManikin::KnockBehindFast() {
 	this->position.x += this->velocity.x * this->owner->speed;
 	this->position.y += this->owner->verticalSpeed;
 	this->position.z += this->velocity.z * this->owner->speed;
-	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, 0x444);
+	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, DEG(6));
 	if (this->phase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_BEHIND;
 		this->animation = ANIMATION_LAND_BEHIND;
@@ -698,7 +698,7 @@ void CManikin::KnockSideBehind() {
 	this->position.x += this->velocity.x * this->owner->speed;
 	this->position.y += this->owner->verticalSpeed;
 	this->position.z += this->velocity.z * this->owner->speed;
-	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, 0x444);
+	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, DEG(6));
 	if (this->phase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_SIDE_BEHIND;
 		this->animation = ANIMATION_LAND_SIDE_BEHIND;
@@ -714,7 +714,7 @@ void CManikin::KnockSideAhead() {
 	this->position.x += this->velocity.x * this->owner->speed;
 	this->position.y += this->owner->verticalSpeed;
 	this->position.z += this->velocity.z * this->owner->speed;
-	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, 0x444);
+	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, DEG(6));
 	if (this->phase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_SIDE_AHEAD;
 		this->animation = ANIMATION_LAND_SIDE_AHEAD;

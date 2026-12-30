@@ -64,6 +64,9 @@ struct MGLSINCOS {
 	float cos;
 };
 
+// Angles are whole numbers, 65536 to a full turn; this makes one of degrees
+#define DEG(x) ((int)((x) * (65536.0f / 360.0f)))
+
 void                   IdentityMatrix();
 void        __fastcall LoadMatrix(D3DMATRIX * m);
 void        __fastcall StoreMatrix(D3DMATRIX * out);

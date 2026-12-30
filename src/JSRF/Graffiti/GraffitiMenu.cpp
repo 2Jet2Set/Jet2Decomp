@@ -39,7 +39,7 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->posX = 68.0f;
 	this->posY = 312.0f;
 	this->posScale = 1.0f;
-	this->fieldOfView = 0x3555;
+	this->fieldOfView = DEG(75);
 	this->shiftX = -17.0f;
 	this->shiftY = -22.0f;
 	for (i = 0; i < 4; i++) {

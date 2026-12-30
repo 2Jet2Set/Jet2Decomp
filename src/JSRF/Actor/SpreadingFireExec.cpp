@@ -50,7 +50,7 @@ void CSpreadingFire::QueueFlameQueries() {
 			rotation.axis.y = 1.0f;
 			rotation.axis.z = 0.0f;
 			rotation.angle = 0;
-			rotation.angle = (int)((g_missionPlayer->random->get() - 0.5f) * 10922.0f);
+			rotation.angle = (int)((g_missionPlayer->random->get() - 0.5f) * DEG(60));
 			D3DVECTOR away;
 			PushIdentityMatrix();
 			Rotate(&rotation);
