@@ -1079,8 +1079,7 @@ void CMission::WaitPlayerFree() {
 // Status: matching
 void CMission::EndFinalChapterExit() {
 	if (IsFadeOver() && this != NULL) {
-		SetDelete(this);
-		SetDeleteChild(m_lpChild);
+		DELETE_ACTION(this);
 	}
 }
 
@@ -2106,8 +2105,7 @@ void CMission::EndInstantExit() {
 	if (next != NULL && next->setupProgress >= 1) {
 		g_lpActMan->SetGlobal(eGLOBAL_NOLOADINGSCREEN, 1);
 		if (this != NULL) {
-			SetDelete(this);
-			SetDeleteChild(m_lpChild);
+			DELETE_ACTION(this);
 		}
 	}
 }
@@ -2140,8 +2138,7 @@ void CMission::EndCutExit() {
 		g_lpActMan->SetGlobal(eGLOBAL_NOLOADINGSCREEN, 0);
 		g_lpActMan->setCoveredPauseNextFrame(FALSE);
 		if (this != NULL) {
-			SetDelete(this);
-			SetDeleteChild(m_lpChild);
+			DELETE_ACTION(this);
 		}
 	}
 }
@@ -2160,8 +2157,7 @@ void CMission::EndQuitExit() {
 	SkipPlayerInputs();
 	g_lpActMan->SetGlobal(eGLOBAL_NEXTMISSIONDIGITS34, 0xFFFFFFFF);
 	if (this != NULL) {
-		SetDelete(this);
-		SetDeleteChild(m_lpChild);
+		DELETE_ACTION(this);
 	}
 }
 
@@ -2182,8 +2178,7 @@ void CMission::exitNextChapter() {
 	g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, g_SaveData.GetReturnChapterNo());
 	g_lpActMan->SetGlobal(eGLOBAL_NEXTMISSIONDIGITS34, eMISSIONNO_CHAPTERSTART);
 	if (this != NULL) {
-		SetDelete(this);
-		SetDeleteChild(m_lpChild);
+		DELETE_ACTION(this);
 	}
 	SkipPlayerInputs();
 }
@@ -2206,8 +2201,7 @@ void CMission::EndFadeExit() {
 		if (next != NULL && next->setupProgress >= 1) {
 			g_lpActMan->SetGlobal(eGLOBAL_NOLOADINGSCREEN, 0);
 			if (this != NULL) {
-				SetDelete(this);
-				SetDeleteChild(m_lpChild);
+				DELETE_ACTION(this);
 			}
 		}
 	}
@@ -2234,8 +2228,7 @@ void CMission::WaitRestart() {
 		mgr->resetPlayerGlobals = 1;
 		g_lpActMan->setCoveredPauseNextFrame(FALSE);
 		if (this != NULL) {
-			SetDelete(this);
-			SetDeleteChild(m_lpChild);
+			DELETE_ACTION(this);
 		}
 	}
 }
@@ -2264,8 +2257,7 @@ void CMission::WaitCanThrow() {
 	CActBase * child = g_lpActMan->GetAction(childActID);
 	if (child != NULL) {
 		if (pressed) {
-			child->SetDelete(child);
-			child->SetDeleteChild(child->m_lpChild);
+			DELETE_ACTION(child);
 		}
 	} else {
 		g_ResourceManager.FreeResource(eFILETYPE_CURRENT_PLAYER, 0);
@@ -2282,8 +2274,7 @@ void CMission::RegisterPlayerFile() {
 		g_ResourceManager.RegisterResource(eFILETYPE_CURRENT_PLAYER, 0);
 		CActBase * child = g_lpActMan->GetAction(childActID);
 		if (child != NULL) {
-			child->SetDelete(child);
-			child->SetDeleteChild(child->m_lpChild);
+			DELETE_ACTION(child);
 		}
 		nextState = STATE_START_CAN_CATCH;
 	}
@@ -2308,8 +2299,7 @@ void CMission::DeleteWhenNextMssnReady() {
 		g_lpActMan->setCoveredPauseNextFrame(FALSE);
 		g_lpActMan->SetGlobal(eGLOBAL_NOLOADINGSCREEN, 1);
 		if (this != NULL) {
-			SetDelete(this);
-			SetDeleteChild(m_lpChild);
+			DELETE_ACTION(this);
 		}
 	}
 }
@@ -2349,13 +2339,11 @@ void CMission::LeaveAfterFade() {
 void CMission::EndCharacterSelect() {
 	CActBase * child = g_lpActMan->GetAction(eACTID_CHARPREVIEWTEXTURE);
 	if (child != NULL) {
-		child->SetDelete(child);
-		child->SetDeleteChild(child->m_lpChild);
+		DELETE_ACTION(child);
 	}
 	child = g_lpActMan->GetAction(eACTID_CHARPREVIEWVIEW);
 	if (child != NULL) {
-		child->SetDelete(child);
-		child->SetDeleteChild(child->m_lpChild);
+		DELETE_ACTION(child);
 	}
 	CCharacterSelect * select = (CCharacterSelect *)g_lpActMan->GetAction(eACTID_CHARACTERSELECT);
 	if (select != NULL) {
@@ -4109,8 +4097,7 @@ void CMission::WaitCanCatch() {
 	CActBase * child = g_lpActMan->GetAction(childActID);
 	if (child != NULL) {
 		if (pressed) {
-			child->SetDelete(child);
-			child->SetDeleteChild(child->m_lpChild);
+			DELETE_ACTION(child);
 		}
 	} else {
 		nextState = STATE_RESTART_WITH_NEW_PLAYER;
@@ -4141,8 +4128,7 @@ void CMission::RemoveCarSet(eACTID key) {
 				manager->DeleteCarGroupCars(node->actID);
 				CActBase * act = g_lpActMan->GetAction(node->actID);
 				if (act != NULL) {
-					act->SetDelete(act);
-					act->SetDeleteChild(act->m_lpChild);
+					DELETE_ACTION(act);
 				}
 				*node->ptrToNextOfPrev = node->next;
 				if (node->next != NULL) {
@@ -4171,8 +4157,7 @@ void CMission::RemoveAllCarSets() {
 			}
 			CActBase * act = g_lpActMan->GetAction(node->actID);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 			delete node;
 			node = next;
@@ -4721,8 +4706,7 @@ void CMission::FreeBinData() {
 				for (; k < objectListsAllocated[i].count; k++) {
 					CActBase * act = g_lpActMan->GetAction(objectListsAllocated[i].items[k]);
 					if (act != NULL) {
-						act->SetDelete(act);
-						act->SetDeleteChild(act->m_lpChild);
+						DELETE_ACTION(act);
 					}
 				}
 				delete[] objectListsAllocated[i].items;
@@ -4738,8 +4722,7 @@ void CMission::FreeBinData() {
 				for (; k < stationaryCarsListsAllocated[i].count; k++) {
 					CActBase * act = g_lpActMan->GetAction(stationaryCarsListsAllocated[i].items[k]);
 					if (act != NULL) {
-						act->SetDelete(act);
-						act->SetDeleteChild(act->m_lpChild);
+						DELETE_ACTION(act);
 					}
 				}
 				delete[] stationaryCarsListsAllocated[i].items;
@@ -4843,8 +4826,7 @@ void CMission::DeleteOtherPlayers() {
 	for (UINT i = 1; i < 4; i++) {
 		CActBase * state = g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
 		if (state != NULL) {
-			state->SetDelete(state);
-			state->SetDeleteChild(state->m_lpChild);
+			DELETE_ACTION(state);
 		}
 	}
 }
@@ -5613,8 +5595,7 @@ static inline void MoveKeyHighlight(MissionKeyRecorderFields * mgr) {
 // Ends the manager with its children.
 static inline void DeleteManager(CMissionManager * self) {
 	if (self != NULL) {
-		self->SetDelete(self);
-		self->SetDeleteChild(self->m_lpChild);
+		DELETE_ACTION(self);
 	}
 }
 
@@ -5789,8 +5770,7 @@ void __fastcall missionSteps::runMission(CMissionManager * manager) {
 	DWORD digits = g_lpActMan->GetGlobal(eGLOBAL_NEXTMISSIONDIGITS34);
 	if (digits == 0xFFFFFFFF) {
 		if (manager != NULL) {
-			manager->SetDelete(manager);
-			manager->SetDeleteChild(manager->m_lpChild);
+			DELETE_ACTION(manager);
 		}
 		return;
 	}
@@ -6047,8 +6027,7 @@ void __fastcall missionSteps::startTitleDemo(CMissionManager * manager) {
 // Ends the manager with the demo.
 void __fastcall missionSteps::endTitleDemo(CMissionManager * manager) {
 	if (g_lpActMan->GetAction(eACTID_PLAYDEMO) == NULL && manager != NULL) {
-		manager->SetDelete(manager);
-		manager->SetDeleteChild(manager->m_lpChild);
+		DELETE_ACTION(manager);
 	}
 }
 
@@ -6285,8 +6264,7 @@ void CCharacterSelect::RebuildSlotTables(int slot) {
 		if (playerSlots[i] >= 0 && nextPlayerSlots[i] < 0) {
 			CActBase * player = g_lpActMan->GetAction((eACTID)(playerSlots[i] + eACTID_PLAYERINPUT_MIN));
 			if (player != NULL) {
-				player->SetDelete(player);
-				player->SetDeleteChild(player->m_lpChild);
+				DELETE_ACTION(player);
 			}
 			playerSlots[i] = -1;
 			pathIndices[i] = -1;
@@ -6345,8 +6323,7 @@ void CCharacterSelect::PlaceSelectedPlayer(int entry) {
 				((CPlayer *)linked)->PlaySelectVoice();
 			}
 		} else {
-			player->SetDelete(player);
-			player->SetDeleteChild(player->m_lpChild);
+			DELETE_ACTION(player);
 		}
 	}
 	new CSelectedCharCamera(this, eACTID_NOTINDEXED, eACTFLAG_CAMERA);
@@ -6965,8 +6942,7 @@ void CCanThrow::Exec0Event() {
 		return;
 	case STATE_THROW:
 		if (standIn->IsAnimationDone()) {
-			SetDelete(this);
-			SetDeleteChild(m_lpChild);
+			DELETE_ACTION(this);
 		}
 		standIn->PlayAnimation(ePLAYERANIMATION_CANTHROW);
 		return;
@@ -7250,8 +7226,7 @@ void CCanCatch::Exec0Event() {
 		break;
 	case STATE_CATCH:
 		if (standIn->IsAnimationDone()) {
-			SetDelete(this);
-			SetDeleteChild(m_lpChild);
+			DELETE_ACTION(this);
 		}
 		standIn->PlayAnimation(ePLAYERANIMATION_CANCATCH);
 		break;
@@ -7307,8 +7282,7 @@ void CFallingCan::Exec0Event() {
 	position.z = t * ((goal.z - start.z) * inverse) + start.z;
 	t += 1.0f;
 	if (t >= duration) {
-		SetDelete(this);
-		SetDeleteChild(m_lpChild);
+		DELETE_ACTION(this);
 	}
 }
 
@@ -7990,8 +7964,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 					if (talkCharactersAllocated[preview->talkCharIndex] > 0) {
 						CActBase * talk = g_lpActMan->GetAction(talkCharactersAllocated[preview->talkCharIndex]);
 						if (talk != NULL) {
-							talk->SetDelete(talk);
-							talk->SetDeleteChild(talk->m_lpChild);
+							DELETE_ACTION(talk);
 						}
 						talkCharactersAllocated[preview->talkCharIndex] = (eACTID)0;
 					}
@@ -8224,8 +8197,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		// deletes the player; the flags are written twice
 		CActBase * stateAct = g_lpActMan->GetAction((eACTID)(cmd->args[0].i + eACTID_PLAYERINPUT_MIN));
 		if (stateAct != NULL) {
-			stateAct->SetDelete(stateAct);
-			stateAct->SetDeleteChild(stateAct->m_lpChild);
+			DELETE_ACTION(stateAct);
 		}
 		WriteListenerFlags(cmd);
 		WriteListenerFlags(cmd);
@@ -8327,8 +8299,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		if ((int)pickupListsAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)pickupListsAllocated[cmd->args[0].i]);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 		}
 		pickupListsAllocated[cmd->args[0].i] = spawnPickupList(this, &bin->pickupLists[cmd->args[0].i]);
@@ -8339,8 +8310,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		if ((int)pickupListsAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)pickupListsAllocated[cmd->args[0].i]);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 			pickupListsAllocated[cmd->args[0].i] = 0;
 		}
@@ -8354,8 +8324,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				for (UINT i = 0; i < stationaryCarsListsAllocated[cmd->args[0].i].count; i++) {
 					CActBase * act = g_lpActMan->GetAction(stationaryCarsListsAllocated[cmd->args[0].i].items[i]);
 					if (act != NULL) {
-						act->SetDelete(act);
-						act->SetDeleteChild(act->m_lpChild);
+						DELETE_ACTION(act);
 					}
 				}
 			} else {
@@ -8377,8 +8346,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				for (UINT i = 0; i < stationaryCarsListsAllocated[cmd->args[0].i].count; i++) {
 					CActBase * act = g_lpActMan->GetAction(stationaryCarsListsAllocated[cmd->args[0].i].items[i]);
 					if (act != NULL) {
-						act->SetDelete(act);
-						act->SetDeleteChild(act->m_lpChild);
+						DELETE_ACTION(act);
 					}
 				}
 				delete[] stationaryCarsListsAllocated[cmd->args[0].i].items;
@@ -8397,8 +8365,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				for (UINT i = 0; i < objectListsAllocated[cmd->args[0].i].count; i++) {
 					CActBase * act = g_lpActMan->GetAction(objectListsAllocated[cmd->args[0].i].items[i]);
 					if (act != NULL) {
-						act->SetDelete(act);
-						act->SetDeleteChild(act->m_lpChild);
+						DELETE_ACTION(act);
 					}
 				}
 			} else {
@@ -8420,8 +8387,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				for (UINT i = 0; i < objectListsAllocated[cmd->args[0].i].count; i++) {
 					CActBase * act = g_lpActMan->GetAction(objectListsAllocated[cmd->args[0].i].items[i]);
 					if (act != NULL) {
-						act->SetDelete(act);
-						act->SetDeleteChild(act->m_lpChild);
+						DELETE_ACTION(act);
 					}
 				}
 				delete[] objectListsAllocated[cmd->args[0].i].items;
@@ -8436,8 +8402,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		if (talkCharactersAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction(talkCharactersAllocated[cmd->args[0].i]);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 			talkCharactersAllocated[cmd->args[0].i] = (eACTID)0;
 		}
@@ -8449,8 +8414,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		if (talkCharactersAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction(talkCharactersAllocated[cmd->args[0].i]);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 			talkCharactersAllocated[cmd->args[0].i] = (eACTID)0;
 		}
@@ -8462,8 +8426,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			if (pedestrianListsAllocated[cmd->args[0].i] != 0) {
 				CActBase * act = g_lpActMan->GetAction((eACTID)pedestrianListsAllocated[cmd->args[0].i]);
 				if (act != NULL) {
-					act->SetDelete(act);
-					act->SetDeleteChild(act->m_lpChild);
+					DELETE_ACTION(act);
 				}
 			}
 			pedestrianListsAllocated[cmd->args[0].i] = manager->CreatePeopleList(this, bin->pedestrianLists[cmd->args[0].i].records);
@@ -8475,8 +8438,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		if (pedestrianListsAllocated[cmd->args[0].i] != 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)pedestrianListsAllocated[cmd->args[0].i]);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 			pedestrianListsAllocated[cmd->args[0].i] = 0;
 		}
@@ -8531,8 +8493,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		if ((int)graffitiSoulsAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)graffitiSoulsAllocated[cmd->args[0].i]);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 		}
 		graffitiSoulsAllocated[cmd->args[0].i] = SpawnSoul(this, &bin->graffitiSouls[cmd->args[0].i]);
@@ -8542,8 +8503,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		if ((int)graffitiSoulsAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)graffitiSoulsAllocated[cmd->args[0].i]);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 			graffitiSoulsAllocated[cmd->args[0].i] = 0;
 		}
@@ -8598,8 +8558,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		if ((int)mysteryTapesAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)mysteryTapesAllocated[cmd->args[0].i]);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 		}
 		mysteryTapesAllocated[cmd->args[0].i] = SpawnMysteryTape(this, &bin->mysteryTapes[cmd->args[0].i]);
@@ -8609,8 +8568,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		if ((int)mysteryTapesAllocated[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction((eACTID)mysteryTapesAllocated[cmd->args[0].i]);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 			mysteryTapesAllocated[cmd->args[0].i] = 0;
 		}
@@ -8672,8 +8630,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		if (tagListActIDs[cmd->args[0].i] > 0) {
 			CActBase * act = g_lpActMan->GetAction(tagListActIDs[cmd->args[0].i]);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 			tagListActIDs[cmd->args[0].i] = (eACTID)0;
 		}
@@ -8733,8 +8690,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				for (UINT i = 0; i < enemyGroupListsAllocated[cmd->args[0].i].count; i++) {
 					CActBase * act = g_lpActMan->GetAction(enemyGroupListsAllocated[cmd->args[0].i].items[i]);
 					if (act != NULL) {
-						act->SetDelete(act);
-						act->SetDeleteChild(act->m_lpChild);
+						DELETE_ACTION(act);
 					}
 				}
 			} else {
@@ -8784,8 +8740,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			for (UINT i = 0; i < enemyGroupListsAllocated[cmd->args[0].i].count; i++) {
 				CActBase * act = g_lpActMan->GetAction(enemyGroupListsAllocated[cmd->args[0].i].items[i]);
 				if (act != NULL) {
-					act->SetDelete(act);
-					act->SetDeleteChild(act->m_lpChild);
+					DELETE_ACTION(act);
 				}
 			}
 			delete[] enemyGroupListsAllocated[cmd->args[0].i].items;
@@ -8800,8 +8755,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				for (UINT i = 0; i < enemyGroupListsAllocated[group].count; i++) {
 					CActBase * act = g_lpActMan->GetAction(enemyGroupListsAllocated[group].items[i]);
 					if (act != NULL) {
-						act->SetDelete(act);
-						act->SetDeleteChild(act->m_lpChild);
+						DELETE_ACTION(act);
 					}
 				}
 				delete[] enemyGroupListsAllocated[group].items;

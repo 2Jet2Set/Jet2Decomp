@@ -16,8 +16,7 @@ CStageGoalsPage::CStageGoalsPage(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	CDrawBase(lpParent, ActID, ActFlag) {
 	CActBase * owner = g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (owner == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		return;
 	}
 	this->stage = stage;

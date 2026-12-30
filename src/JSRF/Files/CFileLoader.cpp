@@ -68,8 +68,7 @@ void CFileLoader::Exec0Default() {
 			return;
 		}
 		if (this != NULL) {   // always true; without the test the function compiles differently
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			return;
 		}
 		break;
@@ -77,8 +76,7 @@ void CFileLoader::Exec0Default() {
 		return;
 	}
 	if (this != NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 }
 

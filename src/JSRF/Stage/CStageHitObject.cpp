@@ -16,8 +16,7 @@ CStageHitObject, a stage object that is knocked over, with the objects that hang
 CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	if (placement == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	} else {
 		this->placement = *placement;
 		UINT file = placement->id >> 10;
@@ -188,8 +187,7 @@ CStageHitObject::~CStageHitObject() {
 		if (this->childActions[k] != 0) {
 			CActBase * child = g_lpActMan->GetAction(this->childActions[k]);
 			if (child != NULL) {
-				child->SetDelete(child);
-				child->SetDeleteChild(child->m_lpChild);
+				DELETE_ACTION(child);
 			}
 		}
 	}

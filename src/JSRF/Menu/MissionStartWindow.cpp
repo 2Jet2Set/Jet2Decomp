@@ -117,8 +117,7 @@ void CMissionStartWindow::Exec0Default() {
 		if (child != NULL) child->SetState(CMissionMap::STATE_CLOSES);
 		CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 		if (manager != NULL) manager->missionStartWindowClosed = 1;
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 	}

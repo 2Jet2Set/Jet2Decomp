@@ -24,8 +24,7 @@ CLapCounter::CLapCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->unused_0x1E8 = 0;
 	this->alpha = 0xFF;
 	if (g_drawFactory->CreateQuadBatch(4, 0, &this->quad) < 0) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		this->quad = NULL;
 	} else {
 		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_TEXTURE, 0));
@@ -102,8 +101,7 @@ void CLapCounter::Exec0Default() {
 		this->phase = PHASE_SHOWS;
 		break;
 	case PHASE_ENDS:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 }

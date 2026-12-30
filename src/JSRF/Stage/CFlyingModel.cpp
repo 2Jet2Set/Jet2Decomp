@@ -183,8 +183,7 @@ void CFlyingModel::LaunchFromPlayer() {
 void CFlyingModel::MoveAlongCurve() {
 	switch (this->state) {
 	case STATE_FINISH:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	case STATE_FLY:
 		this->t += (1.0f / 60.0f);
@@ -247,8 +246,7 @@ void CFlyingModel::UpdateLaunch() {
 		}
 		break;
 	case STATE_FINISH:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 }

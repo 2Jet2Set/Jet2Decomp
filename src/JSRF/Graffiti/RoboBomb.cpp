@@ -132,8 +132,7 @@ void __cdecl SpawnRoboBombs(D3DVECTOR * position, int column, int row) {
 void CRoboBomb::Exec0Default() {
 	switch (this->state) {
 	case STATE_ENDS:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		return;
 	case STATE_LIES:
 		if (++this->counter > 180) {

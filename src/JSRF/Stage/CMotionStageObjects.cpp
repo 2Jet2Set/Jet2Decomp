@@ -16,15 +16,13 @@ its own functions for Exec0Default and Exec1Default.
 CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
 	if (placements == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	} else {
 		this->objects = NULL;
 		this->count = count;
 		this->objects = new MotionStageEntry[count];
 		if (this->objects == NULL) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		} else {
 			memset(this->objects, 0, count * sizeof(MotionStageEntry));
 			for (UINT i = 0; i < count; i++) {
@@ -817,8 +815,7 @@ void CMotionStageObjects::RunTwoMotions(UINT index) {
 		}
 		break;
 	case STATE_GONE:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 	PoseTreeAdded(this->objects[index].model->meshes, this->objects[index].blend, 0, this->objects[index].motion, frame, this->objects[index].motion2, frame2);

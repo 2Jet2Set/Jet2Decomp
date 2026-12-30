@@ -54,13 +54,11 @@ void CVersusMenu::Exec0Default() {
 		case eVERSUSPAGE_MISSION:
 			this->SetVsMission();
 			g_lpActMan->SetGlobal(eGLOBAL_VERSUSLEFT, 0);
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			return;
 		case eVERSUSPAGE_LEAVE:
 			g_lpActMan->SetGlobal(eGLOBAL_VERSUSLEFT, 1);
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			return;
 		}
 		this->previousPage = this->shownPage;

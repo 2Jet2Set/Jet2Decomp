@@ -30,8 +30,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 	: CActBase(lpParent, ActID, Flags) {
 	BOOL ok = TRUE;
 	if (placements == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		ok = FALSE;
 	}
 	if (ok) {
@@ -39,8 +38,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 		this->objects = NULL;
 		this->objects = new FallingObject[count];
 		if (this->objects == NULL) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			ok = FALSE;
 		}
 	}
@@ -82,8 +80,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 			this->objects[i].radius = 0.0f;
 			this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MODEL, this->objects[i].data.modelKey);
 			if (this->objects[i].model == NULL) {
-				this->SetDelete(this);
-				this->SetDeleteChild(this->m_lpChild);
+				DELETE_ACTION(this);
 				ok = FALSE;
 				break;
 			}

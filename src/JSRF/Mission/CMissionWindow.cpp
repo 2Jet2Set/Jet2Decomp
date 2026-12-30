@@ -38,8 +38,7 @@ inline void SetDeletePart(eACTID * slot) {
 		if (g_lpActMan->GetAction(*slot) != NULL) {
 			CActBase * part = g_lpActMan->GetAction(*slot);
 			if (part != NULL) {
-				part->SetDelete(part);
-				part->SetDeleteChild(part->m_lpChild);
+				DELETE_ACTION(part);
 			}
 		}
 	}
@@ -118,8 +117,7 @@ CMissionWindow::CMissionWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 // Address: 0x00107620
 // Status: matching
 CMissionWindow::~CMissionWindow() {
-	this->SetDelete(this);
-	this->SetDeleteChild(this->m_lpChild);
+	DELETE_ACTION(this);
 }
 
 // Address: 0x00107680
@@ -177,8 +175,7 @@ void CMissionWindow::MakePopupPart(UINT kind) {
 			if (g_lpActMan->GetAction(this->parts[PART_SOULNUMBER]) != NULL) {
 				CActBase * part = g_lpActMan->GetAction(this->parts[PART_SOULNUMBER]);
 				if (part != NULL) {
-					part->SetDelete(part);
-					part->SetDeleteChild(part->m_lpChild);
+					DELETE_ACTION(part);
 				}
 			}
 			this->parts[PART_SOULNUMBER] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART23_MIN, eACTID_MISSIONWINDOWPART23_MAX);
@@ -190,8 +187,7 @@ void CMissionWindow::MakePopupPart(UINT kind) {
 			if (g_lpActMan->GetAction(this->parts[PART_TRICKNAME]) != NULL) {
 				CActBase * part = g_lpActMan->GetAction(this->parts[PART_TRICKNAME]);
 				if (part != NULL) {
-					part->SetDelete(part);
-					part->SetDeleteChild(part->m_lpChild);
+					DELETE_ACTION(part);
 				}
 			}
 			this->parts[PART_TRICKNAME] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART20_MIN, eACTID_MISSIONWINDOWPART20_MAX);

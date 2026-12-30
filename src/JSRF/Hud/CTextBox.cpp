@@ -17,8 +17,7 @@ CTextBox::CTextBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float x,
 	this->style = style;
 	UINT length = TextLength(text);
 	if (length <= 0 || text == NULL) {
-		SetDelete(this);
-		SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 	this->x = x;
 	this->y = y;
@@ -193,8 +192,7 @@ void CTextBox::Exec0Default() {
 		break;
 	case STATE_ENDS:
 		owner->flags |= CMessageWindow::FLAG_DONE;
-		SetDelete(this);
-		SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 	if ((owner->flags & CMessageWindow::FLAG_END) && this->state != STATE_ENDS) {

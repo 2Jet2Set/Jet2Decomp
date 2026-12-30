@@ -22,8 +22,7 @@ void CMotionStageObject::Exec1Event() {
 CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	if (placement == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	} else {
 		this->placement = *placement;
 		UINT file = placement->id >> 10;
@@ -88,8 +87,7 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 			this->collider.partCnt = 1;
 			this->flags |= FLAG_DROPS;
 		} else {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 	}
 }

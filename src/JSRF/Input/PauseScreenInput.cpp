@@ -106,8 +106,7 @@ void CPauseScreen::SelectItem() {
 		}
 		case ePAUSEPAGE_RETURN:
 			this->flags |= FLAG_CLOSES;
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 			break;
 		case ePAUSEPAGE_RESTART:
@@ -123,8 +122,7 @@ void CPauseScreen::SelectItem() {
 		g_lpActMan->SetGlobal(eGLOBAL_CHANGECHARACTER, 1);
 		g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, g_portraitCharIds[this->items[ePAUSEPAGE_CHARACTERS][this->pages[ePAUSEPAGE_CHARACTERS].selection].id]);
 		this->flags |= FLAG_CLOSES;
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		break;
 	case 6:
@@ -142,8 +140,7 @@ void CPauseScreen::GoBack() {
 	case ePAUSEPAGE_MAIN:
 		this->SetPageChildren(ePAUSEPAGE_MAIN, FALSE);
 		this->flags |= FLAG_CLOSES;
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	case ePAUSEPAGE_CHARACTERS:
 		this->SetPageChildren(ePAUSEPAGE_CHARACTERS, FALSE);

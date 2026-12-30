@@ -15,8 +15,7 @@ extern D3DVECTOR g_portraitPositions[24];
 inline void CCharacterPortraits::Exec0Default() {
 	CPauseScreen * menu = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (menu == NULL && this != NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 }
 
@@ -28,8 +27,7 @@ CCharacterPortraits::CCharacterPortraits(CActBase * lpParent, eACTID ActID, eACT
 	CActBase(lpParent, ActID, ActFlag) {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (owner == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		return;
 	}
 	this->position.x = g_spriteOrigins[1][0].x;
@@ -69,8 +67,7 @@ CCharacterPortraits::~CCharacterPortraits() {
 void CCharacterPortraits::Exec0CoveredPause() {
 	CPauseScreen * menu = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (menu == NULL && this != NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 	switch (this->state) {
 	case STATE_START:

@@ -18,8 +18,7 @@ CExplosion::~CExplosion() {
 // Status: matching
 void CExplosion::Exec0Default() {
 	if (--this->counter <= 0) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 	if (player != NULL && player->invulnerableTimer == 0) {   // only player 1 counts, in a versus game too

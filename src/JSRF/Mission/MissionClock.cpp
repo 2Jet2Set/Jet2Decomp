@@ -28,8 +28,7 @@ CMissionClock::CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->unused_0x168 = 0;
 	this->hidden = 0;
 	if (g_drawFactory->CreateQuadBatch(16, 0, &this->quad) < 0) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		this->quad = NULL;
 	} else {
 		this->colour = this->type != KIND_BLUE ? 0xFFFFFFFF : 0xFF6496FF;

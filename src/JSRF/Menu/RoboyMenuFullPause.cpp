@@ -37,8 +37,7 @@ void CRoboyMenuFull::Exec0CoveredPause() {
 	case STATE_CLOSES:
 		if (IsFadeOver()) {
 			SetFadeEndColour(0, 1/12.f);
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			return;
 		}
 		break;

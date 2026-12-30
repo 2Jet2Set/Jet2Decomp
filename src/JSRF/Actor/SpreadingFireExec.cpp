@@ -70,8 +70,7 @@ void CSpreadingFire::QueueFlameQueries() {
 void CSpreadingFire::Exec0Default() {
 	switch (this->state) {
 	case STATE_ENDS:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		this->QueueFlameQueries();
 		return;
 	case STATE_BURNS:

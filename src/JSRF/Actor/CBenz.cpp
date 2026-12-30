@@ -306,8 +306,7 @@ void CBenz::BlowUp() {
 void CBenz::Remove() {
 	CMissionObject * owner = this->owner;
 	if (owner != NULL) {
-		owner->SetDelete(owner);
-		owner->SetDeleteChild(owner->m_lpChild);
+		DELETE_ACTION(owner);
 	}
 }
 
@@ -480,8 +479,7 @@ void CBenz::SettleOnFloor() {
 					g_missionGeometry->ShowDefeatedCount();
 					owner = this->owner;
 					if (owner != NULL) {
-						owner->SetDelete(owner);
-						owner->SetDeleteChild(owner->m_lpChild);
+						DELETE_ACTION(owner);
 					}
 				}
 			} else {

@@ -14,8 +14,7 @@ positions in its view, drawn as a strip with two vertices per point.
 void SetActionDelete(eACTID ActID) {
 	CActBase * lpAct = g_lpActMan->GetAction(ActID);
 	if (lpAct != NULL) {
-		lpAct->SetDelete(lpAct);
-		lpAct->SetDeleteChild(lpAct->m_lpChild);
+		DELETE_ACTION(lpAct);
 	}
 }
 

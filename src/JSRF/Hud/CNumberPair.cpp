@@ -19,8 +19,7 @@ CNumberPair::CNumberPair(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->counter = 0;
 	this->alpha = 1.0f;
 	if (g_drawFactory->CreateQuadBatch(5, 0, &this->quad) < 0) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		this->quad = NULL;
 	} else {
 		WriteDigits(this->count, 2, this->countDigits, -1);
@@ -75,8 +74,7 @@ void CNumberPair::Exec0Default() {
 		break;
 	case STATE_ENDS:
 		owner->ForgetPart(CMissionWindow::PART_NUMBERPAIR);
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 }

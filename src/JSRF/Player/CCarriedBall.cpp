@@ -252,8 +252,7 @@ void CCarriedBall::MoveToSection(int section) {
 inline CCarriedBall::~CCarriedBall() {
 	CActBase * action = g_lpActMan->GetAction(eACTID_BALL);
 	if (action != NULL) {
-		action->SetDelete(action);
-		action->SetDeleteChild(action->m_lpChild);
+		DELETE_ACTION(action);
 	}
 }
 

@@ -23,8 +23,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	this->lightValue = 0.0f;
 	this->unused_0xA8 = 0;
 	if (placement == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	} else {
 		this->placement = *placement;
 		UINT file = placement->id >> 10;

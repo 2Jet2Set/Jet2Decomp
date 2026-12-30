@@ -198,8 +198,7 @@ TalkCharLive::~TalkCharLive() {
 	for (UINT i = 0; i < this->count; i++) {
 		CActBase * action = g_lpActMan->GetAction(this->actIds[i]);
 		if (action != NULL) {
-			action->SetDelete(action);
-			action->SetDeleteChild(action->m_lpChild);
+			DELETE_ACTION(action);
 		}
 	}
 	delete[] this->actIds;

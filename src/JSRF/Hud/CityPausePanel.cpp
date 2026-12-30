@@ -16,8 +16,7 @@ void CMissionMap::Exec0Default() {
 		StepPath();
 		break;
 	case STATE_CLOSES:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 }
@@ -162,8 +161,7 @@ void CMissionMap::DrawListDefault(unsigned pass) {
 CCityPausePanel::CCityPausePanel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (owner == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	} else {
 		this->noiseTop = NULL;
 		this->noiseBottom = NULL;

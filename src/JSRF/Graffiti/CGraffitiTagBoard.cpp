@@ -175,8 +175,7 @@ void CGraffitiTagBoard::Exec0Default() {
 	}
 	case STATE_LEAVE:
 		if (IsFadeOver()) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 		break;
 	}

@@ -30,13 +30,11 @@ void CScrollingText::Exec0CoveredPause() {
 	CPauseScreen * menu = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (menu == NULL) {
 		if (this != NULL) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 	} else if (menu->flags & CPauseScreen::FLAG_CLOSES) {
 		if (this != NULL) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 	} else {
 		switch (this->state) {
@@ -61,13 +59,11 @@ void CScrollingText::Exec0Default() {
 	CPauseScreen * menu = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (menu == NULL) {
 		if (this != NULL) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 	} else if (menu->flags & CPauseScreen::FLAG_CLOSES) {
 		if (this != NULL) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 	}
 }

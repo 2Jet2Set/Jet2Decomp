@@ -61,8 +61,7 @@ void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 			if (g_lpActMan->GetAction(this->children[0]) != NULL) {
 				CActBase * action = g_lpActMan->GetAction(this->children[0]);
 				if (action != NULL) {
-					action->SetDelete(action);
-					action->SetDeleteChild(action->m_lpChild);
+					DELETE_ACTION(action);
 				}
 			}
 			this->children[0] = eACTID_ACTSEQUENCE;
@@ -71,8 +70,7 @@ void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 			if (g_lpActMan->GetAction(this->children[1]) != NULL) {
 				CActBase * action = g_lpActMan->GetAction(this->children[1]);
 				if (action != NULL) {
-					action->SetDelete(action);
-					action->SetDeleteChild(action->m_lpChild);
+					DELETE_ACTION(action);
 				}
 			}
 			this->children[1] = eACTID_ACTSEQUENCE;
@@ -81,8 +79,7 @@ void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 			if (g_lpActMan->GetAction(this->children[4]) != NULL) {
 				CActBase * action = g_lpActMan->GetAction(this->children[4]);
 				if (action != NULL) {
-					action->SetDelete(action);
-					action->SetDeleteChild(action->m_lpChild);
+					DELETE_ACTION(action);
 				}
 			}
 			this->children[4] = eACTID_ACTSEQUENCE;
@@ -93,8 +90,7 @@ void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 			if (g_lpActMan->GetGlobal((eGLOBAL)this->children[3]) != 0) {
 				CActBase * action = g_lpActMan->GetAction(this->children[3]);
 				if (action != NULL) {
-					action->SetDelete(action);
-					action->SetDeleteChild(action->m_lpChild);
+					DELETE_ACTION(action);
 				}
 			}
 			this->children[3] = eACTID_ACTSEQUENCE;

@@ -34,8 +34,7 @@ CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, 
 	: CActBase(lpParent, ActID, Flags) {
 	BOOL ok = TRUE;
 	if (placements == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		ok = FALSE;
 	}
 	if (ok) {
@@ -43,8 +42,7 @@ CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, 
 		this->objects = NULL;
 		this->objects = new TumblingObject[count];
 		if (this->objects == NULL) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			ok = FALSE;
 		}
 	}
@@ -123,8 +121,7 @@ CTumblingStageObjects::~CTumblingStageObjects() {
 			if (this->objects[i].childActID != 0) {
 				CActBase * child = g_lpActMan->GetAction(this->objects[i].childActID);
 				if (child != NULL) {
-					child->SetDelete(child);
-					child->SetDeleteChild(child->m_lpChild);
+					DELETE_ACTION(child);
 				}
 			}
 			if (this->objects[i].collider.parts != NULL) {

@@ -22,8 +22,7 @@ CSoulNumber::CSoulNumber(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->shown = this->value = owner->GetPlayerWord(ePLAYERWORD_SOULNUMBER) + 1;
 	WriteDigits(this->value, 3, this->digits, 0);
 	if (g_drawFactory->CreateQuadBatch(4, 0, &this->quad) < 0) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		this->quad = NULL;
 	} else {
 		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_TEXTURE, 0));
@@ -81,8 +80,7 @@ void CSoulNumber::Exec0Default() {
 			}
 			break;
 		case STATE_ENDS:
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			break;
 		}
 	}

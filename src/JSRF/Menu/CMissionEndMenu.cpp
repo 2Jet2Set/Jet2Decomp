@@ -248,8 +248,7 @@ void CMissionEndMenu::CloseMenu() {
 			}
 		}
 		this->menuFlags |= MENU_CLOSED;
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 }
 
@@ -308,8 +307,7 @@ void CMissionEndMenu::CloseFromOwner() {
 CMissionEndMenu::~CMissionEndMenu() {
 	CActBase * act = g_lpActMan->GetAction(eACTID_SCREENBARS);
 	if (act != NULL) {
-		act->SetDelete(act);
-		act->SetDeleteChild(act->m_lpChild);
+		DELETE_ACTION(act);
 	}
 	this->CloseMenu();
 	SetMenuOpen(0);

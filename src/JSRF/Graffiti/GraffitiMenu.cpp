@@ -559,8 +559,7 @@ void CGraffitiMenu::Exec0Default() {
 			if (sound != NULL) {
 				sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 			}
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			return;
 		}
 		break;

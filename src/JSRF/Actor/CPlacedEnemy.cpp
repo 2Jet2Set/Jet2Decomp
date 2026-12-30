@@ -593,8 +593,7 @@ void CPlacedEnemy::Vanish() {
 		}
 		this->blinkCount++;
 		if (this->blinkCount >= 45) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			this->flags |= eMEMBERFLAG_OVER;
 			g_missionGeometry->ShowDefeatedCount();
 		}

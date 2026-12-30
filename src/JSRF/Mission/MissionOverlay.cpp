@@ -47,8 +47,7 @@ CMissionOverlay::CMissionOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 // Address: 0x000FEC60
 // Status: matching
 CMissionOverlay::~CMissionOverlay() {
-	this->SetDelete(this);
-	this->SetDeleteChild(this->m_lpChild);
+	DELETE_ACTION(this);
 }
 
 // Address: 0x000FECC0
@@ -66,8 +65,7 @@ void CMissionOverlay::Exec0Default() {
 					if (g_lpActMan->GetAction(this->slots[j].actId) != NULL) {
 						CActBase * action = g_lpActMan->GetAction(this->slots[j].actId);
 						if (action != NULL) {
-							action->SetDelete(action);
-							action->SetDeleteChild(action->m_lpChild);
+							DELETE_ACTION(action);
 						}
 					}
 					this->slots[j].key = eACTID_NOTINDEXED;

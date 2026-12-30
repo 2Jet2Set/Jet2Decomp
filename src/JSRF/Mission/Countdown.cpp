@@ -173,8 +173,7 @@ void CCountdown::Exec0Default() {
 			CActBase * parent = this->getParentAction();
 			if (parent != NULL) ((CMissionWindow *)parent)->ForgetPart(CMissionWindow::PART_COUNTDOWN);
 		}
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 }
 

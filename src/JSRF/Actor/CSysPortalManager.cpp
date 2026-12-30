@@ -37,8 +37,7 @@ void CMessageBox::Exec0Default() {
 		}
 		if (this->timeout >= 0) {
 			if (this->timer >= this->timeout) {
-				this->SetDelete(this);
-				this->SetDeleteChild(this->m_lpChild);
+				DELETE_ACTION(this);
 			}
 			this->timer++;
 		}

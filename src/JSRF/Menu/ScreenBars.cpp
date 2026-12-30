@@ -19,8 +19,7 @@ CScreenBars::CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->quads = NULL;
 	this->alpha = 1.0f;
 	if (g_drawFactory->CreateQuadBatch(2, 0, &this->quads) < 0) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		this->quads = NULL;
 	} else {
 		for (int i = 0; i < 4; i++) {
@@ -105,8 +104,7 @@ void CScreenBars::Exec0Default() {
 		break;
 	}
 	case STATE_ENDS:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 }

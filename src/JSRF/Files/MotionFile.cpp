@@ -255,22 +255,19 @@ void CMessageBox::CheckAnyPadInput() {
 	if (((g_inputs[0].pressedButtonMask & ePAD_A) || (g_inputs[1].pressedButtonMask & ePAD_A) ||
 	     (g_inputs[2].pressedButtonMask & ePAD_A) || (g_inputs[3].pressedButtonMask & ePAD_A)) &&
 	    (this->flags & eMESSAGEFLAG_ACLOSES)) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		return;
 	}
 	if (((g_inputs[0].pressedButtonMask & ePAD_START) || (g_inputs[1].pressedButtonMask & ePAD_START) ||
 	     (g_inputs[2].pressedButtonMask & ePAD_START) || (g_inputs[3].pressedButtonMask & ePAD_START)) &&
 	    (this->flags & eMESSAGEFLAG_STARTCLOSES)) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		return;
 	}
 	if (this->flags & eMESSAGEFLAG_PADCLOSES) {
 		for (int i = 0; i < 4; i++) {
 			if (g_inputs[i].connected) {
-				this->SetDelete(this);
-				this->SetDeleteChild(this->m_lpChild);
+				DELETE_ACTION(this);
 				return;
 			}
 		}
@@ -299,21 +296,18 @@ void CMessageBox::CheckOwnerPadInput() {
 	int controller = this->controller;
 	UINT pressed = g_inputs[controller].pressedButtonMask;
 	if ((pressed & ePAD_A) && (this->flags & eMESSAGEFLAG_ACLOSES)) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		return;
 	}
 	if ((pressed & ePAD_START) && (this->flags & eMESSAGEFLAG_STARTCLOSES)) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		return;
 	}
 	if ((this->flags & eMESSAGEFLAG_PADCLOSES) && g_inputs[controller].connected) {
 		if (this->flags & eMESSAGEFLAG_ACTIVATESPAD) {
 			g_activeController = controller;
 		}
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		return;
 	}
 	if ((pressed & ePAD_B) && (this->flags & eMESSAGEFLAG_DASHBOARD)) {

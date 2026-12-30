@@ -78,8 +78,7 @@ void CUncoveredPauseMenu::Exec0UncoveredPause() {
 		}
 		break;
 	case STATE_ENDS:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 }
@@ -154,13 +153,11 @@ void CPlayDemo::Exec0Default() {
 		if (--this->timer == 0) {
 			act = g_lpActMan->GetAction(eACTID_MISSION);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 			act = g_lpActMan->GetAction(eACTID_DEMOCAMERA);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 		} else if (this->index == this->file->count && this->timer <= 60 && !this->faded) {
 			SetFadeEndColour(0xFF000000, 1/60.f);
@@ -194,11 +191,9 @@ void CPlayDemo::Exec0Default() {
 	}
 	act = g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 	if (act != NULL) {
-		act->SetDelete(act);
-		act->SetDeleteChild(act->m_lpChild);
+		DELETE_ACTION(act);
 	}
-	this->SetDelete(this);
-	this->SetDeleteChild(this->m_lpChild);
+	DELETE_ACTION(this);
 }
 
 // Address: 0x0007AF70

@@ -289,8 +289,7 @@ void CHarrier::HideAfterBlast() {
 void CHarrier::Remove() {
 	CActBase * owner = this->owner;
 	if (owner != NULL) {
-		owner->SetDelete(owner);
-		owner->SetDeleteChild(owner->m_lpChild);
+		DELETE_ACTION(owner);
 	}
 	this->owner->flags |= eOBJECTFLAG_BEATEN | eOBJECTFLAG_OVER;
 }

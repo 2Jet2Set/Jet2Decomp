@@ -410,8 +410,7 @@ void CFadingWallrideRibbon::Exec1Default() {
 	}
 	this->framesLeft = framesLeft - 1;
 	if (this->framesLeft < 0) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 }
 
@@ -617,8 +616,7 @@ inline void CFadingRibbon::Exec1Default() {
 	}
 	this->framesLeft = framesLeft - 1;
 	if (this->framesLeft < 0) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 }
 
@@ -980,8 +978,7 @@ void CAttachedEffect::Exec0Default() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	if (player != NULL && effects != NULL) {
 		if (effects->IsOver(this->handle) == 1) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		} else {
 			effects->SetPosition(this->handle, &player->attachPointsWorld[this->point]);
 			if (this->type == eEFFECT_SHOTHITPLAYER) {

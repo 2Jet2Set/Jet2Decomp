@@ -184,8 +184,7 @@ BOOL CFlagList::TakeFlag(int controllerIndex, int team, UINT flagIndex) {
 void SpawnFlags(CActBase * mssn, MissionBinFlagList * lpFlagList) {
 	CActBase * old = g_lpActMan->GetAction(eACTID_FLAGLIST);
 	if (old != NULL) {
-		old->SetDelete(old);
-		old->SetDeleteChild(old->m_lpChild);
+		DELETE_ACTION(old);
 	}
 	new CFlagList(mssn, eACTID_FLAGLIST, eACTFLAG_NONE, lpFlagList);
 }
@@ -195,8 +194,7 @@ void SpawnFlags(CActBase * mssn, MissionBinFlagList * lpFlagList) {
 void DeleteFlagList() {
 	CActBase * lpAct = g_lpActMan->GetAction(eACTID_FLAGLIST);
 	if (lpAct != NULL) {
-		lpAct->SetDelete(lpAct);
-		lpAct->SetDeleteChild(lpAct->m_lpChild);
+		DELETE_ACTION(lpAct);
 	}
 }
 

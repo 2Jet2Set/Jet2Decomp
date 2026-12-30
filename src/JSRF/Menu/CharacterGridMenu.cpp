@@ -1147,8 +1147,7 @@ CGridSprite::~CGridSprite() {
 void CGridSprite::Exec0Default() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() != eVERSUSPAGE_CHARACTERS && this != NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 	switch (this->animState) {
 	case ANIM_NEW:

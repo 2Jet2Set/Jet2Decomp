@@ -32,8 +32,7 @@ The methods of CMissionWindow that make, close and delete its parts.
 		if (g_lpActMan->GetAction(this->parts[part]) != NULL) { \
 			CActBase * action = g_lpActMan->GetAction(this->parts[part]); \
 			if (action != NULL) { \
-				action->SetDelete(action); \
-				action->SetDeleteChild(action->m_lpChild); \
+				DELETE_ACTION(action); \
 			} \
 		} \
 	} while (0)

@@ -339,8 +339,7 @@ void CTextBoxTransmission::Exec0Default() {
 	case STATE_ENDS: {
 		CMessageWindowManager * parent = (CMessageWindowManager *)this->getParentAction();
 		parent->WindowEnded(eMESSAGEWINDOW_TRANSMISSION);
-		SetDelete(this);
-		SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 	}

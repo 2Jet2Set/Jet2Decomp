@@ -564,8 +564,7 @@ void CTalkEvent::Exec0Default() {
 		}
 		if (done && GetWindowState(speaker) == eWINDOWSTATE_NONE && --this->endWait <= 0) {
 			SetFadeEndColour(0, 1.0f / 60.0f);
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 		break;
 	}

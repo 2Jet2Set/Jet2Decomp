@@ -68,8 +68,7 @@ void CBlastPointList::Exec0Default() {
 			return;
 		}
 	}
-	this->SetDelete(this);
-	this->SetDeleteChild(this->m_lpChild);
+	DELETE_ACTION(this);
 }
 
 // Address: 0x000DAA40

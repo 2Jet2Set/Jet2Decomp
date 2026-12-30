@@ -20,8 +20,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	this->handle = -1;
 	this->frame = 0.0f;
 	if (placement == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	} else {
 		this->placement = *placement;
 		UINT file = placement->id >> 10;
@@ -68,8 +67,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 			this->collider.parts->sphere.radius = this->data.radiusScale * this->radius;
 			this->collider.partCnt = 1;
 		} else {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 	}
 }
@@ -179,8 +177,7 @@ void CStageCarObject::Exec0Default() {
 		}
 		break;
 	case STATE_DELETE:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 }

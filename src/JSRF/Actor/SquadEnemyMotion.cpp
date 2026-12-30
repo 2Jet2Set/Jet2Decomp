@@ -280,8 +280,7 @@ void CSquadEnemy::RemoveFromOwner() {
 	// a defect: the null test comes after the use
 	if ((this->owner->flags & eOBJECTFLAG_BEATEN) && this->owner != NULL) {
 		CMissionObject * owner = this->owner;
-		owner->SetDelete(owner);
-		owner->SetDeleteChild(owner->m_lpChild);
+		DELETE_ACTION(owner);
 	}
 	g_missionGeometry->ShowDefeatedCount();
 }

@@ -472,7 +472,9 @@ function returns after it.
   quads with macros, SET_QUAD_SIZE and SET_QUAD_GLYPH: the lines stand in one order at all 85 places, and an argument is
   evaluated again for each corner. A colour becomes four
   floats by a macro too (UNPACK_RGBA and its kin in GameHelpers.hpp): the alpha, which needs no mask behind its shift, has
-  one all the same, and GetLightSettings shows it. A square is
+  one all the same, and GetLightSettings shows it. An action is deleted by
+  DELETE_ACTION at all 300 places: written as an inline method of CActBase, the pair of calls gives other code in 25
+  functions. A square is
   drawn from two offsets, `float start = 0.0f; float end = 24.0f;`, each corner being the place plus an offset and its
   texture coordinate the offset itself (0x131720). `float offset[2][2]` holds the differences of a cross product, assigned p[1]
   before p[0] and x before z (0xAD3A0), and `D3DVECTOR x[2]` is a from-and-to pair for a collision call.

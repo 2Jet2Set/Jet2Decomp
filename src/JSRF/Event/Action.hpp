@@ -209,6 +209,11 @@ enum eACTID {
 	eACTID_CNT                             = 0x1DF4
 };
 
+// Deletes an action and all below it
+#define DELETE_ACTION(action) \
+	(action)->SetDelete(action); \
+	(action)->SetDeleteChild((action)->m_lpChild)
+
 // An action: something that runs and may be drawn in each frame. The actions form a tree.
 struct CActBase {
 	eACTFLAG m_ActFlag;

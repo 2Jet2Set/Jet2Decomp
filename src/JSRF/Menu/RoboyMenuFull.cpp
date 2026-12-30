@@ -169,8 +169,7 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 		} else {
 			child = g_lpActMan->GetAction(this->children[CHILD_MAIN]);
 			if (child != NULL) {
-				child->SetDelete(child);
-				child->SetDeleteChild(child->m_lpChild);
+				DELETE_ACTION(child);
 			}
 			this->children[CHILD_MAIN] = (eACTID)0;
 		}
@@ -184,8 +183,7 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 		} else {
 			child = g_lpActMan->GetAction(this->children[CHILD_TESTRUNS]);
 			if (child != NULL) {
-				child->SetDelete(child);
-				child->SetDeleteChild(child->m_lpChild);
+				DELETE_ACTION(child);
 			}
 			this->children[CHILD_TESTRUNS] = (eACTID)0;
 		}
@@ -199,8 +197,7 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 		} else {
 			child = g_lpActMan->GetAction(this->children[CHILD_SYSTEM]);
 			if (child != NULL) {
-				child->SetDelete(child);
-				child->SetDeleteChild(child->m_lpChild);
+				DELETE_ACTION(child);
 			}
 			this->children[CHILD_SYSTEM] = (eACTID)0;
 		}
@@ -214,8 +211,7 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 		} else {
 			child = g_lpActMan->GetAction(this->children[CHILD_TUTORIAL]);
 			if (child != NULL) {
-				child->SetDelete(child);
-				child->SetDeleteChild(child->m_lpChild);
+				DELETE_ACTION(child);
 			}
 			this->children[CHILD_TUTORIAL] = (eACTID)0;
 		}

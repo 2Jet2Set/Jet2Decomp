@@ -124,8 +124,7 @@ UINT CClearScreen::NextState(UINT current) {
 			if (this->childIds[1] != 0) {
 				CActBase * old = g_lpActMan->GetAction(this->childIds[1]);
 				if (old != NULL) {
-					old->SetDelete(old);
-					old->SetDeleteChild(old->m_lpChild);
+					DELETE_ACTION(old);
 				}
 			}
 			this->childIds[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
@@ -135,8 +134,7 @@ UINT CClearScreen::NextState(UINT current) {
 			if (this->childIds[1] != 0) {
 				CActBase * old = g_lpActMan->GetAction(this->childIds[1]);
 				if (old != NULL) {
-					old->SetDelete(old);
-					old->SetDeleteChild(old->m_lpChild);
+					DELETE_ACTION(old);
 				}
 			}
 			this->childIds[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
@@ -202,8 +200,7 @@ UINT CClearScreen::NextState(UINT current) {
 			if (this->childIds[0] != 0) {
 				CActBase * old = g_lpActMan->GetAction(this->childIds[0]);
 				if (old != NULL) {
-					old->SetDelete(old);
-					old->SetDeleteChild(old->m_lpChild);
+					DELETE_ACTION(old);
 				}
 			}
 			this->childIds[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
@@ -298,8 +295,7 @@ UINT CClearScreen::NextState(UINT current) {
 			if (this->childIds[0] != 0) {
 				CActBase * old = g_lpActMan->GetAction(this->childIds[0]);
 				if (old != NULL) {
-					old->SetDelete(old);
-					old->SetDeleteChild(old->m_lpChild);
+					DELETE_ACTION(old);
 				}
 			}
 			this->childIds[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
@@ -336,8 +332,7 @@ UINT CClearScreen::NextState(UINT current) {
 // Called by the mission window that made the screen, to close it with its children.
 void CClearScreen::Close() {
 	this->statusFlags |= eCLEARSTATUS_CLOSEDBYOWNER;
-	SetDelete(this);
-	SetDeleteChild(this->m_lpChild);
+	DELETE_ACTION(this);
 }
 
 // Address: 0x000732D0
@@ -630,15 +625,13 @@ CClearScreen::~CClearScreen() {
 	}
 	CActBase * act = g_lpActMan->GetAction(eACTID_SCREENBARS);
 	if (act != NULL) {
-		act->SetDelete(act);
-		act->SetDeleteChild(act->m_lpChild);
+		DELETE_ACTION(act);
 	}
 	for (int i = 0; i < 2; i++) {
 		if (this->childIds[i] != 0) {
 			act = g_lpActMan->GetAction(this->childIds[i]);
 			if (act != NULL) {
-				act->SetDelete(act);
-				act->SetDeleteChild(act->m_lpChild);
+				DELETE_ACTION(act);
 			}
 		}
 	}
@@ -839,8 +832,7 @@ void CClearScreen::Exec0Default() {
 			}
 			break;
 		case eCLEARSTATE_OVER:
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 	}
 }

@@ -160,8 +160,7 @@ void CGraffitiCreator::Exec0Default() {
 	case STATE_ASK_TO_LEAVE:
 		result = menu->InputLeaveBox(0);
 		if (result == 1) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			return;
 		}
 		if (result == -1) {
@@ -265,8 +264,7 @@ void CGraffitiCreator::Exec0Default() {
 			break;
 		case eGRAFFITIPHASE_LEAVE:
 			if (IsFadeOver()) {
-				this->SetDelete(this);
-				this->SetDeleteChild(this->m_lpChild);
+				DELETE_ACTION(this);
 			}
 			return;
 		}
@@ -585,8 +583,7 @@ screen:
 			menu->modelShown[35] = 1;
 			menu->modelShown[30] = 1;
 			if (IsFadeOver()) {
-				this->SetDelete(this);
-				this->SetDeleteChild(this->m_lpChild);
+				DELETE_ACTION(this);
 			}
 			return;
 		}

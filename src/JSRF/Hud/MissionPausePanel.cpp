@@ -11,8 +11,7 @@ CMissionPausePanel, the options of the pause screen in a mission.
 CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (owner == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	} else {
 		this->noiseTop = NULL;
 		this->noiseBottom = NULL;

@@ -119,8 +119,7 @@ void CLogoScreen::Exec0Default() {
 		}
 		break;
 	case STATE_END:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 	if (this->cacheBuilderStarted == 0 && IsFileLoaderNotAllocated()) {
 		this->cacheBuilderStarted = 1;

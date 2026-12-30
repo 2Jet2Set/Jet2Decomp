@@ -159,8 +159,7 @@ inline void CGraffitiSoulCollectView::Exec0FreezeCam() {
 	if (file != NULL) {
 		SampleCameraAnim(&in, (CameraAnim *)file, this->animFrame, &out);
 		if (AdvanceFrame((CameraAnim *)file, &this->animFrame, 1.0f, 1)) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 	} else {
 		out = in;
@@ -273,8 +272,7 @@ inline void CGraffitiSoulSpawnView::Exec1FreezeCam() {
 			break;
 		case STAGE_STAYS:
 			if (this->framesLeft > 0 && --this->framesLeft == 0) {
-				this->SetDelete(this);
-				this->SetDeleteChild(this->m_lpChild);
+				DELETE_ACTION(this);
 			}
 			break;
 	}

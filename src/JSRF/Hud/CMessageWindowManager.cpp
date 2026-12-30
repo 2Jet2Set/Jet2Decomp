@@ -108,8 +108,7 @@ void CMessageWindowManager::DeleteWindows() {
 		if (this->windows[i] != eACTID_NOTINDEXED) {
 			CActBase * window = g_lpActMan->GetAction(this->windows[i]);
 			if (window != NULL) {
-				window->SetDelete(window);
-				window->SetDeleteChild(window->m_lpChild);
+				DELETE_ACTION(window);
 			}
 			this->windows[i] = eACTID_NOTINDEXED;
 		}
@@ -128,8 +127,7 @@ void CMessageWindowManager::CloseSpeakerWindow(int iconCharacter) {
 	if (this->windows[eMESSAGEWINDOW_BALLOON] != eACTID_NOTINDEXED) {
 		CMessageWindow * window = (CMessageWindow *)g_lpActMan->GetAction(this->windows[eMESSAGEWINDOW_BALLOON]);
 		if (window != NULL && window->iconCharacter == iconCharacter) {
-			window->SetDelete(window);
-			window->SetDeleteChild(window->m_lpChild);
+			DELETE_ACTION(window);
 			this->windows[eMESSAGEWINDOW_BALLOON] = eACTID_NOTINDEXED;
 		}
 	}
@@ -275,8 +273,7 @@ void CMessageWindowManager::ShowKindMessage(int kind, int iconCharacter, UINT ch
 			CActBase * window = g_lpActMan->GetAction(this->windows[eMESSAGEWINDOW_TRANSMISSION]);
 			if (window != NULL) {
 				StopVoiceLine();
-				window->SetDelete(window);
-				window->SetDeleteChild(window->m_lpChild);
+				DELETE_ACTION(window);
 			}
 			this->windows[eMESSAGEWINDOW_TRANSMISSION] = eACTID_NOTINDEXED;
 		}

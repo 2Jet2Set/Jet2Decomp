@@ -22,8 +22,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 	this->regionHandle = -1;
 	this->lightValue = 0.0f;
 	if (placement == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	} else {
 		this->placement = *placement;
 		UINT file = placement->id >> 10;
@@ -189,8 +188,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 				delete[] bouncingPlacements;
 			}
 		} else {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 	}
 }
@@ -211,8 +209,7 @@ CStageParentObject::~CStageParentObject() {
 			if (id != 0) {
 				CActBase * action = g_lpActMan->GetAction(id);
 				if (action != NULL) {
-					action->SetDelete(action);
-					action->SetDeleteChild(action->m_lpChild);
+					DELETE_ACTION(action);
 				}
 			}
 		}

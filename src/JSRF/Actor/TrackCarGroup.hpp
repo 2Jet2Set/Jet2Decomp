@@ -80,8 +80,7 @@ struct CCarGroup : CActBase {
 		if (index < 10 && this->cars[index] != 0) {
 			CActBase * car = g_lpActMan->GetAction(this->cars[index]);
 			if (car != NULL) {
-				car->SetDelete(car);
-				car->SetDeleteChild(car->m_lpChild);
+				DELETE_ACTION(car);
 				this->cars[index] = (eACTID)0;
 				this->carCount--;
 			}

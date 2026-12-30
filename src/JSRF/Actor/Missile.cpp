@@ -209,8 +209,7 @@ void CMissile::FadeTrail() {
 	this->counter++;
 	if (this->counter > 60) {
 		this->state = STATE_DONE;
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 }
 

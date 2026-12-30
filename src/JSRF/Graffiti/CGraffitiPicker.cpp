@@ -597,14 +597,12 @@ void CGraffitiPicker::Exec0Default() {
 		return;
 	case STATE_END:
 		g_lpProgress->Hide();
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		FileFree(eFILETYPE_MARKPRESSORTEX, 0);
 		return;
 	case 7:
 		if (this->counter++ > 10 && IsFadeOver()) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 		return;
 	case 9:
@@ -615,8 +613,7 @@ void CGraffitiPicker::Exec0Default() {
 		menu->listShown[23] = TRUE;
 		menu->listShown[11] = TRUE;
 		if (IsFadeOver()) {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 		return;
 	default:

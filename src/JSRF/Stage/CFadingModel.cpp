@@ -60,8 +60,7 @@ void CFadingModel::Exec0Default() {
 			}
 		}
 	} else {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 	if (this->handles[0] != 0) {
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -160,8 +159,7 @@ CKigurumiPiece::CKigurumiPiece(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 // Status: matching
 void CKigurumiPiece::Exec0Default() {
 	if (this->life <= 0.0f) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	} else if (this->bounced != 0) {
 		this->life -= 1.0f / 120.0f;
 		if (this->life < 0.0f) {

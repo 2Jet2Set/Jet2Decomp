@@ -111,8 +111,7 @@ void CMessageWindow::Exec0Default() {
 	case STATE_ENDS:
 		CMessageWindowManager * creator = (CMessageWindowManager *)this->getParentAction();
 		creator->WindowEnded(this->row);
-		SetDelete(this);
-		SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 }
@@ -184,8 +183,7 @@ void CMessageWindow::SetButtonPrompt(int enabled) {
 		if (this->buttonPrompt != eACTID_ACTSEQUENCE) {
 			CActBase * child = g_lpActMan->GetAction((eACTID)this->buttonPrompt);
 			if (child != NULL) {
-				child->SetDelete(child);
-				child->SetDeleteChild(child->m_lpChild);
+				DELETE_ACTION(child);
 			}
 		}
 		this->buttonPrompt = 0;

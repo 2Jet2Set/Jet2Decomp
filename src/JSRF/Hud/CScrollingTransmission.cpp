@@ -300,8 +300,7 @@ void CScrollingTransmission::Exec0Default() {
 	case STATE_ENDS: {
 		CMessageWindowManager * owner = (CMessageWindowManager *)this->getParentAction();
 		owner->WindowEnded(eMESSAGEWINDOW_TRANSMISSION);
-		SetDelete(this);
-		SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		return;
 	}
 	case STATE_LEAVES:

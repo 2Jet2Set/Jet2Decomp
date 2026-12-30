@@ -123,8 +123,7 @@ void CCacheBuilder::Exec0Default() {
 			this->nextTable = 0;
 			return;
 		}
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		return;
 	case eCACHESTATE_QUEUETABLE:
 		if (!FileQueue(eFILETYPE_CACHE, this->currentTable)) {

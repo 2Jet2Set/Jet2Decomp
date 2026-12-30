@@ -31,8 +31,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 	this->unused_0x198 = -1;
 	this->anim = 0;
 	if (placement == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	} else {
 		this->placement = *placement;
 		UINT file = placement->id >> 10;
@@ -85,8 +84,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 				this->collisionEntry.collision = this->collisionObject;
 			}
 		} else {
-			this->SetDelete(this);
-			this->SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 	}
 }
@@ -210,8 +208,7 @@ void CAnimatedStageObject::Exec0Default() {
 		}
 		break;
 	case STATE_DELETE:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 	g_collisionManager.registerObjectCollisions(&this->collisionEntry);

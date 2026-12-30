@@ -91,14 +91,12 @@ void CSaveMenu::Exec0Default() {
 				if (this->children[i] > 0) {
 					CActBase * child = g_lpActMan->GetAction(this->children[i]);
 					if (child != NULL) {
-						child->SetDelete(child);
-						child->SetDeleteChild(child->m_lpChild);
+						DELETE_ACTION(child);
 					}
 					this->children[i] = (eACTID)0;
 				}
 			}
-			SetDelete(this);
-			SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 		}
 		break;
 	}

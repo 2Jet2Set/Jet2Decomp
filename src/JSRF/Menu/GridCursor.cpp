@@ -48,8 +48,7 @@ CGridCursor::CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 void CGridCursor::Exec0Default() {
 	CVersusMenu * versus = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (versus->ShownPage() != eVERSUSPAGE_CHARACTERS && this != NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 	if (this->active != 0) {
 		switch (this->state) {

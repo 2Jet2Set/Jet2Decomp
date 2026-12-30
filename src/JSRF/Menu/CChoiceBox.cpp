@@ -282,14 +282,12 @@ void CChoiceBox::ReadChoiceAnyPad() {
 		} else {
 			*this->choice = CHOICE_NO;
 			*this->done = 1;
-			SetDelete(this);
-			SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		}
 	} else {
 		*this->done = 1;
-		SetDelete(this);
-		SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		playSound(eSFXFILE_SYS, eSYSSOUND_SET, NULL);
 	}
 }
@@ -408,14 +406,12 @@ void CChoiceBox::ReadChoiceInput() {
 		} else {
 			*this->choice = CHOICE_NO;
 			*this->done = 1;
-			SetDelete(this);
-			SetDeleteChild(this->m_lpChild);
+			DELETE_ACTION(this);
 			playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		}
 	} else {
 		*this->done = 1;
-		SetDelete(this);
-		SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		playSound(eSFXFILE_SYS, eSYSSOUND_SET, NULL);
 	}
 }

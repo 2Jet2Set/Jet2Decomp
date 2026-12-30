@@ -12,8 +12,7 @@ CCityMap, the map of the city in the pause screen.
 CCityMap::CCityMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CDrawBase(lpParent, ActID, ActFlag) {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (owner == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	} else {
 		for (int i = 0; i < 23; i++) {
 			this->stagePieces[i] = NULL;
@@ -61,8 +60,7 @@ CCityMap::~CCityMap() {
 // Runs the fade (0 to 1.5 and back) and closes itself when the pause screen is gone.
 void CCityMap::Exec0CoveredPause() {
 	if (g_lpActMan->GetAction(eACTID_PAUSESCREEN) == NULL && this != NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 	this->progress = this->speed * (1.0f / 30.0f) + this->progress;
 	if (this->speed > 0.0f) {
@@ -143,7 +141,6 @@ void CCityMap::DrawListCoveredPause(unsigned pass) {
 // Deletes the panel once the pause screen is gone.
 void CCityMap::Exec0Default() {
 	if (g_lpActMan->GetAction(eACTID_PAUSESCREEN) == NULL && this != NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 }

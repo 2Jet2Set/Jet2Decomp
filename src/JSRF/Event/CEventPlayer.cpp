@@ -277,23 +277,19 @@ void CEventPlayer::EndEvent() {
 		if (this->data->showBars != 0) {
 			display = g_lpActMan->GetAction(eACTID_SCREENBARS);
 			if (display != NULL) {
-				display->SetDelete(display);
-				display->SetDeleteChild(display->m_lpChild);
+				DELETE_ACTION(display);
 			}
 		}
 	} else {
 		display = g_lpActMan->GetAction(eACTID_SCREENBARS);
 		if (display != NULL) {
-			display->SetDelete(display);
-			display->SetDeleteChild(display->m_lpChild);
+			DELETE_ACTION(display);
 		}
 	}
-	this->SetDelete(this);
-	this->SetDeleteChild(this->m_lpChild);
+	DELETE_ACTION(this);
 	CActBase * event = g_lpActMan->GetAction(eACTID_EVENT);
 	if (event != NULL) {
-		event->SetDelete(event);
-		event->SetDeleteChild(event->m_lpChild);
+		DELETE_ACTION(event);
 	}
 }
 

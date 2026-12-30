@@ -51,8 +51,7 @@ CExpandingBlast::~CExpandingBlast() {
 // The sphere grows with the model and counts while the blast is bright.
 void CExpandingBlast::Exec0Default() {
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 	AnimPose out;
 	SampleBonePose(this->animation, this->frame, 0, &out);

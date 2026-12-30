@@ -15,8 +15,7 @@ CPauseMap::CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CDrawBase(lpParent, ActID, ActFlag) {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (owner == NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		return;
 	}
 	this->map = NULL;
@@ -89,8 +88,7 @@ CPauseMap::~CPauseMap() {
 	if (g_lpActMan->GetAction(this->childId) != NULL) {
 		CActBase * child = g_lpActMan->GetAction(this->childId);
 		if (child != NULL) {
-			child->SetDelete(child);
-			child->SetDeleteChild(child->m_lpChild);
+			DELETE_ACTION(child);
 		}
 	}
 }
@@ -100,8 +98,7 @@ CPauseMap::~CPauseMap() {
 // Deletes the map (and its children) when the pause screen is gone.
 void CPauseMap::Exec0Default() {
 	if (g_lpActMan->GetAction(eACTID_PAUSESCREEN) == NULL && this != NULL) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 	}
 }
 

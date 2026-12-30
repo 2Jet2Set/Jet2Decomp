@@ -20,8 +20,7 @@ CRacePlace::CRacePlace(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACT
 	this->unused_0x124 = 0;
 	this->alpha = 0xFF;
 	if (g_drawFactory->CreateQuadBatch(3, 0, &this->quad) < 0) {
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		this->quad = NULL;
 	} else {
 		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_TEXTURE, 0));
@@ -74,8 +73,7 @@ void CRacePlace::Exec0Default() {
 		this->vertices[1][3].y = this->vertices[1][2].y;
 		break;
 	case PHASE_ENDS:
-		this->SetDelete(this);
-		this->SetDeleteChild(this->m_lpChild);
+		DELETE_ACTION(this);
 		break;
 	}
 }

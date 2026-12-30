@@ -117,8 +117,7 @@ CStageScores::~CStageScores() {
 		if (g_lpActMan->GetAction(this->children[i]) != NULL) {
 			CActBase * child = g_lpActMan->GetAction(this->children[i]);
 			if (child != NULL) {
-				child->SetDelete(child);
-				child->SetDeleteChild(child->m_lpChild);
+				DELETE_ACTION(child);
 			}
 		}
 	}
@@ -147,8 +146,7 @@ void CStageScores::Exec0Default() {
 				if (g_lpActMan->GetAction(this->children[i]) != NULL) {
 					CActBase * child = g_lpActMan->GetAction(this->children[i]);
 					if (child != NULL) {
-						child->SetDelete(child);
-						child->SetDeleteChild(child->m_lpChild);
+						DELETE_ACTION(child);
 					}
 				}
 				this->children[i] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
