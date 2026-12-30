@@ -1298,6 +1298,8 @@ pushes, an early `lea`, or two neighbours swapped far down a run of straight cod
   `data`: `CVertexBuffer * buffer = entry->buffer; { BYTE * data = NULL; if (buffer->LockVertices(&data, 0) >= 0) ... }`.
   The sign (also in 0x18920) is a member read once across stores to locals and again after each call; the parameter of
   an inlined helper gives it too.
+  The local's stores move as freely: in 0x1BE43B a `KEVENT` declared in the block that initializes it has its signal state
+  cleared ahead of a copy through the device's pointer, and its type and size written last, behind the pushes.
 - A member read back right behind its store is the stored register copied to the next scratch register. The local it
   came from is pushed as is and joins allocation (0xDC290's `this->turnSpeed`).
 - In 0x6DBE0, a struct local passed by address and declared in a loop body has a copy's loads scheduled three ahead of
