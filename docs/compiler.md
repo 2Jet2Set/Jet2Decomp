@@ -885,6 +885,10 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   record, 0x8B3E0 wants a pointer of the right type in each arm (`SegmentStageHit * triangle = (SegmentStageHit *)hit;`)
   where it had a cast at each read, and 0xAC0B0 wants one pointer declared for both of its walks. A member spelled twice
   in an anonymous union is a sign of the same.
+- **An array reached through a pointer to its structure.** Where the array's offset is a multiple of the element's size
+  short of the field, `p->Inner.Array[i].Field` puts it into the index (`inc ebx; shl ebx, 4; [ebx + ecx]`). With
+  `T * inner = &p->Inner;` and `inner->Array[i].Field` it stays in the address (`shl ebx, 4; [ebx + ecx + 0x10]`). One loop
+  can go through the pointer and the next not (0x1C253A, 0x1C2716): used everywhere, the pointer gets a register.
 - **A pointer to an element and one read by its index.** `lea edi, [ecx + esi]` at the top, with `ecx` the index times
   the size, `esi` this, and the array's own offset in every displacement (`[edi + 0x278 + field]`), is
   `EnemyFile * record = &this->enemyRecords[id];` with one `this->enemyRecords[id].present` further down (0x28500). The
