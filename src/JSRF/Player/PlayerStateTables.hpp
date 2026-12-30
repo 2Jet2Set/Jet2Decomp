@@ -29,7 +29,8 @@ enum ePOSE {
 
 enum eBLEND {
 	eBLEND_LINEAR,
-	eBLEND_CURVE = 2
+	eBLEND_LINEAR2, // the same
+	eBLEND_CURVE
 };
 
 // The graphics settings that shape the trail (GIZA_NO to GIZA_SDASH)

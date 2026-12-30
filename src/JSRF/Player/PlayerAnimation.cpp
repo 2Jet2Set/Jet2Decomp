@@ -285,13 +285,13 @@ void CPlayer::PoseSkatingFast() {
 // Status: matching
 void CPlayer::PoseFirstFrame() {
 	if (this->facingBackwards != 0) {
-		PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(77, 0), 0.0f);
-		this->poseAnimation = 77;
+		PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(ePLAYERMOTION_STILLBACKWARDS, 0), 0.0f);
+		this->poseAnimation = ePLAYERMOTION_STILLBACKWARDS;
 		this->animationFlags = 0;
 		return;
 	}
-	PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(18, 0), 0.0f);
-	this->poseAnimation = 18;
+	PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(ePLAYERMOTION_STILL, 0), 0.0f);
+	this->poseAnimation = ePLAYERMOTION_STILL;
 	this->animationFlags = 0;
 }
 
@@ -387,7 +387,7 @@ void CPlayer::PoseEventMotion() {
 #define STATE_ENTRY(player) ((player)->GetStateEntry((player)->currentAnimation))
 
 // Plays the entry's first animation and goes on into its follow-up. blendPhase: 0 the first plays, 1 it blends
-// into the follow-up, 2 the follow-up plays. blend is left unset when followBlendKind is none of 0, 1 or 2.
+// into the follow-up, 2 the follow-up plays. blend is left unset when followBlendKind is no eBLEND.
 // Address: 0x0009DC60
 // Status: matching
 void CPlayer::PoseFirstThenFollow() {
@@ -411,7 +411,7 @@ void CPlayer::PoseFirstThenFollow() {
 		float blend;
 		switch (STATE_ENTRY(this)->followBlendKind) {
 		case eBLEND_LINEAR:
-		case 1:
+		case eBLEND_LINEAR2:
 			blend = this->blendProgress;
 			break;
 		case eBLEND_CURVE:
@@ -490,7 +490,7 @@ void CPlayer::PoseFirstThenFollowSlope() {
 		float blend;
 		switch (STATE_ENTRY(this)->followBlendKind) {
 		case eBLEND_LINEAR:
-		case 1:
+		case eBLEND_LINEAR2:
 			blend = this->blendProgress;
 			break;
 		case eBLEND_CURVE:
@@ -837,7 +837,7 @@ void CPlayer::UpdatePose() {
 			float weight;
 			switch (STATE_AT(this, this->currentAnimation)->blendKind) {
 			case eBLEND_LINEAR:
-			case 1:
+			case eBLEND_LINEAR2:
 				weight = this->blendWeight;
 				break;
 			case eBLEND_CURVE:
