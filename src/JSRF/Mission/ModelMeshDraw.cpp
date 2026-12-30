@@ -268,10 +268,7 @@ void DrawMeshWithShader(CModel * model, ModelMesh * mesh) {
 				DWORD material;
 				float diffuse[4];
 				g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_DIFFUSE, &material);
-				diffuse[0] = (float)((material >> 16) & 0xFF) * (1.0f / 255.0f);
-				diffuse[1] = (float)((material >> 8) & 0xFF) * (1.0f / 255.0f);
-				diffuse[2] = (float)(material & 0xFF) * (1.0f / 255.0f);
-				diffuse[3] = (float)(material >> 24) * (1.0f / 255.0f);
+				UNPACK_RGBA(diffuse, material);
 				if (model->alphaOverride >= 0.0f) {
 					diffuse[3] = model->alphaOverride;
 				}
@@ -314,10 +311,7 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 				(float)((material[1] >> 4) & 0xF) * (1.0f / 16.0f),
 			};
 			float diffuse[4];
-			diffuse[0] = (float)((material[0] >> 16) & 0xFF) * (1.0f / 255.0f);
-			diffuse[1] = (float)((material[0] >> 8) & 0xFF) * (1.0f / 255.0f);
-			diffuse[2] = (float)(material[0] & 0xFF) * (1.0f / 255.0f);
-			diffuse[3] = (float)(material[0] >> 24) * (1.0f / 255.0f);
+			UNPACK_RGBA(diffuse, material[0]);
 			if (model->alphaOverride >= 0.0f) {
 				diffuse[3] = model->alphaOverride;
 			}

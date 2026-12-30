@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Core/GameHelpers.hpp
-Helpers for volumes, angles and values that go to a target in steps.
+Helpers for volumes, angles, speeds, colours and values that go to a target in steps.
 */
 
 #ifndef GAMEHELPERS_HPP
@@ -27,6 +27,20 @@ int TurnAngle(int a, int b, int step);
 #define KMH(x) (((x) * 10000.0f) / (60.0f * 60.0f * 60.0f))
 // An acceleration in m/s2 as what a frame adds to such a speed
 #define ACCEL(x) ((x) * 10.0f / (60.0f * 60.0f))
+
+// The channels of an A8R8G8B8 colour as floats from 0 to 1, in the order the name gives
+#define UNPACK_RGB(out, colour) \
+	(out)[0] = (((colour) >> 16) & 0xFF) * (1.0f / 255.0f); \
+	(out)[1] = (((colour) >> 8) & 0xFF) * (1.0f / 255.0f); \
+	(out)[2] = ((colour) & 0xFF) * (1.0f / 255.0f)
+#define UNPACK_RGBA(out, colour) \
+	UNPACK_RGB(out, colour); \
+	(out)[3] = (((colour) >> 24) & 0xFF) * (1.0f / 255.0f)
+#define UNPACK_ARGB(out, colour) \
+	(out)[0] = (((colour) >> 24) & 0xFF) * (1.0f / 255.0f); \
+	(out)[1] = (((colour) >> 16) & 0xFF) * (1.0f / 255.0f); \
+	(out)[2] = (((colour) >> 8) & 0xFF) * (1.0f / 255.0f); \
+	(out)[3] = ((colour) & 0xFF) * (1.0f / 255.0f)
 
 float Approach(float a, float b, float step);
 

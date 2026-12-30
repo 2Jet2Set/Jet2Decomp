@@ -125,10 +125,7 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 			(float)((material[1] >> 4) & 0xF) * (1.0f / 16.0f),
 		};
 		float diffuse[4];
-		diffuse[0] = (float)((material[0] >> 16) & 0xFF) * (1.0f / 255.0f);
-		diffuse[1] = (float)((material[0] >> 8) & 0xFF) * (1.0f / 255.0f);
-		diffuse[2] = (float)(material[0] & 0xFF) * (1.0f / 255.0f);
-		diffuse[3] = (float)(material[0] >> 24) * (1.0f / 255.0f);
+		UNPACK_RGBA(diffuse, material[0]);
 		SET_TEXTURE(0, this->GetPartTexture(part->partTextureIndex));
 		CVertexShader * context;
 		material[1] &= 0xFFFFFF;

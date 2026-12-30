@@ -79,10 +79,7 @@ void CFadeManager::DrawListDefault(unsigned) {
 // Status: matching
 void CFadeManager::SetStartColour(DWORD packed) {
 	this->m_bFadeOver = 1;
-	this->m_fColour[0] = (packed >> 24) * (1.0f / 255.0f);
-	this->m_fColour[1] = ((packed >> 16) & 0xFF) * (1.0f / 255.0f);
-	this->m_fColour[2] = ((packed >> 8) & 0xFF) * (1.0f / 255.0f);
-	this->m_fColour[3] = (packed & 0xFF) * (1.0f / 255.0f);
+	UNPACK_ARGB(this->m_fColour, packed);
 	this->m_dwCurrentColour = packed;
 }
 
@@ -90,10 +87,7 @@ void CFadeManager::SetStartColour(DWORD packed) {
 // Status: matching
 void CFadeManager::SetEndColour(DWORD packed, float fSpeed) {
 	this->m_bFadeOver = 0;
-	this->m_fEndColour[0] = (packed >> 24) * (1.0f / 255.0f);
-	this->m_fEndColour[1] = ((packed >> 16) & 0xFF) * (1.0f / 255.0f);
-	this->m_fEndColour[2] = ((packed >> 8) & 0xFF) * (1.0f / 255.0f);
-	this->m_fEndColour[3] = (packed & 0xFF) * (1.0f / 255.0f);
+	UNPACK_ARGB(this->m_fEndColour, packed);
 	this->m_fSpeed = fSpeed;
 }
 

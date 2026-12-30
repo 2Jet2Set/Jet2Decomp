@@ -417,10 +417,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	float colour[4];
 	out->shadowSpecular1 = this->visuals->regions[region].shadowSpecular1;
 	out->shadowSpecular2 = this->visuals->regions[region].shadowSpecular2;
-	colour[0] = ((this->visuals->regions[region].colour >> 24) & 0xFF) * (1.0f / 255.0f);
-	colour[1] = ((this->visuals->regions[region].colour >> 16) & 0xFF) * (1.0f / 255.0f);
-	colour[2] = ((this->visuals->regions[region].colour >> 8) & 0xFF) * (1.0f / 255.0f);
-	colour[3] = (this->visuals->regions[region].colour & 0xFF) * (1.0f / 255.0f);
+	UNPACK_ARGB(colour, this->visuals->regions[region].colour);
 	for (i = 0; i < this->visuals->regions[region].colourZoneCount; i++) {
 		ColourZone * zone = &this->visuals->regions[region].colourZones[i];
 		float d = vDist(position, &zone->position);
@@ -441,10 +438,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 		}
 	}
 	out->shadowColour1 = PackColour(colour);
-	colour[0] = ((this->visuals->regions[region].colour2 >> 24) & 0xFF) * (1.0f / 255.0f);
-	colour[1] = ((this->visuals->regions[region].colour2 >> 16) & 0xFF) * (1.0f / 255.0f);
-	colour[2] = ((this->visuals->regions[region].colour2 >> 8) & 0xFF) * (1.0f / 255.0f);
-	colour[3] = (this->visuals->regions[region].colour2 & 0xFF) * (1.0f / 255.0f);
+	UNPACK_ARGB(colour, this->visuals->regions[region].colour2);
 	for (i = 0; i < this->visuals->regions[region].colourZoneCount2; i++) {
 		ColourZone * zone = &this->visuals->regions[region].colourZones2[i];
 		float d = vDist(position, &zone->position);
@@ -492,12 +486,8 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	out->lightValue = this->visuals->regions[region].value;
 	float light[3];
 	float ambient[3];
-	light[0] = ((this->visuals->regions[region].lightColour >> 16) & 0xFF) * (1.0f / 255.0f);
-	light[1] = ((this->visuals->regions[region].lightColour >> 8) & 0xFF) * (1.0f / 255.0f);
-	light[2] = (this->visuals->regions[region].lightColour & 0xFF) * (1.0f / 255.0f);
-	ambient[0] = ((this->visuals->regions[region].ambient >> 16) & 0xFF) * (1.0f / 255.0f);
-	ambient[1] = ((this->visuals->regions[region].ambient >> 8) & 0xFF) * (1.0f / 255.0f);
-	ambient[2] = (this->visuals->regions[region].ambient & 0xFF) * (1.0f / 255.0f);
+	UNPACK_RGB(light, this->visuals->regions[region].lightColour);
+	UNPACK_RGB(ambient, this->visuals->regions[region].ambient);
 	for (i = 0; i < this->visuals->regions[region].lightZoneCount; i++) {
 		LightZone * zone = &this->visuals->regions[region].lightZones[i];
 		float d = vDist(position, &zone->position);
