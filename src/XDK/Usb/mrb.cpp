@@ -1,18 +1,39 @@
 // CompileFlags: /O1giy /Gz /Gy
-/* xapilib mrb.c: mass storage request block of the memory unit driver. A request
-   (MU_fStartMrb) is the bulk-only transport sequence CBW, data in 1 KiB pieces, CSW.
-   DeviceFlags: 0x100 request timer armed, 0x200 URB submitted, 0x400 secondary URB
-   submitted, 0x800 a URB failed and the other is being cancelled, 0x1000 endpoint reset
-   in progress, 0x2000/0x4000 reset steps. A failed request clears the halt of the bulk-in
-   endpoint (MU_fMrbErrorHandler -> MU_ResetDeviceCompletionRoutine). Hand decompiled
-   from the 4134 XBE; names, layouts and signatures from the XDK 4361 debug library. */
+/* The memory unit's requests over the bulk-only transport: the command block
+   wrapper, the data, the command status wrapper, a timer over each, and after an
+   error the reset of the device and the retries. */
 #include "segments.h"
 #include "mu.h"
+
+/* The bulk-only transport of the USB mass storage class */
+#define CBW_SIGNATURE                       0x43425355
+#define CSW_SIGNATURE                       0x53425355
+#define CSW_STATUS_FAILED                   0x01
+#define CSW_STATUS_PHASE_ERROR              0x02
+#define BULK_ONLY_MASS_STORAGE_RESET        0xFF
+
+/* usb100.h */
+#define USB_REQUEST_CLEAR_FEATURE           0x01
+#define USB_FEATURE_ENDPOINT_STALL          0x0000
+#define USB_COMMAND_TO_ENDPOINT             0x02
+
+#define USBD_ENDPOINT_RESET_DATA_TOGGLE     0x00000004
+
+/* A bulk transfer carries no more than this. */
+#define MU_MAXIMUM_TRANSFER                 0x400
+
+/* The step of the reset after an error: what has been sent to the device. The
+   data toggle and the halt of the bulk-in endpoint are cleared, then those of the
+   bulk-out endpoint, then the class reset goes out and the request is retried. */
+#define DF_RESET_CLEAR_BULK_IN              0x00001000
+#define DF_RESET_CLEAR_BULK_OUT             0x00002000
+#define DF_RESET_CLASS_RESET                0x00004000
+#define DF_RESET_STATE_BITS                 0x00007000
 
 void __fastcall MU_fCbwTransfer(MU_DEVICE_EXTENSION *DeviceExtension);
 void __stdcall MU_CbwCompletion(URB *Urb, PVOID Context);
 void __fastcall MU_fDataTransfer(URB *Urb, MU_DEVICE_EXTENSION *DeviceExtension);
-void __stdcall MU_DataCompletion(URB *Urb, PVOID Context);
+void __stdcall MU_DataCompletion(PURB Urb, PVOID Context);
 void __fastcall MU_fCswTransfer(MU_DEVICE_EXTENSION *DeviceExtension);
 void __stdcall MU_CswCompletion(URB *Urb, PVOID Context);
 void __fastcall MU_fMrbErrorHandler(MU_DEVICE_EXTENSION *DeviceExtension, LONG Status);
@@ -22,415 +43,343 @@ void __stdcall MU_ResetDeviceCompletionRoutine(URB *Urb, PVOID Context);
 // Status: matching
 void __fastcall MU_fStartMrb(MU_DEVICE_EXTENSION *DeviceExtension)
 {
-    KIRQL oldIrql;
+	KIRQL oldIrql = KeRaiseIrqlToDpcLevel();
 
-    oldIrql = KeRaiseIrqlToDpcLevel();
-    if (DeviceExtension->DeviceFlags & 6) {
-        DeviceExtension->Mrb.CompletionRoutine(DeviceExtension, STATUS_DEVICE_NOT_CONNECTED);
-    } else {
-        MU_fCbwTransfer(DeviceExtension);
-    }
-    KeLowerIrql(oldIrql);
+	if (TEST_FLAG(DeviceExtension->DeviceFlags, DF_PENDING_REMOVE | DF_REMOVED)) {
+		DeviceExtension->Mrb.CompletionRoutine(DeviceExtension, STATUS_DEVICE_NOT_CONNECTED);
+	} else {
+		MU_fCbwTransfer(DeviceExtension);
+	}
+	KeLowerIrql(oldIrql);
 }
 
 // Address: 0x001C0DB1
 // Status: matching
 void __fastcall MU_fCbwTransfer(MU_DEVICE_EXTENSION *DeviceExtension)
 {
-    CBW *cbw = &DeviceExtension->Mrb.Cbw;
-    LARGE_INTEGER timeout;
+	PCBW cbw = &DeviceExtension->Mrb.Cbw;
+	LARGE_INTEGER dueTime;
 
-    cbw->dCBWSignature = 0x43425355;
-    cbw->dCBWTag = (ULONG)DeviceExtension->PendingIrp;
-    cbw->dCBWDataTransferLength = DeviceExtension->Mrb.TransferLength;
-    cbw->bCBWFlags = (UCHAR)(DeviceExtension->Mrb.Flags << 7);
-    cbw->bCBWLUN = 0;
-    cbw->bCDBLength = 10;
-    timeout.QuadPart = -800000;
-    DeviceExtension->DeviceFlags |= 0x100;
-    KeSetTimer(&DeviceExtension->Mrb.Timer, timeout, &DeviceExtension->Mrb.TimeoutDpcObject);
-    DeviceExtension->DeviceFlags |= 0x200;
-    DeviceExtension->Urb.CommonTransfer.ShortTransferOK = 0;
-    DeviceExtension->Urb.CommonTransfer.InterruptDelay = 0;
-    DeviceExtension->Urb.Header.Length = sizeof(URB_BULK_OR_INTERRUPT_TRANSFER);
-    DeviceExtension->Urb.Header.Function = URB_FUNCTION_BULK_OR_INTERRUPT_TRANSFER;
-    DeviceExtension->Urb.Header.CompleteProc = MU_CbwCompletion;
-    DeviceExtension->Urb.Header.CompleteContext = DeviceExtension;
-    DeviceExtension->Urb.CommonTransfer.EndpointHandle = DeviceExtension->BulkOutEndpointHandle;
-    DeviceExtension->Urb.CommonTransfer.TransferBuffer = cbw;
-    DeviceExtension->Urb.CommonTransfer.TransferBufferLength = sizeof(CBW);
-    DeviceExtension->Urb.CommonTransfer.TransferDirection = USB_TRANSFER_DIRECTION_OUT;
-    DeviceExtension->MuInstance->Device->SubmitRequest(&DeviceExtension->Urb);
+	cbw->dCBWSignature = CBW_SIGNATURE;
+	cbw->dCBWTag = (ULONG)DeviceExtension->PendingIrp;
+	cbw->dCBWDataTransferLength = DeviceExtension->Mrb.TransferLength;
+	/* the direction is the top bit, so MRB_FLAGS_DATA_IN moves to it */
+	cbw->bCBWFlags = DeviceExtension->Mrb.Flags << 7;
+	cbw->bCBWLUN = 0;
+	cbw->bCDBLength = sizeof(cbw->Cdb.CDB10);
+
+	SET_FLAG(DeviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING);
+	dueTime.QuadPart = MRB_STANDARD_TIMEOUT * MRB_TIMEOUT_UNIT;
+	KeSetTimer(&DeviceExtension->Mrb.Timer, dueTime, &DeviceExtension->Mrb.TimeoutDpcObject);
+
+	SET_FLAG(DeviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING);
+	USB_BUILD_BULK_OR_INTERRUPT_TRANSFER(&DeviceExtension->Urb.BulkOrInterruptTransfer,
+		DeviceExtension->BulkOutEndpointHandle, cbw, sizeof(CBW), USB_TRANSFER_DIRECTION_OUT,
+		MU_CbwCompletion, DeviceExtension, FALSE);
+	DeviceExtension->MuInstance->Device->SubmitRequest(&DeviceExtension->Urb);
 }
 
 // Address: 0x001C0D49
 // Status: matching
 void __stdcall MU_CbwCompletion(URB *Urb, PVOID Context)
 {
-    MU_DEVICE_EXTENSION *deviceExtension = (MU_DEVICE_EXTENSION *)Context;
+	MU_DEVICE_EXTENSION *deviceExtension = (MU_DEVICE_EXTENSION *)Context;
 
-    if (Urb->Header.Status >= 0 && !(deviceExtension->DeviceFlags & 6)) {
-        if (deviceExtension->Mrb.DataBuffer != NULL) {
-            deviceExtension->Mrb.BytesSubmitted = 0;
-            MU_fDataTransfer(&deviceExtension->Urb, deviceExtension);
-            if (deviceExtension->Mrb.BytesSubmitted < deviceExtension->Mrb.TransferLength) {
-                deviceExtension->DeviceFlags |= 0x400;
-                MU_fDataTransfer((URB *)&deviceExtension->BulkUrbSecondary, deviceExtension);
-            }
-        } else {
-            MU_fCswTransfer(deviceExtension);
-        }
-    } else {
-        deviceExtension->DeviceFlags &= ~0x200;
-        MU_fMrbErrorHandler(deviceExtension, IUsbDevice::NtStatusFromUsbdStatus(Urb->Header.Status));
-    }
+	if (USBD_SUCCESS(Urb->Header.Status) && !TEST_FLAG(deviceExtension->DeviceFlags, DF_PENDING_REMOVE | DF_REMOVED)) {
+		if (deviceExtension->Mrb.DataBuffer != NULL) {
+			deviceExtension->Mrb.BytesSubmitted = 0;
+			MU_fDataTransfer(&deviceExtension->Urb, deviceExtension);
+			/* a second transfer is queued behind the first */
+			if (deviceExtension->Mrb.BytesSubmitted < deviceExtension->Mrb.TransferLength) {
+				SET_FLAG(deviceExtension->DeviceFlags, DF_SECONDARY_URB_PENDING);
+				MU_fDataTransfer((URB *)&deviceExtension->BulkUrbSecondary, deviceExtension);
+			}
+		} else {
+			MU_fCswTransfer(deviceExtension);
+		}
+	} else {
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING);
+		MU_fMrbErrorHandler(deviceExtension, IUsbDevice::NtStatusFromUsbdStatus(Urb->Header.Status));
+	}
 }
 
 // Address: 0x001C0C83
 // Status: matching
 void __fastcall MU_fDataTransfer(URB *Urb, MU_DEVICE_EXTENSION *DeviceExtension)
 {
-    PVOID endpointHandle;
-    UCHAR direction;
-    ULONG offset;
-    ULONG count;
-    UCHAR *buffer;
-    LARGE_INTEGER timeout;
+	PVOID endpointHandle;
+	UCHAR direction;
+	UCHAR *buffer;
+	ULONG offset;
+	ULONG length;
+	LARGE_INTEGER dueTime;
 
-    if ((DeviceExtension->Mrb.Flags & 3) == 1) {
-        endpointHandle = DeviceExtension->BulkInEndpointHandle;
-        direction = USB_TRANSFER_DIRECTION_IN;
-    } else {
-        endpointHandle = DeviceExtension->BulkOutEndpointHandle;
-        direction = USB_TRANSFER_DIRECTION_OUT;
-    }
-    offset = DeviceExtension->Mrb.BytesSubmitted;
-    if (DeviceExtension->Mrb.Flags & 4) {
-        if (offset < DeviceExtension->Mrb.UserStartOffset) {
-            buffer = MU_DriverExtension.WriteBuffer + offset;
-        } else if (offset < DeviceExtension->Mrb.UserEndOffset) {
-            buffer = DeviceExtension->Mrb.DataBuffer - DeviceExtension->Mrb.UserStartOffset + offset;
-        } else {
-            buffer = MU_DriverExtension.WriteBuffer + offset + (DeviceExtension->Mrb.UserStartOffset - DeviceExtension->Mrb.UserEndOffset);
-        }
-    } else {
-        buffer = DeviceExtension->Mrb.DataBuffer + offset;
-    }
-    count = DeviceExtension->Mrb.TransferLength - offset;
-    if (count > 0x400) {
-        count = 0x400;
-    }
-    DeviceExtension->Mrb.BytesSubmitted = offset + count;
-    Urb->CommonTransfer.ShortTransferOK = 0;
-    Urb->CommonTransfer.InterruptDelay = 0;
-    Urb->CommonTransfer.TransferBuffer = buffer;
-    Urb->CommonTransfer.TransferBufferLength = count;
-    Urb->CommonTransfer.TransferDirection = direction;
-    timeout.QuadPart = -1500000;
-    Urb->Header.Length = sizeof(URB_BULK_OR_INTERRUPT_TRANSFER);
-    Urb->Header.Function = URB_FUNCTION_BULK_OR_INTERRUPT_TRANSFER;
-    Urb->Header.CompleteProc = MU_DataCompletion;
-    Urb->Header.CompleteContext = DeviceExtension;
-    Urb->CommonTransfer.EndpointHandle = endpointHandle;
-    KeSetTimer(&DeviceExtension->Mrb.Timer, timeout, &DeviceExtension->Mrb.TimeoutDpcObject);
-    DeviceExtension->MuInstance->Device->SubmitRequest(Urb);
+	if ((DeviceExtension->Mrb.Flags & (MRB_FLAGS_DATA_IN | MRB_FLAGS_DATA_OUT)) == MRB_FLAGS_DATA_IN) {
+		endpointHandle = DeviceExtension->BulkInEndpointHandle;
+		direction = USB_TRANSFER_DIRECTION_IN;
+	} else {
+		endpointHandle = DeviceExtension->BulkOutEndpointHandle;
+		direction = USB_TRANSFER_DIRECTION_OUT;
+	}
+
+	offset = DeviceExtension->Mrb.BytesSubmitted;
+	/* A split write takes what lies before and behind the caller's bytes from the
+	   driver's buffer, which holds the two one after the other. */
+	if (TEST_FLAG(DeviceExtension->Mrb.Flags, MRB_FLAGS_SPLIT_WRITE)) {
+		if (offset < DeviceExtension->Mrb.UserStartOffset) {
+			buffer = MU_DriverExtension.WriteBuffer + offset;
+		} else if (offset < DeviceExtension->Mrb.UserEndOffset) {
+			buffer = DeviceExtension->Mrb.DataBuffer - DeviceExtension->Mrb.UserStartOffset + offset;
+		} else {
+			buffer = MU_DriverExtension.WriteBuffer + (DeviceExtension->Mrb.UserStartOffset - DeviceExtension->Mrb.UserEndOffset) + offset;
+		}
+	} else {
+		buffer = DeviceExtension->Mrb.DataBuffer + offset;
+	}
+
+	length = DeviceExtension->Mrb.TransferLength - offset;
+	if (length > MU_MAXIMUM_TRANSFER) {
+		length = MU_MAXIMUM_TRANSFER;
+	}
+	DeviceExtension->Mrb.BytesSubmitted = offset + length;
+
+	USB_BUILD_BULK_OR_INTERRUPT_TRANSFER(&Urb->BulkOrInterruptTransfer, endpointHandle, buffer,
+		length, direction, MU_DataCompletion, DeviceExtension, FALSE);
+	dueTime.QuadPart = MRB_DATA_TIMEOUT * MRB_TIMEOUT_UNIT;
+	KeSetTimer(&DeviceExtension->Mrb.Timer, dueTime, &DeviceExtension->Mrb.TimeoutDpcObject);
+	DeviceExtension->MuInstance->Device->SubmitRequest(Urb);
 }
 
 // Address: 0x001C0B86
 // Status: matching
-// Completion of a data-phase URB: starts the next data chunk or, once both bulk URBs are
-// done, the CSW; on failure cancels the sibling URB or reports the error.
 void __stdcall MU_DataCompletion(PURB Urb, PVOID Context)
 {
-    PMU_DEVICE_EXTENSION    deviceExtension = (PMU_DEVICE_EXTENSION) Context;
-    PMU_REQUEST_BLOCK       mrb;
+	MU_DEVICE_EXTENSION *deviceExtension = (MU_DEVICE_EXTENSION *)Context;
 
-    mrb = &deviceExtension->Mrb;
+	/* The other transfer failed and this one was cancelled for it. */
+	if (TEST_FLAG(deviceExtension->DeviceFlags, DF_ERROR_PENDING)) {
+		LONG usbdStatus;
 
-    //
-    //  The other URB failed and this one was cancelled for it.
-    //
-    if(TEST_FLAG(deviceExtension->DeviceFlags,DF_ERROR_PENDING))
-    {
-        USBD_STATUS usbdStatus;
-        CLEAR_FLAG(deviceExtension->DeviceFlags,DF_ERROR_PENDING);
-        if(Urb == &deviceExtension->Urb)
-        {
-            usbdStatus = deviceExtension->BulkUrbSecondary.Hdr.Status;
-        } else
-        {
-            usbdStatus = deviceExtension->Urb.Header.Status;
-        }
-        CLEAR_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING|DF_SECONDARY_URB_PENDING);
-        MU_fMrbErrorHandler(deviceExtension, IUsbDevice::NtStatusFromUsbdStatus(usbdStatus));
-        return;
-    }
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_ERROR_PENDING);
+		if (Urb == &deviceExtension->Urb) {
+			usbdStatus = deviceExtension->BulkUrbSecondary.Hdr.Status;
+		} else {
+			usbdStatus = deviceExtension->Urb.Header.Status;
+		}
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_ANY_URB_PENDING);
+		MU_fMrbErrorHandler(deviceExtension, IUsbDevice::NtStatusFromUsbdStatus(usbdStatus));
+		return;
+	}
 
-    //
-    //  This URB failed: cancel the other one if it is out, otherwise report.
-    //
-    if(USBD_ERROR(Urb->Header.Status) ||
-       TEST_FLAG(deviceExtension->DeviceFlags, DF_REMOVED|DF_PENDING_REMOVE)
-    )
-    {
-        if(Urb == &deviceExtension->Urb)
-        {
-            CLEAR_FLAG(deviceExtension->DeviceFlags,DF_PRIMARY_URB_PENDING);
-            if(TEST_FLAG(deviceExtension->DeviceFlags,DF_SECONDARY_URB_PENDING))
-            {
-               SET_FLAG(deviceExtension->DeviceFlags,DF_ERROR_PENDING);
-               deviceExtension->MuInstance->Device->CancelRequest((PURB)&deviceExtension->BulkUrbSecondary);
-               return;
-            }
-        } else
-        {
-            CLEAR_FLAG(deviceExtension->DeviceFlags,DF_SECONDARY_URB_PENDING);
-            if(TEST_FLAG(deviceExtension->DeviceFlags,DF_PRIMARY_URB_PENDING))
-            {
-                SET_FLAG(deviceExtension->DeviceFlags,DF_ERROR_PENDING);
-                deviceExtension->MuInstance->Device->CancelRequest(&deviceExtension->Urb);
-                return;
-            }
-        }
-        MU_fMrbErrorHandler(deviceExtension, IUsbDevice::NtStatusFromUsbdStatus(Urb->Header.Status));
-        return;
-    }
-
-    //
-    //  More data to move.
-    //
-    if(mrb->BytesSubmitted < mrb->TransferLength)
-    {
-        MU_fDataTransfer(Urb, deviceExtension);
-        return;
-    }
-
-    //
-    //  Done with this URB; when both are, go on to the CSW.
-    //
-    if(Urb == &deviceExtension->Urb)
-    {
-        CLEAR_FLAG(deviceExtension->DeviceFlags,DF_PRIMARY_URB_PENDING);
-        if(TEST_FLAG(deviceExtension->DeviceFlags,DF_SECONDARY_URB_PENDING))
-        {
-            return;
-        }
-    } else
-    {
-        CLEAR_FLAG(deviceExtension->DeviceFlags,DF_SECONDARY_URB_PENDING);
-        if(TEST_FLAG(deviceExtension->DeviceFlags,DF_PRIMARY_URB_PENDING))
-        {
-            return;
-        }
-    }
-    SET_FLAG(deviceExtension->DeviceFlags,DF_PRIMARY_URB_PENDING);
-    MU_fCswTransfer(deviceExtension);
-    return;
+	if (USBD_SUCCESS(Urb->Header.Status) && !TEST_FLAG(deviceExtension->DeviceFlags, DF_PENDING_REMOVE | DF_REMOVED)) {
+		if (deviceExtension->Mrb.BytesSubmitted < deviceExtension->Mrb.TransferLength) {
+			MU_fDataTransfer(Urb, deviceExtension);
+		} else {
+			if (Urb == &deviceExtension->Urb) {
+				CLEAR_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING);
+				if (TEST_FLAG(deviceExtension->DeviceFlags, DF_SECONDARY_URB_PENDING)) {
+					return;
+				}
+			} else {
+				CLEAR_FLAG(deviceExtension->DeviceFlags, DF_SECONDARY_URB_PENDING);
+				if (TEST_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING)) {
+					return;
+				}
+			}
+			SET_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING);
+			MU_fCswTransfer(deviceExtension);
+		}
+	} else {
+		if (Urb == &deviceExtension->Urb) {
+			CLEAR_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING);
+			if (TEST_FLAG(deviceExtension->DeviceFlags, DF_SECONDARY_URB_PENDING)) {
+				SET_FLAG(deviceExtension->DeviceFlags, DF_ERROR_PENDING);
+				deviceExtension->MuInstance->Device->CancelRequest((URB *)&deviceExtension->BulkUrbSecondary);
+				return;
+			}
+		} else {
+			CLEAR_FLAG(deviceExtension->DeviceFlags, DF_SECONDARY_URB_PENDING);
+			if (TEST_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING)) {
+				SET_FLAG(deviceExtension->DeviceFlags, DF_ERROR_PENDING);
+				deviceExtension->MuInstance->Device->CancelRequest(&deviceExtension->Urb);
+				return;
+			}
+		}
+		MU_fMrbErrorHandler(deviceExtension, IUsbDevice::NtStatusFromUsbdStatus(Urb->Header.Status));
+	}
 }
 
 // Address: 0x001C0AFD
 // Status: matching
 void __fastcall MU_fCswTransfer(MU_DEVICE_EXTENSION *DeviceExtension)
 {
-    LARGE_INTEGER timeout;
+	LARGE_INTEGER dueTime;
 
-    DeviceExtension->Urb.CommonTransfer.EndpointHandle = DeviceExtension->BulkInEndpointHandle;
-    DeviceExtension->Urb.CommonTransfer.ShortTransferOK = 0;
-    DeviceExtension->Urb.CommonTransfer.InterruptDelay = 0;
-    DeviceExtension->Urb.CommonTransfer.TransferBuffer = &DeviceExtension->Mrb.Csw;
-    DeviceExtension->Urb.Header.Length = sizeof(URB_BULK_OR_INTERRUPT_TRANSFER);
-    DeviceExtension->Urb.Header.Function = URB_FUNCTION_BULK_OR_INTERRUPT_TRANSFER;
-    DeviceExtension->Urb.Header.CompleteProc = MU_CswCompletion;
-    DeviceExtension->Urb.Header.CompleteContext = DeviceExtension;
-    DeviceExtension->Urb.CommonTransfer.TransferBufferLength = sizeof(CSW);
-    DeviceExtension->Urb.CommonTransfer.TransferDirection = USB_TRANSFER_DIRECTION_IN;
-    timeout.QuadPart = (LONGLONG)DeviceExtension->Mrb.TimeOutValue * -100000;
-    KeSetTimer(&DeviceExtension->Mrb.Timer, timeout, &DeviceExtension->Mrb.TimeoutDpcObject);
-    DeviceExtension->MuInstance->Device->SubmitRequest(&DeviceExtension->Urb);
+	USB_BUILD_BULK_OR_INTERRUPT_TRANSFER(&DeviceExtension->Urb.BulkOrInterruptTransfer,
+		DeviceExtension->BulkInEndpointHandle, &DeviceExtension->Mrb.Csw, sizeof(CSW),
+		USB_TRANSFER_DIRECTION_IN, MU_CswCompletion, DeviceExtension, FALSE);
+	dueTime.QuadPart = (LONGLONG)DeviceExtension->Mrb.TimeOutValue * MRB_TIMEOUT_UNIT;
+	KeSetTimer(&DeviceExtension->Mrb.Timer, dueTime, &DeviceExtension->Mrb.TimeoutDpcObject);
+	DeviceExtension->MuInstance->Device->SubmitRequest(&DeviceExtension->Urb);
 }
 
 // Address: 0x001C0A79
 // Status: matching
 void __stdcall MU_CswCompletion(URB *Urb, PVOID Context)
 {
-    MU_DEVICE_EXTENSION *deviceExtension = (MU_DEVICE_EXTENSION *)Context;
-    LONG status = 0;
+	MU_DEVICE_EXTENSION *deviceExtension = (MU_DEVICE_EXTENSION *)Context;
+	NTSTATUS status = STATUS_SUCCESS;
 
-    if (deviceExtension->DeviceFlags & 0x100) {
-        KeCancelTimer(&deviceExtension->Mrb.Timer);
-        deviceExtension->DeviceFlags &= ~0x100;
-    }
-    deviceExtension->DeviceFlags &= ~0x200;
-    if (Urb->Header.Status < 0) {
-        status = IUsbDevice::NtStatusFromUsbdStatus(Urb->Header.Status);
-    }
-    if (deviceExtension->Mrb.Csw.dCSWSignature != 0x53425355) {
-        status = STATUS_UNSUCCESSFUL;
-    }
-    if (deviceExtension->Mrb.Csw.dCSWTag != deviceExtension->Mrb.Cbw.dCBWTag) {
-        status = STATUS_UNSUCCESSFUL;
-    }
-    if (deviceExtension->Mrb.Csw.bCSWStatus == 2) {
-        status = STATUS_UNSUCCESSFUL;
-    }
-    if (deviceExtension->Mrb.Csw.bCSWStatus == 1) {
-        status = STATUS_DATA_ERROR;
-    }
-    if (NT_ERROR(status)) {
-        MU_fMrbErrorHandler(deviceExtension, status);
-    } else {
-        deviceExtension->Mrb.CompletionRoutine(deviceExtension, 0);
-    }
+	if (TEST_FLAG(deviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING)) {
+		KeCancelTimer(&deviceExtension->Mrb.Timer);
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING);
+	}
+	CLEAR_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING);
+
+	if (USBD_ERROR(Urb->Header.Status)) {
+		status = IUsbDevice::NtStatusFromUsbdStatus(Urb->Header.Status);
+	}
+	if (deviceExtension->Mrb.Csw.dCSWSignature != CSW_SIGNATURE) {
+		status = STATUS_UNSUCCESSFUL;
+	}
+	if (deviceExtension->Mrb.Csw.dCSWTag != deviceExtension->Mrb.Cbw.dCBWTag) {
+		status = STATUS_UNSUCCESSFUL;
+	}
+	if (deviceExtension->Mrb.Csw.bCSWStatus == CSW_STATUS_PHASE_ERROR) {
+		status = STATUS_UNSUCCESSFUL;
+	}
+	if (deviceExtension->Mrb.Csw.bCSWStatus == CSW_STATUS_FAILED) {
+		status = STATUS_DATA_ERROR;
+	}
+
+	if (NT_ERROR(status)) {
+		MU_fMrbErrorHandler(deviceExtension, status);
+	} else {
+		deviceExtension->Mrb.CompletionRoutine(deviceExtension, STATUS_SUCCESS);
+	}
 }
 
 // Address: 0x001C0938
 // Status: matching
 void __stdcall MU_MrbTimeout(KDPC *Dpc, PVOID DeferredContext, PVOID SystemArgument1, PVOID SystemArgument2)
 {
-    MU_DEVICE_EXTENSION *deviceExtension = (MU_DEVICE_EXTENSION *)DeferredContext;
+	MU_DEVICE_EXTENSION *deviceExtension = (MU_DEVICE_EXTENSION *)DeferredContext;
 
-    deviceExtension->DeviceFlags &= ~0x100;
-    if (deviceExtension->DeviceFlags & 0x200) {
-        deviceExtension->MuInstance->Device->CancelRequest(&deviceExtension->Urb);
-    }
-    if (deviceExtension->DeviceFlags & 0x400) {
-        deviceExtension->MuInstance->Device->CancelRequest((URB *)&deviceExtension->BulkUrbSecondary);
-    }
+	CLEAR_FLAG(deviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING);
+	if (TEST_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING)) {
+		deviceExtension->MuInstance->Device->CancelRequest(&deviceExtension->Urb);
+	}
+	if (TEST_FLAG(deviceExtension->DeviceFlags, DF_SECONDARY_URB_PENDING)) {
+		deviceExtension->MuInstance->Device->CancelRequest((URB *)&deviceExtension->BulkUrbSecondary);
+	}
 }
 
+/* Starts the reset, keeping the status for when the retries run out. */
 // Address: 0x001C0973
 // Status: matching
 void __fastcall MU_fMrbErrorHandler(MU_DEVICE_EXTENSION *DeviceExtension, LONG Status)
 {
-    MU_INSTANCE *muInstance = DeviceExtension->MuInstance;
-    LARGE_INTEGER timeout;
+	MU_INSTANCE *muInstance = DeviceExtension->MuInstance;
+	LARGE_INTEGER dueTime;
 
-    if (DeviceExtension->DeviceFlags & 0x100) {
-        KeCancelTimer(&DeviceExtension->Mrb.Timer);
-        DeviceExtension->DeviceFlags &= ~0x100;
-    }
-    if (DeviceExtension->DeviceFlags & 6) {
-        DeviceExtension->Mrb.CompletionRoutine(DeviceExtension, STATUS_DEVICE_NOT_CONNECTED);
-        return;
-    }
-    DeviceExtension->DeviceFlags |= 0x1000;
-    DeviceExtension->Mrb.FailedStatus = Status;
-    DeviceExtension->Urb.Header.Length = sizeof(URB_GET_SET_ENDPOINT_STATE);
-    DeviceExtension->Urb.Header.Function = URB_FUNCTION_SET_ENDPOINT_STATE;
-    DeviceExtension->Urb.Header.CompleteProc = NULL;
-    DeviceExtension->Urb.GetSetEndpointState.EndpointHandle = DeviceExtension->BulkInEndpointHandle;
-    DeviceExtension->Urb.GetSetEndpointState.EndpointState = 4;
-    muInstance->Device->SubmitRequest(&DeviceExtension->Urb);
-    DeviceExtension->DeviceFlags |= 0x300;
-    timeout.QuadPart = -1000000;
-    KeSetTimer(&DeviceExtension->Mrb.Timer, timeout, &DeviceExtension->Mrb.TimeoutDpcObject);
-    DeviceExtension->Urb.Header.Length = sizeof(URB_CONTROL_TRANSFER);
-    DeviceExtension->Urb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
-    DeviceExtension->Urb.Header.CompleteProc = MU_ResetDeviceCompletionRoutine;
-    DeviceExtension->Urb.Header.CompleteContext = DeviceExtension;
-    DeviceExtension->Urb.ControlTransfer.EndpointHandle = NULL;
-    DeviceExtension->Urb.ControlTransfer.TransferBuffer = NULL;
-    DeviceExtension->Urb.ControlTransfer.TransferBufferLength = 0;
-    DeviceExtension->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
-    DeviceExtension->Urb.ControlTransfer.ShortTransferOK = 0;
-    DeviceExtension->Urb.ControlTransfer.InterruptDelay = 0;
-    DeviceExtension->Urb.ControlTransfer.SetupPacket.bmRequestType = 2;
-    DeviceExtension->Urb.ControlTransfer.SetupPacket.bRequest = 1;
-    DeviceExtension->Urb.ControlTransfer.SetupPacket.wValue = 0;
-    DeviceExtension->Urb.ControlTransfer.SetupPacket.wIndex = muInstance->BulkInEndpointAddress;
-    DeviceExtension->Urb.ControlTransfer.SetupPacket.wLength = 0;
-    muInstance->Device->SubmitRequest(&DeviceExtension->Urb);
+	if (TEST_FLAG(DeviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING)) {
+		KeCancelTimer(&DeviceExtension->Mrb.Timer);
+		CLEAR_FLAG(DeviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING);
+	}
+	if (TEST_FLAG(DeviceExtension->DeviceFlags, DF_PENDING_REMOVE | DF_REMOVED)) {
+		DeviceExtension->Mrb.CompletionRoutine(DeviceExtension, STATUS_DEVICE_NOT_CONNECTED);
+		return;
+	}
+
+	SET_FLAG(DeviceExtension->DeviceFlags, DF_RESET_CLEAR_BULK_IN);
+	DeviceExtension->Mrb.FailedStatus = Status;
+
+	DeviceExtension->Urb.GetSetEndpointState.Hdr.Length = sizeof(URB_GET_SET_ENDPOINT_STATE);
+	DeviceExtension->Urb.GetSetEndpointState.Hdr.Function = URB_FUNCTION_SET_ENDPOINT_STATE;
+	DeviceExtension->Urb.GetSetEndpointState.Hdr.CompleteProc = NULL;
+	DeviceExtension->Urb.GetSetEndpointState.EndpointHandle = DeviceExtension->BulkInEndpointHandle;
+	DeviceExtension->Urb.GetSetEndpointState.EndpointState = USBD_ENDPOINT_RESET_DATA_TOGGLE;
+	muInstance->Device->SubmitRequest(&DeviceExtension->Urb);
+
+	SET_FLAG(DeviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING | DF_PRIMARY_URB_PENDING);
+	dueTime.QuadPart = MRB_RESET_TIMEOUT * MRB_TIMEOUT_UNIT;
+	KeSetTimer(&DeviceExtension->Mrb.Timer, dueTime, &DeviceExtension->Mrb.TimeoutDpcObject);
+
+	USB_BUILD_CONTROL_TRANSFER(&DeviceExtension->Urb.ControlTransfer, NULL, NULL, 0, USB_TRANSFER_DIRECTION_SETUP,
+		MU_ResetDeviceCompletionRoutine, DeviceExtension, FALSE,
+		USB_COMMAND_TO_ENDPOINT, USB_REQUEST_CLEAR_FEATURE, USB_FEATURE_ENDPOINT_STALL,
+		muInstance->BulkInEndpointAddress, 0);
+	muInstance->Device->SubmitRequest(&DeviceExtension->Urb);
 }
 
 // Address: 0x001C0E5A
 // Status: matching
-// The endpoint reset sequence started by MU_fMrbErrorHandler: DeviceFlags 0x1000 means the
-// bulk-in endpoint halt was cleared (next: clear the bulk-out halt, 0x2000), 0x2000 means
-// that was done (next: mass storage reset class request, 0x4000), 0x4000 means the reset
-// completed (retry the request through MU_fCbwTransfer or fail it).
 void __stdcall MU_ResetDeviceCompletionRoutine(URB *Urb, PVOID Context)
 {
-    MU_DEVICE_EXTENSION *deviceExtension = (MU_DEVICE_EXTENSION *)Context;
-    MU_INSTANCE *muInstance = deviceExtension->MuInstance;
-    ULONG flags = deviceExtension->DeviceFlags;
-    ULONG step = flags & 0x7000;
-    UCHAR retries;
-    LARGE_INTEGER timeout;
+	MU_DEVICE_EXTENSION *deviceExtension = (MU_DEVICE_EXTENSION *)Context;
+	MU_INSTANCE *muInstance = deviceExtension->MuInstance;
+	ULONG resetState = deviceExtension->DeviceFlags & DF_RESET_STATE_BITS;
+	LARGE_INTEGER dueTime;
 
-    deviceExtension->DeviceFlags = flags & ~0x200;
-    if (deviceExtension->DeviceFlags & 0x100) {
-        KeCancelTimer(&deviceExtension->Mrb.Timer);
-        deviceExtension->DeviceFlags &= ~0x100;
-    }
-    if (deviceExtension->DeviceFlags & 6) {
-        deviceExtension->Mrb.CompletionRoutine(deviceExtension, STATUS_DEVICE_NOT_CONNECTED);
-        return;
-    }
-    if (Urb->Header.Status < 0) {
-        deviceExtension->DeviceFlags &= ~0x7000;
-        muInstance->Device->DeviceNotResponding();
-        deviceExtension->Mrb.CompletionRoutine(deviceExtension, STATUS_DEVICE_NOT_CONNECTED);
-        return;
-    }
-    switch (step) {
-    case 0x4000:
-        deviceExtension->DeviceFlags &= ~0x4000;
-        retries = deviceExtension->Mrb.Retries;
-        deviceExtension->Mrb.Retries = retries - 1;
-        if (retries != 0) {
-            MU_fCbwTransfer(deviceExtension);
-        } else {
-            deviceExtension->Mrb.CompletionRoutine(deviceExtension, deviceExtension->Mrb.FailedStatus);
-        }
-        return;
-    case 0x2000:
-        deviceExtension->Urb.ControlTransfer.ShortTransferOK = 0;
-        deviceExtension->Urb.ControlTransfer.InterruptDelay = 0;
-        deviceExtension->DeviceFlags = (deviceExtension->DeviceFlags & ~0x2000) | 0x4000;
-        deviceExtension->Urb.ControlTransfer.SetupPacket.bRequest = 0xFF;
-        deviceExtension->Urb.Header.Length = sizeof(URB_CONTROL_TRANSFER);
-        deviceExtension->Urb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
-        deviceExtension->Urb.Header.CompleteProc = MU_ResetDeviceCompletionRoutine;
-        deviceExtension->Urb.Header.CompleteContext = deviceExtension;
-        deviceExtension->Urb.ControlTransfer.EndpointHandle = NULL;
-        deviceExtension->Urb.ControlTransfer.TransferBuffer = NULL;
-        deviceExtension->Urb.ControlTransfer.TransferBufferLength = 0;
-        deviceExtension->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_OUT;
-        deviceExtension->Urb.ControlTransfer.SetupPacket.bmRequestType = 0x21;
-        deviceExtension->Urb.ControlTransfer.SetupPacket.wValue = 0;
-        deviceExtension->Urb.ControlTransfer.SetupPacket.wIndex = muInstance->InterfaceNumber;
-        deviceExtension->Urb.ControlTransfer.SetupPacket.wLength = 0;
-        break;
-    case 0x1000:
-        deviceExtension->DeviceFlags = (deviceExtension->DeviceFlags & ~0x1000) | 0x2000;
-        deviceExtension->Urb.Header.Length = sizeof(URB_GET_SET_ENDPOINT_STATE);
-        deviceExtension->Urb.Header.Function = URB_FUNCTION_SET_ENDPOINT_STATE;
-        deviceExtension->Urb.Header.CompleteProc = NULL;
-        deviceExtension->Urb.GetSetEndpointState.EndpointHandle = deviceExtension->BulkOutEndpointHandle;
-        deviceExtension->Urb.GetSetEndpointState.EndpointState = 4;
-        muInstance->Device->SubmitRequest(&deviceExtension->Urb);
-        deviceExtension->Urb.Header.Length = sizeof(URB_CONTROL_TRANSFER);
-        deviceExtension->Urb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
-        deviceExtension->Urb.Header.CompleteProc = MU_ResetDeviceCompletionRoutine;
-        deviceExtension->Urb.Header.CompleteContext = deviceExtension;
-        deviceExtension->Urb.ControlTransfer.EndpointHandle = NULL;
-        deviceExtension->Urb.ControlTransfer.TransferBuffer = NULL;
-        deviceExtension->Urb.ControlTransfer.TransferBufferLength = 0;
-        deviceExtension->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
-        deviceExtension->Urb.ControlTransfer.ShortTransferOK = 0;
-        deviceExtension->Urb.ControlTransfer.InterruptDelay = 0;
-        deviceExtension->Urb.ControlTransfer.SetupPacket.bmRequestType = 2;
-        deviceExtension->Urb.ControlTransfer.SetupPacket.bRequest = 1;
-        deviceExtension->Urb.ControlTransfer.SetupPacket.wValue = 0;
-        deviceExtension->Urb.ControlTransfer.SetupPacket.wIndex = muInstance->BulkOutEndpointAddress;
-        deviceExtension->Urb.ControlTransfer.SetupPacket.wLength = 0;
-        break;
-    default:
-        return;
-    }
-    deviceExtension->DeviceFlags |= 0x300;
-    timeout.QuadPart = -1000000;
-    KeSetTimer(&deviceExtension->Mrb.Timer, timeout, &deviceExtension->Mrb.TimeoutDpcObject);
-    deviceExtension->DeviceFlags |= 0x200;
-    muInstance->Device->SubmitRequest(&deviceExtension->Urb);
+	CLEAR_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING);
+	if (TEST_FLAG(deviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING)) {
+		KeCancelTimer(&deviceExtension->Mrb.Timer);
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING);
+	}
+	if (TEST_FLAG(deviceExtension->DeviceFlags, DF_PENDING_REMOVE | DF_REMOVED)) {
+		deviceExtension->Mrb.CompletionRoutine(deviceExtension, STATUS_DEVICE_NOT_CONNECTED);
+		return;
+	}
+	if (USBD_ERROR(Urb->Header.Status)) {
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_RESET_STATE_BITS);
+		muInstance->Device->DeviceNotResponding();
+		deviceExtension->Mrb.CompletionRoutine(deviceExtension, STATUS_DEVICE_NOT_CONNECTED);
+		return;
+	}
+
+	switch (resetState) {
+	case DF_RESET_CLASS_RESET:
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_RESET_CLASS_RESET);
+		if (deviceExtension->Mrb.Retries--) {
+			MU_fCbwTransfer(deviceExtension);
+		} else {
+			deviceExtension->Mrb.CompletionRoutine(deviceExtension, deviceExtension->Mrb.FailedStatus);
+		}
+		return;
+
+	case DF_RESET_CLEAR_BULK_OUT:
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_RESET_CLEAR_BULK_OUT);
+		SET_FLAG(deviceExtension->DeviceFlags, DF_RESET_CLASS_RESET);
+		USB_BUILD_CONTROL_TRANSFER(&deviceExtension->Urb.ControlTransfer, NULL, NULL, 0, USB_TRANSFER_DIRECTION_OUT,
+			MU_ResetDeviceCompletionRoutine, deviceExtension, FALSE,
+			USB_CLASS_COMMAND | USB_COMMAND_TO_INTERFACE, BULK_ONLY_MASS_STORAGE_RESET, 0,
+			muInstance->InterfaceNumber, 0);
+		break;
+
+	case DF_RESET_CLEAR_BULK_IN:
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_RESET_CLEAR_BULK_IN);
+		SET_FLAG(deviceExtension->DeviceFlags, DF_RESET_CLEAR_BULK_OUT);
+
+		deviceExtension->Urb.GetSetEndpointState.Hdr.Length = sizeof(URB_GET_SET_ENDPOINT_STATE);
+		deviceExtension->Urb.GetSetEndpointState.Hdr.Function = URB_FUNCTION_SET_ENDPOINT_STATE;
+		deviceExtension->Urb.GetSetEndpointState.Hdr.CompleteProc = NULL;
+		deviceExtension->Urb.GetSetEndpointState.EndpointHandle = deviceExtension->BulkOutEndpointHandle;
+		deviceExtension->Urb.GetSetEndpointState.EndpointState = USBD_ENDPOINT_RESET_DATA_TOGGLE;
+		muInstance->Device->SubmitRequest(&deviceExtension->Urb);
+
+		USB_BUILD_CONTROL_TRANSFER(&deviceExtension->Urb.ControlTransfer, NULL, NULL, 0, USB_TRANSFER_DIRECTION_SETUP,
+			MU_ResetDeviceCompletionRoutine, deviceExtension, FALSE,
+			USB_COMMAND_TO_ENDPOINT, USB_REQUEST_CLEAR_FEATURE, USB_FEATURE_ENDPOINT_STALL,
+			muInstance->BulkOutEndpointAddress, 0);
+		break;
+
+	default:
+		return;
+	}
+	SET_FLAG(deviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING | DF_PRIMARY_URB_PENDING);
+	dueTime.QuadPart = MRB_RESET_TIMEOUT * MRB_TIMEOUT_UNIT;
+	KeSetTimer(&deviceExtension->Mrb.Timer, dueTime, &deviceExtension->Mrb.TimeoutDpcObject);
+	/* it is set already */
+	SET_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING);
+	muInstance->Device->SubmitRequest(&deviceExtension->Urb);
 }
