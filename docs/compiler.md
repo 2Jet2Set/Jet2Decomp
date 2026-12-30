@@ -642,7 +642,8 @@ rare: of 340 near-misses measured, one differed only in slots (0x170970), and 31
 VC7 lays the frame out as follows (0x1075A6D7). A model of the rule gives 0x18920's frame exactly.
 
 - **The count.** Every operand that names a frame symbol is counted, in the code after allocation and the split pass,
-  and before threading, cross-jumping and tail merging, so a store written in both arms counts twice. There is no
+  and before threading, cross-jumping and tail merging, so a store written in both arms counts twice (0x18D7C0 sets
+  both pitches in each arm; a third local set there and copied to them behind the arms gives other slots). There is no
   weighting for loops or branches, dead stores don't count, and temporaries that share a spill slot are one symbol. A
   spilled `this` is probably counted before its reloads are inserted.
 - **The list.** Symbols are listed by size ascending, then count descending. Of equal counts, the first is the one
