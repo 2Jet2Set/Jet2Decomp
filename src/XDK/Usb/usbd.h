@@ -309,6 +309,8 @@ typedef struct _USBD_HOST_CONTROLLER {
 #define UDN_LOWSPEED_PORT               0x80
 /* m_ExternalPort of a device behind no port of the console */
 #define UDN_NO_EXTERNAL_PORT            0x20
+/* where the numbers of the bottom slots begin among the ports that GetPort tells */
+#define USB_BOTTOM_SLOT_PORTS           16
 
 /* CDeviceTree::m_EnumStage: how far the enumeration of the current device got.
    The stages ahead of a timer wait have the top bit set. */

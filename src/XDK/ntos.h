@@ -850,6 +850,10 @@ typedef struct _DEVICE_OBJECT {
     ULONG StartIoKey;
 } DEVICE_OBJECT, *PDEVICE_OBJECT;
 
+/* its Flags */
+#define DO_DIRECT_IO                0x00000004
+#define DO_DEVICE_INITIALIZING      0x00000010
+
 typedef struct _IO_COMPLETION_CONTEXT {
     PVOID Port;
     PVOID Key;

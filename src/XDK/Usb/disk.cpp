@@ -7,8 +7,8 @@
 #include "segments.h"
 #include "mu.h"
 
-/* Every memory unit has sectors of one page. */
-#define MU_SECTOR_SIZE                  PAGE_SIZE
+/* Every memory unit has sectors of one page, whatever its own blocks are. */
+#define EMULATED_SECTOR_SIZE            PAGE_SIZE
 /* Assumed of a unit that does not report its media block size. */
 #define MU_DEFAULT_MEDIA_BLOCK_SIZE     0x2000
 #define MU_MAXIMUM_MEDIA_BLOCK_SIZE     0x4000
@@ -61,7 +61,7 @@ LONG __stdcall MU_InternalIo(DEVICE_OBJECT *DeviceObject, IRP *Irp)
 	if (TEST_FLAG(deviceExtension->DeviceFlags, DF_PENDING_REMOVE | DF_REMOVED)) {
 		status = STATUS_DEVICE_NOT_CONNECTED;
 		Irp->IoStatus.Status = status;
-		MU_COMPLETE_REQUEST(deviceExtension, Irp, IO_NO_INCREMENT);
+		IoCompleteRequest(Irp, IO_NO_INCREMENT);
 	} else {
 		IoMarkIrpPending(Irp);
 		IoStartPacket(DeviceObject, Irp, NULL);
@@ -80,7 +80,7 @@ void __stdcall MU_StartIo(DEVICE_OBJECT *DeviceObject, IRP *Irp)
 
 	if (HalIsResetOrShutdownPending()) {
 		Irp->IoStatus.Status = STATUS_REQUEST_ABORTED;
-		MU_COMPLETE_REQUEST(deviceExtension, Irp, IO_NO_INCREMENT);
+		IoCompleteRequest(Irp, IO_NO_INCREMENT);
 		IoStartNextPacket(DeviceObject);
 		return;
 	}
@@ -148,7 +148,7 @@ void __stdcall MU_fDiskDeviceControl(PMU_DEVICE_EXTENSION DeviceExtension, PIRP 
 
 	if (status != STATUS_PENDING) {
 		Irp->IoStatus.Status = status;
-		MU_COMPLETE_REQUEST(DeviceExtension, Irp, IO_NO_INCREMENT);
+		IoCompleteRequest(Irp, IO_NO_INCREMENT);
 		IoStartNextPacket(DeviceExtension->DeviceObject);
 	}
 }
@@ -168,8 +168,8 @@ NTSTATUS __fastcall MU_fDiskReadDriveCapacity(PMU_DEVICE_EXTENSION DeviceExtensi
 	DeviceExtension->Mrb.DataBuffer = (UCHAR *)readCapacityData;
 	DeviceExtension->Mrb.TransferLength = sizeof(READ_CAPACITY_DATA);
 	DeviceExtension->Mrb.CompletionRoutine = MU_DiskReadCapacityCompletion;
-	DeviceExtension->Mrb.TimeOutValue = MRB_READ_CAPACITY_TIMEOUT;
-	DeviceExtension->Mrb.Retries = MRB_MAXIMUM_RETRIES;
+	DeviceExtension->Mrb.TimeOutValue = MRB_CAPACITY_TIMEOUT;
+	DeviceExtension->Mrb.Retries = MRB_RETRIES;
 	DeviceExtension->Mrb.Flags = MRB_FLAGS_DATA_IN;
 	RtlZeroMemory(&DeviceExtension->Mrb.Cbw.Cdb, sizeof(CDB));
 	DeviceExtension->Mrb.Cbw.Cdb.CDB10.OperationCode = SCSIOP_READ_CAPACITY;
@@ -198,8 +198,8 @@ void __stdcall MU_DiskReadCapacityCompletion(MU_DEVICE_EXTENSION *DeviceExtensio
 		if (mediaBlockSize == 0) {
 			mediaBlockSize = MU_DEFAULT_MEDIA_BLOCK_SIZE;
 		}
-		if (IsPowerOf2(bytesPerBlock) && bytesPerBlock <= MU_SECTOR_SIZE &&
-			mediaBlockSize <= MU_MAXIMUM_MEDIA_BLOCK_SIZE && !(mediaBlockSize & (MU_SECTOR_SIZE - 1)) &&
+		if (IsPowerOf2(bytesPerBlock) && bytesPerBlock <= EMULATED_SECTOR_SIZE &&
+			mediaBlockSize <= MU_MAXIMUM_MEDIA_BLOCK_SIZE && !(mediaBlockSize & (EMULATED_SECTOR_SIZE - 1)) &&
 			blockCount != 0 && partitionLength >= mediaBlockSize && partitionLength <= MU_MAXIMUM_PARTITION_LENGTH) {
 			DeviceExtension->PartitionLength.QuadPart = partitionLength;
 			DeviceExtension->MediaBlockSize = mediaBlockSize;
@@ -207,8 +207,8 @@ void __stdcall MU_DiskReadCapacityCompletion(MU_DEVICE_EXTENSION *DeviceExtensio
 			DeviceExtension->DiskGeometry.MediaType = FixedMedia;
 			DeviceExtension->DiskGeometry.Cylinders.QuadPart = partitionLength / mediaBlockSize;
 			DeviceExtension->DiskGeometry.TracksPerCylinder = 1;
-			DeviceExtension->DiskGeometry.SectorsPerTrack = mediaBlockSize / MU_SECTOR_SIZE;
-			DeviceExtension->DiskGeometry.BytesPerSector = MU_SECTOR_SIZE;
+			DeviceExtension->DiskGeometry.SectorsPerTrack = mediaBlockSize / EMULATED_SECTOR_SIZE;
+			DeviceExtension->DiskGeometry.BytesPerSector = EMULATED_SECTOR_SIZE;
 
 			switch (irpSp->Parameters.DeviceIoControl.IoControlCode) {
 			case IOCTL_DISK_GET_DRIVE_GEOMETRY:
@@ -236,7 +236,7 @@ void __stdcall MU_DiskReadCapacityCompletion(MU_DEVICE_EXTENSION *DeviceExtensio
 	}
 
 	ExFreePool(readCapacityData);
-	MU_COMPLETE_REQUEST(DeviceExtension, DeviceExtension->PendingIrp, IO_NO_INCREMENT);
+	IoCompleteRequest(DeviceExtension->PendingIrp, IO_NO_INCREMENT);
 	IoStartNextPacket(DeviceExtension->DeviceObject);
 }
 
@@ -257,9 +257,9 @@ void __fastcall MU_fDiskVerify(PMU_DEVICE_EXTENSION DeviceExtension, PIRP Irp)
 	mrb->DataBuffer = NULL;
 	mrb->TransferLength = 0;
 	mrb->CompletionRoutine = MU_DiskIoComplete;
-	mrb->TimeOutValue = MRB_CALC_VERIFY_TIMEOUT(verifyInformation->Length);
-	mrb->Flags = MRB_FLAGS_NO_DATA_TRANSFER;
-	mrb->Retries = MRB_MAXIMUM_RETRIES;
+	mrb->TimeOutValue = MRB_VERIFY_TIMEOUT(verifyInformation->Length);
+	mrb->Flags = MRB_FLAGS_NO_DATA;
+	mrb->Retries = MRB_RETRIES;
 	RtlZeroMemory(&mrb->Cbw.Cdb, sizeof(CDB));
 	mrb->Cbw.Cdb.CDB10.OperationCode = SCSIOP_VERIFY;
 	mrb->Cbw.Cdb.CDB10.LogicalBlock = ReverseEndian(logicalBlock);
@@ -274,7 +274,7 @@ void __stdcall MU_DiskReadComplete(MU_DEVICE_EXTENSION *DeviceExtension, LONG St
 	UCHAR *sector = DeviceExtension->Mrb.DataBuffer;
 	UCHAR *end = sector + DeviceExtension->Mrb.TransferLength;
 
-	for (; sector < end; sector += MU_SECTOR_SIZE) {
+	for (; sector < end; sector += EMULATED_SECTOR_SIZE) {
 		ULONG i;
 
 		i = 0;
@@ -316,7 +316,7 @@ void __stdcall MU_DiskIoComplete(MU_DEVICE_EXTENSION *DeviceExtension, LONG Stat
 	} else {
 		DeviceExtension->PendingIrp->IoStatus.Information = DeviceExtension->Mrb.TransferLength;
 	}
-	MU_COMPLETE_REQUEST(DeviceExtension, DeviceExtension->PendingIrp, IO_NO_INCREMENT);
+	IoCompleteRequest(DeviceExtension->PendingIrp, IO_NO_INCREMENT);
 	IoStartNextPacket(DeviceExtension->DeviceObject);
 }
 
@@ -331,7 +331,7 @@ void __fastcall MU_fDiskReadWrite(PMU_DEVICE_EXTENSION DeviceExtension, PIRP Irp
 	ULONG length = irpSp->Parameters.Read.Length;
 	UCHAR *buffer = NULL;
 
-	if (!(byteOffset & (MU_SECTOR_SIZE - 1)) && !(length & (MU_SECTOR_SIZE - 1)) &&
+	if (!(byteOffset & (EMULATED_SECTOR_SIZE - 1)) && !(length & (EMULATED_SECTOR_SIZE - 1)) &&
 		irpSp->Parameters.Read.ByteOffset.QuadPart + length <= DeviceExtension->PartitionLength.QuadPart) {
 		if (length == 0) {
 			Irp->IoStatus.Status = STATUS_SUCCESS;
@@ -349,7 +349,7 @@ void __fastcall MU_fDiskReadWrite(PMU_DEVICE_EXTENSION DeviceExtension, PIRP Irp
 
 	if (buffer == NULL) {
 		Irp->IoStatus.Information = 0;
-		MU_COMPLETE_REQUEST(DeviceExtension, Irp, IO_NO_INCREMENT);
+		IoCompleteRequest(Irp, IO_NO_INCREMENT);
 		IoStartNextPacket(DeviceExtension->DeviceObject);
 		return;
 	}
@@ -359,7 +359,7 @@ void __fastcall MU_fDiskReadWrite(PMU_DEVICE_EXTENSION DeviceExtension, PIRP Irp
 		ULONG mediaBlockSize = DeviceExtension->MediaBlockSize;
 		ULONG remainder = byteOffset % mediaBlockSize;
 
-		CLEAR_FLAG(DeviceExtension->DeviceFlags, MU_WRITE_HAS_INITIAL_PORTION | MU_WRITE_HAS_FINAL_PORTION | MU_WRITE_HAS_MIDDLE_PORTION);
+		CLEAR_FLAG(DeviceExtension->DeviceFlags, MU_WRITE_HAS_ANY_PORTION);
 		if (remainder != 0) {
 			ULONG initialByteCount = mediaBlockSize - remainder;
 
@@ -386,7 +386,7 @@ void __fastcall MU_fDiskReadWrite(PMU_DEVICE_EXTENSION DeviceExtension, PIRP Irp
 			MU_DiskStartPartialWrite(DeviceExtension, STATUS_SUCCESS);
 			return;
 		}
-		if (TEST_FLAG(DeviceExtension->DeviceFlags, MU_WRITE_HAS_INITIAL_PORTION | MU_WRITE_HAS_FINAL_PORTION | MU_WRITE_HAS_MIDDLE_PORTION)) {
+		if (TEST_FLAG(DeviceExtension->DeviceFlags, MU_WRITE_HAS_ANY_PORTION)) {
 			DeviceExtension->Mrb.CompletionRoutine = MU_DiskStartPartialWrite;
 		} else {
 			DeviceExtension->Mrb.CompletionRoutine = MU_DiskIoComplete;
@@ -401,8 +401,8 @@ void __fastcall MU_fDiskReadWrite(PMU_DEVICE_EXTENSION DeviceExtension, PIRP Irp
 
 	DeviceExtension->Mrb.DataBuffer = buffer;
 	DeviceExtension->Mrb.TransferLength = length;
-	DeviceExtension->Mrb.TimeOutValue = MRB_STANDARD_TIMEOUT;
-	DeviceExtension->Mrb.Retries = MRB_MAXIMUM_RETRIES;
+	DeviceExtension->Mrb.TimeOutValue = MRB_STATUS_TIMEOUT;
+	DeviceExtension->Mrb.Retries = MRB_RETRIES;
 	DeviceExtension->Mrb.Cbw.Cdb.CDB10.LogicalBlock = ReverseEndian(byteOffset >> DeviceExtension->LogicalBlockShift);
 	DeviceExtension->Mrb.Cbw.Cdb.CDB10.TransferBlocks = ReverseEndian((USHORT)(length >> DeviceExtension->LogicalBlockShift));
 	MU_fStartMrb(DeviceExtension);
@@ -422,15 +422,15 @@ void __stdcall MU_DiskStartPartialWrite(PMU_DEVICE_EXTENSION DeviceExtension, NT
 	if (NT_ERROR(Status)) {
 		irp->IoStatus.Information = 0;
 		irp->IoStatus.Status = Status;
-		MU_COMPLETE_REQUEST(DeviceExtension, irp, IO_NO_INCREMENT);
+		IoCompleteRequest(irp, IO_NO_INCREMENT);
 		IoStartNextPacket(DeviceExtension->DeviceObject);
 		return;
 	}
 
 	mrb = &DeviceExtension->Mrb;
 	RtlZeroMemory(&mrb->Cbw.Cdb, sizeof(CDB));
-	mrb->TimeOutValue = MRB_STANDARD_TIMEOUT;
-	mrb->Retries = MRB_MAXIMUM_RETRIES;
+	mrb->TimeOutValue = MRB_STATUS_TIMEOUT;
+	mrb->Retries = MRB_RETRIES;
 	if (TEST_FLAG(DeviceExtension->DeviceFlags, MU_WRITE_HAS_MIDDLE_PORTION)) {
 		mrb->CompletionRoutine = MU_DiskWriteBuildMiddlePartialRequest;
 	} else {
@@ -488,7 +488,7 @@ void __stdcall MU_DiskWriteBuildPartialRequest(PMU_DEVICE_EXTENSION DeviceExtens
 
 	case MU_WRITE_STATE_INITIAL_WRITE:
 		mrb->UserStartOffset = mrb->TransferLength;
-		mrb->Flags = MRB_FLAGS_DATA_OUT | MRB_FLAGS_SPLIT_WRITE;
+		mrb->Flags = MRB_FLAGS_DATA_OUT | MRB_FLAGS_PARTIAL_WRITE;
 		mrb->UserEndOffset = DeviceExtension->MediaBlockSize;
 		mrb->DataBuffer = (UCHAR *)irpSp->Parameters.Write.CacheBuffer;
 		mrb->TransferLength = DeviceExtension->MediaBlockSize;
@@ -506,7 +506,7 @@ void __stdcall MU_DiskWriteBuildPartialRequest(PMU_DEVICE_EXTENSION DeviceExtens
 
 	case MU_WRITE_STATE_FINAL_WRITE:
 		mrb->UserStartOffset = 0;
-		mrb->Flags = MRB_FLAGS_DATA_OUT | MRB_FLAGS_SPLIT_WRITE;
+		mrb->Flags = MRB_FLAGS_DATA_OUT | MRB_FLAGS_PARTIAL_WRITE;
 		mrb->UserEndOffset = DeviceExtension->FinalWriteByteCount;
 		mrb->Cbw.Cdb.CDB10.OperationCode = SCSIOP_WRITE;
 		mrb->DataBuffer = (UCHAR *)irpSp->Parameters.Write.CacheBuffer - DeviceExtension->FinalWriteByteCount + irpSp->Parameters.Write.Length;
@@ -519,7 +519,7 @@ void __stdcall MU_DiskWriteBuildPartialRequest(PMU_DEVICE_EXTENSION DeviceExtens
 		RemoveEntryList(MU_DriverExtension.PartialRequestQueue.Flink);
 		irp->IoStatus.Information = irpSp->Parameters.Write.Length;
 		irp->IoStatus.Status = Status;
-		MU_COMPLETE_REQUEST(DeviceExtension, irp, IO_NO_INCREMENT);
+		IoCompleteRequest(irp, IO_NO_INCREMENT);
 		MU_DiskWriteStartNextPartialRequest();
 		IoStartNextPacket(DeviceExtension->DeviceObject);
 		return;
@@ -574,7 +574,7 @@ void __stdcall MU_DiskWriteBuildMiddlePartialRequest(PMU_DEVICE_EXTENSION Device
 
 	case MU_WRITE_STATE_MIDDLE_WRITE:
 		mrb->Cbw.Cdb.CDB10.OperationCode = SCSIOP_WRITE;
-		mrb->Flags = MRB_FLAGS_DATA_OUT | MRB_FLAGS_SPLIT_WRITE;
+		mrb->Flags = MRB_FLAGS_DATA_OUT | MRB_FLAGS_PARTIAL_WRITE;
 		mrb->UserStartOffset = DeviceExtension->MediaBlockSize - DeviceExtension->InitialWriteByteCount;
 		mrb->UserEndOffset = DeviceExtension->MediaBlockSize - DeviceExtension->FinalWriteByteCount;
 		mrb->DataBuffer = (UCHAR *)irpSp->Parameters.Write.CacheBuffer;
@@ -587,7 +587,7 @@ void __stdcall MU_DiskWriteBuildMiddlePartialRequest(PMU_DEVICE_EXTENSION Device
 		RemoveEntryList(MU_DriverExtension.PartialRequestQueue.Flink);
 		irp->IoStatus.Information = irpSp->Parameters.Write.Length;
 		irp->IoStatus.Status = Status;
-		MU_COMPLETE_REQUEST(DeviceExtension, irp, IO_NO_INCREMENT);
+		IoCompleteRequest(irp, IO_NO_INCREMENT);
 		MU_DiskWriteStartNextPartialRequest();
 		IoStartNextPacket(DeviceExtension->DeviceObject);
 		return;
@@ -620,7 +620,7 @@ void __fastcall MU_fMarkWriteBufferCorrupt(MU_REQUEST_BLOCK *Mrb)
 {
 	ULONG offset;
 
-	for (offset = 0; offset < Mrb->TransferLength; offset += MU_SECTOR_SIZE) {
+	for (offset = 0; offset < Mrb->TransferLength; offset += EMULATED_SECTOR_SIZE) {
 		RtlCopyMemory(Mrb->DataBuffer + offset, tagMU_CORRUPT_SECTOR_PATTERN, sizeof(tagMU_CORRUPT_SECTOR_PATTERN));
 	}
 }

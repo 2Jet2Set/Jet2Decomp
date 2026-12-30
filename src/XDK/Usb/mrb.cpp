@@ -15,14 +15,6 @@
 /* A bulk transfer carries no more than this. */
 #define MU_MAXIMUM_TRANSFER                 0x400
 
-/* The step of the reset after an error: what has been sent to the device. The
-   data toggle and the halt of the bulk-in endpoint are cleared, then those of the
-   bulk-out endpoint, then the class reset goes out and the request is retried. */
-#define DF_RESET_CLEAR_BULK_IN              0x00001000
-#define DF_RESET_CLEAR_BULK_OUT             0x00002000
-#define DF_RESET_CLASS_RESET                0x00004000
-#define DF_RESET_STATE_BITS                 0x00007000
-
 void __fastcall MU_fCbwTransfer(MU_DEVICE_EXTENSION *DeviceExtension);
 void __stdcall MU_CbwCompletion(URB *Urb, PVOID Context);
 void __fastcall MU_fDataTransfer(URB *Urb, MU_DEVICE_EXTENSION *DeviceExtension);
@@ -62,7 +54,7 @@ void __fastcall MU_fCbwTransfer(MU_DEVICE_EXTENSION *DeviceExtension)
 	cbw->bCDBLength = sizeof(cbw->Cdb.CDB10);
 
 	SET_FLAG(DeviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING);
-	dueTime.QuadPart = MRB_STANDARD_TIMEOUT * MRB_TIMEOUT_UNIT;
+	dueTime.QuadPart = MRB_COMMAND_TIMEOUT * MRB_TEN_MILLISECONDS;
 	KeSetTimer(&DeviceExtension->Mrb.Timer, dueTime, &DeviceExtension->Mrb.TimeoutDpcObject);
 
 	SET_FLAG(DeviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING);
@@ -107,7 +99,7 @@ void __fastcall MU_fDataTransfer(URB *Urb, MU_DEVICE_EXTENSION *DeviceExtension)
 	ULONG length;
 	LARGE_INTEGER dueTime;
 
-	if ((DeviceExtension->Mrb.Flags & (MRB_FLAGS_DATA_IN | MRB_FLAGS_DATA_OUT)) == MRB_FLAGS_DATA_IN) {
+	if ((DeviceExtension->Mrb.Flags & MRB_FLAGS_UNSPECIFIED_DIRECTION) == MRB_FLAGS_DATA_IN) {
 		endpointHandle = DeviceExtension->BulkInEndpointHandle;
 		direction = USB_TRANSFER_DIRECTION_IN;
 	} else {
@@ -116,9 +108,9 @@ void __fastcall MU_fDataTransfer(URB *Urb, MU_DEVICE_EXTENSION *DeviceExtension)
 	}
 
 	offset = DeviceExtension->Mrb.BytesSubmitted;
-	/* A split write takes what lies before and behind the caller's bytes from the
+	/* A partial write takes what lies before and behind the caller's bytes from the
 	   driver's buffer, which holds the two one after the other. */
-	if (TEST_FLAG(DeviceExtension->Mrb.Flags, MRB_FLAGS_SPLIT_WRITE)) {
+	if (TEST_FLAG(DeviceExtension->Mrb.Flags, MRB_FLAGS_PARTIAL_WRITE)) {
 		if (offset < DeviceExtension->Mrb.UserStartOffset) {
 			buffer = MU_DriverExtension.WriteBuffer + offset;
 		} else if (offset < DeviceExtension->Mrb.UserEndOffset) {
@@ -138,7 +130,7 @@ void __fastcall MU_fDataTransfer(URB *Urb, MU_DEVICE_EXTENSION *DeviceExtension)
 
 	USB_BUILD_BULK_OR_INTERRUPT_TRANSFER(&Urb->BulkOrInterruptTransfer, endpointHandle, buffer,
 		length, direction, MU_DataCompletion, DeviceExtension, FALSE);
-	dueTime.QuadPart = MRB_DATA_TIMEOUT * MRB_TIMEOUT_UNIT;
+	dueTime.QuadPart = MRB_DATA_TIMEOUT * MRB_TEN_MILLISECONDS;
 	KeSetTimer(&DeviceExtension->Mrb.Timer, dueTime, &DeviceExtension->Mrb.TimeoutDpcObject);
 	DeviceExtension->MuInstance->Device->SubmitRequest(Urb);
 }
@@ -211,7 +203,7 @@ void __fastcall MU_fCswTransfer(MU_DEVICE_EXTENSION *DeviceExtension)
 	USB_BUILD_BULK_OR_INTERRUPT_TRANSFER(&DeviceExtension->Urb.BulkOrInterruptTransfer,
 		DeviceExtension->BulkInEndpointHandle, &DeviceExtension->Mrb.Csw, sizeof(CSW),
 		USB_TRANSFER_DIRECTION_IN, MU_CswCompletion, DeviceExtension, FALSE);
-	dueTime.QuadPart = (LONGLONG)DeviceExtension->Mrb.TimeOutValue * MRB_TIMEOUT_UNIT;
+	dueTime.QuadPart = (LONGLONG)DeviceExtension->Mrb.TimeOutValue * MRB_TEN_MILLISECONDS;
 	KeSetTimer(&DeviceExtension->Mrb.Timer, dueTime, &DeviceExtension->Mrb.TimeoutDpcObject);
 	DeviceExtension->MuInstance->Device->SubmitRequest(&DeviceExtension->Urb);
 }
@@ -284,7 +276,7 @@ void __fastcall MU_fMrbErrorHandler(MU_DEVICE_EXTENSION *DeviceExtension, LONG S
 		return;
 	}
 
-	SET_FLAG(DeviceExtension->DeviceFlags, DF_RESET_CLEAR_BULK_IN);
+	SET_FLAG(DeviceExtension->DeviceFlags, DF_RESET_STEP1);
 	DeviceExtension->Mrb.FailedStatus = Status;
 
 	DeviceExtension->Urb.GetSetEndpointState.Hdr.Length = sizeof(URB_GET_SET_ENDPOINT_STATE);
@@ -295,7 +287,7 @@ void __fastcall MU_fMrbErrorHandler(MU_DEVICE_EXTENSION *DeviceExtension, LONG S
 	muInstance->Device->SubmitRequest(&DeviceExtension->Urb);
 
 	SET_FLAG(DeviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING | DF_PRIMARY_URB_PENDING);
-	dueTime.QuadPart = MRB_RESET_TIMEOUT * MRB_TIMEOUT_UNIT;
+	dueTime.QuadPart = MRB_RESET_TIMEOUT * MRB_TEN_MILLISECONDS;
 	KeSetTimer(&DeviceExtension->Mrb.Timer, dueTime, &DeviceExtension->Mrb.TimeoutDpcObject);
 
 	USB_BUILD_CONTROL_TRANSFER(&DeviceExtension->Urb.ControlTransfer, NULL, NULL, 0, USB_TRANSFER_DIRECTION_SETUP,
@@ -311,7 +303,7 @@ void __stdcall MU_ResetDeviceCompletionRoutine(URB *Urb, PVOID Context)
 {
 	MU_DEVICE_EXTENSION *deviceExtension = (MU_DEVICE_EXTENSION *)Context;
 	MU_INSTANCE *muInstance = deviceExtension->MuInstance;
-	ULONG resetState = deviceExtension->DeviceFlags & DF_RESET_STATE_BITS;
+	ULONG resetState = deviceExtension->DeviceFlags & DF_RESET_STEPS;
 	LARGE_INTEGER dueTime;
 
 	CLEAR_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING);
@@ -324,15 +316,15 @@ void __stdcall MU_ResetDeviceCompletionRoutine(URB *Urb, PVOID Context)
 		return;
 	}
 	if (USBD_ERROR(Urb->Header.Status)) {
-		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_RESET_STATE_BITS);
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_RESET_STEPS);
 		muInstance->Device->DeviceNotResponding();
 		deviceExtension->Mrb.CompletionRoutine(deviceExtension, STATUS_DEVICE_NOT_CONNECTED);
 		return;
 	}
 
 	switch (resetState) {
-	case DF_RESET_CLASS_RESET:
-		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_RESET_CLASS_RESET);
+	case DF_RESET_STEP3:
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_RESET_STEP3);
 		if (deviceExtension->Mrb.Retries--) {
 			MU_fCbwTransfer(deviceExtension);
 		} else {
@@ -340,18 +332,18 @@ void __stdcall MU_ResetDeviceCompletionRoutine(URB *Urb, PVOID Context)
 		}
 		return;
 
-	case DF_RESET_CLEAR_BULK_OUT:
-		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_RESET_CLEAR_BULK_OUT);
-		SET_FLAG(deviceExtension->DeviceFlags, DF_RESET_CLASS_RESET);
+	case DF_RESET_STEP2:
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_RESET_STEP2);
+		SET_FLAG(deviceExtension->DeviceFlags, DF_RESET_STEP3);
 		USB_BUILD_CONTROL_TRANSFER(&deviceExtension->Urb.ControlTransfer, NULL, NULL, 0, USB_TRANSFER_DIRECTION_OUT,
 			MU_ResetDeviceCompletionRoutine, deviceExtension, FALSE,
 			USB_CLASS_COMMAND | USB_COMMAND_TO_INTERFACE, BULK_ONLY_MASS_STORAGE_RESET, 0,
 			muInstance->InterfaceNumber, 0);
 		break;
 
-	case DF_RESET_CLEAR_BULK_IN:
-		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_RESET_CLEAR_BULK_IN);
-		SET_FLAG(deviceExtension->DeviceFlags, DF_RESET_CLEAR_BULK_OUT);
+	case DF_RESET_STEP1:
+		CLEAR_FLAG(deviceExtension->DeviceFlags, DF_RESET_STEP1);
+		SET_FLAG(deviceExtension->DeviceFlags, DF_RESET_STEP2);
 
 		deviceExtension->Urb.GetSetEndpointState.Hdr.Length = sizeof(URB_GET_SET_ENDPOINT_STATE);
 		deviceExtension->Urb.GetSetEndpointState.Hdr.Function = URB_FUNCTION_SET_ENDPOINT_STATE;
@@ -370,7 +362,7 @@ void __stdcall MU_ResetDeviceCompletionRoutine(URB *Urb, PVOID Context)
 		return;
 	}
 	SET_FLAG(deviceExtension->DeviceFlags, DF_MRB_TIMER_RUNNING | DF_PRIMARY_URB_PENDING);
-	dueTime.QuadPart = MRB_RESET_TIMEOUT * MRB_TIMEOUT_UNIT;
+	dueTime.QuadPart = MRB_RESET_TIMEOUT * MRB_TEN_MILLISECONDS;
 	KeSetTimer(&deviceExtension->Mrb.Timer, dueTime, &deviceExtension->Mrb.TimeoutDpcObject);
 	/* it is set already */
 	SET_FLAG(deviceExtension->DeviceFlags, DF_PRIMARY_URB_PENDING);

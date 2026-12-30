@@ -13,9 +13,6 @@
 /* In XID_TYPE_INFORMATION.ulFlags: the capabilities of such a device are not to be read */
 #define XID_TYPE_NO_CAPABILITIES 0x1
 
-/* What a bottom slot adds to the number of its port */
-#define XID_BOTTOM_SLOT_PORTS 16
-
 // Address: 0x001C3BA1
 // Status: matching
 extern "C" void *__stdcall XInputOpen(XPP_DEVICE_TYPE *XppDeviceType, ULONG dwPort, ULONG dwSlot, XINPUT_POLLING_PARAMETERS *pPollingParameters)
@@ -42,7 +39,7 @@ extern "C" void *__stdcall XInputOpen(XPP_DEVICE_TYPE *XppDeviceType, ULONG dwPo
 
 	port = dwPort;
 	if (dwSlot == XDEVICE_BOTTOM_SLOT)
-		port += XID_BOTTOM_SLOT_PORTS;
+		port += USB_BOTTOM_SLOT_PORTS;
 
 	error = XID_fOpenDevice(xidType, port, &openDevice, pPollingParameters);
 	if (!openDevice)
