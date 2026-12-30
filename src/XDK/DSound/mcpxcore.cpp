@@ -1,8 +1,15 @@
 // CompileFlags: /O1giy /Ob2 /GF /Gz /Gy
-/* Copyright (C) 2000 Microsoft Corporation. All Rights Reserved.
-   DirectSound MCPX core object: the state of the registers, the memory the hardware works in, the DSPs and the
-   AC'97 device. */
+/* The core of the audio processor: it allocates the memory the hardware works in, programs the front end, the
+   voice processor and the global and encode processors, starts the AC'97 device and shuts it all down again.
+   It also switches the states of the front end and the setup engine and waits for the voice processor. */
 #include "dsoundi.h"
+
+// Fields of registers and methods
+#define NV_PAVS_VOICE_TAR_PITCH_LINK_NEXT_VOICE_HANDLE 15:0
+#define NV1BA0_PIO_SET_HRTF_SUBMIXES_M0_BIN 4:0
+#define NV1BA0_PIO_SET_HRTF_SUBMIXES_M1_BIN 12:8
+#define NV1BA0_PIO_SET_HRTF_SUBMIXES_M2_BIN 20:16
+#define NV1BA0_PIO_SET_HRTF_SUBMIXES_M3_BIN 28:24
 
 using namespace DirectSound;
 
@@ -13,8 +20,6 @@ CMcpxCore::CMcpxCore(CDirectSoundSettings *pSettings)
     m_pSettings = ADDREF(pSettings);
 }
 
-// The 4134 build keeps slop memory recovery enabled and has no boot library;
-// the derived object calls Reset before destruction.
 // Address: 0x001A5D74
 // Status: matching
 CMcpxCore::~CMcpxCore(void)
@@ -43,8 +48,6 @@ CMcpxCore::~CMcpxCore(void)
     RELEASE(m_pSlopMemoryHeap);
 }
 
-// Brings the core hardware to its initial state: reset, memory, front end,
-// voice processor, AC97 and DSPs, then starts the AC97 channels.
 // Address: 0x001A61E0
 // Status: matching
 HRESULT CMcpxCore::Initialize(void)
@@ -59,25 +62,15 @@ HRESULT CMcpxCore::Initialize(void)
     {
         SetupFrontEndProcessor();
         SetupVoiceProcessor();
-    }
 
-    if(SUCCEEDED(hr))
-    {
         hr = SetupAc97();
     }
 
     if(SUCCEEDED(hr))
     {
         SetupDSPs();
-    }
-
-    if(SUCCEEDED(hr))
-    {
         SetSetupEngineState(MCPX_SE_STATE_AC_SYNC);
-    }
 
-    if(SUCCEEDED(hr))
-    {
         m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->Run();
         m_Ac97.m_apChannels[AC97_CHANNELTYPE_ANALOG]->Run();
     }
@@ -92,11 +85,13 @@ void CMcpxCore::Reset(void)
     m_Ac97.Terminate();
 
     IdleVoiceProcessor(TRUE);
+
     SetInterruptState(FALSE);
     SetPrivLockState(TRUE);
     SetFrontEndState(MCPX_FE_STATE_HALTED);
     SetSetupEngineState(MCPX_SE_STATE_OFF);
 
+    // Empties the voice lists.
     MCPX_REG_WRITE(NV_PAPU_TVL2D, NV_PAPU_FECV_VALUE_NULL);
     MCPX_REG_WRITE(NV_PAPU_TVL3D, NV_PAPU_FECV_VALUE_NULL);
     MCPX_REG_WRITE(NV_PAPU_TVLMP, NV_PAPU_FECV_VALUE_NULL);
@@ -111,69 +106,47 @@ void CMcpxCore::Reset(void)
     MCPX_REG_WRITE(NV_PAPU_EPRST, 1);
 }
 
-// Programs the front end and setup engine registers to their run-time state.
 // Address: 0x001A5E19
 // Status: matching
 void CMcpxCore::SetupFrontEndProcessor(void)
 {
-    DWORD dwForce[2] = { 0, 0 };
-    DWORD dwIgnore[2] = { 0, 0 };
-    R_INTR rInterruptMask;
-    R_FE_CONTROL rFeControl;
-    R_SE_CONTROL rSeControl;
+    R_INTR InterruptEnable;
+    R_FE_CONTROL Control;
 
-    // Interrupts: 4134 enables the delta warning and all notify interrupts too.
-    rInterruptMask.uValue = 0;
-    rInterruptMask.General = NV_PAPU_IEN_GINTEN_DISABLED;
-    rInterruptMask.DeltaWarning = NV_PAPU_IEN_DWINTEN_ENABLED;
-    rInterruptMask.DeltaPanic = NV_PAPU_IEN_DPINTEN_ENABLED;
-    rInterruptMask.FETrap = NV_PAPU_IEN_FETINTEN_ENABLED;
-    rInterruptMask.FENotify = NV_PAPU_IEN_FENINTEN_ENABLED;
-    rInterruptMask.FEVoice = NV_PAPU_IEN_FEVINTEN_ENABLED;
-    rInterruptMask.FEMethodOverFlow = NV_PAPU_IEN_FEOINTEN_ENABLED;
-    rInterruptMask.GPMailbox = NV_PAPU_IEN_GPMINTEN_DISABLED;
-    rInterruptMask.GPNotify = NV_PAPU_IEN_GPNINTEN_ENABLED;
-    rInterruptMask.EPMailbox = NV_PAPU_IEN_EPMINTEN_DISABLED;
-    rInterruptMask.EPNotify = NV_PAPU_IEN_EPNINTEN_ENABLED;
+    InterruptEnable.uValue = 0;
+    InterruptEnable.General = NV_PAPU_IEN_GINTEN_DISABLED;
+    InterruptEnable.DeltaWarning = NV_PAPU_IEN_DWINTEN_ENABLED;
+    InterruptEnable.DeltaPanic = NV_PAPU_IEN_DPINTEN_ENABLED;
+    InterruptEnable.FETrap = NV_PAPU_IEN_FETINTEN_ENABLED;
+    InterruptEnable.FENotify = NV_PAPU_IEN_FENINTEN_ENABLED;
+    InterruptEnable.FEVoice = NV_PAPU_IEN_FEVINTEN_ENABLED;
+    InterruptEnable.FEMethodOverFlow = NV_PAPU_IEN_FEOINTEN_ENABLED;
+    InterruptEnable.GPMailbox = NV_PAPU_IEN_GPMINTEN_DISABLED;
+    InterruptEnable.GPNotify = NV_PAPU_IEN_GPNINTEN_ENABLED;
+    InterruptEnable.EPMailbox = NV_PAPU_IEN_EPMINTEN_DISABLED;
+    InterruptEnable.EPNotify = NV_PAPU_IEN_EPNINTEN_ENABLED;
+    MCPX_REG_WRITE(NV_PAPU_IEN, InterruptEnable.uValue);
 
-    MCPX_REG_WRITE(NV_PAPU_IEN, rInterruptMask.uValue);
+    Control.uValue = 0;
+    Control.TrapOnNotifier = NV_PAPU_FECTL_FENINT_ENABLED;
+    Control.Mode = NV_PAPU_FECTL_FEMETHMODE_HALTED;
+    MCPX_REG_WRITE(NV_PAPU_FECTL, Control.uValue);
 
-    // Front end control.
-    rFeControl.uValue = 0;
-    rFeControl.TrapOnNotifier = NV_PAPU_FECTL_FENINT_ENABLED;
-    rFeControl.Mode = NV_PAPU_FECTL_FEMETHMODE_HALTED;
-    rFeControl.EnableLock = NV_PAPU_FECTL_FEMETH_PRIVLOCK_NOT_DISABLED;
-
-    MCPX_REG_WRITE(NV_PAPU_FECTL, rFeControl.uValue);
-
-    // Setup engine control.
-    rSeControl.uValue = 0;
-    rSeControl.GSCUpdate = NV_PAPU_SECTL_XCNTMODE_OFF;
-
-    MCPX_REG_WRITE(NV_PAPU_SECTL, rSeControl.uValue);
-
-    // Forced and ignored front end traps.
-    dwForce[1] |= MCPX_MAKE_REG_VALUE(1, NV_PAPU_FETFORCE1_SE2FE_IDLE_VOICE);
-
-    MCPX_REG_WRITE(NV_PAPU_FETFORCE0, dwForce[0]);
-    MCPX_REG_WRITE(NV_PAPU_FETFORCE1, dwForce[1]);
-
-    dwIgnore[0] |= MCPX_MAKE_REG_VALUE(1, NV_PAPU_FETIGNORE0_SET_VOICE_TAR_HRTF);
-    dwIgnore[0] |= MCPX_MAKE_REG_VALUE(1, NV_PAPU_FETIGNORE0_VOICE_ON);
-
-    MCPX_REG_WRITE(NV_PAPU_FETIGNORE0, dwIgnore[0]);
-    MCPX_REG_WRITE(NV_PAPU_FETIGNORE1, dwIgnore[1]);
+    MCPX_REG_WRITE(NV_PAPU_SECTL, 0);
+    MCPX_REG_WRITE(NV_PAPU_FETFORCE0, 0);
+    MCPX_REG_WRITE(NV_PAPU_FETFORCE1, MCPX_MAKE_REG_VALUE(1, NV_PAPU_FETFORCE1_SE2FE_IDLE_VOICE));
+    MCPX_REG_WRITE(NV_PAPU_FETIGNORE0, MCPX_MAKE_REG_VALUE(1, NV_PAPU_FETIGNORE0_VOICE_ON) |
+                                       MCPX_MAKE_REG_VALUE(1, NV_PAPU_FETIGNORE0_SET_VOICE_TAR_HRTF));
+    MCPX_REG_WRITE(NV_PAPU_FETIGNORE1, 0);
 
     ResetGlobalCounters();
 
-    // Limits and context addresses.
     MCPX_REG_WRITE(NV_PAPU_FEMAXV, MCPX_HW_MAX_VOICES - 1);
     MCPX_REG_WRITE(NV_PAPU_FEMAXTV, MCPX_HW_MAX_3D_VOICES - 1);
     MCPX_REG_WRITE(NV_PAPU_FEMAXHT, MCPX_HW_MAX_3D_VOICES * MCPX_HW_3DFILTERS_PER_VOICE - 1);
     MCPX_REG_WRITE(NV_PAPU_FEMAXSESSL, MCPX_HW_MAX_SSL_PRDS - 1);
     MCPX_REG_WRITE(NV_PAPU_FEMAXSESGE, MCPX_HW_MAX_BUFFER_PRDS - 1);
     MCPX_REG_WRITE(NV_PAPU_FEMAXMB, MCPX_HW_MAX_SUBMIX_BINS);
-
     MCPX_REG_WRITE(NV_PAPU_FESESSLCTXPA, 0);
     MCPX_REG_WRITE(NV_PAPU_FESESSLMAXOFF, MCPX_MAX_VALID_ADDRESS);
     MCPX_REG_WRITE(NV_PAPU_FESESGECTXPA, 0);
@@ -203,69 +176,55 @@ const DWORD CMcpxCore::m_adwEPOutputBufferSizes[2] =
 // Status: matching
 HRESULT CMcpxCore::AllocateApuMemory(void)
 {
-    struct MCPX_ALLOC_CTX
+    struct
     {
-        DWORD Size;
-        DWORD Alignment;
-    };
-
+        DWORD dwSize;
+        DWORD dwAlignment;
+    } aMemory[MCPX_MEM_COUNT];
+    DWORD dwEPOutputSize;
     HRESULT hr = S_OK;
-    MCPX_ALLOC_CTX Alloc[MCPX_MEM_COUNT];
     DWORD i;
 
-    for(i = 0, Alloc[MCPX_MEM_GPOUTPUT].Size = 0; i < NUMELMS(m_adwGPOutputBufferSizes); i++)
+    aMemory[MCPX_MEM_GPOUTPUT].dwSize = m_adwGPOutputBufferSizes[0];
+    aMemory[MCPX_MEM_GPOUTPUT].dwAlignment = PAGE_SIZE;
+
+    dwEPOutputSize = 0;
+
+    for(i = 0; i < NUMELMS(m_adwEPOutputBufferSizes); i++)
     {
-        Alloc[MCPX_MEM_GPOUTPUT].Size += m_adwGPOutputBufferSizes[i];
+        dwEPOutputSize += m_adwEPOutputBufferSizes[i];
     }
-    Alloc[MCPX_MEM_GPOUTPUT].Alignment = PAGE_SIZE;
 
-    for(i = 0, Alloc[MCPX_MEM_EPOUTPUT].Size = 0; i < NUMELMS(m_adwEPOutputBufferSizes); i++)
-    {
-        Alloc[MCPX_MEM_EPOUTPUT].Size += m_adwEPOutputBufferSizes[i];
-    }
-    Alloc[MCPX_MEM_EPOUTPUT].Alignment = PAGE_SIZE;
-
-    Alloc[MCPX_MEM_MAGICWRITE].Size = sizeof(DWORD);
-    Alloc[MCPX_MEM_MAGICWRITE].Alignment = PAGE_SIZE;
-
-    Alloc[MCPX_MEM_VOICE].Size = MCPX_HW_MAX_VOICES * NV_PAVS_SIZE;
-    Alloc[MCPX_MEM_VOICE].Alignment = 0x8000;
-
-    Alloc[MCPX_MEM_NOTIFIERS].Size = MCPX_HW_NOTIFICATION_SIZE * MCPX_HW_MAX_NOTIFIERS;
-    Alloc[MCPX_MEM_NOTIFIERS].Alignment = 0x4000;
-
-    Alloc[MCPX_MEM_INPUTSGE].Size = MCPX_HW_MAX_BUFFER_PRDS * NV_PSGE_SIZE;
-    Alloc[MCPX_MEM_INPUTSGE].Alignment = 0x4000;
-
-    Alloc[MCPX_MEM_INPUTPRD].Size = MCPX_HW_MAX_SSL_PRDS * NV_PSGE_SIZE;
-    Alloc[MCPX_MEM_INPUTPRD].Alignment = 0x4000;
-
-    Alloc[MCPX_MEM_HRTFTARGET].Size = MCPX_HW_MAX_3D_VOICES * MCPX_HW_3DFILTERS_PER_VOICE * NV_PAHRTFT_SIZE;
-    Alloc[MCPX_MEM_HRTFTARGET].Alignment = 0x4000;
-
-    Alloc[MCPX_MEM_HRTFCURRENT].Size = MCPX_HW_MAX_3D_VOICES * NV_PAHRTFC_SIZE * 4;
-    Alloc[MCPX_MEM_HRTFCURRENT].Alignment = 0x4000;
-
-    Alloc[MCPX_MEM_GPOUTPUTSGE].Size = Alloc[MCPX_MEM_GPOUTPUT].Size / PAGE_SIZE * NV_PSGE_SIZE;
-    Alloc[MCPX_MEM_GPOUTPUTSGE].Alignment = 0x4000;
-
-    Alloc[MCPX_MEM_EPOUTPUTSGE].Size = Alloc[MCPX_MEM_EPOUTPUT].Size / PAGE_SIZE * NV_PSGE_SIZE;
-    Alloc[MCPX_MEM_EPOUTPUTSGE].Alignment = 0x4000;
-
-    Alloc[MCPX_MEM_GPMULTIPASS].Size = MCPX_HW_MULTIPASS_NUM_PAGES * PAGE_SIZE;
-    Alloc[MCPX_MEM_GPMULTIPASS].Alignment = 0x4000;
-
-    Alloc[MCPX_MEM_GPSCRATCH].Size = ((MCPX_HW_MULTIPASS_NUM_PAGES + MCPX_HW_AC3_NUM_INPUT_PAGES) * PAGE_SIZE) + MCPX_GLOBAL_PROC_SCRATCH_SIZE;
-    Alloc[MCPX_MEM_GPSCRATCH].Alignment = 0x4000;
-
-    Alloc[MCPX_MEM_GPSCRATCHSGE].Size = (MCPX_HW_MAX_FX_SCRATCH_PAGES + (Alloc[MCPX_MEM_GPSCRATCH].Size / PAGE_SIZE)) * NV_PSGE_SIZE;
-    Alloc[MCPX_MEM_GPSCRATCHSGE].Alignment = 0x4000;
-
-    Alloc[MCPX_MEM_EPSCRATCH].Size = ((CMcpxEPDspManager::AC3GetTotalScratchSize() / PAGE_SIZE) + 1 + MCPX_HW_AC3_NUM_INPUT_PAGES) * PAGE_SIZE;
-    Alloc[MCPX_MEM_EPSCRATCH].Alignment = 0x4000;
-
-    Alloc[MCPX_MEM_EPSCRATCHSGE].Size = Alloc[MCPX_MEM_EPSCRATCH].Size / PAGE_SIZE * NV_PSGE_SIZE;
-    Alloc[MCPX_MEM_EPSCRATCHSGE].Alignment = 0x4000;
+    aMemory[MCPX_MEM_EPOUTPUT].dwSize = dwEPOutputSize;
+    aMemory[MCPX_MEM_EPOUTPUT].dwAlignment = PAGE_SIZE;
+    aMemory[MCPX_MEM_MAGICWRITE].dwSize = sizeof(DWORD);
+    aMemory[MCPX_MEM_MAGICWRITE].dwAlignment = PAGE_SIZE;
+    aMemory[MCPX_MEM_VOICE].dwSize = MCPX_HW_MAX_VOICES * NV_PAVS_SIZE;
+    aMemory[MCPX_MEM_VOICE].dwAlignment = 0x8000;
+    aMemory[MCPX_MEM_NOTIFIERS].dwSize = MCPX_HW_MAX_NOTIFIERS * MCPX_HW_NOTIFICATION_SIZE;
+    aMemory[MCPX_MEM_NOTIFIERS].dwAlignment = 0x4000;
+    aMemory[MCPX_MEM_INPUTSGE].dwSize = MCPX_HW_MAX_BUFFER_PRDS * NV_PSGE_SIZE;
+    aMemory[MCPX_MEM_INPUTSGE].dwAlignment = 0x4000;
+    aMemory[MCPX_MEM_INPUTPRD].dwSize = MCPX_HW_MAX_SSL_PRDS * NV_PSGE_SIZE;
+    aMemory[MCPX_MEM_INPUTPRD].dwAlignment = 0x4000;
+    aMemory[MCPX_MEM_HRTFTARGET].dwSize = MCPX_HW_MAX_3D_VOICES * MCPX_HW_3DFILTERS_PER_VOICE * NV_PAHRTFT_SIZE;
+    aMemory[MCPX_MEM_HRTFTARGET].dwAlignment = 0x4000;
+    aMemory[MCPX_MEM_HRTFCURRENT].dwSize = MCPX_HW_MAX_VOICES * NV_PAHRTFC_SIZE;
+    aMemory[MCPX_MEM_HRTFCURRENT].dwAlignment = 0x4000;
+    aMemory[MCPX_MEM_GPOUTPUTSGE].dwSize = m_adwGPOutputBufferSizes[0] / PAGE_SIZE * NV_PSGE_SIZE;
+    aMemory[MCPX_MEM_GPOUTPUTSGE].dwAlignment = 0x4000;
+    aMemory[MCPX_MEM_EPOUTPUTSGE].dwSize = dwEPOutputSize / PAGE_SIZE * NV_PSGE_SIZE;
+    aMemory[MCPX_MEM_EPOUTPUTSGE].dwAlignment = 0x4000;
+    aMemory[MCPX_MEM_GPMULTIPASS].dwSize = MCPX_HW_MULTIPASS_NUM_PAGES * PAGE_SIZE;
+    aMemory[MCPX_MEM_GPMULTIPASS].dwAlignment = 0x4000;
+    aMemory[MCPX_MEM_GPSCRATCH].dwSize = DSP_FX_DELAY_DATA_SCRATCHOFFSET;
+    aMemory[MCPX_MEM_GPSCRATCH].dwAlignment = 0x4000;
+    aMemory[MCPX_MEM_GPSCRATCHSGE].dwSize = (DSP_FX_DELAY_DATA_SCRATCHOFFSET / PAGE_SIZE + MCPX_HW_MAX_FX_SCRATCH_PAGES) * NV_PSGE_SIZE;
+    aMemory[MCPX_MEM_GPSCRATCHSGE].dwAlignment = 0x4000;
+    aMemory[MCPX_MEM_EPSCRATCH].dwSize = (CMcpxEPDspManager::AC3GetTotalScratchSize() / PAGE_SIZE + 4) * PAGE_SIZE;
+    aMemory[MCPX_MEM_EPSCRATCH].dwAlignment = 0x4000;
+    aMemory[MCPX_MEM_EPSCRATCHSGE].dwSize = aMemory[MCPX_MEM_EPSCRATCH].dwSize / PAGE_SIZE * NV_PSGE_SIZE;
+    aMemory[MCPX_MEM_EPSCRATCHSGE].dwAlignment = 0x4000;
 
     if(CMcpxSlopMemoryHeap::m_pSlopMemoryHeap)
     {
@@ -273,17 +232,21 @@ HRESULT CMcpxCore::AllocateApuMemory(void)
     }
     else
     {
-        hr = HRFROMP(m_pSlopMemoryHeap = NEW(CMcpxSlopMemoryHeap));
+        m_pSlopMemoryHeap = NEW(CMcpxSlopMemoryHeap);
+        hr = HRFROMP(m_pSlopMemoryHeap);
     }
 
-    for(i = 0; (i < NUMELMS(Alloc)) && SUCCEEDED(hr); i++)
+    for(i = 0; i < MCPX_MEM_COUNT && SUCCEEDED(hr); i++)
     {
-        m_ctxMemory[i].Size = Alloc[i].Size;
-        hr = AllocateContext(&m_ctxMemory[i], Alloc[i].Alignment, PAGE_READWRITE);
+        m_ctxMemory[i].Size = aMemory[i].dwSize;
+
+        hr = AllocateContext(&m_ctxMemory[i], aMemory[i].dwAlignment, PAGE_READWRITE);
 
         if(SUCCEEDED(hr))
         {
-            m_ctxMemory[i].fOwned = !m_pSlopMemoryHeap->AddRun(m_ctxMemory[i].VirtualAddress, ((m_ctxMemory[i].Size + PAGE_SIZE - 1) / PAGE_SIZE) * PAGE_SIZE, m_ctxMemory[i].Size);
+            // The slop heap takes the end of the last page; an allocation it does not take stays ours.
+            m_ctxMemory[i].fOwned = !m_pSlopMemoryHeap->AddRun(m_ctxMemory[i].VirtualAddress,
+                (m_ctxMemory[i].Size + PAGE_SIZE - 1) / PAGE_SIZE * PAGE_SIZE, m_ctxMemory[i].Size);
         }
     }
 
@@ -295,22 +258,24 @@ HRESULT CMcpxCore::AllocateApuMemory(void)
 BOOL CMcpxCore::IdleVoiceProcessor(BOOL fIdle)
 {
     DWORD dwTimeout = MCPX_HW_FRAME_LENGTH_US;
-    R_FE_CONTROL rFeControl;
-    R_SE_CONTROL rSeControl;
     CMcpxNotifier Notifier;
-    AutoIrql();
+    CIrql irql;
+
+    irql.Raise();
 
     if(fIdle)
     {
+        R_FE_CONTROL Control;
+        R_SE_CONTROL SetupControl;
+
+        MCPX_REG_READ(NV_PAPU_FECTL, &Control.uValue);
         fIdle = FALSE;
 
-        MCPX_REG_READ(NV_PAPU_FECTL, &rFeControl.uValue);
-
-        if(NV_PAPU_FECTL_FEMETHMODE_FREE_RUNNING == rFeControl.Mode)
+        if(NV_PAPU_FECTL_FEMETHMODE_FREE_RUNNING == Control.Mode)
         {
-            MCPX_REG_READ(NV_PAPU_SECTL, &rSeControl.uValue);
+            MCPX_REG_READ(NV_PAPU_SECTL, &SetupControl.uValue);
 
-            if(NV_PAPU_SECTL_XCNTMODE_OFF != rSeControl.GSCUpdate)
+            if(NV_PAPU_SECTL_XCNTMODE_OFF != SetupControl.GSCUpdate)
             {
                 fIdle = TRUE;
 
@@ -321,6 +286,7 @@ BOOL CMcpxCore::IdleVoiceProcessor(BOOL fIdle)
                 {
                     Notifier.Initialize(0, 1);
 
+                    // The voice processor reports through the first notifier when it is done.
                     MCPX_VOICE_WRITE(Synchronize, 2);
 
                     while(!Notifier.GetStatus(0))
@@ -348,9 +314,10 @@ BOOL CMcpxCore::IdleVoiceProcessor(BOOL fIdle)
         MCPX_VOICE_WRITE(SetProcessorMode, 1);
     }
 
+    irql.Lower();
+
     return fIdle;
 }
-
 
 // Address: 0x001A6145
 // Status: matching
@@ -360,14 +327,15 @@ BOOL CMcpxCore::IdleVoiceProcessor(BOOL fIdle)
 // Status: matching
 void CMcpxCore::SetupVoiceProcessor(void)
 {
-    DWORD dwHrtfMixBins;
     DWORD i;
 
     MCPX_CHECK_VOICE_FIFO(8);
 
+    // Links every voice to itself.
     for(i = 0; i < MCPX_HW_MAX_VOICES; i++)
     {
-        MCPX_VOICE_STRUCT(i, NV_PAVS_VOICE_TAR_PITCH_LINK) = i & 0xFFFF;
+        *(DWORD *)((BYTE *)m_ctxMemory[MCPX_MEM_VOICE].VirtualAddress + i * NV_PAVS_SIZE + NV_PAVS_VOICE_TAR_PITCH_LINK) =
+            MCPX_MAKE_REG_VALUE(i, NV_PAVS_VOICE_TAR_PITCH_LINK_NEXT_VOICE_HANDLE);
     }
 
     MCPX_REG_WRITE(NV_PAPU_VPVADDR, m_ctxMemory[MCPX_MEM_VOICE].PhysicalAddress);
@@ -382,66 +350,59 @@ void CMcpxCore::SetupVoiceProcessor(void)
     MCPX_VOICE_WRITE(SetVolumeTracking, MCPX_HW_DEFAULT_TRACKING);
     MCPX_VOICE_WRITE(SetHRTFTracking, MCPX_HW_DEFAULT_TRACKING);
     MCPX_VOICE_WRITE(SetITDTracking, MCPX_HW_DEFAULT_TRACKING);
-
     MCPX_VOICE_WRITE(SetCurrentInBufSGE, MCPX_HW_MAX_BUFFER_PRDS - 1);
     MCPX_VOICE_WRITE(SetCurrentInBufSGEOffset, m_ctxMemory[MCPX_MEM_GPMULTIPASS].PhysicalAddress);
-
-    dwHrtfMixBins = (DirectSoundRequiredMixBins_3D.lpMixBinVolumePairs[0].dwMixBin & 0x1F);
-    dwHrtfMixBins |= (DirectSoundRequiredMixBins_3D.lpMixBinVolumePairs[1].dwMixBin & 0x1F) << 8;
-    dwHrtfMixBins |= (DirectSoundRequiredMixBins_3D.lpMixBinVolumePairs[2].dwMixBin & 0x1F) << 16;
-    dwHrtfMixBins |= (DirectSoundRequiredMixBins_3D.lpMixBinVolumePairs[3].dwMixBin & 0x1F) << 24;
-
-    MCPX_VOICE_WRITE(SetHRTFSubmixes, dwHrtfMixBins);
+    MCPX_VOICE_WRITE(SetHRTFSubmixes,
+        MCPX_MAKE_REG_VALUE(DirectSoundRequiredMixBins_3D.lpMixBinVolumePairs[0].dwMixBin, NV1BA0_PIO_SET_HRTF_SUBMIXES_M0_BIN) |
+        MCPX_MAKE_REG_VALUE(DirectSoundRequiredMixBins_3D.lpMixBinVolumePairs[1].dwMixBin, NV1BA0_PIO_SET_HRTF_SUBMIXES_M1_BIN) |
+        MCPX_MAKE_REG_VALUE(DirectSoundRequiredMixBins_3D.lpMixBinVolumePairs[2].dwMixBin, NV1BA0_PIO_SET_HRTF_SUBMIXES_M2_BIN) |
+        MCPX_MAKE_REG_VALUE(DirectSoundRequiredMixBins_3D.lpMixBinVolumePairs[3].dwMixBin, NV1BA0_PIO_SET_HRTF_SUBMIXES_M3_BIN));
 }
 
-// Programs the global processor output FIFO and starts it. The original never
-// initializes rControl, so the idle request is merged into whatever the stack held
-// (the this pointer); the 4134 build keeps that defect.
 // Address: 0x001A5742
 // Status: matching
 void CMcpxCore::SetupGlobalProcessor(void)
 {
-    DWORD dwTotalSgeCount;
-    DWORD dwSgeOffset;
-    DWORD dwAddress;
-    R_GP_CONTROL rControl;
-    DWORD dwPos;
-    DWORD i, z;
-    MCP1_PRD *pPrd;
+    R_GP_CONTROL Control;
+    PMCP1_PRD pPrd;
+    DWORD dwMaxSGE;
+    DWORD dwPosition;
+    DWORD dwPage;
+    DWORD i;
+    DWORD j;
 
     MCPX_REG_WRITE(NV_PAPU_GPFADDR, m_ctxMemory[MCPX_MEM_GPOUTPUTSGE].PhysicalAddress);
     MCPX_REG_WRITE(NV_PAPU_GPGET, 0);
     MCPX_REG_WRITE(NV_PAPU_GPPUT, 0);
-
-    dwTotalSgeCount = m_ctxMemory[MCPX_MEM_GPOUTPUT].Size / PAGE_SIZE;
-
-    MCPX_REG_WRITE(NV_PAPU_GPFMAXSGE, dwTotalSgeCount - 1);
-    MCPX_REG_WRITE(NV_PAPU_FEMAXGPSGE, dwTotalSgeCount - 1);
-
+    dwMaxSGE = m_ctxMemory[MCPX_MEM_GPOUTPUT].Size / PAGE_SIZE - 1;
+    MCPX_REG_WRITE(NV_PAPU_GPFMAXSGE, dwMaxSGE);
+    MCPX_REG_WRITE(NV_PAPU_FEMAXGPSGE, dwMaxSGE);
     MCPX_REG_WRITE(NV_PAPU_GPOFBASE0, 0);
     MCPX_REG_WRITE(NV_PAPU_GPOFEND0, m_adwGPOutputBufferSizes[0]);
 
-    pPrd = (MCP1_PRD *)m_ctxMemory[MCPX_MEM_GPOUTPUTSGE].VirtualAddress;
+    // Maps the output buffer, page by page, and tells the voice processor where it is.
+    pPrd = (PMCP1_PRD)m_ctxMemory[MCPX_MEM_GPOUTPUTSGE].VirtualAddress;
+    dwPage = 0;
 
-    for(i = 0, dwSgeOffset = 0; i < 1; i++)
+    for(i = 0; i < NUMELMS(m_adwGPOutputBufferSizes); i++)
     {
-        for(z = 0; z < m_adwGPOutputBufferSizes[i] / PAGE_SIZE; z++)
+        for(j = 0; j < m_adwGPOutputBufferSizes[i] / PAGE_SIZE; j++)
         {
-            dwAddress = m_ctxMemory[MCPX_MEM_GPOUTPUT].PhysicalAddress + ((dwSgeOffset + z) * PAGE_SIZE);
+            DWORD dwAddress = m_ctxMemory[MCPX_MEM_GPOUTPUT].PhysicalAddress + (dwPage + j) * PAGE_SIZE;
 
             MCPX_CHECK_VOICE_FIFO(2);
-            MCPX_VOICE_WRITE(SetCurrentOutBufSGE, dwSgeOffset + z);
+            MCPX_VOICE_WRITE(SetCurrentOutBufSGE, dwPage + j);
             MCPX_VOICE_WRITE(SetOutBufSGEOffset, dwAddress);
 
-            pPrd[dwSgeOffset + z].uAddr = dwAddress;
-            pPrd[dwSgeOffset + z].uControl = 0;
+            pPrd[dwPage + j].uAddr = dwAddress;
+            pPrd[dwPage + j].uControl = 0;
         }
 
         MCPX_CHECK_VOICE_FIFO(2);
-        MCPX_VOICE_WRITE(SetOutBuf[i].BA, dwSgeOffset * PAGE_SIZE);
+        MCPX_VOICE_WRITE(SetOutBuf[i].BA, dwPage * PAGE_SIZE);
         MCPX_VOICE_WRITE(SetOutBuf[i].Len, m_adwGPOutputBufferSizes[i]);
 
-        dwSgeOffset += z;
+        dwPage += j;
     }
 
     if(!m_pGpDspManager)
@@ -452,42 +413,39 @@ void CMcpxCore::SetupGlobalProcessor(void)
 
     MCPX_REG_WRITE(NV_PAPU_GPRST, 1);
 
-    rControl.Idle = 1;
-    rControl.IntrNotify = 0;
-    MCPX_REG_WRITE(NV_PAPU_GPIDRDY, rControl.uValue);
+    // (original defect) Only two fields of the value are set.
+    Control.Idle = 1;
+    Control.IntrNotify = 0;
+    MCPX_REG_WRITE(NV_PAPU_GPIDRDY, Control.uValue);
     MCPX_REG_WRITE(NV_PAPU_GPISTS, 0xFF);
 
-    MCPX_REG_READ(NV_PAPU_GPOFBASE0, &dwPos);
-    MCPX_REG_WRITE(NV_PAPU_GPOFBASE0 + 8, dwPos);
-    MCPX_REG_READ(NV_PAPU_GPOFBASE0 + 0x10, &dwPos);
-    MCPX_REG_WRITE(NV_PAPU_GPOFBASE0 + 0x18, dwPos);
-    MCPX_REG_READ(NV_PAPU_GPOFBASE0 + 0x20, &dwPos);
-    MCPX_REG_WRITE(NV_PAPU_GPOFBASE0 + 0x28, dwPos);
-    MCPX_REG_READ(NV_PAPU_GPOFBASE0 + 0x30, &dwPos);
-    MCPX_REG_WRITE(NV_PAPU_GPOFBASE0 + 0x38, dwPos);
+    MCPX_REG_READ(NV_PAPU_GPOFBASE0, &dwPosition);
+    MCPX_REG_WRITE(NV_PAPU_GPOFBASE0 + 0x08, dwPosition);
+    MCPX_REG_READ(NV_PAPU_GPOFBASE0 + 0x10, &dwPosition);
+    MCPX_REG_WRITE(NV_PAPU_GPOFBASE0 + 0x18, dwPosition);
+    MCPX_REG_READ(NV_PAPU_GPOFBASE0 + 0x20, &dwPosition);
+    MCPX_REG_WRITE(NV_PAPU_GPOFBASE0 + 0x28, dwPosition);
+    MCPX_REG_READ(NV_PAPU_GPOFBASE0 + 0x30, &dwPosition);
+    MCPX_REG_WRITE(NV_PAPU_GPOFBASE0 + 0x38, dwPosition);
 
     MCPX_REG_WRITE(NV_PAPU_GPRST, 3);
 }
 
-// Programs the encode processor output FIFOs and starts it. The first call also
-// creates the encode DSP manager and selects the Dolby encoding mode from the
-// speaker configuration.
 // Address: 0x001A586B
 // Status: matching
 void CMcpxCore::SetupEncodeProcessor(void)
 {
-    DWORD dwTotalSgeCount;
-    DWORD dwSgeOffset;
-    DWORD dwAddress;
-    R_GP_CONTROL rControl;
-    MCP1_PRD *pPrd;
-    DOLBY_CONFIG_TABLE *pTable;
-    BOOL fInitial;
-    DWORD i, z;
+    BOOL fCreate;
+    PMCP1_PRD pPrd;
+    DWORD dwPage;
+    DWORD i;
+    DWORD j;
 
     MCPX_REG_WRITE(NV_PAPU_EPRST, 1);
 
-    if(fInitial = !m_pEpDspManager)
+    fCreate = !m_pEpDspManager;
+
+    if(fCreate)
     {
         m_pEpDspManager = NEW(CMcpxEPDspManager);
         m_pEpDspManager->Initialize(m_pGpDspManager);
@@ -496,61 +454,45 @@ void CMcpxCore::SetupEncodeProcessor(void)
     MCPX_REG_WRITE(NV_PAPU_EPFADDR, m_ctxMemory[MCPX_MEM_EPOUTPUTSGE].PhysicalAddress);
     MCPX_REG_WRITE(NV_PAPU_EPGET, 0);
     MCPX_REG_WRITE(NV_PAPU_EPPUT, 0);
+    MCPX_REG_WRITE(NV_PAPU_EPFMAXSGE, m_ctxMemory[MCPX_MEM_EPOUTPUT].Size / PAGE_SIZE - 1);
 
-    dwTotalSgeCount = m_ctxMemory[MCPX_MEM_EPOUTPUT].Size / PAGE_SIZE;
+    // Maps the output buffers, which lie one behind another, and tells the processor where each is.
+    pPrd = (PMCP1_PRD)m_ctxMemory[MCPX_MEM_EPOUTPUTSGE].VirtualAddress;
+    dwPage = 0;
 
-    MCPX_REG_WRITE(NV_PAPU_EPFMAXSGE, dwTotalSgeCount - 1);
-
-    pPrd = (MCP1_PRD *)m_ctxMemory[MCPX_MEM_EPOUTPUTSGE].VirtualAddress;
-
-    for(i = 0, dwSgeOffset = 0; i < 2; i++)
+    for(i = 0; i < NUMELMS(m_adwEPOutputBufferSizes); i++)
     {
-        for(z = 0; z < m_adwEPOutputBufferSizes[i] / PAGE_SIZE; z++)
+        for(j = 0; j < m_adwEPOutputBufferSizes[i] / PAGE_SIZE; j++)
         {
-            dwAddress = m_ctxMemory[MCPX_MEM_EPOUTPUT].PhysicalAddress + ((dwSgeOffset + z) * PAGE_SIZE);
-
-            pPrd[dwSgeOffset + z].uAddr = dwAddress;
-            pPrd[dwSgeOffset + z].uControl = 0;
+            pPrd[dwPage + j].uAddr = m_ctxMemory[MCPX_MEM_EPOUTPUT].PhysicalAddress + (dwPage + j) * PAGE_SIZE;
+            pPrd[dwPage + j].uControl = 0;
         }
 
-        MCPX_REG_WRITE(NV_PAPU_EPOFBASE0 + (0x10 * i), dwSgeOffset * PAGE_SIZE);
-        MCPX_REG_WRITE(NV_PAPU_EPOFEND0 + (0x10 * i), dwSgeOffset * PAGE_SIZE + m_adwEPOutputBufferSizes[i]);
+        MCPX_REG_WRITE(NV_PAPU_EPOFBASE0 + i * 0x10, dwPage * PAGE_SIZE);
+        MCPX_REG_WRITE(NV_PAPU_EPOFEND0 + i * 0x10, dwPage * PAGE_SIZE + m_adwEPOutputBufferSizes[i]);
 
-        dwSgeOffset += z;
+        dwPage += j;
     }
 
-    if(fInitial)
+    if(fCreate)
     {
         m_pEpDspManager->AC3SetAnalogOutput(0, m_adwEPOutputBufferSizes[0]);
         m_pEpDspManager->AC3SetDigitalOutput(1, m_adwEPOutputBufferSizes[1]);
-
         m_pGpDspManager->SetMultipassBuffer(&m_ctxMemory[MCPX_MEM_GPMULTIPASS], MCPX_HW_MULTIPASS_NUM_PAGES);
 
         if(!DSSPEAKER_IS_SURROUND(m_pSettings->m_dwSpeakerConfig))
         {
-            pTable = m_pEpDspManager->GetDolbyConfigTable();
-            pTable->do_surround_encode = FALSE;
-            pTable->do_game_encode = FALSE;
+            DOLBY_CONFIG_TABLE *pConfig = m_pEpDspManager->GetDolbyConfigTable();
 
-            if(DSSPEAKER_BASIC(m_pSettings->m_dwSpeakerConfig) == DSSPEAKER_MONO)
-            {
-                pTable->do_downmix_encode = 1;
-            }
-            else
-            {
-                pTable->do_downmix_encode = 2;
-            }
+            pConfig->do_surround_encode = 0;
+            pConfig->do_game_encode = 0;
+            pConfig->do_downmix_encode = DSSPEAKER_BASIC(m_pSettings->m_dwSpeakerConfig) == DSSPEAKER_MONO ? 1 : 2;
         }
     }
 
     MCPX_REG_WRITE(NV_PAPU_EPDCFG, 0);
-
-    rControl.uValue = 0;
-    rControl.Idle = 1;
-    rControl.IntrNotify = 0;
-    MCPX_REG_WRITE(NV_PAPU_EPIDRDY, rControl.uValue);
+    MCPX_REG_WRITE(NV_PAPU_EPIDRDY, 1);
     MCPX_REG_WRITE(NV_PAPU_EPISTS, 0xFFFFFFFF);
-
     MCPX_REG_WRITE(NV_PAPU_EPRST, 3);
 }
 
@@ -558,12 +500,8 @@ void CMcpxCore::SetupEncodeProcessor(void)
 // Status: matching
 HRESULT CMcpxCore::SetupAc97(void)
 {
-    HRESULT hr = S_OK;
-    DWORD dwBufferAddress;
-    const DWORD *adwBufferSizes;
-
-    dwBufferAddress = m_ctxMemory[MCPX_MEM_EPOUTPUT].PhysicalAddress;
-    adwBufferSizes = m_adwEPOutputBufferSizes;
+    DWORD dwAddress = m_ctxMemory[MCPX_MEM_EPOUTPUT].PhysicalAddress;
+    HRESULT hr;
 
     hr = m_Ac97.Initialize(AC97_OBJECTF_DIRECTISR);
 
@@ -579,11 +517,8 @@ HRESULT CMcpxCore::SetupAc97(void)
 
     if(SUCCEEDED(hr))
     {
-        m_Ac97.m_apChannels[AC97_CHANNELTYPE_ANALOG]->AttachPacket(dwBufferAddress, adwBufferSizes[0]);
-    }
+        m_Ac97.m_apChannels[AC97_CHANNELTYPE_ANALOG]->AttachPacket(dwAddress, m_adwEPOutputBufferSizes[0]);
 
-    if(SUCCEEDED(hr))
-    {
         hr = m_Ac97.CreateChannel(AC97_CHANNELTYPE_DIGITAL);
     }
 
@@ -596,12 +531,13 @@ HRESULT CMcpxCore::SetupAc97(void)
     {
         if(DSSPEAKER_IS_AC3(m_pSettings->m_dwSpeakerConfig))
         {
-            m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->AttachPacket(dwBufferAddress + adwBufferSizes[0], adwBufferSizes[1]);
+            m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->AttachPacket(dwAddress + m_adwEPOutputBufferSizes[0],
+                m_adwEPOutputBufferSizes[1]);
             m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->SetMode(DSAC97_MODE_ENCODED);
         }
         else
         {
-            m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->AttachPacket(dwBufferAddress, adwBufferSizes[0]);
+            m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->AttachPacket(dwAddress, m_adwEPOutputBufferSizes[0]);
             m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->SetMode(DSAC97_MODE_PCM);
         }
     }
@@ -613,178 +549,154 @@ HRESULT CMcpxCore::SetupAc97(void)
 // Status: matching
 void CMcpxCore::SetInterruptState(BOOL fEnabled)
 {
-    R_INTR rInterruptMask;
-    AutoIrql();
+    CAutoIrql irql;
+    R_INTR InterruptEnable;
 
-    MCPX_REG_READ(NV_PAPU_IEN, &rInterruptMask.uValue);
-
-    rInterruptMask.General = fEnabled ? NV_PAPU_IEN_GINTEN_ENABLED : NV_PAPU_IEN_GINTEN_DISABLED;
-
-    MCPX_REG_WRITE(NV_PAPU_IEN, rInterruptMask.uValue);
+    MCPX_REG_READ(NV_PAPU_IEN, &InterruptEnable.uValue);
+    InterruptEnable.General = fEnabled != 0;
+    MCPX_REG_WRITE(NV_PAPU_IEN, InterruptEnable.uValue);
 }
 
 // Address: 0x001A5AF0
 // Status: matching
 void CMcpxCore::SetPrivLockState(BOOL fLocked)
 {
-    DWORD dwPrivLock;
-    AutoIrql();
+    CAutoIrql irql;
+    DWORD dwValue;
 
-    MCPX_REG_READ(NV_PAPU_FEPRIVLOCK, &dwPrivLock);
-
-    dwPrivLock = MCPX_SET_REG_VALUE(dwPrivLock, fLocked ? NV_PAPU_FEPRIVLOCK_VALUE_LOCKED : NV_PAPU_FEPRIVLOCK_VALUE_UNLOCKED, NV_PAPU_FEPRIVLOCK_VALUE);
-
-    MCPX_REG_WRITE(NV_PAPU_FEPRIVLOCK, dwPrivLock);
+    MCPX_REG_READ(NV_PAPU_FEPRIVLOCK, &dwValue);
+    MCPX_REG_WRITE(NV_PAPU_FEPRIVLOCK, MCPX_SET_REG_VALUE(dwValue, fLocked != 0, NV_PAPU_FEPRIVLOCK_VALUE));
 }
 
 // Address: 0x001A5B27
 // Status: matching
 void CMcpxCore::SetFrontEndState(MCPX_FE_STATE nState)
 {
-    R_FE_CONTROL rFeControl;
-    AutoIrql();
+    CAutoIrql irql;
+    R_FE_CONTROL Control;
 
-    MCPX_REG_READ(NV_PAPU_FECTL, &rFeControl.uValue);
+    MCPX_REG_READ(NV_PAPU_FECTL, &Control.uValue);
 
     switch(nState)
     {
         case MCPX_FE_STATE_HALTED:
-            rFeControl.Mode = NV_PAPU_FECTL_FEMETHMODE_HALTED;
+            Control.Mode = NV_PAPU_FECTL_FEMETHMODE_HALTED;
             break;
 
         case MCPX_FE_STATE_FREE_RUNNING:
-            rFeControl.Mode = NV_PAPU_FECTL_FEMETHMODE_FREE_RUNNING;
+            Control.Mode = NV_PAPU_FECTL_FEMETHMODE_FREE_RUNNING;
             break;
 
         case MCPX_FE_STATE_ISO:
-            rFeControl.WriteISO = NV_PAPU_FECTL_FEMWTYP_ISO;
-            rFeControl.ReadISO = NV_PAPU_FECTL_FEMRTYP_ISO;
-            rFeControl.NotifyISO = NV_PAPU_FECTL_FENTYP_ISO;
-            rFeControl.PIOClass = NV_PAPU_FECTL_FEPIOCLASS_ISO;
+            Control.NotifyISO = NV_PAPU_FECTL_FENTYP_ISO;
+            Control.ReadISO = NV_PAPU_FECTL_FEMRTYP_ISO;
+            Control.WriteISO = NV_PAPU_FECTL_FEMWTYP_ISO;
+            Control.PIOClass = NV_PAPU_FECTL_FEPIOCLASS_ISO;
             break;
 
         case MCPX_FE_STATE_NON_ISO:
-            rFeControl.WriteISO = NV_PAPU_FECTL_FEMWTYP_NON_ISO;
-            rFeControl.ReadISO = NV_PAPU_FECTL_FEMRTYP_NON_ISO;
-            rFeControl.NotifyISO = NV_PAPU_FECTL_FENTYP_NON_ISO;
-            rFeControl.PIOClass = NV_PAPU_FECTL_FEPIOCLASS_NON_ISO;
-            break;
-
-        default:
+            Control.NotifyISO = NV_PAPU_FECTL_FENTYP_NON_ISO;
+            Control.ReadISO = NV_PAPU_FECTL_FEMRTYP_NON_ISO;
+            Control.WriteISO = NV_PAPU_FECTL_FEMWTYP_NON_ISO;
+            Control.PIOClass = NV_PAPU_FECTL_FEPIOCLASS_NON_ISO;
             break;
     }
 
-    MCPX_REG_WRITE(NV_PAPU_FECTL, rFeControl.uValue);
+    MCPX_REG_WRITE(NV_PAPU_FECTL, Control.uValue);
 }
 
 // Address: 0x001A5B82
 // Status: matching
 void CMcpxCore::SetSetupEngineState(MCPX_SE_STATE nState)
 {
-    R_SE_CONTROL rSeControl;
-    AutoIrql();
+    CAutoIrql irql;
+    R_SE_CONTROL Control;
 
-    MCPX_REG_READ(NV_PAPU_SECTL, &rSeControl.uValue);
+    MCPX_REG_READ(NV_PAPU_SECTL, &Control.uValue);
 
     switch(nState)
     {
         case MCPX_SE_STATE_OFF:
-            rSeControl.GSCUpdate = NV_PAPU_SECTL_XCNTMODE_OFF;
+            Control.GSCUpdate = NV_PAPU_SECTL_XCNTMODE_OFF;
             break;
 
         case MCPX_SE_STATE_AC_SYNC:
-            rSeControl.GSCUpdate = NV_PAPU_SECTL_XCNTMODE_AC_SYNC;
+            Control.GSCUpdate = NV_PAPU_SECTL_XCNTMODE_AC_SYNC;
             break;
 
         case MCPX_SE_STATE_SW:
-            rSeControl.GSCUpdate = NV_PAPU_SECTL_XCNTMODE_SW;
+            Control.GSCUpdate = NV_PAPU_SECTL_XCNTMODE_SW;
             break;
 
         case MCPX_SE_STATE_FREE_RUNNING:
-            rSeControl.GSCUpdate = NV_PAPU_SECTL_XCNTMODE_FREE_RUNNING;
+            Control.GSCUpdate = NV_PAPU_SECTL_XCNTMODE_FREE_RUNNING;
             break;
 
         case MCPX_SE_STATE_ISO:
-            rSeControl.SampleReadISO = NV_PAPU_SECTL_SESRTYP_ISO;
-            rSeControl.WriteISO = NV_PAPU_SECTL_SEPWTYP_ISO;
-            rSeControl.ReadISO = NV_PAPU_SECTL_SEPRTYP_ISO;
+            Control.ReadISO = NV_PAPU_SECTL_SEPRTYP_ISO;
+            Control.WriteISO = NV_PAPU_SECTL_SEPWTYP_ISO;
+            Control.SampleReadISO = NV_PAPU_SECTL_SESRTYP_ISO;
             break;
 
         case MCPX_SE_STATE_NON_ISO:
-            rSeControl.SampleReadISO = NV_PAPU_SECTL_SESRTYP_NON_ISO;
-            rSeControl.WriteISO = NV_PAPU_SECTL_SEPWTYP_NON_ISO;
-            rSeControl.ReadISO = NV_PAPU_SECTL_SEPRTYP_NON_ISO;
-            break;
-
-        default:
+            Control.ReadISO = NV_PAPU_SECTL_SEPRTYP_NON_ISO;
+            Control.WriteISO = NV_PAPU_SECTL_SEPWTYP_NON_ISO;
+            Control.SampleReadISO = NV_PAPU_SECTL_SESRTYP_NON_ISO;
             break;
     }
 
-    MCPX_REG_WRITE(NV_PAPU_SECTL, rSeControl.uValue);
+    MCPX_REG_WRITE(NV_PAPU_SECTL, Control.uValue);
 }
 
 // Address: 0x001A5BE4
 // Status: matching
 DWORD CMcpxCore::GetPhysicalMemoryProperties(LPVOID pvBuffer, DWORD dwBufferSize, LPDWORD pdwPageOffset, LPDWORD pdwContiguousLength)
 {
-    DWORD dwBasePhysicalAddress;
-    DWORD dwBasePageOffset;
-    DWORD dwContiguousLength;
-    DWORD dwPhysicalAddress;
-
-    dwBasePhysicalAddress = MmGetPhysicalAddress(pvBuffer);
-
-    dwBasePageOffset = BYTE_OFFSET(pvBuffer);
+    DWORD dwAddress = MmGetPhysicalAddress(pvBuffer);
+    DWORD dwPageOffset = BYTE_OFFSET(pvBuffer);
+    DWORD dwLength;
 
     if(pdwPageOffset)
     {
-        *pdwPageOffset = dwBasePageOffset;
+        *pdwPageOffset = dwPageOffset;
     }
 
-    // Count the contiguous bytes in the remaining pages.
     if(pdwContiguousLength)
     {
-        dwContiguousLength = PAGE_SIZE - dwBasePageOffset;
-
-        while(dwContiguousLength < dwBufferSize)
+        for(dwLength = PAGE_SIZE - dwPageOffset; dwLength < dwBufferSize; dwLength += PAGE_SIZE)
         {
-            dwPhysicalAddress = MmGetPhysicalAddress((LPBYTE)pvBuffer + dwContiguousLength);
-
-            if(dwBasePhysicalAddress + dwContiguousLength != dwPhysicalAddress)
+            if(dwAddress + dwLength != MmGetPhysicalAddress((LPBYTE)pvBuffer + dwLength))
             {
                 break;
             }
-
-            dwContiguousLength += PAGE_SIZE;
         }
 
-        *pdwContiguousLength = min(dwContiguousLength, dwBufferSize);
+        *pdwContiguousLength = min(dwLength, dwBufferSize);
     }
 
-    return dwBasePhysicalAddress;
+    return dwAddress;
 }
 
 // Address: 0x001A5C5B
 // Status: matching
 DWORD CMcpxCore::MapTransfer(LPVOID *ppvBuffer, LPDWORD pdwBufferSize, LPDWORD pdwBytesMapped)
 {
-    DWORD dwPhysicalAddress;
+    DWORD dwAddress;
     DWORD dwPageOffset;
-    DWORD dwBytesMapped;
+    DWORD dwLength;
 
-    dwPhysicalAddress = GetPhysicalMemoryProperties(*ppvBuffer, *pdwBufferSize, &dwPageOffset, NULL);
+    dwAddress = GetPhysicalMemoryProperties(*ppvBuffer, *pdwBufferSize, &dwPageOffset, NULL);
+    dwLength = min(PAGE_SIZE - dwPageOffset, *pdwBufferSize);
 
-    dwBytesMapped = min(PAGE_SIZE - dwPageOffset, *pdwBufferSize);
-
-    *ppvBuffer = (LPBYTE)*ppvBuffer + dwBytesMapped;
-    *pdwBufferSize -= dwBytesMapped;
+    *ppvBuffer = (LPBYTE)*ppvBuffer + dwLength;
+    *pdwBufferSize -= dwLength;
 
     if(pdwBytesMapped)
     {
-        *pdwBytesMapped = dwBytesMapped;
+        *pdwBytesMapped = dwLength;
     }
 
-    return dwPhysicalAddress;
+    return dwAddress;
 }
 
 // Address: 0x001A5C98
@@ -793,7 +705,10 @@ HRESULT CMcpxCore::AllocateContext(PMCPX_ALLOC_CONTEXT pContext, DWORD dwAlignme
 {
     HRESULT hr;
 
-    if(SUCCEEDED(hr = HRFROMP(pContext->VirtualAddress = PHYSALLOC(BYTE, pContext->Size, dwAlignment, dwFlags))))
+    pContext->VirtualAddress = PHYSALLOC(VOID, pContext->Size, dwAlignment, dwFlags);
+    hr = HRFROMP(pContext->VirtualAddress);
+
+    if(SUCCEEDED(hr))
     {
         pContext->PhysicalAddress = MmGetPhysicalAddress(pContext->VirtualAddress);
     }
@@ -805,7 +720,7 @@ HRESULT CMcpxCore::AllocateContext(PMCPX_ALLOC_CONTEXT pContext, DWORD dwAlignme
 // Status: matching
 void CMcpxCore::ResetGlobalCounters(void)
 {
-    static const DWORD dwDelta = m_adwEPOutputBufferSizes[0] / 4;
+    static const DWORD dwDelta = m_adwGPOutputBufferSizes[0] / sizeof(DWORD);
 
     MCPX_REG_WRITE(NV_PAPU_IGSCNT, dwDelta);
     MCPX_REG_WRITE(NV_PAPU_XGSCNT, 0);
@@ -813,9 +728,9 @@ void CMcpxCore::ResetGlobalCounters(void)
     MCPX_REG_WRITE(NV_PAPU_WGSCNT, dwDelta / 2);
     MCPX_REG_WRITE(NV_PAPU_RGSCNT, dwDelta - 1);
     MCPX_REG_WRITE(NV_PAPU_PGSCNT, 0);
-    MCPX_REG_WRITE(NV_PAPU_EGSCNT, 6 * MCPX_HW_EP_STEP_SIZE);
+    MCPX_REG_WRITE(NV_PAPU_EGSCNT, AC3_NUM_CHANNELS * AC3_FRAME_SIZE);
     MCPX_REG_WRITE(NV_PAPU_DEGSCNT, MCPX_HW_EP_STEP_SIZE);
     MCPX_REG_WRITE(NV_PAPU_ECNTSTP, MCPX_HW_EP_STEP_SIZE);
-    MCPX_REG_WRITE(NV_PAPU_EPOFCUR0, 1536);
-    MCPX_REG_WRITE(NV_PAPU_EPOFCUR1, m_adwEPOutputBufferSizes[0] + 6144);
+    MCPX_REG_WRITE(NV_PAPU_EPOFCUR0, AC3_NUM_CHANNELS * AC3_FRAME_SIZE);
+    MCPX_REG_WRITE(NV_PAPU_EPOFCUR1, 0x3800);
 }

@@ -1415,6 +1415,11 @@ step scaled at every use where the original keeps `step * size` in a callee-save
   increments names the loser, or both incremented values are used after their stores. A loser whose start isn't the
   difference of two constant addresses (a stack array against `this->member`) is rebuilt by a `lea` that never folds
   back (`lea edx, [esp + ecx - 0x2fc]`). Indexing every array by the counter avoids the question (0xEF0E0).
+- **A running base plus a counter.** `(page + j) * PAGE_SIZE`, with `page += j` behind the inner loop, gives an offset
+  of its own in a stack slot, stepped behind the first wait of the body, while the test stays `cmp counter, 2`. With
+  `j * PAGE_SIZE` the test is rewritten to compare the offset with the scaled bound, and an offset stepped by hand is
+  paired with the counter. The outer loop over a table of one size leaves no code (0x1A5742, whose twin 0x1A586B has
+  two sizes).
 - `int` counters are reduced where `UINT` ones aren't: with `int`, the row test of 0x1387A0 becomes a pointer compare.
   A pointer over a global array tested against its end with `jl` is `for (int i = 0; i < n; i++)` on `array[i]`: the
   reduced pointer keeps the counter's signed compare (0x1205A0, 0x132550).
