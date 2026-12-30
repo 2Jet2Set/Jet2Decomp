@@ -1,16 +1,18 @@
 // CompileFlags: /O1giy /Gz /Gy
-/* OHCD transfer.c: queuing and programming of control, bulk and interrupt
-   transfers into transfer descriptors of the OHCI host controller driver.
-   Hand decompiled from the 4134 XBE; names, layouts and signatures from the XDK
-   4361 debug library. A control transfer is a setup TD (Type 1, the setup packet
-   lives in a second pool TD allocated from the "other" host controller number
-   0xFE - n), the data TDs (Type 0), a status TD (Type 2, last) and a dummy tail TD
-   (Type 3). Other transfers end in the dummy tail TD only. TD Flags bit 2 marks
-   the last TD of an URB.
-   This object keeps the out-of-line copies of ohcd.h's OHCD_PoolAllocateTD and of the
-   two TD quota debits. */
+/* The transfers: a request is queued, by its endpoint's type, until there are transfer
+   descriptors for all of it, and is then laid out in them. A control transfer is the setup
+   packet, the data and the status stage, any other the data alone. The endpoint's queue ends in
+   an empty descriptor, and the next request begins in that one. */
 #include "segments.h"
 #include "ohcd.h"
+
+/* An interrupt endpoint has no more descriptors than this in use. */
+#define INTERRUPT_ENDPOINT_TDS          3
+/* What a control transfer takes beside its data: the setup stage, a descriptor that is the buffer
+   of the setup packet, and the status stage */
+#define CONTROL_STAGE_TDS               3
+/* HostControllerNumber of a descriptor that is a buffer */
+#define SETUP_BUFFER_OWNER(HostControllerNumber)    (0xFE - (HostControllerNumber))
 
 // Address: 0x001C3B1B
 // Status: matching
@@ -24,15 +26,15 @@ extern "C" LONG __fastcall OHCD_fQueueTransferRequest(OHCD_DEVICE_EXTENSION *Dev
     oldIrql = KeRaiseIrqlToDpcLevel();
     endpoint->QueuedUrbCount++;
     Urb->CommonTransfer.Hca.HcdUrbLink = NULL;
-    Urb->CommonTransfer.Hca.HcdUrbFlags = 2;
+    Urb->CommonTransfer.Hca.HcdUrbFlags = OHCD_URB_FLAG_QUEUED;
     switch (endpoint->EndpointType) {
-    case 0:
+    case USB_ENDPOINT_TYPE_CONTROL:
         status = OHCD_fQueueControlTransfer(DeviceExtension, Urb);
         break;
-    case 2:
+    case USB_ENDPOINT_TYPE_BULK:
         status = OHCD_fQueueBulkTransfer(DeviceExtension, Urb);
         break;
-    case 3:
+    case USB_ENDPOINT_TYPE_INTERRUPT:
         status = OHCD_fQueueInterruptTransfer(DeviceExtension, endpoint, Urb);
         break;
     default:
@@ -52,7 +54,7 @@ failed:
 // Status: matching
 extern "C" LONG __fastcall OHCD_fQueueInterruptTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint, URB *Urb)
 {
-    if (Urb->CommonTransfer.Hca.HcdTDCount > 3) {
+    if (Urb->CommonTransfer.Hca.HcdTDCount > INTERRUPT_ENDPOINT_TDS) {
         return USBD_STATUS_TRANSFER_TOO_LONG;
     }
     if (Endpoint->PendingUrbTailP != NULL) {
@@ -72,7 +74,7 @@ extern "C" void __fastcall OHCD_fProgramInterruptTransfer(OHCD_DEVICE_EXTENSION 
     while (Endpoint->PendingUrbHeadP != NULL) {
         URB *urb = Endpoint->PendingUrbHeadP;
 
-        if (Endpoint->TDInUseCount + urb->CommonTransfer.Hca.HcdTDCount > 3) {
+        if (Endpoint->TDInUseCount + urb->CommonTransfer.Hca.HcdTDCount > INTERRUPT_ENDPOINT_TDS) {
             break;
         }
         Endpoint->PendingUrbHeadP = urb->CommonTransfer.Hca.HcdUrbLink;
@@ -170,9 +172,7 @@ extern "C" void __fastcall OHCD_fProgramControlTransfer(OHCD_DEVICE_EXTENSION *D
 
 // Address: 0x001C3618
 // Status: matching
-// Number of TDs an URB needs: one per maximum-size packet, plus setup, status and
-// tail TDs for a control transfer. The 11-bit packet size is read into a USHORT
-// local before the length test, as in the original.
+// One for each packet, and those of the other stages.
 extern "C" USHORT __fastcall OHCD_fGetTDsRequired(URB *Urb, OHCD_ENDPOINT *Endpoint)
 {
     USHORT numTDsRequired = 0;
@@ -184,8 +184,8 @@ extern "C" USHORT __fastcall OHCD_fGetTDsRequired(URB *Urb, OHCD_ENDPOINT *Endpo
             numTDsRequired++;
         }
     }
-    if (Endpoint->EndpointType == 0) {
-        numTDsRequired += 3;
+    if (Endpoint->EndpointType == USB_ENDPOINT_TYPE_CONTROL) {
+        numTDsRequired += CONTROL_STAGE_TDS;
     }
     return numTDsRequired;
 }
@@ -212,36 +212,36 @@ extern "C" void __fastcall OHCD_fProgramTransfer(OHCD_DEVICE_EXTENSION *DeviceEx
 
     Endpoint->QueuedUrbCount--;
     Endpoint->ProgrammedUrbCount++;
-    Urb->CommonTransfer.Hca.HcdUrbFlags = (Urb->CommonTransfer.Hca.HcdUrbFlags & ~2) | 4;
+    Urb->CommonTransfer.Hca.HcdUrbFlags = (Urb->CommonTransfer.Hca.HcdUrbFlags & ~OHCD_URB_FLAG_QUEUED) | OHCD_URB_FLAG_PROGRAMMED;
     if (Endpoint->HcEndpointDescriptor.TailP != 0) {
         td = OHCD_PoolTDFromPhysicalAddress(Endpoint->HcEndpointDescriptor.TailP);
     } else {
         td = OHCD_PoolAllocateTD(hostControllerNumber);
-        Endpoint->HcEndpointDescriptor.HeadPHaltCarry = (td->PhysicalAddress & ~0xF) | (Endpoint->HcEndpointDescriptor.HeadPHaltCarry & 0xF);
+        OHCI_SET_HEADP(&Endpoint->HcEndpointDescriptor, td->PhysicalAddress);
     }
     {
         OHCD_TRANSFER_DESCRIPTOR *firstTD = td;
         OHCD_TRANSFER_DESCRIPTOR *setupBuffer;
 
-        if (Endpoint->EndpointType == 0) {
-            setupBuffer = OHCD_PoolAllocateTD(0xFE - hostControllerNumber);
+        if (Endpoint->EndpointType == USB_ENDPOINT_TYPE_CONTROL) {
+            setupBuffer = OHCD_PoolAllocateTD(SETUP_BUFFER_OWNER(hostControllerNumber));
             ((ULONG *)setupBuffer)[0] = *(ULONG *)&Urb->ControlTransfer.SetupPacket;
             ((ULONG *)setupBuffer)[1] = *((ULONG *)&Urb->ControlTransfer.SetupPacket + 1);
             td = OHCD_PoolAllocateTD(hostControllerNumber);
-            dataToggle = 2;
-            firstTD->HcTransferDescriptor.ConditionCode = 0xE;
+            dataToggle = OHCI_TOGGLE_DATA0;
+            firstTD->HcTransferDescriptor.ConditionCode = OHCI_CC_NOT_ACCESSED;
             firstTD->HcTransferDescriptor.ErrorCount = 0;
-            firstTD->HcTransferDescriptor.DataToggle = 2;
-            firstTD->HcTransferDescriptor.DelayInterrupt = 7;
+            firstTD->HcTransferDescriptor.DataToggle = OHCI_TOGGLE_DATA0;
+            firstTD->HcTransferDescriptor.DelayInterrupt = OHCI_NO_INTERRUPT;
             firstTD->HcTransferDescriptor.Direction_PID = USB_TRANSFER_DIRECTION_SETUP;
             firstTD->HcTransferDescriptor.BufferRounding = 0;
             firstTD->HcTransferDescriptor.CurrentBufferPointer = setupBuffer->PhysicalAddress;
             firstTD->HcTransferDescriptor.NextTD = td->PhysicalAddress;
-            firstTD->HcTransferDescriptor.BufferEnd = setupBuffer->PhysicalAddress + 7;
+            firstTD->HcTransferDescriptor.BufferEnd = setupBuffer->PhysicalAddress + sizeof(USB_CONTROL_SETUP_PACKET) - 1;
             firstTD->Flags = 0;
             firstTD->Bytes = 0;
             firstTD->Endpoint = Endpoint;
-            firstTD->Type = 1;
+            firstTD->Type = OHCD_TD_TYPE_SETUP;
             firstTD->Urb = Urb;
         }
     }
@@ -280,12 +280,12 @@ extern "C" void __fastcall OHCD_fProgramTransfer(OHCD_DEVICE_EXTENSION *DeviceEx
                 }
                 td->HcTransferDescriptor.BufferEnd = currentPa - 1;
                 td->Flags = 0;
-                td->Type = 0;
+                td->Type = OHCD_TD_TYPE_DATA;
                 td->HcTransferDescriptor.BufferRounding = 0;
-                td->HcTransferDescriptor.ConditionCode = 0xE;
+                td->HcTransferDescriptor.ConditionCode = OHCI_CC_NOT_ACCESSED;
                 dataToggle ^= 1;
                 td->HcTransferDescriptor.DataToggle = dataToggle;
-                td->HcTransferDescriptor.DelayInterrupt = 7;
+                td->HcTransferDescriptor.DelayInterrupt = OHCI_NO_INTERRUPT;
                 td->Endpoint = Endpoint;
                 td->HcTransferDescriptor.Direction_PID = Urb->CommonTransfer.TransferDirection;
                 td->HcTransferDescriptor.ErrorCount = 0;
@@ -301,39 +301,39 @@ extern "C" void __fastcall OHCD_fProgramTransfer(OHCD_DEVICE_EXTENSION *DeviceEx
             previousTD->HcTransferDescriptor.BufferRounding = 1;
         }
     }
-    if (Endpoint->EndpointType == 0) {
+    if (Endpoint->EndpointType == USB_ENDPOINT_TYPE_CONTROL) {
         td->HcTransferDescriptor.BufferRounding = 0;
         td->HcTransferDescriptor.Direction_PID = Urb->CommonTransfer.TransferDirection == USB_TRANSFER_DIRECTION_IN ?
             USB_TRANSFER_DIRECTION_OUT : USB_TRANSFER_DIRECTION_IN;
         td->HcTransferDescriptor.DelayInterrupt = Urb->CommonTransfer.InterruptDelay;
-        td->HcTransferDescriptor.DataToggle = 3;
-        td->HcTransferDescriptor.ConditionCode = 0xE;
+        td->HcTransferDescriptor.DataToggle = OHCI_TOGGLE_DATA1;
+        td->HcTransferDescriptor.ConditionCode = OHCI_CC_NOT_ACCESSED;
         td->HcTransferDescriptor.ErrorCount = 0;
         td->HcTransferDescriptor.CurrentBufferPointer = 0;
         td->HcTransferDescriptor.BufferEnd = 0;
         previousTD = td;
         td->Endpoint = Endpoint;
-        td->Flags = 2;
+        td->Flags = OHCD_TD_FLAG_LAST;
         td->Bytes = 0;
-        td->Type = 2;
+        td->Type = OHCD_TD_TYPE_STATUS;
         td->Urb = Urb;
         td = OHCD_PoolAllocateTD(hostControllerNumber);
         previousTD->HcTransferDescriptor.NextTD = td->PhysicalAddress;
     } else {
         previousTD->HcTransferDescriptor.DelayInterrupt = Urb->CommonTransfer.InterruptDelay;
-        previousTD->Flags = 2;
+        previousTD->Flags = OHCD_TD_FLAG_LAST;
     }
-    td->Type = 3;
+    td->Type = OHCD_TD_TYPE_DUMMY;
     Urb->CommonTransfer.Hca.HcdOriginalLength = (USHORT)Urb->CommonTransfer.TransferBufferLength;
     Urb->CommonTransfer.TransferBufferLength = 0;
     Endpoint->HcEndpointDescriptor.TailP = td->PhysicalAddress;
     if (Endpoint->PendingPauseCount == 0) {
         Endpoint->HcEndpointDescriptor.Control.Skip = 0;
     }
-    if (Endpoint->EndpointType == 0) {
-        DeviceExtension->OperationalRegisters->HcCommandStatus.ul = 2;
-    } else if (Endpoint->EndpointType == 2) {
-        DeviceExtension->OperationalRegisters->HcCommandStatus.ul = 4;
+    if (Endpoint->EndpointType == USB_ENDPOINT_TYPE_CONTROL) {
+        DeviceExtension->OperationalRegisters->HcCommandStatus.ul = HC_CMD_CONTROL_LIST_FILLED;
+    } else if (Endpoint->EndpointType == USB_ENDPOINT_TYPE_BULK) {
+        DeviceExtension->OperationalRegisters->HcCommandStatus.ul = HC_CMD_BULK_LIST_FILLED;
     }
 }
 
@@ -343,7 +343,7 @@ extern "C" ULONG __fastcall OHCD_fMapTransfer(PVOID *CurrentVa, ULONG *BytesRema
 {
     ULONG physical = MmGetPhysicalAddress(*CurrentVa);
 
-    *BytesMapped = 0x1000 - ((ULONG)*CurrentVa & 0xFFF);
+    *BytesMapped = OHCI_PAGE_SIZE - ((ULONG)*CurrentVa & (OHCI_PAGE_SIZE - 1));
     if (*BytesMapped > *BytesRemaining) {
         *BytesMapped = *BytesRemaining;
     }

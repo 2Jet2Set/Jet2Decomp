@@ -32,9 +32,9 @@ extern "C" void __stdcall OHCD_DevSysTakeControl(OHCD_DEVICE_EXTENSION *DeviceEx
         while (registers->HcControl.InterruptRouting) {
         }
     } else {
-        if (control.HostControllerFunctionalState != HC_OPSTATE_USB_RESET
-            && control.HostControllerFunctionalState != HC_OPSTATE_USB_OPERATIONAL) {
-            control.HostControllerFunctionalState = HC_OPSTATE_USB_RESUME;
+        if (control.HostControllerFunctionalState != HCFS_USB_RESET
+            && control.HostControllerFunctionalState != HCFS_USB_OPERATIONAL) {
+            control.HostControllerFunctionalState = HCFS_USB_RESUME;
             registers->HcControl.ul = control.ul;
             interval.QuadPart = -200000;
             KeDelayExecutionThread(KernelMode, FALSE, &interval);

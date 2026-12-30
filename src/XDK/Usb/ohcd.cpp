@@ -1,12 +1,17 @@
 // CompileFlags: /O1giy /Gz /Gy
-/* OHCD ohcd.c: request dispatch of the OHCI host controller driver (open, close,
-   abort, cancel and pause of endpoints, endpoint state).
-   Hand decompiled from the 4134 XBE; names, layouts and signatures from the XDK
-   4361 debug library. Endpoint Flags: 0x10 closing, 0x20 paused (skip set), 0x40
-   paused while an interrupt was pending. Urb Hca flags: 1 cancelled, 2 queued
-   but not yet programmed, 4 programmed. */
+/* The requests as they come to the host controller driver: the controller is set up, and
+   endpoints are opened, closed, aborted and asked for their state. An endpoint is paused
+   before anything is taken back that the controller may be reading. */
 #include "segments.h"
 #include "ohcd.h"
+
+/* Where the console has the controller */
+#define USB_REGISTER_BASE               0xFED00000
+#define USB_REGISTER_LENGTH             0x1000
+#define USB_BUS_INTERRUPT_LEVEL         1
+
+#define OHCD_INTERRUPTS                 (HC_INT_MASTER_INTERRUPT_ENABLE | HC_INT_SCHEDULING_OVERRUN | \
+    HC_INT_WRITEBACK_DONE_HEAD | HC_INT_UNRECOVERABLE_ERROR | HC_INT_FRAME_NUMBER_OVERFLOW)
 
 #pragma code_seg(".XPPCINIT")
 // Address: 0x001BD0FC
@@ -24,10 +29,10 @@ extern "C" void __stdcall HCD_EnumHardware(void)
 
     if (XboxHardwareInfo->McpRevision != 0xA1) {
         pciDevice.ResourceData.Address[0].Type = CmResourceTypeMemory;
-        pciDevice.ResourceData.Address[0].u.Memory.Length = 0x1000;
-        pciDevice.ResourceData.Address[0].u.Memory.TranslatedAddress = (PVOID)0xFED00000;
-        pciDevice.ResourceData.Interrupt.Vector = HalGetInterruptVector(1, &pciDevice.ResourceData.Interrupt.Irql);
-        USBD_NewHostController(&pciDevice, 0x4D0);
+        pciDevice.ResourceData.Address[0].u.Memory.Length = USB_REGISTER_LENGTH;
+        pciDevice.ResourceData.Address[0].u.Memory.TranslatedAddress = (PVOID)USB_REGISTER_BASE;
+        pciDevice.ResourceData.Interrupt.Vector = HalGetInterruptVector(USB_BUS_INTERRUPT_LEVEL, &pciDevice.ResourceData.Interrupt.Irql);
+        USBD_NewHostController(&pciDevice, sizeof(OHCD_DEVICE_EXTENSION));
     }
 }
 
@@ -48,20 +53,22 @@ extern "C" LONG __stdcall HCD_NewHostController(PVOID HcdExtension, UCHAR HostCo
     OHCD_DevSysCheckHardware(deviceExtension);
     OHCD_DevSysTakeControl(deviceExtension);
     registers = (volatile OHCI_OPERATIONAL_REGISTERS *)deviceExtension->OperationalRegisters;
-    registers->HcRhDescriptorA.ul = 0x1200;
+    registers->HcRhDescriptorA.ul = HC_RHA_NO_POWER_SWITCH | HC_RHA_NO_OVER_CURRENT_PROTECTION;
     registers->HcRhDescriptorB.ul = 0;
-    registers->HcRhStatus.ul = 0x80000000;
+    registers->HcRhStatus.ul = HC_RHS_CLEAR_REMOTE_WAKEUP_ENABLE;
     KeInitializeDpc(&deviceExtension->IsrDpc, OHCD_IsrDpc, deviceExtension);
     deviceExtension->HCCA = OHCD_PoolGetHcca((UCHAR)HostControllerNumber);
     HcCommandStatus.ul = registers->HcCommandStatus.ul;
     oldIrql = KeRaiseIrqlToDpcLevel();
-    registers->HcCommandStatus.ul = HcCommandStatus.ul | 1;
+    registers->HcCommandStatus.ul = HcCommandStatus.ul | HC_CMD_HOST_CONTROLLER_RESET;
     KeStallExecutionProcessor(10);
     OHCD_ScheduleInitialize(deviceExtension);
-    registers->HcControl.ul = 0xBE;
+    registers->HcControl.ul = HC_CTL_USB_OPERATIONAL | HC_CTL_THREE_CONTROL_PER_BULK |
+                              HC_CTL_PERIODIC_LIST_ENABLE | HC_CTL_ISOCHRONOUS_ENABLE |
+                              HC_CTL_CONTROL_LIST_ENABLE | HC_CTL_BULK_LIST_ENABLE;
     interval.ul = registers->HcFmInterval.ul;
-    interval.FrameInterval = 0x2EDF;
-    interval.FullSpeedMaximumPacketSize = 0x2778;
+    interval.FrameInterval = FRAME_BIT_TIMES - 1;
+    interval.FullSpeedMaximumPacketSize = TOTAL_BANDWIDTH;
     interval.FrameIntervalToggle ^= 1;
     registers->HcFmInterval.ul = interval.ul;
     KeLowerIrql(oldIrql);
@@ -73,9 +80,9 @@ extern "C" LONG __stdcall HCD_NewHostController(PVOID HcdExtension, UCHAR HostCo
     deviceExtension->ShutdownRegistration.ListEntry.Blink = &deviceExtension->ShutdownRegistration.ListEntry;
     deviceExtension->ShutdownRegistration.ListEntry.Flink = &deviceExtension->ShutdownRegistration.ListEntry;
     HalRegisterShutdownNotification(&deviceExtension->ShutdownRegistration, TRUE);
-    registers->HcInterruptEnable = 0x80000033;
+    registers->HcInterruptEnable = OHCD_INTERRUPTS;
     OHCD_RootHubInitialize(deviceExtension);
-    return 0;
+    return USBD_STATUS_SUCCESS;
 }
 #pragma code_seg(".XPPCODE")
 
@@ -146,21 +153,21 @@ extern "C" LONG __stdcall HCD_CancelRequest(PVOID HcdDeviceExtension, URB *Urb)
     LONG status;
     KIRQL oldIrql;
 
-    if (Urb->CommonTransfer.Hca.HcdUrbFlags & 1) {
+    if (Urb->CommonTransfer.Hca.HcdUrbFlags & OHCD_URB_FLAG_CANCELING) {
         return USBD_STATUS_CANCELING;
     }
     oldIrql = KeRaiseIrqlToDpcLevel();
     endpoint = (OHCD_ENDPOINT *)Urb->CommonTransfer.EndpointHandle;
-    if (!(endpoint->Flags & 0x10)) {
-        if (Urb->CommonTransfer.Hca.HcdUrbFlags & 2) {
+    if (!(endpoint->Flags & OHCD_ENDPOINT_FLAG_CLOSING)) {
+        if (Urb->CommonTransfer.Hca.HcdUrbFlags & OHCD_URB_FLAG_QUEUED) {
             switch (endpoint->EndpointType) {
-            case 0:
+            case USB_ENDPOINT_TYPE_CONTROL:
                 OHCD_fDequeueControlTransfer(deviceExtension, Urb);
                 break;
-            case URB_FUNCTION_OPEN_ENDPOINT:
+            case USB_ENDPOINT_TYPE_BULK:
                 OHCD_fDequeueBulkTransfer(deviceExtension, Urb);
                 break;
-            case 3:
+            case USB_ENDPOINT_TYPE_INTERRUPT:
                 OHCD_fDequeueInterruptTransfer(endpoint, Urb);
                 break;
             default:
@@ -168,13 +175,13 @@ extern "C" LONG __stdcall HCD_CancelRequest(PVOID HcdDeviceExtension, URB *Urb)
                 goto done;
             }
             endpoint->QueuedUrbCount--;
-            Urb->CommonTransfer.Hca.HcdUrbFlags |= 1;
+            Urb->CommonTransfer.Hca.HcdUrbFlags |= OHCD_URB_FLAG_CANCELING;
             Urb->Header.Status = USBD_STATUS_CANCELED;
             USBD_CompleteRequest(Urb);
             status = 0;
             goto done;
         }
-        Urb->CommonTransfer.Hca.HcdUrbFlags |= 1;
+        Urb->CommonTransfer.Hca.HcdUrbFlags |= OHCD_URB_FLAG_CANCELING;
         Urb->CommonTransfer.Hca.HcdUrbLink = deviceExtension->PendingCancels;
         deviceExtension->PendingCancels = Urb;
         OHCD_fPauseEndpoint(deviceExtension, endpoint);
@@ -207,10 +214,10 @@ extern "C" LONG __fastcall OHCD_fOpenEndpoint(OHCD_DEVICE_EXTENSION *DeviceExten
         endpoint->Bandwidth = USBD_CalculateUsbBandwidth(Urb->OpenEndpoint.MaxPacketSize, endpoint->EndpointType, Urb->OpenEndpoint.LowSpeed);
         endpoint->HcEndpointDescriptor.Control.FunctionAddress = Urb->OpenEndpoint.FunctionAddress;
         endpoint->HcEndpointDescriptor.Control.EndpointAddress = Urb->OpenEndpoint.EndpointAddress;
-        if (endpoint->EndpointType == 0) {
-            endpoint->HcEndpointDescriptor.Control.Direction = 0;
+        if (endpoint->EndpointType == USB_ENDPOINT_TYPE_CONTROL) {
+            endpoint->HcEndpointDescriptor.Control.Direction = OHCI_DIRECTION_FROM_TD;
         } else {
-            endpoint->HcEndpointDescriptor.Control.Direction = (Urb->OpenEndpoint.EndpointAddress & 0x80) ? 2 : 1;
+            endpoint->HcEndpointDescriptor.Control.Direction = (Urb->OpenEndpoint.EndpointAddress & USB_ENDPOINT_DIRECTION_MASK) ? OHCI_DIRECTION_IN : OHCI_DIRECTION_OUT;
         }
         endpoint->HcEndpointDescriptor.Control.Speed = Urb->OpenEndpoint.LowSpeed & 1;
         endpoint->HcEndpointDescriptor.Control.Skip = 1;
@@ -221,14 +228,14 @@ extern "C" LONG __fastcall OHCD_fOpenEndpoint(OHCD_DEVICE_EXTENSION *DeviceExten
         endpoint->HcEndpointDescriptor.TailP = 0;
         if (Urb->OpenEndpoint.DataToggleBits != NULL) {
             ULONG mask = 1 << endpoint->HcEndpointDescriptor.Control.EndpointAddress;
-            if (endpoint->HcEndpointDescriptor.Control.Direction == 2) {
+            if (endpoint->HcEndpointDescriptor.Control.Direction == OHCI_DIRECTION_IN) {
                 mask <<= 16;
             }
             if (*Urb->OpenEndpoint.DataToggleBits & mask) {
-                endpoint->HcEndpointDescriptor.HeadPHaltCarry = 2;
+                endpoint->HcEndpointDescriptor.HeadPHaltCarry = OHCI_ED_TOGGLE_CARRY;
             }
         }
-        if (endpoint->EndpointType != 0 && endpoint->EndpointType != 2) {
+        if (endpoint->EndpointType != USB_ENDPOINT_TYPE_CONTROL && endpoint->EndpointType != USB_ENDPOINT_TYPE_BULK) {
             status = OHCD_ScheduleAddEndpointPeriodic(DeviceExtension, endpoint);
         } else {
             OHCD_ScheduleAddEndpointControlOrBulk(DeviceExtension, endpoint);
@@ -252,9 +259,9 @@ extern "C" LONG __fastcall OHCD_fCloseEndpoint(OHCD_DEVICE_EXTENSION *DeviceExte
     KIRQL oldIrql;
 
     oldIrql = KeRaiseIrqlToDpcLevel();
-    endpoint->Flags |= 0x10;
+    endpoint->Flags |= OHCD_ENDPOINT_FLAG_CLOSING;
     OHCD_fCancelQueuedUrbs(DeviceExtension, endpoint);
-    if (endpoint->EndpointType != 0 && endpoint->EndpointType != 2) {
+    if (endpoint->EndpointType != USB_ENDPOINT_TYPE_CONTROL && endpoint->EndpointType != USB_ENDPOINT_TYPE_BULK) {
         OHCD_ScheduleRemoveEndpointPeriodic(DeviceExtension, endpoint);
     } else {
         OHCD_ScheduleRemoveEndpointControlOrBulk(DeviceExtension, endpoint);
@@ -271,11 +278,11 @@ extern "C" LONG __fastcall OHCD_fCloseEndpoint(OHCD_DEVICE_EXTENSION *DeviceExte
 extern "C" LONG __fastcall OHCD_fGetEndpointState(OHCD_DEVICE_EXTENSION *DeviceExtension, URB *Urb)
 {
     OHCD_ENDPOINT *endpoint = (OHCD_ENDPOINT *)Urb->GetSetEndpointState.EndpointHandle;
-    ULONG state = endpoint->HcEndpointDescriptor.HeadPHaltCarry & 1;
+    ULONG state = endpoint->HcEndpointDescriptor.HeadPHaltCarry & OHCI_ED_HALTED;
 
     Urb->GetSetEndpointState.EndpointState = state;
     if (endpoint->QueuedUrbCount != 0 || endpoint->ProgrammedUrbCount != 0) {
-        Urb->GetSetEndpointState.EndpointState = state | 2;
+        Urb->GetSetEndpointState.EndpointState = state | USBD_ENDPOINT_TRANSFERS_QUEUED;
     }
     return 0;
 }
@@ -287,16 +294,16 @@ extern "C" LONG __fastcall OHCD_fSetEndpointState(OHCD_DEVICE_EXTENSION *DeviceE
     OHCD_ENDPOINT *endpoint = (OHCD_ENDPOINT *)Urb->GetSetEndpointState.EndpointHandle;
     ULONG state = Urb->GetSetEndpointState.EndpointState;
 
-    if (state & 4) {
-        endpoint->HcEndpointDescriptor.HeadPHaltCarry &= ~2;
+    if (state & USBD_ENDPOINT_RESET_DATA_TOGGLE) {
+        endpoint->HcEndpointDescriptor.HeadPHaltCarry &= ~OHCI_ED_TOGGLE_CARRY;
     }
-    if (state & 8) {
-        endpoint->HcEndpointDescriptor.HeadPHaltCarry |= 2;
+    if (state & USBD_ENDPOINT_SET_DATA_TOGGLE) {
+        endpoint->HcEndpointDescriptor.HeadPHaltCarry |= OHCI_ED_TOGGLE_CARRY;
     }
-    if (!(state & 1)) {
+    if (!(state & USBD_ENDPOINT_HALTED)) {
         ULONG head = endpoint->HcEndpointDescriptor.HeadPHaltCarry;
-        if (head & 1) {
-            head &= ~1;
+        if (head & OHCI_ED_HALTED) {
+            head &= ~OHCI_ED_HALTED;
             endpoint->HcEndpointDescriptor.HeadPHaltCarry = head;
         }
     }
@@ -399,15 +406,15 @@ extern "C" void __fastcall OHCD_fCancelQueuedUrbs(OHCD_DEVICE_EXTENSION *DeviceE
 
     if (Endpoint->QueuedUrbCount != 0) {
         switch (Endpoint->EndpointType) {
-        case 0:
+        case USB_ENDPOINT_TYPE_CONTROL:
             head = &DeviceExtension->ControlUrbHeadP;
             tail = &DeviceExtension->ControlUrbTailP;
             break;
-        case URB_FUNCTION_OPEN_ENDPOINT:
+        case USB_ENDPOINT_TYPE_BULK:
             head = &DeviceExtension->BulkUrbHeadP;
             tail = &DeviceExtension->BulkUrbTailP;
             break;
-        case 3:
+        case USB_ENDPOINT_TYPE_INTERRUPT:
             head = &Endpoint->PendingUrbHeadP;
             tail = &Endpoint->PendingUrbTailP;
             break;
@@ -435,15 +442,15 @@ extern "C" void __fastcall OHCD_fCancelQueuedUrbs(OHCD_DEVICE_EXTENSION *DeviceE
 extern "C" void __fastcall OHCD_fPauseEndpoint(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint)
 {
     Endpoint->PendingPauseCount++;
-    if (!(Endpoint->Flags & 0x20)) {
+    if (!(Endpoint->Flags & OHCD_ENDPOINT_FLAG_PAUSING)) {
         Endpoint->HcEndpointDescriptor.Control.Skip = 1;
         Endpoint->PauseFrame = OHCD_Get32BitFrameNumber(DeviceExtension) + 1;
         if (DeviceExtension->IsrDpc_Context.InterruptsSignaled != 0) {
-            Endpoint->Flags |= 0x40;
+            Endpoint->Flags |= OHCD_ENDPOINT_FLAG_DELAY_PAUSE;
         }
-        DeviceExtension->OperationalRegisters->HcInterruptStatus = 4;
-        DeviceExtension->OperationalRegisters->HcInterruptEnable = 4;
-        Endpoint->Flags |= 0x20;
+        DeviceExtension->OperationalRegisters->HcInterruptStatus = HC_INT_START_OF_FRAME;
+        DeviceExtension->OperationalRegisters->HcInterruptEnable = HC_INT_START_OF_FRAME;
+        Endpoint->Flags |= OHCD_ENDPOINT_FLAG_PAUSING;
     }
 }
 
@@ -451,10 +458,11 @@ extern "C" void __fastcall OHCD_fPauseEndpoint(OHCD_DEVICE_EXTENSION *DeviceExte
 // Status: matching
 extern "C" void __stdcall OHCD_ShutDown(HAL_SHUTDOWN_REGISTRATION *ShutdownRegistration)
 {
-    OHCD_DEVICE_EXTENSION *deviceExtension = (OHCD_DEVICE_EXTENSION *)((UCHAR *)ShutdownRegistration - 0x4C0);
+    OHCD_DEVICE_EXTENSION *deviceExtension = CONTAINING_RECORD(ShutdownRegistration, OHCD_DEVICE_EXTENSION, ShutdownRegistration);
     KIRQL oldIrql = KfRaiseIrql(OHCD_InterruptObject[deviceExtension->HostControllerNumber].Irql);
 
-    deviceExtension->OperationalRegisters->HcInterruptDisable = 0x80000033;
-    deviceExtension->OperationalRegisters->HcControl.ul = 2;
+    deviceExtension->OperationalRegisters->HcInterruptDisable = OHCD_INTERRUPTS;
+    /* every list stops, and the bus goes into reset */
+    deviceExtension->OperationalRegisters->HcControl.ul = HC_CTL_THREE_CONTROL_PER_BULK;
     KeLowerIrql(oldIrql);
 }

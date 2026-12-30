@@ -19,9 +19,8 @@
 /* What a node and the busiest path below it take of a frame */
 #define SUBTREE_BANDWIDTH(Node) ((Node)->Bandwidth + (Node)->BandwidthChildren)
 
-/* Bit times of a frame of 12000 */
-#define FRAME_BIT_TIMES         12000
-#define TOTAL_BANDWIDTH         10104
+/* Of the bit times of a frame, what the periodic endpoints may use, and where their part begins
+   as the counter runs down */
 #define PERIODIC_BANDWIDTH      9076
 #define PERIODIC_START          10799
 

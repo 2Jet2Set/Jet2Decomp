@@ -59,11 +59,8 @@ typedef struct _OHCD_ISOCH_ENDPOINT {
 
 #define USBD_START_ISOCH_TRANSFER_ASAP  0x01
 
-#define ENDPOINT_TYPE_ISOCHRONOUS       1
-#define OHCI_DIRECTION_OUT              1
-#define OHCI_DIRECTION_IN               2
 #define OHCI_PSW_NOT_ACCESSED           0xE000
-#define OHCI_PAGE_MASK                  0xFFFFF000
+#define OHCI_PAGE_MASK                  (~(OHCI_PAGE_SIZE - 1))
 #define MAXIMUM_START_FRAMES_AHEAD      1024
 #define ONE_MILLISECOND                 (-10000)
 
@@ -94,22 +91,22 @@ extern "C" LONG __fastcall OHCD_fIsochOpenEndpoint(OHCD_DEVICE_EXTENSION *Device
 		endpoint = (POHCD_ISOCH_ENDPOINT)(transferDescriptors + maxBuffers);
 		endpoint->TransferDescriptors = transferDescriptors;
 		endpoint->PhysicalAddress = OHCD_PoolGetPhysicalAddress(endpoint);
-		endpoint->EndpointType = ENDPOINT_TYPE_ISOCHRONOUS;
+		endpoint->EndpointType = USB_ENDPOINT_TYPE_ISOCHRONOUS;
 		endpoint->PollingInterval = 1;
-		endpoint->Bandwidth = USBD_CalculateUsbBandwidth(Urb->IsochOpenEndpoint.MaxPacketSize, ENDPOINT_TYPE_ISOCHRONOUS, FALSE);
+		endpoint->Bandwidth = USBD_CalculateUsbBandwidth(Urb->IsochOpenEndpoint.MaxPacketSize, USB_ENDPOINT_TYPE_ISOCHRONOUS, FALSE);
 		endpoint->MaxAttachedBuffers = (UCHAR)maxBuffers;
 		endpoint->Flags = Urb->IsochOpenEndpoint.Flags & OHCD_ISOCH_FLAG_CIRCULAR;
 
 		endpoint->HcEndpointDescriptor.Control.FunctionAddress = Urb->IsochOpenEndpoint.FunctionAddress;
 		endpoint->HcEndpointDescriptor.Control.EndpointAddress = Urb->IsochOpenEndpoint.EndpointAddress;
-		endpoint->HcEndpointDescriptor.Control.Direction = (Urb->IsochOpenEndpoint.EndpointAddress & 0x80) ? OHCI_DIRECTION_IN : OHCI_DIRECTION_OUT;
+		endpoint->HcEndpointDescriptor.Control.Direction = (Urb->IsochOpenEndpoint.EndpointAddress & USB_ENDPOINT_DIRECTION_MASK) ? OHCI_DIRECTION_IN : OHCI_DIRECTION_OUT;
 		endpoint->HcEndpointDescriptor.Control.Speed = 0;
 		endpoint->HcEndpointDescriptor.Control.Skip = 1;
 		endpoint->HcEndpointDescriptor.Control.Format = 1;
 		endpoint->HcEndpointDescriptor.Control.MaximumPacketSize = Urb->IsochOpenEndpoint.MaxPacketSize;
 
 		physicalAddress = OHCD_PoolGetPhysicalAddress(endpoint->TransferDescriptors);
-		WRITE_HEADP(&endpoint->HcEndpointDescriptor, physicalAddress);
+		OHCI_SET_HEADP(&endpoint->HcEndpointDescriptor, physicalAddress);
 		endpoint->HcEndpointDescriptor.TailP = physicalAddress;
 
 		for (i = 0; i < maxBuffers; i++) {
@@ -203,7 +200,7 @@ extern "C" USBD_STATUS __fastcall OHCD_fIsochAttachBuffer(POHCD_DEVICE_EXTENSION
 		transferDescriptor->IsochTransferDescriptor.DelayInterrupt = Urb->IsochAttachBuffer.InterruptDelay;
 		transferDescriptor->IsochTransferDescriptor.FrameCount = buffer->FrameCount - 1;
 
-		start = offset = (ULONG)buffer->TransferBuffer & 0xFFF;
+		start = offset = (ULONG)buffer->TransferBuffer & (OHCI_PAGE_SIZE - 1);
 		for (i = 0; i < buffer->FrameCount; i++) {
 			transferDescriptor->IsochTransferDescriptor.Offset_PSW[i] = (USHORT)(offset | OHCI_PSW_NOT_ACCESSED);
 			offset += buffer->Pattern[i];

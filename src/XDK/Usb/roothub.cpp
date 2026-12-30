@@ -1,12 +1,12 @@
 // CompileFlags: /O1giy /Gz /Gy
-/* OHCD roothub.c: the OHCI root hub (port reset and disable, hot plug detection).
-   Hand decompiled from the 4134 XBE; names, layouts and signatures from the XDK
-   4361 debug library. The release build leaves the unused half of the local port
-   status dword uninitialised when it writes the port status register (the
-   original defect is reproduced: PortStatus is set, PortStatusChange is whatever
-   the stack held). */
+/* The controller's own hub: its ports are reset and disabled, and what is plugged in or out
+   is told to the bus driver. The port status register is written through a local of which only
+   the lower half is set, so that the upper half is what the stack held (original defect). */
 #include "segments.h"
 #include "ohcd.h"
+
+/* in units of 100 ns, relative */
+#define PORT_RESET_TIMEOUT              (-1000000)
 
 typedef struct _OHCD_PORT_INFO { USHORT PortsConnectionChanged; USHORT PortsConnected; } OHCD_PORT_INFO;
 extern "C" void __fastcall OHCD_RootHubProcessHotPlug(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_PORT_INFO *PortInfo);
@@ -26,7 +26,7 @@ extern "C" void __fastcall OHCD_RootHubInitialize(OHCD_DEVICE_EXTENSION *DeviceE
 
     KeInitializeTimerEx(&DeviceExtension->RootHubObject.ResetTimeoutTimer, NotificationTimer);
     KeInitializeDpc(&DeviceExtension->RootHubObject.ResetTimeoutDPC, OHCD_RootHubResetDpc, DeviceExtension);
-    DeviceExtension->RootHubObject.NumberOfPorts = 4;
+    DeviceExtension->RootHubObject.NumberOfPorts = OHCD_ROOT_HUB_PORTS;
     rhStatus.ul = registers->HcRhStatus.ul;
     rhStatus.HubStatus = 0;
     registers->HcRhStatus.ul = rhStatus.ul;
@@ -36,14 +36,14 @@ extern "C" void __fastcall OHCD_RootHubInitialize(OHCD_DEVICE_EXTENSION *DeviceE
         HC_RH_PORT_STATUS rhPortStatus;
 
         rhPortStatus.ul = registers->HcRhPortStatus[port].ul;
-        if (rhPortStatus.PortStatus & 1) {
+        if (rhPortStatus.PortStatus & HC_PORT_CONNECTED) {
             portInfo.PortsConnected |= (USHORT)mask;
             portInfo.PortsConnectionChanged |= (USHORT)mask;
         }
         rhPortStatus.PortStatus = 0;
         registers->HcRhPortStatus[port].ul = rhPortStatus.ul;
     }
-    registers->HcInterruptEnable = 0x40;
+    registers->HcInterruptEnable = HC_INT_ROOT_HUB_STATUS_CHANGE;
     oldIrql = KeRaiseIrqlToDpcLevel();
     OHCD_RootHubProcessHotPlug(DeviceExtension, &portInfo);
     KeLowerIrql(oldIrql);
@@ -72,7 +72,7 @@ extern "C" void __fastcall OHCD_RootHubProcessInterrupt(OHCD_DEVICE_EXTENSION *D
         HC_RH_PORT_STATUS rhPortStatus;
 
         rhPortStatus.ul = registers->HcRhPortStatus[port].ul;
-        if (rhPortStatus.PortStatusChange & 0x10) {
+        if (rhPortStatus.PortStatusChange & HC_PORT_RESET_CHANGE) {
             void (__stdcall *proc)(LONG, PVOID) = DeviceExtension->RootHubObject.ResetComplete;
             PVOID context = DeviceExtension->RootHubObject.ResetContext;
 
@@ -80,12 +80,13 @@ extern "C" void __fastcall OHCD_RootHubProcessInterrupt(OHCD_DEVICE_EXTENSION *D
                 KeCancelTimer(&DeviceExtension->RootHubObject.ResetTimeoutTimer);
                 DeviceExtension->RootHubObject.ResetComplete = NULL;
                 DeviceExtension->RootHubObject.ResetContext = NULL;
-                proc((rhPortStatus.ul & 0x200) << 15, context);
+                /* USBD_STATUS_SUCCESS, or USBD_STATUS_LOWSPEED from the port's bit */
+                proc((rhPortStatus.ul & HC_PORT_LOW_SPEED) << 15, context);
             }
         }
-        if (rhPortStatus.PortStatusChange & 1) {
+        if (rhPortStatus.PortStatusChange & HC_PORT_CONNECT_CHANGE) {
             portInfo.PortsConnectionChanged |= (USHORT)mask;
-            if (rhPortStatus.PortStatus & 1) {
+            if (rhPortStatus.PortStatus & HC_PORT_CONNECTED) {
                 portInfo.PortsConnected |= (USHORT)mask;
             }
         }
@@ -132,9 +133,9 @@ extern "C" void __stdcall HCD_ResetRootHubPort(PVOID HcdDeviceExtension, ULONG P
 
     deviceExtension->RootHubObject.ResetComplete = ResetCompleteProc;
     deviceExtension->RootHubObject.ResetContext = CompleteContext;
-    rhPortStatus.PortStatus = 0x10;
+    rhPortStatus.PortStatus = HC_PORT_SET_RESET;
     deviceExtension->OperationalRegisters->HcRhPortStatus[PortNumber - 1].ul = rhPortStatus.ul;
-    due.QuadPart = -1000000;
+    due.QuadPart = PORT_RESET_TIMEOUT;
     KeSetTimer(&deviceExtension->RootHubObject.ResetTimeoutTimer, due, &deviceExtension->RootHubObject.ResetTimeoutDPC);
 }
 
@@ -145,7 +146,7 @@ extern "C" void __stdcall HCD_DisableRootHubPort(PVOID HcdExtension, ULONG PortN
     OHCD_DEVICE_EXTENSION *deviceExtension = (OHCD_DEVICE_EXTENSION *)HcdExtension;
     HC_RH_PORT_STATUS rhPortStatus;
 
-    rhPortStatus.PortStatus = 1;
+    rhPortStatus.PortStatus = HC_PORT_CLEAR_ENABLE;
     deviceExtension->OperationalRegisters->HcRhPortStatus[PortNumber - 1].ul = rhPortStatus.ul;
 }
 

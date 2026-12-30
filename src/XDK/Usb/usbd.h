@@ -29,8 +29,11 @@ typedef union _PNP_CLASS_ID {
 #define USB_INTERFACE_DESCRIPTOR_TYPE             0x04
 #define USB_DEVICE_CLASS_HUB                      0x09
 #define USB_ENDPOINT_TYPE_CONTROL                 0x00
+#define USB_ENDPOINT_TYPE_ISOCHRONOUS             0x01
 #define USB_ENDPOINT_TYPE_BULK                    0x02
 #define USB_ENDPOINT_TYPE_INTERRUPT               0x03
+/* the bit of an endpoint's address that is set for IN */
+#define USB_ENDPOINT_DIRECTION_MASK               0x80
 #define USB_REQUEST_GET_STATUS                    0x00
 #define USB_REQUEST_CLEAR_FEATURE                 0x01
 #define USB_REQUEST_SET_FEATURE                   0x03
@@ -109,8 +112,12 @@ typedef LONG USBD_STATUS;
 #define USB_TRANSFER_DIRECTION_OUT              0x01
 #define USB_TRANSFER_DIRECTION_IN               0x02
 
-/* a bit of the state that URB_FUNCTION_SET_ENDPOINT_STATE sets */
+/* The state of an endpoint: the first two are what URB_FUNCTION_GET_ENDPOINT_STATE answers, and
+   URB_FUNCTION_SET_ENDPOINT_STATE clears the halt unless the first is given */
+#define USBD_ENDPOINT_HALTED                    0x00000001
+#define USBD_ENDPOINT_TRANSFERS_QUEUED          0x00000002
 #define USBD_ENDPOINT_RESET_DATA_TOGGLE         0x00000004
+#define USBD_ENDPOINT_SET_DATA_TOGGLE           0x00000008
 
 #define USBD_DELAY_INTERRUPT_0_MS        0
 

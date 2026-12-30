@@ -6,37 +6,6 @@
 #include "segments.h"
 #include "ohcd.h"
 
-/* The bits of HcInterruptStatus and HcInterruptEnable */
-#define HC_INT_SCHEDULING_OVERRUN       0x00000001
-#define HC_INT_WRITEBACK_DONE_HEAD      0x00000002
-#define HC_INT_START_OF_FRAME           0x00000004
-#define HC_INT_FRAME_NUMBER_OVERFLOW    0x00000020
-#define HC_INT_ROOT_HUB_STATUS_CHANGE   0x00000040
-#define HC_INT_MASTER_INTERRUPT_ENABLE  0x80000000
-
-/* The bits of HcCommandStatus */
-#define HC_CMD_CONTROL_LIST_FILLED      0x00000002
-#define HC_CMD_BULK_LIST_FILLED         0x00000004
-
-#define OHCI_CC_NO_ERROR                0x0
-#define OHCI_CC_DATA_UNDERRUN           0x9
-
-/* the two low bits of HeadPHaltCarry */
-#define OHCI_ED_HALTED                  0x00000001
-#define OHCI_ED_TOGGLE_CARRY            0x00000002
-
-#define OHCI_DIRECTION_IN               2
-#define OHCI_PAGE_SIZE                  0x1000
-
-/* OHCD_TRANSFER_DESCRIPTOR's Type and Flags */
-#define OHCD_TD_TYPE_SETUP              1
-#define OHCD_TD_TYPE_STATUS             2
-#define OHCD_TD_FLAG_LAST               0x02
-
-/* HcdUrbFlags */
-#define OHCD_URB_FLAG_CANCELING         0x01
-#define OHCD_URB_FLAG_COMPLETED         0x08
-
 /* Lets the controller have the endpoint again once nothing waits for it to stand still. */
 #define RELEASE_PAUSE(Endpoint) \
 	if (--(Endpoint)->PendingPauseCount == 0) { \
@@ -219,15 +188,15 @@ extern "C" void __fastcall OHCD_fProcessFailedTD(OHCD_DEVICE_EXTENSION *DeviceEx
 		urb->Header.Status = USBD_STATUS_SUCCESS;
 		failed = FALSE;
 	} else {
-		if (TD->HcTransferDescriptor.ConditionCode == OHCI_CC_NOT_ACCESSED2) {
+		if (TD->HcTransferDescriptor.ConditionCode == OHCI_CC_CANCELED) {
 			urb->Header.Status = USBD_STATUS_CANCELED;
 		}
-		/* which the condition code then replaces (original defect) */
+		/* of a canceled request it is USBD_STATUS_CANCELED again */
 		urb->Header.Status = TD->HcTransferDescriptor.ConditionCode | USBD_STATUS_HALTED;
 	}
 
 	/* drop what is left of the request, but a short transfer still has its status stage */
-	nextTD = READ_HEADP(&endpoint->HcEndpointDescriptor);
+	nextTD = OHCI_GET_HEADP(&endpoint->HcEndpointDescriptor);
 	do {
 		last = TD->Flags & OHCD_TD_FLAG_LAST;
 		OHCD_PoolFreeTD(TD);
@@ -238,7 +207,7 @@ extern "C" void __fastcall OHCD_fProcessFailedTD(OHCD_DEVICE_EXTENSION *DeviceEx
 			break;
 		}
 	} while (!last);
-	WRITE_HEADP(&endpoint->HcEndpointDescriptor, TD->PhysicalAddress);
+	OHCI_SET_HEADP(&endpoint->HcEndpointDescriptor, TD->PhysicalAddress);
 
 	if (last) {
 		OHCD_fCompleteRequest(DeviceExtension, endpoint, urb);
@@ -323,7 +292,7 @@ extern "C" BOOLEAN __fastcall OHCD_fProcessCancelPendingList(POHCD_DEVICE_EXTENS
 			urb->CommonTransfer.Hca.HcdUrbLink = stillPending;
 			stillPending = urb;
 		} else {
-			ULONG currentP = READ_HEADP(&endpoint->HcEndpointDescriptor);
+			ULONG currentP = OHCI_GET_HEADP(&endpoint->HcEndpointDescriptor);
 			ULONG previousP = 0;
 			ULONG headP = currentP;
 			POHCD_TRANSFER_DESCRIPTOR td = OHCD_PoolTDFromPhysicalAddress(currentP);
@@ -335,12 +304,12 @@ extern "C" BOOLEAN __fastcall OHCD_fProcessCancelPendingList(POHCD_DEVICE_EXTENS
 			}
 
 			/* retire the request's descriptors as if the head stood at them */
-			WRITE_HEADP(&endpoint->HcEndpointDescriptor, td->HcTransferDescriptor.NextTD);
-			td->HcTransferDescriptor.ConditionCode = OHCI_CC_NOT_ACCESSED2;
+			OHCI_SET_HEADP(&endpoint->HcEndpointDescriptor, td->HcTransferDescriptor.NextTD);
+			td->HcTransferDescriptor.ConditionCode = OHCI_CC_CANCELED;
 			OHCD_fProcessDoneTD(DeviceExtension, td);
 			if (previousP != 0) {
-				OHCD_PoolTDFromPhysicalAddress(previousP)->HcTransferDescriptor.NextTD = READ_HEADP(&endpoint->HcEndpointDescriptor);
-				WRITE_HEADP(&endpoint->HcEndpointDescriptor, headP);
+				OHCD_PoolTDFromPhysicalAddress(previousP)->HcTransferDescriptor.NextTD = OHCI_GET_HEADP(&endpoint->HcEndpointDescriptor);
+				OHCI_SET_HEADP(&endpoint->HcEndpointDescriptor, headP);
 			}
 			RELEASE_PAUSE(endpoint);
 		}
@@ -436,7 +405,7 @@ extern "C" void __fastcall OHCD_fCleanEndpointTDs(OHCD_DEVICE_EXTENSION *DeviceE
 	BOOLEAN done = FALSE;
 
 	while (!done) {
-		ULONG headP = READ_HEADP(&Endpoint->HcEndpointDescriptor);
+		ULONG headP = OHCI_GET_HEADP(&Endpoint->HcEndpointDescriptor);
 		POHCD_TRANSFER_DESCRIPTOR td;
 
 		if (headP == 0) {
@@ -444,13 +413,13 @@ extern "C" void __fastcall OHCD_fCleanEndpointTDs(OHCD_DEVICE_EXTENSION *DeviceE
 		}
 		td = OHCD_PoolTDFromPhysicalAddress(headP);
 		if (headP != Endpoint->HcEndpointDescriptor.TailP) {
-			td->HcTransferDescriptor.ConditionCode = OHCI_CC_NOT_ACCESSED2;
-			WRITE_HEADP(&Endpoint->HcEndpointDescriptor, td->HcTransferDescriptor.NextTD);
+			td->HcTransferDescriptor.ConditionCode = OHCI_CC_CANCELED;
+			OHCI_SET_HEADP(&Endpoint->HcEndpointDescriptor, td->HcTransferDescriptor.NextTD);
 			OHCD_fProcessDoneTD(DeviceExtension, td);
 		} else {
 			/* the queue's empty last descriptor */
 			Endpoint->HcEndpointDescriptor.TailP = 0;
-			WRITE_HEADP(&Endpoint->HcEndpointDescriptor, 0);
+			OHCI_SET_HEADP(&Endpoint->HcEndpointDescriptor, 0);
 			OHCD_PoolFreeTD(td);
 			done = TRUE;
 		}
