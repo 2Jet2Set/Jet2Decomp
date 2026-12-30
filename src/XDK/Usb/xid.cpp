@@ -14,19 +14,11 @@
 #define HID_REQUEST_SET_IDLE                0x0A
 #define HID_REQUEST_SET_PROTOCOL            0x0B
 #define HID_BOOT_PROTOCOL                   0
-#define HID_BOOT_KEYBOARD_REPORT_SIZE       8
-/* the report type, in the high byte of GET_REPORT's and SET_REPORT's wValue */
-#define XID_REPORT_TYPE_INPUT               0x0100
-#define XID_REPORT_TYPE_OUTPUT              0x0200
 
 /* The XID descriptor, which a vendor request reads */
-#define USB_VENDOR_COMMAND                  0x40
 #define XID_DESCRIPTOR_TYPE                 0x42
 #define XID_MINIMUM_INPUT_REPORT_SIZE       2
 #define XID_MAXIMUM_INPUT_REPORT_SIZE       32
-
-/* In XID_TYPE_INFORMATION.ulFlags: an output report goes out without its two-byte header */
-#define XID_TYPE_NO_OUTPUT_HEADER           0x2
 
 #define XID_INTERRUPT_PACKET_SIZE           32
 /* one node for each port of the console */
@@ -74,15 +66,15 @@ extern "C" XPP_DEVICE_TYPE g_DeviceType_Keyboard = { { 0, 0, 0 } };
 extern "C" XPP_DEVICE_TYPE g_DeviceType_IRDongle = { { 0, 0, 0 } };
 
 // Address: 0x001BC884
-extern "C" XPP_DEVICE_TYPE *XID_Types[3] = { &XDEVICE_TYPE_GAMEPAD_TABLE, &g_DeviceType_Keyboard, &g_DeviceType_IRDongle };
+extern "C" XPP_DEVICE_TYPE *XID_Types[XID_DEVTYPE_COUNT] = { &XDEVICE_TYPE_GAMEPAD_TABLE, &g_DeviceType_Keyboard, &g_DeviceType_IRDongle };
 
 /* The class 0x58 is the input devices' own; the HID class takes in the keyboard
    and the older devices. */
 // Address: 0x001BC890
-extern "C" USB_CLASS_DRIVER_DESCRIPTION XID_Description = { 0xFFFF0382, XID_Init, XID_AddDevice, XID_RemoveDevice, 3, XID_Types };
+extern "C" USB_CLASS_DRIVER_DESCRIPTION XID_Description = { 0xFFFF0382, XID_Init, XID_AddDevice, XID_RemoveDevice, XID_DEVTYPE_COUNT, XID_Types };
 
 // Address: 0x001BC8A8
-extern "C" USB_CLASS_DRIVER_DESCRIPTION XID_1Description = { 0xFFFF5882, XID_Init, XID_AddDevice, XID_RemoveDevice, 3, XID_Types };
+extern "C" USB_CLASS_DRIVER_DESCRIPTION XID_1Description = { 0xFFFF5882, XID_Init, XID_AddDevice, XID_RemoveDevice, XID_DEVTYPE_COUNT, XID_Types };
 
 /* XID_Init fills in the number of devices */
 // Address: 0x001BC8C0
@@ -586,7 +578,7 @@ void __fastcall XID_ProcessIRRemoteData(XID_OPEN_DEVICE *OpenDevice)
 void __fastcall XID_ProcessNewKeyboardData(XID_OPEN_DEVICE *OpenDevice)
 {
 	/* a boot keyboard's report has no header */
-	memcpy(OpenDevice->Report, OpenDevice->ReportForUrb, HID_BOOT_KEYBOARD_REPORT_SIZE);
+	memcpy(OpenDevice->Report, OpenDevice->ReportForUrb, sizeof(XINPUT_KEYBOARD));
 	if (XID_pKeyboardServices) {
 		XID_pKeyboardServices->pfnNewData(OpenDevice, OpenDevice->Report);
 		XAutoPowerDownResetTimer();
@@ -757,8 +749,8 @@ void __stdcall XID_EnumKeyboardComplete(URB *Urb, XID_DEVICE_NODE *XidNode)
 	XID_ClearEnumWatchdog();
 	XidNode->SubType = 0;
 	XidNode->TypeIndex = XID_DEVTYPE_KEYBOARD;
-	XidNode->bMaxInputReportSize = HID_BOOT_KEYBOARD_REPORT_SIZE;
-	XidNode->bMaxOutputReportSize = 1;
+	XidNode->bMaxInputReportSize = sizeof(XINPUT_KEYBOARD);
+	XidNode->bMaxOutputReportSize = sizeof(XINPUT_KEYBOARD_LEDS);
 	XidNode->Device->SetClassSpecificType(XidNode->TypeIndex);
 	XidNode->Device->AddComplete(USBD_STATUS_SUCCESS);
 	XidNode->Ready = TRUE;

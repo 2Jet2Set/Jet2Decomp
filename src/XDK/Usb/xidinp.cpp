@@ -4,15 +4,6 @@
 #include "segments.h"
 #include "xid.h"
 
-#define USB_VENDOR_COMMAND 0x40
-
-/* The report type, in the high byte of GET_REPORT's wValue */
-#define XID_REPORT_TYPE_INPUT 0x0100
-#define XID_REPORT_TYPE_OUTPUT 0x0200
-
-/* In XID_TYPE_INFORMATION.ulFlags: the capabilities of such a device are not to be read */
-#define XID_TYPE_NO_CAPABILITIES 0x1
-
 // Address: 0x001C3BA1
 // Status: matching
 extern "C" void *__stdcall XInputOpen(XPP_DEVICE_TYPE *XppDeviceType, ULONG dwPort, ULONG dwSlot, XINPUT_POLLING_PARAMETERS *pPollingParameters)
