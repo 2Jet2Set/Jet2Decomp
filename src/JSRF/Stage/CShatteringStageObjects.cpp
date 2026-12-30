@@ -113,9 +113,9 @@ void CShatteringStageObjects::Exec0Default() {
 			if (this->objects[i].model != NULL) {
 				float vz = this->objects[i].velocity.z;
 				float turnZ = vz / (this->objects[i].model->meshes->sphere.radius * 6.28f) * 360.0f;
-				this->objects[i].angles[0] += (int)(turnZ * 182.04445f);
+				this->objects[i].angles[0] += DEG(turnZ);
 				float turnX = this->objects[i].velocity.x * -1.0f / (this->objects[i].model->meshes->sphere.radius * 6.28f) * 360.0f;
-				this->objects[i].angles[2] += (int)(turnX * 182.04445f);
+				this->objects[i].angles[2] += DEG(turnX);
 			}
 			this->objects[i].previous.x = this->objects[i].position.x;
 			this->objects[i].previous.y = this->objects[i].position.y;

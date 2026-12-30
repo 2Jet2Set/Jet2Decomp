@@ -173,14 +173,14 @@ void CFireKaijin::PlayRaise() {
 		if (pitch < 0) {
 			this->overlay2 = this->animations[10];
 			pitch = -pitch;
-			float pitchFrame = (float)pitch * 0.00012207031f;
+			float pitchFrame = (float)pitch / DEG(45);
 			this->frame_overlay2 = pitchFrame;
 			if (pitchFrame > 1.0f) {
 				this->frame_overlay2 = 1.0f;
 			}
 		} else if (pitch > 0) {
 			this->overlay2 = this->animations[13];
-			float pitchFrame = (float)pitch * 6.1035156e-05f;
+			float pitchFrame = (float)pitch / DEG(90);
 			this->frame_overlay2 = pitchFrame;
 			if (pitchFrame > 1.0f) {
 				this->frame_overlay2 = 1.0f;
@@ -207,14 +207,14 @@ void CFireKaijin::PlaySpray() {
 		if (pitch < 0) {
 			this->overlay2 = this->animations[10];
 			pitch = -pitch;
-			float pitchFrame = (float)pitch * 0.00012207031f;
+			float pitchFrame = (float)pitch / DEG(45);
 			this->frame_overlay2 = pitchFrame;
 			if (pitchFrame > 1.0f) {
 				this->frame_overlay2 = 1.0f;
 			}
 		} else if (pitch > 0) {
 			this->overlay2 = this->animations[13];
-			float pitchFrame = (float)pitch * 6.1035156e-05f;
+			float pitchFrame = (float)pitch / DEG(90);
 			this->frame_overlay2 = pitchFrame;
 			if (pitchFrame > 1.0f) {
 				this->frame_overlay2 = 1.0f;

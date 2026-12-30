@@ -52,7 +52,7 @@ static TagData g_heliTag = {
 
 // Address: 0x00217D10
 static PointWalkParams g_heliParams = {
-	0.027777778f, 0.027777778f, 0.027777778f, 300.0f, 700.0f, 1000.0f, 30.0f, DEG(2), 1.3333334f, 5, 250.0f
+	ACCEL(10), ACCEL(10), ACCEL(10), 300.0f, 700.0f, 1000.0f, 30.0f, DEG(2), 1.3333334f, 5, 250.0f
 };
 
 // Address: 0x00217D3C

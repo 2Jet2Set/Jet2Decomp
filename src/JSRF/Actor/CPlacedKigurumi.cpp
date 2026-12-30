@@ -52,7 +52,7 @@ static TagData g_placedKigurumiTag = {
 // Nothing reads it.
 PlacedEnemyConfig g_placedKigurumiConfig = {
 	300, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 3.0f,
-	5.0f, 100.0f, 300.0f, 600.0f, 0.055555556f, KMH(30), 80.0f, 48, DEG(30), DEG(5), 0, 180
+	5.0f, 100.0f, 300.0f, 600.0f, ACCEL(20), KMH(30), 80.0f, 48, DEG(30), DEG(5), 0, 180
 };
 
 // Address: 0x00218664
@@ -88,7 +88,7 @@ int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
 		id = 0;
 		break;
 	case eENEMYSOUND_RAISE:
-		id = 6 - (int)(g_missionPlayer->random->get() * -2.0f);
+		id = 6 + (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case 44:
 		id = 0xB;
@@ -100,7 +100,7 @@ int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
 		id = 0xF;
 		break;
 	case eENEMYSOUND_HIT:
-		id = 0x10 - (int)(g_missionPlayer->random->get() * -3.0f);
+		id = 16 + (int)(g_missionPlayer->random->get() * 3.0f);
 		break;
 	case eENEMYSOUND_BEATEN:
 		id = 0x13;

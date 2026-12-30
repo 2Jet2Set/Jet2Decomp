@@ -41,9 +41,9 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 		TranslateCoord(&this->placement.position);
 		RotateCoord(this->placement.angles, 0);
 		TranslateCoord(&this->data.modelOffset);
-		RotateX((int)(this->data.angles[0] * 182.04445f));
-		RotateY((int)(this->data.angles[1] * 182.04445f));
-		RotateZ((int)(this->data.angles[2] * 182.04445f));
+		RotateX(DEG(this->data.angles[0]));
+		RotateY(DEG(this->data.angles[1]));
+		RotateZ(DEG(this->data.angles[2]));
 		D3DVECTOR4 position;
 		GetTranslate((D3DVECTOR *)&position);
 		GetRotationCoord(this->angles, 0);

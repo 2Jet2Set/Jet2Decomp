@@ -92,7 +92,7 @@ void CPlayer::UpdateDrop() {
 		this->movementState = MOVESTATE_CRAWL;
 		return;
 	}
-	this->dropFade = this->dropFade - 0.011111111f;
+	this->dropFade = this->dropFade - 1.0f / 90.0f;
 	if (this->dropFade < 0.0f) {
 		this->dropFade = 0.0f;
 	}
@@ -629,7 +629,7 @@ int CPlayer::GroundEnemyContact(int side, float hitSpeed) {
 
 // A hit that does not stop the player costs a third of the forward speed
 inline void CPlayer::LoseSpeed() {
-	this->speedForwards = this->speedForwards * 0.6666667f;
+	this->speedForwards = this->speedForwards * 2.0f / 3.0f;
 }
 
 // Address: 0x00094150

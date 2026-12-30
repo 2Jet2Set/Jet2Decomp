@@ -662,7 +662,7 @@ void CRobo::DropFirstRing() {
 // the point after it is next.
 BOOL CRobo::WalkToNextPoint() {
 	if (this->owner->speed < KMH(20)) {
-		this->owner->speed += 0.013888889f;
+		this->owner->speed += ACCEL(5);
 		if (this->owner->speed > KMH(20)) {
 			this->owner->speed = KMH(20);
 		}

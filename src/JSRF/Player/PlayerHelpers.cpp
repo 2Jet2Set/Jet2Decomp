@@ -965,7 +965,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 		if (cam->eyeDistance < 3.0f) {
 			fade = 0.0f;
 		} else if (cam->eyeDistance < 15.0f) {
-			fade = (cam->eyeDistance - 3.0f) * 0.083333336f;
+			fade = (cam->eyeDistance - 3.0f) / 12.0f;
 		}
 	}
 	if (fade > this->opacity) {

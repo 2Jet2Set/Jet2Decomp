@@ -157,10 +157,10 @@ void CBouncingStageObjects::Exec0Default() {
 				if (FAbs(this->objects[i].velocity.z) >= this->objects[i].data.spinSpeedZ) {
 					int spin = rint(this->objects[i].velocity.z);
 					float rate = (float)spin * 5.0f;
-					this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], (int)(rate * 182.04445f));
+					this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], DEG(rate));
 				} else {
 					int turn = this->objects[i].angles[0];
-					int target = (int)(this->objects[i].data.rest[0] * -182.04445f);
+					int target = -DEG(this->objects[i].data.rest[0]);
 					int diff = -turn - target;
 					if (diff > DEG(5)) {
 						this->objects[i].angles[0] = AddTurn(turn, DEG(5));
@@ -169,16 +169,16 @@ void CBouncingStageObjects::Exec0Default() {
 						this->objects[i].angles[0] = AddTurn(turn, -DEG(5));
 						atRest = 0;
 					} else {
-						this->objects[i].angles[0] = (int)(this->objects[i].data.rest[0] * 182.04445f);
+						this->objects[i].angles[0] = DEG(this->objects[i].data.rest[0]);
 					}
 				}
 				if (FAbs(this->objects[i].velocity.x) >= this->objects[i].data.spinSpeedX) {
 					int spin = rint(this->objects[i].velocity.x);
 					float rate = (float)spin * -5.0f;
-					this->objects[i].angles[2] = AddTurn(this->objects[i].angles[2], (int)(rate * 182.04445f));
+					this->objects[i].angles[2] = AddTurn(this->objects[i].angles[2], DEG(rate));
 				} else {
 					int turn = this->objects[i].angles[2];
-					int target = (int)(this->objects[i].data.rest[2] * -182.04445f);
+					int target = -DEG(this->objects[i].data.rest[2]);
 					int diff = -turn - target;
 					if (diff > DEG(5)) {
 						this->objects[i].angles[2] = AddTurn(turn, DEG(5));
@@ -187,12 +187,12 @@ void CBouncingStageObjects::Exec0Default() {
 						this->objects[i].angles[2] = AddTurn(turn, -DEG(5));
 						atRest = 0;
 					} else {
-						this->objects[i].angles[2] = (int)(this->objects[i].data.rest[2] * 182.04445f);
+						this->objects[i].angles[2] = DEG(this->objects[i].data.rest[2]);
 					}
 				}
 				{
 					int turn = this->objects[i].angles[1];
-					int target = (int)(this->objects[i].data.rest[1] * -182.04445f);
+					int target = -DEG(this->objects[i].data.rest[1]);
 					int diff = -turn - target;
 					if (diff > DEG(5)) {
 						this->objects[i].angles[1] = turn + DEG(5);
@@ -201,7 +201,7 @@ void CBouncingStageObjects::Exec0Default() {
 						this->objects[i].angles[1] = turn - DEG(5);
 						atRest = 0;
 					} else {
-						this->objects[i].angles[1] = (int)(this->objects[i].data.rest[1] * 182.04445f);
+						this->objects[i].angles[1] = DEG(this->objects[i].data.rest[1]);
 					}
 				}
 				if ((this->objects[i].flags & FLAG_ON_STAGE) && atRest == 1

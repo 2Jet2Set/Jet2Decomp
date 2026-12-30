@@ -335,7 +335,7 @@ void CPlayer::PoseSlideSlopeUp() {
 		PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(ePLAYERMOTION_SKATE1, 0), this->animationFrame);
 		this->poseAnimation = ePLAYERMOTION_SKATE1;
 	} else if (turn < DEG(150)) {
-		PoseTreeBlend(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(ePLAYERMOTION_SKATE1, 0), this->animationFrame, EntryAnimation(ePLAYERMOTION_SLIPUP, 0), this->animationFrame, (float)(turn - DEG(90)) * 9.155832e-05f);
+		PoseTreeBlend(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(ePLAYERMOTION_SKATE1, 0), this->animationFrame, EntryAnimation(ePLAYERMOTION_SLIPUP, 0), this->animationFrame, (float)(turn - DEG(90)) / DEG(60));
 		this->poseAnimation = turn < DEG(120) ? ePLAYERMOTION_SKATE1 : ePLAYERMOTION_SLIPUP;
 	} else {
 		PoseTreeAtTime(this->models[0]->meshes, this->currentPose, 0, EntryAnimation(ePLAYERMOTION_SLIPUP, 0), this->animationFrame);
@@ -716,12 +716,12 @@ void CPlayer::UpdatePose() {
 	case PlayerStateEntry::POSE_SKATE:
 	case PlayerStateEntry::POSE_SKATE_FAST:
 		if (((this->dashTimer > 0 || this->boostTimer > 0) && this->ramTimer == 0 && this->tiredTimer == 0)) {
-			this->boostPoseWeight += 0.083333336f;
+			this->boostPoseWeight += 1.0f / 12.0f;
 			if (this->boostPoseWeight > 1.0f) {
 				this->boostPoseWeight = 1.0f;
 			}
 		} else {
-			this->boostPoseWeight -= 0.083333336f;
+			this->boostPoseWeight -= 1.0f / 12.0f;
 			if (this->boostPoseWeight < 0.0f) {
 				this->boostPoseWeight = 0.0f;
 			}
@@ -733,7 +733,7 @@ void CPlayer::UpdatePose() {
 			this->animationFlags |= eANIMFLAG_HEADWIND;
 		}
 		if (this->speedForwards < KMH(20)) {
-			this->fastSkateBlend -= 0.083333336f;
+			this->fastSkateBlend -= 1.0f / 12.0f;
 			if (this->fastSkateBlend < 0.0f) {
 				this->fastSkateBlend = 0.0f;
 			}
@@ -741,7 +741,7 @@ void CPlayer::UpdatePose() {
 			float speed = this->animationSpeed;
 			blend = (speed * entry->firstStep);
 		} else {
-			this->fastSkateBlend += 0.083333336f;
+			this->fastSkateBlend += 1.0f / 12.0f;
 			if (this->fastSkateBlend > 1.0f) {
 				this->fastSkateBlend = 1.0f;
 			}
@@ -950,7 +950,7 @@ void CPlayer::UpdatePose() {
 				} else {
 					this->animationFlags |= eANIMFLAG_SPRAYAIR;
 				}
-				this->sprayWeight += 0.083333336f;
+				this->sprayWeight += 1.0f / 12.0f;
 				if (this->sprayWeight > 1.0f) {
 					this->sprayWeight = 1.0f;
 				}
@@ -960,7 +960,7 @@ void CPlayer::UpdatePose() {
 					this->tagOutline = 0;
 				}
 			} else {
-				this->sprayWeight -= 0.083333336f;
+				this->sprayWeight -= 1.0f / 12.0f;
 				if (this->sprayWeight < 0.0f) {
 					this->sprayWeight = 0.0f;
 				}
@@ -970,13 +970,13 @@ void CPlayer::UpdatePose() {
 			PoseTreeBlend(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->scratchPoseA, 0.0f, this->sprayWeight);
 		}
 		if (this->layerFramesLeft > 0) {
-			this->layerWeight += 0.083333336f;
+			this->layerWeight += 1.0f / 12.0f;
 			if (this->layerWeight > 1.0f) {
 				this->layerWeight = 1.0f;
 			}
 			this->layerFramesLeft -= 1;
 		} else if (this->layerWeight > 0.0f) {
-			this->layerWeight -= 0.083333336f;
+			this->layerWeight -= 1.0f / 12.0f;
 			if (this->layerWeight < 0.0f) {
 				this->layerWeight = 0.0f;
 			}
@@ -1003,12 +1003,12 @@ void CPlayer::UpdatePose() {
 			PoseTreeBlend(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->scratchPoseA, 0.0f, this->layerWeight);
 		}
 		if (this->CountHolders() != 0) {
-			this->holdLayerWeight += 0.083333336f;
+			this->holdLayerWeight += 1.0f / 12.0f;
 			if (this->holdLayerWeight > 1.0f) {
 				this->holdLayerWeight = 1.0f;
 			}
 		} else {
-			this->holdLayerWeight -= 0.083333336f;
+			this->holdLayerWeight -= 1.0f / 12.0f;
 			if (this->holdLayerWeight < 0.0f) {
 				this->holdLayerWeight = 0.0f;
 			}

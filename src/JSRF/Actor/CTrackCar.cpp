@@ -393,7 +393,7 @@ void CTrackCar::RollWheels() {
 	delta.y = this->position.y - this->previous.y;
 	delta.z = this->position.z - this->previous.z;
 	float scaled = vNorm(&delta) * 10.0f;
-	this->partAngles[0][0] += (int)(scaled * -182.04445f);
+	this->partAngles[0][0] -= DEG(scaled);
 }
 
 // Address: 0x000AD3A0

@@ -93,22 +93,22 @@ int __cdecl PlayFireKaijinSound(int event, D3DVECTOR * soundPosition) {
 		kind = 2;
 		break;
 	case eENEMYSOUND_RAISE:
-		kind = 1 - (int)(g_missionPlayer->random->get() * -2.0f);
+		kind = 1 + (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case eENEMYSOUND_ATTACK:
-		kind = 3 - (int)(g_missionPlayer->random->get() * -2.0f);
+		kind = 3 + (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case 14:
-		kind = 5 - (int)(g_missionPlayer->random->get() * -2.0f);
+		kind = 5 + (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case eENEMYSOUND_REST:
 		kind = 7;
 		break;
 	case 9:
-		kind = 8 - (int)(g_missionPlayer->random->get() * -2.0f);
+		kind = 8 + (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case eENEMYSOUND_HIT:
-		kind = 10 - (int)(g_missionPlayer->random->get() * -2.0f);
+		kind = 10 + (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case eENEMYSOUND_BEATEN:
 		kind = 12;
@@ -253,7 +253,7 @@ void CFireKaijin::LandLeft() {
 void CFireKaijin::FadeOut() {
 	if (this->animationState == ANIMATION_HOLD_LAST_FRAME) {
 		if (this->fadeLevel > 0.0f) {
-			this->fadeLevel -= 0.0055555557f;
+			this->fadeLevel -= 1.0f / 180.0f;
 			if (this->fadeLevel < 0.0f) {
 				this->fadeLevel = 0.0f;
 			}
@@ -348,7 +348,7 @@ BOOL CFireKaijin::TurnToPoint() {
 BOOL CFireKaijin::WalkToPoint() {
 	float distance = DistanceXZ(this->owner->target, &this->position);
 	if (this->owner->speed < KMH(40)) {
-		this->owner->speed = this->owner->speed + 0.013888889f;
+		this->owner->speed = this->owner->speed + ACCEL(5);
 		if (this->owner->speed > KMH(40)) {
 			this->owner->speed = KMH(40);
 		}
@@ -431,7 +431,7 @@ void CFireKaijin::DropToGround() {
 		if (this->owner->verticalSpeed > 0.0f) {
 			this->owner->verticalSpeed = 0.0f;
 		}
-		this->owner->verticalSpeed -= 0.055555556f;
+		this->owner->verticalSpeed -= ACCEL(20);
 		if (this->owner->verticalSpeed < -KMH(30)) {
 			this->owner->verticalSpeed = -KMH(30);
 		}

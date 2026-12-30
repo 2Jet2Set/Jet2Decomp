@@ -20,22 +20,22 @@ void CPatcar::BlendAnimations() {
 	PoseTreeAtTime(this->models[0]->meshes, this->pose, 0, this->animations[0], this->frame);
 	float change = this->owner->speed - this->lastSpeed;
 	if (change != 0.0f || this->accelFrame != 1.0f) {
-		if (change > 0.11111111f) {
-			change = 0.11111111f;
-		} else if (change < -0.11111111f) {
-			change = -0.11111111f;
+		if (change > 1.0f / 9.0f) {
+			change = 1.0f / 9.0f;
+		} else if (change < -1.0f / 9.0f) {
+			change = -1.0f / 9.0f;
 		}
 		float target = change * 9.0f + 1.0f;
 		if (FAbs(target - 1.0f) < 0.1f) {
 			target = 1.0f;
 		}
 		if (this->accelFrame < target) {
-			this->accelFrame = this->accelFrame + 0.16666667f;
+			this->accelFrame = this->accelFrame + 1.0f / 6.0f;
 			if (this->accelFrame > 2.0f) {
 				this->accelFrame = 2.0f;
 			}
 		} else if (this->accelFrame > target) {
-			this->accelFrame = this->accelFrame - 0.16666667f;
+			this->accelFrame = this->accelFrame - 1.0f / 6.0f;
 			if (this->accelFrame < 0.0f) {
 				this->accelFrame = 0.0f;
 			}
@@ -54,12 +54,12 @@ void CPatcar::BlendAnimations() {
 			target = 1.0f;
 		}
 		if (this->turnFrame < target) {
-			this->turnFrame = this->turnFrame + 0.16666667f;
+			this->turnFrame = this->turnFrame + 1.0f / 6.0f;
 			if (this->turnFrame > 2.0f) {
 				this->turnFrame = 2.0f;
 			}
 		} else if (this->turnFrame > target) {
-			this->turnFrame = this->turnFrame - 0.16666667f;
+			this->turnFrame = this->turnFrame - 1.0f / 6.0f;
 			if (this->turnFrame < 0.0f) {
 				this->turnFrame = 0.0f;
 			}

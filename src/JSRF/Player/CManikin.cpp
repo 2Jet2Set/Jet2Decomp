@@ -801,7 +801,7 @@ void CManikin::ResolveProbes() {
 		}
 		this->owner->flags &= ~eOBJECTFLAG_INAIR;
 	} else {
-		this->owner->verticalSpeed -= 0.05f;
+		this->owner->verticalSpeed -= ACCEL(18);
 		if (this->owner->verticalSpeed < -KMH(30)) {
 			this->owner->verticalSpeed = -KMH(30);
 		}

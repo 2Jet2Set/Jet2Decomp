@@ -208,7 +208,7 @@ void CFallingStageObjects::Exec0Default() {
 				if (!(this->objects[i].data.flags & RECORD_NO_ROLL)) {
 					if (FAbs(this->objects[i].velocity.z) >= this->objects[i].data.rollThresholdZ) {
 						float turn = rint(this->objects[i].velocity.z) * 5.0f;
-						this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], (int)(turn * 182.04445f));
+						this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], DEG(turn));
 						this->objects[i].flags &= ~FLAG_FLAT;
 					} else if (!(this->objects[i].flags & FLAG_FLAT)) {
 						if (this->objects[i].velocity.z > 0.0f) {
@@ -219,7 +219,7 @@ void CFallingStageObjects::Exec0Default() {
 					}
 					if (FAbs(this->objects[i].velocity.x) >= this->objects[i].data.rollThresholdX) {
 						float turn = rint(this->objects[i].velocity.x) * -5.0f;
-						this->objects[i].angles[2] = AddTurn(this->objects[i].angles[2], (int)(turn * 182.04445f));
+						this->objects[i].angles[2] = AddTurn(this->objects[i].angles[2], DEG(turn));
 						this->objects[i].flags &= ~FLAG_FLAT;
 					} else if (!(this->objects[i].flags & FLAG_FLAT)) {
 						if (this->objects[i].velocity.x > 0.0f) {

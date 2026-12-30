@@ -722,7 +722,7 @@ void CParticleSystem::DrawListEvent(unsigned phase) {
 Quat CParticleSystem::AxisAngle(D3DVECTOR axis, float angle) {
 	Quat q;
 	float halfAngle = angle * 0.5f;
-	int half = (int)(halfAngle * 182.04445f);
+	int half = DEG(halfAngle);
 	q.w = Cos(half);
 	q.x = Sin(half) * axis.x;
 	q.y = Sin(half) * axis.y;
@@ -1320,7 +1320,7 @@ int CParticleSystem::EmitParticle() {
 	int angles[3];
 	int i = 0;
 	do {
-		angles[i] = (int)(this->directionTurn[i] * 182.04445f);
+		angles[i] = DEG(this->directionTurn[i]);
 		i++;
 	} while (i <= 2);
 	RotateCoord(angles, 0);
@@ -1793,7 +1793,7 @@ void CParticleSystem::DrawQuads() {
 		int angles[4];
 		int i;
 		for (i = 0; i < 4; i++) {
-			angles[i] = (int)(this->rotation[i] * 182.04445f);
+			angles[i] = DEG(this->rotation[i]);
 		}
 		RotateCoord(angles, 0);
 		Quat q;
@@ -1821,7 +1821,7 @@ void CParticleSystem::DrawQuads() {
 			vertex->position.z = pos.z;
 			DWORD colour = ParticleColour(index);
 			int alpha = colour >> 24;
-			vertex->angle = (int)(p->angles[2] * 182.04445f);
+			vertex->angle = DEG(p->angles[2]);
 			vertex->width = ParticleSize(index, 0);
 			vertex->height = ParticleSize(index, 1);
 			vertex->colour = colour;
@@ -1843,7 +1843,7 @@ void CParticleSystem::DrawQuads() {
 						point.y = pos.y - stepY * (float)(t + 1);
 						point.z = pos.z - stepZ * (float)(t + 1);
 						trailColour = ((int)((1.0f - (1.0f - (float)this->params.trailFade * 0.01f) * (float)(t + 1) / p->trailLength) * (float)alpha) << 24) | (colour & 0xFFFFFF);
-						setTrailVertex(this, n, &point, ParticleSize(index, 0), ParticleSize(index, 1), (int)(p->angles[2] * 182.04445f), trailColour);
+						setTrailVertex(this, n, &point, ParticleSize(index, 0), ParticleSize(index, 1), DEG(p->angles[2]), trailColour);
 						SetQuad(n, index);
 						n++;
 						if (n >= this->params.count) {
@@ -1859,7 +1859,7 @@ void CParticleSystem::DrawQuads() {
 						D3DVECTOR * from = &p->trail[slot];
 						point = *from;
 						trailColour = ((int)((1.0f - (1.0f - (float)this->params.trailFade * 0.01f) * (t + 1) / p->trailLength) * (float)alpha) << 24) | (colour & 0xFFFFFF);
-						setTrailVertex(this, n, &point, ParticleSize(index, 0), ParticleSize(index, 1), (int)(p->angles[2] * 182.04445f), trailColour);
+						setTrailVertex(this, n, &point, ParticleSize(index, 0), ParticleSize(index, 1), DEG(p->angles[2]), trailColour);
 						SetQuad(n, index);
 						n++;
 						if (n >= this->params.count) {
@@ -1901,7 +1901,7 @@ void CParticleSystem::DrawTriangles() {
 		}
 		int i;
 		for (i = 0; i < 4; i++) {
-			angles[i] = (int)(this->rotation[i] * 182.04445f);
+			angles[i] = DEG(this->rotation[i]);
 		}
 		RotateCoord(angles, 0);
 		q = AxisAngle(this->params.direction, this->rotation[3]);
@@ -1952,7 +1952,7 @@ void CParticleSystem::DrawTriangles() {
 			} while (i <= 1);
 			if (p->angles[2] != 0.0f) {
 				LoadMatrix(&inverse);
-				RotateZ((int)(p->angles[2] * 182.04445f));
+				RotateZ(DEG(p->angles[2]));
 				ScaleX(size[0]);
 				ScaleY(size[1]);
 				TransformNormal(&corners[2], &g_unitQuadOffsets[2]);
@@ -2061,7 +2061,7 @@ void CParticleSystem::DrawMeshes() {
 			int index = this->sortOrder[s];
 			Particle * p = this->particles[index];
 			DWORD colour = ParticleColour(index);
-			this->mesh->alphaOverride = (float)(int)(colour >> 24) * 0.003921569f;
+			this->mesh->alphaOverride = (float)(int)(colour >> 24) / 255.0f;
 			PushMatrix();
 			if (this->params.alignToCamera) {
 				MultiMatrix(&this->inverseRotation);
@@ -2082,13 +2082,13 @@ void CParticleSystem::DrawMeshes() {
 				RotateX(p->pitch);
 			}
 			int angles[3];
-			angles[0] = (int)(p->baseAngles[0] * 182.04445f);
-			angles[1] = (int)(p->baseAngles[1] * 182.04445f);
-			angles[2] = (int)(p->baseAngles[2] * 182.04445f);
+			angles[0] = DEG(p->baseAngles[0]);
+			angles[1] = DEG(p->baseAngles[1]);
+			angles[2] = DEG(p->baseAngles[2]);
 			RotateCoord(angles, 0);
-			angles[0] = (int)(p->angles[0] * 182.04445f);
-			angles[1] = (int)(p->angles[1] * 182.04445f);
-			angles[2] = (int)(p->angles[2] * 182.04445f);
+			angles[0] = DEG(p->angles[0]);
+			angles[1] = DEG(p->angles[1]);
+			angles[2] = DEG(p->angles[2]);
 			RotateCoord(angles, 0);
 			float size[3];
 			int i = 0;
@@ -2133,13 +2133,13 @@ void CParticleSystem::DrawMeshes() {
 						RotateY(p->yaw);
 						RotateX(p->pitch);
 					}
-					angles[0] = (int)(p->baseAngles[0] * 182.04445f);
-					angles[1] = (int)(p->baseAngles[1] * 182.04445f);
-					angles[2] = (int)(p->baseAngles[2] * 182.04445f);
+					angles[0] = DEG(p->baseAngles[0]);
+					angles[1] = DEG(p->baseAngles[1]);
+					angles[2] = DEG(p->baseAngles[2]);
 					RotateCoord(angles, 0);
-					angles[0] = (int)(p->angles[0] * 182.04445f);
-					angles[1] = (int)(p->angles[1] * 182.04445f);
-					angles[2] = (int)(p->angles[2] * 182.04445f);
+					angles[0] = DEG(p->angles[0]);
+					angles[1] = DEG(p->angles[1]);
+					angles[2] = DEG(p->angles[2]);
 					RotateCoord(angles, 0);
 					// a defect: this is the counter of the trail too, 4 afterwards. A trail of more
 					// than 4 draws its fifth copy over and over until params.count is reached, and the
@@ -2221,10 +2221,10 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 	if (this->params.localSpace == 1) {
 		TranslateCoord(&this->params.position);
 	}
-	angles[0] = (int)(this->rotation[0] * 182.04445f);
-	angles[1] = (int)(this->rotation[1] * 182.04445f);
-	angles[2] = (int)(this->rotation[2] * 182.04445f);
-	angles[3] = (int)(this->rotation[3] * 182.04445f);
+	angles[0] = DEG(this->rotation[0]);
+	angles[1] = DEG(this->rotation[1]);
+	angles[2] = DEG(this->rotation[2]);
+	angles[3] = DEG(this->rotation[3]);
 	RotateCoord(angles, 0);
 	q = AxisAngle(this->params.direction, this->rotation[3]);
 	RotateQuaternion((MGLQUATERNION *)&q);
@@ -2420,7 +2420,7 @@ static inline int blendInt(float t, int start, int end) {
 // t (0 to 1) of `range` degrees as a 16-bit angle
 static inline int angleOf(float t, float range) {
 	float degrees = t * range;
-	return (int)(degrees * 182.04445f);
+	return DEG(degrees);
 }
 
 // Frees a particle and its trail. Exec0Default has the same written out, as the original does.

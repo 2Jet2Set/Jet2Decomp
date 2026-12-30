@@ -944,6 +944,9 @@ after the pushes of a call.
 - **Constant chains.** `x * K1 * K2` folds the two constants into one `fmul`; `(x * K1) * K2` keeps both, as the
   original does for the grind settings of the player's effects (`KMH`, 0x94AB0). A division by a constant is a
   multiplication by its reciprocal: `x / 216000.0f` is `fmul 4.6296295e-06`.
+- **A sum with a converted product.** `a + (int)(x * 3.0f)` is compiled as `a - (int)(x * -3.0f)`: `fmul -3.0`, the call
+  of _ftol2, `sub`. So a negative constant ahead of a subtraction is a plain sum in the source (0xEDB00), and
+  `y += DEG(x)` can multiply by -182.04445 (0xB46E0). `-DEG(x)` has the negative constant too; `DEG(-x)` differs.
 - **Compares.** A compare with the member first (`this->x < t`) keeps `t` in its slot. `x < c` gives `test ah, 5; jp`,
   and `<=` or `>=` give `test ah, 0x41`. `!(v.y < 0.0f)` is `test ah, 5; jnp` (0x18920), and `radius*radius >= sum` is
   `test ah, 0x41; jnp` (0xC42E0). A float member tested for equality with a constant, `this->accelFrame != 1.0f`, is an

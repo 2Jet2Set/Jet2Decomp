@@ -459,15 +459,15 @@ void CTrain::EaseSpeed() {
 	if (this->owner->flags & eTRAINFLAG_FLEES) {
 		if (this->owner->playerDistance < 250.0f) {
 			limit = KMH(70);
-			step = 0.008333334f;
+			step = ACCEL(3);
 		} else {
 			this->owner->flags &= ~eTRAINFLAG_FLEES;
 			limit = KMH(49);
-			step = 0.013888889f;
+			step = ACCEL(5);
 		}
 	} else if (this->owner->playerDistance > 300.0f) {
 		limit = 0.0f;
-		step = 0.013888889f;
+		step = ACCEL(5);
 		distant = TRUE;
 	} else {
 		if (this->owner->flags & eTRAINFLAG_SLOW) {
@@ -475,7 +475,7 @@ void CTrain::EaseSpeed() {
 		} else {
 			limit = KMH(49);
 		}
-		step = 0.013888889f;
+		step = ACCEL(5);
 	}
 	if (!distant) {
 		this->owner->StopSoundHandle(&this->sounds[2]);
@@ -509,7 +509,7 @@ void CTrain::EaseSpeed() {
 			this->owner->speed = limit;
 		}
 	} else if (this->owner->speed > limit) {
-		this->owner->speed = this->owner->speed - 0.027777778f;
+		this->owner->speed = this->owner->speed - ACCEL(10);
 		if (this->owner->speed < limit) {
 			this->owner->speed = limit;
 		}

@@ -28,13 +28,13 @@ int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position) {
 		id = 0;
 		break;
 	case eENEMYSOUND_RAISE:
-		id = 6 - (int)(g_missionPlayer->random->get() * -2.0f);
+		id = 6 + (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case eENEMYSOUND_ATTACK:
 		id = 0xC;
 		break;
 	case eENEMYSOUND_HIT:
-		id = 0x10 - (int)(g_missionPlayer->random->get() * -3.0f);
+		id = 16 + (int)(g_missionPlayer->random->get() * 3.0f);
 		break;
 	case eENEMYSOUND_BEATEN:
 		id = 0x13;
@@ -583,7 +583,7 @@ void CPlacedEnemy::FatalFall() {
 // Fades out, flickering, and is deleted.
 void CPlacedEnemy::Vanish() {
 	if (this->fadeLevel > 0.0f) {
-		this->fadeLevel = this->fadeLevel - 0.0055555557f;
+		this->fadeLevel = this->fadeLevel - 1.0f / 180.0f;
 		if (this->fadeLevel < 0.0f) {
 			this->fadeLevel = 0.0f;
 		}

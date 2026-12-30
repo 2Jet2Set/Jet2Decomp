@@ -508,7 +508,7 @@ float CAkumu::MoveTowardPoint(D3DVECTOR * target) {
 	forward.y = 0.0f;
 	forward.z = 1.0f;
 	next = this->owner->position;
-	this->owner->speed += 0.027777778f;
+	this->owner->speed += ACCEL(10);
 	if (this->owner->speed > KMH(33)) {
 		this->owner->speed = KMH(33);
 	}
@@ -538,7 +538,7 @@ void CAkumu::StepWithFall() {
 	target.y += this->owner->verticalSpeed;
 	target.z += this->pushDirection.z * this->owner->speed;
 	if (target.y > this->owner->home.y) {
-		this->owner->verticalSpeed -= 0.027777778f;
+		this->owner->verticalSpeed -= ACCEL(10);
 		this->owner->flags |= eOBJECTFLAG_INAIR;
 	} else {
 		target.y = this->owner->home.y;

@@ -37,6 +37,6 @@ Timer g_timer;
 // them first, and nothing shows its body)
 #pragma code_seg(push, ".text$s")
 float ScaleAndAdd(float a, float b) {
-	return a * 0.33333334f + b * 3.0f;
+	return a / 3.0f + b * 3.0f;
 }
 #pragma code_seg(pop)

@@ -249,20 +249,20 @@ void CCarGroup::MoveAlongTrack(CTrackCar * child) {
 	}
 	if (heading == angles[1]) {
 		if (child->partAngles[1][2] > 0) {
-			child->partAngles[1][2] -= (int)(child->spec.speed * 182.04445f);
+			child->partAngles[1][2] -= DEG(child->spec.speed);
 			if (child->partAngles[1][2] <= 0) {
 				child->partAngles[1][2] = 0;
 			}
 		} else if (child->partAngles[1][2] < 0) {
-			child->partAngles[1][2] -= (int)(child->spec.speed * -182.04445f);
+			child->partAngles[1][2] += DEG(child->spec.speed);
 			if (child->partAngles[1][2] >= 0) {
 				child->partAngles[1][2] = 0;
 			}
 		}
 	} else {
-		float degrees = (float)(heading - angles[1]) * 0.0054931640625f;
-		degrees = degrees * 0.008333334f;
-		child->partAngles[1][2] += (int)(degrees * (child->spec.speed * 0.75f) * 182.04445f);
+		float degrees = (float)(heading - angles[1]) * (360.0f / 65536.0f);
+		degrees = degrees / 120.0f;
+		child->partAngles[1][2] += DEG(degrees * (child->spec.speed * 0.75f));
 	}
 	this->PointOnTrack(child->drive.lane, child->drive.lookAhead * 3.0f + child->drive.distance, &b);
 	d.x = b.x - position->x;
@@ -347,20 +347,20 @@ void CCarGroup::MoveAlongBlendedTrack(CTrackCar * child) {
 	}
 	if (heading == child->angles[1]) {
 		if (child->partAngles[1][2] > 0) {
-			child->partAngles[1][2] -= (int)(child->spec.speed * 182.04445f);
+			child->partAngles[1][2] -= DEG(child->spec.speed);
 			if (child->partAngles[1][2] <= 0) {
 				child->partAngles[1][2] = 0;
 			}
 		} else if (child->partAngles[1][2] < 0) {
-			child->partAngles[1][2] -= (int)(child->spec.speed * -182.04445f);
+			child->partAngles[1][2] += DEG(child->spec.speed);
 			if (child->partAngles[1][2] >= 0) {
 				child->partAngles[1][2] = 0;
 			}
 		}
 	} else {
-		float degrees = (float)(heading - child->angles[1]) * 0.0054931640625f;
-		degrees = degrees * 0.008333334f;
-		child->partAngles[1][2] += (int)(degrees * (child->spec.speed * 0.75f) * 182.04445f);
+		float degrees = (float)(heading - child->angles[1]) * (360.0f / 65536.0f);
+		degrees = degrees / 120.0f;
+		child->partAngles[1][2] += DEG(degrees * (child->spec.speed * 0.75f));
 	}
 	this->PointOnTrack(child->drive.lane, child->drive.lookAhead * 3.0f + child->drive.distance, &b);
 	d.x = b.x - child->position.x;

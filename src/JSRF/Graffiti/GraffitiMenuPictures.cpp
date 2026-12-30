@@ -162,7 +162,7 @@ void CGraffitiMenu::RestoreCanvas(int index) {
 // Draws the letters of the saved layer of this tag size.
 void CGraffitiMenu::DrawSavedLayer(int index) {
 	PushIdentityMatrix();
-	RotateZ((int)((float)this->layerViews[index].angleZ * 182.04444885253906f));
+	RotateZ(DEG((float)this->layerViews[index].angleZ));
 	GraffitiPart * entry = this->layers[index];
 	for (int i = 15; i != 0; i--) {
 		if (entry->id >= 0) {

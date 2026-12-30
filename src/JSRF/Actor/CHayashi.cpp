@@ -54,7 +54,7 @@ static TagData g_hayashiTag = {
 // Address: 0x00217930
 static RouteWalkerParams g_hayashiParams = {
 	300, KMH(30), KMH(35), KMH(5), KMH(0.5f), KMH(2), 250.0f, 100.0f, 100.0f, 100.0f, 10.0f, 10.0f,
-	100.0f, 300.0f, 600.0f, 0.05f, KMH(30), 100.0f, 60, DEG(30), DEG(10), 18000, 90
+	100.0f, 300.0f, 600.0f, ACCEL(18), KMH(30), 100.0f, 60, DEG(30), DEG(10), 18000, 90
 };
 
 // How CChainAttack leads him
@@ -106,7 +106,7 @@ int __cdecl PlayHayashiSound(int event, D3DVECTOR * origin) {
 		kind = 0;
 		break;
 	case eENEMYSOUND_ATTACK:
-		kind = 1 - (int)(g_missionPlayer->random->get() * -2.0f);
+		kind = 1 + (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case 14:
 		kind = 3;
@@ -115,10 +115,10 @@ int __cdecl PlayHayashiSound(int event, D3DVECTOR * origin) {
 		kind = 4;
 		break;
 	case 9:
-		kind = 5 - (int)(g_missionPlayer->random->get() * -2.0f);
+		kind = 5 + (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case eENEMYSOUND_HIT:
-		kind = 9 - (int)(g_missionPlayer->random->get() * -2.0f);
+		kind = 9 + (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case eENEMYSOUND_BEATEN:
 		kind = 11;
@@ -1022,7 +1022,7 @@ void CHayashi::FatalFall() {
 // Fades the owner out, flickering, and deletes it.
 void CHayashi::Vanish() {
 	if (this->fadeLevel > 0.0f) {
-		this->fadeLevel -= 0.0055555557f;
+		this->fadeLevel -= 1.0f / 180.0f;
 		if (this->fadeLevel < 0.0f) {
 			this->fadeLevel = 0.0f;
 		}

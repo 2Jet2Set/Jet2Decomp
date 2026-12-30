@@ -477,8 +477,8 @@ void CSearchLight::Exec0Default() {
 // Status: matching
 void CSearchLight::UpdatePose() {
 	if (!(this->flags & eMEMBERFLAG_BEATEN)) {
-		float turnFrame = (float)this->turn * 3.0517578e-05f + 1.0f;
-		float tiltFrame = 1.0f - (float)this->tilt * 0.00012207031f;
+		float turnFrame = (float)this->turn / DEG(180) + 1.0f;
+		float tiltFrame = 1.0f - (float)this->tilt / DEG(45);
 		tiltFrame = fmax(tiltFrame, 0.0f);
 		tiltFrame = fmin(tiltFrame, 2.0f);
 		PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->animations[0], turnFrame, this->animations[1], tiltFrame);
@@ -517,7 +517,7 @@ void CSearchLight::Sweep() {
 // Address: 0x000E4AB0
 // Status: matching
 void CSearchLight::ShootAtPlayer() {
-	this->turnSpeed = (int)((2.0f - this->distance * 0.0033333334f) * 91.0f);
+	this->turnSpeed = (int)((2.0f - this->distance / 300.0f) * DEG(0.5));
 	this->target = g_missionPlayer->playerPosition;
 	this->target.y += 10.0f;
 	this->TurnToTarget();

@@ -145,7 +145,7 @@ void CRoboBomb::Exec0Default() {
 			this->direction.y = this->fall;
 			vSum(&this->target, &this->position, &this->direction);
 			if (this->fall > -KMH(50)) {
-				this->fall -= 0.055555556f;
+				this->fall -= ACCEL(20);
 			}
 			if (this->speed > KMH(20)) {
 				this->speed *= 0.98f;

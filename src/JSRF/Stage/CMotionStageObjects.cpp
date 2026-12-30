@@ -67,9 +67,9 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 					TranslateCoord(&this->objects[i].placement.position);
 					RotateCoord(this->objects[i].placement.angles, 0);
 					TranslateCoord(&this->objects[i].data.offset);
-					RotateX((int)(this->objects[i].data.angles[0] * 182.04445f));
-					RotateY((int)(this->objects[i].data.angles[1] * 182.04445f));
-					RotateZ((int)(this->objects[i].data.angles[2] * 182.04445f));
+					RotateX(DEG(this->objects[i].data.angles[0]));
+					RotateY(DEG(this->objects[i].data.angles[1]));
+					RotateZ(DEG(this->objects[i].data.angles[2]));
 					D3DVECTOR4 position;
 					GetTranslate((D3DVECTOR *)&position);
 					GetRotationCoord(this->objects[i].angles, 0);

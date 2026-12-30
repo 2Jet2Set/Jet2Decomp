@@ -33,7 +33,7 @@ CLogoScreen::CLogoScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->legalTexKey = (int)FileGet(eFILETYPE_LOGO, 1, 0, 0);
 	((CDrawFactory *)g_drawFactory)->CreateQuadBatch(1, 0, &this->quads);
 	SetFadeStartColour(0xFF000000);
-	SetFadeEndColour(0, 0.008333334f);
+	SetFadeEndColour(0, 1.0f / 120.0f);
 	g_pMGameGLInterface->setClearColour(g_logoBgColours[this->logoDisplayState / 3]);
 	AllocFileLoader(NULL);
 }
@@ -69,7 +69,7 @@ void CLogoScreen::Exec0Default() {
 			this->skipAttempted = 0;
 			this->logoSustainedFramecount = 0;
 			this->logoDisplayState = this->logoDisplayState + 2;
-			SetFadeEndColour(0xFF000000, 0.008333334f);
+			SetFadeEndColour(0xFF000000, 1.0f / 120.0f);
 		}
 		break;
 	case STATE_SEGA_STAYS:
@@ -79,11 +79,11 @@ void CLogoScreen::Exec0Default() {
 		this->logoSustainedFramecount++;
 		if (this->logoSustainedFramecount > 120) {
 			this->logoDisplayState = logoDisplayState + 1;
-			SetFadeEndColour(0xFF000000, 0.008333334f);
+			SetFadeEndColour(0xFF000000, 1.0f / 120.0f);
 		} else if (this->skipAttempted != 0) {
 			this->skipAttempted = 0;
 			this->logoDisplayState = logoDisplayState + 1;
-			SetFadeEndColour(0xFF000000, 0.008333334f);
+			SetFadeEndColour(0xFF000000, 1.0f / 120.0f);
 		}
 		break;
 	case STATE_SEGA_FADES_OUT:
@@ -92,7 +92,7 @@ void CLogoScreen::Exec0Default() {
 	case STATE_DOLBY_FADES_OUT:
 		if (IsFadeOver()) {
 			this->logoDisplayState = this->logoDisplayState + 1;
-			SetFadeEndColour(0, 0.008333334f);
+			SetFadeEndColour(0, 1.0f / 120.0f);
 		} else if (this->skipAttempted != 0) {
 			this->skipAttempted = 0;
 		}
@@ -107,10 +107,10 @@ void CLogoScreen::Exec0Default() {
 		this->logoSustainedFramecount++;
 		if (this->logoSustainedFramecount > 720) {
 			this->logoDisplayState = STATE_LEGAL_FADES_OUT;
-			SetFadeEndColour(0xFF000000, 0.008333334f);
+			SetFadeEndColour(0xFF000000, 1.0f / 120.0f);
 		} else if (this->logoSustainedFramecount > 420 && this->skipAttempted != 0) {
 			this->logoDisplayState = STATE_LEGAL_FADES_OUT;
-			SetFadeEndColour(0xFF000000, 0.008333334f);
+			SetFadeEndColour(0xFF000000, 1.0f / 120.0f);
 		}
 		break;
 	case STATE_LEGAL_FADES_OUT:

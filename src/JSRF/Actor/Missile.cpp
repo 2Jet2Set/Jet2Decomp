@@ -143,7 +143,7 @@ void CMissile::DrawListDefault(unsigned phase) {
 // Status: matching
 void CMissile::HomeIn() {
 	if (this->speed < KMH(35)) {
-		this->speed += 0.027777778f;
+		this->speed += ACCEL(10);
 		if (this->speed > KMH(35)) {
 			this->speed = KMH(35);
 		}
@@ -171,7 +171,7 @@ void CMissile::Start() {
 // Status: matching
 void CMissile::FlyStraight() {
 	if (this->speed < KMH(35)) {
-		this->speed += 0.027777778f;
+		this->speed += ACCEL(10);
 		if (this->speed > KMH(35)) {
 			this->speed = KMH(35);
 		}
@@ -364,7 +364,7 @@ void CMissile::MoveTowardPlayer() {
 	this->wobbleAngle += 54;
 	if (this->wobbleAngle >= DEG(180)) {
 		this->wobbleAngle = 0;
-		this->wobbleRoll += DEG(135) - (int)(g_fRng.get() * -DEG(90));
+		this->wobbleRoll += DEG(135) + (int)(g_fRng.get() * DEG(90));
 		this->wobbleRoll &= 0xFFFF;
 	}
 	this->wobble = Sin(this->wobbleAngle) * 20.0f;

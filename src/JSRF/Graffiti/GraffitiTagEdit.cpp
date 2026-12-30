@@ -286,8 +286,8 @@ void CGraffitiMenu::InputTurn() {
 	}
 	float x = -g_activeControllerInput.lStickX;
 	float y = -g_activeControllerInput.lStickY;
-	this->parts[this->selectedPart].angleX += (int)(y * 182.04445f);
-	this->parts[this->selectedPart].angleY += (int)(x * 182.04445f);
+	this->parts[this->selectedPart].angleX += DEG(y);
+	this->parts[this->selectedPart].angleY += DEG(x);
 }
 
 // Address: 0x00122A50
@@ -640,19 +640,19 @@ void CGraffitiMenu::DrawPart(GraffitiPart * part, GraffitiView * view) {
 	y = part->y;
 	float r = Hypot(d, x);
 	int a = ATan(x, d);
-	a += (int)(view->angleY * 182.04445f);
+	a += DEG(view->angleY);
 	float tmp = Cos(a);
 	d = (tmp * r);
 	x = Sin(a) * r;
 	r = Hypot(y, d);
 	a = ATan(d, y);
-	a += (int)(view->angleX * 182.04445f);
+	a += DEG(view->angleX);
 	y = (Cos(a) * r);
 	float z = Sin(a) * r;
 	Translate(x + this->layerX, y + this->layerY, (g_perspectiveDepths[view->perspective] + this->layerZ) + z + 9.0f);
 	RotateZ(part->angleZ);
-	RotateY(part->angleY - (int)(view->angleY * -182.04445f));
-	RotateX(part->angleX - (int)(view->angleX * -182.04445f));
+	RotateY(part->angleY + DEG(view->angleY));
+	RotateX(part->angleX + DEG(view->angleX));
 	ScaleX(part->scaleX);
 	ScaleY(part->scaleY);
 	ScaleZ(part->scaleZ);
@@ -765,7 +765,7 @@ void CGraffitiMenu::DrawLayer() {
 		}
 	}
 	PushMatrix();
-	RotateZ((int)(this->view.angleZ * 182.04445f));
+	RotateZ(DEG(this->view.angleZ));
 	for (int i = 0; i < 15; i++) {
 		if ((this->parts[i].id >= 0 || i == sel) && this->parts[i].id < eGLYPH_COUNT) {
 			PushMatrix();

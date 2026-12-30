@@ -139,7 +139,7 @@ static TagData g_tankBodyTag = {
 
 // Address: 0x0021A728
 static PointWalkParams g_tankParams = {
-	0.055555556f, KMH(50), 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, 136, 1.3333334f, 5, 300.0f
+	ACCEL(20), KMH(50), ACCEL(10), 100.0f, 300.0f, 700.0f, 10.0f, DEG(0.75), 1.3333334f, 5, 300.0f
 };
 
 // Address: 0x0021A754
@@ -254,7 +254,7 @@ int __cdecl PlayTankSound(int event, D3DVECTOR * position) {
 		id = 2;
 		break;
 	case eENEMYSOUND_BEATEN:
-		id = 6 - (int)(g_missionPlayer->random->get() * -3.0f);
+		id = 6 + (int)(g_missionPlayer->random->get() * 3.0f);
 		break;
 	case eENEMYSOUND_BLOWUP:
 		group = 0x22;

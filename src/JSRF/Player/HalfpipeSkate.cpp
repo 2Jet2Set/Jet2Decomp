@@ -13,9 +13,9 @@ void CPlayer::StartHalfpipeSkate(int takeSpeed, int createEffect, int playLandin
 	}
 	int slope = this->slopeAngle;
 	if (slope < 0) {
-		this->slopeRatio = (float)slope * -0.00006103515625f;
+		this->slopeRatio = (float)slope / -DEG(90);
 	} else {
-		this->slopeRatio = (float)slope * 0.00006103515625f;
+		this->slopeRatio = (float)slope / DEG(90);
 	}
 	this->slopeRatio = fmin(this->slopeRatio, 1.0f);
 	SaveHandplantAngles();

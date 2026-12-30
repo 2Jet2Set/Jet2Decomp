@@ -51,7 +51,7 @@ CRibbon::~CRibbon() {
 void CRibbon::Exec0Default() {
 	UINT flags = this->flags;
 	if (flags & FLAG_FADES) {
-		this->alpha = this->alpha - 0.008333334f;
+		this->alpha = this->alpha - 1.0f / 120.0f;
 		if (this->alpha < 0.0f) {
 			this->alpha = 0.0f;
 			this->SetDelete(this);

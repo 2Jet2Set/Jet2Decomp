@@ -260,11 +260,11 @@ void CTumblingStageObjects::Exec0Default() {
 			} else {
 				this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], DEG(20));
 			}
-			if (this->objects[i].angles[0] >= (int)(this->objects[i].data.tiltAngle * 182.04445f)) {
+			if (this->objects[i].angles[0] >= DEG(this->objects[i].data.tiltAngle)) {
 				this->objects[i].tiltsLeft--;
 				if (this->objects[i].tiltsLeft <= 0) {
 					this->objects[i].flags |= FLAG_TILTED;
-					this->objects[i].angles[0] = (int)(this->objects[i].data.tiltAngle * 182.04445f);
+					this->objects[i].angles[0] = DEG(this->objects[i].data.tiltAngle);
 				}
 			}
 			this->objects[i].previous.x = this->objects[i].position.x;
@@ -282,7 +282,7 @@ void CTumblingStageObjects::Exec0Default() {
 		case STATE_SLIDE:
 			this->objects[i].position.x = this->objects[i].velocity.x + this->objects[i].position.x;
 			this->objects[i].position.z = this->objects[i].velocity.z + this->objects[i].position.z;
-			this->objects[i].spinAngle += (int)(this->objects[i].spinSpeed * 182.04445f);
+			this->objects[i].spinAngle += DEG(this->objects[i].spinSpeed);
 			this->objects[i].velocity.x = this->objects[i].velocity.x - this->objects[i].velocity.x * 0.01f;
 			this->objects[i].velocity.z = this->objects[i].velocity.z - this->objects[i].velocity.z * 0.01f;
 			this->objects[i].spinSpeed = this->objects[i].spinSpeed - this->objects[i].spinSpeed * 0.01f;

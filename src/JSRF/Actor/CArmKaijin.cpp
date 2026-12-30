@@ -27,7 +27,7 @@ int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position) {
 		id = (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case eENEMYSOUND_RAISE:
-		id = 2 - (int)(g_missionPlayer->random->get() * -2.0f);
+		id = 2 + (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case eENEMYSOUND_ATTACK:
 		id = 4;
@@ -39,7 +39,7 @@ int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position) {
 		id = 6;
 		break;
 	case eENEMYSOUND_HIT:
-		id = 9 - (int)(g_missionPlayer->random->get() * -2.0f);
+		id = 9 + (int)(g_missionPlayer->random->get() * 2.0f);
 		break;
 	case eENEMYSOUND_BEATEN:
 		id = 0xB;
@@ -121,7 +121,7 @@ void CArmKaijin::SwapArms() {
 void CArmKaijin::FadeOut() {
 	if (this->motion == MOTION_HOLD_LAST_FRAME) {
 		if (this->fadeLevel > 0.0f) {
-			this->fadeLevel -= 0.0055555557f;
+			this->fadeLevel -= 1.0f / 180.0f;
 			if (this->fadeLevel < 0.0f) {
 				this->fadeLevel = 0.0f;
 			}
@@ -324,7 +324,7 @@ void CArmKaijin::ResolveCollisions() {
 				goto placed;
 			}
 		}
-		this->owner->verticalSpeed = this->owner->verticalSpeed - 0.055555556f;
+		this->owner->verticalSpeed = this->owner->verticalSpeed - ACCEL(20);
 		if (this->owner->verticalSpeed < -KMH(30)) {
 			this->owner->verticalSpeed = -KMH(30);
 		}
@@ -1409,7 +1409,7 @@ int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 		}
 	}
 	this->points[this->pointCount] = this->points[this->pointCount - 1];
-	this->extendSpeed += 0.027777778f;
+	this->extendSpeed += ACCEL(10);
 	if (this->extendSpeed > KMH(60)) {
 		this->extendSpeed = KMH(60);
 	}

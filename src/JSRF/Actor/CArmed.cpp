@@ -52,7 +52,7 @@ static TagData g_armedTag = {
 // Address: 0x00216BF0
 static RouteWalkerParams g_armedWalkParams = {
 	300, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 3.0f,
-	5.0f, 100.0f, 300.0f, 600.0f, 0.06388889f, KMH(30), 80.0f, 48, DEG(30), DEG(5), 0, 180
+	5.0f, 100.0f, 300.0f, 600.0f, ACCEL(23), KMH(30), 80.0f, 48, DEG(30), DEG(5), 0, 180
 };
 
 // Address: 0x00216C4C
@@ -139,10 +139,10 @@ int __cdecl PlayArmedSound(int event, D3DVECTOR * position) {
 		id = 0xE;
 		break;
 	case eENEMYSOUND_HIT:
-		id = 0x14 - (int)(g_missionPlayer->random->get() * -5.0f);
+		id = 20 + (int)(g_missionPlayer->random->get() * 5.0f);
 		break;
 	case eENEMYSOUND_BEATEN:
-		id = 0x19 - (int)(g_missionPlayer->random->get() * -3.0f);
+		id = 25 + (int)(g_missionPlayer->random->get() * 3.0f);
 		break;
 	case eENEMYSOUND_ARMOUROFF:
 		id = 0x1D;

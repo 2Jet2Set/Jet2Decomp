@@ -433,7 +433,7 @@ void CPlayer::UpdateSkate() {
 							}
 						}
 					}
-					this->angles[1] += (int)(this->skateLean * -DEG(1));
+					this->angles[1] -= (int)(this->skateLean * DEG(1));
 				}
 				if (this->speedForwards <= KMH(5)) {
 					this->sliding = 0;
@@ -513,7 +513,7 @@ void CPlayer::UpdateSkate() {
 					this->skateLean = 0.0f;
 				}
 			}
-			this->angles[1] += (int)(this->skateLean * -DEG(1));
+			this->angles[1] -= (int)(this->skateLean * DEG(1));
 		}
 		if (this->speedForwards <= KMH(5) || IsSlideButtonPressed() != 0 || this->autoskateNoTag != 0) {
 			this->sliding = 0;

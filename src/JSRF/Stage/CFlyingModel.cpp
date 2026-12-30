@@ -168,9 +168,9 @@ void CFlyingModel::LaunchFromPlayer() {
 			this->velocity.z = 0.0f;
 		}
 		vNegate(&this->velocity, &this->velocity);
-		this->velocity.x = this->velocity.x + (Sin((int)(this->throwAngle * 182.04444885f)) + 0.5f);
-		this->velocity.y = Cos((int)(this->throwAngle * 182.04444885f)) * 0.5f;
-		this->velocity.z = this->velocity.z + (Sin((int)(this->throwAngle * 182.04444885f)) + 0.5f);
+		this->velocity.x = this->velocity.x + (Sin(DEG(this->throwAngle)) + 0.5f);
+		this->velocity.y = Cos(DEG(this->throwAngle)) * 0.5f;
+		this->velocity.z = this->velocity.z + (Sin(DEG(this->throwAngle)) + 0.5f);
 		vNormalized(&this->velocity, &this->velocity);
 	} else {
 		this->state = STATE_FINISH;
@@ -233,9 +233,9 @@ void CFlyingModel::UpdateLaunch() {
 			this->velocity.y = fall;
 		}
 		float turnX = rint(this->velocity.z) * 5.0f;
-		this->rotation[0] += (int)(turnX * 182.04444885f);
+		this->rotation[0] += DEG(turnX);
 		float turnZ = rint(this->velocity.x) * -5.0f;
-		this->rotation[2] += (int)(turnZ * 182.04444885f);
+		this->rotation[2] += DEG(turnZ);
 		this->lastPosition = this->position;
 		break;
 	}
@@ -297,8 +297,8 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 				PopMatrix();
 				g_pMGameGLInterface->SetProjection(DEG(3), 1.0f, 4000.0f);
 				float dir[2];
-				dir[0] = Cos((int)(this->throwAngle * 182.04444885f)) * 50.0f;
-				dir[1] = Sin((int)(this->throwAngle * 182.04444885f)) * 50.0f;
+				dir[0] = Cos(DEG(this->throwAngle)) * 50.0f;
+				dir[1] = Sin(DEG(this->throwAngle)) * 50.0f;
 				this->points[0].x = screen[0] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
 				this->points[0].y = screen[1] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
 				this->points[0].z = 80.0f;

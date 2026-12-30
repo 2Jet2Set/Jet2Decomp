@@ -446,7 +446,7 @@ void CBall::EnterLaunchAtPlayer() {
 		this->flags &= ~FLAG_NO_HEADING;
 		factor = vDist(&player->position, &this->prevPosition);
 		if (factor < 150.0f) {
-			factor = factor * 0.0066666669f;
+			factor = factor / 150.0f;
 		} else {
 			factor = 1.0f;
 		}
@@ -558,13 +558,13 @@ ColliderSpherePart g_ballColliderParts[1] = {
 ColliderSphere g_ballCollider = { g_ballColliderParts, 1, { { 0.0f, 0.0f, 0.0f }, 3.5f } };
 
 // Address: 0x0020D960
-BallParams g_ballParams = { KMH(70), KMH(18), 0.027777778f, DEG(3), 0.7f };
+BallParams g_ballParams = { KMH(70), KMH(18), ACCEL(10), DEG(3), 0.7f };
 
 // Address: 0x0020D974
-BallParams g_ballRiseParams = { KMH(70), KMH(36), 0.027777778f, DEG(6), 0.7f };
+BallParams g_ballRiseParams = { KMH(70), KMH(36), ACCEL(10), DEG(6), 0.7f };
 
 // Address: 0x0020D988
-BallParams g_ballHighLaunchParams = { KMH(40), KMH(72), 0.027777778f, DEG(6), 0.7f };
+BallParams g_ballHighLaunchParams = { KMH(40), KMH(72), ACCEL(10), DEG(6), 0.7f };
 
 // Address: 0x0020D99C
 TrailParam g_ballRibbonParam = { { 0, 0, 0 }, 1.0f, 30, 0xFFFFFFFF, 0xFFFFFFFF, 0.0f, 0.0f, 0.98f, 1.0f };

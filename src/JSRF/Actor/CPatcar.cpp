@@ -89,7 +89,7 @@ static TagData g_patcarTag = {
 
 // Address: 0x00219030
 static CarWalkParams g_patcarParams = {
-	0.055555556f, KMH(50), 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, DEG(3), 1.3333334f, 16, 100.0f, 0
+	ACCEL(20), KMH(50), ACCEL(10), 100.0f, 300.0f, 700.0f, 10.0f, DEG(3), 1.3333334f, 16, 100.0f, 0
 };
 
 // Address: 0x00219060
@@ -359,7 +359,7 @@ void CPatcar::SlideAway() {
 		if (owner->speed > 0.0f) {
 			this->position.x += this->direction.x * owner->speed;
 			this->position.z += this->direction.z * owner->speed;
-			owner->speed -= 0.11111111f;
+			owner->speed -= 1.0f / 9.0f;
 			if (this->owner->speed < 0.0f) {
 				this->owner->speed = 0.0f;
 			}

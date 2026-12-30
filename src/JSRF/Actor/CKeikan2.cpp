@@ -8,7 +8,7 @@ CKeikan2, the second kind of policemen: a CSquadEnemy with parameters, sounds an
 // Address: 0x00218700
 static RouteWalkerParams g_keikan2WalkParams = {
 	300, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 4.0f,
-	7.0f, 100.0f, 300.0f, 600.0f, 0.05f, KMH(30), 80.0f, 48, DEG(30), DEG(5), 0, 180
+	7.0f, 100.0f, 300.0f, 600.0f, ACCEL(18), KMH(30), 80.0f, 48, DEG(30), DEG(5), 0, 180
 };
 
 // Address: 0x0021875C

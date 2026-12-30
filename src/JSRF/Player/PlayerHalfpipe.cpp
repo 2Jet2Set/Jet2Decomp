@@ -16,9 +16,9 @@ void CPlayer::SteerDownhill(int turnRate) {
 void CPlayer::ApproachSlopeRatio() {
 	float ratio = (float)this->slopeAngle;
 	if (this->slopeAngle < 0) {
-		ratio = ratio * -6.1035156e-05f;
+		ratio = ratio / -DEG(90);
 	} else {
-		ratio = ratio * 6.1035156e-05f;
+		ratio = ratio / DEG(90);
 	}
 	ratio = fmin(ratio, 1.0f);
 	this->slopeRatio = Approach(this->slopeRatio, ratio, (1.0f / 60.0f));

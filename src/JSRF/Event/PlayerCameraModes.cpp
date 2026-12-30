@@ -67,7 +67,7 @@ PlayerCamera::PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldVal
 	}
 	this->overlay = 0;
 	this->fadeDone = 1;
-	this->fadeStep = 0.0166666675f;
+	this->fadeStep = 1.0f / 60.0f;
 	this->m_ViewIndex = (eACTID)((CPlayer *)this->getParentAction())->controllerIndex;
 	this->hasKeptYaw = 0;
 }
@@ -605,7 +605,7 @@ void PlayerCamera::UpdateHalfpipeAir() {
 	TranslateZ(dist);
 	TransformVertex(&this->finalEye, NULL);
 	PopMatrix();
-	this->halfpipeAirBlend += 0.0166666675f;
+	this->halfpipeAirBlend += 1.0f / 60.0f;
 	if (this->halfpipeAirBlend > 1.0f) {
 		this->halfpipeAirBlend = 1.0f;
 	}
@@ -723,7 +723,7 @@ void PlayerCamera::UpdateHandplant() {
 	TransformVertex(&this->finalEye, NULL);
 	PopMatrix();
 	PopMatrix();
-	this->handplantBlend += 0.0166666675f;
+	this->handplantBlend += 1.0f / 60.0f;
 	if (this->handplantBlend > 1.0f) {
 		this->handplantBlend = 1.0f;
 	}
@@ -761,7 +761,7 @@ void PlayerCamera::UpdateCameraRegion() {
 		if (player->cameraRegionDuration != 0.0f) {
 			this->regionBlend += 1.0f / (player->cameraRegionDuration * 60.0f);
 		} else {
-			this->regionBlend += 0.0166666675f;
+			this->regionBlend += 1.0f / 60.0f;
 		}
 		if (this->regionBlend > 1.0f) {
 			this->regionBlend = 1.0f;
@@ -819,14 +819,14 @@ void PlayerCamera::UpdateFirstPerson() {
 	CPlayerInput * state = (CPlayerInput *)this->getParentAction()->m_lpParent;
 	switch (this->fpPhase) {
 	case FP_MOVES_IN:
-		this->fpBlend += 0.0833333358f;
+		this->fpBlend += 1.0f / 12.0f;
 		if (this->fpBlend > 1.0f) {
 			this->fpBlend = 1.0f;
 			this->fpPhase = FP_LOOKS;
 		}
 		break;
 	case FP_LOOKS:
-		this->fpPitchInput = (int)(state->rightStickY * -318.566681f);
+		this->fpPitchInput = -(int)(state->rightStickY * 318.566681f);
 		if (this->fpPitchInput != 0) {
 			this->fpCamPitch += this->fpPitchInput;
 			if (this->fpCamPitch < -DEG(60)) {

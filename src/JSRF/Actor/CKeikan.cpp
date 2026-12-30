@@ -51,7 +51,7 @@ static TagData g_keikanTag = {
 // Address: 0x00217F98
 static RouteWalkerParams g_keikanWalkParams = {
 	300, KMH(20), KMH(25), KMH(3), KMH(0.5f), KMH(0.33f), 40.0f, 20.0f, 20.0f, 10.0f, 4.0f,
-	7.0f, 100.0f, 300.0f, 600.0f, 0.05f, KMH(30), 80.0f, 48, DEG(30), DEG(5), 0, 300
+	7.0f, 100.0f, 300.0f, 600.0f, ACCEL(18), KMH(30), 80.0f, 48, DEG(30), DEG(5), 0, 300
 };
 
 // Address: 0x00217FF4
@@ -151,10 +151,10 @@ int __cdecl PlayKeikanSound(int event, D3DVECTOR * soundPosition) {
 		id = 0xE;
 		break;
 	case eENEMYSOUND_HIT:
-		id = 0x14 - (int)(g_missionPlayer->random->get() * -5.0f);
+		id = 20 + (int)(g_missionPlayer->random->get() * 5.0f);
 		break;
 	case eENEMYSOUND_BEATEN:
-		id = 0x19 - (int)(g_missionPlayer->random->get() * -3.0f);
+		id = 25 + (int)(g_missionPlayer->random->get() * 3.0f);
 		break;
 	default:
 		return -1;

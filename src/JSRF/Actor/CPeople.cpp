@@ -238,7 +238,7 @@ void CPeople::MoveOnGround() {
 	if (this->vy > 0.0f) {
 		this->vy = 0.0f;
 	}
-	this->vy = this->vy - 0.027777778f;
+	this->vy = this->vy - ACCEL(10);
 	if (this->vy < -KMH(6)) {
 		this->vy = -KMH(6);
 	}
@@ -347,7 +347,7 @@ void CPeople::Update() {
 void CPeople::DrawFaded() {
 	TranslateCoord(&this->position);
 	RotateY(this->heading + DEG(180));
-	g_peopleShared->models[this->kind]->alphaOverride = this->cameraDistance * 0.06666667f;
+	g_peopleShared->models[this->kind]->alphaOverride = this->cameraDistance / 15.0f;
 	g_peopleShared->models[this->kind]->Draw(this->animation, this->frame);
 }
 

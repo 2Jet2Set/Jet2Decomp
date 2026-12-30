@@ -62,7 +62,7 @@ found:
 	}
 	this->values = (float *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_TABLE, 0);
 	SetFadeStartColour(0xFF000000);
-	SetFadeEndColour(0, 0.083333336f);
+	SetFadeEndColour(0, 1.0f / 12.0f);
 }
 
 // Address: 0x0011AC40

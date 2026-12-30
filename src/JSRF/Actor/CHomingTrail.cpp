@@ -317,7 +317,7 @@ void CHomingTrailStrip::ExtendTrail() {
 // After 30 points the turn rate sways between 1 and 3 degrees.
 void CHomingTrailStrip::SwayTurnRate() {
 	if ((double)this->owner->frames > 30.0) {
-		this->turnRate = DEG(2) - (int)(Cos(this->phase) * -DEG(1));
+		this->turnRate = DEG(2) + (int)(Cos(this->phase) * DEG(1));
 		this->phase += DEG(1.5);
 	}
 }

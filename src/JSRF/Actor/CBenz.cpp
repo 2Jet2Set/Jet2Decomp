@@ -248,7 +248,7 @@ void CBenz::SlideAway() {
 		if (this->owner->speed > 0.0f) {
 			this->position.x += this->direction.x * this->owner->speed;
 			this->position.z += this->direction.z * this->owner->speed;
-			this->owner->speed -= 0.083333336f;
+			this->owner->speed -= 1.0f / 12.0f;
 			if (this->owner->speed < 0.0f) {
 				this->owner->speed = 0.0f;
 			}

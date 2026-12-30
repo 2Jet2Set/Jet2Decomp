@@ -391,7 +391,7 @@ void CTalkEvent::PlaceCamera(int matrixIndex) {
 		}
 		break;
 	}
-	int angle = (int)(roll * 182.04445f);
+	int angle = DEG(roll);
 	camera->finalRoll = angle;
 	camera->roll = angle;
 	camera->cameraRoll = angle;

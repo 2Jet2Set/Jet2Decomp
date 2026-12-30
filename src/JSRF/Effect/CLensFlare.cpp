@@ -290,7 +290,7 @@ void CLensFlare::QueueSunQueries() {
 	float dx = this->sunPosition.x - this->cameraPosition.x;
 	float dy = this->sunPosition.y - this->cameraPosition.y;
 	float dz = this->sunPosition.z - this->cameraPosition.z;
-	this->queryCount = 1 - (int)(FSqrt(dx * dx + dy * dy + dz * dz) * -0.01f);
+	this->queryCount = 1 + (int)(FSqrt(dx * dx + dy * dy + dz * dz) / 100.0f);
 	if (this->queryCount > 30) {
 		this->queryCount = 30;
 	}

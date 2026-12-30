@@ -2735,7 +2735,7 @@ void CPlayer::Spray() {
 					this->graffitiCamPos.x = tag->marks->cameraPosition.x;
 					this->graffitiCamPos.y = tag->marks->cameraPosition.y;
 					this->graffitiCamPos.z = tag->marks->cameraPosition.z;
-					if ((tag->stamina += 0.33333334f) >= tag->maxStamina) {
+					if ((tag->stamina += 1.0f / 3.0f) >= tag->maxStamina) {
 						tag->stamina = tag->maxStamina;
 						tag->rivalOwners = -1;
 						tag->frontTagState = -1;

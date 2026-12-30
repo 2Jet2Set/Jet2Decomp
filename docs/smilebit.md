@@ -449,6 +449,13 @@ function returns after it.
   multiplies by 10000.0f and by 1 / 216000 (0x94AB0, 0xDBF40). A factor such as 2.16f is a division by a speed:
   `(speed - KMH(10)) / (KMH(20) - KMH(10))` blends between the two limits of the `if` around it.
   A fraction in the player's table is a double: `KMH(0.07)` gives the original's bits, `KMH(0.07f)` one more.
+- What a frame adds to a speed is an acceleration in m/s2, `ACCEL(x)`: falls are 10, 18, 20 or 23, a projectile's exactly
+  9.8, and the train's steps 3, 5 and 10. The steps in the player's and the walkers' tables are in km/h.
+- Times in the player's animation table are seconds: a pose blends in by `1.0f / SECONDS(0.3f)` a frame, and 22 or 47
+  frames of an animation are played in 0.9 to 1.3 seconds (`22.0f / SECONDS(0.9f)`). The table shows it by 0.055555552f and
+  0.027777776f, which are 1 / 18 and 1 / 36 less one bit: 0.3f and 0.6f are a little more than 0.3 and 0.6.
+- Other fractions are divisions: `1.0f / 12.0f` for a fade of 12 frames, `alpha / 255.0f`, `pitch / DEG(45)`,
+  `(x - 0.25f) / (0.7f - 0.25f)` behind a dead zone.
 - Whole numbers are written as what they count: frames, places on the screen, places in a list, sizes in pixels, states
   and shifts are decimal (180 frames, `640, 480`, 280 saves), as the values themselves are round only there. Masks, flags,
   colours, character codes, keys and ids of files and stage objects, and sizes of buffers are hex.

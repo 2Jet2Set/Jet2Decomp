@@ -82,7 +82,7 @@ void __stdcall readInput(void) {
 		} else if (magnitude > 0.7f) {
 			magnitude = 1.0f;
 		} else {
-			magnitude = (magnitude - 0.25f) * 2.2222223f;
+			magnitude = (magnitude - 0.25f) / (0.7f - 0.25f);
 		}
 		g_inputs[i].lStickMagnitude = magnitude;
 		g_inputs[i].connected = (g_lpMusashi->connectedMask & (1 << i)) >> i;

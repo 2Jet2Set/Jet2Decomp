@@ -474,7 +474,7 @@ void CPlayerInput::Exec0Default() {
 							if (ABS(turn) < DEG(60)) { // up to 60 degrees off the view it turns by the square
 								float t = turn * (1.0f / DEG(60));
 								t = t < 0.0f ? -(t * t) : t * t;
-								input.stickAngle = (WORD)camera->viewYaw - (WORD)(int)(t * -DEG(60));
+								input.stickAngle = camera->viewYaw + (int)(t * DEG(60));
 							} else {
 								input.stickAngle = (WORD)angle;
 							}
@@ -520,7 +520,7 @@ void CPlayerInput::Exec0Default() {
 						} else if (x > 0.7f) {
 							x = 1.0f;
 						} else {
-							x = (x - 0.25f) * 2.22222233f;
+							x = (x - 0.25f) / (0.7f - 0.25f);
 						}
 					} else if (x < 0.0f) {
 						if (x > -0.25f) {
@@ -528,7 +528,7 @@ void CPlayerInput::Exec0Default() {
 						} else if (x < -0.7f) {
 							x = -1.0f;
 						} else {
-							x = (x + 0.25f) * 2.22222233f;
+							x = (x + 0.25f) / (0.7f - 0.25f);
 						}
 					}
 					this->rightStickX = x;
@@ -539,7 +539,7 @@ void CPlayerInput::Exec0Default() {
 						} else if (y > 0.7f) {
 							y = 1.0f;
 						} else {
-							y = (y - 0.25f) * 2.22222233f;
+							y = (y - 0.25f) / (0.7f - 0.25f);
 						}
 					} else if (y < 0.0f) {
 						if (y > -0.25f) {
@@ -547,7 +547,7 @@ void CPlayerInput::Exec0Default() {
 						} else if (y < -0.7f) {
 							y = -1.0f;
 						} else {
-							y = (y + 0.25f) * 2.22222233f;
+							y = (y + 0.25f) / (0.7f - 0.25f);
 						}
 					}
 					this->rightStickY = y;
@@ -694,7 +694,7 @@ void CPlayerInput::Exec0Default() {
 	}
 	}
 	this->stickAngle = input.stickAngle;
-	this->stickMagnitude = (int)input.stickMagnitude * 1.52590219e-05f;
+	this->stickMagnitude = (int)input.stickMagnitude / 65535.0f;
 	this->buttonMask |= input.buttons;
 	UINT pressed = ~this->lastInput.buttons & input.buttons;
 	if (pressed & ePLAYERBUTTON_JUMP) {
