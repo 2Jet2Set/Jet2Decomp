@@ -32,7 +32,7 @@ CTextRenderer::CTextRenderer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->alphas[i] = 0xFF;
 	}
 	this->strIndex = 0;
-	if (g_drawFactory->CreateQuadBatch(0x140, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(320, 0, &this->quad) < 0) {
 		this->quad = NULL;
 	}
 	for (int sheet = 0; sheet < 2; sheet++) {
@@ -376,7 +376,7 @@ void CTextRenderer::DrawListDefault(unsigned drawPass) {
 							vertices[3].specular = 0xFFFFFF;
 							vertices[3].u = this->buffers[this->strIndex][sheet].glyphs[page][i].u1;
 							vertices[3].v = this->buffers[this->strIndex][sheet].glyphs[page][i].v1;
-							this->quad->WriteQuad(vertices, 0);
+							this->quad->WriteQuad(vertices, eQUADSOURCE_FOURCORNERS);
 						}
 						UINT pending = this->quad->EndBatch();
 						if (pending > 0) {

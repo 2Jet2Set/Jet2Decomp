@@ -48,7 +48,7 @@ void CSysRacePathManager::freeRacePath(RacePath * racePath) {
 // Address: 0x00066D00
 // Status: matching
 CSysRacePathManagerMember * CSysRacePathManager::addMember(int countLaps) {
-	CSysRacePathManagerMember * member = (CSysRacePathManagerMember *)operator new(sizeof(CSysRacePathManagerMember));
+	CSysRacePathManagerMember * member = new CSysRacePathManagerMember;
 	member->countLaps = countLaps;
 	member->section = 0;
 	member->distance = 0;
@@ -69,7 +69,7 @@ void CSysRacePathManager::RemoveMember(CSysRacePathManagerMember * member) {
 	} else {
 		this->membersTail = member->prevNext;
 	}
-	operator delete(member);
+	delete member;
 }
 
 // Address: 0x00066D80

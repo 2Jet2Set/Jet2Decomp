@@ -8,7 +8,7 @@ The members of the teleporter and death warp managers have the same layout up to
 #include "../../MUSASHI/CollisionPlane.hpp"
 
 struct PortalMember {
-	SegmentRecord          line;        // 0x00
+	CollisionSegment       line;        // 0x00
 	PortalMember * *  prevNext;    // 0x30
 	PortalMember *    next;        // 0x34
 	BOOL                  crossed;     // 0x38

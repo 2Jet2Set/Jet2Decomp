@@ -125,8 +125,8 @@ DWORD CTextureSlots::ParseTexture(void * texData) {
 		this->Link(node, key, bucket);
 		TextureDesc desc = *header;
 		desc.data = header + 1;
-		desc.flags |= 0x1000000;
-		if ((desc.flags & 0x400) && desc.levels > 0) {
+		desc.flags |= eTEXTURE_DEVICELAYOUT;
+		if ((desc.flags & eTEXTURE_LEVELS) && desc.levels > 0) {
 			for (UINT level = desc.levels - 1; level > 0; level--) {
 				if ((desc.dimensions >> level) >= 4) {
 					desc.levels = level + 1;
@@ -179,7 +179,7 @@ UINT CTextureSlots::CreateRenderTargetKey(UINT size) {
 		TextureDesc desc;
 		desc.dimensions = size;
 		desc.data = NULL;
-		desc.flags = 0x21002;
+		desc.flags = eTEXTURE_LINEAR | eTEXTURE_RENDERTARGET | eTEXTUREFORMAT_R5G6B5;
 		desc.levels = 0;
 		UINT slot;
 		for (slot = 0; slot < 500; slot++) {
@@ -226,7 +226,7 @@ UINT CTextureSlots::CreateBlankTextureKey(UINT size) {
 		TextureDesc desc;
 		desc.dimensions = size;
 		desc.data = NULL;
-		desc.flags = 0x20806;
+		desc.flags = eTEXTURE_LINEAR | eTEXTURE_EMPTY | eTEXTUREFORMAT_A8R8G8B8;
 		desc.levels = 0;
 		UINT slot;
 		for (slot = 0; slot < 500; slot++) {
@@ -292,7 +292,7 @@ load:
 	TextureDesc desc;
 	desc.data = (void *)texture;
 	desc.dimensions = 0x400;
-	desc.flags = 0x1000206;
+	desc.flags = eTEXTURE_DEVICELAYOUT | eTEXTURE_DXT2 | eTEXTUREFORMAT_A8R8G8B8;
 	desc.levels = 0;
 	g_pMGameGLInterface->LoadTexture(node->slot, &desc); // a defect: node is NULL if no node was free
 	return key;

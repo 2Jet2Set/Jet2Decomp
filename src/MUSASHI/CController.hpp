@@ -29,8 +29,7 @@ struct CController {
 	virtual HRESULT __stdcall GetControllerStates(ControllerRequest * request);
 	virtual HRESULT __stdcall CreateItems(UINT count, ControllerItemDescription * entries, UINT * done);
 	virtual HRESULT __stdcall GetItemDescriptions(UINT count, ControllerItemDescription * entries, UINT * done);
-	// The scalar deleting destructor, written out
-	virtual CController * Destroy(BYTE flags);
+	virtual ~CController();
 
 	IUnknown *      owner;              // 0x004 the outer object
 	ULONG           refCnt;             // 0x008
@@ -42,7 +41,6 @@ struct CController {
 	RecordVector records;           // 0x134 the last state of each controller
 
 	CController(IUnknown * owner);
-	~CController();
 	HRESULT __stdcall FindDeviceByName(char * name, BYTE index, CInputDevice * * out);
 	HRESULT __stdcall FindDeviceByProductId(REFGUID guid, BYTE index, CInputDevice * * out);
 	HRESULT __stdcall FindDeviceByType(UINT type, BYTE index, CInputDevice * * out);

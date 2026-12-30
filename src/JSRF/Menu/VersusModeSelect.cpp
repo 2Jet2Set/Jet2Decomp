@@ -309,7 +309,7 @@ void CVersusModeSelect::DrawMotionSprite(float z) {
 	}
 	if (this->model != NULL) {
 		PushMatrix();
-		this->model->entryList->SetTextureTransformKind(0, 0);
+		this->model->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
 		TranslateX(0.76f);
 		TranslateY(-0.88f);
 		TranslateZ(z);
@@ -514,7 +514,7 @@ void CVersusModeSelect::DrawTeamSlots(float z) {
 					v[0].specular = v[1].specular = 0;
 					v[0].colour = v[1].colour = colour;
 					this->quads[8 + row * 4 + column]->SetDepth(z, -0.1f);
-					this->quads[8 + row * 4 + column]->WriteQuad(v, TRUE);
+					this->quads[8 + row * 4 + column]->WriteQuad(v, eQUADSOURCE_TWOCORNERS);
 					this->quads[8 + row * 4 + column]->EndBatch();
 				}
 				this->quads[8 + row * 4 + column]->DrawQuads(1);
@@ -571,7 +571,7 @@ void CVersusModeSelect::DrawPlayerNumbers(float z) {
 					v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
 					v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
 					this->quads[24 + i]->SetDepth(z, -0.1f);
-					this->quads[24 + i]->WriteQuad(v, FALSE);
+					this->quads[24 + i]->WriteQuad(v, eQUADSOURCE_FOURCORNERS);
 					this->quads[24 + i]->EndBatch();
 				}
 				this->quads[24 + i]->DrawQuads(1);
@@ -610,7 +610,7 @@ void CVersusModeSelect::DrawBackdrop(float z) {
 		v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
 		v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
 		this->quads[0]->SetDepth(z, -0.1f);
-		this->quads[0]->WriteQuad(v, FALSE);
+		this->quads[0]->WriteQuad(v, eQUADSOURCE_FOURCORNERS);
 		this->quads[0]->EndBatch();
 	}
 	this->quads[0]->DrawQuads(1);
@@ -650,7 +650,7 @@ void CVersusModeSelect::DrawButtonHighlights(float z) {
 			v[0].colour = v[1].colour = colour;
 			v[0].specular = v[1].specular = 0;
 			(*quad)->SetDepth(z, -0.1f);
-			(*quad)->WriteQuad(v, TRUE);
+			(*quad)->WriteQuad(v, eQUADSOURCE_TWOCORNERS);
 			(*quad)->EndBatch();
 		}
 		(*quad)->DrawQuads(1);
@@ -695,7 +695,7 @@ void CVersusModeSelect::DrawButtonShades(float z) {
 			v[0].colour = v[1].colour = colour;
 			v[0].specular = v[1].specular = 0;
 			(*quad)->SetDepth(z, -0.1f);
-			(*quad)->WriteQuad(v, TRUE);
+			(*quad)->WriteQuad(v, eQUADSOURCE_TWOCORNERS);
 			(*quad)->EndBatch();
 		}
 		(*quad)->DrawQuads(1);
@@ -747,7 +747,7 @@ void CVersusModeSelect::DrawStagePicture(float z) {
 			v[1].u = v[3].u = (float)cell.rem * 0.259765625f + 0.259765625f;
 			v[2].v = v[3].v = (float)cell.quot * 0.1484375f + 0.619140625f;
 			this->quads[2]->SetDepth(z, -0.1f);
-			this->quads[2]->WriteQuad(v, FALSE);
+			this->quads[2]->WriteQuad(v, eQUADSOURCE_FOURCORNERS);
 			this->quads[2]->EndBatch();
 		}
 		this->quads[2]->DrawQuads(1);
@@ -788,7 +788,7 @@ void CVersusModeSelect::DrawPanelShades(float z) {
 					v[1].v = v[1].u = 0.0f;
 					v[0].specular = v[1].specular = 0;
 					v[0].colour = v[1].colour = 0x96000000;
-					this->quads[3 + i]->WriteQuad(v, TRUE);
+					this->quads[3 + i]->WriteQuad(v, eQUADSOURCE_TWOCORNERS);
 					this->quads[3 + i]->EndBatch();
 				}
 				this->quads[3 + i]->SetDepth(z, -0.1f);
@@ -833,7 +833,7 @@ void CVersusModeSelect::DrawPadNotice(float z) {
 			v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
 			v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
 			this->quads[1]->SetDepth(z, -0.1f);
-			this->quads[1]->WriteQuad(v, FALSE);
+			this->quads[1]->WriteQuad(v, eQUADSOURCE_FOURCORNERS);
 			this->quads[1]->EndBatch();
 		}
 		this->quads[1]->DrawQuads(1);

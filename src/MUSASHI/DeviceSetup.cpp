@@ -1,11 +1,11 @@
-/* MUSASHI graphics support from a different compile, 0x00156120-0x001564AF.
+/* JSRF Decompilation: MUSASHI/DeviceSetup.cpp
+How CMGameGL makes the device and sets it up; the declarations and the sizes of vertex formats.
 */
 #include "GraphicsInitialize.hpp"
 
 // Address: 0x00156120
 // Status: matching
-// out = (red, green, blue) of the packed colour, each scaled by (alpha, 1 when it is 0, as a
-// signed byte) / 255 with the reciprocal estimate rcpss.
+// The alpha is a factor for the three colours. It is taken for a signed byte, and 0 for 1.
 __declspec(naked) void __fastcall UnpackColourRGBScaled(D3DVECTOR * out, DWORD packed) {
 	__asm {
 		mov eax, 0xFF
@@ -43,106 +43,102 @@ alphaSet:
 
 // Address: 0x00156190
 // Status: matching
-// Writes the Xbox vertex declaration (D3DVSD tokens) of a flexible vertex format into `out`, for
-// `streams` streams one after the other; the register number runs on across them. Bits of the
-// format: 0xE position (XYZ, XYZRHW, XYZB1..XYZB4), 0x10 normal, 0x40 diffuse, 0x80 specular,
-// 0xF00 number of texture coordinate sets (all two floats), 0x1000 last blend weight is UBYTE4.
-// Token types: 0x12 FLOAT1, 0x22 FLOAT2, 0x32 FLOAT3, 0x42 FLOAT4, 0x40 D3DCOLOR, 0x44 PBYTE4.
+// Writes the declaration of a vertex shader for a flexible vertex format, the same for each stream; the numbers of the
+// registers go on from one stream to the next. All texture coordinates have two floats.
 HRESULT VertexDeclaration::WriteVertexDeclaration(DWORD format, DWORD * out, DWORD streams) {
 	DWORD reg = 0;
 	for (DWORD stream = 0; stream < streams; stream++) {
-		*out++ = stream | 0x20000000;
-		switch (format & 0xE) {
-		case 2:
-			*out++ = reg++ | 0x40320000;
+		*out++ = D3DVSD_STREAM(stream);
+		switch (format & D3DFVF_POSITION_MASK) {
+		case D3DFVF_XYZ:
+			*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT3);
 			break;
-		case 4:
-			*out++ = reg++ | 0x40420000;
+		case D3DFVF_XYZRHW:
+			*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT4);
 			break;
-		case 6:
-			*out++ = reg++ | 0x40320000;
-			if (format & 0x1000) *out++ = reg++ | 0x40440000;
-			else *out++ = reg++ | 0x40120000;
+		case D3DFVF_XYZB1:
+			*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT3);
+			if (format & eVERTEXFORMAT_LASTBETAPBYTE4) *out++ = D3DVSD_REG(reg++, D3DVSDT_PBYTE4);
+			else *out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT1);
 			break;
-		case 8:
-			*out++ = reg++ | 0x40320000;
-			if (format & 0x1000) {
-				*out++ = reg++ | 0x40120000;
-				*out++ = reg++ | 0x40440000;
+		case D3DFVF_XYZB2:
+			*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT3);
+			if (format & eVERTEXFORMAT_LASTBETAPBYTE4) {
+				*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT1);
+				*out++ = D3DVSD_REG(reg++, D3DVSDT_PBYTE4);
 			} else {
-				*out++ = reg++ | 0x40220000;
+				*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT2);
 			}
 			break;
-		case 10:
-			*out++ = reg++ | 0x40320000;
-			if (format & 0x1000) {
-				*out++ = reg++ | 0x40220000;
-				*out++ = reg++ | 0x40440000;
+		case D3DFVF_XYZB3:
+			*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT3);
+			if (format & eVERTEXFORMAT_LASTBETAPBYTE4) {
+				*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT2);
+				*out++ = D3DVSD_REG(reg++, D3DVSDT_PBYTE4);
 			} else {
-				*out++ = reg++ | 0x40320000;
+				*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT3);
 			}
 			break;
-		case 12:
-			*out++ = reg++ | 0x40320000;
-			if (format & 0x1000) {
-				*out++ = reg++ | 0x40320000;
-				*out++ = reg++ | 0x40440000;
+		case D3DFVF_XYZB4:
+			*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT3);
+			if (format & eVERTEXFORMAT_LASTBETAPBYTE4) {
+				*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT3);
+				*out++ = D3DVSD_REG(reg++, D3DVSDT_PBYTE4);
 			} else {
-				*out++ = reg++ | 0x40420000;
+				*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT4);
 			}
 			break;
 		default:
-			return 0x80070057;
+			return E_INVALIDARG;
 		}
-		if (format & 0x10) *out++ = reg++ | 0x40320000;
-		if (format & 0x40) *out++ = reg++ | 0x40400000;
-		if (format & 0x80) *out++ = reg++ | 0x40400000;
-		switch (format & 0xF00) {
-		case 0x400:
-			*out++ = reg++ | 0x40220000;
-		case 0x300:
-			*out++ = reg++ | 0x40220000;
-		case 0x200:
-			*out++ = reg++ | 0x40220000;
-		case 0x100:
-			*out++ = reg++ | 0x40220000;
+		if (format & D3DFVF_NORMAL) *out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT3);
+		if (format & D3DFVF_DIFFUSE) *out++ = D3DVSD_REG(reg++, D3DVSDT_D3DCOLOR);
+		if (format & D3DFVF_SPECULAR) *out++ = D3DVSD_REG(reg++, D3DVSDT_D3DCOLOR);
+		switch (format & D3DFVF_TEXCOUNT_MASK) {
+		case D3DFVF_TEX4:
+			*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT2);
+		case D3DFVF_TEX3:
+			*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT2);
+		case D3DFVF_TEX2:
+			*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT2);
+		case D3DFVF_TEX1:
+			*out++ = D3DVSD_REG(reg++, D3DVSDT_FLOAT2);
 		}
 	}
-	*out = 0xFFFFFFFF;
+	*out = D3DVSD_END();
 	return 0;
 }
 
 // Address: 0x001563A0
 // Status: matching
-// The size in bytes of a vertex of the flexible vertex format (the layout WriteVertexDeclaration
-// describes); 0x80070057 for an invalid position type.
+// The size of a vertex of the format, or 0x80070057
 DWORD VertexFormat::GetVertexSize(DWORD format) {
 	DWORD size;
-	switch (format & 0xE) {
-	case 2: size = 3; break;
-	case 4: size = 4; break;
-	case 6: size = 4; break;
-	case 8: size = 5; break;
-	case 10: size = 6; break;
-	case 12: size = 7; break;
-	default: return 0x80070057;
+	switch (format & D3DFVF_POSITION_MASK) {
+	case D3DFVF_XYZ: size = 3; break;
+	case D3DFVF_XYZRHW: size = 4; break;
+	case D3DFVF_XYZB1: size = 4; break;
+	case D3DFVF_XYZB2: size = 5; break;
+	case D3DFVF_XYZB3: size = 6; break;
+	case D3DFVF_XYZB4: size = 7; break;
+	default: return E_INVALIDARG;
 	}
-	if (format & 0x10) size += 3;
-	if (format & 0x40) size++;
-	if (format & 0x80) size++;
+	if (format & D3DFVF_NORMAL) size += 3;
+	if (format & D3DFVF_DIFFUSE) size++;
+	if (format & D3DFVF_SPECULAR) size++;
 	DWORD sets = 0;
-	switch (format & 0xF00) {
-	case 0x400: sets++;
-	case 0x300: sets++;
-	case 0x200: sets++;
-	case 0x100: sets++;
+	switch (format & D3DFVF_TEXCOUNT_MASK) {
+	case D3DFVF_TEX4: sets++;
+	case D3DFVF_TEX3: sets++;
+	case D3DFVF_TEX2: sets++;
+	case D3DFVF_TEX1: sets++;
 	}
 	size <<= 2;
 	for (DWORD i = 0; i < sets; i++) {
 		switch ((format >> (16 + i * 2)) & 3) {
-		case 1: size += 12; break;
-		case 2: size += 16; break;
-		case 3: size += 4; break;
+		case D3DFVF_TEXTUREFORMAT3: size += 12; break;
+		case D3DFVF_TEXTUREFORMAT4: size += 16; break;
+		case D3DFVF_TEXTUREFORMAT1: size += 4; break;
 		default: size += 8; break;
 		}
 	}
@@ -151,166 +147,122 @@ DWORD VertexFormat::GetVertexSize(DWORD format) {
 
 // Address: 0x001564A0
 // Status: matching
-// A tail call to the empty member.
 void CMGameGL::ClearDefaultState() {
 	this->ClearDefaultViewport();
 }
 
-// The initialization parameters as far as the original reads them (MGLCLASS has 0x38 bytes)
+// MGLCLASS as a caller may give it with a size of 0x40
 struct MGLCLASSPushBuffer : MGLCLASS {
 	DWORD pushBufferSize;      // 0x38
 	DWORD pushBufferAlignment; // 0x3C
 };
 
-// A float as the DWORD the state setters take.
 static inline DWORD FtoDW(float f) {
 	return *(DWORD *)&f;
 }
 
-// The deferred branch of d3d8.h's inline D3DDevice_SetRenderState: the state's flag from the
-// table, then the value in the one array of render states. `index` counts from 0x52.
-static inline void setDeferredRenderState(DWORD index, DWORD value) {
-	D3D__DirtyFlags |= D3DDIRTYFROMRENDERSTATE[index];
-	D3D__RenderState[0x52 + index] = value;
-}
-
-static inline void setTextureState(DWORD stage, DWORD type, DWORD value) {
-	D3D__TextureState[stage][type] = value;
-}
-
 // Address: 0x001564B0
 // Status: matching
-// Quality: stand-in (the render and texture states are written into the device's arrays by number, and the SDK setters' bodies are expanded by hand)
-// Puts the device into its default state: depth test (params->depthEnabled enables it), no blending,
-// no fog, no lighting, stencil off (on and always passing when params->stencilBuffer is set), the
-// four texture stages with their default operations, and every transform reset through the
-// vtable. Returns what ResetShadowColour returns when that is negative, else 0.
-// The bump environment calls always name stage 1, not the stage of the loop.
-// The deferred states are set one by one through the header's setter, each with the flag of its
-// own, and the compiler makes of the flags what the original has: equal ones in a row once, the
-// flag of the two arms of the capability test ahead of the test. The simple states and the
-// texture stage words are written out as the header's inline leaves them; the texture stage
-// words go through the setTextureState inline with `bit` computed before the last of them (the
-// original shifts the constant 1 register there and stores that word as an immediate).
+// The depth test as params asks for it, no blending, no fog, no light, the stencil test off, the first texture times the
+// colour of the vertices, and no transform. An original defect: the bump mapping of stage 1 is set twice, that of stage 0
+// never.
 HRESULT CMGameGL::SetDefaultState(MGLCLASS * params) {
-	D3DDevice_SetRenderState_ZEnable(params->depthEnabled);
-	D3DDevice_SetRenderState_Simple(0x4035C, 1);
-	D3D__RenderState[64] = 1;
-	D3DDevice_SetRenderState_Simple(0x40354, 0x203);
-	D3D__RenderState[57] = 0x203;
-	D3DDevice_SetRenderState_ZBias(0);
-	D3DDevice_SetRenderState_FillMode(0x1B02);
-	D3DDevice_SetRenderState_Simple(0x4037C, 0x1D01);
-	D3D__RenderState[66] = 0x1D01;
-	D3DDevice_SetRenderState_CullMode(0x901);
-	D3DDevice_SetRenderState_Simple(0x40310, 1);
-	D3D__RenderState[65] = 1;
-	setDeferredRenderState(11, 0);
-	D3DDevice_SetRenderState_EdgeAntiAlias(0);
-	D3DDevice_SetRenderState_VertexBlend(0);
-	setDeferredRenderState(10, 0);
-	setDeferredRenderState(23, 0);
-	setDeferredRenderState(13, 1);
-	setDeferredRenderState(21, 0);
-	setDeferredRenderState(20, 0);
-	setDeferredRenderState(19, 1);
-	if (g_caps.VertexProcessingCaps & 2) {
-		setDeferredRenderState(18, 2);
+	D3DDevice_SetRenderState(D3DRS_ZENABLE, params->depthEnabled);
+	D3DDevice_SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+	D3DDevice_SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+	D3DDevice_SetRenderState(D3DRS_ZBIAS, 0);
+	D3DDevice_SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
+	D3DDevice_SetRenderState(D3DRS_SHADEMODE, D3DSHADE_GOURAUD);
+	D3DDevice_SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
+	D3DDevice_SetRenderState(D3DRS_DITHERENABLE, TRUE);
+	D3DDevice_SetRenderState(D3DRS_SPECULARENABLE, FALSE);
+	D3DDevice_SetRenderState(D3DRS_EDGEANTIALIAS, FALSE);
+	D3DDevice_SetRenderState(D3DRS_VERTEXBLEND, D3DVBF_DISABLE);
+	D3DDevice_SetRenderState(D3DRS_LIGHTING, FALSE);
+	D3DDevice_SetRenderState(D3DRS_AMBIENT, 0);
+	D3DDevice_SetRenderState(D3DRS_COLORVERTEX, TRUE);
+	D3DDevice_SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
+	D3DDevice_SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_MATERIAL);
+	D3DDevice_SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_COLOR1);
+	if (g_caps.VertexProcessingCaps & D3DVTXPCAPS_MATERIALSOURCE7) {
+		D3DDevice_SetRenderState(D3DRS_SPECULARMATERIALSOURCE, D3DMCS_COLOR2);
 	} else {
-		setDeferredRenderState(18, 1);
+		D3DDevice_SetRenderState(D3DRS_SPECULARMATERIALSOURCE, D3DMCS_COLOR1);
 	}
-	setDeferredRenderState(12, 0);
-	D3DDevice_SetRenderState_NormalizeNormals(0);
-	D3DDevice_SetRenderState_Simple(0x40304, 0);
-	D3D__RenderState[59] = 0;
-	D3DDevice_SetRenderState_Simple(0x40344, 0x302);
-	D3D__RenderState[62] = 0x302;
-	D3DDevice_SetRenderState_Simple(0x40348, 0x303);
-	D3D__RenderState[63] = 0x303;
-	D3DDevice_SetRenderState_TextureFactor(0xFFFFFFFF);
-	D3DDevice_SetRenderState_Simple(0x40350, 0x8006);
-	D3D__RenderState[74] = 0x8006;
-	D3DDevice_SetRenderState_Simple(0x40300, 0);
-	D3D__RenderState[60] = 0;
-	D3DDevice_SetRenderState_Simple(0x40340, 0);
-	D3D__RenderState[61] = 0;
-	D3DDevice_SetRenderState_Simple(0x4033C, 0x204);
-	D3D__RenderState[58] = 0x204;
-	setDeferredRenderState(0, 0);
-	D3DDevice_SetRenderState_FogColor(0xFFFFFF);
-	setDeferredRenderState(5, 0);
-	setDeferredRenderState(1, 3);
-	setDeferredRenderState(4, FtoDW(1.0f));
-	setDeferredRenderState(2, FtoDW(100.0f));
-	setDeferredRenderState(3, FtoDW(500.0f));
-	D3DDevice_SetRenderState_StencilEnable(0);
+	D3DDevice_SetRenderState(D3DRS_LOCALVIEWER, FALSE);
+	D3DDevice_SetRenderState(D3DRS_NORMALIZENORMALS, FALSE);
+	D3DDevice_SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+	D3DDevice_SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+	D3DDevice_SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+	D3DDevice_SetRenderState(D3DRS_TEXTUREFACTOR, 0xFFFFFFFF);
+	D3DDevice_SetRenderState(D3DRS_BLENDOP, D3DBLENDOP_ADD);
+	D3DDevice_SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+	D3DDevice_SetRenderState(D3DRS_ALPHAREF, 0);
+	D3DDevice_SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATER);
+	D3DDevice_SetRenderState(D3DRS_FOGENABLE, FALSE);
+	D3DDevice_SetRenderState(D3DRS_FOGCOLOR, 0xFFFFFF);
+	D3DDevice_SetRenderState(D3DRS_RANGEFOGENABLE, FALSE);
+	D3DDevice_SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_LINEAR);
+	D3DDevice_SetRenderState(D3DRS_FOGDENSITY, FtoDW(1.0f));
+	D3DDevice_SetRenderState(D3DRS_FOGSTART, FtoDW(100.0f));
+	D3DDevice_SetRenderState(D3DRS_FOGEND, FtoDW(500.0f));
+	D3DDevice_SetRenderState(D3DRS_STENCILENABLE, FALSE);
 	if (params->stencilBuffer != 0) {
-		D3DDevice_SetRenderState_StencilFail(0x1E00);
-		D3DDevice_SetRenderState_Simple(0x40374, 0x1E00);
-		D3D__RenderState[68] = 0x1E00;
-		D3DDevice_SetRenderState_Simple(0x40378, 0x1E01);
-		D3D__RenderState[69] = 0x1E01;
-		D3DDevice_SetRenderState_Simple(0x40364, 0x207);
-		D3D__RenderState[70] = 0x207;
-		D3DDevice_SetRenderState_Simple(0x40368, 0);
-		D3D__RenderState[71] = 0;
-		D3DDevice_SetRenderState_Simple(0x4036C, 0xFFFFFFFF);
-		D3D__RenderState[72] = 0xFFFFFFFF;
-		D3DDevice_SetRenderState_Simple(0x40360, 0xFFFFFFFF);
-		D3D__RenderState[73] = 0xFFFFFFFF;
+		D3DDevice_SetRenderState(D3DRS_STENCILFAIL, D3DSTENCILOP_KEEP);
+		D3DDevice_SetRenderState(D3DRS_STENCILZFAIL, D3DSTENCILOP_KEEP);
+		D3DDevice_SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_REPLACE);
+		D3DDevice_SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
+		D3DDevice_SetRenderState(D3DRS_STENCILREF, 0);
+		D3DDevice_SetRenderState(D3DRS_STENCILMASK, 0xFFFFFFFF);
+		D3DDevice_SetRenderState(D3DRS_STENCILWRITEMASK, 0xFFFFFFFF);
 	}
-	setDeferredRenderState(26, 0);
-	setDeferredRenderState(27, 0);
-	setDeferredRenderState(24, FtoDW(1.0f));
+	D3DDevice_SetRenderState(D3DRS_POINTSPRITEENABLE, FALSE);
+	D3DDevice_SetRenderState(D3DRS_POINTSCALEENABLE, FALSE);
+	D3DDevice_SetRenderState(D3DRS_POINTSIZE, FtoDW(1.0f));
 	if (this->pointSizeSupported != 0) {
-		setDeferredRenderState(25, FtoDW(0.0f));
-		setDeferredRenderState(31, FtoDW(g_caps.MaxPointSize));
-		setDeferredRenderState(28, FtoDW(0.0f));
-		setDeferredRenderState(29, FtoDW(0.0f));
-		setDeferredRenderState(30, FtoDW(1.0f));
+		D3DDevice_SetRenderState(D3DRS_POINTSIZE_MIN, FtoDW(0.0f));
+		D3DDevice_SetRenderState(D3DRS_POINTSIZE_MAX, FtoDW(g_caps.MaxPointSize));
+		D3DDevice_SetRenderState(D3DRS_POINTSCALE_A, FtoDW(0.0f));
+		D3DDevice_SetRenderState(D3DRS_POINTSCALE_B, FtoDW(0.0f));
+		D3DDevice_SetRenderState(D3DRS_POINTSCALE_C, FtoDW(1.0f));
 	}
-	D3DDevice_SetRenderState_LineWidth(FtoDW(1.0f));
+	D3DDevice_SetRenderState(D3DRS_LINEWIDTH, FtoDW(1.0f));
 	for (UINT stage = 0; stage < 4; stage++) {
-		D3DDevice_SetTextureState_TexCoordIndex(stage, stage);
-		setTextureState(stage, 12, 1);
-		setTextureState(stage, 16, 1);
-		setTextureState(stage, 3, 2);
-		setTextureState(stage, 4, 2);
-		setTextureState(stage, 5, 0);
-		setTextureState(stage, 0, 1);
-		UINT bit = 1 << stage;
-		setTextureState(stage, 1, 1);
-		D3D__DirtyFlags |= bit | 0x800;
+		D3DDevice_SetTextureStageState(stage, D3DTSS_TEXCOORDINDEX, stage);
+		D3DDevice_SetTextureStageState(stage, D3DTSS_COLOROP, D3DTOP_DISABLE);
+		D3DDevice_SetTextureStageState(stage, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+		D3DDevice_SetTextureStageState(stage, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
+		D3DDevice_SetTextureStageState(stage, D3DTSS_MINFILTER, D3DTEXF_LINEAR);
+		D3DDevice_SetTextureStageState(stage, D3DTSS_MIPFILTER, D3DTEXF_NONE);
+		D3DDevice_SetTextureStageState(stage, D3DTSS_ADDRESSU, D3DTADDRESS_WRAP);
+		D3DDevice_SetTextureStageState(stage, D3DTSS_ADDRESSV, D3DTADDRESS_WRAP);
 		if (this->bumpMapSupported != 0 && stage < 2) {
-			D3DDevice_SetTextureState_BumpEnv(1, D3DTSS_BUMPENVMAT00, FtoDW(1.0f));
-			D3DDevice_SetTextureState_BumpEnv(1, D3DTSS_BUMPENVMAT01, 0);
-			D3DDevice_SetTextureState_BumpEnv(1, D3DTSS_BUMPENVMAT10, 0);
-			D3DDevice_SetTextureState_BumpEnv(1, D3DTSS_BUMPENVMAT11, FtoDW(1.0f));
-			D3DDevice_SetTextureState_BumpEnv(1, D3DTSS_BUMPENVLSCALE, FtoDW(1.0f));
-			D3DDevice_SetTextureState_BumpEnv(1, D3DTSS_BUMPENVLOFFSET, 0);
+			D3DDevice_SetTextureStageState(1, D3DTSS_BUMPENVMAT00, FtoDW(1.0f));
+			D3DDevice_SetTextureStageState(1, D3DTSS_BUMPENVMAT01, 0);
+			D3DDevice_SetTextureStageState(1, D3DTSS_BUMPENVMAT10, 0);
+			D3DDevice_SetTextureStageState(1, D3DTSS_BUMPENVMAT11, FtoDW(1.0f));
+			D3DDevice_SetTextureStageState(1, D3DTSS_BUMPENVLSCALE, FtoDW(1.0f));
+			D3DDevice_SetTextureStageState(1, D3DTSS_BUMPENVLOFFSET, 0);
 		}
-		D3D__DirtyFlags |= 0x400;
-		setTextureState(stage, 21, 0);
-		D3DDevice_SetTextureState_ColorKeyColor(stage, 0);
-		D3D__DirtyFlags |= bit;
-		setTextureState(stage, 9, 0);
+		D3DDevice_SetTextureStageState(stage, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
+		D3DDevice_SetTextureStageState(stage, D3DTSS_COLORKEYCOLOR, 0);
+		D3DDevice_SetTextureStageState(stage, D3DTSS_COLORKEYOP, D3DTCOLORKEYOP_DISABLE);
 	}
-	setTextureState(0, 14, 2);
-	setTextureState(0, 15, 0);
-	setTextureState(0, 12, 4);
-	setTextureState(0, 18, 2);
-	setTextureState(0, 19, 0);
-	D3D__DirtyFlags |= 0x800;
-	setTextureState(0, 16, 4);
+	D3DDevice_SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+	D3DDevice_SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+	D3DDevice_SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+	D3DDevice_SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+	D3DDevice_SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+	D3DDevice_SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
 	for (UINT i = 0; i < 4; i++) {
 		this->setTransform(i + 6, NULL);
 	}
-	this->setTransform(0, NULL);
+	this->setTransform(D3DTS_VIEW, NULL);
 	for (UINT i = 2; i < 6; i++) {
-		this->setTransform(i + 2, NULL);
+		this->setTransform(i + D3DTS_TEXTURE0, NULL);
 	}
-	this->setTransform(0, NULL);
-	this->setTransform(1, NULL);
+	this->setTransform(D3DTS_VIEW, NULL);
+	this->setTransform(D3DTS_PROJECTION, NULL);
 	HRESULT result = this->ResetShadowColour(params);
 	if (result < 0) {
 		return result;
@@ -320,20 +272,17 @@ HRESULT CMGameGL::SetDefaultState(MGLCLASS * params) {
 
 // Address: 0x001569A0
 // Status: matching
-// The mode is zeroed with memset in the loop and every match leaves through one return of
-// mode.Format (a return in each branch lets VC7 return the constant 0x1E).
-// The pixel format of the display mode with the size of params and a colour depth of 32 bits
-// (X8R8G8B8, linear) or 16 bits (R5G6B5 or X1R5G5B5, linear); -1 if there is none.
+// The format of a display mode with the size and the depth of colour in params, or -1
 int CMGameGL::FindDisplayFormat(MGLCLASS * params) {
-	UINT count = Direct3D_GetAdapterModeCount(0);
+	UINT count = g_direct3D->GetAdapterModeCount(0);
 	D3DDISPLAYMODE mode;
 	for (UINT i = 0; i < count; i++) {
 		memset(&mode, 0, sizeof mode);
-		if (Direct3D_EnumAdapterModes(0, i, &mode) >= 0 && mode.Width == params->width && mode.Height == params->height) {
-			if (params->colorBits == 0x20) {
-				if (mode.Format == 0x1E) goto found;
-			} else if (params->colorBits == 0x10) {
-				if (mode.Format == 0x11 || mode.Format == 0x1C) goto found;
+		if (g_direct3D->EnumAdapterModes(0, i, &mode) >= 0 && mode.Width == params->width && mode.Height == params->height) {
+			if (params->colorBits == 32) {
+				if (mode.Format == D3DFMT_LIN_X8R8G8B8) goto found;
+			} else if (params->colorBits == 16) {
+				if (mode.Format == D3DFMT_LIN_R5G6B5 || mode.Format == D3DFMT_LIN_X1R5G5B5) goto found;
 			}
 		}
 	}
@@ -342,21 +291,21 @@ found:
 	return mode.Format;
 }
 
-extern DWORD g_depthFormats[4];   // 0x30 (D16) without and 0x2E (D24S8) with stencil bits
+extern DWORD g_depthFormats[4];   // without and with stencil bits
 
 // Address: 0x00156A30
 // Status: matching
-// The first depth buffer format of the list (with or without stencil bits, by params->stencilBuffer)
-// that the device accepts next to the render target format `format`; *stencil tells whether it has
-// stencil bits. -1 if none does.
+// The format of the depth buffer, with stencil bits if params asks for them, or -1; stencil tells whether it has them
 int CMGameGL::FindDepthFormat(MGLCLASS * params, DWORD format, BOOL * stencil) {
 	DWORD * formats = &g_depthFormats[1];
 	if (params->stencilBuffer == 0) {
 		formats = &g_depthFormats[0];
 	}
 	for (UINT i = 0; i < 1; i++) {
-		if (Direct3D::CheckDeviceFormat(0, D3DDEVTYPE_HAL, (D3DFORMAT)format, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, (D3DFORMAT)formats[i]) >= 0) {
-			if (Direct3D::CheckDepthStencilMatch(0, D3DDEVTYPE_HAL, (D3DFORMAT)format, (D3DFORMAT)format, (D3DFORMAT)formats[i]) >= 0) {
+		if (Direct3D::CheckDeviceFormat(0, D3DDEVTYPE_HAL, (D3DFORMAT)format, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE,
+				(D3DFORMAT)formats[i]) >= 0) {
+			if (Direct3D::CheckDepthStencilMatch(0, D3DDEVTYPE_HAL, (D3DFORMAT)format, (D3DFORMAT)format,
+					(D3DFORMAT)formats[i]) >= 0) {
 				if (stencil != NULL) {
 					*stencil = params->stencilBuffer != 0;
 				}
@@ -370,17 +319,11 @@ int CMGameGL::FindDepthFormat(MGLCLASS * params, DWORD format, BOOL * stencil) {
 
 // Address: 0x00156AB0
 // Status: matching
-// The body sits in `if (hr >= 0) { ... } else return hr;` (an early return lets VC7 push ebp
-// late), the two alignment tests return separately, the width and the height are locals, the
-// interval is stored last and the window handle goes through a local (each moves registers).
-// Reads the device capabilities into g_caps, sets the feature flags of the object from them
-// (this+0x84..0xA4), then creates the device (create) or resets it with the presentation
-// parameters from `params` and the video settings of the console, and fetches the back buffer and
-// the depth buffer. Fails with E_INVALIDARG when the push buffer alignment is not a power of two
-// that divides its size.
+// Notes what the device can do, then makes it (create) or resets it, for the picture that the video settings of the console
+// ask for. The push buffer's size must be a multiple of its alignment, a power of two.
 HRESULT CMGameGL::CreateOrResetDevice(MGLCLASS * params, BOOL create) {
 	memset(&g_caps, 0, sizeof g_caps);
-	HRESULT hr = Direct3D_GetDeviceCaps(0, D3DDEVTYPE_HAL, &g_caps);
+	HRESULT hr = g_direct3D->GetDeviceCaps(0, D3DDEVTYPE_HAL, &g_caps);
 	if (hr >= 0) {
 		if (g_caps.MaxStreams != 0) {
 			this->maxStreams = g_caps.MaxStreams;
@@ -388,22 +331,22 @@ HRESULT CMGameGL::CreateOrResetDevice(MGLCLASS * params, BOOL create) {
 			this->maxStreams = 1;
 		}
 		if (g_caps.MaxPointSize > 1.0f) this->pointSizeSupported = 1;
-		if (g_caps.VertexShaderVersion >= 0xFFFE0100) this->vertexShadersSupported = 1;
-		if (g_caps.PixelShaderVersion >= 0xFFFF0100) this->pixelShadersSupported = 1;
+		if (g_caps.VertexShaderVersion >= D3DVS_VERSION(1, 0)) this->vertexShadersSupported = 1;
+		if (g_caps.PixelShaderVersion >= D3DPS_VERSION(1, 0)) this->pixelShadersSupported = 1;
 		if (g_caps.MaxVertexBlendMatrixIndex >= 2) this->indexedVertexBlendSupported = 1;
-		if (g_caps.TextureOpCaps & 0x600000) this->bumpMapSupported = 1;
-		if (g_caps.TextureCaps & 0x2000) this->volumeTextureSupported = 1;
-		if (g_caps.TextureCaps & 0x400) this->projectedTextureSupported = 1;
-		if (g_caps.RasterCaps & 0x100) this->tableFogSupported = 1;
+		if (g_caps.TextureOpCaps & (D3DTEXOPCAPS_BUMPENVMAP | D3DTEXOPCAPS_BUMPENVMAPLUMINANCE)) this->bumpMapSupported = 1;
+		if (g_caps.TextureCaps & D3DPTEXTURECAPS_VOLUMEMAP) this->volumeTextureSupported = 1;
+		if (g_caps.TextureCaps & D3DPTEXTURECAPS_PROJECTED) this->projectedTextureSupported = 1;
+		if (g_caps.RasterCaps & D3DPRASTERCAPS_FOGTABLE) this->tableFogSupported = 1;
 		MGLCLASSPushBuffer * init = (MGLCLASSPushBuffer *)params;
 		if (init->size == sizeof(MGLCLASSPushBuffer)) {
 			if ((init->pushBufferAlignment & (init->pushBufferAlignment - 1)) != 0) {
-				return 0x80070057;
+				return E_INVALIDARG;
 			}
 			if (init->pushBufferSize % init->pushBufferAlignment != 0) {
-				return 0x80070057;
+				return E_INVALIDARG;
 			}
-			Direct3D_SetPushBufferSize(init->pushBufferSize, init->pushBufferAlignment);
+			g_direct3D->SetPushBufferSize(init->pushBufferSize, init->pushBufferAlignment);
 		}
 		D3DPRESENT_PARAMETERS pp;
 		memset(&pp, 0, sizeof pp);
@@ -431,36 +374,39 @@ HRESULT CMGameGL::CreateOrResetDevice(MGLCLASS * params, BOOL create) {
 		pp.EnableAutoDepthStencil = TRUE;
 		pp.Flags = 0;
 		pp.FullScreen_RefreshRateInHz = 0;
-		pp.FullScreen_PresentationInterval = init->vsync != 0 ? 1 : 0x80000000;
-		if ((standard == 2 || standard == 1) && videoFlags == 0 && width == 0x280 && height == 0x1E0) {
-			pp.Flags = 0x100;
+		pp.FullScreen_PresentationInterval = init->vsync != 0 ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_IMMEDIATE;
+		if ((standard == XC_VIDEO_STANDARD_NTSC_J || standard == XC_VIDEO_STANDARD_NTSC_M) && videoFlags == 0 &&
+				width == 640 && height == 480) {
+			pp.Flags = D3DPRESENTFLAG_10X11PIXELASPECTRATIO;
 		}
-		if (standard == 3 && (videoFlags & 0x40) != 0) {
+		if (standard == XC_VIDEO_STANDARD_PAL_I && (videoFlags & XC_VIDEO_FLAGS_PAL_60Hz) != 0) {
 			pp.FullScreen_RefreshRateInHz = 60;
 		}
-		if (avPack == 1) {
-			if (width == 0x280 && height == 0x1E0) {
-				pp.Flags = ((BYTE)videoFlags & 8) != 0 ? 0x40 : 0x20;
+		if (avPack == XC_AV_PACK_HDTV) {
+			if (width == 640 && height == 480) {
+				pp.Flags = ((BYTE)videoFlags & XC_VIDEO_FLAGS_HDTV_480p) != 0 ? D3DPRESENTFLAG_PROGRESSIVE
+						: D3DPRESENTFLAG_INTERLACED;
 			}
-			if ((videoFlags & 2) != 0 && width == 0x500 && height == 0x2D0) {
-				pp.Flags = 0x50;
+			if ((videoFlags & XC_VIDEO_FLAGS_HDTV_720p) != 0 && width == 1280 && height == 720) {
+				pp.Flags = D3DPRESENTFLAG_WIDESCREEN | D3DPRESENTFLAG_PROGRESSIVE;
 			}
-			if ((videoFlags & 4) != 0 && width == 0x780 && height == 0x438) {
-				pp.Flags = 0x30;
+			if ((videoFlags & XC_VIDEO_FLAGS_HDTV_1080i) != 0 && width == 1920 && height == 1080) {
+				pp.Flags = D3DPRESENTFLAG_WIDESCREEN | D3DPRESENTFLAG_INTERLACED;
 			}
 		}
 		HRESULT result;
 		if (create) {
 			void * window = (void *)this->window;
-			result = Direct3D_CreateDevice(0, D3DDEVTYPE_HAL, window, D3DCREATE_HARDWARE_VERTEXPROCESSING, &pp, (D3DDevice * *)&g_device);
+			result = g_direct3D->CreateDevice(0, D3DDEVTYPE_HAL, window, D3DCREATE_HARDWARE_VERTEXPROCESSING, &pp,
+					&g_device);
 		} else {
 			result = D3DDevice_Reset(&pp);
 		}
 		if (result >= 0) {
 			D3DDevice_GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &this->backBuffer);
-			D3DResource_Release(this->backBuffer);
+			this->backBuffer->Release();
 			D3DDevice_GetDepthStencilSurface(&this->depthStencil);
-			D3DResource_Release(this->depthStencil);
+			this->depthStencil->Release();
 		}
 		return result;
 	} else {
@@ -468,13 +414,10 @@ HRESULT CMGameGL::CreateOrResetDevice(MGLCLASS * params, BOOL create) {
 	}
 }
 
-// Not implemented: folded into the stub 0x00167CB0 of the controller object, so the image does not show where
-// it stood. Behind CMGameGL's last members it is late enough in the link for the linker to prefer the
-// controller's copy (docs/layout.md, "The fold").
 HRESULT __stdcall CMGameGL::NotSupportedPair(DWORD a, DWORD b) {
-	return 0x80004001;
+	return E_NOTIMPL;
 }
 
 // Address: 0x0022E9B0
-DWORD g_depthFormats[4] = { 0x30, 0x2e };
+DWORD g_depthFormats[4] = { D3DFMT_LIN_D16, D3DFMT_LIN_D24S8 };
 

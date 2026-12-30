@@ -25,29 +25,19 @@ The methods of CMissionWindow that make, close and delete its parts.
 #include "MissionWindowInterface.hpp"   // SetWindowFlagMarker
 
 
-// Deletes the part with the id in the slot, when the id is set and the part still exists (the id
-// stays).
-// Quality: stand-in (forced inline; plain inline does not give the bytes)
-__forceinline void SetDeletePart(eACTID * slot) {
-	if (*slot != eACTID_NOTINDEXED) {
-		if (g_lpActMan->GetAction(*slot) != NULL) {
-			CActBase * part = g_lpActMan->GetAction(*slot);
-			if (part != NULL) {
-				part->SetDelete(part);
-				part->SetDeleteChild(part->m_lpChild);
-			}
-		}
-	}
-}
+// Deletes the action of a part, if it still exists. Each call tests the part's id and forgets it afterwards: SetParts
+// has the three apart for the score. The test and the reset inside the macro give the same code elsewhere.
+#define DELETE_PART(part) \
+	do { \
+		if (g_lpActMan->GetAction(this->parts[part]) != NULL) { \
+			CActBase * action = g_lpActMan->GetAction(this->parts[part]); \
+			if (action != NULL) { \
+				action->SetDelete(action); \
+				action->SetDeleteChild(action->m_lpChild); \
+			} \
+		} \
+	} while (0)
 
-// Deletes the part and forgets the id.
-// Quality: stand-in (forced inline; plain inline does not give the bytes)
-__forceinline void DeletePart(eACTID * slot) {
-	if (*slot != eACTID_NOTINDEXED) {
-		SetDeletePart(slot);
-		*slot = eACTID_NOTINDEXED;
-	}
-}
 inline void ClosePart(CMissionWindow * window, int index, int how) {
 	CCaption * part = (CCaption *)g_lpActMan->GetAction(window->parts[index]);
 	if (part != NULL) {
@@ -151,19 +141,34 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 		}
 	} else {
 		if ((mask & eWINDOWPART_SPEED) != 0) {
-			DeletePart(&this->parts[PART_SPEED]);
+			if (this->parts[PART_SPEED] != eACTID_NOTINDEXED) {
+				DELETE_PART(PART_SPEED);
+				this->parts[PART_SPEED] = eACTID_NOTINDEXED;
+			}
 		}
 		if ((mask & eWINDOWPART_STAMINA) != 0) {
-			DeletePart(&this->parts[PART_STAMINA]);
+			if (this->parts[PART_STAMINA] != eACTID_NOTINDEXED) {
+				DELETE_PART(PART_STAMINA);
+				this->parts[PART_STAMINA] = eACTID_NOTINDEXED;
+			}
 		}
 		if ((mask & eWINDOWPART_TAGSTAMINA) != 0) {
-			DeletePart(&this->parts[PART_TAGSTAMINA]);
+			if (this->parts[PART_TAGSTAMINA] != eACTID_NOTINDEXED) {
+				DELETE_PART(PART_TAGSTAMINA);
+				this->parts[PART_TAGSTAMINA] = eACTID_NOTINDEXED;
+			}
 		}
 		if ((mask & eWINDOWPART_ITEM) != 0) {
-			DeletePart(&this->parts[PART_ITEM]);
+			if (this->parts[PART_ITEM] != eACTID_NOTINDEXED) {
+				DELETE_PART(PART_ITEM);
+				this->parts[PART_ITEM] = eACTID_NOTINDEXED;
+			}
 		}
 		if ((mask & eWINDOWPART_CANS) != 0) {
-			DeletePart(&this->parts[PART_CANS]);
+			if (this->parts[PART_CANS] != eACTID_NOTINDEXED) {
+				DELETE_PART(PART_CANS);
+				this->parts[PART_CANS] = eACTID_NOTINDEXED;
+			}
 		}
 		// a defect: only the flag is cleared, the part stays
 		if ((mask & eWINDOWPART_TAGSIZE) != 0) {
@@ -171,13 +176,7 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 		}
 		if ((mask & eWINDOWPART_SCORE) != 0 && this->parts[PART_SCORE] != eACTID_NOTINDEXED) {
 			// a defect: this deletes the race place, not the score counter
-			if (g_lpActMan->GetAction(this->parts[PART_RACEPLACE]) != NULL) {
-				CActBase * part = g_lpActMan->GetAction(this->parts[PART_RACEPLACE]);
-				if (part != NULL) {
-					part->SetDelete(part);
-					part->SetDeleteChild(part->m_lpChild);
-				}
-			}
+			DELETE_PART(PART_RACEPLACE);
 			this->parts[PART_RACEPLACE] = eACTID_NOTINDEXED;
 		}
 		if ((mask & eWINDOWPART_DISC) != 0) {
@@ -196,10 +195,16 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 			this->parts[PART_WRONGWAY] = eACTID_NOTINDEXED;
 		}
 		if ((mask & eWINDOWPART_RACEPLACE) != 0) {
-			DeletePart(&this->parts[PART_RACEPLACE]);
+			if (this->parts[PART_RACEPLACE] != eACTID_NOTINDEXED) {
+				DELETE_PART(PART_RACEPLACE);
+				this->parts[PART_RACEPLACE] = eACTID_NOTINDEXED;
+			}
 		}
 		if ((mask & eWINDOWPART_LAPS) != 0) {
-			DeletePart(&this->parts[PART_LAPS]);
+			if (this->parts[PART_LAPS] != eACTID_NOTINDEXED) {
+				DELETE_PART(PART_LAPS);
+				this->parts[PART_LAPS] = eACTID_NOTINDEXED;
+			}
 		}
 		if ((mask & eWINDOWPART_TALK) != 0) {
 			this->playerBubbleFlags &= ~BUBBLE_TALK;
@@ -208,7 +213,10 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 			this->playerBubbleFlags &= ~BUBBLE_START;
 		}
 		if ((mask & eWINDOWPART_EXITMARKER) != 0) {
-			DeletePart(&this->parts[PART_EXITMARKER]);
+			if (this->parts[PART_EXITMARKER] != eACTID_NOTINDEXED) {
+				DELETE_PART(PART_EXITMARKER);
+				this->parts[PART_EXITMARKER] = eACTID_NOTINDEXED;
+			}
 			this->windowFlags &= ~WINDOW_EXIT_SHOWN;
 			if (this->parts[PART_WRONGWAY] != eACTID_NOTINDEXED) {
 				SetPartMask(this, PART_WRONGWAY, CCaption::DRAW_FADES_OUT, FALSE);
@@ -216,7 +224,10 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 			}
 		}
 		if ((mask & eWINDOWPART_FLAGMARKER) != 0) {
-			DeletePart(&this->parts[PART_FLAGMARKER]);
+			if (this->parts[PART_FLAGMARKER] != eACTID_NOTINDEXED) {
+				DELETE_PART(PART_FLAGMARKER);
+				this->parts[PART_FLAGMARKER] = eACTID_NOTINDEXED;
+			}
 		}
 	}
 }
@@ -232,9 +243,18 @@ void CMissionWindow::CloseWindow() {
 	if (manager != NULL) {
 		manager->ClearObjectsIfReady();
 	}
-	DeletePart(&this->parts[PART_COUNTDOWN]);
-	DeletePart(&this->parts[PART_NUMBERPAIR]);
-	DeletePart(&this->parts[PART_FINALLAP]);
+	if (this->parts[PART_COUNTDOWN] != eACTID_NOTINDEXED) {
+		DELETE_PART(PART_COUNTDOWN);
+		this->parts[PART_COUNTDOWN] = eACTID_NOTINDEXED;
+	}
+	if (this->parts[PART_NUMBERPAIR] != eACTID_NOTINDEXED) {
+		DELETE_PART(PART_NUMBERPAIR);
+		this->parts[PART_NUMBERPAIR] = eACTID_NOTINDEXED;
+	}
+	if (this->parts[PART_FINALLAP] != eACTID_NOTINDEXED) {
+		DELETE_PART(PART_FINALLAP);
+		this->parts[PART_FINALLAP] = eACTID_NOTINDEXED;
+	}
 	this->windowFlags &= ~WINDOW_EXIT_SHOWN;
 }
 

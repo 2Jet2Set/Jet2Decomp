@@ -209,7 +209,8 @@ HRESULT __stdcall CLoopingStream::ReadWithoutLoop(void * buffer, DWORD size, DWO
 							ULONGLONG from = position < it->start.QuadPart ? it->start.QuadPart : position;
 							ULONGLONG to = readEnd > end ? end : readEnd;
 							if (from < to) {
-								memset((BYTE *)buffer + ((DWORD)from - (DWORD)position), it->value, (DWORD)to - (DWORD)from);
+								memset((BYTE *)buffer + ((DWORD)from - (DWORD)position), it->value,
+										(DWORD)to - (DWORD)from);
 							}
 						}
 					}
@@ -386,7 +387,6 @@ HRESULT __stdcall CLoopingStream::AddRange(FillRange * range) {
 
 // Address: 0x00177E40
 // Status: matching
-// Quality: stand-in (the node's start is saved in a union local only to keep a register live)
 // Takes the range out of the ranges that are read as another byte, NULL all of them (and fails). An original defect: a
 // range inside a stored one leaves nothing of it, its two ends are taken for each other.
 HRESULT __stdcall CLoopingStream::RemoveRange(FillRange * range) {
@@ -398,17 +398,15 @@ HRESULT __stdcall CLoopingStream::RemoveRange(FillRange * range) {
 					it = this->ranges.erase(it);
 				} else if (range->start.QuadPart > it->start.QuadPart && range->end.QuadPart < it->end.QuadPart) {
 					FillRange rest;
-					StreamPos start;
+					ULARGE_INTEGER start;
 					start.QuadPart = it->start.QuadPart;
 					rest.start.QuadPart = it->end.QuadPart;
 					rest.end.QuadPart = range->end.QuadPart;
 					it->end = start;
 					it = this->ranges.insert(it, rest);
 				} else {
-					if (it->start.QuadPart > range->start.QuadPart) {
-						if (it->start.QuadPart < range->end.QuadPart) {
-							it->start = range->end;
-						}
+					if (it->start.QuadPart > range->start.QuadPart && it->start.QuadPart < range->end.QuadPart) {
+						it->start = range->end;
 					}
 					if (it->end.QuadPart > range->start.QuadPart && it->end.QuadPart < range->end.QuadPart) {
 						it->end = range->start;

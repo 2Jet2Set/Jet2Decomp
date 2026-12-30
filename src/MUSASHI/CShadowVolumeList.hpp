@@ -1,6 +1,6 @@
 /* JSRF Decompilation: MUSASHI/CShadowVolumeList.hpp
-The shadow volumes that the skinned models of the game are drawn with: the base of the lists in DrawObjects.hpp, which includes
-this where it defines them. */
+The shadow volumes that the skinned models of the game are drawn with: the base of the lists in DrawObjects.hpp, which
+includes this where it defines them.*/
 
 #ifndef CSHADOWVOLUMELIST_HPP
 #define CSHADOWVOLUMELIST_HPP
@@ -25,6 +25,12 @@ struct MeshEntry {
 	UINT triangleCount;                              // 0x08
 	DWORD * vertices;                                // 0x0C in the block
 	DWORD drawnTriangleCount;                         // 0x10 of the shadow volume drawn last (CShadowList)
+};
+
+// SetCaps: which ends of the volume are closed
+enum eSHADOWCAP {
+	eSHADOWCAP_MESH = 0x1,
+	eSHADOWCAP_END  = 0x4
 };
 
 struct CShadowVolumeList {

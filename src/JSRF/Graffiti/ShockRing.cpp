@@ -98,8 +98,8 @@ void CShockRing::DrawListDefault(unsigned phase) {
 			second.w = this->alpha;
 			shader->SetShaderConstant(0, &first, 1);
 			shader->SetShaderConstant(1, &second, 1);
-			shader->SetShaderConstant(2, NULL, 2);
-			shader->SetShaderConstant(6, NULL, 3);
+			shader->SetShaderConstant(2, NULL, eSHADERCONSTANT_TRANSFORM);
+			shader->SetShaderConstant(6, NULL, eSHADERCONSTANT_PROJECTION);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			SET_TEXTURE(0, this->model->GetPartTexture(this->model->meshes->parts->partTextureIndex));
 			this->model->entryList->DrawBufferEntry(this->model->meshes->entry);

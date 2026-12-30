@@ -31,8 +31,8 @@ CScreenBars::CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 		}
 		this->SetBarVertices();
 		if (this->quads->BeginBatch() >= 0) {
-			this->quads->WriteQuad(&this->top[0], 0);
-			this->quads->WriteQuad(&this->bottom[0], 0);
+			this->quads->WriteQuad(&this->top[0], eQUADSOURCE_FOURCORNERS);
+			this->quads->WriteQuad(&this->bottom[0], eQUADSOURCE_FOURCORNERS);
 			this->quads->EndBatch();
 		}
 	}
@@ -121,8 +121,8 @@ void CScreenBars::DrawListDefault(unsigned phase) {
 		SET_TEXTURE(0, -1);
 		this->quads->SetDepth(this->depth, 0);
 		if (this->quads->BeginBatch() >= 0) {
-			this->quads->WriteQuad(&this->top[0], 0);
-			this->quads->WriteQuad(&this->bottom[0], 0);
+			this->quads->WriteQuad(&this->top[0], eQUADSOURCE_FOURCORNERS);
+			this->quads->WriteQuad(&this->bottom[0], eQUADSOURCE_FOURCORNERS);
 			this->quads->EndBatch();
 			this->quads->DrawQuads(2);
 		}

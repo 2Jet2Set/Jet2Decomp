@@ -1,6 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CDrawFactory.hpp
-The maker of MUSASHI's drawing objects (DrawObjects, its interface id at 0x001E1758): the game holds the one
-instance in g_drawFactory and makes its quad batches, vertex buffers and model devices with it. */
+The maker of MUSASHI's drawing objects (DrawObjects.hpp), which the game has in g_drawFactory. */
 
 #ifndef CDRAWFACTORY_HPP
 #define CDRAWFACTORY_HPP
@@ -17,33 +16,49 @@ struct CPointBuffer;
 struct CQuadBuffer;
 struct CBufferEntryList;
 
-extern const IID IID_CDrawFactory;     // 0x001E1758
+extern const IID IID_CDrawFactory;
+
+// CreateLineBuffer, in the low bits of its flags
+enum eLINEKIND {
+	eLINEKIND_THIN     = 0,
+	eLINEKIND_WIDE     = 1,  // one row of quads through all points
+	eLINEKIND_SEGMENTS = 2,  // a quad for each piece
+	eLINEKIND_MASK     = 0xF
+};
+
+// CreatePointBuffer, the same
+enum ePOINTKIND {
+	ePOINTKIND_PLAIN   = 0,
+	ePOINTKIND_SPRITES = 1,
+	ePOINTKIND_MASK    = 0xF
+};
+
+// CreateShadowVolumeList
+enum eSHADOWLIST {
+	eSHADOWLIST_PLAIN  = 0,  // the volumes are made in memory
+	eSHADOWLIST_SHADER = 1   // the vertex shader makes them
+};
 
 struct CDrawFactory {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00156D60
-	virtual ULONG __stdcall AddRef() { return ++refCnt; }                            // 0x001532F0 (shared body)
-	virtual ULONG __stdcall Release();                                               // 0x00156DC0
-	virtual HRESULT __stdcall Setup(CMGameGL * graphics);                     // 0x0015A020
-	virtual HRESULT __stdcall CreateEntryList(UINT count, DWORD unused, CBufferEntryList * * out);   // 0x00159D70
-	virtual HRESULT __stdcall CreateQuadBuffer(UINT count, UINT blocks, DWORD flags, CQuadBuffer * * out);   // 0x00159450
-	virtual HRESULT __stdcall CreatePointBuffer(UINT count, DWORD flags, CPointBuffer * * out);     // 0x00158F00
-	virtual HRESULT __stdcall CreateLineBuffer(UINT count, DWORD flags, CLineBuffer * * out);   // 0x00158A80
-	virtual HRESULT __stdcall CreateShadowVolumeList(UINT count, UINT type, CShadowVolumeList * * out); // 0x00158490
-	virtual HRESULT __stdcall CreateQuadBatch(UINT quads, UINT unused, CQuadBatch * * out); // 0x00157CB0
-	virtual HRESULT __stdcall CreateTextQuad(int textureIndex, UINT size, DWORD unused, CTextQuad * * out); // 0x00157710
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG __stdcall AddRef() { return ++refCnt; }
+	virtual ULONG __stdcall Release();
+	virtual HRESULT __stdcall Setup(CMGameGL * graphics);
+	virtual HRESULT __stdcall CreateEntryList(UINT count, DWORD unused, CBufferEntryList * * out);
+	virtual HRESULT __stdcall CreateQuadBuffer(UINT count, UINT blocks, DWORD flags, CQuadBuffer * * out);
+	virtual HRESULT __stdcall CreatePointBuffer(UINT count, DWORD flags, CPointBuffer * * out);
+	virtual HRESULT __stdcall CreateLineBuffer(UINT count, DWORD flags, CLineBuffer * * out);
+	virtual HRESULT __stdcall CreateShadowVolumeList(UINT count, UINT type, CShadowVolumeList * * out);
+	virtual HRESULT __stdcall CreateQuadBatch(UINT quads, UINT unused, CQuadBatch * * out);
+	virtual HRESULT __stdcall CreateTextQuad(int textureIndex, UINT size, DWORD unused, CTextQuad * * out);
 
 	CDrawFactory() : refCnt(0) {}
 	~CDrawFactory() {}
-	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void DeleteThis() { delete this; }   // never called; places the deleting destructor
-	// The destructor body: called as Shutdown(this) with the object on the stack, and not as
-	// a destructor.
-	void __stdcall Shutdown();                                                   // 0x0015A110
+	void __stdcall Shutdown();
 
 	ULONG refCnt;                                    // 0x04
 };
 
-// The maker of MUSASHI's drawing objects
 extern CDrawFactory * g_drawFactory;
 
 #endif

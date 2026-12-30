@@ -1,15 +1,25 @@
-// Pch: stdafx.h
+// Pch: stdafx_input.h
 /* JSRF Decompilation: MUSASHI/CInputDevice.cpp
 A device of the input library (CInputDevice.hpp).
 */
 
-#include "stdafx.h"
+#include "stdafx_input.h"
 #include "fold_CInputDevice.h"
 #include "DirectInputWrapper.hpp"
 #include "InputDeviceClasses.hpp"
 #include "CDeviceObject.hpp"
 
 #pragma intrinsic(_InterlockedDecrement, _InterlockedIncrement)
+
+// Address: 0x001636D0
+// Status: matching
+CInputDevice::CInputDevice(IUnknown * owner)
+	: owner(owner), refCnt(1), manager(0), window(0), tracker(NULL), native(NULL), cooperativeFlags(0) {
+	if (this->owner != NULL) this->owner->AddRef();
+	memset(&this->info, 0, sizeof(this->info));
+	memset(&this->state, 0, sizeof(this->state));
+	_InterlockedIncrement(&g_inputObjectCount);
+}
 
 // Address: 0x00163240
 // Status: matching
@@ -46,9 +56,7 @@ HRESULT __stdcall CInputDevice::QueryInterface(REFIID riid, void * * ppvObject) 
 // Status: matching
 ULONG __stdcall CInputDevice::Release() {
 	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
-		if (this != NULL) {
-			this->Destroy(1);
-		}
+		delete this;
 		return 0;
 	}
 	return this->refCnt;
@@ -216,7 +224,8 @@ HRESULT __stdcall CInputDevice::GetGranularity(DWORD * out) {
 
 // Address: 0x00161FF0
 // Status: matching
-HRESULT __stdcall CInputDevice::CreateDeviceEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer) {
+HRESULT __stdcall CInputDevice::CreateDeviceEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out,
+		IUnknown * outer) {
 	if (this->native != NULL) {
 		return this->native->CreateEffect(rguid, effect, out, outer);
 	}
@@ -231,11 +240,23 @@ HRESULT __stdcall CInputDevice::CreateEffectFromDesc(ForceEffectDescription * de
 	if (this->native != NULL) {
 		if (desc != NULL && out != NULL) {
 			switch (desc->type) {
-			case FORCE_EFFECT_RAMP: hr = this->CreateRampForce(desc->params[0], desc->params[1], desc->params[2], desc->params[3], out); break;
-			case FORCE_EFFECT_CONSTANT: hr = this->CreateConstantForce(desc->params[0], desc->params[1], desc->params[2], out); break;
-			case FORCE_EFFECT_SPRING: hr = this->CreateSpringEffect(desc->params[0], desc->params[1], desc->params[2], desc->params[3], out); break;
-			case FORCE_EFFECT_SAWTOOTH: hr = this->CreateSawtoothEffect(desc->params[0], desc->params[1], desc->params[2], desc->params[3], desc->params[4], desc->params[5], out); break;
-			case FORCE_EFFECT_TRIANGLE: hr = this->CreateTriangleEffect(desc->params[0], desc->params[1], desc->params[2], desc->params[3], desc->params[4], desc->params[5], out); break;
+			case FORCE_EFFECT_RAMP:
+				hr = this->CreateRampForce(desc->params[0], desc->params[1], desc->params[2], desc->params[3], out);
+				break;
+			case FORCE_EFFECT_CONSTANT:
+				hr = this->CreateConstantForce(desc->params[0], desc->params[1], desc->params[2], out);
+				break;
+			case FORCE_EFFECT_SPRING:
+				hr = this->CreateSpringEffect(desc->params[0], desc->params[1], desc->params[2], desc->params[3], out);
+				break;
+			case FORCE_EFFECT_SAWTOOTH:
+				hr = this->CreateSawtoothEffect(desc->params[0], desc->params[1], desc->params[2], desc->params[3],
+						desc->params[4], desc->params[5], out);
+				break;
+			case FORCE_EFFECT_TRIANGLE:
+				hr = this->CreateTriangleEffect(desc->params[0], desc->params[1], desc->params[2], desc->params[3],
+						desc->params[4], desc->params[5], out);
+				break;
 			default: *out = NULL; hr = E_NOINTERFACE; break;
 			}
 			if (hr >= 0) hr = (*out)->Download();
@@ -251,7 +272,8 @@ HRESULT __stdcall CInputDevice::CreateEffectFromDesc(ForceEffectDescription * de
 // Address: 0x00162010
 // Status: matching
 // A force that goes from start to end. dwStartDelay of the effect is never set, here and in the effects below.
-HRESULT __stdcall CInputDevice::CreateRampForce(DWORD duration, DWORD directionX, DWORD start, DWORD end, IDirectInputEffect * * out) {
+HRESULT __stdcall CInputDevice::CreateRampForce(DWORD duration, DWORD directionX, DWORD start, DWORD end,
+		IDirectInputEffect * * out) {
 	if (this->native != NULL) {
 		if (out != NULL) {
 			DWORD axes[2] = { DIJOFS_X, DIJOFS_Y };
@@ -281,7 +303,8 @@ HRESULT __stdcall CInputDevice::CreateRampForce(DWORD duration, DWORD directionX
 // Address: 0x001620F0
 // Status: matching
 // A force of one strength.
-HRESULT __stdcall CInputDevice::CreateConstantForce(DWORD duration, DWORD directionX, DWORD force, IDirectInputEffect * * out) {
+HRESULT __stdcall CInputDevice::CreateConstantForce(DWORD duration, DWORD directionX, DWORD force,
+		IDirectInputEffect * * out) {
 	if (this->native != NULL) {
 		if (out != NULL) {
 			DWORD axes[2] = { DIJOFS_X, DIJOFS_Y };
@@ -311,7 +334,8 @@ HRESULT __stdcall CInputDevice::CreateConstantForce(DWORD duration, DWORD direct
 // Address: 0x001621C0
 // Status: matching
 // A spring on one axis: the force grows with the distance from offset.
-HRESULT __stdcall CInputDevice::CreateSpringEffect(DWORD duration, DWORD axisOffset, DWORD offset, DWORD coefficient, IDirectInputEffect * * out) {
+HRESULT __stdcall CInputDevice::CreateSpringEffect(DWORD duration, DWORD axisOffset, DWORD offset, DWORD coefficient,
+		IDirectInputEffect * * out) {
 	if (this->native != NULL) {
 		if (out != NULL) {
 			DICONDITION condition = { offset, coefficient, coefficient, 10000, 10000, 0 };
@@ -341,7 +365,8 @@ HRESULT __stdcall CInputDevice::CreateSpringEffect(DWORD duration, DWORD axisOff
 // Address: 0x001622A0
 // Status: matching
 // The effect guid names: a force that repeats every period, angle its direction.
-HRESULT __stdcall CInputDevice::CreatePeriodicEffect(REFGUID guid, DWORD duration, DWORD angle, DWORD magnitude, DWORD offset, DWORD phase, DWORD period, IDirectInputEffect * * out) {
+HRESULT __stdcall CInputDevice::CreatePeriodicEffect(REFGUID guid, DWORD duration, DWORD angle, DWORD magnitude,
+		DWORD offset, DWORD phase, DWORD period, IDirectInputEffect * * out) {
 	if (this->native != NULL) {
 		if (out != NULL) {
 			DWORD axes[2] = { DIJOFS_X, DIJOFS_Y };
@@ -371,7 +396,8 @@ HRESULT __stdcall CInputDevice::CreatePeriodicEffect(REFGUID guid, DWORD duratio
 // Address: 0x00162390
 // Status: matching
 // A sawtooth that falls or rises.
-HRESULT __stdcall CInputDevice::CreateSawtoothEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset, BOOL downward, DWORD period, IDirectInputEffect * * out) {
+HRESULT __stdcall CInputDevice::CreateSawtoothEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset,
+		BOOL downward, DWORD period, IDirectInputEffect * * out) {
 	IID guid;
 	if (downward) {
 		guid = GUID_SawtoothDown;
@@ -383,7 +409,8 @@ HRESULT __stdcall CInputDevice::CreateSawtoothEffect(DWORD duration, DWORD direc
 
 // Address: 0x00162420
 // Status: matching
-HRESULT __stdcall CInputDevice::CreateTriangleEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset, DWORD phase, DWORD period, IDirectInputEffect * * out) {
+HRESULT __stdcall CInputDevice::CreateTriangleEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset,
+		DWORD phase, DWORD period, IDirectInputEffect * * out) {
 	return CreatePeriodicEffect(GUID_Triangle, duration, direction, magnitude, offset, phase, period, out);
 }
 
@@ -605,7 +632,8 @@ HRESULT __stdcall CInputDevice::GetJoystickValue(int object, DWORD * value, DWOR
 			}
 			if (hat) {
 				int angle = LOWORD(this->state.joystick.rgdwPOV[index]);
-				if (angle >= part * (90 * DI_DEGREES) - 45 * DI_DEGREES && angle <= part * (90 * DI_DEGREES) + 45 * DI_DEGREES) {
+				if (angle >= part * (90 * DI_DEGREES) - 45 * DI_DEGREES &&
+						angle <= part * (90 * DI_DEGREES) + 45 * DI_DEGREES) {
 					v = 0x80;
 					r = 0x80;
 					hr = S_OK;
@@ -786,7 +814,8 @@ HRESULT __stdcall CInputDevice::FindObject(UINT id, DWORD how, IUnknown ** out) 
 				std::vector<CDeviceObject *>::iterator last = this->objects.end();
 				for (; it != last; ++it) {
 					object = *it;
-					if (object != NULL && (DIDFT_GETTYPE(object->instance.dwType) & DIDFT_GETTYPE(id)) && DIDFT_GETINSTANCE(object->instance.dwType) == DIDFT_GETINSTANCE(id)) goto found;
+					if (object != NULL && (DIDFT_GETTYPE(object->instance.dwType) & DIDFT_GETTYPE(id)) &&
+							DIDFT_GETINSTANCE(object->instance.dwType) == DIDFT_GETINSTANCE(id)) goto found;
 				}
 				break;
 			}
@@ -807,13 +836,25 @@ HRESULT __stdcall CInputDevice::FindObject(UINT id, DWORD how, IUnknown ** out) 
 					int index = id;
 					if (id <= 0x100) break;
 					if (id >= 0x200) break;
-					if (id >= INPUT_JOY_BUTTON && id <= INPUT_JOY_BUTTON + 31) { mask = DIDFT_BUTTON; index -= INPUT_JOY_BUTTON; }
-					else if (id >= INPUT_JOY_AXIS && id <= INPUT_JOY_AXIS + 5) { mask = DIDFT_AXIS; index -= INPUT_JOY_AXIS; }
-					else if (id >= INPUT_JOY_SLIDER && id <= INPUT_JOY_SLIDER + 1) { mask = DIDFT_AXIS; index -= INPUT_JOY_SLIDER - 2; }
-					else if (id >= INPUT_JOY_POV && id <= INPUT_JOY_POV + 3) { index -= INPUT_JOY_POV; mask = DIDFT_POV; }
-					else if (id >= INPUT_JOY_ANALOG_BUTTON && id <= INPUT_JOY_ANALOG_BUTTON + 31) { mask = DIDFT_BUTTON; index -= INPUT_JOY_ANALOG_BUTTON; }
-					else if (id >= INPUT_JOY_AXIS_DIRECTION && id <= INPUT_JOY_AXIS_DIRECTION + 11) { mask = DIDFT_AXIS; index = (UINT)(index - INPUT_JOY_AXIS_DIRECTION) >> 1; }
-					else {
+					if (id >= INPUT_JOY_BUTTON && id <= INPUT_JOY_BUTTON + 31) {
+						mask = DIDFT_BUTTON;
+						index -= INPUT_JOY_BUTTON;
+					} else if (id >= INPUT_JOY_AXIS && id <= INPUT_JOY_AXIS + 5) {
+						mask = DIDFT_AXIS;
+						index -= INPUT_JOY_AXIS;
+					} else if (id >= INPUT_JOY_SLIDER && id <= INPUT_JOY_SLIDER + 1) {
+						mask = DIDFT_AXIS;
+						index -= INPUT_JOY_SLIDER - 2;
+					} else if (id >= INPUT_JOY_POV && id <= INPUT_JOY_POV + 3) {
+						index -= INPUT_JOY_POV;
+						mask = DIDFT_POV;
+					} else if (id >= INPUT_JOY_ANALOG_BUTTON && id <= INPUT_JOY_ANALOG_BUTTON + 31) {
+						mask = DIDFT_BUTTON;
+						index -= INPUT_JOY_ANALOG_BUTTON;
+					} else if (id >= INPUT_JOY_AXIS_DIRECTION && id <= INPUT_JOY_AXIS_DIRECTION + 11) {
+						mask = DIDFT_AXIS;
+						index = (UINT)(index - INPUT_JOY_AXIS_DIRECTION) >> 1;
+					} else {
 						if (id < INPUT_JOY_POV_DIRECTION) break;
 						if (id > INPUT_JOY_POV_DIRECTION + 15) break;
 						index = (UINT)(index - INPUT_JOY_POV_DIRECTION) >> 2;
@@ -823,7 +864,8 @@ HRESULT __stdcall CInputDevice::FindObject(UINT id, DWORD how, IUnknown ** out) 
 					std::vector<CDeviceObject *>::iterator last = this->objects.end();
 					for (; it != last; ++it) {
 						object = *it;
-						if (object != NULL && (DIDFT_GETTYPE(object->instance.dwType) & mask) && DIDFT_GETINSTANCE(object->instance.dwType) == (UINT)index) goto found;
+						if (object != NULL && (DIDFT_GETTYPE(object->instance.dwType) & mask) &&
+								DIDFT_GETINSTANCE(object->instance.dwType) == (UINT)index) goto found;
 					}
 					break;
 				}
@@ -843,9 +885,13 @@ HRESULT __stdcall CInputDevice::FindObject(UINT id, DWORD how, IUnknown ** out) 
 					UINT index;
 					if (id <= 0x200) break;
 					if (id >= 0x300) break;
-					if (id >= INPUT_JOY_BUTTON && id <= INPUT_JOY_BUTTON + 3) { index = id - INPUT_JOY_BUTTON; mask = DIDFT_BUTTON; }
-					else if (id >= INPUT_JOY_AXIS && id <= INPUT_JOY_AXIS + 2) { mask = DIDFT_AXIS; index = id - INPUT_JOY_AXIS; }
-					else {
+					if (id >= INPUT_JOY_BUTTON && id <= INPUT_JOY_BUTTON + 3) {
+						index = id - INPUT_JOY_BUTTON;
+						mask = DIDFT_BUTTON;
+					} else if (id >= INPUT_JOY_AXIS && id <= INPUT_JOY_AXIS + 2) {
+						mask = DIDFT_AXIS;
+						index = id - INPUT_JOY_AXIS;
+					} else {
 						if (id < INPUT_JOY_ANALOG_BUTTON) break;
 						if (id > INPUT_JOY_ANALOG_BUTTON + 3) break;
 						index = id - INPUT_JOY_ANALOG_BUTTON;
@@ -855,7 +901,8 @@ HRESULT __stdcall CInputDevice::FindObject(UINT id, DWORD how, IUnknown ** out) 
 					std::vector<CDeviceObject *>::iterator last = this->objects.end();
 					for (; it != last; ++it) {
 						object = *it;
-						if (object != NULL && (DIDFT_GETTYPE(object->instance.dwType) & mask) && DIDFT_GETINSTANCE(object->instance.dwType) == index) goto found;
+						if (object != NULL && (DIDFT_GETTYPE(object->instance.dwType) & mask) &&
+								DIDFT_GETINSTANCE(object->instance.dwType) == index) goto found;
 					}
 					break;
 				}
@@ -926,11 +973,7 @@ HRESULT __stdcall CInputDevice::RemoveObject(CDeviceObject * object) {
 
 // Address: 0x00163410
 // Status: matching
-CInputDevice * CInputDevice::Destroy(BYTE flags) {
-	this->~CInputDevice();
-	if (flags & 1) operator delete(this);
-	return this;
-}
+// Symbol: ??_GCInputDevice@@UAEPAXI@Z
 
 // Address: 0x00163430
 // Status: matching
@@ -939,16 +982,6 @@ CInputDevice * CInputDevice::Destroy(BYTE flags) {
 // Address: 0x00163390
 // Status: matching
 // Symbol: ?_Xlen@?$vector@PAUIUnknown@@V?$allocator@PAUIUnknown@@@std@@@std@@IBEXXZ
-
-// Address: 0x001636D0
-// Status: matching
-CInputDevice::CInputDevice(IUnknown * owner)
-	: owner(owner), refCnt(1), manager(0), window(0), tracker(NULL), native(NULL), cooperativeFlags(0) {
-	if (this->owner != NULL) this->owner->AddRef();
-	memset(&this->info, 0, sizeof(this->info));
-	memset(&this->state, 0, sizeof(this->state));
-	_InterlockedIncrement(&g_inputObjectCount);
-}
 
 // Address: 0x001637B0
 // Status: matching

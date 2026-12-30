@@ -1,12 +1,5 @@
-// CompileFlags: /Ogityb2 /GF /GX /Gy
 /* JSRF Decompilation: MUSASHI/FileStream.cpp
-MUSASHI, from 0x00178000: the stream object CFileStream of the sound library (19 slot vtable
-0x001E4020); see FileStream.hpp.
-
-Original defects. Slot 3 with a path that is already absolute (a leading backslash or a drive
-letter) copies nothing into the path buffer, so the stream then opens an empty name. A rewind
-(flag 8) on an asynchronous read calls the file stream (+0x10) without a check, which is null for
-a memory stream.
+The stream of the sound library, CFileStream (FileStream.hpp).
 */
 
 #include "fold_FileStream.h"
@@ -17,15 +10,13 @@ a memory stream.
 // Address: 0x00177FE0
 // Symbol: ?AddRef@CFileStream@@UAGKXZ
 // Status: matching
-// Slot 1. Every class of the library has this body; the image keeps this copy.
+// The body that every class of the library folds into
 ULONG __stdcall CFileStream::AddRef() {
 	return _InterlockedIncrement((long *)&this->refCnt);
 }
 
 // Address: 0x00178000
 // Status: matching
-// Releases the inner objects (the thread, the events, the file stream and the
-// memory stream) and clears the pointers.
 void CFileStream::ReleaseInnerObjects() {
 	if (this->readThread != NULL) {
 		this->readThread->Release();
@@ -55,7 +46,6 @@ void CFileStream::ReleaseInnerObjects() {
 
 // Address: 0x00178070
 // Status: matching
-// Slot 5, seek: the memory stream's seek (slot 6) or the file stream's.
 HRESULT __stdcall CFileStream::Seek(int offset, DWORD origin) {
 	if (this->memStream != NULL) {
 		return this->memStream->Seek(offset, origin);
@@ -68,7 +58,6 @@ HRESULT __stdcall CFileStream::Seek(int offset, DWORD origin) {
 
 // Address: 0x001780A0
 // Status: matching
-// Slot 6, the position.
 HRESULT __stdcall CFileStream::GetPosition(ULONGLONG * position) {
 	if (this->memStream != NULL) {
 		return this->memStream->GetPosition(position);
@@ -81,7 +70,6 @@ HRESULT __stdcall CFileStream::GetPosition(ULONGLONG * position) {
 
 // Address: 0x001780D0
 // Status: matching
-// Slot 7, the length.
 HRESULT __stdcall CFileStream::GetLength(ULONGLONG * length) {
 	if (this->memStream != NULL) {
 		return this->memStream->GetLength(length);
@@ -92,8 +80,7 @@ HRESULT __stdcall CFileStream::GetLength(ULONGLONG * length) {
 	return CO_E_NOTINITIALIZED;
 }
 
-// The wait on one of the sync objects. Expanded at each use; its own result variable is why a missing object is
-// not threaded past the test that follows (two copies stand ahead of it).
+// Its own result keeps a missing event apart from the test of the caller.
 static inline HRESULT waitSync(CEventGroup * sync, DWORD timeout) {
 	HRESULT hr;
 	if (sync != NULL) {
@@ -106,8 +93,7 @@ static inline HRESULT waitSync(CEventGroup * sync, DWORD timeout) {
 
 // Address: 0x00178100
 // Status: matching
-// Slot 15, poll: waits for the event of the asynchronous request (timeout in the argument);
-// when that times out (1) and the other event is not set either, the request is still pending.
+// S_OK when the request is done or there is no thread, E_PENDING while it runs, S_FALSE when there is none.
 HRESULT __stdcall CFileStream::Poll(DWORD timeout) {
 	HRESULT hr;
 	if (this->fileStream == NULL && this->memStream == NULL) {
@@ -130,8 +116,7 @@ HRESULT __stdcall CFileStream::Poll(DWORD timeout) {
 
 // Address: 0x00178180
 // Status: matching
-// Reads the next part of an asynchronous request: a chunk of at most +0x38 bytes (the rest of the
-// request when the chunk size is 0), signals the events when the request is complete or failed.
+// Reads the next chunk of the request, and signals its end when all is read or nothing more comes.
 HRESULT __stdcall CFileStream::ReadNextChunk() {
 	HRESULT hr;
 	DWORD chunk;
@@ -143,9 +128,11 @@ HRESULT __stdcall CFileStream::ReadNextChunk() {
 		}
 		DWORD got = 0;
 		if (this->memStream != NULL) {
-			hr = this->memStream->ReadData(this->requestBuffer + this->requestPosition, chunk, &got, this->requestFlags & ~XMO_STREAM);
+			hr = this->memStream->ReadData(this->requestBuffer + this->requestPosition, chunk, &got,
+					this->requestFlags & ~XMO_STREAM);
 		} else if (this->fileStream != NULL) {
-			hr = this->fileStream->Read(this->requestBuffer + this->requestPosition, chunk, &got, this->requestFlags & ~XMO_STREAM);
+			hr = this->fileStream->Read(this->requestBuffer + this->requestPosition, chunk, &got,
+					this->requestFlags & ~XMO_STREAM);
 		} else {
 			hr = E_FAIL;
 		}
@@ -160,9 +147,11 @@ HRESULT __stdcall CFileStream::ReadNextChunk() {
 		}
 	} else {
 		if (this->memStream != NULL) {
-			hr = this->memStream->ReadData(this->requestBuffer, this->requestSize, this->requestDone, this->requestFlags & ~XMO_STREAM);
+			hr = this->memStream->ReadData(this->requestBuffer, this->requestSize, this->requestDone,
+					this->requestFlags & ~XMO_STREAM);
 		} else if (this->fileStream != NULL) {
-			hr = this->fileStream->Read(this->requestBuffer, this->requestSize, this->requestDone, this->requestFlags & ~XMO_STREAM);
+			hr = this->fileStream->Read(this->requestBuffer, this->requestSize, this->requestDone,
+					this->requestFlags & ~XMO_STREAM);
 		} else {
 			hr = E_FAIL;
 		}
@@ -178,72 +167,67 @@ HRESULT __stdcall CFileStream::ReadNextChunk() {
 
 // Address: 0x00178280
 // Status: matching
-// The callback of the thread: one step of the asynchronous read.
 BOOL __stdcall ReadStep(CAlertableThread * thread, DWORD index, void * param) {
 	((CFileStream *)param)->ReadNextChunk();
 	return TRUE;
 }
 
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
-static __forceinline HRESULT readInner(CFileStream * self, void * buffer, DWORD size, DWORD * done, DWORD flags) {
-	if (flags & XMO_STREAM) {
-		HRESULT hr;
-		if (self->readThread == NULL) {
-			hr = StartAlertableThread(self->busyEvent, ReadStep, self, 0, &self->readThread, NULL);
-			if (hr < 0) {
-				return hr;
-			}
-		}
-		if (self->busyEvent != NULL && self->busyEvent->Wait(0, NULL) >= 0) {
-			if (self->readThread != NULL) {
-				self->readThread->Suspend();
-			}
-			if (flags & XMO_REWIND) {
-				self->fileStream->Seek(0, 0);
-				flags &= ~XMO_REWIND;
-			}
-			self->requestBuffer = (BYTE *)buffer;
-			self->requestSize = size;
-			self->requestDone = done;
-			self->requestFlags = flags;
-			if (done != NULL) {
-				*done = size;
-			}
-			self->requestPosition = 0;
-			if (self->busyEvent != NULL) {
-				self->busyEvent->SetEventTree(0);
-			}
-			if (!(flags & 0x80)) {
-				self->readThread->Resume();
-			}
-			return E_PENDING;
-		}
-		return HRESULT_BUSY;
-	}
-	if (self->memStream != NULL) {
-		return self->memStream->ReadData(buffer, size, done, flags);
-	}
-	if (self->fileStream != NULL) {
-		return self->fileStream->Read(buffer, size, done, flags);
-	}
-	return E_FAIL;
-}
 // Address: 0x001782A0
 // Status: matching
-// Everything after the first test is an inlined helper: it gives the late pushes of ebx and edi with direct returns, which
-// one function body does not.
-// Slot 4, read. With the flag 0x20 the request is only recorded and the thread is resumed (the
-// result is E_PENDING; the poll slot reports the end); without it the inner stream reads at once.
+// With XMO_STREAM the request is left to the thread and the result is E_PENDING; XMO_SUSPENDED leaves the thread asleep. An
+// original defect: XMO_REWIND takes the stream for a file, and a buffer in memory crashes.
 HRESULT __stdcall CFileStream::Read(void * buffer, DWORD size, DWORD * done, DWORD flags) {
-	if (this->fileStream == NULL && this->memStream == NULL) {
-		return CO_E_NOTINITIALIZED;
+	HRESULT hr;
+	if (this->fileStream != NULL || this->memStream != NULL) {
+		if (flags & XMO_STREAM) {
+			hr = S_OK;
+			if (this->readThread == NULL) {
+				hr = StartAlertableThread(this->busyEvent, ReadStep, this, 0, &this->readThread, NULL);
+			}
+			if (hr >= 0) {
+				if (this->busyEvent != NULL && this->busyEvent->Wait(0, NULL) >= 0) {
+					if (this->readThread != NULL) {
+						this->readThread->Suspend();
+					}
+					if (flags & XMO_REWIND) {
+						this->fileStream->Seek(0, FILE_BEGIN);
+						flags &= ~XMO_REWIND;
+					}
+					this->requestBuffer = (BYTE *)buffer;
+					this->requestSize = size;
+					this->requestDone = done;
+					this->requestFlags = flags;
+					if (done != NULL) {
+						*done = size;
+					}
+					this->requestPosition = 0;
+					if (this->busyEvent != NULL) {
+						this->busyEvent->SetEventTree(0);
+					}
+					if (!(flags & XMO_SUSPENDED)) {
+						this->readThread->Resume();
+					}
+					hr = E_PENDING;
+				} else {
+					hr = HRESULT_BUSY;
+				}
+			}
+		} else if (this->memStream != NULL) {
+			hr = this->memStream->ReadData(buffer, size, done, flags);
+		} else if (this->fileStream != NULL) {
+			hr = this->fileStream->Read(buffer, size, done, flags);
+		} else {
+			hr = E_FAIL;
+		}
+	} else {
+		hr = CO_E_NOTINITIALIZED;
 	}
-	return readInner(this, buffer, size, done, flags);
+	return hr;
 }
 
 // Address: 0x001783D0
 // Status: matching
-// Slot 8, the name: a memory stream has none (an empty string); the file stream gives its path.
+// A buffer in memory has an empty name.
 HRESULT __stdcall CFileStream::GetName(char * name, DWORD size) {
 	if (this->memStream != NULL) {
 		if (name != NULL && size != 0) {
@@ -260,12 +244,7 @@ HRESULT __stdcall CFileStream::GetName(char * name, DWORD size) {
 
 // Address: 0x00178420
 // Status: matching
-// The 0x30 byte path ends in one return through `hr` and stores copy.size before silence:
-// with a return in each branch the compiler hoists the load of the memory stream pointer above
-// the copy.
-// Slot 10, set parameters: a 0x28 byte description goes straight to the inner stream; a 0x30 byte
-// one (the sound library's extended form) keeps its two extra members (+0x28: the chunk size,
-// +0x2C: the period) and passes the 0x28 byte part on.
+// The extended form has the chunk size and the period on top of what the inner stream takes.
 HRESULT __stdcall CFileStream::SetParams(ExtStreamParams * desc) {
 	if (this->fileStream == NULL && this->memStream == NULL) {
 		return CO_E_NOTINITIALIZED;
@@ -280,10 +259,10 @@ HRESULT __stdcall CFileStream::SetParams(ExtStreamParams * desc) {
 		}
 		if (params->size == sizeof(ExtStreamParams)) {
 			StreamParams copy;
-			if (params->flags & 0x100) {
+			if (params->flags & STREAM_PARAM_CHUNK_SIZE) {
 				this->chunkSize = desc->chunkSize;
 			}
-			if (params->flags & 0x200) {
+			if (params->flags & STREAM_PARAM_PERIOD) {
 				this->period = desc->period;
 			}
 			copy.flags = params->flags;
@@ -311,17 +290,15 @@ HRESULT __stdcall CFileStream::SetParams(ExtStreamParams * desc) {
 
 // Address: 0x00178520
 // Status: matching
-// Single exit through `result` with the call as a conditional expression: written with early
-// returns, the scheduler orders the copy back of the members differently.
-// Slot 11, get parameters: asks the inner stream for the 0x28 byte form and hands the members
-// back (the chunk size and the period too when asked for with the flags 0x100 and 0x200).
+// The caller's parameters may be of any of the three forms; the inner stream is asked for its own.
 HRESULT __stdcall CFileStream::GetParams(ExtStreamParams * desc) {
 	HRESULT result;
 	if (this->fileStream == NULL && this->memStream == NULL) {
 		result = CO_E_NOTINITIALIZED;
 	} else {
 		StreamParams * params = desc;
-		if (params == NULL || (params->size != sizeof(WindowParams) && params->size != sizeof(StreamParams) && params->size != sizeof(ExtStreamParams))) {
+		if (params == NULL || (params->size != sizeof(WindowParams) && params->size != sizeof(StreamParams) &&
+				params->size != sizeof(ExtStreamParams))) {
 			result = E_INVALIDARG;
 		} else {
 			StreamParams local;
@@ -339,10 +316,10 @@ HRESULT __stdcall CFileStream::GetParams(ExtStreamParams * desc) {
 				params->loopIndex = local.loopIndex;
 				params->silence = local.silence;
 				params->blockAlign = local.blockAlign;
-				if (params->flags & 0x100) {
+				if (params->flags & STREAM_PARAM_CHUNK_SIZE) {
 					desc->chunkSize = this->chunkSize;
 				}
-				if (params->flags & 0x200) {
+				if (params->flags & STREAM_PARAM_PERIOD) {
 					desc->period = this->period;
 				}
 			}
@@ -353,7 +330,6 @@ HRESULT __stdcall CFileStream::GetParams(ExtStreamParams * desc) {
 
 // Address: 0x00178610
 // Status: matching
-// Slot 12.
 HRESULT __stdcall CFileStream::AddRange(SilentRange * range) {
 	if (this->memStream != NULL) {
 		return this->memStream->AddRange(range);
@@ -366,7 +342,6 @@ HRESULT __stdcall CFileStream::AddRange(SilentRange * range) {
 
 // Address: 0x00178640
 // Status: matching
-// Slot 13.
 HRESULT __stdcall CFileStream::RemoveRange(SilentRange * range) {
 	if (this->memStream != NULL) {
 		return this->memStream->RemoveRange(range);
@@ -379,7 +354,6 @@ HRESULT __stdcall CFileStream::RemoveRange(SilentRange * range) {
 
 // Address: 0x00178670
 // Status: matching
-// Slot 9: handed to both inner streams (the result is the file stream's).
 HRESULT __stdcall CFileStream::SetLength(ULONGLONG * length) {
 	if (this->memStream != NULL) {
 		this->memStream->SetLength(length);
@@ -392,12 +366,11 @@ HRESULT __stdcall CFileStream::SetLength(ULONGLONG * length) {
 
 // Address: 0x001786B0
 // Status: matching
-// Slot 16, finish: waits for the end of the asynchronous request (and completes it by hand when
-// it is still pending).
+// Ends the request, by reading what is left here when the thread was left asleep.
 HRESULT __stdcall CFileStream::Finish() {
 	HRESULT hr;
 	if (this->finishEvent != NULL) {
-		if ((this->requestFlags & 0x80) != 0) {
+		if ((this->requestFlags & XMO_SUSPENDED) != 0) {
 			hr = this->Poll(0);
 			if (hr == E_PENDING) {
 				this->ReadNextChunk();
@@ -415,8 +388,6 @@ HRESULT __stdcall CFileStream::Finish() {
 
 // Address: 0x00178700
 // Status: matching
-// Slot 14, status: bit 1 when the position has reached the length, bit 2 when a request is
-// still pending.
 HRESULT __stdcall CFileStream::GetStatus(DWORD * status) {
 	HRESULT hr;
 	if (this->fileStream == NULL && this->memStream == NULL) {
@@ -426,7 +397,7 @@ HRESULT __stdcall CFileStream::GetStatus(DWORD * status) {
 		*status = 0;
 		hr = this->Poll(0);
 		if (hr == E_PENDING) {
-			*status |= 2;
+			*status |= STREAM_STATUS_PENDING;
 		} else if (hr < 0) {
 			return hr;
 		}
@@ -436,7 +407,7 @@ HRESULT __stdcall CFileStream::GetStatus(DWORD * status) {
 		if (hr >= 0) {
 			hr = this->GetPosition(&position);
 			if (hr >= 0 && position >= length) {
-				*status |= 1;
+				*status |= STREAM_STATUS_END;
 			}
 		}
 		return hr;
@@ -446,8 +417,6 @@ HRESULT __stdcall CFileStream::GetStatus(DWORD * status) {
 
 // Address: 0x001787A0
 // Status: matching
-// QueryInterface: IUnknown and the interface 0x001E3F44 give the object; everything else goes to
-// the outer object.
 HRESULT __stdcall CFileStream::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IFileStream)) {
@@ -465,14 +434,10 @@ HRESULT __stdcall CFileStream::QueryInterface(REFIID riid, void * * ppvObject) {
 
 // Address: 0x00178830
 // Status: matching
-// One result, set in every arm, failures included: they thread past `if (hr >= 0)` to the release, and the block move
-// then brings the test and the work up behind the memory branch, so the file branch lies behind the return.
-// Start: makes the inner stream (a memory stream over the buffer, or a file stream opened on the
-// path) and the sync objects, and starts the thread when the mode asks for it (bit 3). On a failure
-// everything made so far is released again.
+// Opens what Open described, makes the events and, when asked to, the thread. When one fails all go.
 HRESULT __stdcall CFileStream::CreateInner() {
 	HRESULT hr;
-	if (this->desc.mode & 2) {
+	if (this->desc.mode & STREAM_OPEN_MEMORY) {
 		if (this->fileStream != NULL || this->memStream != NULL) {
 			hr = CO_E_ALREADYINITIALIZED;
 		} else {
@@ -503,7 +468,7 @@ HRESULT __stdcall CFileStream::CreateInner() {
 			if (hr >= 0) {
 				hr = MakeEventGroup(NULL, FALSE, FALSE, NULL, &this->finishEvent, NULL);
 				if (hr >= 0) {
-					if (this->desc.mode & 8) {
+					if (this->desc.mode & STREAM_OPEN_THREAD) {
 						hr = StartAlertableThread(this->busyEvent, ReadStep, this, 0, &this->readThread, NULL);
 					}
 					if (hr >= 0) {
@@ -544,33 +509,33 @@ HRESULT __stdcall CFileStream::CreateInner() {
 
 // Address: 0x00178A00
 // Status: matching
-// Slot 3, open. The mode (bit 1 memory, bit 4 file) is the flags argument, or it is guessed from
-// the arguments when the low three bits are clear: a buffer and its size give a memory stream, a
-// name a file stream (the directory is put in front of a relative name).
+// Without a STREAM_OPEN_* in flags the arguments tell what is opened: with a size name is a buffer, otherwise a path in
+// directory. An original defect: a path with a drive or a backslash in front isn't copied when a directory comes with it,
+// and the stream opens an empty name.
 HRESULT __stdcall CFileStream::Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags) {
 	HRESULT hr;
 	if (this->fileStream == NULL && this->memStream == NULL) {
-		if ((flags & 7) == 0) {
+		if ((flags & (STREAM_OPEN_RESOURCE | STREAM_OPEN_MEMORY | STREAM_OPEN_FILE)) == 0) {
 			if (module == 0 || directory == NULL) {
 				if (name != NULL) {
 					if (size != 0) {
-						flags = 2;
+						flags = STREAM_OPEN_MEMORY;
 					} else if (*name != 0) {
-						flags = 4;
+						flags = STREAM_OPEN_FILE;
 					}
 				}
 			} else if (name != NULL) {
-				flags = 1;
+				flags = STREAM_OPEN_RESOURCE;
 			}
 		}
 		hr = S_OK;
-		if (!(flags & 1)) {
-			if (flags & 2) {
+		if (!(flags & STREAM_OPEN_RESOURCE)) {
+			if (flags & STREAM_OPEN_MEMORY) {
 				this->desc.size = sizeof(OpenDesc);
-				this->desc.mode = 2;
+				this->desc.mode = STREAM_OPEN_MEMORY;
 				this->desc.buffer = (void *)name;
 				this->desc.length = size;
-			} else if (flags & 4) {
+			} else if (flags & STREAM_OPEN_FILE) {
 				this->desc.mode = flags;
 				this->desc.size = sizeof(OpenDesc);
 				int length;
@@ -602,9 +567,7 @@ HRESULT __stdcall CFileStream::Open(DWORD module, const char * directory, const 
 
 // Address: 0x00178B30
 // Status: matching
-// One result variable shared by both branches (a single return) gives the original register assignment.
-// Slot 17: starts (the argument is not 0) or stops (waits for the request and releases the inner
-// objects).
+// Opens the stream again, or closes it when no request runs.
 HRESULT __stdcall CFileStream::SetRunning(DWORD start) {
 	HRESULT hr;
 	if (start != 0) {
@@ -620,7 +583,9 @@ HRESULT __stdcall CFileStream::SetRunning(DWORD start) {
 
 // Address: 0x00178B70
 // Status: matching
-CFileStream::CFileStream(IUnknown * outer) : outer(outer), refCnt(1), memStream(NULL), fileStream(NULL), readThread(NULL), doneEvent(NULL), busyEvent(NULL), finishEvent(NULL), requestBuffer(NULL), requestSize(0), requestDone(NULL), requestFlags(0), requestPosition(0), chunkSize(0x800), period(100) {
+CFileStream::CFileStream(IUnknown * outer) : outer(outer), refCnt(1), memStream(NULL), fileStream(NULL), readThread(NULL),
+		doneEvent(NULL), busyEvent(NULL), finishEvent(NULL), requestBuffer(NULL), requestSize(0), requestDone(NULL),
+		requestFlags(0), requestPosition(0), chunkSize(0x800), period(100) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
 	}
@@ -630,9 +595,6 @@ CFileStream::CFileStream(IUnknown * outer) : outer(outer), refCnt(1), memStream(
 
 // Address: 0x00178BF0
 // Status: matching
-// The scalar deleting destructor, with this destructor expanded in it: the object is compiled
-// with /Ob2, as /O2 gives, and the destructor's own copy, which nothing calls, is left out by the
-// linker. It waits for the destructor behind the constructor and so comes out last.
 CFileStream::~CFileStream() {
 	this->ReleaseInnerObjects();
 	if (this->outer != NULL) {

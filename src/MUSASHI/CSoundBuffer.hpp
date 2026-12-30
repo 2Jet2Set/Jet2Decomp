@@ -1,18 +1,6 @@
 /* JSRF Decompilation: MUSASHI/CSoundBuffer.hpp
-Declarations for CSoundBuffer.cpp (MUSASHI, 0x0016B720-0x0016FD0F): the sound object CSoundBuffer of
-the sound library (vtable 0x001E3B90, 30 slots), the DirectSound buffer wrapper that the sound
-manager ISoundSystem (SoundSystemFactory.hpp) keeps in its vector.
-
-The object is COM style: the methods are __stdcall members (the object is the first stack
-argument). It wraps one IDirectSoundBuffer (+0x10) made with the IDirectSound (+0x0C) of the
-manager: volume, frequency, the position in bytes (the public positions are milliseconds and
-go through the average byte rate of the format at +0x248) and a copy of every parameter block
-that the object hands out piecemeal by flag masks (the 3D buffer blocks at +0x15C and
-+0x19C, the blocks at +0x1E8 and +0x218, the effect data at +0x50C and up). The vtable is
-emitted by the object that defines the constructor (0x0016F020, in SoundBufferPlayback.cpp), so the
-class declares all 30 slots in order and this file defines the ones it holds.
-+0x4E4 is a Dinkumware vector of 0x254 byte blocks, +0x960 an inner object that most
-transport calls forward to.
+A sound that plays from one buffer, which holds all its data: a wrapper of an IDirectSoundBuffer. It keeps every setting it
+was given, as it hands them out again. A sound can have copies of itself, to play more than once at a time.
 */
 
 #ifndef CSOUNDBUFFER_HPP
@@ -21,23 +9,21 @@ transport calls forward to.
 #include <string.h>
 #include "ClassFactory.hpp"
 #include "Controller.hpp"
-#include "Controller.hpp"
 #include "SoundSystemFactory.hpp"
 
 extern "C" __int64 __cdecl _allmul(__int64, __int64);
 extern "C" __int64 __cdecl _alldiv(__int64, __int64);
 
 #pragma intrinsic(_InterlockedIncrement)
-extern LONG g_libraryObjectCount;              // [.data] the number of the library's objects alive
+extern LONG g_libraryObjectCount;              // the objects of the sound library alive
 #pragma intrinsic(_InterlockedDecrement)
-extern DSMIXBINVOLUMEPAIR g_mixBinVolumePairs[4]; // [.data] the mix bin volume pairs that the object hands to DirectSound
+extern DSMIXBINVOLUMEPAIR g_mixBinVolumePairs[4];
 
-// The description of the buffer to make, kept at +0x1C
 #include <xtl.h>
 
 struct IWaveStream;
 
-// A block of the vector at +0x4E4 (0x254 bytes): one source of the sound, a copy of its description, with its stream.
+// A source of the sound: its description, and the part of the data that is its own
 struct SoundBlock : SoundDesc {
 	IWaveStream *     stream;                   // 0x23C
 	DWORD            startPosition;            // 0x240
@@ -45,90 +31,78 @@ struct SoundBlock : SoundDesc {
 	DWORD            loopStart;                // 0x248
 	DWORD            loopEnd;                  // 0x24C
 	WAVEFORMATEX *   format;                   // 0x250
-	// Layout: stand-in (placement new of the record's own: the vector's helpers that construct records then wait for
-	// it as they do in the original, where the list's node asks for the global one first; the code is the same)
-	template<class T> void * operator new(size_t, T * where) { return where; }
-	template<class T> void operator delete(void *, T *) {}
 };
 
-// A 3D vector of the effect block.
 struct Vec3 {
 	float x;
 	float y;
 	float z;
 };
 
-// The SDK's inline wrappers of the 3D calls, expanded here (docs/compiler.md).
-// Quality: stand-in (forced inline; the SDK's own wrappers are __inline)
-__forceinline HRESULT SetBufferPosition(LPDIRECTSOUNDBUFFER buffer, float x, float y, float z, DWORD apply) { return IDirectSoundBuffer_SetPosition(buffer, x, y, z, apply); }
-__forceinline HRESULT SetBufferVelocity(LPDIRECTSOUNDBUFFER buffer, float x, float y, float z, DWORD apply) { return IDirectSoundBuffer_SetVelocity(buffer, x, y, z, apply); }
-__forceinline HRESULT SetBufferConeOrientation(LPDIRECTSOUNDBUFFER buffer, float x, float y, float z, DWORD apply) { return IDirectSoundBuffer_SetConeOrientation(buffer, x, y, z, apply); }
-__forceinline HRESULT SetBufferMinDistance(LPDIRECTSOUNDBUFFER buffer, float distance, DWORD apply) { return IDirectSoundBuffer_SetMinDistance(buffer, distance, apply); }
-__forceinline HRESULT SetBufferMaxDistance(LPDIRECTSOUNDBUFFER buffer, float distance, DWORD apply) { return IDirectSoundBuffer_SetMaxDistance(buffer, distance, apply); }
-__forceinline HRESULT SetBufferDistanceFactor(LPDIRECTSOUNDBUFFER buffer, float factor, DWORD apply) { return IDirectSoundBuffer_SetDistanceFactor(buffer, factor, apply); }
-__forceinline HRESULT SetBufferRolloffFactor(LPDIRECTSOUNDBUFFER buffer, float factor, DWORD apply) { return IDirectSoundBuffer_SetRolloffFactor(buffer, factor, apply); }
-__forceinline HRESULT SetBufferDopplerFactor(LPDIRECTSOUNDBUFFER buffer, float factor, DWORD apply) { return IDirectSoundBuffer_SetDopplerFactor(buffer, factor, apply); }
-// Quality: stand-in (forced inline; the SDK's own wrappers are __inline)
-__forceinline HRESULT SetListenerPosition(LPDIRECTSOUND dsound, float x, float y, float z, DWORD apply) { return IDirectSound_SetPosition(dsound, x, y, z, apply); }
-__forceinline HRESULT SetListenerVelocity(LPDIRECTSOUND dsound, float x, float y, float z, DWORD apply) { return IDirectSound_SetVelocity(dsound, x, y, z, apply); }
-__forceinline HRESULT SetListenerOrientation(LPDIRECTSOUND dsound, float xFront, float yFront, float zFront, float xTop, float yTop, float zTop, DWORD apply) { return IDirectSound_SetOrientation(dsound, xFront, yFront, zFront, xTop, yTop, zTop, apply); }
-__forceinline HRESULT SetListenerDistanceFactor(LPDIRECTSOUND dsound, float factor, DWORD apply) { return IDirectSound_SetDistanceFactor(dsound, factor, apply); }
-__forceinline HRESULT SetListenerRolloffFactor(LPDIRECTSOUND dsound, float factor, DWORD apply) { return IDirectSound_SetRolloffFactor(dsound, factor, apply); }
-__forceinline HRESULT SetListenerDopplerFactor(LPDIRECTSOUND dsound, float factor, DWORD apply) { return IDirectSound_SetDopplerFactor(dsound, factor, apply); }
-
-// Quality: stand-in (forced inline; the SDK's own wrapper is __inline)
-__forceinline HRESULT SetBufferConeAngles(LPDIRECTSOUNDBUFFER buffer, DWORD inside, DWORD outside, DWORD apply) { return IDirectSoundBuffer_SetConeAngles(buffer, inside, outside, apply); }
-
-// The effect block of the request (0x354 bytes). The data are read and written by the offsets
-// of DirectSound's GetEffectData and SetEffectData (the offsets are in the names' comments).
-struct EffectBlock {
-	DWORD    size;          // 0x000 0x354
-	DWORD    flags;         // 0x004
-	DWORD    effectIndex;   // 0x008 the effect index of the DirectSound
-	DSMIXBINS mixBins;      // 0x00C
-	DWORD    chorusMonoParams[2];       // 0x014 (offset 0x20, 8 bytes)
-	DWORD    chorusStereoParams[2];     // 0x01C (offset 0x28, 8 bytes)
-	DWORD    distortionParams[11];      // 0x024 (offset 0x1C, 0x2C bytes)
-	DWORD    echoMonoParams;            // 0x050 (offset 0x1C, 4 bytes)
-	DWORD    echoStereoParams;          // 0x054 (offset 0x24, 4 bytes)
-	DWORD    flangeMonoParams[2];       // 0x058 (offset 0x20, 8 bytes)
-	DWORD    flangeStereoParams[2];     // 0x060 (offset 0x28, 8 bytes)
-	DWORD    miniReverbParams[30];      // 0x068 (offset 0x48, 0x78 bytes)
-	DWORD    i3dl2ReverbParams[94];     // 0x0E0 (offset 0xA8, 0x178 bytes)
-	Vec3  iirParams;                 // 0x258 (offset 0x1C, 0xC bytes)
-	DWORD    iir2Params[5];             // 0x264 (offset 0x1C, 0x14 bytes)
-	DWORD    oscillatorParams[5];       // 0x278 (offset 0x24, 0x14 bytes)
-	DWORD    rmsParams[13];              // 0x28C (offset 0x30, 0x34 bytes)
-	DWORD    splitterParams[9];          // 0x2C0 (offset 0x38, 0x24 bytes)
-	DWORD    rateConverterParams[6];     // 0x2E4 (offset 0x1C, 0x18 bytes)
-	DWORD    lfoDesc[6];                 // 0x2FC the LFO of the buffer (SetLFO)
-	DWORD    envelopeDesc[10];           // 0x314 the envelope of the buffer (SetEG)
-	DWORD    filterDesc[6];              // 0x33C the filter of the buffer (SetFilter)
+// The settings that count, in the flags of EffectBlock
+enum {
+	SOUND_EFFECT_CHORUS_MONO = 0x1,
+	SOUND_EFFECT_CHORUS_STEREO = 0x2,
+	SOUND_EFFECT_DISTORTION = 0x4,
+	SOUND_EFFECT_ECHO_MONO = 0x8,
+	SOUND_EFFECT_ECHO_STEREO = 0x10,
+	SOUND_EFFECT_FLANGE_MONO = 0x20,
+	SOUND_EFFECT_FLANGE_STEREO = 0x40,
+	SOUND_EFFECT_MINI_REVERB = 0x80,
+	SOUND_EFFECT_I3DL2_REVERB = 0x100,
+	SOUND_EFFECT_IIR = 0x200,
+	SOUND_EFFECT_IIR2 = 0x400,
+	SOUND_EFFECT_OSCILLATOR = 0x800,
+	SOUND_EFFECT_RMS = 0x1000,
+	SOUND_EFFECT_SPLITTER = 0x2000,
+	SOUND_EFFECT_RATE_CONVERTER = 0x4000,
+	SOUND_EFFECT_LFO = 0x8000,
+	SOUND_EFFECT_ENVELOPE = 0x10000,
+	SOUND_EFFECT_FILTER = 0x20000,
+	SOUND_EFFECT_ALL_SET = 0x80000000           // FillParams: whatever the sound was given
 };
 
-// The vector of blocks (Dinkumware's std::vector with an empty allocator at +0), the instance
-// local to this object.
+// The settings of the effects of DirectSound. Those of an effect of the DSP image are its DSFX_*_PARAMS behind the State.
+struct EffectBlock {
+	DWORD    size;
+	DWORD    flags;         // SOUND_EFFECT_*
+	DWORD    effectIndex;   // in the image of the effects that is loaded
+	DSMIXBINS mixBins;      // 0x00C
+	DWORD    chorusMonoParams[2];
+	DWORD    chorusStereoParams[2];
+	DWORD    distortionParams[11];
+	DWORD    echoMonoParams;
+	DWORD    echoStereoParams;
+	DWORD    flangeMonoParams[2];
+	DWORD    flangeStereoParams[2];
+	DWORD    miniReverbParams[30];
+	DWORD    i3dl2ReverbParams[94];
+	Vec3  iirParams;
+	DWORD    iir2Params[5];
+	DWORD    oscillatorParams[5];
+	DWORD    rmsParams[13];         // sent one word behind its place in DSFX_RMS_PARAMS
+	DWORD    splitterParams[9];
+	DWORD    rateConverterParams[6];
+	DWORD    lfoDesc[6];                 // the buffer's own, for SetLFO
+	DWORD    envelopeDesc[10];           // SetEG
+	DWORD    filterDesc[6];              // SetFilter
+};
+
 typedef std::vector<SoundBlock> SoundBlockVector;
 
-// The position notifier at +0x960 and what it is told (CStreamSound.hpp).
 struct CPositionNotifier;
 
-// The list of extra copies at +0x4C8.
 typedef std::list<ISoundObject *> CopyList;
 typedef CopyList::iterator CopyIterator;
 
-// An entry of the queue at +0x4F8 (the list of the sources to play): the index of the block
-// and its flags (0x40 marks a restart point, 0x80 the last of a run).
+// A source in the queue
 struct QueueEntry {
-	DWORD index;
-	DWORD flags;
+	DWORD index;             // in the blocks
+	DWORD flags;             // SOUND_QUEUE_*
 };
-// The queue here and the list of entries at +0x3D0 of the stream object CStreamSound.
 typedef std::list<QueueEntry> QueueList;
 
-struct CSoundBuffer {
-	// Slot 0 QueryInterface: one body for both sound objects (the same code as CStreamSound's
-	// 0x00170170, defined in CStreamSound.cpp), written inline here.
+struct CSoundBuffer : public ISoundObject {
 	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) {
 		HRESULT hr;
 		if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_ISoundObject)) {
@@ -143,145 +117,97 @@ struct CSoundBuffer {
 		}
 		return hr;
 	}
-	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCount); }   // slot 1, the shared body 0x00177FE0
-	virtual ULONG __stdcall Release();                            // slot 2
-	virtual HRESULT __stdcall InitFromDesc(const SoundDesc * desc); // slot 3
-	virtual HRESULT __stdcall GetBufferInfo(BufferInfo * info);              // slot 4
-	virtual HRESULT __stdcall MakeCopy(ISoundObject * * out);      // slot 5
-	virtual HRESULT __stdcall FillParams(SoundParameters * params);  // slot 6
-	virtual HRESULT __stdcall ApplyParams(const SoundParameters * params);         // slot 7
-	virtual HRESULT __stdcall UpdatePlayback();                          // slot 8
-	virtual HRESULT __stdcall GetStateFlags(DWORD * flags);             // slot 9
-	virtual HRESULT __stdcall StartPlaying(DWORD a);                   // slot 10
-	virtual HRESULT __stdcall StopPlayback(DWORD a);                   // slot 11
-	virtual HRESULT __stdcall SetPlayPosition(int ms, int origin);    // slot 12
-	virtual HRESULT __stdcall SetVolumeRange(int minVolume, int maxVolume);   // slot 13
-	virtual HRESULT __stdcall CreateNotifiedBuffer();                 // slot 14
-	virtual HRESULT __stdcall Reset();                          // slot 15
-	virtual HRESULT __stdcall SetFormat(const WAVEFORMATEX * format);   // slot 16
-	virtual HRESULT __stdcall GetFormat(WAVEFORMATEX * * format);   // slot 17
-	virtual HRESULT __stdcall NotImplemented(DWORD a) { return E_NOTIMPL; }  // slot 18, shared body 0x001504B0
-	virtual HRESULT __stdcall SetPaused(DWORD a);                   // slot 19
-	virtual HRESULT __stdcall GetPlayPosition(LONGLONG * position, DWORD flags);   // slot 20
-	virtual HRESULT __stdcall AddBlock(const SoundDesc * desc);            // slot 21
-	virtual HRESULT __stdcall AddQueueEntry(int offset, DWORD flags);          // slot 22
-	virtual HRESULT __stdcall StartQueueEntry(DWORD flags);                   // slot 23
-	virtual HRESULT __stdcall GetNextBlockIndex(UINT * out);              // slot 24
-	virtual HRESULT __stdcall SetNextBlock(UINT index);                   // slot 25
-	virtual HRESULT __stdcall SetNotifyDescription(const NotifyDescription * description);                   // slot 26 forwards to the inner object
-	virtual HRESULT __stdcall GetNotifyDescription(NotifyDescription * description);                   // slot 27 forwards to the inner object
-	virtual HRESULT __stdcall GetLength(LONGLONG * length, DWORD flags);   // slot 28
-	virtual ~CSoundBuffer();                                           // slot 29: 0x0016EB70 scalar deleting destructor
-	CSoundBuffer(IUnknown * owner);                                    // 0x0016F020
+	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCount); }
+	virtual ULONG __stdcall Release();
+	virtual HRESULT __stdcall InitFromDesc(const SoundDesc * desc);
+	virtual HRESULT __stdcall GetBufferInfo(BufferInfo * info);
+	virtual HRESULT __stdcall MakeCopy(ISoundObject * * out);
+	virtual HRESULT __stdcall FillParams(SoundParameters * params);
+	virtual HRESULT __stdcall ApplyParams(const SoundParameters * params);
+	virtual HRESULT __stdcall UpdatePlayback();
+	virtual HRESULT __stdcall GetStateFlags(DWORD * flags);
+	virtual HRESULT __stdcall StartPlaying(DWORD flags);
+	virtual HRESULT __stdcall StopPlayback(DWORD flags);
+	virtual HRESULT __stdcall SetPlayPosition(int ms, int origin);
+	virtual HRESULT __stdcall SetVolumeRange(int minVolume, int maxVolume);
+	virtual HRESULT __stdcall CreateNotifiedBuffer();
+	virtual HRESULT __stdcall Reset();
+	virtual HRESULT __stdcall SetFormat(const WAVEFORMATEX * format);
+	virtual HRESULT __stdcall GetFormat(WAVEFORMATEX * * format);
+	virtual HRESULT __stdcall NotImplemented(DWORD value) { return E_NOTIMPL; }
+	virtual HRESULT __stdcall SetPaused(DWORD paused);
+	virtual HRESULT __stdcall GetPlayPosition(LONGLONG * position, DWORD flags);
+	virtual HRESULT __stdcall AddBlock(const SoundDesc * desc);
+	virtual HRESULT __stdcall AddQueueEntry(int offset, DWORD flags);
+	virtual HRESULT __stdcall StartQueueEntry(DWORD flags);
+	virtual HRESULT __stdcall GetNextBlockIndex(UINT * out);
+	virtual HRESULT __stdcall SetNextBlock(UINT index);
+	virtual HRESULT __stdcall SetNotifyDescription(const NotifyDescription * description);
+	virtual HRESULT __stdcall GetNotifyDescription(NotifyDescription * description);
+	virtual HRESULT __stdcall GetLength(LONGLONG * length, DWORD flags);
+	virtual ~CSoundBuffer();
+	CSoundBuffer(IUnknown * owner);
 
 	HRESULT __stdcall ApplyPendingSettings();
 	HRESULT __stdcall CreateBuffer();
 	HRESULT __stdcall GetVolumeFraction(int * out);
-	// The body of GetVolumeFraction as 0x0016E3C0 expands it (same defect: no result on success).
-	// Quality: stand-in (a second copy of GetVolumeFraction's body, made to be expanded in the one function that calls it)
-	// Layout: stand-in (a made-up inline copy of slot 9 for the caller that expands it)
-	inline HRESULT GetVolumeFractionInline(int * out) {
-		HRESULT hr;
-		if (this->directSoundBuffer != NULL) {
-			int fraction;
-			int level = this->volume;
-			int low = this->minVolume;
-			if (level <= low) {
-				fraction = 0;
-			} else {
-				int high = this->maxVolume;
-				if (level >= high) {
-					fraction = 10000;
-				} else {
-					fraction = (level - low) * 10000 / (high - low);
-				}
-			}
-			if (out != NULL) {
-				*out = fraction;
-			}
-		} else {
-			hr = CO_E_NOTINITIALIZED;
-		}
-		return hr;
-	}
+
 	HRESULT __stdcall GetFrequency(DWORD * out);
 	HRESULT __stdcall Take3DInterface();
 	HRESULT __stdcall SetVolumeFraction(int volume);
 	HRESULT __stdcall SetFrequency(DWORD frequency);
 
-	IUnknown *       owner;             // 0x04 the owner, asked for the interfaces this object does not have
+	IUnknown *       owner;             // 0x04 asked for the interfaces this object doesn't have
 	DWORD            refCount;          // 0x08
 	LPDIRECTSOUND       directSound;       // 0x0C
 	LPDIRECTSOUNDBUFFER directSoundBuffer; // 0x10
-	LPDIRECTSOUND       listener;          // 0x14 the listener, kept with a reference for its 3D block
-	LPDIRECTSOUNDBUFFER buffer3D;          // 0x18 the buffer, kept with a reference for its 3D block
+	LPDIRECTSOUND       listener;          // 0x14 of a primary buffer: the IDirectSound
+	LPDIRECTSOUNDBUFFER buffer3D;          // 0x18 when it has a place: the buffer
 	DSBUFFERDESC     bufferDesc;        // 0x1C
-	// The copy of the last request (its flags' sign bit: only kept); its block and 3D block point at the
-	// copies below, and its mask gathers the I3DL2 entries received.
+	// The settings to apply with the next update, whose blocks are the copies below
 	SoundParameters  deferred;          // 0x34
-	Listener3DBlock  listenerCopy;     // 0x7C copy of the 3D block of the listener
-	Buffer3DBlock    buffer3DCopy;     // 0xBC copy of the 3D block of a buffer
+	Listener3DBlock  listenerCopy;     // 0x7C
+	Buffer3DBlock    buffer3DCopy;     // 0xBC
 	DSI3DL2LISTENER  i3dl2ListenerCopy;   // 0x108
 	DSI3DL2BUFFER   i3dl2SourceCopy;      // 0x138
 	Listener3DBlock  listenerBlock;     // 0x15C
 	Buffer3DBlock    buffer3DBlock;     // 0x19C
-	DSI3DL2LISTENER  i3dl2Listener;     // 0x1E8 the listener's I3DL2 settings
-	DSI3DL2BUFFER    i3dl2Source;       // 0x218 the source's I3DL2 settings
+	DSI3DL2LISTENER  i3dl2Listener;     // 0x1E8
+	DSI3DL2BUFFER    i3dl2Source;       // 0x218
 	int              volume;            // 0x23C
 	DWORD            frequency;         // 0x240
-	DWORD            pausedState;        // 0x244 the state flags at the pause, 1 when it paused a playing buffer
+	DWORD            pausedState;        // 0x244 the state when it was paused, 0 when it isn't
 	WAVEFORMATEX *   format;            // 0x248
-	DWORD            startFlags;         // 0x24C the argument of slot 10 (sign bit: still to apply)
-	DWORD            stopFlags;          // 0x250 the argument of slot 11
-	DWORD            queueFlags;         // 0x254 the argument of slot 23
-	int              fadeLevel;          // 0x258 the volume as a level of 10000 kept while fading
+	DWORD            startFlags;         // 0x24C of the last StartPlaying, SOUND_START_*
+	DWORD            stopFlags;          // 0x250 SOUND_STOP_*
+	DWORD            queueFlags;         // 0x254 SOUND_QUEUE_*
+	int              fadeLevel;          // 0x258 0 to SOUND_VOLUME_FULL
 	int              minVolume;         // 0x25C
 	int              maxVolume;         // 0x260
-	int              fadeStep;           // 0x264 the level a fade moves by each update
-	DWORD            loopCount;         // 0x268 how often the sound plays, -1 for ever
+	int              fadeStep;           // 0x264 by each update
+	DWORD            loopCount;         // 0x268 how often the sound plays, INFINITE for ever
 	DWORD            loopStart;         // 0x26C
 	DWORD            loopEnd;           // 0x270
 	DWORD            loopsPlayed;       // 0x274 how often the loop has played
 	DWORD            startPosition;     // 0x278 the start of the data in the buffer, in bytes
 	DWORD            endPosition;       // 0x27C the end
-	DWORD            unused_0x280;      // 0x280 cleared with the state and never read
-	DWORD            stateFlags;          // 0x284 bits 1, 4 and 8 are the ones slot 9 reports
+	DWORD            unused_0x280;
+	DWORD            stateFlags;          // 0x284 SOUND_STATE_*
 	DWORD            lastPosition;      // 0x288 the last position set
 	SoundDesc        creation;          // 0x28C the description the object was made from
-	CopyList       extraCopies;         // 0x4C8 the list of extra copies, made when all copies are busy
-	SoundObjectVector copies;            // 0x4D4 the copies
+	CopyList       extraCopies;         // 0x4C8 made when all the copies play
+	SoundObjectVector copies;            // 0x4D4
 	SoundBlockVector blocks;            // 0x4E4
-	DWORD            queuePosition;     // 0x4F4 the position in the queue (-1 for none)
-	QueueList        queue;             // 0x4F8 the queue of entries
-	DSMIXBINS        descMixBins;       // 0x504 the mix bins of the buffer description
-	EffectBlock      effects;           // 0x50C the effect block kept (0x354 bytes)
+	DWORD            queuePosition;     // 0x4F4 -1 for none
+	QueueList        queue;             // 0x4F8
+	DSMIXBINS        descMixBins;       // 0x504 of bufferDesc
+	EffectBlock      effects;           // 0x50C
 	DSMIXBINVOLUMEPAIR mixBinVolumePairs[32];   // 0x860
 	CPositionNotifier * notifier;       // 0x960
-	void *           bufferData;        // 0x964 the data of the buffer
-	DWORD            bufferBytes;       // 0x968 its size
-	DWORD            mixBinFlags;       // 0x96C flags of the object (0x10000 uses the mix bins)
+	void *           bufferData;        // 0x964
+	DWORD            bufferBytes;       // 0x968
+	// DSSPEAKER_*, never set: with AC3 a sound without a place would go to the centre speaker
+	DWORD            speakerConfig;      // 0x96C
 };
-
-void __cdecl _Uninit_fill_n(SoundBlock * dest, UINT count, const SoundBlock * value, void * alloc, PtrCategory category);
-
-// The helpers of the vector of blocks.
-void __cdecl fill(PtrIt<SoundBlock> first, PtrIt<SoundBlock> last, const SoundBlock & value);
-PtrIt<SoundBlock> __cdecl _Copy_backward_opt(PtrIt<SoundBlock> first, PtrIt<SoundBlock> last, PtrIt<SoundBlock> dest, PtrCategory category);
-SoundBlock * __cdecl copy(PtrIt<SoundBlock> first, PtrIt<SoundBlock> last, SoundBlock * dest);
-PtrIt<SoundBlock> __cdecl copy_backward(PtrIt<SoundBlock> first, PtrIt<SoundBlock> last, PtrIt<SoundBlock> dest);
-SoundBlock * __cdecl _Uninit_copy(PtrIt<SoundBlock> first, PtrIt<SoundBlock> last, SoundBlock * dest, void * alloc, PtrCategory category);
-
-#define MEMBER_OFFSET(type, member) ((int)&((type *)0)->member)
-typedef char check_0x0C[MEMBER_OFFSET(CSoundBuffer, directSound) == 0x0C ? 1 : -1];
-typedef char check_0x15C[MEMBER_OFFSET(CSoundBuffer, listenerBlock) == 0x15C ? 1 : -1];
-typedef char check_0x1E8[MEMBER_OFFSET(CSoundBuffer, i3dl2Listener) == 0x1E8 ? 1 : -1];
-typedef char check_0x23C[MEMBER_OFFSET(CSoundBuffer, volume) == 0x23C ? 1 : -1];
-typedef char check_0x288[MEMBER_OFFSET(CSoundBuffer, lastPosition) == 0x288 ? 1 : -1];
-typedef char check_0x4E4[MEMBER_OFFSET(CSoundBuffer, blocks) == 0x4E4 ? 1 : -1];
-typedef char check_0x50C[MEMBER_OFFSET(CSoundBuffer, effects) == 0x50C ? 1 : -1];
-typedef char check_0x860[MEMBER_OFFSET(CSoundBuffer, mixBinVolumePairs) == 0x860 ? 1 : -1];
-typedef char check_0x960[MEMBER_OFFSET(CSoundBuffer, notifier) == 0x960 ? 1 : -1];
-typedef char check_Params[sizeof(SoundParameters) == 0x48 ? 1 : -1];
-typedef char check_Effect[sizeof(EffectBlock) == 0x354 ? 1 : -1];
 
 #endif

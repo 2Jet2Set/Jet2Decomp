@@ -99,7 +99,7 @@ struct CMessageWindowManager : CDrawBase {
 	void Exec0UncoveredPause() { Exec0Default(); }
 	void DrawListEvent         (unsigned phase) { DrawListDefault(phase); }
 	void DrawListCoveredPause  (unsigned phase) { DrawListDefault(phase); }
-	void DrawListFreezeCam     (unsigned phase);
+	void DrawListFreezeCam     (unsigned phase) { DrawListDefault(phase); }
 	void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
 
 	void ShowTransmission(int row, int character, UINT flagsLeft, BOOL notInStory);

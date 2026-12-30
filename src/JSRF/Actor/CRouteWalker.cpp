@@ -13,10 +13,7 @@ CRouteWalker::CRouteWalker() {
 	this->state = STATE_PLACE_AT_START;
 	this->handle = -1;
 	memset(&this->direction, 0, sizeof(this->direction));
-	memset(&this->floor, 0, sizeof(this->floor));
-	this->floor.mask = eSURFACEMASK_ENEMYFLOORS;
-	memset(&this->around, 0, sizeof(this->around));
-	this->around.mask = eSURFACEMASK_ENEMYWALLS;
+	this->InitQueries();
 	this->radius = 7.0f;
 }
 
@@ -701,6 +698,15 @@ BOOL CRouteWalker::MarkSameWay() {
 		return TRUE;
 	}
 	return FALSE;
+}
+
+// What the walk asks the stage and the objects for: the floor, and the walls around the formation. That the constructor
+// waits shows an inline member behind it; which of its lines are in it is not certain.
+inline void CRouteWalker::InitQueries() {
+	memset(&this->floor, 0, sizeof(this->floor));
+	this->floor.mask = eSURFACEMASK_ENEMYFLOORS;
+	memset(&this->around, 0, sizeof(this->around));
+	this->around.mask = eSURFACEMASK_ENEMYWALLS;
 }
 
 inline void CRouteWalker::stopSound() {

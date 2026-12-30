@@ -97,7 +97,7 @@ void CResultCounters::DrawListDefault(unsigned phase) {
 							this->vertices[2].v = glyph.v1;
 							this->vertices[3].u = glyph.u1;
 							this->vertices[3].v = glyph.v1;
-							this->quad->WriteQuad(this->vertices,FALSE);
+							this->quad->WriteQuad(this->vertices,eQUADSOURCE_FOURCORNERS);
 						} else {
 							short code = (char)this->rows[i].shown[n] - 0x7DB1;
 							text[2] = 0;
@@ -120,7 +120,7 @@ void CResultCounters::DrawListDefault(unsigned phase) {
 							this->vertices[2].v = glyph.v1;
 							this->vertices[3].u = glyph.u1;
 							this->vertices[3].v = glyph.v1;
-							this->quad->WriteQuad(this->vertices,FALSE);
+							this->quad->WriteQuad(this->vertices,eQUADSOURCE_FOURCORNERS);
 							// a local for both reads: with next[n] in the test and below it compiles differently
 							int next = this->rows[i].next[n];
 							if (next <= 9) {
@@ -145,7 +145,7 @@ void CResultCounters::DrawListDefault(unsigned phase) {
 							this->vertices[2].v = glyph.v1;
 							this->vertices[3].u = glyph.u1;
 							this->vertices[3].v = glyph.v1;
-							this->quad->WriteQuad(this->vertices,FALSE);
+							this->quad->WriteQuad(this->vertices,eQUADSOURCE_FOURCORNERS);
 							}
 						}
 					}

@@ -1,10 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CWindowedStream.hpp
-Declarations for CWindowedStream.cpp (MUSASHI, 0x00176D30-0x001772BF): the windowed stream of the
-sound library, vtable 0x001E3FB0 (13 slots). It wraps a stream of the file object kind (the
-0x158 byte object of the vtable 0x001E406C, made by the constructor of CAsyncFile, which has the slots of
-CMFile2) and shows a part of it: the window [start, end) in bytes. Reads, seeks and the
-position are clipped to the window. The looping stream CLoopingStream (LoopingStream.hpp) wraps
-this class in turn.
+A stream that shows a part of a file, the window: it can't be read or positioned outside of it. CLoopingStream has one.
 */
 
 #ifndef CWINDOWEDSTREAM_HPP
@@ -13,42 +8,54 @@ this class in turn.
 #include "CMFile2.hpp"
 #include "StreamParams.hpp"
 
-extern const IID IID_CWindowedStream;     // the interface id of the windowed stream (the second class of the factory CMFile2Factory)
+extern const IID IID_CWindowedStream;
 
-// The object that holds the stream a windowed stream wraps
 #include "CAsyncFile.hpp"
 
-// The windowed stream. QueryInterface answers IUnknown and its own interface id (0x001E3F34) and
-// hands everything else to the outer object. The slots 7 and 8 are bodies shared with the
-// looping stream, the file reader and the wave (CWave.hpp); here they are inline.
-struct CWindowedStream {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00177190
-	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
-	virtual ULONG __stdcall Release() {                                         // shared body 0x00165E90
+struct __declspec(novtable) IWindowedStream : public IBufferedFile {
+	virtual HRESULT __stdcall SetWindow(WindowParams * params) = 0;
+	virtual HRESULT __stdcall GetWindow(WindowParams * params) = 0;
+};
+
+struct CWindowedStream : public IWindowedStream {
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
+	virtual ULONG __stdcall Release() {
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {
 			delete this;
 			return 0;
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall Open(const char * path);                  // slot 3: makes and opens the wrapped stream
-	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags);   // slot 4: reads
-	virtual HRESULT __stdcall Seek(int offset, DWORD origin);           // slot 5: seeks
-	virtual HRESULT __stdcall GetPosition(ULONGLONG * position);               // slot 6: position in the window
-	virtual HRESULT __stdcall GetLength(ULONGLONG * length) { if (inner != NULL) return inner->GetLength(length); return CO_E_NOTINITIALIZED; }   // 0x001773E0
-	virtual HRESULT __stdcall GetName(char * name, DWORD size) { if (inner != NULL) return inner->GetName(name, size); return CO_E_NOTINITIALIZED; }   // 0x00177400
-	virtual HRESULT __stdcall SetLength(ULONGLONG * length);                 // slot 9
-	virtual HRESULT __stdcall SetWindow(WindowParams * params);            // slot 10: sets the window
-	virtual HRESULT __stdcall GetWindow(WindowParams * params);            // slot 11: gets the window
-	virtual ~CWindowedStream();                                                    // slot 12: 0x00177220 scalar deleting destructor
+	virtual HRESULT __stdcall Open(const char * path);
+	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags);
+	virtual HRESULT __stdcall Seek(int offset, DWORD origin);
+	virtual HRESULT __stdcall GetPosition(ULONGLONG * position);
+	virtual HRESULT __stdcall GetLength(ULONGLONG * length) {
+		if (inner != NULL) {
+			return inner->GetLength(length);
+		}
+		return CO_E_NOTINITIALIZED;
+	}
+	virtual HRESULT __stdcall GetName(char * name, DWORD size) {
+		if (inner != NULL) {
+			return inner->GetName(name,
+			size);
+		}
+		return CO_E_NOTINITIALIZED;
+	}
+	virtual HRESULT __stdcall SetLength(ULONGLONG * length);
+	virtual HRESULT __stdcall SetWindow(WindowParams * params);
+	virtual HRESULT __stdcall GetWindow(WindowParams * params);
+	virtual ~CWindowedStream();
 
-	CWindowedStream(IUnknown * outer);                                             // 0x00177280
+	CWindowedStream(IUnknown * outer);
 
 	IUnknown * outer;        // 0x04
 	ULONG refCnt;            // 0x08
-	CAsyncFile * inner;      // 0x0C the wrapped stream
-	DWORD start;             // 0x10 the window start
-	DWORD end;               // 0x14 the window end
+	CAsyncFile * inner;      // 0x0C the file
+	DWORD start;             // 0x10 of the window
+	DWORD end;               // 0x14
 };
 
 #endif

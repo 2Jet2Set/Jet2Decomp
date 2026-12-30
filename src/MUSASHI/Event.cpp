@@ -1,4 +1,3 @@
-// CompileFlags: /Ogityb2 /GF /GX /Gy
 /* JSRF Decompilation: MUSASHI/Event.cpp
 An event of Windows as an object, CMEvent (Event.hpp).
 */

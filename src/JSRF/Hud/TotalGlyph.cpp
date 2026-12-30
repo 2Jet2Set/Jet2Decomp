@@ -47,7 +47,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 					this->vertices[2].v = glyph.v1;
 					this->vertices[3].u = glyph.u1;
 					this->vertices[3].v = glyph.v1;
-					this->quad->WriteQuad(this->vertices,FALSE);
+					this->quad->WriteQuad(this->vertices,eQUADSOURCE_FOURCORNERS);
 				} else {
 					short code = (char)this->shown[n] - 0x7DB1;
 					text[2] = 0;
@@ -70,7 +70,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 					this->vertices[2].v = glyph.v1;
 					this->vertices[3].u = glyph.u1;
 					this->vertices[3].v = glyph.v1;
-					this->quad->WriteQuad(this->vertices,FALSE);
+					this->quad->WriteQuad(this->vertices,eQUADSOURCE_FOURCORNERS);
 					// a local for both reads: with next[n] in the test and below it compiles differently
 					int next = this->next[n];
 					if (next > 9) {   // a defect: the wrong way round, a digit that comes in is not drawn
@@ -95,7 +95,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 						this->vertices[2].v = glyph.v1;
 						this->vertices[3].u = glyph.u1;
 						this->vertices[3].v = glyph.v1;
-						this->quad->WriteQuad(this->vertices,FALSE);
+						this->quad->WriteQuad(this->vertices,eQUADSOURCE_FOURCORNERS);
 					}
 				}
 			}

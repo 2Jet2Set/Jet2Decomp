@@ -72,6 +72,7 @@ struct CAlertableThread {
 
 HRESULT __stdcall WaitForAlertableEvents(CAlertableThread * self, DWORD * signaled);
 DWORD __stdcall AlertableEventThreadProc(void * param);
-extern "C" HRESULT __stdcall StartAlertableThread(CEventGroup * extra, AlertCallback callback, void * param, DWORD flags, CAlertableThread * * out, IUnknown * outer);
+extern "C" HRESULT __stdcall StartAlertableThread(CEventGroup * extra, AlertCallback callback, void * param, DWORD flags,
+		CAlertableThread * * out, IUnknown * outer);
 
 #endif

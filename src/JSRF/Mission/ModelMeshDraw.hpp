@@ -19,7 +19,17 @@ void DrawMeshVisibleParts(CModel * model, ModelMesh * mesh);
 void DrawMeshWithShader(CModel * model, ModelMesh * mesh);
 void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh);
 
-// By CModel::drawKind; the entry 2 does nothing
+// The indices of g_meshDrawFuncs (DrawMeshes, DrawMeshesAt and DrawAnimated)
+enum eMESHDRAW {
+	eMESHDRAW_TEXTURED,
+	eMESHDRAW_WITHMATERIALS,
+	eMESHDRAW_NONE,
+	eMESHDRAW_BYMATERIAL,
+	eMESHDRAW_VISIBLEPARTS,
+	eMESHDRAW_WITHSHADER,
+	eMESHDRAW_BYMATERIALWITHSHADER
+};
+
 extern void (* g_meshDrawFuncs[7])(CModel * model, ModelMesh * mesh);
 
 // By the blend of a material

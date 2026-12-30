@@ -1,7 +1,9 @@
+// Pch: stdafx.h
 /* JSRF Decompilation: MUSASHI/CAlertableThread.cpp
 The thread with an alertable wait, CAlertableThread (CAlertableThread.hpp).
 */
 
+#include "stdafx.h"
 #include "fold_CAlertableThread.h"
 #include "CAlertableThread.hpp"
 

@@ -1,4 +1,3 @@
-// CompileFlags: /Ogityb2 /GF /GX /Gy
 /* JSRF Decompilation: MUSASHI/CInputTracker.cpp
 The tracker of a device of the input library, CInputTracker (CInputTracker.hpp).
 */
@@ -295,7 +294,8 @@ HRESULT __stdcall CInputTracker::QueryInterface(REFIID riid, void * * ppvObject)
 // Address: 0x00165DC0
 // Status: matching
 CInputTracker::CInputTracker(IUnknown * owner)
- : owner(owner), refCnt(1), device(NULL), devType(0), dataSize(0), countersSize(0), idleFrames(0), doublePressTime(DEFAULT_DOUBLE_PRESS_TIME) {
+    : owner(owner), refCnt(1), device(NULL), devType(0), dataSize(0), countersSize(0), idleFrames(0),
+      doublePressTime(DEFAULT_DOUBLE_PRESS_TIME) {
 	if (owner != NULL) {
 		owner->AddRef();
 	}

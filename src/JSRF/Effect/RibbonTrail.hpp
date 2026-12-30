@@ -36,5 +36,6 @@ struct TrailEntry {
 
 void MakeRibbon(CActBase * lpParent, eACTID ActID, TrailParam * param);
 void AddRibbonPoint(eACTID index);
+void SetActionDelete(eACTID ActID);
 
 #endif

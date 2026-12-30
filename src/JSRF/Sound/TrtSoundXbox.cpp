@@ -154,7 +154,7 @@ BOOL CTrtSoundXbox::IsBankSoundPlaying(UINT id, UINT index) {
 	}
 	DWORD status;
 	g_soundSystem->GetSoundState(id, index + 1, &status);
-	return (status & 0x80000001) != 0;
+	return (status & (SOUND_STATE_PLAYING | SOUND_STATE_PAUSED)) != 0;
 }
 
 // Address: 0x00117F40
@@ -255,11 +255,11 @@ void CTrtSoundXbox::SwitchReverb() {
 	}
 	if (this->sewerReverb == isSewers) {
 		settings.block3D = &this->listener3D;   // in both arms: once ahead of the if it compiles differently
-		settings.flags = 0x38;
+		settings.flags = SOUND_PARAM_POSITION | SOUND_PARAM_VELOCITY | SOUND_PARAM_ORIENTATION;
 	} else {
-		settings.flags = 0x10000;
-		settings.blockKind = 3;
-		settings.blockMask = 0x40000FFF;
+		settings.flags = SOUND_PARAM_I3DL2;
+		settings.blockKind = SOUND_BLOCK_I3DL2;
+		settings.blockMask = I3DL2_LISTENER_ALL;
 		settings.block = (DWORD *)&presets[isSewers];
 		settings.block3D = &this->listener3D;
 		this->sewerReverb = isSewers;
@@ -285,7 +285,7 @@ UINT CTrtSoundXbox::FindFreeCopy(UINT id, UINT index) {
 	for (int j = 0; j < (int)this->wavInfoArrs[bank]->copies; j++) {
 		DWORD status;
 		g_soundSystem->GetSoundState(id, this->wavInfoArrs[bank]->count * j + 1 + index, &status);
-		if ((status & 0x80000001) == 0) {
+		if ((status & (SOUND_STATE_PLAYING | SOUND_STATE_PAUSED)) == 0) {
 			copy = j;
 			break;
 		}

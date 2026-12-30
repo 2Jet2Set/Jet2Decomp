@@ -1,10 +1,9 @@
 /* JSRF Decompilation: MUSASHI/CMGameInput8.cpp
-The object after Curves: the manager of the input wrapper, CMGameInput8, up to
-0x00161C60. Its two lists are vectors of different types, so _Xlen and _Insert_n are instantiated
-twice; the code folds and each second exception table stays in the image, ahead of the first.
+The manager of the input, CMGameInput8 (CMGameInput8.hpp).
 */
 
 #include "fold_CMGameInput8.h"
+#include "PlacementNew.h"
 #include <xtl.h>
 #include "CMGameInput8.hpp"
 #include "ControllerItemTypes.hpp"
@@ -22,7 +21,6 @@ CMGameInput8::CMGameInput8(IUnknown * owner)
 
 // Address: 0x0015FD40
 // Status: matching
-// Slot 2 of the manager.
 ULONG __stdcall CMGameInput8::Release() {
 	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
 		if (this != NULL) {
@@ -35,9 +33,7 @@ ULONG __stdcall CMGameInput8::Release() {
 
 // Address: 0x0015FD70
 // Status: matching
-// A single result variable gives the original's exits.
-// Creates the device object for an instance of the lower input library: the lower device, then a
-// CInputDevice around it that is handed out.
+// Makes the device of DirectInput and the one of the library around it.
 HRESULT __stdcall CreateInputDevice(CMGameInput8 * con, REFGUID instance, CInputDevice * * device, IUnknown * outer) {
 	HRESULT result;
 	if (con->directInput) {
@@ -71,7 +67,6 @@ HRESULT __stdcall CreateInputDevice(CMGameInput8 * con, REFGUID instance, CInput
 
 // Address: 0x0015FE60
 // Status: matching
-// Slot 8 of the manager: makes the controller object (CController) for a description.
 HRESULT __stdcall CMGameInput8::CreateController(void * entry, DWORD * out) {
 	HRESULT hr;
 	if (this->directInput != NULL) {
@@ -99,7 +94,6 @@ HRESULT __stdcall CMGameInput8::CreateController(void * entry, DWORD * out) {
 
 // Address: 0x0015FF10
 // Status: matching
-// Slot 3 of the manager: creates the lower input interface once.
 HRESULT __stdcall CMGameInput8::Initialize(DWORD instance, DWORD window, DWORD unused) {
 	if (this->directInput != NULL) {
 		return CO_E_ALREADYINITIALIZED;
@@ -114,7 +108,6 @@ HRESULT __stdcall CMGameInput8::Initialize(DWORD instance, DWORD window, DWORD u
 
 // Address: 0x0015FF60
 // Status: matching
-// Slot 4 of the manager: sets the re-enumeration interval.
 HRESULT __stdcall CMGameInput8::SetEnumInterval(UINT interval) {
 	this->enumInterval = interval;
 	this->framesSinceEnum = 0;
@@ -123,7 +116,6 @@ HRESULT __stdcall CMGameInput8::SetEnumInterval(UINT interval) {
 
 // Address: 0x0015FF80
 // Status: matching
-// Slot 12 of the manager: shows the control panel of the lower library.
 HRESULT __stdcall CMGameInput8::ShowControlPanel() {
 	if (this->directInput != NULL) {
 		return this->directInput->RunControlPanel(this->window, 0);
@@ -133,7 +125,6 @@ HRESULT __stdcall CMGameInput8::ShowControlPanel() {
 
 // Address: 0x0015FFB0
 // Status: matching
-// Slot 16 of the manager: shuts down.
 inline HRESULT __stdcall CMGameInput8::Shutdown() {
 	this->RemoveController(NULL);
 	this->RemoveDevice(NULL);
@@ -143,7 +134,6 @@ inline HRESULT __stdcall CMGameInput8::Shutdown() {
 
 // Address: 0x0015FFE0
 // Status: matching
-// Slot 17 of the manager: asks the controller with the index for the states of its items (slot 14).
 HRESULT __stdcall CMGameInput8::GetControllerStates(DWORD index, ControllerRequest * request) {
 	CController * controller;
 	HRESULT hr = this->GetController(index, &controller);
@@ -168,7 +158,6 @@ static inline bool SameIID(REFIID a, REFIID b);
 
 // Address: 0x00160080
 // Status: matching
-// Slot 0 of the manager: itself for its interface ids, else the object it was made for.
 HRESULT __stdcall CMGameInput8::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
 	if (SameIID(riid, IID_IUnknown) || SameIID(riid, IID_IInputManager)) {
@@ -194,8 +183,8 @@ HRESULT __stdcall CMGameInput8::QueryInterface(REFIID riid, void * * ppvObject) 
 
 // Address: 0x00160190
 // Status: matching
-// The first of the two parts of PollDevices (the count of devices is handed out through count): slot 10 of every device. The iterator is stepped with ++device: the post-increment is ready a pass
-// later and puts the function behind the next slots.
+// The first part of PollDevices. The iterator is stepped with ++device: the post-increment is ready a pass later and puts
+// the function behind the next ones.
 HRESULT __stdcall ReadDevices(CMGameInput8 * con, UINT * count) {
 	HRESULT hr;
 	if (con->directInput != NULL) {
@@ -221,7 +210,6 @@ HRESULT __stdcall ReadDevices(CMGameInput8 * con, UINT * count) {
 
 // Address: 0x00160200
 // Status: matching
-// The index-th device whose product name is `name` (the same code as FindDeviceByName).
 HRESULT __stdcall CMGameInput8::FindDeviceByName(char * name, BYTE index, IInputDevice * * out) {
 	HRESULT hr = DIERR_OBJECTNOTFOUND;
 	UINT n = 0;
@@ -243,7 +231,6 @@ HRESULT __stdcall CMGameInput8::FindDeviceByName(char * name, BYTE index, IInput
 
 // Address: 0x00160270
 // Status: matching
-// The index-th device whose product id is `guid` (the same code as FindDeviceByProductId).
 HRESULT __stdcall CMGameInput8::FindDeviceByProductId(REFGUID guid, BYTE index, IInputDevice * * out) {
 	HRESULT hr = DIERR_OBJECTNOTFOUND;
 	*out = NULL;
@@ -263,17 +250,23 @@ HRESULT __stdcall CMGameInput8::FindDeviceByProductId(REFGUID guid, BYTE index, 
 	return hr;
 }
 
+// type is a DI8DEVTYPE_*, or a class of version 7: a mouse, a keyboard or any joystick.
+#define IS_DEVICE_OF_TYPE(devType, type) \
+	((type == DIDEVTYPE_MOUSE && GET_DIDEVICE_TYPE(devType) == DI8DEVTYPE_MOUSE) || \
+	(type == DIDEVTYPE_KEYBOARD && GET_DIDEVICE_TYPE(devType) == DI8DEVTYPE_KEYBOARD) || \
+	(type == DIDEVTYPE_JOYSTICK && GET_DIDEVICE_TYPE(devType) >= DI8DEVTYPE_JOYSTICK) || \
+	GET_DIDEVICE_TYPE(devType) == type)
+
 // Address: 0x00160310
 // Status: matching
-// The index-th device of a type (the same code as FindDeviceByType): 0 any, 2 and 3 the mouse and
-// the keyboard (0x12, 0x13), 4 any joystick type (0x14 and above), else the number.
+// type is as in IS_DEVICE_OF_TYPE; 0 takes every device.
 HRESULT __stdcall CMGameInput8::FindDeviceByType(UINT type, BYTE index, IInputDevice * * out) {
 	HRESULT hr = DIERR_OBJECTNOTFOUND;
 	UINT n = 0;
 	*out = NULL;
 	for (std::vector<DevicePtr>::iterator device = this->devices.begin(); device != this->devices.end(); ++device) {
 		CInputDevice * object = *device;
-		if (object != NULL && (type == 0 || (type == 2 && (BYTE)object->info.caps.dwDevType == 0x12) || (type == 3 && (BYTE)object->info.caps.dwDevType == 0x13) || (type == 4 && (BYTE)object->info.caps.dwDevType >= 0x14) || (BYTE)object->info.caps.dwDevType == type)) {
+		if (object != NULL && (type == 0 || IS_DEVICE_OF_TYPE(object->info.caps.dwDevType, type))) {
 			if (n == index) {
 				object->AddRef();
 				*out = object;
@@ -288,8 +281,8 @@ HRESULT __stdcall CMGameInput8::FindDeviceByType(UINT type, BYTE index, IInputDe
 
 // Address: 0x001603B0
 // Status: matching
-// Slot 6 of the manager: a device by name (kind 1), product id (kind 2) or type (any other kind),
-// each with its index; without a key, the device at the index (the same code as GetDevice).
+// By name or by product (FIND_DEVICE_* in the second byte) or by type; the first byte counts the devices that fit.
+// Without a key it is the index of the device.
 HRESULT __stdcall CMGameInput8::FindDevice(void * key, UINT kindAndIndex, IInputDevice * * out) {
 	if (this->directInput != NULL) {
 		if (out != NULL) {
@@ -297,10 +290,10 @@ HRESULT __stdcall CMGameInput8::FindDevice(void * key, UINT kindAndIndex, IInput
 			UINT index = (BYTE)kindAndIndex;
 			if (index < size) {
 				if (key != NULL) {
-					if ((BYTE)(kindAndIndex >> 8) == 1) {
+					if ((BYTE)(kindAndIndex >> 8) == FIND_DEVICE_BY_NAME) {
 						return FindDeviceByName((char *)key, index, out);
 					}
-					if ((BYTE)(kindAndIndex >> 8) == 2) {
+					if ((BYTE)(kindAndIndex >> 8) == FIND_DEVICE_BY_PRODUCT) {
 						return FindDeviceByProductId(*(const GUID *)key, index, out);
 					}
 					return FindDeviceByType((UINT)key, index, out);
@@ -322,8 +315,6 @@ HRESULT __stdcall CMGameInput8::FindDevice(void * key, UINT kindAndIndex, IInput
 
 // Address: 0x00160470
 // Status: matching
-// Slot 10 of the manager: the object of the second list at the index. The bounds test is size()
-// alone (its null test included).
 HRESULT __stdcall CMGameInput8::GetController(UINT index, CController * * out) {
 	if (this->directInput != NULL) {
 		if (out != NULL && index < this->controllers.size()) {
@@ -343,7 +334,7 @@ HRESULT __stdcall CMGameInput8::GetController(UINT index, CController * * out) {
 
 // Address: 0x001604E0
 // Status: matching
-// The second of the two parts of PollDevices (the count of objects is handed out through count): slot 11 of every object of the second list.
+// The second part of PollDevices.
 HRESULT __stdcall UpdateControllers(CMGameInput8 * con, UINT * count) {
 	HRESULT hr;
 	if (con->directInput != NULL) {
@@ -369,7 +360,7 @@ HRESULT __stdcall UpdateControllers(CMGameInput8 * con, UINT * count) {
 
 // Address: 0x00160550
 // Status: matching
-// Slot 13 of the manager: the number of devices of a type.
+// type as in FindDeviceByType.
 HRESULT __stdcall CMGameInput8::CountDevicesOfType(UINT type, UINT * count) {
 	if (this->directInput != NULL) {
 		if (count != NULL) {
@@ -379,7 +370,7 @@ HRESULT __stdcall CMGameInput8::CountDevicesOfType(UINT type, UINT * count) {
 				std::vector<DevicePtr>::iterator last = this->devices.end();
 				for (; device != last; ++device) {
 					CInputDevice * object = *device;
-					if (object != NULL && ((type == 2 && (BYTE)object->info.caps.dwDevType == 0x12) || (type == 3 && (BYTE)object->info.caps.dwDevType == 0x13) || (type == 4 && (BYTE)object->info.caps.dwDevType >= 0x14) || (BYTE)object->info.caps.dwDevType == type)) {
+					if (object != NULL && IS_DEVICE_OF_TYPE(object->info.caps.dwDevType, type)) {
 						n++;
 					}
 				}
@@ -396,7 +387,6 @@ HRESULT __stdcall CMGameInput8::CountDevicesOfType(UINT type, UINT * count) {
 
 // Address: 0x00160610
 // Status: matching
-// Slot 14 of the manager: slot 25 of every device with the argument.
 HRESULT __stdcall CMGameInput8::SetDevicesDoublePressTime(DWORD doublePressTime) {
 	if (this->directInput != NULL) {
 		for (std::vector<DevicePtr>::iterator device = this->devices.begin(); device != this->devices.end(); ++device) {
@@ -433,7 +423,6 @@ HRESULT __stdcall CMGameInput8::SetDevicesDoublePressTime(DWORD doublePressTime)
 // Address: 0x00160860
 // Status: matching
 // Symbol: ??1logic_error@std@@UAE@XZ
-// The length_error destructor expands to the same body and the linker folds the two to this one.
 
 // Address: 0x001608A0
 // Status: matching
@@ -469,9 +458,6 @@ HRESULT __stdcall CMGameInput8::SetDevicesDoublePressTime(DWORD doublePressTime)
 
 // Address: 0x00160C30
 // Status: matching
-// ~CMGameInput8: empties both lists by slot 16 (bound directly in the destructor and
-// expanded, its own calls stay virtual), releases what it holds; the members' destructors free the
-// lists.
 CMGameInput8::~CMGameInput8() {
 	this->Shutdown();
 	if (this->directInput != NULL) {
@@ -487,8 +473,7 @@ CMGameInput8::~CMGameInput8() {
 
 // Address: 0x00160CE0
 // Status: matching
-// Slot 7 of the manager: drops one device from the first list, or all of them. One result variable and a single
-// return; the search caches the end pointer after the start (as CInputDevice::RemoveObject).
+// Lets go of a device, NULL of all of them. The place of a single one stays, empty.
 HRESULT __stdcall CMGameInput8::RemoveDevice(IUnknown * device) {
 	HRESULT hr;
 	if (device != NULL) {
@@ -522,8 +507,7 @@ HRESULT __stdcall CMGameInput8::RemoveDevice(IUnknown * device) {
 
 // Address: 0x00160D80
 // Status: matching
-// Slot 11 of the manager: the same for the second list. One result variable and a single
-// return; the search caches the end pointer after the start (as CInputDevice::RemoveObject).
+// As RemoveDevice.
 HRESULT __stdcall CMGameInput8::RemoveController(IUnknown * object) {
 	HRESULT hr;
 	if (object != NULL) {
@@ -562,11 +546,9 @@ HRESULT __stdcall CMGameInput8::RemoveController(IUnknown * object) {
 // Address: 0x00160E80
 // Symbol: ??_Glength_error@std@@UAEPAXI@Z
 // Status: matching
-// std::logic_error::`scalar_deleting_destructor'.
 
 // Address: 0x00160EA0
 // Status: matching
-// Slot 18 of the manager: the scalar deleting destructor, generated with the vtable.
 
 // Address: 0x00160EC0
 // Status: matching
@@ -583,7 +565,6 @@ HRESULT __stdcall CMGameInput8::RemoveController(IUnknown * object) {
 // Address: 0x00160FF0
 // Status: matching
 // Symbol: ??0length_error@std@@QAE@ABV01@@Z
-// Generated by the throw in _Xlen above.
 
 // Address: 0x00161010
 // Status: matching
@@ -601,8 +582,6 @@ HRESULT __stdcall CMGameInput8::RemoveController(IUnknown * object) {
 // Status: matching
 // Symbol: ?insert@?$vector@UDIDEVICEINSTANCE@@V?$allocator@UDIDEVICEINSTANCE@@@std@@@std@@QAE?AV?$_Ptrit@UDIDEVICEINSTANCE@@HPAU1@AAU1@PAU1@AAU1@@2@V32@ABUDIDEVICEINSTANCE@@@Z
 
-// The library's shared AddRef body: the image keeps CFileStream's copy (0x00177FE0, FileStream.cpp)
-// and folds this one into it.
 inline ULONG __stdcall CMGameInput8::AddRef() {
 	return _InterlockedIncrement((long *)&refCnt);
 }
@@ -634,7 +613,7 @@ const IID CLSID_MGameInput8 = { 0x588211e0, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0
 // Address: 0x0026517C
 LONG g_inputObjectCount = 0;
 
-// The server lock count beside the object count; the factory's LockServer counts in g_inputManagerLockCount.
+// LockServer counts in g_inputManagerLockCount; nothing uses this one.
 // Address: 0x00265180
 LONG g_inputServerLocks = 0;
 
@@ -648,7 +627,6 @@ LONG g_inputServerLocks = 0;
 
 // Address: 0x00161890
 // Status: matching
-// Adds a controller to the second list, taking a reference.
 HRESULT __stdcall CMGameInput8::AddController(CController * controller) {
 	if (this->directInput != NULL) {
 		if (controller != NULL) {
@@ -663,7 +641,7 @@ HRESULT __stdcall CMGameInput8::AddController(CController * controller) {
 
 // Address: 0x001618D0
 // Status: matching
-// The callback of the device enumeration: appends a copy of the instance to the vector.
+// The callback of EnumerateDevices: adds a copy to the list.
 BOOL __stdcall AppendDeviceInstance(DIDEVICEINSTANCE * instance, std::vector<DIDEVICEINSTANCE> * list) {
 	if (list != NULL) {
 		DIDEVICEINSTANCE copy;
@@ -679,14 +657,13 @@ BOOL __stdcall AppendDeviceInstance(DIDEVICEINSTANCE * instance, std::vector<DID
 
 // Address: 0x00161920
 // Status: matching
-// Enumerates the devices (callback AppendDeviceInstance) and, when the manager has none yet, creates a
-// device object for each instance (a null instance id gives a null entry). Otherwise it only
-// checks that the number of devices is unchanged. Returns S_FALSE after creating them.
+// Makes the devices when there are none (S_FALSE). Later it only looks whether as many are there: E_FAIL when not.
 HRESULT __stdcall CMGameInput8::EnumerateDevices() {
 	if (this->directInput != NULL) {
 		std::vector<DIDEVICEINSTANCE> list;
 		this->framesSinceEnum = 0;
-		HRESULT hr = this->directInput->EnumDevices(0, (LPDIENUMDEVICESCALLBACK)AppendDeviceInstance, &list, DIEDFL_ATTACHEDONLY);
+		HRESULT hr = this->directInput->EnumDevices(0, (LPDIENUMDEVICESCALLBACK)AppendDeviceInstance, &list,
+				DIEDFL_ATTACHEDONLY);
 		if (hr >= 0) {
 			if (this->devices.empty() && !list.empty()) {
 				for (std::vector<DIDEVICEINSTANCE>::iterator instance = list.begin(); instance != list.end(); ++instance) {
@@ -708,11 +685,8 @@ HRESULT __stdcall CMGameInput8::EnumerateDevices() {
 
 // Address: 0x00161A90
 // Status: matching
-// The loop only breaks on a device that fails, and hr takes the result in a test of its own behind the loop. With
-// `hr = result; break;` in the loop both pushes come behind the first test; this way edi is pushed in the entry
-// block and popped unused on the failure path, as in the original.
-// The per-frame update: re-enumerates the devices every enumInterval calls, then updates each one
-// (slot 12, CInputDevice::ReacquireDevice, which reacquires a lost device).
+// Looks for the devices again every enumInterval calls, and gets back those that were lost. The result of the loop is
+// tested behind it: with `hr = result; break;` the registers are saved later.
 HRESULT __stdcall CMGameInput8::RefreshDevices() {
 	HRESULT hr;
 	if (this->directInput != NULL) {
@@ -747,8 +721,7 @@ HRESULT __stdcall CMGameInput8::RefreshDevices() {
 
 // Address: 0x00161B00
 // Status: matching
-// Takes a description of the controllers wanted (once) and creates a device for each entry, then
-// drops the references of the enumerated devices.
+// Makes the controllers of the setup. The devices that none of them uses, as their reference counts tell, go.
 HRESULT __stdcall CMGameInput8::CreateControllers(ControllerSetup * setup) {
 	HRESULT hr;
 	if (this->directInput != NULL) {
@@ -771,7 +744,8 @@ HRESULT __stdcall CMGameInput8::CreateControllers(ControllerSetup * setup) {
 				}
 			}
 			if (hr >= 0) {
-				for (std::vector<DevicePtr>::iterator device = this->devices.begin(); device != this->devices.end(); ++device) {
+				for (std::vector<DevicePtr>::iterator device = this->devices.begin(); device != this->devices.end();
+						++device) {
 					IUnknown * object = (IUnknown *)*device;
 					if (object != NULL && object->Release() == 1) {
 						if (*device != NULL) {
@@ -794,6 +768,7 @@ HRESULT __stdcall CMGameInput8::CreateControllers(ControllerSetup * setup) {
 
 // Address: 0x00161C20
 // Status: matching
+// An original defect: before Initialize it says that it was called already.
 HRESULT __stdcall CMGameInput8::PollDevices(UINT * deviceCount, UINT * controllerCount) {
 	if (this->directInput != NULL) {
 		HRESULT hr = ReadDevices(this, deviceCount);

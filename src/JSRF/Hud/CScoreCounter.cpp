@@ -20,7 +20,7 @@ CScoreCounter::CScoreCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	}
 	this->quad = NULL;
 	this->state = STATE_NEW;
-	if (g_drawFactory->CreateQuadBatch(0xF, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(15, 0, &this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;
@@ -140,7 +140,7 @@ void CScoreCounter::DrawListDefault(unsigned phase) {
 						this->vertices[2].v = g_hudDigitGlyphs[this->digits[i]].v1;
 						this->vertices[3].u = g_hudDigitGlyphs[this->digits[i]].u1;
 						this->vertices[3].v = g_hudDigitGlyphs[this->digits[i]].v1;
-						this->quad->WriteQuad(this->vertices, FALSE);
+						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 					} else {
 						this->vertices[0].x = g_digitPositions[i][0];
 						this->vertices[0].y = g_digitPositions[i][1] - this->slide;
@@ -158,7 +158,7 @@ void CScoreCounter::DrawListDefault(unsigned phase) {
 						this->vertices[2].v = g_hudDigitGlyphs[this->digits[i]].v1;
 						this->vertices[3].u = g_hudDigitGlyphs[this->digits[i]].u1;
 						this->vertices[3].v = g_hudDigitGlyphs[this->digits[i]].v1;
-						this->quad->WriteQuad(this->vertices, FALSE);
+						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 						this->vertices[0].x = g_digitPositions[i][0];
 						this->vertices[0].y = (g_digitPositions[i][1] + 19.0f) - this->slide;
 						this->vertices[1].x = this->vertices[0].x + 16.0f;
@@ -175,10 +175,10 @@ void CScoreCounter::DrawListDefault(unsigned phase) {
 						this->vertices[2].v = g_hudDigitGlyphs[this->next[i]].v1;
 						this->vertices[3].u = g_hudDigitGlyphs[this->next[i]].u1;
 						this->vertices[3].v = g_hudDigitGlyphs[this->next[i]].v1;
-						this->quad->WriteQuad(this->vertices, FALSE);
+						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 					}
 				}
-				this->quad->WriteQuad(this->label, FALSE);
+				this->quad->WriteQuad(this->label, eQUADSOURCE_FOURCORNERS);
 				this->saved = this->quad->EndBatch();
 				this->quad->SetDepth(1.4f, 0.0f);
 				this->quad->DrawQuads(this->saved);

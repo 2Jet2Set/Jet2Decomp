@@ -1,9 +1,9 @@
+// Pch: stdafx.h
 /* JSRF Decompilation: MUSASHI/SoundManager.cpp
-The sound manager ISoundSystem and the vectors it owns. The object before it
-instantiates the same vector code for its vector of managers; separate objects are why the
-linker keeps both copies.
+The manager of the sounds, CSoundManager (SoundSystemFactory.hpp).
 */
 
+#include "stdafx.h"
 #include "fold_SoundManager.h"
 #include "CStreamSound.hpp"
 #include "CEventGroup.hpp"
@@ -43,99 +43,90 @@ HRESULT __stdcall CSoundManager::MakeCopy(ISoundObject * item, ISoundObject * * 
 
 // Address: 0x001695A0
 // Status: matching
-// The two interface pointers are locals of their blocks: the temporary of the `new`s then
-// shares the slot of `item`.
-// Slot 5 of the manager: creates a sound object from a 0x38 byte description (size field 0x38
-// and the flag 0x2 required; CO_E_NOTINITIALIZED without the IDirectSound). Builds the 0x23C
-// byte creation record from the flag bits of the description, then either hands it to an
-// existing object of the index (flag 0x20000: its slot 0x54, then 0x38 unless the sign bit is
-// set) or creates a stream object (0x848 bytes, when the record has 0x10) or a sound object
-// (0x970 bytes), initializes it (slot 3, then 0x38 unless the sign bit is set), enters it at
-// the index (slot 6) and, with flag 0x10000, into a group (slot 10).
-// Defect of the original: an invalid description returns the uninitialized result (the
-// compiler homes it in the slot of the interface pointer).
+// Makes a sound from its description: another source of the sound at that index, a streamed sound when the description has
+// the length of a region, otherwise one in a buffer. An original defect: with a wrong description the result is never set.
 HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 	HRESULT hr;
 	SoundDesc record;
 	if (this->directSound != NULL) {
-		if (desc != NULL && desc->size == 0x38 && (desc->flags & 0x2)) {
+		if (desc != NULL && desc->size == sizeof(SoundCreationEntry) && (desc->flags & SOUND_ENTRY_INDEX)) {
 			DWORD flags = desc->flags;
 			memset(&record, 0, sizeof(record));
 			record.size = sizeof(record);
 			record.directSound = this->directSound;
-			record.flags = 0x80000001;
-			if (flags & 0x1) {
-				record.flags = 0x80000003;
+			record.flags = SOUND_DESC_DIRECT_SOUND | SOUND_DESC_BUFFER_LATER;
+			if (flags & SOUND_ENTRY_BUFFER_FLAGS) {
+				record.flags = SOUND_DESC_DIRECT_SOUND | SOUND_DESC_BUFFER_FLAGS | SOUND_DESC_BUFFER_LATER;
 				record.bufferFlags = desc->bufferFlags;
 			}
-			if (flags & 0x8) {
-				record.flags |= 0x20;
+			if (flags & SOUND_ENTRY_MODULE) {
+				record.flags |= SOUND_DESC_MODULE;
 				record.module = desc->moduleOrFormat;
-			} else if ((flags & 0x2000) && desc->moduleOrFormat != 0) {
-				record.flags |= 0x800;
+			} else if ((flags & SOUND_ENTRY_FORMAT) && desc->moduleOrFormat != 0) {
+				record.flags |= SOUND_DESC_FORMAT;
 				record.format = (WAVEFORMATEX *)desc->moduleOrFormat;
 			}
-			if (flags & 0x20) {
-				record.flags |= 0x40;
+			if (flags & SOUND_ENTRY_RESOURCE_TYPE) {
+				record.flags |= SOUND_DESC_RESOURCE_TYPE;
 				record.type = desc->typeOrDir;
-			} else if ((flags & 0x10) && desc->typeOrDir != 0) {
-				record.flags |= 0x4;
+			} else if ((flags & SOUND_ENTRY_DIRECTORY) && desc->typeOrDir != 0) {
+				record.flags |= SOUND_DESC_DIRECTORY;
 				strncpy(record.directory, (const char *)desc->typeOrDir, sizeof(record.directory));
 				record.directory[sizeof(record.directory) - 1] = 0;
 			}
 			flags = desc->flags;
-			if (flags & 0x80) {
-				record.flags |= 0x80;
+			if (flags & SOUND_ENTRY_RESOURCE_NAME) {
+				record.flags |= SOUND_DESC_RESOURCE_NAME;
 				record.name = desc->nameOrData;
-			} else if ((flags & 0x100) && desc->nameOrData != 0) {
-				record.flags |= 0x200;
+			} else if ((flags & SOUND_ENTRY_DATA) && desc->nameOrData != 0) {
+				record.flags |= SOUND_DESC_DATA;
 				record.data = (void *)desc->nameOrData;
-			} else if ((flags & 0x40) && desc->nameOrData != 0) {
-				record.flags |= 0x8;
+			} else if ((flags & SOUND_ENTRY_FILE_NAME) && desc->nameOrData != 0) {
+				record.flags |= SOUND_DESC_FILE_NAME;
 				strncpy(record.fileName, (const char *)desc->nameOrData, sizeof(record.fileName));
 				record.fileName[sizeof(record.fileName) - 1] = 0;
 			}
 			flags = desc->flags;
-			if (flags & 0x800) {
-				record.flags |= 0x100;
+			if (flags & SOUND_ENTRY_LANGUAGE) {
+				record.flags |= SOUND_DESC_LANGUAGE;
 				record.language = (WORD)desc->sizeOrLanguage;
-			} else if ((flags & 0x400) && desc->sizeOrLanguage != 0) {
-				record.flags |= 0x400;
+			} else if ((flags & SOUND_ENTRY_DATA_SIZE) && desc->sizeOrLanguage != 0) {
+				record.flags |= SOUND_DESC_DATA_SIZE;
 				record.dataSize = desc->sizeOrLanguage;
-			} else if ((flags & 0x200) && desc->sizeOrLanguage != 0) {
-				record.flags |= 0x10;
+			} else if ((flags & SOUND_ENTRY_REGION_LENGTH) && desc->sizeOrLanguage != 0) {
+				record.flags |= SOUND_DESC_REGION_LENGTH;
 				record.regionLength = desc->sizeOrLanguage;
 			}
-			if ((flags & 0x1000) && desc->algorithmGuid != NULL) {
-				record.flags |= 0x1000;
+			if ((flags & SOUND_ENTRY_ALGORITHM) && desc->algorithmGuid != NULL) {
+				record.flags |= SOUND_DESC_ALGORITHM;
 				record.algorithmGuid[0] = desc->algorithmGuid[0];
 				record.algorithmGuid[1] = desc->algorithmGuid[1];
 				record.algorithmGuid[2] = desc->algorithmGuid[2];
 				record.algorithmGuid[3] = desc->algorithmGuid[3];
 			}
-			if (flags & 0x8000) {
+			if (flags & SOUND_ENTRY_START_FLAGS) {
 				record.defaultStartFlags = desc->startFlags;
 			}
-			if ((flags & 0x8000) && (desc->startFlags & 0x10)) {
+			if ((flags & SOUND_ENTRY_START_FLAGS) && (desc->startFlags & SOUND_START_COPY)) {
 				record.copyCount = desc->copyCount;
 			}
-			if (flags & 0x4) {
+			if (flags & SOUND_ENTRY_SOURCE) {
 				ISoundObject * item;
 				if (this->GetSound(desc->source, &item) >= 0) {
 					item->AddRef();
-					record.flags |= 0x8000;
+					record.flags |= SOUND_DESC_OBJECT;
 					record.object = item;
 					if (item != NULL) {
 						item->Release();
 					}
 				}
 			}
-			if (desc->flags & 0x20000) {
+			if (desc->flags & SOUND_ENTRY_ADD_SOURCE) {
 				ISoundObject * existing;
 				hr = this->GetSound(desc->index, &existing);
 				if (hr >= 0) {
 					hr = existing->AddBlock(&record);
-					if (hr >= 0 && !(desc->flags & 0x80000000)) {
+					if (hr >= 0 && !(desc->flags & SOUND_ENTRY_BUFFER_LATER)) {
 						hr = existing->CreateNotifiedBuffer();
 					}
 					if (existing != NULL) {
@@ -144,22 +135,22 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 				}
 			} else {
 				ISoundObject * object;
-				if (record.flags & 0x10) {
-					object = (ISoundObject *)new CStreamSound(NULL);
+				if (record.flags & SOUND_DESC_REGION_LENGTH) {
+					object = new CStreamSound(NULL);
 				} else {
-					object = (ISoundObject *)new CSoundBuffer(NULL);
+					object = new CSoundBuffer(NULL);
 				}
 				if (object == NULL) {
 					hr = E_OUTOFMEMORY;
 				} else {
 					hr = object->InitFromDesc(&record);
 					if (hr >= 0) {
-						if (!(desc->flags & 0x80000000)) {
+						if (!(desc->flags & SOUND_ENTRY_BUFFER_LATER)) {
 							hr = object->CreateNotifiedBuffer();
 						}
 						if (hr >= 0) {
 							hr = this->EnterSound(desc->index, object);
-							if (hr >= 0 && (desc->flags & 0x10000)) {
+							if (hr >= 0 && (desc->flags & SOUND_ENTRY_GROUP)) {
 								this->AddSoundToGroup(desc->group, object);
 							}
 						}
@@ -195,10 +186,6 @@ HRESULT __stdcall CSoundManager::FillParams(DWORD index, SoundParameters * param
 
 // Address: 0x001699B0
 // Status: matching
-// Slot 14. The sound objects are handed out by an index (slot 7, with a reference); the
-// wrappers call one slot of the object and let go of it again. The reference lives in the
-// stack slot of the dead argument (the compiler reuses it). One result variable and a single
-// return place the callee-saved push and the failure exits as the original.
 HRESULT __stdcall CSoundManager::GetStateFlags(DWORD index, DWORD * flags) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
@@ -408,9 +395,6 @@ HRESULT __stdcall CSoundManager::GetLength(DWORD index, LONGLONG * length, DWORD
 
 // Address: 0x00169D50
 // Status: matching
-// One result variable with a single return gives the original's register assignment (riid in
-// eax); the early returns put it in edx.
-// Anything else than IUnknown and the manager's own interface is forwarded to the outer object.
 HRESULT __stdcall CSoundManager::QueryInterface(REFIID riid, void * * out) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, g_soundManagerIid)) {
@@ -428,12 +412,7 @@ HRESULT __stdcall CSoundManager::QueryInterface(REFIID riid, void * * out) {
 
 // Address: 0x00169DE0
 // Status: matching
-// One return through a result variable. The test after the loop is written `0 > hr` (with
-// `hr < 0` VC7 allocates the result differently). The result is uninitialized for a setup without
-// entries (a defect of the original: it is read from the counter's slot, which holds 0).
-// Takes the IDirectSound (with a reference) and creates a sound object for each of the
-// entries of the setup (slot 5); when one fails, all are released (slot 8) and so is the
-// IDirectSound.
+// Makes the sounds of the setup; when one fails all go. An original defect: without entries the result is never set.
 HRESULT __stdcall CSoundManager::InitSounds(LPDIRECTSOUND directSound, SoundSetup * setup) {
 	HRESULT result;
 	HRESULT hr;
@@ -443,7 +422,7 @@ HRESULT __stdcall CSoundManager::InitSounds(LPDIRECTSOUND directSound, SoundSetu
 	} else if (directSound == NULL || setup == NULL || setup->size != 0xC) {
 		result = E_INVALIDARG;
 	} else {
-		IDirectSound_AddRef(directSound);
+		directSound->AddRef();
 		this->directSound = directSound;
 		for (i = 0; i < setup->count; i++) {
 			hr = this->CreateSound(&setup->entries[i]);
@@ -455,7 +434,7 @@ HRESULT __stdcall CSoundManager::InitSounds(LPDIRECTSOUND directSound, SoundSetu
 		if (0 > hr) {
 			this->RemoveSound(NULL);
 			if (hr < 0 && this->directSound != NULL) {
-				IDirectSound_Release(this->directSound);
+				this->directSound->Release();
 				this->directSound = NULL;
 			}
 		}
@@ -465,11 +444,8 @@ HRESULT __stdcall CSoundManager::InitSounds(LPDIRECTSOUND directSound, SoundSetu
 
 // Address: 0x00169E90
 // Status: matching
-// The bounds test is the vector's size() alone (its null test included); a separate
-// `first != NULL &&` keeps the first pointer in a register instead of reloading it. The item is read through
-// begin() + index, as the class's loops start at begin() + 1: through operator[] the function waits a pass for that
-// instance and comes out behind the next two.
-// Slot 7: hands out the sound object of an index, with a reference.
+// The sound at an index, with a reference. It is read through begin() + index: operator[] would be another instance, and
+// the function would wait for it.
 HRESULT __stdcall CSoundManager::GetSound(UINT index, ISoundObject * * out) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
@@ -493,10 +469,7 @@ HRESULT __stdcall CSoundManager::GetSound(UINT index, ISoundObject * * out) {
 
 // Address: 0x00169EF0
 // Status: matching
-// The group pointer local for the start (only the end is reread in the loop) gives the
-// original's [edx + ebx + 8] for the reload: without it VC7 writes [ebx + edx + 8] (the
-// base/index rule of docs/compiler.md). The bounds test is size() alone.
-// Calls slot 7 of every sound object of a group.
+// An original defect: a sound that was taken out of the group is NULL there, and is called all the same.
 HRESULT __stdcall CSoundManager::ApplyParamsToGroup(UINT group, const SoundParameters * params) {
 	HRESULT hr;
 	if (group < this->groups.size()) {
@@ -514,7 +487,7 @@ HRESULT __stdcall CSoundManager::ApplyParamsToGroup(UINT group, const SoundParam
 
 // Address: 0x00169F50
 // Status: matching
-// Calls slot 8 of every sound object; the result is the last one's.
+// The result is the last sound's.
 HRESULT __stdcall CSoundManager::UpdatePlayback() {
 	HRESULT hr;
 	if (this->directSound != NULL) {
@@ -765,7 +738,6 @@ HRESULT __stdcall CSoundManager::SetFormat(int index, const WAVEFORMATEX * forma
 
 // Address: 0x0016A420
 // Status: matching
-// Slot 23: calls slot 0x48 of every sound object (or of the one at the index), the E_NOTIMPL stub of the objects.
 HRESULT __stdcall CSoundManager::CallNotImplemented(int index, DWORD value) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
@@ -836,9 +808,7 @@ HRESULT __stdcall CSoundManager::SetPaused(int index, DWORD paused) {
 
 // Address: 0x0016A5C0
 // Status: matching
-// The iterator is a local of each branch (one shared iterator swaps esi and edi).
-// Slot 8: tells the manager (slot 0x2C) and releases a sound object, clearing its entry, or all
-// of them for a null argument.
+// Lets go of a sound, NULL of all of them, in the groups too.
 HRESULT __stdcall CSoundManager::RemoveSound(ISoundObject * item) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
@@ -928,8 +898,7 @@ HRESULT __stdcall CSoundManager::RemoveSound(ISoundObject * item) {
 
 // Address: 0x0016AE50
 // Status: matching
-// Slot 6: enters a sound object at an index of the vector (grown as needed); fails if the place
-// is taken, and keeps a reference.
+// Puts a sound at an index, which must be free.
 HRESULT __stdcall CSoundManager::EnterSound(UINT index, ISoundObject * sound) {
 	if (this->directSound != NULL) {
 		if (index >= this->sounds.size()) {
@@ -974,7 +943,6 @@ HRESULT __stdcall CSoundManager::EnterSound(UINT index, ISoundObject * sound) {
 
 // Address: 0x0016B5C0
 // Status: matching
-// ISoundSystem::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0016B5E0
 // Status: matching
@@ -986,7 +954,6 @@ HRESULT __stdcall CSoundManager::EnterSound(UINT index, ISoundObject * sound) {
 
 // Address: 0x0016B6D0
 // Status: matching
-// Slot 10: enters a sound object into a group (the vector of groups grows as needed).
 HRESULT __stdcall CSoundManager::AddSoundToGroup(UINT group, ISoundObject * sound) {
 	if (group >= this->groups.size()) {
 		this->groups.resize(group + 1);
@@ -997,11 +964,10 @@ HRESULT __stdcall CSoundManager::AddSoundToGroup(UINT group, ISoundObject * soun
 
 // Address: 0x0016B180
 // Status: matching
-// Releases every sound object, the IDirectSound and the object it was created from.
 CSoundManager::~CSoundManager() {
 	CSoundManager::RemoveSound(NULL);
 	if (this->directSound != NULL) {
-		IDirectSound_Release(this->directSound);
+		this->directSound->Release();
 		this->directSound = NULL;
 	}
 	if (this->outer != NULL) {
@@ -1013,8 +979,7 @@ CSoundManager::~CSoundManager() {
 
 // Address: 0x0016B240
 // Status: matching
-// Slot 11: takes a sound object out of its group (clearing the entry), or empties all groups
-// for a null argument.
+// Takes a sound out of its group, NULL all of them. Its place stays, empty.
 HRESULT __stdcall CSoundManager::RemoveSoundFromGroups(ISoundObject * sound) {
 	if (sound != NULL) {
 		for (SoundGroupList::iterator group = this->groups.begin(); group != this->groups.end(); ++group) {

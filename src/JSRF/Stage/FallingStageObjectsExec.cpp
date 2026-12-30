@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/FallingStageObjectsExec.cpp
-The methods of CFallingStageObjects, and the curves of the player's jumps.
+The methods of CFallingStageObjects.
 */
 
 #include <string.h>
@@ -20,30 +20,6 @@ void CFallingStageObjects::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
-	}
-}
-
-// Layout: stand-in (CreateCurves and ReleaseCurves are the code of PlayerParams.cpp's object; they stand here for their place in the linker's sort)
-// Address: 0x000A8740
-// Status: matching
-// Makes the curves of the jumps, of 13, 11 and 11 points.
-void CPlayer::CreateCurves() {
-	this->jumpCurveCount = 13;
-	MakeCubicCurve(g_jumpCurvePoints, 16, 13, &this->jumpCurve);
-	this->unusedBlendCurveCount = 11;
-	MakeCubicCurve(g_unusedBlendCurvePoints, 16, 11, &this->unusedBlendCurve);
-	this->blendCurveCount = 11;
-	MakeCubicCurve(g_blendCurvePoints, 16, 11, &this->blendCurve);
-}
-
-// Address: 0x000A87A0
-// Status: matching
-void CPlayer::ReleaseCurves() {
-	while (this->jumpCurve->Release() != 0) {
-	}
-	while (this->unusedBlendCurve->Release() != 0) {
-	}
-	while (this->blendCurve->Release() != 0) {
 	}
 }
 

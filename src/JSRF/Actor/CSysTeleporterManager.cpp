@@ -104,6 +104,8 @@ CSysTeleporterManager g_TeleporterManager;
 
 inline CSysTeleporterManager::~CSysTeleporterManager() {}
 
+inline TeleporterMember::TeleporterMember() {}
+
 // Address: 0x0001E0B0
 // Status: matching
 // CSysTeleporterManager::`scalar_deleting_destructor'. It waits for the

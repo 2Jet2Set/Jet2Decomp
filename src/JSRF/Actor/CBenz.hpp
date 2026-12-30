@@ -12,7 +12,7 @@ wreck when it is sprayed.
 #include "../Mission/MissionObjectManager.hpp" // g_missionGeometry, MissionRecord
 #include "../Mission/CMissionGeometry.hpp" // CMissionGeometry
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
-#include "../Hud/Timer.hpp" // MakeSegment, SegmentRecord
+#include "../Hud/Timer.hpp" // MakeSegment, CollisionSegment
 #include "../Stage/CPointRegistry.hpp" // DistanceToLine
 #include "../Stage/Explosion.hpp" // MakeExplosion
 #include "../Stage/CSysTagManager.hpp" // CEffectManager, g_lpTagManager

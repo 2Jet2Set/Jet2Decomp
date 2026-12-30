@@ -11,18 +11,10 @@ A file's stream that loops, over a window of the file (CWindowedStream). Parts o
 extern const IID IID_CLoopingStream;
 
 
-// An offset in the stream, whole or as its two halves
-union StreamPos {
-	ULONGLONG QuadPart;
-	struct {
-		DWORD LowPart;
-		DWORD HighPart;
-	};
-};
 // A part of the stream that is read as one byte
 struct FillRange {
-	StreamPos start;  // 0x00
-	StreamPos end;    // 0x08 0 the end of the window
+	ULARGE_INTEGER start;  // 0x00
+	ULARGE_INTEGER end;    // 0x08 0 the end of the window
 	BYTE value;          // 0x10
 };
 

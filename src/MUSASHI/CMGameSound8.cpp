@@ -1,3 +1,4 @@
+// Pch: stdafx.h
 /* JSRF Decompilation: MUSASHI/CMGameSound8.cpp
 The sound system: it holds the IDirectSound and the managers of the sounds, and passes a call for a sound on to its
 manager.
@@ -9,6 +10,7 @@ stand first: the destructor waits for RemoveManager, which it calls, and the sca
 destructor.
 */
 
+#include "stdafx.h"
 #include "fold_CMGameSound8.h"
 #include "CStreamSound.hpp"
 #include "CEventGroup.hpp"
@@ -20,49 +22,6 @@ inline CMGameSound8Base::CMGameSound8Base(IUnknown * outer) : outer(outer) {
 
 inline ULONG __stdcall CMGameSound8Base::AddRef() {
 	return _InterlockedIncrement((long *)&((CMGameSound8 *)this)->refCnt);
-}
-
-// Address: 0x00168130
-// Status: matching
-// Loads a file of effects into the sound chip; location says which of them are the reverb and the crosstalk
-// (DSEFFECTIMAGELOC).
-int __stdcall LoadEffectsImage(DWORD * soundSystem, char * fpath, UINT * location) {
-	ISoundDirectSound * second;
-	LPDIRECTSOUND directSound;
-	HRESULT hr = ((IUnknown *)soundSystem)->QueryInterface(IID_ISoundDirectSound, (void * *)&second);
-	if (hr >= 0) {
-		hr = second->QueryDirectSound(g_directSound8, (void * *)&directSound);
-		if (hr >= 0) {
-			IFileStream * file;
-			hr = OpenStream(0, NULL, fpath, 0, STREAM_OPEN_FILE, &file, NULL);
-			if (hr >= 0) {
-				ULONGLONG size;
-				hr = file->GetLength(&size);
-				if (hr >= 0) {
-					DWORD length = (DWORD)size;
-					BYTE * buffer = (BYTE *)operator new[](length);
-					hr = file->Read(buffer, length, NULL, XMO_DIRECT);
-					if (hr >= 0) {
-						LPDSEFFECTIMAGEDESC desc;
-						hr = IDirectSound_DownloadEffectsImage(directSound, buffer, length, (LPCDSEFFECTIMAGELOC)location, &desc);
-					}
-					operator delete[](buffer);
-				}
-				if (file != NULL) {
-					file->Release();
-					file = NULL;
-				}
-			}
-			if (directSound != NULL) {
-				IDirectSound_Release(directSound);
-				directSound = NULL;
-			}
-		}
-		if (second != NULL) {
-			second->Release();
-		}
-	}
-	return hr;
 }
 
 // Address: 0x001693E0
@@ -80,7 +39,7 @@ CMGameSound8::CMGameSound8(IUnknown * outer)
 CMGameSound8::~CMGameSound8() {
 	this->RemoveManager(-1);
 	if (this->directSound != NULL) {
-		IDirectSound_Release(this->directSound);
+		this->directSound->Release();
 		this->directSound = NULL;
 	}
 	if (this->outer != NULL) {
@@ -164,7 +123,7 @@ HRESULT __stdcall CMGameSound8::QueryDirectSound(REFIID riid, void * * out) {
 	if (this->directSound != NULL) {
 		if (out != NULL) {
 			if (IsSameIID(riid, g_directSound8)) {
-				IDirectSound_AddRef(this->directSound);
+				this->directSound->AddRef();
 				*out = this->directSound;
 				return S_OK;
 			}
@@ -190,9 +149,9 @@ HRESULT __stdcall CMGameSound8::CreateDirectSound(DWORD window) {
 			DirectSoundUseFullHRTF();
 			DWORD level = this->window;
 			LPDIRECTSOUND sound = this->directSound;
-			hr = IDirectSound_SetCooperativeLevel(sound, (HWND)level, DSSCL_EXCLUSIVE);
+			hr = sound->SetCooperativeLevel((HWND)level, DSSCL_EXCLUSIVE);
 			if (hr >= 0) {
-				IDirectSound_Compact(this->directSound);
+				this->directSound->Compact();
 			}
 		}
 	}
@@ -203,7 +162,7 @@ HRESULT __stdcall CMGameSound8::CreateDirectSound(DWORD window) {
 // Status: matching
 HRESULT __stdcall CMGameSound8::GetSpeakerConfig(DWORD * config) {
 	if (this->directSound != NULL) {
-		return IDirectSound_GetSpeakerConfig(this->directSound, config);
+		return this->directSound->GetSpeakerConfig(config);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -213,10 +172,10 @@ HRESULT __stdcall CMGameSound8::GetSpeakerConfig(DWORD * config) {
 HRESULT __stdcall CMGameSound8::GetCaps(DSCAPS * caps) {
 	if (this->directSound != NULL) {
 		if (caps != NULL) {
-			IDirectSound_Compact(this->directSound);
+			this->directSound->Compact();
 			memset(caps, 0, sizeof(DSCAPS));
 			LPDIRECTSOUND sound = this->directSound;
-			return IDirectSound_GetCaps(sound, caps);
+			return sound->GetCaps(caps);
 		}
 		return E_INVALIDARG;
 	}
@@ -235,7 +194,7 @@ HRESULT __stdcall CMGameSound8::UpdateManagers() {
 				hr = manager->UpdatePlayback();
 			}
 		}
-		IDirectSound_CommitDeferredSettings(this->directSound);
+		this->directSound->CommitDeferredSettings();
 		DirectSoundDoWork();
 		return hr;
 	}

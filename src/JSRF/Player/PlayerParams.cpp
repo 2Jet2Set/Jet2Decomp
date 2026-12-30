@@ -1,11 +1,12 @@
 /* JSRF Decompilation: JSRF/Player/PlayerParams.cpp
-Data only: the parameters of the players, the stats of a character without a file, the curves that
-CPlayer::CreateCurves (0x000A8740) makes, the player's cylinder collider and the lists of the random jump
-animations.
+Object 0x000A8740-0x000A87DF: the parameters of the players, the stats of a character without a file, the curves
+with the two methods of CPlayer that make and release them, the player's cylinder collider and the lists of the
+random jump animations.
 */
 
 #include "PlayerHelpers.hpp"
 #include "AirborneState.hpp"
+#include "../../MUSASHI/CurveBase.hpp"
 
 // Address: 0x00215790
 PlayerParams g_playerParams = { 180, 120, 60, 0.46296296f, 60.0f, 0.9259259f, 900.0f, 0.1388889f, 180, 36.0f, 1.3888888f, 30.0f, 0.9259259f, 24.0f, 0.46296296f, 18.0f, 6.0f, 60.0f, 30.0f, 0x168, 0x2d0, 0x1555, 0x5555, 1.0f, 0x2000, 0x78e3, 1.0f, 0x2000, 0x78e3, 1.0f, 0.46296296f, 0.46296296f, 2.3148148f, 2.5462964f, 0x222, 0.00046296295f, 0.2777778f, 0.0032407406f, 0x18e3, 0.023148147f, 0x18e3, 0.0032407406f, 0.0f, 0x638e, 0.030864198f, 30, 35.0f, 10.0f, 1.1574074f, 0x2000, 0x2aaa, 0.5f, 1.3888888f, 0.46296296f, 1.5431944f, 0x2000, 0x2aaa, 0.3f, 0.3f, 1.8518518f, 36.0f, 36.0f, 0x3f49, 0x1555, 0x2aaa, 120, 2.0f, 0.9259259f, 0.6944444f, 1.1574074f, 0.6944444f, 50 };
@@ -14,7 +15,7 @@ PlayerParams g_playerParams = { 180, 120, 60, 0.46296296f, 60.0f, 0.9259259f, 90
 PlayerStats g_defaultStats = { 0x6e, 0x3c, 5.0f, 0x1e, 0.27f, 2.0f, 0.016f, 0.1f, 0x16, 5, 5, 0xa, 0xa, 0x19, 0xa, 0x19, 0xf, 0xa, 0xf, 0xa, 0.6944444f, 1.1574074f, 0.23148148f, 20.0f, 0x3c, 1.429f, 0.642f, 3.2407408f, 0.23148148f, 2.0f, 0.5f, 6, 2.7777777f, 0.23148148f, 0.015432099f, 0x12, 17.0f, 0x1e, 0.05787037f, 0.0037808642f, 0.9259259f, 0xb6, { { 1.8518518f, 2.7777777f, 1.6203704f, 0.11574074f, 2.3148148f, 0.1f, 0x18e3, 0.6944444f, 0x222, 0x18e3, 2.3148148f, 0x222, 0x18e3, 0.9259259f, 0x8000, 0x8000, 0x271c, 1.5277778f, 0xaaaa, 0x8000, 0.23148148f, 1.8518518f, 0x638e, 0.1f, 0.6f, 0.06f, 0.3f, 0.1f, 0.4f, 0.1f, 0.2f, 0x71c, 0x5b, 0x6aaa, 4.0f, 7.0f, 5.0f, 7.5f }, { 7.5f, 2.7777777f, 1.6203704f, 0.23148148f, 2.3148148f, 0.1f, 0x18e3, 0.046296295f, 0x222, 0x18e3, 2.3148148f, 0x222, 0x18e3, 0.9259259f, 0x8000, 0x8000, 0x271c, 1.5277778f, 0xaaaa, 0x8000, 0.23148148f, 1.8518518f, 0x638e, 0.1f, 0.6f, 0.06f, 0.3f, 0.1f, 0.4f, 0.1f, 0.2f, 0x71c, 0x6d, 0x6aaa, 4.0f, 7.0f, 5.0f, 7.5f } }, 7.5f, 9.0f };
 
 // Address: 0x00215A90
-// The jump curve of the player, handed to MakeCubicCurve by CPlayer::CreateCurves
+// The jump curve of the player
 float g_jumpCurvePoints[13][4] = {
 	{ 0, 0, 0, 0 },
 	{ 0, 10.6f, 0, 0 },
@@ -99,3 +100,26 @@ ComboList g_comboLists[5] = {
 
 // Address: 0x00215D44
 UINT g_comboListCount = 5;
+
+// Address: 0x000A8740
+// Status: matching
+// Makes the curves of the jumps, of 13, 11 and 11 points.
+void CPlayer::CreateCurves() {
+	this->jumpCurveCount = 13;
+	MakeCubicCurve(g_jumpCurvePoints, 16, 13, &this->jumpCurve);
+	this->unusedBlendCurveCount = 11;
+	MakeCubicCurve(g_unusedBlendCurvePoints, 16, 11, &this->unusedBlendCurve);
+	this->blendCurveCount = 11;
+	MakeCubicCurve(g_blendCurvePoints, 16, 11, &this->blendCurve);
+}
+
+// Address: 0x000A87A0
+// Status: matching
+void CPlayer::ReleaseCurves() {
+	while (this->jumpCurve->Release() != 0) {
+	}
+	while (this->unusedBlendCurve->Release() != 0) {
+	}
+	while (this->blendCurve->Release() != 0) {
+	}
+}

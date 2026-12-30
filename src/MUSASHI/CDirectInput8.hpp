@@ -19,8 +19,10 @@ struct CDirectInput8 : public IDirectInput8 {
 	virtual HRESULT __stdcall RunControlPanel(DWORD hwndOwner, DWORD flags) { return E_NOTIMPL; }
 	virtual HRESULT __stdcall Initialize(DWORD instance, DWORD version);
 	virtual HRESULT __stdcall FindDevice(REFGUID rguidClass, const char * name, GUID * instance) { return E_NOTIMPL; }
-	virtual HRESULT __stdcall EnumDevicesBySemantics(const char * userName, DIACTIONFORMAT * format, void * callback, void * ref, DWORD flags);
-	virtual HRESULT __stdcall ConfigureDevices(void * callback, DICONFIGUREDEVICESPARAMS * params, DWORD flags, void * ref) { return E_NOTIMPL; }
+	virtual HRESULT __stdcall EnumDevicesBySemantics(const char * userName, DIACTIONFORMAT * format, void * callback,
+			void * ref, DWORD flags);
+	virtual HRESULT __stdcall ConfigureDevices(void * callback, DICONFIGUREDEVICESPARAMS * params, DWORD flags,
+			void * ref) { return E_NOTIMPL; }
 	virtual ~CDirectInput8();
 
 	CDirectInput8(IUnknown * outer);

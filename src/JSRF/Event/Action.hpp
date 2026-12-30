@@ -629,7 +629,5 @@ struct CActRoot : CActBase {
 	virtual ~CActRoot();
 };
 
-void SetActionDelete(eACTID ActID);
-
 
 #endif

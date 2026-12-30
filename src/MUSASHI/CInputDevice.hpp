@@ -23,7 +23,8 @@ struct CInputDevice : IInputDevice {
 	virtual HRESULT __stdcall GetEffect(int index, IUnknown * * out);
 	virtual HRESULT __stdcall RemoveEffect(IUnknown * object);
 	virtual HRESULT __stdcall CreateEffectFromDesc(ForceEffectDescription * desc, IDirectInputEffect * * out);
-	virtual HRESULT __stdcall CreateDeviceEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer);
+	virtual HRESULT __stdcall CreateDeviceEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out,
+			IUnknown * outer);
 	virtual HRESULT __stdcall CopyDeviceInfo(DeviceDescription * out);
 	virtual HRESULT __stdcall ReadDeviceState();
 	virtual HRESULT __stdcall SetAxisRange(int axis, int min, int max);
@@ -43,8 +44,7 @@ struct CInputDevice : IInputDevice {
 	virtual HRESULT __stdcall SetDoublePressTime(DWORD doublePressTime);
 	virtual HRESULT __stdcall GetDoublePressTime(DWORD * doublePressTime);
 	virtual HRESULT __stdcall GetGranularity(DWORD * out);
-	// The scalar deleting destructor, written out
-	virtual CInputDevice * Destroy(BYTE flags);
+	virtual ~CInputDevice();
 
 	IUnknown *            owner;       // 0x04 the outer object
 	ULONG                 refCnt;      // 0x008
@@ -61,16 +61,19 @@ struct CInputDevice : IInputDevice {
 	std::vector<CDeviceObject *>       objects;   // 0x3D8
 
 	CInputDevice(IUnknown * owner);
-	~CInputDevice();
 
 	HRESULT __stdcall GetCooperativeFlags(DWORD devType, DWORD * out);
 	HRESULT __stdcall GetAxisOffset(DIDEVCAPS * caps, UINT index, DWORD * out);
 	HRESULT __stdcall CreateRampForce(DWORD duration, DWORD directionX, DWORD start, DWORD end, IDirectInputEffect * * out);
 	HRESULT __stdcall CreateConstantForce(DWORD duration, DWORD directionX, DWORD force, IDirectInputEffect * * out);
-	HRESULT __stdcall CreateSpringEffect(DWORD duration, DWORD axisOffset, DWORD offset, DWORD coefficient, IDirectInputEffect * * out);
-	HRESULT __stdcall CreatePeriodicEffect(REFGUID guid, DWORD duration, DWORD angle, DWORD magnitude, DWORD offset, DWORD phase, DWORD period, IDirectInputEffect * * out);
-	HRESULT __stdcall CreateSawtoothEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset, BOOL downward, DWORD period, IDirectInputEffect * * out);
-	HRESULT __stdcall CreateTriangleEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset, DWORD phase, DWORD period, IDirectInputEffect * * out);
+	HRESULT __stdcall CreateSpringEffect(DWORD duration, DWORD axisOffset, DWORD offset, DWORD coefficient,
+			IDirectInputEffect * * out);
+	HRESULT __stdcall CreatePeriodicEffect(REFGUID guid, DWORD duration, DWORD angle, DWORD magnitude, DWORD offset,
+			DWORD phase, DWORD period, IDirectInputEffect * * out);
+	HRESULT __stdcall CreateSawtoothEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset, BOOL downward,
+			DWORD period, IDirectInputEffect * * out);
+	HRESULT __stdcall CreateTriangleEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset, DWORD phase,
+			DWORD period, IDirectInputEffect * * out);
 	HRESULT __stdcall GetKeyValue(int object, DWORD * value, DWORD * range);
 	HRESULT __stdcall GetMouseValue(int object, DWORD * value, DWORD * range);
 	HRESULT __stdcall GetJoystickValue(int object, DWORD * value, DWORD * range);

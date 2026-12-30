@@ -1241,7 +1241,7 @@ int CPlayer::FollowTagOutline(int yaw) {
 	D3DVECTOR planePoint[2];
 	D3DVECTOR edge[2];
 	D3DVECTOR normal;
-	SegmentRecord line;
+	CollisionSegment line;
 	CollisionPlane plane;
 	int angle;
 	BOOL found = FALSE;

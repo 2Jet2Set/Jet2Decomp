@@ -116,7 +116,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					} else {
 						matrix[5] = (float)frame * step;
 					}
-					model->entryList->SetTextureTransformKind(0, 7);
+					model->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_TEXCOORDS);
 					model->entryList->SetTextureTransform(0, matrix);
 					model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 					model->entryList->ResetTextureTransform(0);
@@ -134,7 +134,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					}
 					params[3] += model->stage1VOffset;
 					g_pMGameGLInterface->SetAddressMode(stage, eADDRESSMODE_CLAMP);
-					model->entryList->SetTextureTransformKind(stage, 4);
+					model->entryList->SetTextureTransformKind(stage, eTEXTURETRANSFORM_LIGHT);
 					model->entryList->SetTextureTransform(stage, params);
 					model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 					model->entryList->ResetTextureTransform(stage);
@@ -178,7 +178,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->lightAxisDown, params[2]);
 					axes[0].w = params[1];
 					axes[1].w = params[3];
-					model->entryList->SetTextureTransformKind(stage, 6);
+					model->entryList->SetTextureTransformKind(stage, eTEXTURETRANSFORM_NORMALMATRIX);
 					model->entryList->SetTextureTransform(stage, (float *)axes);
 					g_pMGameGLInterface->SetAddressMode(stage, eADDRESSMODE_CLAMP);
 					model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
@@ -260,7 +260,7 @@ void DrawMeshWithShader(CModel * model, ModelMesh * mesh) {
 	if (IsMeshVisible(model->flags, mesh)) {
 		CVertexShader * context = g_lpMusashi->plainShaders[eMODELSHADER_PLAIN];
 		ModelMeshPart * part = mesh->parts;
-		context->SetShaderConstant(0xB, NULL, 2);
+		context->SetShaderConstant(11, NULL, eSHADERCONSTANT_TRANSFORM);
 		for (UINT i = 0; i < mesh->partCount; i++) {
 			g_objectCount++;
 			SET_TEXTURE(0, model->GetPartTexture(part->partTextureIndex));
@@ -365,7 +365,7 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
 					SET_TEXTURE(1, g_textureSlots.getTexIndex(model->stage1Key));
 					context = contexts[eMODELSHADER_HIGHLIGHT];
-					context->SetShaderConstant(3, NULL, 0x40);
+					context->SetShaderConstant(3, NULL, eSHADERCONSTANT_HALFVECTOR);
 					break;
 				case eMODELSHADER_LIGHTAXES: {
 					D3DVECTOR4 axes[2];
@@ -410,9 +410,9 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 					constants[2] = 0.0f;
 					constants[3] = 0.5f;
 					context->SetShaderConstant(0, constants, 1);
-					context->SetShaderConstant(6, NULL, 0x30);
-					context->SetShaderConstant(7, NULL, 3);
-					context->SetShaderConstant(0xB, NULL, 2);
+					context->SetShaderConstant(6, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+					context->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
+					context->SetShaderConstant(11, NULL, eSHADERCONSTANT_TRANSFORM);
 					constantsSet = TRUE;
 				}
 				context->SetShaderConstant(1, diffuse, 1);

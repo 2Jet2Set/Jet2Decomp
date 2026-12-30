@@ -5081,63 +5081,64 @@ static inline void RebaseIfSetDirect(MissionBin * bin, char * & field) {
 	}
 }
 
-// The seven arguments of the opcodes 0xBE-0xC0, 0xE8-0xEA and 0xEF are offsets
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and a macro takes the helper's copy out of the fold)
-static __forceinline void ResolveCmdArgs(MissionBin * bin, int opcode, CmdArg * args) {
-	switch (opcode) {
-	case 0xBE: case 0xBF: case 0xC0:
-	case 0xE8: case 0xE9: case 0xEA:
-	case 0xEF:
-		RebaseIfSetDirect(bin, args[0].s);
-		RebaseIfSetDirect(bin, args[1].s);
-		RebaseIfSetDirect(bin, args[2].s);
-		RebaseIfSetDirect(bin, args[3].s);
-		RebaseIfSetDirect(bin, args[4].s);
-		RebaseIfSetDirect(bin, args[5].s);
-		RebaseIfSetDirect(bin, args[6].s);
-	}
-}
+// The seven arguments of the commands that show texts are offsets
+#define RESOLVE_CMD_ARGS(opcode, args) \
+	do { \
+		switch (opcode) { \
+		case CMD_SHOWTEXT1: case CMD_SHOWTRANSMISSION: case CMD_SHOWTEXT: \
+		case CMD_ASKYESNO1: case CMD_ASKYESNO0: case CMD_ASKYESNO2: \
+		case CMD_SHOWMISSIONSTART: \
+			RebaseIfSetDirect(bin, args[0].s); \
+			RebaseIfSetDirect(bin, args[1].s); \
+			RebaseIfSetDirect(bin, args[2].s); \
+			RebaseIfSetDirect(bin, args[3].s); \
+			RebaseIfSetDirect(bin, args[4].s); \
+			RebaseIfSetDirect(bin, args[5].s); \
+			RebaseIfSetDirect(bin, args[6].s); \
+		} \
+	} while (0)
 
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and a macro whose test and rebase read the list's offset takes the helper's copy out of the fold)
-static __forceinline void ResolveCmdList(MissionBin * bin, CmdList & header) {
-	if (header.cmds > 0) {
-		RebaseOff(bin, (UINT &)header.cmds);
-		for (UINT i = 0; i < header.count; i++) {
-			Cmd * cmd = &header.cmds[i];
-			RELOCATE(DWORD, cmd->header.conditions.flags);
-			RebaseIfSetDirect(bin, (void * &)cmd->header.writes.flags);
-			ResolveCmdArgs(bin, cmd->header.opcode, cmd->args);
-		}
-	}
-}
+#define RESOLVE_CMD_LIST(list) \
+	do { \
+		if (list.cmds > 0) { \
+			list.cmds = (Cmd *)((BYTE *)bin + (UINT)list.cmds); \
+			for (UINT n = 0; n < list.count; n++) { \
+				Cmd * cmd = &list.cmds[n]; \
+				RELOCATE(DWORD, cmd->header.conditions.flags); \
+				RebaseIfSetDirect(bin, (void * &)cmd->header.writes.flags); \
+				RESOLVE_CMD_ARGS(cmd->header.opcode, cmd->args); \
+			} \
+		} \
+	} while (0)
 
 // Points of a player path segment: the offsets are cleared when the count is zero
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and a macro with the segment in a block local takes the helper's copy out of the fold)
-static __forceinline void ResolvePathSegment(MissionBin * bin, PathGraph * graph) {
-	if (graph->nodeCount > 0) {
-		graph->nodes = (PathNode *)((BYTE *)bin + (UINT)graph->nodes);
-		for (UINT k = 0; k < graph->nodeCount; k++) {
-			PathNode * node = &graph->nodes[k];
-			if (node->sectionCount > 0) {
-				RebaseOff(bin, (UINT &)node->sectionIndices);
-			} else {
-				node->sectionIndices = NULL;
-			}
-			if (node->neighbourCount > 0) {
-				RebaseOff(bin, (UINT &)node->neighbours);
-			} else {
-				node->neighbours = NULL;
-			}
-		}
-	} else {
-		graph->nodes = NULL;
-	}
-	if (graph->sectionCount > 0) {
-		RebaseOff(bin, (UINT &)graph->sectionIndices);
-	} else {
-		graph->sectionIndices = NULL;
-	}
-}
+#define RESOLVE_PATH_SEGMENT(segment) \
+	do { \
+		PathGraph * graph = (segment); \
+		if (graph->nodeCount > 0) { \
+			graph->nodes = (PathNode *)((BYTE *)bin + (UINT)graph->nodes); \
+			for (UINT p = 0; p < graph->nodeCount; p++) { \
+				PathNode * node = &graph->nodes[p]; \
+				if (node->sectionCount > 0) { \
+					RebaseOff(bin, (UINT &)node->sectionIndices); \
+				} else { \
+					node->sectionIndices = NULL; \
+				} \
+				if (node->neighbourCount > 0) { \
+					RebaseOff(bin, (UINT &)node->neighbours); \
+				} else { \
+					node->neighbours = NULL; \
+				} \
+			} \
+		} else { \
+			graph->nodes = NULL; \
+		} \
+		if (graph->sectionCount > 0) { \
+			RebaseOff(bin, (UINT &)graph->sectionIndices); \
+		} else { \
+			graph->sectionIndices = NULL; \
+		} \
+	} while (0)
 
 // Any list of the mission file: an offset, then the count
 struct BinList {
@@ -5303,22 +5304,22 @@ void resolveMissionBinPtrs(MissionBin * mssn) {
 				RebaseOff(bin, (UINT &)bin->playerPaths[i].entries);
 				for (j = 0; j < bin->playerPaths[i].entryCount; j++) {
 					switch (bin->playerPaths[i].entries[j].type) {
-					case 1: {
+					case RouteEntry::ENTRY_TARGET: {
 						RebasePtr(bin, bin->playerPaths[i].entries[j].content);
 						RouteTarget * target = (RouteTarget *)bin->playerPaths[i].entries[j].content;
 						if (target->graphCount > 0) {
 							target->graphs = (PathGraph *)((BYTE *)bin + (UINT)target->graphs);
 							for (k = 0; k < target->graphCount; k++) {
-								ResolvePathSegment(bin, &target->graphs[k]);
+								RESOLVE_PATH_SEGMENT(&target->graphs[k]);
 							}
 						} else {
 							target->graphs = NULL;
 						}
 						break;
 					}
-					case 0:
+					case RouteEntry::ENTRY_GRAPH:
 						RebasePtr(bin, bin->playerPaths[i].entries[j].content);
-						ResolvePathSegment(bin, (PathGraph *)bin->playerPaths[i].entries[j].content);
+						RESOLVE_PATH_SEGMENT((PathGraph *)bin->playerPaths[i].entries[j].content);
 						break;
 					}
 				}
@@ -5367,15 +5368,15 @@ void resolveMissionBinPtrs(MissionBin * mssn) {
 			RebasePtr(bin, (void * &)bin->characterPreviewLists[i].previews);
 		}
 	}
-	ResolveCmdList(bin, bin->immediateCmds);
-	ResolveCmdList(bin, bin->listenerCmds);
-	ResolveCmdList(bin, bin->nonblockingCmds);
-	ResolveCmdList(bin, bin->blockingCmds);
+	RESOLVE_CMD_LIST(bin->immediateCmds);
+	RESOLVE_CMD_LIST(bin->listenerCmds);
+	RESOLVE_CMD_LIST(bin->nonblockingCmds);
+	RESOLVE_CMD_LIST(bin->blockingCmds);
 	if (bin->missionExits > 0) {
 		bin->missionExits = (MissionExit *)((BYTE *)bin + (UINT)bin->missionExits);
 		for (i = 0; i < bin->missionExitCount; i++) {
 			MissionExit * exit = &bin->missionExits[i];
-			ResolveCmdArgs(bin, exit->opcode, exit->args);
+			RESOLVE_CMD_ARGS(exit->opcode, exit->args);
 		}
 	}
 }
@@ -5440,9 +5441,9 @@ UINT GetMissionEffects() {
 // The key of the texture for the second stage of a model of the kind, -1 for none.
 int TextureKeyForKind(int kind) {
 	switch (kind) {
-	case 0:
+	case eTEXTUREKIND_CHARACTER:
 		return 0x100;
-	case 1:
+	case eTEXTUREKIND_STAGE:
 		return 0x101;
 	}
 	return -1;
@@ -5490,7 +5491,7 @@ BOOL testProfKMode(UINT index, UINT mask) {
 BOOL FindPressedController(UINT * out) {
 	for (UINT i = 0; i < 4; i++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
-		if (state != NULL && state->controller != -1 && state->state == 0
+		if (state != NULL && state->controller != -1 && state->state == ePLAYERINPUT_PAD
 			&& (g_inputs[state->controller].pressedButtonMask & ePAD_START) && g_inputs[state->controller].connected != 0) {
 			*out = state->controller;
 			if (*out == 4) {
@@ -5511,7 +5512,7 @@ BOOL __cdecl FindUnpluggedController(UINT * out) {
 		if (state != NULL && state->controller != -1) {
 			CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 			if (mission != NULL
-				&& (state->state == 0 || state->state == 7 || (state->state == 0xB && mission->bin->multipleControllers != 0))
+				&& (state->state == ePLAYERINPUT_PAD || state->state == ePLAYERINPUT_TALK || (state->state == ePLAYERINPUT_DEAD && mission->bin->multipleControllers != 0))
 				&& g_inputs[state->controller].connected == 0) {
 				*out = state->controller;
 				if (*out == 4) {
@@ -5542,18 +5543,18 @@ struct MissionKeyRecorderFields {
 	DWORD  keyRecordSizes[4];
 };
 
-// The menus of the key recorder: up and down pick the player. EditKeyNumber changes that player's file number
+// The menus of the key recorder: up and down pick the player. EDIT_KEY_NUMBER changes that player's file number
 // with left and right, from 0 to 99: once per press, and every frame when held for 16.
 static inline void MoveKeyHighlight(CMissionManager * mgr) {
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_UP) != 0 && mgr->highlightedPlayer > 0) {
 		mgr->decrementHeldFrames = 0;
 		mgr->incrementHeldFrames = 0;
-		mgr->highlightedPlayer = mgr->highlightedPlayer - 1;
+		mgr->highlightedPlayer--;
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_DOWN) != 0 && mgr->highlightedPlayer < 3) {
 		mgr->decrementHeldFrames = 0;
 		mgr->incrementHeldFrames = 0;
-		mgr->highlightedPlayer = mgr->highlightedPlayer + 1;
+		mgr->highlightedPlayer++;
 	}
 }
 
@@ -5561,62 +5562,39 @@ static inline void MoveKeyHighlight(MissionKeyRecorderFields * mgr) {
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_UP) != 0 && mgr->highlightedPlayer > 0) {
 		mgr->decrementHeldFrames = 0;
 		mgr->incrementHeldFrames = 0;
-		mgr->highlightedPlayer = mgr->highlightedPlayer - 1;
+		mgr->highlightedPlayer--;
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_DOWN) != 0 && mgr->highlightedPlayer < 3) {
 		mgr->decrementHeldFrames = 0;
 		mgr->incrementHeldFrames = 0;
-		mgr->highlightedPlayer = mgr->highlightedPlayer + 1;
+		mgr->highlightedPlayer++;
 	}
 }
 
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and one macro for both views, the player in a block local, takes the helpers' copies out of the fold)
-static __forceinline void EditKeyNumber(CMissionManager * mgr, UINT player, BOOL active) {
-	if (active && mgr->highlightedPlayer == player) {
-		if ((g_activeControllerInput.heldButtonMask & 0x4000) != 0) {
-			if ((mgr->decrementHeldFrames > 0xF || (g_activeControllerInput.pressedButtonMask & 0x4000) != 0)
-				&& mgr->keyNumbers[player] > 0) {
-				mgr->keyNumbers[player] = mgr->keyNumbers[player] - 1;
-			}
-			mgr->decrementHeldFrames = mgr->decrementHeldFrames + 1;
-		} else {
-			mgr->decrementHeldFrames = 0;
-		}
-		if ((g_activeControllerInput.heldButtonMask & 0x8000) != 0) {
-			if ((mgr->incrementHeldFrames > 0xF || (g_activeControllerInput.pressedButtonMask & 0x8000) != 0)
-				&& mgr->keyNumbers[player] < 99) {
-				mgr->keyNumbers[player] = mgr->keyNumbers[player] + 1;
-			}
-			mgr->incrementHeldFrames = mgr->incrementHeldFrames + 1;
-		} else {
-			mgr->incrementHeldFrames = 0;
-		}
-	}
-}
-
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and one macro for both views, the player in a block local, takes the helpers' copies out of the fold)
-static __forceinline void EditKeyNumber(MissionKeyRecorderFields * mgr, UINT player, BOOL active) {
-	if (active && mgr->highlightedPlayer == player) {
-		if ((g_activeControllerInput.heldButtonMask & 0x4000) != 0) {
-			if ((mgr->decrementHeldFrames > 0xF || (g_activeControllerInput.pressedButtonMask & 0x4000) != 0)
-				&& mgr->keyNumbers[player] > 0) {
-				mgr->keyNumbers[player] = mgr->keyNumbers[player] - 1;
-			}
-			mgr->decrementHeldFrames = mgr->decrementHeldFrames + 1;
-		} else {
-			mgr->decrementHeldFrames = 0;
-		}
-		if ((g_activeControllerInput.heldButtonMask & 0x8000) != 0) {
-			if ((mgr->incrementHeldFrames > 0xF || (g_activeControllerInput.pressedButtonMask & 0x8000) != 0)
-				&& mgr->keyNumbers[player] < 99) {
-				mgr->keyNumbers[player] = mgr->keyNumbers[player] + 1;
-			}
-			mgr->incrementHeldFrames = mgr->incrementHeldFrames + 1;
-		} else {
-			mgr->incrementHeldFrames = 0;
-		}
-	}
-}
+#define EDIT_KEY_NUMBER(mgr, index, active) \
+	do { \
+		UINT player = (index); \
+		if ((active) && mgr->highlightedPlayer == player) { \
+			if ((g_activeControllerInput.heldButtonMask & ePAD_LEFT) != 0) { \
+				if ((mgr->decrementHeldFrames > 0xF || (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) != 0) \
+					&& mgr->keyNumbers[player] > 0) { \
+					mgr->keyNumbers[player]--; \
+				} \
+				mgr->decrementHeldFrames++; \
+			} else { \
+				mgr->decrementHeldFrames = 0; \
+			} \
+			if ((g_activeControllerInput.heldButtonMask & ePAD_RIGHT) != 0) { \
+				if ((mgr->incrementHeldFrames > 0xF || (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) != 0) \
+					&& mgr->keyNumbers[player] < 99) { \
+					mgr->keyNumbers[player]++; \
+				} \
+				mgr->incrementHeldFrames++; \
+			} else { \
+				mgr->incrementHeldFrames = 0; \
+			} \
+		} \
+	} while (0)
 
 // Ends the manager with its children.
 static inline void DeleteManager(CMissionManager * self) {
@@ -5669,7 +5647,7 @@ CMissionManager::CMissionManager(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 CMissionManager::~CMissionManager() {
 	for (UINT i = 0; i < 4; i++) {
 		if (this->playerBlocks[i] != NULL) {
-			VirtualFree(this->playerBlocks[i], 0, 0x8000);
+			VirtualFree(this->playerBlocks[i], 0, MEM_RELEASE);
 		}
 	}
 	if (this->titleFileLoaded != 0) {
@@ -5783,7 +5761,7 @@ void __fastcall missionSteps::swapInNextMission(CMissionManager * manager) {
 // Address: 0x0004F0E0
 // Status: matching
 // Waits for the mission to end. Then the next one follows, or the manager ends if there is none. Ahead of the
-// first mission of a chapter (0x60) all files are freed.
+// first mission of a chapter all files are freed.
 void __fastcall missionSteps::runMission(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
@@ -5802,7 +5780,7 @@ void __fastcall missionSteps::runMission(CMissionManager * manager) {
 		}
 		return;
 	}
-	if (digits == 0x60) {
+	if (digits == eMISSIONNO_CHAPTERSTART) {
 		FileFree(eFILETYPE_MARKPRESSORTEX, 0);
 		FileFree(eFILETYPE_MARKDEFAULT, 0);
 		g_ResourceManager.FreeAllResources();
@@ -5857,10 +5835,10 @@ void __fastcall missionSteps::startKeyRecorder(CMissionManager * manager) {
 void __fastcall missionSteps::runKeyRecorderMenu(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	MoveKeyHighlight(mgr);
-	EditKeyNumber(mgr, 0, mgr->keyStringIndices[0] > 0);
-	EditKeyNumber(mgr, 1, mgr->keyStringIndices[1] > 0);
-	EditKeyNumber(mgr, 2, mgr->keyStringIndices[2] > 0);
-	EditKeyNumber(mgr, 3, mgr->keyStringIndices[3] > 0);
+	EDIT_KEY_NUMBER(mgr, 0, mgr->keyStringIndices[0] > 0);
+	EDIT_KEY_NUMBER(mgr, 1, mgr->keyStringIndices[1] > 0);
+	EDIT_KEY_NUMBER(mgr, 2, mgr->keyStringIndices[2] > 0);
+	EDIT_KEY_NUMBER(mgr, 3, mgr->keyStringIndices[3] > 0);
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_A) != 0) {
 		BOOL failed = FALSE;
 		for (UINT i = 0; i < 4; i++) {
@@ -5868,11 +5846,11 @@ void __fastcall missionSteps::runKeyRecorderMenu(CMissionManager * manager) {
 				if (mgr->keyNumbers[i] > 0) {
 					char path[260];
 					wsprintf(path, "D:\\Key%02d.dat", mgr->keyNumbers[i]);
-					HANDLE file = CreateFile(path, 0x80000000, 0, NULL, 3, 0x80, NULL);
-					if (file != (HANDLE)0xFFFFFFFF) {
+					HANDLE file = CreateFile(path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+					if (file != INVALID_HANDLE_VALUE) {
 						DWORD sizeHigh;
 						DWORD size = GetFileSize(file, &sizeHigh);
-						mgr->playerBlocks[i] = VirtualAlloc(NULL, size, 0x3000, 4);
+						mgr->playerBlocks[i] = VirtualAlloc(NULL, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 						DWORD bytesRead = 0;
 						ReadFile(file, mgr->playerBlocks[i], size, &bytesRead, NULL);
 						FlushFileBuffers(file);
@@ -5889,10 +5867,7 @@ void __fastcall missionSteps::runKeyRecorderMenu(CMissionManager * manager) {
 		}
 		if (failed) {
 			for (UINT i = 0; i < 4; i++) {
-				if (mgr->playerBlocks[i] != NULL) {
-					VirtualFree(mgr->playerBlocks[i], 0, 0x8000);
-					mgr->playerBlocks[i] = NULL;
-				}
+				SAFE_FREE(mgr->playerBlocks[i]);
 			}
 			return;
 		}
@@ -6011,17 +5986,17 @@ void __fastcall missionSteps::runKeySave(CMissionManager * manager) {
 	// a view of the fields alone: through the manager itself, DeleteManager's test for NULL would go
 	MissionKeyRecorderFields * mgr = (MissionKeyRecorderFields *)((BYTE *)manager + sizeof(CActBase));
 	MoveKeyHighlight(mgr);
-	EditKeyNumber(mgr, 0, mgr->keyRecorded[0] != 0);
-	EditKeyNumber(mgr, 1, mgr->keyRecorded[1] != 0);
-	EditKeyNumber(mgr, 2, mgr->keyRecorded[2] != 0);
-	EditKeyNumber(mgr, 3, mgr->keyRecorded[3] != 0);
+	EDIT_KEY_NUMBER(mgr, 0, mgr->keyRecorded[0] != 0);
+	EDIT_KEY_NUMBER(mgr, 1, mgr->keyRecorded[1] != 0);
+	EDIT_KEY_NUMBER(mgr, 2, mgr->keyRecorded[2] != 0);
+	EDIT_KEY_NUMBER(mgr, 3, mgr->keyRecorded[3] != 0);
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_A) != 0) {
 		for (UINT i = 0; i < 4; i++) {
 			if (mgr->keyRecorded[i] != 0 && mgr->keyNumbers[i] > 0) {
 				char path[260];
 				wsprintf(path, "D:\\Key%02d.dat", mgr->keyNumbers[i]);
-				HANDLE file = CreateFile(path, 0x40000000, 0, NULL, 2, 0x80, NULL);
-				if (file != (HANDLE)0xFFFFFFFF) {
+				HANDLE file = CreateFile(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+				if (file != INVALID_HANDLE_VALUE) {
 					DWORD bytesWritten;
 					WriteFile(file, mgr->playerBlocks[i], mgr->keyRecordSizes[i] + sizeof(PlayerStart), &bytesWritten, NULL);
 					CloseHandle(file);
@@ -6741,41 +6716,11 @@ void CharPreviewView::Exec0Default() {
 	}
 }
 
-// The camera of the character preview: the target is 14.0 above the character, the position the region's (0), the foot
-// of the target on the region's plane (1) or the character's position plus the region's (2). For any other mode the
-// position is not set.
-// Quality: stand-in (forced inline; the body written in the caller, in the block of an `if` that tests the character,
-// gives the bytes and takes the helper's copy out of the fold)
-__forceinline void PosePreviewCamera(CPlayer * subject, D3DVECTOR * eyeOut, D3DVECTOR * targetOut) {
-	D3DVECTOR * subjectPos = &subject->position;
-	D3DVECTOR target = *subjectPos;
-	D3DVECTOR eye;
-	switch (subject->cameraRegionMode) {
-	case 0:
-		eye = subject->cameraRegionPosition;
-		target.y += 14.0f;
-		break;
-	case 1:
-		target.y += 14.0f;
-		DistanceToPlane(&eye, &target, &subject->cameraRegionPlane);
-		break;
-	case 2:
-		eye = *subjectPos;
-		target.y += 14.0f;
-		vAdd(&eye, &subject->cameraRegionPosition);
-		break;
-	}
-	eyeOut->x = eye.x;
-	eyeOut->y = eye.y;
-	eyeOut->z = eye.z;
-	targetOut->x = target.x;
-	targetOut->y = target.y;
-	targetOut->z = target.z;
-}
-
 // Address: 0x000504E0
 // Status: matching
-// Places the camera as the region that the highlighted character is in asks for.
+// Places the camera as the region that the highlighted character is in asks for: the target is 14.0 above the
+// character, the position the region's (0), the foot of the target on the region's plane (1) or the character's
+// position plus the region's (2). For any other mode the position is not set.
 void CharPreviewView::Exec1Default() {
 	CCharacterSelect * select = (CCharacterSelect *)g_lpActMan->GetAction(eACTID_CHARACTERSELECT);
 	DWORD charId = g_lpActMan->GetGlobal(eGLOBAL_SELECTEDCHARID);
@@ -6788,16 +6733,36 @@ void CharPreviewView::Exec1Default() {
 		}
 		int playerIndex = select->playerSlots[i];
 		CActBase * player = g_lpActMan->GetAction((eACTID)(playerIndex + eACTID_PLAYERINPUT_MIN));
-		if (player == NULL) {
-			continue;
+		if (player != NULL) {
+			CPlayer * subject = (CPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
+			if (subject != NULL && subject->cameraRegionActive != 0) {
+				D3DVECTOR target = subject->position;
+				D3DVECTOR eye;   // not set in a mode above 2
+				switch (subject->cameraRegionMode) {
+				case 0:
+					eye = subject->cameraRegionPosition;
+					target.y += 14.0f;
+					break;
+				case 1:
+					target.y += 14.0f;
+					DistanceToPlane(&eye, &target, &subject->cameraRegionPlane);
+					break;
+				case 2:
+					eye = subject->position;
+					target.y += 14.0f;
+					vAdd(&eye, &subject->cameraRegionPosition);
+					break;
+				}
+				cameraPosition.x = eye.x;
+				cameraPosition.y = eye.y;
+				cameraPosition.z = eye.z;
+				cameraTarget.x = target.x;
+				cameraTarget.y = target.y;
+				cameraTarget.z = target.z;
+				cameraFov    = 0x3555;
+				cameraRoll    = 0;
+			}
 		}
-		CPlayer * subject = (CPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
-		if (subject == NULL || subject->cameraRegionActive == 0) {
-			continue;
-		}
-		PosePreviewCamera(subject, &cameraPosition, &cameraTarget);
-		cameraFov    = 0x3555;
-		cameraRoll    = 0;
 	}
 }
 
@@ -6825,7 +6790,7 @@ void CharPreviewView::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 			SET_TEXTURE(0, g_textureSlots.getTexIndex(preview->fromActMan));
 			SET_TEXTURE(1, -1);
-			g_quadBatch->DrawQuad(previewQuad, 0);
+			g_quadBatch->DrawQuad(previewQuad, eQUADSOURCE_FOURCORNERS);
 			SET_TEXTURE(0, -1);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 		}

@@ -117,18 +117,17 @@ Some objects have flags of their own:
   project's flags. CPeople expands an empty destructor into `??_G` and still keeps the destructor's own copy in the
   object (0xC2470), which only happens under `/Ob2`. PlayerHelpers is the third. A game is normally built with one set
   of flags for the whole project, so each of the three carries a stand-in mark until something explains it.
-- **`/Ob2` in eight MUSASHI units:** CControllerItem, CGamepad, CInputTracker, CPositionNotifier, CWindowedStream,
-  DeviceObject, Event and FileStream. Their destructors are plain functions that `??_G` expands, which `/Ob1` never
-  does. MUSASHI is one library per component ([The libraries and the search](#the-libraries-and-the-search)), and a
-  library has flags of its own, so these units carry no mark. Every unit of the input, DirectInput, sound, memory
-  stream, stream, event and thread libraries matches under `/Ob2`, so each of these may have been built with `/O2` as a
-  whole. The graphics, curve and RIFF libraries have functions that match only under `/Ob1` (IsSameMaterial,
-  MakeCubicCurve, CWave::Open), and the mathematics and the drawing match under either.
-- **`/GX` in MUSASHI's graphics code** (0x14B7A0 to 0x15FAEF). This code has no exception frames, but without `/GX` 18
-  claims in MGameGL, DeviceLights and DrawObjects break: `/GX` keeps a destructor from being expanded and keeps the
-  null test after a `new` from being threaded. CurveFactory.cpp is the exception. It is built without `/GX`, because
-  its creator functions don't guard a `new` whose constructor lives in another object, and it carries a mark because
-  the rest of its component uses `/GX`.
+- **MUSASHI's libraries** (`LIBRARY_FLAGS` in match.py). MUSASHI is a set of libraries, one per component, and each has
+  one set of flags. Input, DirectInput, sound, RIFF files, memory streams, streams, events and threads are built with
+  `/Ob2`: a plain destructor is expanded into its scalar deleting destructor and leaves no copy of its own, and every
+  function of the eight matches so. Graphics is built with `/Ob1`: under `/Ob2` IsSameColour (0x1509D0), a static that
+  takes its arguments in registers, and resetPerfCounters, called by Initialize (0x155380), would be expanded. Curves
+  too, where MakeCubicCurve calls the constructor 0x15F280 next to it. Drawing and mathematics give the same objects
+  under either and are built as graphics is.
+- **`/GX` in MUSASHI's graphics code** (0x14B7A0 to 0x15FAEF). This code has no exception frames, but without `/GX`
+  functions of 13 graphics and drawing objects break: `/GX` keeps a destructor from being expanded and keeps the null
+  test after a `new` from being threaded. The curves are built without it, because their creator functions don't guard a
+  `new` whose constructor lives in another object.
 - **The libraries.** D3D is built with `/Ogityb1 /GF /GX /Gz /Gy`, DirectSound with `/O1giy /Ob2 /GF /Gz /Gy`, XAPI and
   USB with `/O1giy /Gz /Gy`, and the C runtime with `/O1giy` plus `/Ob0` to `/Ob2`, `/GF`, `/GX` and `/Gz` set per
   file. CRI's `.c` files use `/O2 /Gy`. Nearly every library object has one COMDAT per function. Library code goes into
@@ -281,8 +280,8 @@ is open ([The release link](open.md#the-release-link)).
 - **Library objects lie in the order the original's linker loaded them,** so one library's objects can sit among
   another's. The USB stack is placed by three things: its `.bss`, xapitls' words (which lie between xid and usbd in
   `.bss` and between launch and xapiinit in `.rdata`), and mu's initializer, which comes ahead of d3dbase's in
-  `.CRT$XCU`. Where objects go doesn't change the order of the sections themselves: with the USB objects ahead of
-  D3D, the sections still come out `D3D`, `DSOUND`, `MMATRIX`, `XGRPH`, `XPP`.
+  `.CRT$XCU`. The sections themselves lie in the order the link meets them: `MMATRIX` ahead of `XGRPH`, because
+  XGraphics comes in on the second round, behind MUSASHI. `XPP` stays last even with the USB objects ahead of D3D.
 - **`/OPT:REF` with its default folding.** The original was linked with `/OPT:REF`: every function of the game and
   MUSASHI in the image is referenced from outside itself, and of the library functions only six aren't (the entry point,
   and code from assembly or outside COMDATs). Folding was on too, because the image has one plain `ret` where the

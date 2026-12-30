@@ -159,8 +159,7 @@ struct WavInfo {
 // Plays the sounds in memory
 struct CTrtSoundXbox : CActBase {
 	UINT              unused_0x44;
-	UINT              effectsLocReverb;
-	UINT              effectsLocCrosstalk;
+	DSEFFECTIMAGELOC  effectsLocation;         // 0x48
 	IUnknown *        managers[400];           // 0x50, by bank
 	DWORD             unused_0x690[3];
 	UINT              execCount;               // 0x69C

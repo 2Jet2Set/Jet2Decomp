@@ -344,7 +344,7 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 						badge->digits[0][2].v = g_hudDigitGlyphs[badge->number / 10].v1;
 						badge->digits[0][3].u = g_hudDigitGlyphs[badge->number / 10].u1;
 						badge->digits[0][3].v = g_hudDigitGlyphs[badge->number / 10].v1;
-						this->quad->WriteQuad(badge->digits[0], FALSE);
+						this->quad->WriteQuad(badge->digits[0], eQUADSOURCE_FOURCORNERS);
 						x = TO_PIXELS(badge->platePosition.x);
 						y = -TO_PIXELS(badge->platePosition.y);
 						badge->digits[1][0].x = x + 32.0f;
@@ -364,7 +364,7 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 						badge->digits[1][2].v = g_hudDigitGlyphs[digit].v1;
 						badge->digits[1][3].u = g_hudDigitGlyphs[digit].u1;
 						badge->digits[1][3].v = g_hudDigitGlyphs[digit].v1;
-						this->quad->WriteQuad(badge->digits[1], FALSE);
+						this->quad->WriteQuad(badge->digits[1], eQUADSOURCE_FOURCORNERS);
 					}
 					this->quad->SetDepth(1.4f, 0.0f);
 					UINT state = this->quad->EndBatch();

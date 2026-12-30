@@ -161,7 +161,8 @@ void CVersusTagSelect::MakeTagSurfaces() {
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 			g_tagTextureKeys[player * 5 + size] = g_textureSlots.CreateRenderTargetKey(g_tagTextureSizes[size]);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
-			g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(g_tagTextureKeys[player * 5 + size]), 2, (CSurface **)&g_tagSurfaces[player * 5 + size]);
+			g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(g_tagTextureKeys[player * 5 + size]),
+					eSURFACETYPE_TEXTURE, (CSurface **)&g_tagSurfaces[player * 5 + size]);
 			g_tagSurfaces[player * 5 + size]->Fill(0);
 		}
 	}
@@ -215,7 +216,7 @@ void CVersusTagSelect::DrawSizeMarks(int player) {
 			g_sizeMarkVertices[1].u = 0;
 			g_sizeMarkVertices[1].v = 0;
 			g_sizeMarkQuads[player * 5 + i]->SetDepth(110.0f, -0.1f);
-			g_sizeMarkQuads[player * 5 + i]->WriteQuad(g_sizeMarkVertices, 1);
+			g_sizeMarkQuads[player * 5 + i]->WriteQuad(g_sizeMarkVertices, eQUADSOURCE_TWOCORNERS);
 			g_sizeMarkQuads[player * 5 + i]->EndBatch();
 		}
 		g_sizeMarkQuads[player * 5 + i]->DrawQuads(1);
@@ -244,7 +245,7 @@ void CVersusTagSelect::DrawPlayerBar(int player) {
 			g_playerBarVertices[1].u = 0;
 			g_playerBarVertices[1].v = 0;
 			g_playerBarQuads[player]->SetDepth(4.0f, -0.1f);
-			g_playerBarQuads[player]->WriteQuad(g_playerBarVertices, 1);
+			g_playerBarQuads[player]->WriteQuad(g_playerBarVertices, eQUADSOURCE_TWOCORNERS);
 			g_playerBarQuads[player]->EndBatch();
 		}
 		g_playerBarQuads[player]->DrawQuads(1);
@@ -284,7 +285,7 @@ void CVersusTagSelect::DrawPlayerBar(int player) {
 		g_playerBarVertices[1].v = 0;
 
 		g_playerBarQuads[player]->SetDepth(110.0f, -0.1f);
-		g_playerBarQuads[player]->WriteQuad(g_playerBarVertices, 1);
+		g_playerBarQuads[player]->WriteQuad(g_playerBarVertices, eQUADSOURCE_TWOCORNERS);
 		g_playerBarQuads[player]->EndBatch();
 	}
 	g_playerBarQuads[player]->DrawQuads(1);
@@ -311,7 +312,7 @@ void CVersusTagSelect::DrawBackground() {
 		g_backgroundVertices[1].u = 0.625f;
 		g_backgroundVertices[1].v = 0.46875f;
 		g_backgroundQuad->SetDepth(100.0f, -0.1f);
-		g_backgroundQuad->WriteQuad(g_backgroundVertices, 1);
+		g_backgroundQuad->WriteQuad(g_backgroundVertices, eQUADSOURCE_TWOCORNERS);
 		g_backgroundQuad->EndBatch();
 	}
 	g_backgroundQuad->DrawQuads(1);
@@ -349,7 +350,7 @@ void CVersusTagSelect::DrawMessageBox() {
 		g_messageBoxVertices[3].u = 0.9853515625f;
 		g_messageBoxVertices[3].v = 0.2119140625f;
 		g_messageBoxQuad->SetDepth(3.0f, -0.1f);
-		g_messageBoxQuad->WriteQuad(g_messageBoxVertices, 0);
+		g_messageBoxQuad->WriteQuad(g_messageBoxVertices, eQUADSOURCE_FOURCORNERS);
 		g_messageBoxQuad->EndBatch();
 	}
 	g_messageBoxQuad->DrawQuads(1);
@@ -401,7 +402,7 @@ void CVersusTagSelect::DrawTags(int player) {
 				g_tagVertices[player][i][3].u = u + g_tagQuadSizes[i].uw;
 				g_tagVertices[player][i][3].v = v + g_tagQuadSizes[i].uh;
 				g_tagQuads[player * 5 + i]->SetDepth(10.0f, -0.1f);
-				g_tagQuads[player * 5 + i]->WriteQuad(g_tagVertices[player][i], 0);
+				g_tagQuads[player * 5 + i]->WriteQuad(g_tagVertices[player][i], eQUADSOURCE_FOURCORNERS);
 			}
 			g_tagQuads[player * 5 + i]->EndBatch();
 			g_tagQuads[player * 5 + i]->DrawQuads(0xFFFFFFFF);
@@ -437,7 +438,7 @@ void CVersusTagSelect::DrawTags(int player) {
 				g_tagVertices[player][i][3].u = g_tagQuadSizes[i].w;
 				g_tagVertices[player][i][3].v = g_tagQuadSizes[i].h;
 				g_tagQuads[player * 5 + i]->SetDepth(10.0f, -0.1f);
-				g_tagQuads[player * 5 + i]->WriteQuad(g_tagVertices[player][i], 0);
+				g_tagQuads[player * 5 + i]->WriteQuad(g_tagVertices[player][i], eQUADSOURCE_FOURCORNERS);
 			}
 			g_tagQuads[player * 5 + i]->EndBatch();
 			g_tagQuads[player * 5 + i]->DrawQuads(0xFFFFFFFF);

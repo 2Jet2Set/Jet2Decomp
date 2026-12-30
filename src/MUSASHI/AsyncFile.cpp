@@ -44,7 +44,8 @@ HRESULT __stdcall CAsyncFile::Open(const char * path) {
 	} else if (path != NULL) {
 		hr = MakeEventGroup(NULL, TRUE, FALSE, NULL, &this->event, NULL);
 		if (hr >= 0) {
-			this->file = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL);
+			this->file = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL |
+					FILE_FLAG_OVERLAPPED, NULL);
 			if (this->file != INVALID_HANDLE_VALUE) {
 				DWORD high;
 				DWORD low = GetFileSize(this->file, &high);
@@ -182,12 +183,14 @@ HRESULT __stdcall CAsyncFile::Read(void * buffer, DWORD count, DWORD * done, DWO
 				this->position.value += total;
 			} else {
 				ULONGLONG start = this->position.value;
-				ULONGLONG end = (this->position.value + count < this->size.value) ? this->position.value + count : this->size.value;
+				ULONGLONG end = (this->position.value + count < this->size.value) ? this->position.value + count
+						: this->size.value;
 				hr = E_FAIL;
 				if (start < end) {
 					while (start + total < end) {
 						ULONGLONG cur = start + total;
-						if (this->blockStart.value == this->blockEnd.value || cur < this->blockStart.value || !(cur < this->blockEnd.value)) {
+						if (this->blockStart.value == this->blockEnd.value || cur < this->blockStart.value ||
+								!(cur < this->blockEnd.value)) {
 							this->blockStart.value = cur / this->blockSize * this->blockSize;
 							DWORD got;
 							hr = this->ReadOverlapped(&this->blockStart.value, this->buffer, this->blockSize, &got);
@@ -297,7 +300,8 @@ HRESULT __stdcall CMFile2::SetLength(ULONGLONG * length) {
 
 // Address: 0x001792C0
 // Status: matching
-CAsyncFile::CAsyncFile(IUnknown * outer) : outer(outer), refCnt(1), file(INVALID_HANDLE_VALUE), buffer(NULL), blockSize(0x1000), event(NULL) {
+CAsyncFile::CAsyncFile(IUnknown * outer) : outer(outer), refCnt(1), file(INVALID_HANDLE_VALUE), buffer(NULL),
+		blockSize(0x1000), event(NULL) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
 	}

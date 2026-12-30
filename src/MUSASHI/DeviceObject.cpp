@@ -1,4 +1,3 @@
-// CompileFlags: /Ogityb2 /GF /GX /Gy
 /* JSRF Decompilation: MUSASHI/DeviceObject.cpp
 An object of a device of the input library, CDeviceObject (CDeviceObject.hpp).
 */

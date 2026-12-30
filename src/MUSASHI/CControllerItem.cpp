@@ -1,4 +1,3 @@
-// CompileFlags: /Ogityb2 /GF /GX /Gy
 /* JSRF Decompilation: MUSASHI/CControllerItem.cpp
 The inputs of a controller of the input library, CControllerItem (CControllerItem.hpp).
 */
@@ -151,7 +150,8 @@ HRESULT __stdcall CControllerItem::UpdateState(CInputDevice * device) {
 			} else if (scaled >= this->description.limit) {
 				this->value = 10000;
 			} else {
-				this->value = (scaled - this->description.deadZone) * 10000 / (this->description.limit - this->description.deadZone);
+				this->value = (scaled - this->description.deadZone) * 10000 /
+						(this->description.limit - this->description.deadZone);
 			}
 		} else {
 			int magnitude = abs(scaled);
@@ -160,7 +160,8 @@ HRESULT __stdcall CControllerItem::UpdateState(CInputDevice * device) {
 			} else if (magnitude >= this->description.limit) {
 				this->value = -10000;
 			} else {
-				this->value = (this->description.deadZone - magnitude) * 10000 / (this->description.limit - this->description.deadZone);
+				this->value = (this->description.deadZone - magnitude) * 10000 /
+						(this->description.limit - this->description.deadZone);
 			}
 		}
 		int held = this->held;
@@ -215,7 +216,8 @@ HRESULT __stdcall CControllerItem::UpdateState(CInputDevice * device) {
 				this->reported = 0;
 				return S_OK;
 			}
-			BOOL noRepeat = this->description.repeatInterval == 0 || (held - first) % (int)this->description.repeatInterval != 0;
+			BOOL noRepeat = this->description.repeatInterval == 0 ||
+					(held - first) % (int)this->description.repeatInterval != 0;
 			if (noRepeat) {
 				this->signal = 0;
 				this->reported = 0;
@@ -280,7 +282,8 @@ HRESULT __stdcall CControllerItem::QueryInterface(REFIID riid, void * * ppvObjec
 // Address: 0x00166330
 // Status: matching
 CControllerItem::CControllerItem(IUnknown * owner)
- : owner(owner), refCnt(1), value(0), held(0), doublePress(0), doublePressTime(DEFAULT_DOUBLE_PRESS_TIME), signal(0), raw(0), rawLimit(0), reported(0) {
+    : owner(owner), refCnt(1), value(0), held(0), doublePress(0), doublePressTime(DEFAULT_DOUBLE_PRESS_TIME), signal(0),
+      raw(0), rawLimit(0), reported(0) {
 	if (owner != NULL) {
 		owner->AddRef();
 	}

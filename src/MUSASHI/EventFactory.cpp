@@ -182,7 +182,8 @@ extern "C" HRESULT __stdcall MakeEvent(BOOL manualReset, BOOL initialState, CMEv
 
 // Address: 0x00179770
 // Status: matching
-extern "C" HRESULT __stdcall MakeEventGroup(void * attributes, BOOL manualReset, BOOL initialState, const char * eventName, CEventGroup * * out, IUnknown * outer) {
+extern "C" HRESULT __stdcall MakeEventGroup(void * attributes, BOOL manualReset, BOOL initialState, const char * eventName,
+		CEventGroup * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
 		hr = CreateEventInstance(CLSID_MEvent, outer, CLSCTX_INPROC_SERVER, IID_CEventGroup, (void * *)out);

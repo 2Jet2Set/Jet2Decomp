@@ -1128,112 +1128,6 @@ inline BOOL SameEntries(GrindPath * * a, GrindPath * * b, UINT count) {
 	return TRUE;
 }
 
-// Whether the segment line passes within extent of the piece of a stage rail that ends at node
-// k: the test of one piece in FindRails. edge is the piece, toCorner the two directions
-// across it, hitOnEdge the point of the piece nearest the segment.
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the test written in FindRails as a block left by a goto takes the helper's copy out of the fold)
-static __forceinline BOOL stagePieceHit(CSysColiManager * self, GrindPath * path, UINT k, CollisionSegment * line, AABB * queryBounds, float extent, BOOL allowBack, D3DVECTOR * toCorner, CollisionSegment * edge, D3DVECTOR * hitOnEdge) {
-	AABB      pieceBounds;
-	CollisionPlane plane;
-	D3DVECTOR corner[2];
-	D3DVECTOR hitOnLine;
-	UINT      j;
-
-	self->SegmentBounds(&pieceBounds, &path->nodes[k - 1].pos, &path->nodes[k].pos);
-	if (!(queryBounds->min.x > pieceBounds.max.x || queryBounds->max.x < pieceBounds.min.x
-		|| queryBounds->min.z > pieceBounds.max.z || queryBounds->max.z < pieceBounds.min.z
-		|| queryBounds->min.y > pieceBounds.max.y || queryBounds->max.y < pieceBounds.min.y)) {
-		MakeSegment(edge, &path->nodes[k - 1].pos, &path->nodes[k].pos);
-		plane.point.x = path->nodes[k - 1].pos.x;
-		plane.point.y = path->nodes[k - 1].pos.y;
-		plane.point.z = path->nodes[k - 1].pos.z;
-		plane.normal = *&edge->direction;
-		vNormalized(&plane.normal, &plane.normal);
-		plane.distance = vDot(&plane.point, &plane.normal);
-		corner[0].x = plane.point.x + path->nodes[k - 1].normal.x;
-		corner[0].y = plane.point.y + path->nodes[k - 1].normal.y;
-		corner[0].z = plane.point.z + path->nodes[k - 1].normal.z;
-		corner[1].x = plane.point.x + path->nodes[k].normal.x;
-		corner[1].y = plane.point.y + path->nodes[k].normal.y;
-		corner[1].z = plane.point.z + path->nodes[k].normal.z;
-		DistanceToPlane(&corner[0], &corner[0], &plane);
-		DistanceToPlane(&corner[1], &corner[1], &plane);
-		toCorner[0].x = corner[0].x - plane.point.x;
-		toCorner[0].y = corner[0].y - plane.point.y;
-		toCorner[0].z = corner[0].z - plane.point.z;
-		toCorner[1].x = corner[1].x - plane.point.x;
-		toCorner[1].y = corner[1].y - plane.point.y;
-		toCorner[1].z = corner[1].z - plane.point.z;
-		vNormalized(&toCorner[0], &toCorner[0]);
-		vNormalized(&toCorner[1], &toCorner[1]);
-		for (j = 0; j < 2; j++) {
-			if (!(toCorner[j].y < 0.0f) && (vDot(&line->direction, &toCorner[j]) <= 0.0f || allowBack != 0)) {
-				plane.normal.x = toCorner[j].x;
-				plane.normal.y = toCorner[j].y;
-				plane.normal.z = toCorner[j].z;
-				plane.distance = vDot(&plane.point, &plane.normal);
-				if (IntersectLinePlane(&hitOnLine, line, &plane) && DistanceToLine(hitOnEdge, &hitOnLine, edge) < extent
-					&& IsPointBetween(line, &hitOnLine) && IsPointBetween(edge, hitOnEdge)) {
-					return TRUE;
-				}
-			}
-		}
-	}
-	return FALSE;
-}
-
-// The same test for a piece of an object's rail, whose nodes are an array.
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the test written in FindRails as a block left by a goto takes the helper's copy out of the fold)
-static __forceinline BOOL objectPieceHit(CSysColiManager * self, GrindPathNode * nodes, UINT k, CollisionSegment * line, AABB * queryBounds, float extent, BOOL allowBack, D3DVECTOR * toCorner, CollisionSegment * edge, D3DVECTOR * hitOnEdge) {
-	AABB      pieceBounds;
-	CollisionPlane plane;
-	D3DVECTOR corner[2];
-	D3DVECTOR hitOnLine;
-	UINT      j;
-
-	self->SegmentBounds(&pieceBounds, &nodes[k - 1].pos, &nodes[k].pos);
-	if (!(queryBounds->min.x > pieceBounds.max.x || queryBounds->max.x < pieceBounds.min.x
-		|| queryBounds->min.z > pieceBounds.max.z || queryBounds->max.z < pieceBounds.min.z
-		|| queryBounds->min.y > pieceBounds.max.y || queryBounds->max.y < pieceBounds.min.y)) {
-		MakeSegment(edge, &nodes[k - 1].pos, &nodes[k].pos);
-		plane.point.x = nodes[k - 1].pos.x;
-		plane.point.y = nodes[k - 1].pos.y;
-		plane.point.z = nodes[k - 1].pos.z;
-		plane.normal = *&edge->direction;
-		vNormalized(&plane.normal, &plane.normal);
-		plane.distance = vDot(&plane.point, &plane.normal);
-		corner[0].x = plane.point.x + nodes[k - 1].normal.x;
-		corner[0].y = plane.point.y + nodes[k - 1].normal.y;
-		corner[0].z = plane.point.z + nodes[k - 1].normal.z;
-		corner[1].x = plane.point.x + nodes[k].normal.x;
-		corner[1].y = plane.point.y + nodes[k].normal.y;
-		corner[1].z = plane.point.z + nodes[k].normal.z;
-		DistanceToPlane(&corner[0], &corner[0], &plane);
-		DistanceToPlane(&corner[1], &corner[1], &plane);
-		toCorner[0].x = corner[0].x - plane.point.x;
-		toCorner[0].y = corner[0].y - plane.point.y;
-		toCorner[0].z = corner[0].z - plane.point.z;
-		toCorner[1].x = corner[1].x - plane.point.x;
-		toCorner[1].y = corner[1].y - plane.point.y;
-		toCorner[1].z = corner[1].z - plane.point.z;
-		vNormalized(&toCorner[0], &toCorner[0]);
-		vNormalized(&toCorner[1], &toCorner[1]);
-		for (j = 0; j < 2; j++) {
-			if (!(toCorner[j].y < 0.0f) && (vDot(&line->direction, &toCorner[j]) <= 0.0f || allowBack != 0)) {
-				plane.normal.x = toCorner[j].x;
-				plane.normal.y = toCorner[j].y;
-				plane.normal.z = toCorner[j].z;
-				plane.distance = vDot(&plane.point, &plane.normal);
-				if (IntersectLinePlane(&hitOnLine, line, &plane) && DistanceToLine(hitOnEdge, &hitOnLine, edge) < extent
-					&& IsPointBetween(line, &hitOnLine) && IsPointBetween(edge, hitOnEdge)) {
-					return TRUE;
-				}
-			}
-		}
-	}
-	return FALSE;
-}
-
 // Address: 0x00018920
 // Status: matching
 // Records the rails of a query's results that the segment passes within extent. mask is an eFINDRAILS.
@@ -1307,33 +1201,77 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 			}
 			for (k = 1; k < path->nodeCnt; k++) {
 				CollisionSegment edge;
-				D3DVECTOR   hitOnEdge;
-				if (stagePieceHit(this, path, k, &line, &queryBounds, extent, allowBack, toCorner, &edge, &hitOnEdge)) {
-					GrindPathHit * out = (GrindPathHit *)this->grindPathTraces + this->grindPathTraceCnt;
-					result = TRUE;
-					if (hits->stage == NULL) {
-						hits->stage = out;
-					}
-					out->point = hitOnEdge;
-					out->path = path;
-					out->segment = k;
-					out->t = vDist(&hitOnEdge, &path->nodes[k - 1].pos) / vDist(&path->nodes[k - 1].pos, &path->nodes[k].pos);
-					if (FAbs(vDot(&edge.direction, &up)) > 0.9848f) {
-						if (vDot(&edge.direction, dirB) < 0.0f) {
-							out->backwards = TRUE;
-						} else {
-							out->backwards = FALSE;
+				D3DVECTOR      hitOnEdge;
+				AABB           pieceBounds;
+				CollisionPlane plane;
+				D3DVECTOR      corner[2];
+				D3DVECTOR      hitOnLine;
+				this->SegmentBounds(&pieceBounds, &path->nodes[k - 1].pos, &path->nodes[k].pos);
+				if (!(queryBounds.min.x > pieceBounds.max.x || queryBounds.max.x < pieceBounds.min.x
+					|| queryBounds.min.z > pieceBounds.max.z || queryBounds.max.z < pieceBounds.min.z
+					|| queryBounds.min.y > pieceBounds.max.y || queryBounds.max.y < pieceBounds.min.y)) {
+					MakeSegment(&edge, &path->nodes[k - 1].pos, &path->nodes[k].pos);
+					plane.point.x = path->nodes[k - 1].pos.x;
+					plane.point.y = path->nodes[k - 1].pos.y;
+					plane.point.z = path->nodes[k - 1].pos.z;
+					plane.normal = edge.direction;
+					vNormalized(&plane.normal, &plane.normal);
+					plane.distance = vDot(&plane.point, &plane.normal);
+					// the normals of the two nodes, square to the piece
+					corner[0].x = plane.point.x + path->nodes[k - 1].normal.x;
+					corner[0].y = plane.point.y + path->nodes[k - 1].normal.y;
+					corner[0].z = plane.point.z + path->nodes[k - 1].normal.z;
+					corner[1].x = plane.point.x + path->nodes[k].normal.x;
+					corner[1].y = plane.point.y + path->nodes[k].normal.y;
+					corner[1].z = plane.point.z + path->nodes[k].normal.z;
+					DistanceToPlane(&corner[0], &corner[0], &plane);
+					DistanceToPlane(&corner[1], &corner[1], &plane);
+					toCorner[0].x = corner[0].x - plane.point.x;
+					toCorner[0].y = corner[0].y - plane.point.y;
+					toCorner[0].z = corner[0].z - plane.point.z;
+					toCorner[1].x = corner[1].x - plane.point.x;
+					toCorner[1].y = corner[1].y - plane.point.y;
+					toCorner[1].z = corner[1].z - plane.point.z;
+					vNormalized(&toCorner[0], &toCorner[0]);
+					vNormalized(&toCorner[1], &toCorner[1]);
+					// a normal that points down doesn't count, nor one the segment comes from behind without allowBack
+					for (UINT j = 0; j < 2; j++) {
+						if (!(toCorner[j].y < 0.0f) && (vDot(&line.direction, &toCorner[j]) <= 0.0f || allowBack)) {
+							plane.normal.x = toCorner[j].x;
+							plane.normal.y = toCorner[j].y;
+							plane.normal.z = toCorner[j].z;
+							plane.distance = vDot(&plane.point, &plane.normal);
+							if (IntersectLinePlane(&hitOnLine, &line, &plane) && DistanceToLine(&hitOnEdge, &hitOnLine, &edge) < extent
+								&& IsPointBetween(&line, &hitOnLine) && IsPointBetween(&edge, &hitOnEdge)) {
+								GrindPathHit * out = (GrindPathHit *)this->grindPathTraces + this->grindPathTraceCnt;
+								result = TRUE;
+								if (hits->stage == NULL) {
+									hits->stage = out;
+								}
+								out->point = hitOnEdge;
+								out->path = path;
+								out->segment = k;
+								out->t = vDist(&hitOnEdge, &path->nodes[k - 1].pos) / vDist(&path->nodes[k - 1].pos, &path->nodes[k].pos);
+								if (FAbs(vDot(&edge.direction, &up)) > 0.9848f) {
+									if (vDot(&edge.direction, dirB) < 0.0f) {
+										out->backwards = TRUE;
+									} else {
+										out->backwards = FALSE;
+									}
+								} else {
+									if (vDot(&edge.direction, dirA) < 0.0f) {
+										out->backwards = TRUE;
+									} else {
+										out->backwards = FALSE;
+									}
+								}
+								out->distance = vDist(from, &hitOnEdge);
+								this->grindPathTraceCnt++;
+								hits->stageCnt = hits->stageCnt + 1;
+								break;
+							}
 						}
-					} else {
-						if (vDot(&edge.direction, dirA) < 0.0f) {
-							out->backwards = TRUE;
-						} else {
-							out->backwards = FALSE;
-						}
 					}
-					out->distance = vDist(from, &hitOnEdge);
-					this->grindPathTraceCnt++;
-					hits->stageCnt = hits->stageCnt + 1;
 				}
 			}
 		}
@@ -1364,35 +1302,79 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 							}
 							for (k = 1; k < rail->nodeCnt; k++) {
 								GrindPathNode * nodes = rail->nodes[rail->nodeSet];
-								CollisionSegment     edge;
-								D3DVECTOR       hitOnEdge;
-								if (objectPieceHit(this, nodes, k, &line, &queryBounds, extent, allowBack, toCorner, &edge, &hitOnEdge)) {
-									ObjectGrindPathHit * out = (ObjectGrindPathHit *)this->objectGrindPathTraces + this->objectGrindPathTraceCnt;
-									result = TRUE;
-									if (hits->object == NULL) {
-										hits->object = out;
-									}
-									out->point = hitOnEdge;
-									out->segment = k;
-									out->rail = rail;
-									out->id = candidates->objectGrindPathResults[i].id;
-									out->t = vDist(&hitOnEdge, &nodes[k - 1].pos) / vDist(&nodes[k - 1].pos, &nodes[k].pos);
-									if (FAbs(vDot(&edge.direction, &up)) > 0.9848f) {
-										if (vDot(&edge.direction, dirB) < 0.0f) {
-											out->backwards = TRUE;
-										} else {
-											out->backwards = FALSE;
+								CollisionSegment edge;
+								D3DVECTOR      hitOnEdge;
+								AABB           pieceBounds;
+								this->SegmentBounds(&pieceBounds, &nodes[k - 1].pos, &nodes[k].pos);
+								if (!(queryBounds.min.x > pieceBounds.max.x || queryBounds.max.x < pieceBounds.min.x
+									|| queryBounds.min.z > pieceBounds.max.z || queryBounds.max.z < pieceBounds.min.z
+									|| queryBounds.min.y > pieceBounds.max.y || queryBounds.max.y < pieceBounds.min.y)) {
+									CollisionPlane plane;
+									D3DVECTOR      corner[2];
+									D3DVECTOR      hitOnLine;
+									MakeSegment(&edge, &nodes[k - 1].pos, &nodes[k].pos);
+									plane.point.x = nodes[k - 1].pos.x;
+									plane.point.y = nodes[k - 1].pos.y;
+									plane.point.z = nodes[k - 1].pos.z;
+									plane.normal = edge.direction;
+									vNormalized(&plane.normal, &plane.normal);
+									plane.distance = vDot(&plane.point, &plane.normal);
+									// the normals of the two nodes, square to the piece
+									corner[0].x = plane.point.x + nodes[k - 1].normal.x;
+									corner[0].y = plane.point.y + nodes[k - 1].normal.y;
+									corner[0].z = plane.point.z + nodes[k - 1].normal.z;
+									corner[1].x = plane.point.x + nodes[k].normal.x;
+									corner[1].y = plane.point.y + nodes[k].normal.y;
+									corner[1].z = plane.point.z + nodes[k].normal.z;
+									DistanceToPlane(&corner[0], &corner[0], &plane);
+									DistanceToPlane(&corner[1], &corner[1], &plane);
+									toCorner[0].x = corner[0].x - plane.point.x;
+									toCorner[0].y = corner[0].y - plane.point.y;
+									toCorner[0].z = corner[0].z - plane.point.z;
+									toCorner[1].x = corner[1].x - plane.point.x;
+									toCorner[1].y = corner[1].y - plane.point.y;
+									toCorner[1].z = corner[1].z - plane.point.z;
+									vNormalized(&toCorner[0], &toCorner[0]);
+									vNormalized(&toCorner[1], &toCorner[1]);
+									// a normal that points down doesn't count, nor one the segment comes from behind without allowBack
+									for (UINT j = 0; j < 2; j++) {
+										if (!(toCorner[j].y < 0.0f) && (vDot(&line.direction, &toCorner[j]) <= 0.0f || allowBack)) {
+											plane.normal.x = toCorner[j].x;
+											plane.normal.y = toCorner[j].y;
+											plane.normal.z = toCorner[j].z;
+											plane.distance = vDot(&plane.point, &plane.normal);
+											if (IntersectLinePlane(&hitOnLine, &line, &plane) && DistanceToLine(&hitOnEdge, &hitOnLine, &edge) < extent
+												&& IsPointBetween(&line, &hitOnLine) && IsPointBetween(&edge, &hitOnEdge)) {
+												ObjectGrindPathHit * out = (ObjectGrindPathHit *)this->objectGrindPathTraces + this->objectGrindPathTraceCnt;
+												result = TRUE;
+												if (hits->object == NULL) {
+													hits->object = out;
+												}
+												out->point = hitOnEdge;
+												out->segment = k;
+												out->rail = rail;
+												out->id = candidates->objectGrindPathResults[i].id;
+												out->t = vDist(&hitOnEdge, &nodes[k - 1].pos) / vDist(&nodes[k - 1].pos, &nodes[k].pos);
+												if (FAbs(vDot(&edge.direction, &up)) > 0.9848f) {
+													if (vDot(&edge.direction, dirB) < 0.0f) {
+														out->backwards = TRUE;
+													} else {
+														out->backwards = FALSE;
+													}
+												} else {
+													if (vDot(&edge.direction, dirA) < 0.0f) {
+														out->backwards = TRUE;
+													} else {
+														out->backwards = FALSE;
+													}
+												}
+												out->distance = vDist(from, &hitOnEdge);
+												this->objectGrindPathTraceCnt++;
+												hits->objectCnt = hits->objectCnt + 1;
+												break;
+											}
 										}
-									} else {
-										if (vDot(&edge.direction, dirA) < 0.0f) {
-											out->backwards = TRUE;
-										} else {
-											out->backwards = FALSE;
-										}
 									}
-									out->distance = vDist(from, &hitOnEdge);
-									this->objectGrindPathTraceCnt++;
-									hits->objectCnt = hits->objectCnt + 1;
 								}
 							}
 						}

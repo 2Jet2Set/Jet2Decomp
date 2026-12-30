@@ -1,3 +1,4 @@
+// Pch: stdafx.h
 /* JSRF Decompilation: MUSASHI/ThreadFactory.cpp
 The class factory of the threads and the library's entry point for them.
 
@@ -5,6 +6,7 @@ CreateInstance and LockServer are inline below the class: in its body they would
 destructor (docs/layout.md, "The front end's list").
 */
 
+#include "stdafx.h"
 #include "fold_ThreadFactory.h"
 #include "CMFile2.hpp"
 #include "Thread.hpp"
@@ -161,7 +163,8 @@ HRESULT __stdcall CreateThreadInstance(REFCLSID clsid, IUnknown * outer, DWORD c
 // Address: 0x0017A940
 // Status: matching
 // Makes an alertable thread and starts it.
-extern "C" HRESULT __stdcall StartAlertableThread(CEventGroup * extra, AlertCallback callback, void * param, DWORD flags, CAlertableThread * * out, IUnknown * outer) {
+extern "C" HRESULT __stdcall StartAlertableThread(CEventGroup * extra, AlertCallback callback, void * param, DWORD flags,
+		CAlertableThread * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
 		hr = CreateThreadInstance(CLSID_MThread, outer, CLSCTX_INPROC_SERVER, IID_CAlertableThread, (void * *)out);

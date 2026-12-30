@@ -59,8 +59,10 @@ struct __declspec(novtable) IWaveStream : IMRIFFFile {
 #define RIFF_ALL_LEVELS 1
 
 // Make an open stream and an open wave.
-extern "C" HRESULT __stdcall OpenStream(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IFileStream * * out, IUnknown * outer);
-extern "C" HRESULT __stdcall OpenWave(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IWaveStream * * out, IUnknown * outer);
+extern "C" HRESULT __stdcall OpenStream(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags,
+		IFileStream * * out, IUnknown * outer);
+extern "C" HRESULT __stdcall OpenWave(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags,
+		IWaveStream * * out, IUnknown * outer);
 
 struct CRiffChunk {
 	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
@@ -92,17 +94,32 @@ struct CRiffChunk {
 	ChunkList children;            // 0x2C
 };
 
-struct CMRIFFFile {
+struct CMRIFFFile : IMRIFFFile {
 	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
 	virtual ULONG __stdcall AddRef();
 	virtual ULONG __stdcall Release();
 	virtual HRESULT __stdcall Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags);
 	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags);
 	virtual HRESULT __stdcall Seek(int offset, DWORD origin);
-	virtual HRESULT __stdcall GetPosition(ULONGLONG * position) { if (stream != NULL) return stream->GetPosition(position); return CO_E_NOTINITIALIZED; }
-	virtual HRESULT __stdcall GetLength(ULONGLONG * length) { if (stream != NULL) return stream->GetLength(length); return CO_E_NOTINITIALIZED; }
+	virtual HRESULT __stdcall GetPosition(ULONGLONG * position) {
+		if (stream != NULL) {
+			return stream->GetPosition(position);
+		}
+		return CO_E_NOTINITIALIZED;
+	}
+	virtual HRESULT __stdcall GetLength(ULONGLONG * length) {
+		if (stream != NULL) {
+			return stream->GetLength(length);
+		}
+		return CO_E_NOTINITIALIZED;
+	}
 	virtual HRESULT __stdcall GetName(char * name, DWORD size);
-	virtual HRESULT __stdcall SetLength(ULONGLONG * length) { if (stream != NULL) return stream->SetLength(length); return CO_E_NOTINITIALIZED; }
+	virtual HRESULT __stdcall SetLength(ULONGLONG * length) {
+		if (stream != NULL) {
+			return stream->SetLength(length);
+		}
+		return CO_E_NOTINITIALIZED;
+	}
 	virtual HRESULT __stdcall SetParams(ExtStreamParams * desc);
 	virtual HRESULT __stdcall GetParams(ExtStreamParams * desc);
 	virtual HRESULT __stdcall AddRange(SilentRange * range);
@@ -125,7 +142,7 @@ struct CMRIFFFile {
 	char name[0x104];                  // 0x14 of the file
 };
 
-struct CWave {
+struct CWave : IWaveStream {
 	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
 	virtual ULONG __stdcall AddRef();
 	virtual ULONG __stdcall Release();
@@ -135,12 +152,42 @@ struct CWave {
 	virtual HRESULT __stdcall GetPosition(ULONGLONG * position);
 	virtual HRESULT __stdcall GetLength(ULONGLONG * length);
 	virtual HRESULT __stdcall GetName(char * name, DWORD size);
-	virtual HRESULT __stdcall SetLength(ULONGLONG * length) { if (reader != NULL) return reader->SetLength(length); return CO_E_NOTINITIALIZED; }
-	virtual HRESULT __stdcall SetParams(ExtStreamParams * desc) { if (reader != NULL) return reader->SetParams(desc); return CO_E_NOTINITIALIZED; }
-	virtual HRESULT __stdcall GetParams(ExtStreamParams * desc) { if (reader != NULL) return reader->GetParams(desc); return CO_E_NOTINITIALIZED; }
-	virtual HRESULT __stdcall AddRange(SilentRange * range) { if (reader != NULL) return reader->AddRange(range); return CO_E_NOTINITIALIZED; }
-	virtual HRESULT __stdcall RemoveRange(SilentRange * range) { if (reader != NULL) return reader->RemoveRange(range); return CO_E_NOTINITIALIZED; }
-	virtual HRESULT __stdcall GetStatus(DWORD * status) { if (reader != NULL) return reader->GetStatus(status); return CO_E_NOTINITIALIZED; }
+	virtual HRESULT __stdcall SetLength(ULONGLONG * length) {
+		if (reader != NULL) {
+			return reader->SetLength(length);
+		}
+		return CO_E_NOTINITIALIZED;
+	}
+	virtual HRESULT __stdcall SetParams(ExtStreamParams * desc) {
+		if (reader != NULL) {
+			return reader->SetParams(desc);
+		}
+		return CO_E_NOTINITIALIZED;
+	}
+	virtual HRESULT __stdcall GetParams(ExtStreamParams * desc) {
+		if (reader != NULL) {
+			return reader->GetParams(desc);
+		}
+		return CO_E_NOTINITIALIZED;
+	}
+	virtual HRESULT __stdcall AddRange(SilentRange * range) {
+		if (reader != NULL) {
+			return reader->AddRange(range);
+		}
+		return CO_E_NOTINITIALIZED;
+	}
+	virtual HRESULT __stdcall RemoveRange(SilentRange * range) {
+		if (reader != NULL) {
+			return reader->RemoveRange(range);
+		}
+		return CO_E_NOTINITIALIZED;
+	}
+	virtual HRESULT __stdcall GetStatus(DWORD * status) {
+		if (reader != NULL) {
+			return reader->GetStatus(status);
+		}
+		return CO_E_NOTINITIALIZED;
+	}
 	virtual HRESULT __stdcall Poll(DWORD timeout);
 	virtual HRESULT __stdcall Finish();
 	virtual HRESULT __stdcall SetRunning(DWORD start);

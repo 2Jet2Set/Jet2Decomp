@@ -144,7 +144,7 @@ void CTrickCounter::DrawListDefault(unsigned phase) {
 						this->vertices[2].v = g_hudDigitGlyphs[this->digits[i]].v1;
 						this->vertices[3].u = g_hudDigitGlyphs[this->digits[i]].u1;
 						this->vertices[3].v = g_hudDigitGlyphs[this->digits[i]].v1;
-						this->quad->WriteQuad(this->vertices, FALSE);
+						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 					}
 					this->label[0].colour = colour;
 					this->label[1].colour = colour;
@@ -158,7 +158,7 @@ void CTrickCounter::DrawListDefault(unsigned phase) {
 					this->label[2].y = g_hudGlyphSizes[eHUDGLYPH_TRICKS][1] + this->label[0].y;
 					this->label[3].x = this->label[1].x;
 					this->label[3].y = this->label[2].y;
-					this->quad->WriteQuad(this->label, FALSE);
+					this->quad->WriteQuad(this->label, eQUADSOURCE_FOURCORNERS);
 					this->saved = this->quad->EndBatch();
 					this->quad->SetDepth(1.4f, 0.0f);
 					this->quad->DrawQuads(this->saved);

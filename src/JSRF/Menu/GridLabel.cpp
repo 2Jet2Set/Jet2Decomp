@@ -57,7 +57,7 @@ void CGridLabel::DrawListDefault(unsigned phase) {
 			PushMatrix();
 			TranslateCoord(&this->playerPositions[this->player + 4]);
 			menu->GetCellVTexMatrix(cursor->GetCell(), source.values);
-			this->cellLabel->entryList->SetTextureTransformKind(0, 7);
+			this->cellLabel->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_TEXCOORDS);
 			this->cellLabel->entryList->SetTextureTransform(0, source.values);
 			this->cellLabel->Draw(NULL, 0.0f);
 			this->cellLabel->entryList->ResetTextureTransform(0);

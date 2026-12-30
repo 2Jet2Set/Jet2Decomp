@@ -54,7 +54,7 @@ struct DeathWarpPlanes {
 
 // A member tested against the regions
 struct DeathWarpMember {
-	SegmentRecord                line;         // 0x00
+	CollisionSegment             line;         // 0x00
 	DeathWarpMember * *     prevNext;     // 0x30
 	DeathWarpMember *       next;         // 0x34
 	BOOL                        crossed;      // 0x38

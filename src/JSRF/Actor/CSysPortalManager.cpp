@@ -173,7 +173,7 @@ void CSysPortalManager::freePortal(Portal * portal) {
 // Status: matching
 // CPlayer keeps the member.
 PortalMember * CSysPortalManager::AddMember() {
-	PortalMember * member = (PortalMember *)operator new(sizeof(PortalMember));
+	PortalMember * member = new PortalMember;
 	member->crossed = FALSE;
 	member->next = NULL;
 	*this->membersTail = member;
@@ -190,7 +190,7 @@ void CSysPortalManager::RemoveMember(void * memberToUnlink) {
 	} else {
 		this->membersTail = member->prevNext;
 	}
-	operator delete(member);
+	delete member;
 }
 
 // Address: 0x0006F890

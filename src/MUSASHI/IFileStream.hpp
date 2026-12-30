@@ -18,6 +18,12 @@ enum {
 	STREAM_OPEN_THREAD = 8           // starts the thread that reads
 };
 
+// What GetStatus tells
+enum {
+	STREAM_STATUS_END = 1,           // the stream is at its end
+	STREAM_STATUS_PENDING = 2        // a request runs
+};
+
 struct __declspec(novtable) IFileStream {
 	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
 	virtual ULONG __stdcall AddRef() = 0;

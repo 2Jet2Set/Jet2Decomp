@@ -158,7 +158,7 @@ void CLogoScreen::DrawListDefault(unsigned phase) {
 	g_pMGameGLInterface->setClearColour(g_logoBgColours[logoIndex]);
 	g_pMGameGLInterface->clear(D3DCLEAR_TARGET);
 	this->quads->SetDepth(2.0f, 1.0f);
-	this->quads->AppendQuads(logoBuf, 1, 0);
+	this->quads->AppendQuads(logoBuf, 1, eQUADSOURCE_FOURCORNERS);
 	SET_LIGHTING(FALSE);
 	SET_TEXTURE(0, g_textureSlots.getTexIndex(texKey));
 	this->quads->DrawQuads(1);

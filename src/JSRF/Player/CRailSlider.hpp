@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/CRailSlider.hpp
-Declarations for the object at 0x000F3E60 (see RailModel.cpp): the action
+Declarations for the object at 0x000F3E60 (see CRailSlider.cpp): the action
 CRailSlider (vtable 0x001CF098), a model drawn at a place with a collider and
 a sound, derived from CActBase, that follows a rail of the stage. The object
 is complete (0x000F3E60-0x000F46AB).
@@ -27,7 +27,16 @@ struct RailWalker : PathWalker {
 	float distance; // 0x1C
 };
 struct CRailSlider : CActBase {
-	UINT                state;         // 0x44, the state: an index of g_railSliderStates
+	// The indices of g_railSliderStates
+	enum {
+		STATE_START,
+		STATE_LOOK_FOR_RAIL,
+		STATE_SLIDE,
+		STATE_BURST,
+		STATE_WAIT_FOR_DELETE
+	};
+
+	UINT                state;         // 0x44, STATE_
 	D3DVECTOR           position;      // 0x48
 	D3DVECTOR           target;        // 0x54, the search ahead, then the walker's place
 	int                 angle;         // 0x60
@@ -55,6 +64,7 @@ struct CRailSlider : CActBase {
 	void Slide();
 	void Burst();
 	void WaitForDelete();
+	void StartBurst();
 
 	void UpdateCollider();
 	void SearchRail();

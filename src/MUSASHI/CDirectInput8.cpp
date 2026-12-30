@@ -1,6 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CDirectInput8.cpp
-MUSASHI, 0x001667D0-0x00166C9F: the manager of the input wrapper (vtable 0x001E21A0), see
-CDirectInput8.hpp.
+DirectInput 8 on the Xbox, CDirectInput8 (CDirectInput8.hpp): its devices are the gamepads of the four ports.
 */
 
 #include "fold_CDirectInput8.h"
@@ -10,7 +9,6 @@ CDirectInput8.hpp.
 
 // Address: 0x001667D0
 // Status: matching
-// Release: the last reference deletes the object through the scalar deleting destructor.
 ULONG __stdcall CDirectInput8::Release() {
 	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
 		delete this;
@@ -21,8 +19,7 @@ ULONG __stdcall CDirectInput8::Release() {
 
 // Address: 0x00166800
 // Status: matching
-// Initialize: makes the four gamepads (one per port) for the DirectInput version 0x800 and
-// starts the XInput devices once. A failing allocation lets go of the ones made so far.
+// Makes the gamepads, and starts XInput once.
 HRESULT __stdcall CDirectInput8::Initialize(DWORD instance, DWORD version) {
 	HRESULT hr;
 	if (this->version != 0) {
@@ -63,10 +60,7 @@ HRESULT __stdcall CDirectInput8::Initialize(DWORD instance, DWORD version) {
 
 // Address: 0x00166940
 // Status: matching
-// CreateDevice: hands out the controller of an id that this manager made (the port is the id's
-// index minus one), with a reference. The third argument (the outer object of DirectInput's
-// CreateDevice) is not used; `ret 0x10` shows it. The port local is kept in a register across
-// the AddRef call as in the original.
+// The id is the one that EnumDevices gave the gamepad.
 HRESULT __stdcall CDirectInput8::CreateDevice(REFGUID rguid, IDirectInputDevice8 * * out, IUnknown * outer) {
 	const GamepadId * id = (const GamepadId *)&rguid;
 	if (this->version != 0) {
@@ -75,7 +69,7 @@ HRESULT __stdcall CDirectInput8::CreateDevice(REFGUID rguid, IDirectInputDevice8
 			CGamepad * controller = this->gamepads[port];
 			if (controller != NULL) {
 				controller->AddRef();
-				*out = (IDirectInputDevice8 *)this->gamepads[port];
+				*out = this->gamepads[port];
 				return S_OK;
 			}
 		}
@@ -86,10 +80,8 @@ HRESULT __stdcall CDirectInput8::CreateDevice(REFGUID rguid, IDirectInputDevice8
 
 // Address: 0x001669A0
 // Status: matching
-// EnumDevices: calls back with the description of each controller of the connected gamepads (all
-// four when bit 0 of flags is clear), initializing it first when it was not yet; a controller that
-// cannot be initialized because it is gone is skipped. The argument checks nest (their failures
-// are laid out at the end), the id is cleared with memset, and the gamepads are indexed by port.
+// Every port has its gamepad, but DIEDFL_ATTACHEDONLY passes over the empty ones. A gamepad is opened when it wasn't yet,
+// and one that is gone by then is passed over too.
 HRESULT __stdcall CDirectInput8::EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK callback, void * ref, DWORD flags) {
 	DIDEVICEINSTANCE instance;
 	DWORD insertions;
@@ -122,7 +114,7 @@ HRESULT __stdcall CDirectInput8::EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK
 					}
 					if (hr >= 0) {
 						more = callback(&instance, ref);
-					} else if (hr == DIERR_NOTINITIALIZED || hr == (HRESULT)0x8007048F) {
+					} else if (hr == DIERR_NOTINITIALIZED || hr == HRESULT_FROM_WIN32(ERROR_DEVICE_NOT_CONNECTED)) {
 						hr = 1;
 					}
 					if (hr < 0 || more == 0) {
@@ -140,8 +132,8 @@ HRESULT __stdcall CDirectInput8::EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK
 
 // Address: 0x00166B40
 // Status: matching
-// Not implemented (five arguments).
-HRESULT __stdcall CDirectInput8::EnumDevicesBySemantics(const char * userName, DIACTIONFORMAT * format, void * callback, void * ref, DWORD flags) {
+HRESULT __stdcall CDirectInput8::EnumDevicesBySemantics(const char * userName, DIACTIONFORMAT * format, void * callback,
+		void * ref, DWORD flags) {
 	return E_NOTIMPL;
 }
 
@@ -158,7 +150,6 @@ CDirectInput8::CDirectInput8(IUnknown * outer)
 
 // Address: 0x00166B50
 // Status: matching
-// Lets go of the gamepads and the outer object and counts the object down.
 CDirectInput8::~CDirectInput8() {
 	for (int i = 0; i < 4; i++) {
 		if (this->gamepads[i] != NULL) {
@@ -175,9 +166,6 @@ CDirectInput8::~CDirectInput8() {
 
 // Address: 0x00166BA0
 // Status: matching
-// QueryInterface: IUnknown and the interface of the manager give the object itself; anything
-// else goes to the outer object. One result variable and a single return (docs/compiler.md,
-// IsSameIID).
 HRESULT __stdcall CDirectInput8::QueryInterface(REFIID riid, void * * out) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IDirectInput8)) {
@@ -195,20 +183,18 @@ HRESULT __stdcall CDirectInput8::QueryInterface(REFIID riid, void * * out) {
 
 // Address: 0x00166C80
 // Status: matching
-// CDirectInput8::`scalar_deleting_destructor', generated with the vtable (calls the destructor).
 
 // Address: 0x00265188
 UINT g_directInputCount = 0;
 
-// The server lock count beside the object count; the factory's LockServer counts in g_directInputLockCount.
+// LockServer counts in g_directInputLockCount; nothing uses this one.
 // Address: 0x0026518C
 LONG g_directInputServerLocks = 0;
 
 // Address: 0x00265190
 BOOL g_initDevicesDone = 0;
 
-// DirectInput's effect and object GUIDs, which the effect creators of the device object and the data format below read,
-// and the wrapper's own ids.
+// GUIDs of dinput.h, and the ids of the classes here
 // Address: 0x001E20B8
 extern const IID GUID_Spring = { 0x13541c27, 0x8e33, 0x11d0, { 0x9a, 0xd0, 0x0, 0xa0, 0xc9, 0xa0, 0x6e, 0x35 } };
 
@@ -240,7 +226,9 @@ extern const IID GUID_YAxis = { 0xa36d02e1, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 
 extern const IID GUID_XAxis = { 0xa36d02e0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } };
 
 // Address: 0x001E2158
-extern const IID IID_IDirectInputDevice8 = { 0x54d41080, 0xdc15, 0x4833, { 0xa4, 0x1b, 0x74, 0x8f, 0x73, 0xa3, 0x81, 0x79 } };
+extern const IID IID_IDirectInputDevice8 = {
+	0x54d41080, 0xdc15, 0x4833, { 0xa4, 0x1b, 0x74, 0x8f, 0x73, 0xa3, 0x81, 0x79 }
+};
 
 // Address: 0x001E2168
 extern const IID IID_IDirectInput8 = { 0xbf798030, 0x483a, 0x4da2, { 0xaa, 0x99, 0x5d, 0x64, 0xed, 0x36, 0x97, 0x0 } };
@@ -248,8 +236,7 @@ extern const IID IID_IDirectInput8 = { 0xbf798030, 0x483a, 0x4da2, { 0xaa, 0x99,
 // Address: 0x001E2178
 extern const IID CLSID_DirectInput8 = { 0x25e609e4, 0xb259, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x0, 0x0 } };
 
-// The objects of the joystick state that g_joystickDataFormat describes: a GUID, the offset in the state, the type and
-// the flags of each.
+// Where g_joystickDataFormat has the axes, the buttons and the pad in a DIJOYSTATE
 // Address: 0x0022EAA8
 DIOBJECTDATAFORMAT g_joystickObjectFormats[17] = {
 	{ &GUID_XAxis, DIJOFS_X, DIDFT_AXIS | DIDFT_MAKEINSTANCE(0), 0 },
@@ -272,4 +259,6 @@ DIOBJECTDATAFORMAT g_joystickObjectFormats[17] = {
 };
 
 // Address: 0x001E2188
-const DIDATAFORMAT g_joystickDataFormat = { sizeof(DIDATAFORMAT), sizeof(DIOBJECTDATAFORMAT), DIDF_ABSAXIS, sizeof(DIJOYSTATE), 17, g_joystickObjectFormats };
+const DIDATAFORMAT g_joystickDataFormat = {
+	sizeof(DIDATAFORMAT), sizeof(DIOBJECTDATAFORMAT), DIDF_ABSAXIS, sizeof(DIJOYSTATE), 17, g_joystickObjectFormats
+};

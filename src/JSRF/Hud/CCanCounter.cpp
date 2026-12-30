@@ -29,7 +29,7 @@ CCanCounter::CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->limit = owner->GetPlayerWord(ePLAYERWORD_CANSMAX);
 	this->player = owner->GetViewportIndex();
 	this->pending = 0;
-	g_drawFactory->CreateQuadBatch(0x14, 0, &this->quad);
+	g_drawFactory->CreateQuadBatch(20, 0, &this->quad);
 	for (int i = 0; i < 4; i++) {
 		this->vertices[i].colour = -1;
 		this->vertices[i].specular = 0xFFFFFF;
@@ -148,7 +148,7 @@ void CCanCounter::DrawListDefault(unsigned phase) {
 						this->vertices[2].v = g_hudDigitGlyphs[this->digits[i]].v1;
 						this->vertices[3].u = g_hudDigitGlyphs[this->digits[i]].u1;
 						this->vertices[3].v = g_hudDigitGlyphs[this->digits[i]].v1;
-						this->quad->WriteQuad(this->vertices, FALSE);
+						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 					}
 					this->quad->SetDepth(1.4f, 0.0f);
 					this->saved = this->quad->EndBatch();

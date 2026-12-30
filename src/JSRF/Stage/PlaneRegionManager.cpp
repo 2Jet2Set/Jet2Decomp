@@ -35,7 +35,7 @@ void CSysPlaneRegionManager::freePlaneRegion(void * regionToFree) {
 // Status: matching
 // Adds a member; a CPlayer keeps one.
 PlaneRegionMember * CSysPlaneRegionManager::AddMember() {
-	PlaneRegionMember * member = (PlaneRegionMember *)operator new(sizeof(PlaneRegionMember));
+	PlaneRegionMember * member = new PlaneRegionMember;
 	member->next = NULL;
 	*this->membersTail = member;
 	member->prevNext = this->membersTail;
@@ -53,7 +53,7 @@ void CSysPlaneRegionManager::RemoveMember(void * memberToRemove) {
 	} else {
 		this->membersTail = member->prevNext;
 	}
-	operator delete(member);
+	delete member;
 }
 
 // Address: 0x000657E0

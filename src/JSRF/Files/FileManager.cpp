@@ -577,34 +577,6 @@ void FileManager::CopyTagToImage(UINT size, UINT gang) {
 	}
 }
 
-// Cases 5 and 8 of readMarkPressOrTex: copy the tag just read into the combined image and step to the next size or gang.
-// They are inlined in both arms of the custom-tag test: the standard arm keeps the code, and the custom arm is a stub
-// that jumps back into it.
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the body written out in both arms takes the helper's copy out of the fold)
-static __forceinline void copyTagStepSize(FileManager * self) {
-	self->CopyTagToImage(self->tagSize, self->tagGangOrPlayer);
-	self->tagReadState = 4;
-	self->tagSize++;
-	if (self->tagSize >= 4) {
-		self->tagSize = 0;
-		self->tagGangOrPlayer++;
-		if (self->tagGangOrPlayer >= 4) {
-			self->tagGangOrPlayer = 0;
-			self->tagSize = 4;
-			self->tagReadState = 6;
-		}
-	}
-}
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the body written out in both arms takes the helper's copy out of the fold)
-static __forceinline void copyTagStepGang(FileManager * self) {
-	self->CopyTagToImage(self->tagSize, self->tagGangOrPlayer);
-	self->tagReadState = 7;
-	self->tagGangOrPlayer++;
-	if (self->tagGangOrPlayer >= 4) {
-		self->tagReadState = 9;
-	}
-}
-
 // Address: 0x0002DBE0
 // Status: matching
 // Reads the graffiti press (or tex) images: for each tag size and gang or
@@ -666,9 +638,31 @@ BOOL FileManager::readMarkPressOrTex() {
 			if (!this->FinishRead()) {
 				return FALSE;
 			}
-			copyTagStepSize(this);
+			this->CopyTagToImage(this->tagSize, this->tagGangOrPlayer);
+			this->tagReadState = eREADMARKPRESSORTEXPROGRESS_READTAG;
+			this->tagSize++;
+			if (this->tagSize >= 4) {
+				this->tagSize = 0;
+				this->tagGangOrPlayer++;
+				if (this->tagGangOrPlayer >= 4) {
+					this->tagGangOrPlayer = 0;
+					this->tagSize = 4;
+					this->tagReadState = eREADMARKPRESSORTEXPROGRESS_WRITECOMBINED;
+				}
+			}
 		} else {
-			copyTagStepSize(this);
+			this->CopyTagToImage(this->tagSize, this->tagGangOrPlayer);
+			this->tagReadState = eREADMARKPRESSORTEXPROGRESS_READTAG;
+			this->tagSize++;
+			if (this->tagSize >= 4) {
+				this->tagSize = 0;
+				this->tagGangOrPlayer++;
+				if (this->tagGangOrPlayer >= 4) {
+					this->tagGangOrPlayer = 0;
+					this->tagSize = 4;
+					this->tagReadState = eREADMARKPRESSORTEXPROGRESS_WRITECOMBINED;
+				}
+			}
 		}
 		break;
 	case eREADMARKPRESSORTEXPROGRESS_WRITECOMBINED:
@@ -701,9 +695,19 @@ BOOL FileManager::readMarkPressOrTex() {
 			if (!this->FinishRead()) {
 				return FALSE;
 			}
-			copyTagStepGang(this);
+			this->CopyTagToImage(this->tagSize, this->tagGangOrPlayer);
+			this->tagReadState = eREADMARKPRESSORTEXPROGRESS_READTAGXL;
+			this->tagGangOrPlayer++;
+			if (this->tagGangOrPlayer >= 4) {
+				this->tagReadState = eREADMARKPRESSORTEXPROGRESS_WRITECOMBINEDXL;
+			}
 		} else {
-			copyTagStepGang(this);
+			this->CopyTagToImage(this->tagSize, this->tagGangOrPlayer);
+			this->tagReadState = eREADMARKPRESSORTEXPROGRESS_READTAGXL;
+			this->tagGangOrPlayer++;
+			if (this->tagGangOrPlayer >= 4) {
+				this->tagReadState = eREADMARKPRESSORTEXPROGRESS_WRITECOMBINEDXL;
+			}
 		}
 		break;
 	case eREADMARKPRESSORTEXPROGRESS_WRITECOMBINEDXL:

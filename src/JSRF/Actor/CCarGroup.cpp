@@ -199,12 +199,6 @@ void CCarGroup::PointOnTrackAt(int lane, float distance, D3DVECTOR * out) {
 	this->PointOnTrack(lane, distance, out);
 }
 
-// Reads a member into the x87 stack first, which VC7 would otherwise order by its numbering of the reads before the
-// sum (MoveAlongTrack).
-// Quality: stand-in (a volatile read where the original reads or stores something more before the first call, or
-// renumbers through a construct without code; plain or parenthesised reads load lookAhead first)
-static inline float readFloat(float & x) { return *(volatile float *)&x; }
-
 // Address: 0x000B46E0
 // Status: matching
 // Moves a car along the track: it stands midway between the track points at its distance and one step ahead,
@@ -213,11 +207,13 @@ void CCarGroup::MoveAlongTrack(CTrackCar * child) {
 	D3DVECTOR a;
 	D3DVECTOR b;
 	D3DVECTOR d;
+	D3DVECTOR * position = &child->position;
+	int * angles = child->angles;
 	this->PointOnTrack(child->drive.lane, child->drive.distance, &a);
 	if (child->drive.lookAhead == 0.0f) {
 		child->drive.lookAhead = 1.0f;
 	}
-	this->PointOnTrack(child->drive.lane, readFloat(child->drive.distance) + child->drive.lookAhead, &b);
+	this->PointOnTrack(child->drive.lane, child->drive.distance + child->drive.lookAhead, &b);
 	d.x = b.x - a.x;
 	d.y = b.y - a.y;
 	d.z = b.z - a.z;
@@ -234,24 +230,24 @@ void CCarGroup::MoveAlongTrack(CTrackCar * child) {
 		if (child->drive.lookAhead < 0.0f) {
 			child->drive.lookAhead = 0.0f;
 		}
-		this->PointOnTrack(child->drive.lane, child->drive.lookAhead + readFloat(child->drive.distance), &b);
+		this->PointOnTrack(child->drive.lane, child->drive.lookAhead + child->drive.distance, &b);
 		d.x = b.x - a.x;
 		d.y = b.y - a.y;
 		d.z = b.z - a.z;
 		vNorm(&d);
 	}
-	int heading = child->angles[1];
-	child->position.x = (a.x + b.x) * 0.5f;
-	child->position.y = (a.y + b.y) * 0.5f;
-	child->position.z = (a.z + b.z) * 0.5f;
-	child->angles[1] = ATan((d.x * -1.0f), (d.z * -1.0f));
+	int heading = angles[1];
+	position->x = (a.x + b.x) * 0.5f;
+	position->y = (a.y + b.y) * 0.5f;
+	position->z = (a.z + b.z) * 0.5f;
+	angles[1] = ATan((d.x * -1.0f), (d.z * -1.0f));
 	if (b.y != a.y) {
-		child->angles[0] = ATan(b.y - a.y, child->drive.length);
+		angles[0] = ATan(b.y - a.y, child->drive.length);
 	}
 	if (child->drive.flags & CarDrive::NEW) {
 		heading = child->angles[1];
 	}
-	if (heading == child->angles[1]) {
+	if (heading == angles[1]) {
 		if (child->partAngles[1][2] > 0) {
 			child->partAngles[1][2] -= (int)(child->spec.speed * 182.04445f);
 			if (child->partAngles[1][2] <= 0) {
@@ -264,18 +260,18 @@ void CCarGroup::MoveAlongTrack(CTrackCar * child) {
 			}
 		}
 	} else {
-		float degrees = (float)(heading - child->angles[1]) * 0.0054931640625f;
+		float degrees = (float)(heading - angles[1]) * 0.0054931640625f;
 		degrees = degrees * 0.008333334f;
 		child->partAngles[1][2] += (int)(degrees * (child->spec.speed * 0.75f) * 182.04445f);
 	}
 	this->PointOnTrack(child->drive.lane, child->drive.lookAhead * 3.0f + child->drive.distance, &b);
-	d.x = b.x - child->position.x;
-	d.y = b.y - child->position.y;
-	d.z = b.z - child->position.z;
-	child->partAngles[0][1] = ATan(d.x * -1.0f, d.z * -1.0f) - child->angles[1];
-	child->position.x = this->spec.position.x + child->position.x;
-	child->position.y = this->spec.position.y + child->position.y;
-	child->position.z = this->spec.position.z + child->position.z;
+	d.x = b.x - position->x;
+	d.y = b.y - position->y;
+	d.z = b.z - position->z;
+	child->partAngles[0][1] = ATan(d.x * -1.0f, d.z * -1.0f) - angles[1];
+	position->x = this->spec.position.x + position->x;
+	position->y = this->spec.position.y + position->y;
+	position->z = this->spec.position.z + position->z;
 }
 
 // out = from * (1 - t) + to * t. Without the parentheses the products are taken in the other order.

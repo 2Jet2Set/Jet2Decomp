@@ -55,7 +55,7 @@ static ScreenVertex g_beamScreenCorners[4] = {
 void CLightBeams::Draw(unsigned phase) {
 	if (phase == eDRAWPHASE_OPAQUE3) {
 		this->buffer->SetDepth(1.0f, 1.0f);
-		this->buffer->AppendQuads(g_beamScreenCorners, 1, 0);
+		this->buffer->AppendQuads(g_beamScreenCorners, 1, eQUADSOURCE_FOURCORNERS);
 		CMissionMember * first = this->owner->firstMember;
 		CSearchLight * node = static_cast<CSearchLight *>(first);
 		CActBase * player = g_lpActMan->GetAction(eACTID_PLAYER_MIN);

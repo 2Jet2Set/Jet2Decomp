@@ -1,7 +1,6 @@
 /* JSRF Decompilation: MUSASHI/CDeviceObject.hpp
-The description of one object (a button or an axis) of a device of the input wrapper (vtable 0x001E1FE4, 0x150
-bytes, DeviceObject): the device (CInputDevice) makes one per object that its lower device enumerates and keeps
-them in its third list. */
+A button or an axis of an input device: its description and its state. CInputDevice makes one for each object that its lower
+device enumerates. */
 
 #ifndef CDEVICEOBJECT_HPP
 #define CDEVICEOBJECT_HPP
@@ -10,25 +9,35 @@ them in its third list. */
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
-struct CDeviceObject {
-	// IUnknown (AddRef is the shared library body 0x00177FE0, defined in DeviceObject.cpp as the same code)
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00165450
+struct __declspec(novtable) IDeviceObject {
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
+	virtual ULONG __stdcall AddRef() = 0;
+	virtual ULONG __stdcall Release() = 0;
+	virtual HRESULT __stdcall SetDescription(const DIDEVICEOBJECTINSTANCE * description) = 0;
+	virtual HRESULT __stdcall GetState(DWORD * first, DWORD * second) = 0;
+	virtual HRESULT __stdcall CopyName(char * name, UINT size) = 0;
+	virtual HRESULT __stdcall SetState(DWORD first, DWORD second) = 0;
+	virtual HRESULT __stdcall GetDescription(DIDEVICEOBJECTINSTANCE * description) = 0;
+};
+
+struct CDeviceObject : public IDeviceObject {
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
 	virtual ULONG __stdcall AddRef();
-	virtual ULONG __stdcall Release();                                               // folded into the next class's 0x00165570
+	virtual ULONG __stdcall Release();
 	virtual HRESULT __stdcall SetDescription(const DIDEVICEOBJECTINSTANCE * description);
 	virtual HRESULT __stdcall GetState(DWORD * first, DWORD * second);
 	virtual HRESULT __stdcall CopyName(char * name, UINT size);
 	virtual HRESULT __stdcall SetState(DWORD first, DWORD second);
 	virtual HRESULT __stdcall GetDescription(DIDEVICEOBJECTINSTANCE * description);
-	virtual ~CDeviceObject();                                                         // 0x00165530 scalar deleting destructor
+	virtual ~CDeviceObject();
 
-	CDeviceObject(IUnknown * owner);                                                  // 0x001654E0
+	CDeviceObject(IUnknown * owner);
 
-	IUnknown * owner;                      // 0x04 the object it was made for, AddRef'ed
+	IUnknown * owner;                      // 0x04 the device
 	ULONG refCnt;                          // 0x08
-	DWORD state;                           // 0x0C, the first word of GetState and SetState
+	DWORD state;                           // 0x0C the first word of GetState and SetState
 	DWORD held;                            // 0x10
-	DIDEVICEOBJECTINSTANCE instance;       // 0x14 the description (0x13C bytes)
+	DIDEVICEOBJECTINSTANCE instance;       // 0x14
 };
 
 #endif

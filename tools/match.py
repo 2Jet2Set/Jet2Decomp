@@ -100,6 +100,10 @@ DEFAULT_FLAGS = {'.cpp': paths.CONFIG['compiler']['flags_cpp'].split(),
                  '.asm': ['/c', '/coff', '/Cx']}
 # What the game's project adds to every C and C++ unit under src/JSRF, whatever else the unit sets.
 GAME_FLAGS = paths.CONFIG['compiler']['flags_game'].split()
+# MUSASHI's libraries with flags of their own (docs/building.md, "Flags")
+LIBRARY_FLAGS = {**dict.fromkeys(('input', 'dinput', 'sound', 'riff', 'memstream', 'stream', 'event', 'thread'),
+                                 ['/Ogityb2', '/GF', '/GX', '/Gy']),
+                 'curves': ['/Ogityb1', '/GF', '/Gy']}
 # Absolute symbols the CRT defines; a relocation against them carries the value itself.
 KNOWN_ABSOLUTE = {'__tls_array': 4, '__except_list': 0}
 DATA_START = 0x18CB40   # below this an address note means code
@@ -147,7 +151,7 @@ def collect_units(src, patterns):
         text = path.read_text(encoding='utf-8', errors='replace')
         head = '\n'.join(text.splitlines()[:20])
         m = FLAGS.search(head)
-        flags = m.group(1).split() if m else list(DEFAULT_FLAGS[path.suffix.lower()])
+        flags = m.group(1).split() if m else list(LIBRARY_FLAGS.get(link.library(rel)) or DEFAULT_FLAGS[path.suffix.lower()])
         if rel.startswith('JSRF/') and path.suffix.lower() != '.asm':
             flags += GAME_FLAGS
         h = PCH.search(head)

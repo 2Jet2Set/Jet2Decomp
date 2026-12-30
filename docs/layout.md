@@ -31,7 +31,8 @@ Signs to read an object by:
   operands). A sibling class that calls a member where another writes the lines out shows it (0x3E230 against
   0x41400). A destructor that repeats lines found in other members called an inline member defined behind it
   (stopSound), and a call written out by hand in a function that should wait is an `inline` member defined behind it
-  (0x827B0's two arctangents). A plain store in a late constructor may be a setter (0x3E5F0, `setColour`).
+  (0x827B0's two arctangents). A plain store in a late constructor may be a setter (0x3E5F0, `setColour`;
+  0x1067A0, whose file reads constructor, destructor, Exec, Draw, small members once `SetColour` is one of them).
 - **A late member that only allocates.** `new T`, where T's constructor is written by the compiler, makes the caller
   wait.
 - **`??_G` last although its constructor is first.** Its destructor is itself waiting. A constructor and destructor
@@ -63,8 +64,7 @@ The compiler's front end hands the back end the function bodies in one order:
   out-of-class `inline` sits at its definition.
 - The `??_G` of a class with a virtual destructor sits right behind the first constructor or destructor of its class
   that has a body. One written in the class counts, whether it's used or not, and puts `??_G` at the class, ahead of
-  the `.cpp`. CTargetMarker's action constructor, unused but written in the class as CExplosion's is, holds `??_G`
-  behind the destructor its `.cpp` defines first. A destructor defined first in the `.cpp` with nothing in the class
+  the `.cpp`. A destructor defined first in the `.cpp` with nothing in the class
   keeps `??_G` in place, and an unused constructor written in the class sends `??_G` to the waiting list, where it waits
   for the `.cpp`'s destructor. MUSASHI's factories define `CreateInstance` and `LockServer` inline below the class for
   the same reason: in the class body they come out ahead of `??_G`.
@@ -83,10 +83,8 @@ The compiler's front end hands the back end the function bodies in one order:
   IBufferedFile, whose slots are the first ten of CWindowedStream's.
 - The `??_G` of a class without a virtual destructor sits behind the first parsed function that deletes one, and
   `this->~T(); operator delete(this);` counts the same (CDrawFactory::Release). A deleter that is compiled waits a pass
-  for that `??_G` wherever it stands, so what keeps a `Release` or a factory in place is a deleter the object never
-  compiles. MUSASHI's graphics classes each have an inline `DeleteThis` that nothing calls for exactly this reason. A
-  virtual destructor would place `??_G` too, but it adds a vtable slot, and the vtables are full. Bases nothing deletes
-  (CShadowVolumeList, CLineBuffer, CPointBuffer) need none.
+  for that `??_G` wherever it stands. A virtual destructor would place `??_G` too, but it adds a vtable slot, and the
+  vtables of MUSASHI's graphics classes are full.
 - An inline member defined ahead of its caller is also emitted out of line, whether it's in the class or the `.cpp`,
   and so are `__forceinline` and `static __forceinline` ones. That unreferenced COMDAT takes a place in the linker's
   sort for the whole image ([The fold](#the-fold)). Defined behind its caller, the caller waits for it instead.
@@ -98,20 +96,23 @@ The compiler's front end hands the back end the function bodies in one order:
 - The two groups of adjustor thunks in CMGameSound8 come out in an order set by the lengths of the paths given to the
   compiler, which is why every unit is built from the build drive
   ([The build drive](building.md#the-build-drive)).
+  The place of a type ahead of the class counts as well: with the enum `SOUND_STATE_*` in SoundCreationEntry.hpp every
+  function matches, but `QueryInterface`'s thunk goes ahead of `AddRef`'s; in ISoundSystem.hpp the order is the
+  original's. Only a comparison of the objects shows it.
 
 Placement `operator new(size_t, void *)` (`??2@YAPAXIPAX@Z`, which every `_Construct` calls) decides the order of the
-vector helpers in Controller, CSoundBuffer, CMGameInput8, Thread and SoundManager. Placed at the end of the front end's
-list, it puts every one of them in place. In Controller and SoundBufferPlayback a `std::list`'s `_Buynode` asks for it
-four waves ahead of the vector's `_Construct`, so `_Construct` doesn't wait. In CMGameInput8, which has no list,
-placement new is the last entry of the list, behind every `_Construct`. Its place isn't moved by defining it at the end,
-`__forceinline`, `static`, `throw()`, `/Ob2`, `/Zi`, `/Gm`, an STL precompiled header or the 9210 and 9466 compilers.
-The headers are Dinkumware 3.10; the older 3.09 set breaks matching functions in all three units.
+vector helpers in the objects that hold a vector. In MUSASHI's sound, thread and input libraries a precompiled header
+with the vector and the string in it gives the order ([Under a precompiled header](#under-a-precompiled-header)). In
+CMGameInput8 it doesn't: placement new stands there at the end of the front end's list, behind every `_Construct`, and
+PlacementNew.h stands in for what put it there. Its place isn't moved by defining it at the end, `__forceinline`,
+`static`, `throw()`, `/Ob2`, `/Zi`, `/Gm` or the 9210 and 9466 compilers. The headers are Dinkumware 3.10; the older
+3.09 set breaks matching functions.
 
 ## The back end's walk
 
 1. A function is compiled at its place if every function of the unit that its body refers to is already compiled.
-   Otherwise it waits. References are the source's: a call that was inlined or optimized away still counts, and a call
-   inside `__asm` doesn't.
+   Otherwise it waits. References are the source's: a call that was inlined or optimized away still counts, and so does
+   one inside `__asm`. Only a unit built without `/Og` keeps every function in its place.
 2. At the end of the unit the waiting functions are passed over in order, again and again, and each is compiled when it
    is ready. A member comes out in the pass after its last callee, and a callee that stands behind it in the list costs
    one pass more.
@@ -139,7 +140,7 @@ The form of a call can move the order without changing a byte:
 - `*(v.begin() + i)` doesn't wait for `operator[]` (0x169E90).
 - `it++` waits a pass longer than `++it` (CMGameInput8).
 - A loop over a const list names `begin() const`, which pulls the const iterator's constructor into the second wave and
-  readies every walker a pass sooner. RiffReader's const enumeration at 0x174060 puts `erase` (0x1741E0) behind the
+  readies every walker a pass sooner. CRiffChunk's const enumeration at 0x174060 puts `erase` (0x1741E0) behind the
   walkers.
 - `iterator it(NULL)` costs that pass again, and `iterator it;` costs nothing (0x174760).
 - A static inline helper defined behind its first user makes that user wait.
@@ -148,12 +149,13 @@ Padding a unit with unused declarations after its includes moves no function.
 
 ## What follows from the rule
 
-- **A forward call proves an object edge.** A caller never lies below a callee of its own object. The exceptions are
-  calls inside `__asm` (MMatrix's `RotateCoord`), `??_G` ahead of an inline destructor, and a call bound to a different
-  declaration. D3D declares its API globally in `d3d8.h` and defines it in `namespace D3D`, so a call to a function
-  defined further down finds only the global declaration and doesn't wait (`D3DDevice_Reset`, `SetRenderTarget` and
-  `SetViewport`, as in the XDK's d3dbase.obj). Repeating the declaration inside the namespace would make them wait. Any
-  library that defines `extern "C"` entry points inside a namespace behaves this way.
+- **A forward call proves an object edge.** A caller never lies below a callee of its own object. RotateCoord (0x1BAC50)
+  calls RotateX, RotateY and RotateZ (0x1BB2E0 to 0x1BB380) in its `__asm`, so MUSASHI's matrix library is two objects.
+  The exceptions are `??_G` ahead of an inline destructor and a call bound to a different declaration. D3D declares its
+  API globally in `d3d8.h` and defines it in `namespace D3D`, so a call to a function defined further down finds only
+  the global declaration and doesn't wait (`D3DDevice_Reset`, `SetRenderTarget` and `SetViewport`, as in the XDK's
+  d3dbase.obj). Repeating the declaration inside the namespace would make them wait. Any library that defines `extern
+  "C"` entry points inside a namespace behaves this way.
 - **A backward call proves an edge** when the caller neither expands a small callee nor knows its registers, because it
   hasn't seen it compiled. The curves are three objects for this reason: the cubic curve's constructor calls its base's
   constructor 0x15F1C0 as a function it hasn't seen, so objects start at 0x15F1F0 and 0x15F390.
@@ -173,10 +175,10 @@ Padding a unit with unused declarations after its includes moves no function.
   g_stageRegions keeps ~CStageRegions's that way. A derived class that is only declared, or whose bodies stand unused in
   a header, doesn't count. ~CPeople (0xC2470) and ~CModel (0x48180) are expanded and kept in objects that show no such
   use, so these are built with `/Ob2`, where a plain destructor is expanded and kept.
-- Under `/Ob2` (MUSASHI's sound and input library) a plain destructor is expanded in `??_G`, and the link throws its
-  own copy away, so only the order shows it. Compiled at its place and first to store the vtable, it puts `??_G` right
-  behind it (0x176D30). Behind the constructor, it makes `??_G` wait a pass (0x1655A0, 0x166CA0). In the class or
-  `inline` it's expanded too, under either flag, while it's short enough ([Inline
+- Under `/Ob2` (MUSASHI's libraries but graphics and curves) a plain destructor is expanded in `??_G`, and the link
+  throws its own copy away, so only the order shows it. Compiled at its place and first to store the vtable, it puts
+  `??_G` right behind it (0x176D30). Behind the constructor, it makes `??_G` wait a pass (0x163410, 0x164C00, 0x1655A0,
+  0x166CA0). In the class or `inline` it's expanded too, under either flag, while it's short enough ([Inline
   expansion](compiler.md#inline-expansion)), and leaves no copy (the factories', 0x167E70 and 0x176150). A longer one is
   compiled behind `??_G`, which calls it.
 - A destructor defined right behind the constructor waits for the `??_G` that calls it, and comes out where the image
@@ -205,7 +207,7 @@ Padding a unit with unused declarations after its includes moves no function.
   last (0xCD890). A kept empty destructor behind a waiting function was written by the compiler behind the first
   function that stores the vtable (0xE7EB0).
 - A class defined in the `.cpp` ahead of the object's own members puts its vtable out ahead of all the code, in
-  definition order. MGameGL.cpp defines its surface classes ahead of their methods for this reason.
+  definition order. CSurface.cpp defines its surface classes ahead of their methods for this reason.
 
 ## Fixing an object's order
 
@@ -271,11 +273,12 @@ What shows a cut:
   calls nothing behind the last block starts the next object (0xDF1F0).
 - A caller below its callee, or a caller treating a callee as one it hasn't seen.
 - Identical code that doesn't merge inside the range.
-- An order one file can't give. CStreamSound is two objects cut at 0x1710E0: the three members that use the block
-  vector (0x170D10, 0x170D60, 0x171030) are the waiting tail of the first.
+- An order one file can't give. LoadEffectsImage (0x168130) calls DirectSound's methods, inline functions of the
+  precompiled header, so in the file of CMGameSound8 it would come out behind the members that name none (0x168230 to
+  0x168310), and in the factory's ahead of them. It lies between the two objects as one of its own.
 - Table strings behind another run of function constants (FileManager's readers, and CRI's adx_tlk2, adx_inis, adx_baif,
   adx_bwav, adx_bsps, lsc_crs, lsc_err, lsc_svr, mw_rnatm and sj_utl).
-- Interface ids right behind one vtable (RiffReader, Event, Thread).
+- Interface ids right behind one vtable (CMRIFFFile, Event, Thread).
 
 What shows one object:
 
@@ -295,10 +298,23 @@ What shows one object:
   the manager's slots).
 
 Joining a cut that isn't proven changes no byte (measured on 30 pairs that compile as one), so bytes don't decide a cut.
-MGameGL.cpp, DeviceLights and GraphicsInitialize are three objects: MGameGL and DeviceLights call GraphicsInitialize's
-functions forward (calculatePerformance, resetPerfCounters and GetTransposedCurrentMatrix, at 0x14D097, 0x14DBE6 and
-0x1533A4). Joined, they still match in every function, but CreateSurface, the first deleter of the surfaces, waits a
-pass for their `??_G` and comes out behind getTransform, where the image ends MGameGL at 0x152DE0.
+
+MUSASHI's graphics library has an object for each class, which ends in the member of the factory that makes the class or
+in the class's `Release`. The drawing objects (0x156D60 to 0x15EB70) are 21 of them, and the linker by itself gives
+their order: linked from a library with a root that names only CreateDrawFactory, they load as the image has them.
+CDrawFactory's vtable brings the seven classes in the reverse of their `Create` slots, then `Setup`; `Setup`'s object
+brings the interface ids, an object without code; and the classes' vtables bring the derived classes' own slots, whose
+objects therefore lie behind `Setup` in the order of the classes (CTextQuadDraw to CBufferEntryListMesh).
+
+The graphics object (0x14CDB0 to 0x1564A0) is 21 objects, and they load as the image has them from MGameGLCreate alone.
+CMGameGL's 122 slots, read from the last one back, name the frame's object first (0x1E0), then the buffers (WrapBuffers,
+0x1D8), the vertex shader (0x1D4), the textures (0x1D0), the light of the scene (0x1CC), the texture stages (0x1C8), the
+render states (0x1C4), the materials (0x1BC), the points (0x1B4), the stencil (0x1A0), the font (0xF4), the gamma ramp
+(0xF0), the surfaces (0xE8), the light object (0xE4), the pixel shader (0xE0), the view volume (0xA4) and the projection
+(0x94). So CreateBuffers (0xD8) and CreateVertexShader (0xDC) come early, because a later slot of their object is named
+ahead of them. Slot 0xEC, folded into 0x167CB0, is in the surfaces' object or ahead of it: defined in DeviceSetup.cpp it
+loads that object six places early. The data agrees: each object's `.data` and `.bss` lie in the same order
+([`.bss` and commons](#bss-and-commons)), and g_minusOne (0x22E608) is the end of MMath's.
 
 ## The fold
 
@@ -359,9 +375,9 @@ top.
 What that means for a run of twins: the entries below a crossing receive a descending stream from just under the
 previous crossing, lowest slots first. A run's front is made of the heads of those streams, so a keeper is usually the
 highest twin below some boundary, and rarely the array's first. A stream swapped at two levels comes back in ascending
-order. The keepers read off the image therefore give the crossings: MGameGL's seven keepers from 0x14D080 to 0x1532F0
-all agree on a crossing between indexes 6150 and 6254, and 0xAECC0 and 0xAEE80 put another at 2621 to 2631, 0xB3DE0 at
-2675 to 2705.
+order. The keepers read off the image therefore give the crossings: the graphics objects' seven keepers from 0x14D080 to
+0x1532F0 all agree on a crossing between indexes 6150 and 6254, and 0xAECC0 and 0xAEE80 put another at 2621 to 2631,
+0xB3DE0 at 2675 to 2705.
 
 A partition only asks whether an entry is at most its pivot, so a range can be solved on its own. An entry whose key is
 inside the interval a range was handed, and which stands in that range's span, stays on its side of every pivot above,
@@ -402,15 +418,15 @@ at slot 186, ahead of four rivals of 0xB3DE0 at slots 194 to 208.
 
 ### What the original's array held
 
-The original's array held functions the image can't show: every unused COMDAT of each library member the link pulled
-in, and one unreferenced out-of-line copy of every used `inline` function of the game and MUSASHI (1,255 entries of
-ours). With the XDK's library entries in, the top pivot is (5, 112), the key of the array's first entry, and its
-crossing lands where the kept copies of MGameGL's stubs put it. The keys between (0, 576) and (1, 9) are all library
+The original's array held functions the image can't show: every unused COMDAT of each library member the link pulled in,
+and one unreferenced out-of-line copy of every used `inline` function of the game and MUSASHI (1,255 entries of ours).
+With the XDK's library entries in, the top pivot is (5, 112), the key of the array's first entry, and its crossing lands
+where the kept copies of the graphics objects' stubs put it. The keys between (0, 576) and (1, 9) are all library
 functions, which aren't padded to 16.
 
-Declaring a helper `static` doesn't take its copy out: it stays in the sort as a static COMDAT (measured with anyHeld, a
-`static` helper of CSaveMenu, and with ApproachVector and ReadLastModelKind as `static inline`). Only an
-unreferenced function that isn't inline disappears when it's made `static`. A static function with a folded body still
+Declaring a helper `static` doesn't take its copy out: it stays in the sort as a static COMDAT (measured with
+ApproachVector and ReadLastModelKind as `static inline`). Only an unreferenced function that isn't inline disappears
+when it's made `static`. A static function with a folded body still
 competes in the sort without appearing in the map (CRI's empty table entries took the place of 0x11C90).
 
 The library units define their members' unused functions in member order. The XDK 4361 members match the game's
@@ -494,17 +510,25 @@ before it leaves half of the sets wrong, which is what chance gives. Then the ke
 - An arrangement with one set wrong is common and often can't close. The pivots above a set's range decide it: which
   stand-ins lie on each side of them fixes the order in which the range gets its entries, and no key inside the range
   changes that. Stand-ins change sides until every set can come right by itself, and only then are the keys searched.
+- The solved array of before shows what a class's passes have to look like. At a depth where the two arrays have the
+  same range, the lines take, in the order of their places there, the keys that the solved array's lines have; most
+  sets are then right, and a cold search does the rest. A pass whose pivot differs from the solved one's keeps the
+  class open however long the search: bring its first, middle and last entry to the solved keys first.
 - The range is closed in pieces, cut at its pivots. A key that stays on its side of a cut leaves the other pieces as
   they are, and with one piece closed a third to a half of all changes across the cut keep it closed, so the piece
   beside it can be tried from ever new arrangements.
 - A kept copy that is far from its range's ends gets ahead of its twins as the middle sample of a range whose two ends
   hold a smaller and a larger key, or when each twin ahead of it is thrown back. Such a set is held by the slots that
   place the range's middle, not by the stand-ins beside it.
-- In a block of equal keys, such as the 452 functions of (2, 32), most of them deleting destructors, a twin is thrown
-  back only as the middle entry of a pass whose last entry has a smaller key and lies behind the kept copy. That pass
-  takes every entry up to the smaller key out of the block, so there are no more such passes than smaller keys. A set
-  that stays wrong there wants a search that measures how far the middles of those passes are from the twins, and only
-  in the passes that still hold the kept copy. One that counts wrong sets alone gives it no direction.
+- In a block of equal keys, such as the 452 functions of (2, 32), most of them deleting destructors, the functions
+  change places in two ways only. A pass with a smaller pivot takes the first slots of the block, as many as smaller
+  entries stand behind them, to those entries' slots, last first. And the middle entry of a pass goes to its end when
+  the entries at both ends are smaller, or to its front when the first is larger and the last isn't smaller. So the
+  count of smaller entries says how far into the block the twins ahead of a kept copy are moved, and the block's two
+  ends say which slot is the middle. A pass takes the entries up to its pivot out, so there are no more passes than
+  smaller keys. The counts are set first, by giving stand-ins keys on the other side of the block; a search of single
+  keys rarely moves twenty of them together. A set that stays wrong wants a search that measures how far its twins are
+  from those slots, in the passes that still hold the kept copy. One that counts wrong sets alone gives it no direction.
 
 ### Other arrays
 
@@ -546,14 +570,12 @@ before it leaves half of the sets wrong, which is what chance gives. Then the ke
   thunk is the one slot its object's tables use that no earlier object's do (0xF5E60, slot 46, puts CArmed's
   tables at the end of CPlacedEnemy).
 - A system header's inline functions come out at the top of a unit, in the header's order, wherever the unit uses them,
-  and their places count. With d3d8.h's two buffer methods and two texture releases at the top of MGameGL's list, the
-  image's keepers move in five other places, so the unit has copies of its own further down (a stand-in). The places of
-  the two `Direct3D::Check` methods don't matter there. d3d8.h's D3DDevice_SetRenderState and
-  D3DDevice_SetTextureStageState give MGameGL's state setters byte for byte, but their 4361 copies (36 and 11
-  relocations) join the top of the list and move keepers across the image, so MGameGL writes the setters out. One
-  D3DDevice_SetRenderState copy with the last stand-in of `fold_MGameGL.h` taken out for it still leaves 7% of the
-  image's bytes wrong: the copies need the fold solved again around them. Defining `D3DINLINE` as a plain
-  `__forceinline` doesn't help, since the copy stays (public) and the unit's code moves.
+  and their places count. CVertexBuffer has d3d8.h's two buffer methods and D3DResource::Release there. Every unit that
+  sets a state has a copy of d3d8.h's D3DDevice_SetRenderState at its top (464 bytes with 36 relocations: SceneLights,
+  TextureStages, RenderStates, PointSprites, StencilShadows and DeviceSetup) or of D3DDevice_SetTextureStageState (176
+  with 11: TextureStages, PointSprites and DeviceSetup), and one that reads it has D3DDevice_GetRenderState or
+  D3DDevice_GetTextureStageState (RenderStates, PointSprites). All of them count in the fold. Defining `D3DINLINE` as a
+  plain `__forceinline` keeps the copy (public) and moves the unit's code.
 
 To check a model against the real thing, break Link.Exe at the `qsort` in 0x4487D0 and read the array before and
 after. A `/verbose` link lists each fold with the survivor first, and names a folded `??_G` by its `??_E` alias.
@@ -561,10 +583,10 @@ after. A `/verbose` link lists each fold with the survivor first, and names a fo
 
 ## Exception handler blocks
 
-A function with unwind actions gets a COMDAT of its own in `.text$x`: the funclets, then `mov eax, offset funcinfo;
-jmp __CxxFrameHandler`, which the function's prolog pushes. The funcinfo, in `.xdata$x`, points back. `.text$x` has
-its own array, 654 entries from our objects, built in each object's emission order. A block is appended when the linker
-reaches its own symbols, and goes with its function even when an earlier object defined that function's name.
+A function with unwind actions gets a COMDAT of its own in `.text$x`: the funclets, then `mov eax, offset funcinfo; jmp
+__CxxFrameHandler`, which the function's prolog pushes. The funcinfo, in `.xdata$x`, points back. `.text$x` has its own
+array, 654 live entries from our objects, built in each object's emission order. A block is appended when the linker
+reaches its own symbols, and only where its object's copy of the function is the one the link takes.
 
 Twin blocks reach different funcinfos, and funcinfos are data, which never fold. So twins fold in the first sort of the
 first pass or never, and only inside one object: 135 sets fold, and none of the 38 sets across objects do. Each block
@@ -575,12 +597,13 @@ the first pivot from (3,21) to (3,18) and every (3,21) pair behind the crossing 
 
 The original's kept copy is read from the funcinfo its block loads, not from where the block lies. Funcinfos are laid
 out in emission order, so the `mov eax` operand names the twin. Twin blocks that stand side by side in an object leave
-the block where it is whichever copy is kept, and differ only in that operand; judging by a block's neighbours gets
-3 of 134 sets wrong. The original's extra entries can only be unused functions with unwind code, and no
-single entry or pair of entries gives every set. The `src/*/unwind_*.cpp` files hold naked functions of the needed keys
-in section `.text$x`, with `// LinkBefore:`: (3,18) and (3,22) ahead of ActMan, (3,27) ahead of CCopSpawnView, (4,32)
-ahead of BestScoreRow, and (3,25) ahead of GraffitiPicker. MemStreamFactory, a library member, includes its (3,25)
-as `unwind_MemStreamFactory.h`. An entry swapped for a nameless one is no twin, and its set falsely looks solved.
+the block where it is whichever copy is kept, and differ only in that operand; judging by a block's neighbours gets 3
+of 134 sets wrong. The original's extra entries can only be unused functions with unwind code. The
+`src/JSRF/unwind_*.cpp` files hold them as naked functions in section `.text$x`, with `// LinkBefore:`: (3,18) and
+(4,32) ahead of ActMan, (3,27) ahead of CFullScreenView and VersusModeSelect, (3,24) ahead of TutorialPage, (3,21)
+ahead of VersusMenu. No arrangement of four or fewer is known that gives every set. A change to the order of functions
+with unwind code moves the sets: when only handler blocks and the addresses the prologs push are off, these places are
+what to solve again. An entry swapped for a nameless one is no twin, and its set falsely looks solved.
 
 Of the libraries the game links, only libcpmt has unwind blocks at all (its string.obj holds the two the tree has), and
 in the XDK's libraries every block follows its function. The June 2001 linker keeps the same copies in every set and
@@ -639,12 +662,11 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   scratch pad puts g_lpActMan, the first word of `.bss`, at 0x22FCE0. An assembly unit can't give its segment that
   alignment, so such data is written in C++ (Globals.cpp, with explicit zeros in address order). An empty section
   still aligns what follows. In code the linker fills the gap behind a contribution with `int3`, but behind an empty one
-  it leaves zeros: the six bytes between the kernel jumps and MUSASHI's first function are all `int3`, so MatrixStack,
-  loaded there, has no empty `.text` and declares only its own segment. MASM's `.model flat` gives every object `.text`
-  and `.data`, aligned by the processor directive in force at `.model`: 4 under `.386`, 16 under `.486` and later.
-  MUSASHI's matrix assembly leaves no padding in the original, so it names its processor after `.model flat`. An empty
-  paragraph-aligned `.data` still pads what follows (ulldvrm's, with crt386.inc's `.386` ahead of `.model flat`), and a
-  data-only member follows its user (constpow behind tenpow) so that it pads nothing.
+  it leaves zeros: the six bytes between the kernel jumps and MUSASHI's first function are all `int3`, so no object with
+  an empty `.text` was loaded between them. MASM's `.model flat` gives every object `.text` and `.data`, aligned by the
+  processor directive in force at `.model`: 4 under `.386`, 16 under `.486` and later. An empty paragraph-aligned
+  `.data` still pads what follows (ulldvrm's, with crt386.inc's `.386` ahead of `.model flat`), and a data-only member
+  follows its user (constpow behind tenpow) so that it pads nothing.
 - `.rdata`'s own group opens at 0x1C4160 with d3d8.h's tables, which are aligned to 8. So some constant is `align(32)`:
   a select-any one the link drops would do. The image does not show which it is (InputStateTables.cpp has the mark).
 - D3D's initialized data is plain `.data`, in link order with the game's (g_SlotMapping, then math.cpp's 0.47f and
@@ -652,17 +674,16 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   `#pragma data_seg()`, and the XDK's own objects have no `D3D_RW`. D3D's uninitialized globals are `D3D_URW`, written
   as plain definitions, qualified in the namespaces `D3D8` and `D3D`. `precomp.hpp` stands for both headers.
 - Interface ids from the system headers are uuid.lib's (`src/XDK/Uuid`). An object's own ids lying right behind the
-  previous object's vtable open the next object (RiffReader, Event, Thread).
+  previous object's vtable open the next object (CMRIFFFile, Event, Thread).
 
 `.rdata` comes out in the order the back end compiles whatever puts it out:
 
 - A constant or string comes out with its first user, and a vtable with the first function that stores it, so vtables
   among constants show where constructors and destructors compiled. A class defined ahead of the code puts its vtable
-  ahead of all of it, classes in definition order (MGameGL.cpp includes the surface classes' header where they stand,
-  and CPixelShader has a header of its own so that it follows CDeviceLights; VertexFormat, a base of the buffers and of
-  the shader's declaration, has one so that the buffer classes stay ahead of CVertexShader). Under `/Ob2` a plain
-  destructor stores the vtable at its own place (CPlayerStandIn's vtable). A compiler-written `novtable` base
-  constructor delays the derived vtable, so give the base an empty constructor and destructor.
+  ahead of all of it, classes in definition order (VertexFormat, a base of the buffers and of the shader's declaration,
+  has a header of its own so that the buffer classes stay ahead of CVertexShader). Under `/Ob2` a plain destructor stores
+  the vtable at its own place (CPlayerStandIn's vtable). A compiler-written `novtable` base constructor delays the
+  derived vtable, so give the base an empty constructor and destructor.
 - Global data comes out last definition first, with each initializer's strings last first, ahead of the functions'
   constants. A string two definitions share is made by the first that names it, so two tables' strings can interleave,
   which two objects can't (KeyNames.cpp). A run of table strings in an order one object can't give belongs to two
@@ -712,17 +733,30 @@ data note is read from the `data` rows of `match.py UNIT --json`.
 The XDK's D3D objects are built with one (`precomp.hpp`; [Flags](building.md#flags)), and their symbol tables show what
 it does:
 
-- The inline functions of the header form a wave of their own. First come the functions of the unit that name none of
-  them, in order, then the header's inline functions the unit names (the link drops those copies), then the rest, in
-  order. So a function that stands behind its neighbours names an inline function of a header, even where no code is
-  left of it: D3DDevice_DeleteVertexShader comes late because it tests `IsVertexProgram(Handle)` for a debug message,
-  FindFence because it takes `Age()`. A test the preprocessor makes a constant (`if (FALSE)`) names nothing. An inline
-  function of the unit itself, defined ahead of its users, does not make them wait.
-- MUSASHI's Controller and CInputDevice end in order only under a header (stdafx.h: xtl.h, vector, list, string,
-  stdexcept and SameIID.h): their QueryInterface waits for the library's own inline IsSameIID, and with the SDK's
-  headers alone it doesn't. Functions out of the image's order without the header and with it: Controller 1 and 0,
-  CInputDevice 4 and 3 (those three are twins whose kept copy is another object's). CMGameInput8's QueryInterface waits
-  too, but the header puts its strings out of order (7 and 13).
+- The inline functions of the header form a wave of their own. First come the functions of the unit that name none of them,
+  in order, then the header's inline functions the unit names (the link drops those copies), then the rest, in order. So
+  a function that stands behind its neighbours names an inline function of a header, even where no code is left of it:
+  D3DDevice_DeleteVertexShader comes late because it tests `IsVertexProgram(Handle)` for a debug message, FindFence
+  because it takes `Age()`. A test the preprocessor makes a constant (`if (FALSE)`) names nothing. An inline function of
+  the unit itself, defined ahead of its users, does not make them wait.
+- Materials.cpp of MUSASHI's graphics library shows that wave whole. AllocZeroedMemory (0x150EA0), an inline function of
+  Memory.hpp that the image keeps for the objects that call it, lies behind the eight functions that name no inline
+  function and ahead of AllocMaterials, which expands it, and FreeMaterialSlots, which expands FreeMemory. The library's
+  other objects are in order without the header.
+- MUSASHI's sound and thread libraries are built with one (stdafx.h: xtl.h, vector, list, string and stdexcept).
+  Functions out of the image's order without the header and with it: CSoundBuffer 5 and 1 (a twin whose kept copy is
+  another object's), CStreamSound 3 and 0, SoundManager 1 and 0, CMGameSound8 1 and 0, Thread 3 and 0. The other objects
+  of the two libraries are in order either way.
+- What a library's own header adds shows in the functions that wait for its inlines. In the input library QueryInterface
+  of the three classes with a vector (0x160080, 0x162A20, 0x163DB0) waits for IsSameIID, so SameIID.h is in the header
+  (stdafx_input.h): Controller 4 and 0, CInputDevice 1 and 0. In the sound library QueryInterface doesn't wait, and with
+  SameIID.h in the header the class factories of all libraries are out of order.
+- `<string>` in the header brings the functions of the string a pass sooner. CMGameInput8 (7 out of order without a
+  header, 8 with it, 3 with PlacementNew.h) and CEventGroup (1 and 2) have them a pass later, so what their headers hold
+  is open.
+- An object under the header keeps its order while the unused functions in it are few: with stand-in lines
+  ([The fold](#the-fold)) of 8,000 bytes in all CStreamSound and Controller are in order, with 9,500 they aren't, and
+  CSoundBuffer and SoundManager bear less than 5,000.
 - `D3DCONST` data (`extern CONST DECLSPEC_SELECTANY`) of the header goes only into the objects whose code names it, dead
   code included (D3DDevice_SetTile's check of the pitch puts `g_TilePitches` into d3dbase). The object that makes the
   header has all of them, the last defined first. The link keeps the first object's copy, so D3D's read-only data runs
@@ -751,11 +785,13 @@ it does:
   an empty destructor gets no `.data`.
 - [Under a precompiled header](#under-a-precompiled-header) plain definitions come out in the reverse of the order the
   unit first names them.
-- A static places its object's `.bss`, up to the next object's static or alignment. MUSASHI's block from 0x264C14 is
-  three objects: MGameGL.cpp's three words (0x264C14 to 0x264C20), DeviceLights on 32 because g_shaderConstants is
-  `align(32)` (0x264C20 to 0x264FF8, word for word once the light direction, half vector and ambient are `D3DVECTOR4`
-  and g_viewSphere and g_viewPoint are `align(32)`), and GraphicsInitialize from its two statics (0x264FF8, then g_caps
-  on 8, to 0x2650EC).
+- A static places its object's `.bss`, up to the next object's static or alignment. MUSASHI's block from 0x264C14 has
+  the objects of its graphics in their order, each with what it uses: FrameDrawing's three words, the scratch of
+  CVertexShader's constants (0x264C20), the scene's light (0x264CA0), the materials (0x264D48), the shadow colour
+  (0x264D54), the font's text (0x264D68), the saved gamma ramp (0x264E68), the light table (0x264E6C), the view volume
+  (0x264E78), DeviceView from g_viewSphere on (0x264EA0), and GraphicsInitialize from its two statics (0x264FF8, then
+  g_caps on 8, to 0x2650EC). An object's `.bss` starts on its largest alignment, which is 32 for the scratch and for
+  g_viewSphere, so the view volume with its static, which ends at 0x264E9C, is another object's than g_viewSphere.
 - A tentative definition in a `.c` file is a COMMON. Link.Exe puts commons behind every object's `.bss`, one run per
   library in search order (the command line's objects make one run ahead of them), each run in the reverse of the order
   the definitions were read: the member loaded last comes first, and each member's commons are in the reverse of its

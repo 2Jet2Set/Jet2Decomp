@@ -1,6 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CQuadBatch.hpp
-A batch of textured quads (DrawObjects) that CDrawFactory::CreateQuadBatch makes; the game draws its preview
-models with the one in g_quadBatch. */
+A batch of quads with a texture, on the screen, which CDrawFactory makes; the game has one in g_quadBatch. */
 
 #ifndef CQUADBATCH_HPP
 #define CQUADBATCH_HPP
@@ -10,39 +9,41 @@ models with the one in g_quadBatch. */
 
 struct CVertexBuffer;
 
-extern const IID IID_CQuadBatch;     // 0x001E16B8
+extern const IID IID_CQuadBatch;
 
-// The objects CreateQuadBatch makes (vtable 0x001E144C): a list of textured quads in one vertex
-// buffer with an index buffer.
+// What WriteQuad, AppendQuads and DrawQuad make a quad from
+enum eQUADSOURCE {
+	eQUADSOURCE_FOURCORNERS  = 0,
+	eQUADSOURCE_TWOCORNERS   = 1,
+	eQUADSOURCE_THREECORNERS = 2
+};
+
 struct CQuadBatch {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00157D70
-	virtual ULONG __stdcall AddRef();                                                 // 0x00157CA0
-	virtual ULONG __stdcall Release();                                                // 0x00157DB0
-	virtual HRESULT __stdcall BeginBatch();                                         // 0x0015A910
-	virtual UINT __stdcall EndBatch();                                           // 0x0015A940
-	virtual HRESULT __stdcall WriteQuad(const void * source, UINT mode);          // 0x0015A880
-	virtual HRESULT __stdcall AppendQuads(const void * source, UINT count, UINT mode);   // 0x0015A560
-	virtual void __stdcall ClearVertices();                                            // 0x00157C50
-	virtual void __stdcall SetDepth(float depth, float depthStep);                  // 0x00157BF0
-	virtual void __stdcall DrawQuad(const void * source, UINT mode);          // 0x0015A960
-	virtual void __stdcall DrawQuads(int quads);                                  // 0x0015A660
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG __stdcall AddRef();
+	virtual ULONG __stdcall Release();
+	virtual HRESULT __stdcall BeginBatch();
+	virtual UINT __stdcall EndBatch();
+	virtual HRESULT __stdcall WriteQuad(const void * source, UINT mode);
+	virtual HRESULT __stdcall AppendQuads(const void * source, UINT count, UINT mode);
+	virtual void __stdcall ClearVertices();
+	virtual void __stdcall SetDepth(float depth, float depthStep);
+	virtual void __stdcall DrawQuad(const void * source, UINT mode);
+	virtual void __stdcall DrawQuads(int quads);
 
-	CQuadBatch() : buffer(NULL), quads(0), depth(0), rhw(0), depthStep(0), firstDepth(0), cursor(NULL), written(0), refCnt(0) {}
+	CQuadBatch() : buffer(NULL), quads(0), depth(0), rhw(0), depthStep(0), firstDepth(0), cursor(NULL), written(0),
+			refCnt(0) {}
 	~CQuadBatch() {}
-	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void DeleteThis() { delete this; }   // never called; places the deleting destructor
-	// Listed as CQuadBatch::CQuadBatch, but it is not the constructor (the
-	// constructor is inline in CDrawFactory::CreateQuadBatch).
-	HRESULT __stdcall Init(UINT quads, DWORD unused);                                // 0x001579D0
+	HRESULT __stdcall Init(UINT quads, DWORD unused);
 
-	CVertexBuffer * buffer;                 // 0x04, vertices (four per quad) and indices (six per quad)
+	CVertexBuffer * buffer;                 // 0x04 four vertices and six indices for each quad
 	UINT quads;                                      // 0x08
-	float depth;                                     // 0x0C, the z of the next quad
-	float rhw;                                       // 0x10, the 1/w of the next quad
-	float depthStep;                                 // 0x14, what each quad moves depth up and rhw down by
-	float firstDepth;                                // 0x18, the depth a batch starts at
-	BYTE * cursor;                                   // 0x1C, the locked vertices, the next quad's place
-	DWORD written;                                   // 0x20, the quads of the batch so far
+	float depth;                                     // 0x0C of the next quad
+	float rhw;                                       // 0x10 of the next quad
+	float depthStep;                                 // 0x14 from one quad to the next, up in depth and down in rhw
+	float firstDepth;                                // 0x18 of a batch
+	BYTE * cursor;                                   // 0x1C where the next quad goes, while the batch is written
+	DWORD written;                                   // 0x20 the quads of the batch
 	ULONG refCnt;                                    // 0x24
 };
 

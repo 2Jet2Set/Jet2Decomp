@@ -70,7 +70,7 @@ void CFadeManager::DrawListDefault(unsigned) {
 		g_fadeManagerQuad[1].colour = this->m_dwCurrentColour;
 		SET_TEXTURE(0, -1);
 		g_quadBatch->SetDepth(1.0f, 0);
-		g_quadBatch->DrawQuad(g_fadeManagerQuad, 1);
+		g_quadBatch->DrawQuad(g_fadeManagerQuad, eQUADSOURCE_TWOCORNERS);
 		g_quadBatch->SetDepth(5.0f, 0);
 	}
 }

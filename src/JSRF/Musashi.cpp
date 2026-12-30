@@ -5,6 +5,8 @@ of the two helpers they call: with those first the functions come out in another
 
 #include "Musashi.hpp"
 #include "CMusashi.hpp"
+#include "../MUSASHI/dinput.h"
+#include "../MUSASHI/dinput.h"
 
 // Address: 0x0005F180
 // Status: matching
@@ -49,7 +51,7 @@ int CMusashi::Init(UINT * instance, UINT window) {
 	HRESULT res;
 	float * data;
 	int ret = MMath_Initialize();
-	if (ret >= 0 && (res = MMatrix_Initialize(0x10)) >= 0) {
+	if (ret >= 0 && (res = MMatrix_Initialize(16)) >= 0) {
 		MGLCLASS settings;
 		memset(&settings, 0, sizeof(settings));
 		settings.multiSampleType = 0;
@@ -69,10 +71,10 @@ int CMusashi::Init(UINT * instance, UINT window) {
 		res = MGameGL_Initialize(&settings, &g_pMGameGLInterface);
 		if (res >= 0 && (ret = this->CreateControllerManager()) >= 0) {
 			res = g_pMGameGLInterface->CreateFont(-1, "D:\\Media\\Font\\TNRoman.bin", 2, &g_lpTimesNewRoman);
-			g_lpTimesNewRoman->SetScaleAndColour(0x10, -1);
+			g_lpTimesNewRoman->SetScaleAndColour(16, -1);
 			if (res >= 0
 				&& (res = CreateDrawFactory(g_pMGameGLInterface, &g_drawFactory)) >= 0
-				&& (res = g_drawFactory->CreateQuadBatch(0x10, 0, &g_quadBatch)) >= 0) {
+				&& (res = g_drawFactory->CreateQuadBatch(16, 0, &g_quadBatch)) >= 0) {
 				this->CreateShaders();
 				for (UINT stage = 0; stage < 4; stage++) {
 					g_textureOps[stage] = eTEXTUREOP_MODULATE;
@@ -121,7 +123,7 @@ void CMusashi::ReadControllers() {
 			controller->hat = -1;
 			if (this->connectedMask & (1 << i)) {
 				IInputDevice * device;
-				if (g_inputManager->FindDevice((void *)4, (BYTE)connectedIndex, &device) >= 0) {
+				if (g_inputManager->FindDevice((void *)DIDEVTYPE_JOYSTICK, (BYTE)connectedIndex, &device) >= 0) {
 					TrackerInfo info;
 					if (device->GetTrackerInfo(&info) >= 0) {
 						*controller = *(PadState *)info.state;

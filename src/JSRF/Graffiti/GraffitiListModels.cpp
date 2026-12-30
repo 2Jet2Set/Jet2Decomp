@@ -73,7 +73,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 		case 4:
 		case 5:
 		case 6:
-			menu->wallModels[i]->entryList->SetTextureTransformKind(0, 0);
+			menu->wallModels[i]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 			keys[1] = menu->pictureKey;
 			menu->listModels[i]->partTextures = keys;
@@ -86,7 +86,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			break;
 		case 0:
 		case 1:
-			menu->wallModels[i]->entryList->SetTextureTransformKind(0, 0);
+			menu->wallModels[i]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
 			SET_MODEL_FLAG(menu->listModels[i], eMODELFLAG_LIT, TRUE);
 			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			TranslateZ(menu->listDepth);
@@ -300,7 +300,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 				g_pMGameGLInterface->SetDepthBias(-0.5f);
 				g_tagTextureMatrix[2] = g_tagTextureOffsets[menu->tagType][0];
 				g_tagTextureMatrix[5] = g_tagTextureOffsets[menu->tagType][1];
-				menu->listModels[i]->entryList->SetTextureTransformKind(0, 7);
+				menu->listModels[i]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_TEXCOORDS);
 				menu->listModels[i]->entryList->SetTextureTransform(0, g_tagTextureMatrix);
 				TranslateZ(100.0f);
 				SET_MODEL_FLAG(menu->listModels[i], eMODELFLAG_LIT, FALSE);

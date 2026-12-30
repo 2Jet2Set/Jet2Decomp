@@ -624,7 +624,7 @@ BOOL CBenz::IsPlayerNearRoute(BOOL updateIndex) {
 	} else {
 		before = this->count - 1;
 	}
-	SegmentRecord segment;
+	CollisionSegment segment;
 	MakeSegment(&segment, &this->points[nearest].position, &this->points[before].position);
 	if (this->params->routeDistance > DistanceToLine(&hit, player, &segment) &&
 		IsPointBetween(&segment, &hit)) {

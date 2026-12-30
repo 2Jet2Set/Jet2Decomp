@@ -30,16 +30,20 @@ SEARCH = ('cri', 'xapilib', 'd3d8', 'dsound', 'xgraphics', 'xboxkrnl', 'sse', 'm
 # MUSASHI is a library for each component: the image has the objects of each in one run, which one library's search, that
 # loads what the game names before what those members name, does not give.
 COMPONENTS = {
-    'graphics': 'DeviceCaps DeviceLights DeviceSetup GraphicsInitialize MGameGL',
-    'math': 'CollisionPlane MMath MMatrix MatrixAngles MatrixQuaternions MatrixStack',
-    'drawing': 'DrawObjects MeshLists QuadDrawing ShadowVolumes Tangents',
+    'graphics': """CDeviceLights CGammaRamp CMGameGL CMGameGLFont CPixelShader CSurface CVertexBuffer CVertexShader
+        DeviceCaps DeviceSetup DeviceView FrameDrawing GraphicsInitialize Materials PointSprites RenderStates
+        SceneLights StencilShadows TextureStages Textures ViewVolume""",
+    'math': 'CollisionPlane MMath MMatrix MatrixStack',
+    'drawing': """CBufferEntryList CBufferEntryListMesh CDrawFactory CDrawFactorySetup CLineBuffer CPlainPointBuffer
+        CPointBuffer CPointSpriteBuffer CQuadBatch CQuadBatchDraw CQuadBuffer CQuadBufferDraw CShaderShadowList CShadowList
+        CShadowVolumeList CTextQuad CTextQuadDraw CThinLineBuffer CWideLineBuffer CWideSegmentBuffer DrawObjectIds
+        Tangents""",
     'curves': 'CurveFactory Curves LinearCurve',
     'input': """CControllerItem CInputDevice CInputTracker CMGameInput8 Controller DeviceObject
         InputManagerFactory InputStateTables""",
     'dinput': 'CDirectInput8 CDirectInput8Factory CGamepad',
-    'sound': """CMGameSound8 CPositionNotifier CSoundBuffer CStreamSound SoundBufferPlayback SoundManager
-        SoundSystemFactory StreamSoundControl StreamSoundOpen StreamSoundRelease""",
-    'riff': 'CWave RiffFileFactory RiffReader',
+    'sound': 'CMGameSound8 CPositionNotifier CSoundBuffer CStreamSound EffectsImage SoundManager SoundSystemFactory',
+    'riff': 'CMRIFFFile CRiffChunk CWave RiffFileFactory',
     'memstream': 'CMemStream MemStreamFactory',
     'stream': 'AsyncFile CMFile2 CWindowedStream FileStream LoopingStream StreamFactory',
     'event': 'CEventGroup Event EventFactory',
@@ -97,22 +101,21 @@ def order(functions, data, every):
     # objects keep one order across sections, and .bss places those with code in sections of their own: the USB stack comes among
     # the XAPI objects, right ahead of xapiinit (its .bss lies between pathmisc's and MUSASHI's, xapitls' words lie between xid's
     # and usbd's in .bss and between launch's and xapiinit's in .rdata, and mu's initializer comes ahead of d3dbase's), and the
-    # matrix library right after MMath. Where the objects go does not change the order of the PE sections (measured).
+    # matrix library right after MMath. XGraphics' come with their one object in .text, behind MUSASHI's: XGRPH lies behind MMATRIX.
     first = 'MUSASHI/CollisionPlane.cpp'
     if first in middle:
         usbset = {u for _, u in usb}
         for u in list(middle):
-            if middle[u] >= 0x187000 and u not in usbset and u.startswith(('XDK/D3D', 'XDK/DSound', 'XDK/XGraphics')):
+            if middle[u] >= 0x187000 and u not in usbset and u.startswith(('XDK/D3D', 'XDK/DSound')):
                 middle[u] = middle[first] - 0.9 + (middle[u] - 0x187000) / 0x10000000
-        if 'MUSASHI/MatrixStack.asm' in middle:
-            xg = min(v for u, v in middle.items() if u.startswith('XDK/XGraphics'))
-            middle['MUSASHI/MatrixStack.asm'] = xg - 0.0001
+            if middle[u] >= 0x187000 and u.startswith('XDK/XGraphics'):
+                middle[u] = middle.get('XDK/XGraphics/s3_quant.cpp', middle[u]) - 0.9 + (middle[u] - 0x187000) / 0x10000000
         before = middle.get('XDK/Xapi/xapiinit.c', middle[first])
         for _, u in usb:
             middle[u] = before - 0.5 + (middle[u] - 0x1BC000) / 0x1000000
         # the matrix library follows MMath, whose .rdata, .data and .bss come right behind the first object's
         base = middle.get('MUSASHI/MMath.cpp', middle[first])
-        for offset, u in ((0.2, 'MUSASHI/MMatrix.cpp'), (0.3, 'MUSASHI/MatrixQuaternions.asm'), (0.4, 'MUSASHI/MatrixAngles.cpp')):
+        for offset, u in ((0.2, 'MUSASHI/MatrixStack.cpp'), (0.3, 'MUSASHI/MMatrix.cpp')):
             if u in middle:
                 middle[u] = base + offset
     # a data-only object goes right after the object whose data comes just before its own (a step smaller than any

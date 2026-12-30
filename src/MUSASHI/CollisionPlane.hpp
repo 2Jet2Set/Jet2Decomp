@@ -36,11 +36,6 @@ struct CollisionSegment : CollisionLine {
 	float     unused_0x2C;
 };
 
-// The way that a member of a manager goes in a frame
-struct SegmentRecord : CollisionSegment {
-	SegmentRecord() {}
-};
-
 // Whether the spheres overlap; out gets the square of the distance of their centres
 BOOL __fastcall SpheresOverlap(float * out, Sphere * sphereA, Sphere * sphereB);
 BOOL __fastcall IsPointBetween(CollisionSegment * segment, D3DVECTOR * point);

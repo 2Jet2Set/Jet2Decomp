@@ -81,17 +81,20 @@ void CGraffitiMenu::CreateEditor() {
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 	this->canvasKey = g_textureSlots.CreateBlankTextureKey(g_pictureFrames[this->zoom * 5 + this->tagSize].pitch);
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
-	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->canvasKey), 2, (CSurface **)&this->canvasSurface);
+	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->canvasKey), eSURFACETYPE_TEXTURE,
+			(CSurface **)&this->canvasSurface);
 	this->canvasSurface->Fill(0);
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 	this->renderKey = g_textureSlots.CreateRenderTargetKey(g_pictureFrames[this->zoom * 5 + this->tagSize].pitch);
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
-	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->renderKey), 2, (CSurface **)&this->renderSurface);
+	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->renderKey), eSURFACETYPE_TEXTURE,
+			(CSurface **)&this->renderSurface);
 	this->renderSurface->Fill(0);
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 	this->brushKey = g_textureSlots.CreateBlankTextureKey(0x20);
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
-	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->brushKey), 2, (CSurface **)&this->brushSurface);
+	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->brushKey), eSURFACETYPE_TEXTURE,
+			(CSurface **)&this->brushSurface);
 	BYTE * pixels;
 	this->brushSurface->Lock((void **)&pixels, 0, 0);
 	this->pixels = pixels;
@@ -553,7 +556,7 @@ void CGraffitiMenu::DrawBrushCursor() {
 		this->brushCursorVertices[3].u = side;
 		this->brushCursorVertices[3].v = side;
 		g_brushCursorQuads->SetDepth(5.0f, -0.1f);
-		g_brushCursorQuads->WriteQuad(this->brushCursorVertices, 0);
+		g_brushCursorQuads->WriteQuad(this->brushCursorVertices, eQUADSOURCE_FOURCORNERS);
 		g_brushCursorQuads->EndBatch();
 	}
 	g_brushCursorQuads->DrawQuads(1);
@@ -589,7 +592,7 @@ void CGraffitiMenu::DrawEditorPicture() {
 		this->canvasVertices[3].specular = 0;
 		this->canvasVertices[3].u = g_pictureFrames[this->tagSize].u1;
 		this->canvasVertices[3].v = g_pictureFrames[this->tagSize].v1;
-		g_editorPictureQuads->WriteQuad(this->canvasVertices, 0);
+		g_editorPictureQuads->WriteQuad(this->canvasVertices, eQUADSOURCE_FOURCORNERS);
 		g_editorPictureQuads->EndBatch();
 	}
 	g_editorPictureQuads->SetDepth(14900.0f, -0.1f);
@@ -626,7 +629,7 @@ void CGraffitiMenu::DrawCanvasBackground() {
 		this->canvasBackgroundVertices[3].specular = 0;
 		this->canvasBackgroundVertices[3].u = g_canvasBackgroundUVs[this->tagSize].u1;
 		this->canvasBackgroundVertices[3].v = g_canvasBackgroundUVs[this->tagSize].v1;
-		g_canvasBackgroundQuads->WriteQuad(this->canvasBackgroundVertices, 0);
+		g_canvasBackgroundQuads->WriteQuad(this->canvasBackgroundVertices, eQUADSOURCE_FOURCORNERS);
 		g_canvasBackgroundQuads->EndBatch();
 	}
 	g_canvasBackgroundQuads->SetDepth(15000.0f, -0.1f);
@@ -671,7 +674,7 @@ void CGraffitiMenu::DrawPictureBackground(int index) {
 		g_pictureBackgroundVertices[index][3].specular = 0;
 		g_pictureBackgroundVertices[index][3].u = g_pictureBackgroundUVs[index].c[6];
 		g_pictureBackgroundVertices[index][3].v = g_pictureBackgroundUVs[index].c[7];
-		g_pictureBackgroundQuads[index]->WriteQuad(g_pictureBackgroundVertices[index], 0);
+		g_pictureBackgroundQuads[index]->WriteQuad(g_pictureBackgroundVertices[index], eQUADSOURCE_FOURCORNERS);
 		g_pictureBackgroundQuads[index]->EndBatch();
 	}
 	g_pictureBackgroundQuads[index]->SetDepth(this->sceneDepth + 15000.0f, -0.1f);

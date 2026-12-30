@@ -894,7 +894,7 @@ int CGraffitiMenu::CompressPicture(UINT size) {
 			TextureDesc desc;
 			desc.data = tile;
 			desc.dimensions = 0x80;
-			desc.flags = 0x3000106;
+			desc.flags = eTEXTURE_TOMEMORY | eTEXTURE_DXT1 | eTEXTUREFORMAT_A8R8G8B8;
 			desc.levels = 0;
 			g_pMGameGLInterface->LoadTexture((UINT)out, &desc);
 			k = 0;

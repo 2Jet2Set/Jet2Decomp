@@ -1,31 +1,18 @@
 /* JSRF Decompilation: MUSASHI/Tangents.cpp
-The object after DrawObjects: the order the compiler emits DrawObjects in ends there.
+The tangents of a mesh, and the keys of the curves.
 */
 
 #include "DrawObjects.hpp"
-
 
 #include "CurveBase.hpp"
 #include "PaddedVector.hpp"
 
 // Address: 0x0015EB70
 // Status: matching
-// The scaling call is written in both arms of each coordinate test (VC7 merges the arms from the `fsub`
-// on; a float local for the difference goes through memory), the bias is added to each rint result before
-// the packing (the original's nested shifts), `meshFlags & 0x80` gives the jns, and the work is nested
-// under `res >= 0`. The sums are zeroed with vZero (float zeros
-// give immediates, memset a zero register per call), each triangle loop has its own counter, and the
-// corners are read as tri[0..2] with no local for the first index: together these let the zero register
-// live from the NULL tests through the sums and counters, spill the lock result at once, push the fourth
-// register only after the lock and give the original's buffer/zero/constant registers (a local for
-// tri[0] keeps it in a register of its own and permutes them).
-// The vectors are 16 bytes apart (PaddedVector).
-// Writes the tangent and binormal of every vertex of a mesh into the vertex buffer: for each vertex
-// it sums, over the triangles that use it (strip or list, `mesh->primitiveKind` selects), the normalised
-// edge from the vertex divided by the difference of u along it (ReciprocalEstimate), and the same with v
-// (the texture coordinates are at `meshOffset`, in floats), and stores both sums, normalised and packed
-// as bytes around 0x80, after the destination layout's own vertex data (`format` gives the same offset for the destination).
-// Returns 1 without work when the buffer, the vertices or the indices are missing.
+// Writes the tangent and the binormal of every vertex into the place of its two colours, as bytes around 0x80: the sums
+// over the triangles that have the vertex, each by the change of u or of v along an edge. S_FALSE without a buffer,
+// vertices or indices. The scaling is written in both arms of a test, and the corners are read from tri: a local for one of
+// them gives other registers.
 HRESULT __stdcall WriteTangents(void * unused, CVertexBuffer * buffer, DWORD format, const MeshDescription * mesh) {
 	if (buffer == NULL || mesh->vertices == NULL || mesh->indices == NULL) {
 		return 1;
@@ -33,42 +20,42 @@ HRESULT __stdcall WriteTangents(void * unused, CVertexBuffer * buffer, DWORD for
 	BYTE * data = NULL;
 	HRESULT res = buffer->LockVertices(&data, 0);
 	if (res >= 0) {
-		UINT stride = buffer->GetBufferProperty(2);
+		UINT stride = buffer->GetBufferProperty(eBUFFERPROPERTY_STRIDE);
 		DWORD meshFlags = mesh->flags;
 		UINT meshOffset;
-		switch (meshFlags & 0xE) {
-		case 2:
+		switch (meshFlags & D3DFVF_POSITION_MASK) {
+		case D3DFVF_XYZ:
 			meshOffset = 3;
 			break;
-		case 6:
+		case D3DFVF_XYZB1:
 			meshOffset = 4;
 			break;
 		default:
 			meshOffset = 5;
 			break;
 		}
-		if (meshFlags & 0x10) {
+		if (meshFlags & D3DFVF_NORMAL) {
 			meshOffset += 3;
 		}
-		if (meshFlags & 0x40) {
+		if (meshFlags & D3DFVF_DIFFUSE) {
 			meshOffset += 1;
 		}
-		if (meshFlags & 0x80) {
+		if (meshFlags & D3DFVF_SPECULAR) {
 			meshOffset += 1;
 		}
 		UINT destOffset;
-		switch (format & 0xE) {
-		case 2:
+		switch (format & D3DFVF_POSITION_MASK) {
+		case D3DFVF_XYZ:
 			destOffset = 3;
 			break;
-		case 6:
+		case D3DFVF_XYZB1:
 			destOffset = 4;
 			break;
 		default:
 			destOffset = 5;
 			break;
 		}
-		if (format & 0x10) {
+		if (format & D3DFVF_NORMAL) {
 			destOffset += 3;
 		}
 		UINT v = 0;
@@ -78,7 +65,7 @@ HRESULT __stdcall WriteTangents(void * unused, CVertexBuffer * buffer, DWORD for
 				vZero(&sum0);
 				PaddedVector sum1;
 				vZero(&sum1);
-				if (mesh->primitiveKind == 1) {
+				if (mesh->primitiveKind == eMESHKIND_STRIP) {
 					for (UINT i = 0; i < mesh->indexCount - 2; i++) {
 						PaddedVector t;
 						const WORD * tri = mesh->indices + i;
@@ -186,15 +173,11 @@ HRESULT __stdcall WriteTangents(void * unused, CVertexBuffer * buffer, DWORD for
 
 // Address: 0x0015F0F0
 // Status: matching
-// The size test is its own block with its own failure return: the return inside the nested block is what
-// makes VC7 push esi at entry, before the stmxcsr (without it, or with all four tests in one condition, the
-// push comes after the first return).
-// Sets up the key descriptor for `count` keys at `points` (16 byte aligned, at least 4 keys): stores the SSE
-// control register and refuses (0x8000FFFF) when its rounding control (bits 13-14) is not to nearest.
+// The keys must be four at least and aligned to 16 bytes, and the processor must round to the nearest.
 HRESULT __stdcall CurveBase::InitKeys(void * points, UINT stride, UINT count) {
 	__asm { stmxcsr dword ptr [g_mxcsr] }
-	if (g_mxcsr & 0x6000) {
-		return 0x8000FFFF;
+	if (g_mxcsr & 0x6000) { // the rounding
+		return E_UNEXPECTED;
 	}
 	if (points != NULL && (stride & 3) == 0 && ((DWORD)points & 0xF) == 0) {
 		if (count >= 4) {
@@ -207,9 +190,9 @@ HRESULT __stdcall CurveBase::InitKeys(void * points, UINT stride, UINT count) {
 			this->scale = (float)(UINT)this->keys->last;
 			return 0;
 		}
-		return 0x80070057;
+		return E_INVALIDARG;
 	}
-	return 0x80070057;
+	return E_INVALIDARG;
 }
 
 // Address: 0x00265150

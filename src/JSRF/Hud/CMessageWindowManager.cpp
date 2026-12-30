@@ -8,15 +8,6 @@ CMessageWindowManager, which keeps the windows with texts, and the functions of 
 #include "CTextBoxTransmission.hpp" // CTextBoxTransmission, CScrollingTransmission and CMessageWindow
 #include "../Files/Language.hpp"
 
-// Sets the full screen and draws the children.
-// Layout: stand-in (inline on a virtual defined in the source file, where the original has a plain method)
-inline void CMessageWindowManager::DrawListDefault(unsigned phase) {
-	D3DRECT viewport = { 0, 0, 640, 480 };
-	g_pMGameGLInterface->setViewport(&viewport);
-	g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
-	g_lpActMan->DrawChildren();
-}
-
 // Address: 0x000FE740
 // Status: matching
 CMessageWindowManager::CMessageWindowManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag)
@@ -56,6 +47,14 @@ CMessageWindowManager::~CMessageWindowManager() {
 	for (int i = 0; i < 7; i++) {
 		SAFE_DELETE_ARRAY(this->entries[i].text);
 	}
+}
+
+// Sets the full screen and draws the children.
+void CMessageWindowManager::DrawListDefault(unsigned phase) {
+	D3DRECT viewport = { 0, 0, 640, 480 };
+	g_pMGameGLInterface->setViewport(&viewport);
+	g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
+	g_lpActMan->DrawChildren();
 }
 
 // Address: 0x000FDFB0
@@ -238,11 +237,6 @@ void TurnPage(int kind) {
 			window->RequestNextLine();
 		}
 	}
-}
-
-// Layout: stand-in (inline on a virtual defined between the global functions)
-inline void CMessageWindowManager::DrawListFreezeCam(unsigned phase) {
-	DrawListDefault(phase);
 }
 
 // Address: 0x000FE620

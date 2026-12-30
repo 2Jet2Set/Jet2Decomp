@@ -125,7 +125,7 @@ void CRacePlace::DrawListDefault(unsigned phase) {
 					this->vertices[0][2].v = g_hudLargeDigitGlyphs[this->place].v1;
 					this->vertices[0][3].u = g_hudLargeDigitGlyphs[this->place].u1;
 					this->vertices[0][3].v = g_hudLargeDigitGlyphs[this->place].v1;
-					this->quad->WriteQuad(this->vertices[0], FALSE);
+					this->quad->WriteQuad(this->vertices[0], eQUADSOURCE_FOURCORNERS);
 					this->vertices[1][0].colour = colour;
 					this->vertices[1][1].colour = colour;
 					this->vertices[1][2].colour = colour;
@@ -138,7 +138,7 @@ void CRacePlace::DrawListDefault(unsigned phase) {
 					this->vertices[1][2].v = g_hudGlyphs[eHUDGLYPH_LAP + this->place].v1;
 					this->vertices[1][3].u = g_hudGlyphs[eHUDGLYPH_LAP + this->place].u1;
 					this->vertices[1][3].v = g_hudGlyphs[eHUDGLYPH_LAP + this->place].v1;
-					this->quad->WriteQuad(this->vertices[1], FALSE);
+					this->quad->WriteQuad(this->vertices[1], eQUADSOURCE_FOURCORNERS);
 					this->saved = this->quad->EndBatch();
 					this->quad->SetDepth(1.4f, 0.0f);
 					this->quad->DrawQuads(this->saved);

@@ -38,7 +38,7 @@ struct PlaneRegion {
 
 // A member; its CPlayer sets controllerIndex
 struct PlaneRegionMember {
-	SegmentRecord              line;     // 0x00
+	CollisionSegment           line;     // 0x00
 	DWORD                     kind;
 	DWORD                     id;
 	DWORD                     controllerIndex; // 0x38

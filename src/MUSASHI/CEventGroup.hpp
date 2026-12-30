@@ -43,6 +43,7 @@ struct CEventGroup {
 };
 
 // Makes a group with its event; outer is the object that holds it, or NULL.
-extern "C" HRESULT __stdcall MakeEventGroup(void * attributes, BOOL manualReset, BOOL initialState, const char * eventName, CEventGroup * * out, IUnknown * outer);
+extern "C" HRESULT __stdcall MakeEventGroup(void * attributes, BOOL manualReset, BOOL initialState, const char * eventName,
+		CEventGroup * * out, IUnknown * outer);
 
 #endif

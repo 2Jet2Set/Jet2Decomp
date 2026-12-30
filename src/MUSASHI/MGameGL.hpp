@@ -1,16 +1,6 @@
 /* JSRF Decompilation: MUSASHI/MGameGL.hpp
-Declarations for MGameGL.cpp: MUSASHI's graphics object CMGameGL, a COM style interface
-over the Direct3D 8 device (QueryInterface/AddRef/Release first, then about 120 slots), and
-the helper objects of the same translation unit: the vertex/index buffer classes (vtables
-0x001E10E8, 0x001E1150, 0x001E11B8), the vertex shader (0x001E1220), the bitmap font
-CMGameGLFont (0x001E1248) and the gamma ramp object CGammaRamp (0x001E1270). The surface
-objects (0x001E1290-0x001E12D8) are defined in MGameGL.cpp ahead of their methods, where the
-compiler builds their in-class constructors and so puts their vtables out behind CGammaRamp's.
-
-The methods are __stdcall members: the object is the first stack argument, as in COM. Every
-class declares its methods virtual in slot order, so the compiler emits its vtable. The slots of CMGameGL and of the buffer classes that live in
-the next object (GraphicsInitialize) are members there; CMGameGL.hpp declares the class for the
-callers in JSRF, which do not include this header.
+What the files of the graphics object share: the state of the device and the objects that CMGameGL makes. The callers in the
+game include CMGameGL.hpp alone.
 */
 
 #ifndef MGAMEGL_HPP
@@ -23,25 +13,24 @@ callers in JSRF, which do not include this header.
 #include <stddef.h>
 #include "MMatrix.hpp"
 #include "MeshDescription.hpp"
+#include "Memory.hpp"
 
-// What CMGameGL::SetViewDesc (slot 0x80) takes: the viewport and the projection
+// The viewport and the projection, for SetViewDesc
 struct ViewDesc {
 	D3DRECT region;     // 0x00
-	int     angle;      // 0x10, the field of view
+	int     angle;      // 0x10 the field of view
 	float   nearZ;      // 0x14
 	float   farZ;       // 0x18
 };
 
-// The material slots of the device: 0x50 bytes each, the D3DMATERIAL8 and a flag that tells that
-// the slot is in use.
+// D3DMATERIAL8 is aligned to 16 bytes here
 struct MaterialSlot {
 	D3DMATERIAL8 material;
 	DWORD        inUse;
 	DWORD        unused_0x48[2];
 };
 
-// The explicit colour and alpha operations of a stage, which CMGameGL::setTextureOps takes in
-// place of a preset number.
+// The operations of a stage, which setTextureOps takes as well as an eTEXTUREOP
 struct TextureOpSetting {
 	DWORD colorArg1;
 	DWORD colorArg2;
@@ -51,33 +40,73 @@ struct TextureOpSetting {
 	DWORD alphaOp;
 };
 
-// One entry of the table of depth buffers that are tiled: the surface, its size (width and
-// height), its format and how many users it has.
+// A depth buffer that is tiled
 struct TiledSurface {
 	D3DSurface * surface;
-	UINT         size;
+	UINT         size;   // the width and the height
 	UINT         format;
 	UINT         refCount;
 };
 
-// A texture description (the argument of the texture loader, slot 0x38): the pixel data, the
-// dimensions, the format (low bits) with flags in the upper bits, and the level count.
+// The formats of a texture, as isTextureFormatSupported counts them and as the low bits of TextureDesc::flags have them.
+// The compressed ones are made from the first six.
+enum eTEXTUREFORMAT {
+	eTEXTUREFORMAT_X1R5G5B5 = 1,
+	eTEXTUREFORMAT_R5G6B5   = 2,
+	eTEXTUREFORMAT_A1R5G5B5 = 3,
+	eTEXTUREFORMAT_A4R4G4B4 = 4,
+	eTEXTUREFORMAT_X8R8G8B8 = 5,
+	eTEXTUREFORMAT_A8R8G8B8 = 6,
+	eTEXTUREFORMAT_DXT1     = 7,
+	eTEXTUREFORMAT_DXT2     = 8,
+	eTEXTUREFORMAT_DXT3     = 9,
+	eTEXTUREFORMAT_DXT4     = 10,
+	eTEXTUREFORMAT_DXT5     = 11,
+	eTEXTUREFORMAT_V8U8     = 12,
+	eTEXTUREFORMAT_L6V5U5   = 13,
+	eTEXTUREFORMAT_L8       = 15
+};
+
+// The rest of TextureDesc::flags
+enum eTEXTURE {
+	eTEXTURE_FORMATMASK   = 0xF,
+	eTEXTURE_TYPEMASK     = 0xFFFF00,
+	eTEXTURE_DXT1         = 0x100,      // DXT2 when the format has an alpha of more than a bit
+	eTEXTURE_DXT2         = 0x200,
+	eTEXTURE_LEVELS       = 0x400,      // the description has the number of levels
+	eTEXTURE_EMPTY        = 0x800,      // nothing is loaded
+	eTEXTURE_RENDERTARGET = 0x1000,
+	eTEXTURE_BUMPMAP      = 0x4000,
+	eTEXTURE_VOLUME       = 0x8000,
+	eTEXTURE_SWIZZLED     = 0x10000,    // the given texels are swizzled already
+	eTEXTURE_LINEAR       = 0x20000,    // the texture isn't swizzled
+	eTEXTURE_DXT3         = 0x40000,
+	eTEXTURE_DXT4         = 0x80000,
+	eTEXTURE_DXT5         = 0x100000,
+	eTEXTURE_COMPRESSED   = eTEXTURE_DXT1 | eTEXTURE_DXT2 | eTEXTURE_DXT3 | eTEXTURE_DXT4 | eTEXTURE_DXT5,
+
+	eTEXTURE_SOURCEMASK   = 0xF000000,  // what is 0 when linear texels are in memory
+	eTEXTURE_DEVICELAYOUT = 0x1000000,  // they are as the device has them
+	eTEXTURE_FILE         = 0x2000000,  // they are in the file
+	eTEXTURE_TOMEMORY     = 0x3000000   // the levels are written to memory
+};
+
+// What a texture is made from
 struct TextureDesc {
-	void * data;      // 0x00 the pixel data to read from (or the file handle)
+	void * data;      // 0x00 the pixels, or the handle of a file
 	union {
 		struct {
 			WORD width;   // 0x04
-			WORD height;  // 0x06, or the depth of a volume texture
+			WORD height;  // 0x06 the depth of a volume texture
 		};
-		DWORD dimensions; // 0x04, both (the font stores them in one go)
+		DWORD dimensions; // 0x04 both
 	};
-	DWORD  flags;     // 0x08 bits 0-3 the format, 0x400 levels given, 0x8000 volume, 0x800 render target, 0x1000 depth buffer, 0x1000000 and 0x2000000 where the data comes from, 0xF000000 the kind of texture
+	DWORD  flags;     // 0x08 an eTEXTUREFORMAT and eTEXTURE_*
 	UINT   levels;    // 0x0C
 };
 
-// The state of a copy into or out of the swizzled layout of a texture (0x0014EA40, UnswizzleTexels): the size, one
-// mask per axis with the bits that axis takes in the swizzled address, and the current offset of
-// each axis.
+// Where a copy into or out of the swizzled layout of a texture is: for each axis the bits that it takes in the address, and
+// its part of the current address
 struct SwizzleCursor {
 	UINT width;    // 0x00
 	UINT height;   // 0x04
@@ -89,54 +118,51 @@ struct SwizzleCursor {
 	UINT curY;     // 0x1C
 	UINT curZ;     // 0x20
 
-	SwizzleCursor(UINT width, UINT height, UINT depth);   // 0x0014EA40, the constructor
+	SwizzleCursor(UINT width, UINT height, UINT depth);
 };
 
-// The light of the scene and the values derived from it, cleared as one block.
+// The light of the scene and what follows from it
 struct SceneLighting {
 	D3DLIGHT8     light;            // 0x00
-	D3DVECTOR4    direction;        // 0x68 the directions of the two lights (each a shader constant)
+	D3DVECTOR4    direction;        // 0x68 a constant of the shaders, as is the next
 	D3DVECTOR4    halfVector;       // 0x78
 	D3DCOLORVALUE diffuse;          // 0x88
 	D3DVECTOR4    ambient;          // 0x98
 };
 
-// [.bss] device state of the graphics object (0x0014CDB0 clears it)
-extern BYTE           g_textureFormatSupported[22];       // which texture formats the device supports (16 used)
-extern int            g_linearFormatPairs[7][2];      // [.data] format conversion pairs
-extern D3DTexture * * g_textures;             // 0x00264F68
-extern D3DSurface * * g_depthSurfaces;        // 0x00264F6C
-extern UINT           g_textureCount;          // 0x00264F70
-extern TiledSurface   g_tiles[8];        // 0x00264F78
-extern MaterialSlot * g_materialSlots;           // the material slots; g_material points into them
-extern UINT           g_materialSlotCount;           // their number
+extern BYTE           g_textureFormatSupported[22];       // 16 used
+extern int            g_linearFormatPairs[7][2];      // a swizzled format and the linear one
+extern D3DTexture * * g_textures;
+extern D3DSurface * * g_depthSurfaces;
+extern UINT           g_textureCount;
+extern TiledSurface   g_tiles[8];
+extern MaterialSlot * g_materialSlots;
+extern UINT           g_materialSlotCount;
 extern D3DCAPS8       g_caps;
-extern DWORD          g_device;
+extern IDirect3DDevice8 * g_device;
 extern IDirect3D8 *      g_direct3D;
-extern D3DCOLOR       g_clearColour;          // 0x00264C14
-extern DWORD          g_selectedShader;                 // the vertex shader handle set last (cleared by the shader calls)
-extern DWORD          g_currentShader;                 // the handle the device has
-extern SceneLighting  g_sceneLighting;             // 0x00264CA0
-extern D3DMATERIAL8 * g_material;             // 0x00264D48
-extern D3DVECTOR4     g_shadowColour;         // 0x00264D54
-extern BOOL           g_reverseCull;          // 0x00264D64
-extern char           g_buf[256];             // 0x00264D68, the text of the font
-extern D3DGAMMARAMP * g_savedGammaRamp;       // 0x00264E68
-extern D3DVIEWPORT8   g_viewport;             // 0x00264ED0
-extern float          g_viewportScaleX;                  // 0x00264EE8
-extern float          g_viewportCentreX;                 // 0x00264EEC
-extern float          g_viewportScaleY;                  // 0x00264EF0
-extern float          g_viewportCentreY;                 // 0x00264EF4
-extern D3DMATRIX      g_projectionMatrix;                // 0x00264EF8
-extern float          g_viewNearZ;            // 0x0022E6AC, [.data] of this object
-extern float          g_viewFarZ;             // 0x0022E6B0
-extern D3DMATRIX      g_projectionBuffer;           // the projection matrix before it is copied out
-// The view volume of UpdateViewVolume: four (secant, slope) pairs at 0x00264E78 (one per side of the
-// view, read by ClassifySphere and IsPointInView); the current world matrix pointer after them
-// (g_worldMatrixPtr) is a static of DeviceLights.cpp
+extern D3DCOLOR       g_clearColour;
+extern DWORD          g_selectedShader;                 // the vertex shader set last
+extern DWORD          g_currentShader;                 // the one the device has
+extern SceneLighting  g_sceneLighting;
+extern D3DMATERIAL8 * g_material;
+extern D3DVECTOR4     g_shadowColour;
+extern BOOL           g_reverseCull;
+extern char           g_buf[256];             // the text that the font prints
+extern D3DGAMMARAMP * g_savedGammaRamp;
+extern D3DVIEWPORT8   g_viewport;
+extern float          g_viewportScaleX;
+extern float          g_viewportCentreX;
+extern float          g_viewportScaleY;
+extern float          g_viewportCentreY;
+extern D3DMATRIX      g_projectionMatrix;
+extern float          g_viewNearZ;
+extern float          g_viewFarZ;
+extern D3DMATRIX      g_projectionBuffer;           // the projection matrix while it is made
+// A secant and a slope for each side of the view
 extern float          g_viewVolume[4][2];
-extern __declspec(align(32)) Sphere g_viewSphere; // the sphere of WorldSphereVisibility in view space
-extern __declspec(align(32)) D3DVECTOR4 g_viewPoint; // the point of WorldPointVisibility in view space
+extern __declspec(align(32)) Sphere g_viewSphere; // of WorldSphereVisibility, in view space
+extern __declspec(align(32)) D3DVECTOR4 g_viewPoint; // of WorldPointVisibility, in view space
 
 struct CMGameGL;
 struct MGLCLASS;
@@ -153,44 +179,48 @@ struct CDeviceLights;
 
 #include "CMGameGL.hpp"
 
-extern CMGameGL * g_gameGL;                            // the one instance
+extern CMGameGL * g_gameGL;
 
 HRESULT __stdcall MGameGLCreate(CMGameGL * * out);
 
-// Called through the ecx register by the code above
 void __fastcall unsetTexture(CMGameGL * self);
 
-// Vector helpers of the library
-float      __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);                       // 0x0014C800
-void       __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);              // 0x0014C410
-D3DVECTOR * __fastcall elementMul(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);   // 0x00186950
-void       __fastcall ElementMulAdd(float * out, float * a, float * b, float * c);   // 0x00186990
-void       __fastcall UnpackColourRGBScaled(D3DVECTOR * out, DWORD packed); // 0x00156120
-void       __fastcall UnpackColourRGB(D3DVECTOR * out, UINT packed);        // 0x001869E0
-void       __fastcall UnpackColour(D3DVECTOR4 * out, UINT packed);          // 0x00186A30
-float      __cdecl FSat(float x, float min, float max);                   // 0x0014CCA0
-int        __cdecl tint(float x);                                           // 0x0014C6A0
-int        __fastcall clamp(int x, int min, int max);                       // 0x0014CC60
+float      __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
+void       __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
+D3DVECTOR * __fastcall elementMul(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
+void       __fastcall ElementMulAdd(float * out, float * a, float * b, float * c);
+void       __fastcall UnpackColourRGBScaled(D3DVECTOR * out, DWORD packed);
+void       __fastcall UnpackColourRGB(D3DVECTOR * out, UINT packed);
+void       __fastcall UnpackColour(D3DVECTOR4 * out, UINT packed);
+float      __cdecl FSat(float x, float min, float max);
+int        __cdecl tint(float x);
+int        __fastcall clamp(int x, int min, int max);
 
-// Library functions
-DWORD ReadBytes(HANDLE hFile, void * lpBuffer, DWORD nNumberOfBytesToRead);   // 0x00024340, reads from the file
+inline DWORD ReadFromFile(HANDLE hFile, void * lpBuffer, DWORD nNumberOfBytesToRead) {
+	DWORD read = 0;
+	ReadFile(hFile, lpBuffer, nNumberOfBytesToRead, &read, NULL);
+	return read;
+}
+
+inline void FlushAndCloseFile(HANDLE hFile) {
+	FlushFileBuffers(hFile);
+	CloseHandle(hFile);
+}
 
 #include "CVertexBuffer.hpp"
 
-// Vtable 0x001E11B8: QueryInterface 0x0014D450, Release 0x0014D7A0. Wraps buffers in memory.
+// Buffers in memory that the caller has made
 struct CWrappedBuffer : CBufferBase {
 	CWrappedBuffer(CMGameGL * graphics) {
 		if (graphics != NULL) {
 			g_perfCounters = &graphics->perfCounters;
 		}
 	}
-	~CWrappedBuffer() {}
-	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void DeleteThis() { delete this; }   // never called; places the deleting destructor
+	~CWrappedBuffer();
 
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0014D450
-	virtual ULONG   __stdcall Release();                                        // 0x0014D7A0
-	HRESULT WrapBuffers(WrapDescription * desc);                                  // 0x0014D640
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG   __stdcall Release();
+	HRESULT WrapBuffers(WrapDescription * desc);
 };
 
 extern const IID IID_CMGameGL;
@@ -204,58 +234,66 @@ extern const IID IID_CVertexBuffer;
 
 #include "CGammaRamp.hpp"
 
-void __cdecl RestoreGammaRamp();                // 0x001521B0
+void __cdecl RestoreGammaRamp();
 
-extern const IID IID_CBackBuffer;                 // the IIDs CSurface answers to
+extern const IID IID_CBackBuffer;
 extern const IID IID_CTextureSurface;
 extern const IID IID_CImageSurface;
 
-// The light table of the device (0x00264E70, g_lightTableCount entries, allocated by the light
-// object): the device light number of an entry is its position + 1.
+// A light of the device; its number there is its place in the table plus 1
 struct LightSlot {
 	BOOL      enabled;  // 0x00
 	UINT      index;    // 0x04
-	D3DLIGHT8 light;    // 0x08, Type 0 when the entry is free
+	D3DLIGHT8 light;    // 0x08 Type 0 when the place is free
 };
-extern LightSlot * * g_pointLightList;   // the enabled point lights (NULL terminated, after the table)
-extern LightSlot *   g_lightTable;   // the table
-extern UINT              g_lightTableCount;   // its length
+extern LightSlot * * g_pointLightList;   // the enabled point lights, NULL behind the last
+extern LightSlot *   g_lightTable;
+extern UINT              g_lightTableCount;
 
-// What SetLightFromDesc sets a light from (SetLightProperty takes the same layout without the flags)
+// GetLightProperty and SetLightProperty
+enum eLIGHTPROPERTY {
+	eLIGHTPROPERTY_ALL         = -1,  // a LightDesc without its flags
+	eLIGHTPROPERTY_COLOURS     = 1,   // the diffuse and the specular one
+	eLIGHTPROPERTY_POSITION    = 2,
+	eLIGHTPROPERTY_RANGE       = 3,
+	eLIGHTPROPERTY_ATTENUATION = 4,
+	eLIGHTPROPERTY_DIRECTION   = 5
+};
+
+// LightDesc::flags
+enum eLIGHT { eLIGHT_DIRECTIONAL = 0x100 };  // else a point light
+
+// What a light is set from
 struct LightDesc {
-	DWORD     diffuse;    // 0x00, packed colours
+	DWORD     diffuse;    // 0x00
 	DWORD     specular;   // 0x04
-	D3DVECTOR position;   // 0x08, or the direction
+	D3DVECTOR position;   // 0x08 the direction of a directional light
 	float     range;      // 0x14
-	float     attenuation; // Attenuation2 is ReciprocalEstimate(range * range * attenuation)
-	DWORD     flags;      // 0x1C, 0x100 a directional light
+	float     attenuation; // 0x18 at the range, which gives Attenuation2
+	DWORD     flags;      // 0x1C eLIGHT_*
 };
 
-// The light object: vtable 0x001E12F8, created by CMGameGL::CreateLights. Its methods work on
-// the light table. The virtual methods are declared in slot order (the compiler emits the vtable).
 struct CDeviceLights : CColourPacker {
 	ULONG         refCount;     // 0x04
 
 	CDeviceLights() : refCount(0) {}
 	~CDeviceLights() {}
-	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00153300
-	virtual ULONG   __stdcall AddRef();                                         // 0x001532F0
-	virtual ULONG   __stdcall Release();                                        // 0x00153670
-	virtual HRESULT __stdcall SetLightFromDesc(UINT index, LightDesc * desc, BOOL enable);   // 0x001533D0
-	virtual HRESULT __stdcall FreeLights(int index);                          // 0x00152E30
-	virtual HRESULT __stdcall SetLightProperty(UINT index, UINT what, DWORD data);  // 0x00153520
-	virtual HRESULT __stdcall GetLightProperty(UINT index, UINT what, DWORD * out); // 0x00152E90
-	virtual HRESULT __stdcall SetLightsEnabled(int index, BOOL enable);             // 0x001530F0
-	virtual HRESULT __stdcall TransformLights(int index);                          // 0x00152FE0
-	virtual int     __stdcall ListEnabledPointLights();                                   // 0x001531E0
-	virtual int     __stdcall UpdateLightsForSphere(Sphere * sphere);                // 0x00153240
-	virtual int     __stdcall EnableListedLights();                                   // 0x001532A0
-	HRESULT __stdcall FreeLight(UINT index);                                 // 0x00152DE0
-	void    __stdcall SetLightEnabled(UINT index, BOOL enable);                    // 0x00153080
-	HRESULT __stdcall AllocLightTable(UINT count);                                 // 0x00153340
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG   __stdcall AddRef();
+	virtual ULONG   __stdcall Release();
+	virtual HRESULT __stdcall SetLightFromDesc(UINT index, LightDesc * desc, BOOL enable);
+	virtual HRESULT __stdcall FreeLights(int index);
+	virtual HRESULT __stdcall SetLightProperty(UINT index, UINT what, DWORD data);
+	virtual HRESULT __stdcall GetLightProperty(UINT index, UINT what, DWORD * out);
+	virtual HRESULT __stdcall SetLightsEnabled(int index, BOOL enable);
+	virtual HRESULT __stdcall TransformLights(int index);
+	virtual int     __stdcall ListEnabledPointLights();
+	virtual int     __stdcall UpdateLightsForSphere(Sphere * sphere);
+	virtual int     __stdcall EnableListedLights();
+	HRESULT __stdcall FreeLight(UINT index);
+	void    __stdcall SetLightEnabled(UINT index, BOOL enable);
+	HRESULT __stdcall AllocLightTable(UINT count);
 };
 
 #include "CPixelShader.hpp"
@@ -264,16 +302,17 @@ struct CDeviceLights : CColourPacker {
 extern const IID IID_CPixelShader;
 extern const IID IID_CDeviceLights;
 
-float __cdecl ReciprocalEstimate(float x);                                    // 0x00186A90
-void __fastcall TransformVertex(D3DVECTOR * out, D3DVECTOR * v);                // 0x001BAB20
-float __fastcall Cos(int x);                                            // 0x0014C640
-float __fastcall Tan(int x);                                            // 0x0014C660
-int   __cdecl ATan(float x, float y);                                   // 0x0014C7D0
-UINT  __fastcall ClassifySphere(Sphere * sphere);                     // 0x00153B70
-UINT  __fastcall IsPointInView(D3DVECTOR4 * point);                      // 0x00153D00
-void  __fastcall transpose(D3DMATRIX * mat);                            // 0x00154250
+float __cdecl ReciprocalEstimate(float x);
+void __fastcall TransformVertex(D3DVECTOR * out, D3DVECTOR * v);
+float __fastcall Cos(int x);
+float __fastcall Tan(int x);
+int   __cdecl ATan(float x, float y);
+UINT  __fastcall ClassifySphere(Sphere * sphere);
+UINT  __fastcall IsPointInView(D3DVECTOR4 * point);
+void  __fastcall transpose(D3DMATRIX * mat);
 
-void * __cdecl AllocZeroedMemory(UINT size);                                                   // 0x00150EA0
-HRESULT __stdcall UnswizzleTexels(SwizzleCursor * swizzler, BYTE * dest, BYTE * src, int bpp);   // 0x00152470
+HRESULT __stdcall SwizzleTexels2D(SwizzleCursor * state, BYTE * dst, BYTE * src, int bpp);
+HRESULT __stdcall SwizzleTexelsVolume(SwizzleCursor * state, BYTE * dst, BYTE * src, int bpp);
+HRESULT __stdcall UnswizzleTexels(SwizzleCursor * swizzler, BYTE * dest, BYTE * src, int bpp);
 
 #endif

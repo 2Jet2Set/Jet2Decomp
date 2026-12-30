@@ -591,7 +591,7 @@ void CGraffitiMenu::DrawGlyphs() {
 				g_pMGameGLInterface->SetDepthBias(-11.0f);
 				g_glyphTextureMatrix[2] = g_glyphCells[glyph][0];
 				g_glyphTextureMatrix[5] = g_glyphCells[glyph][1];
-				this->models[k]->entryList->SetTextureTransformKind(0, 7);
+				this->models[k]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_TEXCOORDS);
 				this->models[k]->entryList->SetTextureTransform(0, g_glyphTextureMatrix);
 				Translate(this->partsX, this->partsY, this->partsZ);
 				this->models[k]->Draw(0, 0);
@@ -603,7 +603,7 @@ void CGraffitiMenu::DrawGlyphs() {
 		}
 		i++;
 	}
-	this->models[0]->entryList->SetTextureTransformKind(0, 0);
+	this->models[0]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
 	this->models[0]->entryList->ResetTextureTransform(0);
 }
 
@@ -671,19 +671,19 @@ void CGraffitiMenu::DrawPart(GraffitiPart * part, GraffitiView * view) {
 		}
 		int base = glyph;
 		glyph += part->id;
-		this->font1Models[glyph]->entryList->SetTextureTransformKind(0, 0);
+		this->font1Models[glyph]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
 		keys[1] = this->textures2[part->textureIndex];
 		keys[2] = this->textures1[part->textureIndex];
 		this->font1Models[glyph]->partTextures = keys;
 		this->font1Models[glyph]->Draw(0, 0);
 		this->font1Models[glyph]->entryList->ResetTextureTransform(0);
 		if (part->voicingMark == eVOICINGMARK_VOICED) {
-			this->font1Models[base + 0x5B]->entryList->SetTextureTransformKind(0, 0);
+			this->font1Models[base + 0x5B]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
 			this->font1Models[base + 0x5B]->partTextures = keys;
 			this->font1Models[base + 0x5B]->Draw(0, 0);
 			this->font1Models[base + 0x5B]->entryList->ResetTextureTransform(0);
 		} else if (part->voicingMark == eVOICINGMARK_HALFVOICED) {
-			this->font1Models[base + 0x5C]->entryList->SetTextureTransformKind(0, 0);
+			this->font1Models[base + 0x5C]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
 			this->font1Models[base + 0x5C]->partTextures = keys;
 			this->font1Models[base + 0x5C]->Draw(0, 0);
 			this->font1Models[base + 0x5C]->entryList->ResetTextureTransform(0);

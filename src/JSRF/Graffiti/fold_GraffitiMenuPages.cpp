@@ -3,4 +3,4 @@
 // Layout: stand-in (unused functions the linker's sort of identical functions counts ahead of GraffitiMenuPages.cpp; docs/layout.md, "The fold")
 #include "../../fold.h"
 
-UNUSED(735) NOP1 END
+UNUSED(735) NOP32 NOP8 NOP2 NOP1 END

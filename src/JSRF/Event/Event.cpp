@@ -31,7 +31,9 @@ Event::~Event() {
 // Address: 0x00024340
 // Status: matching
 // Reads from a file and returns the number of bytes read.
-DWORD ReadBytes(HANDLE hFile, void * lpBuffer, DWORD nNumberOfBytesToRead) {
+// Quality: stand-in (extern inline: MUSASHI's header has the same two functions inline and the link keeps the copies
+// of this object, which calls neither; what makes it hold them is open)
+extern inline DWORD ReadFromFile(HANDLE hFile, void * lpBuffer, DWORD nNumberOfBytesToRead) {
 	DWORD read = 0;
 	ReadFile(hFile, lpBuffer, nNumberOfBytesToRead, &read, NULL);
 	return read;
@@ -39,7 +41,8 @@ DWORD ReadBytes(HANDLE hFile, void * lpBuffer, DWORD nNumberOfBytesToRead) {
 
 // Address: 0x00024370
 // Status: matching
-void CloseFile(HANDLE hFile) {
+// Quality: stand-in (extern inline, as ReadFromFile)
+extern inline void FlushAndCloseFile(HANDLE hFile) {
 	FlushFileBuffers(hFile);
 	CloseHandle(hFile);
 }

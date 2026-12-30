@@ -115,17 +115,20 @@ HRESULT __stdcall CMFile2::Read(void * buffer, DWORD count, DWORD * done, DWORD 
 				}
 			} else {
 				ULONGLONG start = this->position.value;
-				ULONGLONG end = (this->position.value + count < this->size.value) ? this->position.value + count : this->size.value;
+				ULONGLONG end = (this->position.value + count < this->size.value) ? this->position.value + count
+						: this->size.value;
 				hr = E_FAIL;
 				if (start < end) {
 					while (start + total < end) {
 						ULONGLONG cur = start + total;
-						if (this->blockStart.value == this->blockEnd.value || cur < this->blockStart.value || !(cur < this->blockEnd.value)) {
+						if (this->blockStart.value == this->blockEnd.value || cur < this->blockStart.value ||
+								!(cur < this->blockEnd.value)) {
 							this->blockStart.value = cur / this->blockSize * this->blockSize;
 							long high = this->blockStart.high;
 							DWORD got;
 							hr = S_OK;
-							if (SetFilePointer(this->file, this->blockStart.low, &high, FILE_BEGIN) == INVALID_SET_FILE_POINTER) {
+							if (SetFilePointer(this->file, this->blockStart.low, &high, FILE_BEGIN) ==
+									INVALID_SET_FILE_POINTER) {
 								hr = HRESULT_FROM_WIN32(GetLastError());
 							} else if (ReadFile(this->file, this->buffer, this->blockSize, &got, NULL)) {
 								this->blockEnd.value = this->blockStart.value + got;

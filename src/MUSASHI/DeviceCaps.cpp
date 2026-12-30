@@ -40,7 +40,7 @@ UINT __stdcall CMGameGL::QueryCaps(D3DCAPS8 * caps, UINT query, UINT value) {
 		UINT i;
 		DWORD flags;
 		switch (query) {
-		case 0:
+		case eCAPS_DISPLAYMODE:
 			{
 				MGLCaps * list = (MGLCaps *)caps;
 				for (i = 0; i < list->modeCount; i++) {
@@ -48,92 +48,94 @@ UINT __stdcall CMGameGL::QueryCaps(D3DCAPS8 * caps, UINT query, UINT value) {
 				}
 			}
 			break;
-		case 1: return (caps->Caps2 & D3DCAPS2_FULLSCREENGAMMA) != 0;
-		case 2: return (caps->DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) != 0;
-		case 3: return (caps->DevCaps & D3DDEVCAPS_NPATCHES) != 0;
-		case 0xB:
+		case eCAPS_FULLSCREENGAMMA: return (caps->Caps2 & D3DCAPS2_FULLSCREENGAMMA) != 0;
+		case eCAPS_HWTRANSFORMANDLIGHT: return (caps->DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) != 0;
+		case eCAPS_NPATCHES: return (caps->DevCaps & D3DDEVCAPS_NPATCHES) != 0;
+		case eCAPS_CULL:
 			for (i = 0; i < 3; i++) {
 				if (value == g_cullCapBits[i].value) return (g_cullCapBits[i].mask & caps->PrimitiveMiscCaps) != 0;
 			}
 			return 0;
-		case 7: return (caps->PrimitiveMiscCaps & D3DPMISCCAPS_MASKZ) != 0;
-		case 4: return caps->RasterCaps & D3DPRASTERCAPS_DITHER;
-		case 5: return (caps->RasterCaps & D3DPRASTERCAPS_FOGTABLE) != 0;
-		case 6: return (caps->RasterCaps & D3DPRASTERCAPS_WBUFFER) != 0;
-		case 8:
+		case eCAPS_MASKZ: return (caps->PrimitiveMiscCaps & D3DPMISCCAPS_MASKZ) != 0;
+		case eCAPS_DITHER: return caps->RasterCaps & D3DPRASTERCAPS_DITHER;
+		case eCAPS_FOGTABLE: return (caps->RasterCaps & D3DPRASTERCAPS_FOGTABLE) != 0;
+		case eCAPS_WBUFFER: return (caps->RasterCaps & D3DPRASTERCAPS_WBUFFER) != 0;
+		case eCAPS_ZCMP:
 			for (i = 0; i < 8; i++) {
 				if (value == g_compareCapBits[i].value) return (g_compareCapBits[i].mask & caps->ZCmpCaps) != 0;
 			}
 			return 0;
-		case 9:
-		case 10:
-			if (query == 9) flags = caps->SrcBlendCaps;
+		case eCAPS_SRCBLEND:
+		case eCAPS_DESTBLEND:
+			if (query == eCAPS_SRCBLEND) flags = caps->SrcBlendCaps;
 			else flags = caps->DestBlendCaps;
 			for (i = 0; i < 10; i++) {
 				if (value == g_blendCapBits[i].value) return (g_blendCapBits[i].mask & flags) != 0;
 			}
 			return 0;
-		case 0xC: return (caps->TextureCaps & D3DPTEXTURECAPS_ALPHA) != 0;
-		case 0xD: return (caps->TextureCaps & D3DPTEXTURECAPS_CUBEMAP) != 0;
-		case 0xE: return (caps->TextureCaps & D3DPTEXTURECAPS_MIPMAP) != 0;
-		case 0xF: return (caps->TextureCaps & D3DPTEXTURECAPS_VOLUMEMAP) != 0;
-		case 0x24: return (caps->TextureCaps & D3DPTEXTURECAPS_PROJECTED) != 0;
-		case 0x10: return (caps->TextureFilterCaps & D3DPTFILTERCAPS_MAGFLINEAR) != 0;
-		case 0x11: return (caps->TextureFilterCaps & D3DPTFILTERCAPS_MIPFPOINT) != 0;
-		case 0x2E:
+		case eCAPS_TEXTUREALPHA: return (caps->TextureCaps & D3DPTEXTURECAPS_ALPHA) != 0;
+		case eCAPS_CUBEMAP: return (caps->TextureCaps & D3DPTEXTURECAPS_CUBEMAP) != 0;
+		case eCAPS_MIPMAP: return (caps->TextureCaps & D3DPTEXTURECAPS_MIPMAP) != 0;
+		case eCAPS_VOLUMEMAP: return (caps->TextureCaps & D3DPTEXTURECAPS_VOLUMEMAP) != 0;
+		case eCAPS_PROJECTED: return (caps->TextureCaps & D3DPTEXTURECAPS_PROJECTED) != 0;
+		case eCAPS_MAGFLINEAR: return (caps->TextureFilterCaps & D3DPTFILTERCAPS_MAGFLINEAR) != 0;
+		case eCAPS_MIPFPOINT: return (caps->TextureFilterCaps & D3DPTFILTERCAPS_MIPFPOINT) != 0;
+		case eCAPS_TEXTUREFILTER:
 			for (i = 0; i < 4; i++) {
-				if (value == g_textureFilterCapBits[i].value) return (g_textureFilterCapBits[i].mask & caps->TextureFilterCaps) != 0;
+				if (value == g_textureFilterCapBits[i].value) {
+					return (g_textureFilterCapBits[i].mask & caps->TextureFilterCaps) != 0;
+				}
 			}
 			return 0;
-		case 0x12: return (caps->TextureFilterCaps & D3DPTFILTERCAPS_MIPFLINEAR) != 0;
-		case 0x27: return (caps->VolumeTextureFilterCaps & D3DPTFILTERCAPS_MAGFLINEAR) != 0;
-		case 0x28: return (caps->VolumeTextureFilterCaps & D3DPTFILTERCAPS_MIPFPOINT) != 0;
-		case 0x29: return (caps->VolumeTextureFilterCaps & D3DPTFILTERCAPS_MIPFLINEAR) != 0;
-		case 0x13:
-		case 0x26:
-			if (query == 0x13) {
+		case eCAPS_MIPFLINEAR: return (caps->TextureFilterCaps & D3DPTFILTERCAPS_MIPFLINEAR) != 0;
+		case eCAPS_VOLUMEMAGFLINEAR: return (caps->VolumeTextureFilterCaps & D3DPTFILTERCAPS_MAGFLINEAR) != 0;
+		case eCAPS_VOLUMEMIPFPOINT: return (caps->VolumeTextureFilterCaps & D3DPTFILTERCAPS_MIPFPOINT) != 0;
+		case eCAPS_VOLUMEMIPFLINEAR: return (caps->VolumeTextureFilterCaps & D3DPTFILTERCAPS_MIPFLINEAR) != 0;
+		case eCAPS_TEXTUREADDRESS:
+		case eCAPS_VOLUMETEXTUREADDRESS:
+			if (query == eCAPS_TEXTUREADDRESS) {
 				flags = caps->TextureAddressCaps;
-				DWORD mode = value & 0x300;
+				DWORD mode = value & 0x300; // u or v alone needs a bit of its own
 				if ((mode == 0x100 || mode == 0x200) && (flags & D3DPTADDRESSCAPS_INDEPENDENTUV) == 0) return 0;
 			} else {
 				flags = caps->VolumeTextureAddressCaps;
 			}
-			value &= 0xFFFFF8FF;
+			value &= ~eADDRESSMODE_AXES;
 			for (i = 0; i < 3; i++) {
 				if (value == g_addressCapBits[i].value) return (g_addressCapBits[i].mask & flags) != 0;
 			}
 			return 0;
-		case 0x14: return caps->MaxTextureWidth;
-		case 0x25: return caps->MaxVolumeExtent;
-		case 0x15: return caps->MaxTextureRepeat;
-		case 0x16:
+		case eCAPS_MAXTEXTUREWIDTH: return caps->MaxTextureWidth;
+		case eCAPS_MAXVOLUMEEXTENT: return caps->MaxVolumeExtent;
+		case eCAPS_MAXTEXTUREREPEAT: return caps->MaxTextureRepeat;
+		case eCAPS_STENCILOP:
 			for (i = 0; i < 8; i++) {
 				if (value == g_stencilOpCapBits[i].value) return (g_stencilOpCapBits[i].mask & caps->StencilCaps) != 0;
 			}
 			return 0;
-		case 0x17:
+		case eCAPS_TEXTUREOP:
 			for (i = 0; i < 26; i++) {
 				if (value == g_textureOpCapBits[i].value) return (g_textureOpCapBits[i].mask & caps->TextureOpCaps) != 0;
 			}
 			return 0;
-		case 0x18: return caps->MaxSimultaneousTextures;
-		case 0x1A: return caps->MaxVertexBlendMatrices;
-		case 0x1B: return caps->MaxVertexBlendMatrixIndex;
-		case 0x19: return caps->MaxActiveLights;
-		case 0x1C: return caps->MaxPrimitiveCount;
-		case 0x1D: return caps->MaxVertexIndex;
-		case 0x1E: return (caps->VertexProcessingCaps & D3DVTXPCAPS_TWEENING) != 0;
-		case 0x1F:
+		case eCAPS_MAXSIMULTANEOUSTEXTURES: return caps->MaxSimultaneousTextures;
+		case eCAPS_MAXVERTEXBLENDMATRICES: return caps->MaxVertexBlendMatrices;
+		case eCAPS_MAXVERTEXBLENDMATRIXINDEX: return caps->MaxVertexBlendMatrixIndex;
+		case eCAPS_MAXACTIVELIGHTS: return caps->MaxActiveLights;
+		case eCAPS_MAXPRIMITIVECOUNT: return caps->MaxPrimitiveCount;
+		case eCAPS_MAXVERTEXINDEX: return caps->MaxVertexIndex;
+		case eCAPS_TWEENING: return (caps->VertexProcessingCaps & D3DVTXPCAPS_TWEENING) != 0;
+		case eCAPS_POINTSIZE:
 			if (caps->MaxPointSize > 1.0f) return 1;
 			break;
-		case 0x20: return caps->MaxStreams;
-		case 0x21: return caps->MaxStreamStride;
-		case 0x22: return caps->VertexShaderVersion & 0xFFFF;
-		case 0x23: return caps->PixelShaderVersion & 0xFFFF;
-		case 0x2A: return caps->VertexProcessingCaps & D3DVTXPCAPS_DIRECTIONALLIGHTS;
-		case 0x2B: return caps->VertexProcessingCaps & D3DVTXPCAPS_POSITIONALLIGHTS;
-		case 0x2C: return caps->VertexProcessingCaps & D3DVTXPCAPS_MATERIALSOURCE7;
-		case 0x2D: return caps->VertexProcessingCaps & D3DVTXPCAPS_TEXGEN;
+		case eCAPS_MAXSTREAMS: return caps->MaxStreams;
+		case eCAPS_MAXSTREAMSTRIDE: return caps->MaxStreamStride;
+		case eCAPS_VERTEXSHADERVERSION: return caps->VertexShaderVersion & 0xFFFF;
+		case eCAPS_PIXELSHADERVERSION: return caps->PixelShaderVersion & 0xFFFF;
+		case eCAPS_DIRECTIONALLIGHTS: return caps->VertexProcessingCaps & D3DVTXPCAPS_DIRECTIONALLIGHTS;
+		case eCAPS_POSITIONALLIGHTS: return caps->VertexProcessingCaps & D3DVTXPCAPS_POSITIONALLIGHTS;
+		case eCAPS_MATERIALSOURCE7: return caps->VertexProcessingCaps & D3DVTXPCAPS_MATERIALSOURCE7;
+		case eCAPS_TEXGEN: return caps->VertexProcessingCaps & D3DVTXPCAPS_TEXGEN;
 		}
 	}
 	return 0;
@@ -144,15 +146,16 @@ UINT __stdcall CMGameGL::QueryCaps(D3DCAPS8 * caps, UINT query, UINT value) {
 // Quality: stand-in (volatile, see note)
 // The volatile read keeps the load of the context ahead of the loop.
 // Calls back for each display mode in one of the three formats that the game takes. A callback that fails ends it.
-HRESULT __cdecl EnumerateDisplayModes(void * adapter, AdapterModeCallback callback, void * context) {
+HRESULT __cdecl EnumerateDisplayModes(IDirect3D8 * direct3D, AdapterModeCallback callback, void * context) {
 	void * userContext = *(void * volatile *)&context;
 	UINT found = 0;
-	UINT count = Direct3D_GetAdapterModeCount(D3DADAPTER_DEFAULT);
+	UINT count = direct3D->GetAdapterModeCount(D3DADAPTER_DEFAULT);
 	for (UINT mode = 0; mode < count; mode++) {
 		D3DDISPLAYMODE info;
 		memset(&info, 0, sizeof(info));
-		if (Direct3D_EnumAdapterModes(D3DADAPTER_DEFAULT, mode, &info) >= 0
-			&& (info.Format == D3DFMT_LIN_X8R8G8B8 || info.Format == D3DFMT_LIN_R5G6B5 || info.Format == D3DFMT_LIN_X1R5G5B5)) {
+		if (direct3D->EnumAdapterModes(D3DADAPTER_DEFAULT, mode, &info) >= 0
+			&& (info.Format == D3DFMT_LIN_X8R8G8B8 || info.Format == D3DFMT_LIN_R5G6B5 ||
+					info.Format == D3DFMT_LIN_X1R5G5B5)) {
 			if (callback(&info, found, userContext) < 0) return E_FAIL;
 			found++;
 		}
@@ -164,10 +167,10 @@ HRESULT __cdecl EnumerateDisplayModes(void * adapter, AdapterModeCallback callba
 // Status: matching
 // The capabilities of the device, before there is one: FreeCapabilities frees them. -1 when there is a Direct3D already.
 MGLCaps * __stdcall CMGameGL::getCapabilities(DWORD unused) {
-	if (g_direct3D == 0) {
+	if (g_direct3D == NULL) {
 		MGLCaps * result = NULL;
 		g_direct3D = Direct3DCreate8(D3D_SDK_VERSION);
-		if (g_direct3D != 0) {
+		if (g_direct3D != NULL) {
 			UINT count = 0;
 			EnumerateDisplayModes(g_direct3D, CountDisplayMode, &count);
 			if (count != 0) {
@@ -175,11 +178,11 @@ MGLCaps * __stdcall CMGameGL::getCapabilities(DWORD unused) {
 				if (caps != NULL) {
 					EnumerateDisplayModes(g_direct3D, PackDisplayMode, caps->modes);
 					caps->modeCount = count;
-					if (Direct3D_GetDeviceCaps(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, caps) >= 0) result = caps;
+					if (g_direct3D->GetDeviceCaps(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, caps) >= 0) result = caps;
 					else GlobalFree(caps);
 				}
 			}
-			g_direct3D = 0;
+			g_direct3D = NULL;
 		}
 		return result != NULL ? result : (MGLCaps *)-1;
 	}
@@ -324,29 +327,28 @@ HRESULT __stdcall CBufferBase::DrawPointList(UINT points) {
 // Address: 0x00155E30
 // Status: matching
 HRESULT __stdcall CBufferBase::LockVertices(BYTE * * data, DWORD flags) {
-	D3DVertexBuffer_Lock(this->vertexBuffer, 0, 0, data, flags);
+	this->vertexBuffer->Lock(0, 0, data, flags);
 	return 0;
 }
 
 // Address: 0x00155E50
 // Status: matching
-// 1 vertex format, 2 vertex size, 3 vertex count, 4 index count, 5 and 6 the vertex and the index buffer, with a reference;
 // 0 when the buffer isn't there
 DWORD __stdcall CBufferBase::GetBufferProperty(UINT query) {
 	switch (query) {
-	case 1: return this->vertexFormat;
-	case 2: return this->vertexSize;
-	case 3: if (this->vertexBuffer != NULL) return this->vertexCount; break;
-	case 4: if (this->indexBuffer != NULL) return this->indexCount; break;
-	case 5:
+	case eBUFFERPROPERTY_FORMAT: return this->vertexFormat;
+	case eBUFFERPROPERTY_STRIDE: return this->vertexSize;
+	case eBUFFERPROPERTY_VERTEXCOUNT: if (this->vertexBuffer != NULL) return this->vertexCount; break;
+	case eBUFFERPROPERTY_INDEXCOUNT: if (this->indexBuffer != NULL) return this->indexCount; break;
+	case eBUFFERPROPERTY_VERTEXBUFFER:
 		if (this->vertexBuffer != NULL) {
-			D3DResource_AddRef((D3DResource *)this->vertexBuffer);
+			this->vertexBuffer->AddRef();
 			return (DWORD)this->vertexBuffer;
 		}
 		break;
-	case 6:
+	case eBUFFERPROPERTY_INDEXBUFFER:
 		if (this->indexBuffer != NULL) {
-			D3DResource_AddRef((D3DResource *)this->indexBuffer);
+			this->indexBuffer->AddRef();
 			return (DWORD)this->indexBuffer;
 		}
 		break;

@@ -1,27 +1,29 @@
 /* JSRF Decompilation: MUSASHI/MeshDescription.hpp
-A mesh description: the vertices in a user layout and the indices. MUSASHI's drawing lists make their buffers from
-it (DrawObjects); the game's models carry one per node (CModel), with the node's materials. */
+A mesh as the drawing objects take it, and as the nodes of the game's models (CModel) have it. */
 
 #ifndef MESHDESCRIPTION_HPP
 #define MESHDESCRIPTION_HPP
 
 #include <xtl.h>
 
-// What the list objects (CShadowVolumeList and its derived classes) are handed: a mesh of vertices in
-// a user vertex layout (flags select the layout: bits 1-3 the size of the position,
-// 0x10 a normal, 0x40 a diffuse colour) and triangles as triples of vertex indices.
+enum eMESHKIND {
+	eMESHKIND_TRIANGLES = 0,
+	eMESHKIND_STRIP     = 1,
+	eMESHKIND_QUADS     = 2   // only in the files of the game; no function of MUSASHI knows it
+};
+
 struct MeshDescription {
 	BYTE * vertices;                                 // 0x00
 	UINT vertexCount;                                // 0x04
-	DWORD flags;                                     // 0x08
-	UINT stride;                                     // 0x0C, bytes between vertices
+	DWORD flags;                                     // 0x08 the format of the vertices, D3DFVF_*
+	UINT stride;                                     // 0x0C
 	WORD * indices;                                  // 0x10
 	UINT indexCount;                                 // 0x14
-	DWORD primitiveKind;                             // 0x18, 0: triangle list, 1: triangle strip (2 also occurs in the game); the vertex buffer maker wants 0
-	DWORD unused_0x1C;                                  // 0x1C (the game's descriptions are 0x20 bytes)
+	DWORD primitiveKind;                             // 0x18 eMESHKIND_*
+	DWORD unused_0x1C;
 };
 
-// A material as packed colours, as CMGameGL::StoreMaterial and SetMaterialPart take it.
+// The colours and the power of a material, as CMGameGL::StoreMaterial and SetMaterialPart take them
 struct PackedMaterial {
 	DWORD diffuse;
 	DWORD specular;

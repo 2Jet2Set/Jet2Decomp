@@ -53,81 +53,84 @@ void CPauseMap::Exec0CoveredPause() {
 	this->StepPath();
 }
 
-static inline MapObject & MapItem(PauseOptions * settings, UINT i) {
-	MapObject * items = settings->mapObjects;
-	return items[i];
-}
-
 // Address: 0x00114790
 // Status: matching
-// Quality: stand-in (every pin is read through a helper whose own copy the linker's sort counts)
-// Draws the pins of the mission at their places: the flat ones (kinds 1, 2) and the standing
-// ones (0xC-0x22) are projected to the screen and drawn in front of the map, a line (kind 3)
-// is drawn from this point to the next one if that is a line too (then both are used).
-// settings->mapObjects[i] at each read gives the same bytes when the sprites and the offset are pointers of the
-// function (`CModel * * sprites = this->sprites; D3DVECTOR * offset = &this->offset;`), and leaves no helper.
+// Draws the pins of the mission at their places: the names of the stages and the words for the exit, the start
+// and the goal are projected to the screen and drawn in front of the map, a line is drawn from this point to the
+// next one if that is a line too (then both are used).
 void CPauseMap::DrawMapItems() {
 	D3DVECTOR zero = { 0.0f, 0.0f, 0.0f };
 	D3DVECTOR position;
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	PauseOptions * settings;
+	CModel ** sprites = this->sprites;
+	D3DVECTOR * offset = &this->offset;
 	if (owner != NULL && (settings = owner->pauseOptions) != NULL) {
 		D3DVECTOR projected;
 		float screen[2];
 		for (UINT i = 0; i < settings->mapObjectCnt; i++) {
 			PushMatrix();
-			position.x = MapItem(settings, i).position.x * 0.01f;
-			position.y = MapItem(settings, i).position.y * 0.01f;
-			position.z = MapItem(settings, i).position.z * 0.01f;
+			position.x = settings->mapObjects[i].position.x * 0.01f;
+			position.y = settings->mapObjects[i].position.y * 0.01f;
+			position.z = settings->mapObjects[i].position.z * 0.01f;
 			TranslateCoord(&position);
-			switch (MapItem(settings, i).type) {
-			case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13:
-			case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B:
-			case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22:
+			switch (settings->mapObjects[i].type) {
+			case eMAPSPRITE_STAGENAME + eSTAGE_SHIBUYATERMINAL: case eMAPSPRITE_STAGENAME + eSTAGE_CHUOSTREET:
+			case eMAPSPRITE_STAGENAME + eSTAGE_DOGENZAKAHILL: case eMAPSPRITE_STAGENAME + eSTAGE_HIKAGESTREET:
+			case eMAPSPRITE_STAGENAME + eSTAGE_ROKKAKUDAIHEIGHTS: case eMAPSPRITE_STAGENAME + eSTAGE_SEWAGEFACILITY:
+			case eMAPSPRITE_STAGENAME + eSTAGE_KIBOGAOKAHILL: case eMAPSPRITE_STAGENAME + eSTAGE_SEWAGEBOTTOM:
+			case eMAPSPRITE_STAGENAME + eSTAGE_RESIDENTIALZONE: case eMAPSPRITE_STAGENAME + eSTAGE_99THSTREET:
+			case eMAPSPRITE_STAGENAME + eSTAGE_DINOSAURIANSQUARE: case eMAPSPRITE_STAGENAME + eSTAGE_EXPOSTADIUM:
+			case eMAPSPRITE_STAGENAME + eSTAGE_HIGHWAYZERO: case eMAPSPRITE_STAGENAME + eSTAGE_PHARAOHPARK:
+			case eMAPSPRITE_STAGENAME + eSTAGE_LASTSTAGE: case eMAPSPRITE_STAGENAME + eSTAGE_TOKYOLINE:
+			case eMAPSPRITE_STAGENAME + eSTAGE_TOWER: case eMAPSPRITE_STAGENAME + eSTAGE_SHOWAPARK:
+			case eMAPSPRITE_STAGENAME + eSTAGE_RADENPARK: case eMAPSPRITE_STAGENAME + eSTAGE_TSUZURAPARK:
+			case eMAPSPRITE_STAGENAME + eSTAGE_REGULATORYDISTRICT: case eMAPSPRITE_STAGENAME + eSTAGE_SECONDSTADIUM:
+			case eMAPSPRITE_STAGENAME + eSTAGE_GARAGE:
 				TransformVertex(&projected, &zero);
 				g_pMGameGLInterface->ProjectToScreen(screen, &projected);
 				PushIdentityMatrix();
-				TranslateCoord(&this->offset);
+				TranslateCoord(offset);
 				TranslateX(screen[0] * 0.1f);
 				TranslateY(screen[1] * -0.1f);
 				TranslateZ(1.0f);
 				g_pMGameGLInterface->SetDepthBias(-25.0f);
 				Scale(1.4f, 1.4f, 0.0f);
-				if (this->sprites[MapItem(settings, i).type] != NULL) {
-					this->sprites[MapItem(settings, i).type]->Draw(NULL, 0.0f);
+				if (sprites[settings->mapObjects[i].type] != NULL) {
+					sprites[settings->mapObjects[i].type]->Draw(NULL, 0.0f);
 				}
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 				PopMatrix();
 				break;
-			case 1: case 2:
+			case eMAPSPRITE_EXIT: case eMAPSPRITE_STARTGOAL:
 				TransformVertex(&projected, &zero);
 				g_pMGameGLInterface->ProjectToScreen(screen, &projected);
 				PushIdentityMatrix();
-				TranslateCoord(&this->offset);
+				TranslateCoord(offset);
 				TranslateX(screen[0] * 0.1f);
 				TranslateY(screen[1] * -0.1f);
 				g_pMGameGLInterface->SetDepthBias(-25.0f);
-				if (this->sprites[MapItem(settings, i).type] != NULL) {
-					this->sprites[MapItem(settings, i).type]->Draw(NULL, 0.0f);
+				if (sprites[settings->mapObjects[i].type] != NULL) {
+					sprites[settings->mapObjects[i].type]->Draw(NULL, 0.0f);
 				}
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 				PopMatrix();
 				break;
-			case 3: {
+			case eMAPSPRITE_LINE: {
 				g_pMGameGLInterface->SetDepthBias(0.0f);
-				MapObject * item = &MapItem(settings, i);
-				if (item[1].type == 3) {
+				MapObject * item = &settings->mapObjects[i];
+				if (item[1].type == eMAPSPRITE_LINE) {
 					int angle = this->HeadingBetween(&item->position, &item[1].position);
-					if (this->sprites[MapItem(settings, i).type] != NULL) {
+					if (sprites[settings->mapObjects[i].type] != NULL) {
 						PushMatrix();
 						RotateY(angle);
-						this->sprites[MapItem(settings, i).type]->Draw(NULL, 0.0f);
+						sprites[settings->mapObjects[i].type]->Draw(NULL, 0.0f);
 						PopMatrix();
 					}
 					i++;
-				} else if (this->sprites[MapItem(settings, i).type] != NULL) {
+				} else if (sprites[settings->mapObjects[i].type] != NULL) {
 					PushMatrix();
-					this->sprites[MapItem(settings, i).type]->Draw(NULL, 0.0f);
+					sprites[settings->mapObjects[i].type]->Draw(NULL, 0.0f);
 					PopMatrix();
 				}
 				break;

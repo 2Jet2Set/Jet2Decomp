@@ -165,7 +165,7 @@ void CEventCamera::DrawListEvent(unsigned phase) {
 			SET_TEXTURE(0, -1);
 			SET_TEXTURE(1, -1);
 			g_quadBatch->SetDepth(1.51f, 0);
-			g_quadBatch->DrawQuad(g_fadeQuad, 1);
+			g_quadBatch->DrawQuad(g_fadeQuad, eQUADSOURCE_TWOCORNERS);
 			g_quadBatch->SetDepth(5.0f, 0);
 			SET_ALPHA_BLEND(blend);
 		}

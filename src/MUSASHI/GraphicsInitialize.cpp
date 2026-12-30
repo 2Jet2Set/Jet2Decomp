@@ -1,18 +1,10 @@
-/* MUSASHI graphics continuation, 0x154360-0x15611F.
-The forward call 0x14DBE6 -> 0x154360 proves an object edge before this
-continuation. No forward direct calls occur within this range.
-The end: UnpackColourRGBScaled (0x156120) is hand-written SSE that this compiler cannot produce, so a
-different object starts there (DeviceSetup). The functions from 0x155560 are the display mode
-callbacks, the capability queries and the buffer object slots (vtable 0x001E10E8 and its two
-derived tables) of the same graphics object, and the colour packing functions.
-The interface ids of the graphics classes (0x001E1340-0x001E13EF) lie between DeviceLights's vtables
-and CDrawFactory's, so in this object, DeviceCaps or DeviceSetup, none of which has other
-read-only data; they are here, with the rest of CMGameGL.
+/* JSRF Decompilation: MUSASHI/GraphicsInitialize.cpp
+CMGameGL's transforms, its texture arrays, its counters, the resources that the caller hands over, its properties, and how
+the device is initialized and released; the interface ids of the graphics classes.
 */
 #include "fold_GraphicsInitialize.h"
 #include "GraphicsInitialize.hpp"
 
-// File-local storage of calculatePerformance, the first of this object's .bss.
 static DWORD g_prevPerfCount = 0;
 static UINT g_twoSecondFrameTimer = 0;
 
@@ -88,8 +80,8 @@ UINT __stdcall CMGameGL::setTextureTransform(UINT index, D3DMATRIX * matrix) {
 
 // Address: 0x00154560
 // Status: matching
-// Computes diffuse/specular vertex lighting from the current material or the
-// supplied packed vertex colours, including the enabled point-light list.
+// Lights a vertex as the device would: from two packed colours, or from the material when colours is NULL, with the
+// directional light and the point lights in reach. out takes the diffuse and the specular colour.
 HRESULT __stdcall CMGameGL::ComputeVertexLighting(DWORD * out, D3DVECTOR * position, D3DVECTOR * normal, DWORD * colours) {
 	struct {
 		D3DVECTOR4 diffuse;
@@ -104,7 +96,8 @@ HRESULT __stdcall CMGameGL::ComputeVertexLighting(DWORD * out, D3DVECTOR * posit
 		TransformNormal((D3DVECTOR *)&lighting.direction, normal);
 		vNormalized((D3DVECTOR *)&lighting.direction, (D3DVECTOR *)&lighting.direction);
 		*(D3DVECTOR *)&lighting.ambient = *(D3DVECTOR *)&g_sceneLighting.ambient;
-		elementMul((D3DVECTOR *)&lighting.ambient, (D3DVECTOR *)&lighting.ambient, (D3DVECTOR *)&g_sceneLighting.light.Ambient);
+		elementMul((D3DVECTOR *)&lighting.ambient, (D3DVECTOR *)&lighting.ambient,
+				(D3DVECTOR *)&g_sceneLighting.light.Ambient);
 		float diffuseScale = fmax(-vDot((D3DVECTOR *)&lighting.direction, (D3DVECTOR *)&g_sceneLighting.direction), 0.0f);
 		float specularScale = fmax(-vDot((D3DVECTOR *)&lighting.direction, (D3DVECTOR *)&g_sceneLighting.halfVector), 0.0f);
 		vProd((D3DVECTOR *)&lighting.diffuse, (D3DVECTOR *)&g_sceneLighting.light.Diffuse, diffuseScale);
@@ -119,7 +112,8 @@ HRESULT __stdcall CMGameGL::ComputeVertexLighting(DWORD * out, D3DVECTOR * posit
 			vSum((D3DVECTOR *)&lighting.specular, (D3DVECTOR *)&lighting.specular, (D3DVECTOR *)&lighting.ambient);
 		} else {
 			D3DMATERIAL8 * material = g_material;
-			vProd((D3DVECTOR *)&lighting.specular, (D3DVECTOR *)&g_sceneLighting.light.Specular, FloatPow(specularScale, material->Power));
+			vProd((D3DVECTOR *)&lighting.specular, (D3DVECTOR *)&g_sceneLighting.light.Specular, FloatPow(specularScale,
+					material->Power));
 			alpha = material->Diffuse.a;
 			elementMul((D3DVECTOR *)&lighting.ambient, (D3DVECTOR *)&lighting.ambient, (D3DVECTOR *)&material->Ambient);
 			elementMul((D3DVECTOR *)&lighting.diffuse, (D3DVECTOR *)&lighting.diffuse, (D3DVECTOR *)&material->Diffuse);
@@ -155,7 +149,7 @@ HRESULT __stdcall CMGameGL::ComputeVertexLighting(DWORD * out, D3DVECTOR * posit
 		out[1] = this->PackColourRGB((D3DVECTOR *)&lighting.specular);
 		return 0;
 	}
-	return 0x80070057;
+	return E_INVALIDARG;
 }
 
 // Address: 0x001548E0
@@ -193,25 +187,27 @@ BOOL CMGameGL::IsLinearFormat(DWORD format) {
 
 // Address: 0x001549A0
 // Status: matching
-// Allocates one block for the texture array and the depth buffer array behind it (nine bytes a
-// slot) and notes for each of the sixteen formats whether the device takes it as a texture and
-// as a volume texture.
-// The checks go through the inline method of d3d8.h (MGameGL.hpp), which is what puts the
-// scratch registers of the two loops and of the stores behind them where the original has them.
+// The array of the textures, the one of their depth buffers and a byte a slot are one block. It also notes for each of the
+// sixteen formats whether the device takes it for a texture and for a volume texture.
 HRESULT CMGameGL::AllocTextureArrays(MGLCLASS * params, DWORD format) {
 	g_memoryFormats[0] = format;
 	UINT size = params->textureSlots * (sizeof(D3DTexture *) + sizeof(D3DSurface *) + 1);
-	D3DTexture ** allocation = (D3DTexture **)VirtualAlloc(NULL, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+	D3DTexture ** allocation = (D3DTexture **)AllocZeroedMemory(size);
 	if (allocation != NULL) {
-		memset(allocation, 0, size);
 		memset(g_textureFormatSupported, 0, sizeof g_textureFormatSupported);
 		UINT i;
 		for (i = 0; i < 16; i++) {
-			if (Direct3D::CheckDeviceFormat(0, D3DDEVTYPE_HAL, (D3DFORMAT)format, 0, D3DRTYPE_TEXTURE, (D3DFORMAT)g_memoryFormats[i]) >= 0) g_textureFormatSupported[i] = 0xFF;
+			if (Direct3D::CheckDeviceFormat(0, D3DDEVTYPE_HAL, (D3DFORMAT)format, 0, D3DRTYPE_TEXTURE,
+					(D3DFORMAT)g_memoryFormats[i]) >= 0) {
+				g_textureFormatSupported[i] = 0xFF;
+			}
 		}
 		memset(g_volumeFormatSupported, 0, sizeof g_volumeFormatSupported);
 		for (i = 0; i < 16; i++) {
-			if (Direct3D::CheckDeviceFormat(0, D3DDEVTYPE_HAL, (D3DFORMAT)format, 0, D3DRTYPE_VOLUMETEXTURE, (D3DFORMAT)g_memoryFormats[i]) >= 0) g_volumeFormatSupported[i] = 0xFF;
+			if (Direct3D::CheckDeviceFormat(0, D3DDEVTYPE_HAL, (D3DFORMAT)format, 0, D3DRTYPE_VOLUMETEXTURE,
+					(D3DFORMAT)g_memoryFormats[i]) >= 0) {
+				g_volumeFormatSupported[i] = 0xFF;
+			}
 		}
 		g_textures = allocation;
 		g_depthSurfaces = (D3DSurface **)(allocation + params->textureSlots);
@@ -222,7 +218,7 @@ HRESULT CMGameGL::AllocTextureArrays(MGLCLASS * params, DWORD format) {
 	g_textures = NULL;
 	g_depthSurfaces = NULL;
 	g_textureCount = 0;
-	return 0x8007000E;
+	return E_OUTOFMEMORY;
 }
 
 // Address: 0x00154AE0
@@ -237,21 +233,19 @@ void __fastcall unsetTexture(CMGameGL * self) {
 // Status: matching
 BOOL CMGameGL::IsVolumeTexture(UINT index) {
 	D3DTexture * texture = g_textures[index];
-	UINT type = D3DResource_GetType(texture);
-	return type == 4;
+	UINT type = texture->GetType();
+	return type == D3DRTYPE_VOLUMETEXTURE;
 }
 
 // Address: 0x00154B20
 // Status: matching
-// The original clears the whole 22-byte format table g_textureFormatSupported with one memset (five dwords
-// and a word) after the pointer resets: the evidence that 0x264F50..0x264F65 is one object.
 void CMGameGL::FreeTextureArrays() {
 	if (g_textures != NULL) {
 		D3DDevice_SetTexture(0, NULL);
 		D3DDevice_SetTexture(1, NULL);
 		D3DDevice_SetTexture(2, NULL);
 		this->FreeTextures(-1);
-		VirtualFree(g_textures, 0, 0x8000);
+		FreeMemory(g_textures);
 		g_textures = NULL;
 		g_depthSurfaces = NULL;
 		g_textureCount = 0;
@@ -264,7 +258,7 @@ void CMGameGL::FreeTextureArrays() {
 // Status: matching
 void __stdcall CMGameGL::WaitForVBlank(UINT mode) {
 	D3DRASTER_STATUS status;
-	if (mode != 2) {
+	if (mode != eVBLANK_NEXTPICTURE) {
 		do { D3DDevice_GetRasterStatus(&status); } while ((UINT)status.InVBlank == mode);
 		return;
 	}
@@ -274,8 +268,7 @@ void __stdcall CMGameGL::WaitForVBlank(UINT mode) {
 
 // Address: 0x00154C10
 // Status: matching
-// SSE rounding wrapper: the original is only CVTSS2SI and RET, like tint
-// in the vector math library, and follows MXCSR rounding mode.
+// Assembly like tint: it rounds, where a cast would cut off.
 __declspec(naked) int ROUND(float value) {
 	__asm {
 		cvtss2si eax, dword ptr [esp + 4]
@@ -294,9 +287,7 @@ void CMGameGL::resetPerfCounters() {
 
 // Address: 0x00154C30
 // Status: matching
-// The two timers are file-local statics: only then may the load of the frame timer move above the
-// store of cumulativeTriangleCount (a global may alias it), which leaves that add split in registers
-// instead of folding into `add [mem],reg`.
+// Every 120 frames.
 void CMGameGL::calculatePerformance() {
 	this->cumulativeTriangleCount = this->perfCounters.frameTriangleCnt + this->cumulativeTriangleCount;
 	if (g_twoSecondFrameTimer++ == 120) {
@@ -323,7 +314,7 @@ UINT __stdcall CMGameGL::getPerfCounters(SGraphicsPerformanceCounters * out) {
 		out->unused_0x14 = 0;
 		return 1;
 	}
-	return 0x80070057;
+	return E_INVALIDARG;
 }
 
 // Address: 0x00154D30
@@ -340,8 +331,8 @@ HRESULT CMGameGL::StoreParams(MGLCLASS * params) {
 // Status: matching
 HRESULT __stdcall CMGameGL::ImportLibrary(UINT which, void * library) {
 	switch (which) {
-	case 1: return MMath_ImportLibrary((SMMathExport *)library);
-	case 2: {
+	case eLIBRARY_MATH: return MMath_ImportLibrary((SMMathExport *)library);
+	case eLIBRARY_MATRIX: {
 		HRESULT result = MMatrix_ImportLibrary((SMMatrixExport *)library);
 		if (result >= 0) {
 			this->m_lplpMMatrixCurrentMatrix = ((SMMatrixExport *)library)->m_lplpCurrentMatrix;
@@ -349,7 +340,7 @@ HRESULT __stdcall CMGameGL::ImportLibrary(UINT which, void * library) {
 		}
 		return result;
 	}
-	default: return 0x80070057;
+	default: return E_INVALIDARG;
 	}
 }
 
@@ -357,9 +348,9 @@ HRESULT __stdcall CMGameGL::ImportLibrary(UINT which, void * library) {
 // Status: matching
 void * __stdcall CMGameGL::ExportLibrary(UINT which) {
 	switch (which) {
-	case 0: this->AddRef(); return this;
-	case 1: return MMath_ExportLibrary();
-	case 2: return MMatrix_ExportLibrary();
+	case eLIBRARY_GRAPHICS: this->AddRef(); return this;
+	case eLIBRARY_MATH: return MMath_ExportLibrary();
+	case eLIBRARY_MATRIX: return MMatrix_ExportLibrary();
 	default: return NULL;
 	}
 }
@@ -367,9 +358,9 @@ void * __stdcall CMGameGL::ExportLibrary(UINT which) {
 // Address: 0x00154E00
 // Status: matching
 HRESULT CMGameGL::InitializeLibraries(MGLCLASS * params) {
-	if (params->m_MMath == NULL || params->m_MMatrix == NULL) return 0x80070057;
-	HRESULT result = this->ImportLibrary(1, params->m_MMath);
-	if (result >= 0) return this->ImportLibrary(2, params->m_MMatrix);
+	if (params->m_MMath == NULL || params->m_MMatrix == NULL) return E_INVALIDARG;
+	HRESULT result = this->ImportLibrary(eLIBRARY_MATH, params->m_MMath);
+	if (result >= 0) return this->ImportLibrary(eLIBRARY_MATRIX, params->m_MMatrix);
 	return result;
 }
 
@@ -382,7 +373,7 @@ HRESULT CMGameGL::AllocResourceTable(MGLCLASS * params) {
 		g_resourceCount = 512;
 		return 0;
 	}
-	return 0x8007000E;
+	return E_OUTOFMEMORY;
 }
 
 // Address: 0x00154E70
@@ -419,13 +410,13 @@ HRESULT CMGameGL::AddResource(void * object) {
 			}
 		}
 		allocation = (void **)GlobalAlloc(GPTR, (g_resourceCount + 512) * sizeof(void *));
-		// The original copies before checking allocation, preserving its failure defect.
+  // An original defect: allocation is looked at only behind the loop.
 		memcpy(allocation, g_resources, g_resourceCount * sizeof(void *));
 		GlobalFree(g_resources);
 		g_resources = allocation;
 		g_resourceCount += 512;
 	} while (allocation != NULL);
-	return 0x8007000E;
+	return E_OUTOFMEMORY;
 	}
 	return 1;
 }
@@ -440,7 +431,7 @@ HRESULT CMGameGL::RemoveResource(void * object) {
 			return 0;
 		}
 	}
-	return 0x80004002;
+	return E_NOINTERFACE;
 	}
 	return 1;
 }
@@ -456,12 +447,12 @@ HRESULT CMGameGL::ReleaseDevice() {
 	this->ReleaseResources();
 	this->FreeMaterialSlots();
 	this->FreeTextureArrays();
-	if (g_direct3D != 0) {
-		if (g_device != 0) {
+	if (g_direct3D != NULL) {
+		if (g_device != NULL) {
 			while (D3DDevice_Release() != 0) {}
-			g_device = 0;
+			g_device = NULL;
 		}
-		if (g_recreating == 0) g_direct3D = 0;
+		if (g_recreating == 0) g_direct3D = NULL;
 	}
 	return 0;
 }
@@ -484,7 +475,7 @@ HRESULT __stdcall CMGameGL::SetDisplayMode(MGLCLASS * params, BOOL recreate) {
 		return result;
 	}
 	this->StoreParams(&state);
-	HRESULT result = 0x80004005;
+	HRESULT result = E_FAIL;
 	this->backBufferFormat = this->FindDisplayFormat(&state);
 	if (this->backBufferFormat != (DWORD)-1) {
 		this->depthStencilFormat = this->FindDepthFormat(&state, this->backBufferFormat, &this->includeStencilForClearing);
@@ -495,43 +486,54 @@ HRESULT __stdcall CMGameGL::SetDisplayMode(MGLCLASS * params, BOOL recreate) {
 	}
 	return result;
 	}
-	return 0x80070057;
+	return E_INVALIDARG;
 }
 
 // Address: 0x00155150
 // Status: matching
-// Both surface cases spell out the ownership adjustment; the compiler shares their tails.
+// type is an ePROPERTY. The objects are the result, the texture is that of the slot outOrIndex; the rest goes to outOrIndex
+// or is the result.
 DWORD __stdcall CMGameGL::GetProperty(UINT type, void * outOrIndex) {
 	D3DSurface * surface = NULL;
 	D3DVECTOR4 doubled;
 	switch (type) {
-	case 0: return (DWORD)g_direct3D;
-	case 1: D3DDevice_AddRef(); return g_device;
-	case 2:
+	case ePROPERTY_DIRECT3D: return (DWORD)g_direct3D;
+	case ePROPERTY_DEVICE: D3DDevice_AddRef(); return (DWORD)g_device;
+	case ePROPERTY_BACKBUFFER:
 		D3DDevice_GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &surface);
-		if (D3DResource_AddRef(surface) >= 2) D3DResource_Release(surface);
+		if (surface->AddRef() >= 2) surface->Release();
 		return (DWORD)surface;
-	case 3:
+	case ePROPERTY_DEPTHBUFFER:
 		if (D3DDevice_GetDepthStencilSurface(&surface) < 0) break;
-		if (D3DResource_AddRef(surface) >= 2) D3DResource_Release(surface);
+		if (surface->AddRef() >= 2) surface->Release();
 		return (DWORD)surface;
-	case 4:
+	case ePROPERTY_TEXTURE:
 		if ((UINT)outOrIndex < g_textureCount) {
 			D3DTexture * texture = g_textures[(UINT)outOrIndex];
-			D3DResource_AddRef(texture);
+			texture->AddRef();
 			return (DWORD)texture;
 		}
 		break;
-	case 5: if (outOrIndex != NULL) *(D3DLIGHT8 *)outOrIndex = g_sceneLighting.light; return (DWORD)&g_sceneLighting.light;
-	case 6: if (outOrIndex != NULL) *(D3DMATERIAL8 *)outOrIndex = *g_material; return (DWORD)g_material;
-	case 7: if (outOrIndex != NULL) *(D3DVECTOR *)outOrIndex = *(D3DVECTOR *)&g_sceneLighting.direction; return (DWORD)&g_sceneLighting.direction;
-	case 8: if (outOrIndex != NULL) *(D3DVECTOR *)outOrIndex = *(D3DVECTOR *)&g_sceneLighting.halfVector; return (DWORD)&g_sceneLighting.halfVector;
-	case 9: return this->PackColourRGB((D3DVECTOR *)&g_sceneLighting.diffuse);
-	case 10: vProd((D3DVECTOR *)&doubled, (D3DVECTOR *)&g_sceneLighting.ambient, 2.0f); return this->PackColourRGB((D3DVECTOR *)&doubled);
-	case 11: *(float *)outOrIndex = this->nearZ; break;
-	case 12: *(float *)outOrIndex = this->farZ; break;
-	case 13: *(float *)outOrIndex = this->focalLength; break;
-	case 14: return this->fieldOfView;
+	case ePROPERTY_LIGHT:
+		if (outOrIndex != NULL) *(D3DLIGHT8 *)outOrIndex = g_sceneLighting.light;
+		return (DWORD)&g_sceneLighting.light;
+	case ePROPERTY_MATERIAL:
+		if (outOrIndex != NULL) *(D3DMATERIAL8 *)outOrIndex = *g_material;
+		return (DWORD)g_material;
+	case ePROPERTY_LIGHTDIRECTION:
+		if (outOrIndex != NULL) *(D3DVECTOR *)outOrIndex = *(D3DVECTOR *)&g_sceneLighting.direction;
+		return (DWORD)&g_sceneLighting.direction;
+	case ePROPERTY_HALFVECTOR:
+		if (outOrIndex != NULL) *(D3DVECTOR *)outOrIndex = *(D3DVECTOR *)&g_sceneLighting.halfVector;
+		return (DWORD)&g_sceneLighting.halfVector;
+	case ePROPERTY_LIGHTCOLOUR: return this->PackColourRGB((D3DVECTOR *)&g_sceneLighting.diffuse);
+	case ePROPERTY_AMBIENT:
+		vProd((D3DVECTOR *)&doubled, (D3DVECTOR *)&g_sceneLighting.ambient, 2.0f);
+		return this->PackColourRGB((D3DVECTOR *)&doubled);
+	case ePROPERTY_NEARZ: *(float *)outOrIndex = this->nearZ; break;
+	case ePROPERTY_FARZ: *(float *)outOrIndex = this->farZ; break;
+	case ePROPERTY_FOCALLENGTH: *(float *)outOrIndex = this->focalLength; break;
+	case ePROPERTY_FIELDOFVIEW: return this->fieldOfView;
 	}
 	return 0;
 }
@@ -539,49 +541,57 @@ DWORD __stdcall CMGameGL::GetProperty(UINT type, void * outOrIndex) {
 // Address: 0x00155380
 // Status: matching
 HRESULT __stdcall CMGameGL::Initialize(MGLCLASS * params) {
-	if (g_direct3D == 0 || g_recreating != 0) {
-	if (params != NULL) {
-		this->window = params->window;
-		this->viewportWidth = params->width;
-		SetRect(&this->viewportCorners, 0, 0, this->viewportWidth, this->viewportHeight = params->height);
-		DWORD recreating = g_recreating;
-		memcpy(&this->savedParams, params, sizeof(*params));
-		HRESULT result = 0x80004005;
-		if (recreating == 0) {
-			result = this->InitializeLibraries(params);
-			if (result < 0) goto failed;
-			g_direct3D = Direct3DCreate8(0);
-			result = 0x80004005;
-			g_gameGL = this;
-			this->backBufferFormat = this->FindDisplayFormat(params);
-			if (this->backBufferFormat == (DWORD)-1) goto failed;
-			this->depthStencilFormat = this->FindDepthFormat(params, this->backBufferFormat, &this->includeStencilForClearing);
-			if (this->depthStencilFormat == (DWORD)-1) goto failed;
-			result = this->AllocTextureArrays(params, this->backBufferFormat);
-			if (result < 0) goto failed;
-			result = this->AllocMaterials(params);
-			if (result < 0) goto failed;
-			result = this->CreateOrResetDevice(params, TRUE);
-			if (result < 0) goto failed;
-			result = this->AllocResourceTable(params);
-			if (result < 0) goto failed;
-			result = this->SetDefaultState(params);
-			if (result < 0) goto failed;
-			this->SetDefaultViewport(params);
-			this->ResetLighting(params);
-			this->ResetSelectedShader(params);
-			this->SaveGammaRamp(params);
-			this->resetPerfCounters();
-			return 0;
+	if (g_direct3D == NULL || g_recreating != 0) {
+		if (params != NULL) {
+			this->window = params->window;
+			this->viewportWidth = params->width;
+			SetRect(&this->viewportCorners, 0, 0, this->viewportWidth, this->viewportHeight = params->height);
+			DWORD recreating = g_recreating;
+			memcpy(&this->savedParams, params, sizeof(*params));
+			HRESULT hr = E_FAIL;
+			if (recreating == 0) {
+				hr = this->InitializeLibraries(params);
+				if (hr >= 0) {
+					g_direct3D = Direct3DCreate8(0);
+					hr = E_FAIL;
+					g_gameGL = this;
+					this->backBufferFormat = this->FindDisplayFormat(params);
+					if (this->backBufferFormat != (DWORD)-1) {
+						this->depthStencilFormat = this->FindDepthFormat(params, this->backBufferFormat,
+								&this->includeStencilForClearing);
+						if (this->depthStencilFormat != (DWORD)-1) {
+							hr = this->AllocTextureArrays(params, this->backBufferFormat);
+							if (hr >= 0) {
+								hr = this->AllocMaterials(params);
+								if (hr >= 0) {
+									hr = this->CreateOrResetDevice(params, TRUE);
+									if (hr >= 0) {
+										hr = this->AllocResourceTable(params);
+										if (hr >= 0) {
+											hr = this->SetDefaultState(params);
+											if (hr >= 0) {
+												this->SetDefaultViewport(params);
+												this->ResetLighting(params);
+												this->ResetSelectedShader(params);
+												this->SaveGammaRamp(params);
+												this->resetPerfCounters();
+												return S_OK;
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			g_recreating = 0;
+			this->ReleaseDevice();
+			return hr;
 		}
-failed:
-		g_recreating = 0;
-		this->ReleaseDevice();
-		return result;
+		return E_INVALIDARG;
 	}
-	return 0x80070057;
-	}
-	return 0x800401F1;
+	return CO_E_ALREADYINITIALIZED;
 }
 
 // Address: 0x001E1340
@@ -608,13 +618,26 @@ extern const IID IID_CDeviceLights = { 0xA1A51E3F, 0x533D, 0x48C7, { 0x9C, 0xD0,
 extern const IID IID_CMGameGL = { 0x658fa560, 0x6e06, 0x4ed9, { 0xa5, 0xfc, 0xd5, 0xe4, 0x55, 0x9a, 0x6b, 0x4a } };
 
 // Address: 0x0022E700
-__declspec(align(32)) D3DMATRIX g_identityMatrix = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+__declspec(align(32)) D3DMATRIX g_identityMatrix = {
+	1.0f, 0.0f, 0.0f, 0.0f,
+	0.0f, 1.0f, 0.0f, 0.0f,
+	0.0f, 0.0f, 1.0f, 0.0f,
+	0.0f, 0.0f, 0.0f, 1.0f
+};
 
 // Address: 0x0022E740
-DWORD g_memoryFormats[16] = { 0xffffffff, 3, 5, 2, 4, 7, 6, 0xc, 0xe, 0xe, 0xf, 0xf, 0x28, 0x27, 0x64, 0 };
+DWORD g_memoryFormats[16] = {
+	D3DFMT_UNKNOWN, D3DFMT_X1R5G5B5, D3DFMT_R5G6B5, D3DFMT_A1R5G5B5, D3DFMT_A4R4G4B4, D3DFMT_X8R8G8B8,
+	D3DFMT_A8R8G8B8, D3DFMT_DXT1, D3DFMT_DXT2, D3DFMT_DXT3, D3DFMT_DXT4, D3DFMT_DXT5, D3DFMT_V8U8, D3DFMT_L6V5U5,
+			D3DFMT_VERTEXDATA, D3DFMT_L8
+};
 
 // Address: 0x0022E780
-DWORD g_linearFormats[16] = { 0xffffffff, 0x1c, 0x11, 0x10, 0x1d, 0x1e, 0x12, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x13 };
+DWORD g_linearFormats[16] = {
+	D3DFMT_UNKNOWN, D3DFMT_LIN_X1R5G5B5, D3DFMT_LIN_R5G6B5, D3DFMT_LIN_A1R5G5B5, D3DFMT_LIN_A4R4G4B4, D3DFMT_LIN_X8R8G8B8,
+	D3DFMT_LIN_A8R8G8B8, D3DFMT_VERTEXDATA, D3DFMT_VERTEXDATA, D3DFMT_VERTEXDATA, D3DFMT_VERTEXDATA, D3DFMT_VERTEXDATA,
+	D3DFMT_VERTEXDATA, D3DFMT_VERTEXDATA, D3DFMT_VERTEXDATA, D3DFMT_LIN_L8
+};
 
 extern BYTE g_volumeFormatSupported[22];
 
@@ -622,7 +645,7 @@ extern BYTE g_volumeFormatSupported[22];
 D3DCAPS8 g_caps = { (D3DDEVTYPE)0 };
 
 // Address: 0x002650D4
-DWORD g_device = 0;
+IDirect3DDevice8 * g_device = NULL;
 
 // Address: 0x002650D8
 CMGameGL * g_gameGL = 0;

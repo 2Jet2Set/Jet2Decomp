@@ -12,6 +12,14 @@ struct SoundDesc;
 struct SoundParameters;
 struct NotifyDescription;
 
+// What GetSoundState and a sound's own GetStateFlags tell
+enum {
+	SOUND_STATE_PLAYING = 0x1,
+	SOUND_STATE_REPEATS = 0x4,
+	SOUND_STATE_HARDWARE_LOOP = 0x8,
+	SOUND_STATE_PAUSED = 0x80000000
+};
+
 struct __declspec(novtable) ISoundSystem {
 	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * out) = 0;
 	virtual ULONG   __stdcall AddRef() = 0;
@@ -50,5 +58,7 @@ struct __declspec(novtable) ISoundSystem {
 	virtual HRESULT __stdcall CopySoundItem(UINT managerIndex, UINT itemIndex, UINT targetIndex) = 0;
 };
 extern const IID IID_ISoundSystem;
+
+HRESULT __stdcall LoadEffectsImage(ISoundSystem * soundSystem, const char * path, LPCDSEFFECTIMAGELOC location);
 
 #endif

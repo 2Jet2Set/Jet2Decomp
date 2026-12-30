@@ -79,13 +79,13 @@ void CClothGrid::MakeGrid() {
 void CClothGrid::DrawModel() {
 	CVertexShader * context = g_lpMusashi->modelShaders[this->model->shaderIndex][4];
 	context->SetShaderConstant(0, g_gridShaderConstants, 2); // a defect: the array holds only one constant
-	context->SetShaderConstant(6, NULL, 0x30);
-	context->SetShaderConstant(7, NULL, 3);
+	context->SetShaderConstant(6, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+	context->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 	this->PoseMeshes();
 	for (UINT i = 0; i < this->model->matrixCount; i++) {
 		PushMatrix();
 		LoadMatrix(&this->model->matrices[i]);
-		context->SetShaderConstant(i * 4 + 11, NULL, 2);
+		context->SetShaderConstant(i * 4 + 11, NULL, eSHADERCONSTANT_TRANSFORM);
 		PopMatrix();
 	}
 	this->model->DrawAt(this->model);

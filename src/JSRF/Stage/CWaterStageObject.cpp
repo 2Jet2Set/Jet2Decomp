@@ -126,7 +126,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			MeshDescription desc;
 			desc.vertices = (BYTE *)vertices;
 			desc.vertexCount = 4;
-			desc.flags = 0x142;
+			desc.flags = D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1;
 			desc.stride = 0x18;
 			desc.indices = indices;
 			desc.indexCount = 6;
@@ -281,7 +281,7 @@ void CWaterStageObject::DrawListDefault(unsigned phase) {
 			LoadMatrix(&this->matrix);
 			CPixelShader * begin = g_lpMusashi->pixelShaders[10];
 			if (begin->SelectPixelShader() >= 0) {
-				if (this->entryList->SetTextureTransformKind(0, 7) >= 0) {
+				if (this->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_TEXCOORDS) >= 0) {
 					this->entryList->SetTextureTransform(0, this->textureTransform);
 					if (!(g_bumpEnvFlags & 1)) {
 						g_bumpEnvFlags |= 1;

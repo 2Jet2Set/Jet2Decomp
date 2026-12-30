@@ -6,7 +6,6 @@ destructor (docs/layout.md, "The front end's list").
 */
 
 #include "fold_MemStreamFactory.h"
-#include "unwind_MemStreamFactory.h"
 #include "CWave.hpp"
 
 // No code reads these.

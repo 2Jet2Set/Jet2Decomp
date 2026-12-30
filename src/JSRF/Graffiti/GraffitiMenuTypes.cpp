@@ -1171,7 +1171,7 @@ void CGraffitiCreator::DrawScene() {
 		for (int i = 0; i < 12; i++) {
 			if (menu->wallShown[i] != 0) {
 				PushMatrix();
-				menu->wallModels[i]->entryList->SetTextureTransformKind(0, 0);
+				menu->wallModels[i]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
 				if (i == 0 || i == 1) {
 					TranslateZ(menu->sceneDepth);
 					SET_MODEL_FLAG(menu->wallModels[i], eMODELFLAG_LIT, TRUE);
@@ -1198,7 +1198,7 @@ void CGraffitiCreator::DrawScene() {
 			if (menu->modelShown[i] == 0) {
 				continue;
 			}
-			menu->models[i]->entryList->SetTextureTransformKind(0, 0);
+			menu->models[i]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_NONE);
 			menu->models[i]->drawMode = eMODELDRAW_PLAIN;
 			menu->models[i]->SetPartColour(0xFFFFFFFF);
 			SET_MODEL_FLAG(menu->models[i], eMODELFLAG_LIT, FALSE);
@@ -1251,7 +1251,7 @@ void CGraffitiCreator::DrawScene() {
 				g_stampU = g_stampOffsets[menu->stamp].u;
 				g_stampV = g_stampOffsets[menu->stamp].v;
 				SET_MODEL_FLAG(menu->models[i], eMODELFLAG_LIT, FALSE);
-				menu->models[i]->entryList->SetTextureTransformKind(0, 7);
+				menu->models[i]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_TEXCOORDS);
 				menu->models[i]->entryList->SetTextureTransform(0, g_stampTexTransform);
 				Translate(menu->partsX, menu->partsY, menu->partsZ);
 				menu->models[i]->Draw(0, 0);
@@ -1482,7 +1482,7 @@ void CGraffitiCreator::DrawKeyboardModels(float alpha) {
 			g_lightStack.PushPart();
 			g_lightStack.SetPart(&light);
 			g_lightStack.ApplyPartLights(FALSE);
-			menu->keyboard[i]->entryList->SetTextureTransformKind(0, 7);
+			menu->keyboard[i]->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_TEXCOORDS);
 			if (i >= 1 && i <= 0x3C && menu->keyboardPage != eKEYBOARDPAGE_LETTERS) {
 				if (menu->keyboardPage == eKEYBOARDPAGE_KANA) {
 					menu->keyboard[i]->entryList->SetTextureTransform(0, g_keyboardPage1Transform);

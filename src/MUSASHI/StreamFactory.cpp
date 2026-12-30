@@ -198,7 +198,8 @@ HRESULT __stdcall CreateStreamInstance(REFCLSID clsid, IUnknown * outer, DWORD c
 // Address: 0x00176630
 // Status: matching
 // Makes a stream and opens it (IFileStream::Open).
-extern "C" HRESULT __stdcall OpenStream(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IFileStream * * out, IUnknown * outer) {
+extern "C" HRESULT __stdcall OpenStream(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags,
+		IFileStream * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
 		hr = CreateStreamInstance(CLSID_MFile2, outer, CLSCTX_INPROC_SERVER, IID_IFileStream, (void * *)out);

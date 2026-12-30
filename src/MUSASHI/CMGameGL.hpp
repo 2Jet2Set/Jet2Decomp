@@ -1,5 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CMGameGL.hpp
-The graphics object of MUSASHI (MGameGL.hpp): the game calls it through g_pMGameGLInterface. */
+The graphics object of MUSASHI, which the game calls through g_pMGameGLInterface. */
 
 #ifndef CMGAMEGL_HPP
 #define CMGAMEGL_HPP
@@ -21,14 +21,13 @@ struct CPixelShader;
 struct TextureDesc;
 struct ViewDesc;
 
-// What the graphics object and the light object (CDeviceLights) have in common: the packing of a colour. It has no
-// data and stands behind their vtables, at +4.
+// What the graphics object and the lights (CDeviceLights) have in common: the packing of a colour
 struct CColourPacker {
-	DWORD PackColour(D3DVECTOR4 * v);                 // 0x00156050
-	DWORD PackColourRGB(D3DVECTOR * v);                 // 0x001560C0
+	DWORD PackColour(D3DVECTOR4 * v);
+	DWORD PackColourRGB(D3DVECTOR * v);
 };
 
-// The description WrapBuffers reads: the vertex and index memory with their counts.
+// What WrapBuffers makes a buffer from
 struct WrapDescription {
 	DWORD vertexMemory;
 	DWORD format;
@@ -49,7 +48,8 @@ enum eCULLMODE {
 enum eADDRESSMODE {
 	eADDRESSMODE_CLAMP  = 0,
 	eADDRESSMODE_WRAP   = 1,
-	eADDRESSMODE_MIRROR = 2
+	eADDRESSMODE_MIRROR = 2,
+	eADDRESSMODE_AXES   = 0x700  // the coordinates it is for, which aren't looked at
 };
 
 // setTextureOps: how a stage puts its texture on the colour it is given. The operations named after the colour let
@@ -78,23 +78,137 @@ enum eMATERIALPART {
 	eMATERIALPART_D3DMATERIAL = 0x100 // all of it as a D3DMATERIAL8
 };
 
+// StoreMaterial: what is given, and which slot takes it
+enum eSTOREMATERIAL {
+	eSTOREMATERIAL_FIND        = 0x1,   // one that has the same material, or a free one
+	eSTOREMATERIAL_FINDCOLOURS = 0x2,   // the same, but only the diffuse and the specular colour are compared
+	eSTOREMATERIAL_D3DMATERIAL = 0x100  // a D3DMATERIAL8, else a PackedMaterial
+};
+
+// SetFillMode
+enum eFILLMODE {
+	eFILLMODE_WIREFRAME = 0,
+	eFILLMODE_SOLID     = 1,
+	eFILLMODE_POINT     = 2
+};
+
+// SetStencilTestState: draw where the stencil is set, or where it isn't
+enum eSTENCILTEST {
+	eSTENCILTEST_SET   = 1,
+	eSTENCILTEST_CLEAR = 2
+};
+
+// WaitForVBlank
+enum eVBLANK {
+	eVBLANK_BEGIN       = 0,
+	eVBLANK_END         = 1,
+	eVBLANK_NEXTPICTURE = 2  // the first line after the next one
+};
+
+// GetProperty
+enum ePROPERTY {
+	ePROPERTY_DIRECT3D       = 0,
+	ePROPERTY_DEVICE         = 1,
+	ePROPERTY_BACKBUFFER     = 2,
+	ePROPERTY_DEPTHBUFFER    = 3,
+	ePROPERTY_TEXTURE        = 4,
+	ePROPERTY_LIGHT          = 5,  // the D3DLIGHT8 of the scene
+	ePROPERTY_MATERIAL       = 6,  // the D3DMATERIAL8 in use
+	ePROPERTY_LIGHTDIRECTION = 7,
+	ePROPERTY_HALFVECTOR     = 8,
+	ePROPERTY_LIGHTCOLOUR    = 9,
+	ePROPERTY_AMBIENT        = 10,
+	ePROPERTY_NEARZ          = 11,
+	ePROPERTY_FARZ           = 12,
+	ePROPERTY_FOCALLENGTH    = 13,
+	ePROPERTY_FIELDOFVIEW    = 14
+};
+
+// ImportLibrary and ExportLibrary
+enum eLIBRARY {
+	eLIBRARY_GRAPHICS = 0,  // only to export
+	eLIBRARY_MATH     = 1,
+	eLIBRARY_MATRIX   = 2
+};
+
+// QueryCaps, by the member of D3DCAPS8 or the bit in it that answers; where it takes a value, what that is
+enum eCAPS {
+	eCAPS_DISPLAYMODE               = 0,     // the mode, as PackDisplayMode packs it
+	eCAPS_FULLSCREENGAMMA           = 1,
+	eCAPS_HWTRANSFORMANDLIGHT       = 2,
+	eCAPS_NPATCHES                  = 3,
+	eCAPS_DITHER                    = 4,
+	eCAPS_FOGTABLE                  = 5,
+	eCAPS_WBUFFER                   = 6,
+	eCAPS_MASKZ                     = 7,
+	eCAPS_ZCMP                      = 8,     // the test, D3DCMP_*
+	eCAPS_SRCBLEND                  = 9,     // the factor, D3DBLEND_*
+	eCAPS_DESTBLEND                 = 10,    // the same
+	eCAPS_CULL                      = 11,    // eCULLMODE
+	eCAPS_TEXTUREALPHA              = 12,
+	eCAPS_CUBEMAP                   = 13,
+	eCAPS_MIPMAP                    = 14,
+	eCAPS_VOLUMEMAP                 = 15,
+	eCAPS_MAGFLINEAR                = 16,
+	eCAPS_MIPFPOINT                 = 17,
+	eCAPS_MIPFLINEAR                = 18,
+	eCAPS_TEXTUREADDRESS            = 19,    // eADDRESSMODE
+	eCAPS_MAXTEXTUREWIDTH           = 20,
+	eCAPS_MAXTEXTUREREPEAT          = 21,
+	eCAPS_STENCILOP                 = 22,    // D3DSTENCILOP_*
+	eCAPS_TEXTUREOP                 = 23,    // D3DTOP_*
+	eCAPS_MAXSIMULTANEOUSTEXTURES   = 24,
+	eCAPS_MAXACTIVELIGHTS           = 25,
+	eCAPS_MAXVERTEXBLENDMATRICES    = 26,
+	eCAPS_MAXVERTEXBLENDMATRIXINDEX = 27,
+	eCAPS_MAXPRIMITIVECOUNT         = 28,
+	eCAPS_MAXVERTEXINDEX            = 29,
+	eCAPS_TWEENING                  = 30,
+	eCAPS_POINTSIZE                 = 31,    // above 1
+	eCAPS_MAXSTREAMS                = 32,
+	eCAPS_MAXSTREAMSTRIDE           = 33,
+	eCAPS_VERTEXSHADERVERSION       = 34,
+	eCAPS_PIXELSHADERVERSION        = 35,
+	eCAPS_PROJECTED                 = 36,
+	eCAPS_MAXVOLUMEEXTENT           = 37,
+	eCAPS_VOLUMETEXTUREADDRESS      = 38,    // eADDRESSMODE
+	eCAPS_VOLUMEMAGFLINEAR          = 39,
+	eCAPS_VOLUMEMIPFPOINT           = 40,
+	eCAPS_VOLUMEMIPFLINEAR          = 41,
+	eCAPS_DIRECTIONALLIGHTS         = 42,
+	eCAPS_POSITIONALLIGHTS          = 43,
+	eCAPS_MATERIALSOURCE7           = 44,
+	eCAPS_TEXGEN                    = 45,
+	eCAPS_TEXTUREFILTER             = 46     // as SetTextureFilter takes it
+};
+
+// Where the data is that a shader, a font or the glyphs of a text are loaded from
+enum eLOAD {
+	eLOAD_MEMORY      = 1,
+	eLOAD_FILE        = 2,     // of that name
+	eLOAD_HANDLE      = 4,     // an open file; only glyphs
+	eLOAD_STREAMSMASK = 0xF00  // of a vertex shader: the number of its streams, 0 for one
+};
+
+// CreateBuffers
+enum eBUFFERFLAG {
+	eBUFFERFLAG_DYNAMIC      = 0x1,
+	eBUFFERFLAG_POINTS       = 0x8,
+	eBUFFERFLAG_UNUSED_0x100 = 0x100  // the game asks for it, and nothing looks at it
+};
+
 // A bit of a vertex shader's format beside Direct3D's: the last blend weight is four bytes (D3DVSDT_PBYTE4)
 enum eVERTEXFORMAT {
 	eVERTEXFORMAT_LASTBETAPBYTE4 = 0x1000
 };
 
-// 0xE4 bytes. The global 0x002650D8 holds the one instance. The virtual methods are declared
-// in the order of the vtable 0x001E0F00 (121 slots), so the compiler emits it. Slots that the
-// original fills with the body of another slot or of another object (the stubs 0x0014D080,
-// 0x001504B0 and 0x00150FD0 twice each, the E_NOTIMPL stub 0x00167CB0) are separate
-// virtual functions with the same body, defined in MGameGL.cpp.
 struct CMGameGL : CColourPacker {
 	SGraphicsPerformanceCounters   perfCounters;           // 0x04
 	UINT                           cumulativeTriangleCount; // 0x1C
 	float                          perfFreq;               // 0x20
 	D3DSurface *                   backBuffer;             // 0x24
 	D3DSurface *                   depthStencil;           // 0x28
-	DWORD                          window;                 // 0x2C, the window of the device (params->window), given to CreateDevice
+	DWORD                          window;                 // 0x2C
 	int                            viewportWidth;          // 0x30
 	int                            viewportHeight;         // 0x34
 	DWORD                          backBufferFormat;       // 0x38
@@ -103,186 +217,183 @@ struct CMGameGL : CColourPacker {
 	float                          farZ;                   // 0x44
 	int                            fieldOfView;            // 0x48
 	float                          depthBias;              // 0x4C
-	float                          focalLength;            // 0x50, half the viewport width over halfFovTangent
-	float                          halfFovTangent;         // 0x54, tangent of half the field of view
-	float                          depthScale;             // 0x58, farZ / (farZ - nearZ)
+	float                          focalLength;            // 0x50 half the width of the viewport over halfFovTangent
+	float                          halfFovTangent;         // 0x54 of half the field of view
+	float                          depthScale;             // 0x58 farZ / (farZ - nearZ)
 	float                          inverseFarZ;            // 0x5C
-	float                          pixelAspect;            // 0x60, vertical over horizontal scale of a pixel
-	float * *                      m_lplpMMatrixCurrentMatrix; // 0x64, the world matrix is *m_lplpMMatrixCurrentMatrix
-	DWORD                          vertexStride;           // 0x68, the stride of the vertices drawn by the Draw*UP slots
+	float                          pixelAspect;            // 0x60 the vertical scale of a pixel over the horizontal one
+	float * *                      m_lplpMMatrixCurrentMatrix; // 0x64 the world matrix is *m_lplpMMatrixCurrentMatrix
+	DWORD                          vertexStride;           // 0x68 of the vertices that DrawTriangleStrip and its like take
 	int                            renderTargetIndex;      // 0x6C
 	RECT                           viewportCorners;        // 0x70
 	BOOL                           includeStencilForClearing; // 0x80
-	DWORD                          maxStreams;             // 0x84, the streams of the device, 1 at least
-	DWORD                          pointSizeSupported;     // 0x88, MaxPointSize above 1
-	DWORD                          vertexShadersSupported; // 0x8C, vertex shader version 1.0 or above
-	DWORD                          pixelShadersSupported;  // 0x90, pixel shader version 1.0 or above
-	DWORD                          indexedVertexBlendSupported; // 0x94, MaxVertexBlendMatrixIndex of 2 or more
-	DWORD                          bumpMapSupported;       // 0x98, TextureOpCaps has BUMPENVMAP or BUMPENVMAPLUMINANCE
-	DWORD                          volumeTextureSupported; // 0x9C, TextureCaps has VOLUMEMAP
-	DWORD                          projectedTextureSupported; // 0xA0, TextureCaps has PROJECTED
-	DWORD                          tableFogSupported;      // 0xA4, RasterCaps has FOGTABLE
-	MGLCLASS                       savedParams;            // 0xA8, a copy of the MGLCLASS given to Initialize or SetDisplayMode
+	DWORD                          maxStreams;             // 0x84 1 at least
+	DWORD                          pointSizeSupported;     // 0x88
+	DWORD                          vertexShadersSupported; // 0x8C
+	DWORD                          pixelShadersSupported;  // 0x90
+	DWORD                          indexedVertexBlendSupported; // 0x94
+	DWORD                          bumpMapSupported;       // 0x98
+	DWORD                          volumeTextureSupported; // 0x9C
+	DWORD                          projectedTextureSupported; // 0xA0
+	DWORD                          tableFogSupported;      // 0xA4
+	MGLCLASS                       savedParams;            // 0xA8 as given to Initialize or SetDisplayMode
 	ULONG                          refCnt;                 // 0xE0
 
 	CMGameGL() throw();
 	~CMGameGL() {}
-	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
-	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00 0x0014CF20
-	virtual ULONG   __stdcall AddRef();                                         // 0x04 0x0014CF00
-	virtual ULONG   __stdcall Release();                                        // 0x08 0x0014CF80
-	virtual MGLCaps * __stdcall getCapabilities(DWORD unused);                  // 0x0C 0x00155A60
-	virtual void    __stdcall FreeCapabilities(void * allocation);              // 0x10 0x00155540
-	virtual UINT    __stdcall QueryCaps(D3DCAPS8 * caps, UINT query, UINT value);   // 0x14 0x00155560
-	virtual HRESULT __stdcall Initialize(MGLCLASS * params);                    // 0x18 0x00155380
-	virtual HRESULT __stdcall ImportLibrary(UINT which, void * library);        // 0x1C 0x00154D70
-	virtual void *  __stdcall ExportLibrary(UINT which);                        // 0x20 0x00154DC0
-	virtual DWORD   __stdcall GetProperty(UINT type, void * outOrIndex);        // 0x24 0x00155150
-	virtual HRESULT __stdcall SetDisplayMode(MGLCLASS * params, BOOL recreate);   // 0x28 0x00155050
-	virtual UINT    __stdcall getPerfCounters(SGraphicsPerformanceCounters * out);   // 0x2C 0x00154CF0
-	virtual void    __stdcall WaitForVBlank(UINT mode);                          // 0x30 0x00154BB0
-	virtual BOOL    __stdcall isTextureFormatSupported(UINT index);                 // 0x34 0x001548E0
-	virtual HRESULT __stdcall LoadTexture(UINT slot, TextureDesc * desc);  // 0x38 0x0014F720, loads a texture into a slot
-	virtual void    __stdcall FreeTextures(int index);                          // 0x3C 0x0014F6D0
-	virtual UINT    __stdcall StoreMaterial(UINT index, void * data, UINT flags);   // 0x40 0x00150A70
-	virtual HRESULT __stdcall FreeMaterials(int index);                          // 0x44 0x00150C00
-	virtual int     __stdcall setMaterial(UINT index);                          // 0x48 0x00150C70
-	virtual HRESULT __stdcall SetLight(D3DVECTOR * direction, D3DCOLOR colour);   // 0x4C 0x0014FA40
-	virtual HRESULT __stdcall setLightDirection(D3DVECTOR * direction);         // 0x50 0x0014FB20
-	virtual HRESULT __stdcall setLightColour(D3DCOLOR colour);                  // 0x54 0x0014FBB0
-	virtual void    __stdcall setAmbient(D3DCOLOR colour);                      // 0x58 0x0014FDB0
-	virtual HRESULT __stdcall ComputeVertexLighting(DWORD * out, D3DVECTOR * position, D3DVECTOR * normal, DWORD * colours);   // 0x5C 0x00154560
-	virtual void    __stdcall setClearColour(D3DCOLOR colour);                  // 0x60 0x0014D020
-	virtual HRESULT __stdcall clear(DWORD flags);                               // 0x64 0x0014D030
-	virtual UINT    __stdcall getTransform(UINT type, D3DMATRIX * out, BOOL transposed);   // 0x68 0x001542A0
-	virtual UINT    __stdcall setTransform(UINT type, D3DMATRIX * matrix);      // 0x6C 0x00154420
-	virtual UINT    __stdcall setWorldTransform(UINT index, D3DMATRIX * matrix);   // 0x70 0x00154520
-	virtual UINT    __stdcall setTextureTransform(UINT index, D3DMATRIX * matrix); // 0x74 0x00154540
-	virtual HRESULT __stdcall setViewport(D3DRECT * region);                    // 0x78 0x00153E30
-	virtual HRESULT __stdcall SetProjection(int angle, float nearZ, float farZ); // 0x7C 0x00153FE0
-	virtual HRESULT __stdcall SetViewDesc(ViewDesc * desc);                // 0x80 0x001540A0
-	virtual HRESULT __stdcall SetDepthBias(float value);                        // 0x84 0x001540D0
-	virtual float   __stdcall ProjectDepth(float z);                            // 0x88 0x001540F0
-	virtual float   __stdcall ProjectRhw(float z);                            // 0x8C 0x00154110
-	virtual void    __stdcall ProjectToScreen(float * out, D3DVECTOR * v);      // 0x90 0x00154130
-	virtual void    __stdcall UnprojectFromScreen(D3DVECTOR * out, float * position, float depth);    // 0x94 0x00154180
-	virtual UINT    __stdcall PointVisibility(D3DVECTOR4 * point);                 // 0x98 0x00153DB0
-	virtual UINT    __stdcall SphereVisibility(Sphere * sphere);                // 0x9C 0x00153C50
-	virtual UINT    __stdcall WorldPointVisibility(D3DVECTOR4 * point);                 // 0xA0 0x00153DF0
-	virtual UINT    __stdcall WorldSphereVisibility(Sphere * sphere);                // 0xA4 0x00153CA0
-	virtual HRESULT __stdcall setRenderTargetFromArray(int index);              // 0xA8 0x0014D340
-	virtual HRESULT __stdcall GetRenderTargetIndex(int * out);                  // 0xAC 0x0014D0F0
-	virtual HRESULT      __stdcall BeginScene();                                // 0xB0 0x0014D080
-	virtual HRESULT      __stdcall EndScene();                                       // 0xB4 0x0014D080 (same body)
-	virtual HRESULT __stdcall swapDefault();                                    // 0xB8 0x0014D090
-	virtual HRESULT __stdcall SetVertexShader(DWORD shader, DWORD stride);       // 0xBC 0x0014D1E0
-	virtual HRESULT __stdcall DrawTriangleStrip(PVOID vertices, UINT vertexCount);        // 0xC0 0x0014D200
-	virtual HRESULT __stdcall DrawTriangleList(PVOID vertices, UINT vertexCount);        // 0xC4 0x0014D230
-	virtual HRESULT __stdcall DrawIndexedTriangleList(PVOID vertices, DWORD unused, PVOID indices, UINT indexCount);   // 0xC8 0x0014D270
-	virtual HRESULT __stdcall DrawLineStrip(PVOID vertices, UINT vertexCount);        // 0xCC 0x0014D2B0
-	virtual HRESULT __stdcall DrawLineList(PVOID vertices, UINT vertexCount);        // 0xD0 0x0014D2E0
-	virtual HRESULT __stdcall DrawPoints(PVOID vertices, UINT vertexCount);        // 0xD4 0x0014D310
-	virtual HRESULT __stdcall CreateBuffers(DWORD format, UINT vertexCount, UINT indexCount, DWORD flags, struct CVertexBuffer * * out);   // 0xD8 0x0014D800
-	virtual HRESULT __stdcall CreateVertexShader(DWORD declaration, DWORD * function, DWORD mode, CVertexShader * * out);   // 0xDC 0x0014E430
-	virtual HRESULT __stdcall CreatePixelShader(DWORD * data, int mode, struct CPixelShader * * out);   // 0xE0 0x001539B0
-	virtual HRESULT __stdcall CreateLights(UINT count, CDeviceLights * * out);   // 0xE4 0x001536E0
-	virtual HRESULT __stdcall CreateSurface(UINT width, UINT height, DWORD format, int type, CSurface * * out);   // 0xE8 0x00152BC0
-	virtual HRESULT __stdcall NotSupportedPair(DWORD a, DWORD b);                             // 0xEC 0x00167CB0 (E_NOTIMPL, a body of another object)
-	virtual HRESULT __stdcall CreateGammaRamp(CGammaRamp * * out);              // 0xF0 0x00152270
-	virtual HRESULT __stdcall CreateFont(int index, char * fontPath, int mode, CMGameGLFont * * out);   // 0xF4 0x00151CA0
-	virtual HRESULT __stdcall setRenderState(int state, DWORD val);             // 0xF8 0x001504D0
-	virtual HRESULT __stdcall getRenderState(int state, DWORD * out);           // 0xFC 0x001507C0
-	virtual HRESULT __stdcall SetFillMode(int mode);                           // 0x100 0x001503F0
-	virtual HRESULT __stdcall SetSmoothShading(BOOL value);                         // 0x104 0x001507E0
-	virtual HRESULT __stdcall SetCullMode(int mode);                           // 0x108 0x00150440
-	virtual HRESULT __stdcall SetDitherEnable(DWORD value);                        // 0x10C 0x00150810
-	virtual HRESULT __stdcall setSpecularEnable(BOOL value);                    // 0x110 0x00150830
-	virtual HRESULT __stdcall SetEdgeAntiAlias(DWORD value);                        // 0x114 0x00150480
-	virtual HRESULT __stdcall IgnoreSetting(DWORD unused);                            // 0x118 0x00150490
-	virtual HRESULT __stdcall setLighting(BOOL value);                          // 0x11C 0x00150850
-	virtual HRESULT __stdcall SetColorVertex(DWORD value);                        // 0x120 0x00150870
-	virtual HRESULT __stdcall setAlphaBlendEnabled(BOOL value);                 // 0x124 0x00150890
-	virtual HRESULT __stdcall SetBlendFunc(DWORD src, DWORD dst);       // 0x128 0x001508B0
-	virtual HRESULT __stdcall SetTextureFactor(DWORD factor);                       // 0x12C 0x0014FE50
-	virtual HRESULT __stdcall SetDepthWriteEnable(DWORD value);                        // 0x130 0x00150910
-	virtual HRESULT __stdcall SetDepthFunc(DWORD value);                        // 0x134 0x00150930
-	virtual HRESULT __stdcall setFogEnable(BOOL value);                         // 0x138 0x00150950
-	virtual HRESULT __stdcall SetFogColour(D3DCOLOR colour);                    // 0x13C 0x001504A0
-	virtual HRESULT __stdcall SetFogTable(DWORD start, DWORD end, float density);   // 0x140 0x00150970
-	virtual HRESULT __stdcall setTextureByIndex(UINT stage, int index);         // 0x144 0x0014FDE0
-	virtual HRESULT __stdcall setTextureOps(UINT stage, DWORD setting);         // 0x148 0x0014FEF0
-	virtual HRESULT __stdcall setTexCoordIndex(DWORD stage, DWORD value);       // 0x14C 0x0014FE30
-	virtual HRESULT __stdcall SetTexCoordGen(DWORD stage, DWORD value);           // 0x150 0x00150130
-	virtual HRESULT __stdcall SetAddressMode(UINT stage, UINT value);             // 0x154 0x00150170
-	virtual HRESULT __stdcall SetTextureFilter(UINT stage, UINT value);             // 0x158 0x001501F0
-	virtual HRESULT __stdcall SetMipFilterPoint(UINT stage, BOOL value);             // 0x15C 0x00150240
-	virtual HRESULT __stdcall SetMipFilterLinear(UINT stage, BOOL value);             // 0x160 0x00150280
-	virtual HRESULT __stdcall SetVertexBlend(int value);                          // 0x164 0x00150FB0
-	virtual HRESULT __stdcall NotSupported(DWORD unused);                            // 0x168 0x001504B0
-	virtual HRESULT __stdcall NotSupportedAlt(DWORD unused);                                // 0x16C 0x001504B0 (same body)
-	virtual HRESULT __stdcall SetNormalizeNormals(DWORD value);                        // 0x170 0x001504C0
-	virtual HRESULT __stdcall SetBumpEnvMatrix(DWORD stage, DWORD * matrix);        // 0x174 0x0014FE60
-	virtual HRESULT __stdcall setStencilEnable(BOOL value);                     // 0x178 0x00151120
-	virtual HRESULT __stdcall setStencilSettings(DWORD pass, DWORD func, DWORD ref);   // 0x17C 0x001511B0
-	virtual HRESULT __stdcall SetShadowColour(DWORD packed);                    // 0x180 0x00151160
-	virtual HRESULT __stdcall setReverseCull(DWORD value);                      // 0x184 0x00151180
-	virtual HRESULT __stdcall DrawScreenQuad(RECT * rect);                        // 0x188 0x00151330
-	virtual HRESULT __stdcall SetStencilIncrementState();                             // 0x18C 0x00151200
-	virtual HRESULT __stdcall SetStencilDecrementState();                                   // 0x190 0x001512E0
-	virtual HRESULT __stdcall EnableStencil();                                   // 0x194 0x001511A0
-	virtual HRESULT __stdcall DisableStencil();                                   // 0x198 0x00151670
-	virtual HRESULT __stdcall SetStencilReplaceState();                                   // 0x19C 0x00151520
-	virtual HRESULT __stdcall SetStencilTestState(int mode);                           // 0x1A0 0x001515D0
-	virtual HRESULT __stdcall SetLineWidth(DWORD value);                        // 0x1A4 0x00150FA0
-	virtual HRESULT __stdcall EnablePointSprites(float pointSize);                      // 0x1A8 0x00150FE0
-	virtual HRESULT __stdcall DisablePointSprites();                           // 0x1AC 0x001510D0
-	virtual HRESULT __stdcall NotSupportedNoArgs();                                         // 0x1B0 0x00150FD0
-	virtual HRESULT __stdcall NotSupportedNoArgsAlt();                                            // 0x1B4 0x00150FD0 (same body)
-	virtual HRESULT __stdcall SetMaterialPart(int index, UINT what, UINT data);    // 0x1B8 0x00150CA0
-	virtual HRESULT __stdcall GetMaterialPart(int index, UINT what, DWORD * out);  // 0x1BC 0x00150D90
-	virtual HRESULT __stdcall SetTextureState(DWORD stage, int type, DWORD value); // 0x1C0 0x001502F0
-	virtual HRESULT __stdcall SetAlphaTestEnable(DWORD value);                        // 0x1C4 0x001508F0
-	virtual HRESULT __stdcall setMipMapLODBias(UINT stage, float value);        // 0x1C8 0x001502C0
-	virtual HRESULT __stdcall EnableLight(BOOL enable);                        // 0x1CC 0x0014FDA0
-	virtual UINT    __stdcall TextureDataSize(TextureDesc * desc);             // 0x1D0 0x0014E600
-	virtual HRESULT __stdcall setShaderConstantMode(DWORD mode);                // 0x1D4 0x0014D9D0
-	virtual HRESULT __stdcall WrapBuffers(WrapDescription * desc, struct CWrappedBuffer * * out);   // 0x1D8 0x0014D8E0
-	virtual HRESULT __stdcall SwapBuffers(UINT * out, DWORD unused);          // 0x1DC 0x0014D110
-	virtual void    __stdcall swapFinish();                                     // 0x1E0 0x0014D0D0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG   __stdcall AddRef();
+	virtual ULONG   __stdcall Release();
+	virtual MGLCaps * __stdcall getCapabilities(DWORD unused);
+	virtual void    __stdcall FreeCapabilities(void * allocation);
+	virtual UINT    __stdcall QueryCaps(D3DCAPS8 * caps, UINT query, UINT value);
+	virtual HRESULT __stdcall Initialize(MGLCLASS * params);
+	virtual HRESULT __stdcall ImportLibrary(UINT which, void * library);
+	virtual void *  __stdcall ExportLibrary(UINT which);
+	virtual DWORD   __stdcall GetProperty(UINT type, void * outOrIndex);
+	virtual HRESULT __stdcall SetDisplayMode(MGLCLASS * params, BOOL recreate);
+	virtual UINT    __stdcall getPerfCounters(SGraphicsPerformanceCounters * out);
+	virtual void    __stdcall WaitForVBlank(UINT mode);
+	virtual BOOL    __stdcall isTextureFormatSupported(UINT index);
+	virtual HRESULT __stdcall LoadTexture(UINT slot, TextureDesc * desc);
+	virtual void    __stdcall FreeTextures(int index);
+	virtual UINT    __stdcall StoreMaterial(UINT index, void * data, UINT flags);
+	virtual HRESULT __stdcall FreeMaterials(int index);
+	virtual int     __stdcall setMaterial(UINT index);
+	virtual HRESULT __stdcall SetLight(D3DVECTOR * direction, D3DCOLOR colour);
+	virtual HRESULT __stdcall setLightDirection(D3DVECTOR * direction);
+	virtual HRESULT __stdcall setLightColour(D3DCOLOR colour);
+	virtual void    __stdcall setAmbient(D3DCOLOR colour);
+	virtual HRESULT __stdcall ComputeVertexLighting(DWORD * out, D3DVECTOR * position, D3DVECTOR * normal, DWORD * colours);
+	virtual void    __stdcall setClearColour(D3DCOLOR colour);
+	virtual HRESULT __stdcall clear(DWORD flags);
+	virtual UINT    __stdcall getTransform(UINT type, D3DMATRIX * out, BOOL transposed);
+	virtual UINT    __stdcall setTransform(UINT type, D3DMATRIX * matrix);
+	virtual UINT    __stdcall setWorldTransform(UINT index, D3DMATRIX * matrix);
+	virtual UINT    __stdcall setTextureTransform(UINT index, D3DMATRIX * matrix);
+	virtual HRESULT __stdcall setViewport(D3DRECT * region);
+	virtual HRESULT __stdcall SetProjection(int angle, float nearZ, float farZ);
+	virtual HRESULT __stdcall SetViewDesc(ViewDesc * desc);
+	virtual HRESULT __stdcall SetDepthBias(float value);
+	virtual float   __stdcall ProjectDepth(float z);
+	virtual float   __stdcall ProjectRhw(float z);
+	virtual void    __stdcall ProjectToScreen(float * out, D3DVECTOR * v);
+	virtual void    __stdcall UnprojectFromScreen(D3DVECTOR * out, float * position, float depth);
+	virtual UINT    __stdcall PointVisibility(D3DVECTOR4 * point);
+	virtual UINT    __stdcall SphereVisibility(Sphere * sphere);
+	virtual UINT    __stdcall WorldPointVisibility(D3DVECTOR4 * point);
+	virtual UINT    __stdcall WorldSphereVisibility(Sphere * sphere);
+	virtual HRESULT __stdcall setRenderTargetFromArray(int index);
+	virtual HRESULT __stdcall GetRenderTargetIndex(int * out);
+	virtual HRESULT      __stdcall BeginScene();
+	virtual HRESULT      __stdcall EndScene();
+	virtual HRESULT __stdcall swapDefault();
+	virtual HRESULT __stdcall SetVertexShader(DWORD shader, DWORD stride);
+	virtual HRESULT __stdcall DrawTriangleStrip(PVOID vertices, UINT vertexCount);
+	virtual HRESULT __stdcall DrawTriangleList(PVOID vertices, UINT vertexCount);
+	virtual HRESULT __stdcall DrawIndexedTriangleList(PVOID vertices, DWORD unused, PVOID indices, UINT indexCount);
+	virtual HRESULT __stdcall DrawLineStrip(PVOID vertices, UINT vertexCount);
+	virtual HRESULT __stdcall DrawLineList(PVOID vertices, UINT vertexCount);
+	virtual HRESULT __stdcall DrawPoints(PVOID vertices, UINT vertexCount);
+	virtual HRESULT __stdcall CreateBuffers(DWORD format, UINT vertexCount, UINT indexCount, DWORD flags,
+			struct CVertexBuffer * * out);
+	virtual HRESULT __stdcall CreateVertexShader(DWORD declaration, DWORD * function, DWORD mode, CVertexShader * * out);
+	virtual HRESULT __stdcall CreatePixelShader(DWORD * data, int mode, struct CPixelShader * * out);
+	virtual HRESULT __stdcall CreateLights(UINT count, CDeviceLights * * out);
+	virtual HRESULT __stdcall CreateSurface(UINT width, UINT height, DWORD format, int type, CSurface * * out);
+	virtual HRESULT __stdcall NotSupportedPair(DWORD a, DWORD b);
+	virtual HRESULT __stdcall CreateGammaRamp(CGammaRamp * * out);
+	virtual HRESULT __stdcall CreateFont(int index, char * fontPath, int mode, CMGameGLFont * * out);
+	virtual HRESULT __stdcall setRenderState(int state, DWORD val);
+	virtual HRESULT __stdcall getRenderState(int state, DWORD * out);
+	virtual HRESULT __stdcall SetFillMode(int mode);
+	virtual HRESULT __stdcall SetSmoothShading(BOOL value);
+	virtual HRESULT __stdcall SetCullMode(int mode);
+	virtual HRESULT __stdcall SetDitherEnable(DWORD value);
+	virtual HRESULT __stdcall setSpecularEnable(BOOL value);
+	virtual HRESULT __stdcall SetEdgeAntiAlias(DWORD value);
+	virtual HRESULT __stdcall IgnoreSetting(DWORD unused);
+	virtual HRESULT __stdcall setLighting(BOOL value);
+	virtual HRESULT __stdcall SetColorVertex(DWORD value);
+	virtual HRESULT __stdcall setAlphaBlendEnabled(BOOL value);
+	virtual HRESULT __stdcall SetBlendFunc(DWORD src, DWORD dst);
+	virtual HRESULT __stdcall SetTextureFactor(DWORD factor);
+	virtual HRESULT __stdcall SetDepthWriteEnable(DWORD value);
+	virtual HRESULT __stdcall SetDepthFunc(DWORD value);
+	virtual HRESULT __stdcall setFogEnable(BOOL value);
+	virtual HRESULT __stdcall SetFogColour(D3DCOLOR colour);
+	virtual HRESULT __stdcall SetFogTable(DWORD start, DWORD end, float density);
+	virtual HRESULT __stdcall setTextureByIndex(UINT stage, int index);
+	virtual HRESULT __stdcall setTextureOps(UINT stage, DWORD setting);
+	virtual HRESULT __stdcall setTexCoordIndex(DWORD stage, DWORD value);
+	virtual HRESULT __stdcall SetTexCoordGen(DWORD stage, DWORD value);
+	virtual HRESULT __stdcall SetAddressMode(UINT stage, UINT value);
+	virtual HRESULT __stdcall SetTextureFilter(UINT stage, UINT value);
+	virtual HRESULT __stdcall SetMipFilterPoint(UINT stage, BOOL value);
+	virtual HRESULT __stdcall SetMipFilterLinear(UINT stage, BOOL value);
+	virtual HRESULT __stdcall SetVertexBlend(int value);
+	virtual HRESULT __stdcall NotSupported(DWORD unused);
+	virtual HRESULT __stdcall NotSupportedAlt(DWORD unused);
+	virtual HRESULT __stdcall SetNormalizeNormals(DWORD value);
+	virtual HRESULT __stdcall SetBumpEnvMatrix(DWORD stage, DWORD * matrix);
+	virtual HRESULT __stdcall setStencilEnable(BOOL value);
+	virtual HRESULT __stdcall setStencilSettings(DWORD pass, DWORD func, DWORD ref);
+	virtual HRESULT __stdcall SetShadowColour(DWORD packed);
+	virtual HRESULT __stdcall setReverseCull(DWORD value);
+	virtual HRESULT __stdcall DrawScreenQuad(RECT * rect);
+	virtual HRESULT __stdcall SetStencilIncrementState();
+	virtual HRESULT __stdcall SetStencilDecrementState();
+	virtual HRESULT __stdcall EnableStencil();
+	virtual HRESULT __stdcall DisableStencil();
+	virtual HRESULT __stdcall SetStencilReplaceState();
+	virtual HRESULT __stdcall SetStencilTestState(int mode);
+	virtual HRESULT __stdcall SetLineWidth(DWORD value);
+	virtual HRESULT __stdcall EnablePointSprites(float pointSize);
+	virtual HRESULT __stdcall DisablePointSprites();
+	virtual HRESULT __stdcall NotSupportedNoArgs();
+	virtual HRESULT __stdcall NotSupportedNoArgsAlt();
+	virtual HRESULT __stdcall SetMaterialPart(int index, UINT what, UINT data);
+	virtual HRESULT __stdcall GetMaterialPart(int index, UINT what, DWORD * out);
+	virtual HRESULT __stdcall SetTextureState(DWORD stage, int type, DWORD value);
+	virtual HRESULT __stdcall SetAlphaTestEnable(DWORD value);
+	virtual HRESULT __stdcall setMipMapLODBias(UINT stage, float value);
+	virtual HRESULT __stdcall EnableLight(BOOL enable);
+	virtual UINT    __stdcall TextureDataSize(TextureDesc * desc);
+	virtual HRESULT __stdcall setShaderConstantMode(DWORD mode);
+	virtual HRESULT __stdcall WrapBuffers(WrapDescription * desc, struct CWrappedBuffer * * out);
+	virtual HRESULT __stdcall SwapBuffers(UINT * out, DWORD unused);
+	virtual void    __stdcall swapFinish();
 
-	// The members outside the vtable
-	DWORD   ResetSelectedShader(MGLCLASS * params);                                       // 0x0014D9B0
-	void    ClearVertexShaderHandle();                                                  // 0x0014D9C0
-	HRESULT ChooseTextureFormats(DWORD slot, TextureDesc * desc, int * memoryFormat, int * surfaceFormat);   // 0x0014E730
-	void    FreeTexture(UINT index);                                         // 0x0014F640
-	HRESULT ResetLighting(void * unused);                                    // 0x0014FC20
-	void    ClearLight();                                                  // 0x0014FD70
-	void    ClearDefaultViewport();                                        // empty in this build, folded with CActBase's empty Exec
-	HRESULT FreeMaterial(UINT index);                                        // 0x00150BB0
-	HRESULT AllocMaterials(MGLCLASS * params);                                      // 0x00150EE0
-	HRESULT ResetShadowColour(MGLCLASS * params);                            // 0x00151130
-	HRESULT SaveGammaRamp(MGLCLASS * params);                                 // 0x00152170
-	void    UpdateViewVolume();                                              // 0x00153A90
-	HRESULT UpdateProjection();                                                  // 0x00153EC0
-	void    SetDefaultViewport(MGLCLASS * params);                                    // 0x001541E0
-	void    ClearDefaultState();                                                      // 0x001564A0
+	DWORD   ResetSelectedShader(MGLCLASS * params);
+	void    ClearVertexShaderHandle();
+	HRESULT ChooseTextureFormats(DWORD slot, TextureDesc * desc, int * memoryFormat, int * surfaceFormat);
+	void    FreeTexture(UINT index);
+	HRESULT ResetLighting(void * unused);
+	void    ClearLight();
+	void    ClearDefaultViewport();                                        // empty in this build
+	HRESULT FreeMaterial(UINT index);
+	HRESULT AllocMaterials(MGLCLASS * params);
+	HRESULT ResetShadowColour(MGLCLASS * params);
+	HRESULT SaveGammaRamp(MGLCLASS * params);
+	void    UpdateViewVolume();
+	HRESULT UpdateProjection();
+	void    SetDefaultViewport(MGLCLASS * params);
+	void    ClearDefaultState();
 
-	// the code after this object
-	DWORD FormatFromIndex(DWORD format, BOOL linear);                             // 0x00154900
-	BOOL  IsLinearFormat(DWORD format);                                        // 0x00154970
-	UINT  IndexFromFormat(DWORD format);                                        // 0x00154930
-	BOOL  IsVolumeTexture(UINT index);                                       // 0x00154B00
-	void  GetTransposedCurrentMatrix(float * out);                                         // 0x00154360
-	HRESULT AddResource(void * object);                                       // 0x00154EE0, registers a resource object
-	HRESULT RemoveResource(void * object);                                       // 0x00154F80, unregisters it
+	DWORD FormatFromIndex(DWORD format, BOOL linear);
+	BOOL  IsLinearFormat(DWORD format);
+	UINT  IndexFromFormat(DWORD format);
+	BOOL  IsVolumeTexture(UINT index);
+	void  GetTransposedCurrentMatrix(float * out);
+	HRESULT AddResource(void * object);
+	HRESULT RemoveResource(void * object);
 	HRESULT ReleaseDevice();
 	void  calculatePerformance();
 	void  resetPerfCounters();
 
 	void FreeTextureArrays();
-	void FreeMaterialSlots();                                                       // 0x00150F70, does not use this
+	void FreeMaterialSlots();
 	HRESULT InitializeLibraries(MGLCLASS * params);
 	HRESULT AllocTextureArrays(MGLCLASS * params, DWORD format);
 	HRESULT StoreParams(MGLCLASS * params);

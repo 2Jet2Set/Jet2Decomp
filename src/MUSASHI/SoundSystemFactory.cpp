@@ -1,3 +1,4 @@
+// Pch: stdafx.h
 /* JSRF Decompilation: MUSASHI/SoundSystemFactory.cpp
 The class factory of the sound system and the library's entry point for it.
 
@@ -5,6 +6,7 @@ CreateInstance and LockServer are inline below the class: in its body they would
 destructor (docs/layout.md, "The front end's list").
 */
 
+#include "stdafx.h"
 #include "fold_SoundSystemFactory.h"
 #include "SoundSystemFactory.hpp"
 #include "CStreamSound.hpp"

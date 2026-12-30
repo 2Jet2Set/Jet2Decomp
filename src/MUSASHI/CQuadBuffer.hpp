@@ -1,6 +1,6 @@
 /* JSRF Decompilation: MUSASHI/CQuadBuffer.hpp
-A buffer of quad vertices kept in memory (DrawObjects) that CDrawFactory's slot 0x14 makes; the game's
-flares and effects fill and draw it. */
+A buffer of quads in the space of the world, for the flares and effects of the game; CDrawFactory makes it. A quad is one of
+the blocks that RefillCopy gives it, put where a QuadDesc says. */
 
 #ifndef CQUADBUFFER_HPP
 #define CQUADBUFFER_HPP
@@ -11,32 +11,28 @@ flares and effects fill and draw it. */
 struct QuadDesc;
 struct CVertexBuffer;
 
-// The objects CDrawFactory::CreateQuadBuffer makes (vtable 0x001E1610, 0x20 bytes): a vertex buffer of
-// `count` quads (four vertices of 0x18 bytes) with a system memory copy of `memCount` blocks of
-// 0x60 bytes, read-only between updates. AddQuad-DrawQuads are in the next range.
 struct CQuadBuffer {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00159180
-	virtual ULONG __stdcall AddRef();                                                 // 0x00159170
-	virtual ULONG __stdcall Release();                                                // 0x00159420
-	virtual void __stdcall BeginQuads();                                            // 0x00159080, starts appending (locks the vertices)
-	virtual UINT __stdcall EndQuads();                                            // 0x001590B0, unlocks them, returns how many were appended
-	virtual HRESULT __stdcall AddQuad(const QuadDesc * desc);             // 0x0015C5D0
-	virtual HRESULT __stdcall FillQuads(const QuadDesc * desc, UINT count, UINT stride);   // 0x0015C600
-	virtual void __stdcall ClearQuads();                                            // 0x001590D0, clears the vertices
-	virtual HRESULT __stdcall RefillCopy(const DWORD * source, UINT count);         // 0x00159330, refills the memory copy
-	virtual HRESULT __stdcall DrawOneQuad(const QuadDesc * desc);             // 0x0015C670
-	virtual HRESULT __stdcall DrawQuads(UINT count);                              // 0x0015C6E0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG __stdcall AddRef();
+	virtual ULONG __stdcall Release();
+	virtual void __stdcall BeginQuads();
+	virtual UINT __stdcall EndQuads();
+	virtual HRESULT __stdcall AddQuad(const QuadDesc * desc);
+	virtual HRESULT __stdcall FillQuads(const QuadDesc * desc, UINT count, UINT stride);
+	virtual void __stdcall ClearQuads();
+	virtual HRESULT __stdcall RefillCopy(const DWORD * source, UINT count);
+	virtual HRESULT __stdcall DrawOneQuad(const QuadDesc * desc);
+	virtual HRESULT __stdcall DrawQuads(UINT count);
 
 	inline CQuadBuffer();
 	inline ~CQuadBuffer();
-	inline void DeleteThis();
 
-	CVertexBuffer * buffer;                 // 0x04, registered with AddToRegistry (as a node)
-	UINT count;                                      // 0x08
-	BYTE * mem;                                      // 0x0C
-	UINT memCount;                                   // 0x10
-	DWORD * cursor;                                  // 0x14, the locked vertices
-	UINT used;                                       // 0x18
+	CVertexBuffer * buffer;                 // 0x04
+	UINT count;                                      // 0x08 the most quads
+	BYTE * mem;                                      // 0x0C the blocks, write-protected but in RefillCopy
+	UINT memCount;                                   // 0x10 of the blocks
+	DWORD * cursor;                                  // 0x14 where the next quad goes, while they are written
+	UINT used;                                       // 0x18 the quads written last
 	ULONG refCnt;                                    // 0x1C
 };
 

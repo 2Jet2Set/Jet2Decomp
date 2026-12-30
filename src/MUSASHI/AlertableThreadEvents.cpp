@@ -1,8 +1,10 @@
+// Pch: stdafx.h
 /* JSRF Decompilation: MUSASHI/AlertableThreadEvents.cpp
 The object after CAlertableThread: the order the compiler emits CAlertableThread in ends there. It has the class's last
 function.
 */
 
+#include "stdafx.h"
 #include "CAlertableThread.hpp"
 
 // Address: 0x0017BE70

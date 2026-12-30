@@ -187,7 +187,7 @@ void CGridCursor::DrawListDefault(unsigned phase) {
 			TranslateCoord(&this->playerPositions[this->player]);
 			menu->GetCellTexMatrix(this->cell, source.values);
 			if (this->characterPicture != NULL) {
-				this->characterPicture->entryList->SetTextureTransformKind(0, 7);
+				this->characterPicture->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_TEXCOORDS);
 				this->characterPicture->entryList->SetTextureTransform(0, source.values);
 				this->characterPicture->Draw(NULL, 0.0f);
 				this->characterPicture->entryList->ResetTextureTransform(0);

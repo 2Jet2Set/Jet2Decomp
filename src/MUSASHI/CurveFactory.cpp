@@ -1,9 +1,8 @@
-// CompileFlags: /Ogityb1 /GF /Gy
 /* JSRF Decompilation: MUSASHI/CurveFactory.cpp
 Makes the curves and lets go of them.
 
-Built without /GX: with it each `new` here is guarded against a constructor that throws, as the constructors are in another
-object.
+The curves are built without /GX: with it each `new` here is guarded against a constructor that throws, as the
+constructors are in another object.
 */
 
 #include "fold_CurveFactory.h"

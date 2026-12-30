@@ -43,7 +43,7 @@ CComboScore::CComboScore(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->state = STATE_NEW;
 	this->counter = 0;
 	this->alpha = 1.0f;
-	if (g_drawFactory->CreateQuadBatch(0x10, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(16, 0, &this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;
@@ -178,7 +178,7 @@ void CComboScore::DrawListDefault(unsigned phase) {
 								this->vertices[2].v = g_hudDigitGlyphs[this->trickDigits[i]].v1;
 								this->vertices[3].u = g_hudDigitGlyphs[this->trickDigits[i]].u1;
 								this->vertices[3].v = g_hudDigitGlyphs[this->trickDigits[i]].v1;
-								this->quad->WriteQuad(this->vertices, FALSE);
+								this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 							}
 							if (this->multiplierDigits[i] != -1) {
 								this->vertices[0].colour = colour;
@@ -201,7 +201,7 @@ void CComboScore::DrawListDefault(unsigned phase) {
 								this->vertices[2].v = g_hudDigitGlyphs[this->multiplierDigits[i]].v1;
 								this->vertices[3].u = g_hudDigitGlyphs[this->multiplierDigits[i]].u1;
 								this->vertices[3].v = g_hudDigitGlyphs[this->multiplierDigits[i]].v1;
-								this->quad->WriteQuad(this->vertices, FALSE);
+								this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 							}
 						}
 						if (this->alpha2 > 0.0f) {
@@ -227,7 +227,7 @@ void CComboScore::DrawListDefault(unsigned phase) {
 									this->vertices[2].v = g_hudDigitGlyphs[this->comboDigits[i]].v1;
 									this->vertices[3].u = g_hudDigitGlyphs[this->comboDigits[i]].u1;
 									this->vertices[3].v = g_hudDigitGlyphs[this->comboDigits[i]].v1;
-									this->quad->WriteQuad(this->vertices, FALSE);
+									this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 								}
 							}
 						}

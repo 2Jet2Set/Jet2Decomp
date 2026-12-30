@@ -1,21 +1,18 @@
-// Pch: stdafx.h
+// Pch: stdafx_input.h
 /* JSRF Decompilation: MUSASHI/Controller.cpp
 The controllers of the input library, CController (CController.hpp).
 */
 
-#include "stdafx.h"
+#include "stdafx_input.h"
 #include "fold_Controller.h"
 #include "Controller.hpp"
 #pragma intrinsic(_InterlockedDecrement)
 
 // Address: 0x00163B90
 // Status: matching
-// Quality: stand-in (the last reference calls a scalar deleting destructor written out by hand where delete this is plainly meant)
 ULONG __stdcall CController::Release() {
 	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
-		if (this != NULL) {
-			this->Destroy(1);
-		}
+		delete this;
 		return 0;
 	}
 	return this->refCnt;
@@ -381,7 +378,11 @@ HRESULT __stdcall CController::GetControllerStates(ControllerRequest * request) 
 			hr = E_INVALIDARG;
 		} else {
 			records = &*this->records.begin();
-			request->masks[0] = 0; request->masks[1] = 0; request->masks[2] = 0; request->masks[3] = 0; request->records = NULL;
+			request->masks[0] = 0;
+			request->masks[1] = 0;
+			request->masks[2] = 0;
+			request->masks[3] = 0;
+			request->records = NULL;
 			ControllerRecord * record = records;
 			for (; i < (UINT)this->controllerCount; i++, record++) {
 				GetControllerState(i, record, request->flags);
@@ -498,6 +499,15 @@ HRESULT __stdcall CController::RemoveDevice(CInputDevice * device) {
 	return hr;
 }
 
+// Address: 0x00164FD0
+// Status: matching
+CController::CController(IUnknown * owner)
+	: owner(owner), refCnt(1), manager(0), controllerCount(0) {
+	if (this->owner != NULL) this->owner->AddRef();
+	memset(this->name, 0, sizeof(this->name));
+	_InterlockedIncrement(&g_inputObjectCount);
+}
+
 // Address: 0x001649C0
 // Status: matching
 // Destroys records twice, the second time as a member.
@@ -519,12 +529,7 @@ CController::~CController() {
 
 // Address: 0x00164C00
 // Status: matching
-// Quality: stand-in (the scalar deleting destructor written out by hand as a virtual member; the class plainly has a virtual destructor)
-CController * CController::Destroy(BYTE flags) {
-	this->~CController();
-	if (flags & 1) operator delete(this);
-	return this;
-}
+// Symbol: ??_GCController@@UAEPAXI@Z
 
 // Address: 0x00164C20
 // Status: matching
@@ -533,15 +538,6 @@ CController * CController::Destroy(BYTE flags) {
 // Address: 0x00164F20
 // Status: matching
 // Symbol: ?resize@?$vector@UControllerRecord@@V?$allocator@UControllerRecord@@@std@@@std@@QAEXIUControllerRecord@@@Z
-
-// Address: 0x00164FD0
-// Status: matching
-CController::CController(IUnknown * owner)
-	: owner(owner), refCnt(1), manager(0), controllerCount(0) {
-	if (this->owner != NULL) this->owner->AddRef();
-	memset(this->name, 0, sizeof(this->name));
-	_InterlockedIncrement(&g_inputObjectCount);
-}
 
 // Address: 0x00165090
 // Status: matching

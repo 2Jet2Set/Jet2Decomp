@@ -23,6 +23,8 @@ extern D3DVECTOR4* g_lpMMatrix1Vector;
 // Address: 0x0022E600
 extern float * g_lpMMatrixLookAt;
 
+extern float * * g_lplpCurrentMatrix;
+
 struct SMVersion {
 	union {
 		DWORD m_dwVersion;

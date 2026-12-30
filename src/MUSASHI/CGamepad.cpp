@@ -1,4 +1,3 @@
-// CompileFlags: /Ogityb2 /GF /GX /Gy
 /* JSRF Decompilation: MUSASHI/CGamepad.cpp
 A pad as a device of DirectInput, over XInput (CGamepad.hpp).
 */
@@ -8,13 +7,15 @@ A pad as a device of DirectInput, over XInput (CGamepad.hpp).
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
-#define GAMEPAD_DPAD (XINPUT_GAMEPAD_DPAD_UP | XINPUT_GAMEPAD_DPAD_DOWN | XINPUT_GAMEPAD_DPAD_LEFT | XINPUT_GAMEPAD_DPAD_RIGHT)
+#define GAMEPAD_DPAD \
+	(XINPUT_GAMEPAD_DPAD_UP | XINPUT_GAMEPAD_DPAD_DOWN | XINPUT_GAMEPAD_DPAD_LEFT | XINPUT_GAMEPAD_DPAD_RIGHT)
 
 HRESULT __stdcall CGamepad::Unacquire() {
 	return handle != NULL ? S_OK : DIERR_NOTINITIALIZED;
 }
 
-HRESULT __stdcall CGamepad::CreateEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer) {
+HRESULT __stdcall CGamepad::CreateEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out,
+		IUnknown * outer) {
 	return E_NOTIMPL;
 }
 
@@ -228,7 +229,8 @@ HRESULT __stdcall CGamepad::Poll() {
 	HRESULT result;
 	XINPUT_STATE xstate;
 	if (this->handle != NULL) {
-		if (memcmp(&this->feedback[0].Rumble, &this->feedback[1].Rumble, sizeof(XINPUT_RUMBLE)) != 0 && this->feedback[0].Header.dwStatus != ERROR_IO_PENDING) {
+		if (memcmp(&this->feedback[0].Rumble, &this->feedback[1].Rumble, sizeof(XINPUT_RUMBLE)) != 0 &&
+				this->feedback[0].Header.dwStatus != ERROR_IO_PENDING) {
 			this->feedback[0].Rumble = this->feedback[1].Rumble;
 			XInputSetState(this->handle, &this->feedback[0]);
 		}
@@ -263,7 +265,8 @@ HRESULT __stdcall CGamepad::Poll() {
 			}
 			for (int i = 0; i < 8; i++) {
 				if (xstate.Gamepad.bAnalogButtons[i] > XINPUT_GAMEPAD_MAX_CROSSTALK) {
-					this->state.rgbButtons[i] = ((xstate.Gamepad.bAnalogButtons[i] - XINPUT_GAMEPAD_MAX_CROSSTALK) * 0xff) / (0xff - XINPUT_GAMEPAD_MAX_CROSSTALK);
+					this->state.rgbButtons[i] = ((xstate.Gamepad.bAnalogButtons[i] - XINPUT_GAMEPAD_MAX_CROSSTALK) * 0xff) /
+							(0xff - XINPUT_GAMEPAD_MAX_CROSSTALK);
 				}
 			}
 			if ((xstate.Gamepad.wButtons & XINPUT_GAMEPAD_START) != 0) {
@@ -293,7 +296,8 @@ HRESULT __stdcall CGamepad::Poll() {
 			} else if ((xstate.Gamepad.wButtons & GAMEPAD_DPAD) == (XINPUT_GAMEPAD_DPAD_UP | XINPUT_GAMEPAD_DPAD_LEFT)) {
 				this->state.rgdwPOV[0] = 315 * DI_DEGREES;
 			} else {
-				this->state.rgdwPOV[0] = (xstate.Gamepad.wButtons & GAMEPAD_DPAD) == (XINPUT_GAMEPAD_DPAD_DOWN | XINPUT_GAMEPAD_DPAD_LEFT) ? 225 * DI_DEGREES : -1;
+				this->state.rgdwPOV[0] = (xstate.Gamepad.wButtons & GAMEPAD_DPAD) ==
+						(XINPUT_GAMEPAD_DPAD_DOWN | XINPUT_GAMEPAD_DPAD_LEFT) ? 225 * DI_DEGREES : -1;
 			}
 			this->state.rgdwPOV[1] = -1;
 			this->state.rgdwPOV[2] = -1;
@@ -671,7 +675,8 @@ HRESULT __stdcall CGamepad::QueryInterface(REFIID riid, void * * out) {
 // Address: 0x00167D60
 // Status: matching
 CGamepad::CGamepad(IUnknown * outer)
- : outer(outer), refCnt(1), unused_0x0C(0), unused_0x10(0), handle(NULL), manager(NULL), port(0), objectCount(0), objects(NULL), eventHandle(NULL), lastResult(DIERR_NOTINITIALIZED) {
+    : outer(outer), refCnt(1), unused_0x0C(0), unused_0x10(0), handle(NULL), manager(NULL), port(0), objectCount(0),
+      objects(NULL), eventHandle(NULL), lastResult(DIERR_NOTINITIALIZED) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
 	}
@@ -704,23 +709,29 @@ ULONG __stdcall CGamepad::AddRef() {
 
 extern const DIDATAFORMAT g_joystickDataFormat;
 
+// The GUIDs of DirectInput's kinds of objects differ in their first number: 0xa36d02e0 is GUID_XAxis, e1 GUID_YAxis,
+// e4 GUID_Slider and f0 GUID_Button.
+#define GAMEPAD_OBJECT(guid, offset, type, name) \
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { guid, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, \
+	offset, type, 0, name }
+
 // Address: 0x001E21D0
 const DIDEVICEOBJECTINSTANCE g_gamepadObjects[17] = {
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02e0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_X, DIDFT_AXIS | DIDFT_MAKEINSTANCE(0), 0, "ThumbLX" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02e1, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_Y, DIDFT_AXIS | DIDFT_MAKEINSTANCE(1), 0, "ThumbLY" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02e4, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_SLIDER(0), DIDFT_AXIS | DIDFT_MAKEINSTANCE(2), 0, "ThumbRX" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02e4, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_SLIDER(1), DIDFT_AXIS | DIDFT_MAKEINSTANCE(3), 0, "ThumbRY" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(0), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(0), 0, "A Button" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(1), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(1), 0, "B Button" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(2), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(2), 0, "X Button" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(3), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(3), 0, "Y Button" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(4), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(4), 0, "Black Button" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(5), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(5), 0, "White Button" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(6), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(6), 0, "Left Trigger" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(7), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(7), 0, "Right Trigger" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(8), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(8), 0, "Start Button" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(9), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(9), 0, "Back Button" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(10), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(10), 0, "Left Thumb Button" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(11), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(11), 0, "Left Thumb Button" },
-	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_POV(0), DIDFT_POV | DIDFT_MAKEINSTANCE(0), 0, "POV" }
+	GAMEPAD_OBJECT(0xa36d02e0, DIJOFS_X, DIDFT_AXIS | DIDFT_MAKEINSTANCE(0), "ThumbLX"),
+	GAMEPAD_OBJECT(0xa36d02e1, DIJOFS_Y, DIDFT_AXIS | DIDFT_MAKEINSTANCE(1), "ThumbLY"),
+	GAMEPAD_OBJECT(0xa36d02e4, DIJOFS_SLIDER(0), DIDFT_AXIS | DIDFT_MAKEINSTANCE(2), "ThumbRX"),
+	GAMEPAD_OBJECT(0xa36d02e4, DIJOFS_SLIDER(1), DIDFT_AXIS | DIDFT_MAKEINSTANCE(3), "ThumbRY"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_BUTTON(0), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(0), "A Button"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_BUTTON(1), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(1), "B Button"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_BUTTON(2), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(2), "X Button"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_BUTTON(3), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(3), "Y Button"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_BUTTON(4), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(4), "Black Button"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_BUTTON(5), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(5), "White Button"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_BUTTON(6), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(6), "Left Trigger"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_BUTTON(7), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(7), "Right Trigger"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_BUTTON(8), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(8), "Start Button"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_BUTTON(9), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(9), "Back Button"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_BUTTON(10), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(10), "Left Thumb Button"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_BUTTON(11), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(11), "Left Thumb Button"),
+	GAMEPAD_OBJECT(0xa36d02f0, DIJOFS_POV(0), DIDFT_POV | DIDFT_MAKEINSTANCE(0), "POV")
 };

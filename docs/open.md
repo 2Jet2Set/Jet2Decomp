@@ -15,7 +15,9 @@ The tree links the way the original did: the game's objects against one library 
    doesn't yet say the way the original did:
    - The order of MUSASHI's members inside each component. MUSASHI is one library per component (math, graphics,
      drawing, curves, input, DirectInput, sound, RIFF, memory stream, streams, events, threads), each with its factory
-     first, and SseHelpers one of its own.
+     first, and SseHelpers one of its own. The graphics objects (0x14CDB0 to 0x1564A0) load in the image's order from
+     MGameGLCreate alone and the drawing objects (0x156D60 to 0x15EB70) from CreateDrawFactory, being an object for each
+     class or subject ([Object boundaries](layout.md#object-boundaries)).
    - Members that nothing references: `src/CRI/adx_lsc.c` and `src/XDK/Xapi/compstr.c`, and the members that hold
      only unused functions (XAPI's lcompat, and the runtime's vswprint, vsnprint, wcsicmp, wcscat, towlower and
      iswctype). These stand by `// LinkBefore:` at places inside their library's run that were chosen for the fold.
@@ -38,7 +40,7 @@ The tree links the way the original did: the game's objects against one library 
 with its file, line and reason.
 
 - **Fakematched functions:** `// Quality: stand-in` marks on functions that match only through a form nobody wrote.
-- **Fake files steering the linker:** the `fold_*` and `unwind_*` files (198 fold files and 5 unwind files).
+- **Fake files steering the linker:** the `fold_*` and `unwind_*` files (192 fold files and 5 unwind files).
 - **Other fake layout:** `// Layout: stand-in` marks on anything else that only puts bytes in place.
 
 ### Fold and unwind files
@@ -56,22 +58,16 @@ static KeGetCurrentIrql and KeGetCurrentThread of the runtime's tidtable.
 
 ### Forms that change the linker's sort
 
-Several stand-ins have a more natural form that adds one function to the linker's sort or takes one out:
-
-- InterpolateEntries in MeshLists (0x15D1C0) reads the vertex buffer's vtable through a view before clearing `data`,
-  which no form of a method call does. A helper that takes the buffer and makes the call, as `copyBlockBack` beside it
-  does, gives the same bytes but emits a COMDAT of its own.
-
-One entry more or fewer changes the kept copy of many sets of twins, so each of these lands with the fold's stand-ins
-repaired for it ([Repairing the stand-ins after a change](layout.md#repairing-the-stand-ins-after-a-change)).
+A form of a function that adds an entry to the linker's sort or takes one out changes the kept copy of many sets of
+twins, so it lands with the fold's stand-ins repaired for it ([Repairing the stand-ins after a
+change](layout.md#repairing-the-stand-ins-after-a-change)).
 
 ### Written-out headers, casts and views
 
-In MUSASHI, d3d8.h's state setters are expanded by hand into their dirty flags and state array, which is the largest
-group of marks in code ([Files](#files)). CRI's interfaces stand as tables of `void *` cast from functions, where the
-library has a struct of function pointers for each. In the game, a second view of the mission manager's fields keeps a
-null test (CMission). A cast made only to call a member whose body ignores `this` goes when the caller's class declares
-the member itself and aliases.asm names the body the fold kept, as `CGraffitiMenu::PlayMenuSound` does.
+CRI's interfaces stand as tables of `void *` cast from functions, where the library has a struct of function pointers
+for each. In the game, a second view of the mission manager's fields keeps a null test (CMission). A cast made only to
+call a member whose body ignores `this` goes when the caller's class declares the member itself and aliases.asm names
+the body the fold kept, as `CGraffitiMenu::PlayMenuSound` does.
 
 Some library units write out what a header of the SDK's or of the library's own declares (`xstring.cpp`, `cguid.c`,
 `unknwn.c`, `adx_rnas.c`, `wxci_fic.c`). These go when the unit compiles the same with the real header included.
@@ -80,28 +76,13 @@ Some library units write out what a header of the SDK's or of the library's own 
 
 A helper that gives the bytes as plain `inline` is declared that way. The ones marked `__forceinline` don't, and no
 habit of the game explains forcing, so the original was likely a macro, a loop, or the body written out in a shape not
-yet found ([Macros and inline helpers](smilebit.md#macros-and-inline-helpers)). MUSASHI has four such helpers
-(`copyBlockBack`, `CopyVertexInline`, `readInner` and `SeekTo`), and its wrappers of the 3D sound calls are forced where
-the SDK's `dsound.h` has `__inline`. `__declspec(noinline)` keeps one call in D3D's mphal.cpp.
-
-The game's helpers are longer than a plain `inline` may be ([Inline expansion](compiler.md#inline-expansion)). These
-have a plain form that matches but takes the helper's copy out of the object, so they wait for the fold:
-
-- a macro: `SetDeletePart` and `DeletePart` (CMissionWindow, MissionWindowParts), `ResolveCmdArgs`, `ResolveCmdList`,
-  `ResolvePathSegment` and the two `EditKeyNumber` (CMission);
-- a `while (TRUE)` whose last arm is the body: `blendPoses` (KeyframeAnimation);
-- the body written out: `PosePreviewCamera` (CMission), in the block of the caller's test of the character;
-  `copyTagStepSize` and `copyTagStepGang` (FileManager), `stepEnd7F` (CEventPlayer),
-  `stagePieceHit` and `objectPieceHit` (CSysColiManager).
-
-The save menu's `anyPressed` and `anyHeld` are forced too: with plain `inline` CSaveMenu::InputLoad (0x689A0) doesn't
-match.
+yet found ([Macros and inline helpers](smilebit.md#macros-and-inline-helpers)). `__declspec(noinline)` keeps one call in
+D3D's mphal.cpp.
 
 ### Flags of one unit
 
-A game project is built with one set of flags, so each JSRF unit built with `/Ob2` is marked, and so is MUSASHI's
-CurveFactory.cpp, built without `/GX`. A helper declared `inline`, or whatever real form its inlining stands for, may
-let a unit build with the same flags as the rest.
+A game project is built with one set of flags, so each JSRF unit built with `/Ob2` is marked. A helper declared
+`inline`, or whatever real form its inlining stands for, may let a unit build with the same flags as the rest.
 
 ### `volatile` that is no hardware
 
@@ -117,7 +98,8 @@ point at the real forms:
 - a use the image doesn't show that keeps a parameter in its home slot (dead code, a debug block, identical arms, as in
   RtlCreateHeap);
 - a member read twice, or through two struct types (0x16E040);
-- a separate local or statement that renumbers the temporaries (CCarGroup's `readFloat`).
+- a separate local or statement that renumbers the temporaries, as a pointer to a member does that the function uses all
+  along (`position` and `angles` in CCarGroup::MoveAlongTrack).
 
 ### Identical arms behind an invented test
 
@@ -174,19 +156,10 @@ g_fadeOverlayQuad can carry it.
 
 ### Order without code
 
-The placement `new` templates (the Controller and CSoundBuffer records, and the global one in DirectInputWrapper.hpp)
-make `_Construct`'s users wait a pass. CRouteWalkerBase, an empty class, sends the constructor 0xCC620 one pass late; a
-member at 0xF8 of a sphere type (a centre whose vector class has an empty constructor, and a radius) sends it just as
-late and keeps the order of every other function, but leaves the two constructors' copies for the fold where the empty
-class leaves three functions. CSoundBuffer has one more for `size()`: `size()` at 0x16BA70 lies behind 0x16B9F0 like the
-template tail of an object that ends there, and only `_Insert_n` at 0x16EB90 calls it, but the image holds nothing of an
-object there. MUSASHI's graphics classes have a `DeleteThis` member that nothing calls, which places the deleting
-destructor ([The front end's list](layout.md#the-front-ends-list)). Each stands for a declaration that leaves no code:
-an arrangement of `<new>` in the headers, a base or member whose constructor only the compiler writes, or a function the
-link drops.
-
-No object of the image shows itself as the one that made stdafx.h, the header Controller and CInputDevice are built
-under (`/Yc`): MUSASHI's `.bss` has no word of `/Yl`, so the order of the two objects is all that speaks for the header.
+PlacementNew.h makes `_Construct`'s users wait a pass in CMGameInput8; the MUSASHI objects under stdafx.h need none of it.
+It stands for a declaration that leaves no code: an arrangement of `<new>` in the headers, or a base or member whose
+constructor only the compiler writes. No object of the image shows itself as the one that made that header (`/Yc`):
+MUSASHI's `.bss` has no word of `/Yl`, so the order of the objects is all that speaks for the header.
 
 ### Data
 
@@ -197,9 +170,6 @@ under (`/Yc`): MUSASHI's `.bss` has no word of `/Yl`, so the order of the two ob
   [The release link](#the-release-link), `data_002653C4.c`, and the game's `data_XXXXXXXX` files ([Files](#files)).
 - Constants of a function the link throws away, held by an unreferenced select-any pointer: "%s %d", and 0.1f, 3.0f
   with a third ([Data inside an object](layout.md#data-inside-an-object)).
-- `fill N` in two assembly units where the original's assembler had `ALIGN 16`. ML 6.15 fills with `05 00 00 00 00`
-  and `lea` chains, and the image has `jmp short` fills. The XDK compiler's inline assembler writes these same fills
-  for `align 16`, so the original's MASM was of that release (7.0).
 - One constant of `.rdata` is aligned to 32, and the image doesn't show which
   ([Data inside an object](layout.md#data-inside-an-object)).
 
@@ -245,36 +215,22 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
 - **System headers.** The game and MUSASHI take the runtime's functions from the runtime's headers, and the Windows,
   XAPI, Direct3D 8, XGraphics and DirectSound types and functions from `<xtl.h>` and `<xgraphics.h>`. Still
   written by hand in the game and MUSASHI:
-  - d3d8.h's render and texture state setters (DeviceSetup.cpp, MGameGL.cpp). A unit that calls the real
-    `D3DDevice_SetRenderState` or `D3DDevice_SetTextureStageState` keeps a static copy of it (464 bytes with 36
-    relocations, and 176 with 11), which the fold's stand-ins aren't solved with. The real calls do give the bytes: of
-    every function of both files but two, SetAddressMode (0x150170), whose setter is an inline of its own, and
-    SetDefaultState (0x1564B0), where the render states can be calls and the texture stage words, which share updates of
-    the dirty flags, can't all be.
   - DirectSound's 3D listener and buffer (`Listener3DBlock`, `Buffer3DBlock`). `DS3DLISTENER` and `DS3DBUFFER` hold
     `D3DXVECTOR3`, whose constructors add copies to the unit and change its code.
-  - MUSASHI's two inline buffer wrappers and two texture releases (MGameGL.cpp, layout stand-ins).
   - Many `extern` declarations in `.cpp` files that belong in headers.
 - **Types the image doesn't show.** The sound items' classes differ in five slots, so a shared interface would need
-  types the image doesn't show. MUSASHI's DirectInput views can't include the lower library's headers (the wrapper
-  units define IsEqualIID behind its first user, for their order). g_soundSystem is three game views of MUSASHI's
-  sound system whose slots are DWORD forwarders.
+  types the image doesn't show. MUSASHI's DirectInput views can't include the lower library's headers. g_soundSystem is
+  three game views of MUSASHI's sound system whose slots are DWORD forwarders.
 - **Data kept as words:** ModelShaders.cpp's words, which may be real shader constants.
 - **Data-only files.** Some objects of the game hold tables and no code, and their files are named by what they hold
   (the song titles, the pause screen's goals, the key names, the trick names in `data_0021C9E0.cpp`). A `data_XXXXXXXX`
-  file is one whose object isn't known. Two moves wait for the next solution of the fold, because they put functions
-  elsewhere in the linker's array: `data_0020C750.cpp` (the talk registry with its constructor) is the end of
-  TalkTriggers.cpp, and CPlayer::CreateCurves and ReleaseCurves are the code of PlayerParams.cpp's object. CModel.cpp is
-  two objects, the save manager with `data_001F97A8.cpp` (its global, which comes last in an object's `.data`) and
-  CModel with the draw tables of `data_001F97B4.cpp`. Whether CharacterGridMenu's move tables (`data_0020CC6C.cpp`) have
-  code is open. Nothing reads g_effectQuads' padding and g_unusedBuffer (0x20 bytes), and they have no known owner.
+  file is one whose object isn't known. Whether CharacterGridMenu's move tables (`data_0020CC6C.cpp`) have code is open.
+  Nothing reads g_effectQuads' padding and g_unusedBuffer (0x20 bytes), and they have no known owner.
 - **Object cuts that aren't proven.** Some files are split from the one ahead where the emitted order seems to end. A
   cut is proven only by a call forward across it, a shared exception handler block, or an order one file can't give
   ([Object boundaries](layout.md#object-boundaries)). From the lowest address: CacheCarEndingFiles and EventFiles,
   PeopleFiles, SaveMenu and CSaveMenu, TalkTriggers, MotionFile and CSysPortalManager, PlayerHalfpipe, PlayerAnimation,
-  PlayerSkate, PlayerSkateFrame and PlayerRumble, on to MUSASHI's AlertableThreadEvents. RiffReader's three classes each
-  begin with their Release (0x173010, 0x173480, 0x173B80) and are probably three objects, but only the edge to the
-  chunk's constructor is proven (0x173040 calls 0x174310 forward).
+  PlayerSkate, PlayerSkateFrame and PlayerRumble, on to MUSASHI's AlertableThreadEvents.
 - **Aliases.** `src/JSRF/aliases.asm` gives second names to bodies the linker folded, which the units declare
   separately, each for a reason: the folded getters (IsActive and GetState), the empty and one-instruction bodies that
   each caller's class declares as its own member (the managers' SetMember* functions, CDrawFactory's empty parts,

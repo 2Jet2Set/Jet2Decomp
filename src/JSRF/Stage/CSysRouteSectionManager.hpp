@@ -46,7 +46,7 @@ struct SectionMember {
 	UINT             id;         // 0x00, the controller index of the player
 	int              team;       // 0x04
 	D3DVECTOR        position;   // 0x08
-	SegmentRecord     line;       // 0x14, from the previous to the current position
+	CollisionSegment  line;       // 0x14, from the previous to the current position
 	SectionMember * * prevNext;  // 0x44
 	SectionMember *  next;       // 0x48
 };

@@ -12,7 +12,7 @@ void CSysRouteSectionManager::RemoveMember(void * memberToRemove) {
 	} else {
 		this->membersTail = member->prevNext;
 	}
-	operator delete(member);
+	delete member;
 }
 
 inline CSysRouteSectionManager::CSysRouteSectionManager() : regions(NULL), regionsTail(&regions), members(NULL), membersTail(&members) {
@@ -84,7 +84,7 @@ void CSysRouteSectionManager::RemoveRegion(void * regionToRemove) {
 // Status: matching
 // Adds a member; a CPlayer keeps one.
 SectionMember * CSysRouteSectionManager::AddMember(UINT id, int team) {
-	SectionMember * member = (SectionMember *)operator new(sizeof(SectionMember));
+	SectionMember * member = new SectionMember;
 	member->id = id;
 	member->team = team;
 	member->next = NULL;

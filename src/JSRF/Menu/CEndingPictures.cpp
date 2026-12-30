@@ -142,7 +142,7 @@ void CEndingPictures::DrawImageHalf(UINT index, float x, float y, D3DCOLOR colou
 		g_endingPictureVertices[index][3].u = u + 0.5f;
 		g_endingPictureVertices[index][3].v = 0.9990234375f;
 		g_endingPictureQuads[index]->SetDepth(2.0f, -0.1f);
-		g_endingPictureQuads[index]->WriteQuad(g_endingPictureVertices[index], FALSE);
+		g_endingPictureQuads[index]->WriteQuad(g_endingPictureVertices[index], eQUADSOURCE_FOURCORNERS);
 		g_endingPictureQuads[index]->EndBatch();
 	}
 	g_endingPictureQuads[index]->DrawQuads(1);
@@ -163,7 +163,7 @@ void CEndingPictures::FillScreen(D3DCOLOR colour) {
 		g_endingFadeVertices[0].colour = colour;
 		g_endingFadeVertices[1].colour = colour;
 		g_endingFadeQuad->SetDepth(3.0f, -0.1f);
-		g_endingFadeQuad->WriteQuad(g_endingFadeVertices, TRUE);
+		g_endingFadeQuad->WriteQuad(g_endingFadeVertices, eQUADSOURCE_TWOCORNERS);
 		g_endingFadeQuad->EndBatch();
 	}
 	g_endingFadeQuad->DrawQuads(1);

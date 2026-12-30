@@ -12,7 +12,7 @@ void CSysDeathWarpManager::RemoveMember(void * memberToUnlink) {
 	} else {
 		this->membersTail = member->prevNext;
 	}
-	operator delete(member);
+	delete member;
 }
 
 inline CSysDeathWarpManager::CSysDeathWarpManager() : warps(NULL), warpsTail(&warps), members(NULL), membersTail(&members), unknown5(0) {
@@ -61,7 +61,7 @@ void CSysDeathWarpManager::freeDeathWarp(void * warpToFree) {
 // Status: matching
 // Adds a member; a CPlayer keeps one.
 DeathWarpMember * CSysDeathWarpManager::AddMember() {
-	DeathWarpMember * member = (DeathWarpMember *)operator new(sizeof(DeathWarpMember));
+	DeathWarpMember * member = new DeathWarpMember;
 	member->crossed = FALSE;
 	member->next = NULL;
 	*this->membersTail = member;

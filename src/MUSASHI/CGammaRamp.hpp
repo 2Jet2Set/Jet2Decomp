@@ -1,14 +1,12 @@
 /* JSRF Decompilation: MUSASHI/CGammaRamp.hpp
-The gamma ramp object of MUSASHI's graphics (MGameGL.hpp): the game sets its channels from the saved contrast and
-luminance through the instance g_gammaRamp. */
+The gamma ramp of the device. The game makes it from the saved contrast and brightness.
+*/
 
 #ifndef CGAMMARAMP_HPP
 #define CGAMMARAMP_HPP
 
 #include <xtl.h>
 
-// The gamma ramp object: vtable 0x001E1270, 0x60C bytes. The virtual methods are declared in
-// slot order (the compiler emits the vtable).
 enum Channel {
 	CHANNEL_R   = 1,
 	CHANNEL_G   = 2,
@@ -16,13 +14,13 @@ enum Channel {
 	CHANNEL_ALL = 4
 };
 
-// A working copy of one channel of the ramp and the channel it was taken from.
+// A channel that the caller is changing
 struct RampCopy {
 	BYTE * channel;
 	BYTE   entries[256];
 };
 
-extern const IID IID_CGammaRamp;     // 0x001E1350
+extern const IID IID_CGammaRamp;
 
 struct CGammaRamp {
 	D3DGAMMARAMP       currentRamp;         // 0x004
@@ -32,17 +30,16 @@ struct CGammaRamp {
 
 	CGammaRamp();
 	~CGammaRamp();
-	void DeleteThis();
 
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00151D70
-	virtual ULONG   __stdcall AddRef();                                          // 0x00152150
-	virtual ULONG   __stdcall Release();                                         // 0x00152230
-	virtual void    __stdcall commitGammaRamp();                                 // 0x00152210
-	virtual void    __stdcall ResetRamp();                                       // 0x00151DB0
-	virtual HRESULT __stdcall setGammaRampChannel(float contrast, float luminance, Channel channel);   // 0x00151DD0
-	virtual HRESULT __stdcall LockChannel(BYTE * * out, UINT channel);           // 0x00152060
-	virtual void    __stdcall UnlockChannel();                                   // 0x00152110
-	HRESULT ReadGammaRamps();                                              // 0x001521E0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG   __stdcall AddRef();
+	virtual ULONG   __stdcall Release();
+	virtual void    __stdcall commitGammaRamp();
+	virtual void    __stdcall ResetRamp();
+	virtual HRESULT __stdcall setGammaRampChannel(float contrast, float luminance, Channel channel);
+	virtual HRESULT __stdcall LockChannel(BYTE * * out, UINT channel);
+	virtual void    __stdcall UnlockChannel();
+	HRESULT ReadGammaRamps();
 };
 
 extern CGammaRamp * g_gammaRamp;

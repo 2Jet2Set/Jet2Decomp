@@ -1,6 +1,6 @@
 /* JSRF Decompilation: MUSASHI/Curves.hpp
-The curves through a table of keys: the linear one, and the cubic one through four keys, whose weights come from a table that
-all cubic curves share. The routines on the table of keys are assembly.
+The curves through a table of keys: the linear one, and the cubic one through four keys, whose weights come from a table
+that all cubic curves share. The routines on the table of keys are assembly.
 */
 
 #ifndef CURVES_HPP

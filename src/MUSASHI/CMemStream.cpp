@@ -578,16 +578,8 @@ HRESULT __stdcall CMemStream::AddRange(SilentRange * range) {
 	return CO_E_NOTINITIALIZED;
 }
 
-// The end by value: it is read ahead of the two copies into rest and stored behind them.
-static inline void splitRange(SilentRange * node, SilentRange * rest, const SilentRange * range, ULARGE_INTEGER end) {
-	rest->start = node->end;
-	rest->end = range->end;
-	node->end = end;
-}
-
 // Address: 0x00175DC0
 // Status: matching
-// Quality: stand-in (the split of a node goes through a helper made for it that takes the node's start by value, only to order the loads and stores)
 // Takes the range out of the ranges that are read as another byte, NULL all of them (and fails). An original defect: a
 // range inside a stored one leaves nothing of it, its two ends are taken for each other.
 HRESULT __stdcall CMemStream::RemoveRange(SilentRange * range) {
@@ -598,9 +590,12 @@ HRESULT __stdcall CMemStream::RemoveRange(SilentRange * range) {
 				if (range->start.QuadPart <= it->start.QuadPart && range->end.QuadPart >= it->end.QuadPart) {
 					it = this->ranges.erase(it);
 				} else if (range->start.QuadPart > it->start.QuadPart && range->end.QuadPart < it->end.QuadPart) {
-					SilentRange copy;
-					splitRange(&*it, &copy, range, it->start);
-					it = this->ranges.insert(it, copy);
+					SilentRange rest;
+					ULARGE_INTEGER start = it->start;
+					rest.start = it->end;
+					rest.end = range->end;
+					it->end.QuadPart = start.QuadPart;
+					it = this->ranges.insert(it, rest);
 				} else {
 					if (it->start.QuadPart > range->start.QuadPart && it->start.QuadPart < range->end.QuadPart) {
 						it->start.QuadPart = range->end.QuadPart;

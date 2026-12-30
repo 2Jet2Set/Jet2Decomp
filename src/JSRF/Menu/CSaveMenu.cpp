@@ -411,17 +411,14 @@ void CSaveMenu::MoveCursorRight() {
 }
 
 // Whether any of the four pads has a button of mask pressed or held, or its stick pushed
-// Quality: stand-in (a static __forceinline helper; a macro that ends in `? TRUE : FALSE` gives the bytes and takes the helper's copy out of the fold)
-static __forceinline BOOL anyPressed(UINT mask) {
-	return (g_inputs[0].pressedButtonMask & mask) || (g_inputs[1].pressedButtonMask & mask) ||
-	       (g_inputs[2].pressedButtonMask & mask) || (g_inputs[3].pressedButtonMask & mask);
-}
-// Quality: stand-in (as anyPressed)
-static __forceinline BOOL anyHeld(UINT mask) {
-	return (g_inputs[0].heldButtonMask & mask) || (g_inputs[1].heldButtonMask & mask) ||
-	       (g_inputs[2].heldButtonMask & mask) || (g_inputs[3].heldButtonMask & mask);
-}
-#define ANY_STICK(field, cond) ((g_inputs[0].field cond) || (g_inputs[1].field cond) || 	(g_inputs[2].field cond) || (g_inputs[3].field cond))
+#define ANY_PRESSED(mask) \
+	(((g_inputs[0].pressedButtonMask & (mask)) || (g_inputs[1].pressedButtonMask & (mask)) || \
+	  (g_inputs[2].pressedButtonMask & (mask)) || (g_inputs[3].pressedButtonMask & (mask))) ? TRUE : FALSE)
+#define ANY_HELD(mask) \
+	(((g_inputs[0].heldButtonMask & (mask)) || (g_inputs[1].heldButtonMask & (mask)) || \
+	  (g_inputs[2].heldButtonMask & (mask)) || (g_inputs[3].heldButtonMask & (mask))) ? TRUE : FALSE)
+#define ANY_STICK(field, cond) \
+	((g_inputs[0].field cond) || (g_inputs[1].field cond) || (g_inputs[2].field cond) || (g_inputs[3].field cond))
 
 // Address: 0x000689A0
 // Status: matching
@@ -429,7 +426,7 @@ static __forceinline BOOL anyHeld(UINT mask) {
 // time down to 10.
 void CSaveMenu::InputLoad() {
 	UINT i;
-	if (anyPressed(ePAD_A)) {
+	if (ANY_PRESSED(ePAD_A)) {
 		ConfirmItem();
 		for (i = 0; i < 4; i++) {
 			if (g_inputs[i].pressedButtonMask & (ePAD_A | ePAD_START)) {
@@ -438,7 +435,7 @@ void CSaveMenu::InputLoad() {
 		}
 		return;
 	}
-	if (anyPressed(ePAD_START)) {
+	if (ANY_PRESSED(ePAD_START)) {
 		ConfirmItem();
 		for (i = 0; i < 4; i++) {
 			if (g_inputs[i].pressedButtonMask & (ePAD_A | ePAD_START)) {
@@ -447,20 +444,20 @@ void CSaveMenu::InputLoad() {
 		}
 		return;
 	}
-	if (anyPressed(ePAD_B)) {
+	if (ANY_PRESSED(ePAD_B)) {
 		CancelMenu();
 		return;
 	}
-	if (anyPressed(ePAD_BACK)) {
+	if (ANY_PRESSED(ePAD_BACK)) {
 		CancelMenu();
 		return;
 	}
 
-	if (anyPressed(ePAD_UP)) {
+	if (ANY_PRESSED(ePAD_UP)) {
 		MoveCursorUp();
 		return;
 	}
-	if (anyHeld(ePAD_UP)) {
+	if (ANY_HELD(ePAD_UP)) {
 		if (++this->repeat[eREPEAT_UP].count > this->repeat[eREPEAT_UP].delay) {
 			MoveCursorUp();
 			this->repeat[eREPEAT_UP].count = 0;
@@ -492,11 +489,11 @@ void CSaveMenu::InputLoad() {
 		this->repeat[eREPEAT_STICKUP].delay = 15;
 	}
 
-	if (anyPressed(ePAD_DOWN)) {
+	if (ANY_PRESSED(ePAD_DOWN)) {
 		MoveCursorDown();
 		return;
 	}
-	if (anyHeld(ePAD_DOWN)) {
+	if (ANY_HELD(ePAD_DOWN)) {
 		if (++this->repeat[eREPEAT_DOWN].count > this->repeat[eREPEAT_DOWN].delay) {
 			MoveCursorDown();
 			this->repeat[eREPEAT_DOWN].count = 0;
@@ -528,11 +525,11 @@ void CSaveMenu::InputLoad() {
 		this->repeat[eREPEAT_STICKDOWN].delay = 15;
 	}
 
-	if (anyPressed(ePAD_LEFT)) {
+	if (ANY_PRESSED(ePAD_LEFT)) {
 		MoveCursorLeft();
 		return;
 	}
-	if (anyHeld(ePAD_LEFT)) {
+	if (ANY_HELD(ePAD_LEFT)) {
 		if (++this->repeat[eREPEAT_LEFT].count > this->repeat[eREPEAT_LEFT].delay) {
 			MoveCursorLeft();
 			this->repeat[eREPEAT_LEFT].count = 0;
@@ -564,11 +561,11 @@ void CSaveMenu::InputLoad() {
 		this->repeat[eREPEAT_STICKLEFT].delay = 15;
 	}
 
-	if (anyPressed(ePAD_RIGHT)) {
+	if (ANY_PRESSED(ePAD_RIGHT)) {
 		MoveCursorRight();
 		return;
 	}
-	if (anyHeld(ePAD_RIGHT)) {
+	if (ANY_HELD(ePAD_RIGHT)) {
 		if (++this->repeat[eREPEAT_RIGHT].count > this->repeat[eREPEAT_RIGHT].delay) {
 			MoveCursorRight();
 			this->repeat[eREPEAT_RIGHT].count = 0;

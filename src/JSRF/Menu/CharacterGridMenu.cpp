@@ -702,7 +702,7 @@ void CCharacterGrid::DrawPadPrompt(float depth) {
 		v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
 		v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
 		this->quads[0]->SetDepth(depth, -0.1f);
-		this->quads[0]->WriteQuad(v, FALSE);
+		this->quads[0]->WriteQuad(v, eQUADSOURCE_FOURCORNERS);
 		this->quads[0]->EndBatch();
 	}
 	this->quads[0]->DrawQuads(1);
@@ -771,7 +771,7 @@ void CCharacterGrid::DrawChoiceMenu(float depth) {
 			v[0].specular = v[1].specular = 0;
 			v[0].colour = v[1].colour = colour;
 			this->quads[2 + i]->SetDepth(depth + 0.1f, -0.1f);
-			this->quads[2 + i]->WriteQuad(v, TRUE);
+			this->quads[2 + i]->WriteQuad(v, eQUADSOURCE_TWOCORNERS);
 			this->quads[2 + i]->EndBatch();
 		}
 		this->quads[2 + i]->DrawQuads(1);
@@ -791,7 +791,7 @@ void CCharacterGrid::DrawChoiceMenu(float depth) {
 		v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
 		v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
 		this->quads[1]->SetDepth(depth + 0.05f, -0.1f);
-		this->quads[1]->WriteQuad(v, FALSE);
+		this->quads[1]->WriteQuad(v, eQUADSOURCE_FOURCORNERS);
 		this->quads[1]->EndBatch();
 	}
 	this->quads[1]->DrawQuads(1);
@@ -1181,7 +1181,7 @@ void CGridSprite::DrawListDefault(unsigned phase) {
 		ScaleCoord(&this->scale.x);
 		if (this->image != NULL) {
 			if (this->hasTexMatrix != 0) {
-				this->image->entryList->SetTextureTransformKind(0, 7);
+				this->image->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_TEXCOORDS);
 				this->image->entryList->SetTextureTransform(0, this->texMatrix.values);
 			}
 			this->image->Draw(this->anim, this->animFrame);

@@ -144,7 +144,7 @@ void CSpeedGauge::DrawListDefault(unsigned phase) {
 			SET_TEXTURE(0, this->texIndex);
 			if (this->outline != NULL) {
 				if (this->outline->BeginBatch() >= 0) {
-					this->outline->WriteQuad(this->lines, 2);
+					this->outline->WriteQuad(this->lines, eQUADSOURCE_THREECORNERS);
 					state = this->outline->EndBatch();
 				}
 				this->outline->SetDepth(1.4f, 0.0f);
@@ -168,7 +168,7 @@ void CSpeedGauge::DrawListDefault(unsigned phase) {
 					this->vertices[2][2].v = g_fillBarCells[0].glyph.v1;
 					this->vertices[2][3].u = g_fillBarCells[0].glyph.u1;
 					this->vertices[2][3].v = g_fillBarCells[0].glyph.v1;
-					this->quad->WriteQuad(this->vertices[2], FALSE);
+					this->quad->WriteQuad(this->vertices[2], eQUADSOURCE_FOURCORNERS);
 					this->vertices[2][0].x = g_fillBarCells[6].x;
 					this->vertices[2][0].y = g_fillBarCells[6].y;
 					this->vertices[2][1].x = g_fillBarCells[6].width + this->vertices[2][0].x;
@@ -185,9 +185,9 @@ void CSpeedGauge::DrawListDefault(unsigned phase) {
 					this->vertices[2][2].v = g_fillBarCells[6].glyph.v1;
 					this->vertices[2][3].u = g_fillBarCells[6].glyph.u1;
 					this->vertices[2][3].v = g_fillBarCells[6].glyph.v1;
-					this->quad->WriteQuad(this->vertices[2], FALSE);
-					this->quad->WriteQuad(this->vertices[0], FALSE);
-					this->quad->WriteQuad(this->vertices[1], FALSE);
+					this->quad->WriteQuad(this->vertices[2], eQUADSOURCE_FOURCORNERS);
+					this->quad->WriteQuad(this->vertices[0], eQUADSOURCE_FOURCORNERS);
+					this->quad->WriteQuad(this->vertices[1], eQUADSOURCE_FOURCORNERS);
 					state = this->quad->EndBatch();
 				}
 				this->quad->SetDepth(1.6f, -0.001f);

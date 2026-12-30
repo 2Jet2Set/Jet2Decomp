@@ -6,7 +6,7 @@ Timer, the message box CMessageBox with ShowMessage, and the portals of a stage 
 #define TIMER_HPP
 
 #include "../Event/Action.hpp"
-#include "../Mission/RacePathManager.hpp" // SegmentRecord, TrianglePlane, ioMessages, g_activeController
+#include "../Mission/RacePathManager.hpp" // CollisionSegment, TrianglePlane, ioMessages, g_activeController
 #include "../Menu/CUncoveredPauseMenu.hpp" // CModel
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>

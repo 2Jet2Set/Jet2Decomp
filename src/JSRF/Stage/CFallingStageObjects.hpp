@@ -113,11 +113,4 @@ struct CFallingStageObjects : CActBase {
 	void ThrowObject(UINT index, UINT unused, D3DVECTOR * direction);
 };
 
-#include "../../MUSASHI/CurveBase.hpp"
-
-// For CPlayer::CreateCurves
-extern float g_jumpCurvePoints[13][4];
-extern float g_unusedBlendCurvePoints[11][4];
-extern float g_blendCurvePoints[][4];
-
 #endif

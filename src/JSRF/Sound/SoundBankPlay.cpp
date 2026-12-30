@@ -36,9 +36,9 @@ CTrtSoundXbox::CTrtSoundXbox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	CActBase(lpParent, ActID, ActFlag) {
 	memset(&this->unused_0x44, 0, sizeof(CTrtSoundXbox) - sizeof(CActBase));
 	g_soundSystem->GetCaps(&this->caps);
-	this->effectsLocReverb = 0;
-	this->effectsLocCrosstalk = 1;
-	LoadEffectsImage((DWORD *)g_soundSystem, "D:\\Media\\Sounds\\dsstdfx.bin", &this->effectsLocReverb);
+	this->effectsLocation.dwI3DL2ReverbIndex = 0;
+	this->effectsLocation.dwCrosstalkIndex = 1;
+	LoadEffectsImage(g_soundSystem, "D:\\Media\\Sounds\\dsstdfx.bin", &this->effectsLocation);
 	this->enabled = 1;
 	this->sewerReverb = -1;
 }
@@ -112,33 +112,34 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 	SoundCreationEntry * descs = (SoundCreationEntry *)operator new(size);
 	memset(descs, 0, size);
 	descs[0].size = sizeof(SoundCreationEntry);
-	descs[0].flags = 0x2003;
-	descs[0].bufferFlags = 0x111;
+	descs[0].flags = SOUND_ENTRY_FORMAT | SOUND_ENTRY_INDEX | SOUND_ENTRY_BUFFER_FLAGS;
+	descs[0].bufferFlags = DSBCAPS_CTRLPOSITIONNOTIFY | DSBCAPS_CTRL3D | DSBCAPS_PRIMARYBUFFER;
 	descs[0].moduleOrFormat = (DWORD)&g_pcmStereo22050_16;
 	this->sewerReverb = -1;
 	if (wav->count > 0) {
 		for (UINT j = 0; j < wav->count; j++) {
 			SoundCreationEntry * desc = &descs[1 + j];
 			desc->size = sizeof(SoundCreationEntry);
-			desc->flags = 0x18503;
+			desc->flags = SOUND_ENTRY_GROUP | SOUND_ENTRY_START_FLAGS | SOUND_ENTRY_DATA_SIZE | SOUND_ENTRY_DATA |
+					SOUND_ENTRY_INDEX | SOUND_ENTRY_BUFFER_FLAGS;
 			SoundBankRecord * record = &wav->entries[j];
 			if ((record->flags & SoundBankRecord::FLAG_NO_PLACE) == 0 && players <= 1) {
-				desc->bufferFlags = 0x40110;
+				desc->bufferFlags = DSBCAPS_LOCDEFER | DSBCAPS_CTRLPOSITIONNOTIFY | DSBCAPS_CTRL3D;
 				streamed = TRUE;
 			} else {
-				desc->bufferFlags = 0x40000;
+				desc->bufferFlags = DSBCAPS_LOCDEFER;
 			}
 			desc->group = 0;
 			desc->index = j + 1;
 			desc->nameOrData = (DWORD)wav->formats[j];
 			desc->sizeOrLanguage = wav->dataSizes[j];
-			desc->startFlags = 1;
+			desc->startFlags = SOUND_START_FROM_START;
 			if (wav->id >= 100) {
 				if ((UINT)wav->loopEnds[j] > 0) {
-					desc->startFlags = 3;
+					desc->startFlags = SOUND_START_FROM_START | SOUND_START_REPEAT;
 				}
 			} else if (wav->oneShots[j] == 0) {
-				desc->startFlags = 3;
+				desc->startFlags = SOUND_START_FROM_START | SOUND_START_REPEAT;
 			}
 		}
 	}
@@ -150,23 +151,24 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 			for (UINT j = 0; j < wav->count; j++) {
 				SoundCreationEntry * desc = &descs[wav->count * copy + 1 + j];
 				desc->size = sizeof(SoundCreationEntry);
-				desc->flags = 0x18007;
+				desc->flags = SOUND_ENTRY_GROUP | SOUND_ENTRY_START_FLAGS | SOUND_ENTRY_SOURCE | SOUND_ENTRY_INDEX |
+						SOUND_ENTRY_BUFFER_FLAGS;
 				SoundBankRecord * record = &wav->entries[j];
 				if ((record->flags & SoundBankRecord::FLAG_NO_PLACE) == 0 && players <= 1) {
-					desc->bufferFlags = 0x40110;
+					desc->bufferFlags = DSBCAPS_LOCDEFER | DSBCAPS_CTRLPOSITIONNOTIFY | DSBCAPS_CTRL3D;
 				} else {
-					desc->bufferFlags = 0x40000;
+					desc->bufferFlags = DSBCAPS_LOCDEFER;
 				}
 				desc->group = 0;
 				desc->index = wav->count * copy + 1 + j;
 				desc->source = j + 1;
-				desc->startFlags = 1;
+				desc->startFlags = SOUND_START_FROM_START;
 				if (wav->id >= 100) {
 					if ((UINT)wav->loopEnds[j] > 0) {
-						desc->startFlags = 3;
+						desc->startFlags = SOUND_START_FROM_START | SOUND_START_REPEAT;
 					}
 				} else if (wav->oneShots[j] == 0) {
-					desc->startFlags = 3;
+					desc->startFlags = SOUND_START_FROM_START | SOUND_START_REPEAT;
 				}
 			}
 		}
@@ -189,9 +191,10 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 		listener.distanceFactor = 0.1f;
 		listener.rolloffFactor = 0.2f;
 		settings.size = sizeof(settings);
-		settings.flags = 0x100E0;
-		settings.blockKind = 3;
-		settings.blockMask = 0x40000FFF;
+		settings.flags = SOUND_PARAM_I3DL2 | SOUND_PARAM_ORIENTATION | SOUND_PARAM_DISTANCE_FACTOR |
+				SOUND_PARAM_ROLLOFF_FACTOR;
+		settings.blockKind = SOUND_BLOCK_I3DL2;
+		settings.blockMask = I3DL2_LISTENER_ALL;
 		settings.block = (DWORD *)&reverb;
 		settings.block3D = &listener;
 		g_soundSystem->ApplySoundParams(wav->id, 0, &settings);
@@ -205,7 +208,7 @@ void CTrtSoundXbox::CreateBankSounds(int bank) {
 					buffer.size = sizeof(buffer);
 					buffer.minDistance = wav->entries[j].minDistance;
 					buffer.maxDistance = wav->entries[j].range;
-					settings.flags = 0x300;
+					settings.flags = SOUND_PARAM_MIN_DISTANCE | SOUND_PARAM_MAX_DISTANCE;
 					settings.block3D = &buffer;
 					g_soundSystem->ApplySoundParams(wav->id, wav->count * copy + 1 + j, &settings);
 				}
@@ -238,10 +241,10 @@ UINT CTrtSoundXbox::StartSoundCopy(UINT id, UINT index, int copy, D3DVECTOR * po
 	}
 	DWORD status;
 	g_soundSystem->GetSoundState(id, sound, &status);
-	if (status & 0x80000001) {
+	if (status & (SOUND_STATE_PLAYING | SOUND_STATE_PAUSED)) {
 		g_soundSystem->StopSoundItem(id, sound, 0);
 	}
-	if (g_soundSystem->StartSound(id, sound, 0x20) >= 0) {
+	if (g_soundSystem->StartSound(id, sound, SOUND_START_DEFAULT) >= 0) {
 		return id << 16 | index;
 	}
 	return -1;
@@ -288,7 +291,7 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID, D3DVECTOR * position) {
 		}
 		for (int k = 0; k < players; k++) {
 			g_soundSystem->GetSoundState(eSFXFILE_P_CMN, g_bank10AltSoundIds[soundID - ePLAYERSOUND_GRINDLOOP][k] + 1, &status);
-			if ((status & 0x80000001) == 0) {
+			if ((status & (SOUND_STATE_PLAYING | SOUND_STATE_PAUSED)) == 0) {
 				soundID = g_bank10AltSoundIds[soundID - ePLAYERSOUND_GRINDLOOP][k];
 				break;
 			}
@@ -297,7 +300,7 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID, D3DVECTOR * position) {
 	int copy = 0;
 	for (int j = 0; j < (int)this->wavInfoArrs[i]->copies; j++) {
 		g_soundSystem->GetSoundState(bank, this->wavInfoArrs[i]->count * j + 1 + soundID, &status);
-		if ((status & 0x80000001) == 0) {
+		if ((status & (SOUND_STATE_PLAYING | SOUND_STATE_PAUSED)) == 0) {
 			copy = j;
 			break;
 		}

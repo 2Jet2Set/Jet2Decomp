@@ -42,14 +42,8 @@ struct RouteWalkerParams {
 
 #include "MissionComponent.hpp"
 
-// Layout: stand-in (the constructor 0x000CC620 comes out one pass late, as the first function to use a constructor
-// the compiler writes does, and nothing it uses leaves code: an empty class between the base and the walk is the
-// smallest thing that gives that; which class or member it really was is not known)
-struct CRouteWalkerBase : CMissionComponent {
-};
-
 // A mission object's walk
-struct CRouteWalker : CRouteWalkerBase {
+struct CRouteWalker : CMissionComponent {
 	// By g_routeWalkerStates
 	enum {
 		STATE_PLACE_AT_START,
@@ -104,6 +98,7 @@ struct CRouteWalker : CRouteWalkerBase {
 	float StepTowardTarget();
 	void  AccelerateTowardTarget();
 	void  PlaceOnFloor();
+	void  InitQueries();
 	void  stopSound();
 };
 

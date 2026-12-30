@@ -1,25 +1,8 @@
 // CompileFlags: /Ogityb2 /GF /GX /Gy
 // Layout: stand-in (/Ob2 for this unit alone; a game project is built with one set of flags)
 /* JSRF Decompilation: JSRF/Mission/CModel.cpp
-This object alone is built with /Ob2 (docs/building.md): it is what inlines ~CModel into the scalar deleting
-destructor and keeps the out-of-line copy, and every other function here is the same under it.
-Object 0x00044940-0x0004A694: the sun lens-flare action
-CLensFlare and CSunFlareSpawner, which creates it; LightStack, the stack
-of light settings; CXboxSaveManager, the memory-unit save file code; CModel
-and a group of unnamed drawing helpers.
-
-Compile flags: /GF (read-only string pooling) instead of the default /Gf. The
-original keeps its string literals in .rdata ("%s%s" at 0x001CAA7C), and only
-with read-only literals does VC7 store the drive name "X:\\" as an immediate
-(mov dword ptr [esp+n], 0x005C3A58), as CXboxSaveManager does; with /Gf it is
-copied from the literal. All other claims of the unit compile the same either
-way.
-
-CModel: slots 5 and 6 (0x00047690, 0x00047820) draw through the member
-function tables g_modelDrawFuncs and g_modelDrawAtFuncs (.data of this object) by
-+0x10. Code that the original repeats inline (the texture of a part,
-GetPartTexture, and the drawing kind of the last node, ReadDrawKind) is
-written once as a inline helper.
+Object 0x00047160-0x0004A6FF: CModel and the functions that draw its meshes. It alone is built with /Ob2
+(docs/building.md), which puts ~CModel into the deleting destructor and keeps a copy of its own.
 */
 
 #include <string.h>
@@ -30,347 +13,47 @@ written once as a inline helper.
 #include "../Effect/LightStack.hpp"
 #include "../CMusashi.hpp"
 #include "../Core/CTextureSlots.hpp"
-#include "../Files/CXboxSaveManager.hpp"
 #include "../../MUSASHI/CDrawFactory.hpp"
 #include "../../MUSASHI/CMGameGL.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 #include "../Event/Event.hpp"
 #include "ModelMeshDraw.hpp"
 
-extern WCHAR g_jsrfSaveGameName[];
-
-// Address: 0x00046A60
-// Status: matching
-// Reads the save file of the drive into lpvFileBuffer, skipping its
-// signature. The third argument is not used.
-BOOL CXboxSaveManager::LoadGame(char cDriveLetter, void * lpvFileBuffer, DWORD unused) {
-	DWORD cbData = g_SaveData.GetSaveDataSize() * 3 + 0x4C;
-	char  szDrive[] = "X:\\";
-	char  szSaveDir[304];
-	char  szPath[304];
-	szDrive[0] = cDriveLetter;
-	if (XCreateSaveGame(szDrive, g_jsrfSaveGameName, OPEN_EXISTING, 0, szSaveDir, 0x104) != ERROR_SUCCESS) {
-		return FALSE;
-	}
-	wsprintf(szPath, "%s%s", szSaveDir, g_saveFileName);
-	HANDLE hFile = CreateFile(szPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (hFile != NULL) {
-		BYTE  signature[20];
-		DWORD dwRead;
-		if (!ReadFile(hFile, signature, sizeof signature, &dwRead, NULL)) {
-			CloseHandle(hFile);
-		} else {
-			BOOL bRead = ReadFile(hFile, lpvFileBuffer, cbData, &dwRead, NULL);
-			CloseHandle(hFile);
-			return bRead != FALSE;
-		}
-	}
-	return FALSE;
-}
-
-// Address: 0x00046B60
-// Status: matching
-// The high half of the free space is written back from the 64-bit value (test ecx, ecx; mov [esp+0x14], ecx; ja).
-// Memory-unit blocks (16 KB) still needed for a save; only header 8 (the
-// hard disk, drive U) is checked.
-int CXboxSaveManager::GetBlocksNeeded(DWORD dwHeaderNo) {
-	int  nBlocks = 0;
-	char driveBuf1[] = "X:\\";
-	if (dwHeaderNo == 8) {
-		char driveBuf2[] = "X:\\";
-		DWORD dwNeeded = g_SaveData.GetSaveDataSize() * 3 + 0x8060;
-		ULARGE_INTEGER avail;
-		ULARGE_INTEGER total;
-		ULARGE_INTEGER totalFree;
-		char savePathBuf[304];
-		driveBuf2[0] = 'U';
-		BOOL bEnough = FALSE;
-		if (GetDiskFreeSpaceEx(driveBuf2, &avail, &total, &totalFree)) {
-			avail.u.HighPart = (DWORD)(avail.QuadPart >> 32);
-			if (avail.u.HighPart > 0 || avail.u.LowPart >= dwNeeded) {
-				bEnough = TRUE;
-			}
-		}
-		if (!bEnough) {
-			DWORD dwFreeBlocks = avail.u.LowPart >> 14;
-			driveBuf1[0] = 'U';
-			if (XCreateSaveGame(driveBuf1, g_jsrfSaveGameName, OPEN_EXISTING, 0, savePathBuf, 0x104) != ERROR_SUCCESS) {
-				nBlocks = 5 - dwFreeBlocks;
-			} else {
-				nBlocks = 3 - dwFreeBlocks;
-			}
-		}
-	}
-	return nBlocks;
-}
-
-// Address: 0x00046C40
-// Status: matching
-// Checks the signature of the save file of the drive: 1 if it is valid, -1
-// if the file is damaged, 0 if there is none. The second argument is not
-// used.
-// Spelling: early returns after the file is open, with the size test as two
-// ifs (as one || condition the shared CloseHandle exit moves to the ReadFile
-// test), the open file as an if around the rest (its return 0 is the last
-// block), and memset for the computed signature (five dword stores; an = { 0 }
-// initializer gives byte stores).
-int CXboxSaveManager::CheckFileSignature(char cDriveLetter, char * unused) {
-	char szDrive[] = "X:\\";
-	char szSaveDir[304];
-	char szPath[304];
-	szDrive[0] = cDriveLetter;
-	if (XCreateSaveGame(szDrive, g_jsrfSaveGameName, OPEN_EXISTING, 0, szSaveDir, 0x104) != ERROR_SUCCESS) {
-		return 0;
-	}
-	wsprintf(szPath, "%s%s", szSaveDir, g_saveFileName);
-	HANDLE hFile = CreateFile(szPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (hFile != NULL) {
-		DWORD cbData = g_SaveData.GetSaveDataSize() * 3 + 0x4C;
-		DWORD dwSizeHigh;
-		DWORD dwSize = GetFileSize(hFile, &dwSizeHigh);
-		if (dwSizeHigh > 0) {
-			CloseHandle(hFile);
-			return -1;
-		}
-		if (dwSize != cbData + 0x14) {
-			CloseHandle(hFile);
-			return -1;
-		}
-		DWORD dwRead;
-		BYTE  computed[20];
-		BYTE  stored[20];
-		memset(computed, 0, sizeof computed);
-		if (!ReadFile(hFile, stored, sizeof stored, &dwRead, NULL)) {
-			CloseHandle(hFile);
-			return -1;
-		}
-		BYTE * lpData = (BYTE *)AllocVirtual(cbData);
-		if (lpData == NULL) {
-			CloseHandle(hFile);
-			return -1;
-		}
-		if (!ReadFile(hFile, lpData, cbData, &dwRead, NULL)) {
-			CloseHandle(hFile);
-			virtualFree(lpData);
-			return -1;
-		}
-		CloseHandle(hFile);
-		HANDLE hCalcSig = XCalculateSignatureBegin(0);
-		if (hCalcSig == INVALID_HANDLE_VALUE) {
-			virtualFree(lpData);
-			return -1;
-		}
-		if (XCalculateSignatureUpdate(hCalcSig, lpData, cbData) != ERROR_SUCCESS) {
-			virtualFree(lpData);
-			XCalculateSignatureEnd(hCalcSig, NULL);
-			return -1;
-		}
-		XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
-		if (memcmp(computed, stored, sizeof computed) != 0) {
-			virtualFree(lpData);
-			return -1;
-		}
-		virtualFree(lpData);
-		return 1;
-	}
-	return 0;
-}
-
-// Address: 0x00046E10
-// Status: matching
-int CXboxSaveManager::CheckSaveSignature() {
-	return CheckFileSignature('U', g_saveFileName);
-}
-
-// Address: 0x00046E20
-// Status: matching
-// Writes the signature and the save data; a failed write deletes the file.
-// The third argument is not used.
-// Spelling as CheckFileSignature: the open file as an if around the rest, memset for the
-// signature, and the last test as two ifs (each jumps into a different earlier
-// copy of the DeleteFile exit).
-BOOL CXboxSaveManager::SaveGame(char cDriveLetter, void * lpvSaveData, DWORD unused) {
-	DWORD cbData = g_SaveData.GetSaveDataSize() * 3 + 0x4C;
-	char  szDrive[] = "X:\\";
-	char  saveFilepath[304];
-	char  saveDir[304];
-	szDrive[0] = cDriveLetter;
-	if (XCreateSaveGame(szDrive, g_jsrfSaveGameName, OPEN_ALWAYS, 0, saveDir, 0x104) != ERROR_SUCCESS) {
-		return FALSE;
-	}
-	wsprintf(saveFilepath, "%s%s", saveDir, g_saveFileName);
-	DeleteFile(saveFilepath);
-	HANDLE hFile = CreateFile(saveFilepath, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (hFile != NULL) {
-		BYTE signature[20];
-		memset(signature, 0, sizeof signature);
-		HANDLE hCalcSig = XCalculateSignatureBegin(0);
-		if (hCalcSig == INVALID_HANDLE_VALUE) {
-			CloseHandle(hFile);
-			return FALSE;
-		}
-		if (XCalculateSignatureUpdate(hCalcSig, (BYTE *)lpvSaveData, cbData) != ERROR_SUCCESS) {
-			CloseHandle(hFile);
-			XCalculateSignatureEnd(hCalcSig, NULL);
-			return FALSE;
-		}
-		XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)signature);
-		DWORD dwWritten;
-		if (!WriteFile(hFile, signature, sizeof signature, &dwWritten, NULL)) {
-			CloseHandle(hFile);
-			DeleteFile(saveFilepath);
-			return FALSE;
-		}
-		if (dwWritten != sizeof signature) {
-			CloseHandle(hFile);
-			DeleteFile(saveFilepath);
-			return FALSE;
-		}
-		BOOL bWritten = WriteFile(hFile, lpvSaveData, cbData, &dwWritten, NULL);
-		CloseHandle(hFile);
-		if (!bWritten) {
-			DeleteFile(saveFilepath);
-			return FALSE;
-		}
-		if (dwWritten != cbData) {
-			DeleteFile(saveFilepath);
-			return FALSE;
-		}
-		return TRUE;
-	}
-	return FALSE;
-}
-
-// Address: 0x00046FD0
-// Status: matching
-// Fills one header; only header 8 (the hard disk) is real. Always returns
-// FALSE.
-BOOL CXboxSaveManager::ReadSaveHeader(DWORD dwHeaderNo, SXboxSaveInfoHeader * buffer) {
-	buffer->devicePresent     = FALSE;
-	buffer->unused_0x04 = FALSE;
-	buffer->spaceAvailable = FALSE;
-	buffer->signState      = 0;
-	buffer->saveName[0]    = 0;
-	if (dwHeaderNo == 8) {
-		XGetDevices(&XDEVICE_TYPE_MEMORY_UNIT_TABLE);
-		buffer->devicePresent     = TRUE;
-		buffer->unused_0x04 = TRUE;
-		char  szDrive[] = "X:\\";
-		DWORD dwNeeded = g_SaveData.GetSaveDataSize() * 3 + 0x8060;
-		ULARGE_INTEGER avail;
-		ULARGE_INTEGER total;
-		ULARGE_INTEGER totalFree;
-		szDrive[0] = 'U';
-		if (GetDiskFreeSpaceEx(szDrive, &avail, &total, &totalFree) && (avail.u.HighPart > 0 || avail.u.LowPart >= dwNeeded)) {
-			buffer->spaceAvailable = TRUE;
-		}
-		buffer->signState = CheckFileSignature('U', g_saveFileName);
-	}
-	return FALSE;
-}
-
-// Address: 0x00047080
-// Status: matching
-BOOL CXboxSaveManager::ReadSaveHeaders(SXboxSaveInfoHeader * buffer) {
-	BOOL ret = FALSE;
-	for (int i = 0; i < 9; i++, buffer++) {
-		if (ReadSaveHeader(i, buffer) > 0) {
-			ret = TRUE;
-		}
-	}
-	return ret;
-}
-
-// Address: 0x000470C0
-// Status: matching
-BOOL CXboxSaveManager::CanSave(SXboxSaveInfoHeader * buffer) {
-	SXboxSaveInfoHeader headers[9];
-	if (buffer == NULL) {
-		buffer = headers;
-	}
-	ReadSaveHeaders(buffer);
-	for (int i = 0; i < 9; i++) {
-		if (buffer[i].spaceAvailable || buffer[i].signState > 0) {
-			return TRUE;
-		}
-	}
-	return FALSE;
-}
-
-// Address: 0x00047110
-// Status: matching
-BOOL CXboxSaveManager::SaveDataExists(SXboxSaveInfoHeader * buffer) {
-	SXboxSaveInfoHeader headers[9];
-	if (buffer == NULL) {
-		buffer = headers;
-	}
-	ReadSaveHeaders(buffer);
-	for (int i = 0; i < 9; i++) {
-		if (buffer[i].signState > 0) {
-			return TRUE;
-		}
-	}
-	return FALSE;
-}
-
-extern float g_outlineConstants[4];
-extern void (CModel::* g_modelDrawFuncs[7])(Motion * anim, float frame);
-extern void (CModel::* g_modelDrawAtFuncs[6])(CModel * other);
-
-// Mesh functions called by CModel::DrawMeshes and DrawMeshesAt
-extern void (* g_meshDrawFuncs[])(CModel * model, ModelMesh * mesh);
-
-extern float g_colourShaderConstants[4];
-
-// Address: 0x001F9668
-// Name of the save file in the save game directory
-char g_saveFileName[] = "JSRFDATA.SAV";
-
-// Address: 0x001F9678
-// Name of the save game
-WCHAR g_jsrfSaveGameName[] = L"JSRF Game Save Data";
-
-// Address: 0x001F96A0
-char * g_saveMediaNamesJapanese[9] = {
-	"\203\201\203\202\203\212\203\206\203j\203b\203g\202P\202`", "\203\201\203\202\203\212\203\206\203j\203b\203g\202P\202a", "\203\201\203\202\203\212\203\206\203j\203b\203g\202Q\202`", "\203\201\203\202\203\212\203\206\203j\203b\203g\202Q\202a", "\203\201\203\202\203\212\203\206\203j\203b\203g\202R\202`", "\203\201\203\202\203\212\203\206\203j\203b\203g\202R\202a", "\203\201\203\202\203\212\203\206\203j\203b\203g\202S\202`", "\203\201\203\202\203\212\203\206\203j\203b\203g\202S\202a",
-	"\203n\201[\203h\203f\203B\203X\203N"
+// Address: 0x001F97B4
+// By drawMode
+void (CModel::* g_modelDrawFuncs[7])(Motion * anim, float frame) = {
+	&CModel::DrawPlain,
+	&CModel::DrawToon,
+	&CModel::DrawByMaterial,
+	&CModel::DrawWholeMesh,
+	&CModel::DrawWholeMesh,
+	&CModel::DrawWholeMeshByMaterial,
+	&CModel::DrawVisibleParts,
 };
 
-// Address: 0x001F96C4
-char * g_saveMediaNamesEnglish[9] = {
-	"MEMORY UNIT 1A", "MEMORY UNIT 1B", "MEMORY UNIT 2A", "MEMORY UNIT 2B", "MEMORY UNIT 3A", "MEMORY UNIT 3B", "MEMORY UNIT 4A", "MEMORY UNIT 4B",
-	"XBOX HARD DISK"
+// Address: 0x001F97D0
+// By drawMode, where the meshes of another model are
+void (CModel::* g_modelDrawAtFuncs[6])(CModel * other) = {
+	&CModel::DrawPlainAt,
+	&CModel::DrawToonAt,
+	&CModel::DrawByMaterialAt,
+	&CModel::DrawWholeMeshAt,
+	&CModel::DrawWholeMeshAt,
+	&CModel::DrawWholeMeshByMaterialAt,
 };
 
-// Address: 0x001F96E8
-char * g_saveMediaNamesFrench[9] = {
-	"CARTE MEMOIRE 1A", "CARTE MEMOIRE 1B", "CARTE MEMOIRE 2A", "CARTE MEMOIRE 2B", "CARTE MEMOIRE 3A", "CARTE MEMOIRE 3B", "CARTE MEMOIRE 4A", "CARTE MEMOIRE 4B",
-	"DISQUE DUR XBOX"
-};
+// Constants of the shader that draws the outline of a whole model
+// Address: 0x001F97E8
+float g_outlineConstants[4] = { 1024.0f, 1.0f, 0.0f, 0.5f };
 
-// Address: 0x001F970C
-char * g_saveMediaNamesGerman[9] = {
-	"MEMORY UNIT 1A", "MEMORY UNIT 1B", "MEMORY UNIT 2A", "MEMORY UNIT 2B", "MEMORY UNIT 3A", "MEMORY UNIT 3B", "MEMORY UNIT 4A", "MEMORY UNIT 4B",
-	"XBOX-FESTPLATTE"
-};
+// Address: 0x001F97F8
+// Constants of the shader that draws the whole model
+float g_colourShaderConstants[4] = { 1024.0f, 1.0f, 0.0f, 0.5f };
 
-// Address: 0x001F9730
-char * g_saveMediaNamesSpanish[9] = {
-	"  UM 1A", "  UM 1B", "  UM 2A", "  UM 2B", "  UM 3A", "  UM 3B", "  UM 4A", "  UM 4B",
-	"disco de memoria"
-};
-
-// Address: 0x001F9754
-char ** g_saveMediaNames[5] = { g_saveMediaNamesJapanese, g_saveMediaNamesEnglish, g_saveMediaNamesFrench, g_saveMediaNamesGerman, g_saveMediaNamesSpanish };
-
-// Address: 0x001F9768
-int g_memoryUnitSlots[8][2] = { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 }, { 2, 0 }, { 2, 1 }, { 3, 0 }, { 3, 1 } };
-
-// The texture keys of a CModel being created live in the scratch pad.
 // Address: 0x00047160
 // Status: matching
-// Collects the distinct textures of the nodes with their keys in the scratch
-// pad and keeps the keys. A node with textures but no parts has one.
+// Makes a material of every texture that the nodes use and keeps their keys. The scratch pad has the texture of each
+// key until the parts are copied (CopyParts). A node with textures but no parts has one.
 void CModel::CollectTextures(ModelNode * nodes, UINT count) {
 	UINT keyCount = 0;
 	for (UINT i = 0; i < count; i++) {
@@ -405,8 +88,7 @@ void CModel::CollectTextures(ModelNode * nodes, UINT count) {
 
 // Address: 0x00047230
 // Status: matching
-// Copies the parts of a node into its mesh with the texture keys collected by
-// CollectTextures; a node without parts gets one covering the whole model.
+// Copies the parts of a node into its mesh. A node without parts gets one for the whole of it.
 void CModel::CopyParts(ModelNode * node, ModelMesh * mesh) {
 	if (node->partCount == 0) {
 		mesh->partCount = 1;
@@ -422,13 +104,13 @@ void CModel::CopyParts(ModelNode * node, ModelMesh * mesh) {
 		mesh->parts->partTextureIndex = node->partTextureIndex;
 		MeshDescription * model = node->model;
 		switch (model->primitiveKind) {
-		case 0:
+		case eMESHKIND_TRIANGLES:
 			mesh->parts->triangles = model->indexCount / 3;
 			break;
-		case 1:
+		case eMESHKIND_STRIP:
 			mesh->parts->triangles = model->indexCount - 2;
 			break;
-		case 2:
+		case eMESHKIND_QUADS:
 			mesh->parts->triangles = model->vertexCount >> 2;
 			break;
 		}
@@ -465,17 +147,13 @@ void CModel::CopyParts(ModelNode * node, ModelMesh * mesh) {
 
 // Address: 0x00047410
 // Status: matching
-// Creates the device buffer of a mesh and copies its parts. The first
-// argument is unused. The call is written once per format: VC7 hoists the
-// common pushes above the tests and merges the tails, as the original does;
-// one call with a selected format (a ternary or helper) computes the format
-// before pushing the other arguments.
+// Makes the entry of a mesh and copies its parts
 void CModel::CreateMeshBuffer(CMGameGL * gl, ModelNode * node, ModelMesh * mesh, DWORD flags) {
 	MeshDescription * model = node->model;
-	if (this->flags & 2) {
+	if (this->flags & eMODELFLAG_SKINNED) {
 		mesh->entry = this->entryList->MakeEntryFromMesh(g_modelLayouts[this->shaderIndex], model, flags);
-	} else if (this->flags & 0x40) {
-		mesh->entry = this->entryList->MakeEntryFromMesh(0x112, model, flags);
+	} else if (this->flags & eMODELFLAG_PLAINSHADERS) {
+		mesh->entry = this->entryList->MakeEntryFromMesh(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1, model, flags);
 	} else {
 		mesh->entry = this->entryList->MakeEntryFromMesh(model->flags, model, flags);
 	}
@@ -486,20 +164,19 @@ void CModel::CreateMeshBuffer(CMGameGL * gl, ModelNode * node, ModelMesh * mesh,
 // Address: 0x00047470
 // Status: matching
 void CModel::CreateWithOutline(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes) {
-	this->flags |= 0x10;
+	this->flags |= eMODELFLAG_OUTLINED;
 	this->Create(gl, source, nodes);
 }
 
 // Address: 0x00047480
 // Status: matching
-// As CreateMeshBuffer, and also creates the second buffer, coloured from
-// outlineRed to outlineAlpha (red, green, blue, alpha).
+// As CreateMeshBuffer, with a second entry for the outline in its colour
 void CModel::CreateMeshAndOutline(CMGameGL * gl, ModelNode * node, ModelMesh * mesh, DWORD flags) {
 	MeshDescription * model = node->model;
-	if (this->flags & 2) {
+	if (this->flags & eMODELFLAG_SKINNED) {
 		mesh->entry = this->entryList->MakeEntryFromMesh(g_modelLayouts[this->shaderIndex], model, flags);
-	} else if (this->flags & 0x40) {
-		mesh->entry = this->entryList->MakeEntryFromMesh(0x112, model, flags);
+	} else if (this->flags & eMODELFLAG_PLAINSHADERS) {
+		mesh->entry = this->entryList->MakeEntryFromMesh(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1, model, flags);
 	} else {
 		mesh->entry = this->entryList->MakeEntryFromMesh(model->flags, model, flags);
 	}
@@ -512,14 +189,13 @@ void CModel::CreateMeshAndOutline(CMGameGL * gl, ModelNode * node, ModelMesh * m
 // Address: 0x00047540
 // Status: matching
 void CModel::CreateSharedWithOutline(CMGameGL * gl, CBufferEntryList * device, ModelNode * nodes) {
-	this->flags |= 0x10;
+	this->flags |= eMODELFLAG_OUTLINED;
 	this->CreateShared(gl, device, nodes);
 }
 
 // Address: 0x00047550
 // Status: matching
-// Frees everything the object holds (slot 7; the destructor calls it). The
-// device is released unless flag 0x100 says it is shared.
+// Frees all that the model holds; the entries only if they are its own
 int CModel::Free() {
 	if (this->textureKeys != NULL) {
 		for (UINT i = 0; i < this->textureKeyCount; i++) {
@@ -542,7 +218,7 @@ int CModel::Free() {
 		delete this->wholeMesh;
 		this->wholeMesh = NULL;
 	}
-	if (!(this->flags & 0x100) && this->entryList != NULL) {
+	if (!(this->flags & eMODELFLAG_SHARED) && this->entryList != NULL) {
 		this->entryList->Release();
 		this->entryList = NULL;
 	}
@@ -551,7 +227,7 @@ int CModel::Free() {
 
 // Address: 0x00047600
 // Status: matching
-// Frees the device buffers and parts of a mesh, then its two child meshes.
+// Frees a mesh and all meshes below and beside it
 void CModel::FreeMesh(ModelMesh * mesh) {
 	if (mesh->entry != 0) {
 		this->entryList->FreeEntry(mesh->entry);
@@ -579,7 +255,6 @@ void CModel::FreeMesh(ModelMesh * mesh) {
 
 // Address: 0x00047690
 // Status: matching
-// Slot 5: draws through the function of g_modelDrawFuncs for drawMode.
 void CModel::Draw(Motion * anim, float frame) {
 	if (this->entryList != NULL) {
 		PushMatrix();
@@ -588,8 +263,7 @@ void CModel::Draw(Motion * anim, float frame) {
 	}
 }
 
-// Texture index of entry index of partTextures, or -1: GetPartTexture, also
-// expanded in the draw functions.
+// The texture of a part, or -1 if it has none
 inline int PartTexture(CModel * model, UINT index) {
 	if (model->partTextures != NULL && index < model->partTextures[0]) {
 		return g_textureSlots.getTexIndex(model->partTextures[index + 1]);
@@ -637,11 +311,10 @@ void CModel::DrawEntryQuadList(BufferEntry * entry, DWORD count, DWORD firstInde
 
 // Address: 0x000477C0
 // Status: matching
-// The outline's width from the projection and the depth of a CModel's first matrix
-// (callers pass this), at most 0.3.
+// Makes the outline wider the further away the other model is, up to 0.3
 void CModel::SetOutlineWidth(CModel * other) {
 	D3DMATRIX m;
-	g_pMGameGLInterface->getTransform(1, &m, 0);
+	g_pMGameGLInterface->getTransform(D3DTS_PROJECTION, &m, 0);
 	this->outlineWidth = m._34 * other->matrices[0]._43 * 0.0022f + 0.02f;
 	if (this->outlineWidth > 0.3f) {
 		this->outlineWidth = 0.3f;
@@ -650,8 +323,7 @@ void CModel::SetOutlineWidth(CModel * other) {
 
 // Address: 0x00047820
 // Status: matching
-// Slot 6: draws through the function of g_modelDrawAtFuncs for drawMode, at the
-// matrices of another CModel.
+// Draws the model where the meshes of another one are
 void CModel::DrawAt(CModel * other) {
 	if (this->entryList != NULL) {
 		PushMatrix();
@@ -662,17 +334,16 @@ void CModel::DrawAt(CModel * other) {
 
 // Address: 0x00047850
 // Status: matching
-// Draws the second buffer of wholeMesh with the vertex shader context of
-// shaderIndex, given every mesh matrix.
+// Draws the outline of the whole model
 void CModel::DrawOutline() {
 	CVertexShader * context = g_lpMusashi->modelOutlineShaders[this->shaderIndex];
 	if (context->SelectShader() >= 0) {
 		context->SetShaderConstant(0, g_outlineConstants, 1);
-		context->SetShaderConstant(7, NULL, 3);
+		context->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 		PushMatrix();
 		for (UINT i = 0; i < this->matrixCount; i++) {
 			LoadMatrix(&this->matrices[i]);
-			context->SetShaderConstant(i * 4 + 11, NULL, 2);
+			context->SetShaderConstant(i * 4 + 11, NULL, eSHADERCONSTANT_TRANSFORM);
 		}
 		PopMatrix();
 		float values[4];
@@ -682,20 +353,20 @@ void CModel::DrawOutline() {
 		values[3] = 0.0f;
 		context->SetShaderConstant(2, values, 1);
 		context->SetShaderConstant(1, &this->outlineRed, 1);
-		g_pMGameGLInterface->SetCullMode(2);
+		g_pMGameGLInterface->SetCullMode(eCULLMODE_CW);
 		(this->*drawEntry)(this->wholeMesh->entry);
 		g_objectCount++;
-		g_pMGameGLInterface->SetCullMode(1);
+		g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		context->ClearShaderHandle();
 	}
 }
 
 // Address: 0x00047970
 // Status: matching
-// With no argument, copies the current matrix into every mesh matrix.
+// Without a motion every mesh gets the current matrix
 void CModel::Animate(Motion * anim, float frame) {
 	if (anim != 0) {
-		DrawAnimated(this, this->meshes, anim, frame, 2);
+		DrawAnimated(this, this->meshes, anim, frame, eMESHDRAW_NONE);
 		return;
 	}
 	StoreMatrix(&this->matrices[0]);
@@ -706,7 +377,7 @@ void CModel::Animate(Motion * anim, float frame) {
 
 // Address: 0x000479D0
 // Status: matching
-// Calls the mesh function of g_meshDrawFuncs for each mesh that has a buffer.
+// Draws each mesh that has an entry. function is of eMESHDRAW.
 void CModel::DrawMeshes(ModelMesh * mesh, int function) {
 	for (UINT i = 0; i < this->matrixCount; i++) {
 		if (mesh->entry != 0) {
@@ -718,15 +389,12 @@ void CModel::DrawMeshes(ModelMesh * mesh, int function) {
 
 // Address: 0x00047A10
 // Status: matching
-// Draws each mesh that has a second buffer at its matrix, outlineDepth further away,
-// unlit and untextured. The translation row is copied as words (v4Copy): copied
-// as floats, VC7 adds the depth to the matrix element directly instead of
-// reloading the copy. The mesh pointer steps before the counter.
+// Draws the outline of each mesh that has one, outlineDepth further away than the mesh
 void CModel::DrawOutlines(ModelMesh * meshes, ModelMesh * wholeMesh) {
 	PushMatrix();
 	SET_LIGHTING(FALSE);
 	SET_TEXTURE(0, -1);
-	g_pMGameGLInterface->SetCullMode(2);
+	g_pMGameGLInterface->SetCullMode(eCULLMODE_CW);
 	for (UINT i = 0; i < this->matrixCount; meshes++, i++) {
 		if (meshes->outlineEntry != 0) {
 			LoadMatrix(&this->matrices[i]);
@@ -738,14 +406,13 @@ void CModel::DrawOutlines(ModelMesh * meshes, ModelMesh * wholeMesh) {
 			g_objectCount++;
 		}
 	}
-	g_pMGameGLInterface->SetCullMode(1);
+	g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 	PopMatrix();
 }
 
 // Address: 0x00047B10
 // Status: matching
-// Draws the second buffer of wholeMesh with a vertex shader context, as wide
-// as SetOutlineWidth makes it (callers pass this as the first argument).
+// Draws the outline of the whole model, as wide as SetOutlineWidth makes it
 void CModel::DrawOutlineScaled(CModel * other, CVertexShader * context) {
 	this->SetOutlineWidth(other);
 	if (context->SelectShader() >= 0) {
@@ -757,17 +424,17 @@ void CModel::DrawOutlineScaled(CModel * other, CVertexShader * context) {
 		SET_TEXTURE(0, -1);
 		context->SetShaderConstant(2, values, 1);
 		context->SetShaderConstant(1, &this->outlineRed, 1);
-		g_pMGameGLInterface->SetCullMode(2);
+		g_pMGameGLInterface->SetCullMode(eCULLMODE_CW);
 		this->entryList->DrawBufferEntry(this->wholeMesh->entry);
 		g_objectCount++;
-		g_pMGameGLInterface->SetCullMode(1);
+		g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		context->ClearShaderHandle();
 	}
 }
 
 // Address: 0x00047BE0
 // Status: matching
-// As DrawMeshes over the meshes, each at its matrix.
+// As DrawMeshes, with each mesh at its matrix
 void CModel::DrawMeshesAt(D3DMATRIX * matrices, int function) {
 	ModelMesh * mesh = this->meshes;
 	for (UINT i = 0; i < this->matrixCount; i++, matrices++, mesh++) {
@@ -780,14 +447,14 @@ void CModel::DrawMeshesAt(D3DMATRIX * matrices, int function) {
 
 // Address: 0x00047C30
 // Status: matching
-// As DrawOutlines with the matrices given and the draw function at 0x64.
+// As DrawOutlines, at the matrices given
 void CModel::DrawOutlinesAt(D3DMATRIX * matrices) {
 	ModelMesh * meshes = this->meshes;
 	PushMatrix();
 	SET_LIGHTING(FALSE);
 	SET_TEXTURE(0, -1);
 	SET_TEXTURE(1, -1);
-	g_pMGameGLInterface->SetCullMode(2);
+	g_pMGameGLInterface->SetCullMode(eCULLMODE_CW);
 	for (UINT i = 0; i < this->matrixCount; meshes++, i++) {
 		if (meshes->outlineEntry != 0) {
 			LoadMatrix(&matrices[i]);
@@ -799,14 +466,13 @@ void CModel::DrawOutlinesAt(D3DMATRIX * matrices) {
 			g_objectCount++;
 		}
 	}
-	g_pMGameGLInterface->SetCullMode(1);
+	g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 	PopMatrix();
 }
 
 // Address: 0x00047D40
 // Status: matching
-// Builds the meshes of a node tree in preorder from *cursor, numbering them
-// with *index, and leaves *cursor at the last mesh written.
+// Builds the meshes of a node and of all nodes below and beside it, and numbers them. cursor is left at the last one.
 void CModel::BuildTree(ModelNode * node, ModelMesh * * cursor, int * index) {
 	ModelMesh * mesh = *cursor;
 	(*cursor)->placement = node->placement;
@@ -830,24 +496,21 @@ void CModel::BuildTree(ModelNode * node, ModelMesh * * cursor, int * index) {
 	*cursor = mesh;
 }
 
-// The drawing kind (drawKind) and lighting flag from the model of the last
-// node: ReadDrawKind, also expanded in Create and CreateShared. The
-// 1/2 choice is an if/else: as a ternary the expanded copies hold the model
-// and its flags in swapped registers (ReadDrawKind compiles the same either way).
+// Takes drawKind, and whether the model can be lit, from the vertices of the last node's model
 inline void ReadLastModelKind(CModel * model, ModelNode * nodes, UINT count) {
 	MeshDescription * mesh = nodes[count - 1].model;
 	if (mesh != NULL) {
-		if (mesh->flags & 0x1000) {
-			if (mesh->flags & 8) {
+		if (mesh->flags & eVERTEXFORMAT_LASTBETAPBYTE4) {
+			if (mesh->flags & D3DFVF_XYZB2) {
 				model->drawKind = 1;
 			} else {
 				model->drawKind = 2;
 			}
 		} else {
-			model->drawKind = (mesh->flags == 0x12) ? 3 : 0;
+			model->drawKind = (mesh->flags == (D3DFVF_XYZ | D3DFVF_NORMAL)) ? 3 : 0;
 		}
-		if (!(mesh->flags & 0x10)) {
-			model->flags &= ~1;
+		if (!(mesh->flags & D3DFVF_NORMAL)) {
+			model->flags &= ~eMODELFLAG_LIT;
 		}
 	}
 }
@@ -860,7 +523,7 @@ void CModel::ReadDrawKind(ModelNode * nodes, UINT count) {
 
 // Address: 0x00047E60
 // Status: matching
-// Unlinks the last sibling of the first sibling list in the tree.
+// Takes the last node out of the first row of siblings that the tree has
 void CModel::UnlinkLastSibling(ModelNode * node) {
 	for (; node != NULL; node = node->child) {
 		if (node->sibling != NULL) {
@@ -893,7 +556,7 @@ void CModel::CountNodes(ModelNode * node, UINT * nodeCount, UINT * modelCount) {
 
 // Address: 0x00047EE0
 // Status: matching
-// Visibility test of the bounding sphere of wholeMesh, or of the first mesh.
+// Whether the whole model, or else the first mesh, is in view
 BOOL CModel::IsVisible() {
 	ModelMesh * mesh = this->wholeMesh;
 	if (mesh == NULL) {
@@ -911,39 +574,38 @@ BOOL CModel::IsVisible() {
 
 // Address: 0x00047F40
 // Status: matching
-// Passes the textures of every part to CMGameGL slot 0x1B8 with a colour.
+// Gives the materials of all parts a colour
 void CModel::SetPartColour(D3DCOLOR colour) {
 	if (this->wholeMesh != NULL) {
 		for (UINT i = 0; i < this->wholeMesh->partCount; i++) {
-			g_pMGameGLInterface->SetMaterialPart(this->wholeMesh->parts[i].texture, 1, colour);
+			g_pMGameGLInterface->SetMaterialPart(this->wholeMesh->parts[i].texture, eMATERIALPART_DIFFUSE, colour);
 		}
 		return;
 	}
 	for (UINT i = 0; i < this->matrixCount; i++) {
 		for (UINT j = 0; j < this->meshes[i].partCount; j++) {
-			g_pMGameGLInterface->SetMaterialPart(this->meshes[i].parts[j].texture, 1, colour);
+			g_pMGameGLInterface->SetMaterialPart(this->meshes[i].parts[j].texture, eMATERIALPART_DIFFUSE, colour);
 		}
 	}
 }
 
 // Address: 0x00048000
 // Status: matching
-// Sets the constants of vertex shader context 4 of shaderIndex: a constant
-// vector and every mesh matrix.
+// Sets the constants that the toon shader needs for this model
 void CModel::SetShaderConstants() {
 	float values[4];
 	values[0] = 1024.0f;
 	values[1] = 1.0f;
 	values[2] = 0.0f;
 	values[3] = 0.5f;
-	CVertexShader * context = g_lpMusashi->modelShaders[this->shaderIndex][4];
+	CVertexShader * context = g_lpMusashi->modelShaders[this->shaderIndex][eMODELSHADER_TOON];
 	context->SetShaderConstant(0, values, 1);
-	context->SetShaderConstant(6, NULL, 0x30);
-	context->SetShaderConstant(7, NULL, 3);
+	context->SetShaderConstant(6, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+	context->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 	PushMatrix();
 	for (UINT i = 0; i < this->matrixCount; i++) {
 		LoadMatrix(&this->matrices[i]);
-		context->SetShaderConstant(i * 4 + 11, NULL, 2);
+		context->SetShaderConstant(i * 4 + 11, NULL, eSHADERCONSTANT_TRANSFORM);
 	}
 	PopMatrix();
 }
@@ -952,7 +614,7 @@ void CModel::SetShaderConstants() {
 // Status: matching
 // Loads the matrix of a mesh and moves to its origin.
 void CModel::LoadMeshMatrix(UINT index) {
-	if (!(this->flags & 4) && index < this->matrixCount) {
+	if (!(this->flags & eMODELFLAG_WHOLEONLY) && index < this->matrixCount) {
 		LoadMatrix(&this->matrices[index]);
 		TranslateCoord(&this->meshes[index].placement.position);
 	}
@@ -961,13 +623,13 @@ void CModel::LoadMeshMatrix(UINT index) {
 // Address: 0x00048100
 // Status: matching
 CModel::CModel() {
-	this->drawMode = 0;
+	this->drawMode = eMODELDRAW_PLAIN;
 	this->shaderIndex = 0;
 	this->entryList = NULL;
 	this->meshes = NULL;
 	this->wholeMesh = NULL;
 	this->matrices = NULL;
-	this->flags = 9;
+	this->flags = eMODELFLAG_LIT | eMODELFLAG_CULLED;
 	this->outlineRed = 0.08f;
 	this->outlineGreen = 0;
 	this->outlineBlue = 0;
@@ -997,9 +659,8 @@ CModel::~CModel() {
 
 // Address: 0x00048190
 // Status: matching
-// Slot 1: creates the meshes from a node array, with a device from the
-// source. Kinds 1 and 2 also build the last node's tree as wholeMesh (kind 1
-// with its own buffer, drawn by table 4).
+// Makes the meshes of the nodes, with a list of entries of its own. With drawKind 1 or 2 the last node is the whole
+// model, wholeMesh; with 1 it has an entry of its own and is all that is drawn.
 void CModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes) {
 	UINT nodeCount = 0;
 	UINT modelCount = 0;
@@ -1014,18 +675,18 @@ void CModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes) {
 		int index = 0;
 		this->BuildTree(&nodes[nodeCount], &this->wholeMesh, &index);
 		if (this->drawKind == 1) {
-			this->flags |= 2;
-			this->CreateMeshBuffer(gl, &nodes[nodeCount], this->wholeMesh, 0x100);
-			this->drawMode = 4;
+			this->flags |= eMODELFLAG_SKINNED;
+			this->CreateMeshBuffer(gl, &nodes[nodeCount], this->wholeMesh, eBUFFERFLAG_UNUSED_0x100);
+			this->drawMode = eMODELDRAW_WHOLETOON;
 		}
 	} else {
-		if (this->flags & 0x10) {
+		if (this->flags & eMODELFLAG_OUTLINED) {
 			modelCount *= 2;
 		}
 		source->CreateEntryList(modelCount, 0, &this->entryList);
 	}
 	this->matrixCount = nodeCount;
-	if (nodeCount > 0 && !(this->flags & 4)) {
+	if (nodeCount > 0 && !(this->flags & eMODELFLAG_WHOLEONLY)) {
 		this->meshes = new ModelMesh[nodeCount];
 		this->matrices = (D3DMATRIX *)AllocAligned16(nodeCount * sizeof(D3DMATRIX));
 		ModelMesh * cursor = this->meshes;
@@ -1033,12 +694,12 @@ void CModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes) {
 		this->BuildTree(nodes, &cursor, &index);
 		ModelMesh * mesh = this->meshes;
 		for (UINT i = 0; i < nodeCount; i++) {
-			if (this->drawMode == 4 || nodes->model == NULL) {
+			if (this->drawMode == eMODELDRAW_WHOLETOON || nodes->model == NULL) {
 				mesh->entry = 0;
 				mesh->outlineEntry = 0;
 				mesh->partCount = 0;
 				mesh->parts = NULL;
-			} else if (!(this->flags & 0x10)) {
+			} else if (!(this->flags & eMODELFLAG_OUTLINED)) {
 				this->CreateMeshBuffer(gl, nodes, mesh, 0);
 			} else {
 				this->CreateMeshAndOutline(gl, nodes, mesh, 0);
@@ -1047,7 +708,7 @@ void CModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes) {
 			mesh++;
 		}
 	}
-	if (this->flags & 0x20) {
+	if (this->flags & eMODELFLAG_QUADS) {
 		this->drawEntry = &CModel::DrawEntryQuads;
 		this->drawEntryRange = &CModel::DrawEntryQuadList;
 	}
@@ -1055,14 +716,14 @@ void CModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes) {
 
 // Address: 0x00048390
 // Status: matching
-// Slot 3: as slot 1 with a device that is given and shared (flag 0x100).
+// As Create, but the entries go into a list that belongs to somebody else
 void CModel::CreateShared(CMGameGL * gl, CBufferEntryList * device, ModelNode * nodes) {
 	UINT nodeCount = 0;
 	UINT modelCount = 0;
 	this->CountNodes(nodes, &nodeCount, &modelCount);
 	this->CollectTextures(nodes, nodeCount);
 	this->entryList = device;
-	this->flags |= 0x100;
+	this->flags |= eMODELFLAG_SHARED;
 	ReadLastModelKind(this, nodes, nodeCount);
 	if (this->drawKind == 1 || this->drawKind == 2) {
 		this->wholeMesh = new ModelMesh;
@@ -1071,13 +732,13 @@ void CModel::CreateShared(CMGameGL * gl, CBufferEntryList * device, ModelNode * 
 		int index = 0;
 		this->BuildTree(&nodes[nodeCount], &this->wholeMesh, &index);
 		if (this->drawKind == 1) {
-			this->flags |= 2;
-			this->CreateMeshBuffer(gl, &nodes[nodeCount], this->wholeMesh, 0x100);
-			this->drawMode = 4;
+			this->flags |= eMODELFLAG_SKINNED;
+			this->CreateMeshBuffer(gl, &nodes[nodeCount], this->wholeMesh, eBUFFERFLAG_UNUSED_0x100);
+			this->drawMode = eMODELDRAW_WHOLETOON;
 		}
 	}
 	this->matrixCount = nodeCount;
-	if (nodeCount > 0 && !(this->flags & 4)) {
+	if (nodeCount > 0 && !(this->flags & eMODELFLAG_WHOLEONLY)) {
 		this->meshes = new ModelMesh[nodeCount];
 		this->matrices = (D3DMATRIX *)AllocAligned16(nodeCount * sizeof(D3DMATRIX));
 		ModelMesh * cursor = this->meshes;
@@ -1085,12 +746,12 @@ void CModel::CreateShared(CMGameGL * gl, CBufferEntryList * device, ModelNode * 
 		this->BuildTree(nodes, &cursor, &index);
 		ModelMesh * mesh = this->meshes;
 		for (UINT i = 0; i < nodeCount; i++) {
-			if (this->drawMode == 4 || nodes->model == NULL) {
+			if (this->drawMode == eMODELDRAW_WHOLETOON || nodes->model == NULL) {
 				mesh->entry = 0;
 				mesh->outlineEntry = 0;
 				mesh->partCount = 0;
 				mesh->parts = NULL;
-			} else if (!(this->flags & 0x10)) {
+			} else if (!(this->flags & eMODELFLAG_OUTLINED)) {
 				this->CreateMeshBuffer(gl, nodes, mesh, 0);
 			} else {
 				this->CreateMeshAndOutline(gl, nodes, mesh, 0);
@@ -1099,7 +760,7 @@ void CModel::CreateShared(CMGameGL * gl, CBufferEntryList * device, ModelNode * 
 			mesh++;
 		}
 	}
-	if (this->flags & 0x20) {
+	if (this->flags & eMODELFLAG_QUADS) {
 		this->drawEntry = &CModel::DrawEntryQuads;
 		this->drawEntryRange = &CModel::DrawEntryQuadList;
 	}
@@ -1107,43 +768,38 @@ void CModel::CreateShared(CMGameGL * gl, CBufferEntryList * device, ModelNode * 
 
 // Address: 0x00048570
 // Status: matching
-// Draw table 0: lit by flag 1; unlit meshes with flag 0x40 go through the
-// vertex shader context at CMusashi 0x520.
+// Lit by the device if eMODELFLAG_LIT is set; otherwise unlit, by a shader with eMODELFLAG_PLAINSHADERS
 void CModel::DrawPlain(Motion * anim, float frame) {
-	SET_LIGHTING(this->flags & 1);
-	if (!(this->flags & 1) && (this->flags & 0x40)) {
-		CVertexShader * context = g_lpMusashi->plainShaders[0];
+	SET_LIGHTING(this->flags & eMODELFLAG_LIT);
+	if (!(this->flags & eMODELFLAG_LIT) && (this->flags & eMODELFLAG_PLAINSHADERS)) {
+		CVertexShader * context = g_lpMusashi->plainShaders[eMODELSHADER_PLAIN];
 		if (context->SelectShader() >= 0) {
-			context->SetShaderConstant(7, NULL, 3);
+			context->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 			if (anim == 0) {
-				this->DrawMeshes(this->meshes, 5);
+				this->DrawMeshes(this->meshes, eMESHDRAW_WITHSHADER);
 				this->Animate(0, 0);
 			} else {
-				DrawAnimated(this, this->meshes, anim, frame, 5);
+				DrawAnimated(this, this->meshes, anim, frame, eMESHDRAW_WITHSHADER);
 			}
 			context->ClearShaderHandle();
 		}
 	} else if (anim == 0) {
-		this->DrawMeshes(this->meshes, 1);
+		this->DrawMeshes(this->meshes, eMESHDRAW_WITHMATERIALS);
 		StoreMatrix(&this->matrices[0]);
 		for (UINT i = 1; i < this->matrixCount; i++) {
 			this->matrices[i] = this->matrices[0];
 		}
 	} else {
-		DrawAnimated(this, this->meshes, anim, frame, 1);
+		DrawAnimated(this, this->meshes, anim, frame, eMESHDRAW_WITHMATERIALS);
 	}
-	if (this->flags & 0x10) {
+	if (this->flags & eMODELFLAG_OUTLINED) {
 		this->DrawOutlines(this->meshes, this->wholeMesh);
 	}
 }
 
 // Address: 0x00048690
 // Status: matching
-// Draw table 1: unlit, texture stage 1 from stage1Key with the operation
-// stage1Operation and the transform stage1Transform (its v offset raised by stage1VOffset), through
-// the device or, with flag 0x40, the vertex shader context at CMusashi 0x530.
-// The transform is copied as words with v4Copy (as in the other draw functions): copied
-// as floats, VC7 adds stage1VOffset to stage1Transform.w directly instead of to the copy.
+// Unlit, with the second texture laid on by the light: by the device, or by a shader with eMODELFLAG_PLAINSHADERS
 void CModel::DrawToon(Motion * anim, float frame) {
 	SET_LIGHTING(FALSE);
 	SET_TEXTURE_OP(1, this->stage1Operation);
@@ -1152,76 +808,74 @@ void CModel::DrawToon(Motion * anim, float frame) {
 	float transform[4];
 	v4Copy(transform, &this->stage1Transform);
 	transform[3] += this->stage1VOffset;
-	if (!(this->flags & 0x40)) {
-		if (this->entryList->SetTextureTransformKind(1, 4) >= 0) {
+	if (!(this->flags & eMODELFLAG_PLAINSHADERS)) {
+		if (this->entryList->SetTextureTransformKind(1, eTEXTURETRANSFORM_LIGHT) >= 0) {
 			this->entryList->SetTextureTransform(1, transform);
 			if (anim == 0) {
-				this->DrawMeshes(this->meshes, 0);
+				this->DrawMeshes(this->meshes, eMESHDRAW_TEXTURED);
 				this->Animate(0, 0);
 			} else {
-				DrawAnimated(this, this->meshes, anim, frame, 0);
+				DrawAnimated(this, this->meshes, anim, frame, eMESHDRAW_TEXTURED);
 			}
 			this->entryList->ResetTextureTransform(1);
 			g_pMGameGLInterface->setTexCoordIndex(1, 1);
 		}
 	} else {
-		CVertexShader * context = g_lpMusashi->plainShaders[4];
+		CVertexShader * context = g_lpMusashi->plainShaders[eMODELSHADER_TOON];
 		if (context->SelectShader() >= 0) {
 			context->SetShaderConstant(2, transform, 1);
-			context->SetShaderConstant(6, NULL, 0x30);
-			context->SetShaderConstant(7, NULL, 3);
+			context->SetShaderConstant(6, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+			context->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 			if (anim == 0) {
-				this->DrawMeshes(this->meshes, 5);
+				this->DrawMeshes(this->meshes, eMESHDRAW_WITHSHADER);
 				this->Animate(0, 0);
 			} else {
-				DrawAnimated(this, this->meshes, anim, frame, 5);
+				DrawAnimated(this, this->meshes, anim, frame, eMESHDRAW_WITHSHADER);
 			}
 			context->ClearShaderHandle();
 		}
 	}
 	g_pMGameGLInterface->SetAddressMode(1, TRUE);
 	SET_TEXTURE(1, -1);
-	if (this->flags & 0x10) {
+	if (this->flags & eMODELFLAG_OUTLINED) {
 		this->DrawOutlines(this->meshes, this->wholeMesh);
 	}
 }
 
 // Address: 0x000488B0
 // Status: matching
-// Draw table 2: unlit, mesh function 3, or 6 with flag 0x40.
+// Unlit, each part as its material says
 void CModel::DrawByMaterial(Motion * anim, float frame) {
 	SET_LIGHTING(FALSE);
-	if (!(this->flags & 0x40)) {
+	if (!(this->flags & eMODELFLAG_PLAINSHADERS)) {
 		if (anim == 0) {
-			this->DrawMeshes(this->meshes, 3);
+			this->DrawMeshes(this->meshes, eMESHDRAW_BYMATERIAL);
 			StoreMatrix(&this->matrices[0]);
 			for (UINT i = 1; i < this->matrixCount; i++) {
 				this->matrices[i] = this->matrices[0];
 			}
 		} else {
-			DrawAnimated(this, this->meshes, anim, frame, 3);
+			DrawAnimated(this, this->meshes, anim, frame, eMESHDRAW_BYMATERIAL);
 		}
 	} else if (anim == 0) {
-		this->DrawMeshes(this->meshes, 6);
+		this->DrawMeshes(this->meshes, eMESHDRAW_BYMATERIALWITHSHADER);
 		StoreMatrix(&this->matrices[0]);
 		for (UINT i = 1; i < this->matrixCount; i++) {
 			this->matrices[i] = this->matrices[0];
 		}
 	} else {
-		DrawAnimated(this, this->meshes, anim, frame, 6);
+		DrawAnimated(this, this->meshes, anim, frame, eMESHDRAW_BYMATERIALWITHSHADER);
 	}
 	g_pMGameGLInterface->setTexCoordIndex(1, 1);
 	SET_TEXTURE(1, -1);
-	if (this->flags & 0x10) {
+	if (this->flags & eMODELFLAG_OUTLINED) {
 		this->DrawOutlines(this->meshes, this->wholeMesh);
 	}
 }
 
 // Address: 0x000489E0
 // Status: matching
-// Draw table 3 and 4: through a vertex shader context of shaderIndex (4 with
-// texture stage 1 for kind 4, else 8 when lit, else 0), each part of
-// wholeMesh with its material colour and texture.
+// Draws the whole model by a shader, each part in its material's colour and with its texture
 void CModel::DrawWholeMesh(Motion * anim, float frame) {
 	SET_LIGHTING(FALSE);
 	this->Animate(anim, frame);
@@ -1229,15 +883,15 @@ void CModel::DrawWholeMesh(Motion * anim, float frame) {
 	if (IsMeshVisible(this->flags, this->wholeMesh)) {
 		CVertexShader ** contexts = g_lpMusashi->modelShaders[this->shaderIndex];
 		CVertexShader * context;
-		if (this->drawMode == 4) {
-			context = contexts[4];
+		if (this->drawMode == eMODELDRAW_WHOLETOON) {
+			context = contexts[eMODELSHADER_TOON];
 			g_pMGameGLInterface->SetAddressMode(1, FALSE);
 			SET_TEXTURE_OP(1, this->stage1Operation);
 			SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
-		} else if (this->flags & 1) {
-			context = contexts[8];
+		} else if (this->flags & eMODELFLAG_LIT) {
+			context = contexts[eMODELSHADER_LIT];
 		} else {
-			context = contexts[0];
+			context = contexts[eMODELSHADER_PLAIN];
 		}
 		if (context->SelectShader() >= 0) {
 			float transform[4];
@@ -1245,18 +899,18 @@ void CModel::DrawWholeMesh(Motion * anim, float frame) {
 			transform[3] += this->stage1VOffset;
 			context->SetShaderConstant(0, g_colourShaderConstants, 1);
 			context->SetShaderConstant(2, transform, 1);
-			context->SetShaderConstant(6, NULL, 0x30);
-			context->SetShaderConstant(7, NULL, 3);
+			context->SetShaderConstant(6, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+			context->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 			PushMatrix();
 			for (UINT i = 0; i < this->matrixCount; i++) {
 				LoadMatrix(&this->matrices[i]);
-				context->SetShaderConstant(i * 4 + 11, NULL, 2);
+				context->SetShaderConstant(i * 4 + 11, NULL, eSHADERCONSTANT_TRANSFORM);
 			}
 			PopMatrix();
 			ModelMeshPart * part = this->wholeMesh->parts;
 			for (UINT j = 0; j < this->wholeMesh->partCount; j++) {
 				DWORD material;
-				g_pMGameGLInterface->GetMaterialPart(part->texture, 1, &material);
+				g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_DIFFUSE, &material);
 				float diffuse[4];
 				diffuse[0] = (float)((material >> 16) & 0xFF) * (1.0f / 255.0f);
 				diffuse[1] = (float)((material >> 8) & 0xFF) * (1.0f / 255.0f);
@@ -1273,11 +927,11 @@ void CModel::DrawWholeMesh(Motion * anim, float frame) {
 			}
 			context->ClearShaderHandle();
 		}
-		if (this->drawMode == 4) {
+		if (this->drawMode == eMODELDRAW_WHOLETOON) {
 			g_pMGameGLInterface->SetAddressMode(1, TRUE);
 			SET_TEXTURE(1, -1);
 		}
-		if (this->flags & 0x10) {
+		if (this->flags & eMODELFLAG_OUTLINED) {
 			this->DrawOutlineScaled(this, g_lpMusashi->modelOutlineShaders[this->shaderIndex]);
 		}
 	}
@@ -1285,18 +939,9 @@ void CModel::DrawWholeMesh(Motion * anim, float frame) {
 
 // Address: 0x00048DB0
 // Status: matching
-// Draw table 5: each part of wholeMesh through a vertex shader context of
-// shaderIndex picked by its material (CMGameGL slot 0x1BC): the low nibble of
-// byte 6 selects the pass (0 blended, 1-4 and 5 with texture stage 1, 6
-// projected through the CMusashi vectors 0x578 and 0x588, 7 animated), the
-// high nibble the blend and texture operation tables. The mode is reduced to
-// the pass except for 7 and 15 (scroll in u or v), and a mode of 0 restores
-// the blend afterwards. The matrix constants are set once, through the first
-// context that begins.
-// Source shapes that the bytes need (shared with DrawWholeMeshByMaterialAt): stage1 is
-// cleared before the material byte is split, the texture coordinates are an
-// aggregate initializer (zero-filled through a register), the two projected
-// axes are one array, and part is formed before the context row.
+// As DrawWholeMesh, but the material of each part says how it is drawn. Of its second word, bits 16 to 19 are the
+// shader (eMODELSHADER), bits 20 to 23 the row of the blend factors or of the texture operations, and the lower ones
+// the scales and offsets of the second texture. A first texture that moves goes along u with 7 and along v with 15.
 void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 	UINT i;
 	BOOL fogEnable = g_fogEnable;
@@ -1309,7 +954,7 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 		CVertexShader ** contexts = g_lpMusashi->modelShaders[this->shaderIndex];
 		for (i = 0; i < this->wholeMesh->partCount; i++, part++) {
 			DWORD material[5];
-			g_pMGameGLInterface->GetMaterialPart(part->texture, 0x20, material);
+			g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_PACKED, material);
 			BOOL stage1 = FALSE;
 			UINT bits = (material[1] >> 16) & 0xFF;
 			UINT mode = bits & 0xF;
@@ -1333,10 +978,10 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 			material[1] &= 0xFFFFFF;
 			if (material[1] == 0xFFFFFF || material[1] == 0xFF0000) {
 				SET_TEXTURE(1, -1);
-				context = contexts[8];
+				context = contexts[eMODELSHADER_LIT];
 			} else {
 				switch (mode & 7) {
-				case 7: {
+				case eMODELSHADER_MOVING: {
 					UINT period = g_materialAnimPeriods[blend];
 					UINT frame = g_lpActMan->m_dwAnimFrame % (((material[1] & 0xFF) + 1) * period) / period;
 					float step = (float)((material[1] >> 8) & 0xFF) * (1.0f / 256.0f);
@@ -1344,37 +989,37 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 					uv[0] = 1.0f;
 					uv[2] = 0.0f;
 					uv[1] = 0.0f;
-					if (mode == 7) {
+					if (mode == eMODELSHADER_MOVING) {
 						uv[4] = (float)frame * step;
 						uv[5] = 0.0f;
 					} else {
 						uv[4] = 0.0f;
 						uv[5] = (float)frame * step;
 					}
-					context = contexts[7];
+					context = contexts[eMODELSHADER_MOVING];
 					SET_TEXTURE(1, -1);
 					break;
 				}
-				case 4:
+				case eMODELSHADER_TOON:
 					uv[3] += this->stage1VOffset;
 					g_pMGameGLInterface->SetAddressMode(1, FALSE);
 					stage1 = TRUE;
-				case 1:
-				case 2:
-				case 3:
+				case eMODELSHADER_NORMAL:
+				case eMODELSHADER_POSITIONXY:
+				case eMODELSHADER_POSITIONXZ:
 					mode &= 7;
 					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
 					SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 					context = contexts[mode];
 					break;
-				case 5:
-					mode = 5;
+				case eMODELSHADER_HIGHLIGHT:
+					mode = eMODELSHADER_HIGHLIGHT;
 					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
 					SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
-					context = contexts[5];
-					context->SetShaderConstant(3, NULL, 0x40);
+					context = contexts[eMODELSHADER_HIGHLIGHT];
+					context->SetShaderConstant(3, NULL, eSHADERCONSTANT_HALFVECTOR);
 					break;
-				case 6: {
+				case eMODELSHADER_LIGHTAXES: {
 					D3DVECTOR4 axes[2];
 					vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->lightAxisX, uv[0]);
 					vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->lightAxisDown, uv[2]);
@@ -1388,24 +1033,24 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 					uv[5] = axes[1].z;
 					uv[6] = axes[0].w;
 					uv[7] = axes[1].w;
-					context = contexts[6];
+					context = contexts[eMODELSHADER_LIGHTAXES];
 					g_pMGameGLInterface->SetAddressMode(1, FALSE);
 					stage1 = TRUE;
 					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
 					SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
-					mode = 6;
+					mode = eMODELSHADER_LIGHTAXES;
 					break;
 				}
-				case 0:
-					mode = 0;
+				case eMODELSHADER_PLAIN:
+					mode = eMODELSHADER_PLAIN;
 					SET_TEXTURE(1, -1);
 					if (blend > 0) {
 						g_pMGameGLInterface->SetBlendFunc(g_materialBlendFactors[blend][0], g_materialBlendFactors[blend][1]);
-						if (blend == 2 || blend == 5) {
+						if (blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) {
 							SET_FOG(FALSE);
 						}
 					}
-					context = contexts[0];
+					context = contexts[eMODELSHADER_PLAIN];
 					break;
 				}
 			}
@@ -1417,12 +1062,12 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 					constants[2] = 0.0f;
 					constants[3] = 0.5f;
 					context->SetShaderConstant(0, constants, 1);
-					context->SetShaderConstant(6, NULL, 0x30);
-					context->SetShaderConstant(7, NULL, 3);
+					context->SetShaderConstant(6, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+					context->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 					PushMatrix();
 					for (UINT j = 0; j < this->matrixCount; j++) {
 						LoadMatrix(&this->matrices[j]);
-						context->SetShaderConstant(j * 4 + 11, NULL, 2);
+						context->SetShaderConstant(j * 4 + 11, NULL, eSHADERCONSTANT_TRANSFORM);
 					}
 					PopMatrix();
 					constantsSet = TRUE;
@@ -1431,9 +1076,9 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 				context->SetShaderConstant(2, uv, 2);
 				this->entryList->DrawEntryRange(this->wholeMesh->entry, part->triangles, part->firstIndex);
 				g_objectCount++;
-				if (mode == 0 && blend > 0) {
-					g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
-					if (blend == 2 || blend == 5) {
+				if (mode == eMODELSHADER_PLAIN && blend > 0) {
+					g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
+					if (blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) {
 						SET_FOG(fogEnable);
 					}
 				}
@@ -1444,7 +1089,7 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 			}
 		}
 		SET_TEXTURE(1, -1);
-		if (this->flags & 0x10) {
+		if (this->flags & eMODELFLAG_OUTLINED) {
 			this->DrawOutlineScaled(this, g_lpMusashi->modelOutlineShaders[this->shaderIndex]);
 		}
 	}
@@ -1452,31 +1097,29 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 
 // Address: 0x000496E0
 // Status: matching
-// Draw table 6: unlit, texture stage 1 from stage1Key with operation 2, mesh
-// function 4.
+// Unlit, with the second texture multiplied in, and only the parts in view
 void CModel::DrawVisibleParts(Motion * anim, float frame) {
 	SET_LIGHTING(FALSE);
-	SET_TEXTURE_OP(1, 2);
+	SET_TEXTURE_OP(1, eTEXTUREOP_MODULATE);
 	SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 	g_pMGameGLInterface->SetAddressMode(1, FALSE);
-	this->DrawMeshes(this->meshes, 4);
+	this->DrawMeshes(this->meshes, eMESHDRAW_VISIBLEPARTS);
 	g_pMGameGLInterface->SetAddressMode(1, TRUE);
 	SET_TEXTURE(1, -1);
 }
 
 // Address: 0x000497E0
 // Status: matching
-// Draw table 2 entry 0: as table 1 entry 0 (DrawPlain) at the matrices of
-// another CModel, always lit.
+// As DrawPlain, but lit whatever the flags say
 void CModel::DrawPlainAt(CModel * other) {
 	SET_LIGHTING(TRUE);
-	if (!(this->flags & 0x40)) {
-		this->DrawMeshesAt(other->matrices, 1);
+	if (!(this->flags & eMODELFLAG_PLAINSHADERS)) {
+		this->DrawMeshesAt(other->matrices, eMESHDRAW_WITHMATERIALS);
 	} else {
-		CVertexShader * context = g_lpMusashi->plainShaders[0];
+		CVertexShader * context = g_lpMusashi->plainShaders[eMODELSHADER_PLAIN];
 		if (context->SelectShader() >= 0) {
-			context->SetShaderConstant(5, NULL, 3);
-			this->DrawMeshesAt(other->matrices, 5);
+			context->SetShaderConstant(5, NULL, eSHADERCONSTANT_PROJECTION);
+			this->DrawMeshesAt(other->matrices, eMESHDRAW_WITHSHADER);
 			StoreMatrix(&this->matrices[0]);
 			for (UINT i = 1; i < this->matrixCount; i++) {
 				this->matrices[i] = this->matrices[0];
@@ -1484,15 +1127,13 @@ void CModel::DrawPlainAt(CModel * other) {
 			context->ClearShaderHandle();
 		}
 	}
-	if (this->flags & 0x10) {
+	if (this->flags & eMODELFLAG_OUTLINED) {
 		this->DrawOutlinesAt(other->matrices);
 	}
 }
 
 // Address: 0x000498B0
 // Status: matching
-// Draw table 2 entry 1: as DrawToon at the matrices of another CModel
-// (vertex shader context at CMusashi 0x524).
 void CModel::DrawToonAt(CModel * other) {
 	SET_LIGHTING(FALSE);
 	SET_TEXTURE_OP(1, this->stage1Operation);
@@ -1501,38 +1142,37 @@ void CModel::DrawToonAt(CModel * other) {
 	float transform[4];
 	v4Copy(transform, &this->stage1Transform);
 	transform[3] += this->stage1VOffset;
-	if (!(this->flags & 0x40)) {
-		if (this->entryList->SetTextureTransformKind(1, 4) >= 0) {
+	if (!(this->flags & eMODELFLAG_PLAINSHADERS)) {
+		if (this->entryList->SetTextureTransformKind(1, eTEXTURETRANSFORM_LIGHT) >= 0) {
 			this->entryList->SetTextureTransform(1, transform);
-			this->DrawMeshesAt(other->matrices, 0);
+			this->DrawMeshesAt(other->matrices, eMESHDRAW_TEXTURED);
 			this->entryList->ResetTextureTransform(1);
 			g_pMGameGLInterface->setTexCoordIndex(1, 1);
 		}
 	} else {
-		CVertexShader * context = g_lpMusashi->plainShaders[1];
+		CVertexShader * context = g_lpMusashi->plainShaders[eMODELSHADER_NORMAL];
 		if (context->SelectShader() >= 0) {
-			context->SetShaderConstant(5, NULL, 3);
+			context->SetShaderConstant(5, NULL, eSHADERCONSTANT_PROJECTION);
 			context->SetShaderConstant(9, transform, 1);
-			context->SetShaderConstant(10, NULL, 0x30);
-			this->DrawMeshesAt(other->matrices, 5);
+			context->SetShaderConstant(10, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+			this->DrawMeshesAt(other->matrices, eMESHDRAW_WITHSHADER);
 			context->ClearShaderHandle();
 		}
 	}
 	g_pMGameGLInterface->SetAddressMode(1, TRUE);
 	SET_TEXTURE(1, -1);
-	if (this->flags & 0x10) {
+	if (this->flags & eMODELFLAG_OUTLINED) {
 		this->DrawOutlinesAt(other->matrices);
 	}
 }
 
 // Address: 0x00049A80
 // Status: matching
-// Draw table 2 entry 2: unlit, mesh function 3 at the matrices of another
-// CModel.
+// As DrawByMaterial, but never by a shader
 void CModel::DrawByMaterialAt(CModel * other) {
 	SET_LIGHTING(FALSE);
-	this->DrawMeshesAt(other->matrices, 3);
-	if (this->flags & 0x10) {
+	this->DrawMeshesAt(other->matrices, eMESHDRAW_BYMATERIAL);
+	if (this->flags & eMODELFLAG_OUTLINED) {
 		this->DrawOutlinesAt(other->matrices);
 	}
 	g_pMGameGLInterface->setTexCoordIndex(0, 0);
@@ -1542,23 +1182,22 @@ void CModel::DrawByMaterialAt(CModel * other) {
 
 // Address: 0x00049B20
 // Status: matching
-// Draw table 2 entries 3 and 4: as DrawWholeMesh at the matrix of another
-// CModel, without the matrix constants.
+// As DrawWholeMesh; the shader keeps the matrices that it has
 void CModel::DrawWholeMeshAt(CModel * other) {
 	SET_LIGHTING(FALSE);
 	LoadMatrix(&other->matrices[0]);
 	if (IsMeshVisible(this->flags, this->wholeMesh)) {
 		CVertexShader ** contexts = g_lpMusashi->modelShaders[this->shaderIndex];
 		CVertexShader * context;
-		if (this->drawMode == 4) {
-			context = contexts[4];
+		if (this->drawMode == eMODELDRAW_WHOLETOON) {
+			context = contexts[eMODELSHADER_TOON];
 			g_pMGameGLInterface->SetAddressMode(1, FALSE);
 			SET_TEXTURE_OP(1, this->stage1Operation);
 			SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
-		} else if (this->flags & 1) {
-			context = contexts[8];
+		} else if (this->flags & eMODELFLAG_LIT) {
+			context = contexts[eMODELSHADER_LIT];
 		} else {
-			context = contexts[0];
+			context = contexts[eMODELSHADER_PLAIN];
 		}
 		if (context->SelectShader() >= 0) {
 			ModelMeshPart * part = this->wholeMesh->parts;
@@ -1568,7 +1207,7 @@ void CModel::DrawWholeMeshAt(CModel * other) {
 			context->SetShaderConstant(2, transform, 1);
 			for (UINT j = 0; j < this->wholeMesh->partCount; j++) {
 				DWORD material;
-				g_pMGameGLInterface->GetMaterialPart(part->texture, 1, &material);
+				g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_DIFFUSE, &material);
 				float diffuse[4];
 				diffuse[0] = (float)((material >> 16) & 0xFF) * (1.0f / 255.0f);
 				diffuse[1] = (float)((material >> 8) & 0xFF) * (1.0f / 255.0f);
@@ -1585,11 +1224,11 @@ void CModel::DrawWholeMeshAt(CModel * other) {
 			}
 			context->ClearShaderHandle();
 		}
-		if (this->drawMode == 4) {
+		if (this->drawMode == eMODELDRAW_WHOLETOON) {
 			g_pMGameGLInterface->SetAddressMode(1, TRUE);
 			SET_TEXTURE(1, -1);
 		}
-		if (this->flags & 0x10) {
+		if (this->flags & eMODELFLAG_OUTLINED) {
 			this->DrawOutlineScaled(other, g_lpMusashi->modelOutlineShaders[this->shaderIndex]);
 		}
 	}
@@ -1597,8 +1236,7 @@ void CModel::DrawWholeMeshAt(CModel * other) {
 
 // Address: 0x00049E80
 // Status: matching
-// Draw table 2 entry 5: as DrawWholeMeshByMaterial at the matrix of another CModel,
-// without the matrix constants. The body runs to 0x0004A694.
+// As DrawWholeMeshByMaterial; the shaders keep the matrices that they have
 void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 	UINT i;
 	BOOL fogEnable = g_fogEnable;
@@ -1609,7 +1247,7 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 		CVertexShader ** contexts = g_lpMusashi->modelShaders[this->shaderIndex];
 		for (i = 0; i < this->wholeMesh->partCount; i++, part++) {
 			DWORD material[5];
-			g_pMGameGLInterface->GetMaterialPart(part->texture, 0x20, material);
+			g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_PACKED, material);
 			BOOL stage1 = FALSE;
 			UINT bits = (material[1] >> 16) & 0xFF;
 			UINT mode = bits & 0xF;
@@ -1633,10 +1271,10 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 			material[1] &= 0xFFFFFF;
 			if (material[1] == 0xFFFFFF || material[1] == 0xFF0000) {
 				SET_TEXTURE(1, -1);
-				context = contexts[8];
+				context = contexts[eMODELSHADER_LIT];
 			} else {
 				switch (mode & 7) {
-				case 7: {
+				case eMODELSHADER_MOVING: {
 					UINT period = g_materialAnimPeriods[blend];
 					UINT frame = g_lpActMan->m_dwAnimFrame % (((material[1] & 0xFF) + 1) * period) / period;
 					float step = (float)((material[1] >> 8) & 0xFF) * (1.0f / 256.0f);
@@ -1644,37 +1282,37 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 					uv[0] = 1.0f;
 					uv[2] = 0.0f;
 					uv[1] = 0.0f;
-					if (mode == 7) {
+					if (mode == eMODELSHADER_MOVING) {
 						uv[4] = (float)frame * step;
 						uv[5] = 0.0f;
 					} else {
 						uv[4] = 0.0f;
 						uv[5] = (float)frame * step;
 					}
-					context = contexts[7];
+					context = contexts[eMODELSHADER_MOVING];
 					SET_TEXTURE(1, -1);
 					break;
 				}
-				case 4:
+				case eMODELSHADER_TOON:
 					uv[3] += this->stage1VOffset;
 					g_pMGameGLInterface->SetAddressMode(1, FALSE);
 					stage1 = TRUE;
-				case 1:
-				case 2:
-				case 3:
+				case eMODELSHADER_NORMAL:
+				case eMODELSHADER_POSITIONXY:
+				case eMODELSHADER_POSITIONXZ:
 					mode &= 7;
 					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
 					SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 					context = contexts[mode];
 					break;
-				case 5:
-					mode = 5;
+				case eMODELSHADER_HIGHLIGHT:
+					mode = eMODELSHADER_HIGHLIGHT;
 					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
 					SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
-					context = contexts[5];
-					context->SetShaderConstant(3, NULL, 0x40);
+					context = contexts[eMODELSHADER_HIGHLIGHT];
+					context->SetShaderConstant(3, NULL, eSHADERCONSTANT_HALFVECTOR);
 					break;
-				case 6: {
+				case eMODELSHADER_LIGHTAXES: {
 					D3DVECTOR4 axes[2];
 					vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->lightAxisX, uv[0]);
 					vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->lightAxisDown, uv[2]);
@@ -1688,24 +1326,24 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 					uv[5] = axes[1].z;
 					uv[6] = axes[0].w;
 					uv[7] = axes[1].w;
-					context = contexts[6];
+					context = contexts[eMODELSHADER_LIGHTAXES];
 					g_pMGameGLInterface->SetAddressMode(1, FALSE);
 					stage1 = TRUE;
 					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
 					SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
-					mode = 6;
+					mode = eMODELSHADER_LIGHTAXES;
 					break;
 				}
-				case 0:
-					mode = 0;
+				case eMODELSHADER_PLAIN:
+					mode = eMODELSHADER_PLAIN;
 					SET_TEXTURE(1, -1);
 					if (blend > 0) {
 						g_pMGameGLInterface->SetBlendFunc(g_materialBlendFactors[blend][0], g_materialBlendFactors[blend][1]);
-						if (blend == 2 || blend == 5) {
+						if (blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) {
 							SET_FOG(FALSE);
 						}
 					}
-					context = contexts[0];
+					context = contexts[eMODELSHADER_PLAIN];
 					break;
 				}
 			}
@@ -1714,9 +1352,9 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 				context->SetShaderConstant(2, uv, 2);
 				this->entryList->DrawEntryRange(this->wholeMesh->entry, part->triangles, part->firstIndex);
 				g_objectCount++;
-				if (mode == 0 && blend > 0) {
-					g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
-					if (blend == 2 || blend == 5) {
+				if (mode == eMODELSHADER_PLAIN && blend > 0) {
+					g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
+					if (blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) {
 						SET_FOG(fogEnable);
 					}
 				}
@@ -1727,7 +1365,7 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 			}
 		}
 		SET_TEXTURE(1, -1);
-		if (this->flags & 0x10) {
+		if (this->flags & eMODELFLAG_OUTLINED) {
 			this->DrawOutlineScaled(other, g_lpMusashi->modelOutlineShaders[this->shaderIndex]);
 		}
 	}
@@ -1735,6 +1373,5 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 
 // Address: 0x0004A6C0
 // Status: matching
-// CModel::`scalar_deleting_destructor', generated with the vtable. The destructor body is inline in it
-// under this object's /Ob2, and ~CModel (0x00048180) stays out of line for the other objects.
+// CModel::`scalar deleting destructor', with ~CModel in it (/Ob2)
 

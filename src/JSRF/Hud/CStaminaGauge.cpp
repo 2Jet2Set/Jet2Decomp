@@ -28,7 +28,7 @@ CStaminaGauge::CStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->cell = 3;
 		this->ticks = 30;
 	}
-	if (g_drawFactory->CreateQuadBatch(0x33, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(51, 0, &this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;
@@ -280,11 +280,11 @@ void CStaminaGauge::DrawListDefault(unsigned phase) {
 				SET_TEXTURE(1, -1);
 				SET_TEXTURE(0, this->texIndex);
 				if (this->quad->BeginBatch() >= 0) {
-					this->quad->WriteQuad(this->vertices[0], FALSE);
-					this->quad->WriteQuad(this->vertices[1], FALSE);
-					this->quad->WriteQuad(this->vertices[2], FALSE);
-					this->quad->WriteQuad(this->vertices[4], FALSE);
-					this->quad->WriteQuad(this->vertices[5], FALSE);
+					this->quad->WriteQuad(this->vertices[0], eQUADSOURCE_FOURCORNERS);
+					this->quad->WriteQuad(this->vertices[1], eQUADSOURCE_FOURCORNERS);
+					this->quad->WriteQuad(this->vertices[2], eQUADSOURCE_FOURCORNERS);
+					this->quad->WriteQuad(this->vertices[4], eQUADSOURCE_FOURCORNERS);
+					this->quad->WriteQuad(this->vertices[5], eQUADSOURCE_FOURCORNERS);
 					this->vertices[3][1].y = this->vertices[3][0].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y + g_hudCells[this->cell + 1].y;
 					this->vertices[3][3].y = this->vertices[3][2].y = g_gaugeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].y + g_hudCells[this->cell + 1].height + g_hudCells[this->cell + 1].y;
 					for (UINT i = 0; i < this->ticks; i++) {
@@ -293,7 +293,7 @@ void CStaminaGauge::DrawListDefault(unsigned phase) {
 						this->vertices[3][1].x = this->vertices[3][0].x + 4.0f;
 						this->vertices[3][2].x = this->vertices[3][0].x;
 						this->vertices[3][3].x = this->vertices[3][1].x;
-						this->quad->WriteQuad(this->vertices[3], FALSE);
+						this->quad->WriteQuad(this->vertices[3], eQUADSOURCE_FOURCORNERS);
 					}
 					saved = this->quad->EndBatch();
 				}

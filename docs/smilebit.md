@@ -72,7 +72,7 @@ UncoveredPause.
 
 ### MUSASHI's graphics objects
 
-MGameGL, DrawObjects and CDrawFactory are shaped like COM objects without being COM. They have `virtual __stdcall`
+CMGameGL, CDrawFactory and what they create are shaped like COM objects without being COM. They have `virtual __stdcall`
 methods in slot order, starting with `QueryInterface`, `AddRef` and `Release`, a plain `ULONG refCnt`, an empty inline
 destructor, an inline constructor that only clears members, and the real set-up in a separate `Init`:
 
@@ -105,6 +105,12 @@ brings the vtable, which goes in front of the base (`CMGameGL : CColourPacker`, 
 A function that fills a buffer declares one pointer, sets it to NULL and hands it to both locks, the vertices' and the
 indices', with a cast (`GetIndexData((WORD * *)&data, 0)`): there is no second store of NULL and one stack slot
 (CQuadBatch::Init, CShadowList::MakeEntry, CBufferEntryList::JoinEntries).
+
+MUSASHI's assembly is `__declspec(naked)` functions in C++ files, `__fastcall` or `__cdecl`, that end in `ALIGN 16`. The
+gap behind a function says who wrote it. The inline assembler fills 1 to 4, 6 and 7 bytes with one instruction (`nop`,
+`mov edi, edi`, then a `lea` that changes nothing) and jumps over 5 and over 8 or more (`EB 06` ahead of a `lea` of 6).
+The compiler pads with `nop`s, as behind GetTranslate and SetTranslate (0x1BB410, 0x1BB430), which are assembly without
+the `ALIGN`. MASM 6.15 writes `add eax, 0` for 5 bytes and no jumps.
 
 ### MUSASHI's sound, input and stream library
 
@@ -385,7 +391,7 @@ function returns after it.
   compiler carries the float into the arithmetic (`fadd [source]`); a struct assignment copies through a `lea`; and
   an inline function holding the same three statements schedules the code around it differently (0xC8500), so it is a
   macro. Its siblings copy four words, `v4Copy` (a colour or a matrix row: CModel's draw modes, 0x48690), and
-  sixteen, `mCopy` (a matrix: DeviceLights). Wherever the original copies floats as integer words with the address
+  sixteen, `mCopy` (a matrix: CDeviceLights). Wherever the original copies floats as integer words with the address
   re-read before each store (the stores may alias the pointer they go through: 0x28A80 writes through a locked vertex
   pointer), one of the three gives it; a vertex buffer of runtime stride takes them on byte pointers (0x15D2E0).
   `vZero(v)` clears a vector the same way, three integer stores of a register that holds zero, where `0.0f` stores
@@ -426,7 +432,7 @@ function returns after it.
 - A null test after a dereference survives only when it tests the member (`this->owner != NULL`). Through a local
   pointer the compiler drops it.
 - The game reaches Direct3D through the inline methods of `d3d8.h` (`Direct3D::CheckDeviceFormat`,
-  `CheckDepthStencilMatch`, the deferred render state setter: 0x1549A0, 0x14F720, 0x1564B0) and DirectSound through the
+  `CheckDepthStencilMatch`: 0x1549A0, 0x14F720) and DirectSound through the
   XDK's inline C++ methods (`buffer->Play(...)`, 0x16F4B0, 0x16CFF0). Calling the flat functions directly lays the code
   out differently: the method's `this` is a copy of the member, which the compiler keeps in the register of a dead
   pointer, where a flat call loads the member into a register of its own (`this->directSoundBuffer->Stop();
@@ -507,14 +513,12 @@ function returns after it.
 - Code that repeats a function of the same object is that function, defined `inline` in the `.cpp` and called. The
   compiler expands some calls and keeps the body for the others: deleteActionChild in the five recursiveExec1
   functions, and CPlayer's nine small members at 0x7E830.
-- Several helpers of MUSASHI that are expanded once and also exist out of line, or are forced inline, have natural
-  forms that give their functions' bytes in the unit: CheckMeshLayout as one `static inline` function, whose first
-  call ConvertMeshVertices expands and whose second it calls (0x15DC20); the second vertex loop of
-  CShadowList::MakeEntry with CopyVertex's copy written out by hand (0x158030); FileStream's read with one result and
-  one return (0x1782A0); and DirectSound's own inline methods for the 3D setters of CSoundBuffer and CStreamSound.
-  They change the unreferenced COMDATs the objects hand the linker: CheckMeshLayout alone, and the other three
-  together, move the keepers of [the fold](layout.md#the-fold), so the stand-ins stay until that is made up some
-  other way.
+- A helper of MUSASHI that is expanded once and also exists out of line is one `static inline` function, whose first call
+  is expanded and whose second is a call (CheckMeshLayout, 0x15DC20). Where the first is the call and the second reads as
+  expanded, the second is the same code written out by hand (the vertex loops of CShadowList::MakeEntry, 0x158030).
+- What reads as a helper expanded at the end of a method of MUSASHI (late pushes of ebx and edi, `E_FAIL` for a case the
+  first test has ruled out) is the method written with one `hr`, nested tests and one return (CFileStream::Read,
+  0x1782A0). A tail that stands three times is written three times (CSoundBuffer::SetPlayPosition, 0x16C310).
 - A block that matches one arm of a same-object function taking a flag is that function called with a constant:
   `CPlacedEnemy::SetSoundsPlaying(FALSE)` in a destructor, `CTrainMachine::SetEffectState(x, TRUE)` (0xF2090).
 - An inlined compare loop whose completion leaves the outer loop is a helper returning BOOL, forced inline (0x18920).
@@ -523,9 +527,20 @@ function returns after it.
   without a shared reload (0x108080, 0x108870).
 - A call written in each arm with its own constant gives `push N; jmp common`. Assigning the constant to a variable per
   case and calling once gives something else.
-- MGameGL writes Direct3D's texture state directly through a helper modelled on the XDK's setter, which updates
-  `D3D__DirtyFlags` before the store (`setTextureState`, 0x14FEF0). With the store first, or one `|=` written per block,
-  the compiler merges the updates. A `DWORD * dirty = &D3D__DirtyFlags` pointer keeps the masks apart.
+- MUSASHI sets every render and texture stage state through d3d8.h's inline setter, one call per state with the state's
+  name (`D3DDevice_SetTextureStageState(stage, D3DTSS_COLOROP, D3DTOP_MODULATE)`, 0x14FEF0), and copies a stage's states
+  with a getter and a setter through one local (0x150FE0). The compiler merges the setters' updates of the dirty flags
+  as the image has them, so a `D3D__DirtyFlags |=` in a listing is no line of the source. A setter whose state is an
+  argument leaves the header's whole `if` chain (`CMGameGL::SetTextureState`, 0x1502F0). A float goes in as
+  `*(DWORD *)&value`.
+- MUSASHI calls the device by d3d8.h's C functions and everything else, DirectSound's objects too, by the methods of the
+  headers' classes. The methods are forced inline and give the same code almost everywhere, with a copy of each in the
+  object. The device's functions show in two places: CVertexShader::SetShaderConstant (0x14DB70) pushes the count ahead
+  of the call that makes the matrix, so that call is an argument of `D3DDevice_SetVertexShaderConstant` itself, and the
+  font (0x151840) pushes the four floats of its colour from memory, where a method's parameters load them on the x87
+  stack. The methods show in the textures, where `hr = texture->LockRect(...)` is a constant `S_OK` whose test counts
+  for the inlines behind it, and in EnumerateDisplayModes (0x1559D0), which is handed a Direct3D that its code doesn't
+  use.
 - A local of one type reused across several groups of `if`s is one block-scope variable per group, and a helper's
   struct written once as a local at the top fixes the order its members are copied in (0xD87E0).
 - `strlen` is the compiler's intrinsic (the `i` of `/Ogityb1`), called plainly from `<string.h>`. A hand-written loop
@@ -558,8 +573,8 @@ function returns after it.
 
 - The game uses `new` and `delete` throughout. MUSASHI allocates buffers with `HeapAlloc(GetProcessHeap(), 0, n)` and
   aligned blocks with `AllocAligned16`.
-- `delete p;` is written both bare (MGameGL 0x152270, where an `if (p)` guard would keep two identical branches apart)
-  and guarded (`if (this->box.parts != NULL) delete this->box.parts;` in ~CTrackCar).
+- `delete p;` is written both bare (CreateGammaRamp 0x152270, where an `if (p)` guard would keep two identical branches
+  apart) and guarded (`if (this->box.parts != NULL) delete this->box.parts;` in ~CTrackCar).
 - A constructor clears ranges of members with `memset` (`CPlayerBase::CPlayerBase`), writes constant sizes and flags
   before copying fields, and stores runs into one struct in the header's member order (0x161B0, 0x15480).
 - Where a constructor's `memset` spans several members and a getter returns the first one's address, the members are a

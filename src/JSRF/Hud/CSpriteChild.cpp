@@ -185,7 +185,7 @@ void CSpriteChild::DrawListDefault(unsigned phase) {
 		ScaleCoord(&this->scale.x);
 		if (this->sprite != NULL) {
 			if (this->hasTextureTransform != 0) {
-				this->sprite->entryList->SetTextureTransformKind(0, 7);
+				this->sprite->entryList->SetTextureTransformKind(0, eTEXTURETRANSFORM_TEXCOORDS);
 				this->sprite->entryList->SetTextureTransform(0, this->textureTransform.values);
 			}
 			this->sprite->Draw(this->animation, this->frame);

@@ -7,6 +7,18 @@ positions in its view, drawn as a strip with two vertices per point.
 #include "../Core/CTextureSlots.hpp"
 #include "../../MUSASHI/CMGameGL.hpp"
 
+// Address: 0x00013FC0
+// Status: matching
+// Deletes the action with this id and all below it: the ball calls it for its ribbon, as it does MakeRibbon and
+// AddRibbonPoint.
+void SetActionDelete(eACTID ActID) {
+	CActBase * lpAct = g_lpActMan->GetAction(ActID);
+	if (lpAct != NULL) {
+		lpAct->SetDelete(lpAct);
+		lpAct->SetDeleteChild(lpAct->m_lpChild);
+	}
+}
+
 // Address: 0x00013FF0
 // Status: matching
 // Puts the position, seen from the camera that is being drawn, at the end of that camera's ribbon; a camera

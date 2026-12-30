@@ -86,7 +86,7 @@ void CGizaModel::DrawAt(CModel * other) {
 // Makes the vertex buffer of the whole model in the format of the pass.
 inline void CGizaModel::MakeWholeBuffer(ModelNode * node, ModelMesh * mesh) {
 	MeshDescription * model = node->model;
-	mesh->entry = this->entryList->MakeEntryFromMesh(g_gizaLayouts[this->shaderIndex], model, 0x100);
+	mesh->entry = this->entryList->MakeEntryFromMesh(g_gizaLayouts[this->shaderIndex], model, eBUFFERFLAG_UNUSED_0x100);
 	mesh->outlineEntry = 0;
 	this->CopyParts(node, mesh);
 }
@@ -173,7 +173,7 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 				SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
 				SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 				context = contexts[eMODELSHADER_HIGHLIGHT];
-				context->SetShaderConstant(3, NULL, 0x40);
+				context->SetShaderConstant(3, NULL, eSHADERCONSTANT_HALFVECTOR);
 				break;
 			case eMODELSHADER_LIGHTAXES: {
 				D3DVECTOR4 axes[2];
@@ -238,12 +238,12 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 				context->SetShaderConstant(0, constants, 1);
 				context->SetShaderConstant(4, values, 1);
 				context->SetShaderConstant(5, direction, 1);
-				context->SetShaderConstant(6, NULL, 0x30);
-				context->SetShaderConstant(7, NULL, 3);
+				context->SetShaderConstant(6, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+				context->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 				PushMatrix();
 				for (UINT j = 0; j < this->matrixCount; j++) {
 					LoadMatrix(&other->matrices[j]);
-					context->SetShaderConstant(j * 4 + 11, NULL, 2);
+					context->SetShaderConstant(j * 4 + 11, NULL, eSHADERCONSTANT_TRANSFORM);
 				}
 				PopMatrix();
 				constantsSet = TRUE;

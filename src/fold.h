@@ -18,7 +18,7 @@
 #define NOP1 __asm _emit 0x90
 #define NOP2 NOP1 NOP1
 #define NOP4 NOP2 NOP2
-#define NOP8 NOP4 NOP4
+#define NOP8 __asm mov dword ptr [esp + 7Fh], 0
 #define NOP16 NOP8 NOP8
 #define NOP32 NOP16 NOP16
 #define NOP64 NOP32 NOP32

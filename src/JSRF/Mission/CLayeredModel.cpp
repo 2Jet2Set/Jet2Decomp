@@ -27,7 +27,8 @@ void CLayeredModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nod
 			ModelMesh * mesh = this->wholeMesh;
 			ModelNode * node = &nodes[nodeCount];
 			MeshDescription * model = node->model;
-			mesh->entry = this->entryList->MakeEntryFromMesh(g_layeredLayouts[this->shaderIndex], model, 0x100);
+			mesh->entry = this->entryList->MakeEntryFromMesh(g_layeredLayouts[this->shaderIndex], model,
+					eBUFFERFLAG_UNUSED_0x100);
 			mesh->outlineEntry = 0;
 			this->CopyParts(node, mesh);
 		}

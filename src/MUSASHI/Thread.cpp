@@ -1,20 +1,19 @@
+// Pch: stdafx.h
 /* JSRF Decompilation: MUSASHI/Thread.cpp
-MUSASHI, 0x0017A9B0-0x0017B8AF: the thread object of vtable 0x001E41D8 (see Thread.hpp)
-with the Dinkumware helpers of its vector.
-
+The thread that calls back for its events, CMThread (Thread.hpp).
 */
 
+#include "stdafx.h"
 #include "Thread.hpp"
 #include "SoundSystemFactory.hpp"
 #include "Event.hpp"
 #include "CEventGroup.hpp"
 
 
-// Slot 8: reads the wait-for-all flag; folded into the second thread object's copy 0x0017B6D0.
 HRESULT __stdcall CMThread::GetWaitAll(ThreadParameters * parameters) {
 	if (this->thread != NULL) {
-		if (parameters != NULL && parameters->size == 0xC) {
-			if (parameters->flags & 1) {
+		if (parameters != NULL && parameters->size == sizeof(ThreadParameters)) {
+			if (parameters->flags & THREAD_PARAM_WAIT_ALL) {
 				parameters->waitAll = this->waitAll;
 			}
 			return S_OK;
@@ -26,9 +25,7 @@ HRESULT __stdcall CMThread::GetWaitAll(ThreadParameters * parameters) {
 
 // Address: 0x0017A9B0
 // Status: matching
-// Slot 9: waits for the thread or for the event of +0x3C (its handle comes from the event
-// object's slot 4). When the thread ends first the handle is closed and the call fails; when
-// the event is signalled it succeeds; a timeout gives S_FALSE and a failed wait E_FAIL.
+// Waits until the callback isn't running (S_OK); S_FALSE when the time is over, E_FAIL when the thread has ended.
 HRESULT __stdcall CMThread::Wait(DWORD milliseconds) {
 	if (this->thread != NULL) {
 		HANDLE event;
@@ -52,7 +49,6 @@ HRESULT __stdcall CMThread::Wait(DWORD milliseconds) {
 
 // Address: 0x0017AA50
 // Status: matching
-// Slot 10: resets the event of +0x3C and resumes the thread.
 HRESULT __stdcall CMThread::Resume() {
 	if (this->thread != NULL) {
 		this->doneEvent->ClearSignal();
@@ -64,7 +60,6 @@ HRESULT __stdcall CMThread::Resume() {
 
 // Address: 0x0017AA80
 // Status: matching
-// Slot 11: suspends the thread.
 HRESULT __stdcall CMThread::Suspend() {
 	if (this->thread != NULL) {
 		SuspendThread(this->thread);
@@ -75,7 +70,6 @@ HRESULT __stdcall CMThread::Suspend() {
 
 // Address: 0x0017AAA0
 // Status: matching
-// QueryInterface: IUnknown and the interface 0x001E41B8; nothing else.
 HRESULT __stdcall CMThread::QueryInterface(REFIID riid, void * * out) {
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CMThread)) {
 		*out = this;
@@ -86,8 +80,7 @@ HRESULT __stdcall CMThread::QueryInterface(REFIID riid, void * * out) {
 	return E_NOINTERFACE;
 }
 
-// Slot 5: hands out the event of the user with the index (reference added); an empty place gives
-// S_FALSE. Folded into the second thread object's copy 0x0017B840.
+// An event of the user, with a reference; S_FALSE for a place that is empty.
 HRESULT __stdcall CMThread::GetEvent(DWORD index, void * * out) {
 	if (this->thread != NULL) {
 		index += 2;
@@ -109,8 +102,6 @@ HRESULT __stdcall CMThread::GetEvent(DWORD index, void * * out) {
 	return CO_E_NOTINITIALIZED;
 }
 
-// The library bodies kept by the linker for every vector of pointers: copy_backward, the
-// uninitialized copy and fill, and _Tidy.
 
 // Address: 0x0017AB10
 // Status: matching
@@ -122,14 +113,13 @@ HRESULT __stdcall CMThread::GetEvent(DWORD index, void * * out) {
 
 // Address: 0x0017AB70
 // Status: matching
-// Slot 7: parameters of 0x0C bytes; with bit 0 the value is stored and the event object of the
-// vector's second element is set.
+// Wakes the thread up to wait with the new value.
 HRESULT __stdcall CMThread::SetWaitAll(const ThreadParameters * parameters) {
 	if (this->thread != NULL) {
-		if (parameters != NULL && parameters->size == 0xC) {
-			if (parameters->flags & 1) {
+		if (parameters != NULL && parameters->size == sizeof(ThreadParameters)) {
+			if (parameters->flags & THREAD_PARAM_WAIT_ALL) {
 				this->waitAll = parameters->waitAll;
-				this->events[1]->SignalEvent();
+				this->events[THREAD_EVENT_UPDATE]->SignalEvent();
 			}
 			return S_OK;
 		}
@@ -148,13 +138,10 @@ HRESULT __stdcall CMThread::SetWaitAll(const ThreadParameters * parameters) {
 
 // Address: 0x0017AC20
 // Status: matching
-// Stops the thread (the first event object is set, then the thread is resumed, waited for and its
-// handle closed), releases the event objects and the vector, the event object of +0x3C and the
-// outer object, and counts the object off (g_threadObjectCount). The vector is destroyed by its own
-// destructor at the end.
+// Ends the thread and waits for it.
 CMThread::~CMThread() {
 	if (this->thread != NULL) {
-		this->events[0]->SignalEvent();
+		this->events[THREAD_EVENT_STOP]->SignalEvent();
 		ResumeThread(this->thread);
 		WaitForSingleObject(this->thread, INFINITE);
 		CloseHandle(this->thread);
@@ -179,7 +166,6 @@ CMThread::~CMThread() {
 
 // Address: 0x0017AD10
 // Status: matching
-// CMThread::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0017AD30
 // Status: matching
@@ -196,13 +182,10 @@ CMThread::~CMThread() {
 // Address: 0x0017B0D0
 // Status: matching
 // Symbol: ?resize@?$vector@PAXV?$allocator@PAX@std@@@std@@QAEXIPAX@Z
-// The resize of the vector of event groups (CEventGroup.hpp), which the wait 0x0017B250 uses
-// for its handles.
 
 // Address: 0x0017B150
 // Status: matching
-// The outer object argument is not used: the member is cleared and then tested (a defect of the
-// original, the AddRef never happens).
+// An original defect: outer is never stored, so nothing asks it for a reference.
 CMThread::CMThread(IUnknown * outer)
  : outer(NULL), refCnt(1), thread(NULL), threadId(0), waitAll(0), callback(0), callbackParam(0), doneEvent(NULL) {
 	if (this->outer != NULL) {
@@ -218,8 +201,7 @@ CMThread::CMThread(IUnknown * outer)
 
 // Address: 0x0017B250
 // Status: matching
-// Waits for one of the events (or all of them): the handles are taken under the critical section.
-// The index of the signalled one comes back in `signaled`.
+// signaled is the index of the event that ended the wait.
 HRESULT __stdcall WaitForEvents(CMThread * self, DWORD * signaled) {
 	HRESULT hr;
 	if (self->events.size() != 0) {
@@ -252,11 +234,8 @@ HRESULT __stdcall WaitForEvents(CMThread * self, DWORD * signaled) {
 
 // Address: 0x0017B390
 // Status: matching
-// The exit test is held in an int first (`done`); written inline, VC7 copies the call and test to the
-// bottom of the loop instead of ending it with a plain jmp.
-// The thread: waits, ends on the event 0 and wakes up again on the event 1; for the others it
-// resets the event +0x3C, calls back with the index of the user event and sets it again; the
-// thread ends when the callback returns 0.
+// Ends on event 0, waits anew on event 1, and calls back for the others until the callback returns FALSE. The test is held
+// in an int: inline, the compiler copies it to the bottom of the loop.
 DWORD __stdcall EventThreadProc(void * param) {
 	CMThread * self = (CMThread *)param;
 	for (;;) {
@@ -278,10 +257,8 @@ DWORD __stdcall EventThreadProc(void * param) {
 
 // Address: 0x0017B3E0
 // Status: matching
-// One result and one return for the whole function: any return inside the callback block moves every push to the entry.
-// Slot 3: starts the thread. The events are the one that ends it (0), the one that wakes it up (1)
-// and `extra` as the first of the user (2). The event +0x3C is made first. A failure releases
-// what was made. The original keeps the extra reference of the first event.
+// The events are the one that ends the thread, the one that wakes it up and the first of the user. An original defect: the
+// reference that comes with the first of them stays.
 HRESULT __stdcall CMThread::StartThread(CMEvent * extra, EventCallback callback, DWORD param, DWORD flags) {
 	HRESULT hr;
 	if (this->thread != NULL) {
@@ -343,13 +320,13 @@ HRESULT __stdcall CMThread::StartThread(CMEvent * extra, EventCallback callback,
 
 // Address: 0x0017B580
 // Status: matching
-// Slot 4: adds an event and wakes the thread up to wait on it too.
+// Wakes the thread up to wait for it too.
 HRESULT __stdcall CMThread::AddEvent(CMEvent * event) {
 	if (this->thread != NULL) {
 		if (event != NULL) {
 			event->AddRef();
 			this->events.push_back(event);
-			this->events[1]->SignalEvent();
+			this->events[THREAD_EVENT_UPDATE]->SignalEvent();
 			return S_OK;
 		}
 		return E_INVALIDARG;
@@ -359,9 +336,8 @@ HRESULT __stdcall CMThread::AddEvent(CMEvent * event) {
 
 // Address: 0x0017B5D0
 // Status: matching
-// Slot 6: removes an event, or, with none, all the events of the user (from index 2 on); wakes the
-// thread up. The search leaves its loop with `break` (a `return S_OK` inside the loop makes VC7
-// push esi at entry instead of after the event test); the size test alone covers the empty vector.
+// NULL takes out all events of the user. An original defect: the place of a single one stays, empty, and WaitForEvents
+// doesn't expect that.
 HRESULT __stdcall CMThread::RemoveEvent(CMEvent * event) {
 	if (this->thread != NULL) {
 		if (event != NULL) {
@@ -371,7 +347,7 @@ HRESULT __stdcall CMThread::RemoveEvent(CMEvent * event) {
 						(*p)->Release();
 						*p = NULL;
 					}
-					this->events[1]->SignalEvent();
+					this->events[THREAD_EVENT_UPDATE]->SignalEvent();
 					break;
 				}
 			}
@@ -385,7 +361,7 @@ HRESULT __stdcall CMThread::RemoveEvent(CMEvent * event) {
 					}
 				}
 				list->resize(2);
-				this->events[1]->SignalEvent();
+				this->events[THREAD_EVENT_UPDATE]->SignalEvent();
 			}
 		}
 		return S_OK;

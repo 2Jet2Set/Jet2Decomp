@@ -1,16 +1,7 @@
 /* JSRF Decompilation: MUSASHI/MMath.cpp
-Smilebit's MUSASHI math library: the random number generator, vector arithmetic in SSE
-assembly, the 4096-entry sine/cosine table indexed by 16-bit angles (the 0x10000 = full circle
-unit of the game) and a few scalar helpers. Object 0x0014C2A0-0x0014CDAF.
-
-Like MMatrix, the vector routines are hand-written assembly (hence __asm and
-__declspec(naked): the register use and the early `ret N` are the author's); the ones that
-look like plain C (SeedRandom, Random, Sin, Cos, the table and library setup) are C++.
-Every asm routine ends in `ALIGN 16`: the original pads each of them with the assembler's
-`jmp`/`lea` alignment filler rather than int3.
-
-Results of the float-returning functions pass through the g_floatResults scratch floats
-(store, then fld) as in the original.
+MUSASHI's mathematics: random numbers, vectors in SSE assembly, sine and cosine from a table of 4096 entries, and helpers
+for single numbers. An angle is 16 bits wide, 0x10000 a full circle. The assembly functions leave a result of type float
+in g_floatResults and load it from there.
 */
 
 #include "fold_MMath.h"
@@ -18,7 +9,6 @@ Results of the float-returning functions pass through the g_floatResults scratch
 #include "MMatrix.hpp"
 #include "MMath.hpp"
 
-// [.rdata]
 // Address: 0x001E0E9C
 const float g_inv65535 = 1.5259022e-05f;
 // Address: 0x001E0EA0
@@ -68,8 +58,9 @@ float * g_lpMMatrixLookAt = g_identityFloats;
 
 // Address: 0x0022E604
 float g_one = 1.0f;
+// Address: 0x0022E608
+float g_minusOne = -1.0f;
 
-// [.bss]
 // Address: 0x00264BA4
 MGLSINCOS * s_lpSinCosTable = 0;
 // Address: 0x00264BA8
@@ -87,8 +78,7 @@ void __cdecl SeedRandom(unsigned int seed) {
 
 // Address: 0x0014C2B0
 // Status: matching
-// A linear congruential generator: steps the state forward and returns a value on [0, 2^15).
-// Assembly like FRandom: the fill behind its ret is the assembler's (a jmp over a lea), not the compiler's nops.
+// The next number of a linear congruential generator, 0 to 0x7FFF.
 __declspec(naked) unsigned int __cdecl Random() {
 __asm {
 	mov eax, dword ptr [g_dwRandom]
@@ -640,8 +630,6 @@ __asm {
 
 // Address: 0x0014C890
 // Status: matching
-// It subtracts x from y, scales the difference by z and adds x back afterwards. Assembly like
-// vLerp: the fill behind its ret is the assembler's (a jmp over a lea), not the compiler's nops.
 __declspec(naked) float __cdecl Lerp(float x, float y, float z) {
 __asm {
 	fld dword ptr [esp+8]
@@ -684,13 +672,10 @@ __asm {
 
 // Address: 0x0014C910
 // Status: matching
-// Fills the table with sin and cos of every 16th 16-bit angle (4096 entries of 8 bytes). Values
-// within 1.2e-7 of 0, 1 or -1 are snapped to exactly those. The two loads in the asm block
-// (eax from pi, ecx from the saved edi slot) are dead leftovers of the original's asm, which
-// the compiler never inserts there; they clobber eax and ecx, so the loop counters live in esi
-// and edx.
+// The sine and cosine of every 16th angle; what is as good as 0, 1 or -1 is made exactly that. The two loads behind
+// fsincos do nothing.
 int __cdecl InitializeSinCos() {
-	MGLSINCOS * table = (MGLSINCOS *)VirtualAlloc(0, 0x8000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+	MGLSINCOS * table = (MGLSINCOS *)VirtualAlloc(0, 4096 * sizeof(MGLSINCOS), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 	if (table != 0) {
 		MGLSINCOS * entry = table;
 		float pi = 0.0f;
@@ -736,9 +721,6 @@ int __cdecl InitializeSinCos() {
 
 // Address: 0x0014CAA0
 // Status: matching
-// Initializes the trigonometric table and clears the exported scratch results.
-// Clearing the scratch-state word before the array keeps the rep-stos count
-// load ahead of the zero-register initialization, as in the original.
 int __cdecl MMath_Initialize() {
 	int ret = InitializeSinCos();
 	if (ret >= 0) {
@@ -775,7 +757,7 @@ unsigned int __stdcall MMath_ImportLibrary(SMMathExport * lib) {
 			if (lib->m_lpSinCosTable != 0) {
 				s_lpSinCosTable = lib->m_lpSinCosTable;
 				return S_OK;
-			} else return 0x80070057;
+			} else return E_INVALIDARG;
 		} else return E_FAIL;
 	} else return E_UNEXPECTED;
 }

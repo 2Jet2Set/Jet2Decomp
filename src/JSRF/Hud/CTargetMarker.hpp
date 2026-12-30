@@ -40,10 +40,6 @@ struct CTargetMarker : CActBase {
 	D3DVECTOR         offset;        // 0x8C, (-32, 24, 1220)
 	eACTID            ownerId;       // 0x98
 
-	// The plain action constructor, in the class as CExplosion has it; nothing here calls it, but being in
-	// the class it holds the scalar deleting destructor back behind the destructor.
-	// Layout: stand-in (a constructor nothing calls, kept to hold the scalar deleting destructor back)
-	CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {}
 	CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, D3DVECTOR * position, DWORD flags);
 	virtual ~CTargetMarker();
 	virtual void Exec0Default();
@@ -55,6 +51,7 @@ struct CTargetMarker : CActBase {
 	void Exec0UncoveredPause() { Exec0Default(); }
 
 	void EndSprite();
+	void SetColour(DWORD colour);
 	void SetPace(BOOL fast);
 	void PlaceSprite(D3DVECTOR * out);
 };

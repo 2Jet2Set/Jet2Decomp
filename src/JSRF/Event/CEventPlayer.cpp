@@ -1998,23 +1998,6 @@ void CEventPlayer::RunEffectCues(UINT entity) {
 	}
 }
 
-// The tests that end cases 10 and 0xB of CEventPlayer::StepModelState; see its note.
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the tests written out in both cases as else-if chains take the helper's copy out of the fold)
-static __forceinline void stepEnd7F(EventEntity * actor, int next) {
-	if (next == 1) {
-		actor->player->PlayAnimation(0x7F);
-		actor->modelState = 0;
-		return;
-	}
-	if (next == 4) {
-		actor->modelState = 4;
-		return;
-	}
-	if (next == 0xD) {
-		actor->modelState = 0xD;
-	}
-}
-
 // Address: 0x00022200
 // Status: matching
 // The animation of a player's model that has no motion of its own, by the value of its path: 0
@@ -2166,10 +2149,24 @@ void CEventPlayer::StepModelState(UINT entityIndex) {
 			actor->modelState = EventEntity::MODEL_LONGFALL;
 			return;
 		}
-		stepEnd7F(actor, next);
+		if (next == EventEntity::MODEL_STARTSKATE) {
+			actor->player->PlayAnimation(ePLAYERANIMATION_LANDLONGFALL);
+			actor->modelState = EventEntity::MODEL_LAND;
+		} else if (next == EventEntity::MODEL_STARTJUMP) {
+			actor->modelState = EventEntity::MODEL_STARTJUMP;
+		} else if (next == EventEntity::MODEL_STARTGRIND) {
+			actor->modelState = EventEntity::MODEL_STARTGRIND;
+		}
 		break;
 	case EventEntity::MODEL_LONGFALL:
-		stepEnd7F(actor, next);
+		if (next == EventEntity::MODEL_STARTSKATE) {
+			actor->player->PlayAnimation(ePLAYERANIMATION_LANDLONGFALL);
+			actor->modelState = EventEntity::MODEL_LAND;
+		} else if (next == EventEntity::MODEL_STARTJUMP) {
+			actor->modelState = EventEntity::MODEL_STARTJUMP;
+		} else if (next == EventEntity::MODEL_STARTGRIND) {
+			actor->modelState = EventEntity::MODEL_STARTGRIND;
+		}
 		break;
 	}
 }

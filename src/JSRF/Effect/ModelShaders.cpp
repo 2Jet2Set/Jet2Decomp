@@ -108,36 +108,47 @@ void CMusashi::CreateShaders() {
 	UINT j;
 	for (i = 0; i < 4; i++) {
 		for (j = 0; j < 9; j++) {
-			g_pMGameGLInterface->CreateVertexShader(g_modelLayouts[i], (DWORD *)g_modelPrograms[i][j], 1, &this->modelShaders[i][j]);
-			g_pMGameGLInterface->CreateVertexShader(g_layeredLayouts[i], (DWORD *)g_layeredPrograms[i][j], 1, &this->layeredShaders[i][j]);
-			g_pMGameGLInterface->CreateVertexShader(g_paintLayouts[i], (DWORD *)g_paintPrograms[i][j], 1, &this->paintShaders[i][j]);
+			g_pMGameGLInterface->CreateVertexShader(g_modelLayouts[i], (DWORD *)g_modelPrograms[i][j], eLOAD_MEMORY,
+					&this->modelShaders[i][j]);
+			g_pMGameGLInterface->CreateVertexShader(g_layeredLayouts[i], (DWORD *)g_layeredPrograms[i][j], eLOAD_MEMORY,
+					&this->layeredShaders[i][j]);
+			g_pMGameGLInterface->CreateVertexShader(g_paintLayouts[i], (DWORD *)g_paintPrograms[i][j], eLOAD_MEMORY,
+					&this->paintShaders[i][j]);
 		}
-		g_pMGameGLInterface->CreateVertexShader(g_modelLayouts[i], (DWORD *)g_modelOutlinePrograms[i], 1, &this->modelOutlineShaders[i]);
-		g_pMGameGLInterface->CreateVertexShader(g_layeredLayouts[i], (DWORD *)g_scaledPrograms[i], 1, &this->layeredOutlineShaders[i]);
-		g_pMGameGLInterface->CreateVertexShader(g_paintLayouts[i], (DWORD *)g_scaledPrograms[i], 1, &this->paintOutlineShaders[i]);
-		g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX1 | eVERTEXFORMAT_LASTBETAPBYTE4, (DWORD *)g_shadowPrograms[i], 1, &this->shadowShaders[i]);
+		g_pMGameGLInterface->CreateVertexShader(g_modelLayouts[i], (DWORD *)g_modelOutlinePrograms[i], eLOAD_MEMORY,
+				&this->modelOutlineShaders[i]);
+		g_pMGameGLInterface->CreateVertexShader(g_layeredLayouts[i], (DWORD *)g_scaledPrograms[i], eLOAD_MEMORY,
+				&this->layeredOutlineShaders[i]);
+		g_pMGameGLInterface->CreateVertexShader(g_paintLayouts[i], (DWORD *)g_scaledPrograms[i], eLOAD_MEMORY,
+				&this->paintOutlineShaders[i]);
+		g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX1 | eVERTEXFORMAT_LASTBETAPBYTE4,
+				(DWORD *)g_shadowPrograms[i], eLOAD_MEMORY, &this->shadowShaders[i]);
 	}
 	for (i = 0; i < 2; i++) {
 		for (j = 0; j < 9; j++) {
-			g_pMGameGLInterface->CreateVertexShader(g_gizaLayouts[i], (DWORD *)g_gizaPrograms[i][j], 1, &this->gizaShaders[i][j]);
+			g_pMGameGLInterface->CreateVertexShader(g_gizaLayouts[i], (DWORD *)g_gizaPrograms[i][j], eLOAD_MEMORY,
+					&this->gizaShaders[i][j]);
 		}
 	}
 	for (j = 0; j < 9; j++) {
-		g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1, (DWORD *)g_plainPrograms[j], 1, &this->plainShaders[j]);
+		g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1, (DWORD *)g_plainPrograms[j],
+				eLOAD_MEMORY, &this->plainShaders[j]);
 	}
-	g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZB1 | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4, g_batchProgram, 1, &this->batchShader);
-	g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1, g_shockRingProgram, 1, &this->shockRingShader);
-	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram0, 1, &this->pixelShaders[0]);
-	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram1, 1, &this->pixelShaders[1]);
-	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram2, 1, &this->pixelShaders[2]);
-	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram3, 1, &this->pixelShaders[3]);
-	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram4, 1, &this->pixelShaders[4]);
-	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram5, 1, &this->pixelShaders[5]);
-	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram6, 1, &this->pixelShaders[6]);
-	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram7, 1, &this->pixelShaders[7]);
-	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram8, 1, &this->pixelShaders[8]);
-	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram9, 1, &this->pixelShaders[9]);
-	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram10, 1, &this->pixelShaders[10]);
+	g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZB1 | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4, g_batchProgram,
+			eLOAD_MEMORY, &this->batchShader);
+	g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1, g_shockRingProgram, eLOAD_MEMORY,
+			&this->shockRingShader);
+	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram0, eLOAD_MEMORY, &this->pixelShaders[0]);
+	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram1, eLOAD_MEMORY, &this->pixelShaders[1]);
+	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram2, eLOAD_MEMORY, &this->pixelShaders[2]);
+	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram3, eLOAD_MEMORY, &this->pixelShaders[3]);
+	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram4, eLOAD_MEMORY, &this->pixelShaders[4]);
+	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram5, eLOAD_MEMORY, &this->pixelShaders[5]);
+	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram6, eLOAD_MEMORY, &this->pixelShaders[6]);
+	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram7, eLOAD_MEMORY, &this->pixelShaders[7]);
+	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram8, eLOAD_MEMORY, &this->pixelShaders[8]);
+	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram9, eLOAD_MEMORY, &this->pixelShaders[9]);
+	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram10, eLOAD_MEMORY, &this->pixelShaders[10]);
 }
 
 // Address: 0x00069A30
@@ -153,7 +164,7 @@ CShadowModel::CShadowModel() {
 // Address: 0x00069A70
 // Status: matching
 // Builds one buffer with the vertices of every node, each with the number of its node's matrix, and their
-// indices; strips (primitiveKind 1) are joined with degenerate triangles.
+// indices; strips are joined with degenerate triangles.
 void CShadowModel::CreateSingleBuffer(CMGameGL * gl, ModelNode * nodes, ModelMesh * mesh) {
 	MeshDescription desc;
 	UINT i;
@@ -171,7 +182,7 @@ void CShadowModel::CreateSingleBuffer(CMGameGL * gl, ModelNode * nodes, ModelMes
 		vertexCount += last->model->vertexCount;
 		indexCount += last->model->indexCount;
 		switch (desc.primitiveKind) {
-		case 1:
+		case eMESHKIND_STRIP:
 			if (last->model->indexCount & 1) {
 				indexCount += 3;
 			} else {
@@ -183,7 +194,8 @@ void CShadowModel::CreateSingleBuffer(CMGameGL * gl, ModelNode * nodes, ModelMes
 	}
 	desc.vertexCount = last->model->vertexCount + vertexCount;
 	desc.indexCount = last->model->indexCount + indexCount;
-	mesh->entry = this->entryList->MakeEntryFromMesh(D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX1 | eVERTEXFORMAT_LASTBETAPBYTE4, &desc, 0x100);
+	mesh->entry = this->entryList->MakeEntryFromMesh(D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX1 |
+			eVERTEXFORMAT_LASTBETAPBYTE4, &desc, eBUFFERFLAG_UNUSED_0x100);
 	if (this->entryList->LockVertices(mesh->entry, (BYTE * *)&vertices, 0, 0) >= 0) {
 		if (this->entryList->LockIndices(mesh->entry, &indices, 0) >= 0) {
 			UINT base = 0;
@@ -204,7 +216,7 @@ void CShadowModel::CreateSingleBuffer(CMGameGL * gl, ModelNode * nodes, ModelMes
 				base += model->vertexCount;
 				if (i < this->matrixCount - 1) {
 					switch (desc.primitiveKind) {
-					case 1:
+					case eMESHKIND_STRIP:
 						*indices = indices[-1];
 						if (model->indexCount & 1) {
 							indices++;
@@ -300,12 +312,12 @@ void CShadowModel::DrawSingleBuffer(CMGameGL * gl, D3DMATRIX * matrices) {
 		values.z = this->shadowOffset;
 		context->SetShaderConstant(0, g_skinShaderConstants, 1);
 		context->SetShaderConstant(1, &values, 1);
-		context->SetShaderConstant(6, NULL, 0x30);
-		context->SetShaderConstant(7, NULL, 3);
+		context->SetShaderConstant(6, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+		context->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 		PushMatrix();
 		for (UINT i = 0; i < this->matrixCount; i++) {
 			LoadMatrix(&matrices[i]);
-			context->SetShaderConstant(i * 4 + 11, NULL, 2);
+			context->SetShaderConstant(i * 4 + 11, NULL, eSHADERCONSTANT_TRANSFORM);
 		}
 		PopMatrix();
 		this->entryList->DrawBufferEntry(this->wholeMesh->entry);
@@ -344,7 +356,7 @@ void CShadowModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * node
 			return;
 		}
 		CShadowVolumeList * * device = &this->meshList;
-		source->CreateShadowVolumeList(modelCount, 1, device);
+		source->CreateShadowVolumeList(modelCount, eSHADOWLIST_SHADER, device);
 		this->meshes = new ModelMesh[nodeCount];
 		ModelMesh * cursor = this->meshes;
 		int index = 0;

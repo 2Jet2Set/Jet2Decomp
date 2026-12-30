@@ -30,7 +30,7 @@ extern CapBit g_compareCapBits[8];
 extern CapBit g_cullCapBits[3];
 
 typedef HRESULT (__stdcall * AdapterModeCallback)(D3DDISPLAYMODE * mode, UINT index, void * context);
-HRESULT __cdecl EnumerateDisplayModes(void * adapter, AdapterModeCallback callback, void * context);
+HRESULT __cdecl EnumerateDisplayModes(IDirect3D8 * direct3D, AdapterModeCallback callback, void * context);
 HRESULT __stdcall CountDisplayMode(D3DDISPLAYMODE * mode, UINT index, void * context);
 HRESULT __stdcall PackDisplayMode(D3DDISPLAYMODE * mode, UINT index, void * context);
 

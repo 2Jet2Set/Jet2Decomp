@@ -42,7 +42,8 @@ void CGraffitiMenu::CreateColourPicker() {
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 	this->pickerKey = g_textureSlots.CreateBlankTextureKey(0x100);
 	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
-	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->pickerKey), 2, (CSurface **)&g_pickerSurface);
+	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->pickerKey), eSURFACETYPE_TEXTURE,
+			(CSurface **)&g_pickerSurface);
 	g_pickerSurface->Fill(0xFFFFFFFF);
 	g_pickerSurface->Lock((void **)&locked, 0, 0);
 	this->pixels = locked;
@@ -275,7 +276,7 @@ void CGraffitiMenu::DrawColourPicker() {
 		g_pickerPaletteQuad[1].u = 160.0f;
 		g_pickerPaletteQuad[1].v = 80.0f;
 		g_pickerQuads->SetDepth(2.0f, -0.1f);
-		g_pickerQuads->WriteQuad(g_pickerPaletteQuad, 1);
+		g_pickerQuads->WriteQuad(g_pickerPaletteQuad, eQUADSOURCE_TWOCORNERS);
 		g_pickerCursorQuad[0].x = (this->pickerColumn * 10.0f) + 420.0f;
 		g_pickerCursorQuad[0].y = (this->pickerRow * 10.0f) + 358.0f;
 		g_pickerCursorQuad[0].colour = -1;
@@ -301,7 +302,7 @@ void CGraffitiMenu::DrawColourPicker() {
 		g_pickerCursorQuad[3].u = 210.0f;
 		g_pickerCursorQuad[3].v = 10.0f;
 		g_pickerQuads->SetDepth(2.0f, -0.1f);
-		g_pickerQuads->WriteQuad(g_pickerCursorQuad, 0);
+		g_pickerQuads->WriteQuad(g_pickerCursorQuad, eQUADSOURCE_FOURCORNERS);
 		g_pickerGlyphQuad[0].x = 390.0f;
 		g_pickerGlyphQuad[0].y = 404.0f;
 		g_pickerGlyphQuad[0].colour = -1;
@@ -327,7 +328,7 @@ void CGraffitiMenu::DrawColourPicker() {
 		g_pickerGlyphQuad[3].u = (float)(this->brushSize * 24) + 24.0f;
 		g_pickerGlyphQuad[3].v = 224.0f;
 		g_pickerQuads->SetDepth(2.0f, -0.1f);
-		g_pickerQuads->WriteQuad(g_pickerGlyphQuad, 0);
+		g_pickerQuads->WriteQuad(g_pickerGlyphQuad, eQUADSOURCE_FOURCORNERS);
 		g_pickerColourQuad[0].x = 394.0f;
 		g_pickerColourQuad[0].y = 364.0f;
 		g_pickerColourQuad[0].colour = -1;
@@ -353,7 +354,7 @@ void CGraffitiMenu::DrawColourPicker() {
 		g_pickerColourQuad[3].u = 220.0f;
 		g_pickerColourQuad[3].v = 70.0f;
 		g_pickerQuads->SetDepth(2.0f, -0.1f);
-		g_pickerQuads->WriteQuad(g_pickerColourQuad, 0);
+		g_pickerQuads->WriteQuad(g_pickerColourQuad, eQUADSOURCE_FOURCORNERS);
 		g_pickerQuads->EndBatch();
 	}
 	g_pickerQuads->DrawQuads(-1);

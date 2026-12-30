@@ -132,7 +132,7 @@ void CNumberPair::DrawListDefault(unsigned phase) {
 						this->vertices[2].v = g_hudLargeDigitGlyphs[this->countDigits[i]].v1;
 						this->vertices[3].u = g_hudLargeDigitGlyphs[this->countDigits[i]].u1;
 						this->vertices[3].v = g_hudLargeDigitGlyphs[this->countDigits[i]].v1;
-						this->quad->WriteQuad(this->vertices, FALSE);
+						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 					}
 				}
 				for (int i = 0; i < 2; i++) {
@@ -157,14 +157,14 @@ void CNumberPair::DrawListDefault(unsigned phase) {
 						this->vertices[2].v = g_hudDigitGlyphs[this->totalDigits[i]].v1;
 						this->vertices[3].u = g_hudDigitGlyphs[this->totalDigits[i]].u1;
 						this->vertices[3].v = g_hudDigitGlyphs[this->totalDigits[i]].v1;
-						this->quad->WriteQuad(this->vertices, FALSE);
+						this->quad->WriteQuad(this->vertices, eQUADSOURCE_FOURCORNERS);
 					}
 				}
 				this->slash[0].colour = colour;
 				this->slash[1].colour = colour;
 				this->slash[2].colour = colour;
 				this->slash[3].colour = colour;
-				this->quad->WriteQuad(this->slash, FALSE);
+				this->quad->WriteQuad(this->slash, eQUADSOURCE_FOURCORNERS);
 				this->saved = this->quad->EndBatch();
 				this->quad->SetDepth(1.3f, 0.0f);
 				this->quad->DrawQuads(this->saved);

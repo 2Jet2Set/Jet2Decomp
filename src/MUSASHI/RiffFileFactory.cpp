@@ -159,7 +159,8 @@ HRESULT __stdcall CreateRiffInstance(REFCLSID clsid, IUnknown * outer, DWORD con
 // Address: 0x00172FA0
 // Status: matching
 // Makes a wave and opens it (IFileStream::Open).
-extern "C" HRESULT __stdcall OpenWave(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IWaveStream * * out, IUnknown * outer) {
+extern "C" HRESULT __stdcall OpenWave(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags,
+		IWaveStream * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
 		hr = CreateRiffInstance(CLSID_MRIFFFile, outer, CLSCTX_INPROC_SERVER, IID_CWave, (void * *)out);

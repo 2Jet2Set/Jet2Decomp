@@ -62,7 +62,7 @@ struct RacePath {
 
 // A racer
 struct CSysRacePathManagerMember {
-	SegmentRecord                 line;      // 0x00
+	CollisionSegment              line;      // 0x00
 	BOOL                         crossed;   // 0x30, a section was crossed this frame
 	D3DVECTOR                    normal;    // 0x34, of the plane that was crossed
 	int                          countLaps;

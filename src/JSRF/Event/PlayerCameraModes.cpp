@@ -220,7 +220,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 			SET_TEXTURE_OP(0, eTEXTUREOP_BLENDTEXTUREALPHA);
 			SET_TEXTURE(0, g_textureSlots.getTexIndex(this->boostTexture0));
 			SET_TEXTURE(1, -1);
-			this->quadBatch->DrawQuad(g_boostBlendVertices, 0);
+			this->quadBatch->DrawQuad(g_boostBlendVertices, eQUADSOURCE_FOURCORNERS);
 			SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 			SET_TEXTURE(0, -1);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
@@ -236,7 +236,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 			SET_TEXTURE(0, -1);
 			SET_TEXTURE(1, -1);
 			g_quadBatch->SetDepth(2.0f, 0);
-			g_quadBatch->DrawQuad(g_fadeOverlayQuad, 1);
+			g_quadBatch->DrawQuad(g_fadeOverlayQuad, eQUADSOURCE_TWOCORNERS);
 			g_quadBatch->SetDepth(5.0f, 0);
 			SET_ALPHA_BLEND(blend);
 		}

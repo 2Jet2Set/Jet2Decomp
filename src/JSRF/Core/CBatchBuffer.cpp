@@ -18,7 +18,7 @@ HRESULT CBatchBuffer::AllocBuffers() {
 			if (this->mesh.indices != NULL) {
 				this->mesh.flags = D3DFVF_XYZB1 | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4;
 				this->mesh.stride = 0x20;
-				this->mesh.primitiveKind = 0;
+				this->mesh.primitiveKind = eMESHKIND_TRIANGLES;
 				return 0;
 			}
 		}
@@ -30,7 +30,8 @@ HRESULT CBatchBuffer::AllocBuffers() {
 // Status: matching
 void CBatchBuffer::CreateMeshHandle() {
 	g_drawFactory->CreateEntryList(1, 0, &this->com);
-	this->handle = this->com->MakeEntryFromMesh(D3DFVF_XYZB1 | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4, &this->mesh, 0x100);
+	this->handle = this->com->MakeEntryFromMesh(D3DFVF_XYZB1 | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4, &this->mesh,
+			eBUFFERFLAG_UNUSED_0x100);
 	if (this->mesh.indices != NULL) {
 		delete[] this->mesh.indices;
 	}
@@ -129,9 +130,9 @@ void BatchDrawRecord::DrawBatch() {
 	if (a->SelectShader() >= 0) {
 		float c[4] = { 256.0f, 1.0f, 0.0f, 0.5f };
 		a->SetShaderConstant(0, c, 1);
-		a->SetShaderConstant(3, NULL, 0x30);
-		a->SetShaderConstant(4, NULL, 2);
-		a->SetShaderConstant(8, NULL, 3);
+		a->SetShaderConstant(3, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+		a->SetShaderConstant(4, NULL, eSHADERCONSTANT_TRANSFORM);
+		a->SetShaderConstant(8, NULL, eSHADERCONSTANT_PROJECTION);
 		for (UINT i = 0; i < 10; i++) {
 			UINT p = (i & 1) + i;
 			UINT q = ((i + 11) & 1) + i;

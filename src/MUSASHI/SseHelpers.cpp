@@ -151,7 +151,8 @@ __asm {
 // Address: 0x00186AD0
 // Status: matching
 // The normal of the triangle, of length 1 to about 12 bits
-__declspec(naked) void __fastcall TriangleNormal(D3DVECTOR * out, const D3DVECTOR * a, const D3DVECTOR * b, const D3DVECTOR * c) {
+__declspec(naked) void __fastcall TriangleNormal(D3DVECTOR * out, const D3DVECTOR * a, const D3DVECTOR * b,
+		const D3DVECTOR * c) {
 __asm {
 	mov eax, dword ptr [esp+4]
 	movss xmm0, dword ptr [eax]

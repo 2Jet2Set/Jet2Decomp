@@ -69,7 +69,7 @@ CPaintModel::CPaintModel() {
 void CPaintModel::CreateMesh(CMGameGL * gl, ModelNode * node, ModelMesh * mesh) {
 	MeshDescription * model = node->model;
 	UINT count;
-	mesh->entry = this->entryList->MakeEntryFromMesh(g_paintLayouts[this->shaderIndex], model, 0x100);
+	mesh->entry = this->entryList->MakeEntryFromMesh(g_paintLayouts[this->shaderIndex], model, eBUFFERFLAG_UNUSED_0x100);
 	mesh->outlineEntry = 0;
 	if (this->shaderIndex < 2) {
 		PassWeightVertex * vertices;
@@ -124,12 +124,12 @@ void CPaintModel::DrawParts(D3DMATRIX * matrices) {
 			transform.w += this->stage1VOffset;
 			vertex->SetShaderConstant(0, &g_paintMatrixConstants, 1);
 			vertex->SetShaderConstant(2, &transform, 1);
-			vertex->SetShaderConstant(6, NULL, 0x30);
-			vertex->SetShaderConstant(7, NULL, 3);
+			vertex->SetShaderConstant(6, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+			vertex->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 			PushMatrix();
 			for (UINT i = 0; i < this->matrixCount; i++) {
 				LoadMatrix(&matrices[i]);
-				vertex->SetShaderConstant(i * 4 + 11, NULL, 2);
+				vertex->SetShaderConstant(i * 4 + 11, NULL, eSHADERCONSTANT_TRANSFORM);
 			}
 			PopMatrix();
 			for (UINT k = 0; k < 5; k++) {
@@ -138,7 +138,7 @@ void CPaintModel::DrawParts(D3DMATRIX * matrices) {
 				values[2] = this->paintOffset[k];
 				values[1] = 0.0f;
 				values[3] = 0.0f;
-				vertex->SetShaderConstant(k + 0x5B, values, 1);
+				vertex->SetShaderConstant(k + 91, values, 1);
 			}
 			ModelMeshPart * part = this->wholeMesh->parts;
 			for (UINT j = 0; j < this->wholeMesh->partCount; j++) {
@@ -249,7 +249,7 @@ void CPaintModel::DrawPartsByMaterial(D3DMATRIX * matrices) {
 				mode = eMODELSHADER_HIGHLIGHT;
 				SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 				vertex = row[eMODELSHADER_HIGHLIGHT];
-				vertex->SetShaderConstant(3, NULL, 0x40);
+				vertex->SetShaderConstant(3, NULL, eSHADERCONSTANT_HALFVECTOR);
 				pixel = g_lpMusashi->pixelShaders[4 + g_paintPixelByBlend[blend]];
 				break;
 			case eMODELSHADER_LIGHTAXES: {
@@ -290,12 +290,12 @@ void CPaintModel::DrawPartsByMaterial(D3DMATRIX * matrices) {
 		if (vertex->SelectShader() >= 0) {
 			if (!constantsSet) {
 				vertex->SetShaderConstant(0, &g_paintMaterialConstants, 1);
-				vertex->SetShaderConstant(6, NULL, 0x30);
-				vertex->SetShaderConstant(7, NULL, 3);
+				vertex->SetShaderConstant(6, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+				vertex->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 				PushMatrix();
 				for (UINT j = 0; j < this->matrixCount; j++) {
 					LoadMatrix(&matrices[j]);
-					vertex->SetShaderConstant(j * 4 + 11, NULL, 2);
+					vertex->SetShaderConstant(j * 4 + 11, NULL, eSHADERCONSTANT_TRANSFORM);
 				}
 				PopMatrix();
 				for (UINT k = 0; k < 5; k++) {
@@ -304,7 +304,7 @@ void CPaintModel::DrawPartsByMaterial(D3DMATRIX * matrices) {
 					values[2] = this->paintOffset[k];
 					values[1] = 0.0f;
 					values[3] = 0.0f;
-					vertex->SetShaderConstant(k + 0x5B, values, 1);
+					vertex->SetShaderConstant(k + 91, values, 1);
 				}
 				constantsSet = TRUE;
 			}
@@ -461,8 +461,8 @@ void CLayeredModel::DrawParts(D3DMATRIX * matrices, CModel * other) {
 			vertex->SetShaderConstant(0, &g_layeredMatrixConstants, 1);
 			vertex->SetShaderConstant(2, &transform, 1);
 			vertex->SetShaderConstant(4, &extra, 1);
-			vertex->SetShaderConstant(6, NULL, 0x30);
-			vertex->SetShaderConstant(7, NULL, 3);
+			vertex->SetShaderConstant(6, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+			vertex->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 			float values[8];
 			values[3] = this->layerAlpha[0];
 			values[0] = 0.0f;
@@ -476,7 +476,7 @@ void CLayeredModel::DrawParts(D3DMATRIX * matrices, CModel * other) {
 			PushMatrix();
 			for (UINT i = 0; i < this->matrixCount; i++) {
 				LoadMatrix(&matrices[i]);
-				vertex->SetShaderConstant(i * 4 + 11, NULL, 2);
+				vertex->SetShaderConstant(i * 4 + 11, NULL, eSHADERCONSTANT_TRANSFORM);
 			}
 			PopMatrix();
 			ModelMeshPart * part = this->wholeMesh->parts;
@@ -591,7 +591,7 @@ void CLayeredModel::DrawPartsByMaterial(D3DMATRIX * matrices, CModel * other) {
 				mode = eMODELSHADER_HIGHLIGHT;
 				SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 				vertex = row[eMODELSHADER_HIGHLIGHT];
-				vertex->SetShaderConstant(3, NULL, 0x40);
+				vertex->SetShaderConstant(3, NULL, eSHADERCONSTANT_HALFVECTOR);
 				pixel = g_lpMusashi->pixelShaders[g_layeredPixelByBlend[blend]];
 				break;
 			case eMODELSHADER_LIGHTAXES: {
@@ -638,12 +638,12 @@ void CLayeredModel::DrawPartsByMaterial(D3DMATRIX * matrices, CModel * other) {
 				extra.w = this->layerV[1];
 				vertex->SetShaderConstant(0, &g_layeredMaterialConstants, 1);
 				vertex->SetShaderConstant(4, &extra, 1);
-				vertex->SetShaderConstant(6, NULL, 0x30);
-				vertex->SetShaderConstant(7, NULL, 3);
+				vertex->SetShaderConstant(6, NULL, eSHADERCONSTANT_LIGHTDIRECTION);
+				vertex->SetShaderConstant(7, NULL, eSHADERCONSTANT_PROJECTION);
 				PushMatrix();
 				for (UINT j = 0; j < this->matrixCount; j++) {
 					LoadMatrix(&matrices[j]);
-					vertex->SetShaderConstant(j * 4 + 11, NULL, 2);
+					vertex->SetShaderConstant(j * 4 + 11, NULL, eSHADERCONSTANT_TRANSFORM);
 				}
 				PopMatrix();
 				constantsSet = TRUE;

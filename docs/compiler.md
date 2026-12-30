@@ -137,7 +137,7 @@ on a call cycle through the callee. Under `/Ob0` a `__forceinline` callee is sti
 as a COMDAT; under `/Ob1` an inline one is expanded.
 
 A static function gets a calling convention of the compiler's own making. The parameters its allocator kept whole in
-registers arrive in registers, and the rest come on the stack: MGameGL's level loaders take the description in eax and
+registers arrive in registers, and the rest come on the stack: the texture level loaders take the description in eax and
 the texture in edx. Two things follow.
 
 - The convention comes out of the callee's own allocation, so a wrong register parameter is a wrong score inside the
@@ -177,7 +177,7 @@ within one class (0x3D370).
 - The position of the stack argument counts too. 0x5E620's helpers, as `(base, node, out, layer)` with the result first
   for the rotation helper, push the node behind two register arguments, so the loop reads it from its slot at each
   call. 0x5E480's three helpers are `(aKeys, a, bKeys, b, node, out, t)`.
-- Once the conventions are right, the shape of the caller decides the rest. The MGameGL level loaders (0x14EF20,
+- Once the conventions are right, the shape of the caller decides the rest. The texture level loaders (0x14EF20,
   0x14F1E0) need a member read once into a local ahead of its first use (`DWORD flags = desc->flags;` ahead of the width
   puts the flags in the saved register and leaves the level without one), one `return` behind an if/else-if chain for
   the arms whose paths end alike, the ends written out in each arm where the original has an epilogue per path, and the
@@ -352,7 +352,7 @@ point. So the register in `mov r, [m]; or r, c; mov [m], r` depends on what foll
   the arms drops it to 10. The sign is the arms' index registers flipping between eax and a parameter's register when
   an unrelated arm changes.
 - **The crowded point.** 0x177E40 copies the node's start whole
-  (`StreamPos start; start.QuadPart = it->start.QuadPart; ... it->end = start;`), which keeps one more value live
+  (`ULARGE_INTEGER start; start.QuadPart = it->start.QuadPart; ... it->end = start;`), which keeps one more value live
   across the split, so the low half of `range->end` is cut there and the high half kept. The sign is one half of a
   64-bit value read again just before it is stored.
 - **Numbering.** 0x19970 tests `node->model` in place and assigns `model` behind the test, so the kept value is the
@@ -365,12 +365,13 @@ point. So the register in `mov r, [m]; or r, c; mov [m], r` depends on what foll
   value a preference for the same register that the others pass over. Reads through a helper's node or iterator
   parameter aren't shared with the caller's `it->` reads, while reads through a parameter that is the caller's own
   pointer are.
-- **By-value parameters of an inline helper.** In one arm of 0x175DC0, two of the three 64-bit copies run low half then
-  high half through one register, and the third has both halves loaded at the top of the arm into two registers and
-  stored at the end. None of the three uses the halves the tests have just loaded, although the other arms' tests do.
-  That is `splitRange(&*it, &copy, range, it->start)` with the three copies inside the helper: a parameter taken by
-  value is read where the call stands. A local for that parameter is moved down to its use, and a `ULONGLONG` passed by
-  value is the test's value again.
+- **A 64-bit union copied whole.** In one arm of 0x175DC0, two of the three 64-bit copies run low half then high half
+  through one register, and the third has both halves loaded at the top of the arm into two registers and stored at the
+  end. None of the three uses the halves the tests have just loaded, although the other arms' tests do. The third goes
+  through a local that is copied as a struct and stored as a number, `ULARGE_INTEGER start = it->start; ...
+  it->end.QuadPart = start.QuadPart;`. Copied by `QuadPart` both times the local is the test's value again, and copied as
+  a struct both times it isn't kept in registers. A parameter that an inline helper takes by value is read in the same
+  way, where the call stands.
 - **Inline copies.** A value kept across an inline copy is one of the two best webs for ebx and ebp, and the other webs
   are reloaded after the copy.
 - **Copies at the top.** `Sint16 *d = dst;` or `T * self = this;` at the start of a function emit no code but renumber
@@ -679,12 +680,14 @@ VC7 lays the frame out as follows (0x1075A6D7). A model of the rule gives 0x1892
 - **Counters.** A counter declared in its `for` is a symbol per loop, and one counter reused by several loops is one
   symbol with all their references.
 - **Size.** The frame is the sum of the slots, and 4 bytes is a `push ecx`. Doubles and 8-byte arrays sort after words
-  (`float v[2]` is an 8-byte slot after the 4-byte ones, 0xB99E0, frame 0x2C). An 8-byte local array forces an
-  8-aligned frame. An address-taken struct reserves its full size even when some members are never written, so a frame
-  a word larger than ours with otherwise equal code means a struct is a member short (an animation cursor with an
-  `int kind` that only one caller sets) or an array is declared larger than it is used (16 entries with 8 used, 0x7AF90;
-  a `char` buffer 0x10 larger, 0x21830; `size[3]`). Block-scope locals overlap slots and set the frame size (0xEF0E0,
-  RtlReAllocateHeap 0x120), and the scope of a declaration moves slots (0x105070, 0x162D80, 0x1BE50).
+  (`float v[2]` is an 8-byte slot after the 4-byte ones, 0xB99E0, frame 0x2C). An 8-byte local array forces an 8-aligned
+  frame. An address-taken struct reserves its full size even when some members are never written, so a frame a word
+  larger than ours with otherwise equal code means a struct is a member short (an animation cursor with an `int kind`
+  that only one caller sets) or an array is declared larger than it is used (16 entries with 8 used, 0x7AF90; a `char`
+  buffer 0x10 larger, 0x21830; `size[3]`). Block-scope locals overlap slots and set the frame size (0xEF0E0,
+  RtlReAllocateHeap 0x120), and the scope of a declaration moves slots (0x105070, 0x162D80, 0x1BE50). Two structs of one
+  block never share, however far apart they are used; in 0x1734B0 the ranges and the parameters behind them each have a
+  block of their own, `{ SilentRange range; ... } { ExtStreamParams region; ... }`.
 
 **What changes it.** Change the count or the scope of the misplaced variable.
 
@@ -812,9 +815,11 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   line right by it. At 0x585E0 unused locals and declaration order do
   nothing (up to 16 unused locals and 120 declaration orders), and only used locals count: the object lists follow how
   many `child` locals are merged across the cases.
-- **Types declared ahead count too.** 0x1192E0 reloads two spilled parameters the other way round for 16 of every 64
-  type counts, so a header change can flip it. After a header change, compile every unit that includes it, and where a
-  function flips, keep the unit's declaration order by including the new header where the type stood.
+- **Types declared ahead count too.** 0x1192E0 reloads two spilled parameters the other way round for three of every
+  eight type counts, so a header change can flip it, also two changes that match apart. Types right ahead of the
+  function don't count, those ahead of its unit's headers do: `struct D0 { int a; };` and so on at the head of the file
+  shows where the edge is. After a header change, compile every unit that includes it, and where a function flips, look
+  at the unit's includes: the new header where the type stood, or no second include of what another header brings.
 
 **Examples.**
 
@@ -1280,10 +1285,11 @@ pushes, an early `lea`, or two neighbours swapped far down a run of straight cod
 - Two instructions that feed only one call keep list order (`mov edx, [m]; add edx, K; lea ecx, [local]`). The `lea`
   comes between them only when it is earlier in the list: a first argument `this + K` that is used again gets a variable
   at the head of the statement (FindFreePlace, 0x8BB60), or the call is in a merged tail (0x90CA0).
-- 0x15D2E0 reads the vtable ahead of `data = NULL` because the code is `copyBlockBack(entry->buffer, entry)`, a
-  `__forceinline` helper that takes the object as a parameter (a plain `inline` helper of that size stays a call under
-  `/Ob1`, so this is a marked stand-in). The sign (also in 0x18920) is a member read once across stores to locals and
-  again after each call. What the helper holds moves registers outside it; the order of its parameters doesn't.
+- A local declared in an inner block can't be what a pointer read ahead of the block points to, so a read through that
+  pointer moves ahead of the local's store. 0x15D1C0, 0x15D2E0 and 0x15AD10 read the buffer's vtable ahead of clearing
+  `data`: `CVertexBuffer * buffer = entry->buffer; { BYTE * data = NULL; if (buffer->LockVertices(&data, 0) >= 0) ... }`.
+  The sign (also in 0x18920) is a member read once across stores to locals and again after each call; the parameter of
+  an inlined helper gives it too.
 - A member read back right behind its store is the stored register copied to the next scratch register. The local it
   came from is pushed as is and joins allocation (0xDC290's `this->turnSpeed`).
 - In 0x6DBE0, a struct local passed by address and declared in a loop body has a copy's loads scheduled three ahead of
@@ -1452,17 +1458,43 @@ step scaled at every use where the original keeps `step * size` in a callee-save
   cvFsOpen, five and not six in cvFsGetFileSize. A call that the compiler later finds unreachable still counts: cvFsOpen
   expands its report at calls 1 and 3 and calls it at 4 to 6, because of a never-true test at call 2. The decision is
   made per call site, and `__declspec(noinline)` fits where real calls follow code that looks inlined (0x13E1A0).
-- **How long a plain `inline` may be.** Under `/Ob1` a helper is expanded only when its body is short: up to eleven
-  stores of a constant to a member, nine copies of a word, nine calls with a constant or seven with a member, eight
-  `if (p->a) p->a = 0;`. A struct copy counts as several statements, and the inlines that a helper calls count with it.
-  `static`, `__inline`, a template, the number of calls and the size of the caller change nothing, and a member of a
-  class gets one statement more. The body is weighed with the constants that the call passes: a test that a constant
-  decides leaves its dead arm out and raises the limit (nine copies become eleven behind `if (on)` and sixteen behind a
-  range test of a constant index), and behind a `switch` over a constant any length is expanded. So a long helper that
-  the original expands everywhere takes a constant that it tests, or else it was a macro, was written out, or stands
-  for a piece of control flow: PoseTreeBlend (0x5EC20) matches without its helper as a `while (TRUE)` whose `if` and
-  `else if` go round again for the weights 0 and 1 and whose `else` blends the poses. The forms of the helpers marked
-  as forced that take one out of the object wait for the fold.
+- **How long a plain `inline` may be, and where.** Under `/Ob1` a helper is expanded only when its body is short, and how
+  short depends on how often the compiler thinks the call runs. Each condition around the call lowers the limit and a
+  loop raises it. The table gives the longest body that is expanded, in stores of a constant to a member, copies of a
+  word and calls:
+
+  | The call stands | constants | copies | calls |
+  | --- | --- | --- | --- |
+  | at the top of the function, or behind an `if` that is over | 12 | 9 | 9 |
+  | in one `if` or `else`, or behind one `if (...) return` | 11 | 8 | 8 |
+  | in two (`if (a && b)`, `else if`, the second `case` of a small `switch`, behind two returns) | 9 | 7 | 6 |
+  | in three or more | 7 | 6 | 5 |
+  | in a loop, or in a `do { ... } while (0)` | 16 | 12 | 13 |
+  | in a condition in one | 15 | 11 | 12 |
+
+  `/Ob2` changes none of it for an `inline` function. A `static` one without the word has the same limits there. A plain
+  one has one store less in every row and goes on falling with each condition: 6, 5 and 4 in three, 3, 2 and 1 in five.
+  So under `/Ob2` a short function that stays a call deep in conditions is an ordinary one of the file. Comparisons
+  weigh more than copies: `if (p->a != p->b) return 0;` six times at the top, five in one condition, four in two, three
+  in more.
+
+  What stands in a loop of the body weighs more: a search that calls, tests a member of its local struct and returns is
+  a call everywhere but in a loop, so the search for a free tile in 0x14F340 is written in place. One inline helper is
+  thus a call in one place and expanded in another, and a condition that the compiler removes still counts. That is how
+  MUSASHI's calls of Direct3D show: the SDK's member functions return `S_OK`, so `hr = texture->LockRect(...); if (hr >=
+  0) { ... }` leaves no test, but `LevelSize`, `ReadFromFile` and `AllocZeroedMemory` behind it are calls where the same
+  function is expanded elsewhere (0x14EF20, 0x14F1E0, 0x152810). The `hr` that is kept for `return hr` also holds its
+  place in the frame: with it the locals of 0x14F1E0 stay out of the dead argument slots. A helper that seems to be
+  there twice, once expanded and once called, is one inline function and a condition that has gone. A struct copy counts
+  as several statements, and the inlines that a helper calls count with it. `static`, `__inline`, a template, the number
+  of calls and the size of the caller change nothing, and a member of a class gets one statement more. The body is
+  weighed with the constants that the call passes: a test that a constant decides leaves its dead arm out and raises the
+  limit (nine copies become eleven behind `if (on)` and sixteen behind a range test of a constant index), and behind a
+  `switch` over a constant any length is expanded. So a long helper that the original expands everywhere takes a
+  constant that it tests, or else it was a macro, was written out, or stands for a piece of control flow: PoseTreeBlend
+  (0x5EC20) matches without its helper as a `while (TRUE)` whose `if` and `else if` go round again for the weights 0 and
+  1 and whose `else` blends the poses. The forms of the helpers marked as forced that take one out of the object wait
+  for the fold.
 - Under `/GX`, a function that needs an unwind state isn't expanded, even when it's inline: a base constructor called
   from a derived one, or a base destructor called from `Release` (0x158C80 calls 0x158A70). Without `/GX`, both are
   expanded.
@@ -1478,22 +1510,24 @@ step scaled at every use where the original keeps `step * size` in a callee-save
 - A `return` in a helper is a jump to the helper's exit. A `__forceinline` helper in the middle of a function gives
   direct returns with epilogues of their own and a late push; one result and one return give the same (0x178C40,
   0x178100).
-- A stub that jumps backward into another arm (`push args; jmp`) is one `__forceinline` helper called in each arm
-  (0x2DBE0, 0x22200, 0x162AB0); with a `goto` the second copy's weights are lost. Plain `inline` doesn't expand these.
-  The body written out in each arm gives the function too, where a `return` inside the helper becomes the end of an
-  else-if chain (0x22200: with a return in each test, the tails stay apart), but the helper's own copy leaves the
-  object and the fold moves.
+- A stub that jumps backward into another arm (`push args; jmp`) is the same text written out in each arm (0x2DBE0,
+  0x22200); with a `goto` the second copy's weights are lost. The tests in it are an else-if chain (0x22200: with a
+  return in each test, the tails stay apart).
 - **A block counts as a loop.** A plain `inline` that is too long where it's called, because the call stands behind
-  several conditions or returns, is expanded in a `do { ... } while (0)`, in a macro written as one, or in a block that is
-  left with `break`. A second block inside the first gives still more room; `while (TRUE) { ...; break; }` gives none.
-  The block leaves nothing in the code. MakeCounter (0x108280) deletes a part three conditions deep through a macro. A
-  condition written with `||`, or a flag set ahead of the `if`, costs less than the same number of nested `if`s.
-- Every helper function (not a member) the object defines, `static`, `inline` or `__forceinline`, expanded everywhere
-  or not, leaves its copy as a COMDAT (CBatchBuffer's TextureIndex and ClearTexture, CMission's MoveKeyHighlight), and
-  the fold counts each one ([The fold](layout.md#the-fold)). A macro, or the body written out in place,
-  that gives the function's bytes still moves the keepers of the whole image when it takes a helper away: the matching
-  forms of CMission's ResolveCmdArgs, ResolveCmdList, ResolvePathSegment and EditKeyNumber (macros), FindRails's piece
-  tests (a block left by a `goto`) and the copy-and-step of 0x2DBE0 wait for a fold re-solve.
+  several conditions or returns, is expanded in a `do { ... } while (0)`, as a macro of several statements is written. A
+  second block inside the first gives still more room; `while (TRUE) { ...; break; }` gives none. The block leaves
+  nothing in the code. MakeCounter (0x108280) renews a part three conditions deep through such a macro. A block that is
+  there only for the room is a device: InputLoad (0x689A0) tests all four pads for one button after another and returns
+  in each arm, so an inline test becomes a call behind the third, and a macro has the code. A condition written with
+  `||`, or a flag set ahead of the `if`, costs less than the same number of nested `if`s.
+- Every helper function (not a member) that the object defines and calls, `static`, `inline` or `__forceinline`,
+  expanded everywhere or not, leaves its copy as a COMDAT (CBatchBuffer's TextureIndex and ClearTexture, CMission's
+  MoveKeyHighlight), and the fold counts each one ([The fold](layout.md#the-fold)). A macro, or the body written out in
+  place, that gives the function's bytes still moves the keepers of the whole image when it takes a helper away.
+- An `inline` function that the object never calls leaves nothing, and an `extern inline` one leaves its copy at its
+  place. The linker takes the first of several inline copies of one name and refuses an ordinary definition beside an
+  inline one (LNK2005). So a function that two objects define with the same name is inline in both: ReadFromFile
+  (0x24340) and FlushAndCloseFile (0x24370) stand in Event.cpp's object, ahead of MUSASHI's, whose files call them.
 - Calls written in a destructor are bound directly ([Classes](smilebit.md#classes), `~CMGameInput8`). An `inline`
   member that is never called out of line isn't emitted, while a `static __forceinline` one leaves dead copies.
 - An `inline` constructor defined in the `.cpp` ahead of a global of its class is expanded into the global's

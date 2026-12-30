@@ -1,7 +1,5 @@
 /* JSRF Decompilation: MUSASHI/InputDeviceClasses.hpp
-The input state tracker (vtable 0x001E2008, 0x950 bytes, CInputTracker) that a device of the input wrapper
-(CInputDevice, CInputDevice) creates for itself at its +0x20: it copies the device state each frame and counts, per
-key, button and axis, the frames it has been held. */
+The tracker of a device: it keeps the last state and counts for how many frames each key, button and axis has been held. */
 
 #ifndef INPUTDEVICECLASSES_HPP
 #define INPUTDEVICECLASSES_HPP
@@ -14,36 +12,46 @@ struct CInputDevice;
 
 #include "InputInterfaces.hpp"
 
-struct CInputTracker {
-	// IUnknown (AddRef is the shared library body 0x00177FE0, defined in CInputTracker.cpp as the same code)
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00165D30
+struct __declspec(novtable) IInputTracker {
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
+	virtual ULONG __stdcall AddRef() = 0;
+	virtual ULONG __stdcall Release() = 0;
+	virtual HRESULT __stdcall AttachDevice(CInputDevice * device) = 0;
+	virtual HRESULT __stdcall GetTrackerInfo(TrackerInfo * info) = 0;
+	virtual HRESULT __stdcall UpdateState(const void * state) = 0;
+	virtual HRESULT __stdcall SetDoublePressTime(DWORD doublePressTime) = 0;
+	virtual HRESULT __stdcall GetDoublePressTime(DWORD * doublePressTime) = 0;
+};
+
+struct CInputTracker : public IInputTracker {
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
 	virtual ULONG __stdcall AddRef();
-	virtual ULONG __stdcall Release();                                               // 0x00165570
-	virtual HRESULT __stdcall AttachDevice(CInputDevice * device);                    // slot 3 initialize
-	virtual HRESULT __stdcall GetTrackerInfo(TrackerInfo * info);                   // slot 4
-	virtual HRESULT __stdcall UpdateState(const void * state);                       // slot 5 update
-	virtual HRESULT __stdcall SetDoublePressTime(DWORD doublePressTime);                    // slot 6
-	virtual HRESULT __stdcall GetDoublePressTime(DWORD * doublePressTime);                  // slot 7
-	virtual ~CInputTracker();                                                          // slot 8: 0x00165E50 scalar deleting destructor
+	virtual ULONG __stdcall Release();
+	virtual HRESULT __stdcall AttachDevice(CInputDevice * device);
+	virtual HRESULT __stdcall GetTrackerInfo(TrackerInfo * info);
+	virtual HRESULT __stdcall UpdateState(const void * state);
+	virtual HRESULT __stdcall SetDoublePressTime(DWORD doublePressTime);
+	virtual HRESULT __stdcall GetDoublePressTime(DWORD * doublePressTime);
+	virtual ~CInputTracker();
 
-	CInputTracker(IUnknown * owner);                                                   // 0x00165DC0
+	CInputTracker(IUnknown * owner);
 
-	HRESULT __stdcall TrackJoystick();                                                 // joystick update
-	HRESULT __stdcall TrackKeyboard();                                                 // keyboard update
-	HRESULT __stdcall TrackMouse();                                                 // mouse update
+	HRESULT __stdcall TrackJoystick();
+	HRESULT __stdcall TrackKeyboard();
+	HRESULT __stdcall TrackMouse();
 
-	IUnknown * owner;                      // 0x04 the device that made it, AddRef'ed
+	IUnknown * owner;                      // 0x04
 	ULONG refCnt;                          // 0x08
-	CInputDevice * device;                 // 0x0C the device it tracks (0 before initialization)
+	CInputDevice * device;                 // 0x0C
 	DWORD devType;                         // 0x10
-	DeviceState state;                 // 0x14 the last state of the device
-	int held[256];                         // 0x114 frames held, per key/button/axis
-	int doublePress[256];                  // 0x514 frames since the press, 0 past the double press time, negative on a double press
-	DWORD dataSize;                        // 0x914 the size of the state of the device
-	DWORD countersSize;                       // 0x918
+	DeviceState state;                 // 0x14
+	int held[256];                         // 0x114 in frames
+	int doublePress[256];                  // 0x514 frames since the press, 0 long after it, negative for a double press
+	DWORD dataSize;                        // 0x914 of the state
+	DWORD countersSize;                       // 0x918 of held and of doublePress
 	DIDEVCAPS caps;                    // 0x91C
-	DWORD idleFrames;                      // 0x948 frames since anything changed
-	int doublePressTime;                   // 0x94C the frames a double press may take (default 0x14)
+	DWORD idleFrames;                      // 0x948 since anything changed
+	int doublePressTime;                   // 0x94C in frames
 };
 
 #endif

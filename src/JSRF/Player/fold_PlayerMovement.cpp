@@ -3,4 +3,4 @@
 // Layout: stand-in (unused functions the linker's sort of identical functions counts ahead of PlayerMovement.cpp; docs/layout.md, "The fold")
 #include "../../fold.h"
 
-UNUSED(232) REL(232) NOP16 END
+UNUSED(232) REL(232) REL(232) REL(232) REL(232) REL(232) NOP32 NOP16 NOP4 NOP1 END

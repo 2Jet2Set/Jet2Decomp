@@ -27,7 +27,7 @@ CMissionClock::CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->wholeSeconds = wholeSeconds;
 	this->unused_0x168 = 0;
 	this->hidden = 0;
-	if (g_drawFactory->CreateQuadBatch(0x10, 0, &this->quad) < 0) {
+	if (g_drawFactory->CreateQuadBatch(16, 0, &this->quad) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;
@@ -147,7 +147,7 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 					this->glyph[2].x = this->glyph[0].x;
 					this->glyph[3].x = this->glyph[1].x;
 					this->glyph[3].y = this->glyph[2].y;
-					this->quad->WriteQuad(vertex, FALSE);
+					this->quad->WriteQuad(vertex, eQUADSOURCE_FOURCORNERS);
 					i++;
 					digit++;
 				} while (i < 2);
@@ -186,7 +186,7 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 					this->glyph[2].x = this->glyph[0].x;
 					this->glyph[3].x = this->glyph[1].x;
 					this->glyph[3].y = this->glyph[2].y;
-					this->quad->WriteQuad(vertex, FALSE);
+					this->quad->WriteQuad(vertex, eQUADSOURCE_FOURCORNERS);
 					i++;
 					digit++;
 				} while (i < 2);
@@ -211,7 +211,7 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 					this->glyph[2].v = g_hudDigitGlyphs[*digit].v1;
 					this->glyph[3].u = g_hudDigitGlyphs[*digit].u1;
 					this->glyph[3].v = g_hudDigitGlyphs[*digit].v1;
-					this->quad->WriteQuad(vertex, FALSE);
+					this->quad->WriteQuad(vertex, eQUADSOURCE_FOURCORNERS);
 					i++;
 					digit++;
 				} while (i < 2);
@@ -227,7 +227,7 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 					this->separator[2].y = height + this->separator[0].y;
 					this->separator[3].x = this->separator[1].x;
 					this->separator[3].y = this->separator[2].y;
-					this->quad->WriteQuad(this->separator, FALSE);
+					this->quad->WriteQuad(this->separator, eQUADSOURCE_FOURCORNERS);
 					i++;
 				} while (i < 2);
 				this->saved = this->quad->EndBatch();

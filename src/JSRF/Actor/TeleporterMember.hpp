@@ -8,13 +8,15 @@ the teleporter, which the player skates by itself.
 #include "../../MUSASHI/CollisionPlane.hpp"
 
 struct TeleporterMember {
-	SegmentRecord           line;       // 0x00
+	CollisionSegment        line;       // 0x00
 	TeleporterMember * * prevNext; // 0x30
 	TeleporterMember * next;       // 0x34
 	BOOL                   crossed;    // 0x38
 	D3DVECTOR              start;      // 0x3C
 	D3DVECTOR              end;        // 0x48
 	D3DVECTOR              cameraPosition; // 0x54, of the player's camera after it
+
+	TeleporterMember();
 };
 
 #endif

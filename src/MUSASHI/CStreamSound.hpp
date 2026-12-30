@@ -1,8 +1,6 @@
 /* JSRF Decompilation: MUSASHI/CStreamSound.hpp
-Declarations for CStreamSound.cpp (MUSASHI, 0x0016FD10-0x0017300F): the stream sound object
-CStreamSound (vtable 0x001E3C08, 30 slots), the sibling of the sound object CSoundBuffer
-(CSoundBuffer.hpp) for sources that are streamed into a buffer two regions at a time, then
-the position notifier CPositionNotifier (vtable 0x001E3C80).
+A sound that is streamed: its buffer has two regions, and one is filled while the other plays. Behind it the notifier that
+both sounds have, which tells when a sound comes to a point.
 */
 
 #ifndef CSTREAMSOUND_HPP
@@ -14,11 +12,9 @@ the position notifier CPositionNotifier (vtable 0x001E3C80).
 
 extern const IID IID_CPositionNotifier;
 
-// ---- the position notifier CPositionNotifier (the inner object of CStreamSound) ----
-
 #pragma pack(push, 4)
 struct CPositionNotifier {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00172B50
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release() {
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {
@@ -27,69 +23,76 @@ struct CPositionNotifier {
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall SetWatchedObject(ISoundObject * object);            // 0x00172820
-	virtual HRESULT __stdcall CheckPoints();                                 // 0x00172870
-	virtual HRESULT __stdcall ClearLastPosition();                                 // 0x00172850
-	virtual HRESULT __stdcall SetDescription(const NotifyDescription * description);   // 0x00172AD0
-	virtual HRESULT __stdcall GetDescription(NotifyDescription * description);      // 0x00172B20
-	virtual ~CPositionNotifier();                                                  // 0x00172C30 scalar deleting destructor
+	virtual HRESULT __stdcall SetWatchedObject(ISoundObject * object);
+	virtual HRESULT __stdcall CheckPoints();
+	virtual HRESULT __stdcall ClearLastPosition();
+	virtual HRESULT __stdcall SetDescription(const NotifyDescription * description);
+	virtual HRESULT __stdcall GetDescription(NotifyDescription * description);
+	virtual ~CPositionNotifier();
 
-	CPositionNotifier(IUnknown * owner);                                           // 0x00172BE0
+	CPositionNotifier(IUnknown * owner);
 
 	IUnknown *   owner;             // 0x04
 	ULONG        refCnt;            // 0x08
-	ISoundObject * object;          // 0x0C the sound object it watches
+	ISoundObject * object;          // 0x0C the sound it watches
 	NotifyDescription description;     // 0x10
-	unsigned __int64 last;          // 0x28 the position in bytes at the last check
+	unsigned __int64 last;          // 0x28 the position at the last check, in bytes
 };
 #pragma pack(pop)
 
-// ---- the stream sound object CStreamSound ----
-
-// One of the two regions of the buffer (0x18 bytes): the stream position range it holds
-// (64 bit positions on 4 byte boundaries: the object is 4 byte aligned).
+// A region of the buffer and the part of the stream that it holds
 #pragma pack(push, 4)
 struct LockRegion {
 	unsigned __int64 start;
 	unsigned __int64 end;
-	DWORD filled;
+	DWORD filled;                // no code reads it
 	IWaveStream * stream;
 };
 #pragma pack(pop)
 
-struct CStreamSound {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // slot 0 QueryInterface (also slot 0 of CSoundBuffer)
-	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // slot 1, the shared body 0x00177FE0
-	virtual ULONG __stdcall Release();                                   // slot 2: 0x0016FCE0, CSoundBuffer's folds into it
-	virtual HRESULT __stdcall InitFromDesc(const SoundDesc * desc); // slot 3
-	virtual HRESULT __stdcall GetBufferInfo(BufferInfo * info); // slot 4
-	virtual HRESULT __stdcall MakeCopy(ISoundObject * * out) { return E_NOTIMPL; }   // slot 5, shared body 0x001504B0
-	virtual HRESULT __stdcall FillParams(SoundParameters * params);     // slot 6
-	virtual HRESULT __stdcall ApplyParams(const SoundParameters * params);     // slot 7
-	virtual HRESULT __stdcall UpdatePlayback();                  // slot 8
-	virtual HRESULT __stdcall GetStateFlags(DWORD * flags);             // slot 9
-	virtual HRESULT __stdcall StartPlaying(DWORD flags);        // slot 10
-	virtual HRESULT __stdcall StopPlayback(DWORD a);                   // slot 11
-	virtual HRESULT __stdcall SetPlayPosition(int ms, int origin);        // slot 12
-	virtual HRESULT __stdcall SetVolumeRange(int minVolume, int maxVolume);   // slot 13
-	virtual HRESULT __stdcall CreateNotifiedBuffer();                          // slot 14
-	virtual HRESULT __stdcall Reset();                          // slot 15
-	virtual HRESULT __stdcall SetFormat(const WAVEFORMATEX * format) { return E_NOTIMPL; }  // slot 16, shared body 0x001504B0
-	virtual HRESULT __stdcall GetFormat(WAVEFORMATEX * * format);   // slot 17
-	virtual HRESULT __stdcall NotImplemented(DWORD a) { return E_NOTIMPL; }    // slot 18, shared body 0x001504B0
-	virtual HRESULT __stdcall SetPaused(DWORD a);                    // slot 19
-	virtual HRESULT __stdcall GetPlayPosition(LONGLONG * position, DWORD flags);   // slot 20
-	virtual HRESULT __stdcall AddBlock(const SoundDesc * desc);      // slot 21
-	virtual HRESULT __stdcall AddQueueEntry(int offset, DWORD flags); // slot 22
-	virtual HRESULT __stdcall StartQueueEntry(DWORD flags);             // slot 23
-	virtual HRESULT __stdcall GetNextBlockIndex(UINT * out);                // slot 24
-	virtual HRESULT __stdcall SetNextBlock(UINT index);                // slot 25
-	virtual HRESULT __stdcall SetNotifyDescription(const NotifyDescription * description);   // slot 26 forwards to the notifier
-	virtual HRESULT __stdcall GetNotifyDescription(NotifyDescription * description);   // slot 27 forwards to the notifier
-	virtual HRESULT __stdcall GetLength(LONGLONG * length, DWORD flags);   // slot 28
-	virtual ~CStreamSound();                                           // slot 29: 0x001722D0 scalar deleting destructor
+// The state of a streamed sound
+enum {
+	STREAM_STATE_PLAYING = 0x1,
+	STREAM_STATE_REPEATS = 0x2,
+	STREAM_STATE_FILLING = 0x4,                 // a region is locked and being read into
+	STREAM_STATE_ENDED = 0x10,                  // stop when the region that plays is over
+	STREAM_STATE_STOP = 0x20,                   // stop once the region is finished
+	STREAM_STATE_UNFINISHED = 0x40              // FinishRegion has failed
+};
 
-	CStreamSound(IUnknown * owner);                                    // 0x001722F0
+struct CStreamSound : public ISoundObject {
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
+	virtual ULONG __stdcall Release();
+	virtual HRESULT __stdcall InitFromDesc(const SoundDesc * desc);
+	virtual HRESULT __stdcall GetBufferInfo(BufferInfo * info);
+	virtual HRESULT __stdcall MakeCopy(ISoundObject * * out) { return E_NOTIMPL; }
+	virtual HRESULT __stdcall FillParams(SoundParameters * params);
+	virtual HRESULT __stdcall ApplyParams(const SoundParameters * params);
+	virtual HRESULT __stdcall UpdatePlayback();
+	virtual HRESULT __stdcall GetStateFlags(DWORD * flags);
+	virtual HRESULT __stdcall StartPlaying(DWORD flags);
+	virtual HRESULT __stdcall StopPlayback(DWORD flags);
+	virtual HRESULT __stdcall SetPlayPosition(int ms, int origin);
+	virtual HRESULT __stdcall SetVolumeRange(int minVolume, int maxVolume);
+	virtual HRESULT __stdcall CreateNotifiedBuffer();
+	virtual HRESULT __stdcall Reset();
+	virtual HRESULT __stdcall SetFormat(const WAVEFORMATEX * format) { return E_NOTIMPL; }
+	virtual HRESULT __stdcall GetFormat(WAVEFORMATEX * * format);
+	virtual HRESULT __stdcall NotImplemented(DWORD value) { return E_NOTIMPL; }
+	virtual HRESULT __stdcall SetPaused(DWORD paused);
+	virtual HRESULT __stdcall GetPlayPosition(LONGLONG * position, DWORD flags);
+	virtual HRESULT __stdcall AddBlock(const SoundDesc * desc);
+	virtual HRESULT __stdcall AddQueueEntry(int offset, DWORD flags);
+	virtual HRESULT __stdcall StartQueueEntry(DWORD flags);
+	virtual HRESULT __stdcall GetNextBlockIndex(UINT * out);
+	virtual HRESULT __stdcall SetNextBlock(UINT index);
+	virtual HRESULT __stdcall SetNotifyDescription(const NotifyDescription * description);
+	virtual HRESULT __stdcall GetNotifyDescription(NotifyDescription * description);
+	virtual HRESULT __stdcall GetLength(LONGLONG * length, DWORD flags);
+	virtual ~CStreamSound();
+
+	CStreamSound(IUnknown * owner);
 
 	HRESULT __stdcall ApplyPendingSettings();
 	HRESULT __stdcall GetVolumeFraction(int * out);
@@ -100,82 +103,55 @@ struct CStreamSound {
 	HRESULT __stdcall CreateBuffer();
 	HRESULT __stdcall FillRegion(DWORD index);
 
-	IUnknown *       owner;             // 0x04 asked for the interfaces this object does not have
+	IUnknown *       owner;             // 0x04 asked for the interfaces this object doesn't have
 	ULONG            refCnt;            // 0x08
 	LPDIRECTSOUND       directSound;       // 0x0C
 	LPDIRECTSOUNDBUFFER directSoundBuffer; // 0x10
-	LPDIRECTSOUNDBUFFER buffer3D;          // 0x14 the buffer, kept with a reference for its 3D settings
-	DSBUFFERDESC     bufferDesc;          // 0x18 the description of the buffer
-	SoundParameters  pendingParams;          // 0x30 the parameters kept before the buffer existed
+	LPDIRECTSOUNDBUFFER buffer3D;          // 0x14 when the sound has a place: the buffer
+	DSBUFFERDESC     bufferDesc;          // 0x18
+	SoundParameters  pendingParams;          // 0x30 to apply with the next update
 	Buffer3DBlock      block3D;          // 0x78
 	DSI3DL2BUFFER    i3dl2Source;          // 0xC4
 	int              volume;            // 0xE8
 	DWORD            frequency;         // 0xEC
-	DWORD            pausedState;          // the state set by slot 19
+	DWORD            pausedState;          // the state when it was paused, 0 when it isn't
 	WAVEFORMATEX *   format;            // 0xF4
-	DWORD            startFlags;
-	DWORD            stopFlags;
-	DWORD            queueFlags;
-	int              fadeLevel;         // the volume level (1/10000) kept by slot 10
+	DWORD            startFlags;        // SOUND_START_*
+	DWORD            stopFlags;         // SOUND_STOP_*
+	DWORD            queueFlags;        // SOUND_QUEUE_*
+	int              fadeLevel;         // 0 to SOUND_VOLUME_FULL
 	int              minVolume;         // 0x108
 	int              maxVolume;         // 0x10C
-	int              fadeStep;         // the step of a fade (signed, as the level)
+	int              fadeStep;         // by each update
 	DWORD            unused_0x114;
 	DWORD            unused_0x118;
 	DWORD            unused_0x11C;
-	DWORD            regionSize;         // the size of a region
-	BYTE *           lockedData;         // the locked pointer
-	DWORD            lockedSize;         // the locked size
-	IWaveStream * stream;           // 0x12C the stream played
+	DWORD            regionSize;         // in bytes
+	BYTE *           lockedData;         // the region that is being filled
+	DWORD            lockedSize;
+	IWaveStream * stream;           // 0x12C of the block that plays
 	DWORD            unused_0x130;
-	SoundDesc    description;       // 0x134 (0x23C bytes)
+	SoundDesc    description;       // 0x134
 	DWORD            lastCursor;
 	DWORD            unused_0x374;
-	DWORD            lastTickCount;         // the tick count of the last start or stop
+	DWORD            lastTickCount;         // of the last start or stop
 	DWORD            unused_0x37C;
-	DWORD            state;             // 0x380
+	DWORD            state;             // 0x380 STREAM_STATE_*
 	DWORD            unused_0x384;
 	LockRegion   regions[2];        // 0x388
-	DWORD            region;            // 0x3B8
+	DWORD            region;            // 0x3B8 the one filled last
 	SoundBlockVector    blocks;            // 0x3BC
-	int              queuePosition;     // 0x3CC the entry of the list that starts next, -1 for none
-	QueueList     queue;             // 0x3D0 the entries to play (the block index, flags)
+	int              queuePosition;     // 0x3CC -1 for none
+	QueueList     queue;             // 0x3D0
 	DWORD            bytesToRead;
 	DWORD            bytesRead;
-	DWORD            effectHeader[3];      // 0x3E4
-	DSMIXBINS        mixBins;         // the mix bins of the buffer (count, pairs at +0x738)
-	DWORD            chorusMonoParams[2];   // 0x3F8 (the fields from here to 0x738 are those of CSoundBuffer from 0x520 to 0x860)
-	DWORD            chorusStereoParams[2];
-	DWORD            distortionParams[11];
-	DWORD            echoMonoParams;
-	DWORD            echoStereoParams;
-	DWORD            flangeMonoParams[2];
-	DWORD            flangeStereoParams[2];
-	DWORD            miniReverbParams[30];
-	DWORD            i3dl2ReverbParams[94];
-	Vec3         iirParams;
-	DWORD            iir2Params[5];
-	DWORD            oscillatorParams[5];
-	DWORD            rmsParams[13];
-	DWORD            splitterParams[9];
-	DWORD            rateConverterParams[6];
-	DWORD            lfo[6];
-	DWORD            envelope[10];
-	DWORD            filter[6];
-	DSMIXBINVOLUMEPAIR mixBinPairs[32];   // 0x738
-	CPositionNotifier *   notifier;          // 0x838 the position notifier
-	DSMIXBINS        descMixBins;                  // the mix bins of the buffer (flag 0x10000 of +0x844)
-	DWORD            mixBinFlags;
+	EffectBlock      effects;           // 0x3E4
+	DSMIXBINVOLUMEPAIR mixBinVolumePairs[32];   // 0x738
+	CPositionNotifier *   notifier;          // 0x838
+	DSMIXBINS        descMixBins;                  // of bufferDesc
+	// DSSPEAKER_*, never set: with AC3 a sound without a place would go to the centre speaker
+	DWORD            speakerConfig;
 };
-
-typedef char check2_0x30[MEMBER_OFFSET(CStreamSound, pendingParams) == 0x30 ? 1 : -1];
-typedef char check2_0xE8[MEMBER_OFFSET(CStreamSound, volume) == 0xE8 ? 1 : -1];
-typedef char check2_0x12C[MEMBER_OFFSET(CStreamSound, stream) == 0x12C ? 1 : -1];
-typedef char check2_0x380[MEMBER_OFFSET(CStreamSound, state) == 0x380 ? 1 : -1];
-typedef char check2_0x3D0[MEMBER_OFFSET(CStreamSound, queue) == 0x3D0 ? 1 : -1];
-typedef char check2_0x720[MEMBER_OFFSET(CStreamSound, filter) == 0x720 ? 1 : -1];
-typedef char check2_0x838[MEMBER_OFFSET(CStreamSound, notifier) == 0x838 ? 1 : -1];
-typedef char check2_Desc[sizeof(SoundDesc) == 0x23C ? 1 : -1];
 
 #include "CWave.hpp"
 

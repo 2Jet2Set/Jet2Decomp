@@ -14,10 +14,12 @@ saved. And the constructor and destructor of CGraffitiTagBoard.
 // Makes the two textures that the pictures of the tags are drawn into, 1024 pixels wide, and their quads.
 void CGraffitiMenu::CreateTextures() {
 	this->tagKey = g_textureSlots.CreateBlankTextureKey(0x400);
-	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->tagKey), 2, (CSurface **)&this->tagSurface);
+	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->tagKey), eSURFACETYPE_TEXTURE,
+			(CSurface **)&this->tagSurface);
 	this->tagSurface->Fill(0);
 	this->pictureKey = g_textureSlots.CreateRenderTargetKey(0x400);
-	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->pictureKey), 2, (CSurface **)&this->pictureSurface);
+	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->pictureKey), eSURFACETYPE_TEXTURE,
+			(CSurface **)&this->pictureSurface);
 	this->pictureSurface->Fill(0xFF000000);
 	if (g_drawFactory->CreateQuadBatch(1, 0, &g_unusedQuad) < 0) {
 		g_unusedQuad = NULL;
@@ -211,7 +213,7 @@ void CGraffitiMenu::DrawPreviewQuad(int index, D3DCOLOR colour) {
 		g_previewVertices[3].specular = 0;
 		g_previewVertices[3].u = (float)g_tagPictureSizes[index].w + u;
 		g_previewVertices[3].v = (float)g_tagPictureSizes[index].h + v;
-		g_previewQuads[index]->WriteQuad(g_previewVertices, 0);
+		g_previewQuads[index]->WriteQuad(g_previewVertices, eQUADSOURCE_FOURCORNERS);
 		g_previewQuads[index]->EndBatch();
 		g_previewQuads[index]->SetDepth(2.0f, -0.1f);
 		g_previewQuads[index]->DrawQuads(1);
@@ -311,7 +313,7 @@ void CGraffitiMenu::DrawTagQuad(int index, int customIndex, int unused) {
 		g_tagQuadVertices[3].u = x + g_tagQuadTexWidths[index];
 		g_tagQuadVertices[3].v = y + g_tagQuadTexHeights[index];
 		g_tagQuad->SetDepth(this->sceneDepth + 14900.0f, -0.1f);
-		g_tagQuad->WriteQuad(g_tagQuadVertices, 0);
+		g_tagQuad->WriteQuad(g_tagQuadVertices, eQUADSOURCE_FOURCORNERS);
 		g_tagQuad->EndBatch();
 	}
 	g_tagQuad->DrawQuads(1);
@@ -349,7 +351,7 @@ void CGraffitiMenu::DrawPlainTagQuad(int index) {
 		g_tagQuadVertices[3].u = x + g_tagQuadTexWidths[index];
 		g_tagQuadVertices[3].v = y + g_tagQuadTexHeights[index];
 		g_tagQuad->SetDepth(this->sceneDepth + 14900.0f, -0.1f);
-		g_tagQuad->WriteQuad(g_tagQuadVertices, 0);
+		g_tagQuad->WriteQuad(g_tagQuadVertices, eQUADSOURCE_FOURCORNERS);
 		g_tagQuad->EndBatch();
 	}
 	g_tagQuad->DrawQuads(1);

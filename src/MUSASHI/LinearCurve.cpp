@@ -5,6 +5,7 @@ The members of the curves (Curves.hpp), the count of vertical blanks and the tim
 #include "Curves.hpp"
 #include "CEventGroup.hpp"
 #include "MMatrix.hpp" // D3DVECTOR4
+#include "Memory.hpp"
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
@@ -340,10 +341,7 @@ HRESULT __stdcall CCubicCurve::Initialize(void * points, UINT stride, UINT count
 		return hr;
 	}
 	if (g_cubicCurveCount == 0) {
-		float (*weights)[4] = (float (*)[4])VirtualAlloc(NULL, 256 * sizeof(*weights), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-		if (weights != NULL) {
-			memset(weights, 0, 256 * sizeof(*weights));
-		}
+		float (*weights)[4] = (float (*)[4])AllocZeroedMemory(256 * sizeof(*weights));
 		g_cubicWeights = (float *)weights;
 		if (weights != NULL) {
 			float (*w)[4] = weights;
@@ -373,7 +371,7 @@ HRESULT __stdcall CCubicCurve::Initialize(void * points, UINT stride, UINT count
 // Status: matching
 void __stdcall CCubicCurve::ReleaseWeights() {
 	if (--g_cubicCurveCount == 0 && g_cubicWeights != NULL) {
-		VirtualFree(g_cubicWeights, 0, MEM_RELEASE);
+		FreeMemory(g_cubicWeights);
 		g_cubicWeights = NULL;
 	}
 }

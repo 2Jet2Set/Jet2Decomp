@@ -32,7 +32,6 @@ extern char * g_soundEffectDir;
 
 #include "../../MUSASHI/ISoundSystem.hpp"
 extern ISoundSystem * g_soundSystem;
-int __stdcall LoadEffectsImage(DWORD * soundSystem, char * fpath, UINT * location);
 
 #include "../../MUSASHI/SoundCreationEntry.hpp"
 extern const struct tWAVEFORMATEX g_pcmStereo22050_16;   // 2 channels, 22050 Hz, 16 bits

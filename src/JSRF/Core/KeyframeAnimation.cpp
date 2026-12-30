@@ -798,64 +798,63 @@ void PoseTreeOverlaid(ModelMesh * root, Motion * dst, int frame, Motion * a, flo
 	PoseOverlaid(root, &out, frame, &cursorA, &cursorB);
 }
 
-// The blend of PoseTreeBlend between two animations (no address of its own:
-// expanded there). VC7 turns a call of a function to itself in a return into
-// a jump only when the function has no address-taken local; with the cursors
-// written in PoseTreeBlend the two retries stay calls, in a __forceinline
-// helper they become the original's loop.
-// Quality: stand-in (forced inline; plain inline does not give the bytes)
-__forceinline void blendPoses(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend) {
-	AnimCursor cursorA;
-	AnimCursor cursorB;
-	int fromA = rint((float)floor(timeA));
-	int toA = rint((float)ceil(timeA));
-	if (fromA >= a->frames) {
-		fromA = 0;
-	}
-	if (toA >= a->frames) {
-		toA = 0;
-	}
-	cursorA.keys = a->keys;
-	cursorA.from = fromA;
-	cursorA.to = toA;
-	cursorA.t = timeA - (float)rint((float)floor(timeA));
-	int fromB = rint((float)floor(timeB));
-	int toB = rint((float)ceil(timeB));
-	if (fromB >= b->frames) {
-		fromB = 0;
-	}
-	if (toB >= b->frames) {
-		toB = 0;
-	}
-	cursorB.keys = b->keys;
-	cursorB.from = fromB;
-	cursorB.to = toB;
-	cursorB.t = (timeB - (float)rint((float)floor(timeB)));
-	BoneKeys * out = dst->keys;
-	PoseBlended(root, &out, frame, &cursorA, &cursorB, blend);
-}
-
 // Address: 0x0005EC20
 // Status: matching
 // As PoseTreeOverlaid with the two poses blended by blend. At 0 or 1 only one animation counts; at a time
 // between two of its frames the function calls itself to blend those two.
 BOOL PoseTreeBlend(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend) {
-	if (blend == 0.0f) {
-		float t = timeA - (float)rint((float)floor(timeA));
-		if (!(t > 0.0f)) {
-			return PoseTreeAtTime(root, dst, frame, a, (float)rint((float)floor(timeA)));
+	while (TRUE) {
+		if (blend == 0.0f) {
+			float t = timeA - (float)rint((float)floor(timeA));
+			if (!(t > 0.0f)) {
+				return PoseTreeAtTime(root, dst, frame, a, (float)rint((float)floor(timeA)));
+			}
+			blend = t;
+			timeB = (float)rint((float)ceil(timeA));
+			b = a;
+			timeA = (float)rint((float)floor(timeA));
+		} else if (blend == 1.0f) {
+			float t = timeB - (float)rint((float)floor(timeB));
+			if (!(t > 0.0f)) {
+				return PoseTreeAtTime(root, dst, frame, b, (float)rint((float)floor(timeB)));
+			}
+			blend = t;
+			float next = (float)rint((float)ceil(timeB));
+			timeA = (float)rint((float)floor(timeB));
+			a = b;
+			timeB = next;
+		} else {
+			AnimCursor cursorA;
+			AnimCursor cursorB;
+			int fromA = rint((float)floor(timeA));
+			int toA = rint((float)ceil(timeA));
+			if (fromA >= a->frames) {
+				fromA = 0;
+			}
+			if (toA >= a->frames) {
+				toA = 0;
+			}
+			cursorA.keys = a->keys;
+			cursorA.from = fromA;
+			cursorA.to = toA;
+			cursorA.t = timeA - (float)rint((float)floor(timeA));
+			int fromB = rint((float)floor(timeB));
+			int toB = rint((float)ceil(timeB));
+			if (fromB >= b->frames) {
+				fromB = 0;
+			}
+			if (toB >= b->frames) {
+				toB = 0;
+			}
+			cursorB.keys = b->keys;
+			cursorB.from = fromB;
+			cursorB.to = toB;
+			cursorB.t = (timeB - (float)rint((float)floor(timeB)));
+			BoneKeys * out = dst->keys;
+			PoseBlended(root, &out, frame, &cursorA, &cursorB, blend);
+			return TRUE;
 		}
-		return PoseTreeBlend(root, dst, frame, a, (float)rint((float)floor(timeA)), a, (float)rint((float)ceil(timeA)), t);
 	}
-	if (blend == 1.0f) {
-		float t = timeB - (float)rint((float)floor(timeB));
-		if (!(t > 0.0f)) {
-			return PoseTreeAtTime(root, dst, frame, b, (float)rint((float)floor(timeB)));
-		}
-		return PoseTreeBlend(root, dst, frame, b, (float)rint((float)floor(timeB)), b, (float)rint((float)ceil(timeB)), t);
-	}
-	blendPoses(root, dst, frame, a, timeA, b, timeB, blend);
-	return TRUE;
 }
 
 // Address: 0x0005EF30

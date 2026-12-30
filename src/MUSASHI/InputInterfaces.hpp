@@ -71,7 +71,8 @@ struct __declspec(novtable) IInputDevice {
 	virtual HRESULT __stdcall GetEffect(int index, IUnknown * * out) = 0;
 	virtual HRESULT __stdcall RemoveEffect(IUnknown * object) = 0;
 	virtual HRESULT __stdcall CreateEffectFromDesc(ForceEffectDescription * desc, IDirectInputEffect * * out) = 0;
-	virtual HRESULT __stdcall CreateDeviceEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer) = 0;
+	virtual HRESULT __stdcall CreateDeviceEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out,
+			IUnknown * outer) = 0;
 	virtual HRESULT __stdcall CopyDeviceInfo(DeviceDescription * out) = 0;
 	virtual HRESULT __stdcall ReadDeviceState() = 0;
 	virtual HRESULT __stdcall SetAxisRange(int axis, int min, int max) = 0;
