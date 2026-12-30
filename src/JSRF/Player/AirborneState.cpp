@@ -491,7 +491,7 @@ void CPlayer::SetUpJump(UINT flags) {
 	if (flags & eJUMPFLAG_HOP) {
 		g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, eCHALLENGESTATE_JUMP, 0);
 		float speed = this->speedForwards < 0.0f ? -this->speedForwards : this->speedForwards;
-		if (speed > this->stats->move[0].trickJumpThresh && (flags & eJUMPFLAG_TRICK)) {
+		if (speed > this->stats->trickJumpSpeed && (flags & eJUMPFLAG_TRICK)) {
 			this->airComboOpen = 1;
 			this->airAnim = NextJumpTrickAnimation();
 			this->minAirComboTime = 0x2D;

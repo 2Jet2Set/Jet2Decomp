@@ -1158,7 +1158,7 @@ void CPlayer::UpdatePose() {
 		shrink = GS(GIZA_NO_T);
 		break;
 	case PlayerStateEntry::TRAIL_SPEED:
-		if (this->speedForwards < this->stats->move[0].trickJumpThresh) {
+		if (this->speedForwards < this->stats->trickJumpSpeed) {
 			giza = 0.0f;
 		} else {
 			giza = GS(GIZA_SPEED_R) * this->moveLength * this->moveLength;
@@ -1167,7 +1167,7 @@ void CPlayer::UpdatePose() {
 		growth = GS(GIZA_SPEED_T);
 		break;
 	case PlayerStateEntry::TRAIL_GRIND:
-		if (this->speedForwards < this->stats->move[0].trickJumpThresh) {
+		if (this->speedForwards < this->stats->trickJumpSpeed) {
 			giza = 0.0f;
 		} else {
 			giza = GS(GIZA_GRIND_R) * this->moveLength * this->moveLength;

@@ -1810,8 +1810,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			delta.x = points[3].x - points[0].x;
 			delta.y = points[3].y - points[0].y;
 			delta.z = points[3].z - points[0].z;
-			// the radius is read from the next move record; for an invincible player that is unused_0x1D8
-			if (g_collisionManager.FindRails(&this->stageQuery.results, &points[0], &points[3], this->stats->move[this->invincible + 1].trickJumpThresh, &hits, &delta, 0,
+			if (g_collisionManager.FindRails(&this->stageQuery.results, &points[0], &points[3], this->stats->move[this->invincible].pipeRailSearchRadius, &hits, &delta, 0,
 				eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_RAILBACKS | eFINDRAILS_LIPS | eFINDRAILS_LIPBACKS, -1)) {
 				rail = TRUE;
 			}

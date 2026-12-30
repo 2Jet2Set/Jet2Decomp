@@ -10,12 +10,11 @@ eFILETYPE_CURRENT_PLAYER). The animations file of a size class has the same sect
 
 // One of the two movement parameter blocks of PlayerStats; CPlayer::invincible selects the block.
 struct PlayerMoveStats {
-	float trickJumpThresh;
 	float boostSpeed;
 	float flatSkateSpeed;
 	float skateAccel;
 	float maxSkateSpeed;
-	float unused_0x14;
+	float unused_0x10;
 	int   uphillMaxSlope;        // slope above which the speed is cut (ApproachTargetSpeed)
 	float uphillSpeedLoss;
 	int   uphillStartSlope;      // slope above which the speed starts to be cut
@@ -25,13 +24,13 @@ struct PlayerMoveStats {
 	int   steerAngle;      // angle of the pipe beyond which the player turns
 	float steerMinSpeed;
 	int   steerRate;
-	int   unused_0x3C;
+	int   unused_0x38;
 	int   sharpAngle;      // angle of the pipe beyond which the turn is sharp
 	float sharpMinSpeed;
 	int   sharpTurnRate;
-	int   unused_0x4C;
+	int   unused_0x48;
+	float unused_0x4C;
 	float unused_0x50;
-	float unused_0x54;
 	int   angleLimit;
 	float turnBase;
 	float turnSpread;
@@ -47,6 +46,7 @@ struct PlayerMoveStats {
 	float stepDistance;    // also the contact radius
 	float wallProbe[2]; // the sideways probe and the wall offset
 	float railSearchRadius; // of the rail and wall search
+	float pipeRailSearchRadius; // of the rail search while the player skates in a halfpipe
 };
 
 // The parameters of a character
@@ -93,8 +93,8 @@ struct PlayerStats {
 	float               unused_0x9C;
 	float               unused_0xA0;
 	int                 unused_0xA4;
-	PlayerMoveStats move[2];       // 0xA8
-	float               unused_0x1D8;
+	float               trickJumpSpeed; // 0xA8, the speed from which a jump becomes an air trick
+	PlayerMoveStats     move[2];       // 0xAC
 	float               gStamina;      // 0x1DC
 };
 
